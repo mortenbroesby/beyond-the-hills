@@ -460,7 +460,7 @@ Sending a party beyond a border is different from keeping a workshop supplied th
 
 **Four bearings at a fixed isometric tilt (B, amended)**
 
-Zoom smoothly and turn in 90° steps around the current centre. Keep strict isometry and the same zoom through every turn. Share buildings, characters, props and animations across scales. Guide Runa at garden scale. Keep the current controls at every scale. Open Actions → Build to plan while playing as Runa. For staffing choose Actions → Village view and tap Runa to return. Keep the person, job, cargo, clock and choice of who builds through both changes. A placement preview keeps its own tools.
+Zoom smoothly and turn in 90° steps around the current centre. Keep strict isometry and the same zoom through every turn. Share buildings, characters, props and animations across scales. Guide Runa at garden scale. Keep the current controls at every scale. Open Actions → Build to plan while playing as Runa. For staffing tap the cottage icon and use the portrait in the same spot to return. Keep the person, job, cargo, clock and choice of who builds through both changes. A placement preview keeps its own tools.
 
 Pick a porter beside a distinctive bend. Zoom until you can inspect the load, then pull back. Check that the name shortcut returns to the same person. The same porter should have moved just as far as the elapsed game time permits. Watch the feet, roof edge and tree canopy as you go. Turn twice to see the other bank and twice more to check the original view. The resident and job stay the same. [Engineering evidence](#engineering-direction) sets the limits of what has been tested.
 
@@ -481,6 +481,8 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 <a id="decision-27"></a>
 
 ### 27 · How do I know what is happening without opening a panel?
+
+**Destination switch amendment · 27 December 2026.** Placing Village view under Actions kept planning explicit but cost an extra tap. The owner [requested a reciprocal icon switch](openspec/changes/keep-runa-controls/proposal.md#destination-switch--27-december-2026). Show the village icon while guiding Runa and her portrait in the same position while managing the village. Keep the switch hidden until founding.
 
 **Founding controls amendment · 27 December 2026.** The top switch separated personal movement from planning under [26](#decision-26). The owner found the automatic HUD change disorienting and [approved keeping Runa’s controls](openspec/changes/keep-runa-controls/proposal.md). Founding now changes who plans without replacing the personal interface. Keep Pack, Actions, the clock, portrait, journal and settings in place. Build, People and Overview gain village functions. Full Village view remains an explicit choice.
 
@@ -757,7 +759,7 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 | [24 · Transport](#decision-24) | Walking and individual loads. [Solid timber](Assets/World/Timber.cs) is in review. Other carried goods remain illustrated. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
 | [26 · Camera](#decision-26) | Quarter turns, orthographic zoom and pan preserve [personal control](Assets/Simulation/Meadow.cs). [Zoom](Assets/Play/ValleyGame.cs) keeps the active role and tools. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
-| [27 · Interface](#decision-27) | [Founding checks](openspec/changes/keep-runa-controls/tasks.md) against `3a5f25b` compare the [solo HUD](captures/HybridFjord/Continuity/SoloRest.png) and [hall work](captures/HybridFjord/Continuity/Together.png). Actions opens personal and village controls. The journal holds invitations. Village view keeps staffing and Overview → Goods shows public stock. [Interface](Assets/Play/Interface.cs) |
+| [27 · Interface](#decision-27) | [Founding checks](openspec/changes/keep-runa-controls/tasks.md) against `a273cae` compare the [solo HUD](captures/HybridFjord/Continuity/SoloRest.png) and [the village switch](captures/HybridFjord/Switch/Runa.png). [Runa’s portrait](captures/HybridFjord/Switch/Village.png) switches back. Actions opens personal and village controls. The journal holds invitations. Village view keeps staffing and Overview → Goods shows public stock. [Interface](Assets/Play/Interface.cs) |
 | [28 · Time](#decision-28) | The [sky clock and outdoor lighting](README.md#reading-the-sky-clock) follow the simulation. Days of 4 minutes 48 seconds at 1×, bounded variation in daylight planning, [goal-oriented action planning](Assets/Simulation/VisitPlanner.cs) for idle villagers choosing a visit, rest and return before supper, overnight rest and rotating shifts. [Clock](Assets/Simulation/DailyLife.cs) |
 | [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |
 | [30 · Sandbox](#decision-30) | Free play opens above the village. [Optional role lessons](Assets/Play/Tutorials.cs) support skipping, dismissal and return. Residents can also follow the first harvest or iron upgrade. Recurring suppers create demand for bread. [Town](Assets/Simulation/Town.cs) |

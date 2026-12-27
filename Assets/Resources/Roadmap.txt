@@ -2,7 +2,7 @@
 ## A life in the valley
 Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Runa, come home with supper and spend the afternoon deciding where the village needs a bridge.
 
-Start with a village to plan construction straight away. The hall is built and Marta and Erik are already there. Or start as Runa to explore River Meadow and choose where to settle. After founding, open Actions for Build, People and Overview. Choose Village view for staffing. Tap Runa to return.
+Start with a village to plan construction straight away. The hall is built and Marta and Erik are already there. Or start as Runa to explore River Meadow and choose where to settle. After founding, open Actions for Build, People and Overview. Tap the cottage icon for Village view. Tap Runa’s portrait in the same spot to return.
 
 ### What makes a good day?
 For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.

@@ -1,3 +1,7 @@
 # Keep Runa’s controls when founding
 
 Founding currently replaces the clock, shifts the journal and can release Runa. Keep personal navigation stable while adding village responsibilities. Decisions 04, 16, 18 and 27 preserve explicit role selection, walking and consent. The owner requested continuity for both planning choices.
+
+## Destination switch · 27 December 2026
+
+The owner wants one tap on a village icon from Runa and one tap on Runa’s portrait from Village. A recenter button is only useful when she is off-screen. Keep construction and planning policies unchanged.

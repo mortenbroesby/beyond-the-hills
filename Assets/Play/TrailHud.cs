@@ -38,11 +38,21 @@ namespace Hills
             }
             if(town.SettlersComing) return;
             if(SettingsCog(W-58,12)) return;
-            if(town.BuildingStop || target.HasValue || trailPage!=TrailPage.Walk) return;
+            if(town.BuildingStop || target.HasValue || (trailPage!=TrailPage.Walk && !(town.FoundedVillage && trailPage==TrailPage.Actions))) return;
             if(!town.SoloJourney && (orders || site>=0 || follow>=0 || tool!=Tool.Inspect || gardenTool!=PlotKind.Walk)) return;
             JournalKey(W-114,12);
-            Portrait(town.Controlled,W-170,12,48);
-            if(ActionAt(new Rect(W-170,12,48,48),"Runa")) ShowInnPage(InnPage.Care);
+            var care=new Rect(W-166,14,44,44);
+            Portrait(town.Controlled,care.x,care.y,care.width);
+            if(ActionAt(care,"Runa")) { ShowInnPage(InnPage.Care); return; }
+            if(!town.FoundedVillage) return;
+            var role=RoleBounds;
+            Outline(role,role.Contains(pointer) ? Moss : Pine,Brass,22);
+            ActionIcon(role.x+2,role.y+2,40,MarkArt.Home);
+            if(ActionAt(role,"Village view"))
+            {
+                trailPage=TrailPage.Walk;
+                ExecuteMap(MapCommand.Role,0);
+            }
         }
 
         bool ActionMenu => trailPage is TrailPage.Actions or TrailPage.Contacts or TrailPage.Camp or TrailPage.Gather;
@@ -57,13 +67,14 @@ namespace Hills
         {
             float x=W-380;
             bool root=trailPage==TrailPage.Actions;
-            float height=root ? 376 : trailPage==TrailPage.Gather ? 332 : 266;
+            bool locate=root && !new Rect(0,0,W,H).Contains(HudPoint(world.WorkerPoint(town.Controlled)));
+            float height=root ? (town.SoloJourney ? 376 : 310) : trailPage==TrailPage.Gather ? 332 : 266;
             float y=H-height-8;
             HudPanel(x,y,370,height);
             bool ready=town.CanArrangePack;
             string heading=root ? "Actions" : trailPage==TrailPage.Contacts ? "People" : trailPage==TrailPage.Camp ? "Camp" : "Gather";
             Label(x,y+5,370,31,heading,22,true,Gold);
-            Label(x+4,y+36,362,26,!town.SoloJourney ? (hints && !town.WelcomedNeighbour ? "Village view · First neighbour hints" : "Plan here or open Village view for staffing") : ready
+            Label(x+4,y+36,362,26,!town.SoloJourney ? (hints && !town.WelcomedNeighbour ? "Cottage icon · Village hints" : "Cottage icon · Village view") : ready
                 ? $"Logs {town.Timber}    Fish {town.PersonalFish}    Grain {town.CarriedGrain+town.CampGrain}    Meals {town.GrilledFish+town.Porridge}"
                 : "Wait for Runa to finish moving",16,true,Cream);
             const int log=-1, axe=-2, fish=-3, cook=-4, hall=-5;
@@ -83,7 +94,7 @@ namespace Hills
                 alignment=prior;
                 return enabled && ActionAt(hit,verb);
             }
-            if(Button(x+10,H-71,114,"Back",size:16,h:50)) { BackFromActions(); return; }
+            if(Button(x+10,H-71,root && !locate ? 350 : 114,"Back",size:16,h:50)) { BackFromActions(); return; }
             if(root)
             {
                 bool Tile(int index,MapCommand command,string name)
@@ -121,9 +132,8 @@ namespace Hills
                 else
                 {
                     if(Row(0,"Tools","Land, fishing and village life",7)) { CloseTrail(); orders=true; return; }
-                    if(Row(1,"Village view","Switch to planning and staffing",hall)) { CloseTrail(); RequestVillage(); return; }
                 }
-                if(Button(x+130,H-71,230,"Find Runa",size:16,h:50))
+                if(locate && Button(x+130,H-71,230,"Find Runa",size:16,h:50))
                 {
                     CloseTrail();
                     FocusResident();
