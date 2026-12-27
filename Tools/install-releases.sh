@@ -6,6 +6,7 @@ plist="$HOME/Library/LaunchAgents/$label.plist"
 mkdir -p "$root" "$HOME/Library/LaunchAgents"
 install -m 700 "$(dirname "$0")/unity-batch.sh" "$root/unity-batch.sh"
 install -m 700 "$(dirname "$0")/release-head.sh" "$root/release-head.sh"
+install -m 700 "$(dirname "$0")/package-web.sh" "$root/package-web.sh"
 install -m 700 "$(dirname "$0")/release-mac.sh" "$root/release-mac.sh"
 cat > "$plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

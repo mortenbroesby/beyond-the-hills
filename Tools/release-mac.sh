@@ -41,14 +41,8 @@ while read -r number sha status result; do
     VALLEY_RELEASE="$number" "$root/unity-batch.sh" "$editor" -batchmode -nographics -quit -projectPath "$root/project" -buildTarget WebGL \
       -executeMethod ValleyBuild.Web -logFile "$root/build.log"
     grep -q 'Built Builds/Web' build.log
-    (
-      cd project/Builds/Web
-      for asset in index.html manifest.webmanifest troll.png Build/{Dusk,DuskWide}.jpg Build/Web.{data,wasm,loader.js,framework.js}; do test -s "$asset"; done
-      printf '{"version":"%s","commit":"%s"}\n' "$tag" "$sha" > version.json
-      sed -i '' "s|Build/Web\\.\\([A-Za-z.]*\\)\"|Build/Web.\\1?v=$sha\"|g" index.html
-      zip -q "$root/$tag.zip" index.html version.json manifest.webmanifest troll.png Build/{Dusk,DuskWide}.jpg Build/Web.{data,wasm,loader.js,framework.js}
-    )
-    mv "$tag.zip" valley.zip
+    (cd project && bash "$root/package-web.sh" "$number" "$sha")
+    mv project/valley.zip valley.zip
     current=$(bash "$root/release-head.sh" "$repo" "$sha")
     [[ $current == true ]] || break
     if ! gh release view "$tag" -R "$repo" >/dev/null 2>&1; then

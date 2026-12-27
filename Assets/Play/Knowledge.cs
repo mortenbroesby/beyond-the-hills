@@ -91,7 +91,7 @@ namespace Hills
         void OpenKnowledge()
         {
             researchFromBuild=panel==Panel.Construct;
-            if(!meadow) meadow=Resources.Load<Texture2D>("Knowledge");
+            if(!meadow) meadow=Illustration("Knowledge",t=>meadow=t);
             if(!studyHills) studyHills=Resources.Load<Texture2D>("StudyHills");
             inspected=town.Topic;
             proposedCraft=town.RiverCraft==RegionalCraft.None ? RegionalCraft.Stonecutters : town.RiverCraft;
