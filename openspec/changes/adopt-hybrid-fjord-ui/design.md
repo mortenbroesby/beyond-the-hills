@@ -30,3 +30,6 @@ Use the existing village toolbar cog in the room and solo trail. Retain the Sett
 
 ## Shared Settings components
 Reuse the satin menu generator for scalable midnight and honey buttons, a layered brass frame and tactile switches. Use UI Toolkit styles over the existing controls with the same focus, activation, dismissal and safe bounds. Keep warning dialogs distinct. Compare title and in-game Settings across narrow and wide layouts. This trial does not change the overall art direction.
+
+## Settings hierarchy
+Centre an ivory X on the raised face above its bottom shadow. Keep the existing named Close action with at least a 44 by 44 logical target. Use a quieter tertiary treatment for Scenarios in Settings. Keep the three scenario choices secondary and the return primary. Check the title, picker and in-game Settings with the native player.

@@ -29,3 +29,6 @@ Use one brass cog for in-play Settings across views.
 
 ## Owner amendment · Settings
 Try the main menu’s finish in Settings. Give the existing Hybrid Fjord controls reusable surfaces for panels, actions and switches. Keep the rollout limited to Settings and its scenarios.
+
+## Owner amendment · Close and Scenarios
+Make the Settings close mark larger and centred. Give the Scenarios entry less emphasis than the ordinary secondary action.
