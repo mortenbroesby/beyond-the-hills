@@ -93,7 +93,7 @@ After raising the hall, tap a villager and choose [**View** beside their portrai
 
 ### Finding your way
 
-In River Meadow, press **Map** between the role button and the journal. As Runa, choose a walk to the Lantern Inn, trading post or your camp or hall. In Village, the same choices move the camera. Closing the chart leaves everyone where they were. After founding, **Adventure map** opens the expedition chart.
+In River Meadow, press **Map** between the role button and the journal. Match the numbered markers to the parchment key below the chart. As Runa, choose a walk to the Lantern Inn, trading post or your camp or hall. In Village, the same choices move the camera. Closing the chart leaves everyone where they were. After founding, **Adventure map** opens the expedition chart.
 
 ### An evening at the Lantern Inn
 

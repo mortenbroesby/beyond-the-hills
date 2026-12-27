@@ -19,3 +19,13 @@ On Intel Mac, built ValleyBuild.ProofMac and ran the following with `-valleyScen
 - In the 1280×720 crossing trial, four redraws took 2–15 ms of CPU time to prepare and submit, compared with 289–899 ms for the discarded CPU raster. This is diagnostic evidence on a busy machine, excluding GPU completion. The temporary timing code was removed.
 
 No physical touch device, live window rotation or full GPU benchmark. Revisit fractional scaling if a device shows aliasing.
+
+## Illustrated map panels
+
+- [x] 7. Match the bound books on the local chart with numbered destinations and explicit actions.
+- [x] 8. Share the presentation on the adventure chart while retaining scout, bridge and dungeon routes.
+- [x] 9. Inspect player captures and test travel, viewing, notices and controls in responsive layouts.
+
+Unity 6000.3.31f1 ValleyBuild.ProofMac on base 284518e6. Ran meadow-map and crossing at 390×844, 844×390 and 1280×720. The centered local key adapts to known places. SoloMap, VillageMap and AdventureFromVillage show personal and village choices. Back, walking to the inn, viewing it, role change and save restore passed. The adventure panel stays at the lower edge with the notice above or alongside it. At 540×600 the notice fits on the parchment. Bridge planning, sending a hero and the return to research passed. Portrait map-dungeon and dock passed, including lower-left joystick rest, drag and release before and after founding. Native Mac windows only. Physical touch and WebGL remain unverified. Strict OpenSpec and coverage checked.
+
+- [x] 10. Guard the full adventure frame against background input.
