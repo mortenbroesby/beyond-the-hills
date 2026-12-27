@@ -28,3 +28,9 @@ Unity ValleyBuild.Mac and the dialogs scenario passed at [390×844](https://gith
 The approved lantern illustration is a 97,006-byte transparent PNG. The web art manifest supplies the same file to the loader and Unity. Count it at startup and keep the preview in the player.
 
 Checked the night loader in Chrome with Unity held back and the morning menu in Unity 6000.3.31f1 ProofMac with `-valleyScenario dialogs` at 390×844, 844×390 and 1280×720. The sound button stays at the upper right, the lettering clears the traveller and the version stays with progress or menu controls. Added a dark offset beneath the lettering after checking the bright morning clouds. All three native scenarios, `python3 -B Tools/test-web-assets.py --browser` and `node Tools/recover-web.cjs` passed. A physical phone and a full numbered WebGL build remain unchecked.
+
+## 6. First daylight reveal
+
+- [ ] 6.1 Cover the empty night sky, accessible name and staged day reveal in browser and player checks.
+- [ ] 6.2 Retire night lettering and time the first menu without replaying on return.
+- [ ] 6.3 Check the opening across sizes and record results and limits.

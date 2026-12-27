@@ -9,3 +9,7 @@ Web loading art, Unity menu textures and export paths only.
 
 ## Owner amendment · Lantern title
 Replace the plain loader text and restore the name in the morning menu with the approved illustrated lantern lettering. Keep the existing paintings and leave the middle clear.
+
+## First daylight reveal
+
+The owner approved showing the illustrated name for the first time in daylight and lengthening its fade. Amend the night title direction under decisions 04, 08 and 27. Preserve the paintings, accessible name, audio, version, progress and current menu actions.

@@ -6,3 +6,7 @@ The owner requested the game name only on the loader. Remove the repeated menu h
 
 ## Lantern title · supersedes the earlier removal
 Use one transparent ivory wordmark with a brass lantern. Illuminate only the lantern at night. Centre the artwork in the sky below the safe top edge, clear of the sound control, traveller, buttons, version and loading progress. Keep the existing aurora and reduced motion behaviour. Check narrow, short and wide layouts. Keep delivery within the existing Web startup budget.
+
+## Daylight only · supersedes the shared night lettering
+
+Keep the night sky clear. Retain the title download for Unity and the accessible page name. Use the existing unscaled opening clock after the web splash. Hold the painting for 1 second, fade the illustration and its shadow over 0.8 seconds, hold for 1.2 seconds and fade the choices over 0.6 seconds. Only the logo fade differs from the accepted second preview. Keep the speaker and version visible. Avoid changing opacity on reusable paint slots that can become other controls. Return and Reduce motion skip all stages. Check the actual opening and update browser scripts that assume earlier controls.
