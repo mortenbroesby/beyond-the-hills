@@ -18,3 +18,9 @@ Simulation, planning, same-build checkpoints, catalog, interface, guidance, play
 Allow up to three scholars at the House of Learning. Each attended shift contributes independently.
 
 Show the actual scholars around the school worktable, including during arrivals and departures.
+
+## Illustrated plans and Build
+
+Give every study a painted icon, shorten the Book and let the index grow by scrolling. Offer affordable plans directly in Build while retaining 3D previews there.
+
+Keep every study reachable by keyboard when the index scrolls.
