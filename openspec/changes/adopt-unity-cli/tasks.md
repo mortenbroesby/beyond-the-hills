@@ -11,3 +11,9 @@
 - A clean snapshot on macOS loaded Pipeline 1.2.0 from the verified archive with CLI 1.0.1 and Unity 6000.3.31f1. The source manifest, lock, scene and settings were unchanged. The managed terminal ended the Editor after the first launch returned. Holding the launch session open with the project lock fixed that lifecycle, and a second shell could drive it.
 - In the opened Valley scene, `unity command job wait` observed frames 68 to 75. Submitted Play and Start as Runa through UI Toolkit as in #301. Reviewed 1280×720 title, River Meadow setup and gameplay captures. Frames 1144 to 1150 advanced in the world. The game-view capture warned about a potentially reused frame. The three screens were distinct. No errors since the initial console cursor. Restored tick and background overrides and closed gracefully with no unsaved scenes.
 - These checks exercise the Editor. They do not measure physical input, phone hardware or a new packaged player. Existing release and packaged proof commands are unchanged.
+
+## Direct worktree amendment
+
+- [ ] 5. Exercise direct targeting, busy worktrees, process mismatch and setup failure.
+- [ ] 6. Remove snapshot creation, isolate Editor preferences and document direct use.
+- [ ] 7. Check two launches, Library reuse, preference isolation, live Runa play, clean shutdown and packaged recovery.

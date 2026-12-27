@@ -1,18 +1,20 @@
 ## ADDED Requirements
 
 ### Requirement: Target the current worktree with Unity CLI
-The Mac Editor workflow SHALL launch Unity CLI with an isolated snapshot of the current game files, a distinct preferences namespace and the verified project-owned Pipeline dependency. It SHALL preserve the source project and player build inputs.
+The live Mac workflow SHALL use the actual worktree and its Library with project-owned Pipeline. It SHALL isolate normal Editor preferences from other worktrees and players.
 
-#### Scenario: Open a working copy
-- **WHEN** a developer launches from a worktree with local game edits
-- **THEN** the CLI opens Assets/Valley.unity in a fresh project containing those edits and reports its path for subsequent commands
-- **AND** other Editors, player manifests and save preferences remain untouched
+#### Scenario: Open twice
+- **WHEN** a developer launches, closes and relaunches in a worktree
+- **THEN** the CLI opens Assets/Valley.unity at that root using the existing Library without staging copies, rewriting the product name or fetching a separate package archive
+- **AND** local edits remain available and neither development nor release players enable the runtime command server
 
-#### Scenario: Shared package resolution
-- **WHEN** the launcher prepares the isolated project
-- **THEN** it copies the project manifest and lock byte for byte without fetching a separate archive
-- **AND** neither development nor release player builds enable the runtime command server
+#### Scenario: Isolated preferences
+- **WHEN** normal Play Mode saves checkpoints, hints or settings
+- **THEN** their keys are stable within this worktree and distinct from other worktrees and packaged keys
+- **AND** packaged keys and same-build recovery and foreign-build rejection remain unchanged
 
-#### Scenario: Editor unavailable
-- **WHEN** the CLI cannot reach the requested Editor or open the scene
-- **THEN** the launcher fails without reporting a usable project or selecting an unrelated instance
+#### Scenario: Occupied or unavailable Editor
+- **WHEN** a worktree is busy, readiness fails or status identifies another project or process
+- **THEN** the launcher issues no scene command and leaves other Editors untouched
+- **WHEN** opening the scene fails
+- **THEN** the launcher reports failure and stops only its own process
