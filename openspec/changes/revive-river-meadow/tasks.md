@@ -151,3 +151,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Seven places](https://github.com/mortenbroesby/beyond-the-hills/pull/338) merged at c91d0b10. Remote tree matched the reviewed head.
 - Decisions 16 and 27. Release suite passed. Checked days 3, 6 and 9, time boundaries, personal log prices, stale and duplicate purchases, pack capacity, kit redemption, saved stock and invalid stock. Both difficulties and both planning choices plus solo.
 - Rebuilt ProofMac and passed cart-day at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-cart-day/Arrival, Stock, Cart, Sale and Gone with Road and Square suffixes. Moved Yrsa into view on the near side and turned the shafts away from the visitor. The solo run uses the journal key and both runs pick the cart. Village proof opens the journal page directly. Replayed seven-places portrait and homestead short landscape. Bell trigger checked, physical speaker volume and real touch devices untested.
+
+### 9 details
+- [ ] 9.1 Verify accurate casts, species, struggles, escape, skill, records, same-build recovery and automatic trips.
+- [ ] 9.2 Show ripples, fish, line controls, catch and journal. Inspect three viewports and replay ordinary fishing.

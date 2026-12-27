@@ -42,3 +42,6 @@ Handcraft three new landmarks and expand the established cache, cabin and rune. 
 
 ### The third morning
 Give Runa a reason to return from a trip. A travelling merchant brings limited goods to the square, or the trading post before there is a square. Let the player inspect the offer and decide whether the journey and barter are worthwhile.
+
+### The fish below the ripples
+Make the bank a place to learn and revisit. Offer an optional long cast to Runa, with a choice between playing the fish and giving it line. Let the weather and hour matter, and keep a record of the best catches.
