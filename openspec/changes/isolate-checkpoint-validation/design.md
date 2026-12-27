@@ -17,3 +17,7 @@ Moving checks can change evaluation order or hide malformed input. Compare a det
 ## Delivery sequence
 
 After this change, scope worker assignment and cancellation, existing building rules, stock reservations and further Town extractions separately. Each requires its own validated spec, replay and regression evidence. Navigation and populated profiling stay with consolidate-valley.
+
+### Recovery fixture amendment
+
+The original packaged recovery scenario stopped at Pick Sawmill before any save in all three layouts. Probe its prescribed plots against the original simulation. Adjust only stale proof setup to exercise the same ordinary controls, buildings and recovery assertions. No relaxation of placement or recovery checks.

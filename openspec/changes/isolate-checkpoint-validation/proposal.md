@@ -14,3 +14,5 @@ Move settlement validation to the engine-independent simulation. Retain the Unit
 ## Impact
 
 ValleySave, simulation and regression tests. No storage, gameplay, presentation or deployment changes. Coordinate with consolidate-valley on player measurement.
+
+Update the packaged recovery fixture where necessary to reach the original checkpoint assertions with current building geometry.

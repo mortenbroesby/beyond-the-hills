@@ -14,3 +14,7 @@ The player SHALL use the same engine-independent settlement checks that headless
 #### Scenario: Preserve the checkpoint boundary
 - **WHEN** an otherwise valid checkpoint has a foreign build, invalid sequence or mismatched stress slot
 - **THEN** the player rejects that checkpoint and keeps recovery from the other valid same-build slot available
+
+#### Scenario: Exercise recovery with a legal construction sequence
+- **WHEN** the packaged recovery scenario builds its six workplaces on seed zero Meadow
+- **THEN** each plot uses ordinary placement and confirmation with legal footprints before checking carried planks, foreign-build rejection and fallback
