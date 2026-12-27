@@ -102,6 +102,7 @@ namespace Hills
                 case Panel.Mayor:
                     MayorProfile(x,y,width);
                     break;
+                case Panel.Requests: HelpNeighbour(x,y,width); break;
                 case Panel.Restorations: RestorationOrders(x,y,width); break;
                 case Panel.Power: PowerMenu(x,y,width); break;
                 case Panel.Construct:
@@ -125,6 +126,38 @@ namespace Hills
             }
         }
 
+        void HelpNeighbour(float x,float y,float width)
+        {
+            var favour=town.Request;
+            if(favour==Favour.None) { Open(Panel.Mayor); return; }
+            bool roof=favour==Favour.Roof;
+            Face(x+(width-68)/2,y+6,68,roof ? "Nils" : "Signe");
+            Label(x,y+77,width,30,roof ? "Nils · The leaking seed store" : "Signe · A traveller’s fall",18,true,Gold);
+            if(town.Reply!=Answer.Waiting)
+            {
+                string reply=town.Reply==Answer.Declined ? "I understand. I’ll ask at the Lantern." :
+                    roof ? town.Reply==Answer.First ? "That board fits! The sacks are dry." : "I traded the seed for turf. The roof holds!" :
+                    town.Reply==Answer.First ? "The swelling is down. She’s walking again." : "Hot broth helped. She’s resting upstairs.";
+                Label(x+8,y+108,width-16,88,reply,17,true,Cream);
+                if(town.Reply!=Answer.Declined)
+                    Label(x,y+200,width,46,roof ? "+3 mixed seeds" : "+4 village coins",18,true,Gold);
+                if(Button(x,y+320,width,"Back to mayor")) Back();
+                return;
+            }
+            Label(x+6,y+110,width-12,80,roof ? "Rain came through the roof. Can you spare a board or seed to trade for turf?" :
+                "She slipped by the post. Can you send medicine or a root for broth?",17,true,Cream);
+            Label(x,y+191,width,36,roof ? "By day 5 · Earn 3 mixed seeds" : "By day 10 · Earn 4 village coins",16,true,Gold);
+            void Offer(int row,Answer choice,string label)
+            {
+                if(Button(x,y+236+row*59,width,label,false,town.CanHelp(favour,choice),16) &&
+                    town.Respond(favour,choice)) Save();
+            }
+            Offer(0,Answer.First,roof ? $"Give 1 board · {town.SparePlanks} spare" : $"Give 1 remedy · {town.Remedies} stored");
+            Offer(1,Answer.Second,roof ? $"Give 1 fir seed · {town.FirSeeds} stored" :
+                town.Roots>0 && !town.CanHelp(favour,Answer.Second) ? "Roots needed for supper" : $"Give 1 root · {town.Roots} stored");
+            Offer(2,Answer.Declined,"Decline");
+        }
+
         void MayorProfile(float x,float y,float width)
         {
             int leader=town.Steward;
@@ -144,11 +177,14 @@ namespace Hills
                 if(!town.SetPlanning(leader<0)) Notice("No villager is available right now.");
                 return;
             }
+            bool requests=town.Request!=Favour.None;
+            if(requests && Button(x+width/2+3,y+307,width/2-3,"Requests",town.Reply==Answer.Waiting,size:16))
+            { Open(Panel.Requests); return; }
             if(town.OldWorks!=Restoration.None)
             {
-                if(Button(x,y+307,width,"Restorations",true)) { Open(Panel.Restorations); return; }
+                if(Button(x,y+307,requests ? width/2-3 : width,"Restorations",true,size:16)) { Open(Panel.Restorations); return; }
             }
-            else Label(x+6,y+(leader>=0 ? 293 : 245),width-12,54,leader<0 ?
+            else if(!requests) Label(x+6,y+(leader>=0 ? 293 : 245),width-12,54,leader<0 ?
                 "A mayor plans homes and workshops for the village." :
                 (town.Temporary ? "Dismiss mayor" : "Take charge")+" ends "+name+"’s appointment.",15);
             if(Button(x,y+374,width,leader>=0 ? "Change mayor" : "Choose a villager"))

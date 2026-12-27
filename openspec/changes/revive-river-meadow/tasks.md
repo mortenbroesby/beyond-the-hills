@@ -17,7 +17,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 ### Valley life
 - [x] 9. Add casting, tension, species, size, quality, records and weather or time catches while preserving automatic fishing.
 - [x] 10. Give neighbours evening routines, lit homes and Lantern Inn activities, sound and rumours.
-- [ ] 11. Offer occasional optional village events with named participants and proportionate outcomes.
+- [x] 11. Offer occasional optional village events with named participants and proportionate outcomes.
 - [ ] 12. Celebrate village growth with decorations, food, dance and a choice of trade, farming, craft or exploration.
 
 ### Combined acceptance
@@ -170,3 +170,12 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Long casting](https://github.com/mortenbroesby/beyond-the-hills/pull/341) merged at 5038e791. Remote tree matched the reviewed head.
 - Decisions 08, 16, 18 and 27. The first inhabited wait sent Runa away to work. Added a waiting scenario before fixing the occupied tick. Release suite passed including both difficulties and both planning choices. The night shift and existing automatic home walks remain.
 - ProofMac after-work passed at 390×844, 844×390 and 1280×720 plus lantern at 390×844. Inspected Builds/Hour-{width}-after-work/Supper, Home, Table, Join, News, Meal and Leave. The latter five have Road and Village suffixes. Checked porch fiddle and supper, fire table, lit windows, smoke, button spacing, joystick, one bowl for two coins and a retained coin. Proof uses a kitchen shift and invitation setup then the table controls. Checked loading the existing Loom track, mute and departure, not subjective audio, physical touch or WebGL.
+
+### 11 details
+- [x] 11.1 Exercise both requests, alternatives, refusal, expiry, reserved stock, recovery and solo independence.
+- [x] 11.2 Inspect the notice, route, choices and replies on three packaged viewports.
+
+### 11 evidence · 27 December 2026
+- [Evening life](https://github.com/mortenbroesby/beyond-the-hills/pull/342) merged at 0d61c35b. Remote tree matched the reviewed head.
+- Decisions 08, 16 and 27. Release tests passed both difficulties and planning settings, including missing supplies, preserving the last portion, all four gifts, decline, replay, independent travel and expiry. The board path checks SparePlanks before withdrawal.
+- ProofMac neighbour-help passed at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-neighbour-help/Arrival, Mayor, Choice and Reply with Roof and Fall suffixes. A village morning ticks into each notice, then More → Mayor → Requests. Seed and medicine are supplied by the proof for the choice and restore tests. Physical touch untested.

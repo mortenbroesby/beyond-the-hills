@@ -16,6 +16,50 @@ static class JourneyChecks
         return t;
     }
 
+    static void VillageFavours()
+    {
+        foreach(bool planning in new[]{true,false})
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        {
+            var solo=Town.NewJourney(9,mode);
+            solo.Day=4;
+            Check(solo.Request==Favour.None && !solo.Respond(Favour.Roof,Answer.First),"no solo requests");
+            var t=Town.InhabitedVillage(9,mode,planning);
+            Check(t.Request==Favour.None,"quiet first day");
+            t.Tick(3*Town.DaySeconds);
+            Check(t.Request==Favour.Roof && t.Reply==Answer.Waiting,"leaking roof");
+            int mixed=t.MixedSeeds;
+            var refuse=Restore(t);
+            Check(refuse.Respond(Favour.Roof,Answer.Declined) && refuse.MixedSeeds==mixed &&
+                !refuse.Respond(Favour.Roof,Answer.Second),"respect refusal");
+            var board=Restore(t);
+            board.SetStock(Good.Plank,0);
+            Check(!board.Respond(Favour.Roof,Answer.First),"no board");
+            board.SetStock(Good.Plank,6);
+            Check(board.Respond(Favour.Roof,Answer.First) && board.Available(Good.Plank)==5,"patch roof");
+            t.FirSeeds=1;
+            Check(t.Respond(Favour.Roof,Answer.Second) && t.FirSeeds==0 && t.MixedSeeds==mixed+3 &&
+                !t.Respond(Favour.Roof,Answer.Second),"trade for turf once");
+            t=Restore(t);
+            Check(t.Reply==Answer.Second && SettlementCheckpoint.Accepts(t,true),"roof response recovery");
+            t.Tick(5*Town.DaySeconds);
+            Check(t.Request==Favour.Traveller && !t.Respond(Favour.Roof,Answer.Second),"later visit");
+            int coins=t.Coins;
+            var broth=Restore(t);
+            broth.Fish=broth.SmokedFish=broth.Berries=0;
+            broth.SetStock(Good.Bread,0);
+            broth.Roots=1;
+            Check(!broth.Respond(Favour.Traveller,Answer.Second),"protect supper");
+            broth.Roots+=broth.Villagers;
+            Check(broth.Respond(Favour.Traveller,Answer.Second) && broth.Coins==coins+4,"spare broth");
+            t.Remedies=1;
+            Check(t.Respond(Favour.Traveller,Answer.First) && t.Coins==coins+4 && t.Remedies==0 &&
+                Restore(t).Reply==Answer.First,"medicine for a traveller");
+            t.Tick(2*Town.DaySeconds);
+            Check(t.Request==Favour.None && !t.Respond(Favour.Traveller,Answer.First),"requests expire");
+        }
+    }
+
     static void Angling()
     {
         Town Cast(int hour,bool fly,bool rain,bool village=false,bool accurate=true)
@@ -429,6 +473,7 @@ static class JourneyChecks
             Check(!guest.InnEvening && guest.Workers.Exists(w=>w.Task is Work.Rest or Work.Sleeping),
                 "villagers head home");
         }
+        VillageFavours();
         Angling();
         Market();
         SevenPlaces();
