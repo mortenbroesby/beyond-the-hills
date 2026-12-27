@@ -12,3 +12,6 @@ Give ordinary builders an unfinished home. Put a damaged handcart by the weather
 
 ## Three restorations
 Let Marta point to three optional projects in the Mayor panel. Reuse real sites, production and bridge construction. Keep the existing planner switch and do not require a project to play.
+
+## Watch a building rise
+Make the five existing construction stages easy to follow. Show sawing at the trestle, retain hammer and delivery work, and verify furnishings and occupation. Restore the workshop proof’s riverbank setup so it checks the actual working waterwheel.

@@ -48,3 +48,8 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [1.2 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/324) at 4f82f1f1. Verified the remote tree. Decisions 01, 08, 11, 12 and 19 guide these optional orders.
 - Release scenarios covered both difficulties, all six orderings, both planners, refusal with insufficient stone, no double claim, save recovery, an added bridge, and actual plank and grain output. The first field test produced no grain. Reserving a validated field with the order gave 10 grain on day one under manual planning with a woodcutter and 8 with Marta, in both modes on seed 9.
 - ProofMac `restore-village` passed at 390×844, 844×390 and 1280×720. Under `Builds/Hour-{width}-restore-village`, VillageChoice shows the entry cue, Mayor and Restorations keep controls inside the panel, AfterBridge disables the used option and Restored shows the bottom Village toolbar. No personal joystick in Village view. Closing the panel spent nothing. Reopening after recovery preserved costs. Simulated button submits, not physical touch or mouse input.
+
+### 3 details
+- [ ] Follow the five model states and ordinary deliveries to a furnished home.
+- [ ] Fit and verify the saw and hammer under ordinary, paused and reduced motion.
+- [ ] Verify the completed riverside workshop, including its operating wheel.
