@@ -957,6 +957,16 @@ Close the Editor before running a batch build in this worktree. Check `git statu
 
 Build players from the source worktree with Mac and Web support installed. Use **Valley → Build Mac** or **Valley → Build Web** with the corresponding platform selected, and .NET 8 for independent simulation tests. Keep packaged checks separate from Editor captures. For unattended builds, close the source project in the Editor and set U to the Unity executable.
 
+The Mac commands select a versioned [Unity Build Profile](Assets/Settings/Build%20Profiles) explicitly. Inspect them in **File → Build Profiles** or with `unity build --list-profiles`. Use the Valley commands below for packaging so shader validation, versioning and output paths stay consistent.
+
+| Command | Profile | Purpose |
+| --- | --- | --- |
+| `ValleyBuild.Mac` | Mac | Ordinary game without test or profiling entry points |
+| `ValleyBuild.ProofMac` | Mac Proof | Scripted journeys with separate saves (`VALLEY_PROOF`) |
+| `ValleyBuild.ProfileMac` | Mac Performance | Development player that measures Building rush (`VALLEY_PROFILE`) |
+
+All three share the Valley scene and project settings. Select Web before using the Web menu. Its export still prepares the loading artwork and icon. See [trial evidence and limitations](openspec/changes/try-mac-build-profile/tasks.md).
+
 ```sh
 dotnet run --project Tests -c Release
 "$U" -batchmode -nographics -quit -projectPath "$PWD" -buildTarget OSXUniversal -executeMethod ValleyBuild.Mac -logFile /tmp/hills-mac.log

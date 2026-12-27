@@ -1,4 +1,4 @@
-#if VALLEY_PROFILE
+#if VALLEY_PROFILE && !UNITY_EDITOR
 using System;
 using System.Collections;
 using Unity.Profiling;
@@ -21,7 +21,7 @@ namespace Hills
         partial void BeginWoodlandSample();
         partial void EndWoodlandSample();
 
-#if VALLEY_PROFILE
+#if VALLEY_PROFILE && !UNITY_EDITOR
         double groupStart;
         internal double GardenTime { get; private set; }
         internal double BuildingTime { get; private set; }
@@ -74,7 +74,7 @@ namespace Hills
         partial void BeginRefreshSample();
         partial void EndRefreshSample();
 
-#if VALLEY_PROFILE
+#if VALLEY_PROFILE && !UNITY_EDITOR
         void StartProfile()
         {
             proof=true;

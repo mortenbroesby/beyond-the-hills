@@ -7,7 +7,7 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
-#if VALLEY_PROOF || VALLEY_PROFILE
+#if VALLEY_PROOF || (VALLEY_PROFILE && !UNITY_EDITOR)
         bool proof;
 #else
         bool proof => false;
@@ -62,7 +62,7 @@ namespace Hills
             reverse=PlayerPrefs.GetInt(ReverseKey,0)!=0;
 #if VALLEY_PROOF
             StartProofIfRequested();
-#elif VALLEY_PROFILE
+#elif VALLEY_PROFILE && !UNITY_EDITOR
             StartProfile();
 #endif
             hints=PlayerPrefs.GetInt(HintsKey,0)!=0;
@@ -454,7 +454,7 @@ namespace Hills
         {
 #if VALLEY_PROOF
             if(proof) { ProofStep(); return; }
-#elif VALLEY_PROFILE
+#elif VALLEY_PROFILE && !UNITY_EDITOR
             if(proof) return;
 #endif
             ReadPlayerInput();
