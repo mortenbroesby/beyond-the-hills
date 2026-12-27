@@ -35,9 +35,10 @@ static class VillageScenarioChecks
                 village.ValidHomes(),"founded River Meadow with valid homes and square");
         CheckHarvest(Town.EstablishedVillage());
         CheckHarvest(Town.BuildingRush());
-        Check(small.Planning && small.Villagers==4 && small.Beds==6 && small.ValidHomes() && small.ValidSquare() &&
+        Check(small.Steward==-1 && !small.Planning && small.Villagers==4 && small.Beds==6 && small.ValidHomes() && small.ValidSquare() &&
             small.Sites.Exists(s=>s.Kind==Kind.Farm && s.Complete) &&
-            small.Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Complete),"established suppliers");
+            small.Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Complete),"established suppliers before any mayor choice");
+        Check(small.Appoint(0),"appoint after entry");
         small.Tick(120);
         Check(small.SquareOpen && small.BedGoal==32,"planning continues");
         var orders=busy.Sites.Where(s=>!s.Complete).ToArray();

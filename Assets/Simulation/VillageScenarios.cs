@@ -29,7 +29,7 @@ namespace Hills
 
         public static Town BuildingRush()
         {
-            var t=NewVillage(9,Difficulty.Easy);
+            var t=NewVillage(9,Difficulty.Easy,appointMayor:true);
             t.Reveal(0,0,30);
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-17 && Parent(p.GX)<=6 && Math.Abs(Parent(p.GZ))<=16);
             foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
@@ -73,7 +73,7 @@ namespace Hills
 
         public static Town ElectricVillage()
         {
-            var t=NewVillage(9,Difficulty.Easy);
+            var t=NewVillage(9,Difficulty.Easy,appointMayor:true);
             t.PausePlanning();
             t.SetStock(Good.Plank,37);
             if(!t.BuildSquare(3,1)) throw new InvalidOperationException("Missing district square");

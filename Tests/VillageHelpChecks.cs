@@ -13,7 +13,7 @@ static class VillageHelpChecks
         JourneyAndReturn();
         foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
         {
-            var village=Town.NewVillage(17,mode);
+            var village=Town.NewVillage(17,mode,appointMayor:true);
             Check(village.TakeControl(village.Player),"control Runa");
             for(int day=1;day<=8;day++)
             {
@@ -39,12 +39,12 @@ static class VillageHelpChecks
         var solo=Town.NewJourney(9);
         solo.Tick(30);
         Check(!solo.HelpingVillage && solo.IdleTicks==0 && !solo.Planning,"leave the journey alone");
-        Check(solo.OrderVillage(-5,0,0,false),"found personally");
+        Check(solo.OrderVillage(-5,0,0),"found personally");
         solo.Tick(90);
         Check(!solo.Planning && solo.Sites.Count==1 && solo.SetPlanning(true),"delegate later");
         solo.Tick(240*5);
         Check(solo.SquareOpen && solo.BedGoal==32,"later mayor grows the same village");
-        var t=Town.NewVillage(9,Difficulty.Normal);
+        var t=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
         t.Tick(7);
         Check(!t.HelpingVillage && t.IdleTicks==140,"grace period");
         t=BreadRouteChecks.Copy(t);
@@ -64,7 +64,7 @@ static class VillageHelpChecks
         t.SetPlanning(false);
         t.Tick(90);
         Check(t.Sites.Count==1 && !t.SquareOpen && t.Fish>0,"pause orders independently of fishing");
-        t=Town.NewVillage(9,Difficulty.Normal);
+        t=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
         for(int i=0;i<2400 && !t.Sites.Exists(s=>s.Kind==Kind.Farm);i++) t.Tick(1);
         var planned=t.Sites.Find(s=>s.Kind==Kind.Farm);
         Check(planned!=null && !planned.Complete && planned.Field.Length>=6 && t.ValidFields(),"order farmland with a barn");
@@ -142,12 +142,12 @@ static class VillageHelpChecks
 
     static void Timber()
     {
-        var t=Town.NewVillage(9,Difficulty.Normal);
+        var t=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
         t.Tick(52);
         var w=t.Workers[t.Player];
         Check(w.Task==Work.Chop && t.HelpingVillage && t.ValidHelp(),"low logs before extra fish");
         int shed=w.SiteIndex, trees=t.Trees.Count;
-        var ordered=Town.NewVillage(9,Difficulty.Normal);
+        var ordered=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
         ordered.TakeControl(ordered.Player);
         ordered.Tick(51);
         int standing=ordered.Trees.Count;

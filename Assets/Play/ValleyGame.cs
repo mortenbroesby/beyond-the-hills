@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
-        enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -94,7 +94,8 @@ namespace Hills
             speed=1;
             paused=false;
             Map();
-            if(town.Cave.Active) ShowExpedition(true);
+            if(restore?.ChoosingMayor==true) Open(Panel.Planner);
+            else if(town.Cave.Active) ShowExpedition(true);
             else if(town.Depth>0) Open(Panel.Mine);
             else if(restore!=null) Notice("Valley restored");
             else
@@ -157,7 +158,7 @@ namespace Hills
         bool Save()
         {
             if(!playing) return false;
-            var slot=new ValleySave { Town=town, Overview=overview, X=world.Centre.x, Z=world.Centre.y, Size=world.Size, Seconds=age };
+            var slot=new ValleySave { Town=town, ChoosingMayor=panel==Panel.Planner, Overview=overview, X=world.Centre.x, Z=world.Centre.y, Size=world.Size, Seconds=age };
             var checkpoint=slot.Write(temporary);
             if(checkpoint==null) { Notice("Could not save. Check local storage."); return false; }
             saved=checkpoint;
@@ -180,7 +181,7 @@ namespace Hills
             draggingList=draggingThumb=false;
             if(p==Panel.Growth) growthSpace=town.GrowthSpace();
             if(p==Panel.Journey) difficulty=Difficulty.Normal;
-            if(p==Panel.Setup) { appointMayor=null; shortFirstYear=false; }
+            if(p==Panel.Setup) shortFirstYear=false;
             if(p==Panel.Construct) { buildOffset=0; buildGroup=BuildHome; }
             if(p==Panel.Goods) goodsGroup=0;
             if(p==Panel.Pack) ResetPack();
@@ -207,6 +208,7 @@ namespace Hills
 
         void Back()
         {
+            if(panel==Panel.Planner) return;
             if(GroupedPanel) { CloseDialog(); return; }
             if(skyMenu) { skyMenu=false; return; }
             if(resourceCell.HasValue || pickedNeighbour!=null) { ClearWorldChoice(); return; }
