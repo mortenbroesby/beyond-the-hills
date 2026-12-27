@@ -484,7 +484,8 @@ namespace Hills
                     end+1==last ? $"Next · {last}" : $"Next · {end+1}–{last}";
                 if(Button(x+width-third,y+255,third,next,size:14)) page=end==town.Villagers ? 0 : end/8+1;
             }
-            string news=town.FarmNeedsSeed ? (town.Finds.Count>0 ? "No seed at the farm. Deliver grain or gather wild seeds." :
+            string news=town.FarmNeedsMixedSeed ? "No mixed seeds. Gather a wild patch or bring in ripe roots." :
+                town.FarmNeedsSeed ? (town.Finds.Count>0 ? "No seed at the farm. Deliver grain or gather wild seeds." :
                 "Out of seed. Return fresh grain or check for wild seeds at dawn.") :
                 town.ColdWork ? "Cold homes. Open Seasons to restore the work bonus." :
                 "A bed and supper shorten jobs by 15%. Vary meals for a bigger bonus.";

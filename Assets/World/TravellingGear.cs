@@ -113,8 +113,9 @@ namespace Hills
             }
 
             internal void Pose(float cycle,float weight,Matrix4x4 torso,Matrix4x4[] joints,
-                bool loaded,float strike,float tend,float lift,float height,float run,bool rod)
+                bool loaded,float strike,float tend,float lift,float height,float run,Hold hold)
             {
+                bool oneHanded=hold is Hold.Rod or Hold.Spear;
                 var frames=pattern.Frames;
                 int steps=frames.Length-1;
                 float phase=Repeat(cycle,1)*steps;
@@ -124,8 +125,8 @@ namespace Hills
                 var idle=frames[0];
                 for(int j=0;j<4;j++)
                     arms[j]=joints[(j<2 ? (int)Bone.LArm : (int)Bone.RArm)+j%2]*pattern.Bind[j];
-                // Only the rod hand reaches forward. Let the other arm rest.
-                float Reach(float mark) => rod && mark<0 ? 0 :
+                // Lock the spear hand through the entire stride. Leave the other arm free.
+                float Reach(float mark) => oneHanded && mark<0 ? 0 : hold==Hold.Spear ? 1 :
                     loaded ? 1 : Max(mark>0 ? lift : 0,Max(strike,tend));
                 var gripPoint=joints[(int)Bone.RHand].MultiplyPoint3x4(Vector3.zero);
                 // Keep the sampled shoulder swing. Flex each forearm about its
@@ -175,12 +176,21 @@ namespace Hills
                             arms[j+1].MultiplyPoint3x4(idle[i]),InverseLerp(.28f,.4f,Abs(arm)));
                         // The sampled mesh ends in extended fingers. Curl them back
                         // around the grip, leaving the wrist and forearm untouched.
-                        if((rod || !loaded && lift>0) && arm>.615f)
+                        if(hold==Hold.Trout && Abs(arm)>.60f)
+                        {
+                            // Cup the belly, then turn the fingertips up the near flank.
+                            float t=InverseLerp(.60f,.81f,Abs(arm));
+                            var wrist=joints[arm<0 ? (int)Bone.LHand : (int)Bone.RHand].MultiplyPoint3x4(Vector3.zero);
+                            var knuckle=Vector3.ClampMagnitude(target-wrist,.026f);
+                            var palm=wrist+knuckle*.64f+new Vector3(-Sign(arm)*.009f*t,.098f*t*t-.024f*t,.071f*Sin(t*1.94f));
+                            target=Vector3.Lerp(target,palm,SmoothStep(0,1,t*3));
+                        }
+                        else if((oneHanded || !loaded && lift>0) && arm>.615f)
                         {
                             float curl=InverseLerp(.615f,.81f,arm);
                             var knuckle=Vector3.ClampMagnitude(target-gripPoint,.028f);
                             var closed=gripPoint+knuckle*(1-.65f*curl)+Vector3.left*(curl*.019f);
-                            target=Vector3.Lerp(target,closed,(rod ? 1 : lift)*SmoothStep(0,1,curl*3));
+                            target=Vector3.Lerp(target,closed,(oneHanded ? 1 : lift)*SmoothStep(0,1,curl*3));
                         }
                         p=Vector3.Lerp(p,target,action*InverseLerp(.08f,.18f,Abs(arm)));
                     }

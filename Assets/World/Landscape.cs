@@ -545,6 +545,7 @@ namespace Hills
 
         void Buildings()
         {
+            IndexTilledGround();
             bool changes=houses.Count!=town.Sites.Count || shells.Count!=town.Dismantling.Count;
             ShowDismantling();
             ShowSquare();

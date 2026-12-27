@@ -26,7 +26,7 @@ static class SoilChecks
         t.Sites.Add(farm);
         farm.Beds=new[]{1,1};
         farm.Field=FieldOrderChecks.Prepared(facing==3 ? 5 : 3,6);
-        farm.Field[1].Barley=true;
+        farm.Field[1].Crop=Crop.Barley;
         for(int tick=1;tick<=130;tick++)
         {
             t.Tick(.05f);
@@ -68,7 +68,7 @@ static class SoilChecks
         t.Mode=mode;
         t.ShortFirstYear=shortYear;
         t.DayTick=Town.DaySeconds*20-36;
-        var farm=new Site{Kind=Kind.Farm,X=5,Z=4,Complete=true,Suspended=true,Facing=3,Field=FieldOrderChecks.Prepared(5,6,barley),Beds=new int[2]};
+        var farm=new Site{Kind=Kind.Farm,X=5,Z=4,Complete=true,Suspended=true,Facing=3,Field=FieldOrderChecks.Prepared(5,6,barley ? Crop.Barley : Crop.Wheat),Beds=new int[2]};
         farm.Beds[0]=1;
         t.Sites.Add(farm);
         int ticks=t.FieldTicks(farm,0);

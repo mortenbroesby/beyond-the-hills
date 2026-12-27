@@ -115,11 +115,16 @@ namespace Hills
             return PackLeft-occupied*QuickPitch-4;
         }
 
-        void QuickBar()
+        float activityHeight;
+        void QuickBar(string activity=null)
         {
             var w=town.Workers[town.Controlled];
             float left=PackLeft,top=H-74,pitch=QuickPitch,start=QuickStart();
-            Card(start-5,top-5,W-start-3,72);
+            float width=W-start-3;
+            activityHeight=string.IsNullOrEmpty(activity) ? 0 : 42;
+            float y=top-5-activityHeight;
+            HudPanel(start-5,y,width,72+activityHeight,activityHeight);
+            if(activityHeight>0) Label(start+1,y,width-12,activityHeight,activity,15,true,Cream);
             float next=start;
             for(int i=0;i<QuickCount;i++)
             {

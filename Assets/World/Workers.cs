@@ -178,8 +178,8 @@ namespace Hills
         internal Mesh Trout()
         {
             // Cross sections run from the snout to the narrow root of the tail.
-            var back=Dye(0x28504c); var flank=Dye(0x7ba99a); var belly=Dye(0xffebc5);
-            var stripe=Dye(0xd88669); var fin=Dye(0xb36238);
+            var back=Dye(0x234658); var flank=Dye(0x93bdbe); var belly=Dye(0xfff1cf);
+            var stripe=Dye(0xe98e72); var fin=Dye(0xc06937);
             var sections=new (float x,float height,float width)[] {
                 (-.208f,.009f,.009f),(-.171f,.043f,.034f),(-.122f,.064f,.047f),
                 (-.051f,.071f,.051f),(.029f,.062f,.042f),(.098f,.034f,.026f),(.14f,.017f,.012f)
@@ -205,7 +205,7 @@ namespace Hills
             for(int j=0;j<12;j++)
             {
                 int band=Min(j,11-j);
-                Color dye=band==0 ? back : band>=4 ? belly : band==3 && i>0 ? stripe : flank;
+                Color dye=band==0 ? back : band>=4 ? belly : band==3 && i>0 ? stripe : band==1 ? Dye(0x548693) : flank;
                 var a=Rim(i,j); var b=Rim(i,j+1); var c=Rim(i+1,j+1); var d=Rim(i+1,j);
                 Tri(a,b,c,dye); Tri(a,c,d,dye);
                 if(i==0) Tri(Vector3.left*.208f,b,a,Tar);
@@ -213,10 +213,17 @@ namespace Hills
             for(int side=-1;side<=1;side+=2)
             {
                 Vector3 At(float x,float y,float z) => new Vector3(x,y,z*side);
-                Fin(At(.123f,0,0),At(.212f,.062f*side,0),At(.187f,0,0));
+                // Broad lobes and a deep fork separate the tail from the supporting hand.
+                var tip=At(.231f,.074f*side,0);
+                Fin(At(.132f,.014f*side,0),tip,At(.194f,0,0));
+                Fin(At(.132f,.014f*side,0),At(.194f,0,0),At(.132f,0,0));
+                Beam(At(-.205f,-.004f,.01f),At(-.171f,-.011f,.034f),.004f,Tar);
+                Beam(At(-.131f,.027f,.042f),At(-.12f,0,.048f),.006f,back);
+                Beam(At(-.12f,0,.048f),At(-.135f,-.033f,.038f),.006f,back);
                 Fin(At(-.116f,-.015f,.041f),At(-.066f,-.058f,.067f),At(-.07f,-.022f,.048f));
                 Log(At(-.162f,.014f,.029f),At(-.162f,.014f,.039f),.014f,Ochre,Heart);
-                Log(At(-.162f,.014f,.039f),At(-.162f,.014f,.043f),.009f,Iron,Iron);
+                Log(At(-.162f,.014f,.039f),At(-.162f,.014f,.044f),.01f,Tar,Tar);
+                Log(At(-.165f,.018f,.044f),At(-.165f,.018f,.046f),.003f,belly,belly);
                 for(int i=2;i<=5;i++)
                 {
                     var p=Rim(i,side*2);
@@ -267,8 +274,9 @@ namespace Hills
             public float Cycle, Weight, Run, Setup;
         }
         readonly List<Walker> walkers=new List<Walker>();
-        Mesh charge,coal,bars,flatPack,basket,freightCrate;
-        Mesh CarriedMesh(Worker w) => w.Basket || w.Produce!=Crop.None ? basket :
+        Mesh charge,coal,bars,flatPack,basket,carrots,potatoes,freightCrate;
+        Mesh CarriedMesh(Worker w) => w.Produce==Crop.Carrot ? carrots : w.Produce==Crop.Potato ? potatoes :
+            w.Basket || w.Produce!=Crop.None ? basket :
             w.Task==Work.Back && (w.Freight.Tool!=Gear.None || w.Freight.IsOre) ? freightCrate :
             w.Task==Work.DeliverFurniture || (w.Task==Work.Back && w.SalvagedSet) ? flatPack : w.Metal switch {
             MetalLoad.Charge => charge, MetalLoad.Charcoal => coal, MetalLoad.Iron => bars,
@@ -317,6 +325,8 @@ namespace Hills
             wheels=Keep(new BuildingModel().CartWheels());
             flatPack=Keep(new BuildingModel().TableBundle());
             basket=Keep(new BuildingModel().Basket());
+            carrots=Keep(new BuildingModel().Basket(Crop.Carrot));
+            potatoes=Keep(new BuildingModel().Basket(Crop.Potato));
             freightCrate=Keep(new BuildingModel().FreightCrate());
             charge=Keep(new BuildingModel().ForgeBundle(MetalLoad.Charge));
             coal=Keep(new BuildingModel().ForgeBundle(MetalLoad.Charcoal));
@@ -684,7 +694,8 @@ namespace Hills
                 actor.Hammer.enabled=fieldTool || quarry || smith || chopping || w.BorrowedHammer || ((building || dismantling) && w.HasHammer);
                 if(actor.Hammer.enabled)
                 {
-                    var tool=fieldTool ? (w.Task==Work.Till ? hoe : sickle) :
+                    var tool=fieldTool ? (w.Task==Work.Till ||
+                        !town.Sites[w.SiteIndex].Field[w.Field].Crop.Grain() ? hoe : sickle) :
                         quarry ? pickaxe : breakingStone ? flintPick : chopping ? axe : hammer;
                     if(actor.ToolFilter.sharedMesh!=tool) actor.ToolFilter.sharedMesh=tool;
                     bool packed=w.Cargo!=Good.None && !picking;

@@ -82,9 +82,14 @@ namespace Hills
             }
         }
 
-        public bool TakeControl(int index)
+        public bool TakeControl(int index,bool keepFishing=false)
         {
             if (index < 0 || index >= Workers.Count || (Adventurer>=0 && index!=Adventurer)) return false;
+            if(keepFishing && HelpingVillage && ShoreCast && index==Player)
+            {
+                Controlled=index;
+                return true;
+            }
             if(FoundedVillage) ResumeRuna();
             if (Controlled == index) return true;
             if(OpenMeadow) ResumeControlOfCare(Workers[index]);
@@ -107,9 +112,14 @@ namespace Hills
             w.Revision = -1;
         }
 
-        public void ReleaseControl()
+        public void ReleaseControl(bool keepFishing=false)
         {
             if (Controlled < 0) return;
+            if(keepFishing && HelpingVillage && ShoreCast)
+            {
+                Controlled=-1;
+                return;
+            }
             Worker w = Workers[Controlled];
             if(FoundedVillage) ResumeRuna();
             KitchenTicks=0;
@@ -185,7 +195,7 @@ namespace Hills
             if (tree != null) return tree.Birch ? "A birch grows here" : "A fir grows here";
             if(tool==PlotKind.Plant)
             {
-                if(crop<Crop.Wheat || crop>Crop.Herbs) return "Choose a crop";
+                if(crop<Crop.Wheat || crop>Crop.Carrot) return "Choose a crop";
                 if(Seeds(crop)<=0) return crop.Grain() ? "No grain seeds left" : "Gather mixed seed in the wild";
                 if(plot?.Kind==PlotKind.Hoe) return null;
             }

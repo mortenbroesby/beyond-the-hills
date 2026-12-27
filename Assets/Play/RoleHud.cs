@@ -174,10 +174,11 @@ namespace Hills
                     Label(11,72,238,42,hint,14,true,Gold);
                 }
             }
-            WalkControls();
+            string activity=null;
             if(town.PersonalCast || town.HelpingVillage) FishingCard();
-            else if(!NeighbourChoice() && !ResourceActions()) HarvestShortcuts();
-            if(Personal) QuickBar();
+            else if(!NeighbourChoice() && !ResourceActions()) HarvestShortcuts(out activity);
+            if(Personal) QuickBar(activity);
+            WalkControls();
         }
     }
 }

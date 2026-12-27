@@ -268,10 +268,16 @@ namespace Hills
             {
                 int before=town.Cave.Health;
                 if(!town.CaveGuard()) throw new Exception("Guard");
+                world.CaveFrame(town.Cave,.01f,false);
+                world.CheckSpearGrip();
                 Advance(.45f);
                 UseSpearOrCollect();
                 if(town.Cave.Enemy.Health!=1) throw new Exception("Counter");
-                Advance(.5f);
+                for(int tick=0;tick<10;tick++)
+                {
+                    Advance(.05f);
+                    world.CheckSpearGrip();
+                }
                 UseSpearOrCollect();
                 Advance(.5f);
                 if(town.Cave.Health!=before || town.Cave.Ore==null) throw new Exception("Troll battle");
@@ -297,9 +303,11 @@ namespace Hills
                     var pixel=world.CavePixel(0,CaveTrail.StartZ);
                     Advance(.025f);
                     if(world.CavePixel(0,CaveTrail.StartZ).x>=pixel.x) throw new Exception("Intermediate walk frame");
+                    world.CheckSpearGrip();
                     music=true;
                     UpdateMusic(FadeSeconds,true,true);
-                    if(playingDanger) throw new Exception("Quiet entrance");
+                    if(!playingDanger || !dangerTheme.isPlaying || dangerTheme.volume<=0 || tune.volume>0)
+                        throw new Exception("Missing entrance score");
                     if(StickCentre!=new Vector2(70,H-70)) throw new Exception("Cave stick anchor");
                     Shot("CaveEntrance");
                     break;
@@ -358,7 +366,7 @@ namespace Hills
                     Fight();
                     if(dayTick==town.DayTick) throw new Exception("Village froze");
                     UpdateMusic(.5f,true,true);
-                    if(tune.volume<=0 || dangerTheme.volume<=0) throw new Exception("Fade after combat");
+                    if(tune.volume>0 || !dangerTheme.isPlaying || dangerTheme.volume<=0) throw new Exception("Lost expedition score");
                     Shot("TrollOre");
                     break;
                 case 568:

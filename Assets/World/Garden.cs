@@ -8,7 +8,7 @@ namespace Hills
     {
         const float Width=1f/Town.Subdivisions;
         readonly Dictionary<Vector2Int,(Transform root,PlotKind kind,MeshFilter crop)> beds = new Dictionary<Vector2Int,(Transform,PlotKind,MeshFilter)>();
-        readonly Mesh[,] crops=new Mesh[(int)Crop.Herbs+1,3];
+        readonly Mesh[,] crops=new Mesh[System.Enum.GetValues(typeof(Crop)).Length,3];
         Mesh PlantMesh(Crop crop,int stage)
         {
             if(crop.Grain()) return Wheat(stage);

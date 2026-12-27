@@ -515,6 +515,110 @@ namespace Hills
         int bushPreviewStep;
         int beforeCottagePlanks;
 
+        ProofAction CheckRootCrops(int step)
+        {
+            void PreviewRoot(MapCommand command,int x)
+            {
+                PressOrder(command);
+                Paint(new Vector2Int(x,-4),false);
+                if(fieldIssue!=null || painted.Count!=1) throw new Exception("Root preview "+fieldIssue);
+                // Look back toward the hall so its roof cannot hide either planting.
+                world.Turn(2-world.Bearing,true);
+                world.Focus(2.5f,-4);
+                world.Size=zoom=narrow ? 4 : 3.5f;
+                toast="";
+            }
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    PlaceMode(Kind.Farm);
+                    Pick(world.View.WorldToScreenPoint(world.Ground(0,-5)));
+                    ConfirmTool();
+                    Advance(40);
+                    town.MixedSeeds=2;
+                    town.GrainSeeds=town.GardenSeeds=0;
+                    SelectSite(1,true);
+                    PressOrder(MapCommand.Fields);
+                    break;
+                case 2:
+                    Shot("RootOrders");
+                    break;
+                case 3:
+                    PreviewRoot(MapCommand.Carrot,2);
+                    break;
+                case 4:
+                    Shot("CarrotPlan");
+                    break;
+                case 5:
+                    ConfirmTool();
+                    if(town.Sites[1].Field[0].Crop!=Crop.Carrot) throw new Exception("Carrot order");
+                    SelectSite(1,true);
+                    PressOrder(MapCommand.Fields);
+                    PreviewRoot(MapCommand.Potato,3);
+                    break;
+                case 6:
+                    Shot("PotatoPlan");
+                    break;
+                case 7:
+                    ConfirmTool();
+                    if(town.Sites[1].Field[1].Crop!=Crop.Potato || !town.SetPlanting(1,Planting.Once) ||
+                        !town.AssignHut(1,2) || !town.AssignHut(1,3,true)) throw new Exception("Potato order");
+                    Deselect();
+                    break;
+                case 8:
+                case 9:
+                    Crop expected=step==8 ? Crop.Carrot : Crop.Potato;
+                    for(int i=0;i<6000 && !town.Workers.Exists(w=>w.Produce==expected);i++) town.Tick(.05f);
+                    var carrier=town.Workers.Find(w=>w.Produce==expected);
+                    if(carrier==null || carrier.Task!=Work.CarrySheaf || carrier.Cargo!=Good.None || !Save())
+                        throw new Exception("Missing crop delivery "+expected);
+                    StartValley(saved);
+                    if(!town.Workers.Exists(w=>w.Produce==expected)) throw new Exception("Lost "+expected);
+                    world.Turn(2-world.Bearing,true);
+                    world.Focus(carrier.X,carrier.Z);
+                    zoom=world.Size=2;
+                    world.CheckFurrows(1);
+                    Shot(expected+"Basket");
+                    break;
+                case 10:
+                    for(int i=0;i<600 && town.Workers.Exists(w=>w.Produce!=Crop.None);i++) town.Tick(.05f);
+                    if(town.MixedSeeds!=2 || town.Workers.Exists(w=>w.Produce!=Crop.None))
+                        throw new Exception("Missing returned mixed seed");
+                    Debug.Log("VALLEY both roots planted, carried, recovered and delivered");
+                    // Separate display fixture for a side-by-side look at ripe plants and worked earth.
+                    town.Day=1;
+                    town.DayTick=Town.DaySeconds*20/4;
+                    var farm=town.Sites[1];
+                    for(int x=2;x<=5;x++)
+                    for(int z=-6;z<=-3;z++)
+                        if(z!=-4 || x>3)
+                            if(!town.MarkField(1,new CropSquare(x,z,x<4 ? Crop.Carrot : Crop.Potato)))
+                                throw new Exception("Root display fixture "+x+","+z);
+                    for(int i=0;i<farm.Field.Length;i++)
+                    {
+                        farm.Field[i].Tilled=true;
+                        farm.Field[i].Crop=farm.Field[i].X<4 ? Crop.Carrot : Crop.Potato;
+                        farm.Field[i].Spent=false;
+                        farm.Beds[i]=farm.Field[i].Z==-3 ? 0 : farm.RipeAt(i);
+                    }
+                    world.Focus(3.5f,-4.5f);
+                    zoom=world.Size=narrow ? 5.5f : 3.7f;
+                    world.CheckFurrows(1);
+                    toast="";
+                    break;
+                case 11:
+                    Shot("RootBeds");
+                    break;
+                case 12:
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckVillageTrades()
         {
             switch(frame)
@@ -1024,7 +1128,7 @@ namespace Hills
                         return ProofAction.Hold;
                     }
                     ConfirmTool();
-                    if(!town.Sites[1].Field[0].Barley || town.Sites[1].Field[0].Tilled || town.Sites[1].Beds.Length!=8 || !town.SetPlanting(1,Planting.Once) ||
+                    if(town.Sites[1].Field[0].Crop!=Crop.Barley || town.Sites[1].Field[0].Tilled || town.Sites[1].Beds.Length!=8 || !town.SetPlanting(1,Planting.Once) ||
                         !town.AssignHut(1,2) || !town.AssignHut(1,3,true)) throw new Exception("Marked field");
 
                     town.Sites[1].SowFirst=true;
@@ -1046,6 +1150,7 @@ namespace Hills
                     if(town.Workers[2].Task!=Work.Till || !town.Sites[1].Field[1].Tilled || town.Sites[1].Field[7].Tilled || !Save()) throw new Exception("Partial till");
                     StartValley(saved);
                     FrameField(town.Sites[1]);
+                    world.CheckFurrows(1);
                     toast="";
                     Shot("Tilling");
                     return ProofAction.Hold;
@@ -1055,6 +1160,7 @@ namespace Hills
                     StartValley(saved);
                     SelectSite(1,false);
                     FrameField(town.Sites[1]);
+                    world.CheckFurrows(1);
                     toast="";
                     Shot("VillageBarley");
                     return ProofAction.Hold;
@@ -1066,11 +1172,13 @@ namespace Hills
                         throw new Exception("Restore field delivery");
                     SelectSite(1,false);
                     FrameField(town.Sites[1]);
+                    world.CheckFurrows(1);
                     toast="";
                     Shot("FieldHarvest");
                     return ProofAction.Hold;
                 case 556:
                     for(int n=0;n<5000 && town.Available(Good.Grain)<8;n++) town.Tick(.05f);
+                    world.CheckFurrows(1);
                     if(town.Available(Good.Grain)!=8 || town.GrainSeeds!=8 || !town.ClearField(1))
                         throw new Exception("Finish field round and release");
                     Debug.Log("VALLEY one round delivered eight harvests and returned eight seeds");

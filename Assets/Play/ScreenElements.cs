@@ -185,6 +185,7 @@ namespace Hills
             canvas=artLayer;
             visualIndex=actionIndex=siteIndex=0;
             showVillage=false;
+            activityHeight=0;
             ComposeScreen();
         }
 

@@ -119,7 +119,8 @@ namespace Hills
                 (town.Sites[site].Kind is Kind.Farm or Kind.Woodcutter || Personal && town.Sites[site].Outdoor))
                 x=24;
             if(!narrow && follow>=0 && town.NeighboursOpen && !town.Workers[follow].Adventurer) x=24;
-            int extra=editingOrders && SelectedSite?.HasOrders==true ? 16 : 0;
+            int extra=editingField && SelectedSite?.Kind==Kind.Farm ? 53 :
+                editingOrders && SelectedSite?.HasOrders==true ? 16 : 0;
             y-=extra;
             HudPanel(x-10,y-5,336,260+extra,94);
             if(Dismiss(new Rect(x+264,y+2,50,44))) { CloseInspector(); return; }
@@ -154,6 +155,8 @@ namespace Hills
                     town.Companion(worker) is Worker companion ? CompanyLine(worker,companion) :
                     worker.FishingSkill>0 ? $"{worker.Status} · Fishing {worker.FishingSkill}/3" : worker.Status);
                 if(worker.Adventurer) Label(x,y+94,316,46,"Hero · Lodging at the trading post",16,true);
+                else if(worker.Task==Work.CarrySheaf && worker.Produce.FieldRoot())
+                    Label(x,y+94,316,46,$"{worker.Produce} to the farm gate\n{worker.Produce.Use()} · 1 mixed seed",16,true,Gold);
                 else if(worker.Cargo==Good.None) Label(x,y+94,316,46,$"{town.Happiness(worker)}% happy · {town.Mood(worker)}\n"+
                     (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" :
                     town.Happiness(worker)<100 ? "Needs a bed and supper" :
@@ -373,10 +376,17 @@ namespace Hills
             }
             if(editingField && s.Kind==Kind.Farm && s.Complete)
             {
-                int barley=0;
-                foreach(var plot in s.Field) if(plot.Barley) barley++;
-                Heading($"Fields · {s.Beds.Length} plots",$"Wheat {s.Beds.Length-barley} · Barley {barley}\n"+
-                    "Pick a crop to paint",19);
+                int wheat=0,barley=0,carrots=0,potatoes=0;
+                foreach(var plot in s.Field)
+                    switch(plot.Crop)
+                    {
+                        case Crop.Wheat: wheat++; break;
+                        case Crop.Barley: barley++; break;
+                        case Crop.Carrot: carrots++; break;
+                        case Crop.Potato: potatoes++; break;
+                    }
+                Heading($"Fields · {s.Beds.Length} plots",$"Wheat {wheat} · Barley {barley}\n"+
+                    $"Carrots {carrots} · Potatoes {potatoes}",19);
                 FieldOrders(s,x,y);
                 return;
             }

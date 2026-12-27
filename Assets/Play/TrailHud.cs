@@ -278,11 +278,10 @@ namespace Hills
             float button=Max(52,46/scale),height=button+110;
             float y=H-(town.SoloJourney ? 8 : 86)-height;
             HudPanel(x,y,width,height);
-            if(town.HelpingVillage)
+            if(fisher.Task==Work.Chop)
             {
-                bool timber=fisher.Task==Work.Chop;
-                Label(x+4,y+8,width-8,34,timber ? "Cutting timber" : "Fishing for the village",17,true,Gold);
-                Label(x+4,y+42,width-8,48,timber ? "The woodcutter needs logs." : "Runa will bring the catch home.",15);
+                Label(x+4,y+8,width-8,34,"Cutting timber",17,true,Gold);
+                Label(x+4,y+42,width-8,48,"The woodcutter needs logs.",15);
                 if(Button(x+10,y+100,width-20,"Take over",size:16,h:button)) town.ResumeRuna();
                 return;
             }
@@ -311,8 +310,12 @@ namespace Hills
                 Label(x+4,y+72,width-8,26,cue,15,true,ready || town.ReelAttempt>0 ? mint : Cream);
             }
             else Label(x+8,y+40,width-16,52,town.SoloJourney ? "The catch stays in your pack." : "Runa brings the fish home.",15);
-            float stop=Max(84,(width-26)*.37f);
-            if(Button(x+10,y+100,stop,"Stop",size:16,h:button)) town.StopFishing();
+            float stop=Max(town.HelpingVillage ? 100 : 84,(width-26)*.37f);
+            if(Button(x+10,y+100,stop,town.HelpingVillage ? "Take over" : "Stop",size:16,h:button))
+            {
+                if(town.HelpingVillage) town.ResumeRuna();
+                else town.StopFishing();
+            }
             else if(Button(x+16+stop,y+100,width-stop-26,"Reel",ready,
                 playing && !paused && town.ReelAttempt==0,19,button)) town.Reel();
         }
@@ -334,7 +337,6 @@ namespace Hills
             if(ActionMenu) { TrailActions(); return; }
             if(trailPage!=TrailPage.Walk) { TrailCard(left); return; }
             bool inspecting=ResourceActions();
-            if(WalkingMode) WalkControls();
             if(inspecting) return;
             if(town.PersonalCast) { FishingCard(); return; }
             bool busy=!JourneyDockVisible;
@@ -354,7 +356,6 @@ namespace Hills
                 else ConfirmStop(left,y,spot);
                 return;
             }
-            QuickBar();
             y-=76;
             float dock=Max(140,W-310),span=W-10-dock;
             string status=town.HasTarget ? town.Workers[town.Controlled].Status :
@@ -367,9 +368,12 @@ namespace Hills
                 town.HasStop ? "Walk to camp" : town.Timber==0 ? "Cut fir" : null;
             string hint=CareHint;
             if(!string.IsNullOrEmpty(hint)) status=hint;
+            bool travelling=town.HasTarget && string.IsNullOrEmpty(hint);
+            QuickBar(travelling ? status : null);
+            y-=activityHeight;
             if(primary==null)
             {
-                if(status!="")
+                if(!travelling && status!="")
                 {
                     HudPanel(dock,y+8,span,54);
                     Label(dock+1,y+8,span-2,54,status,15,true,Gold);
@@ -378,7 +382,7 @@ namespace Hills
             }
             string place=town.AtFire ? town.TemporaryFire ? "Campfire" : "Shelter" :
                 town.AtInn ? "Inn" : town.AtPost ? "Trading post" : town.HasStop ? "Camp" : "Timber";
-            if(!string.IsNullOrEmpty(hint) || town.HasTarget)
+            if(!string.IsNullOrEmpty(hint))
             {
                 HudPanel(dock,y-48,span,48);
                 Label(dock+4,y-48,span-8,48,status,15,true,Gold);

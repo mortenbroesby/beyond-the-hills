@@ -398,8 +398,11 @@ namespace Hills
             LessonPage=0;
         }
         public bool FarmNeedsSeed => GrainSeeds == 0 &&
-            Sites.Exists(s => s.Kind == Kind.Farm && s.Complete && !s.Suspended && !s.Sown && s.NextEmpty()>=0) &&
+            Sites.Exists(s => s.Kind == Kind.Farm && s.Complete && !s.Suspended && s.NeedsSeed(true)) &&
             !Workers.Exists(w => w.CarriesSeed && w.Cargo == Good.Grain);
+        public bool FarmNeedsMixedSeed => MixedSeeds == 0 &&
+            Sites.Exists(s => s.Kind == Kind.Farm && s.Complete && !s.Suspended && s.NeedsSeed(false)) &&
+            !Workers.Exists(w => w.Produce!=Crop.None);
         // A Nordic summer day starts at 03:00. Midnight does not reset village work.
         public int ClockMark => DayTick*144/(DaySeconds*20);
         public int Hour => (3+ClockMark/6)%24;

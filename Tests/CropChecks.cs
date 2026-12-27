@@ -61,7 +61,7 @@ static class CropChecks
             var v=new Town();
             v.TakeControl(0);
             Check(crop.Seconds()==crop switch {
-                Crop.Turnip=>15, Crop.Potato=>75, Crop.Wheat=>30, Crop.Barley=>60,
+                Crop.Turnip=>15, Crop.Potato=>75, Crop.Wheat or Crop.Carrot=>30, Crop.Barley=>60,
                 Crop.Herbs=>25, _=>45
             },"Trial duration");
             int seed=v.Seeds(crop), grain=v.Available(Good.Grain);
@@ -80,7 +80,7 @@ static class CropChecks
             for(int i=0;i<200;i++) v.Tick(.05f);
             Check(v.ValidCrops() && v.Seeds(crop)==seed && v.Workers[0].Produce==Crop.None,"Delivery "+crop);
             Check(crop switch {
-                Crop.Turnip=>v.Roots==1, Crop.Potato=>v.Roots==4, Crop.Flax=>v.Blankets==1,
+                Crop.Turnip=>v.Roots==1, Crop.Carrot=>v.Roots==2, Crop.Potato=>v.Roots==4, Crop.Flax=>v.Blankets==1,
                 Crop.Herbs=>v.Remedies==1, _=>v.Available(Good.Grain)==grain+1
             },"Yield "+crop);
         }
@@ -96,6 +96,6 @@ static class CropChecks
         food.Workers[2].Produce=Crop.Flax;
         food.Workers[2].Task=Work.Idle;
         Check(!food.ValidCrops(),"Impossible load");
-        Console.WriteLine("Passed short rows, steering, six crops, delivery, supper and dawn relief.");
+        Console.WriteLine("Passed short rows, steering, seven crops, delivery, supper and dawn relief.");
     }
 }

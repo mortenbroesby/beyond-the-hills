@@ -22,7 +22,7 @@ namespace Hills
         {
             Card(x-10,y-111,348,195);
             Label(x,y-108,328,32,$"Grain {town.GrainSeeds}   ·   Mixed {town.MixedSeeds}   ·   Fir {town.FirSeeds}",16,true,Gold);
-            for(int i=0;i<6;i++)
+            for(int i=0;i<(int)Crop.Carrot;i++)
             {
                 var crop=(Crop)(i+1);
                 string name=crop+" "+GrowSeconds(crop)+"s";
@@ -32,8 +32,8 @@ namespace Hills
                     return;
                 }
             }
-            if(Button(x,y+31,210,"Hoe a row",true)) SeedChoice(PlotKind.Hoe);
-            if(Button(x+215,y+31,113,"Back")) choosingCrop=false;
+            if(Button(x+110,y+30,107,"Hoe a row",true,size:15)) SeedChoice(PlotKind.Hoe);
+            if(Button(x+220,y+30,107,"Back",size:15)) choosingCrop=false;
         }
 
         readonly System.Collections.Generic.List<int> neighboursHere=new();
@@ -367,8 +367,9 @@ namespace Hills
                 FieldResult(GrainReceipt);
         }
 
-        void HarvestShortcuts()
+        void HarvestShortcuts(out string activity)
         {
+            activity=null;
             if(paused) return;
             var worker=town.Workers[town.Controlled];
             float x=W-244,y=WalkingRow-102;
@@ -419,14 +420,12 @@ namespace Hills
             if(worker.Task!=Work.Manual || town.HasTarget)
             {
                 if(town.Tool==PlotKind.Walk && worker.Task==Work.Manual) return;
-                Card(x,y+34,232,58);
-                string task=worker.PersonalGrain ? "Taking grain to the hall" :
+                activity=worker.PersonalGrain ? "Taking grain to the hall" :
                     town.HasTarget ? town.Tool switch {
                         PlotKind.Plant=>"Walking to the soil", PlotKind.Gather=>"Walking to the seeds",
                         PlotKind.Harvest=>town.PackHarvest ? "Picking for the pack" : "Picking for the hall",
                         _=>worker.Status
                     } : worker.Status;
-                Label(x+6,y+39,220,48,task,16,true,Cream);
                 return;
             }
             for(int i=0;i<Town.LeadCount;i++)
@@ -458,12 +457,12 @@ namespace Hills
             if(available && WorkKey(x)) return;
             bool ripe=crop!=null && crop.Ripe;
             string title=report ? fieldResult : packed ? $"In pack  ·  {worker.FreshGrain} grain" :
-                ripe ? "Ready to harvest" : $"Growing  ·  {GrowSeconds(crop.Crop,1-crop.Growth)}s";
+                ripe ? $"{crop.Crop} · Ready" : $"{crop.Crop} · {GrowSeconds(crop.Crop,1-crop.Growth)}s to grow";
             string action=packed ? town.AtHall ? "Give 1 grain" : "Go home" :
                 ripe ? "Harvest" : "View crop";
             Card(x,y,232,96);
-            if(packed || ripe) Icon(x+10,y+6,32,3);
-            else Emblem(x+10,y+6,32,5);
+            if(packed || ripe && crop.Crop.Grain()) Icon(x+10,y+6,32,3);
+            else Emblem(x+10,y+6,32,ripe ? 6 : 5);
             Label(x+40,y+5,184,32,title,15,true,report || ripe ? Gold : Cream);
             if(!packed)
             {
@@ -567,7 +566,7 @@ namespace Hills
                     town.FindAt(-3,-3)!=null ? "Look near the hall for Seeds" : "Explore for patches marked Seeds";
                 else if(gardenTool==PlotKind.Fell) detail=town.Trees.Count==0 ? "Plant a fir to start a new grove" : "Tap Fell at the base of a mature tree";
                 else if(gardenTool==PlotKind.Plant || gardenTool==PlotKind.Sapling)
-                    detail=$"Seeds left   ·   Grain {town.GrainSeeds}    Fir {town.FirSeeds}";
+                    detail=$"Seeds · {town.GrainSeeds} grain · {town.MixedSeeds} mixed · {town.FirSeeds} fir";
             }
             Label(x,y,328,30,detail,14,true,spotIssue==null ? Cream : Gold);
             if(Personal && gardenTool==PlotKind.Fell)

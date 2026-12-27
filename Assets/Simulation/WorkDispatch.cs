@@ -188,7 +188,7 @@ namespace Hills
             if(s.Complete && FoodSite(s))
             {
                 if(!GateReachable(s)) { s.Observation=SiteActivity.Route; s.Status="No path to gate"; return; }
-                if(s.Ready!=Good.None)
+                if(s.Ready!=Good.None && (s.Kind!=Kind.Farm || !s.HasRootOrder))
                 {
                     if(BeingFetched(s)) s.Observation=SiteActivity.Collection;
                     return;
@@ -201,7 +201,7 @@ namespace Hills
                 if(Tracked(s)) s.Observation=AtWork(s,occupant);
                 return;
             }
-            if(s.Complete && s.Ready==Good.None && s.Kind!=Kind.Bakery && TargetMet(s))
+            if(s.Complete && s.Ready==Good.None && s.Kind!=Kind.Bakery && TargetMet(s) && !s.HasRootOrder)
             {
                 s.Observation=SiteActivity.Target;
                 s.Status="Target reached";

@@ -95,9 +95,60 @@ static class FishingBankChecks
         }
     }
 
+    static void AutomaticCasts()
+    {
+        foreach(bool repeat in new[]{false,true})
+        {
+            var t=Town.NewVillage(9,Difficulty.Normal);
+            Check(t.TakeControl(t.Player) && (!repeat || t.SetFocus(ResidentFocus.Fish)),"Guide Runa");
+            for(int i=0;i<800 && !t.Reeling;i++) t.Tick(.05f);
+            Check(t.Reeling && t.ReelTicks==1 && t.HelpingVillage!=repeat,"Join automatic fishing");
+            var idle=BreadRouteChecks.Copy(t);
+            var missed=BreadRouteChecks.Copy(t);
+            Check(!missed.Reel() && missed.ReelAttempt==-1,"Early automatic attempt");
+            while(!t.ReelReady) t.Tick(.05f);
+            int timer=t.Workers[t.Player].Timer;
+            Check(t.Reel() && t.Workers[t.Player].Timer==timer-20 && t.Independent==repeat &&
+                t.HelpingVillage!=repeat,"Pull without taking over");
+            t=BreadRouteChecks.Copy(t);
+            Check(SettlementCheckpoint.Accepts(t,false) && !t.Reel(),"Restore spent attempt");
+            if(!repeat)
+            {
+                t.ReleaseControl(keepFishing:true);
+                t=BreadRouteChecks.Copy(t);
+                Check(!t.Reeling && !t.Reel() && t.HelpingVillage && SettlementCheckpoint.Accepts(t,true),
+                    "Village view has no active controls");
+                Check(t.TakeControl(t.Player,keepFishing:true) && t.Reeling && !t.Reel() && t.ReelAttempt==1 &&
+                    t.Workers[t.Player].Timer==timer-20,"Follow the same cast");
+            }
+            var cancelled=BreadRouteChecks.Copy(t);
+            if(repeat) cancelled.Hold(); else cancelled.ResumeRuna();
+            Check(cancelled.ValidReel() && cancelled.ReelTicks==0 && !cancelled.Reeling &&
+                !cancelled.HelpingVillage && cancelled.Fish==0,"Clear interrupted automatic cast");
+            t.Tick((timer-20)/20f);
+            Check(t.Workers[t.Player].Catch && t.Workers[t.Player].FishingSkill==1 &&
+                t.Fish==0 && !t.Reeling,"One faster catch, still in transit");
+            foreach(var ordinary in new[]{idle,missed})
+            {
+                ordinary.Tick(7.9f);
+                Check(ordinary.Reeling && ordinary.Workers[ordinary.Player].Timer==1,"Unassisted duration");
+                ordinary.Tick(.05f);
+                Check(ordinary.Workers[ordinary.Player].Catch,"Finish without timing");
+            }
+            for(int i=0;i<500 && t.Fish==0;i++) t.Tick(.05f);
+            Check(t.Fish==1 && t.PersonalFish==0 && t.ValidReel(),"One automatic delivery");
+            if(repeat)
+            {
+                for(int i=0;i<500 && !t.Reeling;i++) t.Tick(.05f);
+                Check(t.Independent && t.Reeling && t.ReelAttempt==0,"Fish again without a new order");
+            }
+        }
+    }
+
     public static void Run()
     {
         ReelChecks();
+        AutomaticCasts();
         Survey(Valley.Meadow,3,0,false);
         Survey(Valley.Pine,-3,-1,false);
         int crown=Survey(Valley.Crown,1,-3,false);

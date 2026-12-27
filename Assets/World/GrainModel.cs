@@ -40,7 +40,7 @@ namespace Hills
                 (basePoint+.8f*d,.021f,Silk), (tip,.001f,Silk));
         }
 
-        internal static Mesh Crop(int stage)
+        internal static Mesh Crop(int stage,bool raised=false)
         {
             var m=new GrainModel();
             var up=Vector3.up;
@@ -54,7 +54,9 @@ namespace Hills
                 var top=root+up*height+outward*.026f;
                 var middle=Vector3.Lerp(root,top,.54f);
                 Color stalk=ripe ? Straw : Leaf;
-                m.Stem(4,(root,.014f,stalk*.57f),(middle,.012f,stalk),(top,young ? .001f : .009f,ripe ? Honey : Lime));
+                // Outer stalks in a clump reach down the shoulder of a raised bed.
+                var basePoint=raised ? root-up*.24f : root;
+                m.Stem(4,(basePoint,.014f,stalk*.57f),(middle,.012f,stalk),(top,young ? .001f : .009f,ripe ? Honey : Lime));
                 for(int side=-1;side<=1;side+=2)
                 {
                     var start=Vector3.Lerp(root,top,young ? .13f : .38f+side*.14f);
@@ -68,14 +70,63 @@ namespace Hills
             return m.Finish(young ? "Wheat shoots" : ripe ? "Golden wheat" : "Wheat stems");
         }
 
+        // A folded blade with a raised midrib, visible from all four bearings.
+        void Blade(Vector3 start,Vector3 tip,float width,Color green)
+        {
+            var side=Vector3.Cross(tip-start,Vector3.up).normalized*width;
+            var mid=Vector3.Lerp(start,tip,.56f);
+            int k=points.Count;
+            points.Add(start); points.Add(mid-side); points.Add(mid+Vector3.up*width*.58f);
+            points.Add(mid+side); points.Add(tip);
+            colours.Add(green*.55f); colours.Add(green*.8f); colours.Add(green*1.17f);
+            colours.Add(green); colours.Add(green*1.09f);
+            foreach(int n in new[]{0,2,1,1,2,4,0,3,2,2,3,4}) triangles.Add(k+n);
+        }
+
+        static Mesh RootPlant(bool carrot,int stage)
+        {
+            var m=new GrainModel();
+            var up=Vector3.up;
+            Color green=carrot ? new Color32(146,191,55,255) : new Color32(69,142,69,255);
+            Color orange=new Color32(252,115,24,255);
+            float scale=stage==0 ? .42f : stage==1 ? .84f : 1;
+            for(int i=0;i<3;i++)
+            {
+                var root=Radial(i*2*PI/3)*.084f;
+                if(stage==2 && carrot)
+                    m.Stem(8,(root,.055f,orange*.68f),(root+up*.07f,.067f,orange),
+                        (root+up*.096f,.041f,orange*1.22f),(root+up*.098f,.003f,Leaf));
+                var top=root+up*((carrot ? .22f : .26f)*scale);
+                m.Stem(4,(root,.014f,green*.6f),(top,.008f,green));
+                for(int j=0;j<5;j++)
+                {
+                    var dir=Radial(i*2.9f+j*2.4f);
+                    var start=Vector3.Lerp(root,top,.46f+j*.106f);
+                    var end=start+(dir*(carrot ? .092f : .137f)+up*(carrot ? .115f : .045f))*scale;
+                    m.Blade(start,end,(carrot ? .022f : .058f)*scale,j%2==0 ? green : green*.82f);
+                    if(carrot && stage>0)
+                        m.Blade(Vector3.Lerp(start,end,.38f),end-dir*.065f+up*.026f,.017f,green);
+                }
+                if(!carrot && stage==2)
+                {
+                    Color white=new Color32(255,243,216,255);
+                    for(int j=0;j<5;j++)
+                        m.Blade(top,top+Radial(j*2*PI/5)*.053f+up*.022f,.022f,white);
+                    m.Stem(5,(top,.018f,Honey),(top+up*.028f,.012f,Silk));
+                }
+            }
+            return m.Finish((carrot ? "Carrot " : "Potato ")+stage);
+        }
+
         internal static Mesh GardenPlant(Hills.Crop crop,int stage)
         {
             var m=new GrainModel();
-            bool roots=crop is Hills.Crop.Turnip or Hills.Crop.Potato;
+            if(crop is Hills.Crop.Carrot or Hills.Crop.Potato)
+                return RootPlant(crop==Hills.Crop.Carrot,stage);
+            bool roots=crop==Hills.Crop.Turnip;
             bool flax=crop==Hills.Crop.Flax;
             Color tip=crop switch {
                 Hills.Crop.Turnip=>new Color32(210,90,144,255),
-                Hills.Crop.Potato=>new Color32(232,165,73,255),
                 Hills.Crop.Flax=>new Color32(98,174,255,255),
                 _=>new Color32(201,128,245,255)
             };

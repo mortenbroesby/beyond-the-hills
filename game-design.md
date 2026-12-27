@@ -78,7 +78,7 @@ The [free play](README.md#free-play-and-tutorials) example below follows the ear
 
 **Go underground.** [Enter a working quarry](README.md#mine-and-refine) with a pickaxe. Pack logs for lower levels or save them for smelting. Iron improves tools for personal work and automatic jobs. [Compare trades and exchange tools](README.md#packs-and-tools) at the hall.
 
-**Try a garden.** [Decorate the village](README.md#decorate-the-village) from **More**. [Play as Runa](README.md#play-as-runa) to hoe a short row, try six crops and place flowers or fence sections beside a workshop. Harvest one ripe square. Watch the grain enter the same hall stock as the farm’s grain. You can also demolish a completed workshop and watch workers salvage the materials.
+**Try a garden.** [Decorate the village](README.md#decorate-the-village) from **More**. [Play as Runa](README.md#play-as-runa) to hoe a short row, try seven crops and place flowers or fence sections beside a workshop. Harvest one ripe square. Watch the grain enter the same hall stock as the farm’s grain. You can also demolish a completed workshop and watch workers salvage the materials.
 
 **Watch construction.** The hall sends one load at a time. A plot stays marked until all its supplies arrive and a villager starts work at the gate. The [foundation, timber frame and enclosure](README.md#captures) show thirds of the labour. The last carrier can do the building. A replacement brings their own tools and experience to the remaining work.
 
@@ -165,6 +165,8 @@ You should be able to leave a safe trip to the hero while you sort out a shortag
 **Real-time combat with tactical pause (D)**
 
 Encounters unfold on the same terrain as the village. Units defend themselves. Pause to inspect threats, reposition the party, pick targets or issue ability orders. Resume to see those orders play out.
+
+**27 December 2026 · Expedition cues (04, 08, 26, 27).** The owner chose Frostwatch from cave entry through exploration and fights. This replaces the earlier threat-only music rule. Enemy sounds and the health display still signal immediate danger. Runa extends the spear from her grip at the same scale throughout the attack.
 
 **21 December 2026 · Cave defence (04, 08, 27).** The owner found repeated thrusts too simple and asked for distinct monster sounds, different survival tactics and a return to base. [Monster counterplay](openspec/changes/deepen-cave-counterplay/tasks.md) pairs each call with a visible warning. Strike heavy enemies during recovery and avoid lingering venom. The original exit preserved the exploration position. Keep that for retreat, but return Runa to the supply camp or completed hall after defeat with gear and coins intact on every difficulty. The unclaimed vault wager still applies.
 
@@ -490,6 +492,10 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 
 ### 27 · How do I know what is happening without opening a panel?
 
+**Travel amendment · 27 December 2026.** The owner chose a [passive activity strip](openspec/changes/anchor-trail-feedback/tasks.md) attached to the pack toolbar. Keep commands separate and clear the message when the task ends.
+
+**Fishing amendment · 27 December 2026.** The owner wants to [join an automatic cast](openspec/changes/join-automatic-fishing/tasks.md) while playing as Runa. Following her from Village lets the same fishing trip continue. Only Runa view offers the timing game. Landing a pull saves time without changing the order, catch or delivery. Cradle the fish close to her body on the walk home.
+
 **Village interiors amendment · 27 December 2026.** The owner wants players to look inside and plan furniture without guiding Runa. Under decisions 11, 12, 13, 17 and 27, [Inside](openspec/changes/plan-village-interiors/proposal.md) opens a finished interior from Village. Leave personal interactions to the visitor. Any free villager may build a confirmed public chest for one spare plank or fit a bed for free. Keep the existing floor limits and household capacity. Preserve the six outdoor workplaces.
 
 **Destination switch amendment · 27 December 2026.** Placing Village view under Actions kept planning explicit but cost an extra tap. The owner [requested a reciprocal icon switch](openspec/changes/keep-runa-controls/proposal.md#destination-switch--27-december-2026). Show the village icon while guiding Runa and her portrait in the same position while managing the village. Keep the switch hidden until founding. The owner clarified that both views share one header. Keep the sky clock, journal with unread count and settings fixed. Use the clock menu for pause, speed and daily report. Reading a letter in Village leaves planning open. Choose Play as Runa for personal activities.
@@ -712,7 +718,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 [Shared gardening and the forager’s hut](openspec/changes/tend-forager-patches/tasks.md) extend the scheduling policies at `22e555e` for decisions 17–20 and 27.
 
-[Field orders](openspec/changes/lay-out-farmsteads/tasks.md) extend decisions 17, 19, 20 and 27. A player-built farmhouse starts empty. Choose wheat or barley and paint reachable squares within a twelve-tile radius of the door. Farmers till the marked grass before sowing. The [open field](openspec/changes/soften-paths-open-farms/tasks.md) follows the painted squares without automatic fences. The River Meadow mayor leaves one tile between farm ground and neighbouring building yards. Nearby crews can help. Wheat trades a tending visit for faster growth. Barley takes twice as long without a care stop. Both draw on real grain seeds and pass through the same gate. Harvest leaves the ground ready to sow again.
+[Field orders](openspec/changes/lay-out-farmsteads/tasks.md) extend decisions 17, 19, 20 and 27. A player-built farmhouse starts empty. Choose wheat, barley, carrots or potatoes and paint reachable squares within a twelve-tile radius of the door. Farmers till the marked grass before sowing. The [open field](openspec/changes/soften-paths-open-farms/tasks.md) follows the painted squares without automatic fences. The River Meadow mayor leaves one tile between farm ground and neighbouring building yards. Nearby crews can help. Wheat trades a tending visit for faster growth. Barley takes twice as long without a care stop. Both draw on grain seeds and pass through the same gate. [Carrots and potatoes](openspec/changes/grow-root-crops/design.md) use the garden’s mixed seeds. Carrots grow sooner and feed two. Potatoes take longer and feed four. The crew returns the seed and credits supper portions when the basket reaches the farm gate. Harvest leaves the ground ready to sow again.
 
 [One loaf](openspec/changes/grow-living-village/tasks.md) connects decisions 17, 19, 20 and 27. Producers and post carriers can move grain and flour directly between gates. A harvest or finished batch waits at its source until pickup. Ingredients in transit or held at a workshop are counted once and cannot be spent from the hall. Only delivered loaves can feed the village. Compare the same trip over grass and a marked road at equal walking speed.
 
