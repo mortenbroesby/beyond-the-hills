@@ -24,9 +24,9 @@ namespace Hills
             if(request==1) Settings();
             else if(request>=2 && request<=5)
             {
-                difficulty=request%2==0 ? Difficulty.Easy : Difficulty.Normal;
+                pendingOpening=(request<=3,request%2==0 ? Difficulty.Easy : Difficulty.Normal);
                 if(saved!=null) ConfirmFrom(Panel.StartOver);
-                else StartMeadow(request<=3);
+                else StartChosenValley();
             }
             return true;
         }
