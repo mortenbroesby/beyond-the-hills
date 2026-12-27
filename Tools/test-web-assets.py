@@ -9,17 +9,20 @@ with tempfile.TemporaryDirectory() as tmp:
     web = root / 'Builds/Web'
     art = web / 'Build/Art'
     art.mkdir(parents=True)
-    for name in ['manifest.webmanifest','troll.png','Build/Dusk.jpg','Build/DuskWide.jpg']:
+    for name in ['manifest.webmanifest','troll.png']:
         (web / name).write_bytes(b'preview')
+    for name in ['Dusk.jpg','DuskWide.jpg']:
+        (web/'Build'/name).write_bytes((Path('Assets/Editor')/name).read_bytes())
     (web/'Build/FjordLights.ogg').write_bytes(Path('Assets/Resources/FjordLights.ogg').read_bytes())
     for key, ext in [('DATA','data'),('CODE','wasm'),('LOADER','loader.js'),('FRAMEWORK','framework.js')]:
         (web / ('Build/Web.'+ext)).write_bytes(b'window.createUnityInstance=async()=>{}')
         template = template.replace('{{{ '+key+'_FILENAME }}}','Web.'+ext)
+    title = "Build/Art/LanternTitle-"+"d"*32+".png"
     sheet = 'Build/Art/New_2-'+'a'*32+'.png'
     unused = 'Build/Art/Unused-'+'c'*32+'.png'
     (web/unused).write_bytes(b'deferred')
     (art/'stale.png').write_bytes(b'old')
-    html = template.replace('{{{ PRODUCT_VERSION }}}','1.0.99').replace('/*VALLEY_ART*/',"New_2:'"+sheet+"',Unused:'"+unused+"'")
+    html = template.replace('{{{ PRODUCT_VERSION }}}','1.0.99').replace('/*VALLEY_ART*/',"LanternTitle:'"+title+"',New_2:'"+sheet+"',Unused:'"+unused+"'")
     (web/'index.html').write_text(html)
 
     def pack():
@@ -35,6 +38,13 @@ with tempfile.TemporaryDirectory() as tmp:
     (aa/'settings.json').write_text('{}')
     (aa/'catalog.hash').write_text('2'*32)
     (aa/'catalog.bin').write_bytes(b'catalog')
+    (web/'index.html').write_text(html.replace("LanternTitle:'"+title+"',",''))
+    (web/sheet).write_bytes(b'art')
+    assert 'Missing opening title' in pack().stderr
+    (web/'index.html').write_text(html)
+    assert pack().returncode, 'Accepted a missing title'
+    (web/sheet).unlink()
+    (web/title).write_bytes(Path("Assets/Resources/LanternTitle.png").read_bytes())
     assert pack().returncode, 'Accepted a missing sheet'
     (web/sheet).write_bytes(b'art')
     (aa/'catalog.bin').unlink()

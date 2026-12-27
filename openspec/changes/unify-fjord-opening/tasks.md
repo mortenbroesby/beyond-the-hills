@@ -19,3 +19,12 @@ Compared the four traveller details against the unchanged phone morning painting
 - [x] 4.1 Remove the duplicate heading and rule. Verify both menu layouts and the unchanged loading title.
 
 Unity ValleyBuild.Mac and the dialogs scenario passed at [390×844](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Opening/TitlePhone.png) and [1280×720](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Opening/Title.png). Both show the controls and version without the heading. The unchanged WebGL template still includes the game title.
+
+## 5. Lantern title
+- [x] 5.1 Prepare the approved illustration and share it between the loader and menu.
+- [x] 5.2 Verify web packaging and the loading title before Unity starts.
+- [x] 5.3 Inspect the title, controls, landmarks and build version in portrait, short landscape and desktop layouts.
+
+The approved lantern illustration is a 97,006-byte transparent PNG. The web art manifest supplies the same file to the loader and Unity. Count it at startup and keep the preview in the player.
+
+Checked the night loader in Chrome with Unity held back and the morning menu in Unity 6000.3.31f1 ProofMac with `-valleyScenario dialogs` at 390×844, 844×390 and 1280×720. The sound button stays at the upper right, the lettering clears the traveller and the version stays with progress or menu controls. Added a dark offset beneath the lettering after checking the bright morning clouds. All three native scenarios, `python3 -B Tools/test-web-assets.py --browser` and `node Tools/recover-web.cjs` passed. A physical phone and a full numbered WebGL build remain unchecked.
