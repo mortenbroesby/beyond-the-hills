@@ -1,0 +1,4 @@
+- [ ] 1. Check permitted, denied and muted opening states, handoff and asset packaging.
+- [ ] 2. Compose and listen to the revised title theme and check its mix and loop.
+- [ ] 3. Implement early playback, preference handoff and fallback.
+- [ ] 4. Verify the player, responsive layouts and browser controls. Record limitations.
