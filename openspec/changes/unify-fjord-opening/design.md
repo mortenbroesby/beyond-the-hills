@@ -14,3 +14,5 @@ Keep the night sky clear. Retain the title download for Unity and the accessible
 The lantern light shares the logo fade. Modulate only the glass and a small warm halo at the illustration’s own scale. Leave the brass frame, lettering and hanging position fixed. Reduce motion uses steady illumination.
 
 Portrait composition uses the upper sky of the existing paintings to fill the extra space above the lowered valley. Move the lower painting down together without distorting Runa. Use the same morning framing under setup and Settings. Allow a compact row for portrait secondary actions so Play, Continue and the version stay reachable. Anchor sound at the upper safe edge. Preserve wide positions.
+
+Use the loaded title's UI Toolkit pointer-down path. Complete the reveal without invoking an action. A press on the scenery must not transfer to a newly revealed choice. Keep the existing speaker and already available buttons functional. Loading gestures must not queue a skip. With no interaction, preserve the approved timing.
