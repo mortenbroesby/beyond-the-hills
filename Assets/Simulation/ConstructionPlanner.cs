@@ -10,27 +10,8 @@ namespace Hills
         public int LayoutSeed, PlanningRound;
         // Blocked reviews change the wait, but never reroll a proposed yard.
         public int PlanningReview;
-        const int RegularReviewTicks=33*20, ReviewVariation=4*20;
-        public const int MinReviewTicks=10*20, MaxReviewTicks=RegularReviewTicks+ReviewVariation;
-
-        // Keep the first minute quiet, then leave time for baking and delivery
-        // before the second supper. Blocked reviews also use up the six shorter waits.
-        public int PlanningInterval
-        {
-            get
-            {
-                // A camp spends its first order on the hall. Check again during
-                // the four mill deliveries and when the first planks arrive.
-                int minimum=PlanningReview switch
-                {
-                    2 when Mode!=Difficulty.Easy => MinReviewTicks,
-                    >=3 and <6 when Mode!=Difficulty.Easy => 12*20,
-                    >=2 and <8 => 16*20,
-                    _ => RegularReviewTicks
-                };
-                return minimum + (int)(SettlementOrder.Preference(LayoutSeed, PlanningReview, 0x4D4159) % (ReviewVariation+1));
-            }
-        }
+        public const int MinReviewTicks=SettlementPolicy.MinReviewTicks, MaxReviewTicks=SettlementPolicy.MaxReviewTicks;
+        public int PlanningInterval => SettlementPolicy.ReviewInterval(LayoutSeed,PlanningReview,Mode);
 
         void PlanConstruction(ref TickChanges changes)
         {
@@ -111,7 +92,7 @@ namespace Hills
                     }
                     choice=planner.Propose(Kind.Cottage,"Room for neighbours");
                 }
-                else if(((delegated && Adults>=3) || (Adults==2 && FullSuppers()<=1)) && AvailableYard(Kind.Forager))
+                else if(AvailableYard(Kind.Forager) && SettlementPolicy.NeedsForager(Adults,SquareOpen,FullSuppers()))
                     choice=planner.Propose(Kind.Forager,"Berries for supper");
                 else if(delegated && Adults>=6 && choice.Project==Kind.Hall)
                 {

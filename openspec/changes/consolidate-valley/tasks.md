@@ -5,7 +5,7 @@
 - [x] 2. Improve food supply while Runa is occupied. Compare seeds, growth, meals, housing and player control. Next isolate simulation decisions.
 
 ## P1 · Architecture and performance
-- [ ] 3. Extract cohesive settlement policies from shared mutable Town state. Verify decision boundaries, replay, checkpoints and existing scenarios. Next separate automation.
+- [x] 3. Extract cohesive settlement policies from shared mutable Town state. Verify decision boundaries, replay, checkpoints and existing scenarios. Next separate automation.
 - [ ] 4. Separate packaged proof drivers from ordinary player code. Keep named scenarios, prove build selection and verify a production startup. Next unify navigation.
 - [ ] 5. Consolidate UI Toolkit components and navigation across related screens. Check Back, input isolation, layout anchors and saved state in three layouts. Next benchmark players.
 - [ ] 6. Profile populated packaged Mac and Web. Record frame and memory results, workload, limits and follow-up priorities. Next review P2 evidence with the owner.
@@ -29,3 +29,7 @@ The two founders were waiting for a third adult to gather berries, while growth 
 After integrating #289, repeat the baseline commands. Occupied served 264/264 with zero assistance samples, 72 residents and 144 beds across 24 villages. Overview served 318/318. For the longer comparison, change busy.json to seeds 9, 7 and 17 and 30 days. All six served 2,238/2,238 in aggregate, baked 128 loaves, finished with 20–28 villagers each and had no departures. Easy 7 grew slowest. These samples do not establish winter balance or unlimited growth.
 
 `dotnet run --project Tests -c Release -- --village-help` includes the journey, inn, occupied play, recovery and handoff. The occupied inn comparison rose from 4/16 to 26/26, equal to released control, with six residents and ten sites after 30 minutes. Next separate the decisions and compare traces.
+
+## Settlement decisions
+
+SettlementPolicy takes scalar facts and returns orders, targets and review timing. Town retains the clock, route checks and custody. Against 84db5cd, `cmp` on --settlement-trace and equality of all 240 daily records in opening.json and busy.json (including serialized state hashes) passed. --village-help exercised the policy boundaries and restore. The #289 --living-village dashboard on the pre-extraction build showed all meals served and 28–30 residents in each released village after 120 minutes. High idle time remains a separate scheduling question. Next isolate player automation.
