@@ -33,3 +33,5 @@ Reuse the satin menu generator for scalable midnight and honey buttons, a layere
 
 ## Settings hierarchy
 Centre an ivory X on the raised face above its bottom shadow. Keep the existing named Close action with at least a 44 by 44 logical target. Use a quieter tertiary treatment for Scenarios in Settings. Keep the three scenario choices secondary and the return primary. Check the title, picker and in-game Settings with the native player.
+
+Compare a single hairline around the Settings panel and controls in a local player capture. Keep this visual alternative out of the shipped styles until selected.

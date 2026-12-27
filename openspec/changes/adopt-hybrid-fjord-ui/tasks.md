@@ -39,3 +39,4 @@ Generated with `node Tools/satin-menu.cjs --controls`. Unity 6000.3.31f1 ProofMa
 ## Settings hierarchy
 - [ ] 16. Centre the Close icon on its face and give Scenarios a tertiary finish.
 - [ ] 17. Verify the controls and return path in portrait, short landscape and desktop layouts.
+- [ ] 18. Show the same phone view with a thin outline for owner comparison only.
