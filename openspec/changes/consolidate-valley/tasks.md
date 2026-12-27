@@ -8,7 +8,7 @@
 - [x] 3. Extract cohesive settlement policies from shared mutable Town state. Verify decision boundaries, replay, checkpoints and existing scenarios. Next separate automation.
 - [x] 4. Separate packaged proof drivers from ordinary player code. Keep named scenarios, prove build selection and verify a production startup. Next unify navigation.
 - [x] 5. Consolidate UI Toolkit components and navigation across related screens. Check Back, input isolation, layout anchors and saved state in three layouts. Next benchmark players.
-- [ ] 6. Profile populated packaged Mac and Web. Record frame and memory results, workload, limits and follow-up priorities. Next review P2 evidence with the owner.
+- [x] 6. Profile populated packaged Mac and Web. Record frame and memory results, workload, limits and follow-up priorities. Next review P2 evidence with the owner.
 
 ## P2 · Future decisions
 - [ ] 7. Build on the existing [catalog](../../../Economy/README.md) for goods, building costs and recipes. Trial research costs and prerequisites first. Reject cycles and unknown studies, then compare generated output and runtime parity before considering professions.
@@ -49,3 +49,9 @@ ValleyBuild.ProofMac with -valleyScenario scenarios and dock passed at 390×844,
 Use the [packaged baseline commands](../measure-valley-runtime/baseline.md#reproduce) on the same host, running each player alone. The regular profiler now starts the public Building rush scenario (32 residents plus Runa, 38 sites, 12 active projects). Run the live simulation for 300 seconds with a fixed camera and 60 seconds in motion. Initial setup measures scenario creation through the first synchronous world refresh, excluding player launch, download and first frame presentation. Only the dedicated woodland trial uses its previous fixture.
 
 The parser enforces matching settlement counts at each phase, 20 terrain crossings, 20 saves and 11 measured restarts after the initial sample. It accepted a matching synthetic pair and rejected ten invalid variants including a wrong roster, different site totals, missing restart and incomplete saves. Synthetic logs are excluded from results.
+
+## Winter follow-up
+
+With the extracted policy, repeat busy.json using `"activity":"walk"`, seed 7 only and 56 days on both difficulties. Both ended with 32 neighbours and 32 beds. They served 2,252/2,252 portions overall, including 896/896 in winter, with zero departures and no sampled Runa assistance. Alternating steering can meet obstacles. This tests continued player input on one seed, not every route or layout.
+
+Both packaged runs passed `python3 Tools/profile-report.py`. [Measured frames, memory, caveats, records and next experiments](players.md) show that village world refresh deserves investigation first. The three P2 options remain unimplemented.
