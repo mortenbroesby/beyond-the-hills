@@ -102,7 +102,7 @@ namespace Hills
             }
         }
 
-        internal Mesh KitchenGarden(bool ready)
+        internal Mesh KitchenGarden(bool ready,bool apple)
         {
             // Gate is at x=0. Keep the planter and nesting box to its left.
             Block(-.84f,.10f,-.46f,.81f,.19f,.32f,Bark);
@@ -137,6 +137,7 @@ namespace Hills
             }
             Hen(-1.47f,-.48f,ready ? -1 : 1,Trim);
             Hen(-1.49f,.65f,ready ? 1 : -1,Dye(0xc67637));
+            if(apple) AppleTree(-1.51f,1.08f,.63f);
             return Join("Hens and kitchen garden");
         }
 

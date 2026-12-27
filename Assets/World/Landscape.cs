@@ -202,7 +202,7 @@ namespace Hills
             if(town.OpenMeadow && (Abs(col-town.MillX)<=2 && Abs(row-town.MillZ)<=2 ||
                 Abs(col-town.InnX)<=2 && Abs(row-town.InnZ)<=2 ||
                 col==town.PartX && row==town.PartZ)) return;
-            for(int i=0;i<Town.LeadCount;i++)
+            for(int i=0;i<town.LeadCount;i++)
             {
                 var clue=town.Lead(i);
                 if(Abs(col-clue.X)<=2 && Abs(row-clue.Z)<=2) return;
@@ -547,7 +547,7 @@ namespace Hills
             }
         }
 
-        readonly Mesh[] kitchenGardens=new Mesh[2];
+        readonly Mesh[] kitchenGardens=new Mesh[4];
 
         void Buildings(bool reduced)
         {
@@ -581,7 +581,7 @@ namespace Hills
                     VisibleMotors++;
                 }
                 if(site.PersonalHome) key|=1<<17;
-                if(site.Homestead) key|=site.GardenReady(town.Day) ? 1<<14 : 1<<13;
+                if(site.Homestead) key|=(site.GardenReady(town.Day) ? 1<<14 : 1<<13) | (town.AppleSeedling ? 1<<15 : 0);
                 if(site.Furnished) key|=1<<18;
                 bool crates=i==0 && !town.SoloJourney && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
@@ -605,8 +605,8 @@ namespace Hills
                 if(site.Homestead)
                 {
                     bool ripe=site.GardenReady(town.Day);
-                    ref var garden=ref kitchenGardens[ripe ? 1 : 0];
-                    if(!garden) garden=Keep(new BuildingModel().KitchenGarden(ripe));
+                    ref var garden=ref kitchenGardens[(ripe ? 1 : 0)+(town.AppleSeedling ? 2 : 0)];
+                    if(!garden) garden=Keep(new BuildingModel().KitchenGarden(ripe,town.AppleSeedling));
                     Draw("Kitchen garden",garden,solidSurface,houses[i]);
                 }
                 BeginAssembly(i,site);

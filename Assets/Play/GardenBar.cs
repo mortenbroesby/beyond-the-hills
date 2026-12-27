@@ -428,15 +428,16 @@ namespace Hills
                     } : worker.Status;
                 return;
             }
-            for(int i=0;i<Town.LeadCount;i++)
+            for(int i=0;i<town.LeadCount;i++)
             {
                 var place=town.Lead(i);
-                if(!town.AtSecret(place.Kind) || (place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind))) continue;
+                if(!town.AtSecret(place.Kind) || (place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind) &&
+                    !(place.Kind==Secret.Chest && town.OpenMeadow && !town.ToolSalvaged))) continue;
                 if(available && WorkKey(x)) return;
                 Card(x,y,232,96);
                 Label(x+5,y+5,222,31,Mystery(place.Kind),17,true,Gold);
                 if(Button(x+9,y+42,214,place.Kind==Secret.Cabin ? "Inspect door" :
-                    place.Kind==Secret.Ruins ? "Inspect ruins" : place.Kind==Secret.Chest ? "Inspect treasure" : "Read carving",true)) ReadRumour(i);
+                    place.Kind==Secret.Ruins ? "Inspect ruins" : place.Kind==Secret.Chest ? "Inspect treasure" : place.Kind==Secret.Rune ? "Read carving" : "Explore",true)) ReadRumour(i);
                 return;
             }
             Plot crop=null;

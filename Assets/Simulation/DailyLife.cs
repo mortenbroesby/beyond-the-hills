@@ -81,9 +81,10 @@ namespace Hills
         public int Anchor(int cell) => cell>=0 && cell<Cells ? anchors[cell] : -1;
         public const int SurveyorCell=42;
         public int HostCell => Merchant ? Width+Width/2-2 : SurveyorCell;
+        public bool HunterPresent => Ruin?.OpenMeadow==true && !SurveyorPresent;
         public bool SurveyorPresent => Ruin?.Survey==SurveyState.Searching && Ruin.GuidingHero;
         public bool Open(int cell) => House.Enterable && cell>=0 && cell<Cells && anchors[cell]<0 && !WorkArea(cell) &&
-            (cell!=HostCell || (!SurveyorPresent && !Merchant));
+            (cell!=HostCell || (!SurveyorPresent && !HunterPresent && !Merchant));
 
         bool IndexFloor()
         {

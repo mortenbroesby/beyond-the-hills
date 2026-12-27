@@ -9,7 +9,8 @@ namespace Hills
         bool investigating;
         Clue CurrentClue => town.Lead(rumour);
         static string Mystery(Secret kind) => kind switch {
-            Secret.Rune=>"The pine stone", Secret.Chest=>"The red coffer", Secret.Ruins=>"Ancient ruins", _=>"The lost cabin" };
+            Secret.Rune=>"The pine stone", Secret.Chest=>"The red coffer", Secret.Ruins=>"Ancient ruins",
+            Secret.Orchard=>"Wild orchard", Secret.Falls=>"Silver Falls", Secret.Lookout=>"Ruined watchtower", _=>"The lost cabin" };
         static string ParcelName(Clue clue) => clue.Amount+" "+clue.Loot.ToString().ToLowerInvariant();
 
         void ReadRumour(int index=-1)
@@ -17,7 +18,7 @@ namespace Hills
             if(index<0)
             {
                 index=0;
-                while(index<Town.LeadCount-1 && town.ClaimedSecret(town.Lead(index).Kind)) index++;
+                while(index<town.LeadCount-1 && town.ClaimedSecret(town.Lead(index).Kind)) index++;
             }
             investigating=false;
             rumour=index;
@@ -26,11 +27,11 @@ namespace Hills
 
         bool PickSecret(Vector2 pixel)
         {
-            for(int i=0;i<Town.LeadCount;i++)
+            for(int i=0;i<town.LeadCount;i++)
             {
                 var clue=town.Lead(i);
                 if(!town.Known(clue.X,clue.Z)) continue;
-                float size=clue.Kind is Secret.Cabin or Secret.Ruins ? 1.05f : .65f;
+                float size=clue.Kind is Secret.Chest or Secret.Rune ? .65f : 1.05f;
                 if(Vector2.Distance(pixel,world.SecretPixel(clue))>Max(20*scale,size*Screen.height/(2*world.Size))) continue;
                 ReadRumour(i);
                 return true;
@@ -109,6 +110,38 @@ namespace Hills
             if(Button(left,y+312,306,done ? "Close" : "Leave for later",size:16)) Back();
         }
 
+        void LandmarkCard(float x,float y,Secret kind,bool near,bool done)
+        {
+            bool camp=kind==Secret.Chest;
+            var (title,story,action,reward)=kind switch {
+                Secret.Orchard => ("A fallen apple","An old apple tree has put down roots along the trail. Take a seedling for your kitchen garden.",
+                    "Take apple seedling","Your homestead now bakes two oatcakes at a time."),
+                Secret.Falls => ("Running water","A silver fishing fly glints beside a rock pool. Its flash gives you longer to hook a fish.",
+                    "Take silver fly","The silver fly widens your catch window."),
+                Secret.Lookout => ("A torn pennant","The upper steps are gone. From the stone landing you can still see beyond the hills.",
+                    "Survey the valley","The distant hills remain on your map."),
+                _ => ("The lumber camp","Behind the empty chest, a brass-bound hammer hangs on the old saw bench.",
+                    "Salvage hammer","You took the carpenter’s hammer.")
+            };
+            Label(x+57,y+45,218,46,camp || !town.Known(CurrentClue.X,CurrentClue.Z) ? title : Mystery(kind),19,true,Gold);
+            Label(x+15,y+102,302,107,done ? reward : story,17);
+            if(!done && !near)
+            {
+                bool ready=town.CanArrangePack && !paused;
+                if(Button(x+13,y+244,306,ready ? "Follow the rumour" : "Finish your current action",true,ready,16)) FollowLead();
+            }
+            else if(!done)
+            {
+                bool space=!camp || town.Workers[town.Controlled].Packed<Town.PackSize;
+                if(Button(x+13,y+244,306,space ? action : "Free a pack slot",true,space,16) && town.Discover(kind))
+                {
+                    world.Refresh(0,true);
+                    if(!Save()) Notice("Could not save your discovery");
+                }
+            }
+            if(Button(x+13,y+312,306,done ? "Close" : "Leave for later",size:16)) Back();
+        }
+
         void RumourCard()
         {
             var clue=CurrentClue;
@@ -116,9 +149,14 @@ namespace Hills
             bool known=town.Known(clue.X,clue.Z), near=town.AtSecret(kind), done=town.ClaimedSecret(kind);
             float x=(W-332)/2,y=(H-370)/2;
             PanelSurface(new Rect(x,y,332,370));
-            Label(x+10,y+8,312,35,$"Valley rumours   ·   {rumour+1} / {Town.LeadCount}",17,true,Gold);
-            if(Button(x+10,y+47,46,"‹",size:24)) { ReadRumour((rumour+Town.LeadCount-1)%Town.LeadCount); return; }
-            if(Button(x+276,y+47,46,"›",size:24)) { ReadRumour((rumour+1)%Town.LeadCount); return; }
+            Label(x+10,y+8,312,35,$"Valley rumours   ·   {rumour+1} / {town.LeadCount}",17,true,Gold);
+            if(Button(x+10,y+47,46,"‹",size:24)) { ReadRumour((rumour+town.LeadCount-1)%town.LeadCount); return; }
+            if(Button(x+276,y+47,46,"›",size:24)) { ReadRumour((rumour+1)%town.LeadCount); return; }
+            if(kind is Secret.Orchard or Secret.Falls or Secret.Lookout || kind==Secret.Chest && done && town.OpenMeadow)
+            {
+                LandmarkCard(x,y,kind,near,kind==Secret.Chest ? town.ToolSalvaged : done);
+                return;
+            }
             if(kind==Secret.Ruins)
             {
                 Label(x+57,y+45,218,46,known ? Mystery(kind) : "A broken arch",20,true);
@@ -129,8 +167,9 @@ namespace Hills
                 Secret.Rune=>"A golden mark", Secret.Cabin=>"A cold chimney", _=>"A flash of red" },20,true);
             string story=kind switch {
                 Secret.Rune=>"A pine carved in stone points into the mist. A loose stone covers the roots.",
-                Secret.Cabin=>"No smoke for three winters. Someone nailed the shutters closed, but left the door unlatched.",
-                _=>"A forester tied red wool to a branch. Below it lies a brass-bound chest." };
+                Secret.Cabin=>town.OpenMeadow ? "Liv the hunter knows a safe way through the dark. Look for her at the cabin." : "No smoke for three winters. Someone nailed the shutters closed, but left the door unlatched.",
+                _=>town.OpenMeadow ? "An abandoned lumber camp. Search the red coffer, then return for the carpenter’s hammer." :
+                    "A forester tied red wool to a branch. Below it lies a brass-bound chest." };
             if(done) story=kind==Secret.Rune ? town.Rune==RuneGift.Sight ?
                 "The carving has faded. The village remembers the land you saw." :
                 "The loose stone is gone. The carving has fallen silent." :

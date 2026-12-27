@@ -75,7 +75,7 @@ namespace Hills
         public bool BakeFromGarden(Site home)
         {
             if(!AtCabin(home) || !home.GardenReady(Day) || Snacks>=SnackLimit) return false;
-            Snacks++;
+            Snacks=System.Math.Min(SnackLimit,Snacks+(AppleSeedling ? 2 : 1));
             if(Care==CareAction.Snack) Care=CareAction.None;
             home.GardenDay=Day;
             return true;

@@ -16,6 +16,59 @@ static class JourneyChecks
         return t;
     }
 
+    static void SevenPlaces()
+    {
+        int longest=0;
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        foreach(int seed in new[]{9,17,7,23})
+        foreach(int plan in new[]{-1,0,1})
+        {
+            var t=plan<0 ? Town.NewJourney(seed,mode) : Town.InhabitedVillage(seed,mode,plan==1);
+            if(plan>=0) Check(t.TakeControl(t.Player),"guide Runa");
+            var places=new System.Collections.Generic.HashSet<Secret>();
+            for(int i=0;i<t.LeadCount;i++)
+            {
+                var clue=t.Lead(i);
+                var kind=clue.Kind;
+                Check(places.Add(kind) && !t.ClaimedSecret(kind) && t.MoveTo(clue.X,clue.Z+1)=="","start walk "+kind);
+                int steps=0;
+                while(t.HasTarget && steps<2400) { t.Tick(.05f); steps++; }
+                longest=Math.Max(longest,steps);
+                Check(t.AtSecret(kind) && !t.ClaimedSecret(kind),$"visit {kind} seed {seed} plan {plan}");
+                if(kind==Secret.Cabin)
+                {
+                    var room=t.EnterRuin();
+                    Check(room.HunterPresent && !room.Open(room.HostCell),"hunter by the hearth");
+                    var survey=t.Survey;
+                    t.Survey=SurveyState.Searching;
+                    Check(room.SurveyorPresent && !room.HunterPresent,"surveyor has priority");
+                    t.Survey=survey;
+                    continue;
+                }
+                if(kind is Secret.Rune or Secret.Ruins) continue;
+                if(kind==Secret.Chest)
+                {
+                    Check(t.SearchSecret(kind,null),"open camp chest");
+                    var w=t.Workers[t.Player];
+                    var slots=w.Slots;
+                    w.Slots=new PackSlot[Town.PackSize];
+                    Array.Fill(w.Slots,new PackSlot {Good=Good.Log,Count=1});
+                    Check(!t.Discover(kind) && !t.ToolSalvaged,"wait for tool space");
+                    w.Slots=slots;
+                }
+                int revision=t.DiscoveryRevision;
+                Check(t.Discover(kind) && !t.Discover(kind) && t.ClaimedSecret(kind),"one reward "+kind);
+                if(kind==Secret.Lookout) Check(revision!=t.DiscoveryRevision,"lift the fog");
+                if(kind==Secret.Falls) Check(t.CatchMargin==Town.ReelMargin+1,"fly benefit");
+            }
+            Check(places.Count==7 && SettlementCheckpoint.Accepts(t,false),"save seven places");
+            t=Restore(t);
+            Check(t.SilverFly && t.AppleSeedling && t.LookoutSurveyed && t.ToolSalvaged &&
+                Array.Exists(t.Workers[t.Player].Slots,s=>s.Tool==Gear.Hammer && s.Fit==Fitting.Brass),"bring discoveries home");
+        }
+        Console.WriteLine($"Seven landmarks, 168 route legs, longest {longest/20f:F1}s.");
+    }
+
     static void SoloTrails()
     {
         int longest=0;
@@ -135,6 +188,10 @@ static class JourneyChecks
             runa.X=x;
             Check(t.BakeFromGarden(home) && t.Snacks==2 && t.ValidRunaCare() && t.EatSnack() &&
                 !t.BakeFromGarden(home),"one oatcake a day");
+            var harvest=Restore(t);
+            harvest.AppleSeedling=true;
+            Check(harvest.EatSnack() && harvest.SleepByFire() && harvest.BakeFromGarden(harvest.Sites[0]) &&
+                harvest.Snacks==2,"bake two with apples");
             home.GardenDay++;
             Check(!SettlementCheckpoint.Accepts(t,false),"reject future garden");
             home.GardenDay--;
@@ -257,6 +314,7 @@ static class JourneyChecks
     internal static void Run()
     {
         SoloTrails();
+        SevenPlaces();
         SmithOrders();
         TimberCabin();
         Homestead();

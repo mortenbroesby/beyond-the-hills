@@ -729,6 +729,7 @@ namespace Hills
                             (town.SoloJourney || visit.House.CabinFurnished);
                         return new Vector2(70,H-(twoRows ? 191 : 137));
                     }
+                    if(visit?.HunterPresent==true || visit?.SurveyorPresent==true) return new Vector2(70,H-215);
                     return new Vector2(76,H-167);
                 }
                 if(panel==Panel.Cave) return new Vector2(70,H-70);
