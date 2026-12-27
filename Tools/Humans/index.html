@@ -1,0 +1,98 @@
+<!doctype html><meta charset="utf-8" /><style>
+  body {
+    margin: 0;
+    background: #eee3cf;
+  }
+  canvas {
+    display: block;
+  }
+</style>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "../node_modules/three/build/three.module.js",
+      "three/addons/": "../node_modules/three/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  import * as T from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { rig, motion } from './rig.mjs';
+  import { dress } from './portrait.mjs';
+  const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  document.body.appendChild(renderer.domElement);
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-1, 1, 0.5, -0.5, 0.01, 12);
+  scene.background = new T.Color(0xe5dfcf);
+  scene.add(new T.HemisphereLight(0xfff8ee, 0xc0ad9c, 1.42));
+  for (const [x, y, z, c, p] of [
+    [4, 6, 6, 0xffe6c6, 1.93],
+    [-4, 3, 3, 0xd3e7ff, 1.25],
+    [-2, 5, -4, 0xffedc3, 2.4],
+  ]) {
+    const light = new T.DirectionalLight(c, p);
+    light.position.set(x, y, z);
+    scene.add(light);
+  }
+  const loader = new GLTFLoader(),
+    sample = motion(await loader.loadAsync('Runa.glb'));
+  const cast = [];
+  for (const [name, outfit] of [
+    ['Runa', 'Female_Ranger'],
+    ['Marta', 'Female_Peasant'],
+    ['Erik', 'Male_Peasant'],
+  ]) {
+    const root = (await loader.loadAsync(outfit + '.gltf')).scene;
+    scene.add(root);
+    root.traverse((o) => {
+      if (o.isMesh) {
+        o.visible = !/Hood|Pauldron/.test(o.name);
+        o.material.metalness = 0;
+        o.material.roughness = 0.91;
+      }
+    });
+    root.updateMatrixWorld(true);
+    const garment = await dress(root, name),
+      pose = rig(root);
+    const shadows = ['foot_l', 'foot_r'].map((name) => {
+      const geo = new T.CircleGeometry(0.21, 32);
+      const shadow = new T.Mesh(
+        geo,
+        new T.MeshBasicMaterial({ transparent: true, opacity: 0.115, color: 0x432919, depthWrite: false }),
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.scale.x = 0.64;
+      scene.add(shadow);
+      return [root.getObjectByName(name), shadow];
+    });
+    cast.push({ root, pose, garment, shadows });
+  }
+  window.show = (width, scale, height, spacing, angle, pitch, phase) => {
+    renderer.setSize(width, width / 2);
+    camera.zoom = 0.5 / scale;
+    camera.updateProjectionMatrix();
+    camera.rotation.set(-pitch, 0, 0);
+    camera.position.set(0, height, 0).addScaledVector(camera.getWorldDirection(new T.Vector3()), -5);
+    for (const [i, { root, pose, garment, shadows }] of cast.entries()) {
+      root.position.set(0, 0, 0);
+      root.rotation.set(0, 0, 0);
+      const t = (phase + i * 0.17) % 1;
+      pose(t, sample(t), 0.27 * Math.sin(phase * Math.PI * 2 + i * 2));
+      garment(t);
+      root.position.x = (i - 1) * spacing;
+      root.rotation.y = angle;
+      for (const [foot, shadow] of shadows) {
+        shadow.position
+          .copy(foot.getWorldPosition(new T.Vector3()))
+          .add(new T.Vector3(0.08 * Math.sin(angle), 0, 0.08 * Math.cos(angle)));
+        shadow.material.opacity = 0.135 - 0.54 * (shadow.position.y - 0.075);
+        shadow.position.y = -0.01;
+        shadow.rotation.order = 'YXZ';
+        shadow.rotation.y = angle;
+      }
+    }
+    renderer.render(scene, camera);
+    return renderer.domElement.toDataURL('image/png').split(',')[1];
+  };
+</script>
