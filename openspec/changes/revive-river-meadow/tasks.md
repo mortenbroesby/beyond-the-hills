@@ -101,3 +101,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Blue cabin](https://github.com/mortenbroesby/beyond-the-hills/pull/330) merged at 4245cd3f with matching remote tree. Decision 27 remains deliberate. The hens belong to the garden and do not restore ambient wildlife.
 - Full Release simulation passed. JourneyChecks exercise both difficulties, the two-board cost, an unavailable and full harvest, remote refusal, one bake per day, invalid future dates, shelter and founding.
 - ProofMac homestead passed at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-homestead Offer, Garden, Harvest and Breakfast. The joystick sits above the portrait work rows or against the lower-left landscape edge. Moved the brown hen away from foreground firs. Checked both hens and the entrance after rebuilding. Desktop cabin-life passed again. Desktop-generated touch layouts leave actual devices open.
+
+### 6 details
+- [ ] 6.1 Commission and collect five equipment lines. Verify costs, overnight custody, effect, maximum level, recovery and both openings.
+- [ ] 6.2 Render tier changes on Runa and her tools. Compare all tiers and check switching roles and reloading.
