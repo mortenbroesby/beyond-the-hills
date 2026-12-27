@@ -22,3 +22,4 @@ The village SHALL retain scholar work as fungible points and only spend it on au
 #### Scenario: Three scholars
 - **WHEN** up to three villagers reach school
 - **THEN** each contributes per tick, a fourth is refused and releasing one retains the other workers and all earnings
+- **AND** the school interior shows only scholars who have arrived, with a separate place for each
