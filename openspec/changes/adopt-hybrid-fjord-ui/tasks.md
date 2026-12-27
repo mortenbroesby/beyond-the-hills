@@ -35,3 +35,10 @@ Built with `ValleyBuild.Mac`. The original Meadow HUD failed the new folded-tool
 - [x] 15. Inspect the Settings controls, labels, state changes and safe edges in the built player and record limitations.
 
 Generated with `node Tools/satin-menu.cjs --controls`. Unity 6000.3.31f1 ProofMac dialogs passed at 390×844, 844×390 and 1280×720. Inspected title and in-game Settings with the close button in the header, labelled switches aligned with each row, and return actions in the footer. The player check toggled Village hints and verified the switch state both ways. Limited to native player windows. Physical touch and a full WebGL run remain open.
+
+## Settings hierarchy
+- [x] 16. Centre the Close icon on its face and give Scenarios a tertiary finish.
+- [x] 17. Verify the controls and return path in portrait, short landscape and desktop layouts.
+- [x] 18. Show the same phone view with a thin outline for owner comparison only.
+
+Unity 6000.3.31f1 ProofMac passed dialogs at 390×844, 844×390 and 1280×720, including the Scenarios return path. Inspected title and in-game Settings for alignment, clipping and floating controls. Phone-sized scenarios and dock passed, including anchored stick at rest, drag and release. A separate 390×844 player capture with a one-pixel frame and flat buttons passed dialogs. Its temporary styles were removed pending owner selection. Physical touch and WebGL remain untested.

@@ -1012,6 +1012,15 @@ namespace Hills
             SubmitButton(row);
             if(hints!=before || track.ClassListContains("on")!=before)
                 throw new Exception("Settings switch did not restore its value");
+            var scenarios=dialogRoot.Q<Button>("Scenarios");
+            if(scenarios==null || !scenarios.ClassListContains("tertiary"))
+                throw new Exception("Scenarios must be a quiet action");
+            SubmitButton(scenarios);
+            RefreshScreen();
+            if(panel!=Panel.Scenarios) throw new Exception("Missing scenario picker");
+            SubmitButton(dialogRoot.Q<Button>("Close"));
+            RefreshScreen();
+            if(panel!=Panel.Settings) throw new Exception("Close must return to Settings");
             var guide=dialogRoot.Q<Button>("About & roadmap");
             SubmitButton(guide);
             RefreshScreen();
@@ -3722,7 +3731,8 @@ namespace Hills
                     if(readOffset!=0) throw new Exception("Roadmap did not restart");
                     Back();
                     if(panel!=Panel.Settings) throw new Exception("Lost settings");
-                    Back();
+                    SyncDialog();
+                    SubmitButton(dialogRoot.Q<Button>("Close"));
                     if(panel!=Panel.Title) throw new Exception("Lost title");
                     foreach(var confirmation in new[]{Panel.StartOver,Panel.Quit})
                     {
