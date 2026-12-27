@@ -192,3 +192,20 @@ Both openings SHALL offer a reachable lumber camp, waterfall, orchard, hunter ca
 - **WHEN** Runa takes a seedling or silver fly or surveys the lookout
 - **THEN** her garden yield, personal fishing window or explored area improves respectively
 - **AND** the reward persists without another pickup after recovery or founding
+
+### Requirement: Third morning market
+The meadow SHALL offer time-limited personal barter to both openings every third day.
+
+#### Scenario: Travelling day
+- **WHEN** the third morning arrives
+- **THEN** the cart appears at the square or the post, an arrival cue respects sound settings and the journal offers directions
+- **AND** the cart leaves at 19:00 and returns three days later with different stock
+
+#### Scenario: A single bargain
+- **WHEN** Runa explicitly accepts an available offer there with the required logs and space
+- **THEN** she pays once from her pack, receives the goods and sees that lot sold, including after reload
+- **AND** a remote, unaffordable, conflicting, expired or repeated purchase leaves both private and public property intact
+
+#### Scenario: Bringing home supplies
+- **WHEN** Runa opens the appropriate cabin action after buying furniture or hens
+- **THEN** the kit replaces the material cost once and the room or garden is available as usual

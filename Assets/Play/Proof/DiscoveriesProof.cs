@@ -6,6 +6,54 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckMarket(int step)
+        {
+            bool solo=step<=5;
+            string suffix=solo ? "Road" : "Square";
+            switch((step-1)%5)
+            {
+                case 0:
+                    var start=solo ? Town.NewJourney(9) : Town.InhabitedVillage(9,Difficulty.Normal,true);
+                    start.Tick(2*Town.DaySeconds-start.DayTick*.05f+39);
+                    if(!solo && !start.TakeControl(start.Player)) throw new Exception("Market guide");
+                    start.Workers[start.Player].Add(Good.Log,4);
+                    StartValley(null,start);
+                    Advance(1.1f);
+                    if(!town.MarketOpen || heardMarket!=3) throw new Exception("Arrival");
+                    Shot("Arrival"+suffix);
+                    break;
+                case 1:
+                    if(solo) GuestAction("Journal");
+                    else ShowInnPage(InnPage.Journal);
+                    GuestAction("Cart in town");
+                    Shot("Stock"+suffix);
+                    break;
+                case 2:
+                    GuestAction("Walk to the cart");
+                    for(int i=0;i<1200 && town.HasTarget;i++) Advance(.05f);
+                    if(!town.AtMarket) throw new Exception("Find cart "+suffix);
+                    Advance(5);
+                    FrameWorkshop(town.MarketX,town.MarketZ+.5f,narrow ? 4.7f : 3.2f);
+                    toast="";
+                    Shot("Cart"+suffix);
+                    break;
+                case 3:
+                    Pick(world.MarketPixel);
+                    GuestAction("2 boards · 1 log");
+                    if(!town.Sold(0) || !Save()) throw new Exception("Barter");
+                    Shot("Sale"+suffix);
+                    break;
+                case 4:
+                    StartValley(saved);
+                    if(!town.Sold(0) || town.Barter(3,0)) throw new Exception("Restock too soon");
+                    Advance(121);
+                    if(town.MarketOpen) throw new Exception("Depart");
+                    Shot("Gone"+suffix);
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSevenPlaces(int step)
         {
             if(step==1) StartValley(null,Town.NewJourney(9));

@@ -16,6 +16,56 @@ static class JourneyChecks
         return t;
     }
 
+    static void Market()
+    {
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        foreach(int plan in new[]{-1,0,1})
+        {
+            var t=plan<0 ? Town.NewJourney(9,mode) : Town.InhabitedVillage(9,mode,plan==1);
+            t.Tick(2*Town.DaySeconds-t.DayTick*.05f+39);
+            Check(t.Day==3 && !t.MarketOpen,"before market");
+            t.Tick(1);
+            if(plan>=0) Check(t.TakeControl(t.Player),"guide shopper");
+            Check(t.MarketOpen && !t.Barter(3,0) && t.MoveTo(t.MarketX,t.MarketZ+1)=="","visit market");
+            for(int i=0;i<500 && t.HasTarget;i++) t.Tick(.05f);
+            var w=t.Workers[t.Player];
+            Check(t.AtMarket && w.Add(Good.Log,6),"bring logs");
+            int logs=w.Count(Good.Log),coins=t.Coins;
+            var slots=w.Slots;
+            w.Slots=(PackSlot[])slots.Clone();
+            for(int i=0;i<w.Slots.Length;i++) if(w.Slots[i].Empty) w.Slots[i]=new PackSlot {Good=Good.Log,Count=1};
+            Check(!t.Barter(3,1) && t.MarketSold==0,"full pack");
+            w.Slots=slots;
+            int seeds=t.FirSeeds;
+            Check(t.Barter(3,0) && !t.Barter(3,0) && t.Barter(3,1) && t.Barter(3,2) &&
+                w.Count(Good.Log)==logs-5 && t.FirSeeds==seeds+4 && t.Coins==coins &&
+                w.Count(Good.Plank)>=2 && Array.Exists(w.Slots,s=>s.Fit==Fitting.Gold),"market day");
+            t=Restore(t);
+            Check(t.Sold(1) && SettlementCheckpoint.Accepts(t,false),"sold after reload");
+            t.Tick(120);
+            Check(!t.MarketOpen && !t.Barter(3,0),"market closes");
+            t.MarketSold=8;
+            Check(!SettlementCheckpoint.Accepts(t,false),"invalid stock");
+        }
+        var solo=Town.NewJourney(9);
+        Check(solo.PitchCamp(0,0),"barter tent");
+        solo.Tick(6);
+        Check(solo.Workers[0].Add(Good.Log,8) && solo.BuildCabin(),"barter home");
+        solo.Tick(5*Town.DaySeconds);
+        Check(solo.MoveTo(solo.MarketX,solo.MarketZ+1)=="","second visit");
+        solo.Tick(20);
+        int before=solo.DiscoveryRevision;
+        Check(!solo.Barter(3,0) && solo.Barter(6,0) && solo.Barter(6,1) && solo.Barter(6,2) &&
+            solo.CoatTier==1 && solo.DiscoveryRevision>before,"second stock");
+        solo.Tick(3*Town.DaySeconds);
+        Check(!solo.Barter(9,0) && solo.Workers[0].Add(Good.Log) && solo.Barter(9,0),"third stock");
+        solo=Restore(solo);
+        Check(solo.MoveTo(0,1)=="","return to cabin");
+        solo.Tick(20);
+        Check(solo.DressCabin(solo.Sites[0],CabinStyle.Pine) && solo.StartHomestead(solo.Sites[0]) &&
+            !solo.FurnitureKit && !solo.HenKit && SettlementCheckpoint.Accepts(solo,false),"barter kits");
+    }
+
     static void SevenPlaces()
     {
         int longest=0;
@@ -314,6 +364,7 @@ static class JourneyChecks
     internal static void Run()
     {
         SoloTrails();
+        Market();
         SevenPlaces();
         SmithOrders();
         TimberCabin();

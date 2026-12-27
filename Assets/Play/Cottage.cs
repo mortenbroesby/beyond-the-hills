@@ -390,14 +390,14 @@ namespace Hills
             int boards=town.Workers[town.Player].Count(Good.Plank);
             bool ready=house.GardenReady(town.Day);
             Card(x,y-54,364,55);
-            string info=!house.Homestead ? $"Garden & two hens · {boards}/{Town.GardenBoards} boards" :
+            string info=!house.Homestead ? town.HenKit ? "Garden & two hens · Kit ready" : $"Garden & two hens · {boards}/{Town.GardenBoards} boards" :
                 !ready ? "Gather vegetables and eggs tomorrow" :
                 town.Snacks>=town.SnackLimit ? "Oatcake pouch full · Your harvest can wait" :
                 $"Eggs and vegetables · {town.Snacks}/{town.SnackLimit} oatcakes";
             Label(x+5,y-50,354,44,info,16,true,Gold);
             if(Button(x+244,y+8,112,"Back",size:16)) gardenPage=false;
-            else if(Button(x+8,y+8,230,house.Homestead ? town.AppleSeedling ? "Bake apple oatcakes" : "Bake oatcake" : "Build · 2 boards",true,
-                still && (house.Homestead ? ready && town.Snacks<town.SnackLimit : boards>=Town.GardenBoards),16) &&
+            else if(Button(x+8,y+8,230,house.Homestead ? town.AppleSeedling ? "Bake apple oatcakes" : "Bake oatcake" : town.HenKit ? "Use hen kit" : "Build · 2 boards",true,
+                still && (house.Homestead ? ready && town.Snacks<town.SnackLimit : town.HenKit || boards>=Town.GardenBoards),16) &&
                 (house.Homestead ? town.BakeFromGarden(house) : town.StartHomestead(house)))
             {
                 if(!Save()) Notice("Could not save your garden");
@@ -426,8 +426,8 @@ namespace Hills
                 return;
             }
             int logs=town.Workers[town.Player].Count(Good.Log);
-            if(Button(x+8,y+8,house.CabinFurnished ? 113 : 230,house.CabinFurnished ? "Board · 1 log" : "Furnish · 2 logs",true,
-                still && logs>=(house.CabinFurnished ? 1 : Town.FurnishLogs),16))
+            if(Button(x+8,y+8,house.CabinFurnished ? 113 : 230,house.CabinFurnished ? "Board · 1 log" : town.FurnitureKit ? "Use furniture kit" : "Furnish · 2 logs",true,
+                still && (town.FurnitureKit || logs>=(house.CabinFurnished ? 1 : Town.FurnishLogs)),16))
             {
                 if(house.CabinFurnished) roomHint=town.PlaneBoard(house) ? "Board packed" : "Make space in your pack";
                 else if(town.DressCabin(house,CabinStyle.Pine))
