@@ -261,12 +261,18 @@ namespace Hills
             return Join("Troll arm");
         }
 
-        internal Mesh AshSpear()
+        internal Mesh AshSpear(int tier=0)
         {
             Log(Vector3.back*.39f,Vector3.forward*.96f,.011f,Pine,Heart);
             Log(Vector3.forward*.78f,Vector3.forward*.94f,.016f,Tar,Ochre);
             Log(Vector3.forward*.82f,Vector3.forward*.9f,.018f,Red,Red);
-            ToolHead(Heart,(.93f,0,0,0),(.95f,0,.017f,.017f),(1.04f,0,.022f,.012f),(1.21f,0,0,0));
+            if(tier==2)
+            {
+                Log(Vector3.forward*.90f,Vector3.forward*.97f,.029f,Ochre,Heart);
+                for(int side=-1;side<=1;side+=2)
+                    Beam(new(0,0,1.04f),new(.085f*side,0,.95f),.026f,Iron);
+            }
+            ToolHead(tier==0 ? Heart : Dye(0xcad3db),(.93f,0,0,0),(.95f,0,.017f,.017f),(1.04f,0,.022f+.018f*tier,.012f),(1.21f,0,0,0));
             return Join("Sharpened ash spear");
         }
 

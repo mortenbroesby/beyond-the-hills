@@ -34,6 +34,10 @@ namespace Hills
 
         // Tools/Runa/bake.mjs samples the approved GLB. Keep a single immutable
         // copy of the walk (including the cloth solver) across all hero views.
+        internal bool IsTraveller => traveller!=null;
+        internal Matrix4x4 PackPose {get; private set;}
+        internal void Dress(int tier) => traveller.Dress(tier);
+
         sealed class Traveller
         {
             sealed class Pattern
@@ -110,6 +114,19 @@ namespace Hills
                 Skin.colors32=pattern.Colours;
                 Skin.SetUVs(0,pattern.UV);
                 Skin.triangles=pattern.Triangles;
+            }
+
+            int coat;
+            internal void Dress(int tier)
+            {
+                if(coat==tier) return;
+                coat=tier;
+                // The first fabric tile is the cape. Reuse the blue weave and boot leather.
+                var uv=(Vector4[])pattern.UV.Clone();
+                if(tier!=0)
+                    for(int i=0;i<uv.Length;i++)
+                        if(uv[i].z==0) uv[i].z=tier==1 ? 2 : 3;
+                Skin.SetUVs(0,uv);
             }
 
             internal void Pose(float cycle,float weight,Matrix4x4 torso,Matrix4x4[] joints,

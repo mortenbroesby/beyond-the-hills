@@ -10,7 +10,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 
 ### Personal progression and trade
 - [x] 5. Progress through camp, tent, enterable timber cabin, furnishing and homestead with garden and animals.
-- [ ] 6. Upgrade visible axe, rod, weapon, backpack and clothing through three tiers, including overnight smith work.
+- [x] 6. Upgrade visible axe, rod, weapon, backpack and clothing through three tiers, including overnight smith work.
 - [ ] 7. Place the lumber camp, waterfall, orchard, hunter, stone circle, cave and watchtower with persistent discoveries.
 - [ ] 8. Bring a merchant cart every third morning with rotating stock, arrivals, trade and departure.
 
@@ -104,7 +104,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 
 ### 6 details
 - [x] 6.1 Commission and collect five equipment lines. Verify costs, overnight custody, effect, maximum level, recovery and both openings.
-- [ ] 6.2 Render tier changes on Runa and her tools. Compare all tiers and check switching roles and reloading.
+- [x] 6.2 Render tier changes on Runa and her tools. Compare all tiers and check switching roles and reloading.
 
 ### 6.1 evidence · 27 December 2026
 - [Homestead](https://github.com/mortenbroesby/beyond-the-hills/pull/331) merged at fd06cb32. Remote tree matched the reviewed head.
@@ -112,4 +112,8 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - ProofMac smith-order passed at 390×844, 844×390 and 1280×720. Under Builds/Hour-{width}-smith-order, Pack, Rod, Waiting, Ready, Iron and Forged exercise two nights and reload. VillagePack, VillageOrder, VillageReturn and VillageRoad cover a bag commission at the hall. Inspected the centred book, lower action group and joystick at the lower-left safe edge. Proof fixtures supply materials and position village Runa. Physical touch and in-world equipment art remain open.
 
 ### 6.2 details
-- [ ] Check the three field outfits and held tools with a close view, then verify ordinary play, cave and cabin journeys.
+- [x] Check the three field outfits and held tools with a close view, then verify ordinary play, cave and cabin journeys.
+
+### 6.2 evidence · 27 December 2026
+- [Smith orders](https://github.com/mortenbroesby/beyond-the-hills/pull/332) merged at 9e4de39f with matching remote tree. Verified specification parent 543aa50b in the PR history.
+- ProofMac field-kit passed at 390×844, 844×390 and 1280×720. The fixture supplies each tier before restoring Runa, chopping, casting and entering a mapped cave. Compared Builds/Hour-{width}-field-kit Front, Back, Axe, Rod and Spear 0–2. Rechecked the scaled-down bag against her braid and shoulders. Foliage partly obscures axe heads during a strike. Fine spear details are small at cave distance. Portrait cabin-life passed with the updated traveller. Real hardware and owner art acceptance remain open.

@@ -355,7 +355,7 @@ namespace Hills
             get
             {
 #if VALLEY_PROOF
-                return proof && (scenario is "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "place-hall" or "meadow" or "dock" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "targets" or "troll-cave" or "energy") && Screen.width<=900 && Screen.height<=900;
+                return proof && (scenario is "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "place-hall" or "meadow" or "dock" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "targets" or "troll-cave" or "energy") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
 #endif
