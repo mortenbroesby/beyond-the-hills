@@ -36,3 +36,7 @@ Make the Settings close mark larger and centred. Give the Scenarios entry less e
 Adopt the owner-selected hybrid Settings preview with more space above rotation and a clear priority for checkpoint actions.
 
 Reduce the Settings heading while retaining the visible build number.
+
+Reduce the bright outlines on rotation, save, restore and exit so the primary action leads.
+
+Extend the faint edge to the Scenarios entry in title Settings.

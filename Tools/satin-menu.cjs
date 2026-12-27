@@ -67,6 +67,8 @@ async function controls(page){
   #kit b.navy {background:linear-gradient(145deg,#dbc18f,#818e99 55%,#c2a371);box-shadow:0 1px 0 #061723,0 2px 3px #04101c66}
   #kit b:before {border-radius:11px;inset:1px;background:linear-gradient(#ffe5ab,#f3c477);box-shadow:inset 0 1px 0 #ffefc3}
   #kit b.navy:before {background:linear-gradient(#314e65,#192e43);box-shadow:inset 0 1px 0 #ffffff17}
+  #Quiet b.navy {background:linear-gradient(#476379,#293f51)}
+  #Quiet b.navy:before {box-shadow:none}
   #kit b:after {display:none}
   #Frame{width:200px;height:200px;border-radius:19px;border:1px solid transparent;
    background:linear-gradient(#223f54,#10283a 33%,#0b1c2b 82%,#183145) padding-box,
@@ -83,8 +85,9 @@ async function controls(page){
     <section id="Midnight"><b class="navy"></b></section>
     <section id="Honey"><b></b></section>
     <article id="Dial"></article><article id="Socket"></article>
+    <section id="Quiet"><b class="navy"></b></section>
   </main>`)
-  for(const name of ['Frame','Midnight','Honey','Dial','Socket']){
+  for(const name of ['Frame','Midnight','Honey','Dial','Socket','Quiet']){
     await page.locator('#'+name).screenshot({path:'Assets/Resources/Satin'+name+'.png',omitBackground:true})
   }
 }

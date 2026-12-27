@@ -25,6 +25,7 @@
     -unity-slice-bottom: 40;
     padding-bottom: 4px;
 }
+.satin .settings-actions .face.secondary { background-image: url("SatinQuiet.png"); }
 .satin .face.primary { background-image: url("SatinHoney.png"); }
 .satin .face.primary > .caption { color: #3e2d17; }
 .satin .face:active { -unity-background-image-tint-color: #dbdbdb; }

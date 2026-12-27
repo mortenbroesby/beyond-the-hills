@@ -278,6 +278,7 @@ namespace Hills
         void SettingsContent(VisualElement body,bool columns,int rotationGap)
         {
             var layout=Part(body,columns?"columns":"stack");
+            layout.AddToClassList("settings-actions");
             var options=columns ? Part(layout,"column") : layout;
             if(columns) options.AddToClassList("leading");
             Group(options,"AUDIO");
