@@ -693,9 +693,18 @@ namespace Hills
                     return ProofAction.Hold;
                 case 516:
                     ConfirmTool();
+                    var cells=town.Sites[1].Grove.ToArray();
+                    int slot=0;
+                    foreach(var species in new[]{WoodOrder.Fir,WoodOrder.Pine,WoodOrder.Oak})
+                    {
+                        var cell=cells[slot++];
+                        if(!town.MarkWood(1,species,new[]{(cell.X,cell.Z)})) throw new Exception("Mixed planting");
+                    }
                     if(!town.AssignHut(1,3)) throw new Exception("Appoint forester");
-                    Advance(70);
-                    if(!town.Trees.Exists(t=>t.Birch && t.Ripe) || !Save() || !saved.Town.Sites[1].GroveSet || saved.Town.Sites[1].HutFace!=town.Workers[3].Face)
+                    Advance(230);
+                    foreach(var species in new[]{WoodOrder.Fir,WoodOrder.Pine,WoodOrder.Oak})
+                        if(!town.Trees.Exists(t=>t.Cultivated && t.Species==species && t.Ripe)) throw new Exception("Missing "+species);
+                    if(!town.Trees.Exists(t=>t.Species==WoodOrder.Birch && t.Ripe) || !Save() || !saved.Town.Sites[1].GroveSet || saved.Town.Sites[1].HutFace!=town.Workers[3].Face)
                         throw new Exception("Managed grove recovery");
                     SelectSite(1,true);
                     FrameWorkshop(-5,0,3.4f);
@@ -704,6 +713,7 @@ namespace Hills
                     Shot(staffingWorkshop?"ForesterStaff":"Forester");
                     return ProofAction.Hold;
                 case 517:
+                    world.VerifyGrove();
                     Deselect();
                     FrameWorkshop(-5,-3,4);
                     Shot("Birches");

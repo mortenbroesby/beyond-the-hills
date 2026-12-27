@@ -33,7 +33,8 @@ namespace Hills
         readonly Dictionary<Plot,(Transform root,int stage)> managed=new();
         readonly Dictionary<Vector2Int,Plot> firTiles=new();
         readonly List<Plot> cut=new();
-        readonly Mesh[] youngFirs=new Mesh[3], groveBirches=new Mesh[4];
+        readonly Mesh[] youngFirs=new Mesh[3];
+        readonly Mesh[,] crowns=new Mesh[(int)WoodOrder.Release,4];
 
         static int FirStage(Plot tree) => tree.Ripe ? 3 : tree.Growth>=2f/3 ? 2 : tree.Growth>=1f/3 ? 1 : 0;
         static float FirSize(int stage) => stage switch { 0=>.29f, 1=>.47f, 2=>.69f, _=>1 };
@@ -47,7 +48,7 @@ namespace Hills
                 var (root,stage)=managed[tree];
                 if(tree==growing && stage!=expected) throw new System.Exception("Expected fir stage "+expected);
                 var shape=root.Find("Boughs").GetComponent<MeshFilter>().sharedMesh;
-                if((tree.Birch ? groveBirches[stage]!=shape : tree.Ripe ? System.Array.IndexOf(firs,shape)<0 || shape.bounds.size.z<.7f : youngFirs[stage]!=shape) ||
+                if((tree.Species!=WoodOrder.Fir ? crowns[(int)tree.Species,stage]!=shape : tree.Ripe ? System.Array.IndexOf(firs,shape)<0 || shape.bounds.size.z<.7f : youngFirs[stage]!=shape) ||
                     root.position!=Ground(cell.x,cell.y) || !Approximately(root.localScale.y,FirSize(stage)))
                     throw new System.Exception("Fir shape or growth "+cell);
             }
@@ -81,13 +82,14 @@ namespace Hills
                 else roadChanged=true;
                 var cell=Tile(tree.GX,tree.GZ);
                 var root=Fir(cell.x,cell.y,FirSize(stage));
-                if(tree.Birch)
+                if(tree.Species!=WoodOrder.Fir)
                 {
-                    if(!groveBirches[stage]) groveBirches[stage]=Keep(FirModel.Birch(stage));
+                    ref Mesh crown=ref crowns[(int)tree.Species,stage];
+                    if(!crown) crown=Keep(FirModel.Crown(tree.Species,stage));
                     var boughs=root.Find("Boughs");
-                    boughs.GetComponent<MeshFilter>().sharedMesh=groveBirches[stage];
+                    boughs.GetComponent<MeshFilter>().sharedMesh=crown;
                     props.Clear();
-                    props.SetFloat("_Canopy",2);
+                    props.SetFloat("_Canopy",tree.Species==WoodOrder.Pine ? 1 : 2);
                     boughs.GetComponent<MeshRenderer>().SetPropertyBlock(props);
                 }
                 else if(stage<3)

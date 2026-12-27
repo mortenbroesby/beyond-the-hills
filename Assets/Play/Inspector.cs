@@ -475,7 +475,7 @@ namespace Hills
                 Label(x,y+94,316,37,$"Clear the site · {s.Brush.Count} left",17,true,Gold);
                 Box(new Rect(x+8,y+133,300,8),Ink,3);
                 if(s.ClearingTicks>0)
-                    Box(new Rect(x+9,y+134,298f*s.ClearingTicks/Town.ClearDuration,6),Gold,3);
+                    Box(new Rect(x+9,y+134,298f*s.ClearingTicks/town.ClearingDuration(s),6),Gold,3);
             }
             else
             {

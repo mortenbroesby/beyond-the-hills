@@ -37,7 +37,7 @@ namespace Hills
             Kind.Carpenter => ("Carpenter", "Furnish homes and inns", 1, 0, Good.None),
             Kind.HaulingPost => ("Hauling post", "Direct log deliveries", 1, 0, Good.None),
             Kind.Tavern => ("Tavern", "Share a spare loaf", 1, 1, Good.None),
-            Kind.Forester => ("Forester’s lodge", "Plant fir or birch", 1, 0, Good.None),
+            Kind.Forester => ("Forester’s lodge", "Plant mixed woodland", 1, 0, Good.None),
             Kind.FamilyCottage => ("Family cottage", "House four villagers", 2, 1, Good.None),
             Kind.Longhouse => ("Timber longhouse", "House six on one floor", 3, 1, Good.None),
             Kind.LoftHouse => ("Loft house", "House six on three floors", 4, 2, Good.None),

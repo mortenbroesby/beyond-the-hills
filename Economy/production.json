@@ -30,7 +30,7 @@
     "Carpenter":  {"name": "Carpenter", "job": "Furnish homes and inns", "planks": 1, "stone": 0, "product": "None"},
     "HaulingPost":{"name": "Hauling post", "job": "Direct log deliveries", "planks": 1, "stone": 0, "product": "None"},
     "Tavern":     {"name": "Tavern", "job": "Share a spare loaf", "planks": 1, "stone": 1, "product": "None"},
-    "Forester":   {"name": "Forester’s lodge", "job": "Plant fir or birch", "planks": 1, "stone": 0, "product": "None"},
+    "Forester":   {"name": "Forester’s lodge", "job": "Plant mixed woodland", "planks": 1, "stone": 0, "product": "None"},
     "Forager":    {"name": "Forager’s hut", "job": "Grow berries for supper", "planks": 1, "stone": 0, "product": "None"}
   },
   "recipes": {

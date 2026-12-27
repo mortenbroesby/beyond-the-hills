@@ -6,10 +6,11 @@ namespace Hills
 {
     internal static class FirModel
     {
-        // Tapered ivory bole and gracefully spreading clusters of spring leaves.
-        internal static Mesh Birch(int stage)
+        // Birch has a slender ivory bole, pine a high tufted crown and oak low spreading limbs.
+        internal static Mesh Crown(WoodOrder species,int stage)
         {
-            var random=new System.Random(843);
+            bool pine=species==WoodOrder.Pine, oak=species==WoodOrder.Oak;
+            var random=new System.Random(843+(int)species);
             float Range(float a,float b) => Lerp(a,b,(float)random.NextDouble());
             var points=new List<Vector3>();
             var colours=new List<Color>();
@@ -31,34 +32,38 @@ namespace Hills
                 }
             }
 
-            var ivory=new Color(.91f,.86f,.79f);
+            var trunk=pine ? new Color(.56f,.31f,.18f) : oak ? new Color(.38f,.28f,.19f) : new Color(.91f,.86f,.79f);
+            float thickness=oak ? 2.45f : pine ? 1.4f : 1;
+            float height=pine ? 3.1f : oak ? 1.93f : 2.07f;
             var bark=new Color(.24f,.2f,.16f);
             Vector3 Stem(float h) => new Vector3(.045f*Sin(h*3),h,.025f*h);
             for(int i=0;i<=18;i++)
             {
-                float h=i*.115f;
-                Ring(Stem(h),Lerp(.064f,.012f,i/18f),i==0 ? bark : ivory,i!=0);
+                float h=i*height/18;
+                Ring(Stem(h),thickness*Lerp(.064f,.012f,i/18f),i==0 ? bark : trunk,i!=0);
                 if(i%3==1) colours[colours.Count-random.Next(1,sides+1)]=bark;
             }
             int clusters=5+stage*3;
             for(int i=0;i<clusters;i++)
             {
                 float t=i/(clusters-1f), angle=i*2.4f;
-                var origin=Stem(.72f+t*1.28f);
+                var origin=Stem(Lerp(pine ? 1.65f : oak ? .52f : .72f,height,t));
                 var axis=new Vector3(Sin(angle),0,Cos(angle));
-                var centre=origin+axis*(.43f*(1-t*t))+Vector3.up*Range(.12f,.29f);
-                Ring(origin,.032f,ivory,false);
+                var centre=origin+axis*((oak ? .69f : pine ? .5f : .43f)*(1-t*t))+Vector3.up*Range(.12f,.29f);
+                Ring(origin,.032f*thickness,trunk,false);
                 Ring(centre,.012f,bark,true);
-                float r=Range(.27f,.39f);
+                float r=Range(.27f,.39f)*(oak ? 1.55f : 1);
                 var green=Color.Lerp(new Color(.29f,.5f,.14f),new Color(.72f,.81f,.24f),t*.6f+Range(0,.37f));
+                if(pine) green=Color.Lerp(new Color(.07f,.25f,.19f),new Color(.31f,.56f,.32f),t);
+                if(oak) green=Color.Lerp(new Color(.16f,.31f,.08f),new Color(.55f,.65f,.14f),t);
                 for(int j=0;j<=5;j++)
                 {
                     float theta=j*PI/5;
-                    Ring(centre-Vector3.up*(Cos(theta)*r*1.24f),r*Sin(theta),
+                    Ring(centre-Vector3.up*(Cos(theta)*r*(pine ? .72f : oak ? .95f : 1.24f)),r*Sin(theta),
                         green*(.63f+j*.094f),j>0,true);
                 }
             }
-            var mesh=new Mesh {name="Valley birch"};
+            var mesh=new Mesh {name="Valley "+species};
             mesh.SetVertices(points);
             mesh.SetColors(colours);
             mesh.SetTriangles(triangles,0);

@@ -12,7 +12,11 @@ namespace Hills
         public PlotKind Kind;
         public Crop Crop=Crop.Wheat;
         public float Growth;
-        public bool Ripe, Tended, Birch, LodgeFir;
+        public bool Ripe, Tended, Cultivated;
+        public WoodOrder Species;
+        public bool Wild => !Cultivated && Species==WoodOrder.Fir;
+        public int Logs => Wild ? 1 : Species.Yield();
+        public int ExtraStrikes => Logs/2;
         public int Age;
     }
 
@@ -36,8 +40,8 @@ namespace Hills
         {
             FirSeeds--;
             var tree=Fir(x,z);
-            tree.Birch=lodge!=null && lodge.Grove[AtWood(lodge.Grove,x,z)].Order==WoodOrder.Birch;
-            tree.LodgeFir=lodge!=null && !tree.Birch;
+            tree.Cultivated=lodge!=null;
+            if(lodge!=null) tree.Species=lodge.Grove[AtWood(lodge.Grove,x,z)].Order;
             Trees.Add(tree);
             forestryRevision++;
         }
@@ -46,13 +50,14 @@ namespace Hills
         {
             var tree=TreeAt(x,z);
             // The extra trunk section needs its own trip, just like salvaged timber.
-            if(tree.LodgeFir) Recoveries.Add(new Recovery { X=yard?.GateX ?? x, Z=yard?.GateZ ?? z, Good=Good.Log });
+            for(int i=1;i<tree.Logs;i++)
+                Recoveries.Add(new Recovery { X=yard?.GateX ?? x, Z=yard?.GateZ ?? z, Good=Good.Log });
             Trees.Remove(tree);
             if(SoloJourney) Trees.Add(Fir(x,z));
             forestryRevision++;
             worker.Learn(Gear.Axe);
             worker.Cargo = Good.Log;
-            Today.Produce(Good.Log,tree.LodgeFir ? 2 : 1);
+            Today.Produce(Good.Log,tree.Logs);
             worker.CarriesSeed = true;
         }
 
@@ -66,7 +71,7 @@ namespace Hills
             foreach (Plot tree in Trees)
                 if (!tree.Ripe)
                 {
-                    tree.Growth = ++tree.Age / (tree.Birch ? 450f : 900f);
+                    tree.Growth = ++tree.Age / (float)tree.Species.GrowthTicks();
                     tree.Ripe = tree.Growth >= 1;
                 }
             if(!CropStep(DayTick)) return;
@@ -192,8 +197,8 @@ namespace Hills
             if (find != null) return "Gather the wild seeds first";
             Plot tree = TreeAt(x,z);
             if (tool == PlotKind.Fell)
-                return ProtectedTree(x,z) ? "Protected woodland" : tree == null ? "Choose a managed tree" : tree.Ripe ? null : tree.Birch ? "Birch is still growing" : "Fir is still growing";
-            if (tree != null) return tree.Birch ? "A birch grows here" : "A fir grows here";
+                return ProtectedTree(x,z) ? "Protected woodland" : tree == null ? "Choose a managed tree" : tree.Ripe ? null : tree.Species+" is still growing";
+            if (tree != null) return tree.Species+" grows here";
             foreach(var lodge in Sites) if(InGrove(lodge,x,z)) return "Reserved for forestry";
             if(tool==PlotKind.Plant)
             {

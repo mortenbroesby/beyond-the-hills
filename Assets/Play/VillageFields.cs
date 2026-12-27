@@ -100,9 +100,11 @@ namespace Hills
             }
             if(lodge)
             {
-                Choice(0,3,WoodOrder.Fir,"Fir");
-                Choice(1,3,WoodOrder.Birch,"Birch");
-                Choice(2,3,WoodOrder.Release,"Release");
+                Choice(0,5,WoodOrder.Birch,"Birch");
+                Choice(1,5,WoodOrder.Fir,"Fir");
+                Choice(2,5,WoodOrder.Pine,"Pine");
+                Choice(3,5,WoodOrder.Oak,"Oak");
+                Choice(4,5,WoodOrder.Release,"Release");
             }
             else
             {
@@ -117,8 +119,7 @@ namespace Hills
                 WoodOrder.Protect=>"Keep these trees standing",
                 WoodOrder.Unprotect=>"Remove protection here",
                 WoodOrder.Release=>"Stop planting · Keep existing trees",
-                WoodOrder.Birch=>"Birch · Fast growth · 1 log",
-                _=>"Fir · Slower growth · 2 logs"
+                _=>$"{woodBrush} · {woodBrush.GrowthTicks()/20f:0.#}s · {woodBrush.Yield()} "+(woodBrush.Yield()==1 ? "log" : "logs")
             };
             Label(x,y-62,370,28,text,16,true,Gold);
             string hint=allCuts ? "Protected trees stay safe" : panField ? "Drag to move · Pinch to zoom" :
