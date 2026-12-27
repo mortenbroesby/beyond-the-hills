@@ -192,9 +192,9 @@ namespace Hills
             bool hot=enabled && r.Contains(pointer);
             bool clicked=enabled && ActionAt(r,s);
             bool primary=active && enabled && !destructive;
-            Color fill=!enabled ? Ink : destructive ? Warning : primary ? Gold : hot ? Moss : Pine;
-            Color border=!enabled ? Line : destructive ? new Color32(222,143,122,255) : primary || hot ? Gold : Line;
-            Outline(r,fill,border,Min(24,h/2));
+            if(!enabled) Outline(r,Ink,Line,Min(24,h/2));
+            else if(destructive) Outline(r,Warning,new Color32(222,143,122,255),Min(24,h/2));
+            else ActionPlate(r,hot,primary);
             Color text=!enabled ? new Color32(163,173,189,255) : primary ? Ink : hot ? Gold : Cream;
             Label(x,y,w,h,s,size,true,text);
             return clicked;

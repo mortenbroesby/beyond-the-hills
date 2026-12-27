@@ -30,7 +30,7 @@ namespace Hills
             journalVisible=true;
             var bounds=new Rect(x,y,50,48);
             bool hot=bounds.Contains(pointer);
-            Outline(bounds,hot ? Moss : Pine,hot ? Gold : Line,22);
+            Outline(bounds,hot ? Moss : Surface,hot ? Gold : Brass,22,2);
             bool held=hot && Input.GetMouseButton(0);
             float inset=JournalInset(held,Time.unscaledDeltaTime);
             ActionIcon(x+4+inset,y+3+inset,42-2*inset,MarkArt.Journal);

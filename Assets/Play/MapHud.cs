@@ -69,8 +69,8 @@ namespace Hills
 
             static void Bar(VisualElement parent,Rect r)
             {
-                var border=Add<OutlinedSurface>(parent,r);
-                border.AddToClassList("hud-border");
+                var border=Add<GameFrame>(parent,r);
+                border.AddToClassList("compact");
                 border.SendToBack();
             }
 

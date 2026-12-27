@@ -148,7 +148,7 @@ namespace Hills
         {
             float width=narrow ? 48 : 56;
             var hit=new Rect(x,y,width,narrow ? 58 : 64);
-            if(hit.Contains(pointer)) Box(hit,Moss,9);
+            ActionPlate(hit,hit.Contains(pointer),quiet:true);
             if(icon==15) ActionIcon(x+width/2-20,y,40,MarkArt.Pack);
             else Icon(x+width/2-17,y+1,34,icon);
             Label(x,y+34,width,22,title,title=="Actions" ? 13 : 14,true,Cream);

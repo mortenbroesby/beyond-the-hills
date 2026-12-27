@@ -52,7 +52,7 @@ namespace Hills
             {
                 var bounds=new Rect(W-166,14,44,44);
                 bool hot=bounds.Contains(pointer);
-                Outline(bounds,hot ? Moss : Pine,hot ? Gold : Line,22);
+                Outline(bounds,hot ? Moss : Surface,hot ? Gold : Brass,22,2);
                 float inset=hot && Input.GetMouseButton(0) ? 5 : 3;
                 Picture(new Rect(bounds.x+inset,bounds.y+inset,44-2*inset,44-2*inset),mapIcon);
                 if(ActionAt(bounds,"Map")) { Open(Panel.MeadowMap); return; }
@@ -61,7 +61,7 @@ namespace Hills
             var role=RoleBounds;
             if(town.FoundedVillage && Personal)
             {
-                Outline(role,role.Contains(pointer) ? Moss : Pine,Brass,22);
+                Outline(role,role.Contains(pointer) ? Moss : Surface,Brass,22,2);
                 ActionIcon(role.x+2,role.y+2,40,MarkArt.Home);
                 if(!ActionAt(role,"Village view")) return;
             }
