@@ -157,7 +157,9 @@ namespace Hills
                 blend=Mathf.Min(1,blend+dt/FadeSeconds);
             }
             float level=MixDanger(dt,village ? town?.Cave : null);
-            level=MixTable(dt,level,village && town!=null && !town.Cave.Active && town.AtTable);
+            bool bySquare=village && town!=null && town.Gathering && world &&
+                (Personal ? town.AtSquare : Vector2.Distance(world.Centre,new Vector2(town.SquareX,town.SquareZ))<7);
+            level=MixTable(dt,level,village && town!=null && !town.Cave.Active && (town.AtTable || bySquare));
             tune.volume=level*Mathf.Sqrt(blend);
             outgoing.volume=previousLevel*level*Mathf.Sqrt(1-blend);
             if(blend>=1 && outgoing.clip)

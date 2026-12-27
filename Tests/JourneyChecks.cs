@@ -16,6 +16,55 @@ static class JourneyChecks
         return t;
     }
 
+    static void FirstHour()
+    {
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        foreach(int planner in new[]{-1,0,1})
+        {
+            var t=planner<0 ? Town.NewJourney(9,mode) : Town.InhabitedVillage(9,mode,planner==1);
+            Check(t.GatheringDay==0 && !t.ChooseDirection(Pathway.Craft),"wait for ten");
+            int first=0,guests=0;
+            int seconds=(int)(3600*SimulationClock.ClockRate);
+            for(int i=1;i<=seconds;i++)
+            {
+                t.Tick(1);
+                if(t.GatheringDay!=0 && first==0)
+                {
+                    Check(t.Villagers>=10 && t.SquareOpen,"ten residents");
+                    first=i;
+                }
+                if(t.Gathering) guests=Math.Max(guests,t.Workers.FindAll(t.Dances).Count);
+                if(i==seconds/2 || i==seconds)
+                {
+                    t=Restore(t);
+                    Check(SettlementCheckpoint.Accepts(t,planner>=0),"hour checkpoint "+mode+" "+planner);
+                }
+            }
+            Console.WriteLine($"First hour {mode} plan {planner} day {t.Day} residents {t.Villagers} fed {t.LastSupper} gathering {t.GatheringDay} after {SimulationClock.NormalSeconds(first*20)}s guests {guests}");
+            if(planner<0) Check(t.SeekingHome && t.Workers.Count==1 && t.GatheringDay==0,"independent hour");
+            if(planner!=1) continue;
+            Check(first>0 && guests==2 && !t.Gathering,"first gathering pair");
+            foreach(var path in new[]{Pathway.Trade,Pathway.Farming,Pathway.Craft,Pathway.Exploration})
+            {
+                var village=Restore(t);
+                int startCoins=village.Coins,startSeeds=village.MixedSeeds,startSets=village.SpareFurniture;
+                Check(village.ChooseDirection(path) && !village.ChooseDirection(Pathway.Trade),"choose one direction");
+                village=Restore(village);
+                Check(village.Direction==path && village.Coins==startCoins+(path==Pathway.Trade ? 3 : 0) &&
+                    village.MixedSeeds==startSeeds+(path==Pathway.Farming ? 2 : 0) &&
+                    village.SpareFurniture==startSets+(path==Pathway.Craft ? 1 : 0) &&
+                    SettlementCheckpoint.Accepts(village,true),"direction held "+path);
+                if(path==Pathway.Exploration)
+                    Check(village.TakeControl(village.Player) && village.ScoutRange(village.Workers[village.Player])>=10,"scout farther");
+                if(path==Pathway.Trade)
+                {
+                    village.Tick(Town.DaySeconds*3);
+                    Check(village.Coins==startCoins+6 && village.GatheringDay==t.GatheringDay,"recurring gift, no second feast");
+                }
+            }
+        }
+    }
+
     static void VillageFavours()
     {
         foreach(bool planning in new[]{true,false})
@@ -473,6 +522,7 @@ static class JourneyChecks
             Check(!guest.InnEvening && guest.Workers.Exists(w=>w.Task is Work.Rest or Work.Sleeping),
                 "villagers head home");
         }
+        FirstHour();
         VillageFavours();
         Angling();
         Market();

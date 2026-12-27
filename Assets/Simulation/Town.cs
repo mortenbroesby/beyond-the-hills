@@ -756,7 +756,7 @@ namespace Hills
             {
                 if(DayTick>=SupperTick) { w.GoHome(); return; }
                 if(!Walk(w,SquareX,SquareZ)) return;
-                if(w.Timer==FullRest) w.Status=VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
+                if(w.Timer==FullRest) w.Status=Gathering ? "Dancing at the first gathering" : VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
                 if(--w.Timer<=0) w.GoHome();
                 return;
             }
