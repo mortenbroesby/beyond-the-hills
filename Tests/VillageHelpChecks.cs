@@ -149,7 +149,8 @@ static class VillageHelpChecks
         int shed=w.SiteIndex, trees=t.Trees.Count;
         var ordered=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
         ordered.TakeControl(ordered.Player);
-        ordered.Tick(51);
+        ordered.Fish=2*ordered.Villagers; // Keep Runa available until the woodcutter opens.
+        for(int i=0;i<120 && ordered.Workers[ordered.Player].Task!=Work.Chop;i++) ordered.Tick(1);
         int standing=ordered.Trees.Count;
         Check(ordered.HelpingVillage && ordered.Workers[ordered.Player].Task==Work.Chop &&
             ordered.MoveTo(ordered.HomeX,ordered.HomeZ)=="" && ordered.HasTarget &&

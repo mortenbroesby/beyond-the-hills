@@ -11,7 +11,7 @@ namespace Hills
         // Blocked reviews change the wait, but never reroll a proposed yard.
         public int PlanningReview;
         public const int MinReviewTicks=SettlementPolicy.MinReviewTicks, MaxReviewTicks=SettlementPolicy.MaxReviewTicks;
-        public int PlanningInterval => SettlementPolicy.ReviewInterval(LayoutSeed,PlanningReview,Mode);
+        public int PlanningInterval => SettlementPolicy.ReviewInterval(LayoutSeed,PlanningReview,Mode,FoundedVillage);
 
         void PlanConstruction(ref TickChanges changes)
         {
@@ -37,7 +37,8 @@ namespace Hills
                     if(FoundedVillage) ReserveGrain(site);
                 }
                 if(FoundedVillage && order.Project==Kind.Forager) site.MayorField=true;
-                if(order.Project==Kind.Sawmill) SetCrew(Sites.Count-1,3);
+                // Staff the first homes and bread chain while the camp has few beds.
+                if(order.Project==Kind.Sawmill || (!FoundedVillage && Beds<=2)) SetCrew(Sites.Count-1,3);
                 changes.FirstProject ??= order.Project;
             }
         }

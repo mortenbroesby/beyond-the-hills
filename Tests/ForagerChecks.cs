@@ -310,6 +310,7 @@ static class ForagerChecks
         var t=new Town();
         Check(t.Place(Kind.Forager,5,0) && !t.AssignHut(1,1),"Build before assigning");
         Until(t,()=>t.Sites[1].Complete);
+        t.DayTick=0; // Give the foraging cycle a full day before supper.
         var hut=t.Sites[1];
         Until(t,()=>t.HutWorker(hut)!=null);
         var original=t.HutWorker(hut);

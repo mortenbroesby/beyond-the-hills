@@ -121,7 +121,8 @@ namespace Hills
                     (w.Task!=Work.Out || w.Cargo!=Good.None || w.BorrowedHammer)) return false;
                 if(construction && w.Task==Work.Processing)
                 {
-                    if(w.BuildTicks<1 || w.BuildTicks>360*new BuildingCost(t.Sites[w.SiteIndex].Kind).Planks) return false;
+                    if(w.Timer<1 || w.Timer>w.BuildTicks ||
+                        w.BuildTicks>ConstructionWork.MaximumDuration(t.Sites[w.SiteIndex].Kind)) return false;
                 }
                 else if(w.BuildTicks!=0) return false;
                 faces|=1L<<w.Face;
