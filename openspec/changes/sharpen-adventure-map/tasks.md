@@ -19,3 +19,9 @@ On Intel Mac, built ValleyBuild.ProofMac and ran the following with `-valleyScen
 - In the 1280×720 crossing trial, four redraws took 2–15 ms of CPU time to prepare and submit, compared with 289–899 ms for the discarded CPU raster. This is diagnostic evidence on a busy machine, excluding GPU completion. The temporary timing code was removed.
 
 No physical touch device, live window rotation or full GPU benchmark. Revisit fractional scaling if a device shows aliasing.
+
+## Illustrated map panels
+
+- [ ] 7. Match the bound books on the local chart with numbered destinations and explicit actions.
+- [ ] 8. Share the presentation on the adventure chart while retaining scout, bridge and dungeon routes.
+- [ ] 9. Inspect player captures and test travel, viewing, notices and controls in responsive layouts.

@@ -17,3 +17,7 @@ The CPU trial took roughly 289–899 ms per 632×366 redraw on the busy Intel Ma
 The 1280×720 return capture showed the river notice overlapping the header after the panel grew. Constrain wide-layout notices to the space beside the chart. Retain the existing top notice above the panel in tall portrait.
 
 A 1366×1152 capture also showed a header overlap in the narrow HUD layout. Use available chart space independently of the HUD breakpoint. In short, narrow windows use the existing reward area for transient messages.
+
+## Bound maps · decisions 3, 4 and 27
+
+I can match a numbered place to the parchment key and choose Walk as Runa or View as the village. Share the folded map artwork, dark binding, brass trim and satin buttons across both charts. Keep the 328 by 192 terrain, compass and fog, with a fixed action below the adventure map for the dungeon. Keep scout choices and notices clear in short and tall layouts.

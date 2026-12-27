@@ -26,3 +26,13 @@ The adventure map SHALL render sub-cell detail at a resolution of at least 632×
 #### Scenario: Short window
 - **WHEN** a reward arrives without room above or beside the chart
 - **THEN** the notice uses the reward text area without covering a button, moving the targets or hiding the destination or cost
+
+#### Scenario: Read a local map
+- **WHEN** Runa or the village opens Map
+- **THEN** a painted header and bound chart frame a parchment key matching the known location numbers
+- **AND** walking and viewing remain explicit and closing the map leaves the world unchanged
+
+#### Scenario: Read an expedition
+- **WHEN** the player opens Adventure map or follows a scout’s progress
+- **THEN** the matching bound chart presents destination and trip details on parchment with distinct dungeon and scouting controls
+- **AND** returning notices leave the title and controls accessible
