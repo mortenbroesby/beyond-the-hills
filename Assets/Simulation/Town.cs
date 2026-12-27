@@ -196,6 +196,7 @@ namespace Hills
         internal int Suitability(Gear trade) => trade == Gear.None ? 0 :
             Practice[(int)trade] + (Gear == trade ? (Fitted!=Fitting.None ? 3 : 0) + (IronTool ? 10 : CopperTool ? 8 : 5) : 0);
         public bool Basket;
+        public WoodLoad WoodBasket;
         // One-based crew position. The trip stays with its carrier through reassignment.
         public int HaulSlot, HaulTrip;
         public PlotKind GardenJob;
@@ -689,7 +690,7 @@ namespace Hills
             {
                 int x = Parent(tree.GX), z = Parent(tree.GZ);
                 int distance = Math.Abs(x-cx) + Math.Abs(z-cz);
-                if (!tree.Ripe || distance >= best || !CanCut(x,z) || AcrossRiver(x,z) || Claimed(x,z) || PendingClear(x,z)) continue;
+                if (!tree.Ripe || distance >= best || !CanCut(x,z,tree) || AcrossRiver(x,z) || Claimed(x,z) || PendingClear(x,z)) continue;
                 best = distance;
                 closest = tree;
             }
@@ -805,6 +806,9 @@ namespace Hills
                 w.BorrowedHammer=false;
                 if(w.Task==Work.Homeward) DeliverFind();
                 if(w.Produce!=Crop.None) StoreProduce(w);
+                if(w.WoodBasket==WoodLoad.Resin) Resin++;
+                else if(w.WoodBasket!=WoodLoad.None) { Berries++; Today.Fresh.Made++; }
+                w.WoodBasket=WoodLoad.None;
                 if(w.Basket) { Berries++; Today.Fresh.Made++; w.Basket=false; }
                 if(w.Catch) { Fish++; Today.Fresh.Made++; w.Catch=false; }
                 if(w.Metal!=MetalLoad.None) UnloadMetal(w);
@@ -866,14 +870,24 @@ namespace Hills
             {
                 int x = w.PickupX, z = w.PickupZ;
                 bool plant = w.Task == Work.Replant;
-                if ((plant && !CanReplant(s,x,z)) ||
-                    (!plant && (!CanCut(x,z) || TreeAt(x,z)?.Ripe != true)) ||
+                var tree=TreeAt(x,z);
+                var crop=plant ? StandingCrop(s,x,z) : WoodLoad.None;
+                if ((plant && crop==WoodLoad.None && !CanReplant(s,x,z)) ||
+                    (!plant && (!CanCut(x,z,tree) || tree?.Ripe != true)) ||
                     (HasTarget && Parent(TargetGX)==x && Parent(TargetGZ)==z))
                 {
                     w.GoHome();
                     return;
                 }
                 if (!Walk(w,x,z) || --w.Timer > 0) return;
+                if(crop!=WoodLoad.None)
+                {
+                    tree.PickedDay=Day;
+                    w.WoodBasket=crop;
+                    w.GoHome();
+                    w.Status="Bringing home "+crop.ToString().ToLowerInvariant();
+                    return;
+                }
                 if (plant) { PlantFir(x,z,s); w.GoHome(); return; }
                 FellFir(w,x,z);
                 w.Task=Work.Out;

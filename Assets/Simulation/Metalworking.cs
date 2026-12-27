@@ -6,6 +6,7 @@ namespace Hills
     public partial class Town
     {
         public int Charcoal;
+        const int FiringTicks=120;
         public static bool Furnace(Kind kind) => kind==Kind.Kiln || kind==Kind.Blacksmith;
         public bool HasFuel(Kind kind) => kind==Kind.Kiln ? WorkshopLogs>0 :
             kind==Kind.Blacksmith && Charcoal>0 && Ore>=2;
@@ -53,7 +54,8 @@ namespace Hills
             free.SiteIndex=index;
             free.Task=Work.Fire;
             free.Revision=-1;
-            free.Timer=VillageWork(free,120);
+            // The full timer marks an unlit kiln until the first burning tick.
+            free.Timer=kiln ? FiringTicks : VillageWork(free,FiringTicks);
             s.Status=free.Status=kiln?"Delivering a log":"Delivering ore and charcoal";
         }
 
@@ -69,6 +71,12 @@ namespace Hills
             Site s=Sites[w.SiteIndex];
             if(!Walk(w,s.GateX,s.GateZ)) return;
             bool kiln=s.Kind==Kind.Kiln;
+            if(kiln && w.Timer==FiringTicks)
+            {
+                bool kindling=Resin>0;
+                if(kindling) Resin--;
+                w.Timer=VillageWork(w,kindling ? FiringTicks*3/4 : FiringTicks);
+            }
             s.Status=w.Status=kiln?"Burning charcoal":"Smelting iron";
             if(--w.Timer>0) return;
             w.Cargo=Good.None;
@@ -105,7 +113,7 @@ namespace Hills
                     !Learned(Study.Metalworking) || w.Cargo!=Good.None || w.Catch ||
                     (w.Task!=Work.Back && w.Task!=Work.Fire))) return false;
                 if(w.Task!=Work.Fire) continue;
-                if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count || w.Timer<1 || w.Timer>120) return false;
+                if(w.SiteIndex<=0 || w.SiteIndex>=Sites.Count || w.Timer<1 || w.Timer>FiringTicks) return false;
                 var s=Sites[w.SiteIndex];
                 if(!s.Complete || s.Suspended || s.BatchOrdered || !Furnace(s.Kind)) return false;
                 if(s.Kind==Kind.Kiln ? w.Cargo!=Good.Log : w.Metal!=MetalLoad.Charge) return false;

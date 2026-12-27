@@ -3,8 +3,8 @@
 - [x] 3. Prove species timing, physical yields, seed custody, labour and solo control. Verify models, stages and stumps.
 - [x] 4. Forecast production and demand. Tune mayor reserves, shortage response and expansion against long-run trials.
 - [x] 4a. Inspect species palette, pale world previews and dismissal in phone and desktop layouts.
-- [ ] 5. Add renewable fruit, resin and nuts with real uses and recovery checks.
-- [ ] 6. Verify complete journeys, dock, touch-sized and desktop views, replay, documentation and integration on main.
+- [x] 5. Add renewable fruit, resin and nuts with real uses and recovery checks.
+- [x] 6. Verify complete journeys, dock, touch-sized and desktop views, replay, documentation and integration on main.
 
 ## First increment · separate professions
 
@@ -35,3 +35,15 @@ The Release suite and focused forest checks passed. For each species check the l
 The 24 Village Lab starts served 864 of 864 meals and reached 216 residents combined at the fifth dawn after starting. All completed a lodge by the second dawn. In 12-day Easy and Normal runs (seed 7), planting grew from four to six cells. Each had 18 on the rack before the test withdrew unbooked timber and boards on day nine. Both harvested another 60 logs before the end. Personal edits held through an additional day. Release suite and focused forestry checks passed. Brush times convert simulation ticks to normal player seconds, including the 5/6 clock rate.
 
 ProofMac grove and rack passed at all three window sizes, plus portrait dock. Inspected selected outlines, labels, projected crowns, the comparison stand and temporary stump. Initial shared shading also tinted the hall. A separate tree preview material resolved that in all three views. The proof compares spaced specimens after real planting and explicitly removes one for the stump close-up. Recheck chips after a large time step during final integration. Physical touch and WebGL remain untested.
+
+## Produce and integration
+
+Release and focused forest checks passed. In each of three staffed groves the first basket survived restoration in transit, arrived once and was renewed the following day with no seeds. Protected pine resin shortened an ordered firing and the kiln returned two charcoal. Apples and acorns each contributed one foraged portion. The repeated 24 Village Lab starts served 864 of 864 meals and reached 216 residents combined.
+
+Unity 6000.3.31f1 ProofMac passed grove and rack at 390×844, 844×390 and 1280×720. Inspected both planting selections, the five profiles, forecast, compact mixed canopy and stump without stray chips. The apple control and cancel path left six seeds, zero planned trees and no committed orders. The player then grew all five species and saved. Portrait dock, numbers and recovery passed. Inspected joystick at rest, steering and release, before and after founding. Recovery explicitly rejected a foreign build and restored the current save. Physical touch, WebGL and owner acceptance of final visuals remain open.
+
+For the full-year check, use the same Village Lab opening configuration with seeds [7] and days 56. Both villages reached 32 residents, served 1,315 of 1,315 meals each and ended with 40 planks. From day nine the minimum dawn log count was 14 on Easy and 19 on Normal. The separate day-nine stock withdrawal exercises renewed production under demand.
+
+- [x] 5a. Verify recall during kiln delivery and consume resin only on ignition.
+
+The focused forest run passed after moving resin use to ignition. Recall returns the log and leaves resin available. Reloading after ignition leaves the next delivery for a future batch. Rebuilt with the parallel map update before this simulation-only adjustment and rechecked portrait grove, rack, dock and recovery.

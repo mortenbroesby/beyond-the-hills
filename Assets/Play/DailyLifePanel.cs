@@ -440,7 +440,7 @@ namespace Hills
             string food=town.PackedSupper ? $"Packed supper · {town.Fish} fish" : $"{town.Fish} fish · Bread {town.Available(Good.Bread)} / {town.SupperCost}";
             if(smoking) food=$"{town.Fish} fish · {town.SmokedFish} smoked · "+
                 (town.PackedSupper ? "Packed" : $"Bread {town.Available(Good.Bread)}/{town.SupperCost}");
-            if(town.Berries>0) food=$"{town.Berries} berries · {town.Fish+town.SmokedFish} fish · "+(town.PackedSupper?"Packed":$"Bread {town.Available(Good.Bread)}/{town.SupperCost}");
+            if(town.Berries>0) food=$"{town.Berries} foraged · {town.Fish+town.SmokedFish} fish · "+(town.PackedSupper?"Packed":$"Bread {town.Available(Good.Bread)}/{town.SupperCost}");
             Label(x,y,width,34,$"{food}   ·   Beds {town.Beds}/{town.Villagers}",town.Berries>0?14:smoking?15:17,true,Gold);
             int remaining=SimulationClock.NormalSeconds(Town.SupperTick-town.DayTick);
             string meal=town.DayTick<Town.SupperTick ? $"Supper in {remaining/60}:{remaining%60:00}" : "Supper served";
@@ -521,7 +521,7 @@ namespace Hills
             int meals=town.FullSuppers();
             string count=meals==Town.SeasonDays ? $"{meals}+" : meals.ToString();
             Label(x,y+185,width,32,$"{count} full {(meals==1 ? "supper" : "suppers")} for {town.Villagers} villagers",18,true,meals==0 ? new Color(1,.69f,.52f) : Gold);
-            Label(x,y+216,width,29,$"{town.Available(Good.Bread)} bread · {town.Fish+town.SmokedFish} fish · {town.Berries} berries · {town.Roots} roots",15);
+            Label(x,y+216,width,29,$"{town.Available(Good.Bread)} bread · {town.Fish+town.SmokedFish} fish · {town.Berries} foraged · {town.Roots} roots",15);
             Label(x,y+244,width,32,town.PackedSupper ? "Includes the packed first supper" : "Shared food only · No future harvests",14);
             Rule(x,y+280,width);
             Label(x,y+287,width,26,$"Winter growth · {town.WinterRate}% of normal",16,true,Gold);

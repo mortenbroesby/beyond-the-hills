@@ -622,7 +622,18 @@ namespace Hills
         {
             if(scenario=="grove" && frame>=518)
             {
-                if(frame==518)
+                if(frame==520)
+                {
+                    SelectSite(1,true);
+                    PressOrder(MapCommand.PlantTrees);
+                    RefreshScreen();
+                    SubmitButton(hitLayer.Q<ScreenAction>("Apple"));
+                    RefreshScreen();
+                    world.Focus(-5,-5);
+                    world.Size=zoom=narrow ? 7 : 5;
+                    Shot("Orchard");
+                }
+                else if(frame==518)
                 {
                     // Space specimens in the comparison view after verifying their real planting.
                     town.Trees.Clear();
@@ -711,9 +722,20 @@ namespace Hills
                     Advance(30);
                     SelectSite(1,true);
                     PressOrder(MapCommand.PlantTrees);
+                    RefreshScreen();
+                    SubmitButton(hitLayer.Q<ScreenAction>("Apple") ?? throw new Exception("Missing apple"));
+                    RefreshScreen();
+                    Paint(new Vector2Int(-6,-4),false);
+                    if(woodBrush!=WoodOrder.Apple || world.PlannedTrees!=1) throw new Exception("Apple preview");
+                    RefreshScreen();
+                    SubmitButton(hitLayer.Q<ScreenAction>("Cancel") ?? throw new Exception("Missing cancel"));
+                    RefreshScreen();
+                    if(world.PlannedTrees!=0 || town.Sites[1].GroveSet || town.FirSeeds!=6) throw new Exception("Cancel grove");
+                    SelectSite(1,true);
+                    PressOrder(MapCommand.PlantTrees);
                     PaintLine(new Vector2Int(-6,-4),new Vector2Int(-4,-4));
                     PaintLine(new Vector2Int(-6,-3),new Vector2Int(-4,-3));
-                    if(painted.Count<4 || world.PlannedTrees!=painted.Count || town.Sites[1].GroveSet) throw new Exception("Grove preview");
+                    if(painted.Count<5 || world.PlannedTrees!=painted.Count || town.Sites[1].GroveSet) throw new Exception("Grove preview");
                     world.Focus(-5,-2);
                     world.Size=zoom=narrow?8:6;
                     toast="";
@@ -724,14 +746,14 @@ namespace Hills
                     if(world.PlannedTrees!=0) throw new Exception("Stale tree preview");
                     var cells=town.Sites[1].Grove.ToArray();
                     int slot=0;
-                    foreach(var species in new[]{WoodOrder.Fir,WoodOrder.Pine,WoodOrder.Oak})
+                    foreach(var species in new[]{WoodOrder.Fir,WoodOrder.Pine,WoodOrder.Oak,WoodOrder.Apple})
                     {
                         var cell=cells[slot++];
                         if(!town.MarkWood(1,species,new[]{(cell.X,cell.Z)})) throw new Exception("Mixed planting");
                     }
                     if(!town.AssignHut(1,3)) throw new Exception("Appoint forester");
-                    Advance(230);
-                    foreach(var species in new[]{WoodOrder.Fir,WoodOrder.Pine,WoodOrder.Oak})
+                    Advance(260);
+                    foreach(var species in new[]{WoodOrder.Fir,WoodOrder.Pine,WoodOrder.Oak,WoodOrder.Apple})
                         if(!town.Trees.Exists(t=>t.Cultivated && t.Species==species && t.Ripe)) throw new Exception("Missing "+species);
                     if(!town.Trees.Exists(t=>t.Species==WoodOrder.Birch && t.Ripe) || !Save() || !saved.Town.Sites[1].GroveSet || saved.Town.Sites[1].HutFace!=town.Workers[3].Face)
                         throw new Exception("Managed grove recovery");

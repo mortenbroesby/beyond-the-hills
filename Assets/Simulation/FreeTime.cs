@@ -124,7 +124,7 @@ namespace Hills
             foreach(var tree in Trees)
             {
                 int x=Parent(tree.GX),z=Parent(tree.GZ);
-                if(!tree.Ripe || tree.Tended || !Known(x,z) || Math.Abs(x-HomeX)+Math.Abs(z-HomeZ)>14 ||
+                if(tree.Species is WoodOrder.Apple or WoodOrder.Oak or WoodOrder.Pine || !tree.Ripe || tree.Tended || !Known(x,z) || Math.Abs(x-HomeX)+Math.Abs(z-HomeZ)>14 ||
                     Claimed(x,z) || Workers.Exists(w=>w.Task==Work.WildBerries && w.PickupX==x && w.PickupZ==z) ||
                     Route(Cell(HomeX,HomeZ),Cell(x,z),null)<0) continue;
                 for(int i=0;i<Adults;i++)

@@ -125,16 +125,17 @@ namespace Hills
                     var icon=world.TreeProfile(order);
                     Sprite(new Rect(card.center.x-25,y-147,50,50),icon,new Rect(0,0,icon.width,icon.height),tint);
                 }
-                Label(left,y-96,width-4,26,title,15,true,tint);
+                Label(left,y-96,width-4,26,title,order==WoodOrder.Release ? 13 : 15,true,tint);
                 if(clicked && !selected) BeginWood(order);
             }
             if(lodge)
             {
-                Choice(0,5,WoodOrder.Birch,"Birch");
-                Choice(1,5,WoodOrder.Fir,"Fir");
-                Choice(2,5,WoodOrder.Pine,"Pine");
-                Choice(3,5,WoodOrder.Oak,"Oak");
-                Choice(4,5,WoodOrder.Release,"Release");
+                Choice(0,6,WoodOrder.Birch,"Birch");
+                Choice(1,6,WoodOrder.Fir,"Fir");
+                Choice(2,6,WoodOrder.Pine,"Pine");
+                Choice(3,6,WoodOrder.Oak,"Oak");
+                Choice(4,6,WoodOrder.Apple,"Apple");
+                Choice(5,6,WoodOrder.Release,"Release");
             }
             else
             {
@@ -149,11 +150,15 @@ namespace Hills
                 WoodOrder.Protect=>"Keep these trees standing",
                 WoodOrder.Unprotect=>"Remove protection here",
                 WoodOrder.Release=>"Stop planting · Keep existing trees",
+                WoodOrder.Apple=>$"Apple · {SimulationClock.NormalSeconds(woodBrush.GrowthTicks())}s at 1× · Food for supper",
                 _=>$"{woodBrush} · {SimulationClock.NormalSeconds(woodBrush.GrowthTicks())}s at 1× · {woodBrush.Yield()} "+(woodBrush.Yield()==1 ? "log" : "logs")
             };
             Label(x,y-62,370,28,text,16,true,Gold);
             string hint=allCuts ? "Protected trees stay safe" : panField ? "Drag to move · Pinch to zoom" :
                 fieldIssue ?? (ready ? $"{painted.Count} selected"+(lodge && woodBrush!=WoodOrder.Release ? " · 1 seed per planting" : "") :
+                woodBrush==WoodOrder.Oak ? "Protect for acorns · Food for supper" :
+                woodBrush==WoodOrder.Pine ? "Protect for resin · Faster charcoal" :
+                woodBrush==WoodOrder.Apple ? "Pick daily outside winter · Mark Cut to fell" :
                 lodge ? "Tap or drag inside the range" : "Tap or drag across woodland");
             Label(x,y-34,370,31,hint,15);
             PaintButtons(x,y,ready);
