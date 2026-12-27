@@ -274,8 +274,9 @@ namespace Hills
             public float Cycle, Weight, Run, Setup;
         }
         readonly List<Walker> walkers=new List<Walker>();
-        Mesh charge,coal,bars,flatPack,basket,freightCrate;
-        Mesh CarriedMesh(Worker w) => w.Basket || w.Produce!=Crop.None ? basket :
+        Mesh charge,coal,bars,flatPack,basket,carrots,potatoes,freightCrate;
+        Mesh CarriedMesh(Worker w) => w.Produce==Crop.Carrot ? carrots : w.Produce==Crop.Potato ? potatoes :
+            w.Basket || w.Produce!=Crop.None ? basket :
             w.Task==Work.Back && (w.Freight.Tool!=Gear.None || w.Freight.IsOre) ? freightCrate :
             w.Task==Work.DeliverFurniture || (w.Task==Work.Back && w.SalvagedSet) ? flatPack : w.Metal switch {
             MetalLoad.Charge => charge, MetalLoad.Charcoal => coal, MetalLoad.Iron => bars,
@@ -324,6 +325,8 @@ namespace Hills
             wheels=Keep(new BuildingModel().CartWheels());
             flatPack=Keep(new BuildingModel().TableBundle());
             basket=Keep(new BuildingModel().Basket());
+            carrots=Keep(new BuildingModel().Basket(Crop.Carrot));
+            potatoes=Keep(new BuildingModel().Basket(Crop.Potato));
             freightCrate=Keep(new BuildingModel().FreightCrate());
             charge=Keep(new BuildingModel().ForgeBundle(MetalLoad.Charge));
             coal=Keep(new BuildingModel().ForgeBundle(MetalLoad.Charcoal));
@@ -691,7 +694,8 @@ namespace Hills
                 actor.Hammer.enabled=fieldTool || quarry || smith || chopping || w.BorrowedHammer || ((building || dismantling) && w.HasHammer);
                 if(actor.Hammer.enabled)
                 {
-                    var tool=fieldTool ? (w.Task==Work.Till ? hoe : sickle) :
+                    var tool=fieldTool ? (w.Task==Work.Till ||
+                        !town.Sites[w.SiteIndex].Field[w.Field].Crop.Grain() ? hoe : sickle) :
                         quarry ? pickaxe : breakingStone ? flintPick : chopping ? axe : hammer;
                     if(actor.ToolFilter.sharedMesh!=tool) actor.ToolFilter.sharedMesh=tool;
                     bool packed=w.Cargo!=Good.None && !picking;

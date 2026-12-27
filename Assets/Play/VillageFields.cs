@@ -30,7 +30,8 @@ namespace Hills
 
         bool editingField;
         readonly System.Collections.Generic.List<(int X,int Z)> painted=new();
-        bool paintBarley,paintStroke,panField;
+        Crop paintCrop;
+        bool paintStroke,panField;
         string fieldIssue;
 
         void FrameField(Site farm)
@@ -51,17 +52,19 @@ namespace Hills
         {
             SiteButton(MapCommand.Wheat,x,y+94,155,"Paint wheat",size:16);
             SiteButton(MapCommand.Barley,x+161,y+94,155,"Paint barley",size:16);
-            SiteButton(MapCommand.Sow,x,y+147,155,farm.SowFirst?"Sow first":"Harvest first",farm.SowFirst,size:16);
-            SiteButton(MapCommand.Planting,x+161,y+147,155,PolicyName(farm.Policy),size:16);
-            SiteButton(MapCommand.Land,x,y+200,155,"Release land",false,farm.Extended,16);
-            SiteButton(MapCommand.DoneFields,x+161,y+200,155,"Done");
+            SiteButton(MapCommand.Carrot,x,y+147,155,"Paint carrots",size:16);
+            SiteButton(MapCommand.Potato,x+161,y+147,155,"Paint potatoes",size:16);
+            SiteButton(MapCommand.Sow,x,y+200,155,farm.SowFirst?"Sow first":"Harvest first",farm.SowFirst,size:16);
+            SiteButton(MapCommand.Planting,x+161,y+200,155,PolicyName(farm.Policy),size:16);
+            SiteButton(MapCommand.Land,x,y+253,155,"Release land",false,farm.Extended,16);
+            SiteButton(MapCommand.DoneFields,x+161,y+253,155,"Done");
         }
 
-        void BeginPaint(Site farm,bool barley)
+        void BeginPaint(Site farm,Crop crop)
         {
             panField=false;
             tool=Tool.Field;
-            paintBarley=barley;
+            paintCrop=crop;
             target=null;
             painted.Clear();
             fieldIssue=null;
@@ -72,7 +75,7 @@ namespace Hills
 
         bool PaintingBushes => town.Sites[site].Kind==Kind.Forager;
 
-        CropSquare[] PaintPlan() => painted.ConvertAll(p=>new CropSquare(p.X,p.Z,paintBarley)).ToArray();
+        CropSquare[] PaintPlan() => painted.ConvertAll(p=>new CropSquare(p.X,p.Z,paintCrop)).ToArray();
 
         void PaintLine(Vector2Int from,Vector2Int to)
         {
@@ -93,7 +96,7 @@ namespace Hills
             else
             {
                 painted.Add(square);
-                var cellPlan=new[]{new CropSquare(cell.x,cell.y,paintBarley)};
+                var cellPlan=new[]{new CropSquare(cell.x,cell.y,paintCrop)};
                 fieldIssue=PaintingBushes ? town.BushIssue(site,cellPlan) : town.FieldIssue(site,cellPlan);
                 if(fieldIssue!=null) { painted.RemoveAt(painted.Count-1); return; }
             }
@@ -104,18 +107,30 @@ namespace Hills
 
         void FieldControls(float x,float y)
         {
-
             bool ready=painted.Count>0;
-            PanelSurface(new Rect(x,y-66,370,122));
+            float top=y-(PaintingBushes ? 66 : 114);
+            PanelSurface(new Rect(x,top,370,y+56-top));
             string title=$"Berry bushes · {painted.Count} planned · Range {Town.FieldRange}";
+            string hint="Your forager will plant each bush";
             if(!PaintingBushes)
             {
                 int fertile=0;
                 foreach(var p in painted) if(town.RiverSoil(p)) fertile++;
-                title=(paintBarley?"Barley":"Wheat")+$" · {painted.Count} plots · {fertile} fertile";
+                string plots=painted.Count==1 ? "1 plot" : $"{painted.Count} plots";
+                title=$"{paintCrop} · {plots} · {fertile} fertile";
+                int stock=town.Seeds(paintCrop);
+                string type=paintCrop.Grain() ? "grain" : "mixed";
+                Label(x,top+30,370,24,$"1 {type} seed per plot at sowing · {stock} in stock",15,true,
+                    stock<painted.Count ? Gold : Cream);
+                float growth=paintCrop.Grain() ? Site.Ripe*(paintCrop==Crop.Barley ? 2 : 1)/20f : paintCrop.Seconds();
+                int seconds=Mathf.CeilToInt(town.CropSeconds(growth)/SimulationClock.ClockRate);
+                string care=paintCrop==Crop.Wheat ? " · Needs tending" : "";
+                Label(x,top+54,370,24,$"Base growth {seconds}s · {paintCrop.Use()} per plot{care}",15);
+                hint=town.Sites[site].Policy==Planting.Finish ? "Finish crops is on · No new sowing" :
+                    stock==0 ? "Gather wild seeds before sowing" :
+                    paintCrop.Grain() ? "Till first · Deliver grain for milling" : "Gate delivery returns 1 seed per plot";
             }
-            Label(x,y-62,370,28,title,18,true,Gold);
-            string hint=PaintingBushes ? "Your forager will plant each bush" : "Till first · 1 seed per plot at sowing";
+            Label(x,top+3,370,27,title,18,true,Gold);
             Label(x,y-34,370,31,panField ? "Drag to move · Pinch to zoom" : fieldIssue ?? (ready ? hint :
                 $"Tap or drag within {Town.FieldRange} tiles of the door"),16);
             if(Button(x+6,y+4,98,"Confirm",true,ready)) ConfirmTool();
@@ -138,15 +153,32 @@ namespace Hills
                 Label(x,y+115,316,27,"Farmers till before planting",15);
                 return;
             }
-            int ripe=0,grass=0,planted=0;
+            int ripe=0,grass=0,growing=0,nextRoot=-1;
+            bool roots=false;
+            float progress=0;
             for(int i=0;i<farm.Beds.Length;i++)
             {
                 if(!farm.Field[i].Tilled) grass++;
-                if(farm.Beds[i]>0) planted++;
-                if(farm.Beds[i]==Site.Ripe) ripe++;
+                bool root=farm.Field[i].Crop.FieldRoot();
+                roots|=root;
+                int bed=farm.Beds[i],limit=farm.RipeAt(i);
+                if(bed==limit) ripe++;
+                else if(bed>0)
+                {
+                    growing++;
+                    if(!root) continue;
+                    float grown=(bed-1)/(float)(limit-1);
+                    if(nextRoot<0 || grown>progress)
+                    {
+                        nextRoot=i;
+                        progress=grown;
+                    }
+                }
             }
-            Label(x,y+91,316,24,$"{grass} to till · {planted} sown · {ripe} ripe",16,true,Gold);
-            Label(x,y+115,316,27,$"Crew {town.WorkingField(site)}/{farm.FieldCrew} · {town.GrainSeeds} seeds · {PolicyName(farm.Policy)}",15);
+            string stage=nextRoot>=0 ? $"{farm.Field[nextRoot].Crop} {Mathf.FloorToInt(progress*100)}%" : $"{grass} to till";
+            Label(x,y+91,316,24,$"{stage} · {growing} growing · {ripe} ripe",15,true,Gold);
+            string stock=roots ? $"{town.MixedSeeds} mixed seeds" : $"{town.GrainSeeds} grain seeds";
+            Label(x,y+115,316,27,$"Crew {town.WorkingField(site)}/{farm.FieldCrew} · {stock} · {PolicyName(farm.Policy)}",15);
         }
     }
 }

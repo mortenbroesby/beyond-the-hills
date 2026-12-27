@@ -29,7 +29,13 @@ namespace Hills
             if(s.Furnished) Leave(Good.None,set:true);
             for(int i=0;i<s.Baskets;i++) Leave(Good.None);
             if(s.Kind==Kind.Farm && s.Ready==Good.Grain) GrainSeeds++;
-            if(s.Kind==Kind.Farm) foreach(int bed in s.Beds) if(bed>0) GrainSeeds++;
+            if(s.Kind==Kind.Farm)
+                for(int i=0;i<s.Beds.Length;i++)
+                {
+                    if(s.Beds[i]==0) continue;
+                    if(s.Field[i].Crop.Grain()) GrainSeeds++;
+                    else MixedSeeds++;
+                }
             for(int i=0;i<s.Planks;i++) Leave(Good.Plank);
             for(int i=0;i<s.Stones;i++) Leave(Good.Stone);
             for(int g=1;g<s.Stores.Length;g++)

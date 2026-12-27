@@ -25,9 +25,9 @@ namespace Hills
         public int FieldTicks(Site farm,int i)
         {
             int n=farm.Beds[i];
-            bool barley=farm.IsBarley(i);
-            if(n<=0 || n>=Site.Ripe || (!barley && n==Site.NeedsCare)) return 0;
-            int left=(!barley && n<Site.NeedsCare ? Site.NeedsCare : Site.Ripe)-n;
+            if(n<=0) return 0;
+            int left=GrowthLimit(farm,i)-n;
+            bool barley=farm.Field[i].Crop==Crop.Barley;
             bool river=RiverSoil(farm.BedAt(i)),winter=CurrentSeason==Season.Winter;
             int tick=DayTick,steps=0;
             while(left>0)
@@ -43,7 +43,10 @@ namespace Hills
             return steps;
         }
 
-        // Growth stops at the care boundary. Only an on-site worker can advance it.
+        // Only wheat waits for a farmer at the care boundary.
+        static int GrowthLimit(Site farm,int i) =>
+            farm.Field[i].Crop==Crop.Wheat && farm.Beds[i]<=Site.NeedsCare ? Site.NeedsCare : farm.RipeAt(i);
+
         void GrowFields()
         {
             foreach(var farm in Sites)
@@ -53,10 +56,10 @@ namespace Hills
                     for(int i=0;i<farm.Beds.Length;i++)
                     {
                         int n=farm.Beds[i];
-                        if(n<=0 || n>=Site.Ripe) continue;
-                        bool barley=farm.IsBarley(i);
-                        if(!barley && n==Site.NeedsCare) continue;
-                        int limit=!barley && n<Site.NeedsCare ? Site.NeedsCare : Site.Ripe;
+                        if(n<=0) continue;
+                        int limit=GrowthLimit(farm,i);
+                        if(n>=limit) continue;
+                        bool barley=farm.Field[i].Crop==Crop.Barley;
                         int growth=FieldGrowth(DayTick,barley,RiverSoil(farm.BedAt(i)),CurrentSeason==Season.Winter);
                         farm.Beds[i]=Math.Min(limit,n+growth);
                     }
@@ -80,41 +83,59 @@ namespace Hills
             }
             if(!farm.Extended) { farm.Status="Choose Fields to paint crops"; farm.Observation=SiteActivity.Order; return; }
             bool reserved=false;
-            int sowing=0;
+            int grainSowing=0,mixedSowing=0;
             foreach(var w in Workers)
             {
-                if(w.Task==Work.Sow) sowing++;
+                if(w.Task==Work.Sow)
+                {
+                    if(Sites[w.SiteIndex].Field[w.Field].Crop.Grain()) grainSowing++;
+                    else mixedSowing++;
+                }
                 if(w.SiteIndex==index && w.Task is Work.Harvest or Work.CarrySheaf) reserved=true;
             }
+            // Roots go directly into the pantry, even if grain has no destination.
+            bool full=!Supply.HasSpace(Good.Grain);
+            bool stocked=Stocked(index,Good.Grain);
+            bool grainBlocked=farm.Ready!=Good.None || farm.StockTarget>0 && stocked ||
+                (full || stocked) && Customer(farm,Good.Grain)<0;
             int empty=-1,ripe=-1,dry=-1,grass=-1;
+            bool rootOrder=false;
+            int RootRank(int index) => (index-farm.NextRoot+farm.Field.Length)%farm.Field.Length;
             for(int n=0;n<farm.Field.Length;n++)
             {
                 int i=(farm.NextBed+n)%farm.Field.Length;
                 int growth=farm.Beds[i];
-                if(growth!=0 && growth!=Site.Ripe && (growth!=Site.NeedsCare || farm.IsBarley(i))) continue;
+                Crop crop=farm.Field[i].Crop;
+                if(crop.Grain() && grainBlocked) continue;
+                if(!crop.Grain() && !farm.Field[i].Spent) rootOrder=true;
+                if(growth!=0 && growth!=farm.RipeAt(i) && (growth!=Site.NeedsCare || crop!=Crop.Wheat)) continue;
                 bool taken=false;
                 foreach(var worker in Workers)
                     if(worker.SiteIndex==index && worker.Field==i && FieldJob(worker.Task)) { taken=true; break; }
                 if(taken) continue;
-                if(growth==Site.Ripe) { if(!reserved && ripe<0) ripe=i; }
+                if(growth==farm.RipeAt(i)) { if(!reserved && ripe<0) ripe=i; }
                 else if(growth==Site.NeedsCare) { if(dry<0) dry=i; }
                 else if(farm.Policy!=Planting.Finish && !farm.Field[i].Spent)
                 {
                     if(!farm.Field[i].Tilled) { if(grass<0) grass=i; }
-                    else if(empty<0 && GrainSeeds>sowing && farm.SowDelay==0) empty=i;
+                    else if(farm.SowDelay==0 && Seeds(crop)>(crop.Grain() ? grainSowing : mixedSowing))
+                    {
+                        // Grain sowings must not keep the only mixed seed cycling on the same root.
+                        if(empty<0 || !crop.Grain() && !farm.Field[empty].Crop.Grain() && RootRank(i)<RootRank(empty)) empty=i;
+                    }
                 }
             }
             int bed=farm.SowFirst && empty>=0 ? empty : ripe>=0 ? ripe : dry>=0 ? dry : empty>=0 ? empty : grass;
-            if(!Supply.HasSpace(Good.Grain) && Customer(farm,Good.Grain)<0) { farm.Observation=SiteActivity.Full; farm.Status="Grain store full"; return; }
-            if(Stocked(index,Good.Grain) && Customer(farm,Good.Grain)<0) { farm.Observation=SiteActivity.Stocked; farm.Status="Well stocked"; return; }
+            if(grainBlocked && !rootOrder && full) { farm.Observation=SiteActivity.Full; farm.Status="Grain store full"; return; }
+            if(grainBlocked && !rootOrder) { farm.Observation=SiteActivity.Stocked; farm.Status="Well stocked"; return; }
             if(bed<0)
             {
                 foreach(var active in Workers)
                     if(active.SiteIndex==index && FieldJob(active.Task)) { farm.Observation=AtWork(farm,active); return; }
                 farm.Observation=farm.Sown || farm.SowDelay>0 ? SiteActivity.Growing :
                     farm.NextEmpty()<0 ? SiteActivity.Resting : SiteActivity.Seeds;
-                farm.Status=farm.Sown ? "Grain growing" : farm.NextEmpty()<0 ? "Field resting" :
-                farm.SowDelay>0 ? "Spacing sowings" : "Needs grain seeds";
+                farm.Status=farm.Sown ? "Crops growing" : farm.NextEmpty()<0 ? "Field resting" :
+                farm.SowDelay>0 ? "Spacing sowings" : rootOrder && MixedSeeds==0 ? "Needs mixed seeds" : "Needs grain seeds";
                 return;
             }
             Work job=bed==ripe ? Work.Harvest : bed==dry ? Work.TendField : bed==grass ? Work.Till : Work.Sow;
@@ -166,6 +187,13 @@ namespace Hills
             if(w.Task==Work.CarrySheaf)
             {
                 if(!Walk(w,farm.GateX,farm.GateZ)) return;
+                if(w.Produce!=Crop.None)
+                {
+                    StoreProduce(w);
+                    farm.MadeToday++;
+                    w.GoHome();
+                    return;
+                }
                 w.Cargo=Good.None;
                 w.CarriesSeed=false;
                 GateHarvest(w,farm);
@@ -174,29 +202,42 @@ namespace Hills
             var (x,z)=farm.BedAt(w.Field);
             if(!Walk(w,x,z) || --w.Timer>0) return;
             ref int bed=ref farm.Beds[w.Field];
+            Crop crop=farm.Field[w.Field].Crop;
             if(w.Task==Work.Till && farm.Policy!=Planting.Finish)
             {
                 farm.Field[w.Field].Tilled=true;
             }
-            else if(w.Task==Work.Sow && bed==0 && GrainSeeds>0 && farm.Policy!=Planting.Finish)
+            else if(w.Task==Work.Sow && bed==0 && Seeds(crop)>0 && farm.Policy!=Planting.Finish)
             {
-                GrainSeeds--;
-                GardenSeeds=Math.Min(GardenSeeds,GrainSeeds);
+                if(crop.Grain())
+                {
+                    GrainSeeds--;
+                    GardenSeeds=Math.Min(GardenSeeds,GrainSeeds);
+                }
+                else
+                {
+                    MixedSeeds--;
+                    farm.NextRoot=(w.Field+1)%farm.Beds.Length;
+                }
                 bed=1;
                 farm.NextBed=(w.Field+1)%farm.Beds.Length;
                 farm.SowDelay=60;
             }
             else if(w.Task==Work.TendField && bed==Site.NeedsCare) bed++;
-            else if(w.Task==Work.Harvest && bed==Site.Ripe)
+            else if(w.Task==Work.Harvest && bed==farm.RipeAt(w.Field))
             {
                 bed=0;
                 if(farm.Policy==Planting.Once) farm.Field[w.Field].Spent=true;
-                Today.Produce(Good.Grain);
+                if(crop.Grain())
+                {
+                    Today.Produce(Good.Grain);
+                    w.Cargo=Good.Grain;
+                    w.CarriesSeed=true;
+                }
+                else w.Produce=crop;
                 w.Task=Work.CarrySheaf;
-                w.Cargo=Good.Grain;
-                w.CarriesSeed=true;
                 w.Revision=-1;
-                farm.Status=w.Status=w.Name+" to farm gate";
+                farm.Status=w.Status=w.Name+" · "+crop+" to farm gate";
                 return;
             }
             w.GoHome();

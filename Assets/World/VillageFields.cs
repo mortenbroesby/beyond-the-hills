@@ -9,7 +9,13 @@ namespace Hills
         {
             int ticks=farm.Beds[i];
             if(ticks==0) return farm.Field[i].Tilled ? 0 : -1;
-            if(farm.IsBarley(i)) return ticks<Site.NeedsCare ? 5 : ticks<Site.Ripe ? 6 : 7;
+            var crop=farm.Field[i].Crop;
+            if(!crop.Grain())
+            {
+                int ripe=farm.RipeAt(i);
+                return (crop==Crop.Carrot ? 8 : 11)+(ticks>=ripe ? 2 : ticks*3<ripe ? 0 : 1);
+            }
+            if(crop==Crop.Barley) return ticks<Site.NeedsCare ? 5 : ticks<Site.Ripe ? 6 : 7;
             return ticks<Site.NeedsCare ? 1 : ticks==Site.NeedsCare ? 2 : ticks<Site.Ripe ? 3 : 4;
         }
 
@@ -158,7 +164,20 @@ namespace Hills
                 props.SetVector("_Corners",new Vector4(Joined(4),Joined(5),Joined(6),Joined(7)));
                 soil.SetPropertyBlock(props);
                 if(stage==0) continue;
-                bool barley=site.IsBarley(i);
+                var plant=site.Field[i].Crop;
+                if(!plant.Grain())
+                {
+                    var mesh=PlantMesh(plant,(stage-8)%3);
+                    for(int j=0;j<4;j++)
+                    {
+                        var roots=Draw(plant.ToString(),mesh,solidSurface,row).transform;
+                        roots.position=Ground(x+(j%2==0 ? -.25f : .25f),z+(j<2 ? -.25f : .25f))
+                            +Vector3.up*(Crest-.03f);
+                        roots.localRotation=Quaternion.Euler(0,90*j,0);
+                    }
+                    continue;
+                }
+                bool barley=plant==Crop.Barley;
                 int growth=stage is 4 or 7 ? 2 : stage is 1 or 5 ? 0 : 1;
                 // Half a row of clearance on both sides gives the same pitch across tiles.
                 if(!fieldGrain[growth]) fieldGrain[growth]=Keep(GrainModel.Crop(growth,true));

@@ -4,6 +4,7 @@ Shader "Valley/GrainSoil" {
  Blend SrcAlpha OneMinusSrcAlpha
  Pass {
  CGPROGRAM
+ #pragma target 3.0
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
@@ -22,6 +23,15 @@ Shader "Valley/GrainSoil" {
     float clods=valleyNoise(i.ground*23);
     float bands=valleyNoise(i.ground*float2(7,3));
     float3 earth=lerp(float3(.29,.155,.095),float3(.61,.385,.21),.68*clods+.32*bands);
+    // Resolve crumbs and pinhole shadows up close. Fade out each scale
+    // before it becomes smaller than a pixel on the village camera.
+    float pixel=max(fwidth(i.ground.x),fwidth(i.ground.y));
+    float crumbs=valleyNoise(i.ground*54);
+    float grit=valleyNoise(i.ground*113);
+    float nearDetail=1-smoothstep(.35,1.3,pixel*54);
+    float finest=1-smoothstep(.35,1.3,pixel*113);
+    earth*=1+nearDetail*((crumbs-.5)*.49-.16*(1-smoothstep(.13,.29,crumbs)))
+            +finest*(grit-.5)*.38;
     float light=.67+.48*i.profile.x+.14*i.profile.y;
     // Distances to the closest unworked side and diagonal. Joined sides
     // are a tile farther away, leaving the full interior opaque.

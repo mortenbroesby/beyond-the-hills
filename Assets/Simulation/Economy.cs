@@ -154,11 +154,11 @@ namespace Hills
                 loads.Add(w.Freight);
                 if(w.CarriesSeed && w.Cargo==Good.Grain) loads.GrainSeeds++;
                 if(w.CarriesSeed && w.Cargo==Good.Log) loads.FirSeeds++;
-                if(w.Produce is Crop.Potato or Crop.Turnip or Crop.Flax or Crop.Herbs) loads.MixedSeeds++;
+                if(w.Produce!=Crop.None) loads.MixedSeeds++;
                 if(w.Catch) loads.Fish++;
                 if(w.SalvagedSet) loads.Furniture++;
                 else if(w.Basket || w.Task==Work.Recover && w.Product==Good.None && w.Freight.Empty) loads.Berries++;
-                if(w.Produce is Crop.Potato or Crop.Turnip) loads.Roots+=w.Produce.Yield();
+                if(w.Produce.FieldRoot() || w.Produce==Crop.Turnip) loads.Roots+=w.Produce.Yield();
                 if(w.Produce==Crop.Flax) loads.Blankets++;
                 if(w.Produce==Crop.Herbs) loads.Remedies++;
                 switch(w.Metal)
