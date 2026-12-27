@@ -53,3 +53,6 @@ Keep Runa at the inn during the explicit wait for supper. Automatic helping can 
 
 ### Small favours
 Give two neighbours a concrete reason to come to the village during its first hour. Leave room to help, decline or do nothing. Keep solo travel independent.
+
+### The first gathering
+A village that reaches ten people deserves a visible celebration, with a choice about its future that can wait for the player. Keep planning, solo travel and attendance independent.

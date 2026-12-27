@@ -252,3 +252,15 @@ An established meadow SHALL present two time-limited personal stories with diffe
 #### Scenario: Declining or missing a visit
 - **WHEN** the player declines, waits past the deadline, lacks supplies or remains independent
 - **THEN** no payment is made, no penalty follows and later requests remain independent
+
+### Requirement: First gathering
+A growing meadow SHALL mark its first ten villagers with a single gathering and a lasting direction choice.
+
+#### Scenario: Room to gather
+- **WHEN** at least ten villagers have a square and two free visitors can fit a break before supper
+- **THEN** real residents walk there, dance and return to work, with music, food, flags and lanterns visible for the gathering
+- **AND** nobody has to attend and no work or order is cancelled
+
+#### Scenario: Decide later
+- **WHEN** the player waits past the gathering, restores and selects trade, farming, craft or exploration
+- **THEN** only the selected benefit applies, the choice persists and the festival cannot repeat

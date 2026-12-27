@@ -179,3 +179,8 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Evening life](https://github.com/mortenbroesby/beyond-the-hills/pull/342) merged at 0d61c35b. Remote tree matched the reviewed head.
 - Decisions 08, 16 and 27. Release tests passed both difficulties and planning settings, including missing supplies, preserving the last portion, all four gifts, decline, replay, independent travel and expiry. The board path checks SparePlanks before withdrawal.
 - ProofMac neighbour-help passed at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-neighbour-help/Arrival, Mayor, Choice and Reply with Roof and Fall suffixes. A village morning ticks into each notice, then More → Mayor → Requests. Seed and medicine are supplied by the proof for the choice and restore tests. Physical touch untested.
+
+### 12 details
+- [ ] 12.1 Verify the threshold, real visits, voluntary direction, rewards, reload and refusal to repeat.
+- [ ] 12.2 Inspect both views, attendance, music, movement, departure and the four options on packaged screens.
+- [ ] 12.3 Exercise the combined hour, checkpoints and both difficulty and planning choices. Track any remaining owner acceptance.
