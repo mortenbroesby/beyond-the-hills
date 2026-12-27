@@ -45,20 +45,14 @@ namespace Hills
             {
                 if(s.RoomOrder==Furnishing.None || s.Suspended || RoomBuilder(s)!=null ||
                     s.RoomOrder==Furnishing.Store && SparePlanks<1 || !GateReachable(s)) continue;
-                var w=Workers.Find(person=>person.Task==Work.Idle && !person.Adventurer && !HasHut(person)) ??
-                    Workers.Find(person=>person.Task==Work.Idle && !person.Adventurer);
+                var w=SiteWork.Available(this,Work.FitRoom);
                 if(w==null) return;
                 if(s.RoomOrder==Furnishing.Store)
                 {
                     Take(Good.Plank,1);
                     w.Cargo=Good.Plank;
                 }
-                w.SiteIndex=-1;
-                w.PickupX=s.X;
-                w.PickupZ=s.Z;
-                w.Task=Work.FitRoom;
-                w.Timer=FittingTicks;
-                w.Revision=-1;
+                SiteWork.StartTrip(w,Work.FitRoom,s.X,s.Z,FittingTicks);
                 w.Status=w.Cargo==Good.Plank ? "Bringing a plank for a chest" : "On the way to fit a bed";
             }
         }

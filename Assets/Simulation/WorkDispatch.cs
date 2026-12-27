@@ -312,9 +312,7 @@ namespace Hills
                 return;
             }
             // Only the last delivery stays to build. Loans leave the stockyard with workers.
-            if(ConstructionWork.Staged(s,load))
-                free.BorrowedHammer=free.Gear!=Gear.Hammer && FreeHammers>0;
-            if(free.BorrowedHammer) free.HammerPickup=Worker.PickupDuration;
+            if(ConstructionWork.Staged(s,load)) SiteWork.BorrowHammer(this,free);
             if(Tracked(s)) s.Observation=load!=Good.None ? SiteActivity.Delivery : SiteActivity.Collection;
             if (load != Good.None) Take(load, 1);
             if (product != Good.Log) free.Task = Work.Out;

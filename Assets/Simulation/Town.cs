@@ -34,8 +34,7 @@ namespace Hills
         public bool GroveSet, Birch;
         public bool Complete, Suspended;
         public bool Furnished, SupplyHall;
-        public static int CapacityOf(Kind kind) => kind switch {
-            Kind.Cottage => 2, Kind.FamilyCottage => 4, Kind.Longhouse or Kind.LoftHouse => 6, _ => 0 };
+        public static int CapacityOf(Kind kind) => BuildingLayout.For(kind).Beds;
         public bool IsHome => CapacityOf(Kind)>0;
         public int HomeBeds => Complete ? CapacityOf(Kind) : 0;
         public int Occupants
@@ -49,24 +48,14 @@ namespace Hills
         }
         public int Gatherings;
         // Shared by storage, pathfinding and the cutaway. Odd widths centre the doorway.
-        public int Levels => Kind==Kind.LoftHouse ? 3 : 1;
-        public int RoomWidth => Kind switch {
-            Kind.Longhouse or Kind.Sawmill => 19,
-            Kind.Warehouse => 15,
-            Kind.Hall or Kind.Farm or Kind.Tavern or Kind.FamilyCottage => 13,
-            Kind.Forager or Kind.Fishery or Kind.Windmill => 7,
-            Kind.Cottage or Kind.Forester or Kind.Kiln => 9,
-            _ => 11 };
-        public int RoomRows => Kind switch {
-            Kind.Hall => 11,
-            Kind.Warehouse => 13,
-            Kind.Forager or Kind.Fishery or Kind.HaulingPost or Kind.Kiln => 7,
-            _ => 9 };
+        BuildingLayout Layout => BuildingLayout.For(Kind);
+        public int Levels => Layout.Levels;
+        public int RoomWidth => Layout.RoomWidth;
+        public int RoomRows => Layout.RoomRows;
         public int StoreCell => RoomWidth+1;
         public int SecondStore => 2*RoomWidth-3;
         public Furnishing[] Floor=new Furnishing[RoomVisit.MaxCells];
-        public bool Outdoor => Kind is Kind.Sawmill or Kind.Woodcutter or Kind.Quarry or
-            Kind.HaulingPost or Kind.Forester or Kind.Fishery;
+        public bool Outdoor => Layout.Outdoor;
         public bool Enterable => Complete && !Outdoor;
         public List<RoomChest> Chests=new List<RoomChest>();
         public bool HasStore => Array.IndexOf(Floor,Furnishing.Store)>=0;
@@ -327,7 +316,7 @@ namespace Hills
             return true;
         }
 
-        public static int StoneCost(Kind kind) => ConstructionPlanner.StoneCost(kind);
+        public static int StoneCost(Kind kind) => ProductionCatalog.Building(kind).Stone;
 
         // Keep three complete tiles between the two yards, including their entrance rows.
         // Roads and other buildings can still use the gap.
@@ -479,9 +468,7 @@ namespace Hills
                 s.HutFace=s.HarvestFace=-1;
                 s.BatchOrdered=false;
                 RoomBuilder(s)?.GoHome();
-                RecallFurniture(s);
-                foreach (Worker w in Workers)
-                    if (w.SiteIndex == site || Fetching(w,s)) w.GoHome();
+                RecallSiteWork(site,removing:false);
                 s.Status = "Suspended";
             }
             else s.Status = "Resuming";
@@ -500,6 +487,19 @@ namespace Hills
             return true;
         }
 
+        void RecallSiteWork(int index,bool removing)
+        {
+            var site=Sites[index];
+            foreach(var worker in Workers)
+            {
+                // A pickup can be bound to this site even when its destination is elsewhere.
+                if(worker.SiteIndex==index || Fetching(worker,site) || ForHouse(worker,site))
+                    worker.GoHome();
+                else if(removing && worker.SiteIndex>index)
+                    worker.SiteIndex--;
+            }
+        }
+
         void RemoveSite(int site)
         {
             Site s = Sites[site];
@@ -507,12 +507,7 @@ namespace Hills
             if(HelpingVillage && Workers[Player].SiteIndex==site) ResumeRuna();
             CancelPiece(s);
             BeginDismantling(s);
-            RecallFurniture(s);
-            foreach (Worker w in Workers)
-            {
-                if (w.SiteIndex == site || Fetching(w,s)) w.GoHome();
-                else if (w.SiteIndex > site) w.SiteIndex--;
-            }
+            RecallSiteWork(site,removing:true);
             StageSalvage(s);
             Sites.RemoveAt(site);
             if(s.IsHome && s.Complete) FillHomes();

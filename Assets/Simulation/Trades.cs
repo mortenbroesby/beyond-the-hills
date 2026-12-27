@@ -10,11 +10,6 @@ namespace Hills
         static bool FurnitureTrip(Worker w) => w.Task==Work.Joinery || w.Task==Work.DeliverFurniture;
         static bool ForHouse(Worker w,Site s) => FurnitureTrip(w) && w.PickupX==s.X && w.PickupZ==s.Z;
 
-        void RecallFurniture(Site s)
-        {
-            foreach(var w in Workers) if(ForHouse(w,s)) w.GoHome();
-        }
-
         static bool CanFit(Site s) => s.Complete && !s.Suspended && (s.IsHome || s.Kind==Kind.Tavern) && !s.Furnished;
 
         public const int NewSetTicks=120;

@@ -124,7 +124,7 @@ namespace Hills
                 }
                 n++;
             }
-            Debug.Log($"PROFILE phase {phase} {(int)((previous-start)*1000)} {steps} {town.Workers.Count} {town.Sites.Count}");
+            Debug.Log($"PROFILE phase {phase} {(int)((previous-start)*1000)} {steps} {town.Villagers} {town.Sites.Count}");
             Report(phase+".frame",frames,n);
             Report(phase+".tick",ticks,active);
             Report(phase+".refresh",refresh,n);
@@ -139,11 +139,26 @@ namespace Hills
             Report(phase+".gc",allocations,observed ? n : 0,1);
         }
 
-        IEnumerator Restart(int index)
+        IEnumerator Restart(int index,bool woodland=false)
         {
-            StartValley(new ValleySave { Town=Town.NewValley(7), Size=6 });
-            town.Tick(160);
+            double start=Now;
+            if(woodland)
+            {
+                StartValley(new ValleySave { Town=Town.NewValley(7), Size=6 });
+                town.Tick(160);
+            }
+            else
+            {
+                StartValley(null,Town.BuildingRush());
+                world.Focus(-4,-5);
+                world.Size=zoom=12;
+            }
             world.Refresh(0);
+            if(!woodland && index<0)
+            {
+                frames[0]=Now-start;
+                Report("setup",frames,1);
+            }
             for(int i=0;i<30;i++) yield return null;
             GC.Collect();
             yield return null;
@@ -233,7 +248,7 @@ namespace Hills
                 Debug.Log($"PROFILE retained {i} {world.ParkedCount} {Profiler.GetMonoUsedSizeLong()} {Profiler.GetTotalAllocatedMemoryLong()}");
                 if(i==10) break;
                 var previous=world;
-                yield return Restart(-1);
+                yield return Restart(-1,woodland:true);
                 if(previous || world.ParkedCount!=0) throw new Exception("Woodland survived restart");
             }
             world.Focus(-240,0);
@@ -311,17 +326,19 @@ namespace Hills
                 yield break;
             }
             Debug.Log($"PROFILE begin {Application.platform} {Screen.width} {Screen.height} {SystemInfo.graphicsDeviceName}");
-            yield return Restart(-1);
 #if UNITY_STANDALONE_OSX
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-woodlandProfile")>=0)
             {
+                yield return Restart(-1,woodland:true);
                 yield return WoodlandTrial();
                 Debug.Log("PROFILE done");
                 Application.Quit();
                 yield break;
             }
 #endif
-            Debug.Log($"PROFILE scene {town.Workers.Count} {town.Sites.Count}");
+            yield return Restart(-1);
+            int projects=town.Sites.FindAll(site=>!site.Complete).Count;
+            Debug.Log($"PROFILE scene BuildingRush {town.Villagers} {town.Sites.Count} {projects}");
             yield return Measure("idle",300,false);
             yield return Measure("travel",60,true);
             for(int i=0;i<20;i++)
