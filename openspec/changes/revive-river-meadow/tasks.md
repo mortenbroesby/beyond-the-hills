@@ -92,3 +92,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 ### 5.2 exterior
 - [x] Distinguish the personal cabin from public cottages and verify the opening, reload, invitation and comparison from four bearings.
 - Rebuilt ProofMac and reran `cabin-life` at all three sizes. Home shows blue boards and a honey door after reload. Neighbours0–3 show the cabin surviving invitation and recovery next to a comparison cottage added for this proof. Verified blue and red from four bearings. The planner covers part of the near wall at some angles. Neighbours3 shows both front doors.
+
+### 5.3 details
+- [ ] Verify optional two-board cost, daily production, recovery, proximity, shelter and village handoff in Easy and Normal.
+- [ ] Inspect the garden, pair of hens, workbench, harvest and clear doorway on all three packaged layouts.

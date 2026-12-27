@@ -116,3 +116,16 @@ The personal cabin SHALL have blue boards and a warm timber door, distinct from 
 - **WHEN** Runa builds a cabin, restores her journey and later invites settlers
 - **THEN** her walls stay blue at each bearing and the front door stays honey coloured
 - **AND** ordinary turf cottages in the same scene keep their red siding and olive doors
+
+### Requirement: Independent homestead
+Runa SHALL be able to keep hens and grow a kitchen garden without inviting villagers.
+
+#### Scenario: Growing food at home
+- **WHEN** Runa explicitly spends two personal boards at her furnished home
+- **THEN** a garden and two hens appear by the cabin without blocking entry
+- **AND** from the following morning she can bake one oatcake per day from vegetables and eggs
+
+#### Scenario: Keeping the garden
+- **WHEN** she restores her journey or later founds a village
+- **THEN** the garden, hens and last harvest persist
+- **AND** a full snack allowance, repeated collection or being away prevents harvesting without consuming produce
