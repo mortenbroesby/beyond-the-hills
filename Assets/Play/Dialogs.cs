@@ -10,7 +10,7 @@ namespace Hills
         // The release job stamps the same version into both players.
         static string VersionLabel => "v" + Application.version;
 
-        Texture2D satinMenu;
+        Texture2D satinMenu,lanternTitle;
 
         // Logical source rectangles in Tools/satin-menu.cjs include the plate shadows.
         void Satin(Rect bounds,Rect source,bool pressed=false)
@@ -65,6 +65,18 @@ namespace Hills
 
         void Landing()
         {
+            // Match the loader in screen space while keeping clear of the safe top edge.
+            lanternTitle??=Illustration("LanternTitle",t=>lanternTitle=t);
+            float sky=fullScreen.height;
+            bool portrait=Screen.height>=Screen.width;
+            float titleWidth=Min(W*.56f,sky*(portrait ? .26f : .38f));
+            float titleTop=Max(6,fullScreen.y+sky*(portrait ? .065f : .035f));
+            var mark=new Rect((W-titleWidth)/2,titleTop,titleWidth,titleWidth*388/640);
+            var shadow=mark;
+            shadow.y+=titleWidth*.009f;
+            if(lanternTitle) Sprite(shadow,lanternTitle,new Rect(0,0,lanternTitle.width,lanternTitle.height),Walnut);
+            Picture(mark,lanternTitle);
+
             // Leave the lit windows in the middle of the painting clear.
             float centre=narrow ? W/2 : Max(166,W*.19f);
             float y=narrow ? H-258 : H*.38f+80;

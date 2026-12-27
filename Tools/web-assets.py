@@ -53,8 +53,10 @@ def package(number, sha, output):
             sys.exit('Missing web art: ' + str(path))
         sheets[match[1]] = str(path)
 
+    if 'LanternTitle' not in sheets:
+        sys.exit('Missing opening title')
     files = {}
-    sizes = {}
+    sizes = {'LanternTitle.png': Path(sheets['LanternTitle']).stat().st_size}
     for name in ['Web.data','Web.wasm','Web.loader.js','Web.framework.js','Dusk.jpg','DuskWide.jpg','FjordLights.ogg']:
         path = Path('Build') / name
         if path.is_symlink() or not path.is_file() or not path.stat().st_size:
@@ -78,7 +80,7 @@ def package(number, sha, output):
     shell = (len(gzip.compress(html.encode(), 6)) + len(gzip.compress(worker.encode(), 6))
              + sum(Path(name).stat().st_size for name in ['manifest.webmanifest','troll.png']))
     size = shell + max(sizes.pop('Dusk.jpg'), sizes.pop('DuskWide.jpg')) + sum(sizes.values())
-    report = f'Web startup estimate (gzip 6 plus shell): {size:,} / {BUDGET:,} bytes. {len(sheets)} deferred images.'
+    report = f'Web startup estimate (gzip 6 plus shell): {size:,} / {BUDGET:,} bytes. {len(sheets)-1} deferred images.'
     print(report, sizes)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
