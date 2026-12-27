@@ -348,7 +348,7 @@ namespace Hills
         readonly List<Walker> walkers=new List<Walker>();
         Mesh charge,coal,bars,flatPack,basket,carrots,potatoes,freightCrate;
         Mesh CarriedMesh(Worker w) => w.Produce==Crop.Carrot ? carrots : w.Produce==Crop.Potato ? potatoes :
-            w.Basket || w.Produce!=Crop.None ? basket :
+            w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ? basket :
             w.Task==Work.Back && (w.Freight.Tool!=Gear.None || w.Freight.IsOre) ? freightCrate :
             w.Task==Work.DeliverFurniture || (w.Task==Work.Back && w.SalvagedSet) ? flatPack : w.Metal switch {
             MetalLoad.Charge => charge, MetalLoad.Charcoal => coal, MetalLoad.Iron => bars,
@@ -829,7 +829,7 @@ namespace Hills
                         strike=InverseLerp(.2f,.41f,feed.z);
                     }
                 }
-                bool bothHands=casting || w.Catch || w.Basket || w.Produce!=Crop.None ||
+                bool bothHands=casting || w.Catch || w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ||
                     w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate;
                 var grip=firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
                 // Keep advancing movement and heading offscreen. Pose samples the current

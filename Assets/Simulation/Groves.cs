@@ -3,18 +3,19 @@ using System.Collections.Generic;
 
 namespace Hills
 {
-    public enum WoodOrder { Fir, Birch, Pine, Oak, Release, Cut, Protect, Unprotect }
+    public enum WoodLoad { None, Apples, Acorns, Resin }
+    public enum WoodOrder { Fir, Birch, Pine, Oak, Apple, Release, Cut, Protect, Unprotect }
 
     public static class Timber
     {
         public static int GrowthTicks(this WoodOrder species) => species switch
         {
-            WoodOrder.Birch=>450, WoodOrder.Fir=>900, WoodOrder.Pine=>1600, WoodOrder.Oak=>2700,
+            WoodOrder.Birch=>450, WoodOrder.Fir=>900, WoodOrder.Pine=>1600, WoodOrder.Oak=>2700, WoodOrder.Apple=>1200,
             _=>throw new ArgumentOutOfRangeException(nameof(species))
         };
         public static int Yield(this WoodOrder species) => species switch
         {
-            WoodOrder.Birch=>1, WoodOrder.Fir=>2, WoodOrder.Pine=>4, WoodOrder.Oak=>8,
+            WoodOrder.Birch=>1, WoodOrder.Fir=>2, WoodOrder.Pine=>4, WoodOrder.Oak=>8, WoodOrder.Apple=>1,
             _=>throw new ArgumentOutOfRangeException(nameof(species))
         };
     }
@@ -51,10 +52,10 @@ namespace Hills
             return i>=0 && TimberMarks[i].Order==WoodOrder.Protect;
         }
 
-        bool CanCut(int x,int z)
+        bool CanCut(int x,int z,Plot tree=null)
         {
             int i=AtWood(TimberMarks,x,z);
-            return i>=0 ? TimberMarks[i].Order==WoodOrder.Cut : !LimitCutting;
+            return i>=0 ? TimberMarks[i].Order==WoodOrder.Cut : !LimitCutting && tree?.Species!=WoodOrder.Apple;
         }
 
         public int GroveCount(Site lodge)
@@ -122,7 +123,15 @@ namespace Hills
 
         public bool ValidGroves()
         {
-            if(TimberMarks==null) return false;
+            if(TimberMarks==null || Resin<0 || Resin>ResinLimit) return false;
+            int booked=Resin;
+            foreach(var w in Workers)
+            {
+                if(w.WoodBasket==WoodLoad.None) continue;
+                if((uint)w.WoodBasket>(uint)WoodLoad.Resin || w.Task!=Work.Back || w.Cargo!=Good.None ||
+                    w.Basket || w.Catch || w.Produce!=Crop.None || w.Metal!=MetalLoad.None) return false;
+                if(w.WoodBasket==WoodLoad.Resin && ++booked>ResinLimit) return false;
+            }
             var seen=new HashSet<(int,int)>();
             foreach(var p in TimberMarks)
                 if((!LimitCutting && p.Order==WoodOrder.Cut) || p.Order is not (WoodOrder.Cut or WoodOrder.Protect) || !Known(p.X,p.Z) || !seen.Add((p.X,p.Z))) return false;
@@ -135,7 +144,7 @@ namespace Hills
                         (uint)p.Order>=(uint)WoodOrder.Release) return false;
             }
             foreach(var tree in Trees)
-                if(tree==null || (uint)tree.Species>=(uint)WoodOrder.Release ||
+                if(tree==null || tree.PickedDay<0 || tree.PickedDay>Day || (uint)tree.Species>=(uint)WoodOrder.Release ||
                     (!tree.Cultivated && !tree.Wild) || (tree.Cultivated && !Learned(Study.Nursery))) return false;
             return true;
         }
@@ -150,7 +159,7 @@ namespace Hills
             foreach(var t in Trees)
             {
                 int x=Parent(t.GX),z=Parent(t.GZ);
-                if(!CanCut(x,z) || PendingClear(x,z) || AcrossRiver(x,z) || !Known(x,z)) continue;
+                if(!CanCut(x,z,t) || PendingClear(x,z) || AcrossRiver(x,z) || !Known(x,z)) continue;
                 if(t.Ripe) ready+=t.Logs;
                 else
                 {
@@ -210,13 +219,34 @@ namespace Hills
             if(MarkWood(index,order,plan)) lodge.MayorField=true;
         }
 
+        public int Resin;
+        const int ResinLimit=6;
+
+        WoodLoad StandingCrop(Site lodge,int x,int z)
+        {
+            var tree=TreeAt(x,z);
+            if(tree==null || !tree.Ripe || tree.PickedDay==Day || !InGrove(lodge,x,z) ||
+                lodge.Suspended || PendingClear(x,z) || AcrossRiver(x,z) || CanCut(x,z,tree)) return WoodLoad.None;
+            if(tree.Species==WoodOrder.Apple && CurrentSeason!=Season.Winter) return WoodLoad.Apples;
+            if(!ProtectedTree(x,z)) return WoodLoad.None;
+            if(tree.Species==WoodOrder.Oak && CurrentSeason!=Season.Winter) return WoodLoad.Acorns;
+            if(tree.Species==WoodOrder.Pine)
+            {
+                int booked=Resin;
+                foreach(var w in Workers) if(w.WoodBasket==WoodLoad.Resin) booked++;
+                if(booked<ResinLimit) return WoodLoad.Resin;
+            }
+            return WoodLoad.None;
+        }
+
         void StaffGrove(Site s,int index,Worker free)
         {
             if(!s.GroveSet) { s.Status="Paint a grove"; return; }
-            if(FirSeeds==0) { s.Status=GroveCount(s)==s.Grove.Count ? "Grove planted" : "Needs tree seeds"; return; }
             foreach(var p in s.Grove)
             {
-                if(!CanReplant(s,p.X,p.Z) || Claimed(p.X,p.Z)) continue;
+                if(Claimed(p.X,p.Z)) continue;
+                var crop=StandingCrop(s,p.X,p.Z);
+                if(crop==WoodLoad.None && !CanReplant(s,p.X,p.Z)) continue;
                 if(free==null) { s.Status="Waiting for a forester"; return; }
                 free.SiteIndex=index;
                 free.Task=Work.Replant;
@@ -224,10 +254,14 @@ namespace Hills
                 free.PickupZ=p.Z;
                 free.Revision=-1;
                 free.Timer=VillageWork(free,40);
-                free.Status=s.Status="Planting "+p.Order.ToString().ToLowerInvariant();
+                free.Status=s.Status=crop switch
+                {
+                    WoodLoad.Apples=>"Picking apples", WoodLoad.Resin=>"Tapping pine resin",
+                    WoodLoad.Acorns=>"Gathering acorns", _=>"Planting "+p.Order.ToString().ToLowerInvariant()
+                };
                 return;
             }
-            s.Status="Grove planted";
+            s.Status=FirSeeds==0 && GroveCount(s)<s.Grove.Count ? "Needs tree seeds" : "Grove planted";
         }
     }
 }

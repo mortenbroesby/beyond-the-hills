@@ -71,3 +71,22 @@ The planting palette SHALL show the shape of the mature tree and describe growth
 #### Scenario: Preview a stand
 - **WHEN** a player selects a species and paints empty cells
 - **THEN** temporary tree silhouettes identify the intended planting before confirmation and disappear on cancellation, without consuming seeds or changing the grove
+
+### Requirement: Useful standing crops
+A staffed lodge SHALL collect renewable harvests from an apple tree and from protected mature pine and oak on its own land, without a new planting fee.
+
+#### Scenario: Supper from a standing tree
+- **WHEN** a forester returns with apples or acorns outside winter
+- **THEN** the hall gains a foraged food portion for supper and the tree remains available for another day
+
+#### Scenario: Resin for charcoal
+- **WHEN** the forester brings pine resin home and an ordered kiln batch starts with resin available
+- **THEN** one resin shortens the batch while the log cost and charcoal output stay unchanged
+
+#### Scenario: Restore a gathering trip
+- **WHEN** a checkpoint resumes while a forester carries a woodland product
+- **THEN** the load arrives once and the same tree cannot be picked again that day
+
+#### Scenario: Recall before ignition
+- **WHEN** a kiln worker turns back before reaching the kiln
+- **THEN** the log returns and resin stays in stock until the first burning tick of a subsequent batch

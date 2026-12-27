@@ -34,7 +34,7 @@ namespace Hills
         readonly Dictionary<Vector2Int,Plot> firTiles=new();
         readonly List<Plot> cut=new();
         readonly Mesh[] youngFirs=new Mesh[3];
-        readonly Mesh[,] crowns=new Mesh[(int)WoodOrder.Release,4];
+        readonly Mesh[,] crowns=new Mesh[(int)WoodOrder.Release,5];
 
         Mesh Crown(WoodOrder species,int stage)
         {
@@ -76,7 +76,8 @@ namespace Hills
             }
         }
 
-        static int FirStage(Plot tree) => tree.Ripe ? 3 : tree.Growth>=2f/3 ? 2 : tree.Growth>=1f/3 ? 1 : 0;
+        int FirStage(Plot tree) => tree.Ripe ?
+            tree.Species==WoodOrder.Apple && (town.CurrentSeason==Season.Winter || tree.PickedDay==town.Day) ? 4 : 3 : tree.Growth>=2f/3 ? 2 : tree.Growth>=1f/3 ? 1 : 0;
         static float FirSize(int stage) => stage switch { 0=>.29f, 1=>.47f, 2=>.69f, _=>1 };
 
         internal void VerifyGrove(Plot growing=null,int expected=-1)
