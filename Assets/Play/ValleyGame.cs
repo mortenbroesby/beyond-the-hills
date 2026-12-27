@@ -8,7 +8,7 @@ namespace Hills
     public sealed partial class ValleyGame : MonoBehaviour
     {
         enum Tool { Inspect, Place, Square, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
-        enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark }
+        enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title, returnPanel;
         Tool tool;
         Town town;
@@ -50,6 +50,7 @@ namespace Hills
             showTrailTime=PlayerPrefs.GetInt("trail-time",0)!=0;
             reverse=PlayerPrefs.GetInt("reverse",0)!=0;
             StartProofIfRequested();
+            hints=PlayerPrefs.GetInt(HintsKey,0)!=0;
             saved=ValleySave.Load();
         }
 

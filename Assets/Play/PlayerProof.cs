@@ -181,7 +181,7 @@ namespace Hills
             ValleySave.Prefix="proof."+Guid.NewGuid().ToString("N")+".";
             Application.quitting += () =>
             {
-                foreach(string suffix in new[]{"0","1","head","crowd.0","crowd.1","crowd.head"})
+                foreach(string suffix in new[]{"hints","0","1","head","crowd.0","crowd.1","crowd.head"})
                     PlayerPrefs.DeleteKey(ValleySave.Prefix+suffix);
                 PlayerPrefs.Save();
             };
@@ -2337,6 +2337,7 @@ namespace Hills
                 "drawers" => (0,26),
                 "planning" => (0,18),
                 "dock" => (0,28),
+                "hints" => (0,28),
                 "friends" => (0,25),
                 "lantern" => (0,15),
                 "building-taps" => (0,10),
@@ -2520,6 +2521,7 @@ namespace Hills
                     "drawers" => CheckDrawers(frame),
                     "planning" => CheckPlanning(frame),
                     "dock" => CheckNearby(frame),
+                    "hints" => CheckHints(frame),
                     "friends" => CheckFriends(frame),
                     "lantern" => CheckInn(frame),
                     "building-taps" => CheckBuildingTaps(frame),

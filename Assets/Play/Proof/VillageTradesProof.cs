@@ -513,6 +513,7 @@ namespace Hills
         }
 
         bool fieldPreviewReady;
+        int beforeCottagePlanks;
 
         ProofAction CheckVillageTrades()
         {
@@ -746,10 +747,13 @@ namespace Hills
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
                     BeginVillageProof();
+                    beforeCottagePlanks=town.Available(Good.Plank);
                     if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Demolition site");
                     Advance(30);
                     SelectSite(1,true);
                     var house=town.Sites[1];
+                    if(!house.Complete || town.Available(Good.Plank)!=beforeCottagePlanks-1)
+                        throw new Exception("Expected one paid plank");
                     var box=house.Chests[0];
                     house.Floor[box.Cell]=Furnishing.Chest;
                     box.Slots[0]=new PackSlot{Good=Good.Log,Count=3};
@@ -803,7 +807,9 @@ namespace Hills
                     StartValley(saved);
                     Advance(30);
                     if(town.SalvagePiles.Count!=0 || town.Available(Good.Log)!=3 ||
-                        town.Available(Good.Plank)!=3) throw new Exception("Salvage delivery");
+                        town.Available(Good.Plank)!=beforeCottagePlanks)
+                        throw new Exception($"Salvage delivery: {town.Available(Good.Log)} logs, {town.Available(Good.Plank)} of {beforeCottagePlanks} planks");
+                    Debug.Log($"VALLEY demolition restored {beforeCottagePlanks} planks and returned 3 stored logs");
                     Debug.Log("VALLEY staffed clearance, gate and delivery passed");
                     return ProofAction.Hold;
                 case 536:

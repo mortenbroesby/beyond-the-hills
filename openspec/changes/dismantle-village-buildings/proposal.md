@@ -3,3 +3,7 @@ A village should be able to reorganise without losing goods or cancelling stewar
 
 ## What Changes
 Offer deliberate demolition with a cost and occupancy preview. Release staff, protect homes and private belongings, reverse the existing construction stages and leave recoverable supplies in the world. Keep the hall. Defer relocation.
+
+## Reuse verification
+
+Check that delivered construction goods can fund a replacement building with no new supply. Keep the existing economy and recovery timing.
