@@ -309,11 +309,11 @@ namespace Hills
                 case 0:
                     for(Good good=Good.Log;good<=Good.Biscuit;good++)
                     {
-                        int free=town.Transferable(good);
-                        float row=Row(good.ToString(),town.Inventory(good),free,good);
-                        Value(2,row,town.Carried(good).ToString());
-                        Value(3,row,(town.Reserved(good)+town.Available(good)-free).ToString());
-                        Value(4,row,Signed(town.Balance(good,page==1)));
+                        var report=town.GoodsReport(good,page==1);
+                        float row=Row(good.ToString(),report.Total,report.Free,good);
+                        Value(2,row,report.Carried.ToString());
+                        Value(3,row,report.Held.ToString());
+                        Value(4,row,Signed(report.Change));
                         if(good==Good.Bread && ActionAt(new Rect(x,row,width,34))) { OpenBread(page); return; }
                     }
                     note="Road = carried · Held includes protected supplies";

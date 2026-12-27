@@ -174,7 +174,6 @@ namespace Hills
             this.supply = supply;
         }
 
-        public static int StoneCost(Kind kind) => ProductionCatalog.Building(kind).Stone;
         uint Preference(int key) => SettlementOrder.Preference(seed, round, key);
 
         static int Fact(Kind kind) => 1 << (int)kind;
@@ -211,8 +210,8 @@ namespace Hills
                     };
                     if((p.Facts & needs)!=needs) continue;
                     int stone=kind==Kind.Sawmill ? supply.Available(Good.Stone) : supply.SpareStone;
-                    if((p.Facts & ~start & Fact(Kind.Windmill))!=0) stone-=StoneCost(Kind.Windmill);
-                    if(StoneCost(kind)>0 && stone<StoneCost(kind) && (p.Facts & Fact(Kind.Quarry))==0) continue;
+                    if((p.Facts & ~start & Fact(Kind.Windmill))!=0) stone-=Town.StoneCost(Kind.Windmill);
+                    if(Town.StoneCost(kind)>0 && stone<Town.StoneCost(kind) && (p.Facts & Fact(Kind.Quarry))==0) continue;
                     int next=p.Facts|bit;
                     // Independent projects may trade places, but no tie break
                     // is worth an extra building.
@@ -249,7 +248,7 @@ namespace Hills
                 Site s=sites[pending];
                 bool needsPlanks=s.Planks<new BuildingCost(s.Kind).Planks;
                 bool plank=needsPlanks && !supply.CanSpendPlank(s.Kind);
-                bool stone=!needsPlanks && s.Stones<StoneCost(s.Kind) && (s.Kind==Kind.Sawmill ? supply.Available(Good.Stone) : supply.SpareStone)==0;
+                bool stone=!needsPlanks && s.Stones<Town.StoneCost(s.Kind) && (s.Kind==Kind.Sawmill ? supply.Available(Good.Stone) : supply.SpareStone)==0;
                 Kind supplier=plank ? PlanBuild(facts,timber,delayed) : stone && (delayed & Fact(Kind.Quarry))==0 ? Kind.Quarry : Kind.Hall;
                 if(supplier!=Kind.Hall && !HasSite(sites,supplier))
                     return Propose(supplier,$"For {s.Kind}");
