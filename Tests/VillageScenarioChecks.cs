@@ -240,6 +240,16 @@ static class VillageScenarioChecks
         CheckInhabitedStart();
         var small=Town.EstablishedVillage();
         var busy=Town.BuildingRush();
+        foreach(var full in new[]{busy,Town.CrowdedValley()})
+        {
+            var homes=full.Sites.Where(s=>s.IsHome).ToArray();
+            Check(homes.Count(s=>s.Kind==Kind.Cottage)==2 && homes.Count(s=>s.Kind==Kind.FamilyCottage)==4 &&
+                homes.Count(s=>s.Kind==Kind.Longhouse)==2 && homes.Length==8 && full.Beds==32 &&
+                homes.All(s=>s.Occupants==s.HomeBeds),"mixed occupied homes for 32");
+            Check(full.ValidRoads() && full.Road(full.HomeX,full.HomeZ) && full.ValidSquare() && full.BonfireOpen &&
+                homes.All(s=>full.Road(s.GateX,s.GateZ) && full.TravelTime(full.HomeX,full.HomeZ,s.GateX,s.GateZ)>=0),
+                "streets reach every home");
+        }
         var city=Town.ElectricVillage();
         CheckDistrict(Town.ElectricVillage());
         foreach(var village in new[]{small,busy,city})

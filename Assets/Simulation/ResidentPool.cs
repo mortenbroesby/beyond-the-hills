@@ -47,9 +47,9 @@ namespace Hills
             return t;
         }
 
-        Site FinishedSite(Kind kind,int x,int z)
+        Site FinishedSite(Kind kind,int x,int z,int facing=0)
         {
-            if(!Place(kind,x,z)) throw new InvalidOperationException("Cannot place starting site "+kind);
+            if(!Place(kind,x,z,facing)) throw new InvalidOperationException("Cannot place starting site "+kind);
             var site=Sites[Sites.Count-1];
             site.Complete=true;
             site.Furnish();
@@ -91,7 +91,11 @@ namespace Hills
             t.FinishedSite(Kind.Quarry,0,-4);
             t.FinishedSite(Kind.Windmill,2,3);
             t.FinishedSite(Kind.Bakery,-2,5);
-            foreach(var (x,z) in new[]{(1,6),(-8,9),(-4,-9),(-8,-9),(-4,-2),(-8,-5),(-8,-1),(-8,6),(0,9),(-8,3)})
+            // The guest trial puts its four deeper homes on the level western strip.
+            var homes=familyHomes==4
+                ? new[]{(-5,-2),(-8,-2),(-8,6),(-8,2),(1,6),(-8,9),(-4,-9),(-8,-9),(-8,-6),(0,9)}
+                : new[]{(1,6),(-8,9),(-4,-9),(-8,-9),(-4,-2),(-8,-5),(-8,-1),(-8,6),(0,9),(-8,3)};
+            foreach(var (x,z) in homes)
                 t.FinishedSite(familyHomes-- > 0 ? Kind.FamilyCottage : Kind.Cottage,x,z);
             t.FillHomes();
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
@@ -253,26 +257,7 @@ namespace Hills
             t.StressTest=true;
             t.ReleaseControl();
             t.DayTick=DaySeconds*20/4;
-            t.SquareOpen=true;
-            t.SquareX=0;
-            t.SquareZ=3;
-            t.Reveal(0,0,30);
-            t.Trees.RemoveAll(p=>Parent(p.GX)>=-17 && Parent(p.GX)<=6 && Math.Abs(Parent(p.GZ))<=16);
-            foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
-                t.StudyProgress[(int)topic]=t.StudyCost(topic);
-            var trades=new[]{Kind.Carpenter,Kind.Woodcutter,Kind.Sawmill,Kind.Farm,Kind.Windmill,Kind.Bakery,Kind.Farm,Kind.Quarry};
-            int trade=0;
-            foreach(int z in new[]{-5,5,0,-10,10,-15,15,-20,20})
-                foreach(int x in new[]{0,-5,5,-10,-15,-20})
-                {
-                    if(t.Beds>=PopulationLimit) break;
-                    bool workshop=trade<trades.Length;
-                    if(!t.Place(workshop ? trades[trade] : Kind.Cottage,x,z)) continue;
-                    t.Sites[t.Sites.Count-1].Complete=true;
-                    t.Sites[t.Sites.Count-1].Furnish();
-                    if(workshop) trade++;
-                }
-            if(t.Beds!=PopulationLimit) throw new InvalidOperationException("Missing stress valley cottages");
+            t.BuildFullVillage();
             for(int face=Worker.AstridFace;face<FaceSlots;face++)
             {
                 if(!t.InRoster(face)) continue;
