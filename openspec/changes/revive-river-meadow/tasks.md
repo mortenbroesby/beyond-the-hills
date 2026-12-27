@@ -28,3 +28,8 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - Passed the full Release simulation suite and the extended `dotnet run --project Tests -c Release -- --scenarios` matrix. Four seeds cover both planner choices on both difficulties, including restored control and first supper.
 - Unity ProofMac passed `quick-village` at 390×844, 844×390 and 1280×720 and `place-hall` and `meadow` at 390×844. Local player captures under `Builds/Hour-{width}-quick-village` show MeadowChoice (centred, legible), VillageChoice (bottom panel), VillageStart (bottom toolbar) and QuickRuna (right action stack and lower-left phone stick, no desktop stick). The garden falls outside the initial portrait frame. No physical phone or web acceptance yet.
 - All six Village Lab tests passed (`python3 -B Tools/VillageLab/test_lab.py`). The broader Mac proof verified foreign-build rejection and current-build recovery, then stopped at frame 44 in the separate workshop fixture (`No solid wheel beside river`). Investigate during construction verification. The full packaged suite remains open.
+
+### 1.2 details
+- [ ] Seed a staged cottage. Verify unfinished capacity, material custody, both planners, completion and recovery.
+- [ ] Show the scaffold, repaired boards, broken cart and evening fire without blocking residents.
+- [ ] Inspect four bearings and the opening journey on phone-sized and desktop views.

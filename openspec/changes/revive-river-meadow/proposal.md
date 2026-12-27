@@ -6,3 +6,6 @@ Start the Village route with six housed residents and working village systems. E
 
 ## Impact
 Decisions 01, 08, 11, 12, 18, 19, 27 and 30. Starting layout, settlement simulation, planner, public start, player proof and guidance. Retain the established art, checkpoint policy and explicit consent. No manual deployment.
+
+## Opening scene
+Give ordinary builders an unfinished home. Put a damaged handcart by the weathered hall and a fire beside the square benches. The scene uses existing models, construction and time of day.
