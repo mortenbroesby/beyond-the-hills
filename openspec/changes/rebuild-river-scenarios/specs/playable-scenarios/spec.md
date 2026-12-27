@@ -9,6 +9,10 @@ Every title scenario SHALL be a founded River Meadow village.
 - **AND** returning to Village and retrying a checkpoint preserves the founded village
 
 #### Scenario: Working districts
-- **WHEN** either large scenario runs
-- **THEN** 32 residents have homes and grain and berry crews deliver food
-- **AND** Electric city produces power and goods while Building rush can complete all six orders
+- **WHEN** Building rush runs
+- **THEN** 32 residents have homes, grain and berry crews deliver food and more than six building orders progress
+
+#### Scenario: Focused power demo
+- **WHEN** Electric city opens
+- **THEN** four residents share a working grid with powered industry, storage and generation
+- **AND** automatic expansion is paused and no farms or unrelated projects compete for attention
