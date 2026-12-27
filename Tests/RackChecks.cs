@@ -57,10 +57,7 @@ static class RackChecks
         Check(restored.Sites[^1].Stores[(int)Good.Grain]==1 && restored.GrainSeeds==seeds+1 &&
             restored.Workers[restored.Controlled].FreshGrain==0,"restore");
         var bakery=Visit(Kind.Bakery);
-        Check(hero.Add(Good.Bread,3) && !t.UseRack(bakery,Good.Bread,true),"locked recipe");
-        t.Recipe=t.BakeBiscuits=true;
-        Check(t.UseRack(bakery,Good.Bread,true) && t.UseRack(bakery,Good.Bread,true) &&
-            !t.UseRack(bakery,Good.Bread,true),"two ingredients");
+        Check(hero.Add(Good.Bread,3) && !t.UseRack(bakery,Good.Bread,true),"bread is output only");
         bakery.House.Ready=Good.Bread;
         bakery.House.ReadyCount=2;
         porter.Task=Work.FetchFood;

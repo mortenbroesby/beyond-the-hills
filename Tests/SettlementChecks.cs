@@ -127,11 +127,9 @@ static class SettlementChecks
         t.DayTick = Town.SupperTick - 1;
         Check(t.Tick(.1f).SupperServed && !t.Tick(.05f).SupperServed, "Supper transition");
         t.SetStock(Good.Bread,4);
-        t.Recipe = false;
-        Check(t.Tick(.1f).RecipeUnlocked, "Missed bakery unlock");
         var restored = JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t, Fields), Fields);
         var next = restored.Tick(.05f);
-        Check(!next.RecipeUnlocked && !next.SupperServed, "Replayed notices after restore");
+        Check(restored.Available(Good.Bread)==4 && !next.SupperServed, "Replayed notices after restore");
     }
 
     static void CheckClockAndStaffing()

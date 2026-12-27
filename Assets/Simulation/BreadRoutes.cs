@@ -49,7 +49,7 @@ namespace Hills
         {
             if(site.Kind!=Kind.Bakery || !site.Complete || site.Suspended) return false;
             foreach(var w in Workers)
-                if(w.Task==Work.Processing && w.Product is Good.Bread or Good.Biscuit && Sites[w.SiteIndex]==site)
+                if(w.Task==Work.Processing && w.Product==Good.Bread && Sites[w.SiteIndex]==site)
                     return true;
             return false;
         }
@@ -87,7 +87,6 @@ namespace Hills
             {
                 var s=Sites[i];
                 if(!FoodDelivery.Accepts(s,good) || Stocked(i,ProductionCatalog.Building(s.Kind).Product) || !GateReachable(s)) continue;
-                if(good==Good.Flour && Recipe && BakeBiscuits && Available(Good.Bread)>=4 && Available(Good.Biscuit)<6) continue;
                 if(FoodDelivery.Reserved(Workers,i)) continue;
                 float time=TravelTime(source.GateX,source.GateZ,s.GateX,s.GateZ);
                 if(time<0 || (i!=HaulPriority && time>=shortest)) continue;
@@ -173,20 +172,19 @@ namespace Hills
             {
                 if(!FoodSite(s)) continue;
                 Good output=ProductionCatalog.Building(s.Kind).Product;
-                if(s.Ready!=Good.None && (s.Ready!=output && !(s.Kind==Kind.Bakery && s.Ready==Good.Biscuit) || !s.Complete)) return false;
-                int capacity=s.Kind==Kind.Farm ? 1 : ProductionCatalog.Batch(s.Ready==Good.None ? output : s.Ready).Yield+(s.Kind==Kind.Windmill ? 1 : 0);
+                if(s.Ready!=Good.None && (s.Ready!=output || !s.Complete)) return false;
+                int capacity=s.Kind==Kind.Farm ? 1 : ProductionCatalog.Batch(output).Yield+(s.Kind==Kind.Windmill ? 1 : 0);
                 if(s.ReadyCount<0 || s.ReadyCount>capacity || (s.Ready==Good.None)!=(s.ReadyCount==0)) return false;
                 foreach(var g in new[]{Good.Grain,Good.Flour,Good.Bread})
                 {
-                    int limit=s.Kind==Kind.Windmill && g==Good.Grain ? 1 : s.Kind==Kind.Bakery && g==Good.Flour ? 1 :
-                        s.Kind==Kind.Bakery && g==Good.Bread ? ProductionCatalog.Batch(Good.Biscuit).Amount : 0;
+                    int limit=s.Kind==Kind.Windmill && g==Good.Grain ? 1 : s.Kind==Kind.Bakery && g==Good.Flour ? 1 : 0;
                     if(s.Stores[(int)g]<0 || s.Stores[(int)g]>limit) return false;
                 }
             }
             foreach(var w in Workers)
             {
                 if(w.Task is not (Work.FetchFood or Work.DeliverFood)) continue;
-                if(w.Adventurer || w.CartLog || !w.Freight.Empty || w.SiteIndex<0 || w.SiteIndex>=Sites.Count || w.Product is not (Good.Grain or Good.Flour or Good.Bread or Good.Biscuit)) return false;
+                if(w.Adventurer || w.CartLog || !w.Freight.Empty || w.SiteIndex<0 || w.SiteIndex>=Sites.Count || w.Product is not (Good.Grain or Good.Flour or Good.Bread)) return false;
                 if(w.SiteIndex!=0 && (!FoodDelivery.Accepts(Sites[w.SiteIndex],w.Product) || !targets.Add(w.SiteIndex))) return false;
                 if(w.Task==Work.FetchFood)
                 {

@@ -11,7 +11,6 @@ namespace Hills
             2 => new BuildingCost(14,6),
             _ => default
         };
-        public const int OpeningBiscuits=4;
 
         int SeasonNumber(int day) => CalendarIndex(day)/SeasonDays;
 
@@ -92,7 +91,6 @@ namespace Hills
             var balance=HallBalance();
             if(balance.Planks<0) return $"Need {-balance.Planks} more planks";
             if(balance.Stone<0) return $"Need {-balance.Stone} more stone";
-            if(HallStage==2 && Available(Good.Biscuit)<OpeningBiscuits) return "Bake biscuits at the bakery";
             return "";
         }
 
@@ -109,11 +107,7 @@ namespace Hills
             Spend(Good.Stone,cost.Stone);
             if(FootingDay==0) FootingDay=Day;
             else if(FrameDay==0) FrameDay=Day;
-            else
-            {
-                Spend(Good.Biscuit,OpeningBiscuits);
-                OpeningDay=Day;
-            }
+            else OpeningDay=Day;
             return true;
         }
 

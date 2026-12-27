@@ -89,10 +89,8 @@ namespace Hills
                     break;
                 case 63:
                     Advance(160);
-                    if(!town.Recipe || town.Available(Good.Bread)<4) throw new Exception("bread");
-                    town.BakeBiscuits=true;
+                    if(town.Available(Good.Bread)<4) throw new Exception("bread");
                     Advance(150);
-                    if(town.Available(Good.Biscuit)<1) throw new Exception("bakery");
                     if(!town.BuildRoad(0,1,5,1)) throw new Exception("road");
                     Centre(); toast="";
                     break;
@@ -119,10 +117,10 @@ namespace Hills
                         town.SendHero(town.Workers.FindIndex(town.Eligible),2);
                         Advance(.05f);
                     }
-                    if(town.Hero==null || town.Hero.Cargo!=Good.Biscuit || !Save()) throw new Exception("Pack biscuit: "+town.BlockedJourney(2)+" at "+town.DayTick);
+                    if(town.Hero==null || town.Hero.Cargo!=Good.Bread || !Save()) throw new Exception("Pack loaf: "+town.BlockedJourney(2)+" at "+town.DayTick);
                     string journeyKey=ValleySave.Prefix+PlayerPrefs.GetInt(ValleySave.Prefix+"head");
                     string intact=PlayerPrefs.GetString(journeyKey);
-                    saved.Town.Hero.Cargo=Good.Bread;
+                    saved.Town.Hero.Cargo=Good.Grain;
                     PlayerPrefs.SetString(journeyKey,CheckpointStore.Encode(saved));
                     if(ValleySave.Load()?.Town.Hero!=null) throw new Exception("Accepted wrong provision");
                     PlayerPrefs.SetString(journeyKey,intact);

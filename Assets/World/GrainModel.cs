@@ -116,26 +116,11 @@ namespace Hills
             return m.Finish("Blue striped flour sack");
         }
 
-        internal static Mesh Baked(bool biscuit)
+        internal static Mesh Loaf()
         {
             var m=new GrainModel();
             var y=Vector3.up;
             Color crust=new Color32(205,91,28,255), baseColour=new Color32(112,46,16,255);
-            if(biscuit)
-            {
-                for(int j=-1;j<=1;j++)
-                {
-                    var c=y*(j*.06f);
-                    m.Stem(12,(c-y*.03f,.001f,baseColour),(c-y*.028f,.16f,crust),
-                        (c+y*.022f,.16f,Honey),(c+y*.03f,.149f,Straw),(c+y*.031f,.001f,Honey));
-                }
-                for(int j=0;j<6;j++)
-                {
-                    var c=Radial(j*PI/3)*.1f+y*.092f;
-                    m.Stem(5,(c,.013f,baseColour),(c+y*.003f,.001f,baseColour));
-                }
-                return m.Finish("Oat biscuits");
-            }
             m.Stem(16,(-y*.102f,.001f,baseColour),(-y*.10f,.13f,baseColour),
                 (-y*.046f,.16f,crust),(y*.026f,.154f,crust),(y*.10f,.103f,Honey),(y*.124f,.001f,Straw));
             for(int i=0;i<m.points.Count;i++) m.points[i]=Vector3.Scale(m.points[i],new Vector3(1.63f,1,1));

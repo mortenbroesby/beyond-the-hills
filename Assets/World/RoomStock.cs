@@ -7,7 +7,7 @@ namespace Hills
     {
         readonly MeshFilter[] roomUnits=new MeshFilter[Site.LogCapacity];
         int shownUnits;
-        (Kind kind,int grain,int bread,int flour,Good output,int ready) lastStock;
+        (Kind kind,int grain,int flour,Good output,int ready) lastStock;
         public string RoomStock { get; private set; }
 
         public bool HitRoomStock(Vector2 pixel)
@@ -21,10 +21,9 @@ namespace Hills
         void ShowRoomStock(Site site)
         {
             int grain=site.Kind==Kind.Windmill ? site.Stores[(int)Good.Grain] : 0;
-            int bread=site.Kind==Kind.Bakery ? site.Stores[(int)Good.Bread] : 0;
             int flour=site.Kind==Kind.Bakery ? site.Stores[(int)Good.Flour] : 0;
             int ready=site.Kind is Kind.Farm or Kind.Windmill or Kind.Bakery ? site.ReadyCount : 0;
-            var stock=(site.Kind,grain,bread,flour,site.Ready,ready);
+            var stock=(site.Kind,grain,flour,site.Ready,ready);
             if(lastStock==stock) return;
             lastStock=stock;
             int previous=shownUnits;
@@ -39,7 +38,6 @@ namespace Hills
                     top+=PlaceUnit(good,-.525f,top,.22f,.385f,.39f);
             }
             Stack(Good.Grain,grain);
-            Stack(Good.Bread,bread);
             Stack(Good.Flour,flour);
             if(ready>0)
             {

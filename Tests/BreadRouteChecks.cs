@@ -321,8 +321,8 @@ static class BreadRouteChecks
         oven.Suspended=false;
         baker.Task=Work.Processing;
         baker.SiteIndex=3;
-        baker.Product=Good.Biscuit;
-        Check(ovens.Baking(oven),"Biscuits also use the oven");
+        baker.Product=Good.Bread;
+        Check(ovens.Baking(oven),"Bread uses the oven");
         foreach(bool post in new[]{false,true})
         {
             var t=Chain(post);

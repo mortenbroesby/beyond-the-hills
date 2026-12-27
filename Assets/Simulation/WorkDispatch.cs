@@ -107,7 +107,7 @@ namespace Hills
         bool Stocked(int index,Good good)
         {
             var s=Sites[index];
-            if(s.StockTarget>0 && good!=Good.Biscuit) return TargetMet(s);
+            if(s.StockTarget>0) return TargetMet(s);
             return Priority!=index && Available(good)>=2*ProductionCatalog.Item(good).Stack;
         }
 
@@ -257,11 +257,8 @@ namespace Hills
                     s.Status="Store full";
                     return;
                 }
-                bool biscuits = s.Kind == Kind.Bakery && Recipe && BakeBiscuits && s.Stores[(int)Good.Flour]==0;
                 if (s.Ready == Good.None)
                 {
-                    if (biscuits && Available(Good.Biscuit) < 6 && Available(Good.Bread) + s.Stores[(int)Good.Bread] >= 4)
-                        product = Good.Biscuit;
                     if(product==Good.Bread && TargetMet(s))
                     {
                         s.Status="Target reached";
@@ -282,7 +279,7 @@ namespace Hills
             }
             if (load != Good.None && (load==Good.Log ? WorkshopLogs : Available(load)) == 0)
             {
-                s.Observation=load==Good.Log ? SiteActivity.Logs : load==Good.Grain ? SiteActivity.Grain : load==Good.Bread ? SiteActivity.Bread : SiteActivity.Flour;
+                s.Observation=load==Good.Log ? SiteActivity.Logs : load==Good.Grain ? SiteActivity.Grain : SiteActivity.Flour;
                 s.Status = load==Good.Log && Available(load)>0 ? "Logs for heating" : "Needs " + load;
                 return;
             }

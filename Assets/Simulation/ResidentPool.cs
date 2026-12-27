@@ -33,7 +33,6 @@ namespace Hills
             t.SquareOpen=true;
             t.SquareX=3;
             t.SquareZ=1;
-            t.Recipe=true;
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-west && Parent(p.GX)<=7 && Math.Abs(Parent(p.GZ))<=7);
             foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
             {
@@ -85,7 +84,6 @@ namespace Hills
             t.SquareOpen=true;
             t.SquareX=-5;
             t.SquareZ=-2;
-            t.Recipe=true;
             t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=10 && Math.Abs(Parent(p.GZ))<=11);
             t.TrialWorkshop(Kind.Woodcutter,-5,5);
             t.TrialWorkshop(Kind.Sawmill,-5,-6);
@@ -207,7 +205,6 @@ namespace Hills
             t.SetStock(Good.Plank,20);
             t.SetStock(Good.Stone,6);
             t.SetStock(Good.Bread,16);
-            t.SetStock(Good.Biscuit,OpeningBiscuits);
             t.OpenDay();
             return t;
         }

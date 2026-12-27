@@ -446,9 +446,8 @@ namespace Hills
             {
                 if(foodWorkshop)
                 {
-                    bool treats=bakery && (s.Ready==Good.Biscuit || s.Stores[(int)Good.Bread]>0);
-                    Good input=!bakery ? Good.Grain : treats ? Good.Bread : Good.Flour;
-                    Good output=!bakery ? Good.Flour : treats ? Good.Biscuit : Good.Bread;
+                    Good input=bakery ? Good.Flour : Good.Grain;
+                    Good output=bakery ? Good.Bread : Good.Flour;
                     var batch=ProductionCatalog.Batch(output);
                     int limit=batch.Yield+(!bakery && town.Learned(Study.Milling) ? 1 : 0);
                     Detail((int)output-1,$"{input} {s.Stores[(int)input]}/{batch.Amount}  ·  {output} {s.ReadyCount}/{limit}");
@@ -499,8 +498,7 @@ namespace Hills
                 SiteButton(MapCommand.FarmStaff,x+116,y+200,72,"Staff",false,!s.Suspended,16);
                 SiteButton(MapCommand.Fields,x+194,y+200,122,"Fields",false,!s.Suspended,16);
             }
-            if(foodWorkshop) SiteButton(MapCommand.WorkshopStaff,x+116,y+200,bakery?72:200,"Staff",false,!s.Suspended,16);
-            if(bakery) SiteButton(MapCommand.Biscuits,x+194,y+200,122,town.Recipe?"Biscuits · "+(town.BakeBiscuits?"On":"Off"):"Needs 4 bread",town.BakeBiscuits,town.Recipe,15);
+            if(foodWorkshop) SiteButton(MapCommand.WorkshopStaff,x+116,y+200,200,"Staff",false,!s.Suspended,16);
         }
 
         int builderPosition;

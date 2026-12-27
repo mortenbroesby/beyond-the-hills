@@ -12,7 +12,7 @@ PRODUCTS = dict(Hall="None", Woodcutter="Log", Sawmill="Plank", Quarry="Stone",
                 Farm="Grain", Windmill="Flour", Bakery="Bread", Cottage="None",
                 Fishery="None", Warehouse="None", School="None", Kiln="None", Blacksmith="None",
                 Carpenter="None", HaulingPost="None", Tavern="None", Forester="None", FamilyCottage="None", Longhouse="None", LoftHouse="None", Forager="None")
-INPUTS = dict(Plank="Log", Stone="None", Copper="None", Flour="Grain", Bread="Flour", Biscuit="Bread")
+INPUTS = dict(Plank="Log", Stone="None", Copper="None", Flour="Grain", Bread="Flour")
 
 
 def parse(text):

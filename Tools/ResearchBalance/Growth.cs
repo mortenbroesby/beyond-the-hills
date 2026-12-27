@@ -27,7 +27,6 @@ static class Growth
         t.BonusPeriod=period;
         t.SetStock(Good.Bread,0);
         t.SetStock(Good.Flour,4);
-        t.BakeBiscuits=false;
         t.SetStock(Good.Stone,6);
         foreach(var study in new[]{Study.Practice,Study.Handcarts,Study.Milling})
             t.StudyProgress[(int)study]=t.StudyCost(study);

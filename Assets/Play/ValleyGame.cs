@@ -551,8 +551,6 @@ namespace Hills
             if(town.BrokenBoulders.Count>broken)
                 Notice($"+{Town.BoulderYield} stone · {town.Workers[town.Player].Count(Good.Stone)} in pack");
             AdvanceSession(seconds);
-            // Preserve the bakery unlock's priority over a save notice.
-            if(changes.RecipeUnlocked) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");
             bool steeringRuna=panel==Panel.Map && input.Drive!=Vector2.zero && town.GuidingHero;
             bool trackStep=world.TrackSteering(steeringRuna);
             UpdatePresentation(dt,elapsed ?? dt,input.FollowResident,trackStep);

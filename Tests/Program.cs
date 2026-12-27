@@ -971,20 +971,20 @@ Console.WriteLine("Passed practical research, smoked supper, nursery and two-log
     var t=EasyStart();
     Check(t.Transfer(Good.Stone,true) && t.Balance(Good.Stone)==-1 && t.Flow(0,Good.Stone).Personal==-1 &&
         t.Transfer(Good.Stone,false) && t.Flow(0,Good.Stone).Personal==0 && t.Balance(Good.Stone)==0,"Personal boundary changes village stock once");
-    t=new Town { Recipe=true,BakeBiscuits=true };
+    t=new Town();
     var oven=new Site { Kind=Kind.Bakery, Complete=true, X=-5 };
     t.Sites.Add(oven);
-    t.SetStock(Good.Bread,20);
-    t.SetStock(Good.Biscuit,t.SpaceFor(Good.Biscuit));
+    t.SetStock(Good.Bread,t.SpaceFor(Good.Bread));
     t.Tick(.05f);
     oven.Suspended=true;
     t.Tick(.05f);
     Check(t.Today.Ticks(SiteActivity.Full)==1 && t.Today.Ticks(SiteActivity.Paused)==1,"Distinct full and suspended oven time");
-    t.SetStock(Good.Biscuit,0);
+    t.SetStock(Good.Bread,0);
+    t.SetStock(Good.Flour,1);
     oven.Suspended=false;
-    Until(t,()=>t.Today.Biscuits==2);
-    Check(t.Balance(Good.Bread)==18 && t.Balance(Good.Biscuit)==1 &&
-        t.Today.Time.Sum()==t.DayTick,"Two loaves per biscuit and one state per oven tick");
+    Until(t,()=>t.Today.Baked==2);
+    Check(t.Balance(Good.Bread)==2 && t.Balance(Good.Flour)==0 &&
+        t.Today.Time.Sum()==t.DayTick,"Two loaves per flour and one state per oven tick");
 }
 {
     var t=new Town();
@@ -1780,7 +1780,7 @@ foreach(var land in Enum.GetValues<Valley>())
     growing.Tick(15);
     Check(growing.Sites[1].Complete,"First workshop finishes within fifteen seconds");
     growing.Tick(4*Town.DaySeconds);
-    Check(growing.Villagers==8 && growing.GuidingHero && growing.Beds==8 && growing.Recipe && growing.LastSupper==8 &&
+    Check(growing.Villagers==8 && growing.GuidingHero && growing.Beds==8 && growing.Sites.Any(s=>s.Kind==Kind.Bakery && s.Complete) && growing.LastSupper==8 &&
         growing.Controlled==growing.Player && growing.Steward==1,$"Keep growing while away on {land} {mode}");
 }
 var appointed=Town.NewValley();
@@ -1998,7 +1998,7 @@ foreach(var land in Enum.GetValues<Valley>())
     {
         var governed=Town.NewValley(seed,land);
         governed.Tick(600);
-        Check(governed.Recipe && governed.Beds>=2 && governed.Sites.All(s=>governed.LevelYard(s.X,s.Z,s.Kind,s.Facing)),
+        Check(governed.Sites.Any(s=>s.Kind==Kind.Bakery && s.Complete) && governed.Beds>=2 && governed.Sites.All(s=>governed.LevelYard(s.X,s.Z,s.Kind,s.Facing)),
             $"Steward bread and level yards on {land} seed {seed} · {governed.NextOrder()}");
     }
     Console.WriteLine("Passed terrain opening, routes and independent bread on "+land);
@@ -2031,7 +2031,7 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(t.SendHero(0,1) && t.Available(Good.Bread)==0,"Pack loaf");
     t.Tick(2);
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
-    t.Hero.Cargo=Good.Biscuit;
+    t.Hero.Cargo=Good.Grain;
     Check(!t.ValidJourney(),"Reject a swapped provision");
     t.Hero.Cargo=Good.Bread;
     Check(t.ValidJourney() && t.RecallHero() && !t.RecallHero() && t.Available(Good.Bread)==0,"Keep pack on recall");
@@ -2048,10 +2048,16 @@ foreach(var land in Enum.GetValues<Valley>())
     t.SetStock(Good.Log,4);
     Until(t,()=>t.Available(Good.Plank)==13);
     Check(t.MillGifts==0 && t.Available(Good.Log)==0,"3 enchanted loads plus one ordinary load");
-    t.SetStock(Good.Biscuit,1);
-    Check(t.SendHero(t.Workers.FindIndex(w=>w.Task==Work.Idle),2),"Biscuit opens the tor");
+    t.SetStock(Good.Bread,0);
+    Check(Town.Places[2].Price==Good.Bread && t.BlockedJourney(2)=="Bake bread first","Iron tor needs one loaf");
+    t.SetStock(Good.Bread,1);
+    Check(t.SendHero(t.Workers.FindIndex(w=>w.Task==Work.Idle),2) && t.Hero.Cargo==Good.Bread &&
+        t.Available(Good.Bread)==0 && t.RecallHero(),"Recall the provisioned scout");
+    Until(t,()=>t.Hero==null);
+    Check(t.Available(Good.Bread)==1,"Return the provision once");
+    Check(t.SendHero(t.Workers.FindIndex(w=>w.Task==Work.Idle),2),"Bread opens the tor");
     Until(t,()=>t.FindInTransit);
-    Check(t.Ore==0 && t.Available(Good.Biscuit)==0,"Ore in transit");
+    Check(t.Ore==0 && t.Available(Good.Bread)==0,"Ore in transit");
     Until(t,()=>t.Hero==null);
     Check(t.Ore==2 && t.ValidJourney(),"Ore pair delivered");
 }
@@ -2292,7 +2298,7 @@ for(int seed=0;seed<8;seed++)
     offGrid |= seeded.Sites.Any(s=>s.X%5!=0 && s.Z%5!=0);
     Check(seeded.PlanningRound==seeded.Sites.Count-1,"Only committed orders reroll the plan");
     plans.Add(string.Join(",",seeded.Sites.Select(s=>s.Kind)));
-    Check(seeded.MealsServed==16 && seeded.Recipe && seeded.Beds>=2,$"Houses and local bread across layouts {seed} {seeded.DayTick} meals {seeded.MealsServed} beds {seeded.Beds}");
+    Check(seeded.MealsServed==16 && seeded.Sites.Any(s=>s.Kind==Kind.Bakery && s.Complete) && seeded.Beds>=2,$"Houses and local bread across layouts {seed} {seeded.DayTick} meals {seeded.MealsServed} beds {seeded.Beds}");
 }
 Check(offGrid && plans.Count>1 && yards.Count>1,"Valleys vary both construction order and locations");
 var blocked=EasyStart(3);
@@ -2316,15 +2322,15 @@ Check(blocked.PlanningTicks==0 && blocked.PlanningReview==4,"No night reviews");
 var packed=EasyStart();
 packed.TakeCharge();
 packed.Tick(410);
-Check(packed.MealsServed==8 && packed.LastSupper==0 && !packed.PackedSupper && !packed.Recipe,
-    "The packed supper cannot feed a second night or unlock biscuits");
+Check(packed.MealsServed==8 && packed.LastSupper==0 && !packed.PackedSupper,
+    "The packed supper cannot feed a second night");
 Check(packed.Yesterday.Fed==8 && packed.Yesterday.Supper==0 && packed.Today.Fed==0 && packed.Today.Diners==8,
     "A packed meal and a missed supper both spend zero loaves but feed different numbers");
 var stalled=EasyStart();
 Check(stalled.Place(Kind.Farm,3,0) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
 stalled.Sites[1].MayorField=true;
 stalled.Tick(410);
-Check(stalled.Sites[2].Complete && stalled.Recipe,"Plan missing suppliers for a stalled player project");
+Check(stalled.Sites[2].Complete && stalled.Sites.Any(s=>s.Kind==Kind.Bakery && s.Complete),"Plan missing suppliers for a stalled player project");
 Console.WriteLine("Passed seeded construction planning, autonomous reviews, packed supper and manual dependencies.");
 
 var agenda=EasyStart();
@@ -2353,7 +2359,7 @@ Check(week.Day==1 && week.Tutorial==Lesson.Off && week.Beds==0 && week.Phase=="M
 week.Tick(0);
 Check(week.DayTick==0, "Pause freezes daily routines");
 week.Tick(Town.SupperTick/20f-.05f);
-Check(week.MealsServed==0 && week.PackedSupper && !week.Recipe && week.Beds==2, "Shelter and a packed supper before baking");
+Check(week.MealsServed==0 && week.PackedSupper && week.Beds==2, "Shelter and a packed supper before baking");
 week = JsonSerializer.Deserialize<Town>(Save(week),options);
 week.Tick(.05f);
 Check(week.MealsServed==8 && !week.PackedSupper && week.Workers.All(w=>w.MissedMeals==0), "All eight share supper");
@@ -2399,7 +2405,7 @@ Check(!lesson.DeliveredGrain && lesson.FarmNeedsSeed, "Packed harvest has not su
 lesson.MoveTo(0,1);
 Until(lesson, () => lesson.AtHall);
 Check(lesson.Transfer(Good.Grain,false) && lesson.DeliveredGrain && !lesson.FarmNeedsSeed, "Donate grain to resolve the shortage");
-Until(lesson, () => lesson.Recipe);
+Until(lesson, () => lesson.Available(Good.Bread)>=4);
 Check(lesson.Beds>=2, "Housing while the farm waits for seeds");
 Console.WriteLine("Passed seven days, supper shortages, housing, night routines and replay.");
 
@@ -2938,9 +2944,9 @@ veto.Cancel(1);
 veto.Tick(100);
 Check(veto.Planning && veto.Steward==1 && !veto.Sites.Exists(s=>s.Kind==Kind.Woodcutter), "Respect cancellation without dismissing steward");
 var delegated = JsonSerializer.Deserialize<Town>(Save(settlement), options);
-Until(delegated, () => delegated.Recipe);
+Until(delegated, () => delegated.Available(Good.Bread)>=4);
 Check(delegated.Controlled == 0 && delegated.Steward == 1 && delegated.Sites.Count >= 8 &&
-    delegated.Sites.Where(s=>s.Kind!=Kind.Cottage).All(s => s.Complete) && !delegated.BakeBiscuits, "Grow to bread during personal play");
+    delegated.Sites.Where(s=>s.Kind!=Kind.Cottage).All(s => s.Complete), "Grow to bread during personal play");
 
 var gardener = new Town();
 gardener.TakeControl(0);
@@ -2954,7 +2960,7 @@ int pausedCount = gardener.Sites.Count;
 gardener.Tick(60);
 Check(gardener.Sites.Count == pausedCount, "Respect suspension");
 gardener.Suspend(1);
-Until(gardener, () => gardener.Recipe);
+Until(gardener, () => gardener.Available(Good.Bread)>=4);
 Check(gardener.Plots.Single().Ripe, "Garden and workshops grow together");
 Console.WriteLine("Passed steward growth, takeover, cancellation, personal gardening and recovery.");
 
@@ -2964,9 +2970,6 @@ for (int i = 0; i < 300; i++) copy.Tick(.05f);
 Check(Save(town) == Save(copy), "Mid-route save diverged");
 Until(town, () => town.Available(Good.Bread) >= 4);
 Check(town.Sites.All(s => s.Complete), "All workshops constructed");
-Check(town.Recipe, "Four loaves unlock biscuits");
-town.BakeBiscuits = true;
-Until(town, () => town.Available(Good.Biscuit) > 0);
 var fork = new Town();
 Check(fork.BuildRoad(0,1,3,3),"First elbow");
 string oneWay=Save(fork);
@@ -3075,17 +3078,7 @@ for (int i = 0; i < 1000; i++)
 }
 Check(salvaged.Available(Good.Plank) == 5 && salvaged.Available(Good.Stone) == 3, "Salvage arrived");
 
-var village = new Town();
-village.SetStock(Good.Bread,3);
-village.Tick(.05f);
-Check(!village.Recipe, "Three loaves leave recipe locked");
-village.SetStock(Good.Bread,village.Available(Good.Bread)+1);
-village.Tick(.05f);
-Check(village.Recipe && village.Available(Good.Bread)==4, "Unlock only once and keep the bread");
-village.Take(Good.Bread, 2);
-village.Tick(.05f);
-Check(village.Recipe, "Recipe survives spending");
-Console.WriteLine("Passed settlement production, bakery unlock, shortage, suspension, roads and save replay.");
+Console.WriteLine("Passed settlement production, shortage, suspension, roads and save replay.");
 
 var reach = new Town();
 reach.Bridges.Add(0);

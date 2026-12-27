@@ -7,7 +7,7 @@ namespace Hills
     {
         public static bool Accepts(Site s,Good g) => s.Complete && !s.Suspended && s.Ready==Good.None &&
             s.Stores[(int)g]==0 && (g==Good.Grain && s.Kind==Kind.Windmill ||
-            g==Good.Flour && s.Kind==Kind.Bakery && s.Stores[(int)Good.Bread]==0);
+            g==Good.Flour && s.Kind==Kind.Bakery);
 
         public static bool Reserved(List<Worker> workers,int index)
         {

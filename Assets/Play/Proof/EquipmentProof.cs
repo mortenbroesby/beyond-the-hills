@@ -111,7 +111,7 @@ namespace Hills
                     if(!town.Equip(Gear.Axe) || !town.Upgrade() || !town.Equip(Gear.Pickaxe) ||
                        !town.Equip(Gear.Hammer) || !packer.Add(Good.Log,7,true) || !packer.Add(Good.Grain,16,true) ||
                        !packer.Add(Good.Bread,3) || !packer.AddOre(8) || !packer.Add(Good.Stone,11) ||
-                       !packer.Add(Good.Plank,4) || !packer.Add(Good.Flour,6) || !packer.Add(Good.Biscuit,2))
+                       !packer.Add(Good.Plank,4) || !packer.Add(Good.Flour,6) || !packer.Add(Good.Copper,2))
                         throw new Exception("Resident supplies");
                     QuickSelect(0);
                     if(packer.Gear!=Gear.Axe || !packer.IronTool) throw new Exception("Quick axe");
