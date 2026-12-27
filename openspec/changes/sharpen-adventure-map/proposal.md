@@ -4,7 +4,7 @@ The adventure chart stretches 69×69 texels over a 316×183 logical panel. A 128
 
 ## What Changes
 
-Render the existing chart at higher resolution with continuous terrain detail and fine boundaries. Preserve the north-up chart, fog, destination markers, input and layout.
+Render the existing chart at higher resolution with continuous terrain detail and fine boundaries. Match the village camera’s isometric projection at all four bearings as requested after the first trial. Keep the existing fog, destinations and tap sizes. Separate the dungeon action from the rotating chart.
 
 ## Impact
 
