@@ -135,18 +135,25 @@ namespace Hills
             if(music && (!outgoing.isPlaying || outgoing.clip.name!="FjordLights" || outgoing.volume<=0))
                 throw new Exception("Opening fade");
             var heard=new System.Collections.Generic.HashSet<string>();
-            for(int i=0;i<4;i++)
+            if(pieces.Length!=7) throw new Exception("Expected seven village pieces");
+            for(int round=0;round<2;round++)
             {
-                UpdateMusic(FadeSeconds,true,true);
-                if(!tune.isPlaying || tune.loop || outgoing.isPlaying)
-                    throw new Exception("Playback after fade "+tune.clip.name);
-                if(!heard.Add(tune.clip.name)) throw new Exception("Playlist repeated "+tune.clip.name);
-                var last=tune.clip;
-                tune.time=last.length-1;
-                UpdateMusic(.1f,true,true);
-                if(tune.clip==last) throw new Exception("Track transition "+last.name);
+                heard.Clear();
+                for(int i=0;i<pieces.Length;i++)
+                {
+                    UpdateMusic(FadeSeconds,true,true);
+                    if(!tune.isPlaying || tune.loop || outgoing.isPlaying)
+                        throw new Exception("Playback after fade "+tune.clip.name);
+                    if(!heard.Add(tune.clip.name)) throw new Exception("Playlist repeated "+tune.clip.name);
+                    var last=tune.clip;
+                    tune.time=last.length-FadeSeconds+.1f;
+                    UpdateMusic(FadeSeconds/2,true,true);
+                    if(tune.clip==last || outgoing.clip!=last || !tune.isPlaying || !outgoing.isPlaying ||
+                        tune.volume<=0 || Mathf.Abs(tune.volume-outgoing.volume)>.01f)
+                        throw new Exception("Crossfade from "+last.name);
+                }
+                if(!heard.SetEquals(pieces)) throw new Exception("Missing piece");
             }
-            if(!heard.SetEquals(pieces)) throw new Exception("Missing piece");
             UpdateMusic(1,true,false);
             if(tune.isPlaying || outgoing.isPlaying || !trees.isPlaying) throw new Exception("Muted during fade");
             world.Focus(0,0);
@@ -156,7 +163,7 @@ namespace Hills
             UpdateMusic(FadeSeconds,false,true);
             if(trees.isPlaying || !tune.isPlaying || tune.clip.name!="FjordLights") throw new Exception("Nature control");
             UpdateMusic(1,true,false);
-            Debug.Log("VALLEY title, four village pieces, crossfade, music and nature controls passed");
+            Debug.Log("VALLEY title, two rounds of seven village pieces, crossfade, music and nature controls passed");
         }
         void StartProofIfRequested()
         {
