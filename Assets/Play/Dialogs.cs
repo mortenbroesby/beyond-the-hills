@@ -76,14 +76,7 @@ namespace Hills
                 Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
                 _=>panel.ToString()
             };
-            int emblem=panel switch {
-                Panel.Power=>14,Panel.Forge=>0,Panel.Hints or Panel.Square or Panel.Families or Panel.Growth=>2,Panel.Buildings or Panel.StaveHall or Panel.Projects or Panel.Supplies=>13,Panel.Food or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain or Panel.Suppers=>12,
-                _=>7
-            };
-            if(panel is Panel.Construct or Panel.People or Panel.Overview)
-                Emblem(x+8,y+7,38,VillageTile(panel switch {
-                    Panel.Construct=>MapCommand.Build, Panel.People=>MapCommand.People, _=>MapCommand.Overview }));
-            else Emblem(x+6,y+5,42,emblem);
+            PanelEmblem(x+6,y+5);
             Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
             if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
             Rule(x+6,y+52,width-12);
@@ -125,6 +118,29 @@ namespace Hills
                     DirectoryRows(x,y,width,panel==Panel.People);
                     break;
             }
+        }
+
+        void PanelEmblem(float x,float y)
+        {
+            MarkArt? action=panel switch {
+                Panel.Power=>MarkArt.Power, Panel.Forge=>MarkArt.Anvil,
+                Panel.Square or Panel.Gathering=>MarkArt.Bell,
+                Panel.Restorations=>MarkArt.Bridge,
+                Panel.Food or Panel.Bread or Panel.Chain or Panel.Suppers=>MarkArt.Wheat,
+                Panel.Tutorials or Panel.Daily=>MarkArt.Journal,
+                _=>null
+            };
+            if(action.HasValue) { ActionIcon(x,y,42,action.Value); return; }
+            int tile=panel switch {
+                Panel.Construct=>VillageTile(MapCommand.Build),
+                Panel.People or Panel.Hints or Panel.Families or Panel.Growth or Panel.Mayor=>VillageTile(MapCommand.People),
+                Panel.Overview or Panel.Trends or Panel.Requests=>VillageTile(MapCommand.Overview),
+                Panel.Buildings or Panel.StaveHall=>VillageTile(MapCommand.More),
+                Panel.Projects=>0, Panel.Mine=>15, Panel.Trades=>14,
+                Panel.Supplies or Panel.Goods=>12,
+                _=>7
+            };
+            Emblem(x+2,y+2,38,tile);
         }
 
         void GatheringChoices(float x,float y,float width)
@@ -216,14 +232,17 @@ namespace Hills
                 if(!town.SetPlanning(leader<0)) Notice("No villager is available right now.");
                 return;
             }
-            bool requests=town.Request!=Favour.None;
-            if(requests && Button(x+width/2+3,y+307,width/2-3,"Requests",town.Reply==Answer.Waiting,size:16))
+            bool requests=town.Request!=Favour.None, repairs=town.OldWorks!=Restoration.None;
+            if(leader<0)
+                Label(x+4,y+242,width-8,56,"Appoint automatically or choose a villager below.",15);
+            float requestLeft=repairs ? width/2+3 : 0;
+            if(requests && Button(x+requestLeft,y+307,width-requestLeft,"Requests",town.Reply==Answer.Waiting,size:16))
             { Open(Panel.Requests); return; }
-            if(town.OldWorks!=Restoration.None)
+            if(repairs)
             {
-                if(Button(x,y+307,requests ? width/2-3 : width,"Restorations",true,size:16)) { Open(Panel.Restorations); return; }
+                if(Button(x,y+307,requests ? width/2-3 : width,"Restorations",false,size:16)) { Open(Panel.Restorations); return; }
             }
-            else if(!requests) Label(x+6,y+(leader>=0 ? 293 : 245),width-12,54,leader<0 ?
+            else if(!requests) Label(x+6,y+298,width-12,54,leader<0 ?
                 "A mayor plans homes and workshops for the village." :
                 (town.Temporary ? "Dismiss mayor" : "Take charge")+" ends "+name+"’s appointment.",15);
             bool feast=town.GatheringDay>0;

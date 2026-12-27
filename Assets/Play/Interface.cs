@@ -411,6 +411,11 @@ namespace Hills
             return ActionAt(hit);
         }
 
+        static int ServiceTile(Drawer group) => group switch {
+            Drawer.Land=>5, Drawer.Explore=>4, Drawer.View=>14,
+            _=>VillageTile(MapCommand.More)
+        };
+
         void Orders()
         {
             bool resident=Personal, home=resident && town.FoundedVillage && town.GuidingHero;
@@ -426,8 +431,8 @@ namespace Hills
                 Drawer.Explore=>"Explore and trade", Drawer.View=>"View and help",
                 _=>resident ? town.Workers[town.Controlled].Name+"’s tools" : "Village services"
             };
-            if(resident) Portrait(town.Controlled,x+8,y,44);
-            else Emblem(x+8,y,44,VillageTile(MapCommand.More));
+            if(resident && root) Portrait(town.Controlled,x+8,y,44);
+            else Emblem(x+8,y,44,ServiceTile(drawer));
             Label(x+52,y,root ? 224 : 195,45,title,20,true,Gold);
             if(root)
             {
@@ -440,11 +445,11 @@ namespace Hills
                 if(Command(x+slot%4*82,y+slot/4*70,GardenIcons[(int)kind],GardenTools[(int)kind],kind)) Choose(kind);
             }
             bool Key(int row,int column,string name) => Button(x+4+column*164,y+row*54,156,name,size:16,h:49);
-            bool Group(int row,Drawer next,int icon,string name,string hint)
+            bool Group(int row,Drawer next,string name,string hint)
             {
                 var r=new Rect(x+4,y+row*66,320,61);
                 Box(r,r.Contains(pointer) ? Moss : Pine,13);
-                Emblem(x+10,r.y+9,42,icon);
+                Emblem(x+10,r.y+9,42,ServiceTile(next));
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
                 Label(x+60,r.y+4,241,26,name,18,true,Gold);
@@ -524,18 +529,18 @@ namespace Hills
                     return;
                 }
                 y+=129;
-                if(Group(0,Drawer.Land,5,"Land and trees","Plant, cut, decorate or clear")) return;
-                if(Group(1,Drawer.Life,13,"Village life",home ? "Meals, visits, trade and mayor" : "Trade, neighbours and mayor")) return;
+                if(Group(0,Drawer.Land,"Land and trees","Plant, cut, decorate or clear")) return;
+                if(Group(1,Drawer.Life,"Village life",home ? "Meals, visits, trade and mayor" : "Trade, neighbours and mayor")) return;
             }
             else
             {
                 if(Key(0,0,"Research")) { OpenKnowledge(); return; }
                 if(Key(0,1,"Mayor")) { Open(Panel.Mayor); return; }
                 y+=57;
-                if(Group(0,Drawer.Life,13,"Village life","Buildings, daily life and decor")) return;
-                if(Group(1,Drawer.Explore,4,"Explore and trade","Adventure map and prices")) return;
+                if(Group(0,Drawer.Life,"Village life","Buildings, daily life and decor")) return;
+                if(Group(1,Drawer.Explore,"Explore and trade","Adventure map and prices")) return;
             }
-            Group(2,Drawer.View,14,"View and help",resident ? "Find me, zoom and tutorials" : "Home, zoom and tutorials");
+            Group(2,Drawer.View,"View and help",resident ? "Find me, zoom and tutorials" : "Home, zoom and tutorials");
         }
 
         void SalvageCard(SalvagePile pile)

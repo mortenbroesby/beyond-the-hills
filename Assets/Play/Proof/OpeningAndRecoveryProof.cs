@@ -408,8 +408,8 @@ namespace Hills
                     if(hitLayer.Q<ScreenAction>("Find Runa")!=null) throw new Exception("Hide recenter in view");
                     break;
                 case 4: Shot("Actions"); break;
-                case 5: Press("Build"); break;
-                case 6: Shot("Camp"); break;
+                case 5: Press("People"); Shot("Contacts"); break;
+                case 6: Press("Back"); Press("Build"); Shot("Camp"); break;
                 case 7: Press("Back"); Press("Gather"); break;
                 case 8: Shot("Gather"); break;
                 case 9: Press("Back"); Press("Back"); Press("Journal"); break;
@@ -488,18 +488,19 @@ namespace Hills
             if(step<=16) return CheckMeadow(step);
             switch(step)
             {
-                case 17:
-                    GuestAction("Actions"); GuestAction("Tools");
+                case 17: GuestAction("Actions"); Shot("FoundedActions"); break;
+                case 18:
+                    GuestAction("Tools");
                     if(!orders || drawer!=Drawer.Root) throw new Exception("Open Tools");
                     Shot("Tools");
                     break;
-                case 18: GuestAction("Land and trees"); Shot("Land"); break;
-                case 19:
+                case 19: GuestAction("Land and trees"); Shot("Land"); break;
+                case 20:
                     GuestAction("Back");
                     GuestAction("Village life");
                     Shot("Life");
                     break;
-                case 20:
+                case 21:
                     Back();
                     Back();
                     if(orders || !Personal || town.HasTarget || town.Independent || gardenTool!=PlotKind.Walk)
@@ -508,7 +509,7 @@ namespace Hills
                     GuestAction("View and help");
                     Shot("View");
                     break;
-                case 21:
+                case 22:
                     GuestAction("Tutorials");
                     if(panel!=Panel.Tutorials || !Personal) throw new Exception("Resident help");
                     Map();
@@ -516,18 +517,18 @@ namespace Hills
                     ExecuteMap(MapCommand.More,0);
                     Shot("More");
                     break;
-                case 22: GuestAction("Explore and trade"); Shot("Explore"); break;
-                case 23:
+                case 23: GuestAction("Explore and trade"); Shot("Explore"); break;
+                case 24:
                     GuestAction("Back");
                     GuestAction("Village life");
                     Shot("Services");
                     break;
-                case 24:
+                case 25:
                     Back();
                     GuestAction("View and help");
                     if(drawer!=Drawer.View || !orders || Personal) throw new Exception("View group");
                     break;
-                case 25:
+                case 26:
                     GuestAction("Tutorials");
                     if(panel!=Panel.Tutorials || Personal) throw new Exception("Village help");
                     Map();
@@ -1620,7 +1621,13 @@ namespace Hills
                     break;
                 case 1:
                     ExecuteMap(MapCommand.More,0);
+                    if(!roof) town.OldWorks=Restoration.None;
                     GuestAction("Mayor");
+                    var request=hitLayer.Q<ScreenAction>("Requests");
+                    var appoint=hitLayer.Q<ScreenAction>(roof ? "Pause planning" : "Appoint mayor");
+                    if(request==null || appoint==null ||
+                        request.key.Item1.width!=(roof ? appoint.key.Item1.width/2-3 : appoint.key.Item1.width))
+                        throw new Exception("Share the requests row only when restorations are available");
                     Shot("Mayor"+suffix);
                     break;
                 case 2:
@@ -2617,6 +2624,11 @@ namespace Hills
                     Shot("Decision");
                     break;
                 case 8:
+                    int timber=town.Timber;
+                    GuestAction("Keep tent");
+                    if(!town.AtTent || town.Timber!=timber || trailPage!=TrailPage.Camp)
+                        throw new Exception("Keeping the tent must leave camp and logs intact");
+                    GuestAction("Cabin");
                     GuestAction("Build cabin · 4 logs");
                     Advance(.3f);
                     if(!town.SoloCabin || town.Timber!=3) throw new Exception("Cabin walls");
