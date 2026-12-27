@@ -90,7 +90,11 @@ namespace Hills
         {
             bool lodge=town.Sites[site].Kind==Kind.Forester;
             bool ready=painted.Count>0 || allCuts;
-            PanelSurface(new Rect(x,y-114,370,170));
+            PanelSurface(new Rect(x,y-164,370,220));
+            var wood=town.TimberOutlook();
+            Label(x,y-161,370,24,$"Logs · {wood.Hall} stored · {wood.Rack} on racks · {wood.Used} used today",15,true,Gold);
+            string next=wood.Next>0 ? $" · Next in {wood.Next}s" : "";
+            Label(x,y-138,370,24,$"{wood.Ready} ready to cut · {wood.Growing} growing"+next,15);
             void Choice(int i,int n,WoodOrder order,string title,bool all=false)
             {
                 float width=360f/n;

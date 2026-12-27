@@ -72,6 +72,7 @@ static class ForestChecks
         Check(Paint(2,WoodOrder.Cut,(-3,3)) && t.ValidGroves(),"Limit the cutters");
         Until(t,()=>t.Workers.Exists(w=>w.Task==Work.Chop));
         Check(Paint(3,WoodOrder.Protect,(-3,3)),"Protect an active target");
+        Check(t.TimberOutlook().Ready==0,"Protected trees excluded from the forecast");
         t.Tick(25);
         Check(t.Trees.Count==3 && !t.Workers.Exists(w=>w.Task==Work.Chop),"No other cuts or stale swing");
         t=BreadRouteChecks.Copy(t);
@@ -90,7 +91,29 @@ static class ForestChecks
         {
             var village=Town.InhabitedVillage(7,mode,appointMayor:true);
             Check(village.StudyCost(Study.Nursery)==30,"Early Forestry price");
-            while(village.Day<=8) village.Tick(.05f);
+            int first=0,last=0,lateLogs=0;
+            while(village.Day<=12)
+            {
+                village.Tick(.05f);
+                if(village.DayTick%100!=0) continue;
+                var grove=village.Sites.Find(s=>s.Kind==Kind.Forester && s.GroveSet);
+                if(grove==null) continue;
+                if(first==0) first=grove.Grove.Count;
+                last=grove.Grove.Count;
+                if(village.Day==9 && village.DayTick==0)
+                {
+                    Console.WriteLine($"Before draw {village.TimberOutlook()}");
+                    // Simulate a late shipment, leaving all booked pickups intact.
+                    foreach(var s in village.Sites)
+                        if(s.Kind==Kind.Woodcutter && !village.Workers.Exists(w=>w.PickupX==s.X && w.PickupZ==s.Z &&
+                            w.Task is Work.FetchLog or Work.FetchHall or Work.FetchFuel)) s.Stores[(int)Good.Log]=0;
+                    village.SetStock(Good.Log,0);
+                    village.SetStock(Good.Plank,0);
+                }
+                if(village.Day>9 && village.DayTick==0) lateLogs+=village.Yesterday.Goods[(int)Good.Log].Made;
+            }
+            Console.WriteLine($"{mode} grove {first} to {last}, late logs {lateLogs}");
+            Check(first==4 && last>first && lateLogs>0,"Sustain and expand "+mode);
             Check(village.Learned(Study.Nursery) && village.Sites.Exists(s=>s.Kind==Kind.Forester && s.Complete && s.GroveSet)
                 && village.Trees.Exists(t=>!t.Wild),$"Mayor renews {mode} woodland");
         }
@@ -123,10 +146,12 @@ static class ForestChecks
             var tree=t.Trees[0];
             Check(t.GroveCount(lodge)==1 && t.FirSeeds==0 && tree.Species==species && tree.Logs==logs &&
                 (tree.GX!=Town.Fine(-5) || tree.GZ!=Town.Fine(-4)),"Plant only clear ground");
+            var outlook=t.TimberOutlook();
+            Check(outlook.Ready==0 && outlook.Growing==logs && outlook.Hall==0 && outlook.Next==(ticks-tree.Age+19)/20,"Forecast "+species);
             while(tree.Age<ticks-1 && !tree.Ripe) t.Tick(.05f);
             Check(!tree.Ripe && tree.ExtraStrikes==logs/2,"Wait for "+species);
             t.Tick(.05f);
-            Check(tree.Ripe,"Mature "+species);
+            Check(tree.Ripe && t.TimberOutlook().Ready==logs && t.TimberOutlook().Growing==0,"Mature "+species);
             t.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,X=-1,Z=-5});
             Check(!t.AssignHut(2,3) && t.AssignHut(2,4),"Exclusive forestry trades");
             Until(t,()=>!t.Trees.Contains(tree));

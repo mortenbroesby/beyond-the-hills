@@ -143,16 +143,55 @@ namespace Hills
         bool CanReplant(Site s,int x,int z) => s.Kind==Kind.Forester && !s.Suspended && s.Complete &&
             InGrove(s,x,z) && FirSeeds>0 && !AcrossRiver(x,z) && GardenGround(x,z) && !PlotIn(StepArea(x,z),s);
 
+        public (int Hall,int Rack,int Used,int Ready,int Growing,int Next) TimberOutlook()
+        {
+            int rack=0,ready=0,growing=0,next=0;
+            foreach(var s in Sites) if(s.Kind==Kind.Woodcutter) rack+=s.Logs;
+            foreach(var t in Trees)
+            {
+                int x=Parent(t.GX),z=Parent(t.GZ);
+                if(!CanCut(x,z) || PendingClear(x,z) || AcrossRiver(x,z) || !Known(x,z)) continue;
+                if(t.Ripe) ready+=t.Logs;
+                else
+                {
+                    growing+=t.Logs;
+                    int seconds=(t.Species.GrowthTicks()-t.Age+19)/20;
+                    if(next==0 || seconds<next) next=seconds;
+                }
+            }
+            return (Available(Good.Log),rack,Today.Goods[(int)Good.Log].Used,ready,growing,next);
+        }
+
         void PlanGrove()
         {
-            int index=Sites.FindIndex(s=>s.Kind==Kind.Forester && s.Complete && !s.Suspended && s.MayorField && !s.GroveSet);
+            int index=Sites.FindIndex(s=>s.Kind==Kind.Forester && s.Complete && !s.Suspended && s.MayorField);
             if(index<0) return;
             var lodge=Sites[index];
+            var supply=TimberOutlook();
+            int demand=Math.Max(supply.Used,Yesterday?.Goods[(int)Good.Log].Used ?? 0);
+            int reserve=HeatTarget+Math.Max(2,Math.Min(8,demand/2));
+            bool scarce=supply.Hall+supply.Rack<reserve && supply.Ready<2;
+            int capacity=FirSeeds+Trees.Count;
+            int target=!FoundedVillage ? 9 : !lodge.GroveSet ? 4 :
+                Math.Min(9,Math.Min(capacity,Math.Max(4,Math.Max(Adults,demand))));
+            int active=0;
+            for(int i=0;i<lodge.Grove.Count;i++)
+            {
+                var cell=lodge.Grove[i];
+                if(!CanCut(cell.X,cell.Z)) continue;
+                active++;
+                if(!FoundedVillage || TreeAt(cell.X,cell.Z)!=null) continue;
+                cell.Order=scarce ? WoodOrder.Birch : active%5==0 ? WoodOrder.Oak :
+                    active%3==0 ? WoodOrder.Pine : WoodOrder.Fir;
+                lodge.Grove[i]=cell;
+            }
+            if(active>=target || lodge.Grove.Count>=9) return;
+            int needed=Math.Min(9-lodge.Grove.Count,target-active);
             // Keep the first nine plots together, leaving other frontages free for building.
             int best=0,bx=0,bz=0;
-            var order=Trees.Count==0 ? WoodOrder.Birch : WoodOrder.Fir;
+            var order=Trees.Count==0 || (FoundedVillage && scarce) ? WoodOrder.Birch : WoodOrder.Fir;
             bool Free(int x,int z) => Known(x,z) && GardenGround(x,z) && !CrowdsSquare(StepArea(x,z)) &&
-                !BoulderAt(x,z) && !HasBush(x,z) && !PlotIn(StepArea(x,z)) && !ProtectedTree(x,z) && !AcrossRiver(x,z);
+                !BoulderAt(x,z) && !HasBush(x,z) && !PlotIn(StepArea(x,z)) && CanCut(x,z) && !AcrossRiver(x,z);
             for(int x=lodge.X-7;x<=lodge.X+7;x++)
             for(int z=lodge.Z-7;z<=lodge.Z+7;z++)
             {
@@ -167,8 +206,8 @@ namespace Hills
             var plan=new List<(int,int)>();
             for(int x=bx-1;x<=bx+1;x++)
             for(int z=bz-1;z<=bz+1;z++)
-                if(Free(x,z) && WoodIssue(index,order,x,z)==null) plan.Add((x,z));
-            MarkWood(index,order,plan);
+                if(plan.Count<needed && Free(x,z) && WoodIssue(index,order,x,z)==null) plan.Add((x,z));
+            if(MarkWood(index,order,plan)) lodge.MayorField=true;
         }
 
         void StaffGrove(Site s,int index,Worker free)
