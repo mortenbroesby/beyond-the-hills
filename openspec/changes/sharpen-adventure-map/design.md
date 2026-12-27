@@ -1,0 +1,9 @@
+## Approach
+
+Separate the world grid from the drawing resolution. Sample across the same half-cell extents as the existing marker projection. Smooth the exploration edge, keep water, bridges and roads tied to surveyed cells and keep unexplored relief decorative. Preserve the dark teal, green and gold palette.
+
+Reuse the chart texture while open. Bound the raster dimensions and render only on first use, resolution change or map or discovery revision. Write directly to texture storage. Retain scene cleanup and separate moving markers.
+
+## Verification
+
+Compare the same packaged rivercraft views before and after at 1280×720, 390×844 and 844×390. Inspect the active scout, surrounding interface and personal controls. Avoid permanent trial code.
