@@ -41,3 +41,8 @@ The opening SHALL show the illustrated game name only on the daylight menu.
 - **WHEN** a player opens the game in portrait
 - **THEN** the night and day views give about ten percent more screen height to the sky, the title and choices sit lower and the speaker and version remain within safe bounds
 - **AND** turning to landscape restores the wide layout
+
+#### Scenario: Tap to reveal
+- **WHEN** a player taps or clicks the scenery during the loaded title introduction
+- **THEN** the complete title and choices appear immediately and the press does not select a newly revealed action
+- **AND** the next press can select an action normally, while loading interactions never queue a skip

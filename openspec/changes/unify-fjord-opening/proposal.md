@@ -17,3 +17,5 @@ The owner approved showing the illustrated name for the first time in daylight a
 The owner also requested a quiet flicker in the daylight title lantern. Keep other artwork still.
 
 For phones, lower the portrait framing, daylight title and menu actions by about one tenth of the screen. Keep the wide composition and safe edges.
+
+Once the game is ready, let the player tap or click to see all choices immediately instead of waiting for the daylight animation.
