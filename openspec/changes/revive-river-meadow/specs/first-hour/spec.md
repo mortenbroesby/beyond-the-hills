@@ -90,3 +90,29 @@ Runa SHALL be able to turn a fire into a tent and store possessions independentl
 - **WHEN** Runa lacks the log, is away from camp or already has a shelter
 - **THEN** adding a tent cannot change her pack or camp
 - **AND** village storage transfers preserve the public timber reserve and round-trip the original quantities
+
+### Requirement: A permanent personal cabin
+Runa SHALL be able to build a timber cabin independently of the village, enter it and improve it with her own supplies.
+
+#### Scenario: Choosing a site
+- **WHEN** Runa pays four logs to turn her tent into a permanent cabin
+- **THEN** the cabin appears there with a working door, fireplace, bed and private chest
+- **AND** she can sleep, cook, furnish and craft while remaining the only inhabitant
+
+#### Scenario: Furnishing a home
+- **WHEN** she pays to furnish the cabin
+- **THEN** the weapon rack and chosen decoration are visible indoors
+- **AND** the furniture, contents and choice persist after save and recovery
+
+#### Scenario: A later village
+- **WHEN** Runa orders a hall after building her cabin
+- **THEN** she must choose a separate site and the cabin and its contents remain available
+- **AND** the village cannot assign her bed or use her stored goods
+
+### Requirement: A recognisable home
+The personal cabin SHALL have blue boards and a warm timber door, distinct from village cottages.
+
+#### Scenario: Finding home after settlers arrive
+- **WHEN** Runa builds a cabin, restores her journey and later invites settlers
+- **THEN** her walls stay blue at each bearing and the front door stays honey coloured
+- **AND** ordinary turf cottages in the same scene keep their red siding and olive doors

@@ -23,7 +23,7 @@ namespace Hills
         {
             if(room==null || room.Merchant || room.Ruin!=null || item is not (Furnishing.Store or Furnishing.Bed)) return false;
             var s=room.House;
-            if(!Sites.Contains(s) || !s.Enterable || s.Suspended || s.RoomOrder!=Furnishing.None ||
+            if(!Sites.Contains(s) || s.PersonalHome || !s.Enterable || s.Suspended || s.RoomOrder!=Furnishing.None ||
                 item==Furnishing.Store && SparePlanks<1 || !room.Place(cell,item,true)) return false;
             s.RoomOrder=item;
             s.RoomCell=room.StorageCell(cell);

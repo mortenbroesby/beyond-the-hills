@@ -87,8 +87,8 @@ namespace Hills
             MapRevision++;
         }
 
-        public bool AtTent => AtFire && !TemporaryFire && !InvitationSent && !BuildingStop;
-        public bool CanPackCamp => AtFire && !BuildingStop && !InvitationSent && (TemporaryFire || Workers[Player].Room(Good.Log)>0);
+        public bool AtTent => AtFire && !SoloCabin && !TemporaryFire && !InvitationSent && !BuildingStop;
+        public bool CanPackCamp => AtFire && !SoloCabin && !BuildingStop && !InvitationSent && (TemporaryFire || Workers[Player].Room(Good.Log)>0);
 
         public bool PackCamp()
         {
@@ -178,8 +178,8 @@ namespace Hills
             {
                 if(Sites.Count!=0) return false;
             }
-            else if(Sites.Count!=1 || Sites[0].Kind!=Kind.Hall || !Sites[0].Suspended ||
-                Sites[0].Progress!=0) return false;
+            else if(!SoloCabin && (Sites.Count!=(InvitationSent && Sites.Count==2 && Sites[1].PersonalHome ? 2 : 1) ||
+                Sites[0].Kind!=Kind.Hall || !Sites[0].Suspended || Sites[0].Progress!=0)) return false;
             return YardInBounds(StopX,StopZ) && Known(StopX,StopZ) && !RiverStrip(StopX,StopZ) &&
                 LevelYard(StopX,StopZ) && !PlotIn(Yard(StopX,StopZ));
         }

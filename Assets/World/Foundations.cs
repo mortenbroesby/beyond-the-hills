@@ -81,10 +81,13 @@ namespace Hills
 
         Transform FinishedBuilding(Kind kind,int x,int z) => Structure(kind,x,z,4);
 
-        Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false)
+        Mesh personalCabin;
+
+        Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false,bool personal=false)
         {
             if(kind==Kind.Hall && stage==4) return Hall(x,z,facing);
-            var model=StructureMesh(kind,stage,flourMill);
+            if(personal && !personalCabin) personalCabin=Keep(new BuildingModel().PersonalCabin());
+            var model=personal ? personalCabin : StructureMesh(kind,stage,flourMill);
             var root=Root(kind.ToString(),x,z);
             if(kind==Kind.Forager) root.localScale=Vector3.one*.8f;
             root.localRotation=FacingRotation(facing);

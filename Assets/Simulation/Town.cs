@@ -36,7 +36,7 @@ namespace Hills
         public bool Furnished, SupplyHall;
         public static int CapacityOf(Kind kind) => BuildingLayout.For(kind).Beds;
         public bool IsHome => CapacityOf(Kind)>0;
-        public int HomeBeds => Complete ? CapacityOf(Kind) : 0;
+        public int HomeBeds => Complete && !PersonalHome ? CapacityOf(Kind) : 0;
         public int Occupants
         {
             get
@@ -385,7 +385,7 @@ namespace Hills
             var routes=navigation ??= new RouteSearch();
             bool Accessible(int cell) => routes.Connected(this,cell,anchor,body,replaceStop);
             blockedAccess=!Accessible(Cell(GateX(x,facing,kind),GateZ(z,facing,kind)));
-            for(int i=1;i<Sites.Count && !blockedAccess;i++)
+            for(int i=SoloCabin ? 0 : 1;i<Sites.Count && !blockedAccess;i++)
                 blockedAccess=!Accessible(Cell(Sites[i].GateX,Sites[i].GateZ));
             if(SquareOpen && !blockedAccess) blockedAccess=!Accessible(Cell(SquareX,SquareZ));
             foreach(var m in Machines)
@@ -483,7 +483,7 @@ namespace Hills
 
         public bool Demolish(int index)
         {
-            if (index <= 0 || index >= Sites.Count || !Sites[index].Complete || Sites[index].HasBelongings || Sites[index].Motor) return false;
+            if (index <= 0 || index >= Sites.Count || !Sites[index].Complete || Sites[index].PersonalHome || Sites[index].HasBelongings || Sites[index].Motor) return false;
             RemoveSite(index);
             return true;
         }

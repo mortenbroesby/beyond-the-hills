@@ -17,7 +17,7 @@ namespace Hills
         public int HallZ => Sites.Count>0 ? Sites[0].Z : 0;
         public int HomeX => Sites.Count>0 ? Sites[0].GateX : 0;
         public int HomeZ => Sites.Count>0 ? Sites[0].GateZ : 0;
-        public bool HallReady => Sites.Count>0 && Sites[0].Complete;
+        public bool HallReady => Sites.Count>0 && Sites[0].Kind==Kind.Hall && Sites[0].Complete;
 
         // The camp is the delivery point even before the first walls go up.
         public bool FoundHall()

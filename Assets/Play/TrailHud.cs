@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum TrailPage { Walk, Actions, Contacts, Camp, Gather, Cook, Neighbour, Sleep, Found, Table, Mill }
+        enum TrailPage { Walk, Actions, Contacts, Camp, Cabin, Gather, Cook, Neighbour, Sleep, Found, Table, Mill }
         TrailPage trailPage;
         bool placingHall,previewHome,skyMenu,showTrailTime;
         string siteNotes;
@@ -69,7 +69,7 @@ namespace Hills
             ExecuteMap(MapCommand.Role,0);
         }
 
-        bool ActionMenu => trailPage is TrailPage.Actions or TrailPage.Contacts or TrailPage.Camp or TrailPage.Gather;
+        bool ActionMenu => trailPage is TrailPage.Actions or TrailPage.Contacts or TrailPage.Camp or TrailPage.Cabin or TrailPage.Gather;
 
         void BackFromActions()
         {
@@ -87,7 +87,7 @@ namespace Hills
             float y=H-height-8;
             HudPanel(x,y,370,height);
             bool ready=town.CanArrangePack;
-            string heading=root ? "Actions" : trailPage==TrailPage.Contacts ? "People" : trailPage==TrailPage.Camp ? "Camp" : "Gather";
+            string heading=root ? "Actions" : trailPage==TrailPage.Contacts ? "People" : trailPage==TrailPage.Cabin ? "Permanent cabin" : trailPage==TrailPage.Camp ? "Camp" : "Gather";
             Label(x,y+5,370,31,heading,22,true,Gold);
             Label(x+4,y+36,362,26,!town.SoloJourney ? (hints && !town.WelcomedNeighbour ? "Cottage icon · Village hints" : "Cottage icon · Village view") : ready
                 ? $"Logs {town.Timber}    Fish {town.PersonalFish}    Grain {town.CarriedGrain+town.CampGrain}    Meals {town.GrilledFish+town.Porridge}"
@@ -178,6 +178,17 @@ namespace Hills
                     Notice(town.BreakNearbyBoulder());
                 }
             }
+            else if(trailPage==TrailPage.Cabin)
+            {
+                if(Row(0,$"Build cabin · {Town.CabinLogs} logs","Replaces tent · Cannot be moved",7,town.AtTent && town.Timber>=Town.CabinLogs) && town.BuildCabin())
+                {
+                    CloseTrail();
+                    world.Refresh(0,true);
+                    if(!Save()) Notice("Could not save your cabin");
+                    return;
+                }
+                if(Row(1,"Keep tent","Stay free to move camp",7)) trailPage=TrailPage.Camp;
+            }
             else if(!town.HasStop)
             {
                 if(Row(0,"Campfire","1 log · Temporary cooking fire",log,ready)) ChooseStop(false);
@@ -203,7 +214,17 @@ namespace Hills
                     Open(Panel.Chest);
                     return;
                 }
-                if(atStop && Button(x+130,H-71,230,"Pack up",false,town.CanPackCamp,16,50) && town.PackCamp())
+                if(atStop && town.SoloCabin)
+                {
+                    if(Row(2,"Enter cabin","Hearth, bed and private chest",7,town.AtDoor(town.Sites[0])))
+                    {
+                        CloseTrail();
+                        EnterRoom(town.Sites[0]);
+                    }
+                    return;
+                }
+                if(atStop && town.AtTent && Button(x+130,H-71,112,"Cabin",false,true,16,50)) trailPage=TrailPage.Cabin;
+                if(atStop && Button(x+(town.AtTent ? 248 : 130),H-71,town.AtTent ? 112 : 230,"Pack up",false,town.CanPackCamp,16,50) && town.PackCamp())
                 {
                     CloseTrail();
                     Notice("Packed for the road");
@@ -373,9 +394,10 @@ namespace Hills
             string status=town.HasTarget ? town.Workers[town.Controlled].Status :
                 town.AtInn ? (town.InnEvening ? "Lantern Inn · The table is open" : "Lantern Inn · A bed for the night") :
                 town.AtPost ? "Signe · The trading post" : town.AtFire ?
-                (town.TemporaryFire ? "Campfire · No land claimed" : "Shelter") :
+                (town.TemporaryFire ? "Campfire · No land claimed" : town.SoloCabin ? "Runa’s cabin" : "Shelter") :
                 town.HasStop ? "Your fire is waiting" : town.Timber==0 ? "Cut a fir for another log" : "";
             string primary=
+                town.SoloCabin && town.AtCabin(town.Sites[0]) ? "Enter cabin" :
                 town.AtFire ? "Cook" : town.AtInn ? "Lantern Inn" : town.AtPost ? "Talk to Signe" :
                 town.HasStop ? "Walk to camp" : town.Timber==0 ? "Cut fir" : null;
             string hint=CareHint;
@@ -392,7 +414,7 @@ namespace Hills
                 }
                 return;
             }
-            string place=town.AtFire ? town.TemporaryFire ? "Campfire" : "Shelter" :
+            string place=town.AtFire ? town.TemporaryFire ? "Campfire" : town.SoloCabin ? "Runa’s cabin" : "Shelter" :
                 town.AtInn ? "Inn" : town.AtPost ? "Trading post" : town.HasStop ? "Camp" : "Timber";
             if(!string.IsNullOrEmpty(hint))
             {
@@ -403,6 +425,7 @@ namespace Hills
             skyMenu=false;
             switch(primary)
             {
+                case "Enter cabin": EnterRoom(town.Sites[0]); break;
                 case "Cook": trailPage=TrailPage.Cook; break;
                 case "Lantern Inn": ShowInnPage(InnPage.Door); break;
                 case "Talk to Signe": trailPage=TrailPage.Neighbour; break;

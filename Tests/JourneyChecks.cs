@@ -16,6 +16,41 @@ static class JourneyChecks
         return t;
     }
 
+    static void TimberCabin()
+    {
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        {
+            var t=Town.NewJourney(9,mode);
+            Check(t.PitchCamp(0,0),"choose the cabin site");
+            t.Tick(6);
+            Check(t.AtTent && !t.BuildCabin() && t.Workers[t.Player].Add(Good.Log,8),"save up for timber walls");
+            int timber=Array.FindIndex(t.Workers[t.Player].Slots,s=>s.Good==Good.Log);
+            Check(t.TransferChest(true,timber,false) && t.Workers[t.Player].Add(Good.Log),"leave timber in the tent");
+            Check(t.BuildCabin() && !t.BuildCabin() && !t.PackCamp() && t.Timber==4 && !t.HallReady &&
+                t.SoloCabin && t.Beds==0 && t.ValidOpening(),"permanent personal home");
+            var home=t.Sites[0];
+            Check(t.AtCabin(home) && RoomVisit.Valid(home) && SettlementCheckpoint.Accepts(t,false),"valid cabin");
+            var room=new RoomVisit(home);
+            room.SelectChest(79);
+            int slot=Array.FindIndex(t.Workers[t.Player].Slots,s=>s.Good==Good.Log);
+            Check(room.ChestSlots[0].Good==Good.Log && t.Workers[t.Player].Chest[0].Empty,"move tent contents exactly once");
+            Check(!room.Shared && t.TransferChest(true,slot,false,room) && !room.Toggle(79) && !room.Place(25,Furnishing.Store),"private goods");
+            Check(!t.PlaneBoard(home) && t.DressCabin(home,CabinStyle.Pine) && t.Timber==1 &&
+                t.DressCabin(home,CabinStyle.Fjord) && t.PlaneBoard(home) && t.Timber==0 &&
+                t.Workers[t.Player].Count(Good.Plank)==1,"furnish once, redecorate and craft");
+            Check(t.CookPorridge() && t.SleepUntilMorning(room,18),"use stove and bed");
+            t=Restore(t);
+            Check(!t.OrderVillage(0,0,0) && t.OrderVillage(-5,0,0) && t.ValidOpening() &&
+                SettlementCheckpoint.Accepts(t,false),"found separately");
+            t=Restore(t);
+            t.Tick(6);
+            home=t.Sites[1];
+            Check(t.FoundedVillage && t.Villagers==2 && t.Beds==0 && !t.Demolish(1) &&
+                home.Cabin==CabinStyle.Fjord && home.Chests[0].Slots[0].Good==Good.Log && home.Chests[0].Slots[0].Count==2 &&
+                SettlementCheckpoint.Accepts(t,false),"keep cabin and belongings after founding");
+        }
+    }
+
     static void TentStorage()
     {
         var t=Town.NewJourney();
@@ -90,6 +125,7 @@ static class JourneyChecks
 
     internal static void Run()
     {
+        TimberCabin();
         TentStorage();
         Supper();
         var t=Town.NewJourney(13);
