@@ -27,7 +27,7 @@ static class InnGuestChecks
 
     static Worker Arrive(Town t)
     {
-        for(int i=0;i<320 && t.SeatedGuest==null;i++) t.Tick(.05f);
+        for(int i=0;i<370 && t.SeatedGuest==null;i++) t.Tick(.05f);
         var guest=t.SeatedGuest;
         Check(guest!=null && guest.X==t.InnX && guest.Z==t.InnZ+1 && guest.Steps==0 &&
             guest.Task==Work.Visit && guest.SiteIndex==-1,"Seat the real guest only at the Lantern");
@@ -53,7 +53,9 @@ static class InnGuestChecks
         t.Tick(8);
         Check(t.InnGuest==null && erik.Task==Work.StrollHome && !t.InviteToInn(t.Workers[0]),
             "Release the seat and walk home");
-        t.Tick(13);
+        t=Restore(t);
+        erik=t.Workers[1];
+        while(erik.Task==Work.StrollHome && t.DayTick<Town.NightTick) t.Tick(.05f);
         Check(erik.Task==Work.Idle && erik.X==t.HomeX && erik.Z==t.HomeZ && t.DayTick<Town.NightTick,
             "Return to the relocated hall before closing");
         Check(t.SleepAtInn() && t.AcceptEvening() && t.WaitForInn() && t.JoinEvening(),"Return tomorrow");
@@ -137,6 +139,10 @@ static class InnGuestChecks
             t.DayTick=15*Town.DaySeconds*20/24-1;
             t.Tick(.05f);
             Check(t.InnGuest?.Face==day-1,"Rotate the free seat across all three neighbours");
+            var visitor=Arrive(t);
+            t.Tick((Town.NightTick-1-t.DayTick)/20f);
+            Check(visitor.X==t.HomeX && visitor.Z==t.HomeZ && visitor.Steps==0 &&
+                visitor.Task!=Work.StrollHome,"Finish the longer walk before closing");
         }
         var village=CommunityChecks.Arrived(-4);
         Check(village.SettleHere(false),"Found the village before meeting Erik");

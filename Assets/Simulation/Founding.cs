@@ -38,6 +38,15 @@ namespace Hills
             OpenDay();
             // Show the open bank on arrival, leaving the far end to discover on foot.
             Reveal(-4,0,20);
+            // Follow only the lantern trail beyond the opening bank.
+            // Rows 3–6 pass between both bands of seeded finds.
+            for(int x=InnX;x<=-22;x++)
+            {
+                Reveal(x,InnZ-2,1);
+                Reveal(x,InnZ-3,1);
+            }
+            Reveal(InnX-1,InnZ,3);
+            Reveal(InnX,InnZ+2,2);
             SpaceWorkers(true);
         }
 

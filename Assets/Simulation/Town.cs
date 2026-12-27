@@ -210,6 +210,7 @@ namespace Hills
         {
             if(Cargo==Good.None && !Basket) HaulTrip=0;
             Task = Work.Back;
+            ReturningFromInn=false;
             TimedOuting=false;
             BuildTicks=HammerPickup=0;
             SawBoost=SawRemainder=0;
@@ -819,6 +820,7 @@ namespace Hills
                 if(w.HaulTrip>0 && w.Cargo==Good.Plank && !Supply.HasSpace(Good.Plank))
                 { w.Status="Make room for planks"; return; }
                 w.HaulTrip=0;
+                w.ReturningFromInn=false;
                 w.BorrowedHammer=false;
                 if(w.Task==Work.Homeward) DeliverFind();
                 if(w.Produce!=Crop.None) StoreProduce(w);
