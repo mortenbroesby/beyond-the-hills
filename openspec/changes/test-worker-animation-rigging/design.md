@@ -12,4 +12,8 @@ Test reach, planted feet and gaze numerically and visually. Reject broken contac
 
 ## Face study
 
-Sample the face surface of the approved skinned Runa mesh. Fit a small lip contour to the surface and follow the same deformation at every exported frame. Test matched light at close and gameplay sizes, preserve the mesh budget and never overwrite the shipped asset for this review.
+Sample the face surface of the approved skinned Runa mesh. Fit lip contours in surface coordinates and follow the same deformation at every exported frame. Test matched light at close and gameplay sizes, preserve the mesh budget and never overwrite the shipped asset for this review.
+
+## Paintable material amendment
+
+Per owner direction use separate editable colour and grayscale height artwork for Runa instead of extra lip geometry. Derive a tangent normal map, bind the coordinates in the neutral frame and keep them stable through motion. Reuse resident lighting and compare to the untouched model.

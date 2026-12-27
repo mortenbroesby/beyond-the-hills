@@ -14,3 +14,4 @@ The study SHALL run Unity Animation Rigging on one existing worker and compare t
 #### Scenario: Runa facial readability
 - **WHEN** the current and proposed Runa are seen at matched sizes
 - **THEN** the study shows a mouth attached to the animated face with the original identity, source asset and packaged appearance preserved for review
+- **AND** separate paintable colour and height inputs produce a lit normal-mapped result on the moving skin
