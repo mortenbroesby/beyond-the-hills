@@ -12,7 +12,7 @@ namespace Hills
         public PackSlot SubmittedAxe;
 
         public int SnackLimit => 2+PackTier*2;
-        public int CatchMargin => ReelMargin+RodTier;
+        public int CatchMargin => ReelMargin+RodTier+(SilverFly ? 1 : 0);
         public bool AtSmith => GuidingHero && CanArrangePack && !BuildingStop && !SettlersComing &&
             (AtFire || AtPost || HallReady && AtHall || FoundedVillage && Sites.Count>1 && AtCabin(Sites[1]));
         public bool SmithReady => SmithJob!=Kit.None && Day>SmithDay;

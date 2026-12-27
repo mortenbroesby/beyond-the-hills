@@ -11,7 +11,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 ### Personal progression and trade
 - [x] 5. Progress through camp, tent, enterable timber cabin, furnishing and homestead with garden and animals.
 - [x] 6. Upgrade visible axe, rod, weapon, backpack and clothing through three tiers, including overnight smith work.
-- [ ] 7. Place the lumber camp, waterfall, orchard, hunter, stone circle, cave and watchtower with persistent discoveries.
+- [x] 7. Place the lumber camp, waterfall, orchard, hunter, stone circle, cave and watchtower with persistent discoveries.
 - [ ] 8. Bring a merchant cart every third morning with rotating stock, arrivals, trade and departure.
 
 ### Valley life
@@ -129,11 +129,16 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 
 ### 7 details
 - [x] 7.1 Make the existing four rumours reachable in solo play and verify the journal, travel, saving and defeat paths including no camp.
-- [ ] 7.2 Add the lumber camp, orchard, lookout and waterfall with persistent rewards. Expand the hunter’s cabin and stone circle.
-- [ ] 7.3 Verify the full set in both openings with multiple seeds and packaged journeys.
+- [x] 7.2 Add the lumber camp, orchard, lookout and waterfall with persistent rewards. Expand the hunter’s cabin and stone circle.
+- [x] 7.3 Verify the full set in both openings with multiple seeds and packaged journeys.
 
 ### 7.1 evidence · 27 December 2026
 - [Chest improvements](https://github.com/mortenbroesby/beyond-the-hills/pull/335) merged at 79c5f2bb. Remote tree matched the reviewed head.
 - Decisions 08 and 27. Release tests passed both difficulties across four seeds. The longest of 32 solo approaches was 14.4 seconds at 1×. Verified an untouched pack after defeat before a camp, with a fire, with a tent and with a cabin.
 - ProofMac solo-trails passed at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-solo-trails Trails → BrokenArch → AtArch → Invitation → Descent → Restored → MeadowReturn → LostCabin. The lower journal opens the centred rumour card. Runa stops at the arch. Restoring pauses the cave, defeat returns to the meadow and the next trail leads to a room. Touch layouts are simulated.
-- [ ] Verify the garden bonus, tool pickup with a full pack, fishing benefit, lookout, hunter and surveyor priority. Inspect all seven locations.
+- [x] Verify the garden bonus, tool pickup with a full pack, fishing benefit, lookout, hunter and surveyor priority. Inspect all seven locations.
+
+### 7.2 and 7.3 evidence · 27 December 2026
+- [Solo wilderness routes](https://github.com/mortenbroesby/beyond-the-hills/pull/336) merged at e52284c4. Remote tree matched the reviewed head.
+- Decisions 08, 16 and 27. After incorporating #337, dotnet run --project Tests -c Release passed, including 168 legs across four seeds, both difficulties and solo and both planners. Longest leg 9.4 seconds. Checked full pack, no duplicate pickup, surveyor priority, two oatcakes with apples, stronger fishing margin, fog and checkpoint recovery. Rare trout remains with item 9.
+- ProofMac seven-places passed at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-seven-places/Visit* for the seven destinations, Liv, Seedling, Fly, TrailReturn and TrailOrchard. Fixed a portrait overlap above the room actions and made the journey exit the cabin through Outside. Tested the orchard in all four bearings. Replayed solo-trails and chest-scale at 390×844. Mobile input simulated on Mac.

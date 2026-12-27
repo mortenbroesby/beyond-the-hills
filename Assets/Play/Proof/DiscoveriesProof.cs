@@ -6,6 +6,68 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckSevenPlaces(int step)
+        {
+            if(step==1) StartValley(null,Town.NewJourney(9));
+            if(step<=14)
+            {
+                var place=town.Lead((step-1)/2);
+                if(step%2==1)
+                {
+                    if(panel==Panel.Room) GuestAction("Outside");
+                    ReadRumour((step-1)/2);
+                    FollowLead();
+                    for(int i=0;i<2400 && town.HasTarget;i++) Advance(.05f);
+                    if(!town.AtSecret(place.Kind)) throw new Exception("Reach "+place.Kind);
+                    world.Focus(place.X,place.Z);
+                    world.Size=zoom=narrow ? 4.7f : 3.2f;
+                    world.Refresh(0,true);
+                    toast="";
+                    Shot("Visit"+place.Kind);
+                }
+                else
+                {
+                    Pick(world.SecretPixel(place));
+                    if(panel!=Panel.Rumour || CurrentClue.Kind!=place.Kind) throw new Exception("Inspect "+place.Kind);
+                    switch(place.Kind)
+                    {
+                        case Secret.Cabin:
+                            GuestAction("Enter cabin");
+                            GuestAction("Talk to Liv");
+                            Shot("Liv");
+                            break;
+                        case Secret.Chest:
+                            FinishFind(Secret.Chest);
+                            ReadRumour((step-1)/2);
+                            GuestAction("Salvage hammer");
+                            Shot("Hammer");
+                            break;
+                        case Secret.Falls: GuestAction("Take silver fly"); Shot("Fly"); break;
+                        case Secret.Orchard: GuestAction("Take apple seedling"); Shot("Seedling"); break;
+                        case Secret.Lookout: GuestAction("Survey the valley"); Shot("Lookout"); break;
+                        case Secret.Rune: GuestAction("Reveal land beyond"); break;
+                        default: Back(); break;
+                    }
+                }
+            }
+            else if(step==15)
+            {
+                if(!town.ToolSalvaged || !town.AppleSeedling || !town.SilverFly || !town.LookoutSurveyed || !Save())
+                    throw new Exception("Keep trail rewards");
+                StartValley(saved);
+                CheckDock();
+                Shot("TrailReturn");
+            }
+            else
+            {
+                var village=Town.InhabitedVillage(9,Difficulty.Normal,true);
+                if(!village.TakeControl(village.Player)) throw new Exception("Guide Runa");
+                StartValley(null,village);
+                ScoutSecret(Secret.Orchard);
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSoloTrails(int step)
         {
             if(step<=2) return CheckMeadow(step);
@@ -17,7 +79,7 @@ namespace Hills
                     break;
                 case 4:
                     GuestAction("Explore rumours");
-                    for(int i=0;i<Town.LeadCount && CurrentClue.Kind!=Secret.Ruins;i++) GuestAction("›");
+                    for(int i=0;i<town.LeadCount && CurrentClue.Kind!=Secret.Ruins;i++) GuestAction("›");
                     if(CurrentClue.Kind!=Secret.Ruins) throw new Exception("Find arch");
                     Shot("BrokenArch");
                     break;
@@ -57,7 +119,7 @@ namespace Hills
                     CheckDock();
                     GuestAction("Journal");
                     GuestAction("Explore rumours");
-                    for(int i=0;i<Town.LeadCount && CurrentClue.Kind!=Secret.Cabin;i++) GuestAction("›");
+                    for(int i=0;i<town.LeadCount && CurrentClue.Kind!=Secret.Cabin;i++) GuestAction("›");
                     GuestAction(town.Known(CurrentClue.X,CurrentClue.Z) ? "Walk there" : "Follow the rumour");
                     for(int i=0;i<2400 && town.HasTarget;i++) Advance(.05f);
                     if(!town.AtSecret(Secret.Cabin)) throw new Exception("Walk to cabin");
@@ -65,7 +127,7 @@ namespace Hills
                 case 11:
                     GuestAction("Journal");
                     GuestAction("Explore rumours");
-                    for(int i=0;i<Town.LeadCount && CurrentClue.Kind!=Secret.Cabin;i++) GuestAction("›");
+                    for(int i=0;i<town.LeadCount && CurrentClue.Kind!=Secret.Cabin;i++) GuestAction("›");
                     GuestAction("Enter cabin");
                     if(panel!=Panel.Room || visit.Ruin!=town) throw new Exception("Visit the hunter");
                     Shot("LostCabin");

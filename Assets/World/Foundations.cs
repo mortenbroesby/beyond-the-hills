@@ -74,8 +74,8 @@ namespace Hills
             Test(post,MapPlace.Post);
             Test(meadowMill,MapPlace.Mill);
             Test(lanternInn,MapPlace.Inn);
-            for(int i=0;i<secrets.Length;i++)
-                if(town.Lead(i).Kind is Secret.Cabin or Secret.Ruins) Test(secrets[i],MapPlace.Discovery,i);
+            for(int i=0;i<town.LeadCount;i++)
+                if(town.Lead(i).Kind is not (Secret.Chest or Secret.Rune)) Test(secrets[i],MapPlace.Discovery,i);
             return result;
         }
 
