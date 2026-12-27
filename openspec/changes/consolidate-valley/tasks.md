@@ -1,0 +1,31 @@
+# Valley consolidation roadmap
+
+## P0 · The playable opening
+- [x] 1. Align Village Lab with the two public starts, activity patterns, matched daily records and deterministic replay. Next measure independent survival.
+- [x] 2. Improve food supply while Runa is occupied. Compare seeds, growth, meals, housing and player control. Next isolate simulation decisions.
+
+## P1 · Architecture and performance
+- [ ] 3. Extract cohesive settlement policies from shared mutable Town state. Verify decision boundaries, replay, checkpoints and existing scenarios. Next separate automation.
+- [ ] 4. Separate packaged proof drivers from ordinary player code. Keep named scenarios, prove build selection and verify a production startup. Next unify navigation.
+- [ ] 5. Consolidate UI Toolkit components and navigation across related screens. Check Back, input isolation, layout anchors and saved state in three layouts. Next benchmark players.
+- [ ] 6. Profile populated packaged Mac and Web. Record frame and memory results, workload, limits and follow-up priorities. Next review P2 evidence with the owner.
+
+## P2 · Future decisions
+- [ ] 7. Extend validated data authoring from recipes and maps to building costs, research and professions. Compare rejected data, generated output and runtime parity on one domain first.
+- [ ] 8. Trial Unity Input System on walking, dragging, UI focus, shortcuts and cancellation. Compare mouse and phone against the current path before adopting.
+- [ ] 9. Trial Unity Localization on English and Danish prompts, quantities, names and the journal. Check expansion, wrapping and fallback behaviour before rollout.
+
+Keep Addressables, ECS, Jobs, Burst and navigation replacement contingent on measured bottlenecks. P2 is planning only.
+
+
+## Opening baseline
+
+At 880931a simulation sources, `python3 -B Tools/VillageLab/test_lab.py` passed six checks including replay. Run `python3 -B Tools/VillageLab/lab.py run Tools/VillageLab/opening.json -o /tmp/watch.json` and repeat with busy.json and a fresh path. Across seeds 1–12, both difficulties, five days, overview served 264/264, occupied served 96/240, no help samples and no baking. The two founders cannot leave, so zero departures alone hides starvation. Next test earlier berry production.
+
+## Independent food
+
+The two founders were waiting for a third adult to gather berries, while growth required food. Earlier planting alone left the sole other worker reserved for hauling. Let the automatic carrier cover construction and timber between deliveries while keeping named slots, private food and manual planning intact. Gather for the next arrival as well as today's residents. Decisions 17–20 and 27.
+
+After integrating #289, repeat the baseline commands. Occupied served 264/264 with zero assistance samples, 72 residents and 144 beds across 24 villages. Overview served 318/318. For the longer comparison, change busy.json to seeds 9, 7 and 17 and 30 days. All six served 2,238/2,238 in aggregate, baked 128 loaves, finished with 20–28 villagers each and had no departures. Easy 7 grew slowest. These samples do not establish winter balance or unlimited growth.
+
+`dotnet run --project Tests -c Release -- --village-help` includes the journey, inn, occupied play, recovery and handoff. The occupied inn comparison rose from 4/16 to 26/26, equal to released control, with six residents and ten sites after 30 minutes. Next separate the decisions and compare traces.

@@ -1,5 +1,7 @@
 # Engineering roadmap
 
+[Current P0–P2 consolidation roadmap](changes/consolidate-valley/tasks.md) covers the playable River Meadow openings, autonomy, code boundaries and packaged measurements.
+
 [Architecture work in delivery order](changes/modernize-valley-architecture/tasks.md) starts with the game loop, packaged scenarios and simulation policies. The table below records earlier priorities and evidence.
 Keep the same playable settlement and independent C# simulation. Each row ends with a decision. The [first Editor baseline](changes/measure-valley-capacity/tasks.md) and subsequent trials have separate scenarios, ordered tasks and review.
 

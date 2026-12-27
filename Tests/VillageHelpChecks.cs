@@ -11,6 +11,20 @@ static class VillageHelpChecks
     public static void Run()
     {
         JourneyAndReturn();
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        {
+            var village=Town.NewVillage(17,mode);
+            Check(village.TakeControl(village.Player),"control Runa");
+            for(int day=1;day<=8;day++)
+            {
+                village.Tick(Town.DaySeconds-village.DayTick/20,busy:true);
+                Check(village.GuidingHero && !village.HelpingVillage && village.Yesterday.Diners>=2 &&
+                    village.Yesterday.Fed==village.Yesterday.Diners,"independent supper "+day);
+                if(day==2) village=BreadRouteChecks.Copy(village);
+            }
+            Check(village.Villagers>2 && village.Beds>=village.Villagers && village.ValidEconomy(),
+                "grow while occupied after restore");
+        }
         Timber();
         var solo=Town.NewJourney(9);
         solo.Tick(30);
@@ -97,6 +111,7 @@ static class VillageHelpChecks
                 fed+=town.LastSupper;
                 diners+=town.LastDiners;
             }
+            Check(diners>0 && fed==diners && town.Villagers>2 && town.Beds>=town.Villagers,"feed and house neighbours from the inn");
             return $"{town.Villagers} residents, {town.Sites.Count} sites, {fed}/{diners} portions";
         }
         string free=Observe(helping,false),away=Observe(t,true);

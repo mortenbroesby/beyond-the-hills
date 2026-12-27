@@ -2,13 +2,17 @@
 
 Run real villages without Unity. Use Python 3.9+ and the .NET 8 SDK. Commands below run from the repository root. Start with a five-day opening before spending time on a full year.
 
+## Can Runa leave the village?
+
+Run [opening.json](opening.json) and [busy.json](busy.json) with the commands below, omitting the bread override. They compare the same 24 River Meadow villages with Runa released and continuously occupied. [runa.json](runa.json) exercises personal movement before founding. A day without diners never establishes meal coverage. Compare reports only within the same opening.
+
 ## Does four starting bread prevent missed meals?
 
 ```sh
 lab=Tools/VillageLab/lab.py
 out=$(mktemp -d)
-python3 -B "$lab" run Tools/VillageLab/opening.json -o "$out/base.json"
-python3 -B "$lab" run Tools/VillageLab/opening.json --bread 4 -o "$out/bread.json"
+python3 -B "$lab" run Tools/VillageLab/fixture.json -o "$out/base.json"
+python3 -B "$lab" run Tools/VillageLab/fixture.json --bread 4 -o "$out/bread.json"
 python3 -B "$lab" compare "$out/base.json" "$out/bread.json"
 python3 -B "$lab" replay "$out/base.json"
 ```
@@ -23,7 +27,8 @@ Use [winter.json](winter.json) unchanged for the baseline. Copy it and add `"rec
 
 | Field | Meaning |
 | --- | --- |
-| `opening` | `village` starts at 09:00 with Runa released. `runa` starts at 03:00 with Runa stationary under player control. No work occurs before the chosen start. |
+| `opening` | `village` starts with Marta and Erik at 09:00. `runa` starts alone at 09:00 with mayor off and no stock overrides or orders. Both use Meadow Easy or Normal. Historical eight-resident experiments use `fixtureVillage` (09:00) or `fixtureRuna` (03:00). |
+| `activity` | Public starts only. `watch` releases Runa (village default), `idle` keeps control (solo default), `busy` holds the occupied flag, `walk` alternates horizontal steering every ten seconds. These are controlled inputs. Movement can be blocked. `helpSamples` counts ten-second observations of assistance. |
 | `maps` | List drawn from Meadow, Pine, Crown and Inlet. |
 | `difficulties` | List drawn from Easy, Normal and Hard. |
 | `seeds` | Unique integers from 0 to 2147483646. The layout seed influences mayor decisions. Maps retain their authored geography. |

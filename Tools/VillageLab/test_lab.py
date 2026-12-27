@@ -7,12 +7,24 @@ import lab
 
 
 class Experiments(unittest.TestCase):
-    scenario = dict(opening="village", maps=["Meadow"], difficulties=["Normal"], seeds=[7, 17], days=3,
+    scenario = dict(opening="fixtureVillage", maps=["Meadow"], difficulties=["Normal"], seeds=[7, 17], days=3,
                     mayor=True, orders=[dict(day=2, mayor=False), dict(day=3, mayor=True)])
 
     @classmethod
     def setUpClass(cls):
         cls.report = lab.simulate(cls.scenario)
+
+    def test_public_starts(self):
+        for name, count, activity in [("village", 2, "busy"), ("runa", 0, "walk")]:
+            case = dict(self.scenario, opening=name, mayor=count > 0, orders=[], seeds=[9], activity=activity)
+            report = lab.simulate(case)
+            row = report["runs"][0]["days"][0]
+            self.assertEqual((row["residents"], row["startTick"], row["helpSamples"]), (count, 1200, 0))
+            self.assertTrue(row["guiding"])
+            if not count:
+                self.assertEqual(lab.summary(report)["fullyFed"], 0)
+                self.assertEqual(row["diners"], 0)
+            lab.replay(report)
 
     def test_calendar_and_replay(self):
         for run in self.report["runs"]:
@@ -64,7 +76,7 @@ class Experiments(unittest.TestCase):
     def test_isolated_baking(self):
         original = lab.source_id()
         catalog = lab.production.SOURCE.read_bytes()
-        scenario = dict(self.scenario, opening="runa", days=4, seeds=[7], orders=[], bread=4,
+        scenario = dict(self.scenario, opening="fixtureRuna", days=4, seeds=[7], orders=[], bread=4,
                         recipes={"Bread": {"ticks": 40}})
         report = lab.simulate(scenario)
         self.assertEqual(report["runs"][0]["days"][0]["dawn"]["stock"]["Bread"], 4)
