@@ -26,7 +26,9 @@ namespace Hills
                     break;
                 case 45: orders=true; Shot("VillageCommands"); break;
                 case 46: orders=false; Settings(); Shot("Settings"); break;
-                case 47: SelectSite(2,false); CheckInspectorCommand(); Shot("Workshop"); break;
+                case 47:
+                    if(cameraSettings) CheckSettingsGap("Reverse wheel zoom","Rotate left");
+                    SelectSite(2,false); CheckInspectorCommand(); Shot("Workshop"); break;
                 case 48: Map(); Deselect(); zoom=3.8f; world.Focus(5,10); break;
                 case 50:
                     toast="";

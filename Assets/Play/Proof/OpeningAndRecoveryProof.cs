@@ -1010,6 +1010,16 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void CheckSettingsGap(string lastSwitch,string action)
+        {
+            var above=dialogRoot.Q<Button>(lastSwitch);
+            var below=dialogRoot.Q<Button>(action);
+            if(above==null || below==null) throw new Exception("Missing Settings rows for "+action);
+            float gap=below.worldBound.yMin-above.worldBound.yMax;
+            if(float.IsNaN(gap) || Mathf.Abs(gap-8)*dialogSettings.scale>1.1f)
+                throw new Exception($"Settings gap above {action} was {gap}, expected 8");
+        }
+
         void CheckRetainedTitle()
         {
             var play=hitLayer.Q<ScreenAction>("Play");
@@ -3749,7 +3759,9 @@ namespace Hills
                     Debug.Log("VALLEY version "+VersionLabel);
                     Shot("Title"); break;
                 case 9: Settings(); Shot("TitleSettings"); break;
-                case 10: OpenRoadmap(); contents=true; Shot("RoadmapContents"); break;
+                case 10:
+                    CheckSettingsGap(narrow ? "Reverse wheel zoom" : "Nature sounds","Scenarios");
+                    OpenRoadmap(); contents=true; Shot("RoadmapContents"); break;
                 case 11:
                     if(readOffset!=0) throw new Exception("Roadmap did not restart");
                     Back();
