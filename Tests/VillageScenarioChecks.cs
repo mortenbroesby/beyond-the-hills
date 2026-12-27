@@ -91,8 +91,52 @@ static class VillageScenarioChecks
         Check(Town.NewJourney().RestorationAdvice().Pick==Restoration.None,"solo has no orders");
     }
 
+    static void CheckTravellingHousehold()
+    {
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        foreach(bool mayor in new[]{false,true})
+        {
+            var t=Town.InhabitedVillage(9,mode,mayor);
+            t.Tick(Town.DaySeconds-t.DayTick/20+5);
+            Check(t.VisitingPair && t.VisitorName!=t.ApprenticeName && !t.WelcomeVisitor(false) &&
+                t.Villagers==6 && t.Household(true).People==8 && SettlementCheckpoint.Accepts(t,true),"travelling household");
+            var leave=BreadRouteChecks.Copy(t);
+            int bread=leave.Available(Good.Bread);
+            Check(leave.Farewell(false) && !leave.VisitorWaiting && leave.Villagers==6 &&
+                leave.Available(Good.Bread)==bread,"no-cost farewell");
+            var scarce=BreadRouteChecks.Copy(t);
+            scarce.SetStock(Good.Bread,0);
+            scarce.Fish=scarce.SmokedFish=scarce.Berries=0;
+            Check(!scarce.SettlePair(false) && scarce.VisitingPair,"wait for food before settling");
+            var full=BreadRouteChecks.Copy(t);
+            full.Sites.Single(s=>s.Kind==Kind.Cottage && s.Occupants==0).Suspended=true;
+            Check(!full.SettlePair(false) && full.OfferLodging(false),"offer shelter without a shared home");
+            var pass=BreadRouteChecks.Copy(t);
+            pass.Tick(Town.DaySeconds);
+            Check(!pass.VisitingPair && !pass.Workers.Any(w=>w.Carpenter),"no automatic welcome");
+            var visit=BreadRouteChecks.Copy(t);
+            Check(visit.OfferLodging(false) && !visit.OfferLodging(false),"offer shelter just once");
+            visit.Tick(Town.DaySeconds*2);
+            Check(visit.Lodging && !visit.OfferLodging(false) && SettlementCheckpoint.Accepts(visit,true),"sheltered");
+            visit.Tick(Town.DaySeconds);
+            Check(!visit.VisitingPair && !visit.Workers.Any(w=>w.Carpenter),"leave after two extra nights");
+            var invalid=BreadRouteChecks.Copy(t);
+            invalid.ApprenticeFace=invalid.WaitingFace;
+            Check(!SettlementCheckpoint.Accepts(invalid,true),"reject duplicate guests");
+            string apprentice=t.ApprenticeName;
+            Check(t.SettlePair(false) && !t.SettlePair(false) && t.Villagers==8 && t.ValidHomes() &&
+                SettlementCheckpoint.Accepts(t,true),"settle together "+t.WelcomeIssue);
+            t=BreadRouteChecks.Copy(t);
+            var lead=t.Workers.Single(w=>w.Carpenter);
+            var junior=t.Workers.Single(w=>w.Name==apprentice);
+            Check(lead.WorkTicks(Gear.Hammer,100)==80 && junior.Practice[(int)Gear.Hammer]==1 &&
+                t.HomeOf(lead)==t.HomeOf(junior),"trained pair in one home");
+        }
+    }
+
     public static void Run()
     {
+        CheckTravellingHousehold();
         CheckRestorations();
         CheckInhabitedStart();
         var small=Town.EstablishedVillage();

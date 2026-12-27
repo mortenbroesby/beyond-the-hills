@@ -71,7 +71,7 @@ namespace Hills
                 bool fed=before ? meal.Served==t.Villagers : t.LastSupper==t.LastDiners;
                 Guest=t.VisitorWaiting || (t.SquareOpen && t.Beds>t.Villagers && t.NextNeighbour()>=0 &&
                     t.SupperGap(t.Villagers+1,meal,1)==0);
-                ReserveFor=t.Villagers+1+(Guest ? 1 : 0);
+                ReserveFor=t.Villagers+1+(Guest ? (t.VisitingPair ? 2 : 1) : 0);
                 Margin=t.Beds-ReserveFor;
                 Missing=t.SupperGap(ReserveFor,meal);
                 long maturing=0;
@@ -145,7 +145,7 @@ namespace Hills
                 FamilyDay=Day;
             }
             if(!FamilyTrial) return;
-            int diners=Villagers+1+(VisitorWaiting ? 1 : 0);
+            int diners=Villagers+1+PartySize;
             var home=FamilyHome();
             RehearseSuppers(diners,false,2,out int missing);
             if(FamilyIssue(diners,home,LastSupper==LastDiners,missing)!="") { SecureDawns=0; return; }
@@ -183,7 +183,7 @@ namespace Hills
         bool ValidFamilies(ref long claimed)
         {
             if(!ValidGoal(BedGoal) || (BedGoal!=0 && !SquareOpen)) return false;
-            if(Children==null || (!SoloJourney && Adults<1) || Villagers+(VisitorWaiting ? 1 : 0)>Capacity ||
+            if(Children==null || (!SoloJourney && Adults<1) || Villagers+PartySize>Capacity ||
                 (!SquareOpen && (FamilyTrial || Children.Count>0)) || SecureDawns<0 || SecureDawns>1 ||
                 (!FamilyTrial && SecureDawns!=0) || FamilyDay<0 || FamilyDay>Day) return false;
             foreach(var c in Children)

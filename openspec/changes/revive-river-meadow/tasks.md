@@ -6,7 +6,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [x] 1.2 Weather the hall, add the broken cart, communal fire and unfinished work. Check all bearings.
 - [x] 2. Offer sawmill, farmland and bridge restorations with real costs, consequences, optional order and mayor support.
 - [x] 3. Show clearance, foundations, frame, enclosure and furnishing with workers and delivery activity.
-- [ ] 4. Bring families by cart, with temporary shelter, permanent housing or departure and skills that matter.
+- [x] 4. Bring families by cart, with temporary shelter, permanent housing or departure and skills that matter.
 
 ### Personal progression and trade
 - [ ] 5. Progress through camp, tent, enterable timber cabin, furnishing and homestead with garden and animals.
@@ -60,6 +60,11 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - Desktop `worker-motion` passed load, trestle, saw contact, hammer, pause and reduced-motion checks. `river-workshop` passed current recovery and foreign-build rejection, four bearings and the wheel under work, suspension and reduced motion. The old inland placement at (0,7) returned no river bank. The fixture now uses (4,10). Checked the barn's gate-centred geometry including the bound straw at −0.89 and the lower stake and foundation stages.
 
 ### 4 details
-- [ ] Verify paired arrival, capacity, temporary stays, refusal, expiry, housing, training, both planners and recovery.
-- [ ] Show the cart, luggage, two people and their choices in the square. Check role controls and all viewport classes.
-- [ ] Recheck growth, food security and solo independence.
+- [x] Verify paired arrival, capacity, temporary stays, refusal, expiry, housing, training, both planners and recovery.
+- [x] Show the cart, luggage, two people and their choices in the square. Check role controls and all viewport classes.
+- [x] Recheck growth, food security and solo independence.
+
+### 4 evidence · 27 December 2026
+- [3 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/327) at 7bc8005e. Verified the remote tree. The broad Mac run passed the workshop sequence and reached a separate public chest exchange assertion at frame 395. Investigate with personal storage.
+- The full Release suite and extended scenarios passed. Four-day cadence restores the existing growth check. Seven eight-day Normal runs under Marta reached 10–11 residents without accepting a pair automatically. All diners ate and checkpoints passed. Tested shortages, suspended housing, duplicate faces, decline, departure, shelter, training and shared accommodation under both planners and difficulties.
+- ProofMac `travelling-family` passed at 390×844, 844×390 and 1280×720 using the square in Village view. Local captures under `Builds/Hour-{width}-travelling-family` show FamilyCart, FamilyOffer, FamilyShelter and NewNeighbours. Decisions and close stay inside the square panel. The Village toolbar remains docked and no joystick appears in Village. Runa’s in-person visit and physical touch remain to check in combined acceptance.

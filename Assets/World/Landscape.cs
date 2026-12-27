@@ -543,12 +543,12 @@ namespace Hills
             }
         }
 
-        void Buildings()
+        void Buildings(bool reduced)
         {
             IndexTilledGround();
             bool changes=houses.Count!=town.Sites.Count || shells.Count!=town.Dismantling.Count;
             ShowDismantling();
-            ShowSquare();
+            ShowSquare(reduced);
             VisibleMotors=0;
             while (houses.Count>town.Sites.Count)
             {

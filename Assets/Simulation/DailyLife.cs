@@ -423,14 +423,15 @@ namespace Hills
         public const int PopulationLimit=32;
         public string VisitorName => InRoster(WaitingFace) ? ResidentName(WaitingFace) : "";
 
-        int NextNeighbour()
+        int NextNeighbour(int start=0)
         {
             long present=VisitorWaiting ? 1L<<WaitingFace : 0;
+            if(VisitingPair) present|=1L<<ApprenticeFace;
             foreach(var c in Children) present|=1L<<c.Face;
             foreach(var w in Workers) present |= 1L<<w.Face;
             for(int offset=0;offset<(Capacity+3);offset++)
             {
-                int face=(Worker.AstridFace+offset)%(Capacity+3);
+                int face=(Worker.AstridFace+start+offset)%(Capacity+3);
                 if(InRoster(face) && (present & (1L<<face))==0) return face;
             }
             return -1;
@@ -476,7 +477,7 @@ namespace Hills
             }
         }
 
-        public HouseholdOutlook Household(bool withGuest) => new HouseholdOutlook(this,withGuest ? 1 : 0);
+        public HouseholdOutlook Household(bool withGuest) => new HouseholdOutlook(this,withGuest ? (VisitingPair ? 2 : 1) : 0);
 
         public int PlannedBeds()
         {
@@ -490,7 +491,7 @@ namespace Hills
 
         // A guest at the square can join now. A new visitor checks the
         // remaining public stores at dawn, after today's residents eat.
-        public int VisitorLoafGap => VisitorWaiting ? MissingLoaves(Villagers+1) :
+        public int VisitorLoafGap => VisitorWaiting ? MissingLoaves(Villagers+PartySize) :
             SupperGap(Villagers+1,DayTick<SupperTick ? NextSupper() : default,1);
 
         public readonly struct GuestOrder
@@ -534,13 +535,15 @@ namespace Hills
             return index<0 ? null : new GuestOrder(this,index,best,gap);
         }
 
-        public string WelcomeIssue => Beds<=Villagers ? "Add beds" :
+        public string WelcomeIssue => VisitingPair ?
+            (SharedHome==null ? "Need two beds in one home" : VisitorLoafGap>0 ? $"Store food for {Villagers+2}" : "") :
+            Beds<=Villagers ? "Add beds" :
             MissingLoaves(Villagers+1)>0 ?
             $"Store food for {Villagers+1}" : "";
 
         public bool WelcomeVisitor(bool inPerson)
         {
-            if(!SquareOpen || !InRoster(WaitingFace) || Villagers>=Capacity ||
+            if(VisitingPair || !SquareOpen || !InRoster(WaitingFace) || Villagers>=Capacity ||
                 Workers.Exists(w=>w.Face==WaitingFace) || WelcomeIssue!="" ||
                 (inPerson && !AtSquare)) return false;
             JoinVillage(WaitingFace,atSquare:true);
@@ -549,7 +552,7 @@ namespace Hills
             return true;
         }
 
-        void JoinVillage(int face,MealRecord meals=default,bool atSquare=false)
+        Worker JoinVillage(int face,MealRecord meals=default,bool atSquare=false)
         {
             int index=Adults;
             var guest=new Worker { Name=ResidentName(face), Face=face, Meals=meals, X=atSquare ? SquareX : HomeX, Z=atSquare ? SquareZ : HomeZ };
@@ -560,6 +563,7 @@ namespace Hills
             int home=Sites.IndexOf(HomeOf(guest));
             if(home>=0 && DayTick<SupperTick && ChooseVisit(guest,home)) guest.Status="Moving into my cottage";
             else if(atSquare) guest.GoHome();
+            return guest;
         }
 
         public bool ValidSquare()
@@ -567,6 +571,8 @@ namespace Hills
             if(SquareOpen ? !SquareGround(SquareX,SquareZ,true) : SquareX!=0 || SquareZ!=0) return false;
             if(WaitingFace!=-1 && (!SquareOpen || !InRoster(WaitingFace))) return false;
             long claimed=VisitorWaiting ? 1L<<WaitingFace : 0;
+            if(!ValidPair()) return false;
+            if(VisitingPair) claimed|=1L<<ApprenticeFace;
             if(!ValidFamilies(ref claimed)) return false;
             int guests=0;
             foreach(var w in Workers)
@@ -868,7 +874,7 @@ namespace Hills
                 OpenDay();
                 Contract=ContractState.Open;
                 ReviewHomes();
-                if(SquareOpen && !VisitorWaiting && WelcomeIssue=="") WaitingFace=NextNeighbour();
+                SquareDawn();
                 FamilyDawn();
                 RenewWildSeeds();
                 foreach (Worker w in Workers)

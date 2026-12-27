@@ -189,6 +189,7 @@ namespace Hills
         public int WorkTicks(Gear trade,int ticks)
         {
             if(Gear==trade && Fitted==Fitting.Brass) ticks=GripTicks(ticks);
+            if(Carpenter && trade==Gear.Hammer) return ticks-ticks/5;
             return Practice[(int)trade] == Trained ? ticks-ticks/10 : ticks;
         }
         static int GripTicks(int ticks) => (ticks*4+2)/5;

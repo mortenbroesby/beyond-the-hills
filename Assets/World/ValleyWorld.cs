@@ -147,7 +147,7 @@ namespace Hills
             BeginGardenSample();
             Gardens(delta,reduced);
             BeginBuildingSample();
-            Buildings();
+            Buildings(reduced);
             EndBuildingSample();
             RefreshPoles();
             if(town.SoloJourney)

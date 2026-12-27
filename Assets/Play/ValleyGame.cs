@@ -634,6 +634,7 @@ namespace Hills
                 if(input.Trading!=null) neighbour=Max(0,town.Workers.IndexOf(input.Trading));
                 if(town.DepartureDay==town.Day) Notice(town.LastDeparture+". Belongings returned.");
                 else if(town.FamilyDay==town.Day) Notice(town.FamilyNews);
+                else if(town.VisitingPair) Notice(town.VisitorName+" and "+town.ApprenticeName+" are at the square");
                 else if(town.VisitorWaiting) Notice(town.VisitorName+" is waiting in the village square");
             }
             if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);
