@@ -182,7 +182,8 @@ namespace Hills
             if(settings && !playing) height=scenarios ? (CompactChoices ? 326 : 408) : columns ? 274 : 440;
             if(room) height=396;
             if(settings) height+=52;
-            if(settings && cameraSettings) height+=54;
+            const int rotationGap=8;
+            if(settings && cameraSettings) height+=54+rotationGap;
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+(settings && !playing ? 18 : 70)));
             dialogSettings.scale=unit;
@@ -200,10 +201,11 @@ namespace Hills
             body.style.left=(hudOrigin.x+W*scale/2)/unit-width/2;
             body.style.top=(hudOrigin.y+H*scale/2)/unit-height/2;
             string heading=panel switch {
-                Panel.Scenarios=>"Scenarios", Panel.Settings=>"Settings", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
+                Panel.Scenarios=>"Scenarios", Panel.Settings=>"SETTINGS", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
                 Panel.Remove=>town.Sites[site].Complete ? "Demolish building" : "Cancel build", _=>"Quit"
             };
-            var title=Caption(body,heading,settings ? 29 : narrow ? 21 : 25,"heading");
+            var title=Caption(body,heading,panel==Panel.Settings ? 20 : scenarios ? 29 : narrow ? 21 : 25,"heading");
+            if(panel==Panel.Settings) title.style.top=10;
             if(settings) Caption(body,VersionLabel,14,"version");
             else title.style.top=17;
             var close=Face(body,"Close",Back);
@@ -221,7 +223,7 @@ namespace Hills
             }
             else Caption(close,"×",24);
             if(settings && scenarios) ScenarioContent(body);
-            else if(settings) SettingsContent(body,columns);
+            else if(settings) SettingsContent(body,columns,rotationGap);
             else ConfirmationContent(body);
         }
 
@@ -277,7 +279,7 @@ namespace Hills
             ReturnAction(Part(body,"footer"),"Back to settings");
         }
 
-        void SettingsContent(VisualElement body,bool columns)
+        void SettingsContent(VisualElement body,bool columns,int rotationGap)
         {
             var layout=Part(body,columns?"columns":"stack");
             var options=columns ? Part(layout,"column") : layout;
@@ -294,8 +296,9 @@ namespace Hills
             if(cameraSettings)
             {
                 var turns=Part(options,"pair");
-                DialogAction(turns,"Rotate left",()=>RotateFromSettings(-1),size:16);
-                DialogAction(turns,"Rotate right",()=>RotateFromSettings(1),size:16);
+                turns.style.marginTop=rotationGap;
+                DialogAction(turns,"Rotate left",()=>RotateFromSettings(-1),size:16).AddToClassList("tertiary");
+                DialogAction(turns,"Rotate right",()=>RotateFromSettings(1),size:16).AddToClassList("tertiary");
             }
             if(settingsOrigin==Panel.Room)
             {
@@ -311,8 +314,8 @@ namespace Hills
                 DialogAction(buttons,temporary ? "Checkpoint" : "Save now",()=> { if(Save()) Notice(temporary ? "Trial checkpoint" : "Valley saved"); });
                 if(columns) buttons.AddToClassList("saves");
                 restoreButton=DialogAction(buttons,temporary ? "Retry" : "Restore save",()=> { if(saved!=null) StartValley(saved); });
-                DialogAction(saves,temporary ? "Exit trial" : "Save and return to title",ReturnToTitle);
-                if(town.StressTest) DialogAction(saves,"Restart 32-resident test",()=>ConfirmFrom(Panel.StartOver));
+                DialogAction(saves,temporary ? "Exit trial" : "Save and return to title",ReturnToTitle).AddToClassList("tertiary");
+                if(town.StressTest) DialogAction(saves,"Restart 32-resident test",()=>ConfirmFrom(Panel.StartOver)).AddToClassList("tertiary");
             }
             if(!playing) DialogAction(audio,"Scenarios",()=>Open(Panel.Scenarios)).AddToClassList("tertiary");
             var footer=Part(body,"footer");
