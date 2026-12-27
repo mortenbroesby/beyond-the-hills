@@ -12,3 +12,5 @@ Checked 120 subdivisions plus the endpoint with node check.mjs. Largest ankle er
 Reviewed front, profile, back, faces, elevated view and sampled frames of the 60-frame silent walk. Widened the mantle at the shoulders, cleared the backswing using the actual elbow position and replaced the segmented braid. Look for overlap at the bracer, collar and hairline during further work. The faces still need expression and blink controls. Weight transfer and the cape are easiest to judge in motion. This does not establish collision-free sleeves, actual boot contact, tool grip or Unity cost. Current assets, package settings, saves and builds are unchanged.
 
 Owner review pending. No merge or production rollout authorized.
+
+- [ ] 5. Check staggered blinks and changing expression on all three original head fits.

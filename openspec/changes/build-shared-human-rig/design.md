@@ -13,3 +13,4 @@ Retarget upper body motion from the editable Runa master. Drive the feet with th
 ## Risks / Trade-offs
 
 A viewer cannot establish Unity performance or all collisions. Review contact and garment fit before converting. An owner choice precedes production art and explicit approval precedes any merge.
+Use separate core facial targets and an independent clock for blink and expression. Check a close motion loop for eye exposure and mouth distortion.

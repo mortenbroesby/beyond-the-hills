@@ -15,3 +15,4 @@ Build a separate moving three-person candidate with an anatomical head source, a
 ## Impact
 
 Offline tooling and review evidence only. No package, gameplay or save changes.
+Include a close animated face comparison to check natural attention.
