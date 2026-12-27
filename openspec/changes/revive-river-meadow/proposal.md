@@ -39,3 +39,6 @@ Runa should be able to follow a lead, enter a cabin and dare the troll cave befo
 
 ## Seven early places
 Handcraft three new landmarks and expand the established cache, cabin and rune. Keep the unguarded approach to the existing troll vault. Let players bring something useful back from a walk regardless of who plans the village.
+
+### The third morning
+Give Runa a reason to return from a trip. A travelling merchant brings limited goods to the square, or the trading post before there is a square. Let the player inspect the offer and decide whether the journey and barter are worthwhile.

@@ -142,3 +142,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Solo wilderness routes](https://github.com/mortenbroesby/beyond-the-hills/pull/336) merged at e52284c4. Remote tree matched the reviewed head.
 - Decisions 08, 16 and 27. After incorporating #337, dotnet run --project Tests -c Release passed, including 168 legs across four seeds, both difficulties and solo and both planners. Longest leg 9.4 seconds. Checked full pack, no duplicate pickup, surveyor priority, two oatcakes with apples, stronger fishing margin, fog and checkpoint recovery. Rare trout remains with item 9.
 - ProofMac seven-places passed at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-seven-places/Visit* for the seven destinations, Liv, Seedling, Fly, TrailReturn and TrailOrchard. Fixed a portrait overlap above the room actions and made the journey exit the cabin through Outside. Tested the orchard in all four bearings. Replayed solo-trails and chest-scale at 390×844. Mobile input simulated on Mac.
+
+### 8 details
+- [ ] 8.1 Implement rotating personal barter, persistence, cabin kits and refusal checks.
+- [ ] 8.2 Show the cart, ring the bell, add journal navigation and inspect the packaged journey in both openings and three viewports.
