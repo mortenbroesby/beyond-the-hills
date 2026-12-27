@@ -1,0 +1,12 @@
+## ADDED Requirements
+
+### Requirement: Isolated Mac verification configuration
+The Mac proof build SHALL run the existing packaged checks without changing the ordinary player.
+
+#### Scenario: Explicit profile build
+- **WHEN** a developer builds the Mac proof configuration
+- **THEN** the player opens Valley and runs the recovery journey using isolated saves
+
+#### Scenario: Ordinary player after verification
+- **WHEN** the developer subsequently builds the ordinary Mac player
+- **THEN** it retains its version and application identifier and excludes proof and profiling entry points
