@@ -475,9 +475,7 @@ namespace Hills
                 s.HutFace=s.HarvestFace=-1;
                 s.BatchOrdered=false;
                 RoomBuilder(s)?.GoHome();
-                RecallFurniture(s);
-                foreach (Worker w in Workers)
-                    if (w.SiteIndex == site || Fetching(w,s)) w.GoHome();
+                RecallSiteWork(site,removing:false);
                 s.Status = "Suspended";
             }
             else s.Status = "Resuming";
@@ -496,6 +494,19 @@ namespace Hills
             return true;
         }
 
+        void RecallSiteWork(int index,bool removing)
+        {
+            var site=Sites[index];
+            foreach(var worker in Workers)
+            {
+                // A pickup can be bound to this site even when its destination is elsewhere.
+                if(worker.SiteIndex==index || Fetching(worker,site) || ForHouse(worker,site))
+                    worker.GoHome();
+                else if(removing && worker.SiteIndex>index)
+                    worker.SiteIndex--;
+            }
+        }
+
         void RemoveSite(int site)
         {
             Site s = Sites[site];
@@ -503,12 +514,7 @@ namespace Hills
             if(HelpingVillage && Workers[Player].SiteIndex==site) ResumeRuna();
             CancelPiece(s);
             BeginDismantling(s);
-            RecallFurniture(s);
-            foreach (Worker w in Workers)
-            {
-                if (w.SiteIndex == site || Fetching(w,s)) w.GoHome();
-                else if (w.SiteIndex > site) w.SiteIndex--;
-            }
+            RecallSiteWork(site,removing:true);
             StageSalvage(s);
             Sites.RemoveAt(site);
             if(s.IsHome && s.Complete) FillHomes();
