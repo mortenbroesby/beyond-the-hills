@@ -45,7 +45,7 @@ async function check(){
     }
     const choice=()=>read("localStorage.getItem('valley-music:'+location.pathname)")
     const tap=async()=>{
-      await page.touchscreen.tap(195,774)
+      await page.touchscreen.tap(358,32)
       await page.waitForTimeout(900)
     }
     await ready('blocked')
@@ -72,7 +72,7 @@ async function check(){
     await page.waitForTimeout(900)
     await page.touchscreen.tap(195,610)
     await page.waitForTimeout(900)
-    await page.touchscreen.tap(195,408)
+    await page.touchscreen.tap(195,420)
     async function opener(){
       await page.waitForFunction(()=>scores.some(([seconds])=>seconds<68))
       await page.waitForTimeout(3000)

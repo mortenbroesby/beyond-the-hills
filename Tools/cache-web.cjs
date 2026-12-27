@@ -52,11 +52,14 @@ async function checkMusic(base,policy){
     }
     await page.waitForFunction(()=>document.querySelector('audio').currentTime>.15)
     assert.equal(await page.locator('output nav').count(),0)
-    assert.equal(await control.innerText(),'Mute music')
+    assert.equal(await control.getAttribute('aria-label'),'Mute music')
     assert(await page.locator('audio').evaluate(a=>!a.paused))
     for(const [width,height] of [[390,844],[844,390],[1280,720]]){
       await page.setViewportSize({width,height})
-      assert(await control.evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight))
+      assert(await control.evaluate(b=>{
+        const r=b.getBoundingClientRect()
+        return r.width>=44 && r.height>=44 && r.top>=0 && r.top<24 && r.right<=innerWidth && r.right>innerWidth-24
+      }))
       if(process.env.MUSIC_CAPTURES) await page.screenshot({path:process.env.MUSIC_CAPTURES+'/'+width+'.png'})
     }
     await control.click()

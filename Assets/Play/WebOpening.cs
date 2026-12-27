@@ -18,6 +18,7 @@ namespace Hills
         [DllImport("__Internal")] static extern int ValleyFadeMusic(float level);
         [DllImport("__Internal")] static extern void ValleyRememberMusic(int enabled);
         [DllImport("__Internal")] static extern int ValleyNeedsGesture();
+        [DllImport("__Internal")] static extern float ValleyCanvasWidth();
         bool awaitingOpening=true, browserTheme, needsMusicGesture;
 
         bool WaitForOpening()

@@ -28,6 +28,9 @@ mergeInto(LibraryManager.library, {
         stringToUTF8(path, ptr, size);
         return ptr;
     },
+    ValleyCanvasWidth: function() {
+        return Module['canvas'].clientWidth;
+    },
     ValleyInset: function(side) {
         var insets = Module['canvas']['valleyInsets'];
         return insets ? insets[side] : 0;
