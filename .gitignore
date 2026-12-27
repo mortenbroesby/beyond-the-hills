@@ -19,3 +19,5 @@ obj/
 .DS_Store
 /ProjectSettings/PackageManager.policy
 /ProjectSettings/PackageManagerSettings.asset
+/Tools/WebCache/node_modules/
+/Tools/valley-cache.js

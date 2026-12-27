@@ -97,6 +97,9 @@ jobs:
         run: |
           docker rm -f editor
           df -BM /
+      - name: Bundle local Workbox runtime
+        working-directory: Tools/WebCache
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
       - name: Package clean export
         run: |
           cp -R game/Builds Builds
