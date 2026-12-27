@@ -1,0 +1,3 @@
+- [ ] 1. Compare both bakery bonuses to controls, including interrupted hauling and checkpoint validation.
+- [ ] 2. Compare growing settlements with real deliveries and multiple builders.
+- [ ] 3. Record measured outcomes, uncertainties and adoption risks.
