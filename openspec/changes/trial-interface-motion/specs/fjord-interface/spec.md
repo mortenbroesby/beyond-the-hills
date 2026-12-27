@@ -11,3 +11,6 @@ The game SHALL offer brief visual feedback for title and setup, journal and ches
 #### Scenario: Reduced motion
 - **WHEN** Reduce motion is on
 - **THEN** controls, panel artwork and lid go directly to their final states without animated travel
+#### Scenario: First daylight view
+- **WHEN** the menu first appears with normal motion
+- **THEN** the daylight scene briefly shows before the menu choices fade in together, independently of the title artwork, and returning from setup skips the wait
