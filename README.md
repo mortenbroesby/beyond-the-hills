@@ -908,7 +908,7 @@ See [Tune village production](Economy/README.md) to edit building costs, pack si
 
 ### Live Editor with Unity CLI
 
-Use [Unity CLI](https://docs.unity.com/en-us/unity-cli/replace-mcp-server-unity-cli) for live Mac Editor work. Install Unity 6000.3.31f1 in the system or user Applications/Unity/Hub/Editor directory. Use a licensed Editor, Python 3, curl and `unity` on PATH (verified with CLI 1.0.1). Start the launcher from your worktree and leave it running until you close the Editor.
+Use [Unity CLI](https://docs.unity.com/en-us/unity-cli/replace-mcp-server-unity-cli) for live Mac Editor work. Install Unity 6000.3.31f1 in the system or user Applications/Unity/Hub/Editor directory. Sign in to Unity Hub for registry downloads. Use a licensed Editor, Python 3 and `unity` on PATH (verified with CLI 1.0.1). Start the launcher from your worktree and leave it running until you close the Editor.
 
 ```sh
 python3 Tools/unity_editor.py
@@ -929,11 +929,11 @@ unity command scene get_hierarchy
 unity command capture game_view -- --source screen --output-path Screenshots/title.png
 ```
 
-The [launcher](Tools/unity_editor.py) opens `Assets/Valley.unity` in a fresh `Builds/HillsCLI-*/Game` copy of Assets, Packages and ProjectSettings, including local edits. It checks Unity's Pipeline 1.2.0 archive against a pinned SHA-256 and uses a unique product name for preferences. Only the copy gets Pipeline. Each launch needs network access. The first import can take several minutes.
+The [launcher](Tools/unity_editor.py) opens `Assets/Valley.unity` in a fresh `Builds/HillsCLI-*/Game` copy of Assets, Packages and ProjectSettings, including local edits. Unity resolves Pipeline 1.2.0 from the [project manifest](Packages/manifest.json) and [lockfile](Packages/packages-lock.json). The copy uses a unique product name for preferences. The launcher starts the installed Editor with the Mac audio wrapper, waits for Unity CLI readiness and opens the scene. The first import needs network access and can take several minutes. Leave both Pipeline runtime options off for players.
 
 Keep the path bound for every command. Edit sources in the worktree and relaunch to pick up changes. Copy back any intentional Editor authoring separately. The [game](Assets/Play/ValleyGame.cs) starts in Play Mode. Check the actual PNG under `$UNITY_PROJECT_PATH/Screenshots` since a capture can reuse an earlier frame. [Issue #301](https://github.com/mortenbroesby/beyond-the-hills/issues/301#issuecomment-8110787945) shows how to submit the live Runa controls.
 
-Finish in the same shell. Replace 1 with the cursor from your initial console status. If setup failed, use the absolute path printed on stderr to inspect only your own Editor.
+Finish in the same shell. Replace 1 with the cursor from your initial console status. If setup fails, check Hub sign-in and the Editor log for package errors. The launcher stops its own Editor on readiness or scene failure.
 
 ```sh
 unity command editor.playmode stop

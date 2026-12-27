@@ -1,11 +1,6 @@
 name: Build WebGL
 on:
   workflow_dispatch:
-    inputs:
-      verify_pipeline:
-        description: Verify the reviewed Unity Pipeline 1.2.0 candidate without publishing
-        type: boolean
-        default: false
   workflow_call:
     secrets:
       UNITY_EMAIL:
@@ -43,15 +38,6 @@ jobs:
           # Overlap the image download with restoring Library. Docker run can
           # fetch a missing image if the background pull fails.
           (docker pull "$IMAGE" || echo "Retrying pull at editor startup"; touch "$RUNNER_TEMP/editor-ready") >"$RUNNER_TEMP/pull.log" 2>&1 &
-      - name: Prepare reviewed Pipeline candidate
-        if: github.event_name == 'workflow_dispatch' && inputs.verify_pipeline
-        run: |
-          git apply --directory=game Tools/pipeline-candidate.patch
-          cat > "$RUNNER_TEMP/pipeline.sha256" <<'SUMS'
-          3883356d652611191e702c7eaa6a01b24456f052b9351c5e60c7d568a7045d97  game/Packages/manifest.json
-          fe15ce949fabd29f1e119882b428824bae7c8e04da7f8fc8a9f8a76485b1bd07  game/Packages/packages-lock.json
-          SUMS
-          sha256sum --check "$RUNNER_TEMP/pipeline.sha256"
       - name: Restore compatible Unity imports and incremental WebGL files
         if: github.event_name == 'push'
         id: library
@@ -98,11 +84,6 @@ jobs:
             /opt/unity/Editor/Unity -batchmode -nographics -quit -projectPath /game -buildTarget WebGL -executeMethod ValleyBuild.Web -logFile /tmp/export.log
             grep "Built Builds/Web" /tmp/export.log
           '
-      - name: Check Pipeline resolution and lock stability
-        if: github.event_name == 'workflow_dispatch' && inputs.verify_pipeline
-        run: |
-          sha256sum --check "$RUNNER_TEMP/pipeline.sha256"
-          docker exec editor grep -F 'com.unity.pipeline@1.2.0 (location:' /tmp/export.log
       - name: Return disposable runner seat
         if: always() && steps.activate.outcome == 'success'
         env:

@@ -3,8 +3,9 @@
 - [x] 1. Check isolation, dependency rejection and failed launch behavior with offline tests.
 - [x] 2. Add the CLI launcher and make it the documented default for live Editor work.
 - [x] 3. Verify a fresh launch, frame progression, Runa entry, captures, console and shutdown. Confirm source inputs and packaged checks stay intact.
+- [x] 4. Use the same registry package files as the player build. See [migration evidence](../migrate-pipeline-to-project/tasks.md).
 
-## Verification
+## Original adoption verification
 
 - On 1bf40838 with the launcher changes, `python3 -B Tools/test_unity_editor.py` passed four offline cases. The production and OpenSpec tool suites passed 4 and 9 cases. Valley and production generation checks passed.
 - A clean snapshot on macOS loaded Pipeline 1.2.0 from the verified archive with CLI 1.0.1 and Unity 6000.3.31f1. The source manifest, lock, scene and settings were unchanged. The managed terminal ended the Editor after the first launch returned. Holding the launch session open with the project lock fixed that lifecycle, and a second shell could drive it.
