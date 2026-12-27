@@ -367,8 +367,9 @@ namespace Hills
                 FieldResult(GrainReceipt);
         }
 
-        void HarvestShortcuts()
+        void HarvestShortcuts(out string activity)
         {
+            activity=null;
             if(paused) return;
             var worker=town.Workers[town.Controlled];
             float x=W-244,y=WalkingRow-102;
@@ -419,14 +420,12 @@ namespace Hills
             if(worker.Task!=Work.Manual || town.HasTarget)
             {
                 if(town.Tool==PlotKind.Walk && worker.Task==Work.Manual) return;
-                Card(x,y+34,232,58);
-                string task=worker.PersonalGrain ? "Taking grain to the hall" :
+                activity=worker.PersonalGrain ? "Taking grain to the hall" :
                     town.HasTarget ? town.Tool switch {
                         PlotKind.Plant=>"Walking to the soil", PlotKind.Gather=>"Walking to the seeds",
                         PlotKind.Harvest=>town.PackHarvest ? "Picking for the pack" : "Picking for the hall",
                         _=>worker.Status
                     } : worker.Status;
-                Label(x+6,y+39,220,48,task,16,true,Cream);
                 return;
             }
             for(int i=0;i<Town.LeadCount;i++)

@@ -1487,6 +1487,13 @@ namespace Hills
                 Advance(.12f);
                 world.Focus(runa.X,runa.Z);
                 world.Size=zoom=1.05f;
+                if(step==6)
+                    for(int i=0;i<QuickCount;i++)
+                        if(runa.Slots[i].Empty) runa.Slots[i]=new PackSlot {Good=Good.Log,Count=1};
+                RefreshScreen();
+                var bar=zones.Find(r=>Mathf.Abs(r.yMax-(H-7))<.01f && r.x==QuickStart()-5);
+                if(bar.height<104 || bar.Overlaps(new Rect(StickCentre.x-61,StickCentre.y-61,122,122)))
+                    throw new Exception("Activity must share the quick bar and clear the stick "+bar);
                 Shot("Trout"+step);
             }
             if(step==7)

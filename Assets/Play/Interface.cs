@@ -265,7 +265,12 @@ namespace Hills
         {
             if(debug) Label(12,120,360,40,$"{1/Max(.001f,Time.unscaledDeltaTime):0} fps    {age:0}s    {town.Sites.Count} sites    {world.Size:0.0} zoom",17,true,Cream);
             if(panel!=Panel.Map) return;
-            if(town.SoloJourney) { JourneyHud(); return; }
+            if(town.SoloJourney)
+            {
+                JourneyHud();
+                if(WalkingMode) WalkControls();
+                return;
+            }
             if(town.OpenMeadow)
             {
                 TrailHeader();
@@ -350,7 +355,7 @@ namespace Hills
             get
             {
 #if VALLEY_PROOF
-                return proof && (scenario is "quick-village" or "place-hall" or "meadow" or "dock" or "boulders" or "reeling" or "village-help" or "scenarios" or "friends" or "targets" or "troll-cave" or "energy") && Screen.width<=900 && Screen.height<=900;
+                return proof && (scenario is "quick-village" or "place-hall" or "meadow" or "dock" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "targets" or "troll-cave" or "energy") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
 #endif
