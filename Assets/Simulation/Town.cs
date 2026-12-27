@@ -524,7 +524,7 @@ namespace Hills
             MapRevision++;
         }
 
-        public TickChanges Tick(float seconds,float steerX=0,float steerZ=0)
+        public TickChanges Tick(float seconds,float steerX=0,float steerZ=0,bool busy=false)
         {
             var batch = new SimulationClock(Fraction, seconds);
             Fraction = batch.Fraction;
@@ -544,6 +544,7 @@ namespace Hills
             }
             for (int step=0; step<batch.Steps; step++)
             {
+                if(FoundedVillage && GuidingHero && (steerX!=0 || steerZ!=0)) ResumeRuna();
                 if(Cave.Active) StepCave(caveX,caveZ);
                 DailyLife();
                 AdvancePickup();
@@ -568,7 +569,11 @@ namespace Hills
                 SpaceWorkers(false);
                 if (!Recipe && Available(Good.Bread) >= 4) Recipe = true;
                 if(!SoloJourney) ScheduleWork();
-                if(FoundedVillage) MeetNeighbours();
+                if(FoundedVillage)
+                {
+                    MeetNeighbours();
+                    IdleHelp(GuidingHero && (busy || steerX!=0 || steerZ!=0));
+                }
                 else if(SettlersComing) StepInvitation();
             }
             // Match the endpoints of the whole advance, even at accelerated speeds.

@@ -85,6 +85,7 @@ namespace Hills
         public bool TakeControl(int index)
         {
             if (index < 0 || index >= Workers.Count || (Adventurer>=0 && index!=Adventurer)) return false;
+            if(FoundedVillage) ResumeRuna();
             if (Controlled == index) return true;
             if(OpenMeadow) ResumeControlOfCare(Workers[index]);
             ReleaseControl();
@@ -109,6 +110,7 @@ namespace Hills
         {
             if (Controlled < 0) return;
             Worker w = Workers[Controlled];
+            if(FoundedVillage) ResumeRuna();
             KitchenTicks=0;
             ReelTicks=ReelAttempt=0;
             if (w.Task == Work.Manual || w.Task==Work.Fishing)

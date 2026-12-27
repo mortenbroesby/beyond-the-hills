@@ -44,6 +44,7 @@ namespace Hills
                 changes.HallOrdered |= FoundHall();
                 return;
             }
+            if(GrowCommunity()) return;
             var order = NextOrder();
             if (order.Ready && Place(order.Project,order.X,order.Z,StewardFacing(order.Project,order.X,order.Z)))
             {
@@ -84,6 +85,13 @@ namespace Hills
             for(Kind k=Kind.Woodcutter;k<=Kind.Cottage;k++)
                 if(RebuildAfter[(int)k]>VillageTime) delayed|=1<<(int)k;
             var choice = planner.Choose(Sites, Beds, CanExpand ? Math.Max(Villagers,BedGoal) : Villagers, Day,delayed);
+            if(DelegateGrowth && SquareOpen && choice.Site<0 && !Sites.Exists(s=>s.Suspended || !s.Complete))
+            {
+                if(CanExpand && Beds<=Villagers && RebuildAfter[(int)Kind.Cottage]<=VillageTime)
+                    choice=planner.Propose(Kind.Cottage,"Room for neighbours");
+                else if(Adults>=3 && !Sites.Exists(s=>s.Kind==Kind.Forager) && RebuildAfter[(int)Kind.Forager]<=VillageTime)
+                    choice=planner.Propose(Kind.Forager,"Berries for supper");
+            }
             if (choice.Site >= 0)
             {
                 var site = Sites[choice.Site];
@@ -247,7 +255,7 @@ namespace Hills
             return false;
         }
 
-        (Kind Project, int Site, bool Ready, string Detail) Propose(Kind kind, string purpose)
+        internal (Kind Project, int Site, bool Ready, string Detail) Propose(Kind kind, string purpose)
         {
             var bill=new BuildingCost(kind);
             if(!supply.CanSpendPlank(kind,bill.Planks))

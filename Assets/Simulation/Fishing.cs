@@ -63,7 +63,7 @@ namespace Hills
         // One attempt per sweep. The ordinary catch clock continues even on a miss.
         public const int ReelPass=32, ReelMargin=5;
         public int ReelTicks,ReelAttempt;
-        public bool PersonalCast => GuidingHero && !Independent && Workers[Controlled].Task==Work.Fishing &&
+        public bool PersonalCast => GuidingHero && !HelpingVillage && !Independent && Workers[Controlled].Task==Work.Fishing &&
             Workers[Controlled].SiteIndex==-1;
         public bool Reeling => PersonalCast && ReelTicks>0;
         public int FloatPosition => ReelTicks/ReelPass%2==0 ? ReelTicks%ReelPass : ReelPass-ReelTicks%ReelPass;
@@ -107,6 +107,7 @@ namespace Hills
             var w=Workers[Controlled];
             Independent=false;
             ReelTicks=ReelAttempt=0;
+            HelpingVillage=false;
             w.Timer=0;
             BeginManual(w);
             return true;
@@ -143,11 +144,12 @@ namespace Hills
         void Cast(Worker w)
         {
             if(!Walk(w,w.PickupX,w.PickupZ)) return;
-            bool personal=w.SiteIndex==-1 && w.Adventurer;
+            bool personal=w.SiteIndex==-1 && w.Adventurer && !HelpingVillage;
             if(personal && ++ReelTicks%ReelPass==0) ReelAttempt=0;
             if(w.Timer%20==0) w.Status=$"Fishing · {SimulationClock.NormalSeconds(w.Timer)}s";
             if(--w.Timer>0) return;
             if(personal) ReelTicks=ReelAttempt=0;
+            if(w.Adventurer) HelpingVillage=false;
             w.FishingSkill=Math.Min(Worker.Trained,w.FishingSkill+1);
             if(SoloJourney)
             {
