@@ -41,3 +41,9 @@ River Meadow SHALL present new letters without requiring an activity or interrup
 - **WHEN** the player chooses a tab or scrolls a full page
 - **THEN** the five illustrated tabs and return controls stay reachable, a drag never opens a letter and the selected tab shows current information
 - **AND** the lamp retains access to personal activities and viewing fish, stone or market information never commits the player
+
+#### Scenario: Solid bound journal
+- **WHEN** the player opens Letters and switches tabs over contrasting scenery at phone and desktop sizes
+- **THEN** the title has a quiet midnight ground and the parchment has no internal slice seams
+- **AND** the world cannot show through selected or unselected tabs and each stays visually connected to the book
+- **AND** the journal is opaque even while opening with motion enabled

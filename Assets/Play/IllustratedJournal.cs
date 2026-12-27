@@ -25,26 +25,19 @@ namespace Hills
                 new Rect(index%4*cell,index/4*cell,cell,cell));
         }
 
-        // Slice the corners of the parchment and leather independently of their destination size.
-        void BookSurface(Rect bounds,bool paper)
+        static readonly Color Binding=new Color32(11,35,48,255);
+        static readonly Color JournalBrass=new Color32(219,164,76,255);
+        static readonly Color Vellum=new Color32(247,227,191,255);
+
+        void JournalPaper(Rect paper)
         {
-            float unit=journalArt.width/1254f;
-            float left=paper ? 30 : 339;
-            float side=paper ? 265 : 266;
-            const float edge=48,corner=15;
-            for(int j=0;j<3;j++)
-            for(int i=0;i<3;i++)
-            {
-                float x=i==0 ? bounds.x : i==1 ? bounds.x+corner : bounds.xMax-corner;
-                float y=j==0 ? bounds.y : j==1 ? bounds.y+corner : bounds.yMax-corner;
-                float u=left+(i==0 ? 0 : i==1 ? edge : side-edge);
-                float v=961+(j==0 ? 0 : j==1 ? edge : 258-edge);
-                // Overlap inner edges to hide hairline gaps at fractional UI scales.
-                if(i==1) x--;
-                if(j==1) y--;
-                Sprite(new Rect(x,y,i==1 ? bounds.width-2*corner+2 : corner,j==1 ? bounds.height-2*corner+2 : corner),
-                    journalArt,new Rect(u*unit,v*unit,(i==1 ? side-edge*2 : edge)*unit,(j==1 ? 258-edge*2 : edge)*unit));
-            }
+            Outline(paper,new Color32(201,150,87,255),JournalBrass,15,2);
+            var sheet=new Rect(paper.x+3,paper.y+3,paper.width-6,paper.height-6);
+            Outline(sheet,Vellum,new Color32(157,103,49,255),12);
+            // One continuous wash from the interior of the paper tile, clear of its painted rim.
+            float cell=journalArt.width/4f;
+            Sprite(new Rect(sheet.x+4,sheet.y+4,sheet.width-8,sheet.height-8),journalArt,
+                new Rect(.20f*cell,3.20f*cell,.62f*cell,.60f*cell),new Color(1,1,1,.36f));
         }
 
         static readonly InnPage[] BookTabs={InnPage.Journal,InnPage.Requests,InnPage.Angling,InnPage.StoneBook,InnPage.Market};
@@ -58,7 +51,7 @@ namespace Hills
             float width=Min(W-18,448),height=Min(H-20,Max(510,194+available*LetterHeight));
             float x=(W-width)/2,y=(H-height)/2;
             var frame=new Rect(x,y,width-40,height);
-            BookSurface(frame,false);
+            Outline(frame,Binding,JournalBrass,24,2);
             var paper=new Rect(x+12,y+108,frame.width-24,height-176);
             int selected=LetterFolder ? 0 : System.Array.IndexOf(BookTabs,innPage);
             float stride=Min(79,paper.height/5);
@@ -67,8 +60,10 @@ namespace Hills
                 float cy=paper.center.y+(i-2)*stride;
                 var tab=new Rect(paper.xMax-4,cy-stride/2+1,56,stride-2);
                 bool active=i==selected;
-                if(active) BookSurface(tab,true);
-                else
+                // Extend each opaque tab under the page so its root never exposes the world.
+                var leaf=new Rect(tab.x-10,tab.y+3,tab.width+10,tab.height-6);
+                Outline(leaf,active ? Vellum : Binding,active ? JournalBrass : new Color32(162,122,68,255),15,1);
+                if(!active)
                 {
                     float cell=journalArt.width/4f;
                     Sprite(new Rect(tab.x-4,tab.y-4,tab.width+7,tab.height+8),journalArt,new Rect(2*cell,3*cell,cell,cell));
@@ -83,6 +78,10 @@ namespace Hills
                 }
             }
             BookIcon(5,x+54,y+49,88);
+            float dateCenter=x+96+(frame.width-110)/2;
+            float rule=Min(41,(frame.width-210)/2);
+            Box(new Rect(dateCenter-48-rule,y+61,rule,1),JournalBrass,0);
+            Box(new Rect(dateCenter+48,y+61,rule,1),JournalBrass,0);
             Label(x+96,y+14,frame.width-110,35,"Runa’s journal",26,true,Cream);
             Label(x+96,y+49,frame.width-110,23,$"{town.CurrentSeason} {town.SeasonDay}",17,true,Cream,titleFont);
             string heading=innPage switch
@@ -97,7 +96,7 @@ namespace Hills
                 BookIcon(15,cx,y+88,31);
                 Label(cx-13,y+74,26,28,town.UnreadLetters.ToString(),17,true,Pen,titleFont);
             }
-            BookSurface(paper,true);
+            JournalPaper(paper);
             float foot=frame.yMax-56;
             if(innPage==InnPage.Journal)
             {

@@ -1043,7 +1043,10 @@ namespace Hills
                     if(panel!=Panel.Lantern || innPage!=InnPage.Journal)
                         throw new Exception("Reopen journal");
                     break;
-                case 25: Shot("JournalOpening"); break;
+                case 25:
+                    if(panelArt.resolvedStyle.opacity<.999f) throw new Exception("Journal fading over scenery");
+                    Shot("JournalOpening");
+                    break;
                 case 44: Shot("Journal"); break;
                 case 45:
                     GuestAction("Back");

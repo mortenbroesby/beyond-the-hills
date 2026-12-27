@@ -15,3 +15,7 @@ Keep role, Map, journal and Settings in that order. Swap only the two 44-unit ta
 Follow decisions 04 and 27. Use original artwork from the selected concept for the book, five portraits, wax seal and five tabs. Keep the date, sender names, subjects, unread count and actions live. Open on all letters with unread first. Retain Unread and Archive filters. Reserve fixed tabs for Letters, River lamp (requests, Runa’s day and rumours), Fish log, Last Stone and Market days. Keep personal decisions behind the existing role and location checks. Inspecting Last Stone must not read or accept a letter. Preserve the existing direct map routes to the inn and cart.
 
 Size the parchment to the available safe area. Reuse the game's list gestures for touch and wheel scrolling when needed. Preserve the tab strip, count and return controls while scrolling and make drags distinct from taps. Keep the book, parchment and portraits legible in portrait and short landscape.
+
+Use continuous opaque backing for the cover, sheet and side tabs under the illustrations. Avoid stretching sliced borders over the title and page. Preserve decision 27 controls and all existing navigation.
+
+Keep the journal opaque from its first frame. Retain the short translation and reduced motion preference without changing other panels.
