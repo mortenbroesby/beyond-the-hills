@@ -333,7 +333,7 @@ namespace Hills
         {
             var local=ReadGrid(x,z);
             int gap=local.Demand-local.Renewable;
-            float hours=gap<=0 ? 0 : ReserveHours(PowerGrid().GroupAt(x,z),gap,local.ProtectedDraw);
+            float hours=Blackout || gap<=0 ? 0 : ReserveHours(PowerGrid().GroupAt(x,z),gap,local.ProtectedDraw);
             return (local.Stored,hours,Math.Max(0,local.Surplus-local.Used));
         }
 

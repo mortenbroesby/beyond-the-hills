@@ -878,14 +878,21 @@ Adjacent stacks on the same grid join with copper rails at matching heights. Eac
 
 ### Electric city
 
-Open **Settings → Scenarios → Electric city**. Try these experiments in the temporary village.
+Open **Settings → Scenarios → Electric city**. In Village view, open **Build → Power grid → District**. The four equipment buttons move the camera. This trial stays separate from ordinary settlements.
+
+- **Waterwheel** supplies 20 power even in calm weather. Compare **Stop wheel** and **Start wheel** with the Networks tab. The riverside sawmill devotes its shaft to generation while sawing is suspended. Resume sawing there to switch uses.
+- **Evening lights** draw 1 power per pole lamp and 2 per family cottage after sunset. Try **Test blackout** at night and close the panel. This cuts supply across the trial, including batteries and backup. Reopen District and choose **Restore power**.
+- **Grain mill and bakery** use 10 power each while processing. Workers process twice as fast with a motor and keep working by hand without it. Hauling and batch sizes stay the same.
+- **Cold store** uses 6 power to protect four fish in the warehouse. A full buffer lasts two game hours without power (20 seconds at normal speed). Restore power before it runs out to recharge it. **Send fish to village** transfers the remaining catch once and stops cooling. Only this sample can spoil.
+
+Try these other experiments in the temporary village.
 
 1. Follow the timber road. Compare the feeder’s moving carriage and rollers with the staffed sawmill. Check the log rack, boards and incoming haulers before adding another mill.
 2. Follow the poles from the three turbines to the workshop. Order more gears or wire, then check **Build → Power grid → Networks** to see how much electricity the active jobs use.
-3. Tap the two-by-two battery block. Each stack starts two cells high. Add a third cell or toggle its reserve. When the wind drops, watch the gauges fall. Suspend the banks during calm weather to test the fueled generator.
+3. Tap the two-by-two battery block. Each stack starts two cells high. Add a third cell or toggle its reserve. When the wind drops, watch the gauges fall. Stop the waterwheel and suspend the banks during calm weather to test the fueled generator.
 4. Remove a pole, check the separate networks, then reconnect them. Exit and reopen the trial to restore the initial equipment and stock.
 
-One pole, one turbine, one motor and all four machines take eight wire altogether. Reserve a third copper ingot for brass. Extra poles need more wire.
+One pole, one turbine, one motor, a feeder, a workshop, a generator and a single battery cell take eight wire altogether. Reserve a third copper ingot for brass. Extra poles need more wire.
 
 ### Mine and refine
 

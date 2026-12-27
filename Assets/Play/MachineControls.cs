@@ -107,9 +107,9 @@ namespace Hills
             if(m.Charge>0) Box(new Rect(x+16,top+111,338f*m.Charge/m.Capacity,12),Gold,3);
             if(m.Protected) Box(new Rect(x+99,top+107,3,20),Cream,1);
             Label(x+6,top+126,358,26,$"{(float)m.Charge/Town.PowerHour:0.#} / {m.Capacity/Town.PowerHour} power-hours",16,true);
-            string estimate=town.PowerGrid().GroupAt(m.X,m.Z)<0 ? "Connect to see the grid reserve" :
+            string estimate=town.Blackout ? "Blackout · Battery isolated" : town.PowerGrid().GroupAt(m.X,m.Z)<0 ? "Connect to see the grid reserve" :
                 grid.Hours>0 ? $"Grid reserve · {grid.Hours:0.##} h at current use" :
-                grid.Spilled>0 ? $"Excess wind · {grid.Spilled} unused" :
+                grid.Spilled>0 ? $"Excess power · {grid.Spilled} unused" :
                 flow>0 ? "Storing surplus power" : "Grid reserve · No sustained draw";
             Label(x+5,top+153,360,26,estimate,15);
             if(Button(x+10,top+184,350,m.Protected ? "Feeder reserve · 25% · On" : "Reserve 25% for feeders · Off",m.Protected,size:16))

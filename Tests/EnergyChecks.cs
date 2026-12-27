@@ -108,7 +108,7 @@ static class EnergyChecks
         t.Machines.Add(bank);
         t.SetBlackout(true);
         t.AllocatePower(true);
-        Check(!t.HydroRunning && !t.ColdRunning && bank.Charge==200 && t.LightsOn==0,"Open breaker isolates storage");
+        Check(!t.HydroRunning && !t.ColdRunning && bank.Charge==200 && t.LightsOn==0 && t.StorageAt(0,0).Hours==0,"Open breaker isolates storage");
         t.SetBlackout(false);
         Check(t.ColdRunning && t.LightsOn==2,"Reclose breaker");
         t.Machines.Clear();
