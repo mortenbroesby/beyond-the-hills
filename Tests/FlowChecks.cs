@@ -9,8 +9,31 @@ static class FlowChecks
         if(!ok) throw new Exception(reason);
     }
 
+    static void CheckStock(Town town)
+    {
+        for(Good good=Good.Log;good<=Good.Gold;good++)
+        {
+            int total=town.Inventory(good),free=town.Transferable(good),road=town.Carried(good);
+            int held=town.Reserved(good)+town.Available(good)-free;
+            Check(total==free+road+held && held>=0 && free>=0,"Reconcile "+good);
+            Check(town.GoodsReport(good,false)==(total,free,road,held,town.Balance(good)) &&
+                town.GoodsReport(good,true)==(total,free,road,held,town.Balance(good,true)),"Goods periods "+good);
+        }
+    }
+
     public static void Run()
     {
+        CheckStock(Town.NewValley(7));
+        var mixed=new Town();
+        mixed.SetStock(Good.Plank,8);
+        mixed.RegisterSite(new Site {Kind=Kind.Sawmill,Planks=1});
+        mixed.Workers[1].Cargo=Good.Plank;
+        mixed.Machines.Add(new YardMachine {Kind=Machine.Factory,Logs=2,Boards=3});
+        mixed.Recoveries.Add(new Recovery {Good=Good.Plank});
+        Check(mixed.Inventory(Good.Plank)==14 && mixed.Transferable(Good.Plank)==5 &&
+            mixed.Carried(Good.Plank)==1 && mixed.Reserved(Good.Plank)==5,"Public plank custody");
+        Check(mixed.Reserved(Good.Log)==2,"Machine input");
+        CheckStock(mixed);
         var stores=new Town();
         stores.SetStock(Good.Plank,5);
         var house=new Site { Kind=Kind.Cottage, Complete=true };
@@ -22,6 +45,7 @@ static class FlowChecks
         visit.ChestSlots[0]=new PackSlot {Good=Good.Plank,Count=2};
         stores.Workers[stores.Player].Add(Good.Plank,1);
         Check(stores.Inventory(Good.Plank)==5,"Private and pack supplies stay separate");
+        CheckStock(stores);
         stores.SetStock(Good.Plank,4);
         var porter=stores.Workers[1];
         porter.Cargo=Good.Plank;
@@ -83,6 +107,7 @@ static class FlowChecks
             var row=t.Flow(i,Good.Stone);
             Check(row.Closing==11-i && row.Other==1 && row.Made==0,"Unclassified stock remains visible in order");
         }
+        CheckStock(t);
         Check(JsonSerializer.Serialize(t,options)==before,"Inspection is read only");
         t.History.Add(new EconomyDay());
         Check(!t.ValidEconomy(),"Reject eighth day");
