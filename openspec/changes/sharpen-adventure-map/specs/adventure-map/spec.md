@@ -18,3 +18,7 @@ The adventure map SHALL render sub-cell detail at a resolution of at least 632×
 #### Scenario: Rotate the village
 - **WHEN** a player opens the chart at any of the four village bearings
 - **THEN** terrain, buildings, destinations and travellers share the same projection, the 46-unit destination targets remain separate from dungeon entry and selecting a destination alone spends nothing
+
+#### Scenario: Return with river notes
+- **WHEN** a reward notice appears beside the open chart on a wide layout
+- **THEN** the study and close controls remain visible and usable
