@@ -15,3 +15,7 @@ Test a real Animator, two-bone contact and head tracking on Marta. Compare to th
 ## Impact
 
 A packaged Mac proof and reusable character authoring guidance. No simulation, save format, release workflow or cast-wide rollout.
+
+## Owner amendment
+
+Use Project Zomboid as a distance-readability reference. Include an original Runa face study addressing the missing mouth. Keep the existing identity and compare the current face before adoption.

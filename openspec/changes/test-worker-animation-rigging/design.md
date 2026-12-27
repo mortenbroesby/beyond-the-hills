@@ -9,3 +9,7 @@ Keep the existing gait and grip targets. Use a separate Animator hierarchy to te
 ## Risks / Trade-offs
 
 Test reach, planted feet and gaze numerically and visually. Reject broken contacts or uncompensated per-person overhead. Preserve reusable proof inputs outside the game if the candidate is not ready. Compare Animancer only for an observed clip blending constraint. No new identity or broad rendering change without owner review. Keep temporary hooks out of normal players.
+
+## Face study
+
+Sample the face surface of the approved skinned Runa mesh. Fit a small lip contour to the surface and follow the same deformation at every exported frame. Test matched light at close and gameplay sizes, preserve the mesh budget and never overwrite the shipped asset for this review.

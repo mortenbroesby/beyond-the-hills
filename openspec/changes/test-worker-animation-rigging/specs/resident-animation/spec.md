@@ -10,3 +10,7 @@ The study SHALL run Unity Animation Rigging on one existing worker and compare t
 #### Scenario: Cost and adoption
 - **WHEN** the current and constrained paths submit the same sequence
 - **THEN** report setup and warmed pose costs with measurement boundaries and record the next decision before expanding to the cast
+
+#### Scenario: Runa facial readability
+- **WHEN** the current and proposed Runa are seen at matched sizes
+- **THEN** the study shows a mouth attached to the animated face with the original identity, source asset and packaged appearance preserved for review

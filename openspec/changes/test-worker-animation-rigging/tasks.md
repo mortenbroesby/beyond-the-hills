@@ -2,3 +2,4 @@
 - [ ] 2. Test the one-worker rig with matched motion, contact, gaze and timing checks.
 - [ ] 3. Inspect captures and record the model recipe, evidence, limitations and recommendation.
 - [ ] 4. Check normal player recovery, strict specs and coverage. Keep the candidate isolated pending visual review.
+- [ ] 5. Compare a repeatable Runa face-detail pass at close and play scales and request owner review.
