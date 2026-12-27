@@ -17,3 +17,7 @@ Make Unity CLI the standard way to run and inspect the game in a live Mac Editor
 ## Impact
 
 Developer tooling and instructions only. No player or deployment changes.
+
+## Direct worktree amendment
+
+The owner approved removing snapshots after #311. Reuse the current worktree and Library. Scope normal Editor checkpoints and preferences per worktree. Preserve player keys, builds and decision 27 controls.
