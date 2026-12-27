@@ -32,3 +32,10 @@ The opening Village SHALL present buildable land alongside the inhabited core.
 #### Scenario: Keep individual journeys
 - **WHEN** Runa starts independently or a saved camera is restored
 - **THEN** the opening village framing does not override that view
+
+### Requirement: Clear village centre
+Decorative bushes SHALL leave the inhabited centre and civic sites clear.
+
+#### Scenario: Look across the clearing
+- **WHEN** a player views a village from any bearing after arrival or reload
+- **THEN** decorative shrubs stay out of the hall clearing and away from the square, fire circle and building edges while real berry patches and the outer landscape remain

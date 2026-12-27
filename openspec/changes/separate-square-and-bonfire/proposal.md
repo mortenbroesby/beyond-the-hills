@@ -20,3 +20,5 @@ Simulation, village planner, starting layouts, construction controls, original p
 ## Opening space
 
 Give the first Village view more breathing room and show where the player can expand.
+
+Keep decorative bushes out of the village centre and off building edges.

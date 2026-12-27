@@ -7,3 +7,7 @@ Use the whole 3×3 yard plus one tile around it, including diagonals and farm ex
 ## Opening framing
 
 The portrait VillageStart capture cuts off both cottages and most paving. Widen only the opening overview, frame the open bank with the hall and preserve the player camera on restore. Keep the six neighbours, relocate starter trees toward the edge and offer a movable, uncommitted first site when choosing a project. No extra overlay or auto-spend.
+
+## Clear sightlines
+
+Suppress decorative shrubs near a founded hall, the two public places and occupied edges during scenery refresh. Preserve harvestable bushes, resources, river reeds and wilderness. Repeat the four bearing inspection and the merchant approach from the new forecourt, including when Runa is already in reach.
