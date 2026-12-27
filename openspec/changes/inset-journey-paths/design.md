@@ -1,0 +1,1 @@
+Paint the inset, divider and arrows once with the existing Satin panel. Each half is a full-width hit area. Keep live labels, cottage, portrait and individual feedback. Retain the checked champagne difficulty and navy Back button.

@@ -31,11 +31,16 @@ b svg{position:relative;fill:#97571d}
 .row b:after{display:none}
 .check{position:absolute;left:17px;top:17px;width:13px;height:7px;transform:rotate(-45deg);
  border:solid #644322;border-width:0 0 3px 3px}
-.path{width:328px;height:80px}
-.path i{position:absolute;right:17px;top:35px;width:9px;height:9px;transform:rotate(45deg);
+aside{position:relative;height:456px}
+.paths{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateY(52px);
+ width:328px;height:172px;border-radius:14px;background:#0b2031a6;
+ box-shadow:inset 0 2px 5px #06182765,0 1px 0 #ffffff24}
+.paths:before{content:"";position:absolute;top:50%;left:14px;right:14px;height:1px;
+ background:linear-gradient(90deg,transparent,#dfc18b88 17%,#dfc18b88 83%,transparent)}
+.paths i{position:absolute;right:17px;top:37px;width:9px;height:9px;transform:rotate(45deg);
  border:solid #ffdf9a;border-width:2px 2px 0 0}
 .icons{display:flex;gap:32px;padding:16px}
-aside{height:456px}
+.paths i+i{top:128px}
 </style>
 <div><b><svg viewBox="0 0 216 68">
 <g id="star" transform="translate(0 34)">
@@ -46,13 +51,12 @@ aside{height:456px}
 <div><b class="navy"></b></div>
 <div class="icons"><span>${speaker}</span><span class="playing">${speaker}</span></div>
 <section class="row"><div><b class="navy"></b></div><div><b><i class="check"></i></b></div></section>
-<div><b class="navy path"><i></i></b></div>
-<aside class="satin"></aside>`
+<aside class="satin"><section class="paths"><i></i><i></i></section></aside>`
 
 async function render(){
   const browser=await chromium.launch({channel:'chrome'})
   try{
-    const page=await browser.newPage({viewport:{width:352,height:956},deviceScaleFactor:2})
+    const page=await browser.newPage({viewport:{width:352,height:852},deviceScaleFactor:2})
     await page.setContent(html)
     await page.screenshot({path:'Assets/Resources/SatinMenu.png',omitBackground:true})
   }finally{await browser.close()}
