@@ -57,9 +57,16 @@ namespace Hills
 
         internal bool FinishCamp(int x,int z)
         {
-            if(CampIssue(x,z)!="") return false;
+            bool upgrading=TemporaryFire && AtFire && FireX==x && FireZ==z;
+            if(!upgrading && CampIssue(x,z)!="") return false;
             RegisterSite(new Site { Kind=Kind.Hall, X=x, Z=z, Suspended=true, Status="Founding camp" });
-            UnpackStop();
+            if(upgrading)
+            {
+                TemporaryFire=false;
+                FireX=FireZ=0;
+                MapRevision++;
+            }
+            else UnpackStop();
             return true;
         }
 
@@ -80,7 +87,8 @@ namespace Hills
             MapRevision++;
         }
 
-        public bool CanPackCamp => AtFire && !InvitationSent && (TemporaryFire || Workers[Player].Room(Good.Log)>0);
+        public bool AtTent => AtFire && !TemporaryFire && !InvitationSent && !BuildingStop;
+        public bool CanPackCamp => AtFire && !BuildingStop && !InvitationSent && (TemporaryFire || Workers[Player].Room(Good.Log)>0);
 
         public bool PackCamp()
         {

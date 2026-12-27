@@ -68,3 +68,13 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [3 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/327) at 7bc8005e. Verified the remote tree. The broad Mac run passed the workshop sequence and reached a separate public chest exchange assertion at frame 395. Investigate with personal storage.
 - The full Release suite and extended scenarios passed. Four-day cadence restores the existing growth check. Seven eight-day Normal runs under Marta reached 10–11 residents without accepting a pair automatically. All diners ate and checkpoints passed. Tested shortages, suspended housing, duplicate faces, decline, departure, shelter, training and shared accommodation under both planners and difficulties.
 - ProofMac `travelling-family` passed at 390×844, 844×390 and 1280×720 using the square in Village view. Local captures under `Builds/Hour-{width}-travelling-family` show FamilyCart, FamilyOffer, FamilyShelter and NewNeighbours. Decisions and close stay inside the square panel. The Village toolbar remains docked and no joystick appears in Village. Runa’s in-person visit and physical touch remain to check in combined acceptance.
+
+### 5 details
+- [x] 5.1 Offer a portable tent at a fire, retain direct pitching, verify cooking, sleep, medical recovery, packing, personal storage and public chest transfers.
+- [ ] 5.2 Build an enterable cabin with a bed, fireplace, chest, cooking, crafting, decoration and a weapon rack.
+- [ ] 5.3 Add homestead garden and animals. Check independence and subsequent village founding.
+
+### 5.1 evidence · 27 December 2026
+- [4 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/328) at 7c74b670. Verified the remote tree. Decisions 01 and 27. The full Release simulation passed including pitching, interruption guards, mid-build recovery, repacking and retrieving the same item after moving.
+- ProofMac `portable-home` passed at 390×844, 844×390 and 1280×720. Under `Builds/Hour-{width}-portable-home`, PitchTent and Tent keep actions inside the lower-right panel, TentChest keeps belongings and controls inside one window and Road shows the restored lower-left stick on mobile layouts opposite the quick bar. The proof grants two test logs after lighting the fire. The separate portrait meadow run covers natural gathering, cooking and sleep.
+- Desktop `chest-transfer` passed the starting quantity, reserve refusal and round trip. The wider Mac run now passes that exchange and the cottage visit. It later stops at the independent warehouse placement at frame 436. Combined acceptance remains open.

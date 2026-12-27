@@ -14,6 +14,16 @@ namespace Hills
         public bool LightFire(int x,int z) => BeginStop(x,z,false);
         public bool PitchCamp(int x,int z) => BeginStop(x,z,true);
 
+        public bool AddTent()
+        {
+            if(!TemporaryFire || !AtFire || BuildingStop || Timber==0) return false;
+            BuildX=FireX;
+            BuildZ=FireZ;
+            BuildingHome=true;
+            StopTicks=WorkDuration;
+            return true;
+        }
+
         bool BeginStop(int x,int z,bool home)
         {
             if(BuildingStop || CampIssue(x,z)!="" || Timber==0) return false;
@@ -31,7 +41,8 @@ namespace Hills
         }
 
         bool ValidFoundingWork() => BuildingStop
-            ? StopTicks<=WorkDuration && Timber>0 && CampIssue(BuildX,BuildZ)==""
+            ? StopTicks<=WorkDuration && Timber>0 && (TemporaryFire ?
+                BuildingHome && AtFire && BuildX==FireX && BuildZ==FireZ : CampIssue(BuildX,BuildZ)=="")
             : StopTicks==0 && !BuildingHome && BuildX==0 && BuildZ==0;
 
         void HandWork()

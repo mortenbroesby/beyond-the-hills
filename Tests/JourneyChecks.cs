@@ -16,6 +16,27 @@ static class JourneyChecks
         return t;
     }
 
+    static void TentStorage()
+    {
+        var t=Town.NewJourney();
+        Check(!t.AddTent() && t.LightFire(0,0),"start a fire before adding canvas");
+        t.Tick(3);
+        Check(!t.AddTent() && t.Workers[t.Player].Add(Good.Log,2) && t.AddTent(),"tent requires extra timber");
+        t.Tick(2);
+        Check(!t.PackCamp() && !t.AddTent(),"no overlapping camp actions");
+        t=Restore(t);
+        t.Tick(4);
+        Check(t.AtTent && t.Timber==1 && t.CampGrain==3 && !t.AddTent(),"keep food and spend one log");
+        int slot=Array.FindIndex(t.Workers[t.Player].Slots,s=>s.Good==Good.Log);
+        Check(t.TransferChest(true,slot,false) && t.Timber==0 && t.PackCamp() && t.Timber==1 &&
+            !t.CanOpenChest(null),"recover the tent but not its fuel");
+        t=Restore(t);
+        Check(t.PitchCamp(0,0),"pitch again");
+        t.Tick(6);
+        Check(t.AtTent && t.TransferChest(false,0,false) && t.Timber==1 &&
+            !t.TransferChest(false,0,false) && t.CampGrain==3,"carry stored possessions between stops");
+    }
+
     static void Supper()
     {
         var t=Town.NewJourney();
@@ -69,6 +90,7 @@ static class JourneyChecks
 
     internal static void Run()
     {
+        TentStorage();
         Supper();
         var t=Town.NewJourney(13);
         Check(t.SeekingHome && t.Hour==9 && t.Map==Valley.Meadow && t.Mode==Difficulty.Normal &&
