@@ -14,7 +14,7 @@ namespace Hills
         readonly Vector3[] rest;
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Builder, Trout, Cart, Timber, Feed, Flint, Rod, Spear }
+        internal enum Hold { Ordinary, Builder, Saw, Trout, Cart, Timber, Feed, Flint, Rod, Spear }
         internal Quaternion LoadRotation {get; private set;}
         (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed)? previous;
         internal Vector3 Belt {get; private set;}
@@ -90,7 +90,7 @@ namespace Hills
             bool loaded=cargo!=Good.None;
             float wave=Sin(2*PI*cycle)*weight;
             float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-strike*.035f;
-            bool building=hold==Hold.Builder;
+            bool building=hold is Hold.Builder or Hold.Saw;
             bool cradle=hold is Hold.Trout or Hold.Timber;
             bool trout=hold==Hold.Trout && traveller!=null;
             bool flint=hold==Hold.Flint;
@@ -183,7 +183,8 @@ namespace Hills
                     }
                     var arc=Vector3.Lerp(raised,impact,strike);
                     if(flint) arc+=new Vector3(.015f,.046f,.09f)*Sin(PI*strike);
-                    if(building) arc+=new Vector3(.035f,.04f,.092f)*Sin(PI*strike);
+                    if(hold==Hold.Saw) arc=new Vector3(.235f,.418f+.092f/stature,.103f+.154f*strike);
+                    else if(building) arc+=new Vector3(.035f,.04f,.092f)*Sin(PI*strike);
                     hand=Vector3.Lerp(hand,arc,lift);
                     ToolGrip=hand*stature;
                 }

@@ -27,11 +27,11 @@ namespace Hills
                 case 45: orders=true; Shot("VillageCommands"); break;
                 case 46: orders=false; Settings(); Shot("Settings"); break;
                 case 47: SelectSite(2,false); CheckInspectorCommand(); Shot("Workshop"); break;
-                case 48: Map(); Deselect(); zoom=3.8f; world.Focus(6,3); break;
+                case 48: Map(); Deselect(); zoom=3.8f; world.Focus(5,10); break;
                 case 50:
                     toast="";
                     world.Turn(3);
-                    FrameWorkshop(6.1f,3.5f,3.55f);
+                    FrameWorkshop(5.5f,9.5f,3.55f);
                     Shot("Wheel");
                     break;
                 case 51:
@@ -52,13 +52,13 @@ namespace Hills
                     break;
                 case 52: case 53: case 54: case 55:
                     world.Turn(1);
-                    FrameWorkshop(6.1f,3.5f,3.55f);
+                    FrameWorkshop(5.5f,9.5f,3.55f);
                     world.VerifyFoundations();
                     Shot("MillBearing"+(frame-52));
                     break;
                 case 56:
                     world.Turn(-3);
-                    FrameWorkshop(6.1f,3.5f,3.55f);
+                    FrameWorkshop(5.5f,9.5f,3.55f);
                     world.VerifyMillStyles();
                     break;
                 case 57:

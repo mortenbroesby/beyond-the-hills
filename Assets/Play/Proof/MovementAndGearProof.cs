@@ -126,6 +126,8 @@ namespace Hills
                     world.Size=zoom=2.7f;
                     Deselect();
                     FrameWorkshop(-5,-.5f,3.25f);
+                    if(town.Sites[1].Stage!=0) throw new Exception("Missing stakes");
+                    Shot("Stakes");
                     break;
                 case 272: case 274: case 276: case 278:
                     int stage=(frame-270)/2;
@@ -136,7 +138,12 @@ namespace Hills
                 case 273: Shot("Foundation"); break;
                 case 275: Shot("TimberFrame"); break;
                 case 277: Shot("Enclosure"); break;
-                case 279: Shot("FinishedCottage"); break;
+                case 279:
+                    var home=town.Sites[1];
+                    if(home.Occupants!=2 || !home.HasStore || Array.FindAll(home.Floor,f=>f==Furnishing.Bed).Length!=2)
+                        throw new Exception("New cottage not ready for its occupants");
+                    Shot("FinishedCottage");
+                    break;
                 case 280:
                     // Check the whole figure and load on either side of the cottage.
                     var passer=town.Workers[0];

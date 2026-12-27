@@ -5,7 +5,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [x] 1.1 Test and deliver six housed neighbours, two occupied cottages, a furnished hall and cultivated garden on the public start. Preserve solo founding and both planners.
 - [x] 1.2 Weather the hall, add the broken cart, communal fire and unfinished work. Check all bearings.
 - [x] 2. Offer sawmill, farmland and bridge restorations with real costs, consequences, optional order and mayor support.
-- [ ] 3. Show clearance, foundations, frame, enclosure and furnishing with workers and delivery activity.
+- [x] 3. Show clearance, foundations, frame, enclosure and furnishing with workers and delivery activity.
 - [ ] 4. Bring families by cart, with temporary shelter, permanent housing or departure and skills that matter.
 
 ### Personal progression and trade
@@ -50,6 +50,11 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - ProofMac `restore-village` passed at 390×844, 844×390 and 1280×720. Under `Builds/Hour-{width}-restore-village`, VillageChoice shows the entry cue, Mayor and Restorations keep controls inside the panel, AfterBridge disables the used option and Restored shows the bottom Village toolbar. No personal joystick in Village view. Closing the panel spent nothing. Reopening after recovery preserved costs. Simulated button submits, not physical touch or mouse input.
 
 ### 3 details
-- [ ] Follow the five model states and ordinary deliveries to a furnished home.
-- [ ] Fit and verify the saw and hammer under ordinary, paused and reduced motion.
-- [ ] Verify the completed riverside workshop, including its operating wheel.
+- [x] Follow the five model states and ordinary deliveries to a furnished home.
+- [x] Fit and verify the saw and hammer under ordinary, paused and reduced motion.
+- [x] Verify the completed riverside workshop, including its operating wheel.
+
+### 3 evidence · 27 December 2026
+- [2 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/326) at f4c8c95f. Verified remote tree. Reused the construction system and added a braced hand-saw stroke to the frame stage.
+- Unity ProofMac `cottage-stages` passed at 390×844, 844×390 and 1280×720. Stakes, Foundation, TimberFrame, Enclosure and FinishedCottage under `Builds/Hour-{width}-cottage-stages` follow real labour to two occupants, beds and storage. The toolbar remains on the bottom edge. No joystick in Village view.
+- Desktop `worker-motion` passed load, trestle, saw contact, hammer, pause and reduced-motion checks. `river-workshop` passed current recovery and foreign-build rejection, four bearings and the wheel under work, suspension and reduced motion. The old inland placement at (0,7) returned no river bank. The fixture now uses (4,10). Checked the barn's gate-centred geometry including the bound straw at −0.89 and the lower stake and foundation stages.
