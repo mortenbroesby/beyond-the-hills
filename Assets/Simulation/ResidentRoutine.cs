@@ -50,7 +50,7 @@ namespace Hills
             Independent=true;
             GardenIntent=focus switch {
                 ResidentFocus.Fish=>"Finding a bank", ResidentFocus.Gather=>"Looking for seeds",
-                ResidentFocus.Harvest=>"Looking for grain", _=>"Checking the garden"
+                ResidentFocus.Harvest=>"Looking for ripe crops", _=>"Checking the garden"
             };
             return true;
         }

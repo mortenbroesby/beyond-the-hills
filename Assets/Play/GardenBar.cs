@@ -74,11 +74,11 @@ namespace Hills
                 Card(x,y-112,232,107);
                 void Job(int column,int row,ResidentFocus focus,string name)
                 {
-                    if(Button(x+7+column*111,y-105+row*49,107,name,size:16) && town.SetFocus(focus))
+                    if(Button(x+7+column*111,y-105+row*49,107,name,size:focus==ResidentFocus.Harvest ? 14 : 16) && town.SetFocus(focus))
                         choosingWork=false;
                 }
                 Job(0,0,ResidentFocus.Garden,"Garden");
-                Job(1,0,ResidentFocus.Harvest,"Harvest");
+                Job(1,0,ResidentFocus.Harvest,"Auto harvest");
                 Job(0,1,ResidentFocus.Gather,"Gather");
                 Job(1,1,ResidentFocus.Fish,"Fish");
                 return true;
@@ -440,14 +440,10 @@ namespace Hills
                     place.Kind==Secret.Ruins ? "Inspect ruins" : place.Kind==Secret.Chest ? "Inspect treasure" : place.Kind==Secret.Rune ? "Read carving" : "Explore",true)) ReadRumour(i);
                 return;
             }
-            Plot crop=null;
-            foreach(var bed in town.Plots)
-                if(bed.Kind==PlotKind.Plant && (crop==null || bed.Growth>crop.Growth)) crop=bed;
-            bool packed=worker.FreshGrain>0;
+            if(available && WorkKey(x)) return;
             bool report=age<resultUntil && fieldResult.Length>0;
-            if(crop==null && !packed)
+            if(worker.FreshGrain==0)
             {
-                if(available && WorkKey(x)) return;
                 if(report)
                 {
                     Card(x,y,232,40);
@@ -455,24 +451,11 @@ namespace Hills
                 }
                 return;
             }
-            if(available && WorkKey(x)) return;
-            bool ripe=crop!=null && crop.Ripe;
-            string title=report ? fieldResult : packed ? $"In pack  ·  {worker.FreshGrain} grain" :
-                ripe ? $"{crop.Crop} · Ready" : $"{crop.Crop} · {GrowSeconds(crop.Crop,1-crop.Growth)}s to grow";
-            string action=packed ? town.AtHall ? "Give 1 grain" : "Go home" :
-                ripe ? "Harvest" : "View crop";
             Card(x,y,232,96);
-            if(packed || ripe && crop.Crop.Grain()) Icon(x+10,y+6,32,3);
-            else Emblem(x+10,y+6,32,ripe ? 6 : 5);
-            Label(x+40,y+5,184,32,title,15,true,report || ripe ? Gold : Cream);
-            if(!packed)
-            {
-                Box(new Rect(x+12,y+36,208,4),Ink,2);
-                Box(new Rect(x+12,y+36,208*crop.Growth,4),ripe ? Gold : new Color32(167,201,97,255),2);
-            }
-            if(!Button(x+7,y+43,218,action,true,true,16,45)) return;
-            if(packed) { if(town.AtHall) GiveGrain(); else BringGrainHome(); }
-            else PreviewCrop(crop);
+            Icon(x+10,y+6,32,3);
+            Label(x+40,y+5,184,32,report ? fieldResult : $"In pack  ·  {worker.FreshGrain} grain",15,true,report ? Gold : Cream);
+            if(!Button(x+7,y+43,218,town.AtHall ? "Give 1 grain" : "Go home",true,true,16,45)) return;
+            if(town.AtHall) GiveGrain(); else BringGrainHome();
         }
 
         void PreviewSeeds(WildFind patch)

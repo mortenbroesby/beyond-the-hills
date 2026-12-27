@@ -17,7 +17,7 @@ namespace Hills
             for (int i = 0; i < Workers.Count; i++)
             {
                 Worker w = Workers[i];
-                if(!opening && w.Task is not (Work.Square or Work.Bonfire) && Planted(w)) continue;
+                if(!opening && w.Task is not (Work.Square or Work.Bonfire or Work.Recreation) && Planted(w)) continue;
                 float gateX=w.X-HomeX, gateZ=w.Z-HomeZ;
                 float gate = Sites.Count==0 ? 0 : Math.Max(0,1-MathF.Sqrt(gateX*gateX+gateZ*gateZ)/1.35f);
                 gate = i == Controlled ? 0 : gate * gate * (3 - 2 * gate);
@@ -27,6 +27,11 @@ namespace Hills
                 // Ease into a standing place instead of snapping sideways at the gate.
                 float ease = opening ? 1 : .12f;
                 float targetX=(across-down)*.7071f*gate, targetZ=(across+down)*.7071f*gate;
+                if(w.Task==Work.Recreation && w.X==w.PickupX && w.Z==w.PickupZ)
+                {
+                    targetX=.65f;
+                    for(int j=0;j<i;j++) if(Workers[j].Task==Work.Recreation) targetX=-.65f;
+                }
                 if(w.Task==Work.Bonfire && w.X==BonfireX && w.Z==BonfireZ)
                 {
                     targetX=.8f;

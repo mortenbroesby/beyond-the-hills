@@ -20,7 +20,7 @@ namespace Hills
 
         void TrailClock()
         {
-            HudPanel(10,6,162,60);
+            HudPanel(10,6,156,60);
             Picture(new Rect(13,9,54,54),world.SkyClock());
             Label(66,12,98,22,$"{town.CurrentSeason} {town.SeasonDay}",15,true,Cream);
             string phase=town.MoonUp ? "Night" : town.Phase;
@@ -33,10 +33,11 @@ namespace Hills
             bool clockAvailable=trailPage==TrailPage.Walk && (town.SoloJourney ||
                 (!orders && site<0 && follow<0 && tool==Tool.Inspect && gardenTool==PlotKind.Walk));
             if(!clockAvailable) skyMenu=false;
-            else if(ActionAt(new Rect(10,6,162,60),"Sky clock")) skyMenu=!skyMenu;
+            else if(ActionAt(new Rect(10,6,156,60),"Sky clock")) skyMenu=!skyMenu;
             if(skyMenu)
             {
-                HudPanel(10,71,162,town.SoloJourney ? 110 : 210);
+                HudPanel(10,71,162,town.SoloJourney ? 110 : town.NeighboursOpen ? 260 : 210);
+                if(town.NeighboursOpen && Button(18,279,146,"Free time",size:16)) { Open(Panel.FreeTime); return; }
                 if(!town.SoloJourney && Button(18,229,146,"Daily report",size:16)) { Open(Panel.Daily); return; }
                 if(!town.SoloJourney && Button(18,179,146,$"Speed · {speed}×",size:16)) ExecuteMap(MapCommand.Speed,0);
                 if(Button(18,79,146,paused ? "Play" : "Pause",true)) paused=!paused;
@@ -47,6 +48,7 @@ namespace Hills
             if(SettingsCog(W-58,12)) return;
             if(town.BuildingStop || target.HasValue || (trailPage!=TrailPage.Walk && !(town.FoundedVillage && trailPage==TrailPage.Actions))) return;
             if(!town.SoloJourney && (orders || site>=0 || follow>=0 || tool!=Tool.Inspect || gardenTool!=PlotKind.Walk)) return;
+            if(clockAvailable && Button(W-216,14,44,"Map",size:15)) { Open(Panel.MeadowMap); return; }
             JournalKey(W-114,12);
             var role=RoleBounds;
             if(town.FoundedVillage && Personal)

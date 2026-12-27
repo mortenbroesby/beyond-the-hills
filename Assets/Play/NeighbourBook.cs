@@ -89,7 +89,7 @@ namespace Hills
                 string bond=memory.Times==1 ? "Acquaintances" : memory.Times<4 ? "Friends" : "Close friends";
                 Label(x+77,y+134,270,30,$"{friend.Name} · {bond}",17,true,Gold);
                 Label(x+77,y+164,270,40,(memory.Times==1 ? "First meeting" : $"{memory.Times} days together")+
-                    $"\nDay {memory.LastDay} · {(memory.ByFire ? "Bonfire" : BuildingName(memory.Place))}",15,true,Cream);
+                    $"\nDay {memory.LastDay} · {(memory.ByFire ? "Bonfire" : memory.PublicPlace==Friendship.Square ? "Square" : memory.PublicPlace==Friendship.Lantern ? "Lantern Inn" : BuildingName(memory.Place))}",15,true,Cream);
             }
             string home=town.Housemate(w) is string mate ? "Lives with "+mate : null;
             if(spoken) Line(215,51,$"{town.Interest(w)} · {town.VisitHour(w):00}:00   ·   {bookIndex+1} of {town.Adults}\n"+
@@ -97,7 +97,7 @@ namespace Hills
             else Line(215,51,(home!=null ? $"{home}    ·    Talks {w.Talks}" :
                 w.Talks==0 ? "You haven’t spoken yet" : $"Days talking with Runa · {w.Talks}")+
                 (here ? "\nClose enough for a chat" : "\nMeet during a break or at the hall"),15);
-            bool resting=w.Task==Work.Idle || w.Task==Work.Square || w.Task==Work.Visit && w.Timer>0;
+            bool resting=w.Task==Work.Idle || w.Task is Work.Square or Work.Bonfire or Work.Recreation || w.Task==Work.Visit && w.Timer>0;
             if(Button(x+10,y+270,172,"Follow "+w.Name,true,size:16))
             {
                 SelectWorker(bookIndex);

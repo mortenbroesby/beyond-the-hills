@@ -606,6 +606,7 @@ namespace Hills
 
         public bool ValidSquare()
         {
+            if((uint)PreferredSocialTime>4 || (uint)PreferredFunTime>4 || (uint)SocialDay>Day || (uint)FunDay>Day) return false;
             if(BonfireOpen ? !PublicGround(BonfireX,BonfireZ,true,true) : BonfireX!=0 || BonfireZ!=0) return false;
             if(SquareOpen ? !PublicGround(SquareX,SquareZ,true) : SquareX!=0 || SquareZ!=0) return false;
             if(WaitingFace!=-1 && (!SquareOpen || !InRoster(WaitingFace))) return false;
@@ -621,8 +622,14 @@ namespace Hills
                     (w.Face>=Worker.AstridFace && !SquareOpen))) return false;
                 if((claimed & (1L<<w.Face))!=0) return false;
                 claimed |= 1L<<w.Face;
+                if(w.TimedOuting && (w.Task is not (Work.Square or Work.Bonfire or Work.Recreation) ||
+                    w.Timer>SupperTick-DayTick || SocialDay!=Day && FunDay!=Day) ||
+                    w.Task==Work.Recreation && !w.TimedOuting) return false;
+                if(w.Task is Work.WildBerries or Work.Recreation && (!NeighboursOpen || w.Adventurer || w.Cargo!=Good.None ||
+                    w.SiteIndex!=-1 || w.Timer<1 || w.Timer>(w.Task==Work.Recreation ? 4*HalfHour : 60) ||
+                    !Known(w.PickupX,w.PickupZ))) return false;
                 if(w.Task is Work.Square or Work.Bonfire && ((w.Task==Work.Square ? !SquareOpen : !BonfireOpen) || w.Adventurer || w.Cargo!=Good.None ||
-                    w.SiteIndex!=-1 || w.Timer<1 || w.Timer>FullRest || ++guests>2)) return false;
+                    w.SiteIndex!=-1 || w.Timer<1 || w.Timer>4*HalfHour || ++guests>2)) return false;
             }
             return true;
         }
@@ -808,10 +815,10 @@ namespace Hills
             // First break at 24 seconds, before the first house visit can occupy the pair.
             bool celebrate=OpenMeadow && FoundedVillage && GatheringDay==0 && Villagers>=10;
             // A cottage visit may overlap dusk. Keep a single pair on public outings.
-            bool fireside=BonfireOpen && DayTick==12*interval &&
+            bool fireside=!FoundedVillage && BonfireOpen && DayTick==12*interval &&
                 !Workers.Exists(w=>w.Task is Work.Square or Work.Bonfire) && TimeForVisit(BonfireX,BonfireZ);
             if(idle>=4 && (fireside || visiting==0 && SquareOpen &&
-                (celebrate || DayTick%(4*interval)==2*interval) && TimeForVisit(SquareX,SquareZ)))
+                (celebrate || !FoundedVillage && DayTick%(4*interval)==2*interval) && TimeForVisit(SquareX,SquareZ)))
             {
                 if(celebrate && !fireside) GatheringDay=Day;
                 // Rotate the invitation and walk from the hall to the chosen gathering place.
