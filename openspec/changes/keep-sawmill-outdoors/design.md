@@ -13,3 +13,5 @@ Split reach from room entry. Offer a walk to the mill or explicit log delivery a
 ## Risks / Trade-offs
 
 A collector may reserve a plank during inspection. Reject obsolete transfers. Check recovery in the same build and keep unrelated room actions usable.
+
+Use the same side placement as other outdoor sites on wide views. Frame the selected mill with space for its panel.

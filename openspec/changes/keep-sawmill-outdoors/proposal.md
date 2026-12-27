@@ -14,3 +14,5 @@ Under decisions 11, 12, 17 and 27, replace entry with explicit outdoor supply ac
 ## Impact
 
 Map controls, access checks, supply transfers, save validation and player proofs. Preserve machine rendering, power, stock, workers and logistics.
+
+The first wide captures obscured the saw. Keep the loading controls clear of the working floor.

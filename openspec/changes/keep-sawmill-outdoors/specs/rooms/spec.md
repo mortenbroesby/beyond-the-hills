@@ -15,3 +15,7 @@ The sawmill SHALL stay on the map with no enterable room.
 #### Scenario: Unavailable transfer
 - **WHEN** the worker reserves the output, the pack fills or the site is unavailable
 - **THEN** a blocked request leaves goods and jobs unchanged
+
+#### Scenario: Watch the loading area
+- **WHEN** Runa selects the sawmill on a wide map
+- **THEN** the controls sit to one side and the mill stays visible
