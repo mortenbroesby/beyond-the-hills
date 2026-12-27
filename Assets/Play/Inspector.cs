@@ -402,10 +402,10 @@ namespace Hills
             if(s.Complete && Town.Furnace(s.Kind))
             {
                 bool kiln=s.Kind==Kind.Kiln;
-                string stock=kiln ? $"Hall · Logs {town.Available(Good.Log)} · Charcoal {town.Charcoal}" :
+                string stock=kiln ? $"Logs {town.Available(Good.Log)} · Charcoal {town.Charcoal} · Resin {town.Resin}" :
                     $"Hall · Ore {town.Ore} · Charcoal {town.Charcoal} · Iron {town.Iron}";
                 Label(x,y+94,316,22,stock,15,true,Gold);
-                Label(x,y+117,316,26,kiln?"1 log makes 2 charcoal":"2 ore + 1 charcoal make 1 iron",16);
+                Label(x,y+117,316,26,kiln?(town.Resin>0 ? "1 log + resin · 25% less burn time" : "1 log makes 2 charcoal"):"2 ore + 1 charcoal make 1 iron",16);
                 bool busy=town.Workers.Exists(w=>w.SiteIndex==site && w.Task==Work.Fire);
                 string button=s.BatchOrdered?"Cancel order":busy?"Working":town.HasFuel(s.Kind)?
                     (kiln?"Fire kiln":"Smelt iron"):kiln?"Need 1 log":town.Charcoal<1?"Need charcoal":"Need 2 ore";

@@ -215,7 +215,7 @@ namespace Hills
             }
             Supply(0,0,$"Bread · {town.Available(Good.Bread)}");
             Supply(1,0,$"Fish · {town.Fish+town.SmokedFish}");
-            Supply(0,1,$"Berries · {town.Berries}");
+            Supply(0,1,$"Foraged · {town.Berries}");
             Supply(1,1,$"Roots · {town.Roots}");
             if(warning)
             {
@@ -357,7 +357,7 @@ namespace Hills
                 case 1:
                     Supply("Fish",town.Fish,loads.Fish);
                     Supply("Smoked fish",town.SmokedFish);
-                    Supply("Berries",town.Berries,loads.Berries);
+                    Supply("Foraged",town.Berries,loads.Berries);
                     Supply("Roots",town.Roots,loads.Roots);
                     Supply("Grain seeds",town.GrainSeeds,loads.GrainSeeds);
                     Supply("Mixed seeds",town.MixedSeeds,loads.MixedSeeds);

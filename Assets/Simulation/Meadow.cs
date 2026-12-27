@@ -17,7 +17,7 @@ namespace Hills
         public bool Wild => !Cultivated && Species==WoodOrder.Fir;
         public int Logs => Wild ? 1 : Species.Yield();
         public int ExtraStrikes => Logs/2;
-        public int Age;
+        public int Age, PickedDay;
     }
 
     public partial class Town
@@ -103,7 +103,7 @@ namespace Hills
             Worker w = Workers[index];
             if(w.Adventurer && w.Task==Work.Out && w.Cargo==Good.Log) return true;
             // Leave a salvager's pickup intact. Finish custody before accepting a new task.
-            if (w.Produce!=Crop.None || w.Task == Work.Recover || (w.Task==Work.Forage && w.Basket)) return true;
+            if (w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None || w.Task == Work.Recover || (w.Task==Work.Forage && w.Basket)) return true;
             if (Travelling(w)) { RecallHero(); return true; }
             w.GoHome();
             if (w.Cargo == Good.None && w.Metal==MetalLoad.None && !w.Catch && !w.Basket && !w.BorrowedHammer && !w.Salvaging && !w.SalvagedSet) BeginManual(w);

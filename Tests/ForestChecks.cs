@@ -83,8 +83,47 @@ static class ForestChecks
         Until(t,()=>t.Trees.Count==0);
     }
 
+    static void StandingProduce()
+    {
+        foreach(var (species,crop) in new[]{(WoodOrder.Apple,WoodLoad.Apples),(WoodOrder.Pine,WoodLoad.Resin),(WoodOrder.Oak,WoodLoad.Acorns)})
+        {
+            var t=new Town { FirSeeds=1 };
+            t.Trees.Clear();
+            foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Nursery,Study.Metalworking})
+                t.Knowledge[(int)topic]=true;
+            t.RegisterSite(new Site {Kind=Kind.Forester,Complete=true,X=-5});
+            t.RegisterSite(new Site {Kind=Kind.Woodcutter,Complete=true,X=6,Z=4});
+            Check(t.MarkWood(1,species,new[]{(-5,-3)}),"Mark producer");
+            if(species!=WoodOrder.Apple) Check(t.MarkWood(2,WoodOrder.Protect,new[]{(-5,-3)}),"Retain producer");
+            Until(t,()=>t.Trees.Count==1);
+            t.Tick(species.GrowthTicks()/20f);
+            Until(t,()=>t.Workers.Exists(w=>w.WoodBasket==crop));
+            Check(t.Resin==0 && t.Berries==0 && t.FirSeeds==0 && t.TimberOutlook().Ready==0,"Standing produce in transit");
+            t=BreadRouteChecks.Copy(t);
+            Check(t.ValidGroves(),"Restore "+crop);
+            Until(t,()=>t.Workers.TrueForAll(w=>w.WoodBasket==WoodLoad.None));
+            t.Tick(8);
+            Check(t.Trees.Count==1 && t.Trees[0].PickedDay==t.Day && t.Berries+t.Resin==1,"Once per day "+crop);
+            if(crop==WoodLoad.Resin)
+            {
+                t.Sites.Add(new Site { Kind=Kind.Kiln,Complete=true,X=5 });
+                t.SetStock(Good.Log,1);
+                Check(t.OrderBatch(3),"Order charcoal");
+                Until(t,()=>t.Workers.Exists(w=>w.Task==Work.Fire));
+                Check(t.Resin==0 && t.Workers.Find(w=>w.Task==Work.Fire).Timer<=90,"Use resin to start the kiln");
+                Until(t,()=>t.Charcoal==2);
+            }
+            else Check(t.Berries==1 && t.Today.Fresh.Made==1,"Food reaches supper");
+            int day=t.Day;
+            while(t.Day==day) t.Tick(.05f);
+            Until(t,()=>t.Trees[0].PickedDay==t.Day);
+            Check(t.FirSeeds==0,"No seed spent on a second harvest");
+        }
+    }
+
     public static void Run()
     {
+        StandingProduce();
         Appointments();
         Painting();
         foreach(var mode in new[]{Difficulty.Easy,Difficulty.Normal})

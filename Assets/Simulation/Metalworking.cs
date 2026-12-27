@@ -53,7 +53,9 @@ namespace Hills
             free.SiteIndex=index;
             free.Task=Work.Fire;
             free.Revision=-1;
-            free.Timer=VillageWork(free,120);
+            bool kindling=kiln && Resin>0;
+            if(kindling) Resin--;
+            free.Timer=VillageWork(free,kindling ? 90 : 120);
             s.Status=free.Status=kiln?"Delivering a log":"Delivering ore and charcoal";
         }
 

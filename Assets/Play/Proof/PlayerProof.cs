@@ -2404,7 +2404,7 @@ namespace Hills
                 "residents" => (299,333),
                 "crops" => (698,705),
                 "forager" => (517,522),
-                "grove" => (514,519),
+                "grove" => (514,520),
                 "rack" => (426,434),
                 "fisher" => (522,525),
                 "farm-staff" => (525,529),

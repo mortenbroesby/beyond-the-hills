@@ -98,7 +98,7 @@ For your first iron, take two ore and one log to the hall forge. To save timber,
 Choose Fire kiln to turn one hall log into two charcoal. Once the worker brings them back, choose Smelt iron at the blacksmith. Each order takes two ore and one charcoal. With four ore you can order twice on the same log.
 
 ### Plant a working woodland
-Forestry opens the forester’s lodge. Paint birch, fir, pine or oak within 12 tiles of its door. Each planting costs a shared seed. Protect woodland or mark cutting areas from a woodcutter’s shed. In Village, tap Staff at either workplace to assign a neighbour or return to automatic staffing.
+Forestry opens the forester’s lodge. Paint birch, fir, pine, oak or apple within 12 tiles of its door. Apples and protected oaks supply food. Protected pines supply resin for the kiln. Each planting costs a shared seed. Protect woodland or mark cutting areas from a woodcutter’s shed. In Village, tap Staff at either workplace to assign a neighbour or return to automatic staffing.
 
 Birch gives a quick log. A lodge fir takes twice as long and gives two logs. A second worker picks up the extra section for the hall.
 
