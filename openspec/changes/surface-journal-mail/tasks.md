@@ -1,6 +1,8 @@
 ## Delivery
-- [ ] 1. Test and implement acknowledgement independent of reading and validate checkpoints.
-- [ ] 2. Present grouped and single arrivals, safe deferral and direct reading.
-- [ ] 3. Apply hybrid controls to the journal and correspondence, preserving role and reply rules.
-- [ ] 4. Exercise recovery, notices, reading, archive, safe HUD placement and existing controls. Record results and limitations.
-- [ ] 5. Check direct return to the map and steady arrival during steering.
+- [x] 1. Test and implement acknowledgement independent of reading and validate checkpoints.
+- [x] 2. Present grouped and single arrivals, safe deferral and direct reading.
+- [x] 3. Apply hybrid controls to the journal and correspondence, preserving role and reply rules.
+- [x] 4. Exercise recovery, notices, reading, archive, safe HUD placement and existing controls. Record results and limitations.
+- [x] 5. Check direct return to the map and steady arrival during steering.
+
+Passed dotnet run --project Tests -c Release and Unity 6000.3.31f1 ProofMac mail at 390×844, 844×390 and 1280×720. Phone actions, lantern and dock passed. Inspected arrivals, Later, journal, unread list, archive, invitation and return, including the anchored stick at rest, drag and release. A new day is simulated directly for the Read button proof and exercised through overnight stays in the simulation. Native windows only. No WebGL or physical touch run.

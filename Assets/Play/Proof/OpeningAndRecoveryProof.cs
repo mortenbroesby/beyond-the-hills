@@ -433,12 +433,16 @@ namespace Hills
                     GuestAction("Close journal");
                     if(panel!=Panel.Map || town.UnreadLetters!=1 || !Personal) throw new Exception("Leave archive");
                     town.Day++;
+                    RefreshScreen();
+                    Shot("NewDay");
+                    break;
+                case 11:
                     GuestAction("Read");
                     if(innPage!=InnPage.Read || reading!=Letter.Edda || town.UnreadLetters!=0 ||
                         town.InvitedDay!=0 || town.HasTarget) throw new Exception("Daily delivery or unasked reply");
                     Shot("Invitation");
                     break;
-                case 11:
+                case 12:
                     GuestAction("Close journal");
                     if(panel!=Panel.Map || town.InvitedDay!=0 || !Personal) throw new Exception("Leave invitation");
                     StartValley(null,Town.NewJourney(13));
