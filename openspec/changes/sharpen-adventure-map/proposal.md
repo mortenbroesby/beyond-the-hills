@@ -9,3 +9,9 @@ Render the existing chart at higher resolution with continuous terrain detail an
 ## Impact
 
 Presentation only. Decisions 03, 04 and 27 retain scouting, deliberate dungeon entry and personal controls. No simulation, discovery, asset downloads or save changes.
+
+## Illustrated map panels
+
+Give River Meadow and its linked adventure chart the Journal and Book of Knowledge treatment. Preserve the existing map projection and player choices.
+
+Keep chart background gestures inside the panel.
