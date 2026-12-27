@@ -142,7 +142,7 @@ Open in direct control of Runa after map and difficulty. Only Runa is directly p
 
 **Choose where to lay roads**
 
-Settlers cross accessible ground freely. Walking leaves no visible trail. You choose where a road goes and confirm it before paving. Join separate roads or branch toward another gate. Keep at most one paved route between any two points, including building gates. Dedicated carriers and greater capacity remain longer-term goals.
+Settlers cross accessible ground freely. Walking leaves no visible trail. You choose where a road goes and confirm it to lay a worn earth track. Join separate roads or branch toward another gate. Keep at most one road connection between any two points, including building gates. Dedicated carriers and greater capacity remain longer-term goals.
 
 An unplanned walk is information. Watching boots converge at a ford tells you where a junction might pay for itself. Send timber across an unpaved meadow, improve only the busiest stretch, then compare loads arriving over the same period. The last few yards to the customer still work on foot. A road that accelerates an empty trip may do little for a mill starved of logs. Read [distribution](#decision-17) before blaming the surface.
 
@@ -710,7 +710,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 [Shared gardening and the forager’s hut](openspec/changes/tend-forager-patches/tasks.md) extend the scheduling policies at `22e555e` for decisions 17–20 and 27.
 
-[Field orders](openspec/changes/lay-out-farmsteads/tasks.md) extend decisions 17, 19, 20 and 27. A player-built farmhouse starts empty. Choose wheat or barley and paint reachable squares within a twelve-tile radius of the door. Farmers till the marked grass before sowing. Nearby crews can help. Wheat trades a tending visit for faster growth. Barley takes twice as long without a care stop. Both draw on real grain seeds and pass through the same gate. Harvest leaves the ground ready to sow again.
+[Field orders](openspec/changes/lay-out-farmsteads/tasks.md) extend decisions 17, 19, 20 and 27. A player-built farmhouse starts empty. Choose wheat or barley and paint reachable squares within a twelve-tile radius of the door. Farmers till the marked grass before sowing. The [open field](openspec/changes/soften-paths-open-farms/tasks.md) follows the painted squares without automatic fences. The River Meadow mayor leaves one tile between farm ground and neighbouring building yards. Nearby crews can help. Wheat trades a tending visit for faster growth. Barley takes twice as long without a care stop. Both draw on real grain seeds and pass through the same gate. Harvest leaves the ground ready to sow again.
 
 [One loaf](openspec/changes/grow-living-village/tasks.md) connects decisions 17, 19, 20 and 27. Producers and post carriers can move grain and flour directly between gates. A harvest or finished batch waits at its source until pickup. Ingredients in transit or held at a workshop are counted once and cannot be spent from the hall. Only delivered loaves can feed the village. Compare the same trip over grass and a marked road at equal walking speed.
 

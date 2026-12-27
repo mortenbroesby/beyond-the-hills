@@ -136,9 +136,8 @@ namespace Hills
             if(HasTarget && yard.Contains(TargetGX,TargetGZ) || !CanPlace(kind,x,z,facing)) return false;
             if(!FoundedVillage) return true;
             // Leave a walkable strip between the fields and later yards.
-            var margin=new GridFootprint(yard.GX-Subdivisions,yard.GZ-Subdivisions,
-                yard.Width+2*Subdivisions,yard.Height+2*Subdivisions);
-            if(PatchIn(margin) || FieldIn(margin)) return false;
+            var margin=WithVerge(yard);
+            if(CrowdsFarm(margin,kind) || PatchIn(margin) || FieldIn(margin)) return false;
             return kind is not (Kind.Farm or Kind.Forager) ||
                 FoodPlot(new Site {Kind=kind,X=x,Z=z,Facing=facing})!=null;
         }

@@ -61,7 +61,7 @@ namespace Hills
             t.SetStock(Good.Log,12);
             t.SetStock(Good.Stone,24);
             foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-6),(Kind.Quarry,-3,-1),(Kind.Bakery,-6,0),
-                (Kind.Woodcutter,3,-3),(Kind.Windmill,4,-10),(Kind.Farm,0,-3),
+                (Kind.Woodcutter,3,-3),(Kind.Windmill,4,-10),(Kind.Farm,-15,11),
                 (Kind.Woodcutter,-8,-8),(Kind.Quarry,-3,-8),(Kind.Bakery,-13,-13),
                 (Kind.Carpenter,-8,-13),(Kind.Windmill,-3,-13),(Kind.Woodcutter,2,-13)})
                 if(!t.Place(kind,x,z)) throw new InvalidOperationException("Missing building project "+kind);
@@ -111,6 +111,7 @@ namespace Hills
         // The scenarios open mid-season, with work in each stage of the cycle.
         void PrepareHarvest(int hutX,int hutZ)
         {
+            var hut=TrialWorkshop(Kind.Forager,hutX,hutZ);
             foreach(var farm in Sites)
             {
                 if(farm.Kind!=Kind.Farm) continue;
@@ -126,7 +127,6 @@ namespace Hills
                     };
                 }
             }
-            var hut=TrialWorkshop(Kind.Forager,hutX,hutZ);
             var cells=FoodPlot(hut);
             if(cells==null || !MarkBushes(Sites.IndexOf(hut),cells))
                 throw new InvalidOperationException("Missing berry patch");
