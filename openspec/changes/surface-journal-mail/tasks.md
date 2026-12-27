@@ -17,5 +17,7 @@ After the swap, repeated all player checks above and meadow-map at 390×844. Ver
 
 Unity 6000.3.31f1 ProofMac mail passed in 390×844, 844×390 and 1280×720 windows with two and five senders, a viewport hit check, swipe rejection, scrolling where needed, targeted taps and all five tabs. Inspected both book heights, the side tabs, filters and the dock at rest, drag and release. Portrait actions, dock, lantern, cart-day, solo-trails, long-cast and energy passed. Kept the filters beside Back for direct access. Physical touch and WebGL remain unverified.
 
-- [ ] 10. Remove surface seams and translucent tabs. Compare the rendered book and index over contrasting terrain at portrait, landscape and desktop sizes.
-- [ ] 11. Check opacity during arrival and retain reduced motion.
+- [x] 10. Remove surface seams and translucent tabs. Compare the rendered book and index over contrasting terrain at portrait, landscape and desktop sizes.
+- [x] 11. Check opacity during arrival and retain reduced motion.
+
+Unity 6000.3.31f1 ProofMac mail passed at 390×844, 844×390 and 1280×720. Inspected both tab states, river and meadow backdrops, scrolled letters and the portrait dock at rest, drag and release. Portrait dock, actions and interface-motion passed. The first rendering pass left the opening fade visible. After removing opacity from journal transitions, opening, settled and reduced motion captures have the same solid paper colour across the brass edge. Each selected tab sampled RGB (247, 227, 191) on both sides of that edge at 390×844. No physical touch or WebGL run.

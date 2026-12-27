@@ -69,6 +69,9 @@
     transition-duration: 180ms;
     transition-timing-function: ease-out;
 }
+.arrival.arrived.bound-journal {
+    transition-property: translate;
+}
 .arrival.arrived.instant {
     transition-duration: 0s;
 }

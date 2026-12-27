@@ -306,6 +306,7 @@ namespace Hills
             Trim(titleArt,title ? visualIndex : 0);
             Trim(panelArt,sheet ? visualIndex : 0);
             panelArt.EnableInClassList("arrived",sheet);
+            panelArt.EnableInClassList("bound-journal",sheet && panel==Panel.Lantern);
             panelArt.EnableInClassList("instant",reduced);
             if(title || sheet) visualIndex=backgroundCount;
             canvas=artLayer;
