@@ -16,6 +16,41 @@ static class JourneyChecks
         return t;
     }
 
+    static void Homestead()
+    {
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        {
+            var t=Town.NewJourney(9,mode);
+            Check(t.PitchCamp(0,0),"homestead tent");
+            t.Tick(6);
+            var home=t.Sites[0];
+            Check(t.Workers[0].Add(Good.Log,8) && t.BuildCabin() && !t.StartHomestead(home) &&
+                t.DressCabin(home,CabinStyle.Pine) && t.PlaneBoard(home) && !t.StartHomestead(home) &&
+                t.PlaneBoard(home) && t.StartHomestead(home) && !t.StartHomestead(home) &&
+                t.Workers[0].Count(Good.Plank)==0,"two personal boards, once");
+            Check(!t.BakeFromGarden(home) && t.SleepUntilMorning(new RoomVisit(home),18),"wait until morning");
+            t=Restore(t);
+            home=t.Sites[0];
+            Check(home.GardenReady(t.Day) && !t.BakeFromGarden(home) && t.EatSnack(),"keep produce while full");
+            var runa=t.Workers[0];
+            float x=runa.X;
+            runa.X+=8;
+            Check(!t.BakeFromGarden(home),"cannot collect from afar");
+            runa.X=x;
+            Check(t.BakeFromGarden(home) && t.Snacks==2 && t.ValidRunaCare() && t.EatSnack() &&
+                !t.BakeFromGarden(home),"one oatcake a day");
+            home.GardenDay++;
+            Check(!SettlementCheckpoint.Accepts(t,false),"reject future garden");
+            home.GardenDay--;
+            Check(t.OrderVillage(-5,0,0),"invite from homestead");
+            t.Tick(6);
+            t=Restore(t);
+            home=t.Sites[1];
+            Check(home.Homestead && !home.GardenReady(t.Day) && t.RunaSheltered && SettlementCheckpoint.Accepts(t,false),
+                "keep garden, shelter and harvest history when founding");
+        }
+    }
+
     static void TimberCabin()
     {
         foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
@@ -126,6 +161,7 @@ static class JourneyChecks
     internal static void Run()
     {
         TimberCabin();
+        Homestead();
         TentStorage();
         Supper();
         var t=Town.NewJourney(13);

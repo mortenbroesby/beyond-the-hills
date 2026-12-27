@@ -56,6 +56,7 @@ namespace Hills
             if(!village) town.Hold();
             visit=room;
             usingRack=false;
+            gardenPage=false;
             CancelPlacement();
             selectedFurniture=-1;
             confirmSleep=false;
@@ -382,6 +383,27 @@ namespace Hills
             if(Button(x+244,y+8,112,"Outside",size:17)) Back();
         }
 
+        bool gardenPage;
+
+        void HomesteadHud(float x,float y,Site house,bool still)
+        {
+            int boards=town.Workers[town.Player].Count(Good.Plank);
+            bool ready=house.GardenReady(town.Day);
+            Card(x,y-54,364,55);
+            string info=!house.Homestead ? $"Garden & two hens · {boards}/{Town.GardenBoards} boards" :
+                !ready ? "Gather vegetables and eggs tomorrow" :
+                town.Snacks>=2 ? "Oatcake pouch full · Your harvest can wait" :
+                $"Eggs and vegetables · {town.Snacks}/2 oatcakes";
+            Label(x+5,y-50,354,44,info,16,true,Gold);
+            if(Button(x+244,y+8,112,"Back",size:16)) gardenPage=false;
+            else if(Button(x+8,y+8,230,house.Homestead ? "Bake oatcake" : "Build · 2 boards",true,
+                still && (house.Homestead ? ready && town.Snacks<2 : boards>=Town.GardenBoards),16) &&
+                (house.Homestead ? town.BakeFromGarden(house) : town.StartHomestead(house)))
+            {
+                if(!Save()) Notice("Could not save your garden");
+            }
+        }
+
         void CabinHud(float x,float y,Site house,bool still,bool bed)
         {
             Card(x,y,364,61);
@@ -391,10 +413,20 @@ namespace Hills
                 if(Button(x+232,y+8,124,"Done")) selectedFurniture=-1;
                 return;
             }
+            if(gardenPage && town.AtCabin(house) && house.CabinFurnished)
+            {
+                HomesteadHud(x,y,house,still);
+                return;
+            }
             if(Button(x+244,y+8,112,"Outside",size:17)) { Back(); return; }
             if(!town.AtCabin(house)) return;
+            if(house.CabinFurnished && Button(x+127,y+8,111,"Garden",house.GardenReady(town.Day),still,16))
+            {
+                gardenPage=true;
+                return;
+            }
             int logs=town.Workers[town.Player].Count(Good.Log);
-            if(Button(x+8,y+8,230,house.CabinFurnished ? "Plane board · 1 log" : "Furnish · 2 logs",true,
+            if(Button(x+8,y+8,house.CabinFurnished ? 113 : 230,house.CabinFurnished ? "Board · 1 log" : "Furnish · 2 logs",true,
                 still && logs>=(house.CabinFurnished ? 1 : Town.FurnishLogs),16))
             {
                 if(house.CabinFurnished) roomHint=town.PlaneBoard(house) ? "Board packed" : "Make space in your pack";

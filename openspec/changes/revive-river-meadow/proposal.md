@@ -24,3 +24,6 @@ Let Runa pitch a tent beside her fire and use her personal chest from the shelte
 
 ## Cabin life
 Allow Runa to turn her tent into a permanent timber cabin and furnish it to her taste. Protect the home and its private belongings when founding a village later.
+
+## Homestead
+Let an independent Runa grow food and keep hens beside her cabin. Give the smallholding a use even after other settlers arrive.

@@ -34,3 +34,8 @@ Reuse the furnished room, bed, private chest, door, hearth and room camera. Leav
 
 ### Finding Runa’s cabin
 The owner wants Runa’s home to stand out among other cottages. Give its vertical boards a weathered fjord blue on all elevations and the ivory-framed door a honey finish. Keep the existing turf, dimensions and silhouette. Use permanent personal ownership for mesh selection, independent of furnishings, role and site order. Shared cottages and the miller retain their red paint.
+
+### The kitchen garden
+Let Runa build a planted box and a nesting shelter for two domestic hens for two personally carried boards, from her furnished cabin. Use the existing entrance and workbench. Keep the door clear and the garden by the front wall. Show the pair and nesting box without introducing roaming wildlife, predators, hunger or a daily obligation. Model the hens and plants in the existing timber style.
+
+Each morning after construction, ripe vegetables and eggs can supply one savoury oatcake. Bake from the cabin at most once that day, only with space in the existing snack allowance. Keep the produce visible if she waits. No unattended stock accumulation, no village resource transfer. Save the last collection day with the personal home. Keep the home usable as shelter after founding.
