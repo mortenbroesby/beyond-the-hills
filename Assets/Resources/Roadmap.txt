@@ -2,7 +2,7 @@
 ## A life in the valley
 Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Runa, come home with supper and spend the afternoon deciding where the village needs a bridge.
 
-Start with a village to plan construction straight away. The hall is built and Marta and Erik are already there. Or start as Runa to explore River Meadow and choose where to settle. Once you have a village, tap Runa or Village to switch roles.
+Start with a village to plan construction straight away. The hall is built and Marta and Erik are already there. Or start as Runa to explore River Meadow and choose where to settle. After founding, open Actions for Build, People and Overview. Choose Village view for staffing. Tap Runa to return.
 
 ### What makes a good day?
 For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.
@@ -11,7 +11,7 @@ This guide starts with the valley you can play today. The last chapters describe
 
 ## Choosing a home
 ### River Meadow
-Runa brings an axe, one log and three grain. Find level ground near water and trees. Actions → Camp lets you light a fire or build a shelter. Both are optional.
+Runa brings an axe, a flint pick, one log and three grain. Find level ground near water and trees. Actions → Build lets you light a fire or build a shelter. Both are optional.
 
 ### Your first year
 When starting in Village, choose 14 days per season or a shorter first year with 7 days per season. From the second year, each season lasts 14 days.
@@ -20,18 +20,18 @@ When starting in Village, choose 14 days per season or a shorter first year with
 In winter, crops grow at 75% speed on Easy and half speed on Normal. You arrive with the same supplies on either setting.
 
 ### Invite your first neighbours
-Open Actions → Found village. Tap clear ground to move the hall. Rotate it to face the entrance where you want it, then choose Confirm site. Manage the village yourself or Continue as Runa and let Marta plan. Marta and Erik unload the cart and start building automatically.
+Open Actions → Found village. Tap clear ground to move the hall. Rotate it to face the entrance where you want it, then choose Confirm site. Choose Plan it myself or Let Marta plan. You keep playing as Runa either way. Marta and Erik unload the cart and start building automatically.
 
 ## Two ways to spend a day
 ### Living here
 As Runa you can walk into the mist, gather wild seeds, plant a grove, fish or work a trade. Walking past a fir leaves it standing. Cutting it is a separate choice. Your pack, equipment and practice belong to the person you’re playing.
 
-Leave Runa to tend grain and she’ll gather wild seed, find clear soil and take the harvest home. Use Hold to stop her. After you walk somewhere she waits for you. Tap the sickle for Garden, Harvest, Gather or Fish. Tap it again to close. For a single action, open Tools. Choose Sow and then Crops to pick a seed. Grain and fish travel home automatically. On a square you pick, Plant leaves the harvest to you. Tend here asks her to bring it in.
+Leave Runa to tend grain and she’ll gather wild seed, find clear soil and take the harvest home. Use Hold to stop her. After you walk somewhere she waits for you. Tap the sickle for Garden, Harvest, Gather or Fish. Tap it again to close. For a single action, open Actions → Tools. Choose Sow and then Crops to pick a seed. Grain and fish travel home automatically. On a square you pick, Plant leaves the harvest to you. Tend here asks her to bring it in.
 
 ### Who makes decisions while you’re away?
 Choose Appoint mayor to let a neighbour plan construction. She can plan timber production, shelter and meals while doing ordinary work herself. She looks for a little space between buildings but can build side by side. She chooses what to build and where. You’ll hear when she places an order. Tap a site on the map or choose More → Buildings to inspect work.
 
-Choose I’ll build to decide what to build and when. Open Mayor from Tools or More to appoint someone or take charge. Pause planning keeps the mayor in office until you resume. Existing jobs continue.
+Choose Plan it myself to decide what to build and when. Open Mayor from Tools or More to appoint someone or take charge. Pause planning keeps the mayor in office until you resume. Existing jobs continue.
 
 ### Learning at your own pace
 Free play is the default. Optional tutorials cover village planning, resident life, the first harvest and iron tools. You can leave a lesson halfway through a cast and still catch the fish. The valley keeps its own time and people still need supper.

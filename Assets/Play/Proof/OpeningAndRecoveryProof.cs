@@ -138,6 +138,18 @@ namespace Hills
                 Pick(world.View.WorldToScreenPoint(world.Ground(x,z)));
                 RefreshScreen();
             }
+            void CrowdQuickSlots()
+            {
+                var slots=town.Workers[town.Controlled].Slots;
+                slots[2]=slots[3]=new PackSlot {Good=Good.Stone,Count=1};
+                RefreshScreen();
+                if(narrow && StickCentre.y!=H-145) throw new Exception("Make room for four slots");
+            }
+            void CheckHiddenBar()
+            {
+                if(StickCentre.y!=H-70 || hitLayer.Q<ScreenAction>("Pack")!=null)
+                    throw new Exception("Anchor movement when the quick bar is hidden");
+            }
             void Tree()
             {
                 foreach(var t in town.Trees)
@@ -168,7 +180,12 @@ namespace Hills
             }
             switch(step)
             {
-                case 3: Tree(); Shot("Timber"); break;
+                case 3:
+                    CrowdQuickSlots();
+                    Tree();
+                    CheckHiddenBar();
+                    Shot("Timber");
+                    break;
                 case 4:
                     GuestAction("Cancel");
                     if(town.HasTarget || town.Timber!=1 || resourceCell.HasValue) throw new Exception("Cancel tree");
@@ -177,10 +194,11 @@ namespace Hills
                     if(!town.HasTarget || town.Tool!=PlotKind.Walk) throw new Exception("Walk safely");
                     StartValley(saved);
                     break;
-                case 5: Shore(); Shot("Shore"); break;
+                case 5: CrowdQuickSlots(); Shore(); CheckHiddenBar(); Shot("Shore"); break;
                 case 6:
                     GuestAction("Fish nearby");
                     if(town.Workers[town.Controlled].Task!=Work.Fishing) throw new Exception("Explicit fish");
+                    CheckHiddenBar();
                     StartValley(saved);
                     break;
                 case 7:
@@ -234,7 +252,7 @@ namespace Hills
             {
                 case 3: Press("Actions"); break;
                 case 4: Shot("Actions"); break;
-                case 5: Press("Camp"); break;
+                case 5: Press("Build"); break;
                 case 6: Shot("Camp"); break;
                 case 7: Press("Back"); Press("Gather"); break;
                 case 8: Shot("Gather"); break;
@@ -315,7 +333,7 @@ namespace Hills
             switch(step)
             {
                 case 17:
-                    GuestAction("Tools");
+                    GuestAction("Actions"); GuestAction("Tools");
                     if(!orders || drawer!=Drawer.Root) throw new Exception("Open Tools");
                     Shot("Tools");
                     break;
@@ -330,7 +348,7 @@ namespace Hills
                     Back();
                     if(orders || !Personal || town.HasTarget || town.Independent || gardenTool!=PlotKind.Walk)
                         throw new Exception("Browsing assigned work");
-                    GuestAction("Tools");
+                    GuestAction("Actions"); GuestAction("Tools");
                     GuestAction("View and help");
                     Shot("View");
                     break;
@@ -737,12 +755,11 @@ namespace Hills
             RefreshScreen();
             var journal=hitLayer.Q<ScreenAction>("Journal") ?? throw new Exception("Missing journal");
             var book=journal.key.Item1;
-            var bar=MapControlBar;
-            bool aligned=town.SoloJourney ? book.xMax==W-58-6 && book.center.y==36 :
-                narrow ? book.xMax==bar.xMax && book.y==bar.yMax+6 :
-                book.xMax==bar.x-6 && book.center.y==bar.center.y;
-            if(!aligned || !town.SoloJourney && book.Overlaps(bar))
-                throw new Exception("Keep the journal separate and aligned with its neighbour");
+            if(book.xMax!=W-64 || book.center.y!=36 || hitLayer.Q<ScreenAction>("Sky clock")==null ||
+                hitLayer.Q<ScreenAction>("Settings")==null ||
+                town.Workers[town.Controlled].Task!=Work.Fishing &&
+                (hitLayer.Q<ScreenAction>("Actions")==null || hitLayer.Q<ScreenAction>("Pack")==null))
+                throw new Exception("Keep the clock, journal, settings and dock across founding");
             if(hitLayer.Q<ScreenAction>("Runa’s day")!=null)
                 throw new Exception("Keep care in the journal and the map clear");
         }
@@ -753,8 +770,28 @@ namespace Hills
             if(step==20 || step==21)
             {
                 RefreshScreen();
-                SubmitButton(screen.Q<Button>("Role"));
-                ConsumeMapCommand();
+                if(step==20)
+                {
+                    GuestAction("Sky clock");
+                    GuestAction("Daily report");
+                    if(panel!=Panel.Daily || !Personal) throw new Exception("Daily report from Runa’s clock");
+                    Back();
+                    GuestAction("Actions");
+                    GuestAction("People");
+                    if(!Personal || panel!=Panel.People) throw new Exception("Roster as Runa");
+                    Back();
+                    GuestAction("Actions");
+                    GuestAction("Overview");
+                    if(!Personal || panel!=Panel.Overview) throw new Exception("Overview as Runa");
+                    Back();
+                    GuestAction("Actions");
+                    GuestAction("Village view");
+                }
+                else
+                {
+                    SubmitButton(screen.Q<Button>("Role"));
+                    ConsumeMapCommand();
+                }
                 RefreshScreen();
                 if(step==20)
                 {
@@ -1025,7 +1062,7 @@ namespace Hills
                     Advance(16);
                     RefreshScreen();
                     Press("Actions");
-                    Press("Camp");
+                    Press("Build");
                     Press("Shelter");
                     Press("Build shelter");
                     Advance(6);
@@ -1039,7 +1076,7 @@ namespace Hills
                     Press("Found village");
                     if(town.InvitationSent) throw new Exception("Reading mail called the cart");
                     Press("Confirm site");
-                    Press("Continue as Runa");
+                    Press("Let Marta plan");
                     Advance(4);
                     town.SetPlanning(false);
                     Advance(18);
@@ -1656,7 +1693,7 @@ namespace Hills
                     Shot("ChooseRole");
                     break;
                 case 6:
-                    Press("Manage the village");
+                    Press("Plan it myself");
                     Advance(1);
                     if(!town.SettlersComing || !Save()) throw new Exception("Save incoming cart");
                     Shot("Cart");
@@ -1670,7 +1707,7 @@ namespace Hills
                     break;
                 case 8:
                     Advance(1);
-                    if(!overview || town.Planning || town.HallX!=-4 || town.Sites[0].Facing!=1 ||
+                    if(!Personal || !town.GuidingHero || town.Planning || town.HallX!=-4 || town.Sites[0].Facing!=1 ||
                         !town.FoundedVillage || !Save()) throw new Exception("Handoff at chosen hall");
                     Shot("Work");
                     break;
@@ -1684,10 +1721,26 @@ namespace Hills
                     Shot("Ready");
                     break;
                 case 10:
-                    ExecuteMap(MapCommand.Role,0);
-                    if(!Personal) throw new Exception("Visit as Runa");
+                    CheckDock();
+                    GuestAction("Actions");
+                    GuestAction("Build");
+                    if(panel!=Panel.Construct || !Personal) throw new Exception("Build without leaving Runa");
+                    GuestAction("Materials");
+                    var area=new Rect(0,0,narrow?320:602,BuildHeight);
+                    var point=BuildCard(0,area.width).center;
+                    BuildInput(area,new ListGesture {type=GestureType.MouseDown,mousePosition=point});
+                    BuildInput(area,new ListGesture {type=GestureType.MouseUp,mousePosition=point});
+                    Pick(world.View.WorldToScreenPoint(world.Ground(-5,0)));
+                    if(!Personal || tool!=Tool.Place || blueprint!=Kind.Woodcutter || !target.HasValue ||
+                        WalkingMode || town.HasTarget || town.Sites.Count!=1) throw new Exception("Preview without walking");
+                    GuestAction("Cancel");
+                    CheckDock();
                     break;
-                case 11: Shot("RunaAfter"); break;
+                case 11:
+                    toast="";
+                    GuestAction("Actions");
+                    Shot("RunaAfter");
+                    break;
             }
             return ProofAction.Hold;
         }
@@ -1721,7 +1774,7 @@ namespace Hills
                     saved.Build=current;
                     RefreshScreen();
                     if(hitLayer.Q<ScreenAction>("Actions")==null || hitLayer.Q<ScreenAction>("Journal")==null || hitLayer.Q<ScreenAction>("Pause")!=null ||
-                        hitLayer.Q<ScreenAction>("Fish")!=null || artLayer.Q<Medallion>()!=null)
+                        hitLayer.Q<ScreenAction>("Fish")!=null || artLayer.Q<Medallion>()==null || hitLayer.Q<ScreenAction>("Runa")==null)
                         throw new Exception("Expected a quiet trail header and folded actions");
                     if(hitLayer.Q<ScreenAction>("Shelter")!=null)
                         throw new Exception("Settlement belongs in Camp");
@@ -1742,7 +1795,7 @@ namespace Hills
                     if(hitLayer.Q<ScreenAction>("Find Runa")==null || hitLayer.Q<ScreenAction>("Shelter")!=null ||
                         hitLayer.Q<ScreenAction>("Signe")!=null || hitLayer.Q<ScreenAction>("Mill story")!=null)
                         throw new Exception("World actions only");
-                    Press("Camp");
+                    Press("Build");
                     Back();
                     RefreshScreen();
                     Press("Gather");
@@ -1753,6 +1806,15 @@ namespace Hills
                     if(hitLayer.Q<ScreenAction>("Camp")!=null || hitLayer.Q<ScreenAction>("Fish")!=null)
                         throw new Exception("Journal must not start work");
                     Press("Back");
+                    Press("Pack");
+                    if(panel!=Panel.Pack || hitLayer.Q<ScreenAction>("Hall stores")!=null) throw new Exception("Solo pack");
+                    Press("Done");
+                    Press("Actions");
+                    Press("People");
+                    Press("Back");
+                    Press("Overview");
+                    if(innPage!=InnPage.Care || panel!=Panel.Lantern) throw new Exception("Personal overview");
+                    Press("Back"); Press("Back");
                     if(town.HasTarget || town.Timber!=1 || town.UnreadLetters!=unread || town.InvitationSent)
                         throw new Exception("Browsing changed journey");
                     CheckDock();
@@ -1763,12 +1825,12 @@ namespace Hills
                     if(!town.SeekingHome) throw new Exception("Found a house on arrival");
                     RefreshScreen();
                     Press("Actions");
-                    Press("Camp");
+                    Press("Build");
                     Press("Shelter");
                     Press("Cancel");
                     if(!town.SeekingHome || town.Timber!=1) throw new Exception("Preview must leave the meadow unclaimed");
                     Press("Actions");
-                    Press("Camp");
+                    Press("Build");
                     Press("Campfire");
                     Press("Light fire");
                     Advance(4);
@@ -1801,11 +1863,11 @@ namespace Hills
                     StartValley(saved);
                     RefreshScreen();
                     Press("Actions");
-                    Press("Camp");
+                    Press("Build");
                     Press("Sleep");
                     Press("Sleep until morning");
                     Press("Actions");
-                    Press("Camp");
+                    Press("Build");
                     Press("Pack up");
                     if(town.HasStop || town.Day!=2 || town.Timber!=0) throw new Exception("Breakfast departure");
                     Press("Cut fir");
@@ -1836,7 +1898,7 @@ namespace Hills
                         throw new Exception($"Shelter approach {runa.X},{runa.Z} timber {town.Timber} {town.CampIssue(-4,0)}");
                     RefreshScreen();
                     Press("Actions");
-                    Press("Camp");
+                    Press("Build");
                     Press("Shelter");
                     Press("Build shelter");
                     Advance(2);
@@ -1861,7 +1923,7 @@ namespace Hills
                     Press("Back");
                     if(town.InvitationSent || !town.AtFire) throw new Exception("Preview committed camp");
                     Press("Confirm site");
-                    Press("Continue as Runa");
+                    Press("Let Marta plan");
                     Advance(1);
                     if(!town.InvitationSent || !Save()) throw new Exception("Resume arrival");
                     Shot("ComingHome");

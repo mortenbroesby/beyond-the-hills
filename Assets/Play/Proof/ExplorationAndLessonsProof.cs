@@ -11,7 +11,7 @@ namespace Hills
         {
             var origin=panel;
             RefreshScreen();
-            if(panel==Panel.Room || town.SoloJourney)
+            if(panel==Panel.Room || MeadowControls)
             {
                 var cog=hitLayer.Q<ScreenAction>("Settings");
                 if(cog==null || cog.key.Item1.width!=cog.key.Item1.height || cog.key.Item1.width<44)

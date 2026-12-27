@@ -44,7 +44,7 @@ namespace Hills
             else
             {
                 Topic(65,Lesson.Village,7,"Run the village","Found the hall, make planks and plan a crossing.");
-                Label(x+14,y+170,width-28,82,"Guide Runa, then choose Tools → View and help → Tutorials for personal lessons.",17);
+                Label(x+14,y+170,width-28,82,"Guide Runa, then open Actions → Tools → View and help → Tutorials.",17);
             }
             if(Button(x,y+353,width,town.Tutorial==Lesson.Off ? "Back to free play" : "End tutorial",size:17))
                 StartTutorial(Lesson.Off);
@@ -89,15 +89,15 @@ namespace Hills
                         return (12,"Your first catch","Each fish feeds one villager. Your next cast will be faster.",true);
                     if(w.Task==Work.Fishing)
                         return (12,"Fishing","Wait for a bite or move to stop. You’ll bring the catch home.",true);
-                    return (12,"Fish from shore","Choose Tools → Fish once. Before founding, use Actions → Gather → Fish.",false);
+                    return (12,"Fish from shore","At a riverbank, choose Actions → Tools → Fish once.",false);
                 case 2:
-                    return (5,"Wild seeds",town.FoundSeeds ? "You found seeds. Choose Sow in Tools to preview a planting spot." :
-                        "Use Tools → Gather, then confirm. Walking past a patch leaves it alone.",town.FoundSeeds);
+                    return (5,"Wild seeds",town.FoundSeeds ? "Choose Actions → Tools → Sow to preview a planting spot." :
+                        "Choose Actions → Tools → Gather, then confirm. Walking is safe.",town.FoundSeeds);
                 case 3:
                     return (7,"Carry a load",w.Packed>0 ? "The first six slots are on your quick bar. Select a tool there to equip it." :
                         "At home, open Pack. Choose stone in Hall stores and take one.",w.Packed>0);
                 default:
-                    return (11,"Choose your day","Zoom out and keep walking. Tap Village to plan, then tap your name to return.",true);
+                    return (11,"Choose your day","Open Actions → Build to plan. For staffing choose Actions → Village view.",true);
             }
         }
 

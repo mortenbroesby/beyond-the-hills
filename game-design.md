@@ -60,7 +60,7 @@ The [free play](README.md#free-play-and-tutorials) example below follows the ear
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Start with a village to open Build immediately, or as Runa choose **Actions → Found village**, position the entrance and confirm the site. Manage the village yourself or continue as Runa with Marta planning.
+1. Start with a village to open Build immediately, or as Runa choose **Actions → Found village**, position the entrance and confirm the site. Choose **Plan it myself** or **Let Marta plan**. Keep playing as Runa either way.
 2. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. After the sawmill, two stone remain towards the four needed for the windmill and bakery.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Press **R**, start at the hall gate and select a workshop. Compare the trip times, adjust the bend and choose **Lay road**. Watch a worker make the trip.
 4. Inspect the [farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
@@ -460,7 +460,7 @@ Sending a party beyond a border is different from keeping a workshop supplied th
 
 **Four bearings at a fixed isometric tilt (B, amended)**
 
-Zoom smoothly and turn in 90° steps around the current centre. Keep strict isometry and the same zoom through every turn. Share buildings, characters, props and animations across scales. Guide Runa at garden scale. Keep the current controls at every scale. Use the top Village command to plan and choose Runa to return. Keep the person, job, cargo, clock and choice of who builds through both changes. A placement preview keeps its own tools.
+Zoom smoothly and turn in 90° steps around the current centre. Keep strict isometry and the same zoom through every turn. Share buildings, characters, props and animations across scales. Guide Runa at garden scale. Keep the current controls at every scale. Open Actions → Build to plan while playing as Runa. For staffing choose Actions → Village view and tap Runa to return. Keep the person, job, cargo, clock and choice of who builds through both changes. A placement preview keeps its own tools.
 
 Pick a porter beside a distinctive bend. Zoom until you can inspect the load, then pull back. Check that the name shortcut returns to the same person. The same porter should have moved just as far as the elapsed game time permits. Watch the feet, roof edge and tree canopy as you go. Turn twice to see the other bank and twice more to check the original view. The resident and job stay the same. [Engineering evidence](#engineering-direction) sets the limits of what has been tested.
 
@@ -481,6 +481,8 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 <a id="decision-27"></a>
 
 ### 27 · How do I know what is happening without opening a panel?
+
+**Founding controls amendment · 27 December 2026.** The top switch separated personal movement from planning under [26](#decision-26). The owner found the automatic HUD change disorienting and [approved keeping Runa’s controls](openspec/changes/keep-runa-controls/proposal.md). Founding now changes who plans without replacing the personal interface. Keep Pack, Actions, the clock, portrait, journal and settings in place. Build, People and Overview gain village functions. Full Village view remains an explicit choice.
 
 **Surface stone amendment · 27 December 2026.** The owner wants Runa to recover after spending the last stone. Give her a permanent flint pick and let her [break boulders](README.md#find-a-home-in-river-meadow) by hand. Inspection and walking leave the rock intact. A completed job pays into the personal pack under decision 16. The forged mining tool under decision 20 keeps its underground role. Try three candidate rocks per 20 by 20 cells and two stone per rock. These quantities are open to tuning.
 
@@ -755,7 +757,7 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 | [24 · Transport](#decision-24) | Walking and individual loads. [Solid timber](Assets/World/Timber.cs) is in review. Other carried goods remain illustrated. No vehicles. [Workers](Assets/World/Workers.cs) |
 | [25 · Territory](#decision-25) | Bounded settlement. No influence or territorial claims. [World](Assets/World/ValleyWorld.cs) |
 | [26 · Camera](#decision-26) | Quarter turns, orthographic zoom and pan preserve [personal control](Assets/Simulation/Meadow.cs). [Zoom](Assets/Play/ValleyGame.cs) keeps the active role and tools. Crowding needs review. [World](Assets/World/ValleyWorld.cs) |
-| [27 · Interface](#decision-27) | Portrait and camera follow identify Runa. The [two scales trial](openspec/changes/guide-one-valley/tasks.md) adds Tools and a contextual action for Runa, a [five-action toolbar](captures/PhoneVillagePlan.png) and live stocks for Village. Open More → Mayor to see who is in charge or tap a site to inspect work. With tips off, the [garden trial](openspec/changes/grow-resident-garden/tasks.md) offers gathering, sowing, inspection, packing and delivery on the map. Control layout remains open. No district overlays. [Interface](Assets/Play/Interface.cs) |
+| [27 · Interface](#decision-27) | [Founding checks](openspec/changes/keep-runa-controls/tasks.md) against `3a5f25b` compare the [solo HUD](captures/HybridFjord/Continuity/SoloRest.png) and [hall work](captures/HybridFjord/Continuity/Together.png). Actions opens personal and village controls. The journal holds invitations. Village view keeps staffing and Overview → Goods shows public stock. [Interface](Assets/Play/Interface.cs) |
 | [28 · Time](#decision-28) | The [sky clock and outdoor lighting](README.md#reading-the-sky-clock) follow the simulation. Days of 4 minutes 48 seconds at 1×, bounded variation in daylight planning, [goal-oriented action planning](Assets/Simulation/VisitPlanner.cs) for idle villagers choosing a visit, rest and return before supper, overnight rest and rotating shifts. [Clock](Assets/Simulation/DailyLife.cs) |
 | [29 · Planning](#decision-29) | Preview and confirm placement and road endpoints. No district blueprints. [Interface](Assets/Play/Interface.cs) |
 | [30 · Sandbox](#decision-30) | Free play opens above the village. [Optional role lessons](Assets/Play/Tutorials.cs) support skipping, dismissal and return. Residents can also follow the first harvest or iron upgrade. Recurring suppers create demand for bread. [Town](Assets/Simulation/Town.cs) |

@@ -128,7 +128,15 @@ namespace Hills
                 next+=pitch;
             }
             if(CommandSlot(left,top,15,"Pack")) Open(Panel.Pack);
-            if(CommandSlot(left+(narrow ? 49 : 58),top,7,"Tools")) orders=true;
+            if(CommandSlot(left+(narrow ? 49 : 58),top,7,MeadowControls ? "Actions" : "Tools"))
+            {
+                if(!MeadowControls) { orders=true; return; }
+                skyMenu=false;
+                ClearWorldChoice();
+                choosingWork=false;
+                neighbourPage=-1;
+                trailPage=TrailPage.Actions;
+            }
         }
 
         bool CommandSlot(float x,float y,int icon,string title)
@@ -138,7 +146,7 @@ namespace Hills
             if(hit.Contains(pointer)) Box(hit,Moss,9);
             if(icon==15) ActionIcon(x+width/2-20,y,40,MarkArt.Pack);
             else Icon(x+width/2-17,y+1,34,icon);
-            Label(x,y+34,width,22,title,14,true,Cream);
+            Label(x,y+34,width,22,title,title=="Actions" ? 13 : 14,true,Cream);
             return ActionAt(hit,title);
         }
     }

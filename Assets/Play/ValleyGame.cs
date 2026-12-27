@@ -212,7 +212,7 @@ namespace Hills
             if(resourceCell.HasValue || pickedNeighbour!=null) { ClearWorldChoice(); return; }
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }
             if(panel==Panel.Map && trailPage==TrailPage.Found && placingHall) { trailPage=TrailPage.Walk; return; }
-            if(panel==Panel.Map && town.SoloJourney && ActionMenu) { BackFromActions(); return; }
+            if(panel==Panel.Map && MeadowControls && ActionMenu) { BackFromActions(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
             if(panel==Panel.Construct && buildGroup!=BuildHome) { buildGroup=BuildHome; buildOffset=0; return; }
@@ -329,6 +329,7 @@ namespace Hills
         PlotKind gardenTool;
         Vector2Int? gardenCell;
         bool overview;
+        bool MeadowControls => Personal && town.OpenMeadow && town.GuidingHero;
         bool Personal => playing && !overview && town.Controlled>=0;
 
         void PlayAs()
@@ -478,10 +479,15 @@ namespace Hills
         {
             if(town.SoloJourney)
             {
+                if(WalkingMode && Input.GetKeyDown(KeyCode.I)) { Open(Panel.Pack); return; }
+                if(WalkingMode)
+                    for(int i=0;i<QuickCount;i++)
+                        if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))) QuickSelect(i);
                 if(Input.GetKeyDown(KeyCode.Space)) paused=!paused;
                 if(Input.GetKeyDown(KeyCode.F5) && Save()) Notice("Valley saved");
                 return;
             }
+            if(MeadowControls && ActionMenu) return;
             if(Personal && !orders && site<0 && follow<0)
             {
                 if(Input.GetKeyDown(KeyCode.I)) { Open(Panel.Pack); return; }
@@ -491,7 +497,11 @@ namespace Hills
             }
             if(Input.GetKeyDown(KeyCode.B)) QueueMap(MapCommand.Build);
             else if(Input.GetKeyDown(KeyCode.G)) QueueMap(MapCommand.Goods);
-            else if(Input.GetKeyDown(KeyCode.R)) QueueMap(tool==Tool.Place ? MapCommand.RotatePlan : MapCommand.Road);
+            else if(Input.GetKeyDown(KeyCode.R))
+            {
+                if(MeadowControls && tool==Tool.Inspect) RoadMode();
+                else QueueMap(tool==Tool.Place ? MapCommand.RotatePlan : MapCommand.Road);
+            }
             else if(Input.GetKeyDown(KeyCode.Home)) Centre();
             else if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) QueueMap(MapCommand.Pause);
             if(Input.GetKeyDown(KeyCode.F3)) debug=!debug;
@@ -692,11 +702,11 @@ namespace Hills
             {
                 if(panel==Panel.Room) return new Vector2(76,H-167);
                 if(panel==Panel.Cave) return new Vector2(70,H-70);
-                bool aboveSlots=Personal && !town.SoloJourney && QuickStart()-5<136;
+                bool aboveSlots=Personal && (!town.SoloJourney || JourneyDockVisible) && QuickStart()-5<136;
                 return new Vector2(70,H-(aboveSlots ? 145 : 70));
             }
         }
-        bool WalkingMode => Personal && !town.SettlersComing && !orders && gardenTool==PlotKind.Walk && !(town.SoloJourney && (target.HasValue || trailPage!=TrailPage.Walk || town.BuildingStop));
+        bool WalkingMode => Personal && tool==Tool.Inspect && !ActionMenu && !town.SettlersComing && !orders && gardenTool==PlotKind.Walk && !(town.SoloJourney && (target.HasValue || trailPage!=TrailPage.Walk || town.BuildingStop));
         bool CanTurnMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
             (!Personal || gardenTool==PlotKind.Walk ||
              gardenCell.HasValue && SeedBar);
@@ -937,6 +947,7 @@ namespace Hills
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
             ClearWorldChoice();
+            if(MeadowControls && ActionMenu) return;
             if(town.SoloJourney)
             {
                 if(town.SettlersComing || town.BuildingStop || trailPage!=TrailPage.Walk) return;
@@ -1002,7 +1013,7 @@ namespace Hills
                 Notice("Walk here as a villager to lift the mist.");
                 return;
             }
-            if(Personal || tool==Tool.Decorate)
+            if(Personal && tool==Tool.Inspect || tool==Tool.Decorate)
             {
                 if(Personal && gardenTool==PlotKind.Walk)
                 {

@@ -157,10 +157,7 @@ namespace Hills
             if(tending) { GardenBar(); return; }
             if(town.OpenMeadow && town.GuidingHero)
             {
-                var bar=MapControlBar;
-                if(narrow) JournalKey(bar.xMax-50,bar.yMax+6);
-                else JournalKey(bar.x-56,bar.center.y-24);
-                string hint=CareHint;
+                string hint=skyMenu ? "" : CareHint;
                 if(!string.IsNullOrEmpty(hint))
                 {
                     HudPanel(8,72,244,43);

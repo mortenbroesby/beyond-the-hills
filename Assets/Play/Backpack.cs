@@ -27,6 +27,17 @@ namespace Hills
         void Backpack()
         {
             var w=town.Workers[town.Controlled];
+            if(town.SoloJourney)
+            {
+                float left=(W-344)/2,packTop=(H-492)/2;
+                PanelSurface(new Rect(left,packTop,344,492));
+                Portrait(town.Controlled,left+6,packTop+4,46);
+                Label(left+52,packTop,240,54,"Runa’s pack",22,true,Gold);
+                Label(left,packTop+56,344,48,$"Grain {town.CarriedGrain+town.CampGrain}    Fish {town.PersonalFish}    Meals {town.GrilledFish+town.Porridge}",16);
+                PackGrid(w,left+10,packTop+99);
+                if(Button(left+10,packTop+434,324,"Done",true)) Map();
+                return;
+            }
             float width=narrow ? 344 : 650;
             float x=(W-width)/2, y=(H-492)/2;
             PanelSurface(new Rect(x,y,width,492));
@@ -100,6 +111,7 @@ namespace Hills
             if(Button(x+165,y+234,159,"Split",false,item.Count>1 && town.CanArrangePack,16))
             { movingSlot=splitSlot=true; packResult=""; confirmDeposit=false; }
 
+            if(town.SoloJourney) return;
             if(item.Tool==Gear.Lantern)
             {
                 bool lit=w.Equipped==w.Selected;

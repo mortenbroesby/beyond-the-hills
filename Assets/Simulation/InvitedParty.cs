@@ -17,6 +17,7 @@ namespace Hills
             t.UnpackStop();
             t.InvitationTick=1+RoadTicks+UnloadTicks;
             t.ReceiveSettlers();
+            t.TakeCharge();
             return t;
         }
 
@@ -74,7 +75,7 @@ namespace Hills
             JoinVillage(0);
             JoinVillage(2);
             if(MartaOnArrival) Appoint(0);
-            else TakeCharge();
+            // Planning responsibility does not change who the player controls.
             MartaOnArrival=false;
             SpaceWorkers(true);
             MapRevision++;

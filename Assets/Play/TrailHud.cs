@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum TrailPage { Walk, Actions, Camp, Gather, Cook, Neighbour, Sleep, Found, Table, Mill }
+        enum TrailPage { Walk, Actions, Contacts, Camp, Gather, Cook, Neighbour, Sleep, Found, Table, Mill }
         TrailPage trailPage;
         bool placingHall,previewHome,skyMenu,showTrailTime;
         string siteNotes;
@@ -23,10 +23,15 @@ namespace Hills
             Label(66,12,98,22,$"{town.CurrentSeason} {town.SeasonDay}",15,true,Cream);
             string phase=town.MoonUp ? "Night" : town.Phase;
             Label(66,32,98,26,paused ? "Paused" : showTrailTime ? $"{town.Hour:00}:{town.Minute:00}" : phase,17,true,Gold);
-            if(ActionAt(new Rect(10,6,162,60),"Sky clock")) skyMenu=!skyMenu;
+            bool clockAvailable=trailPage==TrailPage.Walk && (town.SoloJourney ||
+                (!orders && site<0 && follow<0 && tool==Tool.Inspect && gardenTool==PlotKind.Walk));
+            if(!clockAvailable) skyMenu=false;
+            else if(ActionAt(new Rect(10,6,162,60),"Sky clock")) skyMenu=!skyMenu;
             if(skyMenu)
             {
-                HudPanel(10,71,162,110);
+                HudPanel(10,71,162,town.SoloJourney ? 110 : 210);
+                if(!town.SoloJourney && Button(18,229,146,"Daily report",size:16)) { Open(Panel.Daily); return; }
+                if(!town.SoloJourney && Button(18,179,146,$"Speed · {speed}×",size:16)) ExecuteMap(MapCommand.Speed,0);
                 if(Button(18,79,146,paused ? "Play" : "Pause",true)) paused=!paused;
                 if(Button(18,129,146,showTrailTime ? "Hide time" : "Show time",size:16))
                     TogglePreference("trail-time",ref showTrailTime);
@@ -34,10 +39,13 @@ namespace Hills
             if(town.SettlersComing) return;
             if(SettingsCog(W-58,12)) return;
             if(town.BuildingStop || target.HasValue || trailPage!=TrailPage.Walk) return;
+            if(!town.SoloJourney && (orders || site>=0 || follow>=0 || tool!=Tool.Inspect || gardenTool!=PlotKind.Walk)) return;
             JournalKey(W-114,12);
+            Portrait(town.Controlled,W-170,12,48);
+            if(ActionAt(new Rect(W-170,12,48,48),"Runa")) ShowInnPage(InnPage.Care);
         }
 
-        bool ActionMenu => trailPage is TrailPage.Actions or TrailPage.Camp or TrailPage.Gather;
+        bool ActionMenu => trailPage is TrailPage.Actions or TrailPage.Contacts or TrailPage.Camp or TrailPage.Gather;
 
         void BackFromActions()
         {
@@ -49,19 +57,19 @@ namespace Hills
         {
             float x=W-380;
             bool root=trailPage==TrailPage.Actions;
-            float height=root || trailPage==TrailPage.Gather ? 332 : 266;
+            float height=root ? 376 : trailPage==TrailPage.Gather ? 332 : 266;
             float y=H-height-8;
             HudPanel(x,y,370,height);
             bool ready=town.CanArrangePack;
-            string heading=root ? "Actions" : trailPage==TrailPage.Camp ? "Camp" : "Gather";
+            string heading=root ? "Actions" : trailPage==TrailPage.Contacts ? "People" : trailPage==TrailPage.Camp ? "Camp" : "Gather";
             Label(x,y+5,370,31,heading,22,true,Gold);
-            Label(x+4,y+36,362,26,ready
+            Label(x+4,y+36,362,26,!town.SoloJourney ? (hints && !town.WelcomedNeighbour ? "Village view · First neighbour hints" : "Plan here or open Village view for staffing") : ready
                 ? $"Logs {town.Timber}    Fish {town.PersonalFish}    Grain {town.CarriedGrain+town.CampGrain}    Meals {town.GrilledFish+town.Porridge}"
                 : "Wait for Runa to finish moving",16,true,Cream);
             const int log=-1, axe=-2, fish=-3, cook=-4, hall=-5;
             bool Row(int row,string verb,string detail,int emblem,bool enabled=true)
             {
-                float top=y+67+row*66;
+                float top=y+(root ? 153 : 67)+row*66;
                 var hit=new Rect(x+10,top,350,60);
                 bool hot=enabled && hit.Contains(pointer);
                 Box(hit,enabled ? hot ? Moss : Pine : Ink,13);
@@ -78,15 +86,53 @@ namespace Hills
             if(Button(x+10,H-71,114,"Back",size:16,h:50)) { BackFromActions(); return; }
             if(root)
             {
-                if(Row(0,"Found village","Choose your village hall site",hall,ready)) { ChooseHall(); return; }
-                if(Row(1,"Camp",!town.HasStop ? "Light a fire or build a shelter" :
-                    town.AtFire ? "Cook or sleep here" : "Return to your fire",7)) trailPage=TrailPage.Camp;
-                if(Row(2,"Gather","Fish, timber and stone",12)) trailPage=TrailPage.Gather;
+                bool Tile(int index,MapCommand command,string name)
+                {
+                    var r=new Rect(x+10+index*118,y+67,114,78);
+                    Box(r,r.Contains(pointer) ? Moss : Pine,13);
+                    Visual<VillageIcon>(new Rect(r.center.x-19,r.y+5,38,38)).Show(command);
+                    Label(r.x,r.y+44,114,29,name,17,true,Gold);
+                    return ActionAt(r,name);
+                }
+                if(Tile(0,MapCommand.Build,"Build"))
+                {
+                    if(town.SoloJourney) trailPage=TrailPage.Camp;
+                    else { CloseTrail(); ExecuteMap(MapCommand.Build,0); }
+                    return;
+                }
+                if(Tile(1,MapCommand.People,"People"))
+                {
+                    if(town.SoloJourney) trailPage=TrailPage.Contacts;
+                    else { CloseTrail(); Open(Panel.People); }
+                    return;
+                }
+                if(Tile(2,MapCommand.Overview,"Overview"))
+                {
+                    CloseTrail();
+                    if(town.SoloJourney) ShowInnPage(InnPage.Care);
+                    else Open(Panel.Overview);
+                    return;
+                }
+                if(town.SoloJourney)
+                {
+                    if(Row(0,"Gather","Fish, timber and stone",12)) trailPage=TrailPage.Gather;
+                    if(Row(1,"Found village","Preview a site for the hall",hall,ready)) { ChooseHall(); return; }
+                }
+                else
+                {
+                    if(Row(0,"Tools","Land, fishing and village life",7)) { CloseTrail(); orders=true; return; }
+                    if(Row(1,"Village view","Switch to planning and staffing",hall)) { CloseTrail(); RequestVillage(); return; }
+                }
                 if(Button(x+130,H-71,230,"Find Runa",size:16,h:50))
                 {
                     CloseTrail();
                     FocusResident();
                 }
+            }
+            else if(trailPage==TrailPage.Contacts)
+            {
+                if(Row(0,"Signe","Trading post · Read her letter",2)) { CloseTrail(); Open(Panel.Lantern); ReadFrom(Letter.Signe,InnPage.Journal); }
+                if(Row(1,"Edda","Lantern Inn · Read her letter",2)) { CloseTrail(); Open(Panel.Lantern); ReadFrom(Letter.Edda,InnPage.Journal); }
             }
             else if(trailPage==TrailPage.Gather)
             {
@@ -198,6 +244,8 @@ namespace Hills
             return true;
         }
 
+        bool JourneyDockVisible => WalkingMode && !resourceCell.HasValue && town.Workers[town.Controlled].Task!=Work.Fishing;
+
         void JourneyHud()
         {
             float left=(W-370)/2;
@@ -214,10 +262,11 @@ namespace Hills
             }
             if(ActionMenu) { TrailActions(); return; }
             if(trailPage!=TrailPage.Walk) { TrailCard(left); return; }
+            bool inspecting=ResourceActions();
             if(WalkingMode) WalkControls();
-            if(ResourceActions()) return;
+            if(inspecting) return;
             var runa=town.Workers[town.Controlled];
-            bool busy=town.BuildingStop || target.HasValue || runa.Task==Work.Fishing;
+            bool busy=!JourneyDockVisible;
             float y=H-(busy ? 152 : 78);
             bool fishing=runa.Task==Work.Fishing;
             float dock=Mathf.Max(140,W-310),span=W-10-dock;
@@ -246,6 +295,8 @@ namespace Hills
                 return;
             }
 
+            QuickBar();
+            y-=76;
             string status=town.HasTarget ? runa.Status :
                 town.AtInn ? (town.InnEvening ? "Lantern Inn · The table is open" : "Lantern Inn · A bed for the night") :
                 town.AtPost ? "Signe · The trading post" : town.AtFire ?
@@ -256,18 +307,12 @@ namespace Hills
                 town.HasStop ? "Walk to camp" : town.Timber==0 ? "Cut fir" : null;
             string hint=CareHint;
             if(!string.IsNullOrEmpty(hint)) status=hint;
-            if(Button(W-100,y+8,90,"Actions",size:16,h:54))
-            {
-                skyMenu=false;
-                trailPage=TrailPage.Actions;
-                return;
-            }
             if(primary==null)
             {
                 if(status!="")
                 {
-                    HudPanel(dock,y+8,span-96,54);
-                    Label(dock+1,y+8,span-98,54,status,15,true,Gold);
+                    HudPanel(dock,y+8,span,54);
+                    Label(dock+1,y+8,span-2,54,status,15,true,Gold);
                 }
                 return;
             }
@@ -278,7 +323,7 @@ namespace Hills
                 HudPanel(dock,y-48,span,48);
                 Label(dock+4,y-48,span-8,48,status,15,true,Gold);
             }
-            if(!NearbyAction(dock,y+8,span-96,place,primary,primary,town.AtPost ? 2 : town.AtInn ? 12 : 7,-1,town.CanArrangePack)) return;
+            if(!NearbyAction(dock,y+8,span,place,primary,primary,town.AtPost ? 2 : town.AtInn ? 12 : 7,-1,town.CanArrangePack)) return;
             skyMenu=false;
             switch(primary)
             {
@@ -392,15 +437,15 @@ namespace Hills
 
         void EnterFoundedVillage()
         {
-            float elapsed=age;
+            float elapsed=age, previousZoom=zoom;
             int bearing=world.Bearing;
             StartValley(null,town);
             age=elapsed;
             world.Turn(bearing,true);
-            if(Personal) FocusResident(true);
+            if(Personal) zoom=previousZoom;
             else Centre();
             world.Size=zoom;
-            if(Save()) Notice(Personal ? "Marta is planning · The hall is underway" : "Hall underway · You plan the village");
+            if(Save()) Notice(town.Planning ? "Marta is planning · The hall is underway" : "Hall underway · Actions opens village tools");
         }
 
         void TrailCard(float x)
@@ -433,11 +478,11 @@ namespace Hills
                     Label(x+148,y+180,212,44,"One ingredient per serving",14,true,Cream);
                     break;
                 case TrailPage.Found:
-                    Title("A new beginning");
+                    Title("Who will plan the village?");
                     Label(x+5,y+40,360,29,town.HasStop ? "Pack camp and call the cart here." : "Marta and Erik will build the hall here.",16);
-                    Label(x+5,y+74,360,43,"You can switch roles later.\nAs Runa, you leave planning to Marta.",16,true,Gold);
-                    if(Button(x+10,y+124,350,"Manage the village",true,size:17)) CommitHall(false);
-                    else if(Button(x+151,y+180,209,"Continue as Runa",size:16)) CommitHall(true);
+                    Label(x+5,y+74,360,43,"Keep playing as Runa either way.\nMarta can choose what to build.",16,true,Gold);
+                    if(Button(x+10,y+124,350,"Plan it myself",true,size:17)) CommitHall(false);
+                    else if(Button(x+151,y+180,209,"Let Marta plan",size:16)) CommitHall(true);
                     break;
                 case TrailPage.Table:
                     Title("Runa’s supper");

@@ -82,7 +82,7 @@ namespace Hills
             int seconds=SimulationClock.NormalSeconds(ticks);
             string portion=catches>0 ? $"{catches} fish en route" : "1 fish per diner";
             Label(x,y+34,width,26,$"{seconds/60}:{seconds%60:00} left at 1×  ·  {portion}",15);
-            Label(x,y+65,width,54,"At a known bank, use Tools → Fish once.\nBring each catch home before supper.",15);
+            Label(x,y+65,width,54,"At a bank, tap Actions → Tools → Fish once.\nBring each catch home before supper.",15);
             bool free=town.Adventurer>=0 && town.Workers[town.Adventurer].Task==Work.Standby;
             if(Button(x+6,y+125,width-12,free ? "Guide Runa" : "Runa is busy",true,free,16))
             { GuideRuna(); return; }
