@@ -3,6 +3,7 @@
 - [x] 1.2 Shape the terrain-following ridges, shade the soil and align grain.
 - [x] 1.3 Inspect partial tilling, crops and harvest and record results.
 
+- [ ] 1.4 Soften only the outer boundary and inspect adjacent tilled squares.
 ## Verification
 
 - Unity 6000.3.31f1 `ValleyBuild.ProofMac` with `-valleyScenario fields` first rejected the previous flat surface with “Expected two raised planting rows”. The new mesh passed the same test for partial tilling, staggered planting, a restored sheaf delivery and the end of one round before clearing. The player measured terrain-relative crests, trough sides and neighbouring end heights.
