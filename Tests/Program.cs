@@ -13,6 +13,7 @@ if(args.Contains("--banks")) { FishingBankChecks.Run(); return; }
 if(args.Contains("--carpenter-return")) { MealChecks.Investment(); return; }
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
+if(args.Contains("--living-village")) { LivingVillage.Run(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
 RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;

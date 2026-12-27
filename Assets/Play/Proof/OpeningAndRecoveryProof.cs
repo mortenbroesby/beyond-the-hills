@@ -1269,6 +1269,28 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        // Fixed framing and 12 simulation seconds per image, including both endpoints.
+        ProofAction CaptureVillage(int step)
+        {
+            if(step==1)
+            {
+                StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                Centre();
+                zoom=world.Size=Mathf.Max(11,10/Aspect);
+            }
+            else if(step<=302)
+            {
+                if(step>2) Advance(12);
+                if(!overview || !town.Planning || age!=(step-2)*12)
+                    throw new Exception($"Growth clock or role changed at {age}");
+                if(step is 2 or 27 or 77 or 152 or 302)
+                    Debug.Log($"VALLEY milestone {age}s {town.Villagers} residents {town.Beds} beds {town.Sites.Count} sites");
+                Shot($"Growth{step-2:D3}");
+            }
+            else Debug.Log($"VALLEY growth {age}s {town.Villagers} residents {town.Beds} beds {town.Sites.Count} sites");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckVillageHelp(int step)
         {
             switch(step)

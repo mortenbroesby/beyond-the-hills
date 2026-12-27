@@ -34,6 +34,8 @@ Choose **Play** and a difficulty in River Meadow. **Continue** restores either p
 
 ### Try a village scenario
 
+[Watch a fresh River Meadow village grow for an hour](captures/LivingVillage/Hour.mp4) or [review the six-start benchmark](captures/LivingVillage/README.md).
+
 Open **Settings → [Scenarios](captures/Scenarios/Menu.png)** on the title screen. Each choice starts a temporary River Meadow village. Switch between Village and [Runa](captures/Scenarios/Runa.png) with the same controls in all three. **Settings → Checkpoint** and **Retry** work during that visit. **Exit trial** discards the scenario and brings back your regular title save. Reopening the scenario starts it fresh.
 
 | Scenario | What to look for |
