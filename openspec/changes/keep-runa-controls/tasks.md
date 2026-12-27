@@ -19,3 +19,9 @@ The invitation check initially failed at automatic handoff. Both planning choice
 Unity 6000.3.31f1 ValleyBuild.Mac scenarios `dock` and `place-hall` passed at 390×844, 844×390, 360×640 and 1440×900. Includes a fresh hints-off start, pack, journal, stop and gathering, both planner choices, restored cart and village, foreign save rejection, doors, neighbours, full quick slots, reports, explicit role switch, mouse-style building selection, map preview and cancellation. The separate `actions`, `drawers`, `quick-village`, `targets`, `hints` and `boulders` runs passed at 390×844 and 1440×900 before the final tutorial copy and daily report assertion. Phone views are Mac layouts with simulated controls. WebGL and device touch remain unverified.
 
 Review follow-up on the combined fishing-hand build. With four occupied quick slots the stick must only rise while the bar is visible. The same visibility check now drives the solo layout and stick clearance. `targets` and `dock` passed again at 390×844, 844×390 and 360×640, including [tree inspection](../../../captures/HybridFjord/Continuity/Timber.png), shore selection, active fishing and full-bar clearance.
+
+## Destination switch
+
+- [ ] 6. Check one-tap switching and return, hidden solo switch and contextual recentering.
+- [ ] 7. Implement the shared position, icon destinations and updated guidance.
+- [ ] 8. Verify Mac layouts, review captures and run strict validation and coverage.
