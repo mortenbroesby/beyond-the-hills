@@ -227,10 +227,13 @@ namespace Hills
                 var s=town.Sites[i];
                 var body=houses[i].Find("Structure");
                 var bounds=body.GetComponent<MeshFilter>().sharedMesh.bounds;
+                // The barn is centred on its gate. Its bound straw projects to -0.89.
+                float front=s.Kind switch { Kind.Farm=>-.90f, Kind.Warehouse=>-1.05f, _=>-.83f };
+                float back=s.Kind switch { Kind.Farm=>.90f, Kind.Warehouse=>2.5f, _=>1.75f };
+                float height=s.Stage<2 ? .18f : 1;
                 if(body.position!=Ground(s.X,s.Z) || body.rotation!=FacingRotation(s.Facing) ||
-                   bounds.min.y>.01f || bounds.max.y<1 || bounds.size.z<1 ||
-                   bounds.min.z<(s.Kind==Kind.Warehouse ? -1.05f : -.83f) ||
-                   bounds.max.z>(s.Kind==Kind.Warehouse ? 2.5f : 1.75f))
+                   bounds.min.y>.01f || bounds.max.y<height || bounds.size.z<1 ||
+                   bounds.min.z<front || bounds.max.z>back)
                     throw new System.Exception("Misaligned building "+s.Kind+" "+bounds);
             }
             Debug.Log("VALLEY solid workshops at "+Size);

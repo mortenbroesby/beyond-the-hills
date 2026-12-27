@@ -44,3 +44,16 @@ A direct Village start SHALL offer a mill, field and crossing through the mayor 
 - **WHEN** they restore a checkpoint after ordering
 - **THEN** the commitment and its cost persist and the same salvage cannot be claimed twice
 - **AND** solo founding and the independent river mill remain unaffected
+
+### Requirement: Readable building progress
+The player SHALL see construction progress through five distinct model states with deliveries, hammering and cutting tied to real work.
+
+#### Scenario: Watching builders
+- **WHEN** a crew builds a home
+- **THEN** stakes, foundation, timber frame, enclosure and the finished home appear in sequence
+- **AND** workers deliver materials and use a hammer and a hand saw during appropriate stages
+- **AND** the finished home is furnished and ready for occupants
+
+#### Scenario: Reduced motion
+- **WHEN** reduced motion is enabled or the player pauses
+- **THEN** the saw stays at the workpiece without cycling and the build keeps its simulation state

@@ -2294,6 +2294,8 @@ namespace Hills
                 "utility-yards" => (0,16),
                 "wind-power" => (0,17),
                 "recovery" => (0,28),
+                "river-workshop" => (0,57),
+                "cottage-stages" => (270,279),
                 "power-view" => (0,6),
                 "power-poles" => (0,16),
                 "village-copper" => (0,12),
