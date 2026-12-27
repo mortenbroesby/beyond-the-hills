@@ -14,4 +14,6 @@ The full Mac player proof passed at 390 × 844 and 1280 × 720. After correcting
 
 `openspec validate --all --strict` and `python3 Tools/check-openspec.py origin/main` passed. The owner can judge whether one automatic garden errand at a time gives enough activity alongside separate farm and hut tasks.
 
-- [ ] 8. Reduce the hut exterior and compare the same view before and after, including basket pickup in portrait and landscape.
+- [x] 8. Reduce the hut exterior and compare the same view before and after, including basket pickup in portrait and landscape.
+
+Mac player `forager` passed before and after at 390×844 and 844×390. Compare the waiting basket [before](../../../captures/Work/HutBefore.png) and [after](../../../captures/Work/HutAfter.png) at the same camera and clock. The portrait `building-taps` scenario passed. Physical phone acceptance remains open.

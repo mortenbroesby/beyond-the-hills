@@ -86,6 +86,7 @@ namespace Hills
             if(kind==Kind.Hall && stage==4) return Hall(x,z,facing);
             var model=StructureMesh(kind,stage,flourMill);
             var root=Root(kind.ToString(),x,z);
+            if(kind==Kind.Forager) root.localScale=Vector3.one*.8f;
             root.localRotation=FacingRotation(facing);
             var body=Draw("Structure",model,solidSurface,root);
             props.Clear();
