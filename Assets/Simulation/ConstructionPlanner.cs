@@ -93,12 +93,12 @@ namespace Hills
             bool delegated=FoundedVillage && SquareOpen;
             int demand=!delegated && CanExpand ? Math.Max(Villagers,BedGoal) : Villagers;
             var choice=planner.Choose(Sites,Beds,demand,Day,delayed);
-            if(delegated && !Sites.Exists(s=>s.Suspended || !s.Complete) &&
+            if(FoundedVillage && !Sites.Exists(s=>s.Suspended || !s.Complete) &&
                 choice.Project!=Kind.Woodcutter && choice.Project!=Kind.Sawmill)
             {
                 bool AvailableYard(Kind kind) => RebuildAfter[(int)kind]<=VillageTime &&
                     Unlocked(kind) && !Sites.Exists(s=>s.Kind==kind);
-                if(CanExpand && Beds<=Villagers && RebuildAfter[(int)Kind.Cottage]<=VillageTime)
+                if(delegated && CanExpand && Beds<=Villagers && RebuildAfter[(int)Kind.Cottage]<=VillageTime)
                 {
                     foreach(var home in new[]{Kind.Longhouse,Kind.FamilyCottage})
                     {
@@ -111,9 +111,9 @@ namespace Hills
                     }
                     choice=planner.Propose(Kind.Cottage,"Room for neighbours");
                 }
-                else if(Adults>=3 && AvailableYard(Kind.Forager))
+                else if(((delegated && Adults>=3) || (Adults==2 && FullSuppers()<=1)) && AvailableYard(Kind.Forager))
                     choice=planner.Propose(Kind.Forager,"Berries for supper");
-                else if(Adults>=6 && choice.Project==Kind.Hall)
+                else if(delegated && Adults>=6 && choice.Project==Kind.Hall)
                 {
                     if(!Learned(Study.Practice) && AvailableYard(Kind.School))
                         choice=planner.Propose(Kind.School,"Learn to fish");

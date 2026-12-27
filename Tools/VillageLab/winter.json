@@ -1,5 +1,5 @@
 {
-  "opening": "village",
+  "opening": "fixtureVillage",
   "maps": ["Meadow", "Pine"],
   "difficulties": ["Normal"],
   "seeds": [7, 17],
