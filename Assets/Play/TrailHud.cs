@@ -116,7 +116,7 @@ namespace Hills
                 {
                     var r=new Rect(x+10+index*118,y+67,114,78);
                     Box(r,r.Contains(pointer) ? Moss : Pine,13);
-                    Visual<VillageIcon>(new Rect(r.center.x-19,r.y+5,38,38)).Show(command);
+                    Emblem(r.center.x-19,r.y+5,38,VillageTile(command));
                     Label(r.x,r.y+44,114,29,name,17,true,Gold);
                     return ActionAt(r,name);
                 }

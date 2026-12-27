@@ -37,6 +37,8 @@ Keep mission acceptance, travel and delivery distinct. Let a nearby person offer
 
 Use a familiar silhouette in a stable slot for frequent, reversible navigation. Give it a programmatic name and pressed or focused feedback. A new symbol should open a named, reversible view or have a visible cue. Check the icon at actual size, with colour removed, without hover and again after a return visit. A name in a test selector alone does not establish assistive technology support.
 
+Compare object and command icons with their neighbours in the rendered screen. Match the painted Toolbar and FjordActions art in silhouette weight, lighting, detail and apparent size. Replace outliers wherever that action repeats, including headings and alternate role menus. Keep simple navigation and playback symbols legible.
+
 Use a verb when meaning is ambiguous. “Walk to Signe” and “Talk to Signe” predict different results. Put a short consequence beside choices that look similar. Show material, quantity, ownership and permanence before a spend. Check the value on a disabled button against the condition disabling it. Contrast a missing bakery with a working bakery holding zero bread. Show why an expected action is blocked and where to recover. Hide irrelevant options. Preserve explicit consent for cutting, spending, fighting and founding.
 
 ## Verify and report
