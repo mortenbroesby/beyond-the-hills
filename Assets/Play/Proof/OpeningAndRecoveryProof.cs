@@ -2841,7 +2841,7 @@ namespace Hills
                     break;
                 case 4:
                     Outfit(Town.InhabitedVillage(9,Difficulty.Normal,true));
-                    BeginExpedition(true);
+                    WalkIntoCave();
                     if(!town.Cave.Active) throw new Exception("Spear expedition");
                     Advance(.25f);
                     Shot("Spear"+tier);

@@ -2439,7 +2439,7 @@ namespace Hills
                 "daylight" => (0,10),
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),
                 "copper" => (0,19),
-                "map-dungeon" => (0,5),
+                "map-dungeon" => (0,7),
                 "troll-cave" => (562,576),
                 "warden-pass" => (562,569),
                 "vault" => (562,578),

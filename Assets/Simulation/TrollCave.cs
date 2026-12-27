@@ -38,7 +38,7 @@ namespace Hills
             return g;
         }
         public Monster[] Guards={ Spawn(0),Spawn(1),Spawn(2),Spawn(3),new Monster{Kind=Species.Warden,Health=0,X=WardenX,Z=WardenZ} };
-        public bool Active,Defeated,ChestOpen,FromMap;
+        public bool Active,Defeated,ChestOpen;
         public int Health=100,Thrust,Guard;
         public float X,Z,GoalX,GoalZ;
         [NonSerialized] int[] route;
@@ -256,21 +256,21 @@ namespace Hills
         public TrollCave Cave=new TrollCave();
         public bool HasWoodenSpear => Adventurer>=0;
 
+        // A scout must finish her journey. Taking control mid-trip would recall her.
+        public bool CanWalkToDungeon => !Cave.Active && !SettlersComing && !BuildingStop && Adventurer>=0 &&
+            (GuidingHero ? CanArrangePack : Controlled<0 && Workers[Adventurer].Task==Work.Standby && Eligible(Workers[Adventurer]));
+
+        public string WalkToDungeon()
+        {
+            if(!CanWalkToDungeon) return "Runa is busy";
+            var arch=SecretAt(Secret.Ruins);
+            if(!GuidingHero && !TakeControl(Adventurer)) return "Runa is busy";
+            return MoveTo(arch.X,arch.Z+1);
+        }
+
         public bool EnterCave()
         {
             if(Cave.Active || SettlersComing || BuildingStop || !HasWoodenSpear || !GuidingHero || !AtSecret(Secret.Ruins)) return false;
-            return BeginCave(false);
-        }
-
-        // Taking control of a travelling hero recalls her. Only borrow an idle Runa.
-        public bool CanEnterMappedCave => !Cave.Active && Controlled<0 && Adventurer>=0 &&
-            Workers[Adventurer].Task==Work.Standby && Eligible(Workers[Adventurer]);
-
-        public bool EnterMappedCave() => CanEnterMappedCave && TakeControl(Adventurer) && BeginCave(true);
-
-        bool BeginCave(bool fromMap)
-        {
-            Cave.FromMap=fromMap;
             Cave.Arrive();
             Cave.Health=100;
             Cave.Defeated=false;
@@ -285,7 +285,6 @@ namespace Hills
                 Cave.Trial=TrollCave.Challenge.Lost;
                 Cave.Guards[TrollCave.Warden]=new TrollCave.Monster {Kind=TrollCave.Species.Warden,Health=0,X=WardenX,Z=WardenZ};
             }
-            if(Cave.Active && Cave.FromMap) ReleaseControl();
             Cave.ExtractionTicks=0;
             Cave.Active=false;
         }
@@ -392,7 +391,7 @@ namespace Hills
             }
             bool fighting=c.Trial==TrollCave.Challenge.Fighting;
             return fighting==(c.Guards[TrollCave.Warden].Health>0) && (!fighting || (c.Active && !c.ChestOpen)) &&
-                (!c.Active || (GuidingHero && !c.Defeated && (c.FromMap ? CanArrangePack : AtSecret(Secret.Ruins)))) &&
+                (!c.Active || (GuidingHero && !c.Defeated && AtSecret(Secret.Ruins))) &&
                 c.Health>=0 && c.Health<=100 && (c.Health==0)==c.Defeated &&
                 c.Guard>=0 && c.Guard<=9 &&
                 c.Thrust>=0 && c.Thrust<=8 && Open(c.X,c.Z) && Open(c.GoalX,c.GoalZ);

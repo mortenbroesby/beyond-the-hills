@@ -70,7 +70,8 @@ Shader "Valley/AdventureChart"
                 float2 offset=pixel-.5*_Size;
                 float2 p=offset.x*_Across+offset.y*_Down;
                 float4 cell=tex2D(_MainTex,.5+p*_MainTex_TexelSize.xy);
-                float edge=max(abs(p.x),abs(p.y))-.5*(_MainTex_TexelSize.z-2);
+                float2 border=abs(p)-.5*(_MainTex_TexelSize.zw-2);
+                float edge=max(border.x,border.y);
                 float3 tint=lerp(terrain(p,cell),ink,smoothstep(-.2,.2,edge));
                 tint=lerp(tint,gold,.65*(1-smoothstep(.04,.35,abs(edge))));
 

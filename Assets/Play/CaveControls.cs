@@ -6,9 +6,9 @@ namespace Hills
     {
         bool offeringWager;
         float bountyUntil;
-        void BeginExpedition(bool fromMap=false)
+        void BeginExpedition()
         {
-            if(!(fromMap ? town.EnterMappedCave() : town.EnterCave())) return;
+            if(!town.EnterCave()) return;
             overview=false;
             ShowExpedition(false);
             Save();
@@ -36,7 +36,6 @@ namespace Hills
             town.LeaveCave();
             world.HideCave();
             Map();
-            if(town.Cave.FromMap) Village();
             if(town.Cave.Defeated)
             {
                 var hero=town.Workers[town.Adventurer];
@@ -47,7 +46,7 @@ namespace Hills
                 (town.SoloJourney && !town.HasStop ? "Back in the meadow" : "Back at base")+" · Pack safe"+(lost ? " · 6 in chest" : "") :
                 lost ? "6 coins remain in the chest" :
                 town.Cave.ChestOpen ? "Troll cave cleared" :
-                town.Cave.FromMap ? "Back in the valley · Progress saved" : "Back at the arch · Progress saved");
+                "Back at the arch · Progress saved");
         }
 
         void CaveTap(Vector2 point)
