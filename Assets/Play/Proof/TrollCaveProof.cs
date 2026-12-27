@@ -211,6 +211,18 @@ namespace Hills
                     GuestAction("Explore and trade");
                     GuestAction("Adventure map");
                     if(!atlas) throw new Exception("Open Adventure map from More");
+                    for(int turn=0;turn<4;turn++)
+                    {
+                        world.Turn(1,true);
+                        RefreshScreen();
+                        var chartBounds=new Rect(0,0,328,192);
+                        foreach(var place in Town.Places)
+                        {
+                            var hit=ScoutTarget(chartBounds,place);
+                            if(!hit.Contains(ChartPoint(chartBounds,place.X,place.Z)))
+                                throw new Exception($"Missed {place.Name} at bearing {world.Bearing}");
+                        }
+                    }
                     Shot("DungeonMap");
                     break;
                 case 5:

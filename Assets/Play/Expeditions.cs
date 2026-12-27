@@ -199,17 +199,18 @@ namespace Hills
         }
 
         // Keep the 46-point tap areas separate even when a turn brings two pins close.
-        Vector2 ScoutTarget(Rect map,Landmark place)
+        Rect ScoutTarget(Rect map,Landmark place)
         {
             var point=ChartPoint(map,place.X,place.Z);
             foreach(var neighbour in Town.Places)
             {
+                if(place.X==neighbour.X && place.Z==neighbour.Z) continue;
                 var delta=point-ChartPoint(map,neighbour.X,neighbour.Z);
-                if(delta==Vector2.zero || Abs(delta.x)>=46 || Abs(delta.y)>=46) continue;
+                if(Abs(delta.x)>=46 || Abs(delta.y)>=46) continue;
                 if(Abs(delta.x)>Abs(delta.y)) point.x+=Sign(delta.x)*(47-Abs(delta.x))/2;
                 else point.y+=Sign(delta.y)*(47-Abs(delta.y))/2;
             }
-            return point;
+            return new Rect(point.x-23,point.y-23,46,46);
         }
 
         bool DungeonRoute(Rect map)
@@ -222,7 +223,7 @@ namespace Hills
                 // Leave each scout target intact when the arch projects beside it.
                 foreach(var place in Town.Places)
                 {
-                    var other=ScoutTarget(map,place);
+                    var other=ScoutTarget(map,place).center;
                     if(Abs(pin.x-other.x)>=45 || Abs(pin.y-other.y)>=45) continue;
                     pin.x=other.x+Sign(pin.x-map.center.x)*45;
                 }
@@ -282,8 +283,7 @@ namespace Hills
             {
                 var p=Town.Places[i];
                 var pt=Point(p.X,p.Z);
-                var target=ScoutTarget(map,p);
-                var hit=new Rect(target.x-23,target.y-23,46,46);
+                var hit=ScoutTarget(map,p);
                 Box(new Rect(pt.x-20,pt.y-20,40,40),Ink,20);
                 Box(new Rect(pt.x-18,pt.y-18,36,36),journey==i ? Gold : Brass,18);
                 Box(new Rect(pt.x-15,pt.y-15,30,30),Pine,15);
