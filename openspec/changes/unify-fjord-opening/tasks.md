@@ -31,8 +31,12 @@ Checked the night loader in Chrome with Unity held back and the morning menu in 
 
 ## 6. First daylight reveal
 
-- [ ] 6.1 Cover the empty night sky, accessible name and staged day reveal in browser and player checks.
-- [ ] 6.2 Retire night lettering and time the first menu without replaying on return.
-- [ ] 6.3 Check the opening across sizes and record results and limits.
-- [ ] 6.4 Check a local, softly varying lantern light and steady reduced-motion alternative at phone and desktop sizes.
-- [ ] 6.5 Check lower portrait framing, header, fresh and saved actions, version and wide layout. Update touch journeys.
+- [x] 6.1 Cover the empty night sky, accessible name and staged day reveal in browser and player checks.
+- [x] 6.2 Retire night lettering and time the first menu without replaying on return.
+- [x] 6.3 Check the opening across sizes and record results and limits.
+- [x] 6.4 Check a local, softly varying lantern light and steady reduced-motion alternative at phone and desktop sizes.
+- [x] 6.5 Check lower portrait framing, header, fresh and saved actions, version and wide layout. Update touch journeys.
+
+Unity 6000.3.31f1 ProofMac 810 passed interface-motion at 390×844, 844×390 and 1280×720, satin-menu at those sizes and 390×700, and recovery at 1280×720. The timing check uses 8-bit tint alpha after an intermittent exact-float failure. Inspected opening frames, fresh, trial and saved states, Settings and River Meadow. At 390×844 the scene and title move down 84 pixels and Play moves down 90 pixels. The first 390×700 attempt covered the boots. The final crop limits travel to keep them visible. The version sits below the controls and the speaker remains at top right.
+
+Chrome captured the loader at the three main sizes. The old night mark failed the updated check. The new template passed python3 -B Tools/test-web-assets.py --browser including both audio policies and cache handling, with a temporary local timeout around browser.close after disconnect. node Tools/recover-web.cjs passed. The browser package uses a stub engine. Updated the real WebGL journeys for timing and tap positions and checked their syntax. Physical phone and combined WebGL player testing remain open. No deployment.
