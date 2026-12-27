@@ -59,55 +59,37 @@ public static class ValleyBuild
     }
 
     [MenuItem("Valley/Build Mac")]
-    public static void Mac() => BuildMac("Mac", "Builds/Mac/Beyond the Hills.app");
+    public static void Mac() => Build("Mac", "Builds/Mac/Beyond the Hills.app");
 
     [MenuItem("Valley/Build Mac proofs")]
-    public static void ProofMac() => BuildMac("Mac Proof", "Builds/ProofMac/Beyond the Hills.app");
+    public static void ProofMac() => Build("Mac Proof", "Builds/ProofMac/Beyond the Hills.app");
 
-    public static void ProfileMac() => BuildMac("Mac Performance", "Builds/ProfileMac/Valley.app");
+    public static void ProfileMac() => Build("Mac Performance", "Builds/ProfileMac/Valley.app");
 
     [MenuItem("Valley/Build Web")]
-    public static void Web() => BuildWeb("Builds/Web", false);
-    public static void ProfileWeb() => BuildWeb("Builds/ProfileWeb", true);
+    public static void Web() => Build("Web", "Builds/Web");
+    public static void ProfileWeb() => Build("Web Performance", "Builds/ProfileWeb", BuildOptions.CleanBuildCache);
 
-    static void PrepareBuild(string path)
-    {
-        Prepare();
-        foreach(var shader in Resources.LoadAll<Shader>(""))
-            if(ShaderUtil.ShaderHasError(shader)) throw new Exception("Shader failed: "+shader.name);
-        Directory.CreateDirectory(Path.GetDirectoryName(path));
-    }
-
-    static void RequireSuccess(BuildReport report)
-    {
-        if (report.summary.result != BuildResult.Succeeded) throw new Exception("Build failed: " + report.summary.result);
-    }
-
-    static void BuildMac(string name, string path)
+    static void Build(string name, string path, BuildOptions options = BuildOptions.None)
     {
         // A target-only build can inherit the active profile's test symbols.
         string asset = $"Assets/Settings/Build Profiles/{name}.asset";
         var profile = AssetDatabase.LoadAssetAtPath<BuildProfile>(asset);
-        if (!profile) throw new FileNotFoundException("Missing Mac build profile", asset);
-        PrepareBuild(path);
+        if (!profile) throw new FileNotFoundException("Missing build profile", asset);
+        Prepare();
+        foreach(var shader in Resources.LoadAll<Shader>(""))
+            if(ShaderUtil.ShaderHasError(shader)) throw new Exception("Shader failed: "+shader.name);
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
         var report = BuildPipeline.BuildPlayer(new BuildPlayerWithProfileOptions {
-            buildProfile = profile, locationPathName = path
+            buildProfile = profile, locationPathName = path, options = options
         });
-        RequireSuccess(report);
+        if (report.summary.result != BuildResult.Succeeded) throw new Exception("Build failed: " + report.summary.result);
+        if (report.summary.platform == BuildTarget.WebGL) AddWebArtwork(path);
         Debug.Log("Built " + path + " in " + report.summary.totalTime);
     }
 
-    static void BuildWeb(string path, bool profile)
+    static void AddWebArtwork(string path)
     {
-        if (BuildProfile.GetActiveBuildProfile() && EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL)
-            throw new InvalidOperationException("Switch to Web before exporting from a Mac profile.");
-        PrepareBuild(path);
-        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-            scenes = new[] { Scene }, locationPathName = path, target = BuildTarget.WebGL,
-            options = profile ? BuildOptions.Development | BuildOptions.CleanBuildCache : BuildOptions.None,
-            extraScriptingDefines = profile ? new[] { "VALLEY_PROFILE" } : Array.Empty<string>()
-        });
-        RequireSuccess(report);
         foreach(string art in new[]{"Dusk.jpg","DuskWide.jpg"})
             File.Copy("Assets/Editor/"+art,Path.Combine(path,"Build",art),true);
         // Use the sleeping troll from the bottom right command slot.
@@ -124,6 +106,5 @@ public static class ValleyBuild
         File.WriteAllBytes(Path.Combine(path,"troll.png"),icon.EncodeToPNG());
         UnityEngine.Object.DestroyImmediate(icon);
         UnityEngine.Object.DestroyImmediate(atlas);
-        Debug.Log("Built " + path + " in " + report.summary.totalTime);
     }
 }
