@@ -26,6 +26,8 @@ Shader "Valley/Patch" {
         float grit=valleyNoise(i.uv*14);
         float3 soil=lerp(float3(.28,.155,.09),float3(.62,.39,.2),grit);
         soil*=.9+.1*sin(i.uv.y*11+grit);
+        // Farm squares meet edge to edge. Only individual garden patches fade.
+        if (_Bed>2.5) return float4(displayColor(daylight(soil)),1);
         if (_Bed<1.5) return float4(displayColor(daylight(soil*.6)),.61*(1-smoothstep(.19,.99,length(i.uv))));
         return float4(displayColor(daylight(soil)),.94*(1-smoothstep(.25,.42,radius+grit*.04)));
     }
