@@ -29,7 +29,11 @@ namespace Hills
             if(Priority>0) ResumeAppointment(Priority);
             for(int i=1;i<Sites.Count;i++)
                 if(i!=Priority) ResumeAppointment(i);
-            bool directed=DispatchProjects(scheduler);
+            // With two founders the automatic carrier is the only builder while the other tends berries.
+            bool share=Planning && FoundedVillage && Adults==2 && !Workers.Exists(w=>w.HaulSlot>0);
+            var relief=share ? Roster(false) : scheduler;
+            bool directed=DispatchProjects(relief);
+            bool foraging=share && Workers.Exists(w=>w.Task==Work.Forage);
             CollectBaskets();
             DispatchHall();
             StaffMachines(scheduler);
@@ -38,6 +42,11 @@ namespace Hills
 
             if (!HallReady) Assign(0, scheduler);
             if (Priority > 0 && (!directed || Sites[Priority].Complete)) Assign(Priority, scheduler);
+            // The automatic carrier can saw the first load while the other founder cuts timber.
+            if(share && Priority==0)
+                for(int i=1;i<Sites.Count;i++)
+                    if(Sites[i].Kind==Kind.Sawmill && Sites[i].Complete && Sites[i].Logs>0)
+                        Assign(i,relief);
             // Give the oven spare hands before routine jobs when the next meal is short.
             bool needsBread=!PackedSupper && Available(Good.Bread)<SupperCost;
             int supply=-1;
@@ -50,7 +59,11 @@ namespace Hills
             }
             for (int i = 1; i < Sites.Count; i++)
                 if (i != Priority && i!=supply && (!directed || Sites[i].Complete) &&
-                    !(needsBread && Sites[i].Complete && Sites[i].Kind==Kind.Bakery)) Assign(i, scheduler);
+                    !(needsBread && Sites[i].Complete && Sites[i].Kind==Kind.Bakery))
+                {
+                    bool cover=!Sites[i].Complete || (foraging && Sites[i].Kind==Kind.Woodcutter);
+                    Assign(i,cover ? relief : scheduler);
+                }
             RecordShifts();
             StartVisit(scheduler);
         }
