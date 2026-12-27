@@ -40,3 +40,5 @@ Reduce the Settings heading while retaining the visible build number.
 Reduce the bright outlines on rotation, save, restore and exit so the primary action leads.
 
 Extend the faint edge to the Scenarios entry in title Settings.
+
+Use the same spacing above Scenarios as above rotation whenever Settings switches lead into an action row.
