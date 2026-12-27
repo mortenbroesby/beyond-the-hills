@@ -1,5 +1,5 @@
 - [x] 1. Baseline openings, separate professions, price Forestry, integrate school and lodge planning and prove renewal without player intervention.
-- [ ] 2. Implement persistent mixed designations, cutting and protection with preview, confirmation, cancellation, clearance and recovery.
+- [x] 2. Implement persistent mixed designations, cutting and protection with preview, confirmation, cancellation, clearance and recovery.
 - [ ] 3. Prove species timing, physical yields, seed custody, labour and solo control. Verify models, stages and stumps.
 - [ ] 4. Forecast production and demand. Tune mayor reserves, shortage response and expansion against long-run trials.
 - [ ] 5. Add renewable fruit, resin and nuts with real uses and recovery checks.
@@ -20,3 +20,7 @@ python3 -B Tools/test_research.py
 The two-adult inn journey exposed competition for the only available worker. Release the scholar after learning Forestry and give a depleted grove a turn before routine quarry work. Keep enough planks for the lodge while studying. On classic starts, the first bakery stays ahead of the school to preserve the second supper. The Hard fishing test prioritises the second hut. Rack capacity fixtures supply standing trees for real cuts.
 
 Full Release simulation passed with tips on and off, same-build checkpoints and replay. Unity 6000.3.31f1 ProofMac passed grove and rack at 390×844, 844×390 and 1280×720 plus portrait knowledge and dock. The inspector groups the cutter role beside Staff at the bottom, the lodge shows its named worker and the Book shows 30 points. Checked the lower-left joystick at rest, steering and release before and after founding. Native Mac windows only. Physical touch and WebGL remain unverified.
+
+## Woodland painting
+
+Release simulation and focused forest checks passed, including mixed orders, a road added during preview, two cutters observing the same protection on arrival and checkpoint restoration. Unity ProofMac passed grove and rack at 390×844, 844×390 and 1280×720. Inspected both previews, the confirmation controls and portrait dock through steering and release. A compact first planting preserved the existing movement regression check. Physical phones and WebGL remain untested.

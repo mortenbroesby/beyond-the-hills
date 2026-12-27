@@ -1,11 +1,47 @@
 using System;
+using System.Collections.Generic;
 
 namespace Hills
 {
+    public enum WoodOrder { Fir, Birch, Release, Cut, Protect, Unprotect }
+
+    [Serializable]
+    public struct Woodland
+    {
+        public int X,Z;
+        public WoodOrder Order;
+        public Woodland(int x,int z,WoodOrder order) { X=x; Z=z; Order=order; }
+    }
+
+    public partial class Site
+    {
+        public List<Woodland> Grove=new List<Woodland>();
+        public bool GroveSet => Grove.Count>0;
+    }
+
     public partial class Town
     {
-        static bool InGrove(Site s,int x,int z) => s.GroveSet &&
-            Math.Abs(x-s.GroveX)<=1 && Math.Abs(z-s.GroveZ)<=1;
+        public List<Woodland> TimberMarks=new List<Woodland>();
+        public bool LimitCutting;
+
+        static int AtWood(List<Woodland> cells,int x,int z)
+        {
+            for(int i=0;i<cells.Count;i++) if(cells[i].X==x && cells[i].Z==z) return i;
+            return -1;
+        }
+
+        static bool InGrove(Site s,int x,int z) => AtWood(s.Grove,x,z)>=0;
+        public bool ProtectedTree(int x,int z)
+        {
+            int i=AtWood(TimberMarks,x,z);
+            return i>=0 && TimberMarks[i].Order==WoodOrder.Protect;
+        }
+
+        bool CanCut(int x,int z)
+        {
+            int i=AtWood(TimberMarks,x,z);
+            return i>=0 ? TimberMarks[i].Order==WoodOrder.Cut : !LimitCutting;
+        }
 
         public int GroveCount(Site lodge)
         {
@@ -15,47 +51,75 @@ namespace Hills
             return count;
         }
 
-        bool GroveLocation(Site lodge,int x,int z)
+        bool ActiveWoodSite(int index,Kind kind) => index>0 && index<Sites.Count &&
+            Sites[index].Kind==kind && Sites[index].Complete && !Sites[index].Suspended;
+
+        public bool OpenCutting(int index)
         {
-            if(lodge.Kind!=Kind.Forester || !lodge.Complete || !Known(x,z) || !Inside(lodge.X,lodge.Z)) return false;
-            int distance=Math.Max(Math.Abs(x-lodge.X),Math.Abs(z-lodge.Z));
-            if(distance<3 || distance>7 || FieldIn(Yard(x,z))) return false;
-            foreach(var s in Sites)
-                if(s!=lodge && s.GroveSet && Math.Abs((long)s.GroveX-x)<=2 && Math.Abs((long)s.GroveZ-z)<=2) return false;
-            for(int i=x-1;i<=x+1;i++)
-            for(int j=z-1;j<=z+1;j++)
-                if(!Known(i,j) || RiverStrip(i,j)) return false;
+            if(!ActiveWoodSite(index,Kind.Woodcutter) || !LimitCutting) return false;
+            LimitCutting=false;
+            TimberMarks.RemoveAll(c=>c.Order==WoodOrder.Cut);
             return true;
         }
 
-        public bool CanSetGrove(int index,int x,int z)
+        public string WoodIssue(int index,WoodOrder order,int x,int z)
         {
-            if(index<=0 || index>=Sites.Count || !Learned(Study.Nursery)) return false;
-            var lodge=Sites[index];
-            if(!GroveLocation(lodge,x,z) || AcrossRiver(x,z)) return false;
-            bool available=false;
-            for(int i=x-1;i<=x+1;i++)
-            for(int j=z-1;j<=z+1;j++)
-                if(TreeAt(i,j)!=null || (GardenGround(i,j) && !PlotIn(StepArea(i,j)))) available=true;
-            return available;
+            if((uint)order>(uint)WoodOrder.Unprotect) return "Choose an order";
+            bool planting=order<=WoodOrder.Release;
+            if(!ActiveWoodSite(index,planting ? Kind.Forester : Kind.Woodcutter)) return "Choose an active workplace";
+            var site=Sites[index];
+            if(!Known(x,z)) return "Choose explored land";
+            if(order==WoodOrder.Release) return InGrove(site,x,z) ? null : "Choose this lodge’s land";
+            if(order==WoodOrder.Unprotect) return ProtectedTree(x,z) ? null : "Choose protected land";
+            if(!Inside(x,z) || AcrossRiver(x,z)) return "Choose reachable land";
+            if(PendingClear(x,z)) return "Already being cleared";
+            if(planting && (!Learned(Study.Nursery) || !WithinFarm(site,x,z))) return "Outside the lodge range";
+            if(order==WoodOrder.Cut && ProtectedTree(x,z)) return "Remove protection first";
+            if(planting)
+                foreach(var other in Sites)
+                    if(other!=site && InGrove(other,x,z)) return "Another lodge plants here";
+            if(!GardenGround(x,z) || BoulderAt(x,z) || CrowdsSquare(StepArea(x,z)) || HasBush(x,z) || FindAt(x,z)!=null ||
+                (TreeAt(x,z)==null && PlotIn(StepArea(x,z),site,ignoreGroves:!planting))) return "Choose clear ground or trees";
+            return TravelTime(site.GateX,site.GateZ,x,z)<0 ? "No route from the door" : null;
         }
 
-        public bool SetGrove(int index,int x,int z,bool birch)
+        public bool MarkWood(int index,WoodOrder order,IList<(int X,int Z)> cells)
         {
-            if(!CanSetGrove(index,x,z)) return false;
-            var lodge=Sites[index];
-            lodge.MayorField=false;
-            lodge.GroveSet=true;
-            lodge.GroveX=x;
-            lodge.GroveZ=z;
-            lodge.Birch=birch;
+            if(cells==null || cells.Count==0) return false;
+            foreach(var p in cells) if(WoodIssue(index,order,p.X,p.Z)!=null) return false;
+            var site=Sites[index];
+            bool planting=site.Kind==Kind.Forester;
+            if(planting)
+            {
+                site.MayorField=false;
+                forestryRevision++;
+            }
+            if(order==WoodOrder.Cut) LimitCutting=true;
+            var marks=planting ? site.Grove : TimberMarks;
+            foreach(var p in cells)
+            {
+                int i=AtWood(marks,p.X,p.Z);
+                if(i>=0) marks.RemoveAt(i);
+                if(order is not (WoodOrder.Release or WoodOrder.Unprotect))
+                    marks.Add(new Woodland(p.X,p.Z,order));
+            }
             return true;
         }
 
         public bool ValidGroves()
         {
+            if(TimberMarks==null) return false;
+            var seen=new HashSet<(int,int)>();
+            foreach(var p in TimberMarks)
+                if((!LimitCutting && p.Order==WoodOrder.Cut) || p.Order is not (WoodOrder.Cut or WoodOrder.Protect) || !Known(p.X,p.Z) || !seen.Add((p.X,p.Z))) return false;
+            seen.Clear();
             foreach(var s in Sites)
-                if(s.GroveSet && (!Learned(Study.Nursery) || !GroveLocation(s,s.GroveX,s.GroveZ))) return false;
+            {
+                if(s.Grove==null || (s.GroveSet && (s.Kind!=Kind.Forester || !s.Complete || !Learned(Study.Nursery)))) return false;
+                foreach(var p in s.Grove)
+                    if(!Known(p.X,p.Z) || !WithinFarm(s,p.X,p.Z) || !seen.Add((p.X,p.Z)) ||
+                        p.Order is not (WoodOrder.Fir or WoodOrder.Birch)) return false;
+            }
             foreach(var tree in Trees)
                 if(tree==null || ((tree.Birch || tree.LodgeFir) &&
                     (!Learned(Study.Nursery) || (tree.Birch && tree.LodgeFir)))) return false;
@@ -63,46 +127,54 @@ namespace Hills
         }
 
         bool CanReplant(Site s,int x,int z) => s.Kind==Kind.Forester && !s.Suspended && s.Complete &&
-            InGrove(s,x,z) && FirSeeds>0 && !AcrossRiver(x,z) && GardenGround(x,z) && !PlotIn(StepArea(x,z));
+            InGrove(s,x,z) && FirSeeds>0 && !AcrossRiver(x,z) && GardenGround(x,z) && !PlotIn(StepArea(x,z),s);
 
         void PlanGrove()
         {
             int index=Sites.FindIndex(s=>s.Kind==Kind.Forester && s.Complete && !s.Suspended && s.MayorField && !s.GroveSet);
             if(index<0) return;
             var lodge=Sites[index];
+            // Keep the first nine plots together, leaving other frontages free for building.
             int best=0,bx=0,bz=0;
+            var order=Trees.Count==0 ? WoodOrder.Birch : WoodOrder.Fir;
+            bool Free(int x,int z) => Known(x,z) && GardenGround(x,z) && !CrowdsSquare(StepArea(x,z)) &&
+                !BoulderAt(x,z) && !HasBush(x,z) && !PlotIn(StepArea(x,z)) && !ProtectedTree(x,z) && !AcrossRiver(x,z);
             for(int x=lodge.X-7;x<=lodge.X+7;x++)
             for(int z=lodge.Z-7;z<=lodge.Z+7;z++)
             {
-                if(!CanSetGrove(index,x,z)) continue;
+                if(Math.Max(Math.Abs(lodge.X-x),Math.Abs(lodge.Z-z))<3 || FieldIn(Yard(x,z))) continue;
                 int score=-Math.Abs(lodge.X-x)-Math.Abs(lodge.Z-z);
                 for(int i=x-1;i<=x+1;i++)
                 for(int j=z-1;j<=z+1;j++)
-                    if(GardenGround(i,j) && !PlotIn(StepArea(i,j))) score+=20;
+                    if(Free(i,j)) score+=20;
                 if(score>best) { best=score; bx=x; bz=z; }
             }
-            if(best>0) SetGrove(index,bx,bz,Trees.Count==0);
+            if(best==0) return;
+            var plan=new List<(int,int)>();
+            for(int x=bx-1;x<=bx+1;x++)
+            for(int z=bz-1;z<=bz+1;z++)
+                if(Free(x,z) && WoodIssue(index,order,x,z)==null) plan.Add((x,z));
+            MarkWood(index,order,plan);
         }
 
         void StaffGrove(Site s,int index,Worker free)
         {
-            if(!s.GroveSet) { s.Status="Choose a grove"; return; }
+            if(!s.GroveSet) { s.Status="Paint a grove"; return; }
             if(FirSeeds==0) { s.Status="Needs fir seeds"; return; }
-            for(int x=s.GroveX-1;x<=s.GroveX+1;x++)
-            for(int z=s.GroveZ-1;z<=s.GroveZ+1;z++)
+            foreach(var p in s.Grove)
             {
-                if(!CanReplant(s,x,z) || Claimed(x,z)) continue;
+                if(!CanReplant(s,p.X,p.Z) || Claimed(p.X,p.Z)) continue;
                 if(free==null) { s.Status="Waiting for a forester"; return; }
                 free.SiteIndex=index;
                 free.Task=Work.Replant;
-                free.PickupX=x;
-                free.PickupZ=z;
+                free.PickupX=p.X;
+                free.PickupZ=p.Z;
                 free.Revision=-1;
                 free.Timer=VillageWork(free,40);
-                free.Status=s.Status=s.Birch?"Planting birch":"Planting fir";
+                free.Status=s.Status=p.Order==WoodOrder.Birch?"Planting birch":"Planting fir";
                 return;
             }
-            s.Status="No clear planting space";
+            s.Status="Grove planted";
         }
     }
 }

@@ -116,7 +116,7 @@ namespace Hills
             {
                 SiteButton(MapCommand.Suspend,x+212,y+200,104,s.Suspended?"Resume":"Suspend",size:16);
             }
-            else Label(x+212,y+200,104,44,"Cuts only",14,true,Gold);
+            else SiteButton(MapCommand.Cutting,x+212,y+200,104,"Cut areas",town.LimitCutting,!s.Suspended,15);
         }
 
         void HutPanel(Site hut,float x,float y)
@@ -144,20 +144,6 @@ namespace Hills
         }
 
         int furnitureTarget;
-        bool plantBirch;
-
-        bool GroveAllowed() => target.HasValue && town.CanSetGrove(site,target.Value.x,target.Value.y);
-
-        void GroveControls(float x,float y)
-        {
-            bool valid=GroveAllowed();
-            PanelSurface(new Rect(x,y-66,370,122));
-            Label(x,y-62,370,28,plantBirch?"Birch · Fast growth · 1 log":"Fir · Slower growth · 2 logs",18,true,Gold);
-            Label(x,y-34,370,31,valid?"3 × 3 grove · One seed per tree":"Tap dry ground 3–7 tiles from the lodge",16);
-            if(Button(x+6,y+4,209,"Plant here",true,valid)) ConfirmTool();
-            if(Button(x+221,y+4,143,"Cancel")) Map();
-        }
-
         void TradeControls(Site s,float x,float y)
         {
             if(s.Kind==Kind.Carpenter)
@@ -212,10 +198,10 @@ namespace Hills
             }
             if(s.Kind==Kind.Forester)
             {
-                Label(x,y+94,316,46,s.GroveSet ? (s.Birch?"Birch":"Fir")+$" · {town.GroveCount(s)} trees · {town.FirSeeds} seeds" :
-                    "Choose a tree, then mark a grove",16,true,Gold);
-                SiteButton(MapCommand.Birch,x+161,y+150,155,"Birch grove",s.GroveSet && s.Birch,!s.Suspended);
-                SiteButton(MapCommand.Fir,x,y+150,155,"Fir grove",s.GroveSet && !s.Birch,!s.Suspended);
+                Label(x,y+94,316,46,s.GroveSet ? $"{town.GroveCount(s)}/{s.Grove.Count} trees · {town.FirSeeds} seeds" :
+                    "Choose a tree, then paint a grove",16,true,Gold);
+                SiteButton(MapCommand.Fir,x,y+150,155,"Paint fir",false,!s.Suspended);
+                SiteButton(MapCommand.Birch,x+161,y+150,155,"Paint birch",false,!s.Suspended);
             }
             if(s.Kind==Kind.Forester) { ForestryButtons(s,x,y); return; }
             SiteButton(MapCommand.Suspend,x,y+200,155,s.Suspended?"Resume":"Suspend");

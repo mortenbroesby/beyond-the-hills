@@ -2937,7 +2937,7 @@ Check(grove.Sites[1].Complete && grove.Available(Good.Log)==0 && grove.Trees.Cou
 grove.FirSeeds=0;
 grove.Knowledge[(int)Study.Nursery]=true;
 grove.Sites.Add(new Site {Kind=Kind.Forester,Complete=true,X=5});
-Check(grove.SetGrove(2,5,-4,true),"Mark a birch grove");
+Check(grove.MarkWood(2,WoodOrder.Birch,new[]{(5,-4)}),"Mark a birch grove");
 grove.Tick(60);
 Check(grove.Trees.Count==0 && grove.Available(Good.Log)==0, "Forester needs seeds too");
 grove.FirSeeds=1;
