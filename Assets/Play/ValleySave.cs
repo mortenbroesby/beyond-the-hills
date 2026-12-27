@@ -13,7 +13,12 @@ namespace Hills
         public bool Overview;
         public float X, Z, Size, Seconds;
         public string When;
-        public static string Prefix = "hills1.";
+#if UNITY_EDITOR
+        internal static readonly string EditorScope = "editor." + Hash128.Compute(Application.dataPath) + ".";
+#else
+        internal const string EditorScope = "";
+#endif
+        public static string Prefix = EditorScope + "hills1.";
         public long Sequence;
         internal static bool StressSlot;
 

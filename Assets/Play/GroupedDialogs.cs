@@ -271,14 +271,14 @@ namespace Hills
             var options=columns ? Part(layout,"column") : layout;
             if(columns) options.AddToClassList("leading");
             Group(options,"AUDIO");
-            SettingRow(options,"Music",()=>music,()=>TogglePreference("music",ref music));
-            SettingRow(options,"Nature sounds",()=>nature,()=>TogglePreference("nature",ref nature));
+            SettingRow(options,"Music",()=>music,()=>TogglePreference(MusicKey,ref music));
+            SettingRow(options,"Nature sounds",()=>nature,()=>TogglePreference(NatureKey,ref nature));
             var audio=options;
             if(columns && !playing) options=Part(layout,"column");
             Group(options,"CONTROLS");
             SettingRow(options,"Village hints",()=>hints,()=>TogglePreference(HintsKey,ref hints));
-            SettingRow(options,"Reduce motion",()=>reduced,()=>TogglePreference("less-motion",ref reduced));
-            SettingRow(options,"Reverse wheel zoom",()=>reverse,()=>TogglePreference("reverse",ref reverse));
+            SettingRow(options,"Reduce motion",()=>reduced,()=>TogglePreference(MotionKey,ref reduced));
+            SettingRow(options,"Reverse wheel zoom",()=>reverse,()=>TogglePreference(ReverseKey,ref reverse));
             if(cameraSettings)
             {
                 var turns=Part(options,"pair");

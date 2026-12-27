@@ -27,6 +27,11 @@ namespace Hills
         string toast="";
         bool paused, reduced, reverse, debug;
         bool music, nature;
+        static string MusicKey => ValleySave.EditorScope+"music";
+        static string NatureKey => ValleySave.EditorScope+"nature";
+        static string MotionKey => ValleySave.EditorScope+"less-motion";
+        static string TrailTimeKey => ValleySave.EditorScope+"trail-time";
+        static string ReverseKey => ValleySave.EditorScope+"reverse";
         Vector2Int? roadStart, target;
         float zoom;
         Camera back;
@@ -50,11 +55,11 @@ namespace Hills
             back.clearFlags=CameraClearFlags.SolidColor;
             back.backgroundColor=Pine;
             LoadArt();
-            music=PlayerPrefs.GetInt("music",1)!=0;
-            nature=PlayerPrefs.GetInt("nature",1)!=0;
-            reduced=PlayerPrefs.GetInt("less-motion",0)!=0;
-            showTrailTime=PlayerPrefs.GetInt("trail-time",0)!=0;
-            reverse=PlayerPrefs.GetInt("reverse",0)!=0;
+            music=PlayerPrefs.GetInt(MusicKey,1)!=0;
+            nature=PlayerPrefs.GetInt(NatureKey,1)!=0;
+            reduced=PlayerPrefs.GetInt(MotionKey,0)!=0;
+            showTrailTime=PlayerPrefs.GetInt(TrailTimeKey,0)!=0;
+            reverse=PlayerPrefs.GetInt(ReverseKey,0)!=0;
 #if VALLEY_PROOF
             StartProofIfRequested();
 #elif VALLEY_PROFILE
