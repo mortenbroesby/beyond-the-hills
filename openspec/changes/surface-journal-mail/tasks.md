@@ -16,3 +16,5 @@ After the swap, repeated all player checks above and meadow-map at 390×844. Ver
 - [x] 9. Verify mixed correspondence, drag versus tap, full and empty lists and actual portrait, landscape and desktop layouts.
 
 Unity 6000.3.31f1 ProofMac mail passed in 390×844, 844×390 and 1280×720 windows with two and five senders, a viewport hit check, swipe rejection, scrolling where needed, targeted taps and all five tabs. Inspected both book heights, the side tabs, filters and the dock at rest, drag and release. Portrait actions, dock, lantern, cart-day, solo-trails, long-cast and energy passed. Kept the filters beside Back for direct access. Physical touch and WebGL remain unverified.
+
+- [ ] 10. Remove surface seams and translucent tabs. Compare the rendered book and index over contrasting terrain at portrait, landscape and desktop sizes.
