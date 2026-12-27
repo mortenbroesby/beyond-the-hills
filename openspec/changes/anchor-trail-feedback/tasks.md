@@ -1,0 +1,5 @@
+- [ ] 1. Reproduce the gap, quiet entrance and separate spear movement.
+- [ ] 2. Dock passive messages and inspect three layouts with controls.
+- [ ] 3. Check cave music through entry, encounters, mute and exit.
+- [ ] 4. Verify the spear pose across the action and preserve mining.
+- [ ] 5. Document evidence, run strict validation and coverage.
