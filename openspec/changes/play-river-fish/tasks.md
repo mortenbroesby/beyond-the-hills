@@ -1,0 +1,5 @@
+- [ ] 1. Test cast forecasts, movement, recovery, control, wins and losses.
+- [ ] 2. Implement deterministic tracking and checkpoint validation.
+- [ ] 3. Add illustrated responsive play, input handling, player guidance and packaged proof.
+- [ ] 4. Validate simulation, layout, controls and ordinary fishing.
+- [ ] 5. Owner feel and visual acceptance.
