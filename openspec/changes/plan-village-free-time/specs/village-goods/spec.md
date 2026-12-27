@@ -16,3 +16,8 @@ A founded meadow SHALL give available residents useful work and configurable out
 #### Scenario: Change the day
 - **WHEN** I adjust either village slider and restore the same build
 - **THEN** the two durations remain independent, including zero, and solo play stays independent
+
+#### Scenario: An appointed mayor
+- **WHEN** a mayor is in office
+- **THEN** only the mayor decides evening durations according to food security, including while planning is paused
+- **AND** dismissing the mayor restores the player’s saved choices
