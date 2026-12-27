@@ -229,6 +229,20 @@ namespace Hills
                     }
                 }
                 if(travel<.01f) throw new Exception("Cloak stride");
+                for(int phase=0;phase<8;phase++)
+                {
+                    runa.Pose(phase/8f,1,Good.Log,0,hold:ResidentRig.Hold.Trout);
+                    var pose=runa.Skin.vertices;
+                    foreach(int side in new[]{-1,1})
+                    {
+                        Vector3 Point(float mark) => ResidentRig.SampleArm(pose,side*mark);
+                        float arm=Vector3.Distance(Point(.16f),Point(.35f))+Vector3.Distance(Point(.35f),Point(.58f));
+                        var palm=Quaternion.Inverse(runa.LoadRotation)*(Point(.68f)-runa.Grip);
+                        if(arm>.31f || side*palm.x<.045f || side*palm.x>.13f || palm.y>0 || palm.y<-.105f ||
+                            Mathf.Abs(palm.z)>.075f || runa.Grip.z>.22f)
+                            throw new Exception($"Trout support at phase {phase}, side {side}, arm {arm}, palm {palm}");
+                    }
+                }
                 runa.Pose(.25f,1,Good.Log,0);
                 CheckForearms(runa.Skin.vertices);
                 if(runa.Grip.z<.2f || runa.Skin.vertices[hem].z>0) throw new Exception("Traveller load");
@@ -2340,7 +2354,8 @@ namespace Hills
                 "lantern" => (0,15),
                 "living-village" => (0,303),
                 "village-help" => (0,12),
-                "reeling" => (0,10),
+                "carry-fish" => (0,7),
+                "reeling" => (0,12),
                 "fishing-hands" => (0,6),
                 "boulders" => (0,46),
                 "building-taps" => (0,10),
@@ -2531,6 +2546,7 @@ namespace Hills
                     "lantern" => CheckInn(frame),
                     "living-village" => CaptureVillage(frame),
                     "village-help" => CheckVillageHelp(frame),
+                    "carry-fish" => CheckFishCarry(frame),
                     "reeling" => CheckReeling(frame),
                     "fishing-hands" => CheckFishingHands(frame),
                     "boulders" => CheckBoulders(frame),

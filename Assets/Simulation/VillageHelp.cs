@@ -11,6 +11,7 @@ namespace Hills
             IdleTicks=0;
             if(!HelpingVillage) return;
             HelpingVillage=false;
+            ReelTicks=ReelAttempt=0;
             var w=Workers[Player];
             if(w.Task is not (Work.Fishing or Work.Chop) || w.Catch || w.Cargo!=Good.None) return;
             w.SiteIndex=-1;
@@ -28,9 +29,10 @@ namespace Hills
             if(!FoundedVillage) return IdleTicks==0 && !HelpingVillage;
             var w=Workers[Player];
             if(!HelpingVillage) return w.Task!=Work.Chop;
-            if(!w.Adventurer || IdleTicks!=0 || ReelTicks!=0 || HasTarget || Independent ||
+            if(!w.Adventurer || IdleTicks!=0 || HasTarget || Independent ||
                 Depth!=0 || Cave.Active || w.Cargo!=Good.None || w.Timer<=0) return false;
             if(w.Task==Work.Fishing) return w.SiteIndex==-1;
+            if(ReelTicks!=0) return false;
             return w.Task==Work.Chop && w.Product==Good.Log && w.SiteIndex>0 &&
                 w.SiteIndex<Sites.Count && Sites[w.SiteIndex].Kind==Kind.Woodcutter &&
                 Sites[w.SiteIndex].Complete && TreeAt(w.PickupX,w.PickupZ)?.Ripe==true;

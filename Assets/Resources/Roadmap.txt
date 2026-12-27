@@ -106,6 +106,8 @@ A bridge takes a spare plank and a worker from the hall. The village protects th
 
 ## Supper and shelter
 ### A catch today or bread tomorrow?
+Play as Runa to join an automatic cast. At the bank, tap Reel when the red float crosses the green band. Each pass gives you one try. She’ll finish and deliver the fish even if you miss. Take over stops her automatic help.
+
 A fish feeds one person. At 1× a first cast takes 9.6 seconds. Practice brings that down to six. After Workshop practice, a fisher hut near an explored bank can send an experienced villager out while you’re busy elsewhere.
 
 The hut counts both stored fish and work already underway. Once there’s enough for the village, it stops sending people out. A quiet fishing hut can be a sign that the plan worked.
