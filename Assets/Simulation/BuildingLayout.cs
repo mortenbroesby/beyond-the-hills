@@ -18,7 +18,19 @@ namespace Hills
             Outdoor=outdoor;
         }
 
-        public static BuildingLayout For(Kind kind) => kind switch
+        static readonly BuildingLayout[] Layouts = CreateLayouts();
+
+        public static BuildingLayout For(Kind kind) =>
+            (uint)kind < (uint)Layouts.Length ? Layouts[(int)kind] : Describe(kind);
+
+        static BuildingLayout[] CreateLayouts()
+        {
+            var layouts = new BuildingLayout[(int)Kind.Forager + 1];
+            for (int i = 0; i < layouts.Length; i++) layouts[i] = Describe((Kind)i);
+            return layouts;
+        }
+
+        static BuildingLayout Describe(Kind kind) => kind switch
         {
             Kind.Hall => new BuildingLayout(roomWidth:13,roomRows:11),
             Kind.Woodcutter or Kind.Quarry => new BuildingLayout(outdoor:true),
