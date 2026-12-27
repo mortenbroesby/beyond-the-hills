@@ -40,7 +40,16 @@ static class VillageHelpChecks
         t.Tick(90);
         Check(t.Sites.Count==1 && !t.SquareOpen && t.Fish>0,"pause orders independently of fishing");
         t=Town.NewVillage(9,Difficulty.Normal);
-        t.Tick(240*16);
+        for(int i=0;i<2400 && !t.Sites.Exists(s=>s.Kind==Kind.Farm);i++) t.Tick(1);
+        var planned=t.Sites.Find(s=>s.Kind==Kind.Farm);
+        Check(planned!=null && !planned.Complete && planned.Field.Length>=6 && t.ValidFields(),"order farmland with a barn");
+        var first=planned.Field[0];
+        Check(!t.CanRoad(first.X,first.Z) && !t.CanPlace(Kind.Cottage,first.X,first.Z),"reserve the field immediately");
+        t=BreadRouteChecks.Copy(t);
+        Check(t.ValidFields(),"recover a field before its barn opens");
+        t.Tick(240*14);
+        Check(t.Sites.Exists(s=>s.Kind==Kind.Farm && s.Complete && Array.Exists(s.Field,p=>p.Tilled)) &&
+            t.Sites.Exists(s=>s.Kind==Kind.Forager && s.Patches.Count>=6) && t.Berries>0,"mayor provides worked fields and fruit");
         Check(t.BedGoal==32 && t.Villagers>12 && t.Beds>=t.Villagers && t.SquareOpen &&
             t.Learned(Study.Practice) && t.Sites.Exists(s=>s.Kind==Kind.Fishery && s.Complete) &&
             t.Sites.Exists(s=>s.Kind==Kind.Longhouse && s.Complete),"sustain a growing settlement");

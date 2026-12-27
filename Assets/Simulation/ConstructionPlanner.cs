@@ -49,7 +49,13 @@ namespace Hills
             if (order.Ready && Place(order.Project,order.X,order.Z,StewardFacing(order.Project,order.X,order.Z)))
             {
                 PlanningRound++;
-                if(order.Project==Kind.Farm) Sites[Sites.Count-1].MayorField=true;
+                var site=Sites[Sites.Count-1];
+                if(order.Project==Kind.Farm)
+                {
+                    site.MayorField=true;
+                    if(FoundedVillage) ReserveGrain(site);
+                }
+                if(FoundedVillage && order.Project==Kind.Forager) site.MayorField=true;
                 if(order.Project==Kind.Sawmill) SetCrew(Sites.Count-1,3);
                 changes.FirstProject ??= order.Project;
             }
@@ -145,7 +151,15 @@ namespace Hills
         bool ClearForSteward(Kind kind,int x,int z)
         {
             int facing=StewardFacing(kind,x,z);
-            return (!HasTarget || !Yard(x,z,kind,facing).Contains(TargetGX,TargetGZ)) && CanPlace(kind,x,z,facing);
+            var yard=Yard(x,z,kind,facing);
+            if(HasTarget && yard.Contains(TargetGX,TargetGZ) || !CanPlace(kind,x,z,facing)) return false;
+            if(!FoundedVillage) return true;
+            // Leave a walkable strip between the fields and later yards.
+            var margin=new GridFootprint(yard.GX-Subdivisions,yard.GZ-Subdivisions,
+                yard.Width+2*Subdivisions,yard.Height+2*Subdivisions);
+            if(PatchIn(margin) || FieldIn(margin)) return false;
+            return kind is not (Kind.Farm or Kind.Forager) ||
+                FoodPlot(new Site {Kind=kind,X=x,Z=z,Facing=facing})!=null;
         }
     }
 

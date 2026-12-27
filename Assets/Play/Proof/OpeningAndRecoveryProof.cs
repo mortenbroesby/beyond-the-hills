@@ -29,8 +29,8 @@ namespace Hills
             }
             if(step==2) Shot("Settings");
             if(step<3) return ProofAction.Hold;
-            string name=new[]{"Electric city","Building rush","Established village"}[(step-3)/9];
-            switch((step-3)%9)
+            string name=new[]{"Electric city","Building rush","Established village"}[(step-3)/11];
+            switch((step-3)%11)
             {
                 case 0:
                     Press("Scenarios");
@@ -58,13 +58,26 @@ namespace Hills
                     Press("Retry");
                     if(!temporary || !overview || age<3 || town.Villagers!=(name=="Established village"?4:32))
                         throw new Exception("Trial retry "+name);
+                    bool small=town.Villagers==4;
+                    toast="";
+                    world.Focus(small ? 1 : -9,small ? 8 : 9);
+                    zoom=world.Size=Mathf.Max(4,4.6f/Aspect);
+                    break;
+                case 7:
+                    Shot(name.Replace(" ","")+"Fields");
+                    break;
+                case 8:
+                    Advance(75);
+                    if(town.Berries<1 || !town.Sites.Exists(s=>s.Kind==Kind.Farm && s.MadeToday>0) ||
+                        !town.ValidFields() || !town.ValidForaging() || !Save())
+                        throw new Exception($"Harvest after restore {name} fruit {town.Berries}");
                     Settings();
                     break;
-                case 7: Press("Exit trial"); break;
-                case 8:
+                case 9: Press("Exit trial"); break;
+                case 10:
                     if(playing || temporary || ValleySave.StressSlot || saved==null || saved.Town.Villagers!=2 ||
                         saved.Town.Sites.Count!=1 || saved.Seconds!=0) throw new Exception("Ordinary save after "+name);
-                    if(step<29) Settings();
+                    if(step<35) Settings();
                     break;
             }
             return ProofAction.Hold;

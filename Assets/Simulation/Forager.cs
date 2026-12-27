@@ -130,6 +130,12 @@ namespace Hills
                 var hut=Sites[i];
                 if(hut.Kind!=Kind.Forager || !hut.Complete || hut.Suspended) continue;
                 if(DayTick>=NightTick) { hut.Status="Resting until dawn"; continue; }
+                if(hut.MayorField)
+                {
+                    hut.MayorField=false;
+                    var patch=FoodPlot(hut);
+                    if(patch!=null) MarkBushes(i,patch);
+                }
                 Worker w=HutWorker(hut);
                 if(w==null)
                 {
