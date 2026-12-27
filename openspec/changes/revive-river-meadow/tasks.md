@@ -126,3 +126,8 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Personal kit](https://github.com/mortenbroesby/beyond-the-hills/pull/334) merged at 4dc00156 after incorporating packaging changes. Remote tree matched the reviewed head.
 - Decisions 16 and 27. Compared the existing 1.35 trail, 1.43 vault and 0.76 room scales with 0.84 in both outdoor models and 0.63 in rooms. The private and public colours and previous room selection envelope remain. No simulation or capacity changes.
 - Rebuilt ProofMac with the updated packaging code. Both chest-scale and chest-transfer passed at 390×844, 844×390 and 1280×720. Under Builds/Hour-{width}-chest-scale, Cache, EmptyCache, Vault, OpenVault, CabinChest and SharedChest show size relative to Runa, open lid fittings and the red and blue models. Private and public goods made the round trip. Vault proof positions Runa for the comparison. Checked SharedChest → RoomDrag → RoomRelease with a fixed base at bottom left on short landscape and above the prompt on portrait. Mac input simulation leaves physical devices open.
+
+### 7 details
+- [ ] 7.1 Make the existing four rumours reachable in solo play and verify the journal, travel, saving and defeat paths including no camp.
+- [ ] 7.2 Add the lumber camp, orchard, lookout and waterfall with persistent rewards. Expand the hunter’s cabin and stone circle.
+- [ ] 7.3 Verify the full set in both openings with multiple seeds and packaged journeys.
