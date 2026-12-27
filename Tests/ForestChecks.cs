@@ -51,7 +51,7 @@ static class ForestChecks
         Check(change.FirSeeds==1 && !change.Workers.Exists(w=>w.SiteIndex==1 && w.Task==Work.Replant),
             "Recheck grove management before spending a seed");
         Until(change,()=>change.Trees.Count==1);
-        Check(change.Trees[0].Birch && change.GroveCount(change.Sites[2])==1,"Spend the last seed in the new grove");
+        Check(change.Trees[0].Species==WoodOrder.Birch && change.GroveCount(change.Sites[2])==1,"Spend the last seed in the new grove");
     }
 
     static void Painting()
@@ -67,7 +67,7 @@ static class ForestChecks
         Check(Paint(1,WoodOrder.Fir,(-5,-4)) && !road.IsCurrent(t) && !t.CanRoad(-5,-4),"Planting reserves ground");
         Check(Paint(1,WoodOrder.Release,(-5,-4)) && t.CanRoad(-5,-4),"Return unplanted land");
         Check(Paint(1,WoodOrder.Birch,(-3,3)) && Paint(1,WoodOrder.Fir,(-3,5)) &&
-            t.GroveCount(t.Sites[1])==2 && !t.Trees[0].Birch,"Mixed successor plan leaves old trees intact");
+            t.GroveCount(t.Sites[1])==2 && t.Trees[0].Wild,"Mixed successor plan leaves old trees intact");
         Check(Paint(1,WoodOrder.Release,(-3,5)) && t.Trees.Count==3,"Release without cutting");
         Check(Paint(2,WoodOrder.Cut,(-3,3)) && t.ValidGroves(),"Limit the cutters");
         Until(t,()=>t.Workers.Exists(w=>w.Task==Work.Chop));
@@ -92,9 +92,9 @@ static class ForestChecks
             Check(village.StudyCost(Study.Nursery)==30,"Early Forestry price");
             while(village.Day<=8) village.Tick(.05f);
             Check(village.Learned(Study.Nursery) && village.Sites.Exists(s=>s.Kind==Kind.Forester && s.Complete && s.GroveSet)
-                && village.Trees.Exists(t=>t.Birch || t.LodgeFir),$"Mayor renews {mode} woodland");
+                && village.Trees.Exists(t=>!t.Wild),$"Mayor renews {mode} woodland");
         }
-        foreach(bool birch in new[]{true,false})
+        foreach(var (species,logs,ticks) in new[]{(WoodOrder.Birch,1,450),(WoodOrder.Fir,2,900),(WoodOrder.Pine,4,1600),(WoodOrder.Oak,8,2700)})
         {
             var t=new Town { FirSeeds=1 };
             t.Trees.Clear();
@@ -104,7 +104,6 @@ static class ForestChecks
             t.Sites.Add(lodge);
             t.Plots.Add(new Plot { Kind=PlotKind.Flowers,GX=Town.Fine(-5),GZ=Town.Fine(-4) });
             Check(!t.MarkWood(1,WoodOrder.Fir,new[]{(-5,1)}) && !t.MarkWood(1,WoodOrder.Fir,new[]{(-90,0)}),"Reject invalid grove");
-            var species=birch ? WoodOrder.Birch : WoodOrder.Fir;
             Check(t.MarkWood(1,species,new[]{(-5,-3)}) && t.ValidGroves(),"Designate woodland");
             t.Sites.Add(new Site {Kind=Kind.Forester,Complete=true,X=-1,Z=-4});
             Check(!t.MarkWood(2,species,new[]{(-5,-3)}),"No overlapping groves");
@@ -122,19 +121,25 @@ static class ForestChecks
             Check(t.ValidGroves() && t.ValidForaging() && t.HutWorker(lodge)==t.Workers[3] && lodge.Grove[0].Order==species,"Grove and forester restored");
             Until(t,()=>t.Trees.Count==1);
             var tree=t.Trees[0];
-            Check(t.GroveCount(lodge)==1 && t.FirSeeds==0 && tree.Birch==birch &&
+            Check(t.GroveCount(lodge)==1 && t.FirSeeds==0 && tree.Species==species && tree.Logs==logs &&
                 (tree.GX!=Town.Fine(-5) || tree.GZ!=Town.Fine(-4)),"Plant only clear ground");
-            t.Tick(24);
-            Check(tree.Ripe==birch,"Birch matures first");
+            while(tree.Age<ticks-1 && !tree.Ripe) t.Tick(.05f);
+            Check(!tree.Ripe && tree.ExtraStrikes==logs/2,"Wait for "+species);
+            t.Tick(.05f);
+            Check(tree.Ripe,"Mature "+species);
             t.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,X=-1,Z=-5});
             Check(!t.AssignHut(2,3) && t.AssignHut(2,4),"Exclusive forestry trades");
             Until(t,()=>!t.Trees.Contains(tree));
-            Until(t,()=>t.GroveCount(lodge)==1);
-            Check(t.Sites[2].Logs==1 && t.Available(Good.Log)==(birch ? 0 : 1),"Harvest yield and reseeding");
+            Check(t.Available(Good.Log)==0 && t.Carried(Good.Log)+t.Reserved(Good.Log)==logs &&
+                t.Today.Goods[(int)Good.Log].Made==logs && t.FirSeeds==0,"Physical sections before delivery "+species);
+            t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
+            lodge=t.Sites[1];
+            Until(t,()=>t.GroveCount(lodge)==1 && t.Available(Good.Log)==logs-1);
+            Check(t.Sites[2].Logs==1 && t.Available(Good.Log)==logs-1,"Harvest yield and reseeding");
             Check(t.Trees.Count==1 && t.FirSeeds==0,"Only the marked grove is replanted");
             lodge.Grove[0]=new Woodland(int.MinValue,0,species);
             Check(!t.ValidGroves(),"Reject invalid saved grove");
         }
-        Console.WriteLine("Passed grove placement, delivery, birch and fir growth, replanting and recovery.");
+        Console.WriteLine("Passed grove placement, delivery, four timber species, replanting and recovery.");
     }
 }

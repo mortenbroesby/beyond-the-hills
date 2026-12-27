@@ -3,7 +3,21 @@ using System.Collections.Generic;
 
 namespace Hills
 {
-    public enum WoodOrder { Fir, Birch, Release, Cut, Protect, Unprotect }
+    public enum WoodOrder { Fir, Birch, Pine, Oak, Release, Cut, Protect, Unprotect }
+
+    public static class Timber
+    {
+        public static int GrowthTicks(this WoodOrder species) => species switch
+        {
+            WoodOrder.Birch=>450, WoodOrder.Fir=>900, WoodOrder.Pine=>1600, WoodOrder.Oak=>2700,
+            _=>throw new ArgumentOutOfRangeException(nameof(species))
+        };
+        public static int Yield(this WoodOrder species) => species switch
+        {
+            WoodOrder.Birch=>1, WoodOrder.Fir=>2, WoodOrder.Pine=>4, WoodOrder.Oak=>8,
+            _=>throw new ArgumentOutOfRangeException(nameof(species))
+        };
+    }
 
     [Serializable]
     public struct Woodland
@@ -118,11 +132,11 @@ namespace Hills
                 if(s.Grove==null || (s.GroveSet && (s.Kind!=Kind.Forester || !s.Complete || !Learned(Study.Nursery)))) return false;
                 foreach(var p in s.Grove)
                     if(!Known(p.X,p.Z) || !WithinFarm(s,p.X,p.Z) || !seen.Add((p.X,p.Z)) ||
-                        p.Order is not (WoodOrder.Fir or WoodOrder.Birch)) return false;
+                        (uint)p.Order>=(uint)WoodOrder.Release) return false;
             }
             foreach(var tree in Trees)
-                if(tree==null || ((tree.Birch || tree.LodgeFir) &&
-                    (!Learned(Study.Nursery) || (tree.Birch && tree.LodgeFir)))) return false;
+                if(tree==null || (uint)tree.Species>=(uint)WoodOrder.Release ||
+                    (!tree.Cultivated && !tree.Wild) || (tree.Cultivated && !Learned(Study.Nursery))) return false;
             return true;
         }
 
@@ -171,7 +185,7 @@ namespace Hills
                 free.PickupZ=p.Z;
                 free.Revision=-1;
                 free.Timer=VillageWork(free,40);
-                free.Status=s.Status=p.Order==WoodOrder.Birch?"Planting birch":"Planting fir";
+                free.Status=s.Status="Planting "+p.Order.ToString().ToLowerInvariant();
                 return;
             }
             s.Status="Grove planted";

@@ -8,7 +8,7 @@ namespace Hills
     {
         sealed class Fall
         {
-            public Transform Root, Crown;
+            public Transform Root, Crown, Stump;
             public Quaternion Upright;
             public Vector3 Axis;
             public float Elapsed;
@@ -55,6 +55,7 @@ namespace Hills
             var fall=new Fall { Root=root,Crown=crown,Upright=crown.localRotation,
                 Axis=Vector3.Cross(Vector3.up,FallDirection(root.position)) };
             var stump=Draw("Cut",log,solidSurface,root).transform;
+            fall.Stump=stump;
             stump.localRotation=Quaternion.Euler(0,0,90);
             stump.localScale=new Vector3(.3f,1,1);
             stump.localPosition=Vector3.up*.095f;
@@ -71,10 +72,18 @@ namespace Hills
                 f.Elapsed+=delta;
                 float t=f.Elapsed;
                 var foot=f.Root.position;
-                if(reduced || t>=1.15f || firTiles.ContainsKey(new Vector2Int(RoundToInt(foot.x),RoundToInt(-foot.z))))
+                if(reduced || t>=7f || firTiles.ContainsKey(new Vector2Int(RoundToInt(foot.x),RoundToInt(-foot.z))))
                 {
                     Destroy(f.Root.gameObject);
                     falls.RemoveAt(i);
+                    continue;
+                }
+
+                if(t>=1.15f)
+                {
+                    f.Root.name="Stump";
+                    f.Crown.gameObject.SetActive(false);
+                    f.Stump.localScale=new Vector3(.3f,1,1)*SmoothStep(1,0,InverseLerp(6,7,t));
                     continue;
                 }
 
@@ -86,7 +95,7 @@ namespace Hills
                 var hinge=Vector3.up*.17f;
                 f.Crown.localRotation=rotation*f.Upright;
                 f.Crown.localPosition=hinge-rotation*hinge;
-                f.Root.localScale=Vector3.one*SmoothStep(1,0,InverseLerp(.93f,1.15f,t));
+                f.Crown.localScale=Vector3.one*SmoothStep(1,0,InverseLerp(.93f,1.15f,t));
 
                 for(int j=0;j<f.Chips.Length;j++)
                 {
