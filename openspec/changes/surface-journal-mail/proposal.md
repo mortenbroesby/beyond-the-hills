@@ -16,3 +16,5 @@ Announce arrivals beside the journal, offer reading or deferral and trial the se
 River Meadow HUD, journal, current-build checkpoint state and player proofs. No new stories, rewards, travel rules or migration.
 
 Player review showed that returning through three pages after reading is slow. Offer a one-tap return to play.
+
+Owner follow-up: swap the role and Map slots while keeping the book in place.

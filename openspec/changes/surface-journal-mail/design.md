@@ -7,3 +7,5 @@ Track acknowledged arrivals separately from opening letters. Persist one-off sen
 Use the selected Hybrid Fjord frame and plates for journal, lists and letters only, with visible sender, mail priority, a separate activities group and clear Back. Keep all five letters accessible on short screens. No unrelated inn redesign or changes to the underlying commitments.
 
 Keep a visible notice stable through ordinary joystick steering. Fit folders to their contents, quiet the activity buttons and provide Close journal alongside Back on letter and folder pages. Preserve the inn door return route.
+
+Keep role, Map, journal and Settings in that order. Swap only the two 44-unit targets, retaining their actions and the book anchor before and after founding (27).

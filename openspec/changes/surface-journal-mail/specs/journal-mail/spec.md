@@ -26,3 +26,8 @@ River Meadow SHALL present new letters without requiring an activity or interrup
 #### Scenario: Resume after browsing
 - **WHEN** a player closes a folder or a journal letter using Close journal
 - **THEN** the map returns immediately in the same role without accepting anything or marking more letters read
+
+#### Scenario: Role before map
+- **WHEN** the River Meadow header is available
+- **THEN** the role control is immediately left of Map, which sits immediately left of the journal
+- **AND** switching roles keeps the destinations in those same slots
