@@ -835,6 +835,8 @@ For a guided trip, choose **Tools → View and help → Tutorials → [Iron tool
 
 ### Settings and saves
 
+If a download fails while you switch apps, return to the game and reconnect. The loading screen can retry once automatically. Tap **Try again** if the interruption continues. After 45 seconds without progress you can also keep waiting. Retrying reloads the page without clearing browser storage. A newer build still starts fresh.
+
 For a bug report, include the version shown on the web loading screen, at the bottom of the [main menu](captures/Opening/Title.png) or under the Settings heading. For example, **v1.0.7** identifies **Valley 7**. Include your device and whether you were playing in a browser, from the Home Screen or in the Mac app.
 
 Use **Goods** in Village or inspect the hall for stock, carried loads and materials held elsewhere. Build shows available planks and stone. Resident play hides village stocks.

@@ -40,7 +40,9 @@ jobs:
           python3 -m http.server 8800 --bind 127.0.0.1 --directory site &
           server=$!
           trap 'kill "$server"' EXIT
-          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node Tools/smoke-web.cjs
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          node Tools/recover-web.cjs
+          node Tools/smoke-web.cjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

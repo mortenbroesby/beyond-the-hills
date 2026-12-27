@@ -36,6 +36,8 @@ output{--sky:url("Build/DuskWide.jpg");overflow:hidden;display:flex;align-items:
   to{transform:translateX(.55%) skewX(2deg);opacity:.94;filter:brightness(1.09)}
  }
 }
+#retry{margin:12px auto 4px;min-height:44px;padding:0 28px;border:1px solid #ffe4a8;border-radius:24px;background:#ffdc94;color:#0a1c2c;font:bold 16px system-ui;cursor:pointer}
+#retry:not([hidden]){display:block}
 output.done{opacity:0;pointer-events:none}
 section{position:relative;width:min(80vw,364px);padding:clamp(8px,2vh,18px) 20px;border-radius:20px;border:1px solid #d5ad6a;background:#0a1c2ceb;box-shadow:0 6px 24px #020f2180}
 small,.version{font-family:system-ui,sans-serif;color:#ffdea1}
@@ -55,9 +57,8 @@ small{font-size:14px;letter-spacing:.06em;color:#ffe4a8}
 <main>
 <canvas id="unity-canvas" tabindex="0" aria-label="Beyond the Hills"></canvas>
 <div id="safe" aria-hidden="true"></div>
-<output><i class="glow"></i><i class="glow"></i><i class="glow"></i><i class="aurora"></i><section><strong>Beyond the Hills</strong><div class="track"><div id="fill"></div></div><small>Opening the valley…</small><span class="version">v{{{ PRODUCT_VERSION }}}</span></section></output>
+<output><i class="glow"></i><i class="glow"></i><i class="glow"></i><i class="aurora"></i><section><strong>Beyond the Hills</strong><div class="track"><div id="fill"></div></div><small>Opening the valley…</small><button type="button" id="retry" hidden>Try again</button><span class="version">v{{{ PRODUCT_VERSION }}}</span></section></output>
 </main>
-<script src="Build/{{{ LOADER_FILENAME }}}"></script>
 <script>
 const splash=document.querySelector("output");
 const statusText=splash.querySelector("small");
@@ -77,18 +78,86 @@ updateInsets();
 // Let a phone resolve the faces and shingle courses. Limit supersampling
 // on larger displays to about 2.4 million pixels at launch.
 const pixelBudget=Math.sqrt(2400000/(surface.clientWidth*surface.clientHeight));
-createUnityInstance(surface,{
+const options={
  dataUrl:"Build/{{{ DATA_FILENAME }}}",
  frameworkUrl:"Build/{{{ FRAMEWORK_FILENAME }}}",
  codeUrl:"Build/{{{ CODE_FILENAME }}}",
  companyName:"Broesby-Olsen",productName:"Beyond the Hills",productVersion:"{{{ PRODUCT_VERSION }}}",
  devicePixelRatio:Math.min(devicePixelRatio,2.25,Math.max(1,pixelBudget))
-},n=>{
+};
+const retry=document.querySelector("#retry");
+const retryKey="valley-start-retried";
+let state="loading",interrupted=document.hidden,stallTimer,lastProgress=-1;
+
+// Restart the document, not a second runtime on the partially loaded canvas.
+function restart(){
+ if(state==="ready" || state==="restarting") return;
+ if(!navigator.onLine){
+  statusText.textContent="Reconnect to the internet to try again.";
+  interrupted=true;
+  return;
+ }
+ state="restarting";
+ retry.disabled=true;
+ location.reload();
+}
+function resume(){
+ if(state!=="failed" || !interrupted || document.hidden || !navigator.onLine) return;
+ try{
+  if(sessionStorage.getItem(retryKey)) return;
+  sessionStorage.setItem(retryKey,"1");
+ }catch{ return; } // Manual retry still works with storage disabled.
+ restart();
+}
+function visibility(){
+ if(state==="loading" && document.hidden) interrupted=true;
+ resume();
+}
+function failed(error){
+ if(state!=="loading") return;
+ state="failed";
+ clearTimeout(stallTimer);
+ console.error("Valley startup failed",error);
+ statusText.textContent=navigator.onLine?"Loading was interrupted.":"Reconnect to the internet to try again.";
+ retry.hidden=false;
+ if(!navigator.onLine) interrupted=true;
+ resume();
+}
+function report(n){
+ if(state!=="loading" || n<=lastProgress) return;
+ lastProgress=n;
+ retry.hidden=true;
  progress.style.transform="scaleX("+n+")";
  statusText.textContent=n>=1?"Entering the valley…":"Opening the valley · "+Math.round(n*100)+"%";
-}).then(()=>{
+ clearTimeout(stallTimer);
+ // A quiet download can still finish. Never reload on a timer.
+ stallTimer=setTimeout(()=>{
+  if(state!=="loading") return;
+  statusText.textContent="Still loading. You can wait or try again.";
+  retry.hidden=false;
+ },45000);
+}
+retry.addEventListener("click",restart);
+document.addEventListener("visibilitychange",visibility);
+window.addEventListener("online",resume);
+window.addEventListener("pageshow",resume);
+report(0);
+const loader=document.createElement("script");
+loader.onerror=failed;
+loader.onload=async()=>{
+ try{
+  await createUnityInstance(surface,options,report);
+ }catch(error){ failed(error); return; }
+ state="ready";
+ clearTimeout(stallTimer);
+ document.removeEventListener("visibilitychange",visibility);
+ window.removeEventListener("online",resume);
+ window.removeEventListener("pageshow",resume);
+ try{ sessionStorage.removeItem(retryKey); }catch{}
  surface.focus();
  requestAnimationFrame(()=>{splash.classList.add("done");setTimeout(()=>splash.remove(),500)});
-}).catch(e=>statusText.textContent="Unable to start the game. "+e);
+};
+loader.src="Build/{{{ LOADER_FILENAME }}}";
+document.head.append(loader);
 </script>
 </html>
