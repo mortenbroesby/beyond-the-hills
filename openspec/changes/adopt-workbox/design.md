@@ -1,3 +1,5 @@
 Bundle workbox-routing, workbox-strategies and workbox-core using a locked local build. Let Workbox route and handle CacheFirst reads and writes. Keep the existing scope-specific cache name and file allowlist, response restrictions, canonical content paths, removal of obsolete entries and bounded registration. Only requested assets are eligible. No install-time download queue or external runtime dependency.
 
 Keep the replacement if the browser rehearsal, previous-cache upgrade and full player pass, the worker stays within the existing opening budget and custom fetch handling is removed. Otherwise remove the experiment. Workbox operates on HTTP resources. The exporter still owns content boundaries. Resuming incomplete transfers and splitting serialized Unity assets need separate evaluation.
+
+The first full run missed all four Unity files on visit one. An instrumented repeat succeeded with control at 217 ms. Reproduce the race with a 550 ms registration response. Allow at most 1.2 seconds on an uncontrolled page. Start immediately at control or registration failure and never delay an already controlled visit.

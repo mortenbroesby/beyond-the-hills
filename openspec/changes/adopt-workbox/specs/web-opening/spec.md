@@ -9,3 +9,7 @@ The web game SHALL use a locally bundled Workbox strategy for immutable game fil
 #### Scenario: Cache access fails
 - **WHEN** browser storage is blocked
 - **THEN** the player can still load through ordinary requests
+
+#### Scenario: Worker takes half a second to install
+- **WHEN** initial registration takes longer than 350 ms but completes within one second
+- **THEN** the menu remains interactive and Workbox controls the engine download, with an independent timeout if control never arrives
