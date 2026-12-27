@@ -386,6 +386,76 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckMail(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            bool Offered() => hitLayer.Q<ScreenAction>("Later")!=null;
+            switch(step)
+            {
+                case 3:
+                    Notice("Valley saved");
+                    RefreshScreen();
+                    if(Offered()) throw new Exception("Mail covered a notice");
+                    toast="";
+                    GuestAction("Sky clock");
+                    if(Offered()) throw new Exception("Mail covered clock controls");
+                    GuestAction("Sky clock");
+                    if(!Offered() || town.UnreadLetters!=2) throw new Exception("Missing first delivery");
+                    Shot("Arrival");
+                    break;
+                case 4:
+                    GuestAction("Later");
+                    if(Offered() || panel!=Panel.Map || town.UnreadLetters!=2 || !Save())
+                        throw new Exception("Later changed the journey");
+                    StartValley(saved);
+                    toast="";
+                    RefreshScreen();
+                    if(Offered() || town.UnreadLetters!=2) throw new Exception("Later lost on restore");
+                    Shot("Later");
+                    break;
+                case 5: GuestAction("Journal"); break;
+                case 6: Shot("Journal"); break;
+                case 7:
+                    GuestAction("Unread · 2");
+                    if(town.UnreadLetters!=2) throw new Exception("Browsing marked letters read");
+                    Shot("Inbox");
+                    break;
+                case 8:
+                    GuestAction("Signe · A place at supper");
+                    if(town.UnreadLetters!=1 || town.SupperPromised || town.HasTarget) throw new Exception("Read only");
+                    Shot("Letter");
+                    break;
+                case 9:
+                    GuestAction("Back"); GuestAction("Back"); GuestAction("Archive");
+                    Shot("Archive");
+                    break;
+                case 10:
+                    GuestAction("Close journal");
+                    if(panel!=Panel.Map || town.UnreadLetters!=1 || !Personal) throw new Exception("Leave archive");
+                    town.Day++;
+                    RefreshScreen();
+                    Shot("NewDay");
+                    break;
+                case 11:
+                    GuestAction("Read");
+                    if(innPage!=InnPage.Read || reading!=Letter.Edda || town.UnreadLetters!=0 ||
+                        town.InvitedDay!=0 || town.HasTarget) throw new Exception("Daily delivery or unasked reply");
+                    Shot("Invitation");
+                    break;
+                case 12:
+                    GuestAction("Close journal");
+                    if(panel!=Panel.Map || town.InvitedDay!=0 || !Personal) throw new Exception("Leave invitation");
+                    StartValley(null,Town.NewJourney(13));
+                    toast="";
+                    GuestAction("Open");
+                    if(innPage!=InnPage.Inbox || town.UnreadLetters!=2) throw new Exception("Open a batch safely");
+                    GuestAction("Back"); GuestAction("Back");
+                    if(Offered() || town.UnreadLetters!=2) throw new Exception("Batch repeated");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckActionMenus(int step)
         {
             if(step<=2) return CheckMeadow(step);
@@ -1255,7 +1325,7 @@ namespace Hills
                     RefreshScreen();
                     var village=hitLayer.Q<ScreenAction>("Village view");
                     if(village==null || village.key.Item1!=RoleBounds || hitLayer.Q<ScreenAction>("Runa")!=null)
-                        throw new Exception("Only the destination beside the journal");
+                        throw new Exception("Only the destination beside Map");
                     GuestAction("Village view");
                 }
                 else
@@ -1305,6 +1375,7 @@ namespace Hills
                     if(Personal || hitLayer.Q<ScreenAction>("Journal")?.key.Item1!=new Rect(W-114,12,50,48) ||
                         hitLayer.Q<ScreenAction>("Settings")?.key.Item1!=new Rect(W-58,12,48,48) ||
                         hitLayer.Q<ScreenAction>("Sky clock")?.key.Item1!=new Rect(10,6,156,60) ||
+                        hitLayer.Q<ScreenAction>("Map")?.key.Item1!=new Rect(W-166,14,44,44) ||
                         hitLayer.Q<ScreenAction>("Play as Runa")?.key.Item1!=RoleBounds)
                         throw new Exception("Village must keep the Meadow header");
                     Shot("VillageRole");
@@ -1325,6 +1396,8 @@ namespace Hills
                 else stickInput=Vector2.zero;
                 RefreshScreen();
                 CheckDock();
+                if(step<6 && hitLayer.Q<ScreenAction>("Later")==null)
+                    throw new Exception("Keep the delivery attached while steering");
                 if(StickCentre!=new Vector2(70,H-70) || steering && thumb.x!=36)
                     throw new Exception("Anchor the base beside the dock");
                 Shot((step<6 ? "Solo" : "Founded")+(phase==0 ? "Rest" : steering ? "Drag" : "Release"));
@@ -3289,7 +3362,12 @@ namespace Hills
             if(step<=2) return CheckMeadow(step);
             switch(step)
             {
-                case 3: Shot("RunaHeader"); break;
+                case 3:
+                    RefreshScreen();
+                    if(hitLayer.Q<ScreenAction>("Runa")?.key.Item1!=new Rect(W-216,14,44,44) ||
+                        hitLayer.Q<ScreenAction>("Map")?.key.Item1!=new Rect(W-166,14,44,44))
+                        throw new Exception("Runa must precede Map");
+                    Shot("RunaHeader"); break;
                 case 4: GuestAction("Map"); Shot("SoloMap"); break;
                 case 5:
                     Back();

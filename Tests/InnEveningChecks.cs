@@ -17,6 +17,17 @@ static class InnEveningChecks
     internal static void Run()
     {
         var t=Town.NewJourney(13);
+        Check(t.NewLetter(Letter.Edda) && t.NewLetter(Letter.Signe) && !t.NewLetter(Letter.Marta),"Initial delivery");
+        t.AcknowledgeMail();
+        t=Restore(t);
+        Check(!t.NewLetter(Letter.Edda) && !t.NewLetter(Letter.Signe) && t.UnreadLetters==2 &&
+            t.InvitedDay==0 && !t.SupperPromised && !t.HasTarget,"Later persists without a reply");
+        var invalid=Restore(t);
+        invalid.MailNoticed=1<<(int)Letter.Marta;
+        Check(!invalid.ValidOpening(),"No notice from a locked sender");
+        invalid=Restore(t);
+        invalid.EddaNoticedDay=t.Day+1;
+        Check(!invalid.ValidOpening(),"No future notice");
         Check(t.UnreadLetters==2 && !t.ReadLetter(Letter.Marta) && t.ReadLetter(Letter.Edda) &&
             t.UnreadLetters==1 && t.InvitedDay==0,"Reading an invitation makes no commitment");
         t=Restore(t);
@@ -38,7 +49,7 @@ static class InnEveningChecks
         Check(t.Games==1 && !t.PlayStones(1) && t.SleepAtInn() && t.Day==2 && t.SeekingHome &&
             !t.HasStop && t.Workers.Count==1 && t.CarriedGrain==3 && t.Timber==1,"No automatic home or fee");
         t=Restore(t);
-        Check(t.Unread(Letter.Edda) && !t.JoinEvening() && t.SleepAtInn() && t.Day==3 && t.Visits==1,
+        Check(t.NewLetter(Letter.Edda) && !t.NewLetter(Letter.Signe) && t.Unread(Letter.Signe) && !t.JoinEvening() && t.SleepAtInn() && t.Day==3 && t.Visits==1,
             "Skip a day without penalty");
         Check(t.AcceptEvening() && t.WaitForInn() && t.JoinEvening() && t.PlayStones(2) &&
             t.Visits==2 && t.Games==1,"A fresh round");
@@ -61,11 +72,14 @@ static class InnEveningChecks
         t.SupperPromised=t.SupperShared=true;
         Check(t.KnowsTale(Tale.Supper) && !t.KnowsTale(Tale.Mill),"Supper unlocks one new story");
         t.Mill=MillStage.Repaired;
-        Check(t.Unread(Letter.Nils) && t.ReadLetter(Letter.Nils) && !t.MillGift &&
+        Check(t.NewLetter(Letter.Nils) && t.ReadLetter(Letter.Nils) && !t.MillGift &&
             !Restore(t).Unread(Letter.Nils) && t.KnowsTale(Tale.Mill),"News never collects a gift");
         t=Town.NewJourney();
+        t.AcknowledgeMail();
         Check(t.PitchCamp(0,0),"Choose a site");
         t.Tick(6);
+        Check(t.NewLetter(Letter.Marta) && !t.NewLetter(Letter.Signe) && t.Unread(Letter.Signe),
+            "A new sender can announce without resurfacing a deferred letter");
         Check(t.ReadLetter(Letter.Marta) && t.PackCamp() && Restore(t).HasLetter(Letter.Marta) &&
             !t.InvitationSent,"Keep the letter when moving, never invite from a vacant site");
         var ordinary=Town.NewValley(17,Valley.Meadow);

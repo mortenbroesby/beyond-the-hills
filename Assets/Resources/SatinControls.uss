@@ -1,6 +1,6 @@
 /* Opt a dialog into the menu finish with satin. Art is at 2x.
    Slice the edges so narrow footer actions and full rows share the same corners. */
-.dialog.satin {
+.dialog.satin, .mail-frame {
     background-image: url("SatinFrame.png");
     background-color: transparent;
     border-width: 0;
@@ -13,7 +13,7 @@
 }
 .satin .heading { color: #ffedc5; text-shadow: 0 2px 2px #071320; }
 .satin .group .caption { color: #f5ce8b; }
-.satin .face.secondary, .satin .face.primary {
+.satin .face.secondary, .satin .face.primary, .mail-plate {
     background-color: transparent;
     background-image: url("SatinMidnight.png");
     border-radius: 0;
@@ -25,8 +25,8 @@
     -unity-slice-bottom: 40;
     padding-bottom: 4px;
 }
-.satin .settings-actions .face.secondary { background-image: url("SatinQuiet.png"); }
-.satin .face.primary { background-image: url("SatinHoney.png"); }
+.satin .settings-actions .face.secondary, .mail-plate.quiet { background-image: url("SatinQuiet.png"); }
+.satin .face.primary, .mail-plate.honey { background-image: url("SatinHoney.png"); }
 .satin .face.primary > .caption { color: #3e2d17; }
 .satin .face:active { -unity-background-image-tint-color: #dbdbdb; }
 .satin .face:active > .caption { translate: 0 1px; }

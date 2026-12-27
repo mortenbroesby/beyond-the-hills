@@ -5,6 +5,7 @@ namespace Hills
 
     public partial class Town
     {
+        public int MailNoticed, EddaNoticedDay;
         public int LettersRead, EddaReadDay, InvitedDay, VisitDay, Visits;
         public int TaleDay, RoundDay, StoneMoves, Games, Wins;
         public Tale LastTale;
@@ -26,6 +27,17 @@ namespace Hills
 
         public bool Unread(Letter from) => HasLetter(from) &&
             (from==Letter.Edda ? EddaReadDay!=Day : (LettersRead & (1<<(int)from))==0);
+        // Later dismisses a delivery, not its contents. Edda replaces her invitation daily.
+        public bool NewLetter(Letter from) => Unread(from) &&
+            (from==Letter.Edda ? EddaNoticedDay!=Day : (MailNoticed & (1<<(int)from))==0);
+
+        public void AcknowledgeMail()
+        {
+            if(NewLetter(Letter.Edda)) EddaNoticedDay=Day;
+            for(var from=Letter.Signe;from<=Letter.Village;from++)
+                if(NewLetter(from)) MailNoticed|=1<<(int)from;
+        }
+
         public int UnreadLetters
         {
             get
@@ -149,15 +161,16 @@ namespace Hills
 
         bool ValidInn()
         {
-            if((LettersRead & ~30)!=0 || EddaReadDay<0 || EddaReadDay>Day ||
+            if(((LettersRead|MailNoticed) & ~30)!=0 || EddaNoticedDay<0 || EddaNoticedDay>Day ||
+                EddaReadDay<0 || EddaReadDay>Day ||
                 InvitedDay<0 || InvitedDay>EddaReadDay || VisitDay<0 || VisitDay>InvitedDay ||
                 Visits<0 || Visits>VisitDay || (Visits==0)!=(VisitDay==0) ||
                 TaleDay<0 || TaleDay>VisitDay || (TaleDay==0 ? LastTale!=Tale.None : !KnowsTale(LastTale)) ||
                 RoundDay<0 || RoundDay>VisitDay || Wins<0 || Wins>Games || Games>Visits ||
                 VisitDay==Day && DayTick<DoorsOpen) return false;
-            if(!OpenMeadow && (EddaReadDay!=0 || LettersRead!=0)) return false;
+            if(!OpenMeadow && (EddaReadDay!=0 || EddaNoticedDay!=0 || LettersRead!=0 || MailNoticed!=0)) return false;
             for(var from=Letter.Signe;from<=Letter.Village;from++)
-                if((LettersRead & (1<<(int)from))!=0 && !HasLetter(from)) return false;
+                if(((LettersRead|MailNoticed) & (1<<(int)from))!=0 && !HasLetter(from)) return false;
             if(RoundDay==0) return StoneMoves==0 && Games==0;
             if(!ReplayStones(RoundDay,StoneMoves,out int left,out int reply)) return false;
             if(left>0) return Games<Visits;

@@ -16,7 +16,7 @@ namespace Hills
             Map();
         }
 
-        Rect RoleBounds => new Rect(W-166,14,44,44);
+        Rect RoleBounds => new Rect(W-216,14,44,44);
 
         void TrailClock()
         {
@@ -50,7 +50,7 @@ namespace Hills
             if(!town.SoloJourney && (orders || site>=0 || follow>=0 || tool!=Tool.Inspect || gardenTool!=PlotKind.Walk)) return;
             if(clockAvailable)
             {
-                var bounds=new Rect(W-216,14,44,44);
+                var bounds=new Rect(W-166,14,44,44);
                 bool hot=bounds.Contains(pointer);
                 Outline(bounds,hot ? Moss : Pine,hot ? Gold : Line,22);
                 float inset=hot && Input.GetMouseButton(0) ? 5 : 3;
