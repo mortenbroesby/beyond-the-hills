@@ -3,7 +3,7 @@
 ### Requirement: In-person workplace transfers
 Runa SHALL be able to approach the visible supply station and explicitly give one supported input or take one free output using her pack and the workplace’s real stock.
 
-#### Scenario: Approach without spending
+#### Scenario: Approach an indoor rack without spending
 - **WHEN** Runa selects the rack or its phone shortcut from across the room
 - **THEN** she walks beside it without moving any goods and may cancel or exit
 

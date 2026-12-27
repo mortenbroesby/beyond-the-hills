@@ -1,7 +1,7 @@
 ## Delivery
 - [x] 1. Verify the shared stylised mesh in the player and remove the previous import.
 - [x] 2. Check both phone orientations, reduced motion and venom pool.
-- [x] 3. Owner requested a midpoint between this version and the import. See [shape-wolf-spiders](../shape-wolf-spiders/proposal.md).
+- [x] 3. Owner requested a midpoint between this version and the import. See [shape-wolf-spiders](../2026-12-27-shape-wolf-spiders/proposal.md).
 
 ## Verification
 

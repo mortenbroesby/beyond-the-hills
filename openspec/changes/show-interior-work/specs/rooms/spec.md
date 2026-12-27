@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Visible workplace activity
-An occupied workshop SHALL reflect actual on-site work with identifiable villagers, an activity description and appropriate equipment. Heat SHALL appear only during active baking or firing. Presentation SHALL preserve movement, output and inventory.
+An occupied indoor workshop SHALL reflect actual on-site work with identifiable villagers, an activity description and appropriate equipment. Heat SHALL appear only during active baking or firing. Presentation SHALL preserve movement, output and inventory.
 
 #### Scenario: Batch lifetime
 - **WHEN** a worker arrives and runs a batch
