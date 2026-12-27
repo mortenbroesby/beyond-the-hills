@@ -1,0 +1,5 @@
+- [ ] 1. Capture the original carry and reproduce the automatic fishing restriction in tests.
+- [ ] 2. Support timed pulls, automatic delivery, view changes and restore with regression coverage.
+- [ ] 3. Expose the card only while playing Runa and preserve cancellation and timber work.
+- [ ] 4. Correct the trout carry, compare multiple views and inspect portrait, short landscape and desktop.
+- [ ] 5. Document controls and verification, validate coverage and run the simulation and player checks.
