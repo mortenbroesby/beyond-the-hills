@@ -1325,7 +1325,7 @@ namespace Hills
                     RefreshScreen();
                     var village=hitLayer.Q<ScreenAction>("Village view");
                     if(village==null || village.key.Item1!=RoleBounds || hitLayer.Q<ScreenAction>("Runa")!=null)
-                        throw new Exception("Only the destination beside the journal");
+                        throw new Exception("Only the destination beside Map");
                     GuestAction("Village view");
                 }
                 else
@@ -1375,6 +1375,7 @@ namespace Hills
                     if(Personal || hitLayer.Q<ScreenAction>("Journal")?.key.Item1!=new Rect(W-114,12,50,48) ||
                         hitLayer.Q<ScreenAction>("Settings")?.key.Item1!=new Rect(W-58,12,48,48) ||
                         hitLayer.Q<ScreenAction>("Sky clock")?.key.Item1!=new Rect(10,6,156,60) ||
+                        hitLayer.Q<ScreenAction>("Map")?.key.Item1!=new Rect(W-166,14,44,44) ||
                         hitLayer.Q<ScreenAction>("Play as Runa")?.key.Item1!=RoleBounds)
                         throw new Exception("Village must keep the Meadow header");
                     Shot("VillageRole");
@@ -3361,7 +3362,12 @@ namespace Hills
             if(step<=2) return CheckMeadow(step);
             switch(step)
             {
-                case 3: Shot("RunaHeader"); break;
+                case 3:
+                    RefreshScreen();
+                    if(hitLayer.Q<ScreenAction>("Runa")?.key.Item1!=new Rect(W-216,14,44,44) ||
+                        hitLayer.Q<ScreenAction>("Map")?.key.Item1!=new Rect(W-166,14,44,44))
+                        throw new Exception("Runa must precede Map");
+                    Shot("RunaHeader"); break;
                 case 4: GuestAction("Map"); Shot("SoloMap"); break;
                 case 5:
                     Back();

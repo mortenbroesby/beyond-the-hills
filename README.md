@@ -72,7 +72,7 @@ Runa starts alone with an axe, a flint pick, one log and three grain. Tap her po
 - In the journal, choose **Explore rumours** for seven destinations, **Fish log** for your best catches, or **Cart in town** to visit Yrsa. She trades for personal logs on days 3, 6, 9 and so on from 07:00 until 19:00. Look beside the square or, without a square, the trading post.
 - Try **Long cast** on a manual trip. Cast in the band, ease during a surge, then pull before the line goes slack. For silver trout, bring the fly from Silver Falls at dawn, in the evening or in rain.
 - **Actions → Found village** previews the hall. Tap clear ground to move it. **Rotate** turns the entrance. Choose **Confirm site → Call the cart**. This packs any camp and returns a shelter log. When the cart unloads, choose **I’ll build** or **Appoint mayor**. You keep playing as Runa either way. The settlers start construction automatically. Both openings leave four planks, three stone and two loaves. Reserve one plank for a woodcutter and three planks and one stone for a sawmill.
-- Tap the [cottage icon](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Switch/Runa.png) beside the journal for Village view. Tap [Runa’s portrait in the same position](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Switch/Village.png) to return. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Actions → Tools → Village life → My supper** to [eat or grill a shared fish](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Community/VillageSupper.jpg) at the completed hall gate. **Journal → Signe** lets you finish her favour.
+- Tap the cottage immediately left of **Map** for Village view. Tap Runa’s portrait in the same position to return. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Actions → Tools → Village life → My supper** to [eat or grill a shared fish](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Community/VillageSupper.jpg) at the completed hall gate. **Journal → Signe** lets you finish her favour.
 
 At the [village door](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Switch/Runa.png), choose **Enter** for the hall or **Meet** for a neighbour. Choose **Say hello** to speak. **Pack** shows all slots. Only occupied quick slots appear on the map and their number keys stay the same.
 
@@ -93,7 +93,7 @@ After raising the hall, tap a villager and choose [**View** beside their portrai
 
 ### Finding your way
 
-In River Meadow, press **Map** beside the portrait. As Runa, choose a walk to the Lantern Inn, trading post or your camp or hall. In Village, the same choices move the camera. Closing the chart leaves everyone where they were. After founding, **Adventure map** opens the expedition chart.
+In River Meadow, press **Map** between the role button and the journal. As Runa, choose a walk to the Lantern Inn, trading post or your camp or hall. In Village, the same choices move the camera. Closing the chart leaves everyone where they were. After founding, **Adventure map** opens the expedition chart.
 
 ### An evening at the Lantern Inn
 

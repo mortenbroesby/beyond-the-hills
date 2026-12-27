@@ -6,4 +6,6 @@
 - [x] 5. Check direct return to the map and steady arrival during steering.
 
 Passed dotnet run --project Tests -c Release and Unity 6000.3.31f1 ProofMac mail at 390×844, 844×390 and 1280×720. Phone actions, lantern and dock passed. Inspected arrivals, Later, journal, unread list, archive, invitation and return, including the anchored stick at rest, drag and release. A new day is simulated directly for the Read button proof and exercised through overnight stays in the simulation. Native windows only. No WebGL or physical touch run.
-- [ ] 6. Swap role and Map, check both roles and verify that journal notices stay attached.
+- [x] 6. Swap role and Map, check both roles and verify that journal notices stay attached.
+
+After the swap, repeated all player checks above and meadow-map at 390×844. Verified both role targets, opening Map, the journal attachment and the same anchors after founding.
