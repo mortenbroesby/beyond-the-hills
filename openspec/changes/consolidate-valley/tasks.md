@@ -11,7 +11,7 @@
 - [ ] 6. Profile populated packaged Mac and Web. Record frame and memory results, workload, limits and follow-up priorities. Next review P2 evidence with the owner.
 
 ## P2 · Future decisions
-- [ ] 7. Extend validated data authoring from recipes and maps to building costs, research and professions. Compare rejected data, generated output and runtime parity on one domain first.
+- [ ] 7. Build on the existing [catalog](../../../Economy/README.md) for goods, building costs and recipes. Trial research costs and prerequisites first. Reject cycles and unknown studies, then compare generated output and runtime parity before considering professions.
 - [ ] 8. Trial Unity Input System on walking, dragging, UI focus, shortcuts and cancellation. Compare mouse and phone against the current path before adopting.
 - [ ] 9. Trial Unity Localization on English and Danish prompts, quantities, names and the journal. Check expansion, wrapping and fallback behaviour before rollout.
 
@@ -43,3 +43,9 @@ Unity 6000.3.31f1, OSXUniversal. Built ValleyBuild.Mac and ValleyBuild.ProofMac 
 “I want to look at scenarios or cancel a restart without losing my place.” Settings and Scenarios have distinct panel identities. Back, Close and confirmation cancellation use the same return handling. Opening the restart confirmation from Settings used to drop the player on the map. The added crowd check failed before the change and passed afterwards, including ordinary checkpoint recovery.
 
 ValleyBuild.ProofMac with -valleyScenario scenarios and dock passed at 390×844, 844×390 and 1280×800. Reviewed Settings.png and Scenarios.png at each size, including the version, grouped rows, close and footer. Scenarios → Back to settings or Close → Back returned to the title without replacing the original checkpoint. Reviewed Solo and Founded Rest, Drag and Release. The phone joystick base stayed at the lower-left safe edge opposite the dock, with the thumb moving right then returning. Desktop retained its mouse controls. CrowdCheckpoint.png showed the saved test in Settings after cancellation at 1280×800. These are packaged Mac captures with Toolkit submits and simulated touch, not physical phone tests. Next measure the populated players.
+
+## Building rush measurement protocol
+
+Use the [packaged baseline commands](../measure-valley-runtime/baseline.md#reproduce) on the same host, running each player alone. The regular profiler now starts the public Building rush scenario (32 residents plus Runa, 38 sites, 12 active projects). Run the live simulation for 300 seconds with a fixed camera and 60 seconds in motion. Initial setup measures scenario creation through the first synchronous world refresh, excluding player launch, download and first frame presentation. Only the dedicated woodland trial uses its previous fixture.
+
+The parser enforces matching settlement counts at each phase, 20 terrain crossings, 20 saves and 11 measured restarts after the initial sample. It accepted a matching synthetic pair and rejected ten invalid variants including a wrong roster, different site totals, missing restart and incomplete saves. Synthetic logs are excluded from results.
