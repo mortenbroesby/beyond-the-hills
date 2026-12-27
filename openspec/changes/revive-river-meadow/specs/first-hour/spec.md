@@ -241,3 +241,14 @@ The meadow SHALL show evening routines at home and at the independent Lantern In
 #### Scenario: An invited worker waits for the doors
 - **WHEN** a guided Runa in a founded village chooses to wait at the inn
 - **THEN** village work continues and Runa is still at the inn at opening time, able to join the table
+
+### Requirement: Optional requests from neighbours
+An established meadow SHALL present two time-limited personal stories with different ways to help.
+
+#### Scenario: Explicit community help
+- **WHEN** a player accepts a current request with available village supplies
+- **THEN** the village supplies and reward change exactly once, the speaker replies and the answer persists through a checkpoint
+
+#### Scenario: Declining or missing a visit
+- **WHEN** the player declines, waits past the deadline, lacks supplies or remains independent
+- **THEN** no payment is made, no penalty follows and later requests remain independent
