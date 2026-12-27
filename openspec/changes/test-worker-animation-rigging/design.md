@@ -21,3 +21,7 @@ Per owner direction use separate editable colour and grayscale height artwork fo
 ## Modular comparison
 
 Use only the CC0 Standard kits, verify both included licenses, compare the non-legacy joint names and rest frames and fit only the visible base head under hair and clothing. Use a separate local viewer for asset selection. Keep downloads, viewer dependencies and non-game mockups out of the shipped game. Distinguish viewer and player evidence.
+
+## Whole cast and heads
+
+The owner wants replacement across the human cast including Runa, and rejected the kit faces. Keep the reusable clothed rigs for the study, discard their faces, and attach original heads to the head joint. Use the existing portrait sheets and the editable high-resolution sculpt as starting points. Check shoulders, wrists and head seams and distinguish approval of a visual direction from a production migration. Keep the actual game on its current cast while the look is under review.

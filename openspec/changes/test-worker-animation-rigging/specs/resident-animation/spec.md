@@ -19,3 +19,7 @@ The study SHALL run Unity Animation Rigging on one existing worker and compare t
 #### Scenario: Interchangeable clothing
 - **WHEN** a candidate body is dressed for village work and travel
 - **THEN** show the same identity in two outfits, check the skeleton and materials, and report visual or import issues before replacing any character
+
+#### Scenario: Original heads on shared rigs
+- **WHEN** a candidate wears village or travel clothes
+- **THEN** no stock face is visible, the original head follows the head joint and the proposal accounts for all human views including Runa, villagers, hosts and guests
