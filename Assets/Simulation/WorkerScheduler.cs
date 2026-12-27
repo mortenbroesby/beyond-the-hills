@@ -73,6 +73,9 @@ namespace Hills
                     if(++assigned>=site.FieldCrew) return (null,assigned,worker);
                     continue;
                 }
+                // A spare log delivery can overlap work on an already stocked saw.
+                if(worker.SiteIndex==index && worker.Task is Work.FetchLog or Work.HaulLog &&
+                    (site.Ready!=Good.None || site.Logs>=ProductionCatalog.Batch(Good.Plank).Amount)) continue;
                 if (worker.SiteIndex == index && worker.Task != Work.Visit &&
                     worker.Task != Work.Sleeping && worker.Task != Work.Rest &&
                     (!staged || ++assigned >= site.CrewLimit))

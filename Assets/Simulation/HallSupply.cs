@@ -154,8 +154,8 @@ namespace Hills
             }
             foreach (Recovery r in recoveries) if (r.Good == g) count+=r.Units;
             foreach (Worker w in workers) if (w.Task == Work.Recover && w.Product == g) count+=w.Freight.Empty ? 1 : w.Freight.Count;
-            if(g==Good.Log || g==Good.Plank)
-                foreach(var machine in machines) count+=g==Good.Log ? machine.Logs : machine.Boards;
+            if(g==Good.Log)
+                foreach(var machine in machines) count+=machine.Logs;
             return count;
         }
 

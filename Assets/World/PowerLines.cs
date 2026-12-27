@@ -204,16 +204,16 @@ namespace Hills
             }
             if(towerChange is Pole plan && !builtTowers.Contains(plan)) Tower(plan,poleAllowed ? 1 : 2);
             for(int i=VisibleTurbines;i<towers.Count;i++) towers[i].Stand.gameObject.SetActive(false);
-            void Device(Machine kind,int x,int z,bool preview)
+            void Device(Machine kind,int x,int z,bool preview,int cells=1)
             {
                 if(grid.Nearest(x,z) is not Pole supply) return;
-                var terminal=YardCentre(kind,x,z)+BuildingModel.YardSocket(kind);
+                var terminal=YardCentre(kind,x,z)+BuildingModel.YardSocket(kind,cells);
                 Span(supply,terminal,false,preview || Selected(supply),true);
             }
             foreach(var m in connectedMachines)
             {
-                if(reclaimMachine && machinePlan is { } gone && gone.X==m.X && gone.Z==m.Z) continue;
-                Device(m.Kind,m.X,m.Z,false);
+                if(reclaimMachine && m.Cells==1 && machinePlan is { } gone && gone.X==m.X && gone.Z==m.Z) continue;
+                Device(m.Kind,m.X,m.Z,false,m.Cells);
             }
             if(!reclaimMachine && machinePlan is { } added) Device(added.Kind,added.X,added.Z,true);
             for(int i=VisiblePoleSpans;i<cables.Count;i++) cables[i].enabled=false;

@@ -8,16 +8,20 @@ namespace Hills
         sealed class MachineRig
         {
             public Machine Kind;
-            public Transform Pad,Drive,Reel,Level;
-            public Transform[] Logs,Boards;
+            public Transform Pad,Drive,Reel,Level,Reserve;
+            public Transform[] Logs,Gauges;
+            public Transform[,] Rails;
+            public bool Matches(YardMachine m) =>
+                Kind==m.Kind && (Kind!=Machine.Battery || Gauges.Length==m.Cells);
         }
 
-        readonly Mesh[] yardPads=new Mesh[4];
-        readonly Mesh[,] yardCorners=new Mesh[4,2];
-        readonly RenderTexture[] yardPictures=new RenderTexture[4];
+        const int YardKinds=(int)Machine.Generator+1;
+        readonly Mesh[] yardPads=new Mesh[YardKinds];
+        readonly Mesh[,] yardCorners=new Mesh[YardKinds,2];
+        readonly RenderTexture[] yardPictures=new RenderTexture[YardKinds];
         readonly List<MachineRig> machinery=new();
         readonly List<YardMachine> connectedMachines=new();
-        Mesh yardLog,yardBoard,fireBed,bankLevel,factoryBlade;
+        Mesh yardLog,fireBed,bankCell,bankLid,bankRails,bankLevel,bankReserve;
         MachineRig planRig;
         MeshRenderer planCorners;
         (Machine Kind,int X,int Z)? machinePlan;
@@ -30,7 +34,7 @@ namespace Hills
             return Ground(x+offset,z+offset);
         }
 
-        MachineRig MakeMachine(Machine kind)
+        MachineRig MakeMachine(Machine kind,int cells=1)
         {
             int k=(int)kind;
             if(!yardPads[k]) yardPads[k]=Keep(new BuildingModel().UtilityPad(kind));
@@ -51,7 +55,6 @@ namespace Hills
                 slot.gameObject.SetActive(false);
                 return slot;
             }
-            if(kind is Machine.Generator or Machine.Factory && !yardLog) yardLog=Keep(new BuildingModel().YardLog());
             switch(kind)
             {
                 case Machine.Workshop:
@@ -60,10 +63,25 @@ namespace Hills
                     rig.Reel=Part("Copper reel",Sample(2),new Vector3(-.34f,.80f,.128f),1.23f);
                     break;
                 case Machine.Battery:
+                    if(!bankCell) bankCell=Keep(new BuildingModel().ZincCell());
+                    if(!bankLid) bankLid=Keep(new BuildingModel().BatteryLid());
+                    if(!bankRails) bankRails=Keep(new BuildingModel().BatteryRails());
                     if(!bankLevel) bankLevel=Keep(new BuildingModel().ZincLevel());
-                    rig.Level=Stock("Charge",bankLevel,Vector3.up*.296f);
+                    if(!bankReserve) bankReserve=Keep(new BuildingModel().ReserveMark());
+                    rig.Gauges=new Transform[cells];
+                    rig.Rails=new Transform[cells,2];
+                    for(int i=0;i<cells;i++)
+                    {
+                        float y=BuildingModel.BankBase+i*BuildingModel.CellPitch;
+                        Part("Zinc cell",bankCell,Vector3.up*y);
+                        rig.Gauges[i]=Stock("Cell charge",bankLevel,Vector3.up*(y+BuildingModel.GaugeBase));
+                    }
+                    Part("Terminal cap",bankLid,Vector3.up*(BuildingModel.BankBase+cells*BuildingModel.CellPitch));
+                    float threshold=BuildingModel.BankBase+BuildingModel.GaugeBase+cells*BuildingModel.GaugeHeight/4;
+                    rig.Reserve=Stock("Protected quarter",bankReserve,Vector3.up*threshold);
                     break;
                 case Machine.Generator:
+                    if(!yardLog) yardLog=Keep(new BuildingModel().YardLog());
                     if(!beltWheel) beltWheel=Keep(new BuildingModel().BeltWheel());
                     if(!fireBed) fireBed=Keep(new BuildingModel().FireBed());
                     rig.Drive=Part("Generator pulley",beltWheel,new Vector3(.547f,.804f,-.017f),1.38f);
@@ -71,15 +89,6 @@ namespace Hills
                     rig.Logs=new Transform[2];
                     for(int i=0;i<rig.Logs.Length;i++)
                         rig.Logs[i]=Stock("Fuel log",yardLog,new Vector3(.435f,.41f,-.686f+i*.264f));
-                    break;
-                case Machine.Factory:
-                    if(!factoryBlade) factoryBlade=Keep(new BuildingModel().FactoryBlade());
-                    if(!yardBoard) yardBoard=Keep(new BuildingModel().YardBoard());
-                    rig.Drive=Part("Circular saw",factoryBlade,new Vector3(0,1.46f,-.143f));
-                    rig.Logs=new[]{Stock("Factory log",yardLog,new Vector3(-.63f,.99f,.35f))};
-                    rig.Boards=new Transform[ProductionCatalog.Batch(Good.Plank).Yield];
-                    for(int i=0;i<rig.Boards.Length;i++)
-                        rig.Boards[i]=Stock("Finished board",yardBoard,new Vector3(.56f,.362f+i*.105f,-.885f));
                     break;
             }
             return rig;
@@ -91,7 +100,7 @@ namespace Hills
             var picture=yardPictures[k];
             if(picture && picture.IsCreated()) return picture;
             var rig=MakeMachine(kind);
-            if(kind==Machine.Battery) rig.Level.gameObject.SetActive(true);
+            if(kind==Machine.Battery) rig.Gauges[0].gameObject.SetActive(true);
             return yardPictures[k]=RenderStudy(rig.Pad,new Vector3(.66f,-.85f,1),PortraitPixels,picture,true);
         }
 
@@ -163,7 +172,7 @@ namespace Hills
         {
             if(connectedMachines.Count!=town.Machines.Count) return false;
             for(int i=0;i<connectedMachines.Count;i++)
-                if(connectedMachines[i]!=town.Machines[i]) return false;
+                if(connectedMachines[i]!=town.Machines[i] || !machinery[i].Matches(town.Machines[i])) return false;
             return true;
         }
 
@@ -174,14 +183,20 @@ namespace Hills
             for(int i=0;i<connectedMachines.Count;i++)
             {
                 var m=connectedMachines[i];
-                if(i==machinery.Count) machinery.Add(MakeMachine(m.Kind));
-                if(machinery[i].Kind!=m.Kind)
+                if(i==machinery.Count) machinery.Add(MakeMachine(m.Kind,m.Cells));
+                if(!machinery[i].Matches(m))
                 {
                     machinery[i].Pad.gameObject.SetActive(false);
                     Destroy(machinery[i].Pad.gameObject);
-                    machinery[i]=MakeMachine(m.Kind);
+                    machinery[i]=MakeMachine(m.Kind,m.Cells);
                 }
                 machinery[i].Pad.position=YardCentre(m.Kind,m.X,m.Z);
+                if(m.Kind==Machine.Battery)
+                {
+                    // Each pair has one owner. Positive map Z points back in world space.
+                    LinkBank(machinery[i],m,0,1,0);
+                    LinkBank(machinery[i],m,1,0,1);
+                }
             }
             while(machinery.Count>connectedMachines.Count)
             {
@@ -192,6 +207,91 @@ namespace Hills
             }
             VisibleMachines=machinery.Count+(machinePlan.HasValue && !reclaimMachine ? 1 : 0);
         }
+
+        void LinkBank(MachineRig rig,YardMachine bank,int axis,int dx,int dz)
+        {
+            int linked=town.LinkedCells(bank,dx,dz);
+            var step=Ground(bank.X+dx,bank.Z+dz)-rig.Pad.position;
+            var span=new Vector3(.20f,step.y,0);
+            for(int i=0;i<bank.Cells;i++)
+            {
+                var rail=rig.Rails[i,axis];
+                if(i>=linked)
+                {
+                    if(rail) rail.gameObject.SetActive(false);
+                    continue;
+                }
+                if(!rail) rig.Rails[i,axis]=rail=Draw("Cell link",bankRails,solidSurface,rig.Pad).transform;
+                rail.gameObject.SetActive(true);
+                rail.localPosition=step*.5f+Vector3.up*(BuildingModel.BankBase+BuildingModel.CellPitch*i+.755f);
+                rail.localRotation=Quaternion.Euler(0,90*axis,0)*Quaternion.FromToRotation(Vector3.right,span);
+                rail.localScale=new Vector3(span.magnitude,1,1);
+            }
+        }
+
+        public YardMachine MachineAtPixel(Vector2 point)
+        {
+            var ray=View.ScreenPointToRay(point);
+            float nearest=float.MaxValue;
+            YardMachine hit=null;
+            for(int i=0;i<machinery.Count;i++)
+            {
+                var pad=machinery[i].Pad;
+                if(HitSurface(pad,ray,ref nearest)) hit=connectedMachines[i];
+                for(int j=0;j<pad.childCount;j++)
+                    if(HitSurface(pad.GetChild(j),ray,ref nearest)) hit=connectedMachines[i];
+            }
+            return hit;
+        }
+
+#if VALLEY_PROOF
+        public void VerifyBanks()
+        {
+            if(!MachinesMatch()) throw new System.Exception("Stale utility equipment");
+            for(int i=0;i<machinery.Count;i++)
+            {
+                var bank=town.Machines[i];
+                if(bank.Kind!=Machine.Battery) continue;
+                var rig=machinery[i];
+                int cells=0,rails=0;
+                foreach(var part in rig.Pad.GetComponentsInChildren<MeshFilter>())
+                {
+                    if(part.sharedMesh==bankCell) cells++;
+                    if(part.sharedMesh==bankRails) rails++;
+                }
+                if(cells!=bank.Cells || rig.Reserve.gameObject.activeInHierarchy!=bank.Protected)
+                    throw new System.Exception("Incorrect battery stack");
+                for(int level=0;level<cells;level++)
+                {
+                    var gauge=rig.Gauges[level];
+                    float expected=Mathf.Clamp01((float)bank.Charge/Town.BankCapacity-level);
+                    float actual=gauge.gameObject.activeInHierarchy ? gauge.localScale.y : 0;
+                    if(Mathf.Abs(expected-actual)>.0001f) throw new System.Exception("Incorrect charge level");
+                }
+                var grid=town.PowerGrid();
+                int group=grid.GroupAt(bank.X,bank.Z);
+                for(int axis=0;axis<2;axis++)
+                {
+                    int dx=1-axis,dz=axis;
+                    var other=town.MachineAt(bank.X+dx,bank.Z+dz);
+                    int count=group>=0 && other?.Kind==Machine.Battery && grid.GroupAt(other.X,other.Z)==group
+                        ? Mathf.Min(cells,other.Cells) : 0;
+                    rails-=count;
+                    for(int level=0;level<cells;level++)
+                    {
+                        var rail=rig.Rails[level,axis];
+                        bool visible=rail && rail.gameObject.activeInHierarchy;
+                        if(visible!=(level<count)) throw new System.Exception("Mismatched battery links");
+                        if(!visible) continue;
+                        var expected=(Ground(bank.X,bank.Z)+Ground(bank.X+dx,bank.Z+dz))*.5f+
+                            Vector3.up*(BuildingModel.BankBase+BuildingModel.CellPitch*level+.755f);
+                        if((rail.position-expected).sqrMagnitude>.0001f) throw new System.Exception("Shifted battery link");
+                    }
+                }
+                if(rails!=0) throw new System.Exception("Unexpected copper rails");
+            }
+        }
+#endif
 
         void RunMachines(float dt)
         {
@@ -204,8 +304,15 @@ namespace Hills
                 bool powered=town.MachinePowered(m);
                 if(m.Kind==Machine.Battery)
                 {
-                    rig.Level.gameObject.SetActive(m.Charge>0);
-                    rig.Level.localScale=new Vector3(1,(float)m.Charge/Town.BankCapacity,1);
+                    float fill=(float)m.Charge*m.Cells/m.Capacity;
+                    for(int j=0;j<m.Cells;j++)
+                    {
+                        var gauge=rig.Gauges[j];
+                        float amount=Mathf.Clamp01(fill-j);
+                        gauge.gameObject.SetActive(amount>0);
+                        if(amount>0) gauge.localScale=new Vector3(1,amount,1);
+                    }
+                    rig.Reserve.gameObject.SetActive(m.Protected);
                     continue;
                 }
                 if(m.Kind==Machine.Generator)
@@ -213,12 +320,6 @@ namespace Hills
                     for(int j=0;j<rig.Logs.Length;j++) rig.Logs[j].gameObject.SetActive(j<m.Logs);
                     rig.Level.gameObject.SetActive(powered || m.Fuel>0);
                     rig.Level.localScale=new Vector3(1,powered ? 1 : (float)m.Fuel/Town.LogEnergy,1);
-                }
-                if(m.Kind==Machine.Factory)
-                {
-                    rig.Logs[0].gameObject.SetActive(m.Logs>0 || m.Ticks>0);
-                    rig.Logs[0].localPosition=new Vector3(m.Ticks>0 ? .62f-m.Ticks*.03125f : -.63f,.99f,.35f);
-                    for(int j=0;j<rig.Boards.Length;j++) rig.Boards[j].gameObject.SetActive(j<m.Boards);
                 }
                 if(dt<=0) continue;
                 if(m.Kind==Machine.Workshop)

@@ -5,12 +5,15 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
-        // The near left corner stays open for the operator and arriving carriers.
-        internal static Vector3 YardSocket(Machine kind)
+        internal const float BankBase=.132f, CellPitch=.83f, GaugeBase=.17f, GaugeHeight=.48f;
+        internal static readonly Vector3 CellTerminal=new(-.225f,.26f,.204f);
+
+        // Battery leads climb with the terminal on the top cell.
+        internal static Vector3 YardSocket(Machine kind,int cells=1)
         {
+            if(kind==Machine.Battery) return CellTerminal+Vector3.up*(BankBase+CellPitch*cells);
             float corner=Town.MachineSize(kind)*.5f-.13f;
-            float height=kind switch { Machine.Battery=>1.48f, Machine.Factory=>2.66f, _=>2.22f };
-            return new Vector3(-corner,height,corner);
+            return new Vector3(-corner,2.22f,corner);
         }
 
         internal Mesh UtilityPad(Machine kind)
@@ -26,6 +29,7 @@ namespace Hills
                 for(int end=-1;end<=1;end+=2)
                     Block(side*(radius-.07f),.122f,end*(radius-.08f),.048f,.025f,.048f,Iron);
             }
+            if(kind==Machine.Battery) return Join("Battery plinth");
             var tip=YardSocket(kind);
             var basePoint=new Vector3(tip.x,.1f,tip.z);
             Beam(basePoint,tip-Vector3.up*.21f,.09f,Bark);
@@ -34,9 +38,7 @@ namespace Hills
             switch(kind)
             {
                 case Machine.Workshop: WindingBench(); break;
-                case Machine.Battery: ZincCells(); break;
                 case Machine.Generator: LogEngine(); break;
-                case Machine.Factory: PlankLine(); break;
             }
             return Join(kind+" yard");
         }
@@ -70,29 +72,63 @@ namespace Hills
             Log(new Vector3(-.34f,.77f,.128f),new Vector3(-.34f,1.25f,.128f),.036f,Iron,Gold);
         }
 
-        void ZincCells()
+        internal Mesh ZincCell()
         {
-            Block(0,.19f,0,.865f,.16f,.86f,Verdigris);
-            for(int x=-1;x<=1;x+=2)
-            for(int z=-1;z<=1;z+=2)
+            // Rolled zinc panels inside copper corner straps and painted cast-iron rims.
+            Block(0,.412f,0,.75f,.685f,.75f,Dye(0x97adb4));
+            foreach(float y in new[]{.053f,.764f})
             {
-                var cell=new Vector3(.165f*x,0,.165f*z);
-                Log(cell+Vector3.up*.26f,cell+Vector3.up*.91f,.154f,Dye(0x9eb7bf),Porcelain);
-                Log(cell+Vector3.up*.91f,cell+Vector3.up*1.04f,.112f,Porcelain,Copper);
-                Log(cell+Vector3.up*1.04f,cell+Vector3.up*1.14f,.053f,Copper,Gold);
-                Block(.37f*x,.61f,.37f*z,.067f,.73f,.067f,Iron);
-                Block(.165f*x,1.112f,0,.07f,.041f,.35f,Burnished);
+                Block(0,y,0,.831f,.098f,.831f,Verdigris);
+                Block(0,y+.031f,0,.846f,.024f,.846f,Burnished);
             }
-            Block(0,.921f,0,.868f,.094f,.868f,Verdigris);
-            Block(0,.862f,0,.84f,.045f,.84f,Gold);
-            Block(0,1.111f,.164f,.335f,.041f,.068f,Copper);
+            Block(0,.821f,0,.707f,.018f,.707f,Iron);
             for(int i=0;i<4;i++)
             {
                 var q=Quaternion.Euler(0,i*90,0);
-                Board(q*new Vector3(0,.55f,-.385f),new Vector3(.272f,.594f,.067f),Iron,q);
-                for(int n=0;n<5;n++)
-                    Board(q*new Vector3(.134f,.303f+n*.125f,-.424f),new Vector3(.061f,.019f,.02f),Trim,q);
+                void Plate(float x,float y,float z,float w,float h,float depth,Color dye) =>
+                    Board(q*new Vector3(x,y,z),new Vector3(w,h,depth),dye,q);
+                Plate(.361f,.41f,-.361f,.086f,.64f,.086f,Copper);
+                Plate(.36f,.42f,-.41f,.029f,.625f,.016f,Burnished);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float x=side*.237f;
+                    Plate(x,.404f,-.381f,.104f,.484f,.021f,Slate);
+                    for(int n=0;n<5;n++) Plate(x,.217f+n*.094f,-.398f,.122f,.048f,.031f,Porcelain);
+                    Plate(x,.755f,-.421f,.104f,.099f,.05f,Copper);
+                    Plate(x,.757f,-.451f,.052f,.05f,.018f,Gold);
+                }
+                Plate(0,.41f,-.39f,.294f,.555f,.062f,Tar);
+                for(int n=0;n<=4;n++)
+                    Plate(.118f,GaugeBase+n*GaugeHeight/4,-.431f,.047f,.022f,.023f,Trim);
             }
+            return Join("Zinc accumulator cell");
+        }
+
+        internal Mesh BatteryLid()
+        {
+            Block(0,.022f,0,.76f,.044f,.76f,Verdigris);
+            Block(0,.047f,.204f,.53f,.043f,.068f,Copper);
+            Insulator(CellTerminal);
+            Insulator(new Vector3(-CellTerminal.x,CellTerminal.y,CellTerminal.z));
+            // An enamel lightning inlay on the inspection hatch, visible from above.
+            Block(0,.061f,-.103f,.448f,.041f,.341f,Iron);
+            Beam(new Vector3(.076f,.09f,.024f),new Vector3(-.059f,.09f,-.112f),.044f,Gold);
+            Block(0,.09f,-.111f,.153f,.044f,.044f,Gold);
+            Beam(new Vector3(.059f,.09f,-.111f),new Vector3(-.073f,.09f,-.231f),.044f,Gold);
+            return Join("Porcelain battery terminals");
+        }
+
+        internal Mesh BatteryRails()
+        {
+            // Local X spans one gap. Each rail meets the matching copper shoes.
+            for(int side=-1;side<=1;side+=2)
+            {
+                Block(0,0,.237f*side,1,.072f,.095f,Copper);
+                Block(0,.039f,.237f*side,1,.018f,.055f,Burnished);
+            }
+            Block(0,0,0,.269f,.065f,.415f,Porcelain);
+            Block(0,.027f,0,.328f,.041f,.104f,Gold);
+            return Join("Paired copper rails");
         }
 
         internal Mesh ZincLevel()
@@ -101,9 +137,23 @@ namespace Hills
             for(int i=0;i<4;i++)
             {
                 var q=Quaternion.Euler(0,i*90,0);
-                Board(q*new Vector3(0,.25f,-.429f),new Vector3(.19f,.50f,.014f),new Color(.14f,.97f,.81f,.2f),q);
+                Board(q*new Vector3(0,GaugeHeight/2,-.431f),new Vector3(.177f,GaugeHeight,.014f),
+                    new Color(.14f,.97f,.81f,.2f),q);
             }
-            return Join("Bank charge");
+            return Join("Cell charge");
+        }
+
+        internal Mesh ReserveMark()
+        {
+            // Brass stop across each gauge at the bottom quarter, even on an empty bank.
+            for(int i=0;i<4;i++)
+            {
+                var q=Quaternion.Euler(0,i*90,0);
+                Board(q*new Vector3(0,0,-.453f),new Vector3(.303f,.038f,.037f),Gold,q);
+                Board(q*new Vector3(-.134f,0,-.455f),new Vector3(.069f,.069f,.044f),
+                    Burnished,q*Quaternion.Euler(0,0,45));
+            }
+            return Join("Battery reserve stop");
         }
 
         void LogEngine()
@@ -135,58 +185,10 @@ namespace Hills
             }
         }
 
-        void PlankLine()
-        {
-            // Exposed brass gantry over the conveyor. The front opening faces the carriers.
-            for(int side=-1;side<=1;side+=2)
-            {
-                float x=side*1.198f;
-                Block(x,.348f,.35f,.335f,.49f,.95f,Slate);
-                for(int leg=-1;leg<=1;leg+=2)
-                {
-                    float z=.35f+leg*.378f;
-                    Block(x,1.205f,z,.155f,1.74f,.154f,Verdigris);
-                    Beam(new Vector3(x,1.541f,z),new Vector3(side*.713f,1.986f,z),.086f,Ochre);
-                    Block(x,1.48f,z,.182f,.099f,.182f,Gold);
-                }
-                Block(0,1.99f,.35f+side*.378f,2.725f,.207f,.167f,Verdigris);
-                Block(0,2.114f,.35f+side*.378f,2.765f,.057f,.186f,Burnished);
-                for(int i=-4;i<=4;i++)
-                    Board(new Vector3(i*.268f,1.992f,.35f+side*.473f),new Vector3(.084f,.084f,.043f),
-                        Gold,Quaternion.Euler(0,0,45));
-                Block(0,.65f,.35f+side*.339f,2.51f,.239f,.109f,Red);
-                Block(.56f,.211f,-.885f+side*.138f,1.36f,.202f,.104f,Bark);
-            }
-            for(int i=-5;i<=5;i++)
-                Log(new Vector3(i*.217f,.771f,.045f),new Vector3(i*.217f,.771f,.657f),.087f,Iron,Ochre);
-            Dynamo(new Vector3(0,1.461f,.4f),.365f);
-            Block(0,1.79f,.35f,.566f,.297f,.41f,Ochre);
-            Log(new Vector3(0,1.46f,-.23f),new Vector3(0,1.46f,.34f),.076f,Iron,Gold);
-        }
-
-        internal Mesh FactoryBlade()
-        {
-            Log(Vector3.back*.028f,Vector3.forward*.028f,.42f,Dye(0x97acaf),Porcelain);
-            for(int i=0;i<20;i++)
-            {
-                var q=Quaternion.Euler(0,18*i,0);
-                Board(q*Vector3.up*.418f,new Vector3(.111f,.116f,.045f),Slate,q*Quaternion.Euler(0,0,25));
-                if(i%5==0) Beam(Vector3.zero,q*Vector3.up*.311f,.061f,Ochre);
-            }
-            Log(Vector3.back*.065f,Vector3.forward*.063f,.132f,Verdigris,Gold);
-            return Join("Plank saw");
-        }
-
         internal Mesh YardLog()
         {
             Log(Vector3.left*.428f,Vector3.right*.428f,.123f,Bark,Heart);
             return Join("Yard timber");
-        }
-
-        internal Mesh YardBoard()
-        {
-            Block(0,0,0,1.195f,.098f,.355f,Heart);
-            return Join("Finished plank");
         }
 
         internal Mesh FireBed()

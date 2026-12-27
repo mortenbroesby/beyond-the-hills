@@ -158,18 +158,25 @@ static class VillageScenarioChecks
             busy.ValidHomes() && orders.Length==12 && busy.Workers.Count(w=>w.Task==Work.Out)>1,"construction load");
         busy.Tick(120);
         Check(orders.All(s=>s.Complete) && busy.ValidEconomy(),"finish twelve orders");
-        var factory=city.Machines.Single(m=>m.Kind==Machine.Factory);
-        var battery=city.Machines.Single(m=>m.Kind==Machine.Battery);
-        var grid=city.PowerGrid();
-        Check(!city.StressTest && city.Villagers==4 && !city.Planning && city.Sites.Count==3 && grid.Groups==1 && grid.Leads.Count==1 &&
-            city.Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Motor) && city.Machines.All(m=>grid.GroupAt(m.X,m.Z)==0) &&
-            city.Turbines.Count==3 && city.MachineRunning(factory) && factory.Ticks>0 &&
+        var saw=city.Sites.Single(s=>s.Feeder);
+        var battery=city.Machines.First(m=>m.Kind==Machine.Battery);
+        Check(city.Machines.Count(m=>m.Kind==Machine.Battery && m.Cells==2)==4 && city.LinkedCells(battery,1,0)==2,"Connected two-level block");        var grid=city.PowerGrid();
+        Check(!city.StressTest && city.Villagers==12 && !city.Planning && grid.Groups==1 && grid.Leads.Count==2 &&
+            city.Sites.Count(s=>s.Kind==Kind.Sawmill && s.Motor)==2 && city.Machines.All(m=>grid.GroupAt(m.X,m.Z)==grid.GroupAt(saw.X,saw.Z) && grid.GroupAt(m.X,m.Z)>=0) &&
+            city.Turbines.Count==3 && city.MotorRunning(saw) && saw.FeedTicks>0 && saw.Logs==5 &&
             city.ValidPoles() && city.ValidMachines() && city.ValidPower(),"connected and drawing power");
         int charge=battery.Charge, gears=city.Gears;
         city.Tick(1.75f);
-        Check(factory.Boards>0 && battery.Charge>charge,"produce boards and bank surplus");
-        city.Tick(30);
+        Check(saw.MadeToday==2 && battery.Charge>charge,"produce boards and bank surplus");
+        Check(SettlementCheckpoint.Accepts(city,true),"checkpoint with boards awaiting collection");
+        city=BreadRouteChecks.Copy(city);
+        city.Tick(60);
         Check(city.Gears>gears && city.ValidMachines() && city.ValidEconomy(),"workshop completes gear");
+        Check(city.Machines.Exists(m=>m.Protected && m.Cells==2) && city.Sites.Single(s=>s.Feeder).MadeToday>2 &&
+            city.Sites.Single(s=>s.Motor && !s.Feeder).MadeToday>0 && city.Available(Good.Plank)>13,
+            "both mills produce and porters collect on restore");
+        city.Tick(150);
+        Check(city.Available(Good.Plank)>40 && SettlementCheckpoint.Accepts(city,true),"endgame stock beyond ordinary stopping point");
         Console.WriteLine("Passed established, construction and electric scenarios.");
     }
 

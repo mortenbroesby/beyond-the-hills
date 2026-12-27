@@ -5,7 +5,7 @@ namespace Hills
     public partial class Worker
     {
         public int YardX,YardZ;
-        internal bool YardTrip => Task is Work.FetchFuel or Work.DeliverFuel or Work.CollectBoard or Work.StoreBoard;
+        internal bool YardTrip => Task is Work.FetchFuel or Work.DeliverFuel;
         internal bool YardJob => YardTrip || Task is Work.ToWorkshop or Work.Engineer;
     }
 
@@ -19,17 +19,16 @@ namespace Hills
         }
 
         public bool NeedsPower(YardMachine m) => !m.Suspended &&
-            (m.Kind==Machine.Factory && (m.Logs>0 || m.Ticks>0) ||
-             m.Kind==Machine.Workshop && m.Ticks>0 && YardWorker(m)?.Task==Work.Engineer);
+            m.Kind==Machine.Workshop && m.Ticks>0 && YardWorker(m)?.Task==Work.Engineer;
 
         public bool OrderMachine(YardMachine m,HandBatch batch=HandBatch.None)
         {
-            if(m==null || !Machines.Contains(m) || m.Suspended || m.Ordered!=0 || m.Logs!=0 || m.Boards!=0 ||
+            if(m==null || !Machines.Contains(m) || m.Suspended || m.Ordered!=0 || m.Logs!=0 ||
                 m.Ticks!=0 || m.Batch!=HandBatch.None || YardWorker(m)!=null) return false;
             if(m.Kind==Machine.Workshop && batch is HandBatch.Gear or HandBatch.Wire)
                 m.Batch=batch;
-            else if(batch==HandBatch.None && m.Kind is Machine.Factory or Machine.Generator)
-                m.Ordered=m.Kind==Machine.Factory ? 1 : 2;
+            else if(batch==HandBatch.None && m.Kind==Machine.Generator)
+                m.Ordered=2;
             else return false;
             return true;
         }
@@ -47,11 +46,7 @@ namespace Hills
         {
             if(m==null || !Machines.Contains(m)) return false;
             m.Suspended=!m.Suspended;
-            if(m.Suspended)
-            {
-                var w=YardWorker(m);
-                if(w!=null && w.Task!=Work.StoreBoard) w.GoHome();
-            }
+            if(m.Suspended) YardWorker(m)?.GoHome();
             return true;
         }
 
@@ -62,7 +57,6 @@ namespace Hills
         {
             if(m.Suspended) return "Suspended";
             if(YardWorker(m) is Worker w) return w.Name+" · "+w.Status;
-            if(m.Boards>0) return DeliveryRoom(Good.Plank)==0 ? "Make room for planks" : "Boards ready · Need a hauler";
             if(m.Ordered>0)
             {
                 if(CrewSize==0) return "Assign a hauler";
@@ -74,12 +68,7 @@ namespace Hills
             {
                 var grid=ReadGrid(m.X,m.Z);
                 if(MachinePowered(m)) return grid.Used>grid.Wind ? "Discharging" : "Charging";
-                return m.Charge==0 ? "Empty" : m.Charge==BankCapacity ? "Full" : "Holding charge";
-            }
-            if(m.Kind==Machine.Factory)
-            {
-                if(!NeedsPower(m)) return "Order a cut";
-                return MachineRunning(m) ? "Cutting planks" : "Waiting for power";
+                return m.Charge==0 ? "Empty" : m.Charge==m.Capacity ? "Full" : "Holding charge";
             }
             if(m.Batch==HandBatch.None) return "Choose a batch";
             if(WorkshopMissing(m)) return m.Batch==HandBatch.Wire ? "Need 1 copper ingot" : "Need 1 spare plank";
@@ -117,22 +106,17 @@ namespace Hills
                     }
                     continue;
                 }
-                if(m.Ordered==0 && m.Boards==0) continue;
-                if(m.Boards>0 && DeliveryRoom(Good.Plank)<=0) continue;
+                if(m.Ordered==0) continue;
                 foreach(var w in Workers)
                 {
                     if(w.Task!=Work.Idle || w.Adventurer || HasHut(w)) continue;
                     int slot=FreeHaulSlot(w);
                     if(slot==0) continue;
-                    if(m.Boards>0) StartYardJob(w,m,Work.CollectBoard,"Collecting planks");
-                    else
-                    {
-                        var source=WorkshopLogs>0 ? Sites[0] : NeedsHeatDelivery ? null : TimberRack(m.X,m.GateZ);
-                        if(source==null) break;
-                        w.PickupX=source.X;
-                        w.PickupZ=source.Z;
-                        StartYardJob(w,m,Work.FetchFuel,"Collecting a log");
-                    }
+                    var source=WorkshopLogs>0 ? Sites[0] : NeedsHeatDelivery ? null : TimberRack(m.X,m.GateZ);
+                    if(source==null) break;
+                    w.PickupX=source.X;
+                    w.PickupZ=source.Z;
+                    StartYardJob(w,m,Work.FetchFuel,"Collecting a log");
                     w.HaulTrip=slot;
                     break;
                 }
@@ -152,7 +136,7 @@ namespace Hills
         void StepYard(Worker w)
         {
             var m=MachineAt(w.YardX,w.YardZ);
-            if(m==null || (m.Suspended && w.Task!=Work.StoreBoard)) { w.GoHome(); return; }
+            if(m==null || m.Suspended) { w.GoHome(); return; }
             switch(w.Task)
             {
                 case Work.ToWorkshop:
@@ -179,7 +163,7 @@ namespace Hills
                     if(hall) Supply.Withdraw(Good.Log,1);
                     else source.Stores[(int)Good.Log]--;
                     w.Cargo=Good.Log;
-                    StartYardJob(w,m,Work.DeliverFuel,m.Kind==Machine.Factory ? "Log to factory" : "Log to generator");
+                    StartYardJob(w,m,Work.DeliverFuel,"Log to generator");
                     break;
                 case Work.DeliverFuel:
                     if(!Walk(w,m.X,m.GateZ)) return;
@@ -188,37 +172,6 @@ namespace Hills
                     w.Cargo=Good.None;
                     w.GoHome();
                     break;
-                case Work.CollectBoard:
-                    if(!Walk(w,m.X,m.GateZ)) return;
-                    if(DeliveryRoom(Good.Plank,w)<=0) { w.GoHome(); return; }
-                    m.Boards--;
-                    w.Cargo=Good.Plank;
-                    StartYardJob(w,m,Work.StoreBoard,"Plank to stores");
-                    break;
-                case Work.StoreBoard:
-                    if(!Walk(w,HomeX,HomeZ)) return;
-                    if(!Supply.HasSpace(Good.Plank)) { w.Status="Make room for planks"; return; }
-                    Supply.Deposit(Good.Plank,1);
-                    w.Cargo=Good.None;
-                    w.GoHome();
-                    break;
-            }
-        }
-
-        void RunFactories()
-        {
-            foreach(var m in Machines)
-            {
-                if(m.Kind!=Machine.Factory || !MachinePowered(m)) continue;
-                if(m.Ticks==0)
-                {
-                    m.Logs--;
-                    Today.Consume(Good.Log);
-                    m.Ticks=40;
-                }
-                if(--m.Ticks>0) continue;
-                m.Boards=ProductionCatalog.Batch(Good.Plank).Yield;
-                Today.Produce(Good.Plank,m.Boards);
             }
         }
     }

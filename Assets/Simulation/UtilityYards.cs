@@ -3,15 +3,19 @@ using System.Collections.Generic;
 
 namespace Hills
 {
-    public enum Machine { Workshop, Battery, Generator, Factory }
+    public enum Machine { Workshop, Battery, Generator }
 
     [Serializable]
     public sealed class YardMachine
     {
         public Machine Kind;
-        public int X,Z,Charge,Fuel,Logs,Ordered,Ticks,Boards;
+        public int X,Z,Charge,Fuel,Logs,Ordered,Ticks;
         public HandBatch Batch;
-        public bool Suspended;
+        public bool Suspended,Protected;
+        public int Cells=1;
+        public int Capacity => Cells*Town.BankCapacity;
+        public int Rate => Cells*20;
+        internal int Floor => Protected ? Cells*Town.BankReserve : 0;
         internal int GateZ => Z+Town.MachineSize(Kind)-1;
         internal GridFootprint Area => Town.MachineArea(Kind,X,Z);
     }
@@ -22,19 +26,19 @@ namespace Hills
 
         public static int MachineSize(Machine k) => k switch
         {
-            Machine.Battery=>1, Machine.Factory=>3, _=>2
+            Machine.Battery=>1, _=>2
         };
 
         static (int planks,int gears) Materials(Machine k) => k switch
         {
-            Machine.Workshop=>(3,1), Machine.Battery=>(1,0), Machine.Generator=>(2,1), _=>(4,2)
+            Machine.Workshop=>(3,1), Machine.Battery=>(1,0), Machine.Generator=>(2,1), _=>throw new ArgumentOutOfRangeException(nameof(k))
         };
 
         public string MachineCost(Machine k)
         {
             var (planks,gears)=Materials(k);
             return planks+(planks==1 ? " plank" : " planks")+
-                (gears==0 ? " · 1 zinc" : gears==1 ? " · 1 gear" : " · 2 gears · 1 brass")+" · 1 wire";
+                (gears==0 ? " · 1 zinc" : " · 1 gear")+" · 1 wire";
         }
 
         internal static GridFootprint MachineArea(Machine kind,int x,int z)
@@ -58,7 +62,7 @@ namespace Hills
 
         bool YardGround(Machine k,int x,int z,bool placing)
         {
-            if((uint)k>(uint)Machine.Factory || !Inside(x,z)) return false;
+            if((uint)k>(uint)Machine.Generator || !Inside(x,z)) return false;
             int side=MachineSize(k);
             for(int i=x;i<x+side;i++)
                 for(int j=z;j<z+side;j++)
@@ -91,30 +95,63 @@ namespace Hills
             return Slots(planks,Good.Plank)+Slots(zinc,Good.Zinc)+Slots(logs,Good.Log)<=empty;
         }
 
+        public const int MaxCells=3;
+
+        public int LinkedCells(YardMachine bank,int dx,int dz)
+        {
+            if(bank.Kind!=Machine.Battery || Math.Abs(dx)+Math.Abs(dz)!=1) return 0;
+            var other=MachineAt(bank.X+dx,bank.Z+dz);
+            if(other?.Kind!=Machine.Battery) return 0;
+            var network=PowerGrid();
+            int group=network.GroupAt(bank.X,bank.Z);
+            return group>=0 && network.GroupAt(other.X,other.Z)==group ? Math.Min(bank.Cells,other.Cells) : 0;
+        }
+
+        public string CellIssue(YardMachine bank)
+        {
+            if(!HallReady || bank?.Kind!=Machine.Battery || !Machines.Contains(bank)) return "Select a battery bank";
+            if(bank.Cells>=MaxCells) return "Stack full · Add a bank beside it";
+            return MachineMaterials(Machine.Battery);
+        }
+
+        public bool StackCell(YardMachine bank)
+        {
+            if(CellIssue(bank)!=null) return false;
+            Supply.Withdraw(Good.Plank,1);
+            Supply.Withdraw(Good.Zinc,1);
+            Wire--;
+            bank.Cells++;
+            MapRevision++;
+            return true;
+        }
+
         public string MachineIssue(Machine k,int x,int z,bool remove)
         {
             if(!HallReady) return "Build the village hall first";
-            if((uint)k>(uint)Machine.Factory) return "Select equipment";
+            if((uint)k>(uint)Machine.Generator) return "Select equipment";
             var (planks,gears)=Materials(k);
             if(remove)
             {
                 var m=MachineAt(x,z);
                 if(m==null || m.Kind!=k) return "Select existing equipment";
-                if(m.Ordered!=0 || m.Ticks!=0 || m.Batch!=HandBatch.None || m.Boards!=0 ||
-                    m.Kind==Machine.Factory && m.Logs!=0 || YardWorker(m)!=null) return "Finish or cancel the order first";
+                if(m.Ordered!=0 || m.Ticks!=0 || m.Batch!=HandBatch.None || YardWorker(m)!=null) return "Finish or cancel the order first";
                 if(m.Fuel!=0) return "Use remaining fuel first";
-                if(m.Charge!=0) return "Discharge the bank first";
+                if(m.Charge>(m.Cells-1)*BankCapacity) return m.Cells==1 ? "Discharge the bank first" : "Discharge the top cell first";
                 if(!YardRefundFits(planks,k==Machine.Battery ? 1 : 0,m.Logs) ||
-                    Wire==int.MaxValue || Gears>int.MaxValue-gears ||
-                    k==Machine.Factory && BrassIngots==int.MaxValue) return "Make room in public stores";
+                    Wire==int.MaxValue || Gears>int.MaxValue-gears) return "Make room in public stores";
                 return null;
             }
             if(!MachineGround(k,x,z)) return "Choose clear level land near a path";
+            return MachineMaterials(k);
+        }
+
+        string MachineMaterials(Machine k)
+        {
+            var (planks,gears)=Materials(k);
             if(SparePlanks<planks) return planks==1 ? "Need 1 spare plank" : $"Need {planks} spare planks";
             if(Wire<1) return "Draw wire at the hall";
-            if(Gears<gears) return gears==1 ? "Carve 1 gear" : "Carve 2 gears";
+            if(Gears<gears) return "Carve 1 gear";
             if(k==Machine.Battery && Available(Good.Zinc)<1) return "Need 1 zinc ore";
-            if(k==Machine.Factory && BrassIngots<1) return "Smelt 1 brass ingot";
             return null;
         }
 
@@ -125,7 +162,8 @@ namespace Hills
             if(remove)
             {
                 var m=MachineAt(x,z);
-                Machines.Remove(m);
+                if(m.Cells>1) m.Cells--;
+                else Machines.Remove(m);
                 Supply.Deposit(Good.Plank,planks);
                 if(k==Machine.Battery) Supply.Deposit(Good.Zinc,1);
                 if(m.Logs>0) Supply.Deposit(Good.Log,m.Logs);
@@ -139,14 +177,13 @@ namespace Hills
             int sign=remove ? 1 : -1;
             Wire+=sign;
             Gears+=sign*gears;
-            if(k==Machine.Factory) BrassIngots+=sign;
             MapRevision++;
             return true;
         }
 
         public bool ValidMachines()
         {
-            if(Machines==null || Machines.Count>Cells || Machines.Count>0 && !HallReady) return false;
+            if(!ValidMills() || Machines==null || Machines.Count>Cells || Machines.Count>0 && !HallReady) return false;
             var used=new HashSet<int>();
             foreach(var m in Machines)
             {
@@ -154,24 +191,20 @@ namespace Hills
                 for(int i=m.X;i<m.X+MachineSize(m.Kind);i++)
                     for(int j=m.Z;j<=m.GateZ;j++)
                         if(!used.Add(Cell(i,j))) return false;
-                if((uint)m.Ticks>40 || (uint)m.Charge>BankCapacity || (uint)m.Fuel>LogEnergy ||
-                    (uint)m.Ordered>2 || (uint)m.Logs>2 || (uint)m.Boards>ProductionCatalog.Batch(Good.Plank).Yield)
+                if(m.Cells<1 || m.Cells>(m.Kind==Machine.Battery ? MaxCells : 1)) return false;
+                if((uint)m.Ticks>40 || (uint)m.Charge>m.Capacity || (uint)m.Fuel>LogEnergy ||
+                    (uint)m.Ordered>2 || (uint)m.Logs>2)
                     return false;
-                if(m.Kind!=Machine.Battery && m.Charge!=0 ||
+                if(m.Kind!=Machine.Battery && (m.Charge!=0 || m.Protected) ||
                     m.Kind!=Machine.Generator && m.Fuel!=0 ||
-                    m.Kind!=Machine.Factory && m.Boards!=0 ||
                     m.Kind!=Machine.Workshop && m.Batch!=HandBatch.None) return false;
                 if(m.Kind==Machine.Workshop)
                 {
                     if(m.Batch is not (HandBatch.None or HandBatch.Wire or HandBatch.Gear) ||
                         m.Batch==HandBatch.None && m.Ticks!=0) return false;
                 }
-                else if(m.Kind!=Machine.Factory && m.Ticks!=0) return false;
-                if(m.Kind==Machine.Factory)
-                {
-                    if(m.Ordered+m.Logs+(m.Boards>0 ? 1 : 0)+(m.Ticks>0 ? 1 : 0)>1) return false;
-                }
-                else if(m.Logs+m.Ordered>(m.Kind==Machine.Generator ? 2 : 0)) return false;
+                else if(m.Ticks!=0) return false;
+                if(m.Logs+m.Ordered>(m.Kind==Machine.Generator ? 2 : 0)) return false;
             }
             foreach(var w in Workers)
             {
@@ -179,17 +212,12 @@ namespace Hills
                 var m=MachineAt(w.YardX,w.YardZ);
                 if(m==null || w.YardX!=m.X || w.YardZ!=m.Z || YardWorker(m)!=w || w.Adventurer ||
                     w.SiteIndex!=-1 || w.CartLog || w.PairedStone || w.Basket || w.CarriesSeed ||
-                    w.YardTrip!=(w.HaulTrip>0) || m.Suspended && w.Task!=Work.StoreBoard ||
-                    w.Cargo!=(w.Task==Work.DeliverFuel ? Good.Log : w.Task==Work.StoreBoard ? Good.Plank : Good.None)) return false;
+                    w.YardTrip!=(w.HaulTrip>0) || m.Suspended ||
+                    w.Cargo!=(w.Task==Work.DeliverFuel ? Good.Log : Good.None)) return false;
                 if(w.Task is Work.ToWorkshop or Work.Engineer)
                 {
                     if(m.Kind!=Machine.Workshop || m.Ticks==0 ||
                         w.Task==Work.Engineer && (w.X!=m.X || w.Z!=m.GateZ)) return false;
-                }
-                else if(w.Task is Work.CollectBoard or Work.StoreBoard)
-                {
-                    if(m.Kind!=Machine.Factory || m.Ticks+m.Ordered+m.Logs!=0 ||
-                        (w.Task==Work.CollectBoard ? m.Boards==0 : m.Boards>=ProductionCatalog.Batch(Good.Plank).Yield)) return false;
                 }
                 else if(m.Ordered==0 || w.Task==Work.FetchFuel &&
                     (w.PickupX!=Sites[0].X || w.PickupZ!=Sites[0].Z) && LogSource(w)==null) return false;

@@ -19,15 +19,17 @@ namespace Hills
             Map();
             var m=TrialPad(k);
             AimPad(m);
-            Pick(world.PoleScreen(m.X,m.Z,0));
+            world.Refresh(0);
+            float offset=(Town.MachineSize(k)-1)*.5f;
+            Pick(world.View.WorldToScreenPoint(world.Ground(m.X+offset,m.Z+offset)+Vector3.up*.90f));
             RefreshScreen();
-            if(tool!=Tool.Machinery || planning!=k) throw new Exception("Inspect "+k);
+            if(tool!=Tool.Machinery || planning!=k) throw new Exception($"Inspect {k} at {m.X},{m.Z} got {tool} {planning}");
         }
 
         void PlacePad(Machine k)
         {
             OpenPower();
-            if(k is Machine.Workshop or Machine.Factory) PressPower("Machines");
+            if(k==Machine.Workshop) PressPower("Machines");
             PressPower(MachineName(k));
             var pole=town.Poles[0];
             for(int r=1;r<=6;r++)
@@ -55,6 +57,49 @@ namespace Hills
         }
 
         int yardPlanks;
+        ProofAction CheckElectricWorks(int step)
+        {
+            if(step==1) StartValley(null,Town.ElectricVillage());
+            var saw=town.Sites.Find(s=>s.Feeder);
+            var bank=TrialPad(Machine.Battery);
+            if(step>=2 && step<=5)
+            {
+                if(step>2) world.Turn(1,true);
+                FrameWorkshop(saw.X,saw.Z,3.6f);
+                Advance(.32f);
+                world.Refresh(0);
+                world.VerifyTrades();
+                world.VerifyBanks();
+                Shot("Mill"+step);
+            }
+            if(step>=6 && step<=9)
+            {
+                world.Turn(1,true);
+                FrameWorkshop(bank.X+.5f,bank.Z-.5f,3.1f);
+                Advance(.2f);
+                world.Refresh(0);
+                world.VerifyBanks();
+                Shot("Block"+step);
+            }
+            if(step==10)
+            {
+                Pick(world.PoleScreen(bank.X,bank.Z,1));
+                RefreshScreen();
+                if(tool!=Tool.Machinery || planning!=Machine.Battery) throw new Exception("Select battery");
+                Shot("Charge");
+            }
+            if(step==11)
+            {
+                PressPower("Add cell");
+                Advance(.05f);
+                world.Refresh(0);
+                if(bank.Cells!=3) throw new Exception("Third cell");
+                world.VerifyBanks();
+                Shot("Tower");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckUtilityYards(int step)
         {
             switch(step)
@@ -66,7 +111,7 @@ namespace Hills
                     // Isolate machinery with public materials. wind-power proves the hand supply route.
                     town.SetStock(Good.Plank,19);
                     town.SetStock(Good.Log,8);
-                    town.SetStock(Good.Zinc,1);
+                    town.SetStock(Good.Zinc,2);
                     town.BrassIngots=1;
                     town.CopperIngots=1;
                     town.Wire=8;
@@ -77,8 +122,8 @@ namespace Hills
                     Shot("Machines");
                     break;
                 case 2:
-                    PlacePad(Machine.Factory);
-                    Shot("Factory");
+                    PressPower("Machines");
+                    Shot("Drives");
                     break;
                 case 3:
                     PlacePad(Machine.Workshop);
@@ -90,7 +135,7 @@ namespace Hills
                 case 4:
                     StartValley(saved);
                     UntilYard(Machine.Workshop,m=>m.Batch==HandBatch.None);
-                    if(town.Wire!=7 || town.CopperIngots!=0) throw new Exception("Workshop payment "+town.Wire);
+                    if(town.Wire!=8 || town.CopperIngots!=0) throw new Exception("Workshop payment "+town.Wire);
                     PlacePad(Machine.Battery);
                     Advance(3);
                     if(TrialPad(Machine.Battery).Charge==0) throw new Exception("No charging");
@@ -110,21 +155,46 @@ namespace Hills
                     break;
                 case 7:
                     InspectPad(Machine.Battery);
+                    PressPower("Add cell");
+                    PressPower("Reserve 25% for feeders · Off");
+                    if(TrialPad(Machine.Battery).Cells!=2 || !TrialPad(Machine.Battery).Protected)
+                        throw new Exception("Stack and protect");
                     PressPower("Suspend");
                     var wind=town.Turbines[0];
                     if(!town.ChangeTurbine(wind.X,wind.Z,true)) throw new Exception("Unplug");
                     yardPlanks=town.Available(Good.Plank);
-                    InspectPad(Machine.Factory);
-                    PressPower("Cut 1 log");
-                    UntilYard(Machine.Factory,m=>m.Ticks>0 && m.Ticks<38);
-                    if(!Save() || TrialPad(Machine.Generator).Fuel<=0) throw new Exception("Fuel checkpoint");
-                    Shot("FactoryCut");
+                    Map();
+                    bool placed=false;
+                    for(int i=-10;i<=2 && !placed;i++)
+                    for(int j=-6;j<=6 && !placed;j++)
+                        if(town.PowerGrid().Nearest(i,j).HasValue && town.CanPlace(Kind.Sawmill,i,j))
+                        {
+                            town.RegisterSite(new Site {Kind=Kind.Sawmill,Complete=true,X=i,Z=j});
+                            placed=true;
+                        }
+                    if(!placed) throw new Exception("No room for a mill");
+                    var mill=town.Sites[town.Sites.Count-1];
+                    FrameWorkshop(mill.X,mill.Z,3.8f);
+                    SelectSite(town.Sites.Count-1,false);
+                    PressOrder(MapCommand.Motor);
+                    PressPower("Install motor");
+                    PressPower("Install feeder");
+                    if(!mill.Feeder) throw new Exception("Missing upgrade");
+                    yardPlanks=town.Available(Good.Plank);
+                    for(int i=0;i<1200 && mill.FeedTicks<7;i++) Advance(.05f);
+                    if(mill.FeedTicks==0 || !Save() || TrialPad(Machine.Generator).Fuel<=0)
+                        throw new Exception("Fuel checkpoint "+mill.Status);
+                    Shot("AutomaticCut");
                     break;
                 case 8:
                     StartValley(saved);
-                    UntilYard(Machine.Factory,m=>town.Available(Good.Plank)==yardPlanks+ProductionCatalog.Batch(Good.Plank).Yield);
+                    if(!TrialPad(Machine.Battery).Protected || TrialPad(Machine.Battery).Cells!=2)
+                        throw new Exception("Lost cell or protection");
+                    var restored=town.Sites.Find(s=>s.Feeder);
+                    for(int i=0;i<1600 && town.Available(Good.Plank)<yardPlanks+2;i++) Advance(.05f);
                     InspectPad(Machine.Generator);
-                    if(TrialPad(Machine.Generator).Logs!=1 || TrialPad(Machine.Generator).Fuel!=Town.LogEnergy-400)
+                    if(town.Available(Good.Plank)<yardPlanks+2 || TrialPad(Machine.Generator).Logs!=1 ||
+                        TrialPad(Machine.Generator).Fuel!=Town.LogEnergy-10*(Town.FeedDuration*restored.MadeToday/2+restored.FeedTicks))
                         throw new Exception("Fuel accounting "+TrialPad(Machine.Generator).Fuel);
                     Shot("Backup");
                     break;
@@ -143,7 +213,7 @@ namespace Hills
                     world.Turn(1,true);
                     FrameWorkshop(-3,0,5);
                     world.Refresh(0);
-                    if(world.VisibleMachines!=4) throw new Exception("Missing equipment");
+                    if(world.VisibleMachines!=3) throw new Exception("Missing equipment");
                     Shot("Yards"+(step-9));
                     break;
                 case 14:

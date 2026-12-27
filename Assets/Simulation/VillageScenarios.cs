@@ -75,34 +75,66 @@ namespace Hills
         {
             var t=NewVillage(9,Difficulty.Easy,appointMayor:true);
             t.PausePlanning();
-            t.SetStock(Good.Plank,37);
+            t.Reveal(0,0,36);
+            t.SetStock(Good.Plank,44);
             if(!t.BuildSquare(3,1)) throw new InvalidOperationException("Missing district square");
-            t.Trees.RemoveAll(p=>Parent(p.GX)>=-14 && Parent(p.GX)<=0 && Parent(p.GZ)>=-11 && Parent(p.GZ)<=0);
-            t.FinishedSite(Kind.Sawmill,-10,-5);
-            t.FinishedSite(Kind.FamilyCottage,-5,0);
+            t.Trees.RemoveAll(p=>Parent(p.GX)>=-21 && Parent(p.GX)<=5 && Parent(p.GZ)>=-18 && Parent(p.GZ)<=6);
+            foreach(var topic in new[]{Study.Practice,Study.Handcarts})
+                t.StudyProgress[(int)topic]=t.StudyCost(topic);
+            var woods=t.FinishedSite(Kind.Woodcutter,-20,-5);
+            var automatic=t.FinishedSite(Kind.Sawmill,-10,-5);
+            var staffed=t.FinishedSite(Kind.Sawmill,0,-6);
+            foreach(var (x,z) in new[]{(-5,1),(-12,1),(1,6)}) t.FinishedSite(Kind.FamilyCottage,x,z);
+            t.SetCopper(t.FinishedSite(Kind.Quarry,-18,4),true);
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
-            t.SetStock(Good.Bread,12);
-            t.SetStock(Good.Log,12);
-            t.SetStock(Good.Zinc,4);
-            t.Wire=20;
-            t.Gears=12;
+            t.FillHomes();
+            t.SetHaulers(4);
+            // Keep the experiment working beyond the ordinary two-stack stock limit.
+            foreach(var site in new[]{woods,automatic,staffed}) site.StockTarget=site.MaxTarget;
+            t.SetStock(Good.Bread,90);
+            t.SetStock(Good.Log,6);
+            t.SetStock(Good.Zinc,12);
+            t.Wire=36;
+            t.Gears=16;
             t.BrassIngots=4;
-            foreach(var (kind,x,z) in new[]{(Machine.Factory,-9,-9),(Machine.Generator,-5,-8),
-                (Machine.Battery,-7,-4),(Machine.Workshop,-12,-8)})
+            t.CopperIngots=5;
+            foreach(var (kind,x,z) in new[]{(Machine.Workshop,-5,-5),(Machine.Generator,-17,-9),
+                (Machine.Battery,-8,-8),(Machine.Battery,-7,-8),(Machine.Battery,-8,-9),(Machine.Battery,-7,-9)})
             {
                 if(!t.ChangeMachine(kind,x,z,false)) throw new InvalidOperationException("Missing "+kind);
                 var m=t.Machines[t.Machines.Count-1];
-                if(kind==Machine.Factory) m.Logs=1;
                 if(kind==Machine.Generator) m.Logs=2;
-                if(kind==Machine.Battery) m.Charge=BankCapacity/2;
+                if(kind==Machine.Battery)
+                {
+                    if(!t.StackCell(m)) throw new InvalidOperationException("Missing battery layer");
+                    m.Charge=m.Capacity/2;
+                    m.Protected=x==-8;
+                }
                 if(kind==Machine.Workshop) t.OrderMachine(m,HandBatch.Gear);
             }
-            foreach(var (x,z) in new[]{(-7,-5),(-13,-5),(-3,-6),(-1,-3)})
+            foreach(var (x,z) in new[]{(-17,-7),(-11,-8),(-5,-8),(-2,-3),(-11,-14),(-5,-14),(-17,-14)})
                 if(!t.ChangePole(x,z,false)) throw new InvalidOperationException("Missing power pole "+x+","+z);
-            foreach(var (x,z) in new[]{(-7,-10),(-13,-8),(-3,-8)})
+            foreach(var (x,z) in new[]{(-19,-16),(-12,-17),(-5,-17)})
                 if(!t.ChangeTurbine(x,z,false)) throw new InvalidOperationException("Missing turbine "+x+","+z);
-            if(!t.ChangeMotor(t.Sites.Find(s=>s.Kind==Kind.Sawmill),false))
-                throw new InvalidOperationException("Missing sawmill motor");
+            if(!t.ChangeMotor(staffed,false) || !t.ChangeMotor(automatic,false) || !t.ChangeFeeder(automatic,false))
+                throw new InvalidOperationException("Missing sawmill drive");
+            foreach(var (a,b,c,d) in new[]{(-20,-3,-4,-3),(-20,-3,-20,5),(-12,-3,-12,-1),(-10,-3,-10,-4),(-4,-2,0,-2),(-4,-3,-4,-2)})
+                if(!t.BuildRoad(a,b,c,d)) throw new InvalidOperationException("Missing timber road");
+            // Leave a working stand at the logging end and small windbreaks among the homes.
+            foreach(var (x,z) in new[]{(-21,-10),(-20,-8),(-19,-11),(-21,-7),(-19,-8),(-18,-6),
+                (-18,-1),(-17,0),(-18,1),(-15,3),(-14,4),(-10,5),(-8,4),(-5,5),(-3,4)})
+                if(t.GardenGround(x,z) && t.PoleGround(x,z)) t.Trees.Add(Fir(x,z,true));
+            foreach(var worker in t.Workers)
+            {
+                if(worker.Adventurer) continue;
+                var home=t.HomeOf(worker);
+                worker.X=home.GateX;
+                worker.Z=home.GateZ;
+            }
+            t.SpaceWorkers(true);
+            woods.Stores[(int)Good.Log]=10;
+            automatic.Stores[(int)Good.Log]=5;
+            staffed.Stores[(int)Good.Log]=3;
             t.OpenDay();
             t.Tick(.25f);
             return t;

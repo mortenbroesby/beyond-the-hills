@@ -230,7 +230,8 @@ namespace Hills
                 Label(x,y+(action==null ? 281 : 265),width,27,emphasis,17,true,Gold);
                 if(action==null)
                 {
-                    string advice=chainKind==Kind.Quarry && shift.Last==SiteActivity.Ore ?
+                    string advice=site.Feeder && !site.Suspended && shift.Last==SiteActivity.Paused ?
+                        "Check the feeder’s power supply." : chainKind==Kind.Quarry && shift.Last==SiteActivity.Ore ?
                         "Switch to stone or buy copper at the post." : Advice(shift.Last);
                     Label(x,y+309,width,26,page==0 ? advice : "Check today before changing orders.",15);
                 }

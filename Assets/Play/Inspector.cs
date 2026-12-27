@@ -445,7 +445,7 @@ namespace Hills
                 SiteButton(MapCommand.QuarryMode,x+168,y+95,148,s.CopperOrder ? "Cut stone" : "Mine copper",
                     false,true,16,s.CopperOrder ? 0 : 1);
             }
-            else if(s.Complete && s.Kind==Kind.Sawmill && (town.MillGifts>0 || town.RiverCraft==RegionalCraft.Millwrights))
+            else if(s.Complete && !s.Feeder && s.Kind==Kind.Sawmill && (town.MillGifts>0 || town.RiverCraft==RegionalCraft.Millwrights))
             {
                 string detail=town.MillGifts>0 ? "Blessed loads left · "+town.MillGifts : "";
                 if(town.RiverCraft==RegionalCraft.Millwrights)
@@ -463,6 +463,8 @@ namespace Hills
                     string bonus=bakery && s.NextBreadBonus ? "\nNext batch · +1 loaf" : "";
                     Detail((int)output-1,$"{input} {s.Stores[(int)input]}/{batch.Amount}  ·  {output} {s.ReadyCount}/{limit}{bonus}");
                 }
+                else if(s.Kind==Kind.Sawmill)
+                    Detail(1,$"Logs {s.Logs}/{town.MillCapacity}  ·  Planks ready {s.ReadyCount}");
                 else Detail((int)s.Kind-1,ProductionCatalog.Building(s.Kind).Job);
             }
             else
@@ -499,7 +501,7 @@ namespace Hills
             if(forestry) { ForestryButtons(s,x,y); return; }
             if(s.Kind==Kind.Sawmill && !Personal)
             {
-                SiteButton(MapCommand.Motor,x,y+200,155,s.Motor ? "Motor · Grid" : "Fit motor",s.Motor,size:16);
+                SiteButton(MapCommand.Motor,x,y+200,155,s.Feeder ? "Feeder · Grid" : s.Motor ? "Motor · Grid" : "Fit motor",s.Motor,size:16);
                 SiteButton(MapCommand.Remove,x+161,y+200,155,"Demolish");
                 return;
             }

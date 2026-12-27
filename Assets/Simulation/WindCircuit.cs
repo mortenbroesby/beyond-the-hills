@@ -84,6 +84,7 @@ namespace Hills
             if(s.Motor!=remove) return remove ? "No motor fitted" : "Motor already fitted";
             if(remove)
             {
+                if(s.Feeder) return "Recover the feeder first";
                 if(SawOperator(Sites.IndexOf(s))!=null) return "Finish the cut before removal";
                 if(Wire==int.MaxValue || Gears==int.MaxValue) return "Make room in public stores";
                 return null;
@@ -107,27 +108,49 @@ namespace Hills
         public int WindPower => ((Day-1L+Hour/2)%6) switch { 0 or 2=>10, 1 or 3=>0, _=>20 };
 
         public const int PowerHour=DaySeconds*20/24, BankCapacity=120*PowerHour, LogEnergy=20*PowerHour;
+        public const int BankReserve=BankCapacity/4;
         const int DeviceRate=20;
+
+        // Only the part of the discharge rate below the floor is restricted.
+        static int FreeRate(int charge,YardMachine bank) =>
+            Math.Min(bank.Rate,Math.Max(0,charge-bank.Floor));
+
+        static int Draw(int charge,YardMachine bank,int deficit,ref int essential)
+        {
+            int free=FreeRate(charge,bank);
+            int draw=Math.Min(deficit,Math.Min(Math.Min(bank.Rate,charge),free+essential));
+            essential-=Math.Max(0,draw-free);
+            return draw;
+        }
 
         struct GridFlow
         {
-            public int Wind,Potential,Demand,Used,StorageDraw,Surplus,Stored,Rate;
-            public bool Request()
+            public int Wind,Potential,Demand,Used,StorageDraw,Surplus,Stored,Limited,Essential,ReservedUsed;
+            public int ProtectedDraw => Math.Max(0,Essential-Wind);
+            public bool Request(bool feeder=false)
             {
                 Demand+=10;
-                if(Potential-Used<10) return false;
+                int available=feeder ? Potential : Potential-Math.Max(0,Limited-ProtectedDraw);
+                if(available-Used<10) return false;
+                if(feeder) Essential+=10;
                 Used+=10;
                 return true;
             }
         }
 
         [NonSerialized] HashSet<Worker> driven;
+        [NonSerialized] HashSet<Site> feeders;
+        [NonSerialized] Dictionary<YardMachine,int> batteryFlow;
         [NonSerialized] HashSet<YardMachine> powered;
         [NonSerialized] Dictionary<int,GridFlow> balance;
 
         // Meter a single snapshot before workers move. Only simulation ticks settle it.
         internal void AllocatePower(bool advance=false)
         {
+            feeders??=new();
+            batteryFlow??=new();
+            feeders.Clear();
+            batteryFlow.Clear();
             driven??=new();
             powered??=new();
             balance??=new();
@@ -155,17 +178,27 @@ namespace Hills
                 if(m.Kind==Machine.Battery)
                 {
                     local.Stored+=m.Charge;
-                    local.Rate+=Math.Min(DeviceRate,m.Charge);
-                    local.Potential+=Math.Min(DeviceRate,m.Charge);
+                    local.Limited+=Math.Min(m.Rate,m.Charge)-FreeRate(m.Charge,m);
+                    local.Potential+=Math.Min(m.Rate,m.Charge);
                 }
                 if(m.Kind==Machine.Generator)
                     local.Potential+=Math.Min(DeviceRate,m.Fuel+m.Logs*LogEnergy);
                 balance[group]=local;
             }
+            // A feeder cannot cut by hand. Allocate these loads before assisted work.
+            foreach(var s in Sites)
+            {
+                if(!s.Feeder || !NeedsFeederPower(s)) continue;
+                int group=network.GroupAt(s.X,s.Z);
+                if(group<0) continue;
+                balance.TryGetValue(group,out var local);
+                if(local.Request(true)) feeders.Add(s);
+                balance[group]=local;
+            }
             for(int i=1;i<Sites.Count;i++)
             {
                 var s=Sites[i];
-                if(!s.Motor || s.Suspended || s.Logs<ProductionCatalog.Batch(Good.Plank).Amount) continue;
+                if(!s.Motor || s.Feeder || s.Suspended || s.Logs<ProductionCatalog.Batch(Good.Plank).Amount) continue;
                 var w=SawOperator(i);
                 if(w==null || w.SawBoost==0) continue;
                 int group=network.GroupAt(s.X,s.Z);
@@ -175,20 +208,15 @@ namespace Hills
                 balance[group]=local;
             }
             // Serve complete loads only. Remaining wind can charge, never burn fuel to charge.
-            void Serve(Machine kind)
+            foreach(var m in Machines)
             {
-                foreach(var m in Machines)
-                {
-                    if(m.Kind!=kind || m.Suspended || !NeedsPower(m)) continue;
-                    int group=network.GroupAt(m.X,m.Z);
-                    if(group<0) continue;
-                    var local=balance[group];
-                    if(local.Request()) powered.Add(m);
-                    balance[group]=local;
-                }
+                if(!NeedsPower(m)) continue;
+                int group=network.GroupAt(m.X,m.Z);
+                if(group<0) continue;
+                var local=balance[group];
+                if(local.Request()) powered.Add(m);
+                balance[group]=local;
             }
-            Serve(Machine.Workshop);
-            Serve(Machine.Factory);
             foreach(var m in Machines)
             {
                 if(m.Suspended || m.Kind!=Machine.Battery) continue;
@@ -197,8 +225,11 @@ namespace Hills
                 var local=balance[group];
                 int excess=Math.Max(0,local.Surplus-local.Used);
                 int deficit=Math.Max(0,local.Used-local.Wind-local.StorageDraw);
-                int input=Math.Min(DeviceRate,Math.Min(excess,BankCapacity-m.Charge));
-                int output=Math.Min(DeviceRate,Math.Min(deficit,m.Charge));
+                int input=Math.Min(m.Rate,Math.Min(excess,m.Capacity-m.Charge));
+                int eligible=local.ProtectedDraw-local.ReservedUsed;
+                int output=Draw(m.Charge,m,deficit,ref eligible);
+                local.ReservedUsed=local.ProtectedDraw-eligible;
+                batteryFlow[m]=input-output;
                 if(input+output>0) powered.Add(m);
                 if(advance) m.Charge+=input-output;
                 local.Surplus-=input;
@@ -230,6 +261,14 @@ namespace Hills
             }
         }
 
+        internal bool FeederPowered(Site mill) => feeders!=null && feeders.Contains(mill);
+
+        public int BatteryFlow(YardMachine bank)
+        {
+            AllocatePower();
+            return batteryFlow.TryGetValue(bank,out int flow) ? flow : 0;
+        }
+
         public void ReadPowerState() => AllocatePower();
 
         public bool MachinePowered(YardMachine m) => powered!=null && powered.Contains(m);
@@ -247,37 +286,39 @@ namespace Hills
             return local;
         }
 
-        [NonSerialized] List<int> reserve;
+        [NonSerialized] List<(int charge,YardMachine bank,int draw)> reserve;
 
-        // Skip ahead until a bank's share changes. A full bank cannot replace
-        // a depleted neighbour when demand exceeds its own discharge rate.
-        float ReserveHours(int group,int gap)
+        // Replay the same draw order in spans ending at depletion or a reserve boundary.
+        // Assume constant wind and demand and exclude fuel from the battery estimate.
+        float ReserveHours(int group,int gap,int essential)
         {
             reserve??=new();
             reserve.Clear();
             var network=PowerGrid();
             foreach(var m in Machines)
                 if(!m.Suspended && m.Kind==Machine.Battery && m.Charge>0 && network.GroupAt(m.X,m.Z)==group)
-                    reserve.Add(m.Charge);
+                    reserve.Add((m.Charge,m,0));
             int ticks=0;
             while(true)
             {
-                int left=gap, span=int.MaxValue;
-                foreach(int charge in reserve)
+                int left=gap, span=int.MaxValue, eligible=essential;
+                for(int i=0;i<reserve.Count && left>0;i++)
                 {
-                    if(charge==0) continue;
-                    int draw=Math.Min(left,Math.Min(DeviceRate,charge));
-                    span=Math.Min(span,charge/draw);
+                    var (charge,bank,_)=reserve[i];
+                    int draw=Draw(charge,bank,left,ref eligible);
+                    reserve[i]=(charge,bank,draw);
+                    if(draw==0) continue;
+                    int until=charge>bank.Floor ? charge-bank.Floor : charge;
+                    span=Math.Min(span,Math.Max(1,until/draw));
                     left-=draw;
-                    if(left==0) break;
                 }
                 if(left>0) return (float)ticks/PowerHour;
                 ticks+=span;
                 left=gap;
                 for(int i=0;i<reserve.Count && left>0;i++)
                 {
-                    int draw=Math.Min(left,Math.Min(DeviceRate,reserve[i]));
-                    reserve[i]-=span*draw;
+                    var (charge,bank,draw)=reserve[i];
+                    reserve[i]=(charge-span*draw,bank,0);
                     left-=draw;
                 }
             }
@@ -287,8 +328,7 @@ namespace Hills
         {
             var local=ReadGrid(x,z);
             int gap=local.Demand-local.Wind;
-            float hours=gap<=0 || gap>local.Rate ? 0 :
-                gap<=DeviceRate ? (float)local.Stored/PowerHour/gap : ReserveHours(PowerGrid().GroupAt(x,z),gap);
+            float hours=gap<=0 ? 0 : ReserveHours(PowerGrid().GroupAt(x,z),gap,local.ProtectedDraw);
             return (local.Stored,hours,Math.Max(0,local.Surplus-local.Used));
         }
 
@@ -302,6 +342,7 @@ namespace Hills
         {
             if(!s.Motor || (Turbines.Count==0 && Machines.Count==0)) return 1f;
             AllocatePower();
+            if(s.Feeder) return FeederPowered(s) ? 2 : 1;
             var w=SawOperator(Sites.IndexOf(s));
             return w!=null && driven.Contains(w) ? 1+w.SawBoost*.5f : 1f;
         }
@@ -315,12 +356,13 @@ namespace Hills
             foreach(var p in Turbines)
                 if(!ClearPoleCell(p.X,p.Z) || HasPole(p.X,p.Z) || !seen.Add(Cell(p.X,p.Z)) || !RotorClear(p.X,p.Z))
                     return false;
-            int motors=0;
+            int motors=0, automatic=0;
             foreach(var s in Sites)
                 if(s.Motor)
                 {
                     if(!s.Complete || s.Kind!=Kind.Sawmill) return false;
                     motors++;
+                    if(s.Feeder) automatic++;
                 }
             foreach(var w in Workers)
                 if(w.SawBoost!=0 || w.SawRemainder!=0)
@@ -330,8 +372,8 @@ namespace Hills
                         (uint)w.SiteIndex>=Sites.Count || Sites[w.SiteIndex].Kind!=Kind.Sawmill ||
                         !Sites[w.SiteIndex].Complete) return false;
                 }
-            return Wire<=int.MaxValue-Poles.Count-2*Turbines.Count-motors &&
-                Gears<=int.MaxValue-Turbines.Count-motors;
+            return Wire<=int.MaxValue-Poles.Count-2*Turbines.Count-motors-automatic &&
+                Gears<=int.MaxValue-Turbines.Count-motors-2*automatic;
         }
     }
 }

@@ -34,7 +34,7 @@ static class YardChecks
         t.SetStock(Good.Plank,12);
         t.SetStock(Good.Zinc,1);
         var p=(from x in Enumerable.Range(-7,12) from z in Enumerable.Range(-7,12)
-            where t.MachineGround(Machine.Factory,x,z) && t.PoleGround(x-1,z) && t.PoleGround(x-1,z-1)
+            where t.MachineGround(k,x,z) && t.PoleGround(x-1,z) && t.PoleGround(x-1,z-1)
             orderby Math.Abs(x+5)+Math.Abs(z+4) select (x,z)).First();
         Check(t.ChangeMachine(k,p.x,p.z,false),t.MachineIssue(k,p.x,p.z,false));
         Check(t.ValidMachines() && t.Wire==0,"Valid placement");
@@ -74,6 +74,9 @@ static class YardChecks
     {
         var t=Place(Machine.Generator);
         var m=t.Machines[0];
+        m.Protected=true;
+        Check(!t.ValidMachines(),"Only banks may protect a reserve");
+        m.Protected=false;
         t.SetStock(Good.Log,2);
         t.Tick(1);
         Check(m.Logs==0 && t.Available(Good.Log)==2,"No automatic supply");
@@ -90,44 +93,6 @@ static class YardChecks
         Wait(t,()=>m.Logs==2);
         Check(m.Ordered==0 && t.Available(Good.Log)==0 && !t.OrderMachine(m),"Rack limit");
         Check(t.ChangeMachine(m.Kind,m.X,m.Z,true) && t.Available(Good.Log)==2,"Recover unspent fuel");
-    }
-
-    static void Factory()
-    {
-        var t=Place(Machine.Factory);
-        var m=t.Machines[0];
-        var shed=new Site { Kind=Kind.Woodcutter,X=3,Z=0,Complete=true };
-        shed.Stores[(int)Good.Log]=1;
-        t.RegisterSite(shed);
-        Check(t.OrderMachine(m),"Order a cut");
-        Wait(t,()=>t.Workers.Any(w=>w.Task==Work.FetchFuel));
-        t=Copy(t);
-        m=t.Machines[0];
-        Wait(t,()=>m.Logs==1);
-        t.Tick(1);
-        Check(m.Ticks==0 && m.Boards==0 && m.Logs==1 && t.NeedsPower(m),"No power");
-        t.Poles.Add(new Pole(m.X-1,m.Z));
-        t.Turbines.Add(new Pole(m.X-1,m.Z-1));
-        t.DayTick=1200;
-        t.Tick(.5f);
-        Check(m.Logs==0 && m.Ticks==30,"First ten ticks");
-        t.Poles.Clear();
-        t.Tick(.5f);
-        Check(m.Ticks==30,"Outage");
-        t=Copy(t);
-        m=t.Machines[0];
-        int planks=t.Available(Good.Plank);
-        t.Poles.Add(new Pole(m.X-1,m.Z));
-        t.SetHaulers(0);
-        t.Tick(1.5f);
-        int yield=ProductionCatalog.Batch(Good.Plank).Yield;
-        Check(m.Ticks==0 && m.Boards==yield && !t.OrderMachine(m) && t.Available(Good.Plank)==planks,"Output waits");
-        t.SetHaulers(1);
-        Wait(t,()=>t.Workers.Any(w=>w.Task==Work.StoreBoard));
-        t=Copy(t);
-        m=t.Machines[0];
-        Wait(t,()=>t.Available(Good.Plank)==planks+yield);
-        Check(m.Boards==0 && t.ValidMachines() && t.ValidHauling(),"Deliver boards");
     }
 
     static void RecoveryLimits()
@@ -184,7 +149,6 @@ static class YardChecks
         Workshop(false);
         Workshop(true);
         Fuel();
-        Factory();
         Console.WriteLine("Passed utility yard costs, staffing and physical deliveries.");
     }
 }

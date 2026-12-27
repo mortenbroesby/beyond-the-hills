@@ -41,9 +41,11 @@ namespace Hills
                     var post=town.Poles[1];
                     for(int x=post.X-5;x<=post.X+5 && town.Machines.Count==0;x++)
                         for(int z=post.Z-5;z<=post.Z+5 && town.Machines.Count==0;z++)
-                            if(town.PowerGrid().GroupAt(x,z)==1) town.ChangeMachine(Machine.Factory,x,z,false);
-                    if(town.Machines.Count!=1) throw new Exception("Need a factory");
-                    town.Machines[0].Logs=1;
+                            if(town.PowerGrid().GroupAt(x,z)==1) town.ChangeMachine(Machine.Workshop,x,z,false);
+                    if(town.Machines.Count!=1) throw new Exception("Need a workshop");
+                    var shop=town.Machines[0];
+                    if(!town.OrderMachine(shop,HandBatch.Gear)) throw new Exception("Missing workshop order");
+                    UntilYard(Machine.Workshop,town.NeedsPower);
                     var flow=town.PowerAt(post.X,post.Z);
                     if(flow.Generation!=0 || flow.Demand-flow.Used!=10 ||
                         !GridReading(town.PowerGrid(),post).Contains("Unmet 10") ||
