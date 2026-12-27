@@ -21,6 +21,9 @@ namespace Hills
 
         readonly List<(Site mill,int x,int z)> mills=new();
         readonly Pole[] original;
+        static bool NeedsLead(Town town,Site s) => s.Complete &&
+            (s.Kind==Kind.Sawmill || town.District && (s.DistrictKit || s.Kind==Kind.FamilyCottage));
+
         internal bool Matches(Town town)
         {
             if(original.Length!=town.Poles.Count) return false;
@@ -28,7 +31,7 @@ namespace Hills
                 if(original[i].X!=town.Poles[i].X || original[i].Z!=town.Poles[i].Z) return false;
             int k=0;
             foreach(var s in town.Sites)
-                if(s.Kind==Kind.Sawmill && s.Complete &&
+                if(NeedsLead(town,s) &&
                     (k>=mills.Count || mills[k++]!=(s,s.X,s.Z))) return false;
             return k==mills.Count;
         }
@@ -98,7 +101,7 @@ namespace Hills
             for(int i=0;i<groups.Length;i++) groups[i]=Root(i);
             foreach(var s in town.Sites)
             {
-                if(s.Kind!=Kind.Sawmill || !s.Complete) continue;
+                if(!NeedsLead(town,s)) continue;
                 mills.Add((s,s.X,s.Z));
                 if(Nearest(s.X,s.Z) is Pole post) Leads.Add((post,s));
             }

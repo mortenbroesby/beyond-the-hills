@@ -547,7 +547,7 @@ namespace Hills
                 GrowFields();
                 GrowBerries();
                 PlanConstruction(ref changes);
-                if(Turbines.Count!=0 || Machines.Count!=0)
+                if(District || Turbines.Count!=0 || Machines.Count!=0)
                 {
                     AllocatePower(true);
                     foreach(var mill in Sites)
@@ -931,6 +931,7 @@ namespace Hills
                 w.Timer-=w.SawRemainder/2;
                 w.SawRemainder%=2;
             }
+            if(s.DistrictKit && DriveRunning(s)) w.Timer--;
             if (--w.Timer > 0) return;
             if(w.Product==Good.Copper)
             {
