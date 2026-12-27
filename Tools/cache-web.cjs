@@ -8,7 +8,7 @@ const requests=[]
 const site=process.argv[2]
 const sheet='Build/Art/New_2-'+'a'.repeat(32)+'.png'
 const changed=sheet.replace('a'.repeat(32),'b'.repeat(32))
-let second=false
+let second=false, denyStorage=false
 const server=http.createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname.slice('/game/'.length)
   requests.push(path)
@@ -21,8 +21,10 @@ const server=http.createServer((req,res)=>{
     return res.end(html)
   }
   if(path==='valley-cache.js'){
+    if(denyStorage) res.write("Object.defineProperty(self,'caches',{get(){throw new DOMException('Denied','SecurityError')}});")
     const worker=fs.readFileSync(site+'/'+path,'utf8')
-    return res.end(second?worker.replace(sheet,changed):worker)
+    if(!second) return setTimeout(()=>res.end(worker),550)
+    return res.end(worker.replace(sheet,changed))
   }
   if(path===changed) return res.end('new art')
   if(path==='version.json') return res.end(second?'2':'1')
@@ -39,9 +41,23 @@ async function run(){
   const browser=await chromium.launch({channel:'chrome'})
   try{
     const page=await browser.newPage()
+    let controlled=false
+    page.on('response',response=>{
+      if(response.url().includes('Web.loader.js')) controlled=response.fromServiceWorker()
+    })
+    // Start with a data file stored under the original worker's key.
+    await page.goto(base+'version.json')
+    const dataPath=fs.readFileSync(site+'/index.html','utf8').match(/dataUrl:"([^?"]+)/)[1]
+    await page.evaluate(async({base,dataPath})=>{
+      const cache=await caches.open('valley-assets-v1:'+base)
+      await cache.put(base+dataPath,new Response('data'))
+      await cache.put(base+'old.png',new Response('old'))
+    },{base,dataPath})
     async function visit(){
       await page.goto(base)
       await page.waitForFunction(()=>typeof createUnityInstance==='function')
+      await page.waitForFunction(()=>navigator.serviceWorker.controller!==null)
+      assert(!requests.some(p=>p.includes('Unused-')))
       return page.evaluate(async()=>{
         const read=async path=>(await fetch(path)).text()
         return Promise.all([read(options.dataUrl),read(surface.valleyArt.New_2),read('version.json')])
@@ -58,7 +74,10 @@ async function run(){
       }
       throw Error('Cache not populated')
     },name)
+    assert(controlled,'Engine download started before delayed Workbox control')
     await waitForCache(sheet)
+    assert(!requests.includes(dataPath),'Upgrade fetched the stored game again')
+    assert(await page.evaluate(async base=>!(await caches.match(base+'old.png')),base))
     requests.length=0
     assert.deepEqual(await visit(),['data','art','1'])
     assert(!requests.includes(sheet) && !requests.some(p=>p.endsWith('Web.data')))
@@ -79,7 +98,12 @@ async function run(){
     await blocked.goto(base)
     await blocked.waitForFunction(()=>typeof createUnityInstance==='function')
     assert.equal(await blocked.evaluate(async()=>(await fetch(options.dataUrl)).text()),'data')
-    console.log('Warm visit, changed art, fresh metadata and cache eviction passed')
+    denyStorage=true
+    const denied=await browser.newPage()
+    await denied.goto(base)
+    await denied.waitForFunction(()=>navigator.serviceWorker.controller!==null)
+    assert.equal(await denied.evaluate(async()=>(await fetch(options.dataUrl)).text()),'data')
+    console.log('Upgrade, storage denial, warm visit, changed art, fresh metadata and cache eviction passed')
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close())

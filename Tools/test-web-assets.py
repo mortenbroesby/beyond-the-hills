@@ -15,8 +15,10 @@ with tempfile.TemporaryDirectory() as tmp:
         (web / ('Build/Web.'+ext)).write_bytes(b'window.createUnityInstance=async()=>{}')
         template = template.replace('{{{ '+key+'_FILENAME }}}','Web.'+ext)
     sheet = 'Build/Art/New_2-'+'a'*32+'.png'
+    unused = 'Build/Art/Unused-'+'c'*32+'.png'
+    (web/unused).write_bytes(b'deferred')
     (art/'stale.png').write_bytes(b'old')
-    html = template.replace('{{{ PRODUCT_VERSION }}}','1.0.99').replace('/*VALLEY_ART*/',"New_2:'"+sheet+"'")
+    html = template.replace('{{{ PRODUCT_VERSION }}}','1.0.99').replace('/*VALLEY_ART*/',"New_2:'"+sheet+"',Unused:'"+unused+"'")
     (web/'index.html').write_text(html)
 
     def pack():
@@ -33,7 +35,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert result.returncode == 0, result.stderr
     with zipfile.ZipFile(root/'valley.zip') as archive:
         assert sheet in archive.namelist() and 'Build/Art/stale.png' not in archive.namelist()
-        assert 'valley-cache.js' in archive.namelist()
+        worker = archive.read('valley-cache.js')
+        assert b'workbox' in worker and b'VALLEY_FILES' not in worker
         assert b'Build/Web.data"' not in archive.read('index.html')
         assert b'Build/Web.data?' not in archive.read('index.html')
         assert b'?v=' + b'a'*40 in archive.read('index.html')
