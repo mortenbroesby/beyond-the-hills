@@ -99,8 +99,7 @@ namespace Hills
             if(restore?.ChoosingMayor==true) Open(Panel.Planner);
             else if(town.Cave.Active) ShowExpedition(true);
             else if(town.Depth>0) Open(Panel.Mine);
-            else if(restore!=null) Notice("Valley restored");
-            else
+            else if(restore==null)
             {
                 if(town.Controlled<0)
                 {

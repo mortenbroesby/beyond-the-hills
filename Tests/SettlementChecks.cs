@@ -31,6 +31,50 @@ static class SettlementChecks
         Check(!supply.HasSpace(Good.Bread),"Exclude private chest");
     }
 
+    static void CheckMayorGates()
+    {
+        var t=Town.NewSettlement(7,Valley.Meadow,Difficulty.Easy);
+        t.Trees.Clear();
+        Check(t.StewardFacing(Kind.Woodcutter,-6,1)==3 &&
+            t.StewardFacing(Kind.Woodcutter,0,6)==2,"Point entrances back to the hall");
+        Check(t.BuildRoad(-7,3,-5,3) && t.StewardFacing(Kind.Woodcutter,-6,1)==0,
+            "Face a lane one step beyond the entrance");
+        Check(t.BuildRoad(-7,0,-5,0) && !t.CanPlace(Kind.Woodcutter,-6,1,0) &&
+            t.StewardFacing(Kind.Woodcutter,-6,1)==2,"Turn a blocked building to the usable street");
+        t.SetPlanning(false);
+        Check(t.Place(Kind.Woodcutter,0,6,1) && t.Sites[^1].Facing==1,"Keep manual rotation");
+    }
+
+    static void CheckNeighbourhoods()
+    {
+        var t=Town.NewSettlement(7,Valley.Meadow,Difficulty.Easy);
+        t.Trees.Clear();
+        var planner=new ConstructionPlanner(7,0,default);
+        bool Options(Kind kind,int x,int z) => z==6 && (x==-6 || x==6);
+        foreach(var (anchor,next) in new[]{(Kind.Cottage,Kind.FamilyCottage),(Kind.Woodcutter,Kind.Sawmill),
+            (Kind.Farm,Kind.Windmill),(Kind.Windmill,Kind.Bakery)})
+        {
+            var site=new Site { Kind=anchor,X=-6,Z=0,Complete=true };
+            t.Sites.Add(site);
+            foreach(int side in new[]{-6,6})
+            {
+                site.X=side;
+                Check(planner.FindYard(next,6,t.Sites,Options,neighbourhood:t.NeighbourhoodCost)==(side,6),
+                    $"Place {next} on the same lane as {anchor}");
+            }
+            Check(planner.FindYard(next,6,t.Sites,(_,x,z)=>x==-6 && z==6,neighbourhood:t.NeighbourhoodCost)==(-6,6),
+                "A distant legal yard remains usable");
+            t.Sites.Remove(site);
+        }
+        t.SquareOpen=true;
+        t.SquareX=0;
+        t.SquareZ=3;
+        Check(t.NeighbourhoodCost(Kind.School,-5,3)<t.NeighbourhoodCost(Kind.School,-5,-3),"School near the square");
+        Check(t.BuildRoad(-7,8,-5,8) &&
+            planner.FindYard(Kind.Cottage,6,t.Sites,Options,neighbourhood:t.NeighbourhoodCost)==(-6,6),
+            "Use the existing street");
+    }
+
     // No Town or running clock is needed to challenge the decision rules.
     static void CheckPlanner()
     {
@@ -183,6 +227,8 @@ static class SettlementChecks
     {
         CheckStorageSpace();
         CheckPlanner();
+        CheckMayorGates();
+        CheckNeighbourhoods();
         CheckConstructionChanges();
         CheckTickOutcomes();
         CheckClockAndStaffing();

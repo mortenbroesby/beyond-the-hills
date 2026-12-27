@@ -64,7 +64,7 @@ namespace Hills
         void EndList()
         {
             Trim(viewport,visualIndex);
-            canvas=artLayer;
+            canvas=viewport.parent;
             visualIndex=outsideIndex;
         }
 
@@ -79,7 +79,8 @@ namespace Hills
         {
             if(proof || panel!=listOwner || pinching) return;
             var gesture=new ListGesture {type=type,mousePosition=position-hudOrigin/scale,delta=delta};
-            if(panel==Panel.Construct) BuildInput(listArea,gesture);
+            if(panel==Panel.Lantern && LetterFolder) LetterInput(gesture);
+            else if(panel==Panel.Construct) BuildInput(listArea,gesture);
             else if(panel==Panel.Roadmap && !contents) ScrollInput(listArea,listLimit,ref readOffset,gesture);
         }
     }
