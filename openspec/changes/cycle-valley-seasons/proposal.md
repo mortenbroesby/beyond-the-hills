@@ -9,3 +9,7 @@ Cycle through four Nordic seasons with shifting daylight, landscape colours and 
 ## Impact
 
 Build on show-valley-daylight and decision 23. Keep the saved day, the supper and rest schedule, real stock and routes. Defer fuel, heating penalties, seasonal crossings and festivals. Keep the wider develop-village-economy winter milestone open.
+
+## Outdoor rain
+
+Rain currently ends at the discovery circle. Let it fall across the whole outdoor view without revealing unknown land.

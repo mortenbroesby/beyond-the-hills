@@ -10,3 +10,9 @@
 - [Same view in four seasons](../../../README.md#seasons-and-winter-stores) and [portrait outlook](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seasons/WinterOutlook.png). Physical phone and browser acceptance remain open. Check whether 14 days feels long enough to prepare and whether the reserve warning is legible outdoors.
 - Fuel, heating, route changes and festivals remain outside this slice. Keep the broader winter milestone in develop-village-economy open.
 - `dotnet run --project Tests -c Release` passed 75 groups. Full Mac replays passed in both sizes (`VALLEY PASS 168.75`). `openspec validate --all --strict` passed 92 items and `python3 Tools/check-openspec.py origin/main` passed.
+
+## Outdoor rain
+
+- [ ] 2.1 Reproduce the dry corners in a rainy outdoor view.
+- [ ] 2.2 Cover the viewport while preserving fog and snow behavior.
+- [ ] 2.3 Compare player frames across phone orientations and desktop, including reduced motion.
