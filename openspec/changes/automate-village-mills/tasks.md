@@ -3,3 +3,4 @@
 - [ ] 3. Check battery protection, real flows, time estimates, topology, save and fuel behavior.
 - [ ] 4. Build and verify the endgame trial using real connections and deliveries.
 - [ ] 5. Inspect player screens and motion, run simulation, coverage and strict validation and document limitations.
+- [ ] 6. Check cell costs, charge, throughput, refunds, restore and neighboring links in the demo.

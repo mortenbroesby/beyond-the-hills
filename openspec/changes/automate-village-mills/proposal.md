@@ -6,3 +6,6 @@ Replace the dedicated factory with a reversible automatic feeder after the motor
 
 ## Impact
 Amend decisions 17, 19, 20, 22 and 23 and supersede the standalone factory and associated demonstration in electrify-village-workshops. Affects simulation, checkpoints, controls, world, player proofs and tests. No migration, release, pumps or new energy source.
+
+## Modular storage
+The owner requested more appealing storage and connected battery cubes. Expand the existing footprint vertically, join neighboring banks on the same live grid and demonstrate an assembled block.

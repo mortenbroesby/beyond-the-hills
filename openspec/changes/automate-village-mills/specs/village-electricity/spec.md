@@ -21,3 +21,12 @@ Electric city SHALL demonstrate a working, geographically distributed supply cha
 #### Scenario: Start or retry the trial
 - **WHEN** the player opens Electric city
 - **THEN** villagers move timber between working sites, connected generation, storage and backup serve both mill upgrades and engineering, and the ordinary save remains separate
+
+### Requirement: Connected battery blocks
+The player SHALL grow a battery vertically and see adjacent stacks connect on the same network.
+#### Scenario: Growing and recovering storage
+- **WHEN** a player adds a cell and later removes empty storage
+- **THEN** materials, transfer rate and capacity reflect the cells in use and no energy is lost or created
+#### Scenario: Visual connection
+- **WHEN** two adjacent stacks connect to the same network
+- **THEN** visible links join their matching levels and disappear when the grids split
