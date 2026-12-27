@@ -1509,6 +1509,75 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckAfterWork(int step)
+        {
+            if(step==1)
+            {
+                var village=Town.InhabitedVillage(9,Difficulty.Normal,true);
+                village.Tick(171-village.DayTick*.05f);
+                StartValley(null,village);
+                FrameWorkshop(town.SquareX,town.SquareZ,narrow ? 4.8f : 3.2f);
+                world.Refresh(0,true);
+                Shot("Supper");
+            }
+            else if(step==2)
+            {
+                Advance(25);
+                if(!town.Workers.Exists(w=>w.Task is Work.Rest or Work.Sleeping))
+                    throw new Exception("Nobody walking home");
+                toast="";
+                Shot("Home");
+            }
+            else
+            {
+                bool solo=step<8;
+                string suffix=solo ? "Road" : "Village";
+                switch((step-3)%5)
+                {
+                    case 0:
+                        var t=solo ? Town.NewJourney(9) : Town.InhabitedVillage(9,Difficulty.Easy,true);
+                        if(!solo && !t.TakeControl(t.Player)) throw new Exception("Guide to inn");
+                        if(!t.AcceptEvening() || t.MoveTo(t.InnX,t.InnZ+1)!="") throw new Exception("Evening invite");
+                        for(int i=0;i<500 && t.HasTarget;i++) t.Tick(.05f);
+                        if(!t.StartKitchen()) throw new Exception("A shift at the inn");
+                        t.Tick(7);
+                        if(!t.WaitForInn()) throw new Exception("Supper time");
+                        StartValley(null,t);
+                        FrameWorkshop(t.InnX,t.InnZ+.8f,narrow ? 4.6f : 3.2f);
+                        Shot("Table"+suffix);
+                        break;
+                    case 1:
+                        ShowInnPage(InnPage.Door);
+                        GuestAction("Join the table");
+                        UpdateMusic(.3f,true,true);
+                        if(!tableSong || !tableSong.clip) throw new Exception("Missing table music");
+                        Shot("Join"+suffix);
+                        break;
+                    case 2:
+                        GuestAction("Tonight’s news & supper");
+                        Shot("News"+suffix);
+                        break;
+                    case 3:
+                        GuestAction("Stew · 2 coins · Have 3");
+                        if(town.Purse!=1 || town.StewLeft!=1 || !Save()) throw new Exception("One bowl");
+                        UpdateMusic(1,true,false);
+                        if(tableSong.isPlaying || tableBlend!=0) throw new Exception("Quiet table");
+                        Shot("Meal"+suffix);
+                        break;
+                    case 4:
+                        GuestAction("Back");
+                        GuestAction("Back");
+                        if(town.MoveTo(0,1)!="") throw new Exception("Leave inn");
+                        Advance(3);
+                        UpdateMusic(2,true,true);
+                        if(town.AtTable || tableSong.isPlaying) throw new Exception("Leave song behind");
+                        Shot("Leave"+suffix);
+                        break;
+                }
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckLongCast(int step)
         {
             if(step<=2) return CheckMeadow(step);

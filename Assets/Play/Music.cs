@@ -100,6 +100,30 @@ namespace Hills
             return gain*Mathf.Sqrt(1-dangerBlend);
         }
 
+        AudioSource tableSong;
+        float tableBlend;
+
+        float MixTable(float dt,float level,bool seated)
+        {
+            if(seated && !tableSong)
+            {
+                tableSong=MusicVoice();
+                tableSong.loop=true;
+                tableSong.clip=Resources.Load<AudioClip>("Loom");
+            }
+            if(!tableSong) return level;
+            if(seated && !tableSong.isPlaying)
+            {
+                tableSong.volume=0;
+                if(tune.clip==tableSong.clip) tableSong.time=tune.time;
+                tableSong.Play();
+            }
+            tableBlend=Mathf.MoveTowards(tableBlend,seated && tableSong.isPlaying ? 1 : 0,dt);
+            tableSong.volume=tableBlend*level;
+            if(!seated && tableBlend==0) tableSong.Stop();
+            return level*(1-tableBlend);
+        }
+
         void UpdateMusic(float dt,bool village,bool enabled)
         {
             if(!nature && openingBell && openingBell.isPlaying) openingBell.Stop();
@@ -114,6 +138,8 @@ namespace Hills
             {
                 tune.Stop();
                 outgoing.Stop();
+                if(tableSong) tableSong.Stop();
+                tableBlend=0;
                 if(dangerTheme) dangerTheme.Stop();
                 dangerBlend=0;
                 playingDanger=false;
@@ -131,6 +157,7 @@ namespace Hills
                 blend=Mathf.Min(1,blend+dt/FadeSeconds);
             }
             float level=MixDanger(dt,village ? town?.Cave : null);
+            level=MixTable(dt,level,village && town!=null && !town.Cave.Active && town.AtTable);
             tune.volume=level*Mathf.Sqrt(blend);
             outgoing.volume=previousLevel*level*Mathf.Sqrt(1-blend);
             if(blend>=1 && outgoing.clip)

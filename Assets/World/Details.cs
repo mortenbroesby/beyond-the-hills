@@ -67,7 +67,8 @@ namespace Hills
         Mesh squareMesh;
         Mesh brokenCart,looseWheels,commonRing;
         MeshRenderer squareHearth;
-        Transform squareFlame;
+        Transform squareFlame,supperTable;
+        Mesh supperMesh;
         Transform squarePreview,squareRoot;
         int shownVisitor=-1,shownApprentice=-1;
         Mesh visitorCart,visitorWheels,visitorSack;
@@ -126,6 +127,7 @@ namespace Hills
                 roadWheels.localRotation=Quaternion.Euler(-travel*430,0,0);
             }
             bool lit=town.Hour>=17 && town.Hour<23;
+            supperTable.gameObject.SetActive(town.OpenMeadow && town.InnEvening);
             if(squareFlame.gameObject.activeSelf!=lit) squareFlame.gameObject.SetActive(lit);
             props.Clear();
             props.SetFloat("_Firelight",lit ? .8f : 0);
@@ -141,6 +143,10 @@ namespace Hills
             var house=squareRoot=Root("Square",town.SquareX,town.SquareZ);
             if(!squareMesh) squareMesh=Keep(new BuildingModel().Square());
             Draw("Village square",squareMesh,solidSurface,house);
+            if(!supperMesh) supperMesh=Keep(new BuildingModel().TravellersTable());
+            supperTable=Draw("Bread at the common fire",supperMesh,solidSurface,house).transform;
+            supperTable.localPosition=new Vector3(-.72f,.04f,-.37f);
+            supperTable.localRotation=Quaternion.Euler(0,90,0);
             if(!brokenCart) brokenCart=Keep(new BuildingModel().TrailCart(true));
             if(!looseWheels) looseWheels=Keep(new BuildingModel().TrailWheels(true));
             if(!commonRing) commonRing=Keep(new BuildingModel().FireCircle());

@@ -54,7 +54,7 @@ namespace Hills
         public bool WaitForInn()
         {
             if(!AtInn || InvitedDay!=Day || DayTick>=DoorsOpen) return false;
-            while(DayTick<DoorsOpen) Tick(.05f);
+            while(DayTick<DoorsOpen) Tick(.05f,busy:true);
             return true;
         }
 
