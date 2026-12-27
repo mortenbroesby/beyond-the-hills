@@ -10,3 +10,6 @@ Under decisions 15 and 27 a player can choose a goal, compare the work and benef
 
 ## Verification
 Reject malformed graphs before generation. Test a valid cost change and a cross-branch dependency change. Verify the generated output in CI. Check learning, pause, recovery, queue and building access, inspect player captures and document unsupported inputs. Use the existing same-build checkpoint boundary.
+
+## Balance review before adoption
+The owner selected two additional studies for a separate experiment outside the player. Trial Batch baking after Milling for one extra loaf per bread batch, and Timber framing after Joinery for 20% less building labour rounded up to whole ticks. Begin with 800 ticks per study. Keep current recipes, haul times, materials and existing saves untouched. Compare with controls, publish the assumptions, measured effects and risks, and wait for owner approval before adding either to live play.

@@ -32,3 +32,10 @@ The player SHALL be able to compare disciplines and follow the route to a select
 #### Scenario: Change direction
 - **WHEN** the player checks another discipline and returns without assigning a scholar
 - **THEN** the existing work and queue remain intact and the player can still inspect the intended benefit
+
+### Requirement: Isolated new study trials
+The developer SHALL be able to compare food and construction studies before owner adoption.
+#### Scenario: Try both rewards
+- **WHEN** an experimental scholar completes the prerequisites and new work
+- **THEN** a bread batch gains one loaf and a builder needs fewer labour ticks with unchanged materials
+- **AND** unlearned studies confer no reward and the shipped player still has ten studies
