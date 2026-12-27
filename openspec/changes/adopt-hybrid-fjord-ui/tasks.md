@@ -46,3 +46,4 @@ Unity 6000.3.31f1 ProofMac passed dialogs at 390×844, 844×390 and 1280×720, i
 ## Approved hybrid
 - [ ] 19. Generate the selected hybrid controls, separate rotation and distinguish checkpoint priorities.
 - [ ] 20. Inspect Settings in portrait, landscape and desktop player views and verify navigation.
+- [ ] 21. Check the smaller uppercase Settings title and visible version.

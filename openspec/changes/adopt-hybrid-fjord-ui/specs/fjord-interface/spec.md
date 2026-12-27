@@ -82,3 +82,7 @@ Settings SHALL use the opening menu’s midnight and brass finishes while retain
 - **WHEN** the player opens Settings with rotation available
 - **THEN** an eight-unit gap separates the rotation row from the switches and both rotation buttons are tertiary
 - **AND** in a valley Resume valley is primary, Save now and Restore save are secondary, and Save and return to title is tertiary
+
+#### Scenario: Compact Settings title
+- **WHEN** Settings opens
+- **THEN** a smaller uppercase SETTINGS title sits above the unchanged version without colliding with Close

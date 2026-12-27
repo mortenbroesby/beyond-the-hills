@@ -34,3 +34,5 @@ Try the main menu’s finish in Settings. Give the existing Hybrid Fjord control
 Make the Settings close mark larger and centred. Give the Scenarios entry less emphasis than the ordinary secondary action.
 
 Adopt the owner-selected hybrid Settings preview with more space above rotation and a clear priority for checkpoint actions.
+
+Reduce the Settings heading while retaining the visible build number.
