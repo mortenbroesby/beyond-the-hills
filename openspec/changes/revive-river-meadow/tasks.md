@@ -38,3 +38,8 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [1.1 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/323) at ed5800ef. Verified the remote tree against the checked PR head. Review confirmed the specification was in its own parent commit.
 - Release scenarios passed with four seeds across Easy and Normal, manual and delegated planning, four loose planks, six occupied beds before construction and at least eight beds after work and recovery.
 - ProofMac `quick-village` passed at 390×844, 844×390 and 1280×720. Under `Builds/Hour-{width}-quick-village`, Morning0–3 show the frame and hall from four bearings. Morning3 exposes the separated wheel and EveningSquare shows the lit fire, finished housing and anchored bottom toolbar. The hall obscures part of the cart from the initial bearing. These are desktop-player captures, not physical-device acceptance.
+
+### 2 details
+- [ ] Verify explicit orders, one-time costs, reserves, recovery and all six orderings on Easy and Normal.
+- [ ] Add Marta’s advice and three projects to the Mayor route and check manual and delegated paths.
+- [ ] Verify the actual completion effects and packaged interaction including safe exit in portrait, landscape and mouse layouts.

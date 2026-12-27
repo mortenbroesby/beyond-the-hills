@@ -9,3 +9,6 @@ Decisions 01, 08, 11, 12, 18, 19, 27 and 30. Starting layout, settlement simulat
 
 ## Opening scene
 Give ordinary builders an unfinished home. Put a damaged handcart by the weathered hall and a fire beside the square benches. The scene uses existing models, construction and time of day.
+
+## Three restorations
+Let Marta point to three optional projects in the Mayor panel. Reuse real sites, production and bridge construction. Keep the existing planner switch and do not require a project to play.
