@@ -68,7 +68,7 @@ namespace Hills
         public bool Reeling => PersonalCast && ReelTicks>0;
         public int FloatPosition => ReelTicks/ReelPass%2==0 ? ReelTicks%ReelPass : ReelPass-ReelTicks%ReelPass;
         public int ReelTarget => (ReelTicks/ReelPass%4) switch { 0=>16, 1=>12, 2=>20, _=>14 };
-        public bool ReelReady => Reeling && ReelAttempt==0 && Math.Abs(FloatPosition-ReelTarget)<=ReelMargin;
+        public bool ReelReady => Reeling && ReelAttempt==0 && Math.Abs(FloatPosition-ReelTarget)<=CatchMargin;
 
         public bool Reel()
         {

@@ -329,7 +329,7 @@ namespace Hills
                 float unit=(width-44)/Town.ReelPass;
                 float marker=x+22+unit*town.FloatPosition;
                 float centre=x+22+unit*town.ReelTarget;
-                float half=unit*Town.ReelMargin;
+                float half=unit*town.CatchMargin;
                 Box(new Rect(x+12,y+42,width-24,24),Moss,12);
                 Box(new Rect(centre-half,y+42,2*half,24),mint,6);
                 // Gold caps distinguish the catch band even without colour.

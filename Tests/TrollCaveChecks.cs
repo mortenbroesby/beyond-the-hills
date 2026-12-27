@@ -166,7 +166,21 @@ static class TrollCaveChecks
         Meet(0,2);
         Check(!t.CaveAction(),"Armoured troll");
         var fight=t;
-        t=Restore(t);
+        for(int tier=1;tier<=2;tier++)
+        {
+            t=Restore(fight);
+            t.CoatTier=tier;
+            Step(t.Cave.Enemy.Windup);
+            Check(t.Cave.Health==75+3*tier,"coat absorbs impact");
+            t=Restore(fight);
+            t.SpearTier=tier;
+            var target=t.Cave.Enemy;
+            Step(target.Windup-6);
+            Check(t.CaveGuard(),"guard before upgraded counter");
+            Step(6);
+            Check(t.CaveAction() && target.Health==0,"upgraded spear counter");
+        }
+        t=Restore(fight);
         for(int i=0;i<7;i++)
         {
             Check(t.CaveGuard() && !t.CaveGuard(),"Repeated guard respects recovery only");

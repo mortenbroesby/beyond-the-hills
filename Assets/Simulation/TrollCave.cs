@@ -192,7 +192,7 @@ namespace Hills
             if(steering) Target(X,Z);
         }
 
-        internal void Step(float dx,float dz)
+        internal void Step(float dx,float dz,int coatTier=0)
         {
             PreviousX=X; PreviousZ=Z;
             bool blocking=Guard>0;
@@ -211,7 +211,7 @@ namespace Hills
                         if(g.Covers(X,Z))
                         {
                             if(blocking && !g.Quake) g.Counter=Math.Min(23,g.RecoveryTicks);
-                            else Health=Math.Max(0,Health-(g.Quake ? 40 : g.Kind==Species.Spider ? 16 : 25));
+                            else Health=Math.Max(0,Health-(g.Quake ? 40 : g.Kind==Species.Spider ? 16 : 25)+coatTier*3);
                         }
                         Guard=0;
                         g.Venom=g.Kind==Species.Spider && g.Counter==0;
@@ -303,7 +303,7 @@ namespace Hills
 
         void StepCave(float x,float z)
         {
-            Cave.Step(x,z);
+            Cave.Step(x,z,CoatTier);
             if(Cave.ExtractionTicks>0)
             {
                 if(x!=0 || z!=0 || !AtVein) Cave.ExtractionTicks=0;
@@ -360,7 +360,7 @@ namespace Hills
                 var g=c.Enemy;
                 c.Target(c.X,c.Z);
                 c.Thrust=8;
-                g.Health=Math.Max(0,g.Health-(g.Counter>0 ? 2 : 1));
+                g.Health=Math.Max(0,g.Health-(g.Counter>0 ? 2+SpearTier : SpearTier==2 ? 2 : 1));
                 g.Counter=0;
                 if(g.Health==0)
                 {

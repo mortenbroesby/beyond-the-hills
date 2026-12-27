@@ -118,11 +118,11 @@ namespace Hills
 
         public bool ValidRunaCare()
         {
-            if(Health<1 || Health>100 || (uint)Snacks>2 ||
+            if(Health<1 || Health>100 || (uint)Snacks>SnackLimit ||
                 (uint)Care>(uint)CareAction.Treated || (uint)CareTicks>ShortBreak) return false;
             if(!OpenMeadow) return Care==CareAction.None && CareTicks==0 && Snacks==0 && Health==100;
             if(Mode==Difficulty.Easy && Health!=100) return false;
-            if(Care==CareAction.Meal && MealsEaten==0 || Care==CareAction.Snack && Snacks==2) return false;
+            if(Care==CareAction.Meal && MealsEaten==0 || Care==CareAction.Snack && Snacks==SnackLimit) return false;
             if(Care is not (CareAction.Home or CareAction.Treatment)) return CareTicks==0;
             return !GuidingHero && Workers[Player].Task==Work.Standby && (Care==CareAction.Treatment)==(CareTicks>0);
         }

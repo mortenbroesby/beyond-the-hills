@@ -2119,6 +2119,100 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckSmithOrder(int step)
+        {
+            if(step<=3) return CheckMeadow(step);
+            switch(step)
+            {
+                case 4:
+                    var w=town.Workers[town.Player];
+                    if(!w.Add(Good.Log,3) || !w.Add(Good.Stone,3)) throw new Exception("Smith materials");
+                    GuestAction("Pack");
+                    Shot("Pack");
+                    break;
+                case 5:
+                    GuestAction("Smith");
+                    GuestAction("Simple rod");
+                    Shot("Rod");
+                    break;
+                case 6:
+                    GuestAction("Worn axe");
+                    GuestAction("Pay 1 log + 1 stone");
+                    if(town.SmithJob!=Kit.Axe || !Save()) throw new Exception("Submit axe");
+                    Shot("Waiting");
+                    break;
+                case 7:
+                    StartValley(saved);
+                    if(!town.SleepByFire()) throw new Exception("Wait overnight");
+                    GuestAction("Pack");
+                    GuestAction("Collect");
+                    Shot("Ready");
+                    break;
+                case 8:
+                    GuestAction("Collect order");
+                    if(!town.Workers[town.Player].IronTool) throw new Exception("Return iron axe");
+                    GuestAction("Smith");
+                    Shot("Iron");
+                    break;
+                case 9:
+                    GuestAction("Pay 2 logs + 2 stone");
+                    GuestAction("Back to pack");
+                    GuestAction("Done");
+                    if(!town.SleepByFire()) throw new Exception("Second night");
+                    GuestAction("Pack");
+                    GuestAction("Collect");
+                    GuestAction("Collect order");
+                    if(town.KitTier(Kit.Axe)!=2 || !Save()) throw new Exception("Forged axe");
+                    break;
+                case 10:
+                    StartValley(saved);
+                    GuestAction("Pack");
+                    GuestAction("Smith");
+                    Shot("Forged");
+                    break;
+                case 11:
+                    GuestAction("Back to pack");
+                    GuestAction("Done");
+                    CheckDock();
+                    Shot("Road");
+                    break;
+                case 12:
+                    var village=Town.InhabitedVillage(9,Difficulty.Normal,appointMayor:narrow);
+                    if(!village.TakeControl(village.Player)) throw new Exception("Guide village Runa");
+                    var runa=village.Workers[village.Player];
+                    runa.X=village.HomeX;
+                    runa.Z=village.HomeZ;
+                    runa.Add(Good.Log);
+                    runa.Add(Good.Stone);
+                    StartValley(null,village);
+                    Open(Panel.Pack);
+                    Shot("VillagePack");
+                    break;
+                case 13:
+                    GuestAction("Smith");
+                    GuestAction("Small pack");
+                    Shot("VillageOrder");
+                    break;
+                case 14:
+                    GuestAction("Pay 1 log + 1 stone");
+                    if(town.SmithJob!=Kit.Pack || !Save()) throw new Exception("Village order");
+                    GuestAction("Back to pack");
+                    GuestAction("Done");
+                    Advance(Town.DaySeconds);
+                    Open(Panel.Pack);
+                    GuestAction("Collect");
+                    GuestAction("Collect order");
+                    if(town.SnackLimit!=4) throw new Exception("Village collection");
+                    Shot("VillageReturn");
+                    break;
+                case 15:
+                    GuestAction("Done");
+                    Shot("VillageRoad");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckHomestead(int step)
         {
             if(step<=11) return CheckCabinLife(step);
