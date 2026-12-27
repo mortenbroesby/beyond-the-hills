@@ -53,7 +53,7 @@ namespace Hills
             return Min(town.SeaDistance(RoundToInt(x),row),Abs(x-town.RiverX(row))-town.HalfWidth(row));
         }
 
-        // Ground and mist share this moving window and world-space samples.
+        // All three passes share this moving window and world-space samples.
         void StreamLandscape()
         {
             int x=RoundToInt(Centre.x/24)*24, z=RoundToInt(Centre.y/24)*24;
@@ -99,6 +99,7 @@ namespace Hills
             relief.RecalculateNormals();
             var centre=new Vector4(x,z,0,0);
             fog.SetVector("_Origin",centre);
+            weatherSurface.SetVector("_Origin",centre);
             paint.SetVector("_Origin",centre);
             solidSurface.SetVector("_Origin",centre);
             seenRevision=-1;
@@ -144,7 +145,8 @@ namespace Hills
             for(int i=0;i<firs.Length;i++) firs[i]=Keep(FirModel.Build(325+i));
             Draw("Unexplored valley",mesh,fog);
             weatherSurface=Keep(new Material(Resources.Load<Shader>("Weather")) {renderQueue=3990});
-            precipitation=Draw("Precipitation",quad,weatherSurface);
+            weatherSurface.mainTexture=knowledge;
+            precipitation=Draw("Precipitation",mesh,weatherSurface);
         }
 
         readonly HashSet<Vector2Int> planted=new();
@@ -360,19 +362,26 @@ namespace Hills
                 View.targetTexture=target;
                 var dry=Capture(false);
                 var wet=Capture(true);
-                // Only the weather pass changes between these two renders.
-                var drops=new int[16];
-                for(int y=0;y<h;y++)
-                for(int x=0;x<w;x++)
+                // Reapply the original discovery cutoff to isolate drops in the mist.
+                weatherSurface.SetInt("_DiscoveryMask",2);
+                var clipped=Capture(true);
+                int land=0,mist=0,distance=0;
+                for(int i=0;i<dry.Length;i++)
                 {
-                    int k=y*w+x;
-                    if(wet[k].b>dry[k].b+4) drops[y*4/h*4+x*4/w]++;
+                    if(dry[i].r==0 && dry[i].g==0 && dry[i].b==0)
+                    {
+                        distance++;
+                        if(wet[i].b>4) throw new System.Exception("Rain over black distance");
+                    }
+                    if(clipped[i].b>dry[i].b+4) land++;
+                    if(wet[i].b>clipped[i].b+4) mist++;
                 }
-                if(System.Array.Exists(drops,count=>count<5))
-                    throw new System.Exception("Dry rain region: "+string.Join(",",drops));
+                if(land<5 || mist<5 || distance<100)
+                    throw new System.Exception($"Rain coverage: {land} land, {mist} mist, {distance} black");
             }
             finally
             {
+                weatherSurface.SetInt("_DiscoveryMask",0);
                 precipitation.enabled=true;
                 View.targetTexture=previous;
                 RenderTexture.active=active;
@@ -414,8 +423,6 @@ namespace Hills
             precipitation.enabled=wet && !reduced;
             if(precipitation.enabled)
             {
-                // Keep the screen quad inside the outdoor camera's culling volume.
-                precipitation.transform.position=Ground(Centre.x,Centre.y);
                 bool snow=town.WeatherToday==Weather.Snow;
                 weatherSurface.SetInt("_DiscoveryMask",snow ? 2 : 0);
                 weatherSurface.SetFloat("_Snow",snow ? 1 : 0);

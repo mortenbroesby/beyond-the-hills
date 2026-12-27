@@ -14,5 +14,7 @@
 ## Outdoor rain
 
 - [x] 2.1 Reproduce the cutoff and compare full coverage with the fog fade. The owner selected B.
-- [ ] 2.2 Verify the mist receives rain and the black distance stays dry.
-- [ ] 2.3 Implement the selected fade and verify phone orientations, desktop, reduced motion and snow.
+- [x] 2.2 Verify the mist receives rain and the black distance stays dry.
+- [x] 2.3 Implement the selected fade and verify phone orientations, desktop, reduced motion and snow.
+
+Unity 6000.3.31f1 ValleyBuild.ProofMac with `-valleyScenario rain` rejected A for drops over black distance. B passed at 390×844, 844×390 and 1280×720. After a pan, turn and zoom out the proof compares dry, rainy and stencil-clipped renders for coverage on land and in mist with dry black pixels. Inspected WideRain across all three sizes. Clear weather and reduced motion disable precipitation. Snow retains the discovery stencil. Strict OpenSpec and coverage passed. Physical phone and browser appearance remain unverified.
