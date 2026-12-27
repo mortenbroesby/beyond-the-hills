@@ -42,7 +42,11 @@ jobs:
           bash Tools/check-release-order.sh "$TAG"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern valley.zip
           unzip -q valley.zip -d site
-          test -s site/index.html && test -s site/Build/Web.wasm && test -s site/Build/Web.data
+          test -s site/index.html
+          for asset in Web.wasm Web.data; do
+            file=$(grep -Eo "Build/([0-9a-f]{64}/)?Web[.]${asset#Web.}" site/index.html | head -1)
+            test -s "site/$file"
+          done
           sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
           jq -e --arg version "$TAG" --arg sha "$sha" '.version == $version and .commit == $sha' site/version.json
           if [[ $GITHUB_EVENT_NAME == push ]]; then test "$sha" = "$GITHUB_SHA"; fi
