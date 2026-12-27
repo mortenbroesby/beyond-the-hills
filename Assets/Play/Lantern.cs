@@ -4,7 +4,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum InnPage { Journal, Inbox, Archive, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon, Market, Angling }
+        enum InnPage { Journal, Inbox, Archive, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon, Market, Angling, News }
         InnPage innPage;
         Letter reading;
         InnPage readOrigin;
@@ -86,7 +86,7 @@ namespace Hills
         void LeaveInnPage()
         {
             if(innPage==InnPage.Welcome) innPage=InnPage.Edda;
-            else if(innPage is InnPage.Edda or InnPage.Guest) innPage=InnPage.Table;
+            else if(innPage is InnPage.Edda or InnPage.Guest or InnPage.News) innPage=InnPage.Table;
             else if(innPage==InnPage.Kitchen) innPage=InnPage.Door;
             else if(innPage==InnPage.Beacon) innPage=town.AtTable ? InnPage.Table : InnPage.Journal;
             else if(innPage==InnPage.Read) innPage=readOrigin;
@@ -114,7 +114,11 @@ namespace Hills
                 Button(x+10,y+148+row*49,350,text,row==0,ready,16);
             if(Button(x+10,y+275,100,"Back",size:16)) { LeaveInnPage(); return; }
             if(innPage==InnPage.Journal && town.KitchenTicks==0) { JournalPage(x,y); return; }
-            Label(x+112,y+275,246,44,$"Day {town.Day}    {town.Hour:00}:{town.Minute:00}    ·    Runa",16,true,Gold);
+            if(innPage==InnPage.Table && town.AtTable)
+            {
+                if(Button(x+116,y+275,244,"Tonight’s news & supper",size:16)) innPage=InnPage.News;
+            }
+            else Label(x+112,y+275,246,44,$"Day {town.Day}    {town.Hour:00}:{town.Minute:00}    ·    Runa",16,true,Gold);
             bool ready=town.CanArrangePack;
             if(town.KitchenTicks>0 && innPage!=InnPage.Care)
             {
@@ -126,6 +130,24 @@ namespace Hills
             }
             switch(innPage)
             {
+                case InnPage.News:
+                    Heading("Around the Lantern table");
+                    if(!town.AtTable) { Body("The table is cleared. Come back at 18:00."); return; }
+                    int market=town.Day+3-town.Day%3;
+                    string forecast=town.WeatherTomorrow==Weather.Rain ?
+                        "Rain tomorrow. The trout will be rising." : town.SilverFly ?
+                        "Try the silver fly at dawn for silver trout." : "A silver fly lies under the falls.";
+                    string lead=!town.AppleSeedling ? "Take a sapling from the wild orchard." :
+                        !town.LookoutSurveyed ? "Try the old tower for a view beyond the mist." :
+                        !town.ToolSalvaged ? "There’s a hammer in the lumber camp." : "The old stone arch leads underground.";
+                    string speaker=town.SeatedGuest?.Name ?? "Edda";
+                    string visit=town.MarketOpen ? "Yrsa leaves at 19:00." : $"Yrsa returns on day {market}.";
+                    Body($"{speaker} · {lead}\nTrader · {visit}\nEdda · {forecast}");
+                    if(Key(0,$"Stew · {town.StewPrice} coins · Have {town.Purse}",town.Purse>=town.StewPrice && town.StewLeft>0)
+                        && town.BuyStew(false)) Save();
+                    if(Key(1,"Trade grilled fish for stew",town.GrilledFish>0 && town.StewLeft>0)
+                        && town.BuyStew(true)) Save();
+                    return;
                 case InnPage.Angling:
                     Heading("Runa’s fishing records");
                     Label(x+7,y+39,356,28,town.LastLength==0 ? "Long cast in the band to reach deep water" : "Last · "+town.FishReport,16,true,Cream);

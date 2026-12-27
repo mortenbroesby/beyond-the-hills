@@ -5,6 +5,22 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        internal Mesh Fiddle()
+        {
+            Color maple=Dye(0xc57029);
+            Nodule(new Vector3(0,.14f,0),new Vector3(.136f,.143f,.053f),maple);
+            Nodule(new Vector3(0,.31f,0),new Vector3(.114f,.113f,.048f),maple);
+            Block(0,.47f,0,.051f,.37f,.044f,Heart);
+            Block(0,.402f,-.043f,.058f,.367f,.018f,Tar);
+            Block(0,.184f,-.055f,.092f,.023f,.043f,Trim);
+            for(int i=-1;i<=1;i++)
+                Block(.014f*i,.363f,-.073f,.005f,.524f,.003f,Trim);
+            for(int i=0;i<4;i++) Block(.04f*(i%2==0 ? 1 : -1),.59f+i*.022f,0,.052f,.015f,.022f,Tar);
+            Beam(new Vector3(.16f,0,0),new Vector3(.22f,.73f,0),.018f,Heart);
+            Beam(new Vector3(.177f,0,0),new Vector3(.238f,.73f,0),.008f,Trim);
+            return Join("Maple fiddle and bow");
+        }
+
         internal Mesh TravellersTable()
         {
             foreach(float x in new[]{-.31f,.31f})
@@ -256,6 +272,9 @@ namespace Hills
             {
                 innEvening=new GameObject("Evening gathering").transform;
                 innEvening.SetParent(lanternInn,false);
+                var fiddle=Draw("Fiddle",Keep(new BuildingModel().Fiddle()),solidSurface,innEvening).transform;
+                fiddle.localPosition=new Vector3(-1.25f,.02f,-1.03f);
+                fiddle.localRotation=Quaternion.Euler(14,-18,9);
                 // The two visiting traders face each other across the table.
                 // Leave the central approach free for Runa.
                 var near=nearTrader=PlaceKeeper(innEvening,10,"Travelling surveyor");
