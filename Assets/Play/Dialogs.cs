@@ -81,8 +81,8 @@ namespace Hills
                 _=>7
             };
             if(panel is Panel.Construct or Panel.People or Panel.Overview)
-                Visual<VillageIcon>(new Rect(x+8,y+7,38,38)).Show(panel switch {
-                    Panel.Construct=>MapCommand.Build, Panel.People=>MapCommand.People, _=>MapCommand.Overview });
+                Emblem(x+8,y+7,38,VillageTile(panel switch {
+                    Panel.Construct=>MapCommand.Build, Panel.People=>MapCommand.People, _=>MapCommand.Overview }));
             else Emblem(x+6,y+5,42,emblem);
             Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
             if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
@@ -322,6 +322,9 @@ namespace Hills
         {
             value=!value;
             PlayerPrefs.SetInt(key,value?1:0);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(key==MusicKey) ValleyRememberMusic(value ? 1 : 0);
+#endif
             PlayerPrefs.Save();
         }
 
@@ -369,7 +372,7 @@ namespace Hills
             var tray=BuildTray;
             PanelSurface(tray);
             float x=tray.x+8,y=tray.y+6,width=tray.width-16;
-            Visual<VillageIcon>(new Rect(x+3,y+3,38,38)).Show(MapCommand.Build);
+            Emblem(x+3,y+3,38,VillageTile(MapCommand.Build));
             bool home=buildGroup==BuildHome;
             string name=home ? "Build" : buildGroup==AllProjects ? "All projects" : BuildFamilies[buildGroup].name;
             Label(x+44,y,width-136,44,name,22,true,Gold);

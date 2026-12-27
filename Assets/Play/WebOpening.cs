@@ -14,7 +14,10 @@ namespace Hills
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] static extern int ValleyOpening();
-        bool awaitingOpening=true;
+        [DllImport("__Internal")] static extern int ValleyTakeMusic(int enabled);
+        [DllImport("__Internal")] static extern int ValleyFadeMusic(float level);
+        [DllImport("__Internal")] static extern void ValleyRememberMusic(int enabled);
+        bool awaitingOpening=true, browserTheme;
 
         bool WaitForOpening()
         {
@@ -22,6 +25,11 @@ namespace Hills
             int request=ValleyOpening();
             if(request<0) return true;
             awaitingOpening=false;
+            // -1 is muted, 0 uses Unity, 1 keeps the already audible browser voice.
+            int title=ValleyTakeMusic(music ? 1 : 0);
+            if(music!=(title>=0)) TogglePreference(MusicKey,ref music);
+            browserTheme=title==1;
+            if(browserTheme) gain=1;
             if(playing || panel!=Panel.Title) return false;
             if(request==1) Settings();
             else if(request>=2 && request<=5)

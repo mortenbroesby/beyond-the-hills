@@ -648,9 +648,17 @@ namespace Hills
                     break;
                 case 3:
                     CheckVillageMap();
-                    foreach(var name in new[]{"Build","People","Overview","More"})
+                    foreach(var (name,tile) in new[]{("Build",0),("People",2),("Overview",3),("More",13)})
                     {
-                        var style=screen.Q<Button>(name).resolvedStyle;
+                        var key=screen.Q<Button>(name);
+                        var icon=key.Q<Image>();
+                        if(icon==null || icon.image!=tools) throw new Exception("Missing Toolbar art on "+name);
+                        // Unity round-trips the pixel crop through normalized UV coordinates.
+                        var crop=icon.sourceRect;
+                        var expected=EmblemRegion(tile);
+                        if((crop.center-expected.center).magnitude>.1f || (crop.size-expected.size).magnitude>.1f)
+                            throw new Exception($"Wrong emblem on {name}: {crop} instead of {expected}");
+                        var style=key.resolvedStyle;
                         if(style.borderLeftWidth+style.borderRightWidth+style.borderTopWidth+style.borderBottomWidth!=0)
                             throw new Exception("Unexpected outline on "+name);
                     }
@@ -699,13 +707,16 @@ namespace Hills
                     Choose("Overview");
                     if(panel!=Panel.Overview) throw new Exception("Overview destination");
                     break;
-                case 12: Back(); break;
+                case 12: Shot("Overview"); break;
                 case 13:
+                    Back();
                     Choose("More");
                     if(!orders) throw new Exception("More destination");
                     break;
-                case 14: Back(); break;
+                case 14: Shot("Services"); break;
                 case 15:
+                    Back();
+                    if(orders || panel!=Panel.Map) throw new Exception("Return from services");
                     difficulty=Difficulty.Normal;
                     BeginVillageProof();
                     break;

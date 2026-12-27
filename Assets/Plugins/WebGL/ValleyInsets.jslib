@@ -1,4 +1,16 @@
 mergeInto(LibraryManager.library, {
+    ValleyTakeMusic: function(enabled) {
+        var take = Module['canvas']['valleyTakeMusic'];
+        return take ? take(enabled<0 ? null : !!enabled) : (enabled ? 0 : -1);
+    },
+    ValleyRememberMusic: function(enabled) {
+        var remember = Module['canvas']['valleyRememberMusic'];
+        if (remember) remember(!!enabled);
+    },
+    ValleyFadeMusic: function(level) {
+        var fade = Module['canvas']['valleyFadeMusic'];
+        return fade ? fade(level) : 0;
+    },
     ValleyOpening: function() {
         var canvas = Module['canvas'];
         return canvas['valleyOpening'] == null ? -1 : canvas['valleyOpening'];

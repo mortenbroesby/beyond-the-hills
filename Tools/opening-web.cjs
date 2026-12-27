@@ -38,6 +38,7 @@ async function exercise(browser) {
     if(name==='village'){
       await shot('opening')
       await tap('About & roadmap')
+      await page.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
       await shot('guide')
       await tap('Back')
     }
@@ -56,6 +57,7 @@ async function exercise(browser) {
     release()
     await page.locator('output').waitFor({state:'detached'})
     await page.waitForTimeout(2800)
+    if(name==='village') await page.waitForFunction(()=>document.querySelector('audio').paused)
     await shot(name)
     assert.equal(await page.locator('canvas').evaluate(c=>c.valleyOpening),name==='village'?2:4)
     assert.equal(sheets.includes('Grass'),name==='village','Existing save must keep a second entry out of the world')
