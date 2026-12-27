@@ -16,7 +16,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 
 ### Valley life
 - [x] 9. Add casting, tension, species, size, quality, records and weather or time catches while preserving automatic fishing.
-- [ ] 10. Give neighbours evening routines, lit homes and Lantern Inn activities, sound and rumours.
+- [x] 10. Give neighbours evening routines, lit homes and Lantern Inn activities, sound and rumours.
 - [ ] 11. Offer occasional optional village events with named participants and proportionate outcomes.
 - [ ] 12. Celebrate village growth with decorations, food, dance and a choice of trade, farming, craft or exploration.
 
@@ -160,3 +160,13 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Market mornings](https://github.com/mortenbroesby/beyond-the-hills/pull/340) merged at 780ed71b. Review on 1b48b852 was clean. The only changes through 9183236b came from #339. Verified unchanged implementation, green head checks and matching remote tree.
 - Decisions 07, 16 and 27. Release suite passed. Verified four species, Silver Falls fly in rain, accurate and short casts, snapped and slack lines, cancellation, invalid tension, skill, single delivery, records, restored fights, automatic fishing and joining a trip.
 - Rebuilt ProofMac. Passed long-cast and reeling across 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-long-cast/Cast, Fight, Run, Landed, Journal, Records, VillageLine and Lost. Perch recorded at 22 cm, then a separate Easy village run lost its fish. Kept the fish within a narrow channel and checked the line card against the pack and fixed stick. Phone dimensions simulated on Mac.
+
+### 10 details
+- [x] 10.1 Check evening home routines, the square meal, lights and chimney smoke.
+- [x] 10.2 Check the Lantern table, timely advice, meal, music settings and departure across both openings and three viewports.
+- [x] 10.3 Keep the waiting guest available in an inhabited meadow and replay the inn.
+
+### 10 evidence · 27 December 2026
+- [Long casting](https://github.com/mortenbroesby/beyond-the-hills/pull/341) merged at 5038e791. Remote tree matched the reviewed head.
+- Decisions 08, 16, 18 and 27. The first inhabited wait sent Runa away to work. Added a waiting scenario before fixing the occupied tick. Release suite passed including both difficulties and both planning choices. The night shift and existing automatic home walks remain.
+- ProofMac after-work passed at 390×844, 844×390 and 1280×720 plus lantern at 390×844. Inspected Builds/Hour-{width}-after-work/Supper, Home, Table, Join, News, Meal and Leave. The latter five have Road and Village suffixes. Checked porch fiddle and supper, fire table, lit windows, smoke, button spacing, joystick, one bowl for two coins and a retained coin. Proof uses a kitchen shift and invitation setup then the table controls. Checked loading the existing Loom track, mute and departure, not subjective audio, physical touch or WebGL.

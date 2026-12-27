@@ -82,7 +82,7 @@ namespace Hills
                 if(s.Kind==Kind.Hall) { display+=Mathf.Min(4,town.Available(Good.Bread)); smokeCount++; }
                 if(s.Kind is Kind.Farm or Kind.Windmill or Kind.Bakery)
                     display+=s.ReadyCount+s.Stores[(int)Good.Grain]+s.Stores[(int)Good.Flour];
-                if(town.Baking(s)) smokeCount++;
+                if(town.Baking(s) || CookingAtHome(s)) smokeCount++;
             }
             if(active!=display) throw new System.Exception($"Shelf units {active} expected {display}");
             foreach(var walker in walkers)

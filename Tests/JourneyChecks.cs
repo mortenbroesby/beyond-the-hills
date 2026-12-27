@@ -416,6 +416,19 @@ static class JourneyChecks
     internal static void Run()
     {
         SoloTrails();
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        foreach(bool mayor in new[]{true,false})
+        {
+            var guest=Town.InhabitedVillage(9,mode,mayor);
+            Check(guest.TakeControl(guest.Player) && guest.AcceptEvening() &&
+                guest.MoveTo(guest.InnX,guest.InnZ+1)=="","visit the Lantern after work");
+            for(int i=0;i<500 && guest.HasTarget;i++) guest.Tick(.05f);
+            Check(guest.WaitForInn() && guest.AtInn && !guest.HelpingVillage &&
+                guest.JoinEvening() && guest.Hour==18,"waiting is not idle time");
+            guest.Tick(46,busy:true);
+            Check(!guest.InnEvening && guest.Workers.Exists(w=>w.Task is Work.Rest or Work.Sleeping),
+                "villagers head home");
+        }
         Angling();
         Market();
         SevenPlaces();

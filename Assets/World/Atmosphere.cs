@@ -7,6 +7,9 @@ namespace Hills
     {
         AudioSource birches, brook;
         Material smoke;
+
+        bool CookingAtHome(Site home) => town.OpenMeadow && town.Hour>=17 && town.Hour<23 &&
+            !home.Suspended && home.Occupants>0 && home.Kind is Kind.Cottage or Kind.FamilyCottage;
         readonly List<MeshRenderer> chimneys = new List<MeshRenderer>();
 
         public void BeginAtmosphere()
@@ -53,12 +56,14 @@ namespace Hills
                     {
                         if(!town.Firing(site)) continue;
                     }
-                    else if(!hall && !town.Baking(site)) continue;
+                    else if(!hall && !CookingAtHome(site) && !town.Baking(site)) continue;
                     if (count == chimneys.Count) chimneys.Add(Draw("Hearth",quad,smoke));
                     var plume = chimneys[count++];
                     plume.enabled = true;
                     float width = BuildingWidth(site.Kind);
-                    var flue = hall ? BuildingModel.Flue : furnace ? BuildingModel.MetalFlue(site.Kind) : BuildingModel.OvenFlue;
+                    var flue = CookingAtHome(site) ?
+                        (site.Kind==Kind.Cottage ? new Vector3(-.66f,2.22f,.96f) : new Vector3(-.39f,2.9f,.96f)) :
+                        hall ? BuildingModel.Flue : furnace ? BuildingModel.MetalFlue(site.Kind) : BuildingModel.OvenFlue;
                     plume.transform.rotation = View.transform.rotation;
                     plume.transform.localScale = new Vector3(.32f,.39f,1)*width;
                     plume.transform.position = Ground(site.X,site.Z)
