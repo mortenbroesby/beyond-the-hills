@@ -71,7 +71,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 
 ### 5 details
 - [x] 5.1 Offer a portable tent at a fire, retain direct pitching, verify cooking, sleep, medical recovery, packing, personal storage and public chest transfers.
-- [ ] 5.2 Build an enterable cabin with a bed, fireplace, chest, cooking, crafting, decoration and a weapon rack.
+- [x] 5.2 Build an enterable cabin with a bed, fireplace, chest, cooking, crafting, decoration and a weapon rack.
 - [ ] 5.3 Add homestead garden and animals. Check independence and subsequent village founding.
 
 ### 5.1 evidence · 27 December 2026
@@ -80,6 +80,11 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - Desktop `chest-transfer` passed the starting quantity, reserve refusal and round trip. The wider Mac run now passes that exchange and the cottage visit. It later stops at the independent warehouse placement at frame 436. Combined acceptance remains open.
 
 ### 5.2 details
-- [ ] Verify explicit cabin construction, cost, recovery and protection when founding nearby.
-- [ ] Reuse the room, bed, cooking and chest interactions. Add a fireplace, optional furnishings, craft and a colour choice.
-- [ ] Follow the cabin from the tent to the interior and back on three packaged layouts.
+- [x] Verify explicit cabin construction, cost, recovery and protection when founding nearby.
+- [x] Reuse the room, bed, cooking and chest interactions. Add a fireplace, optional furnishings, craft and a colour choice.
+- [x] Follow the cabin from the tent to the interior and back on three packaged layouts.
+
+### 5.2 evidence · 27 December 2026
+- [Tent and storage](https://github.com/mortenbroesby/beyond-the-hills/pull/329) merged at 704678e3. Remote tree matched the checked head.
+- Decisions 27 and the River Meadow opening. Release JourneyChecks cover Easy and Normal costs, private storage moving exactly once, cooking, sleep, decoration, planing and recovery through a separate hall site with an invitation underway and settlers present.
+- ProofMac `cabin-life` passed at 390×844, 844×390 and 1280×720. Under Builds/Hour-{width}-cabin-life, Tent → Decision → Timber → Hearth → Furnished → Returned → Home show the bottom action group, permanent cost, workshop, direct re-entry and doorstep. Rechecked the joystick above the portrait work rows and at the landscape lower-left edge. Repeated portable-home in portrait. Synthetic input in the packaged Mac player leaves physical touch and device rotation open.

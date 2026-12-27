@@ -719,7 +719,16 @@ namespace Hills
         {
             get
             {
-                if(panel==Panel.Room) return new Vector2(76,H-167);
+                if(panel==Panel.Room)
+                {
+                    if(visit?.House.PersonalHome==true)
+                    {
+                        bool twoRows=selectedFurniture<0 && town.AtCabin(visit.House) &&
+                            (town.SoloJourney || visit.House.CabinFurnished);
+                        return new Vector2(70,H-(W/2-182>=136 ? 70 : twoRows ? 191 : 137));
+                    }
+                    return new Vector2(76,H-167);
+                }
                 if(panel==Panel.Cave) return new Vector2(70,H-70);
                 bool aboveSlots=Personal && (!town.SoloJourney || JourneyDockVisible) && QuickStart()-5<136;
                 return new Vector2(70,H-(aboveSlots ? 145+activityHeight : 70));

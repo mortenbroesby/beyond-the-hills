@@ -58,11 +58,11 @@ namespace Hills
         {
             if(!SoloJourney || InvitationSent || BuildingStop || !CanArrangePack || (uint)facing>3)
                 return "Stop walking to choose a site";
-            if(Sites.Count>0 && Workers[Player].Room(Good.Log)==0) return "Make room for the shelter log";
+            if(!SoloCabin && Sites.Count>0 && Workers[Player].Room(Good.Log)==0) return "Make room for the shelter log";
             if(!YardInBounds(x,z) || !Known(x,z)) return "Choose explored ground";
             if(!LevelYard(x,z) || RiverStrip(x,z)) return "Choose level land away from water";
             var runa=Workers[Player];
-            if(!ClearYard(x,z,facing,Cell(Parent(Fine(runa.X)),Parent(Fine(runa.Z))),out bool blocked,replaceStop:true))
+            if(!ClearYard(x,z,facing,Cell(Parent(Fine(runa.X)),Parent(Fine(runa.Z))),out bool blocked,replaceStop:!SoloCabin))
                 return blocked ? "Leave a path to the entrance" : "Choose clear ground away from Runa";
             return "";
         }
@@ -70,11 +70,18 @@ namespace Hills
         public bool OrderVillage(int x,int z,int facing)
         {
             if(HallIssue(x,z,facing)!="") return false;
-            if(Sites.Count>0 && !Workers[Player].Add(Good.Log)) return false;
+            if(!SoloCabin && Sites.Count>0 && !Workers[Player].Add(Good.Log)) return false;
             if(!HasStop) UnpackStop();
             TemporaryFire=false;
             FireX=FireZ=0;
-            if(Sites.Count==0) RegisterSite(new Site {Kind=Kind.Hall});
+            if(SoloCabin)
+            {
+                var home=Sites[0];
+                Sites.Clear();
+                RegisterSite(new Site {Kind=Kind.Hall});
+                RegisterSite(home);
+            }
+            else if(Sites.Count==0) RegisterSite(new Site {Kind=Kind.Hall});
             var hall=Sites[0];
             hall.X=x;
             hall.Z=z;
@@ -147,7 +154,7 @@ namespace Hills
         {
             if(InvitationTick==0) return ApproachCells==0;
             return InvitationTick>0 && InvitationTick<=1+RoadTicks+UnloadTicks &&
-                (SoloJourney ? !PartyArrived && Sites.Count==1 : PartyArrived && Sites.Count>0) && !TemporaryFire && ApproachCells>=-ApproachLimit && ApproachCells<=ApproachLimit;
+                (SoloJourney ? !PartyArrived && (Sites.Count==1 || Sites.Count==2 && Sites[1].PersonalHome) : PartyArrived && Sites.Count>0) && !TemporaryFire && ApproachCells>=-ApproachLimit && ApproachCells<=ApproachLimit;
         }
     }
 }

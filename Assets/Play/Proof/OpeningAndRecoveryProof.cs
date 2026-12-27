@@ -2119,6 +2119,59 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckCabinLife(int step)
+        {
+            if(step<=6) return CheckPortableHome(step);
+            switch(step)
+            {
+                case 7:
+                    if(!town.Workers[town.Player].Add(Good.Log,6)) throw new Exception("Cabin timber");
+                    GuestAction("Cabin");
+                    Shot("Decision");
+                    break;
+                case 8:
+                    GuestAction("Build cabin · 4 logs");
+                    Advance(.3f);
+                    if(!town.SoloCabin || town.Timber!=3) throw new Exception("Cabin walls");
+                    Shot("Timber");
+                    break;
+                case 9:
+                    GuestAction("Actions");
+                    GuestAction("Build");
+                    GuestAction("Enter cabin");
+                    Advance(.5f);
+                    if(panel!=Panel.Room) throw new Exception("Cabin door");
+                    Shot("Hearth");
+                    break;
+                case 10:
+                    GuestAction("Porridge");
+                    GuestAction("Furnish · 2 logs");
+                    GuestAction("Fjord weave");
+                    GuestAction("Plane board · 1 log");
+                    Advance(.3f);
+                    if(town.Timber!=0 || town.Porridge==0 || !Save()) throw new Exception("Cabin work");
+                    Shot("Furnished");
+                    break;
+                case 11:
+                    GuestAction("Outside");
+                    StartValley(saved);
+                    if(town.Sites[0].Cabin!=CabinStyle.Fjord || town.Workers[town.Player].Count(Good.Plank)!=1)
+                        throw new Exception("Cabin recovery");
+                    GuestAction("Enter cabin");
+                    if(panel!=Panel.Room) throw new Exception("Enter from the doorstep");
+                    Advance(.5f);
+                    Shot("Returned");
+                    break;
+                case 12:
+                    GuestAction("Outside");
+                    Advance(.3f);
+                    CheckDock();
+                    Shot("Home");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckPortableHome(int step)
         {
             if(step<=3) return CheckMeadow(step);
