@@ -5,12 +5,73 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        Kit smithChoice;
+
+        static string EquipmentName(Kit item,int tier) => item switch {
+            Kit.Axe => tier<0 ? "Equip an axe" : tier==0 ? "Worn axe" : tier==1 ? "Iron axe" : "Forged axe",
+            Kit.Rod => tier==0 ? "Simple rod" : tier==1 ? "Reinforced rod" : "River master rod",
+            Kit.Spear => tier==0 ? "Wooden spear" : tier==1 ? "Iron spear" : "Hunter spear",
+            Kit.Pack => tier==0 ? "Small pack" : tier==1 ? "Leather pack" : "Expedition pack",
+            _ => tier==0 ? "Travel clothes" : tier==1 ? "Wool cloak" : "Reinforced leather"
+        };
+
+        string SmithButton => town.SmithReady ? "Collect" : "Smith";
+        void ShowSmith() => smithChoice=town.SmithJob!=Kit.None ? town.SmithJob : Kit.Axe;
+
+        void SmithBook(Worker w)
+        {
+            float x=(W-344)/2,y=(H-492)/2;
+            PanelSurface(new Rect(x,y,344,492));
+            Label(x,y+5,344,37,"Travelling smith",23,true,Gold);
+            Label(x,y+43,344,28,$"My pack · {w.Count(Good.Log)} logs · {w.Count(Good.Stone)} stone",16);
+            bool busy=town.SmithJob!=Kit.None;
+            for(int i=1;i<=5;i++)
+            {
+                var item=(Kit)i;
+                int level=town.KitTier(item);
+                string name=EquipmentName(item,level);
+                if(item==Kit.Axe && busy && town.SmithJob==item) name+=" · with smith";
+                if(Button(x+10,y+25+i*48,324,name,smithChoice==item,!busy || item==town.SmithJob,16))
+                    smithChoice=item;
+            }
+            int tier=town.KitTier(smithChoice);
+            string next=EquipmentName(smithChoice,tier+1);
+            string benefit=smithChoice switch {
+                Kit.Axe => tier==0 ? "Fell a tree in one strike" : "Brass grip · Faster cutting",
+                Kit.Rod => "Easier hook timing",
+                Kit.Spear => tier==0 ? "Stronger counterattacks" : "Stronger thrusts and counters",
+                Kit.Pack => $"Carry {4+tier*2} oatcakes",
+                _ => $"Block {(tier+1)*3} damage per cave hit"
+            };
+            bool full=town.SmithJob==Kit.Axe && w.Packed==Town.PackSize;
+            string detail=tier<0 ? "Equip your axe to improve it" : tier==2 ? "Fully upgraded" :
+                next+" · "+benefit;
+            string note=!town.AtSmith ? "Visit camp, hall or the trading post" :
+                busy ? !town.SmithReady ? $"Collect from day {town.SmithDay+1}" :
+                    full ? "Make room in your pack" : "Your order is ready" :
+                tier is 0 or 1 ? (smithChoice==Kit.Axe ? "Leave axe" : "Order today")+$" · Return here day {town.Day+1}" : "";
+            Label(x+10,y+313,324,52,detail,16,true,Gold);
+            Label(x+6,y+366,332,30,note,15,true,Cream);
+            int price=tier+1;
+            string action=busy ? "Collect order" : tier<0 || tier==2 ? "Order" :
+                price==1 ? "Pay 1 log + 1 stone" : "Pay 2 logs + 2 stone";
+            if(Button(x+10,y+398,324,action,true,busy ? town.SmithReady && town.AtSmith && !full :
+                town.CanCommission(smithChoice),16) && (busy ? town.CollectKit() : town.Commission(smithChoice)))
+            {
+                if(!Save()) Notice("Could not save your order");
+                if(busy) ResetPack();
+                return;
+            }
+            if(Button(x+10,y+444,324,"Back to pack",size:16,h:42)) ResetPack();
+        }
+
         bool hallPage, movingSlot, splitSlot, confirmDeposit;
         Good hallGood;
         string packResult;
 
         void ResetPack()
         {
+            smithChoice=Kit.None;
             hallPage=movingSlot=splitSlot=confirmDeposit=false;
             packResult="";
             hallGood=Good.Plank;
@@ -27,6 +88,7 @@ namespace Hills
         void Backpack()
         {
             var w=town.Workers[town.Controlled];
+            if(smithChoice!=Kit.None && town.GuidingHero) { SmithBook(w); return; }
             if(town.SoloJourney)
             {
                 float left=(W-344)/2,packTop=(H-492)/2;
@@ -35,7 +97,8 @@ namespace Hills
                 Label(left+52,packTop,240,54,"Runa’s pack",22,true,Gold);
                 Label(left,packTop+56,344,48,$"Grain {town.CarriedGrain+town.CampGrain}    Fish {town.PersonalFish}    Meals {town.GrilledFish+town.Porridge}",16);
                 PackGrid(w,left+10,packTop+99);
-                if(Button(left+10,packTop+434,324,"Done",true)) Map();
+                if(Button(left+10,packTop+434,158,SmithButton,town.SmithReady)) ShowSmith();
+                if(Button(left+176,packTop+434,158,"Done",true)) Map();
                 return;
             }
             float width=narrow ? 344 : 650;
@@ -45,7 +108,7 @@ namespace Hills
             bool compass=w.Adventurer && town.HasCompass;
             Label(x+50,y,width-100,w.Adventurer ? 29 : 47,w.Name+"’s pack   "+w.Packed+" / "+Town.PackSize,21,true,Gold);
             if(w.Adventurer) Label(x+50,y+27,width-100,21,
-                compass ? "Wooden spear · Sight 12 tiles" : "Wooden spear · Troll cave",14,true,Cream);
+                EquipmentName(Kit.Spear,town.SpearTier)+(compass ? " · Sight 12 tiles" : " · Troll cave"),14,true,Cream);
             if(Button(x+width-49,y+2,44,"×",size:24)) { Map(); return; }
             x+=10;
             y+=52;
@@ -68,7 +131,8 @@ namespace Hills
             if(panel!=Panel.Pack) return;
 
             Rule(x,y+375,width-20);
-            float top=y+381, pitch=(width-14)/3;
+            float top=y+381, pitch=(width-14)/(town.GuidingHero ? 4 : 3);
+            if(town.GuidingHero && Button(x+3*pitch,top,pitch-6,SmithButton,town.SmithReady,true,15)) ShowSmith();
             if(Button(x,top,pitch-6,"Craft",size:16)) Open(Panel.Forge);
             if(Button(x+pitch,top,pitch-6,"Skills",size:16))
             {

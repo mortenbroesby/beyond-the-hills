@@ -16,6 +16,62 @@ static class JourneyChecks
         return t;
     }
 
+    static void SmithOrders()
+    {
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        {
+            foreach(var mayor in new[]{false,true})
+            {
+                var village=Town.InhabitedVillage(9,mode,mayor);
+                Check(village.TakeControl(village.Player),"guide Runa to the smith");
+                var runa=village.Workers[village.Player];
+                runa.X=village.HomeX;
+                runa.Z=village.HomeZ;
+                Check(runa.Add(Good.Log) && runa.Add(Good.Stone) && village.Commission(Kit.Pack) &&
+                    SettlementCheckpoint.Accepts(village,false),"village order with either planner");
+                village.Tick(Town.DaySeconds);
+                Check(village.CollectKit() && village.SnackLimit==4,"collect village bag");
+            }
+            var t=Town.NewJourney(9,mode);
+            Check(!t.AtSmith && t.PitchCamp(0,0),"order by a stop");
+            t.Tick(6);
+            Check(!t.Commission(Kit.Rod),"no materials");
+            foreach(var kit in new[]{Kit.Axe,Kit.Rod,Kit.Spear,Kit.Pack,Kit.Coat})
+            {
+                for(int price=1;price<=2;price++)
+                {
+                    var w=t.Workers[0];
+                    Check(w.Add(Good.Log,price) && w.Add(Good.Stone,price) && t.Commission(kit) &&
+                        !t.Commission(Kit.Coat) && !t.CollectKit() && w.Count(Good.Log)+w.Count(Good.Stone)==0 &&
+                        SettlementCheckpoint.Accepts(t,false),"one job, exact payment "+kit);
+                    t=Restore(t);
+                    Check(t.SleepByFire() && t.SmithReady,"return overnight "+kit);
+                    w=t.Workers[0];
+                    if(kit==Kit.Axe)
+                    {
+                        Check(w.Gear==Gear.None && t.SubmittedAxe.Tool==Gear.Axe,"axe in custody");
+                        var slots=w.Slots;
+                        w.Slots=new PackSlot[Town.PackSize];
+                        Array.Fill(w.Slots,new PackSlot {Good=Good.Stone,Count=1});
+                        Check(!t.CollectKit() && t.SmithReady,"hold finished axe for space");
+                        w.Slots=slots;
+                    }
+                    float x=w.X;
+                    w.X+=7;
+                    Check(!t.CollectKit(),"no remote pickup");
+                    w.X=x;
+                    Check(t.CollectKit() && !t.CollectKit() && t.KitTier(kit)==price &&
+                        SettlementCheckpoint.Accepts(t,false),"receive once "+kit);
+                }
+                Check(!t.CanCommission(kit),"finish at tier three");
+            }
+            Check(t.Workers[0].IronTool && t.Workers[0].Fitted==Fitting.Brass && t.SnackLimit==6 &&
+                t.CatchMargin==Town.ReelMargin+2,"pack, axe and rod effects");
+            t.SmithDay=t.Day+1;
+            Check(!SettlementCheckpoint.Accepts(t,false),"reject orphan order date");
+        }
+    }
+
     static void Homestead()
     {
         foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
@@ -160,6 +216,7 @@ static class JourneyChecks
 
     internal static void Run()
     {
+        SmithOrders();
         TimberCabin();
         Homestead();
         TentStorage();

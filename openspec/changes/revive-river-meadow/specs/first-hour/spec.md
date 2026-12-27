@@ -129,3 +129,20 @@ Runa SHALL be able to keep hens and grow a kitchen garden without inviting villa
 - **WHEN** she restores her journey or later founds a village
 - **THEN** the garden, hens and last harvest persist
 - **AND** a full snack allowance, repeated collection or being away prevents harvesting without consuming produce
+
+### Requirement: Overnight personal orders
+Runa SHALL be able to improve her axe, rod, spear, pack and clothing through three visible levels with a smith independently of village construction.
+
+#### Scenario: Ordering work
+- **WHEN** Runa at camp, hall or trading post confirms an affordable improvement
+- **THEN** only her own materials and any submitted axe leave her pack
+- **AND** no other order or same-day collection succeeds
+
+#### Scenario: Collecting on a later day
+- **WHEN** she returns to a service point on a later day, including after saving or founding
+- **THEN** she can collect the improvement exactly once, with a full pack preserving an outstanding axe
+- **AND** the new tier visibly changes the item and improves its associated action without changing automated village fishing
+
+#### Scenario: Inspecting away from home
+- **WHEN** she opens the order book away from service points
+- **THEN** she can inspect progress and benefits but cannot spend supplies or collect equipment

@@ -101,3 +101,12 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Blue cabin](https://github.com/mortenbroesby/beyond-the-hills/pull/330) merged at 4245cd3f with matching remote tree. Decision 27 remains deliberate. The hens belong to the garden and do not restore ambient wildlife.
 - Full Release simulation passed. JourneyChecks exercise both difficulties, the two-board cost, an unavailable and full harvest, remote refusal, one bake per day, invalid future dates, shelter and founding.
 - ProofMac homestead passed at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-homestead Offer, Garden, Harvest and Breakfast. The joystick sits above the portrait work rows or against the lower-left landscape edge. Moved the brown hen away from foreground firs. Checked both hens and the entrance after rebuilding. Desktop cabin-life passed again. Desktop-generated touch layouts leave actual devices open.
+
+### 6 details
+- [x] 6.1 Commission and collect five equipment lines. Verify costs, overnight custody, effect, maximum level, recovery and both openings.
+- [ ] 6.2 Render tier changes on Runa and her tools. Compare all tiers and check switching roles and reloading.
+
+### 6.1 evidence · 27 December 2026
+- [Homestead](https://github.com/mortenbroesby/beyond-the-hills/pull/331) merged at fd06cb32. Remote tree matched the reviewed head.
+- Decisions 16 and 27. Release tests passed both difficulties and planner choices. JourneyChecks exercise all ten improvements, exact payments, submitted axe and full pack, overnight collection and save validation. TrollCaveChecks verify upgraded counter damage and reduced impacts. Unattended fishers use their existing catch route.
+- ProofMac smith-order passed at 390×844, 844×390 and 1280×720. Under Builds/Hour-{width}-smith-order, Pack, Rod, Waiting, Ready, Iron and Forged exercise two nights and reload. VillagePack, VillageOrder, VillageReturn and VillageRoad cover a bag commission at the hall. Inspected the centred book, lower action group and joystick at the lower-left safe edge. Proof fixtures supply materials and position village Runa. Physical touch and in-world equipment art remain open.

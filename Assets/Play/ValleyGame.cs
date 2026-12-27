@@ -245,7 +245,7 @@ namespace Hills
             }
             if(panel==Panel.Bread) { int reportDay=page; Open(Panel.Goods); page=reportDay; return; }
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
-            if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
+            if(panel==Panel.Pack && (smithChoice!=Kit.None || movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Setup) { Open(Panel.Maps); return; }
             if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
             if(panel==Panel.Map && tool==Tool.Bridge && bridgeForHomes) { Map(); Open(Panel.Growth); return; }

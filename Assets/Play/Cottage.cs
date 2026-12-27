@@ -392,12 +392,12 @@ namespace Hills
             Card(x,y-54,364,55);
             string info=!house.Homestead ? $"Garden & two hens · {boards}/{Town.GardenBoards} boards" :
                 !ready ? "Gather vegetables and eggs tomorrow" :
-                town.Snacks>=2 ? "Oatcake pouch full · Your harvest can wait" :
-                $"Eggs and vegetables · {town.Snacks}/2 oatcakes";
+                town.Snacks>=town.SnackLimit ? "Oatcake pouch full · Your harvest can wait" :
+                $"Eggs and vegetables · {town.Snacks}/{town.SnackLimit} oatcakes";
             Label(x+5,y-50,354,44,info,16,true,Gold);
             if(Button(x+244,y+8,112,"Back",size:16)) gardenPage=false;
             else if(Button(x+8,y+8,230,house.Homestead ? "Bake oatcake" : "Build · 2 boards",true,
-                still && (house.Homestead ? ready && town.Snacks<2 : boards>=Town.GardenBoards),16) &&
+                still && (house.Homestead ? ready && town.Snacks<town.SnackLimit : boards>=Town.GardenBoards),16) &&
                 (house.Homestead ? town.BakeFromGarden(house) : town.StartHomestead(house)))
             {
                 if(!Save()) Notice("Could not save your garden");
