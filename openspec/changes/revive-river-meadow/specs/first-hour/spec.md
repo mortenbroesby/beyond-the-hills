@@ -166,3 +166,16 @@ Chests SHALL be smaller relative to the person beside them and retain the same i
 #### Scenario: Room stick beside the chest controls
 - **WHEN** a resident selects a chest with the action row clear of the lower-left corner
 - **THEN** the joystick sits against that safe edge while narrow screens keep it above the prompt and buttons
+
+### Requirement: Solo rumours and expeditions
+Runa SHALL have access to the trail journal, world discoveries and troll cave without a village.
+
+#### Scenario: Exploring from the first morning
+- **WHEN** a player on foot follows a rumour in a new journey
+- **THEN** she can reach the place within two minutes at normal speed and make a deliberate choice on arrival
+- **AND** walking to the arch leaves combat inactive until she chooses to enter
+
+#### Scenario: A solo expedition
+- **WHEN** Runa enters the cave from the ruins, saves, resumes and is defeated
+- **THEN** she returns with her belongings to the cabin or tent, the fire or her initial meadow as applicable
+- **AND** she can resume the same journey without becoming a settlement

@@ -55,3 +55,8 @@ Keep one original procedural chest. Compare the current 1.35 outdoor and 1.43 va
 
 ### Room control alignment
 The shared chest capture revealed an unsupported joystick in short landscape rooms. Match the cabin rule wherever the room row leaves the lower-left corner clear. Keep the existing height above the centred prompt and action row on narrow screens. Do not shift the base during a drag.
+
+### Early discoveries and solo cave safety
+Use the existing trail cards on either start. Show Explore rumours in the solo journal. Permit inspecting a known landmark directly and let explicit travel approach it. Keep the cabin, stone, cache and ruined arch on the home bank. Give directions relative to the camp or initial meadow when no hall exists. Never start a fight, spend, collect or enter from walking. Preserve the existing choice between the carving’s gifts and the optional vault wager.
+
+Allow the solo cave to resume only when its entrance and the traveller pass the established cave checks. Village defeat returns to the hall. Solo defeat returns to the stop entrance if a shelter exists, the fire if lit or the starting meadow otherwise. Keep belongings. Do not send an invitation. Verify early discovery times. Extend the individual sites, crafts and rewards separately.

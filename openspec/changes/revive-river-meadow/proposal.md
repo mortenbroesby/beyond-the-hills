@@ -33,3 +33,6 @@ Give Runa practical reasons to improve five visible pieces of gear. Make an over
 
 ## Chest scale
 The owner finds chests oversize next to a person, especially outdoors. Make the current single chest smaller and finer indoors, on the trail and at the vault. Defer size classes and inventory changes.
+
+## Wilderness routes
+Runa should be able to follow a lead, enter a cabin and dare the troll cave before starting any settlement. Keep the existing journal, seeded landmarks, rewards and combat. Protect solo saving and return on defeat, including before a camp exists.
