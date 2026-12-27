@@ -13,7 +13,7 @@ static class SupplyShiftChecks
     {
         var t=new Town();
         t.Trees.Clear();
-        var rack=new Site{Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true,Forester=false};
+        var rack=new Site{Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true};
         var mill=new Site{Kind=Kind.Sawmill,X=-4,Z=-1,Complete=true};
         var quarry=new Site{Kind=Kind.Quarry,X=5,Complete=true,StockTarget=2};
         t.Sites.AddRange(new[]{rack,mill,quarry});

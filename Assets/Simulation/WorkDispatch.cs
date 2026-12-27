@@ -57,8 +57,12 @@ namespace Hills
                 if(!directed) supply=FirstBreadProjectNeedingStone();
                 if(supply>0) Assign(supply,scheduler);
             }
+            // Restore a depleted grove before an open-ended quarry job takes the last hand.
+            int renewal=Planning && Trees.Count<3 && FirSeeds>0 ?
+                Sites.FindIndex(s=>s.Kind==Kind.Forester && s.Complete && s.GroveSet && !s.Suspended) : -1;
+            if(renewal>0 && renewal!=Priority) Assign(renewal,relief);
             for (int i = 1; i < Sites.Count; i++)
-                if (i != Priority && i!=supply && (!directed || Sites[i].Complete) &&
+                if (i != Priority && i!=renewal && i!=supply && (!directed || Sites[i].Complete) &&
                     !(needsBread && Sites[i].Complete && Sites[i].Kind==Kind.Bakery))
                 {
                     bool cover=!Sites[i].Complete || (foraging && Sites[i].Kind==Kind.Woodcutter);
@@ -351,7 +355,7 @@ namespace Hills
             {
                 s.Observation=SiteActivity.Trees;
                 s.Status = Trees.Count > 0 ? "Waiting for mature trees" :
-                    s.Forester && !ManagedWoodland && FirSeeds <= 0 ? "Needs fir seeds" : "Needs mature trees";
+                    "Plant a grove at a forester’s lodge";
                 return;
             }
             // Only the last delivery stays to build. Loans leave the stockyard with workers.

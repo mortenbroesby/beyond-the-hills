@@ -1817,7 +1817,8 @@ namespace Hills
                     TakeCharge(false);
                     reduced=false;
                     if(!town.Place(Kind.Woodcutter,-7,4)) throw new Exception("Woodcutter placement");
-                    for(int i=0;i<1200 && town.Trees.Count==3;i++) Advance(.05f);
+                    int standing=town.Trees.Count;
+                    for(int i=0;i<1200 && town.Trees.Count==standing;i++) Advance(.05f);
                     if(!world.transform.Find("Falling fir")) throw new Exception("Woodcutter fall");
                     world.Refresh(0,true);
                     return ProofAction.Hold;

@@ -85,7 +85,7 @@ static class TradeChecks
         var guest=t.InsideAtWork(t.Sites[2]);
         Check(guest!=null && t.InsideAtWork(t.Sites[2],guest)!=null,"Both guests sharing supper");
         Check(t.Available(Good.Bread)==t.SupperCost,"Supper intact");
-        var shed=new Site {Kind=Kind.Woodcutter,X=-5,Z=-5,Complete=true,Forester=false};
+        var shed=new Site {Kind=Kind.Woodcutter,X=-5,Z=-5,Complete=true};
         t.Sites.Add(shed);
         shed.Stores[(int)Good.Log]=3;
         t.Sites[3].SupplyHall=true;

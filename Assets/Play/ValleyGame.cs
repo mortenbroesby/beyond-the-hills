@@ -658,7 +658,7 @@ namespace Hills
                     Study.Practice=>BuildingName(Kind.Fishery)+" unlocked · Find it in Build",
                     Study.Sawing=>BuildingName(Kind.Warehouse)+" unlocked · Find it in Build",
                     Study.Smoking=>"Fish smoking · Ready at the fisher hut",
-                    Study.Nursery=>"Forestry · Lodge unlocked and six firs",
+                    Study.Nursery=>"Forestry · Forester’s lodge unlocked",
                     Study.Metalworking=>"Kiln and blacksmith unlocked · Find them in Build",
                     Study.Handcarts=>"Hauling post unlocked · Two logs per trip",
                     Study.Joinery=>"Carpenter unlocked · Find it in Build",

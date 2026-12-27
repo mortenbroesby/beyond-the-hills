@@ -18,7 +18,7 @@ static class ForestChecks
     static void Appointments()
     {
         var t=new Town();
-        var rack=new Site { Kind=Kind.Woodcutter,Complete=true,X=-7,Z=4,Forester=false };
+        var rack=new Site { Kind=Kind.Woodcutter,Complete=true,X=-7,Z=4 };
         t.Sites.Add(rack);
         rack.Stores[(int)Good.Log]=Site.LogCapacity;
         Check(t.AssignHut(1,0),"Appoint a cutter");
@@ -45,8 +45,8 @@ static class ForestChecks
         change.Sites.Add(new Site {Kind=Kind.Woodcutter,X=5,Complete=true});
         change.Sites.Add(new Site {Kind=Kind.Forester,X=-5,Complete=true});
         change.Tick(.05f);
-        Check(change.Workers.Exists(w=>w.SiteIndex==1 && w.Task==Work.Replant),"Starter shed plants without a marked grove");
-        Check(change.SetGrove(2,-5,-4,true),"Mark a grove during the planting trip");
+        Check(!change.Workers.Exists(w=>w.SiteIndex==1 && w.Task==Work.Replant),"Cutters cannot plant");
+        Check(change.SetGrove(2,-5,-4,true),"Mark a grove for the lodge");
         change.Tick(.05f);
         Check(change.FirSeeds==1 && !change.Workers.Exists(w=>w.SiteIndex==1 && w.Task==Work.Replant),
             "Recheck grove management before spending a seed");
@@ -57,6 +57,14 @@ static class ForestChecks
     public static void Run()
     {
         Appointments();
+        foreach(var mode in new[]{Difficulty.Easy,Difficulty.Normal})
+        {
+            var village=Town.InhabitedVillage(7,mode,appointMayor:true);
+            Check(village.StudyCost(Study.Nursery)==30,"Early Forestry price");
+            while(village.Day<=8) village.Tick(.05f);
+            Check(village.Learned(Study.Nursery) && village.Sites.Exists(s=>s.Kind==Kind.Forester && s.Complete && s.GroveSet)
+                && village.Trees.Exists(t=>t.Birch || t.LodgeFir),$"Mayor renews {mode} woodland");
+        }
         foreach(bool birch in new[]{true,false})
         {
             var t=new Town { FirSeeds=1 };

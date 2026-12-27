@@ -36,7 +36,7 @@ namespace Hills
                     site.MayorField=true;
                     if(FoundedVillage) ReserveGrain(site);
                 }
-                if(FoundedVillage && order.Project==Kind.Forager) site.MayorField=true;
+                if(order.Project is Kind.Forager or Kind.Forester) site.MayorField=true;
                 // Staff the first homes and bread chain while the camp has few beds.
                 if(order.Project==Kind.Sawmill || (!FoundedVillage && Beds<=2)) SetCrew(Sites.Count-1,3);
                 changes.FirstProject ??= order.Project;
@@ -75,12 +75,20 @@ namespace Hills
             bool delegated=FoundedVillage && SquareOpen;
             int demand=!delegated && CanExpand ? Math.Max(Villagers,BedGoal) : Villagers;
             var choice=planner.Choose(Sites,Beds,demand,Day,delayed);
-            if(FoundedVillage && !Sites.Exists(s=>s.Suspended || !s.Complete) &&
+            if(!Sites.Exists(s=>s.Suspended || !s.Complete) &&
                 choice.Project!=Kind.Woodcutter && choice.Project!=Kind.Sawmill)
             {
                 bool AvailableYard(Kind kind) => RebuildAfter[(int)kind]<=VillageTime &&
                     Unlocked(kind) && !Sites.Exists(s=>s.Kind==kind);
-                if(delegated && CanExpand && Beds<=Villagers && RebuildAfter[(int)Kind.Cottage]<=VillageTime)
+                bool forestry=(delegated || (!FoundedVillage && Beds>0 && Sites.Exists(s=>s.Kind==Kind.Bakery))) && Sites.Exists(s=>s.Kind==Kind.Sawmill);
+                if(forestry && !ManualLearning && !Learned(Study.Nursery) && AvailableYard(Kind.School))
+                    choice=planner.Propose(Kind.School,"Learn forestry");
+                else if(forestry && AvailableYard(Kind.Forester))
+                    choice=planner.Propose(Kind.Forester,"Renew the woodland");
+                else if(forestry && !ManualLearning && !Learned(Study.Nursery) && SchoolIndex>=0 &&
+                    SparePlanks<new BuildingCost(Kind.Longhouse).Planks+new BuildingCost(Kind.Forester).Planks)
+                    return (Kind.Forester,-1,0,0,false,"Saving a plank for the forester");
+                else if(delegated && CanExpand && Beds<=Villagers && RebuildAfter[(int)Kind.Cottage]<=VillageTime)
                 {
                     foreach(var home in new[]{Kind.Longhouse,Kind.FamilyCottage})
                     {
@@ -93,7 +101,7 @@ namespace Hills
                     }
                     choice=planner.Propose(Kind.Cottage,"Room for neighbours");
                 }
-                else if(AvailableYard(Kind.Forager) && SettlementPolicy.NeedsForager(Adults,SquareOpen,FullSuppers()))
+                else if(FoundedVillage && AvailableYard(Kind.Forager) && SettlementPolicy.NeedsForager(Adults,SquareOpen,FullSuppers()))
                     choice=planner.Propose(Kind.Forager,"Berries for supper");
                 else if(delegated && Adults>=6 && choice.Project==Kind.Hall)
                 {

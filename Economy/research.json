@@ -20,9 +20,9 @@
     "benefit": "2 fish + 1 log make 3 supper portions."
   },
   "Nursery": {
-    "points": 80, "unlocks": ["Forester"],
+    "points": 30, "unlocks": ["Forester"],
     "name": "Forestry", "caption": "Forestry", "discipline": "Forestry",
-    "benefit": "Plant groves and grow 6 woodcutter firs."
+    "benefit": "Unlock a lodge to replant your groves."
   },
   "Handcarts": {
     "points": 80, "unlocks": ["HaulingPost"],

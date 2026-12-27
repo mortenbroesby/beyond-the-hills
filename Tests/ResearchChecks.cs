@@ -44,7 +44,7 @@ static class ResearchChecks
         Check(village.KnowledgePoints==40 && !village.Learned(Study.Practice),"Respect manual saving");
         village.ManualLearning=false;
         village.PlanningTicks=village.PlanningInterval;
-        Check(village.Tick(.05f).LearnedStudy==Study.Practice && village.KnowledgePoints==0 &&
+        Check(village.Tick(.05f).LearnedStudy==Study.Nursery && village.KnowledgePoints==10 &&
             !village.Learned(Study.TimberFraming),"Mayor spends only for delegated plans");
 
         var town=new Town();

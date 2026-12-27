@@ -276,7 +276,6 @@ namespace Hills
                     if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-7,-1))
                         throw new Exception("Cart placement");
                     town.Sites[1].Complete=town.Sites[2].Complete=true;
-                    town.Sites[1].Forester=false;
                     town.Sites[1].Stores[(int)Good.Log]=4;
                     for(int i=0;i<600 && !town.Workers.Exists(w=>w.CartLog);i++) town.Tick(.05f);
                     town.Tick(.8f);

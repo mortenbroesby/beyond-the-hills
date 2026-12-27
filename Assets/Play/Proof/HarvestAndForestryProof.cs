@@ -6,6 +6,8 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        int startingFirs;
+
         ProofAction CheckHarvestAndForestry()
         {
             switch(frame)
@@ -56,6 +58,7 @@ namespace Hills
                     break;
                 case 151:
                     StartSettlementProof();
+                    startingFirs=town.Trees.Count;
                     TakeCharge(false);
                     SelectWorker(0);
                     PlayAs();
@@ -92,17 +95,17 @@ namespace Hills
                     Advance(12);
                     world.VerifyTimber(Good.None,town.Controlled);
                     Debug.Log("VALLEY solid plank restore, log pickup and handoff");
-                    if(town.Trees.Count!=2 || town.Available(Good.Log)!=1 || town.FirSeeds!=5) throw new Exception("log delivery");
+                    if(town.Trees.Count!=startingFirs-1 || town.Available(Good.Log)!=1 || town.FirSeeds!=5) throw new Exception("log delivery");
                     world.VerifyGrove();
                     Choose(PlotKind.Sapling);
                     Pick(world.View.WorldToScreenPoint(world.Ground(-3,3)));
                     ConfirmSpot();
                     Advance(10);
-                    if(town.Trees.Count!=3 || town.Trees[2].Ripe || town.FirSeeds!=4) throw new Exception("replant");
+                    if(town.Trees.Count!=startingFirs || town.Trees[startingFirs-1].Ripe || town.FirSeeds!=4) throw new Exception("replant");
                     world.VerifyGrove();
                     break;
                 case 160:
-                    if(!town.Trees[2].Ripe) throw new Exception("regrowth");
+                    if(!town.Trees[startingFirs-1].Ripe) throw new Exception("regrowth");
                     Debug.Log("VALLEY gathered, restored mid-chop, delivered log and regrew fir");
                     break;
                 case 161: Open(Panel.Goods); Shot("Seeds"); break;

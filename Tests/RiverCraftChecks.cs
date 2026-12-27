@@ -211,7 +211,8 @@ static class RiverCraftChecks
         t.TakeCharge();
         Check(t.HallReady && t.Beds==8 && t.Bridges.Count==0,"Ordinary opening");
         var home=Copy(t);
-        Check(SimulationClock.NormalSeconds(t.RemainingStudy(Study.Rivercraft))==48,"Direct cost");
+        Check(t.StudyCost(Study.Rivercraft)==80 && t.RemainingStudy(Study.Rivercraft)==Math.Max(0,800-t.KnowledgeTicks),
+            "River crafts deducts points already banked by the mayor");
         int stock=t.Available(Good.Plank),row=t.SuggestBridge();
         Check(t.Available(Good.Plank)==stock && t.BridgeBuilder==null,"Preview spends nothing");
         if(map==Valley.Meadow) Check(row!=t.CrossingZ && t.BridgeIssue(row)==null,"Suggest an open row");

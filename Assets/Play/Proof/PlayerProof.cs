@@ -801,7 +801,7 @@ namespace Hills
                 chosenValley=Valley.Meadow;
                 BeginVillageProof();
                 town.Trees.Clear();
-                town.RegisterSite(new Site{Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true,Forester=false});
+                town.RegisterSite(new Site{Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true});
                 town.RegisterSite(new Site{Kind=Kind.Sawmill,X=-4,Z=-1,Complete=true});
                 town.RegisterSite(new Site{Kind=Kind.Quarry,X=5,Complete=true,StockTarget=2});
                 town.RegisterSite(new Site{Kind=Kind.Kiln,Z=-5,Complete=true});
@@ -2495,13 +2495,13 @@ namespace Hills
                     Advance(.05f);
                     return;
                 }
-                if(scenario==null && frame==157 && town.Trees.Count==3)
+                if(scenario==null && frame==157 && town.Trees.Count==startingFirs)
                 {
                     if(++firFrame>240) throw new Exception("Fir cut timeout");
                     Advance(.05f);
                     world.Focus(-3,3);
                     zoom=world.Size=2.35f;
-                    if(town.Trees.Count==3 && world.transform.Find("Falling fir")) throw new Exception("Early fall");
+                    if(town.Trees.Count==startingFirs && world.transform.Find("Falling fir")) throw new Exception("Early fall");
                     if(Environment.GetEnvironmentVariable("VALLEY_FIR_FRAMES")=="1") Shot($"FirCut{firFrame:D2}");
                     return;
                 }
@@ -2529,7 +2529,7 @@ namespace Hills
                     if(firStage>0) Advance(15);
                     world.Focus(-3,3);
                     zoom=world.Size=2.35f;
-                    world.VerifyGrove(town.Trees[2],firStage);
+                    world.VerifyGrove(town.Trees[startingFirs-1],firStage);
                     Shot("FirGrowth"+firStage++);
                     return;
                 }

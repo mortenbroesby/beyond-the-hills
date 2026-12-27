@@ -44,6 +44,7 @@ namespace Hills
         {
             if(!CanSetGrove(index,x,z)) return false;
             var lodge=Sites[index];
+            lodge.MayorField=false;
             lodge.GroveSet=true;
             lodge.GroveX=x;
             lodge.GroveZ=z;
@@ -61,15 +62,26 @@ namespace Hills
             return true;
         }
 
-        public bool ManagedWoodland => Sites.Exists(s=>s.Kind==Kind.Forester && s.Complete && !s.Suspended && s.GroveSet);
+        bool CanReplant(Site s,int x,int z) => s.Kind==Kind.Forester && !s.Suspended && s.Complete &&
+            InGrove(s,x,z) && FirSeeds>0 && !AcrossRiver(x,z) && GardenGround(x,z) && !PlotIn(StepArea(x,z));
 
-        bool CanReplant(Site s,int x,int z)
+        void PlanGrove()
         {
-            if(FirSeeds<=0 || AcrossRiver(x,z) || !GardenGround(x,z) || PlotIn(StepArea(x,z))) return false;
-            if(s.Kind==Kind.Forester) return InGrove(s,x,z);
-            if(!s.Forester || ManagedWoodland || Trees.Count>=GroveTarget) return false;
-            foreach(var other in Sites) if(InGrove(other,x,z)) return false;
-            return true;
+            int index=Sites.FindIndex(s=>s.Kind==Kind.Forester && s.Complete && !s.Suspended && s.MayorField && !s.GroveSet);
+            if(index<0) return;
+            var lodge=Sites[index];
+            int best=0,bx=0,bz=0;
+            for(int x=lodge.X-7;x<=lodge.X+7;x++)
+            for(int z=lodge.Z-7;z<=lodge.Z+7;z++)
+            {
+                if(!CanSetGrove(index,x,z)) continue;
+                int score=-Math.Abs(lodge.X-x)-Math.Abs(lodge.Z-z);
+                for(int i=x-1;i<=x+1;i++)
+                for(int j=z-1;j<=z+1;j++)
+                    if(GardenGround(i,j) && !PlotIn(StepArea(i,j))) score+=20;
+                if(score>best) { best=score; bx=x; bz=z; }
+            }
+            if(best>0) SetGrove(index,bx,bz,Trees.Count==0);
         }
 
         void StaffGrove(Site s,int index,Worker free)
