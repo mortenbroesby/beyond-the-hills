@@ -74,9 +74,9 @@ namespace Hills
 
         float MixDanger(float dt,TrollCave cave)
         {
-            bool danger=cave?.Danger==true;
-            // Fade between rooms, but never carry combat music out of the dungeon.
-            if(cave?.Active!=true) dangerBlend=0;
+            // The score belongs to the expedition. Health still follows nearby threats.
+            bool danger=cave?.Active==true;
+            if(!danger) dangerBlend=0;
             if(danger && !dangerTheme)
             {
                 dangerTheme=MusicVoice();

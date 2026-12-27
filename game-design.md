@@ -166,6 +166,8 @@ You should be able to leave a safe trip to the hero while you sort out a shortag
 
 Encounters unfold on the same terrain as the village. Units defend themselves. Pause to inspect threats, reposition the party, pick targets or issue ability orders. Resume to see those orders play out.
 
+**27 December 2026 · Expedition cues (04, 08, 26, 27).** The owner chose Frostwatch from cave entry through exploration and fights. This replaces the earlier threat-only music rule. Enemy sounds and the health display still signal immediate danger. Runa extends the spear from her grip at the same scale throughout the attack.
+
 **21 December 2026 · Cave defence (04, 08, 27).** The owner found repeated thrusts too simple and asked for distinct monster sounds, different survival tactics and a return to base. [Monster counterplay](openspec/changes/deepen-cave-counterplay/tasks.md) pairs each call with a visible warning. Strike heavy enemies during recovery and avoid lingering venom. The original exit preserved the exploration position. Keep that for retreat, but return Runa to the supply camp or completed hall after defeat with gear and coins intact on every difficulty. The unclaimed vault wager still applies.
 
 **21 December 2026 · Map entry (04, 27).** The owner requested [direct dungeon access](openspec/changes/enter-dungeon-from-map/design.md). The Adventure map offers immediate entry with available Runa. On retreat, return her to the same outdoor position in Village. Leave active journeys, fog and the ruins choice untouched. The arch remains open for players exploring on foot.
@@ -489,6 +491,8 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 <a id="decision-27"></a>
 
 ### 27 · How do I know what is happening without opening a panel?
+
+**Travel amendment · 27 December 2026.** The owner chose a [passive activity strip](openspec/changes/anchor-trail-feedback/tasks.md) attached to the pack toolbar. Keep commands separate and clear the message when the task ends.
 
 **Fishing amendment · 27 December 2026.** The owner wants to [join an automatic cast](openspec/changes/join-automatic-fishing/tasks.md) while playing as Runa. Following her from Village lets the same fishing trip continue. Only Runa view offers the timing game. Landing a pull saves time without changing the order, catch or delivery. Cradle the fish close to her body on the walk home.
 

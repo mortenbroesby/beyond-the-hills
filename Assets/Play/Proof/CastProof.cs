@@ -7,6 +7,13 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
+        internal void CheckSpearGrip()
+        {
+            var wrist=ResidentRig.SampleArm(caveRig.Skin.vertices,.58f);
+            if(Vector3.Distance(wrist,caveSpear.localPosition)>.04f)
+                throw new Exception($"Spear slipped from palm {wrist} to {caveSpear.localPosition}");
+        }
+
         // Compare inventory silhouettes in profile at one orthographic scale.
         internal void CheckEquipment(string folder)
         {
@@ -33,10 +40,12 @@ namespace Hills
                 body.transform.localRotation=Quaternion.Euler(0,97,0);
                 rig.Pose(0,0,Good.None,0);
                 float height=rig.Skin.bounds.size.y;
-                void Show(Mesh mesh,float min,float max)
+                void Show(Mesh mesh,float min,float max,string view=null,float thrust=0,float guard=0,float stride=0)
                 {
                     bool fishing=mesh==rod;
-                    rig.Pose(0,0,fishing ? Good.Log : Good.None,fishing ? 0 : .56f,0,fishing ? 0 : 1,
+                    if(mesh==spear)
+                        rig.Pose(stride,stride==0 ? 0 : 1,Good.None,thrust,lift:guard,hold:ResidentRig.Hold.Spear);
+                    else rig.Pose(0,0,fishing ? Good.Log : Good.None,fishing ? 0 : .56f,0,fishing ? 0 : 1,
                         hold:fishing ? ResidentRig.Hold.Rod : ResidentRig.Hold.Ordinary);
                     var pose=rig.Skin.vertices;
                     foreach(int side in new[]{-1,1})
@@ -45,8 +54,8 @@ namespace Hills
                         float reach=Vector3.Distance(wrist,ResidentRig.SampleArm(pose,side*.81f))/height;
                         if(reach>.115f) throw new Exception($"{mesh.name} stretched hand {side}: {reach}");
                         if(fishing && side<0 && wrist.z>.12f) throw new Exception("Free hand reaching for cargo");
-                        if(fishing && side>0 && Vector3.Distance(wrist,rig.ToolGrip)>.035f)
-                            throw new Exception("Lost fishing grip");
+                        if((fishing || mesh==spear) && side>0 && Vector3.Distance(wrist,rig.ToolGrip)>.035f)
+                            throw new Exception("Lost grip "+mesh.name);
                     }
                     var size=mesh.bounds.size;
                     float ratio=Mathf.Max(size.y,size.z)/height;
@@ -54,12 +63,12 @@ namespace Hills
                     if(ratio<min || ratio>max) throw new Exception("Equipment size "+mesh.name);
                     held.GetComponent<MeshFilter>().sharedMesh=mesh;
                     held.transform.localPosition=body.transform.TransformPoint(fishing ? rig.Grip : rig.ToolGrip);
-                    held.transform.localRotation=body.transform.rotation*(fishing || mesh==spear ?
+                    held.transform.localRotation=body.transform.rotation*(mesh==spear ? rig.LoadRotation : fishing ?
                         Quaternion.identity : Quaternion.Euler(34,0,0));
                     camera.Render();
                     RenderTexture.active=target;
                     pixels.ReadPixels(new Rect(0,0,720,520),0,0);
-                    File.WriteAllBytes(Path.Combine(folder,mesh.name+".png"),pixels.EncodeToPNG());
+                    File.WriteAllBytes(Path.Combine(folder,(view ?? mesh.name)+".png"),pixels.EncodeToPNG());
                 }
                 Show(flintPick,.25f,.37f);
                 Show(pickaxe,.37f,.55f);
@@ -69,6 +78,14 @@ namespace Hills
                 Show(sickle,.2f,.34f);
                 Show(rod,1,1.6f);
                 Show(spear,1.3f,1.9f);
+                float ready=rig.ToolGrip.z;
+                Show(spear,1.3f,1.9f,"Stride",stride:.25f);
+                Show(spear,1.3f,1.9f,"Guard",guard:1);
+                Show(spear,1.3f,1.9f,"Extend",thrust:.5f);
+                Show(spear,1.3f,1.9f,"Point",thrust:1);
+                if(rig.ToolGrip.z<ready+.15f) throw new Exception("Spear hand did not extend");
+                Show(spear,1.3f,1.9f,"Recover");
+                if(Mathf.Abs(rig.ToolGrip.z-ready)>.001f) throw new Exception("Lost ready pose");
             }
             finally
             {

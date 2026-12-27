@@ -14,7 +14,7 @@ namespace Hills
         readonly Vector3[] rest;
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Builder, Trout, Cart, Timber, Feed, Flint, Rod }
+        internal enum Hold { Ordinary, Builder, Trout, Cart, Timber, Feed, Flint, Rod, Spear }
         internal Quaternion LoadRotation {get; private set;}
         (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed)? previous;
         internal Vector3 Belt {get; private set;}
@@ -94,6 +94,7 @@ namespace Hills
             bool cradle=hold is Hold.Trout or Hold.Timber;
             bool trout=hold==Hold.Trout && traveller!=null;
             bool flint=hold==Hold.Flint;
+            bool spear=hold==Hold.Spear;
             float brace=building ? lift : flint ? .52f*lift : 0;
             float settle=cradle ? weight*Sin(4*PI*cycle-1.6f) : 0;
             // Drop the hips over planted boots, then fold towards the bed.
@@ -153,7 +154,19 @@ namespace Hills
                 if(flint && side==0)
                     hand=Vector3.Lerp(hand,new Vector3(-.2f,.52f-.09f*strike,.19f-.12f*strike),lift);
                 if(building && side==0) hand=Vector3.Lerp(hand,new Vector3(-.14f,.458f,.365f),brace);
-                if(side==1)
+                if(spear && side==1)
+                {
+                    // Keep the butt outside the hip. Extend from a bent elbow and
+                    // let the shoulder carry the last part of the lunge.
+                    var ready=new Vector3(.067f,-.163f,.114f);
+                    var point=new Vector3(.042f,-.063f,.258f);
+                    var block=new Vector3(.037f,-.073f,.192f);
+                    hand=shoulder+Vector3.Lerp(Vector3.Lerp(ready,point,strike),block,lift);
+                    ToolGrip=hand*stature;
+                    LoadRotation=Quaternion.Slerp(Quaternion.Euler(Lerp(-25,-3,strike),-6,0),
+                        Quaternion.Euler(-28,-83,0),lift);
+                }
+                else if(side==1)
                 {
                     var raised=shoulder+new Vector3(.085f,.21f,.197f);
                     var impact=shoulder+new Vector3(.042f,-.21f,.311f);
@@ -175,11 +188,11 @@ namespace Hills
                     ToolGrip=hand*stature;
                 }
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
-                if(cradle || building || flint || hold is Hold.Cart or Hold.Feed)
+                if(cradle || building || flint || (spear && side==1) || hold is Hold.Cart or Hold.Feed)
                 {
                     var span=hand-shoulder;
                     var pole=Vector3.ProjectOnPlane(new Vector3(s*.63f,-1,-.72f),span).normalized;
-                    if(trout)
+                    if(trout || spear)
                     {
                         // Runa's upper arm and wrist are shorter than the common load rig.
                         const float upper=.125f, lower=.15f;

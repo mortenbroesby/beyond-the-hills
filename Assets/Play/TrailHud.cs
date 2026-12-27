@@ -337,7 +337,6 @@ namespace Hills
             if(ActionMenu) { TrailActions(); return; }
             if(trailPage!=TrailPage.Walk) { TrailCard(left); return; }
             bool inspecting=ResourceActions();
-            if(WalkingMode) WalkControls();
             if(inspecting) return;
             if(town.PersonalCast) { FishingCard(); return; }
             bool busy=!JourneyDockVisible;
@@ -357,7 +356,6 @@ namespace Hills
                 else ConfirmStop(left,y,spot);
                 return;
             }
-            QuickBar();
             y-=76;
             float dock=Max(140,W-310),span=W-10-dock;
             string status=town.HasTarget ? town.Workers[town.Controlled].Status :
@@ -370,9 +368,12 @@ namespace Hills
                 town.HasStop ? "Walk to camp" : town.Timber==0 ? "Cut fir" : null;
             string hint=CareHint;
             if(!string.IsNullOrEmpty(hint)) status=hint;
+            bool travelling=town.HasTarget && string.IsNullOrEmpty(hint);
+            QuickBar(travelling ? status : null);
+            y-=activityHeight;
             if(primary==null)
             {
-                if(status!="")
+                if(!travelling && status!="")
                 {
                     HudPanel(dock,y+8,span,54);
                     Label(dock+1,y+8,span-2,54,status,15,true,Gold);
@@ -381,7 +382,7 @@ namespace Hills
             }
             string place=town.AtFire ? town.TemporaryFire ? "Campfire" : "Shelter" :
                 town.AtInn ? "Inn" : town.AtPost ? "Trading post" : town.HasStop ? "Camp" : "Timber";
-            if(!string.IsNullOrEmpty(hint) || town.HasTarget)
+            if(!string.IsNullOrEmpty(hint))
             {
                 HudPanel(dock,y-48,span,48);
                 Label(dock+4,y-48,span-8,48,status,15,true,Gold);

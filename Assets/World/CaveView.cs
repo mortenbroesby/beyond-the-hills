@@ -228,7 +228,7 @@ namespace Hills
             var facing=enemy!=null && (motion.sqrMagnitude<.000001f || c.Thrust>0 || c.Guard>0) ?
                 new Vector3(enemy.X,0,enemy.Z)-hero : motion;
             for(int i=0;i<oreSites.Length;i++) oreSites[i].gameObject.SetActive((c.MinedMask&(1<<i))==0);
-            float thrust=reduced ? 0 : Sin(c.Thrust*PI/9);
+            float thrust=reduced || c.Thrust==0 ? 0 : Sin((c.Thrust-(float)town.Fraction)*PI/9);
             bool mining=c.ExtractionTicks>0;
             if(mining)
             {
@@ -244,13 +244,19 @@ namespace Hills
             caveHero.localPosition=hero;
             caveStride=Repeat(caveStride+WalkCycle(motion.magnitude,dt,false),1);
             caveWeight=MoveTowards(caveWeight,motion.sqrMagnitude>.000001f ? 1 : 0,dt*10);
-            caveRig.Pose(caveStride,reduced ? 0 : caveWeight,Good.None,thrust,0,.4f+.6f*thrust);
-            cavePick.localPosition=caveRig.ToolGrip;
-            cavePick.localRotation=Quaternion.Euler(82*thrust-19,0,0);
-            caveSpear.localPosition=caveRig.ToolGrip;
-            caveSpear.localRotation=c.Guard>0 ? Quaternion.Euler(-28,-83,0) :
-                Quaternion.Euler(Lerp(-25,-3,thrust),-5,0);
-            caveSpear.localPosition+=caveSpear.localRotation*Vector3.forward*(thrust*.32f);
+            float walk=reduced ? 0 : caveWeight;
+            if(mining)
+            {
+                caveRig.Pose(caveStride,walk,Good.None,thrust,0,.4f+.6f*thrust);
+                cavePick.localPosition=caveRig.ToolGrip;
+                cavePick.localRotation=Quaternion.Euler(82*thrust-19,0,0);
+            }
+            else
+            {
+                caveRig.Pose(caveStride,walk,Good.None,thrust,lift:c.Guard>0 ? 1 : 0,hold:ResidentRig.Hold.Spear);
+                caveSpear.localPosition=caveRig.ToolGrip;
+                caveSpear.localRotation=caveRig.LoadRotation;
+            }
             for(int i=0;i<sentinels.Length;i++)
             {
                 var model=sentinels[i];
