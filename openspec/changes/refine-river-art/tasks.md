@@ -1,0 +1,4 @@
+- [ ] 1. Create and import original species and water art.
+- [ ] 2. Replace the geometric rendering and preserve gameplay and layout.
+- [ ] 3. Check species crops and packaged fishing journeys.
+- [ ] 4. Owner visual acceptance.
