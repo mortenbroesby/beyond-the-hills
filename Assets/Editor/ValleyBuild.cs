@@ -1,7 +1,7 @@
 using System;
 using System.IO;
-using UnityEditor;
 using System.Linq;
+using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEditor.Build.Profile;
 using UnityEngine;
@@ -29,6 +29,7 @@ public sealed class ValleyImport : AssetPostprocessor
 public static class ValleyBuild
 {
     const string Scene = "Assets/Valley.unity";
+
     [MenuItem("Valley/Build Mac")]
     public static void Mac() => Build("Mac", "Builds/Mac/Beyond the Hills.app");
 
