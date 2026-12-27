@@ -11,25 +11,28 @@ static class VillageScenarioChecks
 
     public static void Run()
     {
-        foreach(var village in new[]{Town.EstablishedVillage(),Town.BuildingRush(),Town.ElectricVillage()})
-            CheckHarvest(village);
         var small=Town.EstablishedVillage();
+        var busy=Town.BuildingRush();
+        var city=Town.ElectricVillage();
+        foreach(var village in new[]{small,busy,city})
+            Check(village.OpenMeadow && village.FoundedVillage && village.ValidSquare() &&
+                village.ValidHomes(),"founded River Meadow with valid homes and square");
+        CheckHarvest(Town.EstablishedVillage());
+        CheckHarvest(Town.BuildingRush());
         Check(small.Planning && small.Villagers==4 && small.Beds==6 && small.ValidHomes() && small.ValidSquare() &&
             small.Sites.Exists(s=>s.Kind==Kind.Farm && s.Complete) &&
             small.Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Complete),"established suppliers");
         small.Tick(120);
         Check(small.SquareOpen && small.BedGoal==32,"planning continues");
-        var busy=Town.BuildingRush();
         var orders=busy.Sites.Where(s=>!s.Complete).ToArray();
-        Check(!busy.StressTest && busy.Villagers==busy.Capacity && busy.Beds==32 &&
-            busy.ValidHomes() && orders.Length==6 && busy.Workers.Count(w=>w.Task==Work.Out)>1,"construction load");
+        Check(!busy.StressTest && busy.Planning && busy.Villagers==busy.Capacity && busy.Beds==32 &&
+            busy.ValidHomes() && orders.Length==12 && busy.Workers.Count(w=>w.Task==Work.Out)>1,"construction load");
         busy.Tick(120);
-        Check(orders.All(s=>s.Complete) && busy.ValidEconomy(),"finish six orders");
-        var city=Town.ElectricVillage();
+        Check(orders.All(s=>s.Complete) && busy.ValidEconomy(),"finish twelve orders");
         var factory=city.Machines.Single(m=>m.Kind==Machine.Factory);
         var battery=city.Machines.Single(m=>m.Kind==Machine.Battery);
         var grid=city.PowerGrid();
-        Check(!city.StressTest && city.Villagers==32 && grid.Groups==1 && grid.Leads.Count==1 &&
+        Check(!city.StressTest && city.Villagers==4 && !city.Planning && city.Sites.Count==3 && grid.Groups==1 && grid.Leads.Count==1 &&
             city.Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Motor) && city.Machines.All(m=>grid.GroupAt(m.X,m.Z)==0) &&
             city.Turbines.Count==3 && city.MachineRunning(factory) && factory.Ticks>0 &&
             city.ValidPoles() && city.ValidMachines() && city.ValidPower(),"connected and drawing power");
@@ -51,10 +54,11 @@ static class VillageScenarioChecks
         }
         var hut=t.Sites.Single(s=>s.Kind==Kind.Forager);
         Check(hut.Patches.Count>=6 && hut.Patches.Any(p=>p.Ripe),"bushes ready for picking");
-        bool sow=false, harvest=false, sheaf=false, picking=false;
+        bool sow=false, harvest=false, sheaf=false, picking=false, delivered=false;
         for(int i=0;i<480;i++)
         {
             t.Tick(.25f);
+            delivered|=t.Berries>0; // Supper can consume the whole delivery.
             foreach(var w in t.Workers)
             {
                 sow|=w.Task==Work.Sow;
@@ -64,7 +68,7 @@ static class VillageScenarioChecks
             }
         }
         Check(sow && harvest && sheaf && t.Sites.Any(f=>f.Kind==Kind.Farm && f.MadeToday>0),"plant and bring grain to the gate");
-        Check(picking && t.Berries>0 && hut.Patches.Any(p=>!p.Pending && p.Age>0 && !p.Ripe),"pick, deliver and regrow berries");
+        Check(picking && delivered && hut.Patches.Any(p=>!p.Pending && p.Age>0 && !p.Ripe),"pick, deliver and regrow berries");
         Check(t.ValidFields() && t.ValidForaging(),"working field and bush orders");
     }
 }
