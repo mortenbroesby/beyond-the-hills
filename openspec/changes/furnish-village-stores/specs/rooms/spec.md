@@ -1,8 +1,8 @@
 ## ADDED Requirements
 ### Requirement: Furnished buildings
 The village SHALL provide starter furnishings only on completion.
-#### Scenario: Housing and workshops
-- **WHEN** a cottage, woodcutter or sawmill opens
+#### Scenario: Housing
+- **WHEN** a cottage opens
 - **THEN** a private chest is available and the cottage has two usable beds
 #### Scenario: Storage
 - **WHEN** a hall or warehouse opens or a game starts with the hall built

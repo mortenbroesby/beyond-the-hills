@@ -1,3 +1,5 @@
+> Historical only. The [permanent homes amendment](../../../../game-design.md) retired this order on 26 December 2026. See the original [delivery scenarios](specs/living-village/spec.md).
+
 ## Why
 Make room for larger households on settled land.
 ## What Changes

@@ -13,7 +13,7 @@ Each room SHALL have a walkable floor appropriate to the corresponding building 
 - **THEN** usable beds, storage contents and access persist and invalid off-floor layouts are rejected
 
 ### Requirement: Recognisable interiors
-Every finished village building and both visitable landmarks SHALL have purpose-specific fittings and coordinated materials.
+Every finished village building with a room and both visitable landmarks SHALL have purpose-specific fittings and coordinated materials.
 #### Scenario: Compare workplaces
 - **WHEN** a player visits a bakery, school, smithy or other workshop
 - **THEN** the visible tools and surfaces identify its trade independently of the heading without granting inventory or blocking interactions
@@ -22,7 +22,7 @@ Every finished village building and both visitable landmarks SHALL have purpose-
 - **THEN** the near walls and attached fittings cut away together, the floor remains framed and the outer void stays black
 
 ### Requirement: Permanent work areas
-Each workplace SHALL reserve a permanent, recognisable working area on the floor, separate from player furnishings.
+Each indoor workplace SHALL reserve a permanent, recognisable working area on the floor, separate from player furnishings.
 #### Scenario: Arrange around equipment
 - **WHEN** Runa walks or previews a chest across a fixed workstation
 - **THEN** occupied cells are visibly marked during placement, movement routes around them, and overlapping placements and saves are rejected
