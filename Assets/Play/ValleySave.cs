@@ -46,7 +46,7 @@ namespace Hills
                     t.Steward < -1 || t.Steward>=t.Workers.Count || (t.Independent && t.Controlled<0) || t.GardenSeeds<0 || t.GardenSeeds>t.GrainSeeds ||
                     t.PlanningReview<0 || t.PlanningReview==int.MaxValue || t.PlanningTicks<0 || t.PlanningTicks>=t.PlanningInterval ||
                     t.Priority < 0 || (!t.SeekingHome && t.Priority>=t.Sites.Count)) return null;
-                if(!t.ValidReel() || !t.ValidOpening() || (t.SoloJourney && save.Overview) || !Enum.IsDefined(typeof(Difficulty),t.Mode) ||
+                if(!t.ValidHelp() || !t.ValidReel() || !t.ValidOpening() || (t.SoloJourney && save.Overview) || !Enum.IsDefined(typeof(Difficulty),t.Mode) ||
                     (t.Mode==Difficulty.Hard && t.PackedSupper) ||
                     (!t.HallReady && ((!t.SeekingHome && t.Sites.Count!=1) || t.Bridges.Count!=0 || t.BridgeBuilder!=null)) ||
                     (!t.OpenMeadow && t.Mode==Difficulty.Easy && (!t.HallReady || !t.Bridges.Contains(t.CrossingZ)))) return null;
@@ -114,7 +114,7 @@ namespace Hills
                     if(!Enum.IsDefined(typeof(Work),w.Task) || w.FishingSkill<0 || w.FishingSkill>Worker.Trained ||
                         (w.Catch && (w.Task!=Work.Back || w.Cargo!=Good.None)) ||
                         (w.Task==Work.Fishing && (w.Timer<=0 || w.Timer>160 || w.Cargo!=Good.None || !t.FishingSpot(w.PickupX,w.PickupZ) ||
-                            (w.SiteIndex==-1 ? t.Controlled<0 || t.Workers[t.Controlled]!=w :
+                            (w.SiteIndex==-1 ? (t.HelpingVillage ? t.Workers[t.Player]!=w : t.Controlled<0 || t.Workers[t.Controlled]!=w) :
                                 w.SiteIndex<=0 || w.SiteIndex>=t.Sites.Count || t.Sites[w.SiteIndex].Kind!=Kind.Fishery))) ||
                         (w.Task==Work.Visit && (w.SiteIndex==0 || w.SiteIndex< -1 || w.Cargo!=Good.None || w.Timer<0 || w.Timer>Town.FullRest)) ||
                         (w.Task==Work.StrollHome && (w.SiteIndex!=-1 || w.Cargo!=Good.None || w.Timer!=0)) ||

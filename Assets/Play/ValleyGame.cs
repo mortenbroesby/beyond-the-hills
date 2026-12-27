@@ -533,7 +533,9 @@ namespace Hills
             int fish=town.PersonalFish;
             int broken=town.BrokenBoulders.Count;
             BeginTickSample();
-            var changes=seconds>0 ? town.Tick(seconds,input.Drive.x,input.Drive.y) : default;
+            bool busy=panel!=Panel.Map || !WalkingMode || resourceCell.HasValue || pickedNeighbour!=null ||
+                skyMenu || choosingWork || neighbourPage>=0 || site>=0 || follow>=0;
+            var changes=seconds>0 ? town.Tick(seconds,input.Drive.x,input.Drive.y,busy) : default;
             EndTickSample();
             if(arriving && town.FoundedVillage)
             {
@@ -581,7 +583,7 @@ namespace Hills
                 Delivering=Resident!=null && Resident.PersonalGrain;
                 bool fishing=Resident!=null && (Resident.Task==Work.Fishing || Resident.Catch);
                 bool walking=Drive!=Vector2.zero || (game.WalkingMode && town.HasTarget && (town.Tool==PlotKind.Walk || town.Independent));
-                FollowResident=walking || Delivering || Produce!=Crop.None || fishing;
+                FollowResident=walking || Resident!=null && (town.HelpingVillage || Resident.Adventurer && Resident.Cargo==Good.Log) || Delivering || Produce!=Crop.None || fishing;
             }
         }
 
@@ -743,6 +745,7 @@ namespace Hills
                 return;
             }
             if(paused) return;
+            if(town.HelpingVillage) town.ResumeRuna();
             town.Hold();
             town.StopFishing();
             if(town.Workers[town.Controlled].Task!=Work.Manual) return;
@@ -948,6 +951,7 @@ namespace Hills
 
         void Pick(Vector2 point)
         {
+            if(Personal && town.FoundedVillage) town.ResumeRuna();
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
             ClearWorldChoice();

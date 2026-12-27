@@ -12,7 +12,7 @@ static class NeighbourWalkChecks
     {
         var t=CommunityChecks.Arrived(-4);
         Check(t.SettleHere(false),"Confirm the village");
-        t.Tick(18);
+        t.Tick(18,busy:true);
         for(int face=3;t.Adults<adults;face++)
         {
             t.Workers.Insert(t.Adults,new Worker { Face=face,Name=t.ResidentName(face),X=t.HomeX,Z=t.HomeZ });

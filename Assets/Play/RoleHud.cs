@@ -66,7 +66,7 @@ namespace Hills
                 if(saved!=null) Save();
                 return;
             }
-            Label(x+6,y+196,width-12,32,"Hall built · Plan construction now",16,true,Cream);
+            Label(x+6,y+196,width-12,32,"Marta plans · Take over anytime",16,true,Cream);
             if(Button(x+12,y+233,width-24,"Start as Runa",h:50))
             {
                 StartValley(null,Town.NewJourney(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
@@ -165,7 +165,7 @@ namespace Hills
                 }
             }
             WalkControls();
-            if(town.PersonalCast) FishingCard();
+            if(town.PersonalCast || town.HelpingVillage) FishingCard();
             else if(!NeighbourChoice() && !ResourceActions()) HarvestShortcuts();
             if(Personal) QuickBar();
         }

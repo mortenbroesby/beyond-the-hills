@@ -14,7 +14,7 @@ static class InvitationChecks
         {
             var village=Town.NewVillage(9,mode);
             Check(village.ValidOpening() && RoomVisit.Valid(village.Sites[0]) && village.HallReady && village.Hour==9 && village.Controlled<0 &&
-                !village.Planning && village.Workers.Count==3 && village.Available(Good.Plank)==4 &&
+                village.Planning && village.Steward==0 && village.Workers[0].Name=="Marta" && village.Workers.Count==3 && village.Available(Good.Plank)==4 &&
                 village.Available(Good.Grain)==5 && village.Place(Kind.Woodcutter,-5,0),"Build immediately");
         }
         for(int facing=0;facing<4;facing++)
