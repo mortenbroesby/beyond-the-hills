@@ -932,12 +932,12 @@ unity command editor.playmode start
 unity status --until-ready
 unity command job wait -- --condition '{"member":"UnityEngine.Time.frameCount","op":"changed"}' --timeout 10
 unity command scene get_hierarchy
-unity command capture game_view -- --source screen --output-path Screenshots/title.png
+unity command capture game_view -- --source screen --output-path Builds/title.png
 ```
 
-The [launcher](Tools/unity_editor.py) opens `Assets/Valley.unity` in a fresh `Builds/HillsCLI-*/Game` copy of Assets, Packages and ProjectSettings, including local edits. Unity resolves Pipeline 1.2.0 from the [project manifest](Packages/manifest.json) and [lockfile](Packages/packages-lock.json). The copy uses a unique product name for preferences. The launcher starts the installed Editor with the Mac audio wrapper, waits for Unity CLI readiness and opens the scene. The first import needs network access and can take several minutes. Leave both Pipeline runtime options off for players.
+The [launcher](Tools/unity_editor.py) opens `Assets/Valley.unity` directly in this worktree and reuses its Library. It checks the Editor process and project path before opening the scene. The first import needs network access for [Pipeline](Packages/manifest.json). Leave both Pipeline runtime options off for players.
 
-Keep the path bound for every command. Edit sources in the worktree and relaunch to pick up changes. Copy back any intentional Editor authoring separately. The [game](Assets/Play/ValleyGame.cs) starts in Play Mode. Check the actual PNG under `$UNITY_PROJECT_PATH/Screenshots` since a capture can reuse an earlier frame. [Issue #301](https://github.com/mortenbroesby/beyond-the-hills/issues/301#issuecomment-8110787945) shows how to submit the live Runa controls.
+Edit files in place. Unity can reimport changes while it runs, and Editor edits affect the real worktree. Normal Editor saves and settings use a worktree-specific prefix. Moving the worktree gives it a new prefix. Keep the path bound for every command. The [game](Assets/Play/ValleyGame.cs) starts in Play Mode. Check the actual PNG under `$UNITY_PROJECT_PATH/Builds` since a capture can reuse an earlier frame. [Issue #301](https://github.com/mortenbroesby/beyond-the-hills/issues/301#issuecomment-8110787945) shows how to submit the live Runa controls.
 
 Finish in the same shell. Replace 1 with the cursor from your initial console status. If setup fails, check Hub sign-in and the Editor log for package errors. The launcher stops its own Editor on readiness or scene failure.
 
@@ -951,7 +951,7 @@ unity close "$UNITY_PROJECT_PATH" --if-saved
 unset UNITY_PROJECT_PATH
 ```
 
-Keep any evidence you need, then move only the closed session's HillsCLI directory to Trash.
+Close the Editor before running a batch build in this worktree. Check `git status --short` for intentional edits. Keep the Library for the next launch.
 
 ### Packaged players
 

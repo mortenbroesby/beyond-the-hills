@@ -18,3 +18,4 @@ bin/
 obj/
 .DS_Store
 /ProjectSettings/PackageManager.policy
+/ProjectSettings/PackageManagerSettings.asset

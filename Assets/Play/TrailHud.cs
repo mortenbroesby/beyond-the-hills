@@ -36,7 +36,7 @@ namespace Hills
                 if(!town.SoloJourney && Button(18,179,146,$"Speed · {speed}×",size:16)) ExecuteMap(MapCommand.Speed,0);
                 if(Button(18,79,146,paused ? "Play" : "Pause",true)) paused=!paused;
                 if(Button(18,129,146,showTrailTime ? "Hide time" : "Show time",size:16))
-                    TogglePreference("trail-time",ref showTrailTime);
+                    TogglePreference(TrailTimeKey,ref showTrailTime);
             }
             if(town.SettlersComing) return;
             if(SettingsCog(W-58,12)) return;
