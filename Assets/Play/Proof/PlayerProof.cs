@@ -2308,7 +2308,7 @@ namespace Hills
                 "first-gathering" => (0,14),
                 "neighbour-help" => (0,10),
                 "after-work" => (0,12),
-                "long-cast" => (0,11),
+                "long-cast" => (0,14),
                 "cart-day" => (0,10),
                 "seven-places" => (0,16),
                 "solo-trails" => (0,12),
