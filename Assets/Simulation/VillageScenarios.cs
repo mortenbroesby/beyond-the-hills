@@ -29,22 +29,60 @@ namespace Hills
 
         public static Town BuildingRush()
         {
-            var t=CrowdedValley(farmSpace:true);
-            t.StressTest=false; // This trial uses an in-memory checkpoint, never the crowd slot.
+            var t=NewVillage(9,Difficulty.Easy);
+            t.Reveal(0,0,30);
+            t.Trees.RemoveAll(p=>Parent(p.GX)>=-17 && Parent(p.GX)<=6 && Math.Abs(Parent(p.GZ))<=16);
+            foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
+                t.StudyProgress[(int)topic]=t.StudyCost(topic);
+            t.SetStock(Good.Plank,33);
+            if(!t.BuildSquare(3,1)) throw new InvalidOperationException("Missing district square");
+            t.TrialWorkshop(Kind.Carpenter,0,-5);
+            t.TrialWorkshop(Kind.Woodcutter,-5,-5);
+            t.TrialWorkshop(Kind.Sawmill,-10,-5);
+            t.TrialWorkshop(Kind.Farm,-10,5);
+            t.TrialWorkshop(Kind.Farm,-5,5);
+            t.TrialWorkshop(Kind.Windmill,0,5);
+            t.TrialWorkshop(Kind.Bakery,5,5);
+            t.TrialWorkshop(Kind.Quarry,-15,5);
+            foreach(var (x,z) in new[]{(-20,-5),(-10,0),(-15,0),(-20,0),(0,-10),(-5,-10),(-10,-15),
+                (-10,-10),(-20,-10),(0,10),(5,10),(-20,10),(0,-15),(-5,-15),(-20,5),(-15,-15)})
+                t.TrialWorkshop(Kind.Cottage,x,z);
+            while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
+            foreach(var w in t.Workers)
+            {
+                if(w.Adventurer) continue;
+                var home=t.HomeOf(w);
+                w.X=home.GateX;
+                w.Z=home.GateZ;
+            }
+            t.SpaceWorkers(true);
+            t.SetStock(Good.Bread,64);
+            t.GrainSeeds=32;
+            t.SetStock(Good.Log,12);
             t.SetStock(Good.Stone,24);
-            foreach(var (kind,x,z) in new[]{(Kind.Sawmill,-1,6),(Kind.Quarry,-3,-1),(Kind.Bakery,-2,3),
-                (Kind.Woodcutter,3,-3),(Kind.Windmill,3,-6),(Kind.Farm,0,-3)})
+            foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-6),(Kind.Quarry,-3,-1),(Kind.Bakery,-6,0),
+                (Kind.Woodcutter,3,-3),(Kind.Windmill,4,-10),(Kind.Farm,0,-3),
+                (Kind.Woodcutter,-8,-8),(Kind.Quarry,-3,-8),(Kind.Bakery,-13,-13),
+                (Kind.Carpenter,-8,-13),(Kind.Windmill,-3,-13),(Kind.Woodcutter,2,-13)})
                 if(!t.Place(kind,x,z)) throw new InvalidOperationException("Missing building project "+kind);
-            t.PrepareHarvest(-6,9);
+            t.PrepareHarvest(-3,9);
+            t.OpenDay();
             t.Tick(6);
             return t;
         }
 
         public static Town ElectricVillage()
         {
-            var t=CrowdedValley(farmSpace:true);
-            t.StressTest=false;
-            t.SetStock(Good.Plank,36);
+            var t=NewVillage(9,Difficulty.Easy);
+            t.PausePlanning();
+            t.SetStock(Good.Plank,37);
+            if(!t.BuildSquare(3,1)) throw new InvalidOperationException("Missing district square");
+            t.Trees.RemoveAll(p=>Parent(p.GX)>=-14 && Parent(p.GX)<=0 && Parent(p.GZ)>=-11 && Parent(p.GZ)<=0);
+            t.TrialWorkshop(Kind.Sawmill,-10,-5);
+            t.TrialWorkshop(Kind.FamilyCottage,-5,0);
+            while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
+            t.SetStock(Good.Bread,12);
+            t.SetStock(Good.Log,12);
             t.SetStock(Good.Zinc,4);
             t.Wire=20;
             t.Gears=12;
@@ -60,12 +98,12 @@ namespace Hills
                 if(kind==Machine.Workshop) t.OrderMachine(m,HandBatch.Gear);
             }
             foreach(var (x,z) in new[]{(-7,-5),(-13,-5),(-3,-6),(-1,-3)})
-                if(!t.ChangePole(x,z,false)) throw new InvalidOperationException("Missing power pole");
+                if(!t.ChangePole(x,z,false)) throw new InvalidOperationException("Missing power pole "+x+","+z);
             foreach(var (x,z) in new[]{(-7,-10),(-13,-8),(-3,-8)})
-                if(!t.ChangeTurbine(x,z,false)) throw new InvalidOperationException("Missing turbine");
+                if(!t.ChangeTurbine(x,z,false)) throw new InvalidOperationException("Missing turbine "+x+","+z);
             if(!t.ChangeMotor(t.Sites.Find(s=>s.Kind==Kind.Sawmill),false))
                 throw new InvalidOperationException("Missing sawmill motor");
-            t.PrepareHarvest(-6,9);
+            t.OpenDay();
             t.Tick(.25f);
             return t;
         }

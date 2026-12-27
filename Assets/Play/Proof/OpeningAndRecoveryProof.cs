@@ -29,8 +29,8 @@ namespace Hills
             }
             if(step==2) Shot("Settings");
             if(step<3) return ProofAction.Hold;
-            string name=new[]{"Electric city","Building rush","Established village"}[(step-3)/11];
-            switch((step-3)%11)
+            string name=new[]{"Electric city","Building rush","Established village"}[(step-3)/14];
+            switch((step-3)%14)
             {
                 case 0:
                     Press("Scenarios");
@@ -47,37 +47,60 @@ namespace Hills
                     Shot(name.Replace(" ",""));
                     break;
                 case 4:
+                    GuestAction("Play as Runa");
+                    break;
+                case 5:
+                    CheckDock();
+                    Shot(name.Replace(" ","")+"Runa");
+                    break;
+                case 6:
+                    GuestAction("Village view");
+                    break;
+                case 7:
                     Advance(3);
                     Settings();
                     break;
-                case 5:
+                case 8:
                     Press("Checkpoint");
                     if(saved==null || saved.Seconds<3) throw new Exception("Trial save "+name);
                     break;
-                case 6:
+                case 9:
                     Press("Retry");
-                    if(!temporary || !overview || age<3 || town.Villagers!=(name=="Established village"?4:32))
+                    if(!temporary || !overview || age<3 || town.Villagers!=(name=="Building rush"?32:4))
                         throw new Exception("Trial retry "+name);
+                    if(!town.OpenMeadow || !town.FoundedVillage) throw new Exception("Lost Meadow after Retry");
+                    if(name=="Electric city") break;
                     bool small=town.Villagers==4;
                     toast="";
                     world.Focus(small ? 1 : -9,small ? 8 : 9);
                     zoom=world.Size=Mathf.Max(4,4.6f/Aspect);
                     break;
-                case 7:
-                    Shot(name.Replace(" ","")+"Fields");
+                case 10:
+                    RefreshScreen();
+                    if(hitLayer.Q<ScreenAction>("Journal")==null || hitLayer.Q<ScreenAction>("Play as Runa")==null)
+                        throw new Exception("Missing Meadow controls after Retry");
+                    if(name!="Electric city") Shot(name.Replace(" ","")+"Fields");
                     break;
-                case 8:
+                case 11:
+                    if(name=="Electric city")
+                    {
+                        Advance(30);
+                        if(town.PowerGrid().Groups!=1 || !town.ValidPower() || !Save())
+                            throw new Exception("Grid after restore");
+                        Settings();
+                        break;
+                    }
                     Advance(75);
                     if(town.Berries<1 || !town.Sites.Exists(s=>s.Kind==Kind.Farm && s.MadeToday>0) ||
                         !town.ValidFields() || !town.ValidForaging() || !Save())
                         throw new Exception($"Harvest after restore {name} fruit {town.Berries}");
                     Settings();
                     break;
-                case 9: Press("Exit trial"); break;
-                case 10:
+                case 12: Press("Exit trial"); break;
+                case 13:
                     if(playing || temporary || ValleySave.StressSlot || saved==null || saved.Town.Villagers!=2 ||
                         saved.Town.Sites.Count!=1 || saved.Seconds!=0) throw new Exception("Ordinary save after "+name);
-                    if(step<35) Settings();
+                    if(step<44) Settings();
                     break;
             }
             return ProofAction.Hold;
