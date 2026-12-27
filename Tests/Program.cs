@@ -1778,7 +1778,7 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(!growing.Sites[0].Suspended && (mode==Difficulty.Easy ||
         growing.Available(Good.Plank)==4 && growing.Workers.Any(w=>w.SiteIndex==0)),
         $"Steward commissions a staffed hall at the first review on {land} {mode}");
-    growing.Tick(25);
+    growing.Tick((growing.PlanningInterval-growing.PlanningTicks-1)/20f);
     Check(growing.HallReady && growing.Sites.Count==1,"Finish hall before the first workshop");
     var managed=JsonSerializer.Deserialize<Town>(Save(growing),options);
     managed.TakeCharge(true);
@@ -1789,7 +1789,7 @@ foreach(var land in Enum.GetValues<Valley>())
     managed.Tick((managed.PlanningInterval-managed.PlanningTicks)/20f);
     Check(managed.Sites.Count==2,"Temporary handoff preserves the planning clock");
     growing.Tick((growing.PlanningInterval-growing.PlanningTicks)/20f);
-    Check(growing.Sites.Count==2,"First expansion follows the initial review");
+    Check(growing.Sites.Count==2 && growing.Sites[1].CrewLimit==3,"Request help on the first workshop");
     growing.Tick(15);
     Check(growing.Sites[1].Complete,"First workshop finishes within fifteen seconds");
     growing.Tick(4*Town.DaySeconds);
@@ -1803,7 +1803,7 @@ Check(appointed.Sites[0].Suspended && appointed.Appoint(2) && appointed.NextOrde
     "A new steward can take over a manual camp");
 appointed.Tick(appointed.PlanningInterval/20f);
 Check(!appointed.Sites[0].Suspended && appointed.Steward==2, "Commission the hall after a full planning interval");
-appointed.Tick(28);
+appointed.Tick((appointed.PlanningInterval-1)/20f);
 appointed.TakeCharge(true);
 Check(appointed.Appoint(2),"Mayor resumes the same steward");
 appointed.Tick((appointed.PlanningInterval-appointed.PlanningTicks)/20f);
@@ -1831,7 +1831,7 @@ foreach(var land in Enum.GetValues<Valley>())
     // A village player can feed the first night without controlling a resident.
     var hardVillage=Town.NewValley(2,land,Difficulty.Hard);
     hardVillage.TakeCharge(true);
-    Check(hardVillage.FoundHall(),"Begin Hard settlement");
+    Check(hardVillage.FoundHall() && hardVillage.SetCrew(0,3),"Begin Hard settlement");
     Until(hardVillage,()=>hardVillage.HallReady);
     var supperYards=easy.Definition.Shape switch
     {
@@ -1849,11 +1849,13 @@ foreach(var land in Enum.GetValues<Valley>())
         }
         var (x,z)=supperYards[supperSite++];
         int facing=kind==Kind.Sawmill && easy.Definition.Shape==Relief.Highland ? 1 : 0;
+        // Face the school and first fisher hut back along the terrace.
+        if(land==Valley.Pine && (supperSite==3 || supperSite==4)) facing=2;
         // A passing villager can briefly occupy the next yard. Wait for clear
         // ground, still requiring all eight meals by the original deadline.
         Until(hardVillage,()=>hardVillage.CanPlace(kind,x,z,facing));
         Check(hardVillage.Place(kind,x,z,facing),"Hard village opening · "+land+" "+kind);
-        if(kind==Kind.Sawmill) Check(hardVillage.SetCrew(supperSite,3),"Use available builders on the mill");
+        Check(hardVillage.SetCrew(supperSite,3),"Use available builders for the first supper");
     }
     Check(hardVillage.Day==1 && hardVillage.DayTick<Town.SupperTick,"Before first supper");
     Until(hardVillage,()=>hardVillage.DayTick==Town.SupperTick);
@@ -2118,7 +2120,7 @@ Check(team.Sites[1].Planks==4 && team.Sites[1].Progress==0 && team.FreeHammers==
     team.Projects().SiteToSend.Stone==1 && !ConstructionWork.Staged(team.Sites[1]),"Wait for final stone");
 team.SetStock(Good.Stone,2);
 Until(team,()=>team.Workers.Count(w=>w.Task==Work.Processing)==3);
-Check(team.Workers.Any(w=>w.BorrowedHammer && w.BuildTicks==480) &&
+Check(team.Workers.Any(w=>w.BorrowedHammer && w.BuildTicks==960) &&
     team.Available(Good.Plank)==4 && team.Available(Good.Stone)==1,"Warehouse labour and exact payment");
 Check(team.SetCrew(1,1) && team.Workers.Count(w=>w.SiteIndex==1)==1,"Release helpers");
 team.Suspend(1);
@@ -2134,7 +2136,7 @@ recallCrew.Workers[1].Slots[4]=new PackSlot {Tool=Gear.Axe,Count=1,Iron=true};
 recallCrew.Workers[1].Equipped=4;
 Check(recallCrew.Place(Kind.Cottage,-5,0) && recallCrew.SetCrew(1,3),"Recall fixture");
 Until(recallCrew,()=>recallCrew.Workers.Count(w=>w.BuildTicks>0)==3);
-Check(recallCrew.Workers[0].BuildTicks==80 && recallCrew.FreeHammers==0,"Personal hammer frees two loans for helpers");
+Check(recallCrew.Workers[0].BuildTicks==320 && recallCrew.FreeHammers==0,"Personal hammer frees two loans for helpers");
 int borrower=recallCrew.Workers.FindIndex(w=>w.BorrowedHammer);
 Check(recallCrew.TakeControl(borrower) && recallCrew.Workers[borrower].Task==Work.Back,"Bring loan back before takeover");
 Check(!recallCrew.Unequip() && !recallCrew.TransferChest(true,4,true) &&
@@ -2165,7 +2167,7 @@ Check(carrier.X==0 && carrier.Z==1 && project.Available(Good.Plank)==4,"Load at 
 Until(project,()=>carrier.Task==Work.Processing);
 var plot=project.Sites[1];
 Check(plot.Planks==1 && plot.Progress==0,"Delivery alone cannot raise a house");
-project.Tick(2.5f);
+project.Tick(10);
 Check(plot.Stage==2 && plot.Progress>0.33f && plot.Progress<0.66f,"Frame after on-site work");
 float fitted=plot.Progress;
 carrier.X++;
@@ -2182,9 +2184,9 @@ replacement.Equipped=0;
 project.Suspend(1);
 Until(project,()=>replacement.Task==Work.Processing);
 Check(plot.Progress==fitted,"Returning to site preserves frame");
-project.Tick(1.3f);
+project.Tick(5.2f);
 Check(plot.Stage==3 && plot.Progress>0.66f && !plot.Complete,"Roof before completion");
-project.Tick(1.5f);
+project.Tick(6);
 Check(plot.Complete && project.Available(Good.Plank)==4,"Finish remaining work without another plank");
 
 var masonry=new Town();
@@ -2571,7 +2573,7 @@ kit.TakeCharge();
 kit.Tick(1);
 kit.Place(Kind.Woodcutter,3,0);
 Until(kit, () => kit.Workers[0].Task==Work.Processing);
-Check(kit.Workers[0].Timer==80, "Hammer speeds up city construction");
+Check(kit.Workers[0].Timer==160, "Hammer speeds up city construction");
 var lumber = EasyStart();
 lumber.Equip(Gear.Axe);
 lumber.Tend(-6,6,PlotKind.Fell);
@@ -2723,7 +2725,7 @@ apprentice.Slots[0]=new PackSlot {Tool=Gear.Hammer,Count=1};
 apprentice.Equipped=0;
 Check(trained.Place(Kind.Cottage,-5,0),"First apprentice project");
 Until(trained,()=>apprentice.Task==Work.Processing);
-Check(!trained.CanExchangeTool(5) && apprentice.Timer==80, "Available hammer holder automatically builds");
+Check(!trained.CanExchangeTool(5) && apprentice.Timer==320, "Available hammer holder automatically builds");
 trained.Suspend(1);
 Check(apprentice.Practice[(int)Gear.Hammer]==0,"Interrupted work grants no practice");
 Until(trained,()=>apprentice.Task==Work.Idle);
@@ -2743,7 +2745,7 @@ apprentice=trained.Workers[5];
 Until(trained,()=>apprentice.Task==Work.Idle);
 Check(trained.Place(Kind.Cottage,-20,0),"Trained project");
 Until(trained,()=>apprentice.Task==Work.Processing);
-Check(apprentice.WorkTicks(Gear.Hammer,80)==72 && apprentice.Timer==62 && apprentice.Practice[(int)Gear.Axe]==0, "Happy builders gain a bonus on top of trade practice across saves");
+Check(apprentice.WorkTicks(Gear.Hammer,80)==72 && apprentice.Timer==245 && apprentice.Practice[(int)Gear.Axe]==0, "Happy builders gain a bonus on top of trade practice across saves");
 Console.WriteLine("Passed neighbour tools and persistent training.");
 var builder = EasyStart();
 builder.SetStock(Good.Plank,6);
@@ -2753,7 +2755,7 @@ builder.TakeCharge();
 builder.Tick(1);
 Check(builder.Place(Kind.Woodcutter,3,0), "Build with iron hammer");
 Until(builder, () => builder.Workers[0].Task==Work.Processing);
-Check(!builder.Sites[1].Complete && builder.Workers[0].Timer==60, "Iron hammer builds in three seconds");
+Check(!builder.Sites[1].Complete && builder.Workers[0].Timer==120, "Iron hammer builds a woodcutter in 120 ticks");
 var sharp = EasyStart();
 sharp.Iron=1;
 Check(sharp.Equip(Gear.Axe) && sharp.Upgrade(), "Upgrade axe");
@@ -3457,7 +3459,7 @@ Console.WriteLine("Passed optional lessons, immediate fishing and exploration ac
 foreach(bool villageFirst in new[]{false,true})
 foreach(bool tips in new[]{false,true})
 {
-    // This layout leaves four logs on the rack while the mill keeps running.
+    // Collect free logs between sawmill deliveries without taking a reserved log.
     var valley=EasyStart(5);
     valley.SetLesson(tips ? Lesson.Harvest : Lesson.Off);
     if(villageFirst)
@@ -3469,11 +3471,12 @@ foreach(bool tips in new[]{false,true})
         Until(valley,()=>valley.AtHall);
     }
     Check(valley.Equip(Gear.Pickaxe),"Craft from real startup supplies");
-    Until(valley,()=>valley.Entrance!=null && valley.Sites.Any(s=>s.Kind==Kind.Woodcutter && s.Logs>=4));
-    var shed=valley.Sites.First(s=>s.Kind==Kind.Woodcutter && s.Logs>=4);
+    Until(valley,()=>valley.Entrance!=null && valley.Sites.Any(s=>s.Kind==Kind.Woodcutter && s.Complete));
+    var shed=valley.Sites.First(s=>s.Kind==Kind.Woodcutter && s.Complete);
     Check(valley.MoveTo(shed.X,shed.Z+1)=="","Reach the rack");
     Until(valley,()=>valley.AtGate(shed));
-    Check(valley.TakeLog(shed) && valley.TakeLog(shed) && valley.TakeLog(shed) && valley.HeadToMine(),"Two braces and fuel");
+    for(int i=0;i<3;i++) Until(valley,()=>valley.TakeLog(shed));
+    Check(valley.HeadToMine(),"Two braces and fuel");
     Until(valley,()=>valley.Depth==1);
     Check(valley.Descend() && valley.Descend() && valley.MineOre(),"Reach deep ore");
     valley.Tick(3);
@@ -3500,7 +3503,7 @@ foreach(bool tips in new[]{false,true})
     valley.Prioritize(valley.Sites.Count-1);
     var equipped=valley.Workers[recipient];
     Until(valley,()=>equipped.Task==Work.Processing && equipped.SiteIndex==valley.Sites.Count-1);
-    Check(equipped.Timer<=60,"The neighbour uses the forged tool");
+    Check(equipped.IronTool && equipped.Timer<=240,"The neighbour uses the forged tool");
     Until(valley,()=>valley.Sites.Last().Complete);
 }
 Console.WriteLine("Passed personal and settlement openings through deep mining, gear sharing and construction, with tips on and off.");

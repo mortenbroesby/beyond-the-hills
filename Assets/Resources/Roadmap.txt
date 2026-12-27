@@ -66,7 +66,7 @@ The hall holds the supplies for construction. A worker has to fetch the material
 ### When more hands help
 A project can have up to three builders. The carrier who brings the last load counts towards that number. Extra hands join once the materials arrive. Sending more people won’t bring a missing plank into existence.
 
-Two hammers are available to borrow. A builder with a personal hammer leaves both loans free for neighbours. Better tools shorten the work at the site, but a long walk to the hall still takes just as long.
+Two hammers are available to borrow. A builder with a personal hammer leaves both loans free for neighbours. At 1×, a turf cottage takes about 29 seconds of work with one borrowed hammer. Two neighbours hammering together can halve that time. They still have to walk there, and their other jobs may have to wait.
 
 ### When production stops
 The camp holds four of each good. The hall starts with six blue chests and 144 stack slots. Open a chest to store or retrieve items. Workers spend the same supplies. Add another 24 slots for a plank. A well-stocked workshop waits at two stacks unless you prioritise it.

@@ -27,7 +27,7 @@ static class OrientationChecks
         yard.Bridges.Add(0);
         Check(!yard.ValidBridges(),"Reject conflicting checkpoint");
         yard.Bridges.Clear();
-        yard.Tick(25);
+        for(int i=0;i<40 && !yard.Sites[1].Complete;i++) yard.Tick(1);
         Check(yard.Sites[1].Complete && !yard.BuildBridge(0) && yard.Demolish(1) && !yard.BuildBridge(0),"Keep shell clear");
         yard.Tick(25);
         Check(!yard.Dismantling.Exists(s=>s.X==5) && yard.BuildBridge(0),"Reuse cleared bank");

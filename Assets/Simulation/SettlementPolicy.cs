@@ -11,10 +11,11 @@ namespace Hills
 
         // A camp spends its first order on the hall. Check again during
         // the mill deliveries and when the first planks arrive.
-        public static int ReviewInterval(int seed,int review,Difficulty mode)
+        public static int ReviewInterval(int seed,int review,Difficulty mode,bool foundedVillage=false)
         {
             int minimum=review switch
             {
+                1 when !foundedVillage && mode!=Difficulty.Easy => MinReviewTicks,
                 2 when mode!=Difficulty.Easy => MinReviewTicks,
                 >=3 and <6 when mode!=Difficulty.Easy => 12*20,
                 >=2 and <8 => 16*20,

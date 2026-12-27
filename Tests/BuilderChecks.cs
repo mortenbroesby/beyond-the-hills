@@ -9,8 +9,59 @@ static class BuilderChecks
         if(!ok) throw new Exception(reason);
     }
 
+    static int Cottage(int crew)
+    {
+        var t=Town.NewValley(7,mode:Difficulty.Easy);
+        t.TakeCharge();
+        t.Trees.Clear();
+        t.SetStock(Good.Plank,10);
+        Check(t.Place(Kind.Cottage,-5,-5) && t.SetCrew(1,crew),"Choose a cottage crew");
+        int elapsed=0;
+        while(!t.Sites[1].Complete && elapsed<1000)
+        {
+            t.Tick(.05f);
+            elapsed++;
+            if(crew!=3 || elapsed!=180) continue;
+            var saved=BreadRouteChecks.Copy(t);
+            var helper=saved.Workers.Find(w=>w.BuildTicks==1440);
+            Check(helper!=null && saved.Sites[1].Progress>0 && SettlementCheckpoint.Accepts(saved,false),
+                "Save a bare-handed cottage helper mid-build");
+            helper.BuildTicks++;
+            Check(!SettlementCheckpoint.Accepts(saved,false),"Reject excessive cottage work");
+            helper.BuildTicks--;
+            int remaining=helper.Timer;
+            helper.Timer=0;
+            Check(!SettlementCheckpoint.Accepts(saved,false),"Reject expired construction timer");
+            helper.Timer=remaining;
+            t=saved;
+        }
+        Check(t.Sites[1].Complete && t.Available(Good.Plank)==9,"One cottage bill for the whole crew");
+        return elapsed;
+    }
+
     public static void Run()
     {
+        var loft=new Site { Kind=Kind.LoftHouse,Planks=4,Stones=2 };
+        var manual=new Worker();
+        ConstructionWork.Start(loft,manual,ConstructionWork.Duration(loft,manual));
+        for(int i=1;i<2880;i++) Check(!ConstructionWork.Advance(loft,manual),"Loft house finished early");
+        Check(ConstructionWork.Advance(loft,manual) && manual.Timer==0,"Finish by hand on the last tick");
+
+        var loan=new Worker { BorrowedHammer=true };
+        var house=new Site { Kind=Kind.Cottage,Planks=1 };
+        Check(ConstructionWork.Duration(house,loan)==480,"Turf cottage takes four units of work");
+        var helper=new Worker { BorrowedHammer=true };
+        foreach(var w in new[]{loan,helper}) ConstructionWork.Start(house,w,ConstructionWork.Duration(house,w));
+        for(int i=0;i<239;i++)
+        {
+            ConstructionWork.Advance(house,loan);
+            ConstructionWork.Advance(house,helper);
+        }
+        Check(!ConstructionWork.Advance(house,loan) && ConstructionWork.Advance(house,helper),
+            "Two equal builders halve only the hands-on time");
+        int solo=Cottage(1), pair=Cottage(2), trio=Cottage(3);
+        Console.WriteLine($"Cottage including travel and delivery: {solo}/{pair}/{trio} ticks");
+        Check(solo>480 && solo>pair && pair>trio,"Each additional builder saves time");
         var t=Town.NewValley();
         t.SetPlanning(false);
         Check(!t.AssignBuilder(1,t.Player) && t.AssignBuilder(1,3) && !t.AssignBuilder(2,3),"One builder job per neighbour");

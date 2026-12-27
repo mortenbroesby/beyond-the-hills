@@ -90,11 +90,25 @@ namespace Hills
             return false;
         }
 
+        // The bill still controls deliveries. Even a one-plank home needs
+        // time for its walls and roof, while the opening hall keeps its pace.
+        static int LabourUnits(Kind kind) => kind switch
+        {
+            Kind.Hall => 1,
+            Kind.Cottage => 4,
+            Kind.FamilyCottage => 5,
+            Kind.Sawmill => 4,
+            _ => 2*new BuildingCost(kind).Planks
+        };
+
+        const int HandTicks=360;
+        public static int MaximumDuration(Kind kind) => LabourUnits(kind)*HandTicks;
+
         public static int Duration(Site site,Worker worker)
         {
             int ticks=worker.Gear==Gear.Hammer ? (worker.IronTool ? 60 : 80) :
-                worker.BorrowedHammer ? 120 : 360;
-            return new BuildingCost(site.Kind).Planks*worker.WorkTicks(Gear.Hammer,ticks);
+                worker.BorrowedHammer ? 120 : HandTicks;
+            return LabourUnits(site.Kind)*worker.WorkTicks(Gear.Hammer,ticks);
         }
 
         public static void Start(Site site,Worker worker,int duration,bool framing=false)
@@ -123,7 +137,9 @@ namespace Hills
         {
             s.Progress+=1f/w.BuildTicks;
             w.Timer--;
-            if(s.Progress<.99999f) return false;
+            // The crew can finish early. A solo builder must finish on time
+            // even when thousands of small float increments round down.
+            if(w.Timer>0 && s.Progress<.99999f) return false;
             s.Progress=1;
             s.Complete=true;
             s.BuildPriority=0;
