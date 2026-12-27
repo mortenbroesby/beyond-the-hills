@@ -1046,6 +1046,7 @@ namespace Hills
                     if(town.Workers[2].Task!=Work.Till || !town.Sites[1].Field[1].Tilled || town.Sites[1].Field[7].Tilled || !Save()) throw new Exception("Partial till");
                     StartValley(saved);
                     FrameField(town.Sites[1]);
+                    world.CheckFurrows(1);
                     toast="";
                     Shot("Tilling");
                     return ProofAction.Hold;
@@ -1055,6 +1056,7 @@ namespace Hills
                     StartValley(saved);
                     SelectSite(1,false);
                     FrameField(town.Sites[1]);
+                    world.CheckFurrows(1);
                     toast="";
                     Shot("VillageBarley");
                     return ProofAction.Hold;
@@ -1066,6 +1068,7 @@ namespace Hills
                         throw new Exception("Restore field delivery");
                     SelectSite(1,false);
                     FrameField(town.Sites[1]);
+                    world.CheckFurrows(1);
                     toast="";
                     Shot("FieldHarvest");
                     return ProofAction.Hold;

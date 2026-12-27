@@ -36,6 +36,38 @@ namespace Hills
             return mesh;
         }
 
+#if VALLEY_PROOF
+        public void CheckFurrows(int index)
+        {
+            Refresh(0);
+            var farm=town.Sites[index];
+            int count=0;
+            for(int i=0;i<farm.Field.Length;i++)
+            {
+                var cell=farm.Field[i];
+                var soil=fields[index].Rows[i].root.Find("Soil");
+                if((soil!=null)!=cell.Tilled) throw new System.Exception("Soil before tilling or lost after harvest");
+                if(!soil) continue;
+                count++;
+                int peaks=0;
+                foreach(var local in soil.GetComponent<MeshFilter>().sharedMesh.vertices)
+                {
+                    var v=soil.TransformPoint(local);
+                    float rise=v.y-Height(v.x,-v.z);
+                    if(rise<0 || rise>.101f) throw new System.Exception("Soil outside relief bounds");
+                    if(Mathf.Abs(local.x)==.25f && local.z==0 && rise>=.06f) peaks++;
+                    if(Mathf.Abs(local.x)==.5f && rise>.02f) throw new System.Exception("Raised side seam");
+                    if(Mathf.Abs(local.z)!=.5f || Mathf.Abs(local.x)!=.25f) continue;
+                    bool joined=town.Sites.Exists(s=>System.Array.Exists(s.Field,p=>
+                        p.Tilled && p.X==cell.X && p.Z==cell.Z-Mathf.Sign(local.z)));
+                    if(joined ? rise<.06f : rise>.02f) throw new System.Exception("Field end mismatch");
+                }
+                if(peaks!=2) throw new System.Exception("Expected two raised planting rows");
+            }
+            if(count==0) throw new System.Exception("Missing worked ground");
+        }
+#endif
+
         Mesh stake;
 
         sealed class FieldView
