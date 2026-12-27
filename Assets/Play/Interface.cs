@@ -204,7 +204,8 @@ namespace Hills
             if(!playing)
             {
                 Picture(fullScreen,TitlePainting,ScaleMode.ScaleAndCrop);
-                if(panel==Panel.Title) Landing();
+                // A menu action can replace the panel. Compose its new surface on the fresh pass.
+                if(panel==Panel.Title) { Landing(); return; }
             }
             else
             {
