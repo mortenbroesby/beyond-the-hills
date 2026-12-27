@@ -321,7 +321,7 @@ namespace Hills
             var fisher=town.Workers[town.Controlled];
             float x=Max(140,W-310),width=W-x-10;
             bool casting=town.OpenMeadow && town.PersonalCast && !town.HelpingVillage && !town.Independent;
-            float button=Max(52,46/scale),height=button+110+(casting ? button+(town.FightingFish ? 18 : 5) : 0);
+            float button=Max(52,46/scale),height=button+110+(casting ? button+5 : 0);
             float y=H-(town.SoloJourney ? 8 : 86)-height;
             HudPanel(x,y,width,height);
             if(fisher.Task==Work.Chop)
@@ -331,28 +331,15 @@ namespace Hills
                 if(Button(x+10,y+100,width-20,"Take over",size:16,h:button)) town.ResumeRuna();
                 return;
             }
-            ActionIcon(x+10,y+6,32,MarkArt.Fish);
-            if(town.FightingFish)
-            {
-                string guide=town.Tension<22 ? "Slack · Pull" : town.Tension>74 ? "Tight · Ease" :
-                    town.RunningFish ? "Surge · Ease" : "Steady · Pull";
-                Label(x+40,y+6,width-46,31,Town.FishName(town.Hook),18,true,Gold);
-                Label(x+4,y+38,width-8,25,paused ? "Paused" : guide,16,true,Cream);
-                Box(new Rect(x+12,y+68,width-24,12),new Color32(164,69,51,255),5);
-                Box(new Rect(x+12+(width-24)*.2f,y+68,(width-24)*.55f,12),Moss,5);
-                Box(new Rect(x+9+(width-24)*town.Tension/100,y+64,6,20),Cream,2);
-                Label(x+4,y+85,width-8,26,$"Tension {town.Tension}% · {town.LineOut/10f:0.0} m",15,true,Cream);
-                float halfWidth=(width-26)/2;
-                float row=y+height-button-9;
-                if(Button(x+10,row-button-4,halfWidth,"Pull",town.Pulling,!paused,17,button)) town.Pulling=true;
-                if(Button(x+16+halfWidth,row-button-4,halfWidth,"Ease",!town.Pulling,!paused,17,button)) town.Pulling=false;
-                if(Button(x+10,row,width-20,"Stop",size:16,h:button)) town.StopFishing();
-                return;
-            }
             bool playing=town.Reeling;
             bool ready=town.ReelReady && !paused;
-            string heading=playing ? $"Fishing · {SimulationClock.NormalSeconds(fisher.Timer)}s" : "Walking to the bank";
-            Label(x+40,y+5,width-46,32,heading,17,true,Gold);
+            bool preview=casting && town.CanLongCast;
+            if(preview) FishPortrait(new Rect(x+8,y+7,53,28),town.CastPreview);
+            else ActionIcon(x+10,y+6,32,MarkArt.Fish);
+            string heading=preview ? "Cast · "+Town.FishName(town.CastPreview) :
+                playing ? $"Fishing · {SimulationClock.NormalSeconds(fisher.Timer)}s" : "Walking to the bank";
+            float indent=preview ? 60 : 40;
+            Label(x+indent,y+5,width-indent-6,32,heading,17,true,Gold);
             if(playing)
             {
                 var mint=new Color32(116,219,168,255);
@@ -369,13 +356,14 @@ namespace Hills
                 Box(new Rect(marker-5,y+39,10,30),Cream,5);
                 Box(new Rect(marker-5,y+39,10,14),new Color32(222,86,57,255),5);
                 string cue=paused ? "Paused" : town.ReelAttempt>0 ? "Good pull! Faster catch" :
-                    town.ReelAttempt<0 ? "Missed · Keep fishing" : ready ? "Reel now!" : "Wait or reel in the band";
+                    town.ReelAttempt<0 ? "Missed · Keep fishing" : ready ? preview ? "Long cast now!" : "Reel now!" :
+                    preview ? "Cast in the band" : "Wait or reel in the band";
                 Label(x+4,y+72,width-8,26,cue,15,true,ready || town.ReelAttempt>0 ? mint : Cream);
             }
             else Label(x+8,y+40,width-16,52,town.SoloJourney ? "The catch stays in your pack." : "Runa brings the fish home.",15);
-            if(casting && Button(x+10,y+105+button,width-20,"Long cast",ready,town.CanLongCast && !paused,17,button))
+            if(casting && Button(x+10,y+105+button,width-20,"Long cast",preview && !paused,town.CanLongCast && !paused,17,button))
             {
-                town.LongCast();
+                if(town.LongCast()) { liftPointer=null; steering=dragging=false; stickInput=Vector2.zero; }
                 return;
             }
             float stop=Max(town.HelpingVillage ? 100 : 84,(width-26)*.37f);
@@ -384,7 +372,7 @@ namespace Hills
                 if(town.HelpingVillage) town.ResumeRuna();
                 else town.StopFishing();
             }
-            else if(Button(x+16+stop,y+100,width-stop-26,"Reel",ready,
+            else if(Button(x+16+stop,y+100,width-stop-26,"Reel",ready && !preview,
                 playing && !paused && town.ReelAttempt==0,19,button)) town.Reel();
         }
 

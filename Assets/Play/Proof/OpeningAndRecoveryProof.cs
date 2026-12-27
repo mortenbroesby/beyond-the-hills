@@ -2144,24 +2144,43 @@ namespace Hills
                     Shot("Cast");
                     break;
                 case 4:
+                    var forecast=town.CastPreview;
                     GuestAction("Long cast");
-                    Advance(1);
+                    if(town.Hook!=forecast) throw new Exception("Long cast preview");
+                    Advance(.3f);
                     if(!town.FightingFish || !Save()) throw new Exception("Fish on");
                     Shot("Fight");
                     break;
                 case 5:
                     StartValley(saved);
                     if(!town.FightingFish) throw new Exception("Restore fish");
-                    for(int i=0;i<80 && !town.RunningFish;i++) Advance(.05f);
-                    GuestAction("Ease");
+                    RefreshScreen();
+                    if(riverLane.height<H*.6f || liftButton.height*scale<44 || WalkingMode)
+                        throw new Exception("Fish challenge size or input");
+                    GuestAction("Pause");
+                    int ticks=town.LineTicks;
+                    Advance(1);
+                    if(town.LineTicks!=ticks) throw new Exception("Paused fish moved");
+                    GuestAction("Resume");
+                    int falling=town.ZoneSpeed;
+                    LiftInput(5,liftButton.center,true,false);
+                    Advance(.25f);
+                    if(!town.Pulling || town.ZoneSpeed<=falling) throw new Exception("Lift must brake a falling net");
+                    Advance(.25f);
+                    if(!town.Pulling || town.ZoneSpeed<=0) throw new Exception("Hold to lift");
+                    LiftInput(5,Vector2.zero,false,true);
+                    if(town.Pulling) throw new Exception("Release outside lift button");
                     toast="";
                     Shot("Run");
                     break;
                 case 6:
-                    for(int i=0;i<480 && town.FightingFish;i++)
+                    for(int i=0;i<Town.FightLimit && town.FightingFish;i++)
                     {
-                        if(town.Pulling && (town.RunningFish || town.Tension>78)) GuestAction("Ease");
-                        else if(!town.Pulling && !town.RunningFish && town.Tension<45) GuestAction("Pull");
+                        if(i%4==0)
+                        {
+                            bool lift=town.ZoneHeight+6*town.ZoneSpeed<town.FishHeight;
+                            LiftInput(1,riverLane.center,lift,!lift);
+                        }
                         Advance(.05f);
                     }
                     if(town.LastLength==0 || !Save()) throw new Exception("Land the fish");
@@ -2192,7 +2211,7 @@ namespace Hills
                     Shot("VillageLine");
                     break;
                 case 11:
-                    Advance(6);
+                    Advance(10);
                     if(town.FightingFish || town.LastLength!=0 || town.Workers[town.Player].Catch)
                         throw new Exception("No reward for a broken line");
                     Shot("Lost");

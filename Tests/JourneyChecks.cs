@@ -109,7 +109,7 @@ static class JourneyChecks
         }
     }
 
-    static void Angling()
+    internal static void Angling()
     {
         Town Cast(int hour,bool fly,bool rain,bool village=false,bool accurate=true)
         {
@@ -127,7 +127,8 @@ static class JourneyChecks
             }
             Check(t.FishFromShore(),"walk to long cast");
             for(int i=0;i<500 && (!t.Reeling || accurate && t.FloatPosition!=t.ReelTarget);i++) t.Tick(.05f);
-            Check(t.LongCast() && !t.LongCast() && !t.Reel(),"hook once");
+            var preview=t.CastPreview;
+            Check(t.LongCast() && t.Hook==preview && !t.LongCast() && !t.Reel(),"forecast and hook once");
             return t;
         }
         foreach(var t in new[]{Cast(6,false,false),Cast(18,false,false),Cast(12,true,true),Cast(9,false,false,true)})
@@ -137,21 +138,45 @@ static class JourneyChecks
                 t.Hour<8 ? FishKind.Trout : FishKind.Pike),"seasonal fish "+hook);
             var held=Restore(t);
             Check(SettlementCheckpoint.Accepts(held,false) && held.Hook==hook,"restore line");
-            held.Tension=100;
-            Check(!SettlementCheckpoint.Accepts(held,false),"invalid line");
+            held.CatchProgress=1000;
+            Check(!SettlementCheckpoint.Accepts(held,false),"invalid progress");
             held=Restore(t);
-            held.Tick(5);
-            Check(!held.FightingFish && held.PersonalFish==0 && held.Workers[held.Player].FishingSkill==0,"line snapped");
+            held.ZoneSpeed=100;
+            Check(!held.ValidReel(),"invalid speed");
             held=Restore(t);
+            held.Pulling=true;
+            held.Tick(.35f);
+            Check(held.ZoneSpeed>0 && held.ZoneHeight>500,"lift accelerates");
             held.Pulling=false;
-            held.Tick(5);
-            Check(!held.Reeling && held.LastLength==0 && !held.Workers[held.Player].Catch,"slack");
-            for(int i=0;i<480 && t.FightingFish;i++)
+            int height=held.ZoneHeight;
+            held.Tick(.05f);
+            Check(held.ZoneHeight>height,"momentum after release");
+            var resumed=Restore(held);
+            held.Tick(.4f);
+            resumed.Tick(.4f);
+            Check(held.FishHeight==resumed.FishHeight && held.ZoneHeight==resumed.ZoneHeight &&
+                held.CatchProgress==resumed.CatchProgress && held.ZoneSpeed<0,"resume in motion");
+            foreach(bool hold in new[]{true,false})
             {
-                if(t.RunningFish || t.Tension>78) t.Pulling=false;
-                else if(t.Tension<45) t.Pulling=true;
+                held=Restore(t);
+                held.Pulling=hold;
+                held.Tick(10);
+                Check(!held.FightingFish && held.PersonalFish==0 && held.Workers[held.Player].FishingSkill==0 &&
+                    !held.Workers[held.Player].Catch && held.ValidReel(),"constant input loses");
+            }
+            var expired=Restore(t);
+            expired.LineTicks=Town.FightLimit-1;
+            expired.Tick(.05f);
+            Check(!expired.FightingFish && expired.LastLength==0 && expired.ValidReel() &&
+                !expired.Workers[expired.Player].Catch && expired.PersonalFish==0,"timeout clears the hook");
+            int ticks=0;
+            for(;ticks<Town.FightLimit && t.FightingFish;ticks++)
+            {
+                // Correct only five times per simulated second, allowing for the zone's momentum.
+                if(ticks%4==0) t.Pulling=t.ZoneHeight+6*t.ZoneSpeed<t.FishHeight;
                 t.Tick(.05f);
             }
+            Check(ticks>100,"tracking takes sustained input");
             Check(t.LastFish==hook && t.LastLength>0 && t.Workers[t.Player].FishingSkill==1 &&
                 (t.SoloJourney ? t.PersonalFish==1 : t.Workers[t.Player].Catch),"land "+hook);
             var saved=Restore(t);

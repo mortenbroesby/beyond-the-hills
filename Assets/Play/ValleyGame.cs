@@ -95,6 +95,8 @@ namespace Hills
             framingResident=false;
             speed=1;
             paused=false;
+            liftPointer=null;
+            if(town.FightingFish) town.Pulling=false;
             Map();
             if(restore?.ChoosingMayor==true) Open(Panel.Planner);
             else if(town.Cave.Active) ShowExpedition(true);
@@ -506,6 +508,11 @@ namespace Hills
 
         void ReadPlayerInput()
         {
+            if(playing && panel==Panel.Map && town.FightingFish)
+            {
+                ReadFishingInput();
+                return;
+            }
             if(Input.GetKeyDown(KeyCode.Escape))
             {
                 requested=default;
@@ -576,7 +583,7 @@ namespace Hills
         // Scripted proofs advance in valley seconds. Camera follow uses wall time.
         void Advance(float dt,float? elapsed=null)
         {
-            float seconds=paused ? 0 : dt*speed;
+            float seconds=paused ? 0 : town.FightingFish ? dt : dt*speed;
             var input=new FrameInput(this);
             if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map || orders || site>=0 || follow>=0) { choosingWork=false; neighbourPage=-1; ClearWorldChoice(); }
             if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
@@ -792,7 +799,7 @@ namespace Hills
                 return new Vector2(70,H-(aboveSlots ? 145+activityHeight : 70));
             }
         }
-        bool WalkingMode => Personal && tool==Tool.Inspect && !ActionMenu && !town.SettlersComing && !orders && gardenTool==PlotKind.Walk && !(town.SoloJourney && (target.HasValue || trailPage!=TrailPage.Walk || town.BuildingStop));
+        bool WalkingMode => Personal && !town.FightingFish && tool==Tool.Inspect && !ActionMenu && !town.SettlersComing && !orders && gardenTool==PlotKind.Walk && !(town.SoloJourney && (target.HasValue || trailPage!=TrailPage.Walk || town.BuildingStop));
         bool CanTurnMap => !orders && site<0 && follow<0 && tool==Tool.Inspect &&
             (!Personal || gardenTool==PlotKind.Walk ||
              gardenCell.HasValue && SeedBar);
