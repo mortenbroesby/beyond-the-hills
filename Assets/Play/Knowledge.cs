@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 using static UnityEngine.Mathf;
 
 namespace Hills
@@ -228,32 +229,47 @@ namespace Hills
             return new Rect(index%2*cell,index/2*StudyRow-Round(studyOffset),cell-5,StudyRow-4);
         }
 
+        void RevealStudy(int index)
+        {
+            float top=index/2*StudyRow;
+            studyOffset=Clamp(studyOffset,top+StudyRow-listArea.height,top);
+            studyOffset=Clamp(studyOffset,0,listLimit);
+        }
+
         void StudyList(Rect area)
         {
             float limit=Max(0,(Topics.Length+1)/2*StudyRow-area.height);
+            BeginList(area,limit);
             if(shownStudy!=inspected)
             {
-                float top=System.Array.IndexOf(Topics,inspected)/2*StudyRow;
-                studyOffset=Clamp(studyOffset,top+StudyRow-area.height,top);
+                RevealStudy(System.Array.IndexOf(Topics,inspected));
                 shownStudy=inspected;
             }
             studyOffset=Clamp(studyOffset,0,limit);
-            BeginList(area,limit);
             for(int i=0;i<Topics.Length;i++)
             {
                 var r=StudyCard(i,area.width);
-                if(r.yMax<=0 || r.y>=area.height) continue;
                 var item=Topics[i];
+                // A fixed key keeps focus when the card scrolls. Only its focus ring moves.
+                if(ActionAt(area,StudyName(item))) inspected=item;
+                var button=hitLayer[actionIndex-1];
+                if(button.userData==null)
+                {
+                    button.userData=i;
+                    button.pickingMode=PickingMode.Ignore;
+                    button.RegisterCallback<FocusEvent>(e=>RevealStudy((int)((VisualElement)e.currentTarget).userData));
+                }
+                float top=Clamp(r.y,0,area.height);
+                float height=Min(area.height,r.yMax)-top;
+                PositionAt(button,new Rect(area.x+r.x,area.y+top,r.width,Max(1,height)));
+                button.style.opacity=height>0 ? 1 : 0;
+                if(height<=0) continue;
                 bool selected=inspected==item,known=town.Learned(item);
                 Outline(r,selected?Pine:Ink,selected?Gold:Line,9,selected?2:1);
                 ActionIcon(r.x+4,r.center.y-19,38,StudyIcon(item));
                 float a=r.x+43,w=r.width-46;
                 Label(a,r.center.y-20,w,21,ResearchCatalog.Caption(item),16,true,selected?Gold:Cream);
                 Label(a,r.center.y,w,19,known?"Learned":town.StudyCost(item)+" points",14,false,known?Gold:MutedText);
-                // Keep keyboard submit on visible cards. The viewport handles taps and drags.
-                var hit=new Rect(area.x+r.x,area.y+Max(0,r.y),r.width,Min(area.height,r.yMax)-Max(0,r.y));
-                if(ActionAt(hit,StudyName(item))) inspected=item;
-                hitLayer[actionIndex-1].pickingMode=UnityEngine.UIElements.PickingMode.Ignore;
             }
             EndList();
             ScrollBar(area,limit,studyOffset);

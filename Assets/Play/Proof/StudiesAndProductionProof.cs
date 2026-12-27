@@ -1,6 +1,7 @@
 #if VALLEY_PROOF
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -14,6 +15,18 @@ namespace Hills
                 case 1:
                     BeginRiverSchool();
                     OpenKnowledge();
+                    RefreshScreen();
+                    var final=Topics[Topics.Length-1];
+                    var target=hitLayer.Q<ScreenAction>(StudyName(final)) ?? throw new Exception("Last study missing from keyboard order");
+                    target.Focus();
+                    RefreshScreen();
+                    if(studyOffset!=listLimit || inspected!=Study.Practice || town.KnowledgePoints!=0 ||
+                        target.panel.focusController.focusedElement!=target) throw new Exception("Keyboard scroll lost focus or changed study");
+                    SubmitButton(target);
+                    RefreshScreen();
+                    if(inspected!=final) throw new Exception("Keyboard study submit");
+                    target.Blur();
+                    StudyInput(new ListGesture {type=GestureType.ScrollWheel,mousePosition=listArea.center,delta=Vector2.down*100});
                     GuestAction("Hospitality");
                     if(listOwner!=Panel.Knowledge || listLimit<=0) throw new Exception("Book needs a scrollable study list");
                     void Swipe(GestureType type,Vector2 point) =>
