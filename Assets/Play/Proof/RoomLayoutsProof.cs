@@ -275,6 +275,101 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        float inspectionZoom;
+        int orderedCell,initialPlanks;
+
+        ProofAction CheckVillageRooms(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    difficulty=Difficulty.Easy;
+                    chosenValley=Valley.Meadow;
+                    BeginVillageProof();
+                    town.Trees.Clear();
+                    Array.Fill(town.Discovered,-1);
+                    town.SetStock(Good.Plank,12);
+                    town.SetStock(Good.Stone,6);
+                    town.DayTick=0;
+                    if(!town.Place(Kind.LoftHouse,-5,0)) throw new Exception("Place loft");
+                    Advance(100);
+                    SelectSite(1,true);
+                    initialPlanks=town.Available(Good.Plank);
+                    inspectionZoom=zoom;
+                    Shot("Inspect");
+                    break;
+                case 2:
+                    PressOrder(MapCommand.Inside);
+                    GuestAction("Stairs");
+                    world.TurnRoom(1);
+                    if(Personal || !villageRoom || town.Controlled>=0 || visit.Level!=1 ||
+                        hitLayer.Q<ScreenAction>("Sleep")!=null) throw new Exception("Village inspection");
+                    Shot("Inside");
+                    break;
+                case 3:
+                    GuestAction("Plan chest");
+                    orderedCell=visit.Cells-visit.Width*3+1;
+                    RoomTap(world.RoomPixel(orderedCell));
+                    if(!canPlacePiece || previewCell!=orderedCell) throw new Exception("Preview chest");
+                    AdvanceRoom(0);
+                    Shot("Preview");
+                    break;
+                case 4:
+                    GuestAction("Order · 1 plank");
+                    for(int i=0;i<200 && town.RoomBuilder(visit.House)==null;i++) Advance(.05f);
+                    if(town.RoomBuilder(visit.House)?.Cargo!=Good.Plank || !Save()) throw new Exception("Save delivery");
+                    Shot("Delivery");
+                    break;
+                case 5:
+                    StartValley(saved);
+                    SelectSite(1,true);
+                    PressOrder(MapCommand.Inside);
+                    GuestAction("Stairs");
+                    for(int i=0;i<400 && town.RoomBuilder(visit.House)?.Timer>50;i++) Advance(.05f);
+                    if(town.RoomBuilder(visit.House)==null || visit.ItemAt(orderedCell)!=Furnishing.None)
+                        throw new Exception("Restored delivery");
+                    Shot("Build");
+                    break;
+                case 6:
+                    Advance(5);
+                    if(visit.ItemAt(orderedCell)!=Furnishing.Store || town.Available(Good.Plank)!=initialPlanks-1)
+                        throw new Exception("Completed public chest");
+                    Shot("Built");
+                    break;
+                case 7:
+                    RoomTap(world.RoomPixel(1));
+                    GuestAction("Remove bed");
+                    GuestAction("Plan bed");
+                    RoomTap(world.RoomPixel(1));
+                    GuestAction("Order bed");
+                    Advance(25);
+                    if(visit.ItemAt(1)!=Furnishing.Bed || town.Beds!=6 || town.Available(Good.Plank)!=initialPlanks-1)
+                        throw new Exception("Replacement bed");
+                    GuestAction("Outside");
+                    if(panel!=Panel.Map || Personal || zoom!=inspectionZoom || town.Controlled>=0)
+                        throw new Exception("Return to Village");
+                    break;
+                case 8:
+                    SelectSite(0,true);
+                    PressOrder(MapCommand.Inside);
+                    Back();
+                    if(visit!=null || panel!=Panel.Map) throw new Exception("Leave hall");
+                    foreach(Kind kind in Enum.GetValues(typeof(Kind)))
+                    {
+                        var site=new Site { Kind=kind,Complete=true };
+                        if(!site.Outdoor) continue;
+                        town.RegisterSite(site);
+                        SelectSite(town.Sites.Count-1,false);
+                        RefreshScreen();
+                        for(int i=0;i<siteLayer.childCount;i++)
+                            if(siteLayer[i] is SiteAction key && key.Command==MapCommand.Inside)
+                                throw new Exception("Inside outdoor site "+kind);
+                    }
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRackTransfers(int step)
         {
             void Press(string caption)

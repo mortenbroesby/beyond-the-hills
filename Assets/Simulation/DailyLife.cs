@@ -111,7 +111,7 @@ namespace Hills
         }
 
         // Record reachable floor and the furniture it borders in one flood fill.
-        int Explore(int start)
+        int Explore(int start,bool walking=false)
         {
             Array.Fill(parent,-1);
             int count=1;
@@ -128,7 +128,7 @@ namespace Hills
                 {
                     int anchor=anchors[next];
                     if(anchor>=0) { parent[anchor]=cell; return; }
-                    if(parent[next]>=0 || !Open(next)) return;
+                    if(parent[next]>=0 || !Open(next) || walking && Planned(next)) return;
                     parent[next]=cell;
                     queue[count++]=next;
                 }
@@ -146,7 +146,7 @@ namespace Hills
         public int RackApproach()
         {
             if(!HasRack) return -1;
-            int count=Explore(Feet);
+            int count=Explore(Feet,true);
             for(int i=0;i<count;i++)
                 if(BesideRack(queue[i])) return queue[i];
             return -1;
@@ -191,12 +191,21 @@ namespace Hills
                 if(!room.ChangeLevel(i) || !room.Accessible()) return false;
             return true;
         }
-        public bool CanStep(int cell) => Open(cell) &&
+        public bool Planned(int cell)
+        {
+            if(House.RoomOrder==Furnishing.None || House.RoomCell/Cells!=Level) return false;
+            int delta=cell-House.RoomCell%Cells;
+            return delta>=0 && delta%Width<2 && delta/Width<Height(House.RoomOrder);
+        }
+
+        public void RefreshFurniture() => IndexFloor();
+
+        public bool CanStep(int cell) => Open(cell) && !Planned(cell) &&
             Math.Abs(cell%Width-Feet%Width)+Math.Abs(cell/Width-Feet/Width)==1;
         public int NextStep(int destination)
         {
-            if(!Open(destination) || destination==Feet) return -1;
-            Explore(destination);
+            if(!Open(destination) || Planned(destination) || destination==Feet) return -1;
+            Explore(destination,true);
             return parent[Feet];
         }
         public bool Step(int cell)
@@ -207,6 +216,7 @@ namespace Hills
         }
         public bool Place(int cell,Furnishing item,bool preview=false)
         {
+            if(!preview && House.RoomOrder!=Furnishing.None) return false;
             if(Merchant || Ruin!=null || !Open(cell) || (item!=Furnishing.Bed && item!=Furnishing.Chest && item!=Furnishing.Store)) return false;
             House.Floor[StorageCell(cell)]=item;
             bool allowed=IndexFloor() && Open(Feet) && Accessible();
@@ -231,7 +241,7 @@ namespace Hills
         public bool CanEdit(int cell)
         {
             int anchor=Anchor(cell);
-            return !Merchant && Ruin==null && anchor>=0 && !House.FixedChest(StorageCell(anchor)) &&
+            return House.RoomOrder==Furnishing.None && !Merchant && Ruin==null && anchor>=0 && !House.FixedChest(StorageCell(anchor)) &&
                 !House.Chests.Exists(c=>c.Cell==StorageCell(anchor) && !c.Empty);
         }
 

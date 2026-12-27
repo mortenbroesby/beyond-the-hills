@@ -10,7 +10,7 @@ namespace Hills
         {
             None, Daily, Role, Guide, Mayor, Appoint, NextResident, Pause, Speed, Settings, Overview, Goods, Build, Road, RotatePlan, People, More,
             Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Bushes, Planting, Land, DoneFields, Sow, FarmCrew, FarmStaff, WorkshopStaff,
-            Biscuits, Knowledge, Batch, FoundHall, Atlas, Workplace, Enter, Walk, DeliverLog, TakeLog, TakePlank, Close,
+            Biscuits, Knowledge, Batch, FoundHall, Atlas, Workplace, Inside, Enter, Walk, DeliverLog, TakeLog, TakePlank, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
             Farmer, Harvester, AutoFarm, DoneFarm, BuilderSlot, BuilderLimit, AutoBuilder, DoneBuilder,
@@ -138,6 +138,9 @@ namespace Hills
                 case MapCommand.FoundHall: town.FoundHall(); break;
                 case MapCommand.Atlas: OpenAtlas(); break;
                 case MapCommand.Workplace: workplacePage=true; break;
+                case MapCommand.Inside:
+                    if(!Personal && s!=null && s.Enterable) OpenRoom(new RoomVisit(s),true);
+                    break;
                 case MapCommand.Enter: if(town.AtDoor(s)) EnterRoom(s); break;
                 case MapCommand.Walk:
                     var gate=town.VisitorGate(s);

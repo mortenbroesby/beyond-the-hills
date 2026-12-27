@@ -8,6 +8,7 @@ namespace Hills
         void ScheduleWork()
         {
             ScheduleDismantling();
+            ScheduleRoomOrders();
             DispatchRecovery();
             StaffForagers();
             for(int order=0;order<Sites.Count;order++)

@@ -532,7 +532,7 @@ namespace Hills
             var input=new FrameInput(this);
             if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map || orders || site>=0 || follow>=0) { choosingWork=false; neighbourPage=-1; ClearWorldChoice(); }
             if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
-            if(panel==Panel.Room && stickInput!=Vector2.zero) DriveRoom(stickInput);
+            if(panel==Panel.Room && !villageRoom && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
             bool arriving=town.SettlersComing;
             bool casting=town.PersonalCast;

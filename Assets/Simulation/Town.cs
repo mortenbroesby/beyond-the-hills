@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, CollectBoard, StoreBoard }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, CollectBoard, StoreBoard, FitRoom }
 
     [Serializable]
     public class Recovery
@@ -485,6 +485,7 @@ namespace Hills
                 EndVisitAt(s.Number);
                 s.HutFace=s.HarvestFace=-1;
                 s.BatchOrdered=false;
+                RoomBuilder(s)?.GoHome();
                 RecallFurniture(s);
                 foreach (Worker w in Workers)
                     if (w.SiteIndex == site || Fetching(w,s)) w.GoHome();
@@ -511,6 +512,7 @@ namespace Hills
             Site s = Sites[site];
             EndVisitAt(s.Number);
             if(HelpingVillage && Workers[Player].SiteIndex==site) ResumeRuna();
+            CancelPiece(s);
             BeginDismantling(s);
             RecallFurniture(s);
             foreach (Worker w in Workers)
@@ -734,6 +736,7 @@ namespace Hills
                 return;
             }
             if (w.Task is Work.FetchFood or Work.DeliverFood) { CarryFood(w); return; }
+            if (w.Task==Work.FitRoom) { StepRoomOrder(w); return; }
             if (w.Task==Work.Dismantle) { StepDismantling(w); return; }
             if (w.Task==Work.Forage) { Forage(w); return; }
             if (w.Task==Work.Garden) { SharedGarden(w); return; }
