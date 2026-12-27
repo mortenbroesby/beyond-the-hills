@@ -164,16 +164,26 @@ namespace Hills
             FoodDelivery.HandOff(w,Sites,ref GrainSeeds);
         }
 
+        public int FoodRackCapacity(Site site) => site.Kind switch
+        {
+            Kind.Bakery => ProductionCatalog.Batch(Good.Bread).Yield+(Learned(Study.BatchBaking) ? 1 : 0),
+            Kind.Windmill => ProductionCatalog.Batch(Good.Flour).Yield+(Learned(Study.Milling) ? 1 : 0),
+            Kind.Farm => 1,
+            _ => 0
+        };
+
         public bool ValidBreadRoutes()
         {
             var pickups=new HashSet<(int,int)>();
             var targets=new HashSet<int>();
             foreach(var s in Sites)
             {
+                if(s.NextBreadBonus && (s.Kind!=Kind.Bakery || !s.Complete || !Learned(Study.BatchBaking))) return false;
                 if(!FoodSite(s)) continue;
                 Good output=ProductionCatalog.Building(s.Kind).Product;
                 if(s.Ready!=Good.None && (s.Ready!=output || !s.Complete)) return false;
-                int capacity=s.Kind==Kind.Farm ? 1 : ProductionCatalog.Batch(output).Yield+(s.Kind==Kind.Windmill ? 1 : 0);
+                // A pending bonus means the last batch was ordinary.
+                int capacity=FoodRackCapacity(s)-(s.NextBreadBonus ? 1 : 0);
                 if(s.ReadyCount<0 || s.ReadyCount>capacity || (s.Ready==Good.None)!=(s.ReadyCount==0)) return false;
                 foreach(var g in new[]{Good.Grain,Good.Flour,Good.Bread})
                 {

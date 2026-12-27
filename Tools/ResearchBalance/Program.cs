@@ -1,129 +1,93 @@
 using System;
+using System.Linq;
 using Hills;
 
-// Owner-review experiment only. No new Study IDs, player rules or checkpoint fields.
-static void Check(bool ok,string message)
+// Compare deliberate research orders. Every village pays for the same prerequisite paths.
+if(args.Length>1 || (args.Length==1 && args[0]!="--stock-up"))
+    throw new ArgumentException("Expected no arguments or --stock-up");
+Console.WriteLine("seed,days,target,bakingDay,framingDay,people,completed,meals,diners,winterMeals,winterDiners,coldNights,baked,bonus,stored");
+if(args.Length==0)
 {
-    if(!ok) throw new Exception(message);
+    foreach(int seed in new[]{9,17})
+    foreach(bool framing in new[]{false,true})
+    foreach(bool baking in new[]{false,true})
+        Run(seed,0,baking,framing);
+}
+else
+{
+    // A fully stocked bakery earns no bonus. Compare the next higher order.
+    foreach(bool baking in new[]{false,true}) Run(9,32,baking,false);
 }
 
-Check(Enum.GetValues<Study>().Length==10,"Revisit the trial against the new live study list");
-var baking=new Trial(Study.Milling);
-var framing=new Trial(Study.Joinery);
-
-static void Learn(Trial trial)
+static void Run(int seed,int target,bool baking,bool framing)
 {
-    var t=trial.Town;
-    var school=new Site {Kind=Kind.School,Complete=true,X=-5};
-    t.Sites.Add(school);
-    var scholar=t.Workers.Find(w=>!w.Adventurer && w.Task==Work.Idle);
-    void Staff()
+    var t=Town.NewVillage(seed,Difficulty.Normal);
+    t.ShortFirstYear=true;
+    t.HeatingTrial=true;
+    int days=4*t.SeasonLength;
+    int fed=0,diners=0,winterFed=0,winterDiners=0,cold=0,baked=0,flour=0;
+    int bakingDay=0,framingDay=0;
+    bool orderedBaking=false,orderedFraming=false;
+    void Check(bool ok,string detail)
     {
-        scholar.Task=Work.Studying;
-        scholar.SiteIndex=t.SchoolIndex;
-        scholar.X=school.GateX;
-        scholar.Z=school.GateZ;
-    }
-    Staff();
-    Check(t.ScholarPresent && !trial.Tick(),"Missing prerequisite must block learning");
-    scholar.Task=Work.Idle;
-    scholar.SiteIndex=-1;
-    int work=t.RemainingStudy(trial.Required);
-    int steps=0;
-    while(t.PlanStudy(trial.Required).Next is Study next)
-    {
-        Check(++steps<=StudyRules.Count,"Repeated prerequisite");
-        Check(t.StartStudy(next),"Could not assign "+next);
-        for(int i=0;i<3200 && !t.Learned(next);i++) t.Tick(.05f);
-        Check(t.Learned(next),"Stalled on "+next);
+        if(!ok) throw new Exception($"Seed {seed}, target {target}, day {t.Day}, baking={baking}, framing={framing}: {detail}");
     }
 
-    // Only the experimental topic runs on a separate clock. Exclude the walk to school.
-    Check(!trial.Tick(),"No scholar");
-    Staff();
-    school.Suspended=true;
-    Check(!trial.Tick(),"Suspended school");
-    school.Suspended=false;
-    for(int i=1;i<Trial.Cost;i++) Check(trial.Tick() && !trial.Learned,"Premature reward");
-    Check(trial.Tick() && trial.Learned && !trial.Tick(),"Study completion");
-    scholar.GoHome();
-    Console.WriteLine($"After {trial.Required} +{Trial.Cost} ticks ({SimulationClock.NormalSeconds(Trial.Cost)}s), {SimulationClock.NormalSeconds(work+Trial.Cost)}s from scratch");
-}
-
-static (int Loaves,bool Valid) Bake(Trial trial)
-{
-    var town=trial.Town;
-    var oven=new Site {Kind=Kind.Bakery,Complete=true,X=5};
-    town.Sites.Add(oven);
-    town.Today=new EconomyDay();
-    var batch=ProductionCatalog.Batch(Good.Bread);
-    oven.Stores[(int)Good.Flour]=batch.Amount;
-    ProductionWork.Finish(oven,Good.Bread,new StudyRules(town.StudyProgress),town.Today,ref town.MillGifts,Fitting.None);
-    if(trial.Learned)
+    Check(t.Planning && t.HallReady,"Expected a founded village with a mayor");
+    for(int day=1;day<=days;day++)
     {
-        oven.ReadyCount++;
-        oven.MadeToday++;
-        town.Today.Baked++;
-        town.Today.Produce(Good.Bread);
-    }
-    Check(oven.Stores[(int)Good.Flour]==0 && town.Today.Goods[(int)Good.Flour].Used==batch.Amount,"Flour accounting");
-    Check(oven.ReadyCount==town.Today.Baked && oven.MadeToday==oven.ReadyCount &&
-        town.Today.Goods[(int)Good.Bread].Made==oven.ReadyCount,"Bread accounting");
-    bool valid=town.ValidBreadRoutes();
-    town.Sites.Remove(oven);
-    return (oven.ReadyCount,valid);
-}
+        bool winter=t.CurrentSeason==Season.Winter;
+        if(target>0 && t.CurrentSeason==Season.Autumn && t.SeasonDay==1)
+        {
+            var oven=t.Sites.Find(s=>s.Kind==Kind.Bakery && s.Complete);
+            Check(oven!=null,"Missing bakery at autumn");
+            oven.StockTarget=target;
+        }
+        while(t.Day==day)
+        {
+            // Leave Practice to the mayor and never interrupt a scholar.
+            if(t.Learned(Study.Practice) && t.Scholar<0)
+            {
+                Study? next=t.PlanStudy(Study.Milling).Next ?? t.PlanStudy(Study.Joinery).Next;
+                if(!next.HasValue && baking && !t.Learned(Study.BatchBaking)) next=Study.BatchBaking;
+                if(!next.HasValue && framing && !t.Learned(Study.TimberFraming)) next=Study.TimberFraming;
+                if(next.HasValue && t.StartStudy(next.Value))
+                {
+                    if(next==Study.BatchBaking) orderedBaking=true;
+                    if(next==Study.TimberFraming) orderedFraming=true;
+                }
+            }
 
-static (int Duration,int Elapsed) Build(Trial trial,bool hammer)
-{
-    var site=new Site {Kind=Kind.Longhouse};
-    var cost=new BuildingCost(site.Kind);
-    site.Planks=cost.Planks;
-    site.Stones=cost.Stone-1;
-    var worker=new Worker {Cargo=Good.Stone,BorrowedHammer=hammer};
-    Check(!ConstructionWork.Staged(site) && ConstructionWork.Deliver(site,worker),"Last stone required");
-    int ticks=ConstructionWork.Duration(site,worker);
-    if(trial.Learned) ticks=(ticks*4+4)/5;
-    ConstructionWork.Start(site,worker,ticks);
-    int elapsed=0;
-    while(elapsed<ticks+2 && !site.Complete)
-    {
-        ConstructionWork.Advance(site,worker);
-        elapsed++;
+            t.Tick(10);
+            Check(t.QueuedStudy<0,"Unexpected automatic queue");
+            Check(orderedBaking || (t.Topic!=Study.BatchBaking && t.StudyTicks(Study.BatchBaking)==0),"Automatic baking");
+            Check(orderedFraming || (t.Topic!=Study.TimberFraming && t.StudyTicks(Study.TimberFraming)==0),"Automatic framing");
+            if(bakingDay==0 && t.Learned(Study.BatchBaking)) bakingDay=day;
+            if(framingDay==0 && t.Learned(Study.TimberFraming)) framingDay=day;
+            if(winter && t.DayTick==Town.SupperTick && t.ColdWork) cold++;
+        }
+        Check(t.DayTick==0 && t.Day==day+1 && t.Yesterday.Diners>0,"Missed a daily ledger");
+        Check(SettlementCheckpoint.Accepts(t,false),"Invalid dawn settlement");
+        var ledger=t.Yesterday;
+        fed+=ledger.Fed;
+        diners+=ledger.Diners;
+        baked+=ledger.Baked;
+        flour+=ledger.Goods[(int)Good.Flour].Used;
+        if(winter)
+        {
+            winterFed+=ledger.Fed;
+            winterDiners+=ledger.Diners;
+        }
     }
-    Check(site.Complete && site.Planks==cost.Planks && site.Stones==cost.Stone && worker.Cargo==Good.None,"Construction accounting");
-    return (ticks,elapsed);
-}
 
-var bread=Bake(baking);
-var byHand=Build(framing,false);
-var borrowed=Build(framing,true);
-Learn(baking);
-Learn(framing);
-var extra=Bake(baking);
-Check(extra.Loaves==bread.Loaves+1 && bread.Valid,"Bread control");
-Console.WriteLine($"Loaves per batch {bread.Loaves} -> {extra.Loaves}. Live bread route validation {bread.Valid} -> {extra.Valid}");
-foreach(bool hammer in new[]{false,true})
-{
-    var before=hammer ? borrowed : byHand;
-    var after=Build(framing,hammer);
-    Check(after.Duration==(int)Math.Ceiling(before.Duration*.8) && after.Elapsed<before.Elapsed,"Construction duration");
-    double builds=Math.Ceiling((double)Trial.Cost/(before.Elapsed-after.Elapsed));
-    Console.WriteLine($"Longhouse ({(hammer?"borrowed hammer":"by hand")}) {before.Duration} -> {after.Duration} ticks, "+
-        $"observed {before.Elapsed} -> {after.Elapsed}. {builds} builds to save {Trial.Cost} labour ticks");
-}
-
-sealed class Trial(Study required)
-{
-    public const int Cost=800;
-    public Study Required => required;
-    int progress;
-    public bool Learned => progress==Cost;
-    public readonly Town Town=new();
-    public bool Tick()
-    {
-        if(Learned || !Town.ScholarPresent || !Town.Learned(required)) return false;
-        progress++;
-        return true;
-    }
+    var recipe=ProductionCatalog.Batch(Good.Bread);
+    int bonus=baked-flour/recipe.Amount*recipe.Yield;
+    int completed=t.Sites.Count(s=>s.Complete);
+    Console.WriteLine($"{seed},{days},{target},{bakingDay},{framingDay},{t.Villagers},{completed},{fed},{diners},"+
+        $"{winterFed},{winterDiners},{cold},{baked},{bonus},{t.Available(Good.Bread)}");
+    Check(t.Year==2 && t.CurrentSeason==Season.Spring && winterDiners>0 && fed==t.MealsServed,"Incomplete winter");
+    Check(t.Learned(Study.Milling) && t.Learned(Study.Joinery),"Prerequisites unfinished");
+    Check((bakingDay>0)==baking && (framingDay>0)==framing,"Unexpected study completion");
+    Check(baking ? bonus>=0 : bonus==0,"Unexpected bonus loaves");
+    if(target>0 && baking) Check(bonus>0,"Higher order did not exercise baking");
 }

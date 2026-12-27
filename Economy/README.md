@@ -23,7 +23,7 @@ The generator checks product and ingredient relationships against the current pl
 
 ## Compare research plans
 
-[research.json](research.json) defines the ten studies. Copy it before trying a change. For example, set Joinery to 1,000 ticks in the copy and compare from the repository root.
+[research.json](research.json) defines the twelve studies. Copy it before trying a change. For example, set Joinery to 1,000 ticks in the copy and compare from the repository root.
 
 ```sh
 cp Economy/research.json /tmp/proposed-studies.json
@@ -31,7 +31,7 @@ cp Economy/research.json /tmp/proposed-studies.json
 python3 -B Tools/research.py --compare /tmp/proposed-studies.json
 ```
 
-The report reads both catalogs without changing either file or the game. It lists changed routes, their direct and cumulative costs, and affected buildings. With that edit a carpenter takes 132 staffed seconds instead of 120, and a tavern takes 180 instead of 168. These totals start from zero progress. The normal clock runs 20 simulation steps per second at a rate of 5/6. Round up once for the whole path. Travel, discovery, staffing delays and village outcomes require a playtest.
+The report reads both catalogs without changing either file or the game. It lists changed routes, their direct and cumulative costs, and affected buildings. With that edit a carpenter takes 132 staffed seconds instead of 120, a tavern takes 180 instead of 168 and Timber framing takes 156 instead of 144. These totals start from zero progress. The normal clock runs 20 simulation steps per second at a rate of 5/6. Round up once for the whole path. Travel, discovery, staffing delays and village outcomes require a playtest.
 
 For an accepted change edit `Economy/research.json`, regenerate and commit the source with `Assets/Simulation/ResearchCatalog.g.cs`. CI checks the compiled definitions.
 

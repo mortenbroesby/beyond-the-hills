@@ -29,8 +29,10 @@ namespace Hills
             return new BuildingCost(site.Kind).Planks*worker.WorkTicks(Gear.Hammer,ticks);
         }
 
-        public static void Start(Site site,Worker worker,int duration)
+        public static void Start(Site site,Worker worker,int duration,bool framing=false)
         {
+            // Freeze the discount after tool, training and village adjustments.
+            if(framing) duration=Math.Max(1,duration-duration/5);
             worker.Task=Work.Processing;
             worker.BuildTicks=duration;
             worker.Timer=Math.Max(1,(int)Math.Round(duration*(1-site.Progress)));

@@ -496,15 +496,21 @@ namespace Hills
             public readonly int? Target;
             public bool Low => Target.HasValue && Target.Value<Needed;
 
-            internal GuestOrder(int site,int? target,int stock,int gap)
+            internal GuestOrder(Town town,int site,int? target,int gap)
             {
                 Site=site;
                 Target=target;
-                Needed=stock+gap;
+                Needed=town.Available(Good.Bread)+gap;
                 var batch=ProductionCatalog.Batch(Good.Bread);
-                int batches=(gap+batch.Yield-1)/batch.Yield;
-                Flour=batches*batch.Amount;
-                Loaves=batches*batch.Yield;
+                bool trained=town.Learned(Study.BatchBaking);
+                bool bonus=town.Sites[site].NextBreadBonus;
+                Flour=Loaves=0;
+                while(Loaves<gap)
+                {
+                    Flour+=batch.Amount;
+                    Loaves+=batch.Yield+(bonus ? 1 : 0);
+                    bonus=trained && !bonus;
+                }
             }
         }
 
@@ -518,11 +524,11 @@ namespace Hills
             {
                 var s=Sites[i];
                 if(s.Kind!=Kind.Bakery || !s.Complete || s.Suspended) continue;
-                if(s.StockTarget==0 && Priority==i) return new GuestOrder(i,null,Available(Good.Bread),gap);
+                if(s.StockTarget==0 && Priority==i) return new GuestOrder(this,i,null,gap);
                 int target=s.StockTarget>0 ? s.StockTarget : 2*ProductionCatalog.Item(Good.Bread).Stack;
                 if(target>best) { best=target; index=i; }
             }
-            return index<0 ? null : new GuestOrder(index,best,Available(Good.Bread),gap);
+            return index<0 ? null : new GuestOrder(this,index,best,gap);
         }
 
         public string WelcomeIssue => Beds<=Villagers ? "Add beds" :

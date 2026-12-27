@@ -1,6 +1,6 @@
 namespace Hills
 {
-    public enum Study { Practice, Milling, Sawing, Smoking, Nursery, Handcarts, Metalworking, Joinery, Hospitality, Rivercraft }
+    public enum Study { Practice, Milling, Sawing, Smoking, Nursery, Handcarts, Metalworking, Joinery, Hospitality, Rivercraft, BatchBaking, TimberFraming }
     public enum RegionalCraft { None, Stonecutters, Millwrights }
 
     public partial class Town

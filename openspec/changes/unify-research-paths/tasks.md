@@ -16,4 +16,4 @@
 
 ## Separate balance decision
 
-The [headless comparison](../../../Tools/ResearchBalance/README.md) passed for Batch baking and Timber framing. Neither reward is in the player. A third uncollected loaf fails current bread route validation. Decide whether to pursue full-rack handling or a smaller bonus and whether the labour savings warrant playtesting before adoption.
+The [headless comparison](https://github.com/mortenbroesby/beyond-the-hills/blob/64f187641d2bc08c23f0d8574c93f5c9cc38599b/Tools/ResearchBalance/README.md) found that a third uncollected loaf failed bread route validation. The owner selected alternating batches and shorter construction work for [adoption checks](../adopt-research-rewards/tasks.md).

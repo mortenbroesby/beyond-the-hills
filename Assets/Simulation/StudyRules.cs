@@ -8,7 +8,7 @@ namespace Hills
         internal static int Cost(Study topic) => ResearchCatalog.Cost(topic);
         internal bool Learned(Study topic) => progress[(int)topic]==Cost(topic);
 
-        internal const int Count=(int)Study.Rivercraft+1;
+        internal const int Count=(int)Study.TimberFraming+1;
         public static Study? Prerequisite(Study topic) => ResearchCatalog.Prerequisite(topic);
 
         internal Study? Next(Study goal)

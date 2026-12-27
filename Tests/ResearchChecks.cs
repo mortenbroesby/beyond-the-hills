@@ -19,6 +19,8 @@ static class ResearchChecks
             Check(ResearchCatalog.Name(goal)!=null && ResearchCatalog.Cost(goal)>0,"Missing study definition");
             Check(town.PlanStudy(goal).Next==Study.Practice,"Every goal starts at practice");
         }
+        Check(town.PlanStudy(Study.BatchBaking).Seconds==120 && town.PlanStudy(Study.TimberFraming).Seconds==144,
+            "Full staffed paths for optional production studies");
         Check(Town.RequiredStudy(Kind.Tavern)==Study.Hospitality && town.PlanStudy(Study.Hospitality).Seconds==168 &&
             StudyRules.OnPath(Study.Hospitality,Study.Joinery) && !StudyRules.OnPath(Study.Hospitality,Study.Milling),
             "Tavern path");
@@ -48,5 +50,15 @@ static class ResearchChecks
             town.QueueStudy(Study.Smoking),"Queue needs discovery or a valid follow-up");
         town.PlanStudy(Study.Nursery);
         Check(town.Topic==Study.Milling && town.QueuedStudy==(int)Study.Smoking,"Browsing cannot change work");
+        var oven=new Site { Kind=Kind.Bakery, Complete=true };
+        town.RegisterSite(oven);
+        int index=town.Sites.IndexOf(oven);
+        Town.GuestOrder Forecast(int gap) => new Town.GuestOrder(town,index,null,gap);
+        Check(Forecast(5).Flour==3,"Untrained bread forecast");
+        Finish(Study.Milling);
+        Finish(Study.BatchBaking);
+        Check(Forecast(5).Flour==2 && Forecast(3).Loaves==5,"Count the second batch bonus");
+        oven.NextBreadBonus=true;
+        Check(Forecast(3).Flour==1 && Forecast(3).Loaves==3 && oven.NextBreadBonus,"Forecast preserves cadence");
     }
 }

@@ -558,6 +558,20 @@ namespace Hills
                         throw new Exception("Return from goal comparison");
                     break;
                 case 16:
+                    PressPower("Batch baking");
+                    if(inspected!=Study.BatchBaking || town.PlanStudy(inspected).Seconds!=120)
+                        throw new Exception("Batch baking path");
+                    Shot("Baking");
+                    break;
+                case 17:
+                    PressPower("Compare goals");
+                    PressPower("Timber framing");
+                    if(inspected!=Study.TimberFraming || town.PlanStudy(inspected).Seconds!=144 ||
+                        town.Scholar>=0 || town.QueuedStudy!=-1)
+                        throw new Exception("Timber framing path");
+                    Shot("Framing");
+                    break;
+                case 18:
                     Map();
                     town.SetStock(Good.Plank,12);
                     town.Wire=6;
@@ -571,14 +585,14 @@ namespace Hills
                     PressPower("Networks");
                     Shot("Grid");
                     break;
-                case 17:
+                case 19:
                     PressPower("Next network");
                     if(gridIndex!=1 || town.PowerAt(town.Poles[1].X,town.Poles[1].Z).Generation!=0)
                         throw new Exception("Disconnected grid");
                     Shot("SecondGrid");
                     break;
-                case 18: PressPower("Machines"); Shot("Machines"); break;
-                case 19:
+                case 20: PressPower("Machines"); Shot("Machines"); break;
+                case 21:
                     PressPower("Hall workbench");
                     if(site!=0 || !editingOrders || town.Poles.Count!=2) throw new Exception("Component route");
                     break;

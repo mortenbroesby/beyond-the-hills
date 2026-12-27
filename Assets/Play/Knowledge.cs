@@ -161,7 +161,7 @@ namespace Hills
             if(page==3) { CompareGoals(); return; }
             if(page!=0) { CraftComparison(); return; }
             float width=narrow ? Min(W-24,475) : Min(W-40,860);
-            float height=narrow ? Min(H-24,672) : 500;
+            float height=narrow ? Min(H-24,738) : 500;
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             Emblem(x+6,y+3,40,11);
@@ -176,26 +176,42 @@ namespace Hills
 
         static readonly Study[] Topics=(Study[])System.Enum.GetValues(typeof(Study));
 
+        static MarkArt StudyIcon(Study topic) => topic switch {
+            Study.Sawing=>MarkArt.Logs, Study.Nursery=>MarkArt.Seed,
+            Study.Joinery=>MarkArt.Home, Study.Hospitality=>MarkArt.Bell,
+            Study.Milling=>MarkArt.Wheat, Study.Smoking=>MarkArt.Fish,
+            Study.Rivercraft=>MarkArt.Bridge, Study.Handcarts=>MarkArt.Road,
+            Study.BatchBaking=>MarkArt.Cook, Study.TimberFraming=>MarkArt.Axe,
+            Study.Metalworking=>MarkArt.Anvil, _=>MarkArt.Work
+        };
+
         void CompareGoals()
         {
-            float width=Min(W-24,760),height=Min(H-24,664);
+            float width=Min(W-24,858),height=Min(H-24,narrow ? 732 : 620);
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             Label(x+10,y,width-62,46,"Compare goals",22,true,Gold);
             if(Button(x+width-48,y,46,"×",size:24)) { Back(); return; }
             Label(x+6,y+44,width-12,26,"Staffed time at 1× · Select a goal to view its path",15);
-            float w=(width-24)/2,h=(height-82)/5;
+            int columns=narrow ? 2 : 3;
+            float w=(width-8*(columns+1))/columns,h=(height-82)/Mathf.CeilToInt((float)Topics.Length/columns);
             for(int i=0;i<Topics.Length;i++)
             {
                 var goal=Topics[i];
                 var plan=town.PlanStudy(goal);
-                var r=new Rect(x+8+i%2*(w+8),y+72+i/2*h,w,h-5);
+                var r=new Rect(x+8+i%columns*(w+8),y+72+i/columns*h,w,h-5);
                 bool selected=goal==inspected;
                 Outline(r,selected ? Moss : Pine,selected ? Gold : Line,10);
                 string time=plan.Next==null ? "Learned" : plan.Seconds+"s";
-                Label(r.x+2,r.y+2,w-4,20,ResearchCatalog.Discipline(goal)+" · "+time,13,false,Gold);
-                Label(r.x+2,r.y+22,w-4,22,StudyName(goal),16,true);
-                Label(r.x+6,r.y+44,w-12,r.height-46,plan.NeedsDiscovery ? "Needs a far bank find" : Benefit(goal),14,false,Cream);
+                bool compact=r.height<82;
+                float titleTop=compact ? 17 : 23;
+                float benefitTop=compact ? 36 : 46;
+                if(!narrow) ActionIcon(r.x+7,r.y+8,32,StudyIcon(goal));
+                float pad=narrow ? 0 : 32;
+                Label(r.x+pad,r.y+1,w-pad,titleTop,ResearchCatalog.Discipline(goal)+" · "+time,narrow?13:15,false,Gold);
+                Label(r.x+pad,r.y+titleTop,w-pad,benefitTop-titleTop,StudyName(goal),narrow?16:18,true);
+                Label(r.x+5,r.y+benefitTop,w-10,r.height-benefitTop-1,
+                    plan.NeedsDiscovery ? "Needs a far bank find" : Benefit(goal),compact?13:narrow?14:16,false,Cream);
                 if(ActionAt(r,StudyName(goal)))
                 {
                     inspected=goal;
@@ -209,7 +225,7 @@ namespace Hills
         {
             Picture(new Rect(x,y,width,height),meadow,ScaleMode.ScaleAndCrop);
             Box(new Rect(x,y,width,height),new Color(.035f,.09f,.14f,.68f),8);
-            float step=height/6, half=width/2;
+            float step=height/ResearchCatalog.Rows, half=width/2;
             Rect Node(Study study)
             {
                 int column=ResearchCatalog.Column(study),row=ResearchCatalog.Row(study);
@@ -239,12 +255,7 @@ namespace Hills
                 if(selected) Box(new Rect(r.x-2,r.y-2,r.width+4,r.height+4),Gold,10);
                 Box(r,selected ? Moss : OnPath(topic) ? Pine : Ink,9);
                 string name=StudyName(topic);
-                var mark=topic switch {
-                    Study.Sawing=>MarkArt.Logs, Study.Nursery=>MarkArt.Seed,
-                    Study.Joinery=>MarkArt.Home, Study.Hospitality=>MarkArt.Bell,
-                    Study.Milling=>MarkArt.Wheat, Study.Smoking=>MarkArt.Fish,
-                    Study.Rivercraft=>MarkArt.Bridge, Study.Handcarts=>MarkArt.Road,
-                    Study.Metalworking=>MarkArt.Anvil, _=>MarkArt.Work };
+                var mark=StudyIcon(topic);
                 float side=Min(46,Min(r.height-4,r.width*.26f));
                 ActionIcon(r.x+3,r.center.y-side/2,side,mark);
                 float left=r.x+side+5,span=r.width-side-8;
@@ -254,7 +265,7 @@ namespace Hills
                 Label(left,r.center.y,span,line,state,narrow ? 13 : 14,false,learned ? Gold : Cream);
                 if(ActionAt(r,name)) inspected=topic;
             }
-            if(Button(x+half+6,y+step*5+2,half-10,"Compare crafts",size:15,h:step-4)) page=1;
+            if(Button(x+half+6,y+height-step+2,half-10,"Compare crafts",size:15,h:step-4)) page=1;
         }
 
         void StudyDetails(float x,float y,float width,float height)

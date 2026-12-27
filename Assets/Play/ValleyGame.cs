@@ -606,6 +606,8 @@ namespace Hills
                     Study.Handcarts=>"Hauling post unlocked · Two logs per trip",
                     Study.Joinery=>"Carpenter unlocked · Find it in Build",
                     Study.Hospitality=>"Tavern unlocked · Find it in Build",
+                    Study.BatchBaking=>"Batch baking · One extra loaf every second batch",
+                    Study.TimberFraming=>"Timber framing · 20% less labour on new building work",
                     Study.Rivercraft=>"River crafts learned · Choose a craft in Research",
                     _=>"Milling improved · "+StudyRate(Good.Flour,true)
                 });

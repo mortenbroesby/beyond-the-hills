@@ -6,6 +6,70 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckResearchRewards(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                    town.SetPlanning(false);
+                    town.Trees.Clear();
+                    SeedStudy(Study.Milling);
+                    SeedStudy(Study.BatchBaking);
+                    town.SetStock(Good.Bread,0);
+                    if(!town.Place(Kind.Bakery,-5,0)) throw new Exception("Bakery yard");
+                    var oven=town.Sites[1];
+                    oven.Complete=true;
+                    oven.Progress=1;
+                    town.SetStock(Good.Flour,2);
+                    for(int i=0;i<1800 && town.Available(Good.Bread)<2;i++) town.Tick(.05f);
+                    if(!oven.NextBreadBonus || town.Available(Good.Bread)!=2) throw new Exception("First ordinary batch");
+                    break;
+                case 2:
+                    world.Refresh(0,true);
+                    SelectSite(1,true);
+                    FrameWorkshop(-5,0,3);
+                    if(!Save() || !saved.Town.Sites[1].NextBreadBonus) throw new Exception("Pending bakery bonus");
+                    Shot("NextBatch");
+                    break;
+                case 3:
+                    StartValley(saved);
+                    var full=town.Sites[1];
+                    for(int i=0;i<1800 && !town.Baking(full);i++) town.Tick(.05f);
+                    if(!town.Baking(full)) throw new Exception("Start bonus batch");
+                    // Fill the hall during baking so that the carrier must leave all three loaves.
+                    town.SetStock(Good.Bread,2+town.SpaceFor(Good.Bread));
+                    for(int i=0;i<1800 && full.ReadyCount==0;i++) town.Tick(.05f);
+                    if(full.ReadyCount!=3 || !Save()) throw new Exception("Save full bakery");
+                    StartValley(saved);
+                    if(town.Sites[1].ReadyCount!=3 || town.Sites[1].NextBreadBonus)
+                        throw new Exception("Recover three loaves");
+                    SelectSite(1,true);
+                    FrameWorkshop(-5,0,3);
+                    world.Refresh(0,true);
+                    Shot("FullRack");
+                    break;
+                case 4:
+                    PressOrder(MapCommand.Inside);
+                    world.CheckRoomStock(Good.Bread,Good.Bread,Good.Bread);
+                    Shot("ThreeLoaves");
+                    break;
+                case 5:
+                    Back();
+                    town.SetStock(Good.Bread,0);
+                    for(int i=0;i<800 && town.Carried(Good.Bread)==0;i++) town.Tick(.05f);
+                    if(town.Carried(Good.Bread)==0 || !Save()) throw new Exception("Save bread carrier");
+                    StartValley(saved);
+                    break;
+                case 6:
+                    for(int i=0;i<1200 && town.Available(Good.Bread)<3;i++) town.Tick(.05f);
+                    if(town.Available(Good.Bread)!=3 || town.Sites[1].ReadyCount!=0 || town.Carried(Good.Bread)!=0)
+                        throw new Exception("Deliver all three loaves once");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckStudiesAndProduction()
         {
             switch(frame)

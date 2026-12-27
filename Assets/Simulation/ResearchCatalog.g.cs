@@ -3,6 +3,8 @@ namespace Hills
 {
     public static class ResearchCatalog
     {
+        public const int Rows = 7;
+
         public static Study? RequiredStudy(Kind id) => id switch
         {
             Kind.Fishery => Study.Practice,
@@ -38,6 +40,8 @@ namespace Hills
             Study.Joinery => Study.Sawing,
             Study.Hospitality => Study.Joinery,
             Study.Rivercraft => Study.Handcarts,
+            Study.BatchBaking => Study.Milling,
+            Study.TimberFraming => Study.Joinery,
             _ => (Study?)null
         };
 
@@ -53,6 +57,8 @@ namespace Hills
             Study.Joinery => 800,
             Study.Hospitality => 800,
             Study.Rivercraft => 800,
+            Study.BatchBaking => 800,
+            Study.TimberFraming => 400,
             _ => default
         };
 
@@ -68,6 +74,8 @@ namespace Hills
             Study.Joinery => 0,
             Study.Hospitality => 0,
             Study.Rivercraft => 1,
+            Study.BatchBaking => 1,
+            Study.TimberFraming => 0,
             _ => default
         };
 
@@ -78,11 +86,13 @@ namespace Hills
             Study.Sawing => 1,
             Study.Smoking => 2,
             Study.Nursery => 2,
-            Study.Handcarts => 3,
-            Study.Metalworking => 5,
+            Study.Handcarts => 4,
+            Study.Metalworking => 6,
             Study.Joinery => 3,
             Study.Hospitality => 4,
-            Study.Rivercraft => 4,
+            Study.Rivercraft => 5,
+            Study.BatchBaking => 3,
+            Study.TimberFraming => 5,
             _ => default
         };
 
@@ -98,6 +108,8 @@ namespace Hills
             Study.Joinery => "Joinery",
             Study.Hospitality => "Hospitality",
             Study.Rivercraft => "River crafts",
+            Study.BatchBaking => "Batch baking",
+            Study.TimberFraming => "Timber framing",
             _ => default
         };
 
@@ -113,6 +125,8 @@ namespace Hills
             Study.Joinery => "Joinery",
             Study.Hospitality => "Hospitality",
             Study.Rivercraft => "River crafts",
+            Study.BatchBaking => "Baking",
+            Study.TimberFraming => "Framing",
             _ => default
         };
 
@@ -128,6 +142,8 @@ namespace Hills
             Study.Joinery => "Craftsmanship",
             Study.Hospitality => "Community",
             Study.Rivercraft => "Exploration",
+            Study.BatchBaking => "Agriculture",
+            Study.TimberFraming => "Craftsmanship",
             _ => default
         };
 
@@ -143,6 +159,8 @@ namespace Hills
             Study.Joinery => "Build a carpenter to furnish homes.",
             Study.Hospitality => "Host neighbours at a tavern.",
             Study.Rivercraft => "Choose Stonecutters or Millwrights.",
+            Study.BatchBaking => "One extra loaf every second batch.",
+            Study.TimberFraming => "20% less building time after delivery.",
             _ => default
         };
     }

@@ -122,7 +122,7 @@ namespace Hills
                     unit.gameObject.SetActive(n<count);
                     if(n>=count) continue;
                     var mesh=unit.sharedMesh=SolidLoad(good);
-                    float scale=count==2 && good==Good.Bread ? .85f : 1;
+                    float scale=count>=2 && good==Good.Bread ? Mathf.Min(.85f,.88f/count/mesh.bounds.size.x) : 1;
                     unit.transform.localScale=Vector3.one*scale;
                     unit.transform.localPosition=new Vector3((n-(count-1)*.5f)*(.92f/count),
                         .352f-mesh.bounds.min.y*scale,0);
