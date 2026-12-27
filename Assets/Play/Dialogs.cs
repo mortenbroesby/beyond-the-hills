@@ -10,13 +10,35 @@ namespace Hills
         // The release job stamps the same version into both players.
         static string VersionLabel => "v" + Application.version;
 
+        Texture2D satinMenu;
+
+        bool LandingButton(Rect hit,string text,bool primary)
+        {
+            // Each unlettered plate includes twelve points of bleed for its shadow.
+            if(!satinMenu) satinMenu=Resources.Load<Texture2D>("SatinMenu");
+            bool hot=hit.Contains(pointer);
+            bool pressed=hot && Input.GetMouseButton(0);
+            float top=hit.y+(pressed ? 2 : 0);
+            var plate=new Rect(hit.x-12,top-12,hit.width+24,hit.height+24);
+            float row=primary ? (trial==Trial.None ? 0 : 92) : 184;
+            float density=satinMenu.width/240f;
+            Sprite(plate,satinMenu,new Rect(0,row*density,satinMenu.width,plate.height*density),
+                pressed ? new Color(.86f,.86f,.86f) : Color.white);
+            int size=primary ? 29 : 19;
+            Label(hit.x,top+(primary ? 1 : 2),hit.width,hit.height,text,size,true,
+                primary ? new Color(1,.96f,.78f,.7f) : new Color(0,.04f,.08f,.75f));
+            Label(hit.x,top,hit.width,hit.height,text,size,true,
+                primary ? new Color32(62,45,23,255) : hot ? Gold : Cream);
+            return ActionAt(hit,text);
+        }
+
         void Landing()
         {
             // Leave the lit windows in the middle of the painting clear.
             float centre=narrow ? W/2 : Max(166,W*.19f);
             float y=narrow ? H-258 : H*.38f+80;
             bool Entry(float dy,string text,bool primary=false) =>
-                Button(centre-108,y+dy-(primary?20:0),216,text,primary,true,primary?29:19,primary?68:48);
+                LandingButton(new Rect(centre-108,y+dy-(primary?20:0),216,primary?68:48),text,primary);
             string start=trial switch {
                 Trial.Guest=>"Try a guest",
                 Trial.Space=>"Try expansion",

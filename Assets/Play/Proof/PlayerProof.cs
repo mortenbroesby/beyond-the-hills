@@ -2302,6 +2302,7 @@ namespace Hills
                 "electric-works" => (0,11),
                 "utility-yards" => (0,16),
                 "wind-power" => (0,17),
+                "satin-menu" => (0,8),
                 "recovery" => (0,28),
                 "chest-transfer" => (393,396),
                 "warehouse-chests" => (426,436),
@@ -2548,6 +2549,7 @@ namespace Hills
                 frame++;
                 var action=scenario switch
                 {
+                    "satin-menu" => CheckSatinMenu(frame),
                     "hall" => CheckHall(frame),
                     "village-choices" => CheckVillageChoices(frame),
                     "pacing" => CheckPacing(frame),
