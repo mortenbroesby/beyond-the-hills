@@ -69,7 +69,7 @@ namespace Hills
             float x=narrow ? (W-352)/2 : Max(20,W*.21f-176), y=(H-456)/2;
             var frame=new Rect(x,y,352,456);
             Box(new Rect(x-1,y+3,354,456),Ink,18);
-            Satin(frame,new Rect(0,500,352,456));
+            Satin(frame,new Rect(0,396,352,456));
             Label(x,y+9,352,44,ValleyName(Valley.Meadow),29,true,Cream);
             void Heading(float top,string title,float gap)
             {
@@ -93,14 +93,18 @@ namespace Hills
             Heading(y+161,"Choose your start",78);
             bool PathButton(float top,bool village,string title,string description)
             {
-                var hit=new Rect(x+12,top,328,80);
-                top=SatinPlate(hit,0,396);
+                // Both halves of the inset remain tappable right up to the divider.
+                var hit=new Rect(x+12,top,328,86);
+                bool hot=hit.Contains(pointer);
+                bool pressed=hot && Input.GetMouseButton(0);
+                if(hot) Box(hit,new Color(1,.9f,.65f,pressed ? .16f : .07f),12);
+                top+=(village ? 0 : 6)+(pressed ? 2 : 0);
                 if(village) ActionIcon(x+23,top+11,58,MarkArt.Home);
                 else Face(x+25,top+13,54,"Runa");
                 var prior=alignment;
                 alignment=TextAnchor.MiddleLeft;
-                Label(x+90,top+5,226,30,title,21,true,hit.Contains(pointer) ? Gold : Cream);
-                Label(x+90,top+34,226,40,description,15,false,Cream);
+                Label(x+90,top+5,226,30,title,21,true,hot ? Gold : Cream);
+                Label(x+90,top+34,226,40,description,15,false,new Color32(213,223,235,255));
                 alignment=prior;
                 return ActionAt(hit,title);
             }
@@ -109,7 +113,7 @@ namespace Hills
                 StartMeadow(true);
                 return;
             }
-            if(PathButton(y+286,false,"Start as Runa","Explore alone. Build a hall\nwhen you’re ready."))
+            if(PathButton(y+280,false,"Start as Runa","Explore alone. Build a hall\nwhen you’re ready."))
             {
                 StartMeadow(false);
                 return;
