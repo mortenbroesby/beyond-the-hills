@@ -22,3 +22,7 @@ River Meadow SHALL present new letters without requiring an activity or interrup
 - **WHEN** the player visits the journal, unread list, archive or a letter
 - **THEN** hybrid controls distinguish mail, activities and navigation and fit portrait, landscape and desktop
 - **AND** opened letters remain available through Archive under existing replacement rules
+
+#### Scenario: Resume after browsing
+- **WHEN** a player closes a folder or a journal letter using Close journal
+- **THEN** the map returns immediately in the same role without accepting anything or marking more letters read
