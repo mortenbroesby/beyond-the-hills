@@ -1,0 +1,4 @@
+- [ ] 1. Verify model rights, inspect skeletons and trace existing character paths.
+- [ ] 2. Author the shared motion and check both leg chains, support and loop closure on all three.
+- [ ] 3. Fit three clothed identities, inspect mantle coverage, face detail and motion at multiple distances.
+- [ ] 4. Record limitations, run strict validation and coverage, present for owner review and hold the merge.
