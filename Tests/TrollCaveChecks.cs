@@ -17,11 +17,32 @@ static class TrollCaveChecks
         return restored;
     }
 
+    static void WalkToArch(Town t)
+    {
+        var runa=t.Workers[t.Adventurer];
+        float x=runa.X,z=runa.Z;
+        int revision=t.DiscoveryRevision;
+        Check(t.WalkToDungeon()=="" && t.GuidingHero && t.HasTarget && !t.Cave.Active,"Route to dungeon");
+        Check(!t.EnterCave() && runa.X==x && runa.Z==z && t.DiscoveryRevision==revision,"No remote entry or discovery");
+        for(int i=0;i<2000 && t.HasTarget;i++) t.Tick(.05f);
+        Check(t.AtSecret(Secret.Ruins) && !t.Cave.Active && t.Ruin==RuinOutcome.Open,"Reach arch without entry or loot");
+    }
+
     public static void Run()
     {
+        var solo=Town.NewJourney(9);
+        Check(solo.WalkToDungeon()=="","Start solo walk");
+        solo.Tick(.5f);
+        Check(solo.MoveTo(solo.InnX,solo.InnZ+1)=="","Redirect to inn");
+        for(int i=0;i<2000 && solo.HasTarget;i++) solo.Tick(.05f);
+        Check(!solo.HasTarget && !solo.EnterCave(),"No entry after changing destination");
+        solo.Cave.Active=true;
+        Check(!solo.ValidCave(),"Reject a remote cave checkpoint");
+
         var t=Town.NewValley();
         t.ReleaseControl();
-        Check(t.EnterMappedCave() && t.CaveMove(-3,13),"Approach copper");
+        WalkToArch(t);
+        Check(t.EnterCave() && t.CaveMove(-3,13),"Approach copper");
         t.Tick(3);
         Check(t.Cave.Outcrop==0 && !t.MineCaveOre(),"Walking or empty hands never mine");
         var caveMiner=t.Workers[t.Adventurer];
@@ -43,7 +64,7 @@ static class TrollCaveChecks
         t.Tick(4);
         Check(t.Workers[t.Adventurer].Count(Good.Copper)==2 && t.Cave.MinedMask==1 && !t.MineCaveOre(),"Complete once");
         t.LeaveCave();
-        Check(t.EnterMappedCave() && t.Cave.MinedMask==1,"Persist depletion");
+        Check(t.EnterCave() && t.Cave.MinedMask==1,"Persist depletion");
         t.Cave.X=t.Cave.GoalX=15;
         t.Cave.Z=t.Cave.GoalZ=-9;
         foreach(var guard in t.Cave.Guards) guard.Health=0;
@@ -57,25 +78,18 @@ static class TrollCaveChecks
             Check(t.HasWoodenSpear && t.ValidCave() && !t.EnterCave() && !t.CaveAction(),"No remote cave");
             var chart=Town.NewValley(0,map,mode);
             chart.ReleaseControl();
-            var runa=chart.Workers[chart.Adventurer];
-            float x=runa.X,z=runa.Z;
-            int revision=chart.DiscoveryRevision;
-            Check(chart.EnterMappedCave() && chart.Cave.Active && chart.GuidingHero,"Direct chart entry");
-            Check(!chart.EnterMappedCave() && chart.DiscoveryRevision==revision && chart.Ruin==RuinOutcome.Open,"Map preserves ruins and discovery");
-            chart=Restore(chart);
-            chart.LeaveCave();
-            runa=chart.Workers[chart.Adventurer];
-            Check(chart.Controlled<0 && runa.X==x && runa.Z==z && chart.CanEnterMappedCave,"Return to village position");
             if(map==Valley.Meadow && mode==Difficulty.Easy)
             {
-                Check(chart.SendHero(chart.Adventurer,0) && !chart.EnterMappedCave() &&
-                    runa.Task==Work.Explore && chart.Destination==0 && chart.Controlled<0,"Protect scouting trip");
+                Check(chart.SendHero(chart.Adventurer,0) && chart.WalkToDungeon()!="" &&
+                    chart.Workers[chart.Adventurer].Task==Work.Explore && chart.Destination==0 && chart.Controlled<0,
+                    "Protect scouting trip");
                 for(int i=0;i<2000 && chart.Hero!=null;i++) chart.Tick(.05f);
-                Check(chart.EnterMappedCave() && chart.CaveMove(0,2),"Visit after scouting");
-                chart.Tick(24);
-                Check(chart.Cave.Defeated && !chart.Cave.Active && chart.Controlled<0 &&
-                    chart.CanEnterMappedCave && chart.ValidCave(),"Defeat returns to village");
             }
+            WalkToArch(chart);
+            Check(chart.EnterCave(),"Enter after walking");
+            chart=Restore(chart);
+            chart.LeaveCave();
+            Check(chart.GuidingHero && chart.AtSecret(Secret.Ruins),"Retreat at arch");
             void Defeat(Town visit)
             {
                 var hero=visit.Workers[visit.Adventurer];
@@ -88,8 +102,7 @@ static class TrollCaveChecks
                     !visit.HasTarget && visit.Coins==purse && hero.Slots[0].Tool==Gear.Axe && Restore(visit).Cave.Defeated,
                     "Defeat at hall with gear");
             }
-            runa.X+=2;
-            Check(chart.EnterMappedCave(),"Revisit");
+            Check(chart.EnterCave(),"Revisit");
             Defeat(chart);
             var gate=t.SecretAt(Secret.Ruins);
             t.Tick(1);
@@ -309,8 +322,7 @@ static class TrollCaveChecks
         t.LeaveCave();
         Check(t.EnterCave() && t.Cave.Cleared==2 && t.Cave.ChestOpen,"Persistent rewards");
         t.LeaveCave();
-        t.ReleaseControl();
-        Check(t.EnterMappedCave() && t.Cave.ChestOpen && t.Cave.Cleared==2 && t.Coins==coins+12,"Share walking entrance progress");
+        Check(t.EnterCave() && t.Cave.ChestOpen && t.Cave.Cleared==2 && t.Coins==coins+12,"Share walking entrance progress");
         t.Cave.Health=101;
         Check(!t.ValidCave(),"Invalid health");
         Console.WriteLine("Passed continuous troll cave, dodge, guard, counter and persistent loot.");

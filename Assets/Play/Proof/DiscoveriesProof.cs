@@ -230,7 +230,7 @@ namespace Hills
                     break;
                 case 15:
                     StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,true));
-                    BeginExpedition(true);
+                    WalkIntoCave();
                     var cave=town.Cave;
                     cave.PreviousX=cave.X=CaveTrail.ChestX;
                     cave.PreviousZ=cave.Z=CaveTrail.ChestZ+1;

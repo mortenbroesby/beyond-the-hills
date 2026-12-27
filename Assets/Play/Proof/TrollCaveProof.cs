@@ -26,7 +26,7 @@ namespace Hills
                     var hero=town.Workers[town.Adventurer];
                     hero.Slots[0]=new PackSlot{Tool=Gear.Pickaxe,Count=1};
                     hero.Equipped=0;
-                    BeginExpedition(true);
+                    WalkIntoCave();
                     town.CaveMove(-3,13);
                     Advance(3);
                     break;
@@ -45,7 +45,9 @@ namespace Hills
                 case 4:
                     if(town.Cave.MinedMask!=1) throw new Exception("Mine once");
                     Back();
-                    if(!town.TakeControl(town.Adventurer) || !town.AtHall) throw new Exception("Return to hall");
+                    if(town.MoveTo(town.HomeX,town.HomeZ)!="") throw new Exception("Walk home");
+                    FinishDungeonWalk();
+                    if(!town.AtHall) throw new Exception("Return to hall");
                     FocusResident();
                     town.SetStock(Good.Log,2);
                     Open(Panel.Forge);
@@ -156,11 +158,52 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void FinishDungeonWalk()
+        {
+            for(int i=0;i<2000 && town.HasTarget;i++) town.Tick(.05f);
+            if(town.HasTarget) throw new Exception("Walk did not finish");
+        }
+
+        void WalkIntoCave()
+        {
+            if(town.WalkToDungeon()!="") throw new Exception("Walk to arch");
+            FinishDungeonWalk();
+            FocusResident();
+            BeginExpedition();
+            if(!town.Cave.Active) throw new Exception("Enter at arch");
+        }
+
         ProofAction CheckMapDungeon(int step)
         {
             switch(step)
             {
                 case 1:
+                    StartValley(null,Town.NewJourney(9));
+                    GuestAction("Map");
+                    Shot("FirstMap");
+                    break;
+                case 2:
+                    var arch=town.SecretAt(Secret.Ruins);
+                    if(town.Known(arch.X,arch.Z)) throw new Exception("Map revealed ruins");
+                    GuestAction("Dungeon");
+                    if(!town.HasTarget || town.Cave.Active || !Personal || !Save()) throw new Exception("Start walking");
+                    StartValley(saved);
+                    if(!town.HasTarget || town.Cave.Active) throw new Exception("Restore walk");
+                    FinishDungeonWalk();
+                    if(!town.AtSecret(Secret.Ruins) || town.Cave.Active) throw new Exception("Wait at arch");
+                    GuestAction("Map");
+                    Shot("AtArch");
+                    break;
+                case 3:
+                    GuestAction("Enter dungeon");
+                    if(panel!=Panel.Cave || !Personal || !saved.Town.Cave.Active) throw new Exception("Enter after walking");
+                    StartValley(saved);
+                    if(!paused || panel!=Panel.Cave) throw new Exception("Restore paused");
+                    Back();
+                    if(!Personal || !town.AtSecret(Secret.Ruins) || !world.View.enabled) throw new Exception("Retreat at arch");
+                    Shot("Retreat");
+                    break;
+                case 4:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Normal;
                     BeginVillageProof(true);
@@ -170,26 +213,22 @@ namespace Hills
                     if(!atlas) throw new Exception("Open Adventure map from More");
                     Shot("DungeonMap");
                     break;
-                case 2:
-                    RefreshScreen();
-                    SubmitButton(hitLayer.Q<ScreenAction>("Enter dungeon"));
-                    RefreshScreen();
-                    if(panel!=Panel.Cave || !Personal || !town.Cave.FromMap || !saved.Town.Cave.Active ||
-                       saved.Overview || town.AtSecret(Secret.Ruins)) throw new Exception("Direct dungeon entry");
+                case 5:
+                    GuestAction("Walk to dungeon");
+                    if(!Personal || !town.HasTarget || town.Cave.Active) throw new Exception("Guide Runa from Village");
+                    FinishDungeonWalk();
+                    if(!town.AtSecret(Secret.Ruins) || town.Cave.Active) throw new Exception("Find arch");
+                    BeginExpedition();
+                    if(panel!=Panel.Cave || saved.Overview) throw new Exception("Enter from arch");
                     Shot("DungeonArrival");
                     break;
-                case 3:
-                    StartValley(saved);
-                    if(!paused || panel!=Panel.Cave || !town.Cave.FromMap) throw new Exception("Restore map entry");
+                case 6:
                     Back();
-                    if(!overview || town.Controlled>=0 || !town.Planning || !world.View.enabled ||
-                       !saved.Overview || !town.CanEnterMappedCave) throw new Exception("Return from dungeon");
-                    break;
-                case 4:
+                    BeginVillageProof(true);
                     if(!town.SendHero(town.Adventurer,0)) throw new Exception("Start scouting trip");
                     OpenAtlas();
                     RefreshScreen();
-                    if(hitLayer.Q<ScreenAction>("Enter dungeon")!=null || town.CanEnterMappedCave)
+                    if(hitLayer.Q<ScreenAction>("Dungeon")!=null || town.CanWalkToDungeon)
                         throw new Exception("Scout unavailable");
                     Shot("DungeonAway");
                     break;

@@ -10,7 +10,8 @@ namespace Hills
         Texture2D chartGrid;
         RenderTexture chart;
         Material chartPaint;
-        const int ChartRadius=34, ChartWidth=ChartRadius*2+1;
+        const int ChartRadius=34, ChartReach=43;
+        int chartOriginX;
         int chartDiscovery, chartRoads, chartBearing;
 
         void ReturnToAdventure()
@@ -43,14 +44,17 @@ namespace Hills
         }
 
         // Orthographic ground axes in chart coordinates (positive Z points south).
-        // Fit the diagonal of all 69 cells inside the chart with a half-unit border.
-        const float ChartScale=3.35f;
+        // Keep the central 69 cells and extend the arch side by 18 cells.
+        const float ChartScale=2.94f;
         Vector2 chartRight, chartDown;
         Vector2 ChartOffset(float x,float z) =>
             ChartScale*(x*new Vector2(chartRight.x,chartDown.x)+z*new Vector2(chartRight.y,chartDown.y));
 
+        Vector2 ChartPoint(Rect map,float x,float z) => map.center+ChartOffset(x-chartOriginX,z);
+
         void ChartTerrain(Rect rect)
         {
+            chartOriginX=(ChartReach-ChartRadius)*System.Math.Sign(town.SecretAt(Secret.Ruins).X);
             var view=world.View.transform;
             chartRight=new Vector2(view.right.x,-view.right.z);
             chartDown=new Vector2(-view.up.x,view.up.z);
@@ -88,14 +92,14 @@ namespace Hills
         // One extra sample around the perimeter keeps filtering centred on the outer cells.
         void UpdateChartGrid()
         {
-            const int stride=ChartWidth+2;
-            if(!chartGrid) chartGrid=new Texture2D(stride,stride,TextureFormat.RGBA32,false,true)
+            const int stride=ChartReach*2+3, rows=ChartRadius*2+3;
+            if(!chartGrid) chartGrid=new Texture2D(stride,rows,TextureFormat.RGBA32,false,true)
                 { wrapMode=TextureWrapMode.Clamp, name="Surveyed cells" };
             var pixels=chartGrid.GetPixelData<Color32>(0);
-            for(int row=0;row<stride;row++)
+            for(int row=0;row<rows;row++)
                 for(int col=0;col<stride;col++)
                 {
-                    int x=col-ChartRadius-1,z=row-ChartRadius-1;
+                    int x=chartOriginX+col-ChartReach-1,z=row-ChartRadius-1;
                     bool known=town.Known(x,z);
                     // Smooth only the discovery line. Unseen terrain never enters the texture.
                     int sight=known ? 12 : 0;
@@ -144,18 +148,22 @@ namespace Hills
             bool inn=town.Known(town.InnX,town.InnZ), post=town.Known(town.PostX,Town.PostZ);
             bool home=(hall || town.HasStop) && town.Known(homeX,homeZ);
             int count=(inn?1:0)+(post?1:0)+(home?1:0);
-            float height=330+52*Max(1,count);
+            float height=382+52*Max(1,count);
             var frame=new Rect((W-MapWidth)/2,(H-height)/2,MapWidth,height);
             if(ChartFrame(frame,"River Meadow",out var map)) { Map(); return; }
-            var key=new Rect(frame.x+10,map.yMax+9,336,52*Max(1,count)+12);
+            if(DungeonRoute(map)) return;
+            var key=new Rect(frame.x+10,map.yMax+61,336,52*Max(1,count)+12);
             JournalPaper(key);
             if(count==0) Label(key.x,key.y,key.width,key.height,"No landmarks discovered",16,true,Sepia);
             var player=town.Workers[town.Player];
-            var here=map.center+ChartOffset(player.X,player.Z);
+            var here=ChartPoint(map,player.X,player.Z);
+            var arch=town.SecretAt(Secret.Ruins);
+            var door=ChartPoint(map,arch.X,arch.Z);
+            if((here-door).sqrMagnitude<20*20) here=door+(map.center-door).normalized*21;
             int row=0;
             bool Landmark(int gx,int gz,string name,string shortName,bool village=false)
             {
-                var point=map.center+ChartOffset(gx,gz);
+                var point=ChartPoint(map,gx,gz);
                 string number=(row+1).ToString();
                 if((point-here).sqrMagnitude<15*15) here=point+new Vector2(12,-10);
                 MapNumber(point,number);
@@ -190,6 +198,60 @@ namespace Hills
             }
         }
 
+        // Keep the 46-point tap areas separate even when a turn brings two pins close.
+        Vector2 ScoutTarget(Rect map,Landmark place)
+        {
+            var point=ChartPoint(map,place.X,place.Z);
+            foreach(var neighbour in Town.Places)
+            {
+                var delta=point-ChartPoint(map,neighbour.X,neighbour.Z);
+                if(delta==Vector2.zero || Abs(delta.x)>=46 || Abs(delta.y)>=46) continue;
+                if(Abs(delta.x)>Abs(delta.y)) point.x+=Sign(delta.x)*(47-Abs(delta.x))/2;
+                else point.y+=Sign(delta.y)*(47-Abs(delta.y))/2;
+            }
+            return point;
+        }
+
+        bool DungeonRoute(Rect map)
+        {
+            var arch=town.SecretAt(Secret.Ruins);
+            var point=ChartPoint(map,arch.X,arch.Z);
+            var pin=point;
+            if(atlas)
+            {
+                // Leave each scout target intact when the arch projects beside it.
+                foreach(var place in Town.Places)
+                {
+                    var other=ScoutTarget(map,place);
+                    if(Abs(pin.x-other.x)>=45 || Abs(pin.y-other.y)>=45) continue;
+                    pin.x=other.x+Sign(pin.x-map.center.x)*45;
+                }
+            }
+            pin.x=Clamp(pin.x,map.x+22,map.xMax-22);
+            pin.y=Clamp(pin.y,map.y+22,map.yMax-22);
+            if((point-pin).sqrMagnitude>16*16)
+                Box(new Rect(point.x-4,point.y-4,8,8),Gold,4);
+            Outline(new Rect(pin.x-15,pin.y-15,30,30),Warning,Gold,15,2);
+            ActionIcon(pin.x-11,pin.y-11,22,MarkArt.Door);
+            bool ready=town.CanWalkToDungeon;
+            bool arrived=ready && town.GuidingHero && town.AtSecret(Secret.Ruins);
+            string label=arrived ? "Enter dungeon" : ready ? "Walk to dungeon" :
+                town.Hero?.Adventurer==true ? "Runa is away" : "Runa is busy";
+            bool tapped=ready && ActionAt(new Rect(pin.x-22,pin.y-22,44,44),"Dungeon");
+            if(!MailButton(map.x,map.yMax+5,map.width,label,arrived,ready) && !tapped) return false;
+            if(arrived) BeginExpedition();
+            else
+            {
+                string issue=town.WalkToDungeon();
+                if(issue!="") { Notice(issue); return true; }
+                CloseTrail();
+                Deselect();
+                FocusResident();
+                Notice("Walking to the dungeon");
+            }
+            return true;
+        }
+
         void AdventureMap()
         {
             var bounds=AdventureBounds;
@@ -202,15 +264,15 @@ namespace Hills
                 RiverButton(bounds.x+154,bounds.y+5,146);
                 if(panel!=Panel.Map) return;
             }
-            Vector2 Point(float a,float b) => map.center+ChartOffset(a,b);
+            Vector2 Point(float a,float b) => ChartPoint(map,a,b);
             foreach(var site in town.Sites)
             {
-                if(site.Kind==Kind.Hall || Abs(site.X)>ChartRadius || Abs(site.Z)>ChartRadius) continue;
+                if(site.Kind==Kind.Hall || Abs(site.X-chartOriginX)>ChartReach || Abs(site.Z)>ChartRadius) continue;
                 var roof=Point(site.X,site.Z);
                 Box(new Rect(roof.x-4,roof.y-3,8,6),Ink,1);
                 Box(new Rect(roof.x-3,roof.y-2,6,4),site.Complete ? Cream : Brass,1);
             }
-            if(Abs(town.HallX)<=ChartRadius && Abs(town.HallZ)<=ChartRadius)
+            if(Abs(town.HallX-chartOriginX)<=ChartReach && Abs(town.HallZ)<=ChartRadius)
             {
                 var hall=Point(town.HallX,town.HallZ);
                 Emblem(hall.x-13,hall.y-13,26,7);
@@ -220,7 +282,8 @@ namespace Hills
             {
                 var p=Town.Places[i];
                 var pt=Point(p.X,p.Z);
-                var hit=new Rect(pt.x-23,pt.y-23,46,46);
+                var target=ScoutTarget(map,p);
+                var hit=new Rect(target.x-23,target.y-23,46,46);
                 Box(new Rect(pt.x-20,pt.y-20,40,40),Ink,20);
                 Box(new Rect(pt.x-18,pt.y-18,36,36),journey==i ? Gold : Brass,18);
                 Box(new Rect(pt.x-15,pt.y-15,30,30),Pine,15);
@@ -235,21 +298,14 @@ namespace Hills
                 }
                 if(ActionAt(hit,known ? p.Name : p.Rumour) && hero==null) journey=i;
             }
-            if(hero!=null && Abs(hero.X)<=ChartRadius && Abs(hero.Z)<=ChartRadius)
+            if(hero!=null && Abs(hero.X-chartOriginX)<=ChartReach && Abs(hero.Z)<=ChartRadius)
             {
                 var pos=Point(hero.X,hero.Z);
                 Box(new Rect(pos.x-14,pos.y-14,28,28),Gold,14);
                 Portrait(town.Workers.IndexOf(hero),pos.x-13,pos.y-13,26);
             }
-            // Keep the dungeon action outside the rotating destination targets.
-            bool available=town.CanEnterMappedCave;
-            string dungeon=available ? "Enter dungeon" : hero?.Adventurer==true ? "Runa is away" : "Runa is busy";
+            if(DungeonRoute(map)) return;
             float x=map.x,y=map.yMax+54;
-            if(MailButton(x,map.yMax+5,328,dungeon,false,available))
-            {
-                BeginExpedition(true);
-                return;
-            }
             JournalPaper(new Rect(x-4,y,336,119));
             float actions=y+124;
             var place=Town.Places[journey];

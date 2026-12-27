@@ -180,7 +180,7 @@ namespace Hills
                 Villagers!=0 || Steward!=-1 || Priority!=0 || HaulPriority!=0 || HallReady || PackedSupper ||
                 Workers[0].Task is not (Work.Manual or Work.Fishing) || Workers[0].SiteIndex!=-1 || Independent ||
                 Tool!=PlotKind.Walk && !((Tool is PlotKind.Fell or PlotKind.Break) && HasTarget && PackHarvest) ||
-                Tutorial!=Lesson.Off || Depth!=0 || Cave.Active && (Cave.FromMap || SettlersComing || BuildingStop)) return false;
+                Tutorial!=Lesson.Off || Depth!=0 || Cave.Active && (SettlersComing || BuildingStop)) return false;
             if(!ValidFoundingWork() || !ValidFavour() || !ValidSupplies() || !TemporaryFire && (FireX!=0 || FireZ!=0)) return false;
             if(!HasStop) return true;
             if(TemporaryFire)
