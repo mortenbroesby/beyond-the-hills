@@ -1,0 +1,6 @@
+- [ ] 1. Baseline openings, separate professions, price Forestry, integrate school and lodge planning and prove renewal without player intervention.
+- [ ] 2. Implement persistent mixed designations, cutting and protection with preview, confirmation, cancellation, clearance and recovery.
+- [ ] 3. Prove species timing, physical yields, seed custody, labour and solo control. Verify models, stages and stumps.
+- [ ] 4. Forecast production and demand. Tune mayor reserves, shortage response and expansion against long-run trials.
+- [ ] 5. Add renewable fruit, resin and nuts with real uses and recovery checks.
+- [ ] 6. Verify complete journeys, dock, touch-sized and desktop views, replay, documentation and integration on main.

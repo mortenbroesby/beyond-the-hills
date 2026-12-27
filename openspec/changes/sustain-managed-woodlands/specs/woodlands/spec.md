@@ -1,0 +1,43 @@
+## ADDED Requirements
+
+### Requirement: Independent forestry
+A cutter SHALL only harvest mature trees. A staffed lodge SHALL plant using available seeds after Forestry is bought for 30 Knowledge Points.
+
+#### Scenario: Renew a clearing
+- **WHEN** an assigned planting cell becomes empty
+- **THEN** a forester spends a seed at planting and renews the cell while a cutter alone cannot plant
+
+### Requirement: Sustainable planning
+The mayor SHALL provide for renewal early and respond to local timber demand while respecting player control.
+
+#### Scenario: Hands off
+- **WHEN** a founded village with delegated learning and available land develops from ordinary resources
+- **THEN** the mayor funds the school and lodge, obtains Forestry, staffs and renews groves and expands planting as demand grows
+
+### Requirement: Persistent woodland orders
+Players SHALL be able to mark mixed planting, cutting and protected land separately.
+
+#### Scenario: Paint and protect
+- **WHEN** the player previews a region and cancels or confirms
+- **THEN** only confirmed eligible cells change, protection prevents felling, and orders persist across harvest and same-build recovery
+
+### Requirement: Distinct timber
+Species SHALL affect appearance, growth, labour and physical returns.
+
+#### Scenario: Fell mature timber
+- **WHEN** birch, fir, pine and oak mature and are felled
+- **THEN** the player can distinguish stages and stumps and account for 1, 2, 4 and 8 logs respectively through real loads with longer work for larger trees
+
+### Requirement: Woodland outlook
+The village SHALL distinguish stored timber, consumption and expected production.
+
+#### Scenario: Wait for a harvest
+- **WHEN** the player checks a growing grove
+- **THEN** projected yield and timing are visible without counting future timber as stock
+
+### Requirement: Standing produce
+Standing woodland SHALL support fruit, nuts and resin.
+
+#### Scenario: Gather without felling
+- **WHEN** a mature producer is harvested
+- **THEN** its renewable product reaches a usable food, trade or crafting route and cannot be harvested again immediately after reload
