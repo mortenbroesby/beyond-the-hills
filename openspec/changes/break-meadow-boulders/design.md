@@ -19,3 +19,7 @@ Surface stone is finite. A quarry remains the repeatable supply. Building over a
 ## Owner refinement — 27 December
 
 Give the surface tool a tapered flint head with knapped edges, crossed rawhide ties and a carved grip. Use a longer wind-up than downswing, with a braced free arm and a short recoil. Preserve the work clock, forged tool and other actions.
+
+## Proportion check
+
+An adult stands about one world unit high. Model from palm to tip, keeping the head of the primitive tool smaller than a forged pick. Slim the hoe, sickle, axe, rod and spear where their cross-sections or heads overwhelm the grip. Check the existing builder hammer, cave guards and warden against their own hands. The lantern appears as cargo or architecture. Do not resize buildings, enemies, warehouse displays or combat ranges to fit human equipment.

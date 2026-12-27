@@ -35,3 +35,11 @@ Runa SHALL visibly wield a primitive surface pick distinct from the forged quarr
 - **WHEN** Runa works a boulder with normal motion
 - **THEN** a chipped head bound to a wooden grip rises, drives down onto the stone and rebounds with each strike
 - **AND** reduced motion keeps a steady working pose with the same yield and timing
+
+### Requirement: Believable equipment scale
+Handheld tools and weapons SHALL use realistic proportions relative to their wielder in the world.
+
+#### Scenario: Compare work and combat
+- **WHEN** viewing Runa, workers and cave opponents in action
+- **THEN** handles fit hands, heads are in proportion to shafts and a primitive hand pick is smaller than the quarry pick
+- **AND** work duration, combat reach and damage remain unchanged

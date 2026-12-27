@@ -16,3 +16,7 @@ Spending the last stone should leave Runa with a visible way to recover on foot,
 ## Impact
 
 Simulation, save validation, terrain props, personal controls and player proof. Preserve quarry, cave, crafting and settlement rules.
+
+## Owner extension
+
+Review all carried tools and weapons against their wielder. Correct oversized parts and add the continuing scale instruction in AGENTS.md. Keep combat reach and work timing unchanged.
