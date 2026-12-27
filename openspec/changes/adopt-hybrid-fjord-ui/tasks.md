@@ -29,3 +29,7 @@ Built with `ValleyBuild.Mac`. The original Meadow HUD failed the new folded-tool
 - [x] 13. Check the brass cog, focusable Settings action and camera access from the trail and rooms.
 
 [Camera controls in Settings](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Camera.png). The old build failed the new floating-arrow and fishing checks. Tested both directions from the Settings cog with the work picker open and closed in the Mac player. The Meadow run opens the same controls and checks the needs action while fishing. The room path checks return from a turn and the unchanged exterior camera. Use `-valleyScenario work-menu`, `meadow`, `dialogs` and the full `-valleyProof` run. Physical phone comfort remains an owner check.
+
+## Settings finish
+- [ ] 14. Generate reusable plates and switch artwork alongside the satin menu. Apply them to Settings without changing navigation or warnings.
+- [ ] 15. Inspect the Settings controls, labels, state changes and safe edges in the built player and record limitations.

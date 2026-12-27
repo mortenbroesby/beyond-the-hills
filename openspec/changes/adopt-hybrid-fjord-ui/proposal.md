@@ -26,3 +26,6 @@ Use recognisable needs icons and keep settling out of the default dock. A future
 The owner selected Settings for occasional camera turns. Keep both directions reachable on touch and desktop, including rooms. Preserve needs visibility during fishing as required by the solo HUD review.
 
 Use one brass cog for in-play Settings across views.
+
+## Owner amendment · Settings
+Try the main menu’s finish in Settings. Give the existing Hybrid Fjord controls reusable surfaces for panels, actions and switches. Keep the rollout limited to Settings and its scenarios.
