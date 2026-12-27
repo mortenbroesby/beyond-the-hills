@@ -10,6 +10,7 @@ static class VillageHelpChecks
 
     public static void Run()
     {
+        JourneyAndReturn();
         Timber();
         var solo=Town.NewJourney(9);
         solo.Tick(30);
@@ -58,6 +59,58 @@ static class VillageHelpChecks
         t.Tick(480);
         Check(t.Villagers==count && t.Beds==beds && t.BedGoal==0,"honour manual goal");
         Console.WriteLine("Village help and delegated growth passed");
+    }
+
+    // Follow one journey and compare the same village with and without automatic help.
+    static void JourneyAndReturn()
+    {
+        var t=Town.NewJourney(9);
+        Check(t.LightFire(0,0),"temporary camp");
+        t.Tick(3);
+        Check(t.FishFromShore(),"fish alone");
+        t.Tick(24);
+        Check(t.MoveTo(0,1)=="","walk back to camp");
+        t.Tick(10);
+        Check(t.CookFish() && t.EatFish() && t.PackCamp() && t.ChopNearestFir()=="","replace firewood");
+        t.Tick(15);
+        Check(t.Timber==1 && t.AcceptEvening() && t.MoveTo(t.InnX,t.InnZ+1)=="","visit Edda");
+        t.Tick(25);
+        Check(t.WaitForInn() && t.JoinEvening() && t.ShareTale(Tale.Road) && t.SleepAtInn(),"evening at the inn");
+        Check(t.MoveTo(-5,1)=="","walk to future home");
+        t.Tick(24);
+        Check(t.PitchCamp(-5,0),"pitch a home");
+        t.Tick(6);
+        Check(t.AtFire && !t.InvitationSent && t.SettleHere(true),"choose to invite and delegate");
+        t.Tick(20,busy:true);
+        Check(t.HallReady && t.GuidingHero && t.Planning && t.MoveTo(t.InnX,t.InnZ+1)=="","leave the mayor in charge");
+        t.Tick(25,busy:true);
+        Check(t.AtInn,"return to Edda");
+        var helping=BreadRouteChecks.Copy(t);
+        helping.ReleaseControl();
+        string Observe(Town town,bool occupied)
+        {
+            int fed=0,diners=0;
+            for(int i=0;i<1800;i++)
+            {
+                town.Tick(1,busy:occupied);
+                if(town.DayTick!=Town.SupperTick) continue;
+                fed+=town.LastSupper;
+                diners+=town.LastDiners;
+            }
+            return $"{town.Villagers} residents, {town.Sites.Count} sites, {fed}/{diners} portions";
+        }
+        string free=Observe(helping,false),away=Observe(t,true);
+        Check(helping.Planning && helping.Villagers>2 && helping.ValidEconomy(),"growth with Runa free");
+        t=BreadRouteChecks.Copy(t);
+        Console.WriteLine($"30 minutes from the inn. Occupied {away}. Free {free}.");
+        Check(t.AtInn && t.Visits==1 && t.ValidOpening() && t.Planning && t.Sites.Exists(s=>s.Complete && s.Kind==Kind.Sawmill) &&
+            t.MoveTo(t.HomeX,t.HomeZ)=="","home grew while Runa was away");
+        t.Tick(25,busy:true);
+        Check(t.AtHall,"walk back to the same hall");
+        t.ReleaseControl();
+        for(int i=0;i<Town.DaySeconds && !t.HelpingVillage;i++) t.Tick(1);
+        Check(t.HelpingVillage && t.TakeControl(t.Player) && t.GuidingHero &&
+            !t.HelpingVillage && t.Planning && t.ValidHelp(),"reclaim Runa without dismissing the mayor");
     }
 
     static void Timber()
