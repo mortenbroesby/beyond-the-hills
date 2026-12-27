@@ -49,6 +49,10 @@ namespace Hills
                 valley.Loose[(int)Good.Stone]=valley.Available(Good.Stone);
                 valley.Sites[0]=new Site {Kind=Kind.Hall,Number=1,Suspended=true,Status="Supply camp"};
             }
+            // The first three firs can all be at the sawmill by the time the quarry opens.
+            foreach(var (x,z) in new[]{(-12,-4),(-11,-5),(-12,-2),(-11,-1),(-12,1),(-11,3),(-12,4),(-10,6)})
+                if(valley.Known(x,z) && valley.GardenGround(x,z) && !valley.PlotIn(StepArea(x,z)))
+                    valley.Trees.Add(Fir(x,z,true));
             valley.Supply.Deposit(Good.Log,valley.Definition.Logs);
             valley.Supply.Deposit(Good.Stone,valley.Definition.Stone);
             if(withHero)

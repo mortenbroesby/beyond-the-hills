@@ -851,6 +851,11 @@ namespace Hills
                 case 427:
                     StartSettlementProof();
                     TakeCharge(false);
+                    // Grow the rack from real cuts with timber still standing at capacity.
+                    for(int x=-5;x<=-2;x++)
+                    for(int z=6;z<=10;z++)
+                        if(town.GardenGround(x,z) && town.CanRoad(x,z))
+                            town.Trees.Add(new Plot {Kind=PlotKind.Sapling,GX=Town.Fine(x),GZ=Town.Fine(z),Growth=1,Ripe=true});
                     if(!town.Place(Kind.Woodcutter,-7,4)) throw new Exception("Lodge placement");
                     for(int tick=0;tick<2000 && town.Carried(Good.Log)==0;tick++) town.Tick(.05f);
                     world.Refresh(0);

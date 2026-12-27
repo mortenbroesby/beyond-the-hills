@@ -1,0 +1,22 @@
+- [x] 1. Baseline openings, separate professions, price Forestry, integrate school and lodge planning and prove renewal without player intervention.
+- [ ] 2. Implement persistent mixed designations, cutting and protection with preview, confirmation, cancellation, clearance and recovery.
+- [ ] 3. Prove species timing, physical yields, seed custody, labour and solo control. Verify models, stages and stumps.
+- [ ] 4. Forecast production and demand. Tune mayor reserves, shortage response and expansion against long-run trials.
+- [ ] 5. Add renewable fruit, resin and nuts with real uses and recovery checks.
+- [ ] 6. Verify complete journeys, dock, touch-sized and desktop views, replay, documentation and integration on main.
+
+## First increment · separate professions
+
+The Village Lab five-day opening scenario compares River Meadow seeds 1–12 in Easy and Normal with the mayor active. At the 1b60d238 baseline, 856 of 856 meals were served, 208 residents were present at the fifth dawn after starting, and none of the 24 villages had a forester. With separate jobs all 24 finished a lodge by the second dawn after starting, served 860 of 860 meals and reached 212 residents combined. This covers the initial two species at the original growth speed. Repeat after changing tree growth. Commands from the repository root follow.
+
+```sh
+out=$(mktemp -d)
+python3 -B Tools/VillageLab/lab.py run Tools/VillageLab/opening.json -o "$out/opening.json"
+dotnet run --project Tests -c Release -- --forest
+python3 -B Tools/research.py --check
+python3 -B Tools/test_research.py
+```
+
+The two-adult inn journey exposed competition for the only available worker. Release the scholar after learning Forestry and give a depleted grove a turn before routine quarry work. Keep enough planks for the lodge while studying. On classic starts, the first bakery stays ahead of the school to preserve the second supper. The Hard fishing test prioritises the second hut. Rack capacity fixtures supply standing trees for real cuts.
+
+Full Release simulation passed with tips on and off, same-build checkpoints and replay. Unity 6000.3.31f1 ProofMac passed grove and rack at 390×844, 844×390 and 1280×720 plus portrait knowledge and dock. The inspector groups the cutter role beside Staff at the bottom, the lodge shows its named worker and the Book shows 30 points. Checked the lower-left joystick at rest, steering and release before and after founding. Native Mac windows only. Physical touch and WebGL remain unverified.

@@ -64,7 +64,7 @@ static class FeederChecks
     {
         var t=Mill();
         var mill=t.Sites[1];
-        var rack=new Site { Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true,Forester=false };
+        var rack=new Site { Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true };
         t.RegisterSite(rack);
         t.Trees.Clear();
         rack.Stores[(int)Good.Log]=7;
@@ -166,7 +166,7 @@ static class FeederChecks
     {
         var t=Mill();
         var mill=t.Sites[1];
-        var rack=new Site { Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true,Forester=false };
+        var rack=new Site { Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true };
         t.RegisterSite(rack);
         rack.Stores[(int)Good.Log]=2;
         t.Trees.Clear();

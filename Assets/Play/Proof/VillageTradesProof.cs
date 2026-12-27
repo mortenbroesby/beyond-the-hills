@@ -347,7 +347,6 @@ namespace Hills
                     if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-7,-1))
                         throw new Exception("Timber yards");
                     town.Sites[1].Complete=town.Sites[2].Complete=true;
-                    town.Sites[1].Forester=false;
                     Wait(()=>Job(Work.Chop) is Worker c && c.X==c.PickupX && c.Z==c.PickupZ);
                     Wait(()=>Job(Work.Chop) is Worker cutter && cutter.Timer%cutter.WorkTicks(Gear.Axe,Town.StrikeTicks)==0);
                     world.Turn(2,true);
@@ -956,7 +955,6 @@ namespace Hills
                     if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.HaulingPost,0,-5))
                         throw new Exception("Hauling sites");
                     town.Sites[1].Complete=town.Sites[2].Complete=true;
-                    town.Sites[1].Forester=false;
                     town.Sites[2].SupplyHall=true;
                     town.Sites[1].Stores[(int)Good.Log]=3;
                     if(!town.AssignHauler(1,2) || town.AssignHauler(1,town.Adventurer))

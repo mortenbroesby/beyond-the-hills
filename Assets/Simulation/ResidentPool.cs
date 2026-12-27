@@ -73,6 +73,7 @@ namespace Hills
         {
             // Starting-bank layout from the seed 7 Crown growth comparison.
             var t=NewValley(7,Valley.Crown,Difficulty.Easy);
+            t.ManualLearning=true; // The full-bank trial reserves the next building for housing.
             t.ReleaseControl();
             t.Bridges.Clear();
             t.Mode=Difficulty.Normal;
@@ -229,7 +230,6 @@ namespace Hills
             t.SetStock(Good.Log,0);
             t.SetStock(Good.Bread,16);
             var rack=t.FinishedSite(Kind.Woodcutter,-5,5);
-            rack.Forester=false;
             rack.Stores[(int)Good.Log]=8;
             t.OpenDay();
             return t;

@@ -149,15 +149,17 @@ static class VillageHelpChecks
         int shed=w.SiteIndex, trees=t.Trees.Count;
         var ordered=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
         ordered.TakeControl(ordered.Player);
-        ordered.Fish=2*ordered.Villagers; // Keep Runa available until the woodcutter opens.
+        ordered.Fish=2*ordered.Villagers;
+        ordered.Tick(2,busy:true); // Align the idle check with the first cut, before the shed exhausts the stand.
         for(int i=0;i<120 && ordered.Workers[ordered.Player].Task!=Work.Chop;i++) ordered.Tick(1);
-        int standing=ordered.Trees.Count;
+        var target=ordered.Workers[ordered.Player];
+        int gx=Town.Fine(target.PickupX),gz=Town.Fine(target.PickupZ);
         Check(ordered.HelpingVillage && ordered.Workers[ordered.Player].Task==Work.Chop &&
             ordered.MoveTo(ordered.HomeX,ordered.HomeZ)=="" && ordered.HasTarget &&
             !ordered.HelpingVillage && ordered.ValidHelp(),"hall shortcut interrupts automatic timber");
         ordered=BreadRouteChecks.Copy(ordered);
         ordered.Tick(5);
-        Check(ordered.AtHall && ordered.Trees.Count==standing,"resume walking without cutting");
+        Check(ordered.AtHall && ordered.Trees.Exists(tree=>tree.GX==gx && tree.GZ==gz),"resume walking without cutting");
         var stopped=BreadRouteChecks.Copy(t);
         stopped.Suspend(shed);
         Check(!stopped.HelpingVillage && stopped.ValidHelp() && stopped.Trees.Count==trees,"suspend before cutting");

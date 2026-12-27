@@ -116,9 +116,7 @@ namespace Hills
             {
                 SiteButton(MapCommand.Suspend,x+212,y+200,104,s.Suspended?"Resume":"Suspend",size:16);
             }
-            else if(town.ManagedWoodland)
-                Label(x+212,y+200,104,44,"Lodge plants",14,true,Gold);
-            else SiteButton(MapCommand.Replant,x+212,y+200,104,s.Forester?"Replant on":"Replant off",s.Forester,size:14);
+            else Label(x+212,y+200,104,44,"Cuts only",14,true,Gold);
         }
 
         void HutPanel(Site hut,float x,float y)

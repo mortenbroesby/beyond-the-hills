@@ -12,7 +12,7 @@ namespace Hills
             Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Carrot, Potato, Bushes, Planting, Land, DoneFields, Sow, FarmCrew, FarmStaff, WorkshopStaff,
             Knowledge, Batch, FoundHall, Atlas, Workplace, Inside, Enter, Walk, DeliverLog, TakeLog, TakePlank, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
-            PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
+            PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Smoking,
             Farmer, Harvester, AutoFarm, DoneFarm, BuilderSlot, BuilderLimit, AutoBuilder, DoneBuilder,
             PrevFurniture, NextFurniture, Furnish, ReuseSet, MillRuns, HallFirst, VisitShop, Invite, ReviewGuest, Birch, Fir, Bell
         }
@@ -158,7 +158,6 @@ namespace Hills
                 case MapCommand.TakeLog: town.TakeLog(s); break;
                 case MapCommand.Close: Deselect(); break;
                 case MapCommand.Smoking: OpenSmoking(); break;
-                case MapCommand.Replant: s.Forester=!s.Forester; break;
                 case MapCommand.MillRuns: s.SupplyHall=false; break;
                 case MapCommand.HallFirst: s.SupplyHall=true; break;
                 case MapCommand.VisitShop: SelectSite(arg,true); break;

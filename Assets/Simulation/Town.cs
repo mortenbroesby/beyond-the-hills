@@ -114,7 +114,7 @@ namespace Hills
 
         public int CrewLimit=1, BuildPriority;
         [NonSerialized] internal int BlockedAtRevision=-1, ReachableAtRevision=-1;
-        public bool Forester = true, BatchOrdered;
+        public bool BatchOrdered;
         public const int NeedsCare=120, Ripe=240;
         public int[] Beds=Array.Empty<int>();
         public bool SowFirst;
@@ -683,8 +683,6 @@ namespace Hills
             return false;
         }
 
-        public int GroveTarget => Learned(Study.Nursery) ? 6 : 3;
-
         Plot CutTarget(int cx,int cz)
         {
             Plot closest = null;
@@ -713,35 +711,23 @@ namespace Hills
             return CraftTicks(RegionalCraft.Millwrights,MillBank(x,z,facing)==0 ? ticks : ticks*3/4);
         }
 
-        void SendToGrove(Site shed,Worker worker,Work task,int x,int z)
+        void SendToCut(Site shed,Worker worker,int x,int z)
         {
-            worker.Task = task;
+            worker.Task = Work.Chop;
             worker.PickupX = x;
             worker.PickupZ = z;
             worker.Revision = -1;
-            worker.Timer = task == Work.Chop ? worker.WorkTicks(Gear.Axe,
-                worker.Gear == Gear.Axe ? (worker.IronTool ? 12 : 24) : 40) : 40;
-            worker.Timer = VillageWork(worker,worker.Timer);
-            worker.Status = task == Work.Chop ? (TreeAt(x,z).Birch ? "Felling birch" : "Felling a fir") : "Planting a fir";
+            worker.Timer = VillageWork(worker,worker.WorkTicks(Gear.Axe,
+                worker.Gear == Gear.Axe ? (worker.IronTool ? 12 : 24) : 40));
+            worker.Status = TreeAt(x,z).Birch ? "Felling birch" : "Felling a fir";
             shed.Status = worker.Name + " · " + worker.Status;
         }
 
         bool ForestJob(Site shed, Worker worker)
         {
-            if (shed.Forester && FirSeeds > 0 && Trees.Count < GroveTarget && !ManagedWoodland)
-                for (int r = 2; r <= 5; r++)
-                    for (int x = shed.X-r; x <= shed.X+r; x++)
-                        for (int z = shed.Z-r; z <= shed.Z+r; z++)
-                        {
-                            if (Math.Abs(x-shed.X)!=r && Math.Abs(z-shed.Z)!=r) continue;
-                            if (!CanReplant(shed,x,z) || Claimed(x,z)) continue;
-                            SendToGrove(shed,worker,Work.Replant,x,z);
-                            return true;
-                        }
-
             Plot closest=CutTarget(shed.X,shed.Z);
             if (closest == null) return false;
-            SendToGrove(shed,worker,Work.Chop,Parent(closest.GX),Parent(closest.GZ));
+            SendToCut(shed,worker,Parent(closest.GX),Parent(closest.GZ));
             return true;
         }
 
@@ -889,7 +875,7 @@ namespace Hills
                     return;
                 }
                 if (!Walk(w,x,z) || --w.Timer > 0) return;
-                if (plant) { PlantFir(x,z,s.Kind==Kind.Forester ? s : null); w.GoHome(); return; }
+                if (plant) { PlantFir(x,z,s); w.GoHome(); return; }
                 FellFir(w,x,z);
                 w.Task=Work.Out;
                 w.Revision=-1;

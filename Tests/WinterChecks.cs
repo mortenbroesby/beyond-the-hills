@@ -347,7 +347,7 @@ static class WinterChecks
         t.SetStock(Good.Log,0);
         t.SetStock(Good.Bread,16);
         t.SetHaulers(1);
-        var rack=new Site{Kind=Kind.Woodcutter,X=5,Z=0,Complete=true,Forester=false};
+        var rack=new Site{Kind=Kind.Woodcutter,X=5,Z=0,Complete=true};
         rack.Stores[(int)Good.Log]=8;
         t.Sites.Add(rack);
         return t;

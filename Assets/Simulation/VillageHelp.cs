@@ -58,7 +58,7 @@ namespace Hills
                 if(!Known(tx,tz) || TravelTime(x,z,tx,tz)<0 || TravelTime(tx,tz,shed.GateX,shed.GateZ)<0) continue;
                 w.SiteIndex=i;
                 w.Product=Good.Log;
-                SendToGrove(shed,w,Work.Chop,tx,tz);
+                SendToCut(shed,w,tx,tz);
                 HelpingVillage=true;
                 return true;
             }
@@ -97,23 +97,29 @@ namespace Hills
         // Use the ordinary cost, terrain checks and visitor admission rules.
         bool GrowCommunity(ref TickChanges changes)
         {
-            if(!FoundedVillage || !HallReady) return false;
-            if(SquareOpen)
+            if(!HallReady) return false;
+            if(Learned(Study.Nursery)) PlanGrove();
+            if(!FoundedVillage || SquareOpen)
             {
-                if(Adults>=6 && SchoolIndex>=0 && !ManualLearning)
+                if(SchoolIndex>=0 && !ManualLearning && (FoundedVillage && Adults>=6 || !Learned(Study.Nursery)))
                 {
-                    Study? need=!Learned(Study.Practice) ? Study.Practice :
+                    Study? need=!Learned(Study.Nursery) ? Study.Nursery :
+                        !Learned(Study.Practice) ? Study.Practice :
                         !Learned(Study.Sawing) && Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Complete) ? Study.Sawing :
                         !Learned(Study.Milling) && Sites.Exists(s=>s.Kind==Kind.Windmill && s.Complete) ? Study.Milling :
                         !Learned(Study.Handcarts) && Adults>=10 ? Study.Handcarts : (Study?)null;
                     if(need is Study goal)
                     {
-                        if(BuyKnowledge(goal)) changes.LearnedStudy=goal;
+                        if(BuyKnowledge(goal))
+                        {
+                            changes.LearnedStudy=goal;
+                            if((!FoundedVillage || Adults<6) && Scholar>=0) Workers[Scholar].GoHome();
+                        }
                         else if(Scholar<0) StaffSchool(true);
                     }
                     else if(Scholar>=0) Workers[Scholar].GoHome();
                 }
-                if(VisitorWaiting && Villagers<BedGoal) WelcomeVisitor(false);
+                if(FoundedVillage && VisitorWaiting && Villagers<BedGoal) WelcomeVisitor(false);
                 return false;
             }
             if(Beds<2 || SparePlanks<1 || Sites.Exists(s=>!s.Complete || s.Suspended)) return false;

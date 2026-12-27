@@ -20,7 +20,7 @@ Leave **three clear tiles** between the edges of the village hall and sawmill pl
 
 At 1× speed the [waterwheel](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/WaterPower.png) takes 3.6 seconds to cut a log and the foot treadle takes 4.8 before worker bonuses. Both use the same recipe. A nearby treadle can deliver the first plank sooner. [Rotate the door](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/ShortHaul.png) and compare the distance to the hall or a stocked log rack. The hall takes precedence when public logs are available for work. Racks respect hauling priority and reservations. **No logs ready** means the mill would need to wait for supply.
 
-A woodcutter shows the distance from its door to the mature tree it would target for cutting. The shed chooses by distance from the plot centre, skipping claimed trees and the far bank before a bridge. A forester can plant first. Distances count horizontal and vertical grid steps. Actual walks can cross diagonally or detour around obstacles. Selecting a plot reserves nothing.
+A woodcutter shows the distance from its door to the mature tree it would target for cutting. The shed chooses by distance from the plot centre, skipping claimed trees and the far bank before a bridge. Only the forester’s lodge sends a worker to plant. Distances count horizontal and vertical grid steps. Actual walks can cross diagonally or detour around obstacles. Selecting a plot reserves nothing.
 
 Farther inland the preview says **Foot treadle**. This workshop uses a lever to drive the saw. Both designs accept the same deliveries and make the same number of planks. Neither needs fuel. [Compare the two drives](#captures).
 
@@ -357,7 +357,7 @@ Select the school and open **Book of Knowledge**. Use **+ Scholar** to assign up
 | Efficient sawing | 80 | Opens the warehouse and gives three planks per log at the sawmill |
 | Handcarts | 80 | Build a hauling post and move two logs at once |
 | Fish smoking | 80 | Prepare three portions from two fish and one hall log |
-| Forestry | 80 | Build a forester’s lodge and raise the woodcutter target to six trees |
+| Forestry | 30 | Unlock the forester’s lodge to establish renewable timber |
 | Joinery | 80 | Complete a sawmill to unlock the carpenter |
 | Timber framing | 40 | Shorten new building work by 20% |
 | Hospitality | 80 | Complete a carpenter to unlock the tavern |
@@ -366,7 +366,7 @@ Select the school and open **Book of Knowledge**. Use **+ Scholar** to assign up
 
 Select an entry to see its benefit, price and missing requirements. **Unlock** deducts points once. Construction, materials and production orders are separate. The windmill, sawmill, bakery and fisher hut also link to their improvements.
 
-With the mayor planning a growing village, the school can earn and spend for fishing, sawing, milling and hauling. **Take over** reserves learning decisions for you. Assigning or releasing a scholar also takes over. **Let mayor** hands control back. Optional baking, framing and regional trades remain your choice.
+With the mayor planning a growing village, the school can earn and spend for forestry, fishing, sawing, milling and hauling. **Take over** reserves learning decisions for you. Assigning or releasing a scholar also takes over. **Let mayor** hands control back. Optional baking, framing and regional trades remain your choice.
 
 **Choose a workshop benefit.** Batch baking costs 80 points. Each bakery starts with two loaves, then three, then two again. Look for **Next batch · +1 loaf** at the bakery. A full hall can leave bread waiting on the rack. Raise the bread target if you want to stock up.
 
@@ -785,7 +785,7 @@ As a [Resident](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3
 
 In Village, open a completed woodcutter or forester’s lodge and tap [**Staff**](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/ForesterStaff.png). Use the arrows to choose a neighbour, tap **Assign**, then **Done**. **Automatic** returns the job to the available crew. Replacing someone leaves the current trip intact. A named cutter can help elsewhere when the rack fills and returns when space opens. Suspending the workplace releases the appointment.
 
-A woodcutter cuts mature firs and birches. Early on, **Replant on** lets shed workers use fir seeds to restore three trees while stocking the rack. Forestry raises the target to six. Once an active lodge has a marked grove, the lodge handles planting and the shed shows **Lodge plants**. Without an active grove the shed returns to your replant setting. You can still plant by hand. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
+A **woodcutter** only cuts mature trees. With planning delegated, the mayor can order a school after the sawmill and first homes, save a plank for a lodge and mark a grove at a lodge the mayor ordered. When managing learning yourself, buy **Forestry** in the Book of Knowledge for 30 points. A forester needs a marked grove, an available worker and seeds. If the last tree is gone, plant a fir by hand or gather a seed patch first. Farms draw from the same grain seed supply as your garden. A sown field can finish after a suspension.
 
 ### Leave someone in charge
 
@@ -793,7 +793,7 @@ The mayor turns new buildings toward nearby streets or the hall. Lay a road besi
 
 From day two, a carpenter and an apprentice can bring their cart to a free square every fourth morning in a founded village with at least six neighbours. Tap the square to offer the cousins a shared home, shelter them for two more nights or wish them safe travels. They leave at dawn if you do nothing. Permanent admission needs two beds together and enough food for everyone. The carpenter takes 20% less time on hammer work. The apprentice starts with one level of practice. Only you can welcome the pair.
 
-The mayor still works ordinary jobs. You can appoint a mayor when you first see your village or anytime later. Continue remembers your choice. The mayor orders timber and food workshops, builds a square with a 32-bed goal and welcomes individual visitors when a bed and supper are available. Larger homes, a forager, a school and a fisher hut follow as land, staffing, materials and study allow. Change the target or stop expansion in **Meals and homes → Families → Growth**.
+The mayor still works ordinary jobs. You can appoint a mayor when you first see your village or anytime later. Continue remembers your choice. The mayor orders timber and food workshops, builds a square with a 32-bed goal and welcomes individual visitors when a bed and supper are available. Larger homes, a forager, a school, a forester’s lodge and a fisher hut follow as land, staffing, materials and study allow. Change the target or stop expansion in **Meals and homes → Families → Growth**.
 
 After eight idle simulation seconds in a founded village, Runa can [fish for supper](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageHelp/Helping.png) or [cut timber](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageHelp/Timber.png) in either view. Food comes first when supper is short. Otherwise she helps an open woodcutter with low logs before stocking more fish. [Take over](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageHelp/Landscape.png) or steer to interrupt. She finishes delivering an earned catch or log. Her personal supplies stay in her pack.
 

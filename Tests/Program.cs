@@ -4,6 +4,7 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
+if(args.Contains("--forest")) { ForestChecks.Run(); return; }
 if(args.Contains("--feeder")) { FeederChecks.Run(); YardChecks.Run(); FlowChecks.Run(); return; }
 if(args.Contains("--root-crops"))
 {
@@ -612,7 +613,7 @@ static Town EasyStart(int seed=0,Valley map=Valley.Meadow) => Town.NewSettlement
     t.SetPlanning(false);
     t.ReleaseControl();
     t.Trees.Clear();
-    t.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,X=-7,Z=4,Forester=false});
+    t.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,X=-7,Z=4});
     t.Sites.Add(new Site {Kind=Kind.Sawmill,Complete=true,X=-4,Z=-1});
     t.Sites.Add(new Site {Kind=Kind.HaulingPost,Complete=true,Z=-5});
     t.Sites.Add(new Site {Kind=Kind.Farm,Complete=true,X=5});
@@ -690,6 +691,11 @@ Console.WriteLine("Passed exploration, remote construction restrictions and oute
 
 {
     var t=new Town();
+    // Grow the rack from real cuts with timber still standing at capacity.
+    for(int x=-5;x<=-2;x++)
+    for(int z=6;z<=10;z++)
+        if(t.GardenGround(x,z) && t.CanRoad(x,z))
+            t.Trees.Add(new Plot {Kind=PlotKind.Sapling,GX=Town.Fine(x),GZ=Town.Fine(z),Growth=1,Ripe=true});
     Check(t.Place(Kind.Woodcutter,-7,4) && t.Haulers==1,"Default timber crew");
     var rack=t.Sites[1];
     Until(t,()=>t.Carried(Good.Log)==1);
@@ -727,7 +733,6 @@ Console.WriteLine("Passed exploration, remote construction restrictions and oute
     var rack=t.Sites[1];
     var mill=t.Sites[2];
     rack.Complete=mill.Complete=true;
-    rack.Forester=false;
     t.Trees.Clear();
     Check(w.Add(Good.Log,2,true) && !t.DeliverLog(rack),"No remote stacking");
     int seeds=t.FirSeeds;
@@ -755,7 +760,6 @@ Console.WriteLine("Passed exploration, remote construction restrictions and oute
     foreach(var s in t.Sites) s.Complete=true;
     t.Trees.Clear();
     var rack=t.Sites[1];
-    rack.Forester=false;
     rack.Stores[(int)Good.Log]=1;
     t.Tick(.05f);
     Check(t.Workers.Count(w=>w.Task==Work.FetchLog)==1,"No double booking of the last log");
@@ -895,14 +899,10 @@ Console.WriteLine("Passed paired kiln and smithy, half fuel, batch custody and i
     var shed=t.Sites[1];
     shed.Complete=true;
     SeedResearch(t,Study.Nursery);
-    int seeds=t.FirSeeds;
-    Until(t,()=>t.Trees.Count==6);
-    Check(t.FirSeeds==seeds-3 && t.GroveTarget==6,"Spend three seeds to expand the grove");
-    shed.Forester=false;
     t.Trees.Clear();
     t.FirSeeds=6;
     t.Tick(6);
-    Check(t.Trees.Count==0 && t.FirSeeds==6,"Nursery respects the forester switch");
+    Check(t.Trees.Count==0 && t.FirSeeds==6,"Learning forestry never makes a cutter plant");
 }
 {
     var t=new Town {Haulers=2};
@@ -910,7 +910,6 @@ Console.WriteLine("Passed paired kiln and smithy, half fuel, batch custody and i
     Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-7,-1) && t.Place(Kind.Sawmill,5,-7,1),"Shared rack");
     foreach(var s in t.Sites) s.Complete=true;
     t.Trees.Clear();
-    t.Sites[1].Forester=false;
     t.Sites[1].Stores[(int)Good.Log]=2;
     t.Tick(.05f);
     Check(t.Workers.Count(w=>w.Task==Work.FetchLog)==2,"Two mills booked a pickup");
@@ -926,7 +925,6 @@ foreach(bool interrupt in new[]{false,true})
     Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-7,-1) && t.Place(Kind.Sawmill,5,-7,1),"Cart fixture");
     foreach(var s in t.Sites) s.Complete=true;
     t.Trees.Clear();
-    t.Sites[1].Forester=false;
     t.Sites[1].Stores[(int)Good.Log]=3;
     Until(t,()=>t.Workers.Any(w=>w.CartLog));
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
@@ -1855,6 +1853,7 @@ foreach(var land in Enum.GetValues<Valley>())
         Until(hardVillage,()=>hardVillage.CanPlace(kind,x,z,facing));
         Check(hardVillage.Place(kind,x,z,facing),"Hard village opening · "+land+" "+kind);
         Check(hardVillage.SetCrew(supperSite,3),"Use available builders for the first supper");
+        if(supperSite==5) hardVillage.Prioritize(supperSite); // Feed the village before refilling the timber rack.
     }
     Check(hardVillage.Day==1 && hardVillage.DayTick<Town.SupperTick,"Before first supper");
     Until(hardVillage,()=>hardVillage.DayTick==Town.SupperTick);
@@ -2933,11 +2932,12 @@ Check(woods.Available(Good.Log)==1, "Growing trees never credits logs");
 var grove = new Town();
 grove.Trees.Clear();
 Check(grove.Place(Kind.Woodcutter, -7, 4), "Woodcutter without trees");
-grove.Sites[1].Forester=false;
 grove.Tick(90);
 Check(grove.Sites[1].Complete && grove.Available(Good.Log)==0 && grove.Trees.Count==0, "No infinite timber");
 grove.FirSeeds=0;
-grove.Sites[1].Forester=true;
+grove.Knowledge[(int)Study.Nursery]=true;
+grove.Sites.Add(new Site {Kind=Kind.Forester,Complete=true,X=5});
+Check(grove.SetGrove(2,5,-4,true),"Mark a birch grove");
 grove.Tick(60);
 Check(grove.Trees.Count==0 && grove.Available(Good.Log)==0, "Forester needs seeds too");
 grove.FirSeeds=1;
@@ -2966,7 +2966,8 @@ Check(veto.Planning && veto.Steward==1 && !veto.Sites.Exists(s=>s.Kind==Kind.Woo
 var delegated = JsonSerializer.Deserialize<Town>(Save(settlement), options);
 Until(delegated, () => delegated.Available(Good.Bread)>=4);
 Check(delegated.Controlled == 0 && delegated.Steward == 1 && delegated.Sites.Count >= 8 &&
-    delegated.Sites.Where(s=>s.Kind!=Kind.Cottage).All(s => s.Complete), "Grow to bread during personal play");
+    new[]{Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Windmill,Kind.Bakery}
+        .All(k=>delegated.Sites.Any(s=>s.Kind==k && s.Complete)), "Grow to bread during personal play");
 
 var gardener = new Town();
 gardener.TakeControl(0);
@@ -3357,10 +3358,10 @@ foreach(bool paved in new[]{false,true})
     returningGuest.Tick(5);
     Check(walker.Task==Work.Idle && Save(returningGuest)==Save(outingTown),"Stroll home and resume automatic work");
 }
-// Seed 10 has spare hands during the fixed day-four window with clear bridge approaches.
+// After the school and lodge open, check the same midday window with spare hands.
 var stroll = EasyStart(10);
 // Surplus production should leave spare hands for social visits.
-stroll.Tick(3*Town.DaySeconds+50);
+stroll.Tick(4*Town.DaySeconds+50);
 int visits=0, movingTicks=0;
 Town replayWalk=null;
 for(int tick=0; tick<90*20; tick++)
@@ -3494,6 +3495,7 @@ foreach(bool tips in new[]{false,true})
     // Anchor the handoff to the same working hours regardless of the HUD phase label.
     bool HandoffWindow() => valley.Hour>=9 && valley.Hour<15;
     bool FreeBuilder(Worker w) => w.Task==Work.Idle && !valley.IsHauler(w);
+    Until(valley,()=>valley.Sites.Exists(s=>s.Kind==Kind.Forester && s.Complete && s.GroveSet));
     Until(valley,()=>valley.Beds==8);
     Until(valley,()=>HandoffWindow() && valley.Workers.Exists(FreeBuilder));
     int recipient=valley.Workers.FindIndex(FreeBuilder);
