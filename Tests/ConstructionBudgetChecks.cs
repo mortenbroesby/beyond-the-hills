@@ -54,8 +54,55 @@ static class ConstructionBudgetChecks
         Check(full.Total==34 && full.Diners==32 && full.Margin==0,"No promised arrivals past capacity");
     }
 
+    static void ClearSite()
+    {
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        {
+            var t=Town.InhabitedVillage(9,mode);
+            int i=t.Sites.Count;
+            t.SetStock(Good.Plank,10);
+            const Kind k=Kind.Cottage;
+            var claimed=BreadRouteChecks.Copy(t);
+            Check(claimed.TakeControl(claimed.Player) &&
+                claimed.Tend(Town.Fine(-9),Town.Fine(-1),PlotKind.Fell)=="" && claimed.HasTarget &&
+                !claimed.OrderBuilding(k,-9,-1,0,new List<BrushCell>()),"preserve Runa's existing cut");
+            var brush=new List<BrushCell>{new BrushCell(-10,-2)};
+            Check(!t.CanPlace(k,-9,-1) && t.CanPlace(k,-9,-1,0,out _,true) &&
+                !t.OrderBuilding(k,-9,-1,2,brush) && t.Sites.Count==i && t.Trees.Count==3,
+                "rotated preview has no side effects");
+            Check(!t.OrderBuilding(k,4,4,0,new List<BrushCell>()) && !t.OrderBuilding(k,0,3,0,brush),
+                "protect garden and square");
+            Check(t.OrderBuilding(k,-9,-1,0,brush) && t.Sites[i].Brush.Count==2,"reserve brush and fir");
+            t.Cancel(i);
+            Check(t.Trees.Count==3 && !t.PendingClear(-9,-1) && t.OrderBuilding(k,-9,-1,0,brush),
+                "cancel releases timber");
+            t.Tick(5.5f);
+            var s=t.Sites[i];
+            int elapsed=s.ClearingTicks;
+            Check(elapsed>0 && s.Brush.Count==2 && s.Planks==0 && s.Progress==0 &&
+                SettlementCheckpoint.Accepts(t,true),"no construction before clearing");
+            t.Suspend(i);
+            t.Tick(4);
+            Check(s.ClearingTicks==elapsed && t.Trees.Count==3,"pause preserves work");
+            t=BreadRouteChecks.Copy(t);
+            s=t.Sites[i];
+            Check(s.ClearingTicks==elapsed && SettlementCheckpoint.Accepts(t,true),"restore pending vegetation");
+            s.Brush.Add(s.Brush[0]);
+            Check(!SettlementCheckpoint.Accepts(t,true),"reject duplicate cut");
+            s.Brush.RemoveAt(2);
+            t.Suspend(i);
+            for(int step=0;step<40 && s.Brush.Count==2;step++) t.Tick(.5f);
+            Check(s.Brush.Count==1 && t.Trees.Count==3 && t.Available(Good.Log)==0 && s.Planks==0,
+                "no timber from a bush");
+            t.Tick(55);
+            Check(s.Complete && t.Trees.Count==2 && t.Available(Good.Log)==1 &&
+                SettlementCheckpoint.Accepts(t,true),"finish after one timber trip");
+        }
+    }
+
     public static void Run()
     {
+        ClearSite();
         Cottage();
         var t=Town.NewValley();
         Check(t.Projects().Count==0 && t.FoundHall() && t.Projects().Index==0,"Camp becomes an order only on founding");

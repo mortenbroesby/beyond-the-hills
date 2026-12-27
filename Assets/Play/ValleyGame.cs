@@ -321,7 +321,8 @@ namespace Hills
             crewSlot=0;
             editingOrders=editingField=staffingWorkshop=staffingFarm=staffHarvest=false;
             Site s=town.Sites[index];
-            if(s.Kind==Kind.Woodcutter && s.Complete) FrameRack(s);
+            if(s.Clearing) FrameWork(s.X,s.Z);
+            else if(s.Kind==Kind.Woodcutter && s.Complete) FrameRack(s);
             else if(Personal && s.Outdoor && s.Complete)
             {
                 FrameWork(s.X,s.Z);
@@ -460,7 +461,7 @@ namespace Hills
 
         void PreviewPlan(Vector2Int cell)
         {
-            world.Preview(cell.x,cell.y,blueprint,town.CanPlace(blueprint,cell.x,cell.y,planFacing),planFacing);
+            world.Preview(cell.x,cell.y,blueprint,town.CanPlace(blueprint,cell.x,cell.y,planFacing,out _,allowClearing:true),planFacing);
         }
 
         void BridgeMode(int lead=-1,bool homes=false)
@@ -1132,7 +1133,8 @@ namespace Hills
             if(tool==Tool.Place)
             {
                 target=cell;
-                if(!town.CanPlace(blueprint,cell.x,cell.y,planFacing,out bool blockedAccess))
+                PreviewPlan(cell);
+                if(!town.CanPlace(blueprint,cell.x,cell.y,planFacing,out bool blockedAccess,allowClearing:true))
                     Notice(blueprint==Kind.Sawmill && town.TooCloseToHall(cell.x,cell.y,planFacing) ? "Leave 3 clear tiles from the village hall." : blockedAccess ? "Keep a path to the hall." : town.NearBridge(cell.x,cell.y,blueprint,planFacing) ? "Leave one tile by the bridge." : "Try rotating or choose a clear, level yard.");
                 return;
             }
@@ -1205,7 +1207,12 @@ namespace Hills
                 Notice(town.BridgeBuilder.Name+" is bringing a plank");
                 return;
             }
-            if(tool==Tool.Place && town.Place(blueprint,p.x,p.y,planFacing)) SelectSite(town.Sites.Count-1,false);
+            if(tool==Tool.Place && world.OrderBuilding(blueprint,p.x,p.y,planFacing))
+            {
+                int index=town.Sites.Count-1;
+                if(town.Sites[index].Clearing) { Map(); Deselect(); }
+                else SelectSite(index,false);
+            }
         }
     }
 }

@@ -115,6 +115,7 @@ namespace Hills
             if(motorPage && !Personal && SelectedSite?.Kind==Kind.Sawmill) { MotorPanel(SelectedSite); return; }
             if(site==0 && town.HallReady && editingOrders && !Personal) { BenchPanel(); return; }
             float x=W/2-158,y=H-286;
+            if(!narrow && site>0 && town.Sites[site].Clearing) x=24;
             if(!narrow && site>0 && town.Sites[site].Complete &&
                 (town.Sites[site].Kind is Kind.Farm or Kind.Woodcutter || Personal && town.Sites[site].Outdoor))
                 x=24;
@@ -469,6 +470,13 @@ namespace Hills
                 else if(s.Kind==Kind.Sawmill)
                     Detail(1,$"Logs {s.Logs}/{town.MillCapacity}  ·  Planks ready {s.ReadyCount}");
                 else Detail((int)s.Kind-1,ProductionCatalog.Building(s.Kind).Job);
+            }
+            else if(s.Clearing)
+            {
+                Label(x,y+94,316,37,$"Clear the site · {s.Brush.Count} left",17,true,Gold);
+                Box(new Rect(x+8,y+133,300,8),Ink,3);
+                if(s.ClearingTicks>0)
+                    Box(new Rect(x+9,y+134,298f*s.ClearingTicks/Town.ClearDuration,6),Gold,3);
             }
             else
             {

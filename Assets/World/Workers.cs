@@ -606,7 +606,14 @@ namespace Hills
                 if(actor.Root.gameObject.activeSelf!=visible) actor.Root.gameObject.SetActive(visible);
                 if(!visible) { actor.Positioned=false; actor.Velocity=Vector2.zero; continue; }
                 var pos=StepPoint(w);
-                bool felling=w.Task==Work.Chop && w.X==w.PickupX && w.Z==w.PickupZ;
+                var clearing=w.Task==Work.Out && w.SiteIndex>0 && town.Sites[w.SiteIndex].Clearing &&
+                    w.X==town.Sites[w.SiteIndex].GateX && w.Z==town.Sites[w.SiteIndex].GateZ ? town.Sites[w.SiteIndex] : null;
+                if(clearing!=null)
+                {
+                    var plant=clearing.Brush[0];
+                    pos=Vector2.Lerp(pos,new Vector2(plant.X,plant.Z),SmoothStep(0,1,clearing.ClearingTicks/10f));
+                }
+                bool felling=clearing!=null || w.Task==Work.Chop && w.X==w.PickupX && w.Z==w.PickupZ;
                 bool chopping=felling || (town.Controlled==i && w.Task==Work.Manual && town.ChopTicks>0);
                 var workplace=w.Task is Work.Fire or Work.Processing ? town.Sites[w.SiteIndex] : null;
                 bool firing=w.Task==Work.Fire && w.X==workplace.GateX && w.Z==workplace.GateZ;
@@ -736,7 +743,7 @@ namespace Hills
                     else if(!reduced)
                     {
                         int ticks=w.WorkTicks(Gear.Axe,Town.StrikeTicks);
-                        int left=felling ? w.Timer : town.ChopTicks;
+                        int left=clearing!=null ? clearing.ClearingTicks : felling ? w.Timer : town.ChopTicks;
                         strike=Pow(Sin(PI*(left%ticks)/ticks),2);
                     }
                 }

@@ -261,6 +261,28 @@ namespace Hills
             groves.Add((tree,area,true));
         }
 
+        // Only visible incidental plants are part of the player's clearing order.
+        // Managed timber is accounted for by Town, including when off camera.
+        bool BrushIn(GridFootprint yard,List<BrushCell> order=null)
+        {
+            foreach(var (root,area,tree) in groves)
+            {
+                if(!yard.Overlaps(area) || !root.gameObject.activeSelf || (!tree && root.name!="Meadow shrub")) continue;
+                if(order==null) return true;
+                order.Add(new BrushCell(Town.Parent(area.GX),Town.Parent(area.GZ)));
+            }
+            return order!=null && order.Count>0;
+        }
+
+        public bool NeedsClearing(GridFootprint yard) => town.TimberIn(yard) || BrushIn(yard);
+
+        public bool OrderBuilding(Kind kind,int x,int z,int facing)
+        {
+            var order=new List<BrushCell>();
+            BrushIn(Town.Yard(x,z,kind,facing),order);
+            return town.OrderBuilding(kind,x,z,facing,order);
+        }
+
         void RefreshGroves()
         {
             foreach(var (root,area,tree) in groves)
@@ -287,7 +309,7 @@ namespace Hills
                     for(int offset=1; show && offset<=area.Width*3;offset+=2)
                         show=!town.Occupied(new GridFootprint(area.GX+offset-1,area.GZ-offset-1,area.Width+2,area.Height+2));
                 }
-                root.gameObject.SetActive(show);
+                root.gameObject.SetActive(show || town.PendingClear(x,z));
             }
         }
 
@@ -591,7 +613,7 @@ namespace Hills
                 int stage=site.Stage;
                 int x=site.X,z=site.Z;
                 // Keep the full building kind above the delivery and field flags.
-                int key=stage | (site.Facing<<16) | ((int)site.Kind<<20);
+                int key=stage | (site.Brush.Count<<25) | (site.Facing<<16) | ((int)site.Kind<<20);
                 if(site.Motor && site.Complete && site.Kind==Kind.Sawmill)
                 {
                     key|=1<<5;
@@ -620,6 +642,13 @@ namespace Hills
                 else { houses.Add(null); assembly.Add(default); fields.Add(null); stages.Add(default); cranks.Add(0); }
                 changes=true;
                 stages[i]=appearance;
+                if(site.Clearing)
+                {
+                    houses[i]=Reservation(site);
+                    assembly[i]=default;
+                    fields[i]=null;
+                    continue;
+                }
                 houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome);
                 if(site.Homestead)
                 {
