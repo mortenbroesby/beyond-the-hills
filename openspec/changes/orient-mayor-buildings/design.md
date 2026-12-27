@@ -9,3 +9,7 @@ Compare actual growth across seeds and both difficulties. Check narrow sites and
 ## Neighbourhoods
 
 Use existing places as anchors. Favour the same lane as a nearby home, a mill near its source, a bakery near the mill and civic services near the square. Keep extraction away from homes where possible. Use these preferences to distinguish comparable sites after the existing delivery, spacing and warmth costs. Prefer existing road frontage. Avoid zoning bans, free infrastructure or changes to manual plans. Check growing settlements and layouts with only one legal site.
+
+## Planner trials
+
+The bridge exercise previously had no room for a south-facing cottage. A rotated one fits the last strip at (-6,2). Keep a fir there in this exercise only so all orientations genuinely need the bridge. Do not restrict the planner or change ordinary openings to force a stall. Check that the advice and crossing still work. In timed worker checks measure individual delivery events because moving the gate changes the order in which the cutters finish.
