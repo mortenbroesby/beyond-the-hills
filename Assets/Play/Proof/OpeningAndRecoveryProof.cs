@@ -823,9 +823,16 @@ namespace Hills
                     Back();
                     GuestAction("Play");
                     if(panel!=Panel.Journey) throw new Exception("Start a fresh journey");
+                    var upper=hitLayer.Q<ScreenAction>("Start with a village").key.Item1;
+                    var lower=hitLayer.Q<ScreenAction>("Start as Runa").key.Item1;
+                    if(upper.x!=lower.x || upper.width!=lower.width || !Mathf.Approximately(upper.yMax,lower.y))
+                        throw new Exception("Journey rows must meet at the divider");
                     Shot("Journey");
                     break;
                 case 5:
+                    GuestAction("Back");
+                    if(panel!=Panel.Title || playing) throw new Exception("Leave journey setup");
+                    GuestAction("Play");
                     GuestAction("Start as Runa");
                     if(!playing || !Save()) throw new Exception("Save menu journey");
                     ClearScene();
@@ -840,6 +847,14 @@ namespace Hills
                 case 7:
                     GuestAction("Continue");
                     if(!playing || !town.SeekingHome) throw new Exception("Continue Runa");
+                    ClearScene();
+                    Open(Panel.Title);
+                    saved=null;
+                    GuestAction("Play");
+                    GuestAction("Easy");
+                    GuestAction("Start with a village");
+                    if(!playing || panel!=Panel.Planner || town.Mode!=Difficulty.Easy)
+                        throw new Exception("Start an Easy village");
                     break;
             }
             return ProofAction.Hold;
