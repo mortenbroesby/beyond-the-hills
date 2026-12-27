@@ -4,6 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="Growth.cs" />
     <Compile Include="../../Assets/Simulation/*.cs" />
   </ItemGroup>
 </Project>
