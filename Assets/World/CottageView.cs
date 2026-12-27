@@ -23,6 +23,46 @@ namespace Hills
             if(host && host.gameObject.activeSelf!=visible) host.gameObject.SetActive(visible);
         }
 
+        readonly int[] chestCells=new int[RoomVisit.Limit];
+        Transform cover;
+        Mesh chestBox,storeBox,chestCover,storeCover;
+        int moving=-1,movingCell=-1;
+        internal float LidProgress { get; private set; }
+
+        void ResetCover()
+        {
+            if(moving<0) return;
+            var filter=furniture[moving].GetComponent<MeshFilter>();
+            if(filter.sharedMesh==storeBox) filter.sharedMesh=storeMesh;
+            if(filter.sharedMesh==chestBox) filter.sharedMesh=chestMesh;
+            cover.gameObject.SetActive(false);
+            moving=movingCell=-1;
+            LidProgress=0;
+        }
+
+        internal void AnimateChest(int cell,float dt,bool reduced)
+        {
+            int target=cell<0 ? -1 : System.Array.IndexOf(chestCells,cell);
+            if(moving>=0 && ((target>=0 && moving!=target) || chestCells[moving]!=movingCell))
+                ResetCover();
+            if(target>=0) { moving=target; movingCell=cell; }
+            if(moving<0) return;
+            float end=target>=0 ? 1 : 0;
+            LidProgress=reduced ? end : MoveTowards(LidProgress,end,dt/.28f);
+            if(LidProgress==0) { ResetCover(); return; }
+
+            var piece=furniture[moving];
+            var filter=piece.GetComponent<MeshFilter>();
+            bool shared=filter.sharedMesh==storeMesh || filter.sharedMesh==storeBox;
+            filter.sharedMesh=shared ? storeBox : chestBox;
+            if(cover.parent!=piece) cover.SetParent(piece,false);
+            cover.GetComponent<MeshFilter>().sharedMesh=shared ? storeCover : chestCover;
+            cover.gameObject.SetActive(true);
+            var tilt=Quaternion.Euler(SmoothStep(0,98,LidProgress),0,0);
+            cover.localRotation=tilt;
+            cover.localPosition=BuildingModel.ChestHinge-tilt*BuildingModel.ChestHinge;
+        }
+
         readonly Transform[] furniture=new Transform[RoomVisit.Limit];
         readonly Vector4[] footprints=new Vector4[RoomVisit.Limit];
         Mesh bedMesh,storeMesh,chestMesh;
@@ -112,6 +152,12 @@ namespace Hills
             }
             chestMesh=Keep(new BuildingModel().PersonalChest());
             storeMesh=Keep(new BuildingModel().PersonalChest(shared:true));
+            chestBox=Keep(new BuildingModel().PersonalChest(boxOnly:true));
+            storeBox=Keep(new BuildingModel().PersonalChest(shared:true,boxOnly:true));
+            chestCover=Keep(new BuildingModel().MovingCover(false));
+            storeCover=Keep(new BuildingModel().MovingCover(true));
+            cover=Draw("Chest lid",chestCover,timber,interior).transform;
+            cover.gameObject.SetActive(false);
             bedMesh=Keep(new BuildingModel().RoomBed());
             for(int i=0;i<furniture.Length;i++)
                 furniture[i]=Draw("Furniture",chestMesh,timber,interior).transform;
@@ -131,6 +177,7 @@ namespace Hills
         public void ShowRoom(Worker worker,RoomVisit room)
         {
             if(!interior) BuildRoom();
+            ResetCover();
             layout=room;
             SetModel(floor,new BuildingModel().RoomFloor(room));
             SetModel(station,room.HasStation ? new BuildingModel().RoomStation(room) : null);
@@ -161,6 +208,7 @@ namespace Hills
 
         public void ArriveOnLevel()
         {
+            ResetCover();
             roomWalker.localPosition=RoomPoint(layout.Feet);
             stride=roomWeight=0;
         }
@@ -176,6 +224,7 @@ namespace Hills
 
         public void ShowOutside()
         {
+            ResetCover();
             View.enabled=true;
             interior.gameObject.SetActive(false);
             if(roomRig!=null) Destroy(roomRig.Skin);
@@ -208,10 +257,13 @@ namespace Hills
             OutfitTraveller(roomRig,roomWalker,ref roomBag);
             ShowChildren(room,arranging);
             int used=0;
+            System.Array.Fill(chestCells,-1);
             for(int cell=0;cell<layout.Cells;cell++)
             {
                 var item=room.ItemAt(cell);
                 if(item==Furnishing.None) continue;
+                if(item==Furnishing.Store || (item==Furnishing.Chest && room.Ruin==null))
+                    chestCells[used]=cell;
                 var piece=furniture[used];
                 var model=item==Furnishing.Bed ? bedMesh : item==Furnishing.Store ? storeMesh : room.Ruin?.CabinSearched==true ? OpenCache : chestMesh;
                 var filter=piece.GetComponent<MeshFilter>();

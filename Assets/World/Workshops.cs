@@ -19,10 +19,9 @@ namespace Hills
 
         internal const float OutdoorChestScale=.84f;
 
-        internal Mesh PersonalChest(bool open=false,bool shared=false)
+        internal Mesh PersonalChest(bool open=false,bool shared=false,bool boxOnly=false)
         {
             Color paint=shared ? Dye(0x20609b) : Red;
-            Color lid=shared ? Dye(0x3487b8) : Dye(0xc2863f);
             Color brass=Dye(0xe4b65d);
             Block(0,.044f,0,.775f,.068f,.507f,Bark);
             Block(0,.095f,0,.72f,.043f,.465f,Tar);
@@ -49,13 +48,31 @@ namespace Hills
                 Block(.265f*side,.372f,.26f,.09f,.048f,.038f,Iron);
             }
 
+            Block(0,.302f,-.265f,.113f,.101f,.033f,brass);
+            Block(0,.303f,-.285f,.028f,.046f,.012f,Tar);
+            if(!boxOnly) ChestCover(open,shared,open);
+            return Join(shared ? "Village chest" : "Resident chest");
+        }
+
+        internal static readonly Vector3 ChestHinge=new(0,.37f,.253f);
+
+        internal Mesh MovingCover(bool shared)
+        {
+            ChestCover(false,shared,true);
+            return Join("Hinged cover");
+        }
+
+        void ChestCover(bool open,bool shared,bool lined)
+        {
+            Color lid=shared ? Dye(0x3487b8) : Dye(0xc2863f);
+            Color brass=Dye(0xe4b65d);
             // Seven fitted slats and iron straps turn together around the back hinge.
-            var hinge=new Vector3(0,.37f,.253f);
+            var hinge=ChestHinge;
             var tilt=Quaternion.Euler(open ? 98 : 0,0,0);
             void Cap(Vector3 at,Vector3 size,Color tone,float angle=0) =>
                 Board(hinge+tilt*(at-hinge),size,tone,tilt*Quaternion.Euler(angle,0,0));
             Cap(new(0,.381f,0),new(.797f,.033f,.524f),Bark);
-            if(open)
+            if(lined)
             {
                 for(int i=-3;i<=3;i++)
                     Cap(new(0,.362f,.064f*i),new(.70f,.012f,.061f),Weather(Pine));
@@ -77,10 +94,7 @@ namespace Hills
                     if(i%2==0) Cap(new(side*.265f,y+.023f,z),new(.018f,.012f,.018f),brass,i*10);
                 }
             }
-            Block(0,.302f,-.265f,.113f,.101f,.033f,brass);
-            Block(0,.303f,-.285f,.028f,.046f,.012f,Tar);
             Cap(new(0,.384f,-.269f),new(.076f,.068f,.028f),brass);
-            return Join(shared ? "Village chest" : "Resident chest");
         }
 
         internal Mesh SupplyCrates()

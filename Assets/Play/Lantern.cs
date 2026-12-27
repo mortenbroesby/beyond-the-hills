@@ -18,12 +18,21 @@ namespace Hills
             _ => "River lamp · A merchant’s request"
         };
 
+        float journalPress;
+        float JournalInset(bool held,float elapsed)
+        {
+            journalPress=reduced ? 0 : Mathf.MoveTowards(journalPress,held ? 1 : 0,elapsed/.09f);
+            return 2*journalPress;
+        }
+
         void JournalKey(float x,float y)
         {
             var bounds=new Rect(x,y,50,48);
             bool hot=bounds.Contains(pointer);
             Outline(bounds,hot ? Moss : Pine,hot ? Gold : Line,22);
-            ActionIcon(x+4,y+3,42,MarkArt.Journal);
+            bool held=hot && Input.GetMouseButton(0);
+            float inset=JournalInset(held,Time.unscaledDeltaTime);
+            ActionIcon(x+4+inset,y+3+inset,42-2*inset,MarkArt.Journal);
             if(town.UnreadLetters>0)
             {
                 Box(new Rect(x+28,y-2,22,22),Gold,11);

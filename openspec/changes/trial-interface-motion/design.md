@@ -1,0 +1,3 @@
+Keep input areas independent of moving artwork. Animate an owned presentation layer, never arbitrary paint slots that are reused between panels. Opening or dismissing a panel applies its game state immediately. Never dispatch a command from a completion callback. Respect Reduce motion, including when a transition is interrupted. Use unscaled presentation time for room chests. Reuse the model hinge, retaining existing selection bounds and closed meshes for inactive furniture.
+
+Evaluate the same press, journal, menu and storage actions in a disposable DOTween build and a native build. Check player captures, repeated input, size and timing. Document what was actually measured, licensing, limitations and the removal path. Do not retain both implementations.

@@ -204,7 +204,8 @@ namespace Hills
             if(!playing)
             {
                 Picture(fullScreen,TitlePainting,ScaleMode.ScaleAndCrop);
-                if(panel==Panel.Title) Landing();
+                // A menu action can replace the panel. Compose its new surface on the fresh pass.
+                if(panel==Panel.Title) { Landing(); return; }
             }
             else
             {
@@ -214,7 +215,7 @@ namespace Hills
             if(panel==Panel.Cave) { CaveHud(); return; }
             if(panel==Panel.Room) { RoomHud(); return; }
             if(panel==Panel.Planner) PlannerChoice();
-            else if(panel==Panel.Journey) JourneySetup();
+            else if(panel==Panel.Journey) { BeginArrival(panelArt); JourneySetup(); }
             else if(panel==Panel.Maps) ChooseValley();
             else if(panel==Panel.Setup) ValleySetup();
             else if(panel!=Panel.Map && panel!=Panel.Title) Dialog();

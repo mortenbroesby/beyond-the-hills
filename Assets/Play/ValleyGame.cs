@@ -558,6 +558,9 @@ namespace Hills
         {
             RefreshScreen();
             float dt=Min(.1f,Time.unscaledDeltaTime);
+            daylight=Min(DaylightHold+DaylightFade,daylight+dt);
+            if(panel!=Panel.Map) journalPress=0;
+            if(visit!=null) world.AnimateChest(panel==Panel.Chest ? selectedFurniture : -1,dt,reduced);
             UpdateMusic(dt,playing,music);
             if (playing) world.UpdateAtmosphere(dt,reduced,nature);
         }

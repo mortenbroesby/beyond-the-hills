@@ -57,3 +57,18 @@
 }
 .site-action.bench-row:hover, .site-action.bench-row:focus { background-color: rgba(149, 202, 230, 0.10); }
 .site-action.bench-row:active { background-color: rgba(255, 222, 161, 0.18); }
+
+.arrival {
+    opacity: 0.65;
+    translate: 0 6px;
+}
+.arrival.arrived {
+    opacity: 1;
+    translate: 0 0;
+    transition-property: opacity, translate;
+    transition-duration: 180ms;
+    transition-timing-function: ease-out;
+}
+.arrival.arrived.instant {
+    transition-duration: 0s;
+}

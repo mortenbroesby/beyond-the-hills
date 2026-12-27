@@ -24,6 +24,9 @@ namespace Hills
         bool WaitForOpening()
         {
             if(!awaitingOpening) return false;
+            // LateUpdate can paint beneath the splash. Start the daylight hold
+            // after the loader's 450 ms fade, even on a slow first download.
+            daylight=-.45f;
             if(ValleyReady()==0) return true;
             awaitingOpening=false;
             // -1 is muted, 0 uses Unity, 1 keeps the already audible browser voice.
