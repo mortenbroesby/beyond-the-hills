@@ -1,0 +1,3 @@
+- [ ] 1. Check both shuffled rounds, overlaps, mute and special cues in the player.
+- [ ] 2. Compose, render, measure and audition three additions and wire them into playback.
+- [ ] 3. Record player evidence, asset costs and limitations.

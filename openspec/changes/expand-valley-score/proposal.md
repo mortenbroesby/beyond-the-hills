@@ -1,0 +1,16 @@
+## Why
+
+Give longer village sessions more musical variety while keeping the acoustic character of the current score.
+
+## What Changes
+
+Add three original instrumentals to the shuffled village rotation. Retain the cave and table cues under decisions 04, 08, 26 and 27.
+
+## Capabilities
+
+### New Capabilities
+- `valley-music` expands the earlier four-piece rotation to seven.
+
+## Impact
+
+Offline score, imported resources, village playlist, player proof and listening notes. No simulation or deployment changes.
