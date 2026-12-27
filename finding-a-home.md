@@ -70,7 +70,7 @@ Give personal stories and visible changes to the world the most weight. Mix in o
 
 You can plan a district in the morning, fish in the afternoon and spend the evening at the inn. Your home, belongings, friendships and interests still matter when the village thrives. Take charge of building, hand off individual responsibilities as those controls become available, or appoint a mayor and leave for an expedition. Return to see what happened and take responsibility back.
 
-[The first pastime](captures/Lantern/LastStone.jpg) is a game with Edda. Runa can also tell a story at the table. The keeper remembers her visits, victories and last tale when the village grows. A free neighbour can now walk over from the hall, take one of the travellers’ places and remember what you talked about.
+[The first pastime](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Lantern/LastStone.jpg) is a game with Edda. Runa can also tell a story at the table. The keeper remembers her visits, victories and last tale when the village grows. A free neighbour can now walk over from the hall, take one of the travellers’ places and remember what you talked about.
 
 Imagine a first midsummer supper around the campfire. Years later you receive an invitation to a celebration in the square on that very spot. There might be music, games and people dancing whether you take part or simply watch. Try a small number of pastimes before committing to a calendar of festivals, tavern games, competitions, relationships, gardening, cooking or animal care.
 

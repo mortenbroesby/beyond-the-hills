@@ -7,7 +7,7 @@
 
 ## Evidence for 3850bc7
 
-Decisions 02, 05, 06, 09, 11, 21, 24, 26 and 27. Compare [portrait](../../../captures/ChooseValley.png), [landscape](../../../captures/ChooseValleyWide.png), [the three starts](../../../README.md#first-valley) and [the remote road](../../../captures/DistantRidge.png).
+Decisions 02, 05, 06, 09, 11, 21, 24, 26 and 27. Compare [portrait](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/ChooseValley.png), [landscape](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/ChooseValleyWide.png), [the three starts](../../../README.md#first-valley) and [the remote road](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/DistantRidge.png).
 
 - `dotnet run --project Tests -c Release` passed 28 groups. Includes adjacent water overlap on every row, corner-to-corner travel, walking and restoring beyond the old edge, road reciprocity and loop rejection. A supplied housing fixture had put a cottage across the bridge exit. Its fourth cottage now stands on dry land.
 - A separate 600-second simulation with seeds 0 through 23 on each map reached four bread and at least two beds in all 72 starts. No fishing orders.

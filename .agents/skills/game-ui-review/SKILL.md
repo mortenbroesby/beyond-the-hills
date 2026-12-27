@@ -12,7 +12,7 @@ Start with a player trying to do something. Write the expected result in their w
 **Block acceptance if any control floats.** Inspect the whole affected screen, including unchanged neighbours. Every persistent control needs a clear visual anchor to a safe screen edge, a visible group or its target. Fixed coordinates and passing overlap tests alone are insufficient.
 
 - Compare rendered phone portrait, short landscape and desktop views. Check what happens when nearby bars, prompts or panels appear, move or disappear. Look for unexplained gaps, detached controls and jumps after rotation or a role change.
-- On mobile, show the joystick in the capture. Its base must stay anchored at the lower-left safe edge or directly above a visible control row, with only the intended spacing. Only the thumb knob should move during a drag. Check idle, drag and release before and after founding. Reject the [empty gap left below the joystick](../../../captures/Stride/Arrival.png) when energy moved under the clock.
+- On mobile, show the joystick in the capture. Its base must stay anchored at the lower-left safe edge or directly above a visible control row, with only the intended spacing. Only the thumb knob should move during a drag. Check idle, drag and release before and after founding. Reject the [empty gap left below the joystick](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Stride/Arrival.png) when energy moved under the clock.
 - Report the anchor, viewport, state and capture for each affected layout. Fix and recheck floating controls before marking the UI ready. Identify untested layouts explicitly.
 
 ## Follow the decision

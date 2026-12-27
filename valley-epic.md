@@ -103,12 +103,12 @@ The [dawn search](Assets/Simulation/Foraging.cs) skips occupied ground and inacc
 - [x] See commissioned projects, what is holding them up and how to help. Inspect a blocked site without dismissing the controlled villager. Resolve a shortage or resume work and see planning continue.
 - [x] Verify night, a suspended workshop, protected timber, full housing and both mayor handoffs. Opening Mayor must never spend resources or place an order.
 - [x] Plan shelter alongside timber, choose among viable construction sequences and yards, and let the [mayor](README.md#leave-someone-in-charge) set the pace. Replay eight seeded starts through the second supper, including a separate check for blocked manual orders. See `895d1ab` and [simulation tests](Tests/Program.cs).
-- [x] Check [casual walks](captures/CasualWalk.gif), short and long rests, and a return before supper in [outing tests](Tests/PlannerTests.cs). See `85bbb43` and `60c2d11`.
+- [x] Check [casual walks](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CasualWalk.gif), short and long rests, and a return before supper in [outing tests](Tests/PlannerTests.cs). See `85bbb43` and `60c2d11`.
 - [x] Vary yard setbacks and project preferences after each order. Check that opening Mayor and loading the same checkpoint preserve the choice.
-- [x] Tie [population](game-design.md#decision-13) to [household needs](game-design.md#decision-18). Test a productivity bonus, [three warnings](captures/Warnings.png), recovery, a [departure](captures/Departure.png) and the return of goods without losing control. See `0235a84`.
-- [x] Sample 32 distinct foot positions with continuous support in the [Mac proof](Assets/Play/PlayerProof.cs). Inspect the [recorded stride](captures/CasualWalk.gif).
+- [x] Tie [population](game-design.md#decision-13) to [household needs](game-design.md#decision-18). Test a productivity bonus, [three warnings](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Warnings.png), recovery, a [departure](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Departure.png) and the return of goods without losing control. See `0235a84`.
+- [x] Sample 32 distinct foot positions with continuous support in the [Mac proof](Assets/Play/PlayerProof.cs). Inspect the [recorded stride](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CasualWalk.gif).
 
-The [mayor](captures/MayorProfile.png) decides independently. Inspect commissioned work on the map.
+The [mayor](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MayorProfile.png) decides independently. Inspect commissioned work on the map.
 
 ### 3. Train and equip neighbours
 
@@ -117,7 +117,7 @@ The [mayor](captures/MayorProfile.png) decides independently. Inspect commission
 - [x] Let named people gain experience from completed work. See the benefit after changing jobs, switching characters and restoring. Interrupted work earns nothing. Keep job assignment automatic.
 - [x] Exchange an equipped tool with an available neighbour at the hall, including an iron upgrade. Inspect who holds it and measure its effect on work. Reject remote transfers and preserve packed supplies.
 
-Three completed jobs earn [skill in that trade](captures/Practice.png). A [tool handoff](captures/Exchange.png) transfers iron with the tool. Packs and experience stay with the owner.
+Three completed jobs earn [skill in that trade](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Practice.png). A [tool handoff](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Exchange.png) transfers iron with the tool. Packs and experience stay with the owner.
 
 ### 4. Make a deeper trip worthwhile
 
@@ -126,18 +126,18 @@ Three completed jobs earn [skill in that trade](captures/Practice.png). A [tool 
 - [x] Choose between hauling quickly and carefully extracting a smaller quantity when space is tight. Finish a seam without losing ore. Retain the pickaxe, brace, capacity and fuel requirements.
 - [x] Restore and cancel mid-swing without duplicating ore. Turn a deep haul into iron and use the upgraded tool in village work.
 
-A full swing at depth three extracts three ore. If that much will not fit, [chip one ore](captures/Chip.png) for the same time. The [player check](Assets/Play/PlayerProof.cs) saves during this swing, restores it, smelts the ore and gives away an upgraded hammer.
+A full swing at depth three extracts three ore. If that much will not fit, [chip one ore](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Chip.png) for the same time. The [player check](Assets/Play/PlayerProof.cs) saves during this swing, restores it, smelts the ore and gives away an upgraded hammer.
 
 ### 5. Learn by playing
 
 [26 · Camera](game-design.md#decision-26), [28 · Time](game-design.md#decision-28) and [30 · Sandbox](game-design.md#decision-30)
 
-- [x] Teach the [first harvest](README.md#your-first-supper) through walking, a real wild patch, a [suggested plot](captures/FirstSoil.png), harvest and delivery. Keep confirmation and the option to choose a different plot.
+- [x] Teach the [first harvest](README.md#your-first-supper) through walking, a real wild patch, a [suggested plot](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/FirstSoil.png), harvest and delivery. Keep confirmation and the option to choose a different plot.
 - [x] Steer continuously across the meadow without a destination dot. Verify changes of direction, letting go, crossing the bridge, restoring between cells and returning to a tapped route in the [simulation](Tests/Program.cs) and [player](Assets/Play/PlayerProof.cs).
 - [x] Offer optional, state-aware help beyond the first harvest. Point to a real action, let the player perform it, and stop showing completed advice. Hide and resume help without losing progress.
 - [x] Replay personal-first and settlement-first routes with guidance on and off. Verify the same economy, movement, supper, camera and explicit dismissal across both routes.
 
-Select [Iron tips](captures/IronLesson.png) or Crop tips in the day report. Prompts read the current pack, hall and mine. The [journey tests](Tests/Program.cs) repeat both openings with tips visible and hidden, then check whether the recipient actually uses the hammer.
+Select [Iron tips](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/IronLesson.png) or Crop tips in the day report. Prompts read the current pack, hall and mine. The [journey tests](Tests/Program.cs) repeat both openings with tips visible and hidden, then check whether the recipient actually uses the hammer.
 
 ## Verification and handoff
 

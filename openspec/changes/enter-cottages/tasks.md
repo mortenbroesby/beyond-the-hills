@@ -15,7 +15,7 @@
 - Integrated main through 9e54608. The original implementation began at 6ee7256. The owner selected the 3D cutaway and black surround after seeing the floor-plan trial.
 - `dotnet run --project Tests -c Release` passed 37 groups using .NET SDK 8.0.416. The room test visits every open cell around each legal stool position.
 - Built with Unity 6000.3.31f1 via `Tools/unity-batch.sh` and `ValleyBuild.Mac`. The same player passed `-valleyProof` at 844×390, 390×844 and 1440×900. Cases 394 and 420–427 exercise projected exterior selection, entry, rejected taps on black and the doorway during placement, walking around a stool, four interior bearings, time, checkpoint recovery, removal and exit at the gate. The suite also checked foreign-build rejection, village orders, optional tutorials, movement, harvest priority, private chests and Craft.
-- Inspect [walking inside](../../../captures/CottageFloor.png), [portrait placement](../../../captures/CottageGrid.png) and the [opposite bearing](../../../captures/CottageReverse.png). The stool is the only furnishing. The house remains a two-bed cottage.
+- Inspect [walking inside](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CottageFloor.png), [portrait placement](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CottageGrid.png) and the [opposite bearing](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CottageReverse.png). The stool is the only furnishing. The house remains a two-bed cottage.
 
 ## Human review
 

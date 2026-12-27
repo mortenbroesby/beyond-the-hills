@@ -1,6 +1,6 @@
 ## Context
 
-The [simulation](../../../Assets/Simulation/Meadow.cs) already matures a tree after 45 seconds. Both cutter paths remove it through FellFir. [Current grove](../../../captures/FirWork.png).
+The [simulation](../../../Assets/Simulation/Meadow.cs) already matures a tree after 45 seconds. Both cutter paths remove it through FellFir. [Current grove](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/FirWork.png).
 
 ## Goals / Non-Goals
 

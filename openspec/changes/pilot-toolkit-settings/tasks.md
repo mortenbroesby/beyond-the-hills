@@ -17,10 +17,10 @@ The existing Unity UI Elements module was already enabled. No new package, licen
 
 | Current | UI Toolkit candidate |
 | --- | --- |
-| ![Current portrait](../../../captures/SettingsTrial/original-phone.png) | ![Candidate portrait](../../../captures/SettingsTrial/toolkit-phone.png) |
-| ![Current desktop](../../../captures/SettingsTrial/original-desktop.png) | ![Candidate desktop](../../../captures/SettingsTrial/toolkit-desktop.png) |
+| ![Current portrait](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SettingsTrial/original-phone.png?raw=true) | ![Candidate portrait](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SettingsTrial/toolkit-phone.png?raw=true) |
+| ![Current desktop](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SettingsTrial/original-desktop.png?raw=true) | ![Candidate desktop](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SettingsTrial/toolkit-desktop.png?raw=true) |
 
-Also inspected [320 × 640](../../../captures/SettingsTrial/toolkit-desktop-resized.png) and [844 × 390](../../../captures/SettingsTrial/toolkit-phone-resized.png) after changing all options. These are Chrome captures of the actual WebGL build at `a160f95`. The development watermark identifies the trial.
+Also inspected [320 × 640](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SettingsTrial/toolkit-desktop-resized.png) and [844 × 390](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SettingsTrial/toolkit-phone-resized.png) after changing all options. These are Chrome captures of the actual WebGL build at `a160f95`. The development watermark identifies the trial.
 
 ## Reproduce
 

@@ -8,7 +8,7 @@
 
 ## Verification
 
-Decisions 13, 17 and 27. The [player gallery](../../../art-direction.md#building-interiors) covers 18 finished village building types, the merchant and the lost cabin. Compare [a fishing hut](../../../captures/Interiors/HutPortrait.png) and [the hall’s fixed table](../../../captures/Interiors/Placement.png).
+Decisions 13, 17 and 27. The [player gallery](../../../art-direction.md#building-interiors) covers 18 finished village building types, the merchant and the lost cabin. Compare [a fishing hut](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Interiors/HutPortrait.png) and [the hall’s fixed table](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Interiors/Placement.png).
 
 On fc015d0, `dotnet run --project Tests -c Release` passed 69 groups. Walked to every open tile, checked the six cells occupied by each work area and rejected invalid saved furniture in and beyond the layout. Checked original stock, storage, sleep, two housing places and personal chest behaviour.
 

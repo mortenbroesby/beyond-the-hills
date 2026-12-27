@@ -31,7 +31,7 @@ All 32 branches ended with 22 loaves and no missed diners. The first two policie
 
 ## Player and regression evidence
 
-Mac joinery, meals, bunks and hearth passed at 390×844 and 1280×720. [Order](../../../captures/Economy/OnePlank.png), [inspect a second cottage](../../../captures/Economy/ReviewBunks.png) and [check the table](../../../captures/Economy/TableBenefit.png). Both purchases survived restore. Checks include a recovered set, correct status, paused benefits, children, the tavern, Runa's workplace and regular progress after trial exit.
+Mac joinery, meals, bunks and hearth passed at 390×844 and 1280×720. [Order](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/OnePlank.png), [inspect a second cottage](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/ReviewBunks.png) and [check the table](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/TableBenefit.png). Both purchases survived restore. Checks include a recovered set, correct status, paused benefits, children, the tavern, Runa's workplace and regular progress after trial exit.
 
 103 simulation groups and five Village Lab tests passed. Eight 56-day Normal histories including replay and eight Hard openings matched v219. Physical phone and owner assessment remain open.
 

@@ -1,6 +1,6 @@
 ## Context
 
-Decisions 08, 11, 26 and 27. Compare the [current portrait](../../../captures/HallPortrait.png) and [garden controls](../../../captures/PortraitPlanting.png). A hidden verb is hard to discover. Automatic gathering on contact would make walking unsafe.
+Decisions 08, 11, 26 and 27. Compare the [current portrait](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HallPortrait.png) and [garden controls](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PortraitPlanting.png). A hidden verb is hard to discover. Automatic gathering on contact would make walking unsafe.
 
 ## Goals / Non-Goals
 

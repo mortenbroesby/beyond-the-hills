@@ -1,6 +1,6 @@
 ## Context
 
-The [current sawmill](../../../captures/Mill.png) animates pixels. Seven finished kinds use illustrated faces. The [hall](../../../captures/VillageTurn2.png) already has joined geometry. The yard has three steps across, two for walls and a clear entrance row.
+The [current sawmill](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Mill.png) animates pixels. Seven finished kinds use illustrated faces. The [hall](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageTurn2.png) already has joined geometry. The yard has three steps across, two for walls and a clear entrance row.
 
 ## Goals / Non-Goals
 

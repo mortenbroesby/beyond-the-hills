@@ -3,7 +3,7 @@
 - [x] 1.2 Check portrait and landscape compositions and export paths.
 - [ ] 1.3 Verify the built player on a phone.
 
-Chrome rendered the loading template with a preview version at 390×844, 844×390 and 1440×900. Unity 6000.3.31f1 ValleyBuild.Mac succeeded. Targeted -valleyProof runs at 390×844 and 1280×720 captured the title before manual termination. See [opening captures](../../../captures/Opening). The village, traveller, buttons and version remain visible. The export copies the two Editor dusk JPEGs to the existing Build URLs. A physical phone and a fresh WebGL export remain unverified.
+Chrome rendered the loading template with a preview version at 390×844, 844×390 and 1440×900. Unity 6000.3.31f1 ValleyBuild.Mac succeeded. Targeted -valleyProof runs at 390×844 and 1280×720 captured the title before manual termination. See [opening captures](https://github.com/mortenbroesby/beyond-the-hills/tree/7076672b3964814a3e84a055bafcec4b6165750c/captures/Opening). The village, traveller, buttons and version remain visible. The export copies the two Editor dusk JPEGs to the existing Build URLs. A physical phone and a fresh WebGL export remain unverified.
 
 ## 2. Morning menu
 - [x] 2.1 Preserve the aurora loader and match both menu paintings in daylight.
@@ -13,9 +13,9 @@ Chrome rendered the loading template with a preview version at 390×844, 844×39
 - [x] 3.1 Match both wide views to the portrait traveller.
 - [x] 3.2 Inspect both orientations for consistent clothing and night-only lantern.
 
-Compared the four traveller details against the unchanged phone morning painting. ValleyBuild.Mac and targeted -valleyProof title captures passed at 390×844 and 1280×720. The phone title remained byte-identical. Chrome loader template checks at 390×844, 844×390 and 1440×900 show the lantern in the right hand. See the [updated captures](../../../captures/Opening). Physical phone review remains open.
+Compared the four traveller details against the unchanged phone morning painting. ValleyBuild.Mac and targeted -valleyProof title captures passed at 390×844 and 1280×720. The phone title remained byte-identical. Chrome loader template checks at 390×844, 844×390 and 1440×900 show the lantern in the right hand. See the [updated captures](https://github.com/mortenbroesby/beyond-the-hills/tree/7076672b3964814a3e84a055bafcec4b6165750c/captures/Opening). Physical phone review remains open.
 
 ## 4. Main menu
 - [x] 4.1 Remove the duplicate heading and rule. Verify both menu layouts and the unchanged loading title.
 
-Unity ValleyBuild.Mac and the dialogs scenario passed at [390×844](../../../captures/Opening/TitlePhone.png) and [1280×720](../../../captures/Opening/Title.png). Both show the controls and version without the heading. The unchanged WebGL template still includes the game title.
+Unity ValleyBuild.Mac and the dialogs scenario passed at [390×844](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Opening/TitlePhone.png) and [1280×720](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Opening/Title.png). Both show the controls and version without the heading. The unchanged WebGL template still includes the game title.

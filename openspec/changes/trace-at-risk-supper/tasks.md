@@ -10,7 +10,7 @@
 
 ## Verification
 
-The six matched runs in BreadShiftChecks fed all eight on day five. Only restoring milling in [A](../../../captures/Economy/OvenFlour.png) and prioritising the bakery in [B](../../../captures/Economy/OvenLabour.png) fed eight again on day six. Waiting or swapping actions fed zero. One fish left the gap at four loaves. Adding a berry brought it to three.
+The six matched runs in BreadShiftChecks fed all eight on day five. Only restoring milling in [A](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/OvenFlour.png) and prioritising the bakery in [B](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/OvenLabour.png) fed eight again on day six. Waiting or swapping actions fed zero. One fish left the gap at four loaves. Adding a berry brought it to three.
 
 103 simulation groups and five Village Lab tests passed. Eight 56-day Normal runs with replay and eight Hard openings matched v217. Mac breadrisk passed at 390×844 and 1280×720 including two ovens after restore, both interventions, urgent and winter controls and temporary checkpoints. Rescue and frost passed at both sizes. Strict OpenSpec and coverage checks apply to the staged change. Prepared trials do not establish ordinary pacing or physical phone usability.
 

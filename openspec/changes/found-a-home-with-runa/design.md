@@ -48,7 +48,7 @@ Offer an explicit River Meadow Normal alpha before choosing who builds. Start on
 
 ## The road and the hearth · 26 December 2026
 
-The [first on-foot trial](../../../captures/Founding/MeadowHome.jpg) proved relocation but shows only crates. Following the owner's campsite and broader overhaul request, bring P0.1–5 together in one journey. Preserve the current projection, art identity, resident controls and other openings. Runa arrives on foot alone, with an axe, one log and a little grain. No horse, cart, prebuilt campsite or automatic assistants accompany her. Reuse solid geometry for a fire ring, visible hand construction and pitched shelter.
+The [first on-foot trial](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Founding/MeadowHome.jpg) proved relocation but shows only crates. Following the owner's campsite and broader overhaul request, bring P0.1–5 together in one journey. Preserve the current projection, art identity, resident controls and other openings. Runa arrives on foot alone, with an axe, one log and a little grain. No horse, cart, prebuilt campsite or automatic assistants accompany her. Reuse solid geometry for a fire ring, visible hand construction and pitched shelter.
 
 Choose a temporary cooking stop or a founding home on nearby ground. Reuse the footprint and require confirmation. Only one can be unpacked at once. Both offer a fire, food and rest. A fire alone never claims a home. Carry personal fish from shore without a hall. Cook grilled fish or porridge from a small trial grain ration, eat a serving or share a grilled fish. Use the existing morning rule. No mandatory needs or economy rebalance.
 

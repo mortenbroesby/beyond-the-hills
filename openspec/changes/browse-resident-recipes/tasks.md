@@ -10,6 +10,6 @@
 
 `dotnet run --project Tests -c Release` passed 35 groups. Check the pickaxe with one packed plank and one hall stone. Reusing an old quote or attempting a purchase that needs protected planks leaves both inventories untouched.
 
-[Desktop recipes](../../../captures/Recipes.png) · [Phone cost](../../../captures/PickaxeRecipe.png) · [Metalwork](../../../captures/Forge.png)
+[Desktop recipes](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Recipes.png) · [Phone cost](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PickaxeRecipe.png) · [Metalwork](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Forge.png)
 
 Unity 6000.3.31f1 macOS `-valleyProof` passed at 1280×720 and 390×844 including mining, upgrades, role changes, restore, foreign-build rejection and a mixed payment while a private iron axe remained stored. Chrome mouse and touch emulation crafted a pickaxe into slot 2, checked the next blocked recipe and stored the tool. A full browser trip into the mine, physical phone and owner review remain open.
