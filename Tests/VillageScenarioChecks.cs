@@ -11,6 +11,8 @@ static class VillageScenarioChecks
 
     public static void Run()
     {
+        foreach(var village in new[]{Town.EstablishedVillage(),Town.BuildingRush(),Town.ElectricVillage()})
+            CheckHarvest(village);
         var small=Town.EstablishedVillage();
         Check(small.Planning && small.Villagers==4 && small.Beds==6 && small.ValidHomes() && small.ValidSquare() &&
             small.Sites.Exists(s=>s.Kind==Kind.Farm && s.Complete) &&
@@ -37,5 +39,32 @@ static class VillageScenarioChecks
         city.Tick(30);
         Check(city.Gears>gears && city.ValidMachines() && city.ValidEconomy(),"workshop completes gear");
         Console.WriteLine("Passed established, construction and electric scenarios.");
+    }
+
+    static void CheckHarvest(Town t)
+    {
+        Check(t.ValidFields() && t.ValidForaging(),"valid starting land orders");
+        foreach(var farm in t.Sites.Where(s=>s.Kind==Kind.Farm))
+        {
+            Check(farm.Field.Length>=6 && farm.Field.All(p=>!t.CanRoad(p.X,p.Z)),"protect the plot including pending construction");
+            Check(!farm.Complete || farm.Beds.Any(b=>b==Site.Ripe) && farm.Beds.Any(b=>b>0 && b<Site.Ripe),"staggered crop");
+        }
+        var hut=t.Sites.Single(s=>s.Kind==Kind.Forager);
+        Check(hut.Patches.Count>=6 && hut.Patches.Any(p=>p.Ripe),"bushes ready for picking");
+        bool sow=false, harvest=false, sheaf=false, picking=false;
+        for(int i=0;i<480;i++)
+        {
+            t.Tick(.25f);
+            foreach(var w in t.Workers)
+            {
+                sow|=w.Task==Work.Sow;
+                harvest|=w.Task==Work.Harvest;
+                sheaf|=w.Task==Work.CarrySheaf;
+                picking|=w.Task==Work.Forage && w.Basket;
+            }
+        }
+        Check(sow && harvest && sheaf && t.Sites.Any(f=>f.Kind==Kind.Farm && f.MadeToday>0),"plant and bring grain to the gate");
+        Check(picking && t.Berries>0 && hut.Patches.Any(p=>!p.Pending && p.Age>0 && !p.Ripe),"pick, deliver and regrow berries");
+        Check(t.ValidFields() && t.ValidForaging(),"working field and bush orders");
     }
 }

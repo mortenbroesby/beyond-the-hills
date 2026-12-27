@@ -161,7 +161,8 @@ namespace Hills
                 if(s.Beds==null || s.Beds.Length!=s.Field.Length || s.NextBed<0 || s.NextBed>=Math.Max(1,s.Beds.Length) ||
                     s.FieldCrew<1 || s.FieldCrew>MaxFarmCrew || s.SowDelay<0 || s.SowDelay>60 ||
                     s.Policy<Planting.Repeat || s.Policy>Planting.Finish) return false;
-                if(s.Extended && (s.Kind!=Kind.Farm || !s.Complete || CheckField(s,s.Field,true)!=null)) return false;
+                if(s.Extended && (s.Kind!=Kind.Farm || CheckField(s,s.Field,true)!=null)) return false;
+                if(s.Extended && !s.Complete && (!s.MayorField || s.Sown || Array.Exists(s.Field,p=>p.Tilled))) return false;
                 for(int i=0;i<s.Beds.Length;i++)
                 {
                     int n=s.Beds[i];

@@ -246,7 +246,7 @@ namespace Hills
             return t;
         }
 
-        public static Town CrowdedValley()
+        public static Town CrowdedValley(bool farmSpace=false)
         {
             var t=NewValley(32,mode:Difficulty.Easy);
             t.StressTest=true;
@@ -265,6 +265,8 @@ namespace Hills
                 foreach(int x in new[]{0,-5,5,-10,-15,-20})
                 {
                     if(t.Beds>=PopulationLimit) break;
+                    // In the playable demos, move three cottages out of the grain and berry strip.
+                    if(farmSpace && z==10 && x is -5 or -10 or -15) continue;
                     bool workshop=trade<trades.Length;
                     if(!t.Place(workshop ? trades[trade] : Kind.Cottage,x,z)) continue;
                     t.Sites[t.Sites.Count-1].Complete=true;
