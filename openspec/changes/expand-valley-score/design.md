@@ -16,4 +16,8 @@ Give the listener a recurring two-bar phrase, a contrasting middle and a clear r
 
 ## Across the Footbridge revision
 
-Retain the six-beat walking accompaniment. Introduce a singable piano theme, hand it to the whistle and bring it back on piano with a different cadence. Preserve the rendering of Snowmelt.
+Retain the six-beat walking accompaniment. Introduce a singable piano theme, hand it to the whistle and bring it back on piano with a different cadence.
+
+## Snowmelt revision
+
+Let a short piano question return with descending answers. Keep space between statements and leave room for the original bowed middle. Retain the timing and level of all three additions.

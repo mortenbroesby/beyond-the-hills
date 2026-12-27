@@ -17,4 +17,4 @@ Offline score, imported resources, village playlist, player proof and listening 
 
 The owner requested a more memorable melody in Cloudberry Hill after listening to the first render. This first revision covers only Cloudberry Hill.
 
-The owner also likes the walking feel of Across the Footbridge and wants a clearer theme there. Keep Snowmelt intact.
+The owner also likes the walking feel of Across the Footbridge and wants a clearer theme there. The next listening pass also requested a more deliberate Snowmelt melody.

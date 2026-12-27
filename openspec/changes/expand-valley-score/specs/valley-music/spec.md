@@ -21,3 +21,9 @@ Across the Footbridge SHALL keep its walking rhythm and give the soloists a shar
 #### Scenario: Soloist handoff
 - **WHEN** the whistle enters and the piano returns
 - **THEN** both restate the opening melody above the plucked accompaniment
+
+### Requirement: Snowmelt phrasing
+Snowmelt SHALL use a recurring piano question with a changing answer.
+#### Scenario: Listening to the final return
+- **WHEN** the closing section begins
+- **THEN** the opening question returns above the quiet accompaniment and resolves lower than before
