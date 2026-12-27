@@ -46,7 +46,6 @@ namespace Hills
         readonly Vector3[] vertices=new Vector3[(n+1)*(n+1)];
         readonly Color32[] habitats=new Color32[(n+1)*(n+1)];
         readonly Vector2[] coast=new Vector2[(n+1)*(n+1)];
-        readonly Vector2[] channel=new Vector2[(n+1)*(n+1)];
 
         float BankDistance(float x,float z)
         {
@@ -69,13 +68,11 @@ namespace Hills
             {
                 int j=dz<0 ? n-r : r, oldRow=j+dz;
                 int row=z+j-n/2;
-                var section=new Vector2(town.RiverX(row),town.HalfWidth(row));
                 if(width>0 && oldRow>=0 && oldRow<side)
                 {
                     int dst=j*side+left, src=oldRow*side+left+dx;
                     System.Array.Copy(vertices,src,vertices,dst,width);
                     System.Array.Copy(habitats,src,habitats,dst,width);
-                    System.Array.Copy(channel,src,channel,dst,width);
                     System.Array.Copy(coast,src,coast,dst,width);
                     Sample(0,left);
                     Sample(left+width,side);
@@ -89,7 +86,6 @@ namespace Hills
                         int k=j*side+i, col=x+i-n/2;
                         vertices[k]=Ground(col,row);
                         habitats[k]=Habitat(col,row);
-                        channel[k]=section;
                         coast[k]=new Vector2(town.SeaDistance(col,row),0);
                     }
                 }
@@ -98,7 +94,6 @@ namespace Hills
             originZ=z;
             relief.vertices=vertices;
             relief.colors32=habitats;
-            relief.uv=channel;
             relief.uv2=coast;
             relief.RecalculateBounds();
             relief.RecalculateNormals();
@@ -127,6 +122,9 @@ namespace Hills
             terrain.mainTexture=sheets["Grass"];
             terrain.SetTexture("_Clover",sheets["Clover"]);
             terrain.SetTexture("_Routes",paths);
+            terrain.SetTexture("_Banks",RiverBanks());
+            terrain.SetTexture("_Footpaths",Footpaths());
+            terrain.SetVector("_CurveScale",new Vector4(BankSteps,PathSteps,PathSize,0));
             Draw("Meadow and stream",mesh,terrain);
             knowledge=Keep(new Texture2D(SightSide,SightSide,TextureFormat.RGBA32,false,true)
                 {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear});

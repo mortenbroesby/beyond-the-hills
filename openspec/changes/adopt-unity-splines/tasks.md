@@ -1,5 +1,5 @@
 ## 1. Adopt Unity Splines
-- [ ] 1.1 Resolve and lock Unity Splines in the production project.
+- [x] 1.1 Resolve and lock Unity Splines in the production project.
 - [ ] 1.2 Render constrained banks, paths and field rails from spline samples.
 
 ## 2. Verify

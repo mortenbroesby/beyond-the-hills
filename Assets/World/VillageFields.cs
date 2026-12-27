@@ -88,12 +88,29 @@ namespace Hills
                 for(int i=0;i<edges.Count;i++)
                 {
                     var (x,z,dx,dz)=edges[i];
-                    var a=Ground(x+(dz-dx)*.49f,z-(dx+dz)*.49f);
-                    var b=Ground(x+(dz+dx)*.49f,z+(dz-dx)*.49f);
+                    Vector3 End(int sign)
+                    {
+                        int nx=x+sign*dx,nz=z+sign*dz;
+                        // Meet the next panel at the same inset corner, including inside bends.
+                        float reach=!soil.Contains((nx,nz)) ? .45f :
+                            soil.Contains((nx+dz,nz-dx)) ? .55f : .5f;
+                        return Ground(x+dz*.45f+sign*dx*reach,z-dx*.45f+sign*dz*reach);
+                    }
+                    var a=End(-1);
+                    var b=End(1);
                     var part=Draw("Rail",i==gate ? gatePost : rail,solidSurface,house).transform;
                     part.position=(a+b)*.5f;
+                    part.localScale=new Vector3((b-a).magnitude,1,1);
                     var forward=Vector3.Cross(b-a,Vector3.up);
                     part.rotation=Quaternion.LookRotation(forward,Vector3.Cross(forward,b-a));
+#if VALLEY_PROOF
+                    foreach(var vertex in (i==gate ? gatePost : rail).vertices)
+                    {
+                        var v=part.TransformPoint(vertex);
+                        if(!soil.Contains((Mathf.RoundToInt(v.x),Mathf.RoundToInt(-v.z))) ||
+                            i==gate && vertex.x>-.4f) throw new System.Exception("Field rail clearance");
+                    }
+#endif
                 }
             }
         }
