@@ -47,8 +47,57 @@ static class FishingBankChecks
         return caught;
     }
 
+    static void ReelChecks()
+    {
+        Town Cast(bool founded=false)
+        {
+            var t=founded ? Town.NewVillage(9,Difficulty.Normal) : Town.NewJourney(9);
+            if(founded) t.TakeControl(t.Player);
+            Check(t.FishFromShore() && !t.Reel(),"No bonus en route");
+            for(int i=0;i<500 && !t.Reeling;i++) t.Tick(.05f);
+            Check(t.Reeling && t.ReelTicks==1,"At the bank");
+            return t;
+        }
+
+        var passive=Cast();
+        var miss=Cast();
+        Check(!miss.Reel() && miss.ReelAttempt<0,"Miss leaves the timer alone");
+        passive.Tick(7.9f);
+        miss.Tick(7.9f);
+        Check(passive.PersonalFish==0 && miss.PersonalFish==0,"No early fish");
+        passive.Tick(.05f);
+        miss.Tick(.05f);
+        Check(passive.PersonalFish==1 && miss.PersonalFish==1 && !miss.Reeling,"Passive duration");
+
+        var t=Cast();
+        while(!t.ReelReady) t.Tick(.05f);
+        int timer=t.Workers[t.Player].Timer;
+        Check(t.Reel() && t.Workers[t.Player].Timer==timer-20 && !t.Reel(),"One bonus per pass");
+        t=BreadRouteChecks.Copy(t);
+        Check(t.ValidReel() && !t.Reel() && t.ReelAttempt==1,"Cannot repeat after restore");
+        Check(t.StopFishing() && t.PersonalFish==0 && !t.Reeling && t.ValidReel(),"Cancel");
+        Check(t.FishFromShore() && t.Workers[t.Player].Timer==160 && !t.Reel(),"Clean next cast");
+
+        foreach(bool village in new[]{false,true})
+        {
+            t=Cast(village);
+            var w=t.Workers[t.Player];
+            int ticks=1,hits=0;
+            while(t.Reeling && ticks<160)
+            {
+                if(t.ReelReady && t.Reel()) hits++;
+                t.Tick(.05f);
+                ticks++;
+            }
+            Check(hits>=2 && ticks<=120 && w.FishingSkill==1 && !t.Reel() && t.ValidReel(),"Active catch");
+            if(village) t.Tick(15);
+            Check(village ? t.Fish==1 && t.PersonalFish==0 : t.PersonalFish==1 && t.Fish==0,"One fish sent to the correct place");
+        }
+    }
+
     public static void Run()
     {
+        ReelChecks();
         Survey(Valley.Meadow,3,0,false);
         Survey(Valley.Pine,-3,-1,false);
         int crown=Survey(Valley.Crown,1,-3,false);

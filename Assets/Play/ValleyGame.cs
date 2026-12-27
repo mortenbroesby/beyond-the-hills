@@ -529,6 +529,8 @@ namespace Hills
             if(panel==Panel.Room && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
             bool arriving=town.SettlersComing;
+            bool casting=town.PersonalCast;
+            int fish=town.PersonalFish;
             int broken=town.BrokenBoulders.Count;
             BeginTickSample();
             var changes=seconds>0 ? town.Tick(seconds,input.Drive.x,input.Drive.y) : default;
@@ -539,6 +541,8 @@ namespace Hills
                 return;
             }
             PresentChanges(changes,input);
+            if(casting && town.GuidingHero && (town.PersonalFish>fish || town.Workers[town.Player].Catch))
+                Notice(town.SoloJourney ? $"+1 fish · {town.PersonalFish} in pack" : "Caught a fish · Taking it home");
             if(town.BrokenBoulders.Count>broken)
                 Notice($"+{Town.BoulderYield} stone · {town.Workers[town.Player].Count(Good.Stone)} in pack");
             AdvanceSession(seconds);

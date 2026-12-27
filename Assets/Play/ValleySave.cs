@@ -46,7 +46,7 @@ namespace Hills
                     t.Steward < -1 || t.Steward>=t.Workers.Count || (t.Independent && t.Controlled<0) || t.GardenSeeds<0 || t.GardenSeeds>t.GrainSeeds ||
                     t.PlanningReview<0 || t.PlanningReview==int.MaxValue || t.PlanningTicks<0 || t.PlanningTicks>=t.PlanningInterval ||
                     t.Priority < 0 || (!t.SeekingHome && t.Priority>=t.Sites.Count)) return null;
-                if(!t.ValidOpening() || (t.SoloJourney && save.Overview) || !Enum.IsDefined(typeof(Difficulty),t.Mode) ||
+                if(!t.ValidReel() || !t.ValidOpening() || (t.SoloJourney && save.Overview) || !Enum.IsDefined(typeof(Difficulty),t.Mode) ||
                     (t.Mode==Difficulty.Hard && t.PackedSupper) ||
                     (!t.HallReady && ((!t.SeekingHome && t.Sites.Count!=1) || t.Bridges.Count!=0 || t.BridgeBuilder!=null)) ||
                     (!t.OpenMeadow && t.Mode==Difficulty.Easy && (!t.HallReady || !t.Bridges.Contains(t.CrossingZ)))) return null;

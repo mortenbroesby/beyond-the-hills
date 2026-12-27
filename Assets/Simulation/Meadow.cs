@@ -110,6 +110,7 @@ namespace Hills
             if (Controlled < 0) return;
             Worker w = Workers[Controlled];
             KitchenTicks=0;
+            ReelTicks=ReelAttempt=0;
             if (w.Task == Work.Manual || w.Task==Work.Fishing)
             {
                 w.GoHome();
