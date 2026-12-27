@@ -41,3 +41,10 @@ Standing woodland SHALL support fruit, nuts and resin.
 #### Scenario: Gather without felling
 - **WHEN** a mature producer is harvested
 - **THEN** its renewable product reaches a usable food, trade or crafting route and cannot be harvested again immediately after reload
+
+### Requirement: Finite starter supply
+Starting valleys SHALL allow an initial timber chain and a separate use of logs before the first managed harvest.
+
+#### Scenario: Smelt before planting
+- **WHEN** a player opens the classic settlement, builds a cutter, sawmill and quarry and orders copper parts
+- **THEN** a finite stand of reachable wild firs provides the opportunity to fuel the bench while the shed remains unable to plant

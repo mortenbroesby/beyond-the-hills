@@ -11,3 +11,5 @@ Add non-destructive seasonal picking and tapping, using village food and craft o
 ## Risks
 
 Starvation while waiting for the first harvest, depleted seed or plank reserves, cutting an in-flight protected target, stale claims, invalid saves, hidden geometry, and UI overlap. Exercise cancellations, replay and long-run autonomous play.
+
+The classic settlement copper regression exhausted the three-tree stand while the quarry was opening. Place a finite stand on the western edge of explored ground, clear of the starting yards, for initial fuel and construction. No free inventory or passive renewal. Check ordinary starts against the new footprints.
