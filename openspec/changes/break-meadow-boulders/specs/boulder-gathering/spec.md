@@ -27,3 +27,11 @@ The world SHALL distribute three candidate rocks per 20 by 20 area on eligible k
 #### Scenario: Explore
 - **WHEN** Runa discovers further clear land
 - **THEN** additional deposits can appear outside the starting area without moving existing rocks
+
+### Requirement: Flint pick in motion
+Runa SHALL visibly wield a primitive surface pick distinct from the forged quarry tool.
+
+#### Scenario: Swing against granite
+- **WHEN** Runa works a boulder with normal motion
+- **THEN** a chipped head bound to a wooden grip rises, drives down onto the stone and rebounds with each strike
+- **AND** reduced motion keeps a steady working pose with the same yield and timing

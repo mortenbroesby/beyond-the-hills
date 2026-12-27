@@ -15,3 +15,7 @@ Recover at zero stone, including solo play. No loose pickups, automatic mining, 
 ## Risks / Trade-offs
 
 Surface stone is finite. A quarry remains the repeatable supply. Building over an untouched rock can hide it until ground clears. Validate saves mid-strike and inspect the whole HUD at both phone orientations.
+
+## Owner refinement — 27 December
+
+Give the surface tool a tapered flint head with knapped edges, crossed rawhide ties and a carved grip. Use a longer wind-up than downswing, with a braced free arm and a short recoil. Preserve the work clock, forged tool and other actions.

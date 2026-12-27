@@ -7,3 +7,4 @@
 
 - [ ] 2.1 Show boulders, explicit consent, pack consequences and pick swings.
 - [ ] 2.2 Verify desktop and phone layouts, recovery and regression checks.
+- [ ] 2.3 Inspect the distinctive flint model, wind-up, contact and recovery poses.
