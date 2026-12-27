@@ -36,3 +36,8 @@ The opening SHALL show the illustrated game name only on the daylight menu.
 #### Scenario: Light behind the lantern glass
 - **WHEN** the illustrated title appears in daylight
 - **THEN** a warm light flickers in the lantern without moving the lettering or traveller and remains steady with Reduce motion
+
+#### Scenario: Room for the sky on phones
+- **WHEN** a player opens the game in portrait
+- **THEN** the night and day views give about ten percent more screen height to the sky, the title and choices sit lower and the speaker and version remain within safe bounds
+- **AND** turning to landscape restores the wide layout

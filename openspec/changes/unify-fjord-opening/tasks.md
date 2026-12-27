@@ -35,3 +35,4 @@ Checked the night loader in Chrome with Unity held back and the morning menu in 
 - [ ] 6.2 Retire night lettering and time the first menu without replaying on return.
 - [ ] 6.3 Check the opening across sizes and record results and limits.
 - [ ] 6.4 Check a local, softly varying lantern light and steady reduced-motion alternative at phone and desktop sizes.
+- [ ] 6.5 Check lower portrait framing, header, fresh and saved actions, version and wide layout. Update touch journeys.

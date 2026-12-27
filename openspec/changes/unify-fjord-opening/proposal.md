@@ -15,3 +15,5 @@ Replace the plain loader text and restore the name in the morning menu with the 
 The owner approved showing the illustrated name for the first time in daylight and lengthening its fade. Amend the night title direction under decisions 04, 08 and 27. Preserve the paintings, accessible name, audio, version, progress and current menu actions.
 
 The owner also requested a quiet flicker in the daylight title lantern. Keep other artwork still.
+
+For phones, lower the portrait framing, daylight title and menu actions by about one tenth of the screen. Keep the wide composition and safe edges.
