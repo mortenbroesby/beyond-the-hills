@@ -71,13 +71,13 @@ namespace Hills
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
-                Panel.Food=>"Food options",Panel.StaveHall=>"Great Stave Hall",Panel.Square=>"Village square",Panel.Trades=>"Personal mastery",Panel.Construct=>"Build",Panel.Power=>"Power grid",
+                Panel.Hints=>"First neighbour",Panel.Food=>"Food options",Panel.StaveHall=>"Great Stave Hall",Panel.Square=>"Village square",Panel.Trades=>"Personal mastery",Panel.Construct=>"Build",Panel.Power=>"Power grid",
                 Panel.Overview=>"Village overview",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
                 _=>panel.ToString()
             };
             int emblem=panel switch {
-                Panel.Power=>14,Panel.Forge=>0,Panel.Square or Panel.Families or Panel.Growth=>2,Panel.Buildings or Panel.StaveHall or Panel.Projects or Panel.Supplies=>13,Panel.Food or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain or Panel.Suppers=>12,
+                Panel.Power=>14,Panel.Forge=>0,Panel.Hints or Panel.Square or Panel.Families or Panel.Growth=>2,Panel.Buildings or Panel.StaveHall or Panel.Projects or Panel.Supplies=>13,Panel.Food or Panel.Trends or Panel.Goods or Panel.Bread or Panel.Chain or Panel.Suppers=>12,
                 _=>7
             };
             if(panel is Panel.Construct or Panel.People or Panel.Overview)
@@ -91,6 +91,7 @@ namespace Hills
             switch(panel)
             {
                 case Panel.Trades: Trades(x,y,width); break;
+                case Panel.Hints: FirstNeighbour(x,y,width); break;
                 case Panel.Growth: GrowthReport(x,y,width); break;
                 case Panel.Families: FamilyReport(x,y,width); break;
                 case Panel.Square: WelcomeReport(x,y,width); break;

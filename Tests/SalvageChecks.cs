@@ -17,8 +17,42 @@ static class SalvageChecks
         return t;
     }
 
+    static void RebuildFromSalvage()
+    {
+        var t=new Town();
+        // Keep only workshop reserves plus one family cottage. No production sites.
+        var reserve=t.Projects(Kind.FamilyCottage).Timber;
+        t.SetStock(Good.Plank,reserve.Planks+2);
+        t.SetStock(Good.Stone,reserve.Stone+1);
+        void Balance(int planks,int stone)
+        {
+            Check(t.Available(Good.Plank)==reserve.Planks+planks &&
+                t.Available(Good.Stone)==reserve.Stone+stone &&
+                t.SparePlanks==planks && t.Transferable(Good.Stone)==stone,
+                $"Expected spendable balance {planks} planks and {stone} stone");
+        }
+        void Build()
+        {
+            Balance(2,1);
+            Check(t.Place(Kind.FamilyCottage,-5,0),"Order family cottage");
+            t.Tick(90);
+            Check(t.Sites[1].Complete,"Finish using only available materials");
+            Balance(0,0);
+        }
+        Build();
+        Check(t.Demolish(1) && !t.Demolish(1),"Confirm demolition once");
+        Balance(0,0);
+        t=Restore(t);
+        t.Tick(90);
+        Check(t.Dismantling.Count==0 && t.Recoveries.Count==0 && t.SalvagePiles.Count==0,
+            "Clear and deliver the entire pile");
+        Build();
+        Console.WriteLine("Passed family cottage demolition, restore and rebuild from returned materials.");
+    }
+
     public static void Run()
     {
+        RebuildFromSalvage();
         var t=new Town();
         var home=new Site { Kind=Kind.Cottage, Complete=true, X=-5, Planks=1, Furnished=true };
         home.Furnish();

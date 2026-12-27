@@ -15,6 +15,11 @@ namespace Hills
                 Label(12,y,302,39,"Runa · "+town.CareNotice,15,true,Gold);
             }
             if(!ShowingNotice && town.Tutorial==Lesson.Village) RoleLesson();
+            if(hints && town.FoundedVillage && !town.WelcomedNeighbour && town.Tutorial==Lesson.Off && !ShowingNotice)
+            {
+                float width=Min(500,W-16);
+                if(Button((W-width)/2,H-134,width,HintCaption,size:16,h:46)) Open(Panel.Hints);
+            }
         }
 
         string QuarryYield(int x,int z)

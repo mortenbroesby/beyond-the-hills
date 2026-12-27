@@ -13,3 +13,9 @@ Built with Unity 6000.3.31f1 and `ValleyBuild.Mac`. The full `-valleyProof` run 
 Checked `python3 Tools/check-openspec.py origin/main`, `openspec validate --all --strict`, `python3 Tools/production.py --check`, `python3 -B Tools/test_production.py` and whitespace. No previous-build readers.
 
 Open for player acceptance. Is the window to claim an item before the haulers leave long enough on a real phone? Desktop portrait covers layout only. WebGL and physical touch remain untested. Moving a house intact is outside this change.
+
+- [x] 5. Verify the build, demolition, recovery and rebuild cycle with no new supply.
+
+The December 27 [round trip](../../../Tests/SalvageChecks.cs) passed with only workshop reserves plus two planks and one stone. Building exhausted spendable materials. Confirmation released none immediately. After restore and delivery the exact surplus paid for a second completed family cottage on the cleared site. No economy change was necessary.
+
+The packaged demolition check still expected three starting planks. It now records the opening balance and verifies the charge and return. The Mac player recorded 5 → 4 → 5 planks and three returned public logs across 360×640, 390×844, 844×390 and 1440×900. The [gate pile](../../../captures/HybridFjord/Hints/Salvage.png) also supports Runa picking up a load separately from automatic collection.

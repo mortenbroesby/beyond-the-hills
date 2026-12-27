@@ -397,6 +397,7 @@ namespace Hills
         public bool InSquare(int x,int z) => SquareOpen && InParcel(x,z,SquareX,SquareZ);
         public bool AtSquare => SquareOpen && GuidingHero && CanArrangePack &&
             BuildingDistanceSquared(SquareX,SquareZ)<=BuildingReachSquared;
+        public bool WelcomedNeighbour;
         public int WaitingFace=-1;
         public bool VisitorWaiting => WaitingFace>=0;
 
@@ -520,6 +521,7 @@ namespace Hills
                 Workers.Exists(w=>w.Face==WaitingFace) || WelcomeIssue!="" ||
                 (inPerson && !AtSquare)) return false;
             JoinVillage(WaitingFace,atSquare:true);
+            WelcomedNeighbour=true;
             WaitingFace=-1;
             return true;
         }
