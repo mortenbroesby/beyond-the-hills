@@ -37,7 +37,7 @@ async function check(){
       for(let i=0;i<180 && await read("!!document.querySelector('output')");i++)
         await page.waitForTimeout(500)
       assert.equal(await read("!!document.querySelector('output')"),false)
-      await page.waitForTimeout(1200)
+      await page.waitForTimeout(4200) // Allow the one-time daylight sequence to finish.
       assert.equal(await read('navigator.userActivation.hasBeenActive'),false)
       assert.equal(await read('scores.length'),0)
       assert(await read("contexts.some(c=>c.state==='suspended')"))
@@ -70,7 +70,7 @@ async function check(){
     await page.setViewportSize({width:390,height:844})
     // Start on the ready title, then return to the same save after a reload.
     await page.waitForTimeout(900)
-    await page.touchscreen.tap(195,610)
+    await page.touchscreen.tap(195,702)
     await page.waitForTimeout(900)
     await page.touchscreen.tap(195,420)
     async function opener(){
@@ -80,7 +80,7 @@ async function check(){
     }
     const first=await opener()
     await ready('return')
-    await page.touchscreen.tap(195,610)
+    await page.touchscreen.tap(195,702)
     const second=await opener()
     assert.notDeepEqual(first,second,'Continue repeated the last opener')
     console.log('Village and Continue',first,second)

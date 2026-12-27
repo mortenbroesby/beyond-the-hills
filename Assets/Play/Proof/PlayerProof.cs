@@ -175,7 +175,7 @@ namespace Hills
             if(selection>=0) scenario=selection+1<args.Length ? args[selection+1] : "";
             Directory.CreateDirectory(folder);
             proof=true;
-            if(scenario!="interface-motion") daylight=DaylightHold+DaylightFade;
+            if(scenario!="interface-motion") daylight=MenuSettled;
             Application.logMessageReceived += (_, __, type) =>
             {
                 if(type==LogType.Exception || type==LogType.Error || type==LogType.Assert) playerError=true;

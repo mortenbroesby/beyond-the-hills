@@ -112,6 +112,41 @@ namespace Hills
             picture.MarkDirtyRepaint();
         }
 
+        void PaintOpening(Rect area,VisualElement parent=null)
+        {
+            var scene=TitlePainting;
+            if(!scene) return;
+            void Slice(Rect bounds,Rect uv)
+            {
+                var view=parent==null ? Visual<Image>(bounds) : new Image { pickingMode=PickingMode.Ignore };
+                if(parent!=null)
+                {
+                    parent.Add(view);
+                    view.style.position=Position.Absolute;
+                    PositionAt(view,bounds);
+                }
+                view.image=scene;
+                view.scaleMode=ScaleMode.StretchToFill;
+                SetRegion(view,uv);
+                view.tintColor=Color.white;
+            }
+
+            // Use the centred cover crop, extending only the sky when we
+            // need more headroom. Runa and the bridge keep their proportions.
+            float cover=Mathf.Max(area.width/scene.width,area.height/scene.height);
+            float w=area.width/(cover*scene.width), h=area.height/(cover*scene.height);
+            float u=(1-w)/2, v=(1-h)/2;
+            float drop=Screen.height>Screen.width ? PortraitDrop : 0;
+            if(drop<=0)
+            {
+                Slice(area,new Rect(u,v+drop*h,w,h));
+                return;
+            }
+            float sky=area.height*(.2f+drop);
+            Slice(new Rect(area.x,area.y,area.width,sky),new Rect(u,v+.8f*h,w,.2f*h));
+            Slice(new Rect(area.x,area.y+sky,area.width,area.height-sky),new Rect(u,v+drop*h,w,(.8f-drop)*h));
+        }
+
         void Picture(Rect r,Texture source,ScaleMode mode=ScaleMode.StretchToFill)
         {
             if(!source || r.width<=0 || r.height<=0) return;
@@ -243,7 +278,9 @@ namespace Hills
         VisualElement titleArt,panelArt;
         int backgroundCount;
         float daylight;
-        const float DaylightHold=.4f, DaylightFade=.6f;
+        const float LandscapeHold=1f, LogoFade=.8f;
+        const float ButtonsAt=LandscapeHold+LogoFade+1.2f, ButtonFade=.6f;
+        const float MenuSettled=ButtonsAt+ButtonFade;
 
         // Only the final group of artwork moves. Actions stay in the fixed hit layer.
         void BeginArrival(VisualElement layer)
@@ -275,7 +312,7 @@ namespace Hills
 
         void RefreshScreen()
         {
-            if(panel!=Panel.Title || reduced) daylight=DaylightHold+DaylightFade;
+            if(panel!=Panel.Title || reduced) daylight=MenuSettled;
             LayoutHud();
             if(dialogRoot==null) CreateDialogSurface();
             pointer=HudPoint(Input.mousePosition);

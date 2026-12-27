@@ -10,7 +10,30 @@ namespace Hills
         // The release job stamps the same version into both players.
         static string VersionLabel => "v" + Application.version;
 
-        Texture2D satinMenu,lanternTitle;
+        Texture2D satinMenu,lanternTitle,lanternGlass;
+
+        // The panes of the 640 x 388 illustration meet at (547,345).
+        // Keep the crossed brass bars dark, with a soft spill beyond the glass.
+        static Texture2D LanternGlass()
+        {
+            const int size=128;
+            var glow=new Texture2D(size,size,TextureFormat.RGBA32,true) { wrapMode=TextureWrapMode.Clamp };
+            var pixels=new Color32[size*size];
+            for(int i=0;i<pixels.Length;i++)
+            {
+                float x=Abs(i%size-63.5f),y=Abs(i/size-63.5f);
+                float spill=Clamp01(1-Sqrt(x*x+y*y)/64);
+                bool pane=x<17 && y<21 && Abs(y-1.2f*x)>2;
+                float light=pane ? 1 : .65f*spill*spill;
+                pixels[i]=new Color(1,.62f+.38f*spill*spill,.14f+.53f*spill*spill,light);
+            }
+            glow.SetPixels32(pixels);
+            glow.Apply(true,true);
+            return glow;
+        }
+
+        static float LanternLight(float time,bool still) => still ? .79f :
+            .79f+.13f*Sin(5.1f*time)+.065f*Sin(12.7f*time)+.035f*Sin(19.2f*time);
 
         // Logical source rectangles in Tools/satin-menu.cjs include the plate shadows.
         void Satin(Rect bounds,Rect source,bool pressed=false)
@@ -21,20 +44,20 @@ namespace Hills
                 pressed ? new Color(.86f,.86f,.86f) : Color.white);
         }
 
-        float SatinPlate(Rect hit,float u,float v)
+        float SatinPlate(Rect hit,float u,float v,float sourceWidth=0)
         {
             bool pressed=hit.Contains(pointer) && Input.GetMouseButton(0);
             float top=hit.y+(pressed && !reduced ? 2 : 0);
             var plate=new Rect(hit.x-12,top-12,hit.width+24,hit.height+24);
-            Satin(plate,new Rect(u,v,plate.width,plate.height),pressed);
+            Satin(plate,new Rect(u,v,sourceWidth>0 ? sourceWidth : plate.width,plate.height),pressed);
             return top;
         }
 
         bool LandingButton(Rect hit,string text,bool primary)
         {
             bool hot=hit.Contains(pointer);
-            float top=SatinPlate(hit,0,primary ? (trial==Trial.None ? 0 : 92) : 184);
-            int size=primary ? 29 : 19;
+            float top=SatinPlate(hit,0,primary ? (trial==Trial.None ? 0 : 92) : 184,240);
+            int size=primary ? 29 : hit.width<130 ? 16 : 19;
             Label(hit.x,top+(primary ? 1 : 2),hit.width,hit.height,text,size,true,
                 primary ? new Color(1,.96f,.78f,.7f) : new Color(0,.04f,.08f,.75f));
             Label(hit.x,top,hit.width,hit.height,text,size,true,
@@ -63,40 +86,66 @@ namespace Hills
 #endif
         }
 
+        const float PortraitFooter=168;
+
+        // Runa's boots are 66% down the portrait painting. Leave a small gap
+        // above Play on shorter screens and phones with a bottom safe inset.
+        float PortraitDrop
+        {
+            get
+            {
+                float height=fullScreen.height;
+                float feet=fullScreen.center.y+.16f*Max(height,fullScreen.width*1825/862);
+                return Min(.10f,(H-PortraitFooter-22-feet)/height);
+            }
+        }
+
         void Landing()
         {
-            // Match the loader in screen space while keeping clear of the safe top edge.
+            // Keep the illustration below the safe top edge.
             lanternTitle??=Illustration("LanternTitle",t=>lanternTitle=t);
             float sky=fullScreen.height;
-            bool portrait=Screen.height>=Screen.width;
+            bool portrait=Screen.height>Screen.width;
             float titleWidth=Min(W*.56f,sky*(portrait ? .26f : .38f));
-            float titleTop=Max(6,fullScreen.y+sky*(portrait ? .065f : .035f));
+            float titleTop=Max(6,fullScreen.y+sky*(portrait ? .065f+Max(0,PortraitDrop) : .035f));
             var mark=new Rect((W-titleWidth)/2,titleTop,titleWidth,titleWidth*388/640);
             var shadow=mark;
             shadow.y+=titleWidth*.009f;
-            if(lanternTitle) Sprite(shadow,lanternTitle,new Rect(0,0,lanternTitle.width,lanternTitle.height),Walnut);
-            Picture(mark,lanternTitle);
+            if(lanternTitle)
+            {
+                float alpha=SmoothStep(0,1,(daylight-LandscapeHold)/LogoFade);
+                var region=new Rect(0,0,lanternTitle.width,lanternTitle.height);
+                var shade=Walnut;
+                shade.a=alpha;
+                Sprite(shadow,lanternTitle,region,shade);
+                Sprite(mark,lanternTitle,region,new Color(1,1,1,alpha));
+                if(!lanternGlass) lanternGlass=LanternGlass();
+                float unit=titleWidth/640;
+                var light=new Rect(mark.x+483*unit,mark.y+281*unit,128*unit,128*unit);
+                float flame=LanternLight(daylight,reduced);
+                Sprite(light,lanternGlass,new Rect(0,0,128,128),new Color(1,flame,flame*flame,alpha*flame));
+            }
 
             // Leave the lit windows in the middle of the painting clear.
             float centre=narrow ? W/2 : Max(166,W*.19f);
-            float y=narrow ? H-258 : H*.38f+80;
+            float y=portrait ? H-PortraitFooter : narrow ? H-258 : H*.38f+80;
             TitleSpeaker();
             bool secondRow=trial!=Trial.None || saved!=null;
-            float settingsY=secondRow ? 120 : 66;
+            float settingsY=secondRow && !portrait ? 120 : 66;
 #if UNITY_WEBGL
             float top=y+settingsY+54;
             string caption=(trial!=Trial.None ? "Resets on exit" : "Saved in this browser")+"   ·   "+VersionLabel;
 #else
-            float top=y+settingsY+96;
+            float top=y+settingsY+(portrait ? 54 : 96);
             string caption=VersionLabel;
 #endif
             Label(centre-166,top+2,332,48,caption,15,true,new Color(0,.035f,.055f,.85f));
             Label(centre-166,top,332,48,caption,15,true,Cream);
 
             // The first daylight view has no invisible menu hit targets.
-            if(daylight<=DaylightHold) return;
+            if(daylight<=ButtonsAt) return;
             BeginArrival(titleArt);
-            titleArt.style.opacity=Mathf.SmoothStep(0,1,(daylight-DaylightHold)/DaylightFade);
+            titleArt.style.opacity=Mathf.SmoothStep(0,1,(daylight-ButtonsAt)/ButtonFade);
             bool Entry(float dy,string text,bool primary=false) =>
                 LandingButton(new Rect(centre-108,y+dy-(primary?20:0),216,primary?68:48),text,primary);
             string start=trial switch {
@@ -114,15 +163,27 @@ namespace Hills
                 _=>saved==null ? "Play" : "Continue"
             };
             if(Entry(12,start,true)) { EnterValley(); return; }
-            if(secondRow && Entry(66,trial!=Trial.None ? "Regular game" : "New valley"))
+            // Keep the portrait footer in the safe area even with a save and Quit.
+            int columns=secondRow ? 2 : 1;
+#if !UNITY_WEBGL
+            columns++;
+#endif
+            bool Secondary(int column,float dy,string text)
+            {
+                if(!portrait || columns==1) return Entry(dy,text);
+                float width=columns==2 ? 150 : 110;
+                float x=centre+(column-(columns-1)*.5f)*(width+14)-width/2;
+                return LandingButton(new Rect(x,y+66,width,48),text,false);
+            }
+            if(secondRow && Secondary(0,66,trial!=Trial.None ? "Regular game" : "New valley"))
             {
                 if(trial!=Trial.None) trial=Trial.None;
                 else ConfirmFrom(Panel.StartOver);
                 return;
             }
-            if(Entry(settingsY,"Settings")) Settings();
+            if(Secondary(secondRow ? 1 : 0,settingsY,"Settings")) Settings();
 #if !UNITY_WEBGL
-            if(Entry(settingsY+54,"Quit")) ConfirmFrom(Panel.Quit);
+            if(Secondary(columns-1,settingsY+54,"Quit")) ConfirmFrom(Panel.Quit);
 #endif
         }
 
