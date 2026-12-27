@@ -26,3 +26,7 @@ Local building work SHALL use four labour units for a turf cottage, five for a f
 #### Scenario: An opening project under the planner
 - **WHEN** the planner orders early shelter or supply buildings before the first homes are ready
 - **THEN** it can request helpers within existing staffing limits, leaving player orders and subsequent crew edits intact
+
+#### Scenario: An opening hall takes the first order
+- **WHEN** a camp needs a hall before workshops
+- **THEN** the planner keeps the first review and can review the first workshop sooner after the hall order, returning to normal intervals after the opening
