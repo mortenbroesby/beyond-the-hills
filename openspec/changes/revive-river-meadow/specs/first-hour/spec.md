@@ -151,3 +151,18 @@ Runa SHALL be able to improve her axe, rod, spear, pack and clothing through thr
 - **WHEN** Runa walks, chops, casts, visits a room or holds her spear in the cave
 - **THEN** the visible kit reflects collected upgrades and the current axe, including after reload
 - **AND** other residents keep their own clothing and tools
+
+### Requirement: Chests in proportion
+Chests SHALL be smaller relative to the person beside them and retain the same inventory and interaction rules.
+
+#### Scenario: Approaching outdoor treasure
+- **WHEN** Runa stands beside a wilderness cache or vault
+- **THEN** the closed lid sits below her waist, both locations use the same scale, and opening reveals a hollow detailed box
+
+#### Scenario: Selecting a smaller room chest
+- **WHEN** a resident selects a private or public chest in a room
+- **THEN** smaller boards and hardware distinguish the lid, the private red and public blue colours remain clear, and the previous selection envelope and storage capacity are preserved
+
+#### Scenario: Room stick beside the chest controls
+- **WHEN** a resident selects a chest with the action row clear of the lower-left corner
+- **THEN** the joystick sits against that safe edge while narrow screens keep it above the prompt and buttons

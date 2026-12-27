@@ -148,7 +148,7 @@ namespace Hills
             venom=Actor("Venom",new BuildingModel().Venom(),cavern);
             caveTreasure=Actor("Vault",new BuildingModel().PersonalChest(),cavern);
             caveTreasure.localRotation=Quaternion.Euler(0,180,0);
-            caveTreasure.localScale=Vector3.one*1.43f;
+            caveTreasure.localScale=Vector3.one*BuildingModel.OutdoorChestScale;
             sealedChest=caveTreasure.GetComponent<MeshFilter>().sharedMesh;
         }
 

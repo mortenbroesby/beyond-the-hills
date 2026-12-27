@@ -117,3 +117,12 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 ### 6.2 evidence · 27 December 2026
 - [Smith orders](https://github.com/mortenbroesby/beyond-the-hills/pull/332) merged at 9e4de39f with matching remote tree. Verified specification parent 543aa50b in the PR history.
 - ProofMac field-kit passed at 390×844, 844×390 and 1280×720. The fixture supplies each tier before restoring Runa, chopping, casting and entering a mapped cave. Compared Builds/Hour-{width}-field-kit Front, Back, Axe, Rod and Spear 0–2. Rechecked the scaled-down bag against her braid and shoulders. Foliage partly obscures axe heads during a strike. Fine spear details are small at cave distance. Portrait cabin-life passed with the updated traveller. Real hardware and owner art acceptance remain open.
+
+### Chest scale
+- [x] Compare closed and opened caches with Runa, verify the vault and check room selection and private and shared transfers at three viewport sizes.
+- [x] Correct the detached joystick seen beside the shared chest in short landscape and verify both layouts.
+
+### Chest evidence · 27 December 2026
+- [Personal kit](https://github.com/mortenbroesby/beyond-the-hills/pull/334) merged at 4dc00156 after incorporating packaging changes. Remote tree matched the reviewed head.
+- Decisions 16 and 27. Compared the existing 1.35 trail, 1.43 vault and 0.76 room scales with 0.84 in both outdoor models and 0.63 in rooms. The private and public colours and previous room selection envelope remain. No simulation or capacity changes.
+- Rebuilt ProofMac with the updated packaging code. Both chest-scale and chest-transfer passed at 390×844, 844×390 and 1280×720. Under Builds/Hour-{width}-chest-scale, Cache, EmptyCache, Vault, OpenVault, CabinChest and SharedChest show size relative to Runa, open lid fittings and the red and blue models. Private and public goods made the round trip. Vault proof positions Runa for the comparison. Checked SharedChest → RoomDrag → RoomRelease with a fixed base at bottom left on short landscape and above the prompt on portrait. Mac input simulation leaves physical devices open.

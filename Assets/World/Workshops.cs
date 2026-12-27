@@ -17,31 +17,69 @@ namespace Hills
             }
         }
 
+        internal const float OutdoorChestScale=.84f;
+
         internal Mesh PersonalChest(bool open=false,bool shared=false)
         {
-            Block(0,.064f,0,.78f,.094f,.52f,Tar);
-            for(int i=0;i<3;i++) Block(0,.148f+.09f*i,0,.75f,.085f,.49f,Weather(shared ? Dye(0x20609b) : Red));
-            if(open)
-            {
-                Block(0,.365f,0,.73f,.018f,.45f,Tar);
-                Block(0,.37f,0,.65f,.015f,.37f,Iron);
-                Block(0,.586f,.215f,.79f,.46f,.065f,Pine);
-                Block(0,.59f,.171f,.68f,.36f,.033f,Bark);
-            }
-            else
-            {
-                Block(0,.399f,0,.8f,.065f,.54f,Pine);
-                Block(0,.46f,0,.78f,.06f,.46f,shared ? Dye(0x318bd4) : Ochre);
-            }
+            Color paint=shared ? Dye(0x20609b) : Red;
+            Color lid=shared ? Dye(0x3487b8) : Dye(0xc2863f);
+            Color brass=Dye(0xe4b65d);
+            Block(0,.044f,0,.775f,.068f,.507f,Bark);
+            Block(0,.095f,0,.72f,.043f,.465f,Tar);
+            // Separate rails enclose an actual hollow box. The rims show end grain.
             for(int side=-1;side<=1;side+=2)
             {
-                Block(.28f*side,.247f,0,.058f,.39f,.525f,Iron);
-                if(open) Block(.28f*side,.596f,.215f,.058f,.46f,.14f,Iron);
-                else Block(.28f*side,.464f,0,.058f,.078f,.478f,Iron);
-                Block(.39f*side,.248f,0,.046f,.06f,.19f,Gold);
-                Block(0,.334f,.276f*side,.114f,.167f,.038f,Gold);
-                Block(0,.337f,.3f*side,.038f,.065f,.015f,Iron);
+                for(int row=0;row<4;row++)
+                {
+                    float y=.105f+row*.069f;
+                    Block(0,y,side*.228f,.75f,.066f,.041f,Weather(paint));
+                    Block(.353f*side,y,0,.044f,.066f,.414f,Weather(paint));
+                }
+                Block(0,.355f,side*.231f,.775f,.029f,.047f,Pine);
+                Block(.358f*side,.355f,0,.047f,.029f,.42f,Pine);
+                Block(.38f*side,.215f,0,.024f,.11f,.175f,Iron);
+                for(int end=-1;end<=1;end+=2)
+                {
+                    Block(.408f*side,.211f,.075f*end,.04f,.074f,.024f,brass);
+                    Block(.265f*end,.208f,.253f*side,.048f,.31f,.021f,Iron);
+                    for(int i=0;i<2;i++)
+                        Block(.265f*end,.108f+i*.197f,.268f*side,.022f,.022f,.012f,brass);
+                }
+                Block(.414f*side,.17f,0,.024f,.029f,.174f,brass);
+                Block(.265f*side,.372f,.26f,.09f,.048f,.038f,Iron);
             }
+
+            // Seven fitted slats and iron straps turn together around the back hinge.
+            var hinge=new Vector3(0,.37f,.253f);
+            var tilt=Quaternion.Euler(open ? 98 : 0,0,0);
+            void Cap(Vector3 at,Vector3 size,Color tone,float angle=0) =>
+                Board(hinge+tilt*(at-hinge),size,tone,tilt*Quaternion.Euler(angle,0,0));
+            Cap(new(0,.381f,0),new(.797f,.033f,.524f),Bark);
+            if(open)
+            {
+                for(int i=-3;i<=3;i++)
+                    Cap(new(0,.362f,.064f*i),new(.70f,.012f,.061f),Weather(Pine));
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Cap(new(side*.265f,.347f,0),new(.046f,.021f,.46f),Iron);
+                    for(int end=-1;end<=1;end+=2)
+                        Cap(new(side*.265f,.33f,end*.175f),new(.02f,.015f,.02f),brass);
+                }
+            }
+            for(int i=-3;i<=3;i++)
+            {
+                float z=i*.073f, y=.462f-.0068f*i*i;
+                Cap(new(0,(y+.38f)/2,z),new(.774f,y-.377f,.071f),Weather(lid));
+                Cap(new(0,y,z),new(.786f,.013f,.073f),Weather(lid),i*10);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Cap(new(side*.265f,y+.012f,z),new(.048f,.017f,.077f),Iron,i*10);
+                    if(i%2==0) Cap(new(side*.265f,y+.023f,z),new(.018f,.012f,.018f),brass,i*10);
+                }
+            }
+            Block(0,.302f,-.265f,.113f,.101f,.033f,brass);
+            Block(0,.303f,-.285f,.028f,.046f,.012f,Tar);
+            Cap(new(0,.384f,-.269f),new(.076f,.068f,.028f),brass);
             return Join(shared ? "Village chest" : "Resident chest");
         }
 

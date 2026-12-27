@@ -289,7 +289,7 @@ namespace Hills
                         var model=new BuildingModel();
                         var mesh=rune ? model.Waystone(quietRune) : model.PersonalChest();
                         secrets[i]=Draw("Find",Keep(mesh),solidSurface,root).transform;
-                        if(!rune) secrets[i].localScale=Vector3.one*1.35f;
+                        if(!rune) secrets[i].localScale=Vector3.one*BuildingModel.OutdoorChestScale;
                     }
                 }
                 if(clue.Kind==Secret.Rune && !quietRune && town.Rune!=RuneGift.None)

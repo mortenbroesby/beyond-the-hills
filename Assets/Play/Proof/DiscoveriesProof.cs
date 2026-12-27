@@ -6,6 +6,80 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckChestScale(int step)
+        {
+            if(step<=9) return CheckCabinLife(step);
+            switch(step)
+            {
+                case 10:
+                    RoomTap(world.ChestLidPixel(79));
+                    if(selectedFurniture!=79) throw new Exception("Select small chest by its lid");
+                    Shot("CabinChest");
+                    break;
+                case 11:
+                    GuestAction("Open chest");
+                    var w=town.Workers[town.Player];
+                    int log=Array.FindIndex(w.Slots,s=>s.Good==Good.Log);
+                    if(panel!=Panel.Chest || visit.Shared || visit.ChestSlots.Length!=Town.PackSize ||
+                        !town.TransferChest(true,log,false,visit) || !town.TransferChest(false,0,false,visit))
+                        throw new Exception("Cabin chest exchange");
+                    Shot("PrivateExchange");
+                    break;
+                case 12:
+                    Back();
+                    Back();
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    StartGuidedProof();
+                    ScoutSecret(Secret.Chest);
+                    break;
+                case 13:
+                    var prize=town.SecretAt(Secret.Chest);
+                    world.Focus(prize.X,prize.Z);
+                    world.Size=zoom=Mathf.Max(1.7f,1.02f/Aspect);
+                    world.Refresh(0,true);
+                    Shot("Cache");
+                    break;
+                case 14:
+                    FinishFind(Secret.Chest);
+                    if(!town.TreasureTaken) throw new Exception("Open cache");
+                    Shot("EmptyCache");
+                    break;
+                case 15:
+                    StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,true));
+                    BeginExpedition(true);
+                    var cave=town.Cave;
+                    cave.PreviousX=cave.X=CaveTrail.ChestX;
+                    cave.PreviousZ=cave.Z=CaveTrail.ChestZ+1;
+                    Advance(.1f);
+                    if(!cave.Active || !cave.AtVault) throw new Exception("Vault visit");
+                    Shot("Vault");
+                    break;
+                case 16:
+                    if(!town.CaveAction() || !town.Cave.ChestOpen) throw new Exception("Open vault");
+                    Advance(.1f);
+                    Shot("OpenVault");
+                    break;
+                case 17:
+                    StartSettlementProof();
+                    EnterRoom(town.Sites[0]);
+                    RoomTap(world.ChestLidPixel(visit.House.StoreCell));
+                    if(selectedFurniture!=visit.House.StoreCell) throw new Exception("Select public lid");
+                    Shot("SharedChest");
+                    break;
+                case 18: case 19:
+                    steering=step==18;
+                    if(steering) Steer(Vector2.right*36);
+                    else stickInput=Vector2.zero;
+                    RefreshScreen();
+                    var expected=W/2-182>=136 ? new Vector2(70,H-70) : new Vector2(76,H-167);
+                    if(StickCentre!=expected || steering && thumb.x!=36) throw new Exception("Anchor room joystick");
+                    Shot(steering ? "RoomDrag" : "RoomRelease");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckDiscoveries()
         {
             switch(frame)
