@@ -58,3 +58,8 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [2 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/326) at f4c8c95f. Verified remote tree. Reused the construction system and added a braced hand-saw stroke to the frame stage.
 - Unity ProofMac `cottage-stages` passed at 390×844, 844×390 and 1280×720. Stakes, Foundation, TimberFrame, Enclosure and FinishedCottage under `Builds/Hour-{width}-cottage-stages` follow real labour to two occupants, beds and storage. The toolbar remains on the bottom edge. No joystick in Village view.
 - Desktop `worker-motion` passed load, trestle, saw contact, hammer, pause and reduced-motion checks. `river-workshop` passed current recovery and foreign-build rejection, four bearings and the wheel under work, suspension and reduced motion. The old inland placement at (0,7) returned no river bank. The fixture now uses (4,10). Checked the barn's gate-centred geometry including the bound straw at −0.89 and the lower stake and foundation stages.
+
+### 4 details
+- [ ] Verify paired arrival, capacity, temporary stays, refusal, expiry, housing, training, both planners and recovery.
+- [ ] Show the cart, luggage, two people and their choices in the square. Check role controls and all viewport classes.
+- [ ] Recheck growth, food security and solo independence.

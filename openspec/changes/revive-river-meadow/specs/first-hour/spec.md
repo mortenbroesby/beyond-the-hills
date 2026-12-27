@@ -57,3 +57,22 @@ The player SHALL see construction progress through five distinct model states wi
 #### Scenario: Reduced motion
 - **WHEN** reduced motion is enabled or the player pauses
 - **THEN** the saw stays at the workpiece without cycling and the build keeps its simulation state
+
+### Requirement: A family at the square
+A settled village SHALL occasionally receive a family with skills and luggage, with temporary shelter, permanent housing or departure under explicit player control.
+
+#### Scenario: An offer of shelter
+- **WHEN** a travelling household reaches the square
+- **THEN** the player can see the pair, cart and belongings and hear their offer
+- **WHEN** the player offers shelter
+- **THEN** they stay for two additional nights without joining the workforce and cannot extend the visit indefinitely
+
+#### Scenario: A permanent welcome
+- **WHEN** the player has two beds together and provisions for both guests
+- **THEN** a permanent invitation houses both together and grants the carpenter’s speed benefit and apprentice training
+- **AND** these effects survive recovery
+
+#### Scenario: Passing through
+- **WHEN** the player declines or time runs out
+- **THEN** both guests leave without spending stock and ordinary visitors remain possible
+- **AND** the mayor cannot accept the pair without an explicit decision

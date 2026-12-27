@@ -15,3 +15,6 @@ Let Marta point to three optional projects in the Mayor panel. Reuse real sites,
 
 ## Watch a building rise
 Make the five existing construction stages easy to follow. Show sawing at the trestle, retain hammer and delivery work, and verify furnishings and occupation. Restore the workshop proof’s riverbank setup so it checks the actual working waterwheel.
+
+## Travelling households
+Give the player a choice when a skilled relative and an adult apprentice arrive by cart. Offer shelter, a shared cottage or a farewell without requiring the player to manage ordinary visitors.
