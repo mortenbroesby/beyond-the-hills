@@ -92,7 +92,26 @@ namespace Hills
 
         sealed class OutlinedSurface : VisualElement { }
 
-        void PanelBorder(Rect bounds) => Outline(bounds,Surface,Brass,18,1);
+        sealed class GameFrame : VisualElement
+        {
+            public GameFrame() => AddToClassList("game-frame");
+        }
+
+        sealed class GamePlate : VisualElement
+        {
+            public GamePlate() => AddToClassList("game-plate");
+        }
+
+        void PanelBorder(Rect bounds) =>
+            Visual<GameFrame>(bounds).EnableInClassList("compact",bounds.height<90);
+
+        void ActionPlate(Rect bounds,bool hot,bool primary=false,bool quiet=false)
+        {
+            var plate=Visual<GamePlate>(bounds);
+            plate.EnableInClassList("honey",primary);
+            plate.EnableInClassList("quiet",quiet && !hot);
+            plate.EnableInClassList("held",hot && Input.GetMouseButton(0));
+        }
 
         void Outline(Rect r,Color fill,Color edge,float radius=12,float width=1)
         {
