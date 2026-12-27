@@ -513,6 +513,7 @@ namespace Hills
         }
 
         bool fieldPreviewReady;
+        int bushPreviewStep;
         int beforeCottagePlanks;
 
         ProofAction CheckVillageTrades()
@@ -650,8 +651,37 @@ namespace Hills
                     Shot("InspectForager");
                     return ProofAction.Hold;
                 case 522:
-                    if(!overview || town.Controlled>=0 || follow<0 || town.HutWorker(town.Sites[1])!=town.Workers[follow] ||
-                        town.TakeControl(follow)) throw new Exception("Forager keeps working");
+                    if(bushPreviewStep==0)
+                    {
+                        if(!overview || town.Controlled>=0 || follow<0 || town.HutWorker(town.Sites[1])!=town.Workers[follow] ||
+                            town.TakeControl(follow)) throw new Exception("Forager keeps working");
+                        SelectSite(1,true);
+                        PressOrder(MapCommand.Bushes);
+                        var home=town.Sites[1];
+                        for(int z=-7;z<=7 && painted.Count==0;z++)
+                        {
+                            var first=new CropSquare(home.GateX,home.GateZ+z);
+                            var last=new CropSquare(first.X+1,first.Z);
+                            if(town.BushIssue(1,new[]{first,last})==null)
+                                PaintLine(new Vector2Int(first.X,first.Z),new Vector2Int(last.X,last.Z));
+                        }
+                        if(tool!=Tool.Field || painted.Count!=2 || home.Patches.Count!=3) throw new Exception("Bush preview");
+                        bushPreviewStep=1;
+                        frame--;
+                        return ProofAction.Hold;
+                    }
+                    if(bushPreviewStep==1)
+                    {
+                        Shot("BushPlan");
+                        bushPreviewStep=2;
+                        frame--;
+                        return ProofAction.Hold;
+                    }
+                    bushPreviewStep=0;
+                    ConfirmTool();
+                    if(town.Sites[1].Patches.FindAll(p=>p.Pending).Count!=2 || !Save()) throw new Exception("Order bushes");
+                    StartValley(saved);
+                    if(!town.ValidForaging() || town.Sites[1].Patches.Count!=5) throw new Exception("Restore planted area");
                     Debug.Log("VALLEY forager and berry delivery passed");
                     return ProofAction.Advance;
                 case 523:

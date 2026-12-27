@@ -21,3 +21,7 @@ Route picked food through the hut and existing hauling roles.
 ## Smaller hut
 
 Reduce the visual size of the forager’s hut beside the hall. Preserve the existing yard, range, staff and economy.
+
+## Paint additional bushes
+
+Keep three automatic bushes. Let the owner paint extra lingonberries from a completed hut, with the farm's 12-tile door radius and phone controls. Preserve physical delivery and existing basket storage.

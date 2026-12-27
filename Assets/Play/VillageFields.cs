@@ -70,6 +70,8 @@ namespace Hills
             world.FarmRange(farm);
         }
 
+        bool PaintingBushes => town.Sites[site].Kind==Kind.Forager;
+
         CropSquare[] PaintPlan() => painted.ConvertAll(p=>new CropSquare(p.X,p.Z,paintBarley)).ToArray();
 
         void PaintLine(Vector2Int from,Vector2Int to)
@@ -91,7 +93,8 @@ namespace Hills
             else
             {
                 painted.Add(square);
-                fieldIssue=town.FieldIssue(site,new[]{new CropSquare(cell.x,cell.y,paintBarley)});
+                var cellPlan=new[]{new CropSquare(cell.x,cell.y,paintBarley)};
+                fieldIssue=PaintingBushes ? town.BushIssue(site,cellPlan) : town.FieldIssue(site,cellPlan);
                 if(fieldIssue!=null) { painted.RemoveAt(painted.Count-1); return; }
             }
             fieldIssue=null;
@@ -104,11 +107,17 @@ namespace Hills
 
             bool ready=painted.Count>0;
             PanelSurface(new Rect(x,y-66,370,122));
-            int fertile=0;
-            foreach(var p in painted) if(town.RiverSoil(p)) fertile++;
-            Label(x,y-62,370,28,(paintBarley?"Barley":"Wheat")+$" · {painted.Count} plots · {fertile} fertile",18,true,Gold);
-            Label(x,y-34,370,31,panField ? "Drag to move · Pinch to zoom" : fieldIssue ?? (ready ? "Till first · 1 seed per plot at sowing" :
-                "Tap or drag within 12 tiles of the door"),16);
+            string title=$"Berry bushes · {painted.Count} planned · Range {Town.FieldRange}";
+            if(!PaintingBushes)
+            {
+                int fertile=0;
+                foreach(var p in painted) if(town.RiverSoil(p)) fertile++;
+                title=(paintBarley?"Barley":"Wheat")+$" · {painted.Count} plots · {fertile} fertile";
+            }
+            Label(x,y-62,370,28,title,18,true,Gold);
+            string hint=PaintingBushes ? "Your forager will plant each bush" : "Till first · 1 seed per plot at sowing";
+            Label(x,y-34,370,31,panField ? "Drag to move · Pinch to zoom" : fieldIssue ?? (ready ? hint :
+                $"Tap or drag within {Town.FieldRange} tiles of the door"),16);
             if(Button(x+6,y+4,98,"Confirm",true,ready)) ConfirmTool();
             if(Button(x+110,y+4,80,panField ? "Paint" : "Pan",panField,true,16)) panField=!panField;
             if(Button(x+196,y+4,74,"Reset",false,ready,16))

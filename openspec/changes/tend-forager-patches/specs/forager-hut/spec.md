@@ -61,3 +61,18 @@ The hut SHALL appear one fifth smaller along each axis while retaining its curre
 #### Scenario: Basket on the smaller counter
 - **WHEN** a player places the hut and a forager returns with berries
 - **THEN** the preview and finished hut share the reduced scale and the waiting basket sits on the counter until pickup
+
+### Requirement: Additional painted berries
+The hut SHALL accept extra bush orders within the same circular 12-tile door range as farms while retaining three automatic bushes where space permits.
+
+#### Scenario: Plan on a phone
+- **WHEN** the player chooses Paint bushes, taps or drags, then cancels or confirms
+- **THEN** the farm range guide and marked tiles are visible before commitment, cancellation changes nothing and confirmation reserves only clear reachable tiles without duplicates
+
+#### Scenario: Plant before picking
+- **WHEN** a forager reaches a confirmed order, including after recovery
+- **THEN** the reserved tile becomes a growing bush, with no harvest until ripe and no food credited before delivery
+
+#### Scenario: Door boundary
+- **WHEN** an order contains a blocked tile or a tile outside the 12-tile circle
+- **THEN** confirmation rejects the order without partial planting

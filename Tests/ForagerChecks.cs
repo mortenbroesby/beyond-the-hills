@@ -210,8 +210,35 @@ static class ForagerChecks
         Console.WriteLine("Passed farm staffing, rest, reassignment, seed custody and saved grain delivery.");
     }
 
+    static void PaintedBushes()
+    {
+        var t=new Town();
+        t.Trees.Clear();
+        Array.Fill(t.Discovered,-1);
+        var hut=new Site { Kind=Kind.Forager,X=5,Complete=true };
+        t.Sites.Add(hut);
+        var edge=new CropSquare(hut.GateX,hut.GateZ-12);
+        var outside=new CropSquare(edge.X+1,edge.Z);
+        Check(!t.MarkBushes(1,edge,outside) && !t.MarkBushes(1,edge,edge) &&
+            !t.MarkBushes(1,edge,new CropSquare(hut.X,hut.Z)) && hut.Patches.Count==0,"Atomic circle and occupancy");
+        Check(t.MarkBushes(1,edge) && !t.MarkBushes(1,edge),"Mark once at radius 12: "+t.BushIssue(1,new[]{edge}));
+        Until(t,()=>t.HutWorker(hut)?.PickupZ==edge.Z);
+        Check(hut.Patches[0].Pending && hut.Patches[0].Age==0 && t.ValidForaging(),"No growth while walking");
+        var options=new JsonSerializerOptions { IncludeFields=true,IgnoreReadOnlyProperties=true };
+        t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
+        hut=t.Sites[1];
+        Check(t.ValidForaging() && hut.Patches[0].Pending,"Restore a distant planting order");
+        Until(t,()=>hut.Patches.Count==4 && !hut.Patches[0].Pending);
+        Check(hut.Patches[0].Age>0 && !hut.Patches[0].Ripe && t.ValidForaging(),"Three starters plus a growing bush");
+        hut.Patches[0].Age=BerryPatch.Ripen;
+        Until(t,()=>t.HutWorker(hut)?.Basket==true);
+        Check(!hut.Patches[0].Ripe && t.Berries==0 && t.ValidForaging(),"Distant harvest returns physically");
+        Until(t,()=>t.Berries==1);
+    }
+
     public static void Run()
     {
+        PaintedBushes();
         FarmCrew();
         FishingHandoff();
         Handoff();

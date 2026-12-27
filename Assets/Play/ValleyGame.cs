@@ -1055,6 +1055,12 @@ namespace Hills
             if(tool==Tool.Field)
             {
                 var plan=PaintPlan();
+                if(PaintingBushes)
+                {
+                    if(town.MarkBushes(site,plan)) SelectSite(site,true);
+                    else fieldIssue=town.BushIssue(site,plan);
+                    return;
+                }
                 if(town.MarkField(site,plan))
                 {
                     SelectSite(site,false);
