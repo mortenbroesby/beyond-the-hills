@@ -1,7 +1,7 @@
 ## Profile and improve the village
 - [x] 1. Measure the live refresh groups on a repeatable packaged workload and identify the largest cost.
 - [x] 2. Optimize that cost and verify matching visuals, camera and state changes against the baseline.
-- [ ] 3. Compare packaged Mac and Web results, memory and saves. Record limits and next action.
+- [x] 3. Compare packaged Mac and Web results, memory and saves. Record limits and next action.
 
 ## Measurement checks
 
@@ -26,3 +26,32 @@ Three alternating pairs on 879c2651 with identical instrumentation, 1280×720, I
 All three runs reduced median resident time, with considerable noise including a 535 ms baseline frame in pair 2. Frame intervals and tail latency did not consistently improve. The memory difference is in live managed objects. Unity's total reserved memory did not show an equivalent fall.
 
 Reviewed the overview, close view and turned return. Workers, worksites and goods remained visible at matching locations. All nine before/after PNG pairs matched byte for byte with `cmp`. This checks those instants only.
+
+## Full packaged runs
+
+On 27 December 2026 the same laptop ran the Mac and Web development builds separately, with the player source in 6dcbeb22 and Chrome 159.0.8154.108. Both reached 6,000 steps, 32 residents and 39 sites. Both completed 20 saves and 11 restarts. The Mac snapshots succeeded. Reproduce the report from the sanitized [Mac](mac.txt) and [Web](web.txt) records with
+
+```sh
+p=openspec/changes/trim-village-refresh
+python3 Tools/profile-report.py "$p/mac.txt" "$p/web.txt"
+```
+
+| Milliseconds, median / p95 | Mac | Web |
+| --- | ---: | ---: |
+| Village frame | 49.83 / 52.26 | 38 / 50 |
+| Refresh | 22.98 / 31.73 | 22 / 27 |
+| Residents | 22.45 / 30.14 | 19 / 25 |
+| Buildings | 0.04 / 0.19 | 0 / 1 |
+| Gardens | 0.31 / 0.49 | 2 / 3 |
+| Remainder | 0.09 / 0.17 | 0 / 1 |
+| Travel frame | 16.91 / 41.91 | 17 / 35 |
+| Boundary frame | 49.29 / 67.42 | 86 / 153 |
+| Save | 63.27 / 76.59 | 46 / 59 |
+
+Web rounds to milliseconds. A zero can hide work. Buildings peaked at 126 ms on Web. Saves peaked at 329 ms on Mac and 255 ms on Web. Managed MiB after collection at restarts 0 and 10 went from 35.93 to 36.10 Mac and 35.37 to 35.45 Web. Eleven readings cannot rule out a leak.
+
+The [previous full runs](../consolidate-valley/players.md) recorded 24.88 / 23 ms median refresh, 50 / 40 ms frames, 58.69 / 47 ms saves and 54.44 / 54.00 MiB at restart 10 (Mac / Web). The simulation changed between runs and four profiling buffers now add about 2.75 MiB to each development profile. Use the fixed Mac pairs above for attribution. No controlled Web speedup claim. Release builds, physical phones and Safari remain unmeasured.
+
+Packaged ProofMac passed `-valleyScenario` with `population`, `resident-cost`, `scenarios` and `crowd` at 1280×720, covering grip, bounds, visibility, camera return, scenario switching and damaged checkpoint recovery. Replayed the historical report unchanged and rejected 11 malformed or mismatched attribution fixtures.
+
+**Next** measure vertex deformation, normal generation, mesh upload and bounds separately on both players. Compare Unity skinning on one resident against the current pose, lighting and grip before considering a wider change. Keep boundary and save spikes as separate investigations.
