@@ -38,6 +38,9 @@ namespace Hills
             const int steps=8, side=steps+1;
             var points=new Vector3[side*side];
             var uv=new Vector2[points.Length];
+            // Batching may put vertex positions in world space. Keep the
+            // footprint in its own UV channel for the perimeter fade.
+            var tile=new Vector2[points.Length];
             var triangles=new int[steps*steps*6];
             var centre=Ground(x,z);
             for(int j=0;j<=steps;j++)
@@ -45,6 +48,7 @@ namespace Hills
             {
                 int k=j*side+i;
                 float u=i/(float)steps-.5f,v=j/(float)steps-.5f;
+                tile[k]=new Vector2(u,v);
                 bool end=j==0 && (ends&1)!=0 || j==steps && (ends&2)!=0;
                 float ridge=end ? 0 : (i%4==2 ? 1 : i%2==1 ? .66f : 0);
                 points[k]=Ground(x+u,z+v)-centre+Vector3.up*Mathf.Lerp(.009f,Crest,ridge);
@@ -54,7 +58,7 @@ namespace Hills
                 triangles[t]=k; triangles[t+1]=k+1; triangles[t+2]=k+side;
                 triangles[t+3]=k+1; triangles[t+4]=k+side+1; triangles[t+5]=k+side;
             }
-            mesh=Keep(new Mesh {name="Raised grain rows",vertices=points,uv=uv,triangles=triangles});
+            mesh=Keep(new Mesh {name="Raised grain rows",vertices=points,uv=uv,uv2=tile,triangles=triangles});
             soils.Add(key,mesh);
             return mesh;
         }
@@ -65,6 +69,7 @@ namespace Hills
             Refresh(0);
             var farm=town.Sites[index];
             int count=0;
+            var adjacent=new (int x,int z)[]{(0,-1),(0,1),(-1,0),(1,0),(-1,-1),(1,-1),(-1,1),(1,1)};
             for(int i=0;i<farm.Field.Length;i++)
             {
                 var cell=farm.Field[i];
@@ -72,9 +77,26 @@ namespace Hills
                 if((soil!=null)!=cell.Tilled) throw new System.Exception("Soil before tilling or lost after harvest");
                 if(!soil) continue;
                 count++;
-                int peaks=0;
-                foreach(var local in soil.GetComponent<MeshFilter>().sharedMesh.vertices)
+                soil.GetComponent<MeshRenderer>().GetPropertyBlock(props);
+                var sides=props.GetVector("_Sides");
+                var corners=props.GetVector("_Corners");
+                for(int bit=0;bit<8;bit++)
                 {
+                    var (dx,dz)=adjacent[bit];
+                    bool present=town.Sites.Exists(s=>System.Array.Exists(s.Field,p=>
+                        p.Tilled && p.X==cell.X+dx && p.Z==cell.Z+dz));
+                    if((bit<4 ? sides[bit] : corners[bit-4])!=(present ? 1 : 0))
+                        throw new System.Exception("Incorrect tilled perimeter");
+                }
+                int peaks=0;
+                var mesh=soil.GetComponent<MeshFilter>().sharedMesh;
+                var vertices=mesh.vertices;
+                var tile=mesh.uv2;
+                for(int k=0;k<vertices.Length;k++)
+                {
+                    var local=vertices[k];
+                    if(tile.Length!=vertices.Length || tile[k]!=new Vector2(local.x,-local.z))
+                        throw new System.Exception("Lost local soil coordinates");
                     var v=soil.TransformPoint(local);
                     float rise=v.y-Height(v.x,-v.z);
                     if(rise<0 || rise>.101f) throw new System.Exception("Soil outside relief bounds");
@@ -96,7 +118,7 @@ namespace Hills
 
         sealed class FieldView
         {
-            public readonly (Transform root,int stage,int ends)[] Rows;
+            public readonly (Transform root,int stage,int neighbours)[] Rows;
             public FieldView(int length) => Rows=new (Transform,int,int)[length];
         }
 
@@ -107,10 +129,12 @@ namespace Hills
             {
                 int stage=FieldStage(site,i);
                 var (x,z)=site.BedAt(i);
-                int ends=stage<0 ? 0 : (tilled.Contains((x,z-1)) ? 0 : 1) |
-                    (tilled.Contains((x,z+1)) ? 0 : 2);
+                int Link(int dx,int dz,int bit) => tilled.Contains((x+dx,z+dz)) ? 1<<bit : 0;
+                int neighbours=stage<0 ? 0 :
+                    Link(0,-1,0) | Link(0,1,1) | Link(-1,0,2) | Link(1,0,3) |
+                    Link(-1,-1,4) | Link(1,-1,5) | Link(-1,1,6) | Link(1,1,7);
                 var old=view.Rows[i];
-                if(old.root && old.stage==stage && old.ends==ends) continue;
+                if(old.root && old.stage==stage && old.neighbours==neighbours) continue;
                 if(old.root)
                 {
                     old.root.gameObject.SetActive(false);
@@ -118,14 +142,21 @@ namespace Hills
                 }
                 var row=Root("Field "+(i+1),x,z);
                 row.SetParent(house,true);
-                view.Rows[i]=(row,stage,ends);
+                view.Rows[i]=(row,stage,neighbours);
                 if(stage<0)
                 {
                     if(!stake) stake=Keep(new BuildingModel().FieldStake());
                     Draw("Planned crop",stake,solidSurface,row);
                     continue;
                 }
-                Draw("Soil",FieldSoil(x,z,ends),grainSoil,row);
+                // Only the two row ends change the mesh. The perimeter blend
+                // also needs diagonals for the inside corners of L-shaped plots.
+                var soil=Draw("Soil",FieldSoil(x,z,~neighbours&3),grainSoil,row);
+                float Joined(int bit) => (neighbours>>bit)&1;
+                props.Clear();
+                props.SetVector("_Sides",new Vector4(Joined(0),Joined(1),Joined(2),Joined(3)));
+                props.SetVector("_Corners",new Vector4(Joined(4),Joined(5),Joined(6),Joined(7)));
+                soil.SetPropertyBlock(props);
                 if(stage==0) continue;
                 bool barley=site.IsBarley(i);
                 int growth=stage is 4 or 7 ? 2 : stage is 1 or 5 ? 0 : 1;
