@@ -8,7 +8,7 @@ Make the CLI workflow reproducible from the current files, including uncommitted
 
 ## Decisions
 
-Launch a fresh snapshot under ignored Builds, with a unique product name and explicit project target. Use the Editor version declared in ProjectSettings. Check the Unity package against a pinned SHA-256 before use. Verify readiness and open the game scene before reporting success. Agents and developers use the official CLI for subsequent commands.
+Launch a fresh snapshot under ignored Builds, with a unique product name and explicit project target. Use the Editor version declared in ProjectSettings. After the two migration gates in migrate-pipeline-to-project, use the same registry manifest and generated lock as the main project. Retire the separate checked download introduced by #304. Verify readiness and open the game scene before reporting success. Agents and developers use the official CLI for subsequent commands.
 
 ## Risks / Trade-offs
 
