@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.Build.Reporting;
 using UnityEditor.Build.Profile;
 using UnityEngine;
@@ -39,8 +40,21 @@ public static class ValleyBuild
     public static void ProfileMac() => Build("Mac Performance", "Builds/ProfileMac/Valley.app");
 
     [MenuItem("Valley/Build Web")]
-    public static void Web() => Build("Web", "Builds/Web");
-    public static void ProfileWeb() => Build("Web Performance", "Builds/ProfileWeb", BuildOptions.CleanBuildCache);
+    public static void Web() => BuildWeb("Web", "Builds/Web", BuildOptions.None);
+    public static void ProfileWeb() => BuildWeb("Web Performance", "Builds/ProfileWeb", BuildOptions.CleanBuildCache);
+
+    static void BuildWeb(string name, string path, BuildOptions options)
+    {
+        if(EditorUserBuildSettings.activeBuildTarget!=BuildTarget.WebGL)
+            throw new InvalidOperationException("Switch to WebGL before building Addressables.");
+        // Building bundles unloads editor assets. Resolve the profile afterwards.
+        AddressableAssetSettings.BuildPlayerContent(out var content);
+        if(!string.IsNullOrEmpty(content.Error)) throw new Exception(content.Error);
+        var bundles=content.AssetBundleBuildResults.Select(item=>Path.GetFileName(item.FilePath)).ToArray();
+        if(bundles.Length==0) throw new Exception("Missing Addressables bundles");
+        Build(name,path,options);
+        File.WriteAllLines(Path.Combine(path,"addressables.txt"),bundles);
+    }
 
     static void Build(string name, string path, BuildOptions options = BuildOptions.None)
     {
@@ -91,6 +105,7 @@ public static class ValleyBuild
             if(!web.overridden || web.maxTextureSize>512) continue;
             string name=Path.GetFileName(source);
             string key=Path.GetFileNameWithoutExtension(name);
+            if(File.Exists("Assets/ResidentMaps/"+key+".residentmap")) continue;
             if(!System.Text.RegularExpressions.Regex.IsMatch(key,@"^[A-Za-z_][A-Za-z_0-9]*$"))
                 throw new Exception("Invalid web art key: "+key);
             string file=key+"-"+Hash128.Compute(File.ReadAllBytes(source))+Path.GetExtension(name);

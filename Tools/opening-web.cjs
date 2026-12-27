@@ -9,6 +9,8 @@ const base=process.argv[3] || 'http://127.0.0.1:8819/'
 async function exercise(browser) {
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:"block"})
   const errors=[],sheets=[]
+  let bundles=0
+  page.on('request',req=>{if(req.url().includes('residentdetail_assets_all_')) bundles++})
   page.setDefaultTimeout(90000)
   page.on('pageerror',err=>errors.push(err.message))
   page.on('console',m=>{ if(/Exception:|RuntimeError|Keeping the local preview/.test(m.text())) errors.push(m.text()) })
@@ -25,12 +27,14 @@ async function exercise(browser) {
   }
   async function visit(name){
     sheets.length=0
+    bundles=0
     let release
     const gate=new Promise(done=>{release=done})
     await page.route('**/Web.data*',async route=>{await gate;await route.continue()},{times:1})
     await page.goto(base,{waitUntil:'domcontentloaded'})
     await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('Dusk.jpg')))
     assert.equal(sheets.length,0)
+    assert.equal(bundles,0)
     if(name==='village'){
       await shot('opening')
       await tap('About & roadmap')
@@ -56,6 +60,7 @@ async function exercise(browser) {
     assert.equal(await page.locator('canvas').evaluate(c=>c.valleyOpening),name==='village'?2:4)
     assert.equal(sheets.includes('Grass'),name==='village','Existing save must keep a second entry out of the world')
     assert(!sheets.includes('Knowledge') && !sheets.includes('FjordArrivals'))
+    assert.equal(bundles,name==='village'?1:0,'Resident group belongs to the world')
     assert.deepEqual(errors,[])
   }
   await visit('village')
@@ -78,10 +83,12 @@ async function exercise(browser) {
   await page.waitForTimeout(1200)
   await shot('restored')
   await visit('confirm-replacement')
-  await page.touchscreen.tap(270,500)
+  const applied=page.waitForEvent('console',{predicate:m=>m.text().includes('Resident detail ready'),timeout:30000})
+  await Promise.all([applied,page.touchscreen.tap(270,500)])
   await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/Build/Art/Grass-')),null,{timeout:15000})
   await page.waitForTimeout(1200)
   await shot('replaced')
+  assert.equal(bundles,1)
   assert.deepEqual(errors,[])
   console.log('Opening, deferred art and saved village recovery passed')
   await page.context().close()

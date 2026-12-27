@@ -4,6 +4,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine.Networking;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 #endif
 
 namespace Hills
@@ -29,6 +31,52 @@ namespace Hills
                 else StartChosenValley();
             }
             return true;
+        }
+
+        bool requestedResidentMaps;
+
+        // The three views create separate materials. Global shader samplers
+        // update all of them, including worlds created while loading.
+        static void SetResidentMaps(Texture2D colour,Texture2D relief)
+        {
+            Shader.SetGlobalTexture("_RunaColour",colour);
+            Shader.SetGlobalTexture("_RunaRelief",relief);
+        }
+
+        static Texture2D DecodeMap(TextAsset png)
+        {
+            var map=new Texture2D(2,2,TextureFormat.RGBA32,true,true);
+            if(map.LoadImage(png.bytes,true)) return map;
+            Destroy(map);
+            return null;
+        }
+
+        IEnumerator LoadResidentMaps()
+        {
+            var colour=Addressables.LoadAssetAsync<TextAsset>("RunaColour");
+            var relief=Addressables.LoadAssetAsync<TextAsset>("RunaRelief");
+            try
+            {
+                yield return colour;
+                yield return relief;
+                if(colour.Status!=AsyncOperationStatus.Succeeded || relief.Status!=AsyncOperationStatus.Succeeded)
+                    yield break;
+                var dye=DecodeMap(colour.Result);
+                var bump=DecodeMap(relief.Result);
+                if(!dye || !bump)
+                {
+                    Destroy(dye);
+                    Destroy(bump);
+                    yield break;
+                }
+                SetResidentMaps(dye,bump);
+                Debug.Log("Resident detail ready");
+            }
+            finally
+            {
+                Addressables.Release(colour);
+                Addressables.Release(relief);
+            }
         }
 
         [DllImport("__Internal")] static extern string ValleyArtUrl(string key);
@@ -65,6 +113,12 @@ namespace Hills
         void DetailLandscape()
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
+            if(!requestedResidentMaps)
+            {
+                requestedResidentMaps=true;
+                SetResidentMaps(Resources.Load<Texture2D>("RunaColour"),Resources.Load<Texture2D>("RunaRelief"));
+                StartCoroutine(LoadResidentMaps());
+            }
             foreach(string key in new[]{"Grass","Clover"})
             {
                 if(details.TryGetValue(key,out var full)) world.SetGroundArt(key,full);

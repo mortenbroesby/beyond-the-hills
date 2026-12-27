@@ -11,6 +11,32 @@ import zipfile
 BUDGET = 55_000_000
 
 
+def addressables(files):
+    # Use the builder's exact bundle list. An incremental export may also
+    # contain superseded bundles that no current catalog references.
+    root = Path('StreamingAssets/aa')
+    names = Path('addressables.txt').read_text(encoding='utf-8-sig').splitlines()
+    if not names or len(set(names)) != len(names):
+        sys.exit('Expected a nonempty Addressables bundle list')
+    paths = [root/name for name in ('settings.json', 'catalog.bin', 'catalog.hash')]
+    for name in names:
+        if not re.fullmatch(r'[A-Za-z0-9_.-]+[.]bundle', name):
+            sys.exit('Invalid bundle name: ' + name)
+        paths.append(root / 'WebGL' / name)
+    # Addressables resolves relative paths inside this tree. Give the complete
+    # tree one immutable URL prefix and preserve Unity's directory layout.
+    digest = hashlib.sha256()
+    for path in sorted(paths):
+        if not path.is_file() or path.is_symlink() or not path.stat().st_size:
+            sys.exit('Missing Addressables file: ' + str(path))
+        digest.update(str(path).encode() + b'\0')
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    prefix = 'StreamingAssets/' + digest.hexdigest()
+    for path in paths:
+        files[prefix + '/' + str(path.relative_to('StreamingAssets'))] = path
+    return prefix
+
+
 def package(number, sha, output):
     html = Path('index.html').read_text()
     manifest = re.search(r'surface\.valleyArt=\{([^}]*)\}', html)
@@ -39,6 +65,9 @@ def package(number, sha, output):
         html = html.replace(str(path) + '"', dest + query + '"')
         files[dest] = path
         sizes[name] = len(gzip.compress(raw, 6)) if name.startswith('Web.') else len(raw)
+    if 'streamingAssetsUrl:"StreamingAssets"' not in html:
+        sys.exit('Missing Addressables URL')
+    html = html.replace('streamingAssetsUrl:"StreamingAssets"', 'streamingAssetsUrl:"'+addressables(files)+'"')
     worker = Path(__file__).with_name('valley-cache.js').read_text().replace(
         'VALLEY_FILES', json.dumps(sorted([*files, *sheets.values()])))
     html = html.replace('/*VALLEY_CACHE*/false', 'true')

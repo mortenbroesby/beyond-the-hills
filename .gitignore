@@ -21,3 +21,5 @@ obj/
 /ProjectSettings/PackageManagerSettings.asset
 /Tools/WebCache/node_modules/
 /Tools/valley-cache.js
+/Assets/AddressableAssetsData/WebGL/
+/Assets/AddressableAssetsData/WebGL.meta

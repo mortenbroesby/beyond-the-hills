@@ -25,8 +25,23 @@ with tempfile.TemporaryDirectory() as tmp:
         return subprocess.run(['bash',tools/'package-web.sh','99','a'*40], cwd=root,
                               capture_output=True, text=True)
 
+    aa = web / 'StreamingAssets/aa'
+    (aa/'WebGL').mkdir(parents=True)
+    bundle = 'residentdetail_assets_all_' + '1'*32 + '.bundle'
+    (web/'addressables.txt').write_text(bundle+'\n')
+    (aa/'WebGL'/bundle).write_bytes(b'resident')
+    (aa/'WebGL/stale.bundle').write_bytes(b'old')
+    (aa/'settings.json').write_text('{}')
+    (aa/'catalog.hash').write_text('2'*32)
+    (aa/'catalog.bin').write_bytes(b'catalog')
     assert pack().returncode, 'Accepted a missing sheet'
     (web/sheet).write_bytes(b'art')
+    (aa/'catalog.bin').unlink()
+    assert pack().returncode, 'Accepted a missing catalog'
+    (aa/'catalog.bin').write_bytes(b'catalog')
+    (aa/'WebGL'/bundle).unlink()
+    assert pack().returncode, 'Accepted a missing bundle'
+    (aa/'WebGL'/bundle).write_bytes(b'resident')
     (web/'Build/Web.data').write_bytes(os.urandom(55_000_001))
     oversized = pack()
     assert oversized.returncode and 'budget' in oversized.stderr, oversized.stderr
@@ -36,6 +51,10 @@ with tempfile.TemporaryDirectory() as tmp:
     with zipfile.ZipFile(root/'valley.zip') as archive:
         assert sheet in archive.namelist() and 'Build/Art/stale.png' not in archive.namelist()
         worker = archive.read('valley-cache.js')
+        assert bundle.encode() in worker and b'stale.bundle' not in worker
+        assert any(path.endswith('/aa/WebGL/'+bundle) for path in archive.namelist())
+        assert not any('stale.bundle' in path for path in archive.namelist())
+        assert b'streamingAssetsUrl:"StreamingAssets/' in archive.read('index.html')
         assert b'workbox' in worker and b'VALLEY_FILES' not in worker
         assert b'Build/Web.data"' not in archive.read('index.html')
         assert b'Build/Web.data?' not in archive.read('index.html')
