@@ -2373,7 +2373,7 @@ namespace Hills
                 "lanternday" => (0,24),
                 "drawers" => (0,27),
                 "planning" => (0,22),
-                "knowledge" => (0,10),
+                "knowledge" => (0,14),
                 "research-rewards" => (0,7),
                 "dock" => (0,28),
                 "hints" => (0,28),

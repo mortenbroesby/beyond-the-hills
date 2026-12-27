@@ -693,6 +693,7 @@ namespace Hills
                     if(inspected!=Study.Hospitality || town.KnowledgePoints!=0) throw new Exception("Inspect only");
                     break;
                 case 16:
+                    StudyInput(new ListGesture {type=GestureType.ScrollWheel,mousePosition=listArea.center,delta=Vector2.up*100});
                     PressPower("Batch baking");
                     if(inspected!=Study.BatchBaking || town.StudyCost(inspected)!=80) throw new Exception("Baking");
                     Shot("Baking");

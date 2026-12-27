@@ -80,6 +80,7 @@ namespace Hills
             if(proof || panel!=listOwner || pinching) return;
             var gesture=new ListGesture {type=type,mousePosition=position-hudOrigin/scale,delta=delta};
             if(panel==Panel.Lantern && LetterFolder) LetterInput(gesture);
+            else if(panel==Panel.Knowledge && page==0) StudyInput(gesture);
             else if(panel==Panel.Construct) BuildInput(listArea,gesture);
             else if(panel==Panel.Roadmap && !contents) ScrollInput(listArea,listLimit,ref readOffset,gesture);
         }

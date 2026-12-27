@@ -343,7 +343,7 @@ A soft band of fog marks the edge of explored land. Beyond the fog the valley st
 
 ### Village knowledge
 
-[Pack → Skills](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Toolbox/390x844Tools.png) shows a resident’s own experience with each tool. **Build → Research** or **More → Research** opens the Book of Knowledge. Tap a locked building to open its entry. Browse without spending. Close the book to return to Build.
+[Pack → Skills](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Toolbox/390x844Tools.png) shows a resident’s own experience with each tool. **Build → Research** or **More → Research** opens the Book of Knowledge. Scroll the illustrated plans with a swipe, wheel or scrollbar. The selected plan, points and scholar controls stay in view. Browsing never spends points.
 
 After founding the hall, open **Build → Village → House of Learning** or **More → Research**. Choose a site for the [school](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LearningHouse.png). It costs one plank. On Normal and Hard, the woodcutter and sawmill have first claim on your starter planks.
 
@@ -422,7 +422,7 @@ After [opening](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3
 
 ### Four village trades
 
-A sawmill is needed for Joinery and a carpenter for Hospitality. Forestry and Handcarts are independent. Tap any locked building to see its requirement. Each building costs a plank. The tavern also needs a stone.
+A sawmill is needed for Joinery and a carpenter for Hospitality. Forestry and Handcarts are independent. In **Build**, select a locked building to review its plan. If you have enough points and meet the requirements, confirm **Unlock** right there. Tap the unlocked building separately to choose a site. If something is missing, the Book opens to the relevant study and Back returns to the same spot in Build. Each building costs a plank. The tavern also needs a stone.
 
 - **[Carpenter](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Carpenter.png)** — Select an unfurnished cottage or tavern with the arrows. [Compare the choices](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/OnePlank.png). The first number counts adults who qualify now. A table saves five more percentage points of work time for each eligible adult. **Table** places the order for one spare plank or reuses a recovered set. A worker collects it from the hall, builds the set and carries it to the terrace. Suspend the carpenter during delivery to recover the plank. The dining set stays outside.
 - **House capacity** stays fixed. The carpenter makes tables and seats. Build another home for more beds.

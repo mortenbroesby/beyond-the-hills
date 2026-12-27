@@ -194,7 +194,7 @@ namespace Hills
             if(p==Panel.Restorations) restorationAdvice=town.RestorationAdvice();
             if(p==Panel.Journey) difficulty=Difficulty.Normal;
             if(p==Panel.Setup) shortFirstYear=false;
-            if(p==Panel.Construct) { buildOffset=0; buildGroup=BuildHome; }
+            if(p==Panel.Construct) { unlockProject=null; buildOffset=0; buildGroup=BuildHome; }
             if(p==Panel.Goods) goodsGroup=0;
             if(p==Panel.Pack) ResetPack();
             if(p==Panel.Chest) ResetChest();
@@ -229,6 +229,7 @@ namespace Hills
             if(panel==Panel.Map && MeadowControls && ActionMenu) { BackFromActions(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
+            if(panel==Panel.Construct && unlockProject.HasValue) { unlockProject=null; return; }
             if(panel==Panel.Construct && buildGroup!=BuildHome) { buildGroup=BuildHome; buildOffset=0; return; }
             if(panel==Panel.Knowledge && researchFromBuild)
             {
