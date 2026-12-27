@@ -19,3 +19,8 @@ Compared the four traveller details against the unchanged phone morning painting
 - [x] 4.1 Remove the duplicate heading and rule. Verify both menu layouts and the unchanged loading title.
 
 Unity ValleyBuild.Mac and the dialogs scenario passed at [390×844](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Opening/TitlePhone.png) and [1280×720](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Opening/Title.png). Both show the controls and version without the heading. The unchanged WebGL template still includes the game title.
+
+## 5. Lantern title
+- [ ] 5.1 Prepare the approved illustration and share it between the loader and menu.
+- [ ] 5.2 Verify web packaging and the loading title before Unity starts.
+- [ ] 5.3 Inspect the title, controls, landmarks and build version in portrait, short landscape and desktop layouts.
