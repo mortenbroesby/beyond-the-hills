@@ -247,13 +247,17 @@ def suite(name, pulse, harmony, lines):
         arc = .78+.22*np.sin(pi*(bar%8)/8)
         # Each piece has its own metre, accompaniment and change of soloist.
         if name=='FjordLights':
-            voice(start,chord[0],pulse*7.7,.20*arc,-.14,bow)
-            voice(start+.08,chord[1],pulse*7.2,.087,.23,bow)
-            for i,n in enumerate([2,3,4] if bar%4!=3 else [2]):
-                voice(start+i*.13,chord[n],2.65,.32,-.36)
-            if bar%2==0:
-                voice(start+5*pulse,chord[3]+12,2.7,.12,.43,chime)
-            lead = chime if bar<4 or bar>=20 else wind_note
+            # A swaying bass in two, with the upper strings answering off the beat.
+            voice(start,chord[0],pulse*5.8,.115*arc,-.14,bow)
+            for beat,n in ((0,1),(2,3),(3,2),(5,4)):
+                if beat>0 and bar%4==3:
+                    break
+                voice(start+beat*pulse,chord[n],2.2,.37 if beat==0 else .17,-.37)
+            if 8<=bar<24:
+                voice(start+.04,chord[2],pulse*5.6,.062,.27,bow)
+            if bar in (0,8,24):
+                voice(start,notes[phrase[0]]+12,2.2,.13,.37,chime)
+            lead = felt if bar<8 or 16<=bar<24 else wind_note
         elif name=='Snowmelt':
             # Leave every fourth bass attack out so the piano can ring alone.
             if bar%4!=3:
@@ -315,15 +319,26 @@ def suite(name, pulse, harmony, lines):
     return room(track)
 
 
+def opening_music():
+    global rng
+    rng = np.random.default_rng(18042)
+    # Lights on the Fjord. A gentle 6/8 refrain frames a quieter middle eight.
+    refrain = 'i--ej- h-e-c- g--bge f---..'
+    render('FjordLights',suite('FjordLights',.36,'DGBAEGSA' 'DGBAEGAD' 'BFEGDBSA' 'DGBAEGAD', f"""
+        {refrain} h--fj- l-j-h- i--g-e d---..
+        {refrain} h--fj- l-j-h- i-f-d- e---..
+        c--e-g i---g- f--h-j h---.. g-i-l- j--g-e f-e-b- d---..
+        {refrain} h--fj- l-j-h- i--fd- e---..
+    """),-23)
+
+
 def new_music():
     global rng
+    # Retain the village suite's original PCG64 starting point independently of the title.
     rng = np.random.default_rng(7463)
-    # Lights on the Fjord. Suspended fifths under a slow, rising whistle.
-    render('FjordLights',suite('FjordLights',.37,'DGBSDEGA' 'BGDEGASD' 'GDBEGASD', """
-        e---..g- h----.e- c---f-g- f-----.. i---g-e- f---h-j- i-h-e--- f-----..
-        g---i-j- l----.j- i---g--- f---e-c- e---h--- i---k--- l---i-f- e-----..
-        h---j-i- g----.e- c---e-g- f---c--- a---c-e- d---f-i- e---f--- e-----..
-    """),-23)
+    state = rng.bit_generator.state
+    state['state']['state'] = 71142804141584131776162851339898280376
+    rng.bit_generator.state = state
     # The Weaver's Waltz. A bouncing bass with a plucked answer to the flute.
     render('Loom',suite('Loom',.29,'DGDAEGAD' 'BFGDEGSA' 'GDBAEFGA' 'DGDAEGAD', """
         e-g-ig h-e-c- b-egig f---.. c-f-hf e-c-a- b-d-f- e---..
@@ -370,5 +385,6 @@ if __name__ == '__main__':
     render('Rowan',song(),-22)
     render('Birches',woodland(),-34)
     render('Brook',brook(),-33)
+    opening_music()
     new_music()
     quiet_music()
