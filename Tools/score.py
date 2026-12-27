@@ -273,15 +273,6 @@ def suite(name, pulse, harmony, lines):
             if 6<=bar<18:
                 voice(start+.055,chord[1],5*pulse,.085,.05,bow)
             lead = wind_note if 8<=bar<16 else felt
-        elif name=='Cloudberries':
-            # Leave the piano in front. Chimes double its opening, never interrupt it.
-            voice(start,chord[0],pulse*7.65,.083*arc,-.16,bow)
-            if bar%4!=3:
-                voice(start+.08,chord[1],3.2,.28,-.35)
-                voice(start+4*pulse,chord[2],2.65,.16,-.35)
-            if bar in (0,4,12):
-                voice(start,notes[phrase[0]]+12,2.4,.085,.38,chime)
-            lead = felt
         elif name=='Loom':
             voice(start,chord[0],1.6,.7,-.12)
             for beat in (2,4):
@@ -372,14 +363,6 @@ def quiet_music():
         {walk} h-j-l- j--h-f i-g-e- f---..
         {walk} h-j-l- j--i-g h-g-f- d---..
         {walk} h-j-l- j--h-f i-f-g- e---..
-    """),-22)
-    # Cloudberry Hill. Repeat the two-bar call, climb above it, then settle on D.
-    call = 'e-gi--g- h--ge---'
-    render('Cloudberries',suite('Cloudberries',.49,'DGBADGES' 'BFGADGSD', f"""
-        {call} g-ij--i- f---....
-        {call} f-hj--h- i---....
-        j-il--j- i--gf--- h-gf--e- f---....
-        {call} f-ei--f- e---....
     """),-22)
 
 

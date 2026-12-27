@@ -36,4 +36,5 @@ Auditioned all three new arrangements. Cloudberry Hill restates the opening afte
 
 Rendered quiet_music with the pinned score dependencies. Simulated 42 directed crossfades at 32 kHz with 4× peak oversampling. The highest peak was −8.34 dBTP. Reviewed four sample transitions. The packaged ProofMac recovery check at 1280×720 passed two rounds, fades and mute. Only these three audio resources changed. Web inputs decreased by 8,297 bytes. Browser and physical device playback were not tested.
 
-- [ ] 7. Retire Cloudberry Hill after owner review and verify the six-piece playlist with both accepted additions. Earlier seven-track measurements record the superseded listening trial.
+- [x] 7. Retire Cloudberry Hill after owner review and verify the six-piece playlist with both accepted additions. Earlier seven-track measurements record the superseded listening trial.
+Final six-piece ProofMac recovery passed two rounds at 1280×720. The 30 distinct 2.5-second overlap pairs peak at −8.34 dBTP and a continuous round takes 354.92 seconds. Cloudberry Hill is no longer shipped.
