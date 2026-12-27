@@ -1,7 +1,7 @@
 mergeInto(LibraryManager.library, {
     ValleyTakeMusic: function(enabled) {
         var take = Module['canvas']['valleyTakeMusic'];
-        return take ? take(!!enabled) : (enabled ? 0 : -1);
+        return take ? take(enabled<0 ? null : !!enabled) : (enabled ? 0 : -1);
     },
     ValleyRememberMusic: function(enabled) {
         var remember = Module['canvas']['valleyRememberMusic'];

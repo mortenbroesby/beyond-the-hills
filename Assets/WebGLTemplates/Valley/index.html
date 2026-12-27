@@ -178,6 +178,11 @@ surface.valleyTakeMusic=enabled=>{
  handedOff=true;
  document.removeEventListener("click",gesture,true);
  document.removeEventListener("keydown",gesture,true);
+ // A benchmark owns its audio and must leave the player's preference alone.
+ if(enabled===null){
+  titleMusic.pause();
+  return 0;
+ }
  if(explicitMusic) enabled=wantsMusic;
  rememberMusic(enabled);
  if(!enabled || titleMusic.error || titleMusic.paused){

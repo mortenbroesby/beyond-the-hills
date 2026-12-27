@@ -78,6 +78,11 @@ namespace Hills
         void StartProfile()
         {
             proof=true;
+#if UNITY_WEBGL
+            // Profiling bypasses the opening. Exercise Unity audio just as on Mac.
+            awaitingOpening=false;
+            ValleyTakeMusic(-1);
+#endif
             ValleySave.Prefix=CheckpointTrial.Phase==null ? "profile." : "checkpoint-trial.";
             Application.runInBackground=true;
             music=nature=true;

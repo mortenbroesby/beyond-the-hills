@@ -75,6 +75,12 @@ async function checkMusic(base,policy){
     assert.equal(await page.locator('audio').evaluate(a=>a.volume),.5)
     await page.evaluate(()=>document.querySelector('canvas').valleyFadeMusic(0))
     assert(await page.locator('audio').evaluate(a=>a.paused))
+    await page.reload({waitUntil:'domcontentloaded'})
+    await page.locator('#welcome [data-view="guide"]').click()
+    await page.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
+    assert.equal(await page.evaluate(()=>document.querySelector('canvas').valleyTakeMusic(null)),0)
+    assert(await page.locator('audio').evaluate(a=>a.paused))
+    assert.equal(await page.evaluate(()=>localStorage.getItem('valley-music:'+location.pathname)),'1')
     console.log('Opening music passed',policy)
   }finally{await browser.close()}
 }
