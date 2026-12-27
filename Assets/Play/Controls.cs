@@ -45,12 +45,22 @@ namespace Hills
 
         void Rule(float x,float y,float width) => Box(new Rect(x,y,width,1),Brass,0);
 
-        void Emblem(float x,float y,float side,int tile)
+        static int VillageTile(MapCommand command) => command switch {
+            MapCommand.Build=>0,     // Hammer
+            MapCommand.People=>2,    // Neighbours
+            MapCommand.Overview=>3,  // Scroll
+            MapCommand.More=>13,     // Village services
+            _=>throw new System.ArgumentOutOfRangeException(nameof(command))
+        };
+
+        Rect EmblemRegion(int tile)
         {
             float pitch=tools.width/4f;
-            var crop=new Rect(tile%4*pitch+2,tile/4*pitch+2,pitch-4,pitch-4);
-            Sprite(new Rect(x,y,side,side),tools,crop);
+            return new Rect(tile%4*pitch+2,tile/4*pitch+2,pitch-4,pitch-4);
         }
+
+        void Emblem(float x,float y,float side,int tile) =>
+            Sprite(new Rect(x,y,side,side),tools,EmblemRegion(tile));
 
         bool SettingsCog(float x,float y)
         {

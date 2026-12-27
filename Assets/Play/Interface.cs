@@ -427,7 +427,7 @@ namespace Hills
                 _=>resident ? town.Workers[town.Controlled].Name+"’s tools" : "Village services"
             };
             if(resident) Portrait(town.Controlled,x+8,y,44);
-            else Emblem(x+8,y,44,13);
+            else Emblem(x+8,y,44,VillageTile(MapCommand.More));
             Label(x+52,y,root ? 224 : 195,45,title,20,true,Gold);
             if(root)
             {
