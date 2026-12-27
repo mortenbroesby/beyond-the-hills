@@ -88,3 +88,6 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Tent and storage](https://github.com/mortenbroesby/beyond-the-hills/pull/329) merged at 704678e3. Remote tree matched the checked head.
 - Decisions 27 and the River Meadow opening. Release JourneyChecks cover Easy and Normal costs, private storage moving exactly once, cooking, sleep, decoration, planing and recovery through a separate hall site with an invitation underway and settlers present.
 - ProofMac `cabin-life` passed at 390×844, 844×390 and 1280×720. Under Builds/Hour-{width}-cabin-life, Tent → Decision → Timber → Hearth → Furnished → Returned → Home show the bottom action group, permanent cost, workshop, direct re-entry and doorstep. Rechecked the joystick above the portrait work rows and at the landscape lower-left edge. Repeated portable-home in portrait. Synthetic input in the packaged Mac player leaves physical touch and device rotation open.
+
+### 5.2 exterior
+- [ ] Distinguish the personal cabin from public cottages and verify the opening, reload, invitation and comparison from four bearings.

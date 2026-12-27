@@ -108,3 +108,11 @@ Runa SHALL be able to build a timber cabin independently of the village, enter i
 - **WHEN** Runa orders a hall after building her cabin
 - **THEN** she must choose a separate site and the cabin and its contents remain available
 - **AND** the village cannot assign her bed or use her stored goods
+
+### Requirement: A recognisable home
+The personal cabin SHALL have blue boards and a warm timber door, distinct from village cottages.
+
+#### Scenario: Finding home after settlers arrive
+- **WHEN** Runa builds a cabin, restores her journey and later invites settlers
+- **THEN** her walls stay blue at each bearing and the front door stays honey coloured
+- **AND** ordinary turf cottages in the same scene keep their red siding and olive doors
