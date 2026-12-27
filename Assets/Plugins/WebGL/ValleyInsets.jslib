@@ -15,9 +15,8 @@ mergeInto(LibraryManager.library, {
         return typeof WEBAudio !== 'undefined' && WEBAudio.audioContext &&
             WEBAudio.audioContext.state === 'suspended' ? 1 : 0;
     },
-    ValleyOpening: function() {
-        var canvas = Module['canvas'];
-        return canvas['valleyOpening'] == null ? -1 : canvas['valleyOpening'];
+    ValleyReady: function() {
+        return Module['canvas']['valleyReady'] ? 1 : 0;
     },
     ValleyArtUrl: function(key) {
         var urls = Module['canvas']['valleyArt'];

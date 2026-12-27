@@ -48,20 +48,6 @@ namespace Hills
         Difficulty difficulty=Difficulty.Normal;
         bool shortFirstYear;
 
-        (bool village,Difficulty mode)? pendingOpening;
-
-        void StartChosenValley()
-        {
-            if(pendingOpening is not { } choice)
-            {
-                Open(Panel.Journey);
-                return;
-            }
-            pendingOpening=null;
-            difficulty=choice.mode;
-            StartMeadow(choice.village);
-        }
-
         void StartMeadow(bool village)
         {
             if(village)

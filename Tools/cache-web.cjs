@@ -51,10 +51,8 @@ async function checkMusic(base,policy){
       await control.tap()
     }
     await page.waitForFunction(()=>document.querySelector('audio').currentTime>.15)
-    assert(await page.locator('#welcome').isVisible())
+    assert.equal(await page.locator('output nav').count(),0)
     assert.equal(await control.innerText(),'Mute music')
-    await page.locator('#welcome [data-view="guide"]').click()
-    await page.locator('#guide [data-view="welcome"]').click()
     assert(await page.locator('audio').evaluate(a=>!a.paused))
     for(const [width,height] of [[390,844],[844,390],[1280,720]]){
       await page.setViewportSize({width,height})
@@ -76,7 +74,7 @@ async function checkMusic(base,policy){
     await page.evaluate(()=>document.querySelector('canvas').valleyFadeMusic(0))
     assert(await page.locator('audio').evaluate(a=>a.paused))
     await page.reload({waitUntil:'domcontentloaded'})
-    await page.locator('#welcome [data-view="guide"]').click()
+    await page.locator('output strong').click()
     await page.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
     assert.equal(await page.evaluate(()=>document.querySelector('canvas').valleyTakeMusic(null)),0)
     assert(await page.locator('audio').evaluate(a=>a.paused))

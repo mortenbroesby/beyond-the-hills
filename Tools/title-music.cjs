@@ -68,14 +68,11 @@ async function check(){
       await page.screenshot({path:output+'/'+width+'.png'})
     }
     await page.setViewportSize({width:390,height:844})
-    // Start through the loading screen, then return to the same save after a reload.
-    let release
-    const gate=new Promise(resolve=>{release=resolve})
-    await page.route('**/Web.data*',async route=>{await gate;await route.continue()},{times:1})
-    await page.reload({waitUntil:'domcontentloaded'})
-    for(const name of ['Play','Easy','Start with a village'])
-      await page.getByRole('button',{name,exact:true}).tap()
-    release()
+    // Start on the ready title, then return to the same save after a reload.
+    await page.waitForTimeout(900)
+    await page.touchscreen.tap(195,610)
+    await page.waitForTimeout(900)
+    await page.touchscreen.tap(195,408)
     async function opener(){
       await page.waitForFunction(()=>scores.some(([seconds])=>seconds<68))
       await page.waitForTimeout(3000)
