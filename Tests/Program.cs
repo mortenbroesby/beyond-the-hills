@@ -3479,7 +3479,7 @@ foreach(bool tips in new[]{false,true})
     Check(valley.Equip(Gear.Pickaxe),"Craft from real startup supplies");
     Until(valley,()=>valley.Entrance!=null && valley.Sites.Any(s=>s.Kind==Kind.Woodcutter && s.Complete));
     var shed=valley.Sites.First(s=>s.Kind==Kind.Woodcutter && s.Complete);
-    Check(valley.MoveTo(shed.X,shed.Z+1)=="","Reach the rack");
+    Check(valley.MoveTo(shed.GateX,shed.GateZ)=="","Reach the rack");
     Until(valley,()=>valley.AtGate(shed));
     for(int i=0;i<3;i++) Until(valley,()=>valley.TakeLog(shed));
     Check(valley.HeadToMine(),"Two braces and fuel");

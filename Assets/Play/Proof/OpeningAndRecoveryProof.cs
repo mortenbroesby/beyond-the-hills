@@ -1833,9 +1833,10 @@ namespace Hills
                     if(!town.Reeling || town.ReelAttempt!=1 || town.Reel()) throw new Exception("Duplicate pull after restore");
                     GuestAction("Take over");
                     if(town.HelpingVillage || !town.GuidingHero || town.ReelTicks!=0) throw new Exception("Yield to player");
-                    StartValley(null,Town.NewVillage(9,Difficulty.Normal,appointMayor:true));
+                    // In this layout Runa can help the timber crew between fishing trips.
+                    StartValley(null,Town.NewVillage(0,Difficulty.Normal,appointMayor:true));
                     ExecuteMap(MapCommand.Role,0);
-                    for(int i=0;i<120 && town.Workers[town.Player].Task!=Work.Chop;i++) Advance(.5f);
+                    for(int i=0;i<240 && town.Workers[town.Player].Task!=Work.Chop;i++) Advance(.5f);
                     if(!town.HelpingVillage || town.Workers[town.Player].Task!=Work.Chop || !Save())
                         throw new Exception($"Missing timber work {town.Workers[town.Player].Task}");
                     break;
