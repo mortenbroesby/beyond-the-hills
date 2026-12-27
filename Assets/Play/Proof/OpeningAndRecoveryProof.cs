@@ -2216,6 +2216,18 @@ namespace Hills
                         throw new Exception("No reward for a broken line");
                     Shot("Lost");
                     break;
+                case 12: case 13: case 14:
+                    // Use the same bank at dusk and dawn to inspect the other three species.
+                    town.StopFishing();
+                    town.DayTick=(step==12 ? 18-3 : 6-3)*200;
+                    town.SilverFly=step==14;
+                    if(!town.FishFromShore()) throw new Exception("Return to the fishing bank");
+                    for(int i=0;i<600 && !town.ReelReady;i++) Advance(.05f);
+                    GuestAction("Long cast");
+                    var species=step==12 ? FishKind.Pike : step==13 ? FishKind.Trout : FishKind.SilverTrout;
+                    if(town.Hook!=species || !riverFish || !riverWater) throw new Exception("Fishing art for "+species);
+                    Shot(species.ToString());
+                    break;
             }
             return ProofAction.Hold;
         }
