@@ -53,7 +53,7 @@ namespace Hills
             return Min(town.SeaDistance(RoundToInt(x),row),Abs(x-town.RiverX(row))-town.HalfWidth(row));
         }
 
-        // All three passes share this moving window and world-space samples.
+        // Ground and mist share this moving window and world-space samples.
         void StreamLandscape()
         {
             int x=RoundToInt(Centre.x/24)*24, z=RoundToInt(Centre.y/24)*24;
@@ -144,7 +144,7 @@ namespace Hills
             for(int i=0;i<firs.Length;i++) firs[i]=Keep(FirModel.Build(325+i));
             Draw("Unexplored valley",mesh,fog);
             weatherSurface=Keep(new Material(Resources.Load<Shader>("Weather")) {renderQueue=3990});
-            precipitation=Draw("Precipitation",mesh,weatherSurface);
+            precipitation=Draw("Precipitation",quad,weatherSurface);
         }
 
         readonly HashSet<Vector2Int> planted=new();
@@ -335,6 +335,48 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        public void CheckRainCoverage()
+        {
+            CheckPrecipitation(true);
+            var previous=View.targetTexture;
+            var active=RenderTexture.active;
+            int w=View.pixelWidth,h=View.pixelHeight;
+            var target=RenderTexture.GetTemporary(w,h,24);
+            var pixels=new Texture2D(w,h,TextureFormat.RGBA32,false);
+            Color32[] Capture(bool rain)
+            {
+                precipitation.enabled=rain;
+                View.Render();
+                RenderTexture.active=target;
+                pixels.ReadPixels(new Rect(0,0,w,h),0,0);
+                return pixels.GetPixels32();
+            }
+            try
+            {
+                View.targetTexture=target;
+                var dry=Capture(false);
+                var wet=Capture(true);
+                // Only the weather pass changes between these two renders.
+                var drops=new int[16];
+                for(int y=0;y<h;y++)
+                for(int x=0;x<w;x++)
+                {
+                    int k=y*w+x;
+                    if(wet[k].b>dry[k].b+4) drops[y*4/h*4+x*4/w]++;
+                }
+                if(System.Array.Exists(drops,count=>count<5))
+                    throw new System.Exception("Dry rain region: "+string.Join(",",drops));
+            }
+            finally
+            {
+                precipitation.enabled=true;
+                View.targetTexture=previous;
+                RenderTexture.active=active;
+                RenderTexture.ReleaseTemporary(target);
+                Destroy(pixels);
+            }
+        }
+
         public void CheckPrecipitation(bool expected)
         {
             if(precipitation.enabled!=expected) throw new System.Exception("Precipitation motion");
@@ -368,7 +410,11 @@ namespace Hills
             precipitation.enabled=wet && !reduced;
             if(precipitation.enabled)
             {
-                weatherSurface.SetFloat("_Snow",town.WeatherToday==Weather.Snow ? 1 : 0);
+                // Keep the screen quad inside the outdoor camera's culling volume.
+                precipitation.transform.position=Ground(Centre.x,Centre.y);
+                bool snow=town.WeatherToday==Weather.Snow;
+                weatherSurface.SetInt("_DiscoveryMask",snow ? 2 : 0);
+                weatherSurface.SetFloat("_Snow",snow ? 1 : 0);
                 weatherSurface.SetFloat("_Clock",clock);
             }
             solidSurface.SetFloat("_Lamps",Clamp01(night*1.6f+.42f*sunset));

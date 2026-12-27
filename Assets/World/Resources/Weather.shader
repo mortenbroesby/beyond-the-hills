@@ -1,16 +1,17 @@
 Shader "Valley/Weather" {
+ Properties { _DiscoveryMask("Discovery stencil mask",Int)=2 }
  SubShader {
  Tags { "Queue"="Transparent" }
  Cull Off ZTest Always ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
  Pass {
- // The discovery pass reserves bit 1 for unexplored ground.
- Stencil { Ref 0 ReadMask 2 Comp Equal }
+ // Snow respects discovery bit 1. Rain falls in front of the mist.
+ Stencil { Ref 0 ReadMask [_DiscoveryMask] Comp Equal }
  CGPROGRAM
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
  float _Snow;
- float4 vert(appdata_base v):SV_POSITION { return UnityObjectToClipPos(v.vertex); }
+ float4 vert(appdata_base v):SV_POSITION { return float4(v.vertex.xy*2-1,0,1); }
  float fall(float2 p,float scale,float speed) {
     p*=scale;
     p.y+=_Clock*speed;

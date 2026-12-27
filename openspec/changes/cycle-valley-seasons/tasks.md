@@ -13,6 +13,8 @@
 
 ## Outdoor rain
 
-- [ ] 2.1 Reproduce the dry corners in a rainy outdoor view.
-- [ ] 2.2 Cover the viewport while preserving fog and snow behavior.
-- [ ] 2.3 Compare player frames across phone orientations and desktop, including reduced motion.
+- [x] 2.1 Reproduce the dry corners in a rainy outdoor view.
+- [x] 2.2 Cover the viewport while preserving fog and snow behavior.
+- [x] 2.3 Compare player frames across phone orientations and desktop, including reduced motion.
+
+Unity 6000.3.31f1 ValleyBuild.ProofMac with `-valleyScenario rain` compared renders with the weather pass disabled and enabled after panning, rotating and zooming out. The original renderer left 12 of 16 regions dry at 1280×720. After the change all 16 passed at 390×844, 844×390 and 1280×720. Inspect Rain, WideRain, StillRain and Snow captures. Fog conceals the terrain, reduced motion and clear weather disable precipitation, and snow retains its mask. Strict validation and cumulative coverage checked. Physical phone and browser appearance remain unverified.
