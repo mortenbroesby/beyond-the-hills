@@ -573,6 +573,7 @@ namespace Hills
                     key|=1<<5;
                     VisibleMotors++;
                 }
+                if(site.PersonalHome) key|=1<<17;
                 if(site.Furnished) key|=1<<18;
                 bool crates=i==0 && !town.SoloJourney && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
@@ -592,7 +593,7 @@ namespace Hills
                 else { houses.Add(null); assembly.Add(default); fields.Add(null); stages.Add(default); cranks.Add(0); }
                 changes=true;
                 stages[i]=appearance;
-                houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing);
+                houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome);
                 BeginAssembly(i,site);
                 cranks[i]=0;
                 Outfit(houses[i],site);

@@ -2168,6 +2168,22 @@ namespace Hills
                     CheckDock();
                     Shot("Home");
                     break;
+                case 13:
+                    if(!town.OrderVillage(-5,0,0)) throw new Exception("Found beside cabin");
+                    Advance(6);
+                    if(!town.FoundedVillage || !town.Sites[1].PersonalHome || !Save()) throw new Exception("Preserve cabin");
+                    StartValley(saved);
+                    var home=town.Sites[1];
+                    // Put a regular turf cottage in the same frame to exercise both mesh caches.
+                    town.RegisterSite(new Site {Kind=Kind.Cottage,Complete=true,Progress=1,X=home.X+3,Z=home.Z});
+                    world.Refresh(0,true);
+                    world.Size=zoom=narrow ? 5.6f : 4;
+                    world.Focus(home.X+1,home.Z);
+                    break;
+                case 14: case 15: case 16: case 17:
+                    if(step>14) world.Turn(1,true);
+                    Shot("Neighbours"+(step-14));
+                    break;
             }
             return ProofAction.Hold;
         }

@@ -64,7 +64,9 @@ namespace Hills
             }
         }
 
-        Mesh CottageShell(bool turf,int stage,string label,bool miller=false)
+        internal Mesh PersonalCabin() => CottageShell(true,4,"Runa’s cabin",personal:true);
+
+        Mesh CottageShell(bool turf,int stage,string label,bool miller=false,bool personal=false)
         {
             float w=turf ? .79f : 1.26f, d=.74f;
             float eave=turf ? 1.27f : 1.55f, rise=turf ? .36f : 1.18f;
@@ -89,13 +91,14 @@ namespace Hills
             {
                 if(turf)
                 {
+                    Color siding=personal ? Dye(0x386887) : Red;
                     for(int side=-1;side<=1;side+=2)
                     {
                         for(int i=-7;i<=7;i++)
                         {
                             float x=i*.101f, h=eave+rise*(1-Abs(x)/w)-.22f;
-                            Block(x,.22f+h/2,Centre+side*d,.098f,h,.064f,Weather(Red));
-                            Block(side*w,.74f,Centre+i*.096f,.069f,1.04f,.093f,Weather(Red));
+                            Block(x,.22f+h/2,Centre+side*d,.098f,h,.064f,Weather(siding));
+                            Block(side*w,.74f,Centre+i*.096f,.069f,1.04f,.093f,Weather(siding));
                         }
                         Window(new Vector3(side*(w+.048f),.77f,Centre),-90*side,.71f);
                     }
@@ -112,7 +115,7 @@ namespace Hills
                     float front=Centre-d-.067f;
                     Block(.33f,.71f,front,.62f,.99f,.09f,Trim);
                     for(int i=-2;i<=2;i++)
-                        Block(.33f+i*.1f,.697f,front-.056f,.096f,.927f,.038f,Weather(Dye(0x606338)));
+                        Block(.33f+i*.1f,.697f,front-.056f,.096f,.927f,.038f,Weather(Dye(personal ? 0xd89540 : 0x606338)));
                     Block(.46f,.68f,front-.09f,.056f,.09f,.052f,Iron);
                     Block(.33f,.112f,front-.13f,.64f,.18f,.31f,Stone);
                 }

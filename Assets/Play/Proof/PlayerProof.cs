@@ -2295,7 +2295,7 @@ namespace Hills
                 "wind-power" => (0,17),
                 "recovery" => (0,28),
                 "chest-transfer" => (393,396),
-                "cabin-life" => (0,12),
+                "cabin-life" => (0,17),
                 "portable-home" => (0,9),
                 "river-workshop" => (0,57),
                 "cottage-stages" => (270,279),

@@ -90,4 +90,5 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - ProofMac `cabin-life` passed at 390×844, 844×390 and 1280×720. Under Builds/Hour-{width}-cabin-life, Tent → Decision → Timber → Hearth → Furnished → Returned → Home show the bottom action group, permanent cost, workshop, direct re-entry and doorstep. Rechecked the joystick above the portrait work rows and at the landscape lower-left edge. Repeated portable-home in portrait. Synthetic input in the packaged Mac player leaves physical touch and device rotation open.
 
 ### 5.2 exterior
-- [ ] Distinguish the personal cabin from public cottages and verify the opening, reload, invitation and comparison from four bearings.
+- [x] Distinguish the personal cabin from public cottages and verify the opening, reload, invitation and comparison from four bearings.
+- Rebuilt ProofMac and reran `cabin-life` at all three sizes. Home shows blue boards and a honey door after reload. Neighbours0–3 show the cabin surviving invitation and recovery next to a comparison cottage added for this proof. Verified blue and red from four bearings. The planner covers part of the near wall at some angles. Neighbours3 shows both front doors.
