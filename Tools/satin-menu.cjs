@@ -62,18 +62,21 @@ async function controls(page){
   #kit{position:absolute;inset:0;}
   #kit>*{display:block;position:relative;box-sizing:border-box;margin-bottom:16px}
   #kit section{width:156px;height:46px}
-  #kit b{position:absolute;inset:1px 2px 6px;width:auto;height:auto;border-radius:12px}
-  #kit b:before{border-radius:11px}
-  #kit b:after{border-radius:7px;inset:5px}
-  #Frame{width:200px;height:200px;border-radius:19px;border:2px solid transparent;
+  #kit b{position:absolute;inset:1px 2px 5px;width:auto;height:auto;border-radius:12px;
+   background:linear-gradient(#ffebad,#dba258);box-shadow:0 1px 0 #915e2f,0 2px 3px #04101c66}
+  #kit b.navy {background:linear-gradient(145deg,#dbc18f,#818e99 55%,#c2a371);box-shadow:0 1px 0 #061723,0 2px 3px #04101c66}
+  #kit b:before {border-radius:11px;inset:1px;background:linear-gradient(#ffe5ab,#f3c477);box-shadow:inset 0 1px 0 #ffefc3}
+  #kit b.navy:before {background:linear-gradient(#314e65,#192e43);box-shadow:inset 0 1px 0 #ffffff17}
+  #kit b:after {display:none}
+  #Frame{width:200px;height:200px;border-radius:19px;border:1px solid transparent;
    background:linear-gradient(#223f54,#10283a 33%,#0b1c2b 82%,#183145) padding-box,
     linear-gradient(140deg,#9d703c,#ffe3a2 19%,#996638 46%,#f2cd84 72%,#92683e) border-box;
-   box-shadow:inset 0 0 0 2px #081827,inset 0 0 0 3px #ffd48848,inset 0 0 18px #030e17}
+   box-shadow:inset 0 0 12px #030e1744}
   #Dial{width:32px;height:32px;border-radius:50%;border:1px solid #633912;
    background:radial-gradient(circle at 37% 23%,#fff5cd,#fdd487 50%,#bf7936 88%);
    box-shadow:inset 0 1px 0 #fff8cc,inset 0 -2px 1px #88541f}
   #Socket{width:86px;height:39px;border-radius:22px;border:1px solid #ae9061;
-   background:linear-gradient(#071524,#233c51);box-shadow:inset 0 2px 4px #030f1b,inset 0 -1px 0 #ffffff35}
+   background:linear-gradient(#0b1c2b,#162e41);box-shadow:inset 0 1px 2px #07142277}
   </style>
   <main id="kit">
     <article id="Frame"></article>

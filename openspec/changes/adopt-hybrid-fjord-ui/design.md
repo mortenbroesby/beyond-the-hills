@@ -35,3 +35,7 @@ Reuse the satin menu generator for scalable midnight and honey buttons, a layere
 Centre an ivory X on the raised face above its bottom shadow. Keep the existing named Close action with at least a 44 by 44 logical target. Use a quieter tertiary treatment for Scenarios in Settings. Keep the three scenario choices secondary and the return primary. Check the title, picker and in-game Settings with the native player.
 
 Compare a single hairline around the Settings panel and controls in a local player capture. Keep this visual alternative out of the shipped styles until selected.
+
+Use the shared Settings and Scenarios control generator for a one-pixel brass frame, shallow shadows and softly graded plates. Reserve eight extra logical units only with rotation. Resume remains primary, checkpoint actions secondary and rotation and exit tertiary. Preserve controls, confirmations and camera behaviour (04, 27).
+
+Set SETTINGS in smaller capitals above the version. Retain the current Scenarios heading.
