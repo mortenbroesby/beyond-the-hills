@@ -23,3 +23,5 @@ The owner clarified that construction must lead to continued village growth. Ext
 ## Needs before routine
 
 The owner wants Runa to choose useful work, including cutting trees during a timber shortage. Use actual workshop needs alongside food.
+
+A later appointment also delegates ongoing village growth. The ready village starts with Marta.

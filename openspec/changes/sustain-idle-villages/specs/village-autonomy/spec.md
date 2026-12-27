@@ -56,3 +56,11 @@ Idle Runa SHALL respond to timber shortages as well as food needs.
 #### Scenario: No safe timber job
 - **WHEN** the rack is full, the job paused or there is no reachable eligible tree
 - **THEN** she leaves those trees alone and may choose useful fishing instead
+
+### Requirement: Responsibility follows the mayor
+A founded River Meadow village SHALL use delegated growth whenever a mayor is in charge.
+
+#### Scenario: Choose when to hand over
+- **WHEN** a player starts with a village
+- **THEN** Marta is already mayor
+- **AND** a Runa-first player who chooses personal planning can appoint a mayor later to enable the same growth

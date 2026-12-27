@@ -7,3 +7,4 @@
 - [ ] 1.5 Verify sustained growth, current suppliers, food-gated admission, repeated housing and overrides.
 - [ ] 1.6 Exercise growth beyond twelve and check larger homes and the school to fisher hut route.
 - [ ] 1.7 Verify food versus timber selection, protected trees, interrupt, custody, restore and delivery.
+- [ ] 1.8 Check Marta at start, personal founding and later delegation.
