@@ -24,9 +24,8 @@ static class FamilyChecks
                     else if(t.SchoolIndex<0) GrowthChecks.Place(t,Kind.School);
                     else if(!t.Learned(Study.Joinery))
                     {
-                        var next=Study.Joinery;
-                        while(!t.CanStudy(next)) next=StudyRules.Prerequisite(next).Value;
-                        if(t.Scholar<0) t.StartStudy(next);
+                        if(t.Scholar<0) t.AssignScholar();
+                        if(t.BuyKnowledge(Study.Joinery)) t.PauseStudy();
                     }
                     else if(!t.Sites.Any(s=>s.Kind==Kind.Carpenter)) GrowthChecks.Place(t,Kind.Carpenter);
                 }

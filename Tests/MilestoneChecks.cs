@@ -11,20 +11,21 @@ static class MilestoneChecks
     {
         var t=Town.NewValley(7,mode:Difficulty.Easy);
         if(!GrowthChecks.PlaceSquare(t)) throw new Exception("Found square");
-        foreach(var (beds,skill,seconds) in new[]{(12,Study.Milling,72),(16,Study.Joinery,120),
-            (24,Study.Handcarts,72),(32,Study.Hospitality,168)})
+        foreach(var (beds,skill,seconds) in new[]{(12,Study.Milling,48),(16,Study.Joinery,48),
+            (24,Study.Handcarts,48),(32,Study.Hospitality,48)})
         {
             if(!t.SetBedGoal(beds) || t.GrowthStudy()!=skill ||
                 SimulationClock.NormalSeconds(t.RemainingStudy(skill))!=seconds || t.Scholar>=0)
                 throw new Exception($"Study estimate for {beds}");
         }
-        t.StudyProgress[(int)Study.Practice]=200;
-        if(t.RemainingStudy(Study.Hospitality)!=2600) throw new Exception("Partial prerequisite");
+        t.KnowledgeTicks=200;
+        if(t.RemainingStudy(Study.Hospitality)!=600) throw new Exception("Banked work");
+        t.KnowledgeTicks=0;
         foreach(var skill in new[]{Study.Practice,Study.Sawing,Study.Joinery,Study.Hospitality})
-            t.StudyProgress[(int)skill]=t.StudyCost(skill);
+            t.Knowledge[(int)skill]=true;
         if(t.RemainingStudy(Study.Hospitality)!=0 || t.RemainingStudy(Study.Milling)!=800)
             throw new Exception("Finished path and independent sibling");
-        Console.WriteLine("Passed four study paths, partial prerequisites and completion.");
+        Console.WriteLine("Passed four study paths, point balances and completion.");
     }
 
     public static void Run()
@@ -77,9 +78,13 @@ static class MilestoneChecks
                 if(t.SchoolIndex<0) GrowthChecks.Place(t,Kind.School);
                 else if(!t.Learned(skill))
                 {
-                    var next=skill;
-                    while(!t.CanStudy(next)) next=StudyRules.Prerequisite(next).Value;
-                    if(t.Scholar<0) t.StartStudy(next);
+                    if(t.Scholar<0) t.AssignScholar();
+                    if(t.MissingWorkshop(skill)==Kind.Carpenter)
+                    {
+                        if(!t.Unlocked(Kind.Carpenter)) t.BuyKnowledge(Study.Joinery);
+                        else if(!t.Sites.Exists(s=>s.Kind==Kind.Carpenter)) GrowthChecks.Place(t,Kind.Carpenter);
+                    }
+                    else if(t.BuyKnowledge(skill)) t.PauseStudy();
                 }
                 else if(!sent) sent=Use(t,skill,hall);
             }

@@ -356,11 +356,10 @@ namespace Hills
             }
             if(s.Kind==Kind.School && s.Complete)
             {
-                int scholar=town.Scholar;
-                Heading(SiteName(s),s.Suspended?"Suspended":scholar<0?"No scholar assigned":
-                    town.Workers[scholar].Name+(town.ScholarPresent?" · Studying":" · On the way"),18);
-                Label(x,y+94,316,44,scholar<0?"Choose a study to assign one villager":StudyName(town.Topic),16,true,Gold);
-                SiteButton(MapCommand.Knowledge,x,y+150,316,"Village knowledge",true);
+                Heading(SiteName(s),s.Suspended?"Suspended":
+                    $"Scholars {town.Scholars}/3 · {town.Attending} working",18);
+                Label(x,y+94,316,44,$"{town.KnowledgePoints} Knowledge Points",17,true,Gold);
+                SiteButton(MapCommand.Knowledge,x,y+150,316,"Book of Knowledge",true);
                 SiteButton(MapCommand.Suspend,x,y+200,155,s.Suspended?"Resume":"Suspend");
                 SiteButton(MapCommand.Remove,x+161,y+200,155,"Demolish");
                 return;
@@ -512,8 +511,9 @@ namespace Hills
             if(forestry) { ForestryButtons(s,x,y); return; }
             if(s.Kind==Kind.Sawmill && !Personal)
             {
-                SiteButton(MapCommand.Motor,x,y+200,155,s.Feeder ? "Feeder · Grid" : s.Motor ? "Motor · Grid" : "Fit motor",s.Motor,size:16);
-                SiteButton(MapCommand.Remove,x+161,y+200,155,"Demolish");
+                SiteButton(MapCommand.Motor,x,y+200,122,s.Feeder ? "Feeder · Grid" : s.Motor ? "Motor · Grid" : "Fit motor",s.Motor,size:16);
+                SiteButton(MapCommand.Knowledge,x+126,y+200,98,"Knowledge",size:15);
+                SiteButton(MapCommand.Remove,x+228,y+200,88,"Demolish",size:15);
                 return;
             }
             SiteButton(MapCommand.Remove,x,y+200,(foodWorkshop || farm)?110:316,"Demolish");
@@ -522,7 +522,11 @@ namespace Hills
                 SiteButton(MapCommand.FarmStaff,x+116,y+200,72,"Staff",false,!s.Suspended,16);
                 SiteButton(MapCommand.Fields,x+194,y+200,122,"Fields",false,!s.Suspended,16);
             }
-            if(foodWorkshop) SiteButton(MapCommand.WorkshopStaff,x+116,y+200,200,"Staff",false,!s.Suspended,16);
+            if(foodWorkshop)
+            {
+                SiteButton(MapCommand.WorkshopStaff,x+116,y+200,80,"Staff",false,!s.Suspended,16);
+                SiteButton(MapCommand.Knowledge,x+202,y+200,114,"Knowledge",size:15);
+            }
         }
 
         int builderPosition;

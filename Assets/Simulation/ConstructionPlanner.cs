@@ -25,7 +25,7 @@ namespace Hills
                 changes.HallOrdered |= FoundHall();
                 return;
             }
-            if(GrowCommunity()) return;
+            if(GrowCommunity(ref changes)) return;
             var order = NextOrder();
             if (order.Ready && Place(order.Project,order.X,order.Z,StewardFacing(order.Project,order.X,order.Z)))
             {

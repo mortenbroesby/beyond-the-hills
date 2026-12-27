@@ -6,6 +6,77 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckKnowledge(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    BeginRiverSchool();
+                    OpenKnowledge();
+                    GuestAction("Hospitality");
+                    Shot("Requirements");
+                    break;
+                case 2:
+                    GuestAction("+ Scholar");
+                    GuestAction("+ Scholar");
+                    GuestAction("+ Scholar");
+                    if(town.Scholars!=3 || town.KnowledgePoints!=0) throw new Exception("Assign three");
+                    Advance(24);
+                    if(town.Attending!=3 || town.KnowledgePoints<80) throw new Exception("Earn together");
+                    GuestAction("Efficient sawing");
+                    Shot("ThreeScholars");
+                    break;
+                case 3:
+                    int bank=town.KnowledgePoints;
+                    GuestAction("Unlock · 80 points");
+                    if(!town.Unlocked(Kind.Warehouse) || town.KnowledgePoints!=bank-80 ||
+                        town.Sites.Exists(s=>s.Kind==Kind.Warehouse)) throw new Exception("Pay without placing");
+                    Shot("Unlocked");
+                    break;
+                case 4:
+                    Map();
+                    SelectSite(town.SchoolIndex,true);
+                    PressOrder(MapCommand.Inside);
+                    Advance(.1f);
+                    if(world.RoomActivity!="3 scholars at work") throw new Exception("Three scholars inside");
+                    Shot("SchoolThree");
+                    break;
+                case 5:
+                    Back();
+                    OpenKnowledge();
+                    GuestAction("− Release");
+                    if(town.Scholars!=2 || !Save()) throw new Exception("Keep two");
+                    StartValley(saved);
+                    if(town.Scholars!=2 || !town.Learned(Study.Sawing)) throw new Exception("Restore scholars");
+                    Map();
+                    SelectSite(town.SchoolIndex,true);
+                    Shot("School");
+                    break;
+                case 6:
+                    PressOrder(MapCommand.Inside);
+                    Advance(.1f);
+                    if(world.RoomActivity!="2 scholars at work") throw new Exception("Two scholars inside");
+                    Shot("SchoolTwo");
+                    break;
+                case 7:
+                    Back();
+                    SelectSite(town.SchoolIndex,true);
+                    PressOrder(MapCommand.Knowledge);
+                    GuestAction("River crafts");
+                    Shot("Discovery");
+                    break;
+                case 8:
+                    GuestAction("Fish smoking");
+                    Shot("Recipe");
+                    break;
+                case 9:
+                    Back();
+                    if(panel!=Panel.Map) throw new Exception("Leave Book");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckResearchRewards(int step)
         {
             switch(step)
@@ -81,13 +152,13 @@ namespace Hills
                     Shot("LockedStudies");
                     return ProofAction.Hold;
                 case 485:
-                    if(town.StartStudy(Study.Practice) || !town.Place(Kind.School,-5,0) ||
-                        town.StartStudy(Study.Practice)) throw new Exception("School required");
+                    if(town.AssignScholar() || !town.Place(Kind.School,-5,0) ||
+                        town.AssignScholar()) throw new Exception("School required");
                     Map();
                     Advance(25);
-                    if(!town.StartStudy(Study.Practice)) throw new Exception("Assign scholar");
+                    if(!town.AssignScholar()) throw new Exception("Assign scholar");
                     Advance(.1f);
-                    if(town.ScholarPresent || town.StudyTicks(Study.Practice)!=0)
+                    if(town.ScholarPresent || town.KnowledgeTicks!=0)
                         throw new Exception("Study in transit");
                     for(int i=0;i<300 && !town.ScholarPresent;i++) Advance(.05f);
                     if(!town.ScholarPresent) throw new Exception("Scholar arrival");
@@ -108,26 +179,27 @@ namespace Hills
                     return ProofAction.Hold;
                 case 490:
                     Advance(27);
-                    if(!town.Learned(Study.Practice) || !town.Unlocked(Kind.Fishery) || !town.StartStudy(Study.Milling))
+                    if(!town.BuyKnowledge(Study.Practice) || !town.Unlocked(Kind.Fishery))
                         throw new Exception("Workshop practice");
                     Advance(16);
                     if(!town.ScholarPresent || !Save() || saved==null || saved.Town.Scholar!=town.Scholar ||
-                        saved.Town.StudyTicks(Study.Milling)!=town.StudyTicks(Study.Milling))
+                        saved.Town.KnowledgeTicks!=town.KnowledgeTicks)
                         throw new Exception("Scholar checkpoint");
                     OpenKnowledge();
                     Shot("VillageKnowledge");
                     return ProofAction.Hold;
                 case 491:
                     inspected=Study.Sawing;
-                    if(!town.QueueStudy(inspected) || !Save() || saved.Town.QueuedStudy!=(int)inspected)
-                        throw new Exception("Research queue checkpoint");
-                    Shot("QueuedStudy");
+                    if(!Save() || saved.Town.KnowledgeTicks!=town.KnowledgeTicks)
+                        throw new Exception("Knowledge balance checkpoint");
+                    Shot("BankedKnowledge");
                     return ProofAction.Hold;
                 case 492:
-                    town.QueuedStudy=-1;
                     inspected=Study.Milling;
                     Advance(40);
-                    if(!town.Learned(Study.Milling) || town.Scholar!=-1 || !town.Unlocked(Kind.Fishery)
+                    town.PauseStudy();
+                    Advance(.1f);
+                    if(!town.BuyKnowledge(Study.Milling) || town.Scholar!=-1 || !town.Unlocked(Kind.Fishery)
                         || town.Unlocked(Kind.Warehouse)) throw new Exception("Milling study");
                     if(world.transform.Find("School/Study lantern").gameObject.activeSelf)
                         throw new Exception("Lit empty school");
@@ -143,7 +215,7 @@ namespace Hills
                     Shot("StudyUnlock");
                     return ProofAction.Hold;
                 case 494:
-                    if(!town.StartStudy(Study.Sawing)) throw new Exception("Research after milling");
+                    if(!town.AssignScholar()) throw new Exception("Research after milling");
                     if(!town.Place(Kind.Bakery,3,0)) throw new Exception("Bakery yard");
                     town.Sites[town.Sites.Count-1].Complete=true;
                     town.SetStock(Good.Flour,2);
@@ -163,13 +235,15 @@ namespace Hills
                     Debug.Log("VALLEY bread report and daily stock passed");
                     Map();
                     Advance(8);
-                    if(!town.StartStudy(Study.Smoking) || !town.QueueStudy(Study.Nursery))
+                    if(!town.BuyKnowledge(Study.Sawing) || !town.AssignScholar())
                         throw new Exception("Research the practical branches");
                     OpenKnowledge();
                     Shot("PracticalStudies");
                     return ProofAction.Hold;
                 case 497:
-                    Advance(90);
+                    Advance(105);
+                    if(!town.BuyKnowledge(Study.Smoking) || !town.BuyKnowledge(Study.Nursery)) throw new Exception("Practical purchases");
+                    town.PauseStudy();
                     town.Fish=2;
                     town.SetStock(Good.Log,1);
                     if(!town.Learned(Study.Nursery) || !town.CanSmoke) throw new Exception("Missing practical skill");

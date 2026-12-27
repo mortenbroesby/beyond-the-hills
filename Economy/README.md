@@ -23,7 +23,7 @@ The generator checks product and ingredient relationships against the current pl
 
 ## Compare research plans
 
-[research.json](research.json) defines the twelve studies. Copy it before trying a change. For example, set Joinery to 1,000 ticks in the copy and compare from the repository root.
+[research.json](research.json) defines the twelve studies. Copy it before trying a change. For example, set Joinery to 100 points in the copy and compare from the repository root.
 
 ```sh
 cp Economy/research.json /tmp/proposed-studies.json
@@ -31,7 +31,7 @@ cp Economy/research.json /tmp/proposed-studies.json
 python3 -B Tools/research.py --compare /tmp/proposed-studies.json
 ```
 
-The report reads both catalogs without changing either file or the game. It lists changed routes, their direct and cumulative costs, and affected buildings. With that edit a carpenter takes 132 staffed seconds instead of 120, a tavern takes 180 instead of 168 and Timber framing takes 156 instead of 144. These totals start from zero progress. The normal clock runs 20 simulation steps per second at a rate of 5/6. Round up once for the whole path. Travel, discovery, staffing delays and village outcomes require a playtest.
+The report reads both catalogs without changing the game. It lists changed point prices and affected buildings. A scholar earns one point per ten attended simulation ticks. Building and discovery conditions are checked separately in the simulation.
 
 For an accepted change edit `Economy/research.json`, regenerate and commit the source with `Assets/Simulation/ResearchCatalog.g.cs`. CI checks the compiled definitions.
 
@@ -42,6 +42,6 @@ python3 -B Tools/test_research.py
 dotnet run --project Tests -c Release
 ```
 
-- Tune each cost from 1 to 12,000 ticks. Practice is the root. Give every other study one prerequisite in an earlier row.
-- The two-column map reserves the top row for Practice and the bottom right cell for comparing crafts. Keep all six disciplines represented and names and captions distinct across studies. Check labels on phone and desktop after edits.
+- Tune each price from 1 to 1,200 points.
+- Keep all six disciplines represented and names and captions distinct. Check labels on phone and desktop after edits.
 - The generator checks building unlocks against the specialised game rules. New studies or rewards require corresponding simulation, control and test changes. Keep benefit text consistent with the effect. The player gets milling and sawing rates from actual production, and river crafts still require discovery.

@@ -79,21 +79,21 @@ Goods shows what changed since dawn. Choose Yesterday to compare the previous da
 Tap Bread to see how many loaves the bakery produced and how many went to supper. If the bakery waited for flour, check the windmill. If flour spent a long time on the road, follow the route. If there was no free worker, another mill may sit idle too.
 
 ### House of Learning
-Build a House of Learning for one plank. Open Village knowledge at the school and assign a villager. The tower lights up when your scholar arrives. Study stops when they leave. You can switch studies without losing work.
+Build a House of Learning for one plank. Open the Book of Knowledge and assign up to three scholars. Each person earns points once they arrive. Release one at a time without losing points.
 
-While a scholar is working, select another branch and choose Study next. Your scholar continues with it once the current study finishes. Pause to keep the queue for later. Switching immediately clears the queue.
+Select a plan to see its cost and benefit. Unlock spends the points. Building needs a separate order and materials. Take over to save points for your own plans, or let the mayor choose.
 
-Workshop practice opens the fisher hut, milling, sawing, handcarts and metalworking. Improved milling doubles the flour from each grain. Efficient sawing gives three planks per log and opens the warehouse. Tap a grey building in Build to see what to learn.
+Workshop practice unlocks the fisher hut. Improved milling doubles the flour from each grain. Efficient sawing gives three planks per log and opens the warehouse. Tap a grey building in Build to see what to learn.
 
 ### Practical skills
-Turn to Practical skills in Village knowledge. Each study takes 48 seconds of staffed time at 1×. Handcarts let a hauler take two logs from the rack when the second log is free.
+Spend points on the improvements you need. Handcarts let a hauler take two logs from the rack when the second log is free.
 
-After milling, learn Fish smoking. Choose Fish smoking at the fisher hut or View recipe in the learned study. Smoke one batch spends two fresh fish and a hall log for three supper portions. Fresh fish go first, then smoked portions and finally bread. Leftover portions keep for another day.
+Learn Fish smoking. Choose Fish smoking at the fisher hut or View recipe in the learned study. Smoke one batch spends two fresh fish and a hall log for three supper portions. Fresh fish go first, then smoked portions and finally bread. Leftover portions keep for another day.
 
-After sawing, learn Forestry. Woodcutters with seeds and clear ground can tend six trees instead of three. Turn the forester off at the woodcutter to handle planting yourself.
+Learn Forestry. Woodcutters with seeds and clear ground can tend six trees instead of three. Turn the forester off at the woodcutter to handle planting yourself.
 
 ### Two iron from one log
-For your first iron, take two ore and one log to the hall forge. To save timber, learn Metalworking after Workshop practice. Choose View both workshops. The charcoal kiln and blacksmith each cost a plank and a stone.
+For your first iron, take two ore and one log to the hall forge. To save timber, unlock Metalworking. Choose View both workshops. The charcoal kiln and blacksmith each cost a plank and a stone.
 
 Choose Fire kiln to turn one hall log into two charcoal. Once the worker brings them back, choose Smelt iron at the blacksmith. Each order takes two ore and one charcoal. With four ore you can order twice on the same log.
 
@@ -106,9 +106,9 @@ Birch gives a quick log. A lodge fir takes twice as long and gives two logs. A s
 Handcarts opens the hauling post. Choose Mill runs for the existing sawmill route or Hall first to collect rack logs for shared use. Adjust the dedicated crew at the post. A cart can bring two logs if both are free.
 
 ### Gather around a table
-After Efficient sawing, open Trades in Village knowledge. Learn Joinery and build a carpenter. Choose a cottage or tavern by number, then order a table and seats for one spare plank. Watch the worker carry the set to the terrace.
+Complete a sawmill, unlock Joinery and build a carpenter. Choose a cottage or tavern by number, then order a table and seats for one spare plank. Watch the worker carry the set to the terrace.
 
-Hospitality follows Joinery. Build a tavern and furnish it, then invite two free neighbours to share a loaf. They meet before supper and eat only if there is still enough bread for everyone at home.
+Complete a carpenter to unlock Hospitality. Build a tavern and furnish it, then invite two free neighbours to share a loaf. They meet before supper and eat only if there is still enough bread for everyone at home.
 
 ## Roads, rivers and crossings
 ### A shortcut you can see

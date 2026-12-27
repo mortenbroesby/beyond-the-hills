@@ -54,7 +54,8 @@ static class MealChecks
                 for(int i=0;i<1000 && !t.Learned(topic);i++)
                 {
                     if(t.SchoolIndex<0) GrowthChecks.Place(t,Kind.School);
-                    else if(t.Scholar<0) t.StartStudy(topic);
+                    else if(t.Scholar<0) t.AssignScholar();
+                    else if(t.BuyKnowledge(topic)) t.PauseStudy();
                     t.Tick(1);
                 }
                 Check(t.Learned(topic),"Study "+topic);

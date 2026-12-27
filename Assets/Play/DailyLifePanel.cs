@@ -115,7 +115,7 @@ namespace Hills
                     $"Stored suppers for {diners} · {town.GoalSuppers}",18,true,Gold);
                 Label(x,y+171,width,28,WelcomeAdvice(beds,planned),15);
                 var skill=town.GrowthStudy();
-                int seconds=SimulationClock.NormalSeconds(town.RemainingStudy(skill));
+                int points=town.StudyCost(skill);
                 Rule(x,y+204,width);
                 if(growthSpace==HousingSpace.Bridge && !Personal)
                 {
@@ -141,8 +141,8 @@ namespace Hills
                 }
                 else
                 {
-                    Label(x,y+209,width,26,seconds==0 ? StudyName(skill)+" learned" :
-                        $"1 scholar · {seconds} s left at school (1×)",15,true,Gold);
+                    Label(x,y+209,width,26,town.Learned(skill) ? StudyName(skill)+" learned" :
+                        $"{points} points · {town.KnowledgePoints} saved",15,true,Gold);
                     Label(x,y+235,width,26,skill switch {
                         Study.Milling=>"Windmill · "+MillingRate,
                         Study.Joinery=>"Carpenter · tables and seats",

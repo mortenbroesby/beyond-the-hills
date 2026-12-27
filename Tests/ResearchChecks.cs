@@ -10,53 +10,51 @@ static class ResearchChecks
 
     public static void Run()
     {
-        var town=new Town();
-        Check(StudyRules.Prerequisite(Study.Practice)==null && Town.RequiredStudy(Kind.School)==null &&
-            ResearchCatalog.Reward(Study.Milling)==null,"No phantom prerequisite or building");
-        Check(Enum.GetValues<Study>().Length==StudyRules.Count,"Every study has a progress slot");
+        var t=new Town();
+        Check(t.ValidStudy() && t.KnowledgePoints==0 && !t.BuyKnowledge(Study.Practice),"No starting grant");
         foreach(var goal in Enum.GetValues<Study>())
-        {
             Check(ResearchCatalog.Name(goal)!=null && ResearchCatalog.Cost(goal)>0,"Missing study definition");
-            Check(town.PlanStudy(goal).Next==Study.Practice,"Every goal starts at practice");
-        }
-        Check(town.PlanStudy(Study.BatchBaking).Seconds==120 && town.PlanStudy(Study.TimberFraming).Seconds==144,
-            "Full staffed paths for optional production studies");
-        Check(Town.RequiredStudy(Kind.Tavern)==Study.Hospitality && town.PlanStudy(Study.Hospitality).Seconds==168 &&
-            StudyRules.OnPath(Study.Hospitality,Study.Joinery) && !StudyRules.OnPath(Study.Hospitality,Study.Milling),
-            "Tavern path");
-        Check(town.AccessToStudy(Study.Practice)==Town.StudyAccess.School &&
-            town.AccessToStudy(Study.Hospitality)==Town.StudyAccess.Prerequisite,"Different blockers");
-        void Finish(Study s) => town.StudyProgress[(int)s]=town.StudyCost(s);
-        Finish(Study.Practice);
-        Finish(Study.Sawing);
-        town.StudyProgress[(int)Study.Joinery]=200;
-        var plan=town.PlanStudy(Study.Hospitality);
-        Check(plan.Next==Study.Joinery && plan.Seconds==84 && !town.Unlocked(Kind.Tavern),"Preserve partial work");
-        Finish(Study.Joinery);
-        Finish(Study.Hospitality);
-        Check(town.PlanStudy(Study.Hospitality).Next==null && town.PlanStudy(Study.Hospitality).Seconds==0 &&
-            town.Unlocked(Kind.Tavern),"Completed path");
-        Finish(Study.Handcarts);
-        Check(town.PlanStudy(Study.Rivercraft).NeedsDiscovery &&
-            town.AccessToStudy(Study.Rivercraft)==Town.StudyAccess.Discovery,"Discovery is separate from cost");
-        var school=new Site { Kind=Kind.School };
-        town.Sites.Add(school);
-        Check(town.AccessToStudy(Study.Milling)==Town.StudyAccess.Construction,"Finish school first");
-        school.Complete=true;
-        school.Suspended=true;
-        Check(town.AccessToStudy(Study.Milling)==Town.StudyAccess.Suspended,"Resume school first");
-        school.Suspended=false;
-        Check(town.StartStudy(Study.Milling) && !town.CanQueue(Study.Rivercraft) &&
-            town.QueueStudy(Study.Smoking),"Queue needs discovery or a valid follow-up");
-        town.PlanStudy(Study.Nursery);
-        Check(town.Topic==Study.Milling && town.QueuedStudy==(int)Study.Smoking,"Browsing cannot change work");
+        t.KnowledgeTicks=809;
+        Check(!t.BuyKnowledge((Study)99) && !t.BuyKnowledge(Study.Rivercraft) &&
+            !t.BuyKnowledge(Study.Hospitality) && !t.BuyKnowledge(Study.Joinery) &&
+            t.KnowledgeTicks==809,"Blocked purchase leaves all points");
+        Check(t.BuyKnowledge(Study.Milling) && !t.Learned(Study.Practice) &&
+            !t.BuyKnowledge(Study.Milling) && t.KnowledgeTicks==9,"Independent purchase keeps fraction");
+        var shop=new Site { Kind=Kind.Sawmill };
+        t.Sites.Add(shop);
+        t.KnowledgeTicks=1609;
+        Check(!t.BuyKnowledge(Study.Joinery),"Wait for construction");
+        shop.Complete=true;
+        Check(t.BuyKnowledge(Study.Joinery) && t.Unlocked(Kind.Carpenter) &&
+            !t.BuyKnowledge(Study.Hospitality),"Unlocking does not build the workshop");
+        t.Sites.Add(new Site {Kind=Kind.Carpenter,Complete=true});
+        Check(t.BuyKnowledge(Study.Hospitality) && t.KnowledgeTicks==9,"Tavern unlock");
+        t.Sites.RemoveRange(1,2);
+        Check(t.Unlocked(Kind.Tavern) && t.ValidStudy(),"Retain plans after demolition");
+        t.KnowledgeTicks=-1;
+        Check(!t.ValidStudy(),"Reject negative points");
+
+        var village=Town.InhabitedVillage(9,Difficulty.Normal,appointMayor:true);
+        village.SquareOpen=true;
+        village.RegisterSite(new Site {Kind=Kind.School,Complete=true,X=-5});
+        village.ManualLearning=true;
+        village.KnowledgeTicks=400;
+        village.PlanningTicks=village.PlanningInterval;
+        village.Tick(.05f);
+        Check(village.KnowledgePoints==40 && !village.Learned(Study.Practice),"Respect manual saving");
+        village.ManualLearning=false;
+        village.PlanningTicks=village.PlanningInterval;
+        Check(village.Tick(.05f).LearnedStudy==Study.Practice && village.KnowledgePoints==0 &&
+            !village.Learned(Study.TimberFraming),"Mayor spends only for delegated plans");
+
+        var town=new Town();
         var oven=new Site { Kind=Kind.Bakery, Complete=true };
         town.RegisterSite(oven);
         int index=town.Sites.IndexOf(oven);
         Town.GuestOrder Forecast(int gap) => new Town.GuestOrder(town,index,null,gap);
         Check(Forecast(5).Flour==3,"Untrained bread forecast");
-        Finish(Study.Milling);
-        Finish(Study.BatchBaking);
+        town.Knowledge[(int)Study.Milling]=true;
+        town.Knowledge[(int)Study.BatchBaking]=true;
         Check(Forecast(5).Flour==2 && Forecast(3).Loaves==5,"Count the second batch bonus");
         oven.NextBreadBonus=true;
         Check(Forecast(3).Flour==1 && Forecast(3).Loaves==3 && oven.NextBreadBonus,"Forecast preserves cadence");

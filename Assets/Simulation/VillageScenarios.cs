@@ -32,7 +32,7 @@ namespace Hills
             Reveal(0,0,30);
             Trees.RemoveAll(p=>Parent(p.GX)>=-17 && Parent(p.GX)<=6 && Math.Abs(Parent(p.GZ))<=16);
             foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
-                StudyProgress[(int)topic]=StudyCost(topic);
+                Knowledge[(int)topic]=true;
             SetStock(Good.Plank,34);
             if(!BuildSquare(0,3) || !BuildBonfire(-5,3)) throw new InvalidOperationException("Missing meeting place");
 
@@ -99,7 +99,7 @@ namespace Hills
             if(!t.BuildSquare(-10,10)) throw new InvalidOperationException("Missing district square");
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-21 && Parent(p.GX)<=5 && Parent(p.GZ)>=-18 && Parent(p.GZ)<=6);
             foreach(var topic in new[]{Study.Practice,Study.Handcarts,Study.Sawing})
-                t.StudyProgress[(int)topic]=t.StudyCost(topic);
+                t.Knowledge[(int)topic]=true;
             var woods=t.FinishedSite(Kind.Woodcutter,-20,-5);
             var automatic=t.FinishedSite(Kind.Sawmill,-10,-5);
             var staffed=t.FinishedSite(Kind.Sawmill,0,-6);

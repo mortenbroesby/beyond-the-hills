@@ -58,8 +58,8 @@ namespace Hills
         // Older isolated fishing, hauling and room scenes start after research.
         void SeedStudy(Study branch)
         {
-            town.StudyProgress[(int)Study.Practice]=town.StudyCost(Study.Practice);
-            town.StudyProgress[(int)branch]=town.StudyCost(branch);
+            town.Knowledge[(int)Study.Practice]=true;
+            town.Knowledge[(int)branch]=true;
         }
 
         void BrowseBuildMenu()
@@ -1533,39 +1533,33 @@ namespace Hills
                     for(int i=0;i<120 && town.RiverSource<0;i++) Advance(.5f);
                     HallBoard();
                     GuestAction("View study");
-                    if(inspected!=Study.Practice || town.Scholar>=0) throw new Exception("First study");
-                    Shot("Practice");
+                    if(inspected!=Study.Rivercraft || town.Scholar>=0) throw new Exception("Inspect river crafts");
+                    Shot("Notes");
                     break;
                 case 5:
-                    GuestAction("Assign a villager");
+                    GuestAction("+ Scholar");
                     Map();
                     Advance(32);
                     HallBoard();
-                    if(town.NextRiverStudy!=Study.Handcarts) throw new Exception("Second study");
-                    Shot("Carts");
+                    if(town.KnowledgePoints<=0 || town.Learned(Study.Rivercraft)) throw new Exception("Save points");
+                    Shot("Earning");
                     break;
                 case 6:
                     GuestAction("View study");
-                    GuestAction("Assign a villager");
-                    Map();
-                    Advance(52);
-                    HallBoard();
-                    GuestAction("Review offers");
-                    GuestAction("View study");
-                    if(inspected!=Study.Rivercraft || town.Scholar>=0) throw new Exception("Final study");
-                    GuestAction("Assign a villager");
                     Map();
                     Advance(10);
                     if(!Save()) throw new Exception("Save staffed school");
                     StartValley(saved);
                     HallBoard();
-                    if(town.Scholar<0 || town.StudyTicks(Study.Rivercraft)==0) throw new Exception("Keep scholar");
+                    if(town.Scholar<0 || town.KnowledgePoints==0) throw new Exception("Keep scholar");
                     Shot("Progress");
                     break;
                 case 7:
                     Map();
                     Advance(50);
                     HallBoard();
+                    GuestAction("View study");
+                    GuestAction("Unlock · 80 points");
                     GuestAction("Compare crafts");
                     if(panel!=Panel.Knowledge || page!=1 || town.RiverCraft!=RegionalCraft.None)
                         throw new Exception("Compare before adopting");
@@ -1608,7 +1602,7 @@ namespace Hills
                     GuestAction("River crafts");
                     GuestAction("Compare crafts");
                     GuestAction("Stonecutters  ›");
-                    GuestAction("Assign a villager");
+                    GuestAction("+ Scholar");
                     Advance(10);
                     if(!town.ScholarPresent || !Save()) throw new Exception("Occupied school");
                     Shot("Scholar");
@@ -1617,6 +1611,8 @@ namespace Hills
                     StartValley(saved);
                     Advance(42);
                     OpenKnowledge();
+                    GuestAction("River crafts");
+                    GuestAction("Unlock · 80 points");
                     if(!town.Learned(Study.Rivercraft) || town.RiverCraft!=RegionalCraft.None)
                         throw new Exception("Learn before choosing");
                     Shot("Choice");
@@ -1674,13 +1670,13 @@ namespace Hills
                 case 5:
                     GuestAction("View study");
                     if(inspected!=Study.Rivercraft || town.Scholar>=0) throw new Exception("Study preview");
-                    GuestAction("Assign a villager");
+                    GuestAction("+ Scholar");
                     Advance(8);
                     if(town.Scholar<0 || !Save()) throw new Exception("Staffed school");
                     StartValley(saved);
                     OpenAtlas();
                     Advance(55);
-                    if(!town.Learned(Study.Rivercraft) || town.RiverCraft!=RegionalCraft.None)
+                    if(!town.BuyKnowledge(Study.Rivercraft) || town.RiverCraft!=RegionalCraft.None)
                         throw new Exception("Study without adoption");
                     Shot("Ready");
                     break;
@@ -2377,6 +2373,7 @@ namespace Hills
                 "lanternday" => (0,24),
                 "drawers" => (0,27),
                 "planning" => (0,22),
+                "knowledge" => (0,10),
                 "research-rewards" => (0,7),
                 "dock" => (0,28),
                 "hints" => (0,28),
@@ -2580,6 +2577,7 @@ namespace Hills
                     "lanternday" => CheckLanternDay(frame),
                     "drawers" => CheckDrawers(frame),
                     "planning" => CheckPlanning(frame),
+                    "knowledge" => CheckKnowledge(frame),
                     "research-rewards" => CheckResearchRewards(frame),
                     "dock" => CheckNearby(frame),
                     "hints" => CheckHints(frame),

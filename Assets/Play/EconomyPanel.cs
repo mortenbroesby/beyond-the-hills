@@ -464,7 +464,7 @@ namespace Hills
             Find(0,Kind.Farm,Good.Grain);
             Find(1,Kind.Windmill,Good.Flour);
             Find(2,Kind.Bakery,Good.Bread);
-            Label(x,y+328,width,36,"Compare studies · one scholar",16,true,Gold);
+            Label(x,y+328,width,36,"Workshop improvements",16,true,Gold);
             if(Button(x,y+366,half,"Milling\n"+MillingRate,size:15,h:54))
             { OpenKnowledge(); inspected=Study.Milling; }
             if(Button(x+half+6,y+366,half,"Sawing\n"+SawingRate,size:15,h:54))

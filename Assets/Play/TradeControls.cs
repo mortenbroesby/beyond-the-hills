@@ -130,7 +130,7 @@ namespace Hills
                 {
                     SiteButton(MapCommand.Smoking,x,y+94,316,$"Fish smoking · {town.SmokedFish} portions",size:16);
                 }
-                else Label(x,y+94,316,46,$"Hall · {town.Fish} fish · One meal each",17,true,Gold);
+                else SiteButton(MapCommand.Knowledge,x,y+94,316,$"Hall · {town.Fish} fish · Learn smoking",size:16);
             }
             else
             {

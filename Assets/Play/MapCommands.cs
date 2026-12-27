@@ -124,7 +124,13 @@ namespace Hills
                     break;
                 case MapCommand.FarmStaff: staffingFarm=true; break;
                 case MapCommand.WorkshopStaff: staffingWorkshop=true; break;
-                case MapCommand.Knowledge: OpenKnowledge(); break;
+                case MapCommand.Knowledge:
+                    OpenKnowledge();
+                    inspected=s.Kind switch {
+                        Kind.Sawmill=>Study.Sawing, Kind.Windmill=>Study.Milling, Kind.Bakery=>Study.BatchBaking,
+                        Kind.Fishery=>Study.Smoking, _=>Study.Practice
+                    };
+                    break;
                 case MapCommand.Batch:
                     if(s.BatchOrdered) town.CancelBatch(site);
                     else town.OrderBatch(site);

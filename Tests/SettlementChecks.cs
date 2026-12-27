@@ -164,10 +164,12 @@ static class SettlementChecks
     {
         var t = new Town();
         t.Sites.Add(new Site { Kind=Kind.School, Complete=true, X=-5 });
-        Check(t.StartStudy(Study.Practice) && t.QueueStudy(Study.Milling), "Queue study");
-        Check(t.Tick(0).LearnedStudy == null, "Pause emitted study");
-        var result = t.Tick(100);
-        Check(result.LearnedStudy == Study.Practice && t.Topic == Study.Milling, "Lost original study");
+        Check(t.AssignScholar(),"Staff school");
+        t.Tick(0);
+        Check(t.KnowledgeTicks==0,"Pause awarded points");
+        t.Tick(100);
+        Check(t.KnowledgePoints>=40 && !t.Learned(Study.Practice),"No automatic spending");
+        t.PauseStudy();
         t.DayTick = Town.SupperTick - 1;
         Check(t.Tick(.1f).SupperServed && !t.Tick(.05f).SupperServed, "Supper transition");
         t.SetStock(Good.Bread,4);

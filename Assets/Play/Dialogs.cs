@@ -656,7 +656,7 @@ namespace Hills
                 Caption(left,row.y+35,span,22,job,15,locked?MutedText:Cream);
                 if(locked)
                 {
-                    Caption(left,row.y+60,span,34,"Learn "+StudyName(Town.RequiredStudy(project.Value).Value),14,Color.white);
+                    Caption(left,row.y+60,span,34,town.StudyCost(Town.RequiredStudy(project.Value).Value)+" Knowledge Points",14,Color.white);
                     continue;
                 }
                 if((project==Kind.School && town.SchoolIndex>=0) || (project==Kind.HaulingPost && town.PostIndex>=0))
