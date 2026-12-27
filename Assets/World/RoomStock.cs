@@ -20,11 +20,11 @@ namespace Hills
 
         void ShowRoomStock(Site site)
         {
-            int logs=site.Kind is Kind.Woodcutter or Kind.Sawmill ? site.Logs : 0;
+            int logs=site.Kind==Kind.Woodcutter ? site.Logs : 0;
             int grain=site.Kind==Kind.Windmill ? site.Stores[(int)Good.Grain] : 0;
             int bread=site.Kind==Kind.Bakery ? site.Stores[(int)Good.Bread] : 0;
             int flour=site.Kind==Kind.Bakery ? site.Stores[(int)Good.Flour] : 0;
-            int ready=site.Kind is Kind.Farm or Kind.Windmill or Kind.Bakery or Kind.Sawmill ? site.ReadyCount : 0;
+            int ready=site.Kind is Kind.Farm or Kind.Windmill or Kind.Bakery ? site.ReadyCount : 0;
             var stock=(site.Kind,logs,grain,bread,flour,site.Ready,ready);
             if(lastStock==stock) return;
             lastStock=stock;
@@ -46,7 +46,6 @@ namespace Hills
                     for(int i=0;i<amount;i++)
                         top+=PlaceUnit(good,-.525f,top,.22f,.385f,.39f);
                 }
-                Stack(Good.Log,logs);
                 Stack(Good.Grain,grain);
                 Stack(Good.Bread,bread);
                 Stack(Good.Flour,flour);

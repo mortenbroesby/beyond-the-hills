@@ -115,7 +115,8 @@ namespace Hills
             if(motorPage && !Personal && SelectedSite?.Kind==Kind.Sawmill) { MotorPanel(SelectedSite); return; }
             if(site==0 && town.HallReady && editingOrders && !Personal) { BenchPanel(); return; }
             float x=W/2-158,y=H-286;
-            if(!narrow && site>0 && (town.Sites[site].Kind==Kind.Farm || town.Sites[site].Kind==Kind.Woodcutter) && town.Sites[site].Complete)
+            if(!narrow && site>0 && town.Sites[site].Complete &&
+                (town.Sites[site].Kind is Kind.Farm or Kind.Woodcutter || Personal && town.Sites[site].Kind==Kind.Sawmill))
                 x=24;
             if(!narrow && follow>=0 && town.NeighboursOpen && !town.Workers[follow].Adventurer) x=24;
             int extra=editingOrders && SelectedSite?.HasOrders==true ? 16 : 0;
@@ -205,14 +206,29 @@ namespace Hills
                     gap>0 ? $"Dawn · {Loaves(gap)} short ›" : "Square · Ready for dawn ›";
                 SiteButton(MapCommand.ReviewGuest,x,y+(Personal ? 150 : 95),316,title,true,size:16);
             }
+            if(Personal && s.Kind==Kind.Sawmill && s.Complete && !workplacePage)
+            {
+                var pack=town.Workers[town.Controlled];
+                Heading("Sawmill",$"Logs {s.Logs}/{town.MillCapacity}  ·  Planks ready {s.ReadyCount}");
+                Label(x,y+98,316,44,$"Pack · Logs {pack.Count(Good.Log)}  ·  Planks {pack.Count(Good.Plank)}",16);
+                if(!town.AtGate(s)) SiteButton(MapCommand.Walk,x,y+150,316,"Walk to sawmill",true);
+                else
+                {
+                    string block=town.PlankPickupBlock(s);
+                    SiteButton(MapCommand.DeliverLog,x,y+150,155,"Deliver log",true,town.CanDeliverLog(s),16);
+                    SiteButton(MapCommand.TakePlank,x+161,y+150,155,block ?? "Take plank",false,block==null,16);
+                }
+                SiteButton(MapCommand.Workplace,x,y+200,155,"Workplace");
+                SiteButton(MapCommand.Close,x+161,y+200,155,"Close");
+                return;
+            }
             if(Personal && s.Enterable && !workplacePage)
             {
                 bool rack=s.Kind==Kind.Woodcutter;
                 bool gate=town.AtDoor(s);
-                bool timber=rack || s.Kind==Kind.Sawmill || s.Kind==Kind.Warehouse;
+                bool timber=rack || s.Kind==Kind.Warehouse;
                 var resident=town.Workers[town.Controlled];
-                string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : s.Kind==Kind.Sawmill ?
-                    $"Mill input {s.Logs}/{town.MillCapacity}" : $"Village logs · {town.Available(Good.Log)}";
+                string storage=rack ? $"Rack {s.Logs}/{Site.LogCapacity}" : $"Village logs · {town.Available(Good.Log)}";
                 Heading(site==0 && town.OpeningDay>0 ? "Great Stave Hall" : RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.IsHome ? Household() : s.Kind==Kind.Hall ? "Village stores" : s.Status);
                 SiteButton(gate ? MapCommand.Enter : MapCommand.Walk,x,y+98,316,
                     gate ? "Enter "+RoomName(s) : "Walk to door",true);

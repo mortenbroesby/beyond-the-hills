@@ -13,7 +13,6 @@ namespace Hills
                     Log(Vector3.left*.44f,Vector3.right*.44f,.046f,Bark,Bark);
                     Log(Vector3.left*.29f,Vector3.right*.29f,.094f,Pine,Heart);
                     break;
-                case Kind.Sawmill: return Blade();
                 case Kind.Windmill:
                     Log(Vector3.zero,Vector3.up*.111f,.394f,Stone,Dye(0xc9bb9a));
                     for(int i=0;i<6;i++)
@@ -85,11 +84,11 @@ namespace Hills
             DisplaySamples(kind==Kind.Hall && !room.Merchant);
             SetModel(drive,new BuildingModel().MovingPart(kind));
             // Leave standing space within the existing six reserved cells.
-            bool bench=kind is Kind.Bakery or Kind.Kiln or Kind.Blacksmith or Kind.Sawmill or
+            bool bench=kind is Kind.Bakery or Kind.Kiln or Kind.Blacksmith or
                 Kind.Windmill or Kind.Quarry or Kind.Carpenter or Kind.School;
             apparatus.localScale=Vector3.one*(bench ? .77f : kind==Kind.Tavern ? .63f : 1);
             apparatus.localPosition=bench ? Vector3.left*.17f : Vector3.zero;
-            if(kind is Kind.Bakery or Kind.Windmill or Kind.Sawmill or Kind.Woodcutter)
+            if(kind is Kind.Bakery or Kind.Windmill or Kind.Woodcutter)
             {
                 apparatus.localPosition=Vector3.right*(kind==Kind.Woodcutter ? .18f : .04f);
                 apparatus.localScale=new Vector3(kind==Kind.Woodcutter ? .81f : .58f,.78f,.82f);
@@ -145,10 +144,6 @@ namespace Hills
                 case Kind.Bakery:
                     drive.localPosition=new Vector3(.25f,.802f,.17f*stroke);
                     drive.localRotation=Quaternion.Euler(stroke*100,0,0);
-                    break;
-                case Kind.Sawmill:
-                    drive.localPosition=Vector3.up*(.95f+.12f*stroke);
-                    drive.localRotation=Quaternion.identity;
                     break;
                 case Kind.Windmill:
                     drive.localPosition=Vector3.up*.486f;

@@ -82,7 +82,7 @@ namespace Hills
         public const int SurveyorCell=42;
         public int HostCell => Merchant ? Width+Width/2-2 : SurveyorCell;
         public bool SurveyorPresent => Ruin?.Survey==SurveyState.Searching && Ruin.GuidingHero;
-        public bool Open(int cell) => cell>=0 && cell<Cells && anchors[cell]<0 && !WorkArea(cell) &&
+        public bool Open(int cell) => House.Enterable && cell>=0 && cell<Cells && anchors[cell]<0 && !WorkArea(cell) &&
             (cell!=HostCell || (!SurveyorPresent && !Merchant));
 
         bool IndexFloor()
@@ -137,7 +137,7 @@ namespace Hills
         }
 
         public bool HasRack => !Merchant && Ruin==null && House.Kind is
-            Kind.Woodcutter or Kind.Sawmill or Kind.Farm or Kind.Windmill or Kind.Bakery;
+            Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery;
 
         bool BesideRack(int cell) => WorkArea(cell-1) || WorkArea(cell+1) ||
             WorkArea(cell-Width) || WorkArea(cell+Width);
@@ -182,6 +182,10 @@ namespace Hills
                     if(!slot.Valid() || (kind==Furnishing.Store && slot.Fresh!=0)) return false;
             }
             if(Array.TrueForAll(house.Floor,f=>f==Furnishing.None)) return true;
+            // The mill has a fixed public store on its loading deck, no editable room.
+            if(house.Kind==Kind.Sawmill)
+                return house.Complete && house.Chests.Count==1 && house.Floor[house.SecondStore]==Furnishing.Store &&
+                    Array.FindAll(house.Floor,f=>f!=Furnishing.None).Length==1;
             var room=new RoomVisit(house);
             for(int i=0;i<levels;i++)
                 if(!room.ChangeLevel(i) || !room.Accessible()) return false;
@@ -344,7 +348,7 @@ namespace Hills
             return closest;
         }
 
-        public bool AtDoor(Site house) => AtGate(house);
+        public bool AtDoor(Site house) => AtGate(house) && house.Enterable;
 
         // The village day rolls over at 03:00, before Runa wakes.
         bool WakeToday => Hour>=3 && Hour<Math.Max(7,SunriseHour);
@@ -367,7 +371,7 @@ namespace Hills
 
         public bool AtGate(Site house)
         {
-            return CanArrangePack && house!=null && house.Enterable && Sites.Contains(house) &&
+            return CanArrangePack && house!=null && house.Complete && Sites.Contains(house) &&
                 EntryDistanceSquared(house)<=BuildingReachSquared;
         }
 
