@@ -703,7 +703,7 @@ namespace Hills
                 bool fitting=w.Task==Work.Bridge && w.Timer<Town.BridgeTicks;
                 if(casting || fitting) actor.Heading=town.SeaDistance(w.PickupX,w.PickupZ)==1 ?
                     Vector3.forward : Vector3.right*Sign(town.RiverX(w.PickupZ)-w.PickupX);
-                if((w.Task==Work.Visit && w.Timer>0 || w.Task==Work.Idle || w.Task==Work.Bonfire && w.Steps==0) &&
+                if((w.Task==Work.Visit && w.Timer>0 || w.Task==Work.Idle || w.Task is Work.Bonfire or Work.Recreation && w.Steps==0) &&
                     town.Companion(w) is Worker neighbour && (neighbour.Task==Work.Idle || neighbour.Timer>0))
                 {
                     var across=new Vector3(neighbour.FootX-w.FootX,0,w.FootZ-neighbour.FootZ);

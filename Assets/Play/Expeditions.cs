@@ -116,6 +116,54 @@ namespace Hills
         Rect AdventureBounds => new Rect(ChartAtLeft ? 32 : W/2-164,H-475,328,458);
         bool InlineChartNotice => atlas && !ChartAtLeft && H<660 && ShowingNotice;
 
+        void MeadowMap()
+        {
+            float x=(W-328)/2, y=(H-458)/2;
+            PanelSurface(new Rect(x,y,328,458));
+            Label(x+12,y,260,46,"River Meadow",21,true,Gold);
+            if(Dismiss(new Rect(x+276,y,48,44))) { Map(); return; }
+            var map=new Rect(x,y+46,328,192);
+            ChartTerrain(map);
+            var player=town.Workers[town.Player];
+            var here=map.center+ChartOffset(player.X,player.Z);
+            bool Landmark(int row,int gx,int gz,string name,string shortName)
+            {
+                if(!town.Known(gx,gz)) return false;
+                var point=map.center+ChartOffset(gx,gz);
+                string key=(row+1).ToString();
+                if((point-here).sqrMagnitude<15*15) here=point+new Vector2(12,-10);
+                Box(new Rect(point.x-11,point.y-11,22,22),Pine,11);
+                Label(point.x-11,point.y-11,22,22,key,16,true,Gold);
+                float top=y+246+row*52;
+                Label(x+8,top,153,44,key+" · "+name,16,true,Cream);
+                if(!Button(x+166,top,154,(Personal ? "Walk to " : "View ")+shortName,
+                    enabled:!Personal || town.CanArrangePack,size:16)) return false;
+                if(Personal && row==2 && town.FoundedVillage) WalkFromLetter(town.HomeX,town.HomeZ);
+                else if(Personal) WalkFromLetter(gx,gz+1);
+                else { Map(); Deselect(); world.Focus(gx,gz); }
+                return true;
+            }
+            if(Landmark(0,town.InnX,town.InnZ,"Lantern Inn","inn") ||
+               Landmark(1,town.PostX,Town.PostZ,"Trading post","post")) return;
+            if(town.FoundedVillage)
+            {
+                if(Landmark(2,town.HallX,town.HallZ,"Village hall","hall")) return;
+            }
+            else if(town.HasStop && Landmark(2,town.StopX,town.StopZ,"Camp","camp")) return;
+            else if(!town.HasStop) Label(x+8,y+350,312,44,"No camp yet",16);
+            if(map.Contains(here))
+            {
+                Box(new Rect(here.x-5,here.y-5,10,10),Ink,5);
+                Box(new Rect(here.x-4,here.y-4,8,8),Cream,4);
+            }
+            Label(x+8,y+402,153,44,map.Contains(here) ? "●  Runa" : "Runa off map",16,true,Cream);
+            if(town.FoundedVillage && Button(x+166,y+402,154,"Adventure map",size:16))
+            {
+                Map();
+                OpenAtlas();
+            }
+        }
+
         void AdventureMap()
         {
             var bounds=AdventureBounds;

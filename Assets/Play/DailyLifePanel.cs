@@ -491,7 +491,9 @@ namespace Hills
                 "A bed and supper shorten jobs by 15%. Vary meals for a bigger bonus.";
             if(town.DepartureDay==town.Day) news=town.LastDeparture+". Belongings returned.";
             else if(town.Workers.Exists(w=>w.Warnings>0)) news="Give them beds and supper. After 3 warnings, one may leave at dawn.";
-            Label(x+4,y+302,width-8,56,news,15);
+            bool routine=town.NeighboursOpen;
+            if(routine && Button(x+width-third,y+307,third,"Free time",size:15)) { Open(Panel.FreeTime); return; }
+            Label(x+4,y+302,width-8-(routine ? third+4 : 0),56,news,routine ? 14 : 15);
             if(Button(x,y+366,third,"Tutorials",size:15)) Open(Panel.Tutorials);
             if(Button(x+third+6,y+366,third,"Seasons",true,size:15)) page=1;
             if(Button(x+width-third,y+366,third,"Build cottage",true,true,14))

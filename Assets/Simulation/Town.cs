@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bonfire, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bonfire, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom, WildBerries, Recreation }
 
     [Serializable]
     public class Recovery
@@ -202,6 +202,7 @@ namespace Hills
         public int HaulSlot, HaulTrip;
         public PlotKind GardenJob;
         public int Timer, PickupX, PickupZ;
+        public bool TimedOuting;
         public List<int> Path = new List<int>();
         public int Steps, Cursor, RunRemainder, Revision = -1;
 
@@ -209,6 +210,7 @@ namespace Hills
         {
             if(Cargo==Good.None && !Basket) HaulTrip=0;
             Task = Work.Back;
+            TimedOuting=false;
             BuildTicks=HammerPickup=0;
             SawBoost=SawRemainder=0;
             Status = Basket ? "Carrying berries" : BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
@@ -775,13 +777,17 @@ namespace Hills
                 }
                 return;
             }
+            if(w.Task==Work.WildBerries) { PickWildBerries(w); return; }
+            if(w.Task==Work.Recreation) { Recreation(w); return; }
             if (w.Task == Work.Standby || w.Task == Work.Idle || w.Task == Work.Sleeping) return;
             if(w.Task is Work.Square or Work.Bonfire)
             {
                 if(DayTick>=SupperTick) { w.GoHome(); return; }
                 bool fire=w.Task==Work.Bonfire;
-                if(!Walk(w,fire ? BonfireX : SquareX,fire ? BonfireZ : SquareZ)) return;
-                if(w.Timer==FullRest) w.Status=fire ? "Telling stories by the fire" : Gathering ? "Dancing at the first gathering" : VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
+                // Scheduled windows include the walk. Celebration visits count time on site.
+                if(Walk(w,fire ? BonfireX : SquareX,fire ? BonfireZ : SquareZ))
+                    w.Status=fire ? "Telling stories by the fire" : Gathering ? "Dancing at the first gathering" : VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
+                else if(!w.TimedOuting) return;
                 if(--w.Timer<=0) w.GoHome();
                 return;
             }

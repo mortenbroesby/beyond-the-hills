@@ -109,6 +109,8 @@ namespace Hills
         {
             if(panel==Panel.Construct && town.HallReady) { ConstructionTray(); return; }
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
+            if(panel==Panel.FreeTime) { FreeTimePanel(); return; }
+            if(panel==Panel.MeadowMap) { MeadowMap(); return; }
             if(panel==Panel.Friends) { NeighbourBook(); return; }
             if(panel==Panel.Lantern) { InnPanel(); return; }
             if(panel==Panel.PersonalMeals) { TrailCard((W-370)/2); return; }

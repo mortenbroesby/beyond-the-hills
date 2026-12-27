@@ -128,6 +128,10 @@ namespace Hills
                     Advance(22);
                     if(town.MixedSeeds!=0 || !town.Plots.TrueForAll(p=>p.Crop==Crop.Turnip && p.Ripe))
                         throw new Exception("Resume short row");
+                    Choose(PlotKind.Walk);
+                    RefreshScreen();
+                    if(hitLayer.Q<ScreenAction>("Harvest")!=null || hitLayer.Q<ScreenAction>("View crop")!=null ||
+                        town.HasTarget || town.Independent) throw new Exception("Ripe beds should be quiet");
                     PreviewCrop(town.Plots[0]);
                     zoom=world.Size=narrow ? 2.4f : 1.8f;
                     toast="";
@@ -141,7 +145,10 @@ namespace Hills
                     StartValley(saved);
                     Advance(12);
                     if(town.Roots!=1 || town.MixedSeeds!=1) throw new Exception("Return produce");
-                    if(!town.SetFocus(ResidentFocus.Harvest)) throw new Exception("Harvest focus");
+                    Choose(PlotKind.Walk);
+                    GuestAction("Choose work");
+                    GuestAction("Auto harvest");
+                    if(!town.Independent || town.Focus!=ResidentFocus.Harvest) throw new Exception("Harvest focus");
                     return ProofAction.Hold;
                 case 704:
                     Advance(55);

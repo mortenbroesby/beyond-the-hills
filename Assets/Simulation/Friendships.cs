@@ -8,7 +8,9 @@ namespace Hills
     {
         public int First, Second, Times, LastDay, TogetherTicks, GateNumber;
         public Kind Place;
-        public bool ByFire;
+        public const int Fire=-1, Square=-2, Lantern=-3;
+        public int PublicPlace;
+        public bool ByFire => PublicPlace==Fire;
         [NonSerialized] internal bool Present;
         public bool Includes(int face) => First==face || Second==face;
     }
@@ -49,7 +51,7 @@ namespace Hills
         {
             if(!NeighboursOpen || !OnFoot || w==null || w.Adventurer || !Workers.Contains(w) ||
                 w.TalkDay==Day || w.Steps!=0 || w.Cargo!=Good.None ||
-                !(w.Task==Work.Idle || w.Task is Work.Square or Work.Bonfire || w.Task==Work.Visit && w.Timer>0)) return false;
+                !(w.Task==Work.Idle || w.Task is Work.Square or Work.Bonfire or Work.Recreation || w.Task==Work.Visit && w.Timer>0)) return false;
             return BuildingDistanceSquared(Parent(Fine(w.X)),Parent(Fine(w.Z)))<=BuildingReachSquared;
         }
 
@@ -64,7 +66,7 @@ namespace Hills
         public Worker Companion(Worker w)
         {
             if(!NeighboursOpen || w.Adventurer) return null;
-            if(w.Task==Work.Bonfire) return Workers.Find(other=>other!=w && other.Task==Work.Bonfire);
+            if(w.Task is Work.Bonfire or Work.Square or Work.Recreation) return Workers.Find(other=>other!=w && other.Task==w.Task);
             if(w.Task==Work.Visit && w.SiteIndex>0)
             {
                 foreach(var other in Workers)
@@ -78,7 +80,7 @@ namespace Hills
             return null;
         }
 
-        void RememberCompany(Worker a,Worker b,Site gate)
+        void RememberCompany(Worker a,Worker b,Site gate,int publicPlace=0)
         {
             var pair=Memory(a,b);
             if(pair==null)
@@ -88,15 +90,15 @@ namespace Hills
             }
             pair.Present=true;
             if(pair.LastDay==Day) return;
-            // The public fire has no production site number. Zero still means no conversation.
-            int number=gate?.Number ?? -1;
+            // Negative numbers identify public places without a production site.
+            int number=gate?.Number ?? publicPlace;
             if(pair.GateNumber!=number) pair.TogetherTicks=0;
             pair.GateNumber=number;
             if(++pair.TogetherTicks<ConversationTicks) return;
             pair.TogetherTicks=pair.GateNumber=0;
             pair.Times++;
             pair.LastDay=Day;
-            pair.ByFire=gate==null;
+            pair.PublicPlace=publicPlace;
             pair.Place=gate?.Kind ?? default;
         }
 
@@ -117,10 +119,18 @@ namespace Hills
                     if(first==null) first=w;
                     else { RememberCompany(first,w,Sites[0]); first=null; }
                 }
-                else if(w.Task==Work.Bonfire && w.X==BonfireX && w.Z==BonfireZ)
+                else if(w.Task==Work.Bonfire && w.X==BonfireX && w.Z==BonfireZ ||
+                        w.Task==Work.Square && w.X==SquareX && w.Z==SquareZ ||
+                        w.Task==Work.Recreation && w.X==w.PickupX && w.Z==w.PickupZ)
                 {
-                    if(first==null) first=w;
-                    else { RememberCompany(first,w,null); first=null; }
+                    if(first==null) { first=w; continue; }
+                    if(first.Task!=w.Task || first.X!=w.X || first.Z!=w.Z) continue;
+                    if(w.Task==Work.Bonfire) RememberCompany(first,w,null,Friendship.Fire);
+                    else if(w.Task==Work.Square) RememberCompany(first,w,null,Friendship.Square);
+                    else if(w.X==InnX && w.Z==InnZ+1) RememberCompany(first,w,null,Friendship.Lantern);
+                    else if(Sites.Find(s=>s.Kind==Kind.Tavern && s.GateX==w.X && s.GateZ==w.Z) is Site tavern)
+                        RememberCompany(first,w,tavern);
+                    first=null;
                 }
                 else if(w.Task==Work.Visit && w.SiteIndex>0 && w.Timer>0)
                 {
@@ -172,8 +182,10 @@ namespace Hills
                     (faces & (1L<<p.First))==0 || (faces & (1L<<p.Second))==0 ||
                     !seen.Add((p.First,p.Second)) || p.Times<0 || p.Times>p.LastDay || p.LastDay>Day ||
                     (p.Times==0)!=(p.LastDay==0) || !Enum.IsDefined(typeof(Kind),p.Place) ||
-                    p.TogetherTicks<0 || p.TogetherTicks>=ConversationTicks || p.GateNumber< -1 ||
-                    (p.ByFire || p.GateNumber==-1) && !BonfireOpen || p.ByFire && p.Times==0 ||
+                    p.TogetherTicks<0 || p.TogetherTicks>=ConversationTicks || p.GateNumber<Friendship.Lantern ||
+                    p.PublicPlace<Friendship.Lantern || p.PublicPlace>0 || p.PublicPlace!=0 && p.Times==0 ||
+                    (p.ByFire || p.GateNumber==Friendship.Fire) && !BonfireOpen ||
+                    (p.PublicPlace==Friendship.Square || p.GateNumber==Friendship.Square) && !SquareOpen ||
                     p.GateNumber>LastSiteNumber ||
                     p.GateNumber>0 && !Sites.Exists(s=>s.Number==p.GateNumber && s.Complete && !s.Suspended) || (p.TogetherTicks==0)!=(p.GateNumber==0) ||
                     (p.TogetherTicks==0 ? p.Times==0 : p.LastDay==Day)) return false;

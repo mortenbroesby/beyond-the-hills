@@ -147,6 +147,63 @@ namespace Hills
             return measure.MeasureTextSize(text,width,VisualElement.MeasureMode.AtMost,0,VisualElement.MeasureMode.Undefined);
         }
 
+        sealed class TimeSlider : SliderInt
+        {
+            public Town Village;
+            public bool Social;
+            public TimeSlider() : base(0,4)
+            {
+                // Keep native pointer capture and keyboard increments under the painted track.
+                style.opacity=0;
+                this.RegisterValueChangedCallback(e=>
+                {
+                    Village.SetFreeTime(Social,e.newValue);
+                });
+            }
+        }
+
+        void FreeTimePanel()
+        {
+            float x=(W-340)/2,y=(H-390)/2;
+            PanelSurface(new Rect(x,y,340,390));
+            Label(x+14,y+6,312,34,"Village free time",21,true,Gold);
+            bool appointed=town.Steward>=0;
+            string policy=appointed ? $"Mayor {town.Workers[town.Steward].Name} sets the hours.\n"+
+                (town.MayorSavingFood ? "Short break until supper is covered." : "Supper is covered.") :
+                "Spare hands forage by day. Free neighbours meet before supper.";
+            Label(x+14,y+44,312,44,policy,16);
+            void Track(float top,bool social,string title,string hint)
+            {
+                int value=social ? town.SocialTime : town.FunTime;
+                string duration=value==0 ? "Off" : value==1 ? "30 min" : value==2 ? "1 hour" : value==3 ? "1 h 30 min" : "2 hours";
+                Label(x+14,top,312,28,title+"  ·  "+duration,18,true,Gold);
+                Label(x+14,top+28,312,26,hint,15);
+                if(appointed)
+                {
+                    Rule(x+28,top+76,284);
+                    return;
+                }
+                float left=x+39, mid=top+79;
+                Box(new Rect(left,mid-3,262,6),Line,3);
+                if(value>0) Box(new Rect(left,mid-3,value*65.5f,6),Brass,3);
+                for(int i=0;i<5;i++)
+                {
+                    float centre=left+i*65.5f;
+                    Box(new Rect(centre-5,mid-5,10,10),Brass,5);
+                    if(i==value) Outline(new Rect(centre-13,mid-13,26,26),Gold,Ink,13);
+                }
+                var slider=Visual<TimeSlider>(new Rect(left-10,mid-24,282,48));
+                slider.pickingMode=PickingMode.Position;
+                slider.name=title;
+                slider.Village=town;
+                slider.Social=social;
+                slider.SetValueWithoutNotify(value);
+            }
+            Track(y+98,true,"Social time","Before 18:00 · Fire, square or inn");
+            Track(y+214,false,"Fun","From 18:00 · Tavern or outdoor games");
+            if(Button(x+14,y+332,312,"Done",true)) Map();
+        }
+
         sealed class ScreenAction : Control
         {
             public (Rect,Panel,Tool,int,int,int,bool,string,string,int) key;
