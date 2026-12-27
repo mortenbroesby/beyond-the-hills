@@ -59,7 +59,10 @@ namespace Hills
                 case MapCommand.Settings: Settings(); break;
                 case MapCommand.Overview: Open(Panel.Overview); break;
                 case MapCommand.Goods: Open(Panel.Goods); break;
-                case MapCommand.Build: RequestVillage(()=>Open(Panel.Construct)); break;
+                case MapCommand.Build:
+                    if(MeadowControls && town.FoundedVillage) { Deselect(); Open(Panel.Construct); }
+                    else RequestVillage(()=>Open(Panel.Construct));
+                    break;
                 case MapCommand.Road: RequestVillage(RoadMode); break;
                 case MapCommand.RotatePlan: RotatePlan(); break;
                 case MapCommand.People: Open(Panel.People); break;

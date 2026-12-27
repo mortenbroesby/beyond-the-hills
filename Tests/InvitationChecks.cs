@@ -32,7 +32,7 @@ static class InvitationChecks
             Check(t.UnloadingCart && t.CampGrain==3,"Unload before crediting supplies");
             t.Tick(1);
             Check(t.FoundedVillage && t.Workers.Count==3 && t.Available(Good.Grain)==5 &&
-                t.GuidingHero==delegatePlanning && t.Planning==delegatePlanning && t.Sites[0].Facing==facing &&
+                t.GuidingHero && t.Planning==delegatePlanning && t.Sites[0].Facing==facing &&
                 !t.OrderVillage(-5,0,0,false),"Automatic handoff");
             t.Tick(20);
             Check(t.HallReady && t.ValidOpening() && t.Available(Good.Plank)==4,"Build at rotated gate "+facing);

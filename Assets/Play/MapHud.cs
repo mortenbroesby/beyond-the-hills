@@ -17,7 +17,7 @@ namespace Hills
 
         void BindHud()
         {
-            if(panel!=Panel.Map || !playing || town.SoloJourney)
+            if(panel!=Panel.Map || !playing || town.SoloJourney || MeadowControls)
             {
                 hudLayer.style.display=DisplayStyle.None;
                 return;
