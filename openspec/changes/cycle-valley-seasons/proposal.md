@@ -12,4 +12,4 @@ Build on show-valley-daylight and decision 23. Keep the saved day, the supper an
 
 ## Outdoor rain
 
-Rain currently ends at the discovery circle. Let it fall across the whole outdoor view without revealing unknown land.
+Rain currently ends at the discovery circle. The owner selected B in the synchronized comparison. Cover visible ground and fade into the mist, leaving the black distance dry.

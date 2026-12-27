@@ -16,4 +16,4 @@ Each season lasts 14 village days. Winter slows planted garden crops and farm be
 
 ## Rain coverage
 
-Decisions 23 and 28. Draw rain in screen space in front of the discovery mist. Preserve fog opacity, snow masking, the weather clock, indoor isolation and reduced motion. Compare fixed outdoor frames with and without moving rain, including the corners after a camera change.
+Decisions 23 and 28. Keep screen-space drops and use the mist’s terrain mesh, discovery texture and moving origin. Apply the selected B fade from full at depth 2.9 to zero at -3.5. Preserve fog opacity, snow masking, the weather clock, indoor isolation and reduced motion. Compare fixed outdoor frames with and without moving rain, including the mist and black distance after a camera change.

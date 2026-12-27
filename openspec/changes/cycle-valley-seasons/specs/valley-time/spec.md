@@ -15,7 +15,7 @@ The game SHALL follow a repeating spring, summer, autumn and winter calendar fro
 - **WHEN** the player rotates the camera or changes roles in rain or snow
 - **THEN** roads, water, workers and workplaces remain identifiable and reduced motion suppresses moving precipitation
 
-#### Scenario: Rain beyond the discovery circle
+#### Scenario: Rain fading into discovery mist
 - **WHEN** a player pans, turns or zooms out during rain outdoors
-- **THEN** drops reach all four corners, including over fog, without exposing hidden ground
+- **THEN** drops cover visible ground and fade through the mist without falling over black distance or exposing hidden ground
 - **AND** clear weather and reduced motion show no falling drops
