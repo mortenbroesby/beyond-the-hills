@@ -110,8 +110,18 @@ static class ForestChecks
                 t.SetStock(Good.Log,1);
                 Check(t.OrderBatch(3),"Order charcoal");
                 Until(t,()=>t.Workers.Exists(w=>w.Task==Work.Fire));
-                Check(t.Resin==0 && t.Workers.Find(w=>w.Task==Work.Fire).Timer<=90,"Use resin to start the kiln");
+                Check(t.Resin==1,"Resin stays in stock during delivery");
+                t.Suspend(3);
+                Until(t,()=>t.Available(Good.Log)==1);
+                Check(t.Resin==1 && t.Charcoal==0,"Recall preserves resin");
+                t.Suspend(3);
+                Check(t.OrderBatch(3),"Order charcoal again");
+                Until(t,()=>t.Resin==0);
+                Check(t.Workers.Find(w=>w.Task==Work.Fire).Timer<90,"Use resin on ignition");
+                t=BreadRouteChecks.Copy(t);
+                t.Resin=1; // Another delivery after ignition must wait for the next firing.
                 Until(t,()=>t.Charcoal==2);
+                Check(t.Resin==1,"One resin per batch across restore");
             }
             else Check(t.Berries==1 && t.Today.Fresh.Made==1,"Food reaches supper");
             int day=t.Day;

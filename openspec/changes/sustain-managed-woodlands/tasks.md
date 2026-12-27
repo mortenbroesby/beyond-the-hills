@@ -44,4 +44,6 @@ Unity 6000.3.31f1 ProofMac passed grove and rack at 390×844, 844×390 and 1280�
 
 For the full-year check, use the same Village Lab opening configuration with seeds [7] and days 56. Both villages reached 32 residents, served 1,315 of 1,315 meals each and ended with 40 planks. From day nine the minimum dawn log count was 14 on Easy and 19 on Normal. The separate day-nine stock withdrawal exercises renewed production under demand.
 
-- [ ] 5a. Verify recall during kiln delivery and consume resin only on ignition.
+- [x] 5a. Verify recall during kiln delivery and consume resin only on ignition.
+
+The focused forest run passed after moving resin use to ignition. Recall returns the log and leaves resin available. Reloading after ignition leaves the next delivery for a future batch. Rebuilt with the parallel map update before this simulation-only adjustment and rechecked portrait grove, rack, dock and recovery.
