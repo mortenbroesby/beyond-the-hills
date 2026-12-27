@@ -4,6 +4,14 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
+if(args.Contains("--site-work"))
+{
+    SiteWorkChecks.Run();
+    RoomOrderChecks.Run();
+    DismantleChecks.Run();
+    BuilderChecks.Run();
+    return;
+}
 if(args.Contains("--space-trial")) { WinterChecks.SpaceTrial(); return; }
 if(args.Contains("--crown-welcome")) { WinterChecks.CottageSpace(true); return; }
 if(args.Contains("--cottage-space")) { WinterChecks.CottageSpace(); return; }
@@ -15,6 +23,8 @@ if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--living-village")) { LivingVillage.Run(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+CheckpointChecks.Run();
+if(args.Contains("--checkpoint-rules")) return;
 RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;
 VillageScenarioChecks.Run();
@@ -421,6 +431,7 @@ SettlementPolicyChecks.Run();
     Check(quarry.MadeToday==2 && t.Flow(0,Good.Stone).Made==2,"Pickup cannot duplicate the bonus");
 }
 TrollCaveChecks.Run();
+SiteWorkChecks.Run();
 SalvageChecks.Run();
 DismantleChecks.Run();
 foreach(var land in Enum.GetValues<Valley>())

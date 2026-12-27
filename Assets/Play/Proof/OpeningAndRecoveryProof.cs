@@ -2621,7 +2621,7 @@ namespace Hills
                         if(site<0 || town.Sites[site].Kind!=kind) throw new Exception("Pick "+kind);
                         if(kind==Kind.Farm) town.Sites[site].MayorField=true;
                     }
-                    Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,4,7);
+                    Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,0,7);
                     Build(Kind.Quarry,-9,-5); Build(Kind.Farm,0,-5);
                     Build(Kind.Bakery,-4,-1); Build(Kind.Windmill,5,-4);
                     Advance(.5f);
