@@ -1,0 +1,4 @@
+- [ ] 1. Check scenario layout, local power, interruptions, ordinary isolation and stock before implementation.
+- [ ] 2. Add the district with working hydro, evening lights, powered food work and refrigerated reserve.
+- [ ] 3. Render the trial equipment and compare powered, disconnected and restored states.
+- [ ] 4. Explain the trial and test controls, player layouts and normal play. Record checks and adoption questions.
