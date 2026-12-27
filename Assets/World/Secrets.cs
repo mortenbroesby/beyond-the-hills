@@ -5,6 +5,15 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        internal Mesh TrailLamp()
+        {
+            Block(0,.1f,0,.32f,.2f,.32f,Stone);
+            Log(Vector3.up*.15f,Vector3.up*2,.082f,Bark,Heart);
+            StreetLantern();
+            Block(0,1.64f,-.47f,.22f,.21f,.22f,new Color(1,.77f,.32f,.2f));
+            return Join("Lantern trail");
+        }
+
         internal Mesh Fiddle()
         {
             Color maple=Dye(0xc57029);
@@ -252,6 +261,17 @@ namespace Hills
         }
 
         Transform lanternInn,innEvening;
+        readonly GameObject[] trailLights=new GameObject[3];
+
+        void RefreshTrailLights()
+        {
+            if(!lanternInn) return;
+            foreach(var lamp in trailLights)
+            {
+                var point=lamp.transform.position;
+                lamp.SetActive(!town.Occupied(Town.StepArea(RoundToInt(point.x),RoundToInt(-point.z))));
+            }
+        }
         public Vector2 InnPixel => View.WorldToScreenPoint(Ground(town.InnX,town.InnZ)+Vector3.up*1.1f);
 
         void ShowLanternInn()
@@ -262,6 +282,14 @@ namespace Hills
                 lanternInn=FinishedBuilding(Kind.Tavern,town.InnX,town.InnZ);
                 lanternInn.name="Lantern Inn";
                 terrain.SetVector("_InnGate",new Vector4(town.InnX,town.InnZ+1,1,0));
+                var lamp=Keep(new BuildingModel().TrailLamp());
+                for(int i=0;i<trailLights.Length;i++)
+                {
+                    var light=trailLights[i]=Draw("Trail lantern",lamp,solidSurface,lanternInn).gameObject;
+                    light.transform.position=Ground(town.InnX+2+4*i,town.InnZ+(i==0 ? 1.4f : i==1 ? -3.55f : -1.02f));
+                    if(i!=1) light.transform.rotation=Quaternion.Euler(0,180,0);
+                }
+                RefreshTrailLights();
                 // Borrow a kerchief and coat without adding Edda to the village roster.
                 PlaceKeeper(lanternInn,17,"Edda","Dagny");
                 var table=Draw("Inn table",Keep(new BuildingModel().TravellersTable()),solidSurface,lanternInn).transform;

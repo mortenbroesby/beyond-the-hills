@@ -234,7 +234,8 @@ namespace Hills
 
         bool Walk(Worker w, int x, int z)
         {
-            bool stroll = w.Task==Work.Visit || w.Task==Work.StrollHome;
+            // Only visits within the settlement use the slower local stroll.
+            bool stroll = w.Task==Work.Visit && w.SiteIndex!=-1 || w.Task==Work.StrollHome && !w.ReturningFromInn;
             if (w.Steps == 0)
             {
                 if (w.X == x && w.Z == z) return true;
