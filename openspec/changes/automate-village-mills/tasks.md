@@ -1,0 +1,5 @@
+- [ ] 1. Check stock limits, delivery reservations and physical pickup. Exercise automated cuts, outages, recovery and invalid saves.
+- [ ] 2. Remove standalone production, add upgrade controls and render stocked mill racks, board stacks and a mechanical feeder.
+- [ ] 3. Check battery protection, real flows, time estimates, topology, save and fuel behavior.
+- [ ] 4. Build and verify the endgame trial using real connections and deliveries.
+- [ ] 5. Inspect player screens and motion, run simulation, coverage and strict validation and document limitations.
