@@ -5,3 +5,7 @@ Decisions 3, 4 and 27. Keep the existing independent keeper, gate and world art.
 ## Timing
 
 Measure walks and preserve meaningful visits and a safe return for early founders. Adjust proof waits for real journeys without teleporting or extending closing time. Leave ordinary valleys unchanged.
+
+## Timing measurement
+
+At (-33,8) the starting hall needs 16.45 seconds each way on foot. The slower local stroll failed the evening rotation test because its round trip exceeds the 40-second opening. Use ordinary walking speed both ways for the independent inn, including planning and resumed trips. Keep local site visits at strolling speed.
