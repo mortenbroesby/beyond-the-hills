@@ -119,7 +119,20 @@ namespace Hills
             if(!t.ChangeMotor(staffed,false) || !t.ChangeMotor(automatic,false) || !t.ChangeFeeder(automatic,false))
                 throw new InvalidOperationException("Missing sawmill drive");
             foreach(var (a,b,c,d) in new[]{(-20,-3,-4,-3),(-20,-3,-20,5),(-12,-3,-12,-1),(-10,-3,-10,-4),(-4,-2,0,-2),(-4,-3,-4,-2)})
-                if(!t.BuildRoad(a,b,c,d)) throw new InvalidOperationException("Missing timber road");            woods.Stores[(int)Good.Log]=10;
+                if(!t.BuildRoad(a,b,c,d)) throw new InvalidOperationException("Missing timber road");
+            // Leave a working stand at the logging end and small windbreaks among the homes.
+            foreach(var (x,z) in new[]{(-21,-10),(-20,-8),(-19,-11),(-21,-7),(-19,-8),(-18,-6),
+                (-18,-1),(-17,0),(-18,1),(-15,3),(-14,4),(-10,5),(-8,4),(-5,5),(-3,4)})
+                if(t.GardenGround(x,z) && t.PoleGround(x,z)) t.Trees.Add(Fir(x,z,true));
+            foreach(var worker in t.Workers)
+            {
+                if(worker.Adventurer) continue;
+                var home=t.HomeOf(worker);
+                worker.X=home.GateX;
+                worker.Z=home.GateZ;
+            }
+            t.SpaceWorkers(true);
+            woods.Stores[(int)Good.Log]=10;
             automatic.Stores[(int)Good.Log]=5;
             staffed.Stores[(int)Good.Log]=3;
             t.OpenDay();

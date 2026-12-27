@@ -883,7 +883,7 @@ Open **Settings → Scenarios → Electric city**. Try these experiments in the 
 1. Follow the timber road. Compare the feeder’s moving carriage and rollers with the staffed sawmill. Check the log rack, boards and incoming haulers before adding another mill.
 2. Follow the poles from the three turbines to the workshop. Order more gears or wire, then check **Build → Power grid → Networks** to see how much electricity the active jobs use.
 3. Tap the two-by-two battery block. Each stack starts two cells high. Add a third cell or toggle its reserve. When the wind drops, watch the gauges fall. Suspend the banks during calm weather to test the fueled generator.
-4. Remove a pole, check the separate networks, then reconnect them. Retry to start with the original equipment and stock again.
+4. Remove a pole, check the separate networks, then reconnect them. Exit and reopen the trial to restore the initial equipment and stock.
 
 One pole, one turbine, one motor and all four machines take eight wire altogether. Reserve a third copper ingot for brass. Extra poles need more wire.
 
