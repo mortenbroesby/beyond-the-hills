@@ -64,3 +64,10 @@ Starting valleys SHALL allow an initial timber chain and a separate use of logs 
 #### Scenario: Protected timber
 - **WHEN** a healthy tree falls outside the cutting plan or becomes protected
 - **THEN** its yield is absent from both ripe and growing timber totals and stored logs are unchanged
+
+### Requirement: Species preview
+The planting palette SHALL show the shape of the mature tree and describe growth and yield without hover.
+
+#### Scenario: Preview a stand
+- **WHEN** a player selects a species and paints empty cells
+- **THEN** temporary tree silhouettes identify the intended planting before confirmation and disappear on cancellation, without consuming seeds or changing the grove
