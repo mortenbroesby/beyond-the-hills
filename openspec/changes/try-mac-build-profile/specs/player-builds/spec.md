@@ -10,3 +10,7 @@ The Mac proof build SHALL run the existing packaged checks without changing the 
 #### Scenario: Ordinary player after verification
 - **WHEN** the developer subsequently builds the ordinary Mac player
 - **THEN** it retains its version and application identifier and excludes proof and profiling entry points
+
+#### Scenario: Measurement after selecting proof
+- **WHEN** a developer runs ProfileMac with Mac Proof selected
+- **THEN** the development build starts measurement without the proof runner

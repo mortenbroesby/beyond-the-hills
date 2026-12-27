@@ -9,3 +9,7 @@ Try one Mac proof profile. Compare the packaged result with ValleyBuild.ProofMac
 ## Impact
 
 Build configuration only. Decisions 27 and 30 retain the same controls and opening. No deployment or CI changes.
+
+## Trial extension
+
+The explicit ordinary profile prevented proof code leaking into the Mac app. Cover all three Mac commands so the performance build also gets an explicit configuration. Keep the existing menu and batch entry points. Web remains on its current export path.
