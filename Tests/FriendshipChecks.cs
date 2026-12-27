@@ -20,6 +20,11 @@ static class FriendshipChecks
         var t=CommunityChecks.Arrived();
         Check(!t.HasLetter(Letter.Village) && t.SettleHere(false) && !t.HasLetter(Letter.Village),"Build the hall first");
         t.Tick(18);
+        var village=Restore(t);
+        village.ReleaseControl();
+        int invited=village.InvitedDay;
+        Check(village.ReadLetter(Letter.Edda) && !village.AcceptEvening() && village.InvitedDay==invited &&
+            !Restore(village).Unread(Letter.Edda) && !village.GuidingHero,"Read village mail without accepting");
         var m=t.Workers[0];
         var e=t.Workers[1];
         Check(t.Unread(Letter.Village) && t.ReadLetter(Letter.Village) && m.Talks==0,"Reading is not a greeting");

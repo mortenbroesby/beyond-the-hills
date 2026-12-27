@@ -152,8 +152,8 @@ namespace Hills
         void ResidentHud()
         {
             bool tending=gardenTool!=PlotKind.Walk;
-            if(!ShowingNotice && town.Tutorial==Lesson.Resident) RoleLesson();
-            if(!paused && !ShowingNotice && town.Tutorial is Lesson.Harvest or Lesson.Iron) ValleyLesson();
+            if(!skyMenu && !ShowingNotice && town.Tutorial==Lesson.Resident) RoleLesson();
+            if(!skyMenu && !paused && !ShowingNotice && town.Tutorial is Lesson.Harvest or Lesson.Iron) ValleyLesson();
             if(tending) { GardenBar(); return; }
             if(town.OpenMeadow && town.GuidingHero)
             {

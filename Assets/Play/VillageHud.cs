@@ -8,6 +8,7 @@ namespace Hills
         void VillageHud()
         {
             showVillage=true;
+            if(skyMenu) return;
             if(town.FoundedVillage && (town.CareTicks>0 || town.Care==CareAction.Home))
             {
                 float y=W>=874 ? 76 : 140;

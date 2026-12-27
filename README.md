@@ -40,7 +40,7 @@ Choose **Play** and a difficulty in River Meadow. **Continue** restores either p
 
 **Start as Runa** lets you explore indefinitely or choose your own hall location right away. Runa [runs outdoors](captures/Stride/Swing.mp4) by default. Push the stick fully, use WASD or the arrows, or tap or click a destination. For a careful walk, ease off the stick or hold **Shift** with the movement keys. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
-Runa starts alone with an axe, a flint pick, one log and three grain. Tap her portrait for **Runa’s day**, the book for letters or **Pack** for equipment. Open [Actions before founding](captures/HybridFjord/Continuity/Actions.png) for **Build** (camp), **People** (local letters) and **Overview** (Runa’s day). [After founding](captures/HybridFjord/Switch/Actions.png), those same buttons open village projects, the roster and village reports. The clock adds speed and the daily report. The portrait still opens Runa’s day.
+Runa starts alone with an axe, a flint pick, one log and three grain. Tap her portrait for **Runa’s day**, the book for letters or **Pack** for equipment. Open [Actions before founding](captures/HybridFjord/Continuity/Actions.png) for **Build** (camp), **People** (local letters) and **Overview** (Runa’s day). [After founding](captures/HybridFjord/Switch/Actions.png), those same buttons open village projects, the roster and village reports. The clock adds speed and the daily report. Use **Journal → Runa’s day** for care after founding.
 
 - Tap a [veined boulder](captures/Flint/Inspect.png) and choose **Break boulder**. Runa uses her flint pick automatically. Three [pick swings](captures/Flint/Swing.mp4) put two stone in her pack. Steer away to stop without breaking the rock. When travelling alone, **Actions → Gather → Break boulder** sends her to a nearby known rock. Look farther afield when the local supply runs out.
 - In a village, guide Runa to a boulder. Take the stone to the hall, open **Pack**, select the stone and choose **Give stack**. The flint pick stays with Runa outside the pack. Underground mining still requires a crafted pickaxe.
@@ -49,7 +49,7 @@ Runa starts alone with an axe, a flint pick, one log and three grain. Tap her po
 - **Actions → Build → Shelter** uses a log to make a portable home. Cancel during construction to keep the log. You can cook, rest and move the shelter. Neither a camp nor a letter is required to settle.
 
 - **Actions → Found village** previews the hall. Tap clear ground to move it. **Rotate** turns the entrance. Choose **Confirm site**, then **Plan it myself** or **Let Marta plan**. You keep playing as Runa either way. This packs any camp, returns a shelter log and calls the cart. Watch for **Unloading the cart**. The settlers start construction automatically. Both openings leave four planks, three stone and two loaves. Reserve one plank for a woodcutter and three planks and one stone for a sawmill.
-- Tap the [cottage icon](captures/HybridFjord/Switch/Runa.png) beside Runa’s portrait for Village view. Tap [Runa’s portrait in the same position](captures/HybridFjord/Switch/Village.png) to return. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Actions → Tools → Village life → My supper** to [eat or grill a shared fish](captures/Community/VillageSupper.jpg) at the completed hall gate. **Journal → Signe** lets you finish her favour.
+- Tap the [cottage icon](captures/HybridFjord/Switch/Runa.png) beside the journal for Village view. Tap [Runa’s portrait in the same position](captures/HybridFjord/Switch/Village.png) to return. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Actions → Tools → Village life → My supper** to [eat or grill a shared fish](captures/Community/VillageSupper.jpg) at the completed hall gate. **Journal → Signe** lets you finish her favour.
 
 At the [village door](captures/HybridFjord/Switch/Runa.png), choose **Enter** for the hall or **Meet** for a neighbour. Choose **Say hello** to speak. **Pack** shows all slots. Only occupied quick slots appear on the map and their number keys stay the same.
 
@@ -74,7 +74,7 @@ Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](
 
 [Daylight](captures/FjordInn/LanternDay.png) · [Evening visitors](captures/FjordInn/LanternNight.png) · [Archived mail](captures/HybridFjord/Journal/390x844Archive.png) · [Last Stone](captures/Lantern/LastStone.jpg) · [A return visit](captures/Dialogue/ReturnToEdda.png)
 
-As Runa, tap the book next to Settings or the village toolbar to open [your journal](captures/HybridFjord/Journal/390x844Journal.png). Under **Letters**, the **Unread** count matches the gold badge. Open a letter to move it to **Archive**. Edda sends a fresh invitation each day, replacing the previous one. **Activities** keeps requests and games available separately. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave.
+In either view, tap the book next to Settings to open [your journal](captures/HybridFjord/Journal/390x844Journal.png). In Village you can read and archive mail. Choose **Play as Runa** in the journal to reply or start an activity. While guiding Runa, use **Journal → Runa’s day** for care. Under **Letters**, the **Unread** count matches the gold badge. Open a letter to move it to **Archive**. Edda sends a fresh invitation each day, replacing the previous one. **Activities** keeps requests and games available separately. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. You can read and leave.
 
 - **Edda → Accept tonight** saves a place for the evening. **Walk to inn** takes Runa there. Tap the inn or choose **Lantern Inn** when you arrive. After founding this button is under **Tools**.
 - The table opens at 18:00 and closes at 22:00. If you wait for opening or sleep upstairs, time passes for the whole valley. The bed is free even before you choose a home. A fresh invitation comes each day. There’s no penalty for missing one.
@@ -117,7 +117,7 @@ The sky clock follows you from [the trail](captures/HybridFjord/Continuity/SoloR
 
 ### Seasons and winter stores
 
-After founding, tap the clock, then **Daily report → Seasons**. In Village view, tap the clock and choose **Seasons**. The [outlook](captures/Seasons/WinterOutlook.png) shows the next season, today's and tomorrow's weather, daylight hours and how many full village suppers you have left. It counts shared food and the packed first supper, up to 14+. It assumes no new deliveries, harvests or spending.
+After founding, tap the clock in either view for pause, speed and **Daily report → Seasons**. The [outlook](captures/Seasons/WinterOutlook.png) shows the next season, today's and tomorrow's weather, daylight hours and how many full village suppers you have left. It counts shared food and the packed first supper, up to 14+. It assumes no new deliveries, harvests or spending.
 
 By default a season lasts 14 village days, about 67 minutes at 1×. Winter begins on day 43 and spring returns on day 57. When starting in Village, [**7 · Short**](captures/VillageChoices/FirstYear.jpg) gives you seven days per season for the first year only.
 
@@ -157,7 +157,7 @@ For a guided start after founding, open **Actions → Tools → View and help �
 
 - [Life as Runa](captures/ResidentWalk.png) covers movement, shore fishing, gathering, the pack and switching to Village.
 - [Run the village](captures/VillageLesson.png) covers the camp or hall, logs, planks, bridges and supper.
-- To start again, open **Actions → Tools → View and help → Tutorials** as Runa or **More → View and help → Tutorials** in Village. In Village view you can also tap the day and choose **Tutorials**. Change views to see the other guide. [Phone lessons](captures/PortraitTutorials.png)
+- To start again, open **Actions → Tools → View and help → Tutorials** as Runa or **More → View and help → Tutorials** in Village. In Village view you can also tap the clock and choose **Daily report → Tutorials**. Change views to see the other guide. [Phone lessons](captures/PortraitTutorials.png)
 
 ### Difficulty
 
@@ -268,7 +268,7 @@ Every building needs [level ground](captures/SlopePreview.png) across its plot, 
 - **Up close**, [watch Runa work](captures/ResidentWork.png). **Hold** pauses the shared garden routine. Steer with the stick or tap a path. When she is idle, tap [the sickle](captures/RunaWork.png) to pick a routine. Tap it again to close. Use **Plant** for a single seed or **Tend here** for planting and harvest. Planting costs one seed on arrival. [**Tools**](captures/ResidentDrawer.png) holds other jobs.
 - Open **Actions → Build** for [construction](captures/VillagePlan.png). Switching views keeps your choice of who builds. Tap **Overview → Goods** for supplies, **Build** to preview a workshop or a site on the map to inspect it. **More → Village life → Buildings** lists sites, including paused work.
 
-Pinch or scroll to change the view. Keep steering or tap a destination at any distance. Tap the cottage icon to manage from the same view. Tap **Runa** to move the camera back to her at your current zoom. Zooming preserves the role, job, load and clock. If you pan away until Runa leaves the screen, **Actions → Find Runa** brings her back into view. While placing a building or choosing a garden square, zoom stays with that tool. Tap the day for the daily report.
+Pinch or scroll to change the view. Keep steering or tap a destination at any distance. Tap the cottage icon to manage from the same view. Tap **Runa** to move the camera back to her at your current zoom. Zooming preserves the role, job, load and clock. If you pan away until Runa leaves the screen, **Actions → Find Runa** brings her back into view. While placing a building or choosing a garden square, zoom stays with that tool. Tap the clock and choose **Daily report**.
 
 The [Village toolbar](captures/HybridFjord/Toolbar/Village.png) has four actions. **Build** opens construction, **People** lists residents, **Overview** shows village reports and **More** opens services.
 
