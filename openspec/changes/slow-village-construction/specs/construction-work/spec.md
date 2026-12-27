@@ -22,3 +22,7 @@ Local building work SHALL use four labour units for a turf cottage, five for a f
 #### Scenario: Resume a slower build
 - **WHEN** an unfinished house with a bare-handed worker is saved and restored
 - **THEN** its full trial duration and earned progress survive and a duration beyond its bare-handed maximum is rejected
+
+#### Scenario: An opening project under the planner
+- **WHEN** the planner orders early shelter or supply buildings before the first homes are ready
+- **THEN** it can request helpers within existing staffing limits, leaving player orders and subsequent crew edits intact

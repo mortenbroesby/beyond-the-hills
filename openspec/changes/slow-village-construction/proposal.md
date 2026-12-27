@@ -15,3 +15,5 @@ A one-plank turf cottage can be built in 7.2 seconds at normal speed with a shar
 ## Impact
 
 Decisions 12 and 19. Simulation, checkpoint validation, regression checks and player guidance. No new UI or save migration.
+
+Opening checks revealed a missed first cottage deadline. Let the planner request helpers for its early projects to preserve shelter and food deadlines.
