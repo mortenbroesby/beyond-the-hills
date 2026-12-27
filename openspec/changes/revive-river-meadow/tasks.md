@@ -12,7 +12,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [x] 5. Progress through camp, tent, enterable timber cabin, furnishing and homestead with garden and animals.
 - [x] 6. Upgrade visible axe, rod, weapon, backpack and clothing through three tiers, including overnight smith work.
 - [x] 7. Place the lumber camp, waterfall, orchard, hunter, stone circle, cave and watchtower with persistent discoveries.
-- [ ] 8. Bring a merchant cart every third morning with rotating stock, arrivals, trade and departure.
+- [x] 8. Bring a merchant cart every third morning with rotating stock, arrivals, trade and departure.
 
 ### Valley life
 - [ ] 9. Add casting, tension, species, size, quality, records and weather or time catches while preserving automatic fishing.
@@ -144,5 +144,10 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - ProofMac seven-places passed at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-seven-places/Visit* for the seven destinations, Liv, Seedling, Fly, TrailReturn and TrailOrchard. Fixed a portrait overlap above the room actions and made the journey exit the cabin through Outside. Tested the orchard in all four bearings. Replayed solo-trails and chest-scale at 390×844. Mobile input simulated on Mac.
 
 ### 8 details
-- [ ] 8.1 Implement rotating personal barter, persistence, cabin kits and refusal checks.
-- [ ] 8.2 Show the cart, ring the bell, add journal navigation and inspect the packaged journey in both openings and three viewports.
+- [x] 8.1 Implement rotating personal barter, persistence, cabin kits and refusal checks.
+- [x] 8.2 Show the cart, ring the bell, add journal navigation and inspect the packaged journey in both openings and three viewports.
+
+### 8 evidence · 27 December 2026
+- [Seven places](https://github.com/mortenbroesby/beyond-the-hills/pull/338) merged at c91d0b10. Remote tree matched the reviewed head.
+- Decisions 16 and 27. Release suite passed. Checked days 3, 6 and 9, time boundaries, personal log prices, stale and duplicate purchases, pack capacity, kit redemption, saved stock and invalid stock. Both difficulties and both planning choices plus solo.
+- Rebuilt ProofMac and passed cart-day at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-cart-day/Arrival, Stock, Cart, Sale and Gone with Road and Square suffixes. Moved Yrsa into view on the near side and turned the shafts away from the visitor. The solo run uses the journal key and both runs pick the cart. Village proof opens the journal page directly. Replayed seven-places portrait and homestead short landscape. Bell trigger checked, physical speaker volume and real touch devices untested.

@@ -43,7 +43,8 @@ namespace Hills
             if(!AtCabin(house) || style is not (CabinStyle.Pine or CabinStyle.Fjord) || house.Cabin==style)
                 return false;
             var runa=Workers[Player];
-            if(!house.CabinFurnished)
+            if(FurnitureKit) FurnitureKit=false;
+            else if(!house.CabinFurnished)
             {
                 if(runa.Count(Good.Log)<FurnishLogs) return false;
                 runa.Spend(Good.Log,FurnishLogs);
@@ -66,8 +67,12 @@ namespace Hills
         {
             if(!AtCabin(home) || !home.CabinFurnished || home.Homestead) return false;
             var runa=Workers[Player];
-            if(runa.Count(Good.Plank)<GardenBoards) return false;
-            runa.Spend(Good.Plank,GardenBoards);
+            if(HenKit) HenKit=false;
+            else
+            {
+                if(runa.Count(Good.Plank)<GardenBoards) return false;
+                runa.Spend(Good.Plank,GardenBoards);
+            }
             home.GardenDay=Day;
             return true;
         }

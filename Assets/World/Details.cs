@@ -36,6 +36,23 @@ namespace Hills
             return Join(hazel ? "Hazel" : "Willow");
         }
 
+        internal Mesh MarketAwning()
+        {
+            for(int i=-1;i<=1;i+=2)
+            for(int j=-1;j<=1;j+=2)
+                Block(.32f*i,.56f,.37f*j,.036f,.78f,.036f,Heart);
+            for(int i=-3;i<=3;i++)
+            {
+                Color cloth=i%2==0 ? Dye(0xffedc4) : Dye(0xb64323);
+                Block(0,.96f,.14f*i,.92f,.045f,.141f,cloth);
+                for(int side=-1;side<=1;side+=2)
+                    Block(.443f*side,.89f,.14f*i,.038f,.12f,.141f,cloth);
+            }
+            for(int i=-1;i<=1;i++)
+                Nodule(new Vector3(.16f*i,.36f,0),new Vector3(.15f,.19f,.22f),Weather(Gold));
+            return Join("Striped canvas and trade goods");
+        }
+
         internal Mesh DockOre(bool gold)
         {
             for(int i=-1;i<=1;i++)
@@ -62,6 +79,40 @@ namespace Hills
             if(!squarePreview) squarePreview=Draw("Square preview",squareMesh,solidSurface).transform;
             squarePreview.position=Ground(x,z);
             squarePreview.gameObject.SetActive(valid);
+        }
+
+        Transform marketStand,marketWheels,cartMerchant;
+        public Vector2 MarketPixel => View.WorldToScreenPoint(marketStand.position+Vector3.up*.63f);
+
+        public bool MarketHit(Vector2 point) => marketStand && marketStand.gameObject.activeSelf &&
+            Vector2.Distance(point,MarketPixel)<View.pixelHeight*.29f/View.orthographicSize;
+
+        void ShowMarket(bool reduced)
+        {
+            int x=town.MarketX,z=town.MarketZ;
+            bool open=town.MarketOpen && town.Known(x,z);
+            if(marketStand)
+            {
+                marketStand.gameObject.SetActive(open);
+                cartMerchant.gameObject.SetActive(open);
+            }
+            if(!open) return;
+            if(!marketStand)
+            {
+                if(!visitorCart) visitorCart=Keep(new BuildingModel().TrailCart());
+                if(!visitorWheels) visitorWheels=Keep(new BuildingModel().TrailWheels());
+                marketStand=Root("Travelling market",x,z);
+                Draw("Market cart",visitorCart,solidSurface,marketStand);
+                Draw("Canopy",Keep(new BuildingModel().MarketAwning()),solidSurface,marketStand);
+                marketWheels=Draw("Wheels",visitorWheels,solidSurface,marketStand).transform;
+                cartMerchant=PlaceKeeper(transform,11,"Yrsa","Travelling merchant");
+            }
+            float travel=reduced ? 0 : 1-SmoothStep(0,1,(town.DayTick-800)/100f);
+            float side=town.SquareOpen ? 1.25f : 1.65f;
+            marketStand.position=Ground(x+side+travel*2,z+1)+Vector3.up*.24f;
+            marketStand.rotation=Quaternion.Euler(0,90,0);
+            cartMerchant.position=Ground(x+side-.17f+travel*2,z+1.67f);
+            marketWheels.localRotation=Quaternion.Euler(travel*490,0,0);
         }
 
         void ShowSquare(bool reduced)

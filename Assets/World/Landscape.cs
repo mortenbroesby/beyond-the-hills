@@ -555,6 +555,7 @@ namespace Hills
             bool changes=houses.Count!=town.Sites.Count || shells.Count!=town.Dismantling.Count;
             ShowDismantling();
             ShowSquare(reduced);
+            ShowMarket(reduced);
             VisibleMotors=0;
             while (houses.Count>town.Sites.Count)
             {

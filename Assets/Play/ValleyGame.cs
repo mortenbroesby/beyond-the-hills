@@ -76,6 +76,7 @@ namespace Hills
             back.enabled=false;
             overview=restore?.Overview ?? false;
             town=restore?.Town ?? fresh;
+            heardMarket=town.MarketOpen ? town.Day : 0;
             // Restoring hands the loaded object to the live simulation. Keep an independent checkpoint.
             if(restore!=null) saved=temporary ? ValleySave.Parse(JsonUtility.ToJson(restore)) : ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
@@ -530,6 +531,7 @@ namespace Hills
             if (playing) world.UpdateAtmosphere(dt,reduced,nature);
         }
 
+        int heardMarket;
         void AdvanceFrame(float elapsed) => Advance(elapsed*SimulationClock.ClockRate, elapsed);
 
         // Scripted proofs advance in valley seconds. Camera follow uses wall time.
@@ -556,6 +558,12 @@ namespace Hills
                 return;
             }
             PresentChanges(changes,input);
+            if(town.MarketOpen && heardMarket!=town.Day)
+            {
+                heardMarket=town.Day;
+                PlayOpeningBell();
+                Notice("Yrsa’s cart · Journal · Bring logs by 19:00");
+            }
             if(casting && town.GuidingHero && (town.PersonalFish>fish || town.Workers[town.Player].Catch))
                 Notice(town.SoloJourney ? $"+1 fish · {town.PersonalFish} in pack" : "Caught a fish · Taking it home");
             if(town.BrokenBoulders.Count>broken)
@@ -981,6 +989,11 @@ namespace Hills
             var cell=Anchor(at);
             ClearWorldChoice();
             if(MeadowControls && ActionMenu) return;
+            if(WalkingMode && town.MarketOpen && !placingHall && world.MarketHit(point))
+            {
+                ShowInnPage(InnPage.Market);
+                return;
+            }
             if(town.SoloJourney)
             {
                 if(town.SettlersComing || town.BuildingStop || trailPage!=TrailPage.Walk) return;
