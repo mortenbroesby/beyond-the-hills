@@ -2133,6 +2133,8 @@ namespace Hills
                 {
                     case 2:
                         Press("Start with a village");
+                        if(town.Villagers!=6 || !town.ValidHomes() || !town.Plots.Exists(p=>p.Crop==Crop.Turnip && p.Ripe))
+                            throw new Exception("Missing inhabited start");
                         CheckPlannerChoice();
                         Shot("VillageChoice");
                         break;
