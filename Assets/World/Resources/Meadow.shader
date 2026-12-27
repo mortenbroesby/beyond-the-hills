@@ -84,16 +84,15 @@ Shader "Valley/Meadow" {
     float edges=round(tex2D(_Routes,cell*_Routes_TexelSize.xy+.5).g*255);
     float2 sampleAt=(p-cell+.5)*_CurveScale.y+.5;
     sampleAt.y+=edges*_CurveScale.z;
-    float paving=tex2D(_Footpaths,sampleAt*_Footpaths_TexelSize.xy).r;
-    float2 cobble=(p+.06*bend)*float2(8,9);
-    cobble.x+=floor(cobble.y)*.5;
-    float2 border=abs(frac(cobble)-.5);
-    float joint=smoothstep(.35,.52,max(border.x,border.y));
-    float stone=hash2(floor(cobble));
-    float laid=1-smoothstep(.285,.33,paving+.035*(grit-.5));
-    float kerb=smoothstep(.2,.25,paving);
-    float3 flags=lerp(float3(.88,.77,.61),float3(.58,.47,.35),kerb);
-    land=lerp(land,flags*(.86+.25*stone-.22*joint)*light,laid);
+    float track=tex2D(_Footpaths,sampleAt*_Footpaths_TexelSize.xy).r;
+    // Footfall packs the centre. Broken edges let the meadow show through.
+    float grain=valleyNoise(p*6.4);
+    float edge=track+.075*bend.x+.065*(grain-.5)+.035*(grit-.5);
+    float worn=1-smoothstep(.15,.295,edge);
+    float3 earth=lerp(float3(.45,.32,.19),float3(.75,.59,.39),
+        saturate(.74-.95*track+.42*bend.y+.40*(grain-.5)));
+    land=lerp(land,earth*(.90+.19*grit)*light,worn);
+    float stone=hash2(floor(p*8));
 
     // Exposed shingle, shallow jade margins and a colder fast channel.
     float4 banks=tex2D(_Banks,float2(.5+p.y*_CurveScale.x*_Banks_TexelSize.x,.5));
