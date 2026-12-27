@@ -60,6 +60,32 @@ namespace Hills
             return (sx,sz,SeaDistance(sx,sz)==1,back<0 ? -1 : there+back);
         }
 
+        // One attempt per sweep. The ordinary catch clock continues even on a miss.
+        public const int ReelPass=32, ReelMargin=5;
+        public int ReelTicks,ReelAttempt;
+        public bool PersonalCast => GuidingHero && !Independent && Workers[Controlled].Task==Work.Fishing &&
+            Workers[Controlled].SiteIndex==-1;
+        public bool Reeling => PersonalCast && ReelTicks>0;
+        public int FloatPosition => ReelTicks/ReelPass%2==0 ? ReelTicks%ReelPass : ReelPass-ReelTicks%ReelPass;
+        public int ReelTarget => (ReelTicks/ReelPass%4) switch { 0=>16, 1=>12, 2=>20, _=>14 };
+        public bool ReelReady => Reeling && ReelAttempt==0 && Math.Abs(FloatPosition-ReelTarget)<=ReelMargin;
+
+        public bool Reel()
+        {
+            if(!Reeling || ReelAttempt!=0) return false;
+            if(!ReelReady) { ReelAttempt=-1; return false; }
+            ReelAttempt=1;
+            var w=Workers[Controlled];
+            // Let Cast own the final tick, skill gain and delivery.
+            w.Timer=Math.Max(1,w.Timer-20);
+            return true;
+        }
+
+        public bool ValidReel() => ReelTicks==0 ? ReelAttempt==0 :
+            ReelTicks>0 && ReelTicks<160 && ReelAttempt>=-1 && ReelAttempt<=1 && GuidingHero &&
+            Workers[Controlled].Task==Work.Fishing && Workers[Controlled].SiteIndex==-1 &&
+            Workers[Controlled].Timer<=160-ReelTicks;
+
         public bool FishFromShore()
         {
             if(Controlled<0 || Depth>0) return false;
@@ -70,6 +96,7 @@ namespace Hills
             RowLeft=0;
             ChopTicks=0;
             Tool=PlotKind.Walk;
+            ReelTicks=ReelAttempt=0;
             StartCast(w,-1,x,z);
             return true;
         }
@@ -79,6 +106,7 @@ namespace Hills
             if(Controlled<0 || Workers[Controlled].Task!=Work.Fishing) return false;
             var w=Workers[Controlled];
             Independent=false;
+            ReelTicks=ReelAttempt=0;
             w.Timer=0;
             BeginManual(w);
             return true;
@@ -115,8 +143,11 @@ namespace Hills
         void Cast(Worker w)
         {
             if(!Walk(w,w.PickupX,w.PickupZ)) return;
+            bool personal=w.SiteIndex==-1 && w.Adventurer;
+            if(personal && ++ReelTicks%ReelPass==0) ReelAttempt=0;
             if(w.Timer%20==0) w.Status=$"Fishing · {SimulationClock.NormalSeconds(w.Timer)}s";
             if(--w.Timer>0) return;
+            if(personal) ReelTicks=ReelAttempt=0;
             w.FishingSkill=Math.Min(Worker.Trained,w.FishingSkill+1);
             if(SoloJourney)
             {

@@ -246,6 +246,45 @@ namespace Hills
 
         bool JourneyDockVisible => WalkingMode && !resourceCell.HasValue && town.Workers[town.Controlled].Task!=Work.Fishing;
 
+        // A single, stable thumb target. The cast runs normally without input.
+        void FishingCard()
+        {
+            var fisher=town.Workers[town.Controlled];
+            float x=Max(140,W-310),width=W-x-10;
+            float button=Max(52,46/scale),height=button+110;
+            float y=H-(town.SoloJourney ? 8 : 86)-height;
+            HudPanel(x,y,width,height);
+            ActionIcon(x+10,y+6,32,MarkArt.Fish);
+            bool playing=town.Reeling;
+            bool ready=town.ReelReady && !paused;
+            string heading=playing ? $"Fishing · {SimulationClock.NormalSeconds(fisher.Timer)}s" : "Walking to the bank";
+            Label(x+40,y+5,width-46,32,heading,17,true,Gold);
+            if(playing)
+            {
+                var mint=new Color32(116,219,168,255);
+                float unit=(width-44)/Town.ReelPass;
+                float marker=x+22+unit*town.FloatPosition;
+                float centre=x+22+unit*town.ReelTarget;
+                float half=unit*Town.ReelMargin;
+                Box(new Rect(x+12,y+42,width-24,24),Moss,12);
+                Box(new Rect(centre-half,y+42,2*half,24),mint,6);
+                // Gold caps distinguish the catch band even without colour.
+                for(int side=-1;side<=1;side+=2)
+                    Box(new Rect(centre+side*half-1.5f,y+39,3,30),Gold,1);
+                Box(new Rect(marker-7,y+37,14,34),Ink,7);
+                Box(new Rect(marker-5,y+39,10,30),Cream,5);
+                Box(new Rect(marker-5,y+39,10,14),new Color32(222,86,57,255),5);
+                string cue=paused ? "Paused" : town.ReelAttempt>0 ? "Good pull! Faster catch" :
+                    town.ReelAttempt<0 ? "Missed · Keep fishing" : ready ? "Reel now!" : "Wait or reel in the band";
+                Label(x+4,y+72,width-8,26,cue,15,true,ready || town.ReelAttempt>0 ? mint : Cream);
+            }
+            else Label(x+8,y+40,width-16,52,town.SoloJourney ? "The catch stays in your pack." : "Runa brings the fish home.",15);
+            float stop=Max(84,(width-26)*.37f);
+            if(Button(x+10,y+100,stop,"Stop",size:16,h:button)) town.StopFishing();
+            else if(Button(x+16+stop,y+100,width-stop-26,"Reel",ready,
+                playing && !paused && town.ReelAttempt==0,19,button)) town.Reel();
+        }
+
         void JourneyHud()
         {
             float left=(W-370)/2;
@@ -265,13 +304,10 @@ namespace Hills
             bool inspecting=ResourceActions();
             if(WalkingMode) WalkControls();
             if(inspecting) return;
-            var runa=town.Workers[town.Controlled];
+            if(town.PersonalCast) { FishingCard(); return; }
             bool busy=!JourneyDockVisible;
             float y=H-(busy ? 152 : 78);
-            bool fishing=runa.Task==Work.Fishing;
-            float dock=Mathf.Max(140,W-310),span=W-10-dock;
-            if(fishing) left=dock;
-            if(busy) HudPanel(left,y,fishing ? span : 370,H-y-8);
+            if(busy) HudPanel(left,y,370,H-y-8);
             if(town.BuildingStop)
             {
                 Label(left,y+4,370,40,town.BuildingHome ? "Raising the shelter" : "Laying the fire",20,true,Gold);
@@ -286,18 +322,10 @@ namespace Hills
                 else ConfirmStop(left,y,spot);
                 return;
             }
-            if(runa.Task==Work.Fishing)
-            {
-                Label(left,y+10,span,36,runa.Status,19,true,Gold);
-                string warning=CareHint;
-                Label(left+4,y+41,span-8,40,string.IsNullOrEmpty(warning) ? "The catch stays in your pack." : warning,15);
-                if(Button(left+10,y+88,span-20,"Stop fishing",size:16)) town.StopFishing();
-                return;
-            }
-
             QuickBar();
             y-=76;
-            string status=town.HasTarget ? runa.Status :
+            float dock=Max(140,W-310),span=W-10-dock;
+            string status=town.HasTarget ? town.Workers[town.Controlled].Status :
                 town.AtInn ? (town.InnEvening ? "Lantern Inn · The table is open" : "Lantern Inn · A bed for the night") :
                 town.AtPost ? "Signe · The trading post" : town.AtFire ?
                 (town.TemporaryFire ? "Campfire · No land claimed" : "Shelter") :

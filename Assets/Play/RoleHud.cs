@@ -165,7 +165,8 @@ namespace Hills
                 }
             }
             WalkControls();
-            if(!NeighbourChoice() && !ResourceActions()) HarvestShortcuts();
+            if(town.PersonalCast) FishingCard();
+            else if(!NeighbourChoice() && !ResourceActions()) HarvestShortcuts();
             if(Personal) QuickBar();
         }
     }

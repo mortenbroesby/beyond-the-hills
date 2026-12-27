@@ -1129,6 +1129,94 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckReeling(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            void WaitFor(Func<bool> ready)
+            {
+                for(int i=0;i<500 && !ready();i++) Advance(.05f);
+                if(!ready()) throw new Exception("Missed fishing state");
+            }
+            void CheckButtons()
+            {
+                RefreshScreen();
+                Rect Hit(string name) => hitLayer.Q<ScreenAction>(name)?.key.Item1 ??
+                    throw new Exception("Missing "+name);
+                var reel=Hit("Reel");
+                var stop=Hit("Stop");
+                var stick=new Rect(StickCentre.x-61,StickCentre.y-61,122,122);
+                if(reel.Overlaps(stop) || stop.Overlaps(stick) || reel.Overlaps(stick) ||
+                    reel.yMax>H-(town.SoloJourney ? 8 : 86) || reel.xMax>W ||
+                    Mathf.Min(reel.height,stop.height,stop.width,reel.width)*scale<44)
+                    throw new Exception("Keep the reel clear of the stick and pack");
+            }
+            switch(step)
+            {
+                case 3:
+                    GuestAction("Actions");
+                    GuestAction("Gather");
+                    GuestAction("Fish");
+                    WaitFor(()=>town.Reeling);
+                    CheckButtons();
+                    Shot("Wait");
+                    break;
+                case 4:
+                    GuestAction("Reel");
+                    if(town.ReelAttempt!=-1) throw new Exception("Early tap");
+                    Shot("Miss");
+                    break;
+                case 5:
+                    WaitFor(()=>town.ReelReady && Math.Abs(town.FloatPosition-town.ReelTarget)<=1);
+                    CheckButtons();
+                    Shot("Pull");
+                    break;
+                case 6:
+                    int before=town.Workers[town.Player].Timer;
+                    GuestAction("Sky clock");
+                    GuestAction("Pause");
+                    Advance(1);
+                    RefreshScreen();
+                    if(town.Workers[town.Player].Timer!=before || hitLayer.Q<ScreenAction>("Reel")!=null)
+                        throw new Exception("Fishing advanced while paused");
+                    GuestAction("Play");
+                    GuestAction("Sky clock");
+                    GuestAction("Reel");
+                    if(town.Workers[town.Player].Timer!=before-20 || !Save()) throw new Exception("Successful reel");
+                    Shot("Faster");
+                    break;
+                case 7:
+                    StartValley(saved);
+                    if(town.ReelAttempt!=1 || town.Reel()) throw new Exception("Double reel");
+                    Advance(10);
+                    if(town.PersonalFish!=1 || town.Reeling) throw new Exception("One catch");
+                    CheckDock();
+                    Shot("BackToTrail");
+                    break;
+                case 8:
+                    StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                    ExecuteMap(MapCommand.Role,0);
+                    FocusResident(true);
+                    if(!town.FishFromShore()) throw new Exception("Village fishing");
+                    WaitFor(()=>town.ReelReady && Math.Abs(town.FloatPosition-town.ReelTarget)<=1);
+                    CheckButtons();
+                    Shot("VillagePull");
+                    break;
+                case 9:
+                    GuestAction("Reel");
+                    if(town.ReelAttempt!=1) throw new Exception("Village pull");
+                    GuestAction("Stop");
+                    if(town.Reeling || town.Fish!=0) throw new Exception("Stop without catch");
+                    CheckDock();
+                    break;
+                case 10:
+                    if(!town.FishFromShore()) throw new Exception("New cast");
+                    Advance(30);
+                    if(town.Fish!=1 || !Save()) throw new Exception("Passive village delivery");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckBoulders(int step)
         {
             if(step<=2) return CheckMeadow(step);
