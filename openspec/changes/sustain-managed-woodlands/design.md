@@ -19,3 +19,7 @@ The classic settlement copper regression exhausted the three-tree stand while th
 Reuse the farm brush and 12-step door radius for planting. A lodge owns a list of planting cells, each with a chosen species. Painting over a living tree changes only its successor. Clearing a designation releases land without felling the tree. Other lodges and construction respect reservations. A mayor may only manage its own orders. Player edits end that delegation.
 
 The cutting plan is village-wide so a second shed or idle Runa cannot defeat it. Painting a cutting area limits automatic harvesting to marked ground. Explicitly choosing unrestricted cutting releases the limit while preserving protected trees. Protection blocks manual and automatic cuts, including interrupted trips and construction clearance. Use a separate preview for each brush. Edits are checked again at confirmation. Clearing marks costs no goods and never fells a tree.
+
+## Timber pace
+
+One village day takes 240 seconds. The initial three-day birch estimate would delay the first renewal by 720 seconds in a village that uses its starting trees to reach Forestry. Keep the tested 22.5 and 45 second opening for birch and fir. Start pine at 80 and oak at 135 seconds, rewarding patience with better yield per seed. Show the growth duration on the brush. Keep the first strike count for wild trees and birch, then add one, two or four strikes. Retain the cut base for a few seconds after the crown falls or until replacement. These are cosmetic stumps.
