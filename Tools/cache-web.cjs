@@ -75,11 +75,18 @@ async function run(){
       throw Error('Cache not populated')
     },name)
     assert(controlled,'Engine download started before delayed Workbox control')
+    assert(!requests.some(p=>p.startsWith('StreamingAssets/')))
+    const bundle='/aa/WebGL/residentdetail_assets_all_'+'1'.repeat(32)+'.bundle'
+    const detail=()=>page.evaluate(async suffix=>(await fetch(options.streamingAssetsUrl+suffix)).text(),bundle)
+    assert.equal(await detail(),'resident')
+    await waitForCache(bundle)
     await waitForCache(sheet)
     assert(!requests.includes(dataPath),'Upgrade fetched the stored game again')
     assert(await page.evaluate(async base=>!(await caches.match(base+'old.png')),base))
     requests.length=0
     assert.deepEqual(await visit(),['data','art','1'])
+    assert.equal(await detail(),'resident')
+    assert(!requests.some(p=>p.endsWith(bundle)))
     assert(!requests.includes(sheet) && !requests.some(p=>p.endsWith('Web.data')))
     second=true
     assert.deepEqual(await visit(),['data','new art','2'])

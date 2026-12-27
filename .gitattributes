@@ -1,3 +1,4 @@
 # Unity serializes empty YAML values with one space after the field name.
 Assets/**/*.meta whitespace=-blank-at-eol
 ProjectSettings/*.asset whitespace=-blank-at-eol
+Assets/AddressableAssetsData/**/*.asset whitespace=-blank-at-eol
