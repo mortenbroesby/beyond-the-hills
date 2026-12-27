@@ -10,9 +10,20 @@ static class InnGroundChecks
 
     internal static void Run()
     {
+        for(int seed=1;seed<=32;seed++)
+        {
+            var meadow=Town.NewJourney(seed);
+            for(int i=0;i<meadow.LeadCount;i++)
+            {
+                var clue=meadow.Lead(i);
+                int dx=clue.X+4;
+                if(dx*dx+clue.Z*clue.Z>400)
+                    Check(!meadow.Known(clue.X,clue.Z),"Leave undiscovered finds off the inn trail");
+            }
+        }
         var t=Town.NewJourney(17);
         int x=t.InnX,z=t.InnZ;
-        Check(x*x+(z-1)*(z-1)>14*14+8*8,"Leave more space between arrival and the Lantern Inn");
+        Check(x*x+(z-1)*(z-1)>=32*32 && !t.Known(x,z-9),"Leave more space between arrival and the Lantern Inn");
         Check(t.Known(x,z) && t.Known(x,z+1) && t.LevelYard(x,z) && t.ValidInnGround() &&
             t.Sites.Count==0 && t.Workers.Count==1,"Find the independent inn on arrival");
         Check(t.TravelTime(0,1,x,z)<0 && t.MoveTo(x,z)!="" && t.MoveTo(x,z+1)=="",

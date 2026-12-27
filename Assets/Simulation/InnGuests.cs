@@ -6,6 +6,7 @@ namespace Hills
     public partial class Worker
     {
         public int InnTalkDay, InnTalks;
+        public bool ReturningFromInn;
     }
 
     public partial class Town
@@ -18,8 +19,8 @@ namespace Hills
 
         int InnPause(int from)
         {
-            int walk=from==InnGate ? 0 : Route(from,InnGate,null,stroll:true);
-            int back=Route(InnGate,Cell(HomeX,HomeZ),null,stroll:true);
+            int walk=from==InnGate ? 0 : Route(from,InnGate,null);
+            int back=Route(InnGate,Cell(HomeX,HomeZ),null);
             if(walk<0 || back<0) return 0;
             return Math.Min(FullRest,NightTick-DayTick-walk-back-1);
         }
@@ -89,6 +90,7 @@ namespace Hills
             }
             w.GoHome();
             w.Task=Work.StrollHome;
+            w.ReturningFromInn=true;
             w.Status="Walking home from the Lantern";
         }
 

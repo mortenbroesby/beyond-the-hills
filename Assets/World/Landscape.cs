@@ -206,8 +206,11 @@ namespace Hills
         void Populate(int col,int row)
         {
             if(Abs(col-town.PostX)<=2 && Abs(row-Town.PostZ)<=2) return;
+            int along=col-town.InnX;
             if(town.OpenMeadow && (Abs(col-town.MillX)<=2 && Abs(row-town.MillZ)<=2 ||
                 Abs(col-town.InnX)<=2 && Abs(row-town.InnZ)<=2 ||
+                along>0 && along<=12 && Abs(row-town.InnZ-1+.09f*along+
+                    SmoothStep(0,2.5f,InverseLerp(.55f,3.8f,along))-.57f*Sin(.8f*along))<1.6f ||
                 col==town.PartX && row==town.PartZ)) return;
             for(int i=0;i<town.LeadCount;i++)
             {
@@ -285,6 +288,7 @@ namespace Hills
 
         void RefreshGroves()
         {
+            RefreshTrailLights();
             foreach(var (root,area,tree) in groves)
             {
                 int x=Town.Parent(area.GX),z=Town.Parent(area.GZ);
