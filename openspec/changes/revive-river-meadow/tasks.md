@@ -18,7 +18,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [x] 9. Add casting, tension, species, size, quality, records and weather or time catches while preserving automatic fishing.
 - [x] 10. Give neighbours evening routines, lit homes and Lantern Inn activities, sound and rumours.
 - [x] 11. Offer occasional optional village events with named participants and proportionate outcomes.
-- [ ] 12. Celebrate village growth with decorations, food, dance and a choice of trade, farming, craft or exploration.
+- [x] 12. Celebrate village growth with decorations, food, dance and a choice of trade, farming, craft or exploration.
 
 ### Combined acceptance
 - [ ] Compare both starting paths over one hour at 1×, with both difficulties and planner choices. Verify packaged mouse, portrait and landscape, recovery and remote integration. Record owner review separately.
@@ -179,3 +179,14 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Evening life](https://github.com/mortenbroesby/beyond-the-hills/pull/342) merged at 0d61c35b. Remote tree matched the reviewed head.
 - Decisions 08, 16 and 27. Release tests passed both difficulties and planning settings, including missing supplies, preserving the last portion, all four gifts, decline, replay, independent travel and expiry. The board path checks SparePlanks before withdrawal.
 - ProofMac neighbour-help passed at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-neighbour-help/Arrival, Mayor, Choice and Reply with Roof and Fall suffixes. A village morning ticks into each notice, then More → Mayor → Requests. Seed and medicine are supplied by the proof for the choice and restore tests. Physical touch untested.
+
+### 12 details
+- [x] 12.1 Verify the threshold, real visits, voluntary direction, rewards, reload and refusal to repeat.
+- [x] 12.2 Inspect both views, attendance, music, movement, departure and the four options on packaged screens.
+- [x] 12.3 Exercise the combined hour, checkpoints and both difficulty and planning choices. Track any remaining owner acceptance.
+
+### 12 and first-hour evidence · 27 December 2026
+- [Village requests](https://github.com/mortenbroesby/beyond-the-hills/pull/343) merged at 6bb093b9. Remote tree matched the reviewed head.
+- Decisions 08, 16, 18 and 27. Release suite passed. Seed 9 at 1× (3,600 wall seconds simulated as 3,000 game seconds) reached day 13 in all six runs. Both solo runs remained independent. Both manual villages had their six residents fed without input. Under a mayor, Normal gathered on day 8 after 2,031 wall seconds and finished with 14 fed. Easy gathered on day 7 after 1,700 seconds and finished with 15 fed. Two real residents danced. Checked all four outcomes, repeated trade gift, no second gathering and recovery at half and full time.
+- ProofMac first-gathering passed at 390×844, 844×390 and 1280×720. Six opening configurations restored and rejected foreign builds on each. Inspected Builds/Hour-{width}-first-gathering/GatheringMenu, Directions, Dance, Turn, Attend, After and Chosen. Tested More → Mayor → Gathering, watching, switching to Runa, walking to the square, letting a day pass and choosing trade. The personal return to Mayor uses a proof shortcut. Music resource checked. Mac with simulated mobile layouts, no physical touch, WebGL or owner playtest.
+- Acceptance still to record after integration. The broad historical proof stopped at case 436 during earlier work on the chests. Targeted coverage for both kinds of chest passed.

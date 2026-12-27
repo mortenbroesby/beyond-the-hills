@@ -146,7 +146,7 @@ namespace Hills
         {
             if((t.OldWorks&~Restoration.All)!=0 || t.OldWorks!=Restoration.None &&
                 (!t.FoundedVillage || !t.SquareOpen || !t.HallReady)) return false;
-            return t.ValidRequests() && t.ValidMarket() && t.ValidSmith() && t.ValidSquare() && t.ValidLanternDay() && t.ValidInnGuests() && t.ValidFriendships() &&
+            return t.ValidGathering() && t.ValidRequests() && t.ValidMarket() && t.ValidSmith() && t.ValidSquare() && t.ValidLanternDay() && t.ValidInnGuests() && t.ValidFriendships() &&
                 t.ValidHomes() && t.ValidCrops() && t.ValidFields() && t.ValidBreadRoutes() &&
                 t.ValidBuilders() && t.ValidRoomOrders() && t.ValidDismantling() && t.ValidSalvage() &&
                 t.ValidHauling() && t.ValidForaging() && t.ValidGardenWork() && t.ValidEconomy() &&

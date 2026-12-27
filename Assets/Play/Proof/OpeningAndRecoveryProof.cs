@@ -1509,6 +1509,88 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckGathering(int step)
+        {
+            void CheckBuild()
+            {
+                if(!Save()) throw new Exception("Save at gathering "+step);
+                var other=ValleySave.Parse(JsonUtility.ToJson(saved));
+                if(other==null) throw new Exception("Current checkpoint");
+                other.Build="foreign";
+                if(ValleySave.Parse(JsonUtility.ToJson(other))!=null) throw new Exception("Foreign checkpoint");
+                StartValley(saved);
+            }
+            if(step<=6)
+            {
+                int plan=(step-1)%3;
+                var mode=step<=3 ? Difficulty.Normal : Difficulty.Easy;
+                var start=plan==0 ? Town.NewJourney(9,mode) : Town.InhabitedVillage(9,mode,plan==2);
+                StartValley(null,start);
+                CheckBuild();
+                if(town.Mode!=mode || town.SoloJourney!=(plan==0) || town.Planning!=(plan==2))
+                    throw new Exception("Opening recovery "+step);
+                return ProofAction.Hold;
+            }
+            switch(step)
+            {
+                case 7:
+                    var t=Town.InhabitedVillage(9,Difficulty.Normal,true);
+                    for(int i=0;i<3000 && !t.Gathering;i++) t.Tick(1);
+                    if(!t.Gathering) throw new Exception("Reach ten");
+                    StartValley(null,t);
+                    ExecuteMap(MapCommand.More,0);
+                    GuestAction("Mayor");
+                    Shot("GatheringMenu");
+                    break;
+                case 8:
+                    GuestAction("Gathering");
+                    Shot("Directions");
+                    break;
+                case 9:
+                    GuestAction("Watch the gathering");
+                    for(int i=0;i<160 && town.Workers.FindAll(town.Dances).Count<2;i++) Advance(.05f);
+                    if(town.Workers.FindAll(town.Dances).Count!=2) throw new Exception("Dancers");
+                    Advance(.5f);
+                    UpdateMusic(.5f,true,true);
+                    if(!tableSong || !tableSong.clip) throw new Exception("Dance music");
+                    Shot("Dance");
+                    break;
+                case 10:
+                    Advance(.8f);
+                    Shot("Turn");
+                    break;
+                case 11:
+                    ExecuteMap(MapCommand.Role,0);
+                    if(!Personal) throw new Exception("Guide to celebration");
+                    Open(Panel.Mayor);
+                    GuestAction("Gathering");
+                    GuestAction("Walk to the square");
+                    for(int i=0;i<800 && town.HasTarget;i++) Advance(.05f);
+                    if(!town.AtSquare) throw new Exception("Join celebration");
+                    Shot("Attend");
+                    break;
+                case 12:
+                    CheckBuild();
+                    if(!town.Gathering || town.Direction!=Pathway.None) throw new Exception("Wait on choice");
+                    Advance(Town.DaySeconds);
+                    if(town.Gathering) throw new Exception("Clear gathering");
+                    Shot("After");
+                    break;
+                case 13:
+                    Open(Panel.Mayor);
+                    GuestAction("Gathering");
+                    GuestAction("Trade · 3 village coins");
+                    Shot("Chosen");
+                    break;
+                case 14:
+                    CheckBuild();
+                    if(town.Direction!=Pathway.Trade || town.ChooseDirection(Pathway.Craft))
+                        throw new Exception("Keep village direction");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRequests(int step)
         {
             bool roof=step<=5;

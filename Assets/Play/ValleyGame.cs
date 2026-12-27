@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
-        enum Panel { Map, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -232,7 +232,7 @@ namespace Hills
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Food) { Open(foodOrigin); return; }
-            if(panel is Panel.Requests or Panel.Restorations) { Open(Panel.Mayor); return; }
+            if(panel is Panel.Gathering or Panel.Requests or Panel.Restorations) { Open(Panel.Mayor); return; }
             if(panel==Panel.StaveHall) { Open(Panel.Projects); page=projectPage; return; }
             if(panel==Panel.Supplies) { Open(Panel.Projects); page=projectPage; return; }
             if(panel==Panel.Projects) { Open(projectPlan.HasValue ? Panel.Map : Panel.Overview); return; }
@@ -545,6 +545,7 @@ namespace Hills
             stickInput=Vector2.zero;
             bool arriving=town.SettlersComing;
             bool casting=town.PersonalCast && !town.HelpingVillage && !town.Independent;
+            bool feast=town.Gathering;
             bool fight=town.FightingFish;
             int fish=town.PersonalFish;
             int broken=town.BrokenBoulders.Count;
@@ -559,6 +560,8 @@ namespace Hills
                 return;
             }
             PresentChanges(changes,input);
+            if(!feast && town.Gathering)
+                Notice("Ten neighbours · Mayor → Gathering");
             if(town.MarketOpen && heardMarket!=town.Day)
             {
                 heardMarket=town.Day;

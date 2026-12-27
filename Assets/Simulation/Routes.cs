@@ -21,7 +21,8 @@ namespace Hills
 
         public int ScoutRange(Worker w) =>
             Controlled<0 || Workers[Controlled]!=w ? 7 :
-            w.Adventurer && HasCompass ? 12 : w.Gear==Gear.Lantern ? 10 : 7;
+            (w.Adventurer && HasCompass ? 12 : w.Gear==Gear.Lantern ? 10 : 7) +
+            (w.Adventurer && Direction==Pathway.Exploration ? 3 : 0);
 
         void Reveal(int x,int z,int range)
         {
