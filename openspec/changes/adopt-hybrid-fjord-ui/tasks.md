@@ -51,5 +51,5 @@ Unity 6000.3.31f1 ProofMac passed dialogs at 390×844, 844×390 and 1280×720, i
 Regenerated with node Tools/satin-menu.cjs --controls. Unity 6000.3.31f1 ProofMac dialogs passed at 390×844, 844×390 and 1280×720. Inspected both Settings views at each size for the heading, version, gap, action colours and safe edges. Phone-sized scenarios and dock passed. The stick stayed anchored through drag and release before and after founding. No physical touch or WebGL run.
 
 ## Quiet in-play outlines
-- [ ] 22. Generate and scope the faint-edge button face to in-play action groups.
+- [ ] 22. Generate and scope the faint-edge button face to Settings actions including Scenarios.
 - [ ] 23. Compare the three priorities and check the whole panel at phone and desktop sizes.

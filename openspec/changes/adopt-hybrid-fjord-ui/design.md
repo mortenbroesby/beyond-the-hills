@@ -40,4 +40,4 @@ Use the shared Settings and Scenarios control generator for a one-pixel brass fr
 
 Set SETTINGS in smaller capitals above the version. Retain the current Scenarios heading.
 
-Generate a second midnight plate with a subdued blue edge for the in-play Settings action area. Use the existing tertiary tint for rotation and exit. Leave the primary action, footer, close button, switch tracks, title menus, labels and focus indicator unchanged. Preserve camera and save behaviour (04, 27).
+Generate a second midnight plate with a subdued blue edge for the in-play Settings action area. Use the existing tertiary tint for rotation and exit. Include the Scenarios entry in the same Settings action area. Leave the primary action, footer, close button, switch tracks, scenario picker, labels and focus indicator unchanged. Preserve camera and save behaviour (04, 27).

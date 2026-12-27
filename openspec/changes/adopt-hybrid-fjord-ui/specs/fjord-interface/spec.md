@@ -91,3 +91,7 @@ Settings SHALL use the opening menu’s midnight and brass finishes while retain
 - **WHEN** a player opens Settings in play
 - **THEN** save and restore use a faint blue edge and rotation and exit have a still quieter edge when present
 - **AND** Resume stays gold, labels retain their contrast and keyboard focus remains distinct
+
+#### Scenario: Quiet Scenarios entry
+- **WHEN** Settings opens from the title
+- **THEN** Scenarios has the faint tertiary edge while About and Back keep their existing outlines
