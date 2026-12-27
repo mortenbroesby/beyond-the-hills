@@ -82,6 +82,7 @@ namespace Hills
                 if(t>=1.15f)
                 {
                     f.Root.name="Stump";
+                    foreach(var chip in f.Chips) chip.gameObject.SetActive(false);
                     f.Crown.gameObject.SetActive(false);
                     f.Stump.localScale=new Vector3(.3f,1,1)*SmoothStep(1,0,InverseLerp(6,7,t));
                     continue;

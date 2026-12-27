@@ -620,6 +620,34 @@ namespace Hills
 
         ProofAction CheckVillageTrades()
         {
+            if(scenario=="grove" && frame>=518)
+            {
+                if(frame==518)
+                {
+                    // Space specimens in the comparison view after verifying their real planting.
+                    town.Trees.Clear();
+                    int i=0;
+                    foreach(var kind in new[]{WoodOrder.Birch,WoodOrder.Fir,WoodOrder.Pine,WoodOrder.Oak})
+                    {
+                        int coord=Town.Fine(-9+2*i++);
+                        town.Trees.Add(new Plot { GX=coord,GZ=coord,Kind=PlotKind.Sapling,
+                            Species=kind,Cultivated=true,Ripe=true,Growth=1 });
+                    }
+                    world.Refresh(8);
+                    FrameWorkshop(-6,-6,narrow ? 7 : 4);
+                    Shot("CrownComparison");
+                }
+                else
+                {
+                    reduced=false;
+                    town.Trees.RemoveAt(2);
+                    world.Refresh(1.4f);
+                    if(!world.transform.Find("Stump")) throw new Exception("Stump missing after fall");
+                    FrameWorkshop(-5,-5,narrow ? 4 : 2);
+                    Shot("Stump");
+                }
+                return ProofAction.Hold;
+            }
             switch(frame)
             {
                 case 510:
@@ -682,10 +710,10 @@ namespace Hills
                     if(!town.Place(Kind.Forester,-5,0)) throw new Exception("Lodge");
                     Advance(30);
                     SelectSite(1,true);
-                    PressOrder(MapCommand.Birch);
+                    PressOrder(MapCommand.PlantTrees);
                     PaintLine(new Vector2Int(-6,-4),new Vector2Int(-4,-4));
                     PaintLine(new Vector2Int(-6,-3),new Vector2Int(-4,-3));
-                    if(painted.Count<3 || town.Sites[1].GroveSet) throw new Exception("Grove preview");
+                    if(painted.Count<4 || world.PlannedTrees!=painted.Count || town.Sites[1].GroveSet) throw new Exception("Grove preview");
                     world.Focus(-5,-2);
                     world.Size=zoom=narrow?8:6;
                     toast="";
@@ -693,6 +721,7 @@ namespace Hills
                     return ProofAction.Hold;
                 case 516:
                     ConfirmTool();
+                    if(world.PlannedTrees!=0) throw new Exception("Stale tree preview");
                     var cells=town.Sites[1].Grove.ToArray();
                     int slot=0;
                     foreach(var species in new[]{WoodOrder.Fir,WoodOrder.Pine,WoodOrder.Oak})

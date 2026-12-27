@@ -83,20 +83,50 @@ namespace Hills
                     (woodBrush==WoodOrder.Unprotect && p.Order==WoodOrder.Protect))
                     cells.Add((p.X,p.Z));
             world.ShowSquares(cells,true,false,painted.Count);
-            if(lodge) world.FarmRange(workplace);
+            if(lodge)
+            {
+                world.FarmRange(workplace);
+                world.PreviewTrees(cells,woodBrush);
+            }
         }
 
         void WoodlandControls(float x,float y)
         {
             bool lodge=town.Sites[site].Kind==Kind.Forester;
             bool ready=painted.Count>0 || allCuts;
-            PanelSurface(new Rect(x,y-114,370,170));
+            PanelSurface(new Rect(x,y-158,370,214));
+            if(!lodge)
+            {
+                var wood=town.TimberOutlook();
+                Label(x,y-157,370,22,$"Logs · {wood.Hall} stored · {wood.Rack} on racks · {wood.Used} used today",15,true,Gold);
+                string next=wood.Next>0 ? $" · Next in {wood.Next}s" : "";
+                Label(x,y-135,370,22,$"{wood.Ready} ready to cut · {wood.Growing} growing"+next,15);
+            }
             void Choice(int i,int n,WoodOrder order,string title,bool all=false)
             {
                 float width=360f/n;
                 bool selected=woodBrush==order && allCuts==all;
                 bool enabled=selected || (painted.Count==0 && (!all || town.LimitCutting));
-                if(Button(x+7+i*width,y-109,width-4,title,selected,enabled,15) && !selected) BeginWood(order,all);
+                float left=x+7+i*width;
+                if(!lodge)
+                {
+                    if(Button(left,y-109,width-4,title,selected,enabled,15) && !selected) BeginWood(order,all);
+                    return;
+                }
+                var card=new Rect(left,y-150,width-4,83);
+                bool clicked=enabled && ActionAt(card,title);
+                bool hot=enabled && card.Contains(pointer);
+                Color tint=selected ? Ink : !enabled ? new Color32(149,161,171,255) : hot ? Gold : Cream;
+                Outline(card,selected ? Gold : Ink,selected || hot ? Gold : Line,12);
+                if(order==WoodOrder.Release)
+                    Label(left,y-146,width-4,47,"−",34,true,tint);
+                else
+                {
+                    var icon=world.TreeProfile(order);
+                    Sprite(new Rect(card.center.x-25,y-147,50,50),icon,new Rect(0,0,icon.width,icon.height),tint);
+                }
+                Label(left,y-96,width-4,26,title,15,true,tint);
+                if(clicked && !selected) BeginWood(order);
             }
             if(lodge)
             {
@@ -119,7 +149,7 @@ namespace Hills
                 WoodOrder.Protect=>"Keep these trees standing",
                 WoodOrder.Unprotect=>"Remove protection here",
                 WoodOrder.Release=>"Stop planting · Keep existing trees",
-                _=>$"{woodBrush} · {woodBrush.GrowthTicks()/20f:0.#}s · {woodBrush.Yield()} "+(woodBrush.Yield()==1 ? "log" : "logs")
+                _=>$"{woodBrush} · {SimulationClock.NormalSeconds(woodBrush.GrowthTicks())}s at 1× · {woodBrush.Yield()} "+(woodBrush.Yield()==1 ? "log" : "logs")
             };
             Label(x,y-62,370,28,text,16,true,Gold);
             string hint=allCuts ? "Protected trees stay safe" : panField ? "Drag to move · Pinch to zoom" :
