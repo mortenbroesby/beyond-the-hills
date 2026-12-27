@@ -6,7 +6,7 @@ namespace Hills
     {
         // Keep music voices outside the world so a restore never restarts the tune.
         const float FadeSeconds=2.5f;
-        readonly string[] pieces={"Rowan","Loom","Tide","Embers"};
+        readonly string[] pieces={"Rowan","Loom","Tide","Embers","Snowmelt","Footbridge","Cloudberries"};
         readonly System.Random shuffle=new System.Random();
         int remaining;
         AudioSource tune, outgoing, dangerTheme;
