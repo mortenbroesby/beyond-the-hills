@@ -36,8 +36,8 @@ async function exercise(browser) {
     await page.route('**/Web.data*',async route=>{await gate;await route.continue()},{times:1})
     await page.goto(base,{waitUntil:'domcontentloaded'})
     await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('Dusk.jpg')))
-    await page.locator('.wordmark img').evaluate(img=>img.decode())
-    assert.deepEqual(sheets,['LanternTitle'])
+    assert.equal(await page.locator('output img, output .wordmark').count(),0)
+    assert.deepEqual(sheets,[])
     assert.equal(bundles,0)
     assert.equal(await page.locator('output nav').count(),0)
     assert(await page.locator('canvas').evaluate(c=>c.inert))
@@ -54,7 +54,7 @@ async function exercise(browser) {
     }
     release()
     await page.locator('output').waitFor({state:'detached'})
-    await page.waitForTimeout(1200)
+    await page.waitForTimeout(4200) // Allow the one-time daylight sequence to finish.
     assert(await page.locator('canvas').evaluate(c=>c.valleyReady && !c.inert))
     await shot('title-'+name)
     assert(!sheets.includes('Grass'))

@@ -37,7 +37,7 @@ async function check(){
       for(let i=0;i<180 && await read("!!document.querySelector('output')");i++)
         await page.waitForTimeout(500)
       assert.equal(await read("!!document.querySelector('output')"),false)
-      await page.waitForTimeout(1200)
+      await page.waitForTimeout(4200) // Allow the one-time daylight sequence to finish.
       assert.equal(await read('navigator.userActivation.hasBeenActive'),false)
       assert.equal(await read('scores.length'),0)
       assert(await read("contexts.some(c=>c.state==='suspended')"))

@@ -65,7 +65,7 @@ namespace Hills
 
         void Landing()
         {
-            // Match the loader in screen space while keeping clear of the safe top edge.
+            // Keep the illustration below the safe top edge.
             lanternTitle??=Illustration("LanternTitle",t=>lanternTitle=t);
             float sky=fullScreen.height;
             bool portrait=Screen.height>=Screen.width;
@@ -74,8 +74,15 @@ namespace Hills
             var mark=new Rect((W-titleWidth)/2,titleTop,titleWidth,titleWidth*388/640);
             var shadow=mark;
             shadow.y+=titleWidth*.009f;
-            if(lanternTitle) Sprite(shadow,lanternTitle,new Rect(0,0,lanternTitle.width,lanternTitle.height),Walnut);
-            Picture(mark,lanternTitle);
+            if(lanternTitle)
+            {
+                float alpha=SmoothStep(0,1,(daylight-LandscapeHold)/LogoFade);
+                var region=new Rect(0,0,lanternTitle.width,lanternTitle.height);
+                var shade=Walnut;
+                shade.a=alpha;
+                Sprite(shadow,lanternTitle,region,shade);
+                Sprite(mark,lanternTitle,region,new Color(1,1,1,alpha));
+            }
 
             // Leave the lit windows in the middle of the painting clear.
             float centre=narrow ? W/2 : Max(166,W*.19f);
@@ -94,9 +101,9 @@ namespace Hills
             Label(centre-166,top,332,48,caption,15,true,Cream);
 
             // The first daylight view has no invisible menu hit targets.
-            if(daylight<=DaylightHold) return;
+            if(daylight<=ButtonsAt) return;
             BeginArrival(titleArt);
-            titleArt.style.opacity=Mathf.SmoothStep(0,1,(daylight-DaylightHold)/DaylightFade);
+            titleArt.style.opacity=Mathf.SmoothStep(0,1,(daylight-ButtonsAt)/ButtonFade);
             bool Entry(float dy,string text,bool primary=false) =>
                 LandingButton(new Rect(centre-108,y+dy-(primary?20:0),216,primary?68:48),text,primary);
             string start=trial switch {

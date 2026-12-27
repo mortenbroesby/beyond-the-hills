@@ -243,7 +243,9 @@ namespace Hills
         VisualElement titleArt,panelArt;
         int backgroundCount;
         float daylight;
-        const float DaylightHold=.4f, DaylightFade=.6f;
+        const float LandscapeHold=1f, LogoFade=.8f;
+        const float ButtonsAt=LandscapeHold+LogoFade+1.2f, ButtonFade=.6f;
+        const float MenuSettled=ButtonsAt+ButtonFade;
 
         // Only the final group of artwork moves. Actions stay in the fixed hit layer.
         void BeginArrival(VisualElement layer)
@@ -275,7 +277,7 @@ namespace Hills
 
         void RefreshScreen()
         {
-            if(panel!=Panel.Title || reduced) daylight=DaylightHold+DaylightFade;
+            if(panel!=Panel.Title || reduced) daylight=MenuSettled;
             LayoutHud();
             if(dialogRoot==null) CreateDialogSurface();
             pointer=HudPoint(Input.mousePosition);

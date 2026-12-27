@@ -809,6 +809,14 @@ namespace Hills
 
         ProofAction CheckInterfaceMotion(int step)
         {
+            // Check the rendered alpha channel. Toolkit can retain a nearly identical tint.
+            byte LogoAlpha()
+            {
+                var mark=artLayer.Query<UnityEngine.UIElements.Image>().ToList()
+                    .FindLast(image=>image.image==lanternTitle);
+                if(mark==null) throw new Exception("Missing lantern illustration");
+                return ((Color32)mark.tintColor).a;
+            }
             if(step<=3 && Environment.GetEnvironmentVariable("VALLEY_MENU_FRAMES")=="1")
                 Shot($"Fade{Mathf.RoundToInt(daylight*1000):D4}");
             switch(step)
@@ -821,16 +829,26 @@ namespace Hills
                     if(hitLayer.Q<ScreenAction>("Play")!=null) throw new Exception("Hidden Play target");
                     if(!artLayer.Query<UnityEngine.UIElements.Label>().ToList().Exists(label=>label.text.Contains(VersionLabel)))
                         throw new Exception("Missing version before menu reveal");
+                    if(LogoAlpha()!=0) throw new Exception("Premature lantern title");
                     Shot("Daylight");
                     break;
                 case 2:
-                    if(daylight<.68f) { frame--; break; }
+                    RefreshScreen();
+                    if(daylight<=3)
+                    {
+                        if(hitLayer.Q<ScreenAction>("Play")!=null) throw new Exception("Early menu action");
+                        byte alpha=LogoAlpha();
+                        if(daylight<=1 && alpha!=0 || daylight>=1.8f && alpha!=255 ||
+                            daylight>1.3f && daylight<1.5f && (alpha<75 || alpha>180))
+                            throw new Exception($"Daylight title at {daylight}s had alpha {alpha}");
+                    }
+                    if(daylight<3.3f) { frame--; break; }
                     if(titleArt.style.opacity.value<=0 || titleArt.style.opacity.value>=1)
                         throw new Exception("Missing menu fade");
                     Shot("Fading");
                     break;
                 case 3:
-                    if(daylight<1) { frame--; break; }
+                    if(daylight<3.6f) { frame--; break; }
                     Shot("Menu");
                     break;
                 case 4:
@@ -838,13 +856,13 @@ namespace Hills
                     daylight=0;
                     reduced=true;
                     RefreshScreen();
-                    if(titleArt.style.opacity.value!=1 || hitLayer.Q<ScreenAction>("Play")==null)
+                    if(LogoAlpha()!=255 || titleArt.style.opacity.value!=1 || hitLayer.Q<ScreenAction>("Play")==null)
                         throw new Exception("Reduced menu");
                     reduced=false;
-                    daylight=.65f;
+                    daylight=3.25f;
                     GuestAction("Play");
                     GuestAction("Back");
-                    if(titleArt.style.opacity.value!=1) throw new Exception("Replayed daylight");
+                    if(LogoAlpha()!=255 || titleArt.style.opacity.value!=1) throw new Exception("Replayed daylight");
                     GuestAction("Play");
                     if(panel!=Panel.Journey) throw new Exception("Rapid Play and Back");
                     break;
