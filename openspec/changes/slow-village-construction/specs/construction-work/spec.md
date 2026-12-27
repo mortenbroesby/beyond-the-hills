@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Preserve construction transitions
-Local building work SHALL use four labour units for a turf cottage, five for a family cottage, one for the founding hall and two per plank for other sites while preserving material and training rules independently of workshop production.
+Local building work SHALL use four labour units for a turf cottage, five for a family cottage or sawmill, one for the founding hall and two per plank for other sites while preserving material and training rules independently of workshop production.
 
 #### Scenario: Delivery before the last material
 - **WHEN** a carrier arrives with a load and a material is still missing
