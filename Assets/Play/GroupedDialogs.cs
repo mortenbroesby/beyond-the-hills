@@ -172,6 +172,8 @@ namespace Hills
         void ReturnAction(VisualElement parent,string text,bool primary=true,int size=17) =>
             DialogAction(parent,text,Back,primary,size);
 
+        const int SettingsActionGap=8;
+
         void BuildDialog()
         {
             bool settings=SettingsPage;
@@ -183,8 +185,8 @@ namespace Hills
             if(settings && !playing) height=scenarios ? (CompactChoices ? 326 : 408) : columns ? 274 : 440;
             if(room) height=396;
             if(settings) height+=52;
-            const int rotationGap=8;
-            if(settings && cameraSettings) height+=54+rotationGap;
+            if(settings && cameraSettings) height+=54;
+            if(panel==Panel.Settings && (!playing || cameraSettings)) height+=SettingsActionGap;
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+(settings && !playing ? 18 : 70)));
             dialogSettings.scale=unit;
@@ -219,7 +221,7 @@ namespace Hills
             }
             else Caption(close,"×",24);
             if(settings && scenarios) ScenarioContent(body);
-            else if(settings) SettingsContent(body,columns,rotationGap);
+            else if(settings) SettingsContent(body,columns);
             else ConfirmationContent(body);
         }
 
@@ -275,7 +277,7 @@ namespace Hills
             ReturnAction(Part(body,"footer"),"Back to settings");
         }
 
-        void SettingsContent(VisualElement body,bool columns,int rotationGap)
+        void SettingsContent(VisualElement body,bool columns)
         {
             var layout=Part(body,columns?"columns":"stack");
             layout.AddToClassList("settings-actions");
@@ -293,7 +295,7 @@ namespace Hills
             if(cameraSettings)
             {
                 var turns=Part(options,"pair");
-                turns.style.marginTop=rotationGap;
+                turns.style.marginTop=SettingsActionGap;
                 DialogAction(turns,"Rotate left",()=>RotateFromSettings(-1),size:16).AddToClassList("tertiary");
                 DialogAction(turns,"Rotate right",()=>RotateFromSettings(1),size:16).AddToClassList("tertiary");
             }
@@ -314,7 +316,12 @@ namespace Hills
                 DialogAction(saves,temporary ? "Exit trial" : "Save and return to title",ReturnToTitle).AddToClassList("tertiary");
                 if(town.StressTest) DialogAction(saves,"Restart 32-resident test",()=>ConfirmFrom(Panel.StartOver)).AddToClassList("tertiary");
             }
-            if(!playing) DialogAction(audio,"Scenarios",()=>Open(Panel.Scenarios)).AddToClassList("tertiary");
+            if(!playing)
+            {
+                var scenarios=DialogAction(audio,"Scenarios",()=>Open(Panel.Scenarios));
+                scenarios.style.marginTop=SettingsActionGap;
+                scenarios.AddToClassList("tertiary");
+            }
             var footer=Part(body,"footer");
             DialogAction(footer,"About & roadmap",OpenRoadmap,size:narrow?15:17);
             ReturnAction(footer,playing?"Resume valley":"Back",size:playing ? 17 : 20);
