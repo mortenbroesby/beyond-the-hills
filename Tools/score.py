@@ -208,6 +208,18 @@ def chime(f, seconds):
                )*(1-np.exp(-250*t))*np.minimum(1,(seconds-t)/.16)
 
 
+def felt(f, duration):
+    # A softly struck pair of strings. Slight detuning gives the tail a slow shimmer.
+    t = times(duration)
+    body = np.zeros_like(t)
+    for k, weight in enumerate((1, .41, .18, .085, .042, .027, .012), 1):
+        phase = 2*pi*t*f*k*np.sqrt(1+.00014*k*k)
+        strings = .55*np.sin(phase)+.45*np.sin(phase*1.00093)
+        body += weight*strings*np.exp(-t*(.47+.001*f+.18*(k-1)))
+    hammer = .024*noise(len(t), 250, 2600)*np.exp(-45*t)
+    return (body+hammer)*(1-np.exp(-170*t))*np.minimum(1,(duration-t)/.4)
+
+
 def suite(name, pulse, harmony, lines):
     # A bar is one word. Dashes sustain the previous note, dots leave space.
     notes = dict(zip('abcdefghijklm', [55,57,59,61,62,64,66,67,69,71,73,74,76]))
@@ -242,6 +254,33 @@ def suite(name, pulse, harmony, lines):
             if bar%2==0:
                 voice(start+5*pulse,chord[3]+12,2.7,.12,.43,chime)
             lead = chime if bar<4 or bar>=20 else wind_note
+        elif name=='Snowmelt':
+            # Leave every fourth bass attack out so the piano can ring alone.
+            if bar%4!=3:
+                voice(start,chord[0]+12,4.6,.38*arc,-.26,felt)
+                voice(start+.11,chord[1]+12,4.2,.19*arc,-.08,felt)
+            if 5<=bar<13:
+                voice(start,chord[0],pulse*7.8,.075,.22,bow)
+            if bar%4==2:
+                voice(start+4*pulse,chord[4]+12,2.4,.085,.38,chime)
+            lead = felt
+        elif name=='Footbridge':
+            # A quiet six-beat walk, with the answering line crossing the stereo field.
+            for j,n in enumerate((0,2,1,3)):
+                if bar%4==3 and j>0:
+                    break
+                voice(start+j*pulse,chord[n],2.65,.43 if j==0 else .19,-.33)
+            if 6<=bar<18:
+                voice(start+.055,chord[1],5*pulse,.085,.05,bow)
+            lead = wind_note if 8<=bar<16 else felt
+        elif name=='Cloudberries':
+            voice(start,chord[0],pulse*7.65,.105*arc,-.16,bow)
+            if bar%4!=3:
+                voice(start+.13,chord[2],4.6,.26,.24,felt)
+                voice(start+3*pulse,chord[3],3.8,.18,-.34,felt)
+            if bar%2==0:
+                voice(start+5*pulse,chord[4]+12,2.2,.094,.41,chime)
+            lead = pluck if 4<=bar<12 else chime
         elif name=='Loom':
             voice(start,chord[0],1.6,.7,-.12)
             for beat in (2,4):
@@ -275,9 +314,11 @@ def suite(name, pulse, harmony, lines):
             while beat+span<beats and phrase[beat+span]=='-':
                 span += 1
             length = pulse*span
-            if lead in (pluck,chime):
+            if lead==felt:
+                length = max(length+1.6,3.8)
+            elif lead in (pluck,chime):
                 length = max(length+1.1,1.8)
-            gain = .52 if lead==pluck else .26 if lead==chime else .22
+            gain = .34 if lead==felt else .52 if lead==pluck else .26 if lead==chime else .22
             voice(start+beat*pulse,notes[note],length,gain*arc,.17,lead)
     return room(track)
 
@@ -313,8 +354,30 @@ def new_music():
     """),-22)
 
 
+def quiet_music():
+    global rng
+    rng = np.random.default_rng(41372)
+    # Snowmelt. A falling piano figure opens into a higher, more spacious reply.
+    render('Snowmelt',suite('Snowmelt',.52,'GBEDSGFA' 'EBGDFSGD', """
+        ..j-h-e- g---..c- .f-h---- ..g-e--- i---f-e- ..c-h-j- i-g----- f---....
+        .h-j--m- l---..i- j--h-e-- ..g-i--- m---k-i- .f-e---- c--e-h-- g-e-....
+    """),-22)
+    # Across the Footbridge. A plucked walking rhythm, then a short whistle solo.
+    render('Footbridge',suite('Footbridge',.43,'DEGBGAFS' 'BGEDGESA' 'DFGBESGD', """
+        ..g-i- h-f--- e--c-h g---.. j-h-e- f-i--- .g-f-d e---..
+        g--j-i h---e- f-h-j- i---.. l-j-h- j--h-f i-f-e- d---..
+        .e-g-i k-i--- j--h-e g---.. c-e-h- i--f-e c-h-e- e---..
+    """),-22)
+    # Cloudberry Hill. The wooden bars trade a call with fingered strings.
+    render('Cloudberries',suite('Cloudberries',.49,'EGDBFSGD' 'BAGEDSGD', """
+        ..f---h- j---..e- .g-i--l- j---.... g---i-k- ..i-f-e- h--j-h-e g-----..
+        .c-g--j- i--f-d-- e-h---j- h---..f- l-i-g--- f---e--- ..h-e-c- e---....
+    """),-22)
+
+
 if __name__ == '__main__':
     render('Rowan',song(),-22)
     render('Birches',woodland(),-34)
     render('Brook',brook(),-33)
     new_music()
+    quiet_music()
