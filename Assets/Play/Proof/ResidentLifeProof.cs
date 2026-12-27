@@ -1358,10 +1358,10 @@ namespace Hills
                     if(town.SquareOpen || town.SparePlanks!=1) throw new Exception("Square cancellation");
                 }
                 SquareMode();
-                world.Focus(3,1);
+                world.Focus(0,3);
                 world.Size=zoom=narrow ? 4.8f : 3.25f;
-                Pick(world.View.WorldToScreenPoint(world.Ground(3,1)));
-                if(!town.CanBuildSquare(3,1)) throw new Exception("New village square site");
+                Pick(world.View.WorldToScreenPoint(world.Ground(0,3)));
+                if(!town.CanBuildSquare(0,3)) throw new Exception("New village square site");
                 if(step==2) Shot("SquarePlan");
                 else ConfirmTool();
             }
@@ -1369,15 +1369,44 @@ namespace Hills
             {
                 if(!town.SquareOpen || town.SparePlanks!=0 || !Save()) throw new Exception("Square checkpoint");
                 StartValley(saved);
-                world.Focus(3,1);
+                world.Focus(0,3);
                 world.Size=zoom=narrow ? 4 : 2.3f;
                 toast="";
                 Shot("SquareDay");
             }
             if(step==5)
             {
-                Pick(world.View.WorldToScreenPoint(world.Ground(3,1)));
+                Pick(world.View.WorldToScreenPoint(world.Ground(0,3)));
                 if(panel!=Panel.Square) throw new Exception("Select restored square");
+            }
+            if(step==6)
+            {
+                Map();
+                town.SetStock(Good.Plank,5);
+                Open(Panel.Construct);
+                buildGroup=Array.FindIndex(BuildFamilies,f=>f.name=="Village");
+                var area=new Rect(0,0,narrow?320:602,BuildHeight);
+                var point=BuildCard(1,area.width).center;
+                BuildInput(area,new ListGesture {type=GestureType.MouseDown,mousePosition=point});
+                BuildInput(area,new ListGesture {type=GestureType.MouseUp,mousePosition=point});
+                if(tool!=Tool.Bonfire) throw new Exception("Choose bonfire");
+                world.Focus(-5,5);
+                Pick(world.View.WorldToScreenPoint(world.Ground(-5,5)));
+                Shot("BonfirePlan");
+            }
+            if(step==7)
+            {
+                ConfirmTool();
+                if(!town.BonfireOpen || town.SparePlanks!=0 || !Save()) throw new Exception("Bonfire checkpoint");
+                StartValley(saved);
+                world.Focus(-5,5);
+                toast="";
+            }
+            if(step==8)
+            {
+                if(!town.ValidSquare() || !town.BonfireOpen || world.transform.Find("Square/Common hearth"))
+                    throw new Exception("Separate public spaces");
+                Shot("BonfireDay");
             }
             return ProofAction.Hold;
         }
@@ -1404,9 +1433,9 @@ namespace Hills
             Pick(world.View.WorldToScreenPoint(world.Ground(0,0)));
             ConfirmTool();
             if(town.SquareOpen || town.Available(Good.Plank)!=planks) throw new Exception("Blocked square");
-            Pick(world.View.WorldToScreenPoint(world.Ground(3,1)));
+            Pick(world.View.WorldToScreenPoint(world.Ground(0,3)));
             ConfirmTool();
-            if(!town.InSquare(3,1) || town.Available(Good.Plank)!=planks-1) throw new Exception("Place square");
+            if(!town.InSquare(0,3) || town.Available(Good.Plank)!=planks-1) throw new Exception("Place square");
             SelectSite(0,true);
         }
 

@@ -438,11 +438,36 @@ namespace Hills
             return -1;
         }
 
-        bool SquareGround(int x,int z,bool restoring)
+        public bool BonfireOpen;
+        public int BonfireX,BonfireZ;
+
+        bool CrowdsSquare(GridFootprint area) => SquareOpen && WithVerge(Yard(SquareX,SquareZ)).Overlaps(area);
+
+        (int x,int z) HallForecourt()
+        {
+            var hall=Sites[0];
+            return (hall.X+Parcel*(hall.GateX-hall.X),hall.Z+Parcel*(hall.GateZ-hall.Z));
+        }
+
+        public int SquareFacing(int x,int z) => HallReady && HallForecourt()==(x,z) ? Sites[0].Facing : 0;
+
+        bool PublicGround(int x,int z,bool restoring,bool fire=false)
         {
             if(!HallReady || !YardInBounds(x,z) || AcrossRiver(x,z) || NearBridge(x,z) || !LevelYard(x,z)) return false;
             var yard=Yard(x,z);
-            if(Occupied(yard,null,ignoreSquare:restoring)) return false;
+            if(Occupied(yard,null,ignoreSquare:restoring && !fire,ignoreBonfire:restoring && fire)) return false;
+            if(fire)
+            {
+                if(CrowdsSquare(yard)) return false;
+            }
+            else
+            {
+                var margin=WithVerge(yard);
+                if(FieldIn(margin) || margin.Overlaps(Yard(PostX,PostZ)) ||
+                    BonfireOpen && margin.Overlaps(Yard(BonfireX,BonfireZ))) return false;
+                for(int i=HallForecourt()==(x,z) ? 1 : 0;i<SolidCount;i++)
+                    if(margin.Overlaps(SolidArea(i,true))) return false;
+            }
             foreach(var place in Places)
                 if(yard.Overlaps(StepArea(place.X,place.Z))) return false;
             for(int j=z-1;j<=z+1;j++)
@@ -451,7 +476,19 @@ namespace Hills
             return TravelTime(HomeX,HomeZ,x,z)>=0;
         }
 
-        public bool CanBuildSquare(int x,int z) => !SquareOpen && SparePlanks>0 && SquareGround(x,z,false);
+        public bool CanBuildSquare(int x,int z) => !SquareOpen && SparePlanks>0 && PublicGround(x,z,false);
+        public bool CanBuildBonfire(int x,int z) => !BonfireOpen && SparePlanks>0 && PublicGround(x,z,false,true);
+
+        public bool BuildBonfire(int x,int z)
+        {
+            if(!CanBuildBonfire(x,z) || !Take(Good.Plank,1)) return false;
+            Today.Consume(Good.Plank);
+            BonfireX=x;
+            BonfireZ=z;
+            BonfireOpen=true;
+            MapRevision++;
+            return true;
+        }
 
         public bool BuildSquare(int x,int z)
         {
@@ -569,7 +606,8 @@ namespace Hills
 
         public bool ValidSquare()
         {
-            if(SquareOpen ? !SquareGround(SquareX,SquareZ,true) : SquareX!=0 || SquareZ!=0) return false;
+            if(BonfireOpen ? !PublicGround(BonfireX,BonfireZ,true,true) : BonfireX!=0 || BonfireZ!=0) return false;
+            if(SquareOpen ? !PublicGround(SquareX,SquareZ,true) : SquareX!=0 || SquareZ!=0) return false;
             if(WaitingFace!=-1 && (!SquareOpen || !InRoster(WaitingFace))) return false;
             long claimed=VisitorWaiting ? 1L<<WaitingFace : 0;
             if(!ValidPair()) return false;
@@ -583,7 +621,7 @@ namespace Hills
                     (w.Face>=Worker.AstridFace && !SquareOpen))) return false;
                 if((claimed & (1L<<w.Face))!=0) return false;
                 claimed |= 1L<<w.Face;
-                if(w.Task==Work.Square && (!SquareOpen || w.Adventurer || w.Cargo!=Good.None ||
+                if(w.Task is Work.Square or Work.Bonfire && ((w.Task==Work.Square ? !SquareOpen : !BonfireOpen) || w.Adventurer || w.Cargo!=Good.None ||
                     w.SiteIndex!=-1 || w.Timer<1 || w.Timer>FullRest || ++guests>2)) return false;
             }
             return true;
@@ -748,7 +786,7 @@ namespace Hills
             StartInnVisit(scheduler);
             const int interval = 12*20, margin = 20*20;
             if(NeighboursOpen && DayTick%(DaySeconds*20/24)==0 && StartNeighbourWalk(scheduler)) return;
-            if (DayTick < margin || DayTick >= SupperTick-ShortRest || DayTick%interval != 0 || (!SquareOpen && Sites.Count<2)) return;
+            if (DayTick < margin || DayTick >= SupperTick-ShortRest || DayTick%interval != 0 || (!SquareOpen && !BonfireOpen && Sites.Count<2)) return;
             bool AvailableForVisit(Worker w) => NeighboursOpen ? FreeForWalk(w,scheduler) : scheduler.Available(w);
             int turn = DayTick/interval + Day*3;
             int idle = 0, visiting = 0;
@@ -756,33 +794,36 @@ namespace Hills
             for (int i=0; i<Workers.Count; i++)
             {
                 Worker w = Workers[(i+turn)%Workers.Count];
-                if (w.Task==Work.Visit || w.Task==Work.StrollHome || w.Task==Work.Square) visiting++;
+                if (w.Task==Work.Visit || w.Task==Work.StrollHome || w.Task is Work.Square or Work.Bonfire) visiting++;
                 if (!AvailableForVisit(w)) continue;
                 idle++;
                 if (guest==null) guest=w;
             }
             // Leave enough time for both walks and a complete visit before supper.
-            bool TimeForSquare()
+            bool TimeForVisit(int x,int z)
             {
-                int walk=Route(Cell(HomeX,HomeZ),Cell(SquareX,SquareZ),null);
+                int walk=Route(Cell(HomeX,HomeZ),Cell(x,z),null);
                 return walk>=0 && DayTick+FullRest+2*walk<SupperTick;
             }
             // First break at 24 seconds, before the first house visit can occupy the pair.
             bool celebrate=OpenMeadow && FoundedVillage && GatheringDay==0 && Villagers>=10;
-            if(SquareOpen && idle>=4 && visiting==0 && (celebrate || DayTick%(4*interval)==2*interval) &&
-                TimeForSquare())
+            // A cottage visit may overlap dusk. Keep a single pair on public outings.
+            bool fireside=BonfireOpen && DayTick==12*interval &&
+                !Workers.Exists(w=>w.Task is Work.Square or Work.Bonfire) && TimeForVisit(BonfireX,BonfireZ);
+            if(idle>=4 && (fireside || visiting==0 && SquareOpen &&
+                (celebrate || DayTick%(4*interval)==2*interval) && TimeForVisit(SquareX,SquareZ)))
             {
-                if(celebrate) GatheringDay=Day;
+                if(celebrate && !fireside) GatheringDay=Day;
                 // Rotate the invitation and walk from the hall to the chosen gathering place.
                 int seats=2;
                 for(int i=0;i<Workers.Count;i++)
                 {
                     var w=Workers[(i+turn)%Workers.Count];
                     if(!AvailableForVisit(w)) continue;
-                    w.Task=Work.Square;
+                    w.Task=fireside ? Work.Bonfire : Work.Square;
                     w.Revision=-1;
                     w.Timer=FullRest;
-                    w.Status="Walking to the square";
+                    w.Status=fireside ? "Walking to the bonfire" : "Walking to the square";
                     if(--seats==0) break;
                 }
                 return;

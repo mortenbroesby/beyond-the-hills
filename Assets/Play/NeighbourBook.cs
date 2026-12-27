@@ -89,7 +89,7 @@ namespace Hills
                 string bond=memory.Times==1 ? "Acquaintances" : memory.Times<4 ? "Friends" : "Close friends";
                 Label(x+77,y+134,270,30,$"{friend.Name} · {bond}",17,true,Gold);
                 Label(x+77,y+164,270,40,(memory.Times==1 ? "First meeting" : $"{memory.Times} days together")+
-                    $"\nDay {memory.LastDay} · {BuildingName(memory.Place)}",15,true,Cream);
+                    $"\nDay {memory.LastDay} · {(memory.ByFire ? "Bonfire" : BuildingName(memory.Place))}",15,true,Cream);
             }
             string home=town.Housemate(w) is string mate ? "Lives with "+mate : null;
             if(spoken) Line(215,51,$"{town.Interest(w)} · {town.VisitHour(w):00}:00   ·   {bookIndex+1} of {town.Adults}\n"+

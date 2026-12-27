@@ -268,7 +268,16 @@ namespace Hills
                 int x=Town.Parent(area.GX),z=Town.Parent(area.GZ);
                 bool approach=(town.Bridges.Contains(z) || town.BridgeBuilder?.PickupZ==z) && Abs(x-town.RiverX(z))<=2;
                 bool framing=town.BuildingStop && Town.InParcel(x,z,town.BuildX,town.BuildZ);
-                bool show=!approach && !framing && (town.Bank(x,z) || !town.Occupied(area));
+                bool bank=town.Bank(x,z);
+                bool show=!approach && !framing && (bank || !town.Occupied(area));
+                if(show && !tree && !bank && town.HallReady)
+                {
+                    // Decorative foliage can overhang the cell where it takes root.
+                    // Keep the village green open and leave room around outlying yards.
+                    int dx=x-town.HallX,dz=z-town.HallZ;
+                    show=dx*dx+dz*dz>81 && !town.Occupied(new GridFootprint(
+                        area.GX-1,area.GZ-1,area.Width+2,area.Height+2));
+                }
                 // The camera looks along (+x,-z). Check the ground behind the
                 // trunk too, so a crown cannot cover a path, yard or garden.
                 if(tree)
@@ -562,6 +571,7 @@ namespace Hills
             bool changes=houses.Count!=town.Sites.Count || shells.Count!=town.Dismantling.Count;
             ShowDismantling();
             ShowSquare(reduced);
+            ShowBonfire();
             ShowMarket(reduced);
             VisibleMotors=0;
             while (houses.Count>town.Sites.Count)

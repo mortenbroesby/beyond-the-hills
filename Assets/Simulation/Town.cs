@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bonfire, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom }
 
     [Serializable]
     public class Recovery
@@ -360,7 +360,7 @@ namespace Hills
             for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
                 for(int i=Parent(yard.GX);i<=Parent(yard.MaxGX);i++)
                     if(!Known(i,j) || RiverStrip(i,j)) return false;
-            if (!LevelYard(x,z,kind,facing) || SiteIn(yard, true,replaceStop) || PoleIn(yard) || MachineIn(yard) || PlotIn(yard)) return false;
+            if (!LevelYard(x,z,kind,facing) || CrowdsSquare(yard) || SiteIn(yard, true,replaceStop) || PoleIn(yard) || MachineIn(yard) || PlotIn(yard)) return false;
             for (int pz = Parent(body.GZ); pz <= Parent(body.MaxGZ); pz++)
                 for (int px = Parent(body.GX); px <= Parent(body.MaxGX); px++)
                     if (Road(px, pz)) return false;
@@ -388,6 +388,7 @@ namespace Hills
             for(int i=SoloCabin ? 0 : 1;i<Sites.Count && !blockedAccess;i++)
                 blockedAccess=!Accessible(Cell(Sites[i].GateX,Sites[i].GateZ));
             if(SquareOpen && !blockedAccess) blockedAccess=!Accessible(Cell(SquareX,SquareZ));
+            if(BonfireOpen && !blockedAccess) blockedAccess=!Accessible(Cell(BonfireX,BonfireZ));
             foreach(var m in Machines)
                 if(!blockedAccess) blockedAccess=!Accessible(Cell(m.X,m.GateZ));
             if(OpenMeadow && !blockedAccess)
@@ -752,11 +753,12 @@ namespace Hills
                 return;
             }
             if (w.Task == Work.Standby || w.Task == Work.Idle || w.Task == Work.Sleeping) return;
-            if(w.Task==Work.Square)
+            if(w.Task is Work.Square or Work.Bonfire)
             {
                 if(DayTick>=SupperTick) { w.GoHome(); return; }
-                if(!Walk(w,SquareX,SquareZ)) return;
-                if(w.Timer==FullRest) w.Status=Gathering ? "Dancing at the first gathering" : VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
+                bool fire=w.Task==Work.Bonfire;
+                if(!Walk(w,fire ? BonfireX : SquareX,fire ? BonfireZ : SquareZ)) return;
+                if(w.Timer==FullRest) w.Status=fire ? "Telling stories by the fire" : Gathering ? "Dancing at the first gathering" : VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
                 if(--w.Timer<=0) w.GoHome();
                 return;
             }

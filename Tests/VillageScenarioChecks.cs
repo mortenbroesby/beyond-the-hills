@@ -32,6 +32,8 @@ static class VillageScenarioChecks
         foreach(int seed in new[]{0,9,17,24519})
         {
             var village=Town.InhabitedVillage(seed,mode);
+            Check(village.CanPlace(Kind.Woodcutter,-5,0) && village.CanPlace(Kind.Cottage,-4,-3) &&
+                village.CanPlace(Kind.Cottage,-7,1),"clear first project choices");
             var frame=village.Sites.Single(s=>!s.Complete);
             Check(frame.Kind==Kind.Cottage && frame.Stage==2 && frame.Planks==1 &&
                 village.Available(Good.Plank)==4,"one frame with staged wood, four planks free");
@@ -52,6 +54,46 @@ static class VillageScenarioChecks
             var solo=Town.NewJourney(seed,mode);
             Check(solo.Villagers==0 && solo.Sites.Count==0 && solo.GuidingHero,"solo remains independent");
         }
+    }
+
+    static void CheckPublicSpaces()
+    {
+        for(int facing=0;facing<4;facing++)
+        {
+            var t=Town.NewVillage(9,Difficulty.Easy);
+            t.Trees.Clear();
+            t.SetStock(Good.Plank,5);
+            t.Sites[0].Facing=facing;
+            int x=t.Sites[0].GateX*3,z=t.Sites[0].GateZ*3;
+            Check(!t.BuildSquare(-x,-z) && !t.BuildSquare(x+z/3,z+x/3) && !t.BuildSquare(3,3) &&
+                t.BuildSquare(x,z),"centred gate only "+facing);
+        }
+        var field=Town.NewVillage(9,Difficulty.Normal);
+        field.Trees.Clear();
+        field.SetStock(Good.Plank,9);
+        Check(field.Place(Kind.Farm,-6,3),"farm before square");
+        field.Sites[1].Complete=true;
+        var edge=new CropSquare(-2,3);
+        Check(field.CanBuildSquare(0,3) && field.MarkField(1,edge) && !field.BuildSquare(0,3) &&
+            field.ClearField(1) && field.BuildSquare(0,3) && !field.MarkField(1,edge) &&
+            field.MarkField(1,new CropSquare(-3,3)),"field clearance in both orders");
+        var separate=Town.NewVillage(9,Difficulty.Normal);
+        separate.Trees.Clear();
+        separate.SetStock(Good.Plank,9);
+        Check(separate.BuildBonfire(-5,0) && !separate.BuildSquare(-5,3) &&
+            separate.BuildSquare(-5,4) && !separate.CanPlace(Kind.Farm,-5,6) &&
+            !separate.CanPlace(Kind.Cottage,-7,7) && separate.CanPlace(Kind.Cottage,-9,4),"separate yards");
+        separate.BonfireZ=1;
+        Check(!separate.ValidSquare(),"reject crowded restore");
+        var village=Town.InhabitedVillage(9,Difficulty.Normal);
+        village.Tick(90);
+        var guests=village.Workers.Where(w=>w.Task==Work.Bonfire).ToArray();
+        Check(guests.Length==2 && guests.All(w=>w.X==village.BonfireX && w.Z==village.BonfireZ) &&
+            SettlementCheckpoint.Accepts(village,true),"walk to the evening fire");
+        village=BreadRouteChecks.Copy(village);
+        village.Tick(20);
+        Check(village.Friendships.Any(p=>p.ByFire && p.Times==1) &&
+            !village.Workers.Any(w=>w.Task==Work.Bonfire) && village.ValidFriendships(),"remember shared stories");
     }
 
     static void CheckRestorations()
@@ -136,6 +178,7 @@ static class VillageScenarioChecks
 
     public static void Run()
     {
+        CheckPublicSpaces();
         CheckTravellingHousehold();
         CheckRestorations();
         CheckInhabitedStart();

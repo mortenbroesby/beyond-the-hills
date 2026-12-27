@@ -37,7 +37,7 @@ namespace Hills
                         int w=turn==0 ? width : depth,h=turn==0 ? depth : width;
                         int left=site.GateX+dx-w/2, top=site.GateZ+dz-h/2;
                         var area=new GridFootprint(left*Subdivisions,top*Subdivisions,w*Subdivisions,h*Subdivisions);
-                        if(yard.Overlaps(area) || !Inside(left,top) || !Inside(left+w-1,top+h-1) || Occupied(area)) continue;
+                        if(yard.Overlaps(area) || !Inside(left,top) || !Inside(left+w-1,top+h-1) || CrowdsSquare(area) || Occupied(area)) continue;
                         if(!berries)
                         {
                             var margin=WithVerge(area);

@@ -91,20 +91,30 @@ namespace Hills
     {
         Mesh squareMesh;
         Mesh brokenCart,looseWheels,commonRing;
-        MeshRenderer squareHearth;
-        Transform squareFlame,supperTable;
+        MeshRenderer bonfireHearth;
+        Transform bonfireFlame,supperTable;
         Mesh supperMesh,flagMesh;
         Transform bunting;
-        Transform squarePreview,squareRoot;
+        Transform squarePreview,squareRoot,bonfirePreview;
         int shownVisitor=-1,shownApprentice=-1;
         Mesh visitorCart,visitorWheels,visitorSack;
         Transform roadCart,roadWheels;
+        public void PreviewBonfire(int x,int z,bool valid)
+        {
+            GuideArea(Town.Yard(x,z),valid);
+            if(!commonRing) commonRing=Keep(new BuildingModel().FireCircle(true));
+            if(!bonfirePreview) bonfirePreview=Draw("Bonfire preview",commonRing,solidSurface).transform;
+            bonfirePreview.position=Ground(x,z);
+            bonfirePreview.gameObject.SetActive(valid);
+        }
+
         public void PreviewSquare(int x,int z,bool valid)
         {
             GuideArea(Town.Yard(x,z),valid);
             if(!squareMesh) squareMesh=Keep(new BuildingModel().Square());
             if(!squarePreview) squarePreview=Draw("Square preview",squareMesh,solidSurface).transform;
             squarePreview.position=Ground(x,z);
+            squarePreview.rotation=FacingRotation(town.SquareFacing(x,z));
             squarePreview.gameObject.SetActive(valid);
         }
 
@@ -136,9 +146,15 @@ namespace Hills
             }
             float travel=reduced ? 0 : 1-SmoothStep(0,1,(town.DayTick-800)/100f);
             float side=town.SquareOpen ? 1.25f : 1.65f;
-            marketStand.position=Ground(x+side+travel*2,z+1)+Vector3.up*.24f;
-            marketStand.rotation=Quaternion.Euler(0,90,0);
-            cartMerchant.position=Ground(x+side-.17f+travel*2,z+1.67f);
+            var bearing=town.SquareOpen ? squareRoot.rotation : Quaternion.identity;
+            Vector3 MarketGround(float right,float forward)
+            {
+                var offset=bearing*new Vector3(right,0,-forward);
+                return Ground(x+offset.x,z-offset.z);
+            }
+            marketStand.position=MarketGround(side+travel*2,1)+Vector3.up*.24f;
+            marketStand.rotation=bearing*Quaternion.Euler(0,90,0);
+            cartMerchant.position=MarketGround(side-.17f+travel*2,1.67f);
             marketWheels.localRotation=Quaternion.Euler(travel*490,0,0);
         }
 
@@ -149,10 +165,9 @@ namespace Hills
             if(town.VisitingPair)
             {
                 float travel=reduced || !town.FamilyMorning ? 0 : 1-SmoothStep(0,1,town.DayTick/100f);
-                roadCart.localPosition=new Vector3(.94f,.25f,.93f+travel*1.6f);
+                roadCart.localPosition=new Vector3(-.72f,.25f,-1.02f-travel*1.6f);
                 roadWheels.localRotation=Quaternion.Euler(-travel*430,0,0);
             }
-            bool lit=town.Hour>=17 && town.Hour<23;
             if(town.Gathering && !bunting)
             {
                 if(!flagMesh) flagMesh=Keep(new BuildingModel().GatheringFlags());
@@ -161,11 +176,27 @@ namespace Hills
             if(bunting) bunting.gameObject.SetActive(town.Gathering);
             supperTable.gameObject.SetActive(town.Gathering || town.OpenMeadow && town.InnEvening);
             supperTable.localPosition=town.Gathering ? new Vector3(-.6f,.04f,.55f) : new Vector3(-.72f,.04f,-.37f);
-            if(squareFlame.gameObject.activeSelf!=lit) squareFlame.gameObject.SetActive(lit);
+        }
+
+        void ShowBonfire()
+        {
+            if(!town.BonfireOpen) return;
+            if(!bonfireHearth)
+            {
+                roadChanged=true;
+                var circle=Root("Bonfire",town.BonfireX,town.BonfireZ);
+                if(!commonRing) commonRing=Keep(new BuildingModel().FireCircle(true));
+                bonfireHearth=Draw("Common hearth",commonRing,solidSurface,circle);
+                bonfireFlame=DrawFire(bonfireHearth.transform,true).transform;
+                bonfireFlame.localPosition=Vector3.up*.21f;
+                bonfireFlame.localScale=new Vector3(.72f,.64f,.72f);
+            }
+            bool lit=town.Hour>=17 && town.Hour<23;
+            if(bonfireFlame.gameObject.activeSelf!=lit) bonfireFlame.gameObject.SetActive(lit);
             props.Clear();
             props.SetFloat("_Firelight",lit ? .8f : 0);
             props.SetFloat("_Clock",clock);
-            squareHearth.SetPropertyBlock(props);
+            bonfireHearth.SetPropertyBlock(props);
         }
 
         void ArrangeSquare()
@@ -174,16 +205,17 @@ namespace Hills
             bunting=null;
             shownVisitor=town.WaitingFace;
             shownApprentice=town.ApprenticeFace;
+            if(!squareRoot) roadChanged=true;
             var house=squareRoot=Root("Square",town.SquareX,town.SquareZ);
             if(!squareMesh) squareMesh=Keep(new BuildingModel().Square());
+            house.localRotation=FacingRotation(town.SquareFacing(town.SquareX,town.SquareZ));
             Draw("Village square",squareMesh,solidSurface,house);
             if(!supperMesh) supperMesh=Keep(new BuildingModel().TravellersTable());
-            supperTable=Draw("Bread at the common fire",supperMesh,solidSurface,house).transform;
+            supperTable=Draw("Bread in the square",supperMesh,solidSurface,house).transform;
             supperTable.localPosition=new Vector3(-.72f,.04f,-.37f);
             supperTable.localRotation=Quaternion.Euler(0,90,0);
             if(!brokenCart) brokenCart=Keep(new BuildingModel().TrailCart(true));
             if(!looseWheels) looseWheels=Keep(new BuildingModel().TrailWheels(true));
-            if(!commonRing) commonRing=Keep(new BuildingModel().FireCircle());
             var cart=Draw("Broken cart",brokenCart,solidSurface,house).transform;
             cart.localPosition=new Vector3(-.96f,.16f,.92f);
             cart.localScale=Vector3.one*.78f;
@@ -192,11 +224,6 @@ namespace Hills
             wheels.localPosition=new Vector3(-.96f,.27f,.92f);
             wheels.localScale=cart.localScale;
             wheels.localRotation=Quaternion.Euler(0,21,0);
-            squareHearth=Draw("Common hearth",commonRing,solidSurface,house);
-            squareHearth.transform.localPosition=new Vector3(0,.034f,-.91f);
-            squareFlame=DrawFire(squareHearth.transform,true).transform;
-            squareFlame.localPosition=Vector3.up*.145f;
-            squareFlame.localScale=new Vector3(.44f,.26f,.44f);
             if(!town.VisitorWaiting) return;
             var guest=new ResidentRig(town.WaitingFace,town.VisitorName);
             guest.Pose(0,0,Good.None,0);

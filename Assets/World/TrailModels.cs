@@ -69,8 +69,37 @@ namespace Hills
             return Join("Ochre travelling tent");
         }
 
-        internal Mesh FireCircle()
+        internal Mesh FireCircle(bool communal=false)
         {
+            if(communal)
+            {
+                // Three split-log benches leave the approach from the village open.
+                for(int seat=0;seat<3;seat++)
+                {
+                    var turn=Quaternion.Euler(0,seat==0 ? 0 : seat==1 ? 90 : -90,0);
+                    for(int end=-1;end<=1;end+=2)
+                    {
+                        var foot=turn*new Vector3(end*.43f,0,1.14f);
+                        Log(foot,foot+Vector3.up*.23f,.096f,Bark,Heart);
+                        Board(foot+Vector3.up*.37f,new Vector3(.075f,.35f,.078f),Bark,turn);
+                    }
+                    Board(turn*new Vector3(0,.255f,1.045f),new Vector3(1.19f,.095f,.27f),Pine,turn);
+                    Board(turn*new Vector3(0,.49f,1.16f),new Vector3(1.13f,.13f,.062f),Red,turn);
+                }
+                for(int i=0;i<24;i++)
+                {
+                    float angle=i*PI/12;
+                    var turn=Quaternion.Euler(0,i*15,0);
+                    Board(new Vector3(.76f*Sin(angle),.018f,.76f*Cos(angle)),
+                        new Vector3(.16f,.053f,.29f),Weather(Stone),turn);
+                }
+                for(int i=0;i<5;i++)
+                {
+                    float a=i*2*PI/5;
+                    var p=new Vector3(.19f*Sin(a),0,.19f*Cos(a));
+                    Log(p+Vector3.up*.13f,-p*.4f+Vector3.up*.51f,.057f,Bark,Heart);
+                }
+            }
             for(int i=0;i<11;i++)
             {
                 float a=i*2*PI/11;

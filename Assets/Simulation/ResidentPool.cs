@@ -31,8 +31,8 @@ namespace Hills
             t.ReleaseControl();
             t.SetPlanning(false);
             t.SquareOpen=true;
-            t.SquareX=3;
-            t.SquareZ=1;
+            t.SquareX=0;
+            t.SquareZ=3;
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-west && Parent(p.GX)<=7 && Math.Abs(Parent(p.GZ))<=7);
             foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
             {
@@ -82,8 +82,8 @@ namespace Hills
             foreach(var w in t.Workers) w.OffsetX=w.OffsetZ=0;
             t.DayTick=1200;
             t.SquareOpen=true;
-            t.SquareX=-5;
-            t.SquareZ=-2;
+            t.SquareX=-4;
+            t.SquareZ=9;
             t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=10 && Math.Abs(Parent(p.GZ))<=11);
             t.FinishedSite(Kind.Woodcutter,-5,5);
             t.FinishedSite(Kind.Sawmill,-5,-6);
@@ -91,7 +91,7 @@ namespace Hills
             t.FinishedSite(Kind.Quarry,0,-4);
             t.FinishedSite(Kind.Windmill,2,3);
             t.FinishedSite(Kind.Bakery,-2,5);
-            foreach(var (x,z) in new[]{(1,6),(-4,9),(-4,-9),(-8,-9),(-8,9),(-8,-5),(-8,-1),(-8,6),(0,9),(-8,3)})
+            foreach(var (x,z) in new[]{(1,6),(-8,9),(-4,-9),(-8,-9),(-4,-2),(-8,-5),(-8,-1),(-8,6),(0,9),(-8,3)})
                 t.FinishedSite(familyHomes-- > 0 ? Kind.FamilyCottage : Kind.Cottage,x,z);
             t.FillHomes();
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
@@ -146,6 +146,7 @@ namespace Hills
         public static Town BreadValley(bool needsFlour)
         {
             var t=TrialHomes(12);
+            t.SquareZ=-9;
             t.Mode=Difficulty.Normal;
             t.PackedSupper=false;
             t.Day=5;
@@ -168,6 +169,8 @@ namespace Hills
         public static Town CrossingValley()
         {
             var t=TrialHomes(12);
+            t.SquareX=4;
+            t.SquareZ=0;
             t.Mode=Difficulty.Normal;
             t.Bridges.Clear();
             t.PackedSupper=false;
@@ -188,6 +191,7 @@ namespace Hills
         public static Town OpeningValley()
         {
             var t=TrialHomes();
+            t.SquareZ=-9;
             t.Mode=Difficulty.Normal;
             t.PackedSupper=false;
             t.Day=29;
@@ -250,8 +254,8 @@ namespace Hills
             t.ReleaseControl();
             t.DayTick=DaySeconds*20/4;
             t.SquareOpen=true;
-            t.SquareX=3;
-            t.SquareZ=1;
+            t.SquareX=0;
+            t.SquareZ=3;
             t.Reveal(0,0,30);
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-17 && Parent(p.GX)<=6 && Math.Abs(Parent(p.GZ))<=16);
             foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
