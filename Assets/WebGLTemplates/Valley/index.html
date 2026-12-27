@@ -294,6 +294,20 @@ loader.onload=async()=>{
  handoff();
 };
 loader.src="Build/{{{ LOADER_FILENAME }}}";
-document.head.append(loader);
+async function startPlayer(){
+ if(/*VALLEY_CACHE*/false && "serviceWorker" in navigator){
+  try{
+   const registration=navigator.serviceWorker.register("valley-cache.js");
+   if(navigator.serviceWorker.controller) registration.catch(()=>{});
+   else await Promise.race([
+    registration.then(()=>navigator.serviceWorker.controller || new Promise(resolve=>
+     navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true}))),
+    new Promise(resolve=>setTimeout(resolve,350))
+   ]);
+  }catch{} // Opening must work without persistent storage.
+ }
+ document.head.append(loader);
+}
+startPlayer();
 </script>
 </html>

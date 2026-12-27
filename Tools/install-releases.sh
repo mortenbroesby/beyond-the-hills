@@ -8,6 +8,7 @@ install -m 700 "$(dirname "$0")/unity-batch.sh" "$root/unity-batch.sh"
 install -m 700 "$(dirname "$0")/release-head.sh" "$root/release-head.sh"
 install -m 700 "$(dirname "$0")/package-web.sh" "$root/package-web.sh"
 install -m 700 "$(dirname "$0")/release-mac.sh" "$root/release-mac.sh"
+install -m 600 "$(dirname "$0")/web-assets.py" "$(dirname "$0")/valley-cache.js" "$root/"
 cat > "$plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
