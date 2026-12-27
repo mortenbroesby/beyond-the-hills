@@ -13,3 +13,7 @@ Use seed 7 with each of four valleys and three difficulties at start and after 3
 
 The focused test first failed to compile because the simulation entry point was absent. After extraction, `dotnet run --project Tests -c Release -- --checkpoint-rules` passed, including a restored public chest delivery, missing cargo rejection and single plank charge. The durable tests use the shared simulation entry point directly.
 - [ ] 5. Verify the recovery site choices against the old and new simulation, correct any stale proof plots and repeat packaged checks.
+
+## Recovery probe
+
+The scripted sequence stopped at Pick Sawmill before any save at 390×844, 844×390 and 1440×900. Replayed all six placements in order with Town.NewSettlement(0, Valley.Meadow, Difficulty.Easy), TakeCharge(false) and ReleaseControl against the original f8afe843 and combined simulation. Both rejected the sawmill at (4,7), (3,7), (2,7) and (1,7). Both accepted every building at (0,7) for the mill, keeping the other five anchors unchanged. Only the proof coordinate changed.
