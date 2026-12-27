@@ -5,3 +5,7 @@ Follow WardenRig and bind the existing rest mesh to the existing joint poses. Ke
 ## Rollout
 
 Only proceed after that single-resident proof and a measured reduction in pose cost. Use the existing visibility test and conservative local bounds. Check first visible frames after camera return, grip, home changes and recovery. Compare the packaged Building rush workload with the prior Mac and Web measurements including whole frames and memory. Revert the candidate if it costs more overall or materially alters the art. Leave art changes for owner review.
+
+## Scratch test retirement
+
+After verification retain the paired measurements here. Remove the one-off side-by-side cast comparison and standalone grip entry point. Keep the existing gameplay checks reading posed meshes. Retire the older resident-cost stopwatch and capture sequence now covered by the Building rush profiler. Preserve its close-view culling assertion in the existing crowd journey, without a second timing implementation.
