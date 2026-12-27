@@ -21,6 +21,13 @@ if(args.Contains("--banks")) { FishingBankChecks.Run(); return; }
 if(args.Contains("--carpenter-return")) { MealChecks.Investment(); return; }
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
+if(args.Contains("--building-rules"))
+{
+    BuildingRuleChecks.Run();
+    OrientationChecks.Run();
+    ConstructionBudgetChecks.Run();
+    return;
+}
 if(args.Contains("--living-village")) { LivingVillage.Run(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
 CheckpointChecks.Run();
@@ -148,6 +155,7 @@ if(args.Contains("--families")) return;
 SupplyShiftChecks.Run();
 BreadShiftChecks.Run();
 if(args.Contains("--shifts")) return;
+BuildingRuleChecks.Run();
 ConstructionBudgetChecks.Run();
 if(args.Contains("--projects")) return;
 FlowChecks.Run();
