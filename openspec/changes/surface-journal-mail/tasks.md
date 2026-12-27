@@ -21,3 +21,7 @@ Unity 6000.3.31f1 ProofMac mail passed in 390×844, 844×390 and 1280×720 windo
 - [x] 11. Check opacity during arrival and retain reduced motion.
 
 Unity 6000.3.31f1 ProofMac mail passed at 390×844, 844×390 and 1280×720. Inspected both tab states, river and meadow backdrops, scrolled letters and the portrait dock at rest, drag and release. Portrait dock, actions and interface-motion passed. The first rendering pass left the opening fade visible. After removing opacity from journal transitions, opening, settled and reduced motion captures have the same solid paper colour across the brass edge. Each selected tab sampled RGB (247, 227, 191) on both sides of that edge at 390×844. No physical touch or WebGL run.
+
+- [x] 12. Shorten both tab states and inspect the five-tab index across phone and desktop layouts.
+
+Unity ProofMac mail passed at 390×844, 844×390 and 1280×720. Inspected both book heights, requests and market tabs. The leaves are 12% shorter and the original ActionAt rectangles are unchanged. Portrait interface-motion passed including opening opacity. Physical touch and WebGL unverified.
