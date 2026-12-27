@@ -31,5 +31,7 @@ Built with `ValleyBuild.Mac`. The original Meadow HUD failed the new folded-tool
 [Camera controls in Settings](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Camera.png). The old build failed the new floating-arrow and fishing checks. Tested both directions from the Settings cog with the work picker open and closed in the Mac player. The Meadow run opens the same controls and checks the needs action while fishing. The room path checks return from a turn and the unchanged exterior camera. Use `-valleyScenario work-menu`, `meadow`, `dialogs` and the full `-valleyProof` run. Physical phone comfort remains an owner check.
 
 ## Settings finish
-- [ ] 14. Generate reusable plates and switch artwork alongside the satin menu. Apply them to Settings without changing navigation or warnings.
-- [ ] 15. Inspect the Settings controls, labels, state changes and safe edges in the built player and record limitations.
+- [x] 14. Generate reusable plates and switch artwork alongside the satin menu. Apply them to Settings without changing navigation or warnings.
+- [x] 15. Inspect the Settings controls, labels, state changes and safe edges in the built player and record limitations.
+
+Generated with `node Tools/satin-menu.cjs --controls`. Unity 6000.3.31f1 ProofMac dialogs passed at 390×844, 844×390 and 1280×720. Inspected title and in-game Settings with the close button in the header, labelled switches aligned with each row, and return actions in the footer. The player check toggled Village hints and verified the switch state both ways. Limited to native player windows. Physical touch and a full WebGL run remain open.

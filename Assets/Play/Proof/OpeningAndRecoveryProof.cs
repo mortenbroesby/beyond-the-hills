@@ -875,11 +875,18 @@ namespace Hills
                 throw new Exception("Settings must follow Play directly");
             SubmitButton(settings);
             RefreshScreen();
-            SyncDialog();
             if(panel!=Panel.Settings) throw new Exception("Title settings");
+            var row=dialogRoot.Q<Button>("Village hints");
+            var track=row.Q(className:"track");
+            bool before=hints;
+            SubmitButton(row);
+            if(hints==before || track.ClassListContains("on")!=hints)
+                throw new Exception("Settings switch did not follow its value");
+            SubmitButton(row);
+            if(hints!=before || track.ClassListContains("on")!=before)
+                throw new Exception("Settings switch did not restore its value");
             var guide=dialogRoot.Q<Button>("About & roadmap");
             SubmitButton(guide);
-            SyncDialog();
             RefreshScreen();
             if(panel!=Panel.Roadmap || guide.panel!=null || pending!=null)
                 throw new Exception("Toolkit guide navigation or stale action");

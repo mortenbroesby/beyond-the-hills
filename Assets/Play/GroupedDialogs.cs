@@ -83,6 +83,7 @@ namespace Hills
             documentRoot.StretchToParentSize();
             documentRoot.pickingMode=PickingMode.Ignore;
             documentRoot.styleSheets.Add(Resources.Load<StyleSheet>("Dialogs"));
+            documentRoot.styleSheets.Add(Resources.Load<StyleSheet>("SatinControls"));
             CreateScreen(documentRoot);
             dialogRoot=Layer(documentRoot);
         }
@@ -193,6 +194,7 @@ namespace Hills
             }
             Part(dialogRoot,"shade").StretchToParentSize();
             var body=Part(dialogRoot,"dialog");
+            if(settings) body.AddToClassList("satin");
             body.style.width=width;
             body.style.height=height;
             body.style.left=(hudOrigin.x+W*scale/2)/unit-width/2;
@@ -226,13 +228,12 @@ namespace Hills
             Caption(row,title,18,"option");
             var track=Part(row,"track");
             var state=Caption(track,"",16);
-            var knob=Part(track,"knob");
+            Part(track,"knob");
             void Refresh()
             {
                 bool on=read();
                 track.EnableInClassList("on",on);
                 track.style.flexDirection=on ? FlexDirection.Row : FlexDirection.RowReverse;
-                knob.style.backgroundColor=on ? (Color)new Color32(240,213,158,255) : (Color)new Color32(147,164,173,255);
                 state.text=on?"On":"Off";
             }
             row.clicked+=Refresh;
