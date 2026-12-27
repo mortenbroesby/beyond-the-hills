@@ -104,6 +104,13 @@ namespace Hills
             seenRevision=-1;
         }
 
+        internal void SetGroundArt(string key,Texture2D sheet)
+        {
+            sheets[key]=sheet;
+            if(key=="Grass") terrain.mainTexture=sheet;
+            else terrain.SetTexture("_Clover",sheet);
+        }
+
         void Landscape()
         {
             var indices = new int[n*n*6];

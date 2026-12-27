@@ -9,7 +9,9 @@ namespace Hills
         static readonly Color Pine=new Color32(31,55,74,255), Cream=new Color32(255,248,231,255),
             Moss=new Color32(57,87,109,255), Gold=new Color32(255,222,161,255);
         Texture2D morning,morningWide,harvest,nordic;
-        Texture2D TitlePainting => Screen.height>=Screen.width ? morning : morningWide;
+        Texture2D TitlePainting => Screen.height>=Screen.width
+            ? (morning??=Illustration("Morning",t=>morning=t))
+            : (morningWide??=Illustration("MorningWide",t=>morningWide=t));
         float scale,W,H;
         bool narrow => W<730;
         enum Drawer { Closed, Root, Land, Life, Explore, View }
@@ -23,8 +25,6 @@ namespace Hills
         void LoadArt()
         {
             LoadControls();
-            morning=Resources.Load<Texture2D>("Morning");
-            morningWide=Resources.Load<Texture2D>("MorningWide");
             harvest=Resources.Load<Texture2D>("Harvest");
             packArt=Resources.Load<Texture2D>("PackTools");
             nordic=Resources.Load<Texture2D>("Nordic");
@@ -69,18 +69,18 @@ namespace Hills
                 // Later arrivals keep their own slots. The founding cast is shuffled by seed.
                 const int firstArrival=Town.FaceSlots-(Town.PopulationLimit-Town.BaseResidents);
                 if(slot>=firstArrival)
-                    return Tile(arrivalFaces??=Resources.Load<Texture2D>("FjordArrivals"),slot-firstArrival);
+                    return Tile(arrivalFaces??=Illustration("FjordArrivals",t=>arrivalFaces=t),slot-firstArrival);
                 int template=Town.Appearance(name).template;
                 if(template==0) return Pair(neighbourFaces??=Resources.Load<Texture2D>("FjordNeighbours"),false);
                 // Templates 9–11 are reserved for Runa and the two travelling hosts.
-                return Tile(castFaces??=Resources.Load<Texture2D>("FjordCast"),template<9 ? template-1 : template-4);
+                return Tile(castFaces??=Illustration("FjordCast",t=>castFaces=t),template<9 ? template-1 : template-4);
             }
             return name switch
             {
                 "Runa" or "Edda" => Pair(innFaces??=Resources.Load<Texture2D>("FjordInn"),name=="Edda"),
                 "Marta" or "Signe" => Pair(neighbourFaces??=Resources.Load<Texture2D>("FjordNeighbours"),name=="Signe"),
-                "Nils" => Tile(castFaces??=Resources.Load<Texture2D>("FjordCast"),15),
-                "Surveyor" or "Merchant" => Pair(hostFaces??=Resources.Load<Texture2D>("FjordHosts"),name=="Merchant"),
+                "Nils" => Tile(castFaces??=Illustration("FjordCast",t=>castFaces=t),15),
+                "Surveyor" or "Merchant" => Pair(hostFaces??=Illustration("FjordHosts",t=>hostFaces=t),name=="Merchant"),
                 _ => throw new System.ArgumentException("Unknown speaker "+name)
             };
         }

@@ -80,6 +80,7 @@ namespace Hills
             if(restore!=null) saved=temporary ? ValleySave.Parse(JsonUtility.ToJson(restore)) : ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
             world.Init(town);
+            DetailLandscape();
             world.BeginAtmosphere();
             if (restore!=null) { world.Focus(restore.X,restore.Z); world.Size=restore.Size; }
             choosingWork=previewNext=false;
@@ -461,6 +462,9 @@ namespace Hills
             if(proof) { ProofStep(); return; }
 #elif VALLEY_PROFILE && !UNITY_EDITOR
             if(proof) return;
+#endif
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(WaitForOpening()) return;
 #endif
             ReadPlayerInput();
             if(playing && panel is Panel.Map or Panel.Room or Panel.Mine or Panel.Knowledge or Panel.Cave)

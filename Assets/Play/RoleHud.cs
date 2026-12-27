@@ -48,6 +48,21 @@ namespace Hills
         Difficulty difficulty=Difficulty.Normal;
         bool shortFirstYear;
 
+        void StartMeadow(bool village)
+        {
+            if(village)
+            {
+                StartValley(null,Town.InhabitedVillage(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
+                Open(Panel.Planner);
+                Save();
+            }
+            else
+            {
+                StartValley(null,Town.NewJourney(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
+                if(saved!=null) Save();
+            }
+        }
+
         void JourneySetup()
         {
             float width=narrow ? 350 : 440;
@@ -60,19 +75,10 @@ namespace Hills
                 ? "Winter crops grow at 75% speed."
                 : "Winter crops grow at half speed.",16,true,Cream);
             if(Button(x+12,y+146,width-24,"Start with a village",true,h:50))
-            {
-                StartValley(null,Town.InhabitedVillage(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
-                Open(Panel.Planner);
-                Save();
-                return;
-            }
+                StartMeadow(true);
             Label(x+6,y+196,width-12,32,"Six villagers, two cottages and a hall",16,true,Cream);
             if(Button(x+12,y+233,width-24,"Start as Runa",h:50))
-            {
-                StartValley(null,Town.NewJourney(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
-                if(saved!=null) Save();
-                return;
-            }
+                StartMeadow(false);
             Label(x+6,y+283,width-12,32,"Explore alone · Place your own hall later",16,true,Cream);
             if(Button(x+12,y+316,width-24,"Back",size:16)) Back();
         }

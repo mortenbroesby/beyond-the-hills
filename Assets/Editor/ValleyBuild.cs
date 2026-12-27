@@ -77,6 +77,31 @@ public static class ValleyBuild
     {
         foreach(string art in new[]{"Dusk.jpg","DuskWide.jpg"})
             File.Copy("Assets/Editor/"+art,Path.Combine(path,"Build",art),true);
+        // Keep artwork URLs stable across game versions. Only the small WebGL
+        // previews are imported into the player, native builds keep full textures.
+        var artDir=Path.Combine(path,"Build","Art");
+        Directory.CreateDirectory(artDir);
+        var urls=new System.Collections.Generic.List<string>();
+        foreach(string name in new[]{"Morning.jpg","MorningWide.jpg","Toolbar.png","FjordActions.png",
+            "Grass.png","Clover.png","FjordCast.png","FjordHosts.png","FjordArrivals.png","Knowledge.png"})
+        {
+            string source="Assets/Resources/"+name;
+            var importer=(TextureImporter)AssetImporter.GetAtPath(source);
+            var web=importer.GetPlatformTextureSettings("WebGL");
+            if(!web.overridden || web.maxTextureSize>512) throw new Exception("Missing Web preview for "+name);
+            string key=Path.GetFileNameWithoutExtension(name);
+            string file=key+"-"+Hash128.Compute(File.ReadAllBytes(source))+Path.GetExtension(name);
+            File.Copy(source,Path.Combine(artDir,file),true);
+            urls.Add(key+":'Build/Art/"+file+"'");
+        }
+        string html=Path.Combine(path,"index.html");
+        string template=File.ReadAllText(html);
+        if(!template.Contains("/*VALLEY_ART*/")) throw new Exception("Missing web art manifest");
+        // The small guide can be read while the runtime downloads. Share the
+        // manuscript and its chapter boundaries with the in-game reader.
+        string guide=System.Net.WebUtility.HtmlEncode(File.ReadAllText("Assets/Resources/Roadmap.txt"));
+        File.WriteAllText(html,template.Replace("/*VALLEY_ART*/",string.Join(",",urls))
+            .Replace("<!--VALLEY_GUIDE-->",guide));
         // Use the sleeping troll from the bottom right command slot.
         var atlas = new Texture2D(2, 2);
         if (!atlas.LoadImage(File.ReadAllBytes("Assets/Resources/Toolbar.png"))) throw new Exception("Toolbar missing");
