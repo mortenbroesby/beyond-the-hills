@@ -54,3 +54,10 @@ The hut counter and inspector SHALL represent baskets physically present.
 #### Scenario: Approaching carrier
 - **WHEN** a porter has claimed a waiting basket but has yet to reach the hut
 - **THEN** the basket remains on display until pickup, after which only the carrier shows it
+
+### Requirement: Compact hut exterior
+The hut SHALL appear one fifth smaller along each axis while retaining its current site and berry patches.
+
+#### Scenario: Basket on the smaller counter
+- **WHEN** a player places the hut and a forager returns with berries
+- **THEN** the preview and finished hut share the reduced scale and the waiting basket sits on the counter until pickup
