@@ -35,3 +35,4 @@ ValleyBuild.Mac passed `dock` and `actions` at 390×844, [844×390](../../../cap
 - [ ] 9. Replace the journal disappearance assertion with a round trip in Village and verify shared positions.
 - [ ] 10. Share the Meadow header and preserve time controls, care and toolbar access.
 - [ ] 11. Check actual portrait, compact, landscape and desktop layouts and validate the cumulative scope.
+- [ ] 12. Verify reading and archive in Village without accepting or changing roles.

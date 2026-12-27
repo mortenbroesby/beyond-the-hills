@@ -38,3 +38,7 @@ Both founded map views SHALL keep the same clock, destination slot, journal and 
 - **WHEN** a player switches to Village, opens the journal and closes it
 - **THEN** the journal and its unread indicator use the same location and source as in Runa view and the player stays in Village
 - **AND** the sky clock still offers pause, speed and daily report and only the switch icon changes between idle views
+
+#### Scenario: Read without accepting
+- **WHEN** the player reads a letter from Village
+- **THEN** the letter is archived across both views without accepting invitations, walking or switching to personal play

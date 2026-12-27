@@ -9,3 +9,5 @@ The owner wants one tap on a village icon from Runa and one tap on Runa’s port
 ## Owner correction after #279
 
 Decisions 26 and 27. I want to switch views and still see my journal exactly where I left it. Share the entire idle Meadow header. Only the destination changes.
+
+Village mail needs read access without taking control. Keep personal decisions explicit.
