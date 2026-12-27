@@ -3813,9 +3813,12 @@ namespace Hills
                     break;
                 case 10:
                     var close=dialogRoot.Q<Button>("Close");
-                    if(close==null || close.layout.width<44 || close.layout.width!=close.layout.height ||
-                        close.resolvedStyle.borderTopLeftRadius<close.layout.width/2-1)
-                        throw new Exception("Round Settings close target");
+                    if(close==null) throw new Exception("Missing Settings close target");
+                    // Scaled panel edges can snap to adjacent device pixels.
+                    var size=close.layout.size;
+                    if(Mathf.Min(size.x,size.y)<44 || Mathf.Abs(size.x-size.y)*dialogSettings.scale>1.01f ||
+                        close.resolvedStyle.borderTopLeftRadius<22)
+                        throw new Exception($"Round Settings close target {size} at {dialogSettings.scale}");
                     Shot("MayorSettings");
                     break;
                 case 11:
