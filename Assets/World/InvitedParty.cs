@@ -136,10 +136,9 @@ namespace Hills
                 grain.localScale=Vector3.one*1.35f;
                 grain.localPosition=new Vector3(i*.308f-.154f,.119f,0);
                 string guest=i==0 ? "Marta" : "Erik";
-                var rig=guestRigs[i]=new ResidentRig(i*2,guest);
                 var root=companions[i]=Root(guest,0,0);
                 Shadow(root,.22f);
-                Draw("Walk",Keep(rig.Skin),figureKnit,root);
+                guestRigs[i]=DrawWalker(i*2,guest,root,out _);
             }
         }
 

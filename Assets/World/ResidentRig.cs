@@ -39,7 +39,7 @@ namespace Hills
         };
         static Color Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
 
-        internal ResidentRig(int face,string name)
+        internal ResidentRig(int face,string name,SkinnedMeshRenderer walker=null)
         {
             // A slot follows the person through work and housing. Their name
             // determines the same template in the square, at home and at work.
@@ -56,21 +56,27 @@ namespace Hills
                 Skin=traveller.Skin;
                 return;
             }
-            blends=ReadSkin(design.asset,variant,out rest,out var colours,out var indices);
-            bind=BindSkin();
-            posed=new Vector3[rest.Length];
+            var weights=ReadSkin(design.asset,variant,out var points,out var colours,out var indices);
             Skin=new Mesh {name=name};
-            Skin.MarkDynamic();
-            Skin.SetVertices(rest);
+            if(!walker) Skin.MarkDynamic();
+            Skin.SetVertices(points);
             Skin.SetColors(colours);
-            var weave=new List<Vector4>(rest.Length);
-            for(int i=0;i<rest.Length;i++)
+            var weave=new List<Vector4>(points.Length);
+            for(int i=0;i<points.Length;i++)
             {
-                var p=rest[i];
-                weave.Add(new Vector4(p.x,p.y,p.z,blends[i].Bone==Head ? 0 : 1));
+                var p=points[i];
+                weave.Add(new Vector4(p.x,p.y,p.z,weights[i].Bone==Head ? 0 : 1));
             }
             Skin.SetUVs(0,weave);
             Skin.SetTriangles(indices,0);
+            if(walker) bones=BindWalker(walker,weights);
+            else
+            {
+                rest=points;
+                blends=weights;
+                bind=BindSkin();
+                posed=new Vector3[points.Length];
+            }
         }
 
         void Limb(int bone,Vector3 start,Vector3 end) => joints[bone]=Segment(start,end);
@@ -177,9 +183,6 @@ namespace Hills
                 return;
             }
             PoseSkin(torso,gaze);
-            Skin.vertices=posed;
-            Skin.RecalculateNormals();
-            Skin.RecalculateBounds();
         }
     }
 }

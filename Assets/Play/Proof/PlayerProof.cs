@@ -2354,6 +2354,7 @@ namespace Hills
                 "meadow" => (0,20),
                 "mayor" => (0,17),
                 "dialogs" => (0,48),
+                "worker-grip" => (270,296),
                 "residents" => (299,333),
                 "crops" => (698,705),
                 "forager" => (517,522),

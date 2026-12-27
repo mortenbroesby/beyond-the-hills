@@ -256,7 +256,8 @@ namespace Hills
         {
             public Worker Resident;
             public Transform Root;
-            public MeshRenderer Body,Bundle,Solid,Hammer,Wheels,Trestle;
+            public Renderer Body;
+            public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle;
             public float WheelAngle;
             public MeshFilter Filter,ToolFilter;
             public Vector2 Previous, Velocity;
@@ -341,6 +342,23 @@ namespace Hills
             AddFigures();
         }
 
+        ResidentRig DrawWalker(int face,string name,Transform root,out Renderer body)
+        {
+            if(face==Worker.HeroFace)
+            {
+                var traveller=new ResidentRig(face,name);
+                body=Draw("Walk",Keep(traveller.Skin),figureKnit,root);
+                return traveller;
+            }
+            var skin=new GameObject("Walk").AddComponent<SkinnedMeshRenderer>();
+            skin.transform.SetParent(root,false);
+            skin.sharedMaterial=figureKnit;
+            var model=new ResidentRig(face,name,skin);
+            Keep(model.Skin);
+            body=skin;
+            return model;
+        }
+
         public void AddFigures()
         {
             for(int j=walkers.Count-1;j>=0;j--)
@@ -350,14 +368,12 @@ namespace Hills
                     walkers.RemoveAt(j);
                 }
             var wood=figureWood;
-            var knit=figureKnit;
             for(int i=0;i<town.Workers.Count;i++)
             {
                 var w=town.Workers[i];
                 if(i<walkers.Count && walkers[i].Resident==w) continue;
                 var root=Root(w.Name,w.X,w.Z);
-                var model=new ResidentRig(w.Face,w.Name);
-                Keep(model.Skin);
+                var model=DrawWalker(w.Face,w.Name,root,out var body);
                 Shadow(root,.23f);
                 var solid=Draw("Timber",log,wood,root);
                 solid.enabled=false;
@@ -366,7 +382,7 @@ namespace Hills
                     Resident=w, Root=root, Previous=new Vector2(w.FootX,w.FootZ), Heading=Quaternion.Euler(0,20+10*(w.Face%5),0)*Vector3.back,
                     Hammer=tool,ToolFilter=tool.GetComponent<MeshFilter>(),
                     Solid=solid, Filter=solid.GetComponent<MeshFilter>(),
-                    Model=model, Body=Draw("Walk",model.Skin,knit,root),
+                    Model=model, Body=body,
                     Bundle=Draw("Bundle",quad,paint,root)
                 });
                 model.Pose(0,0,Good.None,0);

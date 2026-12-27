@@ -117,7 +117,7 @@ namespace Hills
                     break;
                 case 270: Shot("Departure"); break;
                 case 271:
-                    Debug.Log("VALLEY hardship, warnings and departure restore passed");
+                    if(scenario==null) Debug.Log("VALLEY hardship, warnings and departure restore passed");
                     StartSettlementProof();
                     TakeCharge(false);
                     toast="";
@@ -155,8 +155,8 @@ namespace Hills
                         foreach(string part in new[]{"Walk","Timber"})
                         {
                             var piece=person.Find(part);
-                            if(!piece.GetComponent<MeshRenderer>().enabled) throw new Exception("Hidden "+part);
-                            foreach(var vertex in piece.GetComponent<MeshFilter>().sharedMesh.vertices)
+                            if(!piece.GetComponent<Renderer>().enabled) throw new Exception("Hidden "+part);
+                            foreach(var vertex in PosedMesh(piece).vertices)
                             {
                                 var local=piece.TransformPoint(vertex)-world.Ground(-5,0);
                                 if(Mathf.Abs(local.x)<.96f && Mathf.Abs(local.z-.5f)<.68f)
@@ -174,7 +174,7 @@ namespace Hills
                     Deselect();
                     var marta=town.Workers[0];
                     var model=world.transform.Find(marta.Name).Find("Walk");
-                    var mesh=model.GetComponent<MeshFilter>().sharedMesh;
+                    var mesh=PosedMesh(model);
                     if(frame==281) Debug.Log("VALLEY resident vertices "+mesh.vertexCount);
                     if(mesh.name!="Marta" || mesh.bounds.size.z<.2f) throw new Exception("Flat resident");
                     int sampleIndex=frame-281;
@@ -197,9 +197,18 @@ namespace Hills
                         tool.bounds.size.z>.15f || !tool.bounds.Contains(Vector3.zero))
                         throw new Exception("Hammer scale or grip");
                     var carried=model.parent.Find("Timber");
-                    if(sampleIndex>=8 && (Vector3.Dot(model.right,carried.right)<.999f ||
-                        Vector3.Distance(model.InverseTransformPoint(carried.position),new Vector3(0,.64f,.245f)*.95f)>.045f))
-                        throw new Exception("Timber lost grip");
+                    if(sampleIndex>=8)
+                    {
+                        // The log tilts with the stride. Check actual palm contact in its frame.
+                        if(!carried.GetComponent<MeshRenderer>().enabled) throw new Exception("Hidden timber");
+                        foreach(int side in new[]{-1,1})
+                        {
+                            var palm=model.Find(side<0 ? "LHand" : "RHand");
+                            var support=new Vector3(side*.174f,-.098f,0);
+                            if(Vector3.Distance(carried.InverseTransformPoint(palm.position),support)>.0001f)
+                                throw new Exception("Timber lost grip "+bearing+" "+palm.name);
+                        }
+                    }
                     Shot("Marta"+sampleIndex);
                     return ProofAction.Hold;
                 case 297: case 298: case 299:
