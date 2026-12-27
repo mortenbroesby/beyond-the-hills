@@ -135,7 +135,7 @@ namespace Hills
             if(music && (!outgoing.isPlaying || outgoing.clip.name!="FjordLights" || outgoing.volume<=0))
                 throw new Exception("Opening fade");
             var heard=new System.Collections.Generic.HashSet<string>();
-            if(pieces.Length!=7) throw new Exception("Expected seven village pieces");
+            if(pieces.Length!=6) throw new Exception("Expected six village pieces");
             for(int round=0;round<2;round++)
             {
                 heard.Clear();
@@ -163,7 +163,7 @@ namespace Hills
             UpdateMusic(FadeSeconds,false,true);
             if(trees.isPlaying || !tune.isPlaying || tune.clip.name!="FjordLights") throw new Exception("Nature control");
             UpdateMusic(1,true,false);
-            Debug.Log("VALLEY title, two rounds of seven village pieces, crossfade, music and nature controls passed");
+            Debug.Log("VALLEY title, two rounds of six village pieces, crossfade, music and nature controls passed");
         }
         void StartProofIfRequested()
         {

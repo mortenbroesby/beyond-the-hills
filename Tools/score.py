@@ -261,8 +261,8 @@ def suite(name, pulse, harmony, lines):
                 voice(start+.11,chord[1]+12,4.2,.19*arc,-.08,felt)
             if 5<=bar<13:
                 voice(start,chord[0],pulse*7.8,.075,.22,bow)
-            if bar%4==2:
-                voice(start+4*pulse,chord[4]+12,2.4,.085,.38,chime)
+            if bar in (3,7,11):
+                voice(start+.04,notes[phrase[0]]+12,2.8,.07,.38,chime)
             lead = felt
         elif name=='Footbridge':
             # A quiet six-beat walk, with the answering line crossing the stereo field.
@@ -273,14 +273,6 @@ def suite(name, pulse, harmony, lines):
             if 6<=bar<18:
                 voice(start+.055,chord[1],5*pulse,.085,.05,bow)
             lead = wind_note if 8<=bar<16 else felt
-        elif name=='Cloudberries':
-            voice(start,chord[0],pulse*7.65,.105*arc,-.16,bow)
-            if bar%4!=3:
-                voice(start+.13,chord[2],4.6,.26,.24,felt)
-                voice(start+3*pulse,chord[3],3.8,.18,-.34,felt)
-            if bar%2==0:
-                voice(start+5*pulse,chord[4]+12,2.2,.094,.41,chime)
-            lead = pluck if 4<=bar<12 else chime
         elif name=='Loom':
             voice(start,chord[0],1.6,.7,-.12)
             for beat in (2,4):
@@ -357,21 +349,20 @@ def new_music():
 def quiet_music():
     global rng
     rng = np.random.default_rng(41372)
-    # Snowmelt. A falling piano figure opens into a higher, more spacious reply.
-    render('Snowmelt',suite('Snowmelt',.52,'GBEDSGFA' 'EBGDFSGD', """
-        ..j-h-e- g---..c- .f-h---- ..g-e--- i---f-e- ..c-h-j- i-g----- f---....
-        .h-j--m- l---..i- j--h-e-- ..g-i--- m---k-i- .f-e---- c--e-h-- g-e-....
+    # Snowmelt. Each answer comes to rest one step lower: F sharp, E, then D.
+    question = '.j--h-e- ..g---i-'
+    render('Snowmelt',suite('Snowmelt',.52,'GDBFGDGS' 'EBGAGDAD', f"""
+        {question} l---j-i- g---....
+        {question} j---h-g- f---....
+        .f--h-j- ..i---l- j---h-e- f---....
+        {question} i---f-d- e---....
     """),-22)
-    # Across the Footbridge. A plucked walking rhythm, then a short whistle solo.
-    render('Footbridge',suite('Footbridge',.43,'DEGBGAFS' 'BGEDGESA' 'DFGBESGD', """
-        ..g-i- h-f--- e--c-h g---.. j-h-e- f-i--- .g-f-d e---..
-        g--j-i h---e- f-h-j- i---.. l-j-h- j--h-f i-f-e- d---..
-        .e-g-i k-i--- j--h-e g---.. c-e-h- i--f-e c-h-e- e---..
-    """),-22)
-    # Cloudberry Hill. The wooden bars trade a call with fingered strings.
-    render('Cloudberries',suite('Cloudberries',.49,'EGDBFSGD' 'BAGEDSGD', """
-        ..f---h- j---..e- .g-i--l- j---.... g---i-k- ..i-f-e- h--j-h-e g-----..
-        .c-g--j- i--f-d-- e-h---j- h---..f- l-i-g--- f---e--- ..h-e-c- e---....
+    # Across the Footbridge. Piano, whistle, then piano take the same four-bar walk.
+    walk = 'g-ij-- i--g-e h-g-f- e---..'
+    render('Footbridge',suite('Footbridge',.43,'DBGDGESA' 'DBGDGBEA' 'DBGDGESD', f"""
+        {walk} h-j-l- j--h-f i-g-e- f---..
+        {walk} h-j-l- j--i-g h-g-f- d---..
+        {walk} h-j-l- j--h-f i-f-g- e---..
     """),-22)
 
 
