@@ -6,6 +6,44 @@ namespace Hills
 {
     internal static class FirModel
     {
+        // Orthographic silhouettes baked once from the same mature meshes shown on the land.
+        internal static Texture2D Profile(Mesh mesh)
+        {
+            const int size=96;
+            var pixels=new Color32[size*size];
+            var bounds=mesh.bounds;
+            float scale=(size-6)/Max(bounds.size.x,bounds.size.y);
+            var vertices=mesh.vertices;
+            for(int i=0;i<vertices.Length;i++)
+                vertices[i]=(vertices[i]-bounds.center)*scale+Vector3.one*(size/2);
+            var indices=mesh.triangles;
+            for(int i=0;i<indices.Length;i+=3)
+            {
+                var a=vertices[indices[i]];
+                var b=vertices[indices[i+1]];
+                var c=vertices[indices[i+2]];
+                int bottom=CeilToInt(Min(a.y,Min(b.y,c.y)));
+                int top=FloorToInt(Max(a.y,Max(b.y,c.y)));
+                for(int y=bottom;y<=top;y++)
+                {
+                    float left=size,right=0;
+                    void Edge(Vector3 u,Vector3 v)
+                    {
+                        if(y<Min(u.y,v.y) || y>Max(u.y,v.y) || u.y==v.y) return;
+                        float x=Lerp(u.x,v.x,(y-u.y)/(v.y-u.y));
+                        left=Min(left,x);
+                        right=Max(right,x);
+                    }
+                    Edge(a,b); Edge(b,c); Edge(c,a);
+                    for(int x=FloorToInt(left);x<=CeilToInt(right);x++) pixels[y*size+x]=Color.white;
+                }
+            }
+            var texture=new Texture2D(size,size,TextureFormat.RGBA32,true) {wrapMode=TextureWrapMode.Clamp};
+            texture.SetPixels32(pixels);
+            texture.Apply(true,true);
+            return texture;
+        }
+
         // Birch has a slender ivory bole, pine a high tufted crown and oak low spreading limbs.
         internal static Mesh Crown(WoodOrder species,int stage)
         {

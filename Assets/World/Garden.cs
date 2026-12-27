@@ -36,6 +36,46 @@ namespace Hills
         readonly Mesh[] youngFirs=new Mesh[3];
         readonly Mesh[,] crowns=new Mesh[(int)WoodOrder.Release,4];
 
+        Mesh Crown(WoodOrder species,int stage)
+        {
+            if(species==WoodOrder.Fir) return firs[0];
+            ref Mesh crown=ref crowns[(int)species,stage];
+            if(!crown) crown=Keep(FirModel.Crown(species,stage));
+            return crown;
+        }
+
+        readonly Texture2D[] profiles=new Texture2D[(int)WoodOrder.Release];
+        public Texture2D TreeProfile(WoodOrder species)
+        {
+            ref Texture2D icon=ref profiles[(int)species];
+            if(!icon) icon=Keep(FirModel.Profile(Crown(species,3)));
+            return icon;
+        }
+
+        Material treePlan;
+        readonly List<MeshRenderer> plans=new();
+        int planned;
+        internal int PlannedTrees => planned;
+        public void PreviewTrees(List<(int X,int Z)> cells,WoodOrder species)
+        {
+            if(species>=WoodOrder.Release) return;
+            foreach(var p in cells)
+            {
+                if(firTiles.ContainsKey(new Vector2Int(p.X,p.Z))) continue;
+                var mesh=Crown(species,3);
+                if(planned==plans.Count)
+                {
+                    if(!treePlan) treePlan=Keep(new Material(Resources.Load<Shader>("TreePlan")));
+                    plans.Add(Draw("Planned tree",mesh,treePlan));
+                }
+                var tree=plans[planned++];
+                tree.GetComponent<MeshFilter>().sharedMesh=mesh;
+                tree.transform.position=Ground(p.X,p.Z);
+                tree.transform.localScale=Vector3.one*.61f;
+                tree.enabled=true;
+            }
+        }
+
         static int FirStage(Plot tree) => tree.Ripe ? 3 : tree.Growth>=2f/3 ? 2 : tree.Growth>=1f/3 ? 1 : 0;
         static float FirSize(int stage) => stage switch { 0=>.29f, 1=>.47f, 2=>.69f, _=>1 };
 
@@ -84,10 +124,8 @@ namespace Hills
                 var root=Fir(cell.x,cell.y,FirSize(stage));
                 if(tree.Species!=WoodOrder.Fir)
                 {
-                    ref Mesh crown=ref crowns[(int)tree.Species,stage];
-                    if(!crown) crown=Keep(FirModel.Crown(tree.Species,stage));
                     var boughs=root.Find("Boughs");
-                    boughs.GetComponent<MeshFilter>().sharedMesh=crown;
+                    boughs.GetComponent<MeshFilter>().sharedMesh=Crown(tree.Species,stage);
                     props.Clear();
                     props.SetFloat("_Canopy",tree.Species==WoodOrder.Pine ? 1 : 2);
                     boughs.GetComponent<MeshRenderer>().SetPropertyBlock(props);
@@ -266,6 +304,7 @@ namespace Hills
 
         public void HideGarden()
         {
+            while(planned>0) plans[--planned].enabled=false;
             FieldOpening(Vector4.zero);
             if(gardenGrid) gardenGrid.enabled=false;
             if(sample) sample.gameObject.SetActive(false);

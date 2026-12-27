@@ -114,6 +114,13 @@ static class ForestChecks
             }
             Console.WriteLine($"{mode} grove {first} to {last}, late logs {lateLogs}");
             Check(first==4 && last>first && lateLogs>0,"Sustain and expand "+mode);
+            int index=village.Sites.FindIndex(s=>s.Kind==Kind.Forester);
+            var lodge=village.Sites[index];
+            var cell=lodge.Grove[0];
+            Check(village.MarkWood(index,WoodOrder.Oak,new[]{(cell.X,cell.Z)}) && !lodge.MayorField,"Take charge of a grove");
+            village.Tick(Town.DaySeconds);
+            Check(lodge.Grove.Count==last && lodge.Grove.Exists(p=>p.X==cell.X && p.Z==cell.Z && p.Order==WoodOrder.Oak),
+                "Personal orders survive mayor reviews");
             Check(village.Learned(Study.Nursery) && village.Sites.Exists(s=>s.Kind==Kind.Forester && s.Complete && s.GroveSet)
                 && village.Trees.Exists(t=>!t.Wild),$"Mayor renews {mode} woodland");
         }
@@ -147,7 +154,7 @@ static class ForestChecks
             Check(t.GroveCount(lodge)==1 && t.FirSeeds==0 && tree.Species==species && tree.Logs==logs &&
                 (tree.GX!=Town.Fine(-5) || tree.GZ!=Town.Fine(-4)),"Plant only clear ground");
             var outlook=t.TimberOutlook();
-            Check(outlook.Ready==0 && outlook.Growing==logs && outlook.Hall==0 && outlook.Next==(ticks-tree.Age+19)/20,"Forecast "+species);
+            Check(outlook.Ready==0 && outlook.Growing==logs && outlook.Hall==0 && outlook.Next==SimulationClock.NormalSeconds(ticks-tree.Age),"Forecast "+species);
             while(tree.Age<ticks-1 && !tree.Ripe) t.Tick(.05f);
             Check(!tree.Ripe && tree.ExtraStrikes==logs/2,"Wait for "+species);
             t.Tick(.05f);

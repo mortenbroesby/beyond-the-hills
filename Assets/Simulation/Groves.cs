@@ -155,7 +155,7 @@ namespace Hills
                 else
                 {
                     growing+=t.Logs;
-                    int seconds=(t.Species.GrowthTicks()-t.Age+19)/20;
+                    int seconds=SimulationClock.NormalSeconds(t.Species.GrowthTicks()-t.Age);
                     if(next==0 || seconds<next) next=seconds;
                 }
             }
@@ -213,7 +213,7 @@ namespace Hills
         void StaffGrove(Site s,int index,Worker free)
         {
             if(!s.GroveSet) { s.Status="Paint a grove"; return; }
-            if(FirSeeds==0) { s.Status="Needs fir seeds"; return; }
+            if(FirSeeds==0) { s.Status=GroveCount(s)==s.Grove.Count ? "Grove planted" : "Needs tree seeds"; return; }
             foreach(var p in s.Grove)
             {
                 if(!CanReplant(s,p.X,p.Z) || Claimed(p.X,p.Z)) continue;

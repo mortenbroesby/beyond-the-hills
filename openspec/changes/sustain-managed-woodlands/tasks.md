@@ -1,8 +1,8 @@
 - [x] 1. Baseline openings, separate professions, price Forestry, integrate school and lodge planning and prove renewal without player intervention.
 - [x] 2. Implement persistent mixed designations, cutting and protection with preview, confirmation, cancellation, clearance and recovery.
 - [x] 3. Prove species timing, physical yields, seed custody, labour and solo control. Verify models, stages and stumps.
-- [ ] 4. Forecast production and demand. Tune mayor reserves, shortage response and expansion against long-run trials.
-- [ ] 4a. Inspect species palette, pale world previews and dismissal in phone and desktop layouts.
+- [x] 4. Forecast production and demand. Tune mayor reserves, shortage response and expansion against long-run trials.
+- [x] 4a. Inspect species palette, pale world previews and dismissal in phone and desktop layouts.
 - [ ] 5. Add renewable fruit, resin and nuts with real uses and recovery checks.
 - [ ] 6. Verify complete journeys, dock, touch-sized and desktop views, replay, documentation and integration on main.
 
@@ -29,3 +29,9 @@ Release simulation and focused forest checks passed, including mixed orders, a r
 ## Mixed timber
 
 The Release suite and focused forest checks passed. For each species check the last unripe tick, the mature tick, the in-transit total before any delivery, restoration while hauling, final rack and hall quantities, and exactly one replant. The existing falling trunk leaves a short cosmetic stump. ProofMac grove passed at 390×844, 844×390 and 1280×720. The forester planted oak last, so the proof observes all four ripe at 230 seconds. Inspected brush sizes, labels and mixed trees. Closely planted crowns can hide each other, so include spaced specimens and a stump in the integrated review. No physical touch or web run.
+
+## Forecast and silhouettes
+
+The 24 Village Lab starts served 864 of 864 meals and reached 216 residents combined at the fifth dawn after starting. All completed a lodge by the second dawn. In 12-day Easy and Normal runs (seed 7), planting grew from four to six cells. Each had 18 on the rack before the test withdrew unbooked timber and boards on day nine. Both harvested another 60 logs before the end. Personal edits held through an additional day. Release suite and focused forestry checks passed. Brush times convert simulation ticks to normal player seconds, including the 5/6 clock rate.
+
+ProofMac grove and rack passed at all three window sizes, plus portrait dock. Inspected selected outlines, labels, projected crowns, the comparison stand and temporary stump. Initial shared shading also tinted the hall. A separate tree preview material resolved that in all three views. The proof compares spaced specimens after real planting and explicitly removes one for the stump close-up. Recheck chips after a large time step during final integration. Physical touch and WebGL remain untested.
