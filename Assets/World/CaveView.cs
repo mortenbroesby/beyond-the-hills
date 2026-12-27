@@ -117,7 +117,7 @@ namespace Hills
                 oreSites[i].localPosition=new Vector3(p.x,0,p.z);
             }
             cavePick=Actor("Pickaxe",new BuildingModel().WorkTool(true),caveHero);
-            caveSpear=Actor("Wooden spear",new BuildingModel().AshSpear(),caveHero);
+            caveSpear=Actor("Spear",new BuildingModel().AshSpear(town.SpearTier),caveHero);
             // Bound each mesh to 16-bit indices and cull distant stretches separately.
             for(int z=-CaveTrail.Radius;z<CaveTrail.StartZ+5;z+=8)
                 Draw("Gallery",Keep(new BuildingModel().CaveHall(z)),caveStone,cavern);
@@ -152,9 +152,19 @@ namespace Hills
             sealedChest=caveTreasure.GetComponent<MeshFilter>().sharedMesh;
         }
 
+        int mountedSpear;
         public void ShowCave(Worker worker)
         {
-            if(!cavern) BuildCave(worker);
+            if(!cavern)
+            {
+                BuildCave(worker);
+                mountedSpear=town.SpearTier;
+            }
+            else if(mountedSpear!=town.SpearTier)
+            {
+                mountedSpear=town.SpearTier;
+                SetModel(caveSpear,new BuildingModel().AshSpear(mountedSpear));
+            }
             View.enabled=false;
             cavern.gameObject.SetActive(true);
             caveCamera.transform.rotation=View.transform.rotation;
@@ -257,6 +267,7 @@ namespace Hills
                 caveSpear.localPosition=caveRig.ToolGrip;
                 caveSpear.localRotation=caveRig.LoadRotation;
             }
+            OutfitTraveller(caveRig,caveHero,ref caveBag);
             for(int i=0;i<sentinels.Length;i++)
             {
                 var model=sentinels[i];

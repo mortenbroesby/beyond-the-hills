@@ -146,7 +146,30 @@ namespace Hills
                         j==4 ? Color.Lerp(tone,Color.white,.28f) : j<3 ? tone*.78f : tone);
         }
 
-        internal Mesh WorkTool(bool pick)
+        internal Mesh TrailBag(int tier)
+        {
+            float width=.23f+tier*.047f, height=.18f+tier*.058f;
+            var hide=tier==0 ? Bark : tier==1 ? Dye(0x995024) : Spruce;
+            Block(0,0,0,width,height,.128f,hide);
+            Block(0,height*.28f,-.062f,width+.013f,height*.42f,.048f,tier==0 ? Pine : Bark);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=side*width*.29f;
+                Block(x,0,-.088f,.024f,height,.012f,Heart);
+                Block(x,.008f,-.098f,.038f,.032f,.012f,Ochre);
+                if(tier==2) Block(side*width*.52f,-.047f,0,.059f,.117f,.11f,Bark);
+            }
+            if(tier==2)
+            {
+                float y=height*.5f+.045f;
+                Log(new(-.215f,y,0),new(.215f,y,0),.059f,Dye(0xc9a66c),Heart);
+                for(int side=-1;side<=1;side+=2)
+                    Log(new(.09f*side,y,0),new(.12f*side,y,0),.064f,Bark,Bark);
+            }
+            return Join("Trail bag");
+        }
+
+        internal Mesh WorkTool(bool pick,int tier=0)
         {
             Log(Vector3.down*.084f,Vector3.up*.345f,.012f,Heart,Pine);
             Log(Vector3.down*.087f,Vector3.down*.069f,.014f,Bark,Heart);
@@ -154,8 +177,14 @@ namespace Hills
                 ToolHead(Iron,(-.135f,.288f,0,0),(-.132f,.29f,.027f,.004f),(-.065f,.317f,.016f,.016f),
                     (0,.325f,.023f,.024f),(.084f,.305f,.014f,.014f),(.154f,.262f,0,0));
             else
-                ToolHead(Slate,(-.035f,.319f,0,0),(-.034f,.319f,.018f,.033f),(0,.319f,.022f,.034f),
+                ToolHead(tier>0 ? Dye(0xc3d0d5) : Slate,(-.035f,.319f,0,0),(-.034f,.319f,.018f,.033f),(0,.319f,.022f,.034f),
                     (.049f,.312f,.013f,.04f),(.079f,.304f,.002f,.056f),(.08f,.304f,0,.056f));
+            if(tier==2)
+            {
+                Log(Vector3.up*.244f,Vector3.up*.287f,.021f,Ochre,Heart);
+                Log(Vector3.down*.068f,Vector3.up*.084f,.018f,Tar,Ochre);
+                ToolHead(Iron,(-.091f,.319f,0,0),(-.079f,.319f,.01f,.04f),(0,.319f,.022f,.027f));
+            }
             return Join(pick ? "Quarry pick" : "Felling axe");
         }
 
@@ -180,10 +209,18 @@ namespace Hills
             return Join("Bound flint pick");
         }
 
-        internal Mesh FishingRod()
+        internal Mesh FishingRod(int tier=0)
         {
             var tip=new Vector3(.13f,.64f,.87f);
-            Beam(new Vector3(.17f,-.175f,-.067f),tip,.012f,Heart);
+            var butt=new Vector3(.17f,-.175f,-.067f);
+            Beam(butt,tip,.012f+.005f*tier,tier==2 ? Spruce : Heart);
+            if(tier>0)
+            {
+                var reel=Vector3.Lerp(butt,tip,.19f)+Vector3.down*.043f;
+                Log(reel-Vector3.right*.04f,reel+Vector3.right*.04f,.048f,tier==1 ? Slate : Ochre,Iron);
+                for(int i=1;i<=tier+1;i++)
+                    Beam(Vector3.Lerp(butt,tip,i*.29f),Vector3.Lerp(butt,tip,i*.29f+.04f),.032f,tier==2 ? Ochre : Iron);
+            }
             Beam(tip,new Vector3(.13f,-.58f,.87f),.003f,Trim);
             Block(.13f,-.57f,.87f,.025f,.046f,.025f,Red);
             return Join("Rod and float");
@@ -293,6 +330,7 @@ namespace Hills
             public Vector2 Previous, Velocity;
             public bool Positioned;
             public ResidentRig Model;
+            public MeshFilter Bag;
             public Vector3 Heading=Vector3.back;
             public float Cycle, Weight, Run, Setup;
         }
@@ -305,6 +343,27 @@ namespace Hills
             MetalLoad.Charge => charge, MetalLoad.Charcoal => coal, MetalLoad.Iron => bars,
             _ => w.CartLog ? cart : SolidLoad(w.Cargo)
         };
+
+        readonly Mesh[] bags=new Mesh[3], rods=new Mesh[3], axes=new Mesh[3];
+        MeshFilter roomBag,caveBag;
+
+        void OutfitTraveller(ResidentRig rig,Transform body,ref MeshFilter bag)
+        {
+            if(rig==null || !rig.IsTraveller)
+            {
+                if(bag && bag.gameObject.activeSelf) bag.gameObject.SetActive(false);
+                return;
+            }
+            rig.Dress(town.CoatTier);
+            int tier=town.PackTier;
+            if(!bags[tier]) bags[tier]=Keep(new BuildingModel().TrailBag(tier));
+            if(!bag) bag=Draw("Trail bag",bags[tier],figureWood,body).GetComponent<MeshFilter>();
+            if(!bag.gameObject.activeSelf) bag.gameObject.SetActive(true);
+            if(bag.sharedMesh!=bags[tier]) bag.sharedMesh=bags[tier];
+            bag.transform.SetLocalPositionAndRotation(
+                rig.PackPose.MultiplyPoint3x4(new Vector3(0,.605f,-.128f))*rig.Stature,rig.PackPose.rotation);
+            bag.transform.localScale=Vector3.one*rig.Stature*.76f;
+        }
 
         Mesh trestle,quarryStone,copperLoad,axe,pickaxe,flintPick,hoe,sickle,sheaf,flourSack,loaf,rod,trout,hammer,frameSaw,cart,wheels;
         Mesh SolidLoad(Good cargo) => cargo==Good.Log ? log : cargo==Good.Plank ? plank :
@@ -358,14 +417,19 @@ namespace Hills
             plank=Keep(Timber(false));
             hammer=Keep(new BuildingModel().BuilderHammer());
             frameSaw=Keep(new BuildingModel().FrameSaw());
-            axe=Keep(new BuildingModel().WorkTool(false));
+            axe=axes[0]=Keep(new BuildingModel().WorkTool(false));
+            for(int tier=1;tier<=2;tier++)
+            {
+                axes[tier]=Keep(new BuildingModel().WorkTool(false,tier));
+                rods[tier]=Keep(new BuildingModel().FishingRod(tier));
+            }
             hoe=Keep(new BuildingModel().FieldTool(false));
             sickle=Keep(new BuildingModel().FieldTool(true));
             flintPick=Keep(new BuildingModel().FlintPick());
             pickaxe=Keep(new BuildingModel().WorkTool(true));
             quarryStone=Keep(new BuildingModel().QuarryStone());
             copperLoad=Keep(new BuildingModel().CopperLoad());
-            rod=Keep(new BuildingModel().FishingRod());
+            rod=rods[0]=Keep(new BuildingModel().FishingRod());
             trout=Keep(new BuildingModel().Trout());
             sheaf=Keep(GrainModel.Sheaf());
             flourSack=Keep(GrainModel.Sack());
@@ -590,7 +654,7 @@ namespace Hills
                 if(w.Task==Work.Square && w.X==town.SquareX && w.Z==town.SquareZ) actor.Heading=w.OffsetX<-.2f ? Vector3.right : Vector3.left;
                 bool picking=w.HammerPickup>0 && !reduced;
                 float toolReach=picking ? Sin(PI*w.HammerPickup/Worker.PickupDuration) : 0;
-                var load=picking || firing ? null : casting ? rod : w.Catch ? trout : fitting ? null : CarriedMesh(w);
+                var load=picking || firing ? null : casting ? (w.Adventurer ? rods[town.RodTier] : rod) : w.Catch ? trout : fitting ? null : CarriedMesh(w);
                 actor.Solid.enabled=load!=null;
                 actor.Bundle.enabled=!firing && !picking && !fitting && load==null && w.Cargo!=Good.None;
                 if(load) actor.Filter.sharedMesh=load;
@@ -711,6 +775,7 @@ namespace Hills
                     var hold=casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : feeding ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed);
+                    if(w.Adventurer) OutfitTraveller(actor.Model,actor.Body.transform,ref actor.Bag);
                 }
                 var facing=actor.Positioned && !feeding ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
                     : Quaternion.LookRotation(actor.Heading);
@@ -722,7 +787,7 @@ namespace Hills
                 {
                     var tool=fieldTool ? (w.Task==Work.Till ||
                         !town.Sites[w.SiteIndex].Field[w.Field].Crop.Grain() ? hoe : sickle) :
-                        quarry ? pickaxe : breakingStone ? flintPick : chopping ? axe : sawing ? frameSaw : hammer;
+                        quarry ? pickaxe : breakingStone ? flintPick : chopping ? axes[w.Gear!=Gear.Axe || !w.IronTool ? 0 : w.Fitted==Fitting.Brass ? 2 : 1] : sawing ? frameSaw : hammer;
                     if(actor.ToolFilter.sharedMesh!=tool) actor.ToolFilter.sharedMesh=tool;
                     bool packed=w.Cargo!=Good.None && !picking;
                     var position=packed ? new Vector3(.19f,.56f,-.12f) : actor.Model.ToolGrip;

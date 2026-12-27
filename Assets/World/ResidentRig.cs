@@ -208,6 +208,7 @@ namespace Hills
             }
             if(traveller!=null)
             {
+                PackPose=torso;
                 traveller.Pose(cycle,weight,torso,joints,loaded,strike,tend,lift,stature,run,hold);
                 return;
             }

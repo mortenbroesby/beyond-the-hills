@@ -2119,6 +2119,68 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckFieldKit(int step)
+        {
+            int tier=(step-1)/5, pose=(step-1)%5;
+            void Outfit(Town start)
+            {
+                start.PackTier=start.SpearTier=start.RodTier=start.CoatTier=tier;
+                StartValley(null,start);
+            }
+            void CloseView()
+            {
+                var w=town.Workers[town.Player];
+                world.Size=zoom=Mathf.Max(1.75f,.95f/Aspect);
+                world.Focus(w.X,w.Z);
+                world.Refresh(0,true);
+            }
+            switch(pose)
+            {
+                case 0:
+                    Outfit(Town.NewJourney(9));
+                    var runa=town.Workers[town.Player];
+                    runa.Slots[0].Iron=tier>0;
+                    runa.Slots[0].Fit=tier==2 ? Fitting.Brass : Fitting.None;
+                    if(!Save()) throw new Exception("Save field kit");
+                    StartValley(saved);
+                    CloseView();
+                    Shot("Front"+tier);
+                    break;
+                case 1:
+                    world.Turn(1,true);
+                    world.Turn(1,true);
+                    CloseView();
+                    Shot("Back"+tier);
+                    break;
+                case 2:
+                    town.ChopNearestFir();
+                    for(int i=0;i<500 && town.ChopTicks<4;i++) Advance(.05f);
+                    if(town.ChopTicks<4) throw new Exception("Axe strike");
+                    world.Turn(1,true);
+                    CloseView();
+                    Shot("Axe"+tier);
+                    break;
+                case 3:
+                    Outfit(Town.NewJourney(9));
+                    GuestAction("Actions");
+                    GuestAction("Gather");
+                    GuestAction("Fish");
+                    for(int i=0;i<500 && !town.Reeling;i++) Advance(.05f);
+                    if(!town.Reeling) throw new Exception("Cast in field kit");
+                    CloseView();
+                    Shot("Rod"+tier);
+                    break;
+                case 4:
+                    Outfit(Town.InhabitedVillage(9,Difficulty.Normal,true));
+                    BeginExpedition(true);
+                    if(!town.Cave.Active) throw new Exception("Spear expedition");
+                    Advance(.25f);
+                    Shot("Spear"+tier);
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSmithOrder(int step)
         {
             if(step<=3) return CheckMeadow(step);
