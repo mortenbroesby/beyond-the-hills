@@ -12,7 +12,7 @@ static class MillStoryChecks
     {
         string issue=t.MoveTo(x,z);
         Check(issue=="",$"Walk to {x},{z} {issue}");
-        t.Tick(28);
+        t.Tick(28,busy:true); // Keep the mill interaction active on arrival.
     }
 
     static Town Restore(Town t)
@@ -47,7 +47,7 @@ static class MillStoryChecks
         Check(t.PitchCamp(-4,0),"Make a home");
         t.Tick(6);
         Check(t.SettleHere(false),"Start the hall");
-        t.Tick(18);
+        t.Tick(18,busy:true); // Stay at the hall for the pack transfer.
         t=Restore(t);
         Check(t.MillNews && t.Transfer(Good.Flour,false) && t.Transfer(Good.Grain,true),"Stock and pack");
         Walk(t,t.MillX,t.MillZ+1);

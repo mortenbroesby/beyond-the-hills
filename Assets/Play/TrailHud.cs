@@ -264,6 +264,14 @@ namespace Hills
             float button=Max(52,46/scale),height=button+110;
             float y=H-(town.SoloJourney ? 8 : 86)-height;
             HudPanel(x,y,width,height);
+            if(town.HelpingVillage)
+            {
+                bool timber=fisher.Task==Work.Chop;
+                Label(x+4,y+8,width-8,34,timber ? "Cutting timber" : "Fishing for the village",17,true,Gold);
+                Label(x+4,y+42,width-8,48,timber ? "The woodcutter needs logs." : "Runa will bring the catch home.",15);
+                if(Button(x+10,y+100,width-20,"Take over",size:16,h:button)) town.ResumeRuna();
+                return;
+            }
             ActionIcon(x+10,y+6,32,MarkArt.Fish);
             bool playing=town.Reeling;
             bool ready=town.ReelReady && !paused;

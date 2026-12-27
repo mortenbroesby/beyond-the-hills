@@ -17,7 +17,8 @@ namespace Hills
             t.UnpackStop();
             t.InvitationTick=1+RoadTicks+UnloadTicks;
             t.ReceiveSettlers();
-            t.TakeCharge();
+            t.ReleaseControl();
+            t.Appoint(0);
             return t;
         }
 

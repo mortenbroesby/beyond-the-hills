@@ -85,11 +85,13 @@ namespace Hills
         public bool TakeControl(int index)
         {
             if (index < 0 || index >= Workers.Count || (Adventurer>=0 && index!=Adventurer)) return false;
+            if(FoundedVillage) ResumeRuna();
             if (Controlled == index) return true;
             if(OpenMeadow) ResumeControlOfCare(Workers[index]);
             ReleaseControl();
             Controlled = index;
             Worker w = Workers[index];
+            if(w.Adventurer && w.Task==Work.Out && w.Cargo==Good.Log) return true;
             // Leave a salvager's pickup intact. Finish custody before accepting a new task.
             if (w.Produce!=Crop.None || w.Task == Work.Recover || (w.Task==Work.Forage && w.Basket)) return true;
             if (Travelling(w)) { RecallHero(); return true; }
@@ -109,6 +111,7 @@ namespace Hills
         {
             if (Controlled < 0) return;
             Worker w = Workers[Controlled];
+            if(FoundedVillage) ResumeRuna();
             KitchenTicks=0;
             ReelTicks=ReelAttempt=0;
             if (w.Task == Work.Manual || w.Task==Work.Fishing)
@@ -212,6 +215,7 @@ namespace Hills
             else if (pack && tool != PlotKind.Harvest && tool != PlotKind.Fell) return "Choose grain or a fir";
             if (pack && tool!=PlotKind.Break && Workers[Controlled].Room(tool==PlotKind.Fell ? Good.Log : Good.Grain)==0) return "Pack full";
             Worker w = Workers[Controlled];
+            if(HelpingVillage) ResumeRuna();
             if (w.Task is not (Work.Manual or Work.Fishing) && tool!=PlotKind.Walk) return "Returning goods first";
             int length=row ? RowLength(gx,gz,tool,crop) : 1;
             if(length<1) return "Choose prepared soil";
