@@ -56,3 +56,6 @@ Give two neighbours a concrete reason to come to the village during its first ho
 
 ### The first gathering
 A village that reaches ten people deserves a visible celebration, with a choice about its future that can wait for the player. Keep planning, solo travel and attendance independent.
+
+### Player guidance and final replay
+Help players find the new optional paths in the existing guide. Finish the chest acceptance journey where a fixed warehouse site stopped the historical replay.

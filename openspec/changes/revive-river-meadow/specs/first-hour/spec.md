@@ -264,3 +264,14 @@ A growing meadow SHALL mark its first ten villagers with a single gathering and 
 #### Scenario: Decide later
 - **WHEN** the player waits past the gathering, restores and selects trade, farming, craft or exploration
 - **THEN** only the selected benefit applies, the choice persists and the festival cannot repeat
+
+### Requirement: First-hour guidance and chest replay
+The game SHALL describe the current meadow journeys and keep public storage selectable at the smaller chest size.
+
+#### Scenario: Choosing a first activity
+- **WHEN** a player opens About and roadmap
+- **THEN** the playable guide explains starting choices, optional village decisions, home, travel and fishing
+
+#### Scenario: Public stores after a delivery
+- **WHEN** the player builds a warehouse on a legal site, enters the hall or warehouse and selects the public lid
+- **THEN** shared storage opens and the player can return outdoors
