@@ -538,7 +538,7 @@ namespace Hills
 
         Mesh Barn(int stage,string label)
         {
-            const float w=1.30f,d=.51f,eave=2.43f,rise=.90f,front=Centre-d;
+            const float w=1.30f,d=.51f,eave=1.69f,rise=.46f,front=Centre-d;
             Mesh Finish()
             {
                 for(int i=0;i<vertices.Count;i++)
@@ -575,25 +575,21 @@ namespace Hills
                 for(int i=-12;i<=12;i++)
                 {
                     float x=i*w/12.5f;
-                    Block(x,1.33f,z,w/12.5f-.003f,2.2f,.052f,Weather(Red));
-                    Block(x+.052f,1.33f,z+side*.031f,.014f,2.2f,.024f,Weather(Red));
+                    float height=eave-.22f;
+                    Block(x,eave-height/2,z,w/12.5f-.003f,height,.052f,Weather(Red));
+                    Block(x+.052f,eave-height/2,z+side*.031f,.014f,height,.024f,Weather(Red));
                 }
                 if(stage<4) continue;
                 for(int end=-1;end<=1;end+=2)
                 {
-                    float x=end*1.05f;
-                    Window(new Vector3(x,1.23f,z+side*.048f),side<0 ? 0 : 180,.51f);
-                    Block(end*.79f,1.32f,z+side*.05f,.09f,2.22f,.07f,Trim);
-                    Beam(new Vector3(end*1.30f,1.82f,z+side*.054f),
-                        new Vector3(end*.92f,2.4f,z+side*.054f),.076f,Trim);
+                    Block(end*.79f,.95f,z+side*.05f,.09f,1.46f,.07f,Trim);
+                    if(side>0) Window(new Vector3(end*.49f,1.03f,z+.048f),180,.63f);
                 }
-                Window(new Vector3(side*(w+.04f),1.23f,Centre),-90*side,.77f);
+                Window(new Vector3(side*(w+.04f),1.02f,Centre),-90*side,.65f);
                 Block(side*w,eave,Centre,.125f,.1f,2*d,Trim);
-                for(int i=-2;i<=2;i++)
-                    Block(side*(w+.037f),2.72f,Centre+i*.085f,.029f,.31f,.049f,Bark);
             }
             if(stage<4) return Finish();
-            // Paired sliding leaves under a working-height loft hatch.
+            // The doors keep their working height under the low eaves.
             Block(0,.12f,front-.14f,1.45f,.21f,.31f,Stone);
             Block(0,1.59f,front-.091f,1.73f,.11f,.13f,Trim);
             for(int side=-1;side<=1;side+=2)
@@ -610,12 +606,15 @@ namespace Hills
                 }
                 Block(side*.105f,.9f,front-.16f,.046f,.16f,.038f,Iron);
             }
-            Block(0,1.97f,front-.05f,.91f,.6f,.062f,Trim);
-            Block(0,1.97f,front-.094f,.8f,.51f,.044f,Tar);
-            for(int i=-4;i<=4;i++) Block(i*.083f,1.85f,front-.13f,.08f,.22f+.08f*Roll(),.092f,Weather(Heart));
-            Block(0,2.32f,front-.27f,.096f,.104f,.73f,Bark);
-            Log(new Vector3(-.055f,2.22f,front-.60f),new Vector3(.055f,2.22f,front-.60f),.083f,Iron,Heart);
-            Block(0,1.93f,front-.67f,.023f,.6f,.023f,Heart);
+            // Two bound straw bales beside the doors, opposite the pickup shelf.
+            for(int i=0;i<2;i++)
+            {
+                float y=.17f+i*.29f,x=-1.05f+i*.03f;
+                for(int layer=0;layer<5;layer++)
+                    Block(x,y+(layer-2)*.057f,front-.22f,.43f,.059f,.30f,Weather(Heart));
+                for(int band=-1;band<=1;band+=2)
+                    Block(x+band*.12f,y,front-.22f,.026f,.30f,.32f,Ochre);
+            }
             return Finish();
         }
 

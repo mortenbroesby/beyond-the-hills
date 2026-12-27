@@ -28,7 +28,7 @@ namespace Hills
             for(int j=0;j<3;j++)
             for(int i=0;i<3;i++)
             {
-                points[j*3+i]=Ground(x+(i-1)*.46f,z+(j-1)*.46f)-centre+Vector3.up*.012f;
+                points[j*3+i]=Ground(x+(i-1)*.5f,z+(j-1)*.5f)-centre+Vector3.up*.012f;
                 uv[j*3+i]=new Vector2(i*.5f,1-j*.5f);
             }
             mesh=Keep(new Mesh {name="Field soil",vertices=points,uv=uv,
@@ -143,17 +143,21 @@ namespace Hills
                 }
                 var soil=Draw("Soil",FieldSoil(x,z),shade,row);
                 props.Clear();
-                props.SetFloat("_Bed",2);
+                props.SetFloat("_Bed",3);
                 soil.SetPropertyBlock(props);
                 if(stage==0) continue;
                 bool barley=site.IsBarley(i);
                 int growth=stage is 4 or 7 ? 2 : stage is 1 or 5 ? 0 : 1;
-                for(int j=0;j<(barley ? 6 : 4);j++)
+                // Half a row of clearance on both sides gives the same pitch across tiles.
+                int rows=barley ? 3 : 2;
+                for(int j=0;j<2*rows;j++)
                 {
                     var crop=Draw(barley ? "Barley" : "Wheat",Wheat(growth),solidSurface,row).transform;
-                    crop.position=Ground(x+(j%2==0 ? -.215f : .215f),z+(barley ? (j/2-1)*.29f : j<2 ? -.215f : .215f));
+                    crop.position=Ground(x+(j%2==0 ? -.25f : .25f),z+(j/2+.5f)/rows-.5f);
                     crop.localRotation=Quaternion.Euler(0,90*j,0);
-                    crop.localScale=barley ? new Vector3(.8f,.78f,.8f) : new Vector3(1,stage==2 ? .55f : 1,1);
+                    // Quarter turns swap the short and long axes of barley clumps.
+                    crop.localScale=!barley ? new Vector3(1.3f,stage==2 ? .55f : 1,1.3f) :
+                        j%2==0 ? new Vector3(1.3f,.78f,.87f) : new Vector3(.87f,.78f,1.3f);
                 }
             }
         }
