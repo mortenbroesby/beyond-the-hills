@@ -120,3 +120,4 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 
 ### Chest scale
 - [ ] Compare closed and opened caches with Runa, verify the vault and check room selection and private and shared transfers at three viewport sizes.
+- [ ] Correct the detached joystick seen beside the shared chest in short landscape and verify both layouts.

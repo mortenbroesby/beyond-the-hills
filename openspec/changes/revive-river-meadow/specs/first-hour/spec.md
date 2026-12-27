@@ -162,3 +162,7 @@ Chests SHALL be smaller relative to the person beside them and retain the same i
 #### Scenario: Selecting a smaller room chest
 - **WHEN** a resident selects a private or public chest in a room
 - **THEN** smaller boards and hardware distinguish the lid, the private red and public blue colours remain clear, and the previous selection envelope and storage capacity are preserved
+
+#### Scenario: Room stick beside the chest controls
+- **WHEN** a resident selects a chest with the action row clear of the lower-left corner
+- **THEN** the joystick sits against that safe edge while narrow screens keep it above the prompt and buttons

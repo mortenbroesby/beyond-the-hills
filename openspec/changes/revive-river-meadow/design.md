@@ -52,3 +52,6 @@ Use the existing baked traveller and fabric atlas. Keep her gold edging and orig
 
 ### Smaller chests
 Keep one original procedural chest. Compare the current 1.35 outdoor and 1.43 vault multipliers with the 0.76 room model against Runa. Remove the oversized outdoor multipliers. Aim at a lid around knee height in the meadow and slightly lower indoors. Preserve the existing furniture interaction envelope, floor cells, controls, colour coding and public and private capacity. Refine the same mesh at every zoom with fitted boards, arched wooden lid, dark bands, rivets, brass lock, handles and a hollow open state. Retain the red cache and blue public cue. Decisions 16 and 27 still govern ownership and deliberate use.
+
+### Room control alignment
+The shared chest capture revealed an unsupported joystick in short landscape rooms. Match the cabin rule wherever the room row leaves the lower-left corner clear. Keep the existing height above the centred prompt and action row on narrow screens. Do not shift the base during a drag.
