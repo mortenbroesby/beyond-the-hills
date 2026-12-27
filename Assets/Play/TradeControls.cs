@@ -199,9 +199,8 @@ namespace Hills
             if(s.Kind==Kind.Forester)
             {
                 Label(x,y+94,316,46,s.GroveSet ? $"{town.GroveCount(s)}/{s.Grove.Count} trees · {town.FirSeeds} seeds" :
-                    "Choose a tree, then paint a grove",16,true,Gold);
-                SiteButton(MapCommand.Fir,x,y+150,155,"Paint fir",false,!s.Suspended);
-                SiteButton(MapCommand.Birch,x+161,y+150,155,"Paint birch",false,!s.Suspended);
+                    $"Choose a species · {town.FirSeeds} seeds",16,true,Gold);
+                SiteButton(MapCommand.PlantTrees,x,y+150,316,"Plant trees",true,!s.Suspended);
             }
             if(s.Kind==Kind.Forester) { ForestryButtons(s,x,y); return; }
             SiteButton(MapCommand.Suspend,x,y+200,155,s.Suspended?"Resume":"Suspend");

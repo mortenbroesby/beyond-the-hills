@@ -23,3 +23,13 @@ The cutting plan is village-wide so a second shed or idle Runa cannot defeat it.
 ## Timber pace
 
 One village day takes 240 seconds. The initial three-day birch estimate would delay the first renewal by 720 seconds in a village that uses its starting trees to reach Forestry. Keep the tested 22.5 and 45 second opening for birch and fir. Start pine at 80 and oak at 135 seconds, rewarding patience with better yield per seed. Show the growth duration on the brush. Keep the first strike count for wild trees and birch, then add one, two or four strikes. Retain the cut base for a few seconds after the crown falls or until replacement. These are cosmetic stumps.
+
+## Forecast and renewal
+
+Report hall logs and shed racks separately from consumption today, ripe yield, growing yield and the next maturity in simulation seconds. Exclude protected, restricted and pending-clear trees from ordinary cutter supply. Maturity predicts the tree, not a delivery.
+
+Start the mayor with four planting cells in a founding village. Expand as timber demand or population grows, up to nine cells and within the seed cycle. Prefer birch in shortages. Diversify later plantings with longer-lived trees when rack and hall supplies cover heat and a working reserve. Never spend the player's market currency or rewrite a manual plan. A classic start keeps its original nine-cell block. Check renewed cutting beyond the opening and measure meals and residents in repeated River Meadow runs.
+
+## Planting silhouettes
+
+The owner requested species silhouettes and a clearer planting palette. The Timberborn [toolbar](https://timberborn.wiki.gg/wiki/Tool_group) and [planting example](https://game8.co/articles/reviews/timberborn-review) separate species selection, tool information and planned trees on the land. Use original valley meshes to draw species silhouettes. Put names, selected growth and yield within the phone dock, reachable without hover. Keep the forecast available from the cutting plan and avoid covering the painting area. Show pale miniature mature crowns on empty planned cells. Keep real trees visible when changing their successors. No paid assets or persistent world markers.

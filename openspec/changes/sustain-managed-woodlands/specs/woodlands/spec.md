@@ -14,6 +14,10 @@ The mayor SHALL provide for renewal early and respond to local timber demand whi
 - **WHEN** a founded village with delegated learning and available land develops from ordinary resources
 - **THEN** the mayor funds the school and lodge, obtains Forestry, staffs and renews groves and expands planting as demand grows
 
+#### Scenario: Growing demand under delegation
+- **WHEN** a growing village needs more logs and has a staffed mayor-planned lodge with available land
+- **THEN** it expands planting, keeps a quick renewal option in shortage, and leaves manually edited plans untouched
+
 ### Requirement: Persistent woodland orders
 Players SHALL be able to mark mixed planting, cutting and protected land separately.
 
@@ -43,6 +47,10 @@ The village SHALL distinguish stored timber, consumption and expected production
 - **WHEN** the player checks a growing grove
 - **THEN** projected yield and timing are visible without counting future timber as stock
 
+#### Scenario: Protected timber
+- **WHEN** a healthy tree falls outside the cutting plan or becomes protected
+- **THEN** its yield is absent from both ripe and growing timber totals and stored logs are unchanged
+
 ### Requirement: Standing produce
 Standing woodland SHALL support fruit, nuts and resin.
 
@@ -56,3 +64,10 @@ Starting valleys SHALL allow an initial timber chain and a separate use of logs 
 #### Scenario: Smelt before planting
 - **WHEN** a player opens the classic settlement, builds a cutter, sawmill and quarry and orders copper parts
 - **THEN** a finite stand of reachable wild firs provides the opportunity to fuel the bench while the shed remains unable to plant
+
+### Requirement: Species preview
+The planting palette SHALL show the shape of the mature tree and describe growth and yield without hover.
+
+#### Scenario: Preview a stand
+- **WHEN** a player selects a species and paints empty cells
+- **THEN** temporary tree silhouettes identify the intended planting before confirmation and disappear on cancellation, without consuming seeds or changing the grove

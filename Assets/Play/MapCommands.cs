@@ -14,7 +14,7 @@ namespace Hills
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Smoking,
             Farmer, Harvester, AutoFarm, DoneFarm, BuilderSlot, BuilderLimit, AutoBuilder, DoneBuilder,
-            PrevFurniture, NextFurniture, Furnish, ReuseSet, MillRuns, HallFirst, VisitShop, Invite, ReviewGuest, Birch, Fir, Cutting, Bell
+            PrevFurniture, NextFurniture, Furnish, ReuseSet, MillRuns, HallFirst, VisitShop, Invite, ReviewGuest, PlantTrees, Cutting, Bell
         }
 
         Worker SelectedWorker => follow>=0 && follow<town.Workers.Count ? town.Workers[follow] : null;
@@ -174,8 +174,7 @@ namespace Hills
                     break;
                 case MapCommand.PrevFurniture: furnitureTarget=(furnitureTarget+arg-1)%arg; break;
                 case MapCommand.NextFurniture: furnitureTarget=(furnitureTarget+1)%arg; break;
-                case MapCommand.Birch: BeginWood(WoodOrder.Birch); break;
-                case MapCommand.Fir: BeginWood(WoodOrder.Fir); break;
+                case MapCommand.PlantTrees: BeginWood(WoodOrder.Birch); break;
                 case MapCommand.Cutting: BeginWood(WoodOrder.Cut); break;
                 default: ExecuteStaffing(action,arg); break;
             }
