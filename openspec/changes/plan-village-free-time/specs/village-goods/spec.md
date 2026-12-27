@@ -21,3 +21,8 @@ A founded meadow SHALL give available residents useful work and configurable out
 - **WHEN** a mayor is in office
 - **THEN** only the mayor decides evening durations according to food security, including while planning is paused
 - **AND** dismissing the mayor restores the player’s saved choices
+
+#### Scenario: An outing has a journey
+- **WHEN** getting to a venue takes part of the selected time
+- **THEN** the walk counts against the window, late guests share its deadline, and a trip that cannot reach the venue in time never starts
+- **AND** social time ends by 18:00 so free residents may begin games
