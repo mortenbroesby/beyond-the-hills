@@ -115,7 +115,7 @@ namespace Hills
             return true;
         }
 
-        public bool CanOpenChest(RoomVisit room) => room==null ? AtHall :
+        public bool CanOpenChest(RoomVisit room) => room==null ? AtHall || AtTent :
             AtDoor(room.House) && room.ChestSlots!=null;
 
         public int ChestAmount(bool store,int index,bool stack,RoomVisit roomVisit=null)

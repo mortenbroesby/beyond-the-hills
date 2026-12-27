@@ -94,8 +94,9 @@ namespace Hills
                     if(selectedFurniture!=visit.House.StoreCell) throw new Exception("Blue chest lid");
                     UseFurniture();
                     if(panel!=Panel.Chest || !visit.Shared) throw new Exception("Village exchange");
-                    if(visit.ChestSlots[0].Good!=Good.Plank || !town.TransferChest(false,0,false,visit) ||
-                        !town.TransferChest(true,0,true,visit) || visit.ChestSlots[0].Count!=3)
+                    if(visit.ChestSlots[0].Good!=Good.Plank || visit.ChestSlots[0].Count!=Town.PartyPlanks ||
+                        !town.TransferChest(false,0,false,visit) || town.TransferChest(false,0,false,visit) ||
+                        !town.TransferChest(true,0,true,visit) || visit.ChestSlots[0].Count!=Town.PartyPlanks)
                         throw new Exception("Public chest slot exchange");
                     Shot("VillageStores");
                     return ProofAction.Hold;

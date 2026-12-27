@@ -82,7 +82,8 @@ namespace Hills
             float x=W-380;
             bool root=trailPage==TrailPage.Actions;
             bool locate=root && !new Rect(0,0,W,H).Contains(HudPoint(world.WorkerPoint(town.Controlled)));
-            float height=root ? (town.SoloJourney ? 376 : 310) : trailPage==TrailPage.Gather ? 332 : 266;
+            bool atStop=trailPage==TrailPage.Camp && town.AtFire && !town.InvitationSent;
+            float height=root ? (town.SoloJourney ? 376 : 310) : trailPage==TrailPage.Gather || atStop ? 332 : 266;
             float y=H-height-8;
             HudPanel(x,y,370,height);
             bool ready=town.CanArrangePack;
@@ -191,7 +192,18 @@ namespace Hills
             {
                 if(Row(0,"Cook","Prepare or eat a meal",cook)) trailPage=TrailPage.Cook;
                 if(Row(1,"Sleep","Rest until morning",7)) trailPage=TrailPage.Sleep;
-                if(!town.InvitationSent && Button(x+130,y+203,230,"Pack up",false,town.CanPackCamp,16,50) && town.PackCamp())
+                if(atStop && town.TemporaryFire && Row(2,"Pitch a tent","1 log · Keep the fire and food",log,town.Timber>0) && town.AddTent())
+                {
+                    CloseTrail();
+                    return;
+                }
+                if(atStop && town.AtTent && Row(2,"My chest","Store gear for the next stop",7))
+                {
+                    CloseTrail();
+                    Open(Panel.Chest);
+                    return;
+                }
+                if(atStop && Button(x+130,H-71,230,"Pack up",false,town.CanPackCamp,16,50) && town.PackCamp())
                 {
                     CloseTrail();
                     Notice("Packed for the road");

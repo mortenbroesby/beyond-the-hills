@@ -2119,6 +2119,51 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckPortableHome(int step)
+        {
+            if(step<=3) return CheckMeadow(step);
+            switch(step)
+            {
+                case 4:
+                    if(!town.Workers[town.Player].Add(Good.Log,2)) throw new Exception("Test timber");
+                    GuestAction("Actions");
+                    GuestAction("Build");
+                    Shot("PitchTent");
+                    break;
+                case 5:
+                    GuestAction("Pitch a tent");
+                    Advance(6);
+                    if(!town.AtTent || town.Timber!=1 || !Save()) throw new Exception("Tent not pitched");
+                    break;
+                case 6:
+                    StartValley(saved);
+                    GuestAction("Actions");
+                    GuestAction("Build");
+                    Shot("Tent");
+                    break;
+                case 7:
+                    GuestAction("My chest");
+                    var slot=Array.FindIndex(town.Workers[town.Player].Slots,s=>s.Good==Good.Log);
+                    if(panel!=Panel.Chest || !town.TransferChest(true,slot,true) || !Save()) throw new Exception("Store at tent");
+                    Shot("TentChest");
+                    break;
+                case 8:
+                    StartValley(saved);
+                    if(!town.TransferChest(false,0,true) || town.Timber!=1) throw new Exception("Recover at tent");
+                    GuestAction("Actions");
+                    GuestAction("Build");
+                    GuestAction("Pack up");
+                    Advance(.1f);
+                    break;
+                case 9:
+                    if(town.HasStop || town.Timber!=2 || town.CarriedGrain!=3) throw new Exception("Tent packing");
+                    CheckDock();
+                    Shot("Road");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckTravellingFamily(int step)
         {
             if(step<=2) return CheckVillageStart(step,true);
