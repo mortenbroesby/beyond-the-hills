@@ -250,7 +250,16 @@ namespace Hills
             }
             switch(step)
             {
-                case 3: Press("Actions"); break;
+                case 3:
+                    if(hitLayer.Q<ScreenAction>("Village view")!=null) throw new Exception("No switch before founding");
+                    world.Focus(60,60);
+                    Press("Actions");
+                    Press("Find Runa");
+                    if(!framingResident || town.HasTarget || town.InvitationSent) throw new Exception("Recenter only");
+                    world.Focus(0,1);
+                    Press("Actions");
+                    if(hitLayer.Q<ScreenAction>("Find Runa")!=null) throw new Exception("Hide recenter in view");
+                    break;
                 case 4: Shot("Actions"); break;
                 case 5: Press("Build"); break;
                 case 6: Shot("Camp"); break;
@@ -784,15 +793,22 @@ namespace Hills
                     GuestAction("Overview");
                     if(!Personal || panel!=Panel.Overview) throw new Exception("Overview as Runa");
                     Back();
-                    GuestAction("Actions");
+                    RefreshScreen();
+                    var village=hitLayer.Q<ScreenAction>("Village view");
+                    if(village==null || village.key.Item1!=RoleBounds || RoleBounds.Overlaps(hitLayer.Q<ScreenAction>("Runa").key.Item1))
+                        throw new Exception("Separate village switch beside personal portrait");
                     GuestAction("Village view");
                 }
                 else
                 {
-                    SubmitButton(screen.Q<Button>("Role"));
+                    var role=screen.Q<Button>("Role");
+                    if(role.Q<Medallion>()==null || role.text.Length!=0 || role.style.left.value.value!=RoleBounds.x ||
+                        role.style.top.value.value!=RoleBounds.y) throw new Exception("Return portrait in switch position");
+                    SubmitButton(role);
                     ConsumeMapCommand();
                 }
                 RefreshScreen();
+                if(town.HasTarget || town.Planning || world.Size!=zoom) throw new Exception("Switch changed orders or scale");
                 if(step==20)
                 {
                     if(Personal || hitLayer.Q<ScreenAction>("Journal")!=null)
@@ -1880,7 +1896,7 @@ namespace Hills
                     if(paused) throw new Exception("Resume from sky clock");
                     Press("Sky clock");
                     Press("Actions");
-                    if(hitLayer.Q<ScreenAction>("Find Runa")==null || hitLayer.Q<ScreenAction>("Shelter")!=null ||
+                    if(hitLayer.Q<ScreenAction>("Find Runa")!=null || hitLayer.Q<ScreenAction>("Shelter")!=null ||
                         hitLayer.Q<ScreenAction>("Signe")!=null || hitLayer.Q<ScreenAction>("Mill story")!=null)
                         throw new Exception("World actions only");
                     Press("Build");

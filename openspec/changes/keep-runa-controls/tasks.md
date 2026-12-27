@@ -10,7 +10,7 @@
 
 Compared with the [previous opening](../../../captures/HybridFjord/Interaction/390x844NewVillage.png) on the Meadow route. Previously a player choosing to plan lost the stick and had to switch back. Delegating preserved control but replaced the header and moved the journal. Both choices now stay on [Runa’s map](../../../captures/HybridFjord/Continuity/SoloRest.png) through [arrival](../../../captures/HybridFjord/Continuity/Together.png) and [the finished hall](../../../captures/HybridFjord/Continuity/NewVillage.png). The [confirmation](../../../captures/HybridFjord/Continuity/ChooseRole.png) names the planner.
 
-Compare [solo Actions](../../../captures/HybridFjord/Continuity/Actions.png) and [after founding](../../../captures/HybridFjord/Continuity/RunaAfter.png). Build, People and Overview each take two taps in either phase. The pack, journal and near-door actions stay one tap away. Single-job Tools takes one extra tap. The full Village workspace takes two taps to enter, one to return. Review whether that trade feels right in sustained play. Personal energy remains paused under the current trial.
+Compare [solo Actions](../../../captures/HybridFjord/Continuity/Actions.png) and [after founding](../../../captures/HybridFjord/Continuity/RunaAfter.png). Build, People and Overview each take two taps in either phase. The pack, journal and near-door actions stay one tap away. Single-job Tools takes one extra tap. The initial design took two taps to enter Village and one to return. The destination switch below supersedes it. Review whether that trade feels right in sustained play. Personal energy remains paused under the current trial.
 
 ## Verification
 
@@ -22,6 +22,10 @@ Review follow-up on the combined fishing-hand build. With four occupied quick sl
 
 ## Destination switch
 
-- [ ] 6. Check one-tap switching and return, hidden solo switch and contextual recentering.
-- [ ] 7. Implement the shared position, icon destinations and updated guidance.
-- [ ] 8. Verify Mac layouts, review captures and run strict validation and coverage.
+- [x] 6. Check one-tap switching and return, hidden solo switch and contextual recentering.
+- [x] 7. Implement the shared position, icon destinations and updated guidance.
+- [x] 8. Verify Mac layouts, review captures and run strict validation and coverage.
+
+After founding, [Runa](../../../captures/HybridFjord/Switch/Runa.png) and [Village](../../../captures/HybridFjord/Switch/Village.png) now take one tap each way. The cottage and portrait share a position in the header. [Actions](../../../captures/HybridFjord/Switch/Actions.png) keeps Build and shows Find Runa only off-screen.
+
+ValleyBuild.Mac passed `dock` and `actions` at 390×844, [844×390](../../../captures/HybridFjord/Switch/Landscape.png), 360×640 and 1440×900. Also passed `place-hall` at 390×844 and `quick-village` on the other three layouts. Reviewed the Mac captures. Physical touch, WebGL and sustained owner play remain open.
