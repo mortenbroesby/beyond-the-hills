@@ -12,6 +12,9 @@ namespace Hills
     // With no implementation, C# removes both the partial methods and their call sites.
     public sealed partial class ValleyWorld
     {
+        partial void BeginGardenSample();
+        partial void BeginBuildingSample();
+        partial void EndBuildingSample();
         partial void BeginStreamSample();
         partial void BeginDiscoverySample();
         partial void EndDiscoverySample();
@@ -19,6 +22,21 @@ namespace Hills
         partial void EndWoodlandSample();
 
 #if VALLEY_PROFILE
+        double groupStart;
+        internal double GardenTime { get; private set; }
+        internal double BuildingTime { get; private set; }
+        internal double ResidentTime { get; private set; }
+        partial void BeginGardenSample() => groupStart=Time.realtimeSinceStartupAsDouble;
+        partial void BeginBuildingSample()
+        {
+            double now=Time.realtimeSinceStartupAsDouble;
+            GardenTime=now-groupStart;
+            groupStart=now;
+        }
+        partial void EndBuildingSample() => BuildingTime=Time.realtimeSinceStartupAsDouble-groupStart;
+        partial void BeginResidentSample() => groupStart=Time.realtimeSinceStartupAsDouble;
+        partial void EndResidentSample() => ResidentTime=Time.realtimeSinceStartupAsDouble-groupStart;
+
         double streamStart, discoveryStart, woodlandStart;
         internal int GroveCount => groves.Count;
         internal int ParkedCount => parked.Count;
@@ -78,6 +96,8 @@ namespace Hills
         // Buffer the whole phase. Logging and sorting stay outside measured frames.
         const int Capacity=90000;
         readonly double[] frames=new double[Capacity], ticks=new double[Capacity],
+            residents=new double[Capacity], buildings=new double[Capacity],
+            gardens=new double[Capacity], other=new double[Capacity],
             refresh=new double[Capacity], streams=new double[64], discovery=new double[64],
             woodland=new double[64], fog=new double[64],
             crossingFrames=new double[64], allocations=new double[Capacity];
@@ -90,21 +110,25 @@ namespace Hills
             Debug.Log($"PROFILE metric {name} {count} {At((count-1)/2)} {At((int)Math.Ceiling(.95*count)-1)} {At(count-1)}");
         }
 
-        IEnumerator Measure(string phase,int duration,bool travel)
+        IEnumerator Measure(string phase,int duration,bool travel,int fixedFrames=0)
         {
             using var gc=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"GC Allocated In Frame");
             for(int i=0;i<30;i++) yield return null;
             int n=0,active=0,crossed=0,steps=0;
             double start=Now, previous=start;
             bool observed=false;
-            while(previous-start<duration)
+            while(fixedFrames>0 ? n<fixedFrames : previous-start<duration)
             {
                 if(travel) world.Focus(-Mathf.PingPong((float)(previous-start)*8,120),0);
-                float dt=Mathf.Min(.25f,Time.unscaledDeltaTime);
+                float dt=fixedFrames>0 ? .06f : Mathf.Min(.25f,Time.unscaledDeltaTime);
                 int batch=new SimulationClock(town.Fraction,dt*SimulationClock.ClockRate).Steps;
                 AdvanceFrame(dt);
                 if(batch>0) { ticks[active++]=tickTime; steps+=batch; }
                 refresh[n]=refreshTime;
+                residents[n]=world.ResidentTime;
+                buildings[n]=world.BuildingTime;
+                gardens[n]=world.GardenTime;
+                other[n]=Math.Max(0,refreshTime-residents[n]-buildings[n]-gardens[n]);
                 yield return null;
                 double current=Now;
                 frames[n]=current-previous;
@@ -128,6 +152,10 @@ namespace Hills
             Report(phase+".frame",frames,n);
             Report(phase+".tick",ticks,active);
             Report(phase+".refresh",refresh,n);
+            Report(phase+".residents",residents,n);
+            Report(phase+".buildings",buildings,n);
+            Report(phase+".gardens",gardens,n);
+            Report(phase+".other",other,n);
             if(travel)
             {
                 Report(phase+".stream",streams,crossed);
@@ -339,6 +367,31 @@ namespace Hills
             yield return Restart(-1);
             int projects=town.Sites.FindAll(site=>!site.Complete).Count;
             Debug.Log($"PROFILE scene BuildingRush {town.Villagers} {town.Sites.Count} {projects}");
+#if UNITY_STANDALONE_OSX
+            var args=Environment.GetCommandLineArgs();
+            int sample=Array.IndexOf(args,"-refreshSample");
+            if(sample>=0)
+            {
+                string folder=args[sample+1];
+                System.IO.Directory.CreateDirectory(folder);
+                yield return Measure("fixed",0,false,300);
+                // Keep capture and camera changes outside the timed interval.
+                foreach(string shot in new[]{"Village","Close","Return"})
+                {
+                    if(shot=="Close") world.Size=zoom=3;
+                    if(shot=="Return") { world.Size=zoom=12; TurnView(1); }
+                    AdvanceFrame(.06f);
+                    yield return new WaitForEndOfFrame();
+                    var pixels=ScreenCapture.CaptureScreenshotAsTexture();
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,shot+".png"),pixels.EncodeToPNG());
+                    Destroy(pixels);
+                    yield return null;
+                }
+                Debug.Log("PROFILE done");
+                Application.Quit();
+                yield break;
+            }
+#endif
             yield return Measure("idle",300,false);
             yield return Measure("travel",60,true);
             for(int i=0;i<20;i++)

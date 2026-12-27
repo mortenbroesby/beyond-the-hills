@@ -191,6 +191,13 @@ namespace Hills
                         pixels.ReadPixels(new Rect(0,0,width,height),0,0);
                         File.WriteAllBytes(Path.Combine(folder,"Cast-"+name+".png"),pixels.EncodeToPNG());
                         rig.Pose(.25f,1,Good.Log,0);
+                        var vertices=rig.Skin.vertices;
+                        var expected=new Bounds(vertices[0],Vector3.zero);
+                        foreach(var vertex in vertices) expected.Encapsulate(vertex);
+                        var actual=rig.Skin.bounds;
+                        if(Vector3.Distance(expected.min,actual.min)>1e-5f ||
+                            Vector3.Distance(expected.max,actual.max)>1e-5f)
+                            throw new Exception(name+" stale pose bounds "+actual+" expected "+expected);
                         if(rig.Grip.z<.2f) throw new Exception(name+" lost grip");
                     }
                     finally { Destroy(rig.Skin); }

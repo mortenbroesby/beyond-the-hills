@@ -143,8 +143,11 @@ namespace Hills
             EndDiscoverySample();
             Roads();
             Crossings();
+            BeginGardenSample();
             Gardens(delta,reduced);
+            BeginBuildingSample();
             Buildings();
+            EndBuildingSample();
             RefreshPoles();
             if(town.SoloJourney)
             {

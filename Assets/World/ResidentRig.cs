@@ -11,10 +11,7 @@ namespace Hills
         enum Bone { Coat, Head, LThigh, LShin, LBoot, LArm, LSleeve, LHand,
             RThigh, RShin, RBoot, RArm, RSleeve, RHand, Count }
         readonly Matrix4x4[] joints=new Matrix4x4[(int)Bone.Count];
-        readonly List<int> bones=new List<int>();
-        readonly List<Vector3> rest=new List<Vector3>();
-        readonly List<Color> colours=new List<Color>();
-        readonly List<int> indices=new List<int>();
+        readonly Vector3[] rest;
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
         internal enum Hold { Ordinary, Builder, Trout, Cart, Timber, Feed, Flint, Rod }
@@ -59,18 +56,18 @@ namespace Hills
                 Skin=traveller.Skin;
                 return;
             }
-            blends=ReadSkin(design.asset,variant);
+            blends=ReadSkin(design.asset,variant,out rest,out var colours,out var indices);
             bind=BindSkin();
-            posed=new Vector3[rest.Count];
+            posed=new Vector3[rest.Length];
             Skin=new Mesh {name=name};
             Skin.MarkDynamic();
             Skin.SetVertices(rest);
             Skin.SetColors(colours);
-            var weave=new List<Vector4>(rest.Count);
-            for(int i=0;i<rest.Count;i++)
+            var weave=new List<Vector4>(rest.Length);
+            for(int i=0;i<rest.Length;i++)
             {
                 var p=rest[i];
-                weave.Add(new Vector4(p.x,p.y,p.z,bones[i]==Head ? 0 : 1));
+                weave.Add(new Vector4(p.x,p.y,p.z,blends[i].Bone==Head ? 0 : 1));
             }
             Skin.SetUVs(0,weave);
             Skin.SetTriangles(indices,0);

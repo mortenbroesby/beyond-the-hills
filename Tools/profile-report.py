@@ -88,7 +88,16 @@ if __name__ == "__main__":
     try:
         results = {platform: parse(Path(path).read_text(), platform)
                    for platform, path in zip(("OSXPlayer", "WebGLPlayer"), sys.argv[1:])}
+        groups = (".residents", ".buildings", ".gardens", ".other")
+        attributed = any(key.endswith(groups)
+                         for _, metrics, _ in results.values() for key in metrics)
         for name in ("idle", "travel"):
+            if attributed:
+                for platform, (_, metrics, _) in results.items():
+                    count = metrics[name+".frame"][0]
+                    for group in groups:
+                        key = name+group
+                        require(key in metrics and metrics[key][0] == count, f"{platform} incomplete {key}")
             require(results["OSXPlayer"][0][name][2:] == results["WebGLPlayer"][0][name][2:],
                     "settlements diverged in " + name)
     except (ValueError, KeyError, IndexError) as error:
