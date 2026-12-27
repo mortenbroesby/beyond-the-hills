@@ -258,7 +258,7 @@ namespace Hills
 
         public bool EnterCave()
         {
-            if(Cave.Active || !HasWoodenSpear || !GuidingHero || !AtSecret(Secret.Ruins)) return false;
+            if(Cave.Active || SettlersComing || BuildingStop || !HasWoodenSpear || !GuidingHero || !AtSecret(Secret.Ruins)) return false;
             return BeginCave(false);
         }
 
@@ -315,8 +315,9 @@ namespace Hills
             }
             if(Cave.Health>0) return;
             var hero=Workers[Adventurer];
-            hero.X=Sites[0].GateX;
-            hero.Z=Sites[0].GateZ;
+            // The first morning can end in defeat before Runa has claimed any land.
+            hero.X=Sites.Count>0 ? Sites[0].GateX : StopX;
+            hero.Z=Sites.Count>0 ? Sites[0].GateZ : StopZ+1;
             hero.OffsetX=hero.OffsetZ=hero.DeltaX=hero.DeltaZ=0;
             hero.ClearPreviousFoot();
             HasTarget=false;

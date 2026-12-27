@@ -16,6 +16,46 @@ static class JourneyChecks
         return t;
     }
 
+    static void SoloTrails()
+    {
+        int longest=0;
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        foreach(int seed in new[]{9,17,7,23})
+        foreach(var kind in new[]{Secret.Chest,Secret.Rune,Secret.Cabin,Secret.Ruins})
+        {
+            var t=Town.NewJourney(seed,mode);
+            if(kind==Secret.Ruins && seed!=9)
+            {
+                Check(seed==17 ? t.LightFire(0,0) : t.PitchCamp(0,0),"prepare for a cave visit");
+                t.Tick(6);
+                if(seed==23) Check(t.Workers[0].Add(Good.Log,4) && t.BuildCabin(),"prepare cabin");
+            }
+            var clue=t.SecretAt(kind);
+            Check(t.MoveTo(clue.X,clue.Z+1)=="","leave for "+kind);
+            int steps=0;
+            while(t.HasTarget && steps<2400) { t.Tick(.05f); steps++; }
+            longest=Math.Max(longest,steps);
+            Check(t.AtSecret(kind) && !t.Cave.Active && !t.ClaimedSecret(kind) &&
+                SettlementCheckpoint.Accepts(t,false),$"reach {kind} in {steps} ticks on seed {seed}");
+            if(kind==Secret.Chest) Check(t.SearchSecret(kind,null) && !t.SearchSecret(kind,null),"single cache");
+            if(kind==Secret.Cabin) Check(t.SearchSecret(kind,t.EnterRuin()),"cabin search");
+            if(kind==Secret.Rune) Check(t.ChooseRune(RuneGift.Sight),"accept sight");
+            if(kind==Secret.Ruins)
+            {
+                int logs=t.Timber;
+                Check(t.EnterCave() && SettlementCheckpoint.Accepts(t,false),"save inside cave");
+                t=Restore(t);
+                Check(t.CaveMove(0,2),"approach troll");
+                t.Tick(24);
+                Check(t.Cave.Defeated && !t.Cave.Active && t.SoloJourney && !t.InvitationSent &&
+                    t.Timber==logs && t.Workers[0].Gear==Gear.Axe && (seed==9 ?
+                        t.Workers[0].X==0 && t.Workers[0].Z==1 : t.AtFire),"return from solo defeat "+seed);
+            }
+            Check(SettlementCheckpoint.Accepts(Restore(t),false),"keep "+kind);
+        }
+        Console.WriteLine($"Solo discoveries on four seeds, longest approach {longest/20f:F1}s at 1x.");
+    }
+
     static void SmithOrders()
     {
         foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
@@ -216,6 +256,7 @@ static class JourneyChecks
 
     internal static void Run()
     {
+        SoloTrails();
         SmithOrders();
         TimberCabin();
         Homestead();

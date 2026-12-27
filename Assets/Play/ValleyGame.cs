@@ -921,7 +921,7 @@ namespace Hills
                 case ValleyWorld.MapPlace.Camp:
                     trailPage=TrailPage.Camp;
                     break;
-                case ValleyWorld.MapPlace.Discovery when !town.SoloJourney && Personal:
+                case ValleyWorld.MapPlace.Discovery when Personal && !town.SettlersComing && !town.BuildingStop:
                     ReadRumour(index);
                     break;
                 case ValleyWorld.MapPlace.Post when !town.SoloJourney:
@@ -985,7 +985,7 @@ namespace Hills
                 if(town.SettlersComing || town.BuildingStop || trailPage!=TrailPage.Walk) return;
                 if(placingHall) { PreviewHall(cell); return; }
                 if(target.HasValue) PreviewCamp(cell);
-                else if(!InspectBuilding(point) && !OfferResource(world.BoulderCell(point,cell))) Notice(town.MoveTo(cell.x,cell.y));
+                else if(!InspectBuilding(point) && !PickSecret(point) && !OfferResource(world.BoulderCell(point,cell))) Notice(town.MoveTo(cell.x,cell.y));
                 return;
             }
             if(tool==Tool.Inspect && (!Personal || WalkingMode))

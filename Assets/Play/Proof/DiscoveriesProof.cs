@@ -6,6 +6,78 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckSoloTrails(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            switch(step)
+            {
+                case 3:
+                    GuestAction("Journal");
+                    Shot("Trails");
+                    break;
+                case 4:
+                    GuestAction("Explore rumours");
+                    for(int i=0;i<Town.LeadCount && CurrentClue.Kind!=Secret.Ruins;i++) GuestAction("›");
+                    if(CurrentClue.Kind!=Secret.Ruins) throw new Exception("Find arch");
+                    Shot("BrokenArch");
+                    break;
+                case 5:
+                    GuestAction("Follow the rumour");
+                    for(int i=0;i<2400 && town.HasTarget;i++) Advance(.05f);
+                    if(!town.AtSecret(Secret.Ruins) || town.Cave.Active) throw new Exception("Approach without fighting");
+                    world.Focus(CurrentClue.X,CurrentClue.Z);
+                    world.Size=zoom=narrow ? 4.7f : 3.2f;
+                    world.Refresh(0,true);
+                    Shot("AtArch");
+                    break;
+                case 6:
+                    Pick(world.SecretPixel(CurrentClue));
+                    if(panel!=Panel.Rumour) throw new Exception("Inspect known arch");
+                    Shot("Invitation");
+                    break;
+                case 7:
+                    GuestAction("Enter troll cave");
+                    if(!town.Cave.Active || !Save()) throw new Exception("Save solo cave");
+                    Shot("Descent");
+                    break;
+                case 8:
+                    StartValley(saved);
+                    if(panel!=Panel.Cave || !paused || !town.Cave.Active) throw new Exception("Resume in safety");
+                    Shot("Restored");
+                    break;
+                case 9:
+                    GuestAction("Resume");
+                    if(!town.CaveMove(0,2)) throw new Exception("Cross the threshold");
+                    for(int i=0;i<480 && town.Cave.Active;i++) Advance(.05f);
+                    if(!town.Cave.Defeated || !town.SeekingHome || town.Timber!=1 || !Save()) throw new Exception("Return with pack");
+                    Shot("MeadowReturn");
+                    break;
+                case 10:
+                    StartValley(saved);
+                    CheckDock();
+                    GuestAction("Journal");
+                    GuestAction("Explore rumours");
+                    for(int i=0;i<Town.LeadCount && CurrentClue.Kind!=Secret.Cabin;i++) GuestAction("›");
+                    GuestAction(town.Known(CurrentClue.X,CurrentClue.Z) ? "Walk there" : "Follow the rumour");
+                    for(int i=0;i<2400 && town.HasTarget;i++) Advance(.05f);
+                    if(!town.AtSecret(Secret.Cabin)) throw new Exception("Walk to cabin");
+                    break;
+                case 11:
+                    GuestAction("Journal");
+                    GuestAction("Explore rumours");
+                    for(int i=0;i<Town.LeadCount && CurrentClue.Kind!=Secret.Cabin;i++) GuestAction("›");
+                    GuestAction("Enter cabin");
+                    if(panel!=Panel.Room || visit.Ruin!=town) throw new Exception("Visit the hunter");
+                    Shot("LostCabin");
+                    break;
+                case 12:
+                    GuestAction("Outside");
+                    CheckDock();
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckChestScale(int step)
         {
             if(step<=9) return CheckCabinLife(step);

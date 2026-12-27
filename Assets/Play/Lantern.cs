@@ -70,7 +70,7 @@ namespace Hills
             if(Entry(1,LampLabel)) innPage=InnPage.Beacon;
             if(Button(x+10,y+227,172,"Runa’s day",size:16,h:46)) innPage=InnPage.Care;
             if(Button(x+188,y+227,172,"Last Stone",size:16,h:46)) ReadFrom(Letter.Edda,InnPage.Journal);
-            if(town.FoundedVillage && Button(x+120,y+275,240,"Explore rumours",size:16)) ReadRumour();
+            if(Button(x+120,y+275,240,"Explore rumours",size:16,enabled:!town.SettlersComing && !town.BuildingStop)) ReadRumour();
         }
 
         void ShowInnPage(InnPage next)

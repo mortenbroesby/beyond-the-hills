@@ -128,6 +128,11 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - Rebuilt ProofMac with the updated packaging code. Both chest-scale and chest-transfer passed at 390×844, 844×390 and 1280×720. Under Builds/Hour-{width}-chest-scale, Cache, EmptyCache, Vault, OpenVault, CabinChest and SharedChest show size relative to Runa, open lid fittings and the red and blue models. Private and public goods made the round trip. Vault proof positions Runa for the comparison. Checked SharedChest → RoomDrag → RoomRelease with a fixed base at bottom left on short landscape and above the prompt on portrait. Mac input simulation leaves physical devices open.
 
 ### 7 details
-- [ ] 7.1 Make the existing four rumours reachable in solo play and verify the journal, travel, saving and defeat paths including no camp.
+- [x] 7.1 Make the existing four rumours reachable in solo play and verify the journal, travel, saving and defeat paths including no camp.
 - [ ] 7.2 Add the lumber camp, orchard, lookout and waterfall with persistent rewards. Expand the hunter’s cabin and stone circle.
 - [ ] 7.3 Verify the full set in both openings with multiple seeds and packaged journeys.
+
+### 7.1 evidence · 27 December 2026
+- [Chest improvements](https://github.com/mortenbroesby/beyond-the-hills/pull/335) merged at 79c5f2bb. Remote tree matched the reviewed head.
+- Decisions 08 and 27. Release tests passed both difficulties across four seeds. The longest of 32 solo approaches was 14.4 seconds at 1×. Verified an untouched pack after defeat before a camp, with a fire, with a tent and with a cabin.
+- ProofMac solo-trails passed at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-solo-trails Trails → BrokenArch → AtArch → Invitation → Descent → Restored → MeadowReturn → LostCabin. The lower journal opens the centred rumour card. Runa stops at the arch. Restoring pauses the cave, defeat returns to the meadow and the next trail leads to a room. Touch layouts are simulated.
