@@ -507,7 +507,7 @@ namespace Hills
                 Back();
                 return;
             }
-            if(panel==Panel.Title && !ScreenActionFocused && Input.GetKeyDown(KeyCode.Return)) EnterValley();
+            if(panel==Panel.Title && daylight>ButtonsAt && !ScreenActionFocused && Input.GetKeyDown(KeyCode.Return)) EnterValley();
             if(panel is Panel.Mine or Panel.Room or Panel.Knowledge or Panel.Cave)
             {
                 if(panel==Panel.Room || panel==Panel.Cave) InputInterior();
@@ -558,7 +558,7 @@ namespace Hills
         {
             RefreshScreen();
             float dt=Min(.1f,Time.unscaledDeltaTime);
-            daylight=Min(MenuSettled,daylight+dt);
+            if(panel==Panel.Title && !reduced) daylight+=dt;
             if(panel!=Panel.Map) journalPress=0;
             if(visit!=null) world.AnimateChest(panel==Panel.Chest ? selectedFurniture : -1,dt,reduced);
             UpdateMusic(dt,playing,music);

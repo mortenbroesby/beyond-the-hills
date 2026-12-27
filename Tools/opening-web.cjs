@@ -62,7 +62,7 @@ async function exercise(browser) {
     assert.equal(bundles,0,'Resident group belongs to the world')
     if(name==='village'){
       assert(await page.locator('audio').evaluate(a=>!a.paused))
-      await tap(195,610) // Play
+      await tap(195,702) // Play
       await shot('normal')
       await tap(110,305) // Easy
       await shot('choices')
@@ -78,7 +78,7 @@ async function exercise(browser) {
       assert(sheets.includes('Grass'))
       assert.equal(bundles,1)
     }else{
-      await tap(195,656) // New valley
+      await tap(115,766) // New valley
       await shot(name)
       assert(!sheets.includes('Grass'))
     }
@@ -91,14 +91,14 @@ async function exercise(browser) {
   await page.waitForTimeout(800)
   await shot('continue')
   // Confirmation opens setup and still allows backing out.
-  await page.touchscreen.tap(195,674)
+  await page.touchscreen.tap(115,766)
   await page.waitForTimeout(800)
   await page.touchscreen.tap(270,500)
   await page.waitForTimeout(1200)
   await shot('setup-after-cancel')
   assert(!sheets.includes('Grass'),'Cancelled opening leaked into ordinary setup')
   await tap(195,609) // Back
-  await page.touchscreen.tap(195,610)
+  await page.touchscreen.tap(195,702)
   await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/Build/Art/Grass-')))
   await page.waitForTimeout(1200)
   await shot('restored')

@@ -817,7 +817,8 @@ namespace Hills
                 if(mark==null) throw new Exception("Missing lantern illustration");
                 return ((Color32)mark.tintColor).a;
             }
-            if(step<=3 && Environment.GetEnvironmentVariable("VALLEY_MENU_FRAMES")=="1")
+            bool record=step<=3 && Environment.GetEnvironmentVariable("VALLEY_MENU_FRAMES")=="1";
+            if(record)
                 Shot($"Fade{Mathf.RoundToInt(daylight*1000):D4}");
             switch(step)
             {
@@ -848,7 +849,11 @@ namespace Hills
                     Shot("Fading");
                     break;
                 case 3:
-                    if(daylight<3.6f) { frame--; break; }
+                    if(daylight<(record ? 6 : 3.6f)) { frame--; break; }
+                    if(LanternLight(1,true)!=LanternLight(2,true) || LanternLight(1,false)==LanternLight(2,false))
+                        throw new Exception("Lantern motion preference");
+                    if(Screen.height>Screen.width && hitLayer.Q<ScreenAction>("Play").key.Item1.yMin<H-190)
+                        throw new Exception("Portrait actions must sit below the bridge");
                     Shot("Menu");
                     break;
                 case 4:
