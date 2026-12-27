@@ -18,4 +18,4 @@ The focused test first failed to compile because the simulation entry point was 
 
 The scripted sequence stopped at Pick Sawmill before any save at 390×844, 844×390 and 1440×900. Replayed all six placements in order with Town.NewSettlement(0, Valley.Meadow, Difficulty.Easy), TakeCharge(false) and ReleaseControl against the original f8afe843 and combined simulation. Both rejected the sawmill at (4,7), (3,7), (2,7) and (1,7). Both accepted every building at (0,7) for the mill, keeping the other five anchors unchanged. Only the proof coordinate changed.
 
-See [combined verification](../isolate-construction-work/tasks.md#integrated-verification-for-294298) for replay, recovery, player and performance evidence.
+See [combined verification](../2026-12-27-isolate-construction-work/tasks.md#integrated-verification-for-294298) for replay, recovery, player and performance evidence.

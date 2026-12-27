@@ -10,4 +10,4 @@ Before and after extraction on f8afe843, `dotnet run --project Tests -c Release 
 
 Repeated construction of the immutable layout increased median tick batch time by about 3% in the integrated .NET crowd profile. Reuse one layout per kind, retaining the switch fallback for unknown values. With this change all 21 layout checks and the combined settlement trace passed. See #298 for the integrated measurements.
 
-See [combined verification](../isolate-construction-work/tasks.md#integrated-verification-for-294298) for replay, recovery, player and performance evidence.
+See [combined verification](../2026-12-27-isolate-construction-work/tasks.md#integrated-verification-for-294298) for replay, recovery, player and performance evidence.
