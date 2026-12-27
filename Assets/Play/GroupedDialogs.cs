@@ -208,18 +208,28 @@ namespace Hills
             else title.style.top=17;
             var close=Face(body,"Close",Back);
             close.AddToClassList("close");
-            close.AddToClassList("secondary");
             if(settings)
             {
-                // Centre the mark in the padded plate, independently of font metrics.
-                var cross=Part(close,"cross");
-                cross.pickingMode=PickingMode.Ignore;
-                Part(cross,"stroke").pickingMode=PickingMode.Ignore;
-                var reverse=Part(cross,"stroke");
-                reverse.pickingMode=PickingMode.Ignore;
-                reverse.AddToClassList("reverse");
+                close.generateVisualContent+=context=>
+                {
+                    var p=context.painter2D;
+                    var centre=close.contentRect.center;
+                    p.lineWidth=3.4f;
+                    p.lineCap=LineCap.Round;
+                    p.strokeColor=Cream;
+                    p.BeginPath();
+                    p.MoveTo(centre+new Vector2(-7,-7));
+                    p.LineTo(centre+new Vector2(7,7));
+                    p.MoveTo(centre+new Vector2(-7,7));
+                    p.LineTo(centre+new Vector2(7,-7));
+                    p.Stroke();
+                };
             }
-            else Caption(close,"×",24);
+            else
+            {
+                close.AddToClassList("secondary");
+                Caption(close,"×",24);
+            }
             if(settings && scenarios) ScenarioContent(body);
             else if(settings) SettingsContent(body,columns);
             else ConfirmationContent(body);

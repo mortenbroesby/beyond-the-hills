@@ -58,17 +58,16 @@
 .satin .face.tertiary:hover { -unity-background-image-tint-color: #b6cfe2; }
 .satin .face.tertiary:active { -unity-background-image-tint-color: #7394ae; }
 
-/* Two equal strokes share a centre above the plate's bottom shadow. */
-.satin .cross { width: 22px; height: 22px; }
-.satin .cross .stroke {
-    position: absolute;
-    top: 9px;
-    left: 0;
-    width: 22px;
-    height: 4px;
-    border-radius: 2px;
-    background-color: #fff8e7;
-    rotate: 45deg;
+.satin .face.close {
+    width: 46px;
+    height: 46px;
+    border-radius: 23px;
+    border-width: 2px;
+    border-color: #c69b58;
+    background-color: #102639;
 }
-.satin .cross .reverse { rotate: -45deg; }
-.satin .close:hover .stroke, .satin .close:focus .stroke { background-color: #ffe3a2; }
+.satin .face.close:hover, .satin .face.close:focus {
+    border-color: #ffe3a2;
+    background-color: #28465b;
+}
+.satin .face.close:active { background-color: #081b2a; }

@@ -3564,7 +3564,7 @@ namespace Hills
                     break;
                 case 3:
                     StartValley(saved);
-                    if(!town.SeekingHome) throw new Exception("Found a house on arrival");
+                    if(!Personal || !town.SeekingHome || toast!="") throw new Exception("Resume Runa quietly");
                     RefreshScreen();
                     Press("Actions");
                     Press("Build");
@@ -3808,9 +3808,19 @@ namespace Hills
                     ClearScene();
                     EnterValley();
                     CheckVillageOpening(false);
+                    if(toast!="") throw new Exception("Resume Village quietly");
                     Settings();
                     break;
-                case 10: Shot("MayorSettings"); break;
+                case 10:
+                    var close=dialogRoot.Q<Button>("Close");
+                    if(close==null) throw new Exception("Missing Settings close target");
+                    // Scaled panel edges can snap to adjacent device pixels.
+                    var size=close.layout.size;
+                    if(Mathf.Min(size.x,size.y)<44 || Mathf.Abs(size.x-size.y)*dialogSettings.scale>1.01f ||
+                        close.resolvedStyle.borderTopLeftRadius<22)
+                        throw new Exception($"Round Settings close target {size} at {dialogSettings.scale}");
+                    Shot("MayorSettings");
+                    break;
                 case 11:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
