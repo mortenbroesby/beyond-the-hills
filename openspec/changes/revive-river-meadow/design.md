@@ -78,3 +78,5 @@ Distinguish perch, pike, trout and rare silver trout. Draw on casting accuracy, 
 
 ### A place for supper
 Decisions 08, 16, 18 and 27. Build on existing walks to cottages, windows at dusk, the rotating night shift and actual guest visits. Light the inhabited hearths and lay out supper at the common fire in the evening. Avoid duplicating a neighbour while they are working or at the Lantern. Keep automatic food use unchanged. At the Lantern, show an instrument and the evening meal, hear an existing original piece from the valley repertoire, and let named travellers and neighbours give timely advice about local discoveries, weather and the next market. Keep the existing meal, job, company, friendship, invitation, story and bed options available independently. Respect reduced motion, music settings and the cave score.
+
+Treat waiting for Edda as occupied time. Tick village work normally while suppressing idle assistance by the waiting guest.

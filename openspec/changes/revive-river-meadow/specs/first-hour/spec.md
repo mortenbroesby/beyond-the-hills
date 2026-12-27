@@ -237,3 +237,7 @@ The meadow SHALL show evening routines at home and at the independent Lantern In
 - **WHEN** Runa joins Edda at the table
 - **THEN** she can get a meal, hear local advice and enjoy music with the existing sound preferences
 - **AND** she can leave without buying anything or founding a settlement
+
+#### Scenario: An invited worker waits for the doors
+- **WHEN** a guided Runa in a founded village chooses to wait at the inn
+- **THEN** village work continues and Runa is still at the inn at opening time, able to join the table

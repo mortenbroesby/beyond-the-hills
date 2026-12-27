@@ -48,3 +48,5 @@ Make the bank a place to learn and revisit. Offer an optional long cast to Runa,
 
 ### After work
 Carry the life of the village through supper. Give returning workers visible signs of home and make a visit to Edda feel different from a daytime errand.
+
+Keep Runa at the inn during the explicit wait for supper. Automatic helping can otherwise take her back to the village before the doors open.

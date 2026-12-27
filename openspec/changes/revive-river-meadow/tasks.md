@@ -164,3 +164,4 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 ### 10 details
 - [ ] 10.1 Check evening home routines, the square meal, lights and chimney smoke.
 - [ ] 10.2 Check the Lantern table, timely advice, meal, music settings and departure across both openings and three viewports.
+- [ ] 10.3 Keep the waiting guest available in an inhabited meadow and replay the inn.
