@@ -339,6 +339,10 @@ Select the finished school, open **Village knowledge** and assign a free village
 
 While a scholar is working, select an unfinished branch and choose [Study next](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/QueuedStudy.png). The same scholar starts it after the current study. Use the [research tree](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Toolbox/390x844Path.png) to queue handcarts during Workshop practice, fish smoking during milling or Forestry during sawing. Choose **Clear next** to remove it or **Replace next** on another branch. Pausing keeps the queue for when you resume. Switching the active topic immediately clears the queue.
 
+**Compare goals.** Open **More → Research → Compare goals**. Each study shows its discipline, benefit and remaining time with a scholar at work at normal speed. Choose a goal to highlight its path. Viewing a study leaves the current scholar and queue alone. Close the comparison to return to the study you were inspecting.
+
+**Plan a tavern.** Select the locked tavern in Build or choose **Hospitality** in Research. From scratch, Workshop practice → Efficient sawing → Joinery → Hospitality takes 168 seconds of staffed research. If you have already learned Efficient sawing, only 96 seconds remain. Walking, pauses and finding a free villager add time. Choose **View Workshop practice** to inspect the first missing step, then assign a villager when ready.
+
 Select a locked Build card to see its required study. Learn the branches in either order. Switching studies keeps your progress. Pausing study, suspending the school or completing the last queued study releases the scholar. Rebuilding retains knowledge and partial work. The four-loaf biscuit unlock is unchanged.
 
 ### River crafts

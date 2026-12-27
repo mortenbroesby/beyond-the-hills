@@ -2331,7 +2331,7 @@ namespace Hills
                 "work-menu" => (0,8),
                 "lanternday" => (0,24),
                 "drawers" => (0,26),
-                "planning" => (0,18),
+                "planning" => (0,20),
                 "dock" => (0,28),
                 "hints" => (0,28),
                 "friends" => (0,25),

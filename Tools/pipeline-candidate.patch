@@ -1,0 +1,47 @@
+--- a/Packages/manifest.json
++++ b/Packages/manifest.json
+@@ -8,6 +8,7 @@
+     "com.unity.modules.particlesystem": "1.0.0",
+     "com.unity.modules.physics": "1.0.0",
+     "com.unity.modules.screencapture": "1.0.0",
+-    "com.unity.modules.uielements": "1.0.0"
++    "com.unity.modules.uielements": "1.0.0",
++    "com.unity.pipeline": "1.2.0"
+   }
+ }
+--- a/Packages/packages-lock.json
++++ b/Packages/packages-lock.json
+@@ -1,5 +1,33 @@
+ {
+   "dependencies": {
++    "com.unity.nuget.mono-cecil": {
++      "version": "1.11.6",
++      "depth": 1,
++      "source": "registry",
++      "dependencies": {},
++      "url": "https://packages.unity.com"
++    },
++    "com.unity.nuget.newtonsoft-json": {
++      "version": "3.2.2",
++      "depth": 1,
++      "source": "registry",
++      "dependencies": {},
++      "url": "https://packages.unity.com"
++    },
++    "com.unity.pipeline": {
++      "version": "1.2.0",
++      "depth": 0,
++      "source": "registry",
++      "dependencies": {
++        "com.unity.modules.imgui": "1.0.0",
++        "com.unity.nuget.mono-cecil": "1.11.6",
++        "com.unity.modules.uielements": "1.0.0",
++        "com.unity.modules.jsonserialize": "1.0.0",
++        "com.unity.modules.screencapture": "1.0.0",
++        "com.unity.nuget.newtonsoft-json": "3.0.2"
++      },
++      "url": "https://packages.unity.com"
++    },
+     "com.unity.modules.animation": {
+       "version": "1.0.0",
+       "depth": 0,
