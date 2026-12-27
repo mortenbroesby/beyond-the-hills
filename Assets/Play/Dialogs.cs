@@ -36,14 +36,14 @@ namespace Hills
             {
                 if(trial!=Trial.None) { trial=Trial.None; return; }
                 if(saved==null) OpenRoadmap();
-                else { returnPanel=Panel.Title; Open(Panel.StartOver); }
+                else ConfirmFrom(Panel.StartOver);
             }
             if(Entry(120,"Settings")) Settings();
 #if UNITY_WEBGL
             float top=y+174;
             string caption=(trial!=Trial.None ? "Resets on exit" : "Saved in this browser")+"   ·   "+VersionLabel;
 #else
-            if(Entry(174,"Quit")) { returnPanel=Panel.Title; Open(Panel.Quit); }
+            if(Entry(174,"Quit")) ConfirmFrom(Panel.Quit);
             float top=y+216;
             string caption=VersionLabel;
 #endif

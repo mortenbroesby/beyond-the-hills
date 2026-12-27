@@ -7,7 +7,7 @@
 ## P1 · Architecture and performance
 - [x] 3. Extract cohesive settlement policies from shared mutable Town state. Verify decision boundaries, replay, checkpoints and existing scenarios. Next separate automation.
 - [x] 4. Separate packaged proof drivers from ordinary player code. Keep named scenarios, prove build selection and verify a production startup. Next unify navigation.
-- [ ] 5. Consolidate UI Toolkit components and navigation across related screens. Check Back, input isolation, layout anchors and saved state in three layouts. Next benchmark players.
+- [x] 5. Consolidate UI Toolkit components and navigation across related screens. Check Back, input isolation, layout anchors and saved state in three layouts. Next benchmark players.
 - [ ] 6. Profile populated packaged Mac and Web. Record frame and memory results, workload, limits and follow-up priorities. Next review P2 evidence with the owner.
 
 ## P2 · Future decisions
@@ -37,3 +37,9 @@ SettlementPolicy takes scalar facts and returns orders, targets and review timin
 ## Build separation
 
 Unity 6000.3.31f1, OSXUniversal. Built ValleyBuild.Mac and ValleyBuild.ProofMac with Tools/unity-batch.sh. The ordinary Assembly-CSharp.dll contained ValleyGame and none of RunProofFrame, CheckVillageOpening or SelectScenario. All three occurred in the dedicated assembly. The ordinary player started with -valleyProof and -valleyScenario scenarios, created no proof folder and stayed running until stopped after eight seconds. Dedicated village-help 1280×800 and scenarios 390×844 reported VALLEY SCENARIO PASS. The scenario command line is unchanged. See README for the dedicated build path. Next verify shared Toolkit navigation.
+
+## Toolkit navigation
+
+“I want to look at scenarios or cancel a restart without losing my place.” Settings and Scenarios have distinct panel identities. Back, Close and confirmation cancellation use the same return handling. Opening the restart confirmation from Settings used to drop the player on the map. The added crowd check failed before the change and passed afterwards, including ordinary checkpoint recovery.
+
+ValleyBuild.ProofMac with -valleyScenario scenarios and dock passed at 390×844, 844×390 and 1280×800. Reviewed Settings.png and Scenarios.png at each size, including the version, grouped rows, close and footer. Scenarios → Back to settings or Close → Back returned to the title without replacing the original checkpoint. Reviewed Solo and Founded Rest, Drag and Release. The phone joystick base stayed at the lower-left safe edge opposite the dock, with the thumb moving right then returning. Desktop retained its mouse controls. CrowdCheckpoint.png showed the saved test in Settings after cancellation at 1280×800. These are packaged Mac captures with Toolkit submits and simulated touch, not physical phone tests. Next measure the populated players.

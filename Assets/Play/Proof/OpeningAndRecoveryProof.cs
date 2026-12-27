@@ -27,7 +27,26 @@ namespace Hills
                 if(saved==null) throw new Exception("Missing protected save");
                 Settings();
             }
-            if(step==2) Shot("Settings");
+            if(step==2)
+            {
+                var checkpoint=saved;
+                foreach(string action in new[]{"Back to settings","Close"})
+                {
+                    Press("Scenarios");
+                    SyncDialog();
+                    Press(action);
+                    SyncDialog();
+                    if(panel!=Panel.Settings || saved!=checkpoint || playing || dialogRoot.Q<Button>("Scenarios")==null)
+                        throw new Exception("Scenario cancellation must return to settings");
+                }
+                Press("Back");
+                SyncDialog();
+                if(panel!=Panel.Title || saved!=checkpoint || dialogRoot.childCount!=0)
+                    throw new Exception("Settings must return to title");
+                Settings();
+                SyncDialog();
+                Shot("Settings");
+            }
             if(step<3) return ProofAction.Hold;
             string name=new[]{"Electric city","Building rush","Established village"}[(step-3)/14];
             switch((step-3)%14)
@@ -140,7 +159,15 @@ namespace Hills
                     if(town.LastSupper!=32 || !Save()) throw new Exception("Test supper checkpoint");
                     Settings();
                     break;
-                case 112: Shot("CrowdCheckpoint"); break;
+                case 112:
+                    SubmitButton(dialogRoot.Q<Button>("Restart 32-resident test"));
+                    SyncDialog();
+                    SubmitButton(dialogRoot.Q<Button>("Go back"));
+                    SyncDialog();
+                    if(panel!=Panel.Settings || town.Day!=2 || saved==null)
+                        throw new Exception("Restart cancellation must return to settings");
+                    Shot("CrowdCheckpoint");
+                    break;
                 case 114:
                     ReturnToTitle();
                     if(playing || saved?.Town.LayoutSeed!=7 || saved.Sequence!=1) throw new Exception("Main save changed");
@@ -2504,8 +2531,7 @@ namespace Hills
                     if(panel!=Panel.Title) throw new Exception("Lost title");
                     foreach(var confirmation in new[]{Panel.StartOver,Panel.Quit})
                     {
-                        returnPanel=Panel.Title;
-                        Open(confirmation);
+                        ConfirmFrom(confirmation);
                         SyncDialog();
                         if(!dialogRoot.Q<UnityEngine.UIElements.Button>("Confirm").enabledSelf)
                             throw new Exception("Missing confirmation");

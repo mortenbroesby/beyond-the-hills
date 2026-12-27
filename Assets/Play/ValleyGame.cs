@@ -14,8 +14,8 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
-        enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
-        Panel panel = Panel.Title, returnPanel;
+        enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        Panel panel = Panel.Title;
         Tool tool;
         Town town;
         ValleyWorld world;
@@ -200,25 +200,9 @@ namespace Hills
             world.HidePreview();
         }
 
-        bool cameraSettings,workBeforeSettings;
-        void Settings()
-        {
-            returnPanel=panel;
-            cameraSettings=playing && (panel==Panel.Room || panel==Panel.Map && (town.SoloJourney || CanTurnMap));
-            workBeforeSettings=choosingWork;
-            Open(Panel.Settings);
-        }
-
-        void RotateFromSettings(int direction)
-        {
-            Open(returnPanel);
-            choosingWork=workBeforeSettings;
-            if(panel==Panel.Room) world.TurnRoom(direction);
-            else TurnView(direction);
-        }
         void Back()
         {
-            if(panel==Panel.Settings && scenarios) { scenarios=false; ClearDialog(); return; }
+            if(GroupedPanel) { CloseDialog(); return; }
             if(skyMenu) { skyMenu=false; return; }
             if(resourceCell.HasValue || pickedNeighbour!=null) { ClearWorldChoice(); return; }
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }
@@ -279,8 +263,7 @@ namespace Hills
             if(orders) { drawer=drawer==Drawer.Root ? Drawer.Closed : Drawer.Root; return; }
             if(neighbourPage>=0) { neighbourPage=-1; return; }
             if(choosingWork) { choosingWork=false; return; }
-            if(panel==Panel.Settings || panel==Panel.StartOver || panel==Panel.Quit) Open(returnPanel);
-            else if(!playing) Open(Panel.Title);
+            if(!playing) Open(Panel.Title);
             else if(panel!=Panel.Map || tool!=Tool.Inspect) Map();
             else if(Personal && gardenTool!=PlotKind.Walk) Choose(PlotKind.Walk);
             else if(site!=-1 || follow!=-1 || salvageGate.HasValue) CloseInspector();

@@ -8,14 +8,56 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        bool GroupedPanel => panel is Panel.Settings or Panel.StartOver or Panel.Remove or Panel.Quit;
+        bool SettingsPage => panel is Panel.Settings or Panel.Scenarios;
+        bool GroupedPanel => SettingsPage || panel is Panel.StartOver or Panel.Remove or Panel.Quit;
+        Panel settingsOrigin,confirmationOrigin;
+
+        bool cameraSettings,workBeforeSettings;
+        void Settings()
+        {
+            settingsOrigin=panel;
+            cameraSettings=playing && (panel==Panel.Room || panel==Panel.Map && (town.SoloJourney || CanTurnMap));
+            workBeforeSettings=choosingWork;
+            Open(Panel.Settings);
+        }
+
+        void ResumeSettingsOrigin()
+        {
+            Open(settingsOrigin);
+            choosingWork=workBeforeSettings;
+        }
+
+        void RotateFromSettings(int direction)
+        {
+            ResumeSettingsOrigin();
+            if(panel==Panel.Room) world.TurnRoom(direction);
+            else TurnView(direction);
+        }
+
+        void ConfirmFrom(Panel confirmation)
+        {
+            confirmationOrigin=panel;
+            Open(confirmation);
+        }
+
+        void CloseDialog()
+        {
+            switch(panel)
+            {
+                case Panel.Scenarios: Open(Panel.Settings); break;
+                case Panel.Settings: ResumeSettingsOrigin(); break;
+                case Panel.StartOver:
+                case Panel.Quit: Open(confirmationOrigin); break;
+                case Panel.Remove: Map(); break;
+            }
+        }
+
         PanelSettings dialogSettings;
         VisualElement dialogRoot;
         Panel? shownDialog;
         (float,float,float,Vector2) dialogLayout;
         TextLabel saveStatus;
         Control restoreButton;
-        bool scenarios;
         ValleySave displayedSave;
         string displayedNotice;
 
@@ -106,7 +148,11 @@ namespace Hills
         Control Face(VisualElement parent,string name,Action action)
         {
             var owner=panel;
-            var button=new Control(()=> { if(panel==owner) action(); }) { name=name };
+            var button=new Control { name=name };
+            button.clicked+=()=>
+            {
+                if(panel==owner && button.panel!=null) action();
+            };
             button.AddToClassList("face");
             parent.Add(button);
             return button;
@@ -115,16 +161,20 @@ namespace Hills
         Control DialogAction(VisualElement parent,string text,Action action,bool primary=false,int size=17)
         {
             var button=Face(parent,text,action);
-            button.AddToClassList(!primary ? "secondary" : panel==Panel.Settings ? "primary" : "warning");
+            button.AddToClassList(!primary ? "secondary" : SettingsPage ? "primary" : "warning");
             Caption(button,text,size);
             if(parent.childCount==1) button.AddToClassList("leading");
             return button;
         }
 
+        void ReturnAction(VisualElement parent,string text,bool primary=true,int size=17) =>
+            DialogAction(parent,text,Back,primary,size);
+
         void BuildDialog()
         {
-            bool settings=panel==Panel.Settings;
-            bool room=settings && returnPanel==Panel.Room;
+            bool settings=SettingsPage;
+            bool scenarios=panel==Panel.Scenarios;
+            bool room=settings && settingsOrigin==Panel.Room;
             bool columns=settings && !narrow && !room && !scenarios;
             float width=columns ? 666 : narrow ? 330 : 450;
             float height=panel==Panel.Remove ? 350 : !settings ? 230 : !playing ? 478 : (columns ? 396 : 562)+(town.StressTest ? 54 : 0);
@@ -148,7 +198,7 @@ namespace Hills
             body.style.left=(hudOrigin.x+W*scale/2)/unit-width/2;
             body.style.top=(hudOrigin.y+H*scale/2)/unit-height/2;
             string heading=panel switch {
-                Panel.Settings=>scenarios ? "Scenarios" : "Settings", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
+                Panel.Scenarios=>"Scenarios", Panel.Settings=>"Settings", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
                 Panel.Remove=>town.Sites[site].Complete ? "Demolish building" : "Cancel build", _=>"Quit"
             };
             var title=Caption(body,heading,settings ? 29 : narrow ? 21 : 25,"heading");
@@ -198,7 +248,6 @@ namespace Hills
                 DialogAction(body,name,()=>
                 {
                     var settlement=create();
-                    scenarios=false;
                     temporary=true;
                     saved=null;
                     StartValley(null,settlement);
@@ -213,7 +262,7 @@ namespace Hills
             Choice("Established village","4 residents · Grain and berries",Town.EstablishedVillage,1,7,6);
             Choice("Electric city","4 residents · Power grid",Town.ElectricVillage,-7,-6,8);
             Choice("Building rush","32 residents · 12 projects",Town.BuildingRush,-4,-5,12);
-            DialogAction(Part(body,"footer"),"Back to settings",Back,true);
+            ReturnAction(Part(body,"footer"),"Back to settings");
         }
 
         void SettingsContent(VisualElement body,bool columns)
@@ -236,9 +285,9 @@ namespace Hills
                 DialogAction(turns,"Rotate left",()=>RotateFromSettings(-1),size:16);
                 DialogAction(turns,"Rotate right",()=>RotateFromSettings(1),size:16);
             }
-            if(returnPanel==Panel.Room)
+            if(settingsOrigin==Panel.Room)
             {
-                DialogAction(Part(body,"footer"),"Resume room",Back,true);
+                ReturnAction(Part(body,"footer"),"Resume room");
                 return;
             }
             if(playing)
@@ -251,12 +300,12 @@ namespace Hills
                 if(columns) buttons.AddToClassList("saves");
                 restoreButton=DialogAction(buttons,temporary ? "Retry" : "Restore save",()=> { if(saved!=null) StartValley(saved); });
                 DialogAction(saves,temporary ? "Exit trial" : "Save and return to title",ReturnToTitle);
-                if(town.StressTest) DialogAction(saves,"Restart 32-resident test",()=>Open(Panel.StartOver));
+                if(town.StressTest) DialogAction(saves,"Restart 32-resident test",()=>ConfirmFrom(Panel.StartOver));
             }
-            if(!playing) DialogAction(audio,"Scenarios",()=> { scenarios=true; ClearDialog(); });
+            if(!playing) DialogAction(audio,"Scenarios",()=>Open(Panel.Scenarios));
             var footer=Part(body,"footer");
             DialogAction(footer,"About & roadmap",OpenRoadmap,size:narrow?15:17);
-            DialogAction(footer,playing?"Resume valley":"Back",Back,true,playing ? 17 : 20);
+            ReturnAction(footer,playing?"Resume valley":"Back",size:playing ? 17 : 20);
         }
 
         string RemovalSummary(Site s)
@@ -307,7 +356,7 @@ namespace Hills
                         Notice(town.MoveTo(gate.X,gate.Z));
                     }
                 });
-            else DialogAction(footer,"Go back",Back);
+            else ReturnAction(footer,"Go back",false);
             DialogAction(footer,"Confirm",()=>
             {
                 if(panel==Panel.Quit) Application.Quit();
