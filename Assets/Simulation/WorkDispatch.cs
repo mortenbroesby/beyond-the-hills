@@ -66,6 +66,7 @@ namespace Hills
                 }
             RecordShifts();
             StartVisit(scheduler);
+            FreeTime(scheduler);
         }
 
         // Never move a mill or bakery ahead of an earlier construction order.

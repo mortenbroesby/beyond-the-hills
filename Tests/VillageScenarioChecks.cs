@@ -176,8 +176,54 @@ static class VillageScenarioChecks
         }
     }
 
+    static void CheckFreeTime()
+    {
+        var t=Town.InhabitedVillage(9,Difficulty.Normal);
+        int trees=t.Trees.Count, finds=t.Finds.Count;
+        t.Tick(4);
+        var picker=t.Workers.First(w=>w.Task==Work.WildBerries);
+        Check(t.Berries==0 && SettlementCheckpoint.Accepts(t,true),"no berries on departure");
+        for(int i=0;i<500 && !picker.Basket;i++) t.Tick(.05f);
+        Check(picker.Basket && t.Berries==0,"carry home first");
+        t=BreadRouteChecks.Copy(t);
+        t.Tick(6);
+        Check(t.Berries>0 && trees==t.Trees.Count && finds==t.Finds.Count,"deliver without cutting or taking finds");
+        var late=Town.InhabitedVillage(9,Difficulty.Normal,true);
+        late.Tick(90);
+        Check(late.Workers.Count(w=>w.Task==Work.Bonfire && w.Steps==0)==2,"a late finisher joins the fire");
+        foreach(int venue in new[]{0,1,2,3})
+        {
+            t=Town.InhabitedVillage(9,Difficulty.Easy);
+            t.Tick(60);
+            t.BonfireOpen=venue==0;
+            t.SquareOpen=venue<=1;
+            Check(t.SetFreeTime(true,venue==3 ? 0 : 2) && t.SetFreeTime(false,0),"direct rule");
+            t.Tick(22);
+            var expected=venue==0 ? Work.Bonfire : venue==1 ? Work.Square : Work.Recreation;
+            Check(t.Workers.Count(w=>w.Task==expected)==(venue==3 ? 0 : 2),"evening venue "+venue);
+        }
+        t=Town.InhabitedVillage(9,Difficulty.Normal);
+        t.RegisterSite(new Site {Kind=Kind.Tavern, X=-4,Z=0,Complete=true});
+        Check(t.SocialTime==2 && t.FunTime==1 && t.SetFreeTime(true,0) && t.SetFreeTime(false,4),"default and override");
+        t.Tick(94);
+        Check(t.Workers.Any(w=>w.Task==Work.Recreation && w.Status.Contains("tavern")),"games at the tavern");
+        t=BreadRouteChecks.Copy(t);
+        Check(t.SocialTime==0 && t.FunTime==4,"save preferences");
+        t.Tick(18);
+        Check(!t.Workers.Any(w=>w.Task==Work.Recreation),"finish for supper");
+        Check(t.Appoint(0) && !t.SetFreeTime(true,3) && t.SocialTime==2 && t.FunTime==1,"mayor decides");
+        t.Fish=t.SmokedFish=t.Roots=t.Berries=0;
+        t.PackedSupper=false;
+        t.SetStock(Good.Bread,0);
+        Check(t.PausePlanning() && !t.SetFreeTime(false,2) && t.SocialTime==1 && t.FunTime==0,"mayor conserves food");
+        Check(t.SetPlanning(false) && t.SocialTime==0 && t.FunTime==4 && !t.SetFreeTime(false,5),"resume preferences");
+        t.PreferredFunTime=5;
+        Check(!t.ValidSquare(),"reject invalid duration");
+    }
+
     public static void Run()
     {
+        CheckFreeTime();
         CheckPublicSpaces();
         CheckTravellingHousehold();
         CheckRestorations();

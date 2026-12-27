@@ -1074,7 +1074,7 @@ namespace Hills
                 {
                     if(Personal || hitLayer.Q<ScreenAction>("Journal")?.key.Item1!=new Rect(W-114,12,50,48) ||
                         hitLayer.Q<ScreenAction>("Settings")?.key.Item1!=new Rect(W-58,12,48,48) ||
-                        hitLayer.Q<ScreenAction>("Sky clock")?.key.Item1!=new Rect(10,6,162,60) ||
+                        hitLayer.Q<ScreenAction>("Sky clock")?.key.Item1!=new Rect(10,6,156,60) ||
                         hitLayer.Q<ScreenAction>("Play as Runa")?.key.Item1!=RoleBounds)
                         throw new Exception("Village must keep the Meadow header");
                     Shot("VillageRole");
@@ -3049,6 +3049,78 @@ namespace Hills
                     toast="";
                     GuestAction("Actions");
                     Shot("RunaAfter");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
+        ProofAction CheckMeadowMap(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            switch(step)
+            {
+                case 3: Shot("RunaHeader"); break;
+                case 4: GuestAction("Map"); Shot("SoloMap"); break;
+                case 5:
+                    Back();
+                    if(!Personal || town.HasTarget || panel!=Panel.Map) throw new Exception("Map changed Runa");
+                    GuestAction("Map");
+                    GuestAction("Walk to inn");
+                    for(int i=0;i<1200 && !town.AtInn;i++) town.Tick(.05f);
+                    if(!town.AtInn) throw new Exception("Walk from map");
+                    break;
+                case 6:
+                    StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,true));
+                    Shot("VillageHeader");
+                    break;
+                case 7:
+                    GuestAction("Sky clock");
+                    GuestAction("Free time");
+                    if(artLayer.Q<TimeSlider>()!=null || town.SetFreeTime(true,0)) throw new Exception("Mayor owns policy");
+                    Shot("MayorTime");
+                    break;
+                case 8:
+                    GuestAction("Done");
+                    town.SetPlanning(false);
+                    GuestAction("Sky clock");
+                    GuestAction("Free time");
+                    artLayer.Q<TimeSlider>("Social time").value=3;
+                    artLayer.Q<TimeSlider>("Fun").value=0;
+                    RefreshScreen();
+                    if(town.SocialTime!=3 || town.FunTime!=0 || !Save()) throw new Exception("Free time sliders");
+                    Shot("FreeTime");
+                    break;
+                case 9:
+                    foreach(string track in new[]{"Social time","Fun"})
+                    {
+                        var slider=artLayer.Q<TimeSlider>(track);
+                        var picked=slider.panel.Pick(slider.worldBound.center);
+                        if(picked!=slider && (picked==null || !slider.Contains(picked))) throw new Exception("Cannot drag "+track);
+                    }
+                    GuestAction("Done");
+                    StartValley(saved);
+                    if(town.SocialTime!=3 || town.FunTime!=0) throw new Exception("Free time restore");
+                    GuestAction("Map"); Shot("VillageMap"); break;
+                case 10:
+                    GuestAction("View inn");
+                    if(Personal || panel!=Panel.Map) throw new Exception("View inn");
+                    GuestAction("Map");
+                    GuestAction("Adventure map");
+                    if(!atlas) throw new Exception("Adventure map");
+                    break;
+                case 11:
+                    Deselect();
+                    ExecuteMap(MapCommand.Role,0);
+                    GuestAction("Map");
+                    if(!Personal || panel!=Panel.MeadowMap) throw new Exception("Founded Runa map");
+                    Back();
+                    GuestAction("Sky clock");
+                    GuestAction("Daily report");
+                    Shot("DailyTime");
+                    break;
+                case 12:
+                    GuestAction("Free time");
+                    if(panel!=Panel.FreeTime) throw new Exception("Daily report hours");
                     break;
             }
             return ProofAction.Hold;

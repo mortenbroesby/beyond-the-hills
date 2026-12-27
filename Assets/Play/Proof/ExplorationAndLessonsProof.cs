@@ -60,7 +60,9 @@ namespace Hills
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Normal;
                     BeginRunaProof(false);
+                    town.Plots.Add(new Plot {GX=Town.Fine(-3),GZ=Town.Fine(1),Kind=PlotKind.Plant,Crop=Crop.Turnip,Ripe=true,Growth=1});
                     Folded();
+                    if(hitLayer.Q<ScreenAction>("Harvest")!=null || town.HasTarget) throw new Exception("Unrequested harvest");
                     CheckTurns();
                     Shot("FreeResident");
                     break;
@@ -79,7 +81,7 @@ namespace Hills
                     foreach(var focus in new[]{ResidentFocus.Garden,ResidentFocus.Harvest,ResidentFocus.Gather,ResidentFocus.Fish})
                     {
                         Press("Choose work");
-                        Press(focus.ToString());
+                        Press(focus==ResidentFocus.Harvest ? "Auto harvest" : focus.ToString());
                         if(choosingWork || !town.Independent || town.Focus!=focus) throw new Exception("Work focus "+focus);
                         town.Hold();
                         Folded();

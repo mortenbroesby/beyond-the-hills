@@ -91,6 +91,10 @@ After raising the hall, tap a villager and choose [**View** beside their portrai
 - **Suggest a walk** previews the companion and destination above the button. Pressing it sends two free adults out together, so both take time away from work. Try a nearby cottage. During daylight, a larger village can send a pair automatically while keeping at least two other adults available.
 - Watch them [walk together](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Friends/Walk.jpg) and [meet at the door](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Friends/Cottage.jpg). They also chat after supper when waiting at the hall. Shared breaks count once per pair each day. Two shared days make [friends](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Friends/Friends.jpg), four make close friends. Given a choice, neighbours seek out familiar company and visit each other’s cottages.
 
+### Finding your way
+
+In River Meadow, press **Map** beside the portrait. As Runa, choose a walk to the Lantern Inn, trading post or your camp or hall. In Village, the same choices move the camera. Closing the chart leaves everyone where they were. After founding, **Adventure map** opens the expedition chart.
+
 ### An evening at the Lantern Inn
 
 Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/VillageTale.png) or [landscape](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Wide.png). Look for the illustrated faces in [Signe’s letter](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/LetterForNils.png) and [Marta’s greeting](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Marta.png). [Edit Runa’s model, clothes and colours](Tools/Runa/README.md).
@@ -531,6 +535,10 @@ The question mark disappears when someone uncovers the ground. **Follow** takes 
 
 ## Village square
 
+Open the sky clock or **Daily life** and choose **Free time**. An appointed mayor decides the hours, even during a temporary planning pause. If supper is short, the mayor allows a half-hour break and skips games. With no mayor, you start with an hour of company and half an hour of games. Drag **Social time** or **Fun** from Off to two hours in half-hour steps. A rotating pair meets before 18:00 at the bonfire, then the square if there’s no fire, then outside the Lantern Inn. Games start from 18:00 at an open tavern or out in the square. Work comes first. Late arrivals have less time and everyone breaks for supper. Personal invitations and celebrations run separately.
+
+During the day, free hands look for wild berries near mature trees. They bring baskets back to the hall until there’s one for every two residents, up to four. They leave planted patches and Runa’s seed finds alone. Residents wait by the hall between jobs.
+
 Leave one clear tile around the square, including beside farms and at the corners. The square can also extend directly from the hall, centred on its front door. You can run roads through the gap.
 
 Choose **Build → Village → Bonfire** to place a separate 3×3 circle of benches for one spare plank. Two free neighbours can share stories there before supper and remember each other afterward. Visitors, the market and celebrations still use the square.
@@ -637,7 +645,7 @@ These tips follow your actual actions. Dismiss them with **×** at any time. To 
 | Focus | What happens |
 | --- | --- |
 | Garden | Gather wild seeds, find clear soil, plant, wait for ripeness and bring the grain home. |
-| Harvest | Pick reachable ripe meadow grain, deliver it and look for another crop. |
+| Auto harvest | Pick reachable ripe grain and roots, bring each harvest home and wait for more. Tap a bed instead for a single manual harvest. |
 | Gather | Collect discovered wild seed patches without planting them. Explore to reveal more. |
 | Fish | Walk to a known bank, fish, bring the catch home for supper and go out again. |
 
@@ -647,7 +655,7 @@ Work pauses overnight. Steering interrupts an approach. A load already on its wa
 
 **Sow a row.** Tap [**Actions → Tools → Sow → Crops**](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SeedChoices.png) and **Hoe a row**. Choose the first square and confirm to prepare up to three clear squares along the grid. Hoeing costs no seed. Choose **Crops**, pick a variety and tap [**Sow 3**](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PreparedRow.png) to plant the row. The count shrinks with available seed and prepared ground. Walk away to stop. Finished squares stay planted. **Plant** also works on a single unprepared square.
 
-Each crop costs one seed. Wheat and barley share grain seed with village farms. Runa starts with three mixed seeds and finds two more in each wild patch. Tap a [ripe crop](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/TurnipRow.png) and **Harvest** to bring it home, or choose **Harvest** as Runa's work focus. Each delivery returns one matching seed.
+Each crop costs one seed. Wheat and barley share grain seed with village farms. Runa starts with three mixed seeds and finds two more in each wild patch. Tap a [ripe crop](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/TurnipRow.png) and **Harvest** to bring it home, or choose **Auto harvest** as Runa's work focus. Each delivery returns one matching seed.
 
 | Crop | Seed | Time at 1× | Delivery |
 | --- | --- | --- | --- |
@@ -741,7 +749,7 @@ Tap **Runa** at the top to return to her. Tap ground to walk there. You and the 
 
 Most [building yards](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scale.png) span three walking steps on each side, or **6 × 6** garden squares. A warehouse needs four steps on each side. Rotate the plan to move its extra row and column. The front row stays open for roads and deliveries. Each square is half a step wide. Keep planted ground clear of building yards and roads. Choose **Sow**, tap open ground and confirm with **Plant**. Wait for Runa to arrive before giving another order. **Clear** removes one item.
 
-Grain turns golden after 36 seconds at 1×. Harvested grain goes home automatically. After **Fell fir**, choose **To hall** or **Pack**. Pulling back preserves deliveries. Use **sickle → Garden** to have Runa gather wild seed, sow and harvest. Use **Harvest** for hand-planted grain. Farm workers also rotate between trips.
+Grain turns golden after 36 seconds at 1×. Harvested grain goes home automatically. After **Fell fir**, choose **To hall** or **Pack**. Pulling back preserves deliveries. Use **sickle → Garden** to have Runa gather wild seed, sow and harvest. Use **sickle → Auto harvest** for hand-planted crops. Farm workers also rotate between trips.
 
 ### Demolish a building
 
