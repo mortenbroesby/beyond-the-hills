@@ -4,7 +4,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum InnPage { Journal, Inbox, Archive, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon, Market }
+        enum InnPage { Journal, Inbox, Archive, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon, Market, Angling }
         InnPage innPage;
         Letter reading;
         InnPage readOrigin;
@@ -73,7 +73,8 @@ namespace Hills
             if(Entry(1,LampLabel)) innPage=InnPage.Beacon;
             if(Button(x+10,y+227,172,"Runa’s day",size:16,h:46)) innPage=InnPage.Care;
             if(Button(x+188,y+227,172,"Last Stone",size:16,h:46)) ReadFrom(Letter.Edda,InnPage.Journal);
-            if(Button(x+120,y+275,240,"Explore rumours",size:16,enabled:!town.SettlersComing && !town.BuildingStop)) ReadRumour();
+            if(cart && Button(x+114,y+275,92,"Fish log",size:16)) innPage=InnPage.Angling;
+            if(Button(x+(cart ? 210 : 120),y+275,cart ? 150 : 240,"Explore rumours",size:16,enabled:!town.SettlersComing && !town.BuildingStop)) ReadRumour();
         }
 
         void ShowInnPage(InnPage next)
@@ -89,7 +90,7 @@ namespace Hills
             else if(innPage==InnPage.Kitchen) innPage=InnPage.Door;
             else if(innPage==InnPage.Beacon) innPage=town.AtTable ? InnPage.Table : InnPage.Journal;
             else if(innPage==InnPage.Read) innPage=readOrigin;
-            else if(innPage is InnPage.Inbox or InnPage.Archive or InnPage.Care or InnPage.Market) innPage=InnPage.Journal;
+            else if(innPage is InnPage.Inbox or InnPage.Archive or InnPage.Care or InnPage.Market or InnPage.Angling) innPage=InnPage.Journal;
             else if(innPage==InnPage.Bed) innPage=InnPage.Door;
             else if(innPage is InnPage.Stories or InnPage.Stones) innPage=InnPage.Table;
             else CloseTrail();
@@ -125,6 +126,17 @@ namespace Hills
             }
             switch(innPage)
             {
+                case InnPage.Angling:
+                    Heading("Runa’s fishing records");
+                    Label(x+7,y+39,356,28,town.LastLength==0 ? "Long cast in the band to reach deep water" : "Last · "+town.FishReport,16,true,Cream);
+                    string[] tips={"Any hour","Evening","Dawn or rain","Fly at dawn, dusk or in rain"};
+                    for(int i=0;i<4;i++)
+                    {
+                        int cm=town.FishRecords[i];
+                        Label(x+12,y+70+i*48,346,26,Town.FishName((FishKind)(i+1))+" · "+(cm==0 ? "—" : cm+" cm"),17,true,Gold);
+                        Label(x+12,y+94+i*48,346,21,tips[i],14,true,Cream);
+                    }
+                    return;
                 case InnPage.Market:
                     Heading("Yrsa’s travelling cart");
                     string stop=town.SquareOpen ? "village square" : "trading post";

@@ -209,3 +209,19 @@ The meadow SHALL offer time-limited personal barter to both openings every third
 #### Scenario: Bringing home supplies
 - **WHEN** Runa opens the appropriate cabin action after buying furniture or hens
 - **THEN** the kit replaces the material cost once and the room or garden is available as usual
+
+### Requirement: Long casting and fish records
+A guided meadow player SHALL be able to play a fish for a measured catch without changing automatic food production.
+
+#### Scenario: An accurate cast and controlled fight
+- **WHEN** Runa casts in the band, pulls a fish close and manages the line through its surges
+- **THEN** a single fish is landed, its species, size and quality are reported and its best length survives recovery
+- **AND** time, rain and the fly can change what takes the lure
+
+#### Scenario: Lost fish
+- **WHEN** the line snaps, goes slack or the player stops
+- **THEN** no catch or skill is awarded and the next cast starts cleanly
+
+#### Scenario: Ordinary work
+- **WHEN** a villager fishes, Runa helps automatically or the player leaves an ordinary cast alone
+- **THEN** existing timing and delivery continue without a required prompt

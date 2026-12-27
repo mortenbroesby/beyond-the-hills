@@ -545,6 +545,7 @@ namespace Hills
             stickInput=Vector2.zero;
             bool arriving=town.SettlersComing;
             bool casting=town.PersonalCast && !town.HelpingVillage && !town.Independent;
+            bool fight=town.FightingFish;
             int fish=town.PersonalFish;
             int broken=town.BrokenBoulders.Count;
             BeginTickSample();
@@ -564,7 +565,9 @@ namespace Hills
                 PlayOpeningBell();
                 Notice("Yrsa’s cart · Journal · Bring logs by 19:00");
             }
-            if(casting && town.GuidingHero && (town.PersonalFish>fish || town.Workers[town.Player].Catch))
+            if(fight && !town.FightingFish)
+                Notice(town.PersonalFish>fish || town.Workers[town.Player].Catch ? town.FishReport : "The fish got away");
+            else if(casting && town.GuidingHero && (town.PersonalFish>fish || town.Workers[town.Player].Catch))
                 Notice(town.SoloJourney ? $"+1 fish · {town.PersonalFish} in pack" : "Caught a fish · Taking it home");
             if(town.BrokenBoulders.Count>broken)
                 Notice($"+{Town.BoulderYield} stone · {town.Workers[town.Player].Count(Good.Stone)} in pack");
