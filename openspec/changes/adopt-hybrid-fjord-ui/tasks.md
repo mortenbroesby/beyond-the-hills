@@ -42,3 +42,7 @@ Generated with `node Tools/satin-menu.cjs --controls`. Unity 6000.3.31f1 ProofMa
 - [x] 18. Show the same phone view with a thin outline for owner comparison only.
 
 Unity 6000.3.31f1 ProofMac passed dialogs at 390×844, 844×390 and 1280×720, including the Scenarios return path. Inspected title and in-game Settings for alignment, clipping and floating controls. Phone-sized scenarios and dock passed, including anchored stick at rest, drag and release. A separate 390×844 player capture with a one-pixel frame and flat buttons passed dialogs. Its temporary styles were removed pending owner selection. Physical touch and WebGL remain untested.
+
+## Approved hybrid
+- [ ] 19. Generate the selected hybrid controls, separate rotation and distinguish checkpoint priorities.
+- [ ] 20. Inspect Settings in portrait, landscape and desktop player views and verify navigation.

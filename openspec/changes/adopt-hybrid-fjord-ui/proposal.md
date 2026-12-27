@@ -32,3 +32,5 @@ Try the main menu’s finish in Settings. Give the existing Hybrid Fjord control
 
 ## Owner amendment · Close and Scenarios
 Make the Settings close mark larger and centred. Give the Scenarios entry less emphasis than the ordinary secondary action.
+
+Adopt the owner-selected hybrid Settings preview with more space above rotation and a clear priority for checkpoint actions.
