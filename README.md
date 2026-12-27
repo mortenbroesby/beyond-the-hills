@@ -543,6 +543,10 @@ Look at the top of **Families** for the [next child who could start work](captur
 
 ## Fishing for supper
 
+Tap a known bank and choose **Fish nearby**. Runa can finish the whole cast on her own. For a faster catch, watch the red float and tap **Reel** when it crosses the mint band between the gold marks. The button lights up and the card says **Reel now!** Each pass gives you one try. A miss costs nothing. **Stop** cancels the cast.
+
+The [portrait controls](captures/Reeling/Portrait.png) sit beside the stick. In a [village](captures/Reeling/Landscape.png) they sit above the pack. Fishing alone adds the catch to Runa’s own food. In a village she brings it back to the hall.
+
 **Developer scenario.** Try the river or try the coast on Stone Crown. Eight people have three loaves. Can one new hut bring home two fish before supper? Each link opens a temporary valley with both sites ready to compare. The clock runs while you decide.
 
 In Village, tap a valid fisher hut site and choose **Pin site to compare**. Move the plan and use **View river** or **View sea** to swap sites, including door rotation. The [river](captures/Economy/RiverWalk.png) and [sea](captures/Economy/SeaWalk.png) estimates cover walking from the hall to the selected bank and back at 1×. Allow extra time for building, finding a worker and casting. Only **Build here** orders a hut. Leaving placement clears the pin.
