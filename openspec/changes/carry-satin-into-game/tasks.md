@@ -1,0 +1,4 @@
+- [ ] 1. Share menu art across Village and Runa HUDs.
+- [ ] 2. Apply the same finish to shared play panels and actions and check state feedback.
+- [ ] 3. Check simulation and packaged layouts including joystick and restore.
+- [ ] 4. Owner visual acceptance.
