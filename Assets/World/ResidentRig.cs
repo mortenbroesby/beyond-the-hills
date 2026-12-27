@@ -17,7 +17,7 @@ namespace Hills
         readonly List<int> indices=new List<int>();
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Builder, Trout, Cart, Timber, Feed }
+        internal enum Hold { Ordinary, Builder, Trout, Cart, Timber, Feed, Flint, Rod }
         internal Quaternion LoadRotation {get; private set;}
         (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed)? previous;
         internal Vector3 Belt {get; private set;}
@@ -89,7 +89,8 @@ namespace Hills
             float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-strike*.035f;
             bool building=hold==Hold.Builder;
             bool cradle=hold is Hold.Trout or Hold.Timber;
-            float brace=building ? lift : 0;
+            bool flint=hold==Hold.Flint;
+            float brace=building ? lift : flint ? .52f*lift : 0;
             float settle=cradle ? weight*Sin(4*PI*cycle-1.6f) : 0;
             // Drop the hips over planted boots, then fold towards the bed.
             var shift=new Vector3(.018f*wave-.023f*brace,rise-.166f*tend-.032f*brace,-.046f*tend-.025f*brace);
@@ -138,6 +139,8 @@ namespace Hills
                 if(!loaded)
                     hand=Vector3.Lerp(hand,side==0 ? new Vector3(-.174f,.296f,.195f) :
                         new Vector3(.084f,.166f,.337f),tend);
+                if(flint && side==0)
+                    hand=Vector3.Lerp(hand,new Vector3(-.2f,.52f-.09f*strike,.19f-.12f*strike),lift);
                 if(building && side==0) hand=Vector3.Lerp(hand,new Vector3(-.14f,.458f,.365f),brace);
                 if(side==1)
                 {
@@ -149,13 +152,19 @@ namespace Hills
                         raised=shoulder+new Vector3(.118f,.216f,.093f);
                         impact=new Vector3(.138f,.438f,.442f)+new Vector3(0,.063f,-.172f)/stature;
                     }
+                    if(flint)
+                    {
+                        raised=shoulder+new Vector3(.054f,.211f,.18f);
+                        impact=new Vector3(.107f,.57f,.333f);
+                    }
                     var arc=Vector3.Lerp(raised,impact,strike);
+                    if(flint) arc+=new Vector3(.015f,.046f,.09f)*Sin(PI*strike);
                     if(building) arc+=new Vector3(.035f,.04f,.092f)*Sin(PI*strike);
                     hand=Vector3.Lerp(hand,arc,lift);
                     ToolGrip=hand*stature;
                 }
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
-                if(cradle || building || hold is Hold.Cart or Hold.Feed)
+                if(cradle || building || flint || hold is Hold.Cart or Hold.Feed)
                 {
                     var span=hand-shoulder;
                     var pole=Vector3.ProjectOnPlane(new Vector3(s*.63f,-1,-.72f),span).normalized;
@@ -167,7 +176,7 @@ namespace Hills
             }
             if(traveller!=null)
             {
-                traveller.Pose(cycle,weight,torso,joints,loaded,strike,tend,lift,stature,run);
+                traveller.Pose(cycle,weight,torso,joints,loaded,strike,tend,lift,stature,run,hold==Hold.Rod);
                 return;
             }
             PoseSkin(torso,gaze);

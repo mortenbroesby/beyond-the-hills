@@ -126,8 +126,46 @@ namespace Hills
             roadChanged=true;
         }
 
+        Mesh boulderMesh;
+        readonly Dictionary<Vector2Int,Transform> boulders=new();
+
+        void SurfaceStone()
+        {
+            occupied.Clear();
+            int range=CeilToInt(Size*(View.aspect+2))+2;
+            foreach(var rock in town.BouldersNear(RoundToInt(Centre.x),RoundToInt(Centre.y),range))
+            {
+                var cell=new Vector2Int(rock.x,rock.z);
+                occupied.Add(cell);
+                if(boulders.ContainsKey(cell)) continue;
+                if(!boulderMesh) boulderMesh=Keep(new BuildingModel().Boulder());
+                var root=Root("Boulder",cell.x,cell.y);
+                root.localRotation=Quaternion.Euler(0,cell.x*73+cell.y*27,0);
+                Draw("Granite",boulderMesh,solidSurface,root);
+                boulders.Add(cell,root);
+            }
+            removed.Clear();
+            foreach(var pair in boulders)
+                if(!occupied.Contains(pair.Key)) removed.Add(pair.Key);
+            foreach(var cell in removed)
+            {
+                Destroy(boulders[cell].gameObject);
+                boulders.Remove(cell);
+            }
+        }
+
+        public Vector2Int BoulderCell(Vector2 point,Vector2Int ground)
+        {
+            var ray=View.ScreenPointToRay(point);
+            float nearest=float.PositiveInfinity;
+            foreach(var pair in boulders)
+                if(HitSurface(pair.Value.GetChild(0),ray,ref nearest)) ground=pair.Key;
+            return ground;
+        }
+
         void Gardens(float delta,bool reduced)
         {
+            SurfaceStone();
             ManagedFirs(delta,reduced);
             WoodlandPlots();
             BerryBeds();
@@ -233,7 +271,7 @@ namespace Hills
 
         public void ShowSpot(int gx,int gz,PlotKind kind,bool valid,Crop seed=Crop.Wheat)
         {
-            bool forest=kind==PlotKind.Fell || kind==PlotKind.Gather || kind==PlotKind.Sapling;
+            bool forest=kind==PlotKind.Break || kind==PlotKind.Fell || kind==PlotKind.Gather || kind==PlotKind.Sapling;
             bool crop=kind==PlotKind.Harvest && beds.TryGetValue(new Vector2Int(gx,gz),out var bed) && bed.crop;
             var centre=Ground(Town.FineCentre(gx),Town.FineCentre(gz));
             bool inspect=crop || kind==PlotKind.Plant && valid;

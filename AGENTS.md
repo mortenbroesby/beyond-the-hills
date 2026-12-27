@@ -40,6 +40,10 @@ Follow [decision 27](game-design.md#decision-27) for personal controls. Keep the
 
 Design ordinary work so players can do it from the world with the main menu closed. Keep walking safe. Never infer consent to cut, spend, clear or fight from movement. Check the first harvest with hints off in phone portrait and with a mouse. The proposed buttons in the manuscript still need a playtest before adoption. Combat remains deferred.
 
+## Tool and weapon proportions
+
+Model every handheld tool and weapon at realistic scale for its wielder. Compare handle thickness with the palm and overall length, head and blade with standing height. Check the grip and working end at rest, through the swing or thrust and at contact in player views. Keep one scale across zoom levels. Use silhouette and material contrast for readability. Include a scale comparison when adding or changing equipment.
+
 ## Compatibility
 
 Every release starts fresh. Support save and restore only in the same build. Do not implement migrations, compatibility layers, aliases or fallback readers for previous versions. Remove superseded code and tests. Retain historical work in Git. Verify that a different build’s checkpoint is rejected and same-build recovery still works.

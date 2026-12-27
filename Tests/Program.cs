@@ -14,6 +14,8 @@ if(args.Contains("--carpenter-return")) { MealChecks.Investment(); return; }
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+BoulderChecks.Run();
+if(args.Contains("--boulders")) return;
 YardChecks.Run();
 if(args.Contains("--yards")) return;
 EnergyChecks.Run();

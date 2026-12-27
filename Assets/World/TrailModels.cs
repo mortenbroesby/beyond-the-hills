@@ -5,6 +5,18 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        internal Mesh Boulder()
+        {
+            // A split granite crown with a pale quartz seam and small foot stones.
+            Nodule(new Vector3(-.09f,.16f,.02f),new Vector3(.35f,.34f,.35f),Dye(0x78838D),true);
+            Nodule(new Vector3(.20f,.105f,-.08f),new Vector3(.25f,.245f,.29f),Dye(0x586776),true);
+            Beam(new Vector3(-.32f,.33f,.03f),new Vector3(-.09f,.49f,-.04f),.038f,Dye(0xE2D6B6));
+            Beam(new Vector3(-.09f,.49f,-.04f),new Vector3(.12f,.33f,-.12f),.038f,Dye(0xE2D6B6));
+            Nodule(new Vector3(.22f,.054f,.21f),new Vector3(.16f,.14f,.15f),Dye(0xA39E8D),true);
+            Nodule(new Vector3(-.24f,.024f,-.29f),new Vector3(.14f,.10f,.12f),Slate,true);
+            return Join("Veined granite");
+        }
+
         internal Mesh GrainBag()
         {
             Nodule(new Vector3(0,.117f,0),new Vector3(.105f,.131f,.126f),Trim);

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Hills
 {
-    public enum PlotKind { Walk, Plant, Harvest, Flowers, Fence, Clear, Stone, Sapling, Fell, Gather, Hoe }
+    public enum PlotKind { Walk, Plant, Harvest, Flowers, Fence, Clear, Stone, Sapling, Fell, Gather, Hoe, Break }
 
     [Serializable]
     public class Plot
@@ -167,6 +167,10 @@ namespace Hills
             if (AcrossRiver(x,z)) return "Build a bridge first";
             if (SiteIn(StepArea(x, z), false)) return "Choose ground beside the building";
             if (tool == PlotKind.Walk) return null;
+            if (tool==PlotKind.Break)
+                return !BoulderAt(x,z) ? "Choose a boulder" :
+                    !GuidingHero || !Workers[Controlled].HasFlintPick ? "Guide Runa first" :
+                    Workers[Controlled].Room(Good.Stone)<BoulderYield ? "Pack full" : null;
             if (!GardenGround(x,z)) return "Keep building yards, roads and the bridge clear";
             var find = FindAt(x,z);
             if (tool == PlotKind.Gather) return find == null ? "Choose a wild seed patch" : null;
@@ -203,8 +207,9 @@ namespace Hills
             string reason = Obstacle(gx, gz, tool, p,crop);
             if (reason != null) return reason;
             if (pack && tool==PlotKind.Harvest && !p.Crop.Grain()) return "Bring the harvest home";
-            if (pack && tool != PlotKind.Harvest && tool != PlotKind.Fell) return "Choose grain or a fir";
-            if (pack && Workers[Controlled].Room(tool==PlotKind.Fell ? Good.Log : Good.Grain)==0) return "Pack full";
+            if (tool==PlotKind.Break) pack=true;
+            else if (pack && tool != PlotKind.Harvest && tool != PlotKind.Fell) return "Choose grain or a fir";
+            if (pack && tool!=PlotKind.Break && Workers[Controlled].Room(tool==PlotKind.Fell ? Good.Log : Good.Grain)==0) return "Pack full";
             Worker w = Workers[Controlled];
             if (w.Task is not (Work.Manual or Work.Fishing) && tool!=PlotKind.Walk) return "Returning goods first";
             int length=row ? RowLength(gx,gz,tool,crop) : 1;
@@ -266,11 +271,12 @@ namespace Hills
             Plot p = PlotAt(TargetGX, TargetGZ);
             string reason = Obstacle(TargetGX, TargetGZ, Tool, p,Sowing);
             if(Tool==PlotKind.Plant && PreparedOrder && p?.Kind!=PlotKind.Hoe) reason="Row interrupted";
-            if (reason == null && Tool == PlotKind.Fell && !ChopReady(w)) return;
+            if (reason == null && (Tool is PlotKind.Fell or PlotKind.Break) && !ChopReady(w)) return;
             HasTarget = false;
             ChopTicks = 0;
             if (reason != null) { RowLeft=0; HeadingUnderground = false; w.Status = reason; return; }
             if (HeadingUnderground) { EnterMine(w); return; }
+            if (Tool == PlotKind.Break) { BreakBoulder(w,x,z); return; }
             if (Tool == PlotKind.Gather) { Gather(w,FindAt(x,z)); return; }
             if (Tool == PlotKind.Walk) { w.Status = "Under your control"; return; }
             if (Tool == PlotKind.Sapling)

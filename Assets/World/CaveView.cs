@@ -247,9 +247,10 @@ namespace Hills
             caveRig.Pose(caveStride,reduced ? 0 : caveWeight,Good.None,thrust,0,.4f+.6f*thrust);
             cavePick.localPosition=caveRig.ToolGrip;
             cavePick.localRotation=Quaternion.Euler(82*thrust-19,0,0);
-            caveSpear.localPosition=caveRig.ToolGrip+Vector3.forward*(thrust*.32f);
+            caveSpear.localPosition=caveRig.ToolGrip;
             caveSpear.localRotation=c.Guard>0 ? Quaternion.Euler(-28,-83,0) :
                 Quaternion.Euler(Lerp(-25,-3,thrust),-5,0);
+            caveSpear.localPosition+=caveSpear.localRotation*Vector3.forward*(thrust*.32f);
             for(int i=0;i<sentinels.Length;i++)
             {
                 var model=sentinels[i];

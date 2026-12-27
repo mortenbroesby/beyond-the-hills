@@ -100,47 +100,78 @@ namespace Hills
 
         internal Mesh FieldTool(bool reap)
         {
-            Block(0,.12f,0,.042f,.44f,.042f,Heart);
             if(reap)
             {
-                Beam(new Vector3(0,.29f,0),new Vector3(0,.4f,.12f),.048f,Iron);
-                Beam(new Vector3(0,.4f,.12f),new Vector3(0,.36f,.25f),.041f,Ash);
-                Beam(new Vector3(0,.36f,.25f),new Vector3(0,.24f,.28f),.025f,Ash);
+                Log(Vector3.down*.052f,Vector3.up*.067f,.012f,Heart,Pine);
+                Beam(new Vector3(0,.067f,0),new Vector3(0,.15f,.022f),.017f,Iron);
+                Beam(new Vector3(0,.15f,.022f),new Vector3(0,.207f,.091f),.019f,Slate);
+                Beam(new Vector3(0,.207f,.091f),new Vector3(0,.197f,.158f),.015f,Iron);
+                Beam(new Vector3(0,.197f,.158f),new Vector3(0,.148f,.192f),.009f,Ash);
             }
             else
             {
-                Block(0,.31f,.056f,.062f,.06f,.16f,Iron);
-                Block(0,.26f,.13f,.19f,.15f,.03f,Slate);
+                Log(Vector3.down*.17f,Vector3.up*.39f,.012f,Heart,Pine);
+                Block(0,.37f,.03f,.032f,.033f,.085f,Iron);
+                Block(0,.347f,.076f,.084f,.078f,.009f,Slate);
             }
             return Join(reap ? "Sickle" : "Hoe");
         }
 
+        // Head sections run from the poll to the working edge along local +Z.
+        void ToolHead(Color tone,params (float z,float y,float width,float depth)[] rings)
+        {
+            Vector3 Rim(int i,int j)
+            {
+                var r=rings[i];
+                float a=j*PI/3;
+                return new Vector3(r.width*Cos(a),r.y-r.depth*Sin(a),r.z);
+            }
+            for(int i=1;i<rings.Length;i++)
+                for(int j=0;j<6;j++)
+                    Facet(Rim(i-1,j),Rim(i,j),Rim(i,j+1),Rim(i-1,j+1),
+                        j==4 ? Color.Lerp(tone,Color.white,.28f) : j<3 ? tone*.78f : tone);
+        }
+
         internal Mesh WorkTool(bool pick)
         {
-            Block(0,.14f,0,.041f,.48f,.041f,Heart);
+            Log(Vector3.down*.084f,Vector3.up*.345f,.012f,Heart,Pine);
+            Log(Vector3.down*.087f,Vector3.down*.069f,.014f,Bark,Heart);
             if(pick)
-            {
-                for(int side=-1;side<=1;side+=2)
-                {
-                    Beam(new Vector3(0,.34f,0),new Vector3(0,.31f,side*.15f),.055f,Iron);
-                    Beam(new Vector3(0,.31f,side*.15f),new Vector3(0,.24f,side*.22f),.033f,Slate);
-                }
-            }
+                ToolHead(Iron,(-.135f,.288f,0,0),(-.132f,.29f,.027f,.004f),(-.065f,.317f,.016f,.016f),
+                    (0,.325f,.023f,.024f),(.084f,.305f,.014f,.014f),(.154f,.262f,0,0));
             else
-            {
-                Block(0,.313f,.036f,.077f,.104f,.18f,Iron);
-                Block(0,.31f,.126f,.057f,.164f,.042f,Slate);
-                Block(0,.31f,.15f,.03f,.166f,.016f,Ash);
-            }
+                ToolHead(Slate,(-.035f,.319f,0,0),(-.034f,.319f,.018f,.033f),(0,.319f,.022f,.034f),
+                    (.049f,.312f,.013f,.04f),(.079f,.304f,.002f,.056f),(.08f,.304f,0,.056f));
             return Join(pick ? "Quarry pick" : "Felling axe");
+        }
+
+        internal Mesh FlintPick()
+        {
+            Band(-.053f,.014f,-.039f,.011f,Heart,8);
+            Band(-.039f,.011f,.20f,.009f,Pine,8);
+            Band(.20f,.009f,.268f,.016f,Heart,8);
+            Log(Vector3.down*.053f,Vector3.down*.051f,.014f,Heart,Bark);
+            Log(Vector3.up*.267f,Vector3.up*.27f,.016f,Heart,Pine);
+            ToolHead(Dye(0x536378),(-.058f,.245f,0,0),(-.045f,.243f,.019f,.023f),
+                (-.012f,.24f,.024f,.03f),(.041f,.234f,.018f,.023f),(.09f,.217f,.014f,.015f),
+                (.105f,.205f,.009f,.013f),(.139f,.175f,0,0));
+            var hide=Dye(0xC68A47);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=side*.021f;
+                Beam(new Vector3(x,.211f,-.018f),new Vector3(x,.263f,.018f),.009f,hide);
+                Beam(new Vector3(x,.211f,.018f),new Vector3(x,.263f,-.018f),.008f,Heart);
+            }
+            Band(.195f,.014f,.214f,.015f,hide,8);
+            return Join("Bound flint pick");
         }
 
         internal Mesh FishingRod()
         {
             var tip=new Vector3(.13f,.64f,.87f);
-            Beam(new Vector3(.17f,-.13f,-.09f),tip,.026f,Heart);
-            Beam(tip,new Vector3(.13f,-.58f,.87f),.009f,Trim);
-            Block(.13f,-.57f,.87f,.055f,.09f,.055f,Red);
+            Beam(new Vector3(.17f,-.175f,-.067f),tip,.012f,Heart);
+            Beam(tip,new Vector3(.13f,-.58f,.87f),.003f,Trim);
+            Block(.13f,-.57f,.87f,.025f,.046f,.025f,Red);
             return Join("Rod and float");
         }
 
@@ -243,7 +274,7 @@ namespace Hills
             _ => w.CartLog ? cart : SolidLoad(w.Cargo)
         };
 
-        Mesh trestle,quarryStone,copperLoad,axe,pickaxe,hoe,sickle,sheaf,flourSack,loaf,biscuits,rod,trout,hammer,cart,wheels;
+        Mesh trestle,quarryStone,copperLoad,axe,pickaxe,flintPick,hoe,sickle,sheaf,flourSack,loaf,biscuits,rod,trout,hammer,cart,wheels;
         Mesh SolidLoad(Good cargo) => cargo==Good.Log ? log : cargo==Good.Plank ? plank :
             cargo==Good.Copper ? copperLoad : cargo==Good.Stone ? quarryStone : cargo==Good.Grain ? sheaf : cargo==Good.Flour ? flourSack :
             cargo==Good.Bread ? loaf : cargo==Good.Biscuit ? biscuits : null;
@@ -295,6 +326,7 @@ namespace Hills
             axe=Keep(new BuildingModel().WorkTool(false));
             hoe=Keep(new BuildingModel().FieldTool(false));
             sickle=Keep(new BuildingModel().FieldTool(true));
+            flintPick=Keep(new BuildingModel().FlintPick());
             pickaxe=Keep(new BuildingModel().WorkTool(true));
             quarryStone=Keep(new BuildingModel().QuarryStone());
             copperLoad=Keep(new BuildingModel().CopperLoad());
@@ -438,9 +470,10 @@ namespace Hills
                     var offset=FacingRotation(workplace.Facing)*new Vector3(smith ? .41f : -.22f,0,smith ? .31f : 0);
                     pos+=new Vector2(offset.x,-offset.z);
                 }
+                bool breakingStone=chopping && !felling && town.Tool==PlotKind.Break;
                 if (chopping)
                 {
-                    // Stand beside the trunk, facing it, instead of behind its crown.
+                    // Stand beside the tree or rock, facing it.
                     pos-=new Vector2(.39f,.39f);
                 }
                 else if (town.Controlled==i && w.Task==Work.Manual)
@@ -526,9 +559,22 @@ namespace Hills
                 {
                     actor.Heading=new Vector3(1,0,-1).normalized;
                     lift=reduced ? .46f : 1;
-                    int ticks=w.WorkTicks(Gear.Axe,Town.StrikeTicks);
-                    int left=felling ? w.Timer : town.ChopTicks;
-                    if(!reduced) strike=Pow(Sin(PI*(left%ticks)/ticks),2);
+                    if(breakingStone)
+                    {
+                        // Slow lift, accelerating cut, then a short recoil off the stone.
+                        float phase=Repeat((town.ChopTicks+(float)town.Fraction)/Town.StrikeTicks,1);
+                        float down=InverseLerp(.48f,.81f,phase);
+                        float recoil=InverseLerp(.81f,1,phase);
+                        strike=reduced ? .85f : .79f*(1-SmoothStep(0,1,phase/.46f))+
+                            down*down-.21f*SmoothStep(0,1,recoil)-.085f*Sin(PI*recoil);
+                        lift=reduced ? 1 : Clamp01((town.ChopTicks+(float)town.Fraction)/4);
+                    }
+                    else if(!reduced)
+                    {
+                        int ticks=w.WorkTicks(Gear.Axe,Town.StrikeTicks);
+                        int left=felling ? w.Timer : town.ChopTicks;
+                        strike=Pow(Sin(PI*(left%ticks)/ticks),2);
+                    }
                 }
                 if(quarry || firing)
                 {
@@ -611,7 +657,7 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=feeding ? ResidentRig.Hold.Feed : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
+                    var hold=casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : feeding ? ResidentRig.Hold.Feed : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed);
                 }
@@ -623,11 +669,13 @@ namespace Hills
                 actor.Hammer.enabled=fieldTool || quarry || smith || chopping || w.BorrowedHammer || ((building || dismantling) && w.HasHammer);
                 if(actor.Hammer.enabled)
                 {
-                    var tool=fieldTool ? (w.Task==Work.Till ? hoe : sickle) : quarry ? pickaxe : chopping ? axe : hammer;
+                    var tool=fieldTool ? (w.Task==Work.Till ? hoe : sickle) :
+                        quarry ? pickaxe : breakingStone ? flintPick : chopping ? axe : hammer;
                     if(actor.ToolFilter.sharedMesh!=tool) actor.ToolFilter.sharedMesh=tool;
                     bool packed=w.Cargo!=Good.None && !picking;
                     var position=packed ? new Vector3(.19f,.56f,-.12f) : actor.Model.ToolGrip;
                     float pitch=Lerp(150,-32+strike*(smith || quarry ? 83 : 129),lift);
+                    if(breakingStone) pitch=Lerp(138,-6+strike*94,lift);
                     if(hammering) pitch=Lerp(150,Lerp(-30,90,strike*strike),lift);
                     if(packed && tool==hammer)
                     {
