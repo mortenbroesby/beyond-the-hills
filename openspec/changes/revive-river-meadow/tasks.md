@@ -160,3 +160,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Market mornings](https://github.com/mortenbroesby/beyond-the-hills/pull/340) merged at 780ed71b. Review on 1b48b852 was clean. The only changes through 9183236b came from #339. Verified unchanged implementation, green head checks and matching remote tree.
 - Decisions 07, 16 and 27. Release suite passed. Verified four species, Silver Falls fly in rain, accurate and short casts, snapped and slack lines, cancellation, invalid tension, skill, single delivery, records, restored fights, automatic fishing and joining a trip.
 - Rebuilt ProofMac. Passed long-cast and reeling across 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-long-cast/Cast, Fight, Run, Landed, Journal, Records, VillageLine and Lost. Perch recorded at 22 cm, then a separate Easy village run lost its fish. Kept the fish within a narrow channel and checked the line card against the pack and fixed stick. Phone dimensions simulated on Mac.
+
+### 10 details
+- [ ] 10.1 Check evening home routines, the square meal, lights and chimney smoke.
+- [ ] 10.2 Check the Lantern table, timely advice, meal, music settings and departure across both openings and three viewports.

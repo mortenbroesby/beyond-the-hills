@@ -225,3 +225,15 @@ A guided meadow player SHALL be able to play a fish for a measured catch without
 #### Scenario: Ordinary work
 - **WHEN** a villager fishes, Runa helps automatically or the player leaves an ordinary cast alone
 - **THEN** existing timing and delivery continue without a required prompt
+
+### Requirement: Life after work
+The meadow SHALL show evening routines at home and at the independent Lantern Inn.
+
+#### Scenario: Supper and the walk home
+- **WHEN** the inhabited village reaches supper and the end of the shift
+- **THEN** the square and occupied cottages show evening activity, neighbours travel home and night work can continue
+
+#### Scenario: Evening at the Lantern
+- **WHEN** Runa joins Edda at the table
+- **THEN** she can get a meal, hear local advice and enjoy music with the existing sound preferences
+- **AND** she can leave without buying anything or founding a settlement

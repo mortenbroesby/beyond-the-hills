@@ -45,3 +45,6 @@ Give Runa a reason to return from a trip. A travelling merchant brings limited g
 
 ### The fish below the ripples
 Make the bank a place to learn and revisit. Offer an optional long cast to Runa, with a choice between playing the fish and giving it line. Let the weather and hour matter, and keep a record of the best catches.
+
+### After work
+Carry the life of the village through supper. Give returning workers visible signs of home and make a visit to Edda feel different from a daytime errand.
