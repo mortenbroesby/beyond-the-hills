@@ -433,7 +433,7 @@ A sawmill is needed for Joinery and a carpenter for Hospitality. Forestry and Ha
 [Inspect the forager](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/InspectForager.png) to see their progress. They keep working while you watch or walk away as Runa.
 
 The hut holds the harvest. A hauler collects [waiting baskets](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HutPickup.png) from the hut when the Hauling Post is staffed. Otherwise a free neighbour collects them. Each basket feeds one person once delivered to the hall.
-- **Forester’s lodge** — Choose **Paint fir** or **Paint birch** and tap or drag inside the 12-tile door range. **Pan** moves the map. **Paint** resumes the brush. Confirm each species separately to mix trees. **Release** stops planting there without felling existing trees. A forester spends one shared seed on arrival and replants after harvest. Birch matures in half the time for one log. A lodge fir gives two, one collected separately for the hall.
+- **Forester’s lodge** — Choose **Paint fir** or **Paint birch** and tap or drag inside the 12-tile door range. **Pan** moves the map. **Paint** resumes the brush. Confirm each species separately to mix trees. **Release** stops planting there without felling existing trees. A forester spends one shared seed on arrival and replants after harvest. Select birch (22.5s, one log), fir (45s, two), pine (80s, four) or oak (135s, eight). Larger trunks take more strikes. The cutter carries one log and haulers collect the remaining sections individually. Wild and hand-planted firs still yield one.
 
 ### Build a crossing
 

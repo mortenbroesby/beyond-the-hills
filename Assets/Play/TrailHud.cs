@@ -289,7 +289,7 @@ namespace Hills
             { ClearWorldChoice(); return false; }
             float x=W-248,y=H-(town.SoloJourney ? 172 : 250);
             HudPanel(x,y,238,162);
-            string title=rock ? "Boulder" : tree==null ? "Riverbank" : tree.Birch ? "Birch" : "Fir";
+            string title=rock ? "Boulder" : tree==null ? "Riverbank" : tree.Species.ToString();
             string issue=rock ? town.SpotIssue(Town.Fine(cell.x),Town.Fine(cell.y),PlotKind.Break) : tree==null ? null :
                 town.SpotIssue(tree.GX,tree.GZ,PlotKind.Fell) ??
                 (town.Workers[town.Controlled].Room(Good.Log)==0 ? "Pack full" : null);

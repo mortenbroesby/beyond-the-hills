@@ -37,9 +37,16 @@ namespace Hills
         }
 
         public const int ClearDuration=60;
+        public int ClearingDuration(Site site)
+        {
+            if(!site.Clearing) return ClearDuration;
+            var p=site.Brush[0];
+            return ClearDuration+(TreeAt(p.X,p.Z)?.ExtraStrikes ?? 0)*StrikeTicks;
+        }
+
         internal bool ValidClearing(Site site)
         {
-            if(site.Brush==null || site.ClearingTicks<0 || site.ClearingTicks>=ClearDuration) return false;
+            if(site.Brush==null || site.ClearingTicks<0 || site.ClearingTicks>=ClearingDuration(site)) return false;
             if(!site.Clearing) return site.ClearingTicks==0;
             if(site.Complete || site.Kind==Kind.Hall || site.Progress!=0 || site.Planks!=0 || site.Stones!=0) return false;
             var yard=Yard(site.X,site.Z,site.Kind,site.Facing);
@@ -54,14 +61,14 @@ namespace Hills
             var p=site.Brush[0];
             var tree=TreeAt(p.X,p.Z);
             worker.Status=site.Status=tree==null ? "Clearing brush" : "Felling timber";
-            if(++site.ClearingTicks<ClearDuration) return;
+            if(++site.ClearingTicks<ClearingDuration(site)) return;
             site.ClearingTicks=0;
             site.Brush.RemoveAt(0);
             if(tree!=null)
             {
                 if(tree.Ripe)
                 {
-                    // Salvage the second section at the accessible gate, outside the future walls.
+                    // Salvage additional sections at the accessible gate, outside the future walls.
                     FellFir(worker,p.X,p.Z,site);
                 }
                 else { Trees.Remove(tree); forestryRevision++; }

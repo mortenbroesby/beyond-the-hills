@@ -3,7 +3,7 @@ namespace Hills
     public partial class Town
     {
         public const int StrikeTicks = 12;
-        public const int ChopDuration = 3 * StrikeTicks;
+        public const int ChopDuration = 7 * StrikeTicks;
         public int ChopTicks;
 
         // Count only uninterrupted strikes at the target.
@@ -11,6 +11,7 @@ namespace Hills
         {
             bool stone=Tool==PlotKind.Break;
             int strikes = !stone && w.Gear == Gear.Axe ? (w.IronTool ? 1 : 2) : 3;
+            if(!stone) strikes+=TreeAt(Parent(TargetGX),Parent(TargetGZ)).ExtraStrikes;
             int rhythm = stone ? StrikeTicks : w.WorkTicks(Gear.Axe,StrikeTicks);
             if(SlowWork && DayTick%2!=0) return false;
             if (++ChopTicks >= strikes * rhythm)

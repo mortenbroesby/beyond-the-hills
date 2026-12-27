@@ -1,6 +1,6 @@
 - [x] 1. Baseline openings, separate professions, price Forestry, integrate school and lodge planning and prove renewal without player intervention.
 - [x] 2. Implement persistent mixed designations, cutting and protection with preview, confirmation, cancellation, clearance and recovery.
-- [ ] 3. Prove species timing, physical yields, seed custody, labour and solo control. Verify models, stages and stumps.
+- [x] 3. Prove species timing, physical yields, seed custody, labour and solo control. Verify models, stages and stumps.
 - [ ] 4. Forecast production and demand. Tune mayor reserves, shortage response and expansion against long-run trials.
 - [ ] 5. Add renewable fruit, resin and nuts with real uses and recovery checks.
 - [ ] 6. Verify complete journeys, dock, touch-sized and desktop views, replay, documentation and integration on main.
@@ -24,3 +24,7 @@ Full Release simulation passed with tips on and off, same-build checkpoints and 
 ## Woodland painting
 
 Release simulation and focused forest checks passed, including mixed orders, a road added during preview, two cutters observing the same protection on arrival and checkpoint restoration. Unity ProofMac passed grove and rack at 390×844, 844×390 and 1280×720. Inspected both previews, the confirmation controls and portrait dock through steering and release. A compact first planting preserved the existing movement regression check. Physical phones and WebGL remain untested.
+
+## Mixed timber
+
+The Release suite and focused forest checks passed. For each species check the last unripe tick, the mature tick, the in-transit total before any delivery, restoration while hauling, final rack and hall quantities, and exactly one replant. The existing falling trunk leaves a short cosmetic stump. ProofMac grove passed at 390×844, 844×390 and 1280×720. The forester planted oak last, so the proof observes all four ripe at 230 seconds. Inspected brush sizes, labels and mixed trees. Closely planted crowns can hide each other, so include spaced specimens and a stump in the integrated review. No physical touch or web run.

@@ -715,9 +715,10 @@ namespace Hills
             worker.PickupX = x;
             worker.PickupZ = z;
             worker.Revision = -1;
-            worker.Timer = VillageWork(worker,worker.WorkTicks(Gear.Axe,
-                worker.Gear == Gear.Axe ? (worker.IronTool ? 12 : 24) : 40));
-            worker.Status = TreeAt(x,z).Birch ? "Felling birch" : "Felling a fir";
+            var tree=TreeAt(x,z);
+            int work=worker.Gear == Gear.Axe ? (worker.IronTool ? 12 : 24) : 40;
+            worker.Timer=VillageWork(worker,worker.WorkTicks(Gear.Axe,work+tree.ExtraStrikes*StrikeTicks));
+            worker.Status="Felling "+tree.Species.ToString().ToLowerInvariant();
             shed.Status = worker.Name + " · " + worker.Status;
         }
 
