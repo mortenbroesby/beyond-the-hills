@@ -4,7 +4,7 @@ Shader "Valley/Mist" {
  Tags { "Queue"="Geometry+20" }
  Cull Off ZTest Always ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
  Pass {
- // Keep projected shadows and precipitation off the fog and black distance.
+ // Keep projected shadows and snow off the fog and black distance.
  Stencil { Ref 3 WriteMask 3 Comp Always Pass Replace }
  CGPROGRAM
  #pragma vertex vert

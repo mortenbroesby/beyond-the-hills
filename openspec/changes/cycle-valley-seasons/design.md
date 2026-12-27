@@ -13,3 +13,7 @@ Use actual shared food, label estimates and explain the winter crop rule in adva
 ## Owner tuning
 
 Each season lasts 14 village days. Winter slows planted garden crops and farm beds without killing crops, removing ripe goods or bypassing tending. Use 75% growth on Easy and 50% on Normal and Hard. Trees, work speeds and stored goods keep their existing rules. Forecast full suppers for current diners using the real serving order. Keep the 03:00 day boundary and 22:00 rest schedule independent of visual sunrise and sunset.
+
+## Rain coverage
+
+Decisions 23 and 28. Keep screen-space drops and use the mist’s terrain mesh, discovery texture and moving origin. Apply the selected B fade from full at depth 2.9 to zero at -3.5. Preserve fog opacity, snow masking, the weather clock, indoor isolation and reduced motion. Compare fixed outdoor frames with and without moving rain, including the mist and black distance after a camera change.
