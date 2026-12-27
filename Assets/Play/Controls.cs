@@ -29,8 +29,8 @@ namespace Hills
 
         void LoadControls()
         {
-            tools=Resources.Load<Texture2D>("Toolbar");
-            fjordActions=Resources.Load<Texture2D>("FjordActions");
+            tools=Illustration("Toolbar",t=>tools=t);
+            fjordActions=Illustration("FjordActions",t=>fjordActions=t);
             titleFont=Resources.Load<Font>("BreeSerif-Regular");
             lettering=Resources.Load<Font>("Lato-Medium");
         }

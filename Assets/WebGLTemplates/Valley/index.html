@@ -53,17 +53,74 @@ small{font-size:14px;letter-spacing:.06em;color:#ffe4a8}
 .glow:nth-child(3){left:48%;top:56%;animation-delay:-1.4s;animation-duration:4.7s}
 @keyframes drift{0%{transform:translate(0,8px)}26%{opacity:.9}55%{transform:translate(11px,-10px);opacity:.4}70%{opacity:.85}100%{transform:translate(-5px,-30px);opacity:0}}
 @media(prefers-reduced-motion:reduce){output,#fill{transition:none}.glow{display:none;animation:none}}
+/* The opening stays in the lantern panel until the player finishes a choice. */
+output{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+section{width:min(100%,372px);max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+[hidden]{display:none!important}
+nav,.pair{display:flex;gap:7px}
+nav{flex-direction:column;margin-top:12px}
+nav button{flex:1;min-width:0;min-height:44px;background:#1f374a;color:#fff8e7;border:1px solid #788998;border-radius:26px;font:500 16px system-ui;cursor:pointer;touch-action:manipulation}
+nav button:hover{background:#36536b}
+nav button:focus-visible,#retry:focus-visible{outline:3px solid ivory;outline-offset:1px}
+nav button.primary,nav button[aria-pressed=true]{background:#ffdea1;border-color:#ffe8b9;color:#0a1c26;font-weight:650}
+#play{font:bold 23px Georgia,serif;min-height:52px}
+nav p,nav h2{margin:0}
+nav h2{color:#ffdea1;font-size:21px}
+nav p{font:15px/1.35 system-ui}
+#guide article{text-align:left;overflow:auto;padding-right:6px;touch-action:pan-y}
+#chapters{min-height:44px;background:#1f374a;color:#fff8e7;border:1px solid #788998;border-radius:12px;padding:0 10px;font:16px system-ui}
+article h3{font-size:17px;color:#ffdea1;margin:14px 0 0}
+article p{margin-top:9px}
+section:has(#guide:not([hidden])){width:min(100%,520px)}
+#guide article{max-height:48dvh}
+@media(min-aspect-ratio:6/5){
+ output{justify-content:flex-start;padding-left:max(4vw,env(safe-area-inset-left));padding-bottom:max(4vh,env(safe-area-inset-bottom))}
+}
+@media(max-height:500px){
+ section{padding:9px 14px;max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ output{padding-bottom:max(2vh,env(safe-area-inset-bottom))}
+ nav{gap:4px;margin-top:5px}
+ nav p{font-size:14px}
+ nav h2{font-size:18px}
+ #guide article{max-height:30dvh}
+}
 </style>
 <main>
 <canvas id="unity-canvas" tabindex="0" aria-label="Beyond the Hills"></canvas>
 <div id="safe" aria-hidden="true"></div>
-<output><i class="glow"></i><i class="glow"></i><i class="glow"></i><i class="aurora"></i><section><strong>Beyond the Hills</strong><div class="track"><div id="fill"></div></div><small>Opening the valley…</small><button type="button" id="retry" hidden>Try again</button><span class="version">v{{{ PRODUCT_VERSION }}}</span></section></output>
+<output aria-live="off"><i class="glow"></i><i class="glow"></i><i class="glow"></i><i class="aurora"></i><section>
+<strong>Beyond the Hills</strong>
+<nav id="welcome" aria-label="Opening">
+ <button id="play" class="primary">Play</button>
+ <div class="pair"><button data-view="guide">About &amp; roadmap</button><button id="settings">Settings</button></div>
+</nav>
+<nav id="journey" aria-label="River Meadow" hidden>
+ <h2>River Meadow</h2>
+ <div class="pair"><button id="easy" aria-pressed="false">Easy</button><button id="normal" aria-pressed="true">Normal</button></div>
+ <p id="winter">Winter crops grow at half speed.</p>
+ <button id="village" class="primary">Start with a village</button>
+ <button id="runa">Start as Runa</button>
+ <button data-view="welcome">Back</button>
+</nav>
+<nav id="guide" aria-label="About and roadmap" hidden>
+ <select aria-label="Chapter" id="chapters"></select>
+ <article tabindex="0"></article>
+ <template id="manuscript"><!--VALLEY_GUIDE--></template>
+ <button data-view="welcome">Back</button>
+</nav>
+<nav id="pending" aria-label="Your choice" hidden>
+ <h2 id="choice"></h2>
+ <p id="summary"></p>
+ <button id="change">Change choice</button>
+</nav>
+<div class="track"><div id="fill"></div></div><small>Opening the valley…</small><button type="button" id="retry" hidden>Try again</button><span class="version">v{{{ PRODUCT_VERSION }}}</span></section></output>
 </main>
 <script>
 const splash=document.querySelector("output");
 const statusText=splash.querySelector("small");
 const progress=splash.querySelector("#fill");
 const surface=document.querySelector("canvas");
+surface.valleyArt={/*VALLEY_ART*/};
 const safe=document.querySelector("#safe");
 // Fractions remain correct when Unity caps the device pixel ratio.
 function updateInsets(){
@@ -142,20 +199,99 @@ document.addEventListener("visibilitychange",visibility);
 window.addEventListener("online",resume);
 window.addEventListener("pageshow",resume);
 report(0);
+// Only Unity knows whether Continue is available. Never infer a save from browser storage.
+const byId=id=>document.getElementById(id);
+let view="welcome",entry=0,easy=false;
+function handoff(){
+ if(state!=="ready" || (view!=="welcome" && view!=="pending")) return;
+ surface.valleyOpening=entry;
+ surface.inert=false;
+ splash.inert=true;
+ surface.focus();
+ requestAnimationFrame(()=>{splash.classList.add("done");setTimeout(()=>splash.remove(),500)});
+}
+function readGuide(){
+ const list=byId("chapters"),article=byId("guide").querySelector("article");
+ if(list.length) return;
+ let group,chapter;
+ const chapters=[];
+ for(const raw of byId("manuscript").content.textContent.split("\n")){
+  const line=raw.trim();
+  if(!line) continue;
+  if(line.startsWith("# ")){
+   group=document.createElement("optgroup");
+   group.label=line.slice(2);
+   list.append(group);
+  }else if(line.startsWith("## ")){
+   group.append(new Option(line.slice(3),String(chapters.length)));
+   chapter=document.createElement("div");
+   const status=document.createElement("small");
+   status.textContent=group.label;
+   chapter.append(status);
+   chapters.push(chapter);
+  }else{
+   const heading=line.startsWith("### ");
+   const node=document.createElement(heading?"h3":"p");
+   node.textContent=heading?line.slice(4):line;
+   chapter.append(node);
+  }
+ }
+ list.onchange=()=>{
+  article.replaceChildren(chapters[list.selectedIndex]);
+  article.scrollTop=0;
+ };
+ list.onchange();
+}
+function show(next){
+ if(next==="guide") readGuide();
+ view=next;
+ for(const node of splash.querySelectorAll("nav")) node.hidden=node.id!==next;
+ splash.querySelector("section").scrollTop=0;
+ byId(next).querySelector("button,select").focus({preventScroll:true});
+ handoff();
+}
+function choose(code,label,description){
+ entry=code;
+ byId("choice").textContent=label;
+ byId("summary").textContent=description;
+ show("pending");
+}
+function difficulty(value){
+ easy=value;
+ byId("easy").setAttribute("aria-pressed",String(easy));
+ byId("normal").setAttribute("aria-pressed",String(!easy));
+ byId("winter").textContent=easy?"Winter crops grow at 75% speed.":"Winter crops grow at half speed.";
+}
+surface.inert=true;
+for(const button of splash.querySelectorAll("[data-view]")) button.onclick=()=>show(button.dataset.view);
+byId("play").onclick=()=>show("journey");
+byId("easy").onclick=()=>difficulty(true);
+byId("normal").onclick=()=>difficulty(false);
+byId("village").onclick=()=>choose(easy?2:3,"Start with a village",easy?"River Meadow · Easy":"River Meadow · Normal");
+byId("runa").onclick=()=>choose(easy?4:5,"Start as Runa",easy?"River Meadow · Easy":"River Meadow · Normal");
+byId("settings").onclick=()=>choose(1,"Settings","Settings will open when the game is ready.");
+byId("change").onclick=()=>{
+ const previous=entry===1?"welcome":"journey";
+ entry=0;
+ show(previous);
+};
 const loader=document.createElement("script");
 loader.onerror=failed;
 loader.onload=async()=>{
  try{
   await createUnityInstance(surface,options,report);
  }catch(error){ failed(error); return; }
+ if(state!=="loading") return;
  state="ready";
  clearTimeout(stallTimer);
  document.removeEventListener("visibilitychange",visibility);
  window.removeEventListener("online",resume);
  window.removeEventListener("pageshow",resume);
  try{ sessionStorage.removeItem(retryKey); }catch{}
- surface.focus();
- requestAnimationFrame(()=>{splash.classList.add("done");setTimeout(()=>splash.remove(),500)});
+ statusText.textContent="Ready to play";
+ progress.style.transform="scaleX(1)";
+ retry.hidden=true;
+ handoff();
 };
 loader.src="Build/{{{ LOADER_FILENAME }}}";
 document.head.append(loader);
