@@ -4,3 +4,4 @@
 - [ ] 1.2 Enable ordinary planning with manual override.
 - [ ] 1.3 Add bounded, interruptible idle work with same-build restore.
 - [ ] 1.4 Verify simulation and player views and document limits.
+- [ ] 1.5 Verify sustained growth, current suppliers, food-gated admission, repeated housing and overrides.

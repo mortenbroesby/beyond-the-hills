@@ -15,3 +15,7 @@ Start a ready village under Marta’s planning. Keep the explicit founding choic
 ## Impact
 
 River Meadow village starts, planning, personal control, fishing, saves and player proof. Keep pre-founding agency, personal items and simulation timing.
+
+## Continued growth
+
+The owner clarified that construction must lead to continued village growth. Extend delegated River Meadow planning beyond the starter chain to include the square, visitor admission with food and housing checks, repeat homes, and useful current food suppliers.

@@ -13,3 +13,7 @@ Use the existing planner and construction costs. Give Runa a short idle grace pe
 ## Risks / Trade-offs
 
 Two settlers may bottleneck. Measure completed projects and housing before adjusting planning. Bound food collection and never interrupt a deliberate order. Player views should make the change visible without new floating controls.
+
+## Growth amendment
+
+Decisions 11–14, 16–20 and 27. The existing builder stops at housing for current residents. For the ready village and explicit delegation to Marta, use the existing square, growth goal and visitor rules to grow without manually welcoming each visitor. Start with the existing 12-bed target and respect changes, including stopping growth. Use a forager and eligible learned food production as capacity permits. Check housing, working supplies, current recipes, research gates and production staffing. Leave arbitrary industry, resource spending on optional research and forced expansion across bridges to explicit orders. Test multiple days without gifts or extra workers.

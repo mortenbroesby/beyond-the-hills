@@ -27,3 +27,15 @@ Runa SHALL help a founded village after a short idle delay in both personal and 
 #### Scenario: Resume
 - **WHEN** restoring an idle or helping Runa
 - **THEN** she continues without duplicating work, cargo or rewards
+
+### Requirement: Sustainable delegated growth
+The delegated planner SHALL provide a route from two settlers to further occupied homes using ordinary labour, food and admission rules.
+
+#### Scenario: Growing past the first house
+- **WHEN** a ready or delegated settlement can afford additional housing and food
+- **THEN** it plans a square, creates capacity and welcomes eligible visitors with real beds and supper
+- **AND** it considers additional current food sources subject to unlocks and staffing
+
+#### Scenario: Keep player direction
+- **WHEN** the player stops planning, changes a bed goal or chooses personal planning at founding
+- **THEN** the planner respects the decision and does not restore its own growth target
