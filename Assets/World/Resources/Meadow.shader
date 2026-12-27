@@ -1,5 +1,5 @@
 Shader "Valley/Meadow" {
- Properties { _MainTex("Grass",2D)="white"{} _Clover("Clover",2D)="white"{} _Routes("Paths",2D)="black"{} }
+ Properties { _MainTex("Grass",2D)="white"{} _Clover("Clover",2D)="white"{} _Routes("Paths",2D)="black"{} _Banks("Banks",2D)="black"{} _Footpaths("Footpaths",2D)="black"{} }
  SubShader {
  Tags { "Queue"="Geometry-10" }
  Cull Off ZWrite Off
@@ -8,16 +8,16 @@ Shader "Valley/Meadow" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
- float4 _Routes_TexelSize, _InnGate, _CampLight;
- sampler2D _MainTex, _Routes, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float3 relief:TEXCOORD4; float sea:TEXCOORD5; };
+ float4 _CurveScale, _Banks_TexelSize, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
+ sampler2D _MainTex, _Routes, _Banks, _Footpaths, _Clover;
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float sea:TEXCOORD5; };
  v2f vert(appdata_full v){
     v2f o;
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=v.vertex.xz*float2(1,-1);
     o.habitat=v.color.rgb;
     o.sea=v.texcoord1.x;
-    o.relief=float3(v.texcoord.xy,v.vertex.y);
+    o.elevation=v.vertex.y;
     o.slope=1-v.normal.y;
     o.light=.94+dot(v.normal.xz,float2(-.42,.52));
     return o;
@@ -76,27 +76,15 @@ Shader "Valley/Meadow" {
     float rock=smoothstep(.018,.075,i.slope+.022*(patches-.5));
     float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
     land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
-    float snow=smoothstep(9,13,i.relief.z+2*patches-1.6*rock);
+    float snow=smoothstep(9,13,i.elevation+2*patches-1.6*rock);
     land=lerp(land,float3(.86,.92,.99)*i.light,snow);
     // Only confirmed, cardinal road edges leave a mark on the meadow.
     float2 bend=float2(valleyNoise(p*1.1),valleyNoise(p*1.1+37))-.5;
-    float2 track=p+.105*bend;
-    float2 cell=floor(track), q=track-cell;
-    float2 stepUV=_Routes_TexelSize.xy;
-    float2 at=cell*stepUV+.5;
-    float a=tex2D(_Routes,at).g;
-    float b=tex2D(_Routes,at+float2(stepUV.x,0)).g;
-    float c=tex2D(_Routes,at+float2(0,stepUV.y)).g;
-    float d=tex2D(_Routes,at+stepUV).g;
-    float2 corner=step(.5,q);
-    float node=lerp(lerp(a,b,corner.x),lerp(c,d,corner.x),corner.y);
-    float paving=node>0 ? length(q-corner) : 2;
-    #define LINK(A,BIT) (fmod(floor(round(A*255)/BIT),2)>.5)
-    if(LINK(a,1)) paving=min(paving,q.y);
-    if(LINK(c,1)) paving=min(paving,1-q.y);
-    if(LINK(a,4)) paving=min(paving,q.x);
-    if(LINK(b,4)) paving=min(paving,1-q.x);
-    #undef LINK
+    float2 cell=floor(p+.5);
+    float edges=round(tex2D(_Routes,cell*_Routes_TexelSize.xy+.5).g*255);
+    float2 sampleAt=(p-cell+.5)*_CurveScale.y+.5;
+    sampleAt.y+=edges*_CurveScale.z;
+    float paving=tex2D(_Footpaths,sampleAt*_Footpaths_TexelSize.xy).r;
     float2 cobble=(p+.06*bend)*float2(8,9);
     cobble.x+=floor(cobble.y)*.5;
     float2 border=abs(frac(cobble)-.5);
@@ -108,9 +96,9 @@ Shader "Valley/Meadow" {
     land=lerp(land,flags*(.86+.25*stone-.22*joint)*light,laid);
 
     // Exposed shingle, shallow jade margins and a colder fast channel.
-    float river=abs(p.x-i.relief.x+.12*sin(p.y*.82)+.12*sin(p.y*1.7));
-    float width=i.relief.y+.69+.08*cos(p.y*.98)+.18*(valleyNoise(p*1.35)-.5);
-    float bank=river-width+.14*bend.x+.05*(grit-.5);
+    float4 banks=tex2D(_Banks,float2(.5+p.y*_CurveScale.x*_Banks_TexelSize.x,.5));
+    float2 bounds=(banks.xz*256+banks.yw)*(255.0/64.0)-512;
+    float bank=max(bounds.x-p.x,p.x-bounds.y)+.14*bend.x+.05*(grit-.5);
     float beach=i.sea-.48+.21*bend.x+.11*(grit-.5);
     bank=min(bank,beach);
     float sand=1-smoothstep(.22,1.9,beach+.46*bend.y);

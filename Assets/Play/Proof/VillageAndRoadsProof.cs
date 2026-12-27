@@ -16,6 +16,38 @@ namespace Hills
                 throw new Exception("Village toolbar or map input blocked at frame "+frame);
         }
 
+        ProofAction CheckSplines(int step)
+        {
+            if(step==1) return ProofAction.Hold; // Let the player settle on its requested resolution.
+            if(step==6) return ProofAction.Finish;
+            if(step==5)
+            {
+                world.Size=zoom=8;
+                world.Focus(town.RiverX(21),21);
+                world.Refresh(0);
+                world.CheckSplines();
+                Shot("RiverBend");
+                return ProofAction.Hold;
+            }
+            bool openWater=step==2;
+            difficulty=openWater ? Difficulty.Normal : Difficulty.Easy;
+            chosenValley=Valley.Meadow;
+            BeginVillageProof();
+            int z=town.CrossingZ,x=town.RiverX(z);
+            Array.Fill(town.Discovered,-1);
+            town.DiscoveryRevision++;
+            if(town.BuildRoad(x-3,z,x+3,z)==openWater) throw new Exception("Crossing road access");
+            if(step==4 && (!town.BuildRoad(0,1,3,3) || !town.BuildRoad(1,1,1,4)))
+                throw new Exception("Road bend and branch");
+            world.Size=zoom=4;
+            if(step==4) world.Focus(1,2);
+            else world.Focus(x,z);
+            world.Refresh(0);
+            world.CheckSplines();
+            Shot(openWater ? "OpenWater" : step==3 ? "BridgeRoad" : "Footpaths");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckVillageAndRoads()
         {
             switch(frame)

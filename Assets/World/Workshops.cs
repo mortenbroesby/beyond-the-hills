@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Splines;
 using static UnityEngine.Mathf;
 
 namespace Hills
@@ -630,7 +631,19 @@ namespace Hills
             Block(-.5f,.195f,0,.071f,.44f,.071f,Bark);
             Block(-.5f,.414f,0,.08f,.027f,.08f,Heart);
             if(!opening)
-                foreach(float h in new[]{.15f,.31f}) Block(0,h,0,1,.054f,.039f,Weather(Pine));
+            {
+                // A slightly bowed split rail, with both ends seated in the posts.
+                var curve=new BezierCurve(new Vector3(-.5f,0,0),new Vector3(0,-.035f,-.07f),new Vector3(.5f,0,0));
+                var wood=Weather(Pine);
+                Vector3 start=curve.P0;
+                for(int i=1;i<=4;i++)
+                {
+                    Vector3 end=CurveUtility.EvaluatePosition(curve,i*.25f);
+                    Beam(start+Vector3.up*.15f,end+Vector3.up*.15f,.045f,wood);
+                    Beam(start+Vector3.up*.31f,end+Vector3.up*.31f,.045f,wood);
+                    start=end;
+                }
+            }
             return Join("Field rail");
         }
 

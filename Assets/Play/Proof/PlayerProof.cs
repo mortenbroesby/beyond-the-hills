@@ -2300,6 +2300,7 @@ namespace Hills
                 "craftwork" => (0,11),
                 "ambition" => (0,8),
                 "rivercraft" => (0,7),
+                "splines" => (0,6),
                 "crossing" => (0,10),
                 "firsttrip" => (0,8),
                 "bridgegain" => (0,5),
@@ -2569,6 +2570,7 @@ namespace Hills
                     "craftwork" => CheckCraftWork(frame),
                     "ambition" => CheckAmbition(frame),
                     "rivercraft" => CheckRiverCraft(frame),
+                    "splines" => CheckSplines(frame),
                     "crossing" => CheckCrossing(frame),
                     "firsttrip" => CheckFirstTrip(frame),
                     "bridgegain" => CheckBridgeGain(frame),
@@ -2704,12 +2706,12 @@ namespace Hills
                 StreamLandscape();
                 Discovery();
                 VerifyDiscovery();
+                CheckBanks();
                 for(int j=0;j<=n;j++)
                 for(int i=0;i<=n;i++)
                 {
                     int x=pos.Item1+i-n/2,z=pos.Item2+j-n/2,k=j*(n+1)+i;
                     if(!vertices[k].Equals(Ground(x,z)) || !habitats[k].Equals((Color32)Habitat(x,z)) ||
-                       !channel[k].Equals(new Vector2(town.RiverX(z),town.HalfWidth(z))) ||
                        !coast[k].Equals(new Vector2(town.SeaDistance(x,z),0)))
                         throw new Exception($"Stale landscape sample {x},{z} after move to {pos}");
                 }
