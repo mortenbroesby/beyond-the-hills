@@ -48,6 +48,9 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         Mesh squareMesh;
+        Mesh brokenCart,looseWheels,commonRing;
+        MeshRenderer squareHearth;
+        Transform squareFlame;
         Transform squarePreview,squareRoot;
         int shownVisitor=-1;
         public void PreviewSquare(int x,int z,bool valid)
@@ -61,12 +64,39 @@ namespace Hills
 
         void ShowSquare()
         {
-            if(!town.SquareOpen || squareRoot && shownVisitor==town.WaitingFace) return;
+            if(!town.SquareOpen) return;
+            if(!squareRoot || shownVisitor!=town.WaitingFace) ArrangeSquare();
+            bool lit=town.Hour>=17 && town.Hour<23;
+            if(squareFlame.gameObject.activeSelf!=lit) squareFlame.gameObject.SetActive(lit);
+            props.Clear();
+            props.SetFloat("_Firelight",lit ? .8f : 0);
+            props.SetFloat("_Clock",clock);
+            squareHearth.SetPropertyBlock(props);
+        }
+
+        void ArrangeSquare()
+        {
             if(squareRoot) Destroy(squareRoot.gameObject);
             shownVisitor=town.WaitingFace;
             var house=squareRoot=Root("Square",town.SquareX,town.SquareZ);
             if(!squareMesh) squareMesh=Keep(new BuildingModel().Square());
             Draw("Village square",squareMesh,solidSurface,house);
+            if(!brokenCart) brokenCart=Keep(new BuildingModel().TrailCart(true));
+            if(!looseWheels) looseWheels=Keep(new BuildingModel().TrailWheels(true));
+            if(!commonRing) commonRing=Keep(new BuildingModel().FireCircle());
+            var cart=Draw("Broken cart",brokenCart,solidSurface,house).transform;
+            cart.localPosition=new Vector3(-.96f,.16f,.92f);
+            cart.localScale=Vector3.one*.78f;
+            cart.localRotation=Quaternion.Euler(0,21,-18);
+            var wheels=Draw("Loose wheel",looseWheels,solidSurface,house).transform;
+            wheels.localPosition=new Vector3(-.96f,.27f,.92f);
+            wheels.localScale=cart.localScale;
+            wheels.localRotation=Quaternion.Euler(0,21,0);
+            squareHearth=Draw("Common hearth",commonRing,solidSurface,house);
+            squareHearth.transform.localPosition=new Vector3(0,.034f,-.91f);
+            squareFlame=DrawFire(squareHearth.transform,true).transform;
+            squareFlame.localPosition=Vector3.up*.145f;
+            squareFlame.localScale=new Vector3(.44f,.26f,.44f);
             if(!town.VisitorWaiting) return;
             var guest=new ResidentRig(town.WaitingFace,town.VisitorName);
             guest.Pose(0,0,Good.None,0);

@@ -3,7 +3,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 
 ### Village opening
 - [x] 1.1 Test and deliver six housed neighbours, two occupied cottages, a furnished hall and cultivated garden on the public start. Preserve solo founding and both planners.
-- [ ] 1.2 Weather the hall, add the broken cart, communal fire and unfinished work. Check all bearings.
+- [x] 1.2 Weather the hall, add the broken cart, communal fire and unfinished work. Check all bearings.
 - [ ] 2. Offer sawmill, farmland and bridge restorations with real costs, consequences, optional order and mayor support.
 - [ ] 3. Show clearance, foundations, frame, enclosure and furnishing with workers and delivery activity.
 - [ ] 4. Bring families by cart, with temporary shelter, permanent housing or departure and skills that matter.
@@ -28,3 +28,13 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - Passed the full Release simulation suite and the extended `dotnet run --project Tests -c Release -- --scenarios` matrix. Four seeds cover both planner choices on both difficulties, including restored control and first supper.
 - Unity ProofMac passed `quick-village` at 390×844, 844×390 and 1280×720 and `place-hall` and `meadow` at 390×844. Local player captures under `Builds/Hour-{width}-quick-village` show MeadowChoice (centred, legible), VillageChoice (bottom panel), VillageStart (bottom toolbar) and QuickRuna (right action stack and lower-left phone stick, no desktop stick). The garden falls outside the initial portrait frame. No physical phone or web acceptance yet.
 - All six Village Lab tests passed (`python3 -B Tools/VillageLab/test_lab.py`). The broader Mac proof verified foreign-build rejection and current-build recovery, then stopped at frame 44 in the separate workshop fixture (`No solid wheel beside river`). Investigate during construction verification. The full packaged suite remains open.
+
+### 1.2 details
+- [x] Seed a staged cottage. Verify unfinished capacity, material custody, both planners, completion and recovery.
+- [x] Show the scaffold, repaired boards, broken cart and evening fire without blocking residents.
+- [x] Inspect four bearings and the opening journey on phone-sized and desktop views.
+
+### 1.2 evidence · 27 December 2026
+- [1.1 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/323) at ed5800ef. Verified the remote tree against the checked PR head. Review confirmed the specification was in its own parent commit.
+- Release scenarios passed with four seeds across Easy and Normal, manual and delegated planning, four loose planks, six occupied beds before construction and at least eight beds after work and recovery.
+- ProofMac `quick-village` passed at 390×844, 844×390 and 1280×720. Under `Builds/Hour-{width}-quick-village`, Morning0–3 show the frame and hall from four bearings. Morning3 exposes the separated wheel and EveningSquare shows the lit fire, finished housing and anchored bottom toolbar. The hall obscures part of the cart from the initial bearing. These are desktop-player captures, not physical-device acceptance.

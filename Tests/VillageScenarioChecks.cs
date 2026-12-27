@@ -32,6 +32,9 @@ static class VillageScenarioChecks
         foreach(int seed in new[]{0,9,17,24519})
         {
             var village=Town.InhabitedVillage(seed,mode);
+            var frame=village.Sites.Single(s=>!s.Complete);
+            Check(frame.Kind==Kind.Cottage && frame.Stage==2 && frame.Planks==1 &&
+                village.Available(Good.Plank)==4,"one frame with staged wood, four planks free");
             Check(village.Villagers==6 && village.Beds==6 && village.ValidHomes() &&
                 village.Sites.Count(s=>s.Occupants>0)==2,"six neighbours in two cottages");
             Check(village.Plots.Any(p=>p.Crop==Crop.Turnip && p.Ripe) && village.ValidCrops() &&
@@ -42,6 +45,8 @@ static class VillageScenarioChecks
             restored=BreadRouteChecks.Copy(restored);
             Check(restored.Planning==mayor && restored.GuidingHero,"planner survives recovery");
             restored.Tick(Town.DaySeconds-restored.DayTick/20,busy:true);
+            Check(restored.Sites.Any(s=>s.X==frame.X && s.Z==frame.Z && s.Complete) &&
+                restored.Beds>=8 && SettlementCheckpoint.Accepts(restored,false),"builders finish the frame");
             Check(restored.Yesterday.Diners==6 && restored.Yesterday.Fed==6 && restored.ValidHomes() &&
                 restored.ValidEconomy(),"six served on first night away");
             var solo=Town.NewJourney(seed,mode);

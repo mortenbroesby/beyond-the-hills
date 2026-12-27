@@ -66,7 +66,7 @@ namespace Hills
         }
 
         // Axle at the origin. Shafts run between the bed and brass collar fittings.
-        internal Mesh TrailCart()
+        internal Mesh TrailCart(bool damaged=false)
         {
             Log(Vector3.left*.48f,Vector3.right*.48f,.048f,Iron,Gold);
             for(int i=-3;i<=3;i++)
@@ -83,25 +83,29 @@ namespace Hills
                     Block(.371f*side,.224f,.315f*end,.038f,.347f,.059f,LeatherTrace);
                     Block(.392f*side,.325f,.315f*end,.01f,.025f,.028f,Gold);
                 }
-                Beam(new Vector3(.31f*side,.046f,-.41f),new Vector3(.245f*side,.235f,1.335f),.047f,Bark);
-                Nodule(new Vector3(.245f*side,.235f,1.335f),Vector3.one*.033f,Gold);
+                var tip=new Vector3(.245f*side,.235f,damaged ? .52f : 1.335f);
+                Beam(new Vector3(.31f*side,.046f,-.41f),tip,.047f,Bark);
+                Nodule(tip,Vector3.one*.033f,damaged ? Heart : Gold);
             }
             return Join("Ash cart with draw shafts");
         }
 
-        internal Mesh TrailWheels()
+        internal Mesh TrailWheels(bool damaged=false)
         {
             for(int side=-1;side<=1;side+=2)
             {
-                var hub=Vector3.right*(.444f*side);
-                Vector3 Rim(int i,float r)=>hub+new Vector3(0,Cos(i*PI/10),Sin(i*PI/10))*r;
+                bool loose=damaged && side==1;
+                var hub=loose ? new Vector3(.55f,-.165f,-.22f) : Vector3.right*(.444f*side);
+                var tilt=loose ? Quaternion.Euler(0,0,72) : Quaternion.identity;
+                Vector3 Rim(int i,float r)=>hub+tilt*new Vector3(0,Cos(i*PI/10),Sin(i*PI/10))*r;
                 for(int i=0;i<20;i++)
                 {
                     Beam(Rim(i,.263f),Rim(i+1,.263f),.05f,Pine);
                     Beam(Rim(i,.29f),Rim(i+1,.29f),.022f,Iron);
                     if(i%2==0) Beam(hub,Rim(i,.25f),.031f,Heart);
                 }
-                Log(hub-Vector3.right*.057f,hub+Vector3.right*.057f,.072f,LeatherTrace,Gold);
+                var pin=tilt*Vector3.right*.057f;
+                Log(hub-pin,hub+pin,.072f,LeatherTrace,Gold);
             }
             return Join("Iron-shod wheels");
         }
