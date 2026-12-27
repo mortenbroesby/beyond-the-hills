@@ -215,6 +215,7 @@ namespace Hills
             else if (pack && tool != PlotKind.Harvest && tool != PlotKind.Fell) return "Choose grain or a fir";
             if (pack && tool!=PlotKind.Break && Workers[Controlled].Room(tool==PlotKind.Fell ? Good.Log : Good.Grain)==0) return "Pack full";
             Worker w = Workers[Controlled];
+            if(HelpingVillage) ResumeRuna();
             if (w.Task is not (Work.Manual or Work.Fishing) && tool!=PlotKind.Walk) return "Returning goods first";
             int length=row ? RowLength(gx,gz,tool,crop) : 1;
             if(length<1) return "Choose prepared soil";

@@ -15,3 +15,4 @@
 - ValleyBuild.Mac and village-help passed at 390×844, 844×390 and 1280×800. Restored fishing in both roles, took over, restored a timber trip and a loaded log, and restored a growing village. Checked dock, stick and controls in player captures under captures/VillageHelp. Quick-village and reeling passed at 390×844. Physical phone and WebGL untested.
 - Automatic help covers fish and logs. A missing safe yard or route may still need intervention. Bridges, specialist studies beyond Practice and new industry remain player decisions. Next question is how much specialist work to delegate.
 - Repeated village-help at all three sizes after integrating the destination icon from #279. Updated captures.
+- Review follow-up. The hall shortcut now cancels an unearned timber job at the common order entry point. Release --village-help passed including restore en route and an intact tree.

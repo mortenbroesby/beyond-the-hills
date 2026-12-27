@@ -58,6 +58,16 @@ static class VillageHelpChecks
         var w=t.Workers[t.Player];
         Check(w.Task==Work.Chop && t.HelpingVillage && t.ValidHelp(),"low logs before extra fish");
         int shed=w.SiteIndex, trees=t.Trees.Count;
+        var ordered=Town.NewVillage(9,Difficulty.Normal);
+        ordered.TakeControl(ordered.Player);
+        ordered.Tick(51);
+        int standing=ordered.Trees.Count;
+        Check(ordered.HelpingVillage && ordered.Workers[ordered.Player].Task==Work.Chop &&
+            ordered.MoveTo(ordered.HomeX,ordered.HomeZ)=="" && ordered.HasTarget &&
+            !ordered.HelpingVillage && ordered.ValidHelp(),"hall shortcut interrupts automatic timber");
+        ordered=BreadRouteChecks.Copy(ordered);
+        ordered.Tick(5);
+        Check(ordered.AtHall && ordered.Trees.Count==standing,"resume walking without cutting");
         var stopped=BreadRouteChecks.Copy(t);
         stopped.Suspend(shed);
         Check(!stopped.HelpingVillage && stopped.ValidHelp() && stopped.Trees.Count==trees,"suspend before cutting");
