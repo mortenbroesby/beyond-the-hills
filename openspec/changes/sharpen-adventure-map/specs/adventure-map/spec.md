@@ -36,3 +36,7 @@ The adventure map SHALL render sub-cell detail at a resolution of at least 632×
 - **WHEN** the player opens Adventure map or follows a scout’s progress
 - **THEN** the matching bound chart presents destination and trip details on parchment with distinct dungeon and scouting controls
 - **AND** returning notices leave the title and controls accessible
+
+#### Scenario: Touch the frame
+- **WHEN** a player presses or drags empty chart space
+- **THEN** the underlying world receives no movement or selection

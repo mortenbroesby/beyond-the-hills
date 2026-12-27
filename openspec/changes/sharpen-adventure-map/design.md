@@ -21,3 +21,5 @@ A 1366×1152 capture also showed a header overlap in the narrow HUD layout. Use 
 ## Bound maps · decisions 3, 4 and 27
 
 I can match a numbered place to the parchment key and choose Walk as Runa or View as the village. Share the folded map artwork, dark binding, brass trim and satin buttons across both charts. Keep the 328 by 192 terrain, compass and fog, with a fixed action below the adventure map for the dungeon. Keep scout choices and notices clear in short and tall layouts.
+
+Register the adventure frame as a world input exclusion zone, including gaps and disabled controls.
