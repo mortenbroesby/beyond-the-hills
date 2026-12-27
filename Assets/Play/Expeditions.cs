@@ -193,6 +193,7 @@ namespace Hills
         void AdventureMap()
         {
             var bounds=AdventureBounds;
+            zones.Add(bounds);
             bool river=!Personal && town.RiverSource>=0 && town.RiverCraft==RegionalCraft.None;
             if(ChartFrame(bounds,river ? null : "Paths beyond the bridge",out var map)) { Deselect(); return; }
             if(river)

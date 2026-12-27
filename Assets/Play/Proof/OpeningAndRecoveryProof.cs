@@ -3460,6 +3460,7 @@ namespace Hills
                     GuestAction("Map");
                     GuestAction("Adventure map");
                     if(!atlas) throw new Exception("Adventure map");
+                    if(!zones.Contains(AdventureBounds)) throw new Exception("Adventure map passes input to the world");
                     Shot("AdventureFromVillage");
                     break;
                 case 11:
