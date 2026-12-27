@@ -1400,9 +1400,9 @@ namespace Hills
                     StartValley(saved);
                     if(!town.HelpingVillage) throw new Exception("Restore village help");
                     ExecuteMap(MapCommand.Role,0);
-                    if(!Personal || town.HelpingVillage) throw new Exception("Take control");
-                    Advance(9);
-                    if(!town.HelpingVillage || !Save()) throw new Exception($"Personal help {town.IdleTicks} {town.Workers[town.Player].Task}");
+                    if(!Personal || !town.HelpingVillage) throw new Exception("Follow automatic fishing");
+                    for(int i=0;i<500 && !town.ReelReady;i++) Advance(.05f);
+                    if(!town.ReelReady || !Save()) throw new Exception("Reach the automatic reel window");
                     break;
                 case 4:
                     StartValley(saved);
@@ -1415,8 +1415,17 @@ namespace Hills
                     Shot("Helping");
                     break;
                 case 6:
+                    GuestAction("Reel");
+                    if(!town.HelpingVillage || town.ReelAttempt!=1 || !Save()) throw new Exception("Pull while helping");
+                    StartValley(saved);
+                    GuestAction("Village view");
+                    if(Personal || town.Reeling || hitLayer.Q<ScreenAction>("Reel")!=null || !Save())
+                        throw new Exception("Village must not expose the reel");
+                    StartValley(saved);
+                    GuestAction("Play as Runa");
+                    if(!town.Reeling || town.ReelAttempt!=1 || town.Reel()) throw new Exception("Duplicate pull after restore");
                     GuestAction("Take over");
-                    if(town.HelpingVillage || !town.GuidingHero) throw new Exception("Yield to player");
+                    if(town.HelpingVillage || !town.GuidingHero || town.ReelTicks!=0) throw new Exception("Yield to player");
                     StartValley(null,Town.NewVillage(9,Difficulty.Normal,appointMayor:true));
                     ExecuteMap(MapCommand.Role,0);
                     Advance(51);
@@ -1452,6 +1461,38 @@ namespace Hills
                     if(town.Villagers<=12 || !town.Planning) throw new Exception("Restore growth");
                     Shot("Growth");
                     break;
+            }
+            return ProofAction.Hold;
+        }
+
+        ProofAction CheckFishCarry(int step)
+        {
+            if(step==1)
+            {
+                CheckTravellingGear();
+                StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                ExecuteMap(MapCommand.Role,0);
+            }
+            if(step==2)
+            {
+                for(int i=0;i<800 && !town.Workers[town.Player].Catch;i++) Advance(.05f);
+                if(!town.Workers[town.Player].Catch) throw new Exception("Missing automatic catch");
+                framingResident=false;
+            }
+            if(step>=3 && step<=6)
+            {
+                var runa=town.Workers[town.Player];
+                if(!runa.Catch) throw new Exception("Expected trout on walk home");
+                if(step>3) world.Turn(1,true);
+                Advance(.12f);
+                world.Focus(runa.X,runa.Z);
+                world.Size=zoom=1.05f;
+                Shot("Trout"+step);
+            }
+            if(step==7)
+            {
+                for(int i=0;i<500 && town.Fish==0;i++) Advance(.05f);
+                if(town.Fish!=1 || town.Workers[town.Player].Catch) throw new Exception("Missing delivery");
             }
             return ProofAction.Hold;
         }
@@ -1539,6 +1580,24 @@ namespace Hills
                     if(!town.FishFromShore()) throw new Exception("New cast");
                     Advance(30);
                     if(town.Fish!=1 || !Save()) throw new Exception("Passive village delivery");
+                    break;
+                case 11:
+                    StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                    ExecuteMap(MapCommand.Role,0);
+                    GuestAction("Choose work");
+                    GuestAction("Fish");
+                    WaitFor(()=>town.ReelReady);
+                    CheckButtons();
+                    GuestAction("Reel");
+                    if(!town.Independent || town.ReelAttempt!=1) throw new Exception("Keep the repeated fishing job");
+                    Shot("RepeatPull");
+                    break;
+                case 12:
+                    WaitFor(()=>town.Fish==1);
+                    WaitFor(()=>town.Reeling);
+                    if(!town.Independent || town.ReelAttempt!=0) throw new Exception("Missing next cast");
+                    GuestAction("Stop");
+                    if(town.Independent || town.Reeling) throw new Exception("Stop repeating fishing");
                     break;
             }
             return ProofAction.Hold;

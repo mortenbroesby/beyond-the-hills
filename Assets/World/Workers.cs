@@ -178,8 +178,8 @@ namespace Hills
         internal Mesh Trout()
         {
             // Cross sections run from the snout to the narrow root of the tail.
-            var back=Dye(0x28504c); var flank=Dye(0x7ba99a); var belly=Dye(0xffebc5);
-            var stripe=Dye(0xd88669); var fin=Dye(0xb36238);
+            var back=Dye(0x234658); var flank=Dye(0x93bdbe); var belly=Dye(0xfff1cf);
+            var stripe=Dye(0xe98e72); var fin=Dye(0xc06937);
             var sections=new (float x,float height,float width)[] {
                 (-.208f,.009f,.009f),(-.171f,.043f,.034f),(-.122f,.064f,.047f),
                 (-.051f,.071f,.051f),(.029f,.062f,.042f),(.098f,.034f,.026f),(.14f,.017f,.012f)
@@ -205,7 +205,7 @@ namespace Hills
             for(int j=0;j<12;j++)
             {
                 int band=Min(j,11-j);
-                Color dye=band==0 ? back : band>=4 ? belly : band==3 && i>0 ? stripe : flank;
+                Color dye=band==0 ? back : band>=4 ? belly : band==3 && i>0 ? stripe : band==1 ? Dye(0x548693) : flank;
                 var a=Rim(i,j); var b=Rim(i,j+1); var c=Rim(i+1,j+1); var d=Rim(i+1,j);
                 Tri(a,b,c,dye); Tri(a,c,d,dye);
                 if(i==0) Tri(Vector3.left*.208f,b,a,Tar);
@@ -213,10 +213,17 @@ namespace Hills
             for(int side=-1;side<=1;side+=2)
             {
                 Vector3 At(float x,float y,float z) => new Vector3(x,y,z*side);
-                Fin(At(.123f,0,0),At(.212f,.062f*side,0),At(.187f,0,0));
+                // Broad lobes and a deep fork separate the tail from the supporting hand.
+                var tip=At(.231f,.074f*side,0);
+                Fin(At(.132f,.014f*side,0),tip,At(.194f,0,0));
+                Fin(At(.132f,.014f*side,0),At(.194f,0,0),At(.132f,0,0));
+                Beam(At(-.205f,-.004f,.01f),At(-.171f,-.011f,.034f),.004f,Tar);
+                Beam(At(-.131f,.027f,.042f),At(-.12f,0,.048f),.006f,back);
+                Beam(At(-.12f,0,.048f),At(-.135f,-.033f,.038f),.006f,back);
                 Fin(At(-.116f,-.015f,.041f),At(-.066f,-.058f,.067f),At(-.07f,-.022f,.048f));
                 Log(At(-.162f,.014f,.029f),At(-.162f,.014f,.039f),.014f,Ochre,Heart);
-                Log(At(-.162f,.014f,.039f),At(-.162f,.014f,.043f),.009f,Iron,Iron);
+                Log(At(-.162f,.014f,.039f),At(-.162f,.014f,.044f),.01f,Tar,Tar);
+                Log(At(-.165f,.018f,.044f),At(-.165f,.018f,.046f),.003f,belly,belly);
                 for(int i=2;i<=5;i++)
                 {
                     var p=Rim(i,side*2);

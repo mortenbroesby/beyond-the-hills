@@ -63,8 +63,8 @@ namespace Hills
         // One attempt per sweep. The ordinary catch clock continues even on a miss.
         public const int ReelPass=32, ReelMargin=5;
         public int ReelTicks,ReelAttempt;
-        public bool PersonalCast => GuidingHero && !HelpingVillage && !Independent && Workers[Controlled].Task==Work.Fishing &&
-            Workers[Controlled].SiteIndex==-1;
+        public bool PersonalCast => GuidingHero && ShoreCast;
+        bool ShoreCast => Adventurer>=0 && Workers[Adventurer].Task==Work.Fishing && Workers[Adventurer].SiteIndex==-1;
         public bool Reeling => PersonalCast && ReelTicks>0;
         public int FloatPosition => ReelTicks/ReelPass%2==0 ? ReelTicks%ReelPass : ReelPass-ReelTicks%ReelPass;
         public int ReelTarget => (ReelTicks/ReelPass%4) switch { 0=>16, 1=>12, 2=>20, _=>14 };
@@ -82,9 +82,8 @@ namespace Hills
         }
 
         public bool ValidReel() => ReelTicks==0 ? ReelAttempt==0 :
-            ReelTicks>0 && ReelTicks<160 && ReelAttempt>=-1 && ReelAttempt<=1 && GuidingHero &&
-            Workers[Controlled].Task==Work.Fishing && Workers[Controlled].SiteIndex==-1 &&
-            Workers[Controlled].Timer<=160-ReelTicks;
+            ReelTicks>0 && ReelTicks<160 && ReelAttempt>=-1 && ReelAttempt<=1 &&
+            (GuidingHero || HelpingVillage) && ShoreCast && Workers[Adventurer].Timer<=160-ReelTicks;
 
         public bool FishFromShore()
         {
@@ -144,7 +143,8 @@ namespace Hills
         void Cast(Worker w)
         {
             if(!Walk(w,w.PickupX,w.PickupZ)) return;
-            bool personal=w.SiteIndex==-1 && w.Adventurer && !HelpingVillage;
+            // Keep the pass clock across view changes. Only the player guiding Runa can pull.
+            bool personal=w.SiteIndex==-1 && w.Adventurer;
             if(personal && ++ReelTicks%ReelPass==0) ReelAttempt=0;
             if(w.Timer%20==0) w.Status=$"Fishing · {SimulationClock.NormalSeconds(w.Timer)}s";
             if(--w.Timer>0) return;

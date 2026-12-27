@@ -567,7 +567,9 @@ Look at the top of **Families** for the [next child who could start work](https:
 
 ## Fishing for supper
 
-Tap a known bank and choose **Fish nearby**. Runa can finish the whole cast on her own. For a faster catch, watch the red float and tap **Reel** when it crosses the mint band between the gold marks. The button lights up and the card says **Reel now!** Each pass gives you one try. A miss costs nothing. **Stop** cancels the cast.
+**Join Runa while she fishes.** If she’s fishing for the village, tap her portrait to play as Runa. Once she reaches the bank, tap **Reel** when you see **Reel now!** She’ll still bring the catch home. **Take over** interrupts the trip. Switch back to Village to let her finish helping on her own. You can also reel during the repeating **sickle → Fish** job.
+
+To start a cast yourself, tap a known bank and choose **Fish nearby**. Runa can finish the whole cast on her own. For a faster catch, watch the red float and tap **Reel** when it crosses the mint band between the gold marks. The button lights up and the card says **Reel now!** Each pass gives you one try. A miss costs nothing. **Stop** cancels the cast.
 
 The [portrait controls](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Reeling/Portrait.png) sit beside the stick. In a [village](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Reeling/Landscape.png) they sit above the pack. Fishing alone adds the catch to Runa’s own food. In a village she brings it back to the hall.
 
