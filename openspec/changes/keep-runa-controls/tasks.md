@@ -29,3 +29,9 @@ Review follow-up on the combined fishing-hand build. With four occupied quick sl
 After founding, [Runa](../../../captures/HybridFjord/Switch/Runa.png) and [Village](../../../captures/HybridFjord/Switch/Village.png) now take one tap each way. The cottage and portrait share a position in the header. [Actions](../../../captures/HybridFjord/Switch/Actions.png) keeps Build and shows Find Runa only off-screen.
 
 ValleyBuild.Mac passed `dock` and `actions` at 390×844, [844×390](../../../captures/HybridFjord/Switch/Landscape.png), 360×640 and 1440×900. Also passed `place-hall` at 390×844 and `quick-village` on the other three layouts. Reviewed the Mac captures. Physical touch, WebGL and sustained owner play remain open.
+
+## Shared header
+
+- [ ] 9. Replace the journal disappearance assertion with a round trip in Village and verify shared positions.
+- [ ] 10. Share the Meadow header and preserve time controls, care and toolbar access.
+- [ ] 11. Check actual portrait, compact, landscape and desktop layouts and validate the cumulative scope.
