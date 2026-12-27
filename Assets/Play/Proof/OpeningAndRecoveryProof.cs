@@ -138,6 +138,18 @@ namespace Hills
                 Pick(world.View.WorldToScreenPoint(world.Ground(x,z)));
                 RefreshScreen();
             }
+            void CrowdQuickSlots()
+            {
+                var slots=town.Workers[town.Controlled].Slots;
+                slots[2]=slots[3]=new PackSlot {Good=Good.Stone,Count=1};
+                RefreshScreen();
+                if(narrow && StickCentre.y!=H-145) throw new Exception("Make room for four slots");
+            }
+            void CheckHiddenBar()
+            {
+                if(StickCentre.y!=H-70 || hitLayer.Q<ScreenAction>("Pack")!=null)
+                    throw new Exception("Anchor movement when the quick bar is hidden");
+            }
             void Tree()
             {
                 foreach(var t in town.Trees)
@@ -168,7 +180,12 @@ namespace Hills
             }
             switch(step)
             {
-                case 3: Tree(); Shot("Timber"); break;
+                case 3:
+                    CrowdQuickSlots();
+                    Tree();
+                    CheckHiddenBar();
+                    Shot("Timber");
+                    break;
                 case 4:
                     GuestAction("Cancel");
                     if(town.HasTarget || town.Timber!=1 || resourceCell.HasValue) throw new Exception("Cancel tree");
@@ -177,10 +194,11 @@ namespace Hills
                     if(!town.HasTarget || town.Tool!=PlotKind.Walk) throw new Exception("Walk safely");
                     StartValley(saved);
                     break;
-                case 5: Shore(); Shot("Shore"); break;
+                case 5: CrowdQuickSlots(); Shore(); CheckHiddenBar(); Shot("Shore"); break;
                 case 6:
                     GuestAction("Fish nearby");
                     if(town.Workers[town.Controlled].Task!=Work.Fishing) throw new Exception("Explicit fish");
+                    CheckHiddenBar();
                     StartValley(saved);
                     break;
                 case 7:

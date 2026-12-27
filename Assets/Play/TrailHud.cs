@@ -244,6 +244,8 @@ namespace Hills
             return true;
         }
 
+        bool JourneyDockVisible => WalkingMode && !resourceCell.HasValue && town.Workers[town.Controlled].Task!=Work.Fishing;
+
         void JourneyHud()
         {
             float left=(W-370)/2;
@@ -260,10 +262,11 @@ namespace Hills
             }
             if(ActionMenu) { TrailActions(); return; }
             if(trailPage!=TrailPage.Walk) { TrailCard(left); return; }
+            bool inspecting=ResourceActions();
             if(WalkingMode) WalkControls();
-            if(ResourceActions()) return;
+            if(inspecting) return;
             var runa=town.Workers[town.Controlled];
-            bool busy=town.BuildingStop || target.HasValue || runa.Task==Work.Fishing;
+            bool busy=!JourneyDockVisible;
             float y=H-(busy ? 152 : 78);
             bool fishing=runa.Task==Work.Fishing;
             float dock=Mathf.Max(140,W-310),span=W-10-dock;
