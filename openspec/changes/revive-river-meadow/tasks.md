@@ -117,3 +117,6 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 ### 6.2 evidence · 27 December 2026
 - [Smith orders](https://github.com/mortenbroesby/beyond-the-hills/pull/332) merged at 9e4de39f with matching remote tree. Verified specification parent 543aa50b in the PR history.
 - ProofMac field-kit passed at 390×844, 844×390 and 1280×720. The fixture supplies each tier before restoring Runa, chopping, casting and entering a mapped cave. Compared Builds/Hour-{width}-field-kit Front, Back, Axe, Rod and Spear 0–2. Rechecked the scaled-down bag against her braid and shoulders. Foliage partly obscures axe heads during a strike. Fine spear details are small at cave distance. Portrait cabin-life passed with the updated traveller. Real hardware and owner art acceptance remain open.
+
+### Chest scale
+- [ ] Compare closed and opened caches with Runa, verify the vault and check room selection and private and shared transfers at three viewport sizes.

@@ -49,3 +49,6 @@ Show the current levels, named upgrades and pending work in the pack. In a separ
 
 ### Equipment in play
 Use the existing baked traveller and fabric atlas. Keep her gold edging and original travelling colours, swap the mantle weave for blue wool or russet leather, and attach the bag to the moving torso. The small pouch, strapped leather bag and bedroll pack should be readable from the back. Change axe metal and grip, rod reel and bindings, and spear point and lugs. Keep hit distances and hand grips unchanged. Reuse models across zoom levels.
+
+### Smaller chests
+Keep one original procedural chest. Compare the current 1.35 outdoor and 1.43 vault multipliers with the 0.76 room model against Runa. Remove the oversized outdoor multipliers. Aim at a lid around knee height in the meadow and slightly lower indoors. Preserve the existing furniture interaction envelope, floor cells, controls, colour coding and public and private capacity. Refine the same mesh at every zoom with fitted boards, arched wooden lid, dark bands, rivets, brass lock, handles and a hollow open state. Retain the red cache and blue public cue. Decisions 16 and 27 still govern ownership and deliberate use.

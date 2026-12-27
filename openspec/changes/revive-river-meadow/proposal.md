@@ -30,3 +30,6 @@ Let an independent Runa grow food and keep hens beside her cabin. Give the small
 
 ## Personal equipment
 Give Runa practical reasons to improve five visible pieces of gear. Make an overnight order possible on her own or from the village, with a choice about tomorrow’s expedition.
+
+## Chest scale
+The owner finds chests oversize next to a person, especially outdoors. Make the current single chest smaller and finer indoors, on the trail and at the vault. Defer size classes and inventory changes.
