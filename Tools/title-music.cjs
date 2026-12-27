@@ -41,12 +41,7 @@ async function check(){
       assert.equal(await read('navigator.userActivation.hasBeenActive'),false)
       assert.equal(await read('scores.length'),0)
       assert(await read("contexts.some(c=>c.state==='suspended')"))
-      const shot=await cdp.send('Page.captureScreenshot',{
-        captureBeyondViewport:true,clip:{x:0,y:0,width:390,height:844,scale:1}
-      })
-      const fs=require('node:fs')
-      fs.mkdirSync(output,{recursive:true})
-      fs.writeFileSync(output+'/'+name+'.png',Buffer.from(shot.data,'base64'))
+      console.log(name,'ready without interaction')
     }
     const choice=()=>read("localStorage.getItem('valley-music:'+location.pathname)")
     const tap=async()=>{
@@ -92,6 +87,8 @@ async function check(){
     const second=await opener()
     assert.notDeepEqual(first,second,'Continue repeated the last opener')
     console.log('Village and Continue',first,second)
+    await ready('saved menu')
+    await page.screenshot({path:output+'/blocked.png'})
     assert.deepEqual(errors,[])
     console.log('Ready menu unlock, mute, reload and re-enable passed')
   }finally{await browser.close()}
