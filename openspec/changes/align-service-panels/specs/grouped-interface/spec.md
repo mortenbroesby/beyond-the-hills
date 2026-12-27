@@ -19,3 +19,7 @@ Service navigation SHALL retain the painted destination icon and explain the cho
 #### Scenario: Checking short landscape
 - **WHEN** the packaged square and chest checks start directly in the target state
 - **THEN** the first settled capture includes the full controls and subsequent interactions still work
+
+#### Scenario: Choosing on the trail
+- **WHEN** Runa opens People, the permanent cabin decision or the founded Actions menu
+- **THEN** Signe and Edda use their letter portraits, keeping a portable tent differs visually from the cabin and Tools repeats the command bar tools

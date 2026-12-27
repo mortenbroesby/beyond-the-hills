@@ -5,3 +5,6 @@
 ## 2. Validation
 - [ ] 2.1 Review affected surfaces and anchors at three sizes and exercise Back, selection and role changes.
 - [ ] 2.2 Record coverage, limitations and validation.
+
+## 3. Additional repeated choices
+- [ ] 3.1 Differentiate the two contacts, cabin decision and Tools, then verify Runa can return without committing.
