@@ -15,6 +15,7 @@ namespace Hills
         (float,float,float,Vector2) dialogLayout;
         TextLabel saveStatus;
         Control restoreButton;
+        bool scenarios;
         ValleySave displayedSave;
         string displayedNotice;
 
@@ -124,14 +125,15 @@ namespace Hills
         {
             bool settings=panel==Panel.Settings;
             bool room=settings && returnPanel==Panel.Room;
-            bool columns=settings && playing && !narrow && !room;
+            bool columns=settings && !narrow && !room && !scenarios;
             float width=columns ? 666 : narrow ? 330 : 450;
             float height=panel==Panel.Remove ? 350 : !settings ? 230 : !playing ? 478 : (columns ? 396 : 562)+(town.StressTest ? 54 : 0);
+            if(settings && !playing) height=scenarios ? (CompactChoices ? 326 : 408) : columns ? 274 : 440;
             if(room) height=396;
             if(settings) height+=52;
             if(settings && cameraSettings) height+=54;
             // Keep the frame within the safe area even on a square window.
-            float unit=Mathf.Min(scale,H*scale/(height+70));
+            float unit=Mathf.Min(scale,H*scale/(height+(settings && !playing ? 18 : 70)));
             dialogSettings.scale=unit;
             if(!playing)
             {
@@ -146,7 +148,7 @@ namespace Hills
             body.style.left=(hudOrigin.x+W*scale/2)/unit-width/2;
             body.style.top=(hudOrigin.y+H*scale/2)/unit-height/2;
             string heading=panel switch {
-                Panel.Settings=>"Settings", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
+                Panel.Settings=>scenarios ? "Scenarios" : "Settings", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
                 Panel.Remove=>town.Sites[site].Complete ? "Demolish building" : "Cancel build", _=>"Quit"
             };
             var title=Caption(body,heading,settings ? 29 : narrow ? 21 : 25,"heading");
@@ -156,7 +158,8 @@ namespace Hills
             close.AddToClassList("close");
             close.AddToClassList("secondary");
             Caption(close,"×",24);
-            if(settings) SettingsContent(body,columns);
+            if(settings && scenarios) ScenarioContent(body);
+            else if(settings) SettingsContent(body,columns);
             else ConfirmationContent(body);
         }
 
@@ -186,6 +189,33 @@ namespace Hills
             Refresh();
         }
 
+        bool CompactChoices => H*scale<490;
+
+        void ScenarioContent(VisualElement body)
+        {
+            void Choice(string name,string detail,Func<Town> create,int x,int z,float size)
+            {
+                DialogAction(body,name,()=>
+                {
+                    var settlement=create();
+                    scenarios=false;
+                    temporary=true;
+                    saved=null;
+                    StartValley(null,settlement);
+                    world.Focus(x,z);
+                    world.Size=zoom=Mathf.Max(size,size*.66f/Aspect);
+                    if(!Save()) Notice("Could not create trial checkpoint");
+                });
+                var label=Caption(body,detail,15,"status");
+                if(CompactChoices) label.style.height=21;
+            }
+            Group(body,"TEMPORARY · RESETS ON EXIT");
+            Choice("Established village","4 residents · Farm and timber",Town.EstablishedVillage,0,0,9);
+            Choice("Electric city","32 residents · Wind and industry",Town.ElectricVillage,-7,-6,8);
+            Choice("Building rush","32 residents · 6 active projects",Town.BuildingRush,0,0,10);
+            DialogAction(Part(body,"footer"),"Back to settings",Back,true);
+        }
+
         void SettingsContent(VisualElement body,bool columns)
         {
             var layout=Part(body,columns?"columns":"stack");
@@ -194,6 +224,8 @@ namespace Hills
             Group(options,"AUDIO");
             SettingRow(options,"Music",()=>music,()=>TogglePreference("music",ref music));
             SettingRow(options,"Nature sounds",()=>nature,()=>TogglePreference("nature",ref nature));
+            var audio=options;
+            if(columns && !playing) options=Part(layout,"column");
             Group(options,"CONTROLS");
             SettingRow(options,"Village hints",()=>hints,()=>TogglePreference(HintsKey,ref hints));
             SettingRow(options,"Reduce motion",()=>reduced,()=>TogglePreference("less-motion",ref reduced));
@@ -221,6 +253,7 @@ namespace Hills
                 DialogAction(saves,temporary ? "Exit trial" : "Save and return to title",ReturnToTitle);
                 if(town.StressTest) DialogAction(saves,"Restart 32-resident test",()=>Open(Panel.StartOver));
             }
+            if(!playing) DialogAction(audio,"Scenarios",()=> { scenarios=true; ClearDialog(); });
             var footer=Part(body,"footer");
             DialogAction(footer,"About & roadmap",OpenRoadmap,size:narrow?15:17);
             DialogAction(footer,playing?"Resume valley":"Back",Back,true,playing ? 17 : 20);

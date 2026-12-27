@@ -17,6 +17,59 @@ namespace Hills
             finally { proof=true; }
         }
 
+        ProofAction CheckScenarios(int step)
+        {
+            void Press(string title) => SubmitButton(dialogRoot.Q<Button>(title) ?? throw new Exception("Missing "+title));
+            if(step==1)
+            {
+                StartValley(null,Town.NewVillage(17,Difficulty.Normal));
+                ReturnToTitle();
+                if(saved==null) throw new Exception("Missing protected save");
+                Settings();
+            }
+            if(step==2) Shot("Settings");
+            if(step<3) return ProofAction.Hold;
+            string name=new[]{"Electric city","Building rush","Established village"}[(step-3)/9];
+            switch((step-3)%9)
+            {
+                case 0:
+                    Press("Scenarios");
+                    break;
+                case 1:
+                    if(step==4) Shot("Scenarios");
+                    break;
+                case 2:
+                    Press(name);
+                    if(!temporary || !overview || saved==null || town.StressTest || ValleySave.StressSlot)
+                        throw new Exception("Trial checkpoint "+name);
+                    break;
+                case 3:
+                    Shot(name.Replace(" ",""));
+                    break;
+                case 4:
+                    Advance(3);
+                    Settings();
+                    break;
+                case 5:
+                    Press("Checkpoint");
+                    if(saved==null || saved.Seconds<3) throw new Exception("Trial save "+name);
+                    break;
+                case 6:
+                    Press("Retry");
+                    if(!temporary || !overview || age<3 || town.Villagers!=(name=="Established village"?4:32))
+                        throw new Exception("Trial retry "+name);
+                    Settings();
+                    break;
+                case 7: Press("Exit trial"); break;
+                case 8:
+                    if(playing || temporary || ValleySave.StressSlot || saved==null || saved.Town.Villagers!=2 ||
+                        saved.Town.Sites.Count!=1 || saved.Seconds!=0) throw new Exception("Ordinary save after "+name);
+                    if(step<29) Settings();
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckCrowd(int step)
         {
             switch(step)

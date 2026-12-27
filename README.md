@@ -32,6 +32,16 @@ Tap the brass cog and choose **Rotate left** or **Rotate right** to turn the cam
 
 Choose **Play** and a difficulty in River Meadow. **Continue** restores either path. Starting a new valley replaces the old save.
 
+### Try a village scenario
+
+Open **Settings → [Scenarios](captures/Scenarios/Menu.png)** on the title screen. Each choice starts a temporary village. **Settings → Checkpoint** and **Retry** work during that visit. **Exit trial** discards the scenario and brings back your regular title save. Reopening the scenario starts it fresh.
+
+| Scenario | What to look for |
+| --- | --- |
+| [Established village](captures/Scenarios/Established.png) | Four residents, six beds, a farm and timber workshops. Watch Marta plan the next building or guide Runa. |
+| [Electric city](captures/Scenarios/Electric.png) | Three turbines supply a factory, workshop, battery and motorized sawmill. A fueled generator stands by. Open **Build → Power grid** to inspect connections or order another batch after the first cut. |
+| [Building rush](captures/Scenarios/Rush.png) | A full 32-resident town starts six construction projects at once. Follow builders and deliveries or speed up time to see the sites finish. |
+
 ### Find a home in River Meadow
 
 [Choose a start](captures/HybridFjord/Founding/MeadowChoice.png) · [Village at 09:00](captures/HybridFjord/Founding/VillageStart.png) · [Hall preview](captures/HybridFjord/Founding/PlaceHall.png) · [Planning choice in landscape](captures/HybridFjord/Continuity/ChooseRole.png)
@@ -857,7 +867,7 @@ Listen for birds and wind, then pan to the river to bring the brook forward. Red
 
 Autosave runs every minute of simulation time. Save before closing a browser tab. Keep using the same browser and address to continue. **Every new build starts fresh.** Continue and restore work only in the same build on the same device and browser. Starting over replaces the current game.
 
-The [32-resident stress test](captures/CrowdedValley.jpg) is a developer scenario. Ordinary valleys have room for 16 neighbours plus Runa.
+The population limit is 32 residents plus Runa. [Building rush](#try-a-village-scenario) opens at that limit without using the separate developer stress save.
 
 Each valley keeps two local checkpoints. If the newest is unreadable, the game tries the previous one. Clearing browser storage removes both checkpoints. A save warning means your latest changes may be missing.
 
