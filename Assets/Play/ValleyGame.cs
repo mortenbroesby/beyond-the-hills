@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
-        enum Panel { Map, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -180,6 +180,7 @@ namespace Hills
             choosingWork=false;
             draggingList=draggingThumb=false;
             if(p==Panel.Growth) growthSpace=town.GrowthSpace();
+            if(p==Panel.Restorations) restorationAdvice=town.RestorationAdvice();
             if(p==Panel.Journey) difficulty=Difficulty.Normal;
             if(p==Panel.Setup) shortFirstYear=false;
             if(p==Panel.Construct) { buildOffset=0; buildGroup=BuildHome; }
@@ -230,6 +231,7 @@ namespace Hills
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Food) { Open(foodOrigin); return; }
+            if(panel==Panel.Restorations) { Open(Panel.Mayor); return; }
             if(panel==Panel.StaveHall) { Open(Panel.Projects); page=projectPage; return; }
             if(panel==Panel.Supplies) { Open(Panel.Projects); page=projectPage; return; }
             if(panel==Panel.Projects) { Open(projectPlan.HasValue ? Panel.Map : Panel.Overview); return; }

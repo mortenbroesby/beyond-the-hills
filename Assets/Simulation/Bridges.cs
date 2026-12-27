@@ -132,6 +132,12 @@ namespace Hills
             if(BridgeIssue(z)!=null) return false;
             var w=Workers.Find(ReadyBuilder);
             if(!Take(Good.Plank,1)) return false;
+            DispatchBridge(z,w);
+            return true;
+        }
+
+        void DispatchBridge(int z,Worker w)
+        {
             w.PickupX=RiverX(z)-Math.Sign(RiverX(0));
             w.PickupZ=z;
             w.Task=Work.Bridge;
@@ -139,7 +145,6 @@ namespace Hills
             w.Timer=BridgeTicks;
             w.Status="Carrying a plank to the river";
             w.Revision=-1;
-            return true;
         }
 
         void FitBridge(Worker w,ref TickChanges changes)

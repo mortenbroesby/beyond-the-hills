@@ -54,8 +54,46 @@ static class VillageScenarioChecks
         }
     }
 
+    static void CheckRestorations()
+    {
+        var choices=new[]{Restoration.Mill,Restoration.Field,Restoration.Crossing};
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        foreach(var first in choices)
+        foreach(var second in choices.Where(c=>c!=first))
+        {
+            bool delegated=second==Restoration.Crossing;
+            var t=Town.InhabitedVillage(9,mode,delegated);
+            int bridges=t.Bridges.Count;
+            Check(t.RestorationAdvice().Pick==Restoration.Mill,"Marta suggests mill");
+            foreach(var order in new[]{first,second,choices.Single(c=>c!=first && c!=second)})
+            {
+                string issue=t.RestorationIssue(order);
+                Check(t.RestoreWorks(order),$"{mode} {first}/{second} cannot restore {order}: {issue}");
+                Check(SettlementCheckpoint.Accepts(t,true),"restoration checkpoint "+order);
+                t=BreadRouteChecks.Copy(t);
+                Check(!t.RestoreWorks(order),"one recovered board per project");
+            }
+            Check(t.Available(Good.Plank)==2 && t.Available(Good.Stone)==0 && t.CanPlace(Kind.Woodcutter,-5,0),
+                "woodcutter reserve and yard");
+            if(!delegated) Check(t.Place(Kind.Woodcutter,-5,0),"order timber supply");
+            t.Tick(Town.DaySeconds-t.DayTick/20);
+            Check(t.Bridges.Count==bridges+1 && t.Sites.Any(s=>s.Kind==Kind.Farm && s.Complete && s.Extended) &&
+                t.Sites.Any(s=>s.Kind==Kind.Sawmill && s.Complete && t.MillBank(s.X,s.Z)!=0) &&
+                t.Yesterday.Goods[(int)Good.Grain].Made>0 && t.Yesterday.Goods[(int)Good.Plank].Made>0 &&
+                SettlementCheckpoint.Accepts(t,true),"working farm, river mill and extra crossing "+mode);
+        }
+        var poor=Town.InhabitedVillage(17,Difficulty.Normal,true);
+        poor.SetStock(Good.Stone,0);
+        Check(choices.All(c=>!poor.RestoreWorks(c)) && poor.OldWorks==Restoration.All &&
+            poor.Available(Good.Plank)==4 && poor.BridgeBuilder==null,"no charge without stone");
+        poor.OldWorks=(Restoration)32;
+        Check(!SettlementCheckpoint.Accepts(poor,true),"reject unknown work");
+        Check(Town.NewJourney().RestorationAdvice().Pick==Restoration.None,"solo has no orders");
+    }
+
     public static void Run()
     {
+        CheckRestorations();
         CheckInhabitedStart();
         var small=Town.EstablishedVillage();
         var busy=Town.BuildingRush();
