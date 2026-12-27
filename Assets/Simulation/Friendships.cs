@@ -8,6 +8,7 @@ namespace Hills
     {
         public int First, Second, Times, LastDay, TogetherTicks, GateNumber;
         public Kind Place;
+        public bool ByFire;
         [NonSerialized] internal bool Present;
         public bool Includes(int face) => First==face || Second==face;
     }
@@ -48,7 +49,7 @@ namespace Hills
         {
             if(!NeighboursOpen || !OnFoot || w==null || w.Adventurer || !Workers.Contains(w) ||
                 w.TalkDay==Day || w.Steps!=0 || w.Cargo!=Good.None ||
-                !(w.Task==Work.Idle || w.Task==Work.Square || w.Task==Work.Visit && w.Timer>0)) return false;
+                !(w.Task==Work.Idle || w.Task is Work.Square or Work.Bonfire || w.Task==Work.Visit && w.Timer>0)) return false;
             return BuildingDistanceSquared(Parent(Fine(w.X)),Parent(Fine(w.Z)))<=BuildingReachSquared;
         }
 
@@ -63,6 +64,7 @@ namespace Hills
         public Worker Companion(Worker w)
         {
             if(!NeighboursOpen || w.Adventurer) return null;
+            if(w.Task==Work.Bonfire) return Workers.Find(other=>other!=w && other.Task==Work.Bonfire);
             if(w.Task==Work.Visit && w.SiteIndex>0)
             {
                 foreach(var other in Workers)
@@ -86,13 +88,16 @@ namespace Hills
             }
             pair.Present=true;
             if(pair.LastDay==Day) return;
-            if(pair.GateNumber!=gate.Number) pair.TogetherTicks=0;
-            pair.GateNumber=gate.Number;
+            // The public fire has no production site number. Zero still means no conversation.
+            int number=gate?.Number ?? -1;
+            if(pair.GateNumber!=number) pair.TogetherTicks=0;
+            pair.GateNumber=number;
             if(++pair.TogetherTicks<ConversationTicks) return;
             pair.TogetherTicks=pair.GateNumber=0;
             pair.Times++;
             pair.LastDay=Day;
-            pair.Place=gate.Kind;
+            pair.ByFire=gate==null;
+            pair.Place=gate?.Kind ?? default;
         }
 
         // Two visitors may rest at a gate. After supper, idle neighbours can
@@ -111,6 +116,11 @@ namespace Hills
                 {
                     if(first==null) first=w;
                     else { RememberCompany(first,w,Sites[0]); first=null; }
+                }
+                else if(w.Task==Work.Bonfire && w.X==BonfireX && w.Z==BonfireZ)
+                {
+                    if(first==null) first=w;
+                    else { RememberCompany(first,w,null); first=null; }
                 }
                 else if(w.Task==Work.Visit && w.SiteIndex>0 && w.Timer>0)
                 {
@@ -162,7 +172,8 @@ namespace Hills
                     (faces & (1L<<p.First))==0 || (faces & (1L<<p.Second))==0 ||
                     !seen.Add((p.First,p.Second)) || p.Times<0 || p.Times>p.LastDay || p.LastDay>Day ||
                     (p.Times==0)!=(p.LastDay==0) || !Enum.IsDefined(typeof(Kind),p.Place) ||
-                    p.TogetherTicks<0 || p.TogetherTicks>=ConversationTicks || p.GateNumber<0 ||
+                    p.TogetherTicks<0 || p.TogetherTicks>=ConversationTicks || p.GateNumber< -1 ||
+                    (p.ByFire || p.GateNumber==-1) && !BonfireOpen || p.ByFire && p.Times==0 ||
                     p.GateNumber>LastSiteNumber ||
                     p.GateNumber>0 && !Sites.Exists(s=>s.Number==p.GateNumber && s.Complete && !s.Suspended) || (p.TogetherTicks==0)!=(p.GateNumber==0) ||
                     (p.TogetherTicks==0 ? p.Times==0 : p.LastDay==Day)) return false;

@@ -62,7 +62,7 @@ namespace Hills
         {
             if(!WalkResident(guest)) return (null,null,"Meet a villager after the hall opens");
             if(MoonUp || DayTick>=SupperTick) return (null,null,"Try in daylight before supper");
-            if(Workers.Exists(w=>w.Task is Work.Visit or Work.StrollHome or Work.Square))
+            if(Workers.Exists(w=>w.Task is Work.Visit or Work.StrollHome or Work.Square or Work.Bonfire))
                 return (null,null,"Wait until the other visitors return");
             var scheduler=DispatchRoster();
             if(!FreeForWalk(guest,scheduler)) return (null,null,"Wait until "+guest.Name+" is free at the hall");

@@ -204,7 +204,7 @@ if(args.Contains("--flows")) return;
     var poolTown=Town.NewValley(123,mode:Difficulty.Easy);
     Check(poolTown.Appoint(2) && poolTown.Steward==2 && poolTown.SetPlanning(false) &&
         poolTown.SetPlanning(true) && poolTown.Workers[poolTown.Steward].Name=="Liv","Choose a mayor or delegate again");
-    Check(poolTown.BuildSquare(3,1),"Place the square before saving a visitor");
+    Check(poolTown.BuildSquare(0,3),"Place the square before saving a visitor");
     poolTown.WaitingFace=Worker.AstridFace;
     var poolOptions=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
     var restored=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(poolTown,poolOptions),poolOptions);
@@ -219,15 +219,15 @@ if(args.Contains("--flows")) return;
     t.SetPlanning(false);
     var runa=t.Workers[t.Player];
     t.SetStock(Good.Plank,4);
-    Check(!t.BuildSquare(3,1) && t.Available(Good.Plank)==4,"Keep timber for first production");
+    Check(!t.BuildSquare(0,3) && t.Available(Good.Plank)==4,"Keep timber for first production");
     t.SetStock(Good.Plank,5);
     Check(!t.BuildSquare(1,1) && !t.BuildSquare(10000,0) && t.Available(Good.Plank)==5,"Keep hall yard and map boundary clear");
-    Check(t.BuildSquare(3,1) && !t.BuildSquare(0,6) && t.Available(Good.Plank)==4,"Pay for one square");
-    Check(t.ValidSquare() && t.InSquare(4,2) && !t.InSquare(5,2) &&
-        t.TravelTime(t.HomeX,t.HomeZ,3,1)>=0 && !t.CanPlace(Kind.Cottage,4,1) &&
-        !t.CanRoad(3,1) && !t.GardenGround(3,1) && !t.PoleGround(3,1),"Reserve the walkable 3×3 square");
+    Check(t.BuildSquare(0,3) && !t.BuildSquare(0,6) && t.Available(Good.Plank)==4,"Pay for one square");
+    Check(t.ValidSquare() && t.InSquare(1,2) && !t.InSquare(2,2) &&
+        t.TravelTime(t.HomeX,t.HomeZ,0,3)>=0 && !t.CanPlace(Kind.Cottage,3,3) &&
+        !t.CanRoad(0,3) && !t.GardenGround(0,3) && !t.PoleGround(0,3),"Reserve the walkable 3×3 square");
     var busy=new Town();
-    Check(busy.BuildSquare(3,1),"Square without Runa");
+    Check(busy.BuildSquare(0,3),"Square without Runa");
     busy.Workers.RemoveRange(3,5);
     busy.DayTick=24*20-1;
     busy.Tick(.05f);
@@ -240,9 +240,9 @@ if(args.Contains("--flows")) return;
     Check(enRoute.ValidSquare() && enRoute.Workers.Count(w=>w.Task==Work.Square && w.Steps>0)==2,
         "Resume both walks to the square");
     enRoute.Tick(2.5f);
-    Check(enRoute.Workers.Count(w=>w.Task==Work.Square && w.X==3 && w.Z==1)==2,"Restored visitors arrive");
+    Check(enRoute.Workers.Count(w=>w.Task==Work.Square && w.X==0 && w.Z==3)==2,"Restored visitors arrive");
     t.Tick(2.5f);
-    Check(t.Workers.Count(w=>w.Task==Work.Square && w.X==3 && w.Z==1)==2,"Walk to the selected square");
+    Check(t.Workers.Count(w=>w.Task==Work.Square && w.X==0 && w.Z==3)==2,"Walk to the selected square");
     t.Tick(9);
     Check(!t.Workers.Any(w=>w.Task==Work.Square),"Neighbours return to work");
     t.Trees.Clear();
@@ -295,8 +295,8 @@ if(args.Contains("--flows")) return;
     Check(planner.ValidSquare() && planner.WelcomeVisitor(false) && planner.WelcomedNeighbour,"Planner can welcome from afar");
     var actual=planner.Household(false);
     Check(expected.Equals(actual) && actual.People==9 && actual.Suppers==1,"Forecast matches a restored welcome");
-    Check(planner.SquareX==3 && planner.SquareZ==1 && planner.Workers[8].X==3 && planner.Workers[8].Z==1,"Newcomer joins at the chosen square");
-    planner.SquareX=0;
+    Check(planner.SquareX==0 && planner.SquareZ==3 && planner.Workers[8].X==0 && planner.Workers[8].Z==3,"Newcomer joins at the chosen square");
+    planner.SquareZ=0;
     Check(!planner.ValidSquare(),"Reject a restored square on the hall");
     runa.X=t.SquareX; runa.Z=t.SquareZ;
     Check(t.AtSquare && t.WelcomeVisitor(true) && !t.WelcomeVisitor(false) && t.Villagers==9,"One welcome at the square");

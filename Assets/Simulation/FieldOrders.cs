@@ -116,7 +116,7 @@ namespace Hills
                 if(!Inside(i,j) || !WithinFarm(farm,i,j)) return "Stay within 12 tiles of the door";
                 for(int k=0;k<n;k++) if(squares[k].X==i && squares[k].Z==j) return "Already painted";
                 if(!Known(i,j)) return "Explore the ground first";
-                if(Occupied(StepArea(i,j),restore ? farm : null) || (!restore && Claimed(i,j))) return "Choose clear ground away from roads";
+                if(CrowdsSquare(StepArea(i,j)) || Occupied(StepArea(i,j),restore ? farm : null) || (!restore && Claimed(i,j))) return "Choose clear ground away from roads";
                 foreach(var s in Sites) if(InGrove(s,i,j)) return "Keep groves clear";
                 if(TravelTime(farm.GateX,farm.GateZ,i,j)<0) return farm.Kind==Kind.Forager ? "No path from hut" : "No path from farm";
             }

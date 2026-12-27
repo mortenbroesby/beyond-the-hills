@@ -21,7 +21,7 @@ namespace Hills
 
         // The mill needs a working axle. Keep the west timber site free for a woodcutter.
         static (Kind kind,int x,int z) OldSite(Restoration work) =>
-            work==Restoration.Mill ? (Kind.Sawmill,4,-6) : (Kind.Farm,0,4);
+            work==Restoration.Mill ? (Kind.Sawmill,4,-6) : (Kind.Farm,0,7);
 
         public string RestorationIssue(Restoration work)
         {

@@ -40,6 +40,10 @@ Choose Appoint mayor to let a neighbour plan construction. She can plan timber p
 Choose I’ll build to decide what to build and when. Open Mayor from Tools or More to appoint someone or take charge. Pause planning keeps the mayor in office until you resume. Existing jobs continue.
 
 ### Around the square
+Try a woodcutter or cottage in Build. Move the suggested site or choose Build here. Leave a tile between the square and other buildings or fields. Only the hall can touch the square, centred on its front door.
+
+Build → Village → Bonfire gives neighbours a place to share stories before supper. Look for its benches west of the square in a starting village.
+
 Open More → Mayor → Restorations to see what Marta suggests. Repair the sawmill, reclaim the field or fix the bridge. You can come back for the others. When a family arrives at the square, offer a short stay, make room for both or see them on their way.
 
 Look in Mayor → Requests for Nils on days 4 and 5, then Signe on days 9 and 10. Either favour can wait or pass unanswered. At ten villagers, look for pennants when two neighbours have time to gather. Open Mayor → Gathering to watch or join them. Choose a direction once, even after the party.
