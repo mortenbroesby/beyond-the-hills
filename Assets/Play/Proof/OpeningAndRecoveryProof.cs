@@ -2156,6 +2156,29 @@ namespace Hills
                         toast="";
                         break;
                     case 5: Shot("QuickRuna"); break;
+                    case 6:
+                        StartValley(saved);
+                        if(!town.Sites.Exists(s=>s.Kind==Kind.Cottage && s.Stage==2))
+                            throw new Exception("Missing cottage frame");
+                        world.Size=zoom=8;
+                        world.Focus(0,-1);
+                        Shot("Morning0");
+                        break;
+                    case 7: case 8: case 9:
+                        world.Turn(1,true);
+                        Shot("Morning"+(step-6));
+                        break;
+                    case 10:
+                        world.Turn(1,true);
+                        Advance(100);
+                        world.Size=zoom=4;
+                        world.Focus(town.SquareX,town.SquareZ);
+                        break;
+                    case 11:
+                        if(town.Beds<8 || !world.transform.Find("Square/Common hearth/Campfire").gameObject.activeInHierarchy)
+                            throw new Exception("No finished home or evening fire");
+                        Shot("EveningSquare");
+                        break;
                 }
                 return ProofAction.Hold;
             }

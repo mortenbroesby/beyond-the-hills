@@ -14,6 +14,11 @@ namespace Hills
             var t=NewVillage(seed,mode);
             t.FinishedSite(Kind.Cottage,6,-1);
             t.FinishedSite(Kind.FamilyCottage,-6,-6);
+            if(!t.Place(Kind.Cottage,0,-4)) throw new InvalidOperationException("No room for the cottage frame");
+            var frame=t.Sites[t.Sites.Count-1];
+            frame.Planks=new BuildingCost(frame.Kind).Planks;
+            frame.Progress=.4f;
+            frame.Status="Timber frame";
             t.SetStock(Good.Plank,PartyPlanks);
             if(!t.BuildSquare(3,1) || !t.SetBedGoal(32)) throw new InvalidOperationException("Village square needs an open yard");
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());

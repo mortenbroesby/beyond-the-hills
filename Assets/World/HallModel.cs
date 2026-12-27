@@ -116,6 +116,15 @@ namespace Hills
                 else Window(new Vector3(.74f*side,.875f,1.407f),180,1);
             }
             Block(0,1.54f,.5f+end*.905f,2.75f,.079f,.067f,Trim);
+            // Replacement boards below the gable, still waiting for a coat of red.
+            for(int i=0;i<3;i++)
+            {
+                float x=(.54f+i*.108f)*end;
+                float height=.47f-.086f*i;
+                float z=.5f+end*.896f;
+                Block(x,1.6f+height/2,z,.101f,height,.027f,i==0 ? Heart : Bark);
+                Block(x,1.66f,z+end*.018f,.024f,.024f,.016f,Iron);
+            }
             Block(0,1.49f,.5f+end*.914f,2.65f,.033f,.06f,Gold);
             for(int side=-1;side<=1;side+=2)
             {

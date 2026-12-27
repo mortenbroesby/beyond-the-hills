@@ -71,6 +71,20 @@ namespace Hills
             if(stage==0) Stakes(w,d);
             if(stage>=1) Sill(w,d);
             if(stage>=2) Frame(w,d,eave,rise,stage==2 ? Pine : Trim);
+            if(stage==2 || stage==3)
+            {
+                // A temporary plank walk with crossed braces, clear of the doorway.
+                float x=-w-.21f;
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float z=Centre+side*d;
+                    Block(x,.68f,z,.07f,1.36f,.07f,Bark);
+                    Block(x+.08f,.87f,z,.44f,.075f,.066f,Heart);
+                    Beam(new Vector3(x,.08f,z),new Vector3(x,.83f,Centre-side*d),.043f,Pine);
+                }
+                for(int i=0;i<2;i++) Block(x+.145f*i,.94f,Centre,.14f,.055f,2*d+.24f,Pine);
+                Block(x,1.28f,Centre,.055f,.05f,2*d+.15f,Heart);
+            }
             if(stage>=3)
             {
                 if(turf)
