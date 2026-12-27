@@ -61,14 +61,15 @@ namespace Hills
                 var tab=new Rect(paper.xMax-4,cy-stride/2+1,56,stride-2);
                 bool active=i==selected;
                 // Extend each opaque tab under the page so its root never exposes the world.
-                var leaf=new Rect(tab.x-10,tab.y+3,tab.width+10,tab.height-6);
+                float leafHeight=(tab.height-6)*.88f;
+                var leaf=new Rect(tab.x-10,cy-leafHeight/2,tab.width+10,leafHeight);
                 Outline(leaf,active ? Vellum : Binding,active ? JournalBrass : new Color32(162,122,68,255),15,1);
                 if(!active)
                 {
                     float cell=journalArt.width/4f;
-                    Sprite(new Rect(tab.x-4,tab.y-4,tab.width+7,tab.height+8),journalArt,new Rect(2*cell,3*cell,cell,cell));
+                    Sprite(new Rect(tab.x-4,leaf.y-7,tab.width+7,leaf.height+14),journalArt,new Rect(2*cell,3*cell,cell,cell));
                 }
-                BookIcon(7+i,tab.center.x,cy,51);
+                BookIcon(7+i,tab.center.x,cy,Min(51,leafHeight-3));
                 string name=i==4 && town.MarketOpen ? "Cart in town" : BookNames[i];
                 if(ActionAt(tab,name))
                 {
