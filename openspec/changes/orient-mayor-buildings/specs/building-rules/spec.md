@@ -21,3 +21,7 @@ The mayor SHALL choose among the four legal rotations for new building orders.
 - **WHEN** more than one suitable lot has a comparable cost
 - **THEN** homes favour residential lanes, timber and food workshops favour their suppliers and civic buildings favour shared spaces
 - **AND** these preferences never veto the last legal lot
+
+#### Scenario: Waking near a rotated wall
+- **WHEN** a resident wakes at a crowded hall near a rotated building
+- **THEN** the resident stands clear of the wall and other walkers without moving a stationary neighbour

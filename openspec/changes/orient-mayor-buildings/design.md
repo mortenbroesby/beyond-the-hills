@@ -13,3 +13,7 @@ Use existing places as anchors. Favour the same lane as a nearby home, a mill ne
 ## Planner trials
 
 The bridge exercise previously had no room for a south-facing cottage. A rotated one fits the last strip at (-6,2). Keep a fir there in this exercise only so all orientations genuinely need the bridge. Do not restrict the planner or change ordinary openings to force a stall. Check that the advice and crossing still work. In timed worker checks measure individual delivery events because moving the gate changes the order in which the cutters finish.
+
+## Dawn clearance
+
+The seven-day foot check caught Freja at the hall on day four, 0.044 tiles into the clearance band of the rotated bakery. DailyLife changed Sleeping to Back before previous visibility was recorded. Preserve the start-of-tick visibility for spacing so a resident returning to view can move clear before becoming stationary. Preserve speed limits for residents already on screen. Exercise pickup and delivery in the packaged player using actual tasks rather than fixed seconds.
