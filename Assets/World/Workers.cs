@@ -274,10 +274,10 @@ namespace Hills
             _ => w.CartLog ? cart : SolidLoad(w.Cargo)
         };
 
-        Mesh trestle,quarryStone,copperLoad,axe,pickaxe,flintPick,hoe,sickle,sheaf,flourSack,loaf,biscuits,rod,trout,hammer,cart,wheels;
+        Mesh trestle,quarryStone,copperLoad,axe,pickaxe,flintPick,hoe,sickle,sheaf,flourSack,loaf,rod,trout,hammer,cart,wheels;
         Mesh SolidLoad(Good cargo) => cargo==Good.Log ? log : cargo==Good.Plank ? plank :
             cargo==Good.Copper ? copperLoad : cargo==Good.Stone ? quarryStone : cargo==Good.Grain ? sheaf : cargo==Good.Flour ? flourSack :
-            cargo==Good.Bread ? loaf : cargo==Good.Biscuit ? biscuits : null;
+            cargo==Good.Bread ? loaf : null;
 
         Worker gardener;
         Vector2 workOrigin,workSpot;
@@ -334,8 +334,7 @@ namespace Hills
             trout=Keep(new BuildingModel().Trout());
             sheaf=Keep(GrainModel.Sheaf());
             flourSack=Keep(GrainModel.Sack());
-            loaf=Keep(GrainModel.Baked(false));
-            biscuits=Keep(GrainModel.Baked(true));
+            loaf=Keep(GrainModel.Loaf());
             figureWood=Keep(new Material(Resources.Load<Shader>("Timber")));
             figureKnit=Keep(ResidentRig.Cloth());
             AddFigures();

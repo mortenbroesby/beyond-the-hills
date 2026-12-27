@@ -220,7 +220,7 @@ namespace Hills
             if(Button(x+width-48,y,48,"›",size:24)) page=(page+1)%count;
             Good? good=page==0 ? null : (Good)page;
             string title=good switch {
-                null=>"Food · portions", Good.Log=>"Logs", Good.Plank=>"Planks", Good.Biscuit=>"Biscuits",
+                null=>"Food · portions", Good.Log=>"Logs", Good.Plank=>"Planks",
                 _=>good.ToString()
             };
             Label(x+50,y,width-100,44,title,20,true,Gold);
@@ -307,7 +307,7 @@ namespace Hills
             switch(goodsGroup)
             {
                 case 0:
-                    for(Good good=Good.Log;good<=Good.Biscuit;good++)
+                    for(Good good=Good.Log;good<=Good.Bread;good++)
                     {
                         var report=town.GoodsReport(good,page==1);
                         float row=Row(good.ToString(),report.Total,report.Free,good);
@@ -395,10 +395,10 @@ namespace Hills
             EconomyDay day=page==0 ? town.Today : town.Yesterday;
             int change=town.Balance(Good.Bread,page==1);
             int opening=day.Opening[(int)Good.Bread];
-            int other=change-day.Baked+day.Supper+day.Biscuits;
+            int other=change-day.Baked+day.Supper;
             Icon(x+5,y+51,36,(int)Good.Bread-1);
             Label(x+42,y+47,width-46,42,$"Day {town.Day-page}    {opening} → {opening+change} loaves   ({Signed(change)})",18,true,Gold);
-            Label(x,y+89,width,24,$"Baked {day.Baked}   ·   Supper {day.Supper}   ·   For biscuits {day.Biscuits}",15);
+            Label(x,y+89,width,24,$"Baked {day.Baked}   ·   Supper {day.Supper}",15);
             string meal=day.Diners>0 ? $"{day.Fed} of {day.Diners} fed" : "Supper ahead";
             Label(x,y+113,width,24,$"{meal}   ·   Other changes {Signed(other)}",14);
             Rule(x,y+141,width);

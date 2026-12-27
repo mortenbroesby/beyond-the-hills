@@ -16,7 +16,7 @@ namespace Hills
         public static readonly Landmark[] Places={
             new Landmark(-17,5,"Slate ridge","Cliffs in the west",Good.None,"1 stone"),
             new Landmark(16,-9,"Whispering grove","Singing trees",Good.Bread,"+1 plank on 3 mill loads"),
-            new Landmark(27,14,"Iron tor","Rust-red peaks",Good.Biscuit,"2 ore")
+            new Landmark(27,14,"Iron tor","Rust-red peaks",Good.Bread,"2 ore")
         };
         // A visible landmark is only a lead. Notes arrive with the first find from across the river.
         public int RiverSource=-1;
@@ -51,7 +51,7 @@ namespace Hills
             if(AcrossRiver(Places[id].X,Places[id].Z)) return "Build a bridge first";
             Good price=Places[id].Price;
             if(price!=Good.None && Available(price)==0)
-                return price==Good.Bread ? "Bake bread first" : "Bake biscuits first";
+                return "Bake bread first";
             return "";
         }
 

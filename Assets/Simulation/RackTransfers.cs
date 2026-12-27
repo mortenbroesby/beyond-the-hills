@@ -7,7 +7,7 @@ namespace Hills
         public Good RackInput(Site s) => s.Kind switch
         {
             Kind.Windmill => Good.Grain,
-            Kind.Bakery => Recipe && BakeBiscuits && s.Stores[(int)Good.Flour]==0 ? Good.Bread : Good.Flour,
+            Kind.Bakery => Good.Flour,
             _ => Good.None
         };
 
@@ -27,8 +27,6 @@ namespace Hills
                 if(hero.Count(good)==0) return $"No {good} in pack";
                 if(FoodDelivery.Reserved(Workers,index)) return "Busy or delivery due";
                 if(s.Ready!=Good.None) return "Collect finished goods first";
-                if(good==Good.Bread)
-                    return s.Stores[(int)good]<ProductionCatalog.Batch(Good.Biscuit).Amount ? null : "Enough bread";
                 return FoodDelivery.Accepts(s,good) ? null : "Input occupied";
             }
             if(hero.Room(good)==0) return "Pack full";

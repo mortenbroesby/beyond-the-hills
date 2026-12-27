@@ -42,10 +42,10 @@ namespace Hills
                 case 140: toast=""; Shot("Steward"); break;
                 case 142:
                     Advance(600);
-                    if(!town.Recipe || town.Controlled!=0 || town.Beds!=6) throw new Exception("steward growth");
+                    if(!town.Sites.Exists(s=>s.Kind==Kind.Bakery && s.Complete) || town.Controlled!=0 || town.Beds!=6) throw new Exception("steward growth");
                     StartSettlementProof();
                     AdvanceFrame(720);
-                    if(town.Beds<4 || !town.Recipe) throw new Exception("Village growth");
+                    if(town.Beds<4 || !town.Sites.Exists(s=>s.Kind==Kind.Bakery && s.Complete)) throw new Exception("Village growth");
                     Village();
                     Centre();
                     toast="";

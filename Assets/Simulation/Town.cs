@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Hills
 {
-    public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Biscuit, Copper, Zinc, Gold }
+    public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager }
     public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, CollectBoard, StoreBoard, FitRoom }
 
@@ -227,7 +227,6 @@ namespace Hills
         public int[] Loose = new int[ProductionCatalog.GoodSlots];
         public int Priority, HaulPriority;
         public int Haulers=1;
-        public bool Recipe, BakeBiscuits;
         public double Fraction;
 
         public int LastSiteNumber;
@@ -526,7 +525,7 @@ namespace Hills
             var changes = new TickChanges();
             Study? study = Scholar >= 0 ? Topic : null;
             int day = Day, tick = DayTick, route = Destination;
-            bool recipe = Recipe, shortage = FarmNeedsSeed;
+            bool shortage = FarmNeedsSeed;
             bool carrying = Contract == ContractState.Carrying, returning = FindInTransit;
 
             // Keep the entire batch of input underground, even on a defeat tick.
@@ -561,7 +560,6 @@ namespace Hills
                 if(GrindingTicks>1) GrindingTicks--;
                 EndShift();
                 SpaceWorkers(false);
-                if (!Recipe && Available(Good.Bread) >= 4) Recipe = true;
                 if(!SoloJourney) ScheduleWork();
                 if(FoundedVillage)
                 {
@@ -576,7 +574,6 @@ namespace Hills
             changes.SupperServed = tick < SupperTick && DayTick >= SupperTick;
             changes.NeedsSeed = !shortage && FarmNeedsSeed;
             changes.ParcelExpired = carrying && changes.NewDay;
-            changes.RecipeUnlocked = !recipe && Recipe;
             if (route >= 0 && (Destination < 0 || (!returning && FindInTransit)))
             {
                 changes.JourneyDestination = route;

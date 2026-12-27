@@ -28,7 +28,6 @@ namespace Hills
                 if(next) Inset(new Rect(x+3,row,width-6,47),Pine);
                 Label(x+3,row,width*.34f,46,HallStep(index),16,true,next ? Gold : Cream);
                 string need=$"{cost.Planks} planks · {cost.Stone} stone";
-                if(index==2) need+=$"\n{Town.OpeningBiscuits} biscuits";
                 Label(x+width*.35f,row,width*.64f,46,day>0 ? $"Built on day {day}" : need,15,true,day>0 ? Gold : Cream);
             }
             Step(0,town.FootingDay);
@@ -46,7 +45,7 @@ namespace Hills
             }
             var left=town.Projects().Left;
             Label(x,y+255,width,26,$"Spare   ·   {Mathf.Max(0,left.Planks)} {(left.Planks==1 ? "plank" : "planks")}   ·   {Mathf.Max(0,left.Stone)} stone",16,true);
-            Label(x,y+281,width,26,$"{town.StoredSuppers} suppers stored   ·   {town.Available(Good.Biscuit)} biscuits",15);
+            Label(x,y+281,width,26,$"{town.StoredSuppers} suppers stored",15);
             string issue=town.HallIssue();
             string hint=issue=="" ? "Pay now from stores · One stage per season" : issue;
             bool needsCraft=town.HallReady && town.RiverCraft==RegionalCraft.None;
