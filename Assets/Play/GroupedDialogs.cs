@@ -209,7 +209,17 @@ namespace Hills
             var close=Face(body,"Close",Back);
             close.AddToClassList("close");
             close.AddToClassList("secondary");
-            Caption(close,"×",24);
+            if(settings)
+            {
+                // Centre the mark in the padded plate, independently of font metrics.
+                var cross=Part(close,"cross");
+                cross.pickingMode=PickingMode.Ignore;
+                Part(cross,"stroke").pickingMode=PickingMode.Ignore;
+                var reverse=Part(cross,"stroke");
+                reverse.pickingMode=PickingMode.Ignore;
+                reverse.AddToClassList("reverse");
+            }
+            else Caption(close,"×",24);
             if(settings && scenarios) ScenarioContent(body);
             else if(settings) SettingsContent(body,columns);
             else ConfirmationContent(body);
@@ -304,7 +314,7 @@ namespace Hills
                 DialogAction(saves,temporary ? "Exit trial" : "Save and return to title",ReturnToTitle);
                 if(town.StressTest) DialogAction(saves,"Restart 32-resident test",()=>ConfirmFrom(Panel.StartOver));
             }
-            if(!playing) DialogAction(audio,"Scenarios",()=>Open(Panel.Scenarios));
+            if(!playing) DialogAction(audio,"Scenarios",()=>Open(Panel.Scenarios)).AddToClassList("tertiary");
             var footer=Part(body,"footer");
             DialogAction(footer,"About & roadmap",OpenRoadmap,size:narrow?15:17);
             ReturnAction(footer,playing?"Resume valley":"Back",size:playing ? 17 : 20);
