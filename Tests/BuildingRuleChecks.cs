@@ -27,7 +27,7 @@ static class BuildingRuleChecks
                 Kind.HaulingPost   => (3,3,11, 7,1,0,true, 1,0),
                 Kind.Tavern        => (3,3,13, 9,1,0,false,1,1),
                 Kind.Forester      => (3,3, 9, 9,1,0,true, 1,0),
-                Kind.FamilyCottage => (3,3,13, 9,1,4,false,2,1),
+                Kind.FamilyCottage => (3,4,13, 9,1,4,false,2,1),
                 Kind.Longhouse     => (5,3,19, 9,1,6,false,3,1),
                 Kind.LoftHouse     => (3,3,11, 9,3,6,false,4,2),
                 Kind.Forager       => (3,3, 7, 7,1,0,false,1,0),
@@ -46,6 +46,14 @@ static class BuildingRuleChecks
                 var yard=Town.Yard(0,0,kind,facing);
                 if(yard.Width!=width*Town.Subdivisions || yard.Height!=depth*Town.Subdivisions)
                     throw new Exception($"Rotated yard {kind} {facing}");
+                if(kind==Kind.FamilyCottage)
+                {
+                    int x=Town.GateX(0,facing,kind), z=Town.GateZ(0,facing,kind);
+                    var body=Town.Body(0,0,facing,kind);
+                    if(Math.Abs(x)+Math.Abs(z)!=1 || body.Contains(Town.Fine(x),Town.Fine(z)) ||
+                        !body.Contains(Town.Fine(-2*x),Town.Fine(-2*z)))
+                        throw new Exception($"Family cottage rear row or open gate {facing}");
+                }
                 (width,depth)=(depth,width);
             }
         }
