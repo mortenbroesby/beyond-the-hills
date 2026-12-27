@@ -9,10 +9,11 @@ namespace Hills
         // Tools/Marta/bake.mjs stores the sculpt's rest pose and two influences.
         readonly struct Blend
         {
-            public readonly byte Other;
+            public readonly byte Bone,Other;
             public readonly float Weight;
-            public Blend(BinaryReader input)
+            public Blend(byte materialBone,BinaryReader input)
             {
+                Bone=(byte)(materialBone & 127);
                 Other=input.ReadByte();
                 Weight=input.ReadByte()/255f;
             }
@@ -27,25 +28,26 @@ namespace Hills
             Color.white, Tint(0xa0433c), Tint(0x446693), Tint(0xe4b55c), Tint(0x428078)
         };
 
-        Blend[] ReadSkin(string asset,int variant)
+        static Blend[] ReadSkin(string asset,int variant,out Vector3[] points,out Color[] colours,out int[] indices)
         {
             using var input=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>(asset).bytes));
             var weights=new Blend[input.ReadInt32()];
-            int count=input.ReadInt32();
+            indices=new int[input.ReadInt32()];
+            points=new Vector3[weights.Length];
+            colours=new Color[weights.Length];
             var knit=new List<int>();
             float brightness=0;
             for(int i=0;i<weights.Length;i++)
             {
-                rest.Add(new Vector3(input.ReadInt16(),input.ReadInt16(),input.ReadInt16())*(SculptScale/5000));
-                colours.Add(new Color32(input.ReadByte(),input.ReadByte(),input.ReadByte(),255));
+                points[i]=new Vector3(input.ReadInt16(),input.ReadInt16(),input.ReadInt16())*(SculptScale/5000);
+                colours[i]=new Color32(input.ReadByte(),input.ReadByte(),input.ReadByte(),255);
                 byte materialBone=input.ReadByte();
-                bones.Add(materialBone & 127);
                 if(variant>0 && (materialBone & 128)!=0)
                 {
                     knit.Add(i);
                     brightness+=colours[i].grayscale;
                 }
-                weights[i]=new Blend(input);
+                weights[i]=new Blend(materialBone,input);
             }
             // Preserve baked shadows and the lighter or darker jacquard.
             foreach(int i in knit)
@@ -55,7 +57,7 @@ namespace Hills
                 dye.a=1;
                 colours[i]=dye;
             }
-            for(int i=0;i<count;i++) indices.Add(input.ReadUInt16());
+            for(int i=0;i<indices.Length;i++) indices[i]=input.ReadUInt16();
             return weights;
         }
 
@@ -101,7 +103,7 @@ namespace Hills
             {
                 var point=rest[i];
                 var blend=blends[i];
-                var p=joints[bones[i]].MultiplyPoint3x4(point);
+                var p=joints[blend.Bone].MultiplyPoint3x4(point);
                 if(blend.Weight>0) p=Vector3.LerpUnclamped(p,joints[blend.Other].MultiplyPoint3x4(point),blend.Weight);
                 posed[i]=p*stature;
             }
