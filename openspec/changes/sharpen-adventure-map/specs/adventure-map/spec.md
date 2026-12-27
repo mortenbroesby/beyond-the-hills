@@ -22,3 +22,7 @@ The adventure map SHALL render sub-cell detail at a resolution of at least 632×
 #### Scenario: Return with river notes
 - **WHEN** a reward notice appears beside the open chart on a wide layout
 - **THEN** the study and close controls remain visible and usable
+
+#### Scenario: Short window
+- **WHEN** a reward arrives without room above or beside the chart
+- **THEN** the notice uses the reward text area without covering a button, moving the targets or hiding the destination or cost

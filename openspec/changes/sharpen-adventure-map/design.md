@@ -15,3 +15,5 @@ Replace north-up projection with the camera's ground axes. Keep all 69×69 cells
 The CPU trial took roughly 289–899 ms per 632×366 redraw on the busy Intel Mac. Replace per-pixel managed work with one cached GPU pass from a small grid of surveyed data. Reproject when the bearing changes. Verify orientation, coverage, hit separation, cleanup and the existing dungeon journey. The trial is local evidence only.
 
 The 1280×720 return capture showed the river notice overlapping the header after the panel grew. Constrain wide-layout notices to the space beside the chart. Retain the existing top notice above the panel in tall portrait.
+
+A 1366×1152 capture also showed a header overlap in the narrow HUD layout. Use available chart space independently of the HUD breakpoint. In short, narrow windows use the existing reward area for transient messages.
