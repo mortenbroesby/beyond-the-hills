@@ -2119,6 +2119,51 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckTravellingFamily(int step)
+        {
+            if(step<=2) return CheckVillageStart(step,true);
+            void Visit()
+            {
+                world.Size=zoom=3.5f;
+                world.Focus(town.SquareX,town.SquareZ);
+                Pick(world.View.WorldToScreenPoint(world.Ground(town.SquareX,town.SquareZ)));
+                if(panel!=Panel.Square) throw new Exception("Visit the square");
+            }
+            switch(step)
+            {
+                case 3:
+                    GuestAction(narrow ? "I’ll build" : "Appoint mayor");
+                    Advance(Town.DaySeconds-town.DayTick/20+65);
+                    if(!town.VisitingPair || town.Villagers!=6 || !Save()) throw new Exception("Family arrival");
+                    world.Size=zoom=3.5f;
+                    world.Focus(town.SquareX,town.SquareZ);
+                    break;
+                case 4: Shot("FamilyCart"); break;
+                case 5: Visit(); Shot("FamilyOffer"); break;
+                case 6:
+                    GuestAction("Shelter for two more nights");
+                    if(!town.Lodging || town.Villagers!=6) throw new Exception("Guest beds");
+                    Shot("FamilyShelter");
+                    break;
+                case 7:
+                    StartValley(saved);
+                    if(!town.Lodging || !town.VisitingPair) throw new Exception("Lost family");
+                    break;
+                case 8:
+                    Visit();
+                    GuestAction("Offer a home together");
+                    if(town.VisitorWaiting || town.Villagers!=8 || !town.ValidHomes()) throw new Exception("Shared home");
+                    break;
+                case 9:
+                    StartValley(saved);
+                    if(!town.Workers.Exists(w=>w.Carpenter)) throw new Exception("Lost carpenter");
+                    Advance(2);
+                    break;
+                case 10: Shot("NewNeighbours"); break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRestorationOrders(int step)
         {
             if(step<=2) return CheckVillageStart(step,true);

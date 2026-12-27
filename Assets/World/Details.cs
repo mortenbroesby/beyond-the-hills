@@ -52,7 +52,9 @@ namespace Hills
         MeshRenderer squareHearth;
         Transform squareFlame;
         Transform squarePreview,squareRoot;
-        int shownVisitor=-1;
+        int shownVisitor=-1,shownApprentice=-1;
+        Mesh visitorCart,visitorWheels,visitorSack;
+        Transform roadCart,roadWheels;
         public void PreviewSquare(int x,int z,bool valid)
         {
             GuideArea(Town.Yard(x,z),valid);
@@ -62,10 +64,16 @@ namespace Hills
             squarePreview.gameObject.SetActive(valid);
         }
 
-        void ShowSquare()
+        void ShowSquare(bool reduced)
         {
             if(!town.SquareOpen) return;
-            if(!squareRoot || shownVisitor!=town.WaitingFace) ArrangeSquare();
+            if(!squareRoot || shownVisitor!=town.WaitingFace || shownApprentice!=town.ApprenticeFace) ArrangeSquare();
+            if(town.VisitingPair)
+            {
+                float travel=reduced || !town.FamilyMorning ? 0 : 1-SmoothStep(0,1,town.DayTick/100f);
+                roadCart.localPosition=new Vector3(.94f,.25f,.93f+travel*1.6f);
+                roadWheels.localRotation=Quaternion.Euler(-travel*430,0,0);
+            }
             bool lit=town.Hour>=17 && town.Hour<23;
             if(squareFlame.gameObject.activeSelf!=lit) squareFlame.gameObject.SetActive(lit);
             props.Clear();
@@ -78,6 +86,7 @@ namespace Hills
         {
             if(squareRoot) Destroy(squareRoot.gameObject);
             shownVisitor=town.WaitingFace;
+            shownApprentice=town.ApprenticeFace;
             var house=squareRoot=Root("Square",town.SquareX,town.SquareZ);
             if(!squareMesh) squareMesh=Keep(new BuildingModel().Square());
             Draw("Village square",squareMesh,solidSurface,house);
@@ -104,6 +113,25 @@ namespace Hills
             figure.localPosition=new Vector3(.69f,.03f,.14f);
             figure.localRotation=Quaternion.Euler(0,-120,0);
             Draw("Travelling bag",basket,figureWood,house).transform.localPosition=new Vector3(.72f,.15f,-.27f);
+            if(!town.VisitingPair) return;
+            var apprentice=new ResidentRig(town.ApprenticeFace,town.ApprenticeName);
+            apprentice.Pose(0,0,Good.None,0);
+            var companion=Draw(town.ApprenticeName+" waiting",Keep(apprentice.Skin),figureKnit,house).transform;
+            companion.localPosition=new Vector3(-.57f,.03f,-.06f);
+            companion.localRotation=Quaternion.Euler(0,78,0);
+            if(!visitorCart) visitorCart=Keep(new BuildingModel().TrailCart());
+            if(!visitorWheels) visitorWheels=Keep(new BuildingModel().TrailWheels());
+            if(!visitorSack) visitorSack=Keep(new BuildingModel().GrainBag());
+            roadCart=Draw("Family cart",visitorCart,solidSurface,house).transform;
+            roadCart.localRotation=Quaternion.Euler(0,180,0);
+            roadCart.localScale=Vector3.one*.73f;
+            roadWheels=Draw("Wheels",visitorWheels,solidSurface,roadCart).transform;
+            for(int i=-1;i<=1;i+=2)
+            {
+                var sack=Draw("Luggage",visitorSack,solidSurface,roadCart).transform;
+                sack.localScale=Vector3.one*1.4f;
+                sack.localPosition=new Vector3(.155f*i,.12f,0);
+            }
         }
 
         public static Rect HarvestCell(int tile)

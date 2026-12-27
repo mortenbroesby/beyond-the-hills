@@ -8,6 +8,7 @@ namespace Hills
 
         void WelcomeReport(float x,float y,float width)
         {
+            if(town.VisitingPair) { TravellingFamily(x,y,width); return; }
             var now=town.Household(false);
             var next=town.Household(true);
             Color shortage=new Color(1,.7f,.51f);
@@ -59,6 +60,41 @@ namespace Hills
                 world.AddFigures();
                 Map();
                 Notice(visitor+" has joined the village");
+            }
+        }
+
+        void TravellingFamily(float x,float y,float width)
+        {
+            string lead=town.VisitorName, junior=town.ApprenticeName;
+            Face(x+4,y,65,lead,town.WaitingFace);
+            Face(x+width-69,y,65,junior,town.ApprenticeFace);
+            Label(x+71,y,width-142,65,lead+" & "+junior,18,true,Gold);
+            Label(x,y+68,width,58,"“I’m a carpenter. My cousin is my apprentice. Could we live here?”",16);
+            Label(x,y+128,width,34,"20% less time on hammer work",16,true,Gold);
+            Rule(x,y+167,width);
+            Label(x,y+170,width,35,town.WelcomeIssue=="" ? "A home and supper are ready." : town.WelcomeIssue,16);
+            bool near=!Personal || town.AtSquare;
+            if(Button(x,y+207,width,"Offer a home together",true,near && town.WelcomeIssue=="",17,48) &&
+                town.SettlePair(Personal))
+            {
+                world.AddFigures();
+                Map();
+                if(Save()) Notice(lead+" and "+junior+" moved in");
+                return;
+            }
+            if(!town.Lodging && Button(x,y+264,width,"Shelter for two more nights",false,near,16,46) &&
+                town.OfferLodging(Personal))
+            {
+                Save();
+                return;
+            }
+            if(town.Lodging) Label(x,y+264,width,46,"Staying as guests · "+(town.FamilyDeparture-town.Day)+" nights",16,true,Gold);
+            Label(x,y+311,width,55,town.Lodging ? "They brought food and bedding.\nOffer a home before they leave." :
+                "They’ll leave at dawn unless you offer shelter or a permanent home.",15);
+            if(Button(x,y+372,width,"Wish them safe travels",false,near,16,46) && town.Farewell(Personal))
+            {
+                Map();
+                if(Save()) Notice(lead+" and "+junior+" set off");
             }
         }
 

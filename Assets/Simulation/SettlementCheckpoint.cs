@@ -130,7 +130,9 @@ namespace Hills
                     (w.Task==Work.StrollHome && (w.SiteIndex!=-1 || w.Cargo!=Good.None || w.Timer!=0)) ||
                     w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||
                     (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||
-                    w.Practice?.Length!=4 || w.Practice[0]!=0 || Array.Exists(w.Practice,n=>n<0 || n>Worker.Trained) ||
+                    w.Practice?.Length!=4 ||
+                    (w.Carpenter && (w.Adventurer || w.Practice[(int)Gear.Hammer]!=Worker.Trained)) ||
+                    w.Practice[0]!=0 || Array.Exists(w.Practice,n=>n<0 || n>Worker.Trained) ||
                     (w.CarriesSeed && !stacking && w.Task!=Work.DeliverFood && w.Task!=Work.CarrySheaf && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
                     w.RunRemainder<0 || w.RunRemainder>=11 ||
                     w.Path==null || w.SiteIndex>=t.Sites.Count || w.Cursor<0 || w.Cursor>w.Path.Count ||
