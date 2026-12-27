@@ -722,11 +722,12 @@ namespace Hills
             {
                 if(panel==Panel.Room)
                 {
+                    if(W/2-182>=136) return new Vector2(70,H-70);
                     if(visit?.House.PersonalHome==true)
                     {
                         bool twoRows=selectedFurniture<0 && town.AtCabin(visit.House) &&
                             (town.SoloJourney || visit.House.CabinFurnished);
-                        return new Vector2(70,H-(W/2-182>=136 ? 70 : twoRows ? 191 : 137));
+                        return new Vector2(70,H-(twoRows ? 191 : 137));
                     }
                     return new Vector2(76,H-167);
                 }

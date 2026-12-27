@@ -57,8 +57,10 @@ namespace Hills
             {
                 var item=room.ItemAt(cell);
                 if(item==Furnishing.None) continue;
-                var bounds=(item==Furnishing.Bed ? bedMesh : chestMesh).bounds;
-                float scale=PieceScale(item);
+                // Keep the established selection volume independent of the smaller chest artwork.
+                var bounds=item==Furnishing.Bed ? bedMesh.bounds :
+                    new Bounds(new Vector3(0,.26f,0),new Vector3(.826f,.486f,.615f));
+                float scale=item==Furnishing.Bed ? PieceScale(item) : .76f;
                 bounds.center=interior.position+CentreOfPiece(cell,item)+bounds.center*scale;
                 bounds.size*=scale;
                 if(!bounds.IntersectRay(ray,out float distance) || distance>=closest) continue;
@@ -68,7 +70,7 @@ namespace Hills
             return hit;
         }
 
-        static float PieceScale(Furnishing item) => item==Furnishing.Bed ? .9f : .76f;
+        static float PieceScale(Furnishing item) => item==Furnishing.Bed ? .9f : .63f;
 
         public Vector2 ChestLidPixel(int cell) => inside.WorldToScreenPoint(interior.position+
             CentreOfPiece(cell,Furnishing.Chest)+Vector3.up*(chestMesh.bounds.max.y*PieceScale(Furnishing.Chest)));
