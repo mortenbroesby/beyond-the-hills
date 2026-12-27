@@ -1312,6 +1312,10 @@ namespace Hills
                     Advance(18);
                     if(!town.HallReady || !Save()) throw new Exception("Village after the inn");
                     StartValley(saved);
+                    // Runa may be helping while the hall goes up. Let her deliver any earned catch.
+                    if(town.HelpingVillage) GuestAction("Take over");
+                    for(int i=0;i<300 && !town.CanArrangePack;i++) Advance(.05f);
+                    if(!town.CanArrangePack) throw new Exception("Runa still busy after founding: "+town.Workers[town.Player].Task);
                     RefreshScreen();
                     Press("Journal");
                     Press(MailLabel);
