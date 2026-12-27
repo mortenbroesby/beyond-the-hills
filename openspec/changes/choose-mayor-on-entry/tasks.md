@@ -1,0 +1,4 @@
+- [ ] 1. Test and separate founding and scenario preparation from appointment.
+- [ ] 2. Move the choice into play and preserve pending and completed decisions on restore.
+- [ ] 3. Exercise both answers, role continuity, Back and the public entry routes in the packaged player.
+- [ ] 4. Inspect phone and desktop layouts and update the manual and decision record.
