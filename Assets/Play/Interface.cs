@@ -220,10 +220,12 @@ namespace Hills
             else if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
             if(ShowingNotice && panel==Panel.Map)
             {
-                var measured=Measure(toast,16,Min(W-62,482));
-                float width=Min(W-24,Max(192,measured.x+38));
+                float left=atlas && !narrow ? AdventureBounds.xMax+12 : 0;
+                float available=W-left;
+                var measured=Measure(toast,16,Min(available-62,482));
+                float width=Min(available-24,Max(192,measured.x+38));
                 float height=Max(44,measured.y+18);
-                float x=(W-width)/2;
+                float x=left+(available-width)/2;
                 float y=72;
                 if(town.OpenMeadow && skyMenu) y=town.SoloJourney ? 187 : 287;
                 else if(MeadowControls && !town.SoloJourney && !string.IsNullOrEmpty(CareHint)) y=130;

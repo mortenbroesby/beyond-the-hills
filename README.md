@@ -515,7 +515,7 @@ Choose **Walk to cabin** or steer there yourself. If interrupted, reopen **Tradi
 
 ### Paths beyond the bridge
 
-Choose **Village → More → Explore and trade → Adventure map** or tap the hall and open **Adventure map**. The [chart](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/AdventureMap.png) stays north up as you turn the village. Tap a rumour, then tap the name beside the portrait to cycle through free villagers and Runa. If the destination lies on the other bank, build a bridge first. **Send hero** sends Runa. **Send scout** borrows a villager from the workforce instead. Either order commits the listed provision for one round trip. You can close the map and build while they travel.
+Choose **Village → More → Explore and trade → Adventure map** or tap the hall and open **Adventure map**. The isometric chart turns with the village camera. The compass marks north. Gold traces the edge of explored land, and the faint lines in the mist are decorative. Tap a rumour, then tap the name beside the portrait to cycle through free villagers and Runa. If the destination lies on the other bank, build a bridge first. **Send hero** sends Runa. **Send scout** borrows a villager from the workforce instead. Either order commits the listed provision for one round trip. You can close the map and build while they travel.
 
 | Destination | Pack | What arrives home |
 | --- | --- | --- |

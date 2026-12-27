@@ -117,6 +117,11 @@ namespace Hills
             if(visit!=null) { world.ShowOutside(); visit=null; }
             if(world) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
             if(chart) Destroy(chart);
+            if(chartGrid) Destroy(chartGrid);
+            if(chartPaint) Destroy(chartPaint);
+            chart=null;
+            chartGrid=null;
+            chartPaint=null;
             mapHud=null;
             hudLayer?.Clear();
             siteLayer?.Clear();

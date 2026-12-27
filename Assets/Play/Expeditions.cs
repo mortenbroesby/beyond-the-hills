@@ -7,10 +7,11 @@ namespace Hills
     {
         bool atlas;
         int journey, candidateFace;
-        Texture2D chart;
+        Texture2D chartGrid;
+        RenderTexture chart;
+        Material chartPaint;
         const int ChartRadius=34, ChartWidth=ChartRadius*2+1;
-        readonly Color32[] chartPixels=new Color32[ChartWidth*ChartWidth];
-        int chartDiscovery, chartRoads;
+        int chartDiscovery, chartRoads, chartBearing;
 
         void ReturnToAdventure()
         {
@@ -41,41 +42,82 @@ namespace Hills
             candidateFace=-1;
         }
 
-        // North stays at the top of the chart even when the village camera turns.
+        // Orthographic ground axes in chart coordinates (positive Z points south).
+        // Fit the diagonal of all 69 cells inside the chart with a half-unit border.
+        const float ChartScale=3.35f;
+        Vector2 chartRight, chartDown;
+        Vector2 ChartOffset(float x,float z) =>
+            ChartScale*(x*new Vector2(chartRight.x,chartDown.x)+z*new Vector2(chartRight.y,chartDown.y));
+
         void ChartTerrain(Rect rect)
         {
-
-            if(!chart || chartDiscovery!=town.DiscoveryRevision || chartRoads!=town.MapRevision)
+            var view=world.View.transform;
+            chartRight=new Vector2(view.right.x,-view.right.z);
+            chartDown=new Vector2(-view.up.x,view.up.z);
+            int density=Clamp(CeilToInt(scale),2,3);
+            int width=RoundToInt(rect.width)*density;
+            if(!chart || chart.width!=width)
             {
-                const int width=ChartWidth;
-                if(!chart) chart=new Texture2D(width,width,TextureFormat.RGBA32,false);
-
-                for(int z=-ChartRadius;z<=ChartRadius;z++)
-                    for(int x=-ChartRadius;x<=ChartRadius;x++)
-                    {
-                        bool known=town.Known(x,z);
-                        float ridge=PerlinNoise(31+x*.105f,42+z*.105f);
-                        float height=known ? world.Ground(x,z).y : 0;
-                        Color tint=known ? Color.Lerp(new Color32(41,85,58,255),new Color32(218,190,103,255),ridge+height*.18f)
-                            : Color.Lerp(new Color32(21,34,44,255),new Color32(57,86,91,255),ridge);
-                        if(known && (!town.Known(x-1,z) || !town.Known(x+1,z) ||
-                            !town.Known(x,z-1) || !town.Known(x,z+1))) tint=Gold;
-                        if(known && town.Water(x,z)) tint=town.Inside(x,z) ? Gold : new Color32(70,166,200,255);
-                        if(known && town.Road(x,z)) tint=Gold;
-                        chartPixels[(ChartRadius-z)*width+x+ChartRadius]=tint;
-                    }
-                chart.SetPixels32(chartPixels);
-                chart.Apply();
+                if(chart) Destroy(chart);
+                chart=new RenderTexture(width,RoundToInt(rect.height)*density,0) { name="Adventure map" };
+            }
+            if(!chartGrid || chartDiscovery!=town.DiscoveryRevision || chartRoads!=town.MapRevision)
+            {
+                UpdateChartGrid();
                 chartDiscovery=town.DiscoveryRevision;
                 chartRoads=town.MapRevision;
+                chartBearing=-1;
+            }
+            if(!chart.IsCreated() || chartBearing!=world.Bearing)
+            {
+                if(!chartPaint) chartPaint=new Material(Resources.Load<Shader>("AdventureChart"));
+                chartPaint.SetVector("_Across",(Vector3)(chartRight/ChartScale));
+                chartPaint.SetVector("_Down",(Vector3)(chartDown/(chartDown.sqrMagnitude*ChartScale)));
+                chartPaint.SetVector("_North",(Vector3)ChartOffset(0,-1).normalized);
+                chartPaint.SetVector("_Size",(Vector3)rect.size);
+                var previous=RenderTexture.active;
+                try { Graphics.Blit(chartGrid,chart,chartPaint); }
+                finally { RenderTexture.active=previous; }
+                chartBearing=world.Bearing;
             }
             Picture(rect,chart);
+            Vector2 north=rect.position+new Vector2(32,32)+ChartOffset(0,-1).normalized*21;
+            Label(north.x-10,north.y-10,20,20,"N",13,true,Gold);
         }
+
+        // One extra sample around the perimeter keeps filtering centred on the outer cells.
+        void UpdateChartGrid()
+        {
+            const int stride=ChartWidth+2;
+            if(!chartGrid) chartGrid=new Texture2D(stride,stride,TextureFormat.RGBA32,false,true)
+                { wrapMode=TextureWrapMode.Clamp, name="Surveyed cells" };
+            var pixels=chartGrid.GetPixelData<Color32>(0);
+            for(int row=0;row<stride;row++)
+                for(int col=0;col<stride;col++)
+                {
+                    int x=col-ChartRadius-1,z=row-ChartRadius-1;
+                    bool known=town.Known(x,z);
+                    // Smooth only the discovery line. Unseen terrain never enters the texture.
+                    int sight=known ? 12 : 0;
+                    for(int j=-1;j<=1;j++)
+                        for(int i=-1;i<=1;i++)
+                            if((i!=0 || j!=0) && town.Known(x+i,z+j)) sight+=i*j==0 ? 2 : 1;
+                    bool water=known && town.Water(x,z);
+                    // Bridges join both banks east to west. Other links use the four road bits.
+                    int links=!known ? 0 : water && town.Inside(x,z) ? 3 : town.RoadEdges(x,z);
+                    pixels[row*stride+col]=new Color32((byte)(sight*255/24),water ? (byte)255 : (byte)0,
+                        known ? (byte)town.Rise(x,z) : (byte)0,(byte)links);
+                }
+            chartGrid.Apply(false);
+        }
+
+        Rect AdventureBounds => new Rect(narrow ? W/2-164 : 32,H-475,328,458);
 
         void AdventureMap()
         {
-            float x=narrow ? W/2-158 : 38, y=H-451;
-            PanelSurface(new Rect(x-6,y-3,328,420));
+            var bounds=AdventureBounds;
+            float x=bounds.x+6, y=bounds.y+3;
+            PanelSurface(bounds);
             if(!Personal && town.RiverSource>=0 && town.RiverCraft==RegionalCraft.None)
             {
                 Label(x,y,110,42,"River notes",17,true,Gold);
@@ -84,11 +126,9 @@ namespace Hills
             }
             else Label(x,y,266,42,"Paths beyond the bridge",21,true,Gold);
             if(Dismiss(new Rect(x+264,y,50,44))) { Deselect(); return; }
-            var map=new Rect(x,y+47,316,183);
+            var map=new Rect(bounds.x,y+44,bounds.width,192);
             ChartTerrain(map);
-            Vector2 Point(float a,float b) => map.center+new Vector2(a*map.width,b*map.height)/ChartWidth;
-            Label(map.x+3,map.y+3,28,21,"N",15,true,Gold);
-            for(int i=0;i<8;i++) Box(new Rect(map.x+16-i,map.y+24+i*2,2+i*2,2),Gold,0);
+            Vector2 Point(float a,float b) => map.center+ChartOffset(a,b);
             foreach(var site in town.Sites)
             {
                 if(site.Kind==Kind.Hall || Abs(site.X)>ChartRadius || Abs(site.Z)>ChartRadius) continue;
@@ -99,7 +139,7 @@ namespace Hills
             if(Abs(town.HallX)<=ChartRadius && Abs(town.HallZ)<=ChartRadius)
             {
                 var hall=Point(town.HallX,town.HallZ);
-                Emblem(hall.x-16,hall.y-16,32,7);
+                Emblem(hall.x-13,hall.y-13,26,7);
             }
             var hero=town.Hero;
             for(int i=0;i<Town.Places.Length;i++)
@@ -107,13 +147,19 @@ namespace Hills
                 var p=Town.Places[i];
                 var pt=Point(p.X,p.Z);
                 var hit=new Rect(pt.x-23,pt.y-23,46,46);
-                Box(hit,Ink,23);
-                Box(new Rect(pt.x-21,pt.y-21,42,42),journey==i ? Gold : Brass,21);
-                Box(new Rect(pt.x-18,pt.y-18,36,36),Pine,18);
-                if(i==1) Emblem(pt.x-16,pt.y-16,32,5);
-                else Icon(pt.x-16,pt.y-16,32,i==0 ? 2 : 7);
-                if(!town.Known(p.X,p.Z)) Label(pt.x+10,pt.y-26,21,24,"?",20,true,Gold);
-                if(ActionAt(hit) && hero==null) journey=i;
+                Box(new Rect(pt.x-20,pt.y-20,40,40),Ink,20);
+                Box(new Rect(pt.x-18,pt.y-18,36,36),journey==i ? Gold : Brass,18);
+                Box(new Rect(pt.x-15,pt.y-15,30,30),Pine,15);
+                if(i==1) Emblem(pt.x-14,pt.y-14,28,5);
+                else Icon(pt.x-14,pt.y-14,28,i==0 ? 2 : 7);
+                bool known=town.Known(p.X,p.Z);
+                if(!known)
+                {
+                    float badge=pt.x+Sign(pt.x-map.center.x)*15;
+                    Box(new Rect(badge-8,pt.y-22,16,16),Ink,8);
+                    Label(badge-8,pt.y-24,16,20,"?",16,true,Gold);
+                }
+                if(ActionAt(hit,known ? p.Name : p.Rumour) && hero==null) journey=i;
             }
             if(hero!=null && Abs(hero.X)<=ChartRadius && Abs(hero.Z)<=ChartRadius)
             {
@@ -121,14 +167,15 @@ namespace Hills
                 Box(new Rect(pos.x-14,pos.y-14,28,28),Gold,14);
                 Portrait(town.Workers.IndexOf(hero),pos.x-13,pos.y-13,26);
             }
-            // The lower left is clear of all three scout targets and the hall.
+            // Keep the dungeon action outside the rotating destination targets.
             bool available=town.CanEnterMappedCave;
             string dungeon=available ? "Enter dungeon" : hero?.Adventurer==true ? "Runa is away" : "Runa is busy";
-            if(Button(map.x+5,map.yMax-49,139,dungeon,true,available,16))
+            if(Button(x,map.yMax+3,316,dungeon,false,available,16))
             {
                 BeginExpedition(true);
                 return;
             }
+            y+=53;
             var place=Town.Places[journey];
             string title=town.Known(place.X,place.Z) ? place.Name : place.Rumour;
             string stock=journey==1 ? "" : "  ·  "+(journey==0 ? town.Slate : town.IronSeams)+" seams";
