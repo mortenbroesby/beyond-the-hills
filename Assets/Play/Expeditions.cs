@@ -111,7 +111,10 @@ namespace Hills
             chartGrid.Apply(false);
         }
 
-        Rect AdventureBounds => new Rect(narrow ? W/2-164 : 32,H-475,328,458);
+        // Make room for a return message beside the chart or above it on tall phones.
+        bool ChartAtLeft => W>=600;
+        Rect AdventureBounds => new Rect(ChartAtLeft ? 32 : W/2-164,H-475,328,458);
+        bool InlineChartNotice => atlas && !ChartAtLeft && H<660 && ShowingNotice;
 
         void AdventureMap()
         {
@@ -179,9 +182,10 @@ namespace Hills
             var place=Town.Places[journey];
             string title=town.Known(place.X,place.Z) ? place.Name : place.Rumour;
             string stock=journey==1 ? "" : "  ·  "+(journey==0 ? town.Slate : town.IronSeams)+" seams";
-            Label(x,y+234,316,30,title+stock,19,true,Gold);
+            Label(x,y+232,316,28,title+stock,19,true,Gold);
             bool notes=town.RiverSource<0 && town.BeyondRiver(journey);
-            Label(x,y+262,316,26,notes ? place.Reward+" + river notes" : "Bring home  ·  "+place.Reward,16);
+            if(InlineChartNotice) Label(x,y+258,316,34,toast,14,true,Cream);
+            else Label(x,y+262,316,26,notes ? place.Reward+" + river notes" : "Bring home  ·  "+place.Reward,16);
             if(hero!=null)
             {
                 Label(x,y+294,316,45,hero.Name+"  ·  "+hero.Status,16,true);

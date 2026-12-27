@@ -218,9 +218,9 @@ namespace Hills
             else if(panel==Panel.Maps) ChooseValley();
             else if(panel==Panel.Setup) ValleySetup();
             else if(panel!=Panel.Map && panel!=Panel.Title) Dialog();
-            if(ShowingNotice && panel==Panel.Map)
+            if(ShowingNotice && panel==Panel.Map && !InlineChartNotice)
             {
-                float left=atlas && !narrow ? AdventureBounds.xMax+12 : 0;
+                float left=atlas && ChartAtLeft ? AdventureBounds.xMax+12 : 0;
                 float available=W-left;
                 var measured=Measure(toast,16,Min(available-62,482));
                 float width=Min(available-24,Max(192,measured.x+38));
