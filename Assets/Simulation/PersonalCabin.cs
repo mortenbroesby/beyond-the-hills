@@ -5,6 +5,9 @@ namespace Hills
     public partial class Site
     {
         public CabinStyle Cabin;
+        public int GardenDay;
+        public bool Homestead => GardenDay>0;
+        public bool GardenReady(int day) => Homestead && GardenDay<day;
         public bool PersonalHome => Cabin!=CabinStyle.None;
         public bool CabinFurnished => Cabin is CabinStyle.Pine or CabinStyle.Fjord;
     }
@@ -58,14 +61,37 @@ namespace Hills
             return true;
         }
 
+        public const int GardenBoards=2;
+        public bool StartHomestead(Site home)
+        {
+            if(!AtCabin(home) || !home.CabinFurnished || home.Homestead) return false;
+            var runa=Workers[Player];
+            if(runa.Count(Good.Plank)<GardenBoards) return false;
+            runa.Spend(Good.Plank,GardenBoards);
+            home.GardenDay=Day;
+            return true;
+        }
+
+        public bool BakeFromGarden(Site home)
+        {
+            if(!AtCabin(home) || !home.GardenReady(Day) || Snacks>=2) return false;
+            Snacks++;
+            if(Care==CareAction.Snack) Care=CareAction.None;
+            home.GardenDay=Day;
+            return true;
+        }
+
         internal bool ValidCabin()
         {
             int number=0;
             foreach(var home in Sites)
+            {
+                if(home.GardenDay<0 || home.GardenDay>Day || home.Homestead && !home.CabinFurnished) return false;
                 if(home.PersonalHome && (++number>1 || !home.Complete || home.Suspended ||
                     home.Kind!=Kind.Cottage || home.Progress!=1 || home.ResidentFaces!=0 ||
                     !System.Enum.IsDefined(typeof(CabinStyle),home.Cabin) || home.Floor[18]!=Furnishing.Bed ||
                     home.Floor[79]!=Furnishing.Chest || home.Chests.Count!=1 || home.HasStore)) return false;
+            }
             return number==0 || SoloCabin && !InvitationSent || InvitationSent && Sites.Count>=2 && Sites[1].PersonalHome &&
                 !Yard(HallX,HallZ,Kind.Hall,Sites[0].Facing).Overlaps(Yard(Sites[1].X,Sites[1].Z,Kind.Cottage));
         }

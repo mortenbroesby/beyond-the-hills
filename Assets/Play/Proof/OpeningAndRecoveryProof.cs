@@ -2119,6 +2119,61 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckHomestead(int step)
+        {
+            if(step<=11) return CheckCabinLife(step);
+            switch(step)
+            {
+                case 12:
+                    if(!town.Workers[town.Player].Add(Good.Log)) throw new Exception("Garden supplies");
+                    GuestAction("Board · 1 log");
+                    GuestAction("Garden");
+                    Shot("Offer");
+                    break;
+                case 13:
+                    GuestAction("Build · 2 boards");
+                    if(!town.Sites[0].Homestead || town.Workers[town.Player].Count(Good.Plank)!=0)
+                        throw new Exception("Start garden");
+                    Shot("Growing");
+                    break;
+                case 14:
+                    GuestAction("Back");
+                    GuestAction("Outside");
+                    Advance(.25f);
+                    Shot("Garden");
+                    break;
+                case 15:
+                    GuestAction("Enter cabin");
+                    if(!town.SleepUntilMorning(visit,18) || !town.EatSnack() || !Save()) throw new Exception("Morning");
+                    GuestAction("Outside");
+                    StartValley(saved);
+                    Advance(.25f);
+                    Shot("Harvest");
+                    break;
+                case 16:
+                    GuestAction("Enter cabin");
+                    GuestAction("Garden");
+                    Shot("Breakfast");
+                    break;
+                case 17:
+                    GuestAction("Bake oatcake");
+                    if(town.Snacks!=2 || town.BakeFromGarden(town.Sites[0])) throw new Exception("Bake once");
+                    GuestAction("Back");
+                    GuestAction("Outside");
+                    Advance(.25f);
+                    Shot("Collected");
+                    break;
+                case 18:
+                    if(!town.OrderVillage(-5,0,0)) throw new Exception("Order by garden");
+                    Advance(6);
+                    if(!Save() || !town.FoundedVillage || !town.Sites[1].Homestead) throw new Exception("Keep the homestead");
+                    StartValley(saved);
+                    Shot("VillageGarden");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckCabinLife(int step)
         {
             if(step<=6) return CheckPortableHome(step);
@@ -2147,7 +2202,7 @@ namespace Hills
                     GuestAction("Porridge");
                     GuestAction("Furnish · 2 logs");
                     GuestAction("Fjord weave");
-                    GuestAction("Plane board · 1 log");
+                    GuestAction("Board · 1 log");
                     Advance(.3f);
                     if(town.Timber!=0 || town.Porridge==0 || !Save()) throw new Exception("Cabin work");
                     Shot("Furnished");

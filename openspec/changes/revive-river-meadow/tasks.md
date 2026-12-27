@@ -9,7 +9,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [x] 4. Bring families by cart, with temporary shelter, permanent housing or departure and skills that matter.
 
 ### Personal progression and trade
-- [ ] 5. Progress through camp, tent, enterable timber cabin, furnishing and homestead with garden and animals.
+- [x] 5. Progress through camp, tent, enterable timber cabin, furnishing and homestead with garden and animals.
 - [ ] 6. Upgrade visible axe, rod, weapon, backpack and clothing through three tiers, including overnight smith work.
 - [ ] 7. Place the lumber camp, waterfall, orchard, hunter, stone circle, cave and watchtower with persistent discoveries.
 - [ ] 8. Bring a merchant cart every third morning with rotating stock, arrivals, trade and departure.
@@ -72,7 +72,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 ### 5 details
 - [x] 5.1 Offer a portable tent at a fire, retain direct pitching, verify cooking, sleep, medical recovery, packing, personal storage and public chest transfers.
 - [x] 5.2 Build an enterable cabin with a bed, fireplace, chest, cooking, crafting, decoration and a weapon rack.
-- [ ] 5.3 Add homestead garden and animals. Check independence and subsequent village founding.
+- [x] 5.3 Add homestead garden and animals. Check independence and subsequent village founding.
 
 ### 5.1 evidence · 27 December 2026
 - [4 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/328) at 7c74b670. Verified the remote tree. Decisions 01 and 27. The full Release simulation passed including pitching, interruption guards, mid-build recovery, repacking and retrieving the same item after moving.
@@ -94,5 +94,10 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - Rebuilt ProofMac and reran `cabin-life` at all three sizes. Home shows blue boards and a honey door after reload. Neighbours0–3 show the cabin surviving invitation and recovery next to a comparison cottage added for this proof. Verified blue and red from four bearings. The planner covers part of the near wall at some angles. Neighbours3 shows both front doors.
 
 ### 5.3 details
-- [ ] Verify optional two-board cost, daily production, recovery, proximity, shelter and village handoff in Easy and Normal.
-- [ ] Inspect the garden, pair of hens, workbench, harvest and clear doorway on all three packaged layouts.
+- [x] Verify optional two-board cost, daily production, recovery, proximity, shelter and village handoff in Easy and Normal.
+- [x] Inspect the garden, pair of hens, workbench, harvest and clear doorway on all three packaged layouts.
+
+### 5.3 evidence · 27 December 2026
+- [Blue cabin](https://github.com/mortenbroesby/beyond-the-hills/pull/330) merged at 4245cd3f with matching remote tree. Decision 27 remains deliberate. The hens belong to the garden and do not restore ambient wildlife.
+- Full Release simulation passed. JourneyChecks exercise both difficulties, the two-board cost, an unavailable and full harvest, remote refusal, one bake per day, invalid future dates, shelter and founding.
+- ProofMac homestead passed at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-homestead Offer, Garden, Harvest and Breakfast. The joystick sits above the portrait work rows or against the lower-left landscape edge. Moved the brown hen away from foreground firs. Checked both hens and the entrance after rebuilding. Desktop cabin-life passed again. Desktop-generated touch layouts leave actual devices open.
