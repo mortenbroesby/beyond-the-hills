@@ -29,7 +29,7 @@ namespace Hills
         // Movement and picking use local cells. Persistent chests use the whole building.
         public int Level { get; private set; }
         public int Beds { get; private set; }
-        public int BedLimit => House.HomeBeds/House.Levels;
+        public int BedLimit => House.PersonalHome ? 1 : House.HomeBeds/House.Levels;
         internal int StorageCell(int cell) => Level*Cells+cell;
         public Furnishing ItemAt(int cell) => House.Floor[StorageCell(cell)];
 
@@ -41,7 +41,7 @@ namespace Hills
             selectedChest=-1;
             return IndexFloor();
         }
-        public bool HasStation => !House.IsHome;
+        public bool HasStation => House.PersonalHome || !House.IsHome;
         public bool WorkArea(int cell) => HasStation && cell>=Width && cell<3*Width &&
             Math.Abs(cell%Width-Width/2)<=1;
         public readonly Town Ruin;
@@ -216,7 +216,7 @@ namespace Hills
         }
         public bool Place(int cell,Furnishing item,bool preview=false)
         {
-            if(!preview && House.RoomOrder!=Furnishing.None) return false;
+            if(House.PersonalHome || !preview && House.RoomOrder!=Furnishing.None) return false;
             if(Merchant || Ruin!=null || !Open(cell) || (item!=Furnishing.Bed && item!=Furnishing.Chest && item!=Furnishing.Store)) return false;
             House.Floor[StorageCell(cell)]=item;
             bool allowed=IndexFloor() && Open(Feet) && Accessible();
@@ -241,7 +241,7 @@ namespace Hills
         public bool CanEdit(int cell)
         {
             int anchor=Anchor(cell);
-            return House.RoomOrder==Furnishing.None && !Merchant && Ruin==null && anchor>=0 && !House.FixedChest(StorageCell(anchor)) &&
+            return !House.PersonalHome && House.RoomOrder==Furnishing.None && !Merchant && Ruin==null && anchor>=0 && !House.FixedChest(StorageCell(anchor)) &&
                 !House.Chests.Exists(c=>c.Cell==StorageCell(anchor) && !c.Empty);
         }
 

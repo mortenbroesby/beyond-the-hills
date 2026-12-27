@@ -245,7 +245,7 @@ namespace Hills
             }
             if(panel==Panel.Bread) { int reportDay=page; Open(Panel.Goods); page=reportDay; return; }
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
-            if(panel==Panel.Pack && (movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
+            if(panel==Panel.Pack && (smithChoice!=Kit.None || movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel==Panel.Setup) { Open(Panel.Maps); return; }
             if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
             if(panel==Panel.Map && tool==Tool.Bridge && bridgeForHomes) { Map(); Open(Panel.Growth); return; }
@@ -261,6 +261,7 @@ namespace Hills
             if(panel==Panel.Families) { Open(Panel.Daily); return; }
             if(panel==Panel.Daily && (page==HeatPage || page==ReadinessPage)) { page=1; return; }
             if(panel==Panel.Daily && page==1) { page=0; return; }
+            if(panel==Panel.Room && gardenPage) { gardenPage=false; return; }
             if(panel==Panel.Room && usingRack) { LeaveRack(); return; }
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }
             if(panel==Panel.Room && confirmSleep) { confirmSleep=false; return; }
@@ -719,7 +720,16 @@ namespace Hills
         {
             get
             {
-                if(panel==Panel.Room) return new Vector2(76,H-167);
+                if(panel==Panel.Room)
+                {
+                    if(visit?.House.PersonalHome==true)
+                    {
+                        bool twoRows=selectedFurniture<0 && town.AtCabin(visit.House) &&
+                            (town.SoloJourney || visit.House.CabinFurnished);
+                        return new Vector2(70,H-(W/2-182>=136 ? 70 : twoRows ? 191 : 137));
+                    }
+                    return new Vector2(76,H-167);
+                }
                 if(panel==Panel.Cave) return new Vector2(70,H-70);
                 bool aboveSlots=Personal && (!town.SoloJourney || JourneyDockVisible) && QuickStart()-5<136;
                 return new Vector2(70,H-(aboveSlots ? 145+activityHeight : 70));

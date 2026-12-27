@@ -55,9 +55,41 @@ namespace Hills
         internal Mesh RoomEquipment(RoomVisit room)
         {
             Kind kind=room.House.Kind;
-            if(Workshop(kind)) WorkshopStation(kind);
+            if(room.House.PersonalHome) CabinHearth(room.House);
+            else if(Workshop(kind)) WorkshopStation(kind);
             else LifeStation(kind,room.Merchant);
             return Join("Permanent work area");
+        }
+
+        void CabinHearth(Site home)
+        {
+            Block(-.34f,.09f,0,.73f,.12f,.85f,Slate);
+            Block(-.34f,.46f,.29f,.63f,.78f,.15f,Tar);
+            for(int i=0;i<4;i++)
+                for(int side=-1;side<=1;side+=2)
+                    Block(-.34f+side*.27f,.21f+i*.155f,.03f,.145f,.15f,.56f,Weather(Ash));
+            Block(-.34f,.84f,.03f,.73f,.14f,.67f,Iron);
+            Block(-.34f,1.08f,.16f,.48f,.36f,.35f,Slate);
+            for(int i=-1;i<=1;i++)
+            {
+                Block(-.34f+i*.115f,.24f,-.05f,.1f,.12f,.39f,Bark);
+                Beam(new(-.34f+i*.11f,.22f,-.31f),new(-.36f+i*.09f,i==0?.61f:.49f,-.26f),.117f,i==0?Ochre:Red);
+            }
+            if(!home.CabinFurnished) return;
+            Color wool=home.Cabin==CabinStyle.Pine ? Spruce : Dye(0x3977ad);
+            for(int i=0;i<2;i++)
+            {
+                Block(.18f+i*.43f,.57f,.34f,.07f,1.08f,.09f,Bark);
+                Block(.40f,.60f+i*.34f,.3f,.62f,.075f,.09f,Heart);
+                float x=.29f+i*.21f;
+                Block(x,.78f,.22f,.054f,1.04f,.05f,Heart);
+                Beam(new(x,1.25f,.22f),new(x,1.4f,.22f),.10f,Iron);
+            }
+            Block(.39f,.24f,-.15f,.52f,.40f,.36f,Bark);
+            Block(.39f,.46f,-.15f,.63f,.09f,.47f,Heart);
+            Block(.39f,.52f,-.15f,.39f,.025f,.49f,wool);
+            Block(.39f,.37f,-.40f,.39f,.32f,.03f,wool);
+            Block(.39f,.27f,-.42f,.39f,.035f,.01f,Ochre);
         }
 
         internal Mesh RoomFloor(RoomVisit room)

@@ -2119,6 +2119,224 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckSmithOrder(int step)
+        {
+            if(step<=3) return CheckMeadow(step);
+            switch(step)
+            {
+                case 4:
+                    var w=town.Workers[town.Player];
+                    if(!w.Add(Good.Log,3) || !w.Add(Good.Stone,3)) throw new Exception("Smith materials");
+                    GuestAction("Pack");
+                    Shot("Pack");
+                    break;
+                case 5:
+                    GuestAction("Smith");
+                    GuestAction("Simple rod");
+                    Shot("Rod");
+                    break;
+                case 6:
+                    GuestAction("Worn axe");
+                    GuestAction("Pay 1 log + 1 stone");
+                    if(town.SmithJob!=Kit.Axe || !Save()) throw new Exception("Submit axe");
+                    Shot("Waiting");
+                    break;
+                case 7:
+                    StartValley(saved);
+                    if(!town.SleepByFire()) throw new Exception("Wait overnight");
+                    GuestAction("Pack");
+                    GuestAction("Collect");
+                    Shot("Ready");
+                    break;
+                case 8:
+                    GuestAction("Collect order");
+                    if(!town.Workers[town.Player].IronTool) throw new Exception("Return iron axe");
+                    GuestAction("Smith");
+                    Shot("Iron");
+                    break;
+                case 9:
+                    GuestAction("Pay 2 logs + 2 stone");
+                    GuestAction("Back to pack");
+                    GuestAction("Done");
+                    if(!town.SleepByFire()) throw new Exception("Second night");
+                    GuestAction("Pack");
+                    GuestAction("Collect");
+                    GuestAction("Collect order");
+                    if(town.KitTier(Kit.Axe)!=2 || !Save()) throw new Exception("Forged axe");
+                    break;
+                case 10:
+                    StartValley(saved);
+                    GuestAction("Pack");
+                    GuestAction("Smith");
+                    Shot("Forged");
+                    break;
+                case 11:
+                    GuestAction("Back to pack");
+                    GuestAction("Done");
+                    CheckDock();
+                    Shot("Road");
+                    break;
+                case 12:
+                    var village=Town.InhabitedVillage(9,Difficulty.Normal,appointMayor:narrow);
+                    if(!village.TakeControl(village.Player)) throw new Exception("Guide village Runa");
+                    var runa=village.Workers[village.Player];
+                    runa.X=village.HomeX;
+                    runa.Z=village.HomeZ;
+                    runa.Add(Good.Log);
+                    runa.Add(Good.Stone);
+                    StartValley(null,village);
+                    Open(Panel.Pack);
+                    Shot("VillagePack");
+                    break;
+                case 13:
+                    GuestAction("Smith");
+                    GuestAction("Small pack");
+                    Shot("VillageOrder");
+                    break;
+                case 14:
+                    GuestAction("Pay 1 log + 1 stone");
+                    if(town.SmithJob!=Kit.Pack || !Save()) throw new Exception("Village order");
+                    GuestAction("Back to pack");
+                    GuestAction("Done");
+                    Advance(Town.DaySeconds);
+                    Open(Panel.Pack);
+                    GuestAction("Collect");
+                    GuestAction("Collect order");
+                    if(town.SnackLimit!=4) throw new Exception("Village collection");
+                    Shot("VillageReturn");
+                    break;
+                case 15:
+                    GuestAction("Done");
+                    Shot("VillageRoad");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
+        ProofAction CheckHomestead(int step)
+        {
+            if(step<=11) return CheckCabinLife(step);
+            switch(step)
+            {
+                case 12:
+                    if(!town.Workers[town.Player].Add(Good.Log)) throw new Exception("Garden supplies");
+                    GuestAction("Board · 1 log");
+                    GuestAction("Garden");
+                    Shot("Offer");
+                    break;
+                case 13:
+                    GuestAction("Build · 2 boards");
+                    if(!town.Sites[0].Homestead || town.Workers[town.Player].Count(Good.Plank)!=0)
+                        throw new Exception("Start garden");
+                    Shot("Growing");
+                    break;
+                case 14:
+                    GuestAction("Back");
+                    GuestAction("Outside");
+                    Advance(.25f);
+                    Shot("Garden");
+                    break;
+                case 15:
+                    GuestAction("Enter cabin");
+                    if(!town.SleepUntilMorning(visit,18) || !town.EatSnack() || !Save()) throw new Exception("Morning");
+                    GuestAction("Outside");
+                    StartValley(saved);
+                    Advance(.25f);
+                    Shot("Harvest");
+                    break;
+                case 16:
+                    GuestAction("Enter cabin");
+                    GuestAction("Garden");
+                    Shot("Breakfast");
+                    break;
+                case 17:
+                    GuestAction("Bake oatcake");
+                    if(town.Snacks!=2 || town.BakeFromGarden(town.Sites[0])) throw new Exception("Bake once");
+                    GuestAction("Back");
+                    GuestAction("Outside");
+                    Advance(.25f);
+                    Shot("Collected");
+                    break;
+                case 18:
+                    if(!town.OrderVillage(-5,0,0)) throw new Exception("Order by garden");
+                    Advance(6);
+                    if(!Save() || !town.FoundedVillage || !town.Sites[1].Homestead) throw new Exception("Keep the homestead");
+                    StartValley(saved);
+                    Shot("VillageGarden");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
+        ProofAction CheckCabinLife(int step)
+        {
+            if(step<=6) return CheckPortableHome(step);
+            switch(step)
+            {
+                case 7:
+                    if(!town.Workers[town.Player].Add(Good.Log,6)) throw new Exception("Cabin timber");
+                    GuestAction("Cabin");
+                    Shot("Decision");
+                    break;
+                case 8:
+                    GuestAction("Build cabin · 4 logs");
+                    Advance(.3f);
+                    if(!town.SoloCabin || town.Timber!=3) throw new Exception("Cabin walls");
+                    Shot("Timber");
+                    break;
+                case 9:
+                    GuestAction("Actions");
+                    GuestAction("Build");
+                    GuestAction("Enter cabin");
+                    Advance(.5f);
+                    if(panel!=Panel.Room) throw new Exception("Cabin door");
+                    Shot("Hearth");
+                    break;
+                case 10:
+                    GuestAction("Porridge");
+                    GuestAction("Furnish · 2 logs");
+                    GuestAction("Fjord weave");
+                    GuestAction("Board · 1 log");
+                    Advance(.3f);
+                    if(town.Timber!=0 || town.Porridge==0 || !Save()) throw new Exception("Cabin work");
+                    Shot("Furnished");
+                    break;
+                case 11:
+                    GuestAction("Outside");
+                    StartValley(saved);
+                    if(town.Sites[0].Cabin!=CabinStyle.Fjord || town.Workers[town.Player].Count(Good.Plank)!=1)
+                        throw new Exception("Cabin recovery");
+                    GuestAction("Enter cabin");
+                    if(panel!=Panel.Room) throw new Exception("Enter from the doorstep");
+                    Advance(.5f);
+                    Shot("Returned");
+                    break;
+                case 12:
+                    GuestAction("Outside");
+                    Advance(.3f);
+                    CheckDock();
+                    Shot("Home");
+                    break;
+                case 13:
+                    if(!town.OrderVillage(-5,0,0)) throw new Exception("Found beside cabin");
+                    Advance(6);
+                    if(!town.FoundedVillage || !town.Sites[1].PersonalHome || !Save()) throw new Exception("Preserve cabin");
+                    StartValley(saved);
+                    var home=town.Sites[1];
+                    // Put a regular turf cottage in the same frame to exercise both mesh caches.
+                    town.RegisterSite(new Site {Kind=Kind.Cottage,Complete=true,Progress=1,X=home.X+3,Z=home.Z});
+                    world.Refresh(0,true);
+                    world.Size=zoom=narrow ? 5.6f : 4;
+                    world.Focus(home.X+1,home.Z);
+                    break;
+                case 14: case 15: case 16: case 17:
+                    if(step>14) world.Turn(1,true);
+                    Shot("Neighbours"+(step-14));
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckPortableHome(int step)
         {
             if(step<=3) return CheckMeadow(step);

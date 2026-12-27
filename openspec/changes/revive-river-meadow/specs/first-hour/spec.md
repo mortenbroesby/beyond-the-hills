@@ -90,3 +90,59 @@ Runa SHALL be able to turn a fire into a tent and store possessions independentl
 - **WHEN** Runa lacks the log, is away from camp or already has a shelter
 - **THEN** adding a tent cannot change her pack or camp
 - **AND** village storage transfers preserve the public timber reserve and round-trip the original quantities
+
+### Requirement: A permanent personal cabin
+Runa SHALL be able to build a timber cabin independently of the village, enter it and improve it with her own supplies.
+
+#### Scenario: Choosing a site
+- **WHEN** Runa pays four logs to turn her tent into a permanent cabin
+- **THEN** the cabin appears there with a working door, fireplace, bed and private chest
+- **AND** she can sleep, cook, furnish and craft while remaining the only inhabitant
+
+#### Scenario: Furnishing a home
+- **WHEN** she pays to furnish the cabin
+- **THEN** the weapon rack and chosen decoration are visible indoors
+- **AND** the furniture, contents and choice persist after save and recovery
+
+#### Scenario: A later village
+- **WHEN** Runa orders a hall after building her cabin
+- **THEN** she must choose a separate site and the cabin and its contents remain available
+- **AND** the village cannot assign her bed or use her stored goods
+
+### Requirement: A recognisable home
+The personal cabin SHALL have blue boards and a warm timber door, distinct from village cottages.
+
+#### Scenario: Finding home after settlers arrive
+- **WHEN** Runa builds a cabin, restores her journey and later invites settlers
+- **THEN** her walls stay blue at each bearing and the front door stays honey coloured
+- **AND** ordinary turf cottages in the same scene keep their red siding and olive doors
+
+### Requirement: Independent homestead
+Runa SHALL be able to keep hens and grow a kitchen garden without inviting villagers.
+
+#### Scenario: Growing food at home
+- **WHEN** Runa explicitly spends two personal boards at her furnished home
+- **THEN** a garden and two hens appear by the cabin without blocking entry
+- **AND** from the following morning she can bake one oatcake per day from vegetables and eggs
+
+#### Scenario: Keeping the garden
+- **WHEN** she restores her journey or later founds a village
+- **THEN** the garden, hens and last harvest persist
+- **AND** a full snack allowance, repeated collection or being away prevents harvesting without consuming produce
+
+### Requirement: Overnight personal orders
+Runa SHALL be able to improve her axe, rod, spear, pack and clothing through three visible levels with a smith independently of village construction.
+
+#### Scenario: Ordering work
+- **WHEN** Runa at camp, hall or trading post confirms an affordable improvement
+- **THEN** only her own materials and any submitted axe leave her pack
+- **AND** no other order or same-day collection succeeds
+
+#### Scenario: Collecting on a later day
+- **WHEN** she returns to a service point on a later day, including after saving or founding
+- **THEN** she can collect the improvement exactly once, with a full pack preserving an outstanding axe
+- **AND** the new tier visibly changes the item and improves its associated action without changing automated village fishing
+
+#### Scenario: Inspecting away from home
+- **WHEN** she opens the order book away from service points
+- **THEN** she can inspect progress and benefits but cannot spend supplies or collect equipment

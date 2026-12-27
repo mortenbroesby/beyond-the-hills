@@ -9,7 +9,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [x] 4. Bring families by cart, with temporary shelter, permanent housing or departure and skills that matter.
 
 ### Personal progression and trade
-- [ ] 5. Progress through camp, tent, enterable timber cabin, furnishing and homestead with garden and animals.
+- [x] 5. Progress through camp, tent, enterable timber cabin, furnishing and homestead with garden and animals.
 - [ ] 6. Upgrade visible axe, rod, weapon, backpack and clothing through three tiers, including overnight smith work.
 - [ ] 7. Place the lumber camp, waterfall, orchard, hunter, stone circle, cave and watchtower with persistent discoveries.
 - [ ] 8. Bring a merchant cart every third morning with rotating stock, arrivals, trade and departure.
@@ -71,10 +71,42 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 
 ### 5 details
 - [x] 5.1 Offer a portable tent at a fire, retain direct pitching, verify cooking, sleep, medical recovery, packing, personal storage and public chest transfers.
-- [ ] 5.2 Build an enterable cabin with a bed, fireplace, chest, cooking, crafting, decoration and a weapon rack.
-- [ ] 5.3 Add homestead garden and animals. Check independence and subsequent village founding.
+- [x] 5.2 Build an enterable cabin with a bed, fireplace, chest, cooking, crafting, decoration and a weapon rack.
+- [x] 5.3 Add homestead garden and animals. Check independence and subsequent village founding.
 
 ### 5.1 evidence · 27 December 2026
 - [4 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/328) at 7c74b670. Verified the remote tree. Decisions 01 and 27. The full Release simulation passed including pitching, interruption guards, mid-build recovery, repacking and retrieving the same item after moving.
 - ProofMac `portable-home` passed at 390×844, 844×390 and 1280×720. Under `Builds/Hour-{width}-portable-home`, PitchTent and Tent keep actions inside the lower-right panel, TentChest keeps belongings and controls inside one window and Road shows the restored lower-left stick on mobile layouts opposite the quick bar. The proof grants two test logs after lighting the fire. The separate portrait meadow run covers natural gathering, cooking and sleep.
 - Desktop `chest-transfer` passed the starting quantity, reserve refusal and round trip. The wider Mac run now passes that exchange and the cottage visit. It later stops at the independent warehouse placement at frame 436. Combined acceptance remains open.
+
+### 5.2 details
+- [x] Verify explicit cabin construction, cost, recovery and protection when founding nearby.
+- [x] Reuse the room, bed, cooking and chest interactions. Add a fireplace, optional furnishings, craft and a colour choice.
+- [x] Follow the cabin from the tent to the interior and back on three packaged layouts.
+
+### 5.2 evidence · 27 December 2026
+- [Tent and storage](https://github.com/mortenbroesby/beyond-the-hills/pull/329) merged at 704678e3. Remote tree matched the checked head.
+- Decisions 27 and the River Meadow opening. Release JourneyChecks cover Easy and Normal costs, private storage moving exactly once, cooking, sleep, decoration, planing and recovery through a separate hall site with an invitation underway and settlers present.
+- ProofMac `cabin-life` passed at 390×844, 844×390 and 1280×720. Under Builds/Hour-{width}-cabin-life, Tent → Decision → Timber → Hearth → Furnished → Returned → Home show the bottom action group, permanent cost, workshop, direct re-entry and doorstep. Rechecked the joystick above the portrait work rows and at the landscape lower-left edge. Repeated portable-home in portrait. Synthetic input in the packaged Mac player leaves physical touch and device rotation open.
+
+### 5.2 exterior
+- [x] Distinguish the personal cabin from public cottages and verify the opening, reload, invitation and comparison from four bearings.
+- Rebuilt ProofMac and reran `cabin-life` at all three sizes. Home shows blue boards and a honey door after reload. Neighbours0–3 show the cabin surviving invitation and recovery next to a comparison cottage added for this proof. Verified blue and red from four bearings. The planner covers part of the near wall at some angles. Neighbours3 shows both front doors.
+
+### 5.3 details
+- [x] Verify optional two-board cost, daily production, recovery, proximity, shelter and village handoff in Easy and Normal.
+- [x] Inspect the garden, pair of hens, workbench, harvest and clear doorway on all three packaged layouts.
+
+### 5.3 evidence · 27 December 2026
+- [Blue cabin](https://github.com/mortenbroesby/beyond-the-hills/pull/330) merged at 4245cd3f with matching remote tree. Decision 27 remains deliberate. The hens belong to the garden and do not restore ambient wildlife.
+- Full Release simulation passed. JourneyChecks exercise both difficulties, the two-board cost, an unavailable and full harvest, remote refusal, one bake per day, invalid future dates, shelter and founding.
+- ProofMac homestead passed at 390×844, 844×390 and 1280×720. Inspected Builds/Hour-{width}-homestead Offer, Garden, Harvest and Breakfast. The joystick sits above the portrait work rows or against the lower-left landscape edge. Moved the brown hen away from foreground firs. Checked both hens and the entrance after rebuilding. Desktop cabin-life passed again. Desktop-generated touch layouts leave actual devices open.
+
+### 6 details
+- [x] 6.1 Commission and collect five equipment lines. Verify costs, overnight custody, effect, maximum level, recovery and both openings.
+- [ ] 6.2 Render tier changes on Runa and her tools. Compare all tiers and check switching roles and reloading.
+
+### 6.1 evidence · 27 December 2026
+- [Homestead](https://github.com/mortenbroesby/beyond-the-hills/pull/331) merged at fd06cb32. Remote tree matched the reviewed head.
+- Decisions 16 and 27. Release tests passed both difficulties and planner choices. JourneyChecks exercise all ten improvements, exact payments, submitted axe and full pack, overnight collection and save validation. TrollCaveChecks verify upgraded counter damage and reduced impacts. Unattended fishers use their existing catch route.
+- ProofMac smith-order passed at 390×844, 844×390 and 1280×720. Under Builds/Hour-{width}-smith-order, Pack, Rod, Waiting, Ready, Iron and Forged exercise two nights and reload. VillagePack, VillageOrder, VillageReturn and VillageRoad cover a bag commission at the hall. Inspected the centred book, lower action group and joystick at the lower-left safe edge. Proof fixtures supply materials and position village Runa. Physical touch and in-world equipment art remain open.

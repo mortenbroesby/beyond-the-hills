@@ -16,6 +16,132 @@ static class JourneyChecks
         return t;
     }
 
+    static void SmithOrders()
+    {
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        {
+            foreach(var mayor in new[]{false,true})
+            {
+                var village=Town.InhabitedVillage(9,mode,mayor);
+                Check(village.TakeControl(village.Player),"guide Runa to the smith");
+                var runa=village.Workers[village.Player];
+                runa.X=village.HomeX;
+                runa.Z=village.HomeZ;
+                Check(runa.Add(Good.Log) && runa.Add(Good.Stone) && village.Commission(Kit.Pack) &&
+                    SettlementCheckpoint.Accepts(village,false),"village order with either planner");
+                village.Tick(Town.DaySeconds);
+                Check(village.CollectKit() && village.SnackLimit==4,"collect village bag");
+            }
+            var t=Town.NewJourney(9,mode);
+            Check(!t.AtSmith && t.PitchCamp(0,0),"order by a stop");
+            t.Tick(6);
+            Check(!t.Commission(Kit.Rod),"no materials");
+            foreach(var kit in new[]{Kit.Axe,Kit.Rod,Kit.Spear,Kit.Pack,Kit.Coat})
+            {
+                for(int price=1;price<=2;price++)
+                {
+                    var w=t.Workers[0];
+                    Check(w.Add(Good.Log,price) && w.Add(Good.Stone,price) && t.Commission(kit) &&
+                        !t.Commission(Kit.Coat) && !t.CollectKit() && w.Count(Good.Log)+w.Count(Good.Stone)==0 &&
+                        SettlementCheckpoint.Accepts(t,false),"one job, exact payment "+kit);
+                    t=Restore(t);
+                    Check(t.SleepByFire() && t.SmithReady,"return overnight "+kit);
+                    w=t.Workers[0];
+                    if(kit==Kit.Axe)
+                    {
+                        Check(w.Gear==Gear.None && t.SubmittedAxe.Tool==Gear.Axe,"axe in custody");
+                        var slots=w.Slots;
+                        w.Slots=new PackSlot[Town.PackSize];
+                        Array.Fill(w.Slots,new PackSlot {Good=Good.Stone,Count=1});
+                        Check(!t.CollectKit() && t.SmithReady,"hold finished axe for space");
+                        w.Slots=slots;
+                    }
+                    float x=w.X;
+                    w.X+=7;
+                    Check(!t.CollectKit(),"no remote pickup");
+                    w.X=x;
+                    Check(t.CollectKit() && !t.CollectKit() && t.KitTier(kit)==price &&
+                        SettlementCheckpoint.Accepts(t,false),"receive once "+kit);
+                }
+                Check(!t.CanCommission(kit),"finish at tier three");
+            }
+            Check(t.Workers[0].IronTool && t.Workers[0].Fitted==Fitting.Brass && t.SnackLimit==6 &&
+                t.CatchMargin==Town.ReelMargin+2,"pack, axe and rod effects");
+            t.SmithDay=t.Day+1;
+            Check(!SettlementCheckpoint.Accepts(t,false),"reject orphan order date");
+        }
+    }
+
+    static void Homestead()
+    {
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        {
+            var t=Town.NewJourney(9,mode);
+            Check(t.PitchCamp(0,0),"homestead tent");
+            t.Tick(6);
+            var home=t.Sites[0];
+            Check(t.Workers[0].Add(Good.Log,8) && t.BuildCabin() && !t.StartHomestead(home) &&
+                t.DressCabin(home,CabinStyle.Pine) && t.PlaneBoard(home) && !t.StartHomestead(home) &&
+                t.PlaneBoard(home) && t.StartHomestead(home) && !t.StartHomestead(home) &&
+                t.Workers[0].Count(Good.Plank)==0,"two personal boards, once");
+            Check(!t.BakeFromGarden(home) && t.SleepUntilMorning(new RoomVisit(home),18),"wait until morning");
+            t=Restore(t);
+            home=t.Sites[0];
+            Check(home.GardenReady(t.Day) && !t.BakeFromGarden(home) && t.EatSnack(),"keep produce while full");
+            var runa=t.Workers[0];
+            float x=runa.X;
+            runa.X+=8;
+            Check(!t.BakeFromGarden(home),"cannot collect from afar");
+            runa.X=x;
+            Check(t.BakeFromGarden(home) && t.Snacks==2 && t.ValidRunaCare() && t.EatSnack() &&
+                !t.BakeFromGarden(home),"one oatcake a day");
+            home.GardenDay++;
+            Check(!SettlementCheckpoint.Accepts(t,false),"reject future garden");
+            home.GardenDay--;
+            Check(t.OrderVillage(-5,0,0),"invite from homestead");
+            t.Tick(6);
+            t=Restore(t);
+            home=t.Sites[1];
+            Check(home.Homestead && !home.GardenReady(t.Day) && t.RunaSheltered && SettlementCheckpoint.Accepts(t,false),
+                "keep garden, shelter and harvest history when founding");
+        }
+    }
+
+    static void TimberCabin()
+    {
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        {
+            var t=Town.NewJourney(9,mode);
+            Check(t.PitchCamp(0,0),"choose the cabin site");
+            t.Tick(6);
+            Check(t.AtTent && !t.BuildCabin() && t.Workers[t.Player].Add(Good.Log,8),"save up for timber walls");
+            int timber=Array.FindIndex(t.Workers[t.Player].Slots,s=>s.Good==Good.Log);
+            Check(t.TransferChest(true,timber,false) && t.Workers[t.Player].Add(Good.Log),"leave timber in the tent");
+            Check(t.BuildCabin() && !t.BuildCabin() && !t.PackCamp() && t.Timber==4 && !t.HallReady &&
+                t.SoloCabin && t.Beds==0 && t.ValidOpening(),"permanent personal home");
+            var home=t.Sites[0];
+            Check(t.AtCabin(home) && RoomVisit.Valid(home) && SettlementCheckpoint.Accepts(t,false),"valid cabin");
+            var room=new RoomVisit(home);
+            room.SelectChest(79);
+            int slot=Array.FindIndex(t.Workers[t.Player].Slots,s=>s.Good==Good.Log);
+            Check(room.ChestSlots[0].Good==Good.Log && t.Workers[t.Player].Chest[0].Empty,"move tent contents exactly once");
+            Check(!room.Shared && t.TransferChest(true,slot,false,room) && !room.Toggle(79) && !room.Place(25,Furnishing.Store),"private goods");
+            Check(!t.PlaneBoard(home) && t.DressCabin(home,CabinStyle.Pine) && t.Timber==1 &&
+                t.DressCabin(home,CabinStyle.Fjord) && t.PlaneBoard(home) && t.Timber==0 &&
+                t.Workers[t.Player].Count(Good.Plank)==1,"furnish once, redecorate and craft");
+            Check(t.CookPorridge() && t.SleepUntilMorning(room,18),"use stove and bed");
+            t=Restore(t);
+            Check(!t.OrderVillage(0,0,0) && t.OrderVillage(-5,0,0) && t.ValidOpening() &&
+                SettlementCheckpoint.Accepts(t,false),"found separately");
+            t=Restore(t);
+            t.Tick(6);
+            home=t.Sites[1];
+            Check(t.FoundedVillage && t.Villagers==2 && t.Beds==0 && !t.Demolish(1) &&
+                home.Cabin==CabinStyle.Fjord && home.Chests[0].Slots[0].Good==Good.Log && home.Chests[0].Slots[0].Count==2 &&
+                SettlementCheckpoint.Accepts(t,false),"keep cabin and belongings after founding");
+        }
+    }
+
     static void TentStorage()
     {
         var t=Town.NewJourney();
@@ -90,6 +216,9 @@ static class JourneyChecks
 
     internal static void Run()
     {
+        SmithOrders();
+        TimberCabin();
+        Homestead();
         TentStorage();
         Supper();
         var t=Town.NewJourney(13);

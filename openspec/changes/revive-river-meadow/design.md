@@ -26,3 +26,23 @@ Three-day visits displaced four ordinary arrivals in the established growth test
 
 ## Shelter and storage
 Reuse the established campfire and shelter worker actions, cooking, medical recovery, sleep, pack, and personal chest. A lit stop already owns its fuel. Add a one-log tent at that stop only on request, preserving its grain and returning just the tent log when packed. A traveller may still pitch a shelter directly. Runa can open her own chest beside the tent and finds its contents when she pitches again. Keep the public chest separate and check the actual starting plank amount and protected timber reserve. The independent cabin and homestead follow as separate tasks.
+
+## Keep a cabin when founding
+Turn the shelter into a permanent timber cabin for four additional logs. Require a deliberate costed action at the tent. State that it stays put. Represent it as a complete personal cottage at the same stop. Count no public beds, keep its chest private and let Runa continue living alone. Retain the same building as a second site if a hall is subsequently ordered elsewhere. Do not silently remove, relocate or convert it to public housing. Reject corrupt site combinations and keep the original tent, loose fire and no-stop foundation routes intact.
+
+Reuse the furnished room, bed, private chest, door, hearth and room camera. Leave a central route and a clear door. The first cabin has a bed, fireplace and private chest. Offer a second, optional furnishing job with a real timber cost. Add a visible weapon rack, a choice of textiles, cooking at the hearth and a small crafting project. Keep travel gear separate from contents left inside. Leave livestock and outdoor cultivation for 5.3.
+
+### Finding Runa’s cabin
+The owner wants Runa’s home to stand out among other cottages. Give its vertical boards a weathered fjord blue on all elevations and the ivory-framed door a honey finish. Keep the existing turf, dimensions and silhouette. Use permanent personal ownership for mesh selection, independent of furnishings, role and site order. Shared cottages and the miller retain their red paint.
+
+### The kitchen garden
+Let Runa build a planted box and a nesting shelter for two domestic hens for two personally carried boards, from her furnished cabin. Use the existing entrance and workbench. Keep the door clear and the garden by the front wall. Show the pair and nesting box without introducing roaming wildlife, predators, hunger or a daily obligation. Model the hens and plants in the existing timber style.
+
+Each morning after construction, ripe vegetables and eggs can supply one savoury oatcake. Bake from the cabin at most once that day, only with space in the existing snack allowance. Keep the produce visible if she waits. No unattended stock accumulation, no village resource transfer. Save the last collection day with the personal home. Keep the home usable as shelter after founding.
+
+### Travelling smith
+Access the smith’s order book in Runa’s pack. Let her order and collect at a stop, hall or the trading post. No settlement requirement. Commission one item with personal materials, paying one log and one stone for tier two, two of each for tier three. The smith exchanges the materials for work and supplies the metal. Display the cost, benefit, collection point and earliest return before she commits. Require a later game day and an explicit pickup. Orders survive travel, a packed camp, founding and reload. Keep the existing village forge recipes and delivery rules.
+
+Use the equipped axe itself. The smith takes custody and returns that axe as iron and then forged (iron with brass grip), using existing strike counts and grip timing. Preserve fittings and do not overwrite other equipment. If the pack fills up, hold the finished tool. Personal rod, spear, pack and clothing are permanent kit. The travelling smith makes replacements while Runa uses her previous kit. Reinforced and river master rods give wider personal catch windows. Iron and hunter spears improve counters and thrusts. Leather and expedition bags hold four and six oatcakes. Wool and reinforced leather reduce incoming cave impacts. Protect both planner routes and unattended village work.
+
+Show the current levels, named upgrades and pending work in the pack. In a separate visual pass match the hand tools, spear, clothing and bag to actual equipment in the same game and verify each tier in player captures.

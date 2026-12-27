@@ -56,6 +56,7 @@ namespace Hills
             if(!village) town.Hold();
             visit=room;
             usingRack=false;
+            gardenPage=false;
             CancelPlacement();
             selectedFurniture=-1;
             confirmSleep=false;
@@ -382,6 +383,80 @@ namespace Hills
             if(Button(x+244,y+8,112,"Outside",size:17)) Back();
         }
 
+        bool gardenPage;
+
+        void HomesteadHud(float x,float y,Site house,bool still)
+        {
+            int boards=town.Workers[town.Player].Count(Good.Plank);
+            bool ready=house.GardenReady(town.Day);
+            Card(x,y-54,364,55);
+            string info=!house.Homestead ? $"Garden & two hens · {boards}/{Town.GardenBoards} boards" :
+                !ready ? "Gather vegetables and eggs tomorrow" :
+                town.Snacks>=town.SnackLimit ? "Oatcake pouch full · Your harvest can wait" :
+                $"Eggs and vegetables · {town.Snacks}/{town.SnackLimit} oatcakes";
+            Label(x+5,y-50,354,44,info,16,true,Gold);
+            if(Button(x+244,y+8,112,"Back",size:16)) gardenPage=false;
+            else if(Button(x+8,y+8,230,house.Homestead ? "Bake oatcake" : "Build · 2 boards",true,
+                still && (house.Homestead ? ready && town.Snacks<town.SnackLimit : boards>=Town.GardenBoards),16) &&
+                (house.Homestead ? town.BakeFromGarden(house) : town.StartHomestead(house)))
+            {
+                if(!Save()) Notice("Could not save your garden");
+            }
+        }
+
+        void CabinHud(float x,float y,Site house,bool still,bool bed)
+        {
+            Card(x,y,364,61);
+            if(selectedFurniture>=0)
+            {
+                if(Button(x+8,y+8,218,bed ? "Sleep" : "Open chest",true,still && town.GuidingHero,16)) UseFurniture();
+                if(Button(x+232,y+8,124,"Done")) selectedFurniture=-1;
+                return;
+            }
+            if(gardenPage && town.AtCabin(house) && house.CabinFurnished)
+            {
+                HomesteadHud(x,y,house,still);
+                return;
+            }
+            if(Button(x+244,y+8,112,"Outside",size:17)) { Back(); return; }
+            if(!town.AtCabin(house)) return;
+            if(house.CabinFurnished && Button(x+127,y+8,111,"Garden",house.GardenReady(town.Day),still,16))
+            {
+                gardenPage=true;
+                return;
+            }
+            int logs=town.Workers[town.Player].Count(Good.Log);
+            if(Button(x+8,y+8,house.CabinFurnished ? 113 : 230,house.CabinFurnished ? "Board · 1 log" : "Furnish · 2 logs",true,
+                still && logs>=(house.CabinFurnished ? 1 : Town.FurnishLogs),16))
+            {
+                if(house.CabinFurnished) roomHint=town.PlaneBoard(house) ? "Board packed" : "Make space in your pack";
+                else if(town.DressCabin(house,CabinStyle.Pine))
+                {
+                    world.ShowRoom(town.Workers[town.Player],visit);
+                    roomHint="Pine weave · Rack and workbench";
+                }
+                Save();
+                return;
+            }
+            if(!town.SoloJourney && !house.CabinFurnished) return;
+            Card(x,y-54,364,55);
+            if(town.SoloJourney)
+            {
+                if(Button(x+8,y-48,108,"Porridge",false,still && town.CampGrain>0,15) && town.CookPorridge())
+                { roomHint="Porridge ready"; Save(); }
+                if(Button(x+122,y-48,108,"Grill fish",false,still && town.PersonalFish>0,15) && town.CookFish())
+                { roomHint="Fish grilled"; Save(); }
+            }
+            bool pine=house.Cabin==CabinStyle.Pine;
+            if(house.CabinFurnished && Button(x+236,y-48,120,pine ? "Fjord weave" : "Pine weave",false,still,15) &&
+                town.DressCabin(house,pine ? CabinStyle.Fjord : CabinStyle.Pine))
+            {
+                world.ShowRoom(town.Workers[town.Player],visit);
+                roomHint=pine ? "Fjord weave" : "Pine weave";
+                Save();
+            }
+        }
+
         void RoomHud()
         {
             if(!villageRoom && !confirmSleep && placing==Furnishing.None) WalkControls();
@@ -391,7 +466,7 @@ namespace Hills
             if(villageRoom) ActionIcon(x+8,15,42,MarkArt.Home);
             else Portrait(town.Controlled,x+5,10,52);
             Picture(new Rect(x+199,14,46,46),world.SkyClock());
-            string title=visit.Merchant ? "Trading post" : visit.Ruin!=null ? "Lost cabin" : RoomName(house);
+            string title=house.PersonalHome ? "Runa’s cabin" : visit.Merchant ? "Trading post" : visit.Ruin!=null ? "Lost cabin" : RoomName(house);
             if(house.Levels>1) title+=$" · {visit.Level+1}/{house.Levels}";
             Label(x+57,10,141,28,title,house.Kind is Kind.School or Kind.Longhouse or Kind.LoftHouse ? 16 : 18,true,Gold);
             Label(x+57,36,141,23,$"{town.Hour:00}:{town.Minute:00} · "+(paused ? "Paused" : $"Day {town.Day} · {speed}×"),14);
@@ -408,6 +483,11 @@ namespace Hills
             bool bed=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Bed;
             bool shared=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Store;
             float y=H-72;
+            if(house.PersonalHome && !confirmSleep)
+            {
+                CabinHud(x,y,house,still,bed);
+                return;
+            }
             if(villageRoom) { VillageRoomHud(x,y,canFurnish,bed); return; }
             if(visit.Merchant)
             {

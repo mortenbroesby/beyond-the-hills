@@ -543,6 +543,8 @@ namespace Hills
             }
         }
 
+        readonly Mesh[] kitchenGardens=new Mesh[2];
+
         void Buildings(bool reduced)
         {
             IndexTilledGround();
@@ -573,6 +575,8 @@ namespace Hills
                     key|=1<<5;
                     VisibleMotors++;
                 }
+                if(site.PersonalHome) key|=1<<17;
+                if(site.Homestead) key|=site.GardenReady(town.Day) ? 1<<14 : 1<<13;
                 if(site.Furnished) key|=1<<18;
                 bool crates=i==0 && !town.SoloJourney && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
@@ -592,7 +596,14 @@ namespace Hills
                 else { houses.Add(null); assembly.Add(default); fields.Add(null); stages.Add(default); cranks.Add(0); }
                 changes=true;
                 stages[i]=appearance;
-                houses[i]=town.SoloJourney ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing);
+                houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome);
+                if(site.Homestead)
+                {
+                    bool ripe=site.GardenReady(town.Day);
+                    ref var garden=ref kitchenGardens[ripe ? 1 : 0];
+                    if(!garden) garden=Keep(new BuildingModel().KitchenGarden(ripe));
+                    Draw("Kitchen garden",garden,solidSurface,houses[i]);
+                }
                 BeginAssembly(i,site);
                 cranks[i]=0;
                 Outfit(houses[i],site);

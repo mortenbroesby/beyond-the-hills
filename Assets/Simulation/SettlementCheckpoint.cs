@@ -43,7 +43,7 @@ namespace Hills
                 t.Priority < 0 || (!t.SeekingHome && t.Priority>=t.Sites.Count)) return false;
             if(!t.ValidHelp() || !t.ValidReel() || !t.ValidOpening() || (t.SoloJourney && overview) || !Enum.IsDefined(typeof(Difficulty),t.Mode) ||
                 (t.Mode==Difficulty.Hard && t.PackedSupper) ||
-                (!t.HallReady && ((!t.SeekingHome && t.Sites.Count!=1) || t.Bridges.Count!=0 || t.BridgeBuilder!=null)) ||
+                (!t.HallReady && ((!t.SeekingHome && t.Sites.Count!=1 && !(t.InvitationSent && t.Sites.Count==2 && t.Sites[1].PersonalHome)) || t.Bridges.Count!=0 || t.BridgeBuilder!=null)) ||
                 (!t.OpenMeadow && t.Mode==Difficulty.Easy && (!t.HallReady || !t.Bridges.Contains(t.CrossingZ)))) return false;
             return true;
         }
@@ -79,7 +79,7 @@ namespace Hills
                 if(s==null || (uint)s.Facing>3 || (s.Kind==Kind.Hall && s.Facing!=0 && !t.InvitationSent) || !RoomVisit.Valid(s) ||
                     !t.YardInBounds(s.X,s.Z,s.Kind,s.Facing) ||
                     !t.LevelYard(s.X,s.Z,s.Kind,s.Facing) || s.Beds==null || s.Stores?.Length!=ProductionCatalog.GoodSlots || !Enum.IsDefined(typeof(Kind),s.Kind)) return false;
-            if(!t.ValidSiteNumbers()) return false;
+            if(!t.ValidCabin() || !t.ValidSiteNumbers()) return false;
             if(t.LanternCount()>(t.CabinSearched ? 1 : 0)) return false;
             if(t.FreeHammers<0) return false;
             for(int i=0;i<t.Sites.Count;i++)
@@ -145,7 +145,7 @@ namespace Hills
         {
             if((t.OldWorks&~Restoration.All)!=0 || t.OldWorks!=Restoration.None &&
                 (!t.FoundedVillage || !t.SquareOpen || !t.HallReady)) return false;
-            return t.ValidSquare() && t.ValidLanternDay() && t.ValidInnGuests() && t.ValidFriendships() &&
+            return t.ValidSmith() && t.ValidSquare() && t.ValidLanternDay() && t.ValidInnGuests() && t.ValidFriendships() &&
                 t.ValidHomes() && t.ValidCrops() && t.ValidFields() && t.ValidBreadRoutes() &&
                 t.ValidBuilders() && t.ValidRoomOrders() && t.ValidDismantling() && t.ValidSalvage() &&
                 t.ValidHauling() && t.ValidForaging() && t.ValidGardenWork() && t.ValidEconomy() &&

@@ -95,7 +95,7 @@ namespace Hills
                     town.Cave.WardenWaiting ? "Red stones lead to the warden" :
                     $"Chest awaits · {town.Cave.Prize} coins";
                 Label(left,y+154,306,30,danger,17,true,Gold);
-                Label(left,y+181,306,30,town.GuidingHero ? "Wooden spear · Ore and treasure" :
+                Label(left,y+181,306,30,town.GuidingHero ? EquipmentName(Kit.Spear,town.SpearTier)+" · Ore and treasure" :
                     "Guide Runa to explore",15);
                 if(near && town.GuidingHero)
                 {
