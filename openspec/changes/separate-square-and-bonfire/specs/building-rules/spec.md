@@ -1,0 +1,23 @@
+## ADDED Requirements
+
+### Requirement: Civic clearance
+A square SHALL preserve one clear tile to buildings and farmland except for the founding hall centred behind the square.
+
+#### Scenario: Approach the gate
+- **WHEN** a square touches the hall
+- **THEN** only the centred extension beyond its front gate is valid in each bearing
+
+#### Scenario: Keep a freestanding square
+- **WHEN** a farm, yard or square would close the gap in either placement order
+- **THEN** the plan fails without spending materials and a spaced site remains possible
+
+### Requirement: Community bonfire
+The village SHALL support a separately placed entertainment bonfire.
+
+#### Scenario: Build independently
+- **WHEN** the player chooses a bonfire in Village construction and confirms a valid preview
+- **THEN** one spare plank creates a seated fire circle independent of the rounded civic square
+
+#### Scenario: Evening in River Meadow
+- **WHEN** residents have a shared free evening with time before supper
+- **THEN** neighbours can meet at the separate fire while the square retains civil functions and the two locations survive same-build restore
