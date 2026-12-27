@@ -34,9 +34,20 @@ def integer(value, low, high):
 
 def cases(config):
     required = {*AXES, "opening", "days", "mayor"}
-    require(isinstance(config, dict) and required <= config.keys() <= required | {"orders", "bread", "recipes"},
-            "expected opening, maps, difficulties, seeds, days, mayor and optional orders, bread, recipes")
-    require(config["opening"] in ("village", "runa"), "opening must be village or runa")
+    require(isinstance(config, dict) and required <= config.keys() <= required | {"activity", "orders", "bread", "recipes"},
+            "expected opening, maps, difficulties, seeds, days, mayor and optional activity, orders, bread, recipes")
+    opening = config["opening"]
+    require(opening in ("village", "runa", "fixtureVillage", "fixtureRuna"), "unknown opening")
+    activity = config.get("activity", "idle" if opening == "runa" else "watch")
+    if opening.startswith("fixture"):
+        require("activity" not in config, "historical fixtures have fixed controls")
+    else:
+        require(config["maps"] == ["Meadow"] and isinstance(config["difficulties"], list)
+                and all(d in ("Easy", "Normal") for d in config["difficulties"]), "expected Meadow Easy or Normal")
+        require(activity in ("watch", "idle", "busy", "walk"), "unknown activity")
+        if opening == "runa":
+            require(activity != "watch" and not config["mayor"] and not config.get("orders") and "bread" not in config,
+                    "solo starts require personal control without village orders or stock")
     for axis in AXES:
         items = config[axis]
         require(isinstance(items, list) and 1 <= len(items) <= 1000, f"invalid {axis}")
@@ -59,7 +70,7 @@ def cases(config):
         last = order["day"]
     size = len(config["maps"]) * len(config["difficulties"]) * len(config["seeds"])
     require(size * days <= 10000, "batch exceeds 10,000 village days")
-    return [dict(opening=config["opening"], map=m, difficulty=d, seed=s, days=days, mayor=config["mayor"],
+    return [dict(opening=opening, activity=activity, map=m, difficulty=d, seed=s, days=days, mayor=config["mayor"],
                  bread=config.get("bread"), orders=orders)
             for m, d, s in itertools.product(*(config[a] for a in AXES))]
 
@@ -152,13 +163,14 @@ def totals(rows):
                 bakedBeforeSupper=sum(r["beforeSupper"]["baked"] for r in rows),
                 shortDaysWithLateBread=sum(r["fed"] < r["diners"] and r["baked"] > r["beforeSupper"]["baked"]
                                           for r in rows),
-                idleSamples=jobs["Idle"], workerSamples=sum(jobs.values()),
+                helpSamples=sum(r["helpSamples"] for r in rows), idleSamples=jobs["Idle"], workerSamples=sum(jobs.values()),
                 ovenTicks=dict(ovens))
 
 
 def metrics(runs):
     rows = [row for run in runs for row in run]
-    return dict(**totals(rows), finalResidents=sum(run[-1]["dawn"]["villagers"] for run in runs),
+    return dict(**totals(rows), finalBeds=sum(run[-1]["dawn"]["beds"] for run in runs),
+                finalResidents=sum(run[-1]["dawn"]["villagers"] for run in runs),
                 winter=totals([r for r in rows if r["season"] == "Winter"]))
 
 
@@ -170,13 +182,14 @@ def summary(report):
         details.append(dict(map=m, difficulty=d, seed=seed, firstShortDay=first, **metrics([rows])))
     combined = metrics(runs.values())
     return dict(source=report["source"], scenario=report["scenario"], cases=len(details),
-                fullyFed=sum(r["missed"] == 0 for r in details),
+                fullyFed=sum(r["diners"] > 0 and r["missed"] == 0 for r in details),
                 noDepartures=sum(r["departures"] == 0 for r in details),
                 totals=combined, runs=details)
 
 
 def compare(before, after):
     left, right = index(before), index(after)
+    require(before["scenario"]["opening"] == after["scenario"]["opening"], "different openings")
     require(left.keys() == right.keys() and before["scenario"]["days"] == after["scenario"]["days"],
             "comparison requires identical maps, difficulties, seeds and duration")
 
