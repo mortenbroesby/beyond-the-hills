@@ -17,3 +17,6 @@ The full Mac player proof passed at 390 × 844 and 1280 × 720. After correcting
 - [x] 8. Reduce the hut exterior and compare the same view before and after, including basket pickup in portrait and landscape.
 
 Mac player `forager` passed before and after at 390×844 and 844×390. Compare the waiting basket [before](../../../captures/Work/HutBefore.png) and [after](../../../captures/Work/HutAfter.png) at the same camera and clock. The portrait `building-taps` scenario passed. Physical phone acceptance remains open.
+
+- [ ] 9. Reserve painted orders, preserve automatic bushes, plant on arrival and test range, growth, storage and recovery.
+- [ ] 10. Add the hut brush and circle, verify both orientations and update guidance.
