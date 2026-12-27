@@ -75,6 +75,7 @@ namespace Hills
         Matrix4x4[] BindSkin()
         {
             var inverse=new Matrix4x4[(int)Bone.Count];
+            for(int i=0;i<inverse.Length;i++) inverse[i]=Matrix4x4.identity;
             for(int side=0;side<2;side++)
             {
                 int leg=(int)Bone.LThigh+side*6,arm=leg+3;
@@ -94,10 +95,61 @@ namespace Hills
             return inverse;
         }
 
+        readonly Transform[] bones;
+
+        Transform[] BindWalker(SkinnedMeshRenderer skin,Blend[] blends)
+        {
+            var body=skin.transform;
+            var bones=new Transform[joints.Length];
+            for(int i=0;i<bones.Length;i++)
+            {
+                bones[i]=new GameObject(((Bone)i).ToString()).transform;
+                bones[i].SetParent(body,false);
+            }
+            var weights=new BoneWeight[blends.Length];
+            for(int i=0;i<weights.Length;i++)
+            {
+                var b=blends[i];
+                bool swap=b.Weight>.5f;
+                weights[i]=new BoneWeight {
+                    boneIndex0=swap ? b.Other : b.Bone, weight0=swap ? b.Weight : 1-b.Weight,
+                    boneIndex1=swap ? b.Bone : b.Other, weight1=swap ? 1-b.Weight : b.Weight
+                };
+            }
+            Skin.bindposes=BindSkin();
+            Skin.boneWeights=weights;
+            Skin.RecalculateNormals();
+            skin.bones=bones;
+            skin.rootBone=body;
+            skin.sharedMesh=Skin;
+            skin.quality=SkinQuality.Bone2;
+            // Cover raised arms, forward reaches and boots through a full stride.
+            skin.localBounds=new Bounds(Vector3.up*.55f,Vector3.one*2);
+            skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            skin.receiveShadows=false;
+            return bones;
+        }
+
+        void MoveBones()
+        {
+            for(int i=0;i<bones.Length;i++)
+            {
+                var joint=joints[i];
+                bones[i].SetLocalPositionAndRotation((Vector3)joint.GetColumn(3)*stature,
+                    Quaternion.LookRotation(joint.GetColumn(2),joint.GetColumn(1)));
+                bones[i].localScale=joint.lossyScale*stature;
+            }
+        }
+
         void PoseSkin(Matrix4x4 torso,Quaternion gaze)
         {
             var neck=Vector3.up*(4.62f*SculptScale);
             joints[Head]=Matrix4x4.TRS(torso.MultiplyPoint3x4(neck),gaze,headScale)*Matrix4x4.Translate(-neck);
+            if(bones!=null)
+            {
+                MoveBones();
+                return;
+            }
             for(int i=(int)Bone.LThigh;i<joints.Length;i++) joints[i]*=bind[i];
             for(int i=0;i<blends.Length;i++)
             {
@@ -107,6 +159,9 @@ namespace Hills
                 if(blend.Weight>0) p=Vector3.LerpUnclamped(p,joints[blend.Other].MultiplyPoint3x4(point),blend.Weight);
                 posed[i]=p*stature;
             }
+            Skin.vertices=posed;
+            Skin.RecalculateNormals();
+            Skin.RecalculateBounds();
         }
     }
 }

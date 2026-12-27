@@ -78,20 +78,9 @@ namespace Hills
             }
         }
 
-        internal bool SampleResidents;
-        internal double ResidentMilliseconds;
         internal int PoseRequests;
+        partial void BeginResidentSample() => PoseRequests=0;
         partial void CountResidentPose() => PoseRequests++;
-        double residentStart;
-        partial void BeginResidentSample()
-        {
-            PoseRequests=0;
-            if(SampleResidents) residentStart=Time.realtimeSinceStartupAsDouble;
-        }
-        partial void EndResidentSample()
-        {
-            if(SampleResidents) ResidentMilliseconds=(Time.realtimeSinceStartupAsDouble-residentStart)*1000;
-        }
     }
 
     public sealed partial class ValleyGame
@@ -118,32 +107,15 @@ namespace Hills
             return ProofAction.Hold;
         }
 
-        ProofAction CheckResidentCost(int step)
+        Mesh PosedMesh(Transform part)
         {
-            int frameInView=(step-1)%65;
-            if(step<=130 && frameInView==0)
-            {
-                StartValley(null,Town.CrowdedValley());
-                world.Size=zoom=step==1 ? 12 : 2;
-                world.SampleResidents=true;
-            }
-            if(step<=130)
-            {
-                Advance(.05f);
-                if(frameInView>=5)
-                    Debug.Log($"VALLEY animation zoom={zoom} ms={world.ResidentMilliseconds:F4} poses={world.PoseRequests}");
-                if(step==130 && world.PoseRequests>=town.Workers.Count)
-                    throw new InvalidOperationException("Close view still poses the entire village");
-                if(frameInView==64) Shot(step==65 ? "Village" : "Close");
-            }
-            else if(step==131)
-            {
-                world.Turn(1);
-                world.Size=zoom=12;
-                Advance(.05f);
-                Shot("Return");
-            }
-            return ProofAction.Hold;
+            if(!part.TryGetComponent<SkinnedMeshRenderer>(out var skin))
+                return part.GetComponent<MeshFilter>().sharedMesh;
+            var baked=new Mesh {name=skin.sharedMesh.name};
+            Destroy(baked); // Available until end of frame.
+            skin.BakeMesh(baked);
+            baked.RecalculateBounds();
+            return baked;
         }
 
         // All designs at the same scale and light.
