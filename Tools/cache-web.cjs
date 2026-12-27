@@ -60,17 +60,14 @@ async function checkMusic(base,policy){
         const r=b.getBoundingClientRect()
         return r.width>=44 && r.height>=44 && r.top>=0 && r.top<24 && r.right<=innerWidth && r.right>innerWidth-24
       }))
-      assert(await page.evaluate(async()=>{
-        const logo=document.querySelector('output img[alt="Beyond the Hills"]')
-        if(!logo) return false
-        await logo.decode()
-        const r=logo.getBoundingClientRect()
+      assert.equal(await page.locator('output img, output .wordmark').count(),0)
+      assert.equal(await page.locator('output').getAttribute('aria-label'),'Beyond the Hills')
+      assert(await page.evaluate(()=>{
         const music=document.querySelector('#music').getBoundingClientRect()
         const progress=document.querySelector('.track').getBoundingClientRect()
         const version=document.querySelector('.version').getBoundingClientRect()
-        return r.width>120 && r.top>0 && r.bottom<innerHeight*.32 && r.right<music.left &&
-          progress.top>r.bottom && version.bottom<=innerHeight && version.top>=progress.bottom
-      }),'Lantern title, music and progress need separate space at '+width)
+        return progress.top>music.bottom && version.bottom<=innerHeight && version.top>=progress.bottom
+      }),'Music, progress and version need separate space at '+width)
       if(process.env.MUSIC_CAPTURES) await page.screenshot({path:process.env.MUSIC_CAPTURES+'/'+width+'.png'})
     }
     await control.click()
@@ -88,7 +85,7 @@ async function checkMusic(base,policy){
     await page.evaluate(()=>document.querySelector('canvas').valleyFadeMusic(0))
     assert(await page.locator('audio').evaluate(a=>a.paused))
     await page.reload({waitUntil:'domcontentloaded'})
-    await page.locator('output strong').click()
+    await page.locator('output').click()
     await page.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
     assert.equal(await page.evaluate(()=>document.querySelector('canvas').valleyTakeMusic(null)),0)
     assert(await page.locator('audio').evaluate(a=>a.paused))

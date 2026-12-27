@@ -63,6 +63,7 @@ namespace Hills
 
         void OnDestroy()
         {
+            if(lanternGlass) Destroy(lanternGlass);
             if(!dialogSettings) return;
             Destroy(dialogSettings.themeStyleSheet);
             Destroy(dialogSettings);
@@ -187,12 +188,7 @@ namespace Hills
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+(settings && !playing ? 18 : 70)));
             dialogSettings.scale=unit;
-            if(!playing)
-            {
-                var view=new Image { image=TitlePainting, scaleMode=ScaleMode.ScaleAndCrop };
-                view.StretchToParentSize();
-                dialogRoot.Add(view);
-            }
+            if(!playing) PaintOpening(new Rect(0,0,Screen.width/unit,Screen.height/unit),dialogRoot);
             Part(dialogRoot,"shade").StretchToParentSize();
             var body=Part(dialogRoot,"dialog");
             if(settings) body.AddToClassList("satin");

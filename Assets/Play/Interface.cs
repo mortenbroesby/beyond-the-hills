@@ -203,7 +203,7 @@ namespace Hills
         {
             if(!playing)
             {
-                Picture(fullScreen,TitlePainting,ScaleMode.ScaleAndCrop);
+                PaintOpening(fullScreen);
                 // A menu action can replace the panel. Compose its new surface on the fresh pass.
                 if(panel==Panel.Title) { Landing(); return; }
             }
