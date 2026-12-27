@@ -17,3 +17,8 @@ The workflow SHALL require the reviewed package pair to resolve in the interacti
 - **WHEN** both clean imports succeed and the verified package files ship in the project
 - **THEN** the launcher uses those files without an injected local dependency and still targets only its own isolated project
 - **AND** the temporary probe is removed and neither player exposes a Pipeline command server
+
+#### Scenario: Separate Hub and CLI credentials
+- **WHEN** Hub is authenticated and the standalone CLI sign-in is unavailable
+- **THEN** the launcher starts the installed Editor through the Mac wrapper and verifies the isolated target with Unity CLI status before issuing scene commands
+- **AND** a failed readiness check stops the launcher before it offers any project for use
