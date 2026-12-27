@@ -51,3 +51,23 @@
     -unity-background-image-tint-color: #739cbe;
 }
 .satin .on .knob { -unity-background-image-tint-color: white; }
+
+/* Muted steel edge for optional actions. Keep the same plate and hit area. */
+.satin .face.tertiary { -unity-background-image-tint-color: #93afc9; }
+.satin .face.tertiary:hover { -unity-background-image-tint-color: #b6cfe2; }
+.satin .face.tertiary:active { -unity-background-image-tint-color: #7394ae; }
+
+/* Two equal strokes share a centre above the plate's bottom shadow. */
+.satin .cross { width: 22px; height: 22px; }
+.satin .cross .stroke {
+    position: absolute;
+    top: 9px;
+    left: 0;
+    width: 22px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: #fff8e7;
+    rotate: 45deg;
+}
+.satin .cross .reverse { rotate: -45deg; }
+.satin .close:hover .stroke, .satin .close:focus .stroke { background-color: #ffe3a2; }
