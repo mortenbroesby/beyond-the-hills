@@ -33,3 +33,9 @@ Start the mayor with four planting cells in a founding village. Expand as timber
 ## Planting silhouettes
 
 The owner requested species silhouettes and a clearer planting palette. The Timberborn [toolbar](https://timberborn.wiki.gg/wiki/Tool_group) and [planting example](https://game8.co/articles/reviews/timberborn-review) separate species selection, tool information and planned trees on the land. Use original valley meshes to draw species silhouettes. Put names, selected growth and yield within the phone dock, reachable without hover. Keep the forecast available from the cutting plan and avoid covering the painting area. Show pale miniature mature crowns on empty planned cells. Keep real trees visible when changing their successors. No paid assets or persistent world markers.
+
+## Produce without felling
+
+Offer apple trees in the lodge palette. Ordinary automatic cuts skip apple trees. A deliberate cut mark enables timber harvest. Keep a pine or oak under protection for resin or acorns. The working forester visits mature designated producers, collects at most once per day per tree, and physically returns the harvest to the hall. Pick apples and acorns outside winter. Tap resin year round. Save the last harvest day and returning load. Prevent a second harvest from an interrupted or restored trip. Do not spend a seed when gathering. Keep automated timber renewal separate.
+
+Pool apples and prepared acorns with berry baskets as foraged food for supper. Store at most a small working stock of resin and use one at the start of an ordered charcoal firing to shorten the burn. No new market currency. Explain both uses from the lodge and show resin inventory.
