@@ -101,6 +101,8 @@ The following place and clothing notes describe the starting point for review.
 
 ## People
 
+Compare [the carried equipment](captures/Flint/Equipment.png) at one scale, reading across each row. The flint pick and quarry pick come first, followed by the axe and hammer, hoe and sickle, then the fishing rod and spear. Follow the [proportion rule](AGENTS.md#tool-and-weapon-proportions) and check [the pick in motion](captures/Flint/Swing.mp4).
+
 The owner wants [natural adult proportions](art/references/3d/resident-and-screens.png). Judge the whole silhouette before the face. Compare the [eight residents at the same scale](captures/VillageCast.jpg) with the door and the load they carry. Keep the skull near one seventh of standing height, with a visible neck, tapered waist, relaxed sleeves and long working strides.
 
 ### Marta in motion

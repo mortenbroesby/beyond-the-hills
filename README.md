@@ -40,8 +40,10 @@ Choose **Play** and a difficulty in River Meadow. **Continue** restores either p
 
 **Start as Runa** lets you explore indefinitely or choose your own hall location right away. Runa [runs outdoors](captures/Stride/Swing.mp4) by default. Push the stick fully, use WASD or the arrows, or tap or click a destination. For a careful walk, ease off the stick or hold **Shift** with the movement keys. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
-Runa starts alone with an axe, one log and three grain. Open **Actions** to found a village, camp or gather supplies.
+Runa starts alone with an axe, a flint pick, one log and three grain. Open **Actions** to found a village, camp or gather supplies.
 
+- Tap a [veined boulder](captures/Flint/Inspect.png) and choose **Break boulder**. Runa uses her flint pick automatically. Three [pick swings](captures/Flint/Swing.mp4) put two stone in her pack. Steer away to stop without breaking the rock. When travelling alone, **Actions → Gather → Break boulder** sends her to a nearby known rock. Look farther afield when the local supply runs out.
+- In a village, guide Runa to a boulder. Take the stone to the hall, open **Pack**, select the stone and choose **Give stack**. The flint pick stays with Runa outside the pack. Underground mining still requires a crafted pickaxe.
 - Tap a [tree](captures/HybridFjord/Resources/390x844Timber.png) or a known bank when Runa is free. **Walk here** moves without working. **Cut tree** gathers timber from the marked tree. **Fish nearby** uses the nearest known fishing bank within reach. Tap your camp to return or use it.
 - **Actions → Camp → Campfire → Light fire** spends a log on a temporary stop. **Actions → Gather → Fish** takes Runa to a known bank. Choose **Walk to camp → Cook** to grill the catch or make porridge. Eat a portion or bring grilled fish to **Signe** at the trading post. **Sleep** takes you to the next waking morning. **Pack up** leaves no claim. Use **Actions → Gather → Cut fir** to walk to a mature fir and replace your log.
 - **Actions → Camp → Shelter** uses a log to make a portable home. Cancel during construction to keep the log. You can cook, rest and move the shelter. Neither a camp nor a letter is required to settle.

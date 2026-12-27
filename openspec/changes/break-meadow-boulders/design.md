@@ -1,6 +1,6 @@
 ## Context
 
-Decisions 18 and 27 separate personal tools from village supplies and require explicit consent for harvest.
+Decisions 16, 20 and 27 separate personal tools from village supplies and require explicit consent for harvest.
 
 ## Goals / Non-Goals
 

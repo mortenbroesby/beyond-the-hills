@@ -482,6 +482,8 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 
 ### 27 · How do I know what is happening without opening a panel?
 
+**Surface stone amendment · 27 December 2026.** The owner wants Runa to recover after spending the last stone. Give her a permanent flint pick and let her [break boulders](README.md#find-a-home-in-river-meadow) by hand. Inspection and walking leave the rock intact. A completed job pays into the personal pack under decision 16. The forged mining tool under decision 20 keeps its underground role. Try three candidate rocks per 20 by 20 cells and two stone per rock. These quantities are open to tuning.
+
 **World drawers amendment · 26 December 2026.** The owner wants each button to explain its place. Keep single jobs on the [first page of Tools](captures/HybridFjord/Drawers/Tools.png) and the sickle for recurring work. Group occasional controls one level down. [More](captures/HybridFjord/Drawers/More.png) keeps research and the mayor within one step. See [the drawer design](openspec/changes/group-resident-tools/design.md).
 
 **Outdoor steering amendment · 26 December 2026.** Under decisions 08 and 27, the owner requested a 10% faster personal run. Release the stick to stop while keeping Runa framed. Leave deliberate panning and careful walking available. The energy trial has since removed the bar. See the [steering and energy trial](openspec/changes/tighten-runa-steering/tasks.md).
