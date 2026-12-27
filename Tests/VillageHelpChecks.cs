@@ -68,11 +68,13 @@ static class VillageHelpChecks
         for(int i=0;i<2400 && !t.Sites.Exists(s=>s.Kind==Kind.Farm);i++) t.Tick(1);
         var planned=t.Sites.Find(s=>s.Kind==Kind.Farm);
         Check(planned!=null && !planned.Complete && planned.Field.Length>=6 && t.ValidFields(),"order farmland with a barn");
+        VillageScenarioChecks.CheckFarmSpace(t);
         var first=planned.Field[0];
         Check(!t.CanRoad(first.X,first.Z) && !t.CanPlace(Kind.Cottage,first.X,first.Z),"reserve the field immediately");
         t=BreadRouteChecks.Copy(t);
         Check(t.ValidFields(),"recover a field before its barn opens");
         t.Tick(240*14);
+        VillageScenarioChecks.CheckFarmSpace(t);
         Check(t.Sites.Exists(s=>s.Kind==Kind.Farm && s.Complete && Array.Exists(s.Field,p=>p.Tilled)) &&
             t.Sites.Exists(s=>s.Kind==Kind.Forager && s.Patches.Count>=6) && t.Berries>0,"mayor provides worked fields and fruit");
         Check(t.BedGoal==32 && t.Villagers>12 && t.Beds>=t.Villagers && t.SquareOpen &&

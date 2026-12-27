@@ -177,7 +177,6 @@ namespace Hills
             if(w.Task==Work.Till && farm.Policy!=Planting.Finish)
             {
                 farm.Field[w.Field].Tilled=true;
-                farm.FieldRevision++;
             }
             else if(w.Task==Work.Sow && bed==0 && GrainSeeds>0 && farm.Policy!=Planting.Finish)
             {

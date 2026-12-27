@@ -9,6 +9,22 @@ static class VillageScenarioChecks
         if(!ok) throw new Exception("Scenario: "+detail);
     }
 
+    public static void CheckFarmSpace(Town t)
+    {
+        const int gap=Town.Subdivisions;
+        foreach(var farm in t.Sites.Where(s=>s.Kind==Kind.Farm))
+        foreach(var other in t.Sites.Where(s=>s!=farm))
+        {
+            Check(other.Kind!=Kind.Farm || farm.Field.All(p=>other.Field.All(q=>
+                Math.Abs(p.X-q.X)>1 || Math.Abs(p.Z-q.Z)>1)),"keep neighbouring farm plots distinct");
+            var yard=Town.Yard(other.X,other.Z,other.Kind,other.Facing);
+            var border=new GridFootprint(yard.GX-gap,yard.GZ-gap,yard.Width+2*gap,yard.Height+2*gap);
+            Check(!border.Overlaps(Town.Yard(farm.X,farm.Z,farm.Kind,farm.Facing)) &&
+                farm.Field.All(p=>!border.Overlaps(Town.StepArea(p.X,p.Z))),
+                $"farm {farm.X},{farm.Z} needs room beside {other.Kind} {other.X},{other.Z}");
+        }
+    }
+
     public static void Run()
     {
         var small=Town.EstablishedVillage();
@@ -46,6 +62,7 @@ static class VillageScenarioChecks
 
     static void CheckHarvest(Town t)
     {
+        CheckFarmSpace(t);
         Check(t.ValidFields() && t.ValidForaging(),"valid starting land orders");
         foreach(var farm in t.Sites.Where(s=>s.Kind==Kind.Farm))
         {

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Hills
@@ -37,107 +36,17 @@ namespace Hills
             return mesh;
         }
 
-        Mesh rail,gatePost,stake;
-
-        void Fence(Transform house,Site farm)
-        {
-            if(!rail) rail=Keep(new BuildingModel().FieldRail(false));
-            if(!gatePost) gatePost=Keep(new BuildingModel().FieldRail(true));
-            // Leave an opening on the exposed edge nearest the gate, never into a wall.
-            var body=Town.Body(farm.X,farm.Z,farm.Facing,Kind.Farm);
-            var edges=new System.Collections.Generic.List<(int x,int z,int dx,int dz)>();
-            var soil=new HashSet<(int x,int z)>();
-            foreach(var p in farm.Field) if(p.Tilled) soil.Add((p.X,p.Z));
-            var pending=new Queue<(int x,int z)>();
-            var visited=new HashSet<(int x,int z)>();
-            int gate=-1,best=int.MaxValue;
-            void Edge(int x,int z,int dx,int dz)
-            {
-                int nx=x+dz,nz=z-dx;
-                if(soil.Contains((nx,nz)))
-                {
-                    if(visited.Add((nx,nz))) pending.Enqueue((nx,nz));
-                    return;
-                }
-                int distance=Mathf.Abs(nx-farm.GateX)+Mathf.Abs(nz-farm.GateZ);
-                if(distance<best && !body.Overlaps(Town.StepArea(nx,nz)))
-                {
-                    best=distance;
-                    gate=edges.Count;
-                }
-                edges.Add((x,z,dx,dz));
-            }
-            // Disconnected patches each need an entrance.
-            foreach(var square in soil)
-            {
-                if(!visited.Add(square)) continue;
-                edges.Clear();
-                gate=-1;
-                best=int.MaxValue;
-                pending.Enqueue(square);
-                while(pending.Count>0)
-                {
-                    var (x,z)=pending.Dequeue();
-                    Edge(x,z,1,0); Edge(x,z,-1,0);
-                    Edge(x,z,0,1); Edge(x,z,0,-1);
-                }
-                DrawEdges();
-            }
-            void DrawEdges()
-            {
-                for(int i=0;i<edges.Count;i++)
-                {
-                    var (x,z,dx,dz)=edges[i];
-                    Vector3 End(int sign)
-                    {
-                        int nx=x+sign*dx,nz=z+sign*dz;
-                        // Meet the next panel at the same inset corner, including inside bends.
-                        float reach=!soil.Contains((nx,nz)) ? .45f :
-                            soil.Contains((nx+dz,nz-dx)) ? .55f : .5f;
-                        return Ground(x+dz*.45f+sign*dx*reach,z-dx*.45f+sign*dz*reach);
-                    }
-                    var a=End(-1);
-                    var b=End(1);
-                    var part=Draw("Rail",i==gate ? gatePost : rail,solidSurface,house).transform;
-                    part.position=(a+b)*.5f;
-                    part.localScale=new Vector3((b-a).magnitude,1,1);
-                    var forward=Vector3.Cross(b-a,Vector3.up);
-                    part.rotation=Quaternion.LookRotation(forward,Vector3.Cross(forward,b-a));
-#if VALLEY_PROOF
-                    foreach(var vertex in (i==gate ? gatePost : rail).vertices)
-                    {
-                        var v=part.TransformPoint(vertex);
-                        if(!soil.Contains((Mathf.RoundToInt(v.x),Mathf.RoundToInt(-v.z))) ||
-                            i==gate && vertex.x>-.4f) throw new System.Exception("Field rail clearance");
-                    }
-#endif
-                }
-            }
-        }
+        Mesh stake;
 
         sealed class FieldView
         {
             public readonly (Transform root,int stage)[] Rows;
-            public Transform Rails;
-            public int Revision;
             public FieldView(int length) => Rows=new (Transform,int)[length];
         }
 
-        // A growing crop changes just its own row. Rails change only when new ground opens.
+        // A growing crop changes just its own row.
         void FieldRows(Transform house,Site site,FieldView view)
         {
-            if(!view.Rails || view.Revision!=site.FieldRevision)
-            {
-                if(view.Rails)
-                {
-                    view.Rails.gameObject.SetActive(false);
-                    Destroy(view.Rails.gameObject);
-                }
-                view.Revision=site.FieldRevision;
-                view.Rails=Root("Perimeter",site.X,site.Z);
-                view.Rails.SetParent(house,true);
-                Fence(view.Rails,site);
-            }
             for(int i=0;i<site.Beds.Length;i++)
             {
                 int stage=FieldStage(site,i);

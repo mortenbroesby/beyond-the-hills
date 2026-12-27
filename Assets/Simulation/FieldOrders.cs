@@ -17,7 +17,6 @@ namespace Hills
         public CropSquare[] Field=Array.Empty<CropSquare>();
         public int FieldCrew=2,NextBed,SowDelay;
         public bool MayorField;
-        [NonSerialized] public int FieldRevision;
         public Planting Policy;
         public bool IsBarley(int i) => Field[i].Barley;
         public bool Extended => Field.Length>0;
@@ -125,7 +124,6 @@ namespace Hills
             Array.Resize(ref farm.Beds,farm.Field.Length);
             farm.NextBed=old;
             farm.MayorField=false;
-            farm.FieldRevision++;
             MapRevision++;
             return true;
         }
@@ -138,7 +136,6 @@ namespace Hills
             farm.Beds=Array.Empty<int>();
             farm.Field=Array.Empty<CropSquare>();
             farm.NextBed=farm.SowDelay=0;
-            farm.FieldRevision++;
             MapRevision++;
             return true;
         }
