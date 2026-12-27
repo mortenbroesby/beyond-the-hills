@@ -61,12 +61,12 @@ namespace Hills
                 : "Winter crops grow at half speed.",16,true,Cream);
             if(Button(x+12,y+146,width-24,"Start with a village",true,h:50))
             {
-                StartValley(null,Town.NewVillage(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
+                StartValley(null,Town.InhabitedVillage(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
                 Open(Panel.Planner);
                 Save();
                 return;
             }
-            Label(x+6,y+196,width-12,32,"A hall and two villagers await",16,true,Cream);
+            Label(x+6,y+196,width-12,32,"Six villagers, two cottages and a hall",16,true,Cream);
             if(Button(x+12,y+233,width-24,"Start as Runa",h:50))
             {
                 StartValley(null,Town.NewJourney(UnityEngine.Random.Range(0,int.MaxValue),difficulty));

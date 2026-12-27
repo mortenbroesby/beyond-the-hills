@@ -27,7 +27,7 @@ Use [winter.json](winter.json) unchanged for the baseline. Copy it and add `"rec
 
 | Field | Meaning |
 | --- | --- |
-| `opening` | `village` starts with Marta and Erik at 09:00. `runa` starts alone at 09:00 with mayor off and no stock overrides or orders. Both use Meadow Easy or Normal. Historical eight-resident experiments use `fixtureVillage` (09:00) or `fixtureRuna` (03:00). |
+| `opening` | `village` starts with six neighbours, two occupied cottages, a hall, a square and a kitchen garden at 09:00. `runa` starts alone at 09:00 with mayor off and no stock overrides or orders. Both use Meadow Easy or Normal. Historical eight-resident experiments use `fixtureVillage` (09:00) or `fixtureRuna` (03:00). |
 | `activity` | Public starts only. `watch` releases Runa (village default), `idle` keeps control (solo default), `busy` holds the occupied flag, `walk` alternates horizontal steering every ten seconds. These are controlled inputs. Movement can be blocked. `helpSamples` counts ten-second observations of assistance. |
 | `maps` | List drawn from Meadow, Pine, Crown and Inlet. |
 | `difficulties` | List drawn from Easy, Normal and Hard. |

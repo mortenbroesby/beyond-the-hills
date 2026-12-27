@@ -1,0 +1,11 @@
+## Why
+The owner approved twelve connected improvements for the first hour. A hall and two residents give manual builders little context, while automatic planning can remove the player's reason to intervene. Give each starting role a different invitation into the same living valley.
+
+## What Changes
+Start the Village route with six housed residents and working village systems. Establish a restoration district, offer a first project, show construction in stages and welcome visiting families. Preserve Runa's independent journey. The [delivery ledger](tasks.md) also tracks the approved personal and social milestones. Extend specifications before implementing later milestones.
+
+## Impact
+Decisions 01, 08, 11, 12, 18, 19, 27 and 30. Starting layout, settlement simulation, planner, public start, player proof and guidance. Retain the established art, checkpoint policy and explicit consent. No manual deployment.
+
+## Opening scene
+Give ordinary builders an unfinished home. Put a damaged handcart by the weathered hall and a fire beside the square benches. The scene uses existing models, construction and time of day.

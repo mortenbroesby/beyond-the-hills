@@ -2366,7 +2366,7 @@ namespace Hills
                 "saw-feed" => (0,66),
                 "trout" => (0,400),
                 "worker-motion" => (0,720),
-                "quick-village" => (0,5),
+                "quick-village" => (0,11),
                 "place-hall" => (0,11),
                 "meadow" => (0,20),
                 "mayor" => (0,17),

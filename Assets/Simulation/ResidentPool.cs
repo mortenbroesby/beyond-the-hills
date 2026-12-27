@@ -47,9 +47,9 @@ namespace Hills
             return t;
         }
 
-        Site TrialWorkshop(Kind kind,int x,int z)
+        Site FinishedSite(Kind kind,int x,int z)
         {
-            if(!Place(kind,x,z)) throw new InvalidOperationException("Missing trial workshop "+kind);
+            if(!Place(kind,x,z)) throw new InvalidOperationException("Cannot place starting site "+kind);
             var site=Sites[Sites.Count-1];
             site.Complete=true;
             site.Furnish();
@@ -85,14 +85,14 @@ namespace Hills
             t.SquareX=-5;
             t.SquareZ=-2;
             t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=10 && Math.Abs(Parent(p.GZ))<=11);
-            t.TrialWorkshop(Kind.Woodcutter,-5,5);
-            t.TrialWorkshop(Kind.Sawmill,-5,-6);
-            t.TrialWorkshop(Kind.Farm,-5,0);
-            t.TrialWorkshop(Kind.Quarry,0,-4);
-            t.TrialWorkshop(Kind.Windmill,2,3);
-            t.TrialWorkshop(Kind.Bakery,-2,5);
+            t.FinishedSite(Kind.Woodcutter,-5,5);
+            t.FinishedSite(Kind.Sawmill,-5,-6);
+            t.FinishedSite(Kind.Farm,-5,0);
+            t.FinishedSite(Kind.Quarry,0,-4);
+            t.FinishedSite(Kind.Windmill,2,3);
+            t.FinishedSite(Kind.Bakery,-2,5);
             foreach(var (x,z) in new[]{(1,6),(-4,9),(-4,-9),(-8,-9),(-8,9),(-8,-5),(-8,-1),(-8,6),(0,9),(-8,3)})
-                t.TrialWorkshop(familyHomes-- > 0 ? Kind.FamilyCottage : Kind.Cottage,x,z);
+                t.FinishedSite(familyHomes-- > 0 ? Kind.FamilyCottage : Kind.Cottage,x,z);
             t.FillHomes();
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
             t.SpaceWorkers(true);
@@ -132,9 +132,9 @@ namespace Hills
             var t=TrialHomes(12);
             foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
                 t.StudyProgress[(int)topic]=t.StudyCost(topic);
-            t.TrialWorkshop(Kind.Carpenter,-5,5);
-            t.TrialWorkshop(Kind.Sawmill,-9,-5).Suspended=true;
-            t.TrialWorkshop(Kind.Woodcutter,-10,0).Suspended=true;
+            t.FinishedSite(Kind.Carpenter,-5,5);
+            t.FinishedSite(Kind.Sawmill,-9,-5).Suspended=true;
+            t.FinishedSite(Kind.Woodcutter,-10,0).Suspended=true;
             t.DayTick=1200;
             t.SetStock(Good.Plank,1);
             t.SetStock(Good.Bread,20);
@@ -150,11 +150,11 @@ namespace Hills
             t.PackedSupper=false;
             t.Day=5;
             t.DayTick=1200;
-            t.TrialWorkshop(Kind.Bakery,-5,5);
-            t.TrialWorkshop(Kind.Windmill,2,5).Suspended=true;
-            var quarry=t.TrialWorkshop(Kind.Quarry,-10,5);
-            t.TrialWorkshop(Kind.Sawmill,-9,-5);
-            t.TrialWorkshop(Kind.Woodcutter,-10,0);
+            t.FinishedSite(Kind.Bakery,-5,5);
+            t.FinishedSite(Kind.Windmill,2,5).Suspended=true;
+            var quarry=t.FinishedSite(Kind.Quarry,-10,5);
+            t.FinishedSite(Kind.Sawmill,-9,-5);
+            t.FinishedSite(Kind.Woodcutter,-10,0);
             t.Prioritize(t.Sites.IndexOf(quarry));
             t.SetHaulers(needsFlour ? 1 : t.HaulerLimit);
             t.SetStock(Good.Grain,4);
@@ -173,10 +173,10 @@ namespace Hills
             t.PackedSupper=false;
             t.Day=6;
             t.DayTick=600;
-            t.TrialWorkshop(Kind.School,-5,5);
-            t.TrialWorkshop(Kind.Quarry,2,5);
-            t.TrialWorkshop(Kind.Sawmill,-9,-5);
-            t.TrialWorkshop(Kind.Woodcutter,-10,0).Stores[(int)Good.Log]=10;
+            t.FinishedSite(Kind.School,-5,5);
+            t.FinishedSite(Kind.Quarry,2,5);
+            t.FinishedSite(Kind.Sawmill,-9,-5);
+            t.FinishedSite(Kind.Woodcutter,-10,0).Stores[(int)Good.Log]=10;
             foreach(var topic in new[]{Study.Practice,Study.Handcarts})
                 t.StudyProgress[(int)topic]=t.StudyCost(topic);
             t.SetStock(Good.Plank,8);
@@ -200,8 +200,8 @@ namespace Hills
             t.CraftDay=6;
             t.FootingDay=7;
             t.FrameDay=15;
-            t.TrialWorkshop(Kind.School,-5,5);
-            t.TrialWorkshop(Kind.Quarry,2,5).StockTarget=4;
+            t.FinishedSite(Kind.School,-5,5);
+            t.FinishedSite(Kind.Quarry,2,5).StockTarget=4;
             t.SetStock(Good.Plank,20);
             t.SetStock(Good.Stone,6);
             t.SetStock(Good.Bread,16);
@@ -220,7 +220,7 @@ namespace Hills
             t.SetHaulers(0);
             t.SetStock(Good.Log,0);
             t.SetStock(Good.Bread,16);
-            var rack=t.TrialWorkshop(Kind.Woodcutter,-5,5);
+            var rack=t.FinishedSite(Kind.Woodcutter,-5,5);
             rack.Forester=false;
             rack.Stores[(int)Good.Log]=8;
             t.OpenDay();
