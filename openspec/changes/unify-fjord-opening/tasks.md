@@ -34,3 +34,4 @@ Checked the night loader in Chrome with Unity held back and the morning menu in 
 - [ ] 6.1 Cover the empty night sky, accessible name and staged day reveal in browser and player checks.
 - [ ] 6.2 Retire night lettering and time the first menu without replaying on return.
 - [ ] 6.3 Check the opening across sizes and record results and limits.
+- [ ] 6.4 Check a local, softly varying lantern light and steady reduced-motion alternative at phone and desktop sizes.

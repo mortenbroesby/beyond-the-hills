@@ -10,3 +10,5 @@ Use one transparent ivory wordmark with a brass lantern. Illuminate only the lan
 ## Daylight only · supersedes the shared night lettering
 
 Keep the night sky clear. Retain the title download for Unity and the accessible page name. Use the existing unscaled opening clock after the web splash. Hold the painting for 1 second, fade the illustration and its shadow over 0.8 seconds, hold for 1.2 seconds and fade the choices over 0.6 seconds. Only the logo fade differs from the accepted second preview. Keep the speaker and version visible. Avoid changing opacity on reusable paint slots that can become other controls. Return and Reduce motion skip all stages. Check the actual opening and update browser scripts that assume earlier controls.
+
+The lantern light shares the logo fade. Modulate only the glass and a small warm halo at the illustration’s own scale. Leave the brass frame, lettering and hanging position fixed. Reduce motion uses steady illumination.

@@ -11,6 +11,13 @@ The loader and title SHALL share orientation-specific Nordic countryside art wit
 - **THEN** the wide valley changes from night to day and the loader retains its progress and clear sky while the menu shows the controls and version below the illustrated title
 
 ### Requirement: One traveller across orientations
+The opening SHALL preserve the portrait traveller’s appearance across both orientations and times of day.
+
+#### Scenario: Rotate and finish loading
+- **WHEN** a player views the bridge in portrait or landscape
+- **THEN** the same red braid, pale shirt, brown pack, blue trousers and boots identify the traveller who carries a lantern only at night
+
+### Requirement: The lantern lettering
 The opening SHALL show the illustrated game name only on the daylight menu.
 
 #### Scenario: Light gives way to morning
@@ -25,3 +32,7 @@ The opening SHALL show the illustrated game name only on the daylight menu.
 #### Scenario: Skip the introduction
 - **WHEN** the player returns to the title or uses Reduce motion
 - **THEN** the logo and choices appear immediately
+
+#### Scenario: Light behind the lantern glass
+- **WHEN** the illustrated title appears in daylight
+- **THEN** a warm light flickers in the lantern without moving the lettering or traveller and remains steady with Reduce motion
