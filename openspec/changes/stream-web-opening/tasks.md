@@ -3,6 +3,7 @@
 - [x] 1.2 Implement responsive early actions and Unity-owned entry.
 - [x] 1.3 Split large artwork and include it on both packaging routes.
 - [x] 1.4 Validate exported game size, views, recovery, controls and remaining risks.
+- [ ] 1.5 Verify direct replacement and cancellation of a queued role and difficulty.
 
 ## Verification
 

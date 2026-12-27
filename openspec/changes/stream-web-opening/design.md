@@ -5,3 +5,5 @@ Use the original compressed artwork as independently downloadable content. Gener
 
 ## Alternatives
 Addressables supports groups and dependency downloads, but our images have no serialized dependencies and already exist as web-ready files. Prefer browser caching and Unity image decoding for these. Arbitrarily slicing the giant data archive only improved retry, retained the full download and added custom loader interception. Prefer real asset boundaries. Avoid waiting on preload events, which hung in two browser probes.
+
+Unity retains the requested role and difficulty only until the replacement dialog closes. Show both choices before accepting the replacement.

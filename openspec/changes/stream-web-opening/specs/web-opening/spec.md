@@ -10,6 +10,10 @@ The web game SHALL accept reversible input during download and respect existing 
 - **WHEN** a visitor requests a new start before save validity is known
 - **THEN** Unity protects the existing checkpoint and requires its normal replacement confirmation
 
+#### Scenario: Confirming a queued start
+- **WHEN** a player confirms replacement
+- **THEN** the selected role and difficulty apply once and cancelling instead discards both
+
 #### Scenario: Interrupted loading
 - **WHEN** the download stalls or fails
 - **THEN** the player can retry without losing a checkpoint or entering an automatic reload loop
