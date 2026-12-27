@@ -162,7 +162,7 @@ namespace Hills
             if(Map!=Valley.Meadow || Mode is not (Difficulty.Easy or Difficulty.Normal) || Workers.Count!=1 || !GuidingHero ||
                 Villagers!=0 || Steward!=-1 || Priority!=0 || HaulPriority!=0 || HallReady || PackedSupper ||
                 Workers[0].Task is not (Work.Manual or Work.Fishing) || Workers[0].SiteIndex!=-1 || Independent ||
-                Tool!=PlotKind.Walk && !(Tool==PlotKind.Fell && HasTarget && PackHarvest) ||
+                Tool!=PlotKind.Walk && !((Tool is PlotKind.Fell or PlotKind.Break) && HasTarget && PackHarvest) ||
                 Tutorial!=Lesson.Off || Depth!=0 || Cave.Active) return false;
             if(!ValidFoundingWork() || !ValidFavour() || !ValidSupplies() || !TemporaryFire && (FireX!=0 || FireZ!=0)) return false;
             if(!HasStop) return true;

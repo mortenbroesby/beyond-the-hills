@@ -112,7 +112,7 @@ namespace Hills
             }
 
             internal void Pose(float cycle,float weight,Matrix4x4 torso,Matrix4x4[] joints,
-                bool loaded,float strike,float tend,float lift,float height,float run)
+                bool loaded,float strike,float tend,float lift,float height,float run,bool rod)
             {
                 var frames=pattern.Frames;
                 int steps=frames.Length-1;
@@ -124,6 +124,7 @@ namespace Hills
                 for(int j=0;j<4;j++)
                     arms[j]=joints[(j<2 ? (int)Bone.LArm : (int)Bone.RArm)+j%2]*pattern.Bind[j];
                 float reach=loaded ? 1 : Max(strike,tend);
+                var gripPoint=joints[(int)Bone.RHand].MultiplyPoint3x4(Vector3.zero);
                 // Keep the sampled shoulder swing. Flex each forearm about its
                 // moving elbow, folding a little further on the forward swing.
                 if(run>0 && !loaded)
@@ -169,6 +170,15 @@ namespace Hills
                         int j=arm<0 ? 0 : 2;
                         var target=Vector3.Lerp(arms[j].MultiplyPoint3x4(idle[i]),
                             arms[j+1].MultiplyPoint3x4(idle[i]),InverseLerp(.28f,.4f,Abs(arm)));
+                        // The sampled mesh ends in extended fingers. Curl them back
+                        // around the grip, leaving the wrist and forearm untouched.
+                        if((rod || !loaded && lift>0) && arm>.615f)
+                        {
+                            float curl=InverseLerp(.615f,.81f,arm);
+                            var knuckle=Vector3.ClampMagnitude(target-gripPoint,.028f);
+                            var closed=gripPoint+knuckle*(1-.65f*curl)+Vector3.left*(curl*.019f);
+                            target=Vector3.Lerp(target,closed,(rod ? 1 : lift)*SmoothStep(0,1,curl*3));
+                        }
                         p=Vector3.Lerp(p,target,action*InverseLerp(.08f,.18f,Abs(arm)));
                     }
                     posed[i]=p*height;

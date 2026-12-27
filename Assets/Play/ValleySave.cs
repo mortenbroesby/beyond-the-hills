@@ -37,7 +37,7 @@ namespace Hills
                     t.LastDiners<0 || t.LastDiners>t.Capacity || t.LastSupper<0 || t.LastSupper>t.LastDiners ||
                     t.PlanningRound<0 || t.DepartureDay<0 || t.DepartureDay>t.Day ||
                     t.ChopTicks<0 || t.ChopTicks>=Town.ChopDuration ||
-                    (t.ChopTicks>0 && (!t.HasTarget || t.Controlled<0 || t.Tool!=PlotKind.Fell)) ||
+                    (t.ChopTicks>0 && (!t.HasTarget || t.Controlled<0 || t.Tool is not (PlotKind.Fell or PlotKind.Break))) ||
                     t.Veins?.Length!=3 || t.Depth<0 || t.Depth>3 || t.Ore<0 || t.Iron<0 || t.CopperIngots<0 ||
                     t.GoldIngots<0 || t.BrassIngots<0 || (t.MiningOre!=Good.None && t.MiningTicks==0) ||
                     t.MiningTicks<0 || (t.Depth==0 && t.MiningTicks!=0) ||
@@ -50,7 +50,7 @@ namespace Hills
                     (t.Mode==Difficulty.Hard && t.PackedSupper) ||
                     (!t.HallReady && ((!t.SeekingHome && t.Sites.Count!=1) || t.Bridges.Count!=0 || t.BridgeBuilder!=null)) ||
                     (!t.OpenMeadow && t.Mode==Difficulty.Easy && (!t.HallReady || !t.Bridges.Contains(t.CrossingZ)))) return null;
-                if(t.Discovered?.Length!=Town.SightWords || !t.Known(0,0) || !t.ValidBridges() || !t.ValidMillGround() || !t.ValidInnGround() || !t.ValidRoads()) return null;
+                if(t.Discovered?.Length!=Town.SightWords || !t.Known(0,0) || !t.ValidBoulders() || !t.ValidBridges() || !t.ValidMillGround() || !t.ValidInnGround() || !t.ValidRoads()) return null;
                 for(int i=1;i<=3;i++)
                     if(t.Veins[i-1]<0 || t.Veins[i-1]>6*i) return null;
                 if(t.Depth>0 || t.HeadingUnderground)

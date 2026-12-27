@@ -263,10 +263,10 @@ namespace Hills
 
         internal Mesh AshSpear()
         {
-            Log(Vector3.back*.39f,Vector3.forward*.96f,.03f,Pine,Heart);
-            Log(Vector3.forward*.78f,Vector3.forward*.94f,.044f,Tar,Ochre);
-            Log(Vector3.forward*.82f,Vector3.forward*.9f,.047f,Red,Red);
-            Nodule(Vector3.forward*1.039f,new Vector3(.061f,.039f,.176f),Heart);
+            Log(Vector3.back*.39f,Vector3.forward*.96f,.011f,Pine,Heart);
+            Log(Vector3.forward*.78f,Vector3.forward*.94f,.016f,Tar,Ochre);
+            Log(Vector3.forward*.82f,Vector3.forward*.9f,.018f,Red,Red);
+            ToolHead(Heart,(.93f,0,0,0),(.95f,0,.017f,.017f),(1.04f,0,.022f,.012f),(1.21f,0,0,0));
             return Join("Sharpened ash spear");
         }
 

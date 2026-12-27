@@ -519,6 +519,7 @@ namespace Hills
             if(panel==Panel.Room && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
             bool arriving=town.SettlersComing;
+            int broken=town.BrokenBoulders.Count;
             BeginTickSample();
             var changes=seconds>0 ? town.Tick(seconds,input.Drive.x,input.Drive.y) : default;
             EndTickSample();
@@ -528,6 +529,8 @@ namespace Hills
                 return;
             }
             PresentChanges(changes,input);
+            if(town.BrokenBoulders.Count>broken)
+                Notice($"+{Town.BoulderYield} stone · {town.Workers[town.Player].Count(Good.Stone)} in pack");
             AdvanceSession(seconds);
             // Preserve the bakery unlock's priority over a save notice.
             if(changes.RecipeUnlocked) Notice("Four loaves delivered! Biscuits unlocked at the bakery.");
@@ -939,7 +942,7 @@ namespace Hills
                 if(town.SettlersComing || town.BuildingStop || trailPage!=TrailPage.Walk) return;
                 if(placingHall) { PreviewHall(cell); return; }
                 if(target.HasValue) PreviewCamp(cell);
-                else if(!InspectBuilding(point) && !OfferResource(cell)) Notice(town.MoveTo(cell.x,cell.y));
+                else if(!InspectBuilding(point) && !OfferResource(world.BoulderCell(point,cell))) Notice(town.MoveTo(cell.x,cell.y));
                 return;
             }
             if(tool==Tool.Inspect && (!Personal || WalkingMode))
@@ -1013,7 +1016,7 @@ namespace Hills
                         if(!s.Complete && Town.Body(s.X,s.Z,s.Facing,s.Kind).Contains(Town.Fine(at.x),Town.Fine(at.y)))
                         { SelectSite(i,false); return; }
                     }
-                    if(!OfferResource(cell)) Notice(town.MoveTo(cell.x,cell.y));
+                    if(!OfferResource(world.BoulderCell(point,cell))) Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));
                 return;

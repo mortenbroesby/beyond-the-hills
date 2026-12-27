@@ -36,7 +36,7 @@ namespace Hills
 
         void HandWork()
         {
-            if(Tool==PlotKind.Fell && !HasTarget)
+            if((Tool is PlotKind.Fell or PlotKind.Break) && !HasTarget)
             {
                 Tool=PlotKind.Walk;
                 PackHarvest=false;

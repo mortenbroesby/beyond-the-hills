@@ -1092,6 +1092,96 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckBoulders(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            void Frame()
+            {
+                framingResident=false;
+                world.Focus(town.ChopTicks>0 ? -3.2f : -3,town.ChopTicks>0 ? 1.8f : 2);
+                world.Size=zoom=town.ChopTicks>0 ? Mathf.Max(1.05f,.75f/Aspect) : Mathf.Max(2,1.15f/Aspect);
+                world.Refresh(0,town.ChopTicks==0);
+            }
+            void Tap()
+            {
+                Pick(world.View.WorldToScreenPoint(world.Ground(-3,2)+Vector3.up*.29f));
+                if(town.HasTarget || resourceCell!=new Vector2Int(-3,2)) throw new Exception("Inspect boulder");
+            }
+            if(step>=6 && step<=41)
+            {
+                Advance(1f/60);
+                Frame();
+                Shot($"Swing{step-6:00}");
+                return ProofAction.Hold;
+            }
+            if(step>41) step-=36;
+            switch(step)
+            {
+                case 3:
+                    GuestAction("Actions");
+                    GuestAction("Gather");
+                    Shot("Gather");
+                    break;
+                case 4:
+                    GuestAction("Back");
+                    GuestAction("Back");
+                    Frame();
+                    Tap();
+                    RefreshScreen();
+                    Shot("Inspect");
+                    break;
+                case 5:
+                    GuestAction("Cancel");
+                    if(town.HasTarget || !town.BoulderAt(-3,2)) throw new Exception("Cancel boulder");
+                    Tap();
+                    GuestAction("Break boulder");
+                    for(int i=0;i<500 && town.ChopTicks<12;i++) Advance(.05f);
+                    if(town.ChopTicks!=12 || !Save()) throw new Exception("Save flint work");
+                    Frame();
+                    world.Refresh(0,true);
+                    Shot("Steady");
+                    break;
+                case 6:
+                    StartValley(saved);
+                    if(town.ChopTicks!=12) throw new Exception("Lost strikes");
+                    Advance(1.25f);
+                    if(town.BoulderAt(-3,2) || town.Workers[0].Count(Good.Stone)!=2)
+                        throw new Exception("Expected two stone");
+                    Frame();
+                    Shot("Packed");
+                    break;
+                case 7:
+                    if(!Save()) throw new Exception("Spent rock checkpoint");
+                    StartValley(saved);
+                    if(town.BoulderAt(-3,2) || town.Workers[0].Count(Good.Stone)!=2)
+                        throw new Exception("Rock returned");
+                    GuestAction("Actions");
+                    GuestAction("Gather");
+                    GuestAction("Break boulder");
+                    break;
+                case 8:
+                    Advance(20);
+                    if(town.Workers[0].Count(Good.Stone)!=4) throw new Exception("Find further stone");
+                    break;
+                case 9:
+                    chosenValley=Valley.Meadow;
+                    BeginRunaProof(false);
+                    Frame();
+                    Tap();
+                    RefreshScreen();
+                    Shot("VillageRock");
+                    break;
+                case 10:
+                    GuestAction("Break boulder");
+                    Advance(10);
+                    if(town.Workers[town.Player].Count(Good.Stone)!=2 || !Save())
+                        throw new Exception("Village stone");
+                    world.CheckEquipment(folder);
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckBuildingTaps(int step)
         {
             if(step<=2) return CheckMeadow(step);

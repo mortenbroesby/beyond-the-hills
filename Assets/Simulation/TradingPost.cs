@@ -6,6 +6,7 @@ namespace Hills
     {
         public const int AstridFace=8, HeroFace=9;
         public bool Adventurer => Face==HeroFace;
+        public bool HasFlintPick => Adventurer;
 
         internal void StandBy()
         {

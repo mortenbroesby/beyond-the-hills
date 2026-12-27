@@ -7,6 +7,67 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
+        // Compare inventory silhouettes in profile at one orthographic scale.
+        internal void CheckEquipment(string folder)
+        {
+            var rig=new ResidentRig(Worker.HeroFace,"Runa");
+            var spear=new BuildingModel().AshSpear();
+            var root=new GameObject("Equipment study");
+            var body=Draw("Runa",rig.Skin,figureKnit,root.transform);
+            var held=Draw("Tool",axe,figureWood,root.transform);
+            var camera=root.AddComponent<Camera>();
+            var target=new RenderTexture(720,520,24) {antiAliasing=4};
+            var pixels=new Texture2D(720,520,TextureFormat.RGB24,false);
+            var active=RenderTexture.active;
+            try
+            {
+                camera.enabled=false;
+                camera.orthographic=true;
+                camera.orthographicSize=.83f;
+                camera.targetTexture=target;
+                camera.cullingMask=1<<30;
+                camera.clearFlags=CameraClearFlags.SolidColor;
+                camera.backgroundColor=new Color(.91f,.875f,.78f);
+                body.gameObject.layer=held.gameObject.layer=30;
+                body.transform.localPosition=new Vector3(-.72f,-.57f,3);
+                body.transform.localRotation=Quaternion.Euler(0,97,0);
+                rig.Pose(0,0,Good.None,0);
+                float height=rig.Skin.bounds.size.y;
+                void Show(Mesh mesh,float min,float max)
+                {
+                    bool fishing=mesh==rod;
+                    rig.Pose(0,0,fishing ? Good.Log : Good.None,fishing ? 0 : .56f,0,fishing ? 0 : 1,
+                        hold:fishing ? ResidentRig.Hold.Rod : ResidentRig.Hold.Ordinary);
+                    var size=mesh.bounds.size;
+                    float ratio=Mathf.Max(size.y,size.z)/height;
+                    Debug.Log($"VALLEY scale {mesh.name} {ratio:F3} height, bounds {size:F3}");
+                    if(ratio<min || ratio>max) throw new Exception("Equipment size "+mesh.name);
+                    held.GetComponent<MeshFilter>().sharedMesh=mesh;
+                    held.transform.localPosition=body.transform.TransformPoint(fishing ? rig.Grip : rig.ToolGrip);
+                    held.transform.localRotation=body.transform.rotation*(fishing || mesh==spear ?
+                        Quaternion.identity : Quaternion.Euler(34,0,0));
+                    camera.Render();
+                    RenderTexture.active=target;
+                    pixels.ReadPixels(new Rect(0,0,720,520),0,0);
+                    File.WriteAllBytes(Path.Combine(folder,mesh.name+".png"),pixels.EncodeToPNG());
+                }
+                Show(flintPick,.25f,.37f);
+                Show(pickaxe,.37f,.55f);
+                Show(axe,.35f,.55f);
+                Show(hammer,.18f,.31f);
+                Show(hoe,.45f,.72f);
+                Show(sickle,.2f,.34f);
+                Show(rod,1,1.6f);
+                Show(spear,1.3f,1.9f);
+            }
+            finally
+            {
+                RenderTexture.active=active;
+                camera.targetTexture=null;
+                Destroy(target); Destroy(pixels); Destroy(root); Destroy(rig.Skin); Destroy(spear);
+            }
+        }
+
         internal bool SampleResidents;
         internal double ResidentMilliseconds;
         internal int PoseRequests;

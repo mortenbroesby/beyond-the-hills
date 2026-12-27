@@ -6,18 +6,19 @@ namespace Hills
         public const int ChopDuration = 3 * StrikeTicks;
         public int ChopTicks;
 
-        // Only count work at a valid tree. StepControl owns the tree and cargo.
+        // Count only uninterrupted strikes at the target.
         public bool ChopReady(Worker w)
         {
-            int strikes = w.Gear == Gear.Axe ? (w.IronTool ? 1 : 2) : 3;
-            int rhythm = w.WorkTicks(Gear.Axe,StrikeTicks);
+            bool stone=Tool==PlotKind.Break;
+            int strikes = !stone && w.Gear == Gear.Axe ? (w.IronTool ? 1 : 2) : 3;
+            int rhythm = stone ? StrikeTicks : w.WorkTicks(Gear.Axe,StrikeTicks);
             if(SlowWork && DayTick%2!=0) return false;
             if (++ChopTicks >= strikes * rhythm)
             {
                 ChopTicks = 0;
                 return true;
             }
-            w.Status = "Chopping · " + (1 + (ChopTicks - 1) / rhythm) + " / " + strikes;
+            w.Status = (stone ? "Breaking · " : "Chopping · ") + (1 + (ChopTicks - 1) / rhythm) + " / " + strikes;
             return false;
         }
     }

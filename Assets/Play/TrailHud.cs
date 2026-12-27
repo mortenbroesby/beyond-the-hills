@@ -49,7 +49,7 @@ namespace Hills
         {
             float x=W-380;
             bool root=trailPage==TrailPage.Actions;
-            float height=root ? 332 : 266;
+            float height=root || trailPage==TrailPage.Gather ? 332 : 266;
             float y=H-height-8;
             HudPanel(x,y,370,height);
             bool ready=town.CanArrangePack;
@@ -81,7 +81,7 @@ namespace Hills
                 if(Row(0,"Found village","Choose your village hall site",hall,ready)) { ChooseHall(); return; }
                 if(Row(1,"Camp",!town.HasStop ? "Light a fire or build a shelter" :
                     town.AtFire ? "Cook or sleep here" : "Return to your fire",7)) trailPage=TrailPage.Camp;
-                if(Row(2,"Gather","Catch fish or cut timber",12)) trailPage=TrailPage.Gather;
+                if(Row(2,"Gather","Fish, timber and stone",12)) trailPage=TrailPage.Gather;
                 if(Button(x+130,H-71,230,"Find Runa",size:16,h:50))
                 {
                     CloseTrail();
@@ -99,6 +99,12 @@ namespace Hills
                 {
                     CloseTrail();
                     Notice(town.ChopNearestFir());
+                }
+                var runa=town.Workers[town.Player];
+                if(Row(2,"Break boulder",$"Flint pick · +{Town.BoulderYield} stone · Carrying {runa.Count(Good.Stone)}",15,ready))
+                {
+                    CloseTrail();
+                    Notice(town.BreakNearbyBoulder());
                 }
             }
             else if(!town.HasStop)
@@ -137,7 +143,8 @@ namespace Hills
 
         bool OfferResource(Vector2Int cell)
         {
-            if(!town.OpenMeadow || !town.GuidingHero || !WalkingMode || paused ||
+            bool rock=town.BoulderAt(cell.x,cell.y);
+            if((!town.OpenMeadow && !rock) || !town.GuidingHero || !WalkingMode || paused ||
                 !town.CanArrangePack || !town.Known(cell.x,cell.y)) return false;
             if(town.HasStop && cell.x==town.StopX && cell.y==town.StopZ)
             {
@@ -148,12 +155,12 @@ namespace Hills
             foreach(var tree in town.Trees)
                 if(Town.Parent(tree.GX)==cell.x && Town.Parent(tree.GZ)==cell.y)
                 { selectedTree=tree; break; }
-            if(selectedTree==null && !town.FishingSpot(cell.x,cell.y)) return false;
+            if(!rock && selectedTree==null && !town.FishingSpot(cell.x,cell.y)) return false;
             choosingWork=false;
             neighbourPage=-1;
             resourceCell=cell;
             world.ShowSpot(Town.Fine(cell.x),Town.Fine(cell.y),
-                selectedTree==null ? PlotKind.Gather : PlotKind.Fell,selectedTree==null || selectedTree.Ripe);
+                rock ? PlotKind.Break : selectedTree==null ? PlotKind.Gather : PlotKind.Fell,selectedTree==null || selectedTree.Ripe);
             return true;
         }
 
@@ -161,22 +168,25 @@ namespace Hills
         {
             if(resourceCell is not Vector2Int cell) return false;
             var tree=selectedTree;
+            bool rock=town.BoulderAt(cell.x,cell.y);
             if(!town.CanArrangePack || !town.GuidingHero || !WalkingMode || paused ||
-                (tree!=null ? !town.Trees.Contains(tree) : !town.FishingSpot(cell.x,cell.y)))
+                (tree!=null ? !town.Trees.Contains(tree) : !rock && !town.FishingSpot(cell.x,cell.y)))
             { ClearWorldChoice(); return false; }
             float x=W-248,y=H-(town.SoloJourney ? 172 : 250);
             HudPanel(x,y,238,162);
-            string title=tree==null ? "Riverbank" : tree.Birch ? "Birch" : "Fir";
-            string issue=tree==null ? null :
+            string title=rock ? "Boulder" : tree==null ? "Riverbank" : tree.Birch ? "Birch" : "Fir";
+            string issue=rock ? town.SpotIssue(Town.Fine(cell.x),Town.Fine(cell.y),PlotKind.Break) : tree==null ? null :
                 town.SpotIssue(tree.GX,tree.GZ,PlotKind.Fell) ??
                 (town.Workers[town.Controlled].Room(Good.Log)==0 ? "Pack full" : null);
-            ActionIcon(x+8,y+7,42,tree==null ? MarkArt.Fish : MarkArt.Axe);
+            if(rock) Emblem(x+8,y+7,42,15);
+            else ActionIcon(x+8,y+7,42,tree==null ? MarkArt.Fish : MarkArt.Axe);
             Label(x+50,y+2,182,26,title,18,true,Gold);
-            Label(x+49,y+26,184,26,issue ?? (tree==null ? "Nearest known bank" : "1 log to your pack"),14);
-            if(Button(x+6,y+55,226,tree==null ? "Fish nearby" : "Cut tree",true,issue==null,16,48))
+            Label(x+49,y+26,184,26,issue ?? (rock ? $"Flint pick · +{Town.BoulderYield} stone" : tree==null ? "Nearest known bank" : "1 log to your pack"),14);
+            if(Button(x+6,y+55,226,rock ? "Break boulder" : tree==null ? "Fish nearby" : "Cut tree",true,issue==null,16,48))
             {
                 ClearWorldChoice();
-                if(tree!=null) Notice(town.Tend(tree.GX,tree.GZ,PlotKind.Fell,true));
+                if(rock) Notice(town.Tend(Town.Fine(cell.x),Town.Fine(cell.y),PlotKind.Break));
+                else if(tree!=null) Notice(town.Tend(tree.GX,tree.GZ,PlotKind.Fell,true));
                 else if(!town.FishFromShore()) Notice("Walk closer to a riverbank");
             }
             if(Button(x+6,y+108,122,"Walk here",size:16,h:48))
