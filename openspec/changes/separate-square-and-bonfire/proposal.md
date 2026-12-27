@@ -16,3 +16,7 @@ The square currently shares its paving with a fire and can be squeezed against a
 ## Impact
 
 Simulation, village planner, starting layouts, construction controls, original procedural scenery and player proofs.
+
+## Opening space
+
+Give the first Village view more breathing room and show where the player can expand.

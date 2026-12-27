@@ -4,3 +4,5 @@
 - [ ] 2. Add independent bonfire construction, starter location, evening visits and restore checks.
 - [ ] 3. Show distinct paving, benches, flame and grouped placement controls.
 - [ ] 4. Exercise simulation and packaged views, inspect joystick and whole screens, validate coverage and record limitations.
+
+- [ ] 5. Open the starting view and verify real building choices, cancellation, restore and independent play.

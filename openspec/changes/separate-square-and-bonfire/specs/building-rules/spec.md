@@ -21,3 +21,14 @@ The village SHALL support a separately placed entertainment bonfire.
 #### Scenario: Evening in River Meadow
 - **WHEN** residents have a shared free evening with time before supper
 - **THEN** neighbours can meet at the separate fire while the square retains civil functions and the two locations survive same-build restore
+
+### Requirement: Room to start building
+The opening Village SHALL present buildable land alongside the inhabited core.
+
+#### Scenario: Choose a first project
+- **WHEN** a new village opens and the player selects a cottage or woodcutter
+- **THEN** the overview includes free land and a valid site can be previewed, moved or cancelled before spending anything
+
+#### Scenario: Keep individual journeys
+- **WHEN** Runa starts independently or a saved camera is restored
+- **THEN** the opening village framing does not override that view
