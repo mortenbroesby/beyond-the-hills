@@ -37,6 +37,9 @@ namespace Hills
             // Leave the lit windows in the middle of the painting clear.
             float centre=narrow ? W/2 : Max(166,W*.19f);
             float y=narrow ? H-258 : H*.38f+80;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            y=Min(y,H-276);
+#endif
             bool Entry(float dy,string text,bool primary=false) =>
                 LandingButton(new Rect(centre-108,y+dy-(primary?20:0),216,primary?68:48),text,primary);
             string start=trial switch {
@@ -62,7 +65,15 @@ namespace Hills
             }
             if(Entry(120,"Settings")) Settings();
 #if UNITY_WEBGL
-            float top=y+174;
+#if !UNITY_EDITOR
+            if(Entry(174,!music || needsMusicGesture ? "Enable music" : "Mute music"))
+            {
+                // A gesture can unlock the audio context before Unity handles the click.
+                if(!needsMusicGesture || !music) TogglePreference(MusicKey,ref music);
+                needsMusicGesture=false;
+            }
+#endif
+            float top=y+224;
             string caption=(trial!=Trial.None ? "Resets on exit" : "Saved in this browser")+"   ·   "+VersionLabel;
 #else
             if(Entry(174,"Quit")) ConfirmFrom(Panel.Quit);

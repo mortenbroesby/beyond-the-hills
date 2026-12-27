@@ -9,6 +9,7 @@ namespace Hills
         readonly string[] pieces={"Rowan","Loom","Tide","Embers","Snowmelt","Footbridge"};
         readonly System.Random shuffle=new System.Random();
         int remaining;
+        bool firstPiece=true;
         AudioSource tune, outgoing, dangerTheme;
         float dangerBlend;
         float blend, gain, previousLevel;
@@ -16,11 +17,27 @@ namespace Hills
 
         string NextPiece()
         {
-            if(remaining==0) remaining=pieces.Length;
-            int pick=shuffle.Next(remaining);
-            // At a round boundary the last piece played is still in slot zero.
-            if(remaining==pieces.Length && pick==0 && tune.clip && pieces[0]==tune.clip.name)
-                pick=shuffle.Next(1,remaining);
+            int start=0;
+            if(remaining==0)
+            {
+                remaining=pieces.Length;
+                // Keep the excluded piece in the bag for later in this round.
+                string previous=firstPiece && !proof ? PlayerPrefs.GetString(MusicKey+".opener") :
+                    tune.clip ? tune.clip.name : null;
+                int skip=System.Array.IndexOf(pieces,previous);
+                if(skip>=0)
+                {
+                    (pieces[0],pieces[skip])=(pieces[skip],pieces[0]);
+                    start=1;
+                }
+            }
+            int pick=shuffle.Next(start,remaining);
+            if(firstPiece && !proof)
+            {
+                PlayerPrefs.SetString(MusicKey+".opener",pieces[pick]);
+                PlayerPrefs.Save();
+            }
+            firstPiece=false;
             remaining--;
             (pieces[pick],pieces[remaining])=(pieces[remaining],pieces[pick]);
             return pieces[remaining];
@@ -129,6 +146,11 @@ namespace Hills
             if(!nature && openingBell && openingBell.isPlaying) openingBell.Stop();
 #if UNITY_WEBGL && !UNITY_EDITOR
             if(awaitingOpening) return;
+            if(needsMusicGesture)
+            {
+                if(!village && panel==Panel.Title && enabled) return;
+                needsMusicGesture=false;
+            }
             if(browserTheme)
             {
                 if(!enabled || !village && tune)
