@@ -55,18 +55,11 @@ namespace Hills
             foreach(var d in Dismantling)
             {
                 if(Workers.Exists(w=>Removing(w,d))) continue;
-                var worker=Workers.Find(w=>w.Task==Work.Idle && !HasHut(w)) ??
-                    Workers.Find(w=>w.Task==Work.Idle);
+                var worker=SiteWork.Available(this,Work.Dismantle);
                 if(worker==null) return;
-                worker.Task=Work.Dismantle;
+                SiteWork.StartTrip(worker,Work.Dismantle,d.GateX,d.GateZ,d.Remaining);
                 worker.Status="Walking to dismantle "+d.Kind;
-                worker.BorrowedHammer=worker.Gear!=Gear.Hammer && FreeHammers>0;
-                if(worker.BorrowedHammer) worker.HammerPickup=Worker.PickupDuration;
-                worker.SiteIndex=-1;
-                worker.PickupX=d.GateX;
-                worker.PickupZ=d.GateZ;
-                worker.Timer=d.Remaining;
-                worker.Revision=-1;
+                SiteWork.BorrowHammer(this,worker);
             }
         }
 
