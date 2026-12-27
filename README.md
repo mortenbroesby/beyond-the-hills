@@ -980,7 +980,9 @@ The Mac and Web commands select a versioned [Unity Build Profile](Assets/Setting
 
 All five share the Valley scene and project settings. Both Web commands include the loading artwork and icon. Use the same platform argument for each variant and change the method name to select the profile. See [Mac checks](openspec/changes/try-mac-build-profile/tasks.md) and [Web checks](openspec/changes/adopt-web-build-profiles/tasks.md).
 
-These commands use the Hub-authenticated Editor. If `unity auth status` waits on macOS, check for a login keychain prompt on the Mac. Profile discovery alone does not confirm CLI sign-in.
+The commands below use the Hub-authenticated Editor and the checked-in project settings. Keep Valley first in the profile’s enabled scenes. A numbered build applies `VALLEY_RELEASE` only during export.
+
+For a local Mac proof you can also [build directly with Unity CLI](openspec/changes/simplify-player-packaging/tasks.md). It can prompt for keychain access even in noninteractive mode. Use the Valley commands for releases because the direct build skips release numbering, shader checks and Web artwork.
 
 ```sh
 dotnet run --project Tests -c Release
