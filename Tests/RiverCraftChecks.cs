@@ -279,12 +279,9 @@ static class RiverCraftChecks
         t.Tick(t.DaysToChange*Town.DaySeconds);
         Check(t.ValidHall() && t.RaiseHall() && t.HallStage==2,"Summer frame "+t.HallIssue());
         t.Tick(t.DaysToChange*Town.DaySeconds);
-        Check(!t.RaiseHall() && t.Available(Good.Biscuit)==0,"Opening needs a bakery");
-        t.BakeBiscuits=true;
-        Until(t,()=>t.Available(Good.Biscuit)>=4);
-        t.BakeBiscuits=false;
+        int loaves=t.Available(Good.Bread);
         int before=t.WorkSaving(t.Workers[0]);
-        Check(before>0 && t.RaiseHall() && !t.RaiseHall() && !t.RingBell(),"Open "+t.HallIssue());
+        Check(before>0 && t.RaiseHall() && t.Available(Good.Bread)==loaves && !t.RaiseHall() && !t.RingBell(),"Open "+t.HallIssue());
         t=Copy(t);
         Check(t.ValidHall() && t.WorkSaving(t.Workers[0])==before+5,"Lasting work saving");
         Check(t.TakeControl(t.Adventurer),"Guide Runa");
@@ -294,7 +291,7 @@ static class RiverCraftChecks
         t=Copy(t);
         t.Tick(Town.DaySeconds);
         Check(t.ValidHall() && !t.RingBell() && t.HallBonus==5,"Continue playing");
-        Console.WriteLine($"Passed seasonal hall, bakery, recovery and celebration on {t.Map} day {t.Day}.");
+        Console.WriteLine($"Passed seasonal hall, recovery and celebration on {t.Map} day {t.Day}.");
     }
 
     static void HallTrade(Town t)
@@ -405,7 +402,7 @@ static class RiverCraftChecks
         foreach(var path in new[]{t,local})
         {
             Check(path.HallStage==2 && path.RaiseHall() && !path.RaiseHall() && path.HallBonus==5 &&
-                path.Available(Good.Biscuit)==0 && path.StoredSuppers>=2,"Pay separately after delivery");
+                path.StoredSuppers>=2,"Pay separately after delivery");
         }
         Check(local.Available(Good.Plank)==t.Available(Good.Plank)+2,"Production preserves two planks");
     }

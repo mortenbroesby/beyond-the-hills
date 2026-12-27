@@ -13,11 +13,10 @@ namespace Hills
                 (product==Good.Stone && fitting==Fitting.Gold) ||
                 (product==Good.Flour && studies.Learned(Study.Milling))) s.ReadyCount++;
             if(product==Good.Bread) today.Baked+=s.ReadyCount;
-            if(product==Good.Biscuit) today.Biscuits+=batch.Amount;
             if(product==Good.Plank && millGifts>0) { s.ReadyCount++; millGifts--; }
             if(batch.Input!=Good.None) today.Consume(batch.Input,batch.Amount);
             today.Produce(product,s.ReadyCount);
-            if(product!=Good.Biscuit) s.MadeToday+=s.ReadyCount;
+            s.MadeToday+=s.ReadyCount;
         }
     }
 }

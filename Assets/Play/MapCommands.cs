@@ -10,7 +10,7 @@ namespace Hills
         {
             None, Daily, Role, Guide, Mayor, Appoint, NextResident, Pause, Speed, Settings, Overview, Goods, Build, Road, RotatePlan, People, More,
             Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Bushes, Planting, Land, DoneFields, Sow, FarmCrew, FarmStaff, WorkshopStaff,
-            Biscuits, Knowledge, Batch, FoundHall, Atlas, Workplace, Inside, Enter, Walk, DeliverLog, TakeLog, TakePlank, Close,
+            Knowledge, Batch, FoundHall, Atlas, Workplace, Inside, Enter, Walk, DeliverLog, TakeLog, TakePlank, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
             Farmer, Harvester, AutoFarm, DoneFarm, BuilderSlot, BuilderLimit, AutoBuilder, DoneBuilder,
@@ -122,7 +122,6 @@ namespace Hills
                     break;
                 case MapCommand.FarmStaff: staffingFarm=true; break;
                 case MapCommand.WorkshopStaff: staffingWorkshop=true; break;
-                case MapCommand.Biscuits: if(town.Recipe) town.BakeBiscuits=!town.BakeBiscuits; break;
                 case MapCommand.Knowledge: OpenKnowledge(); break;
                 case MapCommand.Batch:
                     if(s.BatchOrdered) town.CancelBatch(site);

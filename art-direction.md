@@ -204,7 +204,7 @@ Compare the [captures](README.md#captures) with the approved target once selecte
 | District | [Narrower roads through varied meadow](Assets/World/Landscape.cs) | Follow a load past wildflowers and behind a roof. Check that frequent walks leave no second track beside a road at district scale. |
 | Projection | [Orthographic camera](Assets/World/ValleyWorld.cs) looking along (1, −1, 1) | Measure ground axes at three scales. Check picking and placement on a slope. |
 | People | [Eight residents on a shared rig](Assets/World/ResidentRig.cs) | Check clothing, cargo recognition and overlapping figures at the hall. |
-| Interface | [Site actions, goods and production](Assets/Play/Interface.cs) | Check whether a player can spot four loaves at the hall and find the biscuit switch at the bakery. |
+| Interface | [Site actions, goods and production](Assets/Play/Interface.cs) | Check whether a player can recognise the flour input and finished loaves at the bakery. |
 
 ### Building models and remaining illustrations
 
@@ -212,7 +212,7 @@ Maintenance notes for the current build only.
 
 [Stakes, stone sill, timber frame and enclosure](Assets/World/Workshops.cs) share dimensions with the finished building. Check [the cottage sequence](README.md#captures) for a steady entrance and continuous post positions. Only workers and deliveries advance a site.
 
-The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. Its first seven tiles follow the inventory order from logs through biscuits. The saw and hammer identify construction. [The remaining tiles](Assets/World/Details.cs) provide wildflowers, stones, fencing, produce, signage and a handcart. The [Build menu, inspectors and knowledge screen](Assets/World/BuildPortraits.cs) render the finished models. Inspect a placed cottage or sawmill to see its local variant. Locked models are grey. Repeat the test at a small size and at close zoom. Pay particular attention to bright foliage behind workers, texture edges on the goods and the contact between the waterwheel and its pool.
+The [Harvest atlas](Assets/Resources/Harvest.png) has four rows of four images. Its first six tiles follow the inventory order from logs through bread. The saw and hammer identify construction. [The remaining tiles](Assets/World/Details.cs) provide wildflowers, stones, fencing, produce, signage and a handcart. The [Build menu, inspectors and knowledge screen](Assets/World/BuildPortraits.cs) render the finished models. Inspect a placed cottage or sawmill to see its local variant. Locked models are grey. Repeat the test at a small size and at close zoom. Pay particular attention to bright foliage behind workers, texture edges on the goods and the contact between the waterwheel and its pool.
 
 The [riverside sheet](Assets/Resources/Riverside.png) supplies riverbank details. The playable bridge, cottages and mill are solid models.
 

@@ -561,11 +561,10 @@ namespace Hills
             {
                 Deselect();
                 var oven=new Site { Kind=Kind.Bakery,Complete=true,Suspended=true };
-                oven.Stores[(int)Good.Bread]=2;
                 oven.Stores[(int)Good.Flour]=1;
                 OpenRoom(new RoomVisit(oven));
-                world.CheckRoomStock(Good.Bread,Good.Bread,Good.Flour);
-                Shot("RecipeSupplies");
+                world.CheckRoomStock(Good.Flour);
+                Shot("BakeryFlour");
             }
             else
             {
@@ -578,8 +577,8 @@ namespace Hills
                 OpenRoom(new RoomVisit(new Site { Kind=Kind.Farm,Complete=true,Ready=Good.Grain,ReadyCount=1 }));
                 world.CheckRoomStock(Good.Grain);
                 Back();
-                OpenRoom(new RoomVisit(new Site { Kind=Kind.Bakery,Complete=true,Ready=Good.Biscuit,ReadyCount=1 }));
-                world.CheckRoomStock(Good.Biscuit);
+                OpenRoom(new RoomVisit(new Site { Kind=Kind.Bakery,Complete=true,Ready=Good.Bread,ReadyCount=1 }));
+                world.CheckRoomStock(Good.Bread);
                 Back();
                 Debug.Log("VALLEY room supplies passed");
                 return ProofAction.Finish;

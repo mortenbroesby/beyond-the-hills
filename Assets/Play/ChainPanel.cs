@@ -48,7 +48,7 @@ namespace Hills
 
         static string ActivityName(SiteActivity state) => state switch {
             SiteActivity.Flour=>"No flour", SiteActivity.Grain=>"No grain", SiteActivity.Seeds=>"No seeds",
-            SiteActivity.Bread=>"No bread", SiteActivity.Labour=>"No worker", SiteActivity.Delivery=>"Delivery",
+            SiteActivity.Labour=>"No worker", SiteActivity.Delivery=>"Delivery",
             SiteActivity.Collection=>"Travel", SiteActivity.Full=>"Storage full", SiteActivity.Target=>"Target met",
             SiteActivity.Stocked=>"Auto limit", SiteActivity.Route=>"No route", SiteActivity.Pickup=>"Await pickup",
             SiteActivity.Logs=>"No logs", SiteActivity.Rack=>"Rack full", SiteActivity.Trees=>"No free tree",
@@ -70,7 +70,6 @@ namespace Hills
             SiteActivity.Flour=>"Check the windmill for flour.",
             SiteActivity.Grain=>"Check the farm for grain.",
             SiteActivity.Seeds=>"Harvest grain to replenish seeds.",
-            SiteActivity.Bread=>"Check bread for the biscuit recipe.",
             SiteActivity.Labour=>"Review staffing or free a worker.",
             SiteActivity.Delivery=>"A delivery is already assigned.",
             SiteActivity.Collection=>"A worker is on the way.",

@@ -6,7 +6,7 @@ namespace Hills
     public enum SiteActivity
     {
         Flour, Labour, Delivery, Baking, Collection, Full, Paused, Target, Stocked, Route,
-        Pickup, Grain, Seeds, Bread, Milling, Fieldwork, Growing, Resting,
+        Pickup, Grain, Seeds, Milling, Fieldwork, Growing, Resting,
         Logs, Trees, Rack, Cutting, Planting, Sawing, Quarrying, Order, Charcoal, Ore, Burning, Smelting
     }
 
@@ -25,7 +25,7 @@ namespace Hills
         public int Working => Ticks(SiteActivity.Fieldwork)+Ticks(SiteActivity.Milling)+Ticks(SiteActivity.Baking)
             +Ticks(SiteActivity.Cutting)+Ticks(SiteActivity.Planting)+Ticks(SiteActivity.Sawing)
             +Ticks(SiteActivity.Quarrying)+Ticks(SiteActivity.Burning)+Ticks(SiteActivity.Smelting);
-        public int Missing => Ticks(SiteActivity.Seeds)+Ticks(SiteActivity.Grain)+Ticks(SiteActivity.Flour)+Ticks(SiteActivity.Bread)
+        public int Missing => Ticks(SiteActivity.Seeds)+Ticks(SiteActivity.Grain)+Ticks(SiteActivity.Flour)
             +Ticks(SiteActivity.Logs)+Ticks(SiteActivity.Trees)+Ticks(SiteActivity.Charcoal)+Ticks(SiteActivity.Ore);
         public int Ticks(SiteActivity state) => Time[(int)state];
 

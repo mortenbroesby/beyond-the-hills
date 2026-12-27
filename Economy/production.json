@@ -8,8 +8,7 @@
     "Bread":   {"stack": 10, "buy": 5, "sell": 3},
     "Gold":    {"stack": 20, "buy": 9, "sell": 5},
     "Zinc":    {"stack": 20, "buy": 3, "sell": 1},
-    "Copper":  {"stack": 20, "buy": 4, "sell": 2},
-    "Biscuit": {"stack": 10, "buy": 7, "sell": 4}
+    "Copper":  {"stack": 20, "buy": 4, "sell": 2}
   },
   "buildings": {
     "Hall":       {"name": "Hall", "job": "Village stores", "planks": 1, "stone": 0, "product": "None"},
@@ -39,7 +38,6 @@
     "Stone":   {"input": "None",  "amount": 0, "yield": 1, "ticks": 80},
     "Copper":  {"input": "None",  "amount": 0, "yield": 1, "ticks": 80},
     "Flour":   {"input": "Grain", "amount": 1, "yield": 1, "ticks": 80},
-    "Bread":   {"input": "Flour", "amount": 1, "yield": 2, "ticks": 80},
-    "Biscuit": {"input": "Bread", "amount": 2, "yield": 1, "ticks": 160}
+    "Bread":   {"input": "Flour", "amount": 1, "yield": 2, "ticks": 80}
   }
 }

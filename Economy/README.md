@@ -19,7 +19,7 @@ The same compiled catalog feeds Unity and the simulation. The game does no JSON 
 
 For example, lowering Flour ticks from 80 to 60 shortens a base milling job from four to three simulation seconds. Regenerate, check mill production and compare the daily goods report. Revisit balance expectations in tests when intentionally changing the economy. Check menu fit in portrait and landscape after copy edits.
 
-The generator checks product and ingredient relationships against the current planner and delivery rules. New industries or changed supply chains also require simulation, art and control work. Fields, felling, fishing, construction labor, alternate biscuit selection, study bonuses and gifts keep their own rules. A stack is a backpack or chest limit, independent of village storage. The bread report counts loaves consumed for biscuits.
+The generator checks product and ingredient relationships against the current planner and delivery rules. New industries or changed supply chains also require simulation, art and control work. Fields, felling, fishing, construction labor, study bonuses and gifts keep their own rules. A stack is a backpack or chest limit, independent of village storage. The bread report counts loaves baked and loaves eaten at supper.
 
 ## Compare research plans
 

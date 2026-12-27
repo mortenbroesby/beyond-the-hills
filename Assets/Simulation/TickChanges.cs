@@ -12,7 +12,6 @@ namespace Hills
         public bool SupperServed { get; internal set; }
         public bool NeedsSeed { get; internal set; }
         public bool ParcelExpired { get; internal set; }
-        public bool RecipeUnlocked { get; internal set; }
         public int? JourneyDestination { get; internal set; }
         public bool ScoutReturned { get; internal set; }
         public bool BroughtFind { get; internal set; }

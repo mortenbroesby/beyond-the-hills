@@ -463,9 +463,8 @@ namespace Hills
                 world.VerifyBreadShift(reduced);
                 var counter=town.Sites[3];
                 town.Suspend(3);
-                counter.Stores[(int)Good.Bread]=1;
                 counter.Stores[(int)Good.Flour]=1;
-                counter.Ready=Good.Biscuit;
+                counter.Ready=Good.Bread;
                 counter.ReadyCount=1;
                 world.Refresh(0);
                 world.VerifyBreadShift(false);

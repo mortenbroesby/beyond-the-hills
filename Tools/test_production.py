@@ -30,7 +30,7 @@ class CatalogTests(unittest.TestCase):
             ("buildings", "Warehouse", "planks", 5),
             ("buildings", "Bakery", "product", "Stone"),
             ("buildings", "School", "name", ""),
-            ("recipes", "Biscuit", "input", "Flour"),
+            ("recipes", "Bread", "input", "Grain"),
             ("recipes", "Bread", "ticks", 0),
             ("recipes", "Stone", "amount", 1),
             ("recipes", "Copper", "yield", 2),

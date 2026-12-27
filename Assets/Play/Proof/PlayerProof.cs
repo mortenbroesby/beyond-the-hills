@@ -1160,16 +1160,16 @@ namespace Hills
                     StartValley(saved);
                     town.PackedSupper=false;
                     town.Day=15;
+                    town.SetStock(Good.Plank,32);
                     Open(Panel.StaveHall);
                     GuestAction("Raise frame");
                     if(town.HallStage!=2) throw new Exception("Summer");
                     town.Day=29;
                     town.SetStock(Good.Plank,18);
                     town.SetStock(Good.Stone,8);
-                    Shot("Bakery");
+                    Shot("HallOpening");
                     break;
                 case 10:
-                    town.SetStock(Good.Biscuit,4);
                     GuestAction("Open the hall");
                     if(town.HallStage!=3 || !Save()) throw new Exception("Autumn");
                     Shot("Open");

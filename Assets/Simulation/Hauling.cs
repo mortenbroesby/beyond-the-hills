@@ -65,7 +65,7 @@ namespace Hills
                 if(trip==0) continue;
                 if((trips & (1<<trip))!=0) return false;
                 if(!timber && w.Task is not (Work.FetchFood or Work.DeliverFood) && !(w.Task==Work.Recover && w.Product==Good.None) &&
-                    !(w.Task==Work.Back && (w.Cargo is Good.Log or Good.Plank or Good.Grain or Good.Flour or Good.Bread or Good.Biscuit || w.Basket))) return false;
+                    !(w.Task==Work.Back && (w.Cargo is Good.Log or Good.Plank or Good.Grain or Good.Flour or Good.Bread || w.Basket))) return false;
                 trips |= 1<<trip;
             }
             return true;
