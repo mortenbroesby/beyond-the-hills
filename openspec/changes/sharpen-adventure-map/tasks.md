@@ -1,0 +1,21 @@
+## Order
+
+- [x] 1. Capture the 6bb093b9 baseline in three layouts.
+- [x] 2. Draw a higher resolution chart with a bounded revision cache.
+- [x] 3. Compare packaged maps and verify scouting, crossings and personal control anchors.
+- [x] 4. Verify the owner-requested isometric view at four bearings and the separate dungeon action.
+- [x] 5. Check the return notice against the map header on desktop, short landscape and portrait.
+- [x] 6. Check a near-square and a compact window during a return.
+
+## Results
+
+The 6bb093b9 rivercraft Atlas capture stretched a 69×69 texture over 406×235 desktop pixels. On Unity 6000.3.31f1 the shipped change uses a 71×71 data grid including a sampling margin and an isometric render target of 656×384 or 984×576. The camera axes project all overlays. The compass tracks north. The gold frontier bounds surveyed ground. The mist pattern is independent of undiscovered terrain.
+
+On Intel Mac, built ValleyBuild.ProofMac and ran the following with `-valleyScenario`. The first full run included a0e5b8d9. After integrating 8a0b3de5 and adjusting compact notices, reran crossing at all five sizes, rivercraft on desktop, firsttrip on short landscape, dock and map-dungeon on portrait.
+
+- 1280×720, 390×844, 844×390 — rivercraft, crossing, map-dungeon and dock passed. Reviewed Atlas, DungeonMap and Notes. The map opens from Village → More → Explore and trade → Adventure map. Dungeon entry, recovery and retreat passed. The wide map is anchored to the left, the phone panel is centred at the bottom. Enter dungeon has its own row. The Village map has no personal joystick. In the fresh River Meadow personal route, Solo and Founded Rest, Drag and Release showed the base at lower left beside the dock, with only the thumb moving in the mobile layouts.
+- 1366×1152 and 520×560 — crossing Notes showed the message beside the chart or in the reward area. Destination, cost, study and close remained visible. Desktop firsttrip and ambition also passed.
+- A local probe on the isometric trial selected all three leads at each bearing on both phone layouts, checked the 46-unit targets against each other and dungeon entry, verified no departure or bread spend and captured the travelling hero. Removed the probe before the full run.
+- In the 1280×720 crossing trial, four redraws took 2–15 ms of CPU time to prepare and submit, compared with 289–899 ms for the discarded CPU raster. This is diagnostic evidence on a busy machine, excluding GPU completion. The temporary timing code was removed.
+
+No physical touch device, live window rotation or full GPU benchmark. Revisit fractional scaling if a device shows aliasing.
