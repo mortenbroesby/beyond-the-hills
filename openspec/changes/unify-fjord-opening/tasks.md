@@ -43,6 +43,8 @@ Chrome captured the loader at the three main sizes. The old night mark failed th
 
 ## 7. Tap through the opening
 
-- [ ] 7.1 Exercise pointer reveal, the following choice and the uninterrupted opening.
-- [ ] 7.2 Make a loaded title press complete the reveal and preserve existing actions.
-- [ ] 7.3 Verify the player, document results and note any limits.
+- [x] 7.1 Exercise pointer reveal, the following choice and the uninterrupted opening.
+- [x] 7.2 Make a loaded title press complete the reveal and preserve existing actions.
+- [x] 7.3 Verify the player, document results and note any limits.
+
+Unity 6000.3.31f1 ProofMac build 811 reproduced the missing background target before implementation. The interface-motion player proof then passed at 390×844, 844×390 and 1280×720. It runs the uninterrupted opening, resets to the early landscape, presses the future Play location and sends the release to the revealed Play control. It checks full title opacity and no navigation, then exercises normal setup, return and Reduce motion. Recovery and satin-menu passed at 1280×720. The WebGL launch journey now taps the hidden Play location after splash removal and uses a separate tap for setup. Physical phone testing remains open.
