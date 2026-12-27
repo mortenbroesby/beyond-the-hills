@@ -27,6 +27,7 @@ namespace Hills
 
         void JournalKey(float x,float y)
         {
+            journalVisible=true;
             var bounds=new Rect(x,y,50,48);
             bool hot=bounds.Contains(pointer);
             Outline(bounds,hot ? Moss : Pine,hot ? Gold : Line,22);
@@ -47,43 +48,6 @@ namespace Hills
             readOrigin=origin;
             reading=letter;
             innPage=InnPage.Read;
-        }
-
-        void JournalPage(float x,float y)
-        {
-            Label(x,y+5,370,33,"Runa’s journal",22,true,Gold);
-            bool cart=town.OpenMeadow;
-            Label(x,y+36,370,24,cart ? "Letters and trade" : "Letters",15,true,Cream);
-            if(Button(x+10,y+61,cart ? 114 : 172,MailLabel,size:16,h:46)) innPage=InnPage.Inbox;
-            if(Button(x+(cart ? 128 : 188),y+61,cart ? 96 : 172,"Archive",size:16,h:46)) innPage=InnPage.Archive;
-            if(cart && Button(x+228,y+61,132,town.MarketOpen ? "Cart in town" : "Market days",town.MarketOpen,size:16,h:46))
-                innPage=InnPage.Market;
-            Label(x,y+108,370,24,"Activities",15,true,Cream);
-            if(!Personal)
-            {
-                Label(x,y+143,370,40,"Guide Runa to reply or start an activity.",16,true,Cream);
-                if(Button(x+10,y+190,350,"Play as Runa",size:16))
-                {
-                    ExecuteMap(MapCommand.Role,0);
-                    if(Personal) ShowInnPage(InnPage.Journal);
-                }
-                return;
-            }
-            bool Entry(int row,string text) => Button(x+10,y+133+row*47,350,text,size:16,h:44);
-            if(Entry(0,town.SupperShared ? "Mill story" : SupperLabel))
-            {
-                if(!town.SupperShared) ReadFrom(Letter.Signe,InnPage.Journal);
-                else
-                {
-                    if(town.SoloJourney) Map(); else Open(Panel.PersonalMeals);
-                    trailPage=TrailPage.Mill;
-                }
-            }
-            if(Entry(1,LampLabel)) innPage=InnPage.Beacon;
-            if(Button(x+10,y+227,172,"Runa’s day",size:16,h:46)) innPage=InnPage.Care;
-            if(Button(x+188,y+227,172,"Last Stone",size:16,h:46)) ReadFrom(Letter.Edda,InnPage.Journal);
-            if(cart && Button(x+114,y+275,92,"Fish log",size:16)) innPage=InnPage.Angling;
-            if(Button(x+(cart ? 210 : 120),y+275,cart ? 150 : 240,"Explore rumours",size:16,enabled:!town.SettlersComing && !town.BuildingStop)) ReadRumour();
         }
 
         void ShowInnPage(InnPage next)
@@ -115,19 +79,36 @@ namespace Hills
         void InnPanel()
         {
             float x=(W-370)/2,y=H-338;
-            HudPanel(x,y,370,330);
-            Outline(new Rect(x+5,y+5,360,320),Color.clear,new Color32(206,168,103,74),14);
+            bool mail=town.KitchenTicks==0 && innPage is InnPage.Journal or InnPage.Inbox or InnPage.Archive or InnPage.Read;
+            if(mail)
+            {
+                float height=MailHeight();
+                y=(H-height)/2;
+                Visual<MailFrame>(new Rect(x,y,370,height));
+                Rule(x+16,y+height-69,338);
+                bool close=innPage!=InnPage.Journal && !(innPage==InnPage.Read && readOrigin==InnPage.Door);
+                if(MailButton(x+14,y+height-58,close ? 144 : 342,"Back")) { LeaveInnPage(); return; }
+                if(close && MailButton(x+164,y+height-58,192,"Close journal")) { CloseTrail(); return; }
+                if(innPage==InnPage.Journal) { JournalPage(x,y); return; }
+                if(innPage is InnPage.Inbox or InnPage.Archive) { LetterList(x,y); return; }
+                y+=12;
+            }
+            else
+            {
+                HudPanel(x,y,370,330);
+                Outline(new Rect(x+5,y+5,360,320),Color.clear,new Color32(206,168,103,74),14);
+                if(Button(x+10,y+275,100,"Back",size:16)) { LeaveInnPage(); return; }
+            }
             void Heading(string text) => Label(x+4,y+6,362,31,text,21,true,Gold);
             void Body(string text) => Label(x+12,y+40,346,107,text,16,true,Cream);
-            bool Key(int row,string text,bool ready=true) =>
-                Button(x+10,y+148+row*49,350,text,row==0,ready,16);
-            if(Button(x+10,y+275,100,"Back",size:16)) { LeaveInnPage(); return; }
-            if(innPage==InnPage.Journal && town.KitchenTicks==0) { JournalPage(x,y); return; }
+            bool Key(int row,string text,bool ready=true) => mail
+                ? MailButton(x+14,y+148+row*49,342,text,row==0 && ready,ready)
+                : Button(x+10,y+148+row*49,350,text,row==0,ready,16);
             if(innPage==InnPage.Table && town.AtTable)
             {
                 if(Button(x+116,y+275,244,"Tonight’s news & supper",size:16)) innPage=InnPage.News;
             }
-            else Label(x+112,y+275,246,44,$"Day {town.Day}    {town.Hour:00}:{town.Minute:00}    ·    Runa",16,true,Gold);
+            else if(!mail) Label(x+112,y+275,246,44,$"Day {town.Day}    {town.Hour:00}:{town.Minute:00}    ·    Runa",16,true,Gold);
             bool ready=town.CanArrangePack;
             if(town.KitchenTicks>0 && innPage!=InnPage.Care)
             {
@@ -208,31 +189,6 @@ namespace Hills
                         }
                     }
                     return;
-                case InnPage.Inbox:
-                case InnPage.Archive:
-                    bool archive=innPage==InnPage.Archive;
-                    Heading(archive ? "Archived letters" : "Unread letters");
-                    int row=0;
-                    for(var from=Letter.Edda;from<=Letter.Village;from++)
-                    {
-                        if(!town.HasLetter(from) || town.Unread(from)==archive) continue;
-                        string subject=from switch
-                        {
-                            Letter.Edda => "Tonight at the Lantern",
-                            Letter.Signe => "A place at supper",
-                            Letter.Nils => "The first flour",
-                            Letter.Marta => "The cart is ready",
-                            _ => "Meet your neighbours"
-                        };
-                        float top=y+41+row++*46;
-                        if(Button(x+10,top,350,from+" · "+subject,false,true,16,44))
-                        {
-                            ReadFrom(from,innPage);
-                            return;
-                        }
-                    }
-                    if(row==0) Body(archive ? "Letters you open will appear here." : "You’re caught up. Find past letters in Archive.");
-                    break;
                 case InnPage.Read:
                     if(reading==Letter.Village) Heading("From the hall");
                     else

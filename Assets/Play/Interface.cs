@@ -209,7 +209,12 @@ namespace Hills
             }
             else
             {
-                if(panel==Panel.Map) Hud();
+                if(panel==Panel.Map)
+                {
+                    journalVisible=false;
+                    Hud();
+                    if(panel==Panel.Map) MailArrival();
+                }
             }
             if(GroupedPanel) return;
             if(panel==Panel.Cave) { CaveHud(); return; }
