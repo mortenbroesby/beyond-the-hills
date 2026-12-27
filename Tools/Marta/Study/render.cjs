@@ -32,7 +32,8 @@ const { chromium } = require('playwright-core'),
           ['scale', [2.3, 0.86, 0.615, 1.07]],
         ]) {
       await p.evaluate((a) => show(...a), args);
-      await p.screenshot({ path: name + '.png' });
+      const png = await p.evaluate(() => document.querySelector('canvas').toDataURL('image/png'));
+      fs.writeFileSync(name + '.png', Buffer.from(png.split(',')[1], 'base64'));
       console.log(name);
     }
   } finally {
