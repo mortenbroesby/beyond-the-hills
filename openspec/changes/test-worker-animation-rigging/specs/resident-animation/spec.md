@@ -15,3 +15,7 @@ The study SHALL run Unity Animation Rigging on one existing worker and compare t
 - **WHEN** the current and proposed Runa are seen at matched sizes
 - **THEN** the study shows a mouth attached to the animated face with the original identity, source asset and packaged appearance preserved for review
 - **AND** separate paintable colour and height inputs produce a lit normal-mapped result on the moving skin
+
+#### Scenario: Interchangeable clothing
+- **WHEN** a candidate body is dressed for village work and travel
+- **THEN** show the same identity in two outfits, check the skeleton and materials, and report visual or import issues before replacing any character

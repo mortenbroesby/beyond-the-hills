@@ -4,3 +4,4 @@
 - [ ] 4. Check normal player recovery, strict specs and coverage. Keep the candidate isolated pending visual review.
 - [ ] 5. Compare a repeatable Runa face-detail pass at close and play scales and request owner review.
 - [ ] 6. Author separate colour and height sources, generate a linear normal map and verify placement on the moving model.
+- [ ] 7. Check open model rights and render clothed female and male candidates with interchangeable garments.

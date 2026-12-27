@@ -19,3 +19,7 @@ A packaged Mac proof and reusable character authoring guidance. No simulation, s
 ## Owner amendment
 
 Use Project Zomboid as a distance-readability reference. Include an original Runa face study addressing the missing mouth. Keep the existing identity and compare the current face before adoption.
+
+## Modular model direction
+
+The owner rejected the simple look as a destination. Compare clothed open models of both sexes. Keep names and protagonist unchanged until selection.
