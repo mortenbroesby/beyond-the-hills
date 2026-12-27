@@ -25,17 +25,17 @@ async function exercise(browser, phone) {
   }
   const snap = label => page.screenshot({path:output+'/'+name+label+'.png'})
   const scale = phone?1:720/560
-  const width = phone?330:450
+  const width = phone?330:666
   const at = (x,y) => click(viewport.width/2+x*scale,viewport.height/2+y*scale)
-  // The title dialog is 396 units high. Each group has a 28-unit
-  // heading followed by two 46-unit switches.
-  const top = -396/2
-  const rows = [120,166,240,286].map(y => top+y)
-  const footer = top+357
+  // Settings stacks Audio above Controls on phones and pairs them on desktop.
+  const top = -(phone?492:326)/2
+  const rows = phone ? [120,166,240,286,332] : [120,166,120,166,212]
+  const switchX = i => !phone && i<2 ? -54 : width/2-60
+  const footer = -top-42
   // Compare only the switch interior, excluding hover labels and the painting.
   const read = i => page.screenshot({clip:{
-    x:Math.round(viewport.width/2+(width/2-92)*scale),
-    y:Math.round(viewport.height/2+(rows[i]-9)*scale),
+    x:Math.round(viewport.width/2+(switchX(i)-32)*scale),
+    y:Math.round(viewport.height/2+(top+rows[i]-9)*scale),
     width:Math.round(65*scale),height:Math.round(18*scale)}})
   const readAll = async () => {
     const values=[]
@@ -46,7 +46,7 @@ async function exercise(browser, phone) {
     const values=await readAll()
     values.forEach((v,i)=>assert.ok(v.equals(expected[i]),name+' unexpected switch '+i))
   }
-  const open = () => click(phone?195:243,phone?730:560)
+  const open = () => click(phone?195:243,phone?676:492)
   const load = async () => {
     await page.goto('http://127.0.0.1:8819/')
     await page.locator('output').waitFor({state:'detached',timeout:180000})
@@ -59,7 +59,7 @@ async function exercise(browser, phone) {
     const start=await readAll()
     const changed=start.slice()
     for (let i=0;i<rows.length;i++) {
-      await at(i%2===0 ? -65 : width/2-60, rows[i])
+      await at(switchX(i), top+rows[i])
       changed[i]=await read(i)
       assert.ok(!changed[i].equals(start[i]),name+' unchanged switch '+i)
     }

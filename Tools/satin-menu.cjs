@@ -5,7 +5,7 @@ const template=require('node:fs').readFileSync('Assets/WebGLTemplates/Valley/ind
 const satin=template.match(/<style id="satin">[\s\S]*?<\/style>/)[0]
 const speaker=template.match(/<span class="satin speaker">[\s\S]*?<\/span>/)[0]
 const {chromium}=require('playwright-core')
-const html=`${satin}
+const styles=`${satin}
 <style>
 body{margin:0}
 div{box-sizing:border-box;padding:12px}
@@ -41,7 +41,8 @@ aside{position:relative;height:456px}
  border:solid #ffdf9a;border-width:2px 2px 0 0}
 .icons{display:flex;gap:32px;padding:16px}
 .paths i+i{top:128px}
-</style>
+</style>`
+const html=`${styles}
 <div><b><svg viewBox="0 0 216 68">
 <g id="star" transform="translate(0 34)">
 <path d="M17 0L28 -1Q31 -2 32 -9Q33 -1 39 0Q33 1 32 9Q31 2 28 1Z"/><circle cx="42" r="1.4"/>
@@ -53,10 +54,43 @@ aside{position:relative;height:456px}
 <section class="row"><div><b class="navy"></b></div><div><b><i class="check"></i></b></div></section>
 <aside class="satin"><section class="paths"><i></i><i></i></section></aside>`
 
+// Render the same finishes without text or icons for UI Toolkit nine-slicing.
+// Keep the relief inside the image so it never extends beyond a button's hit area.
+async function controls(page){
+  await page.setContent(styles+`
+  <style>
+  #kit{position:absolute;inset:0;}
+  #kit>*{display:block;position:relative;box-sizing:border-box;margin-bottom:16px}
+  #kit section{width:156px;height:46px}
+  #kit b{position:absolute;inset:1px 2px 6px;width:auto;height:auto;border-radius:12px}
+  #kit b:before{border-radius:11px}
+  #kit b:after{border-radius:7px;inset:5px}
+  #Frame{width:200px;height:200px;border-radius:19px;border:2px solid transparent;
+   background:linear-gradient(#223f54,#10283a 33%,#0b1c2b 82%,#183145) padding-box,
+    linear-gradient(140deg,#9d703c,#ffe3a2 19%,#996638 46%,#f2cd84 72%,#92683e) border-box;
+   box-shadow:inset 0 0 0 2px #081827,inset 0 0 0 3px #ffd48848,inset 0 0 18px #030e17}
+  #Dial{width:32px;height:32px;border-radius:50%;border:1px solid #633912;
+   background:radial-gradient(circle at 37% 23%,#fff5cd,#fdd487 50%,#bf7936 88%);
+   box-shadow:inset 0 1px 0 #fff8cc,inset 0 -2px 1px #88541f}
+  #Socket{width:86px;height:39px;border-radius:22px;border:1px solid #ae9061;
+   background:linear-gradient(#071524,#233c51);box-shadow:inset 0 2px 4px #030f1b,inset 0 -1px 0 #ffffff35}
+  </style>
+  <main id="kit">
+    <article id="Frame"></article>
+    <section id="Midnight"><b class="navy"></b></section>
+    <section id="Honey"><b></b></section>
+    <article id="Dial"></article><article id="Socket"></article>
+  </main>`)
+  for(const name of ['Frame','Midnight','Honey','Dial','Socket']){
+    await page.locator('#'+name).screenshot({path:'Assets/Resources/Satin'+name+'.png',omitBackground:true})
+  }
+}
+
 async function render(){
   const browser=await chromium.launch({channel:'chrome'})
   try{
     const page=await browser.newPage({viewport:{width:352,height:852},deviceScaleFactor:2})
+    if(process.argv.includes('--controls')) return await controls(page)
     await page.setContent(html)
     await page.screenshot({path:'Assets/Resources/SatinMenu.png',omitBackground:true})
   }finally{await browser.close()}

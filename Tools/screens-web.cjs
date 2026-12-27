@@ -48,7 +48,9 @@ async function journey(browser,phone) {
     await wait()
     await snap('title')
     const cx=phone?w/2:w*.19, top=phone?h-258:h*.38+80
-    await click(cx,top+90)
+    await click(cx,top+90) // Settings
+    const footer=phone?204:121, side=phone?82:166
+    await click(w/2-side,h/2+footer) // About & roadmap
     await snap('guide')
     const reading=()=>region(w/2-100,h/2-60,200,120)
     const start=await reading()
@@ -56,6 +58,7 @@ async function journey(browser,phone) {
     assert.ok(!start.equals(await reading()),'guide scroll')
     await snap('read')
     await click(w/2+(phone?168:313)-22,38+24)
+    await click(w/2+side,h/2+footer) // Back from Settings
     await click(cx,top+26)
     await page.waitForTimeout(1800)
     await snap('setup')

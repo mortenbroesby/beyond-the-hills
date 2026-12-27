@@ -994,10 +994,26 @@ namespace Hills
             RefreshScreen();
             if(hitLayer.Q<ScreenAction>("Play")!=play || artLayer[0]!=painting || artLayer.childCount!=count)
                 throw new Exception("Unstable title elements");
-            var guide=hitLayer.Q<ScreenAction>("About & roadmap");
+            var settings=hitLayer.Q<ScreenAction>("Settings");
+            if(hitLayer.Q<ScreenAction>("About & roadmap")!=null || settings==null ||
+                settings.key.Item1.yMin-play.key.Item1.yMax>12)
+                throw new Exception("Settings must follow Play directly");
+            SubmitButton(settings);
+            RefreshScreen();
+            if(panel!=Panel.Settings) throw new Exception("Title settings");
+            var row=dialogRoot.Q<Button>("Village hints");
+            var track=row.Q(className:"track");
+            bool before=hints;
+            SubmitButton(row);
+            if(hints==before || track.ClassListContains("on")!=hints)
+                throw new Exception("Settings switch did not follow its value");
+            SubmitButton(row);
+            if(hints!=before || track.ClassListContains("on")!=before)
+                throw new Exception("Settings switch did not restore its value");
+            var guide=dialogRoot.Q<Button>("About & roadmap");
             SubmitButton(guide);
             RefreshScreen();
-            if(panel!=Panel.Roadmap || guide.parent!=null || pending!=null)
+            if(panel!=Panel.Roadmap || guide.panel!=null || pending!=null)
                 throw new Exception("Toolkit guide navigation or stale action");
             Debug.Log("VALLEY retained title reuse, submit and teardown passed");
         }
@@ -3688,7 +3704,9 @@ namespace Hills
                     if(readOffset!=chapters[chapters.Count-1].top || readOffset<=0)
                         throw new Exception("Last chapter did not reach the top");
                     Back();
-                    if(panel!=Panel.Title) throw new Exception("Roadmap return");
+                    if(panel!=Panel.Settings) throw new Exception("Roadmap must return to Settings");
+                    Back();
+                    if(panel!=Panel.Title) throw new Exception("Settings must return to title");
                     break;
                 case 8:
                     string release=Environment.GetEnvironmentVariable("VALLEY_RELEASE");

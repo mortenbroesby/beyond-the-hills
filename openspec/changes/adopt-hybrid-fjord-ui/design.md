@@ -27,3 +27,6 @@ Use a drop for health and a lightning bolt for energy. Keep the names and totals
 Move the two quarter turns into in-game Settings. Return to the current view after one turn. Keep Q and E, fixed tilt, room and exterior bearings, selected work and building orientation independent. A room must not add checkpoint actions that bypass the existing room flow. Fishing keeps its stop action alongside the gauges and warnings.
 
 Use the existing village toolbar cog in the room and solo trail. Retain the Settings action name and keyboard focus. The main menu keeps its text entry.
+
+## Shared Settings components
+Reuse the satin menu generator for scalable midnight and honey buttons, a layered brass frame and tactile switches. Use UI Toolkit styles over the existing controls with the same focus, activation, dismissal and safe bounds. Keep warning dialogs distinct. Compare title and in-game Settings across narrow and wide layouts. This trial does not change the overall art direction.

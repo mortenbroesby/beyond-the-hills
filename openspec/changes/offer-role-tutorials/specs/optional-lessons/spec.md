@@ -19,7 +19,7 @@ The player SHALL choose free play or a role tutorial without losing normal contr
 The game SHALL present the repository's player roadmap independently of tutorials.
 
 #### Scenario: Discover the game
-- **WHEN** a new player opens About & roadmap on the title screen
+- **WHEN** a new player opens Settings on the title screen and chooses About & roadmap
 - **THEN** they can browse what they can play now and distinguish it from the vision without entering a valley
 
 #### Scenario: Return with a save
@@ -33,3 +33,11 @@ The game SHALL present the repository's player roadmap independently of tutorial
 #### Scenario: Read in depth
 - **WHEN** a reader scrolls from the overview into the detailed chapters on a phone or desktop
 - **THEN** the text flows past the viewport without page turns, contents links reach specific sections and the reader can return to the overview
+
+#### Scenario: Settings owns the guide
+- **WHEN** a player opens the fresh title
+- **THEN** Settings follows Play directly without an About & roadmap button, and closing the guide returns to Settings before the title
+
+#### Scenario: Other title actions
+- **WHEN** a player has a saved valley or a trial
+- **THEN** the second action remains New valley or Regular game respectively and the guide remains available in Settings
