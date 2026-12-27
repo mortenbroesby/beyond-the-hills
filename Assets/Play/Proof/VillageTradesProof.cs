@@ -1046,6 +1046,7 @@ namespace Hills
                     if(town.Workers[2].Task!=Work.Till || !town.Sites[1].Field[1].Tilled || town.Sites[1].Field[7].Tilled || !Save()) throw new Exception("Partial till");
                     StartValley(saved);
                     FrameField(town.Sites[1]);
+                    world.CheckFurrows(1);
                     toast="";
                     Shot("Tilling");
                     return ProofAction.Hold;
@@ -1055,6 +1056,7 @@ namespace Hills
                     StartValley(saved);
                     SelectSite(1,false);
                     FrameField(town.Sites[1]);
+                    world.CheckFurrows(1);
                     toast="";
                     Shot("VillageBarley");
                     return ProofAction.Hold;
@@ -1066,11 +1068,13 @@ namespace Hills
                         throw new Exception("Restore field delivery");
                     SelectSite(1,false);
                     FrameField(town.Sites[1]);
+                    world.CheckFurrows(1);
                     toast="";
                     Shot("FieldHarvest");
                     return ProofAction.Hold;
                 case 556:
                     for(int n=0;n<5000 && town.Available(Good.Grain)<8;n++) town.Tick(.05f);
+                    world.CheckFurrows(1);
                     if(town.Available(Good.Grain)!=8 || town.GrainSeeds!=8 || !town.ClearField(1))
                         throw new Exception("Finish field round and release");
                     Debug.Log("VALLEY one round delivered eight harvests and returned eight seeds");

@@ -14,7 +14,7 @@ namespace Hills
         float clock;
         readonly List<Object> owned = new List<Object>();
         readonly Dictionary<string, Texture2D> sheets = new Dictionary<string, Texture2D>();
-        Material paint, lowPaint, shade, terrain;
+        Material paint, lowPaint, shade, terrain, grainSoil;
         Material[] materials;
         Mesh quad;
         Transform preview;
@@ -46,6 +46,7 @@ namespace Hills
             Focus(0,0);
             paint = Keep(new Material(Resources.Load<Shader>("Illustration")));
             shade = Keep(new Material(Resources.Load<Shader>("Patch")));
+            grainSoil = Keep(new Material(Resources.Load<Shader>("GrainSoil")));
             terrain = Keep(new Material(Resources.Load<Shader>("Meadow")));
             // Shadows, reeds and stones sit under the mist. Upright paintings
             // keep their silhouettes and take their haze from the ground anchor.
@@ -64,7 +65,7 @@ namespace Hills
             enclosedFire=Keep(new Material(fireShader));
             materials = new[] {terrain,paint,shade,lowPaint,openFire,enclosedFire};
             Figures();
-            outdoors=new[]{terrain,paint,shade,lowPaint,solidSurface,fog,figureWood,figureKnit};
+            outdoors=new[]{terrain,paint,shade,grainSoil,lowPaint,solidSurface,fog,figureWood,figureKnit};
             Refresh(0);
         }
 
