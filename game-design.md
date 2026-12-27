@@ -204,6 +204,8 @@ Open with familiar farms, workshops and woodland. Introduce the extraordinary th
 
 Let players learn what ordinary work costs before asking them to judge a wonder. A strange light by a ruined sluice might invite investigation. If a discovery lets the mill use that water, follow the grain again. Where does it enter? Who carries the flour out? The exception should make the underlying [production chain](#decision-20) more interesting to watch.
 
+[The hill has a baker too](art/folklore-study/README.md) explores three possible encounters. These are proposals for owner review.
+
 ## People, place and construction
 
 Follow the route back to its starting point. Who lives here, what does the land permit, and what will it take to put another roof beside the river?
