@@ -81,6 +81,18 @@ namespace Hills
             float centre=narrow ? W/2 : Max(166,W*.19f);
             float y=narrow ? H-258 : H*.38f+80;
             TitleSpeaker();
+            bool secondRow=trial!=Trial.None || saved!=null;
+            float settingsY=secondRow ? 120 : 66;
+#if UNITY_WEBGL
+            float top=y+settingsY+54;
+            string caption=(trial!=Trial.None ? "Resets on exit" : "Saved in this browser")+"   ·   "+VersionLabel;
+#else
+            float top=y+settingsY+96;
+            string caption=VersionLabel;
+#endif
+            Label(centre-166,top+2,332,48,caption,15,true,new Color(0,.035f,.055f,.85f));
+            Label(centre-166,top,332,48,caption,15,true,Cream);
+
             // The first daylight view has no invisible menu hit targets.
             if(daylight<=DaylightHold) return;
             BeginArrival(titleArt);
@@ -102,25 +114,16 @@ namespace Hills
                 _=>saved==null ? "Play" : "Continue"
             };
             if(Entry(12,start,true)) { EnterValley(); return; }
-            bool secondRow=trial!=Trial.None || saved!=null;
             if(secondRow && Entry(66,trial!=Trial.None ? "Regular game" : "New valley"))
             {
                 if(trial!=Trial.None) trial=Trial.None;
                 else ConfirmFrom(Panel.StartOver);
                 return;
             }
-            float settingsY=secondRow ? 120 : 66;
             if(Entry(settingsY,"Settings")) Settings();
-#if UNITY_WEBGL
-            float top=y+settingsY+54;
-            string caption=(trial!=Trial.None ? "Resets on exit" : "Saved in this browser")+"   ·   "+VersionLabel;
-#else
+#if !UNITY_WEBGL
             if(Entry(settingsY+54,"Quit")) ConfirmFrom(Panel.Quit);
-            float top=y+settingsY+96;
-            string caption=VersionLabel;
 #endif
-            Label(centre-166,top+2,332,48,caption,15,true,new Color(0,.035f,.055f,.85f));
-            Label(centre-166,top,332,48,caption,15,true,Cream);
         }
 
         void Dialog()

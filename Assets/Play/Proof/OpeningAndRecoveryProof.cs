@@ -819,6 +819,8 @@ namespace Hills
                     Application.targetFrameRate=60;
                     RefreshScreen();
                     if(hitLayer.Q<ScreenAction>("Play")!=null) throw new Exception("Hidden Play target");
+                    if(!artLayer.Query<UnityEngine.UIElements.Label>().ToList().Exists(label=>label.text.Contains(VersionLabel)))
+                        throw new Exception("Missing version before menu reveal");
                     Shot("Daylight");
                     break;
                 case 2:
