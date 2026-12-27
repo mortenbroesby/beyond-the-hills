@@ -38,6 +38,16 @@ namespace Hills
                     bool fishing=mesh==rod;
                     rig.Pose(0,0,fishing ? Good.Log : Good.None,fishing ? 0 : .56f,0,fishing ? 0 : 1,
                         hold:fishing ? ResidentRig.Hold.Rod : ResidentRig.Hold.Ordinary);
+                    var pose=rig.Skin.vertices;
+                    foreach(int side in new[]{-1,1})
+                    {
+                        var wrist=ResidentRig.SampleArm(pose,side*.58f);
+                        float reach=Vector3.Distance(wrist,ResidentRig.SampleArm(pose,side*.81f))/height;
+                        if(reach>.115f) throw new Exception($"{mesh.name} stretched hand {side}: {reach}");
+                        if(fishing && side<0 && wrist.z>.12f) throw new Exception("Free hand reaching for cargo");
+                        if(fishing && side>0 && Vector3.Distance(wrist,rig.ToolGrip)>.035f)
+                            throw new Exception("Lost fishing grip");
+                    }
                     var size=mesh.bounds.size;
                     float ratio=Mathf.Max(size.y,size.z)/height;
                     Debug.Log($"VALLEY scale {mesh.name} {ratio:F3} height, bounds {size:F3}");
@@ -86,6 +96,28 @@ namespace Hills
 
     public sealed partial class ValleyGame
     {
+        ProofAction CheckFishingHands(int step)
+        {
+            if(step<=2) return CheckMeadow(step);
+            if(step==3)
+            {
+                GuestAction("Actions");
+                GuestAction("Gather");
+                GuestAction("Fish");
+                var runa=town.Workers[town.Player];
+                for(int i=0;i<600 && runa.Timer>=156;i++) Advance(.05f);
+                if(runa.Task!=Work.Fishing || runa.Timer>=156) throw new Exception("Reach riverbank");
+                framingResident=false;
+                world.Focus(runa.X+.44f,runa.Z);
+                world.Size=zoom=Mathf.Max(1.13f,1.05f/Aspect);
+            }
+            else world.Turn(1,true);
+            Advance(.3f);
+            Shot("Cast"+world.Bearing);
+            if(step==6) world.CheckEquipment(folder);
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckResidentCost(int step)
         {
             int frameInView=(step-1)%65;
