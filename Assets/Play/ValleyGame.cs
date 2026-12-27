@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
-        enum Panel { Map, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -232,7 +232,7 @@ namespace Hills
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Food) { Open(foodOrigin); return; }
-            if(panel==Panel.Restorations) { Open(Panel.Mayor); return; }
+            if(panel is Panel.Requests or Panel.Restorations) { Open(Panel.Mayor); return; }
             if(panel==Panel.StaveHall) { Open(Panel.Projects); page=projectPage; return; }
             if(panel==Panel.Supplies) { Open(Panel.Projects); page=projectPage; return; }
             if(panel==Panel.Projects) { Open(projectPlan.HasValue ? Panel.Map : Panel.Overview); return; }
@@ -645,6 +645,8 @@ namespace Hills
                 if(input.Tracked!=null) follow=town.Workers.IndexOf(input.Tracked);
                 if(input.Trading!=null) neighbour=Max(0,town.Workers.IndexOf(input.Trading));
                 if(town.DepartureDay==town.Day) Notice(town.LastDeparture+". Belongings returned.");
+                else if(town.Request!=Favour.None && town.Reply==Answer.Waiting)
+                    Notice(town.Request==Favour.Roof ? "Nils needs help · Mayor → Requests" : "Signe needs help · Mayor → Requests");
                 else if(town.FamilyDay==town.Day) Notice(town.FamilyNews);
                 else if(town.VisitingPair) Notice(town.VisitorName+" and "+town.ApprenticeName+" are at the square");
                 else if(town.VisitorWaiting) Notice(town.VisitorName+" is waiting in the village square");

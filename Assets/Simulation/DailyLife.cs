@@ -590,7 +590,7 @@ namespace Hills
         }
 
         SupperPlan NextSupper() => NextSupper(Villagers);
-        SupperPlan NextSupper(int diners) => SupperPlan.Serve(diners,Fish,SmokedFish,Berries,Roots,
+        SupperPlan NextSupper(int diners,int reserveRoots=0) => SupperPlan.Serve(diners,Fish,SmokedFish,Berries,Roots-reserveRoots,
             PackedSupper ? 0 : Available(Good.Bread),PackedSupper);
         public int CoveredAtNextSupper() => NextSupper().Served;
 

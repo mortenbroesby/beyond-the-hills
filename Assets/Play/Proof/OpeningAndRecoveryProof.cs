@@ -1509,6 +1509,45 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckRequests(int step)
+        {
+            bool roof=step<=5;
+            string suffix=roof ? "Roof" : "Fall";
+            switch((step-1)%5)
+            {
+                case 0:
+                    var t=Town.InhabitedVillage(9,Difficulty.Normal,roof);
+                    t.Tick((roof ? 3 : 8)*Town.DaySeconds-t.DayTick*.05f-1);
+                    StartValley(null,t);
+                    Advance(1.1f);
+                    if(t.Request!=(roof ? Favour.Roof : Favour.Traveller)) throw new Exception("Request day");
+                    t.Remedies=1;
+                    t.FirSeeds=1;
+                    Shot("Arrival"+suffix);
+                    break;
+                case 1:
+                    ExecuteMap(MapCommand.More,0);
+                    GuestAction("Mayor");
+                    Shot("Mayor"+suffix);
+                    break;
+                case 2:
+                    GuestAction("Requests");
+                    Shot("Choice"+suffix);
+                    break;
+                case 3:
+                    GuestAction(roof ? "Give 1 fir seed · 1 stored" : "Give 1 remedy · 1 stored");
+                    if(town.Reply==Answer.Waiting || !Save()) throw new Exception("Help");
+                    Shot("Reply"+suffix);
+                    break;
+                case 4:
+                    StartValley(saved);
+                    if(town.Reply==Answer.Waiting || town.Respond(town.Request,Answer.Declined))
+                        throw new Exception("Request recovery");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckAfterWork(int step)
         {
             if(step==1)
