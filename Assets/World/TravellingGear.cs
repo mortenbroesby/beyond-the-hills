@@ -96,6 +96,7 @@ namespace Hills
             internal static Vector3 Sample(Vector3[] pose,float at) => ArmCentre(pose,pattern.Arms,pattern.Sleeve,at);
 #endif
             internal readonly Vector3[] Forearm=new Vector3[2];
+            readonly Vector3[] trim=new Vector3[2];
             readonly Vector3[] posed=new Vector3[pattern.UV.Length];
             readonly Matrix4x4[] flex=new Matrix4x4[2];
             readonly Vector3[] knuckles=new Vector3[2], tips=new Vector3[2];
@@ -123,7 +124,9 @@ namespace Hills
                 var idle=frames[0];
                 for(int j=0;j<4;j++)
                     arms[j]=joints[(j<2 ? (int)Bone.LArm : (int)Bone.RArm)+j%2]*pattern.Bind[j];
-                float reach=loaded ? 1 : Max(strike,tend);
+                // Only the rod hand reaches forward. Let the other arm rest.
+                float Reach(float mark) => rod && mark<0 ? 0 :
+                    loaded ? 1 : Max(mark>0 ? lift : 0,Max(strike,tend));
                 var gripPoint=joints[(int)Bone.RHand].MultiplyPoint3x4(Vector3.zero);
                 // Keep the sampled shoulder swing. Flex each forearm about its
                 // moving elbow, folding a little further on the forward swing.
@@ -164,7 +167,7 @@ namespace Hills
                     // Bend the upper body over the work, leaving feet planted.
                     float bend=Max(Abs(arm)>.1f ? 1 : 0,InverseLerp(.28f,.61f,p.y));
                     p=Vector3.LerpUnclamped(p,torso.MultiplyPoint3x4(p),bend);
-                    float action=arm>0 ? Max(lift,reach) : reach;
+                    float action=Reach(arm);
                     if(action>0 && Abs(arm)>.08f)
                     {
                         int j=arm<0 ? 0 : 2;
@@ -190,15 +193,23 @@ namespace Hills
                 {
                     float sign=side==0 ? -1 : 1;
                     Vector3 Centre(float mark) => ArmCentre(posed,pattern.Arms,pattern.Sleeve,sign*mark);
-                    Forearm[side]=Centre(.58f)-Centre(.35f);
+                    var wrist=Centre(.58f);
+                    Forearm[side]=wrist-Centre(.35f);
+                    // The forearm transform extends through the open fingers.
+                    // Remove excess reach along the palm without narrowing the
+                    // hand or lengthening fingers already curled around a grip.
+                    var hand=Centre(.81f)-wrist;
+                    trim[side]=hand-Vector3.ClampMagnitude(hand,.10f*height);
                 }
                 foreach(int i in pattern.Sleeve)
                 {
                     float mark=pattern.Arms[i], distance=Abs(mark);
-                    float grip=mark>0 ? Max(lift,reach) : reach;
+                    int side=mark<0 ? 0 : 1;
+                    float grip=Reach(mark);
                     float anchor=grip*InverseLerp(.16f,.33f,distance);
                     float along=InverseLerp(.37f,.56f,distance);
-                    posed[i]+=.1f*(anchor-along)*Forearm[mark<0 ? 0 : 1];
+                    posed[i]-=trim[side]*InverseLerp(.60f,.81f,distance);
+                    posed[i]+=.1f*(anchor-along)*Forearm[side];
                 }
                 Skin.vertices=posed;
                 Skin.RecalculateNormals();
