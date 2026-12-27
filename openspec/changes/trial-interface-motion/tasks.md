@@ -1,0 +1,4 @@
+- [ ] 1. Cover early dismissal, both motion preferences and chest interaction in the player.
+- [ ] 2. Try panel and press feedback and a hinged chest independently of commands.
+- [ ] 3. Compare isolated DOTween and native builds and retain one approach.
+- [ ] 4. Check packaged layouts, gameplay and recovery and record limits.
