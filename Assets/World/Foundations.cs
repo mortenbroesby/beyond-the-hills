@@ -21,7 +21,7 @@ namespace Hills
         bool HitSurface(Transform part,Ray ray,ref float nearest)
         {
             if(!part.gameObject.activeInHierarchy || !part.TryGetComponent<MeshRenderer>(out var renderer) ||
-                !renderer.enabled || (renderer.sharedMaterial!=solidSurface && renderer.sharedMaterial!=figureKnit) ||
+                !renderer.enabled || (renderer.sharedMaterial!=solidSurface && renderer.sharedMaterial!=figureKnit && renderer.sharedMaterial!=reservationGuide) ||
                 !renderer.bounds.IntersectRay(ray,out float start) || start>=nearest)
                 return false;
             var mesh=part.GetComponent<MeshFilter>().sharedMesh;
@@ -161,6 +161,24 @@ namespace Hills
         // as a completed stage so suspension and restore require no animation state.
         readonly List<(MeshRenderer current,MeshRenderer next,Bounds bounds)> assembly=new();
         static readonly int buildPlane=Shader.PropertyToID("_BuildPlane");
+
+        Material reservationGuide;
+        Transform Reservation(Site site)
+        {
+            if(!reservationGuide)
+            {
+                reservationGuide=Keep(new Material(Guide));
+                reservationGuide.SetInt("_DepthTest",(int)UnityEngine.Rendering.CompareFunction.LessEqual);
+                reservationGuide.SetFloat("_Reservation",1);
+            }
+            var root=Root("Clearing "+site.Kind,site.X,site.Z);
+            var area=Town.Yard(site.X,site.Z,site.Kind,site.Facing);
+            var rim=Draw("Structure",quad,reservationGuide,root).transform;
+            rim.position=Ground(area.GX*Width-.5f,area.GZ*Width-.5f)+Vector3.up*.034f;
+            rim.localRotation=Quaternion.Euler(-90,0,0);
+            rim.localScale=new Vector3(area.Width*Width,area.Height*Width,1);
+            return root;
+        }
 
         void BeginAssembly(int i,Site site)
         {

@@ -335,9 +335,10 @@ namespace Hills
             if(tool==Tool.Place)
             {
                 bool blockedAccess=false;
-                bool ok=target.HasValue && town.CanPlace(blueprint,target.Value.x,target.Value.y,planFacing,out blockedAccess);
+                bool ok=target.HasValue && town.CanPlace(blueprint,target.Value.x,target.Value.y,planFacing,out blockedAccess,allowClearing:true);
                 BuildingPreview(x,y,ok,blockedAccess);
-                if(Button(x+6,y+4,148,"Build here",true,ok)) ConfirmTool();
+                bool clear=ok && world.NeedsClearing(Town.Yard(target.Value.x,target.Value.y,blueprint,planFacing));
+                if(Button(x+6,y+4,148,clear ? "Clear & build" : "Build here",true,ok)) ConfirmTool();
                 if(Button(x+160,y+4,110,Input.touchSupported ? "Rotate" : "Rotate (R)",size:16)) RotatePlan();
                 if(Button(x+276,y+4,88,"Cancel",size:16)) Map();
                 return;
@@ -359,7 +360,7 @@ namespace Hills
             get
             {
 #if VALLEY_PROOF
-                return proof && (scenario is "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "dock" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "targets" or "troll-cave" or "energy") && Screen.width<=900 && Screen.height<=900;
+                return proof && (scenario is "clear-site" or "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "dock" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "targets" or "troll-cave" or "energy") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
 #endif

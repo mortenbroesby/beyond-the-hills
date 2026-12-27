@@ -1340,6 +1340,88 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckClearing(int step)
+        {
+            void Plan(int x,int z)
+            {
+                PlaceMode(Kind.Cottage);
+                world.Focus(x,z);
+                world.Size=zoom=narrow ? 5 : 3.5f;
+                Pick(world.View.WorldToScreenPoint(world.Ground(x,z)));
+                if(target!=new Vector2Int(x,z)) throw new Exception("Choose clearing");
+            }
+            Site Last() => town.Sites[town.Sites.Count-1];
+            switch(step)
+            {
+                case 1:
+                    StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal));
+                    town.SetStock(Good.Plank,10);
+                    break;
+                case 2:
+                    Plan(-9,-1);
+                    Shot("Preview");
+                    break;
+                case 3:
+                    Map();
+                    if(town.Sites.Count!=4 || town.Trees.Count!=3) throw new Exception("Preview moved trees");
+                    Plan(-9,-1);
+                    ConfirmTool();
+                    if(!Last().Clearing || Last().Planks!=0) throw new Exception("Reserve wooded yard");
+                    if(site>=0) throw new Exception("Leave outline visible");
+                    world.Refresh(0);
+                    Shot("Reserved");
+                    break;
+                case 4:
+                    Pick(world.View.WorldToScreenPoint(world.Ground(-9.5f,-1.5f)));
+                    if(site!=town.Sites.Count-1) throw new Exception("Inspect clearing");
+                    Shot("Order");
+                    break;
+                case 5:
+                    Deselect();
+                    world.Focus(-9,-1);
+                    world.Size=zoom=narrow ? 5 : 3.5f;
+                    Advance(5.5f);
+                    if(Last().ClearingTicks<=0 || Last().Planks!=0 || !Save()) throw new Exception("Clear before delivery");
+                    Shot("Outline");
+                    break;
+                case 6:
+                    StartValley(saved);
+                    if(!Last().Clearing) throw new Exception("Restore clearing");
+                    Advance(3);
+                    if(Last().Clearing || town.Trees.Count!=2) throw new Exception("One fir cleared");
+                    toast="";
+                    Shot("Stakes");
+                    break;
+                case 7:
+                    Advance(28);
+                    if(!Last().Complete || town.Available(Good.Log)!=1) throw new Exception("Deliver timber and finish");
+                    Shot("Cottage");
+                    break;
+                case 8:
+                    foreach(Transform plant in world.transform)
+                    {
+                        if(plant.name!="Meadow shrub" || !plant.gameObject.activeInHierarchy) continue;
+                        var pos=plant.position;
+                        int x=Mathf.RoundToInt(pos.x),z=Mathf.RoundToInt(-pos.z);
+                        if(!town.CanPlace(Kind.Cottage,x,z)) continue;
+                        Plan(x,z);
+                        ConfirmTool();
+                        if(!Last().Awaiting(x,z)) throw new Exception("Keep the bush until clearing");
+                        Deselect();
+                        world.Refresh(0);
+                        Shot("Bush");
+                        return ProofAction.Hold;
+                    }
+                    throw new Exception("Find a buildable thicket");
+                case 9:
+                    Advance(50);
+                    if(!Last().Complete || town.Available(Good.Log)!=1) throw new Exception("Clear brush without timber");
+                    Shot("AfterBrush");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSquarePlacement(int step)
         {
             if(step==1)

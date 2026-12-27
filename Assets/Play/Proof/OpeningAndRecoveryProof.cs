@@ -3512,16 +3512,20 @@ namespace Hills
                     PlaceMode(Kind.Woodcutter);
                     Pick(world.View.WorldToScreenPoint(world.Ground(-3,3)));
                     if(target!=new Vector2Int(-3,3)) throw new Exception("preview anchor");
-                    world.Preview(-3,3,blueprint,town.CanPlace(blueprint,-3,3));
+                    PreviewPlan(target.Value);
                     Shot("Preview"); break;
                 case 22:
                     void Build(Kind kind,int x,int z)
                     {
+                        int index=town.Sites.Count;
                         PlaceMode(kind);
                         Pick(world.View.WorldToScreenPoint(world.Ground(x,z)));
                         ConfirmTool();
-                        if(site<0 || town.Sites[site].Kind!=kind) throw new Exception("Pick "+kind);
-                        if(kind==Kind.Farm) town.Sites[site].MayorField=true;
+                        if(town.Sites.Count!=index+1) throw new Exception("Order "+kind);
+                        var order=town.Sites[index];
+                        if(order.Kind!=kind || order.X!=x || order.Z!=z || site!=(order.Clearing ? -1 : index))
+                            throw new Exception("Pick "+kind);
+                        if(kind==Kind.Farm) order.MayorField=true;
                     }
                     Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,4,10);
                     Build(Kind.Quarry,-9,-5); Build(Kind.Farm,0,-5);

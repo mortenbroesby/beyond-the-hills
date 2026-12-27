@@ -3,6 +3,74 @@ using System.Collections.Generic;
 
 namespace Hills
 {
+    [Serializable]
+    public struct BrushCell
+    {
+        public int X,Z;
+        public BrushCell(int x,int z) { X=x; Z=z; }
+    }
+
+    public partial class Site
+    {
+        public List<BrushCell> Brush=new List<BrushCell>();
+        public int ClearingTicks;
+        public bool Clearing => Brush.Count>0;
+        public bool Awaiting(int x,int z)
+        {
+            foreach(var cell in Brush) if(cell.X==x && cell.Z==z) return true;
+            return false;
+        }
+    }
+
+    public partial class Town
+    {
+        public bool PendingClear(int x,int z)
+        {
+            foreach(var site in Sites) if(site.Clearing && site.Awaiting(x,z)) return true;
+            return false;
+        }
+
+        public bool TimberIn(GridFootprint yard)
+        {
+            foreach(var tree in Trees) if(yard.Contains(tree.GX,tree.GZ)) return true;
+            return false;
+        }
+
+        public const int ClearDuration=60;
+        internal bool ValidClearing(Site site)
+        {
+            if(site.Brush==null || site.ClearingTicks<0 || site.ClearingTicks>=ClearDuration) return false;
+            if(!site.Clearing) return site.ClearingTicks==0;
+            if(site.Complete || site.Kind==Kind.Hall || site.Progress!=0 || site.Planks!=0 || site.Stones!=0) return false;
+            var yard=Yard(site.X,site.Z,site.Kind,site.Facing);
+            var seen=new HashSet<int>();
+            foreach(var p in site.Brush)
+                if(!Inside(p.X,p.Z) || !yard.Contains(Fine(p.X),Fine(p.Z)) || !seen.Add(Cell(p.X,p.Z))) return false;
+            return true;
+        }
+
+        void ClearPlant(Site site,Worker worker)
+        {
+            var p=site.Brush[0];
+            var tree=TreeAt(p.X,p.Z);
+            worker.Status=site.Status=tree==null ? "Clearing brush" : "Felling timber";
+            if(++site.ClearingTicks<ClearDuration) return;
+            site.ClearingTicks=0;
+            site.Brush.RemoveAt(0);
+            if(tree!=null)
+            {
+                if(tree.Ripe)
+                {
+                    // Salvage the second section at the accessible gate, outside the future walls.
+                    FellFir(worker,p.X,p.Z,site);
+                }
+                else { Trees.Remove(tree); forestryRevision++; }
+            }
+            if(!site.Clearing) site.Status="Awaiting supplies";
+            if(!site.Clearing || worker.Cargo!=Good.None) worker.GoHome();
+        }
+    }
+
     internal static class ConstructionWork
     {
         public static bool Staged(Site site,Good arriving=Good.None)
