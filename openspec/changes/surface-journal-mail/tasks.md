@@ -9,3 +9,8 @@ Passed dotnet run --project Tests -c Release and Unity 6000.3.31f1 ProofMac mail
 - [x] 6. Swap role and Map, check both roles and verify that journal notices stay attached.
 
 After the swap, repeated all player checks above and meadow-map at 390×844. Verified both role targets, opening Map, the journal attachment and the same anchors after founding.
+
+## Illustrated journal
+- [ ] 7. Build the approved single-page frame and dynamic illustrated letters with filters and scrolling.
+- [ ] 8. Connect all five tabs to live data and preserve existing role, activity and return routes.
+- [ ] 9. Verify mixed correspondence, drag versus tap, full and empty lists and actual portrait, landscape and desktop layouts.

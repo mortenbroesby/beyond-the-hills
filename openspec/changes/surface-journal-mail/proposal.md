@@ -18,3 +18,7 @@ River Meadow HUD, journal, current-build checkpoint state and player proofs. No 
 Player review showed that returning through three pages after reading is slow. Offer a one-tap return to play.
 
 Owner follow-up: swap the role and Map slots while keeping the book in place.
+
+## Illustrated journal
+
+Adopt the owner's selected single-page Hybrid Fjord concept. Bring live correspondence to the first page with portraits and sealed unread mail, and make the tab strip usable for actual activities.
