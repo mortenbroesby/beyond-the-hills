@@ -92,3 +92,6 @@
 .game-plate.held, .map-hud .hud-key:active, .site-action:active {
     -unity-background-image-tint-color: #dbdbdb;
 }
+
+.life-dial { background-image: url("SatinDial.png"); }
+.life-socket { background-image: url("SatinSocket.png"); }
