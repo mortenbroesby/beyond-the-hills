@@ -27,26 +27,45 @@ namespace Hills
             return t;
         }
 
+        void BuildFullVillage()
+        {
+            Reveal(0,0,30);
+            Trees.RemoveAll(p=>Parent(p.GX)>=-17 && Parent(p.GX)<=6 && Math.Abs(Parent(p.GZ))<=16);
+            foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
+                StudyProgress[(int)topic]=StudyCost(topic);
+            SetStock(Good.Plank,34);
+            if(!BuildSquare(0,3) || !BuildBonfire(-5,3)) throw new InvalidOperationException("Missing meeting place");
+
+            // The timber yard sits uphill. The mill and bakery share the farms’ lane.
+            FinishedSite(Kind.Carpenter,0,-5);
+            FinishedSite(Kind.Woodcutter,-5,-5);
+            FinishedSite(Kind.Sawmill,-10,-5);
+            FinishedSite(Kind.Farm,-10,8);
+            FinishedSite(Kind.Farm,-5,8);
+            FinishedSite(Kind.Windmill,0,8);
+            FinishedSite(Kind.Bakery,5,8);
+            FinishedSite(Kind.Quarry,-14,8);
+
+            // Older turf homes flank the hall. Larger homes face each other across the street.
+            FinishedSite(Kind.Cottage,-4,0);
+            FinishedSite(Kind.Cottage,4,0);
+            FinishedSite(Kind.FamilyCottage,-9,0);
+            FinishedSite(Kind.FamilyCottage,-9,3,2);
+            FinishedSite(Kind.FamilyCottage,-12,-9);
+            FinishedSite(Kind.FamilyCottage,4,3,2);
+            FinishedSite(Kind.Longhouse,-14,0);
+            FinishedSite(Kind.Longhouse,-14,3,2);
+
+            foreach(var (a,b,c,d) in new[]{(-14,1,4,1),(-14,2,-7,2),(-7,1,-7,2),(4,1,4,2),
+                (-10,-4,0,-4),(-7,-4,-7,1),(-12,-8,-10,-8),(-10,-8,-10,-7),(-10,-7,-7,-7),
+                (-7,-7,-7,-4),(-2,1,-2,9),(-14,9,5,9)})
+                if(!BuildRoad(a,b,c,d)) throw new InvalidOperationException($"Missing village lane at {a},{b}");
+        }
+
         public static Town BuildingRush()
         {
             var t=NewVillage(9,Difficulty.Easy,appointMayor:true);
-            t.Reveal(0,0,30);
-            t.Trees.RemoveAll(p=>Parent(p.GX)>=-17 && Parent(p.GX)<=6 && Math.Abs(Parent(p.GZ))<=16);
-            foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
-                t.StudyProgress[(int)topic]=t.StudyCost(topic);
-            t.SetStock(Good.Plank,33);
-            if(!t.BuildSquare(-10,10)) throw new InvalidOperationException("Missing district square");
-            t.FinishedSite(Kind.Carpenter,0,-5);
-            t.FinishedSite(Kind.Woodcutter,-5,-5);
-            t.FinishedSite(Kind.Sawmill,-10,-5);
-            t.FinishedSite(Kind.Farm,-10,5);
-            t.FinishedSite(Kind.Farm,-5,5);
-            t.FinishedSite(Kind.Windmill,0,5);
-            t.FinishedSite(Kind.Bakery,5,5);
-            t.FinishedSite(Kind.Quarry,-15,5);
-            foreach(var (x,z) in new[]{(-20,-5),(-10,0),(-15,0),(-20,0),(0,-10),(-5,-10),(-10,-15),
-                (-10,-10),(-20,-10),(0,10),(5,10),(-20,10),(0,-15),(-5,-15),(-20,5),(-15,-15)})
-                t.FinishedSite(Kind.Cottage,x,z);
+            t.BuildFullVillage();
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
             foreach(var w in t.Workers)
             {
@@ -60,12 +79,12 @@ namespace Hills
             t.GrainSeeds=32;
             t.SetStock(Good.Log,12);
             t.SetStock(Good.Stone,24);
-            foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-6),(Kind.Quarry,-3,-1),(Kind.Bakery,-6,0),
+            foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-6),(Kind.Quarry,-15,-8),(Kind.Bakery,-7,12),
                 (Kind.Woodcutter,3,-3),(Kind.Windmill,4,-10),(Kind.Farm,-15,11),
                 (Kind.Woodcutter,-8,-8),(Kind.Quarry,-3,-8),(Kind.Bakery,-13,-13),
                 (Kind.Carpenter,-8,-13),(Kind.Windmill,-3,-13),(Kind.Woodcutter,2,-13)})
-                if(!t.Place(kind,x,z)) throw new InvalidOperationException("Missing building project "+kind);
-            t.PrepareHarvest(-3,9);
+                if(!t.Place(kind,x,z)) throw new InvalidOperationException($"Missing building project {kind} at {x},{z}");
+            t.PrepareHarvest(-3,12);
             t.OpenDay();
             t.Tick(6);
             return t;
@@ -125,7 +144,7 @@ namespace Hills
                 if(!t.ChangeTurbine(x,z,false)) throw new InvalidOperationException("Missing turbine "+x+","+z);
             if(!t.ChangeMotor(staffed,false) || !t.ChangeMotor(automatic,false) || !t.ChangeFeeder(automatic,false))
                 throw new InvalidOperationException("Missing sawmill drive");
-            foreach(var (a,b,c,d) in new[]{(-20,-3,-4,-3),(-20,-3,-20,5),(-12,-3,-12,-1),(-10,-3,-10,-4),(-4,-2,0,-2),(-4,-3,-4,-2)})
+            foreach(var (a,b,c,d) in new[]{(-20,-3,-4,-3),(-20,-3,-20,5),(-12,-3,-12,-2),(-10,-3,-10,-4),(-4,-2,0,-2),(-4,-3,-4,-2)})
                 if(!t.BuildRoad(a,b,c,d)) throw new InvalidOperationException("Missing timber road");
             // Leave a working stand at the logging end and small windbreaks among the homes.
             foreach(var (x,z) in new[]{(-21,-10),(-20,-8),(-19,-11),(-21,-7),(-19,-8),(-18,-6),

@@ -62,7 +62,7 @@ namespace Hills
                     plume.enabled = true;
                     float width = BuildingWidth(site.Kind);
                     var flue = CookingAtHome(site) ?
-                        (site.Kind==Kind.Cottage ? new Vector3(-.66f,2.22f,.96f) : new Vector3(-.39f,2.9f,.96f)) :
+                        (site.Kind==Kind.Cottage ? new Vector3(-.66f,2.22f,.96f) : new Vector3(-.39f,2.9f,1.96f)) :
                         hall ? BuildingModel.Flue : furnace ? BuildingModel.MetalFlue(site.Kind) : BuildingModel.OvenFlue;
                     plume.transform.rotation = View.transform.rotation;
                     plume.transform.localScale = new Vector3(.32f,.39f,1)*width;

@@ -42,7 +42,7 @@ Open **Settings → [Scenarios](https://github.com/mortenbroesby/beyond-the-hill
 | --- | --- |
 | [Established village](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Established.png) | Four residents and six beds. Choose who plans new buildings while the village is paused. Start beside a farmer sowing, a harvester and a forager working the neighbouring berry patch. Watch the [field crew](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Harvest.png) or guide Runa. |
 | [Electric city](#electric-city) | Twelve residents. Follow the road from the logging camp to two sawmills. Compare a staffed motor with an automatic feeder. Inspect the eight-cell battery block, engineering workshop, copper quarry and backup generator. The mayor’s expansion plans are paused. |
-| [Building rush](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Rush.png) | A full 32-resident town starts twelve construction projects at once. Follow builders and deliveries or speed up time to see the sites finish. |
+| Building rush | Follow 32 residents as they tackle twelve construction projects. Look for the timber yard above the homes and the mill and bakery along the farms’ lane. |
 
 Established village and Building rush have working fields. In [Building rush](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Food.png), look for the two red barns and the nearby forager’s hut. Watch workers carry sheaves to the barn and baskets to the hut. A carrier brings the berries to the hall. Once the grain store fills, crews wait for demand.
 
@@ -309,7 +309,7 @@ On a wooded building site, **Clear & build** reserves the yard with a faint outl
 
 If you see [Keep a path to the hall](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/BlockedDoor.png), a wall would cut off a doorway. Try [rotating the plan](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/OpenPassage.png) before moving it. Liv checks the same routes. A walkable gap is enough, even without a road.
 
-Choose **Turf cottage** for a low grass roof, red walls and a stone chimney. Its 2×3 plot houses two for one plank. The **Family cottage** has dormers over a sheltered entrance and a 3×3 plot. It houses four for two planks and one stone. Both plans include the front path.
+Choose **Turf cottage** for a low grass roof, red walls and a stone chimney. Its 2×3 plot houses two for one plank. The **Family cottage** has a sheltered entrance, dormers and two windows along each side on a 3×4 plot. It houses four for two planks and one stone. Both plans include the front path.
 
 **Timber longhouse** houses six on a 5×3 plot for three planks and one stone. Walk up to any of three veranda doors to enter the common room. Workers use the centre gate. **Loft house** houses six on a 3×3 plot for four planks and two stone. Look for the blue-green walls and outside stair. Tap **Stairs** inside to cycle through three levels. Each has two beds and its own chest. [Compare the rooms and buildings](captures/Architecture/README.md#six-person-homes).
 
@@ -946,7 +946,7 @@ Listen for birds and wind, then pan to the river to bring the brook forward. Red
 
 Autosave runs every minute of simulation time. Save before closing a browser tab. Keep using the same browser and address to continue. **Every new build starts fresh.** Continue and restore work only in the same build on the same device and browser. Starting over replaces the current game.
 
-The population limit is 32 residents plus Runa. [Building rush](#try-a-village-scenario) opens at that limit without using the separate developer stress save.
+The population limit is 32 residents plus Runa. Both full villages have two turf cottages, four family cottages and two longhouses. Follow the lanes from the hall to the homes, square and bonfire. [Building rush](#try-a-village-scenario) opens at that limit without using the separate developer stress save.
 
 Each valley keeps two local checkpoints. If the newest is unreadable, the game tries the previous one. Clearing browser storage removes both checkpoints. A save warning means your latest changes may be missing.
 
@@ -964,7 +964,7 @@ Use [Village Lab](Tools/VillageLab/README.md) to compare seeded villages, trace 
 
 Run `DOTNET_TieredCompilation=0 dotnet run --project Tests -c Release -- --crowd-profile` to time one simulated day in an opening village and the playable 32-resident test. Compare the state digests on the same runtime before comparing timings. See [measurements and remaining costs](openspec/changes/profile-crowded-simulation/tasks.md). These timings exclude rendering.
 
-For packaged frame, checkpoint and memory measurements use the [Building rush profile](openspec/changes/consolidate-valley/players.md). See the [resident costs and memory comparison](openspec/changes/trim-village-refresh/tasks.md). It starts 32 residents and 12 projects in Mac and Web development builds.
+For packaged frame, checkpoint and memory measurements use the [Building rush profile](openspec/changes/consolidate-valley/players.md). See the [resident costs and memory comparison](openspec/changes/trim-village-refresh/tasks.md). It starts 32 residents and 12 projects in Mac and Web development builds. Older measurements used sixteen small cottages. Record a fresh baseline for the eight-home layout.
 See [Unity worker skinning](openspec/changes/skin-village-workers/tasks.md) for the pose comparison, frame times and memory trade-off.
 
 See [Tune village production](Economy/README.md) to edit building costs, pack sizes, trading prices and workshop batches.

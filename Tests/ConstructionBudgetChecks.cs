@@ -38,7 +38,7 @@ static class ConstructionBudgetChecks
         t.DayTick=0;
         for(int i=0;i<2400 && t.Beds<8;i++) t.Tick(.05f);
         Check(t.Beds==8 && t.CottagePlan().Queued==0 && t.CottagePlan().Total==10,"Delivered beds counted once");
-        Check(Town.Dimensions(Kind.Cottage)==(2,3) && Town.Dimensions(Kind.FamilyCottage)==(3,3),
+        Check(Town.Dimensions(Kind.Cottage)==(2,3) && Town.Dimensions(Kind.FamilyCottage)==(3,4),
             "Actual cottage yards");
         Check(t.CottagePlan(Kind.FamilyCottage).Total==12 && t.Place(Kind.FamilyCottage,-5,5) &&
             t.PlannedBeds()==4,"Four permanent beds in the family order");

@@ -159,7 +159,7 @@ namespace Hills
 
         Mesh CottageShell(bool turf,int stage,string label,bool miller=false,bool personal=false)
         {
-            float w=turf ? .79f : 1.26f, d=.74f;
+            float w=turf ? .79f : 1.26f, d=turf ? .74f : 1.38f;
             float eave=turf ? 1.27f : 1.55f, rise=turf ? .36f : 1.18f;
             if(stage==0) Stakes(w,d);
             if(stage>=1) Sill(w,d);
@@ -196,7 +196,19 @@ namespace Hills
                     Window(new Vector3(-.34f,.81f,Centre-d-.052f),0,.76f);
                     Window(new Vector3(0,.82f,Centre+d+.052f),180,.75f);
                 }
-                else Cladding(w,d,eave,rise,Red,false);
+                else Cladding(w,d,eave,rise,Red,false,sideBays:2);
+            }
+            if(!turf)
+            {
+                if(stage==4)
+                {
+                    Shingles(w,d,eave,rise,Dye(0x65443b),Trim);
+                    RearElevation(Kind.FamilyCottage,w,Centre+d);
+                    Dormer(-1);
+                    Dormer(1);
+                }
+                // Keep the front wall just inside the open lane and the ridge cap inside the rear row.
+                for(int i=0;i<vertices.Count;i++) vertices[i]+=Vector3.forward*.39f;
             }
             if(stage==4)
             {
@@ -212,28 +224,25 @@ namespace Hills
                 }
                 else
                 {
-                    Shingles(w,d,eave,rise,Dye(0x65443b),Trim);
-                    RearElevation(Kind.FamilyCottage,w,Centre+d);
-                    // The front porch sits on the gate axis. Both roof slopes have a dormer.
+                    const float front=-.49f;
                     foreach(int side in new[]{-1,1})
                     {
-                        Block(side*.36f,.74f,-.58f,.068f,1.08f,.072f,Trim);
-                        Beam(new Vector3(side*.36f,1.04f,-.58f),new Vector3(side*.17f,1.28f,-.58f),.048f,Heart);
-                        Block(side*.84f,.52f,-.38f,.54f,.115f,.17f,Bark);
+                        Block(side*.36f,.74f,front-.34f,.068f,1.08f,.072f,Trim);
+                        Beam(new Vector3(side*.36f,1.04f,front-.34f),new Vector3(side*.17f,1.28f,front-.34f),.048f,Heart);
+                        Block(side*.84f,.52f,front-.14f,.54f,.115f,.17f,Bark);
                         for(int i=-2;i<=2;i++)
-                            Block(side*.84f+i*.093f,.615f+.05f*Roll(),-.393f,.087f,.099f,.079f,Weather(Spruce));
+                            Block(side*.84f+i*.093f,.615f+.05f*Roll(),front-.153f,.087f,.099f,.079f,Weather(Spruce));
                         for(int i=-2;i<=2;i++)
-                            Block(side*.84f+i*.093f,.69f+.04f*Roll(),-.393f,.049f,.059f,.051f,i%2==0 ? Ochre : Red);
-                        Dormer(side);
+                            Block(side*.84f+i*.093f,.69f+.04f*Roll(),front-.153f,.049f,.059f,.051f,i%2==0 ? Ochre : Red);
                     }
-                    Board(new Vector3(0,1.4f,-.47f),new Vector3(.94f,.073f,.57f),Slate,Quaternion.Euler(-14,0,0));
-                    Block(0,.058f,-.64f,.92f,.108f,.25f,Stone);
+                    Board(new Vector3(0,1.4f,front-.23f),new Vector3(.94f,.073f,.57f),Slate,Quaternion.Euler(-14,0,0));
+                    Block(0,.058f,front-.4f,.92f,.108f,.25f,Stone);
                 }
-                float flueX=turf ? -.16f : -.39f, height=turf ? 2.22f : 2.9f;
+                float flueX=turf ? -.16f : -.39f, flueZ=turf ? .96f : 1.96f, height=turf ? 2.22f : 2.9f;
                 for(int i=0;i<9;i++)
-                    Block(flueX,height-.14f-i*.099f,.96f,.265f+.028f*Roll(),.096f,.28f+.026f*Roll(),Weather(Stone));
-                Block(flueX,height-.042f,.96f,.34f,.09f,.35f,Ash);
-                Block(flueX,height+.006f,.96f,.19f,.01f,.19f,Tar);
+                    Block(flueX,height-.14f-i*.099f,flueZ,.265f+.028f*Roll(),.096f,.28f+.026f*Roll(),Weather(Stone));
+                Block(flueX,height-.042f,flueZ,.34f,.09f,.35f,Ash);
+                Block(flueX,height+.006f,flueZ,.19f,.01f,.19f,Tar);
             }
             if(miller)
             {

@@ -1841,8 +1841,8 @@ namespace Hills
                 Built(Kind.FamilyCottage,-2,4);
                 for(int i=0;i<8;i++) town.Sites[2+i/4].ResidentFaces |= 1L << town.Workers[i].Face;
                 Advance(.1f);
-                ProofPlot(Kind.FamilyCottage,-2,7,false);
-                if(town.CanPlace(Kind.FamilyCottage,-2,7,0,out bool sealedDoor) || !sealedDoor)
+                ProofPlot(Kind.FamilyCottage,-2,8,false);
+                if(town.CanPlace(Kind.FamilyCottage,-2,8,0,out bool sealedDoor) || !sealedDoor)
                     throw new Exception("Missing access warning");
                 ConfirmTool();
                 if(town.Sites.Count!=4) throw new Exception("Sealed a door");
@@ -1852,7 +1852,7 @@ namespace Hills
             {
                 RotatePlan();
                 RotatePlan();
-                if(!town.CanPlace(Kind.FamilyCottage,-2,7,planFacing)) throw new Exception("Open passage");
+                if(!town.CanPlace(Kind.FamilyCottage,-2,8,planFacing)) throw new Exception("Open passage");
                 Shot("Passage");
             }
             if(step==3)

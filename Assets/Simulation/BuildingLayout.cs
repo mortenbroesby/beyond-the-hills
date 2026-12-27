@@ -44,7 +44,7 @@ namespace Hills
             Kind.HaulingPost => new BuildingLayout(roomRows:7,outdoor:true),
             Kind.Tavern => new BuildingLayout(roomWidth:13),
             Kind.Forester => new BuildingLayout(roomWidth:9,outdoor:true),
-            Kind.FamilyCottage => new BuildingLayout(roomWidth:13,beds:4),
+            Kind.FamilyCottage => new BuildingLayout(depth:4,roomWidth:13,beds:4),
             Kind.Longhouse => new BuildingLayout(width:5,roomWidth:19,beds:6),
             Kind.LoftHouse => new BuildingLayout(levels:3,beds:6),
             Kind.Forager => new BuildingLayout(roomWidth:7,roomRows:7),

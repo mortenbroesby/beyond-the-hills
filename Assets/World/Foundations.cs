@@ -239,6 +239,12 @@ namespace Hills
             if(!body.gameObject.activeInHierarchy ||
                body.GetComponent<MeshFilter>().sharedMesh.name!=site.Kind+" stage "+site.Stage)
                 throw new System.Exception("Missing "+site.Kind+" geometry "+site.Stage);
+            if(site.Kind==Kind.FamilyCottage)
+            {
+                var bounds=body.GetComponent<MeshFilter>().sharedMesh.bounds;
+                if(bounds.size.z<2.75f || bounds.max.z>2.5f || bounds.min.z< -1.05f)
+                    throw new System.Exception("Family cottage length at stage "+site.Stage+" "+bounds);
+            }
         }
 
         public void VerifyFoundations()
@@ -249,8 +255,8 @@ namespace Hills
                 var body=houses[i].Find("Structure");
                 var bounds=body.GetComponent<MeshFilter>().sharedMesh.bounds;
                 // The barn is centred on its gate. Its bound straw projects to -0.89.
-                float front=s.Kind switch { Kind.Farm=>-.90f, Kind.Warehouse=>-1.05f, _=>-.83f };
-                float back=s.Kind switch { Kind.Farm=>.90f, Kind.Warehouse=>2.5f, _=>1.75f };
+                float front=s.Kind switch { Kind.Farm=>-.90f, Kind.Warehouse or Kind.FamilyCottage=>-1.05f, _=>-.83f };
+                float back=s.Kind switch { Kind.Farm=>.90f, Kind.Warehouse or Kind.FamilyCottage=>2.5f, _=>1.75f };
                 float height=s.Stage<2 ? .18f : 1;
                 if(body.position!=Ground(s.X,s.Z) || body.rotation!=FacingRotation(s.Facing) ||
                    bounds.min.y>.01f || bounds.max.y<height || bounds.size.z<1 ||
