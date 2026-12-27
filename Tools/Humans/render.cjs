@@ -37,7 +37,7 @@ const { chromium } = require('playwright-core'),
       await shot(name, width, 1.025, 0.91, 1.12, angle, 0.1, 0.16);
     await shot('Play', width, 2.85, 0.89, 1.28, -0.48, 0.615, 0.15);
     if (process.env.FRAMES)
-      for (let i = 0; i < 60; i++)
+      for (let i = 0; i < 60; i++) {
         await shot(
           'Frame' + String(i).padStart(2, '0'),
           960,
@@ -47,7 +47,10 @@ const { chromium } = require('playwright-core'),
           0.46 + 0.75 * Math.sin((i * Math.PI) / 30),
           0.13,
           i / 30,
+          i / 60,
         );
+        await shot('Look' + String(i).padStart(2, '0'), 960, 0.32, 1.56, 0.418, 0.04, 0.04, 0.04, i / 60);
+      }
   } finally {
     await browser.close();
   }

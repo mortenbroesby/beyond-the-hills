@@ -38,7 +38,7 @@ function surface(parent, pts, colors, tris) {
   return mesh(parent, geo, null);
 }
 export async function dress(root, name) {
-  const [vertices, tris] = await (await fetch(name + '.json')).json();
+  const [vertices, tris, blink, smile] = await (await fetch(name + '.json')).json();
   const male = name === 'Erik',
     runa = name === 'Runa';
   const face = new T.Group();
@@ -67,11 +67,24 @@ export async function dress(root, name) {
 
       point[0] *= 1 + 0.13 * bell(y + 0.62, 0.14);
       point[1] +=
-        (male ? 0.037 : runa ? 0.058 : 0.032) * bell(u - 0.204, 0.12) * bell(y + (male ? 0.71 : 0.62), 0.154);
+        (male ? 0.024 : runa ? 0.029 : 0.025) * bell(u - 0.204, 0.12) * bell(y + (male ? 0.71 : 0.62), 0.154);
     }
     colors.push(...dye.lerp(C(hair), beard).toArray());
   }
   const head = surface(face, vertices.flat(), colors, tris);
+  head.geometry.morphTargetsRelative = true;
+  head.geometry.morphAttributes.position = [blink, smile].map(
+    (delta) => new T.Float32BufferAttribute(delta.flat(), 3),
+  );
+  head.updateMorphTargets();
+  const eyes = [];
+  function expression(time) {
+    const cycle = (time + (male ? 0.67 : runa ? 0 : 0.32)) % 1;
+    const blinkWeight = 1 - T.MathUtils.smoothstep(abs(cycle - 0.2), 0.006, 0.052);
+    head.morphTargetInfluences[0] = blinkWeight;
+    head.morphTargetInfluences[1] = (male ? 0.3 : runa ? 0.34 : 0.33) * (0.5 + 0.5 * cos(2 * PI * cycle));
+    for (const eye of eyes) eye.scale.y = 1 - 0.965 * blinkWeight;
+  }
   head.updateMatrixWorld(true);
   const front = (x, y) => {
     const ray = new T.Raycaster(V(x, y, 1), V(0, 0, -1));
@@ -79,11 +92,14 @@ export async function dress(root, name) {
   };
   for (const s of [-1, 1]) {
     const x = s * (male ? 0.294 : 0.289);
-    sphere(face, 0xe9ddd1, [x, 0, 0.002], [0.152, 0.152, 0.156]);
-    sphere(face, runa ? 0x2d5157 : 0x43291c, [x, 0, 0.151], [0.064, 0.064, 0.012]);
-    sphere(face, 0x170f0b, [x, 0, 0.163], [0.033, 0.033, 0.005]);
-    sphere(face, 0xf6e9d8, [x - 0.02, 0.02, 0.168], [0.011, 0.011, 0.004]);
-    sphere(face, 0xfff0d7, [x + 0.025, 0.003, 0.164], [0.005, 0.005, 0.002]);
+    const eye = new T.Group();
+    face.add(eye);
+    eyes.push(eye);
+    sphere(eye, 0xe9ddd1, [x, 0, 0.002], [0.152, 0.152, 0.156]);
+    sphere(eye, runa ? 0x2d5157 : 0x43291c, [x, 0, 0.151], [0.064, 0.064, 0.012]);
+    sphere(eye, 0x170f0b, [x, 0, 0.163], [0.033, 0.033, 0.005]);
+    sphere(eye, 0xf6e9d8, [x - 0.02, 0.02, 0.168], [0.011, 0.011, 0.004]);
+    sphere(eye, 0xfff0d7, [x + 0.025, 0.003, 0.164], [0.005, 0.005, 0.002]);
     const brow = Array.from({ length: 10 }, (_, i) => {
       const a = s * (0.129 + i * 0.041),
         b = 0.166 + 0.048 * sin(i * 0.36) - i * 0.006 + s * 0.014;
@@ -199,7 +215,7 @@ export async function dress(root, name) {
       }
     surface(collar, fabric, pigment, seams);
     root.getObjectByName('neck_01').attach(collar);
-    return () => {};
+    return (_, time) => expression(time);
   }
   const wrap = new T.Group();
   root.add(wrap);
@@ -273,7 +289,8 @@ export async function dress(root, name) {
   sphere(wrap, highlight, [0.082, -0.299, 0.173], [0.022, 0.032, 0.018]);
   root.getObjectByName('spine_03').attach(wrap);
   const p = cape.geometry.attributes.position;
-  return (phase) => {
+  return (phase, time) => {
+    expression(time);
     // Let each swept elbow push back its own side of the cloak.
     const clearance = ['r', 'l'].map((side) => {
       const elbow = root.getObjectByName('lowerarm_' + side).getWorldPosition(V());

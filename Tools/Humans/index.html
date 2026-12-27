@@ -68,7 +68,7 @@
     });
     cast.push({ root, pose, garment, shadows });
   }
-  window.show = (width, scale, height, spacing, angle, pitch, phase) => {
+  window.show = (width, scale, height, spacing, angle, pitch, phase, time = 0) => {
     renderer.setSize(width, width / 2);
     camera.zoom = 0.5 / scale;
     camera.updateProjectionMatrix();
@@ -79,7 +79,7 @@
       root.rotation.set(0, 0, 0);
       const t = (phase + i * 0.17) % 1;
       pose(t, sample(t), 0.27 * Math.sin(phase * Math.PI * 2 + i * 2));
-      garment(t);
+      garment(t, time);
       root.position.x = (i - 1) * spacing;
       root.rotation.y = angle;
       for (const [foot, shadow] of shadows) {

@@ -44,9 +44,25 @@ def head(name, shapes):
                 vertices.append([round(x - y, 5) for x, y in zip(points[i], mid)])
         for k in range(2, len(face)):
             triangles.extend(lookup[i] for i in (face[0], face[k - 1], face[k]))
+
+    def expression(*names):
+        delta = [[0.0, 0.0, 0.0] for _ in vertices]
+        for unit in names:
+            with gzip.open(source / f"{unit}.gz", "rt") as file:
+                for line in file:
+                    index, *amount = line.split()
+                    if int(index) in lookup:
+                        d = delta[lookup[int(index)]]
+                        for axis, n in enumerate(amount):
+                            d[axis] += float(n)
+        assert any(any(row) for row in delta)
+        return delta
+
+    blink = expression("eye-left-closure", "eye-right-closure")
+    smile = expression("mouth-corner-puller")
     assert len(triangles) > 3000
     (dest / f"{name}.json").write_text(
-        json.dumps([vertices, triangles], separators=(",", ":"))
+        json.dumps([vertices, triangles, blink, smile], separators=(",", ":"))
     )
 
 
