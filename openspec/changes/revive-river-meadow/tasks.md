@@ -4,7 +4,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 ### Village opening
 - [x] 1.1 Test and deliver six housed neighbours, two occupied cottages, a furnished hall and cultivated garden on the public start. Preserve solo founding and both planners.
 - [x] 1.2 Weather the hall, add the broken cart, communal fire and unfinished work. Check all bearings.
-- [ ] 2. Offer sawmill, farmland and bridge restorations with real costs, consequences, optional order and mayor support.
+- [x] 2. Offer sawmill, farmland and bridge restorations with real costs, consequences, optional order and mayor support.
 - [ ] 3. Show clearance, foundations, frame, enclosure and furnishing with workers and delivery activity.
 - [ ] 4. Bring families by cart, with temporary shelter, permanent housing or departure and skills that matter.
 
@@ -38,3 +38,13 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [1.1 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/323) at ed5800ef. Verified the remote tree against the checked PR head. Review confirmed the specification was in its own parent commit.
 - Release scenarios passed with four seeds across Easy and Normal, manual and delegated planning, four loose planks, six occupied beds before construction and at least eight beds after work and recovery.
 - ProofMac `quick-village` passed at 390×844, 844×390 and 1280×720. Under `Builds/Hour-{width}-quick-village`, Morning0–3 show the frame and hall from four bearings. Morning3 exposes the separated wheel and EveningSquare shows the lit fire, finished housing and anchored bottom toolbar. The hall obscures part of the cart from the initial bearing. These are desktop-player captures, not physical-device acceptance.
+
+### 2 details
+- [x] Verify explicit orders, one-time costs, reserves, recovery and all six orderings on Easy and Normal.
+- [x] Add Marta’s advice and three projects to the Mayor route and check manual and delegated paths.
+- [x] Verify the actual completion effects and packaged interaction including safe exit in portrait, landscape and mouse layouts.
+
+### 2 evidence · 27 December 2026
+- [1.2 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/324) at 4f82f1f1. Verified the remote tree. Decisions 01, 08, 11, 12 and 19 guide these optional orders.
+- Release scenarios covered both difficulties, all six orderings, both planners, refusal with insufficient stone, no double claim, save recovery, an added bridge, and actual plank and grain output. The first field test produced no grain. Reserving a validated field with the order gave 10 grain on day one under manual planning with a woodcutter and 8 with Marta, in both modes on seed 9.
+- ProofMac `restore-village` passed at 390×844, 844×390 and 1280×720. Under `Builds/Hour-{width}-restore-village`, VillageChoice shows the entry cue, Mayor and Restorations keep controls inside the panel, AfterBridge disables the used option and Restored shows the bottom Village toolbar. No personal joystick in Village view. Closing the panel spent nothing. Reopening after recovery preserved costs. Simulated button submits, not physical touch or mouse input.

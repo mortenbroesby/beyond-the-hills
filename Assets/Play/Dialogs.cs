@@ -102,6 +102,7 @@ namespace Hills
                 case Panel.Mayor:
                     MayorProfile(x,y,width);
                     break;
+                case Panel.Restorations: RestorationOrders(x,y,width); break;
                 case Panel.Power: PowerMenu(x,y,width); break;
                 case Panel.Construct:
                     WorkshopMenu(x,y,width);
@@ -143,13 +144,49 @@ namespace Hills
                 if(!town.SetPlanning(leader<0)) Notice("No villager is available right now.");
                 return;
             }
-            Label(x+6,y+(leader>=0 ? 293 : 245),width-12,54,leader<0 ?
+            if(town.OldWorks!=Restoration.None)
+            {
+                if(Button(x,y+307,width,"Restorations",true)) { Open(Panel.Restorations); return; }
+            }
+            else Label(x+6,y+(leader>=0 ? 293 : 245),width-12,54,leader<0 ?
                 "A mayor plans homes and workshops for the village." :
                 (town.Temporary ? "Dismiss mayor" : "Take charge")+" ends "+name+"’s appointment.",15);
             if(Button(x,y+374,width,leader>=0 ? "Change mayor" : "Choose a villager"))
             {
                 RequestVillage(()=>{ Deselect(); Open(Panel.People); });
             }
+        }
+
+        // The panel pauses time. Search for clear fields and routes once on entry.
+        (Restoration Pick,string Mill,string Field,string Crossing) restorationAdvice;
+
+        void RestorationOrders(float x,float y,float width)
+        {
+            var pick=restorationAdvice.Pick;
+            string tip=pick switch {
+                Restoration.Mill=>"The river can turn our saw again.",
+                Restoration.Field=>"We could use grain for winter.",
+                Restoration.Crossing=>"Let’s get across the river.",
+                _=>"Let’s check our supplies and crew."
+            };
+            Portrait(0,x+4,y,52);
+            Label(x+60,y,width-64,52,"Marta · "+tip,16,true,Gold);
+            Label(x,y+52,width,32,$"{town.Available(Good.Plank)} planks · {town.Available(Good.Stone)} stone in stock",15);
+            bool Row(int row,Restoration work,string issue,string title,string benefit)
+            {
+                float top=y+87+row*101;
+                Rule(x,top,width);
+                Label(x,top+3,width,36,issue ?? benefit,15,true,work==pick ? Gold : Cream);
+                if(!Button(x,top+41,width,title,work==pick,issue==null,16,48)) return false;
+                if(!town.RestoreWorks(work)) return false;
+                Map();
+                if(Save()) Notice("Restoration underway");
+                return true;
+            }
+            if(Row(0,Restoration.Mill,restorationAdvice.Mill,"Restore mill · 2 planks, 1 stone","Saw logs into planks by the river")) return;
+            if(Row(1,Restoration.Field,restorationAdvice.Field,"Reclaim field · 1 stone","Grow grain for the bakery")) return;
+            if(Row(2,Restoration.Crossing,restorationAdvice.Crossing,"Repair bridge · 1 stone","Open a path across the river")) return;
+            Label(x,y+390,width,34,"Each site has one board to reuse.",15);
         }
 
         static string ToolName(Worker w) => w.Gear==Gear.None ? "Empty hands" : ItemName(w.Slots[w.Equipped]);

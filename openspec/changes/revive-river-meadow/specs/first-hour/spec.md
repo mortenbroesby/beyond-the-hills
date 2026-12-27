@@ -29,3 +29,18 @@ The Village start SHALL have unfinished housing, a weathered hall, a broken cart
 - **WHEN** evening falls
 - **THEN** the square fire lights beside the benches and the damaged cart has a visibly displaced wheel
 - **AND** the visitor, hall entrance and paths remain usable without creating a personal campsite
+
+### Requirement: Optional restoration work
+A direct Village start SHALL offer a mill, field and crossing through the mayor in any order, with individual costs, a recommendation and no forced tutorial.
+
+#### Scenario: An independent first order
+- **WHEN** the player chooses a project under either planner
+- **THEN** the listed materials are spent once, recovered timber goes into the work and the job can finish with ordinary labour
+- **AND** completed work provides a working sawmill, cultivable farm or traversable new crossing respectively
+
+#### Scenario: Deferred and interrupted work
+- **WHEN** players leave the choice, lack materials or cannot use the site
+- **THEN** no stock is spent and the player can return later
+- **WHEN** they restore a checkpoint after ordering
+- **THEN** the commitment and its cost persist and the same salvage cannot be claimed twice
+- **AND** solo founding and the independent river mill remain unaffected

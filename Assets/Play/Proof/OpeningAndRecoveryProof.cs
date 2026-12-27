@@ -2118,6 +2118,61 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckRestorationOrders(int step)
+        {
+            if(step<=2) return CheckVillageStart(step,true);
+            void VisitMayor()
+            {
+                ExecuteMap(MapCommand.More,0);
+                GuestAction("Mayor");
+                if(panel!=Panel.Mayor) throw new Exception("Missing mayor route");
+            }
+            switch(step)
+            {
+                case 3:
+                    GuestAction(narrow ? "I’ll build" : "Appoint mayor");
+                    VisitMayor();
+                    Shot("Mayor");
+                    break;
+                case 4: GuestAction("Restorations"); Shot("Restorations"); break;
+                case 5:
+                    Back();
+                    if(panel!=Panel.Mayor || town.OldWorks!=Restoration.All || town.Available(Good.Stone)!=3)
+                        throw new Exception("Closing spent stock");
+                    GuestAction("Restorations");
+                    GuestAction("Repair bridge · 1 stone");
+                    break;
+                case 6:
+                    StartValley(saved);
+                    if(town.BridgeBuilder==null || town.Available(Good.Stone)!=2) throw new Exception("Missing old crossing");
+                    VisitMayor();
+                    GuestAction("Restorations");
+                    Shot("AfterBridge");
+                    break;
+                case 7:
+                    GuestAction("Restore mill · 2 planks, 1 stone");
+                    VisitMayor();
+                    GuestAction("Restorations");
+                    GuestAction("Reclaim field · 1 stone");
+                    break;
+                case 8:
+                    StartValley(saved);
+                    if(town.OldWorks!=Restoration.None || town.Available(Good.Stone)!=0 ||
+                        town.Available(Good.Plank)!=2) throw new Exception("Lost restoration costs");
+                    Advance(100);
+                    world.Size=zoom=9;
+                    world.Focus(1,0);
+                    break;
+                case 10:
+                    if(!town.Sites.Exists(s=>s.Complete && s.Kind==Kind.Farm && s.Extended) ||
+                        !town.Sites.Exists(s=>s.Complete && s.Kind==Kind.Sawmill) ||
+                        town.Bridges.Count==0 || !Save()) throw new Exception("Unfinished restoration");
+                    Shot("Restored");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckVillageStart(int step,bool quick)
         {
             void Press(string caption)

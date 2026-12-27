@@ -130,7 +130,7 @@ namespace Hills
             int candidate=town.FoundedVillage ? 0 : 1;
             Portrait(candidate,x+14,y+13,60);
             Label(x+76,y+10,width-86,32,"Who plans the village?",21,true,Gold);
-            Label(x+76,y+41,width-86,37,"You can switch at any time.",15);
+            Label(x+76,y+41,width-86,37,town.OldWorks!=Restoration.None ? "Restorations in More → Mayor" : "You can switch at any time.",15);
             Rule(x+12,y+83,width-24);
             float half=(width-32)/2;
             Label(x+12,y+88,half,52,"You choose what\nto build and when.",16,true);

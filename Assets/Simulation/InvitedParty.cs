@@ -12,6 +12,7 @@ namespace Hills
         public static Town InhabitedVillage(int seed,Difficulty mode,bool appointMayor=false)
         {
             var t=NewVillage(seed,mode);
+            t.OldWorks=Restoration.All;
             t.FinishedSite(Kind.Cottage,6,-1);
             t.FinishedSite(Kind.FamilyCottage,-6,-6);
             if(!t.Place(Kind.Cottage,0,-4)) throw new InvalidOperationException("No room for the cottage frame");
