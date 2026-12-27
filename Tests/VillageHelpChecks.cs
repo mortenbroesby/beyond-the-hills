@@ -165,12 +165,18 @@ static class VillageHelpChecks
         Check(interrupted.TakeControl(interrupted.Player) && interrupted.Trees.Count==trees &&
             !interrupted.HelpingVillage && interrupted.Workers[interrupted.Player].Task==Work.Manual,"keep uncut tree");
         t=BreadRouteChecks.Copy(t);
-        t.Tick(3);
+        // The rotated gate changes how long the trip to the rack takes.
+        // Another cutter may finish first. Count the change on Runa's own tick.
+        for(int i=0;i<100 && t.Workers[t.Player].Cargo==Good.None;i++)
+        {
+            trees=t.Trees.Count;
+            t.Tick(.05f);
+        }
         Check(t.Workers[t.Player].Cargo==Good.Log && t.Trees.Count==trees-1,"earn one log");
         t=BreadRouteChecks.Copy(t);
         int logs=t.Sites[shed].Logs;
         Check(t.TakeControl(t.Player) && t.Workers[t.Player].Task==Work.Out,"finish delivery first");
-        t.Tick(3);
+        for(int i=0;i<160 && t.Workers[t.Player].Cargo==Good.Log;i++) t.Tick(.05f);
         Check(t.Sites[shed].Logs==logs+1 && t.Workers[t.Player].Cargo==Good.None,"rack receives one log");
     }
 }

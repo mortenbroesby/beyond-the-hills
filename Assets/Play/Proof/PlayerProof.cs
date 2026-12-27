@@ -2402,7 +2402,7 @@ namespace Hills
                 "travelling-family" => (0,10),
                 "place-hall" => (0,11),
                 "meadow" => (0,20),
-                "mayor" => (0,17),
+                "mayor" => (0,18),
                 "dialogs" => (0,48),
                 "residents" => (299,333),
                 "crops" => (698,705),

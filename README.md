@@ -791,6 +791,8 @@ A woodcutter cuts mature firs and birches. Early on, **Replant on** lets shed wo
 
 ### Leave someone in charge
 
+The mayor turns new buildings toward nearby streets or the hall. Lay a road beside a clear plot to encourage a row of houses. Homes favour other homes and some distance from noisy mills and quarries. Sawmills favour woodcutters, windmills favour farms, bakeries favour windmills and schools favour the square. The mayor can still use another plot if space is tight. Buildings you place keep the direction you choose.
+
 From day two, a carpenter and an apprentice can bring their cart to a free square every fourth morning in a founded village with at least six neighbours. Tap the square to offer the cousins a shared home, shelter them for two more nights or wish them safe travels. They leave at dawn if you do nothing. Permanent admission needs two beds together and enough food for everyone. The carpenter takes 20% less time on hammer work. The apprentice starts with one level of practice. Only you can welcome the pair.
 
 The mayor still works ordinary jobs. You can appoint a mayor when you first see your village or anytime later. Continue remembers your choice. The mayor orders timber and food workshops, builds a square with a 32-bed goal and welcomes individual visitors when a bed and supper are available. Larger homes, a forager, a school and a fisher hut follow as land, staffing, materials and study allow. Change the target or stop expansion in **Meals and homes → Families → Growth**.

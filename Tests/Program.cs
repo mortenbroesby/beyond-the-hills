@@ -2300,18 +2300,24 @@ for(int seed=0;seed<8;seed++)
 {
     var seeded=EasyStart(seed);
     var preview=seeded.NextOrder();
+    int plannedFacing=seeded.StewardFacing(preview.Project,preview.X,preview.Z);
     yards.Add((preview.X,preview.Z));
     seeded.Tick(17);
     var resume=JsonSerializer.Deserialize<Town>(Save(seeded),options);
     Check(resume.LayoutSeed==seed && resume.NextOrder()==seeded.NextOrder(),"Restore the proposed yard");
     seeded.Tick((seeded.PlanningInterval-seeded.PlanningTicks)/20f);
-    Check(seeded.Sites[1].Kind==preview.Project && seeded.Sites[1].X==preview.X && seeded.Sites[1].Z==preview.Z,
+    Check(seeded.Sites[1].Kind==preview.Project && seeded.Sites[1].X==preview.X && seeded.Sites[1].Z==preview.Z &&
+        seeded.Sites[1].Facing==plannedFacing,
         "Follow the seeded plan");
     seeded.Tick((60*20-seeded.DayTick)/20f);
     Check(seeded.Sites.Count==2,"Only one automatic order in the first minute");
     seeded.Tick(350);
     offGrid |= seeded.Sites.Any(s=>s.X%5!=0 && s.Z%5!=0);
     Check(seeded.PlanningRound==seeded.Sites.Count-1,"Only committed orders reroll the plan");
+    var built=seeded.Sites.Skip(1).Where(s=>s.Kind!=Kind.Sawmill).ToList();
+    Check(built.Select(s=>s.Facing).Distinct().Count()>=2 &&
+        built.All(s=>seeded.TravelTime(seeded.HomeX,seeded.HomeZ,s.GateX,s.GateZ)>=0),
+        $"Mayor varies entrances beyond the sawmill and keeps them reachable in valley {seed}");
     plans.Add(string.Join(",",seeded.Sites.Select(s=>s.Kind)));
     Check(seeded.MealsServed==16 && seeded.Sites.Any(s=>s.Kind==Kind.Bakery && s.Complete) && seeded.Beds>=2,$"Houses and local bread across layouts {seed} {seeded.DayTick} meals {seeded.MealsServed} beds {seeded.Beds}");
 }
