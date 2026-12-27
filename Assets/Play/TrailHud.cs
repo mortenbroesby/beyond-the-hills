@@ -48,7 +48,15 @@ namespace Hills
             if(SettingsCog(W-58,12)) return;
             if(town.BuildingStop || target.HasValue || (trailPage!=TrailPage.Walk && !(town.FoundedVillage && trailPage==TrailPage.Actions))) return;
             if(!town.SoloJourney && (orders || site>=0 || follow>=0 || tool!=Tool.Inspect || gardenTool!=PlotKind.Walk)) return;
-            if(clockAvailable && Button(W-216,14,44,"Map",size:15)) { Open(Panel.MeadowMap); return; }
+            if(clockAvailable)
+            {
+                var bounds=new Rect(W-216,14,44,44);
+                bool hot=bounds.Contains(pointer);
+                Outline(bounds,hot ? Moss : Pine,hot ? Gold : Line,22);
+                float inset=hot && Input.GetMouseButton(0) ? 5 : 3;
+                Picture(new Rect(bounds.x+inset,bounds.y+inset,44-2*inset,44-2*inset),mapIcon);
+                if(ActionAt(bounds,"Map")) { Open(Panel.MeadowMap); return; }
+            }
             JournalKey(W-114,12);
             var role=RoleBounds;
             if(town.FoundedVillage && Personal)

@@ -11,5 +11,7 @@ Inspect local Builds/Hour-{390,844,1280}-meadow-map/{RunaHeader,SoloMap,VillageH
 
 ## Header artwork
 
-- [ ] 2.1 Give Map a painted icon and matching frame in the existing slot.
-- [ ] 2.2 Verify the header and map journey in both phone orientations and on desktop.
+- [x] 2.1 Give Map a painted icon and matching frame in the existing slot.
+- [x] 2.2 Verify the header and map journey in both phone orientations and on desktop.
+
+Unity 6000.3.31f1 ValleyBuild.ProofMac with -valleyScenario meadow-map passed at 390×844, 844×390 and 1280×720. Inspected RunaHeader and VillageHeader in each layout. The painted folds and muted river distinguish Map from Journal. Fine trail details recede on small screens. No physical phone or Web test. Owner feedback on legibility remains welcome.

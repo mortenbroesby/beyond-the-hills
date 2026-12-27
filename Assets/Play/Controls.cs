@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        Texture2D tools,fjordActions;
+        Texture2D tools,fjordActions,mapIcon;
         enum MarkArt { Pack, Journal, Axe, Fish, Cook, Seed, Door, Work, Home, Wheat, Logs, Anvil, Bell, Bridge, Road, Power }
 
         void ActionIcon(float x,float y,float side,MarkArt mark)
@@ -31,6 +31,7 @@ namespace Hills
         {
             tools=Illustration("Toolbar",t=>tools=t);
             fjordActions=Illustration("FjordActions",t=>fjordActions=t);
+            mapIcon=Resources.Load<Texture2D>("MapIcon");
             titleFont=Resources.Load<Font>("BreeSerif-Regular");
             lettering=Resources.Load<Font>("Lato-Medium");
         }
