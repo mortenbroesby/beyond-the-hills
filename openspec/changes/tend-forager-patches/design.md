@@ -21,3 +21,7 @@ Take turns on automatic seed gathering, sowing and harvest, and on the two farm 
 Deposit each basket at the hut. With an active Hauling Post use an assigned hauler. Before a Post, let a free neighbour collect. A paused or unstaffed Post permits fallback. Preserve loaded trips and salvage waiting baskets at demolition.
 
 Reuse the stock rack and show reserved baskets until the porter arrives. Keep the three slots bounded even with an approaching carrier.
+
+## Exterior scale
+
+Use 80% uniform scale on the shared hut root. This keeps preview, construction, pickup baskets and roof in register at each bearing. Independent bushes and villagers retain world scale.

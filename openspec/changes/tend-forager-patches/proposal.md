@@ -17,3 +17,7 @@ The owner wants a villager to have a persistent food role and grow food organica
 
 Construction catalog, simulation, worker scheduling, meal accounting, saved state, rendered buildings and plants, phone controls, tests and manual.
 Route picked food through the hut and existing hauling roles.
+
+## Smaller hut
+
+Reduce the visual size of the forager’s hut beside the hall. Preserve the existing yard, range, staff and economy.
