@@ -17,3 +17,7 @@ Rendered quiet_music from Tools/score.py with the pinned uv dependencies. Decode
 Auditioned excerpts and four transitions. Simulated all 42 distinct directed fades using 2.5 seconds of square-root gains. Worst true peak was −8.76 dBTP. A continuous round lasts about 415 seconds after overlaps. The original four files are unchanged.
 
 Ran `python3 Tools/web-inputs.py origin/main` (+1,767,609 source bytes with metadata), `python3 -B Tools/check-openspec.py origin/main` and `openspec validate --all --strict`. Actual Web startup size depends on the trusted export. Browser playback and physical phones remain untested locally.
+
+## Cloudberry Hill revision
+
+- [ ] 4. Revise and listen to the recurring phrase, check export levels and verify the other pieces remain unchanged.

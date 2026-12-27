@@ -14,3 +14,5 @@ Add three original instrumentals to the shuffled village rotation. Retain the ca
 ## Impact
 
 Offline score, imported resources, village playlist, player proof and listening notes. No simulation or deployment changes.
+
+The owner requested a more memorable melody in Cloudberry Hill after listening to the first render. Retain the other six tracks.

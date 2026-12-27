@@ -9,3 +9,7 @@ Keep that mixer and the four originals. Pair a quiet piano voice with familiar p
 ## Risks
 
 Check true peaks, encoded sizes and overlapping playback. Keep browser cold-start limits in place.
+
+## Cloudberry Hill revision
+
+Give the listener a recurring two-bar phrase, a contrasting middle and a clear return. Let one voice lead across the changes in texture. Keep the existing duration, mix target and identity in the playlist.

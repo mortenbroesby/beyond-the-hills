@@ -9,3 +9,9 @@ The village SHALL shuffle seven original scores with overlapping transitions.
 #### Scenario: Special music
 - **WHEN** a player mutes music or enters a cave
 - **THEN** the existing mute and expedition controls continue to apply independently of nature
+
+### Requirement: A recurring melody for Cloudberry Hill
+Cloudberry Hill SHALL have a recurring lead phrase.
+#### Scenario: Listening through the piece
+- **WHEN** the opening phrase returns after the middle section
+- **THEN** the listener hears the same rhythm and pitches in the same leading voice and a closing answer
