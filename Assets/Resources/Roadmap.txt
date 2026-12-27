@@ -2,7 +2,7 @@
 ## A life in the valley
 Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Runa, come home with supper and spend the afternoon deciding where the village needs a bridge.
 
-Start with a village to choose who plans construction when you arrive. The hall is built and Marta and Erik are already there. Or start as Runa to explore River Meadow and choose where to settle. After founding, open Actions for Build, People and Overview. Tap the cottage icon for Village view. Tap Runa’s portrait in the same spot to return.
+Start with a village to choose who plans construction when you arrive. Six neighbours live in two cottages. The hall is furnished, the garden is planted and a third cottage needs work. Or start as Runa to explore River Meadow and choose where to settle. After founding, open Actions for Build, People and Overview. Tap the cottage icon for Village view. Tap Runa’s portrait in the same spot to return.
 
 ### What makes a good day?
 For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.
@@ -12,6 +12,12 @@ This guide starts with the valley you can play today. The last chapters describe
 ## Choosing a home
 ### River Meadow
 Runa brings an axe, a flint pick, one log and three grain. Find level ground near water and trees. Actions → Build lets you light a fire or build a shelter. Both are optional.
+
+Pitch a tent by the fire and use My chest to store things you want to keep. Four logs turn a tent into a permanent blue cabin. Furnish it for two more logs. Plane two boards to add a garden and hens. Bake again the next day.
+
+Open Pack → Smith near camp, the trading post or the hall. Choose one upgrade and collect it the next day. Bring logs and stone. If you send your axe away, finish any chopping first.
+
+Every third day from 07:00 to 19:00, look for Yrsa’s striped cart at the village square or the trading post. Check the journal for stock and directions. She trades for logs in Runa’s pack.
 
 ### Your first year
 When starting in Village, choose 14 days per season or a shorter first year with 7 days per season. From the second year, each season lasts 14 days.
@@ -32,6 +38,13 @@ Leave Runa to tend grain and she’ll gather wild seed, find clear soil and take
 Choose Appoint mayor to let a neighbour plan construction. She can plan timber production, shelter and meals while doing ordinary work herself. She looks for a little space between buildings but can build side by side. She chooses what to build and where. You’ll hear when she places an order. Tap a site on the map or choose More → Buildings to inspect work.
 
 Choose I’ll build to decide what to build and when. Open Mayor from Tools or More to appoint someone or take charge. Pause planning keeps the mayor in office until you resume. Existing jobs continue.
+
+### Around the square
+Open More → Mayor → Restorations to see what Marta suggests. Repair the sawmill, reclaim the field or fix the bridge. You can come back for the others. When a family arrives at the square, offer a short stay, make room for both or see them on their way.
+
+Look in Mayor → Requests for Nils on days 4 and 5, then Signe on days 9 and 10. Either favour can wait or pass unanswered. At ten villagers, look for pennants when two neighbours have time to gather. Open Mayor → Gathering to watch or join them. Choose a direction once, even after the party.
+
+At the Lantern, accept Edda’s invitation and join the table from 18:00 to 22:00. Choose Tonight’s news & supper to hear local tips and buy stew or trade a grilled fish.
 
 ### Learning at your own pace
 Free play is the default. Optional tutorials cover village planning, resident life, the first harvest and iron tools. You can leave a lesson halfway through a cast and still catch the fish. The valley keeps its own time and people still need supper.
@@ -106,6 +119,8 @@ A bridge takes a spare plank and a worker from the hall. The village protects th
 
 ## Supper and shelter
 ### A catch today or bread tomorrow?
+On a fishing trip you start yourself, try Long cast as the float crosses the band. Pull to bring the fish closer. Ease when it surges or the line gets tight. Pull again before it goes slack. Open Fish log in the journal to see your best lengths and when to look for each species.
+
 Play as Runa to join an automatic cast. At the bank, tap Reel when the red float crosses the green band. Each pass gives you one try. She’ll finish and deliver the fish even if you miss. Take over stops her automatic help.
 
 A fish feeds one person. At 1× a first cast takes 9.6 seconds. Practice brings that down to six. After Workshop practice, a fisher hut near an explored bank can send an experienced villager out while you’re busy elsewhere.
@@ -186,7 +201,7 @@ Two ore and a hall log make one iron. That is enough to upgrade a tool. An iron 
 ### A rumour on foot
 Open Tools and choose Rumours, or walk into the mist on your own. The first three leads change order and location with the valley. You can turn back without claiming a find.
 
-One carving offers a choice between a loose stone and a view beyond the mist. A coffer in the woods and a chest inside a deserted cabin hold supplies for your pack. Leave room or come back later. Once a resident takes a find, it is gone for everyone.
+One carving offers a choice between a loose stone and a view beyond the mist. Open the journal and choose Explore rumours. Check the old lumber camp for a hammer and Liv’s cabin for a lantern. A seedling from the orchard doubles a homestead bake. Look for the silver fly at the falls and climb the ruined tower to clear distant mist. Leave room or come back later. Once a resident takes a find, it is gone for everyone.
 
 ### The broken arch
 Guide Runa to the fourth rumour. Investigate for free and leave whenever you like before choosing. Take two bread, or give up those loaves for a 50% chance at a compass. The vault may be empty. A compass stays with Runa, reveals 12 tiles as she walks and does not stack with the lantern.
