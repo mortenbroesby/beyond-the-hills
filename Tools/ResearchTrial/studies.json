@@ -1,0 +1,12 @@
+{
+  "Practice":     {"ticks": 400, "requires": null},
+  "Milling":      {"ticks": 800, "requires": "Practice"},
+  "Sawing":       {"ticks": 800, "requires": "Practice"},
+  "Smoking":      {"ticks": 800, "requires": "Milling"},
+  "Nursery":      {"ticks": 800, "requires": "Sawing"},
+  "Handcarts":    {"ticks": 800, "requires": "Practice"},
+  "Metalworking": {"ticks": 800, "requires": "Practice"},
+  "Joinery":      {"ticks": 800, "requires": "Sawing"},
+  "Hospitality":  {"ticks": 800, "requires": "Joinery"},
+  "Rivercraft":   {"ticks": 800, "requires": "Handcarts"}
+}

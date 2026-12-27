@@ -11,11 +11,11 @@
 - [x] 6. Profile populated packaged Mac and Web. Record frame and memory results, workload, limits and follow-up priorities. Next review P2 evidence with the owner.
 
 ## P2 · Future decisions
-- [ ] 7. Build on the existing [catalog](../../../Economy/README.md) for goods, building costs and recipes. Trial research costs and prerequisites first. Reject cycles and unknown studies, then compare generated output and runtime parity before considering professions.
-- [ ] 8. Trial Unity Input System on walking, dragging, UI focus, shortcuts and cancellation. Compare mouse and phone against the current path before adopting.
-- [ ] 9. Trial Unity Localization on English and Danish prompts, quantities, names and the journal. Check expansion, wrapping and fallback behaviour before rollout.
+- [x] 7. [Research-only trial](../trial-research-catalog/tasks.md) matched the simulation across 4,096 states. Keep the existing [catalog](../../../Economy/README.md) unchanged pending an adoption decision. Professions remain outside this trial.
+- [ ] 8. Deferred until a specific controls problem or controller support requires investigation. Trial Unity Input System on walking, dragging, UI focus, shortcuts and cancellation. Compare mouse and phone against the current path before adopting.
+- [ ] 9. Deferred until Danish is a planned release feature. Trial Unity Localization on English and Danish prompts, quantities, names and the journal. Check expansion, wrapping and fallback behaviour before rollout.
 
-Keep Addressables, ECS, Jobs, Burst and navigation replacement contingent on measured bottlenecks. P2 is planning only.
+Keep Addressables, ECS, Jobs, Burst and navigation replacement contingent on measured bottlenecks. Only the research comparison is authorised. Deployment and adoption are separate decisions.
 
 
 ## Opening baseline
