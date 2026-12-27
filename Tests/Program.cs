@@ -23,6 +23,8 @@ if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--living-village")) { LivingVillage.Run(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+CheckpointChecks.Run();
+if(args.Contains("--checkpoint-rules")) return;
 RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;
 VillageScenarioChecks.Run();
