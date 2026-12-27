@@ -212,6 +212,7 @@ namespace Hills
                 if(panel==Panel.Map)
                 {
                     journalVisible=false;
+                    if(town.FightingFish) { RiverFight(); return; }
                     Hud();
                     if(panel==Panel.Map) MailArrival();
                 }

@@ -28,6 +28,7 @@ if(args.Contains("--crown-welcome")) { WinterChecks.CottageSpace(true); return; 
 if(args.Contains("--cottage-space")) { WinterChecks.CottageSpace(); return; }
 if(args.Contains("--shelter-growth")) { WinterChecks.ShelterGrowth(); return; }
 if(args.Contains("--full-winter")) { WinterChecks.FullVillage(); return; }
+if(args.Contains("--angling")) { JourneyChecks.Angling(); FishingBankChecks.Run(); return; }
 if(args.Contains("--banks")) { FishingBankChecks.Run(); return; }
 if(args.Contains("--carpenter-return")) { MealChecks.Investment(); return; }
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }

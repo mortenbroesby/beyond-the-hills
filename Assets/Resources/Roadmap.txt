@@ -123,7 +123,7 @@ A bridge takes a spare plank and a worker from the hall. The village protects th
 
 ## Supper and shelter
 ### A catch today or bread tomorrow?
-On a fishing trip you start yourself, try Long cast as the float crosses the band. Pull to bring the fish closer. Ease when it surges or the line gets tight. Pull again before it goes slack. Open Fish log in the journal to see your best lengths and when to look for each species.
+On a fishing trip you start yourself, try Long cast as the float crosses the band. The preview tells you what will bite. Hold the river, the lift button or F to raise the net. Release to sink. Use short taps to keep the fish inside until the catch meter fills. Pike dart after a pause. Trout turn quickly. Open Fish log in the journal to see your best lengths and when to look for each species.
 
 Play as Runa to join an automatic cast. At the bank, tap Reel when the red float crosses the green band. Each pass gives you one try. She’ll finish and deliver the fish even if you miss. Take over stops her automatic help.
 
