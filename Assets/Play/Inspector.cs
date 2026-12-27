@@ -197,7 +197,12 @@ namespace Hills
                 return Pair(0)+(people.Count>2 ? "\n"+Pair(2) : "");
             }
 
-            WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
+            if(!Personal && s.Enterable)
+            {
+                WorkshopPicture(s.Kind,new Rect(x+20,y+1,40,40),s);
+                SiteButton(MapCommand.Inside,x,y+43,80,"Inside",true,size:15);
+            }
+            else WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             void WelcomeButton()
             {
                 int gap=town.VisitorLoafGap;

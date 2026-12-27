@@ -146,8 +146,12 @@ namespace Hills
             View.enabled=false;
             inside.transform.rotation=View.transform.rotation;
             TurnRoom(0);
-            roomRig=new ResidentRig(worker.Face,worker.Name);
-            roomWalker.GetComponent<MeshFilter>().sharedMesh=roomRig.Skin;
+            roomWalker.gameObject.SetActive(worker!=null);
+            if(worker!=null)
+            {
+                roomRig=new ResidentRig(worker.Face,worker.Name);
+                roomWalker.GetComponent<MeshFilter>().sharedMesh=roomRig.Skin;
+            }
             roomWalker.localRotation=Quaternion.LookRotation(Vector3.back);
             roomWalker.localScale=Vector3.one*1.23f;
             ArriveOnLevel();
@@ -172,7 +176,7 @@ namespace Hills
         {
             View.enabled=true;
             interior.gameObject.SetActive(false);
-            Destroy(roomRig.Skin);
+            if(roomRig!=null) Destroy(roomRig.Skin);
             roomRig=null;
             layout=null;
         }
@@ -183,6 +187,7 @@ namespace Hills
             float span=(HalfWidth+HalfDepth)*.707107f;
             inside.orthographicSize=Max(4.25f,Max(1.95f+.83f*span,(span+.50f)/inside.aspect));
             ShowWork(room.House);
+            ShowFitter(room,reduced);
             ShowHost(ref surveyor,room.SurveyorPresent,10,"Surveyor");
             ShowHost(ref merchant,room.Merchant,11,"Merchant");
             var foot=RoomPoint(room.Feet);
@@ -196,7 +201,7 @@ namespace Hills
                 roomWalker.localPosition=next;
             }
             roomWeight=MoveTowards(roomWeight,step.sqrMagnitude>.0001f ? 1 : 0,dt*9);
-            roomRig.Pose(stride,reduced ? 0 : roomWeight,Good.None,0);
+            roomRig?.Pose(stride,reduced ? 0 : roomWeight,Good.None,0);
             ShowChildren(room,arranging);
             int used=0;
             for(int cell=0;cell<layout.Cells;cell++)
@@ -212,7 +217,7 @@ namespace Hills
                 footprints[used++]=Footprint(cell,item);
             }
             for(int i=0;i<furniture.Length;i++) furniture[i].gameObject.SetActive(i<used);
-            boards.SetVector("_Feet",roomWalker.localPosition);
+            boards.SetVector("_Feet",roomRig==null ? Vector3.right*100 : roomWalker.localPosition);
             boards.SetVectorArray("_Pieces",footprints);
             boards.SetInt("_Count",used);
             boards.SetVector("_Goal",goal>=0 ? RoomPoint(goal) : Vector3.right*10);

@@ -98,23 +98,52 @@ namespace Hills
             flame.localPosition=kind==Kind.Bakery ? new Vector3(0,.69f,-.46f) : new Vector3(0,.50f,-.37f);
         }
 
-        void PoseAtBench(StationActor actor,Worker person,int side,float reach)
+        void PoseWorker(StationActor actor,Worker person,Transform parent,float reach)
         {
             if(actor.Person!=person)
             {
                 if(!actor.Body)
                 {
                     var material=roomWalker.GetComponent<MeshRenderer>().sharedMaterial;
-                    actor.Body=Draw("At work",null,material,station).transform;
+                    actor.Body=Draw("At work",null,material,parent).transform;
                     actor.Body.localScale=Vector3.one*1.16f;
-                    actor.Body.localPosition=new Vector3(side*.55f,.038f,0);
-                    actor.Body.localRotation=Quaternion.LookRotation(Vector3.left*side);
                 }
                 actor.Person=person;
                 actor.Rig=person==null ? null : new ResidentRig(person.Face,person.Name);
                 SetModel(actor.Body,actor.Rig?.Skin);
             }
             actor.Rig?.Pose(0,0,Good.None,reach);
+        }
+
+        void PoseAtBench(StationActor actor,Worker person,int side,float reach)
+        {
+            PoseWorker(actor,person,station,reach);
+            if(person==null) return;
+            actor.Body.localPosition=new Vector3(side*.55f,.038f,0);
+            actor.Body.localRotation=Quaternion.LookRotation(Vector3.left*side);
+        }
+
+        readonly StationActor fitter=new StationActor();
+
+        void ShowFitter(RoomVisit room,bool reduced)
+        {
+            var s=room.House;
+            var worker=s.RoomOrder!=Furnishing.None && s.RoomCell/room.Cells==room.Level ? town.RoomBuilder(s) : null;
+            if(worker!=null && (worker.X!=s.GateX || worker.Z!=s.GateZ || worker.Steps!=0)) worker=null;
+            PoseWorker(fitter,worker,interior,reduced || worker==null ? .5f : .6f+.35f*Sin(worker.Timer*.4f));
+            if(worker==null) return;
+            var centre=CentreOfPiece(s.RoomCell%room.Cells,s.RoomOrder);
+            float closest=float.MaxValue;
+            for(int i=0;i<room.Cells;i++)
+            {
+                if(!room.Open(i) || room.Planned(i) || (roomRig!=null && i==room.Feet)) continue;
+                var point=RoomPoint(i);
+                float distance=(centre-point).sqrMagnitude;
+                if(distance>=closest) continue;
+                closest=distance;
+                fitter.Body.localPosition=point;
+                fitter.Body.localRotation=Quaternion.LookRotation(centre-point);
+            }
         }
 
         void ShowWork(Site site)

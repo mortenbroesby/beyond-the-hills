@@ -45,10 +45,15 @@ namespace Hills
             if(!Save()) Notice("Could not save this discovery");
         }
 
-        void OpenRoom(RoomVisit room)
+        bool villageRoom;
+        int seenRoomRevision;
+
+        void OpenRoom(RoomVisit room,bool village=false)
         {
             if(room==null || !room.House.Enterable) return;
-            town.Hold();
+            villageRoom=village;
+            seenRoomRevision=room.House.RoomRevision;
+            if(!village) town.Hold();
             visit=room;
             usingRack=false;
             CancelPlacement();
@@ -58,7 +63,7 @@ namespace Hills
             roomGoal=-1;
             Deselect();
             Open(Panel.Room);
-            world.ShowRoom(town.Workers[town.Controlled],room);
+            world.ShowRoom(village ? null : town.Workers[town.Controlled],room);
             world.RoomFrame(visit,-1,false,0,reduced);
         }
 
@@ -77,7 +82,7 @@ namespace Hills
                 if(Input.GetKeyDown(KeyCode.F)) UseSpearOrCollect();
                 if(Input.GetKeyDown(KeyCode.G)) town.CaveGuard();
             }
-            if(cave || (!confirmSleep && placing==Furnishing.None))
+            if(cave || (!villageRoom && !confirmSleep && placing==Furnishing.None))
             {
                 KeyboardWalk();
                 // Track the driving finger independently of a second thumb on Guard.
@@ -124,7 +129,7 @@ namespace Hills
             if(confirmSleep) return;
             if(visit.Merchant && world.HitMerchant(point)) { MeetMerchant(); return; }
             int cell=placing==Furnishing.None ? world.FurnitureCell(visit,point) : -1;
-            if(cell<0 && placing==Furnishing.None && visit.HasRack && world.HitRoomStock(point))
+            if(!villageRoom && cell<0 && placing==Furnishing.None && visit.HasRack && world.HitRoomStock(point))
             {
                 ApproachRack();
                 return;
@@ -139,6 +144,12 @@ namespace Hills
                 canPlacePiece=visit.Place(previewCell,placing,preview:true);
                 if(!canPlacePiece) roomHint=visit.WorkArea(previewCell) || visit.WorkArea(previewCell+1)
                     ? "Keep the work area clear" : "Keep the door, paths and furniture clear";
+                return;
+            }
+            if(villageRoom)
+            {
+                selectedFurniture=visit.Anchor(cell);
+                if(visit.IsDoor(cell)) Back();
                 return;
             }
             if(visit.Merchant && (cell==visit.HostCell || visit.WorkArea(cell) || visit.Anchor(cell)>=0))
@@ -224,6 +235,12 @@ namespace Hills
         void ConfirmPiece()
         {
             if(!canPlacePiece) return;
+            if(villageRoom)
+            {
+                if(town.OrderPiece(visit,previewCell,placing)) CancelPlacement();
+                else roomHint="Cannot place here now";
+                return;
+            }
             if(placing==Furnishing.Store ? town.BuildChest(visit,previewCell) : visit.Place(previewCell,placing))
                 CancelPlacement();
             else roomHint="Need one spare village plank";
@@ -269,12 +286,22 @@ namespace Hills
 
         void AdvanceRoom(float dt)
         {
+            if(seenRoomRevision!=visit.House.RoomRevision)
+            {
+                seenRoomRevision=visit.House.RoomRevision;
+                visit.RefreshFurniture();
+                selectedFurniture=roomGoal=-1;
+                roomHint="";
+            }
             if(roomGoal>=0 && world.AtRoomCell(visit.Feet))
             {
                 if(!visit.Step(visit.NextStep(roomGoal))) roomGoal=-1;
             }
-            world.PreviewPiece(previewCell,placing,canPlacePiece);
-            world.RoomFrame(visit,roomGoal,placing!=Furnishing.None,dt,reduced);
+            var s=visit.House;
+            bool plan=s.RoomOrder!=Furnishing.None && s.RoomCell/visit.Cells==visit.Level;
+            if(plan) world.PreviewPiece(s.RoomCell%visit.Cells,s.RoomOrder,true);
+            else world.PreviewPiece(previewCell,placing,canPlacePiece);
+            world.RoomFrame(visit,roomGoal,plan || placing!=Furnishing.None,dt,reduced);
         }
 
         void FestivalHud(float x,Site inn)
@@ -302,13 +329,67 @@ namespace Hills
                 town.Invite(index);
         }
 
+        void VillageRoomHud(float x,float y,bool space,bool bed)
+        {
+            var s=visit.House;
+            bool plank=town.SparePlanks>0;
+            string hint;
+            Card(x,y-32,364,93);
+            if(s.RoomOrder!=Furnishing.None)
+            {
+                var worker=town.RoomBuilder(s);
+                string floor=s.Levels>1 ? $"Floor {s.RoomCell/visit.Cells+1} · " : "";
+                hint=floor+(paused ? "Paused" : s.Suspended ? "Work suspended" :
+                    worker!=null ? worker.Status : !plank && s.RoomOrder==Furnishing.Store ?
+                    "Waiting for a plank" : "Waiting for a free villager");
+                if(Button(x+8,y+8,230,"Cancel order",false,true,16)) town.CancelPiece(s);
+            }
+            else if(placing!=Furnishing.None)
+            {
+                bool chest=placing==Furnishing.Store;
+                hint=roomHint!="" ? roomHint : canPlacePiece ? "A free villager will build here" :
+                    chest ? "Tap the floor · Public chest · 24 slots" : "Tap the floor · Bed · No materials";
+                if(Button(x+8,y+8,174,chest ? "Order · 1 plank" : "Order bed",true,
+                    canPlacePiece && (!chest || plank),16)) ConfirmPiece();
+                if(Button(x+188,y+8,168,"Cancel")) CancelPlacement();
+                Label(x,y-30,364,29,hint,15,true,Cream);
+                return;
+            }
+            else if(selectedFurniture>=0)
+            {
+                hint=bed ? "Bed · Removing keeps housing capacity" :
+                    visit.ItemAt(selectedFurniture)==Furnishing.Store ? "Public chest · 24 slots" : "Private chest";
+                if(bed && Button(x+8,y+8,128,"Remove bed",false,visit.CanEdit(selectedFurniture),16))
+                {
+                    visit.Remove(selectedFurniture);
+                    selectedFurniture=-1;
+                }
+                if(Button(x+(bed?142:8),y+8,bed?96:230,"Done",true)) selectedFurniture=-1;
+            }
+            else
+            {
+                bool home=s.IsHome;
+                bool full=home && visit.Beds>=visit.BedLimit;
+                hint=s.Suspended ? "Resume work outside to order furniture" :
+                    full ? "Bed limit reached · Tap a bed to remove it" :
+                    !space ? "Room full" : "Choose furniture, then tap the floor";
+                if(home && Button(x+8,y+8,102,"Plan bed",false,space && !full && !s.Suspended,16))
+                    placing=Furnishing.Bed;
+                if(Button(x+(home?116:8),y+8,home?122:230,plank ? "Plan chest" : "Need 1 plank",true,
+                    space && plank && !s.Suspended,16)) placing=Furnishing.Store;
+            }
+            Label(x,y-30,364,29,hint,15,true,Cream);
+            if(Button(x+244,y+8,112,"Outside",size:17)) Back();
+        }
+
         void RoomHud()
         {
-            if(!confirmSleep && placing==Furnishing.None) WalkControls();
+            if(!villageRoom && !confirmSleep && placing==Furnishing.None) WalkControls();
             float x=W/2-182;
             var house=visit.House;
             Card(x,8,364,60);
-            Portrait(town.Controlled,x+5,10,52);
+            if(villageRoom) ActionIcon(x+8,15,42,MarkArt.Home);
+            else Portrait(town.Controlled,x+5,10,52);
             Picture(new Rect(x+199,14,46,46),world.SkyClock());
             string title=visit.Merchant ? "Trading post" : visit.Ruin!=null ? "Lost cabin" : RoomName(house);
             if(house.Levels>1) title+=$" · {visit.Level+1}/{house.Levels}";
@@ -323,10 +404,11 @@ namespace Hills
                 still && placing==Furnishing.None && !confirmSleep,14))
                 SwitchRoomLevel((visit.Level+1)%house.Levels);
             bool cottage=house.IsHome;
-            bool canFurnish=still && visit.Count<RoomVisit.Limit;
+            bool canFurnish=house.RoomOrder==Furnishing.None && still && visit.Count<RoomVisit.Limit;
             bool bed=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Bed;
             bool shared=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Store;
             float y=H-72;
+            if(villageRoom) { VillageRoomHud(x,y,canFurnish,bed); return; }
             if(visit.Merchant)
             {
                 Card(x,y,364,60);
@@ -367,6 +449,7 @@ namespace Hills
                     (!affordable ? "Need one spare village plank" : "Public chest · 1 plank · 24 slots") :
                 placing!=Furnishing.None ?
                     (canPlacePiece ? "Tap again to adjust, or confirm below" : "Tap the grid to preview your "+placing.ToString().ToLowerInvariant()) :
+                house.RoomOrder!=Furnishing.None ? "Furniture order in progress" :
                 fixedChest ? "Public chest · 24 slots · Permanent" :
                 shared ? (editable ? "Public chest · 24 slots · Shared with villagers" : "Public · Empty before changing or removing") :
                 selectedFurniture>=0 && !editable ? "Private · Empty before changing or removing" :
@@ -410,7 +493,7 @@ namespace Hills
             else if(selectedFurniture>=0)
             {
                 if(Button(x+8,y+8,122,"Sleep",true,still,16)) UseFurniture();
-                if(Button(x+136,y+8,102,"Remove",false,still,16))
+                if(Button(x+136,y+8,102,"Remove",false,still && editable,16))
                 {
                     visit.Remove(selectedFurniture);
                     selectedFurniture=-1;
