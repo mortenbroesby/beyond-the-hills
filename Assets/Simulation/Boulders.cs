@@ -19,14 +19,14 @@ namespace Hills
 
         public bool BoulderAt(int x,int z) =>
             Adventurer>=0 && Known(x,z) && Outcrop(x,z) && !BrokenBoulders.Contains(Cell(x,z)) &&
-            !(HasStop && StopX==x && StopZ==z) && GardenGround(x,z) && !PlotIn(StepArea(x,z)) &&
-            TreeAt(x,z)==null && FindAt(x,z)==null && !FishingSpot(x,z);
+            GardenGround(x,z) && !PlotIn(StepArea(x,z)) && !PatchIn(StepArea(x,z));
 
         public IEnumerable<(int x,int z)> BouldersNear(int cx,int cz,int range)
         {
-            int span=range/BoulderSpacing+1;
-            for(int i=cx/BoulderSpacing-span;i<=cx/BoulderSpacing+span;i++)
-            for(int j=cz/BoulderSpacing-span;j<=cz/BoulderSpacing+span;j++)
+            // Each parcel is centred on its grid point, including west and south of zero.
+            int ParcelAt(int v) => (int)System.Math.Floor((double)v/BoulderSpacing+.5);
+            for(int i=ParcelAt(cx-range);i<=ParcelAt(cx+range);i++)
+            for(int j=ParcelAt(cz-range);j<=ParcelAt(cz+range);j++)
             foreach(var p in Outcrops)
             {
                 int x=i*BoulderSpacing+p.x,z=j*BoulderSpacing+p.z;

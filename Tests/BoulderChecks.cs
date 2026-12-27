@@ -1,5 +1,6 @@
 using System;
 using Hills;
+using System.Linq;
 
 static class BoulderChecks
 {
@@ -51,6 +52,20 @@ static class BoulderChecks
         remote.MoveTo(-43,2);
         remote.Tick(40);
         Check(remote.BoulderAt(-43,2),"Discover further outcrops");
+        var occupied=Town.NewVillage(9,Difficulty.Normal);
+        var hut=new Site { Kind=Kind.Forager,X=-8,Z=2,Complete=true };
+        occupied.RegisterSite(hut);
+        Check(occupied.BoulderAt(-3,2),"Clear rock");
+        hut.Patches.Add(new BerryPatch { X=-3,Z=2 });
+        Check(!occupied.BoulderAt(-3,2),"Keep berry patches clear");
+        Array.Fill(remote.Discovered,-1);
+        for(int x=-59;x<=59;x+=118)
+        {
+            var nearby=remote.BouldersNear(x,0,19).ToHashSet();
+            for(int i=x-19;i<=x+19;i++)
+            for(int j=-19;j<=19;j++)
+                Check(nearby.Contains((i,j))==remote.BoulderAt(i,j),"Missing rock at view edge");
+        }
         var full=Town.NewJourney();
         var hero=full.Workers[0];
         hero.Add(Good.Stone,hero.Room(Good.Stone)-1);
