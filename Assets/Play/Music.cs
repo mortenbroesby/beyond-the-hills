@@ -127,6 +127,22 @@ namespace Hills
         void UpdateMusic(float dt,bool village,bool enabled)
         {
             if(!nature && openingBell && openingBell.isPlaying) openingBell.Stop();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(awaitingOpening) return;
+            if(browserTheme)
+            {
+                if(!enabled || !village && tune)
+                {
+                    ValleyFadeMusic(0);
+                    browserTheme=false;
+                }
+                else if(!village)
+                {
+                    browserTheme=ValleyFadeMusic(1)!=0;
+                    if(browserTheme) return;
+                }
+            }
+#endif
             if(!enabled && gain==0) return;
             if(!tune)
             {
@@ -156,6 +172,9 @@ namespace Hills
                 heardTune=true;
                 blend=Mathf.Min(1,blend+dt/FadeSeconds);
             }
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(browserTheme) browserTheme=ValleyFadeMusic(Mathf.Sqrt(1-blend))!=0;
+#endif
             float level=MixDanger(dt,village ? town?.Cave : null);
             bool bySquare=village && town!=null && town.Gathering && world &&
                 (Personal ? town.AtSquare : Vector2.Distance(world.Centre,new Vector2(town.SquareX,town.SquareZ))<7);

@@ -84,6 +84,9 @@ section:has(#guide:not([hidden])){width:min(100%,520px)}
  nav h2{font-size:18px}
  #guide article{max-height:30dvh}
 }
+footer{display:flex;align-items:center;justify-content:center;gap:14px}
+#music{background:transparent;color:#ffe4a8;font:500 14px system-ui;min-height:44px;padding:0 7px;border:0;text-decoration:underline;text-underline-offset:3px}
+#music:focus-visible{outline:2px solid ivory}
 </style>
 <main>
 <canvas id="unity-canvas" tabindex="0" aria-label="Beyond the Hills"></canvas>
@@ -113,7 +116,8 @@ section:has(#guide:not([hidden])){width:min(100%,520px)}
  <p id="summary"></p>
  <button id="change">Change choice</button>
 </nav>
-<div class="track"><div id="fill"></div></div><small>Opening the valley…</small><button type="button" id="retry" hidden>Try again</button><span class="version">v{{{ PRODUCT_VERSION }}}</span></section></output>
+<div class="track"><div id="fill"></div></div><small>Opening the valley…</small><button type="button" id="retry" hidden>Try again</button><footer><button type="button" id="music">Enable music</button><span class="version">v{{{ PRODUCT_VERSION }}}</span></footer></section></output>
+<audio id="title-music" preload="none" loop src="Build/FjordLights.ogg"></audio>
 </main>
 <script>
 const splash=document.querySelector("output");
@@ -121,6 +125,82 @@ const statusText=splash.querySelector("small");
 const progress=splash.querySelector("#fill");
 const surface=document.querySelector("canvas");
 surface.valleyArt={/*VALLEY_ART*/};
+// The painted menu is interactive before Unity exists. Keep this voice through
+// the first title screen and let the game fade it into the village playlist.
+const titleMusic=document.getElementById("title-music");
+const musicButton=document.getElementById("music");
+const preference="valley-music:"+location.pathname;
+let wantsMusic=false,explicitMusic=false,handedOff=false;
+function rememberMusic(on){
+ try{ localStorage.setItem(preference,on?"1":"0"); }catch{}
+}
+function musicLabel(){
+ musicButton.textContent=titleMusic.paused?"Enable music":"Mute music";
+}
+function listen(){
+ if(!handedOff && wantsMusic && titleMusic.paused && !titleMusic.error)
+  titleMusic.play().catch(musicLabel);
+}
+titleMusic.onplaying=titleMusic.onpause=musicLabel;
+titleMusic.onerror=()=>{musicButton.hidden=true};
+function gesture(event){
+ if(!musicButton.contains(event.target)) listen();
+}
+document.addEventListener("click",gesture,true);
+document.addEventListener("keydown",gesture,true);
+musicButton.onclick=()=>{
+ explicitMusic=true;
+ wantsMusic=titleMusic.paused;
+ rememberMusic(wantsMusic);
+ if(wantsMusic) listen();
+ else titleMusic.pause();
+ musicLabel();
+};
+async function welcomeMusic(){
+ try{
+  const saved=localStorage.getItem(preference);
+  // A returning player may only have a Unity preference. If we cannot
+  // rule that out, wait for the game's setting or a deliberate request.
+  if(saved==="0" || saved==="1"){
+   // An explicit choice also survives a reload before Unity finishes loading.
+   explicitMusic=true;
+   wantsMusic=saved==="1";
+   listen();
+   return;
+  }
+  if(!indexedDB.databases || (await indexedDB.databases()).length) return;
+  if(explicitMusic || handedOff) return;
+  wantsMusic=true;
+  listen();
+ }catch{} // Storage is optional.
+}
+surface.valleyTakeMusic=enabled=>{
+ handedOff=true;
+ document.removeEventListener("click",gesture,true);
+ document.removeEventListener("keydown",gesture,true);
+ // A benchmark owns its audio and must leave the player's preference alone.
+ if(enabled===null){
+  titleMusic.pause();
+  return 0;
+ }
+ if(explicitMusic) enabled=wantsMusic;
+ rememberMusic(enabled);
+ if(!enabled || titleMusic.error || titleMusic.paused){
+  titleMusic.pause();
+  return enabled?0:-1;
+ }
+ return 1;
+};
+surface.valleyRememberMusic=rememberMusic;
+surface.valleyFadeMusic=level=>{
+ if(level<=0 || titleMusic.error || titleMusic.paused){
+  titleMusic.pause();
+  return 0;
+ }
+ if(titleMusic.volume!==level) titleMusic.volume=level;
+ return 1;
+};
+welcomeMusic();
 const safe=document.querySelector("#safe");
 // Fractions remain correct when Unity caps the device pixel ratio.
 function updateInsets(){
