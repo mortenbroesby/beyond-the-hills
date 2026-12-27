@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Nearby entry
-Runa SHALL be able to visit every completed village building from within 2.5 tiles of its centre, without a facing or gate alignment requirement.
+Runa SHALL be able to visit every completed village building with an interior from within 2.5 tiles of its centre, without a facing or gate alignment requirement.
 #### Scenario: Choose a building
 - **WHEN** Runa stops near two buildings
 - **THEN** a nearby action targets the closest and either building can be selected explicitly without walking into the other
@@ -25,7 +25,7 @@ Runa SHALL be able to trade, access contracts and visit the independent post fro
 - **THEN** the merchant cannot transfer goods or accept a contract
 
 ### Requirement: Preserve workplace actions
-Personal inspections SHALL retain access to a workplace’s existing orders and staffing alongside entry.
+For buildings with interiors, personal inspections SHALL retain access to a workplace’s existing orders and staffing alongside entry.
 #### Scenario: Inspect and enter
 - **WHEN** Runa chooses Workplace from a building inspection
 - **THEN** the existing work controls appear without changing roles and closing them returns to the entry controls for the same building

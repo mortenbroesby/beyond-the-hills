@@ -1,6 +1,6 @@
 ## ADDED Requirements
 ### Requirement: Resident visits
-Residents SHALL enter completed buildings from their gates without disrupting ordinary work.
+Residents SHALL enter completed buildings with interiors from their gates without disrupting ordinary work.
 #### Scenario: Visit
 - **WHEN** a resident walks to an eligible building and explicitly enters
 - **THEN** the named cutaway opens, the clock continues, and leaving restores the original gate and camera
@@ -28,9 +28,9 @@ A resident SHALL explicitly confirm sleeping in a placed cottage bed.
 #### Scenario: Cancel
 - **WHEN** a resident cancels or walks without confirming
 - **THEN** no time is skipped and no housing or belongings change
-#### Scenario: First five building types
-- **WHEN** an occupied valley has completed cottages, a hall, warehouses, woodcutters and sawmills
-- **THEN** residents can visit each of those five types, use a chest there and place beds in cottages only
+#### Scenario: Housing and storage buildings
+- **WHEN** an occupied valley has completed cottages, a hall and warehouses
+- **THEN** residents can visit each of those three types, use a chest there and place beds in cottages only
 
 ### Requirement: Indoor chest tools
 The private chest SHALL allow a resident to unequip a tool at a placed chest under the same access conditions as storage.

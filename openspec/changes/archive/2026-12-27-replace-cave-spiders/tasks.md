@@ -2,7 +2,7 @@
 - [x] 1. Verify licensing and reproducible import.
 - [x] 2. Replace both spiders and check the warning and bounty.
 - [x] 3. Capture phone views and check reduced motion.
-- [x] 4. Owner review of spider appearance. Rejected as too realistic. Superseded by [soften-cave-spider](../soften-cave-spider/tasks.md).
+- [x] 4. Owner review of spider appearance. Rejected as too realistic. Superseded by [soften-cave-spider](../2026-12-27-soften-cave-spider/tasks.md).
 
 ## Verification
 
