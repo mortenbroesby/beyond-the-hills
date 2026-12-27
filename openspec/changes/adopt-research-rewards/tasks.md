@@ -1,0 +1,5 @@
+- [ ] 1. Extend the compiled catalog, preserve existing study IDs and verify access paths.
+- [ ] 2. Implement and test bakery cadence, accounting, hauling, capacity and checkpoint recovery.
+- [ ] 3. Apply and verify shorter builder assignments with unchanged material prices.
+- [ ] 4. Measure growth and winter against controls on the biscuit-free economy before adoption.
+- [ ] 5. Inspect the research, comparison and workplace views in three layouts and update player documentation.
