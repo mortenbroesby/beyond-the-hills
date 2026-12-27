@@ -646,6 +646,14 @@ namespace Hills
                     pos=new Vector2(town.InnX+.39f,town.InnZ+1.39f);
                     actor.Heading=new Vector3(1.09f,0,.46f).normalized;
                 }
+                bool dance=town.Dances(w) && !reduced;
+                float beat=town.DayTick*.16f;
+                if(dance)
+                {
+                    float side=w.OffsetX<-.2f ? -1 : 1;
+                    pos=new Vector2(town.SquareX+.39f*side*Cos(beat*.46f),
+                        town.SquareZ+.25f+.32f*side*Sin(beat*.46f));
+                }
                 bool direct=w.Adventurer && (drivingRuna || brakingRuna);
                 if(!w.HasPreviousFoot || direct) actor.Velocity=Vector2.zero;
                 else if(actor.Positioned) pos=EaseStride(actor.Previous,pos,ref actor.Velocity,delta);
@@ -790,6 +798,14 @@ namespace Hills
                 {
                     var toward=new Vector3(workSpot.x-pos.x,0,pos.y-workSpot.y);
                     if(toward.sqrMagnitude>.001f) actor.Heading=toward.normalized;
+                }
+                if(dance)
+                {
+                    actor.Heading=new Vector3(town.SquareX-pos.x,0,pos.y-town.SquareZ-.25f).normalized;
+                    actor.Root.position+=Vector3.up*(.06f*Abs(Sin(beat)));
+                    actor.Cycle=Repeat(beat/(2*PI),1);
+                    weight=.88f;
+                    lift=.35f+.32f*Sin(beat);
                 }
                 Vector3 feed=default;
                 if(feeding)

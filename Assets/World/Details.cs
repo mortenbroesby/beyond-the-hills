@@ -36,6 +36,31 @@ namespace Hills
             return Join(hazel ? "Hazel" : "Willow");
         }
 
+        internal Mesh GatheringFlags()
+        {
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=side*1.27f;
+                Block(x,.86f,.52f,.064f,1.72f,.064f,Pine);
+                Block(x,1.46f,.52f,.31f,.05f,.08f,Heart);
+                float lamp=x-side*.14f;
+                Block(lamp,1.29f,.52f,.15f,.23f,.15f,Glass);
+                for(int cap=-1;cap<=1;cap+=2)
+                    Block(lamp,1.29f+cap*.119f,.52f,.19f,.04f,.19f,Tar);
+                Nodule(new Vector3(x,1.73f,.52f),Vector3.one*.071f,Gold);
+            }
+            Vector3 Rope(float x) => new Vector3(x,1.47f+.12f*x*x,.52f);
+            for(int i=-5;i<=5;i++)
+            {
+                var point=Rope(i*.23f);
+                Beam(Rope(i*.23f-.115f),Rope(i*.23f+.115f),.016f,Heart);
+                var colour=((i+5)%4) switch { 0=>Red,1=>Gold,2=>Blue,_=>Trim };
+                for(int j=0;j<5;j++)
+                    Block(point.x,point.y-.028f-j*.046f,point.z,.19f-j*.038f,.048f,.019f,colour);
+            }
+            return Join("First gathering pennants");
+        }
+
         internal Mesh MarketAwning()
         {
             for(int i=-1;i<=1;i+=2)
@@ -68,7 +93,8 @@ namespace Hills
         Mesh brokenCart,looseWheels,commonRing;
         MeshRenderer squareHearth;
         Transform squareFlame,supperTable;
-        Mesh supperMesh;
+        Mesh supperMesh,flagMesh;
+        Transform bunting;
         Transform squarePreview,squareRoot;
         int shownVisitor=-1,shownApprentice=-1;
         Mesh visitorCart,visitorWheels,visitorSack;
@@ -127,7 +153,14 @@ namespace Hills
                 roadWheels.localRotation=Quaternion.Euler(-travel*430,0,0);
             }
             bool lit=town.Hour>=17 && town.Hour<23;
-            supperTable.gameObject.SetActive(town.OpenMeadow && town.InnEvening);
+            if(town.Gathering && !bunting)
+            {
+                if(!flagMesh) flagMesh=Keep(new BuildingModel().GatheringFlags());
+                bunting=Draw("Ten neighbours",flagMesh,solidSurface,squareRoot).transform;
+            }
+            if(bunting) bunting.gameObject.SetActive(town.Gathering);
+            supperTable.gameObject.SetActive(town.Gathering || town.OpenMeadow && town.InnEvening);
+            supperTable.localPosition=town.Gathering ? new Vector3(-.6f,.04f,.55f) : new Vector3(-.72f,.04f,-.37f);
             if(squareFlame.gameObject.activeSelf!=lit) squareFlame.gameObject.SetActive(lit);
             props.Clear();
             props.SetFloat("_Firelight",lit ? .8f : 0);
@@ -138,6 +171,7 @@ namespace Hills
         void ArrangeSquare()
         {
             if(squareRoot) Destroy(squareRoot.gameObject);
+            bunting=null;
             shownVisitor=town.WaitingFace;
             shownApprentice=town.ApprenticeFace;
             var house=squareRoot=Root("Square",town.SquareX,town.SquareZ);
