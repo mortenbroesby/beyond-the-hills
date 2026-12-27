@@ -926,7 +926,7 @@ For a guided trip, choose **Actions → Tools → View and help → Tutorials �
 
 ### Settings and saves
 
-On the web, the aurora and lantern lights move while the game loads. The progress bar follows the download. When the game is ready, daylight fills the valley. The title fades in first, followed by the menu buttons. Reduce motion and returning to the menu skip this sequence. Choose **Play**, pick Easy or Normal and start with a village or as Runa. If a settlement is saved, choose **Continue** or confirm **New valley** to open setup.
+On the web, the aurora and lantern lights move while the game loads. The progress bar follows the download. When the game is ready, daylight fills the valley. The title fades in first, followed by the menu buttons. Tap or click the scenery to show the menu immediately. Reduce motion and returning to the menu skip this sequence. Choose **Play**, pick Easy or Normal and start with a village or as Runa. If a settlement is saved, choose **Continue** or confirm **New valley** to open setup.
 
 The guide and settings are available in the game. Detailed artwork arrives separately. A smaller version stays visible if an image takes longer to arrive.
 

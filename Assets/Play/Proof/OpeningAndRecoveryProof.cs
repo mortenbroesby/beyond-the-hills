@@ -807,6 +807,30 @@ namespace Hills
             Debug.Log("VALLEY quiet village toolbar and single pause passed");
         }
 
+        Vector2 hiddenPlayPoint;
+
+        void PressThroughOpening(Vector2 point)
+        {
+            var target=screen.panel.Pick(point);
+            if(target==null || target is ScreenAction) throw new Exception("Missing title background target");
+            var mouse=new Event { type=EventType.MouseDown, button=0, mousePosition=point };
+            using var down=PointerDownEvent.GetPooled(mouse);
+            down.target=target;
+            target.SendEvent(down);
+            RefreshScreen();
+            if(panel!=Panel.Title || titleArt.style.opacity.value!=1 || hitLayer.Q<ScreenAction>("Play")==null)
+                throw new Exception("Press must reveal the menu immediately");
+            mouse.type=EventType.MouseUp;
+            using var up=PointerUpEvent.GetPooled(mouse);
+            var release=hitLayer.Q<ScreenAction>("Play");
+            up.target=release;
+            proof=false;
+            try { release.SendEvent(up); }
+            finally { proof=true; }
+            RefreshScreen();
+            if(panel!=Panel.Title || playing) throw new Exception("Reveal selected Play");
+        }
+
         ProofAction CheckInterfaceMotion(int step)
         {
             // Check the rendered alpha channel. Toolkit can retain a nearly identical tint.
@@ -858,6 +882,12 @@ namespace Hills
                     break;
                 case 4:
                     if(titleArt.style.opacity.value!=1) throw new Exception("Incomplete menu");
+                    hiddenPlayPoint=hitLayer.Q<ScreenAction>("Play").worldBound.center;
+                    daylight=.25f;
+                    break;
+                case 5:
+                    PressThroughOpening(hiddenPlayPoint);
+                    if(LogoAlpha()!=255) throw new Exception("Skipped menu needs its title");
                     daylight=0;
                     reduced=true;
                     RefreshScreen();

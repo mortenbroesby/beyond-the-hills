@@ -28,6 +28,16 @@ namespace Hills
 
         void CreateScreen(VisualElement document)
         {
+            // The original target keeps this press. Newly drawn choices only
+            // receive a later press, and the speaker keeps its normal click.
+            document.RegisterCallback<PointerDownEvent>(e=>
+            {
+                if(e.button!=0 || panel!=Panel.Title || daylight>=MenuSettled) return;
+#if UNITY_WEBGL && !UNITY_EDITOR
+                if(awaitingOpening) return;
+#endif
+                daylight=MenuSettled;
+            },TrickleDown.TrickleDown);
             screen=Layer(document);
             hudTemplate=Resources.Load<VisualTreeAsset>("MapHud");
             hudLayer=Layer(screen);
@@ -315,6 +325,9 @@ namespace Hills
             if(panel!=Panel.Title || reduced) daylight=MenuSettled;
             LayoutHud();
             if(dialogRoot==null) CreateDialogSurface();
+            // Only the opening needs a hit target behind the controls.
+            screen.parent.pickingMode=panel==Panel.Title && daylight<MenuSettled
+                ? PickingMode.Position : PickingMode.Ignore;
             pointer=HudPoint(Input.mousePosition);
             bool skip=false;
             FilterProfileInput(ref skip);

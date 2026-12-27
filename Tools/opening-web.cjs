@@ -54,7 +54,10 @@ async function exercise(browser) {
     }
     release()
     await page.locator('output').waitFor({state:'detached'})
-    await page.waitForTimeout(4200) // Allow the one-time daylight sequence to finish.
+    // A first tap over the still-hidden Play choice should reveal it.
+    // The following tap must open setup, just like waiting through the intro.
+    if(name==='village') await tap(195,702)
+    else await page.waitForTimeout(4200)
     assert(await page.locator('canvas').evaluate(c=>c.valleyReady && !c.inert))
     await shot('title-'+name)
     assert(!sheets.includes('Grass'))
