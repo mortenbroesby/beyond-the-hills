@@ -307,6 +307,11 @@ namespace Hills
             editingOrders=editingField=staffingWorkshop=staffingFarm=staffHarvest=false;
             Site s=town.Sites[index];
             if(s.Kind==Kind.Woodcutter && s.Complete) FrameRack(s);
+            else if(Personal && s.Kind==Kind.Sawmill && s.Complete)
+            {
+                FrameWork(s.X,s.Z);
+                if(narrow) world.Size=zoom=Max(5,3.7f/Aspect);
+            }
             else if(!Personal && s.Kind==Kind.Farm && s.Complete) FrameWork(s.X,s.Z);
             else if(focus) world.Focus(s.X,s.Z);
         }

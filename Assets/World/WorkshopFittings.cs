@@ -73,15 +73,6 @@ namespace Hills
                     Block(-.236f,.589f,-.056f,.204f,.243f,.297f,Iron);
                     Block(-.236f,.494f,-.056f,.097f,.064f,.381f,steel);
                     break;
-                case Kind.Sawmill:
-                    Trestle(Slate);
-                    // Cross-feed rollers on either side of the blade slot.
-                    for(int i=-1;i<=1;i+=2)
-                    {
-                        Block(0,.657f,.31f*i,1.401f,.11f,.087f,Red);
-                        Log(new Vector3(.49f*i,.677f,-.29f),new Vector3(.49f*i,.677f,.29f),.072f,Slate,Iron);
-                    }
-                    break;
                 case Kind.Kiln:
                     // Concertina bellows with a brass nozzle and pump handle.
                     Block(0,.11f,0,1.25f,.22f,.743f,Slate);
@@ -265,17 +256,6 @@ namespace Hills
                             Slat(i*.991f,1.499f,-.4f,.116f,.406f,-i*39,steel);
                         }
                         Disc(0,.994f,-.48f,.108f,Gold);
-                    }
-                    else Crosscut();
-                    break;
-                case Kind.Sawmill:
-                    if(feature)
-                    {
-                        for(int i=-1;i<=1;i+=2) Block(i*.941f,.958f,-.213f,.189f,1.916f,.18f,Bark);
-                        Block(0,1.88f,-.235f,2.324f,.18f,.187f,Heart);
-                        for(int i=-2;i<=2;i++) Block(.288f*i,1.144f,-.236f,.107f,1.297f,.087f,steel);
-                        Block(0,.545f,-.324f,2.53f,.212f,.351f,Red);
-                        Wheel(.817f,.64f,.4f,false);
                     }
                     else Crosscut();
                     break;

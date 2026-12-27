@@ -6,7 +6,7 @@ namespace Hills
     {
         public Good RackInput(Site s) => s.Kind switch
         {
-            Kind.Woodcutter or Kind.Sawmill => Good.Log,
+            Kind.Woodcutter => Good.Log,
             Kind.Windmill => Good.Grain,
             Kind.Bakery => Recipe && BakeBiscuits && s.Stores[(int)Good.Flour]==0 ? Good.Bread : Good.Flour,
             _ => Good.None
@@ -36,6 +36,22 @@ namespace Hills
             if(hero.Room(good)==0) return "Pack full";
             if(s.Kind==Kind.Woodcutter)
                 return s.Logs==0 ? "Rack empty" : FreeLogs(s)<=0 ? "Reserved" : null;
+            return PickupBlock(s,index);
+        }
+
+        public string PlankPickupBlock(Site s)
+        {
+            if(!GuidingHero || !AtGate(s) || s.Kind!=Kind.Sawmill) return "Approach sawmill";
+            if(s.Suspended) return "Suspended";
+            if(s.Ready!=Good.Plank || s.ReadyCount==0) return "No planks ready";
+            if(Workers[Controlled].Room(Good.Plank)==0) return "Pack full";
+            return PickupBlock(s,Sites.IndexOf(s));
+        }
+
+        public bool TakePlank(Site s) => PlankPickupBlock(s)==null && CollectOutput(s,Good.Plank);
+
+        string PickupBlock(Site s,int index)
+        {
             int free=s.ReadyCount;
             foreach(var w in Workers)
             {
@@ -61,7 +77,12 @@ namespace Hills
                 Today.Transfer(good,1);
                 return true;
             }
-            if(!hero.Add(good,fresh:good==Good.Grain)) return false;
+            return CollectOutput(s,good);
+        }
+
+        bool CollectOutput(Site s,Good good)
+        {
+            if(!Workers[Controlled].Add(good,fresh:good==Good.Grain)) return false;
             if(s.ReadyCount==2) s.RichPairReady=false;
             if(--s.ReadyCount==0) s.Ready=Good.None;
             Today.Transfer(good,-1);

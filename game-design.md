@@ -264,6 +264,8 @@ A player who knowingly opens a mountain pass has made a different choice from on
 
 ### 11 · Where can I build and what can I change?
 
+**Outdoor sawmill amendment · 27 December 2026.** The owner chose to keep the open working floor [on the map](openspec/changes/keep-sawmill-outdoors/proposal.md). Under decisions 11, 12, 17 and 27, Runa can approach the mill and explicitly deliver a log or take an unclaimed plank. The mill keeps its public storage capacity and has no separate room. Other buildings keep their existing entry rules.
+
 **Terrain-aware placement (E)**
 
 Use a hidden grid for predictable footprints and navigation. Snap to suitable terrain, roads and neighbouring structures. Allow alignment and rotation where supported. Preview slope, clearance and costs before committing.

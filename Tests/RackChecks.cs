@@ -77,19 +77,29 @@ static class RackChecks
         Check(!t.UseRack(shed,Good.Log,false),"reserved log");
         porter.Task=Work.Idle;
         Check(t.UseRack(shed,Good.Log,false),"free log");
-        var saw=Visit(Kind.Sawmill);
-        Check(!t.UseRack(shed,Good.Log,true) && t.UseRack(saw,Good.Log,true),"wrong site");
-        saw.House.Ready=Good.Plank;
-        saw.House.ReadyCount=1;
+        var saw=new Site { Kind=Kind.Sawmill,Complete=true,X=5,Z=-4 };
+        saw.Furnish();
+        t.Sites.Add(saw);
+        Check(!t.AtGate(saw) && !t.DeliverLog(saw),"distant mill");
+        hero.X=saw.GateX;
+        hero.Z=saw.GateZ;
+        Check(t.AtGate(saw) && !t.AtDoor(saw) && t.NearbyBuilding()!=saw,"outdoor sawmill");
+        Check(!t.UseRack(shed,Good.Log,true) && t.DeliverLog(saw),"wrong site");
+        saw.Ready=Good.Plank;
+        saw.ReadyCount=1;
         porter.Task=Work.Out;
-        porter.SiteIndex=t.Sites.IndexOf(saw.House);
-        Check(!t.UseRack(saw,Good.Plank,false),"worker collecting boards");
+        porter.SiteIndex=t.Sites.IndexOf(saw);
+        Check(!t.TakePlank(saw),"worker collecting boards");
         porter.Task=Work.Idle;
-        saw.House.Suspended=true;
-        Check(!t.UseRack(saw,Good.Plank,false),"suspended");
-        saw.House.Suspended=false;
+        saw.Suspended=true;
+        Check(!t.TakePlank(saw),"suspended");
+        saw.Suspended=false;
+        int planks=hero.Count(Good.Plank);
+        Check(t.TakePlank(saw) && !t.TakePlank(saw) && hero.Count(Good.Plank)==planks+1 && saw.Ready==Good.None,"single free board");
+        saw.Ready=Good.Plank;
+        saw.ReadyCount=1;
         while(hero.Add(Good.Plank)) {}
-        Check(!t.UseRack(saw,Good.Plank,false) && saw.House.ReadyCount==1,"full pack");
+        Check(!t.TakePlank(saw) && saw.ReadyCount==1,"full pack");
         Console.WriteLine("Passed rack proximity, recipe, reservations, seed custody, pack capacity and recovery.");
     }
 }

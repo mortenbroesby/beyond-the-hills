@@ -111,15 +111,26 @@ namespace Hills
             }
             if(step==16 || step==19)
             {
-                if(step==16 && !town.TakeControl(town.Player)) throw new Exception("Guide Runa");
-                if(step==19) Back();
+                if(step==16)
+                {
+                    ExecuteMap(MapCommand.Role,0);
+                    SelectSite(1,true);
+                    PressOrder(MapCommand.Walk,"Walk to sawmill");
+                }
+                else Deselect();
                 var site=town.Sites[step==16 ? 1 : 2];
-                if(town.MoveTo(site.GateX,site.GateZ)!="") throw new Exception("Approach "+site.Kind);
+                if(step==19 && town.MoveTo(site.GateX,site.GateZ)!="") throw new Exception("Approach "+site.Kind);
                 for(int n=0;n<800 && town.HasTarget;n++) town.Tick(.05f);
                 EnterRoom(site);
-                if(panel!=Panel.Room || !RoomVisit.Valid(site)) throw new Exception("Enter "+site.Kind);
+                if(step==16)
+                {
+                    if(!Personal || panel!=Panel.Map || !town.AtGate(site) || town.AtDoor(site) || town.NearbyBuilding()==site)
+                        throw new Exception("Outdoor loading");
+                    world.Refresh(0,true);
+                }
+                else if(panel!=Panel.Room || !RoomVisit.Valid(site)) throw new Exception("Enter "+site.Kind);
             }
-            if(step==18 || step==21) Shot(step==18 ? "MachineRoom" : "Stores");
+            if(step==18 || step==21) Shot(step==18 ? "LoadingArea" : "Stores");
             if(step==22) Back();
             return ProofAction.Hold;
         }
@@ -449,21 +460,24 @@ namespace Hills
                 runa.Z=mill.GateZ;
                 town.SetStock(Good.Plank,0);
                 SeedStudy(Study.Sawing);
-                if(!town.DeliverLog(mill)) throw new Exception("Mill delivery");
-                EnterRoom(mill);
-                world.CheckRoomStock(Good.Log);
+                world.Refresh(0,true);
+                SelectSite(town.Sites.IndexOf(mill),true);
+                PressOrder(MapCommand.DeliverLog);
+                if(mill.Logs!=1 || panel!=Panel.Map) throw new Exception("Outdoor log delivery");
                 Shot("MillLog");
             }
             else if(step==10)
             {
-                for(int n=0;n<600 && visit.House.ReadyCount==0;n++) town.Tick(.05f);
-                AdvanceRoom(0);
-                world.CheckRoomStock(Good.Plank,Good.Plank);
+                var mill=SelectedSite;
+                for(int n=0;n<600 && mill.ReadyCount==0;n++) town.Tick(.05f);
+                if(mill.ReadyCount!=2) throw new Exception("Expected two planks");
+                PressOrder(MapCommand.TakePlank);
+                if(mill.ReadyCount!=1 || panel!=Panel.Map) throw new Exception("Outdoor plank collection");
                 Shot("MillBoards");
             }
             else if(step==11)
             {
-                Back();
+                Deselect();
                 var oven=new Site { Kind=Kind.Bakery,Complete=true,Suspended=true };
                 oven.Stores[(int)Good.Bread]=2;
                 oven.Stores[(int)Good.Flour]=1;
@@ -577,14 +591,14 @@ namespace Hills
                 runa.Z=mill.GateZ;
                 for(int n=0;n<600 && town.InsideAtWork(mill)==null;n++) town.Tick(.05f);
                 EnterRoom(mill);
-                Advance(.05f);
-                if(visit==null || !world.BenchProof.staffed || world.BenchProof.hot)
-                    throw new Exception("Re-enter active sawmill "+mill.Status);
+                if(panel!=Panel.Map || town.InsideAtWork(mill)==null) throw new Exception("Working outdoor sawmill");
+                world.Refresh(0,true);
+                SelectSite(town.Sites.IndexOf(mill),true);
                 Shot("SawAtWork");
             }
             else
             {
-                Back();
+                Deselect();
                 Debug.Log("VALLEY live bakery, kiln and sawmill passed");
                 return ProofAction.Finish;
             }
@@ -605,6 +619,7 @@ namespace Hills
             }
             int index=(step-2)/4, turn=(step-2)%4;
             int kinds=Enum.GetValues(typeof(Kind)).Length;
+            if(index==(int)Kind.Sawmill) return ProofAction.Hold;
             if(index>=kinds+2)
             {
                 Back();

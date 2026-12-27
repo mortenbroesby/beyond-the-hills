@@ -65,7 +65,7 @@ namespace Hills
         public int StoreCell => RoomWidth+1;
         public int SecondStore => 2*RoomWidth-3;
         public Furnishing[] Floor=new Furnishing[RoomVisit.MaxCells];
-        public bool Enterable => Complete;
+        public bool Enterable => Complete && Kind!=Kind.Sawmill;
         public List<RoomChest> Chests=new List<RoomChest>();
         public bool HasStore => Array.IndexOf(Floor,Furnishing.Store)>=0;
         public bool HasBelongings => Chests.Exists(c=>Floor[c.Cell]==Furnishing.Chest && !c.Empty);
@@ -73,7 +73,7 @@ namespace Hills
 
         internal void Furnish()
         {
-            if(!Enterable) return;
+            if(!Complete) return;
             if(Kind==Kind.Hall || Kind==Kind.Warehouse)
             {
                 // Three pairs with clear aisles between the rows.
