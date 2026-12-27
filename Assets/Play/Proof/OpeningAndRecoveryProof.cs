@@ -1055,6 +1055,10 @@ namespace Hills
             RefreshScreen();
             if(step==17)
             {
+                // Hauling schedules vary with mill stock. Wait for a real greeting at the hall.
+                for(int second=0;second<120 && !town.Workers.Exists(town.CanGreet);second++)
+                    Advance(1);
+                RefreshScreen();
                 int letters=town.UnreadLetters,rate=speed;
                 bool stopped=paused;
                 GuestAction("Journal");
@@ -1063,7 +1067,8 @@ namespace Hills
                 Back();
                 CheckDock();
                 var door=hitLayer.Q<ScreenAction>("Enter Village hall");
-                var person=hitLayer.Q<ScreenAction>("Meet Erik");
+                var person=hitLayer.Q<ScreenAction>("Neighbours") ??
+                    hitLayer.Q<ScreenAction>("Meet "+town.Workers.Find(town.CanGreet)?.Name);
                 if(door==null || person==null || door.key.Item1.Overlaps(person.key.Item1) ||
                     hitLayer.Q<ScreenAction>("Next nearby")!=null) throw new Exception("Separate door and conversation");
                 var owner=town.Workers[town.Controlled];
