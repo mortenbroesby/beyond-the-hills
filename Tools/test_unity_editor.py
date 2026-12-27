@@ -1,3 +1,5 @@
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import subprocess
@@ -9,6 +11,16 @@ import unity_editor as editor
 
 
 class EditorTests(unittest.TestCase):
+    @patch.object(editor.shutil, "which", return_value="unity")
+    @patch.object(Path, "is_dir", return_value=True)
+    @patch.object(editor, "launch")
+    def test_main_opens_existing_root(self, launch, is_dir, which):
+        launch.return_value.wait.return_value = 0
+        with redirect_stdout(StringIO()), self.assertRaises(SystemExit) as result:
+            editor.main()
+        self.assertEqual(result.exception.code, 0)
+        self.assertEqual(launch.call_args.args[0], editor.ROOT)
+
     @staticmethod
     def ready(project, pid):
         instance = {"projectPath": str(project), "pid": pid, "state": "ready"}
@@ -74,8 +86,8 @@ class EditorTests(unittest.TestCase):
         process.poll.return_value = None
         process.pid = 42
         process.wait.side_effect = [subprocess.TimeoutExpired("Unity", 15), -9]
-        with patch.object(subprocess, "run", side_effect=[self.ready("/test/Game", 42),
-                                                   subprocess.CalledProcessError(1, "unity")]):
+        calls = [self.ready("/test/Game", 42), subprocess.CalledProcessError(1, "unity")]
+        with patch.object(subprocess, "run", side_effect=calls):
             with self.assertRaises(subprocess.CalledProcessError):
                 editor.launch(Path("/test/Game"), Path("/Unity.app"))
         process.terminate.assert_called_once()

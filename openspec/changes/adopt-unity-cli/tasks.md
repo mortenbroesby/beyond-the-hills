@@ -16,7 +16,9 @@
 
 - [x] 5. Exercise direct targeting, busy worktrees, process mismatch and setup failure.
 - [x] 6. Remove snapshot creation, isolate Editor preferences and document direct use.
-- [ ] 7. Check two launches, Library reuse, preference isolation, live Runa play, clean shutdown and packaged recovery.
+- [x] 7. Check two launches, Library reuse, preference isolation, live Runa play, clean shutdown and packaged recovery.
 - [x] 8. Ignore only the generated Package Manager UI settings file alongside existing local Unity metadata.
 
 On adcc0337 with the direct launcher, two windowed launches used the same Library/ArtifactDB inode (1018671853). Duplicate launch refused. On the second launch status listed two instances. The scoped CLI matched the new PID and project. A normal Play → Start as Runa → Save returned a valid checkpoint. After graceful close and relaunch, Continue restored Runa at midday. Verified all six preference keys and the same worktree prefix through CLI script evaluation in each Editor. No errors after either initial console cursor. Both processes exited 0 without changes to tracked project settings, manifest or lock. Early terrain was cyan in one capture. A settled capture and the restored world rendered normally.
+
+On cd7bb24a with the changes, ValleyBuild.ProofMac recovery passed at 390×844 and 844×390. Each player restored a current save and rejected a foreign build. Inspected both Title and HeroOpening pairs. Ran eight launcher tests, research, production and OpenSpec tool tests, all generator checks, coverage and strict validation. No physical device or WebGL gameplay run.
