@@ -179,3 +179,16 @@ Runa SHALL have access to the trail journal, world discoveries and troll cave wi
 - **WHEN** Runa enters the cave from the ruins, saves, resumes and is defeated
 - **THEN** she returns with her belongings to the cabin or tent, the fire or her initial meadow as applicable
 - **AND** she can resume the same journey without becoming a settlement
+
+### Requirement: Seven early wilderness places
+Both openings SHALL offer a reachable lumber camp, waterfall, orchard, hunter cabin, stone circle, cave and lookout.
+
+#### Scenario: Choosing a discovery
+- **WHEN** the player follows a lead on either difficulty
+- **THEN** a distinct landmark appears before the player chooses its action
+- **AND** the lumber camp preserves the cache and a separate recoverable tool, the hunter offers a clue and the circle still offers two exclusive gifts
+
+#### Scenario: Carrying discoveries home
+- **WHEN** Runa takes a seedling or silver fly or surveys the lookout
+- **THEN** her garden yield, personal fishing window or explored area improves respectively
+- **AND** the reward persists without another pickup after recovery or founding

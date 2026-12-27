@@ -36,3 +36,6 @@ The owner finds chests oversize next to a person, especially outdoors. Make the 
 
 ## Wilderness routes
 Runa should be able to follow a lead, enter a cabin and dare the troll cave before starting any settlement. Keep the existing journal, seeded landmarks, rewards and combat. Protect solo saving and return on defeat, including before a camp exists.
+
+## Seven early places
+Handcraft three new landmarks and expand the established cache, cabin and rune. Keep the unguarded approach to the existing troll vault. Let players bring something useful back from a walk regardless of who plans the village.
