@@ -82,14 +82,17 @@ public static class ValleyBuild
         var artDir=Path.Combine(path,"Build","Art");
         Directory.CreateDirectory(artDir);
         var urls=new System.Collections.Generic.List<string>();
-        foreach(string name in new[]{"Morning.jpg","MorningWide.jpg","Toolbar.png","FjordActions.png",
-            "Grass.png","Clover.png","FjordCast.png","FjordHosts.png","FjordArrivals.png","Knowledge.png"})
+        foreach(string filePath in Directory.GetFiles("Assets/Resources").OrderBy(p=>p,StringComparer.Ordinal))
         {
-            string source="Assets/Resources/"+name;
+            string source=filePath.Replace('\\','/');
+            if(!(source.EndsWith(".jpg") || source.EndsWith(".png"))) continue;
             var importer=(TextureImporter)AssetImporter.GetAtPath(source);
             var web=importer.GetPlatformTextureSettings("WebGL");
-            if(!web.overridden || web.maxTextureSize>512) throw new Exception("Missing Web preview for "+name);
+            if(!web.overridden || web.maxTextureSize>512) continue;
+            string name=Path.GetFileName(source);
             string key=Path.GetFileNameWithoutExtension(name);
+            if(!System.Text.RegularExpressions.Regex.IsMatch(key,@"^[A-Za-z_][A-Za-z_0-9]*$"))
+                throw new Exception("Invalid web art key: "+key);
             string file=key+"-"+Hash128.Compute(File.ReadAllBytes(source))+Path.GetExtension(name);
             File.Copy(source,Path.Combine(artDir,file),true);
             urls.Add(key+":'Build/Art/"+file+"'");

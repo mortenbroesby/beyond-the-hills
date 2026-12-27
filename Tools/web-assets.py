@@ -1,0 +1,68 @@
+"""Package a streamed WebGL export. Run from Builds/Web after shell preflight."""
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import zipfile
+
+BUDGET = 55_000_000
+
+
+def package(number, sha, output):
+    html = Path('index.html').read_text()
+    manifest = re.search(r'surface\.valleyArt=\{([^}]*)\}', html)
+    if not manifest or '/*VALLEY_CACHE*/false' not in html:
+        sys.exit('Missing web manifest or cache marker')
+    entry = re.compile(r"([A-Za-z_][A-Za-z_0-9]*):'(Build/Art/\1-[a-f0-9]{32}\.(?:jpg|png))'")
+    sheets = {}
+    for item in manifest[1].split(','):
+        match = entry.fullmatch(item.strip())
+        if not match or match[1] in sheets:
+            sys.exit('Invalid web art entry: ' + item)
+        path = Path(match[2])
+        if path.is_symlink() or not path.is_file() or not path.stat().st_size:
+            sys.exit('Missing web art: ' + str(path))
+        sheets[match[1]] = str(path)
+
+    files = {}
+    sizes = {}
+    for name in ['Web.data','Web.wasm','Web.loader.js','Web.framework.js','Dusk.jpg','DuskWide.jpg']:
+        path = Path('Build') / name
+        raw = path.read_bytes()
+        dest = 'Build/' + hashlib.sha256(raw).hexdigest() + '/' + name
+        if str(path) + '"' not in html:
+            sys.exit('Missing asset reference: ' + name)
+        query = '?v=' + sha if name.startswith('Web.') else ''
+        html = html.replace(str(path) + '"', dest + query + '"')
+        files[dest] = path
+        sizes[name] = len(gzip.compress(raw, 6)) if name.startswith('Web.') else len(raw)
+    worker = Path(__file__).with_name('valley-cache.js').read_text().replace(
+        'VALLEY_FILES', json.dumps(sorted([*files, *sheets.values()])))
+    html = html.replace('/*VALLEY_CACHE*/false', 'true')
+    if 'register("valley-cache.js")' not in html:
+        sys.exit('Missing cache registration')
+    shell = (len(gzip.compress(html.encode(), 6)) + len(gzip.compress(worker.encode(), 6))
+             + sum(Path(name).stat().st_size for name in ['manifest.webmanifest','troll.png']))
+    size = shell + max(sizes.pop('Dusk.jpg'), sizes.pop('DuskWide.jpg')) + sum(sizes.values())
+    report = f'Web startup estimate (gzip 6 plus shell): {size:,} / {BUDGET:,} bytes. {len(sheets)} deferred images.'
+    print(report, sizes)
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+            print(report, file=summary)
+    if size > BUDGET:
+        sys.exit('Web startup exceeds budget: ' + report)
+    with zipfile.ZipFile(output, 'x', zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr('index.html', html)
+        archive.writestr('valley-cache.js', worker)
+        archive.writestr('version.json', json.dumps(dict(version=f'valley-{number}-{sha[:8]}', commit=sha))+'\n')
+        for name in ['manifest.webmanifest','troll.png',*sheets.values()]:
+            archive.write(name)
+        for dest, path in files.items():
+            archive.write(path, dest)
+
+
+if __name__ == '__main__':
+    package(*sys.argv[1:])

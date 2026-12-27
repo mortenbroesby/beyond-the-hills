@@ -7,7 +7,7 @@ const output=process.argv[2] || 'Builds/OpeningEvidence'
 const base=process.argv[3] || 'http://127.0.0.1:8819/'
 
 async function exercise(browser) {
-  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:"block"})
   const errors=[],sheets=[]
   page.setDefaultTimeout(90000)
   page.on('pageerror',err=>errors.push(err.message))
