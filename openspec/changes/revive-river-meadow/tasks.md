@@ -110,3 +110,6 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Homestead](https://github.com/mortenbroesby/beyond-the-hills/pull/331) merged at fd06cb32. Remote tree matched the reviewed head.
 - Decisions 16 and 27. Release tests passed both difficulties and planner choices. JourneyChecks exercise all ten improvements, exact payments, submitted axe and full pack, overnight collection and save validation. TrollCaveChecks verify upgraded counter damage and reduced impacts. Unattended fishers use their existing catch route.
 - ProofMac smith-order passed at 390×844, 844×390 and 1280×720. Under Builds/Hour-{width}-smith-order, Pack, Rod, Waiting, Ready, Iron and Forged exercise two nights and reload. VillagePack, VillageOrder, VillageReturn and VillageRoad cover a bag commission at the hall. Inspected the centred book, lower action group and joystick at the lower-left safe edge. Proof fixtures supply materials and position village Runa. Physical touch and in-world equipment art remain open.
+
+### 6.2 details
+- [ ] Check the three field outfits and held tools with a close view, then verify ordinary play, cave and cabin journeys.

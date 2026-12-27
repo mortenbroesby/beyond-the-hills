@@ -146,3 +146,8 @@ Runa SHALL be able to improve her axe, rod, spear, pack and clothing through thr
 #### Scenario: Inspecting away from home
 - **WHEN** she opens the order book away from service points
 - **THEN** she can inspect progress and benefits but cannot spend supplies or collect equipment
+
+#### Scenario: Wearing the collected kit
+- **WHEN** Runa walks, chops, casts, visits a room or holds her spear in the cave
+- **THEN** the visible kit reflects collected upgrades and the current axe, including after reload
+- **AND** other residents keep their own clothing and tools
