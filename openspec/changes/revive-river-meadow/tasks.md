@@ -170,3 +170,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [Long casting](https://github.com/mortenbroesby/beyond-the-hills/pull/341) merged at 5038e791. Remote tree matched the reviewed head.
 - Decisions 08, 16, 18 and 27. The first inhabited wait sent Runa away to work. Added a waiting scenario before fixing the occupied tick. Release suite passed including both difficulties and both planning choices. The night shift and existing automatic home walks remain.
 - ProofMac after-work passed at 390×844, 844×390 and 1280×720 plus lantern at 390×844. Inspected Builds/Hour-{width}-after-work/Supper, Home, Table, Join, News, Meal and Leave. The latter five have Road and Village suffixes. Checked porch fiddle and supper, fire table, lit windows, smoke, button spacing, joystick, one bowl for two coins and a retained coin. Proof uses a kitchen shift and invitation setup then the table controls. Checked loading the existing Loom track, mute and departure, not subjective audio, physical touch or WebGL.
+
+### 11 details
+- [ ] 11.1 Exercise both requests, alternatives, refusal, expiry, reserved stock, recovery and solo independence.
+- [ ] 11.2 Inspect the notice, route, choices and replies on three packaged viewports.
