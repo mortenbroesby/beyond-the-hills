@@ -1,0 +1,17 @@
+## Why
+
+The owner expects a ready village to expand without a first order. Runa should contribute while the player watches or leaves her still.
+
+## What Changes
+
+Start a ready village under Marta’s planning. Keep the explicit founding choice. Let idle Runa fish for shared supplies in either view and allow the player to take over.
+
+## Capabilities
+
+### New Capabilities
+
+- `village-autonomy` covers unattended development and resident help.
+
+## Impact
+
+River Meadow village starts, planning, personal control, fishing, saves and player proof. Keep pre-founding agency, personal items and simulation timing.

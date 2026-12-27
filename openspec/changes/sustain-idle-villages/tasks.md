@@ -1,0 +1,6 @@
+## 1. Hands-off development
+
+- [ ] 1.1 Exercise a real ready start, check resource and staffing limits.
+- [ ] 1.2 Enable ordinary planning with manual override.
+- [ ] 1.3 Add bounded, interruptible idle work with same-build restore.
+- [ ] 1.4 Verify simulation and player views and document limits.
