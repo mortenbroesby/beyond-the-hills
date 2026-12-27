@@ -1,0 +1,3 @@
+- [ ] 1. Reproduce the missing ready control and cover the playback paths.
+- [ ] 2. Add the ready menu action and vary village openers.
+- [ ] 3. Check responsive title layouts, mute, autoplay, village entry and saved returns.
