@@ -98,7 +98,7 @@ namespace Hills
         Material indoorChild;
         long visibleChildren;
 
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
         public Transform ChildFigure(int face) => (visibleChildren & (1L<<face))==0 ? null : young[face];
 #endif
 

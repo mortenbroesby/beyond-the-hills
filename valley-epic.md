@@ -106,7 +106,7 @@ The [dawn search](Assets/Simulation/Foraging.cs) skips occupied ground and inacc
 - [x] Check [casual walks](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CasualWalk.gif), short and long rests, and a return before supper in [outing tests](Tests/PlannerTests.cs). See `85bbb43` and `60c2d11`.
 - [x] Vary yard setbacks and project preferences after each order. Check that opening Mayor and loading the same checkpoint preserve the choice.
 - [x] Tie [population](game-design.md#decision-13) to [household needs](game-design.md#decision-18). Test a productivity bonus, [three warnings](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Warnings.png), recovery, a [departure](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Departure.png) and the return of goods without losing control. See `0235a84`.
-- [x] Sample 32 distinct foot positions with continuous support in the [Mac proof](Assets/Play/PlayerProof.cs). Inspect the [recorded stride](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CasualWalk.gif).
+- [x] Sample 32 distinct foot positions with continuous support in the [Mac proof](Assets/Play/Proof/PlayerProof.cs). Inspect the [recorded stride](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CasualWalk.gif).
 
 The [mayor](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MayorProfile.png) decides independently. Inspect commissioned work on the map.
 
@@ -126,14 +126,14 @@ Three completed jobs earn [skill in that trade](https://github.com/mortenbroesby
 - [x] Choose between hauling quickly and carefully extracting a smaller quantity when space is tight. Finish a seam without losing ore. Retain the pickaxe, brace, capacity and fuel requirements.
 - [x] Restore and cancel mid-swing without duplicating ore. Turn a deep haul into iron and use the upgraded tool in village work.
 
-A full swing at depth three extracts three ore. If that much will not fit, [chip one ore](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Chip.png) for the same time. The [player check](Assets/Play/PlayerProof.cs) saves during this swing, restores it, smelts the ore and gives away an upgraded hammer.
+A full swing at depth three extracts three ore. If that much will not fit, [chip one ore](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Chip.png) for the same time. The [player check](Assets/Play/Proof/PlayerProof.cs) saves during this swing, restores it, smelts the ore and gives away an upgraded hammer.
 
 ### 5. Learn by playing
 
 [26 · Camera](game-design.md#decision-26), [28 · Time](game-design.md#decision-28) and [30 · Sandbox](game-design.md#decision-30)
 
 - [x] Teach the [first harvest](README.md#your-first-supper) through walking, a real wild patch, a [suggested plot](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/FirstSoil.png), harvest and delivery. Keep confirmation and the option to choose a different plot.
-- [x] Steer continuously across the meadow without a destination dot. Verify changes of direction, letting go, crossing the bridge, restoring between cells and returning to a tapped route in the [simulation](Tests/Program.cs) and [player](Assets/Play/PlayerProof.cs).
+- [x] Steer continuously across the meadow without a destination dot. Verify changes of direction, letting go, crossing the bridge, restoring between cells and returning to a tapped route in the [simulation](Tests/Program.cs) and [player](Assets/Play/Proof/PlayerProof.cs).
 - [x] Offer optional, state-aware help beyond the first harvest. Point to a real action, let the player perform it, and stop showing completed advice. Hide and resume help without losing progress.
 - [x] Replay personal-first and settlement-first routes with guidance on and off. Verify the same economy, movement, supper, camera and explicit dismissal across both routes.
 
@@ -143,4 +143,4 @@ Select [Iron tips](https://github.com/mortenbroesby/beyond-the-hills/blob/707667
 
 For each milestone, update its checkboxes and link the relevant code or captures. Use the [build instructions](README.md#build-and-check) and [simulation suite](Tests/Program.cs). Check conservation, same-build restore, foreign-build rejection and both portrait and landscape player runs. Distinguish emulated touch from physical phone testing. Confirm all delivered commits are ancestors of main and check GitHub’s simulation run.
 
-The [simulation suite](Tests/Program.cs) and the [Unity player](Assets/Play/PlayerProof.cs) passed with both 1280 × 720 and 390 × 844 Mac captures. A separate Chrome touch trial on the web build of `a13b132` checked pinch, cancel and dismissal. Physical iPhone performance remains untested. The next playtest question is whether players can tell when to keep an iron tool and when a neighbour could use it more.
+The [simulation suite](Tests/Program.cs) and the [Unity player](Assets/Play/Proof/PlayerProof.cs) passed with both 1280 × 720 and 390 × 844 Mac captures. A separate Chrome touch trial on the web build of `a13b132` checked pinch, cancel and dismissal. Physical iPhone performance remains untested. The next playtest question is whether players can tell when to keep an iron tool and when a neighbour could use it more.

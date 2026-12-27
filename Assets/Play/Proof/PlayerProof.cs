@@ -1,3 +1,4 @@
+#if VALLEY_PROOF
 using UnityEngine;
 using System.IO;
 using UnityEngine.UIElements;
@@ -7,11 +8,6 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        bool proof;
-#if VALLEY_PROFILE
-        void StartProofIfRequested() => StartProfile();
-        void ProofStep() {} // The profile coroutine drives the player.
-#elif UNITY_STANDALONE_OSX
         string folder;
         int frame, wheelFrame, firFrame, fallFrame, firStage;
         ValleySave beforeJourney;
@@ -2622,13 +2618,8 @@ namespace Hills
             }
             catch(Exception e) { Debug.LogException(e); Application.Quit(1); }
         }
-#else
-        void StartProofIfRequested() { proof=false; }
-        void ProofStep() {}
-#endif
     }
 
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
     public sealed partial class ValleyWorld
     {
         // Independent, uncropped reference for both sides of the fog frontier.
@@ -2734,5 +2725,5 @@ namespace Hills
             Debug.Log("VALLEY landscape overlap, reversals, diagonals and jumps passed");
         }
     }
-#endif
 }
+#endif

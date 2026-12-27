@@ -7,7 +7,7 @@
 
 ## Mac player · 20 December 2026
 
-Unity 6000.3.31f1, `ValleyBuild.Mac`, then `-valleyProof` passed. The [player check](../../../Assets/Play/PlayerProof.cs) rotates a controlled walker four times. Each step checks the tilt, equal axes, projected ground pick, centre, scale, screen-up stick direction, unchanged discovery and manual work. The fourth turn restores the initial rotation.
+Unity 6000.3.31f1, `ValleyBuild.Mac`, then `-valleyProof` passed. The [player check](../../../Assets/Play/Proof/PlayerProof.cs) rotates a controlled walker four times. Each step checks the tilt, equal axes, projected ground pick, centre, scale, screen-up stick direction, unchanged discovery and manual work. The fourth turn restores the initial rotation.
 
 | Village management | Inspect |
 | --- | --- |

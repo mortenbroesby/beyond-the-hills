@@ -62,10 +62,13 @@ public static class ValleyBuild
     [MenuItem("Valley/Build Web")]
     public static void Web() => Build(BuildTarget.WebGL, "Builds/Web");
 
+    [MenuItem("Valley/Build Mac proofs")]
+    public static void ProofMac() => Build(BuildTarget.StandaloneOSX, "Builds/ProofMac/Beyond the Hills.app", proof:true);
+
     public static void ProfileMac() => Build(BuildTarget.StandaloneOSX, "Builds/ProfileMac/Valley.app", true);
     public static void ProfileWeb() => Build(BuildTarget.WebGL, "Builds/ProfileWeb", true);
 
-    static void Build(BuildTarget target,string path,bool profile=false)
+    static void Build(BuildTarget target,string path,bool profile=false,bool proof=false)
     {
         Prepare();
         foreach(var shader in Resources.LoadAll<Shader>(""))
@@ -75,7 +78,8 @@ public static class ValleyBuild
             scenes = new[] { Scene }, locationPathName = path, target = target,
             options = !profile ? BuildOptions.None : target == BuildTarget.WebGL
                 ? BuildOptions.Development | BuildOptions.CleanBuildCache : BuildOptions.Development,
-            extraScriptingDefines = profile ? new[] { "VALLEY_PROFILE" } : Array.Empty<string>()
+            extraScriptingDefines = profile ? new[] { "VALLEY_PROFILE" } :
+                proof ? new[] { "VALLEY_PROOF" } : Array.Empty<string>()
         });
         if (report.summary.result != BuildResult.Succeeded) throw new Exception("Build failed: " + report.summary.result);
         if (target == BuildTarget.WebGL)

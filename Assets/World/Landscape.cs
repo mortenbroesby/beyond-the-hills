@@ -298,7 +298,7 @@ namespace Hills
             paths.Apply();
         }
 
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
         public void CheckPrecipitation(bool expected)
         {
             if(precipitation.enabled!=expected) throw new System.Exception("Precipitation motion");

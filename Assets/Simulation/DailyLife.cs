@@ -57,7 +57,7 @@ namespace Hills
             IndexFloor();
         }
 
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
         public static RoomVisit PreviewRoom(Town town,int index)
         {
             int kinds=Enum.GetValues(typeof(Kind)).Length;

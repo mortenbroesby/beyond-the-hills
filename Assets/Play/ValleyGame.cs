@@ -7,6 +7,12 @@ namespace Hills
     // The title and settlement use one camera and one live simulation.
     public sealed partial class ValleyGame : MonoBehaviour
     {
+#if VALLEY_PROOF || VALLEY_PROFILE
+        bool proof;
+#else
+        bool proof => false;
+#endif
+
         enum Tool { Inspect, Place, Square, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
         enum Panel { Map, Title, Journey, Maps, Setup, Tutorials, Settings, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title, returnPanel;
@@ -49,7 +55,11 @@ namespace Hills
             reduced=PlayerPrefs.GetInt("less-motion",0)!=0;
             showTrailTime=PlayerPrefs.GetInt("trail-time",0)!=0;
             reverse=PlayerPrefs.GetInt("reverse",0)!=0;
+#if VALLEY_PROOF
             StartProofIfRequested();
+#elif VALLEY_PROFILE
+            StartProfile();
+#endif
             hints=PlayerPrefs.GetInt(HintsKey,0)!=0;
             saved=ValleySave.Load();
         }
@@ -454,7 +464,11 @@ namespace Hills
 
         void Update()
         {
+#if VALLEY_PROOF
             if(proof) { ProofStep(); return; }
+#elif VALLEY_PROFILE
+            if(proof) return;
+#endif
             ReadPlayerInput();
             if(playing && panel is Panel.Map or Panel.Room or Panel.Mine or Panel.Knowledge or Panel.Cave)
                 AdvanceFrame(Min(.25f,Time.unscaledDeltaTime));

@@ -233,7 +233,7 @@ In [garden view](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b
 The Mac proof checks [solid foundations](Assets/World/Foundations.cs) at sizes 2.4, 7.5, 16 and 24. Turn the camera around the workshop and check its sill, gable and entrance remain fixed. Model depth determines how a carrier passes behind a wall.
 
 
-In the Unity Mac player at `3dc60ee` the [projection check](Assets/Play/PlayerProof.cs) measured 30.00002°, 30.00002° and 29.99988° from screen horizontal at orthographic sizes 2.4, 7.5 and 16. The opposite ground axis mirrored each angle. Projecting terrain point (5, −3) and picking it again returned the same point within 0.01 units at all three scales. These checks cover geometry. Compare [the latest captures](README.md#captures) separately for illustrated proportions and occlusion.
+In the Unity Mac player at `3dc60ee` the [projection check](Assets/Play/Proof/PlayerProof.cs) measured 30.00002°, 30.00002° and 29.99988° from screen horizontal at orthographic sizes 2.4, 7.5 and 16. The opposite ground axis mirrored each angle. Projecting terrain point (5, −3) and picking it again returned the same point within 0.01 units at all three scales. These checks cover geometry. Compare [the latest captures](README.md#captures) separately for illustrated proportions and occlusion.
 
 A historical Godot 4.5.1 headless check used a 1280 × 720 SubViewport, an orthographic Camera3D, the original focus and distance, and camera sizes 16, 13.5 and 5. Subtract the projected origin from each projected unit endpoint using `UnprojectPosition`. These are projection measurements. They do not measure asset fit, performance or playability.
 

@@ -348,7 +348,7 @@ namespace Hills
         {
             get
             {
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
                 return proof && (scenario is "quick-village" or "place-hall" or "meadow" or "dock" or "boulders" or "reeling" or "village-help" or "scenarios" or "friends" or "targets" or "troll-cave" or "energy") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
