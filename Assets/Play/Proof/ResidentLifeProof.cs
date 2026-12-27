@@ -1608,6 +1608,49 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckRain(int step)
+        {
+            if(step==1)
+            {
+                StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,true));
+                paused=true;
+                town.Day=2;
+                town.DayTick=90*20;
+                if(town.WeatherToday!=Weather.Rain) throw new Exception("Expected spring rain");
+                reduced=false;
+                world.Refresh(0);
+                Shot("Rain");
+            }
+            else if(step==2)
+            {
+                world.Size=zoom=24;
+                world.Focus(11,-10);
+                world.Turn(1);
+                Shot("WideRain");
+            }
+            else if(step==3)
+            {
+                world.CheckRainCoverage();
+                reduced=true;
+                world.Refresh(0,true);
+                world.CheckPrecipitation(false);
+                Shot("StillRain");
+            }
+            else if(step==4)
+            {
+                reduced=false;
+                town.Day=1;
+                world.Refresh(0);
+                world.CheckPrecipitation(false);
+                town.Day=50;
+                world.Refresh(0);
+                world.CheckPrecipitation(true);
+                Shot("Snow");
+            }
+            else return ProofAction.Finish;
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSeasons(int step)
         {
             void Report()
