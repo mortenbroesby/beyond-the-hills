@@ -26,13 +26,29 @@ async function check(){
         constructor(...args){super(...args);contexts.push(this)}
       }
     })
+    // Playwright's DOM queries can grant transient user activation.
+    const cdp=await page.context().newCDPSession(page)
+    async function read(expression){
+      const {result}=await cdp.send('Runtime.evaluate',{expression,userGesture:false,returnByValue:true})
+      return result.value
+    }
     async function ready(name){
       await page.goto(base,{waitUntil:'domcontentloaded'})
-      await page.locator('output').waitFor({state:'detached'})
+      for(let i=0;i<180 && await read("!!document.querySelector('output')");i++)
+        await page.waitForTimeout(500)
+      assert.equal(await read("!!document.querySelector('output')"),false)
       await page.waitForTimeout(1200)
-      await page.screenshot({path:output+'/'+name+'.png'})
+      assert.equal(await read('navigator.userActivation.hasBeenActive'),false)
+      assert.equal(await read('scores.length'),0)
+      assert(await read("contexts.some(c=>c.state==='suspended')"))
+      const shot=await cdp.send('Page.captureScreenshot',{
+        captureBeyondViewport:true,clip:{x:0,y:0,width:390,height:844,scale:1}
+      })
+      const fs=require('node:fs')
+      fs.mkdirSync(output,{recursive:true})
+      fs.writeFileSync(output+'/'+name+'.png',Buffer.from(shot.data,'base64'))
     }
-    const choice=()=>page.evaluate(()=>localStorage.getItem('valley-music:'+location.pathname))
+    const choice=()=>read("localStorage.getItem('valley-music:'+location.pathname)")
     const tap=async()=>{
       await page.touchscreen.tap(195,774)
       await page.waitForTimeout(900)
@@ -50,6 +66,7 @@ async function check(){
     assert.equal(await choice(),'0')
     await tap()
     assert.equal(await choice(),'1')
+    await page.waitForFunction(()=>scores.some(([seconds])=>seconds>68))
     for(const [width,height] of [[844,390],[1280,720]]){
       await page.setViewportSize({width,height})
       await page.waitForTimeout(900)
