@@ -2388,7 +2388,7 @@ namespace Hills
                 "homes" => (0,24),
                 "large-homes" => (0,33),
                 "resident-cost" => (0,132),
-                "scenarios" => (0,35),
+                "scenarios" => (0,44),
                 "crowd" => (0,145),
                 "daylight" => (0,10),
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),

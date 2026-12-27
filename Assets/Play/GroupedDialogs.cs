@@ -211,8 +211,8 @@ namespace Hills
             }
             Group(body,"TEMPORARY · RESETS ON EXIT");
             Choice("Established village","4 residents · Grain and berries",Town.EstablishedVillage,1,7,6);
-            Choice("Electric city","32 residents · Wind and industry",Town.ElectricVillage,-7,-6,8);
-            Choice("Building rush","32 residents · 6 active projects",Town.BuildingRush,0,0,10);
+            Choice("Electric city","4 residents · Power grid",Town.ElectricVillage,-7,-6,8);
+            Choice("Building rush","32 residents · 12 projects",Town.BuildingRush,-4,-5,12);
             DialogAction(Part(body,"footer"),"Back to settings",Back,true);
         }
 

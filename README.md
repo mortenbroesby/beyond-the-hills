@@ -34,15 +34,15 @@ Choose **Play** and a difficulty in River Meadow. **Continue** restores either p
 
 ### Try a village scenario
 
-Open **Settings → [Scenarios](captures/Scenarios/Menu.png)** on the title screen. Each choice starts a temporary village. **Settings → Checkpoint** and **Retry** work during that visit. **Exit trial** discards the scenario and brings back your regular title save. Reopening the scenario starts it fresh.
+Open **Settings → [Scenarios](captures/Scenarios/Menu.png)** on the title screen. Each choice starts a temporary River Meadow village. Switch between Village and [Runa](captures/Scenarios/Runa.png) with the same controls in all three. **Settings → Checkpoint** and **Retry** work during that visit. **Exit trial** discards the scenario and brings back your regular title save. Reopening the scenario starts it fresh.
 
 | Scenario | What to look for |
 | --- | --- |
 | [Established village](captures/Scenarios/Established.png) | Four residents and six beds. Start beside a farmer sowing, a harvester and a forager working the neighbouring berry patch. Watch the [field crew](captures/Scenarios/Harvest.png) or guide Runa. |
-| [Electric city](captures/Scenarios/Electric.png) | Three turbines supply a factory, workshop, battery and motorized sawmill. A fueled generator stands by. Open **Build → Power grid** to inspect connections or order another batch after the first cut. |
-| [Building rush](captures/Scenarios/Rush.png) | A full 32-resident town starts six construction projects at once. Follow builders and deliveries or speed up time to see the sites finish. |
+| [Electric city](captures/Scenarios/Electric.png) | Four residents. The mayor’s expansion plans are paused. Three turbines supply a factory, workshop, battery and motorized sawmill. A fueled generator stands by. Open **Build → Power grid** to inspect connections or order another batch after the first cut. |
+| [Building rush](captures/Scenarios/Rush.png) | A full 32-resident town starts twelve construction projects at once. Follow builders and deliveries or speed up time to see the sites finish. |
 
-All three scenarios have a working [grain and berry area](captures/Scenarios/Food.png). In the larger towns, look for the red barn across the hall from the sawmill, beside the small forager’s hut. Watch workers carry sheaves to the barn and baskets to the hut. A carrier brings the berries to the hall. Once the grain store fills, crews wait for demand.
+Established village and Building rush have working fields. In [Building rush](captures/Scenarios/Food.png), look for the two red barns and the nearby forager’s hut. Watch workers carry sheaves to the barn and baskets to the hut. A carrier brings the berries to the hall. Once the grain store fills, crews wait for demand.
 
 ### Find a home in River Meadow
 
