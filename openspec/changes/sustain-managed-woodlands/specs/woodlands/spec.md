@@ -86,3 +86,7 @@ A staffed lodge SHALL collect renewable harvests from an apple tree and from pro
 #### Scenario: Restore a gathering trip
 - **WHEN** a checkpoint resumes while a forester carries a woodland product
 - **THEN** the load arrives once and the same tree cannot be picked again that day
+
+#### Scenario: Recall before ignition
+- **WHEN** a kiln worker turns back before reaching the kiln
+- **THEN** the log returns and resin stays in stock until the first burning tick of a subsequent batch

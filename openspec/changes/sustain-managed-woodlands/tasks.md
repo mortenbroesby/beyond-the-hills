@@ -43,3 +43,5 @@ Release and focused forest checks passed. In each of three staffed groves the fi
 Unity 6000.3.31f1 ProofMac passed grove and rack at 390×844, 844×390 and 1280×720. Inspected both planting selections, the five profiles, forecast, compact mixed canopy and stump without stray chips. The apple control and cancel path left six seeds, zero planned trees and no committed orders. The player then grew all five species and saved. Portrait dock, numbers and recovery passed. Inspected joystick at rest, steering and release, before and after founding. Recovery explicitly rejected a foreign build and restored the current save. Physical touch, WebGL and owner acceptance of final visuals remain open.
 
 For the full-year check, use the same Village Lab opening configuration with seeds [7] and days 56. Both villages reached 32 residents, served 1,315 of 1,315 meals each and ended with 40 planks. From day nine the minimum dawn log count was 14 on Easy and 19 on Normal. The separate day-nine stock withdrawal exercises renewed production under demand.
+
+- [ ] 5a. Verify recall during kiln delivery and consume resin only on ignition.
