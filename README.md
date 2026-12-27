@@ -343,51 +343,49 @@ A soft band of fog marks the edge of explored land. Beyond the fog the valley st
 
 ### Village knowledge
 
-[Pack → Skills](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Toolbox/390x844Tools.png) shows a resident’s own experience with each tool. **Build → Research** opens [the village tree](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Toolbox/1440x900Research.png). Select a topic to trace the gold path and read its benefits and requirements. Selecting a locked building takes you straight to its topic. Close research to return to the same part of Build.
+[Pack → Skills](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Toolbox/390x844Tools.png) shows a resident’s own experience with each tool. **Build → Research** or **More → Research** opens the Book of Knowledge. Tap a locked building to open its entry. Browse without spending. Close the book to return to Build.
 
 After founding the hall, open **Build → Village → House of Learning** or **More → Research**. Choose a site for the [school](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LearningHouse.png). It costs one plank. On Normal and Hard, the woodcutter and sawmill have first claim on your starter planks.
 
-Select the finished school, open **Village knowledge** and assign a free villager. The tower lights up when the scholar arrives. Study time counts only while the school is occupied. Inspect the [tree](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Toolbox/390x844Path.png) to see who is studying and how much time remains.
+Select the school and open **Book of Knowledge**. Use **+ Scholar** to assign up to three free villagers. The tower lights up when someone arrives. Each working scholar adds one point every ten simulation ticks. At 1×, 80 points take about 48 seconds with one scholar or 16 seconds with three, plus walking. **− Release** frees one villager. Pausing, taking direct control or losing the school preserves points and partial work.
 
-| Study | Staffed time at 1× | What changes |
+| Plan | Knowledge Points | What changes |
 | --- | --- | --- |
-| Workshop practice | 24 seconds | Opens the fisher hut, milling, sawing, handcarts and metalworking |
-| Improved milling | 48 seconds | Each grain yields two flour at the windmill |
-| Batch baking | 48 seconds | After milling, every second batch at each bakery gives an extra loaf |
-| Efficient sawing | 48 seconds | Opens the warehouse and gives three planks per log at the sawmill |
-| Handcarts | 48 seconds | After practice, build a hauling post and move two logs at once |
-| Fish smoking | 48 seconds | After milling, prepare three portions from two fish and one hall log |
-| Forestry | 48 seconds | After sawing, build a forester’s lodge and raise the woodcutter target to six trees |
-| Joinery | 48 seconds | After sawing, build a carpenter |
-| Timber framing | 24 seconds | After Joinery, shorten new building work by 20% |
-| Hospitality | 48 seconds | After Joinery, build a tavern |
-| [Metalworking](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MetalStudy.png) | 48 seconds | After practice, build the charcoal kiln and blacksmith |
-| [River crafts](#river-crafts) | 48 seconds | After Handcarts and a far bank discovery, choose Stonecutters or Millwrights |
+| Workshop practice | 40 | Unlocks the fisher hut |
+| Improved milling | 80 | Each grain yields two flour at the windmill |
+| Batch baking | 80 | Every second batch at each bakery gives an extra loaf |
+| Efficient sawing | 80 | Opens the warehouse and gives three planks per log at the sawmill |
+| Handcarts | 80 | Build a hauling post and move two logs at once |
+| Fish smoking | 80 | Prepare three portions from two fish and one hall log |
+| Forestry | 80 | Build a forester’s lodge and raise the woodcutter target to six trees |
+| Joinery | 80 | Complete a sawmill to unlock the carpenter |
+| Timber framing | 40 | Shorten new building work by 20% |
+| Hospitality | 80 | Complete a carpenter to unlock the tavern |
+| [Metalworking](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MetalStudy.png) | 80 | Build the charcoal kiln and blacksmith |
+| [River crafts](#river-crafts) | 80 | After a far bank discovery, choose Stonecutters or Millwrights |
 
-While a scholar is working, select an unfinished branch and choose [Study next](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/QueuedStudy.png). The same scholar starts it after the current study. Use the [research tree](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Toolbox/390x844Path.png) to queue handcarts during Workshop practice, fish smoking during milling or Forestry during sawing. Choose **Clear next** to remove it or **Replace next** on another branch. Pausing keeps the queue for when you resume. Switching the active topic immediately clears the queue.
+Select an entry to see its benefit, price and missing requirements. **Unlock** deducts points once. Construction, materials and production orders are separate. The windmill, sawmill, bakery and fisher hut also link to their improvements.
 
-**Compare goals.** Open **More → Research → Compare goals**. Each study shows its discipline, benefit and remaining time with a scholar at work at normal speed. Choose a goal to highlight its path. Viewing a study leaves the current scholar and queue alone. Close the comparison to return to the study you were inspecting.
+With the mayor planning a growing village, the school can earn and spend for fishing, sawing, milling and hauling. **Take over** reserves learning decisions for you. Assigning or releasing a scholar also takes over. **Let mayor** hands control back. Optional baking, framing and regional trades remain your choice.
 
-**Choose a workshop benefit.** From scratch, Batch baking takes 120 staffed seconds. Each bakery starts with two loaves, then three, then two again. Look for **Next batch · +1 loaf** at the bakery. A full hall can leave bread waiting on the rack. Raise the bread target if you want to stock up.
+**Choose a workshop benefit.** Batch baking costs 80 points. Each bakery starts with two loaves, then three, then two again. Look for **Next batch · +1 loaf** at the bakery. A full hall can leave bread waiting on the rack. Raise the bread target if you want to stock up.
 
-Timber framing takes 144 staffed seconds from scratch. It saves labour once materials arrive. Builders already at work finish on their original schedule. Plank costs and delivery times stay the same. Both lessons are optional and the mayor leaves them to you.
+Timber framing costs 40 points. It saves labour once materials arrive. Builders already at work finish on their original schedule. Plank costs and delivery times stay the same. Both lessons are optional and the mayor leaves them to you.
 
-**Plan a tavern.** Select the locked tavern in Build or choose **Hospitality** in Research. From scratch, Workshop practice → Efficient sawing → Joinery → Hospitality takes 168 seconds of staffed research. If you have already learned Efficient sawing, only 96 seconds remain. Walking, pauses and finding a free villager add time. Choose **View Workshop practice** to inspect the first missing step, then assign a villager when ready.
-
-Select a locked Build card to see its required study. Learn the branches in either order. Switching studies keeps your progress. Pausing study, suspending the school or completing the last queued study releases the scholar. Rebuilding retains knowledge and partial work.
+**Plan a tavern.** Complete a sawmill and spend 80 points on Joinery. Build the carpenter, then spend 80 points on Hospitality. Tap the tavern in Build to see the next requirement. Demolition never revokes a purchase.
 
 ### River crafts
 
-From **Village → Overview → Projects → Great Stave Hall** or the trading post’s **Offers**, choose [Find river notes](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RiverGoal.png). Review the suggested destination, plan a bridge if needed and send a scout separately. When the notes reach home, **View study** opens the next unfinished subject. The [time on the hall board](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RiverRemaining.png) includes all remaining lessons at 1×. Travelling and building take extra time. When the lessons finish, **Compare crafts** lets you inspect the workshops before committing.
+From **Village → Overview → Projects → Great Stave Hall** or the trading post’s **Offers**, choose [Find river notes](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RiverGoal.png). Review the suggested destination, plan a bridge if needed and send a scout separately. When the notes reach home, **View study** opens River crafts.
 
 In Village, open **More → Research → River crafts**. Choose **Compare crafts**, select Stonecutters or Millwrights and choose **Open adventure map**. It points to a [far bank discovery](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RiverNotes.png). Check the provision cost before sending Runa or a free villager. Normal and Hard require a [bridge](#build-a-crossing). On Pine Steps you can scout the western cliffs for free. On River Meadow, Stone Crown and Willow Inlet the singing trees need one loaf. A scout must return with the find to deliver the notes.
 
-Staff the House of Learning for **Workshop practice → Handcarts → River crafts**. Allow 120 seconds of study from scratch at 1×, plus walking. Once the notes arrive you can queue River crafts during Handcarts. The [same research opens both options](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RiverChoice.png). Choose one explicitly.
+Unlock River crafts for 80 points after the notes arrive. Choose a regional craft separately.
 
 - **Stonecutters** halve quarry cutting time. Runa still mines at her own pace.
 - **Millwrights** halve sawing time, including at a waterwheel.
 
-In **Research → Compare crafts**, check [today so far](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/CraftWait.png) or [yesterday](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/CraftYesterday.png). Gold shows the share of recorded workshop time spent cutting. The line below shows the largest other use of time. A long shift counts more than a short one. Only workshops still standing contribute. Goods made can still be on the way to storage.
+In **Research → River crafts → Compare crafts**, check [today so far](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/CraftWait.png) or [yesterday](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/CraftYesterday.png). Gold shows the share of recorded workshop time spent cutting. The line below shows the largest other use of time. A long shift counts more than a short one. Only workshops still standing contribute. Goods made can still be on the way to storage.
 
 For example, the sawmill spent its whole shift waiting for logs. Restoring supply [got it sawing again](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/CraftSupplied.png). Faster cutting only helps once the mill has timber. Tap either craft to inspect its requirements and action. The comparison never changes your choice.
 
@@ -424,7 +422,7 @@ After [opening](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3
 
 ### Four village trades
 
-Follow Efficient sawing to Joinery and Hospitality. The other branch from sawing leads to Forestry. Follow Handcarts to River crafts. Tap any locked [Build card](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/TradeBuild.png) to see the requirement. Each building costs a plank. The tavern also needs a stone.
+A sawmill is needed for Joinery and a carpenter for Hospitality. Forestry and Handcarts are independent. Tap any locked building to see its requirement. Each building costs a plank. The tavern also needs a stone.
 
 - **[Carpenter](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Carpenter.png)** — Select an unfurnished cottage or tavern with the arrows. [Compare the choices](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/OnePlank.png). The first number counts adults who qualify now. A table saves five more percentage points of work time for each eligible adult. **Table** places the order for one spare plank or reuses a recovered set. A worker collects it from the hall, builds the set and carries it to the terrace. Suspend the carpenter during delivery to recover the plank. The dining set stays outside.
 - **House capacity** stays fixed. The carpenter makes tables and seats. Build another home for more beds.
@@ -442,7 +440,7 @@ The hut holds the harvest. A hauler collects [waiting baskets](https://github.co
 **Developer scenario.** Try crossing starts a temporary River Meadow village with homes, a school and workshops. Practice and Handcarts are complete. The clock runs while the map is open.
 
 1. Choose **Plan bridge → Build bridge**. Wait for the worker, then **Send hero** to Singing trees. The bridge costs one spare plank and the trip costs one loaf.
-2. Wait for Runa to return. [View study](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/AtlasNotes.png) in the map header opens River crafts. Choose **Assign a villager**. The scholar has to reach school and spend 48 seconds studying at 1×.
+2. Wait for Runa to return. Choose **View study** on the map and unlock River crafts for 80 points.
 3. Choose **Compare crafts**. Check [where the shifts went](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/CrossingShifts.png) before choosing. Cutting faster helps a busy quarry more than a mill that spends most of its time waiting for timber. The trade takes effect only after you confirm your choice.
 
 The map shortcut is available to Village until you choose a craft. Use Research → River crafts to revisit it. **Settings → Exit trial** discards temporary progress.
@@ -559,7 +557,7 @@ Tap the square in Village or walk there as Runa and tap the square again when a 
 
 ### Growing the village
 
-Place a square under **Build → Village**. In Village, open **Meals and homes → Families → Growth**. Pick a [bed goal](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/BedGoal.png) of 12, 16, 24 or 32. Check how many whole suppers your stores would cover at that size. The packed opening meal is excluded. If food is short, Growth shows the extra loaves needed after counting fish, berries and roots. Choosing fewer beds than current residents still counts everyone living here. The next guest can have enough even while the full goal is short. Use **Bread report → Trace bread chain** to investigate. Close both reports to return to Growth. **Explore** previews a useful study. You still need a staffed school to learn it.
+Place a square under **Build → Village**. In Village, open **Meals and homes → Families → Growth**. Pick a [bed goal](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/BedGoal.png) of 12, 16, 24 or 32. Check how many whole suppers your stores would cover at that size. The packed opening meal is excluded. If food is short, Growth shows the extra loaves needed after counting fish, berries and roots. Choosing fewer beds than current residents still counts everyone living here. The next guest can have enough even while the full goal is short. Use **Bread report → Trace bread chain** to investigate. Close both reports to return to Growth. **Explore** previews a useful plan without spending.
 
 An empty bed can stay empty even when everyone has supper. The [square](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/DawnGap.png) checks again at dawn. With 20 people and only bread, tonight takes 10 loaves. A guest needs another 11 left in storage for 21 diners. A bakery on Auto aims for 20. If every active bakery aims too low, open [View bakery orders](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RaiseTarget.png) in Growth. Press **+** to raise Auto from 20 to 32. Check flour and deliveries in **Bread report**. Once someone is waiting, you can welcome them with one bed and one stored supper for the larger village.
 
@@ -567,14 +565,14 @@ An empty bed can stay empty even when everyone has supper. The [square](https://
 
 Compare two runs. First leave Auto alone. Then restart the trial and use **View bakery orders → +** to set 32. Let time run until dawn, about a minute at 3×. Reopen **Meals and homes → Families → Growth**. While bread is short and the target is high enough, [Trace Bakery](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/TraceGuest.png) shows the chosen oven’s last recorded activity. When a visitor arrives, **Review guest at square** opens the [invitation](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/Arrival.png). Only **Welcome** adds the neighbour. Your usual checkpoint is separate.
 
-[Growth](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/BedGoal.png) shows how much time one scholar still needs at school at 1× speed, including unfinished prerequisites. Allow extra time for building the school and walking there. The suggestions are optional. Choose what fits your bottleneck.
+Growth shows the price of a suggested plan and the points saved. Choose what fits your bottleneck.
 
-| Bed goal | First study path from scratch | What to try |
+| Bed goal | Suggested plan | What to try |
 | --- | --- | --- |
-| 12 | Improved milling · 72 s | Turn one grain into two flour. If the bakery already meets its target, check the target and deliveries before expecting more loaves. |
-| 16 | Joinery · 120 s | Build a carpenter and furnish a home. A table helps eligible adults finish their work sooner. |
-| 24 | Handcarts · 72 s | Haulers can carry two logs when available. Choose **Hall first** at the hauling post to stock the hall. Watch the sawmill supply. |
-| 32 | Hospitality · 168 s | Furnish a tavern and invite two free neighbours to share one spare loaf. Guests get a work bonus until supper. Runa can lead a toast. |
+| 12 | Improved milling · 80 points | Turn one grain into two flour. If the bakery already meets its target, check the target and deliveries before expecting more loaves. |
+| 16 | Joinery · 80 points | Build a carpenter and furnish a home. A table helps eligible adults finish their work sooner. |
+| 24 | Handcarts · 80 points | Haulers can carry two logs when available. Choose **Hall first** at the hauling post to stock the hall. Watch the sawmill supply. |
+| 32 | Hospitality · 80 points | Furnish a tavern and invite two free neighbours to share one spare loaf. Guests get a work bonus until supper. Runa can lead a toast. |
 
 **Developer scenario.** Try expansion on Stone Crown. Choose **Try expansion**. The temporary village has [20 people and no clear cottage site](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/CottageSpace.png). Choose **Preview bridge**. **Cancel** returns to Growth. **Build bridge** spends one plank. Leave the suggested location selected and let time run for about a minute at 1×. Reopen **Meals and homes → Families → Growth** to check for [two more beds](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/AcrossHomes.png). Invitations still need your approval. Exit the trial to return to your usual checkpoint.
 
@@ -610,7 +608,7 @@ The [portrait controls](https://github.com/mortenbroesby/beyond-the-hills/blob/7
 
 In Village, tap a valid fisher hut site and choose **Pin site to compare**. Move the plan and use **View river** or **View sea** to swap sites, including door rotation. The [river](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RiverWalk.png) and [sea](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/SeaWalk.png) estimates cover walking from the hall to the selected bank and back at 1×. Allow extra time for building, finding a worker and casting. Only **Build here** orders a hut. Leaving placement clears the pin.
 
-After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Village research → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall uses fresh fish first, followed by smoked portions, berries, roots and bread. Packed supper leaves the portions for another day.
+After learning **Fish smoking**, select a **Fisher hut → Fish smoking** or open **Book of Knowledge → Fish smoking → View recipe**. The second route works with a personal catch even without a hut. [Smoke one batch](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SmokeFish.png) spends two delivered fish and one log in the hall. A log on the rack or in a personal pack cannot fuel the fire. Use **Goods → Trading post** to buy a log if needed. The hall uses fresh fish first, followed by smoked portions, berries, roots and bread. Packed supper leaves the portions for another day.
 
 - **Resident** · Choose **Actions → Tools → Fish once** for one cast near an explored bank, or **sickle → Fish** to keep fishing. Watch the [rod and float](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Fishing.png). Move or choose **Cancel fishing** before the bite to stop. A catch earns one level of practice up to three, reducing the next cast from 9.6 seconds to as little as 6 at 1×. The resident carries the fish home and stays under your control.
 - **Village** · Complete [Workshop practice](#village-knowledge), then choose **Build → Food → Fisher hut**. Spend one plank on a level yard within six tiles of a known dry bank. The [hut](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/NamedFisher.png) remembers the most experienced available fisherman. Once supper is covered they can help elsewhere. Select the hut and tap **Change fisherman**, browse with the arrows and tap **Assign** to replace them. One neighbour can hold only one hut appointment. **Suspend** frees the worker.
@@ -840,7 +838,7 @@ At the hall, select a neighbour who is available there to [give, take or swap to
 
 ### Charcoal and iron
 
-If you need just one iron, the [hall forge](#mine-and-refine) takes two ore and one log. For a steady supply, research **Workshop practice → Practical skills → Metalworking**. Choose **View both workshops** and [build the pair](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MetalBuild.png) for one plank and one stone apiece.
+If you need just one iron, the [hall forge](#mine-and-refine) takes two ore and one log. For a steady supply, research **Metalworking**. Choose **View both workshops** and [build the pair](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MetalBuild.png) for one plank and one stone apiece.
 
 1. Select the [charcoal kiln](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CharcoalKiln.png) and choose **Fire kiln**. A worker brings one log from the hall, fires the kiln and carries two charcoal back.
 2. Unload ore at the hall. Select the [blacksmith](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Blacksmith.png) and choose [Smelt iron](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/IronOrder.png). A worker takes two ore and one charcoal to the forge and returns one iron to the hall.

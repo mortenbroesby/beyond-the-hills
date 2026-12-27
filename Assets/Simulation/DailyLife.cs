@@ -277,14 +277,14 @@ namespace Hills
     public partial class Town
     {
         // Appointments can change mid-batch. Follow the actual job at the gate.
-        public Worker InsideAtWork(Site site,Worker except=null)
+        public Worker InsideAtWork(Site site,Worker except=null,Worker other=null)
         {
             if(!site.Complete || site.Suspended) return null;
             int index=Sites.IndexOf(site);
             if(index<0) return null;
             foreach(var w in Workers)
             {
-                if(w==except || w.Adventurer || w.SiteIndex!=index || w.Steps!=0 ||
+                if(w==except || w==other || w.Adventurer || w.SiteIndex!=index || w.Steps!=0 ||
                     w.X!=site.GateX || w.Z!=site.GateZ) continue;
                 if(w.Task==Work.Studying && site.Kind==Kind.School) return w;
                 if(w.Timer<=0) continue;

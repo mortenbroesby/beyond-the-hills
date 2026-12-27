@@ -11,8 +11,7 @@ static class ResearchRewardChecks
 
     static void Learn(Town town,Study study)
     {
-        for(Study? s=study;s.HasValue;s=StudyRules.Prerequisite(s.Value))
-            town.StudyProgress[(int)s.Value]=town.StudyCost(s.Value);
+        town.Knowledge[(int)study]=true;
     }
 
     static void Cadence()
@@ -24,7 +23,7 @@ static class ResearchRewardChecks
         void Bake(Site bakery,int extra)
         {
             bakery.Stores[(int)Good.Flour]=batch.Amount;
-            ProductionWork.Finish(bakery,Good.Bread,new StudyRules(t.StudyProgress),t.Today,ref t.MillGifts,default);
+            ProductionWork.Finish(bakery,Good.Bread,new StudyRules(t.Knowledge),t.Today,ref t.MillGifts,default);
             Check(bakery.ReadyCount==batch.Yield+extra && bakery.Stores[(int)Good.Flour]==0,"bakery yield and input");
             bakery.Ready=Good.None;
             bakery.ReadyCount=0;
@@ -71,15 +70,13 @@ static class ResearchRewardChecks
             var t=Project(Kind.School);
             t.Sites[1].Complete=true;
             t.Sites[1].Furnish();
-            Learn(t,StudyRules.Prerequisite(prior).Value);
-            Check(t.StudyCost(goal)==cost && !t.StartStudy(goal) && t.StartStudy(prior) &&
-                t.QueueStudy(goal),"queue after "+prior);
+            Check(t.StudyCost(goal)*10==cost && t.AssignScholar(),"assign for "+goal);
             t=Restore(t);
-            Until(t,()=>t.Topic==goal,"begin "+goal);
-            t.Tick((cost-1)/20f);
-            Check(!t.Learned(goal) && t.StudyTicks(goal)==cost-1,"staffed work for "+goal);
+            Until(t,()=>t.KnowledgeTicks>0,"earn points");
+            t.Tick((cost-1-t.KnowledgeTicks)/20f);
+            Check(!t.BuyKnowledge(goal) && t.KnowledgeTicks==cost-1,"staffed work for "+goal);
             t.Tick(.05f);
-            Check(t.Learned(goal) && t.Scholar<0 && Restore(t).Learned(goal),"complete and retain "+goal);
+            Check(t.BuyKnowledge(goal) && Restore(t).Learned(goal),"complete and retain "+goal);
         }
     }
 

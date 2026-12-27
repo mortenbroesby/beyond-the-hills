@@ -601,8 +601,8 @@ static void Explore(Town valley, int x, int z)
 
 static void SeedResearch(Town t, Study branch)
 {
-    t.StudyProgress[(int)Study.Practice]=t.StudyCost(Study.Practice);
-    t.StudyProgress[(int)branch]=t.StudyCost(branch);
+    t.Knowledge[(int)Study.Practice]=true;
+    t.Knowledge[(int)branch]=true;
 }
 
 static Town EasyStart(int seed=0,Valley map=Valley.Meadow) => Town.NewSettlement(seed,map,Difficulty.Easy);
@@ -797,10 +797,10 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
     var t=new Town();
     Check(!t.Place(Kind.Kiln,-5,0) && !t.Place(Kind.Blacksmith,5,0),"Metalwork pair starts locked");
     t.Sites.Add(new Site {Kind=Kind.School,Complete=true,Z=-5});
-    Check(!t.StartStudy(Study.Metalworking) && t.StartStudy(Study.Practice) &&
-        t.QueueStudy(Study.Metalworking),"Metalworking follows practice");
+    Check(!t.BuyKnowledge(Study.Metalworking) && t.AssignScholar(),"Earn for metalworking");
     Until(t,()=>t.InsideAtWork(t.Sites[1])?.Task==Work.Studying);
-    Until(t,()=>t.Learned(Study.Metalworking));
+    Until(t,()=>t.BuyKnowledge(Study.Metalworking));
+    t.PauseStudy();
     Check(t.ValidStudy() && t.Demolish(1),"Retain both plans after school demolition");
     t.SetStock(Good.Plank,t.Available(Good.Plank)+1); // Four starter planks stay protected for the timber chain.
     Check(t.Place(Kind.Kiln,-5,0) && t.Place(Kind.Blacksmith,5,0),"Place both workshops");
@@ -870,13 +870,9 @@ Console.WriteLine("Passed paired kiln and smithy, half fuel, batch custody and i
 {
     var t=new Town();
     t.Sites.Add(new Site {Kind=Kind.School,Complete=true,X=-5});
-    Check(t.StartStudy(Study.Practice) && !t.QueueStudy(Study.Smoking) && t.QueueStudy(Study.Milling),"One reachable prerequisite at a time");
-    Until(t,()=>t.Learned(Study.Practice));
-    Check(!t.QueueStudy(Study.Nursery) && t.QueueStudy(Study.Smoking),"Queue the next generation only on its own branch");
+    Check(t.AssignScholar(),"Start earning");
+    Until(t,()=>t.BuyKnowledge(Study.Smoking));
     t.PauseStudy();
-    t=JsonSerializer.Deserialize<Town>(Save(t),options);
-    Check(t.ValidStudy() && t.StartStudy(Study.Milling),"Resume milling before smoking");
-    Until(t,()=>t.Learned(Study.Smoking));
     t.Fish=2;
     Check(!t.SmokeFish() && t.Fish==2,"No free fuel");
     t.SetStock(Good.Log,1);
@@ -889,8 +885,8 @@ Console.WriteLine("Passed paired kiln and smithy, half fuel, batch custody and i
     t.DayTick=Town.SupperTick-1;
     t.Tick(.05f);
     Check(t.SmokedFish==2 && t.Fish==0 && t.LastSupper==8,"Use fresh fish then keep surplus smoked portions");
-    t.StudyProgress[(int)Study.Milling]=0;
-    Check(!t.ValidStudy(),"Reject smoking without milling");
+    t.Knowledge[(int)Study.Smoking]=false;
+    Check(!t.ValidStudy(),"Reject smoked portions without purchase");
 }
 {
     var t=new Town();
@@ -1002,75 +998,77 @@ Console.WriteLine("Passed practical research, smoked supper, nursery and two-log
 {
     var t=new Town();
     t.Sites.Add(new Site { Kind=Kind.School, Complete=true, X=-5 });
-    Check(!t.QueueStudy(Study.Milling) && t.StartStudy(Study.Practice) &&
-        t.QueueStudy(Study.Sawing) && t.QueueStudy(Study.Milling),"Replace one follow-up during practice");
-    int scholar=t.Scholar;
+    Check(t.AssignScholar(),"Staff first slot");
+    Until(t,()=>t.Attending==1);
+    int before=t.KnowledgeTicks;
+    t.Tick(.05f);
+    Check(t.KnowledgeTicks==before+1 && t.AssignScholar() && t.AssignScholar() &&
+        !t.AssignScholar() && t.Scholars==3 && t.Attending==1,"Three slots, independent travel");
+    Until(t,()=>t.Attending==3);
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
-    Until(t,()=>t.Learned(Study.Practice));
-    Check(t.Scholar==scholar && t.Topic==Study.Milling && t.QueuedStudy<0 &&
-        !t.QueueStudy(Study.Milling) && t.QueueStudy(Study.Sawing),"Same scholar follows the queue once");
+    before=t.KnowledgeTicks;
+    t.Tick(.05f);
+    Check(t.ValidStudy() && t.KnowledgeTicks==before+3,"All three work after restore");
     t.PauseStudy();
-    t.Tick(2);
-    Check(t.Scholar<0 && t.ValidStudy() && t.StudyTicks(Study.Sawing)==0,"A paused queue cannot staff itself");
-    Check(t.StartStudy(Study.Milling) && t.QueuedStudy==(int)Study.Sawing &&
-        t.StartStudy(Study.Sawing) && t.QueuedStudy==-1,"Resume keeps the queue, switching replaces it");
-    t.QueuedStudy=99;
-    Check(!t.ValidStudy(),"Reject invalid study queue");
+    t.Tick(.05f);
+    Check(t.Attending==2 && t.KnowledgeTicks==before+5,"Release one scholar");
+    t.Suspend(1);
+    Check(t.Scholars==0 && t.ValidStudy(),"Suspension releases the whole team");
 }
-Console.WriteLine("Passed bread deliveries, daily balances and queued studies.");
+Console.WriteLine("Passed bread deliveries, daily balances and three scholar positions.");
 {
     var t=new Town();
-    Check(!Town.NewValley().StartStudy(Study.Practice) && !t.StartStudy(Study.Milling),"Study requires hall and prerequisite");
-    Check(!t.StartStudy(Study.Practice) && t.SchoolIndex<0 && !t.ScholarPresent &&
+    Check(!Town.NewValley().AssignScholar() && !t.AssignScholar(),"Staffing requires hall and school");
+    Check(!t.AssignScholar() && t.SchoolIndex<0 && !t.ScholarPresent &&
         !t.Place(Kind.Fishery,5,4) && !t.Place(Kind.Warehouse,-5,0),"School missing and projects locked");
     t.Sites.Add(new Site {Kind=Kind.Warehouse});
     Check(!t.ValidStudy(),"Reject checkpoint with unlearned building");
     t.Sites.RemoveAt(1);
     Check(t.Place(Kind.School,0,-5) && t.SchoolIndex==1 && !t.Place(Kind.School,5,0) &&
-        !t.StartStudy(Study.Practice),"Only one school and no study during construction");
+        !t.AssignScholar(),"Only one school and no study during construction");
     Until(t,()=>t.Sites[1].Complete);
     Check(t.Available(Good.Plank)==4 && t.Available(Good.Stone)==3,"School costs one plank");
     foreach(var person in t.Workers) person.Task=Work.Back;
-    Check(!t.StartStudy(Study.Practice),"Busy workers cannot study");
+    Check(!t.AssignScholar(),"Busy workers cannot study");
     t.Workers[2].Task=Work.Idle;
-    Check(t.StartStudy(Study.Practice) && t.Scholar==2,"Reserve the available scholar");
+    Check(t.AssignScholar() && t.Scholar==2,"Reserve the available scholar");
     t.Tick(.05f);
-    Check(!t.ScholarPresent && t.StudyTicks(Study.Practice)==0 && t.ValidStudy(),"No study en route");
+    Check(!t.ScholarPresent && t.KnowledgeTicks==0 && t.ValidStudy(),"No study en route");
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
     Until(t,()=>t.ScholarPresent);
-    Until(t,()=>t.StudyTicks(Study.Practice)>0);
+    Until(t,()=>t.KnowledgeTicks>0);
     t.Suspend(1);
-    Check(t.Scholar<0 && !t.StartStudy(Study.Practice) && t.ValidStudy(),"Suspension releases the scholar");
+    Check(t.Scholar<0 && !t.AssignScholar() && t.ValidStudy(),"Suspension releases the scholar");
     t.Suspend(1);
-    Check(t.StartStudy(Study.Practice),"Restaff reopened school");
-    Check(t.StudyTicks(Study.Practice)==1 && !t.StartStudy(Study.Sawing),"Advance only chosen topic");
+    Check(t.AssignScholar(),"Restaff reopened school");
+    Check(t.KnowledgeTicks==1,"Preserve fractional point");
     t.PauseStudy();
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
     t.Tick(.05f);
-    Check(t.ValidStudy() && t.Scholar<0 && t.StudyTicks(Study.Practice)==1,"Restore paused study");
-    Check(t.StartStudy(Study.Practice),"Resume study");
+    Check(t.ValidStudy() && t.Scholar<0 && t.KnowledgeTicks==1,"Restore paused study");
+    Check(t.AssignScholar(),"Resume study");
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
     Check(t.ValidStudy() && t.Scholar>=0,"Restore staffed study");
-    Until(t,()=>t.Learned(Study.Practice));
-    Check(t.Scholar<0 && !t.StartStudy(Study.Practice) && t.StartStudy(Study.Milling),"Release and unlock");
+    Until(t,()=>t.BuyKnowledge(Study.Practice));
+    Check(!t.BuyKnowledge(Study.Practice) && t.Scholar>=0,"No double purchase");
     Check(t.CanPlace(Kind.Fishery,5,4) && !t.CanPlace(Kind.Warehouse,-5,0),"Practice opens only the fisher hut");
     int scholar=t.Scholar;
-    Until(t,()=>t.StudyTicks(Study.Milling)>0);
-    Check(t.StartStudy(Study.Sawing) && t.Scholar==scholar && t.StudyTicks(Study.Milling)==1,"Switch without losing work");
+    Until(t,()=>t.KnowledgeTicks>0);
     Check(t.TakeControl(scholar) && t.Scholar<0,"Direct control releases scholar");
     t.ReleaseControl();
-    Check(t.StartStudy(Study.Sawing),"Resume sawing");
-    Until(t,()=>t.Learned(Study.Sawing));
+    Check(t.AssignScholar(),"Resume sawing");
+    Until(t,()=>t.BuyKnowledge(Study.Sawing));
     Check(t.CanPlace(Kind.Warehouse,-5,0),"Timber branch opens warehouse");
-    Check(t.StudyTicks(Study.Milling)==1 && t.StartStudy(Study.Milling),"Independent branches");
+    Until(t,()=>t.KnowledgeTicks>0);
     Until(t,()=>t.ScholarPresent);
     Check(t.Demolish(1) && t.Scholar<0 && t.SchoolIndex<0 && t.ValidStudy() &&
-        !t.StartStudy(Study.Milling) && t.StudyTicks(Study.Milling)>0,"Demolition releases scholar and retains work");
+        !t.AssignScholar() && t.KnowledgeTicks>0,"Demolition releases scholar and retains work");
     Until(t,()=>t.Available(Good.Plank)==5);
     Check(t.Place(Kind.School,0,-5),"Rebuild school");
     Until(t,()=>t.Sites[1].Complete);
-    Check(t.StartStudy(Study.Milling),"Resume at new school");
-    Until(t,()=>t.Learned(Study.Milling));
+    Check(t.AssignScholar(),"Resume at new school");
+    Until(t,()=>t.BuyKnowledge(Study.Milling));
+    t.PauseStudy();
 
     var saw=new Site { Kind=Kind.Sawmill,Complete=true,X=5,Z=2 };
     var mill=new Site { Kind=Kind.Windmill,Complete=true,X=-5,Z=2 };
@@ -1082,8 +1080,8 @@ Console.WriteLine("Passed bread deliveries, daily balances and queued studies.")
     Until(t,()=>t.Available(Good.Plank)==8 && t.Available(Good.Flour)==2);
     Check(t.MillGifts==0 && t.ValidStudy() && t.Scholar<0,"Workshop bonuses stack with the mill gift");
     t.Workers[0].Task=Work.Studying;
-    Check(!t.ValidStudy(),"Reject staffing completed topic");
-    Console.WriteLine("Passed directed study, handoff, recovery and workshop bonuses.");
+    Check(!t.ValidStudy(),"Reject scholar at the wrong site");
+    Console.WriteLine("Passed banked knowledge, handoff, recovery and workshop bonuses.");
 }
 {
     var t=EasyStart();
@@ -1844,8 +1842,9 @@ foreach(var land in Enum.GetValues<Valley>())
     {
         if(kind==Kind.Fishery && !hardVillage.Learned(Study.Practice))
         {
-            Until(hardVillage,()=>hardVillage.StartStudy(Study.Practice));
-            Until(hardVillage,()=>hardVillage.Learned(Study.Practice));
+            Until(hardVillage,()=>hardVillage.AssignScholar());
+            Until(hardVillage,()=>hardVillage.Learned(Study.Practice) || hardVillage.BuyKnowledge(Study.Practice));
+            hardVillage.PauseStudy();
         }
         var (x,z)=supperYards[supperSite++];
         int facing=kind==Kind.Sawmill && easy.Definition.Shape==Relief.Highland ? 1 : 0;

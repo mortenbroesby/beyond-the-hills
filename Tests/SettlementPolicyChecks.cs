@@ -61,13 +61,12 @@ static class SettlementPolicyChecks
         Check(supper.Served==3 && supper.Fish+supper.Smoked+supper.Fruit+supper.Roots+supper.Loaves==0,
             "Packed supper spends no stores");
 
-        var progress=new int[StudyRules.Count];
+        var progress=new bool[StudyRules.Count];
         var studies=new StudyRules(progress);
-        Check(!studies.CanStudy(Study.Milling) && studies.Follows(Study.Practice,Study.Milling)
-            && !studies.Follows(Study.Practice,(Study)(-1)), "Only queue a reachable topic");
-        progress[(int)Study.Practice]=StudyRules.Cost(Study.Practice);
-        progress[(int)Study.Sawing]=StudyRules.Cost(Study.Sawing);
-        Check(!studies.Follows(Study.Practice,Study.Sawing),"Skip learned topics");
+        Check(!studies.Learned(Study.Milling) && !studies.Learned((Study)(-1)),"Locked by default");
+        progress[(int)Study.Practice]=true;
+        progress[(int)Study.Sawing]=true;
+        Check(studies.Learned(Study.Sawing),"Permanent purchase");
 
         var site=new Site { Kind=Kind.Sawmill, Planks=3, Stones=1 };
         var worker=new Worker { BuildTicks=2, Timer=2, BuilderSlot=1 };

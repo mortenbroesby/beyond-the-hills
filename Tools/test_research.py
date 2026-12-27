@@ -17,28 +17,18 @@ class ResearchTests(unittest.TestCase):
 
     def test_invalid_definitions(self):
         for topic, field, value in [
-            ("Practice", "requires", "Hospitality"),
-            ("Milling", "requires", None),
-            ("Milling", "requires", "Unknown"),
-            ("Joinery", "requires", "Hospitality"),
-            ("Joinery", "requires", "Joinery"),
-            ("Handcarts", "ticks", True),
-            ("Handcarts", "ticks", 0),
-            ("Milling", "ticks", 12001),
+            ("Handcarts", "points", True),
+            ("Handcarts", "points", 0),
+            ("Milling", "points", 12001),
             ("Smoking", "benefit", " "),
             ("Milling", "benefit", ""),
             ("Milling", "name", "fish smoking"),
             ("Milling", "caption", "Practice"),
-            ("Joinery", "requires", "Handcarts"),
-            ("TimberFraming", "row", 7),
             ("Nursery", "discipline", "Agriculture"),
             ("Hospitality", "unlocks", ["Unknown"]),
             ("Hospitality", "unlocks", ["Fishery"]),
             ("Hospitality", "unlocks", []),
             ("Milling", "unlocks", ["School"]),
-            ("Practice", "column", 1),
-            ("Metalworking", "column", 1),
-            ("Milling", "column", 0),
             ("Milling", "discipline", "Alchemy"),
         ]:
             with self.subTest(topic=topic, field=field, value=value):
@@ -60,27 +50,12 @@ class ResearchTests(unittest.TestCase):
 
     def test_cost_impact(self):
         proposed = copy.deepcopy(self.catalog)
-        proposed["Joinery"]["ticks"] += 200
+        proposed["Joinery"]["points"] += 200
         report = research.compare(self.catalog, proposed)
         self.assertIn("Joinery", report)
         self.assertIn("Carpenter", report)
-        self.assertIn("Hospitality", report)
-        self.assertIn("Tavern", report)
-        self.assertIn("168s -> 180s", report)
-        self.assertNotIn("Rivercraft", report)
-
-    def test_equal_cost_different_path(self):
-        proposed = copy.deepcopy(self.catalog)
-        proposed["Joinery"]["requires"] = "Milling"
-        report = research.compare(self.catalog, proposed)
-        self.assertIn("Practice > Sawing > Joinery > Hospitality", report)
-        self.assertIn("Practice > Milling > Joinery > Hospitality", report)
-
-    def test_round_once(self):
-        proposed = copy.deepcopy(self.catalog)
-        proposed["Practice"]["ticks"] = 401
-        proposed["Milling"]["ticks"] = 801
-        self.assertIn("72s -> 73s", research.compare(self.catalog, proposed))
+        self.assertNotIn("Hospitality", report)
+        self.assertIn("80 -> 280", report)
 
     def test_report_rejects_bad_input(self):
         proposed = copy.deepcopy(self.catalog)

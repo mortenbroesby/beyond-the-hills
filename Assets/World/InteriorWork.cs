@@ -32,7 +32,7 @@ namespace Hills
         Transform apparatus,drive,flame;
         string activityStatus;
         public string RoomActivity { get; private set; }
-        readonly StationActor operatorAtBench=new StationActor(),guest=new StationActor();
+        readonly StationActor operatorAtBench=new StationActor(),guest=new StationActor(),thirdScholar=new StationActor();
 
         sealed class StationActor
         {
@@ -151,11 +151,15 @@ namespace Hills
             if(site.Kind==Kind.Hall && !layout.Merchant) DisplaySamples(true);
             ShowRoomStock(site);
             Worker first=town.InsideAtWork(site);
-            Worker second=first?.Task==Work.Gather ? town.InsideAtWork(site,first) : null;
-            if(first!=operatorAtBench.Person || second!=guest.Person || activityStatus!=first?.Status)
+            bool school=site.Kind==Kind.School;
+            Worker second=first?.Task is Work.Gather or Work.Studying ? town.InsideAtWork(site,first) : null;
+            Worker third=school && second!=null ? town.InsideAtWork(site,first,second) : null;
+            if(first!=operatorAtBench.Person || second!=guest.Person || third!=thirdScholar.Person || activityStatus!=first?.Status)
             {
                 activityStatus=first?.Status;
-                RoomActivity=first==null ? null : second==null ? $"{first.Name} · {first.Status}" :
+                RoomActivity=first==null ? null : school ?
+                    (third!=null ? "3 scholars at work" : second!=null ? "2 scholars at work" : first.Name+" · Studying") :
+                    second==null ? $"{first.Name} · {first.Status}" :
                     $"{first.Name} & {second.Name} · Sharing a loaf";
             }
             // The world clock already stops for pause and reduced motion.
@@ -163,6 +167,13 @@ namespace Hills
             float stroke=Sin(t*6);
             PoseAtBench(operatorAtBench,first,1,.69f+.30f*stroke);
             PoseAtBench(guest,second,-1,.44f-.26f*stroke);
+            PoseAtBench(thirdScholar,third,1,.53f+.24f*Cos(t*5));
+            if(third!=null)
+            {
+                // Share the long edge of the desk inside the reserved work area.
+                operatorAtBench.Body.localPosition+=Vector3.back*.28f;
+                thirdScholar.Body.localPosition+=Vector3.forward*.28f;
+            }
             bool hot=first!=null && site.Kind is Kind.Kiln or Kind.Blacksmith or Kind.Bakery;
             if(flame.gameObject.activeSelf!=hot) flame.gameObject.SetActive(hot);
             float heat=hot ? 1+.093f*Sin(t*17)+.067f*Sin(t*29) : 0;

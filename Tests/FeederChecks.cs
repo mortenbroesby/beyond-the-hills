@@ -68,8 +68,8 @@ static class FeederChecks
         t.RegisterSite(rack);
         t.Trees.Clear();
         rack.Stores[(int)Good.Log]=7;
-        t.StudyProgress[(int)Study.Practice]=t.StudyCost(Study.Practice);
-        t.StudyProgress[(int)Study.Handcarts]=t.StudyCost(Study.Handcarts);
+        t.Knowledge[(int)Study.Practice]=true;
+        t.Knowledge[(int)Study.Handcarts]=true;
         t.SetHaulers(2);
         t.Tick(.1f);
         Check(t.Workers.Count(w=>w.Task==Work.FetchLog)==1 && t.ValidMachines(),"reserve one pickup per mill");

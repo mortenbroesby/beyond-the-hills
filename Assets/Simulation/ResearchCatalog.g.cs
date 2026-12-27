@@ -3,7 +3,6 @@ namespace Hills
 {
     public static class ResearchCatalog
     {
-        public const int Rows = 7;
 
         public static Study? RequiredStudy(Kind id) => id switch
         {
@@ -29,70 +28,20 @@ namespace Hills
             _ => (Kind?)null
         };
 
-        public static Study? Prerequisite(Study id) => id switch
-        {
-            Study.Milling => Study.Practice,
-            Study.Sawing => Study.Practice,
-            Study.Smoking => Study.Milling,
-            Study.Nursery => Study.Sawing,
-            Study.Handcarts => Study.Practice,
-            Study.Metalworking => Study.Practice,
-            Study.Joinery => Study.Sawing,
-            Study.Hospitality => Study.Joinery,
-            Study.Rivercraft => Study.Handcarts,
-            Study.BatchBaking => Study.Milling,
-            Study.TimberFraming => Study.Joinery,
-            _ => (Study?)null
-        };
-
         public static int Cost(Study id) => id switch
         {
-            Study.Practice => 400,
-            Study.Milling => 800,
-            Study.Sawing => 800,
-            Study.Smoking => 800,
-            Study.Nursery => 800,
-            Study.Handcarts => 800,
-            Study.Metalworking => 800,
-            Study.Joinery => 800,
-            Study.Hospitality => 800,
-            Study.Rivercraft => 800,
-            Study.BatchBaking => 800,
-            Study.TimberFraming => 400,
-            _ => default
-        };
-
-        public static int Column(Study id) => id switch
-        {
-            Study.Practice => 0,
-            Study.Milling => 1,
-            Study.Sawing => 0,
-            Study.Smoking => 1,
-            Study.Nursery => 0,
-            Study.Handcarts => 1,
-            Study.Metalworking => 0,
-            Study.Joinery => 0,
-            Study.Hospitality => 0,
-            Study.Rivercraft => 1,
-            Study.BatchBaking => 1,
-            Study.TimberFraming => 0,
-            _ => default
-        };
-
-        public static int Row(Study id) => id switch
-        {
-            Study.Practice => 0,
-            Study.Milling => 1,
-            Study.Sawing => 1,
-            Study.Smoking => 2,
-            Study.Nursery => 2,
-            Study.Handcarts => 4,
-            Study.Metalworking => 6,
-            Study.Joinery => 3,
-            Study.Hospitality => 4,
-            Study.Rivercraft => 5,
-            Study.BatchBaking => 3,
-            Study.TimberFraming => 5,
+            Study.Practice => 40,
+            Study.Milling => 80,
+            Study.Sawing => 80,
+            Study.Smoking => 80,
+            Study.Nursery => 80,
+            Study.Handcarts => 80,
+            Study.Metalworking => 80,
+            Study.Joinery => 80,
+            Study.Hospitality => 80,
+            Study.Rivercraft => 80,
+            Study.BatchBaking => 80,
+            Study.TimberFraming => 40,
             _ => default
         };
 

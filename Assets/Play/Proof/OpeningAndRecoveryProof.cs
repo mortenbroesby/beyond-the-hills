@@ -680,36 +680,27 @@ namespace Hills
                     if(inspected!=Study.Hospitality || town.Scholar>=0) throw new Exception("Browsing research");
                     break;
                 case 13:
-                    if(town.PlanStudy(inspected).Seconds!=168) throw new Exception("Tavern route");
-                    Shot("Path");
+                    if(town.MissingWorkshop(inspected)!=Kind.Carpenter) throw new Exception("Tavern requirement");
+                    Shot("TavernRequirement");
                     break;
                 case 14:
-                    PressPower("View Workshop practice");
-                    if(inspected!=Study.Practice || town.Scholar>=0) throw new Exception("First missing step");
-                    PressPower("Compare goals");
-                    Shot("Goals");
+                    PressPower("View Joinery");
+                    if(inspected!=Study.Joinery || town.Scholar>=0) throw new Exception("Carpenter preview");
+                    Shot("Joinery");
                     break;
                 case 15:
                     PressPower("Hospitality");
-                    if(page!=0 || inspected!=Study.Hospitality || town.Scholar>=0 || town.QueuedStudy!=-1)
-                        throw new Exception("Goal selection must only inspect");
-                    PressPower("Compare goals");
-                    Back();
-                    if(panel!=Panel.Knowledge || page!=0 || inspected!=Study.Hospitality)
-                        throw new Exception("Return from goal comparison");
+                    if(inspected!=Study.Hospitality || town.KnowledgePoints!=0) throw new Exception("Inspect only");
                     break;
                 case 16:
                     PressPower("Batch baking");
-                    if(inspected!=Study.BatchBaking || town.PlanStudy(inspected).Seconds!=120)
-                        throw new Exception("Batch baking path");
+                    if(inspected!=Study.BatchBaking || town.StudyCost(inspected)!=80) throw new Exception("Baking");
                     Shot("Baking");
                     break;
                 case 17:
-                    PressPower("Compare goals");
                     PressPower("Timber framing");
-                    if(inspected!=Study.TimberFraming || town.PlanStudy(inspected).Seconds!=144 ||
-                        town.Scholar>=0 || town.QueuedStudy!=-1)
-                        throw new Exception("Timber framing path");
+                    if(inspected!=Study.TimberFraming || town.StudyCost(inspected)!=40 ||
+                        town.Scholar>=0) throw new Exception("Framing");
                     Shot("Framing");
                     break;
                 case 18:

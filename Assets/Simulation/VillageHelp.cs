@@ -95,13 +95,24 @@ namespace Hills
         }
 
         // Use the ordinary cost, terrain checks and visitor admission rules.
-        bool GrowCommunity()
+        bool GrowCommunity(ref TickChanges changes)
         {
             if(!FoundedVillage || !HallReady) return false;
             if(SquareOpen)
             {
-                if(Adults>=6 && SchoolIndex>=0 && Scholar<0 && StudyTicks(Study.Practice)==0 && !Learned(Study.Practice))
-                    StartStudy(Study.Practice);
+                if(Adults>=6 && SchoolIndex>=0 && !ManualLearning)
+                {
+                    Study? need=!Learned(Study.Practice) ? Study.Practice :
+                        !Learned(Study.Sawing) && Sites.Exists(s=>s.Kind==Kind.Sawmill && s.Complete) ? Study.Sawing :
+                        !Learned(Study.Milling) && Sites.Exists(s=>s.Kind==Kind.Windmill && s.Complete) ? Study.Milling :
+                        !Learned(Study.Handcarts) && Adults>=10 ? Study.Handcarts : (Study?)null;
+                    if(need is Study goal)
+                    {
+                        if(BuyKnowledge(goal)) changes.LearnedStudy=goal;
+                        else if(Scholar<0) StaffSchool(true);
+                    }
+                    else if(Scholar>=0) Workers[Scholar].GoHome();
+                }
                 if(VisitorWaiting && Villagers<BedGoal) WelcomeVisitor(false);
                 return false;
             }

@@ -31,7 +31,7 @@ static class RiverCraftChecks
         Check(t.RiverSource<0 && t.ValidJourney(),"Notes still in transit");
         t=Copy(t);
         Until(t,()=>t.Destination<0);
-        Check(t.RiverSource==target && t.ValidStudy() && !t.StartStudy(Study.Rivercraft),"Returned discovery needs school");
+        Check(t.RiverSource==target && t.ValidStudy() && !t.BuyKnowledge(Study.Rivercraft),"Returned discovery needs school");
         return t;
     }
 
@@ -119,7 +119,8 @@ static class RiverCraftChecks
             if(t.Bridges.Count==0 && t.BridgeBuilder==null) t.BuildBridge(t.SuggestBridge());
             else if(t.RiverSource<0 && t.Destination<0) t.SendHero(t.Adventurer,t.RiverDestination);
             if(t.SchoolIndex<0) GrowthChecks.Place(t,Kind.School);
-            else if(t.Scholar<0 && t.NextRiverStudy is Study next) t.StartStudy(next);
+            else if(t.Scholar<0) t.AssignScholar();
+            else if(t.BuyKnowledge(Study.Rivercraft)) t.PauseStudy();
             t.Tick(1);
         }
     }
@@ -210,13 +211,12 @@ static class RiverCraftChecks
         t.TakeCharge();
         Check(t.HallReady && t.Beds==8 && t.Bridges.Count==0,"Ordinary opening");
         var home=Copy(t);
-        Check(t.NextRiverStudy==Study.Practice && SimulationClock.NormalSeconds(t.RemainingStudy(Study.Rivercraft))==120,
-            "Unstarted river study includes both prerequisites");
+        Check(SimulationClock.NormalSeconds(t.RemainingStudy(Study.Rivercraft))==48,"Direct cost");
         int stock=t.Available(Good.Plank),row=t.SuggestBridge();
         Check(t.Available(Good.Plank)==stock && t.BridgeBuilder==null,"Preview spends nothing");
         if(map==Valley.Meadow) Check(row!=t.CrossingZ && t.BridgeIssue(row)==null,"Suggest an open row");
         LearnRiver(t);
-        Check(t.NextRiverStudy==null && t.Day==6 && t.RiverSource>=0,"Choice reached on day six");
+        Check(t.Learned(Study.Rivercraft) && t.Day<=6 && t.RiverSource>=0,"Choice by day six");
         int elapsed=t.DayTick-home.DayTick;
         Console.WriteLine($"{map} river choice after {SimulationClock.NormalSeconds(elapsed)}s at 1x");
         CompareCrossing(home,RegionalCraft.None);
@@ -412,7 +412,7 @@ static class RiverCraftChecks
         var t=Town.CrossingValley();
         int lead=t.RiverDestination;
         Check(lead==1 && t.Bridges.Count==0 && t.ValidStudy() && t.ValidBridges() &&
-            !t.StartStudy(Study.Rivercraft) && !t.SendHero(t.Adventurer,lead),"Crossing required");
+            !t.BuyKnowledge(Study.Rivercraft) && !t.SendHero(t.Adventurer,lead),"Crossing required");
         int bread=t.Available(Good.Bread);
         Check(t.BuildBridge(t.SuggestBridge()),"Order crossing");
         t=Copy(t);
@@ -420,11 +420,12 @@ static class RiverCraftChecks
         Check(t.Destination<0 && t.Available(Good.Bread)==bread && t.SendHero(t.Adventurer,lead),
             "Only explicit scouting costs bread");
         Until(t,()=>t.FindInTransit);
-        Check(!t.StartStudy(Study.Rivercraft),"Discovery still in transit");
+        Check(!t.BuyKnowledge(Study.Rivercraft),"Discovery still in transit");
         Until(t,()=>t.RiverSource==lead);
-        Check(t.Available(Good.Bread)==bread-1 && t.Scholar<0 && t.StartStudy(Study.Rivercraft),"Notes to school");
+        Check(t.Available(Good.Bread)==bread-1 && t.Scholar<0 && t.AssignScholar(),"Notes to school");
         t=Copy(t);
-        Until(t,()=>t.Learned(Study.Rivercraft));
+        Until(t,()=>t.KnowledgePoints>=80); Check(t.BuyKnowledge(Study.Rivercraft),"Pay for river crafts");
+        t.PauseStudy();
         Check(t.RiverCraft==RegionalCraft.None && t.ValidStudy(),"Scholar cannot choose");
         foreach(var craft in new[]{RegionalCraft.Stonecutters,RegionalCraft.Millwrights})
         {
@@ -448,22 +449,20 @@ static class RiverCraftChecks
         var t=Discover(Valley.Meadow);
         t.Trees.Clear();
         t.Sites.Add(new Site {Kind=Kind.School,X=-5,Z=0,Complete=true});
-        Check(t.StartStudy(Study.Practice) && !t.QueueStudy(Study.Rivercraft) && t.QueueStudy(Study.Handcarts),"Prerequisites");
-        Until(t,()=>t.Topic==Study.Handcarts);
-        var empty=Copy(t);
-        empty.RiverSource=-1;
-        Check(!empty.QueueStudy(Study.Rivercraft),"Cannot queue without discovery");
-        Check(t.QueueStudy(Study.Rivercraft),"Queue from Handcarts");
-        Until(t,()=>t.StudyTicks(Study.Rivercraft)>0);
+        Check(t.AssignScholar(),"Assign scholar");
+        Until(t,()=>t.KnowledgeTicks>0);
         t.PauseStudy();
         t=Copy(t);
-        Check(t.NextRiverStudy==Study.Rivercraft && t.RemainingStudy(Study.Rivercraft)==
-            t.StudyCost(Study.Rivercraft)-t.StudyTicks(Study.Rivercraft),"Paused chain after restore");
-        int progress=t.StudyTicks(Study.Rivercraft);
+        int progress=t.KnowledgeTicks;
         t.Tick(2);
-        Check(t.StudyTicks(Study.Rivercraft)==progress && !t.AdoptCraft(RegionalCraft.Stonecutters),"No unattended learning");
-        Check(t.StartStudy(Study.Rivercraft),"Resume");
-        Until(t,()=>t.Learned(Study.Rivercraft));
+        Check(t.KnowledgeTicks==progress && !t.AdoptCraft(RegionalCraft.Stonecutters),"No unattended learning");
+        Check(t.AssignScholar(),"Resume");
+        Until(t,()=>t.KnowledgePoints>=80);
+        var empty=Copy(t);
+        empty.RiverSource=-1;
+        Check(!empty.BuyKnowledge(Study.Rivercraft),"Cannot buy without discovery");
+        Check(t.BuyKnowledge(Study.Rivercraft),"Purchase");
+        t.PauseStudy();
         Check(t.RiverCraft==RegionalCraft.None && t.ValidStudy(),"No automatic choice");
         LowTargets(Copy(t));
         WorkshopEvidence(t);

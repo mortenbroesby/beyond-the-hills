@@ -41,7 +41,7 @@ static class ForestChecks
         var change=new Town { FirSeeds=1 };
         change.Trees.Clear();
         foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Nursery})
-            change.StudyProgress[(int)topic]=change.StudyCost(topic);
+            change.Knowledge[(int)topic]=true;
         change.Sites.Add(new Site {Kind=Kind.Woodcutter,X=5,Complete=true});
         change.Sites.Add(new Site {Kind=Kind.Forester,X=-5,Complete=true});
         change.Tick(.05f);
@@ -62,7 +62,7 @@ static class ForestChecks
             var t=new Town { FirSeeds=1 };
             t.Trees.Clear();
             foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Nursery})
-                t.StudyProgress[(int)topic]=t.StudyCost(topic);
+                t.Knowledge[(int)topic]=true;
             var lodge=new Site { Kind=Kind.Forester, Complete=true, X=-5 };
             t.Sites.Add(lodge);
             t.Plots.Add(new Plot { Kind=PlotKind.Flowers,GX=Town.Fine(-5),GZ=Town.Fine(-4) });

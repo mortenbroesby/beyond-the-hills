@@ -552,7 +552,6 @@ namespace Hills
             Fraction = batch.Fraction;
             if (batch.Steps == 0) return default;
             var changes = new TickChanges();
-            Study? study = Scholar >= 0 ? Topic : null;
             int day = Day, tick = DayTick, route = Destination;
             bool shortage = FarmNeedsSeed;
             bool carrying = Contract == ContractState.Carrying, returning = FindInTransit;
@@ -604,7 +603,6 @@ namespace Hills
                 else if(SettlersComing) StepInvitation();
             }
             // Match the endpoints of the whole advance, even at accelerated speeds.
-            if (study is Study topic && Learned(topic)) changes.LearnedStudy = topic;
             changes.NewDay = day != Day;
             changes.SupperServed = tick < SupperTick && DayTick >= SupperTick;
             changes.NeedsSeed = !shortage && FarmNeedsSeed;
@@ -773,11 +771,7 @@ namespace Hills
                 if (!school.Complete || school.Suspended) { w.GoHome(); return; }
                 if (!Walk(w,school.GateX,school.GateZ)) return;
                 w.Status="Studying";
-                if (++StudyProgress[(int)Topic]==StudyCost(Topic))
-                {
-                    if(QueuedStudy<0) w.GoHome();
-                    else { Topic=(Study)QueuedStudy; QueuedStudy=-1; }
-                }
+                if(KnowledgeTicks<int.MaxValue) KnowledgeTicks++;
                 return;
             }
             if(w.Task==Work.WildBerries) { PickWildBerries(w); return; }

@@ -56,7 +56,7 @@ namespace Hills
                 town.Trees.Clear();
                 Array.Fill(town.Discovered,-1);
                 foreach(var study in new[]{Study.Practice,Study.Sawing})
-                    town.StudyProgress[(int)study]=town.StudyCost(study);
+                    town.Knowledge[(int)study]=true;
                 town.SetStock(Good.Plank,28);
                 town.SetStock(Good.Stone,16);
                 town.DayTick=0;

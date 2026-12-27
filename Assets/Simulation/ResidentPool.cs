@@ -122,7 +122,7 @@ namespace Hills
             t.DayTick=1200;
             t.SetStock(Good.Plank,5);
             t.SetStock(Good.Bread,3);
-            t.StudyProgress[(int)Study.Practice]=t.StudyCost(Study.Practice);
+            t.Knowledge[(int)Study.Practice]=true;
             t.Reveal(0,0,30);
             t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=6 && Math.Abs(Parent(p.GZ))<=6 ||
                 Math.Abs(Parent(p.GX)-12)<=3 && Math.Abs(Parent(p.GZ)+13)<=3 ||
@@ -135,7 +135,7 @@ namespace Hills
         {
             var t=TrialHomes(12);
             foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
-                t.StudyProgress[(int)topic]=t.StudyCost(topic);
+                t.Knowledge[(int)topic]=true;
             t.FinishedSite(Kind.Carpenter,-5,5);
             t.FinishedSite(Kind.Sawmill,-9,-5).Suspended=true;
             t.FinishedSite(Kind.Woodcutter,-10,0).Suspended=true;
@@ -185,7 +185,7 @@ namespace Hills
             t.FinishedSite(Kind.Sawmill,-9,-5);
             t.FinishedSite(Kind.Woodcutter,-10,0).Stores[(int)Good.Log]=10;
             foreach(var topic in new[]{Study.Practice,Study.Handcarts})
-                t.StudyProgress[(int)topic]=t.StudyCost(topic);
+                t.Knowledge[(int)topic]=true;
             t.SetStock(Good.Plank,8);
             t.SetStock(Good.Bread,16);
             t.OpenDay();
@@ -203,7 +203,7 @@ namespace Hills
             t.Reveal(0,0,30);
             t.RiverSource=t.RiverDestination;
             foreach(var topic in new[]{Study.Practice,Study.Handcarts,Study.Rivercraft})
-                t.StudyProgress[(int)topic]=t.StudyCost(topic);
+                t.Knowledge[(int)topic]=true;
             t.RiverCraft=RegionalCraft.Stonecutters;
             t.CraftDay=6;
             t.FootingDay=7;

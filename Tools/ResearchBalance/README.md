@@ -11,9 +11,11 @@ dotnet run --project Tools/ResearchBalance -c Release -- --stock-up
 
 Start a founded Normal River Meadow village with the mayor appointed. Keep default workers and supplies, let Runa help when idle, enable winter heating and use four seven-day seasons. The short calendar advances the seasons twice as fast while retaining ordinary work, meal and visitor schedules. Each run stops at spring thaw on day 29.
 
-The mayor builds the school and orders Workshop practice. Every ten simulation seconds, if no scholar is assigned, request the next missing study toward Milling and then Joinery. Follow with the selected optional lessons, baking first when both are selected. All groups pay the actual prerequisite costs. Batch baking adds 800 staffed ticks (48 seconds at 1×), Timber framing 400 (24 seconds). Walking and worker availability also affect completion.
+The mayor builds the school and unlocks Workshop practice. The trial then takes over and checks every ten simulation seconds, buying milling, Joinery and the chosen optional plans as points become available. One scholar earns ten points per hundred working ticks.
 
 A zero in a study column means the lesson was never selected. Other values give the day of the first observation of completion. The comparison rejects automatic orders for either optional study, unfinished selections and invalid dawn settlements. The food figures sum completed daily ledgers. A diner counts once per supper and finished buildings include the hall.
+## Historical results before pooled Knowledge Points
+
 
 | Seed | Optional studies | Completion day | People at thaw | Finished | Meals served | Winter meals |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
