@@ -54,9 +54,35 @@ static class ForestChecks
         Check(change.Trees[0].Birch && change.GroveCount(change.Sites[2])==1,"Spend the last seed in the new grove");
     }
 
+    static void Painting()
+    {
+        var t=new Town();
+        t.Knowledge[(int)Study.Nursery]=true;
+        t.RegisterSite(new Site {Kind=Kind.Forester,Complete=true,X=-7,Z=0});
+        t.RegisterSite(new Site {Kind=Kind.Woodcutter,Complete=true,X=6,Z=4});
+        t.RegisterSite(new Site {Kind=Kind.Woodcutter,Complete=true,X=-7,Z=6});
+        bool Paint(int i,WoodOrder op,params (int X,int Z)[] cells)=>t.MarkWood(i,op,cells);
+        Check(!Paint(1,WoodOrder.Birch,(-3,3),(0,0)) && !t.Sites[1].GroveSet,"Atomic invalid brush");
+        Check(Paint(1,WoodOrder.Birch,(-3,3)) && Paint(1,WoodOrder.Fir,(-3,5)) &&
+            t.GroveCount(t.Sites[1])==2 && !t.Trees[0].Birch,"Mixed successor plan leaves old trees intact");
+        Check(Paint(1,WoodOrder.Release,(-3,5)) && t.Trees.Count==3,"Release without cutting");
+        Check(Paint(2,WoodOrder.Cut,(-3,3)) && t.ValidGroves(),"Limit the cutters");
+        Until(t,()=>t.Workers.Exists(w=>w.Task==Work.Chop));
+        Check(Paint(3,WoodOrder.Protect,(-3,3)),"Protect an active target");
+        t.Tick(25);
+        Check(t.Trees.Count==3 && !t.Workers.Exists(w=>w.Task==Work.Chop),"No other cuts or stale swing");
+        t=BreadRouteChecks.Copy(t);
+        Check(t.ValidGroves() && t.ProtectedTree(-3,3) && t.LimitCutting && t.OpenCutting(2),"Restore separate protection");
+        t.Tick(90);
+        Check(t.Trees.Count==1 && t.Trees[0].GX==Town.Fine(-3) && t.Trees[0].GZ==Town.Fine(3),"Both cutters respect protection");
+        Check(Paint(2,WoodOrder.Unprotect,(-3,3)),"Explicitly release protection");
+        Until(t,()=>t.Trees.Count==0);
+    }
+
     public static void Run()
     {
         Appointments();
+        Painting();
         foreach(var mode in new[]{Difficulty.Easy,Difficulty.Normal})
         {
             var village=Town.InhabitedVillage(7,mode,appointMayor:true);
