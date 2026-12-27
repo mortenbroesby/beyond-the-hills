@@ -56,3 +56,11 @@ Starting valleys SHALL allow an initial timber chain and a separate use of logs 
 #### Scenario: Smelt before planting
 - **WHEN** a player opens the classic settlement, builds a cutter, sawmill and quarry and orders copper parts
 - **THEN** a finite stand of reachable wild firs provides the opportunity to fuel the bench while the shed remains unable to plant
+
+#### Scenario: Growing demand under delegation
+- **WHEN** a growing village needs more logs and has a staffed mayor-planned lodge with available land
+- **THEN** it expands planting, keeps a quick renewal option in shortage, and leaves manually edited plans untouched
+
+#### Scenario: Protected timber
+- **WHEN** a healthy tree falls outside the cutting plan or becomes protected
+- **THEN** its yield is absent from both ripe and growing timber totals and stored logs are unchanged
