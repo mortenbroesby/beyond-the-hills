@@ -957,15 +957,19 @@ Close the Editor before running a batch build in this worktree. Check `git statu
 
 Build players from the source worktree with Mac and Web support installed. Use **Valley → Build Mac** or **Valley → Build Web** with the corresponding platform selected, and .NET 8 for independent simulation tests. Keep packaged checks separate from Editor captures. For unattended builds, close the source project in the Editor and set U to the Unity executable.
 
-The Mac commands select a versioned [Unity Build Profile](Assets/Settings/Build%20Profiles) explicitly. Inspect them in **File → Build Profiles** or with `unity build --list-profiles`. Use the Valley commands below for packaging so shader validation, versioning and output paths stay consistent.
+The Mac and Web commands select a versioned [Unity Build Profile](Assets/Settings/Build%20Profiles) explicitly. Inspect them in **File → Build Profiles** or with `unity build --list-profiles`. Use the Valley commands below for packaging so shader validation, versioning and output paths stay consistent.
 
 | Command | Profile | Purpose |
 | --- | --- | --- |
 | `ValleyBuild.Mac` | Mac | Ordinary game without test or profiling entry points |
 | `ValleyBuild.ProofMac` | Mac Proof | Scripted journeys with separate saves (`VALLEY_PROOF`) |
 | `ValleyBuild.ProfileMac` | Mac Performance | Development player that measures Building rush (`VALLEY_PROFILE`) |
+| `ValleyBuild.Web` | Web | Ordinary browser game for release packaging |
+| `ValleyBuild.ProfileWeb` | Web Performance | Clean development export for Building rush (`VALLEY_PROFILE`) |
 
-All three share the Valley scene and project settings. Select Web before using the Web menu. Its export still prepares the loading artwork and icon. See [trial evidence and limitations](openspec/changes/try-mac-build-profile/tasks.md).
+All five share the Valley scene and project settings. Both Web commands include the loading artwork and icon. Use the same platform argument for each variant and change the method name to select the profile. See [Mac checks](openspec/changes/try-mac-build-profile/tasks.md) and [Web checks](openspec/changes/adopt-web-build-profiles/tasks.md).
+
+These commands use the Hub-authenticated Editor. If `unity auth status` waits on macOS, check for a login keychain prompt on the Mac. Profile discovery alone does not confirm CLI sign-in.
 
 ```sh
 dotnet run --project Tests -c Release
