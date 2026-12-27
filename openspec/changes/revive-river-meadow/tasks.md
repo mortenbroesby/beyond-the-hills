@@ -78,3 +78,8 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [4 merged](https://github.com/mortenbroesby/beyond-the-hills/pull/328) at 7c74b670. Verified the remote tree. Decisions 01 and 27. The full Release simulation passed including pitching, interruption guards, mid-build recovery, repacking and retrieving the same item after moving.
 - ProofMac `portable-home` passed at 390×844, 844×390 and 1280×720. Under `Builds/Hour-{width}-portable-home`, PitchTent and Tent keep actions inside the lower-right panel, TentChest keeps belongings and controls inside one window and Road shows the restored lower-left stick on mobile layouts opposite the quick bar. The proof grants two test logs after lighting the fire. The separate portrait meadow run covers natural gathering, cooking and sleep.
 - Desktop `chest-transfer` passed the starting quantity, reserve refusal and round trip. The wider Mac run now passes that exchange and the cottage visit. It later stops at the independent warehouse placement at frame 436. Combined acceptance remains open.
+
+### 5.2 details
+- [ ] Verify explicit cabin construction, cost, recovery and protection when founding nearby.
+- [ ] Reuse the room, bed, cooking and chest interactions. Add a fireplace, optional furnishings, craft and a colour choice.
+- [ ] Follow the cabin from the tent to the interior and back on three packaged layouts.

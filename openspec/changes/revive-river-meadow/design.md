@@ -26,3 +26,8 @@ Three-day visits displaced four ordinary arrivals in the established growth test
 
 ## Shelter and storage
 Reuse the established campfire and shelter worker actions, cooking, medical recovery, sleep, pack, and personal chest. A lit stop already owns its fuel. Add a one-log tent at that stop only on request, preserving its grain and returning just the tent log when packed. A traveller may still pitch a shelter directly. Runa can open her own chest beside the tent and finds its contents when she pitches again. Keep the public chest separate and check the actual starting plank amount and protected timber reserve. The independent cabin and homestead follow as separate tasks.
+
+## Keep a cabin when founding
+Turn the shelter into a permanent timber cabin for four additional logs. Require a deliberate costed action at the tent. State that it stays put. Represent it as a complete personal cottage at the same stop. Count no public beds, keep its chest private and let Runa continue living alone. Retain the same building as a second site if a hall is subsequently ordered elsewhere. Do not silently remove, relocate or convert it to public housing. Reject corrupt site combinations and keep the original tent, loose fire and no-stop foundation routes intact.
+
+Reuse the furnished room, bed, private chest, door, hearth and room camera. Leave a central route and a clear door. The first cabin has a bed, fireplace and private chest. Offer a second, optional furnishing job with a real timber cost. Add a visible weapon rack, a choice of textiles, cooking at the hearth and a small crafting project. Keep travel gear separate from contents left inside. Leave livestock and outdoor cultivation for 5.3.
