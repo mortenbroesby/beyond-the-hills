@@ -6,7 +6,7 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
-        void BerryBasket(Vector3 centre)
+        void FillBasket(Vector3 centre,Crop crop)
         {
             for(int i=0;i<5;i++)
             {
@@ -17,17 +17,25 @@ namespace Hills
             {
                 float a=i*2.4f, r=.036f*Sqrt(i);
                 var b=centre+new Vector3(Cos(a)*r,.115f-r*.36f,Sin(a)*r);
-                Log(b,b+Vector3.up*.052f,.041f,Red,Dye(0xe64232));
+                if(crop==Crop.Carrot)
+                {
+                    var shoulder=b+Vector3.up*.08f;
+                    Log(b-Vector3.up*.025f,shoulder,.03f,Dye(0xd95316),Dye(0xff9229));
+                    Beam(shoulder,shoulder+new Vector3(Cos(a)*.042f,.052f,Sin(a)*.042f),.021f,Dye(0x82a933));
+                }
+                else if(crop==Crop.Potato)
+                    Log(b,b+Vector3.up*.062f,.048f,Dye(0xa56834),Dye(0xe1b473));
+                else Log(b,b+Vector3.up*.052f,.041f,Red,Dye(0xe64232));
             }
             for(int i=-1;i<=1;i+=2)
                 Beam(centre+new Vector3(i*.153f,.07f,0),centre+new Vector3(i*.07f,.226f,0),.022f,Bark);
             Beam(centre+new Vector3(-.07f,.226f,0),centre+new Vector3(.07f,.226f,0),.022f,Pine);
         }
 
-        internal Mesh Basket()
+        internal Mesh Basket(Crop crop=Crop.None)
         {
-            BerryBasket(Vector3.zero);
-            return Join("Lingonberries");
+            FillBasket(Vector3.zero,crop);
+            return Join(crop==Crop.None ? "Lingonberries" : crop+" basket");
         }
 
         void BerryStall()

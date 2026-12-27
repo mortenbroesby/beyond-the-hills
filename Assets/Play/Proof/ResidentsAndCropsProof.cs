@@ -101,6 +101,13 @@ namespace Hills
                     Shot("SeedChoices");
                     return ProofAction.Hold;
                 case 701:
+                    foreach(var root in new[]{Crop.Carrot,Crop.Potato})
+                    {
+                        GardenPress(root+" "+GrowSeconds(root)+"s");
+                        if(seed!=root) throw new Exception("Garden root selection "+root);
+                        Choose(PlotKind.Plant);
+                        choosingCrop=true;
+                    }
                     GardenPress("Turnip 18s");
                     GardenPress("Hoe row");
                     Pick(world.View.WorldToScreenPoint(world.Ground(Town.FineCentre(6),Town.FineCentre(6))));

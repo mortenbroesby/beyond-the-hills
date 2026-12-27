@@ -10,14 +10,15 @@ static class FieldOrderChecks
         if(!ok) throw new Exception(message);
     }
 
-    public static CropSquare[] Prepared(int x,int z,bool barley=false) =>
-        new[]{new CropSquare(x,z,barley){Tilled=true},new CropSquare(x+1,z){Tilled=true}};
+    public static CropSquare[] Prepared(int x,int z,Crop crop=Crop.Wheat) =>
+        new[]{new CropSquare(x,z,crop){Tilled=true},new CropSquare(x+1,z){Tilled=true}};
 
     static Town Farm()
     {
         var t=new Town {GrainSeeds=4};
         t.Trees.Clear();
-        t.Sites.Add(new Site {Kind=Kind.Farm,X=5,Z=6,Complete=true});
+        t.RegisterSite(new Site {Kind=Kind.Farm,X=5,Z=6,Complete=true,Progress=1});
+        t.Sites[1].Furnish();
         return t;
     }
 
@@ -27,8 +28,84 @@ static class FieldOrderChecks
         Check(done(),"Field stalled at "+t.Sites[1].Status);
     }
 
+    static void RootOrders()
+    {
+        foreach(var crop in new[]{Crop.Carrot,Crop.Potato})
+        {
+            int amount=crop==Crop.Carrot ? 2 : 4;
+            var t=Farm();
+            t.MixedSeeds=0;
+            t.GrainSeeds=0;
+            Check(!t.MarkField(1,new CropSquare(4,4,Crop.Herbs)) &&
+                t.MarkField(1,new CropSquare(4,4,crop)) && t.SetPlanting(1,Planting.Once),"Only field crops");
+            var farm=t.Sites[1];
+            Until(t,()=>farm.Field[0].Tilled);
+            t.Tick(5);
+            Check(t.FarmNeedsMixedSeed && !t.FarmNeedsSeed && !farm.Sown,"Wait for mixed seed");
+            t.MixedSeeds=1;
+            Until(t,()=>farm.Sown);
+            int growth=t.FieldTicks(farm,0);
+            Check(t.MixedSeeds==0 && t.GrainSeeds==0 && growth==crop.Seconds()*20,"Charge mixed seed at sowing");
+            farm.Beds[0]=farm.RipeAt(0)+1;
+            Check(!t.ValidFields(),"Reject growth beyond maturity");
+            farm.Beds[0]=1;
+            farm.Field[0].Crop=Crop.None;
+            Check(!t.ValidFields(),"Reject a missing field crop");
+            farm.Field[0].Crop=crop;
+            var salvage=BreadRouteChecks.Copy(t);
+            salvage.Suspend(1);
+            Check(salvage.Demolish(1) && salvage.MixedSeeds==1 && salvage.GrainSeeds==0,"Recover the right seed");
+            for(int i=1;i<growth;i++) t.Tick(.05f);
+            Check(farm.Beds[0]==farm.RipeAt(0)-1 && t.FieldTicks(farm,0)==1,"No early harvest or care stop");
+            Until(t,()=>t.Workers.Any(w=>w.Task==Work.CarrySheaf));
+            var loads=t.Loads();
+            Check(t.Roots==0 && loads.Roots==amount && loads.MixedSeeds==1 && loads.GrainSeeds==0 &&
+                !t.ClearField(1),"Carry uncredited roots and seed");
+            t=BreadRouteChecks.Copy(t);
+            var carrier=t.Workers.Single(w=>w.Task==Work.CarrySheaf);
+            Check(carrier.Produce==crop && carrier.Cargo==Good.None && SettlementCheckpoint.Accepts(t,true),"Restore root trip");
+            carrier.CarriesSeed=true;
+            Check(!SettlementCheckpoint.Accepts(t,true),"No extra grain seed on a root trip");
+            carrier.CarriesSeed=false;
+            carrier.Produce=Crop.Turnip;
+            Check(!t.ValidFields(),"Reject a mismatched harvest");
+            carrier.Produce=crop;
+            Until(t,()=>t.Roots>0);
+            t.Tick(10);
+            Check(t.Roots==amount && t.MixedSeeds==1 && t.GrainSeeds==0 && t.Available(Good.Grain)==0 &&
+                t.Today.Fresh.Made==amount && t.Sites[1].Field[0].Spent,"One harvest reaches the pantry");
+            t.DayTick=Town.SupperTick-1;
+            t.PackedSupper=false;
+            t.Tick(.05f);
+            Check(t.Roots==0 && t.LastSupper>=amount,"Eat field roots at supper");
+        }
+        var full=Farm();
+        full.MixedSeeds=1;
+        full.SetStock(Good.Grain,full.SpaceFor(Good.Grain));
+        Check(full.MarkField(1,new CropSquare(4,4),new CropSquare(5,4,Crop.Carrot)),"Paint with full granary");
+        Until(full,()=>full.Roots==2 && full.Sites[1].Beds[1]>0);
+        Check(full.GrainSeeds==4 && !full.Sites[1].Field[0].Tilled && full.MixedSeeds==0 &&
+            full.WinterOutlook().GrainEstimate==0,"Repeat roots while grain waits for space");
+        var capped=Farm();
+        capped.SetStock(Good.Grain,1);
+        capped.Sites[1].StockTarget=1;
+        Check(capped.MarkField(1,new CropSquare(4,4),new CropSquare(5,4,Crop.Carrot)),"Paint with grain target met");
+        Until(capped,()=>capped.Roots==2);
+        Check(capped.GrainSeeds==4 && capped.Available(Good.Grain)==1,"Meet the grain target without blocking roots");
+        var mixed=Farm();
+        mixed.MixedSeeds=1;
+        Check(mixed.MarkField(1,new CropSquare(4,4,Crop.Carrot),new CropSquare(5,4,Crop.Potato),
+            new CropSquare(4,3),new CropSquare(5,3,Crop.Barley)),"Paint all four crops");
+        Until(mixed,()=>mixed.Roots>=2 && mixed.Sites[1].Beds[1]>0);
+        Check(mixed.MixedSeeds==0 && mixed.Available(Good.Grain)>0,"Reuse returned seed alongside grain");
+        mixed.SetPlanting(1,Planting.Finish);
+        Until(mixed,()=>mixed.Roots==6 && mixed.GrainSeeds==4);
+        Check(!mixed.Sites[1].Sown && mixed.MixedSeeds==1,"Finish the current planting");
+    }
+
     public static void Run()
     {
+        RootOrders();
         for(int facing=0;facing<4;facing++)
         {
             var village=new Town();
@@ -78,7 +155,7 @@ static class FieldOrderChecks
         Until(repeat,()=>repeat.Sites[1].Sown);
         Check(repeat.Sites[1].Field[0].Tilled && repeat.GrainSeeds==3,"Repeat on prepared land");
         var plan=Farm();
-        Check(plan.MarkField(1,new CropSquare(4,4),new CropSquare(5,4),new CropSquare(4,3,true)) &&
+        Check(plan.MarkField(1,new CropSquare(4,4),new CropSquare(5,4),new CropSquare(4,3,Crop.Barley)) &&
             !plan.Occupied(Town.StepArea(5,3)) && plan.ValidFields(),"L leaves its corner open");
         Check(!plan.MarkField(1,new CropSquare(5,3),new CropSquare(4,4)) && plan.Sites[1].Field.Length==3,
             "Stale plan rejected atomically");
@@ -108,19 +185,19 @@ static class FieldOrderChecks
         var t=Farm();
         var farm=t.Sites[1];
         Check(!t.MarkField(1,new CropSquare(0,0)) && !t.MarkField(1,new CropSquare[626]) && !t.MarkField(1,new CropSquare(-9,0)),"Reject hall, oversized and distant fields");
-        Check(t.MarkField(1,new CropSquare(4,4),new CropSquare(5,4,true)) && farm.Beds.Length==2 && t.ValidFields(),"Two painted crops");
+        Check(t.MarkField(1,new CropSquare(4,4),new CropSquare(5,4,Crop.Barley)) && farm.Beds.Length==2 && t.ValidFields(),"Two painted crops");
         Check(!t.CanRoad(4,4) && !t.GardenGround(4,4) && !t.CanPlace(Kind.Cottage,4,4),"Protect the field");
         Check(t.SetPlanting(1,Planting.Once) && t.AssignHut(1,2) && t.AssignHut(1,3,true),"One round with a crew");
         Until(t,()=>farm.Beds[0]>0);
-        Check(t.GrainSeeds==3 && !t.ClearField(1) && !farm.IsBarley(0),"Charge one seed on the field");
+        Check(t.GrainSeeds==3 && !t.ClearField(1) && farm.Field[0].Crop==Crop.Wheat,"Charge one seed on the field");
         Until(t,()=>farm.Beds[1]>0);
-        Check(farm.IsBarley(1) && !farm.IsBarley(0) && farm.Beds[0]>=60,"Staggered crop change");
+        Check(farm.Field[1].Crop==Crop.Barley && farm.Field[0].Crop==Crop.Wheat && farm.Beds[0]>=60,"Staggered crop change");
         Until(t,()=>t.Workers[3].Task==Work.CarrySheaf);
         Check(t.Workers[3].Cargo==Good.Grain && t.ValidFields(),"Carry from field before loading gate");
         var options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
         Town Copy()=>JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
         var broken=Copy();
-        Check(!broken.Sites[1].Field[0].Barley && broken.Sites[1].Field[1].Barley && broken.ValidFields(),
+        Check(broken.Sites[1].Field[0].Crop==Crop.Wheat && broken.Sites[1].Field[1].Crop==Crop.Barley && broken.ValidFields(),
             "Each painted square keeps its own crop after recovery");
         broken.Sites[1].Field[0].X=99;
         Check(!broken.ValidFields(),"Reject corrupt bounds");

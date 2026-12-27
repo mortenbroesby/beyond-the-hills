@@ -4,6 +4,15 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
+if(args.Contains("--root-crops"))
+{
+    CropChecks.Run();
+    FieldOrderChecks.Run();
+    ForagerChecks.Run();
+    SeasonChecks.Run();
+    SoilChecks.Run();
+    return;
+}
 if(args.Contains("--site-work"))
 {
     SiteWorkChecks.Run();

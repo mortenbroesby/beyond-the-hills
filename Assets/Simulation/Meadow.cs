@@ -195,7 +195,7 @@ namespace Hills
             if (tree != null) return tree.Birch ? "A birch grows here" : "A fir grows here";
             if(tool==PlotKind.Plant)
             {
-                if(crop<Crop.Wheat || crop>Crop.Herbs) return "Choose a crop";
+                if(crop<Crop.Wheat || crop>Crop.Carrot) return "Choose a crop";
                 if(Seeds(crop)<=0) return crop.Grain() ? "No grain seeds left" : "Gather mixed seed in the wild";
                 if(plot?.Kind==PlotKind.Hoe) return null;
             }

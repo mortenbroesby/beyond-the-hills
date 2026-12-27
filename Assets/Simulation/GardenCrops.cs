@@ -2,17 +2,19 @@ using System;
 
 namespace Hills
 {
-    public enum Crop { None, Wheat, Barley, Turnip, Potato, Flax, Herbs }
+    public enum Crop { None, Wheat, Barley, Turnip, Potato, Flax, Herbs, Carrot }
 
     public static class Crops
     {
         public static bool Grain(this Crop crop) => crop is Crop.Wheat or Crop.Barley;
+        public static bool FieldRoot(this Crop crop) => crop is Crop.Carrot or Crop.Potato;
         public static int Seconds(this Crop crop) => crop switch {
-            Crop.Turnip=>15, Crop.Potato=>75, Crop.Barley=>60, Crop.Flax=>45, Crop.Herbs=>25, _=>30
+            Crop.Wheat or Crop.Carrot=>30, Crop.Turnip=>15, Crop.Potato=>75, Crop.Barley=>60,
+            Crop.Flax=>45, Crop.Herbs=>25, _=>0
         };
-        public static int Yield(this Crop crop) => crop==Crop.Potato ? 4 : 1;
+        public static int Yield(this Crop crop) => crop==Crop.Potato ? 4 : crop==Crop.Carrot ? 2 : 1;
         public static string Use(this Crop crop) => crop switch {
-            Crop.Turnip=>"1 serving", Crop.Potato=>"4 servings", Crop.Flax=>"1 blanket",
+            Crop.Turnip=>"1 serving", Crop.Carrot=>"2 servings", Crop.Potato=>"4 servings", Crop.Flax=>"1 blanket",
             Crop.Herbs=>"1 remedy", _=>"1 grain"
         };
     }
@@ -72,7 +74,7 @@ namespace Hills
         {
             switch(w.Produce)
             {
-                case Crop.Potato: case Crop.Turnip:
+                case Crop.Carrot: case Crop.Potato: case Crop.Turnip:
                     Roots+=w.Produce.Yield();
                     Today.Fresh.Made+=w.Produce.Yield();
                     break;
@@ -86,7 +88,7 @@ namespace Hills
 
         public bool ValidCrops()
         {
-            if(MixedSeeds<0 || Roots<0 || Blankets<0 || Remedies<0 || Sowing<Crop.Wheat || Sowing>Crop.Herbs ||
+            if(MixedSeeds<0 || Roots<0 || Blankets<0 || Remedies<0 || Sowing<Crop.Wheat || Sowing>Crop.Carrot ||
                 RowLeft<0 || RowLeft>2 || (RowLeft>0 && (!HasTarget || Controlled<0 || Tool is not (PlotKind.Hoe or PlotKind.Plant)))) return false;
             if(HasTarget && Tool is PlotKind.Hoe or PlotKind.Plant)
             {
@@ -95,7 +97,7 @@ namespace Hills
             }
             foreach(var p in Plots)
             {
-                if(p==null || p.Crop<Crop.Wheat || p.Crop>Crop.Herbs) return false;
+                if(p==null || p.Crop<Crop.Wheat || p.Crop>Crop.Carrot) return false;
                 int duration=p.Crop.Seconds()*20;
                 if(p.Kind==PlotKind.Plant && (p.Age<0 || p.Age>duration || p.Ripe!=(p.Age==duration) ||
                     float.IsNaN(p.Growth) || Math.Abs(p.Growth-p.Age/(float)duration)>.0001f ||
@@ -103,8 +105,9 @@ namespace Hills
                 if(p.Kind==PlotKind.Hoe && (p.Age!=0 || p.Ripe || p.Tended)) return false;
             }
             foreach(var w in Workers)
-                if(w.Produce!=Crop.None && (w.Produce<Crop.Turnip || w.Produce>Crop.Herbs ||
-                    w.Task!=Work.Back || w.Cargo!=Good.None || w.Catch || w.Basket || w.CarriesSeed)) return false;
+                if(w.Produce!=Crop.None && (w.Produce<Crop.Turnip || w.Produce>Crop.Carrot ||
+                    (w.Task!=Work.Back && !(w.Task==Work.CarrySheaf && w.Produce.FieldRoot())) ||
+                    w.Cargo!=Good.None || w.Catch || w.Basket || w.CarriesSeed)) return false;
             return true;
         }
     }

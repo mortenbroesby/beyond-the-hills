@@ -38,7 +38,7 @@ static class SeasonChecks
             t.Plots.Add(p);
             var farm=new Site { Kind=Kind.Farm,X=-5,Complete=true,Suspended=true,Field=FieldOrderChecks.Prepared(-5,3),Beds=new int[2] };
             t.Sites.Add(farm);
-            farm.Field[1].Barley=true;
+            farm.Field[1].Crop=Crop.Barley;
             farm.Beds[0]=farm.Beds[1]=1;
             var kept=new Site { Kind=Kind.Farm,X=5,Complete=true,Suspended=true,Field=FieldOrderChecks.Prepared(3,3),Beds=new int[2] };
             t.Sites.Add(kept);

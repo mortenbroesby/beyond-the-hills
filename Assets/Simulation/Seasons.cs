@@ -130,8 +130,8 @@ namespace Hills
                 GrainEstimate=0;
                 foreach(var farm in t.Sites)
                     if(farm.Kind==Kind.Farm && farm.Complete)
-                        foreach(int bed in farm.Beds)
-                            if(bed>0) GrainEstimate++;
+                        for(int i=0;i<farm.Beds.Length;i++)
+                            if(farm.Beds[i]>0 && farm.Field[i].Crop.Grain()) GrainEstimate++;
             }
         }
 

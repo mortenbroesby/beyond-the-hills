@@ -8,17 +8,32 @@ namespace Hills
     public struct CropSquare
     {
         public int X,Z;
-        public bool Barley,Tilled,Spent;
-        public CropSquare(int x,int z,bool barley=false) { X=x; Z=z; Barley=barley; Tilled=Spent=false; }
+        public Crop Crop;
+        public bool Tilled,Spent;
+        public CropSquare(int x,int z,Crop crop=Crop.Wheat) { X=x; Z=z; Crop=crop; Tilled=Spent=false; }
     }
 
     public partial class Site
     {
         public CropSquare[] Field=Array.Empty<CropSquare>();
-        public int FieldCrew=2,NextBed,SowDelay;
+        public int FieldCrew=2,NextBed,NextRoot,SowDelay;
         public bool MayorField;
         public Planting Policy;
-        public bool IsBarley(int i) => Field[i].Barley;
+        // Sowing starts at one. Roots grow for their full garden duration.
+        public int RipeAt(int i) => Field[i].Crop.Grain() ? Ripe : 1+20*Field[i].Crop.Seconds();
+        public bool NeedsSeed(bool grain)
+        {
+            if(Policy==Planting.Finish) return false;
+            bool waiting=false;
+            for(int i=0;i<Field.Length;i++)
+                if(Field[i].Crop.Grain()==grain && !Field[i].Spent)
+                {
+                    if(Beds[i]>0) return false; // The next harvest returns this kind of seed.
+                    waiting=true;
+                }
+            return waiting;
+        }
+        public bool HasRootOrder => Array.Exists(Field,p=>p.Crop.FieldRoot() && !p.Spent);
         public bool Extended => Field.Length>0;
         public bool HasSquare(int x,int z)
         {
@@ -94,6 +109,8 @@ namespace Hills
                 return "Choose ground within reach";
             for(int n=0;n<squares.Length;n++)
             {
+                if(farm.Kind==Kind.Farm && !squares[n].Crop.Grain() && !squares[n].Crop.FieldRoot())
+                    return "Choose wheat, barley, carrots or potatoes";
                 if(!restore && (squares[n].Tilled || squares[n].Spent)) return "Choose unworked ground";
                 int i=squares[n].X,j=squares[n].Z;
                 if(!Inside(i,j) || !WithinFarm(farm,i,j)) return "Stay within 12 tiles of the door";
@@ -123,6 +140,7 @@ namespace Hills
             squares.CopyTo(farm.Field,old);
             Array.Resize(ref farm.Beds,farm.Field.Length);
             farm.NextBed=old;
+            if(Array.Exists(squares,p=>p.Crop.FieldRoot())) farm.NextRoot=old;
             farm.MayorField=false;
             MapRevision++;
             return true;
@@ -135,7 +153,7 @@ namespace Hills
             if(!farm.Extended || farm.Sown || WorkingField(index)>0) return false;
             farm.Beds=Array.Empty<int>();
             farm.Field=Array.Empty<CropSquare>();
-            farm.NextBed=farm.SowDelay=0;
+            farm.NextRoot=farm.NextBed=farm.SowDelay=0;
             MapRevision++;
             return true;
         }
@@ -156,14 +174,14 @@ namespace Hills
             foreach(var s in Sites)
             {
                 if(s.Beds==null || s.Beds.Length!=s.Field.Length || s.NextBed<0 || s.NextBed>=Math.Max(1,s.Beds.Length) ||
-                    s.FieldCrew<1 || s.FieldCrew>MaxFarmCrew || s.SowDelay<0 || s.SowDelay>60 ||
+                    s.NextRoot<0 || s.NextRoot>=Math.Max(1,s.Beds.Length) || s.FieldCrew<1 || s.FieldCrew>MaxFarmCrew || s.SowDelay<0 || s.SowDelay>60 ||
                     s.Policy<Planting.Repeat || s.Policy>Planting.Finish) return false;
                 if(s.Extended && (s.Kind!=Kind.Farm || CheckField(s,s.Field,true)!=null)) return false;
                 if(s.Extended && !s.Complete && (!s.MayorField || s.Sown || Array.Exists(s.Field,p=>p.Tilled))) return false;
                 for(int i=0;i<s.Beds.Length;i++)
                 {
                     int n=s.Beds[i];
-                    if(n<0 || n>Site.Ripe || (n>0 && !s.Field[i].Tilled) ||
+                    if(n<0 || n>s.RipeAt(i) || (n>0 && !s.Field[i].Tilled) ||
                         (s.Field[i].Spent && (s.Policy!=Planting.Once || n!=0 || !s.Field[i].Tilled))) return false;
                 }
             }
@@ -178,14 +196,19 @@ namespace Hills
                     (w.Task==Work.Till)==farm.Field[w.Field].Tilled || WorkingField(w.SiteIndex)>MaxFarmCrew) return false;
                 if(w.Task is Work.Harvest or Work.CarrySheaf && !loads.Add(w.SiteIndex)) return false;
                 int progress=farm.Beds[w.Field];
+                Crop crop=farm.Field[w.Field].Crop;
                 if(w.Task==Work.CarrySheaf)
                 {
-                    if(w.Cargo!=Good.Grain || !w.CarriesSeed || progress!=0 || w.PersonalGrain ||
-                        w.GardenHarvest || w.CartLog || !w.Freight.Empty || farm.Ready!=Good.None) return false;
+                    if(progress!=0 || w.PersonalGrain || w.GardenHarvest || w.CartLog || !w.Freight.Empty) return false;
+                    if(crop.Grain())
+                    {
+                        if(w.Cargo!=Good.Grain || !w.CarriesSeed || w.Produce!=Crop.None || farm.Ready!=Good.None) return false;
+                    }
+                    else if(w.Produce!=crop || w.Cargo!=Good.None || w.CarriesSeed) return false;
                 }
-                else if(w.Cargo!=Good.None || w.Timer<=0 || (w.Task is Work.Sow or Work.Till && (progress!=0 || farm.Field[w.Field].Spent)) ||
-                    (w.Task==Work.Harvest && progress!=Site.Ripe) ||
-                    (w.Task==Work.TendField && (progress!=Site.NeedsCare || farm.IsBarley(w.Field)))) return false;
+                else if(w.Cargo!=Good.None || w.Produce!=Crop.None || w.Timer<=0 || (w.Task is Work.Sow or Work.Till && (progress!=0 || farm.Field[w.Field].Spent)) ||
+                    (w.Task==Work.Harvest && progress!=farm.RipeAt(w.Field)) ||
+                    (w.Task==Work.TendField && (progress!=Site.NeedsCare || crop!=Crop.Wheat))) return false;
             }
             return true;
         }

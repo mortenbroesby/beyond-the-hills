@@ -9,7 +9,7 @@ namespace Hills
         enum MapCommand
         {
             None, Daily, Role, Guide, Mayor, Appoint, NextResident, Pause, Speed, Settings, Overview, Goods, Build, Road, RotatePlan, People, More,
-            Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Bushes, Planting, Land, DoneFields, Sow, FarmCrew, FarmStaff, WorkshopStaff,
+            Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Carrot, Potato, Bushes, Planting, Land, DoneFields, Sow, FarmCrew, FarmStaff, WorkshopStaff,
             Knowledge, Batch, FoundHall, Atlas, Workplace, Inside, Enter, Walk, DeliverLog, TakeLog, TakePlank, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Replant, Smoking,
@@ -103,8 +103,10 @@ namespace Hills
                     if(s.Extended) FrameField(s);
                     break;
                 case MapCommand.Bushes:
-                case MapCommand.Wheat: BeginPaint(s,false); break;
-                case MapCommand.Barley: BeginPaint(s,true); break;
+                case MapCommand.Wheat: BeginPaint(s,Crop.Wheat); break;
+                case MapCommand.Barley: BeginPaint(s,Crop.Barley); break;
+                case MapCommand.Carrot: BeginPaint(s,Crop.Carrot); break;
+                case MapCommand.Potato: BeginPaint(s,Crop.Potato); break;
                 case MapCommand.Planting:
                     town.SetPlanting(site,(Planting)(((int)s.Policy+1)%3));
                     Notice(s.Policy==Planting.Once ? "One harvest per plot" :
