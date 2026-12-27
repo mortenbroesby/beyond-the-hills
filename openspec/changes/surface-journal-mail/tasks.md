@@ -11,6 +11,8 @@ Passed dotnet run --project Tests -c Release and Unity 6000.3.31f1 ProofMac mail
 After the swap, repeated all player checks above and meadow-map at 390×844. Verified both role targets, opening Map, the journal attachment and the same anchors after founding.
 
 ## Illustrated journal
-- [ ] 7. Build the approved single-page frame and dynamic illustrated letters with filters and scrolling.
-- [ ] 8. Connect all five tabs to live data and preserve existing role, activity and return routes.
-- [ ] 9. Verify mixed correspondence, drag versus tap, full and empty lists and actual portrait, landscape and desktop layouts.
+- [x] 7. Build the approved single-page frame and dynamic illustrated letters with filters and scrolling.
+- [x] 8. Connect all five tabs to live data and preserve existing role, activity and return routes.
+- [x] 9. Verify mixed correspondence, drag versus tap, full and empty lists and actual portrait, landscape and desktop layouts.
+
+Unity 6000.3.31f1 ProofMac mail passed in 390×844, 844×390 and 1280×720 windows with two and five senders, a viewport hit check, swipe rejection, scrolling where needed, targeted taps and all five tabs. Inspected both book heights, the side tabs, filters and the dock at rest, drag and release. Portrait actions, dock, lantern, cart-day, solo-trails, long-cast and energy passed. Kept the filters beside Back for direct access. Physical touch and WebGL remain unverified.

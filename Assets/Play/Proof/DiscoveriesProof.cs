@@ -127,7 +127,7 @@ namespace Hills
                     Shot("Trails");
                     break;
                 case 4:
-                    GuestAction("Explore rumours");
+                    GuestAction("River lamp"); GuestAction("Explore rumours");
                     for(int i=0;i<town.LeadCount && CurrentClue.Kind!=Secret.Ruins;i++) GuestAction("›");
                     if(CurrentClue.Kind!=Secret.Ruins) throw new Exception("Find arch");
                     Shot("BrokenArch");
@@ -167,7 +167,7 @@ namespace Hills
                     StartValley(saved);
                     CheckDock();
                     GuestAction("Journal");
-                    GuestAction("Explore rumours");
+                    GuestAction("River lamp"); GuestAction("Explore rumours");
                     for(int i=0;i<town.LeadCount && CurrentClue.Kind!=Secret.Cabin;i++) GuestAction("›");
                     GuestAction(town.Known(CurrentClue.X,CurrentClue.Z) ? "Walk there" : "Follow the rumour");
                     for(int i=0;i<2400 && town.HasTarget;i++) Advance(.05f);
@@ -175,7 +175,7 @@ namespace Hills
                     break;
                 case 11:
                     GuestAction("Journal");
-                    GuestAction("Explore rumours");
+                    GuestAction("River lamp"); GuestAction("Explore rumours");
                     for(int i=0;i<town.LeadCount && CurrentClue.Kind!=Secret.Cabin;i++) GuestAction("›");
                     GuestAction("Enter cabin");
                     if(panel!=Panel.Room || visit.Ruin!=town) throw new Exception("Visit the hunter");
