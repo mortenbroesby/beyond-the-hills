@@ -1833,9 +1833,10 @@ namespace Hills
                     if(!town.Reeling || town.ReelAttempt!=1 || town.Reel()) throw new Exception("Duplicate pull after restore");
                     GuestAction("Take over");
                     if(town.HelpingVillage || !town.GuidingHero || town.ReelTicks!=0) throw new Exception("Yield to player");
-                    StartValley(null,Town.NewVillage(9,Difficulty.Normal,appointMayor:true));
+                    // In this layout Runa can help the timber crew between fishing trips.
+                    StartValley(null,Town.NewVillage(0,Difficulty.Normal,appointMayor:true));
                     ExecuteMap(MapCommand.Role,0);
-                    Advance(51);
+                    for(int i=0;i<240 && town.Workers[town.Player].Task!=Work.Chop;i++) Advance(.5f);
                     if(!town.HelpingVillage || town.Workers[town.Player].Task!=Work.Chop || !Save())
                         throw new Exception($"Missing timber work {town.Workers[town.Player].Task}");
                     break;
@@ -1849,7 +1850,7 @@ namespace Hills
                     Shot("Timber");
                     break;
                 case 9:
-                    Advance(1);
+                    for(int i=0;i<160 && town.Workers[town.Player].Cargo==Good.None;i++) Advance(.05f);
                     if(town.Workers[town.Player].Cargo!=Good.Log || !Save()) throw new Exception("Save loaded log");
                     break;
                 case 10:
@@ -3878,6 +3879,23 @@ namespace Hills
                     if(page!=1) throw new Exception("Yesterday report");
                     toast="";
                     Shot(step==16 ? "SupperRouted" : "SupperLate");
+                    break;
+                case 17:
+                    StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,true));
+                    Centre();
+                    zoom=world.Size=Mathf.Max(11,10/Aspect);
+                    Shot("MayorStart");
+                    break;
+                case 18:
+                    int existing=town.Sites.Count;
+                    for(int i=0;i<60;i++) Advance(12);
+                    int directions=0;
+                    for(int i=existing;i<town.Sites.Count;i++) directions|=1<<town.Sites[i].Facing;
+                    if((directions&(directions-1))==0 || !Save()) throw new Exception("Mayor needs varied entrances");
+                    StartValley(saved);
+                    Centre();
+                    zoom=world.Size=Mathf.Max(11,10/Aspect);
+                    Shot("MayorStreets");
                     break;
             }
             return ProofAction.Hold;

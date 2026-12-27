@@ -102,7 +102,7 @@ namespace Hills
             t.SpaceWorkers(true);
             // The smaller turf plan can fit the former side gardens. Keep this
             // bridge exercise full by retaining firs in the unused strips.
-            foreach(var (x,z) in new[]{(-6,-1),(-5,-1),(-4,-1),(-6,-9),(-6,-4),(-4,-4),(-2,-7),(-2,-5),(3,-1),(-2,-1),(-6,9),(2,9)})
+            foreach(var (x,z) in new[]{(-6,-1),(-5,-1),(-4,-1),(-6,-9),(-6,-4),(-4,-4),(-2,-7),(-2,-5),(3,-1),(-2,-1),(-6,9),(2,9),(-6,2)})
                 if(!t.InSquare(x,z) && !t.Sites.Exists(site=>Yard(site.X,site.Z,site.Kind).Overlaps(StepArea(x,z))))
                     t.Trees.Add(Fir(x,z,true));
             t.SetStock(Good.Plank,12);

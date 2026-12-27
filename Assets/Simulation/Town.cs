@@ -568,6 +568,9 @@ namespace Hills
             {
                 if(FoundedVillage && GuidingHero && (steerX!=0 || steerZ!=0)) ResumeRuna();
                 if(Cave.Active) StepCave(caveX,caveZ);
+                // Record visibility before dawn wakes sleepers. Their first visible
+                // foot position must clear walls before they count as stationary.
+                foreach(var w in Workers) w.SetPreviousFoot(w.FootX,w.FootZ,w.Task!=Work.Sleeping);
                 DailyLife();
                 AdvancePickup();
                 GrowPlots();
@@ -582,7 +585,6 @@ namespace Hills
                 }
                 foreach (Worker w in Workers)
                 {
-                    w.SetPreviousFoot(w.FootX, w.FootZ, w.Task != Work.Sleeping);
                     float x = w.X, z = w.Z;
                     Step(w,steerX,steerZ,ref changes);
                     w.DeltaX = w.X - x;

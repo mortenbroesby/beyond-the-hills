@@ -88,7 +88,7 @@ namespace Hills
                         if(capacity>BedGoal || FullSuppers(capacity,false)==0 ||
                             RebuildAfter[(int)home]>VillageTime || !planner.Propose(home,"").Ready) continue;
                         var lot=planner.FindYard(home,Definition.Spacing+1,Sites,ClearForSteward,
-                            HeatingTrial && Beds>=8 ? Sheltered : null);
+                            HeatingTrial && Beds>=8 ? Sheltered : null,NeighbourhoodCost);
                         if(lot.HasValue) return (home,-1,lot.Value.X,lot.Value.Z,true,$"Room for neighbours · {home}");
                     }
                     choice=planner.Propose(Kind.Cottage,"Room for neighbours");
@@ -114,25 +114,72 @@ namespace Hills
             int spacing = choice.Project==Kind.Sawmill && Mode!=Difficulty.Easy ? Town.Parcel : Definition.Spacing+1;
             bool winterHomes=choice.Project==Kind.Cottage && HeatingTrial && Beds>=8;
             var yard = planner.FindYard(choice.Project, spacing, Sites, ClearForSteward,
-                winterHomes ? Sheltered : null);
+                winterHomes ? Sheltered : null,NeighbourhoodCost);
             noYard=!yard.HasValue;
             if (noYard)
                 return (choice.Project,-1,0,0,false,$"No clear yard for a {choice.Project}. Choose a site manually.");
             return (choice.Project,-1,yard.Value.X,yard.Value.Z,true,$"{choice.Detail} · {choice.Project}");
         }
 
-        // The wider mill setback makes the entrance matter. Turn the mill
-        // towards the hall to shorten the plank delivery route.
-        int StewardFacing(Kind kind,int x,int z)
+        // Prefer related buildings within a few steps. Use the actual neighbourhood
+        // (including player-built sites), so moving a workshop can start a new row.
+        internal int NeighbourhoodCost(Kind kind,int x,int z)
         {
-            if(kind!=Kind.Sawmill) return 0;
-            int dx=x-HallX, dz=z-HallZ;
-            return Math.Abs(dx)>Math.Abs(dz) ? (dx>0 ? 1 : 3) : (dz>0 ? 2 : 0);
+            bool home=Site.CapacityOf(kind)>0;
+            int near=16, noise=0;
+            if(SquareOpen && kind is Kind.School or Kind.Tavern)
+                near=Math.Min(near,Math.Abs(SquareX-x)+Math.Abs(SquareZ-z));
+            foreach(var site in Sites)
+            {
+                int dx=Math.Abs(site.X-x), dz=Math.Abs(site.Z-z);
+                if(home && site.Kind is Kind.Quarry or Kind.Sawmill ||
+                    site.IsHome && kind is Kind.Quarry or Kind.Sawmill)
+                    noise=Math.Max(noise,Math.Max(0,8-Math.Max(dx,dz)));
+                bool neighbour=kind switch
+                {
+                    Kind.Sawmill => site.Kind==Kind.Woodcutter,
+                    Kind.Windmill => site.Kind==Kind.Farm,
+                    Kind.Bakery => site.Kind==Kind.Windmill,
+                    _ => home && site.IsHome
+                };
+                if(neighbour) near=Math.Min(near,dx+dz+(dx==0 || dz==0 ? 0 : 2));
+            }
+            // Prefer a frontage on a lane the player already laid.
+            for(int f=0;f<4;f++)
+            {
+                int gx=GateX(x,f,kind), gz=GateZ(z,f,kind);
+                if(Road(gx,gz) || Road(GateX(gx,f),GateZ(gz,f))) return Math.Max(0,near+noise-12);
+            }
+            return near+noise;
         }
 
-        bool ClearForSteward(Kind kind,int x,int z)
+        // A street at the door beats an inward-facing gate. Otherwise shorten the
+        // approach to the hall, with the layout seed breaking symmetric choices.
+        internal int StewardFacing(Kind kind,int x,int z)
         {
-            int facing=StewardFacing(kind,x,z);
+            int best=-1, bestScore=int.MaxValue;
+            uint tie=0;
+            for(int facing=0;facing<4;facing++)
+            {
+                int gx=GateX(x,facing,kind), gz=GateZ(z,facing,kind);
+                int dx=Math.Abs(gx-HomeX), dz=Math.Abs(gz-HomeZ);
+                int score=2*Math.Max(dx,dz)+Math.Min(dx,dz);
+                if(Road(gx,gz)) score-=20;
+                else if(Road(GateX(gx,facing),GateZ(gz,facing))) score-=10;
+                if(score>bestScore) continue;
+                uint rank=SettlementOrder.Preference(LayoutSeed,PlanningRound,Cell(x,z)*4+facing);
+                if(score==bestScore && rank>=tie || !ClearForSteward(kind,x,z,facing)) continue;
+                best=facing;
+                bestScore=score;
+                tie=rank;
+            }
+            return best;
+        }
+
+        bool ClearForSteward(Kind kind,int x,int z) => StewardFacing(kind,x,z)>=0;
+
+        bool ClearForSteward(Kind kind,int x,int z,int facing)
+        {
             var yard=Yard(x,z,kind,facing);
             if(HasTarget && yard.Contains(TargetGX,TargetGZ) || !CanPlace(kind,x,z,facing)) return false;
             if(!FoundedVillage) return true;
@@ -287,7 +334,8 @@ namespace Hills
         }
 
         public (int X, int Z)? FindYard(Kind kind, int spacing, IReadOnlyList<Site> sites,
-            Func<Kind,int,int,bool> clear, Func<int,int,bool> sheltered=null)
+            Func<Kind,int,int,bool> clear, Func<int,int,bool> sheltered=null,
+            Func<Kind,int,int,int> neighbourhood=null)
         {
             // Prefer shorter supply trips for the bread chain. A bakery gives up
             // its last gap only when it saves at least four steps from the hall.
@@ -300,7 +348,7 @@ namespace Hills
                 Kind.Bakery => Town.Parcel+1,
                 _ => spacing
             };
-            int bestCost=int.MaxValue;
+            int bestCost=int.MaxValue, bestArea=int.MaxValue;
             uint tie=0;
             for(int ring=Town.Parcel; ring<34 && ring<=bestCost; ring++)
                 for(int dz=-ring; dz<=ring; dz++)
@@ -324,10 +372,15 @@ namespace Hills
                         if(sheltered!=null && (shortfall>2 || !sheltered(x,z))) cost+=5;
                         if(cost>bestCost) continue;
                         uint rank=Preference((dx+34+(dz+34)*69)*8+(int)kind);
-                        if(cost==bestCost && rank>=tie) continue;
+                        int area=neighbourhood?.Invoke(kind,x,z) ?? 0;
+                        // Allow up to three extra steps for a better neighbourhood,
+                        // less than the winter shelter penalty. Keep the ring bound valid.
+                        cost+=Math.Min(3,Math.Max(0,area-5)/3);
+                        if(cost>bestCost || cost==bestCost && (area>bestArea || area==bestArea && rank>=tie)) continue;
                         if(!clear(kind,x,z)) continue;
                         best=(x,z);
                         bestCost=cost;
+                        bestArea=area;
                         tie=rank;
                     }
             return best;
