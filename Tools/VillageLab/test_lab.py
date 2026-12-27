@@ -15,7 +15,7 @@ class Experiments(unittest.TestCase):
         cls.report = lab.simulate(cls.scenario)
 
     def test_public_starts(self):
-        for name, count, activity in [("village", 2, "busy"), ("runa", 0, "walk")]:
+        for name, count, activity in [("village", 6, "busy"), ("runa", 0, "walk")]:
             case = dict(self.scenario, opening=name, mayor=count > 0, orders=[], seeds=[9], activity=activity)
             report = lab.simulate(case)
             row = report["runs"][0]["days"][0]

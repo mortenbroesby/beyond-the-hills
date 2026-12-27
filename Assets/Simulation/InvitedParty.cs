@@ -8,6 +8,33 @@ namespace Hills
         public bool FoundedVillage => !SoloJourney && PartyArrived;
         public bool SettlersComing => SoloJourney && InvitationSent;
 
+        // A settled meadow has a history. Runa's own invitation still brings just the cart party.
+        public static Town InhabitedVillage(int seed,Difficulty mode,bool appointMayor=false)
+        {
+            var t=NewVillage(seed,mode);
+            t.FinishedSite(Kind.Cottage,6,-1);
+            t.FinishedSite(Kind.FamilyCottage,-6,-6);
+            t.SetStock(Good.Plank,PartyPlanks);
+            if(!t.BuildSquare(3,1) || !t.SetBedGoal(32)) throw new InvalidOperationException("Village square needs an open yard");
+            while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
+            t.SpaceWorkers(true);
+            t.SetStock(Good.Bread,t.Villagers*2);
+            // A small kitchen garden south of the turf cottage, ready to harvest by hand.
+            for(int gx=6;gx<12;gx++)
+            for(int gz=6;gz<9;gz++)
+            {
+                if(t.SpotIssue(gx,gz,PlotKind.Hoe)!=null) continue;
+                var crop=gz==6 ? Crop.Turnip : gz==7 ? Crop.Carrot : Crop.Potato;
+                int duration=crop.Seconds()*20;
+                int age=duration*(9-gz)/3;
+                t.Plots.Add(new Plot { GX=gx,GZ=gz,Kind=PlotKind.Plant,Crop=crop,
+                    Age=age,Growth=age/(float)duration,Ripe=age==duration });
+            }
+            t.OpenDay();
+            if(appointMayor) t.Appoint(0);
+            return t;
+        }
+
         public static Town NewVillage(int seed,Difficulty mode,bool appointMayor=false)
         {
             var t=NewJourney(seed,mode);

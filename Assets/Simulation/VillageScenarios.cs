@@ -9,13 +9,13 @@ namespace Hills
             var t=NewVillage(9,Difficulty.Normal);
             t.SetStock(Good.Plank,12);
             t.SetStock(Good.Bread,8);
-            t.TrialWorkshop(Kind.Woodcutter,-5,6);
-            t.TrialWorkshop(Kind.Sawmill,0,-6);
+            t.FinishedSite(Kind.Woodcutter,-5,6);
+            t.FinishedSite(Kind.Sawmill,0,-6);
             t.JoinVillage(t.NextNeighbour());
             t.JoinVillage(t.NextNeighbour());
-            t.TrialWorkshop(Kind.Cottage,6,-1);
-            t.TrialWorkshop(Kind.FamilyCottage,-6,-6);
-            var farm=t.TrialWorkshop(Kind.Farm,5,6);
+            t.FinishedSite(Kind.Cottage,6,-1);
+            t.FinishedSite(Kind.FamilyCottage,-6,-6);
+            var farm=t.FinishedSite(Kind.Farm,5,6);
             if(!t.BuildSquare(3,1) || !t.SetBedGoal(32)) throw new InvalidOperationException("Missing village square");
             t.FillHomes();
             t.PrepareHarvest(0,5);
@@ -36,17 +36,17 @@ namespace Hills
                 t.StudyProgress[(int)topic]=t.StudyCost(topic);
             t.SetStock(Good.Plank,33);
             if(!t.BuildSquare(3,1)) throw new InvalidOperationException("Missing district square");
-            t.TrialWorkshop(Kind.Carpenter,0,-5);
-            t.TrialWorkshop(Kind.Woodcutter,-5,-5);
-            t.TrialWorkshop(Kind.Sawmill,-10,-5);
-            t.TrialWorkshop(Kind.Farm,-10,5);
-            t.TrialWorkshop(Kind.Farm,-5,5);
-            t.TrialWorkshop(Kind.Windmill,0,5);
-            t.TrialWorkshop(Kind.Bakery,5,5);
-            t.TrialWorkshop(Kind.Quarry,-15,5);
+            t.FinishedSite(Kind.Carpenter,0,-5);
+            t.FinishedSite(Kind.Woodcutter,-5,-5);
+            t.FinishedSite(Kind.Sawmill,-10,-5);
+            t.FinishedSite(Kind.Farm,-10,5);
+            t.FinishedSite(Kind.Farm,-5,5);
+            t.FinishedSite(Kind.Windmill,0,5);
+            t.FinishedSite(Kind.Bakery,5,5);
+            t.FinishedSite(Kind.Quarry,-15,5);
             foreach(var (x,z) in new[]{(-20,-5),(-10,0),(-15,0),(-20,0),(0,-10),(-5,-10),(-10,-15),
                 (-10,-10),(-20,-10),(0,10),(5,10),(-20,10),(0,-15),(-5,-15),(-20,5),(-15,-15)})
-                t.TrialWorkshop(Kind.Cottage,x,z);
+                t.FinishedSite(Kind.Cottage,x,z);
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
             foreach(var w in t.Workers)
             {
@@ -78,8 +78,8 @@ namespace Hills
             t.SetStock(Good.Plank,37);
             if(!t.BuildSquare(3,1)) throw new InvalidOperationException("Missing district square");
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-14 && Parent(p.GX)<=0 && Parent(p.GZ)>=-11 && Parent(p.GZ)<=0);
-            t.TrialWorkshop(Kind.Sawmill,-10,-5);
-            t.TrialWorkshop(Kind.FamilyCottage,-5,0);
+            t.FinishedSite(Kind.Sawmill,-10,-5);
+            t.FinishedSite(Kind.FamilyCottage,-5,0);
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
             t.SetStock(Good.Bread,12);
             t.SetStock(Good.Log,12);
@@ -111,7 +111,7 @@ namespace Hills
         // The scenarios open mid-season, with work in each stage of the cycle.
         void PrepareHarvest(int hutX,int hutZ)
         {
-            var hut=TrialWorkshop(Kind.Forager,hutX,hutZ);
+            var hut=FinishedSite(Kind.Forager,hutX,hutZ);
             foreach(var farm in Sites)
             {
                 if(farm.Kind!=Kind.Farm) continue;
