@@ -919,7 +919,7 @@ namespace Hills
                     SeedStudy(Study.Sawing);
                     town.SetStock(Good.Plank,8);
                     town.SetStock(Good.Stone,3);
-                    if(!town.Place(Kind.Warehouse,4,0)) throw new Exception("Room warehouse site");
+                    if(!town.Place(Kind.Warehouse,4,4)) throw new Exception("Room warehouse site");
                     Advance(120);
                     foreach(var door in new[]{town.Sites[0],town.Sites[3]})
                     {

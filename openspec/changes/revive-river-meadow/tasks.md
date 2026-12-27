@@ -21,7 +21,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [x] 12. Celebrate village growth with decorations, food, dance and a choice of trade, farming, craft or exploration.
 
 ### Combined acceptance
-- [ ] Compare both starting paths over one hour at 1×, with both difficulties and planner choices. Verify packaged mouse, portrait and landscape, recovery and remote integration. Record owner review separately.
+- [x] Compare both starting paths over one hour at 1×, with both difficulties and planner choices. Verify packaged mouse, portrait and landscape, recovery and remote integration. Record owner review separately.
 
 ### 1.1 evidence · 27 December 2026
 - Based on main 13ad755b. The scenario failed against the two-person opening. The initial square also skipped the planner's housing target. With the target restored, seven Normal seeds ran eight days under Marta, served every diner and reached 12–13 residents with valid checkpoints.
@@ -192,4 +192,9 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - Acceptance still to record after integration. The broad historical proof stopped at case 436 during earlier work on the chests. Targeted coverage for both kinds of chest passed.
 
 ### Combined replay
-- [ ] Align the guide with the playable routes, check its title entry and replay the warehouse and hall storage segment.
+- [x] Align the guide with the playable routes, check its title entry and replay the warehouse and hall storage segment.
+
+### Combined replay · 27 December 2026
+- [First gathering](https://github.com/mortenbroesby/beyond-the-hills/pull/345) merged at 580fe47f with green simulation, coverage and replay. Verified the remote main tree matched. All twelve gameplay entries above are now integrated.
+- Decisions 16 and 27. In the Easy seed 0 settlement the warehouse placement query returns false at (4,0) and true at (4,4). The isolated ProofMac warehouse-chests run now passes frames 427–436 at 390×844, 844×390 and 1280×720, including hall and warehouse lids and shared access. The rest of the unrelated historical sequence after 436 was not replayed.
+- ProofMac recovery passed at the same three sizes. Checked Builds/Hour-{width}-recovery/Roadmap and Today from the retained title screen. Contents, chapter navigation, return to title, same-build restore and foreign-build rejection passed. Technical checks here cover a packaged Mac player using simulated touch sizes and desktop input. Owner experience review, physical devices and web remain separate. Keep the change active for owner feedback.
