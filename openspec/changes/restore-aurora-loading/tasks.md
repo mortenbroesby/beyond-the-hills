@@ -1,0 +1,3 @@
+- [ ] 1. Reproduce duplicate navigation with delayed data.
+- [ ] 2. Restore animated loading and remove browser navigation and queued choices.
+- [ ] 3. Check responsive and reduced motion layouts, audio, retry, new and returning play.
