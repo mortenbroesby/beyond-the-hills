@@ -25,3 +25,7 @@ Reuse the stock rack and show reserved baskets until the porter arrives. Keep th
 ## Exterior scale
 
 Use 80% uniform scale on the shared hut root. This keeps preview, construction, pickup baskets and roof in register at each bearing. Independent bushes and villagers retain world scale.
+
+## Marking bushes
+
+Reuse the farm brush, range shader and door-distance rule. Keep the existing nearby automatic search for three starters separately from player orders. A confirmed tile reserves a pending patch until the named forager walks there and plants. Use the existing regrowth and delivery path. Orders require reachable, clear, known ground and an active hut. Validate the entire selection again at confirmation. Keep plans on suspension and same-build recovery. Roads and clearing that displace existing bushes also displace plans. No seed cost or instant food. The circle and existing land claims bound plantings, independently of the three-basket counter.

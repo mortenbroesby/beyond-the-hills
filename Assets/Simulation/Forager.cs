@@ -8,6 +8,7 @@ namespace Hills
     {
         public const int Ripen=2400;
         public int X,Z,Age;
+        public bool Painted,Pending;
         public bool Ripe => Age>=Ripen;
     }
 
@@ -168,6 +169,35 @@ namespace Hills
             return false;
         }
 
+        public string BushIssue(int index,CropSquare[] plan)
+        {
+            if(index<=0 || index>=Sites.Count) return "Choose a hut";
+            var hut=Sites[index];
+            if(hut.Kind!=Kind.Forager || !hut.Complete || hut.Suspended) return "Choose an active hut";
+            return CheckField(hut,plan,false);
+        }
+
+        public bool MarkBushes(int index,params CropSquare[] plan)
+        {
+            if(BushIssue(index,plan)!=null) return false;
+            foreach(var cell in plan)
+                Sites[index].Patches.Add(new BerryPatch { X=cell.X,Z=cell.Z,Painted=true,Pending=true });
+            return true;
+        }
+
+        static bool NearHut(Site hut,int x,int z)
+        {
+            int dx=x-hut.X,dz=z-hut.Z;
+            return dx*dx+dz*dz<=16;
+        }
+
+        static int Starters(Site hut)
+        {
+            int count=0;
+            foreach(var p in hut.Patches) if(!p.Painted) count++;
+            return count;
+        }
+
         void GrowBerries()
         {
             foreach(var hut in Sites)
@@ -178,7 +208,7 @@ namespace Hills
                     var p=hut.Patches[i];
                     // Cultivated land and deliberate construction take precedence.
                     if(!BerryGround(p.X,p.Z)) hut.Patches.RemoveAt(i);
-                    else if(!p.Ripe) p.Age++;
+                    else if(!p.Pending && !p.Ripe) p.Age++;
                 }
             }
         }
@@ -213,7 +243,9 @@ namespace Hills
                     ToPatch(w,hut.GateX,hut.GateZ,"Bringing fruit to hut");
                     return;
                 }
-                if(hut.Patches.Count<PatchLimit && BerryGround(x,z) && !HasBush(x,z) && !Claimed(x,z))
+                if(patch!=null && patch.Pending && BerryGround(x,z) && !Claimed(x,z))
+                    patch.Pending=false;
+                else if(patch==null && NearHut(hut,x,z) && Starters(hut)<PatchLimit && BerryGround(x,z) && !HasBush(x,z) && !Claimed(x,z))
                     hut.Patches.Add(new BerryPatch { X=x,Z=z });
                 ToPatch(w,hut.GateX,hut.GateZ,"Returning to hut");
                 return;
@@ -228,21 +260,30 @@ namespace Hills
             }
             if(DayTick>=NightTick) { w.GoHome(); return; }
             w.Timer=40;
-            if(Berries>=Villagers || WaitingBaskets(hut)>=PatchLimit) { w.Status="Berry baskets full"; return; }
-            foreach(var p in hut.Patches)
-                if(p.Ripe && TravelTime(x,z,p.X,p.Z)>=0)
+            bool full=Berries>=Villagers || WaitingBaskets(hut)>=PatchLimit;
+            // Keep harvesting during large planting orders, and plant while awaiting pickup.
+            if(!full)
+                foreach(var p in hut.Patches)
+                    if(p.Ripe && TravelTime(x,z,p.X,p.Z)>=0)
+                    {
+                        ToPatch(w,p.X,p.Z,"Picking berries");
+                        return;
+                    }
+            foreach(var order in hut.Patches)
+                if(order.Pending && !Claimed(order.X,order.Z) && TravelTime(x,z,order.X,order.Z)>=0)
                 {
-                    ToPatch(w,p.X,p.Z,"Picking berries");
+                    ToPatch(w,order.X,order.Z,"Planting berries");
                     return;
                 }
-            if(hut.Patches.Count<PatchLimit)
+            if(full) { w.Status="Berry baskets full"; return; }
+            if(Starters(hut)<PatchLimit)
             {
                 // A coprime stride scatters bushes instead of lining them up in rows.
                 for(int n=0;n<81;n++)
                 {
                     int k=(n*31+Math.Abs(hut.X*13+hut.Z*7))%81;
                     int dx=k%9-4,dz=k/9-4,px=hut.X+dx,pz=hut.Z+dz;
-                    if(dx*dx+dz*dz>16 || !BerryGround(px,pz) || HasBush(px,pz) ||
+                    if(!NearHut(hut,px,pz) || !BerryGround(px,pz) || HasBush(px,pz) ||
                         Claimed(px,pz) || TravelTime(x,z,px,pz)<0) continue;
                     ToPatch(w,px,pz,"Planting berries");
                     return;
@@ -259,7 +300,7 @@ namespace Hills
             var used=new HashSet<(int,int)>();
             foreach(var hut in Sites)
             {
-                if(hut.Baskets<0 || (hut.Kind==Kind.Forager && WaitingBaskets(hut)>PatchLimit) || hut.Patches==null || hut.Patches.Count>PatchLimit || hut.HutFace< -1) return false;
+                if(hut.Baskets<0 || (hut.Kind==Kind.Forager && WaitingBaskets(hut)>PatchLimit) || hut.Patches==null || hut.HutFace< -1) return false;
                 if(hut.HarvestFace< -1) return false;
                 if(hut.HarvestFace>=0)
                 {
@@ -276,11 +317,13 @@ namespace Hills
                     if(hut.Baskets!=0 || hut.Patches.Count!=0) return false;
                     continue;
                 }
+                int starters=0;
                 foreach(var p in hut.Patches)
                 {
                     if(p==null || !Known(p.X,p.Z) || p.Age<0 || p.Age>BerryPatch.Ripen || !used.Add((p.X,p.Z))) return false;
-                    int dx=p.X-hut.X,dz=p.Z-hut.Z;
-                    if(dx*dx+dz*dz>16 || InParcel(p.X,p.Z,hut.X,hut.Z)) return false;
+                    if(!Inside(p.X,p.Z) || !WithinFarm(hut,p.X,p.Z) || InParcel(p.X,p.Z,hut.X,hut.Z)) return false;
+                    if(!p.Painted && (++starters>PatchLimit || !NearHut(hut,p.X,p.Z))) return false;
+                    if(p.Pending && (!p.Painted || p.Age!=0)) return false;
                 }
             }
             foreach(var w in Workers)
@@ -295,8 +338,7 @@ namespace Hills
                     w.Cargo!=Good.None || w.Timer<1 || w.Timer>40 || !Known(w.PickupX,w.PickupZ)) return false;
                 var s=Sites[w.SiteIndex];
                 if(w.Basket && (w.PickupX!=s.GateX || w.PickupZ!=s.GateZ)) return false;
-                int x=w.PickupX-s.X,z=w.PickupZ-s.Z;
-                if(x*x+z*z>16) return false;
+                if(!WithinFarm(s,w.PickupX,w.PickupZ)) return false;
             }
             return true;
         }

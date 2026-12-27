@@ -102,7 +102,7 @@ namespace Hills
                 if(!Known(i,j)) return "Explore the ground first";
                 if(Occupied(StepArea(i,j),restore ? farm : null) || (!restore && Claimed(i,j))) return "Choose clear ground away from roads";
                 foreach(var s in Sites) if(InGrove(s,i,j)) return "Keep groves clear";
-                if(TravelTime(farm.GateX,farm.GateZ,i,j)<0) return "No path from farm";
+                if(TravelTime(farm.GateX,farm.GateZ,i,j)<0) return farm.Kind==Kind.Forager ? "No path from hut" : "No path from farm";
             }
             return null;
         }
