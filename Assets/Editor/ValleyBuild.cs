@@ -116,11 +116,7 @@ public static class ValleyBuild
         string html=Path.Combine(path,"index.html");
         string template=File.ReadAllText(html);
         if(!template.Contains("/*VALLEY_ART*/")) throw new Exception("Missing web art manifest");
-        // The small guide can be read while the runtime downloads. Share the
-        // manuscript and its chapter boundaries with the in-game reader.
-        string guide=System.Net.WebUtility.HtmlEncode(File.ReadAllText("Assets/Resources/Roadmap.txt"));
-        File.WriteAllText(html,template.Replace("/*VALLEY_ART*/",string.Join(",",urls))
-            .Replace("<!--VALLEY_GUIDE-->",guide));
+        File.WriteAllText(html,template.Replace("/*VALLEY_ART*/",string.Join(",",urls)));
         // Use the sleeping troll from the bottom right command slot.
         var atlas = new Texture2D(2, 2);
         if (!atlas.LoadImage(File.ReadAllBytes("Assets/Resources/Toolbar.png"))) throw new Exception("Toolbar missing");

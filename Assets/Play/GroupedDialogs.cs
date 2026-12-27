@@ -46,7 +46,7 @@ namespace Hills
             {
                 case Panel.Scenarios: Open(Panel.Settings); break;
                 case Panel.Settings: ResumeSettingsOrigin(); break;
-                case Panel.StartOver: pendingOpening=null; Open(confirmationOrigin); break;
+                case Panel.StartOver: Open(confirmationOrigin); break;
                 case Panel.Quit: Open(confirmationOrigin); break;
                 case Panel.Remove: Map(); break;
             }
@@ -336,8 +336,6 @@ namespace Hills
             bool blocked=removal && (site==0 || building.HasBelongings || building.Motor);
             string message=panel==Panel.StartOver && town?.StressTest==true ?
                 "Replace only the test save with a fresh village of 32 residents?" :
-                panel==Panel.StartOver && pendingOpening is { } choice ?
-                $"Replace your saved settlement?\n{(choice.village ? "Village" : "Runa")} · {choice.mode}" :
                 panel==Panel.StartOver ? "Replace your saved settlement with a new valley?" :
                 !removal ? "Leave Beyond the Hills?" :
                 site==0 ? "The village hall is protected." :
@@ -364,7 +362,7 @@ namespace Hills
             {
                 if(panel==Panel.Quit) Application.Quit();
                 else if(panel==Panel.StartOver && town?.StressTest==true) LoadCrowd(true);
-                else if(panel==Panel.StartOver) StartChosenValley();
+                else if(panel==Panel.StartOver) Open(Panel.Journey);
                 else if(site>=0 && site<town.Sites.Count && town.Sites[site]==building && !building.Motor && !building.HasBelongings)
                 {
                     if(!building.Complete) town.Cancel(site);

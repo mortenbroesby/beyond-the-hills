@@ -918,9 +918,9 @@ For a guided trip, choose **Actions → Tools → View and help → Tutorials �
 
 ### Settings and saves
 
-On the web, choose **Play** on the lantern screen while the game downloads. Pick Easy or Normal and start with a village or as Runa. **Change choice** lets you go back before loading finishes. If you have a saved settlement, the game asks before replacing it. Cancel to reach **Continue**. Leave the opening untouched to go straight to the usual main menu.
+On the web, the aurora and lantern lights move while the game loads. The progress bar follows the download. The daylight menu appears as soon as the game is ready. Choose **Play**, pick Easy or Normal and start with a village or as Runa. If a settlement is saved, choose **Continue** or confirm **New valley** to open setup.
 
-**About & roadmap** opens the guide immediately. Use the chapter list to browse while loading continues. **Settings** opens the game’s settings when the download finishes. Detailed artwork arrives separately. A smaller version stays visible if an image takes longer to arrive.
+The guide and settings are available in the game. Detailed artwork arrives separately. A smaller version stays visible if an image takes longer to arrive.
 
 If a download fails while you switch apps, return to the game and reconnect. The loading screen can retry once automatically. Tap **Try again** if the interruption continues. After 45 seconds without progress you can also keep waiting. Retrying reloads the page without clearing browser storage. A newer build still starts fresh.
 
@@ -1096,7 +1096,7 @@ The former Godot game is preserved on [archive/godot-main](https://github.com/mo
 
 ### Browser verification
 
-Serve the numbered Web export on loopback port 8819. With the same Chrome and Playwright Core setup as the Web replay, run `node Tools/opening-web.cjs`. It holds back game data, enters a village through the opening, reloads and requests a different start. Check the resulting save confirmation in `Builds/OpeningEvidence`. Run `node Tools/recover-web.cjs` to exercise interrupted and stalled loads against the source template.
+Serve the numbered Web export on loopback port 8819. With the same Chrome and Playwright Core setup as the Web replay, run `node Tools/opening-web.cjs`. It holds back game data to check the animated opening, enters a village from the ready menu, reloads and requests a different start. Check the resulting save confirmation in `Builds/OpeningEvidence`. Run `node Tools/recover-web.cjs` to exercise interrupted and stalled loads against the source template.
 
 The Web player loads Runa’s full colour and relief maps through Unity Addressables on first world entry. The `Resident detail` group packs both together. The `.residentmap` files in `Assets/ResidentMaps` point by filename to PNG originals in `Assets/Resources`. Edit the originals once. The importer keeps their original compressed bytes for linear decoding. All three views share the same shader textures. If the bundle fails the small Web copies stay in use. Native builds still import the originals.
 

@@ -1,0 +1,10 @@
+- [x] 1. Reproduce duplicate navigation with delayed data.
+- [x] 2. Restore animated loading and remove browser navigation and queued choices.
+- [x] 3. Check responsive and reduced motion layouts, audio, retry, new and returning play.
+
+## Verification
+
+- Before implementation `node Tools/recover-web.cjs` detected four navigation panels when none were expected. It now passes delayed progress, active aurora, reduced motion, retry and handoff. `python3 Tools/test-web-assets.py --browser` passed both Chrome autoplay policies, cache and export checks.
+- Built local Unity Web 806 and packaged with `Tools/package-web.sh`. Estimated startup 51,305,082 of 55,000,000 bytes. Chrome touch emulation with `node Tools/opening-web.cjs` passed delayed data, title music into the ready menu, Easy village entry, deferred artwork, save protection, cancel, Continue and confirmed replacement as Runa.
+- Checked opening.png at 390×844, wide.png at 844×390 and desktop.png at 1280×720. The panel sits below the bridge or at the lower left in short landscape, clear of the traveller. Play and Continue appear only on the daylight menu. The Runa capture retains the lower-left joystick. Also inspected the template at 320×568 and 568×320.
+- `node Tools/title-music.cjs` passed blocked audio, unlock, mute across reload, re-enable and distinct gameplay starts (Across the Footbridge then Snowmelt). Physical Safari and native players were not tested.
