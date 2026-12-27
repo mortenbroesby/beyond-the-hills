@@ -10,8 +10,10 @@ namespace Hills
         internal static Material Cloth()
         {
             var cloth=new Material(Resources.Load<Shader>("Resident"));
+#if !UNITY_WEBGL || UNITY_EDITOR
             cloth.SetTexture("_RunaColour",Resources.Load<Texture2D>("RunaColour"));
             cloth.SetTexture("_RunaRelief",Resources.Load<Texture2D>("RunaRelief"));
+#endif
             return cloth;
         }
 
