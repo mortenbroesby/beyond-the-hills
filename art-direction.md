@@ -136,33 +136,31 @@ Compare the same village at [noon](captures/SkyClock/Noon.png), [sunset](capture
 
 Compare [both cottages at four bearings](captures/Architecture/README.md) with their rooms. The owner approved both cottage designs after milestone 2.
 
-Use the outside silhouette as a guide to usable floor space. A broad barn should give Runa more walking room than a fishing hut. The table, boat or machinery occupies three squares across and two deep. Leave a route behind it. The near walls and everything attached to them cut away together at each quarter turn. Keep public chests blue and private chests red so they remain distinct from the scenery.
+Use the outside silhouette as a guide to usable floor space. A broad barn should give Runa more walking room than a forager’s hut. The table or machinery occupies three squares across and two deep. Leave a route behind it. The near walls and everything attached to them cut away together at each quarter turn. Keep public chests blue and private chests red so they remain distinct from the scenery.
 
 | Floor | Mac player captures | Identifying details |
 | --- | --- | --- |
-| 7×7 | [Fisher hut](captures/Interiors/Fishery.png) · [Forager](captures/Interiors/Forager.png) | Clinker boat and net, herbs and mortar |
+| 7×7 | [Forager](captures/Interiors/Forager.png) | Herbs and mortar |
 | 7×9 | [Windmill](captures/Interiors/Windmill.png) | Hopper, stones and gears |
 | 9×7 | [Kiln](captures/Interiors/Kiln.png) | Brickwork and bellows |
-| 9×9 | [Turf cottage](captures/Architecture/Landscape/TurfRoom.png) · [Lost cabin](captures/Interiors/Cabin.png) · [Forester](captures/Interiors/Forester.png) | Quilt and beds, skis and map, young trees |
-| 11×7 | [Hauling post](captures/Interiors/HaulingPost.png) | Wheel, coiled rope and scales |
-| 11×9 | [Woodcutter](captures/Interiors/Woodcutter.png) · [Carpenter](captures/Interiors/Carpenter.png) | Chopping block, joiner’s vise |
+| 9×9 | [Turf cottage](captures/Architecture/Landscape/TurfRoom.png) · [Lost cabin](captures/Interiors/Cabin.png) | Quilt and beds, skis and map |
+| 11×9 | [Carpenter](captures/Interiors/Carpenter.png) | Joiner’s vise |
 | 11×9 | [Bakery](captures/Interiors/Bakery.png) · [School](captures/Interiors/School.png) · [Trading post](captures/Interiors/Post.png) | Oven and mixing bowl, chalkboard and desk, striped awning and counter |
-| 19×9 | [Sawmill](captures/Architecture/Industry/Landscape/MachineRoom.png) | Saw rollers and feed bench |
 | 15×13 | [Warehouse](captures/Architecture/Industry/Landscape/Stores.png) | Winch and six shared chests |
-| 11×9 | [Quarry](captures/Interiors/Quarry.png) · [Blacksmith](captures/Interiors/Blacksmith.png) | Stone cart, hearth and anvil |
+| 11×9 | [Blacksmith](captures/Interiors/Blacksmith.png) | Hearth and anvil |
 | 13×9 | [Family cottage](captures/Architecture/Landscape/FamilyRoom.png) | Four beds beside a central aisle |
 | 13×9 | [Farm](captures/Interiors/Farm.png) · [Tavern](captures/Interiors/Tavern.png) | Barrow and sheaf, counter and stools |
 | 11×9 | [Loft house](captures/Architecture/Portrait/Level1.png) | Three floors with their own chests and two beds each |
 | 19×9 | [Longhouse](captures/Architecture/Landscape/VerandaRoom.png) | Six beds and three veranda mats |
 | 13×11 | [Hall](captures/Interiors/Hall.png) | Survey table, village colours and two aisles of stores |
 
-Leave room on the plinth for [incoming logs](captures/Interiors/MillLog.png) beside the saw. Use the same meshes as the carriers. A high board with red trim holds inputs. A lower board with slate trim holds [finished planks](captures/Interiors/MillBoards.png). Both stay on the station when the walls cut away.
+Keep the [sawmill](captures/HybridFjord/Sawmill/Loading.png), woodcutter, hauling post, quarry, forester’s lodge and fishery outdoors. Keep delivered logs and boards visible in the yard. Inside the bakery and windmill use a high receiving board and lower collection shelf.
 
 At a [cooking stop](captures/Hearth/CookingStop.png) or shelter, keep the red and amber coals visible between the logs. Let low flames curl slowly over them and a few sparks fade inside the ring. At [night](captures/Hearth/Night.png) warm the inward faces of the stones and the nearest grass. The [motion comparison](captures/Hearth/Comparison.mp4) shows the former fire on the left and the current one on the right. Confine workshop flames to the opening.
 
 Inside a working room, leave space on the plinth for the actual worker. Use the same clothes and face as outdoors. Keep the [oven cold](captures/Interiors/IdleBakery.png) between batches. During [baking](captures/Hearth/Baker.png) the moving pin and fire share the village clock. With reduced motion, keep the worker, fire and name visible in a steady pose.
 
-The [portrait hut](captures/Interiors/HutPortrait.png) and [hall placement view](captures/Interiors/Placement.png) show the scale difference relative to Runa. The player scenario `interiors` checks all floor centres at four bearings for each room.
+The [forager’s hut](captures/Interiors/Forager.png) and [hall placement view](captures/Interiors/Placement.png) show the scale difference relative to Runa. The player scenario `interiors` checks all floor centres at four bearings for each room.
 
 ## First interaction
 

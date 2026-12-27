@@ -14,6 +14,8 @@ Unity 6000.3.31f1 ValleyBuild.Mac scenarios architecture, room-supplies and inte
 
 ## Five more workplaces
 
-- [ ] 6. Check the five outdoor sites, other doors, log custody and recovery.
-- [ ] 7. Implement outdoor selection and loading, retire superseded room controls and update guidance.
-- [ ] 8. Verify mining, simulated player layouts, remaining rooms, strict validation, coverage and simulation.
+- [x] 6. Check the five outdoor sites, other doors, log custody and recovery.
+- [x] 7. Implement outdoor selection and loading, retire superseded room controls and update guidance.
+- [x] 8. Verify mining, simulated player layouts, remaining rooms, strict validation, coverage and simulation.
+
+The original access rule failed on the woodcutter. The full simulation suite, 680 properties and five Village Lab tests passed using the commands above, including mine access, depth, refining, reserved logs and restored public capacity. Unity Mac player rack-transfers and room-supplies passed at 390×844, 844×390, 360×640 and 1440×900. Also passed rack and interiors at 390×844. Reviewed [restored rack](../../../captures/HybridFjord/Outdoor/Rack.png), [wide controls](../../../captures/HybridFjord/Outdoor/Wide.png) and [quarry](../../../captures/HybridFjord/Outdoor/Quarry.png) using development fixtures before the unrelated barn update in #285. WebGL and physical touch remain untested.

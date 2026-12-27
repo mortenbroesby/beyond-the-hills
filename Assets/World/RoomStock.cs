@@ -7,7 +7,7 @@ namespace Hills
     {
         readonly MeshFilter[] roomUnits=new MeshFilter[Site.LogCapacity];
         int shownUnits;
-        (Kind kind,int logs,int grain,int bread,int flour,Good output,int ready) lastStock;
+        (Kind kind,int grain,int bread,int flour,Good output,int ready) lastStock;
         public string RoomStock { get; private set; }
 
         public bool HitRoomStock(Vector2 pixel)
@@ -20,46 +20,37 @@ namespace Hills
 
         void ShowRoomStock(Site site)
         {
-            int logs=site.Kind==Kind.Woodcutter ? site.Logs : 0;
             int grain=site.Kind==Kind.Windmill ? site.Stores[(int)Good.Grain] : 0;
             int bread=site.Kind==Kind.Bakery ? site.Stores[(int)Good.Bread] : 0;
             int flour=site.Kind==Kind.Bakery ? site.Stores[(int)Good.Flour] : 0;
             int ready=site.Kind is Kind.Farm or Kind.Windmill or Kind.Bakery ? site.ReadyCount : 0;
-            var stock=(site.Kind,logs,grain,bread,flour,site.Ready,ready);
+            var stock=(site.Kind,grain,bread,flour,site.Ready,ready);
             if(lastStock==stock) return;
             lastStock=stock;
             int previous=shownUnits;
             shownUnits=0;
             RoomStock=null;
-            if(site.Kind==Kind.Woodcutter)
+            float top=.55f;
+            void Stack(Good good,int amount)
             {
-                for(int i=0;i<logs;i++)
-                    PlaceUnit(Good.Log,-.52f,.115f+.14f*(i/6),.14f*(i%6-2.5f),.42f,.14f);
+                if(amount==0) return;
+                RoomStock+=(RoomStock==null ? "In · " : " · ")+$"{good} ×{amount}";
+                for(int i=0;i<amount;i++)
+                    top+=PlaceUnit(good,-.525f,top,.22f,.385f,.39f);
             }
-            else
+            Stack(Good.Grain,grain);
+            Stack(Good.Bread,bread);
+            Stack(Good.Flour,flour);
+            if(ready>0)
             {
-                float top=.55f;
-                void Stack(Good good,int amount)
+                RoomStock=(RoomStock==null ? "" : RoomStock+" · ")+$"Ready · {site.Ready} ×{ready}";
+                if(site.Kind==Kind.Farm)
+                    PlaceUnit(Good.Grain,-.145f,.597f,0,.70f,.47f);
+                else
                 {
-                    if(amount==0) return;
-                    RoomStock+=(RoomStock==null ? "In · " : " · ")+$"{good} ×{amount}";
-                    for(int i=0;i<amount;i++)
-                        top+=PlaceUnit(good,-.525f,top,.22f,.385f,.39f);
-                }
-                Stack(Good.Grain,grain);
-                Stack(Good.Bread,bread);
-                Stack(Good.Flour,flour);
-                if(ready>0)
-                {
-                    RoomStock=(RoomStock==null ? "" : RoomStock+" · ")+$"Ready · {site.Ready} ×{ready}";
-                    if(site.Kind==Kind.Farm)
-                        PlaceUnit(Good.Grain,-.145f,.597f,0,.70f,.47f);
-                    else
-                    {
-                        top=.32f;
-                        for(int i=0;i<ready;i++)
-                            top+=PlaceUnit(site.Ready,-.525f,top,-.22f,.385f,.39f);
-                    }
+                    top=.32f;
+                    for(int i=0;i<ready;i++)
+                        top+=PlaceUnit(site.Ready,-.525f,top,-.22f,.385f,.39f);
                 }
             }
             for(int i=shownUnits;i<previous;i++) roomUnits[i].gameObject.SetActive(false);
@@ -79,7 +70,6 @@ namespace Hills
             var bounds=mesh.bounds;
             float scale=Min(width/bounds.size.x,depth/bounds.size.z);
             var size=Vector3.one*scale;
-            if(good==Good.Log) size.y=size.z=Min(.17f,depth)/bounds.size.z;
             unit.transform.localScale=size;
             unit.transform.localPosition=new Vector3(x,y,z)-Vector3.Scale(size,
                 new Vector3(bounds.center.x,bounds.min.y,bounds.center.z));

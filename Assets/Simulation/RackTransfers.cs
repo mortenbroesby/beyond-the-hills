@@ -6,13 +6,12 @@ namespace Hills
     {
         public Good RackInput(Site s) => s.Kind switch
         {
-            Kind.Woodcutter => Good.Log,
             Kind.Windmill => Good.Grain,
             Kind.Bakery => Recipe && BakeBiscuits && s.Stores[(int)Good.Flour]==0 ? Good.Bread : Good.Flour,
             _ => Good.None
         };
 
-        public Good RackOutput(Site s) => s.Kind==Kind.Woodcutter ? Good.Log : s.Ready;
+        public Good RackOutput(Site s) => s.Ready;
 
         // Also checked at commit time. A porter can claim a unit while the panel is open.
         public string RackBlock(RoomVisit room,Good good,bool give)
@@ -26,7 +25,6 @@ namespace Hills
             if(give)
             {
                 if(hero.Count(good)==0) return $"No {good} in pack";
-                if(good==Good.Log) return CanDeliverLog(s) ? null : "Full or booked";
                 if(FoodDelivery.Reserved(Workers,index)) return "Busy or delivery due";
                 if(s.Ready!=Good.None) return "Collect finished goods first";
                 if(good==Good.Bread)
@@ -34,8 +32,6 @@ namespace Hills
                 return FoodDelivery.Accepts(s,good) ? null : "Input occupied";
             }
             if(hero.Room(good)==0) return "Pack full";
-            if(s.Kind==Kind.Woodcutter)
-                return s.Logs==0 ? "Rack empty" : FreeLogs(s)<=0 ? "Reserved" : null;
             return PickupBlock(s,index);
         }
 
@@ -67,7 +63,6 @@ namespace Hills
         {
             if(RackBlock(room,good,give)!=null) return false;
             var s=room.House;
-            if(good==Good.Log) return give ? DeliverLog(s) : TakeLog(s);
             var hero=Workers[Controlled];
             if(give)
             {

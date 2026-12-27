@@ -159,24 +159,6 @@ namespace Hills
                     for(int i=0;i<4;i++) Tilt(.22f+i*.17f,1.5f,-.33f,.049f,.43f,.045f,-9,flax);
                     Tilt(.48f,1.49f,-.37f,.78f,.05f,.035f,-19,Trim);
                     break;
-                case Kind.Fishery:
-                    Block(0,1.81f,-.2f,2.4f,.078f,.09f,Tar);
-                    for(int i=-3;i<=3;i++)
-                    {
-                        float x=i*.28f;
-                        Disc(x,1.75f,-.3f,.095f,Bark,i%2==0?Red:Trim);
-                        for(int s=-1;s<=1;s+=2)
-                            Beam(new Vector3(x,1.68f,-.22f),new Vector3(x+s*.36f,.61f,-.23f),.035f,flax);
-                    }
-                    // Painted cork ring.
-                    float centre=feature?-.47f:.47f;
-                    for(int i=0;i<12;i++)
-                    {
-                        float a=i*PI/6;
-                        Tilt(centre+.37f*Sin(a),1.08f+.37f*Cos(a),-.4f,.21f,.171f,.16f,-i*30,
-                            i%3==0?Trim:Red);
-                    }
-                    break;
                 case Kind.Tavern:
                     Shelf(.65f);
                     for(int i=-1;i<=1;i++)
@@ -370,24 +352,6 @@ namespace Hills
                     Block(.239f,.686f,0,.737f,.049f,.582f,Trim);
                     Log(new Vector3(-.4f,.662f,.08f),new Vector3(-.4f,.852f,.08f),.19f,clay,clay);
                     Log(new Vector3(-.4f,.852f,.08f),new Vector3(-.4f,.927f,.08f),.238f,Trim,Bark);
-                    break;
-                case Kind.Fishery:
-                    // A tiny clinker boat on building trestles.
-                    for(int s=-1;s<=1;s+=2)
-                    {
-                        for(int t=-1;t<=1;t+=2)
-                            Beam(new Vector3(s*.36f,.04f,t*.336f),new Vector3(s*.36f,.51f,-t*.21f),.096f,Bark);
-                        for(int i=0;i<3;i++)
-                        {
-                            float y=.362f+i*.096f,z=s*(.143f+i*.059f);
-                            Color paint=i==2?Trim:sea;
-                            Block(0,y,z,.75f,.111f,.072f,paint);
-                            for(int t=-1;t<=1;t+=2)
-                                Beam(new Vector3(.35f*t,y,z),new Vector3(.685f*t,y+.135f,0),.08f,paint);
-                        }
-                        Block(s*.23f,.532f,0,.153f,.052f,.46f,Heart);
-                    }
-                    Block(0,.317f,0,.847f,.075f,.31f,Bark);
                     break;
                 case Kind.Warehouse:
                     // A winch for the loading doors, with an iron crank.

@@ -180,13 +180,12 @@ namespace Hills
             var s=visit.House;
             var input=town.RackInput(s);
             var output=town.RackOutput(s);
-            if(output!=Good.None && output!=Good.Log) input=Good.None;
+            if(output!=Good.None) input=Good.None;
             var hero=town.Workers[town.Controlled];
-            bool shed=s.Kind==Kind.Woodcutter;
             bool walking=!still || !visit.AtRack;
             string give=input==Good.None ? null : town.RackBlock(visit,input,true);
             string take=output==Good.None ? null : town.RackBlock(visit,output,false);
-            string stock=shed ? $"Rack {s.Logs}/{Site.LogCapacity}" : world.RoomStock ?? "Empty";
+            string stock=world.RoomStock ?? "Empty";
             Good item=output!=Good.None ? output : input;
             string hint=walking ? "Walking to supplies" : s.Suspended ? "Workplace suspended" :
                 item==Good.None ? "Waiting for harvest" :
@@ -375,8 +374,6 @@ namespace Hills
                 visit.Count>=RoomVisit.Limit ? "Room full · Tap furniture to use or remove" :
                 world.RoomActivity!=null ? world.RoomActivity+(world.RoomStock==null ? "" : " · "+world.RoomStock) :
                 world.RoomStock!=null ? world.RoomStock :
-                house.Kind==Kind.Woodcutter ? $"Rack {house.Logs}/{Site.LogCapacity} · "+
-                    (house.Suspended ? "Suspended" : house.Logs==Site.LogCapacity ? "Full" : house.Status) :
                 house.HasStore ? "Blue · Public     Red · Private" :
                 "Tap the floor to walk or furniture to use it";
             Label(x,y-34,364,29,hint,16,true,Cream);

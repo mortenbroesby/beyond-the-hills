@@ -315,45 +315,45 @@ namespace Hills
                     runa.Z=shed.GateZ;
                     if(!runa.Add(Good.Log,2,true)) throw new Exception("Pack logs");
                     EnterRoom(shed);
-                    Press("Supplies");
-                    Press("Cancel");
-                    if(usingRack || shed.Logs!=0) throw new Exception("Cancel approach");
-                    RoomTap(world.RoomPixel(visit.Width+visit.Width/2));
-                    Arrive();
-                    world.CheckRoomStock();
+                    if(panel!=Panel.Map || town.NearbyBuilding()==shed) throw new Exception("Outdoor rack");
+                    world.Refresh(0,true);
+                    SelectSite(1,true);
                     Shot("RackApproach");
                     break;
                 case 2:
-                    Press("Give log");
-                    world.CheckRoomStock(Good.Log);
-                    if(!Save() || saved==null) throw new Exception("Save rack transfer");
+                    PressOrder(MapCommand.DeliverLog,"Stack log");
+                    if(town.Sites[1].Logs!=1 || !Save() || saved==null) throw new Exception("Save rack transfer");
                     Shot("RackGiven");
                     break;
                 case 3:
-                    Press("Done");
-                    Press("Outside");
                     StartValley(saved);
-                    EnterRoom(town.Sites[1]);
-                    world.CheckRoomStock(Good.Log);
+                    SelectSite(1,true);
+                    if(SelectedSite.Logs!=1) throw new Exception("Restored rack");
                     Shot("RackRestored");
                     break;
                 case 4:
                 case 5:
                 case 6:
                 case 7:
-                    RoomTap(world.StockPixel);
-                    Arrive();
-                    world.CheckRoomStock(Good.Log);
-                    if(step<7) { Press("Done"); world.TurnRoom(1); }
-                    else Shot("RackChoices");
+                    var kind=new[]{Kind.Quarry,Kind.Forester,Kind.HaulingPost,Kind.Fishery}[step-4];
+                    var yard=new Site { Kind=kind,Complete=true,X=step%2==0 ? 5 : -5,Z=step<6 ? -6 : 8 };
+                    town.RegisterSite(yard);
+                    world.Refresh(0,true);
+                    SelectSite(town.Sites.IndexOf(yard),true);
+                    EnterRoom(yard);
+                    RefreshScreen();
+                    if(panel!=Panel.Map || siteLayer.Q<SiteAction>("Enter")!=null) throw new Exception("Outdoor "+kind);
+                    PressOrder(MapCommand.Workplace);
+                    if(!workplacePage || !Personal) throw new Exception("Workplace "+kind);
+                    RefreshScreen();
+                    CloseInspector();
+                    Shot(kind+"Outside");
                     break;
                 case 8:
-                    Press("Take log");
-                    world.CheckRoomStock();
-                    if(town.Workers[town.Controlled].Count(Good.Log)!=2) throw new Exception("Recovered pack");
-                    Press("Done");
-                    Press("Outside");
-                    if(panel!=Panel.Map) throw new Exception("Rack exit");
+                    SelectSite(1,true);
+                    PressOrder(MapCommand.TakeLog,"Take log");
+                    if(SelectedSite.Logs!=0 || town.Workers[town.Controlled].Count(Good.Log)!=2) throw new Exception("Recovered pack");
+                    Deselect();
                     VisitSupplySite(Kind.Farm,Good.Grain);
                     Press("Take grain");
                     world.CheckRoomStock();
@@ -417,42 +417,29 @@ namespace Hills
                 var runa=town.Workers[town.Controlled];
                 runa.X=shed.GateX;
                 runa.Z=shed.GateZ;
-                EnterRoom(shed);
-                if(visit==null) throw new Exception("Shed entry");
-                world.CheckRoomStock();
+                world.Refresh(0,true);
+                SelectSite(town.Sites.IndexOf(shed),true);
                 Shot("EmptyRack");
             }
             else if(step<=8)
             {
-                var shed=visit.House;
+                var shed=SelectedSite;
                 if(step==5)
                 {
-                    var stack=new Good[Site.LogCapacity];
                     for(int i=1;i<=Site.LogCapacity;i++)
-                    {
                         if(!town.Workers[town.Controlled].Add(Good.Log) || !town.DeliverLog(shed))
                             throw new Exception("Shed delivery "+i);
-                        AdvanceRoom(0);
-                        stack[i-1]=Good.Log;
-                        world.CheckRoomStock(stack[..i]);
-                        if(shed.Logs!=i) throw new Exception("Displayed stock changed the rack");
-                    }
                 }
-                else
-                {
-                    world.TurnRoom(1);
-                    AdvanceRoom(0);
-                    if(visit.House.Logs!=Site.LogCapacity) throw new Exception("Rack rotated");
-                }
+                else world.Turn(1,true);
+                world.Refresh(0,true);
+                if(shed.Logs!=Site.LogCapacity) throw new Exception("Rack rotated");
                 Shot("FullRack"+(step-5));
             }
             else if(step==9)
             {
                 for(int i=0;i<Site.LogCapacity;i++)
-                    if(!town.TakeLog(visit.House)) throw new Exception("Shed pickup");
-                AdvanceRoom(0);
-                world.CheckRoomStock();
-                Back();
+                    if(!town.TakeLog(SelectedSite)) throw new Exception("Shed pickup");
+                Deselect();
                 var mill=new Site { Kind=Kind.Sawmill,Complete=true,X=5,Z=-4 };
                 town.RegisterSite(mill);
                 var runa=town.Workers[town.Controlled];
@@ -619,7 +606,7 @@ namespace Hills
             }
             int index=(step-2)/4, turn=(step-2)%4;
             int kinds=Enum.GetValues(typeof(Kind)).Length;
-            if(index==(int)Kind.Sawmill) return ProofAction.Hold;
+            if(index<kinds && new Site { Kind=(Kind)index }.Outdoor) return ProofAction.Hold;
             if(index>=kinds+2)
             {
                 Back();
@@ -830,21 +817,17 @@ namespace Hills
                     return ProofAction.Hold;
                 case 435:
                     EnterRoom(town.Sites[1]);
-                    if(panel!=Panel.Room || visit.House.Kind!=Kind.Woodcutter) throw new Exception("Shed visit");
-                    placing=Furnishing.Chest;
-                    RoomTap(world.RoomPixel(1));
-                    ConfirmPiece();
-                    Advance(.05f);
-                    Shot("InsideWoodcutter");
+                    if(panel!=Panel.Map || town.AtDoor(town.Sites[1])) throw new Exception("Shed stays outside");
+                    Shot("OutsideWoodcutter");
                     return ProofAction.Hold;
                 case 436:
-                    Back();
+                    Deselect();
                     SeedStudy(Study.Sawing);
                     town.SetStock(Good.Plank,8);
                     town.SetStock(Good.Stone,3);
                     if(!town.Place(Kind.Warehouse,4,0)) throw new Exception("Room warehouse site");
                     Advance(120);
-                    foreach(var door in new[]{town.Sites[0],town.Sites[2],town.Sites[3]})
+                    foreach(var door in new[]{town.Sites[0],town.Sites[3]})
                     {
                         FrameWorkshop(door.X,door.Z,3.25f);
                         Pick(world.View.WorldToScreenPoint(world.Ground(door.X,door.Z)+world.View.transform.up*1.15f));
