@@ -34,3 +34,7 @@ The village SHALL retain scholar work as fungible points and only spend it on au
 - **THEN** Build shows its 3D preview, study benefit, price and balance after purchase
 - **AND** Back preserves points and position while explicit confirmation spends once and returns to the same list without placement
 - **AND** insufficient points or missing workshops lead to the relevant Book entry without spending
+
+#### Scenario: Focus an offscreen study
+- **WHEN** keyboard focus reaches a study outside the list viewport
+- **THEN** the row scrolls into view while selection and points remain unchanged until submit

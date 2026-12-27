@@ -15,3 +15,5 @@ Reuse the station actors for two sides and a third place at the school desk. Res
 ## Browsing and buying · decision 15
 
 I can browse further plans without losing my balance, staff controls or selected details. Reuse the clipped list and its drag, wheel and thumb handling. Reveal the relevant row on direct navigation. Keep two columns with content height derived from the catalog. In Build show the eligible study, benefit, price and remaining balance before confirming. Recheck eligibility through the shared purchase logic and keep building placement separate. Back cancels without losing my list position.
+
+Keep stable focus targets across scrolling. Reveal focused rows without changing the selected detail until submit.

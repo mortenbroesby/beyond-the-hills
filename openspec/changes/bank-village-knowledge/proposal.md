@@ -22,3 +22,5 @@ Show the actual scholars around the school worktable, including during arrivals 
 ## Illustrated plans and Build
 
 Give every study a painted icon, shorten the Book and let the index grow by scrolling. Offer affordable plans directly in Build while retaining 3D previews there.
+
+Keep every study reachable by keyboard when the index scrolls.
