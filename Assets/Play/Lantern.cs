@@ -47,6 +47,16 @@ namespace Hills
             if(Button(x+10,y+61,172,MailLabel,size:16,h:46)) innPage=InnPage.Inbox;
             if(Button(x+188,y+61,172,"Archive",size:16,h:46)) innPage=InnPage.Archive;
             Label(x,y+108,370,24,"Activities",15,true,Cream);
+            if(!Personal)
+            {
+                Label(x,y+143,370,40,"Guide Runa to reply or start an activity.",16,true,Cream);
+                if(Button(x+10,y+190,350,"Play as Runa",size:16))
+                {
+                    ExecuteMap(MapCommand.Role,0);
+                    if(Personal) ShowInnPage(InnPage.Journal);
+                }
+                return;
+            }
             bool Entry(int row,string text) => Button(x+10,y+133+row*47,350,text,size:16,h:44);
             if(Entry(0,town.SupperShared ? "Mill story" : SupperLabel))
             {
@@ -147,6 +157,7 @@ namespace Hills
                     if(reading==Letter.Edda)
                     {
                         Body("I’ve set a place by the lantern. Bring a tale\nor try to beat me at Last Stone.\n\nTonight, 18:00 to 22:00. No charge.");
+                        if(!Personal) break;
                         if(town.DayTick>=Town.NightTick) Label(x,y+148,370,44,"Closed tonight · Try again tomorrow",16);
                         else if(town.InvitedDay!=town.Day)
                         {
@@ -162,11 +173,13 @@ namespace Hills
                     else if(reading==Letter.Village)
                     {
                         Body("Runa, we linger by the hall after supper.\nCome say hello or suggest a walk for two.\nWe left a book of our favourite places\nby the door.");
+                        if(!Personal) break;
                         if(Key(0,"Neighbour book")) OpenNeighbour(0);
                     }
                     else if(reading==Letter.Marta)
                     {
                         Body("Erik and I have packed the cart.\nChoose a site and we’ll bring supplies\nto build your village hall.");
+                        if(!Personal) break;
                         if(town.InvitationSent) Label(x,y+148,370,44,"The cart has arrived",16);
                         else if(Key(0,"Found village",ready)) ChooseHall();
                     }
@@ -175,6 +188,7 @@ namespace Hills
                         Body(reading==Letter.Nils ?
                             "The wheel’s song woke me this morning.\nI’ve put aside the first sack for you.\nCome by the river when you can." :
                             "A traveller came in hungry. Could you\nspare a grilled fish? You’ll find me\nat the trading post west of the river.");
+                        if(!Personal) break;
                         if(reading==Letter.Nils || town.SupperShared)
                         {
                             if(Key(0,"Mill story",ready))

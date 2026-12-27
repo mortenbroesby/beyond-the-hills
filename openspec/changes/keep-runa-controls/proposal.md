@@ -5,3 +5,9 @@ Founding currently replaces the clock, shifts the journal and can release Runa. 
 ## Destination switch · 27 December 2026
 
 The owner wants one tap on a village icon from Runa and one tap on Runa’s portrait from Village. A recenter button is only useful when she is off-screen. Keep construction and planning policies unchanged.
+
+## Owner correction after #279
+
+Decisions 26 and 27. I want to switch views and still see my journal exactly where I left it. Share the entire idle Meadow header. Only the destination changes.
+
+Village mail needs read access without taking control. Keep personal decisions explicit.

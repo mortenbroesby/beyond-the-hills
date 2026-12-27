@@ -848,24 +848,59 @@ namespace Hills
                     Back();
                     RefreshScreen();
                     var village=hitLayer.Q<ScreenAction>("Village view");
-                    if(village==null || village.key.Item1!=RoleBounds || RoleBounds.Overlaps(hitLayer.Q<ScreenAction>("Runa").key.Item1))
-                        throw new Exception("Separate village switch beside personal portrait");
+                    if(village==null || village.key.Item1!=RoleBounds || hitLayer.Q<ScreenAction>("Runa")!=null)
+                        throw new Exception("Only the destination beside the journal");
                     GuestAction("Village view");
                 }
                 else
                 {
-                    var role=screen.Q<Button>("Role");
-                    if(role.Q<Medallion>()==null || role.text.Length!=0 || role.style.left.value.value!=RoleBounds.x ||
-                        role.style.top.value.value!=RoleBounds.y) throw new Exception("Return portrait in switch position");
-                    SubmitButton(role);
-                    ConsumeMapCommand();
+                    GuestAction("Journal");
+                    if(panel!=Panel.Lantern || innPage!=InnPage.Journal || Personal) throw new Exception("Journal as Village");
+                    string letter="Edda · Tonight at the Lantern";
+                    int invited=town.InvitedDay;
+                    GuestAction(town.Unread(Letter.Edda) ? MailLabel : "Archive");
+                    GuestAction(letter);
+                    if(innPage!=InnPage.Read || town.Unread(Letter.Edda) || town.InvitedDay!=invited ||
+                        hitLayer.Q<ScreenAction>("Accept tonight")!=null) throw new Exception("Read without accepting");
+                    Back();
+                    Back();
+                    GuestAction("Archive");
+                    GuestAction(letter);
+                    if(innPage!=InnPage.Read || Personal) throw new Exception("Archive in Village");
+                    Back();
+                    Back();
+                    Back();
+                    if(panel!=Panel.Map || Personal) throw new Exception("Return from journal as Village");
+                    GuestAction("Sky clock");
+                    bool previous=paused;
+                    GuestAction(paused ? "Play" : "Pause");
+                    if(paused==previous) throw new Exception("Pause in Village");
+                    GuestAction(paused ? "Play" : "Pause");
+                    int before=speed;
+                    for(int i=0;i<3;i++) GuestAction($"Speed · {speed}×");
+                    if(speed!=before) throw new Exception("Speed cycle in Village");
+                    GuestAction("Daily report");
+                    if(panel!=Panel.Daily || Personal) throw new Exception("Report as Village");
+                    Back();
+                    GuestAction("Play as Runa");
+                    GuestAction("Village view");
+                    GuestAction("Journal");
+                    GuestAction("Play as Runa");
+                    if(!Personal || panel!=Panel.Lantern || innPage!=InnPage.Journal)
+                        throw new Exception("Play as Runa to use personal activities");
+                    GuestAction("Runa’s day");
+                    Back();
+                    Back();
                 }
                 RefreshScreen();
                 if(town.HasTarget || town.Planning || world.Size!=zoom) throw new Exception("Switch changed orders or scale");
                 if(step==20)
                 {
-                    if(Personal || hitLayer.Q<ScreenAction>("Journal")!=null)
-                        throw new Exception("Journal must leave with Runa");
+                    if(Personal || hitLayer.Q<ScreenAction>("Journal")?.key.Item1!=new Rect(W-114,12,50,48) ||
+                        hitLayer.Q<ScreenAction>("Settings")?.key.Item1!=new Rect(W-58,12,48,48) ||
+                        hitLayer.Q<ScreenAction>("Sky clock")?.key.Item1!=new Rect(10,6,162,60) ||
+                        hitLayer.Q<ScreenAction>("Play as Runa")?.key.Item1!=RoleBounds)
+                        throw new Exception("Village must keep the Meadow header");
                     Shot("VillageRole");
                 }
                 else

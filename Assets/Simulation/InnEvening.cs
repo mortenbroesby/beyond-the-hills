@@ -38,7 +38,7 @@ namespace Hills
 
         public bool ReadLetter(Letter from)
         {
-            if(!GuidingHero || !HasLetter(from)) return false;
+            if(!HasLetter(from) || (!GuidingHero && !FoundedVillage)) return false;
             if(from==Letter.Edda) EddaReadDay=Day;
             else LettersRead|=1<<(int)from;
             return true;
@@ -46,7 +46,7 @@ namespace Hills
 
         public bool AcceptEvening()
         {
-            if(DayTick>=NightTick || InvitedDay==Day || !ReadLetter(Letter.Edda)) return false;
+            if(!GuidingHero || DayTick>=NightTick || InvitedDay==Day || !ReadLetter(Letter.Edda)) return false;
             InvitedDay=Day;
             return true;
         }

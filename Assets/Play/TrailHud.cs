@@ -16,6 +16,8 @@ namespace Hills
             Map();
         }
 
+        Rect RoleBounds => new Rect(W-166,14,44,44);
+
         void TrailHeader()
         {
             HudPanel(10,6,162,60);
@@ -41,18 +43,25 @@ namespace Hills
             if(town.BuildingStop || target.HasValue || (trailPage!=TrailPage.Walk && !(town.FoundedVillage && trailPage==TrailPage.Actions))) return;
             if(!town.SoloJourney && (orders || site>=0 || follow>=0 || tool!=Tool.Inspect || gardenTool!=PlotKind.Walk)) return;
             JournalKey(W-114,12);
-            var care=new Rect(W-166,14,44,44);
-            Portrait(town.Controlled,care.x,care.y,care.width);
-            if(ActionAt(care,"Runa")) { ShowInnPage(InnPage.Care); return; }
-            if(!town.FoundedVillage) return;
             var role=RoleBounds;
-            Outline(role,role.Contains(pointer) ? Moss : Pine,Brass,22);
-            ActionIcon(role.x+2,role.y+2,40,MarkArt.Home);
-            if(ActionAt(role,"Village view"))
+            if(town.FoundedVillage && Personal)
             {
-                trailPage=TrailPage.Walk;
-                ExecuteMap(MapCommand.Role,0);
+                Outline(role,role.Contains(pointer) ? Moss : Pine,Brass,22);
+                ActionIcon(role.x+2,role.y+2,40,MarkArt.Home);
+                if(!ActionAt(role,"Village view")) return;
             }
+            else
+            {
+                Portrait(town.Player,role.x,role.y,role.width);
+                if(!town.FoundedVillage)
+                {
+                    if(ActionAt(role,"Runa")) ShowInnPage(InnPage.Care);
+                    return;
+                }
+                if(!ActionAt(role,"Play as Runa")) return;
+            }
+            trailPage=TrailPage.Walk;
+            ExecuteMap(MapCommand.Role,0);
         }
 
         bool ActionMenu => trailPage is TrailPage.Actions or TrailPage.Contacts or TrailPage.Camp or TrailPage.Gather;
