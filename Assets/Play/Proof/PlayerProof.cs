@@ -175,6 +175,7 @@ namespace Hills
             if(selection>=0) scenario=selection+1<args.Length ? args[selection+1] : "";
             Directory.CreateDirectory(folder);
             proof=true;
+            if(scenario!="interface-motion") daylight=DaylightHold+DaylightFade;
             Application.logMessageReceived += (_, __, type) =>
             {
                 if(type==LogType.Exception || type==LogType.Error || type==LogType.Assert) playerError=true;
@@ -2303,6 +2304,7 @@ namespace Hills
                 "utility-yards" => (0,16),
                 "wind-power" => (0,17),
                 "meadow-map" => (0,12),
+                "interface-motion" => (0,114),
                 "satin-menu" => (0,8),
                 "recovery" => (0,28),
                 "chest-transfer" => (393,396),
@@ -2551,6 +2553,7 @@ namespace Hills
                 var action=scenario switch
                 {
                     "meadow-map" => CheckMeadowMap(frame),
+                    "interface-motion" => CheckInterfaceMotion(frame),
                     "satin-menu" => CheckSatinMenu(frame),
                     "hall" => CheckHall(frame),
                     "village-choices" => CheckVillageChoices(frame),

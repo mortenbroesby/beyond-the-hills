@@ -24,7 +24,7 @@ namespace Hills
         float SatinPlate(Rect hit,float u,float v)
         {
             bool pressed=hit.Contains(pointer) && Input.GetMouseButton(0);
-            float top=hit.y+(pressed ? 2 : 0);
+            float top=hit.y+(pressed && !reduced ? 2 : 0);
             var plate=new Rect(hit.x-12,top-12,hit.width+24,hit.height+24);
             Satin(plate,new Rect(u,v,plate.width,plate.height),pressed);
             return top;
@@ -53,7 +53,7 @@ namespace Hills
 #endif
             var hit=new Rect(W-54*unit,10*unit,44*unit,44*unit);
             bool pressed=hit.Contains(pointer) && Input.GetMouseButton(0);
-            Satin(new Rect(hit.x-12*unit,hit.y-(pressed?10:12)*unit,68*unit,68*unit),
+            Satin(new Rect(hit.x-12*unit,hit.y-(pressed && !reduced ? 10 : 12)*unit,68*unit,68*unit),
                 new Rect(audible ? 68 : 0,256,68,68),pressed);
             if(!ActionAt(hit,audible ? "Mute music" : "Enable music")) return;
             // Unlocking an enabled but suspended context must not turn music off.
@@ -69,6 +69,10 @@ namespace Hills
             float centre=narrow ? W/2 : Max(166,W*.19f);
             float y=narrow ? H-258 : H*.38f+80;
             TitleSpeaker();
+            // The first daylight view has no invisible menu hit targets.
+            if(daylight<=DaylightHold) return;
+            BeginArrival(titleArt);
+            titleArt.style.opacity=Mathf.SmoothStep(0,1,(daylight-DaylightHold)/DaylightFade);
             bool Entry(float dy,string text,bool primary=false) =>
                 LandingButton(new Rect(centre-108,y+dy-(primary?20:0),216,primary?68:48),text,primary);
             string start=trial switch {
@@ -112,14 +116,19 @@ namespace Hills
             if(panel==Panel.FreeTime) { FreeTimePanel(); return; }
             if(panel==Panel.MeadowMap) { MeadowMap(); return; }
             if(panel==Panel.Friends) { NeighbourBook(); return; }
-            if(panel==Panel.Lantern) { InnPanel(); return; }
+            if(panel==Panel.Lantern)
+            {
+                if(innPage==InnPage.Journal) BeginArrival(panelArt);
+                InnPanel();
+                return;
+            }
             if(panel==Panel.PersonalMeals) { TrailCard((W-370)/2); return; }
             if(panel==Panel.Knowledge) { KnowledgeMap(); return; }
             if(panel==Panel.Smoking) { SmokingPanel(); return; }
             if(panel==Panel.Landmark) { LandmarkCard(); return; }
             if(panel==Panel.Post) { TradingPost(); return; }
             if(panel==Panel.Rumour) { RumourCard(); return; }
-            if(panel==Panel.Chest) { PersonalChest(); return; }
+            if(panel==Panel.Chest) { BeginArrival(panelArt); PersonalChest(); return; }
             if(panel==Panel.Roadmap) { ReadRoadmap(); return; }
             if(panel==Panel.Pack) { Backpack(); return; }
             float width=narrow ? 330 : 612;

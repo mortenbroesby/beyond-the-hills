@@ -807,6 +807,131 @@ namespace Hills
             Debug.Log("VALLEY quiet village toolbar and single pause passed");
         }
 
+        ProofAction CheckInterfaceMotion(int step)
+        {
+            if(step<=3 && Environment.GetEnvironmentVariable("VALLEY_MENU_FRAMES")=="1")
+                Shot($"Fade{Mathf.RoundToInt(daylight*1000):D4}");
+            switch(step)
+            {
+                case 1:
+                    reduced=false;
+                    saved=null;
+                    Application.targetFrameRate=60;
+                    RefreshScreen();
+                    if(hitLayer.Q<ScreenAction>("Play")!=null) throw new Exception("Hidden Play target");
+                    Shot("Daylight");
+                    break;
+                case 2:
+                    if(daylight<.68f) { frame--; break; }
+                    if(titleArt.style.opacity.value<=0 || titleArt.style.opacity.value>=1)
+                        throw new Exception("Missing menu fade");
+                    Shot("Fading");
+                    break;
+                case 3:
+                    if(daylight<1) { frame--; break; }
+                    Shot("Menu");
+                    break;
+                case 4:
+                    if(titleArt.style.opacity.value!=1) throw new Exception("Incomplete menu");
+                    daylight=0;
+                    reduced=true;
+                    RefreshScreen();
+                    if(titleArt.style.opacity.value!=1 || hitLayer.Q<ScreenAction>("Play")==null)
+                        throw new Exception("Reduced menu");
+                    reduced=false;
+                    daylight=.65f;
+                    GuestAction("Play");
+                    GuestAction("Back");
+                    if(titleArt.style.opacity.value!=1) throw new Exception("Replayed daylight");
+                    GuestAction("Play");
+                    if(panel!=Panel.Journey) throw new Exception("Rapid Play and Back");
+                    break;
+                case 6: Shot("JourneyOpening"); break;
+                case 20:
+                    Shot("Journey");
+                    break;
+                case 21:
+                    GuestAction("Start as Runa");
+                    RefreshScreen();
+                    if(!playing || panel!=Panel.Map) throw new Exception("Immediate solo entry");
+                    break;
+                case 22:
+                    if(JournalInset(true,.045f)!=1 || JournalInset(false,.045f)!=0)
+                        throw new Exception("Icon pressure");
+                    reduced=true;
+                    if(JournalInset(true,.09f)!=0) throw new Exception("Reduced icon");
+                    reduced=false;
+                    break;
+                case 23:
+                    GuestAction("Journal");
+                    GuestAction("Back");
+                    if(panel!=Panel.Map || panelArt.childCount!=0) throw new Exception("Dismiss journal");
+                    GuestAction("Journal");
+                    if(panel!=Panel.Lantern || innPage!=InnPage.Journal)
+                        throw new Exception("Reopen journal");
+                    break;
+                case 25: Shot("JournalOpening"); break;
+                case 44: Shot("Journal"); break;
+                case 45:
+                    GuestAction("Back");
+                    reduced=true;
+                    GuestAction("Journal");
+                    if(!panelArt.ClassListContains("instant")) throw new Exception("Reduced journal");
+                    Shot("StillJournal");
+                    break;
+                case 46:
+                    GuestAction("Back");
+                    reduced=false;
+                    StartSettlementProof();
+                    EnterRoom(town.Sites[0]);
+                    break;
+                case 47:
+                    RoomTap(world.ChestLidPixel(visit.House.StoreCell));
+                    UseFurniture();
+                    if(panel!=Panel.Chest || !visit.Shared) throw new Exception("Public chest");
+                    break;
+                case 49: Shot("ChestOpening"); break;
+                case 72:
+                    if(world.LidProgress<.99f) throw new Exception("Chest did not open");
+                    Shot("Chest");
+                    break;
+                case 73: Back(); break;
+                case 76:
+                    if(panel!=Panel.Room || world.LidProgress>=1) throw new Exception("Chest did not close");
+                    Shot("Closing");
+                    break;
+                case 77:
+                    reduced=true;
+                    UseFurniture();
+                    break;
+                case 78:
+                    if(world.LidProgress!=1) throw new Exception("Reduced chest open");
+                    Back();
+                    break;
+                case 79:
+                    if(world.LidProgress!=0) throw new Exception("Reduced chest close");
+                    reduced=false;
+                    break;
+                case 80:
+                    int cell=visit.House.StoreCell+2*visit.Width;
+                    RoomTap(world.ChestLidPixel(cell));
+                    if(!visit.Toggle(cell)) throw new Exception("Switch to private chest");
+                    world.RoomFrame(visit,-1,false,0,reduced);
+                    UseFurniture();
+                    if(panel!=Panel.Chest || visit.Shared) throw new Exception("Private chest");
+                    break;
+                case 81:
+                    if(world.LidProgress<=0 || world.LidProgress>=1) throw new Exception("Private lid");
+                    Back();
+                    break;
+                case 110:
+                    if(world.LidProgress!=0 || panel!=Panel.Room) throw new Exception("Interrupted lid");
+                    Shot("Room");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSatinMenu(int step)
         {
             switch(step)

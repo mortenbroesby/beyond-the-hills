@@ -32,6 +32,9 @@ namespace Hills
             hudTemplate=Resources.Load<VisualTreeAsset>("MapHud");
             hudLayer=Layer(screen);
             artLayer=Layer(screen);
+            titleArt=Layer(screen);
+            panelArt=Layer(screen);
+            panelArt.AddToClassList("arrival");
             siteLayer=Layer(screen);
             hitLayer=Layer(screen);
             measure=new TextLabel { pickingMode=PickingMode.Ignore };
@@ -237,6 +240,30 @@ namespace Hills
             return true;
         }
 
+        VisualElement titleArt,panelArt;
+        int backgroundCount;
+        float daylight;
+        const float DaylightHold=.4f, DaylightFade=.6f;
+
+        // Only the final group of artwork moves. Actions stay in the fixed hit layer.
+        void BeginArrival(VisualElement layer)
+        {
+            backgroundCount=visualIndex;
+            visualIndex=0;
+            canvas=layer;
+        }
+
+        void FinishArrival()
+        {
+            bool title=canvas==titleArt, sheet=canvas==panelArt;
+            Trim(titleArt,title ? visualIndex : 0);
+            Trim(panelArt,sheet ? visualIndex : 0);
+            panelArt.EnableInClassList("arrived",sheet);
+            panelArt.EnableInClassList("instant",reduced);
+            if(title || sheet) visualIndex=backgroundCount;
+            canvas=artLayer;
+        }
+
         void Compose()
         {
             canvas=artLayer;
@@ -248,6 +275,7 @@ namespace Hills
 
         void RefreshScreen()
         {
+            if(panel!=Panel.Title || reduced) daylight=DaylightHold+DaylightFade;
             LayoutHud();
             if(dialogRoot==null) CreateDialogSurface();
             pointer=HudPoint(Input.mousePosition);
@@ -271,12 +299,15 @@ namespace Hills
                 }
                 BindHud();
                 Trim(siteLayer,siteIndex);
+                FinishArrival();
                 Trim(artLayer,visualIndex);
                 Trim(hitLayer,actionIndex);
             }
             if(skip || GroupedPanel)
             {
                 screen.style.display=DisplayStyle.None;
+                canvas=artLayer;
+                FinishArrival();
                 hitLayer.Clear();
                 siteLayer.Clear();
             }
