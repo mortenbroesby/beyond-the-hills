@@ -8,3 +8,6 @@
 
 ## 3. Additional repeated choices
 - [ ] 3.1 Differentiate the two contacts, cabin decision and Tools, then verify Runa can return without committing.
+
+## 4. Power grid
+- [ ] 4.1 Replace flat connection symbols with cached portraits, verify rendering and placement routes.

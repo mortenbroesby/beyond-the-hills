@@ -23,3 +23,7 @@ Service navigation SHALL retain the painted destination icon and explain the cho
 #### Scenario: Choosing on the trail
 - **WHEN** Runa opens People, the permanent cabin decision or the founded Actions menu
 - **THEN** Signe and Edda use their letter portraits, keeping a portable tent differs visually from the cabin and Tools repeats the command bar tools
+
+#### Scenario: Choosing a power connection
+- **WHEN** a player opens Power grid and returns to Connect
+- **THEN** the tower with rotor and timber post appear beside machine portraits using the same catalogue lighting and remain selectable without building a live structure

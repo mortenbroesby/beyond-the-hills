@@ -13,3 +13,7 @@ Presentation, game-ui-review evidence and packaged proofs. Keep simulation, elig
 ## Walk-through extension
 
 On Runa’s route the permanent cabin and portable tent share a cottage icon, two contacts share one couple and Tools shows a cottage. Differentiate these choices with existing assets.
+
+## Power grid extension
+
+The Connect tab shows flat turbine and pole placeholders alongside model portraits for the generator and battery. Use matching previews of both existing assets.

@@ -13,3 +13,7 @@ The shortest landscape startup screenshots were taken on the first update. Wait 
 ## Runa’s repeated rows
 
 Reuse each letter writer’s portrait, the travel boot for staying mobile and the existing crossed tools from the command bar. Keep the cottage for construction. Check choices without reading either letter or spending logs.
+
+## Power connections
+
+Reuse the catalogue camera, finished meshes and per-world texture caching. Keep live tower and pole lists untouched, even when opening Connect before building anything. Preserve commands and targets.
