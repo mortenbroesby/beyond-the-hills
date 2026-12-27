@@ -414,7 +414,14 @@ namespace Hills
                     Shot("Later");
                     break;
                 case 5: GuestAction("Journal"); break;
-                case 6: Shot("Journal"); break;
+                case 6:
+                    if(viewport.panel.Pick(viewport.worldBound.center)!=viewport) throw new Exception("Letter touch blocked");
+                    var start=listArea.position+new Vector2(70,40);
+                    LetterInput(new ListGesture { type=GestureType.MouseDown,mousePosition=start });
+                    LetterInput(new ListGesture { type=GestureType.MouseUp,mousePosition=start+Vector2.right*20 });
+                    if(town.UnreadLetters!=2) throw new Exception("Swipe opened a letter");
+                    Shot("Journal");
+                    break;
                 case 7:
                     GuestAction("Unread · 2");
                     if(town.UnreadLetters!=2) throw new Exception("Browsing marked letters read");
@@ -451,6 +458,45 @@ namespace Hills
                     if(innPage!=InnPage.Inbox || town.UnreadLetters!=2) throw new Exception("Open a batch safely");
                     GuestAction("Back"); GuestAction("Back");
                     if(Offered() || town.UnreadLetters!=2) throw new Exception("Batch repeated");
+                    break;
+                case 13:
+                    var village=Town.NewVillage(13,Difficulty.Normal,appointMayor:true);
+                    village.Mill=MillStage.Repaired;
+                    village.ReadLetter(Letter.Signe);
+                    village.ReadLetter(Letter.Nils);
+                    StartValley(null,village);
+                    GuestAction("Journal");
+                    break;
+                case 14:
+                    if(letterCount!=5 || town.UnreadLetters!=3 || journalRows[0]!=Letter.Edda || journalRows[3]!=Letter.Signe)
+                        throw new Exception("Unread letters first");
+                    Shot("FiveLetters");
+                    break;
+                case 15:
+                    if(listLimit>0)
+                    {
+                        var point=listArea.center;
+                        LetterInput(new ListGesture { type=GestureType.MouseDown,mousePosition=point });
+                        LetterInput(new ListGesture { type=GestureType.MouseDrag,mousePosition=point-Vector2.up*130 });
+                        LetterInput(new ListGesture { type=GestureType.MouseUp,mousePosition=point-Vector2.up*130 });
+                        if(journalOffset<=0 || innPage!=InnPage.Journal || town.UnreadLetters!=3)
+                            throw new Exception("Drag opened a letter or failed to scroll");
+                        RefreshScreen();
+                    }
+                    Shot("Scrolled");
+                    break;
+                case 16: GuestAction("Fish log"); Shot("FishTab"); break;
+                case 17: GuestAction("Market days"); Shot("MarketTab"); break;
+                case 18: GuestAction("River lamp"); GuestAction("Play as Runa"); GuestAction("River lamp"); Shot("RequestsTab"); break;
+                case 19: GuestAction("Last Stone"); Shot("StoneTab"); break;
+                case 20:
+                    GuestAction("Letters");
+                    if(town.UnreadLetters!=3 || town.InvitedDay!=0 || town.HasTarget || journalOffset!=0)
+                        throw new Exception("Tabs changed the journey");
+                    var tap=listArea.position+new Vector2(70,LetterHeight*1.5f);
+                    LetterInput(new ListGesture { type=GestureType.MouseDown,mousePosition=tap });
+                    LetterInput(new ListGesture { type=GestureType.MouseUp,mousePosition=tap });
+                    if(reading!=Letter.Marta || town.UnreadLetters!=2) throw new Exception("Select one sender");
                     break;
             }
             return ProofAction.Hold;
@@ -489,12 +535,14 @@ namespace Hills
                     if(town.UnreadLetters!=2 || hitLayer.Q<ScreenAction>("Edda · Tonight at the Lantern")!=null)
                         throw new Exception("Archive must start empty");
                     Press("Back");
-                    Press(LampLabel); Press("Back"); Press(SupperLabel); break;
+                    Press("River lamp"); Press(LampLabel); Press("Back"); Press("River lamp"); Press(SupperLabel); break;
                 case 12: Shot("Request"); break;
                 case 13:
                     Press("Back");
                     Press("Last Stone");
-                    Press("Back");
+                    if(!town.Unread(Letter.Edda)) throw new Exception("A tab cannot read the invitation");
+                    Press("Read tonight’s invitation");
+                    Press("Back"); Press("Back");
                     if(town.InvitedDay==town.Day || innPage!=InnPage.Journal || town.Beacon!=BeaconJob.None || town.HasTarget ||
                         town.SupperPromised || town.Timber!=1) throw new Exception("Browse optional requests");
                     Press("Unread · 0");
@@ -541,7 +589,7 @@ namespace Hills
                     break;
                 case 4: Press("Journal"); break;
                 case 5: Shot("Journal"); break;
-                case 6: Press("Runa’s day"); break;
+                case 6: Press("River lamp"); Press("Runa’s day"); break;
                 case 7: Shot("Care"); break;
                 case 8:
                     Press("Eat oatcake · 2");
@@ -1174,7 +1222,7 @@ namespace Hills
             void Door()
             {
                 Press("Journal");
-                Press("Runa’s day");
+                Press("River lamp"); Press("Runa’s day");
                 Press("Lantern Inn");
             }
             void Evening()
@@ -1236,7 +1284,7 @@ namespace Hills
                     Press("Walk to Signe");
                     Advance(20);
                     Press("Journal");
-                    Press(LampLabel);
+                    Press("River lamp"); Press(LampLabel);
                     Press("Hang the lamp");
                     if(town.Beacon!=BeaconJob.Lit || !Save()) throw new Exception("Beacon placed");
                     world.Focus(town.PostX,Town.PostZ);
@@ -1246,7 +1294,7 @@ namespace Hills
                     Press("Return to Edda");
                     Advance(20);
                     Press("Journal");
-                    Press(LampLabel);
+                    Press("River lamp"); Press(LampLabel);
                     Press("Collect 5 coins");
                     if(town.Purse!=6 || !town.SleepAtInn() || !Save()) throw new Exception("Reward");
                     StartValley(saved);
@@ -1270,7 +1318,7 @@ namespace Hills
                 case 22:
                     CloseTrail();
                     Press("Journal");
-                    Press("Runa’s day");
+                    Press("River lamp"); Press("Runa’s day");
                     Shot("Care");
                     break;
                 case 23:
@@ -1361,10 +1409,11 @@ namespace Hills
                     GuestAction("Play as Runa");
                     GuestAction("Village view");
                     GuestAction("Journal");
+                    GuestAction("River lamp");
                     GuestAction("Play as Runa");
                     if(!Personal || panel!=Panel.Lantern || innPage!=InnPage.Journal)
                         throw new Exception("Play as Runa to use personal activities");
-                    GuestAction("Runa’s day");
+                    GuestAction("River lamp"); GuestAction("Runa’s day");
                     Back();
                     Back();
                 }
@@ -2456,7 +2505,7 @@ namespace Hills
             {
                 RefreshScreen();
                 Press("Journal");
-                Press("Mill story");
+                Press("River lamp"); Press("Mill story");
             }
             void Frame(int x,int z)
             {
@@ -3468,7 +3517,7 @@ namespace Hills
                     if(hitLayer.Q<ScreenAction>("Shelter")!=null)
                         throw new Exception("Settlement belongs in Camp");
                     Press("Journal");
-                    Press("Runa’s day");
+                    Press("River lamp"); Press("Runa’s day");
                     if(panel!=Panel.Lantern || innPage!=InnPage.Care) throw new Exception("Care through the journal");
                     Press("Back");
                     Press("Back");
@@ -3566,7 +3615,7 @@ namespace Hills
                 case 7:
                     RefreshScreen();
                     Press("Journal");
-                    Press(SupperLabel);
+                    Press("River lamp"); Press(SupperLabel);
                     if(town.HasTarget || town.SupperPromised) throw new Exception("Reading started travel or work");
                     Press("Walk to Signe");
                     Advance(30);

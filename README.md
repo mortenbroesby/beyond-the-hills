@@ -58,7 +58,7 @@ Choose **More → Mayor → Restorations** to see Marta’s suggestion under eit
 
 **Start as Runa** lets you explore indefinitely or choose your own hall location right away. Runa [runs outdoors](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Stride/Swing.mp4) by default. Push the stick fully, use WASD or the arrows, or tap or click a destination. For a careful walk, ease off the stick or hold **Shift** with the movement keys. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
-Runa starts alone with an axe, a flint pick, one log and three grain. Tap her portrait for **Runa’s day**, the book for letters or **Pack** for equipment. Open [Actions before founding](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Continuity/Actions.png) for **Build** (camp), **People** (local letters) and **Overview** (Runa’s day). [After founding](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Switch/Actions.png), those same buttons open village projects, the roster and village reports. The clock adds speed and the daily report. Use **Journal → Runa’s day** for care after founding.
+Runa starts alone with an axe, a flint pick, one log and three grain. Tap her portrait for **Runa’s day**, the book for letters or **Pack** for equipment. Open [Actions before founding](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Continuity/Actions.png) for **Build** (camp), **People** (local letters) and **Overview** (Runa’s day). [After founding](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Switch/Actions.png), those same buttons open village projects, the roster and village reports. The clock adds speed and the daily report. Use **Journal → River lamp → Runa’s day** for care after founding.
 
 - Tap a [veined boulder](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Flint/Inspect.png) and choose **Break boulder**. Runa uses her flint pick automatically. Three [pick swings](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Flint/Swing.mp4) put two stone in her pack. Steer away to stop without breaking the rock. When travelling alone, **Actions → Gather → Break boulder** sends her to a nearby known rock. Look farther afield when the local supply runs out.
 - In a village, guide Runa to a boulder. Take the stone to the hall, open **Pack**, select the stone and choose **Give stack**. The flint pick stays with Runa outside the pack. Underground mining still requires a crafted pickaxe.
@@ -69,7 +69,7 @@ Runa starts alone with an axe, a flint pick, one log and three grain. Tap her po
 - **Actions → Build → Shelter** uses a log to make a portable home. Cancel during construction to keep the log. You can cook, rest and move the shelter. Neither a camp nor a letter is required to settle.
 
 - Use four logs to turn a tent into Runa’s blue cabin. Furnish it, plane boards and add a garden and hens. **Pack → Smith** lets you leave equipment for an overnight upgrade.
-- In the journal, choose **Explore rumours** for seven destinations, **Fish log** for your best catches, or **Cart in town** to visit Yrsa. She trades for personal logs on days 3, 6, 9 and so on from 07:00 until 19:00. Look beside the square or, without a square, the trading post.
+- In the journal, choose **River lamp → Explore rumours** for seven destinations, **Fish log** for your best catches, or **Cart in town** to visit Yrsa. She trades for personal logs on days 3, 6, 9 and so on from 07:00 until 19:00. Look beside the square or, without a square, the trading post.
 - Try **Long cast** on a manual trip. Cast in the band, ease during a surge, then pull before the line goes slack. For silver trout, bring the fly from Silver Falls at dawn, in the evening or in rain.
 - **Actions → Found village** previews the hall. Tap clear ground to move it. **Rotate** turns the entrance. Choose **Confirm site → Call the cart**. This packs any camp and returns a shelter log. When the cart unloads, choose **I’ll build** or **Appoint mayor**. You keep playing as Runa either way. The settlers start construction automatically. Both openings leave four planks, three stone and two loaves. Reserve one plank for a woodcutter and three planks and one stone for a sawmill.
 - Tap the cottage immediately left of **Map** for Village view. Tap Runa’s portrait in the same position to return. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Actions → Tools → Village life → My supper** to [eat or grill a shared fish](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Community/VillageSupper.jpg) at the completed hall gate. **Journal → Signe** lets you finish her favour.
@@ -82,7 +82,7 @@ On the solo trail, use **Actions → Find Runa** to centre the camera. Tap the s
 
 ### Meet your neighbours
 
-After raising the hall, tap a villager and choose [**View** beside their portrait](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Interaction/390x844Picked.png). **Cancel** returns to the map. You can also open **Journal → Unread → Village · Meet your neighbours → Neighbour book**. Use **Archive** after reading it.
+After raising the hall, tap a villager and choose [**View** beside their portrait](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Interaction/390x844Picked.png). **Cancel** returns to the map. You can also open **Journal → Unread → Village hall · Meet your neighbours → Neighbour book**. Use **Archive** after reading it.
 
 - [Marta](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Neighbours/Marta.png) likes woodland paths at 10:00. [Erik](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Neighbours/Erik.png) prefers woodworking at 15:00. Each of the 64 possible neighbours has a favourite subject and a preferred hour. Work comes first. Neighbours who like the same hour take turns when free.
 - Listen for the [next part of a story](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Neighbours/Friends.png) in the village or at the Lantern. Once there are more than two adults, the evening seat rotates among available neighbours. An invitation still lets you choose a guest.
@@ -105,9 +105,9 @@ Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](
 
 In River Meadow, look under the book beside Settings when a letter arrives. **Read** opens one new letter. **Open** shows the unread list when several arrive together. **Later** puts the notice away and keeps the letters unread, even after saving and restoring. If the space is busy, the notice waits. You can keep walking.
 
-Tap the book in either view. Its gold badge counts unread letters. **Unread** lists them without opening them. Choose a letter to read it, then find it again in **Archive**. Use **Close journal** to return directly to the map. Edda replaces her invitation each day. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. Reading never accepts a request.
+Tap the book in either view. Unread letters appear first with red wax seals. The gold badge counts them. Scroll the parchment by dragging or using the mouse wheel. **Unread** lists them without opening them. Choose a letter to read it, then find it again in **Archive**. Use **Close journal** to return directly to the map. Edda replaces her invitation each day. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. Reading never accepts a request.
 
-In Village, choose **Play as Runa** in the journal to reply or start an activity. While guiding Runa, open **Activities → Runa’s day** for care.
+The five tabs stay in place as you scroll. The envelope opens **Letters**. The lantern opens **River lamp** for requests, Runa’s day and rumours. In Village, choose **Play as Runa** there to take part. The trout opens **Fish log**. The stones show game results and the invitation to **Last Stone**. The wagon shows **Market days** and Yrsa’s current offers when she visits.
 
 - **Edda → Accept tonight** saves a place for the evening. **Walk to inn** takes Runa there. Tap the inn or choose **Lantern Inn** when you arrive. After founding this button is under **Tools**.
 - The table opens at 18:00 and closes at 22:00. If you wait for opening or sleep upstairs, time passes for the whole valley. The bed is free even before you choose a home. A fresh invitation comes each day. There’s no penalty for missing one.
@@ -120,13 +120,13 @@ In Village, choose **Play as Runa** in the journal to reply or start an activity
 
 For this trial Runa can explore, fish, cut timber, build and mine without managing energy. Staying awake is safe on both difficulties. Sleep still advances the clock. In Village mode she leaves personal meals, snacks and the village fish supply alone. Villagers still need supper.
 
-Open **Journal → Runa’s day** to check health and coins, eat voluntarily or visit the Lantern Inn. Treat injuries by a fire, shelter, hall or the inn. Cave combat has its own health. Visit the spring to recover there.
+Open **Journal → River lamp → Runa’s day** to check health and coins, eat voluntarily or visit the Lantern Inn. Treat injuries by a fire, shelter, hall or the inn. Cave combat has its own health. Visit the spring to recover there.
 
 ### Work and company at the Lantern
 
 [Erik’s first visit](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LanternDay/Boat.jpg) · [A second evening](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LanternDay/Return.jpg) · [Edda’s choice](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LanternDay/Advice.jpg) · [The river lamp](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LanternDay/Beacon.jpg)
 
-- Open **Journal → Runa’s day → Lantern Inn → Food & work** at the inn. Stay for a kitchen shift once a day. Walking away or changing roles cancels unfinished work. The initial wage is three personal coins. Village funds stay separate. Edda serves two bowls a day, initially for two coins each or a grilled fish.
+- Open **Journal → River lamp → Runa’s day → Lantern Inn → Food & work** at the inn. Stay for a kitchen shift once a day. Walking away or changing roles cancels unfinished work. The initial wage is three personal coins. Village funds stay separate. Edda serves two bowls a day, initially for two coins each or a grilled fish.
 - Join the evening table and choose **Company** after raising the hall. Invite a free neighbour early enough for the walk back, then wait or follow along. Talk again another evening to hear how their plans turned out. A larger village can spare a guest even without Runa. The first pair can send one when she joins them at the inn. Anyone with a job to finish stays at work.
 - Choose **Edda** and ask about the river. Talk on two evenings or give her a grilled fish after learning her favourite food. As a friend, advise her to lower the price of stew to one coin or raise kitchen pay to four. The choice lasts.
 - Choose **Rumours** to hear a merchant’s request. After accepting, use **Journal → River lamp** to reach Signe, hang the lamp and return to collect five coins. You can leave the task for another evening.
@@ -137,7 +137,7 @@ Open **Journal → Runa’s day** to check health and coins, eat voluntarily or 
 
 Tap a building on the map to inspect it. In River Meadow, [Nils’s turf cottage](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MillStory/Cottage.png) stands farther north along the west bank. Tap its [roof or millstone](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MillStory/InspectMill.png) before repair, or the wheel afterwards. Choosing **Walk to the mill** starts the trip. Tapping the [trading post](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MillStory/WidePost.png) as a solo traveller lets you visit Signe. The cabin and ruins can be inspected before founding. Their exploration actions are available in resident play after founding.
 
-As Runa, share grilled fish with Signe at the trading post. Read her letter and decide whether to take it. Reopen **Journal → Mill story** on the trail or in the village. You can leave the story at any point to build your own home.
+As Runa, share grilled fish with Signe at the trading post. Read her letter and decide whether to take it. Reopen **Journal → River lamp → Mill story** on the trail or in the village. You can leave the story at any point to build your own home.
 
 1. Deliver the letter to Nils. Follow the bank south and lift the wheel hub from the bank. Walking there leaves it untouched.
 2. Cut a fir or visit a stocked woodcutter to take one log. Fit the wheel at the mill. Keep a second log if you want to pitch camp afterwards.
@@ -463,7 +463,7 @@ In **Stone Crown**, walk northwest toward the coast from the hall. The beach nea
 
 ### Follow a rumour
 
-Guide **Runa** and open **Journal → Explore rumours**. Use the arrows to read four leads and choose **Follow the rumour**. Runa walks there. You can also find the sites yourself by exploring uncharted land on the starting side of the river. Walking reveals terrain. It never picks a reward.
+Guide **Runa** and open **Journal → River lamp → Explore rumours**. Use the arrows to read four leads and choose **Follow the rumour**. Runa walks there. You can also find the sites yourself by exploring uncharted land on the starting side of the river. Walking reveals terrain. It never picks a reward.
 
 | What you find | What to do |
 | --- | --- |
@@ -478,7 +478,7 @@ A new valley rolls the positions, first three clues’ order and supplies. A par
 
 For immediate entry, choose **Village → More → Explore and trade → Adventure map → [Enter dungeon](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/AdventureMap.png)**. Runa can go from day one without discovering the ruins or using provisions. If she’s scouting, wait for her to return. **Retreat** returns you to Village with Runa where she started. Both entrances share the same pack, encounters and rewards.
 
-To reach the arch on foot, guide Runa, open **Journal → Explore rumours**, turn to **4 / 4** and choose **Follow the rumour**. At the arch choose **Inspect ruins → [Enter troll cave](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CaveArch.png)**. Runa keeps the spear in her right hand while walking, guarding and thrusting underground. The wooden spear travels with Runa from day one and leaves her pack slots free. The village keeps working while Runa is underground. **Pause** freezes both.
+To reach the arch on foot, guide Runa, open **Journal → River lamp → Explore rumours**, turn to **4 / 4** and choose **Follow the rumour**. At the arch choose **Inspect ruins → [Enter troll cave](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CaveArch.png)**. Runa keeps the spear in her right hand while walking, guarding and thrusting underground. The wooden spear travels with Runa from day one and leaves her pack slots free. The village keeps working while Runa is underground. **Pause** freezes both.
 
 **Straight to the boss** · Follow the red diamonds from the [entrance](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/CaveEntrance.png). Stay on the outer gallery through both turns. The [narrow pass](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/WardenPass.png) opens into the [warden’s hall](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/WardenHall.png). You can walk all the way to his chest without fighting. Choose **Challenge → Risk 6** there to start the fight.
 
@@ -494,7 +494,7 @@ If you walked in, **Retreat** returns Runa to the arch. **Defeat** from either e
 
 ### Risk the ruins
 
-As Runa, open **Journal → Explore rumours** and turn to **4 / 4**. Follow the lead to the [choice at the arch](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/RuinChoice.png). No courier rank is required.
+As Runa, open **Journal → River lamp → Explore rumours** and turn to **4 / 4**. Follow the lead to the [choice at the arch](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/RuinChoice.png). No courier rank is required.
 
 - **Take 2 bread safely** adds both loaves to Runa’s pack. Free up space first if needed.
 - **Risk both** leaves the loaves behind for a 50% chance of a brass compass. Otherwise the vault is empty. Nothing already in your pack is lost.

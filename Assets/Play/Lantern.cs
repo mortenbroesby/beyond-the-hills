@@ -4,7 +4,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum InnPage { Journal, Inbox, Archive, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon, Market, Angling, News }
+        enum InnPage { Journal, Inbox, Archive, Requests, StoneBook, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon, Market, Angling, News }
         InnPage innPage;
         Letter reading;
         InnPage readOrigin;
@@ -52,6 +52,7 @@ namespace Hills
 
         void ShowInnPage(InnPage next)
         {
+            journalOffset=0;
             innPage=next;
             Open(Panel.Lantern);
         }
@@ -63,7 +64,7 @@ namespace Hills
             else if(innPage==InnPage.Kitchen) innPage=InnPage.Door;
             else if(innPage==InnPage.Beacon) innPage=town.AtTable ? InnPage.Table : InnPage.Journal;
             else if(innPage==InnPage.Read) innPage=readOrigin;
-            else if(innPage is InnPage.Inbox or InnPage.Archive or InnPage.Care or InnPage.Market or InnPage.Angling) innPage=InnPage.Journal;
+            else if(innPage is InnPage.Inbox or InnPage.Archive or InnPage.Requests or InnPage.StoneBook or InnPage.Care or InnPage.Market or InnPage.Angling) innPage=InnPage.Journal;
             else if(innPage==InnPage.Bed) innPage=InnPage.Door;
             else if(innPage is InnPage.Stories or InnPage.Stones) innPage=InnPage.Table;
             else CloseTrail();
@@ -79,18 +80,17 @@ namespace Hills
         void InnPanel()
         {
             float x=(W-370)/2,y=H-338;
-            bool mail=town.KitchenTicks==0 && innPage is InnPage.Journal or InnPage.Inbox or InnPage.Archive or InnPage.Read;
+            if(town.KitchenTicks==0 && BookPage) { IllustratedJournal(); return; }
+            bool mail=town.KitchenTicks==0 && innPage==InnPage.Read;
             if(mail)
             {
                 float height=MailHeight();
                 y=(H-height)/2;
                 Visual<MailFrame>(new Rect(x,y,370,height));
                 Rule(x+16,y+height-69,338);
-                bool close=innPage!=InnPage.Journal && !(innPage==InnPage.Read && readOrigin==InnPage.Door);
+                bool close=readOrigin!=InnPage.Door;
                 if(MailButton(x+14,y+height-58,close ? 144 : 342,"Back")) { LeaveInnPage(); return; }
                 if(close && MailButton(x+164,y+height-58,192,"Close journal")) { CloseTrail(); return; }
-                if(innPage==InnPage.Journal) { JournalPage(x,y); return; }
-                if(innPage is InnPage.Inbox or InnPage.Archive) { LetterList(x,y); return; }
                 y+=12;
             }
             else
@@ -137,57 +137,6 @@ namespace Hills
                         && town.BuyStew(false)) Save();
                     if(Key(1,"Trade grilled fish for stew",town.GrilledFish>0 && town.StewLeft>0)
                         && town.BuyStew(true)) Save();
-                    return;
-                case InnPage.Angling:
-                    Heading("Runa’s fishing records");
-                    Label(x+7,y+39,356,28,town.LastLength==0 ? "Long cast in the band to reach deep water" : "Last · "+town.FishReport,16,true,Cream);
-                    string[] tips={"Any hour","Evening","Dawn or rain","Fly at dawn, dusk or in rain"};
-                    for(int i=0;i<4;i++)
-                    {
-                        int cm=town.FishRecords[i];
-                        Label(x+12,y+70+i*48,346,26,Town.FishName((FishKind)(i+1))+" · "+(cm==0 ? "—" : cm+" cm"),17,true,Gold);
-                        Label(x+12,y+94+i*48,346,21,tips[i],14,true,Cream);
-                    }
-                    return;
-                case InnPage.Market:
-                    Heading("Yrsa’s travelling cart");
-                    string stop=town.SquareOpen ? "village square" : "trading post";
-                    if(!town.MarketOpen)
-                    {
-                        int next=town.Day+(3-town.Day%3)%3;
-                        if(next==town.Day && town.ClockMark>=96) next+=3;
-                        Body($"Every third day · 07:00–19:00\nNext visit · Day {next} at the {stop}\nBring logs in Runa’s pack to barter.");
-                        return;
-                    }
-                    if(!Personal || !town.GuidingHero) { Body("Guide Runa to trade at the "+stop+"."); return; }
-                    int marketDay=town.Day;
-                    int logs=town.Workers[town.Controlled].Count(Good.Log);
-                    string LotName(Lot item) => item switch {
-                        Lot.Boards=>"2 boards", Lot.Seeds=>"4 fir seeds", Lot.Pick=>"Gold-fitted pick",
-                        Lot.Furniture=>"Cabin furniture kit", Lot.Hens=>"Garden kit & hens",
-                        Lot.Map=>"Northern hills map", _=>"Wool cloak"
-                    };
-                    if(!town.AtMarket)
-                    {
-                        Body($"At the {stop} until 19:00 · Bring logs\n{LotName(town.Offer(0))} · {LotName(town.Offer(1))}\n{LotName(town.Offer(2))}");
-                        if(Key(0,"Walk to the cart",ready && !town.BuildingStop && !town.SettlersComing))
-                            WalkFromLetter(town.MarketX,town.MarketZ+1);
-                        return;
-                    }
-                    Label(x+10,y+39,350,28,$"Leaving at 19:00 · Pack · {logs} logs",16,true,Cream);
-                    for(int i=0;i<3;i++)
-                    {
-                        var lot=town.Offer(i);
-                        string issue=town.BarterIssue(i);
-                        int cost=Town.LogsFor(lot);
-                        string price=cost==1 ? "1 log" : cost+" logs";
-                        string caption=LotName(lot)+" · "+(issue=="" ? price : issue=="Need logs" ? "Need "+price : issue);
-                        if(Button(x+10,y+73+i*64,350,caption,false,issue=="",16,54) && town.Barter(marketDay,i))
-                        {
-                            Save();
-                            return;
-                        }
-                    }
                     return;
                 case InnPage.Read:
                     if(reading==Letter.Village) Heading("From the hall");
