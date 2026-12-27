@@ -324,7 +324,6 @@ namespace Hills
                 return;
             }
             if(tool==Tool.Field) { FieldControls(x,y); return; }
-            if(tool==Tool.Grove) { GroveControls(x,y); return; }
             if(tool is Tool.Square or Tool.Bonfire)
             {
                 bool fire=tool==Tool.Bonfire;

@@ -21,6 +21,14 @@ Players SHALL be able to mark mixed planting, cutting and protected land separat
 - **WHEN** the player previews a region and cancels or confirms
 - **THEN** only confirmed eligible cells change, protection prevents felling, and orders persist across harvest and same-build recovery
 
+#### Scenario: Release a mixed planting
+- **WHEN** a player removes a planting designation
+- **THEN** the tree stays, the cell becomes available to another lodge and the original forester cannot reseed it
+
+#### Scenario: Restrict the cutters
+- **WHEN** two sheds share a cutting plan and a marked tree is protected mid-trip
+- **THEN** neither shed nor idle Runa can harvest that tree, even after cutting elsewhere is reopened
+
 ### Requirement: Distinct timber
 Species SHALL affect appearance, growth, labour and physical returns.
 

@@ -260,7 +260,7 @@ namespace Hills
 
         public void ShowRoad(Town.RoadPlan plan) => ShowSquares(plan.Cells,plan.Issue==null,true);
 
-        public void ShowSquares(List<(int X,int Z)> cells,bool valid,bool road)
+        public void ShowSquares(List<(int X,int Z)> cells,bool valid,bool road,int pending=int.MaxValue)
         {
             HidePreview();
             int count=cells.Count;
@@ -278,7 +278,7 @@ namespace Hills
             for(int i=0;i<count;i++)
             {
                 var cell=cells[i];
-                float r=!road || i==0 || i==count-1 ? .48f : .385f;
+                float r=i>=pending ? .28f : !road || i==0 || i==count-1 ? .48f : .385f;
                 int v=4*i,t=6*i;
                 for(int j=0;j<4;j++)
                 {

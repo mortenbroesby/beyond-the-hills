@@ -79,14 +79,19 @@ namespace Hills
         bool RiverStrip(int x,int z) => SeaDistance(x,z)<=1 || Math.Abs(x-RiverX(z))<=HalfWidth(z)+1;
         public bool Bank(int x, int z) => RiverStrip(x,z) && (!Bridges.Contains(z) || SeaDistance(x,z)<=1);
 
-        bool PlotIn(GridFootprint area,Site except=null,bool allowClearing=false)
+        bool PlotIn(GridFootprint area,Site except=null,bool allowClearing=false,bool ignoreGroves=false)
         {
+            if(!ignoreGroves)
+                foreach(var lodge in Sites)
+                    if(lodge!=except && lodge.Kind==Kind.Forester)
+                        foreach(var p in lodge.Grove)
+                            if(area.Overlaps(StepArea(p.X,p.Z))) return true;
             if(FieldIn(area,except)) return true;
             foreach (WildFind find in Finds)
                 if (area.Overlaps(StepArea(find.X, find.Z))) return true;
             foreach (Plot tree in Trees)
                 if (area.Overlaps(StepArea(Parent(tree.GX), Parent(tree.GZ))) &&
-                    (!allowClearing || Claimed(Parent(tree.GX),Parent(tree.GZ)))) return true;
+                    (!allowClearing || ProtectedTree(Parent(tree.GX),Parent(tree.GZ)) || Claimed(Parent(tree.GX),Parent(tree.GZ)))) return true;
             foreach (Plot p in Plots)
                 if (area.Contains(p.GX, p.GZ)) return true;
             return false;

@@ -13,3 +13,9 @@ Add non-destructive seasonal picking and tapping, using village food and craft o
 Starvation while waiting for the first harvest, depleted seed or plank reserves, cutting an in-flight protected target, stale claims, invalid saves, hidden geometry, and UI overlap. Exercise cancellations, replay and long-run autonomous play.
 
 The classic settlement copper regression exhausted the three-tree stand while the quarry was opening. Place a finite stand on the western edge of explored ground, clear of the starting yards, for initial fuel and construction. No free inventory or passive renewal. Check ordinary starts against the new footprints.
+
+## Painting rules
+
+Reuse the farm brush and 12-step door radius for planting. A lodge owns a list of planting cells, each with a chosen species. Painting over a living tree changes only its successor. Clearing a designation releases land without felling the tree. Other lodges and construction respect reservations. A mayor may only manage its own orders. Player edits end that delegation.
+
+The cutting plan is village-wide so a second shed or idle Runa cannot defeat it. Painting a cutting area limits automatic harvesting to marked ground. Explicitly choosing unrestricted cutting releases the limit while preserving protected trees. Protection blocks manual and automatic cuts, including interrupted trips and construction clearance. Use a separate preview for each brush. Edits are checked again at confirmation. Clearing marks costs no goods and never fells a tree.

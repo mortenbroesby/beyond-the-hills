@@ -46,7 +46,7 @@ static class ForestChecks
         change.Sites.Add(new Site {Kind=Kind.Forester,X=-5,Complete=true});
         change.Tick(.05f);
         Check(!change.Workers.Exists(w=>w.SiteIndex==1 && w.Task==Work.Replant),"Cutters cannot plant");
-        Check(change.SetGrove(2,-5,-4,true),"Mark a grove for the lodge");
+        Check(change.MarkWood(2,WoodOrder.Birch,new[]{(-5,-4)}),"Mark a grove for the lodge");
         change.Tick(.05f);
         Check(change.FirSeeds==1 && !change.Workers.Exists(w=>w.SiteIndex==1 && w.Task==Work.Replant),
             "Recheck grove management before spending a seed");
@@ -54,9 +54,38 @@ static class ForestChecks
         Check(change.Trees[0].Birch && change.GroveCount(change.Sites[2])==1,"Spend the last seed in the new grove");
     }
 
+    static void Painting()
+    {
+        var t=new Town();
+        t.Knowledge[(int)Study.Nursery]=true;
+        t.RegisterSite(new Site {Kind=Kind.Forester,Complete=true,X=-7,Z=0});
+        t.RegisterSite(new Site {Kind=Kind.Woodcutter,Complete=true,X=6,Z=4});
+        t.RegisterSite(new Site {Kind=Kind.Woodcutter,Complete=true,X=-7,Z=6});
+        bool Paint(int i,WoodOrder op,params (int X,int Z)[] cells)=>t.MarkWood(i,op,cells);
+        Check(!Paint(1,WoodOrder.Birch,(-3,3),(0,0)) && !t.Sites[1].GroveSet,"Atomic invalid brush");
+        var road=t.PlanRoad(-5,-4,-4,-4);
+        Check(Paint(1,WoodOrder.Fir,(-5,-4)) && !road.IsCurrent(t) && !t.CanRoad(-5,-4),"Planting reserves ground");
+        Check(Paint(1,WoodOrder.Release,(-5,-4)) && t.CanRoad(-5,-4),"Return unplanted land");
+        Check(Paint(1,WoodOrder.Birch,(-3,3)) && Paint(1,WoodOrder.Fir,(-3,5)) &&
+            t.GroveCount(t.Sites[1])==2 && !t.Trees[0].Birch,"Mixed successor plan leaves old trees intact");
+        Check(Paint(1,WoodOrder.Release,(-3,5)) && t.Trees.Count==3,"Release without cutting");
+        Check(Paint(2,WoodOrder.Cut,(-3,3)) && t.ValidGroves(),"Limit the cutters");
+        Until(t,()=>t.Workers.Exists(w=>w.Task==Work.Chop));
+        Check(Paint(3,WoodOrder.Protect,(-3,3)),"Protect an active target");
+        t.Tick(25);
+        Check(t.Trees.Count==3 && !t.Workers.Exists(w=>w.Task==Work.Chop),"No other cuts or stale swing");
+        t=BreadRouteChecks.Copy(t);
+        Check(t.ValidGroves() && t.ProtectedTree(-3,3) && t.LimitCutting && t.OpenCutting(2),"Restore separate protection");
+        t.Tick(90);
+        Check(t.Trees.Count==1 && t.Trees[0].GX==Town.Fine(-3) && t.Trees[0].GZ==Town.Fine(3),"Both cutters respect protection");
+        Check(Paint(2,WoodOrder.Unprotect,(-3,3)),"Explicitly release protection");
+        Until(t,()=>t.Trees.Count==0);
+    }
+
     public static void Run()
     {
         Appointments();
+        Painting();
         foreach(var mode in new[]{Difficulty.Easy,Difficulty.Normal})
         {
             var village=Town.InhabitedVillage(7,mode,appointMayor:true);
@@ -74,10 +103,11 @@ static class ForestChecks
             var lodge=new Site { Kind=Kind.Forester, Complete=true, X=-5 };
             t.Sites.Add(lodge);
             t.Plots.Add(new Plot { Kind=PlotKind.Flowers,GX=Town.Fine(-5),GZ=Town.Fine(-4) });
-            Check(!t.SetGrove(1,-5,1,birch) && !t.SetGrove(1,-90,0,birch),"Reject invalid grove");
-            Check(t.SetGrove(1,-5,-4,birch) && t.ValidGroves(),"Designate woodland");
+            Check(!t.MarkWood(1,WoodOrder.Fir,new[]{(-5,1)}) && !t.MarkWood(1,WoodOrder.Fir,new[]{(-90,0)}),"Reject invalid grove");
+            var species=birch ? WoodOrder.Birch : WoodOrder.Fir;
+            Check(t.MarkWood(1,species,new[]{(-5,-3)}) && t.ValidGroves(),"Designate woodland");
             t.Sites.Add(new Site {Kind=Kind.Forester,Complete=true,X=-1,Z=-4});
-            Check(!t.SetGrove(2,-4,-4,!birch),"No overlapping groves");
+            Check(!t.MarkWood(2,species,new[]{(-5,-3)}),"No overlapping groves");
             t.Sites.RemoveAt(2);
             t.Suspend(1);
             t.Tick(6);
@@ -89,7 +119,7 @@ static class ForestChecks
             var options=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
             t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
             lodge=t.Sites[1];
-            Check(t.ValidGroves() && t.ValidForaging() && t.HutWorker(lodge)==t.Workers[3] && lodge.Birch==birch,"Grove and forester restored");
+            Check(t.ValidGroves() && t.ValidForaging() && t.HutWorker(lodge)==t.Workers[3] && lodge.Grove[0].Order==species,"Grove and forester restored");
             Until(t,()=>t.Trees.Count==1);
             var tree=t.Trees[0];
             Check(t.GroveCount(lodge)==1 && t.FirSeeds==0 && tree.Birch==birch &&
@@ -102,7 +132,7 @@ static class ForestChecks
             Until(t,()=>t.GroveCount(lodge)==1);
             Check(t.Sites[2].Logs==1 && t.Available(Good.Log)==(birch ? 0 : 1),"Harvest yield and reseeding");
             Check(t.Trees.Count==1 && t.FirSeeds==0,"Only the marked grove is replanted");
-            lodge.GroveX=int.MinValue;
+            lodge.Grove[0]=new Woodland(int.MinValue,0,species);
             Check(!t.ValidGroves(),"Reject invalid saved grove");
         }
         Console.WriteLine("Passed grove placement, delivery, birch and fir growth, replanting and recovery.");

@@ -30,8 +30,6 @@ namespace Hills
         public long ResidentFaces; // One bit per stable villager face.
         public int HutFace=-1, HarvestFace=-1, NextFarmer, Baskets;
         public List<BerryPatch> Patches=new List<BerryPatch>();
-        public int GroveX, GroveZ;
-        public bool GroveSet, Birch;
         public bool Complete, Suspended;
         public bool Furnished, SupplyHall;
         public static int CapacityOf(Kind kind) => BuildingLayout.For(kind).Beds;
@@ -691,7 +689,7 @@ namespace Hills
             {
                 int x = Parent(tree.GX), z = Parent(tree.GZ);
                 int distance = Math.Abs(x-cx) + Math.Abs(z-cz);
-                if (!tree.Ripe || distance >= best || AcrossRiver(x,z) || Claimed(x,z) || PendingClear(x,z)) continue;
+                if (!tree.Ripe || distance >= best || !CanCut(x,z) || AcrossRiver(x,z) || Claimed(x,z) || PendingClear(x,z)) continue;
                 best = distance;
                 closest = tree;
             }
@@ -868,7 +866,7 @@ namespace Hills
                 int x = w.PickupX, z = w.PickupZ;
                 bool plant = w.Task == Work.Replant;
                 if ((plant && !CanReplant(s,x,z)) ||
-                    (!plant && TreeAt(x,z)?.Ripe != true) ||
+                    (!plant && (!CanCut(x,z) || TreeAt(x,z)?.Ripe != true)) ||
                     (HasTarget && Parent(TargetGX)==x && Parent(TargetGZ)==z))
                 {
                     w.GoHome();

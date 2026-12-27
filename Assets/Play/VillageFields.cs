@@ -60,6 +60,74 @@ namespace Hills
             SiteButton(MapCommand.DoneFields,x+161,y+253,155,"Done");
         }
 
+        WoodOrder woodBrush;
+        bool allCuts;
+        bool PaintingWood => town.Sites[site].Kind is Kind.Woodcutter or Kind.Forester;
+
+        void BeginWood(WoodOrder order,bool unrestricted=false)
+        {
+            woodBrush=order;
+            allCuts=unrestricted;
+            if(tool!=Tool.Field) BeginPaint(town.Sites[site],Crop.Wheat);
+            else { painted.Clear(); fieldIssue=null; }
+            DrawWoodPlan();
+        }
+
+        void DrawWoodPlan()
+        {
+            var workplace=town.Sites[site];
+            bool lodge=workplace.Kind==Kind.Forester;
+            var cells=new System.Collections.Generic.List<(int X,int Z)>(painted);
+            foreach(var p in lodge ? workplace.Grove : town.TimberMarks)
+                if(woodBrush==WoodOrder.Release || p.Order==woodBrush ||
+                    (woodBrush==WoodOrder.Unprotect && p.Order==WoodOrder.Protect))
+                    cells.Add((p.X,p.Z));
+            world.ShowSquares(cells,true,false,painted.Count);
+            if(lodge) world.FarmRange(workplace);
+        }
+
+        void WoodlandControls(float x,float y)
+        {
+            bool lodge=town.Sites[site].Kind==Kind.Forester;
+            bool ready=painted.Count>0 || allCuts;
+            PanelSurface(new Rect(x,y-114,370,170));
+            void Choice(int i,int n,WoodOrder order,string title,bool all=false)
+            {
+                float width=360f/n;
+                bool selected=woodBrush==order && allCuts==all;
+                bool enabled=selected || (painted.Count==0 && (!all || town.LimitCutting));
+                if(Button(x+7+i*width,y-109,width-4,title,selected,enabled,15) && !selected) BeginWood(order,all);
+            }
+            if(lodge)
+            {
+                Choice(0,3,WoodOrder.Fir,"Fir");
+                Choice(1,3,WoodOrder.Birch,"Birch");
+                Choice(2,3,WoodOrder.Release,"Release");
+            }
+            else
+            {
+                Choice(0,4,WoodOrder.Cut,"Cut");
+                Choice(1,4,WoodOrder.Protect,"Protect");
+                Choice(2,4,WoodOrder.Unprotect,"Unprotect");
+                Choice(3,4,WoodOrder.Cut,"All areas",true);
+            }
+            string text=allCuts ? "Allow cutting outside marked areas" : woodBrush switch
+            {
+                WoodOrder.Cut=>"All cutters use marked areas only",
+                WoodOrder.Protect=>"Keep these trees standing",
+                WoodOrder.Unprotect=>"Remove protection here",
+                WoodOrder.Release=>"Stop planting · Keep existing trees",
+                WoodOrder.Birch=>"Birch · Fast growth · 1 log",
+                _=>"Fir · Slower growth · 2 logs"
+            };
+            Label(x,y-62,370,28,text,16,true,Gold);
+            string hint=allCuts ? "Protected trees stay safe" : panField ? "Drag to move · Pinch to zoom" :
+                fieldIssue ?? (ready ? $"{painted.Count} selected"+(lodge && woodBrush!=WoodOrder.Release ? " · 1 seed per planting" : "") :
+                lodge ? "Tap or drag inside the range" : "Tap or drag across woodland");
+            Label(x,y-34,370,31,hint,15);
+            PaintButtons(x,y,ready);
+        }
+
         void BeginPaint(Site farm,Crop crop)
         {
             panField=false;
@@ -86,6 +154,7 @@ namespace Hills
 
         void Paint(Vector2Int cell,bool toggle)
         {
+            if(PaintingWood && allCuts) return;
             var square=(cell.x,cell.y);
             int i=painted.IndexOf(square);
             if(i>=0)
@@ -97,16 +166,18 @@ namespace Hills
             {
                 painted.Add(square);
                 var cellPlan=new[]{new CropSquare(cell.x,cell.y,paintCrop)};
-                fieldIssue=PaintingBushes ? town.BushIssue(site,cellPlan) : town.FieldIssue(site,cellPlan);
+                fieldIssue=PaintingWood ? town.WoodIssue(site,woodBrush,cell.x,cell.y) : PaintingBushes ? town.BushIssue(site,cellPlan) : town.FieldIssue(site,cellPlan);
                 if(fieldIssue!=null) { painted.RemoveAt(painted.Count-1); return; }
             }
             fieldIssue=null;
+            if(PaintingWood) { DrawWoodPlan(); return; }
             world.ShowSquares(painted,true,false);
             world.FarmRange(town.Sites[site]);
         }
 
         void FieldControls(float x,float y)
         {
+            if(PaintingWood) { WoodlandControls(x,y); return; }
             bool ready=painted.Count>0;
             float top=y-(PaintingBushes ? 66 : 114);
             PanelSurface(new Rect(x,top,370,y+56-top));
@@ -133,6 +204,11 @@ namespace Hills
             Label(x,top+3,370,27,title,18,true,Gold);
             Label(x,y-34,370,31,panField ? "Drag to move · Pinch to zoom" : fieldIssue ?? (ready ? hint :
                 $"Tap or drag within {Town.FieldRange} tiles of the door"),16);
+            PaintButtons(x,y,ready);
+        }
+
+        void PaintButtons(float x,float y,bool ready)
+        {
             if(Button(x+6,y+4,98,"Confirm",true,ready)) ConfirmTool();
             if(Button(x+110,y+4,80,panField ? "Paint" : "Pan",panField,true,16)) panField=!panField;
             if(Button(x+196,y+4,74,"Reset",false,ready,16))
@@ -140,7 +216,8 @@ namespace Hills
                 painted.Clear();
                 fieldIssue=null;
                 world.HidePreview();
-                world.FarmRange(town.Sites[site]);
+                if(PaintingWood) BeginWood(woodBrush);
+                else world.FarmRange(town.Sites[site]);
             }
             if(Button(x+276,y+4,88,"Cancel",size:16)) Map();
         }

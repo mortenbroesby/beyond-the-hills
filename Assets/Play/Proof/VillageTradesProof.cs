@@ -682,10 +682,10 @@ namespace Hills
                     if(!town.Place(Kind.Forester,-5,0)) throw new Exception("Lodge");
                     Advance(30);
                     SelectSite(1,true);
-                    plantBirch=true;
-                    tool=Tool.Grove;
-                    target=new Vector2Int(-5,-4);
-                    world.GroveGuide(-5,-4,GroveAllowed());
+                    PressOrder(MapCommand.Birch);
+                    PaintLine(new Vector2Int(-6,-4),new Vector2Int(-4,-4));
+                    PaintLine(new Vector2Int(-6,-3),new Vector2Int(-4,-3));
+                    if(painted.Count<3 || town.Sites[1].GroveSet) throw new Exception("Grove preview");
                     world.Focus(-5,-2);
                     world.Size=zoom=narrow?8:6;
                     toast="";

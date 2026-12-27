@@ -900,6 +900,20 @@ namespace Hills
                     Shot("VillageRack");
                     return ProofAction.Hold;
                 case 434:
+                    if(tool!=Tool.Field)
+                    {
+                        PressOrder(MapCommand.Cutting);
+                        var tree=town.Trees.Find(p=>p.Ripe);
+                        world.Focus(Town.Parent(tree.GX),Town.Parent(tree.GZ));
+                        world.Size=zoom=narrow?6:5;
+                        Paint(new Vector2Int(Town.Parent(tree.GX),Town.Parent(tree.GZ)),true);
+                        if(painted.Count!=1 || town.LimitCutting) throw new Exception("Cut preview");
+                        Shot("CutArea");
+                        frame--;
+                        return ProofAction.Hold;
+                    }
+                    Map();
+                    if(town.LimitCutting) throw new Exception("Cancel cut preview");
                     Deselect();
                     SelectWorker(0);
                     PlayAs();

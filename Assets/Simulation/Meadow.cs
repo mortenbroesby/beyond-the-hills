@@ -36,8 +36,8 @@ namespace Hills
         {
             FirSeeds--;
             var tree=Fir(x,z);
-            tree.Birch=lodge!=null && lodge.Birch;
-            tree.LodgeFir=lodge!=null && !lodge.Birch;
+            tree.Birch=lodge!=null && lodge.Grove[AtWood(lodge.Grove,x,z)].Order==WoodOrder.Birch;
+            tree.LodgeFir=lodge!=null && !tree.Birch;
             Trees.Add(tree);
             forestryRevision++;
         }
@@ -192,8 +192,9 @@ namespace Hills
             if (find != null) return "Gather the wild seeds first";
             Plot tree = TreeAt(x,z);
             if (tool == PlotKind.Fell)
-                return tree == null ? "Choose a managed tree" : tree.Ripe ? null : tree.Birch ? "Birch is still growing" : "Fir is still growing";
+                return ProtectedTree(x,z) ? "Protected woodland" : tree == null ? "Choose a managed tree" : tree.Ripe ? null : tree.Birch ? "Birch is still growing" : "Fir is still growing";
             if (tree != null) return tree.Birch ? "A birch grows here" : "A fir grows here";
+            foreach(var lodge in Sites) if(InGrove(lodge,x,z)) return "Reserved for forestry";
             if(tool==PlotKind.Plant)
             {
                 if(crop<Crop.Wheat || crop>Crop.Carrot) return "Choose a crop";

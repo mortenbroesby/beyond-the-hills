@@ -13,7 +13,7 @@ namespace Hills
         bool proof => false;
 #endif
 
-        enum Tool { Inspect, Place, Square, Bonfire, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
+        enum Tool { Inspect, Place, Square, Bonfire, Road, Decorate, Bridge, Field, Poles, Wind, Machinery }
         enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
@@ -1059,12 +1059,6 @@ namespace Hills
                 if(!panField) Paint(cell,true);
                 return;
             }
-            if(tool==Tool.Grove)
-            {
-                target=cell;
-                world.GroveGuide(cell.x,cell.y,GroveAllowed());
-                return;
-            }
             if(tool==Tool.Bonfire)
             {
                 target=cell;
@@ -1167,6 +1161,16 @@ namespace Hills
         {
             if(tool==Tool.Field)
             {
+                if(PaintingWood)
+                {
+                    if(allCuts ? town.OpenCutting(site) : town.MarkWood(site,woodBrush,painted))
+                    {
+                        SelectSite(site,false);
+                        Save();
+                    }
+                    else fieldIssue="Land changed · Reset and paint again";
+                    return;
+                }
                 var plan=PaintPlan();
                 if(PaintingBushes)
                 {
@@ -1196,11 +1200,6 @@ namespace Hills
                 Map();
                 world.Focus(p.x,p.y);
                 Notice("Square open · Prepare a bed and supper");
-                return;
-            }
-            if(tool==Tool.Grove && GroveAllowed() && town.SetGrove(site,p.x,p.y,plantBirch))
-            {
-                SelectSite(site,false);
                 return;
             }
             if(tool==Tool.Bridge && town.BuildBridge(p.y))
