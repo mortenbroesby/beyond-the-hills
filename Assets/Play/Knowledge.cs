@@ -89,6 +89,8 @@ namespace Hills
         {
             researchFromBuild=panel==Panel.Construct;
             inspected=Study.Practice;
+            studyOffset=0;
+            shownStudy=null;
             proposedCraft=town.RiverCraft==RegionalCraft.None ? RegionalCraft.Stonecutters : town.RiverCraft;
             Open(Panel.Knowledge);
         }
@@ -119,7 +121,7 @@ namespace Hills
                 var kind=stone ? Kind.Quarry : Kind.Sawmill;
                 var record=town.CraftShift(craft,yesterday);
                 Inset(new Rect(x+10,top,width-20,137),Walnut);
-                WorkshopPicture(kind,new Rect(x+15,top+3,68,64));
+                ActionIcon(x+17,top+3,64,stone ? MarkArt.Work : MarkArt.Logs);
                 string name=CraftName(craft);
                 if(Button(x+86,top+8,width-108,name+"  ›",size:17))
                 {
@@ -167,7 +169,7 @@ namespace Hills
         {
             if(page!=0) { CraftComparison(); return; }
             if(!journalArt) journalArt=Resources.Load<Texture2D>("JournalArt");
-            float width=Min(W-16,narrow?470:838),height=Min(H-16,narrow?710:530);
+            float width=Min(W-16,narrow?470:838),height=Min(H-16,narrow?622:475);
             float x=(W-width)/2,y=(H-height)/2;
             Outline(new Rect(x,y,width,height),Binding,JournalBrass,20,2);
             BookIcon(5,x+36,y+33,64);
@@ -210,25 +212,63 @@ namespace Hills
             float body=y+height-top-10;
             float listWidth=narrow ? span : span*.55f;
             float listHeight=narrow ? body-147 : body;
-            float row=listHeight/6,cell=(listWidth-6)/2;
-            for(int i=0;i<Topics.Length;i++)
-            {
-                var item=Topics[i];
-                var r=new Rect(left+i%2*(cell+6),top+i/2*row,cell,row-3);
-                bool selected=inspected==item,known=town.Learned(item);
-                Outline(r,selected?Pine:Ink,selected?Gold:Line,9,selected?2:1);
-                float side=Min(41,r.height-6);
-                if(ResearchCatalog.Reward(item) is Kind building)
-                    WorkshopPicture(building,new Rect(r.x+5,r.center.y-side/2,side,side));
-                else ActionIcon(r.x+5,r.center.y-side/2,side,StudyIcon(item));
-                float a=r.x+side+6,w=cell-side-9;
-                Label(a,r.center.y-20,w,21,ResearchCatalog.Caption(item),16,true,selected?Gold:Cream);
-                Label(a,r.center.y,w,19,known?"Learned":town.StudyCost(item)+" points",14,false,known?Gold:MutedText);
-                if(ActionAt(r,StudyName(item))) { inspected=item; return; }
-            }
+            StudyList(new Rect(left,top,listWidth,listHeight));
             var detail=narrow ? new Rect(left,top+listHeight+4,span,143) :
                 new Rect(left+listWidth+9,top,span-listWidth-9,body-3);
             KnowledgeEntry(detail);
+        }
+
+        const float StudyRow=64;
+        float studyOffset;
+        Study? shownStudy;
+
+        Rect StudyCard(int index,float width)
+        {
+            float cell=(width-18)/2;
+            return new Rect(index%2*cell,index/2*StudyRow-Round(studyOffset),cell-5,StudyRow-4);
+        }
+
+        void StudyList(Rect area)
+        {
+            float limit=Max(0,(Topics.Length+1)/2*StudyRow-area.height);
+            if(shownStudy!=inspected)
+            {
+                float top=System.Array.IndexOf(Topics,inspected)/2*StudyRow;
+                studyOffset=Clamp(studyOffset,top+StudyRow-area.height,top);
+                shownStudy=inspected;
+            }
+            studyOffset=Clamp(studyOffset,0,limit);
+            BeginList(area,limit);
+            for(int i=0;i<Topics.Length;i++)
+            {
+                var r=StudyCard(i,area.width);
+                if(r.yMax<=0 || r.y>=area.height) continue;
+                var item=Topics[i];
+                bool selected=inspected==item,known=town.Learned(item);
+                Outline(r,selected?Pine:Ink,selected?Gold:Line,9,selected?2:1);
+                ActionIcon(r.x+4,r.center.y-19,38,StudyIcon(item));
+                float a=r.x+43,w=r.width-46;
+                Label(a,r.center.y-20,w,21,ResearchCatalog.Caption(item),16,true,selected?Gold:Cream);
+                Label(a,r.center.y,w,19,known?"Learned":town.StudyCost(item)+" points",14,false,known?Gold:MutedText);
+                // Keep keyboard submit on visible cards. The viewport handles taps and drags.
+                var hit=new Rect(area.x+r.x,area.y+Max(0,r.y),r.width,Min(area.height,r.yMax)-Max(0,r.y));
+                if(ActionAt(hit,StudyName(item))) inspected=item;
+                hitLayer[actionIndex-1].pickingMode=UnityEngine.UIElements.PickingMode.Ignore;
+            }
+            EndList();
+            ScrollBar(area,limit,studyOffset);
+        }
+
+        void StudyInput(ListGesture gesture)
+        {
+            if(!ScrollInput(listArea,listLimit,ref studyOffset,gesture)) return;
+            for(int i=0;i<Topics.Length;i++)
+            {
+                var r=StudyCard(i,listArea.width);
+                if(!r.Contains(gesture.mousePosition-listArea.position) || !r.Contains(scrollStart-listArea.position)) continue;
+                inspected=Topics[i];
+                return;
+            }
         }
 
         void KnowledgeEntry(Rect r)
@@ -240,13 +280,8 @@ namespace Hills
             Kind? missing=town.MissingWorkshop(inspected);
             float x=r.x+12,w=r.width-24,y=r.yMax-56;
             int cost=town.StudyCost(inspected),gap=cost-town.KnowledgePoints;
-            if(!narrow)
-            {
-                var picture=new Rect(r.center.x-62,r.y+12,124,122);
-                if(reward.HasValue) WorkshopPicture(reward.Value,picture);
-                else ActionIcon(picture.x,picture.y,120,StudyIcon(inspected));
-            }
-            float heading=narrow?r.y+6:r.y+140;
+            if(!narrow) ActionIcon(r.center.x-55,r.y+10,110,StudyIcon(inspected));
+            float heading=narrow?r.y+6:r.y+126;
             Label(x,heading,w,26,StudyName(inspected),20,true,Pen);
             Label(x,heading+26,w,narrow?34:49,Benefit(inspected),15,false,Pen);
             string status=done ? !river ? "Learned" : town.RiverCraft==RegionalCraft.None ?

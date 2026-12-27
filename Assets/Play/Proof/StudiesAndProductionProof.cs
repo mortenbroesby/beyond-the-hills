@@ -8,11 +8,27 @@ namespace Hills
     {
         ProofAction CheckKnowledge(int step)
         {
+            float FisheryOffset() => Mathf.Min(BuildLimit,Array.IndexOf(Projects,(Kind?)Kind.Fishery)/BuildColumns*(CardHeight+CardGap));
             switch(step)
             {
                 case 1:
                     BeginRiverSchool();
                     OpenKnowledge();
+                    GuestAction("Hospitality");
+                    if(listOwner!=Panel.Knowledge || listLimit<=0) throw new Exception("Book needs a scrollable study list");
+                    void Swipe(GestureType type,Vector2 point) =>
+                        StudyInput(new ListGesture {type=type,mousePosition=point});
+                    var start=listArea.center+Vector2.up*70;
+                    Swipe(GestureType.MouseDown,start);
+                    Swipe(GestureType.MouseDrag,start-Vector2.up*140);
+                    Swipe(GestureType.MouseUp,start-Vector2.up*140);
+                    if(studyOffset!=listLimit || inspected!=Study.Hospitality || town.KnowledgePoints!=0)
+                        throw new Exception("Study drag changed selection or balance");
+                    RefreshScreen();
+                    var last=listArea.position+StudyCard(Topics.Length-1,listArea.width).center;
+                    Swipe(GestureType.MouseDown,last);
+                    Swipe(GestureType.MouseUp,last);
+                    if(inspected!=Topics[Topics.Length-1]) throw new Exception("Last study unreachable");
                     GuestAction("Hospitality");
                     Shot("Requirements");
                     break;
@@ -72,7 +88,42 @@ namespace Hills
                 case 9:
                     Back();
                     if(panel!=Panel.Map) throw new Exception("Leave Book");
+                    Open(Panel.Construct);
+                    GuestAction("All projects");
+                    buildOffset=FisheryOffset();
+                    RefreshScreen();
+                    Shot("BuildPlans");
                     break;
+                case 10:
+                    var area=listArea;
+                    var point=area.position+BuildCard(Array.IndexOf(Projects,(Kind?)Kind.Fishery),area.width).center;
+                    void InspectFishery()
+                    {
+                        BuildInput(area,new ListGesture {type=GestureType.MouseDown,mousePosition=point});
+                        BuildInput(area,new ListGesture {type=GestureType.MouseUp,mousePosition=point});
+                    }
+                    int before=town.KnowledgePoints;
+                    InspectFishery();
+                    if(unlockProject!=Kind.Fishery || panel!=Panel.Construct) throw new Exception("Review in Build");
+                    GuestAction("Back");
+                    if(unlockProject!=null || buildOffset!=FisheryOffset() || town.KnowledgePoints!=before)
+                        throw new Exception("Cancel Build purchase");
+                    InspectFishery();
+                    Shot("BuildReview");
+                    break;
+                case 11:
+                    int points=town.KnowledgePoints;
+                    GuestAction("Unlock · 40 points");
+                    if(!town.Unlocked(Kind.Fishery) || town.KnowledgePoints!=points-40 || tool==Tool.Place ||
+                        panel!=Panel.Construct || unlockProject!=null || buildOffset!=FisheryOffset() ||
+                        town.Sites.Exists(site=>site.Kind==Kind.Fishery) || town.BuyKnowledge(Study.Practice))
+                        throw new Exception("Build purchase must spend once without placing");
+                    Shot("BuildLearned");
+                    break;
+                case 12:
+                    StartValley(saved);
+                    if(!town.Unlocked(Kind.Fishery)) throw new Exception("Restore Build purchase");
+                    return ProofAction.Finish;
             }
             return ProofAction.Hold;
         }

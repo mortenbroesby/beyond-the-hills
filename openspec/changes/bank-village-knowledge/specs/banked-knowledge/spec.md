@@ -8,7 +8,7 @@ The village SHALL retain scholar work as fungible points and only spend it on au
 
 #### Scenario: Choice
 - **WHEN** a player browses a locked building or an improvement
-- **THEN** the book shows the benefit, price, balance and missing conditions without spending
+- **THEN** Build or the Book shows the benefit, price, balance and any missing conditions without spending
 - **AND** an explicit affordable purchase deducts once and does not place a building
 
 #### Scenario: Local conditions

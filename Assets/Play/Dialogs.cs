@@ -540,7 +540,29 @@ namespace Hills
             Label(x+44,y,width-136,44,name,22,true,Gold);
             if(Button(x+width-(home?46:84),y,home?46:84,home?"×":"Back",size:home?24:16))
             { Back(); return; }
-            WorkshopMenu(x,y+52,width);
+            if(unlockProject is Kind project) BuildUnlock(project,x,y+52,width);
+            else WorkshopMenu(x,y+52,width);
+        }
+
+        Kind? unlockProject;
+
+        void BuildUnlock(Kind project,float x,float y,float width)
+        {
+            var study=Town.RequiredStudy(project).Value;
+            int price=town.StudyCost(study);
+            bool ready=town.CanBuyKnowledge(study);
+            WorkshopPicture(project,new Rect(x+width/2-60,y,120,112));
+            Label(x,y+111,width,30,BuildingName(project),22,true,Gold);
+            Label(x,y+142,width,24,StudyName(study),17,true);
+            Label(x+8,y+167,width-16,46,Benefit(study),16);
+            string balance=ready ? $"{town.KnowledgePoints} points · {town.KnowledgePoints-price} left after unlock" :
+                town.Learned(study) ? "Already learned" : "Requirements changed";
+            Label(x,y+218,width,32,balance,16,true,Gold);
+            if(MailButton(x+8,y+257,width-16,"Unlock · "+price+" points",true,ready))
+            {
+                if(town.BuyKnowledge(study)) Save();
+                unlockProject=null;
+            }
         }
 
         void BuildDirectory(float x,float y,float width)
@@ -595,7 +617,12 @@ namespace Hills
                 if(i==SquareCard || i==BonfireCard) { SquareMode(i==BonfireCard); return; }
                 if(ProjectAt(i) is Kind kind)
                 {
-                    if(!town.Unlocked(kind)) { OpenKnowledge(); inspected=Town.RequiredStudy(kind).Value; }
+                    if(!town.Unlocked(kind))
+                    {
+                        var study=Town.RequiredStudy(kind).Value;
+                        if(town.CanBuyKnowledge(study)) unlockProject=kind;
+                        else { OpenKnowledge(); inspected=study; }
+                    }
                     else if(kind==Kind.HaulingPost && town.PostIndex>=0) SelectSite(town.PostIndex,true);
                     else if(kind==Kind.School && town.SchoolIndex>=0) SelectSite(town.SchoolIndex,true);
                     else PlaceMode(kind);
@@ -656,7 +683,10 @@ namespace Hills
                 Caption(left,row.y+35,span,22,job,15,locked?MutedText:Cream);
                 if(locked)
                 {
-                    Caption(left,row.y+60,span,34,town.StudyCost(Town.RequiredStudy(project.Value).Value)+" Knowledge Points",14,Color.white);
+                    var study=Town.RequiredStudy(project.Value).Value;
+                    bool ready=town.CanBuyKnowledge(study);
+                    string price=ready ? $"Unlock · {town.StudyCost(study)} points" : town.StudyCost(study)+" Knowledge Points";
+                    Caption(left,row.y+60,span,34,price,15,ready?Gold:Color.white);
                     continue;
                 }
                 if((project==Kind.School && town.SchoolIndex>=0) || (project==Kind.HaulingPost && town.PostIndex>=0))

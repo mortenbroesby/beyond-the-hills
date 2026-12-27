@@ -38,11 +38,14 @@ namespace Hills
             return kind.HasValue && !Sites.Exists(s=>s.Kind==kind && s.Complete) ? kind : null;
         }
 
+        public bool CanBuyKnowledge(Study topic) =>
+            HallReady && (uint)topic<StudyRules.Count && !Learned(topic) &&
+            KnowledgePoints>=StudyCost(topic) && (topic!=Study.Rivercraft || RiverSource>=0) &&
+            !MissingWorkshop(topic).HasValue;
+
         public bool BuyKnowledge(Study topic)
         {
-            if(!HallReady || (uint)topic>=StudyRules.Count || Learned(topic) ||
-                KnowledgePoints<StudyCost(topic) || (topic==Study.Rivercraft && RiverSource<0) ||
-                MissingWorkshop(topic).HasValue) return false;
+            if(!CanBuyKnowledge(topic)) return false;
             KnowledgeTicks-=StudyCost(topic)*TicksPerPoint;
             Knowledge[(int)topic]=true;
             return true;

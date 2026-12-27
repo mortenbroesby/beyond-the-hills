@@ -14,7 +14,11 @@
 
 ## Illustrated plans and Build
 
-- [ ] 6. Verify scrolling, safe selection, cancellation and one-time purchase.
-- [ ] 7. Use painted icons and a clipped catalog list with fixed controls and detail.
-- [ ] 8. Offer eligible purchases in Build with a separate confirmation and preserved position.
-- [ ] 9. Inspect player captures and check research, recovery and strict coverage.
+- [x] 6. Verify scrolling, safe selection, cancellation and one-time purchase.
+- [x] 7. Use painted icons and a clipped catalog list with fixed controls and detail.
+- [x] 8. Offer eligible purchases in Build with a separate confirmation and preserved position.
+- [x] 9. Inspect player captures and check research, recovery and strict coverage.
+
+- Decision 15. `dotnet run --project Tests -c Release` full suite and `--research`, `python3 -B Tools/research.py --check` and `python3 -B Tools/test_research.py` passed. Strict validation and cumulative coverage checked.
+- Unity 6000.3.31f1 ProofMac `-valleyScenario knowledge` first rejected the fixed index, then passed at 390×844, 844×390 and 1280×720. The centered Book shows five rows with points and details anchored. ThreeScholars and Requirements show selection after scrolling. BuildPlans, BuildReview and BuildLearned show the anchored tray, cancel and confirm flow. A Fisher hut unlock spent 40 points once, survived restore and placed nothing.
+- Portrait planning, dock, rivercraft, studies and ambition passed. Checked wheel access to Baking and Framing and the lower-left joystick at rest, drag and release before and after founding. No hardware phone or WebGL check. Physical scroll feel remains unverified.
