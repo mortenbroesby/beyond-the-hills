@@ -39,3 +39,8 @@ The delegated planner SHALL provide a route from two settlers to further occupie
 #### Scenario: Keep player direction
 - **WHEN** the player stops planning, changes a bed goal or chooses personal planning at founding
 - **THEN** the planner respects the decision and does not restore its own growth target
+
+#### Scenario: Growing beyond twelve
+- **WHEN** a delegated settlement has further buildable land, food and material reserves
+- **THEN** its default bed goal supports growth past twelve and the planner considers larger homes
+- **AND** a fisher hut requires actual study at a school and an eligible shore site

@@ -17,3 +17,7 @@ Two settlers may bottleneck. Measure completed projects and housing before adjus
 ## Growth amendment
 
 Decisions 11–14, 16–20 and 27. The existing builder stops at housing for current residents. For the ready village and explicit delegation to Marta, use the existing square, growth goal and visitor rules to grow without manually welcoming each visitor. Start with the existing 12-bed target and respect changes, including stopping growth. Use a forager and eligible learned food production as capacity permits. Check housing, working supplies, current recipes, research gates and production staffing. Leave arbitrary industry, resource spending on optional research and forced expansion across bridges to explicit orders. Test multiple days without gifts or extra workers.
+
+## Planner refinement after the first growth run
+
+The first ordinary run reached 12 by day 13 and stopped there. To keep growing, use the existing 32-person ceiling as the initial delegated bed goal. Prefer family cottages and longhouses when food, materials and space permit. Fall back to the small cottage on tight sites. Once core food production is working, consider the school, first practical study and fisher hut through ordinary research and construction, preserving player research. Defer specialist industry without demand. The 32-bed goal is a ceiling, not a population guarantee.
