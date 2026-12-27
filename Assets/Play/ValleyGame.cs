@@ -208,6 +208,7 @@ namespace Hills
         }
         void Back()
         {
+            if(panel==Panel.Settings && scenarios) { scenarios=false; ClearDialog(); return; }
             if(skyMenu) { skyMenu=false; return; }
             if(resourceCell.HasValue || pickedNeighbour!=null) { ClearWorldChoice(); return; }
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }

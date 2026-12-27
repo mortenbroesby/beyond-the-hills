@@ -14,6 +14,8 @@ if(args.Contains("--carpenter-return")) { MealChecks.Investment(); return; }
 if (args.Contains("--settlement-trace")) { SettlementChecks.Trace(); return; }
 if(args.Contains("--supper")) { BreadRouteChecks.Supper(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+VillageScenarioChecks.Run();
+if(args.Contains("--scenarios")) return;
 VillageHelpChecks.Run();
 if(args.Contains("--village-help")) return;
 BoulderChecks.Run();
