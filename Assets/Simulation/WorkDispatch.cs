@@ -89,7 +89,8 @@ namespace Hills
             new WorkerScheduler(Workers, Adults, Controlled, reserveCrew ? CrewSize : 0);
 
         WorkerScheduler DispatchRoster() => Roster(Haulers > 0 && WorkingPopulation > 1 &&
-            (Machines.Exists(m=>!m.Suspended && (m.Ordered>0 || m.Boards>0)) ||
+            (Machines.Exists(m=>!m.Suspended && m.Ordered>0) ||
+            Sites.Exists(s=>s.Feeder && !s.Suspended && (s.Ready!=Good.None || s.Logs<MillSlots)) ||
             Sites.Exists(s => s.Kind == Kind.Woodcutter && s.Complete && !s.Suspended) &&
             (HallPriority || NeedsHeatDelivery || NeedsBenchLog || Sites.Exists(s => s.Kind == Kind.Sawmill && s.Complete && !s.Suspended))));
 
@@ -138,31 +139,70 @@ namespace Hills
 
         void DispatchTimber()
         {
-            if(Haulers==0 || WorkshopLogs>0 || !Supply.HasSpace(Good.Plank)) return;
-            int free=Math.Min(Haulers,HaulerLimit);
-            foreach(var w in Workers)
-                if(w.Task==Work.FetchLog || w.Task==Work.HaulLog) free--;
-            for(int order=0;order<Sites.Count && free>0;order++)
+            if(Haulers==0 || !Supply.HasSpace(Good.Plank)) return;
+            // Deliver finished boards and first loads before topping up spare racks.
+            for(int pass=0;pass<2;pass++)
+            for(int order=0;order<Sites.Count;order++)
             {
                 int i=DeliveryIndex(order);
                 var mill=Sites[i];
-                if(mill.Kind!=Kind.Sawmill || Stocked(i,Good.Plank) || !mill.Complete || mill.Suspended || mill.Logs>=ProductionCatalog.Batch(Good.Plank).Amount || mill.Ready!=Good.None || !GateReachable(mill)) continue;
-                bool busy=false;
-                foreach(var w in Workers) if(w.SiteIndex==i && w.Task!=Work.Visit) busy=true;
-                if(busy) continue;
+                if(mill.Kind!=Kind.Sawmill || !mill.Complete || mill.Suspended) continue;
+                bool boards=mill.Feeder && mill.Ready==Good.Plank;
+                bool topUp=mill.Logs>0 && !boards;
+                if(topUp!=(pass==1)) continue;
+                if(boards ? DeliveryRoom(Good.Plank)<=0 :
+                    mill.Logs>=MillCapacity || Stocked(i,Good.Plank) || NeedsHeatDelivery) continue;
+                bool booked=false;
+                foreach(var w in Workers)
+                    if(w.SiteIndex==i && (w.Task is Work.FetchLog or Work.HaulLog or Work.Out)) booked=true;
+                if(booked || !GateReachable(mill)) continue;
+                bool hall=!boards && WorkshopLogs>0;
+                if(hall && !mill.Feeder) continue; // Staffed operators carry their own hall input.
                 var porter=Workers.Find(w=>w.Task==Work.Idle && FreeHaulSlot(w)>0);
                 if(porter==null) return;
-                Site source=TimberRack(mill.GateX,mill.GateZ);
-                if(source==null) continue;
+                if(boards)
+                {
+                    porter.Task=Work.Out;
+                    porter.Product=Good.Plank;
+                    porter.Status="Collecting planks";
+                }
+                else if(hall)
+                {
+                    Supply.Withdraw(Good.Log,1);
+                    porter.Cargo=Good.Log;
+                    porter.Task=Work.HaulLog;
+                    porter.Status="Log to sawmill";
+                }
+                else
+                {
+                    var source=TimberRack(mill.GateX,mill.GateZ);
+                    if(source==null) continue;
+                    // A working saw has its next load. Leave a small rack for the
+                    // resident's two mine braces and fuel before prefetching more.
+                    if(!mill.Feeder && (mill.Logs>=ProductionCatalog.Batch(Good.Plank).Amount ||
+                        mill.Ready!=Good.None) && FreeLogs(source)<=4) continue;
+                    porter.Task=Work.FetchLog;
+                    porter.PickupX=source.X;
+                    porter.PickupZ=source.Z;
+                    porter.Status="Collecting a log";
+                }
                 porter.HaulTrip=FreeHaulSlot(porter);
-                porter.Task=Work.FetchLog;
                 porter.SiteIndex=i;
-                porter.PickupX=source.X;
-                porter.PickupZ=source.Z;
                 porter.Revision=-1;
-                mill.Status=porter.Status="Collecting a log";
-                free--;
+                mill.Status=porter.Status;
             }
+        }
+
+        void ObserveFeeder(Site s,int index)
+        {
+            if(s.Observation.HasValue) return;
+            if(s.Ready!=Good.None) { s.Observation=SiteActivity.Pickup; s.Status="Boards ready"; }
+            else if(s.Logs==0) { s.Observation=SiteActivity.Logs; s.Status="Needs logs"; }
+            else if(s.FeedTicks==0 && Stocked(index,Good.Plank))
+            { s.Observation=SiteActivity.Target; s.Status="Stocked"; }
+            else if(s.FeedTicks==0 && DeliveryRoom(Good.Plank)<FeedYield)
+            { s.Observation=SiteActivity.Full; s.Status="Make room for planks"; }
+            else { s.Observation=SiteActivity.Paused; s.Status="Waiting for power"; }
         }
 
         void Assign(int index, WorkerScheduler scheduler,bool appointment=false)
@@ -170,6 +210,7 @@ namespace Hills
             Site s = Sites[index];
             if(s.Complete && !appointment && (s.Kind==Kind.Forager || s.Kind!=Kind.Farm && s.HutFace>=0)) return;
             if (s.Suspended) { s.Observation=SiteActivity.Paused; return; }
+            if(s.Feeder) { ObserveFeeder(s,index); return; }
             if(s.Kind==Kind.School && s.Complete)
             {
                 s.Status=Scholar<0 ? "Awaiting scholar" : ScholarPresent ? "Studying" : "Scholar en route";

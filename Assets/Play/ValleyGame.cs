@@ -1021,6 +1021,11 @@ namespace Hills
                 return;
             }
             if(tool==Tool.Road) { RoadPoint(cell); return; }
+            if(tool==Tool.Inspect && !Personal && world.MachineAtPixel(point) is YardMachine hit)
+            {
+                PickMachine(new Vector2Int(hit.X,hit.Z));
+                return;
+            }
             if(tool==Tool.Machinery || (tool==Tool.Inspect && !Personal && town.MachineAt(cell.x,cell.y)!=null))
             {
                 PickMachine(cell);

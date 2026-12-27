@@ -507,14 +507,20 @@ namespace Hills
                 if(!mill.Complete || mill.Suspended ||
                     (mill.Kind!=Kind.Sawmill && mill.Kind!=Kind.Windmill)) continue;
                 bool cutting=mill.Kind==Kind.Sawmill;
-                bool working=false;
-                foreach(var worker in town.Workers)
-                    if(worker.SiteIndex==i && worker.Task==Work.Processing &&
-                        worker.Product==(cutting ? Good.Plank : Good.Flour))
-                    {
-                        working=true;
-                        break;
-                    }
+                // Resolve power once per active drive. An automatic mill needs no worker.
+                float speed=mill.Feeder ? town.MotorSpeed(mill) : 1;
+                bool working=speed>1;
+                if(!mill.Feeder)
+                {
+                    foreach(var worker in town.Workers)
+                        if(worker.SiteIndex==i && worker.Task==Work.Processing &&
+                            worker.Product==(cutting ? Good.Plank : Good.Flour))
+                        {
+                            working=true;
+                            if(mill.Motor) speed=town.MotorSpeed(mill);
+                            break;
+                        }
+                }
                 var house=houses[i];
                 if(!cutting)
                 {
@@ -526,7 +532,6 @@ namespace Hills
                 if(!working) continue;
                 // Keep the crank phase per mill. It holds its last stroke between orders.
                 var blade=house.Find("Blade");
-                float speed=mill.Motor ? town.MotorSpeed(mill) : 1;
                 float phase=Repeat(cranks[i]+dt*2*speed,1);
                 if(speed>1)
                 {
@@ -536,8 +541,7 @@ namespace Hills
                 cranks[i]=phase;
                 float stroke=Sin(phase*2*PI);
                 // One controlled feed stroke per second, independent of blade gearing.
-                var lever=house.Find("Feed lever");
-                if(lever) lever.localRotation=Quaternion.Euler(14*Sin(clock*2*PI),0,0);
+                if(!mill.Feeder) house.Find("Feed lever").localRotation=Quaternion.Euler(14*Sin(clock*2*PI),0,0);
                 blade.localPosition=new Vector3(0,.965f+.123f*stroke,.04f);
                 if(!wheel && speed<=1) house.Find("Treadle").localRotation=Quaternion.Euler(12*stroke,0,0);
             }
@@ -573,6 +577,7 @@ namespace Hills
                 if(site.Motor && site.Complete && site.Kind==Kind.Sawmill)
                 {
                     key|=1<<5;
+                    if(site.Feeder) key|=1<<4;
                     VisibleMotors++;
                 }
                 if(site.PersonalHome) key|=1<<17;

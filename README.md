@@ -41,7 +41,7 @@ Open **Settings → [Scenarios](https://github.com/mortenbroesby/beyond-the-hill
 | Scenario | What to look for |
 | --- | --- |
 | [Established village](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Established.png) | Four residents and six beds. Choose who plans new buildings while the village is paused. Start beside a farmer sowing, a harvester and a forager working the neighbouring berry patch. Watch the [field crew](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Harvest.png) or guide Runa. |
-| [Electric city](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Electric.png) | Four residents. The mayor’s expansion plans are paused. Three turbines supply a factory, workshop, battery and motorized sawmill. A fueled generator stands by. Open **Build → Power grid** to inspect connections or order another batch after the first cut. |
+| [Electric city](#electric-city) | Twelve residents. Follow the road from the logging camp to two sawmills. Compare a staffed motor with an automatic feeder. Inspect the eight-cell battery block, engineering workshop, copper quarry and backup generator. The mayor’s expansion plans are paused. |
 | [Building rush](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Rush.png) | A full 32-resident town starts twelve construction projects at once. Follow builders and deliveries or speed up time to see the sites finish. |
 
 Established village and Building rush have working fields. In [Building rush](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Food.png), look for the two red barns and the nearby forager’s hut. Watch workers carry sheaves to the barn and baskets to the hut. A carrier brings the berries to the hall. Once the grain store fills, crews wait for demand.
@@ -839,7 +839,7 @@ An order waits for supplies and a worker. Cancel while waiting. A hauler can bri
 
 During placement, check [pole span and device reach](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Power/390x844SpanPreview.png). A [device preview](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Power/844x390Shortage.png) highlights its nearest pole in gold. The reading describes that grid before placement. **Unmet** counts requested power the grid cannot deliver.
 
-Open [Build → Power grid](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Planning/Electricity.png). **Connect** offers wind, poles, a log generator and batteries. [Machines](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Planning/Machines.png) leads to the hall workbench for hand-made components, the engineering workshop, the plank factory and sawmill motors. **Networks** shows one connected line at a time. Compare [a supplied line](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Planning/Grid.png) with [a separate line](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Planning/SecondGrid.png).
+Open [Build → Power grid](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Planning/Electricity.png). **Connect** offers wind, poles, a log generator and batteries. **Machines** leads to the hall workbench, engineering workshop and sawmill upgrades. **Networks** shows one connected line at a time. Compare [a supplied line](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Planning/Grid.png) with [a separate line](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Planning/SecondGrid.png).
 
 In Village, open **Build → Power grid → Power poles**. Tap clear, explored ground near a finished sawmill. Review the proposed wires, then choose **Place pole** to spend one spare public plank and one wire. One ingot supplies enough wire for four poles. Tap a different spot to revise the preview. **Cancel** clears it.
 
@@ -858,20 +858,32 @@ For a compact first circuit, draw **four wire** from one ingot. Start with **six
 
 The motor can halve ordinary hand cutting time. The faster existing drive wins, so Millwrights do not draw power for work they can do just as quickly. Losing wind or a connection during a cut leaves the operator working at ordinary speed. The grain windmill is independent.
 
+Each sawmill holds one log on the saw and up to four more on the rack. Finished planks wait on the opposite side. Select **Motor · Grid → Install feeder** to automate the same building. Finish the current job and clear the output first. A feeder needs 2 gears, 1 brass ingot and 1 wire. With 10 power it makes two planks per log in two seconds. It pauses during outages. Haulers still deliver logs and collect planks. Clear the output before another cut. Use **Feeder · Grid → Recover feeder** to return to staffed work.
+
 Recover an idle motor before demolishing the mill. Select a tower with the turbine tool to recover it and its components. [Electrical roadmap](openspec/changes/electrify-village-workshops/tasks.md).
 
 ### Powered equipment
 
-In Village, open **Build → Power grid**. Choose a source or battery under **Connect**, or a workshop or factory under **Machines**. Tap clear level land. Check the preview for a lead to a pole within six tiles of the placement point. Tap **Build**, then tap the equipment on the map whenever you want to check its grid, give an order, suspend it or recover it.
+In Village, open **Build → Power grid**. Choose a source or battery under **Connect**, or the engineering workshop under **Machines**. Tap clear level land. Check the preview for a lead to a pole within six tiles of the placement point. Tap **Build**, then tap the equipment on the map whenever you want to check its grid, give an order, suspend it or recover it.
 
 | Equipment | Cost in addition to one wire each | What to try |
 | --- | --- | --- |
 | Engineering workshop · 2×2 | 3 spare planks, 1 gear | Draw four wire from an ingot or carve a gear from a spare plank. Wait for a villager to arrive. Processing takes half the hall time by hand and a quarter on power. |
-| Battery bank · 1×1 | 1 spare plank, 1 zinc ore | Store spare wind. A full bank holds 120 power-hours and can supply two 10-power loads for six game hours. Each bank charges or discharges at up to 20 power. |
+| Battery bank · 1×1 | 1 spare plank, 1 zinc ore | Each cell holds 120 power-hours and charges or discharges at up to 20 power. Tap **Add cell** to stack up to three cells on one tile at the same cost per cell. |
 | Log generator · 2×2 | 2 spare planks, 1 gear | Order two logs. Haulers respect the village heating reserve. Backup runs only when wind and batteries fall short. One log supplies 20 power-hours at up to 20 power. |
-| Plank factory · 3×3 | 4 spare planks, 2 gears, 1 brass ingot | Choose **Cut 1 log**. A hauler delivers it. The saw uses 10 power without an operator and pauses during outages. Wait for haulers to store both planks before ordering another cut. |
 
-The grid serves running sawmill motors first, then engineers, then factories. A battery estimate assumes steady demand and wind. Drain stored charge or finish partially burned fuel before recovering equipment. Whole logs left in the generator return to public storage.
+The grid powers automatic feeders first, then staffed sawmill motors, then engineering. Wind supplies the grid before batteries and ordered fuel. The grid estimate assumes steady demand and wind and excludes fuel. With no wind, a single full cell can run two feeders continuously for six game hours. **Reserve 25% for feeders** keeps the bottom quarter of that stack for automatic cutting. Staffed drives can still work by hand.
+
+Adjacent stacks on the same grid join with copper rails at matching heights. Each tile still needs a pole within six tiles. Neighbours on different networks stay separate. **Recover → Recover cell** returns one empty layer at a time. Discharge the top layer first. For generators, finish partially burned fuel before removal. Whole logs left in the generator return to public storage.
+
+### Electric city
+
+Open **Settings → Scenarios → Electric city**. Try these experiments in the temporary village.
+
+1. Follow the timber road. Compare the feeder’s moving carriage and rollers with the staffed sawmill. Check the log rack, boards and incoming haulers before adding another mill.
+2. Follow the poles from the three turbines to the workshop. Order more gears or wire, then check **Build → Power grid → Networks** to see how much electricity the active jobs use.
+3. Tap the two-by-two battery block. Each stack starts two cells high. Add a third cell or toggle its reserve. When the wind drops, watch the gauges fall. Suspend the banks during calm weather to test the fueled generator.
+4. Remove a pole, check the separate networks, then reconnect them. Retry to start with the original equipment and stock again.
 
 One pole, one turbine, one motor and all four machines take eight wire altogether. Reserve a third copper ingot for brass. Extra poles need more wire.
 

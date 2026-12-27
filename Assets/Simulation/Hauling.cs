@@ -60,7 +60,8 @@ namespace Hills
                     if(HasHut(w) || (named & (1<<slot))!=0) return false;
                     named |= 1<<slot;
                 }
-                bool timber=w.YardTrip || w.Task==Work.FetchLog || w.Task==Work.FetchHall || w.Task==Work.HaulLog;
+                bool boards=w.Task==Work.Out && w.SiteIndex>0 && w.SiteIndex<Sites.Count && Sites[w.SiteIndex].Feeder;
+                bool timber=boards || w.YardTrip || w.Task==Work.FetchLog || w.Task==Work.FetchHall || w.Task==Work.HaulLog;
                 if(timber && trip==0) return false;
                 if(trip==0) continue;
                 if((trips & (1<<trip))!=0) return false;

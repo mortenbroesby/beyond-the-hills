@@ -102,6 +102,64 @@ namespace Hills
             return Join("Copper motor and leather belt");
         }
 
+        // The carriage rides above the inlet only. The last rollers carry the cut clear
+        // of the saw sash while the empty jaws return to the next log.
+        internal Mesh FeedRail()
+        {
+            foreach(float x in new[]{-2.04f,-.155f})
+            {
+                Block(x,.897f,-.165f,.089f,.757f,.084f,Verdigris);
+                Block(x,.626f,-.165f,.147f,.105f,.131f,Burnished);
+                Block(x,1.245f,-.165f,.137f,.124f,.119f,Copper);
+                Beam(new Vector3(x,.966f,-.165f),
+                    new Vector3(x<-1 ? x+.246f : x-.246f,1.221f,-.165f),.048f,Iron);
+            }
+            Block(-1.098f,1.257f,-.165f,2.053f,.108f,.115f,Verdigris);
+            Block(-1.098f,1.322f,-.165f,2.064f,.028f,.122f,Burnished);
+            for(int i=0;i<14;i++)
+                Block(-1.937f+.13f*i,1.252f,-.231f,.064f,.034f,.028f,Gold);
+            return Join("Rack and pinion");
+        }
+
+        internal Mesh FeedCarriage()
+        {
+            Block(0,0,-.165f,.244f,.204f,.16f,Red);
+            Block(0,.067f,-.039f,.178f,.078f,.327f,Burnished);
+            Log(new Vector3(0,0,-.256f),new Vector3(0,0,-.284f),.069f,Iron,Gold);
+            Log(new Vector3(0,-.171f,.04f),new Vector3(0,.13f,.04f),.086f,Verdigris,Copper);
+            Log(new Vector3(0,-.179f,.04f),new Vector3(0,-.133f,.04f),.098f,Copper,Burnished);
+            return Join("Feeder carriage");
+        }
+
+        internal Mesh FeedClaw()
+        {
+            Log(Vector3.zero,Vector3.up*.281f,.047f,Iron,Gold);
+            Block(0,.046f,0,.135f,.073f,.251f,Ochre);
+            for(int side=-1;side<=1;side+=2)
+            {
+                Beam(new Vector3(0,.046f,side*.094f),new Vector3(0,-.078f,side*.166f),.062f,Ochre);
+                Block(0,-.092f,side*.166f,.154f,.064f,.054f,Iron);
+            }
+            return Join("Timber gripper");
+        }
+
+        internal const float RollerRadius=.061f;
+        internal Mesh FeedRoller()
+        {
+            // Sleeves over four of the original wooden rollers. The stamped ends turn
+            // with the stock and make the rotation readable even with the table full.
+            Log(Vector3.back*.276f,Vector3.forward*.267f,RollerRadius,Burnished,Iron);
+            Log(Vector3.back*.314f,Vector3.back*.272f,.096f,Verdigris,Iron);
+            for(int i=0;i<3;i++)
+            {
+                var q=Quaternion.Euler(0,0,i*120);
+                Board(q*new Vector3(0,.051f,-.319f),new Vector3(.031f,.076f,.014f),Gold,q);
+                Board(q*new Vector3(0,.06f,0),new Vector3(.026f,.009f,.512f),Iron,q);
+            }
+            Log(Vector3.back*.338f,Vector3.back*.32f,.03f,Copper,Gold);
+            return Join("Powered roller");
+        }
+
         internal Mesh BeltWheel()
         {
             for(int step=0;step<16;step++)

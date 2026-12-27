@@ -185,6 +185,7 @@ namespace Hills
             public Site Site;
             public readonly List<Transform> Pieces=new List<Transform>();
             public int Count=-1,Inputs;
+            public FeedRig Feeder;
             public int[] Displayed;
             public float Arrival;
         }
@@ -265,7 +266,52 @@ namespace Hills
             for(;n<rack.Pieces.Count;n++) rack.Pieces[n].gameObject.SetActive(false);
         }
 
-        // Only the first log is on the blade. A handcart can leave a second one.
+        Mesh feedRail,feedCarriage,feedClaw,feedRoller;
+        sealed class FeedRig
+        {
+            public Transform Carriage,Claw;
+            public readonly Transform[] Rollers=new Transform[4];
+        }
+
+        FeedRig FitFeeder(Transform house)
+        {
+            house.Find("Feed lever").gameObject.SetActive(false);
+            if(!feedRail) feedRail=Keep(new BuildingModel().FeedRail());
+            if(!feedCarriage) feedCarriage=Keep(new BuildingModel().FeedCarriage());
+            if(!feedClaw) feedClaw=Keep(new BuildingModel().FeedClaw());
+            if(!feedRoller) feedRoller=Keep(new BuildingModel().FeedRoller());
+            Draw("Feeder rail",feedRail,solidSurface,house);
+            var rig=new FeedRig {
+                Carriage=Draw("Feeder carriage",feedCarriage,solidSurface,house).transform,
+                Claw=Draw("Log gripper",feedClaw,solidSurface,house).transform
+            };
+            for(int i=0;i<rig.Rollers.Length;i++)
+            {
+                var roller=Draw("Powered roller",feedRoller,solidSurface,house).transform;
+                roller.localPosition=new Vector3((i<2 ? -1 : 1)*(i%2==0 ? .701f : 1.646f),.526f,.04f);
+                rig.Rollers[i]=roller;
+            }
+            return rig;
+        }
+
+        static void PoseFeeder(Rack rack,bool reduced)
+        {
+            // Drive the whole stroke from the saved simulation tick. Power loss freezes
+            // the timber and the mechanism together, including after a checkpoint reload.
+            var rig=rack.Feeder;
+            float t=reduced ? 0 : (float)rack.Site.FeedTicks/Town.FeedDuration;
+            float distance=1.94f*InverseLerp(.10f,.975f,t);
+            float grip=Min(InverseLerp(0,.10f,t),InverseLerp(.82f,.72f,t));
+            float x=Min(-.30f,-1.78f+distance);
+            x=SmoothStep(x,-1.78f,InverseLerp(.82f,1,t));
+            rig.Carriage.localPosition=new Vector3(x,1.257f,0);
+            rig.Claw.localPosition=new Vector3(x,1.016f-.144f*grip,.04f);
+            var spin=Quaternion.Euler(0,0,-Rad2Deg*distance/BuildingModel.RollerRadius);
+            foreach(var roller in rig.Rollers) roller.localRotation=spin;
+            if(rack.Inputs>0) rack.Pieces[0].localPosition=Vector3.right*(reduced ? 0 : distance-.97f);
+        }
+
+        // One log on the cutting table, then two layers on the infeed deck.
         void ShowTradeRack(Rack rack)
         {
             var site=rack.Site;
@@ -292,8 +338,18 @@ namespace Hills
                 else if(kind==Kind.Sawmill)
                 {
                     if(n==0 && site.Logs>0) { mesh=sawLog; at=Vector3.zero; }
-                    else if(n<site.Logs) { mesh=log; at=new Vector3(-1.52f,.36f+.2f*(n-1),-.424f); }
-                    else { mesh=plank; at=new Vector3(1.52f,.31f+.10f*(n-site.Logs),-.424f); }
+                    else if(n<site.Logs)
+                    {
+                        mesh=log;
+                        int slot=n-1;
+                        at=new Vector3(-1.52f,.386f+.25f*(slot/2),-.656f+.242f*(slot%2));
+                    }
+                    else
+                    {
+                        mesh=plank;
+                        int slot=n-site.Logs;
+                        at=new Vector3(1.52f,.32f+.12f*(slot/2),-.668f+.266f*(slot%2));
+                    }
                 }
                 else if(kind==Kind.Kiln) { mesh=log; at=new Vector3(.53f,.315f,-.14f); }
                 else { mesh=charge; at=new Vector3(-.57f,.895f,-.11f); }
@@ -303,7 +359,7 @@ namespace Hills
                 item.GetComponent<MeshFilter>().sharedMesh=mesh;
                 if(kind==Kind.Hall) item.localRotation=Quaternion.Euler(90,0,0);
                 if(kind==Kind.Sawmill)
-                    item.localScale=mesh==sawLog ? Vector3.one : new Vector3(1.59f,1,1);
+                    item.localScale=mesh==sawLog ? Vector3.one : new Vector3(1.74f,1.2f,1.2f);
                 item.localPosition=at;
                 item.gameObject.SetActive(true);
             }
@@ -363,8 +419,14 @@ namespace Hills
                     continue;
                 }
                 if(s.Kind==Kind.Hall && Visible(trout)!=Min(town.Fish,4)) throw new System.Exception("Fresh fish");
-                if(s.Kind==Kind.Sawmill && (Visible(sawLog)+Visible(log)!=s.Logs || Visible(plank)!=s.ReadyCount))
-                    throw new System.Exception("Mill stock");
+                if(s.Kind==Kind.Sawmill)
+                {
+                    if(Visible(sawLog)!=Min(1,s.Logs) || Visible(log)!=Max(0,s.Logs-1) || Visible(plank)!=s.ReadyCount)
+                        throw new System.Exception("Mill stock");
+                    if(Visible(feedMesh)!=(s.Feeder ? 0 : 1) || Visible(feedClaw)!=(s.Feeder ? 1 : 0) ||
+                        Visible(feedRoller)!=(s.Feeder ? 4 : 0))
+                        throw new System.Exception("Mill feeder");
+                }
                 if(Town.Furnace(s.Kind) && Visible(s.Kind==Kind.Kiln ? log : charge)!=(town.Firing(s) ? 1 : 0))
                     throw new System.Exception("Furnace charge");
             }
@@ -395,6 +457,7 @@ namespace Hills
                 if(rack.Site.Kind is Kind.Hall or Kind.Sawmill or Kind.Kiln or Kind.Blacksmith)
                 {
                     ShowTradeRack(rack);
+                    if(rack.Feeder!=null) PoseFeeder(rack,reduced);
                     continue;
                 }
                 bool berries=rack.Site.Kind==Kind.Forager;
@@ -448,7 +511,8 @@ namespace Hills
                 case Kind.Woodcutter: racks.Add(new Rack { House=house, Site=site }); break;
                 case Kind.Sawmill:
                     if(!sawLog) sawLog=Keep(new BuildingModel().SawLog());
-                    goto case Kind.Kiln;
+                    racks.Add(new Rack { House=house, Site=site, Feeder=site.Feeder ? FitFeeder(house) : null });
+                    break;
                 case Kind.Kiln:
                 case Kind.Blacksmith:
                     racks.Add(new Rack { House=house, Site=site });

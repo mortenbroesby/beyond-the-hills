@@ -524,11 +524,21 @@ namespace Hills
                 for(int end=-1;end<=1;end+=2)
                     Beam(new Vector3(x,1.12f,Centre+d),new Vector3(x+end*.36f,eave,Centre+d),.084f,Heart);
                 if(stage<3) continue;
-                // Idle timber and planks sit on the two open front decks.
+                // Broad loading decks. The inlet has upright stops for two pairs of round logs.
                 for(int i=-4;i<=4;i++)
-                    Block(side*1.52f+i*.145f,.216f,-.424f,.14f,.088f,.428f,Weather(Pine));
+                    Block(side*1.52f+i*.145f,.216f,-.535f,.14f,.088f,.62f,Weather(Pine));
                 for(int end=-1;end<=1;end+=2)
-                    Block(side*1.52f+end*.539f,.077f,-.424f,.115f,.192f,.356f,Bark);
+                {
+                    float foot=side*1.52f+end*.48f;
+                    Block(foot,.077f,-.535f,.115f,.192f,.554f,Bark);
+                    if(side>0) continue;
+                    for(int lip=-1;lip<=1;lip+=2)
+                    {
+                        float z=-.535f+.285f*lip;
+                        Block(foot,.429f,z,.075f,.454f,.053f,Red);
+                        Block(foot,.648f,z,.085f,.053f,.063f,Iron);
+                    }
+                }
                 for(int i=0;i<4;i++)
                     Block(side*w/2,.334f+i*.163f,Centre+d,w,.155f,.069f,Weather(Dye(0x99492c)));
                 if(stage<4) continue;

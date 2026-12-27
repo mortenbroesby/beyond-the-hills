@@ -2291,6 +2291,7 @@ namespace Hills
             {
                 "rescue" => (0,7),
                 "numbers" => (0,6),
+                "electric-works" => (0,11),
                 "utility-yards" => (0,16),
                 "wind-power" => (0,17),
                 "recovery" => (0,28),
@@ -2587,6 +2588,7 @@ namespace Hills
                     "mayor" => CheckMayor(frame),
                     "rescue" => CheckRescue(frame),
                     "numbers" => CheckNumbers(frame),
+                    "electric-works" => CheckElectricWorks(frame),
                     "utility-yards" => CheckUtilityYards(frame),
                     "wind-power" => CheckWindPower(frame),
                     "power-view" => CheckPowerView(frame),

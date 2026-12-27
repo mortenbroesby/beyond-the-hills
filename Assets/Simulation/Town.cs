@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, CollectBoard, StoreBoard, FitRoom }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom }
 
     [Serializable]
     public class Recovery
@@ -547,8 +547,12 @@ namespace Hills
                 GrowFields();
                 GrowBerries();
                 PlanConstruction(ref changes);
-                if(Turbines.Count!=0 || Machines.Count!=0) AllocatePower(true);
-                if(Machines.Count!=0) RunFactories();
+                if(Turbines.Count!=0 || Machines.Count!=0)
+                {
+                    AllocatePower(true);
+                    foreach(var mill in Sites)
+                        if(mill.Feeder && FeederPowered(mill)) Feed(mill);
+                }
                 foreach (Worker w in Workers)
                 {
                     w.SetPreviousFoot(w.FootX, w.FootZ, w.Task != Work.Sleeping);
@@ -592,19 +596,20 @@ namespace Hills
         Site LogSource(Worker w) => Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ &&
             s.Kind==Kind.Woodcutter && s.Complete);
 
-        public int MillCapacity => ProductionCatalog.Batch(Good.Plank).Amount+(Learned(Study.Handcarts) ? 1 : 0);
+        const int MillSlots=5;
+        public int MillCapacity => MillSlots;
 
         public bool CanDeliverLog(Site s)
         {
             if(!AtGate(s) || s.Suspended || Workers[Controlled].Count(Good.Log)==0) return false;
             if(s.Kind==Kind.Warehouse) return HallRoom()>0;
             if(s.Kind!=Kind.Woodcutter && s.Kind!=Kind.Sawmill) return false;
-            int space=(s.Kind==Kind.Woodcutter ? Site.LogCapacity : MillCapacity)-s.Logs;
             int index=Sites.IndexOf(s);
+            if(s.Kind==Kind.Sawmill) return index>=0 && MillRoom(index)>0;
+            int space=Site.LogCapacity-s.Logs;
             foreach(var w in Workers)
             {
                 if(w.SiteIndex!=index) continue;
-                if(w.Task==Work.FetchLog) return false;
                 if(w.Task==Work.Chop) space--;
                 if(w.Cargo==Good.Log) space-=w.LoadCount;
             }
@@ -780,6 +785,8 @@ namespace Hills
             if (w.Task == Work.Back || w.Task == Work.StrollHome || w.Task==Work.Homeward)
             {
                 if (Sites.Count==0 || !Walk(w,HomeX,HomeZ)) return;
+                if(w.HaulTrip>0 && w.Cargo==Good.Plank && !Supply.HasSpace(Good.Plank))
+                { w.Status="Make room for planks"; return; }
                 w.HaulTrip=0;
                 w.BorrowedHammer=false;
                 if(w.Task==Work.Homeward) DeliverFind();
@@ -820,10 +827,10 @@ namespace Hills
             if(w.Task==Work.FetchLog)
             {
                 var shed=LogSource(w);
-                if(shed==null || shed.Suspended || shed.Logs==0) { w.GoHome(); return; }
+                if(shed==null || shed.Suspended || shed.Logs==0 || NeedsHeatDelivery) { w.GoHome(); return; }
                 if(!Walk(w,shed.GateX,shed.GateZ)) return;
                 // FreeLogs excludes every booked pickup, including this one.
-                w.CartLog=Learned(Study.Handcarts) && FreeLogs(shed)>0;
+                w.CartLog=Learned(Study.Handcarts) && FreeLogs(shed)>0 && MillRoom(w.SiteIndex)>0;
                 w.Cargo=Good.Log;
                 shed.Stores[(int)Good.Log]-=w.LoadCount;
                 w.Task=Work.HaulLog;
@@ -880,6 +887,8 @@ namespace Hills
                         ConstructionWork.Start(s,w,VillageWork(w,ConstructionWork.Duration(s,w)),Learned(Study.TimberFraming));
                     return;
                 }
+                if(s.Feeder && (s.Ready==Good.None || DeliveryRoom(Good.Plank,w)<=0))
+                { w.GoHome(); return; }
                 if (w.Cargo != Good.None) s.Stores[(int)w.Cargo]++;
                 w.Cargo = Good.None;
                 if (s.Ready != Good.None) { Collect(w, s); return; }

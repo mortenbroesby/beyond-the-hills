@@ -8,34 +8,107 @@ static class EnergyChecks
         if(!ok) throw new Exception(message);
     }
 
+    static Site Load(Town t,int x,int z)
+    {
+        var mill=new Site{Kind=Kind.Sawmill,Complete=true,Motor=true,Feeder=true,X=x,Z=z,FeedTicks=1};
+        mill.Stores[(int)Good.Log]=1;
+        t.RegisterSite(mill);
+        return mill;
+    }
+
+    static void Protect()
+    {
+        var t=new Town();
+        t.Poles.Add(new Pole(0,0));
+        var bank=new YardMachine{Kind=Machine.Battery,X=1,Z=1,Charge=Town.BankReserve+10,Protected=true};
+        var shop=new YardMachine{Kind=Machine.Workshop,X=-2,Z=-2,Ticks=20};
+        t.Machines.AddRange(new[]{bank,shop});
+        var engineer=t.Workers[0];
+        engineer.Task=Work.Engineer;
+        engineer.YardX=shop.X;
+        engineer.YardZ=shop.Z;
+        Check(t.BatteryFlow(bank)==-10 && t.StorageAt(1,1).Hours==1f/Town.PowerHour,"Time to protected limit");
+        t.AllocatePower(true);
+        Check(bank.Charge==Town.BankReserve && !t.MachineRunning(shop) && t.BatteryFlow(bank)==0,"Protect the last quarter");
+        var mill=Load(t,2,1);
+        t.AllocatePower(true);
+        Check(t.FeederPowered(mill) && !t.MachinePowered(shop) && bank.Charge==Town.BankReserve-10,"Reserve belongs to feeder");
+        bank.Protected=false;
+        Check(t.MachineRunning(shop) && t.BatteryFlow(bank)==-20,"Release reserve");
+        bank.Protected=true;
+        var extra=new YardMachine{Kind=Machine.Battery,X=1,Z=2,Charge=20};
+        t.Machines.Add(extra);
+        Check(t.MachineRunning(shop) && t.StorageAt(1,1).Hours==2f/Town.PowerHour,"Shared load and protected energy");
+        t.AllocatePower(true);
+        Check(extra.Charge==10 && bank.Charge==Town.BankReserve-20,"Mixed bank draw");
+        t.Poles.Clear();
+        Check(t.BatteryFlow(bank)==0 && !t.MachineRunning(shop),"Disconnected flow");
+    }
+
+    static void Blocks()
+    {
+        var t=new Town {Wire=8,DayTick=1200};
+        t.SetStock(Good.Plank,14);
+        t.SetStock(Good.Zinc,6);
+        t.Poles.Add(new Pole(-4,2));
+        Check(t.ChangeMachine(Machine.Battery,-4,0,false) && t.ChangeMachine(Machine.Battery,-5,0,false),"Place two adjacent banks");
+        var bank=t.Machines[0];
+        var next=t.Machines[1];
+        Check(t.LinkedCells(bank,-1,0)==1 && t.LinkedCells(bank,0,1)==0,"Neighbour rail");
+        bank.Charge=100;
+        Check(t.StackCell(bank) && t.StackCell(bank) && !t.StackCell(bank) &&
+            bank.Charge==100 && bank.Capacity==3*Town.BankCapacity && t.Wire==4 &&
+            t.Available(Good.Plank)==10 && t.Available(Good.Zinc)==2,"Three paid layers");
+        Check(t.StackCell(next) && t.LinkedCells(bank,-1,0)==2 && t.ValidMachines(),"Joining levels");
+        t.Turbines.AddRange(new[]{new Pole(-2,1),new Pole(-3,1),new Pole(-1,1)});
+        Check(t.BatteryFlow(bank)==60,"Charging at three times the cell rate");
+        t.Turbines.Clear();
+        for(int i=0;i<4;i++) Load(t,-3,i);
+        Check(t.BatteryFlow(bank)==-40,"Supply four simultaneous feeders");
+        bank.Charge=2*Town.BankCapacity+1;
+        Check(!t.ChangeMachine(Machine.Battery,-4,0,true),"Cannot discard charge");
+        bank.Charge--;
+        Check(t.ChangeMachine(Machine.Battery,-4,0,true) && bank.Cells==2 && bank.Capacity==bank.Charge &&
+            t.Wire==4 && t.Available(Good.Plank)==10 && t.Available(Good.Zinc)==2,"Return exactly one empty cell");
+        bank.Cells=4;
+        Check(!t.ValidMachines(),"Invalid tower");
+        bank.Cells=2;
+        t.Poles.Clear();
+        t.Poles.AddRange(new[]{new Pole(-9,0),new Pole(0,0)});
+        Check(t.LinkedCells(bank,-1,0)==0,"Never bridge split grids");
+    }
+
     public static void Run()
     {
+        Blocks();
+        Protect();
         var night=new Town { DayTick=0 };
         night.Poles.Add(new Pole(0,0));
         night.Turbines.Add(new Pole(0,1));
         var empty=new YardMachine{Kind=Machine.Generator,X=1,Z=1};
-        var idle=new YardMachine{Kind=Machine.Factory,X=-2,Z=-2,Ticks=40};
-        night.Machines.AddRange(new[]{empty,idle});
+        var idle=Load(night,-2,-2);
+        night.Machines.Add(empty);
         night.SetStock(Good.Log,4);
+        night.SetHaulers(0);
         Check(night.Hour==3 && night.WindPower==0,"Calm before dawn");
         night.Tick(1);
-        Check(idle.Ticks==40 && empty.Fuel==0 && night.Available(Good.Log)==4,"No implicit fuel at night");
+        Check(idle.FeedTicks==1 && empty.Fuel==0 && night.Available(Good.Log)==4,"No implicit fuel at night");
 
         // Hold the two cutting loads constant to meter exactly six game hours.
         var t=new Town();
         t.Poles.Add(new Pole(0,0));
         var bank=new YardMachine{Kind=Machine.Battery,X=1,Z=1,Charge=Town.BankCapacity};
         var backup=new YardMachine{Kind=Machine.Generator,X=2,Z=1,Logs=1};
-        var a=new YardMachine{Kind=Machine.Factory,X=1,Z=-2,Ticks=40};
-        var b=new YardMachine{Kind=Machine.Factory,X=-3,Z=0,Ticks=40};
-        t.Machines.AddRange(new[]{bank,a,b,backup});
+        var a=Load(t,1,-2);
+        var b=Load(t,-3,0);
+        t.Machines.AddRange(new[]{bank,backup});
         for(int i=0;i<100;i++)
             Check(t.PowerAt(0,0).Used==20 && t.StorageAt(1,1).Hours==6,"Constant two-motor estimate");
         Check(bank.Charge==Town.BankCapacity && backup.Logs==1,"Meters spent energy");
         for(int i=0;i<6*Town.PowerHour;i++)
         {
             t.AllocatePower(true);
-            Check(t.MachinePowered(a) && t.MachinePowered(b),"Battery supply dropped");
+            Check(t.FeederPowered(a) && t.FeederPowered(b),"Battery supply dropped");
         }
         Check(bank.Charge==0 && backup.Logs==1 && t.MachineRunning(backup),"Backup order");
         t.AllocatePower(true);
@@ -56,23 +129,23 @@ static class EnergyChecks
         t.Poles.Clear();
         a.Suspended=false;
         t.AllocatePower(true);
-        Check(!t.MachinePowered(a) && bank.Charge==Town.BankCapacity,"Disconnected");
+        Check(!t.FeederPowered(a) && bank.Charge==Town.BankCapacity,"Disconnected");
         t.Poles.AddRange(new[]{new Pole(1,6),new Pole(1,-6)});
         t.Turbines.Clear();
         t.AllocatePower(true);
-        Check(!t.MachinePowered(a) && bank.Charge==Town.BankCapacity,"Split");
+        Check(!t.FeederPowered(a) && bank.Charge==Town.BankCapacity,"Split");
         t.Poles.Add(new Pole(0,0));
         t.AllocatePower(true);
-        Check(t.MachinePowered(a) && bank.Charge==Town.BankCapacity-10,"Reconnection");
+        Check(t.FeederPowered(a) && bank.Charge==Town.BankCapacity-10,"Reconnection");
         backup.Suspended=true;
         bank.Charge=0;
         t.AllocatePower(true);
-        Check(!t.MachinePowered(a) && backup.Fuel==Town.LogEnergy-30,"Suspended generator");
+        Check(!t.FeederPowered(a) && backup.Fuel==Town.LogEnergy-30,"Suspended generator");
         bank.Charge=Town.BankCapacity;
         b.Suspended=false;
         var small=new YardMachine{Kind=Machine.Battery,X=2,Z=3,Charge=10};
         t.Machines.Add(small);
-        t.Machines.Add(new YardMachine{Kind=Machine.Factory,X=2,Z=-3,Ticks=40});
+        Load(t,2,-3);
         Check(t.StorageAt(1,1).Hours==1f/Town.PowerHour && t.MachineStatus(bank)=="Discharging","Unequal bank rates");
         t.AllocatePower(true);
         Check(small.Charge==0 && t.StorageAt(1,1).Hours==0,"Reserve outlasted discharge limit");

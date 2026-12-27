@@ -4,6 +4,7 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
+if(args.Contains("--feeder")) { FeederChecks.Run(); YardChecks.Run(); FlowChecks.Run(); return; }
 if(args.Contains("--root-crops"))
 {
     CropChecks.Run();
@@ -52,6 +53,7 @@ VillageHelpChecks.Run();
 if(args.Contains("--village-help")) return;
 BoulderChecks.Run();
 if(args.Contains("--boulders")) return;
+FeederChecks.Run();
 YardChecks.Run();
 if(args.Contains("--yards")) return;
 EnergyChecks.Run();
@@ -736,7 +738,7 @@ Console.WriteLine("Passed exploration, remote construction restrictions and oute
     t.MoveTo(mill.X,mill.Z+1);
     Until(t,()=>t.AtGate(mill));
     w.X-=1.75f;
-    Check(t.DeliverLog(mill) && !t.DeliverLog(mill) && w.Count(Good.Log)==1 && t.FirSeeds==seeds+2,"One mill input");
+    Check(t.DeliverLog(mill) && t.CanDeliverLog(mill) && w.Count(Good.Log)==1 && t.FirSeeds==seeds+2,"One mill input with spare slots");
     SeedResearch(t,Study.Sawing);
     Check(t.Place(Kind.Warehouse,5,0),"Warehouse site");
     var warehouse=t.Sites[3];

@@ -102,7 +102,7 @@ namespace Hills
             int room=SpaceFor(good);
             foreach(var w in Workers)
                 if(w.Task==Work.Back && w.Cargo==good) room-=w.LoadCount;
-                else if(w!=ownClaim && good==Good.Plank && w.Task is Work.CollectBoard or Work.StoreBoard) room--;
+                else if(w!=ownClaim && good==Good.Plank && w.Task==Work.Out && w.Product==Good.Plank && w.HaulTrip>0) room--;
                 else if(w!=ownClaim && w.Task==Work.FetchFood && w.SiteIndex==0 && w.Product==good) room--;
             return room;
         }

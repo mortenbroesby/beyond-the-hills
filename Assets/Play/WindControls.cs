@@ -105,9 +105,10 @@ namespace Hills
                 ExecuteMap(MapCommand.Bench,0);
                 return;
             }
-            if(Equipment(1,Machine.Workshop) || Equipment(2,Machine.Factory)) return;
+            if(Equipment(1,Machine.Workshop)) return;
+            Label(x,y+342,width,62,"Automatic feed · 10 power\nHaulers bring logs and collect planks",16,true,Gold);
             int mill=town.Sites.FindIndex(s=>s.Kind==Kind.Sawmill && s.Complete);
-            if(Option(3,mill<0 ? "Find sawmill plans" : "Inspect sawmill","Fit a motor · Uses 10 power","1 gear · 1 wire",14))
+            if(Option(2,mill<0 ? "Find sawmill plans" : "Inspect sawmill","Motor first, then automatic feed","Motor · 1 gear + 1 wire",14))
             {
                 if(mill>=0) SelectSite(mill,true);
                 else { Open(Panel.Construct); buildGroup=System.Array.FindIndex(BuildFamilies,f=>System.Array.IndexOf(f.items,(Kind?)Kind.Sawmill)>=0); }
@@ -201,31 +202,39 @@ namespace Hills
 
         void MotorPanel(Site mill)
         {
-            float x=W/2-168,y=H-289;
-            HudPanel(x,y,336,266,52);
-            Label(x,y+6,336,39,"Sawmill drive",23,true,Gold);
-            var issue=town.MotorIssue(mill,mill.Motor);
-            var grid=town.PowerGrid();
-            bool linked=grid.Nearest(mill.X,mill.Z).HasValue;
+            float x=W/2-168,y=H-363;
+            HudPanel(x,y,336,340,50);
+            Label(x,y+5,336,39,mill.Feeder ? "Automatic sawmill" : "Sawmill drive",23,true,Gold);
+            bool linked=town.PowerGrid().Nearest(mill.X,mill.Z).HasValue;
             string drive=town.MillBank(mill.X,mill.Z,mill.Facing)==0 ? "Treadle" : "Waterwheel";
             string status=!mill.Motor ? "Fit a motor for twice hand speed" :
                 mill.Suspended ? "Suspended" :
+                mill.Feeder ? mill.ReadyCount>0 ? "Waiting for plank collection" :
+                    mill.Logs==0 ? "Waiting for logs" : town.MotorRunning(mill) ?
+                    $"Feeding saw · {100*mill.FeedTicks/Town.FeedDuration}%" :
+                    town.NeedsFeederPower(mill) ? "Waiting for power" : "Check target and storage" :
                 town.MotorRunning(mill) ? "Motor running · 2× hand speed" :
                 town.RiverCraft==RegionalCraft.Millwrights ? "Millwrights · Motor on standby" :
                 !linked ? drive+" · No connection" :
                 town.PowerAt(mill.X,mill.Z).Generation==0 ? drive+" · No supply" :
                 mill.Logs==0 ? "Waiting for a log" : "Motor ready · Needs operator or power";
-            Label(x+4,y+56,328,34,status,17,true,Gold);
-            Label(x+4,y+91,328,30,Flow(mill.X,mill.Z),16);
-            Label(x+4,y+121,328,26,WindReport+" · Motor needs 10 power",15);
-            Label(x+4,y+150,328,26,(mill.Motor ? "Recover" : "Cost")+" · 1 gear + 1 wire",16,true);
-            Label(x+4,y+177,328,27,issue ?? (mill.Motor ? "Automatic fallback · "+drive : PartsStock),15);
-            if(Button(x+10,y+211,202,mill.Motor ? "Recover motor" : "Install motor",true,issue==null,16))
+            Label(x+4,y+52,328,32,status,17,true,Gold);
+            Label(x+4,y+84,328,26,$"Logs {mill.Logs}/{town.MillCapacity}   ·   Planks ready {mill.ReadyCount}",16);
+            Label(x+4,y+110,328,26,Flow(mill.X,mill.Z),15);
+            Label(x+4,y+136,328,26,WindReport+" · Drive needs 10 power",15);
+            Rule(x+12,y+168,312);
+            string issue=mill.Motor ? town.FeederIssue(mill,mill.Feeder) : town.MotorIssue(mill,false);
+            Label(x+4,y+172,328,26,mill.Motor ? "Feeder · 2 gears + 1 brass + 1 wire" : "Motor · 1 gear + 1 wire",16,true);
+            Label(x+4,y+199,328,28,issue ?? (mill.Motor ? "No operator · Haulers still required" : "An operator can work without power"),15);
+            if(Button(x+10,y+232,316,mill.Feeder ? "Recover feeder" : mill.Motor ? "Install feeder" : "Install motor",true,issue==null,16))
             {
-                town.ChangeMotor(mill,mill.Motor);
+                if(mill.Motor) town.ChangeFeeder(mill,mill.Feeder);
+                else town.ChangeMotor(mill,false);
                 return;
             }
-            if(Button(x+219,y+211,107,"Back",size:16)) motorPage=false;
+            if(mill.Motor && !mill.Feeder && Button(x+10,y+284,190,"Recover motor",false,town.MotorIssue(mill,true)==null,16))
+                town.ChangeMotor(mill,true);
+            if(Button(x+207,y+284,119,"Back",size:16)) motorPage=false;
         }
     }
 }

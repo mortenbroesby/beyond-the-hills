@@ -107,7 +107,7 @@ namespace Hills
                 case 9:
                     Press("Retry");
                     if(panel!=Panel.Map || (name=="Established village" && town.Planning)) throw new Exception("Retry changed planner");
-                    if(!temporary || !overview || age<3 || town.Villagers!=(name=="Building rush"?32:4))
+                    if(!temporary || !overview || age<3 || town.Villagers!=(name=="Building rush" ? 32 : name=="Electric city" ? 12 : 4))
                         throw new Exception("Trial retry "+name);
                     if(!town.OpenMeadow || !town.FoundedVillage) throw new Exception("Lost Meadow after Retry");
                     if(name=="Electric city") break;

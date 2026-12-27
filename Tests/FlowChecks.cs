@@ -28,10 +28,10 @@ static class FlowChecks
         mixed.SetStock(Good.Plank,8);
         mixed.RegisterSite(new Site {Kind=Kind.Sawmill,Planks=1});
         mixed.Workers[1].Cargo=Good.Plank;
-        mixed.Machines.Add(new YardMachine {Kind=Machine.Factory,Logs=2,Boards=3});
+        mixed.Machines.Add(new YardMachine {Kind=Machine.Generator,Logs=2});
         mixed.Recoveries.Add(new Recovery {Good=Good.Plank});
-        Check(mixed.Inventory(Good.Plank)==14 && mixed.Transferable(Good.Plank)==5 &&
-            mixed.Carried(Good.Plank)==1 && mixed.Reserved(Good.Plank)==5,"Public plank custody");
+        Check(mixed.Inventory(Good.Plank)==11 && mixed.Transferable(Good.Plank)==5 &&
+            mixed.Carried(Good.Plank)==1 && mixed.Reserved(Good.Plank)==2,"Public plank custody");
         Check(mixed.Reserved(Good.Log)==2,"Machine input");
         CheckStock(mixed);
         var stores=new Town();
