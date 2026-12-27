@@ -17,3 +17,4 @@
 - [ ] 5. Exercise direct targeting, busy worktrees, process mismatch and setup failure.
 - [ ] 6. Remove snapshot creation, isolate Editor preferences and document direct use.
 - [ ] 7. Check two launches, Library reuse, preference isolation, live Runa play, clean shutdown and packaged recovery.
+- [ ] 8. Ignore only the generated Package Manager UI settings file alongside existing local Unity metadata.

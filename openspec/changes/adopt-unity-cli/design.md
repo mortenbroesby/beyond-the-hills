@@ -11,3 +11,5 @@ Use a stable Editor-only prefix derived from the absolute Assets path for normal
 ## Risks / Trade-offs
 
 An Editor can edit real files. Check status and preserve local work. Close before a batch build in the same project. Keep captures in ignored Builds. A moved worktree starts with a new preference namespace.
+
+The windowed Editor writes ProjectSettings/PackageManagerSettings.asset with default registry and UI state. Ignore that generated file while retaining tracked manifest, lock and game settings.

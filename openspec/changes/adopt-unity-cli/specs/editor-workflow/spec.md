@@ -18,3 +18,7 @@ The live Mac workflow SHALL use the actual worktree and its Library with project
 - **THEN** the launcher issues no scene command and leaves other Editors untouched
 - **WHEN** opening the scene fails
 - **THEN** the launcher reports failure and stops only its own process
+
+#### Scenario: Generated package settings
+- **WHEN** Unity writes its local Package Manager UI state
+- **THEN** the generated settings file is excluded from Git status while manifest and lock changes stay visible
