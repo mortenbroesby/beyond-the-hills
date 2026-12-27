@@ -224,7 +224,7 @@ namespace Hills
                 float height=Max(44,measured.y+18);
                 float x=(W-width)/2;
                 float y=72;
-                if(MeadowControls && skyMenu) y=town.SoloJourney ? 187 : 287;
+                if(town.OpenMeadow && skyMenu) y=town.SoloJourney ? 187 : 287;
                 else if(MeadowControls && !town.SoloJourney && !string.IsNullOrEmpty(CareHint)) y=130;
                 HudPanel(x,y,width,height);
                 Label(x+16,y,width-32,height,toast,16,true,Cream);
@@ -265,7 +265,7 @@ namespace Hills
             if(debug) Label(12,120,360,40,$"{1/Max(.001f,Time.unscaledDeltaTime):0} fps    {age:0}s    {town.Sites.Count} sites    {world.Size:0.0} zoom",17,true,Cream);
             if(panel!=Panel.Map) return;
             if(town.SoloJourney) { JourneyHud(); return; }
-            if(MeadowControls)
+            if(town.OpenMeadow)
             {
                 TrailHeader();
                 if(ActionMenu) { TrailActions(); return; }

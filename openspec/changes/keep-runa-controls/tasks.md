@@ -32,7 +32,11 @@ ValleyBuild.Mac passed `dock` and `actions` at 390×844, [844×390](../../../cap
 
 ## Shared header
 
-- [ ] 9. Replace the journal disappearance assertion with a round trip in Village and verify shared positions.
-- [ ] 10. Share the Meadow header and preserve time controls, care and toolbar access.
-- [ ] 11. Check actual portrait, compact, landscape and desktop layouts and validate the cumulative scope.
-- [ ] 12. Verify reading and archive in Village without accepting or changing roles.
+- [x] 9. Replace the journal disappearance assertion with a round trip in Village and verify shared positions.
+- [x] 10. Share the Meadow header and preserve time controls, care and toolbar access.
+- [x] 11. Check actual portrait, compact, landscape and desktop layouts and validate the cumulative scope.
+- [x] 12. Verify reading and archive in Village without accepting or changing roles.
+
+The dock proof first failed on the extra portrait. In [Runa](../../../captures/HybridFjord/Switch/Runa.png) and [Village](../../../captures/HybridFjord/Switch/Village.png) the book and cog stay beside the switch, opposite the sky clock. Opening the journal is one tap in either view. Read Edda in Village, check Archive, return to Village and open Daily report. The badge drops from three to two across the switch. Pause and speed now take two taps in Village. After founding, use Journal → Runa’s day for care.
+
+Unity 6000.3.31f1 Mac player passed dock, actions and quick-village at 390×844, [844×390](../../../captures/HybridFjord/Switch/Landscape.png), 360×640 and 1440×900. Reviewed the header, anchored stick and toolbar captures. Both phone orientations passed place-hall including restore, both planner choices and the [Actions drawer](../../../captures/HybridFjord/Switch/Actions.png). The simulation suite, 680 properties and five Village Lab tests passed with the commands above. No physical touch or WebGL check. Sustained owner play remains open.

@@ -13,8 +13,6 @@ namespace Hills
         MapHud mapHud;
         bool showVillage;
 
-        Rect RoleBounds => new Rect(W-214,14,44,44);
-
         Rect MapControlBar => narrow ? new Rect(8,8,W-16,58) : new Rect(W-248,8,240,58);
 
         void BindHud()
@@ -128,7 +126,7 @@ namespace Hills
         {
             readonly float width,height;
             readonly int resident;
-            readonly VisualElement toolbar,pauseBars;
+            readonly VisualElement header,toolbar,pauseBars;
             readonly Control role,pause,speedKey;
             readonly TextLabel day,time,phase;
             readonly Image dial;
@@ -179,7 +177,7 @@ namespace Hills
                     section.StretchToParentSize();
                     return section;
                 }
-                var header=Section("Header");
+                header=Section("Header");
                 toolbar=Section("Toolbar");
                 Control Key(string name,Rect r,MapCommand command)
                 {
@@ -203,8 +201,7 @@ namespace Hills
                 }
 
                 bool compact=g.narrow && resident>=0;
-                bool returnToRuna=g.town.OpenMeadow && resident<0;
-                float end=width-8, switchX=returnToRuna ? g.RoleBounds.x : end-(compact ? 207 : 232);
+                float end=width-8, switchX=end-(compact ? 207 : 232);
                 dayArea=g.narrow ? g.MapControlBar : new Rect(8,8,198,58);
                 controlArea=g.MapControlBar;
                 Bar(header,dayArea);
@@ -224,14 +221,7 @@ namespace Hills
                 time.style.unityFont=g.titleFont;
                 phase=Text(header,new Rect(left,47,right-left,17),"",14);
                 Key("Daily",new Rect(12,13,(g.narrow ? switchX-2 : 194)-13,46),MapCommand.Daily);
-                role=Key("Role",returnToRuna ? g.RoleBounds : new Rect(switchX,15,end-140-switchX,44),MapCommand.Role);
-                if(returnToRuna)
-                {
-                    role.tooltip="Play as Runa";
-                    role.text="";
-                    var runa=g.town.Workers[g.town.Player];
-                    g.BindFace(Add<Medallion>(role,new Rect(1,1,40,40)),40,runa.Name,runa.Face);
-                }
+                role=Key("Role",new Rect(switchX,15,end-140-switchX,44),MapCommand.Role);
                 if(compact) role.style.fontSize=14;
                 pause=Key("Pause",new Rect(end-139,15,44,44),MapCommand.Pause);
                 pause.style.color=Gold;
@@ -264,6 +254,14 @@ namespace Hills
 
             public void Bind(ValleyGame g,bool village)
             {
+                header.style.display=g.town.OpenMeadow ? DisplayStyle.None : DisplayStyle.Flex;
+                if(visible!=village)
+                {
+                    visible=village;
+                    toolbar.style.display=village ? DisplayStyle.Flex : DisplayStyle.None;
+                }
+                if(village) g.zones.Add(toolArea);
+                if(g.town.OpenMeadow) return;
                 var t=g.town;
                 g.zones.Add(dayArea);
                 if(!g.narrow) g.zones.Add(controlArea);
@@ -278,7 +276,7 @@ namespace Hills
                     dial.MarkDirtyRepaint();
                 }
                 string focus=resident>=0 ? "Village" : t.Workers[t.Controlled>=0 ? t.Controlled : t.Player].Name;
-                if(!t.OpenMeadow && focusName!=focus) { focusName=focus; role.text=focus+"  ›"; }
+                if(focusName!=focus) { focusName=focus; role.text=focus+"  ›"; }
                 if(paused!=g.paused)
                 {
                     paused=g.paused;
@@ -290,12 +288,6 @@ namespace Hills
                     rate=g.speed;
                     speedKey.text=rate==1 ? "1x" : rate==3 ? "3x" : "6x";
                 }
-                if(visible!=village)
-                {
-                    visible=village;
-                    toolbar.style.display=village ? DisplayStyle.Flex : DisplayStyle.None;
-                }
-                if(village) g.zones.Add(toolArea);
             }
         }
     }
