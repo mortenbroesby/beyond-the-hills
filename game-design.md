@@ -490,6 +490,8 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 
 ### 27 · How do I know what is happening without opening a panel?
 
+**Fishing amendment · 27 December 2026.** The owner wants to [join an automatic cast](openspec/changes/join-automatic-fishing/tasks.md) while playing as Runa. Following her from Village lets the same fishing trip continue. Only Runa view offers the timing game. Landing a pull saves time without changing the order, catch or delivery. Cradle the fish close to her body on the walk home.
+
 **Village interiors amendment · 27 December 2026.** The owner wants players to look inside and plan furniture without guiding Runa. Under decisions 11, 12, 13, 17 and 27, [Inside](openspec/changes/plan-village-interiors/proposal.md) opens a finished interior from Village. Leave personal interactions to the visitor. Any free villager may build a confirmed public chest for one spare plank or fit a bed for free. Keep the existing floor limits and household capacity. Preserve the six outdoor workplaces.
 
 **Destination switch amendment · 27 December 2026.** Placing Village view under Actions kept planning explicit but cost an extra tap. The owner [requested a reciprocal icon switch](openspec/changes/keep-runa-controls/proposal.md#destination-switch--27-december-2026). Show the village icon while guiding Runa and her portrait in the same position while managing the village. Keep the switch hidden until founding. The owner clarified that both views share one header. Keep the sky clock, journal with unread count and settings fixed. Use the clock menu for pause, speed and daily report. Reading a letter in Village leaves planning open. Choose Play as Runa for personal activities.

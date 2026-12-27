@@ -341,7 +341,7 @@ namespace Hills
         void PlayAs()
         {
             bool changed=town.Controlled!=follow;
-            if(!town.TakeControl(follow)) { Notice("Only Runa can be guided."); return; }
+            if(!town.TakeControl(follow,keepFishing:true)) { Notice("Only Runa can be guided."); return; }
             Map();
             Deselect();
             FocusResident();
@@ -393,7 +393,7 @@ namespace Hills
 
         void Village()
         {
-            if(town.Controlled>=0 && town.Controlled==town.Adventurer) town.ReleaseControl();
+            if(town.Controlled>=0 && town.Controlled==town.Adventurer) town.ReleaseControl(keepFishing:true);
             orders=false;
             overview=true;
             choosingWork=previewNext=false;
@@ -539,7 +539,7 @@ namespace Hills
             if(panel==Panel.Room && !villageRoom && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
             bool arriving=town.SettlersComing;
-            bool casting=town.PersonalCast;
+            bool casting=town.PersonalCast && !town.HelpingVillage && !town.Independent;
             int fish=town.PersonalFish;
             int broken=town.BrokenBoulders.Count;
             BeginTickSample();

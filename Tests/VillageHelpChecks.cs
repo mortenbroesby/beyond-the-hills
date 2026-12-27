@@ -57,7 +57,7 @@ static class VillageHelpChecks
         t.Tick(10,busy:true);
         Check(!t.HelpingVillage && t.IdleTicks==0,"respect open actions");
         t.Tick(9);
-        Check(t.HelpingVillage && t.GuidingHero && !t.PersonalCast,"help in person");
+        Check(t.HelpingVillage && t.GuidingHero && t.PersonalCast,"help in person");
         t.Tick(.1f,1,0);
         Check(!t.HelpingVillage && t.Fish==0 && t.GuidingHero,"steer without reward");
         t.ReleaseControl();
