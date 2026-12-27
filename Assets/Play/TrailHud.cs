@@ -18,13 +18,18 @@ namespace Hills
 
         Rect RoleBounds => new Rect(W-166,14,44,44);
 
-        void TrailHeader()
+        void TrailClock()
         {
             HudPanel(10,6,162,60);
             Picture(new Rect(13,9,54,54),world.SkyClock());
             Label(66,12,98,22,$"{town.CurrentSeason} {town.SeasonDay}",15,true,Cream);
             string phase=town.MoonUp ? "Night" : town.Phase;
-            Label(66,32,98,26,paused ? "Paused" : showTrailTime ? $"{town.Hour:00}:{town.Minute:00}" : phase,17,true,Gold);
+            Label(66,32,98,26,paused || panel==Panel.Planner ? "Paused" : showTrailTime ? $"{town.Hour:00}:{town.Minute:00}" : phase,17,true,Gold);
+        }
+
+        void TrailHeader()
+        {
+            TrailClock();
             bool clockAvailable=trailPage==TrailPage.Walk && (town.SoloJourney ||
                 (!orders && site<0 && follow<0 && tool==Tool.Inspect && gardenTool==PlotKind.Walk));
             if(!clockAvailable) skyMenu=false;
@@ -474,10 +479,10 @@ namespace Hills
             }
         }
 
-        void CommitHall(bool delegatePlanning)
+        void CommitHall()
         {
             if(target is not Vector2Int cell) { CloseTrail(); return; }
-            if(!town.OrderVillage(cell.x,cell.y,planFacing,delegatePlanning))
+            if(!town.OrderVillage(cell.x,cell.y,planFacing))
             {
                 trailPage=TrailPage.Walk;
                 PreviewHall(cell);
@@ -500,7 +505,8 @@ namespace Hills
             if(Personal) zoom=previousZoom;
             else Centre();
             world.Size=zoom;
-            if(Save()) Notice(town.Planning ? "Marta is planning · The hall is underway" : "Hall underway · Actions opens village tools");
+            Open(Panel.Planner);
+            Save();
         }
 
         void TrailCard(float x)
@@ -533,11 +539,10 @@ namespace Hills
                     Label(x+148,y+180,212,44,"One ingredient per serving",14,true,Cream);
                     break;
                 case TrailPage.Found:
-                    Title("Who will plan the village?");
-                    Label(x+5,y+40,360,29,town.HasStop ? "Pack camp and call the cart here." : "Marta and Erik will build the hall here.",16);
-                    Label(x+5,y+74,360,43,"Keep playing as Runa either way.\nMarta can choose what to build.",16,true,Gold);
-                    if(Button(x+10,y+124,350,"Plan it myself",true,size:17)) CommitHall(false);
-                    else if(Button(x+151,y+180,209,"Let Marta plan",size:16)) CommitHall(true);
+                    Title("Found the village here?");
+                    Body(town.HasStop ? "Pack up camp and call the cart.\nMarta and Erik will build the hall here." :
+                        "Marta and Erik will bring supplies and build the hall here. You’ll keep playing as Runa.");
+                    if(Act("Call the cart")) CommitHall();
                     break;
                 case TrailPage.Table:
                     Title("Runa’s supper");

@@ -185,7 +185,7 @@ Keep a controlled resident’s silhouette clear at every zoom. Use the portrait 
 | State | What to show |
 | --- | --- |
 | [Village](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillagePlan.png) | Lead with Build and Road. Show planks, stone, bread and beds and a route to the current job. |
-| [Start in Village](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/ValleySetup.png) | Show difficulty and the choice between **I’ll build** and **Appoint mayor** together. Leave both construction choices unselected. Keep time and settings on the map at both scales. |
+| [Village entry](game-design.md#decision-19) | Keep the paused sky clock and the village visible. Anchor the choice at the bottom, with **I’ll build** and **Appoint mayor** equally prominent. Leave both unselected. |
 | [Inspection](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Workshop.png) | Selected subject, job, progress and relevant actions. For construction, show installed materials. |
 | [Resident](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/ResidentWork.png) | Keep the portrait visible and one action prominent. Stow other tools in a drawer. Preview one square at a time. |
 | Inventory | Keep goods in transit separate from free stock at the hall. Show building costs during planning. |

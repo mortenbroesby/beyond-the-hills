@@ -10,7 +10,7 @@ namespace Hills
         public string Build;
         static string CurrentBuild => Application.version + "/" + Application.buildGUID;
         public Town Town;
-        public bool Overview;
+        public bool Overview, ChoosingMayor;
         public float X, Z, Size, Seconds;
         public string When;
 #if UNITY_EDITOR
@@ -32,6 +32,7 @@ namespace Hills
                 var t=save?.Town;
                 if(save==null || save.Sequence<=0 || save.Sequence==long.MaxValue ||
                     save.Build!=CurrentBuild || t==null || t.StressTest!=StressSlot) return null;
+                if(save.ChoosingMayor && (t.SoloJourney || t.Steward>=0 || t.Cave.Active || t.Depth>0)) return null;
                 return SettlementCheckpoint.Accepts(t,save.Overview) ? save : null;
             }
             catch(Exception) { return null; }

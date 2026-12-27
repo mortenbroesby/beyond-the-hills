@@ -57,7 +57,7 @@ namespace Hills
                     saved=null;
                     EnterValley();
                     if(panel!=Panel.Journey || playing) throw new Exception("Fresh journey");
-                    if(appointMayor.HasValue || difficulty!=Difficulty.Normal) throw new Exception("Default difficulty");
+                    if(difficulty!=Difficulty.Normal) throw new Exception("Default difficulty");
                     Shot("ValleySetup");
                     return ProofAction.Hold;
                 case 335:

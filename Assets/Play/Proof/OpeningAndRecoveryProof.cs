@@ -17,12 +17,21 @@ namespace Hills
             finally { proof=true; }
         }
 
+        void CheckPlannerChoice()
+        {
+            Back();
+            RefreshScreen();
+            if(panel!=Panel.Planner || town.Steward!=-1 || saved?.ChoosingMayor!=true ||
+                hitLayer.Q<ScreenAction>("Appoint mayor")==null || hitLayer.Q<ScreenAction>("I’ll build")==null)
+                throw new Exception("Expected two unanswered planning choices over the village");
+        }
+
         ProofAction CheckScenarios(int step)
         {
             void Press(string title) => SubmitButton(dialogRoot.Q<Button>(title) ?? throw new Exception("Missing "+title));
             if(step==1)
             {
-                StartValley(null,Town.NewVillage(17,Difficulty.Normal));
+                StartValley(null,Town.NewVillage(17,Difficulty.Normal,appointMayor:true));
                 ReturnToTitle();
                 if(saved==null) throw new Exception("Missing protected save");
                 Settings();
@@ -61,8 +70,20 @@ namespace Hills
                     Press(name);
                     if(!temporary || !overview || saved==null || town.StressTest || ValleySave.StressSlot)
                         throw new Exception("Trial checkpoint "+name);
+                    if(name=="Established village")
+                    {
+                        CheckPlannerChoice();
+                        Shot("EstablishedChoice");
+                    }
                     break;
                 case 3:
+                    if(name=="Established village")
+                    {
+                        StartValley(saved);
+                        CheckPlannerChoice();
+                        GuestAction("I’ll build");
+                        if(town.Planning || saved.ChoosingMayor) throw new Exception("Manual scenario");
+                    }
                     Shot(name.Replace(" ",""));
                     break;
                 case 4:
@@ -85,6 +106,7 @@ namespace Hills
                     break;
                 case 9:
                     Press("Retry");
+                    if(panel!=Panel.Map || (name=="Established village" && town.Planning)) throw new Exception("Retry changed planner");
                     if(!temporary || !overview || age<3 || town.Villagers!=(name=="Building rush"?32:4))
                         throw new Exception("Trial retry "+name);
                     if(!town.OpenMeadow || !town.FoundedVillage) throw new Exception("Lost Meadow after Retry");
@@ -1284,9 +1306,9 @@ namespace Hills
                     Press("Found village");
                     if(town.InvitationSent) throw new Exception("Reading mail called the cart");
                     Press("Confirm site");
-                    Press("Let Marta plan");
+                    Press("Call the cart");
                     Advance(4);
-                    town.SetPlanning(false);
+                    GuestAction("I’ll build");
                     Advance(18);
                     if(!town.HallReady || !Save()) throw new Exception("Village after the inn");
                     StartValley(saved);
@@ -1342,7 +1364,7 @@ namespace Hills
         {
             if(step==1)
             {
-                StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                StartValley(null,Town.NewVillage(9,Difficulty.Normal,appointMayor:true));
                 Centre();
                 zoom=world.Size=Mathf.Max(11,10/Aspect);
             }
@@ -1364,7 +1386,7 @@ namespace Hills
             switch(step)
             {
                 case 1:
-                    StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                    StartValley(null,Town.NewVillage(9,Difficulty.Normal,appointMayor:true));
                     break;
                 case 2:
                     Advance(9);
@@ -1391,7 +1413,7 @@ namespace Hills
                 case 6:
                     GuestAction("Take over");
                     if(town.HelpingVillage || !town.GuidingHero) throw new Exception("Yield to player");
-                    StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                    StartValley(null,Town.NewVillage(9,Difficulty.Normal,appointMayor:true));
                     ExecuteMap(MapCommand.Role,0);
                     Advance(51);
                     if(!town.HelpingVillage || town.Workers[town.Player].Task!=Work.Chop || !Save())
@@ -1494,7 +1516,7 @@ namespace Hills
                     Shot("BackToTrail");
                     break;
                 case 8:
-                    StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                    StartValley(null,Town.NewVillage(9,Difficulty.Normal,appointMayor:true));
                     ExecuteMap(MapCommand.Role,0);
                     FocusResident(true);
                     if(!town.FishFromShore()) throw new Exception("Village fishing");
@@ -1905,7 +1927,7 @@ namespace Hills
         {
             if(step==1)
             {
-                StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                StartValley(null,Town.NewVillage(9,Difficulty.Normal,appointMayor:true));
                 if(!town.Place(Kind.Woodcutter,-5,0)) throw new Exception("Work site");
             }
             AdvanceFrame(1f/24);
@@ -2041,19 +2063,27 @@ namespace Hills
                 {
                     case 2:
                         Press("Start with a village");
+                        CheckPlannerChoice();
+                        Shot("VillageChoice");
+                        break;
+                    case 3:
+                        StartValley(saved);
+                        CheckPlannerChoice();
+                        Press("Appoint mayor");
+                        if(panel!=Panel.Map || saved.ChoosingMayor || saved.Town.Steward!=0) throw new Exception("Save mayor answer");
                         if(!overview || !town.Planning || !town.HallReady || town.Hour!=9 ||
                             town.Available(Good.Plank)!=4 || !Save()) throw new Exception($"Immediate Village {overview} {town.Planning} {town.HallReady} {town.Hour} {town.Available(Good.Plank)}");
                         Shot("VillageStart");
                         break;
-                    case 3:
+                    case 4:
                         StartValley(saved);
-                        if(!overview || !town.HallReady || !town.CanPlace(Kind.Woodcutter,-5,0))
+                        if(panel!=Panel.Map || town.Steward!=0 || !overview || !town.HallReady || !town.CanPlace(Kind.Woodcutter,-5,0))
                             throw new Exception("Build on restored start");
                         ExecuteMap(MapCommand.Role,0);
                         if(!Personal || !town.GuidingHero) throw new Exception("Switch to Runa");
                         toast="";
                         break;
-                    case 4: Shot("QuickRuna"); break;
+                    case 5: Shot("QuickRuna"); break;
                 }
                 return ProofAction.Hold;
             }
@@ -2079,10 +2109,10 @@ namespace Hills
                     Press("Back");
                     if(town.HasStop || !placingHall) throw new Exception("Reconsider hall");
                     Press("Confirm site");
-                    Shot("ChooseRole");
+                    Shot("CallCart");
                     break;
                 case 6:
-                    Press("Plan it myself");
+                    Press("Call the cart");
                     Advance(1);
                     if(!town.SettlersComing || !Save()) throw new Exception("Save incoming cart");
                     Shot("Cart");
@@ -2096,7 +2126,9 @@ namespace Hills
                     break;
                 case 8:
                     Advance(1);
-                    if(!Personal || !town.GuidingHero || town.Planning || town.HallX!=-4 || town.Sites[0].Facing!=1 ||
+                    CheckPlannerChoice();
+                    Press("I’ll build");
+                    if(saved.ChoosingMayor || !Personal || !town.GuidingHero || town.Planning || town.HallX!=-4 || town.Sites[0].Facing!=1 ||
                         !town.FoundedVillage || !Save()) throw new Exception("Handoff at chosen hall");
                     Shot("Work");
                     break;
@@ -2312,7 +2344,7 @@ namespace Hills
                     Press("Back");
                     if(town.InvitationSent || !town.AtFire) throw new Exception("Preview committed camp");
                     Press("Confirm site");
-                    Press("Let Marta plan");
+                    Press("Call the cart");
                     Advance(1);
                     if(!town.InvitationSent || !Save()) throw new Exception("Resume arrival");
                     Shot("ComingHome");
@@ -2329,9 +2361,11 @@ namespace Hills
                     Advance(.7f);
                     if(!town.FoundedVillage || town.Available(Good.Grain)!=4 || !Save()) throw new Exception("Automatic founding");
                     toast="";
+                    CheckPlannerChoice();
                     Shot("Together");
                     break;
                 case 14:
+                    GuestAction("Appoint mayor");
                     Advance(1);
                     if(!town.FoundedVillage || town.HallX!=-4 || town.Steward!=0 || !town.GuidingHero ||
                         town.Workers.Count!=3 || town.HallReady || !Save()) throw new Exception("Crew and hall work");
@@ -2411,12 +2445,13 @@ namespace Hills
                     Shot("ValleySetup");
                     break;
                 case 4:
-                    if(hitLayer.Q<ScreenAction>("Start in Village")!=null) throw new Exception("Unchosen start enabled");
-                    Press("Appoint mayor");
+                    if(hitLayer.Q<ScreenAction>("Appoint mayor")!=null) throw new Exception("Premature mayor choice");
+                    Press("Start in Village");
+                    CheckPlannerChoice();
                     Shot("MayorChoice");
                     break;
                 case 5:
-                    Press("Start in Village");
+                    Press("Appoint mayor");
                     CheckVillageOpening(true);
                     Shot("VillageMorning");
                     break;
@@ -2444,10 +2479,9 @@ namespace Hills
                     Open(Panel.Setup);
                     break;
                 case 9:
-                    if(appointMayor.HasValue || hitLayer.Q<ScreenAction>("Start in Village")!=null)
-                        throw new Exception("Appointment carried into setup");
-                    Press("I’ll build");
                     Press("Start in Village");
+                    CheckPlannerChoice();
+                    Press("I’ll build");
                     CheckVillageOpening(false);
                     if(!Save()) throw new Exception("Manual opening");
                     ClearScene();

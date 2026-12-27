@@ -25,7 +25,7 @@ static class CheckpointChecks
 
         void Reject(Action<Town> damage,string reason)
         {
-            var t=Town.NewVillage(9,Difficulty.Normal);
+            var t=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
             Check(SettlementCheckpoint.Accepts(t,true),"founded village");
             damage(t);
             Check(!SettlementCheckpoint.Accepts(t,true),reason);

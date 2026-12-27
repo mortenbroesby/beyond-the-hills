@@ -2,7 +2,7 @@
 ## A life in the valley
 Beyond the Hills is an open-ended game about building a village and living in it. You can spend the morning fishing as Runa, come home with supper and spend the afternoon deciding where the village needs a bridge.
 
-Start with a village to plan construction straight away. The hall is built and Marta and Erik are already there. Or start as Runa to explore River Meadow and choose where to settle. After founding, open Actions for Build, People and Overview. Tap the cottage icon for Village view. Tap Runa’s portrait in the same spot to return.
+Start with a village to choose who plans construction when you arrive. The hall is built and Marta and Erik are already there. Or start as Runa to explore River Meadow and choose where to settle. After founding, open Actions for Build, People and Overview. Tap the cottage icon for Village view. Tap Runa’s portrait in the same spot to return.
 
 ### What makes a good day?
 For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.
@@ -20,7 +20,7 @@ When starting in Village, choose 14 days per season or a shorter first year with
 In winter, crops grow at 75% speed on Easy and half speed on Normal. You arrive with the same supplies on either setting.
 
 ### Invite your first neighbours
-Open Actions → Found village. Tap clear ground to move the hall. Rotate it to face the entrance where you want it, then choose Confirm site. Choose Plan it myself or Let Marta plan. You keep playing as Runa either way. Marta and Erik unload the cart and start building automatically.
+Open Actions → Found village. Tap clear ground to move the hall. Rotate it to face the entrance where you want it, then choose Confirm site → Call the cart. When Marta and Erik arrive, choose I’ll build or Appoint mayor. You keep playing as Runa and the settlers build the hall either way.
 
 ## Two ways to spend a day
 ### Living here
@@ -31,7 +31,7 @@ Leave Runa to tend grain and she’ll gather wild seed, find clear soil and take
 ### Who makes decisions while you’re away?
 Choose Appoint mayor to let a neighbour plan construction. She can plan timber production, shelter and meals while doing ordinary work herself. She looks for a little space between buildings but can build side by side. She chooses what to build and where. You’ll hear when she places an order. Tap a site on the map or choose More → Buildings to inspect work.
 
-Choose Plan it myself to decide what to build and when. Open Mayor from Tools or More to appoint someone or take charge. Pause planning keeps the mayor in office until you resume. Existing jobs continue.
+Choose I’ll build to decide what to build and when. Open Mayor from Tools or More to appoint someone or take charge. Pause planning keeps the mayor in office until you resume. Existing jobs continue.
 
 ### Learning at your own pace
 Free play is the default. Optional tutorials cover village planning, resident life, the first harvest and iron tools. You can leave a lesson halfway through a cast and still catch the fish. The valley keeps its own time and people still need supper.
@@ -115,7 +115,7 @@ Tap Staff on a completed farm. Choose Sow & tend for the farmer or Harvest for t
 A farm supplies grain, a windmill grinds flour and a bakery makes bread. One loaf feeds two people. With eight mouths to feed, four loaves cover a meal. That same stock also unlocks a new use for the oven.
 
 ### Welcome a neighbour to the village
-Choose Build → Village → Village square. Place a 3×3 square for one spare plank so guests have somewhere to meet you. Liv is the first mayor when you let the village plan for itself. You can appoint someone else.
+Choose Build → Village → Village square. Place a 3×3 square for one spare plank so guests have somewhere to meet you. Choose Appoint mayor on arrival to let Marta plan. You can appoint someone else.
 
 Make room for one more person. If all eight neighbours still live here, build a fifth cottage and store five loaves or enough mixed food for nine. At dawn, a guest visits the square if there’s a spare bed and enough for supper.
 

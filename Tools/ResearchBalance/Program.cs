@@ -21,7 +21,7 @@ else
 
 static void Run(int seed,int target,bool baking,bool framing)
 {
-    var t=Town.NewVillage(seed,Difficulty.Normal);
+    var t=Town.NewVillage(seed,Difficulty.Normal,appointMayor:true);
     t.ShortFirstYear=true;
     t.HeatingTrial=true;
     int days=4*t.SeasonLength;

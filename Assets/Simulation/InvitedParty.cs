@@ -6,10 +6,9 @@ namespace Hills
     {
         public const int PartyGrain=2, PartyPlanks=5, PartyStone=3, PartyLoaves=2;
         public bool FoundedVillage => !SoloJourney && PartyArrived;
-        public bool MartaOnArrival;
         public bool SettlersComing => SoloJourney && InvitationSent;
 
-        public static Town NewVillage(int seed,Difficulty mode)
+        public static Town NewVillage(int seed,Difficulty mode,bool appointMayor=false)
         {
             var t=NewJourney(seed,mode);
             t.RegisterSite(new Site {Kind=Kind.Hall,Complete=true,Progress=1,Status="Headquarters"});
@@ -18,7 +17,7 @@ namespace Hills
             t.InvitationTick=1+RoadTicks+UnloadTicks;
             t.ReceiveSettlers();
             t.ReleaseControl();
-            t.Appoint(0);
+            if(appointMayor) t.Appoint(0);
             return t;
         }
 
@@ -35,7 +34,7 @@ namespace Hills
             return "";
         }
 
-        public bool OrderVillage(int x,int z,int facing,bool delegatePlanning)
+        public bool OrderVillage(int x,int z,int facing)
         {
             if(HallIssue(x,z,facing)!="") return false;
             if(Sites.Count>0 && !Workers[Player].Add(Good.Log)) return false;
@@ -50,7 +49,6 @@ namespace Hills
             hall.Suspended=true;
             hall.Status="Waiting for the cart";
             MapRevision++;
-            MartaOnArrival=delegatePlanning;
             int west=ClearApproach(-1),east=ClearApproach(1);
             ApproachCells=west>=east ? -west : east;
             InvitationTick=1;
@@ -75,9 +73,6 @@ namespace Hills
             roster=null;
             JoinVillage(0);
             JoinVillage(2);
-            if(MartaOnArrival) Appoint(0);
-            // Planning responsibility does not change who the player controls.
-            MartaOnArrival=false;
             SpaceWorkers(true);
             MapRevision++;
         }
@@ -117,9 +112,9 @@ namespace Hills
 
         public bool ValidInvitation()
         {
-            if(InvitationTick==0) return ApproachCells==0 && !MartaOnArrival;
+            if(InvitationTick==0) return ApproachCells==0;
             return InvitationTick>0 && InvitationTick<=1+RoadTicks+UnloadTicks &&
-                (SoloJourney ? !PartyArrived && Sites.Count==1 : PartyArrived && !MartaOnArrival && Sites.Count>0) && !TemporaryFire && ApproachCells>=-ApproachLimit && ApproachCells<=ApproachLimit;
+                (SoloJourney ? !PartyArrived && Sites.Count==1 : PartyArrived && Sites.Count>0) && !TemporaryFire && ApproachCells>=-ApproachLimit && ApproachCells<=ApproachLimit;
         }
     }
 }

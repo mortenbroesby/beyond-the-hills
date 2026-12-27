@@ -12,7 +12,7 @@ static class LivingVillage
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
         Console.WriteLine("mode,seed,minutes,residents,beds,finished,projects,suppers,fed,diners,meal_pct,idle_s,adult_s,idle_pct,idle_with_projects_s,social_s,runa_fish,runa_logs,farms,usable,unreachable,max_still_s,max_project_s,planks,grain,bread,timber_chain,oldest_pending,labour_s,idle_during_labour_s,eligible_during_labour_s,farm_stock_s,farm_seed_s,farm_labour_s,route_s,projects_done");
         foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
-            foreach(int seed in new[]{9,7,17}) Measure(Town.NewVillage(seed,mode));
+            foreach(int seed in new[]{9,7,17}) Measure(Town.NewVillage(seed,mode,appointMayor:true));
     }
 
     static void Measure(Town t)
