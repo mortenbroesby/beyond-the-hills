@@ -11,6 +11,10 @@ mergeInto(LibraryManager.library, {
         var fade = Module['canvas']['valleyFadeMusic'];
         return fade ? fade(level) : 0;
     },
+    ValleyNeedsGesture: function() {
+        return typeof WEBAudio !== 'undefined' && WEBAudio.audioContext &&
+            WEBAudio.audioContext.state === 'suspended' ? 1 : 0;
+    },
     ValleyOpening: function() {
         var canvas = Module['canvas'];
         return canvas['valleyOpening'] == null ? -1 : canvas['valleyOpening'];

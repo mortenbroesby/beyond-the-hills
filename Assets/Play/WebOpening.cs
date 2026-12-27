@@ -17,7 +17,8 @@ namespace Hills
         [DllImport("__Internal")] static extern int ValleyTakeMusic(int enabled);
         [DllImport("__Internal")] static extern int ValleyFadeMusic(float level);
         [DllImport("__Internal")] static extern void ValleyRememberMusic(int enabled);
-        bool awaitingOpening=true, browserTheme;
+        [DllImport("__Internal")] static extern int ValleyNeedsGesture();
+        bool awaitingOpening=true, browserTheme, needsMusicGesture;
 
         bool WaitForOpening()
         {
@@ -29,6 +30,7 @@ namespace Hills
             int title=ValleyTakeMusic(music ? 1 : 0);
             if(music!=(title>=0)) TogglePreference(MusicKey,ref music);
             browserTheme=title==1;
+            needsMusicGesture=title==0 && request==0 && ValleyNeedsGesture()!=0;
             if(browserTheme) gain=1;
             if(playing || panel!=Panel.Title) return false;
             if(request==1) Settings();
