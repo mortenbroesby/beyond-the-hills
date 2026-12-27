@@ -86,6 +86,7 @@ namespace Hills
             for(int i=0;i<t.Sites.Count;i++)
             {
                 var site=t.Sites[i];
+                if(!t.ValidClearing(site)) return false;
                 if(site.Kind==Kind.Woodcutter && (site.Logs<0 || site.Logs>(site.Complete ? Site.LogCapacity : 0))) return false;
                 if(site.CrewLimit<1 || site.CrewLimit>3 || (!site.Complete && t.Crew(i)>site.CrewLimit)) return false;
             }
@@ -116,6 +117,8 @@ namespace Hills
                     (w.HammerPickup>0 && (!w.BorrowedHammer || (w.Task!=Work.Out && w.Task!=Work.Dismantle)))) return false;
                 if(w.BorrowedHammer && (w.Gear==Gear.Hammer || (w.Task!=Work.Back && w.Task!=Work.Dismantle &&
                     !(construction && (w.Task==Work.Out || w.Task==Work.Processing))))) return false;
+                if(construction && t.Sites[w.SiteIndex].Clearing &&
+                    (w.Task!=Work.Out || w.Cargo!=Good.None || w.BorrowedHammer)) return false;
                 if(construction && w.Task==Work.Processing)
                 {
                     if(w.BuildTicks<1 || w.BuildTicks>360*new BuildingCost(t.Sites[w.SiteIndex].Kind).Planks) return false;

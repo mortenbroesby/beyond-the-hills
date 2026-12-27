@@ -42,11 +42,11 @@ namespace Hills
             forestryRevision++;
         }
 
-        void FellFir(Worker worker, int x, int z)
+        void FellFir(Worker worker, int x, int z,Site yard=null)
         {
             var tree=TreeAt(x,z);
             // The extra trunk section needs its own trip, just like salvaged timber.
-            if(tree.LodgeFir) Recoveries.Add(new Recovery { X=x, Z=z, Good=Good.Log });
+            if(tree.LodgeFir) Recoveries.Add(new Recovery { X=yard?.GateX ?? x, Z=yard?.GateZ ?? z, Good=Good.Log });
             Trees.Remove(tree);
             if(SoloJourney) Trees.Add(Fir(x,z));
             forestryRevision++;

@@ -318,7 +318,7 @@ namespace Hills
             bool building=kind!=Kind.Hall || town.SoloJourney;
             var bounds=building ? Town.Yard(x,z,kind,facing) : Town.StepArea(x,z);
             GuideArea(bounds,valid,facing:building ? facing : -1);
-            if(!building || !valid)
+            if(!building || !valid || kind!=Kind.Hall && NeedsClearing(bounds))
             {
                 if(preview) preview.gameObject.SetActive(false);
                 return;

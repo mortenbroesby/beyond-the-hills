@@ -1,5 +1,6 @@
 Shader "Valley/GardenGuide" {
- Properties { [HideInInspector] _DepthTest("Depth test", Float)=8 }
+ Properties { [HideInInspector] _DepthTest("Depth test", Float)=8
+ [HideInInspector] _Reservation("Clearing", Float)=0 }
  SubShader {
  Tags { "Queue"="Overlay" }
  Cull Off ZTest Always ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
@@ -9,13 +10,15 @@ Shader "Valley/GardenGuide" {
  #pragma vertex vert_img
  #pragma fragment frag
  #include "Valley.cginc"
- float _Invalid, _Growing;
+ float _Invalid, _Growing, _Reservation;
  float4 _Range;
  float _Radius;
  float4 frag(v2f_img i):SV_Target {
     float3 cream=float3(1,.97,.78);
     float2 inset=min(i.uv,1-i.uv)/max(fwidth(i.uv),.0001);
     float edge=min(inset.x,inset.y);
+    if(_Reservation>.5)
+        return float4(displayColor(cream),.38*(1-smoothstep(.65,1.65,edge)));
     if(_Range.x>0) {
         float2 tile=i.uv*_Range.xy;
         float2 lines=abs(frac(tile+.5)-.5)/max(fwidth(tile),.0001);

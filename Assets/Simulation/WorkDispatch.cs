@@ -270,7 +270,11 @@ namespace Hills
             Good product = Good.None, load = Good.None;
             if (!s.Complete)
             {
-                if (s.Planks < new BuildingCost(s.Kind).Planks) load = Good.Plank;
+                if(s.Clearing)
+                {
+                    if(assigned>0) return;
+                }
+                else if (s.Planks < new BuildingCost(s.Kind).Planks) load = Good.Plank;
                 else if (s.Stones < StoneCost(s.Kind)) load = Good.Stone;
                 if(load==Good.Stone && s.Kind!=Kind.Sawmill && Supply.SpareStone==0 && Available(load)>0)
                 {
@@ -350,7 +354,7 @@ namespace Hills
                 return;
             }
             // Only the last delivery stays to build. Loans leave the stockyard with workers.
-            if(ConstructionWork.Staged(s,load)) SiteWork.BorrowHammer(this,free);
+            if(!s.Clearing && ConstructionWork.Staged(s,load)) SiteWork.BorrowHammer(this,free);
             if(Tracked(s)) s.Observation=load!=Good.None ? SiteActivity.Delivery : SiteActivity.Collection;
             if (load != Good.None) Take(load, 1);
             if (product != Good.Log) free.Task = Work.Out;
@@ -359,6 +363,7 @@ namespace Hills
             free.SiteIndex = index;
             free.Revision = -1;
             if (product == Good.Log) return;
+            if(s.Clearing) { s.Status=free.Status="Heading to clear "+s.Kind+" site"; return; }
             free.Status = load == Good.None ? "Walking to " + s.Kind : "Delivering " + load;
             s.Status = !s.Complete && load!=Good.None ? free.Name+" bringing "+load : free.Name+" en route";
         }
