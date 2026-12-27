@@ -16,3 +16,8 @@ The mayor SHALL choose among the four legal rotations for new building orders.
 - **WHEN** the same state is reviewed or restored
 - **THEN** the choice stays stable and the placed site uses the planned rotation
 - **AND** no existing building or player placement changes direction
+
+#### Scenario: Growing around neighbours
+- **WHEN** more than one suitable lot has a comparable cost
+- **THEN** homes favour residential lanes, timber and food workshops favour their suppliers and civic buildings favour shared spaces
+- **AND** these preferences never veto the last legal lot
