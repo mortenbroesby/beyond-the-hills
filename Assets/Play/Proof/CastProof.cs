@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
 using System;
 using System.IO;
 using UnityEngine;

@@ -79,14 +79,13 @@ namespace Hills
             if(++IdleTicks<IdleDelay) return;
             IdleTicks=0;
             int x=Parent(Fine(w.X)),z=Parent(Fine(w.Z));
-            bool fish=Fish+SmokedFish+Berries<2*Villagers;
-            bool urgent=fish && FullSuppers()==0;
-            if(!urgent && HelpTimber(w,x,z)) return;
-            if(!fish) return;
+            var order=SettlementPolicy.Assistance(Villagers,Fish+SmokedFish+Berries,FullSuppers());
+            if(order!=HelpOrder.FishThenTimber && HelpTimber(w,x,z)) return;
+            if(order==HelpOrder.TimberOnly) return;
             if(!Shore(x,z,14,out int sx,out int sz) || TravelTime(x,z,sx,sz)<0 ||
                 TravelTime(sx,sz,HomeX,HomeZ)<0)
             {
-                if(urgent) HelpTimber(w,x,z);
+                if(order==HelpOrder.FishThenTimber) HelpTimber(w,x,z);
                 return;
             }
             StartCast(w,-1,sx,sz);

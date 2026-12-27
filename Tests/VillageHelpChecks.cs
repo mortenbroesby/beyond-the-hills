@@ -25,6 +25,16 @@ static class VillageHelpChecks
             Check(village.Villagers>2 && village.Beds>=village.Villagers && village.ValidEconomy(),
                 "grow while occupied after restore");
         }
+        Check(SettlementPolicy.NeedsForager(2,false,1) && !SettlementPolicy.NeedsForager(2,false,2) &&
+            !SettlementPolicy.NeedsForager(3,false,0) && SettlementPolicy.NeedsForager(3,true,2),"hut timing");
+        Check(SettlementPolicy.BerryReserve(2,3,true)==5 && SettlementPolicy.BerryReserve(2,2,true)==2 &&
+            SettlementPolicy.BerryReserve(2,3,false)==2,"admission reserve");
+        Check(SettlementPolicy.Assistance(2,3,0)==HelpOrder.FishThenTimber &&
+            SettlementPolicy.Assistance(2,3,1)==HelpOrder.TimberThenFish &&
+            SettlementPolicy.Assistance(2,4,1)==HelpOrder.TimberOnly,"assistance priority");
+        int normal=SettlementPolicy.ReviewInterval(9,2,Difficulty.Normal);
+        Check(normal>=200 && normal<=280 && SettlementPolicy.ReviewInterval(9,2,Difficulty.Easy)==normal+120,
+            "early mill review");
         Timber();
         var solo=Town.NewJourney(9);
         solo.Tick(30);

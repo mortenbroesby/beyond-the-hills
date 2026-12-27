@@ -267,7 +267,7 @@ namespace Hills
             if(DayTick>=NightTick) { w.GoHome(); return; }
             w.Timer=40;
             // Cover tonight and a prospective neighbour's first supper.
-            int reserve=FoundedVillage && Planning && BedGoal>Villagers ? 2*Villagers+1 : Villagers;
+            int reserve=SettlementPolicy.BerryReserve(Villagers,BedGoal,FoundedVillage && Planning);
             bool full=Berries>=reserve || WaitingBaskets(hut)>=PatchLimit;
             // Keep harvesting during large planting orders, and plant while awaiting pickup.
             if(!full)

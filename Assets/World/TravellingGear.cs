@@ -27,7 +27,7 @@ namespace Hills
             return centre/count;
         }
 
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
         internal float SourceForearm(int side) => traveller.Forearm[side<0 ? 0 : 1].magnitude;
         internal static Vector3 SampleArm(Vector3[] pose,float at) => Traveller.Sample(pose,at);
 #endif
@@ -92,7 +92,7 @@ namespace Hills
             }
 
             static readonly Pattern pattern=new Pattern();
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
             internal static Vector3 Sample(Vector3[] pose,float at) => ArmCentre(pose,pattern.Arms,pattern.Sleeve,at);
 #endif
             internal readonly Vector3[] Forearm=new Vector3[2];

@@ -41,7 +41,7 @@ namespace Hills
             public ResidentRig Rig;
         }
 
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
         public (Vector3 pin,Vector3 flame,bool hot,bool staffed) BenchProof =>
             (drive.localPosition,flame.localScale,flame.gameObject.activeSelf,
              operatorAtBench.Body && operatorAtBench.Body.gameObject.activeInHierarchy);
@@ -73,7 +73,7 @@ namespace Hills
             }
         }
 
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
         internal bool SampleVisible(int i) => hallSamples[i] && hallSamples[i].gameObject.activeInHierarchy;
 #endif
 

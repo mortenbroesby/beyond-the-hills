@@ -251,7 +251,7 @@ namespace Hills
             }
         }
 
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
         public void VerifyWarehouse(Site site,params Good[] expected)
         {
             var rack=racks.Find(r=>r.Site==site && r.House && r.House.gameObject.activeInHierarchy);

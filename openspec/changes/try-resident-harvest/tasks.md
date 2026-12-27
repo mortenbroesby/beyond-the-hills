@@ -6,7 +6,7 @@
 
 ## Evidence
 
-On the committed 3D base `895159a`, [Pick](../../../Assets/Play/ValleyGame.cs) routed every personal Walk tap to movement. With guidance off the [player check](../../../Assets/Play/PlayerProof.cs) failed on seed selection before the change. The trial keeps the existing [arrival and stock checks](../../../Assets/Simulation/Meadow.cs). It changes no prices or rewards.
+On the committed 3D base `895159a`, [Pick](../../../Assets/Play/ValleyGame.cs) routed every personal Walk tap to movement. With guidance off the [player check](../../../Assets/Play/Proof/PlayerProof.cs) failed on seed selection before the change. The trial keeps the existing [arrival and stock checks](../../../Assets/Simulation/Meadow.cs). It changes no prices or rewards.
 
 - `dotnet run --project Tests -c Release` passed on .NET 8.0.428.
 - Unity 6000.3.31f1 on Intel Mac, [Mac build and packaged proof](../../../README.md#build-and-check) via `Tools/unity-batch.sh`, 1280 × 720. Recorded `VALLEY direct selection, interruption and harvest passed` and `VALLEY PASS`. Includes the original guided route, same-build recovery and foreign-build rejection.

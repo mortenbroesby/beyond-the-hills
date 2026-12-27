@@ -232,7 +232,7 @@ namespace Hills
 
     public sealed partial class ValleyWorld
     {
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
         internal void VerifyStrike(Worker worker)
         {
             var actor=walkers[town.Workers.IndexOf(worker)];

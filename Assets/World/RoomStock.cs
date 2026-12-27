@@ -76,7 +76,7 @@ namespace Hills
             return bounds.size.y*size.y;
         }
 
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
         public Vector2 StockPixel => inside.WorldToScreenPoint(roomUnits[0].GetComponent<MeshRenderer>().bounds.center);
 
         public void CheckRoomStock(params Good[] expected)

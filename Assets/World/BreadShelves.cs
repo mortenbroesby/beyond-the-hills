@@ -62,7 +62,7 @@ namespace Hills
             return (Good.Bread,flour>0 ? Good.Flour : Good.Bread,flour+loaves);
         }
 
-#if UNITY_STANDALONE_OSX && !VALLEY_PROFILE
+#if VALLEY_PROOF
         public void VerifyBreadShift(bool reduced)
         {
             int active=0,display=0;
