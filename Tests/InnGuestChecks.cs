@@ -130,6 +130,7 @@ static class InnGuestChecks
         for(int day=1;day<=3;day++)
         {
             var t=Town.NewVillage(17,Difficulty.Easy);
+            t.SetPlanning(false); // All three neighbours must be free for rotation.
             t.Workers.Insert(t.Adults,new Worker {Face=1,Name="Liv",X=t.HomeX,Z=t.HomeZ});
             t.Player++;
             t.Day=day;
@@ -139,11 +140,11 @@ static class InnGuestChecks
         }
         var village=CommunityChecks.Arrived(-4);
         Check(village.SettleHere(false),"Found the village before meeting Erik");
-        village.Tick(18);
+        village.Tick(18,busy:true);
         var erik=village.Workers[1];
         Check(village.Greet(erik) && village.ConversationWith(erik).Contains("offcut") &&
             village.MoveTo(village.InnX,village.InnZ+1)=="","Meet Erik before the inn");
-        village.Tick(19);
+        village.Tick(19,busy:true);
         Check(village.AcceptEvening() && village.WaitForInn() && village.JoinEvening(),"Sit at the table");
         Check(village.InviteToInn(erik) && Arrive(village)==erik && village.TalkToGuest() &&
             village.GuestReply.Contains("floats") && Restore(village).GuestReply==village.GuestReply,

@@ -5,7 +5,6 @@ namespace Hills
         public const int IdleDelay=8*20;
         public int IdleTicks;
         public bool HelpingVillage;
-        public bool DelegateGrowth;
 
         public void ResumeRuna()
         {
@@ -13,7 +12,9 @@ namespace Hills
             if(!HelpingVillage) return;
             HelpingVillage=false;
             var w=Workers[Player];
-            if(w.Task!=Work.Fishing || w.Catch) return;
+            if(w.Task is not (Work.Fishing or Work.Chop) || w.Catch || w.Cargo!=Good.None) return;
+            w.SiteIndex=-1;
+            w.Product=Good.None;
             w.Timer=0;
             w.Steps=w.Cursor=0;
             w.Path.Clear();
@@ -21,26 +22,73 @@ namespace Hills
             else w.StandBy();
         }
 
-        public bool ValidHelp() => IdleTicks>=0 && IdleTicks<IdleDelay &&
-            (FoundedVillage || IdleTicks==0 && !HelpingVillage) &&
-            (!HelpingVillage || IdleTicks==0 && Workers[Player].Task==Work.Fishing &&
-                Workers[Player].SiteIndex==-1 && !HasTarget && !Independent && Depth==0 && !Cave.Active);
+        public bool ValidHelp()
+        {
+            if(IdleTicks<0 || IdleTicks>=IdleDelay) return false;
+            if(!FoundedVillage) return IdleTicks==0 && !HelpingVillage;
+            var w=Workers[Player];
+            if(!HelpingVillage) return w.Task!=Work.Chop;
+            if(!w.Adventurer || IdleTicks!=0 || ReelTicks!=0 || HasTarget || Independent ||
+                Depth!=0 || Cave.Active || w.Cargo!=Good.None || w.Timer<=0) return false;
+            if(w.Task==Work.Fishing) return w.SiteIndex==-1;
+            return w.Task==Work.Chop && w.Product==Good.Log && w.SiteIndex>0 &&
+                w.SiteIndex<Sites.Count && Sites[w.SiteIndex].Kind==Kind.Woodcutter &&
+                Sites[w.SiteIndex].Complete && TreeAt(w.PickupX,w.PickupZ)?.Ripe==true;
+        }
+
+        bool HelpTimber(Worker w,int x,int z)
+        {
+            bool mill=Sites.Exists(s=>s.Kind==Kind.Sawmill && !s.Suspended && s.Logs<2 && !TargetMet(s));
+            bool opening=Planning && !Sites.Exists(s=>s.Kind==Kind.Sawmill) &&
+                RebuildAfter[(int)Kind.Sawmill]<=VillageTime;
+            if(!mill && !opening && !NeedsHeatDelivery && !NeedsBenchLog) return false;
+            for(int i=1;i<Sites.Count;i++)
+            {
+                var shed=Sites[i];
+                if(shed.Kind!=Kind.Woodcutter || !shed.Complete || shed.Suspended ||
+                    shed.HutFace>=0 || TargetMet(shed) || !GateReachable(shed)) continue;
+                int incoming=Workers.FindAll(a=>a.SiteIndex==i && (a.Task==Work.Chop || a.Cargo==Good.Log)).Count;
+                if(FreeLogs(shed)+incoming>=2 || shed.Logs+incoming>=Site.LogCapacity ||
+                    shed.StockTarget>0 && shed.Logs+incoming>=shed.StockTarget) continue;
+                var tree=CutTarget(shed.X,shed.Z);
+                if(tree==null) continue;
+                int tx=Parent(tree.GX),tz=Parent(tree.GZ);
+                if(!Known(tx,tz) || TravelTime(x,z,tx,tz)<0 || TravelTime(tx,tz,shed.GateX,shed.GateZ)<0) continue;
+                w.SiteIndex=i;
+                w.Product=Good.Log;
+                SendToGrove(shed,w,Work.Chop,tx,tz);
+                HelpingVillage=true;
+                return true;
+            }
+            return false;
+        }
 
         void IdleHelp(bool occupied)
         {
-            if(HelpingVillage) return;
             var w=Workers[Player];
+            if(HelpingVillage)
+            {
+                if(w.Task is Work.Chop or Work.Fishing) return;
+                HelpingVillage=false;
+            }
             if(occupied || !HallReady || DayTick>=NightTick || !w.Adventurer || w.Steps!=0 ||
                 w.Task!=(GuidingHero ? Work.Manual : Work.Standby) || HasTarget || Independent ||
                 Health<70 || CareTicks>0 || Care==CareAction.Home || KitchenTicks>0 ||
-                Cave.Active || Depth>0 || Contract==ContractState.Carrying || w.Catch ||
-                Fish+SmokedFish+Berries>=2*Villagers)
+                Cave.Active || Depth>0 || Contract==ContractState.Carrying || w.Catch)
             { IdleTicks=0; return; }
             if(++IdleTicks<IdleDelay) return;
             IdleTicks=0;
             int x=Parent(Fine(w.X)),z=Parent(Fine(w.Z));
+            bool fish=Fish+SmokedFish+Berries<2*Villagers;
+            bool urgent=fish && FullSuppers()==0;
+            if(!urgent && HelpTimber(w,x,z)) return;
+            if(!fish) return;
             if(!Shore(x,z,14,out int sx,out int sz) || TravelTime(x,z,sx,sz)<0 ||
-                TravelTime(sx,sz,HomeX,HomeZ)<0) return;
+                TravelTime(sx,sz,HomeX,HomeZ)<0)
+            {
+                if(urgent) HelpTimber(w,x,z);
+                return;
+            }
             StartCast(w,-1,sx,sz);
             HelpingVillage=true;
         }
@@ -48,9 +96,11 @@ namespace Hills
         // Use the ordinary cost, terrain checks and visitor admission rules.
         bool GrowCommunity()
         {
-            if(!DelegateGrowth || !FoundedVillage || !HallReady) return false;
+            if(!FoundedVillage || !HallReady) return false;
             if(SquareOpen)
             {
+                if(Adults>=6 && SchoolIndex>=0 && Scholar<0 && StudyTicks(Study.Practice)==0 && !Learned(Study.Practice))
+                    StartStudy(Study.Practice);
                 if(VisitorWaiting && Villagers<BedGoal) WelcomeVisitor(false);
                 return false;
             }
@@ -58,7 +108,7 @@ namespace Hills
             var square=new ConstructionPlanner(LayoutSeed,PlanningRound,Supply)
                 .FindYard(Kind.Hall,Parcel+1,Sites,(_,x,z)=>CanBuildSquare(x,z));
             if(!square.HasValue || !BuildSquare(square.Value.X,square.Value.Z)) return false;
-            SetBedGoal(12);
+            SetBedGoal(32);
             return true;
         }
     }

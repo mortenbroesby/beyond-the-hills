@@ -91,6 +91,7 @@ namespace Hills
             ReleaseControl();
             Controlled = index;
             Worker w = Workers[index];
+            if(w.Adventurer && w.Task==Work.Out && w.Cargo==Good.Log) return true;
             // Leave a salvager's pickup intact. Finish custody before accepting a new task.
             if (w.Produce!=Crop.None || w.Task == Work.Recover || (w.Task==Work.Forage && w.Basket)) return true;
             if (Travelling(w)) { RecallHero(); return true; }

@@ -479,6 +479,7 @@ namespace Hills
             s.Suspended = !s.Suspended;
             if (s.Suspended)
             {
+                if(HelpingVillage && Workers[Player].SiteIndex==site) ResumeRuna();
                 EndVisitAt(s.Number);
                 s.HutFace=s.HarvestFace=-1;
                 s.BatchOrdered=false;
@@ -507,6 +508,7 @@ namespace Hills
         {
             Site s = Sites[site];
             EndVisitAt(s.Number);
+            if(HelpingVillage && Workers[Player].SiteIndex==site) ResumeRuna();
             BeginDismantling(s);
             RecallFurniture(s);
             foreach (Worker w in Workers)
@@ -680,21 +682,21 @@ namespace Hills
             return CraftTicks(RegionalCraft.Millwrights,MillBank(x,z,facing)==0 ? ticks : ticks*3/4);
         }
 
+        void SendToGrove(Site shed,Worker worker,Work task,int x,int z)
+        {
+            worker.Task = task;
+            worker.PickupX = x;
+            worker.PickupZ = z;
+            worker.Revision = -1;
+            worker.Timer = task == Work.Chop ? worker.WorkTicks(Gear.Axe,
+                worker.Gear == Gear.Axe ? (worker.IronTool ? 12 : 24) : 40) : 40;
+            worker.Timer = VillageWork(worker,worker.Timer);
+            worker.Status = task == Work.Chop ? (TreeAt(x,z).Birch ? "Felling birch" : "Felling a fir") : "Planting a fir";
+            shed.Status = worker.Name + " · " + worker.Status;
+        }
+
         bool ForestJob(Site shed, Worker worker)
         {
-            void Send(Work task, int x, int z)
-            {
-                worker.Task = task;
-                worker.PickupX = x;
-                worker.PickupZ = z;
-                worker.Revision = -1;
-                worker.Timer = task == Work.Chop ? worker.WorkTicks(Gear.Axe,
-                    worker.Gear == Gear.Axe ? (worker.IronTool ? 12 : 24) : 40) : 40;
-                worker.Timer = VillageWork(worker,worker.Timer);
-                worker.Status = task == Work.Chop ? (TreeAt(x,z).Birch ? "Felling birch" : "Felling a fir") : "Planting a fir";
-                shed.Status = worker.Name + " · " + worker.Status;
-            }
-
             if (shed.Forester && FirSeeds > 0 && Trees.Count < GroveTarget && !ManagedWoodland)
                 for (int r = 2; r <= 5; r++)
                     for (int x = shed.X-r; x <= shed.X+r; x++)
@@ -702,13 +704,13 @@ namespace Hills
                         {
                             if (Math.Abs(x-shed.X)!=r && Math.Abs(z-shed.Z)!=r) continue;
                             if (!CanReplant(shed,x,z) || Claimed(x,z)) continue;
-                            Send(Work.Replant,x,z);
+                            SendToGrove(shed,worker,Work.Replant,x,z);
                             return true;
                         }
 
             Plot closest=CutTarget(shed.X,shed.Z);
             if (closest == null) return false;
-            Send(Work.Chop,Parent(closest.GX),Parent(closest.GZ));
+            SendToGrove(shed,worker,Work.Chop,Parent(closest.GX),Parent(closest.GZ));
             return true;
         }
 

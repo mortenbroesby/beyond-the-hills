@@ -32,7 +32,7 @@ static class BoulderChecks
             Check(!t.BoulderAt(x,z) && w.Count(Good.Stone)==2 && Break()!="" && t.ValidBoulders(),"Finite yield");
             if(t.SoloJourney) continue;
             t.MoveTo(t.HomeX,t.HomeZ);
-            t.Tick(10);
+            for(int i=0;i<200 && !t.AtHall;i++) t.Tick(.05f);
             int before=t.Available(Good.Stone);
             Check(t.Transfer(Good.Stone,false,true) && t.Available(Good.Stone)==before+2,"Deliver");
         }

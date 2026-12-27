@@ -1129,6 +1129,77 @@ namespace Hills
             return ProofAction.Advance;
         }
 
+        ProofAction CheckVillageHelp(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                    break;
+                case 2:
+                    Advance(9);
+                    if(!overview || !town.HelpingVillage || !Save()) throw new Exception("Save village help");
+                    break;
+                case 3:
+                    StartValley(saved);
+                    if(!town.HelpingVillage) throw new Exception("Restore village help");
+                    ExecuteMap(MapCommand.Role,0);
+                    if(!Personal || town.HelpingVillage) throw new Exception("Take control");
+                    Advance(9);
+                    if(!town.HelpingVillage || !Save()) throw new Exception($"Personal help {town.IdleTicks} {town.Workers[town.Player].Task}");
+                    break;
+                case 4:
+                    StartValley(saved);
+                    if(!Personal || !town.HelpingVillage) throw new Exception("Restore personal help");
+                    FocusResident(true);
+                    toast="";
+                    break;
+                case 5:
+                    CheckDock();
+                    Shot("Helping");
+                    break;
+                case 6:
+                    GuestAction("Take over");
+                    if(town.HelpingVillage || !town.GuidingHero) throw new Exception("Yield to player");
+                    StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                    ExecuteMap(MapCommand.Role,0);
+                    Advance(51);
+                    if(!town.HelpingVillage || town.Workers[town.Player].Task!=Work.Chop || !Save())
+                        throw new Exception($"Missing timber work {town.Workers[town.Player].Task}");
+                    break;
+                case 7:
+                    StartValley(saved);
+                    FocusResident(true);
+                    toast="";
+                    break;
+                case 8:
+                    CheckDock();
+                    Shot("Timber");
+                    break;
+                case 9:
+                    Advance(1);
+                    if(town.Workers[town.Player].Cargo!=Good.Log || !Save()) throw new Exception("Save loaded log");
+                    break;
+                case 10:
+                    StartValley(saved);
+                    Village();
+                    Advance(240*16);
+                    if(!overview || town.Villagers<=12 || !Save()) throw new Exception($"Growth {town.Villagers}");
+                    break;
+                case 11:
+                    StartValley(saved);
+                    Centre();
+                    zoom=world.Size=Mathf.Max(9,7/Aspect);
+                    toast="";
+                    break;
+                case 12:
+                    if(town.Villagers<=12 || !town.Planning) throw new Exception("Restore growth");
+                    Shot("Growth");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckReeling(int step)
         {
             if(step<=2) return CheckMeadow(step);
@@ -1740,7 +1811,7 @@ namespace Hills
                 {
                     case 2:
                         Press("Start with a village");
-                        if(!overview || town.Planning || !town.HallReady || town.Hour!=9 ||
+                        if(!overview || !town.Planning || !town.HallReady || town.Hour!=9 ||
                             town.Available(Good.Plank)!=4 || !Save()) throw new Exception($"Immediate Village {overview} {town.Planning} {town.HallReady} {town.Hour} {town.Available(Good.Plank)}");
                         Shot("VillageStart");
                         break;

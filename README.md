@@ -36,7 +36,7 @@ Choose **Play** and a difficulty in River Meadow. **Continue** restores either p
 
 [Choose a start](captures/HybridFjord/Founding/MeadowChoice.png) · [Village at 09:00](captures/HybridFjord/Founding/VillageStart.png) · [Hall preview](captures/HybridFjord/Founding/PlaceHall.png) · [Planning choice in landscape](captures/HybridFjord/Continuity/ChooseRole.png)
 
-**Start with a village** opens directly in Village mode with a finished hall, Marta, Erik and Runa. Tap **Build** to place your first building. Four planks remain after the hall.
+**Start with a village** opens directly in Village mode with a finished hall, Marta, Erik and Runa. Marta starts as mayor. Watch the [village grow](captures/VillageHelp/Growth.png) or open **More → Mayor** to pause planning or take charge. Four planks remain after the hall.
 
 **Start as Runa** lets you explore indefinitely or choose your own hall location right away. Runa [runs outdoors](captures/Stride/Swing.mp4) by default. Push the stick fully, use WASD or the arrows, or tap or click a destination. For a careful walk, ease off the stick or hold **Shift** with the movement keys. There is no camp at the starting point. Look west of the river for a broad, level meadow.
 
@@ -723,7 +723,11 @@ A woodcutter cuts mature firs and birches. Early on, **Replant on** lets shed wo
 
 ### Leave someone in charge
 
-Liv still works ordinary jobs as mayor. She balances shelter, timber and supper, choosing projects and clear yards as the village grows. Her decisions vary from valley to valley. You’ll hear about new orders when she gives them. Zoom out to [watch the village grow](captures/Growth.png) without changing who’s in charge.
+The mayor still works ordinary jobs. In River Meadow, starting with a village, choosing **Let Marta plan** or appointing a mayor after founding all enable the same planning. The mayor orders timber and food workshops, builds a square with a 32-bed goal and welcomes visitors when a bed and supper are available. Larger homes, a forager, a school and a fisher hut follow as land, staffing, materials and study allow. Change the target or stop expansion in **Meals and homes → Families → Growth**.
+
+After eight idle simulation seconds in a founded village, Runa can [fish for supper](captures/VillageHelp/Helping.png) or [cut timber](captures/VillageHelp/Timber.png) in either view. Food comes first when supper is short. Otherwise she helps an open woodcutter with low logs before stocking more fish. [Take over](captures/VillageHelp/Landscape.png) or steer to interrupt. She finishes delivering an earned catch or log. Her personal supplies stay in her pack.
+
+The mayor chooses projects and clear yards as the village grows. Zoom out to [watch the village grow](captures/Growth.png) without changing who’s in charge.
 
 Open **Actions → Tools → Village life → Mayor** as Runa or **More → Mayor** in Village. Choose [**Pause planning**](captures/MayorProfile.png) to stop new mayor orders while you place your own. Runa stays under your control and workers keep their jobs. [**Resume planning**](captures/PlanningPause.png) lets the same mayor continue, even after saving and restoring. Workshop priorities stay in effect until you change them.
 
