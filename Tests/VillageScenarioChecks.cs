@@ -142,6 +142,7 @@ static class VillageScenarioChecks
         var small=Town.EstablishedVillage();
         var busy=Town.BuildingRush();
         var city=Town.ElectricVillage();
+        CheckDistrict(Town.ElectricVillage());
         foreach(var village in new[]{small,busy,city})
             Check(village.OpenMeadow && village.FoundedVillage && village.ValidSquare() &&
                 village.ValidHomes(),"founded River Meadow with valid homes and square");
@@ -160,8 +161,9 @@ static class VillageScenarioChecks
         Check(orders.All(s=>s.Complete) && busy.ValidEconomy(),"finish twelve orders");
         var saw=city.Sites.Single(s=>s.Feeder);
         var battery=city.Machines.First(m=>m.Kind==Machine.Battery);
-        Check(city.Machines.Count(m=>m.Kind==Machine.Battery && m.Cells==2)==4 && city.LinkedCells(battery,1,0)==2,"Connected two-level block");        var grid=city.PowerGrid();
-        Check(!city.StressTest && city.Villagers==12 && !city.Planning && grid.Groups==1 && grid.Leads.Count==2 &&
+        Check(city.Machines.Count(m=>m.Kind==Machine.Battery && m.Cells==2)==4 && city.LinkedCells(battery,1,0)==2,"Connected two-level block");
+        var grid=city.PowerGrid();
+        Check(!city.StressTest && city.Villagers==12 && !city.Planning && grid.Groups==1 && grid.Leads.Count==9 &&
             city.Sites.Count(s=>s.Kind==Kind.Sawmill && s.Motor)==2 && city.Machines.All(m=>grid.GroupAt(m.X,m.Z)==grid.GroupAt(saw.X,saw.Z) && grid.GroupAt(m.X,m.Z)>=0) &&
             city.Turbines.Count==3 && city.MotorRunning(saw) && saw.FeedTicks>0 && saw.Logs==5 &&
             city.ValidPoles() && city.ValidMachines() && city.ValidPower(),"connected and drawing power");
@@ -178,6 +180,40 @@ static class VillageScenarioChecks
         city.Tick(150);
         Check(city.Available(Good.Plank)>40 && SettlementCheckpoint.Accepts(city,true),"endgame stock beyond ordinary stopping point");
         Console.WriteLine("Passed established, construction and electric scenarios.");
+    }
+
+    static void CheckDistrict(Town city)
+    {
+        var hydro=city.HydroSite;
+        var grid=city.PowerGrid();
+        Check(city.District && hydro.Suspended && city.MillBank(hydro.X,hydro.Z,hydro.Facing)!=0 &&
+            city.Sites.Where(s=>s.Kind==Kind.FamilyCottage).Concat(new[]{hydro,city.GrainDrive,city.OvenDrive,city.ColdStore})
+                .All(s=>s.Complete && grid.GroupAt(s.X,s.Z)==grid.GroupAt(hydro.X,hydro.Z)) && city.HydroRunning,
+            "river wheel and district connections");
+        foreach(var site in new[]{city.GrainDrive,city.OvenDrive})
+        {
+            int index=city.Sites.IndexOf(site);
+            Worker worker=null;
+            for(int i=0;i<1200 && worker==null;i++)
+            {
+                city.Tick(.05f);
+                worker=city.Workers.Find(w=>w.SiteIndex==index && w.Task==Work.Processing && w.Timer>6);
+            }
+            Check(worker!=null,"staffed "+site.Kind);
+            int timer=worker.Timer;
+            city.Tick(.05f);
+            Check(city.DriveRunning(site) && worker.Timer==timer-2,"powered "+site.Kind);
+            city.Poles.Clear();
+            city.Tick(.05f);
+            Check(!city.DriveRunning(site) && worker.Timer==timer-3,"manual "+site.Kind);
+            city.Poles.AddRange(grid.Poles);
+            city.Tick(.05f);
+            Check(city.DriveRunning(site) && worker.Timer==timer-5,"restart "+site.Kind);
+            for(int i=0;i<100 && site.MadeToday==0;i++) city.Tick(.05f);
+            var batch=ProductionCatalog.Batch(site.Output);
+            Check(site.MadeToday==batch.Yield && city.Flow(0,batch.Input).Used==batch.Amount,
+                "unchanged inputs and yield "+site.Kind);
+        }
     }
 
     static void CheckHarvest(Town t)

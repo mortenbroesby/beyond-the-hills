@@ -24,7 +24,7 @@ namespace Hills
 
         public static ValleySave Load() => CheckpointStore.Latest(out _);
 
-        internal static ValleySave Parse(string json)
+        internal static ValleySave Parse(string json,bool temporary=false)
         {
             try
             {
@@ -32,6 +32,7 @@ namespace Hills
                 var t=save?.Town;
                 if(save==null || save.Sequence<=0 || save.Sequence==long.MaxValue ||
                     save.Build!=CurrentBuild || t==null || t.StressTest!=StressSlot) return null;
+                if(t.District && !temporary) return null;
                 if(save.ChoosingMayor && (t.SoloJourney || t.Steward>=0 || t.Cave.Active || t.Depth>0)) return null;
                 return SettlementCheckpoint.Accepts(t,save.Overview) ? save : null;
             }
@@ -46,7 +47,7 @@ namespace Hills
             if(temporary)
             {
                 Sequence=1;
-                return Parse(JsonUtility.ToJson(this));
+                return Parse(JsonUtility.ToJson(this),true);
             }
             return CheckpointStore.Publish(this);
         }

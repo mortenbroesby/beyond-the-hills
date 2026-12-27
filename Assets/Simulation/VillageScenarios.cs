@@ -79,19 +79,26 @@ namespace Hills
             t.SetStock(Good.Plank,44);
             if(!t.BuildSquare(3,1)) throw new InvalidOperationException("Missing district square");
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-21 && Parent(p.GX)<=5 && Parent(p.GZ)>=-18 && Parent(p.GZ)<=6);
-            foreach(var topic in new[]{Study.Practice,Study.Handcarts})
+            foreach(var topic in new[]{Study.Practice,Study.Handcarts,Study.Sawing})
                 t.StudyProgress[(int)topic]=t.StudyCost(topic);
             var woods=t.FinishedSite(Kind.Woodcutter,-20,-5);
             var automatic=t.FinishedSite(Kind.Sawmill,-10,-5);
             var staffed=t.FinishedSite(Kind.Sawmill,0,-6);
             foreach(var (x,z) in new[]{(-5,1),(-12,1),(1,6)}) t.FinishedSite(Kind.FamilyCottage,x,z);
             t.SetCopper(t.FinishedSite(Kind.Quarry,-18,4),true);
+            var hydro=t.FinishedSite(Kind.Sawmill,4,-10);
+            hydro.Suspended=true;
+            var mill=t.FinishedSite(Kind.Windmill,4,-6);
+            var bakery=t.FinishedSite(Kind.Bakery,4,-3);
+            var cold=t.FinishedSite(Kind.Warehouse,-7,5);
+            t.StartDistrict(hydro,mill,bakery,cold);
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
             t.FillHomes();
             t.SetHaulers(4);
             // Keep the experiment working beyond the ordinary two-stack stock limit.
-            foreach(var site in new[]{woods,automatic,staffed}) site.StockTarget=site.MaxTarget;
+            foreach(var site in new[]{woods,automatic,staffed,bakery}) site.StockTarget=site.MaxTarget;
             t.SetStock(Good.Bread,90);
+            t.SetStock(Good.Grain,30);
             t.SetStock(Good.Log,6);
             t.SetStock(Good.Zinc,12);
             t.Wire=36;
@@ -112,7 +119,7 @@ namespace Hills
                 }
                 if(kind==Machine.Workshop) t.OrderMachine(m,HandBatch.Gear);
             }
-            foreach(var (x,z) in new[]{(-17,-7),(-11,-8),(-5,-8),(-2,-3),(-11,-14),(-5,-14),(-17,-14)})
+            foreach(var (x,z) in new[]{(-17,-7),(-11,-8),(-5,-8),(-2,-3),(-11,-14),(-5,-14),(-17,-14),(1,-10),(-9,-1),(-2,4)})
                 if(!t.ChangePole(x,z,false)) throw new InvalidOperationException("Missing power pole "+x+","+z);
             foreach(var (x,z) in new[]{(-19,-16),(-12,-17),(-5,-17)})
                 if(!t.ChangeTurbine(x,z,false)) throw new InvalidOperationException("Missing turbine "+x+","+z);

@@ -52,13 +52,51 @@ namespace Hills
             }
         }
 
+        void DistrictMenu(float x,float y,float width)
+        {
+            town.ReadPowerState();
+            float half=(width-8)/2;
+            string lights=town.MoonUp ? $"{town.LightsOn} lights on" : "Lights at dusk";
+            Label(x,y,width,34,town.Blackout ? "Blackout · Supply disconnected" :
+                $"River +{(town.HydroRunning ? Town.RiverOutput : 0)}  ·  {lights}",18,true,Gold);
+            if(Button(x,y+36,half,town.RiverOff ? "Start wheel" : "Stop wheel",false,
+                town.HydroSite?.Suspended==true && !town.Blackout,16)) town.SetRiver(town.RiverOff);
+            if(Button(x+half+8,y+36,half,town.Blackout ? "Restore power" : "Test blackout",town.Blackout,true,16))
+                town.SetBlackout(!town.Blackout);
+            string reserve=town.CatchServed ? "4 fish sent to village" : town.ChillTicks==0 ? "Catch spoiled" :
+                $"4 fish · {(town.ColdRunning ? "Cooling" : "Warming")} · {(float)town.ChillTicks/Town.PowerHour:0.0} h left";
+            Label(x,y+86,width,30,reserve,17,true,Gold);
+            if(Button(x,y+119,width,"Send fish to village",false,town.ChillTicks>0 && town.ColdStore!=null,16))
+                town.ReleaseCatch();
+            Rule(x+12,y+176,width-24);
+            Label(x,y+179,width,30,"Find equipment",17,true);
+            void Locate(float left,float top,Site s,string name)
+            {
+                if(!Button(left,top,half,name,false,s!=null,16)) return;
+                Map();
+                Deselect();
+                world.Focus(s.X,s.Z);
+                zoom=world.Size=narrow ? 7 : 5;
+            }
+            Locate(x,y+212,town.HydroSite,"Waterwheel");
+            Locate(x+half+8,y+212,town.ColdStore,"Cold store");
+            Locate(x,y+262,town.GrainDrive,town.DriveRunning(town.GrainDrive) ? "Grain mill · 2×" : "Grain mill");
+            Locate(x+half+8,y+262,town.OvenDrive,town.DriveRunning(town.OvenDrive) ? "Bakery · 2×" : "Bakery");
+            Label(x,y+309,width,48,town.HydroSite?.Suspended==false ? "Suspend sawing at the river\nto engage the generator." :
+                "Drives double processing speed\nwhile a villager works.",15);
+        }
+
         int gridIndex;
         void PowerMenu(float x,float y,float width)
         {
-            float tab=(width-12)/3;
-            if(Button(x,y,tab,"Connect",page==0,size:16)) page=0;
-            if(Button(x+tab+6,y,tab,"Machines",page==1,size:16)) page=1;
-            if(Button(x+tab*2+12,y,tab,"Networks",page==2,size:16)) page=2;
+            int tabs=town.District ? 4 : 3;
+            float tab=(width+6)/tabs-6;
+            int font=town.District ? 14 : 16;
+            if(Button(x,y,tab,"Connect",page==0,size:font)) page=0;
+            if(Button(x+tab+6,y,tab,"Machines",page==1,size:font)) page=1;
+            if(Button(x+tab*2+12,y,tab,"Networks",page==2,size:font)) page=2;
+            if(town.District && Button(x+tab*3+18,y,tab,"District",page==3,size:font)) page=3;
+            if(town.District && page==3) { DistrictMenu(x,y+52,width); return; }
             if(page==2) { NetworkReport(x,y+52,width); return; }
             Label(x,y+48,width,28,PartsStock,16,true,Gold);
             const int wind=-1,pole=-2;

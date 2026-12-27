@@ -588,6 +588,7 @@ namespace Hills
                     if(site.Feeder) key|=1<<4;
                     VisibleMotors++;
                 }
+                if(site.Complete && site.DistrictKit) key|=1<<12;
                 if(site.PersonalHome) key|=1<<17;
                 if(site.Homestead) key|=(site.GardenReady(town.Day) ? 1<<14 : 1<<13) | (town.AppleSeedling ? 1<<15 : 0);
                 if(site.Furnished) key|=1<<18;
@@ -620,6 +621,7 @@ namespace Hills
                 BeginAssembly(i,site);
                 cranks[i]=0;
                 Outfit(houses[i],site);
+                if(site.Complete && site.DistrictKit) FitDistrict(houses[i],site.Kind);
                 fields[i]=site.Extended ? new FieldView(site.Field.Length) : null;
                 if(fields[i]!=null) FieldRows(houses[i],site,fields[i]);
                 if(site.Motor && site.Complete && site.Kind==Kind.Sawmill) FitMotor(houses[i]);
