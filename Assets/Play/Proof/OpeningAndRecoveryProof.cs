@@ -807,6 +807,44 @@ namespace Hills
             Debug.Log("VALLEY quiet village toolbar and single pause passed");
         }
 
+        ProofAction CheckSatinMenu(int step)
+        {
+            switch(step)
+            {
+                case 1: saved=null; Shot("Fresh"); break;
+                case 2: trial=Trial.Space; Shot("Trial"); break;
+                case 3:
+                    GuestAction("Regular game");
+                    GuestAction("Settings");
+                    if(panel!=Panel.Settings) throw new Exception("Title settings");
+                    Shot("Settings");
+                    break;
+                case 4:
+                    Back();
+                    GuestAction("Play");
+                    if(panel!=Panel.Journey) throw new Exception("Start a fresh journey");
+                    Shot("Journey");
+                    break;
+                case 5:
+                    GuestAction("Start as Runa");
+                    if(!playing || !Save()) throw new Exception("Save menu journey");
+                    ClearScene();
+                    Open(Panel.Title);
+                    Shot("Saved");
+                    break;
+                case 6:
+                    GuestAction("New valley");
+                    if(panel!=Panel.StartOver) throw new Exception("New valley needs confirmation");
+                    Back();
+                    break;
+                case 7:
+                    GuestAction("Continue");
+                    if(!playing || !town.SeekingHome) throw new Exception("Continue Runa");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         void CheckRetainedTitle()
         {
             var play=hitLayer.Q<ScreenAction>("Play");
