@@ -102,6 +102,7 @@ namespace Hills
                 case Panel.Mayor:
                     MayorProfile(x,y,width);
                     break;
+                case Panel.Gathering: GatheringChoices(x,y,width); break;
                 case Panel.Requests: HelpNeighbour(x,y,width); break;
                 case Panel.Restorations: RestorationOrders(x,y,width); break;
                 case Panel.Power: PowerMenu(x,y,width); break;
@@ -123,6 +124,44 @@ namespace Hills
                 default:
                     DirectoryRows(x,y,width,panel==Panel.People);
                     break;
+            }
+        }
+
+        void GatheringChoices(float x,float y,float width)
+        {
+            Label(x,y+2,width,35,"Ten neighbours",22,true,Gold);
+            Label(x+4,y+41,width-8,63,town.Direction!=Pathway.None ? "The village chose "+town.Direction+"." :
+                "Choose once, now or later. Gifts arrive today and every third day after.",16,true,Cream);
+            string Benefit(Pathway path) => path switch {
+                Pathway.Trade=>"3 village coins", Pathway.Farming=>"2 mixed seeds",
+                Pathway.Craft=>"1 furniture set", _=>"3 extra tiles of sight for Runa"
+            };
+            for(int i=1;i<=4;i++)
+            {
+                var path=(Pathway)i;
+                string label=path+" · "+Benefit(path);
+                if(Button(x,y+109+(i-1)*60,width,label,town.Direction==path,town.Direction==Pathway.None,15) &&
+                    town.ChooseDirection(path)) Save();
+            }
+            if(!town.Gathering)
+            {
+                Label(x,y+370,width,49,$"First gathering · Day {town.GatheringDay}",17,true,Gold);
+                return;
+            }
+            if(Button(x,y+367,width,Personal ? "Walk to the square" : "Watch the gathering",true,
+                !Personal || town.CanArrangePack,17))
+            {
+                Map();
+                if(Personal)
+                {
+                    framingResident=true;
+                    Notice(town.MoveTo(town.SquareX,town.SquareZ+1));
+                }
+                else
+                {
+                    world.Focus(town.SquareX,town.SquareZ);
+                    zoom=world.Size=narrow ? 4.7f : 3.2f;
+                }
             }
         }
 
@@ -187,7 +226,10 @@ namespace Hills
             else if(!requests) Label(x+6,y+(leader>=0 ? 293 : 245),width-12,54,leader<0 ?
                 "A mayor plans homes and workshops for the village." :
                 (town.Temporary ? "Dismiss mayor" : "Take charge")+" ends "+name+"’s appointment.",15);
-            if(Button(x,y+374,width,leader>=0 ? "Change mayor" : "Choose a villager"))
+            bool feast=town.GatheringDay>0;
+            if(feast && Button(x+width/2+3,y+374,width/2-3,"Gathering",town.Direction==Pathway.None,size:16))
+            { Open(Panel.Gathering); return; }
+            if(Button(x,y+374,feast ? width/2-3 : width,leader>=0 ? "Change mayor" : "Choose a villager",size:16))
             {
                 RequestVillage(()=>{ Deselect(); Open(Panel.People); });
             }

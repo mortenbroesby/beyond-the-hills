@@ -768,9 +768,11 @@ namespace Hills
                 return walk>=0 && DayTick+FullRest+2*walk<SupperTick;
             }
             // First break at 24 seconds, before the first house visit can occupy the pair.
-            if(SquareOpen && idle>=4 && visiting==0 && DayTick%(4*interval)==2*interval &&
+            bool celebrate=OpenMeadow && FoundedVillage && GatheringDay==0 && Villagers>=10;
+            if(SquareOpen && idle>=4 && visiting==0 && (celebrate || DayTick%(4*interval)==2*interval) &&
                 TimeForSquare())
             {
+                if(celebrate) GatheringDay=Day;
                 // Rotate the invitation and walk from the hall to the chosen gathering place.
                 int seats=2;
                 for(int i=0;i<Workers.Count;i++)
@@ -875,6 +877,7 @@ namespace Hills
                 OpenDay();
                 Contract=ContractState.Open;
                 ReviewHomes();
+                DirectionGift();
                 SquareDawn();
                 FamilyDawn();
                 RenewWildSeeds();
