@@ -21,3 +21,4 @@ Retain the six-beat walking accompaniment. Introduce a singable piano theme, han
 ## Snowmelt revision
 
 Let a short piano question return with descending answers. Keep space between statements and leave room for the original bowed middle. Retain the timing and level of all three additions.
+Final listening decision supersedes the Cloudberry Hill trial. Remove its generator, resource and playlist entry. Keep the two revised pieces and the original four.

@@ -1,20 +1,18 @@
 ## ADDED Requirements
 
 ### Requirement: Extended village rotation
-The village SHALL shuffle seven original scores with overlapping transitions.
+The village SHALL shuffle six original scores with overlapping transitions.
 #### Scenario: An uninterrupted round
 - **WHEN** a player listens across two rounds
-- **THEN** each round plays all seven pieces once with no immediate repeat between rounds
+- **THEN** each round plays all six pieces once with no immediate repeat between rounds
 - **AND** both voices are audible during each 2.5-second transition
 #### Scenario: Special music
 - **WHEN** a player mutes music or enters a cave
 - **THEN** the existing mute and expedition controls continue to apply independently of nature
 
-### Requirement: A recurring melody for Cloudberry Hill
-Cloudberry Hill SHALL have a recurring lead phrase.
-#### Scenario: Listening through the piece
-- **WHEN** the opening phrase returns after the middle section
-- **THEN** the listener hears the same rhythm and pitches in the same leading voice and a closing answer
+#### Scenario: Retire the rejected recording
+- **WHEN** a round plays
+- **THEN** the four originals, Snowmelt and Across the Footbridge play and Cloudberry Hill is absent
 
 ### Requirement: Footbridge theme
 Across the Footbridge SHALL keep its walking rhythm and give the soloists a shared tune.

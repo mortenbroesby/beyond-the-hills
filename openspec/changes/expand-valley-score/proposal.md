@@ -4,12 +4,12 @@ Give longer village sessions more musical variety while keeping the acoustic cha
 
 ## What Changes
 
-Add three original instrumentals to the shuffled village rotation. Retain the cave and table cues under decisions 04, 08, 26 and 27.
+Keep two original instrumentals and retire Cloudberry Hill from the shuffled village rotation. Retain the cave and table cues under decisions 04, 08, 26 and 27.
 
 ## Capabilities
 
 ### New Capabilities
-- `valley-music` expands the earlier four-piece rotation to seven.
+- `valley-music` expands the earlier four-piece rotation to six.
 
 ## Impact
 
