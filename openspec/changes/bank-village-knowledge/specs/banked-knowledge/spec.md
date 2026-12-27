@@ -1,0 +1,20 @@
+## ADDED Requirements
+### Requirement: Village knowledge
+The village SHALL retain scholar work as fungible points and only spend it on authorised, eligible unlocks.
+
+#### Scenario: Scholar shift
+- **WHEN** a resident walks to school, works, pauses and resumes after saving
+- **THEN** only attended work earns points and partial work and earlier purchases survive
+
+#### Scenario: Choice
+- **WHEN** a player browses a locked building or an improvement
+- **THEN** the book shows the benefit, price, balance and missing conditions without spending
+- **AND** an explicit affordable purchase deducts once and does not place a building
+
+#### Scenario: Local conditions
+- **WHEN** the relevant workshop or far bank discovery is missing
+- **THEN** the dependent purchase is blocked without charge and the player can see how to proceed
+
+#### Scenario: Delegation
+- **WHEN** the mayor directs village growth
+- **THEN** the village can earn and spend for practical needs without player input while optional baking, framing and regional choices remain manual
