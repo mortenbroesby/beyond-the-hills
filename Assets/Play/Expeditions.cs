@@ -113,51 +113,77 @@ namespace Hills
 
         // Make room for a return message beside the chart or above it on tall phones.
         bool ChartAtLeft => W>=600;
-        Rect AdventureBounds => new Rect(ChartAtLeft ? 32 : W/2-164,H-475,328,458);
-        bool InlineChartNotice => atlas && !ChartAtLeft && H<660 && ShowingNotice;
+        const float MapWidth=356;
+        Rect AdventureBounds => new Rect(ChartAtLeft ? 16 : (W-MapWidth)/2,H-490,MapWidth,482);
+        bool InlineChartNotice => atlas && !ChartAtLeft && H<680 && ShowingNotice;
+
+        bool ChartFrame(Rect bounds,string title,out Rect map)
+        {
+            if(!journalArt) journalArt=Resources.Load<Texture2D>("JournalArt");
+            float x=bounds.x,y=bounds.y;
+            Outline(bounds,Binding,JournalBrass,20,2);
+            Picture(new Rect(x+10,y+5,46,46),mapIcon);
+            if(title!=null) Label(x+56,y+3,244,50,title,21,true,Cream);
+            map=new Rect(x+14,y+56,328,192);
+            if(Dismiss(new Rect(bounds.xMax-54,y+6,48,44))) return true;
+            Outline(new Rect(map.x-2,map.y-2,332,196),Ink,JournalBrass,2);
+            ChartTerrain(map);
+            return false;
+        }
+
+        void MapNumber(Vector2 point,string key)
+        {
+            Outline(new Rect(point.x-11,point.y-11,22,22),Binding,JournalBrass,11);
+            Label(point.x-11,point.y-11,22,22,key,15,true,Cream);
+        }
 
         void MeadowMap()
         {
-            float x=(W-328)/2, y=(H-458)/2;
-            PanelSurface(new Rect(x,y,328,458));
-            Label(x+12,y,260,46,"River Meadow",21,true,Gold);
-            if(Dismiss(new Rect(x+276,y,48,44))) { Map(); return; }
-            var map=new Rect(x,y+46,328,192);
-            ChartTerrain(map);
+            bool hall=town.FoundedVillage;
+            int homeX=hall ? town.HallX : town.StopX, homeZ=hall ? town.HallZ : town.StopZ;
+            bool inn=town.Known(town.InnX,town.InnZ), post=town.Known(town.PostX,Town.PostZ);
+            bool home=(hall || town.HasStop) && town.Known(homeX,homeZ);
+            int count=(inn?1:0)+(post?1:0)+(home?1:0);
+            float height=330+52*Max(1,count);
+            var frame=new Rect((W-MapWidth)/2,(H-height)/2,MapWidth,height);
+            if(ChartFrame(frame,"River Meadow",out var map)) { Map(); return; }
+            var key=new Rect(frame.x+10,map.yMax+9,336,52*Max(1,count)+12);
+            JournalPaper(key);
+            if(count==0) Label(key.x,key.y,key.width,key.height,"No landmarks discovered",16,true,Sepia);
             var player=town.Workers[town.Player];
             var here=map.center+ChartOffset(player.X,player.Z);
-            bool Landmark(int row,int gx,int gz,string name,string shortName)
+            int row=0;
+            bool Landmark(int gx,int gz,string name,string shortName,bool village=false)
             {
-                if(!town.Known(gx,gz)) return false;
                 var point=map.center+ChartOffset(gx,gz);
-                string key=(row+1).ToString();
+                string number=(row+1).ToString();
                 if((point-here).sqrMagnitude<15*15) here=point+new Vector2(12,-10);
-                Box(new Rect(point.x-11,point.y-11,22,22),Pine,11);
-                Label(point.x-11,point.y-11,22,22,key,16,true,Gold);
-                float top=y+246+row*52;
-                Label(x+8,top,153,44,key+" · "+name,16,true,Cream);
-                if(!Button(x+166,top,154,(Personal ? "Walk to " : "View ")+shortName,
-                    enabled:!Personal || town.CanArrangePack,size:16)) return false;
-                if(Personal && row==2 && town.FoundedVillage) WalkFromLetter(town.HomeX,town.HomeZ);
+                MapNumber(point,number);
+                float top=key.y+9+row*52;
+                if(row>0) Box(new Rect(key.x+15,top-3,306,1),new Color32(164,117,60,130),0);
+                row++;
+                MapNumber(new Vector2(key.x+26,top+23),number);
+                Label(key.x+42,top,119,44,name,17,true,Pen);
+                if(!MailButton(key.x+168,top,156,(Personal ? "Walk to " : "View ")+shortName,
+                    enabled:!Personal || town.CanArrangePack)) return false;
+                if(Personal && village) WalkFromLetter(town.HomeX,town.HomeZ);
                 else if(Personal) WalkFromLetter(gx,gz+1);
                 else { Map(); Deselect(); world.Focus(gx,gz); }
                 return true;
             }
-            if(Landmark(0,town.InnX,town.InnZ,"Lantern Inn","inn") ||
-               Landmark(1,town.PostX,Town.PostZ,"Trading post","post")) return;
-            if(town.FoundedVillage)
-            {
-                if(Landmark(2,town.HallX,town.HallZ,"Village hall","hall")) return;
-            }
-            else if(town.HasStop && Landmark(2,town.StopX,town.StopZ,"Camp","camp")) return;
-            else if(!town.HasStop) Label(x+8,y+350,312,44,"No camp yet",16);
+            if(inn && Landmark(town.InnX,town.InnZ,"Lantern Inn","inn")) return;
+            if(post && Landmark(town.PostX,Town.PostZ,"Trading post","post")) return;
+            if(home && Landmark(homeX,homeZ,hall?"Village hall":"Camp",hall?"hall":"camp",hall)) return;
             if(map.Contains(here))
             {
                 Box(new Rect(here.x-5,here.y-5,10,10),Ink,5);
                 Box(new Rect(here.x-4,here.y-4,8,8),Cream,4);
             }
-            Label(x+8,y+402,153,44,map.Contains(here) ? "●  Runa" : "Runa off map",16,true,Cream);
-            if(town.FoundedVillage && Button(x+166,y+402,154,"Adventure map",size:16))
+            float bottom=key.yMax+5;
+            bool split=hall || !town.HasStop;
+            Label(map.x,bottom,split?156:328,46,map.Contains(here) ? "●  Runa" : "Runa off map",16,true,Cream);
+            if(!hall && !town.HasStop) Label(key.x+168,bottom,156,46,"No camp yet",16,false,Gold);
+            if(hall && MailButton(key.x+168,bottom,156,"Adventure map",true))
             {
                 Map();
                 OpenAtlas();
@@ -167,18 +193,14 @@ namespace Hills
         void AdventureMap()
         {
             var bounds=AdventureBounds;
-            float x=bounds.x+6, y=bounds.y+3;
-            PanelSurface(bounds);
-            if(!Personal && town.RiverSource>=0 && town.RiverCraft==RegionalCraft.None)
+            bool river=!Personal && town.RiverSource>=0 && town.RiverCraft==RegionalCraft.None;
+            if(ChartFrame(bounds,river ? null : "Paths beyond the bridge",out var map)) { Deselect(); return; }
+            if(river)
             {
-                Label(x,y,110,42,"River notes",17,true,Gold);
-                RiverButton(x+110,y,150);
+                Label(bounds.x+54,bounds.y+5,100,46,"River notes",17,true,Gold);
+                RiverButton(bounds.x+154,bounds.y+5,146);
                 if(panel!=Panel.Map) return;
             }
-            else Label(x,y,266,42,"Paths beyond the bridge",21,true,Gold);
-            if(Dismiss(new Rect(x+264,y,50,44))) { Deselect(); return; }
-            var map=new Rect(bounds.x,y+44,bounds.width,192);
-            ChartTerrain(map);
             Vector2 Point(float a,float b) => map.center+ChartOffset(a,b);
             foreach(var site in town.Sites)
             {
@@ -221,28 +243,30 @@ namespace Hills
             // Keep the dungeon action outside the rotating destination targets.
             bool available=town.CanEnterMappedCave;
             string dungeon=available ? "Enter dungeon" : hero?.Adventurer==true ? "Runa is away" : "Runa is busy";
-            if(Button(x,map.yMax+3,316,dungeon,false,available,16))
+            float x=map.x,y=map.yMax+54;
+            if(MailButton(x,map.yMax+5,328,dungeon,false,available))
             {
                 BeginExpedition(true);
                 return;
             }
-            y+=53;
+            JournalPaper(new Rect(x-4,y,336,119));
+            float actions=y+124;
             var place=Town.Places[journey];
             string title=town.Known(place.X,place.Z) ? place.Name : place.Rumour;
             string stock=journey==1 ? "" : "  ·  "+(journey==0 ? town.Slate : town.IronSeams)+" seams";
-            Label(x,y+232,316,28,title+stock,19,true,Gold);
+            Label(x,y+6,328,26,title+stock,19,true,Pen);
             bool notes=town.RiverSource<0 && town.BeyondRiver(journey);
-            if(InlineChartNotice) Label(x,y+258,316,34,toast,14,true,Cream);
-            else Label(x,y+262,316,26,notes ? place.Reward+" + river notes" : "Bring home  ·  "+place.Reward,16);
+            if(InlineChartNotice) Label(x+5,y+30,318,34,toast,14,true,Pen);
+            else Label(x,y+33,328,26,notes ? place.Reward+" + river notes" : "Bring home  ·  "+place.Reward,16,false,Pen);
             if(hero!=null)
             {
-                Label(x,y+294,316,45,hero.Name+"  ·  "+hero.Status,16,true);
-                if(Button(x,y+353,152,"Follow",true))
+                Label(x,y+62,328,45,hero.Name+"  ·  "+hero.Status,16,true,Sepia);
+                if(MailButton(x,actions,160,"Follow",true))
                 {
                     SelectWorker(town.Workers.IndexOf(hero));
                     zoom=6;
                 }
-                if(Button(x+160,y+353,156,hero.Task==Work.Explore ? "Recall" : "Returning",false,hero.Task==Work.Explore))
+                if(MailButton(x+168,actions,160,hero.Task==Work.Explore ? "Recall" : "Returning",false,hero.Task==Work.Explore))
                     town.RecallHero();
                 return;
             }
@@ -252,21 +276,21 @@ namespace Hills
             string blocked=town.BlockedJourney(journey);
             string price=journey==0 ? "Free scouting trip" : $"1 {place.Price.ToString().ToLowerInvariant()}  ·  {town.Available(place.Price)} in hall";
             if(journey==1) price+="  ·  Supper "+town.SupperCost;
-            Label(x,y+289,316,26,price,16);
+            Label(x,y+62,328,23,price,16,false,Pen);
             if(!Personal && town.HallReady && town.AcrossRiver(place.X,place.Z))
             {
                 bool building=town.BridgeBuilder!=null;
-                Label(x,y+315,316,26,building ? "Bridge underway · Wait for the builder" :
-                    "Compare crossings before spending",15,true,Gold);
-                if(Button(x,y+353,316,"Plan bridge",true,!building,16)) BridgeMode(journey);
+                Label(x,y+86,328,24,building ? "Bridge underway · Wait for the builder" :
+                    "Compare crossings before spending",15,true,Sepia);
+                if(MailButton(x,actions,328,"Plan bridge",true,!building,16)) BridgeMode(journey);
                 return;
             }
-            Label(x,y+315,316,26,blocked!="" ? blocked : ready ?
+            Label(x,y+86,328,24,blocked!="" ? blocked : ready ?
                 index==town.Adventurer ? "Hero · No village worker needed" : "One less worker until your scout returns" :
-                "Choose a free scout",15,true,Gold);
-            if(index>=0) Portrait(index,x,y+354,42);
-            if(Button(x+44,y+353,116,index<0 ? "Waiting" : town.Workers[index].Name+"  ›",size:16)) NextHero();
-            if(Button(x+167,y+353,149,index>=0 && index==town.Adventurer ? "Send hero" : "Send scout",true,ready && blocked=="",16))
+                "Choose a free scout",15,true,Sepia);
+            if(index>=0) Portrait(index,x,actions+2,42);
+            if(MailButton(x+46,actions,122,index<0 ? "Waiting" : town.Workers[index].Name+"  ›",size:16)) NextHero();
+            if(MailButton(x+174,actions,154,index>=0 && index==town.Adventurer ? "Send hero" : "Send scout",true,ready && blocked=="",16))
                 town.SendHero(index,journey);
         }
     }

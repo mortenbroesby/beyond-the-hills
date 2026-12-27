@@ -3460,6 +3460,7 @@ namespace Hills
                     GuestAction("Map");
                     GuestAction("Adventure map");
                     if(!atlas) throw new Exception("Adventure map");
+                    Shot("AdventureFromVillage");
                     break;
                 case 11:
                     Deselect();
