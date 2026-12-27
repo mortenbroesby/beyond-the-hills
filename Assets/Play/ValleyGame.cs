@@ -181,6 +181,7 @@ namespace Hills
         void OnApplicationQuit() { if(playing && !proof) Save(); }
         void Notice(string s) { toast=s; toastUntil=Time.unscaledTime+3.4f; }
         Panel? breadOrigin;
+        Panel scheduleOrigin;
         void Open(Panel p)
         {
             ClearWorldChoice();
@@ -190,6 +191,9 @@ namespace Hills
             neighbourPage=-1;
             choosingWork=false;
             draggingList=draggingThumb=false;
+            if(p==Panel.Mayor) ReadMayorPriority();
+            if(p==Panel.FreeTime) scheduleOrigin=panel is Panel.People or Panel.Mayor ? panel : Panel.Map;
+            if(p==Panel.People && panel!=Panel.FreeTime) peopleOffset=0;
             if(p==Panel.Growth) growthSpace=town.GrowthSpace();
             if(p==Panel.Restorations) restorationAdvice=town.RestorationAdvice();
             if(p==Panel.Journey) difficulty=Difficulty.Normal;
@@ -220,6 +224,7 @@ namespace Hills
 
         void Back()
         {
+            if(panel==Panel.FreeTime && scheduleOrigin!=Panel.Map) { Open(scheduleOrigin); return; }
             if(panel==Panel.Planner) return;
             if(GroupedPanel) { CloseDialog(); return; }
             if(skyMenu) { skyMenu=false; return; }

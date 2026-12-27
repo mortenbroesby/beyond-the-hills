@@ -809,15 +809,40 @@ namespace Hills
                     Back();
                     break;
                 case 9:
+                    Advance(5);
                     Choose("People");
                     if(panel!=Panel.People) throw new Exception("People destination");
                     break;
-                case 10: Shot("People"); break;
+                case 10:
+                    if(hitLayer.Q<ScreenAction>("Next")!=null || listOwner!=Panel.People || listLimit<=0)
+                        throw new Exception("Expected a scrolling roster");
+                    Shot("People");
+                    break;
                 case 11:
+                {
+                    var point=listArea.center;
+                    void InputRow(GestureType type,Vector2 at) =>
+                        PeopleInput(new ListGesture {type=type,mousePosition=at});
+                    InputRow(GestureType.MouseDown,point);
+                    InputRow(GestureType.MouseDrag,point-Vector2.up*100);
+                    InputRow(GestureType.MouseUp,point-Vector2.up*100);
+                    if(peopleOffset<=0 || panel!=Panel.People) throw new Exception("Roster drag selected a person");
+                    float offset=peopleOffset;
+                    GuestAction("Free time");
+                    GuestAction("Done");
+                    if(panel!=Panel.People || peopleOffset!=offset) throw new Exception("Roster lost position");
+                    PeopleInput(new ListGesture {type=GestureType.ScrollWheel,mousePosition=point,delta=Vector2.up*100});
+                    var last=town.Workers.Count-1;
+                    point=listArea.position+PersonRow(last).center;
+                    if(!listArea.Contains(point)) throw new Exception("Last resident unreachable");
+                    InputRow(GestureType.MouseDown,point);
+                    InputRow(GestureType.MouseUp,point);
+                    if(panel!=Panel.Map || follow!=last) throw new Exception("Wrong resident after scrolling");
                     Back();
                     Choose("Overview");
                     if(panel!=Panel.Overview) throw new Exception("Overview destination");
                     break;
+                }
                 case 12: Shot("Overview"); break;
                 case 13:
                     Back();
@@ -1360,6 +1385,9 @@ namespace Hills
                     GuestAction("Actions");
                     GuestAction("People");
                     if(!Personal || panel!=Panel.People) throw new Exception("Roster as Runa");
+                    GuestAction("Free time");
+                    if(!Personal || panel!=Panel.FreeTime) throw new Exception("Runa can see the schedule");
+                    GuestAction("Done");
                     Back();
                     GuestAction("Actions");
                     GuestAction("Overview");
@@ -3591,7 +3619,7 @@ namespace Hills
                     Press("Cook");
                     Press("Grill fish");
                     Press("Make porridge");
-                    Press("Eat porridge · 1");
+                    Press("Eat porridge");
                     if(town.GrilledFish!=1 || town.MealsEaten!=1 || !Save()) throw new Exception("Cook by the fire");
                     Shot("FireMenu");
                     break;
@@ -3782,7 +3810,10 @@ namespace Hills
                     Shot("MayorProfile");
                     break;
                 case 7:
-                    Press("Take charge");
+                    Press("Free time");
+                    if(panel!=Panel.FreeTime || artLayer.Q<TimeSlider>()!=null) throw new Exception("Mayor schedule");
+                    Press("Done");
+                    Press("Dismiss mayor");
                     Advance(45);
                     if(!Personal || town.Steward!=-1 || !town.Sites[0].Suspended) throw new Exception("Manual camp");
                     Shot("MayorVacancy");
@@ -3843,6 +3874,10 @@ namespace Hills
                     if(step==13)
                     {
                         Press("Pause planning");
+                        Press("Free time");
+                        if(panel!=Panel.FreeTime || artLayer.Q<TimeSlider>()!=null || town.SetFreeTime(false,0))
+                            throw new Exception("Paused mayor still sets hours");
+                        Press("Done");
                         Press("Dismiss mayor");
                         if(town.Steward!=-1 || town.Temporary || !Personal) throw new Exception("End appointment from pause");
                     }

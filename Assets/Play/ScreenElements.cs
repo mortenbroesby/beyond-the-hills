@@ -229,35 +229,77 @@ namespace Hills
             }
         }
 
+        sealed class Dial : VisualElement
+        {
+            public Dial() => AddToClassList("life-dial");
+        }
+
+        sealed class Socket : VisualElement
+        {
+            public Socket() => AddToClassList("life-socket");
+        }
+
+        void PlanningSwitch(float x,float y,bool on)
+        {
+            Visual<Socket>(new Rect(x,y,86,39));
+            Label(x+(on ? 3 : 32),y,51,39,on ? "On" : "Off",15,true,on ? Gold : Cream);
+            Visual<Dial>(new Rect(x+(on ? 53 : 7),y+6,26,26));
+        }
+
+        static string Duration(int halfHours) => halfHours switch {
+            0=>"Off", 1=>"30 min", 2=>"1 hour", 3=>"1 h 30 min", _=>"2 hours"
+        };
+
         void FreeTimePanel()
         {
-            float x=(W-340)/2,y=(H-390)/2;
-            PanelSurface(new Rect(x,y,340,390));
-            Label(x+14,y+6,312,34,"Village free time",21,true,Gold);
+            float x=(W-340)/2,y=(H-480)/2;
+            PanelSurface(new Rect(x,y,340,480));
+            Label(x+14,y+6,312,34,"Village free time",22,true,Gold);
             bool appointed=town.Steward>=0;
+            bool editable=!appointed && town.NeighboursOpen;
             string policy=appointed ? $"Mayor {town.Workers[town.Steward].Name} sets the hours.\n"+
                 (town.MayorSavingFood ? "Short break until supper is covered." : "Supper is covered.") :
-                "Spare hands forage by day. Free neighbours meet before supper.";
-            Label(x+14,y+44,312,44,policy,16);
+                editable ? "Spare hands forage by day. Free neighbours meet before supper." :
+                "The schedule starts when the hall is ready.";
+            Label(x+14,y+42,312,44,policy,16);
+
+            // Noon to supper, with 18:00 fixed at the boundary between the two outings.
+            float start=x+26,unit=18;
+            float socialStart=start+(12-town.SocialTime)*unit;
+            float games=start+12*unit;
+            Color chat=new Color32(97,193,166,255);
+            Box(new Rect(start,y+121,288,14),Line,5);
+            Box(new Rect(start,y+121,socialStart-start,14),new Color32(98,143,184,255),5);
+            if(town.SocialTime>0) Box(new Rect(socialStart,y+121,town.SocialTime*unit,14),chat,3);
+            if(town.FunTime>0) Box(new Rect(games,y+121,town.FunTime*unit,14),Brass,3);
+            Label(start,y+91,96,26,"Work",16,true,Cream);
+            Label(games-34,y+91,68,26,"18:00",15,true,Cream);
+            Label(start-12,y+137,64,24,"12:00",14);
+            Label(x+186,y+137,140,24,"20:00 · Supper",14);
             void Track(float top,bool social,string title,string hint)
             {
                 int value=social ? town.SocialTime : town.FunTime;
-                string duration=value==0 ? "Off" : value==1 ? "30 min" : value==2 ? "1 hour" : value==3 ? "1 h 30 min" : "2 hours";
-                Label(x+14,top,312,28,title+"  ·  "+duration,18,true,Gold);
-                Label(x+14,top+28,312,26,hint,15);
-                if(appointed)
+                if(social) ActionIcon(x+17,top+4,44,MarkArt.Cook);
+                else WorkshopPicture(Kind.Tavern,new Rect(x+14,top,50,50));
+                Label(x+61,top,268,28,title+"  ·  "+Duration(value),18,true,social ? chat : Gold);
+                Label(x+60,top+28,269,26,hint,15);
+                float left=x+39,mid=top+80;
+                if(!editable)
                 {
-                    Rule(x+28,top+76,284);
+                    int first=social ? 36-value : 36;
+                    string Clock(int half) => $"{half/2:00}:{half%2*30:00}";
+                    Label(x+18,top+55,304,36,value==0 ? "No time scheduled" :
+                        Clock(first)+" – "+Clock(first+value),19,true,Cream);
+                    Rule(x+28,top+100,284);
                     return;
                 }
-                float left=x+39, mid=top+79;
-                Box(new Rect(left,mid-3,262,6),Line,3);
-                if(value>0) Box(new Rect(left,mid-3,value*65.5f,6),Brass,3);
+                Outline(new Rect(left-12,mid-10,286,20),Ink,Line,10);
+                if(value>0) Box(new Rect(left,mid-3,value*65.5f,6),social ? chat : Brass,3);
                 for(int i=0;i<5;i++)
                 {
                     float centre=left+i*65.5f;
-                    Box(new Rect(centre-5,mid-5,10,10),Brass,5);
-                    if(i==value) Outline(new Rect(centre-13,mid-13,26,26),Gold,Ink,13);
+                    if(i==value) Visual<Dial>(new Rect(centre-15,mid-15,30,30));
+                    else Box(new Rect(centre-4,mid-4,8,8),Brass,4);
                 }
                 var slider=Visual<TimeSlider>(new Rect(left-10,mid-24,282,48));
                 slider.pickingMode=PickingMode.Position;
@@ -266,9 +308,9 @@ namespace Hills
                 slider.Social=social;
                 slider.SetValueWithoutNotify(value);
             }
-            Track(y+98,true,"Social time","Before 18:00 · Fire, square or inn");
-            Track(y+214,false,"Fun","From 18:00 · Tavern or outdoor games");
-            if(Button(x+14,y+332,312,"Done",true)) Map();
+            Track(y+171,true,"Social time","Fire, square or inn before 18:00");
+            Track(y+293,false,"Fun","Tavern or games from 18:00");
+            if(Button(x+14,y+420,312,"Done",true)) Back();
         }
 
         sealed class ScreenAction : Control

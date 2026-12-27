@@ -258,7 +258,8 @@ namespace Hills
                 case Panel.Chain: ChainReport(x,y,width); break;
                 case Panel.Bread: BreadReport(x,y,width); break;
                 default:
-                    DirectoryRows(x,y,width,panel==Panel.People);
+                    if(panel==Panel.People) PeopleRows(x,y,width);
+                    else BuildingRows(x,y,width);
                     break;
             }
         }
@@ -356,44 +357,71 @@ namespace Hills
             Offer(2,Answer.Declined,"Decline");
         }
 
+        // The panel pauses the simulation. Only search for a yard on entry or a planning change.
+        string mayorPriority;
+        void ReadMayorPriority()
+        {
+            var order=town.NextOrder();
+            mayorPriority=order.Detail.Replace("FamilyCottage","Family cottage")
+                .Replace("HaulingPost","Hauling post");
+        }
+
         void MayorProfile(float x,float y,float width)
         {
             int leader=town.Steward;
             string name=leader<0 ? "You" : town.Workers[leader].Name;
-            Portrait(leader>=0?leader:town.Player,x+width/2-36,y+8,72);
-            Label(x,y+88,width,31,town.Temporary ? name+" · Planning paused" : town.Planning ? name : "You’re in charge",20,true,Gold);
-            Label(x+4,y+122,width-8,56,town.Planning ? name+" runs the village and chooses what to build." :
-                "You decide what to build. Current jobs continue.",16);
-            if(leader>=0 && Button(x,y+190,width,town.Temporary ? "Resume planning" : "Pause planning",true))
+            bool appointed=leader>=0;
+            float portrait=x+width/2-46;
+            Outline(new Rect(portrait-4,y,100,100),Ink,Brass,50,2);
+            Portrait(appointed ? leader : town.Player,portrait,y+4,92);
+            Label(x,y+100,width,28,appointed ? name : "You’re in charge",22,true,Gold);
+            Label(x+5,y+129,width-10,46,mayorPriority,16);
+            if(appointed)
             {
-                if(town.Temporary) town.SetPlanning(true);
-                else town.PausePlanning();
+                var toggle=new Rect(x+3,y+180,width-6,52);
+                ActionPlate(toggle,toggle.Contains(pointer),quiet:true);
+                Label(x+5,y+182,width-104,44,town.Temporary ? "Planning paused" : "Automatic planning",17,true,Cream);
+                PlanningSwitch(x+width-98,y+185,town.Planning);
+                if(ActionAt(toggle,town.Temporary ? "Resume planning" : "Pause planning"))
+                {
+                    if(town.Temporary) town.SetPlanning(true);
+                    else town.PausePlanning();
+                    ReadMayorPriority();
+                    return;
+                }
+            }
+            else if(Button(x+3,y+180,width-6,"Appoint mayor",true,h:52))
+            {
+                if(!town.SetPlanning(true)) Notice("No villager is available right now.");
+                ReadMayorPriority();
                 return;
             }
-            if(Button(x,y+(leader>=0 ? 240 : 190),width,town.Temporary ? "Dismiss mayor" : leader>=0 ? "Take charge" : "Appoint mayor",leader<0))
-            {
-                if(!town.SetPlanning(leader<0)) Notice("No villager is available right now.");
-                return;
-            }
+
             bool requests=town.Request!=Favour.None, repairs=town.OldWorks!=Restoration.None;
-            if(leader<0)
-                Label(x+4,y+242,width-8,56,"Appoint automatically or choose a villager below.",15);
-            float requestLeft=repairs ? width/2+3 : 0;
-            if(requests && Button(x+requestLeft,y+307,width-requestLeft,"Requests",town.Reply==Answer.Waiting,size:16))
-            { Open(Panel.Requests); return; }
-            if(repairs)
-            {
-                if(Button(x,y+307,requests ? width/2-3 : width,"Restorations",false,size:16)) { Open(Panel.Restorations); return; }
-            }
-            else if(!requests) Label(x+6,y+298,width-12,54,leader<0 ?
-                "A mayor plans homes and workshops for the village." :
-                (town.Temporary ? "Dismiss mayor" : "Take charge")+" ends "+name+"’s appointment.",15);
             bool feast=town.GatheringDay>0;
-            if(feast && Button(x+width/2+3,y+374,width/2-3,"Gathering",town.Direction==Pathway.None,size:16))
+            float half=width/2-4;
+            if(Button(x+3,y+238,feast ? half : width-6,"Free time",size:16))
+            { Open(Panel.FreeTime); return; }
+            if(feast && Button(x+width-half-3,y+238,half,"Gathering",town.Direction==Pathway.None,size:16))
             { Open(Panel.Gathering); return; }
-            if(Button(x,y+374,feast ? width/2-3 : width,leader>=0 ? "Change mayor" : "Choose a villager",size:16))
+            if(repairs && Button(x+3,y+287,requests ? half : width-6,"Restorations",size:16))
+            { Open(Panel.Restorations); return; }
+            if(requests && Button(repairs ? x+width-half-3 : x+3,y+287,repairs ? half : width-6,"Requests",town.Reply==Answer.Waiting,size:16))
+            { Open(Panel.Requests); return; }
+
+            if(!repairs && !requests)
+                Label(x,y+286,width,44,$"Social · {Duration(town.SocialTime)}     Fun · {Duration(town.FunTime)}",15,true,Gold);
+            Rule(x+6,y+340,width-12);
+            Label(x,y+343,width,26,appointed ? "Dismissal ends "+name+"’s appointment." : "Prefer to choose the mayor yourself?",14);
+            if(Button(x+3,y+374,appointed ? half : width-6,appointed ? "Change mayor" : "Choose a villager",size:16))
             {
                 RequestVillage(()=>{ Deselect(); Open(Panel.People); });
+                return;
+            }
+            if(appointed && Button(x+width-half-3,y+374,half,"Dismiss mayor",size:16,destructive:true))
+            {
+                town.SetPlanning(false);
+                ReadMayorPriority();
             }
         }
 
@@ -708,9 +736,75 @@ namespace Hills
             EndList();
         }
 
-        void DirectoryRows(float x,float y,float width,bool people)
+        const float PersonStride=72;
+        float peopleOffset;
+
+        Rect PersonRow(int index) => new Rect(0,index*PersonStride-peopleOffset,
+            listArea.width-(listLimit>0 ? 20 : 0),PersonStride-4);
+
+        void PeopleInput(ListGesture gesture)
         {
-            int count=people?town.Workers.Count:town.Sites.Count;
+            if(!ScrollInput(listArea,listLimit,ref peopleOffset,gesture)) return;
+            Vector2 point=gesture.mousePosition-listArea.position;
+            int index=FloorToInt((point.y+peopleOffset)/PersonStride);
+            if(index<0 || index>=town.Workers.Count) return;
+            var row=PersonRow(index);
+            if(row.Contains(point) && row.Contains(scrollStart-listArea.position)) SelectWorker(index);
+        }
+
+        static MarkArt ActivityArt(Work task) => task switch {
+            Work.Chop=>MarkArt.Axe,
+            Work.Replant or Work.Sow or Work.Forage or Work.Garden or Work.WildBerries=>MarkArt.Seed,
+            Work.Till or Work.TendField or Work.Harvest or Work.CarrySheaf=>MarkArt.Wheat,
+            Work.Fishing=>MarkArt.Fish,
+            Work.FetchLog or Work.HaulLog=>MarkArt.Logs,
+            Work.Explore or Work.Back or Work.Homeward=>MarkArt.Pack,
+            Work.Bridge=>MarkArt.Bridge,
+            Work.Studying=>MarkArt.Journal,
+            Work.Square or Work.Recreation or Work.Visit=>MarkArt.Bell,
+            Work.Bonfire or Work.FetchFood or Work.DeliverFood=>MarkArt.Cook,
+            Work.Sleeping or Work.Rest or Work.StrollHome=>MarkArt.Home,
+            _=>MarkArt.Work
+        };
+
+        void PeopleRows(float x,float y,float width)
+        {
+            var area=new Rect(x+4,y+4,width-8,PersonStride*5);
+            float limit=Max(0,town.Workers.Count*PersonStride-area.height);
+            peopleOffset=Clamp(peopleOffset,0,limit);
+            ScrollBar(area,limit,peopleOffset);
+            BeginList(area,limit);
+            var prior=alignment;
+            alignment=TextAnchor.MiddleLeft;
+            for(int i=0;i<town.Workers.Count;i++)
+            {
+                var row=PersonRow(i);
+                if(row.yMax<=0 || row.y>=area.height) continue;
+                var worker=town.Workers[i];
+                ActionPlate(row,!Input.touchSupported && row.Contains(pointer-area.position),quiet:true);
+                Portrait(i,7,row.y+6,54);
+                string badge=i==town.Steward ? " · Mayor" : i==town.Player ? " · You" : "";
+                Label(69,row.y+3,row.width-117,27,worker.Name+badge,20,true,Gold);
+                Label(69,row.y+27,row.width-115,36,worker.Status,14);
+                float iconX=row.width-42,iconY=row.y+15;
+                if(worker.Cargo!=Good.None)
+                    ItemPicture(new PackSlot {Good=worker.Cargo,Count=1},iconX,iconY,36);
+                else if(worker.Task is Work.Out or Work.Processing && (uint)worker.SiteIndex<town.Sites.Count)
+                    WorkshopPicture(town.Sites[worker.SiteIndex].Kind,new Rect(iconX,iconY,36,36));
+                else if(worker.Task!=Work.Idle) ActionIcon(iconX,iconY,36,ActivityArt(worker.Task));
+                else if(worker.Gear!=Gear.None) ItemPicture(worker.Slots[worker.Equipped],iconX,iconY,36);
+            }
+            alignment=prior;
+            EndList();
+            string count=town.Adults==1 ? "1 villager" : town.Adults+" villagers";
+            if(town.Adventurer>=0) count+=" + "+town.Workers[town.Adventurer].Name;
+            Label(x,y+378,width/2,44,count,15,true,Gold);
+            if(Button(x+width/2,y+378,width/2-4,"Free time",size:16)) Open(Panel.FreeTime);
+        }
+
+        void BuildingRows(float x,float y,float width)
+        {
+            int count=town.Sites.Count;
             const int perPage=8;
             float stride=count>perPage?47:53;
             for(int i=page*perPage;i<Min((page+1)*perPage,count);i++)
@@ -718,19 +812,17 @@ namespace Hills
                 var row=new Rect(x,y+i%perPage*stride,width,stride-3);
                 bool hot=!Input.touchSupported && row.Contains(pointer);
                 Inset(row,hot?Moss:Walnut);
-                if(people) Portrait(i,x+3,row.y+1,row.height-3);
-                else WorkshopPicture(town.Sites[i].Kind,new Rect(x+5,row.y+2,row.height-5,row.height-5),town.Sites[i]);
-                string name=people?town.Workers[i].Name:SiteName(town.Sites[i]);
-                if(people && i==town.Player) name+=" · You";
-                string status=people?town.Workers[i].Status:town.Sites[i].Status;
-                if(people && i==town.Steward) status=town.Temporary?"Mayor · Planning paused":"Mayor";
-                float split=narrow?(people?144:188):218;
+                var building=town.Sites[i];
+                WorkshopPicture(building.Kind,new Rect(x+5,row.y+2,row.height-5,row.height-5),building);
+                string name=SiteName(building);
+                string status=building.Status;
+                float split=narrow?188:218;
                 Label(x+49,row.y,split-49,row.height,name,narrow?15:19,true,Gold);
                 Box(new Rect(x+split,row.y+9,1,row.height-19),Brass,0);
                 Label(x+split+2,row.y,width-split-5,row.height,status,narrow?14:17);
                 if(ActionAt(row,name))
                 {
-                    if(people) SelectWorker(i); else SelectSite(i,true);
+                    SelectSite(i,true);
                     return;
                 }
             }

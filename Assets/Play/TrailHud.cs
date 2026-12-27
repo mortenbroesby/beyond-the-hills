@@ -583,9 +583,42 @@ namespace Hills
             Save();
         }
 
+        void CampRecipes(float x)
+        {
+            float y=H-374;
+            HudPanel(x,y,370,366);
+            Label(x,y+7,370,32,"By the fire",22,true,Gold);
+            Label(x,y+39,370,26,"Each serving counts as one meal",16);
+            void Recipe(float top,bool fish)
+            {
+                string dish=fish ? "Grilled fish" : "Porridge";
+                string ingredient=fish ? "fresh fish" : "grain";
+                int stock=fish ? town.PersonalFish : town.CampGrain;
+                int ready=fish ? town.GrilledFish : town.Porridge;
+                Inset(new Rect(x+10,top,350,112),Walnut);
+                ActionIcon(x+19,top+6,47,fish ? MarkArt.Fish : MarkArt.Wheat);
+                Label(x+67,top+3,270,27,dish+" · "+ready+" ready",20,true,Gold);
+                Label(x+67,top+30,270,24,$"1 {ingredient} per serving · {stock} left",15);
+                bool eat=ready>0 && town.AtFire && town.KitchenTicks==0;
+                if(Button(x+17,top+59,166,fish ? "Grill fish" : "Make porridge",!eat,town.AtFire && stock>0,16))
+                {
+                    if(fish) town.CookFish(); else town.CookPorridge();
+                }
+                if(Button(x+187,top+59,166,fish ? "Eat fish" : "Eat porridge",eat,eat,16))
+                {
+                    if(fish) town.EatFish(); else town.EatPorridge();
+                }
+            }
+            Recipe(y+71,true);
+            Recipe(y+190,false);
+            if(Button(x+13,y+310,132,"Back",size:16)) { Back(); return; }
+            Label(x+150,y+310,207,44,"Meals eaten · "+town.MealsEaten,16,true,Gold);
+        }
+
         void TrailCard(float x)
         {
             if(trailPage==TrailPage.Mill) { MillCard(x); return; }
+            if(trailPage==TrailPage.Cook) { CampRecipes(x); return; }
             float y=H-244;
             HudPanel(x,y,370,236);
             void Title(string text) => Label(x,y+7,370,30,text,20,true,Gold);
@@ -602,15 +635,6 @@ namespace Hills
                         CloseTrail();
                         Notice("Morning in River Meadow");
                     }
-                    break;
-                case TrailPage.Cook:
-                    Title("By the fire");
-                    Label(x,y+36,370,30,$"Fresh fish {town.PersonalFish}    Grain {town.CampGrain}    Meals eaten {town.MealsEaten}",16);
-                    if(Button(x+10,y+69,172,"Grill fish",true,town.PersonalFish>0,16)) town.CookFish();
-                    if(Button(x+188,y+69,172,"Make porridge",true,town.CampGrain>0,16)) town.CookPorridge();
-                    if(Button(x+10,y+119,172,"Eat fish · "+town.GrilledFish,false,town.GrilledFish>0,16)) town.EatFish();
-                    if(Button(x+188,y+119,172,"Eat porridge · "+town.Porridge,false,town.Porridge>0,16)) town.EatPorridge();
-                    Label(x+148,y+180,212,44,"One ingredient per serving",14,true,Cream);
                     break;
                 case TrailPage.Found:
                     Title("Found the village here?");
