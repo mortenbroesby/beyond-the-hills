@@ -86,12 +86,15 @@ static class VillageScenarioChecks
         separate.BonfireZ=1;
         Check(!separate.ValidSquare(),"reject crowded restore");
         var village=Town.InhabitedVillage(9,Difficulty.Normal);
-        village.Tick(90);
+        village.Tick(88);
         var guests=village.Workers.Where(w=>w.Task==Work.Bonfire).ToArray();
         Check(guests.Length==2 && guests.All(w=>w.X==village.BonfireX && w.Z==village.BonfireZ) &&
             SettlementCheckpoint.Accepts(village,true),"walk to the evening fire");
         village=BreadRouteChecks.Copy(village);
-        village.Tick(20);
+        village.Tick(2);
+        Check(village.Hour==18 && !village.Workers.Any(w=>w.Task==Work.Bonfire) &&
+            village.Workers.Count(w=>w.Task==Work.Square)==2,"outward travel leaves games free to start at six");
+        village.Tick(18);
         Check(village.Friendships.Any(p=>p.ByFire && p.Times==1) &&
             !village.Workers.Any(w=>w.Task==Work.Bonfire) && village.ValidFriendships(),"remember shared stories");
     }
@@ -189,8 +192,15 @@ static class VillageScenarioChecks
         t.Tick(6);
         Check(t.Berries>0 && trees==t.Trees.Count && finds==t.Finds.Count,"deliver without cutting or taking finds");
         var late=Town.InhabitedVillage(9,Difficulty.Normal,true);
-        late.Tick(90);
+        late.Tick(89);
         Check(late.Workers.Count(w=>w.Task==Work.Bonfire && w.Steps==0)==2,"a late finisher joins the fire");
+        late=BreadRouteChecks.Copy(late);
+        late.Tick(1);
+        Check(late.Hour==18 && late.Workers.All(w=>w.Task!=Work.Bonfire),"late visitors finish together");
+        late.Tick(1);
+        Check(late.Workers.Any(w=>w.Task==Work.Square && w.Timer==80),"late games use only remaining time");
+        late.Tick(4);
+        Check(!late.Workers.Any(w=>w.TimedOuting),"half-hour games include the outward walk");
         foreach(int venue in new[]{0,1,2,3})
         {
             t=Town.InhabitedVillage(9,Difficulty.Easy);

@@ -42,6 +42,7 @@ namespace Hills
         static void SendToOuting(Worker w,Work task,int x,int z,int duration,string status)
         {
             w.Task=task;
+            w.TimedOuting=true;
             w.PickupX=x;
             w.PickupZ=z;
             w.Timer=duration;
@@ -54,7 +55,7 @@ namespace Hills
             Worker host=null, guest=null;
             foreach(var w in Workers)
             {
-                if(w.Task is Work.Bonfire or Work.Square or Work.Recreation)
+                if(w.TimedOuting)
                 {
                     if(host!=null) return;
                     host=w;
@@ -64,9 +65,8 @@ namespace Hills
             if(host==null || guest==null) return;
             int x=host.PickupX,z=host.PickupZ;
             int walk=Route(Cell(HomeX,HomeZ),Cell(x,z),null);
-            int remaining=Math.Min(SupperTick-DayTick,host.Timer)-walk;
-            if(walk>=0 && remaining>=ConversationTicks)
-                SendToOuting(guest,host.Task,x,z,remaining,"Joining "+host.Name);
+            if(walk>=0 && host.Timer-walk>=ConversationTicks)
+                SendToOuting(guest,host.Task,x,z,host.Timer,"Joining "+host.Name);
         }
 
         bool StartOuting(WorkerScheduler scheduler,bool games)
@@ -87,7 +87,7 @@ namespace Hills
             bool TryPlace(Work task,int x,int z,string place)
             {
                 int walk=Route(Cell(HomeX,HomeZ),Cell(x,z),null);
-                if(walk<0 || DayTick+walk>=SupperTick) return false;
+                if(walk<0 || DayTick+walk>=end) return false;
                 string status="Walking to the "+place;
                 SendToOuting(first,task,x,z,end-DayTick,status);
                 if(second!=null) SendToOuting(second,task,x,z,end-DayTick,status);
@@ -111,8 +111,7 @@ namespace Hills
             bool inn=x==InnX && z==InnZ+1;
             if(DayTick>=SupperTick || !inn && !Sites.Exists(s=>s.Kind==Kind.Tavern && s.Complete &&
                 !s.Suspended && s.GateX==x && s.GateZ==z)) { w.GoHome(); return; }
-            if(!Walk(w,x,z)) return;
-            w.Status=inn ? "Chatting outside the Lantern Inn" : "Playing dice at the tavern";
+            if(Walk(w,x,z)) w.Status=inn ? "Chatting outside the Lantern Inn" : "Playing dice at the tavern";
             if(--w.Timer<=0) w.GoHome();
         }
 

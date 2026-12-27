@@ -202,6 +202,7 @@ namespace Hills
         public int HaulSlot, HaulTrip;
         public PlotKind GardenJob;
         public int Timer, PickupX, PickupZ;
+        public bool TimedOuting;
         public List<int> Path = new List<int>();
         public int Steps, Cursor, RunRemainder, Revision = -1;
 
@@ -209,6 +210,7 @@ namespace Hills
         {
             if(Cargo==Good.None && !Basket) HaulTrip=0;
             Task = Work.Back;
+            TimedOuting=false;
             BuildTicks=HammerPickup=0;
             SawBoost=SawRemainder=0;
             Status = Basket ? "Carrying berries" : BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
@@ -782,8 +784,10 @@ namespace Hills
             {
                 if(DayTick>=SupperTick) { w.GoHome(); return; }
                 bool fire=w.Task==Work.Bonfire;
-                if(!Walk(w,fire ? BonfireX : SquareX,fire ? BonfireZ : SquareZ)) return;
-                w.Status=fire ? "Telling stories by the fire" : Gathering ? "Dancing at the first gathering" : VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
+                // Scheduled windows include the walk. Celebration visits count time on site.
+                if(Walk(w,fire ? BonfireX : SquareX,fire ? BonfireZ : SquareZ))
+                    w.Status=fire ? "Telling stories by the fire" : Gathering ? "Dancing at the first gathering" : VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
+                else if(!w.TimedOuting) return;
                 if(--w.Timer<=0) w.GoHome();
                 return;
             }

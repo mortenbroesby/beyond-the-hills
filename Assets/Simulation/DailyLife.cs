@@ -622,6 +622,9 @@ namespace Hills
                     (w.Face>=Worker.AstridFace && !SquareOpen))) return false;
                 if((claimed & (1L<<w.Face))!=0) return false;
                 claimed |= 1L<<w.Face;
+                if(w.TimedOuting && (w.Task is not (Work.Square or Work.Bonfire or Work.Recreation) ||
+                    w.Timer>SupperTick-DayTick || SocialDay!=Day && FunDay!=Day) ||
+                    w.Task==Work.Recreation && !w.TimedOuting) return false;
                 if(w.Task is Work.WildBerries or Work.Recreation && (!NeighboursOpen || w.Adventurer || w.Cargo!=Good.None ||
                     w.SiteIndex!=-1 || w.Timer<1 || w.Timer>(w.Task==Work.Recreation ? 4*HalfHour : 60) ||
                     !Known(w.PickupX,w.PickupZ))) return false;

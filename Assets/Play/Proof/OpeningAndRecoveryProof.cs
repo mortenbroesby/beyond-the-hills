@@ -2958,7 +2958,7 @@ namespace Hills
                         break;
                     case 14:
                         StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal));
-                        Advance(90);
+                        Advance(88);
                         world.Focus(town.BonfireX,town.BonfireZ);
                         world.Size=zoom=narrow ? 4.5f : 3.2f;
                         break;
