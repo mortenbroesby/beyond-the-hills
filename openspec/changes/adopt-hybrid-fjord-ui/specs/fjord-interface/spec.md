@@ -73,3 +73,16 @@ Settings SHALL use the opening menu’s midnight and brass finishes while retain
 #### Scenario: Close a satin dialog
 - **WHEN** a player opens Settings or its scenario picker
 - **THEN** an ivory X is centred on the close button face, the button retains a target of at least 44 by 44 logical units and Close returns to the previous screen
+
+#### Scenario: Hybrid Settings finish
+- **WHEN** Settings or the scenario chooser opens
+- **THEN** the panel has one fine brass rim and the buttons have soft gradients and shallow shadows
+
+#### Scenario: Choose a valley action
+- **WHEN** the player opens Settings with rotation available
+- **THEN** an eight-unit gap separates the rotation row from the switches and both rotation buttons are tertiary
+- **AND** in a valley Resume valley is primary, Save now and Restore save are secondary, and Save and return to title is tertiary
+
+#### Scenario: Compact Settings title
+- **WHEN** Settings opens
+- **THEN** a smaller uppercase SETTINGS title sits above the unchanged version without colliding with Close
