@@ -60,8 +60,9 @@ namespace Hills
                     (t.HeadingUnderground && (!t.HasTarget || t.Depth!=0 || t.Tool!=PlotKind.Walk)) ||
                     (t.Depth>0 && t.HasTarget) || (t.MiningTicks>0 && t.MiningYield==0)) return false;
             }
-            if(!Enum.IsDefined(typeof(RuneGift),t.Rune)) return false;
-            for(int i=0;i<Town.LeadCount;i++)
+            if(!t.OpenMeadow && (t.ToolSalvaged || t.LookoutSurveyed || t.AppleSeedling || t.SilverFly) ||
+                t.ToolSalvaged && !t.TreasureTaken || !Enum.IsDefined(typeof(RuneGift),t.Rune)) return false;
+            for(int i=0;i<t.LeadCount;i++)
             {
                 var clue=t.Lead(i);
                 if(t.ClaimedSecret(clue.Kind) && !t.Known(clue.X,clue.Z)) return false;
@@ -145,7 +146,7 @@ namespace Hills
         {
             if((t.OldWorks&~Restoration.All)!=0 || t.OldWorks!=Restoration.None &&
                 (!t.FoundedVillage || !t.SquareOpen || !t.HallReady)) return false;
-            return t.ValidSmith() && t.ValidSquare() && t.ValidLanternDay() && t.ValidInnGuests() && t.ValidFriendships() &&
+            return t.ValidMarket() && t.ValidSmith() && t.ValidSquare() && t.ValidLanternDay() && t.ValidInnGuests() && t.ValidFriendships() &&
                 t.ValidHomes() && t.ValidCrops() && t.ValidFields() && t.ValidBreadRoutes() &&
                 t.ValidBuilders() && t.ValidRoomOrders() && t.ValidDismantling() && t.ValidSalvage() &&
                 t.ValidHauling() && t.ValidForaging() && t.ValidGardenWork() && t.ValidEconomy() &&

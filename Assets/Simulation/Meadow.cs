@@ -123,6 +123,7 @@ namespace Hills
             Worker w = Workers[Controlled];
             if(FoundedVillage) ResumeRuna();
             KitchenTicks=0;
+            ClearLine();
             ReelTicks=ReelAttempt=0;
             if (w.Task == Work.Manual || w.Task==Work.Fishing)
             {

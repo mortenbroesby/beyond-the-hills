@@ -36,3 +36,12 @@ The owner finds chests oversize next to a person, especially outdoors. Make the 
 
 ## Wilderness routes
 Runa should be able to follow a lead, enter a cabin and dare the troll cave before starting any settlement. Keep the existing journal, seeded landmarks, rewards and combat. Protect solo saving and return on defeat, including before a camp exists.
+
+## Seven early places
+Handcraft three new landmarks and expand the established cache, cabin and rune. Keep the unguarded approach to the existing troll vault. Let players bring something useful back from a walk regardless of who plans the village.
+
+### The third morning
+Give Runa a reason to return from a trip. A travelling merchant brings limited goods to the square, or the trading post before there is a square. Let the player inspect the offer and decide whether the journey and barter are worthwhile.
+
+### The fish below the ripples
+Make the bank a place to learn and revisit. Offer an optional long cast to Runa, with a choice between playing the fish and giving it line. Let the weather and hour matter, and keep a record of the best catches.

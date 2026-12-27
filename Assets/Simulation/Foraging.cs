@@ -13,7 +13,7 @@ namespace Hills
         public int FirSeeds => 1;
     }
 
-    public enum Secret { Rune, Cabin, Chest, Ruins }
+    public enum Secret { Rune, Cabin, Chest, Ruins, Orchard, Falls, Lookout }
     public enum RuinOutcome { Open, Bread, Empty, Compass }
     public readonly struct Clue
     {
@@ -24,14 +24,16 @@ namespace Hills
         {
             Kind=kind; X=x; Z=z; Loot=loot; Amount=amount;
         }
-        public GridFootprint Body => Kind is Secret.Cabin or Secret.Ruins ? Town.Body(X,Z) : Town.StepArea(X,Z);
+        public GridFootprint Body => Kind is Secret.Cabin or Secret.Ruins or Secret.Orchard or Secret.Falls or Secret.Lookout ? Town.Body(X,Z) : Town.StepArea(X,Z);
     }
 
     public enum RuneGift { None, Cache, Sight }
 
     public partial class Town
     {
-        public const int LeadCount=4;
+        public const int MaxLeads=7;
+        public int LeadCount => OpenMeadow ? MaxLeads : 4;
+        public bool AppleSeedling,SilverFly,LookoutSurveyed,ToolSalvaged;
         public RuinOutcome Ruin;
         public bool HasCompass => Ruin==RuinOutcome.Compass;
         // A separate roll keeps the wager stable if placement needs another attempt.
@@ -58,7 +60,7 @@ namespace Hills
         // opening sight and away from every authored landmark, even before a bridge.
         public Clue Lead(int index)
         {
-            if(leads!=null && trailSeed==LayoutSeed && trailMap==Map) return leads[index];
+            if(leads!=null && leads.Length==LeadCount && trailSeed==LayoutSeed && trailMap==Map) return leads[index];
             trailSeed=LayoutSeed;
             trailMap=Map;
             var random=new Random(LayoutSeed ^ ((int)Map+1)*7919);
@@ -67,6 +69,18 @@ namespace Hills
             leads=new Clue[LeadCount];
             for(int i=0;i<LeadCount;i++)
             {
+                if(i>=4)
+                {
+                    var landmark=i switch {
+                        4 => (Secret.Orchard,24,18),
+                        5 => (Secret.Falls,34,24),
+                        _ => (Secret.Lookout,46,19)
+                    };
+                    int lx=-Math.Sign(CrossingX)*(landmark.Item2+random.Next(-1,2));
+                    int lz=landmark.Item3+random.Next(-1,2);
+                    leads[i]=new Clue(landmark.Item1,lx,lz,Good.None,0);
+                    continue;
+                }
                 // Shuffle the first three only. The ruins occupy the outer band.
                 bool outer=i==kinds.Length;
                 if(!outer)
@@ -104,8 +118,39 @@ namespace Hills
             throw new ArgumentOutOfRangeException(nameof(kind));
         }
 
-        public bool ClaimedSecret(Secret kind) => kind==Secret.Rune ? Rune!=RuneGift.None :
-            kind==Secret.Cabin ? CabinSearched : kind==Secret.Ruins ? Ruin!=RuinOutcome.Open : TreasureTaken;
+        public bool ClaimedSecret(Secret kind) => kind switch {
+            Secret.Rune => Rune!=RuneGift.None, Secret.Cabin => CabinSearched,
+            Secret.Ruins => Ruin!=RuinOutcome.Open, Secret.Chest => TreasureTaken,
+            Secret.Orchard => AppleSeedling, Secret.Falls => SilverFly,
+            Secret.Lookout => LookoutSurveyed, _ => false
+        };
+
+        public bool Discover(Secret kind)
+        {
+            if(!OpenMeadow || (uint)kind>=MaxLeads || !CanArrangePack || !AtSecret(kind)) return false;
+            if(kind==Secret.Chest && TreasureTaken && !ToolSalvaged)
+            {
+                var slots=Workers[Controlled].Slots;
+                int index=Array.FindIndex(slots,s=>s.Empty);
+                if(index<0) return false;
+                slots[index]=new PackSlot {Tool=Gear.Hammer,Fit=Fitting.Brass,Count=1};
+                ToolSalvaged=true;
+                return true;
+            }
+            if(ClaimedSecret(kind)) return false;
+            switch(kind)
+            {
+                case Secret.Orchard: AppleSeedling=true; break;
+                case Secret.Falls: SilverFly=true; break;
+                case Secret.Lookout:
+                    var tower=SecretAt(kind);
+                    Reveal(tower.X+Math.Sign(tower.X)*12,tower.Z,15);
+                    LookoutSurveyed=true;
+                    break;
+                default: return false;
+            }
+            return true;
+        }
         public int RuneX => SecretAt(Secret.Rune).X;
         public int RuneZ => SecretAt(Secret.Rune).Z;
         public bool AtRune => AtSecret(Secret.Rune);
@@ -118,7 +163,7 @@ namespace Hills
             return kind switch
             {
                 Secret.Ruins => Parent(Fine(w.X))==clue.X && Parent(Fine(w.Z))==clue.Z+1,
-                Secret.Cabin => BuildingDistanceSquared(clue.X,clue.Z)<=BuildingReachSquared,
+                Secret.Cabin or Secret.Orchard or Secret.Falls or Secret.Lookout => BuildingDistanceSquared(clue.X,clue.Z)<=BuildingReachSquared,
                 _ => Math.Abs(w.X-clue.X)+Math.Abs(w.Z-clue.Z)<=1.1f
             };
         }

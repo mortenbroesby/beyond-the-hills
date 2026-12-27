@@ -152,7 +152,7 @@ namespace Hills
             if(includeFront && (PartApproach(area) ||
                 !ignoreSquare && SquareOpen && area.Overlaps(Yard(SquareX,SquareZ)))) return true;
             if(area.Overlaps(includeFront ? Yard(PostX,PostZ) : Body(PostX,PostZ))) return true;
-            for(int i=0;i<Town.LeadCount;i++)
+            for(int i=0;i<LeadCount;i++)
             {
                 var place=Lead(i);
                 if(area.Overlaps(place.Body) || (includeFront && area.Overlaps(StepArea(place.X,place.Z+1)))) return true;

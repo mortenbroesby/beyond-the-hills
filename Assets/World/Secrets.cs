@@ -62,6 +62,92 @@ namespace Hills
             return Join("Ancient gate");
         }
 
+        void AppleTree(float x,float z,float size)
+        {
+            Vector3 At(float dx,float y,float dz) => new Vector3(x,0,z)+new Vector3(dx,y,dz)*size;
+            Log(At(0,-.24f,0),At(.08f,1.28f,0),.097f*size,Bark,Pine);
+            for(int i=0;i<5;i++)
+            {
+                float a=i*2.4f, dx=.35f*Cos(a), dz=.34f*Sin(a),y=1.1f+.14f*i;
+                Log(At(.02f,.56f,0),At(dx,y,dz),.048f*size,Bark,Bark);
+                Nodule(At(dx,y,dz),new Vector3(.49f,.41f,.46f)*size,Weather(i%2==0 ? Dye(0x779332) : Dye(0x506f31)),true);
+                for(int j=-1;j<=1;j++)
+                {
+                    float b=a+.83f*j;
+                    Nodule(At(dx+.44f*Cos(b),y-.13f,dz+.42f*Sin(b)),Vector3.one*.078f*size,Weather(Dye(0xda3722)));
+                }
+            }
+        }
+
+        internal Mesh TrailScene(Secret kind)
+        {
+            if(kind==Secret.Orchard)
+            {
+                AppleTree(-.65f,.38f,1.1f);
+                AppleTree(.69f,.84f,.82f);
+                for(int i=0;i<3;i++)
+                    Block(.62f,.09f+.082f*i,-.12f,.62f,.078f,.41f,Weather(Pine));
+                for(int i=0;i<8;i++)
+                    Nodule(new(.41f+.138f*(i%4),.33f,-.21f+.16f*(i/4)),Vector3.one*.078f,Weather(Red));
+            }
+            else if(kind==Secret.Falls)
+            {
+                for(int i=-2;i<=2;i++)
+                    for(int j=0;j<3;j++)
+                    {
+                        float x=i*.49f,y=.17f+.47f*j;
+                        Nodule(new(x,y,.76f),new(.56f,.47f,.51f),Weather(j==2 ? Stone : Slate),true);
+                        if(j==2) Nodule(new(x,y+.35f,.83f),new(.51f,.21f,.38f),Weather(Spruce),true);
+                    }
+                Nodule(new(0,.044f,.04f),new(1.34f,.134f,.86f),Dye(0x289ca5));
+                for(int i=-4;i<=4;i++)
+                {
+                    float x=.121f*i;
+                    var water=Weather(i%3==0 ? Dye(0xbdeff2) : Dye(0x5bc0ce));
+                    Beam(new(x,1.55f,.81f),new(x,1.55f,.23f),.138f,water);
+                    Beam(new(x,1.55f,.23f),new(x,1.22f,.13f),.133f,water);
+                    Beam(new(x,1.22f,.13f),new(x,.18f,-.025f),.12f,water);
+                    Nodule(new(x,.20f,-.035f),new(.167f,.072f+Roll()*.095f,.19f),Weather(Trim));
+                    float a=i*.38f;
+                    Nodule(new(1.24f*Sin(a),.12f,-.73f*Cos(a)),new(.25f,.19f,.17f),Weather(Slate),true);
+                }
+            }
+            else if(kind==Secret.Lookout)
+            {
+                for(int i=0;i<12;i++)
+                {
+                    float a=i*PI/6;
+                    if(i==6) continue;
+                    for(int j=0;j<3+(int)(4*(1+Cos(a)));j++)
+                    {
+                        float b=a+(j%2)*.064f;
+                        Board(new(.88f*Sin(b),j*.235f+.09f,.88f*Cos(b)),new(.48f,.226f,.32f),
+                            Weather(j%4==0 ? Slate : Stone),Quaternion.Euler(0,b*Rad2Deg,0));
+                    }
+                }
+                Log(new(.38f,1.18f,.76f),new(.38f,3.54f,.76f),.044f,Bark,Heart);
+                for(int i=0;i<7;i++)
+                    Block(.45f+.097f*i,3.29f-.022f*i,.76f+.052f*Sin(i),.105f,.4f-.05f*i,.061f,i==2 ? Ochre : Red);
+                for(int i=0;i<4;i++) Block(0,.09f+.13f*i,-.89f+.29f*i,.59f,.16f,.31f,Weather(Ash));
+            }
+            else if(kind==Secret.Chest)
+            {
+                for(int i=0;i<3;i++)
+                    Log(new(-.78f,.142f+(i==2?.21f:0),.44f+.24f*(i%2)+(i==2?.12f:0)),
+                        new(.64f,.142f+(i==2?.21f:0),.44f+.24f*(i%2)+(i==2?.12f:0)),.126f,Bark,Heart);
+                Log(new(-.61f,0,0),new(-.61f,.38f,0),.166f,Bark,Pine);
+                Beam(new(-.61f,.37f,0),new(-.79f,.84f,0),.039f,Heart);
+                Block(-.66f,.49f,0,.24f,.13f,.069f,Iron);
+            }
+            else
+                for(int i=-3;i<=3;i++)
+                {
+                    float a=i*PI/4;
+                    Nodule(new(.86f*Sin(a),.22f,.86f*Cos(a)),new(.21f,.4f+.13f*Roll(),.19f),Weather(Stone),true);
+                }
+            return Join(kind.ToString());
+        }
+
         internal Mesh Waystone(bool quiet)
         {
             var moss=Dye(0x687746);
@@ -128,12 +214,12 @@ namespace Hills
 
     public sealed partial class ValleyWorld
     {
-        readonly Transform[] secrets=new Transform[Town.LeadCount];
+        readonly Transform[] secrets=new Transform[Town.MaxLeads];
         bool quietRune,emptyCache;
         Mesh openCache;
         Mesh OpenCache => openCache ? openCache : openCache=Keep(new BuildingModel().PersonalChest(true));
         public Vector2 SecretPixel(Clue clue) => View.WorldToScreenPoint(Ground(clue.X,clue.Z)+
-            View.transform.up*(clue.Kind is Secret.Cabin or Secret.Ruins ? 1.1f : clue.Kind==Secret.Rune ? .74f : .32f));
+            View.transform.up*(clue.Kind==Secret.Chest ? .32f : clue.Kind==Secret.Rune ? .74f : 1.1f));
 
         Transform post,travellersTable,postBeacon,nearTrader;
         public Vector2 PostPixel => View.WorldToScreenPoint(post.position+Vector3.up*1.1f);
@@ -256,7 +342,7 @@ namespace Hills
                 travellersTable=Draw("Shared supper",Keep(new BuildingModel().TravellersTable()),solidSurface,post).transform;
                 travellersTable.localPosition=new Vector3(.81f,0,-1.35f);
             }
-            for(int i=0;i<Town.LeadCount;i++)
+            for(int i=0;i<town.LeadCount;i++)
             {
                 var clue=town.Lead(i);
                 if(!town.Known(clue.X,clue.Z)) continue;
@@ -284,7 +370,13 @@ namespace Hills
                     else
                     {
                         bool rune=clue.Kind==Secret.Rune;
-                        var root=Root(rune ? "Carved stone" : "Hidden cache",clue.X,clue.Z);
+                        var root=Root(clue.Kind.ToString(),clue.X,clue.Z);
+                        if(town.OpenMeadow) Draw("Landmark",Keep(new BuildingModel().TrailScene(clue.Kind)),solidSurface,root);
+                        if(!rune && clue.Kind!=Secret.Chest)
+                        {
+                            secrets[i]=root;
+                            continue;
+                        }
                         if(rune) quietRune=town.Rune!=RuneGift.None;
                         var model=new BuildingModel();
                         var mesh=rune ? model.Waystone(quietRune) : model.PersonalChest();

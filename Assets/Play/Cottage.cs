@@ -390,14 +390,14 @@ namespace Hills
             int boards=town.Workers[town.Player].Count(Good.Plank);
             bool ready=house.GardenReady(town.Day);
             Card(x,y-54,364,55);
-            string info=!house.Homestead ? $"Garden & two hens · {boards}/{Town.GardenBoards} boards" :
+            string info=!house.Homestead ? town.HenKit ? "Garden & two hens · Kit ready" : $"Garden & two hens · {boards}/{Town.GardenBoards} boards" :
                 !ready ? "Gather vegetables and eggs tomorrow" :
                 town.Snacks>=town.SnackLimit ? "Oatcake pouch full · Your harvest can wait" :
                 $"Eggs and vegetables · {town.Snacks}/{town.SnackLimit} oatcakes";
             Label(x+5,y-50,354,44,info,16,true,Gold);
             if(Button(x+244,y+8,112,"Back",size:16)) gardenPage=false;
-            else if(Button(x+8,y+8,230,house.Homestead ? "Bake oatcake" : "Build · 2 boards",true,
-                still && (house.Homestead ? ready && town.Snacks<town.SnackLimit : boards>=Town.GardenBoards),16) &&
+            else if(Button(x+8,y+8,230,house.Homestead ? town.AppleSeedling ? "Bake apple oatcakes" : "Bake oatcake" : town.HenKit ? "Use hen kit" : "Build · 2 boards",true,
+                still && (house.Homestead ? ready && town.Snacks<town.SnackLimit : town.HenKit || boards>=Town.GardenBoards),16) &&
                 (house.Homestead ? town.BakeFromGarden(house) : town.StartHomestead(house)))
             {
                 if(!Save()) Notice("Could not save your garden");
@@ -426,8 +426,8 @@ namespace Hills
                 return;
             }
             int logs=town.Workers[town.Player].Count(Good.Log);
-            if(Button(x+8,y+8,house.CabinFurnished ? 113 : 230,house.CabinFurnished ? "Board · 1 log" : "Furnish · 2 logs",true,
-                still && logs>=(house.CabinFurnished ? 1 : Town.FurnishLogs),16))
+            if(Button(x+8,y+8,house.CabinFurnished ? 113 : 230,house.CabinFurnished ? "Board · 1 log" : town.FurnitureKit ? "Use furniture kit" : "Furnish · 2 logs",true,
+                still && (town.FurnitureKit || logs>=(house.CabinFurnished ? 1 : Town.FurnishLogs)),16))
             {
                 if(house.CabinFurnished) roomHint=town.PlaneBoard(house) ? "Board packed" : "Make space in your pack";
                 else if(town.DressCabin(house,CabinStyle.Pine))
@@ -466,7 +466,7 @@ namespace Hills
             if(villageRoom) ActionIcon(x+8,15,42,MarkArt.Home);
             else Portrait(town.Controlled,x+5,10,52);
             Picture(new Rect(x+199,14,46,46),world.SkyClock());
-            string title=house.PersonalHome ? "Runa’s cabin" : visit.Merchant ? "Trading post" : visit.Ruin!=null ? "Lost cabin" : RoomName(house);
+            string title=house.PersonalHome ? "Runa’s cabin" : visit.Merchant ? "Trading post" : visit.HunterPresent ? "Hunter’s cabin" : visit.Ruin!=null ? "Lost cabin" : RoomName(house);
             if(house.Levels>1) title+=$" · {visit.Level+1}/{house.Levels}";
             Label(x+57,10,141,28,title,house.Kind is Kind.School or Kind.Longhouse or Kind.LoftHouse ? 16 : 18,true,Gold);
             Label(x+57,36,141,23,$"{town.Hour:00}:{town.Minute:00} · "+(paused ? "Paused" : $"Day {town.Day} · {speed}×"),14);
@@ -501,6 +501,8 @@ namespace Hills
                 if(town.GuidingHero && town.Survey==SurveyState.Searching &&
                     TrailButton(x+30,y-86,304,"Show the surveyor the way home",true,still))
                     HelpSurveyor();
+                if(visit.HunterPresent && TrailButton(x+30,y-86,304,"Talk to Liv",true,still))
+                    roomHint=town.LanternCount()==0 ? "Liv · Check under the chest lining." : "Liv · A lantern lifts the mist.";
                 var find=town.SecretAt(Secret.Cabin);
                 var finder=town.Workers[town.Controlled];
                 bool lamp=town.CabinSearched && town.LanternCount()==0;

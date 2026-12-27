@@ -179,3 +179,49 @@ Runa SHALL have access to the trail journal, world discoveries and troll cave wi
 - **WHEN** Runa enters the cave from the ruins, saves, resumes and is defeated
 - **THEN** she returns with her belongings to the cabin or tent, the fire or her initial meadow as applicable
 - **AND** she can resume the same journey without becoming a settlement
+
+### Requirement: Seven early wilderness places
+Both openings SHALL offer a reachable lumber camp, waterfall, orchard, hunter cabin, stone circle, cave and lookout.
+
+#### Scenario: Choosing a discovery
+- **WHEN** the player follows a lead on either difficulty
+- **THEN** a distinct landmark appears before the player chooses its action
+- **AND** the lumber camp preserves the cache and a separate recoverable tool, the hunter offers a clue and the circle still offers two exclusive gifts
+
+#### Scenario: Carrying discoveries home
+- **WHEN** Runa takes a seedling or silver fly or surveys the lookout
+- **THEN** her garden yield, personal fishing window or explored area improves respectively
+- **AND** the reward persists without another pickup after recovery or founding
+
+### Requirement: Third morning market
+The meadow SHALL offer time-limited personal barter to both openings every third day.
+
+#### Scenario: Travelling day
+- **WHEN** the third morning arrives
+- **THEN** the cart appears at the square or the post, an arrival cue respects sound settings and the journal offers directions
+- **AND** the cart leaves at 19:00 and returns three days later with different stock
+
+#### Scenario: A single bargain
+- **WHEN** Runa explicitly accepts an available offer there with the required logs and space
+- **THEN** she pays once from her pack, receives the goods and sees that lot sold, including after reload
+- **AND** a remote, unaffordable, conflicting, expired or repeated purchase leaves both private and public property intact
+
+#### Scenario: Bringing home supplies
+- **WHEN** Runa opens the appropriate cabin action after buying furniture or hens
+- **THEN** the kit replaces the material cost once and the room or garden is available as usual
+
+### Requirement: Long casting and fish records
+A guided meadow player SHALL be able to play a fish for a measured catch without changing automatic food production.
+
+#### Scenario: An accurate cast and controlled fight
+- **WHEN** Runa casts in the band, pulls a fish close and manages the line through its surges
+- **THEN** a single fish is landed, its species, size and quality are reported and its best length survives recovery
+- **AND** time, rain and the fly can change what takes the lure
+
+#### Scenario: Lost fish
+- **WHEN** the line snaps, goes slack or the player stops
+- **THEN** no catch or skill is awarded and the next cast starts cleanly
+
+#### Scenario: Ordinary work
+- **WHEN** a villager fishes, Runa helps automatically or the player leaves an ordinary cast alone
+- **THEN** existing timing and delivery continue without a required prompt

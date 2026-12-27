@@ -6,7 +6,7 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         // Keep the outside camera at the approach point. This small stage is above its far plane.
-        Transform interior,roomWalker,surveyor,merchant;
+        Transform interior,roomWalker,surveyor,merchant,hunter;
         public bool SurveyorVisible => surveyor && surveyor.gameObject.activeInHierarchy;
 
         void ShowHost(ref Transform host,bool visible,int face,string role)
@@ -190,6 +190,7 @@ namespace Hills
             inside.orthographicSize=Max(4.25f,Max(1.95f+.83f*span,(span+.50f)/inside.aspect));
             ShowWork(room.House);
             ShowFitter(room,reduced);
+            ShowHost(ref hunter,room.HunterPresent,8,"Liv");
             ShowHost(ref surveyor,room.SurveyorPresent,10,"Surveyor");
             ShowHost(ref merchant,room.Merchant,11,"Merchant");
             var foot=RoomPoint(room.Feet);

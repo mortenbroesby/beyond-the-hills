@@ -16,6 +16,161 @@ static class JourneyChecks
         return t;
     }
 
+    static void Angling()
+    {
+        Town Cast(int hour,bool fly,bool rain,bool village=false,bool accurate=true)
+        {
+            var t=village ? Town.InhabitedVillage(9,Difficulty.Normal,true) : Town.NewJourney(9);
+            if(village) Check(t.TakeControl(t.Player),"play fisher");
+            if(rain) t.Tick(Town.DaySeconds);
+            t.DayTick=(hour-3)*200;
+            if(fly)
+            {
+                var falls=t.SecretAt(Secret.Falls);
+                Check(t.MoveTo(falls.X,falls.Z+1)=="","visit falls for the fly");
+                t.Tick(18);
+                Check(t.Discover(Secret.Falls) && t.MoveTo(0,1)=="","tie fly");
+                t.Tick(18);
+            }
+            Check(t.FishFromShore(),"walk to long cast");
+            for(int i=0;i<500 && (!t.Reeling || accurate && t.FloatPosition!=t.ReelTarget);i++) t.Tick(.05f);
+            Check(t.LongCast() && !t.LongCast() && !t.Reel(),"hook once");
+            return t;
+        }
+        foreach(var t in new[]{Cast(6,false,false),Cast(18,false,false),Cast(12,true,true),Cast(9,false,false,true)})
+        {
+            var hook=t.Hook;
+            Check(hook==(t.FoundedVillage ? FishKind.Perch : t.SilverFly ? FishKind.SilverTrout :
+                t.Hour<8 ? FishKind.Trout : FishKind.Pike),"seasonal fish "+hook);
+            var held=Restore(t);
+            Check(SettlementCheckpoint.Accepts(held,false) && held.Hook==hook,"restore line");
+            held.Tension=100;
+            Check(!SettlementCheckpoint.Accepts(held,false),"invalid line");
+            held=Restore(t);
+            held.Tick(5);
+            Check(!held.FightingFish && held.PersonalFish==0 && held.Workers[held.Player].FishingSkill==0,"line snapped");
+            held=Restore(t);
+            held.Pulling=false;
+            held.Tick(5);
+            Check(!held.Reeling && held.LastLength==0 && !held.Workers[held.Player].Catch,"slack");
+            for(int i=0;i<480 && t.FightingFish;i++)
+            {
+                if(t.RunningFish || t.Tension>78) t.Pulling=false;
+                else if(t.Tension<45) t.Pulling=true;
+                t.Tick(.05f);
+            }
+            Check(t.LastFish==hook && t.LastLength>0 && t.Workers[t.Player].FishingSkill==1 &&
+                (t.SoloJourney ? t.PersonalFish==1 : t.Workers[t.Player].Catch),"land "+hook);
+            var saved=Restore(t);
+            Check(saved.FishRecords[(int)hook-1]==t.LastLength && SettlementCheckpoint.Accepts(saved,false),"personal record");
+        }
+        var stop=Cast(18,true,false,accurate:false);
+        Check(stop.Hook==FishKind.Perch && stop.StopFishing() && stop.ValidReel() && stop.LastLength==0,"short cast and cancel");
+    }
+
+    static void Market()
+    {
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        foreach(int plan in new[]{-1,0,1})
+        {
+            var t=plan<0 ? Town.NewJourney(9,mode) : Town.InhabitedVillage(9,mode,plan==1);
+            t.Tick(2*Town.DaySeconds-t.DayTick*.05f+39);
+            Check(t.Day==3 && !t.MarketOpen,"before market");
+            t.Tick(1);
+            if(plan>=0) Check(t.TakeControl(t.Player),"guide shopper");
+            Check(t.MarketOpen && !t.Barter(3,0) && t.MoveTo(t.MarketX,t.MarketZ+1)=="","visit market");
+            for(int i=0;i<500 && t.HasTarget;i++) t.Tick(.05f);
+            var w=t.Workers[t.Player];
+            Check(t.AtMarket && w.Add(Good.Log,6),"bring logs");
+            int logs=w.Count(Good.Log),coins=t.Coins;
+            var slots=w.Slots;
+            w.Slots=(PackSlot[])slots.Clone();
+            for(int i=0;i<w.Slots.Length;i++) if(w.Slots[i].Empty) w.Slots[i]=new PackSlot {Good=Good.Log,Count=1};
+            Check(!t.Barter(3,1) && t.MarketSold==0,"full pack");
+            w.Slots=slots;
+            int seeds=t.FirSeeds;
+            Check(t.Barter(3,0) && !t.Barter(3,0) && t.Barter(3,1) && t.Barter(3,2) &&
+                w.Count(Good.Log)==logs-5 && t.FirSeeds==seeds+4 && t.Coins==coins &&
+                w.Count(Good.Plank)>=2 && Array.Exists(w.Slots,s=>s.Fit==Fitting.Gold),"market day");
+            t=Restore(t);
+            Check(t.Sold(1) && SettlementCheckpoint.Accepts(t,false),"sold after reload");
+            t.Tick(120);
+            Check(!t.MarketOpen && !t.Barter(3,0),"market closes");
+            t.MarketSold=8;
+            Check(!SettlementCheckpoint.Accepts(t,false),"invalid stock");
+        }
+        var solo=Town.NewJourney(9);
+        Check(solo.PitchCamp(0,0),"barter tent");
+        solo.Tick(6);
+        Check(solo.Workers[0].Add(Good.Log,8) && solo.BuildCabin(),"barter home");
+        solo.Tick(5*Town.DaySeconds);
+        Check(solo.MoveTo(solo.MarketX,solo.MarketZ+1)=="","second visit");
+        solo.Tick(20);
+        int before=solo.DiscoveryRevision;
+        Check(!solo.Barter(3,0) && solo.Barter(6,0) && solo.Barter(6,1) && solo.Barter(6,2) &&
+            solo.CoatTier==1 && solo.DiscoveryRevision>before,"second stock");
+        solo.Tick(3*Town.DaySeconds);
+        Check(!solo.Barter(9,0) && solo.Workers[0].Add(Good.Log) && solo.Barter(9,0),"third stock");
+        solo=Restore(solo);
+        Check(solo.MoveTo(0,1)=="","return to cabin");
+        solo.Tick(20);
+        Check(solo.DressCabin(solo.Sites[0],CabinStyle.Pine) && solo.StartHomestead(solo.Sites[0]) &&
+            !solo.FurnitureKit && !solo.HenKit && SettlementCheckpoint.Accepts(solo,false),"barter kits");
+    }
+
+    static void SevenPlaces()
+    {
+        int longest=0;
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        foreach(int seed in new[]{9,17,7,23})
+        foreach(int plan in new[]{-1,0,1})
+        {
+            var t=plan<0 ? Town.NewJourney(seed,mode) : Town.InhabitedVillage(seed,mode,plan==1);
+            if(plan>=0) Check(t.TakeControl(t.Player),"guide Runa");
+            var places=new System.Collections.Generic.HashSet<Secret>();
+            for(int i=0;i<t.LeadCount;i++)
+            {
+                var clue=t.Lead(i);
+                var kind=clue.Kind;
+                Check(places.Add(kind) && !t.ClaimedSecret(kind) && t.MoveTo(clue.X,clue.Z+1)=="","start walk "+kind);
+                int steps=0;
+                while(t.HasTarget && steps<2400) { t.Tick(.05f); steps++; }
+                longest=Math.Max(longest,steps);
+                Check(t.AtSecret(kind) && !t.ClaimedSecret(kind),$"visit {kind} seed {seed} plan {plan}");
+                if(kind==Secret.Cabin)
+                {
+                    var room=t.EnterRuin();
+                    Check(room.HunterPresent && !room.Open(room.HostCell),"hunter by the hearth");
+                    var survey=t.Survey;
+                    t.Survey=SurveyState.Searching;
+                    Check(room.SurveyorPresent && !room.HunterPresent,"surveyor has priority");
+                    t.Survey=survey;
+                    continue;
+                }
+                if(kind is Secret.Rune or Secret.Ruins) continue;
+                if(kind==Secret.Chest)
+                {
+                    Check(t.SearchSecret(kind,null),"open camp chest");
+                    var w=t.Workers[t.Player];
+                    var slots=w.Slots;
+                    w.Slots=new PackSlot[Town.PackSize];
+                    Array.Fill(w.Slots,new PackSlot {Good=Good.Log,Count=1});
+                    Check(!t.Discover(kind) && !t.ToolSalvaged,"wait for tool space");
+                    w.Slots=slots;
+                }
+                int revision=t.DiscoveryRevision;
+                Check(t.Discover(kind) && !t.Discover(kind) && t.ClaimedSecret(kind),"one reward "+kind);
+                if(kind==Secret.Lookout) Check(revision!=t.DiscoveryRevision,"lift the fog");
+                if(kind==Secret.Falls) Check(t.CatchMargin==Town.ReelMargin+1,"fly benefit");
+            }
+            Check(places.Count==7 && SettlementCheckpoint.Accepts(t,false),"save seven places");
+            t=Restore(t);
+            Check(t.SilverFly && t.AppleSeedling && t.LookoutSurveyed && t.ToolSalvaged &&
+                Array.Exists(t.Workers[t.Player].Slots,s=>s.Tool==Gear.Hammer && s.Fit==Fitting.Brass),"bring discoveries home");
+        }
+        Console.WriteLine($"Seven landmarks, 168 route legs, longest {longest/20f:F1}s.");
+    }
+
     static void SoloTrails()
     {
         int longest=0;
@@ -135,6 +290,10 @@ static class JourneyChecks
             runa.X=x;
             Check(t.BakeFromGarden(home) && t.Snacks==2 && t.ValidRunaCare() && t.EatSnack() &&
                 !t.BakeFromGarden(home),"one oatcake a day");
+            var harvest=Restore(t);
+            harvest.AppleSeedling=true;
+            Check(harvest.EatSnack() && harvest.SleepByFire() && harvest.BakeFromGarden(harvest.Sites[0]) &&
+                harvest.Snacks==2,"bake two with apples");
             home.GardenDay++;
             Check(!SettlementCheckpoint.Accepts(t,false),"reject future garden");
             home.GardenDay--;
@@ -257,6 +416,9 @@ static class JourneyChecks
     internal static void Run()
     {
         SoloTrails();
+        Angling();
+        Market();
+        SevenPlaces();
         SmithOrders();
         TimberCabin();
         Homestead();

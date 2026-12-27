@@ -24,7 +24,7 @@ namespace Hills
                 if(proposed.HasValue) Block(proposed.Value);
                 for(int n=town.FirstSolid(replaceStop);n<town.SolidCount;n++) Block(town.SolidArea(n));
                 Block(Body(town.PostX,PostZ));
-                for(int i=0;i<LeadCount;i++) Block(town.Lead(i).Body);
+                for(int i=0;i<town.LeadCount;i++) Block(town.Lead(i).Body);
             }
 
             // Walking forbids cutting corners, so cardinal steps suffice for connectivity.

@@ -304,7 +304,7 @@ namespace Hills
             {
                 world.Turn(1);
                 Pick(world.SecretPixel(clue));
-                if(panel!=Panel.Rumour || CurrentClue.Kind!=kind) throw new Exception("Pick "+kind+" bearing "+i);
+                if(panel!=Panel.Rumour || CurrentClue.Kind!=kind) throw new Exception("Pick "+kind+" bearing "+i+" opened "+panel+" overview "+overview);
                 Back();
             }
             toast="";
@@ -2296,6 +2296,9 @@ namespace Hills
                 "wind-power" => (0,17),
                 "recovery" => (0,28),
                 "chest-transfer" => (393,396),
+                "long-cast" => (0,11),
+                "cart-day" => (0,10),
+                "seven-places" => (0,16),
                 "solo-trails" => (0,12),
                 "chest-scale" => (0,19),
                 "field-kit" => (0,15),
@@ -2574,6 +2577,9 @@ namespace Hills
                     "trout" => CheckTrout(frame),
                     "worker-motion" => CheckWorkerMotion(frame),
                     "quick-village" => CheckVillageStart(frame,true),
+                    "long-cast" => CheckLongCast(frame),
+                    "cart-day" => CheckMarket(frame),
+                    "seven-places" => CheckSevenPlaces(frame),
                     "solo-trails" => CheckSoloTrails(frame),
                     "chest-scale" => CheckChestScale(frame),
                     "field-kit" => CheckFieldKit(frame),
