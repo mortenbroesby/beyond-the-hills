@@ -3,7 +3,7 @@
 - [x] 1. Compare Marta against current geometry, lighting, hands and pose CPU in a packaged player.
 - [x] 2. On success switch all eligible village workers and check visibility, work and recovery.
 - [x] 3. Measure packaged Mac and Web performance and memory and record rollout decision.
-- [ ] 4. Remove scratch comparisons and duplicate timing hooks. Recheck the remaining gameplay journeys and profiler records.
+- [x] 4. Remove scratch comparisons and duplicate timing hooks. Recheck the remaining gameplay journeys and profiler records.
 
 ## Single resident gate
 
@@ -58,3 +58,7 @@ python3 Tools/profile-report.py "$p/mac.txt" "$p/web.txt"
 ```
 
 **Next** use the Unity Profiler to separate rendering, synchronization and memory pressure on the slowest frames before changing more animation code.
+
+## Scratch test cleanup
+
+Removed the temporary comparison and grip entry and the earlier 132-frame resident-cost benchmark. The existing crowd journey now checks culling. Use the packaged profiler for timings. After integrating research and food changes through aa9dc637, rebuilt ProofMac and passed population, residents, worker-motion, meadow, scenarios and crowd at 1280×720. Replayed both profile records against the original report. Performance figures above predate those independent gameplay changes.
