@@ -9,3 +9,7 @@ A shared top Map entry opens a local chart with known landmarks and Runa. Move t
 ## Impact
 
 River Meadow HUD, chart and landmark location. No travel or role change by opening a map. No migration of old saves.
+
+## Header artwork
+
+Replace the Map text with a painted folded map beside the portrait in both roles.
