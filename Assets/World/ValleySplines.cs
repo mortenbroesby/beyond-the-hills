@@ -6,7 +6,7 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        // Four samples per row fit the entire valley in a single 4096-wide texture.
+        // Four samples per row keep the texture under 4096 pixels wide.
         // Store each bank as a fixed-point coordinate so bilinear filtering works
         // on mobile without floating-point texture support.
         const int BankSteps=4, BankSamples=Town.Width*BankSteps+1;
@@ -14,10 +14,18 @@ namespace Hills
         Texture2D RiverBanks()
         {
             var pixels=new Color32[BankSamples];
-            Vector3 Section(int z)
+            Vector3 Row(int z)
             {
                 float centre=town.RiverX(z), radius=town.HalfWidth(z)+.5f;
                 return new Vector3(centre-radius,centre+radius,z);
+            }
+            // Soften the steps made by integer widths, keeping at least a
+            // quarter tile either side of the waterline. Straight spans stay fixed.
+            Vector3 Section(int z)
+            {
+                var row=Row(z);
+                var offset=(Row(z-1)+Row(z+1)-2*row)*.25f;
+                return row+new Vector3(Clamp(offset.x,-.25f,.25f),Clamp(offset.y,-.25f,.25f),0);
             }
             // Flat tangents at extrema prevent the bank swinging across a dry tile.
             float Slope(float a,float b) => a*b>0 ? Sign(a)*Min(Abs(a),Abs(b)) : 0;
@@ -95,7 +103,9 @@ namespace Hills
                 Color32 p=banks.GetPixel((z+Town.Width/2)*BankSteps,0);
                 float left=(p.r*256+p.g)/64f-512, right=(p.b*256+p.a)/64f-512;
                 int x=town.RiverX(z),w=town.HalfWidth(z);
-                if(left!=x-w-.5f || right!=x+w+.5f || town.Inside(x,z)!=town.Bridges.Contains(z))
+                float tolerance=town.Bridges.Contains(z) ? 0 : .25f;
+                if(Abs(left-(x-w-.5f))>tolerance || Abs(right-(x+w+.5f))>tolerance ||
+                    town.Inside(x,z)!=town.Bridges.Contains(z))
                     throw new System.Exception("Bank alignment at "+z);
             }
         }
