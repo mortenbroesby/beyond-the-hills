@@ -23,3 +23,6 @@ Use the existing dawn, square, roster, visitor, housing and supper rules in a fo
 
 ### Cadence adjustment
 Three-day visits displaced four ordinary arrivals in the established growth test, leaving only 12 residents on day 17. Allow three ordinary mornings between family visits. Keep day two as the first opportunity. The travelling merchant retains the separate three-day rhythm.
+
+## Shelter and storage
+Reuse the established campfire and shelter worker actions, cooking, medical recovery, sleep, pack, and personal chest. A lit stop already owns its fuel. Add a one-log tent at that stop only on request, preserving its grain and returning just the tent log when packed. A traveller may still pitch a shelter directly. Runa can open her own chest beside the tent and finds its contents when she pitches again. Keep the public chest separate and check the actual starting plank amount and protected timber reserve. The independent cabin and homestead follow as separate tasks.

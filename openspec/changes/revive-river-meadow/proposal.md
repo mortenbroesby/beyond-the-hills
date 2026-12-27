@@ -18,3 +18,6 @@ Make the five existing construction stages easy to follow. Show sawing at the tr
 
 ## Travelling households
 Give the player a choice when a skilled relative and an adult apprentice arrive by cart. Offer shelter, a shared cottage or a farewell without requiring the player to manage ordinary visitors.
+
+## Portable home
+Let Runa pitch a tent beside her fire and use her personal chest from the shelter. Keep the existing cooking, sleep, packing and founding paths. Check the public and personal storage journeys together.

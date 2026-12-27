@@ -76,3 +76,17 @@ A settled village SHALL occasionally receive a family with skills and luggage, w
 - **WHEN** the player declines or time runs out
 - **THEN** both guests leave without spending stock and ordinary visitors remain possible
 - **AND** the mayor cannot accept the pair without an explicit decision
+
+### Requirement: A portable home
+Runa SHALL be able to turn a fire into a tent and store possessions independently of village founding.
+
+#### Scenario: Make a home on the road
+- **WHEN** Runa explicitly adds a tent at her fire with one extra log
+- **THEN** the fire and food remain, one log is spent and the shelter gives access to sleep, cooking and personal storage
+- **WHEN** she packs and pitches again
+- **THEN** only the shelter log is recovered and her personal items persist across checkpoint recovery
+
+#### Scenario: Safe storage
+- **WHEN** Runa lacks the log, is away from camp or already has a shelter
+- **THEN** adding a tent cannot change her pack or camp
+- **AND** village storage transfers preserve the public timber reserve and round-trip the original quantities
