@@ -128,6 +128,7 @@ namespace Hills
             float width=columns ? 666 : narrow ? 330 : 450;
             float height=panel==Panel.Remove ? 350 : !settings ? 230 : !playing ? 478 : (columns ? 396 : 562)+(town.StressTest ? 54 : 0);
             if(room) height=396;
+            if(settings) height+=52;
             if(settings && cameraSettings) height+=54;
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+70));
@@ -194,6 +195,7 @@ namespace Hills
             SettingRow(options,"Music",()=>music,()=>TogglePreference("music",ref music));
             SettingRow(options,"Nature sounds",()=>nature,()=>TogglePreference("nature",ref nature));
             Group(options,"CONTROLS");
+            SettingRow(options,"Village hints",()=>hints,()=>TogglePreference(HintsKey,ref hints));
             SettingRow(options,"Reduce motion",()=>reduced,()=>TogglePreference("less-motion",ref reduced));
             SettingRow(options,"Reverse wheel zoom",()=>reverse,()=>TogglePreference("reverse",ref reverse));
             if(cameraSettings)

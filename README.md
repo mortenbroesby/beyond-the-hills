@@ -149,6 +149,8 @@ A shortage pauses the happy work bonus and supper bonuses on Normal and Hard unt
 
 After raising the hall you can switch between Runa and [Village](captures/VillageMorning.png). Tap **Runa** to steer with the stick or tap a destination. Runa runs under your control. Villagers keep walking. Tap **Village** to return. Select villagers to inspect their work.
 
+**Settings → Village hints** is [off by default](captures/HybridFjord/Hints/Default.png). Turn it on for one [next step above the Village controls](captures/HybridFjord/Hints/Dock.png) after founding. Tap it to check [what a visitor needs](captures/HybridFjord/Hints/Guide.png). You can open a building category or [review a guest](captures/HybridFjord/Hints/Visitor.png) without committing. The guide ends when you welcome your first neighbour. Turning hints off hides it immediately. This choice stays on the device and is separate from tutorials.
+
 For a guided start, tap the day and choose **Tutorials**. The valley keeps running. Use **Back**, **Next** or **Skip step** in any order. **Exit** closes the lesson without changing an order. The current page or dismissal is saved with the valley.
 
 - [Life as Runa](captures/ResidentWalk.png) covers movement, shore fishing, gathering, the pack and switching to Village.
@@ -687,7 +689,7 @@ In village view select a building and choose **[Demolish](captures/Demolition.pn
 
 Confirmation releases the staff and beds. A [worker](captures/Dismantle.png) takes down the roof, walls and foundation. The site stays blocked until the last stage finishes. **Cancel build** skips those stages on an unfinished site.
 
-All paid planks and stones, public contents and workshop stock wait [by the gate](captures/Salvage.png). Workers collect them automatically. Tap the pile and choose **Walk to crate**, then **Pack** to take an unclaimed item yourself. A carpenter can reuse a recovered furniture set. If public storage is full, tools wait for space.
+All paid planks and stones, public contents and workshop stock wait [by the gate](captures/Salvage.png). Workers collect them automatically. Materials become spendable when delivered to public stores. For example, dismantling a family cottage returns two planks and one stone once the loads arrive. Tap the pile and choose **Walk to crate**, then **Pack** to take an unclaimed item yourself. A carpenter can reuse a recovered furniture set. If public storage is full, tools wait for space.
 
 ![One parcel with grain, flowers and a fence](captures/Planting.png)
 
