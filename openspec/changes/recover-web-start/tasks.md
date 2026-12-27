@@ -1,0 +1,3 @@
+- [ ] 1. Reproduce a failed load and add a browser regression check using the current template.
+- [ ] 2. Add bounded recovery and a manual restart, retaining version, progress and saved data.
+- [ ] 3. Check both orientations, interrupted and successful startup, package validation and delivery.
