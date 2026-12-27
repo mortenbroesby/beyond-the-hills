@@ -19,3 +19,7 @@ River Meadow village starts, planning, personal control, fishing, saves and play
 ## Continued growth
 
 The owner clarified that construction must lead to continued village growth. Extend delegated River Meadow planning beyond the starter chain to include the square, visitor admission with food and housing checks, repeat homes, and useful current food suppliers.
+
+## Needs before routine
+
+The owner wants Runa to choose useful work, including cutting trees during a timber shortage. Use actual workshop needs alongside food.

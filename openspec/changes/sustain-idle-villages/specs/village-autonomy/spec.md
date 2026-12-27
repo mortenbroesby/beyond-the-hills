@@ -44,3 +44,15 @@ The delegated planner SHALL provide a route from two settlers to further occupie
 - **WHEN** a delegated settlement has further buildable land, food and material reserves
 - **THEN** its default bed goal supports growth past twelve and the planner considers larger homes
 - **AND** a fisher hut requires actual study at a school and an eligible shore site
+
+### Requirement: Needs-based work
+Idle Runa SHALL respond to timber shortages as well as food needs.
+
+#### Scenario: An empty timber rack
+- **WHEN** supper is covered and an open woodcutter needs logs for the village
+- **THEN** Runa can walk to an unclaimed mature tree, cut it and deliver the log to the rack
+- **AND** interrupting before cutting leaves the tree intact while a cut log is delivered once
+
+#### Scenario: No safe timber job
+- **WHEN** the rack is full, the job paused or there is no reachable eligible tree
+- **THEN** she leaves those trees alone and may choose useful fishing instead

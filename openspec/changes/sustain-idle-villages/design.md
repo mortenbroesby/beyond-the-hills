@@ -21,3 +21,7 @@ Decisions 11–14, 16–20 and 27. The existing builder stops at housing for cur
 ## Planner refinement after the first growth run
 
 The first ordinary run reached 12 by day 13 and stopped there. To keep growing, use the existing 32-person ceiling as the initial delegated bed goal. Prefer family cottages and longhouses when food, materials and space permit. Fall back to the small cottage on tight sites. Once core food production is working, consider the school, first practical study and fisher hut through ordinary research and construction, preserving player research. Defer specialist industry without demand. The 32-bed goal is a ceiling, not a population guarantee.
+
+## Choosing a job
+
+Decisions 11, 16, 19 and 27. In founded villages only, review supper, unreserved logs, timber orders, the woodcutter and active trips after the same idle delay. Protect supper before routine stocking. Prefer a timber trip to more fishing when the rack is low and a consumer needs logs. Reuse an open woodcutter, a known ripe unclaimed tree and its ordinary rack delivery and seed accounting. Respect suspended jobs, custody, storage and paths. Leave an earned load in transit until delivered. Use the same anchored takeover control and follow the work in personal view. Walking itself never selects a tree.
