@@ -18,10 +18,20 @@ Auditioned excerpts and four transitions. Simulated all 42 distinct directed fad
 
 Ran `python3 Tools/web-inputs.py origin/main` (+1,767,609 source bytes with metadata), `python3 -B Tools/check-openspec.py origin/main` and `openspec validate --all --strict`. Actual Web startup size depends on the trusted export. Browser playback and physical phones remain untested locally.
 
-## Cloudberry Hill revision
+## Melody revisions
 
-- [ ] 4. Revise and listen to the recurring phrase, check export levels and verify the unaffected pieces remain unchanged.
+- [x] 4. Revise and listen to the recurring phrase, check export levels and verify the unaffected pieces remain unchanged.
 
-- [ ] 5. Check the piano and whistle handoff in Across the Footbridge and recheck both tracks in the rotation.
+- [x] 5. Check the piano and whistle handoff in Across the Footbridge and recheck both tracks in the rotation.
 
-- [ ] 6. Listen through the revised Snowmelt and confirm its timing, mix and transitions.
+- [x] 6. Listen through the revised Snowmelt and confirm its timing, mix and transitions.
+
+Auditioned all three new arrangements. Cloudberry Hill restates the opening after four and twelve bars. Across the Footbridge hands its first four bars to the whistle at 20.64 seconds and back to piano at 41.28 seconds. Snowmelt answers its question on F sharp, E and finally D. The generator still supplies slight timing and touch variations.
+
+| Revised recording | Seconds | LUFS | dBTP | Ogg bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Snowmelt | 66.56 | −21.96 | −8.45 | 542503 |
+| Across the Footbridge | 61.92 | −21.96 | −8.22 | 616298 |
+| Cloudberry Hill | 62.72 | −21.96 | −8.95 | 599056 |
+
+Rendered quiet_music with the pinned score dependencies. Simulated 42 directed crossfades at 32 kHz with 4× peak oversampling. The highest peak was −8.34 dBTP. Reviewed four sample transitions. The packaged ProofMac recovery check at 1280×720 passed two rounds, fades and mute. Only these three audio resources changed. Web inputs decreased by 8,297 bytes. Browser and physical device playback were not tested.
