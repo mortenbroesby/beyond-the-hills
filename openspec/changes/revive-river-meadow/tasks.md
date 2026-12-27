@@ -21,7 +21,7 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - [x] 12. Celebrate village growth with decorations, food, dance and a choice of trade, farming, craft or exploration.
 
 ### Combined acceptance
-- [ ] Compare both starting paths over one hour at 1×, with both difficulties and planner choices. Verify packaged mouse, portrait and landscape, recovery and remote integration. Record owner review separately.
+- [x] Compare both starting paths over one hour at 1×, with both difficulties and planner choices. Verify packaged mouse, portrait and landscape, recovery and remote integration. Record owner review separately.
 
 ### 1.1 evidence · 27 December 2026
 - Based on main 13ad755b. The scenario failed against the two-person opening. The initial square also skipped the planner's housing target. With the target restored, seven Normal seeds ran eight days under Marta, served every diner and reached 12–13 residents with valid checkpoints.
@@ -190,3 +190,11 @@ The owner approved all twelve items. Keep an item open until implemented and ver
 - Decisions 08, 16, 18 and 27. Release suite passed. Seed 9 at 1× (3,600 wall seconds simulated as 3,000 game seconds) reached day 13 in all six runs. Both solo runs remained independent. Both manual villages had their six residents fed without input. Under a mayor, Normal gathered on day 8 after 2,031 wall seconds and finished with 14 fed. Easy gathered on day 7 after 1,700 seconds and finished with 15 fed. Two real residents danced. Checked all four outcomes, repeated trade gift, no second gathering and recovery at half and full time.
 - ProofMac first-gathering passed at 390×844, 844×390 and 1280×720. Six opening configurations restored and rejected foreign builds on each. Inspected Builds/Hour-{width}-first-gathering/GatheringMenu, Directions, Dance, Turn, Attend, After and Chosen. Tested More → Mayor → Gathering, watching, switching to Runa, walking to the square, letting a day pass and choosing trade. The personal return to Mayor uses a proof shortcut. Music resource checked. Mac with simulated mobile layouts, no physical touch, WebGL or owner playtest.
 - Acceptance still to record after integration. The broad historical proof stopped at case 436 during earlier work on the chests. Targeted coverage for both kinds of chest passed.
+
+### Combined replay
+- [x] Align the guide with the playable routes, check its title entry and replay the warehouse and hall storage segment.
+
+### Combined replay · 27 December 2026
+- [First gathering](https://github.com/mortenbroesby/beyond-the-hills/pull/345) merged at 580fe47f with green simulation, coverage and replay. Verified the remote main tree matched. All twelve gameplay entries above are now integrated.
+- Decisions 16 and 27. In the Easy seed 0 settlement the warehouse placement query returns false at (4,0) and true at (4,4). The isolated ProofMac warehouse-chests run now passes frames 427–436 at 390×844, 844×390 and 1280×720, including hall and warehouse lids and shared access. The rest of the unrelated historical sequence after 436 was not replayed.
+- ProofMac recovery passed at the same three sizes. Checked Builds/Hour-{width}-recovery/Roadmap and Today from the retained title screen. Contents, chapter navigation, return to title, same-build restore and foreign-build rejection passed. Technical checks here cover a packaged Mac player using simulated touch sizes and desktop input. Owner experience review, physical devices and web remain separate. Keep the change active for owner feedback.
