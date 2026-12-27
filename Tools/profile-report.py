@@ -18,12 +18,12 @@ def parse(text, platform):
     for kind, *args in rows[1:-1]:
         name = args[0]
         if kind == "scene":
-            require(scene is None and args == ["8", "4"], "unexpected settlement")
+            require(scene is None and args == ["BuildingRush", "32", "38", "12"], "unexpected settlement")
             scene = args
         elif kind == "phase":
             ms, steps, people, sites = map(int, args[1:])
             require(name not in phases and ms >= {"idle": 300000, "travel": 60000}[name]
-                    and min(steps, people, sites) > 0, "invalid phase " + name)
+                    and steps > 0 and people == 32 and sites >= 38, "invalid phase " + name)
             phases[name] = (ms, steps, people, sites)
         elif kind == "memory":
             index, managed, used, reserved = map(int, args)
@@ -53,6 +53,7 @@ def parse(text, platform):
             metrics["travel.woodland"][0] == metrics["travel.fog"][0] ==
             metrics["travel.crossing"][0] == 20,
             "expected two return trips across five boundaries")
+    require(metrics["setup"][0] == 1, "expected initial scene setup")
     require(metrics["save"][0] == 20, "expected 20 saves")
     if platform == "OSXPlayer":
         for key in ("frozen", "hud", "advance", "save"):
@@ -87,6 +88,9 @@ if __name__ == "__main__":
     try:
         results = {platform: parse(Path(path).read_text(), platform)
                    for platform, path in zip(("OSXPlayer", "WebGLPlayer"), sys.argv[1:])}
+        for name in ("idle", "travel"):
+            require(results["OSXPlayer"][0][name][2:] == results["WebGLPlayer"][0][name][2:],
+                    "settlements diverged in " + name)
     except (ValueError, KeyError, IndexError) as error:
         sys.exit(f"Invalid profile: {error}")
     for platform, result in results.items():
