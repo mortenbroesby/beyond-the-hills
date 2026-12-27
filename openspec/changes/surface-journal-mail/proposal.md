@@ -1,0 +1,16 @@
+## Why
+
+A book badge alone makes it easy to miss correspondence. Runa and Village players need to know who wrote and decide when to read, without accidentally making a promise.
+
+## What Changes
+
+Announce arrivals beside the journal, offer reading or deferral and trial the selected hybrid Settings artwork on correspondence. Keep the existing journal and archive routes.
+
+## Capabilities
+
+### New Capabilities
+- journal-mail: Optional arrival prompts and clear correspondence navigation.
+
+## Impact
+
+River Meadow HUD, journal, current-build checkpoint state and player proofs. No new stories, rewards, travel rules or migration.
