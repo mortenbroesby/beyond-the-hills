@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -9,48 +8,6 @@ namespace Hills
 
         string WindReport => town.WindPower switch { 0=>"Calm",10=>"Breeze",_=>"Strong wind" };
         string PartsStock => $"Planks {town.SparePlanks}   ·   Gears {town.Gears}   ·   Wire {town.Wire}";
-
-        sealed class WindMark : VisualElement
-        {
-            public WindMark()
-            {
-                generateVisualContent+=context=>
-                {
-                    var p=context.painter2D;
-                    p.strokeColor=Gold;
-                    p.lineWidth=4;
-                    p.BeginPath();
-                    p.MoveTo(new Vector2(22,18));
-                    p.LineTo(new Vector2(22,41));
-                    p.Stroke();
-                    p.fillColor=Cream;
-                    for(int i=0;i<3;i++)
-                    {
-                        float a=i*2*Mathf.PI/3;
-                        var v=new Vector2(Mathf.Sin(a),-Mathf.Cos(a));
-                        var hub=new Vector2(22,20);
-                        p.BeginPath();
-                        p.MoveTo(hub);
-                        p.LineTo(hub+v*20);
-                        p.LineTo(hub+v*8+new Vector2(-v.y,v.x)*6);
-                        p.ClosePath();
-                        p.Fill();
-                    }
-                };
-            }
-        }
-
-        void PoleMark(float x,float y)
-        {
-            Box(new Rect(x+20,y+3,5,39),Gold,2);
-            for(int i=0;i<2;i++)
-            {
-                float top=y+10+12*i;
-                Box(new Rect(x+4,top,36,4),Gold,2);
-                Box(new Rect(x+7,top-5,6,6),Cream,2);
-                Box(new Rect(x+31,top-5,6,6),Cream,2);
-            }
-        }
 
         void DistrictMenu(float x,float y,float width)
         {
@@ -105,8 +62,7 @@ namespace Hills
                 var hit=new Rect(x,y+80+row*86,width,81);
                 Box(hit,hit.Contains(pointer) ? Moss : Pine,11);
                 if(machine.HasValue) Picture(new Rect(x+3,hit.y+10,60,60),world.MachinePicture(machine.Value));
-                else if(icon==wind) Visual<WindMark>(new Rect(x+9,hit.y+18,44,44));
-                else if(icon==pole) PoleMark(x+9,hit.y+18);
+                else if(icon==wind || icon==pole) Picture(new Rect(x+3,hit.y+10,60,60),world.ConnectionPicture(icon==wind));
                 else Emblem(x+9,hit.y+18,44,icon);
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
