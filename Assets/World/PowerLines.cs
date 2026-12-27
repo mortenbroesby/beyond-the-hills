@@ -122,23 +122,50 @@ namespace Hills
             return true;
         }
 
-        void ShowTower(Pole p,int style)
+        Mesh PostMesh(int style)
+        {
+            if(!postModels[style]) postModels[style]=Keep(new BuildingModel().PowerPost(style==1,style==2,style==3));
+            return postModels[style];
+        }
+
+        Mesh TowerMesh(int style)
         {
             if(!towerModels[style]) towerModels[style]=Keep(new BuildingModel().WindTower(style));
+            return towerModels[style];
+        }
+
+        (MeshRenderer Stand,Transform Rotor) MakeTower(int style)
+        {
             if(!rotorModel) rotorModel=Keep(new BuildingModel().WindRotor());
-            if(VisibleTurbines==towers.Count)
-            {
-                var stand=Draw("Wind tower",towerModels[style],solidSurface);
-                var rotor=Draw("Rotor",rotorModel,solidSurface,stand.transform);
-                rotor.transform.localPosition=BuildingModel.RotorHub;
-                props.Clear();
-                props.SetFloat("_PivotHeight",BuildingModel.RotorHub.y);
-                rotor.SetPropertyBlock(props);
-                towers.Add((stand,rotor.transform));
-            }
+            var stand=Draw("Wind tower",TowerMesh(style),solidSurface);
+            var rotor=Draw("Rotor",rotorModel,solidSurface,stand.transform);
+            rotor.transform.localPosition=BuildingModel.RotorHub;
+            props.Clear();
+            props.SetFloat("_PivotHeight",BuildingModel.RotorHub.y);
+            rotor.SetPropertyBlock(props);
+            return (stand,rotor.transform);
+        }
+
+        RenderTexture windPicture,postPicture;
+
+        internal RenderTexture ConnectionPicture(bool wind)
+        {
+            var picture=wind ? windPicture : postPicture;
+            if(picture && picture.IsCreated()) return picture;
+            // RenderStudy consumes its model. Keep these out of the live grid pools.
+            var model=wind ? MakeTower(0).Stand : Draw("Power post",PostMesh(0),solidSurface);
+            picture=RenderStudy(model.transform,new Vector3(.35f,-.48f,1),PortraitPixels,picture,true);
+            if(wind) windPicture=picture;
+            else postPicture=picture;
+            return picture;
+        }
+
+        void ShowTower(Pole p,int style)
+        {
+            if(VisibleTurbines==towers.Count) towers.Add(MakeTower(style));
             var tower=towers[VisibleTurbines++].Stand;
             tower.gameObject.SetActive(true);
-            tower.GetComponent<MeshFilter>().sharedMesh=towerModels[style];
+            tower.GetComponent<MeshFilter>().sharedMesh=TowerMesh(style);
             tower.transform.position=Ground(p.X,p.Z);
         }
 
@@ -159,12 +186,12 @@ namespace Hills
             void Post(Pole p,int style)
             {
                 if(style==0 && town.District) style=3;
-                if(!postModels[style]) postModels[style]=Keep(new BuildingModel().PowerPost(style==1,style==2,style==3));
-                if(used==posts.Count) posts.Add(Draw("Power post",postModels[style],solidSurface));
+                var mesh=PostMesh(style);
+                if(used==posts.Count) posts.Add(Draw("Power post",mesh,solidSurface));
                 var post=posts[used++];
                 if(town.District && pools.Count<used) pools.Add(LanternPool(post.transform));
                 post.enabled=true;
-                post.GetComponent<MeshFilter>().sharedMesh=postModels[style];
+                post.GetComponent<MeshFilter>().sharedMesh=mesh;
                 post.transform.position=Ground(p.X,p.Z);
             }
             foreach(var p in grid.Poles) Post(p,Selected(p) ? poleAllowed ? 1 : 2 : 0);

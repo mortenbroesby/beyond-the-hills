@@ -207,6 +207,14 @@ namespace Hills
                     Shot("Machines");
                     break;
                 case 2:
+                    var windPreview=world.ConnectionPicture(true);
+                    var post=world.ConnectionPicture(false);
+                    PressPower("Machines");
+                    PressPower("Connect");
+                    if(!windPreview.IsCreated() || !post.IsCreated() || windPreview==post ||
+                        windPreview!=world.ConnectionPicture(true) || post!=world.ConnectionPicture(false) ||
+                        town.Turbines.Count!=1 || town.Poles.Count!=1)
+                        throw new Exception("Connection portraits must be distinct, cached and leave the grid alone");
                     PressPower("Machines");
                     Shot("Drives");
                     break;

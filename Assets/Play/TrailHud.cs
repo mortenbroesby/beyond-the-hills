@@ -92,14 +92,16 @@ namespace Hills
             Label(x+4,y+36,362,26,!town.SoloJourney ? (hints && !town.WelcomedNeighbour ? "Cottage icon · Village hints" : "Cottage icon · Village view") : ready
                 ? $"Logs {town.Timber}    Fish {town.PersonalFish}    Grain {town.CarriedGrain+town.CampGrain}    Meals {town.GrilledFish+town.Porridge}"
                 : "Wait for Runa to finish moving",16,true,Cream);
-            const int log=-1, axe=-2, fish=-3, cook=-4, hall=-5;
+            const int log=-1, axe=-2, fish=-3, cook=-4, hall=-5, contact=-6, toolsIcon=-7;
             bool Row(int row,string verb,string detail,int emblem,bool enabled=true)
             {
                 float top=y+(root ? 153 : 67)+row*66;
                 var hit=new Rect(x+10,top,350,60);
                 bool hot=enabled && hit.Contains(pointer);
                 Box(hit,enabled ? hot ? Moss : Pine : Ink,13);
-                if(emblem>=0) Emblem(x+20,top+9,42,emblem);
+                if(emblem==contact) Face(x+20,top+9,42,verb);
+                else if(emblem==toolsIcon) Icon(x+20,top+9,42,7);
+                else if(emblem>=0) Emblem(x+20,top+9,42,emblem);
                 else ActionIcon(x+20,top+9,42,emblem switch {
                     log=>MarkArt.Logs, fish=>MarkArt.Fish, cook=>MarkArt.Cook, hall=>MarkArt.Bell, _=>MarkArt.Axe });
                 var prior=alignment;
@@ -146,7 +148,7 @@ namespace Hills
                 }
                 else
                 {
-                    if(Row(0,"Tools","Land, fishing and village life",7)) { CloseTrail(); orders=true; return; }
+                    if(Row(0,"Tools","Land, fishing and village life",toolsIcon)) { CloseTrail(); orders=true; return; }
                 }
                 if(locate && Button(x+130,H-71,230,"Find Runa",size:16,h:50))
                 {
@@ -156,8 +158,8 @@ namespace Hills
             }
             else if(trailPage==TrailPage.Contacts)
             {
-                if(Row(0,"Signe","Trading post · Read her letter",2)) { CloseTrail(); Open(Panel.Lantern); ReadFrom(Letter.Signe,InnPage.Journal); }
-                if(Row(1,"Edda","Lantern Inn · Read her letter",2)) { CloseTrail(); Open(Panel.Lantern); ReadFrom(Letter.Edda,InnPage.Journal); }
+                if(Row(0,"Signe","Trading post · Read her letter",contact)) { CloseTrail(); Open(Panel.Lantern); ReadFrom(Letter.Signe,InnPage.Journal); }
+                if(Row(1,"Edda","Lantern Inn · Read her letter",contact)) { CloseTrail(); Open(Panel.Lantern); ReadFrom(Letter.Edda,InnPage.Journal); }
             }
             else if(trailPage==TrailPage.Gather)
             {
@@ -187,7 +189,7 @@ namespace Hills
                     if(!Save()) Notice("Could not save your cabin");
                     return;
                 }
-                if(Row(1,"Keep tent","Stay free to move camp",7)) trailPage=TrailPage.Camp;
+                if(Row(1,"Keep tent","Stay free to move camp",4)) trailPage=TrailPage.Camp;
             }
             else if(!town.HasStop)
             {

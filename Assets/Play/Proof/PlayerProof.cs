@@ -2371,7 +2371,7 @@ namespace Hills
                 "population" => (0,22),
                 "work-menu" => (0,8),
                 "lanternday" => (0,24),
-                "drawers" => (0,26),
+                "drawers" => (0,27),
                 "planning" => (0,22),
                 "research-rewards" => (0,7),
                 "dock" => (0,28),
@@ -2477,6 +2477,8 @@ namespace Hills
         {
             try
             {
+                // Let LateUpdate create and scale the UI before the first scenario screenshot.
+                if(frame==0 && dialogRoot==null) return;
                 if(frame==0 && scenario!=null) SelectScenario();
                 if(playing)
                 {
