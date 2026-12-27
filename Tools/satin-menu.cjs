@@ -1,7 +1,11 @@
 // Run from the repository root with playwright-core and Chrome installed.
-// Three transparent 2x plates. Unity supplies the labels and input targets.
+// Transparent 2x plates. Unity supplies labels and hit areas.
+// Render the same corner glyphs and panel finish as the Web opening.
+const template=require('node:fs').readFileSync('Assets/WebGLTemplates/Valley/index.html','utf8')
+const satin=template.match(/<style id="satin">[\s\S]*?<\/style>/)[0]
+const speaker=template.match(/<span class="satin speaker">[\s\S]*?<\/span>/)[0]
 const {chromium}=require('playwright-core')
-const html=`
+const html=`${satin}
 <style>
 body{margin:0}
 div{box-sizing:border-box;padding:12px}
@@ -12,7 +16,7 @@ b:before{content:"";position:absolute;inset:2px;border-radius:15px;
   background:linear-gradient(113deg,#ebba66,transparent 24%,#fff5ce80 37%,transparent 60%,#eabe70),linear-gradient(#fff5d5,#ffdb8d);
   box-shadow:inset 0 2px 2px #fffada,inset 0 -3px 4px #bc7628}
 b:after{content:"";position:absolute;inset:6px;border-radius:11px;border:1px solid #a369293e}
-svg{position:relative;fill:#97571d}
+b svg{position:relative;fill:#97571d}
 .navy{height:48px;border-radius:13px;
   background:linear-gradient(147deg,#aa8453,#ffe6ab 25%,#ac824c 51%,#e0bc81 85%,#8c612d);
   box-shadow:0 1px 0 1px #172430,0 3px 0 #081621,0 5px 6px #02102385}
@@ -20,6 +24,18 @@ svg{position:relative;fill:#97571d}
   background:radial-gradient(ellipse at 48% -15%,#4a667b,transparent 77%),linear-gradient(#2c4254,#14283b);
   box-shadow:inset 0 1px 1px #ffffff42,inset 0 -3px 4px #07172680}
 .navy:after{display:none}
+.row{display:flex}
+.row div{width:176px}
+.row b{width:152px;height:48px;border-radius:13px}
+.row b:before{border-radius:11px}
+.row b:after{display:none}
+.check{position:absolute;left:17px;top:17px;width:13px;height:7px;transform:rotate(-45deg);
+ border:solid #644322;border-width:0 0 3px 3px}
+.path{width:328px;height:80px}
+.path i{position:absolute;right:17px;top:35px;width:9px;height:9px;transform:rotate(45deg);
+ border:solid #ffdf9a;border-width:2px 2px 0 0}
+.icons{display:flex;gap:32px;padding:16px}
+aside{height:456px}
 </style>
 <div><b><svg viewBox="0 0 216 68">
 <g id="star" transform="translate(0 34)">
@@ -27,12 +43,16 @@ svg{position:relative;fill:#97571d}
 </g><use href="#star" transform="translate(216 0) scale(-1 1)"/>
 </svg></b></div>
 <div><b></b></div>
-<div><b class="navy"></b></div>`
+<div><b class="navy"></b></div>
+<div class="icons"><span>${speaker}</span><span class="playing">${speaker}</span></div>
+<section class="row"><div><b class="navy"></b></div><div><b><i class="check"></i></b></div></section>
+<div><b class="navy path"><i></i></b></div>
+<aside class="satin"></aside>`
 
 async function render(){
   const browser=await chromium.launch({channel:'chrome'})
   try{
-    const page=await browser.newPage({viewport:{width:240,height:256},deviceScaleFactor:2})
+    const page=await browser.newPage({viewport:{width:352,height:956},deviceScaleFactor:2})
     await page.setContent(html)
     await page.screenshot({path:'Assets/Resources/SatinMenu.png',omitBackground:true})
   }finally{await browser.close()}

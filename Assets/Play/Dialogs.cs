@@ -12,18 +12,28 @@ namespace Hills
 
         Texture2D satinMenu;
 
-        bool LandingButton(Rect hit,string text,bool primary)
+        // Logical source rectangles in Tools/satin-menu.cjs include the plate shadows.
+        void Satin(Rect bounds,Rect source,bool pressed=false)
         {
-            // Each unlettered plate includes twelve points of bleed for its shadow.
             if(!satinMenu) satinMenu=Resources.Load<Texture2D>("SatinMenu");
-            bool hot=hit.Contains(pointer);
-            bool pressed=hot && Input.GetMouseButton(0);
+            float density=satinMenu.width/352f;
+            Sprite(bounds,satinMenu,new Rect(source.position*density,source.size*density),
+                pressed ? new Color(.86f,.86f,.86f) : Color.white);
+        }
+
+        float SatinPlate(Rect hit,float u,float v)
+        {
+            bool pressed=hit.Contains(pointer) && Input.GetMouseButton(0);
             float top=hit.y+(pressed ? 2 : 0);
             var plate=new Rect(hit.x-12,top-12,hit.width+24,hit.height+24);
-            float row=primary ? (trial==Trial.None ? 0 : 92) : 184;
-            float density=satinMenu.width/240f;
-            Sprite(plate,satinMenu,new Rect(0,row*density,satinMenu.width,plate.height*density),
-                pressed ? new Color(.86f,.86f,.86f) : Color.white);
+            Satin(plate,new Rect(u,v,plate.width,plate.height),pressed);
+            return top;
+        }
+
+        bool LandingButton(Rect hit,string text,bool primary)
+        {
+            bool hot=hit.Contains(pointer);
+            float top=SatinPlate(hit,0,primary ? (trial==Trial.None ? 0 : 92) : 184);
             int size=primary ? 29 : 19;
             Label(hit.x,top+(primary ? 1 : 2),hit.width,hit.height,text,size,true,
                 primary ? new Color(1,.96f,.78f,.7f) : new Color(0,.04f,.08f,.75f));
@@ -32,14 +42,33 @@ namespace Hills
             return ActionAt(hit,text);
         }
 
+        void TitleSpeaker()
+        {
+            bool audible=music;
+            float unit=1;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Match the loader in CSS pixels even when WebGL caps render resolution.
+            unit=Screen.width/(scale*Max(1,ValleyCanvasWidth()));
+            audible&=!needsMusicGesture;
+#endif
+            var hit=new Rect(W-54*unit,10*unit,44*unit,44*unit);
+            bool pressed=hit.Contains(pointer) && Input.GetMouseButton(0);
+            Satin(new Rect(hit.x-12*unit,hit.y-(pressed?10:12)*unit,68*unit,68*unit),
+                new Rect(audible ? 68 : 0,256,68,68),pressed);
+            if(!ActionAt(hit,audible ? "Mute music" : "Enable music")) return;
+            // Unlocking an enabled but suspended context must not turn music off.
+            if(audible || !music) TogglePreference(MusicKey,ref music);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            needsMusicGesture=false;
+#endif
+        }
+
         void Landing()
         {
             // Leave the lit windows in the middle of the painting clear.
             float centre=narrow ? W/2 : Max(166,W*.19f);
             float y=narrow ? H-258 : H*.38f+80;
-#if UNITY_WEBGL && !UNITY_EDITOR
-            y=Min(y,H-276);
-#endif
+            TitleSpeaker();
             bool Entry(float dy,string text,bool primary=false) =>
                 LandingButton(new Rect(centre-108,y+dy-(primary?20:0),216,primary?68:48),text,primary);
             string start=trial switch {
@@ -65,15 +94,7 @@ namespace Hills
             }
             if(Entry(120,"Settings")) Settings();
 #if UNITY_WEBGL
-#if !UNITY_EDITOR
-            if(Entry(174,!music || needsMusicGesture ? "Enable music" : "Mute music"))
-            {
-                // A gesture can unlock the audio context before Unity handles the click.
-                if(!needsMusicGesture || !music) TogglePreference(MusicKey,ref music);
-                needsMusicGesture=false;
-            }
-#endif
-            float top=y+224;
+            float top=y+174;
             string caption=(trial!=Trial.None ? "Resets on exit" : "Saved in this browser")+"   ·   "+VersionLabel;
 #else
             if(Entry(174,"Quit")) ConfirmFrom(Panel.Quit);

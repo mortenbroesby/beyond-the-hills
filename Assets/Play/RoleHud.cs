@@ -65,22 +65,56 @@ namespace Hills
 
         void JourneySetup()
         {
-            float width=narrow ? 350 : 440;
-            float x=(W-width)/2,y=(H-370)/2,half=(width-32)/2;
-            PanelSurface(new Rect(x,y,width,370));
-            Label(x,y+7,width,40,ValleyName(Valley.Meadow),25,true,Gold);
-            if(Button(x+12,y+54,half,"Easy",difficulty==Difficulty.Easy,size:17)) difficulty=Difficulty.Easy;
-            if(Button(x+20+half,y+54,half,"Normal",difficulty==Difficulty.Normal,size:17)) difficulty=Difficulty.Normal;
-            Label(x+6,y+100,width-12,44,difficulty==Difficulty.Easy
-                ? "Winter crops grow at 75% speed."
-                : "Winter crops grow at half speed.",16,true,Cream);
-            if(Button(x+12,y+146,width-24,"Start with a village",true,h:50))
+            // Keep the bridge and traveller visible beside the panel on wide screens.
+            float x=narrow ? (W-352)/2 : Max(20,W*.21f-176), y=(H-456)/2;
+            var frame=new Rect(x,y,352,456);
+            Box(new Rect(x-1,y+3,354,456),Ink,18);
+            Satin(frame,new Rect(0,500,352,456));
+            Label(x,y+9,352,44,ValleyName(Valley.Meadow),29,true,Cream);
+            void Heading(float top,string title,float gap)
+            {
+                Rule(x+22,top+14,154-gap);
+                Rule(x+176+gap,top+14,154-gap);
+                Label(x,top,352,28,title,16,true,Gold);
+            }
+            Heading(y+52,"Difficulty",49);
+            void Mode(float left,Difficulty value,string text)
+            {
+                var hit=new Rect(left,y+88,152,48);
+                bool selected=difficulty==value;
+                float top=SatinPlate(hit,selected?176:0,324);
+                Label(left,top,152,48,text,19,true,selected ? new Color32(62,45,23,255) : Cream);
+                if(ActionAt(hit,text)) difficulty=value;
+            }
+            Mode(x+18,Difficulty.Easy,"Easy");
+            Mode(x+182,Difficulty.Normal,"Normal");
+            Label(x,y+139,352,26,difficulty==Difficulty.Easy ?
+                "Winter crops grow at 75% speed." : "Winter crops grow at 50% speed.",15,false,Cream);
+            Heading(y+161,"Choose your start",78);
+            bool PathButton(float top,bool village,string title,string description)
+            {
+                var hit=new Rect(x+12,top,328,80);
+                top=SatinPlate(hit,0,396);
+                if(village) ActionIcon(x+23,top+11,58,MarkArt.Home);
+                else Face(x+25,top+13,54,"Runa");
+                var prior=alignment;
+                alignment=TextAnchor.MiddleLeft;
+                Label(x+90,top+5,226,30,title,21,true,hit.Contains(pointer) ? Gold : Cream);
+                Label(x+90,top+34,226,40,description,15,false,Cream);
+                alignment=prior;
+                return ActionAt(hit,title);
+            }
+            if(PathButton(y+194,true,"Start with a village","Lead six villagers with two\ncottages and a village hall."))
+            {
                 StartMeadow(true);
-            Label(x+6,y+196,width-12,32,"Six villagers, two cottages and a hall",16,true,Cream);
-            if(Button(x+12,y+233,width-24,"Start as Runa",h:50))
+                return;
+            }
+            if(PathButton(y+286,false,"Start as Runa","Explore alone. Build a hall\nwhen you’re ready."))
+            {
                 StartMeadow(false);
-            Label(x+6,y+283,width-12,32,"Explore alone · Place your own hall later",16,true,Cream);
-            if(Button(x+12,y+316,width-24,"Back",size:16)) Back();
+                return;
+            }
+            if(LandingButton(new Rect(x+68,y+391,216,48),"Back",false)) Back();
         }
 
         // Other maps and legacy setups are fixtures for the Mac player proofs.

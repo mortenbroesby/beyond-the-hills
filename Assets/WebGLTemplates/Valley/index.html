@@ -39,15 +39,14 @@ output{--sky:url("Build/DuskWide.jpg");overflow:hidden;display:flex;align-items:
 #retry{margin:12px auto 4px;min-height:44px;padding:0 28px;border:1px solid #ffe4a8;border-radius:24px;background:#ffdc94;color:#0a1c2c;font:bold 16px system-ui;cursor:pointer}
 #retry:not([hidden]){display:block}
 output.done{opacity:0;pointer-events:none}
-section{position:relative;padding:clamp(8px,2vh,18px) 20px 0;border-radius:20px;border:1px solid #d5ad6a;
- width:min(100%,364px);max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;
- background:linear-gradient(#20374aef,#071929f5 75%);box-shadow:inset 0 1px 2px #fff0c04d,0 6px 24px #020f2180}
+section{position:relative;padding:clamp(12px,2vh,18px) 20px 12px;
+ width:min(100%,364px);max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}
 small,.version{font-family:system-ui,sans-serif;color:#ffdea1}
 strong{font-size:min(7.4vw,4.4vh,36px);letter-spacing:.015em}
 small{font-size:14px;letter-spacing:.06em;color:#ffe4a8}
-.version{display:block;margin-top:3px;font-size:13px;letter-spacing:.06em;color:#e5d6ba}
-.track{height:6px;margin:14px auto 8px;overflow:hidden;background:#39576d;border-radius:6px}
-#fill{height:100%;background:linear-gradient(#fff6c1,#efab39);box-shadow:0 0 9px #ffa539;transform-origin:left;transform:scaleX(0);transition:transform .3s}
+.version{display:block;margin-top:6px;font-size:13px;letter-spacing:.06em;color:#e5d6ba}
+.track{height:6px;margin:14px auto 8px;overflow:hidden;background:#071726;border-radius:6px}
+#fill{height:100%;background:linear-gradient(#fff5d5,#eaba66);box-shadow:0 0 9px #ffa539;transform-origin:left;transform:scaleX(0);transition:transform .3s}
 @media(max-height:500px){output{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}.track{margin:6px auto 3px}strong{font-size:20px}}
 /* A handful of lights above the lantern. Keep progress tied to real loading. */
 .glow{position:absolute;left:42%;top:58%;width:4px;height:4px;border-radius:50%;background:#fffad5;box-shadow:0 0 4px 1px #ffd376,0 0 11px 3px #efa72f99;opacity:0;animation:drift 5s ease-in-out infinite;pointer-events:none}
@@ -66,19 +65,40 @@ output{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area
 }
 @media(orientation:landscape) and (max-height:560px){
  output{justify-content:flex-start}
- section{width:min(40vw,300px);padding:8px 12px 0}
+ section{width:min(40vw,300px);padding:10px 12px}
  small{font-size:13px}
 }
-footer{display:flex;align-items:center;justify-content:center;gap:14px}
-#music{background:transparent;color:#ffe4a8;cursor:pointer;font:500 14px system-ui;min-height:44px;padding:0 7px;border:0;text-decoration:underline;text-underline-offset:3px}
-#music:focus-visible{outline:2px solid ivory}
+#music{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);
+ cursor:pointer;width:44px;height:44px;padding:4px;background:none;border:0;border-radius:50%;touch-action:manipulation}
+#music:active{transform:translateY(2px)}
+#music:focus-visible,#retry:focus-visible{outline:2px solid ivory;outline-offset:1px}
+</style>
+<style id="satin">
+.satin{box-sizing:border-box;border:1.5px solid transparent;border-radius:18px;
+ background:radial-gradient(ellipse at 48% -15%,#4a667b,transparent 77%) padding-box,
+ linear-gradient(#2c4254,#14283b) padding-box,linear-gradient(147deg,#aa8453,#ffe6ab 25%,#ac824c 51%,#e0bc81 85%,#8c612d) border-box;
+ box-shadow:inset 0 1px 1px #ffffff42,inset 0 -3px 4px #07172680,0 1px 0 1px #172430,0 3px 0 #081621,0 5px 6px #02102385}
+.speaker{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+.speaker svg{width:21px;height:21px;fill:#fff1cc}
+.speaker .waves,.playing .slash{display:none}
+.playing .waves{display:block}
 </style>
 <main>
 <canvas id="unity-canvas" tabindex="0" aria-label="Beyond the Hills"></canvas>
 <div id="safe" aria-hidden="true"></div>
-<output aria-live="off"><i class="glow"></i><i class="glow"></i><i class="glow"></i><i class="aurora"></i><i class="stars"></i><section>
+<output aria-live="off"><i class="glow"></i><i class="glow"></i><i class="glow"></i><i class="aurora"></i><i class="stars"></i>
+<button type="button" id="music" aria-label="Enable music" title="Enable music">
+<span class="satin speaker"><svg viewBox="0 0 24 24" aria-hidden="true">
+ <path d="M2 9h4l5-4v14l-5-4H2Z"/>
+ <g fill="none" stroke="#ffe0a2" stroke-width="2" stroke-linecap="round">
+  <path class="waves" d="M15 8q4 4 0 8M18 5q7 7 0 14"/>
+  <path class="slash" d="M15 15l6-6"/>
+ </g>
+</svg></span>
+</button>
+<section class="satin">
 <strong>Beyond the Hills</strong>
-<div class="track"><div id="fill"></div></div><small>Opening the valley…</small><button type="button" id="retry" hidden>Try again</button><footer><button type="button" id="music">Enable music</button><span class="version">v{{{ PRODUCT_VERSION }}}</span></footer></section></output>
+<div class="track"><div id="fill"></div></div><small>Opening the valley…</small><button type="button" id="retry" hidden>Try again</button><span class="version">v{{{ PRODUCT_VERSION }}}</span></section></output>
 <audio id="title-music" preload="none" loop src="Build/FjordLights.ogg"></audio>
 </main>
 <script>
@@ -97,7 +117,9 @@ function rememberMusic(on){
  try{ localStorage.setItem(preference,on?"1":"0"); }catch{}
 }
 function musicLabel(){
- musicButton.textContent=titleMusic.paused?"Enable music":"Mute music";
+ musicButton.title=titleMusic.paused?"Enable music":"Mute music";
+ musicButton.setAttribute("aria-label",musicButton.title);
+ musicButton.classList.toggle("playing",!titleMusic.paused);
 }
 function listen(){
  if(!handedOff && wantsMusic && titleMusic.paused && !titleMusic.error)

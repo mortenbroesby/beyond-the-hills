@@ -62,9 +62,16 @@ async function exercise(browser) {
     if(name==='village'){
       assert(await page.locator('audio').evaluate(a=>!a.paused))
       await tap(195,610) // Play
-      await tap(110,313) // Easy
+      await shot('normal')
+      await tap(110,305) // Easy
       await shot('choices')
-      await tap(195,408) // Start with a village
+      for(const [width,height] of [[844,390],[1280,720],[390,844]]){
+        await page.setViewportSize({width,height})
+        await page.waitForTimeout(900)
+        await shot('journey-'+width)
+      }
+      assert(!sheets.includes('Grass'),'Choosing difficulty should stay in setup')
+      await tap(195,420) // Start with a village
       await page.waitForFunction(()=>document.querySelector('audio').paused)
       await shot(name)
       assert(sheets.includes('Grass'))
@@ -89,8 +96,7 @@ async function exercise(browser) {
   await page.waitForTimeout(1200)
   await shot('setup-after-cancel')
   assert(!sheets.includes('Grass'),'Cancelled opening leaked into ordinary setup')
-  await page.keyboard.press('Escape',{delay:200})
-  await page.waitForTimeout(800)
+  await tap(195,609) // Back
   await page.touchscreen.tap(195,610)
   await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/Build/Art/Grass-')))
   await page.waitForTimeout(1200)
@@ -98,7 +104,7 @@ async function exercise(browser) {
   await visit('confirm-replacement')
   await tap(270,500) // Confirm replacement
   const applied=page.waitForEvent('console',{predicate:m=>m.text().includes('Resident detail ready'),timeout:30000})
-  await Promise.all([applied,page.touchscreen.tap(195,495)]) // Start as Runa
+  await Promise.all([applied,page.touchscreen.tap(195,511)]) // Start as Runa
   await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/Build/Art/Grass-')),null,{timeout:15000})
   await page.waitForTimeout(1200)
   await shot('replaced')
