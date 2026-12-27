@@ -19,3 +19,16 @@ The sawmill SHALL stay on the map with no enterable room.
 #### Scenario: Watch the loading area
 - **WHEN** Runa selects the sawmill on a wide map
 - **THEN** the controls sit to one side and the mill stays visible
+
+### Requirement: Outdoor workplaces
+The quarry, hauling post, forester’s lodge, fishery and woodcutter SHALL operate outdoors.
+
+#### Scenario: Approach outdoor work
+- **WHEN** a resident walks to or selects any of the five workplaces
+- **THEN** no room, furniture or Enter prompt is available there and workplace controls remain accessible
+- **AND** other nearby doors still work and the quarry still supports deliberate mine trips with the pickaxe
+
+#### Scenario: Outdoor rack
+- **WHEN** Runa explicitly stacks or takes a log at the woodcutter
+- **THEN** the pack and rack reflect one transfer, reservations remain protected and same-build recovery preserves stock and public storage
+- **AND** walking alone, missing goods, a full pack or an unavailable rack cannot cause a transfer

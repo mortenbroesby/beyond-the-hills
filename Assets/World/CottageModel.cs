@@ -19,22 +19,18 @@ namespace Hills
                 Kind.Tavern => (Dye(0xa56643),Dye(0x6e2930),Dye(0x973b3c)),
                 Kind.School => (Heart,Dye(0x265453),Dye(0x386281)),
                 Kind.Farm => (Dye(0xc59655),Red,Dye(0x707839)),
-                Kind.Forester or Kind.Forager => (Dye(0xb78a58),Spruce,Dye(0x7f943e)),
-                Kind.Fishery => (Dye(0xb0a081),Dye(0x356378),Dye(0x377889)),
+                Kind.Forager => (Dye(0xb78a58),Spruce,Dye(0x7f943e)),
                 Kind.Windmill => (Heart,Slate,Dye(0xa37741)),
-                Kind.Quarry => (Dye(0x938a7b),Slate,Ochre),
                 Kind.Kiln => (Dye(0x99624d),Bark,Red),
                 Kind.Blacksmith => (Dye(0x777878),Iron,Dye(0xb5522e)),
-                Kind.Warehouse or Kind.HaulingPost => (Dye(0xb38456),Dye(0x3e5e65),Ochre),
+                Kind.Warehouse => (Dye(0xb38456),Dye(0x3e5e65),Ochre),
                 Kind.Carpenter => (Heart,Ochre,Red),
-                Kind.Sawmill => (Dye(0xb07950),Bark,Dye(0x3d7680)),
                 _ => (Dye(0xb67d48),Bark,Red)
             };
         }
 
-        static bool Masonry(Kind kind) => kind is Kind.Quarry or Kind.Blacksmith or Kind.Kiln;
-        static bool Workshop(Kind kind) => kind is Kind.Quarry or Kind.Windmill or Kind.Woodcutter or
-            Kind.Sawmill or Kind.Kiln or Kind.Blacksmith or Kind.Carpenter or Kind.HaulingPost or Kind.Forester;
+        static bool Masonry(Kind kind) => kind is Kind.Blacksmith or Kind.Kiln;
+        static bool Workshop(Kind kind) => kind is Kind.Windmill or Kind.Kiln or Kind.Blacksmith or Kind.Carpenter;
 
         internal Mesh RoomStation(RoomVisit room)
         {
@@ -42,15 +38,7 @@ namespace Hills
             // A contrasting plinth marks the exact reserved rectangle from any bearing.
             Block(0,.01f,0,1.49f,.026f,.99f,Masonry(kind)?Iron:Tar);
             Block(0,.027f,0,1.43f,.018f,.93f,Masonry(kind)?Slate:RoomColours(room).trim);
-            if(kind==Kind.Woodcutter)
-            {
-                Block(-.52f,.075f,0,.39f,.08f,.89f,Heart);
-                for(int end=-1;end<=1;end+=2)
-                {
-                    Block(-.52f,.265f,end*.45f,.34f,.46f,.042f,Bark);
-                }
-            }
-            else if(kind is Kind.Bakery or Kind.Windmill or Kind.Sawmill)
+            if(kind is Kind.Bakery or Kind.Windmill)
             {
                 // Raised receiving board behind the lower collection shelf.
                 for(int end=-1;end<=1;end+=2)

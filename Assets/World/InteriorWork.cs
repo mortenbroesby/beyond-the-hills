@@ -85,13 +85,13 @@ namespace Hills
             SetModel(drive,new BuildingModel().MovingPart(kind));
             // Leave standing space within the existing six reserved cells.
             bool bench=kind is Kind.Bakery or Kind.Kiln or Kind.Blacksmith or
-                Kind.Windmill or Kind.Quarry or Kind.Carpenter or Kind.School;
+                Kind.Windmill or Kind.Carpenter or Kind.School;
             apparatus.localScale=Vector3.one*(bench ? .77f : kind==Kind.Tavern ? .63f : 1);
             apparatus.localPosition=bench ? Vector3.left*.17f : Vector3.zero;
-            if(kind is Kind.Bakery or Kind.Windmill or Kind.Woodcutter)
+            if(kind is Kind.Bakery or Kind.Windmill)
             {
-                apparatus.localPosition=Vector3.right*(kind==Kind.Woodcutter ? .18f : .04f);
-                apparatus.localScale=new Vector3(kind==Kind.Woodcutter ? .81f : .58f,.78f,.82f);
+                apparatus.localPosition=Vector3.right*.04f;
+                apparatus.localScale=new Vector3(.58f,.78f,.82f);
             }
             if(!flame)
                 flame=DrawFire(roomWalls[1]).transform;

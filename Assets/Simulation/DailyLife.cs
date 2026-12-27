@@ -137,7 +137,7 @@ namespace Hills
         }
 
         public bool HasRack => !Merchant && Ruin==null && House.Kind is
-            Kind.Woodcutter or Kind.Farm or Kind.Windmill or Kind.Bakery;
+            Kind.Farm or Kind.Windmill or Kind.Bakery;
 
         bool BesideRack(int cell) => WorkArea(cell-1) || WorkArea(cell+1) ||
             WorkArea(cell-Width) || WorkArea(cell+Width);
@@ -182,8 +182,8 @@ namespace Hills
                     if(!slot.Valid() || (kind==Furnishing.Store && slot.Fresh!=0)) return false;
             }
             if(Array.TrueForAll(house.Floor,f=>f==Furnishing.None)) return true;
-            // The mill has a fixed public store on its loading deck, no editable room.
-            if(house.Kind==Kind.Sawmill)
+            // Timber yards keep their public storage without editable furniture.
+            if(house.Kind is Kind.Sawmill or Kind.Woodcutter)
                 return house.Complete && house.Chests.Count==1 && house.Floor[house.SecondStore]==Furnishing.Store &&
                     Array.FindAll(house.Floor,f=>f!=Furnishing.None).Length==1;
             var room=new RoomVisit(house);
@@ -279,7 +279,7 @@ namespace Hills
                 if(w.Timer<=0) continue;
                 if(w.Task switch
                 {
-                    Work.Processing => site.Kind is Kind.Bakery or Kind.Windmill or Kind.Quarry or Kind.Sawmill,
+                    Work.Processing => site.Kind is Kind.Bakery or Kind.Windmill or Kind.Sawmill,
                     Work.Fire => site.Kind is Kind.Blacksmith or Kind.Kiln,
                     Work.Joinery => site.Kind==Kind.Carpenter,
                     Work.Gather => site.Kind==Kind.Tavern,

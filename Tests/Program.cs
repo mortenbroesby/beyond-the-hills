@@ -1167,10 +1167,10 @@ Console.WriteLine("Passed gather, harvest, recurring fishing, hold and restore."
         var testVillage=new Town();
         Check(testVillage.Place(kind,-7,0),"Furnishing fixture");
         Until(testVillage,()=>testVillage.Sites[1].Complete);
-        if(kind==Kind.Sawmill)
+        if(kind is Kind.Woodcutter or Kind.Sawmill)
         {
             var mill=JsonSerializer.Deserialize<Town>(Save(testVillage),options).Sites[1];
-            Check(!mill.Enterable && mill.HasStore && RoomVisit.Valid(mill) && mill.Chests.Count==1,"Outdoor mill retains public storage");
+            Check(!mill.Enterable && mill.HasStore && RoomVisit.Valid(mill) && mill.Chests.Count==1,"Outdoor timber site retains public storage");
             continue;
         }
         var room=new RoomVisit(testVillage.Sites[1]);
@@ -1265,11 +1265,11 @@ foreach(var type in Enum.GetValues<Kind>())
     for(int facing=0;facing<4;facing++)
     {
         building.Facing=facing;
-        if(type==Kind.Sawmill)
+        if(building.Outdoor)
         {
             doorVisitor.X=building.GateX;
             doorVisitor.Z=building.GateZ;
-            Check(rooms.AtGate(building) && !rooms.AtDoor(building) && rooms.NearbyBuilding()!=building,"Mill loading area "+facing);
+            Check(rooms.AtGate(building) && !rooms.AtDoor(building) && rooms.NearbyBuilding()!=building,"Outdoor access "+type+" "+facing);
             continue;
         }
         if(type==Kind.Longhouse)
@@ -1290,7 +1290,7 @@ foreach(var type in Enum.GetValues<Kind>())
         Check(!rooms.AtDoor(building),"Outside radius "+type);
     }
     rooms.Sites.Remove(building);
-    if(type==Kind.Sawmill) { Check(!room.Place(2,Furnishing.Chest),"No furniture at mill"); continue; }
+    if(building.Outdoor) { Check(!room.Place(2,Furnishing.Chest),"No furniture outdoors"); continue; }
     Check(room.Place(2,Furnishing.Chest) && !room.Place(3,Furnishing.Chest) &&
         room.Place(0,Furnishing.Bed)==(Site.CapacityOf(type)>0),"Room access and furniture by building type");
 }
@@ -1319,7 +1319,7 @@ foreach(var type in Enum.GetValues<Kind>())
     {
         var siteRoom=new Site { Kind=kind,Complete=true };
         siteRoom.Furnish();
-        if(kind==Kind.Sawmill) continue;
+        if(siteRoom.Outdoor) continue;
         var inside=new RoomVisit(siteRoom);
         sizes[kind]=inside.Cells;
         Check(inside.Feet==inside.Door && inside.Open(inside.Door) && RoomVisit.Valid(siteRoom),"Accessible start "+kind);

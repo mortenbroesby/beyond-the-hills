@@ -27,25 +27,6 @@ namespace Hills
 
             switch(kind)
             {
-                case Kind.Quarry:
-                    // Empty, riveted mine tub cradled between short rails.
-                    for(int side=-1;side<=1;side+=2)
-                    {
-                        Block(0,.04f,side*.37f,1.478f,.08f,.116f,Iron);
-                        Block(0,.581f,side*.312f,1.127f,.424f,.073f,Slate);
-                        Block(0,.81f,side*.32f,1.241f,.073f,.106f,steel);
-                        Block(side*.56f,.59f,0,.071f,.44f,.614f,Slate);
-                        Block(side*.56f,.81f,0,.116f,.073f,.57f,steel);
-                        for(int end=-1;end<=1;end+=2)
-                        {
-                            float x=end*.363f;
-                            Log(new Vector3(x,.247f,side*.305f),new Vector3(x,.247f,side*.438f),.17f,Iron,Iron);
-                            Log(new Vector3(x,.247f,side*.428f),new Vector3(x,.247f,side*.474f),.075f,Stone,brass);
-                            Block(end*.457f,.602f,side*.352f,.073f,.403f,.047f,Ochre);
-                        }
-                    }
-                    Block(0,.371f,0,1.215f,.106f,.688f,Tar);
-                    break;
                 case Kind.Windmill:
                     // Banded millstone casing with a hoisted wooden hopper.
                     Drum(0,0,0,.486f,.443f,Pine,Heart);
@@ -59,19 +40,6 @@ namespace Hills
                         Board(new Vector3(.233f*i,.893f,0),new Vector3(.06f,.326f,.477f),Pine,Quaternion.Euler(0,0,-28*i));
                         Board(new Vector3(0,.892f,.223f*i),new Vector3(.501f,.327f,.067f),Heart,Quaternion.Euler(26*i,0,0));
                     }
-                    break;
-                case Kind.Woodcutter:
-                    Drum(-.123f,0,0,.462f,.43f,Bark,Heart);
-                    Drum(-.123f,0,.462f,.473f,.364f,Ochre,Ochre);
-                    Drum(-.123f,0,.473f,.482f,.265f,Heart,Heart);
-                    for(int i=0;i<8;i++)
-                    {
-                        var dir=Quaternion.Euler(0,45*i,0)*Vector3.right;
-                        Beam(new Vector3(-.123f,.045f,0)+dir*.454f,new Vector3(-.123f,.409f,0)+dir*.397f,.076f,Weather(Bark));
-                    }
-                    Beam(new Vector3(-.379f,.632f,-.076f),new Vector3(.645f,1.028f,.124f),.1f,Red);
-                    Block(-.236f,.589f,-.056f,.204f,.243f,.297f,Iron);
-                    Block(-.236f,.494f,-.056f,.097f,.064f,.381f,steel);
                     break;
                 case Kind.Kiln:
                     // Concertina bellows with a brass nozzle and pump handle.
@@ -105,39 +73,6 @@ namespace Hills
                     Beam(new Vector3(-.659f,.463f,-.17f),new Vector3(-.659f,.909f,.17f),.068f,Heart);
                     Block(.282f,.622f,-.176f,.65f,.036f,.109f,brass);
                     Block(.511f,.625f,.029f,.083f,.039f,.507f,brass);
-                    break;
-                case Kind.HaulingPost:
-                    // Teamsters' balance for weighing freight.
-                    Block(0,.084f,0,1.315f,.168f,.577f,Spruce);
-                    Drum(0,0,.168f,.313f,.191f,Bark,Gold);
-                    Block(0,.611f,0,.103f,.78f,.11f,Iron);
-                    Block(0,.924f,0,1.158f,.085f,.096f,brass);
-                    Drum(0,0,.955f,1.074f,.086f,Gold,Gold);
-                    for(int i=-1;i<=1;i+=2)
-                    {
-                        float x=i*.49f;
-                        Drum(x,0,.359f,.417f,.231f,Ochre,Gold);
-                        for(int j=0;j<3;j++)
-                            Beam(new Vector3(x,.94f,0),new Vector3(x,.41f,0)+
-                                Quaternion.Euler(0,120*j,0)*Vector3.forward*.202f,.03f,Iron);
-                    }
-                    break;
-                case Kind.Forester:
-                    // Slatted propagating bed with six rooted seedlings.
-                    Block(0,.192f,0,1.29f,.372f,.761f,Bark);
-                    for(int i=-1;i<=1;i+=2)
-                    {
-                        Block(0,.372f,i*.391f,1.364f,.176f,.086f,Spruce);
-                        Block(i*.643f,.372f,0,.082f,.176f,.726f,Spruce);
-                        for(int j=-1;j<=1;j++)
-                        {
-                            float x=j*.396f,z=.182f*i,h=.71f+.23f*Roll();
-                            Drum(x,z,.38f,h,.034f,Bark,Bark);
-                            for(int side=-1;side<=1;side+=2)
-                                Board(new Vector3(x+.076f*side,h-.061f,z),new Vector3(.201f,.063f,.127f),
-                                    Weather(Dye(0x76a04c)),Quaternion.Euler(0,j*22,side*33));
-                        }
-                    }
                     break;
             }
         }
@@ -203,29 +138,6 @@ namespace Hills
 
             switch(kind)
             {
-                case Kind.Quarry:
-                    // Mason's dressing yard with crossed picks or hanging plumb bob.
-                    for(int j=0;j<3;j++)
-                    for(int i=-1;i<=1;i++)
-                        Block(i*.745f+(j==1 ? .115f : 0),.145f+.298f*j,-.306f,.728f,.278f,.379f,
-                            Weather(j==1 ? Stone : Dye(0xb8ac93)));
-                    if(feature)
-                    {
-                        for(int i=-1;i<=1;i+=2)
-                        {
-                            Slat(0,1.364f,-.27f+i*.067f,.107f,1.58f,-i*53,Heart);
-                            Slat(i*.568f,1.79f,-.357f,.71f,.117f,37*i,Slate);
-                            Slat(i*.801f,1.906f,-.36f,.234f,.081f,19*i,steel);
-                        }
-                    }
-                    else
-                    {
-                        Block(0,1.84f,-.22f,2.13f,.106f,.18f,Heart);
-                        for(int i=-1;i<=1;i+=2) Slat(i*.455f,1.417f,-.23f,1.22f,.093f,i*42,Pine);
-                        Block(0,1.53f,-.355f,.03f,.63f,.04f,Trim);
-                        Slat(0,1.19f,-.37f,.223f,.223f,45,Gold);
-                    }
-                    break;
                 case Kind.Windmill:
                     Block(0,1.01f,-.143f,2.5f,.195f,.12f,Bark);
                     if(feature)
@@ -244,20 +156,6 @@ namespace Hills
                         }
                         Block(0,.22f,-.329f,2.44f,.16f,.339f,Bark);
                     }
-                    break;
-                case Kind.Woodcutter:
-                    if(feature)
-                    {
-                        Disc(0,1.14f,-.218f,.798f,Spruce);
-                        for(int i=-1;i<=1;i+=2)
-                        {
-                            Slat(0,.994f,-.308f+i*.055f,.102f,2.15f,-i*39,Heart);
-                            Slat(i*.786f,1.665f,-.383f,.552f,.304f,-i*39,Iron);
-                            Slat(i*.991f,1.499f,-.4f,.116f,.406f,-i*39,steel);
-                        }
-                        Disc(0,.994f,-.48f,.108f,Gold);
-                    }
-                    else Crosscut();
                     break;
                 case Kind.Kiln:
                     if(feature) Hearth(true);
@@ -300,47 +198,6 @@ namespace Hills
                         Disc(.369f,1.05f,-.414f,.099f,Heart);
                     }
                     else Crosscut();
-                    break;
-                case Kind.HaulingPost:
-                    if(feature)
-                    {
-                        Block(0,.95f,-.146f,2.54f,.146f,.128f,Red);
-                        Wheel(0,1.022f,.892f,false);
-                    }
-                    else
-                    {
-                        // Rope coils on pegs above a pair of cart shafts.
-                        for(int i=-1;i<=1;i+=2)
-                        {
-                            for(int j=0;j<3;j++)
-                            {
-                                Vector3 Point(int k)=>new Vector3(i*.59f+(.436f-.076f*j)*Sin(PI*k/6),
-                                    1.357f+(.545f-.076f*j)*Cos(PI*k/6),-.226f);
-                                for(int k=0;k<12;k++) Beam(Point(k),Point(k+1),.074f,Weather(Heart));
-                            }
-                            Block(i*.59f,1.835f,-.304f,.141f,.289f,.234f,Iron);
-                            Block(0,.431f+i*.109f,-.275f,2.38f,.131f,.176f,Pine);
-                        }
-                    }
-                    break;
-                case Kind.Forester:
-                    Bench(Bark);
-                    for(int i=-1;i<=1;i++)
-                    {
-                        float x=i*.753f;
-                        Block(x,.866f,-.296f,.362f,.275f,.28f,brick);
-                        Block(x,.997f,-.296f,.413f,.074f,.32f,Ochre);
-                        Block(x,1.381f,-.267f,.053f,.803f,.053f,Bark);
-                        for(int j=0;j<3;j++)
-                        {
-                            float y=1.293f+j*.212f-.072f*Abs(i);
-                            Color leaf=feature ? Spruce : Dye(0x76974b);
-                            if(feature)
-                                for(int side=-1;side<=1;side+=2)
-                                    Slat(x+side*(.142f-.027f*j),y,-.29f,.444f-.065f*j,.144f,side*-44,Weather(leaf));
-                            else Disc(x,y,-.34f,.261f-j*.038f,Weather(leaf));
-                        }
-                    }
                     break;
             }
 

@@ -16,3 +16,7 @@ Under decisions 11, 12, 17 and 27, replace entry with explicit outdoor supply ac
 Map controls, access checks, supply transfers, save validation and player proofs. Preserve machine rendering, power, stock, workers and logistics.
 
 The first wide captures obscured the saw. Keep the loading controls clear of the working floor.
+
+## Five more outdoor workplaces
+
+The owner approved the quarry, hauling post, forester’s lodge, fishery and woodcutter after #284. Extend the outdoor rule only to those five. Supersede their indoor entry, furniture, stock display and rack scenarios. Preserve underground mining, assignments, production and public capacity.

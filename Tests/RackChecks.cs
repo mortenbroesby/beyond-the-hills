@@ -69,14 +69,26 @@ static class RackChecks
         Check(t.UseRack(bakery,Good.Bread,false) && !t.UseRack(bakery,Good.Bread,false) &&
             bakery.House.ReadyCount==1,"leave one loaf for pickup");
         porter.Task=Work.Idle;
-        var shed=Visit(Kind.Woodcutter);
-        Check(hero.Add(Good.Log,1,true) && t.UseRack(shed,Good.Log,true),"stack");
+        foreach(var kind in new[]{Kind.Woodcutter,Kind.Fishery,Kind.Forester,Kind.Quarry,Kind.HaulingPost})
+        {
+            var yard=new Site { Kind=kind,Complete=true,X=5,Z=-4 };
+            t.Sites.Add(yard);
+            hero.X=yard.GateX;
+            hero.Z=yard.GateZ;
+            Check(t.AtGate(yard) && !t.AtDoor(yard) && t.NearbyBuilding()!=yard,"outdoor "+kind);
+            t.Sites.Remove(yard);
+        }
+        var shed=new Site { Kind=Kind.Woodcutter,Complete=true,X=-5,Z=4 };
+        t.Sites.Add(shed);
+        hero.X=shed.GateX;
+        hero.Z=shed.GateZ;
+        Check(hero.Add(Good.Log,1,true) && t.DeliverLog(shed),"stack");
         porter.Task=Work.FetchHall;
-        porter.PickupX=shed.House.X;
-        porter.PickupZ=shed.House.Z;
-        Check(!t.UseRack(shed,Good.Log,false),"reserved log");
+        porter.PickupX=shed.X;
+        porter.PickupZ=shed.Z;
+        Check(t.LogPickupBlock(shed)=="Reserved" && !t.TakeLog(shed),"reserved log");
         porter.Task=Work.Idle;
-        Check(t.UseRack(shed,Good.Log,false),"free log");
+        Check(t.TakeLog(shed),"free log");
         var saw=new Site { Kind=Kind.Sawmill,Complete=true,X=5,Z=-4 };
         saw.Furnish();
         t.Sites.Add(saw);
@@ -84,7 +96,7 @@ static class RackChecks
         hero.X=saw.GateX;
         hero.Z=saw.GateZ;
         Check(t.AtGate(saw) && !t.AtDoor(saw) && t.NearbyBuilding()!=saw,"outdoor sawmill");
-        Check(!t.UseRack(shed,Good.Log,true) && t.DeliverLog(saw),"wrong site");
+        Check(!t.DeliverLog(shed) && t.DeliverLog(saw),"wrong site");
         saw.Ready=Good.Plank;
         saw.ReadyCount=1;
         porter.Task=Work.Out;

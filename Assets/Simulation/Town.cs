@@ -65,7 +65,9 @@ namespace Hills
         public int StoreCell => RoomWidth+1;
         public int SecondStore => 2*RoomWidth-3;
         public Furnishing[] Floor=new Furnishing[RoomVisit.MaxCells];
-        public bool Enterable => Complete && Kind!=Kind.Sawmill;
+        public bool Outdoor => Kind is Kind.Sawmill or Kind.Woodcutter or Kind.Quarry or
+            Kind.HaulingPost or Kind.Forester or Kind.Fishery;
+        public bool Enterable => Complete && !Outdoor;
         public List<RoomChest> Chests=new List<RoomChest>();
         public bool HasStore => Array.IndexOf(Floor,Furnishing.Store)>=0;
         public bool HasBelongings => Chests.Exists(c=>Floor[c.Cell]==Furnishing.Chest && !c.Empty);
@@ -633,9 +635,17 @@ namespace Hills
             return true;
         }
 
+        public string LogPickupBlock(Site s)
+        {
+            if(!AtGate(s) || s.Kind!=Kind.Woodcutter) return "Approach rack";
+            if(s.Logs==0) return "Rack empty";
+            if(FreeLogs(s)<=0) return "Reserved";
+            return Workers[Controlled].Room(Good.Log)==0 ? "Pack full" : null;
+        }
+
         public bool TakeLog(Site s)
         {
-            if(!AtGate(s) || s.Kind!=Kind.Woodcutter || FreeLogs(s)<=0 || !Workers[Controlled].Add(Good.Log)) return false;
+            if(LogPickupBlock(s)!=null || !Workers[Controlled].Add(Good.Log)) return false;
             s.Stores[(int)Good.Log]--;
             Today.Transfer(Good.Log,-1);
             return true;
