@@ -95,3 +95,8 @@ Settings SHALL use the opening menu’s midnight and brass finishes while retain
 #### Scenario: Quiet Scenarios entry
 - **WHEN** Settings opens from the title
 - **THEN** Scenarios has the faint tertiary edge while About and Back keep their existing outlines
+
+#### Scenario: Consistent gap after Settings switches
+- **WHEN** a Settings action row follows switches in its column
+- **THEN** Scenarios and rotation have the same eight logical units of space above the row
+- **AND** the panel accommodates the gap without reducing hit areas or changing the scenario picker
