@@ -877,23 +877,18 @@ namespace Hills
                 }
                 if (!s.Complete)
                 {
-                    if (w.Cargo == Good.Plank) s.Planks++;
-                    if (w.Cargo == Good.Stone) s.Stones++;
-                    w.Cargo = Good.None;
-                    if (!ConstructionWork.Staged(s)) { w.GoHome(); return; }
-                    w.Timer = new BuildingCost(s.Kind).Planks * w.WorkTicks(Gear.Hammer,w.Gear == Gear.Hammer ? (w.IronTool ? 60 : 80) : w.BorrowedHammer ? 120 : 360);
+                    if(ConstructionWork.Deliver(s,w))
+                        ConstructionWork.Start(s,w,VillageWork(w,ConstructionWork.Duration(s,w)));
+                    return;
                 }
-                else
-                {
-                    if (w.Cargo != Good.None) s.Stores[(int)w.Cargo]++;
-                    w.Cargo = Good.None;
-                    if (s.Ready != Good.None) { Collect(w, s); return; }
-                    var recipe = ProductionCatalog.Batch(w.Product);
-                    if (s.Stores[(int)recipe.Input] < recipe.Amount) { w.GoHome(); return; }
-                    w.Timer = s.Kind==Kind.Quarry ? CraftTicks(RegionalCraft.Stonecutters,w.QuarryTicks(recipe.Ticks)) :
-                        w.Product==Good.Plank ? SawTicks(s.X,s.Z,s.Facing) : recipe.Ticks;
-                }
-                if(s.Complete && s.Kind==Kind.Sawmill)
+                if (w.Cargo != Good.None) s.Stores[(int)w.Cargo]++;
+                w.Cargo = Good.None;
+                if (s.Ready != Good.None) { Collect(w, s); return; }
+                var recipe = ProductionCatalog.Batch(w.Product);
+                if (s.Stores[(int)recipe.Input] < recipe.Amount) { w.GoHome(); return; }
+                w.Timer = s.Kind==Kind.Quarry ? CraftTicks(RegionalCraft.Stonecutters,w.QuarryTicks(recipe.Ticks)) :
+                    w.Product==Good.Plank ? SawTicks(s.X,s.Z,s.Facing) : recipe.Ticks;
+                if(s.Kind==Kind.Sawmill)
                 {
                     // Freeze drive ratios at the start of this batch, just like the ordinary timer.
                     int hand=ProductionCatalog.Batch(Good.Plank).Ticks;
@@ -902,14 +897,7 @@ namespace Hills
                 }
                 w.Task = Work.Processing;
                 w.Timer = VillageWork(w,w.Timer);
-                if (s.Complete) w.Status="Making "+w.Product;
-                else
-                {
-                    w.BuildTicks=w.Timer;
-                    w.Timer=Math.Max(1,(int)Math.Round(w.Timer*(1-s.Progress)));
-                    w.Status=w.HasHammer ? "Hammering · "+s.Kind : "By hand · slow";
-                }
-                s.Status = s.Complete ? w.Status : w.Name+" building";
+                s.Status=w.Status="Making "+w.Product;
                 return;
             }
             if (!s.Complete)
@@ -926,13 +914,7 @@ namespace Hills
                     s.Status="Headquarters";
                     changes.HallCompleted=true;
                 }
-                int finished=w.SiteIndex;
-                foreach(var builder in Workers)
-                {
-                    if(builder.SiteIndex!=finished) continue;
-                    if(builder.Task==Work.Processing) builder.Learn(Gear.Hammer);
-                    if(builder.Task==Work.Processing || builder.Task==Work.Out) builder.GoHome();
-                }
+                ConstructionWork.Release(Workers,w.SiteIndex);
                 return;
             }
             if (s.Kind==Kind.Sawmill && (Turbines.Count!=0 || Machines.Count!=0) && driven.Contains(w))

@@ -9,8 +9,42 @@ static class SettlementPolicyChecks
         if(!ok) throw new Exception(rule);
     }
 
+    static void Construction()
+    {
+        var site=new Site { Kind=Kind.FamilyCottage,Planks=1,Progress=.5f };
+        var first=new Worker { Task=Work.Out,SiteIndex=1,Cargo=Good.Plank };
+        Check(!ConstructionWork.Deliver(site,first) && first.Task==Work.Back &&
+            first.Cargo==Good.None && site.Planks==2,"Unload before requesting the final stone");
+        var builder=new Worker { Task=Work.Out,SiteIndex=1,Cargo=Good.Stone };
+        Check(ConstructionWork.Deliver(site,builder) && site.Stones==1 && builder.Cargo==Good.None,"Stage stone");
+        Check(ConstructionWork.Duration(site,builder)==720,"Build by hand");
+        builder.BorrowedHammer=true;
+        Check(ConstructionWork.Duration(site,builder)==240,"Borrowed hammer");
+        builder.BorrowedHammer=false;
+        builder.Slots[0]=new PackSlot { Tool=Gear.Hammer,Count=1 };
+        builder.Equipped=0;
+        Check(ConstructionWork.Duration(site,builder)==160,"Own hammer");
+        builder.Slots[0].Iron=true;
+        Check(ConstructionWork.Duration(site,builder)==120,"Iron hammer");
+        builder.Practice[(int)Gear.Hammer]=Worker.Trained;
+        Check(ConstructionWork.Duration(site,builder)==108,"Practice before settlement savings");
+        ConstructionWork.Start(site,builder,99);
+        Check(builder.BuildTicks==99 && builder.Timer==50 && builder.Task==Work.Processing,"Resume half");
+        site.Progress=.999f;
+        ConstructionWork.Start(site,builder,99);
+        Check(builder.Timer==1,"Minimum one tick");
+        var partner=new Worker { Task=Work.Processing,SiteIndex=1 };
+        var carrier=new Worker { Task=Work.Out,SiteIndex=1,Cargo=Good.Stone };
+        var other=new Worker { Task=Work.Processing,SiteIndex=2 };
+        ConstructionWork.Release(new List<Worker>{builder,partner,carrier,other},1);
+        Check(partner.Practice[(int)Gear.Hammer]==1 && partner.Task==Work.Back &&
+            builder.Task==Work.Back && carrier.Task==Work.Back && carrier.Cargo==Good.Stone &&
+            carrier.Practice[(int)Gear.Hammer]==0 && other.Task==Work.Processing,"Release only this crew");
+    }
+
     public static void Run()
     {
+        Construction();
         var grain=new PackSlot {Good=Good.Grain,Count=2,Fresh=2};
         var slots=new PackSlot[2];
         slots[1]=new PackSlot {Good=Good.Grain,Count=grain.Limit-1};
