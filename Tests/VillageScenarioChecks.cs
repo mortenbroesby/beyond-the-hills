@@ -207,10 +207,16 @@ static class VillageScenarioChecks
             t.Tick(60);
             t.BonfireOpen=venue==0;
             t.SquareOpen=venue<=1;
-            Check(t.SetFreeTime(true,venue==3 ? 0 : 2) && t.SetFreeTime(false,0),"direct rule");
+            Check(t.SetFreeTime(true,venue==3 ? 0 : venue==2 ? 4 : 2) && t.SetFreeTime(false,0),"direct rule");
             t.Tick(22);
             var expected=venue==0 ? Work.Bonfire : venue==1 ? Work.Square : Work.Recreation;
             Check(t.Workers.Count(w=>w.Task==expected)==(venue==3 ? 0 : 2),"evening venue "+venue);
+            if(venue==2)
+            {
+                t.Tick(7);
+                Check(t.Workers.Count(w=>w.Task==Work.Recreation && w.X==t.InnX && w.Z==t.InnZ+1 &&
+                    w.Steps==0)==2,"a two-hour outing includes time to chat outside the distant inn");
+            }
         }
         t=Town.InhabitedVillage(9,Difficulty.Normal);
         t.RegisterSite(new Site {Kind=Kind.Tavern, X=-4,Z=0,Complete=true});

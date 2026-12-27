@@ -85,6 +85,12 @@ Shader "Valley/Meadow" {
     float2 sampleAt=(p-cell+.5)*_CurveScale.y+.5;
     sampleAt.y+=edges*_CurveScale.z;
     float track=tex2D(_Footpaths,sampleAt*_Footpaths_TexelSize.xy).r;
+    // A soft tread from the inn fades into pasture without adding road edges.
+    if(_InnGate.z>.5 && gate.x>0 && gate.x<13 && abs(gate.y)<5) {
+        float offset=gate.y+.09*gate.x+2.5*smoothstep(.55,3.8,gate.x)-.57*sin(.8*gate.x);
+        float trail=abs(offset+.16*bend.y)*.62+smoothstep(10,13,gate.x);
+        track=min(track,trail+1-smoothstep(.35,1.4,gate.x));
+    }
     // Footfall packs the centre. Broken edges let the meadow show through.
     float grain=valleyNoise(p*6.4);
     float edge=track+.075*bend.x+.065*(grain-.5)+.035*(grit-.5);

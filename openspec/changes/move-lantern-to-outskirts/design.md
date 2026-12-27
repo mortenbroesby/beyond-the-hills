@@ -12,4 +12,4 @@ At (-33,8) the starting hall needs 16.45 seconds each way on foot. The slower lo
 
 ## Forest pass
 
-The first player capture and seed inspection show that the southern trail crosses the band of seeded finds on rows 7–11. Shift the gate to (-33,5), routing between the two bands on rows 3–6. Leave hidden clues outside the opening reveal. Keep the woods behind the inn visible as a backdrop.
+The first player capture and seed inspection show that the southern trail crosses the band of seeded finds on rows 7–11. The first northern trial conflicted with the existing western founding site at (-35,2). Keep its northern and southern workshop parcels clear too. Set the final gate at (-34,8), routing between the two bands on rows 3–6. Leave hidden clues outside the opening reveal. Keep the woods behind the inn visible as a backdrop.

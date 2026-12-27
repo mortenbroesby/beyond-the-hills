@@ -101,8 +101,8 @@ namespace Hills
         bool PartApproach(GridFootprint area) => OpenMeadow && !PartRecovered &&
             (area.Overlaps(StepArea(PartX,PartZ)) || area.Overlaps(StepArea(PartX-1,PartZ)));
 
-        public int InnX => -17;
-        public int InnZ => 9;
+        public int InnX => -34;
+        public int InnZ => 7;
 
         bool Unclaimed(GridFootprint ground)
         {
