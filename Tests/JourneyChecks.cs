@@ -171,7 +171,7 @@ static class JourneyChecks
             Check(t.Day==3 && !t.MarketOpen,"before market");
             t.Tick(1);
             if(plan>=0) Check(t.TakeControl(t.Player),"guide shopper");
-            Check(t.MarketOpen && !t.Barter(3,0) && t.MoveTo(t.MarketX,t.MarketZ+1)=="","visit market");
+            Check(t.MarketOpen && (t.AtMarket || !t.Barter(3,0)) && t.MoveTo(t.MarketX,t.MarketZ+1)=="","visit market");
             for(int i=0;i<500 && t.HasTarget;i++) t.Tick(.05f);
             var w=t.Workers[t.Player];
             Check(t.AtMarket && w.Add(Good.Log,6),"bring logs");

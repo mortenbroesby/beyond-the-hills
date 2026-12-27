@@ -106,6 +106,8 @@ namespace Hills
                 return false;
             }
             if(Beds<2 || SparePlanks<1 || Sites.Exists(s=>!s.Complete || s.Suspended)) return false;
+            var (frontX,frontZ)=HallForecourt();
+            if(BuildSquare(frontX,frontZ)) { SetBedGoal(32); return true; }
             var square=new ConstructionPlanner(LayoutSeed,PlanningRound,Supply)
                 .FindYard(Kind.Hall,Parcel+1,Sites,(_,x,z)=>CanBuildSquare(x,z));
             if(!square.HasValue || !BuildSquare(square.Value.X,square.Value.Z)) return false;

@@ -45,7 +45,8 @@ namespace Hills
             return BridgeBuilder is Worker builder && NearDeck(x,z,builder.PickupZ,kind,facing);
         }
 
-        bool NearYard(int row) => SquareOpen && NearDeck(SquareX,SquareZ,row) || OpenMeadow && (NearDeck(MillX,MillZ,row) ||
+        bool NearYard(int row) => SquareOpen && NearDeck(SquareX,SquareZ,row) ||
+            BonfireOpen && NearDeck(BonfireX,BonfireZ,row) || OpenMeadow && (NearDeck(MillX,MillZ,row) ||
             !PartRecovered && NearDeck(PartX,PartZ,row)) || Sites.Exists(s=>NearDeck(s.X,s.Z,row,s.Kind,s.Facing)) ||
             Dismantling.Exists(s=>NearDeck(s.X,s.Z,row,s.Kind,s.Facing));
 

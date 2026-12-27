@@ -2853,6 +2853,13 @@ namespace Hills
                             throw new Exception("Missing cottage frame");
                         world.Size=zoom=8;
                         world.Focus(0,-1);
+                        foreach(Transform plant in world.transform)
+                        {
+                            if(!plant.gameObject.activeInHierarchy || plant.name!="Meadow shrub") continue;
+                            var pos=plant.position;
+                            int x=Mathf.RoundToInt(pos.x)-town.HallX,z=Mathf.RoundToInt(-pos.z)-town.HallZ;
+                            if(x*x+z*z<=81) throw new Exception("Shrub in the village clearing");
+                        }
                         Shot("Morning0");
                         break;
                     case 7: case 8: case 9:
@@ -2861,14 +2868,48 @@ namespace Hills
                         break;
                     case 10:
                         world.Turn(1,true);
-                        Advance(100);
-                        world.Size=zoom=4;
-                        world.Focus(town.SquareX,town.SquareZ);
+                        Advance(90);
+                        world.Size=zoom=narrow ? 4.4f : 3.2f;
+                        world.Focus(town.BonfireX,town.BonfireZ);
                         break;
                     case 11:
-                        if(town.Beds<8 || !world.transform.Find("Square/Common hearth/Campfire").gameObject.activeInHierarchy)
+                        if(town.Beds<8 || !world.transform.Find("Bonfire/Common hearth/Campfire").gameObject.activeInHierarchy)
                             throw new Exception("No finished home or evening fire");
-                        Shot("EveningSquare");
+                        Shot("EveningBonfire");
+                        break;
+                    case 12:
+                        StartValley(saved);
+                        PlaceMode(Kind.Woodcutter);
+                        if(target is not Vector2Int at || !town.CanPlace(blueprint,at.x,at.y))
+                            throw new Exception("Missing first site");
+                        Shot("FirstSite");
+                        break;
+                    case 13:
+                        int count=town.Sites.Count, timber=town.Available(Good.Plank);
+                        Map();
+                        if(town.Sites.Count!=count || town.Available(Good.Plank)!=timber || target.HasValue)
+                            throw new Exception("Cancel first project");
+                        PlaceMode(Kind.Cottage);
+                        Pick(world.View.WorldToScreenPoint(world.Ground(-4,-3)));
+                        if(target!=new Vector2Int(-4,-3)) throw new Exception("Move first project");
+                        ConfirmTool();
+                        if(town.Sites.Count!=count+1) throw new Exception("First project");
+                        break;
+                    case 14:
+                        StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal));
+                        Advance(90);
+                        world.Focus(town.BonfireX,town.BonfireZ);
+                        world.Size=zoom=narrow ? 4.5f : 3.2f;
+                        break;
+                    case 15:
+                        if(town.Workers.FindAll(w=>w.Task==Work.Bonfire && w.Steps==0).Count!=2 ||
+                            !Save()) throw new Exception("Two storytellers");
+                        Shot("Stories");
+                        break;
+                    case 16:
+                        StartValley(saved);
+                        Advance(20);
+                        if(!town.Friendships.Exists(p=>p.ByFire)) throw new Exception("Remember the evening");
                         break;
                 }
                 return ProofAction.Hold;

@@ -344,15 +344,16 @@ namespace Hills
             ("Food","Fields, fish and bread",MarkArt.Wheat,new Kind?[]{Kind.Farm,Kind.Forager,Kind.Fishery,Kind.Windmill,Kind.Bakery}),
             ("Materials","Timber and stone",MarkArt.Logs,new Kind?[]{Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Forester}),
             ("Workshops","Tools and furniture",MarkArt.Anvil,new Kind?[]{Kind.Kiln,Kind.Blacksmith,Kind.Carpenter}),
-            ("Village","Square, school, tavern",MarkArt.Bell,new Kind?[]{Kind.School,Kind.Tavern}),
+            ("Village","Square, bonfire, school, tavern",MarkArt.Bell,new Kind?[]{Kind.School,Kind.Tavern}),
             ("Transport","Bridge and stores",MarkArt.Bridge,new Kind?[]{null,Kind.Warehouse,Kind.HaulingPost})
         };
         Kind?[] DisplayedProjects => buildGroup<0 ? Projects : BuildFamilies[buildGroup].items;
         // The square is walkable public space and has no production catalogue entry.
         int SquareCard => buildGroup==AllProjects ? Projects.Length :
             System.Array.IndexOf(DisplayedProjects,(Kind?)Kind.Tavern)>=0 && buildGroup>=0 ? 0 : -1;
-        int BuildCount => DisplayedProjects.Length+(SquareCard>=0 ? 1 : 0);
-        Kind? ProjectAt(int i) => DisplayedProjects[SquareCard==0 ? i-1 : i];
+        int BonfireCard => SquareCard<0 ? -1 : SquareCard+1;
+        int BuildCount => DisplayedProjects.Length+(SquareCard>=0 ? 2 : 0);
+        Kind? ProjectAt(int i) => DisplayedProjects[SquareCard==0 ? i-2 : i];
         Rect BuildTray
         {
             get
@@ -426,7 +427,7 @@ namespace Hills
             {
                 var card=BuildCard(i,area.width);
                 if(!card.Contains(point) || !card.Contains(scrollStart-area.position)) continue;
-                if(i==SquareCard) { SquareMode(); return; }
+                if(i==SquareCard || i==BonfireCard) { SquareMode(i==BonfireCard); return; }
                 if(ProjectAt(i) is Kind kind)
                 {
                     if(!town.Unlocked(kind)) { OpenKnowledge(); inspected=Town.RequiredStudy(kind).Value; }
@@ -466,13 +467,14 @@ namespace Hills
                 var row=BuildCard(i,width);
                 if(row.yMax<=0 || row.y>=area.height) continue;
                 bool hot=!Input.touchSupported && row.Contains(pointer-area.position);
-                if(i==SquareCard)
+                if(i==SquareCard || i==BonfireCard)
                 {
+                    bool fire=i==BonfireCard;
                     Inset(row,hot?Moss:Walnut);
-                    ActionIcon(row.x+15,row.y+15,70,MarkArt.Bell);
-                    Caption(row.x+90,row.y+8,row.width-96,26,"Village square",18,Gold);
-                    Caption(row.x+90,row.y+35,row.width-96,22,"Visitors and gatherings",15,Cream);
-                    Caption(row.x+90,row.y+60,row.width-96,34,town.SquareOpen ? "View square" : "3×3 · 1 spare plank",15,Gold);
+                    ActionIcon(row.x+15,row.y+15,70,fire ? MarkArt.Cook : MarkArt.Bell);
+                    Caption(row.x+90,row.y+8,row.width-96,26,fire ? "Bonfire" : "Village square",18,Gold);
+                    Caption(row.x+90,row.y+35,row.width-96,22,fire ? "Stories at dusk" : "Visitors and gatherings",15,Cream);
+                    Caption(row.x+90,row.y+60,row.width-96,34,fire && town.BonfireOpen ? "View bonfire" : !fire && town.SquareOpen ? "View square" : "3×3 · 1 spare plank",15,Gold);
                     continue;
                 }
                 var project=ProjectAt(i);

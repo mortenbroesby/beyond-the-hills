@@ -13,15 +13,20 @@ namespace Hills
         {
             var t=NewVillage(seed,mode);
             t.OldWorks=Restoration.All;
+            // Keep the first timber within walking distance along the western edge.
+            t.Trees.Clear();
+            t.Trees.Add(Fir(-9,-1,true));
+            t.Trees.Add(Fir(-10,1,true));
+            t.Trees.Add(Fir(-9,3,true));
             t.FinishedSite(Kind.Cottage,6,-1);
             t.FinishedSite(Kind.FamilyCottage,-6,-6);
-            if(!t.Place(Kind.Cottage,0,-4)) throw new InvalidOperationException("No room for the cottage frame");
+            if(!t.Place(Kind.Cottage,0,-6)) throw new InvalidOperationException("No room for the cottage frame");
             var frame=t.Sites[t.Sites.Count-1];
             frame.Planks=new BuildingCost(frame.Kind).Planks;
             frame.Progress=.4f;
             frame.Status="Timber frame";
-            t.SetStock(Good.Plank,PartyPlanks);
-            if(!t.BuildSquare(3,1) || !t.SetBedGoal(32)) throw new InvalidOperationException("Village square needs an open yard");
+            t.SetStock(Good.Plank,PartyPlanks+1);
+            if(!t.BuildSquare(0,3) || !t.BuildBonfire(-5,5) || !t.SetBedGoal(32)) throw new InvalidOperationException("Village square needs an open yard");
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
             t.SpaceWorkers(true);
             t.SetStock(Good.Bread,t.Villagers*2);

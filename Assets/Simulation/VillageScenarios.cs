@@ -16,7 +16,7 @@ namespace Hills
             t.FinishedSite(Kind.Cottage,6,-1);
             t.FinishedSite(Kind.FamilyCottage,-6,-6);
             var farm=t.FinishedSite(Kind.Farm,5,6);
-            if(!t.BuildSquare(3,1) || !t.SetBedGoal(32)) throw new InvalidOperationException("Missing village square");
+            if(!t.BuildSquare(-5,0) || !t.SetBedGoal(32)) throw new InvalidOperationException("Missing village square");
             t.FillHomes();
             t.PrepareHarvest(0,5);
             int index=t.Sites.IndexOf(farm);
@@ -35,7 +35,7 @@ namespace Hills
             foreach(var topic in new[]{Study.Practice,Study.Sawing,Study.Joinery})
                 t.StudyProgress[(int)topic]=t.StudyCost(topic);
             t.SetStock(Good.Plank,33);
-            if(!t.BuildSquare(3,1)) throw new InvalidOperationException("Missing district square");
+            if(!t.BuildSquare(-10,10)) throw new InvalidOperationException("Missing district square");
             t.FinishedSite(Kind.Carpenter,0,-5);
             t.FinishedSite(Kind.Woodcutter,-5,-5);
             t.FinishedSite(Kind.Sawmill,-10,-5);
@@ -77,7 +77,7 @@ namespace Hills
             t.PausePlanning();
             t.Reveal(0,0,36);
             t.SetStock(Good.Plank,44);
-            if(!t.BuildSquare(3,1)) throw new InvalidOperationException("Missing district square");
+            if(!t.BuildSquare(-10,10)) throw new InvalidOperationException("Missing district square");
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-21 && Parent(p.GX)<=5 && Parent(p.GZ)>=-18 && Parent(p.GZ)<=6);
             foreach(var topic in new[]{Study.Practice,Study.Handcarts,Study.Sawing})
                 t.StudyProgress[(int)topic]=t.StudyCost(topic);

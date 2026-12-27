@@ -13,7 +13,7 @@ static class GrowthChecks
     internal static bool PlaceSquare(Town t)
     {
         if(!t.HallReady || t.SquareOpen || t.SparePlanks<1) return false;
-        if(t.BuildSquare(3,1)) return true;
+        if(t.BuildSquare(0,3)) return true;
         for(int z=-10;z<=10;z++)
             for(int x=-10;x<=5;x++)
                 if(t.BuildSquare(x,z)) return true;

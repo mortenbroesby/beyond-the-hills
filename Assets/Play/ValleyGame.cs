@@ -13,7 +13,7 @@ namespace Hills
         bool proof => false;
 #endif
 
-        enum Tool { Inspect, Place, Square, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
+        enum Tool { Inspect, Place, Square, Bonfire, Road, Decorate, Bridge, Grove, Field, Poles, Wind, Machinery }
         enum Panel { Map, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
@@ -106,6 +106,11 @@ namespace Hills
                 {
                     overview=true;
                     Centre();
+                    if(town.OldWorks==Restoration.All && town.Day==1)
+                    {
+                        world.Focus(-2,-1.5f);
+                        zoom=Min(24,Max(9,8.35f/Aspect));
+                    }
                 }
                 else FocusResident(true);
                 world.Size=zoom;
@@ -415,11 +420,16 @@ namespace Hills
             toast="";
         }
 
-        void SquareMode()
+        void SquareMode(bool fire=false)
         {
             Map();
             Deselect();
-            if(town.SquareOpen) world.Focus(town.SquareX,town.SquareZ);
+            if(fire)
+            {
+                if(town.BonfireOpen) world.Focus(town.BonfireX,town.BonfireZ);
+                else tool=Tool.Bonfire;
+            }
+            else if(town.SquareOpen) world.Focus(town.SquareX,town.SquareZ);
             else tool=Tool.Square;
         }
 
@@ -429,6 +439,17 @@ namespace Hills
             blueprint=kind;
             planFacing=0;
             tool=Tool.Place;
+            if(town.Day!=1 || town.OldWorks==Restoration.None || !overview) return;
+            // Offer a movable plan. Only the ordinary Build action can place it.
+            foreach(var cell in new[]{new Vector2Int(-5,0),new Vector2Int(-4,-3),new Vector2Int(-7,1)})
+            {
+                if(!town.CanPlace(kind,cell.x,cell.y)) continue;
+                target=cell;
+                world.Focus(cell.x,cell.y);
+                if(narrow) world.Size=zoom=Min(zoom,10);
+                PreviewPlan(cell);
+                break;
+            }
         }
 
         void RotatePlan()
@@ -911,6 +932,8 @@ namespace Hills
                     world.Preview(hovered.x,hovered.y,Kind.Hall,town.CanRoad(hovered.x,hovered.y));
                 }
             }
+            if(tool==Tool.Bonfire && target is Vector2Int fire)
+                world.PreviewBonfire(fire.x,fire.y,town.CanBuildBonfire(fire.x,fire.y));
             if(tool==Tool.Square && target is Vector2Int square)
                 world.PreviewSquare(square.x,square.y,town.CanBuildSquare(square.x,square.y));
             if(tool==Tool.Bridge && target.HasValue)
@@ -1038,6 +1061,12 @@ namespace Hills
                 world.GroveGuide(cell.x,cell.y,GroveAllowed());
                 return;
             }
+            if(tool==Tool.Bonfire)
+            {
+                target=cell;
+                world.PreviewBonfire(cell.x,cell.y,town.CanBuildBonfire(cell.x,cell.y));
+                return;
+            }
             if(tool==Tool.Square)
             {
                 target=cell;
@@ -1150,6 +1179,13 @@ namespace Hills
             }
             if(!target.HasValue) return;
             var p=target.Value;
+            if(tool==Tool.Bonfire && town.BuildBonfire(p.x,p.y))
+            {
+                Map();
+                world.Focus(p.x,p.y);
+                Notice("Bonfire ready · Neighbours meet at dusk");
+                return;
+            }
             if(tool==Tool.Square && town.BuildSquare(p.x,p.y))
             {
                 Map();

@@ -29,7 +29,8 @@ namespace Hills
                     Shot("Stock"+suffix);
                     break;
                 case 2:
-                    GuestAction("Walk to the cart");
+                    if(town.AtMarket) Map();
+                    else GuestAction("Walk to the cart");
                     for(int i=0;i<1200 && town.HasTarget;i++) Advance(.05f);
                     if(!town.AtMarket) throw new Exception("Find cart "+suffix);
                     Advance(5);

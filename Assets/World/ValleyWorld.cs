@@ -304,6 +304,7 @@ namespace Hills
             if(roadGuide) roadGuide.enabled=false;
             if(poleChange.HasValue || towerChange.HasValue || machinePlan.HasValue || blockedMachine) ShowPoles(null,true);
             if(preview) preview.gameObject.SetActive(false);
+            if(bonfirePreview) bonfirePreview.gameObject.SetActive(false);
             if(squarePreview) squarePreview.gameObject.SetActive(false);
             HideGarden();
         }

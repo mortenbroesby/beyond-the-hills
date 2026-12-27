@@ -319,14 +319,16 @@ namespace Hills
             }
             if(tool==Tool.Field) { FieldControls(x,y); return; }
             if(tool==Tool.Grove) { GroveControls(x,y); return; }
-            if(tool==Tool.Square)
+            if(tool is Tool.Square or Tool.Bonfire)
             {
-                bool allowed=target is Vector2Int at && town.CanBuildSquare(at.x,at.y);
+                bool fire=tool==Tool.Bonfire;
+                bool allowed=target is Vector2Int at && (fire ? town.CanBuildBonfire(at.x,at.y) : town.CanBuildSquare(at.x,at.y));
                 Card(x,y-78,370,134);
-                Label(x,y-73,370,30,"Village square · 3×3 · 1 spare plank",17,true,Gold);
+                Label(x,y-73,370,30,fire ? "Bonfire · 3×3 · 1 spare plank" : "Village square · 3×3 · 1 spare plank",17,true,Gold);
                 Label(x,y-41,370,36,town.SparePlanks<1 ? "Reserve timber for the first sawmill" :
-                    !target.HasValue ? "Tap open land to preview" : allowed ? "Neighbours will gather here" : "Choose clear, level, accessible ground",15);
-                if(Button(x+6,y+4,226,"Build square",true,allowed)) ConfirmTool();
+                    allowed ? (fire ? "Neighbours tell stories at dusk" : "Neighbours will gather here") :
+                    fire ? "Choose open land away from the square" : "Leave one tile clear or centre on hall doors",15);
+                if(Button(x+6,y+4,226,fire ? "Build bonfire" : "Build square",true,allowed)) ConfirmTool();
                 if(Button(x+238,y+4,126,"Cancel")) Map();
                 return;
             }
@@ -357,7 +359,7 @@ namespace Hills
             get
             {
 #if VALLEY_PROOF
-                return proof && (scenario is "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "dock" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "targets" or "troll-cave" or "energy") && Screen.width<=900 && Screen.height<=900;
+                return proof && (scenario is "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "dock" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "targets" or "troll-cave" or "energy") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
 #endif
