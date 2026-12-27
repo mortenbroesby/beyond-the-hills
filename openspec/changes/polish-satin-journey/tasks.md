@@ -1,0 +1,3 @@
+- [ ] 1. Cover the corner action and setup choices in the player checks.
+- [ ] 2. Render the Satin controls and implement loading, title and setup presentation.
+- [ ] 3. Check responsive layouts, audio, both starts, Back and recovery.
