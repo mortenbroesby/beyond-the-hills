@@ -14,3 +14,7 @@ The Mac proof build SHALL run the existing packaged checks without changing the 
 #### Scenario: Measurement after selecting proof
 - **WHEN** a developer runs ProfileMac with Mac Proof selected
 - **THEN** the development build starts measurement without the proof runner
+
+#### Scenario: Performance configuration in the Editor
+- **WHEN** Mac Performance is selected during live editing
+- **THEN** Play mode retains normal controls and does not start packaged measurement or replace Editor save preferences

@@ -5,3 +5,5 @@ Use the installed CLI to create the profile. Reuse shared project settings and t
 ## Selection hazard
 
 With Mac Proof active, the legacy ordinary Mac build inherited VALLEY_PROOF. Try an explicit clean Mac profile alongside Mac Proof and inspect the compiled assembly with the opposite selection active. Verify isolation of all remaining build paths or drop the entire candidate. If the project cannot safely mix selection styles, preserve the current working builder and keep only the findings.
+
+Profile defines can apply to the Editor. Compile measurement startup and callbacks only into players. Prevent active Mac test defines entering legacy Web exports. Keep the existing web scene, template, assets and publishing behavior.
