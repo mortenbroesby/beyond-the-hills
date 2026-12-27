@@ -43,6 +43,8 @@ for name in sorted(base.keys() | current.keys()):
     candidate = image and not streamed and current.get(name,0) >= 1_000_000
     if delta or candidate or streamed:
         label = 'Preview + deferred' if streamed else 'Review pixel dependencies' if candidate else 'Source'
+        if streamed and path.stem == 'LanternTitle':
+            label = 'Preview + opening download'
         if streamed and Path('Assets/ResidentMaps',path.stem+'.residentmap').exists():
             label = 'Preview + Addressables'
         print(f'| `{path.name}` | {delta:+,} | {label} |')
