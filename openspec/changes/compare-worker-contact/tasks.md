@@ -1,0 +1,5 @@
+- [ ] 1. Capture the original packaged worker sequence, cancellation and swing. Index visible defects by frame and trace the final pose writer.
+- [ ] 2. Add independent contact checks with a deliberately displaced negative control. Verify matching job outcomes.
+- [ ] 3. Compare targeted two-arm IK and bounded gaze independently with baseline and Unity Animation Rigging. Check target loss, reassignments and reuse.
+- [ ] 4. Review matched player captures across four bearings, normal and close views, phone orientations, pause, reduced motion, a second body and Runa.
+- [ ] 5. Compare matched Mac and Web costs and record regressions, unsupported cases and a recommendation. Review with the owner before any rollout.
