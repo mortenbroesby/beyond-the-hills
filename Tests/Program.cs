@@ -4,9 +4,7 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
-if(args.Contains("--earth")) { EarthChecks.Run(); return; }
 if(args.Contains("--reach")) { RiverReachChecks.Run(); return; }
-if(args.Contains("--hill")) { HillChecks.Run(); return; }
 if(args.Contains("--provision")) { ProvisionChecks.Run(); return; }
 if(args.Contains("--forest")) { ForestChecks.Run(); return; }
 if(args.Contains("--feeder")) { FeederChecks.Run(); YardChecks.Run(); FlowChecks.Run(); return; }
@@ -53,9 +51,7 @@ ResearchRewardChecks.Run();
 if(args.Contains("--research")) return;
 RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;
-EarthChecks.Run();
 RiverReachChecks.Run();
-HillChecks.Run();
 ProvisionChecks.Run();
 VillageScenarioChecks.Run();
 if(args.Contains("--scenarios")) return;

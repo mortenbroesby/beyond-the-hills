@@ -6,22 +6,6 @@
 
 Spend a day fishing as Runa or plan a Nordic village. Zoom out as you walk to see how the village uses your deliveries.
 
-### Walk the hill pass
-
-Both ordinary starts share the mountain valley. Open **Map → Hill pass → Walk to baker** to take Runa up the winding track. You can also follow the falls and chimney smoke on foot. At the oven choose **Talk**. Once a day, exchange a log for one loaf or a stone for two. The baker shares supper with Runa. The village store stays untouched.
-
-Starting as Runa, make a choice before settling down. A meadow tent costs one log and can move. Four more logs turn it into a permanent cabin. For a permanent home above the falls, keep three logs in the pack and choose **Map → Hill pass → Walk to cabin site → Cabin site**. Use **Actions → Gather → Cut fir** for timber. Pack any temporary camp first. Excavation takes three times as long as pitching the tent and yields two stone. Cancel before completion to keep your logs. You can found a village separately afterwards.
-
-### Shape the valley
-
-In village view choose **Build → Land** while you direct construction. If the mayor is planning, pause their plans first. Tap open ground and inspect the preview before choosing **Apply**. **Cancel** preserves the original surface. These tools change terrain immediately without spending supplies.
-
-- **Raise** and **Lower** move a 1×1, 3×3 or 5×5 patch by half a tile per application. The preview shows height in tiles. **Level** matches the centre height.
-- **Ledge** raises a rocky shelf one tile above the centre with a half-height approach. A drop of two levels or more forces a detour. Keep a walkable approach. **Fill** brings a gap up to the highest neighbouring ground.
-- For a gentler cottage site, raise a flat 5×5 patch once, then raise its central 3×3 once. The result is a level yard one tile high with a walkable half-height border.
-- On a slope, **Excavate → Dig yard** permanently lowers the footprint to the low side. Confirm construction separately. **Foundation → Build here** keeps the slope under a raised timber floor on stone piers. Removing the building leaves the land intact. Both use the normal clearing, crew and material rules.
-- Foundations span up to one tile with a half-tile step at the door. Rotate to find a reachable approach. Protected ground and working waterwheels are excluded.
-
 From the main menu or during play, choose **Settings → About & roadmap** to open [the player guide](Assets/Resources/Roadmap.txt). Scroll from the overview into the chapters, or open Contents to jump straight to a topic. [See the phone layout](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PortraitRoadmap.png).
 
 The game reads that file directly. Use `#` for a status, `##` for a chapter and `###` for a subheading. Each other nonempty line is a paragraph. When a feature lands, describe the playable version and move it out of the future chapters. Check both orientations. Changes ship with the next build.
@@ -459,6 +443,8 @@ The hut holds the harvest. A hauler collects [waiting baskets](https://github.co
 
 ### Build a crossing
 
+The banks curve between grid squares. A submerged bed and a flow model give the water depth. Each section receives water from upstream and passes it to the next section. Groundwater enters above the village. The current slows across broad pools. The banks stay fixed, so the water does not flood adjacent land.
+
 **Developer scenario.** Try crossing starts a temporary River Meadow village with homes, a school and workshops. Practice and Handcarts are complete. The clock runs while the map is open.
 
 1. Choose **Plan bridge → Build bridge**. Wait for the worker, then **Send hero** to Singing trees. The bridge costs one spare plank and the trip costs one loaf.
@@ -467,7 +453,7 @@ The hut holds the harvest. A hauler collects [waiting baskets](https://github.co
 
 The map shortcut is available to Village until you choose a craft. Use Research → River crafts to revisit it. **Settings → Exit trial** discards temporary progress.
 
-Normal and Hard start with open water. Easy gives you the first crossing. Open **Village → Build → Transport → Bridge**. The [outline](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/BridgePlan.png) shows a possible crossing. Tap another explored bank to move it. Look for a straight reach with dry approaches. The preview spans the wet tiles, including the wider bend downstream. Leave [one clear tile](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Rotation/BridgeClearance.png) between a building’s entire yard and the deck, including its landings and corners. This applies whichever you order first, from planning through dismantling. You can still walk and lay roads in the gap. Wide water, bends, nearby bridges and active fishing can also rule out a spot.
+Normal and Hard start with open water. Easy gives you the first crossing. Open **Village → Build → Transport → Bridge**. The [outline](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/BridgePlan.png) shows a possible crossing. Tap another explored bank to move it. Look for a straight reach with dry approaches. The preview fits the deck to the full width of the river, including wider pools. Leave [one clear tile](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Rotation/BridgeClearance.png) between a building’s entire yard and the deck, including its landings and corners. This applies whichever you order first, from planning through dismantling. You can still walk and lay roads in the gap. Tight bends, nearby bridges and active fishing can also rule out a spot.
 
 The first crossing opens the far bank for scouting and work. Once the hall is ready, open **More → Explore and trade → Adventure map**. Pick a [rumour across the river](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/ScoutLead.png) and choose **Plan bridge**. Compare the hall round trip at 1× by tapping explored banks. A suitable stretch shows the [walk even while saving a plank](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/ScoutSaving.png). The time covers walking both ways from the hall with the proposed deck. Building time, a different starting point or a changed route can affect the actual journey.
 

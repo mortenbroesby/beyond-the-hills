@@ -399,11 +399,6 @@ namespace Hills
                 }
                 if(!choosingWork && neighbourPage<0 && town.Contract!=ContractState.Carrying && TrailButton(x,trailY,232,"Surveyor trail")) ReadTrail();
             }
-            if(town.AtBaker)
-            {
-                if(NearbyAction(x,WalkingRow-4,232,"Hill baker","Talk","Talk to baker",2)) OpenPass();
-                return;
-            }
             if(town.AtPost)
             {
                 Card(x,y,232,96);

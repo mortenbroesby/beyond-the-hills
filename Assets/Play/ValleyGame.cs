@@ -13,8 +13,8 @@ namespace Hills
         bool proof => false;
 #endif
 
-        enum Tool { Inspect, Earth, Place, Square, Bonfire, Road, Decorate, Bridge, Field, Poles, Wind, Machinery }
-        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints, HillPass }
+        enum Tool { Inspect, Place, Square, Bonfire, Road, Decorate, Bridge, Field, Poles, Wind, Machinery }
+        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -171,7 +171,7 @@ namespace Hills
         bool Save()
         {
             if(!playing) return false;
-            var slot=new ValleySave { Town=town, ChoosingMayor=panel==Panel.Planner, Overview=overview, X=hillCloseup ? previousCentre.x : world.Centre.x, Z=hillCloseup ? previousCentre.y : world.Centre.y, Size=hillCloseup ? previousSize : world.Size, Seconds=age };
+            var slot=new ValleySave { Town=town, ChoosingMayor=panel==Panel.Planner, Overview=overview, X=world.Centre.x, Z=world.Centre.y, Size=world.Size, Seconds=age };
             var checkpoint=slot.Write(temporary);
             if(checkpoint==null) { Notice("Could not save. Check local storage."); return false; }
             saved=checkpoint;
@@ -186,7 +186,6 @@ namespace Hills
         Panel scheduleOrigin;
         void Open(Panel p)
         {
-            if(panel==Panel.HillPass) LeavePass();
             ClearWorldChoice();
             skyMenu=false;
             requested=default;
@@ -234,7 +233,6 @@ namespace Hills
 
         void Back()
         {
-            if(panel==Panel.HillPass && passDirections) { Open(Panel.MeadowMap); return; }
             if(panel==Panel.FreeTime && scheduleOrigin!=Panel.Map) { Open(scheduleOrigin); return; }
             if(panel is Panel.Ledger or Panel.People)
             {
@@ -455,7 +453,6 @@ namespace Hills
         {
             Map(); Deselect();
             blueprint=kind;
-            foundation=false;
             planFacing=0;
             tool=Tool.Place;
             if(town.Day!=1 || town.OldWorks==Restoration.None || !overview) return;
@@ -479,19 +476,6 @@ namespace Hills
 
         void PreviewPlan(Vector2Int cell)
         {
-            var options=target.HasValue ? town.SlopeOptions(cell.x,cell.y,blueprint,planFacing) : default;
-            if(options.support && (foundation || !options.cut))
-            {
-                world.ClearGrade();
-                world.Preview(cell.x,cell.y,blueprint,true,planFacing,true);
-                return;
-            }
-            if(options.cut)
-            {
-                world.PreviewGrade(Town.Yard(cell.x,cell.y,blueprint,planFacing),Grade.Level,options.low,true);
-                return;
-            }
-            world.ClearGrade();
             world.Preview(cell.x,cell.y,blueprint,town.CanPlace(blueprint,cell.x,cell.y,planFacing,out _,allowClearing:true),planFacing);
         }
 
@@ -535,11 +519,6 @@ namespace Hills
             if(WaitForOpening()) return;
 #endif
             ReadPlayerInput();
-            if(playing && panel==Panel.HillPass && hillCloseup)
-            {
-                FramePass();
-                world.Refresh(Mathf.Min(.1f,Time.unscaledDeltaTime),reduced);
-            }
             if(playing && panel is Panel.Map or Panel.Room or Panel.Mine or Panel.Knowledge or Panel.Cave)
                 AdvanceFrame(Min(.25f,Time.unscaledDeltaTime));
         }
@@ -1033,9 +1012,6 @@ namespace Hills
                 case ValleyWorld.MapPlace.Post when visiting && town.AtPost:
                     trailPage=TrailPage.Neighbour;
                     break;
-                case ValleyWorld.MapPlace.Baker:
-                    OpenPass();
-                    break;
                 case ValleyWorld.MapPlace.Inn when visiting:
                     ShowInnPage(InnPage.Door);
                     break;
@@ -1131,7 +1107,6 @@ namespace Hills
                 else Notice(town.MoveTo(cell.x,cell.y));
                 return;
             }
-            if(tool==Tool.Earth) { target=cell; PreviewEarth(); return; }
             if(tool==Tool.Road) { RoadPoint(cell); return; }
             if(tool==Tool.Inspect && !Personal && world.MachineAtPixel(point) is YardMachine hit)
             {
@@ -1191,8 +1166,7 @@ namespace Hills
             {
                 target=cell;
                 PreviewPlan(cell);
-                var slope=town.SlopeOptions(cell.x,cell.y,blueprint,planFacing);
-                if(!slope.cut && !slope.support && !town.CanPlace(blueprint,cell.x,cell.y,planFacing,out bool blockedAccess,allowClearing:true))
+                if(!town.CanPlace(blueprint,cell.x,cell.y,planFacing,out bool blockedAccess,allowClearing:true))
                     Notice(blueprint==Kind.Sawmill && town.TooCloseToHall(cell.x,cell.y,planFacing) ? "Leave 3 clear tiles from the village hall." : blockedAccess ? "Keep a path to the hall." : town.NearBridge(cell.x,cell.y,blueprint,planFacing) ? "Leave one tile by the bridge." : "Try rotating or choose a clear, level yard.");
                 return;
             }
@@ -1270,10 +1244,7 @@ namespace Hills
                 Notice(town.BridgeBuilder.Name+" is bringing a plank");
                 return;
             }
-            if(tool!=Tool.Place) return;
-            var options=town.SlopeOptions(p.x,p.y,blueprint,planFacing);
-            bool support=options.support && (foundation || !options.cut);
-            if(world.OrderBuilding(blueprint,p.x,p.y,planFacing,support))
+            if(tool==Tool.Place && world.OrderBuilding(blueprint,p.x,p.y,planFacing))
             {
                 int index=town.Sites.Count-1;
                 if(town.Sites[index].Clearing) { Map(); Deselect(); }

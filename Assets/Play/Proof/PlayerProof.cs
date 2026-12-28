@@ -2459,8 +2459,6 @@ namespace Hills
                 "electric-works" => (0,11),
                 "utility-yards" => (0,16),
                 "wind-power" => (0,17),
-                "shape" => (0,27),
-                "hill-pass" => (0,25),
                 "meadow-map" => (0,12),
                 "interface-motion" => (0,114),
                 "satin-menu" => (0,8),
@@ -2502,6 +2500,7 @@ namespace Hills
                 "craftwork" => (0,11),
                 "ambition" => (0,8),
                 "rivercraft" => (0,7),
+                "river" => (0,8),
                 "splines" => (0,6),
                 "crossing" => (0,10),
                 "firsttrip" => (0,8),
@@ -2716,8 +2715,6 @@ namespace Hills
                 frame++;
                 var action=scenario switch
                 {
-                    "shape" => CheckShape(frame),
-                    "hill-pass" => CheckPass(frame),
                     "meadow-map" => CheckMeadowMap(frame),
                     "interface-motion" => CheckInterfaceMotion(frame),
                     "satin-menu" => CheckSatinMenu(frame),
@@ -2813,6 +2810,7 @@ namespace Hills
                     "craftwork" => CheckCraftWork(frame),
                     "ambition" => CheckAmbition(frame),
                     "rivercraft" => CheckRiverCraft(frame),
+                    "river" => CheckRiver(frame),
                     "splines" => CheckSplines(frame),
                     "crossing" => CheckCrossing(frame),
                     "firsttrip" => CheckFirstTrip(frame),
@@ -2958,7 +2956,7 @@ namespace Hills
                 {
                     int x=pos.Item1+i-n/2,z=pos.Item2+j-n/2,k=j*(n+1)+i;
                     if(!vertices[k].Equals(Ground(x,z)) || !habitats[k].Equals((Color32)Habitat(x,z)) ||
-                       !coast[k].Equals(new Vector2(town.SeaDistance(x,z),town.OpenMeadow ? town.PassTrail(x,z) : 3)))
+                       !coast[k].Equals(new Vector2(town.SeaDistance(x,z),0)))
                         throw new Exception($"Stale landscape sample {x},{z} after move to {pos}");
                 }
             }

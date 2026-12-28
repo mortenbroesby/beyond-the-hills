@@ -50,7 +50,7 @@ namespace Hills
 
         static bool ValidWorld(Town t)
         {
-            if(t.Discovered?.Length!=Town.SightWords || !t.Known(0,0) || !t.ValidBoulders() || !t.ValidBridges() || !t.ValidMillGround() || !t.ValidInnGround() || !t.ValidEarth() || !t.ValidPass() || !t.ValidRoads()) return false;
+            if(t.Discovered?.Length!=Town.SightWords || !t.Known(0,0) || !t.ValidBoulders() || !t.ValidBridges() || !t.ValidMillGround() || !t.ValidInnGround() || !t.ValidRoads()) return false;
             for(int i=1;i<=3;i++)
                 if(t.Veins[i-1]<0 || t.Veins[i-1]>6*i) return false;
             if(t.Depth>0 || t.HeadingUnderground)
@@ -79,7 +79,7 @@ namespace Hills
             foreach(var s in t.Sites)
                 if(s==null || (uint)s.Facing>3 || (s.Kind==Kind.Hall && s.Facing!=0 && !t.InvitationSent) || !RoomVisit.Valid(s) ||
                     !t.YardInBounds(s.X,s.Z,s.Kind,s.Facing) ||
-                    s.Foundation && s.PersonalHome || !t.ValidFloor(s.X,s.Z,s.Kind,s.Facing,s.Foundation) || s.Beds==null || s.Stores?.Length!=ProductionCatalog.GoodSlots || !Enum.IsDefined(typeof(Kind),s.Kind)) return false;
+                    !t.LevelYard(s.X,s.Z,s.Kind,s.Facing) || s.Beds==null || s.Stores?.Length!=ProductionCatalog.GoodSlots || !Enum.IsDefined(typeof(Kind),s.Kind)) return false;
             if(!t.ValidCabin() || !t.ValidSiteNumbers()) return false;
             if(t.LanternCount()>(t.CabinSearched ? 1 : 0)) return false;
             if(t.FreeHammers<0) return false;

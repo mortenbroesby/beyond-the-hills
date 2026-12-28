@@ -128,7 +128,7 @@ namespace Hills
         // All solid footprints participate in routing, free walking and worker spacing.
         // The only player structure on a solo journey is the stop, listed before landmarks.
         int FirstSolid(bool replaceStop) => replaceStop && HasStop ? 1 : 0;
-        int SolidCount => Sites.Count+Dismantling.Count+(TemporaryFire ? 1 : 0)+(OpenMeadow ? 3+NorthRocks.Length : 0);
+        int SolidCount => Sites.Count+Dismantling.Count+(TemporaryFire ? 1 : 0)+(OpenMeadow ? 2 : 0);
         GridFootprint SolidArea(int index,bool yard=false)
         {
             if(index<Sites.Count)
@@ -149,8 +149,6 @@ namespace Hills
                 index--;
             }
             if(index==0) return yard ? Yard(MillX,MillZ) : Body(MillX,MillZ);
-            if(index==2) return Bakery(yard);
-            if(index>=3) return NorthRocks[index-3];
             return yard ? Yard(InnX,InnZ) : Body(InnX,InnZ);
         }
 

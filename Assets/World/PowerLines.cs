@@ -226,7 +226,7 @@ namespace Hills
                     Kind.Sawmill when mill.DistrictKit=>new Vector3(0,2.35f,.84f),
                     _=>new Vector3(0,2.79f,.5f)
                 };
-                var socket=SitePosition(mill)+FacingRotation(mill.Facing)*tap;
+                var socket=Ground(mill.X,mill.Z)+FacingRotation(mill.Facing)*tap;
                 Span(p,socket,true,Selected(p));
             }
             VisibleTurbines=0;

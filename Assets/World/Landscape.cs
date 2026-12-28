@@ -54,17 +54,9 @@ namespace Hills
         }
 
         // All three passes share this moving window and world-space samples.
-        int groundVersion;
         void StreamLandscape()
         {
             int x=RoundToInt(Centre.x/24)*24, z=RoundToInt(Centre.y/24)*24;
-            if(groundVersion!=town.GroundRevision)
-            {
-                groundVersion=town.GroundRevision;
-                originX=int.MinValue;
-                guideBounds=default;
-                foreach(var grove in groves) SeatGrove(grove.root);
-            }
             if(x==originX && z==originZ) return;
             const int side=n+1;
             // Each retained sample comes from (i+dx,j+dz) in the old window.
@@ -94,13 +86,13 @@ namespace Hills
                         int k=j*side+i, col=x+i-n/2;
                         vertices[k]=Ground(col,row);
                         habitats[k]=Habitat(col,row);
-                        coast[k]=new Vector2(town.SeaDistance(col,row),town.OpenMeadow ? town.PassTrail(col,row) : 3);
+                        coast[k]=new Vector2(town.SeaDistance(col,row),0);
                     }
                 }
             }
             originX=x;
             originZ=z;
-            UploadRelief();
+            UploadRiver();
             relief.RecalculateBounds();
             relief.RecalculateNormals();
             var centre=new Vector4(x,z,0,0);
@@ -207,7 +199,7 @@ namespace Hills
                 var cell=new Vector2Int(x,z);
                 if(!planted.Add(cell)) continue;
                 // RefreshGroves applies current occupancy before rendering.
-                if(parked.Remove(cell,out var grove)) { SeatGrove(grove.root); groves.Add(grove); }
+                if(parked.Remove(cell,out var grove)) groves.Add(grove);
                 else Populate(x,z);
             }
         }
@@ -231,13 +223,6 @@ namespace Hills
             if(town.Bank(col,row)) { Reeds(random,col,row); return; }
             if(BankDistance(col,row)<1.5f || col*col+row*row<18) return;
             var area=Town.StepArea(col,row);
-            if(town.OpenMeadow && row<=-7 && col>=-32 && col<=3 &&
-                row>=-36 && town.Rise(col,row)>0)
-            {
-                RidgeCover(col,row,area,random);
-                return;
-            }
-            if(town.PassTrail(col,row)<.85f) return;
             float x=col,z=row;
             float stand=PerlinNoise(18+x*.092f,23+z*.092f);
             float thicket=PerlinNoise(47+x*.31f,16+z*.31f);
@@ -295,17 +280,11 @@ namespace Hills
 
         public bool NeedsClearing(GridFootprint yard) => town.TimberIn(yard) || BrushIn(yard);
 
-        public bool OrderBuilding(Kind kind,int x,int z,int facing,bool foundation)
+        public bool OrderBuilding(Kind kind,int x,int z,int facing)
         {
             var order=new List<BrushCell>();
             BrushIn(Town.Yard(x,z,kind,facing),order);
-            return town.OrderBuilding(kind,x,z,facing,order,foundation);
-        }
-
-        void SeatGrove(Transform root)
-        {
-            var p=root.position;
-            root.position=Ground(p.x,-p.z);
+            return town.OrderBuilding(kind,x,z,facing,order);
         }
 
         void RefreshGroves()
@@ -704,7 +683,6 @@ namespace Hills
                     VisibleMotors++;
                 }
                 if(site.Complete && site.DistrictKit) key|=1<<12;
-                if(site.Foundation) key|=1<<3;
                 if(site.PersonalHome) key|=1<<17;
                 if(site.Homestead) key|=(site.GardenReady(town.Day) ? 1<<14 : 1<<13) | (town.AppleSeedling ? 1<<15 : 0);
                 if(site.Furnished) key|=1<<18;
@@ -714,7 +692,7 @@ namespace Hills
                 var appearance=(key,site.Field);
                 if (i<houses.Count)
                 {
-                    if (stages[i]==appearance && houses[i].position==SitePosition(site))
+                    if (stages[i]==appearance && houses[i].position==Ground(x,z))
                     {
                         if(!site.Complete) Assemble(i,site);
                         if(fields[i]!=null) FieldRows(houses[i],site,fields[i]);
@@ -733,7 +711,7 @@ namespace Hills
                     fields[i]=null;
                     continue;
                 }
-                houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome,hillside:site.Hillside,foundation:site.Foundation);
+                houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome);
                 if(site.Homestead)
                 {
                     bool ripe=site.GardenReady(town.Day);

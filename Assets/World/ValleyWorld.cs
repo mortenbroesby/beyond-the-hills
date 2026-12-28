@@ -105,13 +105,13 @@ namespace Hills
             var ray = View.ScreenPointToRay(pixelPos);
             // Bisect the ray over the height range. Iteration by projecting
             // vertically can oscillate on ramps facing the camera.
-            float low=Town.MinGrade*Town.LevelHeight, high=Town.MaxGrade*Town.LevelHeight;
+            float low=0, high=20;
             Vector3 p=default;
             for(int i=0;i<18;i++)
             {
                 float h=(low+high)*.5f;
                 p=ray.GetPoint((h-ray.origin.y)/ray.direction.y);
-                if(h<Height(p.x,-p.z,true)) low=h;
+                if(h<Height(p.x,-p.z)) low=h;
                 else high=h;
             }
             return new Vector2(p.x,-p.z);
@@ -120,14 +120,13 @@ namespace Hills
         public Vector3 Ground(float x, float z) => new Vector3(x,Height(x,z),-z);
 
         // Match the exact diagonal and two triangles of each landscape square.
-        float Height(float x,float z,bool picking=false)
+        float Height(float x,float z)
         {
-            int Read(int col,int row) => picking ? town.Rise(col,row) : RenderRise(col,row);
             int a=FloorToInt(x), b=FloorToInt(z);
             float u=x-a, v=z-b;
-            int nw=Read(a,b),ne=Read(a+1,b),sw=Read(a,b+1),se=Read(a+1,b+1);
-            return Surface(nw,ne,sw,se,u,v,Inset(a,b,nw,ne,picking),Inset(a,b+1,sw,se,picking),
-                ChangedCorners(a,b,nw,ne,sw,se));
+            int left=town.Rise(a,b+1), right=town.Rise(a+1,b);
+            return .4f*(u+v<=1 ? (1-u-v)*town.Rise(a,b)+u*right+v*left
+                : (u+v-1)*town.Rise(a+1,b+1)+(1-u)*left+(1-v)*right);
         }
 
         partial void BeginResidentSample();
@@ -135,7 +134,7 @@ namespace Hills
 
         public void Refresh(float delta,bool reduced=false)
         {
-            if(!reduced) clock += delta;
+            if(!reduced) { clock+=delta; AdvanceWater(delta); }
             foreach (var mat in materials)
                 mat.SetFloat("_Clock",clock);
             BeginStreamSample();
@@ -159,9 +158,6 @@ namespace Hills
             StackLogs(delta,reduced);
             ShowBread();
             ShowSecrets();
-            UpdateHillLandscape(reduced);
-            UpdateHillBaker(reduced);
-            ShowHillCut();
             RunMills(reduced ? 0 : delta);
             RunMachines(reduced ? 0 : delta);
             BeginResidentSample();
@@ -305,7 +301,6 @@ namespace Hills
 
         public void HidePreview()
         {
-            ClearGrade();
             if(roadGuide) roadGuide.enabled=false;
             if(poleChange.HasValue || towerChange.HasValue || machinePlan.HasValue || blockedMachine) ShowPoles(null,true);
             if(preview) preview.gameObject.SetActive(false);
@@ -318,23 +313,21 @@ namespace Hills
         public void GroveGuide(int x,int z,bool valid) => GuideArea(Town.Yard(x,z),valid);
 
         int shownFacing;
-        bool shownFoundation;
-        public void Preview(int x,int z,Kind kind,bool valid,int facing=0,bool foundation=false)
+        public void Preview(int x,int z,Kind kind,bool valid,int facing=0)
         {
             bool building=kind!=Kind.Hall || town.SoloJourney;
             var bounds=building ? Town.Yard(x,z,kind,facing) : Town.StepArea(x,z);
             GuideArea(bounds,valid,facing:building ? facing : -1);
-            if(!building || !valid || kind!=Kind.Hall && !foundation && NeedsClearing(bounds))
+            if(!building || !valid || kind!=Kind.Hall && NeedsClearing(bounds))
             {
                 if(preview) preview.gameObject.SetActive(false);
                 return;
             }
-            if(!preview || shownFoundation!=foundation || shownFacing!=facing || kind!=shownKind || shownAnchor.x!=x || shownAnchor.y!=z)
+            if(!preview || shownFacing!=facing || kind!=shownKind || shownAnchor.x!=x || shownAnchor.y!=z)
             {
                 if(preview) Destroy(preview.gameObject);
                 shownFacing=facing;
-                shownFoundation=foundation;
-                preview=Structure(kind,x,z,4,facing,foundation:foundation);
+                preview=Structure(kind,x,z,4,facing);
                 preview.name="Building preview";
                 if(kind==Kind.Hall)
                 {
