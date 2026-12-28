@@ -35,7 +35,7 @@ namespace Hills
 #endif
 
         // Tools/Runa/bake.mjs samples the approved GLB. Keep a single immutable
-        // copy of the walk (including the cloth solver) across all hero views.
+        // copy of both authored strides across all hero views.
         internal bool IsTraveller => traveller!=null;
         internal Matrix4x4 PackPose {get; private set;}
         internal void Dress(int tier) => traveller.Dress(tier);
@@ -45,12 +45,12 @@ namespace Hills
             sealed class Pattern
             {
                 internal readonly Vector3[][] Frames;
-                internal readonly Vector3[,] Elbows, Knuckles;
                 internal readonly Color32[] Colours;
                 internal readonly Vector4[] UV;
                 internal readonly float[] Arms;
                 internal readonly int[] Triangles, Sleeve;
                 internal readonly Matrix4x4[] Bind=new Matrix4x4[4];
+                internal readonly Matrix4x4 ToolBind;
 
                 public Pattern()
                 {
@@ -64,6 +64,8 @@ namespace Hills
                         var palm=Point();
                         Bind[i]=Segment(shoulder,elbow).inverse;
                         Bind[i+1]=Segment(elbow,palm).inverse;
+                        // A load rests on the open knuckles. A handle sits nearer the wrist.
+                        if(i==2) ToolBind=Segment(elbow,Vector3.Lerp(palm,elbow,.21f)).inverse;
                     }
                     Colours=new Color32[count];
                     UV=new Vector4[count];
@@ -80,20 +82,14 @@ namespace Hills
                     Sleeve=sleeve.ToArray();
                     Triangles=new int[indices];
                     for(int i=0;i<indices;i++) Triangles[i]=input.ReadUInt16();
-                    Frames=new Vector3[steps+1][];
-                    Elbows=new Vector3[steps+1,2];
-                    Knuckles=new Vector3[steps+1,2];
-                    for(int j=0;j<=steps;j++)
+                    Frames=new Vector3[2*steps+1][];
+                    for(int j=0;j<Frames.Length;j++)
                     {
                         Frames[j]=new Vector3[count];
                         for(int i=0;i<count;i++) Frames[j][i]=Point();
-                        for(int side=0;side<2;side++)
-                        {
-                            float sign=side==0 ? -1 : 1;
-                            Elbows[j,side]=ArmCentre(Frames[j],Arms,Sleeve,sign*.35f);
-                            Knuckles[j,side]=ArmCentre(Frames[j],Arms,Sleeve,sign*.68f);
-                        }
                     }
+                    if(input.BaseStream.Position!=input.BaseStream.Length)
+                        throw new InvalidDataException("Unexpected traveller pose data");
                 }
             }
 
@@ -104,8 +100,6 @@ namespace Hills
             internal readonly Vector3[] Forearm=new Vector3[2];
             readonly Vector3[] trim=new Vector3[2];
             readonly Vector3[] posed=new Vector3[pattern.UV.Length];
-            readonly Matrix4x4[] flex=new Matrix4x4[2];
-            readonly Vector3[] knuckles=new Vector3[2], tips=new Vector3[2];
             readonly Matrix4x4[] arms=new Matrix4x4[4];
             internal readonly Mesh Skin=new Mesh {name="Runa"};
 
@@ -136,54 +130,30 @@ namespace Hills
             {
                 bool oneHanded=hold is Hold.Rod or Hold.Spear;
                 var frames=pattern.Frames;
-                int steps=frames.Length-1;
+                int steps=(frames.Length-1)/2;
                 float phase=Repeat(cycle,1)*steps;
                 int frame=FloorToInt(phase);
                 var a=frames[1+frame%steps];
                 var b=frames[1+(frame+1)%steps];
+                // The source run starts on the opposite foot to the walk.
+                int sprint=(frame+steps/2)%steps;
+                var fastA=frames[1+steps+sprint];
+                var fastB=frames[1+steps+(sprint+1)%steps];
                 var idle=frames[0];
                 for(int j=0;j<4;j++)
                     arms[j]=joints[(j<2 ? (int)Bone.LArm : (int)Bone.RArm)+j%2]*pattern.Bind[j];
+                if(oneHanded || !loaded && lift>0)
+                    arms[3]=joints[(int)Bone.RArm+1]*pattern.ToolBind;
                 // Lock the spear hand through the entire stride. Leave the other arm free.
                 float Reach(float mark) => oneHanded && mark<0 ? 0 : hold==Hold.Spear ? 1 :
                     loaded ? 1 : Max(mark>0 ? lift : 0,Max(strike,tend));
                 var gripPoint=joints[(int)Bone.RHand].MultiplyPoint3x4(Vector3.zero);
-                // Keep the sampled shoulder swing. Flex each forearm about its
-                // moving elbow, folding a little further on the forward swing.
-                if(run>0 && !loaded)
-                for(int side=0;side<2;side++)
-                {
-                    Vector3 Pivot(Vector3[,] points) => Vector3.Lerp(points[0,side],
-                        Vector3.Lerp(points[1+frame,side],points[1+(frame+1)%steps,side],phase-frame),weight);
-                    var elbow=Pivot(pattern.Elbows);
-                    float angle=Lerp(47,68,InverseLerp(-.08f,.06f,elbow.z))*run;
-                    Matrix4x4 Around(Vector3 pivot,Quaternion turn) =>
-                        Matrix4x4.TRS(pivot,turn,Vector3.one)*Matrix4x4.Translate(-pivot);
-                    flex[side]=Around(elbow,Quaternion.Euler(-angle,0,0));
-                    var palm=knuckles[side]=Pivot(pattern.Knuckles);
-                    var inward=side==0 ? Vector3.right : Vector3.left;
-                    tips[side]=palm+.022f*inward+.018f*(elbow-palm).normalized;
-                }
                 for(int i=0;i<posed.Length;i++)
                 {
-                    var p=Vector3.Lerp(idle[i],Vector3.Lerp(a[i],b[i],phase-frame),weight);
-                    // Lift the swinging boot while keeping the supporting foot planted.
-                    if(run>0 && idle[i].y<.45f)
-                        p.y+=Max(0,p.y-idle[i].y)*run*InverseLerp(.45f,.12f,idle[i].y)*.8f;
+                    var stride=Vector3.Lerp(a[i],b[i],phase-frame);
+                    if(run>0) stride=Vector3.Lerp(stride,Vector3.Lerp(fastA[i],fastB[i],phase-frame),run);
+                    var p=Vector3.Lerp(idle[i],stride,weight);
                     float arm=pattern.Arms[i];
-                    if(run>0 && !loaded && Abs(arm)>.32f)
-                    {
-                        int side=arm<0 ? 0 : 1;
-                        if(Abs(arm)>.65f)
-                        {
-                            // Fold the fingertips back toward the palm while retaining
-                            // the width of the knuckles and the relaxed thumb.
-                            float t=InverseLerp(.65f,.81f,Abs(arm));
-                            var curled=Vector3.Lerp(knuckles[side],tips[side],t*t);
-                            p=Vector3.Lerp(p,curled,run*SmoothStep(0,.92f,t));
-                        }
-                        p=Vector3.Lerp(p,flex[side].MultiplyPoint3x4(p),SmoothStep(0,1,InverseLerp(.32f,.39f,Abs(arm))));
-                    }
                     // Bend the upper body over the work, leaving feet planted.
                     float bend=Max(Abs(arm)>.1f ? 1 : 0,InverseLerp(.28f,.61f,p.y));
                     p=Vector3.LerpUnclamped(p,torso.MultiplyPoint3x4(p),bend);

@@ -25,10 +25,10 @@ Shader "Valley/Resident" {
         float2 uv=i.rest.xy;
         float id=floor(i.rest.z+.5);
         float2 tile=float2(fmod(id,3),floor(id/3));
-        float2 at=(tile*528+8+frac(uv)*512)/float2(1584,1056);
+        float2 at=(tile*528+8+frac(uv)*512)/float2(1584,1584);
         at.y=1-at.y;
         float2 dx=ddx(uv),dy=ddy(uv);
-        float2 scale=float2(512./1584.,-512./1056.);
+        float2 scale=float2(512./1584.,-512./1584.);
         dye*=tex2Dgrad(_RunaColour,at,dx*scale,dy*scale).rgb;
         float3 bump=tex2Dgrad(_RunaRelief,at,dx*scale,dy*scale).rgb*2-1;
         // Reconstruct tangent directions on the moving cloth.

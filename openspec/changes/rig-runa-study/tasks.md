@@ -3,7 +3,7 @@
 - [x] 1.1 Store the T-pose sheet and face reference with the study. Link them from the art guide.
 - [x] 1.2 Bind the detailed and lighter mesh to a skeleton with idle and walk loops. Keep playable assets unchanged.
 - [x] 1.3 Check embedded maps, skin weights, poses, stride, contacts, accessory motion and loop closure. Inspect animated front, profile and back views and record limitations.
-- [ ] 1.4 Owner reviews the study in motion before deciding whether to commission game integration.
+- [x] 1.4 Owner reviewed the study in motion before deciding whether to commission game integration.
 - [x] 1.5 Retarget and check Idle, Walk, Run and Wave from the existing CC0 source. Document the adjustments.
 - [x] 1.6 Inspect baked contact shading and light clothing wear on both meshes.
 - [x] 1.7 Review articulated hands from the palm, back and side in T-pose and motion.
@@ -24,3 +24,5 @@
 - [x] 2.3 Inspect the quieter expression in frontal and oblique views on both meshes.
 
 Across 64 samples, the running hand arcs in profile changed from roughly 103° and 40° to 71° and 70°. Inspected the sleeve and embroidered trim in side and rear views at opposing walk poses on both meshes. Checked the closed lips from the front and at an angle. Retained the original portrait.
+
+The owner approved replacing playable Runa with this model after #400. See [the implementation](../adopt-playable-traveller/tasks.md).
