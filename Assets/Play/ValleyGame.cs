@@ -795,7 +795,8 @@ namespace Hills
 
         Vector2 press,last;
         bool dragging, pinching, steering;
-        float pinchSpan;
+        Vector2 previousPair;
+        int firstFinger,secondFinger;
         Vector2 thumb;
         Vector2 StickCentre
         {
@@ -825,6 +826,12 @@ namespace Hills
 
         void TurnView(int steps)
         {
+            RotateView(90f*steps);
+            world.Refresh(0,reduced);
+        }
+
+        void RotateView(float degrees)
+        {
             // A press begun before a turn must never pick the newly exposed ground.
             dragging=false;
             if(gardenCell.HasValue && Personal)
@@ -832,7 +839,7 @@ namespace Hills
                 var targetCell=gardenCell.Value;
                 world.Focus(Town.FineCentre(targetCell.x),Town.FineCentre(targetCell.y));
             }
-            world.Turn(steps,reduced);
+            world.RotateMap(degrees);
         }
 
         Vector2 stickInput;
@@ -883,28 +890,73 @@ namespace Hills
                     KeyboardStep(direction,Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
             }
         }
+        static float KeyTurn(bool left,bool right,float seconds) =>
+            left==right ? 0 : (right ? 90 : -90)*seconds;
+
+        // Both views consume a gesture through the last release. A trailing
+        // finger must never pick the new ground or place furniture.
+        bool CaptureGesture(int count)
+        {
+            if(count<2 && !pinching) return false;
+            dragging=steering=false;
+            pinching=count>0;
+            if(count!=2) previousPair=default;
+            return true;
+        }
+
+        bool CameraInput(bool room)
+        {
+            int count=Input.touchCount;
+            if(CaptureGesture(count))
+            {
+                if(count==2) CameraPair(Input.GetTouch(0),Input.GetTouch(1),room);
+                return true;
+            }
+            if(count==0)
+            {
+                float turn=KeyTurn(Input.GetKey(KeyCode.Q),Input.GetKey(KeyCode.E),Time.unscaledDeltaTime);
+                if(turn!=0)
+                {
+                    dragging=false;
+                    if(room) world.RotateRoom(turn);
+                    else RotateView(turn);
+                }
+            }
+            return false;
+        }
+
+        void CameraPair(Touch a,Touch b,bool room)
+        {
+            if(a.fingerId>b.fingerId) (a,b)=(b,a);
+            var pair=b.position-a.position;
+            if(a.phase is TouchPhase.Ended or TouchPhase.Canceled ||
+               b.phase is TouchPhase.Ended or TouchPhase.Canceled || pair.sqrMagnitude<400)
+            {
+                previousPair=default;
+                return;
+            }
+            // Compare positions, since Web can repeat stale touch deltas.
+            if(previousPair!=Vector2.zero && a.fingerId==firstFinger && b.fingerId==secondFinger &&
+               a.phase!=TouchPhase.Began && b.phase!=TouchPhase.Began)
+            {
+                if(!room) Magnify(pair.magnitude/previousPair.magnitude);
+                float cross=previousPair.x*pair.y-previousPair.y*pair.x;
+                float turn=Atan2(cross,Vector2.Dot(previousPair,pair))*Rad2Deg;
+                if(turn!=0)
+                {
+                    if(room) world.RotateRoom(turn);
+                    else RotateView(turn);
+                }
+            }
+            previousPair=pair;
+            firstFinger=a.fingerId;
+            secondFinger=b.fingerId;
+        }
+
         void InputMap()
         {
-            if(CanTurnMap && !pinching && Input.touchCount<2)
-            {
-                int steps=(Input.GetKeyDown(KeyCode.E) ? 1 : 0)-(Input.GetKeyDown(KeyCode.Q) ? 1 : 0);
-                if(steps!=0) TurnView(steps);
-            }
+            if(CameraInput(false)) return;
             if(WalkingMode) KeyboardWalk();
-            if(Input.touchCount>=2)
-            {
-                Touch a=Input.GetTouch(0),b=Input.GetTouch(1);
-                float span=Max(20,(a.position-b.position).magnitude);
-                // Web touch events may repeat the last delta across frames.
-                // Compare consecutive spans so held fingers never keep zooming.
-                if(pinching && a.phase!=TouchPhase.Began && b.phase!=TouchPhase.Began &&
-                    a.phase!=TouchPhase.Ended && b.phase!=TouchPhase.Ended &&
-                    a.phase!=TouchPhase.Canceled && b.phase!=TouchPhase.Canceled)
-                    Magnify(span/pinchSpan);
-                pinchSpan=span;
-                pinching=true; dragging=steering=false; return;
-            }
-            if(pinching) { if(Input.touchCount==0) pinching=false; return; }
             if(!WalkingMode || Input.touchCount==0) steering=false;
             bool touch=Input.touchCount==1;
             var finger=touch ? Input.GetTouch(0) : default;

@@ -478,11 +478,13 @@ Sending a party beyond a border is different from keeping a workshop supplied th
 
 ### 26 · What changes as I zoom?
 
-**Four bearings at a fixed isometric tilt (B, amended)**
+**Free rotation at a fixed isometric tilt (B, amended)**
 
-Zoom smoothly and turn in 90° steps around the current centre. Keep strict isometry and the same zoom through every turn. Share buildings, characters, props and animations across scales. Guide Runa at garden scale. Keep the current controls at every scale. Open Actions → Build to plan while playing as Runa. For staffing tap the cottage icon and use the portrait in the same spot to return. Keep the person, job, cargo, clock and choice of who builds through both changes. A placement preview keeps its own tools.
+Zoom smoothly and rotate continuously around the current centre. Hold the orthographic tilt and scale unless the player also zooms. Share buildings, characters, props and animations across scales. Guide Runa at garden scale. Keep the current controls at every scale. Open Actions → Build to plan while playing as Runa. For staffing tap the cottage icon and use the portrait in the same spot to return. Keep the person, job, cargo, clock and choice of who builds through both changes. A placement preview keeps its own tools.
 
 Pick a porter beside a distinctive bend. Zoom until you can inspect the load, then pull back. Check that the name shortcut returns to the same person. The same porter should have moved just as far as the elapsed game time permits. Watch the feet, roof edge and tree canopy as you go. Turn twice to see the other bank and twice more to check the original view. The resident and job stay the same. [Engineering evidence](#engineering-direction) sets the limits of what has been tested.
+
+**Camera amendment · 28 December 2026.** The owner chose continuous rotation so players can see between buildings and inspect furniture from any angle. Twist two fingers or hold Q/E outdoors and inside buildings. Release to hold the angle. Room rotation is independent. Retain the four reference views, quarter-turn shortcuts and [screen-relative walking](#decision-27). [Camera checks](openspec/changes/rotate-camera-freely/tasks.md)
 
 **Camera amendment · 20 December 2026.** A single bearing protected orientation across scales. It hid the reverse faces of new models and made it hard to inspect work behind the hall. The owner selected “Rotate in 90° steps around the village while keeping the isometric tilt.” Keep the original opening view and [screen-relative personal control](#decision-27). [Four-view checks](openspec/changes/rotate-village/tasks.md) cover the change.
 

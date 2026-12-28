@@ -12,7 +12,8 @@ namespace Hills
         Material chartPaint;
         const int ChartRadius=34, ChartReach=43;
         int chartOriginX;
-        int chartDiscovery, chartRoads, chartBearing;
+        int chartDiscovery, chartRoads;
+        float chartYaw;
 
         void ReturnToAdventure()
         {
@@ -70,9 +71,9 @@ namespace Hills
                 UpdateChartGrid();
                 chartDiscovery=town.DiscoveryRevision;
                 chartRoads=town.MapRevision;
-                chartBearing=-1;
+                chartYaw=-1;
             }
-            if(!chart.IsCreated() || chartBearing!=world.Bearing)
+            if(!chart.IsCreated() || chartYaw!=world.Yaw)
             {
                 if(!chartPaint) chartPaint=new Material(Resources.Load<Shader>("AdventureChart"));
                 chartPaint.SetVector("_Across",(Vector3)(chartRight/ChartScale));
@@ -82,7 +83,7 @@ namespace Hills
                 var previous=RenderTexture.active;
                 try { Graphics.Blit(chartGrid,chart,chartPaint); }
                 finally { RenderTexture.active=previous; }
-                chartBearing=world.Bearing;
+                chartYaw=world.Yaw;
             }
             Picture(rect,chart);
             Vector2 north=rect.position+new Vector2(32,32)+ChartOffset(0,-1).normalized*21;

@@ -37,7 +37,7 @@ namespace Hills
                 View.transform.SetParent(transform, false);
             }
             View.orthographic = true;
-            View.transform.rotation = Quaternion.LookRotation(new Vector3(1,-1,1));
+            View.transform.rotation = Projection(0);
             View.nearClipPlane = .1f;
             View.farClipPlane = 220;
             View.clearFlags = CameraClearFlags.SolidColor;
@@ -74,23 +74,38 @@ namespace Hills
             Centre = new Vector2(Clamp(x,-town.MapRadius,town.MapMaxCoord), Clamp(z,-town.MapRadius,town.MapMaxCoord));
             View.transform.position = Ground(Centre.x,Centre.y) - View.transform.forward * 105;
         }
-        int bearing;
-        public int Bearing => bearing;
+        readonly List<(Transform part,Vector3 offset)> illustrations=new();
+        int nextSweep=512;
+        public float Yaw { get; private set; }
+        public int Bearing => RoundToInt(Yaw/90f)%4; // Reference views for captures.
+        static Quaternion Projection(float yaw) =>
+            Quaternion.Euler(0,yaw,0)*Quaternion.LookRotation(new Vector3(1,-1,1));
+
         public void Turn(int steps,bool reduced=false)
         {
-            bearing=(bearing+steps%4+4)%4;
-            var next=Quaternion.Euler(0,90*bearing,0)*Quaternion.LookRotation(new Vector3(1,-1,1));
-            var delta=next*Quaternion.Inverse(View.transform.rotation);
+            RotateMap(90f*steps);
+            Refresh(0,reduced);
+        }
+
+        // Live input is followed by the ordinary frame refresh.
+        public void RotateMap(float degrees)
+        {
+            Yaw=Repeat(Yaw+degrees,360);
+            var next=Projection(Yaw);
             View.transform.rotation=next;
             Focus(Centre.x,Centre.y);
-            // Keep each illustration's local foot fixed to its plot.
-            foreach(var part in GetComponentsInChildren<Transform>(true))
+            // Reproject from authored offsets so repeated turns never move a foot.
+            for(int i=illustrations.Count-1;i>=0;i--)
             {
-                if(part.name is not ("Paint" or "Detail")) continue;
-                part.localPosition=delta*part.localPosition;
-                part.localRotation=next;
+                var (part,offset)=illustrations[i];
+                if(!part)
+                {
+                    illustrations[i]=illustrations[^1];
+                    illustrations.RemoveAt(illustrations.Count-1);
+                    continue;
+                }
+                part.SetLocalPositionAndRotation(next*offset,next);
             }
-            Refresh(0,reduced);
         }
 
         public void Pan(Vector2 pixelDelta)
@@ -179,14 +194,25 @@ namespace Hills
             return renderer;
         }
 
-        void Frame(MeshRenderer r, string sheet, Rect pixels, float width, Vector2 pivot, bool flip=false, float sway=0, MeshRenderer cast=null, float tone=0)
+        void Frame(MeshRenderer r, string sheet, Rect pixels, float width, Vector2 pivot, bool flip=false, float sway=0, MeshRenderer cast=null, float tone=0,bool scenery=false)
         {
             var tex = sheets[sheet];
             r.enabled=true;
             var scale = new Vector3(flip ? -width : width, width*pixels.height/pixels.width,1);
             r.transform.localScale = scale;
             r.transform.localRotation = View.transform.rotation;
-            r.transform.localPosition = -(View.transform.rotation * Vector3.Scale(pivot,scale));
+            var offset=-Vector3.Scale(pivot,scale);
+            r.transform.localPosition = View.transform.rotation*offset;
+            if(scenery)
+            {
+                // Streaming can retire scenery even when the camera never turns.
+                if(illustrations.Count>=nextSweep)
+                {
+                    illustrations.RemoveAll(item=>!item.part);
+                    nextSweep=illustrations.Count+512;
+                }
+                illustrations.Add((r.transform,offset));
+            }
             props.Clear();
             props.SetTexture("_MainTex", tex);
             props.SetVector("_Rect",new Vector4(pixels.x/tex.width,1-pixels.yMax/tex.height,pixels.width/tex.width,pixels.height/tex.height));
@@ -231,7 +257,7 @@ namespace Hills
             if(tree) { var biome=Habitat(x,z); tone+=biome.g*.55f-biome.r*.52f; }
             Frame(Draw("Paint",quad,rock ? lowPaint : paint,root),sheet,rect,width,
                 pivot,flip:flip,
-                sway:tree ? .012f : 0,cast:cast,tone:tone);
+                sway:tree ? .012f : 0,cast:cast,tone:tone,scenery:true);
             if (rock && radius>0) Shadow(root,radius);
             return root;
         }

@@ -278,6 +278,40 @@ namespace Hills
         float inspectionZoom;
         int orderedCell,initialPlanks;
 
+        void CheckFreeCamera()
+        {
+            var centre=world.Centre;
+            float size=world.Size,tilt=world.View.transform.forward.y,startZoom=zoom;
+            for(int i=0;i<165;i++) RotateView(KeyTurn(false,true,1f/60));
+            RotateView(KeyTurn(false,true,1.5f));
+            RotateView(KeyTurn(false,false,1));
+            if(Mathf.Abs(world.Yaw-22.5f)>.01f || world.Centre!=centre || world.Size!=size ||
+               Mathf.Abs(tilt-world.View.transform.forward.y)>.0001f ||
+               Vector2.Distance(world.GroundAt(world.View.pixelRect.center),centre)>.01f)
+                throw new Exception("Free rotation changed focus, tilt or projection");
+
+            var a=new Touch { fingerId=7,position=Vector2.zero,phase=TouchPhase.Moved };
+            var b=new Touch { fingerId=9,position=new Vector2(100,0),phase=TouchPhase.Moved };
+            steering=dragging=true;
+            if(!CaptureGesture(2) || steering || dragging) throw new Exception("Gesture takeover");
+            CameraPair(a,b,false);
+            b.position=new Vector2(100,100);
+            CameraPair(b,a,false);
+            CameraPair(a,b,false);
+            b.fingerId=11;
+            b.position=new Vector2(-100,0);
+            CameraPair(a,b,false);
+            b.phase=TouchPhase.Canceled;
+            CameraPair(a,b,false);
+            if(Mathf.Abs(world.Yaw-67.5f)>.01f || Mathf.Abs(zoom-startZoom/Mathf.Sqrt(2))>.001f ||
+                previousPair!=Vector2.zero) throw new Exception("Pinch, twist or contact replacement");
+            if(!CaptureGesture(1) || !pinching || !CaptureGesture(0) || pinching || CaptureGesture(1))
+                throw new Exception("Gesture release leaked or blocked a fresh tap");
+            zoom=startZoom;
+            RotateView(KeyTurn(true,false,.5f));
+            world.Refresh(0,true);
+        }
+
         ProofAction CheckVillageRooms(int step)
         {
             switch(step)
@@ -296,18 +330,30 @@ namespace Hills
                     SelectSite(1,true);
                     initialPlanks=town.Available(Good.Plank);
                     inspectionZoom=zoom;
+                    CheckFreeCamera();
                     Shot("Inspect");
                     break;
                 case 2:
                     PressOrder(MapCommand.Inside);
                     GuestAction("Stairs");
-                    world.TurnRoom(1);
+                    var a=new Touch { fingerId=1,phase=TouchPhase.Moved };
+                    var b=new Touch { fingerId=2,phase=TouchPhase.Moved,position=Vector2.right*100 };
+                    CaptureGesture(2);
+                    CameraPair(a,b,true);
+                    b.position=new Vector2(100,100*Mathf.Tan(22.5f*Mathf.Deg2Rad));
+                    CameraPair(a,b,true);
+                    CaptureGesture(0);
+                    if(Mathf.Abs(world.InteriorCamera(false).transform.forward.z)>.001f ||
+                       zoom!=inspectionZoom) throw new Exception("Room twist");
+                    AdvanceRoom(0);
+                    Shot("Axis");
                     if(Personal || !villageRoom || town.Controlled>=0 || visit.Level!=1 ||
                         hitLayer.Q<ScreenAction>("Sleep")!=null) throw new Exception("Village inspection");
-                    Shot("Inside");
                     break;
                 case 3:
                     GuestAction("Plan chest");
+                    world.RotateRoom(-63);
+                    if(Mathf.Abs(world.Yaw-22.5f)>.01f) throw new Exception("Outdoor angle changed");
                     orderedCell=visit.Cells-visit.Width*3+1;
                     RoomTap(world.RoomPixel(orderedCell));
                     if(!canPlacePiece || previewCell!=orderedCell) throw new Exception("Preview chest");

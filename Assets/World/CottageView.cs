@@ -193,7 +193,7 @@ namespace Hills
             }
             interior.gameObject.SetActive(true);
             View.enabled=false;
-            inside.transform.rotation=View.transform.rotation;
+            roomYaw=Yaw;
             TurnRoom(0);
             roomWalker.gameObject.SetActive(worker!=null);
             if(worker!=null)
@@ -213,13 +213,16 @@ namespace Hills
             stride=roomWeight=0;
         }
 
-        public void TurnRoom(int steps)
+        float roomYaw;
+        public void TurnRoom(int steps) => RotateRoom(90f*steps);
+        public void RotateRoom(float degrees)
         {
+            roomYaw=Repeat(roomYaw+degrees,360);
             var t=inside.transform;
-            t.rotation=Quaternion.Euler(0,90*steps,0)*t.rotation;
+            t.rotation=Projection(roomYaw);
             t.localPosition=Vector3.up*.66f-t.forward*12;
             foreach(var wall in roomWalls)
-                wall.gameObject.SetActive(Vector3.Dot(t.forward,wall.forward)>0);
+                wall.gameObject.SetActive(Vector3.Dot(t.forward,wall.forward)>.0001f);
         }
 
         public void ShowOutside()
@@ -235,7 +238,7 @@ namespace Hills
         public void RoomFrame(RoomVisit room,int goal,bool arranging,float dt,bool reduced)
         {
             // Reserve the header and the action strip even on a short landscape phone.
-            float span=(HalfWidth+HalfDepth)*.707107f;
+            float span=Sqrt(HalfWidth*HalfWidth+HalfDepth*HalfDepth);
             inside.orthographicSize=Max(4.25f,Max(1.95f+.83f*span,(span+.50f)/inside.aspect));
             ShowWork(room.House);
             ShowFitter(room,reduced);

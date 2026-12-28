@@ -560,10 +560,10 @@ namespace Hills
         void EnterFoundedVillage()
         {
             float elapsed=age, previousZoom=zoom;
-            int bearing=world.Bearing;
+            float yaw=world.Yaw;
             StartValley(null,town);
             age=elapsed;
-            world.Turn(bearing,true);
+            world.RotateMap(yaw);
             if(Personal) zoom=previousZoom;
             else Centre();
             world.Size=zoom;
