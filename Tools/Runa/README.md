@@ -1,4 +1,4 @@
-# Editing playable Runa
+# Editing Runa and the fitted villagers
 
 The [lighter traveller](../../art/runa-study/Runa-low-rig.glb) is the game master. See [Runa in motion](../../art/runa-study/README.md) for the reference art, higher resolution model and source credits.
 
@@ -7,12 +7,19 @@ Use Node 22. From this directory run
 ```sh
 npm ci --ignore-scripts
 node check-study.mjs
+node check-cast.mjs
 npm run build
 ```
 
-Commit the changed GLB and generated Runa.bytes, RunaColour.png and RunaRelief.png in Assets/Resources. Keep their metadata. The web preview and full Addressables textures share these PNGs.
+Commit the changed GLB and generated Runa.bytes, Marta.bytes, Erik.bytes, VillageMotion.bytes, RunaColour.png and RunaRelief.png in Assets/Resources. Keep their metadata. The web preview and full Addressables textures share these PNGs.
 
-## Editing the model
+## Fitted villagers
+
+[The pair](../../art/village-cast/README.md) shares 32 samples each of Idle, Walk and Run. [The importer](cast.mjs) reflects the artwork into Unity coordinates, scales the boots-to-crown height to the village, and stores each T-pose with two joint influences per vertex. VillageMotion holds only the common hierarchy, root positions and local rotations. Keep the order of the wrist and finger chains in sync with [the work poses](../../Assets/World/VillageMotion.cs).
+
+The first nine atlas tiles belong to Runa. Marta and Erik occupy tiles 9 and 10. The atlas is three columns by four rows of padded 528-pixel tiles. When adding a row, update the dimensions in Resident.shader. The **population** proof checks the GPU walker against the interior mesh and captures walking, turning, carrying and hammering. Inspect both hands and the shoulder seams after rebaking.
+
+## Editing Runa
 
 Import the lightweight GLB in a modeller. Preserve metres, the T-pose, node names, embedded maps and actions. Keep the model under 12,000 vertices. The player uses the resting Idle pose and twenty frames each of Walk and Run. Wave and the animated blink remain available in the source. Keep the skirt and mantle rigged. Review the [bake](bake.mjs) when changing limb lengths, bind axes, mesh names or shared materials.
 

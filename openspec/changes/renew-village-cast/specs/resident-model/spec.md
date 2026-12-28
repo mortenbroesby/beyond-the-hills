@@ -34,3 +34,15 @@ The game SHALL replace all non-hero resident models with a cast based on twelve 
 - **WHEN** an artist opens the new Marta or Erik master
 - **THEN** the skeleton retains the approved traveller hierarchy including independent fingers
 - **AND** the source locomotion plays at the character’s own proportions with a grounded standing pose and no detached clothing
+
+#### Scenario: Compare standing heights
+
+- **WHEN** a fitted villager stands beside the playable traveller
+- **THEN** their height is within the normal individual range around Runa’s measured standing height
+- **AND** their tools and loads still meet their hands
+
+#### Scenario: Travel with a pack
+
+- **WHEN** Runa walks, runs or bends in any pack tier
+- **THEN** the shaped pack remains attached to her back, with visible closures and clear arm movement
+- **AND** tier changes remain recognisable without changing capacity or controls

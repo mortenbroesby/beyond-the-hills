@@ -3,9 +3,10 @@
 - [x] 1.1 Inventory all eighteen non-hero slots and review the current player portraits in the population proof. Record the [roster](design.md).
 - [x] 1.2 Draw Marta and Erik individually in matching front and side T-poses. Review against existing captures and Runa.
 - [x] 1.3 Sculpt and texture both, then fit Runa’s rig and clips. Compare the hands, faces, stance and silhouette against their sheets.
-- [ ] 1.4 Build a repeatable import for both and measure mesh, texture, animation, memory and player costs before scaling up.
-- [ ] 1.5 Integrate both and inspect walking, turning, loads, tools and work in the player at desktop and phone sizes.
-
+- [x] 1.4 Build a repeatable import for both and measure mesh, texture, animation, memory and player costs before scaling up.
+- [x] 1.5 Integrate both and inspect walking, turning, loads, tools and work in the player at desktop and phone sizes.
+- [x] 1.6 Verify standing heights against playable Runa and preserve individual variation.
+- [ ] 1.7 Fit Runa’s three trail packs to her moving back and inspect rear and profile player views.
 ## 2. Complete twelve base prototypes
 
 For each pair preserve the two drawings, editable models and maps, check rig and fit, then integrate and review the player views before marking it complete.
@@ -32,3 +33,10 @@ Reviewed [the two full T-pose sheets](../../../art/village-cast/README.md) at 15
 ### First pair evidence
 
 For 1.3, `node Tools/Runa/check-cast.mjs` checked Runa’s hierarchy, motion tracks, weights, Erik’s palm thickness and arch, finger stretch and sole clearance over 32 samples per clip. Both [masters](../../../art/village-cast/README.md) passed glTF validation without errors or warnings. Reviewed front, profile, back, faces, walking, running and waving in a WebGL viewer. Reshaped Erik’s palms and thumb opposition after the edge-on review. The 390 × 844 check was a model preview. Player scale, tool contact and crowd cost remain open in 1.4–1.5.
+
+### Playable pair
+
+- For 1.4 run both Node checks and the [import](../../../Tools/Runa/README.md). Two runs matched for all six outputs. The shared motion is 36,000 bytes. Marta uses 9,967 vertices, 17,268 triangles and 263,368 bytes on disk. Erik uses 11,426 vertices, 20,013 triangles and 303,182 bytes. The old meshes used 244,040 and 199,934 bytes. The two 1584 × 2112 atlases total about 10.5 MB as PNGs, up from 8.5 MB. They retain the existing deferred Web delivery.
+- For 1.5 and 1.6 the Mac population proof passed at 480 × 852 and 1280 × 800. The vertex and index buffers occupied 980,704 and 1,125,566 bytes. Sampling each walker 512 times took 11.6–16.3 ms per batch. These timings exclude drawing and do not predict frame rate. The measured standing heights were Marta 0.911, Runa 0.972 and Erik 1.008. The crew scenario passed at both sizes and saw-feed passed in portrait.
+- Inspected both cast portraits, the village, walks, rear turns, log support, hammer lift and impact. The proof compares Unity’s baked skinned mesh with the CPU mesh and renders the measured pose to avoid stale single-frame skinning. Corrected Marta’s mirrored plait and pouch, scale and open hammer grip. Checked Erik’s cap, sculpted ear rims, swept temple hair, beard contour and both uncovered jaw profiles. Removed the double skin tint below his beard. See the [review checklist](../../../art/village-cast/README.md#review-every-character).
+- Physical phone performance and the complete crowd comparison remain open in 3.3. The next equipment check is Runa’s pack.

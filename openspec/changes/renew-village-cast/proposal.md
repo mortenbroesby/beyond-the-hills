@@ -9,3 +9,5 @@ Create twelve individually modelled villager prototypes alongside Runa. Cover al
 ## Impact
 
 Affects character authoring, model resources, resident rendering and proof coverage. Preserve gameplay, professions, outfits available to the player, simulation and camera. Keep dialogue illustrations and Runa intact. See the [roster and production plan](design.md).
+
+Use Runa’s standing height as the cast baseline. The owner also requested fitting the trail packs to her approved body. Preserve her underlying model and equipment rules.

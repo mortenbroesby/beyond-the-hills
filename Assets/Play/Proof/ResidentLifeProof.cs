@@ -36,6 +36,7 @@ namespace Hills
                 Advance(241);
                 if(town.Beds!=16) throw new Exception("Eight homes "+town.Beds);
             }
+            if(step==2) world.CheckFittedWalkers(folder);
             if(step<=8)
             {
                 if(step>1)

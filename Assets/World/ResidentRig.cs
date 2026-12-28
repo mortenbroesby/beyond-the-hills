@@ -16,13 +16,14 @@ namespace Hills
         internal readonly Mesh Skin;
         internal enum Hold { Ordinary, Builder, Saw, Trout, Cart, Timber, Feed, Flint, Rod, Spear }
         internal Quaternion LoadRotation {get; private set;}
-        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed)? previous;
+        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch)? previous;
         internal Vector3 Belt {get; private set;}
         internal Vector3 ToolGrip {get; private set;}
         internal Vector3 Grip {get; private set;}
 
         const int Head=(int)Bone.Head;
         readonly Traveller traveller;
+        readonly Fitted fitted;
         readonly float stature, waist, shoulders;
         internal float Stature => stature;
         readonly Vector3 headScale;
@@ -49,14 +50,15 @@ namespace Hills
             waist=design.waist;
             shoulders=design.shoulders;
             // Keep the approved kerchief silhouette. Give uncovered faces a fuller crown.
-            headScale=template==0 || template==7 || template==17 ? Vector3.one : new Vector3(1.055f,1.05f,1.16f);
+            headScale=template==7 || template==17 ? Vector3.one : new Vector3(1.055f,1.05f,1.16f);
             if(face==Worker.HeroFace)
             {
                 traveller=new Traveller();
                 Skin=traveller.Skin;
                 return;
             }
-            var weights=ReadSkin(design.asset,variant,out var points,out var colours,out var indices);
+            if(design.asset is "Marta" or "Erik") fitted=new Fitted();
+            var weights=ReadSkin(design.asset,variant,fitted,out var points,out var colours,out var indices);
             Skin=new Mesh {name=name};
             if(!walker) Skin.MarkDynamic();
             Skin.SetVertices(points);
@@ -65,7 +67,7 @@ namespace Hills
             for(int i=0;i<points.Length;i++)
             {
                 var p=points[i];
-                weave.Add(new Vector4(p.x,p.y,p.z,weights[i].Bone==Head ? 0 : 1));
+                weave.Add(fitted!=null ? fitted.UV[i] : new Vector4(p.x,p.y,p.z,weights[i].Bone==Head ? 0 : 1));
             }
             Skin.SetUVs(0,weave);
             Skin.SetTriangles(indices,0);
@@ -74,17 +76,17 @@ namespace Hills
             {
                 rest=points;
                 blends=weights;
-                bind=BindSkin();
+                bind=fitted?.Inverse ?? BindSkin();
                 posed=new Vector3[points.Length];
             }
         }
 
         void Limb(int bone,Vector3 start,Vector3 end) => joints[bone]=Segment(start,end);
 
-        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default)
+        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default,float? pitch=null)
         {
             run*=weight;
-            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold,feed);
+            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold,feed,pitch);
             if(previous==pose) return;
             previous=pose;
             bool loaded=cargo!=Good.None;
@@ -213,6 +215,13 @@ namespace Hills
                 bool working=loaded || strike>0 || tend>0 || lift>0 || hold!=Hold.Ordinary;
                 traveller.Pose(cycle,weight,working ? torso : Matrix4x4.identity,joints,
                     loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold);
+                return;
+            }
+            if(fitted!=null)
+            {
+                bool working=loaded || strike>0 || tend>0 || lift>0 || hold!=Hold.Ordinary;
+                fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold==Hold.Feed,pitch);
+                ApplySkin(fitted.World,0);
                 return;
             }
             PoseSkin(torso,gaze);
