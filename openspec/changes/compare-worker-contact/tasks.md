@@ -4,7 +4,7 @@
 - [ ] 4. Review matched player captures across four bearings, normal and close views, phone orientations, pause, reduced motion, a second body and Runa.
 - [ ] 5. Compare matched Mac and Web costs and record regressions, unsupported cases and a recommendation. Review with the owner before any rollout.
 
-- [ ] 6. Isolate the full proof's frame 349 road check before rerunning step 1. On unchanged 9100e867 the 640×480 worker-motion journey captured frames 1–349 then failed with “Second route to the workshop” before the job could finish.
+- [x] 6. Isolate the full proof's frame 349 road check before rerunning step 1. On unchanged 9100e867 the 640×480 worker-motion journey captured frames 1–349 then failed with “Second route to the workshop” before the job could finish.
 - [ ] 7. Compare replacement pickup, release, hammer and saw motions against the same worker without corrections, then with corrections. Assess full-body timing separately from IK.
 - [ ] 8. Audit locomotion, idle and social gestures, carrying, farming, chopping, mining, fishing and other tool work for Runa and villagers. Record visible reasons to retain, correct or replace each family before widening implementation.
 
@@ -18,3 +18,5 @@ Build ValleyBuild.ProofMac and run with VALLEY_WORK_FRAMES=1, -screen-fullscreen
 - worker-recall passed. Frames 1–26 matched normal delivery. Cancellation at 26 kept the plank on Marta through 40. Available stock changed from three to four on deposit at 41. This tests custody independently of the visible pose.
 
 Full Mac proof on 666c63b2 at 1280×720 stopped in Foundations at the sawmill bounds assertion before the road sequence. Keep the assertion. Replay the existing independent settlement from frame 345 through the rejected second route with a dedicated road-loop entry point for step 6.
+
+The isolated road-loop initially stopped on “Road test workshop” at 345. Use the same established Easy settlement as the simulation workshop fixture to place the building. At 1280×720 the focused Mac journey passed preview, cancellation, paving, restore, overlap, alternate bend, junction and duplicate route rejection. The player logged “VALLEY second workshop route rejected” before the pass. Frame 350 in the full proof starts a new settlement. The unrelated sawmill bounds failure remains open.

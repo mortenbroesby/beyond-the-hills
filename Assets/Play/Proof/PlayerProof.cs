@@ -419,6 +419,7 @@ namespace Hills
         enum ProofAction { Advance, Hold, Finish }
         string scenario;
         int scenarioEnd;
+        bool checkedRoadLoop;
 
         ProofAction CheckRescue(int step)
         {
@@ -2480,6 +2481,7 @@ namespace Hills
                 "runa-stride" => (0,34),
                 "saw-feed" => (0,66),
                 "trout" => (0,400),
+                "road-loop" => (344,350),
                 "worker-motion" or "worker-contact" or "worker-recall" => (0,720),
                 "clear-site" => (0,10),
                 "quick-village" => (0,16),
@@ -2623,7 +2625,8 @@ namespace Hills
                     return;
                 }
                 // After the branch capture, try to close the loop via the workshop gate.
-                if(scenario==null && frame==349 && tool==Tool.Inspect)
+                bool roadBranch=frame==349 && (scenario==null || scenario=="road-loop");
+                if(roadBranch && tool==Tool.Inspect && !checkedRoadLoop)
                 {
                     RoadMode();
                     RoadPoint(new Vector2Int(3,3));
@@ -2632,11 +2635,16 @@ namespace Hills
                     int beforeLoop=town.MapRevision;
                     LayRoad();
                     if(town.MapRevision!=beforeLoop) throw new Exception("Closed a road loop");
+                    checkedRoadLoop=true;
                     Shot("SingleRoad");
                     Debug.Log("VALLEY second workshop route rejected");
                     return;
                 }
-                if(scenario==null && frame==349) Back();
+                if(roadBranch)
+                {
+                    if(!checkedRoadLoop) throw new Exception("Missed workshop loop check");
+                    Back();
+                }
                 frame++;
                 var action=scenario switch
                 {
@@ -2687,6 +2695,7 @@ namespace Hills
                     "runa-stride" => CheckRunaStride(frame),
                     "saw-feed" => CheckSawFeed(frame),
                     "trout" => CheckTrout(frame),
+                    "road-loop" => frame==350 ? ProofAction.Finish : CheckVillageAndRoads(),
                     "worker-motion" => CheckWorkerMotion(frame),
                     "worker-contact" => CheckWorkerMotion(frame,true),
                     "worker-recall" => CheckWorkerRecall(frame),
