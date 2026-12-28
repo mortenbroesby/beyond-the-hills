@@ -1,0 +1,3 @@
+- [ ] 1. Compare existing row counts and allocations in a packaged player.
+- [ ] 2. Exercise scrolling, filter changes and Back without changing input ownership.
+- [ ] 3. Inspect matched portrait, landscape and desktop captures including the return to world controls.
