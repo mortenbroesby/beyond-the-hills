@@ -3,6 +3,7 @@
 - [x] 4. Exercise category switching, expansion, scroll, placement, research and grid management in the player proofs.
 - [x] 5. Implement the illustrated binding, common project list, expandable plans and footer across categories.
 - [x] 6. Check actual player captures and input at phone and desktop sizes and update the guide.
+- [ ] 7. Remove the gold dots beside all seven tabs and check selected and inactive tabs in the player.
 
 ### Player checks
 
