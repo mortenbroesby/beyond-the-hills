@@ -19,3 +19,7 @@ Generate connected floors from a persistent per-valley seed and depth. Vary gall
 Solo Runa starts with an axe, so allow a borrowed mine pick for collecting gemstones and clearing covers. It never enters the pack or the economy. Metal ores still require an equipped pickaxe.
 
 The smith must not consume resources for attacks that no longer exist. Remove the spear order and saved tier. Keep clothing appearance and market purchases. Remove guidance about damage mitigation and troll drops. Preserve the separate art fixture for checking hand proportions.
+
+## Stone and rail trial
+
+Use the approved direction of the isometric study. Reduce public-domain Poly Haven geometry offline and keep the game palette, shared cave shader and existing walkability. Record source, licence and reproducible reduction. Overlap inclined stone along walls, with distinct loose cover. Draw continuous paired rails following the gallery, sleepers, a turnout, cart siding and buffer. The rail is scenery. Keep the existing collision, simulation, ladder and seam placement. Review at matching gameplay scale before adoption.

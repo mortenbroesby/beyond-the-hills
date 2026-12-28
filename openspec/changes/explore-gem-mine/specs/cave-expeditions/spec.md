@@ -67,3 +67,13 @@ The smith and forge SHALL only advertise available benefits and sources.
 - **WHEN** Runa reviews equipment and ore sources
 - **THEN** she cannot spend materials on a combat spear and sees no promise of cave defence or troll drops
 - **AND** she can still order clothing, fishing rods, packs and axes
+
+### Requirement: Legible mine workings
+
+The mine SHALL show varied rock formations and a connected cart route.
+
+#### Scenario: Inspect the entrance
+
+- **WHEN** Runa enters a gallery
+- **THEN** irregular stone surrounds a continuous pair of rails with sleepers and a curved cart siding ending at a stop
+- **AND** the route remains walkable and the ladder and nearby seams remain visible

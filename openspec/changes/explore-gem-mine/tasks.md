@@ -15,3 +15,7 @@
 - Inspected Entrance, Seam2, Pick0, Ladder0, Ladder1, CrystalChamber, Collection, Sales and Remembered across the player runs. The first run exposed a solo shop storage access before founding. The solo route now opens just gemstone sales. Later captures show clear ladder rungs and crystals beside Runa. The actual generated path is tested in simulation. The scripted captures do not establish human navigation or touch comfort.
 - Mac scenarios map-dungeon, copper, solo-trails, nordic and recovery passed. The smith-order proof passed after removing the obsolete spear commission. Rod and VillageOrder show the four remaining orders.
 - Validate with `python3 Tools/check-openspec.py origin/main` and `openspec validate --all --strict`. Keep this change active for owner review. The trial uses six persistent levels with two specimens per level and prices from one to six coins. Review how easily the player recognises a covered shaft, returns to the surface and finds the trading route.
+
+## Stone and rail
+- [ ] 2.1 Verify CC0 source and reproduce reduced rock geometry without shipping scans or textures.
+- [ ] 2.2 Model original connected track, siding and end stop, preserve routes and inspect matching Mac phone and desktop captures.

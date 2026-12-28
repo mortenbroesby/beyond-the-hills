@@ -13,3 +13,5 @@ Simulation and tests, checkpoint checks, world renderer and assets, map, expedit
 The owner selected descending, partially random levels with increasingly rare finds. Locate ladder holes, sometimes under a breakable rock.
 
 Retire paid spear orders and inaccurate combat benefits that would otherwise outlive their only use. Keep wearable clothing, noncombat commissions and the independent equipment scale review.
+
+Trial the owner's Stone and rail direction with simplified CC0 rock shapes and original narrow gauge track on the same generated levels.
