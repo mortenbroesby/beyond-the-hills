@@ -688,8 +688,7 @@ namespace Hills
                 case 6: PressPower("Homes"); break;
                 case 7: Shot("Homes"); break;
                 case 8:
-                    PressPower("Back");
-                    PressPower("Power grid");
+                    PressPower("Power");
                     break;
                 case 9: Shot("Electricity"); break;
                 case 10:
@@ -737,6 +736,7 @@ namespace Hills
                         for(int j=-5;j<=5 && town.Poles.Count==1;j++) town.ChangePole(i,j,false);
                     if(town.PowerGrid().Groups!=2) throw new Exception("Second network");
                     OpenPower();
+                    PressPower("Manage grid");
                     PressPower("Networks");
                     Shot("Grid");
                     break;
@@ -799,12 +799,12 @@ namespace Hills
                     break;
                 case 4:
                     Choose("Build");
-                    if(panel!=Panel.Construct || hitLayer.Q<ScreenAction>("Power grid")==null)
+                    if(panel!=Panel.Construct || hitLayer.Q<ScreenAction>("Power")==null)
                         throw new Exception("Build and grid access");
                     break;
                 case 5:
                     var tray=BuildTray;
-                    if(tray.yMax>H || tray.xMax>W || (narrow ? tray.y<140 : tray.x<100) ||
+                    if(tray.yMax>H || tray.xMax>W || (narrow ? tray.y<Mathf.Min(140,H-478) : tray.x<100) ||
                         hitLayer.Q<ScreenAction>("Road")==null)
                         throw new Exception("Retain a visible map beside construction");
                     Shot("Build");
@@ -812,9 +812,9 @@ namespace Hills
                 case 6:
                     BrowseBuildMenu();
                     RefreshScreen();
-                    SubmitButton(hitLayer.Q<ScreenAction>("Power grid"));
+                    SubmitButton(hitLayer.Q<ScreenAction>("Power"));
                     RefreshScreen();
-                    if(panel!=Panel.Power) throw new Exception("Open Power grid from Build");
+                    if(!PowerBook || panel!=Panel.Construct) throw new Exception("Open Power tab from Build");
                     Map();
                     Choose("Build");
                     SubmitButton(hitLayer.Q<ScreenAction>("×"));
@@ -880,7 +880,7 @@ namespace Hills
                     break;
                 case 16:
                     Choose("Build");
-                    if(town.HallReady || hitLayer.Q<ScreenAction>("Power grid")!=null)
+                    if(town.HallReady || hitLayer.Q<ScreenAction>("Power")!=null)
                         throw new Exception("Keep the grid gated during founding");
                     break;
                 case 17: StartRoad(); break;
@@ -3475,10 +3475,7 @@ namespace Hills
                     GuestAction("Build");
                     if(panel!=Panel.Construct || !Personal) throw new Exception("Build without leaving Runa");
                     GuestAction("Materials");
-                    var area=new Rect(0,0,narrow?320:602,BuildHeight);
-                    var point=BuildCard(0,area.width).center;
-                    BuildInput(area,new ListGesture {type=GestureType.MouseDown,mousePosition=point});
-                    BuildInput(area,new ListGesture {type=GestureType.MouseUp,mousePosition=point});
+                    ChoosePlan(0);
                     Pick(world.View.WorldToScreenPoint(world.Ground(-5,0)));
                     if(!Personal || tool!=Tool.Place || blueprint!=Kind.Woodcutter || !target.HasValue ||
                         WalkingMode || town.HasTarget || town.Sites.Count!=1) throw new Exception("Preview without walking");

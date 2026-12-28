@@ -9,7 +9,7 @@ namespace Hills
     {
         ProofAction CheckKnowledge(int step)
         {
-            float FisheryOffset() => Mathf.Min(BuildLimit,Array.IndexOf(Projects,(Kind?)Kind.Fishery)/BuildColumns*(CardHeight+CardGap));
+            float FisheryOffset() => PlanOffset(Array.IndexOf(Projects,(Kind?)Kind.Fishery));
             switch(step)
             {
                 case 1:
@@ -108,27 +108,21 @@ namespace Hills
                     Shot("BuildPlans");
                     break;
                 case 10:
-                    var area=listArea;
-                    var point=area.position+BuildCard(Array.IndexOf(Projects,(Kind?)Kind.Fishery),area.width).center;
-                    void InspectFishery()
-                    {
-                        BuildInput(area,new ListGesture {type=GestureType.MouseDown,mousePosition=point});
-                        BuildInput(area,new ListGesture {type=GestureType.MouseUp,mousePosition=point});
-                    }
+                    int fishery=Array.IndexOf(Projects,(Kind?)Kind.Fishery);
                     int before=town.KnowledgePoints;
-                    InspectFishery();
-                    if(unlockProject!=Kind.Fishery || panel!=Panel.Construct) throw new Exception("Review in Build");
-                    GuestAction("Back");
-                    if(unlockProject!=null || buildOffset!=FisheryOffset() || town.KnowledgePoints!=before)
+                    TapPlan(fishery);
+                    if(expandedPlan!=fishery || panel!=Panel.Construct) throw new Exception("Review in Build");
+                    Back();
+                    if(expandedPlan!=-1 || buildOffset!=FisheryOffset() || town.KnowledgePoints!=before)
                         throw new Exception("Cancel Build purchase");
-                    InspectFishery();
+                    TapPlan(fishery);
                     Shot("BuildReview");
                     break;
                 case 11:
                     int points=town.KnowledgePoints;
-                    GuestAction("Unlock · 40 points");
+                    TapPlan(Array.IndexOf(Projects,(Kind?)Kind.Fishery),true);
                     if(!town.Unlocked(Kind.Fishery) || town.KnowledgePoints!=points-40 || tool==Tool.Place ||
-                        panel!=Panel.Construct || unlockProject!=null || buildOffset!=FisheryOffset() ||
+                        panel!=Panel.Construct || expandedPlan!=-1 || buildOffset!=FisheryOffset() ||
                         town.Sites.Exists(site=>site.Kind==Kind.Fishery) || town.BuyKnowledge(Study.Practice))
                         throw new Exception("Build purchase must spend once without placing");
                     Shot("BuildLearned");

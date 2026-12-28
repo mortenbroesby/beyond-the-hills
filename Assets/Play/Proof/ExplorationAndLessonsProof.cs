@@ -234,15 +234,12 @@ namespace Hills
                     if(town.Inside(8,0) || world.transform.Find("Bridge")) throw new Exception("Unexpected bridge");
                     Open(Panel.Construct);
                     buildGroup=AllProjects;
-                    buildOffset=BuildLimit;
+                    buildOffset=PlanOffset(Array.IndexOf(Projects,(Kind?)null));
                     Shot("BridgeMenu");
                     return ProofAction.Hold;
                 case 369:
-                    var catalog=new Rect(0,0,narrow?320:602,BuildHeight);
-                    var crossingCard=BuildCard(Array.IndexOf(Projects,(Kind?)null),catalog.width).center;
                     int planksBefore=town.Available(Good.Plank);
-                    foreach(var gesture in new[]{GestureType.MouseDown,GestureType.MouseUp})
-                        BuildInput(catalog,new ListGesture {type=gesture,mousePosition=crossingCard});
+                    ChoosePlan(Array.IndexOf(Projects,(Kind?)null));
                     if(tool!=Tool.Bridge || town.Available(Good.Plank)!=planksBefore) throw new Exception("Bridge preview");
                     Debug.Log("VALLEY uniform Build cards, drag, scroll, reopen and previews passed");
                     Shot("BridgePlan");
