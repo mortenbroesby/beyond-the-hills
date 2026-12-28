@@ -15,6 +15,10 @@ namespace Hills
         {
             current=new RiverCurrent(town.Rivers);
             volumes=new Color32[town.Rivers.Count];
+            // Blue stores the fixed constrictions of the eastern stream.
+            // Keep the main stem, junction and scripted valleys calm.
+            for(int i=town.Rivers.Head+1;i<volumes.Length;i++)
+                volumes[i].b=(byte)RoundToInt(255*InverseLerp(1.75f,1.25f,town.Rivers[i].Tip.Radius));
             discharge=CurveTexture(volumes.Length,1,volumes);
             terrain.SetTexture("_Current",discharge);
             AdvanceWater(RiverCurrent.Interval);
@@ -32,7 +36,7 @@ namespace Hills
             }
             for(int i=0;i<volumes.Length;i++)
                 volumes[i]=new Color32((byte)RoundToInt(current.Depth(i)*255),
-                    (byte)RoundToInt(Clamp01(current.Speed(i))*255),0,255);
+                    (byte)RoundToInt(Clamp01(current.Speed(i))*255),volumes[i].b,255);
             discharge.SetPixels32(volumes);
             discharge.Apply(false);
         }
