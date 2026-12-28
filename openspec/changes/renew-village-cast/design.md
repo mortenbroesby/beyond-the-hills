@@ -33,3 +33,5 @@ The owner selected the approved traveller rig for the replacement cast. Use Runa
 Use playable Runa’s idle boot-to-crown height as the common reference. Allow individual variation within about seven percent for the base villagers, preserving the short-to-tall order and the scale of doors, cargo and tools. Compare all three at a common camera scale. Keep larger differences in build and silhouette.
 
 Fit all three trail pack tiers to the approved traveller. Model a soft body, straps and closures and follow the moving back during locomotion and work. Check rear and profile clearance against the plait, mantle, arms and hips. Retain the existing tier behaviour in the valley, rooms and cave.
+
+Sample the current and slightly earlier shoulder locations from the same looping motion that drives Runa. Pivot the pack below the shoulder straps. Bound the movement and fade it with the animated stride, including reduced motion. Keep the braid draped over the moving pack.

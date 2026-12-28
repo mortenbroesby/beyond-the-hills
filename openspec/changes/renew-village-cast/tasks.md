@@ -7,6 +7,7 @@
 - [x] 1.5 Integrate both and inspect walking, turning, loads, tools and work in the player at desktop and phone sizes.
 - [x] 1.6 Verify standing heights against playable Runa and preserve individual variation.
 - [ ] 1.7 Fit Runa’s three trail packs to her moving back and inspect rear and profile player views.
+- [ ] 1.8 Check a full walk and run cycle, shoulder attachment, continuity and a stationary pack at rest.
 ## 2. Complete twelve base prototypes
 
 For each pair preserve the two drawings, editable models and maps, check rig and fit, then integrate and review the player views before marking it complete.
