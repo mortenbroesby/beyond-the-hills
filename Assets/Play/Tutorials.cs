@@ -82,8 +82,8 @@ namespace Hills
             {
                 case 0:
                     return (4,"Take a walk",town.Walked ? "You’re moving. Walk into the mist to reveal more of the valley." :
-                        Input.touchSupported ? "Drag the stick or tap open ground. Walk wherever you like." :
-                        "Use WASD or click open ground. Walk into the mist to explore.",town.Walked);
+                        Input.touchSupported ? "Drag the stick to walk. Release it to stop." :
+                        "Use WASD or the arrow keys. Walk into the mist to explore.",town.Walked);
                 case 1:
                     if(w.Catch || w.FishingSkill>0)
                         return (12,"Your first catch","Each fish feeds one villager. Your next cast will be faster.",true);

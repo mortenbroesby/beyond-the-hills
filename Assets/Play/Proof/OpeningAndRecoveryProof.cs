@@ -295,6 +295,13 @@ namespace Hills
                 Pick(world.View.WorldToScreenPoint(world.Ground(x,z)));
                 RefreshScreen();
             }
+            void CheckEmptyGround()
+            {
+                var feet=world.Feet(town.Workers[town.Controlled]);
+                Tap(Mathf.RoundToInt(feet.x)+1,Mathf.RoundToInt(feet.y));
+                if(town.HasTarget) throw new Exception("Ground tap sent Runa walking");
+                ClearWorldChoice();
+            }
             void CrowdQuickSlots()
             {
                 var slots=town.Workers[town.Controlled].Slots;
@@ -338,6 +345,7 @@ namespace Hills
             switch(step)
             {
                 case 3:
+                    CheckEmptyGround();
                     CrowdQuickSlots();
                     Tree();
                     CheckHiddenBar();
@@ -372,6 +380,7 @@ namespace Hills
                     Back(); Back();
                     break;
                 case 22:
+                    CheckEmptyGround();
                     // The founding replay exhausts the original grove. Seed a mature managed fir.
                     for(int z=-8;z<=8;z++)
                     {

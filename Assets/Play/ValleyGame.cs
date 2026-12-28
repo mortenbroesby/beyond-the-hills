@@ -1145,7 +1145,7 @@ namespace Hills
                 if(town.SettlersComing || town.BuildingStop || trailPage!=TrailPage.Walk) return;
                 if(placingHall) { PreviewHall(cell); return; }
                 if(target.HasValue) PreviewCamp(cell);
-                else if(!InspectBuilding(point) && !PickSecret(point) && !OfferResource(world.BoulderCell(point,cell))) Notice(town.MoveTo(cell.x,cell.y));
+                else if(!InspectBuilding(point) && !PickSecret(point)) OfferResource(world.BoulderCell(point,cell));
                 return;
             }
             if(tool==Tool.Inspect && (!Personal || WalkingMode))
@@ -1230,7 +1230,7 @@ namespace Hills
                         if(!s.Complete && Town.Body(s.X,s.Z,s.Facing,s.Kind).Contains(Town.Fine(at.x),Town.Fine(at.y)))
                         { SelectSite(i,false); return; }
                     }
-                    if(!OfferResource(world.BoulderCell(point,cell))) Notice(town.MoveTo(cell.x,cell.y));
+                    if(!OfferResource(world.BoulderCell(point,cell)) && !town.GuidingHero) Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));
                 return;

@@ -24,6 +24,11 @@
 
 ## 3. Direct Runa movement
 
-- [ ] 3.1 Remove implicit empty-ground travel for Runa, keep explicit actions and update hints.
-- [ ] 3.2 Verify map, room and cave inputs and update the phone trial.
-- [ ] 3.3 Verify the complete chest route with the warden-specific pose and return checks.
+- [x] 3.1 Remove implicit empty-ground travel for Runa, keep explicit actions and update hints.
+- [x] 3.2 Verify map, room and cave inputs and update the phone trial.
+- [x] 3.3 Verify the complete chest route with the warden-specific pose and return checks.
+
+## Empty ground evidence
+
+- ProofMac passed nine runs. Targets before and after founding in portrait and desktop, interiors in portrait and landscape, copper, vault in landscape and desktop, dock and village-rooms. The vault replay originally mistook another skinned character for the warden. Selecting the named warden fixed both pose and absence checks.
+- Built Web and replayed mouse and touch input in Chrome. Runa stayed still after an empty-ground tap or click and moved with D. Inspected resource, dock, room and cave views. The public WebAssembly and data matched the local export. Physical phone acceptance remains open.

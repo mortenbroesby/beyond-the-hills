@@ -797,6 +797,8 @@ namespace Hills
                 int start=visit.Feet;
                 int next=start-visit.Width;
                 if(!visit.CanStep(next)) throw new Exception("Blocked cottage entry");
+                RoomTap(world.RoomPixel(next));
+                if(roomGoal>=0 || visit.Feet!=start) throw new Exception("Floor tap moved Runa");
                 var pixels=world.RoomPixel(next)-world.RoomPixel(start);
                 Steer(new Vector2(pixels.x,-pixels.y).normalized*36);
                 Advance(.05f);
