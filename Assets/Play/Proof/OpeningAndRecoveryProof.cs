@@ -175,6 +175,16 @@ namespace Hills
                     break;
                 case 45: Open(Panel.People); break;
                 case 47: Shot("CrowdPeople"); break;
+                case 48:
+                    peopleOffset=listLimit;
+                    RefreshScreen();
+                    var last=town.Workers.FindLast(w=>!w.Adventurer);
+                    var expected=FaceArt(last.Name,last.Face);
+                    if(!artLayer.Query<Medallion>().ToList().Exists(m=>
+                        m.Q<Image>().image==expected.sheet && m.Q<Image>().uv==expected.uv))
+                        throw new Exception("Missing last arrival portrait "+last.Name);
+                    Shot("CrowdArrivals");
+                    break;
                 case 49: Map(); break;
                 case 60:
                     proof=false;
@@ -1676,8 +1686,12 @@ namespace Hills
                     Press("Lantern Inn");
                     RefreshScreen();
                     var faces=artLayer.Query<Medallion>().ToList();
-                    if(!innFaces || !faces.Exists(f=>f.Q<Image>().image==innFaces && f.Q<Image>().uv.x==0) ||
-                        !faces.Exists(f=>f.Q<Image>().image==innFaces && f.Q<Image>().uv.x==.5f))
+                    bool Shown(string speaker)
+                    {
+                        var art=FaceArt(speaker);
+                        return art.sheet && faces.Exists(f=>f.Q<Image>().image==art.sheet && f.Q<Image>().uv==art.uv);
+                    }
+                    if(!Shown("Runa") || !Shown("Edda"))
                         throw new Exception("Show both Runa and Edda at the inn");
                     Press("Wait until 18:00 · Time passes");
                     if(!world.transform.Find("Lantern Inn/Evening gathering").gameObject.activeSelf)
@@ -2556,6 +2570,13 @@ namespace Hills
                 SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception("Missing mill button: "+caption));
                 RefreshScreen();
             }
+            void Walk(string caption)
+            {
+                Press(caption);
+                // Stop on arrival before idle Runa leaves to help the village.
+                for(int i=0;i<140 && town.HasTarget;i++) Advance(.25f);
+                if(town.HasTarget) throw new Exception("Did not arrive: "+caption);
+            }
             void Journal()
             {
                 RefreshScreen();
@@ -2576,8 +2597,7 @@ namespace Hills
                     if(scenario=="mill-yard" && !town.Transfer(Good.Log,false,true))
                         throw new Exception("Deposit reclaimed shelter timber at the hall");
                     Journal();
-                    Press("Walk to Signe");
-                    Advance(18);
+                    Walk("Walk to Signe");
                     Journal();
                     Shot("LetterForNils");
                     break;
@@ -2586,8 +2606,7 @@ namespace Hills
                     if(town.Mill!=MillStage.Quiet) throw new Exception("Reading the letter took it");
                     Journal();
                     Press("Take the letter");
-                    Press("Walk to the mill");
-                    Advance(24);
+                    Walk("Walk to the mill");
                     if(!town.AtMill || !Save()) throw new Exception("Reach the mill");
                     Frame(town.MillX+1,town.MillZ);
                     Shot("BrokenMill");
@@ -2600,29 +2619,34 @@ namespace Hills
                     if(!artLayer.Query<Medallion>().ToList().Exists(m=>
                         m.Q<Image>().image==nils.sheet && m.Q<Image>().uv==nils.uv))
                         throw new Exception("Missing miller portrait");
-                    Press("Follow the river");
-                    Advance(10);
+                    Walk("Follow the river");
                     if(!town.AtHub) throw new Exception("Follow the bank");
                     Frame(town.PartX,town.PartZ);
                     Shot("Hub");
                     break;
                 case 21:
+                    // The yard route needs stock even if the sawmill has emptied the rack.
+                    var yard=town.Sites.Find(s=>s.Kind==Kind.Woodcutter && s.Complete);
+                    if(scenario=="mill-yard")
+                    {
+                        if(yard==null) throw new Exception("Missing woodcutter");
+                        yard.Stores[(int)Good.Log]=Site.LogCapacity;
+                    }
                     Journal();
                     Press("Lift the hub");
                     if(scenario=="mill-yard")
                     {
-                        Press("Walk to woodcutter");
-                        Advance(35);
+                        Walk("Walk to woodcutter");
                         Journal();
-                        int logs=town.Sites[1].Logs;
+                        int logs=yard.Logs;
                         Press("Take 1 yard log");
-                        if(town.Workers[town.Player].Count(Good.Log)!=1 || town.Sites[1].Logs!=logs-1)
+                        if(town.Workers[town.Player].Count(Good.Log)!=1 || yard.Logs!=logs-1)
                             throw new Exception("Take exactly one repair log");
                     }
                     int timber=town.Workers[town.Player].Count(Good.Log);
                     if(timber<1) throw new Exception("Missing repair timber");
-                    Press("Walk to the mill");
-                    Advance(35);
+                    Walk("Walk to the mill");
+                    if(!town.AtMill) throw new Exception("Return the hub to the mill");
                     Journal();
                     Press("Fit the wheel · 1 log");
                     if(town.Workers[town.Player].Count(Good.Log)!=timber-1)
@@ -2641,13 +2665,11 @@ namespace Hills
                     if(panel!=Panel.PersonalMeals || trailPage!=TrailPage.Mill) throw new Exception("Select the repaired wheel");
                     GuestAction("Back");
                     Journal();
-                    Press("Walk to hall");
-                    Advance(18);
+                    Walk("Walk to hall");
                     Journal();
                     Press("Store 1 flour");
                     Press("Pack 1 grain");
-                    Press("Walk to the mill");
-                    Advance(18);
+                    Walk("Walk to the mill");
                     Journal();
                     Press("Grind 1 grain · 8 seconds");
                     Advance(1);
@@ -2662,13 +2684,11 @@ namespace Hills
                     break;
                 case 24:
                     Press("Collect flour");
-                    Press("Walk to Signe");
-                    Advance(26);
+                    Walk("Walk to Signe");
                     Journal();
                     Press("Tell Signe");
                     if(!town.MillNews) throw new Exception("Return to Signe");
-                    Press("Walk to hall");
-                    Advance(18);
+                    Walk("Walk to hall");
                     Journal();
                     Press("Store 1 flour");
                     Press("Back");

@@ -54,35 +54,33 @@ namespace Hills
             }
         }
 
-        Texture2D innFaces,neighbourFaces,castFaces,arrivalFaces,hostFaces;
+        Texture2D castFaces;
+        const int PortraitGrid=10, PortraitVariants=5;
+
+        // Five dyes per design. The unused dyes beside Runa hold the three
+        // local speakers who share a neighbour’s model but face the other way.
+        static int PortraitTile(string name,int slot)
+        {
+            if(slot<0)
+            {
+                int speaker=name switch { "Signe"=>1, "Nils"=>2, "Edda"=>3, _=>0 };
+                if(speaker!=0) return Worker.HeroFace*PortraitVariants+speaker;
+                slot=System.Array.FindIndex(ResidentRig.Cast,d=>d.asset==name);
+                if(slot<0) throw new System.ArgumentException("Unknown speaker "+name);
+            }
+            var (template,variant)=ResidentRig.Appearance(slot,name);
+            return template*PortraitVariants+variant;
+        }
 
         (Texture2D sheet,Rect uv) FaceArt(string name,int slot=-1)
         {
-            // Read the painted sheets left to right from the top. Unity UVs start at the bottom.
-            static (Texture2D,Rect) Tile(Texture2D sheet,int i) =>
-                (sheet,new Rect(i%4*.25f,(3-i/4)*.25f,.25f,.25f));
-            static (Texture2D,Rect) Pair(Texture2D sheet,bool right) =>
-                (sheet,new Rect(right ? .5f : 0,0,.5f,1));
-
-            if(slot>=0 && slot!=Worker.HeroFace)
-            {
-                // Later arrivals keep their own slots. The founding cast is shuffled by seed.
-                const int firstArrival=Town.FaceSlots-(Town.PopulationLimit-Town.BaseResidents);
-                if(slot>=firstArrival)
-                    return Tile(arrivalFaces??=Illustration("FjordArrivals",t=>arrivalFaces=t),slot-firstArrival);
-                int template=Town.Appearance(name).template;
-                if(template==0) return Pair(neighbourFaces??=Resources.Load<Texture2D>("FjordNeighbours"),false);
-                // Templates 9–11 are reserved for Runa and the two travelling hosts.
-                return Tile(castFaces??=Illustration("FjordCast",t=>castFaces=t),template<9 ? template-1 : template-4);
-            }
-            return name switch
-            {
-                "Runa" or "Edda" => Pair(innFaces??=Resources.Load<Texture2D>("FjordInn"),name=="Edda"),
-                "Marta" or "Signe" => Pair(neighbourFaces??=Resources.Load<Texture2D>("FjordNeighbours"),name=="Signe"),
-                "Nils" => Tile(castFaces??=Illustration("FjordCast",t=>castFaces=t),15),
-                "Surveyor" or "Merchant" => Pair(hostFaces??=Illustration("FjordHosts",t=>hostFaces=t),name=="Merchant"),
-                _ => throw new System.ArgumentException("Unknown speaker "+name)
-            };
+            int tile=PortraitTile(name,slot);
+            castFaces??=Illustration("FjordCast",t=>castFaces=t);
+            const float cell=1f/PortraitGrid;
+            // Keep the edge clear of neighbouring cells even on the WebGL preview.
+            const float inset=cell*.04f;
+            return (castFaces,new Rect(tile%PortraitGrid*cell+inset,tile/PortraitGrid*cell+inset,
+                cell-2*inset,cell-2*inset));
         }
 
         void BindFace(Medallion circle,float size,string name,int slot)

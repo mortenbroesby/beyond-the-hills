@@ -298,6 +298,10 @@ namespace Hills
             if(ResidentRig.Cast.Length!=Town.BaseResidents+3 || ResidentRig.Cast[Worker.HeroFace].asset!="Runa" ||
                 ResidentRig.Cast[Worker.AstridFace].asset!="Astrid") throw new Exception("Resident identity");
             const int width=384,height=600;
+            const int size=128, side=size*PortraitGrid;
+            var sheet=new Texture2D(side,side,TextureFormat.RGB24,false);
+            var portrait=new RenderTexture(size,size,24) { antiAliasing=4 };
+            var used=new bool[PortraitGrid*PortraitGrid];
             var body=new GameObject("Cast study",typeof(MeshFilter),typeof(MeshRenderer));
             var camera=new GameObject("Cast camera").AddComponent<Camera>();
             var colour=ResidentRig.Cloth();
@@ -312,14 +316,29 @@ namespace Hills
                 camera.enabled=false;
                 camera.cullingMask=1<<body.layer;
                 camera.clearFlags=CameraClearFlags.SolidColor;
-                camera.backgroundColor=new Color(.91f,.875f,.78f);
                 camera.orthographic=true;
-                camera.orthographicSize=.65f;
                 camera.nearClipPlane=.1f;
                 camera.farClipPlane=4;
-                camera.transform.rotation=Quaternion.Euler(9,158,0);
-                camera.transform.position=body.transform.position+Vector3.up*.56f-camera.transform.forward*2;
-                camera.targetTexture=target;
+                // Capture headshots directly from each posed mesh, including its wool dye.
+                sheet.SetPixels32(new Color32[side*side]);
+                void DrawPortrait(string name,int slot,Bounds bounds,bool host)
+                {
+                    int tile=PortraitTile(name,slot);
+                    if(used[tile]) throw new Exception("Repeated portrait "+name);
+                    used[tile]=true;
+                    camera.targetTexture=portrait;
+                    camera.backgroundColor=host ? new Color(.69f,.48f,.27f) : new Color(.36f,.51f,.54f);
+                    camera.transform.rotation=Quaternion.Euler(3,host ? 198 : 164,0);
+                    camera.orthographicSize=.131f*bounds.size.y;
+                    camera.transform.position=body.transform.position+
+                        Vector3.up*(bounds.max.y-.78f*camera.orthographicSize)-camera.transform.forward*2;
+                    camera.Render();
+                    RenderTexture.active=portrait;
+                    int x=tile%PortraitGrid*size, y=tile/PortraitGrid*size;
+                    sheet.ReadPixels(new Rect(0,0,size,size),x,y,false);
+                    if(sheet.GetPixel(x+size/2,y+size/2)==sheet.GetPixel(x+2,y+size-3))
+                        throw new Exception("Empty portrait "+name);
+                }
                 var heights=new System.Collections.Generic.Dictionary<string,float>();
                 for(int face=0;face<ResidentRig.Cast.Length;face++)
                 foreach(string name in Town.ResidentFace(face) ? Town.Neighbours(face) : new[]{ResidentRig.Cast[face].asset})
@@ -336,6 +355,15 @@ namespace Hills
                         if(name==ResidentRig.Cast[face].asset)
                             Debug.Log("VALLEY height "+name+" "+bounds.size.y);
                         body.GetComponent<MeshFilter>().sharedMesh=rig.Skin;
+                        DrawPortrait(name,face,bounds,false);
+                        if(name is "Nils" or "Signe" or ResidentRig.EddaModel)
+                            DrawPortrait(name==ResidentRig.EddaModel ? "Edda" : name,-1,bounds,true);
+
+                        camera.backgroundColor=new Color(.91f,.875f,.78f);
+                        camera.orthographicSize=.65f;
+                        camera.transform.rotation=Quaternion.Euler(9,158,0);
+                        camera.transform.position=body.transform.position+Vector3.up*.56f-camera.transform.forward*2;
+                        camera.targetTexture=target;
                         camera.Render();
                         RenderTexture.active=target;
                         pixels.ReadPixels(new Rect(0,0,width,height),0,0);
@@ -354,6 +382,7 @@ namespace Hills
                 }
                 foreach(var design in ResidentRig.Cast)
                     if(Mathf.Abs(heights[design.asset]/heights["Runa"]-1)>.07f) throw new Exception(design.asset+" height vs Runa");
+                File.WriteAllBytes(Path.Combine(folder,"FjordCast.png"),sheet.EncodeToPNG());
                 Debug.Log("VALLEY resident pool, bounds and grip passed");
             }
             finally
@@ -361,6 +390,7 @@ namespace Hills
                 RenderTexture.active=active;
                 camera.targetTexture=null;
                 body.SetActive(false);
+                Destroy(sheet); Destroy(portrait);
                 Destroy(target); Destroy(pixels); Destroy(colour); Destroy(body); Destroy(camera.gameObject);
             }
         }

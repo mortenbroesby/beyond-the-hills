@@ -291,7 +291,7 @@ namespace Hills
                 }
                 RefreshTrailLights();
                 // Borrow a kerchief and coat without adding Edda to the village roster.
-                PlaceKeeper(lanternInn,17,"Edda","Dagny");
+                PlaceKeeper(lanternInn,17,"Edda",ResidentRig.EddaModel);
                 var table=Draw("Inn table",Keep(new BuildingModel().TravellersTable()),solidSurface,lanternInn).transform;
                 table.localPosition=new Vector3(.935f,0,-1.16f);
                 table.localRotation=Quaternion.Euler(0,-22,0);

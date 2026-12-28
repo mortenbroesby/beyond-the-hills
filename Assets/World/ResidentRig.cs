@@ -37,11 +37,16 @@ namespace Hills
         };
         static Color Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
 
+        internal const string EddaModel="Dagny";
+
+        internal static (int template,int variant) Appearance(int face,string name) =>
+            Town.ResidentFace(face) || face>=Cast.Length ? Town.Appearance(name) : (face,0);
+
         internal ResidentRig(int face,string name,SkinnedMeshRenderer walker=null)
         {
             // A slot follows the person through work and housing. Their name
             // determines the same template in the square, at home and at work.
-            var (template,variant)=(Town.ResidentFace(face) || face>=Cast.Length) ? Town.Appearance(name) : (face,0);
+            var (template,variant)=Appearance(face,name);
             var design=Cast[template];
             stature=design.height*HeightFactor[variant];
             waist=design.waist;
