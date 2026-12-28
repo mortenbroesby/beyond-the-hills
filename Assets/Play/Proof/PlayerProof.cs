@@ -35,6 +35,12 @@ namespace Hills
                 throw new Exception("Expected daylight Village opening with chosen planner");
         }
 
+        void OpenFoodReport()
+        {
+            ExecuteMap(MapCommand.Overview,0);
+            GuestAction("Food");
+        }
+
         void BeginVillageProof(bool mayor=false)
         {
             BeginValley(mayor);
@@ -82,6 +88,71 @@ namespace Hills
             buildOffset=PlanOffset(index);
             TapPlan(index);
             TapPlan(index,true);
+        }
+
+        ProofAction CheckLedger(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    difficulty=Difficulty.Easy;
+                    chosenValley=Valley.Meadow;
+                    BeginVillageProof();
+                    if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Order cottage");
+                    Advance(.5f);
+                    toast="";
+                    ExecuteMap(MapCommand.Overview,0);
+                    break;
+                case 3:
+                    Shot("Ledger");
+                    break;
+                case 4:
+                    foreach(string name in new[]{"Homes","Food","Power"})
+                    {
+                        GuestAction(name);
+                        if(panel==Panel.Ledger) throw new Exception("Open "+name);
+                        Back();
+                        if(panel!=Panel.Ledger) throw new Exception("Return from "+name);
+                    }
+                    GuestAction("Construction");
+                    if(ledgerSite<0 || Carrier(ledgerSite)<0) throw new Exception("Missing delivery");
+                    Shot("Construction");
+                    break;
+                case 5:
+                    int index=Carrier(ledgerSite);
+                    GuestAction(town.Workers[index].Name);
+                    if(profile!=index) throw new Exception("Follow delivery");
+                    Shot("Delivery");
+                    break;
+                case 6:
+                    GuestAction("Back");
+                    GuestAction("Back");
+                    GuestAction("Work");
+                    if(panel!=Panel.People || listLimit<=0) throw new Exception("Work register");
+                    Shot("Register");
+                    break;
+                case 7:
+                    GuestAction("Everyone");
+                    GuestAction("Free time");
+                    GuestAction("Done");
+                    if(rosterFilter!=1 || roster.Count==0 || roster.Exists(i=>FreeWorker(town.Workers[i])))
+                        throw new Exception("Active filter");
+                    GuestAction("Active");
+                    GuestAction("Free");
+                    PeopleInput(new ListGesture {type=GestureType.ScrollWheel,mousePosition=listArea.center,delta=Vector2.up*100});
+                    RefreshScreen();
+                    if(peopleOffset!=listLimit) throw new Exception("Scroll register");
+                    Shot("Last");
+                    break;
+                case 8:
+                    GuestAction("Ledger");
+                    GuestAction("Construction");
+                    int selected=ledgerSite;
+                    GuestAction("View site");
+                    if(panel!=Panel.Map || selected<0 || site!=selected) throw new Exception("View site");
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
         }
 
         ProofAction CheckBuilderBook(int step)
@@ -424,7 +495,7 @@ namespace Hills
         {
             void Help()
             {
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 GuestAction("Food options");
             }
             switch(step)
@@ -433,7 +504,7 @@ namespace Hills
                     difficulty=Difficulty.Hard;
                     chosenValley=Valley.Crown;
                     BeginVillageProof();
-                    ExecuteMap(MapCommand.Overview,0);
+                    OpenFoodReport();
                     if(town.Tutorial!=Lesson.Off || town.CoveredAtNextSupper()!=0) throw new Exception("Hard start");
                     Shot("Short");
                     break;
@@ -471,7 +542,7 @@ namespace Hills
                     StartValley(saved);
                     Advance((Town.SupperTick-town.DayTick)/20f+1);
                     if(town.LastSupper!=1 || town.Fish!=0) throw new Exception("Supper result "+town.LastSupper);
-                    ExecuteMap(MapCommand.Overview,0);
+                    OpenFoodReport();
                     Shot("Served");
                     break;
                 case 6:
@@ -657,7 +728,7 @@ namespace Hills
                 Map();
                 Advance(39);
                 if(town.LastSupper!=4) throw new Exception("Bread delivery "+town.LastSupper);
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
             }
             switch(step)
             {
@@ -749,7 +820,7 @@ namespace Hills
                 difficulty=Difficulty.Easy;
                 chosenValley=Valley.Meadow;
                 BeginVillageProof();
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 RefreshScreen();
                 Press("Bread report");
                 Shot("ChainEntry");
@@ -898,7 +969,7 @@ namespace Hills
                 town.Sites[1].Stores[(int)Good.Log]=1;
                 town.SetHaulers(0);
                 Advance(4);
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 RefreshScreen();
                 Press("Projects");
                 Press("Supplies");
@@ -1063,7 +1134,7 @@ namespace Hills
                 if(town.Sites.Count!=3) throw new Exception("Cottage placement");
                 town.Suspend(2);
                 Deselect();
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 RefreshScreen();
                 Press("Projects");
                 if(panel!=Panel.Projects || projectPlan.HasValue || town.Projects().Active!=1)
@@ -1102,7 +1173,7 @@ namespace Hills
                 difficulty=Difficulty.Easy;
                 chosenValley=Valley.Meadow;
                 BeginVillageProof(true);
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 RefreshScreen();
                 if(hitLayer.Q<ScreenAction>("Yesterday · Food unchanged  ›")!=null)
                     throw new Exception("Invented yesterday");
@@ -1124,7 +1195,7 @@ namespace Hills
                 if(town.History.Count!=7 || town.Day!=10) throw new Exception("Restore week");
                 if(town.Flow(1).Net>=0 || town.Flow(1).Closing<=0 || town.Flow(7).Net<=0)
                     throw new Exception($"Expected stocked decline and earlier surplus: {town.Flow(1).Net}, {town.Flow(7).Net}");
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 RefreshScreen();
                 int week=0;
                 for(int age=1;age<=7;age++) week+=town.Flow(age).Net;
@@ -1179,7 +1250,7 @@ namespace Hills
                 var food=town.Flow(0);
                 if(town.Day!=2 || town.Tutorial!=Lesson.Off || town.FullSuppers()<2 || food.Opening!=0 || food.Net<=0 || food.Made!=food.Net)
                     throw new Exception($"First harvest from empty stores: {food.Opening} to {food.Closing}, made {food.Made}");
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 RefreshScreen();
                 Shot("FoodRecovery");
             }
@@ -1205,7 +1276,7 @@ namespace Hills
             }
             if(step==2)
             {
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 if(panel!=Panel.Overview || town.CoveredAtNextSupper()!=8 || !town.PackedSupper)
                     throw new Exception("Packed supper overview");
                 Shot("PackedOverview");
@@ -1223,9 +1294,11 @@ namespace Hills
             if(step==4)
             {
                 Back();
+                if(panel!=Panel.Ledger) throw new Exception("Close food report");
+                Back();
                 if(panel!=Panel.Map || Personal || !Save()) throw new Exception("Close overview");
                 StartValley(saved);
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 if(town.CoveredAtNextSupper()!=6 || town.LastSupper!=8) throw new Exception("Restore supper");
                 town.SetStock(Good.Bread,3);
                 Shot("ReadyOverview");
@@ -2461,6 +2534,7 @@ namespace Hills
                 "work-menu" => (0,8),
                 "lanternday" => (0,24),
                 "drawers" => (0,27),
+                "ledger" => (0,12),
                 "builder-book" => (0,16),
                 "planning" => (0,22),
                 "knowledge" => (0,14),
@@ -2669,6 +2743,7 @@ namespace Hills
                     "work-menu" => CheckWorkMenu(frame),
                     "lanternday" => CheckLanternDay(frame),
                     "drawers" => CheckDrawers(frame),
+                    "ledger" => CheckLedger(frame),
                     "builder-book" => CheckBuilderBook(frame),
                     "planning" => CheckPlanning(frame),
                     "knowledge" => CheckKnowledge(frame),
