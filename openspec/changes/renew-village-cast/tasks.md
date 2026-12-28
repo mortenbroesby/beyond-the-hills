@@ -13,7 +13,7 @@
 For each pair preserve the two drawings, editable models and maps, check rig and fit, then integrate and review the player views before marking it complete.
 
 - [x] 2.1 Liv and Nils
-- [ ] 2.2 Signe and Ida
+- [x] 2.2 Signe and Ida
 - [ ] 2.3 Oskar and Freja
 - [ ] 2.4 Astrid and Ingrid
 - [ ] 2.5 Leif and the merchant
@@ -52,3 +52,9 @@ Inspected twenty samples each of Walk and Run on the largest pack. The base move
 
 - For 2.1 inspected [both references and rigs](../../../art/village-cast/README.md), front, both profiles, back, fingers, faces and movement. Reworked Liv’s jaw seam and bun, Nils’s cap, hair and temple coverage and both ear rims. glTF validation reported no errors or warnings. The two Node checks passed and repeating the import matched all eight outputs byte for byte. Liv uses 247,478 bytes and Nils 242,470. The shared colour and relief PNGs now total 12.54 MB.
 - Population and crew passed in the Mac player at 480 × 852 and 1280 × 800. Reviewed portraits, walking, rear turns, log support, hammer lift and strike, gathering and tool pickup. Increased Nils’s profile depth after the first bounds check. Verified separate wool colours on Gunnar, Sten, Arne and Bo. Heights were 0.929 for Liv and 0.964 for Nils beside Runa at 0.972. Sampling 512 poses took 11.5–11.7 ms per character excluding drawing. The respective vertex and index buffers used 924,278 and 904,510 bytes. Runa-stride passed at 1280 × 800. Physical device and full crowd costs remain open in 3.3.
+
+### Signe and Ida
+
+- For 2.2 reviewed [both reference sheets and textured masters](../../../art/village-cast/README.md), front, both sides, back, uncovered jaw, hands, walking, running and waving. Fitted Signe’s braided band over her bob, filled out Ida’s curls and adjusted her profile depth. Restored toe clearance after the Walk check caught a longer boot. Both masters passed glTF validation without errors or warnings. The two Node checks passed and repeating the import reproduced all ten outputs exactly.
+- The player adds 635 vertices for the inside of Signe’s split tunic. Matching its triangles exactly to the outside fixed speckling and kept the hem visible from below during hammer work. Signe uses 11,253 vertices and 295,296 bytes on disk. Ida uses 10,280 and 270,998. The two PNGs total 14.46 MB. The rig and motion data are unchanged.
+- Mac population and crew passed at 480 × 852 and 1280 × 800. Checked portraits and alternate wool, turns, walking, log carrying, hammer lift and impact, tool pickup and gathering. Heights were Signe 1.006, Runa 0.972, Ida 0.919. Sampling 512 poses took 11.5–12.2 ms per character excluding drawing. Vertex and index buffers occupied 1,105,224 and 1,010,870 bytes respectively. Physical phone and full crowd performance remain open under 3.3.

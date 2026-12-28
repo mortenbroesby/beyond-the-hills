@@ -5,7 +5,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { PNG } from 'pngjs';
 
-const depths = { Marta: 1.095, Erik: 1.18, Liv: 1, Nils: 1.14 };
+const depths = { Marta: 1.095, Erik: 1.18, Liv: 1, Nils: 1.14, Signe: 1.04, Ida: 1.17 };
 export const names = Object.keys(depths);
 export const rows = 3 + Math.ceil(names.length / 3);
 // Runa stands .972 units high. Match her .953-unit body before the
@@ -63,8 +63,8 @@ export async function bakeCast(source, mixer, animations, output, copyTile) {
     scene.traverse(mesh => {
       if (!mesh.isMesh) return;
       const { position, uv, color, skinIndex, skinWeight } = mesh.geometry.attributes;
-      const wool = mesh.name === 'Shirt' || mesh.name === 'Sleeves' ||
-        (name === 'Nils' && ['Cuff', 'Collar'].includes(mesh.name));
+      const wool = ['Shirt', 'Sleeves', 'Panels'].includes(mesh.name) ||
+        (['Nils', 'Ida'].includes(name) && ['Cuff', 'Collar'].includes(mesh.name));
       const base = vertices.length;
       for (let i = 0; i < position.count; i++) {
         const point = [];
@@ -77,6 +77,16 @@ export async function bakeCast(source, mixer, animations, output, copyTile) {
       const triangles = mesh.geometry.index.array;
       for (let i = 0; i < triangles.length; i += 3)
         indices.push(base + triangles[i], base + triangles[i + 2], base + triangles[i + 1]);
+      // Keep the inside of a split tunic visible when bending. Unity rebuilds
+      // normals, so the reverse faces need separate vertices on the same folds.
+      if (mesh.name === 'Panels') {
+        const lining = vertices.length;
+        for (let i = base; i < lining; i++) {
+          const v = vertices[i];
+          vertices.push({ ...v, c: v.c.clone().multiplyScalar(.76) });
+        }
+        for (const index of triangles) indices.push(lining + index);
+      }
     });
     assert(vertices.length <= 12000);
     const bytes = Buffer.alloc(12 + bind.length * 2 + vertices.length * 16 + indices.length * 2);
