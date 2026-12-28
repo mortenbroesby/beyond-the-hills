@@ -2,7 +2,7 @@
 
 - [x] 1.1 Inventory all eighteen non-hero slots and review the current player portraits in the population proof. Record the [roster](design.md).
 - [x] 1.2 Draw Marta and Erik individually in matching front and side T-poses. Review against existing captures and Runa.
-- [ ] 1.3 Sculpt and texture both, then fit Runa’s rig and clips. Compare the hands, faces, stance and silhouette against their sheets.
+- [x] 1.3 Sculpt and texture both, then fit Runa’s rig and clips. Compare the hands, faces, stance and silhouette against their sheets.
 - [ ] 1.4 Build a repeatable import for both and measure mesh, texture, animation, memory and player costs before scaling up.
 - [ ] 1.5 Integrate both and inspect walking, turning, loads, tools and work in the player at desktop and phone sizes.
 
@@ -28,3 +28,7 @@ For each pair preserve the two drawings, editable models and maps, check rig and
 The Mac population proof on the playable Runa branch passed cast bounds, grips and roster checks. Inspected the named Cast images for all 18 non-hero entries. Current clothing relies heavily on the same zigzag yoke and trouser cut. Preserve the recognisable hair, silhouettes and palette cues while varying garment construction.
 
 Reviewed [the two full T-pose sheets](../../../art/village-cast/README.md) at 1536 × 1024. The shoulder-height hands are visible end-on in both profiles. Use Marta’s front view to resolve the pouch and braid sides.
+
+### First pair evidence
+
+For 1.3, `node Tools/Runa/check-cast.mjs` checked Runa’s hierarchy, motion tracks, weights, Erik’s palm thickness and arch, finger stretch and sole clearance over 32 samples per clip. Both [masters](../../../art/village-cast/README.md) passed glTF validation without errors or warnings. Reviewed front, profile, back, faces, walking, running and waving in a WebGL viewer. Reshaped Erik’s palms and thumb opposition after the edge-on review. The 390 × 844 check was a model preview. Player scale, tool contact and crowd cost remain open in 1.4–1.5.
