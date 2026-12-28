@@ -142,7 +142,7 @@ namespace Hills
                     if(reading==Letter.Village) Heading("From the hall");
                     else
                     {
-                        Face(x+104,y+6,34,reading.ToString());
+                        StoryFace(x+104,y+6,34,reading.ToString());
                         Label(x+140,y+6,126,34,"From "+reading,21,true,Gold);
                     }
                     if(reading==Letter.Edda)

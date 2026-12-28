@@ -109,7 +109,7 @@ namespace Hills
                 var hit=new Rect(x+10,top,350,60);
                 bool hot=enabled && hit.Contains(pointer);
                 Box(hit,enabled ? hot ? Moss : Pine : Ink,13);
-                if(emblem==contact) Face(x+20,top+9,42,verb);
+                if(emblem==contact) StoryFace(x+20,top+9,42,verb);
                 else if(emblem==toolsIcon) Icon(x+20,top+9,42,7);
                 else if(emblem>=0) Emblem(x+20,top+9,42,emblem);
                 else ActionIcon(x+20,top+9,42,emblem switch {

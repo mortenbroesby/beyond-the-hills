@@ -1215,6 +1215,14 @@ namespace Hills
             foreach(var w in valley.Workers) Check(w.Name,w.Face);
             foreach(string host in new[]{"Edda","Signe","Nils","Surveyor","Merchant"}) Check(host);
             if(unique.Count!=Town.PopulationLimit+6) throw new Exception("Expected a full village, Runa and five hosts");
+            var paintings=new System.Collections.Generic.HashSet<(Texture2D,Rect)>();
+            foreach(var design in ResidentRig.Cast)
+            {
+                var art=StoryArt(design.asset);
+                if(!art.sheet || art.sheet==castFaces || !paintings.Add(art))
+                    throw new Exception("Missing or repeated speaker "+design.asset);
+            }
+            if(!StoryArt("Edda").sheet || !paintings.Add(StoryArt("Edda"))) throw new Exception("Missing innkeeper");
             unique.Clear();
             for(int template=0;template<ResidentRig.Cast.Length;template++)
             {
@@ -1224,7 +1232,11 @@ namespace Hills
                     Check(name,template);
                     var design=FaceArt(name,template);
                     foreach(int slot in new[]{0,ResidentRig.Cast.Length,Town.FaceSlots-1,Town.FaceSlots+8})
+                    {
                         if(FaceArt(name,slot)!=design) throw new Exception("Portrait follows slot "+slot+" for "+name);
+                        if(StoryArt(name,slot)!=StoryArt(ResidentRig.Cast[template].asset))
+                            throw new Exception("Wrong illustration for "+name);
+                    }
                 }
             }
             foreach(string host in new[]{"Runa","Edda","Signe","Nils","Surveyor","Merchant"}) Check(host);

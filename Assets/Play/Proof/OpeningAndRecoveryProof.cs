@@ -396,6 +396,13 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        bool StoryShown(VisualElement root,string speaker)
+        {
+            var art=StoryArt(speaker);
+            return art.sheet && root.Query<Medallion>().ToList().Exists(m=>
+                m.Q<Image>().image==art.sheet && m.Q<Image>().uv==art.uv);
+        }
+
         ProofAction CheckMail(int step)
         {
             if(step<=2) return CheckMeadow(step);
@@ -430,6 +437,11 @@ namespace Hills
                     LetterInput(new ListGesture { type=GestureType.MouseDown,mousePosition=start });
                     LetterInput(new ListGesture { type=GestureType.MouseUp,mousePosition=start+Vector2.right*20 });
                     if(town.UnreadLetters!=2) throw new Exception("Swipe opened a letter");
+                    foreach(string sender in new[]{"Signe","Edda"})
+                    {
+                        if(!StoryShown(viewport,sender))
+                            throw new Exception("Missing letter illustration "+sender);
+                    }
                     Shot("Journal");
                     break;
                 case 7:
@@ -1685,13 +1697,7 @@ namespace Hills
                     RefreshScreen();
                     Press("Lantern Inn");
                     RefreshScreen();
-                    var faces=artLayer.Query<Medallion>().ToList();
-                    bool Shown(string speaker)
-                    {
-                        var art=FaceArt(speaker);
-                        return art.sheet && faces.Exists(f=>f.Q<Image>().image==art.sheet && f.Q<Image>().uv==art.uv);
-                    }
-                    if(!Shown("Runa") || !Shown("Edda"))
+                    if(!StoryShown(artLayer,"Runa") || !StoryShown(artLayer,"Edda"))
                         throw new Exception("Show both Runa and Edda at the inn");
                     Press("Wait until 18:00 · Time passes");
                     if(!world.transform.Find("Lantern Inn/Evening gathering").gameObject.activeSelf)
@@ -2053,13 +2059,21 @@ namespace Hills
                     GuestAction("Mayor");
                     var request=hitLayer.Q<ScreenAction>("Requests");
                     var appoint=hitLayer.Q<ScreenAction>(roof ? "Pause planning" : "Appoint mayor");
-                    if(request==null || appoint==null ||
-                        request.key.Item1.width!=(roof ? appoint.key.Item1.width/2-3 : appoint.key.Item1.width))
+                    var repairs=hitLayer.Q<ScreenAction>("Restorations");
+                    if(request==null || appoint==null || (repairs!=null)!=roof)
+                        throw new Exception("Unexpected mayor actions for "+suffix);
+                    var row=appoint.key.Item1;
+                    var right=request.key.Item1;
+                    var left=repairs?.key.Item1 ?? right;
+                    if(!Mathf.Approximately(left.xMin,row.xMin) || !Mathf.Approximately(right.xMax,row.xMax) ||
+                        left.width!=right.width || left.y!=right.y || (roof && left.xMax>=right.xMin))
                         throw new Exception("Share the requests row only when restorations are available");
                     Shot("Mayor"+suffix);
                     break;
                 case 2:
                     GuestAction("Requests");
+                    if(!StoryShown(artLayer,roof ? "Nils" : "Signe"))
+                        throw new Exception("Missing request portrait "+suffix);
                     Shot("Choice"+suffix);
                     break;
                 case 3:
@@ -2615,9 +2629,7 @@ namespace Hills
                     StartValley(saved);
                     Journal();
                     Press("Give Nils the letter");
-                    var nils=FaceArt("Nils");
-                    if(!artLayer.Query<Medallion>().ToList().Exists(m=>
-                        m.Q<Image>().image==nils.sheet && m.Q<Image>().uv==nils.uv))
+                    if(!StoryShown(artLayer,"Nils"))
                         throw new Exception("Missing miller portrait");
                     Walk("Follow the river");
                     if(!town.AtHub) throw new Exception("Follow the bank");
