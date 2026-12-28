@@ -1,0 +1,10 @@
+## Context
+Both normal starts already choose River Meadow. The hillside settlement was a temporary fixture with a special checkpoint restriction.
+
+## Decisions
+Share the graded meadow for both normal starts without copying the trial population, supply bonuses or prebuilt projects. Preserve the established village and its mayor choice. Remove the separate test entry. Older map data may remain for regression tests. Only the trial's replacement terrain is promoted. Keep non-terraced cottages, continuous grass, roads, land leveling and the protected patch. Keep enough level ground to found and build.
+
+Direct steering and a player-directed route should use flat costs for Runa, including route selection. Keep the existing movement clock, steering strength, diagonal distance, obstacles and worker timing.
+
+## Risks
+Test actual new games and same-build recovery. Check uphill and downhill, manual steering and selected destinations, and verify workers retain slope costs. Protect existing fields and footprints. Separate legacy fixture coverage from the public menu.
