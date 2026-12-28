@@ -23,3 +23,7 @@ Keep the existing face indices and compare with the current population proof and
 2. Build editable skinned masters with separate facial and clothing forms. Use individual hands and feet, normal maps for folds and stitching, colour variation for wear and local contact shading. Keep the approved traveller's visual fidelity while preserving age and build. Retarget motion by limb length, with common contact points for tools and cargo.
 3. Keep masters out of Unity. Bake deterministically and retain one mesh per resident across zoom. Share material data and motion where possible. Measure against the current resident budget before multiplying costs across a crowd. Preserve the existing GPU walker and work pose paths or prove equivalent performance and contact accuracy before replacing them.
 4. Switch stable face slots in batches. Check main valley, interiors, jobs, additional residents and high population views. Revisit any body with sliding boots, broken fingers, clipping, poor grips or a confusing silhouette. Retire superseded assets after the last consumer moves.
+
+## Rig choice
+
+The owner selected the approved traveller rig for the replacement cast. Use Runa’s skeleton and motion clips from the lighter GLB. Fit the joint centres and segment lengths to each T-pose, retaining the wrist, thumb and independent finger chains. Give plaits and garments their own weights where applicable. Preserve the game’s work targets, carrying and tool scale when importing. Compare motion and resource cost before expanding across the crowd.

@@ -28,3 +28,9 @@ The game SHALL replace all non-hero resident models with a cast based on twelve 
 - **WHEN** more villagers arrive than there are base designs
 - **THEN** each keeps their assigned face and variation through selection, work and recovery
 - **AND** the game reuses character resources across instances and keeps each mesh within 12,000 vertices
+
+#### Scenario: Reuse the approved traveller rig
+
+- **WHEN** an artist opens the new Marta or Erik master
+- **THEN** the skeleton retains the approved traveller hierarchy including independent fingers
+- **AND** the source locomotion plays at the character’s own proportions with a grounded standing pose and no detached clothing
