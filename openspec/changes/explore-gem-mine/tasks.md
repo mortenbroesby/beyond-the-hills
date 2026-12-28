@@ -43,3 +43,5 @@ Head 0c144c69 passed coverage, replay and simulation. Codex review reported no m
 - [x] 4.4 Compare the second material pass with the first in the same profile rig and beside Runa. Hold for the owner.
 
 The second mapped pass passed the eight Mac journeys including three sizes of gem-mine. Rendered all three shapes from the front and right. Inspected LooseRock, Pick2, Entrance and Ladder1, checked the public studies against those frames. The full Release suite passed direct return and cancellation. The first MeadowReturn capture still showed the arch on the transition frame. Correct the camera before acceptance.
+- [ ] 5.3 Inspect the shaped ladder in close and gameplay views and verify detailed stone geometry across seeds and both phone layouts.
+- [ ] 5.4 Check the first rendered frame of returning home shows Runa at the correct destination.

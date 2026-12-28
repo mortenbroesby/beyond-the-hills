@@ -25,3 +25,5 @@ The owner requested higher resolution rocks after seeing the first custom pass. 
 Use the new front and right-side studies of the fin, split block and overhang to shape three showcase rocks with colour mapping and bump relief.
 
 Replace floor-by-floor ascent with direct Return home at any depth. Model the exterior portal, arrival and downward shaft to match the reference.
+
+Improve the timber ladder and rock fidelity alongside Runa. Correct the stale outdoor frame on returning home.

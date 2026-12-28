@@ -121,3 +121,9 @@ Runa SHALL have a direct return home at every depth without upward ladders.
 - **WHEN** Runa approaches the mine and explores inside
 - **THEN** the surface arch and arrival have visible timber portals and a descending ladder is recessed in a framed hole
 - **AND** no ladder or action leads to a previous level
+
+#### Scenario: Check ladder construction and return
+
+- **WHEN** Runa finds the open shaft
+- **THEN** the timber ladder has distinct shaped rails, joined rungs and fastenings descending into shadow
+- **AND** choosing Return home shows Runa at home on the first outdoor frame
