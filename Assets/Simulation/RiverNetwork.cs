@@ -126,12 +126,12 @@ namespace Hills
             // The eastern catchment sweeps around Iron tor. Continue past
             // the playable boundary so the visible reach never ends in a cap.
             var east=new List<Point>{
-                reaches[Junction].Tip,new(16,12,1.88f),new(22,17.4f,1.83f),
-                new(29,19,1.94f),new(36,15,2.1f),new(43,9,1.84f),
-                new(50,11,1.91f),new(58,21,2.05f),new(68,23,2.27f)
+                reaches[Junction].Tip,new(16,12,1.32f),new(22,17.4f,1.53f),
+                new(29,19,1.75f),new(36,15,1.46f),new(43,9,1.26f),
+                new(50,11,1.68f),new(58,21,1.28f),new(68,23,1.64f)
             };
             for(int x=80;x<map.Extent+42;x+=12)
-                east.Add(new Point(x,19+8*Sin(x*.081f)+5*Cos(x*.12f),1.96f+.2f*Sin(.17f*x)));
+                east.Add(new Point(x,19+8*Sin(x*.081f)+5*Cos(x*.12f),1.5f+.24f*Sin(.17f*x)));
             Draw(Junction,east);
         }
 

@@ -5,3 +5,7 @@ Keep the surveyed main stem and taper the feeder out of its shared junction. Int
 ## Boundaries
 
 Keep the bed, rendered water and blocked terrain on the same samples. Reuse bank dressing. No new elevation model or post-processing. Compare the fork, bridge, upper stream and edge in packaged play. Check both starts and recovery. Later terrain work can inform whitewater with grade.
+
+## Earlier water pass
+
+This owner-approved refinement updates the active show-river-current scenarios. Track reflections instead of individual flecks. The shader still follows the measured bed. Only the eastern arm changes its surveyed width.
