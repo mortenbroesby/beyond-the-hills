@@ -98,6 +98,7 @@ namespace Hills
             foreach(var p in Plots)
             {
                 if(p==null || p.Crop<Crop.Wheat || p.Crop>Crop.Carrot) return false;
+                if(p.Communal && (p.Kind!=PlotKind.Plant || !(p.Crop==Crop.Turnip || p.Crop.FieldRoot()))) return false;
                 int duration=p.Crop.Seconds()*20;
                 if(p.Kind==PlotKind.Plant && (p.Age<0 || p.Age>duration || p.Ripe!=(p.Age==duration) ||
                     float.IsNaN(p.Growth) || Math.Abs(p.Growth-p.Age/(float)duration)>.0001f ||

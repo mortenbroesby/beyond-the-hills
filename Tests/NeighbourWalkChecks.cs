@@ -12,6 +12,7 @@ static class NeighbourWalkChecks
     {
         var t=CommunityChecks.Arrived(-4);
         Check(t.SettleHere(false),"Confirm the village");
+        t.Berries=t.Fish=4; // Keep the walk candidates available instead of stocking the kitchen.
         t.Tick(18,busy:true);
         for(int face=3;t.Adults<adults;face++)
         {

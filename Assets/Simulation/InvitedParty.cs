@@ -27,7 +27,7 @@ namespace Hills
             frame.Status="Timber frame";
             t.SetStock(Good.Plank,PartyPlanks+1);
             if(!t.BuildSquare(0,3) || !t.BuildBonfire(-5,5) || !t.SetBedGoal(32)) throw new InvalidOperationException("Village square needs an open yard");
-            while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
+            while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour(),settled:true);
             t.SpaceWorkers(true);
             t.SetStock(Good.Bread,t.Villagers*2);
             // A small kitchen garden south of the turf cottage, ready to harvest by hand.
@@ -38,7 +38,7 @@ namespace Hills
                 var crop=gz==6 ? Crop.Turnip : gz==7 ? Crop.Carrot : Crop.Potato;
                 int duration=crop.Seconds()*20;
                 int age=duration*(9-gz)/3;
-                t.Plots.Add(new Plot { GX=gx,GZ=gz,Kind=PlotKind.Plant,Crop=crop,
+                t.Plots.Add(new Plot { GX=gx,GZ=gz,Kind=PlotKind.Plant,Crop=crop,Communal=true,
                     Age=age,Growth=age/(float)duration,Ripe=age==duration });
             }
             t.OpenDay();
