@@ -1,0 +1,4 @@
+- [ ] 1. Reproduce opening work and household travel with simulation checks.
+- [ ] 2. Split bounded food work across eligible neighbours and validate recovery.
+- [ ] 3. Stagger travel and verify daily routines.
+- [ ] 4. Check regression suite, packaged play and record limitations.
