@@ -136,8 +136,7 @@ static class VillageHelpChecks
         t.Tick(25,busy:true);
         Check(t.AtHall,"walk back to the same hall");
         t.ReleaseControl();
-        // The extra ridge timber can leave the inn village stocked beyond the next supper.
-        for(int i=0;i<5*Town.DaySeconds && !t.HelpingVillage;i++) t.Tick(1);
+        for(int i=0;i<Town.DaySeconds && !t.HelpingVillage;i++) t.Tick(1);
         Check(t.HelpingVillage && t.TakeControl(t.Player) && t.GuidingHero &&
             !t.HelpingVillage && t.Planning && t.ValidHelp(),"reclaim Runa without dismissing the mayor");
     }

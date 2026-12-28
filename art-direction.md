@@ -36,10 +36,6 @@ Use [painted portraits](art/village-cast/README.md#story-portraits) in conversat
 
 A red mill turns beside a cold stream. Sunlight catches the white trim and the end of the log Marta carries. At district scale, you see where the timber is going. Lean closer and one of the mossy stones beside the bridge appears to be asleep.
 
-The selected [terrace study](openspec/changes/shape-living-valley/design.md) refines the mountain silhouette. Keep broad grassy steps buildable, expose small bands of rock on steeper edges, tuck the working oven under turf and carry moving water around bends. Compare the whole landscape and the conversation distance from actual play.
-
-The [hill pass trial](openspec/changes/carve-hill-baker-pass/tasks.md) follows the selected mountain, turf house and [baker studies](art/folklore-study/README.md). Read the route by the pale track, exposed stone and spray, then chimney smoke and oven light. At conversation distance keep both sets of hands and the peel visible. Review the playable interpretation with the owner before extending it to other neighbours.
-
 That is the order of attention. **See the work first, recognise the people next, discover the folklore last.**
 
 [Reference order](#reference-order) · [The valley](#the-valley) · [People](#people) · [Projection](#projection) · [First interaction](#first-interaction) · [Current assessment](#current-assessment) · [Proposed sequence](#proposed-sequence)
@@ -151,6 +147,8 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 4. Use original reusable components. Save source sheets or meshes, scale, facing, pivots, import settings and placement inputs. Automate repeatable extraction and alignment. Regenerate and place one variant without asking the owner to mask or reposition it. Review it in the game. Never use a flattened concept as terrain or a menu with invisible click targets.
 
 ## Outdoor light
+
+**[Nordic lighting trial](README.md#lighting-trial).** Compare the same clearing at dawn, noon, sunset and night. Let the moving shadows and warm doorways show the time. Preserve the dark edge beyond explored land, the outline of each resident and the contrast of the HUD. Inspect both powered and unpowered homes. Leave Original selected for new players pending the owner's visual and performance review.
 
 Compare the [same clearing across the year](README.md#seasons-and-winter-stores). Keep firs evergreen under the snow and let birches turn gold. Apply snow to meadow and crowns while keeping paths and running water readable. [Rain](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seasons/Rain.png) and [snow](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seasons/SeasonSnow.png) stay outdoors. Preserve the seasonal palette with reduced motion.
 

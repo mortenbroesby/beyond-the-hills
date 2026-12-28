@@ -8,6 +8,36 @@ namespace Hills
     // Tests compile alongside the simulation. Keep private route access out of the player API.
     public partial class Town
     {
+        internal void CheckVisitChoices()
+        {
+            // CrowdedValley has two equidistant cottage gates west and east of the hall.
+            int west=Sites.FindIndex(s=>s.GateX==-4 && s.GateZ==1);
+            int east=Sites.FindIndex(s=>s.GateX==4 && s.GateZ==1);
+            var guest=Workers[0];
+            guest.X=HomeX;
+            guest.Z=HomeZ;
+            foreach(var site in Sites) site.ResidentFaces=0;
+            void Expect(int budget,int gate,int pause,int at=-1,int shared=0)
+            {
+                DayTick=SupperTick-1-budget;
+                var plan=PlanVisit(guest,at,shared);
+                if(plan.Gate!=gate || plan.Pause!=pause)
+                    throw new Exception($"Visit budget {budget} expected {gate}/{pause}, got {plan.Gate}/{plan.Pause}");
+            }
+            int back=ReturnTicks(Sites[west]);
+            Expect(back+ShortRest-1,0,0,west);
+            Expect(back+ShortRest,west,ShortRest,west);
+            Expect(back+FullRest-1,west,ShortRest,west);
+            Expect(back+FullRest,west,FullRest,west);
+            Expect(600,west,FullRest);
+            Workers[1].Task=Work.Visit;
+            Workers[1].SiteIndex=west;
+            Expect(600,east,FullRest);
+            Expect(600,west,FullRest,shared:west);
+            Sites[west].Suspended=true;
+            Expect(600,0,0,shared:west);
+        }
+
         internal void CheckGrades()
         {
             for(int z=-MapRadius;z<=MapMaxCoord;z+=7)
@@ -61,6 +91,7 @@ static class RouteChecks
 {
     public static void Verify()
     {
+        Town.CrowdedValley().CheckVisitChoices();
         foreach(var map in Enum.GetValues<Valley>()) Town.NewValley(0,map).CheckGrades();
         // Original SortedSet routes, with A/B/C/D denoting NE/SW/NW/SE.
         foreach (var (map, distant) in new[]

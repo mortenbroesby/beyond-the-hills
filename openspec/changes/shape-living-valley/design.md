@@ -28,3 +28,7 @@ A horizontal cell spans one world unit. Each integer level spans half a unit. Th
 
 ## Building on a slope
 Decisions 05, 06, 11, 12, 20 and 27. Preview a permanent cut to the lowest yard level or fit a timber floor on stone footings at the highest level. Allow up to one tile under the structure with at most a half-step at the accessible door. Keep earth under a foundation and reuse ordinary material budgets. Only the player may explicitly opt into this method. Keep the existing centre grade available via Land. Check protection, gate access, rotation and clearing before an order. Restore the chosen method with the site. Leave the owner’s visual review open.
+
+## Owner amendment after the dry terrain trial
+
+This supersedes the hill pass, earthworks, half-height landforms, foundations and experimental dry gaps. Restore the pre-pass land and normal interactions of 9100e867 for both roles. Retain the later illustrated ledger and menu changes, fitted bridges and crossing progression. Replace river rendering and channel profile using continuous curved banks sampled within the occupied grid, a submerged bed, and downstream exchange between cross sections. Test conservation, bounded depth, propagation delay, different velocities, shore contact, bridge work, fishing, placement, checkpoints and player views. Keep banks fixed during play. No flooding, player redirection or new crossing rules. Decisions 05, 06, 11, 12, 20 and 27 apply.

@@ -7,6 +7,7 @@ namespace Hills
     {
         AudioSource birches, brook;
         Material smoke;
+        readonly List<MeshRenderer> breath=new();
 
         bool CookingAtHome(Site home) => town.OpenMeadow && town.Hour>=17 && town.Hour<23 &&
             !home.Suspended && home.Occupants>0 && home.Kind is Kind.Cottage or Kind.FamilyCottage;
@@ -43,6 +44,22 @@ namespace Hills
             float reach = Mathf.Clamp(Size,3,9);
             Mix(brook,nature ? Mathf.SmoothStep(.74f,0,distance/reach) : 0);
 
+            int visible=0;
+            if(!reduced && Lit(ValleyLight.Weather) && town.CurrentSeason==Season.Winter && Size<6 && View.enabled)
+                foreach(var actor in walkers)
+                {
+                    if(!actor.Root.gameObject.activeSelf || actor.Resident.Task==Work.Sleeping) continue;
+                    float pulse=Mathf.Repeat(clock*.49f+actor.Resident.Face*.37f,1);
+                    if(pulse>.55f) continue;
+                    if(visible==breath.Count) breath.Add(Draw("Breath",quad,smoke));
+                    var puff=breath[visible++];
+                    puff.enabled=true;
+                    puff.transform.rotation=View.transform.rotation;
+                    puff.transform.localScale=new Vector3(.20f,.24f,1)*(1+pulse);
+                    puff.transform.position=actor.Root.position+Vector3.up*(.83f+pulse*.26f)
+                        +actor.Heading*(.12f+.21f*pulse)-View.transform.right*.06f;
+                }
+            for(int i=visible;i<breath.Count;i++) breath[i].enabled=false;
             int count = 0;
             if (!reduced)
             {
@@ -66,7 +83,7 @@ namespace Hills
                         hall ? BuildingModel.Flue : furnace ? BuildingModel.MetalFlue(site.Kind) : BuildingModel.OvenFlue;
                     plume.transform.rotation = View.transform.rotation;
                     plume.transform.localScale = new Vector3(.32f,.39f,1)*width;
-                    plume.transform.position = SitePosition(site)
+                    plume.transform.position = Ground(site.X,site.Z)
                         + FacingRotation(site.Facing)*flue - View.transform.right*(.0896f*width);
                 }
             }

@@ -75,7 +75,6 @@ namespace Hills
             if(!chart.IsCreated() || chartBearing!=world.Bearing)
             {
                 if(!chartPaint) chartPaint=new Material(Resources.Load<Shader>("AdventureChart"));
-                chartPaint.SetFloat("_MinGrade",Town.MinGrade);
                 chartPaint.SetVector("_Across",(Vector3)(chartRight/ChartScale));
                 chartPaint.SetVector("_Down",(Vector3)(chartDown/(chartDown.sqrMagnitude*ChartScale)));
                 chartPaint.SetVector("_North",(Vector3)ChartOffset(0,-1).normalized);
@@ -111,7 +110,7 @@ namespace Hills
                     // Bridges join both banks east to west. Other links use the four road bits.
                     int links=!known ? 0 : water && town.Inside(x,z) ? 3 : town.RoadEdges(x,z);
                     pixels[row*stride+col]=new Color32((byte)(sight*255/24),water ? (byte)255 : (byte)0,
-                        (byte)((known ? town.Rise(x,z) : 0)-Town.MinGrade),(byte)links);
+                        known ? (byte)town.Rise(x,z) : (byte)0,(byte)links);
                 }
             chartGrid.Apply(false);
         }
@@ -148,14 +147,12 @@ namespace Hills
             int homeX=hall ? town.HallX : town.StopX, homeZ=hall ? town.HallZ : town.StopZ;
             bool inn=town.Known(town.InnX,town.InnZ), post=town.Known(town.PostX,Town.PostZ);
             bool home=(hall || town.HasStop) && town.Known(homeX,homeZ);
-            bool pass=town.OpenMeadow && town.Known(Town.BakerX,Town.BakerZ);
-            int count=(inn?1:0)+(post?1:0)+(home?1:0)+(pass?1:0);
-            float stride=count==4 ? 48 : 52;
-            float height=(count==4 ? 368 : 382)+stride*Max(1,count);
+            int count=(inn?1:0)+(post?1:0)+(home?1:0);
+            float height=382+52*Max(1,count);
             var frame=new Rect((W-MapWidth)/2,(H-height)/2,MapWidth,height);
             if(ChartFrame(frame,"River Meadow",out var map)) { Map(); return; }
             if(DungeonRoute(map)) return;
-            var key=new Rect(frame.x+10,map.yMax+61,336,stride*Max(1,count)+12);
+            var key=new Rect(frame.x+10,map.yMax+61,336,52*Max(1,count)+12);
             JournalPaper(key);
             if(count==0) Label(key.x,key.y,key.width,key.height,"No landmarks discovered",16,true,Sepia);
             var player=town.Workers[town.Player];
@@ -170,17 +167,11 @@ namespace Hills
                 string number=(row+1).ToString();
                 if((point-here).sqrMagnitude<15*15) here=point+new Vector2(12,-10);
                 MapNumber(point,number);
-                float top=key.y+6+row*stride;
+                float top=key.y+9+row*52;
                 if(row>0) Box(new Rect(key.x+15,top-3,306,1),new Color32(164,117,60,130),0);
                 row++;
                 MapNumber(new Vector2(key.x+26,top+23),number);
                 Label(key.x+42,top,119,44,name,17,true,Pen);
-                if(shortName=="baker")
-                {
-                    if(!MailButton(key.x+168,top,156,"Hill pass")) return false;
-                    OpenPass(true);
-                    return true;
-                }
                 if(!MailButton(key.x+168,top,156,(Personal ? "Walk to " : "View ")+shortName,
                     enabled:!Personal || town.CanArrangePack)) return false;
                 if(Personal && village) WalkFromLetter(town.HomeX,town.HomeZ);
@@ -188,7 +179,6 @@ namespace Hills
                 else { Map(); Deselect(); world.Focus(gx,gz); }
                 return true;
             }
-            if(pass && Landmark(Town.BakerX,Town.BakerZ,"Hill baker","baker")) return;
             if(inn && Landmark(town.InnX,town.InnZ,"Lantern Inn","inn")) return;
             if(post && Landmark(town.PostX,Town.PostZ,"Trading post","post")) return;
             if(home && Landmark(homeX,homeZ,hall?"Village hall":"Camp",hall?"hall":"camp",hall)) return;
@@ -197,7 +187,7 @@ namespace Hills
                 Box(new Rect(here.x-5,here.y-5,10,10),Ink,5);
                 Box(new Rect(here.x-4,here.y-4,8,8),Cream,4);
             }
-            float bottom=key.yMax+(count==4 ? 0 : 5);
+            float bottom=key.yMax+5;
             bool split=hall || !town.HasStop;
             Label(map.x,bottom,split?156:328,46,map.Contains(here) ? "●  Runa" : "Runa off map",16,true,Cream);
             if(!hall && !town.HasStop) Label(key.x+168,bottom,156,46,"No camp yet",16,false,Gold);
@@ -244,7 +234,7 @@ namespace Hills
                 Box(new Rect(point.x-4,point.y-4,8,8),Gold,4);
             Outline(new Rect(pin.x-15,pin.y-15,30,30),Warning,Gold,15,2);
             ActionIcon(pin.x-11,pin.y-11,22,MarkArt.Door);
-            bool ready=town.CanWalkToLandmark;
+            bool ready=town.CanWalkToDungeon;
             bool arrived=ready && town.GuidingHero && town.AtSecret(Secret.Ruins);
             string label=arrived ? "Enter dungeon" : ready ? "Walk to dungeon" :
                 town.Hero?.Adventurer==true ? "Runa is away" : "Runa is busy";

@@ -7,7 +7,7 @@ namespace Hills
         public int BuildX, BuildZ, StopTicks;
         public bool BuildingHome;
         public bool BuildingStop => StopTicks>0;
-        int WorkDuration => DiggingHill ? DigTicks : BuildingHome ? 100 : 50;
+        int WorkDuration => BuildingHome ? 100 : 50;
         public float StopProgress => BuildingStop ? 1f-StopTicks/(float)WorkDuration : 0;
         public int Timber => SoloJourney ? Workers[Player].Count(Good.Log) : 0;
 
@@ -36,14 +36,11 @@ namespace Hills
 
         public void CancelBuilding()
         {
-            if(DiggingHill && StopTicks<=DigTicks*3/5 && !SoloCabin) CutBank(false);
             BuildX=BuildZ=StopTicks=0;
-            BuildingHome=DiggingHill=false;
+            BuildingHome=false;
         }
 
-        bool ValidFoundingWork() => DiggingHill ?
-            BuildingStop && BuildingHome && BuildX==HillX && BuildZ==HillZ && StopTicks<=DigTicks && HillIssue()=="" :
-            BuildingStop
+        bool ValidFoundingWork() => BuildingStop
             ? StopTicks<=WorkDuration && Timber>0 && (TemporaryFire ?
                 BuildingHome && AtFire && BuildX==FireX && BuildZ==FireZ : CampIssue(BuildX,BuildZ)=="")
             : StopTicks==0 && !BuildingHome && BuildX==0 && BuildZ==0;
@@ -58,10 +55,8 @@ namespace Hills
             if(!BuildingStop) return;
             if(!CanArrangePack) { CancelBuilding(); return; }
             if(Mode==Difficulty.Easy && SlowWork && DayTick%2!=0) return;
-            if(DiggingHill && StopTicks==DigTicks*3/5+1) CutBank(true);
             if(--StopTicks>0) return;
-            if(DiggingHill) FinishExcavation();
-            else if(Timber>0 && (BuildingHome ? FinishCamp(BuildX,BuildZ) : FinishFire(BuildX,BuildZ)))
+            if(Timber>0 && (BuildingHome ? FinishCamp(BuildX,BuildZ) : FinishFire(BuildX,BuildZ)))
                 Workers[Player].Spend(Good.Log,1);
             CancelBuilding();
         }

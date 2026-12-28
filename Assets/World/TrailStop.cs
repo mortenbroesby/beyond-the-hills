@@ -60,7 +60,7 @@ namespace Hills
         void ShowTrailStop()
         {
             bool working=town.BuildingStop;
-            if(town.SoloCabin || town.DiggingHill || !working && !town.HasStop)
+            if(town.SoloCabin || !working && !town.HasStop)
             {
                 if(hearth && hearth.gameObject.activeSelf)
                 {

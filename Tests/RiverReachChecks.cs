@@ -10,6 +10,29 @@ static class RiverReachChecks
 
     public static void Run()
     {
+        var flow=new StreamFlow(Town.NewJourney(9));
+        Check(flow.Speed(0)>flow.Speed(6),"velocity drops in the wider pool");
+        float first=flow.Depth(flow.End-1);
+        for(int tick=0;tick<1200;tick++)
+        {
+            double before=flow.Stored;
+            var flux=flow.Step(tick<600 ? .54f : 0);
+            Check(Math.Abs(flow.Stored-before-flux.supplied+flux.drained)<.0001,"conserved channel volume");
+            if(tick==0) Check(flow.Depth(flow.End)>StreamFlow.RestDepth && flow.Depth(flow.End-1)==first,
+                "a pulse cannot skip storage");
+            if(tick==500) Check(flow.Depth(flow.End-4)>StreamFlow.RestDepth,"downstream arrival");
+            for(int z=flow.Start;z<=flow.End;z++)
+                Check(flow.Depth(z)>=0 && flow.Depth(z)<StreamFlow.Bed,"water within banks");
+        }
+        Check(flow.Depth(flow.End-4)<first,"drawdown after supply stops");
+        var local=new StreamFlow(Town.NewJourney(9));
+        for(int i=0;i<200;i++)
+        {
+            double before=local.Stored;
+            var flux=local.Step(.31f,.15f);
+            Check(Math.Abs(local.Stored-before-flux.supplied+flux.drained)<.0001,"groundwater balance");
+        }
+        Check(local.Depth(10)>local.Depth(13) && local.Depth(13)==StreamFlow.RestDepth,"local flow goes downstream");
         const int row=6;
         foreach(var mode in new[]{Difficulty.Easy,Difficulty.Normal})
         {

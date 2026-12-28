@@ -1,6 +1,6 @@
 # The hill has a baker too
 
-*The pictures are concept studies. The [playable hill pass](../../README.md#walk-the-hill-pass) takes the baker, bread peel and turf oven from study B. The repair story and other studies remain proposals.*
+*A proposal for Beyond the Hills. The pictures are concept studies. Nothing here changes the playable valley.*
 
 After the last loaf comes out of the village oven, the baker knocks flour off the peel. Two taps. A pause. From the hill across the track come two more.
 
