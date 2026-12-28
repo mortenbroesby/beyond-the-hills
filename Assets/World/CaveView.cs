@@ -70,6 +70,7 @@ namespace Hills
             caveCamera.orthographic=true;
             caveCamera.farClipPlane=32;
             caveStone=Keep(new Material(Resources.Load<Shader>("Cave")));
+            caveStone.SetTexture("_Slate",Resources.Load<Texture2D>("MineSlate"));
             mineProps=Draw("Workings",null,caveStone,cavern).transform;
             mineCover=Draw("Cave-in",Keep(new BuildingModel().ShaftCover()),caveStone,cavern).transform;
             var cloth=Keep(ResidentRig.Cloth());
