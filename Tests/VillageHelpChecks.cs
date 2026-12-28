@@ -45,6 +45,7 @@ static class VillageHelpChecks
         solo.Tick(240*5);
         Check(solo.SquareOpen && solo.BedGoal==32,"later mayor grows the same village");
         var t=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
+        Check(t.AssignBuilder(1,1),"reserve the free founder to isolate Runa’s catch");
         t.Tick(7);
         Check(!t.HelpingVillage && t.IdleTicks==140,"grace period");
         t=BreadRouteChecks.Copy(t);

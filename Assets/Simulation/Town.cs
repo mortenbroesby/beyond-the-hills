@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bonfire, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom, WildBerries, Recreation }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bonfire, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom, WildBerries, Recreation, KitchenHarvest }
 
     [Serializable]
     public class Recovery
@@ -760,6 +760,7 @@ namespace Hills
                 if(KnowledgeTicks<int.MaxValue) KnowledgeTicks++;
                 return;
             }
+            if(w.Task==Work.KitchenHarvest) { PickRoots(w); return; }
             if(w.Task==Work.WildBerries) { PickWildBerries(w); return; }
             if(w.Task==Work.Recreation) { Recreation(w); return; }
             if (w.Task == Work.Standby || w.Task == Work.Idle || w.Task == Work.Sleeping) return;

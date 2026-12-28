@@ -35,8 +35,6 @@ namespace Hills
             {
                 if(SocialDay!=Day && StartOuting(scheduler,false)) SocialDay=Day;
             }
-            else if(Hour>=8 && Hour<16 && DayTick%(2*HalfHour)==60)
-                FindWildBerries(scheduler);
         }
 
         static void SendToOuting(Worker w,Work task,int x,int z,int duration,string status)
@@ -115,32 +113,80 @@ namespace Hills
             if(--w.Timer<=0) w.GoHome();
         }
 
-        void FindWildBerries(WorkerScheduler scheduler)
+        // Send one neighbour each second. Finish before the earliest evening outing.
+        void Provision(WorkerScheduler scheduler)
         {
-            // Supplement the kitchen, leaving large reserves to staffed huts.
-            int room=Math.Min(4,Villagers/2)-Berries;
-            foreach(var w in Workers) if(w.Basket || w.Task==Work.WildBerries) room--;
-            if(room<=0) return;
+            if(!NeighboursOpen || DayTick%20!=0 || Hour<7 || Hour>=15) return;
+            for(int i=0;i<Adults;i++)
+            {
+                var w=Workers[(i+Day+DayTick/20)%Adults];
+                if(!FreeForWalk(w,scheduler)) continue;
+                if(SendHarvester(w) || SendPicker(w)) return;
+                if(Fish+SmokedFish<Math.Min(4,(Villagers+1)/2) &&
+                    !Workers.Exists(other=>other.Catch || other.Task==Work.Fishing) &&
+                    !Sites.Exists(s=>s.Kind==Kind.Fishery && s.Complete && !s.Suspended && s.HutFace>=0) &&
+                    Shore(HomeX,HomeZ,18,out int x,out int z) && TravelTime(HomeX,HomeZ,x,z)>=0)
+                    StartCast(w,-1,x,z);
+                return;
+            }
+        }
+
+        bool ReadyForKitchen(Plot p) => p!=null && p.Communal && p.Ripe &&
+            !(HasTarget && TargetGX==p.GX && TargetGZ==p.GZ);
+
+        bool SendHarvester(Worker w)
+        {
+            if(Roots>=Villagers || Workers.Exists(other=>other.Task==Work.KitchenHarvest || other.Produce!=Crop.None)) return false;
+            foreach(var p in Plots)
+            {
+                if(!ReadyForKitchen(p)) continue;
+                int x=Parent(p.GX),z=Parent(p.GZ);
+                if(!Known(x,z) || TravelTime(HomeX,HomeZ,x,z)<0) continue;
+                w.Task=Work.KitchenHarvest;
+                w.PickupX=p.GX;
+                w.PickupZ=p.GZ;
+                w.Timer=40;
+                w.Revision=-1;
+                w.Status="Harvesting "+p.Crop;
+                return true;
+            }
+            return false;
+        }
+
+        void PickRoots(Worker w)
+        {
+            var p=PlotAt(w.PickupX,w.PickupZ);
+            if(!ReadyForKitchen(p)) { w.GoHome(); return; }
+            if(!Walk(w,Parent(p.GX),Parent(p.GZ)))
+            {
+                if(w.Steps==0 && w.Path.Count==0 && w.Revision==MapRevision) w.GoHome();
+                return;
+            }
+            if(--w.Timer>0) return;
+            Plots.Remove(p);
+            w.Produce=p.Crop;
+            w.GoHome();
+            w.Status="Bringing "+p.Crop+" home";
+        }
+
+        bool SendPicker(Worker w)
+        {
+            if(Berries>=Math.Min(4,Villagers/2) || Workers.Exists(other=>other.Basket || other.Task==Work.WildBerries)) return false;
             foreach(var tree in Trees)
             {
                 int x=Parent(tree.GX),z=Parent(tree.GZ);
-                if(tree.Species is WoodOrder.Apple or WoodOrder.Oak or WoodOrder.Pine || !tree.Ripe || tree.Tended || !Known(x,z) || Math.Abs(x-HomeX)+Math.Abs(z-HomeZ)>14 ||
-                    Claimed(x,z) || Workers.Exists(w=>w.Task==Work.WildBerries && w.PickupX==x && w.PickupZ==z) ||
+                if(tree.Species is WoodOrder.Apple or WoodOrder.Oak or WoodOrder.Pine || !tree.Ripe || tree.Tended ||
+                    !Known(x,z) || Math.Abs(x-HomeX)+Math.Abs(z-HomeZ)>14 || Claimed(x,z) ||
                     Route(Cell(HomeX,HomeZ),Cell(x,z),null)<0) continue;
-                for(int i=0;i<Adults;i++)
-                {
-                    var w=Workers[(i+Day)%Adults];
-                    if(!FreeForWalk(w,scheduler)) continue;
-                    w.Task=Work.WildBerries;
-                    w.PickupX=x;
-                    w.PickupZ=z;
-                    w.Timer=60;
-                    w.Revision=-1;
-                    w.Status="Looking for wild berries";
-                    if(--room==0) return;
-                    break;
-                }
+                w.Task=Work.WildBerries;
+                w.PickupX=x;
+                w.PickupZ=z;
+                w.Timer=60;
+                w.Revision=-1;
+                w.Status="Looking for wild berries";
+                return true;
             }
+            return false;
         }
 
         void PickWildBerries(Worker w)

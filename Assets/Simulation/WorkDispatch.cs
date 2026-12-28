@@ -69,6 +69,7 @@ namespace Hills
                     Assign(i,cover ? relief : scheduler);
                 }
             RecordShifts();
+            Provision(scheduler);
             StartVisit(scheduler);
             FreeTime(scheduler);
         }
