@@ -20,3 +20,5 @@ Terrain, rendering and picking, routes, building tools, bridge economy, maps, sc
 ## Half-height terrain amendment
 
 Use the owner's 1 × 1 × 0.5 grid for the hybrid terrace direction. A single level should make a gentle approach and stacked levels should form a useful rocky platform with a clear way up.
+
+Offer excavation or a removable raised foundation when placing a building across levels. Retain the normal clearing, delivery and confirmation rules.

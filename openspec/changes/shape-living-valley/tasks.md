@@ -39,3 +39,7 @@ The first river height assertion failed on the flat player. The integrated Mac p
 - [x] Check that the map preserves signed elevation after a cut below the meadow.
 
 Verified with the Release simulation suite including targeted --earth and --hill checks on both difficulties. The packaged Mac shape proof measures single steps, sharp edges, signed chart samples and a completed cottage restored on a raised yard. Compare Yard and TerraceHome after raising a 5×5 patch and its central 3×3 with the direct Ledge and Slope views. Reviewed shape and hill-pass at 1280×720, 390×844 and 844×390 against the previous terrain and checked joystick rest, drag and release in both phone orientations. Passed targets on desktop and portrait, splines on desktop, recovery and reeling in portrait. Owner visual acceptance and physical phone feel remain open.
+
+## Slope construction
+- [ ] Verify excavation, opt-in foundation eligibility, travel, clearing and recovery.
+- [ ] Inspect preview and built supports at player scale with normal controls and verify cancellation.

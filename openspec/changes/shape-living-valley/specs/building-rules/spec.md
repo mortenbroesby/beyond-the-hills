@@ -70,3 +70,18 @@ The ordinary valley SHALL use one tile horizontally and half a tile vertically p
 #### Scenario: Inspect lowered land on the map
 - **WHEN** a player cuts below the meadow and opens the surveyed map
 - **THEN** the map shades the depression below the meadow and does not wrap negative levels to mountain height
+
+### Requirement: Slope construction
+An eligible uneven yard SHALL offer earth cutting or a supported floor with explicit confirmation.
+
+#### Scenario: Excavate
+- **WHEN** a player previews and confirms a safe excavation
+- **THEN** the yard drops to its lowest level and building still requires a separate order
+
+#### Scenario: Support the floor
+- **WHEN** a player selects a foundation across a shallow slope and confirms construction
+- **THEN** the structure sits on visible supports at the high level, the gate stays reachable, clearing still comes first, and the original land survives reload and removal
+
+#### Scenario: Protect travel
+- **WHEN** the gate is too low, access is lost, the yard is protected or the player cancels
+- **THEN** no foundation or ground change occurs
