@@ -40,3 +40,4 @@ Head 0c144c69 passed coverage, replay and simulation. Codex review reported no m
 ## Mine doors and return
 - [ ] 5.1 Replace ascent and arch exit with direct return from all levels, including pause and mid-strike. Verify starting spot, camp, village and recovery.
 - [ ] 5.2 Model the outdoor and indoor thresholds and recessed shaft, verify and inspect the same player views.
+- [ ] 4.4 Compare the second material pass with the first in the same profile rig and beside Runa. Hold for the owner.

@@ -37,3 +37,5 @@ Match the study’s three profiles and their depth, including twin sloping toes,
 ## Return home amendment
 
 This supersedes returning to the arch and upper ladders. Runa can leave even while paused or working. Cancel any unearned extraction and place her immediately at her hall gate, camp approach or original starting position before camp. Restore the personal camera. Keep inventory and discoveries, checkpoint the return and retain the independent ruins choice. Replace the upward ladder with a timber portal and frame the downward hole with heavy squared logs, iron pins, a dark lining and recessed rungs.
+
+The first mapped comparison looked soft and the crack resembled raised strips. Retain the study controls, give the three rocks distinct mineral surfaces with a sharper colour source, local recessed cracks and directionally lit height changes. Avoid using beams or loose spheres for stone details. Keep camera scale fixed for comparison.
