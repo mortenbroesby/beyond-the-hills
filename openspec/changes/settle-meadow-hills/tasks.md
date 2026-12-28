@@ -4,3 +4,4 @@
 - [ ] 1.3 Verify the actual player journey, update guidance and review packaged captures.
 - [ ] 1.4 Remove the three older map definitions and dedicated fixtures, retaining shared regressions on Meadow.
 - [ ] 1.5 Offer two map choices on Play and check both roles and checkpoint recovery on both landscapes.
+- [ ] 1.6 Compare tree crowns in matched player views and verify packaged shading.

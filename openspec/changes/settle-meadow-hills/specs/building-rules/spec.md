@@ -18,3 +18,7 @@ Both starts SHALL offer Grassy Highlands and River Meadow, save the selected lan
 #### Scenario: Choose a flatter start
 - **WHEN** a player chooses River Meadow instead of Grassy Highlands before starting alone or with a village
 - **THEN** the western fields stay mostly flat, the original distant relief remains and continuing restores that choice without extra menus
+
+#### Scenario: Bright crowns in the meadow
+- **WHEN** sunlit trees appear by the hill and river in spring
+- **THEN** the brightest foliage reads as softer green while shaded crowns, grass and pale bark keep their contrast

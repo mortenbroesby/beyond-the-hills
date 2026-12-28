@@ -11,3 +11,6 @@ Test actual new games and same-build recovery. Check uphill and downhill, manual
 
 ## Owner amendment
 Keep two selectable landscapes. Use the existing saved Hillside flag on the Meadow base to distinguish them. Replace the static map title with two satin choices, keeping difficulty and start actions in place. Keep slope fitting and earthworks on Grassy Highlands.
+
+## Foliage
+Reduce only bright leaf highlights in shared tree shading. Compare the same player view before and after the adjustment. Preserve ivory bark and snow.
