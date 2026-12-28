@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Bonfire, Road, Decorate, Bridge, Field, Poles, Wind, Machinery }
-        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints, HillPass }
+        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints, HillPass }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -196,7 +196,14 @@ namespace Hills
             draggingList=draggingThumb=false;
             if(p==Panel.Mayor) ReadMayorPriority();
             if(p==Panel.FreeTime) scheduleOrigin=panel is Panel.People or Panel.Mayor ? panel : Panel.Map;
-            if(p==Panel.People && panel!=Panel.FreeTime) peopleOffset=0;
+            if(p==Panel.Ledger) ReadLedger();
+            if(p is Panel.Map or Panel.Construct) ledgerReport=Panel.Map;
+            if(panel==Panel.Ledger) ledgerReport=p;
+            if(p is Panel.Ledger or Panel.People)
+            {
+                profile=ledgerSite=-1;
+                if(panel!=Panel.FreeTime) { peopleOffset=0; rosterFilter=0; }
+            }
             if(p==Panel.Growth) growthSpace=town.GrowthSpace();
             if(p==Panel.Restorations) restorationAdvice=town.RestorationAdvice();
             if(p==Panel.Journey) difficulty=Difficulty.Normal;
@@ -229,6 +236,15 @@ namespace Hills
         {
             if(panel==Panel.HillPass && passDirections) { Open(Panel.MeadowMap); return; }
             if(panel==Panel.FreeTime && scheduleOrigin!=Panel.Map) { Open(scheduleOrigin); return; }
+            if(panel is Panel.Ledger or Panel.People)
+            {
+                if(profile>=0) profile=-1;
+                else if(ledgerSite>=0) ledgerSite=-1;
+                else Map();
+                return;
+            }
+            if(panel==ledgerReport && panel is Panel.Families or Panel.Overview or Panel.Power or Panel.Projects)
+            { Open(Panel.Ledger); return; }
             if(panel==Panel.Planner) return;
             if(GroupedPanel) { CloseDialog(); return; }
             if(skyMenu) { skyMenu=false; return; }
