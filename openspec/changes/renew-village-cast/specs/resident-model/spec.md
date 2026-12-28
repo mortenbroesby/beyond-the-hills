@@ -1,0 +1,30 @@
+## ADDED Requirements
+
+### Requirement: Individually authored village cast
+
+The game SHALL replace all non-hero resident models with a cast based on twelve visually distinct prototypes and individually fitted additional identities.
+
+#### Scenario: Revisit a resident
+
+- **WHEN** an artist opens the source for any base or related identity
+- **THEN** its full front and true side T-pose drawings match in pose, scale and landmarks
+- **AND** an editable rigged model and reproducible game import are available
+
+#### Scenario: Recognise the village
+
+- **WHEN** the player sees the full cast including both indoor hosts and later arrivals
+- **THEN** the eighteen non-hero entries preserve their individual identity cues across zoom, bearings and work
+- **AND** builds, age, face, hair, hats, facial hair, garment outlines and materials distinguish the twelve base silhouettes
+- **AND** nobody uses a retired resident model
+
+#### Scenario: Follow someone working
+
+- **WHEN** a resident walks, turns, lifts, carries or works at a site
+- **THEN** clothing follows the body, boots meet the ground and the hands support tools and cargo at the correct scale
+- **AND** the same figure remains readable at phone and desktop sizes
+
+#### Scenario: Populate a busy map
+
+- **WHEN** more villagers arrive than there are base designs
+- **THEN** each keeps their assigned face and variation through selection, work and recovery
+- **AND** the game reuses character resources across instances and keeps each mesh within 12,000 vertices
