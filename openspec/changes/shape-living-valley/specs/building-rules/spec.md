@@ -25,3 +25,10 @@ Both ordinary starts SHALL have visible bends, varied banks and moving water, wi
 #### Scenario: Protect other uses
 - **WHEN** people fish, build near water or plan a bridge
 - **THEN** the same banks constrain all activities and invalid sites cannot spend timber
+
+### Requirement: Embedded bakehouse
+The baker’s workshop SHALL read as an inhabited opening in the hill.
+
+#### Scenario: Approaching from the trail
+- **WHEN** Runa walks to the oven or opens the trade
+- **THEN** the stone and turf continue over the irregular cave opening while the baker, fire and bread handoff remain visible
