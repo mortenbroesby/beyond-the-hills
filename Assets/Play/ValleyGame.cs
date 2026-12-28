@@ -210,7 +210,7 @@ namespace Hills
             }
             if(p==Panel.Growth) growthSpace=town.GrowthSpace();
             if(p==Panel.Restorations) restorationAdvice=town.RestorationAdvice();
-            if(p==Panel.Journey) difficulty=Difficulty.Normal;
+            if(p==Panel.Journey) { difficulty=Difficulty.Normal; highlands=true; }
             if(p==Panel.Setup) shortFirstYear=false;
             if(p==Panel.Construct && panel!=Panel.Power && !(panel==Panel.Knowledge && researchFromBuild)) BrowsePlans(0);
             if(p==Panel.Goods) goodsGroup=0;

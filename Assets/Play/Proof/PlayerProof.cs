@@ -2593,7 +2593,7 @@ namespace Hills
                 "crowd" => (0,145),
                 "cast-crowd" => (0,266),
                 "light-cost" => (0,6),
-                "hillside" => (0,35),
+                "hillside" => (0,38),
                 "nordic" => (0,40),
                 "daylight" => (0,10),
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),

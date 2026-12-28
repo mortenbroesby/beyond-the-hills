@@ -25,6 +25,7 @@ namespace Hills
             switch(step)
             {
                 case 1:
+                    highlands=true;
                     StartMeadow(false);
                     if(temporary || !town.SoloJourney || !world.Sculpted || !Save() || ValleySave.Load()==null)
                         throw new Exception("Missing personal highlands");
@@ -187,6 +188,19 @@ namespace Hills
                     View(-9,-9,3);
                     world.CheckExcavation(-1);
                     Shot("QuarryRemoved");
+                    break;
+                case 35:
+                    ReturnToTitle();
+                    Open(Panel.Journey);
+                    Shot("Maps");
+                    break;
+                case 36: case 37:
+                    if(step==37) { ReturnToTitle(); Open(Panel.Journey); }
+                    GuestAction("River Meadow");
+                    GuestAction(step==36 ? "Start as Runa" : "Start with a village");
+                    if(town.SoloJourney!=(step==36) || world.Sculpted || !Save() || ValleySave.Load()?.Town.Hillside!=false)
+                        throw new Exception("Flat opening");
+                    Shot(step==36 ? "FlatRuna" : "FlatVillage");
                     break;
             }
             return ProofAction.Hold;

@@ -1,6 +1,6 @@
 # Author a valley
 
-River Meadow is the only map. Both normal starts use the Meadow definition with the highlands in [Hillside.cs](../Assets/Simulation/Hillside.cs). Keep Meadow first to preserve its identifier and decoration seed.
+The two playable maps share the Meadow base. River Meadow keeps the mostly level opening. Grassy Highlands adds the ridge and land edits in [Hillside.cs](../Assets/Simulation/Hillside.cs). The checkpoint stores the choice in Hillside. Keep Meadow first to preserve its identifier and decoration seed.
 
 | Field | Meaning |
 | --- | --- |

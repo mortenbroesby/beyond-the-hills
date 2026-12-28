@@ -30,7 +30,7 @@ Zoom out to see the [woodland and riverbanks](https://github.com/mortenbroesby/b
 
 Twist two fingers on the map or hold **Q** or **E** to rotate freely. Release to keep that angle. Outside, pan with one finger and spread or pinch while turning to zoom. Inside a building, turning leaves the outdoor view unchanged. The brass cog still offers **Rotate left** and **Rotate right** for quarter turns. Each turn keeps the same centre, zoom and tilt. Walking stays relative to the screen. See the [front](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageTurn0.png), [side](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageTurn1.png), [rear](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageTurn2.png) and [opposite side](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageTurn3.png). The hall, firs, residents and [bridge](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/BridgeTurn1.png) are solid. The workshops use solid models throughout construction.
 
-Choose **Play**. In River Meadow, the check mark shows the selected difficulty. The winter crop rate changes as you switch between Normal and Easy. Choose the cottage to begin with a village or Runa’s portrait to explore alone. **Continue** restores either path. Starting a new valley replaces the old save.
+Choose **Play**. Choose **Grassy Highlands** for hills and land shaping or **River Meadow** for mostly flat fields. A check mark shows the current map and difficulty. The winter crop rate changes as you switch between Normal and Easy. Choose the cottage to begin with a village or Runa’s portrait to explore alone. **Continue** restores either path. Starting a new valley replaces the old save.
 
 ### Try a village scenario
 
@@ -48,9 +48,9 @@ Established village and Building rush have working fields. In [Building rush](ht
 
 ### Find a home in River Meadow
 
-Both starts use the same River Meadow. Look northwest of the starting clearing for the grassy ridge. Runa runs uphill at her usual speed with the stick, keyboard or a destination. Workers still take longer to haul uphill.
+On Grassy Highlands, look northwest of the starting clearing for the grassy ridge. Runa runs uphill at her usual speed with the stick, keyboard or a destination. Workers still take longer to haul uphill.
 
-In Village, choose **Land** to shape explored highland ground. **Level** matches a 3×3 patch to its centre. Keep buildings, gates, crops, roads, equipment and riverbanks clear. Rotate a family cottage so its door faces downhill to tuck the rear wall into a bank. Save and continue to keep your changes.
+On Grassy Highlands in Village mode, choose **Land** to shape explored highland ground. **Level** matches a 3×3 patch to its centre. Keep buildings, gates, crops, roads, equipment and riverbanks clear. Rotate a family cottage so its door faces downhill to tuck the rear wall into a bank. Save and continue to keep your changes.
 
 [Village at 09:00](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Founding/VillageStart.png) · [Hall preview](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Founding/PlaceHall.png)
 
@@ -310,7 +310,7 @@ After the bonus runs out, ordinary cutting continues. Rebuilding keeps the same 
 
 ### Building on slopes
 
-Cottages can fit a gentle slope with a reachable door. Other buildings need level plots. The road estimate includes the climb from the first point to the second for village workers. [River Meadow](Maps/README.md) spans 770 × 770 tiles. The suggested crossing lies east of the hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/DistantRidge.png) to uncover land beyond the chart.
+On Grassy Highlands, cottages can fit a gentle slope with a reachable door. Other buildings need level plots. The road estimate includes the climb from the first point to the second for village workers. [River Meadow](Maps/README.md) spans 770 × 770 tiles. The suggested crossing lies east of the hall. The adventure chart keeps the three expedition destinations at local scale. Follow a resident into the [distant hills](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/DistantRidge.png) to uncover land beyond the chart.
 
 - **Up close**, [watch Runa work](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/ResidentWork.png). **Hold** pauses the shared garden routine. Steer with the stick or tap a path. When she is idle, tap [the sickle](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/RunaWork.png) to pick a routine. Tap it again to close. Use **Plant** for a single seed or **Tend here** for planting and harvest. Planting costs one seed on arrival. [**Tools**](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/ResidentDrawer.png) holds other jobs.
 - Open **Actions → Build** for [construction](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillagePlan.png). Switching views keeps your choice of who builds. Tap **Overview → Food → Goods** for supplies, **Build** to preview a workshop or a site on the map to inspect it. **More → Village life → Buildings** lists sites, including paused work.

@@ -12,6 +12,13 @@ static class HillsideChecks
     public static void Run()
     {
         Check(ValleyDefinition.Count==1,"one map");
+        foreach(bool settled in new[]{false,true})
+        {
+            var meadow=Town.RiverMeadow(9,Difficulty.Normal,settled,highlands:false);
+            var flat=BreadRouteChecks.Copy(meadow);
+            Check(!flat.Hillside && flat.Rise(-9,-14)==0 && flat.SoloJourney!=settled &&
+                SettlementCheckpoint.Accepts(flat,settled),"flat opening and recovery");
+        }
         var village=Town.RiverMeadow(9,Difficulty.Easy,true);
         Check(village.Hillside && SettlementCheckpoint.Accepts(village,true),"village opening");
         foreach(var site in village.Sites)
