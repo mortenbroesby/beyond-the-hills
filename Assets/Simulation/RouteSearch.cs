@@ -43,7 +43,7 @@ namespace Hills
                 return true;
             }
 
-            public bool ConnectDoor(Town town,int start,GridFootprint yard,int? cutLevel)
+            public bool ConnectDoor(Town town,int start)
             {
                 if(stamp[start]==search) return distances[start]==1;
                 if(!town.Inside(CellX(start),CellZ(start))) return false;
@@ -57,14 +57,6 @@ namespace Hills
                     bool Visit(int nx,int nz)
                     {
                         if(!town.Inside(nx,nz)) return false;
-                        // Test the future door row after a cut without mutating shared terrain.
-                        if(cutLevel.HasValue)
-                        {
-                            int Height(int i,int j) => yard.Contains(i*Subdivisions,j*Subdivisions) ?
-                                cutLevel.Value : town.Rise(i,j);
-                            if(System.Math.Abs(Height(x,z)-Height(nx,nz))>WalkableRise) return false;
-                        }
-                        else if(!town.Land.CanStep(cell,Cell(nx,nz))) return false;
                         int next=Cell(nx,nz);
                         if(stamp[next]==search) return distances[next]==3-side;
                         stamp[next]=search;
@@ -156,7 +148,6 @@ namespace Hills
                         if(stamp[next]==search && distances[next]<=cheapest) continue;
                         if(dx!=0 && Math.Abs(direction)!=1 &&
                             (Blocked(cell+dx) || Blocked(next-dx))) continue;
-                        if(!land.CanStride(cell,next,dx)) continue;
                         int distance = distances[cell] + Cost(land,cell,next,stroll);
                         if (stamp[next]==search && distance >= distances[next]) continue;
                         stamp[next]=search;

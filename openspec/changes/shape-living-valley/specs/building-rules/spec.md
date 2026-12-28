@@ -85,3 +85,18 @@ An eligible uneven yard SHALL offer earth cutting or a supported floor with expl
 #### Scenario: Protect travel
 - **WHEN** the gate is too low, access is lost, the yard is protected or the player cancels
 - **THEN** no foundation or ground change occurs
+
+### Requirement: Restore ordinary ground and rebuild water
+The game SHALL replace the hill experiment with the earlier terrain, retaining curved waterways and conventional crossing progression.
+
+#### Scenario: Start or build
+- **WHEN** a resident or village begins or opens construction
+- **THEN** the original meadow, ordinary cabin and existing cave are available without the hill baker, mountain pass or elevation tools, and the illustrated ledger remains available
+
+#### Scenario: See the river
+- **WHEN** a player sees a bend, narrow reach or pool
+- **THEN** curved banks cross tile boundaries, the stream bed sits below its surface, and inflow moves through finite sections with storage and an outlet
+
+#### Scenario: Use a bank
+- **WHEN** residents fish, drive a mill, place or reload a bridge
+- **THEN** water and its banks align with the playable terrain, and a completed crossing is still needed for the far side

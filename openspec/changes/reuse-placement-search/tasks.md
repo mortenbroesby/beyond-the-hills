@@ -14,4 +14,4 @@ Release Tests with --building-rules, --earth and all groups, Tools/SimulationPro
 
 ## Integration after #439
 
-- [ ] Verify the shared search against the restored meadow without slope options. Compare placement and blocked access for the same 14,400 cases and rerun the blocked gate retry.
+- [x] Compared CanPlace and blockedAccess in the same 14,400 cases against the restored meadow on 1253af86 with #435. All matched (2,874 accepted). Release Tests --building-rules passed, including a blocked later door and a retry after clearing it.

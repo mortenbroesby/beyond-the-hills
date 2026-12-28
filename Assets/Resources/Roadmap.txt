@@ -4,11 +4,6 @@ Beyond the Hills is an open-ended game about building a village and living in it
 
 Start with a village to choose who plans construction when you arrive. Six neighbours live in two cottages. The hall is furnished, the garden is planted and a third cottage needs work. Or start as Runa to explore River Meadow and choose where to settle. After founding, open Actions for Build, People and Overview. Tap the cottage icon for Village view. Tap Runa’s portrait in the same spot to return.
 
-### Follow the smoke
-Open the map and choose Hill pass to walk to the baker. Take a log or a stone in Runa’s pack. At the oven, talk to the troll to share supper and bring bread home. He bakes one batch for you each day.
-
-Before founding a village, Runa can dig a permanent cabin into the bank above the falls. Pack up any temporary camp, bring three logs to the cabin site and leave room for two stone.
-
 ### What makes a good day?
 For one village it might be the first loaf out of the oven. For another, a path through the trees that lets the same porter make two trips before dusk. You choose which problems interest you. There is no final turn.
 
@@ -121,13 +116,8 @@ Suppose the bakery is close to the mill but the route back to the hall winds aro
 
 A route can bend around different sides of a building. The useful comparison is the trip between the gates. A path that looks straight from above can leave the worker with a long walk at either end.
 
-### Shape the valley
-When you direct construction, choose Build → Land. Pick a brush, tap open ground and check the shape before applying it. Level matches the centre. Ledge creates a rock face with an approach. Fill brings a hollow up to its rim. People and roads need a route around steep drops.
-
-On a clear slope, Level site prepares the footprint. You still decide whether to build.
-
 ### A bridge is a village project
-Rivers bend and change width. A crossing needs a straight reach with room to approach on both banks. Preview the full span across the water, including the ramps on dry ground.
+Rivers bend and change width. A crossing needs a straight reach with room to approach on both banks. The bridge preview spans the full width of the water and shows the two landings.
 
 A bridge takes a spare plank and a worker from the hall. The village protects the timber needed to get its first woodcutter and sawmill going. Until the deck is finished, a discovery across the water can be visible and still out of reach.
 

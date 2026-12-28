@@ -8,7 +8,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        bool SettingsPage => panel is Panel.Settings or Panel.Scenarios;
+        bool SettingsPage => panel is Panel.Settings or Panel.Scenarios or Panel.Lighting;
         bool GroupedPanel => SettingsPage || panel is Panel.StartOver or Panel.Remove or Panel.Quit;
         Panel settingsOrigin,confirmationOrigin;
 
@@ -44,7 +44,7 @@ namespace Hills
         {
             switch(panel)
             {
-                case Panel.Scenarios: Open(Panel.Settings); break;
+                case Panel.Lighting: case Panel.Scenarios: Open(Panel.Settings); break;
                 case Panel.Settings: ResumeSettingsOrigin(); break;
                 case Panel.StartOver: Open(confirmationOrigin); break;
                 case Panel.Quit: Open(confirmationOrigin); break;
@@ -187,6 +187,8 @@ namespace Hills
             if(settings) height+=52;
             if(settings && cameraSettings) height+=54;
             if(panel==Panel.Settings && (!playing || cameraSettings)) height+=SettingsActionGap;
+            if(panel==Panel.Settings && playing && !room) height+=columns ? 0 : 55;
+            if(panel==Panel.Lighting) { width=narrow ? 344 : 414; height=514; }
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+(settings && !playing ? 18 : 70)));
             dialogSettings.scale=unit;
@@ -199,7 +201,7 @@ namespace Hills
             body.style.left=(hudOrigin.x+W*scale/2)/unit-width/2;
             body.style.top=(hudOrigin.y+H*scale/2)/unit-height/2;
             string heading=panel switch {
-                Panel.Scenarios=>"Scenarios", Panel.Settings=>"SETTINGS", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
+                Panel.Lighting=>"Lighting", Panel.Scenarios=>"Scenarios", Panel.Settings=>"SETTINGS", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
                 Panel.Remove=>town.Sites[site].Complete ? "Demolish building" : "Cancel build", _=>"Quit"
             };
             var title=Caption(body,heading,panel==Panel.Settings ? 20 : scenarios ? 29 : narrow ? 21 : 25,"heading");
@@ -231,6 +233,7 @@ namespace Hills
                 Caption(close,"×",24);
             }
             if(settings && scenarios) ScenarioContent(body);
+            else if(panel==Panel.Lighting) LightingContent(body);
             else if(settings) SettingsContent(body,columns);
             else ConfirmationContent(body);
         }
@@ -287,6 +290,36 @@ namespace Hills
             ReturnAction(Part(body,"footer"),"Back to settings");
         }
 
+        ValleyLight lightOptions;
+        static string LightingKey => ValleySave.EditorScope+"nordic-light";
+
+        void LightingContent(VisualElement body)
+        {
+            void Apply(ValleyLight mask)
+            {
+                lightOptions=mask;
+#if !VALLEY_PROOF
+                PlayerPrefs.SetInt(LightingKey,(int)mask);
+#endif
+                world.Lighting=mask;
+                world.Refresh(0,reduced);
+            }
+            void Switch(string title,ValleyLight pass) =>
+                SettingRow(body,title,()=>(lightOptions & pass)!=0,()=>Apply(lightOptions ^ pass));
+            Group(body,"VALLEY LIGHTING · TRIAL");
+            Switch("Ambient shadows",ValleyLight.Depth);
+            Switch("Sun and clouds",ValleyLight.Sun);
+            Switch("Mist and sunbeams",ValleyLight.Air);
+            Switch("Lamplight and bloom",ValleyLight.Lamps);
+            Switch("Weather details",ValleyLight.Weather);
+            Switch("Surfaces and focus",ValleyLight.Finish);
+            var pair=Part(body,"pair");
+            pair.style.marginTop=8;
+            DialogAction(pair,"Original",()=>{ Apply(ValleyLight.Original); shownDialog=null; });
+            DialogAction(pair,"All effects",()=>{ Apply(ValleyLight.All); shownDialog=null; });
+            DialogAction(Part(body,"footer"),"Resume valley",ResumeSettingsOrigin,true);
+        }
+
         void SettingsContent(VisualElement body,bool columns)
         {
             var layout=Part(body,columns?"columns":"stack");
@@ -317,6 +350,7 @@ namespace Hills
             if(playing)
             {
                 var saves=columns ? Part(layout,"column") : layout;
+                DialogAction(saves,"Lighting",()=>Open(Panel.Lighting)).AddToClassList("tertiary");
                 Group(saves,temporary ? "TRIAL · RESETS ON EXIT" : town.StressTest ? "TEST SAVE" : "CHECKPOINT");
                 saveStatus=Caption(saves,"",16,"status");
                 var buttons=columns ? saves : Part(saves,"pair");

@@ -24,7 +24,6 @@ namespace Hills
         public int Number;
         public Kind Kind;
         public int X, Z, Planks, Stones;
-        public bool Foundation;
         public int Facing;
         public int GateX => Town.GateX(X,Facing,Kind);
         public int GateZ => Town.GateZ(Z,Facing,Kind);
@@ -335,10 +334,7 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z, int facing=0) => CanPlace(kind,x,z,facing,out _);
 
-        public bool CanPlace(Kind kind,int x,int z,int facing,out bool blockedAccess,bool allowClearing=false) =>
-            CheckPlacement(kind,x,z,facing,out blockedAccess,allowClearing,false);
-
-        bool CheckPlacement(Kind kind,int x,int z,int facing,out bool blockedAccess,bool allowClearing,bool grading,int? cutLevel=null)
+        public bool CanPlace(Kind kind,int x,int z,int facing,out bool blockedAccess,bool allowClearing=false)
         {
             blockedAccess=false;
             if ((uint)facing>3 || !HallReady || kind <= Kind.Hall || kind > Kind.Forager || !YardInBounds(x,z,kind,facing)) return false;
@@ -347,7 +343,7 @@ namespace Hills
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
             if(AcrossRiver(x,z) || NearBridge(x,z,kind,facing)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,HutRange,out _,out _)) return false;
-            return ClearYard(x,z,facing,Cell(Sites[0].GateX,Sites[0].GateZ),out blockedAccess,kind,allowClearing:allowClearing,grading:grading,cutLevel:cutLevel);
+            return ClearYard(x,z,facing,Cell(Sites[0].GateX,Sites[0].GateZ),out blockedAccess,kind,allowClearing:allowClearing);
         }
 
         public bool YardInBounds(int x,int z,Kind kind=Kind.Hall,int facing=0)
@@ -358,7 +354,7 @@ namespace Hills
                 Parent(yard.GZ)>=-MapRadius && Parent(yard.MaxGZ)<=MapMaxCoord;
         }
 
-        bool ClearYard(int x,int z,int facing,int anchor,out bool blockedAccess,Kind kind=Kind.Hall,bool replaceStop=false,bool allowClearing=false,bool grading=false,int? cutLevel=null)
+        bool ClearYard(int x,int z,int facing,int anchor,out bool blockedAccess,Kind kind=Kind.Hall,bool replaceStop=false,bool allowClearing=false)
         {
             blockedAccess=false;
             var yard = Yard(x,z,kind,facing);
@@ -366,7 +362,7 @@ namespace Hills
             for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
                 for(int i=Parent(yard.GX);i<=Parent(yard.MaxGX);i++)
                     if(!Known(i,j) || RiverStrip(i,j)) return false;
-            if (!grading && !LevelYard(x,z,kind,facing) || CrowdsSquare(yard) || SiteIn(yard, true,replaceStop) || PoleIn(yard) || MachineIn(yard) || PlotIn(yard,allowClearing:allowClearing) || allowClearing && PatchIn(yard)) return false;
+            if (!LevelYard(x,z,kind,facing) || CrowdsSquare(yard) || SiteIn(yard, true,replaceStop) || PoleIn(yard) || MachineIn(yard) || PlotIn(yard,allowClearing:allowClearing) || allowClearing && PatchIn(yard)) return false;
             for (int pz = Parent(body.GZ); pz <= Parent(body.MaxGZ); pz++)
                 for (int px = Parent(body.GX); px <= Parent(body.MaxGX); px++)
                     if (Road(px, pz)) return false;
@@ -390,7 +386,7 @@ namespace Hills
             }
             var routes=navigation ??= new RouteSearch();
             if(!routes.BeginAccess(this,anchor,body,replaceStop)) { blockedAccess=true; return false; }
-            bool Accessible(int cell) => routes.ConnectDoor(this,cell,yard,cutLevel);
+            bool Accessible(int cell) => routes.ConnectDoor(this,cell);
             blockedAccess=!Accessible(Cell(GateX(x,facing,kind),GateZ(z,facing,kind)));
             for(int i=SoloCabin ? 0 : 1;i<Sites.Count && !blockedAccess;i++)
                 blockedAccess=!Accessible(Cell(Sites[i].GateX,Sites[i].GateZ));
@@ -399,7 +395,7 @@ namespace Hills
             foreach(var m in Machines)
                 if(!blockedAccess) blockedAccess=!Accessible(Cell(m.X,m.GateZ));
             if(OpenMeadow && !blockedAccess)
-                blockedAccess=!Accessible(Cell(BakerX,BakerZ+1)) || !Accessible(Cell(InnX,InnZ+1)) ||
+                blockedAccess=!Accessible(Cell(InnX,InnZ+1)) ||
                     !Accessible(Cell(MillX,MillZ+1)) ||
                     !PartRecovered && !Accessible(Cell(PartX,PartZ));
             return !blockedAccess;
@@ -411,14 +407,10 @@ namespace Hills
         }
 
         // Only an explicit player order carries a list of scenery to clear.
-        public bool OrderBuilding(Kind kind,int x,int z,int facing,List<BrushCell> scenery,bool foundation=false)
+        public bool OrderBuilding(Kind kind,int x,int z,int facing,List<BrushCell> scenery)
         {
-            if(foundation)
-            {
-                if(!SlopeOptions(x,z,kind,facing,scenery!=null).support) return false;
-            }
-            else if(!CanPlace(kind,x,z,facing,out _,allowClearing:scenery!=null)) return false;
-            var site=new Site { Foundation=foundation,Kind=kind,X=x,Z=z,Facing=facing,OtherTarget=kind==Kind.Quarry ? 2 : 0 };
+            if(!CanPlace(kind,x,z,facing,out _,allowClearing:scenery!=null)) return false;
+            var site=new Site { Kind=kind,X=x,Z=z,Facing=facing,OtherTarget=kind==Kind.Quarry ? 2 : 0 };
             if(scenery!=null)
             {
                 var yard=Yard(x,z,kind,facing);

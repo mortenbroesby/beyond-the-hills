@@ -52,7 +52,14 @@ Shader "Valley/Illustration" {
     // Carry a little ground mist up the silhouette, anchored at the trunk.
     float veil=1-smoothstep(.5,.69,survey);
     c=lerp(c,float3(.53,.69,.68),veil*(.94-.49*i.uv.y));
-    return float4(displayColor(daylight(c)),1);
+    c=daylight(c);
+    if(_LightBounds.w>.5) {
+        float2 p=i.world.xz*float2(1,-1);
+        c=outsideLight(c,p,valleyField(p),.39*(1-i.uv.y),.85,i.uv.y);
+        float translucent=foliage*i.uv.y*(1-_Daylight.x)*(.4+.6*abs(_SkyArc.x));
+        c+=float3(.14,.16,.028)*translucent*_Climate.y;
+    }
+    return float4(displayColor(c),1);
  }
  ENDCG
  }

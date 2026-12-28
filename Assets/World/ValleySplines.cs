@@ -12,22 +12,68 @@ namespace Hills
         const int BankSteps=4, BankSamples=Town.Width*BankSteps+1;
 
         readonly Vector2[] bankLimits=new Vector2[BankSamples];
+        readonly float[] travel=new float[Town.Width+1];
+
+        StreamFlow flow;
+        Texture2D flowTexture;
+        readonly Color32[] flowSamples=new Color32[Town.Width+1];
+        float accumulated;
+
+        void AdvanceWater(float seconds)
+        {
+            accumulated+=seconds;
+            if(accumulated<StreamFlow.Interval) return;
+            while(accumulated>=StreamFlow.Interval)
+            {
+                flow.Step(.31f,.08f+.075f*Sin((clock-accumulated)*.37f));
+                accumulated-=StreamFlow.Interval;
+            }
+            for(int z=flow.Start;z<=flow.End;z++)
+            {
+                float depth=flow.Depth(z);
+                flowSamples[Town.Width/2+z]=new Color32((byte)RoundToInt(depth*255),
+                    (byte)RoundToInt(Clamp01(flow.Speed(z))*255),0,255);
+            }
+            flowTexture.SetPixels32(flowSamples);
+            flowTexture.Apply(false);
+        }
 
         Texture2D RiverBanks()
         {
+            flow=new StreamFlow(town);
+            // Integrate travel time from the ford in both directions. A single
+            // moving crest keeps its phase as it slows into a wide pool.
+            int mid=Town.Width/2;
+            for(int i=1;i<=mid;i++)
+            {
+                float TimeAcross(int row) => .5f/flow.Speed(row)+.5f/flow.Speed(row+1);
+                travel[mid+i]=travel[mid+i-1]+TimeAcross(i-1);
+                travel[mid-i]=travel[mid-i+1]-TimeAcross(-i);
+            }
+            flowTexture=CurveTexture(flowSamples.Length,1,flowSamples);
+            terrain.SetTexture("_Current",flowTexture);
+            AdvanceWater(StreamFlow.Interval);
             var pixels=new Color32[BankSamples];
             Vector3 Row(int z)
             {
                 float centre=town.RiverX(z), radius=town.HalfWidth(z)+.5f;
                 return new Vector3(centre-radius,centre+radius,z);
             }
-            // Soften the steps made by integer widths, keeping at least a
-            // quarter tile either side of the waterline. Straight spans stay fixed.
+            // Round stair-stepped banks across five rows. Pin the centre of
+            // straight landings and keep every wet and dry cell centre intact.
             Vector3 Section(int z)
             {
                 var row=Row(z);
-                var offset=(Row(z-1)+Row(z+1)-2*row)*.25f;
-                return row+new Vector3(Clamp(offset.x,-.25f,.25f),Clamp(offset.y,-.25f,.25f),0);
+                var offset=(Row(z-1)+Row(z+1)-2*row)*.26f+
+                    (Row(z-2)+Row(z+2)-2*row)*.085f;
+                // Let each shoreline drift independently inside the dry/wet
+                // cell boundary, retaining exact landings along a straight span.
+                bool straight=Row(z-1).x==row.x && Row(z+1).x==row.x &&
+                    Row(z-1).y==row.y && Row(z+1).y==row.y;
+                if(straight) return row;
+                float bend=.065f*Sin(.66f*z+.3f);
+                return row+new Vector3(Clamp(offset.x+bend,-.36f,.36f),
+                    Clamp(offset.y+bend-.05f*Sin(.91f*z),-.36f,.36f),0);
             }
             // Flat tangents at extrema prevent the bank swinging across a dry tile.
             float Slope(float a,float b) => a*b>0 ? Sign(a)*Min(Abs(a),Abs(b)) : 0;
@@ -106,7 +152,7 @@ namespace Hills
                 Color32 p=banks.GetPixel((z+Town.Width/2)*BankSteps,0);
                 float left=(p.r*256+p.g)/64f-512, right=(p.b*256+p.a)/64f-512;
                 int x=town.RiverX(z),w=town.HalfWidth(z);
-                float tolerance=town.Bridges.Contains(z) ? 0 : .25f;
+                float tolerance=town.Bridges.Contains(z) ? 0 : .365f;
                 if(Abs(left-(x-w-.5f))>tolerance || Abs(right-(x+w+.5f))>tolerance ||
                     town.Inside(x,z)!=town.Bridges.Contains(z))
                     throw new System.Exception("Bank alignment at "+z);
