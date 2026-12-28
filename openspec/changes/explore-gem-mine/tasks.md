@@ -28,13 +28,13 @@ Poly Haven Boulder 01 and Rock Face 02 reduced to 64 faces each. Re-running `uv 
 - [ ] 3.3 Owner selects the visual direction before merge.
 - [x] 3.4 Document the reusable fidelity rule, preserve references outside Assets and compare close and gameplay views.
 
-The CC0 comparison at 435e01d7 and the original kit passed ProofMac gem-mine at 390×844, 844×390 and 1280×720, map-dungeon at 390×844 and copper at 1280×720. Compared the same entrance across all three versions. The proof samples four inherited bearings and an intermediate angle on successive levels. Inspect Arrival2, Pick2 and LooseRock for close views. The proof camera changes framing for these shots only. The iron-bound cart is visible after lowering the loading edge. Some foreground geometry still visibly dithers near Runa. The [fidelity rule and concept sheets](../../../art-direction.md#model-fidelity) guide review. No physical phone check. The initial mine built for WebGL before the new kit. The custom visual comparison uses the Mac player.
+The CC0 comparison at 5e3c0ccb and the original kit passed ProofMac gem-mine at 390×844, 844×390 and 1280×720, map-dungeon at 390×844 and copper at 1280×720. Compared the same entrance across all three versions. The proof samples four inherited bearings and an intermediate angle on successive levels. Inspect Arrival2, Pick2 and LooseRock for close views. The proof camera changes framing for these shots only. The iron-bound cart is visible after lowering the loading edge. Some foreground geometry still visibly dithers near Runa. The [fidelity rule and concept sheets](../../../art-direction.md#model-fidelity) guide review. No physical phone check. The initial mine built for WebGL before the new kit. The custom visual comparison uses the Mac player.
 
 Head 0c144c69 passed coverage, replay and simulation. Codex review reported no major issues. The owner requested more detailed rocks before adoption.
 
 ## Higher resolution rock comparison
 - [x] 4.1 Refine stone profiles, edge breaks and surface relief while keeping paths and props fixed.
-- [ ] 4.2 Compare the same entrance, seam, close-up and ladder cover with the previous kit. Verify the player builds and request owner review.
+- [x] 4.2 Compare the same entrance, seam, close-up and ladder cover with the previous kit. Verify the player builds and request owner review.
 - [x] 4.3 Compare the three study shapes in front and right-side views, verify mapped colour and bump relief on the fitted forms.
 
 ## Mine doors and return
@@ -50,4 +50,6 @@ The second mapped pass passed the eight Mac journeys including three sizes of ge
 
 The owner rejected Fractured Slate. The next Mac comparison removed repeated bright bands and increased sampling on large stones. The same fourth-floor shaft was also captured with [Poly Haven Boulder 01](https://polyhaven.com/a/boulder_01) ([CC0](https://polyhaven.com/license)), 66,122 triangles with its 2K diffuse and GL normal maps. The temporary Mac probe replaced only the cover in the LooseRock shot. Its narrower base exposes part of the opening. Neither the probe nor the scan ships. Hold both directions for owner selection.
 
-The Mac proof passed gem-mine at all three sizes, map-dungeon, copper, solo-trails, nordic and recovery. Inspected both ReturnHome and MeadowReturn. The first frame now shows Runa in the meadow. Reviewed Ladder0 close up and Ladder1 at ordinary distance, Entrance and Arrival1–5. The back of the portal still looks freestanding on reverse bearings. The second probe run passed gem-mine at 844×390 and 1280×720. The resulting comparison covers the same camera and actor, separate from the 64-seed simulation check. Web and human acceptance remain open.
+The Mac proof passed gem-mine at all three sizes, map-dungeon, copper, solo-trails, nordic and recovery. Inspected both ReturnHome and MeadowReturn. The first frame now shows Runa in the meadow. Reviewed Ladder0 close up and Ladder1 at ordinary distance, Entrance and Arrival1–5. The back of the portal still looks freestanding on reverse bearings. The second probe run passed gem-mine at 844×390 and 1280×720. The resulting comparison covers the same camera and actor, separate from the 64-seed simulation check. Human acceptance remains open.
+
+Before integrating the Hillside proof list, WebGL built successfully on 003e964e. Verified the temporary public build through Start as Runa → Map → Walk to gem mine → Map → Enter gem mine in touch-emulated Chrome at 390×844, then inspected the same mine at 844×390. This verifies entry and orientation, not physical touch or a full Web descent. The Mac capture comparison stays separate from the playable build.
