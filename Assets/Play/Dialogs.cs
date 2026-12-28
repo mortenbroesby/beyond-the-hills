@@ -192,6 +192,7 @@ namespace Hills
             if(panel==Panel.Construct && town.HallReady) { ConstructionTray(); return; }
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
             if(panel==Panel.FreeTime) { FreeTimePanel(); return; }
+            if(panel is Panel.Ledger or Panel.People) { VillageBook(); return; }
             if(panel==Panel.MeadowMap) { MeadowMap(); return; }
             if(panel==Panel.Friends) { NeighbourBook(); return; }
             if(panel==Panel.Lantern)
@@ -215,7 +216,7 @@ namespace Hills
             PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
                 Panel.Hints=>"First neighbour",Panel.Food=>"Food options",Panel.StaveHall=>"Great Stave Hall",Panel.Square=>"Village square",Panel.Trades=>"Personal mastery",Panel.Construct=>"Build",Panel.Power=>"Power grid",
-                Panel.Overview=>"Village overview",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
+                Panel.Overview=>"Food reserves",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
                 _=>panel.ToString()
             };
@@ -258,8 +259,7 @@ namespace Hills
                 case Panel.Chain: ChainReport(x,y,width); break;
                 case Panel.Bread: BreadReport(x,y,width); break;
                 default:
-                    if(panel==Panel.People) PeopleRows(x,y,width);
-                    else BuildingRows(x,y,width);
+                    BuildingRows(x,y,width);
                     break;
             }
         }
@@ -524,142 +524,6 @@ namespace Hills
             Picture(dest,locked ? world.LockedPicture(model) : model);
         }
 
-        // A bridge uses a river crossing preview instead of a building yard.
-        static readonly Kind?[] Projects={
-            Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Forager,Kind.Windmill,
-            Kind.Bakery,Kind.Cottage,Kind.FamilyCottage,Kind.Longhouse,Kind.LoftHouse,Kind.School,Kind.Kiln,Kind.Blacksmith,
-            Kind.Carpenter,Kind.Tavern,Kind.HaulingPost,Kind.Forester,null,Kind.Fishery,Kind.Warehouse
-        };
-        const int BuildHome=-2, AllProjects=-1;
-        int buildGroup=BuildHome;
-        static readonly (string name,string hint,MarkArt art,Kind?[] items)[] BuildFamilies={
-            ("Homes","2 to 6 residents",MarkArt.Home,new Kind?[]{Kind.Cottage,Kind.FamilyCottage,Kind.Longhouse,Kind.LoftHouse}),
-            ("Food","Fields, fish and bread",MarkArt.Wheat,new Kind?[]{Kind.Farm,Kind.Forager,Kind.Fishery,Kind.Windmill,Kind.Bakery}),
-            ("Materials","Timber and stone",MarkArt.Logs,new Kind?[]{Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Forester}),
-            ("Workshops","Tools and furniture",MarkArt.Anvil,new Kind?[]{Kind.Kiln,Kind.Blacksmith,Kind.Carpenter}),
-            ("Village","Square, bonfire, school, tavern",MarkArt.Bell,new Kind?[]{Kind.School,Kind.Tavern}),
-            ("Transport","Bridge and stores",MarkArt.Bridge,new Kind?[]{null,Kind.Warehouse,Kind.HaulingPost})
-        };
-        Kind?[] DisplayedProjects => buildGroup<0 ? Projects : BuildFamilies[buildGroup].items;
-        // The square is walkable public space and has no production catalogue entry.
-        int SquareCard => buildGroup==AllProjects ? Projects.Length :
-            System.Array.IndexOf(DisplayedProjects,(Kind?)Kind.Tavern)>=0 && buildGroup>=0 ? 0 : -1;
-        int BonfireCard => SquareCard<0 ? -1 : SquareCard+1;
-        int BuildCount => DisplayedProjects.Length+(SquareCard>=0 ? 2 : 0);
-        Kind? ProjectAt(int i) => DisplayedProjects[SquareCard==0 ? i-2 : i];
-        Rect BuildTray
-        {
-            get
-            {
-                float width=narrow ? Min(W-16,394) : 612;
-                float height=buildGroup==BuildHome ? 396 : BuildHeight+68;
-                return new Rect(narrow ? (W-width)/2 : W-width-8,H-height-8,width,height);
-            }
-        }
-
-        void ConstructionTray()
-        {
-            var tray=BuildTray;
-            PanelSurface(tray);
-            float x=tray.x+8,y=tray.y+6,width=tray.width-16;
-            Emblem(x+3,y+3,38,VillageTile(MapCommand.Build));
-            bool home=buildGroup==BuildHome;
-            string name=home ? "Build" : buildGroup==AllProjects ? "All projects" : BuildFamilies[buildGroup].name;
-            Label(x+44,y,width-136,44,name,22,true,Gold);
-            if(Button(x+width-(home?46:84),y,home?46:84,home?"×":"Back",size:home?24:16))
-            { Back(); return; }
-            if(unlockProject is Kind project) BuildUnlock(project,x,y+52,width);
-            else WorkshopMenu(x,y+52,width);
-        }
-
-        Kind? unlockProject;
-
-        void BuildUnlock(Kind project,float x,float y,float width)
-        {
-            var study=Town.RequiredStudy(project).Value;
-            int price=town.StudyCost(study);
-            bool ready=town.CanBuyKnowledge(study);
-            WorkshopPicture(project,new Rect(x+width/2-60,y,120,112));
-            Label(x,y+111,width,30,BuildingName(project),22,true,Gold);
-            Label(x,y+142,width,24,StudyName(study),17,true);
-            Label(x+8,y+167,width-16,46,Benefit(study),16);
-            string balance=ready ? $"{town.KnowledgePoints} points · {town.KnowledgePoints-price} left after unlock" :
-                town.Learned(study) ? "Already learned" : "Requirements changed";
-            Label(x,y+218,width,32,balance,16,true,Gold);
-            if(MailButton(x+8,y+257,width-16,"Unlock · "+price+" points",true,ready))
-            {
-                if(town.BuyKnowledge(study)) Save();
-                unlockProject=null;
-            }
-        }
-
-        void BuildDirectory(float x,float y,float width)
-        {
-            float span=(width-6)/2;
-            for(int i=0;i<BuildFamilies.Length;i++)
-            {
-                var family=BuildFamilies[i];
-                float left=x+i%2*(span+6), top=y+i/2*72;
-                var hit=new Rect(left,top,span,66);
-                Box(hit,hit.Contains(pointer) ? Moss : Pine,12);
-                float size=narrow ? 42 : 55;
-                ActionIcon(left+4,top+(66-size)/2,size,family.art);
-                Label(left+size+4,top+5,span-size-8,26,family.name,17,true,Gold);
-                Label(left+size+4,top+29,span-size-8,34,family.hint,14);
-                if(ActionAt(hit,family.name)) { buildGroup=i; return; }
-            }
-            bool Shortcut(float left,string title,MarkArt art)
-            {
-                var hit=new Rect(left,y+216,span,56);
-                Box(hit,hit.Contains(pointer) ? Moss : Pine,12);
-                ActionIcon(left+5,hit.y+5,46,art);
-                Label(left+51,hit.y,span-55,56,title,17,true,Gold);
-                return ActionAt(hit,title);
-            }
-            if(Shortcut(x,"Road",MarkArt.Road)) { RoadMode(); return; }
-            if(Shortcut(x+span+6,"Power grid",MarkArt.Power)) { Open(Panel.Power); return; }
-            if(Button(x,y+278,span,"All projects",size:16,h:49)) buildGroup=AllProjects;
-            if(Button(x+span+6,y+278,span,"Research",size:16,h:49)) OpenKnowledge();
-        }
-
-        const float CardHeight=100, CardGap=6, BuildHeight=3*CardHeight+2*CardGap;
-        float buildOffset;
-        int BuildColumns => narrow ? 1 : 2;
-        float BuildLimit => Max(0,CeilToInt((float)BuildCount/BuildColumns)*(CardHeight+CardGap)-CardGap-BuildHeight);
-
-        Rect BuildCard(int index,float width)
-        {
-            float span=(width-22+CardGap)/BuildColumns;
-            return new Rect(index%BuildColumns*span,index/BuildColumns*(CardHeight+CardGap)-Round(buildOffset),
-                span-CardGap,CardHeight);
-        }
-
-        void BuildInput(Rect area,ListGesture e)
-        {
-            var point=e.mousePosition-area.position;
-            if(!ScrollInput(area,BuildLimit,ref buildOffset,e)) return;
-            for(int i=0;i<BuildCount;i++)
-            {
-                var card=BuildCard(i,area.width);
-                if(!card.Contains(point) || !card.Contains(scrollStart-area.position)) continue;
-                if(i==SquareCard || i==BonfireCard) { SquareMode(i==BonfireCard); return; }
-                if(ProjectAt(i) is Kind kind)
-                {
-                    if(!town.Unlocked(kind))
-                    {
-                        var study=Town.RequiredStudy(kind).Value;
-                        if(town.CanBuyKnowledge(study)) unlockProject=kind;
-                        else { OpenKnowledge(); inspected=study; }
-                    }
-                    else if(kind==Kind.HaulingPost && town.PostIndex>=0) SelectSite(town.PostIndex,true);
-                    else if(kind==Kind.School && town.SchoolIndex>=0) SelectSite(town.SchoolIndex,true);
-                    else PlaceMode(kind);
-                }
-                else BridgeMode();
-                return;
-            }
-        }
-
         void WorkshopMenu(float x,float y,float width)
         {
             if(!town.HallReady)
@@ -676,130 +540,6 @@ namespace Hills
                 }
                 return;
             }
-            if(buildGroup==BuildHome) { BuildDirectory(x,y,width); return; }
-            var area=new Rect(x,y,width,BuildHeight);
-            ScrollBar(area,BuildLimit,buildOffset);
-            BeginList(area,BuildLimit);
-            void Caption(float left,float top,float w,float h,string text,int size,Color color) =>
-                Label(left,top,w,h,text,size,true,color);
-            for(int i=0;i<BuildCount;i++)
-            {
-                var row=BuildCard(i,width);
-                if(row.yMax<=0 || row.y>=area.height) continue;
-                bool hot=!Input.touchSupported && row.Contains(pointer-area.position);
-                if(i==SquareCard || i==BonfireCard)
-                {
-                    bool fire=i==BonfireCard;
-                    Inset(row,hot?Moss:Walnut);
-                    ActionIcon(row.x+15,row.y+15,70,fire ? MarkArt.Cook : MarkArt.Bell);
-                    Caption(row.x+90,row.y+8,row.width-96,26,fire ? "Bonfire" : "Village square",18,Gold);
-                    Caption(row.x+90,row.y+35,row.width-96,22,fire ? "Stories at dusk" : "Visitors and gatherings",15,Cream);
-                    Caption(row.x+90,row.y+60,row.width-96,34,fire && town.BonfireOpen ? "View bonfire" : !fire && town.SquareOpen ? "View square" : "3×3 · 1 spare plank",15,Gold);
-                    continue;
-                }
-                var project=ProjectAt(i);
-                bool locked=project.HasValue && !town.Unlocked(project.Value);
-                if(locked) LockedPanel(row,hot);
-                else Inset(row,hot?Moss:Walnut);
-                var art=new Rect(row.x+6,row.y+6,88,88);
-                Picture(art,world.BuildChoice(project));
-                string name=project.HasValue ? BuildingName(project.Value) : "Bridge";
-                string job=project.HasValue ? ProductionCatalog.Building(project.Value).Job : "Cross the river";
-                if(project is Kind home && Site.CapacityOf(home)>0) job=Site.CapacityOf(home)+" residents";
-                float left=row.x+96, span=row.width-102;
-                Caption(left,row.y+8,span,26,name,18,locked?Color.white:Gold);
-                Caption(left,row.y+35,span,22,job,15,locked?MutedText:Cream);
-                if(locked)
-                {
-                    var study=Town.RequiredStudy(project.Value).Value;
-                    bool ready=town.CanBuyKnowledge(study);
-                    string price=ready ? $"Unlock · {town.StudyCost(study)} points" : town.StudyCost(study)+" Knowledge Points";
-                    Caption(left,row.y+60,span,34,price,15,ready?Gold:Color.white);
-                    continue;
-                }
-                if((project==Kind.School && town.SchoolIndex>=0) || (project==Kind.HaulingPost && town.PostIndex>=0))
-                {
-                    Caption(left,row.y+60,span,34,"View site",16,Gold);
-                    continue;
-                }
-                var bill=project.HasValue ? new BuildingCost(project.Value) : new BuildingCost(1,0);
-                int stone=bill.Stone;
-                float costX=left+span/2-(stone>0?56:26),costY=row.y+62;
-                Icon(costX,costY,30,1);
-                Caption(costX+31,costY,22,30,bill.Planks.ToString(),17,Cream);
-                if(stone>0)
-                {
-                    Icon(costX+60,costY,30,2);
-                    Caption(costX+91,costY,22,30,stone.ToString(),17,Cream);
-                }
-            }
-            EndList();
-        }
-
-        const float PersonStride=72;
-        float peopleOffset;
-
-        Rect PersonRow(int index) => new Rect(0,index*PersonStride-peopleOffset,
-            listArea.width-(listLimit>0 ? 20 : 0),PersonStride-4);
-
-        void PeopleInput(ListGesture gesture)
-        {
-            if(!ScrollInput(listArea,listLimit,ref peopleOffset,gesture)) return;
-            Vector2 point=gesture.mousePosition-listArea.position;
-            int index=FloorToInt((point.y+peopleOffset)/PersonStride);
-            if(index<0 || index>=town.Workers.Count) return;
-            var row=PersonRow(index);
-            if(row.Contains(point) && row.Contains(scrollStart-listArea.position)) SelectWorker(index);
-        }
-
-        static MarkArt ActivityArt(Work task) => task switch {
-            Work.Chop=>MarkArt.Axe,
-            Work.Replant or Work.Sow or Work.Forage or Work.Garden or Work.WildBerries=>MarkArt.Seed,
-            Work.Till or Work.TendField or Work.Harvest or Work.CarrySheaf=>MarkArt.Wheat,
-            Work.Fishing=>MarkArt.Fish,
-            Work.FetchLog or Work.HaulLog=>MarkArt.Logs,
-            Work.Explore or Work.Back or Work.Homeward=>MarkArt.Pack,
-            Work.Bridge=>MarkArt.Bridge,
-            Work.Studying=>MarkArt.Journal,
-            Work.Square or Work.Recreation or Work.Visit=>MarkArt.Bell,
-            Work.Bonfire or Work.FetchFood or Work.DeliverFood=>MarkArt.Cook,
-            Work.Sleeping or Work.Rest or Work.StrollHome=>MarkArt.Home,
-            _=>MarkArt.Work
-        };
-
-        void PeopleRows(float x,float y,float width)
-        {
-            var area=new Rect(x+4,y+4,width-8,PersonStride*5);
-            float limit=Max(0,town.Workers.Count*PersonStride-area.height);
-            peopleOffset=Clamp(peopleOffset,0,limit);
-            ScrollBar(area,limit,peopleOffset);
-            BeginList(area,limit);
-            var prior=alignment;
-            alignment=TextAnchor.MiddleLeft;
-            for(int i=0;i<town.Workers.Count;i++)
-            {
-                var row=PersonRow(i);
-                if(row.yMax<=0 || row.y>=area.height) continue;
-                var worker=town.Workers[i];
-                ActionPlate(row,!Input.touchSupported && row.Contains(pointer-area.position),quiet:true);
-                Portrait(i,7,row.y+6,54);
-                string badge=i==town.Steward ? " · Mayor" : i==town.Player ? " · You" : "";
-                Label(69,row.y+3,row.width-117,27,worker.Name+badge,20,true,Gold);
-                Label(69,row.y+27,row.width-115,36,worker.Status,14);
-                float iconX=row.width-42,iconY=row.y+15;
-                if(worker.Cargo!=Good.None)
-                    ItemPicture(new PackSlot {Good=worker.Cargo,Count=1},iconX,iconY,36);
-                else if(worker.Task is Work.Out or Work.Processing && (uint)worker.SiteIndex<town.Sites.Count)
-                    WorkshopPicture(town.Sites[worker.SiteIndex].Kind,new Rect(iconX,iconY,36,36));
-                else if(worker.Task!=Work.Idle) ActionIcon(iconX,iconY,36,ActivityArt(worker.Task));
-                else if(worker.Gear!=Gear.None) ItemPicture(worker.Slots[worker.Equipped],iconX,iconY,36);
-            }
-            alignment=prior;
-            EndList();
-            string count=town.Adults==1 ? "1 villager" : town.Adults+" villagers";
-            if(town.Adventurer>=0) count+=" + "+town.Workers[town.Adventurer].Name;
-            Label(x,y+378,width/2,44,count,15,true,Gold);
-            if(Button(x+width/2,y+378,width/2-4,"Free time",size:16)) Open(Panel.FreeTime);
         }
 
         void BuildingRows(float x,float y,float width)

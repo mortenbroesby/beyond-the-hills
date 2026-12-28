@@ -45,7 +45,7 @@ namespace Hills
         static void Connect(int[] words,int i,int bit) => words[i>>3]|=1<<((i&7)*4+bit);
         public int MapRevision;
 
-        public bool Inside(int x, int z) => InBounds(x,z) && (!Water(x,z) || (Bridges.Contains(z) && x==RiverX(z)));
+        public bool Inside(int x, int z) => InBounds(x,z) && (!Water(x,z) || (Bridges.Contains(z) && Math.Abs(x-RiverX(z))<=HalfWidth(z)));
         static int Cell(int x, int z) => x+GridRadius+(z+GridRadius)*Width;
         static int CellX(int cell) => cell % Width - GridRadius;
         static int CellZ(int cell) => cell / Width - GridRadius;

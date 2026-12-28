@@ -33,11 +33,34 @@ From Tools/Runa run `npm ci --ignore-scripts` and `node check-cast.mjs`. Inspect
 
 ## Review every character
 
-1. Line up the front and true side T-pose drawings at the soles and crown. Keep both arms at shoulder height. Compare the face, chest, waist, elbows and hands. Stand the imported figure beside Runa with a common floor, camera and zoom. Keep individual variation in height and build.
-2. Rotate through front, both profiles, three-quarter views and back. Follow the brow and skull around the rim of a hat or scarf. Check for floating edges, hair piercing the crown, bare patches above ears and gaps at the sideburns. Give the ear a rim, inner fold and lobe.
-3. Inspect the cheek, jaw, chin and neck in the light and shade. Hide hair and beard geometry to reveal seams, stray painted edges and skin tinted twice. Restore the layers and check the moustache, lips and beard silhouette together. Match skin tone and detail between face and hands.
-4. Look across the palm edge-on. Check the thumb pad, knuckle arch, separate fingers and relaxed curl. Follow each hand from the wrist to the fingertips through a walk, a turn, a load and a complete tool swing. Check the grip against the actual handle at rest, lift and impact.
-5. Check shoulder seams, belt, boots, braid, cloak and pack in motion. Look for intersections as the torso bends, hands pass the hips and feet plant. Review close-ups and actual phone-sized and desktop player captures. Record the views inspected, issues found and remaining limits in the active change.
+Use these three passes for Runa and each villager. For a revision, start with the saved GLB in its rest pose and the matching sheet. For a new character, start with the brief below. The drawings guide the artist. The rigged GLB is the first point from which the build can reproduce the game assets exactly.
+
+### Pass 1 — Draw the same person from three directions and block out the body
+
+Pick the features that should survive a change of clothes or a distant camera. Use the roster above and an existing player view for returning characters. For example, preserve [Runa’s](../runa-study/README.md) closed mouth even though her early portrait smiles.
+
+Use this brief for new concept art, filling in the individual details.
+
+> Draw [name] in the style of the supplied village references. Preserve [build, face, hair, clothing and distinctive details]. Show one full standing T-pose in orthographic front, true side and directly overhead views at one scale. Both arms extend straight out at shoulder height in all three views. From the side we see the near hand end-on, hiding part of the shoulder. Keep finger spread, palm direction, stance and costume identical. Show the whole span from fingertip to fingertip. Use even light and a plain background.
+
+The original sheets have front and side views only. For new work save the pair as `Name.png` and the overhead drawing as `Name-top.png` beside the master. Mark the nose direction and the wearer’s left and right on the working guides. Align the overhead span with the front and its depth with the profile. Check the back of the skull, plait, shoulder width and space for a cloak or pack. For older models render that view from the GLB and label it as a model check. It cannot independently confirm the original shape.
+
+1. In orthographic views align the soles and crown. Draw shared guides through the eyes, chin, shoulders, elbows, chest, waist, pelvis and knees. Resolve mismatched drawings before shaping the mesh.
+2. At each guide measure width from the front and the separate distances forward and back from a common vertical axis in profile. Make a ring through those limits, interpolate between rings and join them to form the torso and head. Sweep tapering sections along the limb axes. Fit the clothes over those volumes.
+3. Overlay a plain shaded turnaround on the references. Check both profiles, back, overhead and three-quarter views. Stand the figure beside Runa on one floor with a fixed camera and zoom. Preserve individual heights and builds even when the drawings fill equal pages. Correct the silhouette before painting.
+
+### Pass 2 — Shape the face and both hands, then fit and paint the clothes
+
+- **Hands.** Start with a cupped palm that narrows into the wrist. Give it a thumb pad, an opposed thumb and an arch of knuckles descending towards the little finger. Sweep separate tapered fingers with bends at the joints. Compare hand length to the drawing and forearm. Inspect palm, back and edge-on views. A flat slab and a bulge on the little-finger edge can both hide in a front view. Check the relaxed curl, open wave and closed grip on each side.
+- **Head.** Shape the eye sockets, lids, nose bridge, cheeks, jaw and chin in volume. Give ears a rim, fold and lobe. Follow the skull beneath the hat, checking for gaps above the ears and hair piercing the crown. Hide the beard and hair, then inspect the jaw and neck in light and shade. Remove stray paint or a second skin tint before restoring the sideburns, moustache and beard. Check the lips and beard outline together from both sides.
+- **Clothing and surfaces.** Model the silhouette, real thickness at exposed edges and clearance at shoulders, belt and boots. Use colour for wear and subtle contact shadows and tangent-space normals for weave, stitching and fine folds. Check seams under moving light. Match skin colour and detail between face and fingers. Reduce geometry first on broad, quiet surfaces. Preserve finger silhouettes, eyelids and bending joints. Recheck the simplified model against pass 1.
+
+### Pass 3 — Fit the rig and watch the character work
+
+1. Use [playable Runa](../runa-study/Runa-low-rig.glb) as the motion template. Fit joint centres and bone lengths to the individual rest pose. Preserve the 46-joint hierarchy and order, including both wrist and finger chains. Keep the two strongest influences per vertex and normalise their weights. Test the shared Idle, Walk, Run and Wave clips. Check both wrists through a full stride and watch for a shoulder breaking through a sleeve.
+2. Save the rigged game GLB with embedded colour and normal maps, its clips and at most 12,000 vertices. Run the [Node 22 checks and bake](../../Tools/Runa/README.md) and review the generated files. For an unchanged rebuild, `git diff --exit-code HEAD -- Assets/Resources` should be clean. The automated checks cannot judge whether a hand looks human.
+3. Inspect the Unity **population** proof at desktop and phone sizes. Follow each hand through a walk, turn, log carry and complete hammer swing. Check palm contact, handle thickness and tool reach at rest, lift and impact. Watch planted feet, belt, boots, braid and cloak as the torso bends. For Runa also watch the loaded pack through walking, running and stopping. It should settle against her back without sliding, clipping or bouncing independently.
+4. Record the character, views, defect, correction and remaining limitations in the active change. Repeat the affected views after each correction. For example, after reshaping a palm, compare the same edge-on close-up, then replay the wave, carry and strike to catch a newly floating grip. Check the [story portrait](#story-portraits) against the final face and outfit.
 
 ## Portrait sheet
 

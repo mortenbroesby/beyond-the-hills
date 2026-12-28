@@ -331,7 +331,9 @@ namespace Hills
                 else if(compare) CompareBridge(target.Value.y);
                 if(lead>=0) extra+=50;
                 PanelSurface(new Rect(x,y-60-extra,370,116+extra));
-                Label(x,y-57-extra,370,27,"Bridge · 1 plank",18,true,Gold);
+                int tiles=target.HasValue ? 2*town.HalfWidth(target.Value.y)+1 : 0;
+                string span=tiles>1 ? $" · {tiles} water tiles" : "";
+                Label(x,y-57-extra,370,27,"Bridge"+span+" · 1 plank",18,true,Gold);
                 if(compare) Label(x+4,y-56,362,25,bridgeAdvice,16,true,Cream);
                 if(lead>=0)
                 {

@@ -57,7 +57,7 @@ namespace Hills
                 case MapCommand.Pause: paused=!paused; break;
                 case MapCommand.Speed: speed=speed==1 ? 3 : speed==3 ? 6 : 1; break;
                 case MapCommand.Settings: Settings(); break;
-                case MapCommand.Overview: Open(Panel.Overview); break;
+                case MapCommand.Overview: Open(Panel.Ledger); break;
                 case MapCommand.Goods: Open(Panel.Goods); break;
                 case MapCommand.Build:
                     if(MeadowControls && town.FoundedVillage) { Deselect(); Open(Panel.Construct); }

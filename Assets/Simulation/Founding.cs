@@ -28,6 +28,9 @@ namespace Hills
             SoloJourney=true;
             CarriedGrain=StartingGrain;
             LayoutSeed=seed;
+            // Keep the two eastern forage patches on the dry floodplain.
+            FindAt(12,3).X=16;
+            FindAt(19,13).Z=9;
             Map=Valley.Meadow;
             DayTick=DaySeconds*20/4;
             var runa=new Worker { Name="Runa", Face=Worker.HeroFace, X=0, Z=1, Equipped=0 };
@@ -38,6 +41,7 @@ namespace Hills
             OpenDay();
             // Show the open bank on arrival, leaving the far end to discover on foot.
             Reveal(-4,0,20);
+            Reveal(11,10,7); // See the fork before choosing a crossing.
             // Follow only the lantern trail beyond the opening bank.
             // Rows 3–6 pass between both bands of seeded finds.
             for(int x=InnX;x<=-22;x++)

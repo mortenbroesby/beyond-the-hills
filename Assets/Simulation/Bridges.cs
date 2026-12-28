@@ -9,12 +9,33 @@ namespace Hills
         public const int BridgeTicks=80;
         public Worker BridgeBuilder => Workers.Find(w=>w.Task==Work.Bridge);
         bool FarBank(int x,int z) => (x-RiverX(z))*RiverX(0)>0;
-        public bool AcrossRiver(int x,int z) => Bridges.Count==0 && FarBank(x,z);
-        public bool Narrow(int z)
+        public bool AcrossRiver(int x,int z)
+        {
+            if(!FarBank(x,z)) return false;
+            if(Bridges.Count==0) return true;
+            if(!OpenMeadow || Water(x,z)) return false;
+            return !Linked(Land.Upper(x,z),null);
+        }
+
+        bool Linked(bool upper,int? preview)
+        {
+            bool Serves(int row) => Land.Upper(RiverX(row)+HalfWidth(row)+1,row)==upper;
+            if(preview.HasValue && Serves(preview.Value)) return true;
+            foreach(int row in Bridges) if(Serves(row)) return true;
+            return false;
+        }
+        // Centre to outermost ramp. The builder works on the first dry tile.
+        public int DeckReach(int z) => HalfWidth(z)+2;
+        int BridgeLanding(int z) => RiverX(z)-Math.Sign(RiverX(0))*(HalfWidth(z)+1);
+
+        public bool BridgeChannel(int z)
         {
             if(z<=-MapRadius || z>=MapMaxCoord || !Known(RiverX(z),z)) return false;
             for(int j=z-1;j<=z+1;j++)
-                if(HalfWidth(j)!=0 || RiverX(j)!=RiverX(z) || SeaDistance(RiverX(j),j)<3) return false;
+                if(!Land.Symmetric(j) || HalfWidth(j)!=HalfWidth(z) || RiverX(j)!=RiverX(z) || SeaDistance(RiverX(j),j)<3) return false;
+            int centre=RiverX(z), reach=DeckReach(z);
+            for(int side=-1;side<=1;side+=2)
+                if(Water(centre+side*(reach-1),z) || Water(centre+side*reach,z)) return false;
             return true;
         }
 
@@ -26,7 +47,7 @@ namespace Hills
         int BankDrive(int x,int z,int span)
         {
             int dx=RiverX(z)-x;
-            if(Math.Abs(dx)!=span/2+2+HalfWidth(z) || z==CrossingZ || z==CrossingZ+1 ||
+            if(!Land.Symmetric(z) || !Land.Symmetric(z-1) || Math.Abs(dx)!=span/2+2+HalfWidth(z) || z==CrossingZ || z==CrossingZ+1 ||
                RiverX(z)!=RiverX(z-1) || HalfWidth(z)!=HalfWidth(z-1) ||
                Bridges.Contains(z) || Bridges.Contains(z-1) ||
                BridgeBuilder?.PickupZ==z || BridgeBuilder?.PickupZ==z-1) return 0;
@@ -36,8 +57,8 @@ namespace Hills
         // The deck runs two tiles onto either bank. Keep a walking tile
         // between its outer edge and the entire yard, including corners.
         bool NearDeck(int x,int z,int row,Kind kind=Kind.Hall,int facing=0) =>
-            Yard(x,z,kind,facing).Overlaps(new GridFootprint((RiverX(row)-3)*Subdivisions,
-                (row-1)*Subdivisions,7*Subdivisions,3*Subdivisions));
+            Yard(x,z,kind,facing).Overlaps(new GridFootprint((RiverX(row)-DeckReach(row)-1)*Subdivisions,
+                (row-1)*Subdivisions,(2*DeckReach(row)+3)*Subdivisions,3*Subdivisions));
 
         public bool NearBridge(int x,int z,Kind kind=Kind.Hall,int facing=0)
         {
@@ -56,7 +77,7 @@ namespace Hills
             for(int i=0;i<2*Width;i++)
             {
                 int z=CrossingZ+(i%2==0 ? i/2 : -(i+1)/2);
-                if(!Narrow(z) || Bridges.Exists(b=>Math.Abs(b-z)<2)) continue;
+                if(!BridgeChannel(z) || Bridges.Exists(b=>Math.Abs(b-z)<2)) continue;
                 fallback??=z;
                 // Timber and a free builder apply to every row. Preview the
                 // first legal site even while the crew is occupied.
@@ -68,11 +89,11 @@ namespace Hills
         public string BridgeSiteIssue(int z)
         {
             if(!HallReady) return "Build the village hall first";
-            if(!Narrow(z)) return "Choose a narrow, straight stretch";
+            if(!BridgeChannel(z)) return "Choose a straight reach with dry banks";
             if(Bridges.Exists(row=>Math.Abs(row-z)<2)) return "Too close to a bridge";
-            if(Poles.Exists(p=>p.Z==z && Math.Abs(p.X-RiverX(z))<=2)) return "Move the pole off the deck";
-            if(Turbines.Exists(p=>p.Z==z && Math.Abs(p.X-RiverX(z))<=2)) return "Move the turbine off the deck";
-            for(int i=-2;i<=2;i++) if(MachineAt(RiverX(z)+i,z)!=null) return "Move equipment off the deck";
+            if(Poles.Exists(p=>p.Z==z && Math.Abs(p.X-RiverX(z))<=DeckReach(z))) return "Move the pole off the deck";
+            if(Turbines.Exists(p=>p.Z==z && Math.Abs(p.X-RiverX(z))<=DeckReach(z))) return "Move the turbine off the deck";
+            for(int i=-DeckReach(z);i<=DeckReach(z);i++) if(MachineAt(RiverX(z)+i,z)!=null) return "Move equipment off the deck";
             if(NearYard(z)) return "Leave one tile beside buildings";
             if(Workers.Exists(w=>w.Task==Work.Fishing && w.PickupZ==z)) return "A fisher is using this bank";
             if(BridgeBuilder!=null) return "Finish the current bridge first";
@@ -139,7 +160,7 @@ namespace Hills
 
         void DispatchBridge(int z,Worker w)
         {
-            w.PickupX=RiverX(z)-Math.Sign(RiverX(0));
+            w.PickupX=BridgeLanding(z);
             w.PickupZ=z;
             w.Task=Work.Bridge;
             w.Cargo=Good.Plank;
@@ -154,6 +175,7 @@ namespace Hills
             w.Status="Building the bridge";
             if(--w.Timer>0) return;
             Bridges.Add(w.PickupZ);
+            if(OpenMeadow) Reveal(RiverX(w.PickupZ),w.PickupZ,DeckReach(w.PickupZ)+1);
             changes.BridgeCompleted=true;
             MapRevision++;
             w.Cargo=Good.None;
@@ -165,12 +187,12 @@ namespace Hills
         {
             if(Bridges==null || Bridges.Count>Width) return false;
             var rows=new HashSet<int>();
-            bool Add(int z) => Narrow(z) && !NearYard(z) && rows.Add(z) && !rows.Contains(z-1) && !rows.Contains(z+1);
+            bool Add(int z) => BridgeChannel(z) && !NearYard(z) && rows.Add(z) && !rows.Contains(z-1) && !rows.Contains(z+1);
             foreach(int z in Bridges) if(!Add(z)) return false;
             int builders=0;
             foreach(var w in Workers)
                 if(w.Task==Work.Bridge && (++builders>1 || !Add(w.PickupZ) ||
-                    w.PickupX!=RiverX(w.PickupZ)-Math.Sign(RiverX(0)) || w.Timer<1 || w.Timer>BridgeTicks ||
+                    w.PickupX!=BridgeLanding(w.PickupZ) || w.Timer<1 || w.Timer>BridgeTicks ||
                     w.SiteIndex!=-1 || w.Cargo!=Good.Plank)) return false;
             return true;
         }

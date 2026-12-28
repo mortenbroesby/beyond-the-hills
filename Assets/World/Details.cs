@@ -288,9 +288,9 @@ namespace Hills
 
         void Reeds(System.Random random,int x,int z)
         {
-            if(!town.FishingSpot(x,z) || town.Narrow(z) || random.Next(3)!=0) return;
-            float side=Sign(x-town.RiverX(z));
-            var reed=Place(z%3==0 ? "Yard" : "Riverside",3,x-side*.21f,z,.64f,.22f);
+            if(!town.FishingSpot(x,z) || town.BridgeChannel(z) || random.Next(3)!=0) return;
+            var side=town.CastDirection(x,z);
+            var reed=Place(z%3==0 ? "Yard" : "Riverside",3,x+side.x*.21f,z+side.z*.21f,.64f,.22f);
             // Bank cells are reserved, so they bypass the occupied-yard filter.
             groves.Add((reed,Town.StepArea(x,z),false));
         }

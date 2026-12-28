@@ -6,11 +6,13 @@ namespace Hills
 {
     internal static class BridgeModel
     {
-        // Same bank transitions as the worker's foot placement, relative to x=8.
-        static float Deck(float x) => SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(x)));
+        // Both boot placement and plank heights use the same ramp on either bank.
+        internal static float Height(float x,int reach) => SmoothStep(0,.105f,InverseLerp(reach,reach-.7f,Abs(x)));
 
-        internal static Mesh Build(int stage=3)
+        internal static Mesh Build(int stage,int reach,float start,float end)
         {
+            // The first dry tile is at water level. The next may rise uphill.
+            float Deck(float x) => Height(x,reach)+Clamp01(Abs(x)-reach+1)*(x<0 ? start : end);
             var vertices=new List<Vector3>();
             var colours=new List<Color>();
             var indices=new List<int>();
@@ -45,10 +47,10 @@ namespace Hills
                 Face(span,rise,depth,wood*.77f);
             }
 
-            const int boards=24;
+            int boards=12*reach;
             for(int i=0;i<boards*stage/3;i++)
             {
-                float a=-2+i*(4f/boards), b=-2+(i+1)*(4f/boards);
+                float a=-reach+i/6f, b=-reach+(i+1)/6f;
                 // Recessed dark joints hide the water between the boards.
                 Beam(a,b,-.06f,-.015f,0,1.18f,oak*.63f);
                 Beam(a+.005f,b-.005f,-.016f,0,0,1.22f,Color.Lerp(Timber(),pine,.45f));
@@ -62,16 +64,24 @@ namespace Hills
             for(int side=-1;side<=1;side+=2)
             {
                 float z=side*.57f;
-                for(int i=-2;i<=2;i++)
+                int intervals=RoundToInt((reach-.5f)/.75f);
+                float spacing=(reach-.5f)/intervals;
+                for(int i=-intervals;i<=intervals;i++)
                 {
-                    float x=i*.75f;
+                    float x=i*spacing;
+                    // Inset paired trestles carry the span through the water.
+                    if(i%2==0 && Abs(i)<intervals)
+                    {
+                        Beam(x-.082f,x+.082f,-.61f,-.075f,z,.164f,oak*.72f);
+                        Beam(x-.092f,x+.092f,-.16f,-.094f,z,.184f,iron);
+                    }
                     Beam(x-.051f,x+.051f,-.116f,.37f,z,.102f,Timber());
                     Beam(x-.056f,x+.056f,.31f,.338f,z,.112f,iron);
                     Beam(x-.065f,x+.065f,.365f,.395f,z,.13f,pine);
-                    if(i==2 || stage<3) continue;
+                    if(i==intervals || stage<3) continue;
                     // A single low rail leaves the load visible from either bank.
-                    Beam(x+.047f,x+.703f,.238f,.296f,z,.064f,Timber());
-                    Beam(x,x+.75f,-.105f,-.023f,z,.102f,oak);
+                    Beam(x+.047f,x+spacing-.047f,.238f,.296f,z,.064f,Timber());
+                    Beam(x,x+spacing,-.105f,-.023f,z,.102f,oak);
                 }
             }
             var mesh=new Mesh {name="Timber crossing"};

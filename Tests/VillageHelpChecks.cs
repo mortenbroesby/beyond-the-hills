@@ -144,7 +144,8 @@ static class VillageHelpChecks
     static void Timber()
     {
         var t=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
-        t.Tick(52);
+        // Shore travel varies with the river. Stop on the first automatic cut.
+        for(int i=0;i<120 && t.Workers[t.Player].Task!=Work.Chop;i++) t.Tick(1);
         var w=t.Workers[t.Player];
         Check(w.Task==Work.Chop && t.HelpingVillage && t.ValidHelp(),"low logs before extra fish");
         int shed=w.SiteIndex, trees=t.Trees.Count;

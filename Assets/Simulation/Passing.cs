@@ -1,4 +1,5 @@
 using System;
+using WallClearance = Hills.GridFootprint.WallClearance;
 
 namespace Hills
 {
@@ -6,19 +7,40 @@ namespace Hills
     {
         // Rebuild once per spacing pass, after construction and demolition.
         // Never reuse geometry from a prior tick, even when site counts match.
-        [NonSerialized] GridFootprint[] spacingWalls;
+        [NonSerialized] WallClearance[] spacingWalls;
+
+        // Logical travel drives steering. Keep the visual offsets out of the route delta.
+        void StepWorkers(float steerX,float steerZ,ref TickChanges changes)
+        {
+            foreach (Worker w in Workers)
+            {
+                float x = w.X, z = w.Z;
+                Step(w,steerX,steerZ,ref changes);
+                w.DeltaX = w.X - x;
+                w.DeltaZ = w.Z - z;
+            }
+        }
 
         // Foot positions may shift within a lane but never reserve a route node.
         void SpaceWorkers(bool opening)
         {
             int solids=SolidCount;
-            if(spacingWalls==null || spacingWalls.Length<solids) spacingWalls=new GridFootprint[solids*2];
-            for(int n=0;n<solids;n++) spacingWalls[n]=SolidArea(n);
+            if(spacingWalls==null || spacingWalls.Length<solids) spacingWalls=new WallClearance[solids*2];
+            for(int n=0;n<solids;n++) spacingWalls[n]=new WallClearance(SolidArea(n));
+            SetStandingPlaces(opening);
+            SteerPastNeighbours(solids);
+            ResolveCrowding(solids);
+            FinishArrivals(solids);
+        }
+
+        void SetStandingPlaces(bool opening)
+        {
+            int homeX=HomeX, homeZ=HomeZ;
             for (int i = 0; i < Workers.Count; i++)
             {
                 Worker w = Workers[i];
                 if(!opening && w.Task is not (Work.Square or Work.Bonfire or Work.Recreation) && Planted(w)) continue;
-                float gateX=w.X-HomeX, gateZ=w.Z-HomeZ;
+                float gateX=w.X-homeX, gateZ=w.Z-homeZ;
                 float gate = Sites.Count==0 ? 0 : Math.Max(0,1-MathF.Sqrt(gateX*gateX+gateZ*gateZ)/1.35f);
                 gate = i == Controlled ? 0 : gate * gate * (3 - 2 * gate);
                 // Face the camera in two staggered groups when gathering outside the hall.
@@ -60,7 +82,10 @@ namespace Hills
                 // Pass from a reachable position when leaving a crowded gate.
                 LimitStep(w);
             }
+        }
 
+        void SteerPastNeighbours(int solids)
+        {
             // Stable pair order breaks ties between walkers on exactly the same path.
             for (int i = 0; i < Workers.Count; i++)
             {
@@ -69,10 +94,13 @@ namespace Hills
                 for (int j = 0; j < i; j++)
                 {
                     var b=Workers[j];
-                    if(b.Task!=Work.Sleeping) Pass(a,b);
+                    if(b.Task!=Work.Sleeping) Pass(a,b,solids);
                 }
             }
+        }
 
+        void ResolveCrowding(int solids)
+        {
             // Resolve tight groups against solid walls. Each correction only
             // changes a moving foot, never a waiting neighbour's position.
             for(int iteration=0;iteration<8;iteration++)
@@ -116,7 +144,10 @@ namespace Hills
                 }
                 if(!corrected) break;
             }
+        }
 
+        void FinishArrivals(int solids)
+        {
             // Only the arriving neighbour can take a final step into open space.
             foreach(var w in Workers)
             {
@@ -180,7 +211,7 @@ namespace Hills
             }
         }
 
-        void Pass(Worker a, Worker b)
+        void Pass(Worker a, Worker b,int solids)
         {
             const float spacing = .64f;
             float dx = a.FootX - b.FootX, dz = a.FootZ - b.FootZ;
@@ -190,7 +221,7 @@ namespace Hills
             if(waitingA || waitingB)
             {
                 if(waitingA && waitingB) return;
-                PassStanding(waitingA ? b : a,waitingA ? a : b);
+                PassStanding(waitingA ? b : a,waitingA ? a : b,solids);
                 return;
             }
 
@@ -229,13 +260,13 @@ namespace Hills
             b.OffsetZ -= dz * shift;
         }
 
-        void PassStanding(Worker w,Worker anchor)
+        void PassStanding(Worker w,Worker anchor,int solids)
         {
             float x=w.FootX-anchor.FootX, z=w.FootZ-anchor.FootZ;
             // Leave room to pass between the waiting villager and open ground.
             if(Math.Abs(w.DeltaX)>Math.Abs(w.DeltaZ) && Math.Abs(x)<.8f && Math.Abs(z)<.64f)
             {
-                for(int n=0;n<SolidCount;n++)
+                for(int n=0;n<solids;n++)
                 {
                     ref readonly var body=ref spacingWalls[n];
                     float ax=anchor.FootX-body.CentreX, az=anchor.FootZ-body.CentreZ;
@@ -253,7 +284,7 @@ namespace Hills
             float lateral=x*nx+z*nz;
             if(Math.Abs(lateral)>.64f) return;
             float side=lateral<0 ? -.64f : .64f;
-            for(int n=0;n<SolidCount;n++)
+            for(int n=0;n<solids;n++)
                 if(spacingWalls[n].CrowdsWall(anchor.FootX+nx*side,anchor.FootZ+nz*side))
                 {
                     side=-side;

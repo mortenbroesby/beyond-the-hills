@@ -35,6 +35,12 @@ namespace Hills
                 throw new Exception("Expected daylight Village opening with chosen planner");
         }
 
+        void OpenFoodReport()
+        {
+            ExecuteMap(MapCommand.Overview,0);
+            GuestAction("Food");
+        }
+
         void BeginVillageProof(bool mayor=false)
         {
             BeginValley(mayor);
@@ -62,6 +68,144 @@ namespace Hills
             town.Knowledge[(int)branch]=true;
         }
 
+        void TapPlan(int index,bool confirm=false)
+        {
+            RefreshScreen();
+            var area=listArea;
+            var row=BuildCard(index,area.width);
+            var point=area.position+(confirm ? PlanButton(row).center : row.center);
+            if(panel!=Panel.Construct || !area.Contains(point) || (confirm && expandedPlan!=index))
+                throw new Exception($"Plan {index} outside book or not expanded");
+            foreach(var type in new[]{GestureType.MouseDown,GestureType.MouseUp})
+                BuildInput(area,new ListGesture {type=type,mousePosition=point});
+            RefreshScreen();
+            if(!confirm && (panel!=Panel.Construct || expandedPlan!=index))
+                throw new Exception("Plan did not expand in place");
+        }
+
+        void ChoosePlan(int index)
+        {
+            buildOffset=PlanOffset(index);
+            TapPlan(index);
+            TapPlan(index,true);
+        }
+
+        ProofAction CheckLedger(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    difficulty=Difficulty.Easy;
+                    chosenValley=Valley.Meadow;
+                    BeginVillageProof();
+                    if(!town.Place(Kind.Cottage,-5,0)) throw new Exception("Order cottage");
+                    Advance(.5f);
+                    toast="";
+                    ExecuteMap(MapCommand.Overview,0);
+                    break;
+                case 3:
+                    Shot("Ledger");
+                    break;
+                case 4:
+                    foreach(string name in new[]{"Homes","Food","Power"})
+                    {
+                        GuestAction(name);
+                        if(panel==Panel.Ledger) throw new Exception("Open "+name);
+                        Back();
+                        if(panel!=Panel.Ledger) throw new Exception("Return from "+name);
+                    }
+                    GuestAction("Construction");
+                    if(ledgerSite<0 || Carrier(ledgerSite)<0) throw new Exception("Missing delivery");
+                    Shot("Construction");
+                    break;
+                case 5:
+                    int index=Carrier(ledgerSite);
+                    GuestAction(town.Workers[index].Name);
+                    if(profile!=index) throw new Exception("Follow delivery");
+                    Shot("Delivery");
+                    break;
+                case 6:
+                    GuestAction("Back");
+                    GuestAction("Back");
+                    GuestAction("Work");
+                    if(panel!=Panel.People || listLimit<=0) throw new Exception("Work register");
+                    Shot("Register");
+                    break;
+                case 7:
+                    GuestAction("Everyone");
+                    GuestAction("Free time");
+                    GuestAction("Done");
+                    if(rosterFilter!=1 || roster.Count==0 || roster.Exists(i=>FreeWorker(town.Workers[i])))
+                        throw new Exception("Active filter");
+                    GuestAction("Active");
+                    GuestAction("Free");
+                    PeopleInput(new ListGesture {type=GestureType.ScrollWheel,mousePosition=listArea.center,delta=Vector2.up*100});
+                    RefreshScreen();
+                    if(peopleOffset!=listLimit) throw new Exception("Scroll register");
+                    Shot("Last");
+                    break;
+                case 8:
+                    GuestAction("Ledger");
+                    GuestAction("Construction");
+                    int selected=ledgerSite;
+                    GuestAction("View site");
+                    if(panel!=Panel.Map || selected<0 || site!=selected) throw new Exception("View site");
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
+        ProofAction CheckBuilderBook(int step)
+        {
+            if(step<=5) return CheckToolbar(step);
+            switch(step)
+            {
+                case 6:
+                    TapPlan(1);
+                    Shot("Cottage");
+                    break;
+                case 7:
+                    PressPower("Power");
+                    if(!PowerBook || expandedPlan!=-1 || buildOffset!=0) throw new Exception("Power tab");
+                    Shot("Power");
+                    break;
+                case 8:
+                    if(BuildCard(2,listArea.width).center.y>=listArea.height)
+                        BuildInput(listArea,new ListGesture {type=GestureType.ScrollWheel,mousePosition=listArea.center,delta=Vector2.up*5});
+                    TapPlan(2);
+                    Shot("Battery");
+                    break;
+                case 9:
+                    PressPower("Manage grid");
+                    if(panel!=Panel.Power || page!=2) throw new Exception("Manage grid");
+                    Back();
+                    if(!PowerBook || expandedPlan!=2) throw new Exception("Return from grid");
+                    Back();
+                    PressPower("Research");
+                    Back();
+                    if(panel!=Panel.Construct || !PowerBook || expandedPlan!=-1) throw new Exception("Return from research");
+                    RefreshScreen();
+                    BuildInput(listArea,new ListGesture {type=GestureType.ScrollWheel,mousePosition=listArea.center,delta=Vector2.up*100});
+                    TapPlan(BuildCount-1);
+                    if(BuildCard(expandedPlan,listArea.width).yMax>listArea.height) throw new Exception("Workshop action clipped");
+                    Shot("Engineering");
+                    break;
+                case 10: case 11: case 12: case 13: case 14:
+                    string category=BuildFamilies[step-9].name;
+                    PressPower(category);
+                    if(buildGroup!=step-9 || expandedPlan!=-1 || buildOffset!=0) throw new Exception(category);
+                    Shot(category);
+                    break;
+                case 15:
+                    PressPower("Homes");
+                    TapPlan(1);
+                    TapPlan(1,true);
+                    if(tool!=Tool.Place || blueprint!=Kind.FamilyCottage) throw new Exception("Cottage preview");
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         void BrowseBuildMenu()
         {
             if(world.BuildChoice(Kind.Fishery)==world.BuildPortrait(Kind.Fishery) ||
@@ -85,13 +229,13 @@ namespace Hills
                     if(Array.IndexOf(family.items,project)>=0) hits++;
                 if(hits!=1) throw new Exception("Build category for "+project);
             }
-            var area=new Rect(0,0,narrow?320:602,BuildHeight);
+            var area=new Rect(0,0,listArea.width,BuildHeight);
             var first=BuildCard(0,area.width);
             for(int i=1;i<Projects.Length;i++)
                 if(BuildCard(i,area.width).size!=first.size) throw new Exception("Unequal Build cards");
             void Send(GestureType type,Vector2 point,float wheel=0) =>
                 BuildInput(area,new ListGesture {type=type,mousePosition=point,delta=new Vector2(0,wheel)});
-            var start=first.center+Vector2.up*220;
+            var start=first.center+Vector2.up*180;
             Send(GestureType.MouseDown,start);
             Send(GestureType.MouseDrag,start-Vector2.up*130);
             Send(GestureType.MouseUp,start-Vector2.up*130);
@@ -105,18 +249,20 @@ namespace Hills
             Send(GestureType.MouseDrag,start-Vector2.up*40);
             Send(GestureType.MouseUp,start);
             if(panel!=Panel.Construct || buildOffset!=0) throw new Exception("Drag back selected a project");
-            Send(GestureType.ScrollWheel,first.center,100);
-            var last=BuildCard(Projects.Length-1,area.width);
-            if(BuildCard(BuildCount-1,area.width).yMax!=area.yMax || last.yMin<0) throw new Exception("Warehouse outside Build menu");
-            Send(GestureType.MouseDown,last.center);
-            Send(GestureType.MouseUp,last.center);
+            Send(GestureType.ScrollWheel,first.center,200);
+            if(BuildCard(BuildCount-1,area.width).yMax!=area.yMax || expandedPlan!=-1)
+                throw new Exception("Last plan outside book or drag expanded a plan");
+            int warehouse=Array.IndexOf(Projects,(Kind?)Kind.Warehouse);
+            ChoosePlan(warehouse);
             if(panel!=Panel.Knowledge || inspected!=Study.Sawing || tool==Tool.Place)
                 throw new Exception("Locked warehouse must explain its prerequisite");
             Back();
-            if(panel!=Panel.Construct || buildGroup!=AllProjects || buildOffset!=BuildLimit)
+            if(panel!=Panel.Construct || buildGroup!=AllProjects || expandedPlan!=warehouse || buildOffset!=PlanOffset(warehouse))
                 throw new Exception("Return from locked Warehouse");
             Back();
-            if(buildGroup!=BuildHome || buildOffset!=0) throw new Exception("Reopen Build");
+            if(expandedPlan!=-1) throw new Exception("Collapse warehouse");
+            PressPower("Homes");
+            if(buildGroup!=0 || buildOffset!=0) throw new Exception("Reopen Build");
         }
 
         void VerifyMix()
@@ -349,7 +495,7 @@ namespace Hills
         {
             void Help()
             {
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 GuestAction("Food options");
             }
             switch(step)
@@ -358,7 +504,7 @@ namespace Hills
                     difficulty=Difficulty.Hard;
                     chosenValley=Valley.Crown;
                     BeginVillageProof();
-                    ExecuteMap(MapCommand.Overview,0);
+                    OpenFoodReport();
                     if(town.Tutorial!=Lesson.Off || town.CoveredAtNextSupper()!=0) throw new Exception("Hard start");
                     Shot("Short");
                     break;
@@ -396,7 +542,7 @@ namespace Hills
                     StartValley(saved);
                     Advance((Town.SupperTick-town.DayTick)/20f+1);
                     if(town.LastSupper!=1 || town.Fish!=0) throw new Exception("Supper result "+town.LastSupper);
-                    ExecuteMap(MapCommand.Overview,0);
+                    OpenFoodReport();
                     Shot("Served");
                     break;
                 case 6:
@@ -582,7 +728,7 @@ namespace Hills
                 Map();
                 Advance(39);
                 if(town.LastSupper!=4) throw new Exception("Bread delivery "+town.LastSupper);
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
             }
             switch(step)
             {
@@ -674,7 +820,7 @@ namespace Hills
                 difficulty=Difficulty.Easy;
                 chosenValley=Valley.Meadow;
                 BeginVillageProof();
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 RefreshScreen();
                 Press("Bread report");
                 Shot("ChainEntry");
@@ -823,7 +969,7 @@ namespace Hills
                 town.Sites[1].Stores[(int)Good.Log]=1;
                 town.SetHaulers(0);
                 Advance(4);
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 RefreshScreen();
                 Press("Projects");
                 Press("Supplies");
@@ -988,7 +1134,7 @@ namespace Hills
                 if(town.Sites.Count!=3) throw new Exception("Cottage placement");
                 town.Suspend(2);
                 Deselect();
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 RefreshScreen();
                 Press("Projects");
                 if(panel!=Panel.Projects || projectPlan.HasValue || town.Projects().Active!=1)
@@ -1027,7 +1173,7 @@ namespace Hills
                 difficulty=Difficulty.Easy;
                 chosenValley=Valley.Meadow;
                 BeginVillageProof(true);
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 RefreshScreen();
                 if(hitLayer.Q<ScreenAction>("Yesterday · Food unchanged  ›")!=null)
                     throw new Exception("Invented yesterday");
@@ -1049,7 +1195,7 @@ namespace Hills
                 if(town.History.Count!=7 || town.Day!=10) throw new Exception("Restore week");
                 if(town.Flow(1).Net>=0 || town.Flow(1).Closing<=0 || town.Flow(7).Net<=0)
                     throw new Exception($"Expected stocked decline and earlier surplus: {town.Flow(1).Net}, {town.Flow(7).Net}");
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 RefreshScreen();
                 int week=0;
                 for(int age=1;age<=7;age++) week+=town.Flow(age).Net;
@@ -1104,7 +1250,7 @@ namespace Hills
                 var food=town.Flow(0);
                 if(town.Day!=2 || town.Tutorial!=Lesson.Off || town.FullSuppers()<2 || food.Opening!=0 || food.Net<=0 || food.Made!=food.Net)
                     throw new Exception($"First harvest from empty stores: {food.Opening} to {food.Closing}, made {food.Made}");
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 RefreshScreen();
                 Shot("FoodRecovery");
             }
@@ -1130,7 +1276,7 @@ namespace Hills
             }
             if(step==2)
             {
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 if(panel!=Panel.Overview || town.CoveredAtNextSupper()!=8 || !town.PackedSupper)
                     throw new Exception("Packed supper overview");
                 Shot("PackedOverview");
@@ -1148,9 +1294,11 @@ namespace Hills
             if(step==4)
             {
                 Back();
+                if(panel!=Panel.Ledger) throw new Exception("Close food report");
+                Back();
                 if(panel!=Panel.Map || Personal || !Save()) throw new Exception("Close overview");
                 StartValley(saved);
-                ExecuteMap(MapCommand.Overview,0);
+                OpenFoodReport();
                 if(town.CoveredAtNextSupper()!=6 || town.LastSupper!=8) throw new Exception("Restore supper");
                 town.SetStock(Good.Bread,3);
                 Shot("ReadyOverview");
@@ -2352,6 +2500,7 @@ namespace Hills
                 "craftwork" => (0,11),
                 "ambition" => (0,8),
                 "rivercraft" => (0,7),
+                "river" => (0,11),
                 "splines" => (0,6),
                 "crossing" => (0,10),
                 "firsttrip" => (0,8),
@@ -2384,6 +2533,8 @@ namespace Hills
                 "work-menu" => (0,8),
                 "lanternday" => (0,24),
                 "drawers" => (0,27),
+                "ledger" => (0,12),
+                "builder-book" => (0,16),
                 "planning" => (0,22),
                 "knowledge" => (0,14),
                 "research-rewards" => (0,7),
@@ -2449,6 +2600,8 @@ namespace Hills
                 "scenarios" => (0,44),
                 "crowd" => (0,145),
                 "cast-crowd" => (0,266),
+                "light-cost" => (0,6),
+                "nordic" => (0,40),
                 "daylight" => (0,10),
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),
                 "copper" => (0,19),
@@ -2589,6 +2742,8 @@ namespace Hills
                     "work-menu" => CheckWorkMenu(frame),
                     "lanternday" => CheckLanternDay(frame),
                     "drawers" => CheckDrawers(frame),
+                    "ledger" => CheckLedger(frame),
+                    "builder-book" => CheckBuilderBook(frame),
                     "planning" => CheckPlanning(frame),
                     "knowledge" => CheckKnowledge(frame),
                     "research-rewards" => CheckResearchRewards(frame),
@@ -2657,6 +2812,7 @@ namespace Hills
                     "craftwork" => CheckCraftWork(frame),
                     "ambition" => CheckAmbition(frame),
                     "rivercraft" => CheckRiverCraft(frame),
+                    "river" => CheckRiver(frame),
                     "splines" => CheckSplines(frame),
                     "crossing" => CheckCrossing(frame),
                     "firsttrip" => CheckFirstTrip(frame),
@@ -2692,6 +2848,8 @@ namespace Hills
                     "scenarios" => CheckScenarios(frame),
                     "crowd" => CheckCrowd(frame),
                     "cast-crowd" => CheckCastCrowd(frame),
+                    "light-cost" => CheckLightCost(frame),
+                    "nordic" => CheckNordic(frame),
                     "daylight" => CheckDaylight(frame),
                     "interiors" => CheckInterior(frame),
                     _ => RunProofFrame(frame)

@@ -6,51 +6,6 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        // Four samples per row keep the texture under 4096 pixels wide.
-        // Store each bank as a fixed-point coordinate so bilinear filtering works
-        // on mobile without floating-point texture support.
-        const int BankSteps=4, BankSamples=Town.Width*BankSteps+1;
-
-        Texture2D RiverBanks()
-        {
-            var pixels=new Color32[BankSamples];
-            Vector3 Row(int z)
-            {
-                float centre=town.RiverX(z), radius=town.HalfWidth(z)+.5f;
-                return new Vector3(centre-radius,centre+radius,z);
-            }
-            // Soften the steps made by integer widths, keeping at least a
-            // quarter tile either side of the waterline. Straight spans stay fixed.
-            Vector3 Section(int z)
-            {
-                var row=Row(z);
-                var offset=(Row(z-1)+Row(z+1)-2*row)*.25f;
-                return row+new Vector3(Clamp(offset.x,-.25f,.25f),Clamp(offset.y,-.25f,.25f),0);
-            }
-            // Flat tangents at extrema prevent the bank swinging across a dry tile.
-            float Slope(float a,float b) => a*b>0 ? Sign(a)*Min(Abs(a),Abs(b)) : 0;
-            Vector3 Handle(int z)
-            {
-                var a=Section(z)-Section(z-1);
-                var b=Section(z+1)-Section(z);
-                return new Vector3(Slope(a.x,b.x),Slope(a.y,b.y),1)/3;
-            }
-            for(int i=0;i<Town.Width;i++)
-            {
-                int z=i-Town.Width/2;
-                var a=Section(z);
-                var b=Section(z+1);
-                var curve=new BezierCurve(a,a+Handle(z),b-Handle(z+1),b);
-                for(int j=0;j<=BankSteps;j++)
-                {
-                    var p=CurveUtility.EvaluatePosition(curve,j/(float)BankSteps);
-                    int left=RoundToInt((p.x+512)*64), right=RoundToInt((p.y+512)*64);
-                    pixels[i*BankSteps+j]=new Color32((byte)(left>>8),(byte)left,(byte)(right>>8),(byte)right);
-                }
-            }
-            return CurveTexture(BankSamples,1,pixels);
-        }
-
         // One small distance field per four-bit RoadEdges mask. Each tile owns
         // both boundary samples so filtering cannot borrow an unrelated exit.
         const int PathSteps=16, PathSize=PathSteps+1;
@@ -95,21 +50,6 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
-        void CheckBanks()
-        {
-            var banks=(Texture2D)terrain.GetTexture("_Banks");
-            for(int z=-town.MapRadius;z<=town.MapMaxCoord;z++)
-            {
-                Color32 p=banks.GetPixel((z+Town.Width/2)*BankSteps,0);
-                float left=(p.r*256+p.g)/64f-512, right=(p.b*256+p.a)/64f-512;
-                int x=town.RiverX(z),w=town.HalfWidth(z);
-                float tolerance=town.Bridges.Contains(z) ? 0 : .25f;
-                if(Abs(left-(x-w-.5f))>tolerance || Abs(right-(x+w+.5f))>tolerance ||
-                    town.Inside(x,z)!=town.Bridges.Contains(z))
-                    throw new System.Exception("Bank alignment at "+z);
-            }
-        }
-
         public void CheckSplines()
         {
             CheckBanks();

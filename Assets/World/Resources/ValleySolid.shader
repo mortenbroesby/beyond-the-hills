@@ -22,6 +22,7 @@ Shader "Valley/Solid" {
     float3 offset:TEXCOORD3;
     float3 bed:TEXCOORD4;
     float visible:TEXCOORD5;
+    float2 map:TEXCOORD6;
  };
  Output vert(appdata_full v) {
     Output o;
@@ -30,6 +31,7 @@ Shader "Valley/Solid" {
     o.visible=dot(_BuildPlane,v.vertex);
     if(_BuildPlane.y<0 && v.texcoord1.x>0) o.visible=_BuildPlane.w-v.texcoord1.x;
     float3 world=mul(unity_ObjectToWorld,v.vertex).xyz;
+    o.map=world.xz*float2(1,-1);
     o.offset=mul((float3x3)UNITY_MATRIX_V,world-_Resident.xyz);
     o.bed=mul((float3x3)UNITY_MATRIX_V,world-_FieldSpot.xyz);
     o.normal=UnityObjectToWorldNormal(v.normal);
@@ -50,7 +52,7 @@ Shader "Valley/Solid" {
     float3 n=normalize(i.normal);
     float3 p=i.localPos;
     float2 grain=float2(p.x+p.z,p.y);
-    float sun=dot(n,normalize(float3(-.72,1,-.28)));
+    float sun=dot(n,sunBearing(float3(-.72,1,-.28)));
     float light=.75+.34*sun;
     // Ambient shade under the projecting boards of the gable and eaves.
     float roof=2.65-.68*abs(p.x)-p.y;
@@ -73,6 +75,22 @@ Shader "Valley/Solid" {
     }
     if(_Canopy>.5) c=seasonalLeaves(c,_Canopy,smoothstep(-.05,.72,n.y));
     c=daylight(c);
+    if(_LightBounds.w>.5) {
+        float under=saturate(-n.y)*.58+.49*wall*(1-smoothstep(.01,.37,roof));
+        c=outsideLight(c,i.map,valleyField(i.map),under,.5+.5*sun,p.y);
+        float beam=saturate(sun)*(1-_Daylight.x);
+        if(_Climate.y>.5) {
+            float3 dye=i.dye.rgb;
+            float copper=smoothstep(.12,.32,dye.r-dye.g)*smoothstep(.06,.22,dye.g-dye.b);
+            float stone=1-smoothstep(.03,.11,abs(dye.r-dye.b));
+            float fibre=valleyNoise(grain*float2(74,5));
+            c+=beam*detail*(copper*float3(.15,.077,.022)+
+                (weather-.18)*stone*.31+(fibre-.5)*float3(.073,.047,.03)*(1-stone));
+            if(_Canopy>.5) c+=float3(.19,.21,.03)*saturate(-sun)*saturate(p.y)*detail*(1-_Daylight.x);
+        }
+        c=lerp(c,c*.78+float3(.12,.16,.19)*pow(saturate(n.y),5)*(.6+weather),
+            _Climate.x*_Climate.z*saturate(n.y));
+    }
     if(_Inn>.5) {
         float3 doorLight=p-float3(.47,.68,-.58);
         c+=float3(.27,.115,.028)*_Lamps*saturate(1-dot(doorLight,doorLight)*.82);
@@ -81,6 +99,7 @@ Shader "Valley/Solid" {
         float reflection=smoothstep(.15,.83,frac(p.y*3.4+.21*grain.x));
         float3 pane=lerp(float3(.17,.24,.25),float3(.56,.64,.59),reflection);
         // An unwired building keeps the ambient dusk curve. Grid glass follows its own circuit.
+        pane+=_Climate.y*(1-_Daylight.x)*float3(.07,.12,.17)*reflection;
         float lightLevel=_GridLight==0 ? .24+.76*_Lamps : saturate(_GridLight);
         c=lerp(daylight(pane),float3(1,.77,.37),lightLevel);
         if(_Inn>.5) {
@@ -128,7 +147,7 @@ Shader "Valley/Solid" {
     if(_BuildPlane.y<0 && v.texcoord1.x>0) visible=_BuildPlane.w-v.texcoord1.x;
     float3 world=mul(unity_ObjectToWorld,v.vertex).xyz;
     float ground=unity_ObjectToWorld._m13-_PivotHeight;
-    world.xz+=float2(.72,.28)*(world.y-ground)*_Sun.y*1.65;
+    world.xz+=lerp(float2(.72,.28),_SkyArc.xy,_Passes.y)*(world.y-ground)*_Sun.y*1.65;
     world.y=ground+.014;
     return UnityWorldToClipPos(world);
  }

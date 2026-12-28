@@ -10,7 +10,7 @@
 ## Future work outside this implementation
 - [ ] 6. Deferred by owner. Reconsider visual catalog editing only if headless balancing cannot answer an authoring need.
 - [ ] 7. Separate decisions from task execution and compare Unity Behavior.
-- [ ] 8. Profile larger villages and assess Jobs, Burst and ECS.
+- [ ] 8. Follow up the [visibility measurements](../../engineering.md#performance-comparison) with direct row access in the live crossing. Include restart evidence for architecture task 7. Record separate decisions for Jobs, Burst and Entities after checking matched Mac and Web frames, replay and visual equivalence.
 
 ## Results
 

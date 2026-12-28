@@ -23,8 +23,24 @@ namespace Hills
         // Leave room for both boots, including when passing along a wall.
         public float ClearX => .5f*Width/Town.Subdivisions+.2f;
         public float ClearZ => .5f*Height/Town.Subdivisions+.2f;
-        public bool CrowdsWall(float x,float z) =>
-            Math.Abs(x-CentreX)<ClearX && Math.Abs(z-CentreZ)<ClearZ;
+        public bool CrowdsWall(float x,float z) => new WallClearance(this).CrowdsWall(x,z);
+
+        // A spacing pass tests the same wall against many moving feet.
+        internal readonly struct WallClearance
+        {
+            internal readonly float CentreX,CentreZ,ClearX,ClearZ;
+
+            internal WallClearance(GridFootprint body)
+            {
+                CentreX=body.CentreX;
+                CentreZ=body.CentreZ;
+                ClearX=body.ClearX;
+                ClearZ=body.ClearZ;
+            }
+
+            internal bool CrowdsWall(float x,float z) =>
+                Math.Abs(x-CentreX)<ClearX && Math.Abs(z-CentreZ)<ClearZ;
+        }
 
         public bool Contains(int gx, int gz) => GX <= gx && gx <= MaxGX && GZ <= gz && gz <= MaxGZ;
         public bool Overlaps(GridFootprint other) =>
@@ -76,8 +92,8 @@ namespace Hills
 
         public static bool InParcel(int x, int z, int centreX, int centreZ) => Yard(centreX, centreZ).Overlaps(StepArea(x, z));
         // Banks stay free of permanent occupation, but walkers can reach the bridge.
-        bool RiverStrip(int x,int z) => SeaDistance(x,z)<=1 || Math.Abs(x-RiverX(z))<=HalfWidth(z)+1;
-        public bool Bank(int x, int z) => RiverStrip(x,z) && (!Bridges.Contains(z) || SeaDistance(x,z)<=1);
+        bool RiverStrip(int x,int z) => SeaDistance(x,z)<=1 || RiverDistance(x,z)<=1;
+        public bool Bank(int x, int z) => RiverStrip(x,z) && (!Bridges.Contains(z) || Math.Abs(x-RiverX(z))>DeckReach(z) || SeaDistance(x,z)<=1);
 
         bool PlotIn(GridFootprint area,Site except=null,bool allowClearing=false,bool ignoreGroves=false)
         {

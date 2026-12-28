@@ -12,7 +12,7 @@
 
 **Hybrid Fjord · 26 December 2026.** The owner selected midnight blue panels, ivory text and fine brass edges. Give the primary action a warm fill. Keep the sky clock visible on [the trail](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/TrailInn.png) and in the village [after dark](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/SkyMoon.png). Let the speaker lead with a larger portrait [at the inn](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/ReturnToEdda.png). Keep both voices visible [when Runa answers](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/VillageTale.png). Compare the same controls in [Settings](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/TitleSettings.png) and [Build](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Build.png). [Review progress](openspec/changes/adopt-hybrid-fjord-ui/tasks.md).
 
-Use [FjordCast](Assets/Resources/FjordCast.png) for the HUD, map, People and inspections. Match the fitted mesh and wool dye in these views. [Regenerate the sheet](art/village-cast/README.md#portrait-sheet) after model changes.
+Use [FjordCast](Assets/Resources/FjordCast.png) for the HUD, map and inspections. Match the fitted mesh and wool dye in these views. [Regenerate the sheet](art/village-cast/README.md#portrait-sheet) after model changes.
 
 Use [painted portraits](art/village-cast/README.md#story-portraits) in conversation, signed letters and story quests. Match the original Lantern Inn’s warm dusk light, drawn outlines and knitted textures. Keep the model’s defining hair, headwear and facial features. Residents sharing a model share its painting, including across coat colours. Keep the village hall seal for unsigned notices.
 
@@ -53,6 +53,8 @@ That is the order of attention. **See the work first, recognise the people next,
 **Building placement · Unity trial.** Compare the House of Learning [entrance](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Rotation/Plan0.png) and [opposite elevation](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Rotation/Plan2.png) from the same camera. The arrow marks the entrance. Use the [cottage rear](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Rotation/RearCottage.png) to check that the quieter wall still looks inhabited.
 
 **River Meadow and adventure maps.** Frame both charts with the Journal’s dark binding, brass trim and folded map icon. Match the numbers on the local chart to the parchment key. Put trip details on the adventure page and distinguish the dungeon door from scout destinations. Its route leads to the arch before entry. Preserve the isometric terrain, gold frontier, compass and fog.
+
+**Builder’s book · 28 December 2026.** The owner selected the illustrated side index with a single expanded plan. Use the Journal’s stitched binding, a cream tab joined to the parchment page, botanical ink ornaments and a red bookmark. Keep the 3D models, purpose and costs together. Give the expanded plan a honey action. Keep grid management separate below the Power list and anchor Road, All projects and Research in the binding. The transparent BuilderTrim sheet contains the bookmark, pinecone and two sprigs in reading order.
 
 **Book of Knowledge.** The [current Book](Assets/Play/Knowledge.cs) replaces the branching study map below. Use painted study icons throughout the scrollable index and parchment details. Keep 3D building previews in Build. Keep the point balance, staffing and the selected plan’s benefit, price and unmet conditions legible together. Show each working scholar around the shared desk in the [school interior](Assets/World/InteriorWork.cs).
 
@@ -115,6 +117,8 @@ The following place and clothing notes describe the starting point for review.
 
 ## People
 
+The Village Ledger and Register use journal paper, ink dividers and a brass-edged blue binding. Use the [painted village and goods](Assets/Resources/LedgerArt.png) for the Ledger and the matching story portraits for Register rows and profiles. Keep the brown scroll thumb visible on the right whenever the roster overflows.
+
 Compare [the carried equipment](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Flint/Equipment.png) at one scale, reading across each row. The flint pick and quarry pick come first, followed by the axe and hammer, hoe and sickle, then the fishing rod and spear. Follow the [proportion rule](AGENTS.md#tool-and-weapon-proportions) and check [the pick in motion](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Flint/Swing.mp4).
 
 The owner wants [natural adult proportions](art/references/3d/resident-and-screens.png). Judge the whole silhouette before the face. Compare the [eight residents at the same scale](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageCast.jpg) with the door and the load they carry. Keep the skull near one seventh of standing height, with a visible neck, tapered waist, relaxed sleeves and long working strides.
@@ -143,6 +147,8 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 4. Use original reusable components. Save source sheets or meshes, scale, facing, pivots, import settings and placement inputs. Automate repeatable extraction and alignment. Regenerate and place one variant without asking the owner to mask or reposition it. Review it in the game. Never use a flattened concept as terrain or a menu with invisible click targets.
 
 ## Outdoor light
+
+**[Nordic lighting trial](README.md#lighting-trial).** Compare the same clearing at dawn, noon, sunset and night. Let the moving shadows and warm doorways show the time. Preserve the dark edge beyond explored land, the outline of each resident and the contrast of the HUD. Inspect both powered and unpowered homes. Leave Original selected for new players pending the owner's visual and performance review.
 
 Compare the [same clearing across the year](README.md#seasons-and-winter-stores). Keep firs evergreen under the snow and let birches turn gold. Apply snow to meadow and crowns while keeping paths and running water readable. [Rain](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seasons/Rain.png) and [snow](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seasons/SeasonSnow.png) stay outdoors. Preserve the seasonal palette with reduced motion.
 

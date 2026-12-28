@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Bonfire, Road, Decorate, Bridge, Field, Poles, Wind, Machinery }
-        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Lighting, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -57,6 +57,7 @@ namespace Hills
             LoadArt();
             music=PlayerPrefs.GetInt(MusicKey,1)!=0;
             nature=PlayerPrefs.GetInt(NatureKey,1)!=0;
+            lightOptions=(ValleyLight)PlayerPrefs.GetInt(LightingKey,0) & ValleyLight.All;
             reduced=PlayerPrefs.GetInt(MotionKey,0)!=0;
             showTrailTime=PlayerPrefs.GetInt(TrailTimeKey,0)!=0;
             reverse=PlayerPrefs.GetInt(ReverseKey,0)!=0;
@@ -80,6 +81,7 @@ namespace Hills
             // Restoring hands the loaded object to the live simulation. Keep an independent checkpoint.
             if(restore!=null) saved=temporary ? ValleySave.Parse(JsonUtility.ToJson(restore),true) : ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
+            world.Lighting=lightOptions;
             world.Init(town);
             DetailLandscape();
             world.BeginAtmosphere();
@@ -195,12 +197,19 @@ namespace Hills
             draggingList=draggingThumb=false;
             if(p==Panel.Mayor) ReadMayorPriority();
             if(p==Panel.FreeTime) scheduleOrigin=panel is Panel.People or Panel.Mayor ? panel : Panel.Map;
-            if(p==Panel.People && panel!=Panel.FreeTime) peopleOffset=0;
+            if(p==Panel.Ledger) ReadLedger();
+            if(p is Panel.Map or Panel.Construct) ledgerReport=Panel.Map;
+            if(panel==Panel.Ledger) ledgerReport=p;
+            if(p is Panel.Ledger or Panel.People)
+            {
+                profile=ledgerSite=-1;
+                if(panel!=Panel.FreeTime) { peopleOffset=0; rosterFilter=0; }
+            }
             if(p==Panel.Growth) growthSpace=town.GrowthSpace();
             if(p==Panel.Restorations) restorationAdvice=town.RestorationAdvice();
             if(p==Panel.Journey) difficulty=Difficulty.Normal;
             if(p==Panel.Setup) shortFirstYear=false;
-            if(p==Panel.Construct) { unlockProject=null; buildOffset=0; buildGroup=BuildHome; }
+            if(p==Panel.Construct && panel!=Panel.Power && !(panel==Panel.Knowledge && researchFromBuild)) BrowsePlans(0);
             if(p==Panel.Goods) goodsGroup=0;
             if(p==Panel.Pack) ResetPack();
             if(p==Panel.Chest) ResetChest();
@@ -227,6 +236,15 @@ namespace Hills
         void Back()
         {
             if(panel==Panel.FreeTime && scheduleOrigin!=Panel.Map) { Open(scheduleOrigin); return; }
+            if(panel is Panel.Ledger or Panel.People)
+            {
+                if(profile>=0) profile=-1;
+                else if(ledgerSite>=0) ledgerSite=-1;
+                else Map();
+                return;
+            }
+            if(panel==ledgerReport && panel is Panel.Families or Panel.Overview or Panel.Power or Panel.Projects)
+            { Open(Panel.Ledger); return; }
             if(panel==Panel.Planner) return;
             if(GroupedPanel) { CloseDialog(); return; }
             if(skyMenu) { skyMenu=false; return; }
@@ -237,17 +255,8 @@ namespace Hills
             if(panel==Panel.Map && MeadowControls && ActionMenu) { BackFromActions(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
-            if(panel==Panel.Construct && unlockProject.HasValue) { unlockProject=null; return; }
-            if(panel==Panel.Construct && buildGroup!=BuildHome) { buildGroup=BuildHome; buildOffset=0; return; }
-            if(panel==Panel.Knowledge && researchFromBuild)
-            {
-                int group=buildGroup;
-                float offset=buildOffset;
-                Open(Panel.Construct);
-                buildGroup=group;
-                buildOffset=offset;
-                return;
-            }
+            if(panel==Panel.Construct && expandedPlan>=0) { ExpandPlan(-1); return; }
+            if(panel==Panel.Knowledge && researchFromBuild) { Open(Panel.Construct); return; }
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Food) { Open(foodOrigin); return; }
@@ -472,6 +481,15 @@ namespace Hills
             world.Preview(cell.x,cell.y,blueprint,town.CanPlace(blueprint,cell.x,cell.y,planFacing,out _,allowClearing:true),planFacing);
         }
 
+        float CrossingSize(int row)
+        {
+            // Include both ramps and a margin at any of the four map bearings.
+            var camera=world.View.transform;
+            float radius=town.DeckReach(row)+1;
+            return Max((radius*Abs(camera.right.x)+Abs(camera.right.z))/Aspect,
+                       radius*Abs(camera.up.x)+Abs(camera.up.z)+1);
+        }
+
         void BridgeMode(int lead=-1,bool homes=false)
         {
             Map(); Deselect();
@@ -483,7 +501,7 @@ namespace Hills
             target=new Vector2Int(town.RiverX(row),row);
             world.Focus(target.Value.x,row);
             world.PreviewBridge(row,town.BridgeIssue(row)==null);
-            zoom=world.Size=narrow ? 5 : 3.8f;
+            zoom=world.Size=Max(narrow ? 5 : 3.8f,CrossingSize(row));
         }
 
         void RoadMode()
@@ -1105,7 +1123,7 @@ namespace Hills
             if(tool is Tool.Poles or Tool.Wind) { PickPole(point,cell); return; }
             if(tool==Tool.Bridge)
             {
-                if(Abs(cell.x-town.RiverX(cell.y))>town.HalfWidth(cell.y)+2 || !town.Known(cell.x,cell.y))
+                if(Abs(cell.x-town.RiverX(cell.y))>town.DeckReach(cell.y) || !town.Known(cell.x,cell.y))
                 {
                     target=null;
                     world.HidePreview();
@@ -1113,6 +1131,12 @@ namespace Hills
                     return;
                 }
                 target=new Vector2Int(town.RiverX(cell.y),cell.y);
+                float fit=CrossingSize(cell.y);
+                if(fit>world.Size)
+                {
+                    zoom=world.Size=fit;
+                    world.Focus(target.Value.x,cell.y);
+                }
                 return;
             }
             if(!Personal && tool==Tool.Inspect && !town.Known(cell.x,cell.y) && InspectBuilding(point)) return;

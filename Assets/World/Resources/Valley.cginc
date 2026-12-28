@@ -67,3 +67,33 @@ void openView(float2 pixel,float3 resident,float3 bed,float hall) {
         clip(smoothstep(.57,.91,radius)-pattern);
     }
 }
+
+// Outdoor materials receive these uniforms per world. Preview and interior materials stay neutral.
+float4 _Passes, _Climate, _SkyArc, _LightBounds;
+sampler2D _LightField;
+float3 sunBearing(float3 original) {
+    return normalize(lerp(original,float3(-_SkyArc.x,1,-_SkyArc.y),_Passes.y));
+}
+float4 valleyField(float2 p) {
+    float2 d=abs(p-_LightBounds.xy)*_LightBounds.z;
+    float2 uv=(p-_LightBounds.xy)*_LightBounds.z+.5;
+    return tex2D(_LightField,uv)*(1-smoothstep(.42,.495,max(d.x,d.y)));
+}
+float3 outsideLight(float3 c,float2 p,float4 field,float contact,float face,float height) {
+    float dark=_Daylight.x, clear=(1-dark)*(1-.83*_Daylight.w);
+    float gold=saturate(_Daylight.y+.98*_Daylight.z);
+    // Cool occluded corners retain a trace of meadow bounce.
+    float occlusion=_Passes.x*saturate(contact+field.r*.58*saturate(1-height*1.35));
+    c*=1-occlusion*float3(.46,.39,.29);
+    c+=_Passes.x*float3(.047,.036,.014)*(1-saturate(face))*clear;
+    if(_Passes.y>.5) {
+        float cloud=smoothstep(.34,.79,valleyNoise(p*.088+_SkyArc.z*float2(.021,-.012)));
+        float warmth=saturate(face)*(1-cloud)*clear;
+        c*=lerp(float3(.79,.88,1.01),float3(1.08,1.05,.99),warmth);
+        c+=warmth*(float3(.046,.029,.008)+gold*float3(.12,.06,.021));
+        c+=float3(.049,.041,.013)*dark*saturate(face);
+    }
+    float lantern=_Passes.w*field.g*saturate(dark*1.4+.4*_Daylight.z)*(1-.94*smoothstep(.35,1.76,height));
+    c+=float3(.53,.26,.061)*lantern*(.64+.62*c);
+    return saturate(c);
+}

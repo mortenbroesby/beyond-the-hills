@@ -28,20 +28,29 @@ namespace Hills
             }
 
             // Walking forbids cutting corners, so cardinal steps suffice for connectivity.
-            // Search from both doors so an enclosure on either side ends the check early.
-            // The two queues share the path scratch array. Each cell enters at most once.
-            public bool Connected(Town town,int start,int end,GridFootprint proposed,bool replaceStop)
+            // The anchor queue grows from the front. Each new door searches from the back.
+            // A failed search ends this placement. Only connected doors join the anchor.
+            int head,tail;
+            public bool BeginAccess(Town town,int anchor,GridFootprint proposed,bool replaceStop)
             {
                 Begin(town,proposed,replaceStop);
-                if(stamp[start]==search || stamp[end]==search ||
-                    !town.Inside(CellX(start),CellZ(start)) || !town.Inside(CellX(end),CellZ(end))) return false;
-                if(start==end) return true;
-                stamp[start]=stamp[end]=search;
-                distances[start]=1;
-                distances[end]=2;
-                previous[0]=start;
-                previous[Cells-1]=end;
-                int left=0,right=Cells-1,leftTail=1,rightTail=Cells-2;
+                if(stamp[anchor]==search || !town.Inside(CellX(anchor),CellZ(anchor))) return false;
+                stamp[anchor]=search;
+                distances[anchor]=1;
+                previous[0]=anchor;
+                head=0;
+                tail=1;
+                return true;
+            }
+
+            public bool ConnectDoor(Town town,int start)
+            {
+                if(stamp[start]==search) return distances[start]==1;
+                if(!town.Inside(CellX(start),CellZ(start))) return false;
+                stamp[start]=search;
+                distances[start]=2;
+                previous[Cells-1]=start;
+                int right=Cells-1,rightTail=Cells-2;
                 bool Expand(int cell)
                 {
                     int x=CellX(cell),z=CellZ(cell),side=distances[cell];
@@ -52,13 +61,26 @@ namespace Hills
                         if(stamp[next]==search) return distances[next]==3-side;
                         stamp[next]=search;
                         distances[next]=side;
-                        previous[side==1 ? leftTail++ : rightTail--]=next;
+                        previous[side==1 ? tail++ : rightTail--]=next;
                         return false;
                     }
                     return Visit(x-1,z) || Visit(x+1,z) || Visit(x,z-1) || Visit(x,z+1);
                 }
-                while(left<leftTail && right>rightTail)
-                    if(Expand(previous[left++]) || Expand(previous[right--])) return true;
+                while(head<tail && right>rightTail)
+                {
+                    // A meeting can interrupt expansion halfway through a cell.
+                    // Leave that cell queued so no neighbour is skipped on the next door.
+                    if(!Expand(previous[head]))
+                    {
+                        head++;
+                        if(!Expand(previous[right])) { right--; continue; }
+                    }
+                    for(int i=rightTail+1;i<Cells;i++) distances[previous[i]]=1;
+                    int pending=right-rightTail;
+                    Array.Copy(previous,rightTail+1,previous,tail,pending);
+                    tail+=pending;
+                    return true;
+                }
                 return false;
             }
 
@@ -68,9 +90,13 @@ namespace Hills
                 Begin(town,proposed);
                 var land=town.Land;
                 int deck=bridgeRow is int rowZ ? Cell(land.RiverX(rowZ),rowZ) : -1;
-                bool Blocked(int i) => stamp[i]==search ? distances[i]<0 : i!=deck && !town.Inside(CellX(i),CellZ(i));
+                int radius=bridgeRow.HasValue ? land.HalfWidth(bridgeRow.Value) : 0;
+                bool Blocked(int i) => stamp[i]==search ? distances[i]<0 :
+                    (i<deck-radius || i>deck+radius) && !town.Inside(CellX(i),CellZ(i));
                 if(Blocked(start) || Blocked(end) || (deck<0 && town.Bridges.Count==0 &&
                     (CellX(start)-land.RiverX(CellZ(start)))*(CellX(end)-land.RiverX(CellZ(end)))<0)) return -1;
+                if(town.OpenMeadow && land.Upper(CellX(start),CellZ(start))!=land.Upper(CellX(end),CellZ(end)) &&
+                    !town.Linked(true,bridgeRow)) return -1;
                 stamp[start]=search;
                 distances[start] = 0;
                 // Keep the original lower bounds for deterministic route ties. On opposite banks
