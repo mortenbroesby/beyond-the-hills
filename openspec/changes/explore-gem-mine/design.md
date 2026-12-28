@@ -49,3 +49,5 @@ Import the pinned CC0 Boulder 01 binary once in the Editor. Preserve the full me
 ## Connected gallery decision
 
 Restore c0eb2408 gallery paving, rock edges and waystones on the seeded floor mask. Use the actual deposit and route coordinates. Set the arch against the arrival wall and remove the cart, rails, blocking boxes, imported or mapped stone trials and proof-only profiles. Keep the recessed ladder and small covered opening. Replace track lighting with junction lights. Use the connected tunnels as the reference for familiar, bright navigation. Core Keeper’s dark edges and Tunic’s lit turns informed the review. Do not copy external assets. This supersedes all previous art trials.
+
+Use the active floor’s mined bitmask for movement and checkpoint validation. Keep unmined seams and the shaft blocked. Check the original mask length before indexing it.

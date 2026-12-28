@@ -109,3 +109,9 @@ Runa SHALL have a direct return home at every depth without upward ladders.
 - **WHEN** Runa finds the open shaft
 - **THEN** the timber ladder has distinct shaped rails, joined rungs and fastenings descending into shadow
 - **AND** choosing Return home shows Runa at home on the first outdoor frame
+
+#### Scenario: Walk over an extracted deposit
+
+- **WHEN** Runa mines a gem or metal deposit and walks through its former position
+- **THEN** the empty tile permits movement, including after saving and restoring on it
+- **AND** other unmined deposits still block movement
