@@ -16,3 +16,7 @@
 - Khronos glTF Validator reported zero errors and warnings on each model. Inspected browser renders of both meshes in bind pose and sampled motion, including palm, back, edge, relaxed fingers, bent running fingers and greeting. Checked the viewer with a 390 × 844 touch viewport.
 - Sampled poses do not prove clearance at every frame. Owner review of the hand shape and wardrobe in motion is pending. No runtime or physical device test.
 - Rechecked the retargeted gaits on both meshes with 32 samples per cycle. Walk shifts across the centre line with heel and toe roll. Run alternates stance and flight with the throat more than 5 cm ahead of the waist. Inspected full-speed browser playback and sampled front and profile frames.
+
+### Running symmetry
+
+- [ ] 2.1 Compare the profile arcs and wrist rotations across a full run and inspect both sides.

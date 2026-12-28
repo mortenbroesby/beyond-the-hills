@@ -48,3 +48,8 @@ The character study SHALL preserve the matched front and profile T-pose drawing,
 - **WHEN** Walk and Run repeat in profile and from the front
 - **THEN** Walk transfers weight across planted feet and rolls through toe-off
 - **AND** Run leans forward with bent arms, alternating landings and a brief flight between them
+
+#### Scenario: Balanced running arms
+
+- **WHEN** the artist compares each hand in profile over one Run loop
+- **THEN** the hands swing in opposition with comparable angular travel and neither wrist snaps

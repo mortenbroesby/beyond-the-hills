@@ -25,3 +25,5 @@ Shape the thumb web, knuckle arc and fingertips in the bind pose. Use individual
 Fit ankle paths to the sole geometry. Shift the pelvis over support, counter-rotate the chest and lean into the run while keeping the gaze up. Inspect the result across each cycle.
 
 For Walk and Run transfer the source joint directions at the target limb lengths, preserving source knee motion and timing. Adjust bind axes and boot contact rather than authoring new step paths.
+
+Balance the source upper and lower arm vectors half a cycle apart for Run. Preserve the wrist angle and leave the one-handed greeting alone.
