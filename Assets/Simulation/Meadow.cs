@@ -12,7 +12,7 @@ namespace Hills
         public PlotKind Kind;
         public Crop Crop=Crop.Wheat;
         public float Growth;
-        public bool Ripe, Tended, Cultivated;
+        public bool Ripe, Tended, Cultivated, Communal;
         public WoodOrder Species;
         public bool Wild => !Cultivated && Species==WoodOrder.Fir;
         public int Logs => Wild ? 1 : Species.Yield();

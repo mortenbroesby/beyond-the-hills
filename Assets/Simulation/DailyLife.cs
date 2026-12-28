@@ -590,7 +590,7 @@ namespace Hills
             return true;
         }
 
-        Worker JoinVillage(int face,MealRecord meals=default,bool atSquare=false)
+        Worker JoinVillage(int face,MealRecord meals=default,bool atSquare=false,bool settled=false)
         {
             int index=Adults;
             var guest=new Worker { Name=ResidentName(face), Face=face, Meals=meals, X=atSquare ? SquareX : HomeX, Z=atSquare ? SquareZ : HomeZ };
@@ -599,7 +599,7 @@ namespace Hills
             if(Controlled>=index) Controlled++;
             FillHomes();
             int home=Sites.IndexOf(HomeOf(guest));
-            if(home>=0 && DayTick<SupperTick && ChooseVisit(guest,home)) guest.Status="Moving into my cottage";
+            if(!settled && home>=0 && DayTick<SupperTick && ChooseVisit(guest,home)) guest.Status="Moving into my cottage";
             else if(atSquare) guest.GoHome();
             return guest;
         }
@@ -625,9 +625,10 @@ namespace Hills
                 if(w.TimedOuting && (w.Task is not (Work.Square or Work.Bonfire or Work.Recreation) ||
                     w.Timer>SupperTick-DayTick || SocialDay!=Day && FunDay!=Day) ||
                     w.Task==Work.Recreation && !w.TimedOuting) return false;
-                if(w.Task is Work.WildBerries or Work.Recreation && (!NeighboursOpen || w.Adventurer || w.Cargo!=Good.None ||
+                if(w.Task is Work.WildBerries or Work.KitchenHarvest or Work.Recreation && (!NeighboursOpen || w.Adventurer || w.Cargo!=Good.None ||
                     w.SiteIndex!=-1 || w.Timer<1 || w.Timer>(w.Task==Work.Recreation ? 4*HalfHour : 60) ||
-                    !Known(w.PickupX,w.PickupZ))) return false;
+                    (w.Task==Work.KitchenHarvest ? !Known(Parent(w.PickupX),Parent(w.PickupZ)) :
+                        !Known(w.PickupX,w.PickupZ)))) return false;
                 if(w.Task is Work.Square or Work.Bonfire && ((w.Task==Work.Square ? !SquareOpen : !BonfireOpen) || w.Adventurer || w.Cargo!=Good.None ||
                     w.SiteIndex!=-1 || w.Timer<1 || w.Timer>4*HalfHour || ++guests>2)) return false;
             }
@@ -929,9 +930,13 @@ namespace Hills
                 SquareDawn();
                 FamilyDawn();
                 RenewWildSeeds();
-                foreach (Worker w in Workers)
-                    if (w.Task == Work.Rest || w.Task == Work.Sleeping) w.GoHome();
             }
+            if (DayTick==0 || NeighboursOpen && DayTick<=WakeWindow)
+                for(int i=0;i<Adults;i++)
+                {
+                    var w=Workers[i];
+                    if(w.Task is Work.Rest or Work.Sleeping && DayTick>=ShiftDelay(i)) w.GoHome();
+                }
             if (DayTick == SupperTick)
             {
                 HeatHomes();
@@ -962,6 +967,10 @@ namespace Hills
             }
         }
 
+        // Spread the off-duty roster over the first hour, rotating the order each day.
+        internal const int WakeWindow=DaySeconds*20/24;
+        int ShiftDelay(int i) => NeighboursOpen ? (i+Day)%Adults*WakeWindow/Adults : 0;
+
         // Check after arrivals so someone finishing a late load can go home
         // before another assignment takes them straight out of the hall.
         void EndShift()
@@ -971,7 +980,7 @@ namespace Hills
             for (int i=0; i<Workers.Count; i++)
             {
                 Worker w = Workers[i];
-                if (w.Task != Work.Idle || (i+Day)%Adults < 2) continue;
+                if (w.Task != Work.Idle || (i+Day)%Adults < 2 || DayTick-NightTick<ShiftDelay(i)) continue;
                 Site home = HomeOf(w);
                 w.SiteIndex = home == null ? 0 : Sites.IndexOf(home);
                 w.Revision = -1;

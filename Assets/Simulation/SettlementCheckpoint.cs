@@ -93,6 +93,12 @@ namespace Hills
             return true;
         }
 
+        static bool ValidBankFisher(Town t,Worker w)
+        {
+            if(t.NeighboursOpen && !w.Adventurer) return t.Controlled<0 || t.Workers[t.Controlled]!=w;
+            return t.HelpingVillage ? t.Workers[t.Player]==w : t.Controlled>=0 && t.Workers[t.Controlled]==w;
+        }
+
         static bool ValidWorkers(Town t)
         {
             long faces=0;
@@ -129,11 +135,12 @@ namespace Hills
                 if(!Enum.IsDefined(typeof(Work),w.Task) || w.FishingSkill<0 || w.FishingSkill>Worker.Trained ||
                     (w.Catch && (w.Task!=Work.Back || w.Cargo!=Good.None)) ||
                     (w.Task==Work.Fishing && (w.Timer<=0 || w.Timer>160 || w.Cargo!=Good.None || !t.FishingSpot(w.PickupX,w.PickupZ) ||
-                        (w.SiteIndex==-1 ? (t.HelpingVillage ? t.Workers[t.Player]!=w : t.Controlled<0 || t.Workers[t.Controlled]!=w) :
+                        (w.SiteIndex==-1 ? !ValidBankFisher(t,w) :
                             w.SiteIndex<=0 || w.SiteIndex>=t.Sites.Count || t.Sites[w.SiteIndex].Kind!=Kind.Fishery))) ||
                     (w.Task==Work.Visit && (w.SiteIndex==0 || w.SiteIndex< -1 || w.Cargo!=Good.None || w.Timer<0 || w.Timer>Town.FullRest)) ||
                     (w.Task==Work.StrollHome && (w.SiteIndex!=-1 || w.Cargo!=Good.None || w.Timer!=0)) ||
-                    w.MissedMeals<0 || ((w.Task==Work.Rest || w.Task==Work.Sleeping) && (w.SiteIndex<0 || t.DayTick<Town.NightTick)) ||
+                    w.MissedMeals<0 || (w.Task is Work.Rest or Work.Sleeping &&
+                        (w.SiteIndex<0 || t.DayTick<Town.NightTick && (!t.NeighboursOpen || t.DayTick>=Town.WakeWindow))) ||
                     (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||
                     w.Practice?.Length!=4 ||
                     (w.Carpenter && (w.Adventurer || w.Practice[(int)Gear.Hammer]!=Worker.Trained)) ||

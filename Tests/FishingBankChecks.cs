@@ -100,6 +100,7 @@ static class FishingBankChecks
         foreach(bool repeat in new[]{false,true})
         {
             var t=Town.NewVillage(9,Difficulty.Normal);
+            Check(t.AssignBuilder(1,0) && t.AssignBuilder(2,1),"isolate automatic casts from village fishing");
             Check(t.TakeControl(t.Player) && (!repeat || t.SetFocus(ResidentFocus.Fish)),"Guide Runa");
             for(int i=0;i<800 && !t.Reeling;i++) t.Tick(.05f);
             Check(t.Reeling && t.ReelTicks==1 && t.HelpingVillage!=repeat,"Join automatic fishing");
