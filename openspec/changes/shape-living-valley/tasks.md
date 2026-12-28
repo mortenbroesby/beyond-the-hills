@@ -47,3 +47,7 @@ Verified with the Release simulation suite including targeted --earth and --hill
 Passed dotnet run --project Tests -c Release with --earth and the full suite. Normal and Easy cover all four cottage orientations, gate access, stale orders, clearing, checkpoint validation and cancellation. The packaged ProofMac shape scenario passed at 1280×720, 390×844 and 844×390. Inspect Slope, Level, Piers, RaisedHome, RaisedSide and RecoveredSlope. Side review caught the offset turf cottage sill. Aligned the piers under both walls and verified bounds, reload and dismantling. Passed desktop hill-pass and both phone sizes for dock and clear-site. Reviewed rest, drag and release with anchored controls. Physical device feel and owner art acceptance remain open.
 
 Review follow-up moved the high point off the cottage anchor and aligned plume and power lead origins with the floor. Rebuilt ProofMac and passed shape at all three sizes plus desktop hill-pass, power-poles and power-view. The checks exercise raised building alignment and the power network separately.
+
+## Dry valley comparison
+- [ ] Verify dry ground, route, approach and buildable summit in the isolated packaged player.
+- [ ] Compare both starts and stepped profiles at matched bearings and check the ordinary player afterward.

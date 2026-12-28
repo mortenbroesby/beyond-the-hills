@@ -85,3 +85,14 @@ An eligible uneven yard SHALL offer earth cutting or a supported floor with expl
 #### Scenario: Protect travel
 - **WHEN** the gate is too low, access is lost, the yard is protected or the player cancels
 - **THEN** no foundation or ground change occurs
+
+### Requirement: River-free landform study
+The packaged study SHALL compare dry building land and progressively narrowing terraces in real player views.
+
+#### Scenario: See the former channel
+- **WHEN** a study view crosses the old river from either start
+- **THEN** continuous usable ground replaces the river and banks without a bridge, and the normal control retains its water
+
+#### Scenario: Judge the new skyline
+- **WHEN** the same camera frames the study hills
+- **THEN** successively smaller levels end in a flat top with a walkable approach, including a view of a building at elevation

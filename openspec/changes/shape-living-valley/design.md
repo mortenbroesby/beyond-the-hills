@@ -28,3 +28,6 @@ A horizontal cell spans one world unit. Each integer level spans half a unit. Th
 
 ## Building on a slope
 Decisions 05, 06, 11, 12, 20 and 27. Preview a permanent cut to the lowest yard level or fit a timber floor on stone footings at the highest level. Allow up to one tile under the structure with at most a half-step at the accessible door. Keep earth under a foundation and reuse ordinary material budgets. Only the player may explicitly opt into this method. Keep the existing centre grade available via Land. Check protection, gate access, rotation and clearing before an order. Restore the chosen method with the site. Leave the owner’s visual review open.
+
+## Dry valley comparison
+Use a proof-only world for decisions 05, 06, 11, 12 and 20. Both starts use the real meadow, village assets, lighting, navigation, terrain mesh and fixed tilt. Remove channels and river barriers in the study, keep landmarks within their original parcels and frame the same views of the control and the trial. Use nested grass benches, exposed risers, level summits and traversable approaches. Compare broad and sharper steps. Reveal extra terrain explicitly for the survey. Keep study data isolated from shared terrain, ordinary games and checkpoints. Owner selection and replacement progression remain open.
