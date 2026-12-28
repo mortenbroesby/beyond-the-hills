@@ -3,6 +3,7 @@ The owner wants the grassy trial hills, land tools and banked homes in normal Ri
 
 ## What Changes
 - Use a single River Meadow for both openings and remove the separate Hillside scenario from the player menu.
+- Retire the other three authored maps and their dedicated tests. Preserve unrelated scenarios.
 - Keep the existing personal and village starts, normal save slot, mayor choice, occupied-ground safeguards and graded worker travel.
 - Remove slope delays when guiding Runa outdoors. Do not include the held terrace garden.
 

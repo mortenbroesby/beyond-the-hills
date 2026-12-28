@@ -10,3 +10,7 @@ The two public starts SHALL share the sculpted highlands, save their terrain and
 #### Scenario: Resume a landscape
 - **WHEN** the player levels clear ground and continues a normal checkpoint
 - **THEN** the edits persist, occupied plots remain protected and the player cannot select another regular map or a separate Hillside village
+
+#### Scenario: Only Meadow remains
+- **WHEN** map data is regenerated or a checkpoint is read
+- **THEN** only River Meadow is defined, retired identifiers are rejected and other test scenarios remain available
