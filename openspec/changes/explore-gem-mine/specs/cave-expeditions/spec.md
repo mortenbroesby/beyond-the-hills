@@ -57,3 +57,13 @@ The player SHALL find the way deeper through varied persistent floors.
 
 - **WHEN** Runa enters with only her starter axe
 - **THEN** a mine-only borrowed pick allows collecting gems and uncovering ladders without adding a tool to her pack or unlocking metal extraction
+
+### Requirement: Peaceful equipment
+
+The smith and forge SHALL only advertise available benefits and sources.
+
+#### Scenario: Visit the smith after the cave retires
+
+- **WHEN** Runa reviews equipment and ore sources
+- **THEN** she cannot spend materials on a combat spear and sees no promise of cave defence or troll drops
+- **AND** she can still order clothing, fishing rods, packs and axes

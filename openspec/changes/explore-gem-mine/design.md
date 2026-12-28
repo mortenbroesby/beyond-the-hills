@@ -17,3 +17,5 @@ Check every seam is reachable, discovery survives sale and reload, mined seams c
 Generate connected floors from a persistent per-valley seed and depth. Vary gallery shapes, deposit placement and the down shaft without reshuffling on load. Use six floors for the first pass, an obvious return ladder and progressively rarer finds. Some down shafts require an explicit pickaxe action to clear the covering rock. Remember cleared covers and extraction separately per floor. Keep the surface exit available. Use a final geode chamber at the bottom. Preserve the economy's existing ore quantities.
 
 Solo Runa starts with an axe, so allow a borrowed mine pick for collecting gemstones and clearing covers. It never enters the pack or the economy. Metal ores still require an equipped pickaxe.
+
+The smith must not consume resources for attacks that no longer exist. Remove the spear order and saved tier. Keep clothing appearance and market purchases. Remove guidance about damage mitigation and troll drops. Preserve the separate art fixture for checking hand proportions.

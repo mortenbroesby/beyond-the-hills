@@ -11,3 +11,5 @@ Replace the troll cave with connected rock galleries, timber supports, worked se
 Simulation and tests, checkpoint checks, world renderer and assets, map, expedition input, music, journal, trading post, player proofs and documentation. No release, migration or merge before owner review.
 
 The owner selected descending, partially random levels with increasingly rare finds. Locate ladder holes, sometimes under a breakable rock.
+
+Retire paid spear orders and inaccurate combat benefits that would otherwise outlive their only use. Keep wearable clothing, noncombat commissions and the independent equipment scale review.

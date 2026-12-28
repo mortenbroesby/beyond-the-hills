@@ -6,3 +6,4 @@
 - [ ] 1.5 Owner reviews the mine before adoption.
 - [ ] 1.6 Verify varied persistent levels, depth rarity, reachable ladders and hidden covers.
 - [ ] 1.7 Check solo Runa can collect before founding and cannot bypass metal requirements.
+- [ ] 1.8 Retire combat-only smith purchases and guidance. Verify remaining commissions, clothing and ore sources.
