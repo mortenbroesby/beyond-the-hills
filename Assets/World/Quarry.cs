@@ -47,7 +47,7 @@ namespace Hills
                 int level=(cuts+8-CutOrder[i])/Site.QuarrySections;
                 float x=PitX+(i%3-1)*.6f,z=PitZ+(i/3-1)*.6f;
                 float top=-.075f-.37f*level;
-                var tint=level switch {0=>Dye(0xb7a58d),1=>Dye(0x716966),2=>Dye(0x393d43),_=>Dye(0x141d2a)};
+                var tint=level switch {0=>Dye(0xd3c2a4),1=>Dye(0x716966),2=>Dye(0x393d43),_=>Dye(0x141d2a)};
                 Block(x,top-.25f,z,.601f,.42f,.601f,tint);
                 SplitStone(x,top,z,.596f,.46f,.596f,Weather(tint));
                 for(int j=0;j<4;j++)
@@ -92,23 +92,9 @@ namespace Hills
             }
             if(stage>=3)
             {
-                void Axle(float x,float y,float r,float length,Color tint) =>
-                    Log(new Vector3(x,y,PitZ-length),new Vector3(x,y,PitZ+length),r,tint,Iron);
-                Axle(PitX,Pulley,.103f,.116f,Iron);
-                Axle(1.09f,.62f,.122f,.32f,Bark);
-                for(int i=-5;i<=5;i++)
-                {
-                    float z=PitZ+i*.033f;
-                    Log(new Vector3(1.09f,.62f,z),new Vector3(1.09f,.62f,z+.03f),.14f,Rope,Heart);
-                }
+                Log(new Vector3(PitX,Pulley,PitZ-.116f),new Vector3(PitX,Pulley,PitZ+.116f),.103f,Iron,Iron);
                 for(int side=-1;side<=1;side+=2)
-                {
-                    float z=PitZ+side*.211f;
-                    Log(new Vector3(1.09f,.62f,z),new Vector3(1.09f,.62f,z+.043f),.192f,Oak,Heart);
-                    Block(1.09f,.395f,z,.108f,.49f,.096f,Bark);
-                }
-                Beam(new Vector3(1.09f,.62f,.165f),new Vector3(1.09f,.84f,.165f),.045f,Iron);
-                Block(1.09f,.84f,.1f,.048f,.05f,.15f,Heart);
+                    Block(1.09f,.395f,PitZ+side*.211f,.108f,.49f,.096f,Bark);
                 Beam(new Vector3(1.19f,.67f,PitZ),new Vector3(1.04f,1.84f,PitZ),.028f,Rope);
                 Beam(new Vector3(1.04f,1.84f,PitZ),new Vector3(PitX,2.035f,PitZ),.028f,Rope);
                 Block(1.14f,1.55f,.76f,.026f,.24f,.024f,Iron);
@@ -129,11 +115,11 @@ namespace Hills
             for(int row=0;row<4;row++)
             {
                 float y=.025f-.335f*row;
-                var stone=Color.Lerp(Dye(0x91857a),Dye(0x222934),row/3f);
+                var stone=Color.Lerp(Dye(0xb9aa91),Dye(0x283041),row/3f);
                 for(int i=0;i<6;i++)
                 {
                     float a=(i-2.5f)*.31f;
-                    float edge=side*(.91f+.037f*Roll());
+                    float edge=side*(.885f+.062f*Roll());
                     SplitStone(PitX+a,y,PitZ+edge,.328f,.36f,.233f,Weather(stone));
                     SplitStone(PitX+edge,y,PitZ+a,.227f,.36f,.326f,Weather(stone));
                 }
@@ -143,8 +129,8 @@ namespace Hills
             for(int j=0;j<7;j++) Block(PitX,-.12f-j*.16f,1.21f,.28f,.032f,.037f,Heart);
             for(int j=0;j<2;j++)
             {
-                Block(-1.083f,-.24f-j*.47f,.81f,.068f,.085f,.073f,Amber);
-                Block(-1.083f,-.18f-j*.47f,.81f,.099f,.034f,.096f,Iron);
+                Block(.407f,-.24f-j*.47f,.87f,.091f,.107f,.091f,Amber);
+                Block(.407f,-.17f-j*.47f,.87f,.12f,.034f,.112f,Iron);
             }
             return Join("Split granite");
         }
@@ -169,6 +155,18 @@ namespace Hills
             return Join("Loaded skip");
         }
 
+        internal Mesh QuarryDrum()
+        {
+            void Reel(float z,float length,float radius,Color colour) =>
+                Log(new Vector3(0,0,z),new Vector3(0,0,z+length),radius,colour,Iron);
+            Reel(-.32f,.64f,.122f,Bark);
+            for(int i=-5;i<=5;i++) Reel(i*.033f,.031f,.14f,Rope);
+            for(int side=-1;side<=1;side+=2) Reel(side*.211f,.043f,.192f,Oak);
+            Block(0,.11f,-.335f,.045f,.24f,.045f,Iron);
+            Block(0,.22f,-.4f,.048f,.05f,.15f,Heart);
+            return Join("Winding drum");
+        }
+
         internal Mesh QuarryLine()
         {
             Block(0,-.5f,0,.029f,1,.029f,Rope);
@@ -179,13 +177,23 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         readonly Mesh[] quarryBeds=new Mesh[Site.QuarryLimit+1];
-        Mesh quarryLining,quarrySkip,quarryLine;
-        readonly List<(int index,MeshFilter bed,Transform skip,Transform line)> lifts=new();
+        Mesh quarryLining,quarrySkip,quarryLine,quarryDrum;
+        readonly List<(int index,MeshFilter bed,Transform skip,Transform line,Transform drum)> lifts=new();
         readonly List<int> quarryCells=new();
 
         void SyncQuarries()
         {
-            bool dirty=quarryCells.Count>0;
+            // Ordinary building stages must not force another map texture upload.
+            int matched=0;
+            for(int i=0;i<town.Sites.Count;i++)
+            {
+                var s=town.Sites[i];
+                if(s.Kind!=Kind.Quarry || !s.Complete || town.SoloJourney) continue;
+                if(matched>=lifts.Count || lifts[matched].index!=i ||
+                    lifts[matched].bed.transform.parent!=houses[i]) { matched=-1; break; }
+                matched++;
+            }
+            if(matched==lifts.Count) return;
             foreach(int k in quarryCells) { mask[k].r=0; mask[k].b=0; }
             quarryCells.Clear();
             lifts.Clear();
@@ -197,6 +205,7 @@ namespace Hills
                 {
                     quarryLining=Keep(new BuildingModel().QuarryLining());
                     quarrySkip=Keep(new BuildingModel().QuarrySkip());
+                    quarryDrum=Keep(new BuildingModel().QuarryDrum());
                     quarryLine=Keep(new BuildingModel().QuarryLine());
                 }
                 var root=houses[i];
@@ -206,8 +215,10 @@ namespace Hills
                     Draw("Pit floor",null,solidSurface,root);
                     Draw("Skip",quarrySkip,solidSurface,root);
                     Draw("Line",quarryLine,solidSurface,root);
+                    Draw("Drum",quarryDrum,solidSurface,root).transform.localPosition=
+                        new Vector3(1.09f,.62f,BuildingModel.PitZ);
                 }
-                lifts.Add((i,root.Find("Pit floor").GetComponent<MeshFilter>(),root.Find("Skip"),root.Find("Line")));
+                lifts.Add((i,root.Find("Pit floor").GetComponent<MeshFilter>(),root.Find("Skip"),root.Find("Line"),root.Find("Drum")));
                 // Encode the centre relative to each covered cell, in map coordinates.
                 var offset=FacingRotation(s.Facing)*new Vector3(BuildingModel.PitX,0,BuildingModel.PitZ);
                 for(int z=-1;z<=1;z++)
@@ -219,7 +230,6 @@ namespace Hills
                     quarryCells.Add(k);
                 }
             }
-            if(!dirty && quarryCells.Count==0) return;
             paths.SetPixels32(mask);
             paths.Apply();
         }
@@ -261,6 +271,7 @@ namespace Hills
                         }
                 var pulley=new Vector3(BuildingModel.PitX,BuildingModel.Pulley,BuildingModel.PitZ);
                 lift.skip.localPosition=new Vector3(pulley.x,height,pulley.z);
+                lift.drum.localRotation=Quaternion.Euler(0,0,height/.14f*Rad2Deg);
                 lift.line.localPosition=pulley;
                 lift.line.localScale=new Vector3(1,pulley.y-height-.55f,1);
             }
