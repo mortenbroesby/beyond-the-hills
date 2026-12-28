@@ -12,7 +12,12 @@ The proof SHALL compare rendered contact on the same fitted worker and job witho
 #### Scenario: Interrupted work
 
 - **WHEN** the worker loses the target, changes assignment or completes delivery
-- **THEN** the candidate releases grip and gaze without retaining the former target or creating another transfer
+- **THEN** the candidate drops the former destination as a gaze target and releases grip only when custody ends
+
+#### Scenario: Returning timber after cancellation
+
+- **WHEN** Town.Cancel recalls a worker who still carries a plank
+- **THEN** both hands continue supporting the plank back to storage and release on deposit with exactly one return
 
 #### Scenario: Work and camera
 
