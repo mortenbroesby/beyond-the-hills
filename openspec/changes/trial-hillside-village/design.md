@@ -12,3 +12,6 @@ Test slope picking, rotated views, camera occlusion, actor contact, route invali
 
 ## Replacement trial
 Compare an independently sampled highland surface with the coarse triangle surface in play. Use bounded interpolation, stitched to existing land outside the uplands. Preserve discrete simulation samples and river data to isolate surface quality. Reconsider the complete terrain stack after testing both in the same scene.
+
+## Owner art direction
+The first captures show busy saturated turf and repetitive rings around cone-like peaks. Compare softer painted grass, quieter stone and roof colors, broken ridge silhouettes and more local detail at paths and buildings, only in the trial. Preserve ordinary village art.
