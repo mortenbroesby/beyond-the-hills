@@ -10,7 +10,7 @@
 ## Future work outside this implementation
 - [ ] 6. Deferred by owner. Reconsider visual catalog editing only if headless balancing cannot answer an authoring need.
 - [ ] 7. Separate decisions from task execution and compare Unity Behavior.
-- [ ] 8. Profile larger villages and assess Jobs, Burst and ECS.
+- [ ] 8. Run the [ECS, Jobs and Burst comparison](../../engineering.md#performance-comparison) on a measured hotspot. Record matched Mac and Web results, platform limits, replay, visual equivalence and a separate adopt or defer decision for each technology. Include the crossing and restart evidence for architecture task 7.
 
 ## Results
 

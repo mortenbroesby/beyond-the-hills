@@ -7,9 +7,9 @@
 ## Follow-up choices
 
 - [ ] 4. Trial an isolated NUnit or Unity Test Framework case alongside the existing runner. Compare reliability, timing and player coverage.
-- [ ] 5. [Title Settings pilot and evidence](../pilot-toolkit-settings/tasks.md) complete. Follow the [UI Toolkit rollout](../adopt-grouped-interface/tasks.md). Independently compare Input System on touch and mouse and Localization on Danish and English. Record the owner decision before changing visuals.
-- [ ] 6. Extend validated authoring to building costs and research, then items, equipment, professions, trade and difficulty. Check each domain with valid and invalid edits.
-- [ ] 7. Profile crossings and restarts before comparing chunks, pooling, mesh changes or Jobs and Burst. Verify four bearings, Mac, Web and retained memory.
+- [ ] 5. Record the owner decision after the [UI Toolkit and screen reviews](../../engineering.md#ui-toolkit). The [Settings pilot](../pilot-toolkit-settings/tasks.md) is complete. Track Input System and localization only under [consolidation 8–9](../consolidate-valley/tasks.md#p2--future-decisions). Retain owner selection before visual changes.
+- [ ] 6. Check remaining coverage of [building costs and research](../../../Economy/README.md) before extending validated authoring to items, equipment, professions, trade and difficulty. Check each domain with valid and invalid edits.
+- [ ] 7. Decide whether terrain chunks, pooling or mesh changes warrant a trial. Share the [packaged baseline](../../engineering.md#performance-comparison) with [simulation 8](../streamline-village-simulation/tasks.md#future-work-outside-this-implementation). Verify crossings, restarts, retained memory and all four bearings on Mac and Web.
 - [ ] 8. Review remaining production, inventory and daily-life dependencies as new features land. Extract only rules that can be tested independently.
 
 ## Verification
