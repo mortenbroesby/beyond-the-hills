@@ -25,6 +25,7 @@ For each pair preserve the two drawings, editable models and maps, check rig and
 - [x] 3.1 Draw, model and verify Alva, Tor and Birk with their own clothing, faces and silhouettes.
 - [x] 3.2 Draw, model and verify Rune, Solveig and the surveyor. Check both indoor hosts.
 - [ ] 3.3 Verify later arrivals, People, work and same-build recovery. Compare crowded performance with the baseline and inspect all bearings at phone and desktop sizes.
+- [ ] 3.3a Use the same 32-resident fixture and consecutive frame sampler on the playable Runa baseline and the fitted cast. Keep close-ups and turns outside the timed interval.
 - [ ] 3.4 Retire unused old model resources and generators, validate coverage and record final evidence.
 
 ## Baseline
