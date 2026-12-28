@@ -67,6 +67,13 @@ Shader "Valley/Meadow" {
     float hollow=smoothstep(.32,.68,patches*.6+sun*.4);
     land*=lerp(float3(.88,.92,.94),float3(.56,.81,1.18),hollow);
     land=lerp(land,leaves*light*i.light*float3(.83,.94,1.12),.27*closeGrass);
+    if(_Hillside>.5) {
+        // Keep the meadow's light and dark brushwork. Nudge its hue toward
+        // moss and straw without painting over individual leaves.
+        float value=dot(land,float3(.26,.64,.10));
+        float3 tint=lerp(float3(1.09,1.05,.48),float3(.74,1.10,.88),hollow);
+        land=lerp(land,value*tint,.38);
+    }
     // A small apron of worn stones at the discovered inn. Paint it before
     // weather and roads so snow and placed paving always take precedence.
     float2 gate=p-_InnGate.xy;
@@ -93,16 +100,8 @@ Shader "Valley/Meadow" {
     float rock=smoothstep(.018,.075,i.slope+.022*(patches-.5));
     float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
     if(_Hillside>.5) {
-        // A broad wash of blue-green in the hollows and straw on dry shoulders.
-        // Keep the fine grain for the footpath margins and close inspection.
         float wash=valleyNoise(float2(.17*p.x+.06*p.y,.31*p.y-.08*p.x));
-        float dry=saturate(.31+.48*wash+.16*sun-.22*zone.r-.29*zone.b);
-        float3 paint=lerp(float3(.29,.48,.39),float3(.71,.74,.39),dry);
         float brush=valleyNoise(float2(p.x*1.6+p.y*.63,p.y*4.6-.81*p.x)+patches);
-        paint*=.96+.065*brush+.03*straw+.014*grit;
-        float3 turf=paint*lerp(1,light,.4)*lerp(1,i.light,.76);
-        land=lerp(land,turf,(.86-.09*closeGrass)*(1-.9*_Seasons.w-.39*_Seasons.z));
-
         // Broad broken planes, without regular height bands.
         float fold=valleyNoise(float2(p.x*.57+.29*p.y,p.y*.43-i.elevation*.55));
         float3 granite=lerp(float3(.42,.47,.51),float3(.72,.69,.59),.34*wash+.66*fold);
