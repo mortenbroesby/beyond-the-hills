@@ -25,3 +25,6 @@ Offer excavation or a removable raised foundation when placing a building across
 
 ## River-free terrain study
 Compare the opening without a river and with more pyramidal landforms in packaged player views before committing to replacement water, fishing and crossing rules.
+
+## Live replacement
+The owner has requested the live rebuild in the same pass. Remove the continuous edge-to-edge rivers from all maps. Introduce finite spline reaches with actual depth and simulated flow. Keep land routes open, crossing work useful, mills and fishing usable, and bring stepped hills to both normal starts.

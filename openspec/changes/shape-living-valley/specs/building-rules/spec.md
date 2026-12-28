@@ -96,3 +96,22 @@ The packaged study SHALL compare dry building land and progressively narrowing t
 #### Scenario: Judge the new skyline
 - **WHEN** the same camera frames the study hills
 - **THEN** successively smaller levels end in a flat top with a walkable approach, including a view of a building at elevation
+
+### Requirement: Finite flowing waterways
+All playable valleys SHALL replace the continuous dividing channel with bounded waterways and open routes around their ends.
+
+#### Scenario: Follow flowing water
+- **WHEN** a resident sees a reach or a changing upstream supply
+- **THEN** a curved bed cuts across the grid, water has depth, and downstream flow reflects stored and incoming volume without spilling beyond the protected bed
+
+#### Scenario: Settle on either side
+- **WHEN** a player walks, grades, builds or pursues regional objectives
+- **THEN** dry land beyond a channel is usable before a bridge, water remains protected, and an optional bridge can shorten travel
+
+#### Scenario: Work by water
+- **WHEN** a resident fishes, drives a mill, farms, recovers a save or opens a map
+- **THEN** the activity respects actual wet sections and dry gaps, and instructions do not require a bridge to reach the other side
+
+#### Scenario: Start on terraces
+- **WHEN** either opening is selected
+- **THEN** the meadow has stepped hills with flat crowns and usable routes to landmarks

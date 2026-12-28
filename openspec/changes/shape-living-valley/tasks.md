@@ -51,3 +51,8 @@ Review follow-up moved the high point off the cottage anchor and aligned plume a
 ## Dry valley comparison
 - [ ] Verify dry ground, route, approach and buildable summit in the isolated packaged player.
 - [ ] Compare both starts and stepped profiles at matched bearings and check the ordinary player afterward.
+
+## Live replacement
+- [ ] Replace unbounded channels with spline reaches, recessed beds, flow and dry gaps. Verify simulation and player water contact.
+- [ ] Replace bridge gates and routing assumptions, revise progression, milling, farming, fishing, placement, map and affected controls.
+- [ ] Verify ordinary stepped openings, crossings, recovery, guidance, simulation suite and packaged views.
