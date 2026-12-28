@@ -21,6 +21,7 @@ Shader "Valley/Patch" {
         float width=length(mul((float3x3)unity_ObjectToWorld,float3(1,0,0)))/1.75;
         float2 p=v.texcoord.xy*float2(1.75,1.33)-float2(.59,.87);
         float2 cast=normalize(_SkyArc.xy);
+        p.y*=max(1,_Sun.y/.8);
         anchor.xz+=width*(float2(cast.y,-cast.x)*p.x-cast*p.y);
         o.pos=UnityWorldToClipPos(anchor);
     }
@@ -29,7 +30,8 @@ Shader "Valley/Patch" {
  }
  float4 frag(v2f i):SV_Target {
     if (_PoolLight>.5) {
-        float falloff=saturate(1-dot(i.uv,i.uv));
+        // The enhanced ground already receives light from the world field.
+        float falloff=(1-_Passes.w)*saturate(1-dot(i.uv,i.uv));
         return float4(displayColor(float3(1,.56,.14)),.32*falloff*falloff);
     }
     if (_Bed>.5) {
@@ -45,7 +47,7 @@ Shader "Valley/Patch" {
         // Invert the projection of the illustration onto the ground. A low
         // atlas mip softens the penumbra without a second draw or blur pass.
         float2 p=(i.uv*.5+.5)*float2(1.75,1.33)-float2(.59,.87);
-        float h=-p.y/_Sun.y;
+        float h=-p.y/(_Passes.y>.5 ? min(_Sun.y,.8) : _Sun.y);
         float drift=_Sun.x*(1-_Passes.y);
         float2 uv=float2(_Cast.w+_Cast.x*(p.x-drift*h),_Cast.z+h*_Cast.y);
         float2 edge=min(uv,1-uv);
@@ -54,10 +56,10 @@ Shader "Valley/Patch" {
         float leaf=tex2Dlod(_MainTex,float4(_Rect.xy+saturate(uv)*_Rect.zw,0,mip)).a;
         float sun=_Sun.z*smoothstep(.04,.91,leaf)*coverage;
         float r=_Cast.z>.1 ? .49 : .34;
-        float contact=(.60+.14*_Passes.x)*(1-smoothstep(.03,r,length(p*float2(1,1.14))));
+        float contact=(.60+.24*_Passes.x)*(1-smoothstep(.03,r,length(p*float2(1,1.14))));
         return float4(displayColor(float3(.075,.12,.17)),contact+sun*(1-contact));
     }
-    float alpha=(.52+.16*_Passes.x)*(1-smoothstep(.12,1,length(i.uv)));
+    float alpha=(.52+.28*_Passes.x)*(1-smoothstep(.12+.14*_Passes.x,1,length(i.uv)));
     return float4(displayColor(float3(.10,.15,.09)),alpha);
  }
  ENDCG

@@ -143,14 +143,16 @@ Shader "Valley/Meadow" {
         land=lerp(river,land,smoothstep(-.06,.04,shore));
     }
     float2 hearth=p-_CampLight.xy;
-    float pool=saturate(1-dot(hearth,hearth)*.59);
-    amber+=_CampLight.z*pool*pool*(.47+_Daylight.x);
+    float pool=saturate(1-dot(hearth,hearth)*lerp(.59,.24,_Passes.w));
+    amber+=_CampLight.z*pool*pool*(.47+_Daylight.x*(1+.48*_Passes.w));
     land=daylight(land);
     if(_LightBounds.w>.5) {
         float4 field=valleyField(p);
         float day=1-_Daylight.x;
         float waterMask=1-smoothstep(-.05,.035,shore);
         float phase=dot(p,float2(.78,.28))-_SkyArc.z*1.28;
+        // Break up the edge of the light on grass, using the existing meadow detail.
+        field.g*=.8+.3*grit;
         land=outsideLight(land,p,field,i.slope*.48,1,0);
         if(_Passes.z>.5) {
             float sparkle=smoothstep(.973,.998,grit)*saturate(sin(phase+p.x*11));

@@ -31,18 +31,23 @@ namespace Hills
 
         // A world-space footprint map keeps shader cost independent of the number of lamps.
         // Red absorbs ambient light, green emits it and alpha catches reflections.
-        void Stamp(float x,float z,float radius,float shade,float glow,float reflection=0)
+        void Stamp(float x,float z,float radius,float shade,float glow,float reflection=0,float halfX=0,float halfZ=0)
         {
             float u=(x-fieldCentre.x)*Density+FieldSize*.5f-.5f;
             float v=(z-fieldCentre.y)*Density+FieldSize*.5f-.5f;
             float r=radius*Density;
-            if(u<-r || v<-r || u>FieldSize+r || v>FieldSize+r) return;
-            int left=Max(0,FloorToInt(u-r)),right=Min(FieldSize-1,CeilToInt(u+r));
-            int top=Max(0,FloorToInt(v-r)),bottom=Min(FieldSize-1,CeilToInt(v+r));
+            halfX*=Density;
+            halfZ*=Density;
+            float rx=r+halfX,rz=r+halfZ;
+            if(u<-rx || v<-rz || u>FieldSize+rx || v>FieldSize+rz) return;
+            int left=Max(0,FloorToInt(u-rx)),right=Min(FieldSize-1,CeilToInt(u+rx));
+            int top=Max(0,FloorToInt(v-rz)),bottom=Min(FieldSize-1,CeilToInt(v+rz));
             for(int j=top;j<=bottom;j++)
             for(int i=left;i<=right;i++)
             {
-                float a=1-((u-i)*(u-i)+(v-j)*(v-j))/(r*r);
+                // Distance to a point for lamps and trees, to the nearest wall for foundations.
+                float dx=Max(0,Abs(u-i)-halfX),dz=Max(0,Abs(v-j)-halfZ);
+                float a=1-(dx*dx+dz*dz)/(r*r);
                 if(a<=0) continue;
                 a*=a*255;
                 ref var pixel=ref lightPixels[j*FieldSize+i];
@@ -73,10 +78,10 @@ namespace Hills
                 if(!tree || !root.gameObject.activeSelf) continue;
                 int x=Town.Parent(area.GX),z=Town.Parent(area.GZ);
                 if(Abs(x-fieldCentre.x)>35 || Abs(z-fieldCentre.y)>35 || !town.Known(x,z)) continue;
-                Stamp(x,z,2.1f,.68f,0);
+                Stamp(root.position.x,-root.position.z,1.63f,.9f,0);
             }
             foreach(var tree in town.Trees)
-                Stamp(Town.FineCentre(tree.GX),Town.FineCentre(tree.GZ),1.25f,.76f,0);
+                Stamp(Town.FineCentre(tree.GX),Town.FineCentre(tree.GZ),1.38f,.9f,0);
             foreach(var plot in town.Plots)
                 if(plot.Kind is PlotKind.Fence or PlotKind.Stone)
                     Stamp(Town.FineCentre(plot.GX),Town.FineCentre(plot.GZ),.52f,.94f,0);
@@ -84,21 +89,28 @@ namespace Hills
             {
                 if(!town.Known(site.X,site.Z)) continue;
                 float width=BuildingWidth(site.Kind);
-                Stamp(site.X,site.Z,width*.74f,site.Complete ? 1 : .45f,0);
+                var body=Town.Body(site.X,site.Z,site.Facing,site.Kind);
+                Stamp(body.CentreX,body.CentreZ,.98f,site.Complete ? .92f : .45f,0,
+                    halfX:body.Width*.5f/Town.Subdivisions-.18f,halfZ:body.Height*.5f/Town.Subdivisions-.18f);
                 if(!site.Complete) continue;
                 bool wired=town.District && site.Kind==Kind.FamilyCottage;
                 bool hearth=Town.Furnace(site.Kind) && town.Firing(site) || town.Baking(site);
                 if(wired ? !town.LampLit(site.X,site.Z) : !site.IsHome && site.Kind!=Kind.Hall && !hearth) continue;
-                float glow=hearth ? 1 : .8f;
-                Stamp(site.X,site.Z,width,0,glow);
+                float glow=hearth ? 1 : .85f;
+                Stamp(body.CentreX,body.CentreZ,width*1.14f,0,glow*.78f);
                 Stamp(site.X,site.Z,width*2.35f,0,0,glow);
-                Stamp(site.GateX,site.GateZ,1.9f,0,glow);
+                // Extend the lit threshold along the lane, including rotated and longer homes.
+                int dx=System.Math.Sign(site.GateX-site.X),dz=System.Math.Sign(site.GateZ-site.Z);
+                Stamp(site.GateX+.48f*dx,site.GateZ+.48f*dz,1.53f,0,glow,
+                    halfX:.53f*Abs(dx),halfZ:.53f*Abs(dz));
             }
+            if(town.BonfireOpen && town.Hour>=17 && town.Hour<23 && town.Known(town.BonfireX,town.BonfireZ))
+                Stamp(town.BonfireX,town.BonfireZ,3.15f,0,1);
             if(town.District)
                 foreach(var post in town.Poles)
                     if(town.LampLit(post.X,post.Z) && town.Known(post.X,post.Z))
                     {
-                        Stamp(post.X,post.Z+.47f,2.45f,0,1);
+                        Stamp(post.X,post.Z+.47f,2.85f,0,1);
                         Stamp(post.X,post.Z,5,0,0,.84f);
                     }
             lightMap.SetPixels32(lightPixels);
@@ -129,8 +141,8 @@ namespace Hills
             if(Lit(ValleyLight.Sun))
             {
                 sun.x=.22f+.4f*low;
-                sun.y=.34f+.46f*low;
-                sun.z=(.31f-.14f*day.w)*(1-.83f*night);
+                sun.y=.34f+.89f*low*low;
+                sun.z=(.34f+.14f*low)*(1-.61f*day.w)*(1-.91f*night);
             }
             var effects=new Vector4(Lit(ValleyLight.Depth)?1:0,Lit(ValleyLight.Sun)?1:0,
                 Lit(ValleyLight.Finish)?1:0,Lit(ValleyLight.Lamps)?1:0);
