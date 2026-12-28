@@ -41,7 +41,7 @@ namespace Hills
         }
 
         bool Near(int x,int z) => (X-x)*(X-x)+(Z-z)*(Z-z)<=4;
-        public bool NearUp => Near(Floor.UpX,Floor.UpZ);
+        public bool AtArrival => X==Floor.UpX && Z==Floor.UpZ-1;
         public bool NearDown => Floor.HasDown && Near(Floor.DownX,Floor.DownZ);
         public bool Covered => Floor.Hidden && (ClearedCovers&(1<<Level))==0;
         public int Outcrop
@@ -57,12 +57,12 @@ namespace Hills
         public Good VeinOre => Outcrop<0 ? Good.None : Floor.Deposits[Outcrop].ore;
         public int VeinGem => Outcrop<0 ? -1 : Floor.Deposits[Outcrop].gem;
 
-        internal void Arrive(int level,bool ascending=false)
+        internal void Arrive(int level)
         {
             Level=level;
             Deepest=Math.Max(level,Deepest);
-            PreviousX=X=ascending ? Floor.DownX : Floor.UpX;
-            PreviousZ=Z=ascending ? Floor.DownZ+1 : Floor.UpZ-1;
+            PreviousX=X=Floor.UpX;
+            PreviousZ=Z=Floor.UpZ-1;
         }
 
         internal void Step(float dx,float dz)
@@ -125,16 +125,15 @@ namespace Hills
             Cave.Arrive(Cave.Level+1);
             return true;
         }
-        public bool AscendMine()
-        {
-            if(!Cave.Ready || !Cave.NearUp || Cave.Level==0) return false;
-            Cave.Arrive(Cave.Level-1,true);
-            return true;
-        }
         public void LeaveCave()
         {
+            if(!Cave.Active) return;
             Cave.ExtractionTicks=0;
             Cave.Active=false;
+            var runa=Workers[Adventurer];
+            runa.X=Sites.Count>0 ? HomeX : HasStop ? StopX : 0;
+            runa.Z=Sites.Count>0 ? HomeZ : HasStop ? StopZ+1 : 1;
+            runa.ClearPreviousFoot();
         }
 
         public int CaveYield

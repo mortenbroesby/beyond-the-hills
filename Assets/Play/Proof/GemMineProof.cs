@@ -111,8 +111,6 @@ namespace Hills
                 case 4:
                     if(!town.Cave.Mined(2)) throw new Exception("Mine once");
                     Back();
-                    if(town.MoveTo(town.HomeX,town.HomeZ)!="") throw new Exception("Walk home");
-                    FinishDungeonWalk();
                     if(!town.AtHall) throw new Exception("Return to hall");
                     FocusResident();
                     town.SetStock(Good.Log,2);
@@ -266,8 +264,8 @@ namespace Hills
                     StartValley(saved);
                     if(!paused || panel!=Panel.Cave) throw new Exception("Restore paused");
                     Back();
-                    if(!Personal || !town.AtSecret(Secret.Ruins) || !world.View.enabled) throw new Exception("Retreat at arch");
-                    Shot("Retreat");
+                    if(!Personal || town.Workers[0].X!=0 || town.Workers[0].Z!=1 || !world.View.enabled) throw new Exception("Return before camp");
+                    Shot("ReturnHome");
                     break;
                 case 4:
                     chosenValley=Valley.Meadow;
@@ -381,12 +379,6 @@ namespace Hills
                         {
                             GuestAction("Climb down");
                             if(c.Level!=level+1) throw new Exception("No descent");
-                            if(level==1)
-                            {
-                                GuestAction("Climb up");
-                                if(c.Covered || c.Level!=level) throw new Exception("Lost cleared ladder");
-                                GuestAction("Climb down");
-                            }
                             // Sample each inherited outdoor bearing and one intermediate angle.
                             if(c.Level>=2)
                             {
@@ -411,8 +403,8 @@ namespace Hills
             switch(step)
             {
                 case 26:
-                    GuestAction("Leave");
-                    if(c.Active || !town.AtSecret(Secret.Ruins)) throw new Exception("Surface");
+                    GuestAction("Return home");
+                    if(c.Active || town.Workers[0].X!=0 || town.Workers[0].Z!=1) throw new Exception("Surface");
                     GuestAction("Journal");
                     GuestAction("Gemstones");
                     Shot("Collection");

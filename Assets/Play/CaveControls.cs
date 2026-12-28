@@ -34,7 +34,8 @@ namespace Hills
             world.HideCave();
             Map();
             paused=false;
-            if(Save()) Notice("Back at the arch · Progress saved");
+            FocusResident(true);
+            Notice(Save() ? "Home · Progress saved" : "Home · Could not save");
         }
 
         void MineAction()
@@ -47,7 +48,7 @@ namespace Hills
                 town.MineCaveOre();
                 return;
             }
-            if(c.NearDown ? town.DescendMine() : c.NearUp && town.AscendMine())
+            if(town.DescendMine())
             {
                 world.CaveFrame(c,0,reduced);
                 Save();
@@ -79,8 +80,8 @@ namespace Hills
             var c=town.Cave;
             float x=(W-374)/2;
             HudPanel(x,4,374,76);
-            if(Button(x+6,10,82,"Leave",size:16)) { EndExpedition(); return; }
-            Label(x+88,8,198,42,c.Name,18,true,Gold);
+            if(Button(x+6,10,118,"Return home",size:15)) { EndExpedition(); return; }
+            Label(x+124,8,162,42,c.Name,16,true,Gold);
             if(Button(x+286,10,82,paused ? "Resume" : "Pause",size:15)) paused=!paused;
             string heading="Level "+(c.Level+1)+" / "+GemMine.Levels+"     ·     "+c.FoundCount+" / "+GemMine.Levels+" gems";
             Label(x+4,51,366,25,paused ? "Paused" : Time.unscaledTime<mineMessageUntil ? mineMessage : heading,15,true,Cream);
@@ -92,11 +93,11 @@ namespace Hills
             bool gem=c.VeinGem>=0;
             string action=cover ? "Break rock" : gem ? "Mine "+GemMine.GemNames[c.VeinGem].ToLowerInvariant() :
                 mining ? "Mine "+c.VeinOre.ToString().ToLowerInvariant() :
-                c.NearDown ? "Climb down" : c.NearUp && c.Level>0 ? "Climb up" : null;
+                c.NearDown ? "Climb down" : null;
             if(action==null) return;
             float left=W-218,y=H-104;
             HudPanel(left,y,210,96);
-            string hint=!mining ? (c.NearDown ? "Down to level "+(c.Level+2) : "Up to level "+c.Level) :
+            string hint=!mining ? "Down to level "+(c.Level+2) :
                 c.ExtractionTicks>0 ? "Move to stop" : !tool ? (cover || gem ? "Borrowed pick" : "Equip a pickaxe outside") :
                 town.CaveYield==0 ? "Make room in your pack" : cover ? "Loose stone" :
                 gem ? "Gem pouch" : "+"+town.CaveYield+" ore";

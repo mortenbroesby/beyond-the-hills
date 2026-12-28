@@ -84,7 +84,19 @@ namespace Hills
             for(int i=0;i<5;i++)
                 Board(new Vector3((i-2)*.34f,.09f,1.02f),new Vector3(.3f,.19f,.29f),
                     Weather(Slate),Quaternion.Euler(0,random.Next(-25,26),0));
-            return Join("Ancient gate");
+            // The old stone lintel surrounds the timbered mine entrance.
+            Block(0,.82f,.47f,.96f,1.64f,.08f,Tar);
+            Block(0,1.44f,.13f,1.1f,.145f,.16f,Bark);
+            for(int s=-1;s<=1;s+=2)
+            {
+                Block(.37f*s,.73f,.13f,.106f,1.46f,.15f,Heart);
+                Beam(new(.37f*s,1.11f,.13f),new(.11f*s,1.4f,.13f),.083f,Pine);
+                Block(.37f*s,.18f,.13f,.128f,.15f,.17f,Iron);
+                Block(.37f*s,1.44f,.13f,.116f,.17f,.17f,Iron);
+                Block(.22f*s,.048f,-.15f,.044f,.054f,.84f,Iron);
+            }
+            PitLamp(new Vector3(.59f,1.22f,-.05f));
+            return Join("Mine gate");
         }
 
         void AppleTree(float x,float z,float size)

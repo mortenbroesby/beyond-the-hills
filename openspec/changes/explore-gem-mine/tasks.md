@@ -11,7 +11,7 @@
 ## Trial evidence
 
 - Run `dotnet run --project Tests -c Release` and the focused `-- --gem-mine` check. The Release suite passed on the mine. The focused run exercises 64 seeds × 6 levels, deposit and shaft access, cancellation, rock clearing, both specimens of each variety, sale through zero, purse limits, invalid saves and metal extraction.
-- Build with `ValleyBuild.ProofMac`. Use `-valleyScenario gem-mine` at 390×844, 844×390 and 1280×720. The runs passed. The script walks to the arch, positions Runa beside each seam and shaft, and activates the player controls for extraction, clearing, descent, ascent and sale. It checks paused restoration underground and all six journal entries after selling the last quartz and reloading.
+- Build with `ValleyBuild.ProofMac`. Use `-valleyScenario gem-mine` at 390×844, 844×390 and 1280×720. The runs passed. The script walks to the arch, positions Runa beside each seam and shaft, and activates the player controls for extraction, clearing, descent, return and sale. It checks paused restoration underground and all six journal entries after selling the last quartz and reloading.
 - Inspected Entrance, Seam2, Pick0, Ladder0, Ladder1, CrystalChamber, Collection, Sales and Remembered across the player runs. The first run exposed a solo shop storage access before founding. The solo route now opens just gemstone sales. Later captures show clear ladder rungs and crystals beside Runa. The actual generated path is tested in simulation. The scripted captures do not establish human navigation or touch comfort.
 - Mac scenarios map-dungeon, copper, solo-trails, nordic and recovery passed. The smith-order proof passed after removing the obsolete spear commission. Rod and VillageOrder show the four remaining orders.
 - Validate with `python3 Tools/check-openspec.py origin/main` and `openspec validate --all --strict`. Keep this change active for owner review. The trial uses six persistent levels with two specimens per level and prices from one to six coins. Review how easily the player recognises a covered shaft, returns to the surface and finds the trading route.
@@ -33,11 +33,13 @@ The CC0 comparison at 435e01d7 and the original kit passed ProofMac gem-mine at 
 Head 0c144c69 passed coverage, replay and simulation. Codex review reported no major issues. The owner requested more detailed rocks before adoption.
 
 ## Higher resolution rock comparison
-- [ ] 4.1 Refine stone profiles, edge breaks and surface relief while keeping paths and props fixed.
-- [ ] 4.2 Compare the same entrance, seam, close-up and ladder cover with the previous kit. Verify the player builds and request owner review.
-- [ ] 4.3 Compare the three study shapes in front and right-side views, verify mapped colour and bump relief on the fitted forms.
+- [x] 4.1 Refine stone profiles, edge breaks and surface relief while keeping paths and props fixed.
+- [x] 4.2 Compare the same entrance, seam, close-up and ladder cover with the previous kit. Verify the player builds and request owner review.
+- [x] 4.3 Compare the three study shapes in front and right-side views, verify mapped colour and bump relief on the fitted forms.
 
 ## Mine doors and return
-- [ ] 5.1 Replace ascent and arch exit with direct return from all levels, including pause and mid-strike. Verify starting spot, camp, village and recovery.
+- [x] 5.1 Replace ascent and arch exit with direct return from all levels, including pause and mid-strike. Verify starting spot, camp, village and recovery.
 - [ ] 5.2 Model the outdoor and indoor thresholds and recessed shaft, verify and inspect the same player views.
-- [ ] 4.4 Compare the second material pass with the first in the same profile rig and beside Runa. Hold for the owner.
+- [x] 4.4 Compare the second material pass with the first in the same profile rig and beside Runa. Hold for the owner.
+
+The second mapped pass passed the eight Mac journeys including three sizes of gem-mine. Rendered all three shapes from the front and right. Inspected LooseRock, Pick2, Entrance and Ladder1, checked the public studies against those frames. The full Release suite passed direct return and cancellation. The first MeadowReturn capture still showed the arch on the transition frame. Correct the camera before acceptance.

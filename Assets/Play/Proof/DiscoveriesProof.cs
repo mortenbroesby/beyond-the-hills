@@ -159,7 +159,7 @@ namespace Hills
                 case 9:
                     GuestAction("Resume");
                     Advance(24);
-                    GuestAction("Leave");
+                    GuestAction("Return home");
                     if(town.Cave.Active || !town.SeekingHome || town.Timber!=1 || !Save()) throw new Exception("Return with pack");
                     Shot("MeadowReturn");
                     break;

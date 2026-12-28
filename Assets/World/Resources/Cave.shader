@@ -14,6 +14,7 @@ Shader "Valley/Cave" {
     float3 p:TEXCOORD1;
     float glow:TEXCOORD2;
     float3 sight:TEXCOORD3;
+    float3 local:TEXCOORD4;
  };
  sampler2D _Slate;
  float _Adaptation;
@@ -23,6 +24,7 @@ Shader "Valley/Cave" {
     Output o;
     o.position=UnityObjectToClipPos(v.vertex);
     o.dye=v.color;
+    o.local=v.vertex.xyz;
     o.normal=UnityObjectToWorldNormal(v.normal);
     o.p=mul(unity_ObjectToWorld,v.vertex).xyz;
     o.p.y-=600;
@@ -55,17 +57,30 @@ Shader "Valley/Cave" {
         c*=.77+.22*grain+.16*grit-.18*gravel;
         c+=.06*gravel*smoothstep(.4,.8,grit);
         c+=float3(.02,.05,.06)*smoothstep(.59,.72,valleyNoise(uv*.74)+grit*.1);
-    } else if(i.dye.a>.4 && i.dye.a<.6) {
+    } else if(i.dye.a>.4 && i.dye.a<.7) {
         // Mineral threads follow inclined bedding through adjacent facets.
         float2 stoneUV=p.xz+p.y*float2(.58,-.91);
         // Blend projections in world units so steep walls and caps share texel density.
-        float3 weight=n*n;
-        float3 rock=tex2D(_Slate,p.zy*.41).rgb*weight.x+
-            tex2D(_Slate,p.xz*.41).rgb*weight.y+tex2D(_Slate,p.xy*.41).rgb*weight.z;
+        float3 weight=pow(abs(n),6);
+        weight/=max(.001,weight.x+weight.y+weight.z);
+        float3 projection=p*.36+float3(.28,.11,.52);
+        float3 rock=tex2D(_Slate,projection.zy).rgb*weight.x+
+            tex2D(_Slate,projection.xz).rgb*weight.y+tex2D(_Slate,projection.xy).rgb*weight.z;
         float grit2=dot(rock,float3(.3,.55,.15));
-        c*=clamp(.24+1.86*rock,.52,1.68);
+        c*=clamp(.04+2.42*rock,.21,2.1);
         float bedding=valleyNoise(stoneUV*5.7+grain*.8);
-        float relief=.045*bedding+.014*grit+.034*grit2;
+        float split=0;
+        if(i.dye.a>.6) {
+            // A fork cut into the local block. The joint continues up over the crown.
+            float2 q=i.local.xy;
+            q.y-=.53;
+            q.x+=.057*(bedding-.5)+.013*(grit-.5);
+            float joint=abs(q.x+.12*q.y);
+            float branchLine=abs(q.y-.49*abs(q.x)+.055*(grain-.5));
+            float fissureDistance=q.y>0 ? min(branchLine,abs(q.x)*.2+q.y) : joint;
+            split=1-smoothstep(.005,.033,fissureDistance);
+        }
+        float relief=.024*bedding+.007*grit+.043*grit2-.054*split;
         float3 dx=ddx(p),dz=ddy(p);
         float3 u=cross(dz,n),v=cross(n,dx);
         float det=dot(dx,u);
@@ -79,7 +94,9 @@ Shader "Valley/Cave" {
         c*=.82+.19*grit+.14*grain+.12*grit2+.47*ridge-.19*(1-smoothstep(.02,.095,crack));
         c+=float3(.20,.126,.046)*rust*(thread+.25*grit);
         c+=float3(.115,.12,.14)*thread*smoothstep(.35,.68,grit);
-        if(i.dye.a>.5) {
+        if(i.dye.a>.6) {
+            c=lerp(c,lerp(float3(.047,.031,.023),float3(.90,.54,.12),smoothstep(.54,.77,bedding+.18*grit)),split);
+        } else if(i.dye.a>.5) {
             float vein=abs(frac(bed*.94)-.5);
             c=lerp(c,float3(.83,.73,.60)*light*(.67+grit2),.75*(1-smoothstep(.011,.042,vein)));
         }
@@ -91,7 +108,7 @@ Shader "Valley/Cave" {
     float2 entrance=p.xz-_Entry.xy,deep=p.xz-_Deep.xy;
     c+=float3(.18,.22,.27)*_Entry.z*exp(-dot(entrance,entrance)*.105);
     c+=float3(.04,.19,.30)*_Deep.z*exp(-dot(deep,deep)*.055);
-    c+=float3(1,.52,.16)*i.glow*(1+.025*sin(_Clock*4));
+    c+=float3(1,.52,.16)*i.glow*(i.dye.a>.4 && i.dye.a<.7 ? .41+grit*.38 : 1)*(1+.025*sin(_Clock*4));
     float2 hero=p.xz-_Resident.xz;
     float d=dot(hero,hero);
     c+=float3(.2,.152,.093)*exp(-d*.21);

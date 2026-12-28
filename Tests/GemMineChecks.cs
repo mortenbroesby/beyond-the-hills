@@ -72,11 +72,19 @@ static class GemMineChecks
     {
         var t=Town.NewJourney(9);
         WalkToArch(t);
-        Check(t.EnterCave() && !t.DescendMine() && !t.AscendMine(),"start at entry");
+        Check(t.EnterCave() && !t.DescendMine(),"start at entry");
         var c=t.Cave;
         for(int i=0;i<GemMine.Levels;i++)
         {
-            Check(c.Level==i && c.NearUp && c.FoundCount==i,"new gallery");
+            Check(c.Level==i && c.AtArrival && c.FoundCount==i,"new gallery");
+            var leaving=Restore(t);
+            var unworked=leaving.Cave.Floor.Deposits[0];
+            Stand(leaving.Cave,unworked.x+1,unworked.z);
+            Check(leaving.MineCaveOre(),"begin stroke before leaving");
+            leaving.LeaveCave();
+            Check(leaving.Cave.ExtractionTicks==0 && !leaving.Cave.Mined(0) &&
+                leaving.Workers[0].X==0 && leaving.Workers[0].Z==1 &&
+                SettlementCheckpoint.Accepts(Restore(leaving),false),"return mid-stroke from "+i);
             foreach(var d in c.Floor.Deposits)
             {
                 Stand(c,d.x+1,d.z);
@@ -105,10 +113,11 @@ static class GemMineChecks
             Check(t.DescendMine(),"descend");
             t=Restore(t);
             c=t.Cave;
-            Check(t.AscendMine() && !c.Covered && c.NearDown && c.Mined(0) && c.Mined(1) &&
-                t.DescendMine(),"same opening and worked seams after return");
+            Check(c.AtArrival && c.Level==i+1,"arrive below");
         }
         t.LeaveCave();
+        Check(t.Workers[0].X==0 && t.Workers[0].Z==1 && !t.EnterCave(),"return to starting place");
+        WalkToArch(t);
         Check(t.EnterCave() && c.Mined(0) && c.Level==0,"no entry reset");
         t.LeaveCave();
         Check(t.MoveTo(t.PostX,Town.PostZ+1)=="","visit post");
@@ -212,7 +221,7 @@ static class GemMineChecks
             Check(chart.EnterCave(),"enter after walking");
             chart=Restore(chart);
             chart.LeaveCave();
-            Check(chart.GuidingHero && chart.AtSecret(Secret.Ruins),"leave at arch");
+            Check(chart.GuidingHero && chart.AtHall && SettlementCheckpoint.Accepts(chart,false),"return to hall");
         }
         Console.WriteLine("Passed safe mine routes, six galleries, gem collection, sales, ore and recovery.");
     }

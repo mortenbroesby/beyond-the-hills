@@ -50,7 +50,7 @@ When the visual fit is uncertain, show the owner the reference alongside player 
 
 ## Reference order
 
-**Gem mine · owner trial.** Set warm lamp light against cold quarried walls. Timber supports, cart tracks and rough cut ledges lead into the dark. Distinguish the ladder leading up from the framed hole going down. Give covered shafts a breakable rock. Match the coloured seams to Runa’s illustrated collection. Keep depth and progress between Leave and Pause. Reserve the lower corners for steering and the nearby action.
+**Gem mine · owner trial.** Set warm lamp light against cold quarried walls. Timber supports, cart tracks and rough cut ledges lead into the dark. Frame the arrival in timber. Set the descending ladder inside a dark, lined shaft with iron corners. Give covered shafts a breakable rock. Match the coloured seams to Runa’s illustrated collection. Keep depth and progress between Return home and Pause. Reserve the lower corners for steering and the nearby action.
 
 **Building placement · Unity trial.** Compare the House of Learning [entrance](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Rotation/Plan0.png) and [opposite elevation](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Rotation/Plan2.png) from the same camera. The arrow marks the entrance. Use the [cottage rear](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Rotation/RearCottage.png) to check that the quieter wall still looks inhabited.
 

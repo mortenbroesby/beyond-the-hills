@@ -322,10 +322,10 @@ static class JourneyChecks
                 Check(t.EnterCave() && SettlementCheckpoint.Accepts(t,false),"save inside cave");
                 t=Restore(t);
                 t.Tick(24);
-                Check(t.Cave.Active && t.Cave.NearUp && t.Cave.ExtractionTicks==0,"safe to idle in the mine");
+                Check(t.Cave.Active && t.Cave.AtArrival && t.Cave.ExtractionTicks==0,"safe to idle in the mine");
                 t.LeaveCave();
-                Check(t.AtSecret(Secret.Ruins) && !t.Cave.Active && t.SoloJourney && !t.InvitationSent &&
-                    t.Timber==logs && t.Workers[0].Gear==Gear.Axe,"return to arch with gear "+seed);
+                Check((t.HasStop ? t.NearFire : t.Workers[0].X==0 && t.Workers[0].Z==1) && !t.Cave.Active && t.SoloJourney && !t.InvitationSent &&
+                    t.Timber==logs && t.Workers[0].Gear==Gear.Axe,"return home with gear "+seed);
             }
             Check(SettlementCheckpoint.Accepts(Restore(t),false),"keep "+kind);
         }

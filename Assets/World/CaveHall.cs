@@ -55,8 +55,10 @@ namespace Hills
 
         internal Mesh ShaftCover()
         {
-            Stratum(Cut.Split,Vector3.zero,new(1.78f,1.28f,1.73f),Quaternion.identity,Weather(Stone));
-            for(int i=0;i<9;i++) Nodule(Radial(.72f,.13f,i*PI/4.5f),new(.29f,.22f,.28f),Slate,true);
+            Stratum(Cut.Split,Vector3.zero,new(2.07f,1.02f,1.92f),Quaternion.identity,Dye(0x797470));
+            for(int i=0;i<9;i++)
+                Stratum(i%2==0 ? Cut.Wedge : Cut.Flake,Radial(.78f,0,i*PI/4.5f),
+                    new(.27f+Roll()*.24f,.13f+Roll()*.19f,.33f),Quaternion.Euler(0,i*40,0),Slate);
             return Join("Fallen slab");
         }
 
@@ -78,6 +80,17 @@ namespace Hills
                     if(floor.HasDown && x==floor.DownX && z==floor.DownZ) continue;
                     Facet(p+new Vector3(-.5f,0,-.5f),p+new Vector3(-.5f,0,.5f),
                           p+new Vector3(.5f,0,.5f),p+new Vector3(.5f,0,-.5f),dirt);
+                    if(floor.HasDown)
+                    {
+                        // Pull the four inner grid corners back under the timbers.
+                        for(int i=vertices.Count-4;i<vertices.Count;i++)
+                        {
+                            var v=vertices[i];
+                            float dx=v.x-floor.DownX,dz=v.z-floor.DownZ;
+                            if(Abs(dx)==.5f && Abs(dz)==.5f)
+                                vertices[i]=v+new Vector3(.26f*dx,0,.26f*dz);
+                        }
+                    }
                     // Shared corner shading under stone and timber.
                     for(int i=vertices.Count-4;i<vertices.Count;i++)
                     {
@@ -131,39 +144,60 @@ namespace Hills
             Block(p.x,p.y+.19f,p.z,.11f,.07f,.11f,Tar);
         }
 
-        void Ladder(Vector3 p,bool down)
+        void MinePortal(Vector3 p)
         {
-            // The rails and lower rungs run through a real opening in the floor.
-            if(down) Block(p.x,-1.16f,p.z,1.8f,.08f,1.8f,Dye(0x111423));
-            float low=down ? -1.05f : 0, top=down ? .56f : 2.44f;
-            float z=p.z+(down ? .16f : .86f);
-            for(int side=-1;side<=1;side+=2)
+            // A dark inset between three receding timber sets.
+            Block(p.x,1.05f,p.z+.59f,1.91f,2.1f,.12f,Dye(0x080808));
+            for(int frame=0;frame<3;frame++)
             {
-                Block(p.x+side*.36f,(low+top)*.5f,z,.102f,top-low,.11f,Pine);
-                Block(p.x+side*.36f,top-.12f,z,.12f,.085f,.13f,Iron);
-                if(down)
+                float z=p.z+.26f*frame;
+                var wood=frame==0 ? Bark : Tar;
+                Block(p.x,2.05f,z,2.31f,.24f,.24f,wood);
+                for(int s=-1;s<=1;s+=2)
                 {
-                    Block(p.x+side*.59f,.065f,p.z,.19f,.17f,1.4f,Bark);
-                    Block(p.x,.065f,p.z+side*.59f,1,.17f,.19f,Heart);
-                    for(int end=-1;end<=1;end+=2)
+                    float x=p.x+s*.88f;
+                    Block(x,1,z,.23f,2,.22f,wood);
+                    Beam(new(x,1.37f,z),new(x-s*.52f,1.95f,z),.14f,wood);
+                    if(frame!=0) continue;
+                    foreach(float y in new[]{.17f,1.73f,2.05f})
                     {
-                        Block(p.x+.59f*side,.157f,p.z+.59f*end,.215f,.032f,.214f,Iron);
-                        Block(p.x+.59f*side,.193f,p.z+.59f*end,.072f,.056f,.072f,Burnished);
+                        Block(x,y,z,.265f,.14f,.262f,Iron);
+                        Block(x,y,z-.14f,.054f,.054f,.045f,Burnished);
                     }
                 }
             }
-            for(float y=low+.13f;y<top-.05f;y+=.275f) Block(p.x,y,z,.74f,.067f,.085f,Heart);
-            if(!down)
+            PitLamp(p+new Vector3(.57f,1.58f,-.21f));
+            Block(p.x+.57f,1.88f,p.z-.21f,.04f,.16f,.04f,Iron);
+            for(int i=-1;i<=1;i++) Block(p.x,.032f,p.z+i*.16f,1.54f,.071f,.146f,Weather(Heart));
+        }
+
+        void Shaft(Vector3 p)
+        {
+            Block(p.x,-1.7f,p.z,1.7f,.06f,1.7f,Dye(0x090806));
+            for(int s=-1;s<=1;s+=2)
             {
-                for(int s=-1;s<=1;s+=2)
+                // Darker boards with depth. Seat both sets beneath the rim.
+                for(int i=0;i<8;i++)
                 {
-                    Block(p.x+.56f*s,1.23f,z+.47f,.17f,2.45f,.17f,Bark);
-                    Block(p.x+.56f*s,2.42f,z+.42f,.18f,.18f,1.12f,Heart);
-                    Block(p.x,2.54f,z+.42f+.48f*s,1.42f,.19f,.17f,Bark);
-                    Block(p.x+.56f*s,.12f,z+.47f,.2f,.21f,.2f,Iron);
+                    var lining=Color.Lerp(Bark,Dye(0x0e0b0a),.32f+i*.095f);
+                    Block(p.x+.635f*s,-.106f-i*.21f,p.z,.11f,.204f,1.37f,lining);
+                    Block(p.x,-.106f-i*.21f,p.z+.635f*s,1.17f,.204f,.11f,lining);
                 }
-                PitLamp(new(p.x+.53f,2.14f,z-.14f));
+                Block(p.x+.698f*s,.048f,p.z,.227f,.20f,1.62f,Weather(Bark));
+                Block(p.x,.048f,p.z+.698f*s,1.18f,.20f,.227f,Heart);
+                for(int end=-1;end<=1;end+=2)
+                {
+                    float x=p.x+.692f*s,z=p.z+.692f*end;
+                    Block(x,.156f,z,.25f,.035f,.25f,Iron);
+                    Block(x,.19f,z,.079f,.045f,.079f,Burnished);
+                    Block(x,.049f,z+.113f*end,.16f,.19f,.032f,Iron);
+                    Block(x+.113f*s,.049f,z,.032f,.19f,.16f,Iron);
+                }
+                Block(p.x+s*.355f,-.69f,p.z+.405f,.096f,1.83f,.109f,Pine);
+                Block(p.x+s*.355f,.178f,p.z+.405f,.112f,.07f,.127f,Iron);
             }
+            for(int i=0;i<7;i++)
+                Block(p.x,.044f-i*.252f,p.z+.376f,.715f,.076f,.097f,Color.Lerp(Heart,Tar,i*.15f));
         }
 
         void Trolley(Vector3 origin,Quaternion turn)
@@ -315,9 +349,9 @@ namespace Hills
             Vector3 Pos((int x,int z) p) => new(p.x,0,p.z);
             var path=floor.RoutePoints;
             Vector3 entry=Pos(path[0]),end=Pos(path[^1]);
-            Ladder(entry,false);
+            MinePortal(entry+Vector3.forward);
             Haulage(floor);
-            lights[0]=entry+new Vector3(.53f,2.14f,.72f);
+            lights[0]=entry+new Vector3(.57f,1.58f,.79f);
             for(int i=1;i<path.Length;i++)
             {
                 var a=Pos(path[i-1]);
@@ -338,7 +372,7 @@ namespace Hills
                 for(int i=0;i<5;i++)
                     Nodule(new Vector3(d.x,.06f,d.z)+Radial(.33f,0,i*PI*.4f),
                         new(.32f,.11f+Roll()*.12f,.29f),Slate,true);
-            if(floor.HasDown) Ladder(end,true);
+            if(floor.HasDown) Shaft(end);
             var lampPost=end+new Vector3(-1.75f,0,.65f);
             Block(lampPost.x,.58f,lampPost.z,.15f,1.14f,.15f,Bark);
             lights[^1]=lampPost+Vector3.up*1.31f;

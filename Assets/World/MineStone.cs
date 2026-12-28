@@ -51,7 +51,7 @@ namespace Hills
             {
                 vertices.Add(p);
                 var tone=stone*light;
-                tone.a=cut==Cut.Shelf ? .56f : .45f;
+                tone.a=cut==Cut.Shelf ? .56f : cut==Cut.Split ? .66f : .45f;
                 colours.Add(tone);
             }
             var crown=new Vector3(cut==Cut.Fin ? (flip ? -24 : 24) : 6,cut==Cut.Flake ? 68 : cut==Cut.Saddle ? 62 : cut==Cut.Fin ? 74 : 88,-9);
@@ -90,13 +90,7 @@ namespace Hills
                     triangles.Add(a); triangles.Add(b+1); triangles.Add(b);
                 }
                 triangles.Add(Index(i,6)); triangles.Add(tip); triangles.Add(Index(i+1,6));
-                if(cut!=Cut.Split || i%samples!=0 || !(i/samples is 1 or 4 or 6)) continue;
-                // Follow the actual crown and broken shoulder down to the base.
-                var joint=vertices[Index(i,6)];
-                Beam(vertices[tip],joint,.036f,Tar);
-                Beam(joint,vertices[Index(i,5)],.033f,Tar);
-                for(int j=4;j>1;j--) Beam(vertices[Index(i,j)],vertices[Index(i,j-1)],.03f,Tar);
-                if(i/samples==4) Beam(joint,Vector3.Lerp(joint,vertices[Index(i+2,5)],.56f),.024f,Burnished);
+
             }
         }
 
