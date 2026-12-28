@@ -200,7 +200,7 @@ namespace Hills
             if(p==Panel.Restorations) restorationAdvice=town.RestorationAdvice();
             if(p==Panel.Journey) difficulty=Difficulty.Normal;
             if(p==Panel.Setup) shortFirstYear=false;
-            if(p==Panel.Construct) { unlockProject=null; buildOffset=0; buildGroup=BuildHome; }
+            if(p==Panel.Construct && panel!=Panel.Power && !(panel==Panel.Knowledge && researchFromBuild)) BrowsePlans(0);
             if(p==Panel.Goods) goodsGroup=0;
             if(p==Panel.Pack) ResetPack();
             if(p==Panel.Chest) ResetChest();
@@ -237,17 +237,8 @@ namespace Hills
             if(panel==Panel.Map && MeadowControls && ActionMenu) { BackFromActions(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
-            if(panel==Panel.Construct && unlockProject.HasValue) { unlockProject=null; return; }
-            if(panel==Panel.Construct && buildGroup!=BuildHome) { buildGroup=BuildHome; buildOffset=0; return; }
-            if(panel==Panel.Knowledge && researchFromBuild)
-            {
-                int group=buildGroup;
-                float offset=buildOffset;
-                Open(Panel.Construct);
-                buildGroup=group;
-                buildOffset=offset;
-                return;
-            }
+            if(panel==Panel.Construct && expandedPlan>=0) { ExpandPlan(-1); return; }
+            if(panel==Panel.Knowledge && researchFromBuild) { Open(Panel.Construct); return; }
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Food) { Open(foodOrigin); return; }

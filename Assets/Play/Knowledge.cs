@@ -335,8 +335,8 @@ namespace Hills
             else if(done && inspected==Study.Metalworking)
             {
                 Open(Panel.Construct);
-                buildGroup=AllProjects;
-                buildOffset=Min(BuildLimit,System.Array.IndexOf(Projects,(Kind?)Kind.Kiln)/BuildColumns*(CardHeight+CardGap));
+                BrowsePlans(AllProjects);
+                buildOffset=PlanOffset(System.Array.IndexOf(Projects,(Kind?)Kind.Kiln));
             }
             else if(done && inspected==Study.Smoking) OpenSmoking();
             else if(done && inspected==Study.Handcarts && town.PostIndex>=0) SelectSite(town.PostIndex,true);
