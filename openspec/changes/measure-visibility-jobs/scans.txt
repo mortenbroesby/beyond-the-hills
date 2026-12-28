@@ -1,0 +1,45 @@
+probe-mac
+TRIAL residents=32 workers=3 nativeBytes=283900
+TRIAL Current us median=5081.84 p95=13170.07 max=16482.86 burst=0 gc=0
+TRIAL Rows us median=1453.73 p95=5023.02 max=7410.98 burst=0 gc=0
+TRIAL Native us median=2969.32 p95=6082.91 max=9871.78 burst=0 gc=0
+TRIAL Job us median=1326.77 p95=4849.78 max=12567.06 burst=0 gc=0
+TRIAL CompiledRun us median=219.19 p95=1865.66 max=3930.54 burst=60 gc=0
+TRIAL CompiledJob us median=227.03 p95=1972.59 max=7010.43 burst=60 gc=0
+TRIAL parity passed
+warm-mac
+TRIAL residents=32 workers=3 nativeBytes=283900
+TRIAL Current us median=7168.60 p95=13846.74 max=23533.49 burst=0 gc=0
+TRIAL Rows us median=1265.66 p95=8705.66 max=19470.47 burst=0 gc=0
+TRIAL Native us median=3820.36 p95=7720.26 max=11697.73 burst=0 gc=0
+TRIAL Job us median=2552.26 p95=6943.55 max=7562.13 burst=0 gc=0
+TRIAL CompiledRun us median=225.39 p95=663.30 max=4825.12 burst=60 gc=0
+TRIAL CompiledJob us median=244.56 p95=853.75 max=15243.11 burst=60 gc=0
+TRIAL parity passed
+probe-web2
+TRIAL residents=32 workers=0 nativeBytes=283900
+TRIAL Current us median=25000.00 p95=35750.00 max=38750.00 burst=0 gc=-1
+TRIAL Rows us median=4000.00 p95=10750.00 max=15250.00 burst=0 gc=-1
+TRIAL Native us median=250.00 p95=1625.00 max=4250.00 burst=0 gc=-1
+TRIAL Job us median=250.00 p95=2375.00 max=5000.00 burst=0 gc=-1
+TRIAL CompiledRun us median=250.00 p95=875.00 max=5000.00 burst=0 gc=-1
+TRIAL CompiledJob us median=250.00 p95=2375.00 max=4250.00 burst=0 gc=-1
+TRIAL parity passed
+warm-web
+TRIAL residents=32 workers=0 nativeBytes=283900
+TRIAL Current us median=36750.00 p95=49250.00 max=63125.00 burst=0 gc=-1
+TRIAL Rows us median=2875.00 p95=10500.00 max=26000.00 burst=0 gc=-1
+TRIAL Native us median=375.00 p95=3500.00 max=4750.00 burst=0 gc=-1
+TRIAL Job us median=375.00 p95=5875.00 max=27875.00 burst=0 gc=-1
+TRIAL CompiledRun us median=375.00 p95=6625.00 max=11375.00 burst=0 gc=-1
+TRIAL CompiledJob us median=375.00 p95=3375.00 max=8250.00 burst=0 gc=-1
+TRIAL parity passed
+tier-web
+TRIAL residents=32 workers=0 nativeBytes=283900
+TRIAL Current us median=40750.00 p95=51750.00 max=59750.00 burst=0 gc=-1
+TRIAL Rows us median=3375.00 p95=12375.00 max=28125.00 burst=0 gc=-1
+TRIAL Native us median=375.00 p95=1875.00 max=9125.00 burst=0 gc=-1
+TRIAL Job us median=375.00 p95=7125.00 max=10375.00 burst=0 gc=-1
+TRIAL CompiledRun us median=375.00 p95=1875.00 max=22625.00 burst=0 gc=-1
+TRIAL CompiledJob us median=375.00 p95=6500.00 max=16375.00 burst=0 gc=-1
+TRIAL parity passed
