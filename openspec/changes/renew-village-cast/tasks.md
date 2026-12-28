@@ -1,0 +1,30 @@
+## 1. Baseline and first contrasting pair
+
+- [x] 1.1 Inventory all eighteen non-hero slots and review the current player portraits in the population proof. Record the [roster](design.md).
+- [x] 1.2 Draw Marta and Erik individually in matching front and side T-poses. Review against existing captures and Runa.
+- [ ] 1.3 Sculpt, texture and rig both. Compare the hands, faces, stance and silhouette against their sheets.
+- [ ] 1.4 Build a repeatable import for both and measure mesh, texture, animation, memory and player costs before scaling up.
+- [ ] 1.5 Integrate both and inspect walking, turning, loads, tools and work in the player at desktop and phone sizes.
+
+## 2. Complete twelve base prototypes
+
+For each pair preserve the two drawings, editable models and maps, check rig and fit, then integrate and review the player views before marking it complete.
+
+- [ ] 2.1 Liv and Nils
+- [ ] 2.2 Signe and Ida
+- [ ] 2.3 Oskar and Freja
+- [ ] 2.4 Astrid and Ingrid
+- [ ] 2.5 Leif and the merchant
+
+## 3. Complete the remaining identities
+
+- [ ] 3.1 Draw, model and verify Alva, Tor and Birk with their own clothing, faces and silhouettes.
+- [ ] 3.2 Draw, model and verify Rune, Solveig and the surveyor. Check both indoor hosts.
+- [ ] 3.3 Verify later arrivals, People, work and same-build recovery. Compare crowded performance with the baseline and inspect all bearings at phone and desktop sizes.
+- [ ] 3.4 Retire unused old model resources and generators, validate coverage and record final evidence.
+
+## Baseline
+
+The Mac population proof on the playable Runa branch passed cast bounds, grips and roster checks. Inspected the named Cast images for all 18 non-hero entries. Current clothing relies heavily on the same zigzag yoke and trouser cut. Preserve the recognisable hair, silhouettes and palette cues while varying garment construction.
+
+Reviewed [the two full T-pose sheets](../../../art/village-cast/README.md) at 1536 × 1024. The shoulder-height hands are visible end-on in both profiles. Use Marta’s front view to resolve the pouch and braid sides.
