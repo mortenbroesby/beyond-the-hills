@@ -431,6 +431,7 @@ namespace Hills
             // Long, soft shadows near the horizon, contact shade under moonlight.
             float low=Clamp01(Abs(hour-12)/(12-rise));
             var sun=new Vector4(.32f+.27f*low,.46f+.32f*low,.32f*(1-.82f*night),0);
+            NordicSky(hour,rise,set,light,reduced,ref sun);
             shade.SetVector("_Sun",sun);
             solidSurface.SetVector("_Sun",sun);
             fog.SetFloat("_Clock",reduced ? 0 : clock);

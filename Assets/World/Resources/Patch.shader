@@ -16,6 +16,14 @@ Shader "Valley/Patch" {
  v2f vert(appdata_base v){
     v2f o;
     o.pos=UnityObjectToClipPos(v.vertex);
+    if(_Passes.y>.5 && _Cast.x!=0) {
+        float3 anchor=mul(unity_ObjectToWorld,float4(.59/1.75,.87/1.33,0,1)).xyz;
+        float width=length(mul((float3x3)unity_ObjectToWorld,float3(1,0,0)))/1.75;
+        float2 p=v.texcoord.xy*float2(1.75,1.33)-float2(.59,.87);
+        float2 cast=normalize(_SkyArc.xy);
+        anchor.xz+=width*(float2(cast.y,-cast.x)*p.x-cast*p.y);
+        o.pos=UnityWorldToClipPos(anchor);
+    }
     o.uv=v.texcoord.xy*2-1;
     return o;
  }
@@ -38,17 +46,18 @@ Shader "Valley/Patch" {
         // atlas mip softens the penumbra without a second draw or blur pass.
         float2 p=(i.uv*.5+.5)*float2(1.75,1.33)-float2(.59,.87);
         float h=-p.y/_Sun.y;
-        float2 uv=float2(_Cast.w+_Cast.x*(p.x-_Sun.x*h),_Cast.z+h*_Cast.y);
+        float drift=_Sun.x*(1-_Passes.y);
+        float2 uv=float2(_Cast.w+_Cast.x*(p.x-drift*h),_Cast.z+h*_Cast.y);
         float2 edge=min(uv,1-uv);
         float coverage=smoothstep(0,.045,min(edge.x,edge.y));
         float mip=lerp(2.4,4.6,saturate(h));
         float leaf=tex2Dlod(_MainTex,float4(_Rect.xy+saturate(uv)*_Rect.zw,0,mip)).a;
         float sun=_Sun.z*smoothstep(.04,.91,leaf)*coverage;
         float r=_Cast.z>.1 ? .49 : .34;
-        float contact=.60*(1-smoothstep(.03,r,length(p*float2(1,1.14))));
+        float contact=(.60+.14*_Passes.x)*(1-smoothstep(.03,r,length(p*float2(1,1.14))));
         return float4(displayColor(float3(.075,.12,.17)),contact+sun*(1-contact));
     }
-    float alpha=.52*(1-smoothstep(.12,1,length(i.uv)));
+    float alpha=(.52+.16*_Passes.x)*(1-smoothstep(.12,1,length(i.uv)));
     return float4(displayColor(float3(.10,.15,.09)),alpha);
  }
  ENDCG

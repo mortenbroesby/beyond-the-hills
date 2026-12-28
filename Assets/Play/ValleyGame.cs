@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Bonfire, Road, Decorate, Bridge, Field, Poles, Wind, Machinery }
-        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Lighting, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -57,6 +57,7 @@ namespace Hills
             LoadArt();
             music=PlayerPrefs.GetInt(MusicKey,1)!=0;
             nature=PlayerPrefs.GetInt(NatureKey,1)!=0;
+            lightOptions=(ValleyLight)PlayerPrefs.GetInt(LightingKey,0) & ValleyLight.All;
             reduced=PlayerPrefs.GetInt(MotionKey,0)!=0;
             showTrailTime=PlayerPrefs.GetInt(TrailTimeKey,0)!=0;
             reverse=PlayerPrefs.GetInt(ReverseKey,0)!=0;
@@ -80,6 +81,7 @@ namespace Hills
             // Restoring hands the loaded object to the live simulation. Keep an independent checkpoint.
             if(restore!=null) saved=temporary ? ValleySave.Parse(JsonUtility.ToJson(restore),true) : ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
+            world.Lighting=lightOptions;
             world.Init(town);
             DetailLandscape();
             world.BeginAtmosphere();

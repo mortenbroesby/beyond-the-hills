@@ -157,7 +157,35 @@ Shader "Valley/Meadow" {
     float2 hearth=p-_CampLight.xy;
     float pool=saturate(1-dot(hearth,hearth)*.59);
     amber+=_CampLight.z*pool*pool*(.47+_Daylight.x);
-    return float4(displayColor(saturate(daylight(land)+amber*float3(.22,.094,.015))),1);
+    land=daylight(land);
+    if(_LightBounds.w>.5) {
+        float4 field=valleyField(p);
+        float day=1-_Daylight.x;
+        float waterMask=1-smoothstep(-.05,.035,bank);
+        float phase=dot(p,float2(.78,.28))-_SkyArc.z*1.28;
+        land=outsideLight(land,p,field,i.slope*.48,1,0);
+        if(_Climate.x>.5) {
+            float wind=sin(phase*2+3*patches)*sin(phase*.56+grit*.22);
+            land+=.041*wind*day*(1-worn)*(1-_Seasons.w)*(1-waterMask)*_Climate.w;
+            float puddle=smoothstep(.65,.81,patches+.09*bend.x)*(1-smoothstep(.01,.14,i.slope));
+            float3 sheen=lerp(land*.73,float3(.34,.47,.54)*(.36+.64*day)+.04*wind,puddle*.7);
+            land=lerp(land,sheen,_Climate.z*(1-waterMask));
+        }
+        if(_Climate.y>.5) {
+            float sparkle=smoothstep(.973,.998,grit)*saturate(sin(phase+p.x*11));
+            land+=.27*_Seasons.w*day*sparkle*closeGrass;
+        }
+        if(waterMask>0) {
+            float bands=sin(p.x*11+phase*2+sin(p.y*8))+sin(p.y*13+_SkyArc.z*1.5+sin(7*p.x));
+            float crest=smoothstep(.92,1.87,bands);
+            float shallow=smoothstep(-1.3,-.08,bank);
+            float path=smoothstep(.25,1,1-abs((p.x-.5*(bounds.x+bounds.y))/max(.5,.5*(bounds.y-bounds.x))-.54*_SkyArc.x));
+            land+=_Climate.y*waterMask*day*(float3(.15,.24,.21)*shallow*crest+
+                float3(.51,.42,.26)*path*crest*crest);
+            land+=_Passes.w*_Daylight.x*field.a*waterMask*float3(.91,.42,.08)*(.07+.93*crest);
+        }
+    }
+    return float4(displayColor(saturate(land+amber*float3(.22,.094,.015))),1);
  }
  ENDCG
  }
