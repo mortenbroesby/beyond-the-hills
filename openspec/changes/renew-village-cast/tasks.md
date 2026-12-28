@@ -2,7 +2,7 @@
 
 - [x] 1.1 Inventory all eighteen non-hero slots and review the current player portraits in the population proof. Record the [roster](design.md).
 - [x] 1.2 Draw Marta and Erik individually in matching front and side T-poses. Review against existing captures and Runa.
-- [ ] 1.3 Sculpt, texture and rig both. Compare the hands, faces, stance and silhouette against their sheets.
+- [ ] 1.3 Sculpt and texture both, then fit Runa’s rig and clips. Compare the hands, faces, stance and silhouette against their sheets.
 - [ ] 1.4 Build a repeatable import for both and measure mesh, texture, animation, memory and player costs before scaling up.
 - [ ] 1.5 Integrate both and inspect walking, turning, loads, tools and work in the player at desktop and phone sizes.
 
