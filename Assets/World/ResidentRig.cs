@@ -210,7 +210,6 @@ namespace Hills
             }
             if(traveller!=null)
             {
-                PackPose=torso;
                 // Locomotion already includes weight shift, shoulder rotation and forward lean.
                 bool working=loaded || strike>0 || tend>0 || lift>0 || hold!=Hold.Ordinary;
                 traveller.Pose(cycle,weight,working ? torso : Matrix4x4.identity,joints,

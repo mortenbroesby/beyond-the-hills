@@ -180,6 +180,76 @@ namespace Hills
             }
         }
 
+        internal void CheckPack(string folder,int tier)
+        {
+            var root=new GameObject("Trail pack fit");
+            var camera=root.AddComponent<Camera>();
+            var rig=DrawWalker(Worker.HeroFace,"Runa",root.transform,out var body);
+            MeshFilter bag=null;
+            var target=new RenderTexture(480,600,24) {antiAliasing=4};
+            var pixels=new Texture2D(480,600,TextureFormat.RGB24,false);
+            var active=RenderTexture.active;
+            try
+            {
+                camera.enabled=false;
+                camera.orthographic=true;
+                camera.orthographicSize=.46f;
+                camera.targetTexture=target;
+                camera.cullingMask=1<<30;
+                camera.clearFlags=CameraClearFlags.SolidColor;
+                camera.backgroundColor=new Color(.91f,.875f,.78f);
+                body.gameObject.layer=30;
+                body.transform.localPosition=new Vector3(0,-.565f,3);
+                void Study(string label,float yaw,float speed,float reach=0,float cycle=.3f)
+                {
+                    rig.Pose(cycle,Mathf.Clamp01(speed),Good.None,0,tend:reach,run:Mathf.Max(0,speed-1));
+                    OutfitTraveller(rig,body.transform,ref bag);
+                    bag.gameObject.layer=30;
+                    if(bag.sharedMesh!=bags[tier] || Vector3.Distance(bag.transform.localPosition,
+                        rig.PackPose.GetColumn(3))>.001f) throw new Exception("Pack attachment "+tier);
+                    body.transform.localRotation=Quaternion.Euler(0,yaw,0);
+                    camera.Render();
+                    RenderTexture.active=target;
+                    pixels.ReadPixels(new Rect(0,0,480,600),0,0);
+                    File.WriteAllBytes(Path.Combine(folder,"Pack"+tier+label+".png"),pixels.EncodeToPNG());
+                }
+                Study("Rear",0,0);
+                Study("Walk",90,1);
+                Study("Run",-65,2);
+                Study("Bend",90,0,1);
+                if(tier==2)
+                {
+                    foreach(string clip in new[]{"Walk","Run"})
+                    {
+                        Vector3 previous=default,first=default;
+                        float low=1,high=-1;
+                        for(int i=0;i<=20;i++)
+                        {
+                            Study(clip+i.ToString("D2"),-70,clip=="Walk" ? 1 : 2,cycle:i/20f);
+                            var basePoint=bag.transform.localPosition+bag.transform.localRotation*Vector3.down*.09f;
+                            if(i==0) first=basePoint;
+                            else if(Vector3.Distance(basePoint,previous)>.065f) throw new Exception(clip+" pack jump");
+                            if(i==20 && Vector3.Distance(first,basePoint)>.0001f) throw new Exception(clip+" pack seam");
+                            previous=basePoint;
+                            low=Mathf.Min(low,basePoint.y);
+                            high=Mathf.Max(high,basePoint.y);
+                        }
+                        Debug.Log("VALLEY "+clip+" pack travel "+(high-low));
+                    }
+                    rig.Pose(0,0,Good.None,0);
+                    var stopped=rig.PackPose;
+                    rig.Pose(.6f,0,Good.None,0);
+                    if(rig.PackPose!=stopped) throw new Exception("Pack moved at rest");
+                }
+            }
+            finally
+            {
+                RenderTexture.active=active;
+                camera.targetTexture=null;
+                Destroy(target); Destroy(pixels); Destroy(root);
+            }
+        }
+
         internal int PoseRequests;
         partial void BeginResidentSample() => PoseRequests=0;
         partial void CountResidentPose() => PoseRequests++;

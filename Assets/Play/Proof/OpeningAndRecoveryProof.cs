@@ -2878,6 +2878,7 @@ namespace Hills
                     world.Turn(1,true);
                     world.Turn(1,true);
                     CloseView();
+                    world.CheckPack(folder,tier);
                     Shot("Back"+tier);
                     break;
                 case 2:
