@@ -8,9 +8,9 @@ static class NeighbourWalkChecks
         if(!ok) throw new Exception(reason);
     }
 
-    static Town Village(int adults=2)
+    static Town Village(int adults=2,int hallX=-4)
     {
-        var t=CommunityChecks.Arrived(-4);
+        var t=CommunityChecks.Arrived(hallX);
         Check(t.SettleHere(false),"Confirm the village");
         t.Berries=t.Fish=4; // Keep the walk candidates available instead of stocking the kitchen.
         t.Tick(18,busy:true);
@@ -78,10 +78,14 @@ static class NeighbourWalkChecks
         t.Sites[1].Suspended=true;
         Check(!t.InviteWalk(e),"No open gate");
         t.Sites[1].Suspended=false;
-        t.Sites[1].X=t.RiverX(0)+2;
-        Check(t.Sites[1].X-t.HallX<=14 && t.TravelTime(t.HomeX,t.HomeZ,t.Sites[1].GateX,1)<0 &&
-            !t.InviteWalk(m),"No route across an unbridged river");
-        t.Sites[1].X=-9;
+        // A wider river needs a nearer hall to keep the opposite home
+        // inside the social walk radius and isolate the missing route.
+        var banks=Village(hallX:2);
+        var house=banks.Sites[1];
+        house.X=banks.RiverX(0)+banks.HalfWidth(0)+3;
+        Check(house.X-banks.HallX<=14 && banks.Inside(house.GateX,house.GateZ) &&
+            banks.TravelTime(banks.HomeX,banks.HomeZ,house.GateX,house.GateZ)<0 &&
+            !banks.InviteWalk(banks.Workers[0]),"No route across an unbridged river");
         t.Day=22;
         t.DayTick=Town.SupperTick-190;
         Check(!t.MoonUp && !t.InviteWalk(m) && m.Task==Work.Idle && e.Task==Work.Idle,

@@ -196,6 +196,9 @@ static class JourneyChecks
             Check(t.Day==3 && !t.MarketOpen,"before market");
             t.Tick(1);
             if(plan>=0) Check(t.TakeControl(t.Player),"guide shopper");
+            // A longer fishing trip can leave Runa carrying a catch at opening.
+            // Selection lets her finish the delivery before taking a walk order.
+            for(int i=0;i<500 && !t.CanArrangePack;i++) t.Tick(.05f);
             Check(t.MarketOpen && (t.AtMarket || !t.Barter(3,0)) && t.MoveTo(t.MarketX,t.MarketZ+1)=="","visit market");
             for(int i=0;i<500 && t.HasTarget;i++) t.Tick(.05f);
             var w=t.Workers[t.Player];

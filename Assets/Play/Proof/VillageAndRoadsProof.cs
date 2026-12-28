@@ -42,7 +42,7 @@ namespace Hills
                     if(!town.Bridges.Contains(6)) throw new Exception("Bridge not built");
                     Aim(12,6,narrow ? 9 : 5);
                     var river=world.transform.Find("Meadow and stream").GetComponent<MeshFilter>().sharedMesh;
-                    if(!Array.Exists(river.vertices,p=>p.x==12 && p.z==-6 && p.y<-.65f))
+                    if(!Array.Exists(river.vertices,p=>p.x==11 && p.z==-6 && p.y<-.65f))
                         throw new Exception("River must sit below the landings");
                     var deck=world.transform.Find("Bridge/Timber crossing");
                     if(!deck || deck.GetComponent<MeshRenderer>().bounds.min.y>-.28f)
@@ -61,12 +61,23 @@ namespace Hills
                     // Expose the course only for the survey, after the natural opening.
                     Array.Fill(town.Discovered,-1);
                     town.DiscoveryRevision++;
-                    Aim(9,0,12); Shot("Course"); break;
+                    world.CheckSplines();
+                    Aim(17,9,20); Shot("Course"); break;
                 case 7:
-                    Aim(11,5,5); Shot("Pool"); break;
+                    Aim(12,10,8); Shot("Pool"); break;
                 case 8:
                     world.Turn(1,true);
-                    Aim(9,-5,6); Shot("Narrows"); break;
+                    Aim(28,13,12); Shot("Narrows"); break;
+                case 9:
+                    int edge=town.MapMaxCoord;
+                    int inlet=0;
+                    while(inlet<edge && !town.Water(edge,inlet)) inlet++;
+                    if(inlet==edge) throw new Exception("Missing eastern river");
+                    Aim(edge-4,inlet,10); world.CheckSplines(); Shot("East"); break;
+                case 10:
+                    Aim(town.RiverX(town.MapMaxCoord),town.MapMaxCoord-4,10); world.CheckSplines(); Shot("North"); break;
+                case 11:
+                    Aim(town.RiverX(-town.MapRadius),4-town.MapRadius,10); world.CheckSplines(); Shot("Outlet"); break;
             }
             return ProofAction.Hold;
         }
