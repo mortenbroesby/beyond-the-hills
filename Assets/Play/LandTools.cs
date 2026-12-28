@@ -70,17 +70,28 @@ namespace Hills
             if(Button(x+238,y+4,126,target.HasValue ? "Cancel" : "Done")) Map();
         }
 
-        void LevelPanel(float x,float y,Vector2Int p)
+        bool foundation;
+        void LevelPanel(float x,float y,Vector2Int p,(bool cut,bool support,int low,int high) options)
         {
             var area=Town.Yard(p.x,p.y,blueprint,planFacing);
-            int level=town.Rise(p.x,p.y);
-            Card(x,y-80,370,136);
-            Label(x+6,y-78,358,37,$"Level {area.Width/2} × {area.Height/2} · height in tiles {TileHeight(level)}",18,true,Gold);
-            Label(x+6,y-44,358,40,"Shape the ground, then confirm construction.",15);
-            if(Button(x+6,y+4,148,"Level site",true))
+            bool raised=options.support && (foundation || !options.cut);
+            bool clear=raised && world.NeedsClearing(area);
+            Card(x,y-131,370,187);
+            Label(x+6,y-129,358,32,$"{BuildingName(blueprint)} · {TileHeight(options.low)} to {TileHeight(options.high)} tiles",17,true,Gold);
+            bool dig=Button(x+6,y-96,175,"Excavate",!raised,options.cut,16);
+            if(Button(x+187,y-96,177,"Foundation",raised,options.support,16) || dig)
             {
+                foundation=!dig;
+                PreviewPlan(p);
+                return;
+            }
+            Label(x+4,y-48,362,44,raised ? "Keep the slope · "+town.Projects(blueprint).Proposal :
+                "Lower the yard permanently, then build.",15);
+            if(Button(x+6,y+4,148,raised ? (clear ? "Clear & build" : "Build here") : "Dig yard",true,true,16))
+            {
+                if(raised) { ConfirmTool(); return; }
                 world.HidePreview();
-                if(town.Shape(area,Grade.Level,level)) Save();
+                if(town.Shape(area,Grade.Level,options.low)) Save();
                 PreviewPlan(p);
                 return;
             }

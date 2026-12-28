@@ -708,7 +708,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-[Terraces and river crossings](README.md#shape-the-valley) extend decisions 05, 06, 11, 12, 20 and 27. The terrain trial uses half-tile levels with walkable single steps, a lower hillside bakehouse and fitted decks across variable widths. [Checks and owner review](openspec/changes/shape-living-valley/tasks.md).
+[Terraces and river crossings](README.md#shape-the-valley) extend decisions 05, 06, 11, 12, 20 and 27. The terrain trial uses half-tile levels with walkable single steps, a choice of excavating a yard or supporting a building on removable piers, a lower hillside bakehouse and fitted decks across variable widths. [Checks and owner review](openspec/changes/shape-living-valley/tasks.md).
 
 [Hill pass](README.md#walk-the-hill-pass) applies decisions 05, 06, 11, 12, 20 and 27 to both ordinary starts. Runa can exchange personal supplies with a friendly hill baker. Before founding she can trade digging time for a smaller timber bill and recovered stone at one fixed bank. The existing meadow camp and upgrade remain available. [Checks and outstanding playtest](openspec/changes/carve-hill-baker-pass/tasks.md).
 

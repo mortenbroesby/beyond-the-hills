@@ -25,3 +25,6 @@ The phone comparison showed that the river read as paint and the shelf pinched i
 ## Half-height levels
 
 A horizontal cell spans one world unit. Each integer level spans half a unit. The former three-grade shelf rose 1.2 units. To reduce its overall height, use two levels with a one-level approach. Interpolate single steps and expose stone at larger differences, with the same threshold for route previews, active walkers, roads, fill and safety checks. Spread the natural climb over benches while preserving the pass, water datum, opening meadow and dig. Keep simulation grades integral and convert to world units for meshes, picking and labels. Compare the same player shots against Valley 449. Leave costs, inventory, camera tilt and save policy intact.
+
+## Building on a slope
+Decisions 05, 06, 11, 12, 20 and 27. Preview a permanent cut to the lowest yard level or fit a timber floor on stone footings at the highest level. Allow up to one tile under the structure with at most a half-step at the accessible door. Keep earth under a foundation and reuse ordinary material budgets. Only the player may explicitly opt into this method. Keep the existing centre grade available via Land. Check protection, gate access, rotation and clearing before an order. Restore the chosen method with the site. Leave the owner’s visual review open.

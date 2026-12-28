@@ -39,6 +39,41 @@ namespace Hills
             }
         }
 
+        internal Mesh RaisedFloor(Kind kind,bool stairs)
+        {
+            // Door faces local -Z. Keep the walking row open in every rotation.
+            var (width,depth)=Town.Dimensions(kind);
+            float cx=kind==Kind.Cottage ? -.5f : kind==Kind.Warehouse ? -.4f : 0;
+            float cz=kind==Kind.Farm ? 0 : depth==4 ? 1 : .5f;
+            float w=kind==Kind.Cottage ? .82f : kind==Kind.Warehouse ? 1.53f : width*.5f-.16f;
+            float d=kind==Kind.Farm ? .75f : (depth-1)*.5f-.10f;
+            Block(cx,-.064f,cz,w*2,.13f,d*2,Bark);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float edge=cz+side*(d-.09f);
+                Block(cx,-.10f,edge,w*2+.035f,.17f,.19f,Weather(Pine));
+                Block(cx+side*(w-.10f),-.16f,cz,.18f,.15f,d*2,Weather(Bark));
+                for(int i=0;i<width;i++)
+                {
+                    float x=cx+Lerp(-w+.18f,w-.18f,i/(width-1f));
+                    for(int row=0;row<7;row++)
+                    {
+                        float size=row==0 ? .40f : .32f+.04f*Roll();
+                        Block(x,-.205f-.161f*row,edge,size,.159f,size,Weather(Color.Lerp(Stone,Slate,Roll())));
+                    }
+                }
+            }
+            if(stairs)
+                for(int i=0;i<3;i++)
+                {
+                    float z=cz-d-.08f-i*.154f;
+                    float door=kind==Kind.Cottage ? -.17f : 0;
+                    Block(door,-.335f-i*.072f,z,.84f,.57f-i*.14f,.155f,Bark);
+                    Block(door,-.034f-i*.14f,z,.91f,.068f,.166f,Weather(Pine));
+                }
+            return Join("Timber sill on stone piers");
+        }
+
         void Sill(float w,float d)
         {
             Block(0,.085f,Centre,2*w,.22f,2*d,Stone*.47f);

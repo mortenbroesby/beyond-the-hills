@@ -45,10 +45,10 @@ namespace Hills
                 var old=shells[i];
                 if(old.root)
                 {
-                    if(old.kind==job.Kind && old.stage==job.Stage && old.root.rotation==FacingRotation(job.Facing) && old.root.position==Ground(job.X,job.Z)) continue;
+                    if(old.kind==job.Kind && old.stage==job.Stage && old.root.rotation==FacingRotation(job.Facing) && old.root.position==SitePosition(job.X,job.Z,job.Kind,job.Facing,job.Foundation)) continue;
                     Retire(old.root);
                 }
-                var root=Structure(job.Kind,job.X,job.Z,job.Stage,job.Facing);
+                var root=Structure(job.Kind,job.X,job.Z,job.Stage,job.Facing,foundation:job.Foundation);
                 root.name="Dismantling";
                 shells[i]=(root,job.Kind,job.Stage);
             }
