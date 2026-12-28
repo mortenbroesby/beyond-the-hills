@@ -45,3 +45,5 @@ Remove the decorative cart lever at the owner’s request.
 Add a shallow underground stream, local mystical colour, small fleeing spiders and original underground instrumental ambience. Review the mine kit for comparable modelling detail.
 
 Owner colour amendment: Keep the underground river near black under the rails, with narrow silver ripples that reveal the current.
+
+Let sound lead Runa to a mineral pool. Reward stillness with glowworms and leave traces of earlier miners without adding prompts.

@@ -148,3 +148,13 @@ The mine SHALL have peaceful environmental motion and an original underground sc
 
 - **WHEN** the player examines the mine beside Runa
 - **THEN** comparable details are visible across the hand-modelled rocks, crystal bases, cart, rail fittings, supports and new objects at normal and close views
+
+#### Scenario: Follow the water
+- **WHEN** Runa approaches the pool down a side passage with Nature enabled
+- **THEN** the trickle grows louder before arrival and drops send rings across reflected mineral light
+- **AND** muting Nature silences the water independently of music
+
+#### Scenario: Rest by the deep pool
+- **WHEN** Runa stops at the fifth level pool
+- **THEN** glowworms gradually light up overhead and tally marks remain beside the spent seam
+- **AND** reduced motion gives a steady view without animated rings or new prompts
