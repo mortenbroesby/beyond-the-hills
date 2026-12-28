@@ -1,0 +1,3 @@
+- [ ] 1. Characterize visit choices, timing boundaries and repeated work on current main.
+- [ ] 2. Simplify the planner while preserving gate, rest and companion behaviour.
+- [ ] 3. Compare route calls, Release profiles and settlement trace. Run simulation and strict checks.
