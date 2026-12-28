@@ -4,7 +4,7 @@
 
 [Remote main at 4902147f](https://github.com/mortenbroesby/beyond-the-hills/tree/4902147f) · Unity 6000.3.31f1 · Recommendations for owner review
 
-> **Priority update after the audit.** Start with [targeted animation on the fitted cast](../engineering.md#character-animation), then [UI Toolkit in People](../engineering.md#ui-toolkit). [ECS, Jobs and Burst](../engineering.md#performance-comparison) have a separate investigation. The ranking and sequence below preserve the original research for later consideration. They do not authorize a rollout.
+> **After the audit.** See the [trial results and remaining decisions](../engineering.md#unity-priorities) for character motion, the People list and visibility scans. The rankings below record the original recommendations.
 >
 > The experiment used 4902147f. [PR 422](https://github.com/mortenbroesby/beyond-the-hills/pull/422) subsequently introduced painted dialogue, letter and quest portraits. Keep those and the current 3D models. See the [48 individual runs](village-lab.md).
 
