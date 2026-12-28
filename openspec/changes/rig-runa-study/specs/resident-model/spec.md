@@ -42,3 +42,9 @@ The character study SHALL preserve the matched front and profile T-pose drawing,
 
 - **WHEN** the artist turns Runa in the bind pose and samples the stride and greeting on each mesh
 - **THEN** the cuffs sit against the sleeves, the mantle follows the shoulders and the raised knee remains covered by the skirt
+
+#### Scenario: Weight and propulsion
+
+- **WHEN** Walk and Run repeat in profile and from the front
+- **THEN** Walk transfers weight across planted feet and rolls through toe-off
+- **AND** Run leans forward with bent arms, alternating landings and a brief flight between them

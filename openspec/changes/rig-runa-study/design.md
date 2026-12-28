@@ -21,3 +21,5 @@ Use restrained baked contact shading at layered garments and subtle wear at expo
 ## Hand review
 
 Shape the thumb web, knuckle arc and fingertips in the bind pose. Use individual finger joints so the hands relax during idle, curl on a run and open for a wave.
+
+Fit ankle paths to the sole geometry. Shift the pelvis over support, counter-rotate the chest and lean into the run while keeping the gaze up. Inspect the result across each cycle.
