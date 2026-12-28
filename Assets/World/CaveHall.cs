@@ -63,14 +63,15 @@ namespace Hills
         }
 
         // Join only short stretches. Even in heavily fractured rock each
-        // eight-cell square stays below 16-bit indices and culls independently.
+        // four-cell square stays below 16-bit indices and culls independently.
+        internal const int MineChunk=4;
         internal Mesh MineRock(CaveTrail floor,int x0,int z0)
         {
             int depth=floor.Level;
             Color wall=Dye(Strata[depth]);
             Color dirt=Color.Lerp(Dye(0x958779),wall,.44f);
-            for(int z=z0;z<z0+8;z++)
-            for(int x=x0;x<x0+8;x++)
+            for(int z=z0;z<z0+MineChunk;z++)
+            for(int x=x0;x<x0+MineChunk;x++)
             {
                 bool near=floor.Floor(x+1,z) || floor.Floor(x-1,z) || floor.Floor(x,z+1) || floor.Floor(x,z-1);
                 bool edge=!floor.Floor(x+1,z) || !floor.Floor(x-1,z) || !floor.Floor(x,z+1) || !floor.Floor(x,z-1);
@@ -171,8 +172,35 @@ namespace Hills
             for(int i=-1;i<=1;i++) Block(p.x,.032f,p.z+i*.16f,1.54f,.071f,.146f,Weather(Heart));
         }
 
-        void Shaft(Vector3 p)
+        // Shape the four worn corners before cutting the ends. Alpha selects
+        // the grain direction for the side rails and cross pieces.
+        void ShaftTimber(Vector3 a,Vector3 b,float width,float depth,Color timber)
         {
+            var axis=(b-a).normalized;
+            var across=Vector3.Cross(axis,Abs(axis.y)>.9f ? Vector3.forward : Vector3.up).normalized;
+            var up=Vector3.Cross(axis,across);
+            float channel=Abs(axis.y)>.9f ? .73f : Abs(axis.x)>.9f ? .79f : .85f;
+            Vector3 Rim(int i)
+            {
+                float t=PI*.25f*(i+.5f);
+                return (across*(width*Clamp(Cos(t)*1.76f,-1,1))+
+                    up*(depth*Clamp(Sin(t)*1.76f,-1,1)))*.5f;
+            }
+            for(int i=0;i<8;i++)
+            {
+                var left=Rim(i);
+                var right=Rim(i+1);
+                var colour=Weather(timber);
+                colour.a=channel;
+                Facet(a+left,a+right,b+right,b+left,colour);
+                Facet(a,a+right,a+left,a,colour);
+                Facet(b,b+left,b+right,b,colour);
+            }
+        }
+
+        internal Mesh Shaft()
+        {
+            var p=Vector3.zero;
             Block(p.x,-1.7f,p.z,1.7f,.06f,1.7f,Dye(0x090806));
             for(int s=-1;s<=1;s+=2)
             {
@@ -183,8 +211,8 @@ namespace Hills
                     Block(p.x+.635f*s,-.106f-i*.21f,p.z,.11f,.204f,1.37f,lining);
                     Block(p.x,-.106f-i*.21f,p.z+.635f*s,1.17f,.204f,.11f,lining);
                 }
-                Block(p.x+.698f*s,.048f,p.z,.227f,.20f,1.62f,Weather(Bark));
-                Block(p.x,.048f,p.z+.698f*s,1.18f,.20f,.227f,Heart);
+                ShaftTimber(new(.698f*s,.048f,-.81f),new(.698f*s,.048f,.81f),.227f,.2f,Bark);
+                ShaftTimber(new(-.59f,.048f,.698f*s),new(.59f,.048f,.698f*s),.227f,.2f,Heart);
                 for(int end=-1;end<=1;end+=2)
                 {
                     float x=p.x+.692f*s,z=p.z+.692f*end;
@@ -193,11 +221,21 @@ namespace Hills
                     Block(x,.049f,z+.113f*end,.16f,.19f,.032f,Iron);
                     Block(x+.113f*s,.049f,z,.032f,.19f,.16f,Iron);
                 }
-                Block(p.x+s*.355f,-.69f,p.z+.405f,.096f,1.83f,.109f,Pine);
-                Block(p.x+s*.355f,.178f,p.z+.405f,.112f,.07f,.127f,Iron);
+                // Recess the tops into the frame, with an iron strap across each mortise.
+                float xRail=s*.355f;
+                ShaftTimber(new(xRail,-1.69f,.12f),new(xRail,.265f,.445f),.117f,.124f,Pine);
+                Block(xRail,.206f,.439f,.128f,.069f,.14f,Iron);
+                Block(xRail,.067f,.527f,.133f,.115f,.183f,Iron);
+                Log(new(xRail,.204f,.34f),new(xRail,.204f,.38f),.025f,Iron,Burnished);
             }
             for(int i=0;i<7;i++)
-                Block(p.x,.044f-i*.252f,p.z+.376f,.715f,.076f,.097f,Color.Lerp(Heart,Tar,i*.15f));
+            {
+                float y=.024f-i*.257f,z=.405f+(y-.025f)*.166f;
+                ShaftTimber(new(-.395f,y,z),new(.395f,y,z),.097f,.074f,Color.Lerp(Heart,Tar,i*.11f));
+                for(int side=-1;side<=1;side+=2)
+                    Log(new(.352f*side,y,z-.072f),new(.352f*side,y,z-.047f),.018f,Tar,Iron);
+            }
+            return Join("Timber shaft");
         }
 
         void Trolley(Vector3 origin,Quaternion turn)
@@ -372,7 +410,6 @@ namespace Hills
                 for(int i=0;i<5;i++)
                     Nodule(new Vector3(d.x,.06f,d.z)+Radial(.33f,0,i*PI*.4f),
                         new(.32f,.11f+Roll()*.12f,.29f),Slate,true);
-            if(floor.HasDown) Shaft(end);
             var lampPost=end+new Vector3(-1.75f,0,.65f);
             Block(lampPost.x,.58f,lampPost.z,.15f,1.14f,.15f,Bark);
             lights[^1]=lampPost+Vector3.up*1.31f;

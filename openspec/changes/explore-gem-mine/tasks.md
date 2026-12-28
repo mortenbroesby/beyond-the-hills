@@ -34,7 +34,7 @@ Head 0c144c69 passed coverage, replay and simulation. Codex review reported no m
 
 ## Higher resolution rock comparison
 - [x] 4.1 Refine stone profiles, edge breaks and surface relief while keeping paths and props fixed.
-- [x] 4.2 Compare the same entrance, seam, close-up and ladder cover with the previous kit. Verify the player builds and request owner review.
+- [ ] 4.2 Compare the same entrance, seam, close-up and ladder cover with the previous kit. Verify the player builds and request owner review.
 - [x] 4.3 Compare the three study shapes in front and right-side views, verify mapped colour and bump relief on the fitted forms.
 
 ## Mine doors and return
@@ -44,6 +44,10 @@ Head 0c144c69 passed coverage, replay and simulation. Codex review reported no m
 
 The second mapped pass passed the eight Mac journeys including three sizes of gem-mine. Rendered all three shapes from the front and right. Inspected LooseRock, Pick2, Entrance and Ladder1, checked the public studies against those frames. The full Release suite passed direct return and cancellation. The first MeadowReturn capture still showed the arch on the transition frame. Correct the camera before acceptance.
 - [ ] 5.3 Inspect the shaped ladder in close and gameplay views and verify detailed stone geometry across seeds and both phone layouts.
-- [ ] 5.4 Check the first rendered frame of returning home shows Runa at the correct destination.
+- [x] 5.4 Check the first rendered frame of returning home shows Runa at the correct destination.
 
 - [ ] 5.5 Inspect matched player shots of the authored and scanned cover. Record the owner decision before adopting a replacement throughout the mine.
+
+The owner rejected Fractured Slate. The next Mac comparison removed repeated bright bands and increased sampling on large stones. The same fourth-floor shaft was also captured with [Poly Haven Boulder 01](https://polyhaven.com/a/boulder_01) ([CC0](https://polyhaven.com/license)), 66,122 triangles with its 2K diffuse and GL normal maps. The temporary Mac probe replaced only the cover in the LooseRock shot. Its narrower base exposes part of the opening. Neither the probe nor the scan ships. Hold both directions for owner selection.
+
+The Mac proof passed gem-mine at all three sizes, map-dungeon, copper, solo-trails, nordic and recovery. Inspected both ReturnHome and MeadowReturn. The first frame now shows Runa in the meadow. Reviewed Ladder0 close up and Ladder1 at ordinary distance, Entrance and Arrival1–5. The back of the portal still looks freestanding on reverse bearings. The second probe run passed gem-mine at 844×390 and 1280×720. The resulting comparison covers the same camera and actor, separate from the 64-seed simulation check. Web and human acceptance remain open.

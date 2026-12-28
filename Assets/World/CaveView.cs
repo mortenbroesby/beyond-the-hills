@@ -11,7 +11,7 @@ namespace Hills
         };
         public static Color GemColor(int index) => GemDyes[index];
 
-        Transform cavern,caveHero,cavePick,mineProps,mineCover;
+        Transform cavern,caveHero,cavePick,mineProps,mineCover,mineShaft;
         Camera caveCamera;
         Material caveStone;
         ResidentRig caveRig;
@@ -72,6 +72,7 @@ namespace Hills
             caveStone=Keep(new Material(Resources.Load<Shader>("Cave")));
             caveStone.SetTexture("_Slate",Resources.Load<Texture2D>("MineSlate"));
             mineProps=Draw("Workings",null,caveStone,cavern).transform;
+            mineShaft=Draw("Shaft",Keep(new BuildingModel().Shaft()),caveStone,cavern).transform;
             mineCover=Draw("Cave-in",Keep(new BuildingModel().ShaftCover()),caveStone,cavern).transform;
             var cloth=Keep(ResidentRig.Cloth());
             caveRig=new ResidentRig(worker.Face,worker.Name);
@@ -88,8 +89,8 @@ namespace Hills
             entering=true;
             caveStride=caveWeight=0;
             int part=0;
-            for(int z=-CaveTrail.Radius;z<CaveTrail.Radius;z+=8)
-            for(int x=-CaveTrail.Radius;x<CaveTrail.Radius;x+=8)
+            for(int z=-CaveTrail.Radius;z<CaveTrail.Radius;z+=BuildingModel.MineChunk)
+            for(int x=-CaveTrail.Radius;x<CaveTrail.Radius;x+=BuildingModel.MineChunk)
             {
                 var chunk=new BuildingModel().MineRock(floor,x,z);
                 if(!chunk) continue;
@@ -102,7 +103,7 @@ namespace Hills
             caveStone.SetVectorArray("_Lamps",lights);
             caveStone.SetVector("_Entry",new Vector4(floor.UpX,floor.UpZ,floor.Level==0 ? 1 : 0));
             caveStone.SetVector("_Deep",new Vector4(floor.DownX,floor.DownZ,floor.HasDown ? 0 : 1));
-            mineCover.localPosition=new Vector3(floor.DownX,0,floor.DownZ);
+            mineShaft.localPosition=mineCover.localPosition=new Vector3(floor.DownX,0,floor.DownZ);
             for(int i=0;i<floor.Deposits.Length;i++)
             {
                 var d=floor.Deposits[i];
@@ -150,6 +151,7 @@ namespace Hills
             caveStone.SetFloat("_Clock",caveTime);
             caveStone.SetVector("_Resident",new Vector4(hero.x,hero.y+.57f,hero.z,1));
             mineCover.gameObject.SetActive(c.Covered);
+            mineShaft.gameObject.SetActive(mineFloor.HasDown && !c.Covered);
             for(int i=0;i<mineFloor.Deposits.Length;i++) seams[i].gameObject.SetActive(!c.Mined(i));
 
             var motion=entering ? Vector3.zero : hero-caveHero.localPosition;

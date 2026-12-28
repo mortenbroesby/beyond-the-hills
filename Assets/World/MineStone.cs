@@ -36,7 +36,7 @@ namespace Hills
             var rim=Rims[(int)cut];
             // Keep each silhouette's creases, splitting long edges around
             // individual chips. Small pieces of scree use only the main rim.
-            int samples=size.x>.6f ? 3 : 1;
+            int samples=size.x>1.3f ? 8 : size.x>.6f ? 3 : 1;
             int count=rim.Length*samples;
             Vector3 Place(Vector3 v) => foot+tilt*Vector3.Scale(size,v*.01f);
             Vector3 Corner(int i)
@@ -61,8 +61,8 @@ namespace Hills
                 for(int s=0;s<samples;s++)
                 {
                     float nick=((i*43+(int)cut*29+s*17)%19)/19f;
-                    var v=Vector3.Lerp(Corner(i),Corner(i+1),s==0 ? 0 : s==1 ? .18f+.3f*nick : .88f);
-                    float chip=s==1 ? .035f+.084f*nick : .012f*nick;
+                    var v=Vector3.Lerp(Corner(i),Corner(i+1),s==0 ? 0 : (s+.42f*(nick-.5f))/samples);
+                    float chip=samples==8 ? .016f*nick+(s==3 ? .041f : 0) : s==1 ? .035f+.084f*nick : .012f*nick;
                     Vector3 Slice(float width,float y) => new(v.x*width+y*.09f,y,v.z*width-y*.135f);
                     var shoulder=Slice(.92f-chip,v.y*(1-chip));
                     bool shelf=cut==Cut.Shelf;

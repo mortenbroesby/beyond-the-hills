@@ -34,6 +34,7 @@ namespace Hills
             world.HideCave();
             Map();
             paused=false;
+            world.Refresh(0,true);
             FocusResident(true);
             Notice(Save() ? "Home · Progress saved" : "Home · Could not save");
         }

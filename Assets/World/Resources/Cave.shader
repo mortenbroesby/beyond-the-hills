@@ -58,7 +58,7 @@ Shader "Valley/Cave" {
         c+=.06*gravel*smoothstep(.4,.8,grit);
         c+=float3(.02,.05,.06)*smoothstep(.59,.72,valleyNoise(uv*.74)+grit*.1);
     } else if(i.dye.a>.4 && i.dye.a<.7) {
-        // Mineral threads follow inclined bedding through adjacent facets.
+        // Keep the stone quiet enough for gem deposits to stand out.
         float2 stoneUV=p.xz+p.y*float2(.58,-.91);
         // Blend projections in world units so steep walls and caps share texel density.
         float3 weight=pow(abs(n),6);
@@ -67,7 +67,7 @@ Shader "Valley/Cave" {
         float3 rock=tex2D(_Slate,projection.zy).rgb*weight.x+
             tex2D(_Slate,projection.xz).rgb*weight.y+tex2D(_Slate,projection.xy).rgb*weight.z;
         float grit2=dot(rock,float3(.3,.55,.15));
-        c*=clamp(.04+2.42*rock,.21,2.1);
+        c*=clamp(.51+1.12*rock,.58,1.28);
         float bedding=valleyNoise(stoneUV*5.7+grain*.8);
         float split=0;
         if(i.dye.a>.6) {
@@ -87,20 +87,14 @@ Shader "Valley/Cave" {
         float3 slope=ddx(relief)*u+ddy(relief)*v;
         float3 roughNormal=normalize(n-sign(det)*slope/max(1e-6,abs(det)));
         float ridge=dot(roughNormal-n,normalize(float3(.45,.87,.27)));
-        float bed=p.y-.32*p.x+.17*p.z+.19*grain+.045*bedding+.012*grit;
-        float crack=abs(frac(bed*1.72)-.5);
-        float thread=1-smoothstep(.008,.045,crack);
-        float rust=smoothstep(.56,.78,grain+.10*grit);
-        c*=.82+.19*grit+.14*grain+.12*grit2+.47*ridge-.19*(1-smoothstep(.02,.095,crack));
-        c+=float3(.20,.126,.046)*rust*(thread+.25*grit);
-        c+=float3(.115,.12,.14)*thread*smoothstep(.35,.68,grit);
-        if(i.dye.a>.6) {
-            c=lerp(c,lerp(float3(.047,.031,.023),float3(.90,.54,.12),smoothstep(.54,.77,bedding+.18*grit)),split);
-        } else if(i.dye.a>.5) {
-            float vein=abs(frac(bed*.94)-.5);
-            c=lerp(c,float3(.83,.73,.60)*light*(.67+grit2),.75*(1-smoothstep(.011,.042,vein)));
-        }
+        c*=.81+.12*grit+.18*grain+.44*ridge;
+        c*=1-.69*split;
         c*=.71+.29*smoothstep(0,.35,p.y);
+    } else if(i.dye.a>.71 && i.dye.a<.88) {
+        float2 wood=i.dye.a<.76 ? float2(p.x+p.z,p.y) :
+            i.dye.a<.82 ? float2(p.y+p.z,p.x) : float2(p.y+p.x,p.z);
+        float fibre=valleyNoise(wood*float2(94,4)+grain*.7);
+        c*=.53+.74*fibre+.18*grit;
     } else {
         float seam=sin(24*p.y+5*grain+p.x*2+p.z);
         c*=.90+.13*grit+.08*grain-.12*smoothstep(.75,1,seam);
@@ -118,6 +112,7 @@ Shader "Valley/Cave" {
         c=i.dye.rgb*(.78+.55*light)+sparkle*.24;
         if(i.dye.a<.04) c=float3(1,.86,.54);
     }
+    c*=lerp(.055,1,smoothstep(-1.25,.04,p.y));
     c*=1-.28*_Adaptation;
     c*=1-.80*smoothstep(3,10,length(hero));
     return float4(displayColor(saturate(c)),1);

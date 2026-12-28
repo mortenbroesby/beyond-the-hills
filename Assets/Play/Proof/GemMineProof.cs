@@ -265,6 +265,8 @@ namespace Hills
                     if(!paused || panel!=Panel.Cave) throw new Exception("Restore paused");
                     Back();
                     if(!Personal || town.Workers[0].X!=0 || town.Workers[0].Z!=1 || !world.View.enabled) throw new Exception("Return before camp");
+                    if((world.Centre-Headroom-new Vector2(0,1)).sqrMagnitude>1)
+                        throw new Exception("Stale camera after exit");
                     Shot("ReturnHome");
                     break;
                 case 4:
@@ -371,6 +373,7 @@ namespace Hills
                             break;
                         }
                         ClearShaft();
+                        if(level==0) world.InteriorCamera(true).orthographicSize=1.96f;
                         Shot(c.Floor.HasDown ? "Ladder"+level : "CrystalChamber");
                         break;
                     case 3:
