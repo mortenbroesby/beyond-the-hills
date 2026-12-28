@@ -1,0 +1,1 @@
+Use decimal bytes as in the original startup calculation. Keep one numeric limit for the PR summary and packaging. Check the exact boundary alongside a real oversized fixture. A fresh main push runs the release queue with the new policy. A retry pinned to the failing commit would read the old limit.

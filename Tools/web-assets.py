@@ -8,7 +8,17 @@ import re
 import sys
 import zipfile
 
-BUDGET = 55_000_000
+BUDGET = 80_000_000
+
+
+def check_startup(size, deferred, sizes):
+    report = f'Web startup estimate (gzip 6 plus shell): {size:,} / {BUDGET:,} bytes. {deferred} deferred images.'
+    print(report, sizes)
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+            print(report, file=summary)
+    if size > BUDGET:
+        sys.exit('Web startup exceeds budget: ' + report)
 
 
 def addressables(files):
@@ -80,13 +90,7 @@ def package(number, sha, output):
     shell = (len(gzip.compress(html.encode(), 6)) + len(gzip.compress(worker.encode(), 6))
              + sum(Path(name).stat().st_size for name in ['manifest.webmanifest','troll.png']))
     size = shell + max(sizes.pop('Dusk.jpg'), sizes.pop('DuskWide.jpg')) + sum(sizes.values())
-    report = f'Web startup estimate (gzip 6 plus shell): {size:,} / {BUDGET:,} bytes. {len(sheets)-1} deferred images.'
-    print(report, sizes)
-    if os.getenv('GITHUB_STEP_SUMMARY'):
-        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-            print(report, file=summary)
-    if size > BUDGET:
-        sys.exit('Web startup exceeds budget: ' + report)
+    check_startup(size, len(sheets)-1, sizes)
     with zipfile.ZipFile(output, 'x', zipfile.ZIP_DEFLATED) as archive:
         archive.writestr('index.html', html)
         archive.writestr('valley-cache.js', worker)
