@@ -22,7 +22,7 @@ For each pair preserve the two drawings, editable models and maps, check rig and
 
 ## 3. Complete the remaining identities
 
-- [ ] 3.1 Draw, model and verify Alva, Tor and Birk with their own clothing, faces and silhouettes.
+- [x] 3.1 Draw, model and verify Alva, Tor and Birk with their own clothing, faces and silhouettes.
 - [ ] 3.2 Draw, model and verify Rune, Solveig and the surveyor. Check both indoor hosts.
 - [ ] 3.3 Verify later arrivals, People, work and same-build recovery. Compare crowded performance with the baseline and inspect all bearings at phone and desktop sizes.
 - [ ] 3.4 Retire unused old model resources and generators, validate coverage and record final evidence.
@@ -80,3 +80,9 @@ For 1.9 compared Pack2Walk06 and Pack2Run09 before and after refitting the leath
 - For 2.5 checked [the two drawings and masters](../../../art/village-cast/README.md) from the front, both sides and back, including bare faces, palms, waving and locomotion. Tucked Leif’s forelock under his cap, filled out the nape after Ebbe failed the depth check and adjusted the merchant’s coat panels through a stride. Both GLBs passed glTF validation without warnings or errors.
 - Both Node checks passed. A repeat import matched all sixteen outputs byte for byte. Compared every row of all 19 previous padded tiles on both maps against aed12c9a with pngjs. All matched. Leif uses 11,685 vertices and 306,876 bytes in the player. The merchant uses 11,186 vertices and 294,368 bytes including coat lining. The shared maps now measure 2112 × 3168.
 - Mac population, crew and nearby passed at 480 × 852 and 1280 × 800. Reviewed portraits including Ebbe and Kasper, turns, walking, log carrying, hammer lift and strike, gathering, tool pickup and trading post entry. Heights were Leif 0.931, Runa 0.972 and merchant 0.969. Vertex and index buffers occupied 1,147,908 and 1,099,472 bytes respectively. Sampling 512 poses took about 12 ms each excluding drawing. Mac runa-stride passed at 1280 × 800. Physical phone and full crowd performance remain open under 3.3.
+
+### Alva, Tor and Birk
+
+- For 3.1 compared the [three sheets and masters](../../../art/village-cast/README.md) at the crown, shoulder, waist, hand and sole. Reviewed the front, both profiles, back, faces without hair, palms, waving and locomotion. Tucked the hair under the scarf and brims, removed a painted shadow from Alva’s jaw and corrected the double tint on the men’s trousers. Adjusted depth after Mads and Svend failed the player bounds check.
+- All three GLBs passed glTF validation without errors or warnings. Both Node checks passed. Repeating the import reproduced all nineteen outputs byte for byte. All 21 prior padded tiles matched 4313f788 on both maps using pngjs. Alva uses 10,475 vertices and 277,112 bytes, Tor 9,722 and 257,348, Birk 9,892 and 261,340. Both maps together use 23.29 MB on disk.
+- Mac population and crew passed at 480 × 852 and 1280 × 800. Inspected portraits beside Runa, alternate clothing, walking, turning, log support, hammer lift and strike, gathering and tool pickup. Heights were Alva 0.935, Tor 1.024 and Birk 0.943 beside Runa 0.972. Vertex and index buffers occupied 1,031,024, 957,044 and 973,276 bytes respectively. Sampling 512 poses took 11.7–12.4 ms per character excluding drawing. Physical phone and full crowd performance remain open under 3.3.

@@ -34,13 +34,13 @@ namespace Hills
             ("Oskar",1.065f,.92f,.98f), ("Freja",1.01f,1.17f,1.28f), ("Astrid",.99f,1.36f,1.11f),
             ("Runa",1.02f,1,1),
             ("Surveyor",1.03f,.92f,.98f), ("Merchant",1,1.17f,1.28f),
-            ("Tor",1.07f,1.17f,1.28f), ("Ingrid",1.034f,.92f,.98f), ("Leif",.961f,1,1),
-            ("Solveig",1.02f,1.17f,1.28f), ("Birk",.96f,1.36f,1.11f),
-            ("Alva",.94f,1,1), ("Rune",1.05f,.92f,.98f)
+            ("Tor",1.058f,1.17f,1.28f), ("Ingrid",1.034f,.92f,.98f), ("Leif",.961f,1,1),
+            ("Solveig",1.02f,1.17f,1.28f), ("Birk",.981f,1.36f,1.11f),
+            ("Alva",.973f,1,1), ("Rune",1.05f,.92f,.98f)
         };
         static Color Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
 
-        internal static readonly string[] FittedCast={"Marta","Erik","Liv","Nils","Signe","Ida","Oskar","Freja","Astrid","Ingrid","Leif","Merchant"};
+        internal static readonly string[] FittedCast={"Marta","Erik","Liv","Nils","Signe","Ida","Oskar","Freja","Astrid","Ingrid","Leif","Merchant","Alva","Tor","Birk"};
 
         internal ResidentRig(int face,string name,SkinnedMeshRenderer walker=null)
         {
