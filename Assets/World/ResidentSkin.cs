@@ -44,13 +44,14 @@ namespace Hills
                 points[i]=new Vector3(input.ReadInt16(),input.ReadInt16(),input.ReadInt16())*scale;
                 colours[i]=new Color32(input.ReadByte(),input.ReadByte(),input.ReadByte(),255);
                 byte materialBone=input.ReadByte();
-                if(variant>0 && (materialBone & 128)!=0)
+                bool redye=variant>0 && (materialBone & 128)!=0;
+                if(redye)
                 {
                     knit.Add(i);
                     brightness+=colours[i].grayscale;
                 }
                 weights[i]=new Blend(materialBone,input);
-                if(fitted!=null) fitted.UV[i]=new Vector4(input.ReadUInt16()/65535f,input.ReadUInt16()/65535f,fitted.Tile,-1);
+                if(fitted!=null) fitted.UV[i]=new Vector4(input.ReadUInt16()/65535f,input.ReadUInt16()/65535f,fitted.Tile,redye ? -2 : -1);
             }
             // Preserve baked shadows and the lighter or darker jacquard.
             foreach(int i in knit)

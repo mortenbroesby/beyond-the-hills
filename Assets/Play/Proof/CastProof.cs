@@ -119,7 +119,7 @@ namespace Hills
                 study.gameObject.layer=30;
                 var prop=Draw("Work",log,figureWood,root.transform);
                 prop.gameObject.layer=30;
-                foreach(string name in new[]{"Marta","Erik"})
+                foreach(string name in ResidentRig.FittedCast)
                 {
                     int face=Array.FindIndex(ResidentRig.Cast,x=>x.asset==name);
                     var model=DrawWalker(face,name,root.transform,out var body);
@@ -331,7 +331,7 @@ namespace Hills
                             bounds.size.y>1.3f || Mathf.Abs(bounds.min.y)>.03f)
                             throw new Exception(name+" invalid cast mesh "+rig.Skin.vertexCount+" "+bounds);
                         heights[name]=bounds.size.y;
-                        if(name=="Marta" || name=="Erik" || name=="Runa")
+                        if(Array.IndexOf(ResidentRig.FittedCast,name)>=0 || name=="Runa")
                             Debug.Log("VALLEY height "+name+" "+bounds.size.y);
                         body.GetComponent<MeshFilter>().sharedMesh=rig.Skin;
                         camera.Render();
@@ -350,7 +350,7 @@ namespace Hills
                     }
                     finally { Destroy(rig.Skin); }
                 }
-                foreach(var name in new[]{"Marta","Erik"})
+                foreach(var name in ResidentRig.FittedCast)
                     if(Mathf.Abs(heights[name]/heights["Runa"]-1)>.07f) throw new Exception(name+" height vs Runa");
                 Debug.Log("VALLEY resident pool, bounds and grip passed");
             }

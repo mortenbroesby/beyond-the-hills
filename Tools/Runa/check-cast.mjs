@@ -1,6 +1,7 @@
 // Run from Tools/Runa after npm ci. Compare editable masters with Runa's rig.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { names } from './cast.mjs';
 import { AnimationMixer, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -13,7 +14,7 @@ function read(path) {
 const runa = await read('runa-study/Runa-low-rig');
 const hierarchy = mesh => mesh.skeleton.bones.map(b => [b.name, b.parent.isBone ? b.parent.name : null]);
 const rig = hierarchy(runa.scene.getObjectByName('Hands'));
-for (const name of ['Marta', 'Erik']) {
+for (const name of names) {
   const { scene, animations, parser } = await read('village-cast/' + name);
   const node = id => scene.getObjectByName(id);
   assert(parser.json.images.every(image => image.bufferView !== undefined && !image.uri));

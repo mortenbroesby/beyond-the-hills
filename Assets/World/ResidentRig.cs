@@ -29,8 +29,8 @@ namespace Hills
         readonly Vector3 headScale;
         // Face IDs are stable even after a departure changes the roster order.
         internal static readonly (string asset,float height,float waist,float shoulders)[] Cast={
-            ("Marta",.95f,1,1), ("Liv",.91f,1.36f,1.11f), ("Erik",1.04f,1.17f,1.28f),
-            ("Signe",.99f,.92f,.98f), ("Nils",.95f,1.36f,1.11f), ("Ida",.90f,1,1),
+            ("Marta",.95f,1,1), ("Liv",.958f,1.36f,1.11f), ("Erik",1.04f,1.17f,1.28f),
+            ("Signe",.99f,.92f,.98f), ("Nils",1.002f,1.36f,1.11f), ("Ida",.90f,1,1),
             ("Oskar",1.07f,.92f,.98f), ("Freja",.97f,1.17f,1.28f), ("Astrid",.99f,1.36f,1.11f),
             ("Runa",1.02f,1,1),
             ("Surveyor",1.03f,.92f,.98f), ("Merchant",1,1.17f,1.28f),
@@ -39,6 +39,8 @@ namespace Hills
             ("Alva",.94f,1,1), ("Rune",1.05f,.92f,.98f)
         };
         static Color Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
+
+        internal static readonly string[] FittedCast={"Marta","Erik","Liv","Nils"};
 
         internal ResidentRig(int face,string name,SkinnedMeshRenderer walker=null)
         {
@@ -57,7 +59,7 @@ namespace Hills
                 Skin=traveller.Skin;
                 return;
             }
-            if(design.asset is "Marta" or "Erik") fitted=new Fitted();
+            if(System.Array.IndexOf(FittedCast,design.asset)>=0) fitted=new Fitted();
             var weights=ReadSkin(design.asset,variant,fitted,out var points,out var colours,out var indices);
             Skin=new Mesh {name=name};
             if(!walker) Skin.MarkDynamic();
