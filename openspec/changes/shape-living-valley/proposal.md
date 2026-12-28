@@ -1,0 +1,18 @@
+## Why
+
+The opening river reads as a stripe. The high bank looks assembled from isolated rocks, and players cannot grade ground for construction. The owner asks for editable elevation with believable transitions, a winding current and crossings fitted to the banks in ordinary play.
+
+## What Changes
+
+- Shape a connected mountain mass with weathered faces, varied reusable outcrops and vegetation.
+- Add player-directed grid earthworks, construction grading and a real terrain cut at the turf home.
+- Vary the opening river, animate its surface and fit bridge placement, work, navigation and decks to the crossing.
+
+## Capabilities
+
+### Modified Capabilities
+- building-rules
+
+## Impact
+
+Terrain, rendering and picking, routes, building tools, bridge economy, maps, scenarios, recovery, playable proofs and guidance. Preserve both starts, difficulties and personal control.

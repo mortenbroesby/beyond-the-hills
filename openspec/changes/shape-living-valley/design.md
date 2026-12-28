@@ -1,0 +1,11 @@
+## Decisions 05, 06, 11, 12, 20 and 27
+
+Keep the existing streamed mesh and independent simulation. Unity Terrain Tools author heightmaps and TerrainData supports runtime edits but that would add a second ground representation alongside the game’s custom visibility, shores, picking and travel. Store sparse edits per town and resample the existing grid. Interpolate across small grades and expose rock along steep ground. Preserve a safe maximum step on walkable edits. Use reusable, rotated geological detail over continuous mountain volumes. Protect existing uses, water, access and landmarks. Avoid rewriting the shared generated valley.
+
+Use a staged, cancelable Raise, Lower and Level interaction and grading during building placement. Show the area before consent. Apply explicitly and refresh visuals, costs and routes. Restore the same ground from checkpoints. Check player authority.
+
+Integrate meanders and pools into the opening catchment. Fit a bridge to the actual wet cells and dry landings, including planning, guides, clearance, construction, path search, travel previews and checkpoint checks. Keep the existing starter crossing and plank economy. Preserve fishing, power, exploration and ordinary stress villages. Adapt tests and placements tied to old geometry while retaining their gameplay purpose.
+
+## Review
+
+Compare packaged views with the three studies and the original hill-pass capture. Check discovery, grading, blocked edits, terrain streaming and recovery, rotations, river edges, deck crossings and building. Exercise portrait, landscape and mouse controls. Leave tuning and visual acceptance with the owner.

@@ -1,0 +1,27 @@
+## ADDED Requirements
+
+### Requirement: Editable valley floor
+The ordinary world SHALL use one coherent terrain for player earthworks, buildings and travel.
+
+#### Scenario: Grade a site
+- **WHEN** a player raises, lowers or levels open land or prepares a sloped building site
+- **THEN** a preview precedes commitment, cancel leaves the land unchanged and confirmed work changes the actual surface, placement checks and travel costs
+
+#### Scenario: Safety and persistence
+- **WHEN** a grade would disrupt an occupied or protected site or a player reloads a settlement
+- **THEN** invalid work is rejected and valid elevation persists without changing another game
+
+#### Scenario: Cut into the hill
+- **WHEN** a player builds the turf home
+- **THEN** a section of the connected mountain changes shape with construction, revealing the entrance and returning the turf to the slope
+
+### Requirement: Moving river and fitted crossings
+Both ordinary starts SHALL have visible bends, varied banks and moving water, with usable bridges spanning the channel.
+
+#### Scenario: Cross a wider reach
+- **WHEN** a player previews and completes a legal multi-cell crossing
+- **THEN** the guide, construction and finished deck reach both banks and the same span supports routing, travel estimates and recovery
+
+#### Scenario: Protect other uses
+- **WHEN** people fish, build near water or plan a bridge
+- **THEN** the same banks constrain all activities and invalid sites cannot spend timber

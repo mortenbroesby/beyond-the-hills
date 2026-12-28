@@ -1,0 +1,6 @@
+- [ ] 1. Check terrain ownership, bridge assumptions, Unity alternatives and existing scenarios.
+- [ ] 2. Integrate and test meanders, variable crossings, river motion and affected fixtures.
+- [ ] 3. Shape a continuous mountain with reusable crags, weathering and a changing cabin bank.
+- [ ] 4. Implement town-local grading, preview, construction, movement, picking, recovery and protection tests.
+- [ ] 5. Exercise the packaged game at phone and desktop sizes and compare before and after.
+- [ ] 6. Record evidence, playable access and remaining owner acceptance.
