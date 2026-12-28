@@ -22,6 +22,10 @@ static class RiverReachChecks
         for(int x=1;x<65;x++) if(valley.Water(x,14) && !valley.Water(x-1,14)) channels++;
         Check(channels>=3,"a returning river should cross one row twice beside the main river");
         var network=valley.Rivers;
+        // Measure the bed normal to the channel. Tile rows exaggerate diagonal widths.
+        float run=-2*network.At(43,9).Bank,pool=-2*network.At(29,19).Bank;
+        Check(run>=2.45f && pool<=3.55f && pool-run>.6f,"narrow eastern run and wider pool");
+        Check(!valley.Water(43,11) && valley.Water(43,10),"dry bank above the eastern run");
         var flow=new RiverCurrent(network);
         for(int z=-valley.MapRadius;z<=valley.MapMaxCoord;z++)
         for(int x=network.West;x<=valley.MapMaxCoord;x++)
