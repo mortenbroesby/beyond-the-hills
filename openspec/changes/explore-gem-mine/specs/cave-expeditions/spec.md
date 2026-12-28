@@ -127,3 +127,9 @@ Runa SHALL have a direct return home at every depth without upward ladders.
 - **WHEN** Runa finds the open shaft
 - **THEN** the timber ladder has distinct shaped rails, joined rungs and fastenings descending into shadow
 - **AND** choosing Return home shows Runa at home on the first outdoor frame
+
+#### Scenario: Judge one cover before choosing a material
+
+- **WHEN** the owner compares both covers at the same shaft
+- **THEN** Runa, framing and lighting provide a consistent scale reference
+- **AND** the scan is excluded from the shipped player pending approval

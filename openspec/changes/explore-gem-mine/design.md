@@ -41,3 +41,5 @@ This supersedes returning to the arch and upper ladders. Runa can leave even whi
 The first mapped comparison looked soft and the crack resembled raised strips. Retain the study controls, give the three rocks distinct mineral surfaces with a sharper colour source, local recessed cracks and directionally lit height changes. Avoid using beams or loose spheres for stone details. Keep camera scale fixed for comparison.
 
 Use bevelled stiles and cross-grain rungs seated into the rails, iron pegs, wood grain and progressive darkness inside the shaft. Keep the fixed isometric view. Spend additional geometry on larger stone faces and gem bases. Preserve mobile legibility, keep shots beside the cast and check each chunk stays within its index budget. After moving Runa home, refresh the actor before deriving camera focus.
+
+Remove the repeated bright bands. Hold the camera, lamps and worker fixed in a Mac proof. Compare an authored stone with one CC0 Poly Haven boulder_01 using its original UVs, colour and normal maps. Keep the scan and comparison harness outside the delivered game. Neither option is approved.
