@@ -86,32 +86,17 @@ An eligible uneven yard SHALL offer earth cutting or a supported floor with expl
 - **WHEN** the gate is too low, access is lost, the yard is protected or the player cancels
 - **THEN** no foundation or ground change occurs
 
-### Requirement: River-free landform study
-The packaged study SHALL compare dry building land and progressively narrowing terraces in real player views.
+### Requirement: Restore ordinary ground and rebuild water
+The game SHALL replace the hill experiment with the earlier terrain, retaining curved waterways and conventional crossing progression.
 
-#### Scenario: See the former channel
-- **WHEN** a study view crosses the old river from either start
-- **THEN** continuous usable ground replaces the river and banks without a bridge, and the normal control retains its water
+#### Scenario: Start or build
+- **WHEN** a resident or village begins or opens construction
+- **THEN** the original meadow, ordinary cabin and existing cave are available without the hill baker, mountain pass or elevation tools, and the illustrated ledger remains available
 
-#### Scenario: Judge the new skyline
-- **WHEN** the same camera frames the study hills
-- **THEN** successively smaller levels end in a flat top with a walkable approach, including a view of a building at elevation
+#### Scenario: See the river
+- **WHEN** a player sees a bend, narrow reach or pool
+- **THEN** curved banks cross tile boundaries, the stream bed sits below its surface, and inflow moves through finite sections with storage and an outlet
 
-### Requirement: Finite flowing waterways
-All playable valleys SHALL replace the continuous dividing channel with bounded waterways and open routes around their ends.
-
-#### Scenario: Follow flowing water
-- **WHEN** a resident sees a reach or a changing upstream supply
-- **THEN** a curved bed cuts across the grid, water has depth, and downstream flow reflects stored and incoming volume without spilling beyond the protected bed
-
-#### Scenario: Settle on either side
-- **WHEN** a player walks, grades, builds or pursues regional objectives
-- **THEN** dry land beyond a channel is usable before a bridge, water remains protected, and an optional bridge can shorten travel
-
-#### Scenario: Work by water
-- **WHEN** a resident fishes, drives a mill, farms, recovers a save or opens a map
-- **THEN** the activity respects actual wet sections and dry gaps, and instructions do not require a bridge to reach the other side
-
-#### Scenario: Start on terraces
-- **WHEN** either opening is selected
-- **THEN** the meadow has stepped hills with flat crowns and usable routes to landmarks
+#### Scenario: Use a bank
+- **WHEN** residents fish, drive a mill, place or reload a bridge
+- **THEN** water and its banks align with the playable terrain, and a completed crossing is still needed for the far side

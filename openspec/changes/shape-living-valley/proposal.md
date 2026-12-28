@@ -23,8 +23,6 @@ Use the owner's 1 × 1 × 0.5 grid for the hybrid terrace direction. A single le
 
 Offer excavation or a removable raised foundation when placing a building across levels. Retain the normal clearing, delivery and confirmation rules.
 
-## River-free terrain study
-Compare the opening without a river and with more pyramidal landforms in packaged player views before committing to replacement water, fishing and crossing rules.
+## River and meadow reset
 
-## Live replacement
-The owner has requested the live rebuild in the same pass. Remove the continuous edge-to-edge rivers from all maps. Introduce finite spline reaches with actual depth and simulated flow. Keep land routes open, crossing work useful, mills and fishing usable, and bring stepped hills to both normal starts.
+Continue the spline river rebuild with actual channel depth and moving water. Restore the earlier terrain, remove the hill baker and stop the elevation experiment. Keep the existing crossing rules, ordinary cave encounters, illustrated village ledger and improved Build menu.

@@ -48,11 +48,9 @@ Passed dotnet run --project Tests -c Release with --earth and the full suite. No
 
 Review follow-up moved the high point off the cottage anchor and aligned plume and power lead origins with the floor. Rebuilt ProofMac and passed shape at all three sizes plus desktop hill-pass, power-poles and power-view. The checks exercise raised building alignment and the power network separately.
 
-## Dry valley comparison
-- [ ] Verify dry ground, route, approach and buildable summit in the isolated packaged player.
-- [ ] Compare both starts and stepped profiles at matched bearings and check the ordinary player afterward.
+## River and meadow reset
 
-## Live replacement
-- [ ] Replace unbounded channels with spline reaches, recessed beds, flow and dry gaps. Verify simulation and player water contact.
-- [ ] Replace bridge gates and routing assumptions, revise progression, milling, farming, fishing, placement, map and affected controls.
-- [ ] Verify ordinary stepped openings, crossings, recovery, guidance, simulation suite and packaged views.
+The preceding sections record earlier trials. The owner has retired the mountain pass, baker and editable elevation.
+- [ ] Restore the earlier meadow and ordinary interactions, preserving later unrelated interface work.
+- [ ] Rebuild and verify curved channel, bed, flow, fishing contact and crossing rules.
+- [ ] Inspect packaged views and verify controls, simulation and checkpoint recovery.
