@@ -88,6 +88,15 @@ namespace Hills
                         int k=j*side+i, col=x+i-n/2;
                         vertices[k]=Ground(col,row);
                         habitats[k]=Habitat(col,row);
+                        // Store sky visibility in the unused habitat alpha. Opposite
+                        // rises cancel on a steady grade and shade the foot of a hill.
+                        if(town.Hillside && InUplands(col,row))
+                        {
+                            int twice=2*town.Rise(col,row);
+                            int across=town.Rise(col-1,row)+town.Rise(col+1,row)-twice;
+                            int along=town.Rise(col,row-1)+town.Rise(col,row+1)-twice;
+                            habitats[k].a=(byte)(255-Min(40,8*(Max(0,across)+Max(0,along))));
+                        }
                         coast[k]=new Vector2(town.SeaDistance(col,row),0);
                     }
                 }
