@@ -87,7 +87,9 @@ Shader "Valley/Cave" {
     float2 entrance=p.xz-_Entry.xy,deep=p.xz-_Deep.xy;
     c+=float3(.18,.22,.27)*_Entry.z*exp(-dot(entrance,entrance)*.105);
     c+=float3(.04,.19,.30)*_Deep.z*exp(-dot(deep,deep)*.055);
-    c+=float3(1,.52,.16)*i.glow*(1+.025*sin(_Clock*4));
+    // Keep the cage, the post and the beam legible next to the flame.
+    float glow=i.dye.a>.54 && i.dye.a<.56 ? .055*i.glow : min(.46,i.glow);
+    c+=float3(1,.52,.16)*glow*(1+.025*sin(_Clock*4));
     float2 hero=p.xz-_Resident.xz;
     float d=dot(hero,hero);
     c+=float3(.2,.152,.093)*exp(-d*.21);
@@ -95,8 +97,9 @@ Shader "Valley/Cave" {
     if(i.dye.a<.32) {
         float sparkle=pow(saturate(sin(_Clock*1.8+p.y*7+p.x+p.z)),14);
         c=i.dye.rgb*(.78+.55*light)+sparkle*.24;
-        if(i.dye.a<.04) c=float3(1,.86,.54);
+        if(i.dye.a<.04) c=float3(1,i.dye.g,.18+.36*pow(abs(n.y),2))+.12*pow(abs(n.x),12);
     }
+    if(i.dye.a>.54 && i.dye.a<.56) c+=float3(.08,.053,.022)*saturate(n.y);
     c*=lerp(.055,1,smoothstep(-1.25,.04,p.y));
     c*=1-.28*_Adaptation;
     c*=1-.80*smoothstep(3,10,length(hero));

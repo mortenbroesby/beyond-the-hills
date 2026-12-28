@@ -5,6 +5,18 @@ using UnityEngine.UIElements;
 
 namespace Hills
 {
+    public sealed partial class ValleyWorld
+    {
+        internal void FrameMineLight(bool close)
+        {
+            var mesh=mineProps.GetComponent<MeshFilter>().sharedMesh;
+            if(mesh.vertexCount>=65535 || mesh.vertexCount==0) throw new Exception("Mine timber mesh size");
+            var point=close ? lanterns[^1].position : caveHero.position+Vector3.up*1.1f;
+            caveCamera.transform.position=point-caveCamera.transform.forward*15;
+            caveCamera.orthographicSize=close ? .83f : 2.65f;
+        }
+    }
+
     public sealed partial class ValleyGame
     {
         ProofAction CheckCopper(int step)
@@ -276,6 +288,17 @@ namespace Hills
                 return ProofAction.Hold;
             }
             var c=town.Cave;
+            if(step==2 || step==3)
+            {
+                var a=c.Floor.RoutePoints[0];
+                var b=c.Floor.RoutePoints[1];
+                if(step==2) MinePosition(Mathf.Lerp(a.x,b.x,.72f),Mathf.Lerp(a.z,b.z,.72f));
+                else MinePosition(c.Floor.DownX,c.Floor.DownZ+1);
+                world.FrameMineLight(step==3);
+                Shot(step==3 ? "Lantern" : "TimberSet");
+                return ProofAction.Hold;
+            }
+            step-=2;
             if(step<=25)
             {
                 int level=(step-2)/4;

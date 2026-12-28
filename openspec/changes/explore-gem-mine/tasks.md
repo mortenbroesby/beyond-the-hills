@@ -74,6 +74,8 @@ Review on f6ce430a identified invisible seam collisions. The focused Release gem
 
 C15 restores the MineStone.cs blob 42623846 from b6648640. 64 seeds × 6 levels passed, with arrival clear, cart blocking only its side and mined seams traversable. ProofMac passed gem-mine at all three sizes and map-dungeon, copper, solo-trails and recovery. Inspected Entrance, Arrival1–5, Pick2, LooseRock, Ladder0 and Ladder1. The first pass left the former ladder lamp unsupported. Moved its bracket to the rear wall. The updated 12-frame comparison loaded at 390px.
 
-- [ ] 7.3 Inspect the lamp, ceiling support and narrower ladder in close and normal views. Verify movement, clearing and descent in both orientations.
+- [x] 7.3 Inspect the lamp, ceiling support and narrower ladder in close and normal views. Verify movement, clearing and descent in both orientations.
 
-- [ ] 7.4 Inspect the lever-free turnout in the player with the loaded cart still present.
+- [x] 7.4 Inspect the lever-free turnout in the player with the loaded cart still present.
+
+C18 passed all seven Mac journeys. Inspected Entrance and Arrival2 without the lever, TimberSet and Lantern close-up, both phone layouts, the slimmer ladder at Ladder0 and Ladder1, hidden rock, and pickup. The shared lantern and roof supports replace the first pass’s exposed crosspieces.
