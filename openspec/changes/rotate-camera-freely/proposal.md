@@ -13,3 +13,7 @@ Map, room, input and projection checks. No change to building placement orientat
 ## Gesture trial
 
 After accepting continuous rotation, the owner requested a separate trial. Let people zoom without accidental yaw and rotate without accidental zoom. This trial replaces combined movement for a single contact pair. Keep the approved build available for comparison.
+
+## Runa movement adjustment
+
+Decision 27. In the gesture trial, remove point-and-click travel on empty terrain and floors for Runa. Keep explicit interactions, manual steering and Village controls.

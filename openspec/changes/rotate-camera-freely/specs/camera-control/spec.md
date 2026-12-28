@@ -35,3 +35,17 @@ The player SHALL be able to stop at any yaw using held Q/E or a two-finger twist
 
 - **WHEN** the player rotates inside a building and returns outside
 - **THEN** the far walls frame the rotating view, floor selection remains accurate, no furniture is placed by turning and the outside angle is unchanged
+
+### Requirement: Direct control over Runa
+
+A tap or click on empty space SHALL NOT set a walking destination for Runa.
+
+#### Scenario: Outside before and after founding
+
+- **WHEN** a player taps or clicks ordinary empty ground while guiding Runa
+- **THEN** no walk starts and joystick, keyboard and explicit resource choices remain available
+
+#### Scenario: Indoor movement
+
+- **WHEN** a player taps an unoccupied floor away from a door or object in a room or cave
+- **THEN** Runa stays put and floor selection for an active furnishing plan still works

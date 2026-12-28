@@ -21,3 +21,8 @@
 - Release simulation and six ProofMac runs passed. Village-rooms at 390×844, 844×390 and 1280×720 checks wobble, ambiguous starts, a reversing pinch, a twist with changing span, reordered and replaced contacts, cancellation, release and a suppressed room pinch. Interiors, dock and recovery passed.
 - Built ValleyBuild.Web. Replayed two-contact Chrome touch events on both the original and trial Web players at 390×844 and 844×390. Reviewed the map before, after spreading with slight angular drift, and after twisting with increasing span. The public trial HTML, framework, WebAssembly and data matched the local export. Temporary comparison links shared with the owner.
 - Thresholds are provisional. A six-unit change in span or arc at HUD scale starts a clear movement. If neither leads by 25%, wait until one reaches 16 units. The first accepted sample includes the initial motion. Judge the delay and ease of switching on a physical phone before adopting.
+
+## 3. Direct Runa movement
+
+- [ ] 3.1 Remove implicit empty-ground travel for Runa, keep explicit actions and update hints.
+- [ ] 3.2 Verify map, room and cave inputs and update the phone trial.
