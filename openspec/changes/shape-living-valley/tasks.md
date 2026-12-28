@@ -21,3 +21,5 @@ The previous [hill pass trial](../carve-hill-baker-pass/tasks.md) shipped in #42
 Owner acceptance of the rendered terraces, phone performance, natural discovery and balance remains open. Phone dimensions in Mac Proof exercise the layout with synthetic input. They cannot establish physical-device touch feel.
 
 The full Release suite passed, including 32 residents, district power, regional deliveries and 15 of 15 fed on day 13 in both entrusted first-hour runs. Mac Proof passed shape and hill-pass at 390×844, 844×390 and 1280×720. The owner can compare the in-game views with the selected study on the temporary Cloudflare page. The ordinary web player follows the repository release queue.
+
+PR #430 review caught the second half of an active step. The regression failed before the fix. On both difficulties the same brush now refuses the ledge after the midpoint and accepts it after arrival. Rechecked with the targeted earth suite.

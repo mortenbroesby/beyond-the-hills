@@ -25,6 +25,17 @@ static class EarthChecks
                 t.Shape(centre,Grade.Fill,0) && t.Earth.Count==0,"dig and refill original valley floor");
             var ridge=BreadRouteChecks.Copy(t);
             var shelf=Town.Brush(x,z,1);
+            var walking=BreadRouteChecks.Copy(t);
+            Check(walking.TakeControl(walking.Player),"start walk");
+            var walker=walking.Workers[walking.Player];
+            walker.X=x-2;
+            walker.Z=z;
+            Check(walking.MoveTo(x-1,z)=="","walk across planned face");
+            for(int i=0;i<20 && walker.X<=x-1.5f;i++) walking.Tick(.05f,busy:true);
+            Check(walker.X>x-1.5f && walker.X<x-1 && walker.Steps>0,"second half of step");
+            Check(!walking.Shape(shelf,Grade.Ledge,0),"protect late step");
+            walking.Tick(1,busy:true);
+            Check(walker.Steps==0 && walking.Shape(shelf,Grade.Ledge,0),"release on arrival");
             string reason=ridge.GradeIssue(shelf,Grade.Ledge,0,out _);
             Check(reason=="" && ridge.Shape(shelf,Grade.Ledge,0),"ledge "+reason);
             Check(ridge.Rise(x,z)==3 && ridge.Rise(x,z+1)==1 &&

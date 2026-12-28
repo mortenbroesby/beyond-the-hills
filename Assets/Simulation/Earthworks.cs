@@ -122,7 +122,9 @@ namespace Hills
             {
                 if(w.Steps<=0 || w.Cursor>=w.Path.Count) continue;
                 int dest=w.Path[w.Cursor],nx=CellX(dest),nz=CellZ(dest);
-                int x=Parent(Fine(w.X)),z=Parent(Fine(w.Z));
+                // Walk interpolates between adjacent cell centres. Rounding
+                // changes cells halfway through, before the edge is clear.
+                int x=nx+Math.Sign(w.X-nx),z=nz+Math.Sign(w.Z-nz);
                 if(Math.Abs(Next(x,z)-Next(nx,z))>2 || Math.Abs(Next(x,z)-Next(x,nz))>2 ||
                     Math.Abs(Next(nx,nz)-Next(nx,z))>2 || Math.Abs(Next(nx,nz)-Next(x,nz))>2)
                     return "Wait for the walker to pass";
