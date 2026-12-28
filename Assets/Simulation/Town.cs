@@ -389,7 +389,8 @@ namespace Hills
                 }
             }
             var routes=navigation ??= new RouteSearch();
-            bool Accessible(int cell) => routes.Connected(this,cell,anchor,body,replaceStop,yard,cutLevel);
+            if(!routes.BeginAccess(this,anchor,body,replaceStop)) { blockedAccess=true; return false; }
+            bool Accessible(int cell) => routes.ConnectDoor(this,cell,yard,cutLevel);
             blockedAccess=!Accessible(Cell(GateX(x,facing,kind),GateZ(z,facing,kind)));
             for(int i=SoloCabin ? 0 : 1;i<Sites.Count && !blockedAccess;i++)
                 blockedAccess=!Accessible(Cell(Sites[i].GateX,Sites[i].GateZ));
