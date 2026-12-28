@@ -53,12 +53,16 @@ namespace Hills
 
         static int Cell(int x,int z) => (z+Radius)*Side+x+Radius;
         public bool Floor(int x,int z) => Math.Abs(x)<Radius && Math.Abs(z)<Radius && floor[Cell(x,z)];
-        public bool Open(float x,float z)
+        public bool Open(float x,float z,int minedMask=0)
         {
             if(!(Math.Abs(x)<Radius && Math.Abs(z)<Radius) || !Floor((int)Math.Round(x),(int)Math.Round(z))) return false;
             if(HasDown && Math.Abs(x-DownX)<.7f && Math.Abs(z-DownZ)<.7f) return false;
-            foreach(var d in Deposits)
+            for(int i=0;i<Deposits.Length;i++)
+            {
+                if((minedMask&(1<<i))!=0) continue;
+                var d=Deposits[i];
                 if(Math.Abs(x-d.x)<.7f && Math.Abs(z-d.z)<.7f) return false;
+            }
             return true;
         }
 

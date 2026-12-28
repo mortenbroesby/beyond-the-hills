@@ -62,9 +62,27 @@ static class GemMineChecks
         Check(shafts.Count>=5,"varied shafts");
     }
 
+    static void CrossMinedTile(Town town,int index)
+    {
+        var t=Restore(town);
+        var c=t.Cave;
+        var d=c.Floor.Deposits[index];
+        Stand(c,d.x+1,d.z);
+        for(int i=0;i<7;i++) t.Tick(.05f,-1,0);
+        Check(Math.Abs(c.X-d.x)<.15f && c.Mined(index),"walk onto spent seam");
+        var restored=Restore(t);
+        Check(restored.Cave.Open(d.x,d.z) && SettlementCheckpoint.Accepts(restored,false),"recover on spent seam");
+        // The copper seam borders a wall to the west. Leave it to the north.
+        bool west=c.Floor.Floor(d.x-1,d.z);
+        for(int i=0;i<7;i++) restored.Tick(.05f,west ? -1 : 0,west ? 0 : 1);
+        Check(west ? restored.Cave.X<d.x-.7f : restored.Cave.Z>d.z+.7f,"cross spent seam");
+        var other=c.Floor.Deposits[1];
+        Check(!c.Open(other.x,other.z),"unworked seam remains blocked");
+    }
+
     static void Stand(GemMine c,int x,int z)
     {
-        Check(c.Floor.Open(x,z),"clear footing");
+        Check(c.Open(x,z),"clear footing");
         c.X=x; c.Z=z;
     }
 
@@ -95,6 +113,7 @@ static class GemMineChecks
                 }
                 Check(t.CaveYield==1 && t.MineCaveOre() && !t.MineCaveOre(),"mine gem once");
                 t.Tick(4);
+                if(c.Gems[i]==1) CrossMinedTile(t,0);
                 Check(c.Found(i) && !t.MineCaveOre() && !t.SellGem(i),"record found gem and require merchant");
             }
             Check(c.Gems[i]==2 && t.Workers[0].Gear==Gear.Axe,"loan pick stays underground");
@@ -188,6 +207,7 @@ static class GemMineChecks
         t=Restore(t);
         t.Tick(4);
         Check(t.Workers[t.Adventurer].Count(Good.Copper)==2 && t.Cave.Mined(2) && !t.MineCaveOre(),"complete once");
+        CrossMinedTile(t,2);
         for(int i=0;i<3;i++)
         {
             var c=t.Cave;

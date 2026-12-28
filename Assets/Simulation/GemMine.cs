@@ -65,21 +65,23 @@ namespace Hills
             PreviousZ=Z=Floor.UpZ-1;
         }
 
+        public bool Open(float x,float z) => Floor.Open(x,z,MinedMasks[Level]);
+
         internal void Step(float dx,float dz)
         {
             PreviousX=X; PreviousZ=Z;
             if(dx==0 && dz==0) return;
             ExtractionTicks=0;
             dx*=.15f; dz*=.15f;
-            if(Floor.Open(X+dx,Z+dz)) { X+=dx; Z+=dz; }
-            else if(dx!=0 && Floor.Open(X+dx,Z)) X+=dx;
-            else if(dz!=0 && Floor.Open(X,Z+dz)) Z+=dz;
+            if(Open(X+dx,Z+dz)) { X+=dx; Z+=dz; }
+            else if(dx!=0 && Open(X+dx,Z)) X+=dx;
+            else if(dz!=0 && Open(X,Z+dz)) Z+=dz;
         }
 
         internal bool Valid()
         {
             if((uint)Deepest>=Levels || (uint)Level>Deepest || MinedMasks?.Length!=Levels || Gems?.Length!=Levels ||
-               (uint)ClearedCovers>=1<<Levels || ExtractionTicks<0 || !Floor.Open(X,Z)) return false;
+               (uint)ClearedCovers>=1<<Levels || ExtractionTicks<0 || !Open(X,Z)) return false;
             for(int i=0;i<Levels;i++)
             {
                 int mask=MinedMasks[i];

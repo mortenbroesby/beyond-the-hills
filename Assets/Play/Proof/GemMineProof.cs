@@ -251,7 +251,7 @@ namespace Hills
         void MinePosition(float x,float z)
         {
             var c=town.Cave;
-            if(!c.Floor.Open(x,z)) throw new Exception($"Blocked proof position {x},{z}");
+            if(!c.Open(x,z)) throw new Exception($"Blocked proof position {x},{z}");
             c.PreviousX=c.X=x;
             c.PreviousZ=c.Z=z;
             Advance(.05f);

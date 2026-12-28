@@ -65,4 +65,6 @@ The owner selected the [original connected galleries](https://github.com/mortenb
 
 The focused Release gem-mine check passed 64 seeds at six depths with both former cart positions open. ProofMac gem-mine passed at 390×844, 844×390 and 1280×720. Map-dungeon passed at 390×844. Compared Entrance, Fork2, Fork4, Seam1, LooseRock and Ladder1. Moved the timber shader channel out of the range used for shaded floor tiles after seeing wood grain on paving. The first portrait frame shows only part of the arch at the edge, with the path ahead visible. The eight public captures loaded in touch-emulated Chrome at 390px. No physical phone acceptance.
 
-- [ ] 6.3 Cover cleared gem and metal footprints, movement and same-build recovery on a former seam.
+- [x] 6.3 Cover cleared gem and metal footprints, movement and same-build recovery on a former seam.
+
+Review on f6ce430a identified invisible seam collisions. The focused Release gem-mine test now walks onto a spent gem at each depth and spent copper, restores the checkpoint while on the tile, then exits to an open neighbour. Unworked seams remain blocked. Copper has a wall to its west, so its test walks out to the north.
