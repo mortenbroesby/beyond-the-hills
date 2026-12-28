@@ -24,7 +24,8 @@ For each pair preserve the two drawings, editable models and maps, check rig and
 
 - [x] 3.1 Draw, model and verify Alva, Tor and Birk with their own clothing, faces and silhouettes.
 - [x] 3.2 Draw, model and verify Rune, Solveig and the surveyor. Check both indoor hosts.
-- [ ] 3.3 Verify later arrivals, People, work and same-build recovery. Compare crowded performance with the baseline and inspect all bearings at phone and desktop sizes.
+- [x] 3.3 Verify later arrivals, People, work and same-build recovery. Compare crowded performance with the baseline and inspect all bearings at phone and desktop sizes.
+- [x] 3.3a Use the same 32-resident fixture and consecutive frame sampler on the playable Runa baseline and the fitted cast. Keep close-ups and turns outside the timed interval.
 - [ ] 3.4 Retire unused old model resources and generators, validate coverage and record final evidence.
 
 ## Baseline
@@ -92,3 +93,22 @@ For 1.9 compared Pack2Walk06 and Pack2Run09 before and after refitting the leath
 - For 3.2 compared [the three reference sheets and masters](../../../art/village-cast/README.md) at the face, shoulder, hand, belt and sole. Inspected both profiles, back, bare faces, palms, waving, walks and runs. Refitted Rune’s moustache, cleared painted hair from both foreheads and held the centre back of the surveyor’s coat to the pelvis after checking the turn. All three masters passed glTF validation without errors or warnings.
 - Both Node checks passed. The repeat import matched all 22 outputs byte for byte. All 24 previous padded tiles on both maps matched ccca961d using pngjs. Both maps now measure 2112 × 3696, totalling 26.23 MB as PNGs. The Mac build reports 39.7 MB for each. The player uses 10,482 vertices and 276,426 bytes for Rune, 9,516 and 250,848 for Solveig and 9,865 and 258,802 for the surveyor including coat linings.
 - Mac population, crew and childhood passed at 480 × 852 and 1280 × 800. Nearby passed at 1280 × 800. Reviewed portraits, walking, turning, loads, hammer lift and strike, gathering, tool pickup and both hosts inside their rooms. Heights were Rune 1.016, Solveig 0.979, surveyor 0.992 and Runa 0.972. Vertex and index buffers occupied 1,030,842, 935,712 and 968,794 bytes respectively. Sampling 512 poses took 11.6–13.7 ms per character excluding drawing. Full crowd and physical phone performance remain open.
+
+### Crowd comparison and recovery
+
+For 3.3 the Mac population and crew checks on 34a02a50 covered eight further welcomes, the restored 16-person roster, both pages, tool pickup and work. The crowd check passed at 1280 × 800 and 480 × 852. Inspected People, morning and day-two reload after damaging the newest test checkpoint. The original eight-person settlement remained available. The dialogue and People portraits retain their illustrated style.
+
+For 3.3a build the Mac proof player and run `-valleyScenario cast-crowd`. For the earlier build, apply only the two proof file changes to 3a73b9d6 before building. Run three times per size and build, alternating the starting build between pairs. The table shows the median of each run statistic in milliseconds for the earlier and fitted builds. Each sample covers 120 consecutive Update intervals after ten warm-up intervals. Captures and turns happen outside those windows.
+
+| Screen and scene | Earlier median | Fitted median | Earlier p95 | Fitted p95 |
+| --- | ---: | ---: | ---: | ---: |
+| 1280 × 800 village | 25.21 | 25.34 | 34.00 | 34.14 |
+| 1280 × 800 staged walk | 23.46 | 23.66 | 26.29 | 29.32 |
+| 480 × 852 village | 16.68 | 16.68 | 17.61 | 17.46 |
+| 480 × 852 staged walk | 16.67 | 16.93 | 24.72 | 26.86 |
+
+The full village clustered at doors and produced 22.0 units walked and 3,840 close pairs across samples. The second pass moves the whole cast in the clearing with the simulation held. Every resident requested a pose, the 32 measured workers travelled 172.8 units with zero close pairs and all four bearings were inspected at both sizes in both builds. A few foreground trees obscure individual walkers from the side.
+
+Village medians were close. The staged walk had higher p95 intervals at both sizes. Runs varied, with the fitted portrait walk medians spanning 16.67–24.96 ms and an isolated 91.49 ms interval. The Mac build reports 39.7 MB per shared map compared with 9.6 MB previously. These are Mac timings and build sizes. Physical handset and browser costs remain unmeasured.
+
+For the four camera views, Turn now refreshes once at zero elapsed time with full motion. Reduced motion had attenuated the stride during inspection. This change happens after sampling and leaves the timing series above intact.

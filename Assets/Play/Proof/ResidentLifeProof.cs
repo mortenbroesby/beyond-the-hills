@@ -1059,6 +1059,40 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckCastCrowd(int step)
+        {
+            // First run the ordinary full village. Then isolate the renderer
+            // with every resident walking in the clearing above the workshops.
+            if(step<=262) MeasureGrowth(130+step,step>131);
+            else
+            {
+                if(town.Villagers!=Town.PopulationLimit || walked<=0 || closePairs!=0)
+                    throw new Exception("Expected a moving, spaced full village");
+                int bearing=step-263;
+                world.Turn(bearing-world.Bearing);
+                Shot("CastBearing"+bearing);
+            }
+            return ProofAction.Hold;
+        }
+
+        void WalkCast(int index)
+        {
+            float centre=-7+index*.045f;
+            for(int i=0;i<town.Workers.Count;i++)
+            {
+                var w=town.Workers[i];
+                w.Task=Work.Idle;
+                w.X=centre+(i%6-2.5f)*1.02f;
+                w.Z=-12+(i/6-2.5f)*1.02f;
+                w.OffsetX=w.OffsetZ=0;
+                w.SetPreviousFoot(w.X-.045f,w.Z,index>0);
+            }
+            world.Focus(centre,-12);
+            world.Refresh(.05f);
+            if(world.PoseRequests!=town.Workers.Count)
+                throw new Exception("Missing walker in the cast comparison");
+        }
+
         // Sample consecutive Update intervals after ten warm-up frames.
         // Keep screenshots and sorting outside the measurement window.
         readonly double[] growthFrames=new double[120];
@@ -1067,15 +1101,19 @@ namespace Hills
         float walked;
         int closePairs;
 
-        void MeasureGrowth(int frameIndex)
+        void MeasureGrowth(int frameIndex,bool lineup=false)
         {
             int index=frameIndex%131;
             if(index==0)
             {
-                if(frameIndex==0) town.Tick(Town.DaySeconds/4);
+                if(lineup) world.Size=zoom=narrow ? 7.6f : 4.8f;
+                else if(frameIndex==0) town.Tick(Town.DaySeconds/4);
                 else StartValley(null,Town.CrowdedValley());
-                world.Focus(0,0);
-                world.Size=zoom=12;
+                if(!lineup)
+                {
+                    world.Focus(0,0);
+                    world.Size=zoom=12;
+                }
                 walked=0;
                 closePairs=0;
             }
@@ -1085,11 +1123,12 @@ namespace Hills
             if(index==130)
             {
                 Array.Sort(growthFrames);
-                Debug.Log($"VALLEY growth stress={town.StressTest} median={(growthFrames[59]+growthFrames[60])/2:F2} p95={growthFrames[113]:F2} max={growthFrames[119]:F2} walked={walked:F1} closePairs={closePairs}");
-                Shot(town.StressTest ? "StressMorning" : "OrdinaryMorning");
+                Debug.Log($"VALLEY growth stress={town.StressTest} median={(growthFrames[59]+growthFrames[60])/2:F2} p95={growthFrames[113]:F2} max={growthFrames[119]:F2} walked={walked:F1} closePairs={closePairs} lineup={lineup}");
+                Shot(lineup ? "CastWalk" : town.StressTest ? "StressMorning" : "OrdinaryMorning");
                 return;
             }
-            Advance(.05f);
+            if(lineup) WalkCast(index);
+            else Advance(.05f);
             for(int i=0;i<Town.PopulationLimit;i++)
             {
                 var worker=town.Workers[i];

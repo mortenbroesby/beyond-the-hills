@@ -29,6 +29,12 @@ The game SHALL replace all non-hero resident models with a cast based on twelve 
 - **THEN** each keeps their assigned face and variation through selection, work and recovery
 - **AND** the game reuses character resources across instances and keeps each mesh within 12,000 vertices
 
+#### Scenario: Inspect a moving crowd
+
+- **WHEN** a reviewer runs the crowd comparison on each build at a fixed screen size
+- **THEN** the same village advances for the same number of steps and reports median and 95th percentile frame intervals alongside distance walked
+- **AND** the reviewer can compare the same stopped moment at all four bearings without including captures in the timings
+
 #### Scenario: Reuse the approved traveller rig
 
 - **WHEN** an artist opens the new Marta or Erik master
