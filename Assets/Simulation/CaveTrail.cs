@@ -9,6 +9,7 @@ namespace Hills
         public readonly int Seed,Level;
         public readonly int UpX=0,UpZ=15,DownX,DownZ=-14;
         public readonly bool Hidden;
+        public float TrolleyX => (Seed&1)==0 ? 4.24f : -4.24f;
         public bool HasDown => Level<GemMine.Levels-1;
         public readonly (int x,int z)[] RoutePoints;
         public readonly (int x,int z,Good ore,int gem)[] Deposits;
@@ -56,6 +57,7 @@ namespace Hills
         public bool Open(float x,float z,int minedMask=0)
         {
             if(!(Math.Abs(x)<Radius && Math.Abs(z)<Radius) || !Floor((int)Math.Round(x),(int)Math.Round(z))) return false;
+            if(Math.Abs(x-TrolleyX)<.62f && Math.Abs(z-UpZ)<.5f) return false;
             if(HasDown && Math.Abs(x-DownX)<.7f && Math.Abs(z-DownZ)<.7f) return false;
             for(int i=0;i<Deposits.Length;i++)
             {

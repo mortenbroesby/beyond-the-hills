@@ -321,10 +321,9 @@ namespace Hills
                                 world.RotateMap(c.Level==5 ? 135 : 90);
                                 world.ShowCave(town.Workers[town.Adventurer]);
                             }
-                            bool fork=c.Level==2 || c.Level==4;
-                            var spot=c.Floor.RoutePoints[fork ? 1 : 0];
-                            MinePosition(spot.x,spot.z);
-                            Shot((fork ? "Fork" : "Arrival")+c.Level);
+                            MinePosition(c.Floor.TrolleyX*.54f,c.Floor.UpZ-1.6f);
+                            if(c.Level==2) world.InteriorCamera(true).orthographicSize=2.85f;
+                            Shot("Arrival"+c.Level);
                         }
                         else
                         {

@@ -70,6 +70,8 @@ namespace Hills
             caveCamera.orthographic=true;
             caveCamera.farClipPlane=32;
             caveStone=Keep(new Material(Resources.Load<Shader>("Cave")));
+            caveStone.SetTexture("_Rock",Resources.Load<Texture2D>("MineRock"));
+            caveStone.SetTexture("_Relief",Resources.Load<Texture2D>("MineRelief"));
             mineProps=Draw("Workings",null,caveStone,cavern).transform;
             mineShaft=Draw("Shaft",Keep(new BuildingModel().Shaft()),caveStone,cavern).transform;
             mineCover=Draw("Cave-in",Keep(new BuildingModel().ShaftCover()),caveStone,cavern).transform;
@@ -98,7 +100,7 @@ namespace Hills
             }
             for(;part<galleries.Count;part++) SetModel(galleries[part],null);
             var lights=new Vector4[floor.RoutePoints.Length+3];
-            SetModel(mineProps,new BuildingModel().GalleryLights(floor,lights));
+            SetModel(mineProps,new BuildingModel().MineTimbers(floor,lights));
             caveStone.SetVectorArray("_Lamps",lights);
             caveStone.SetVector("_Entry",new Vector4(floor.UpX,floor.UpZ,floor.Level==0 ? 1 : 0));
             caveStone.SetVector("_Deep",new Vector4(floor.DownX,floor.DownZ,floor.HasDown ? 0 : 1));
