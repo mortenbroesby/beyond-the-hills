@@ -4,3 +4,4 @@
 - [ ] 4. Integrate explicit actions, construction and founding. Check HUD, recovery and packaged journeys.
 - [ ] 5. Record checks, gaps and owner playtest.
 - [ ] 6. Verify default landscape across both normal starts and provide a playable build.
+- [ ] 7. Check relocation of affected stress scenario districts, work, routes and power against real terrain.

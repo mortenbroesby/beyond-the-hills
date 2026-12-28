@@ -5,3 +5,7 @@ Decisions 05, 06, 11, 12, 20 and 27. Follow the three selected studies and art/f
 ## Risks and verification
 
 Check path access, overlap, visibility from rotating views, interaction radius, resource custody, cancellation, reuse after founding and checkpoint validation. Keep fresh-build policy. Review whole screens and joystick in portrait, landscape and mouse. Check the character in multiple views and motion before visual acceptance. Owner reviews the playable interpretation before wider rollout.
+
+## Stress village
+
+Move affected scenario sites, routes, power links and district yards onto suitable ground. Preserve equivalent work, population and power. Adjust corresponding fixtures and tests, retaining coverage.
