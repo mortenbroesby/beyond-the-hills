@@ -4,7 +4,13 @@
 - [x] 1.3 Add power-sensitive night light and weather detail.
 - [x] 1.4 Add surface response and restrained camera effects.
 - [x] 1.5 Verify time, weather, motion, outage, controls and cost. Document limits.
-- [ ] 1.6 Owner reviews captures and device performance before any default change.
+- [ ] 1.6 Owner review of physical device performance remains open. The owner has directed the four-group default below, superseding the proposed six-group default gate. No merge or deployment authorized.
+
+## 2. Four default groups
+
+- [ ] 2.1 Verify missing and explicit preferences, then remove the two groups and update Settings.
+- [ ] 2.2 Remove the associated rendering and unused calendar query. Preserve ordinary weather, discovery, aurora and exposure.
+- [ ] 2.3 Verify the player, inspect phone and desktop views, measure Mac cost and record limitations.
 
 ## Evidence
 
