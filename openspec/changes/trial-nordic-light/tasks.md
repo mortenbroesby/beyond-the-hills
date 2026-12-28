@@ -27,6 +27,13 @@
 - Occlusion uses soft footprints and surface shading. Shafts use a projected pattern, bloom uses neighbouring colours and water reflects nearby light through the same bounded field. These estimates avoid depth reconstruction and secondary scene cameras. Check a physical phone before choosing any default.
 
 ## 3. Village-scale contrast
-- [ ] 3.1 Capture the existing four groups and check new contact, sun and spill behavior in player proofs.
-- [ ] 3.2 Tune contact shading, sun direction and warmth, and light from occupied or active sources. Preserve Original, switches and power behavior.
-- [ ] 3.3 Compare the same player views, check rotations, weather and blackout, measure cost and make a phone preview.
+- [x] 3.1 Capture the existing four groups and check new contact, sun and spill behavior in player proofs.
+- [x] 3.2 Tune contact shading, sun direction and warmth, and light from occupied or active sources. Preserve Original, switches and power behavior.
+- [x] 3.3 Compare the same player views, check rotations, weather and blackout, measure cost and make a phone preview.
+
+### Village lighting checks
+
+- The previous four-effect build failed the new doorway check. The revised player passed the gate, foundation and low-sun checks at a 37° camera angle. Captured the same views at 1280×720 before and after the lighting change. With Original selected, the dawn, noon, sunset and night captures matched byte for byte.
+- Checked the four enabled groups in Electric city through a blackout and recovery. Grass remains visible in lit areas and switches back to the unlit ground during the outage. Mac player checks passed in both phone orientations, along with rain, daylight, district and seasons.
+- Repeated the 1280×720 Electric city timing method above before integrating the river update. Original median 28.21 ms, p90 34.31 ms. All effects median 33.68 ms, p90 38.70 ms. This measures the combined effects against Original within one build. It does not isolate the cost of the new tuning.
+- Checked the packaged WebGL preview in Chrome with touch and safe areas at 390×844 and 844×390. Switched to Original, rotated, enabled ambient shadows, restored all four effects and resumed. Physical phone review of the revised lighting remains open.
