@@ -842,6 +842,14 @@ namespace Hills
                     break;
                 case 11:
                 {
+                    int visualCount=viewport.childCount;
+                    var lastVisual=viewport[visualCount-1];
+                    void CheckReuse()
+                    {
+                        RefreshScreen();
+                        if(viewport.childCount!=visualCount || viewport[visualCount-1]!=lastVisual)
+                            throw new Exception("Rebuilt Register visuals during scroll");
+                    }
                     var point=listArea.center;
                     void InputRow(GestureType type,Vector2 at) =>
                         PeopleInput(new ListGesture {type=type,mousePosition=at});
@@ -849,16 +857,21 @@ namespace Hills
                     InputRow(GestureType.MouseDrag,point-Vector2.up*100);
                     InputRow(GestureType.MouseUp,point-Vector2.up*100);
                     if(peopleOffset<=0 || panel!=Panel.People) throw new Exception("Roster drag selected a person");
+                    CheckReuse();
                     float offset=peopleOffset;
                     GuestAction("Free time");
                     GuestAction("Done");
                     if(panel!=Panel.People || peopleOffset!=offset) throw new Exception("Roster lost position");
+                    // Returning from Free time starts a new visit to the viewport.
+                    visualCount=viewport.childCount;
+                    lastVisual=viewport[visualCount-1];
                     PeopleInput(new ListGesture {type=GestureType.ScrollWheel,mousePosition=point,delta=Vector2.down*100});
                     var thumb=new Vector2(listArea.xMax-10,listArea.y+ThumbHeight(listArea,listLimit)/2);
                     InputRow(GestureType.MouseDown,thumb);
                     InputRow(GestureType.MouseDrag,thumb+Vector2.up*listArea.height);
                     InputRow(GestureType.MouseUp,thumb+Vector2.up*listArea.height);
                     if(peopleOffset!=listLimit || profile>=0) throw new Exception("Drag thumb to last person");
+                    CheckReuse();
                     var last=town.Workers.Count-1;
                     point=listArea.position+PersonRow(last).center;
                     if(!listArea.Contains(point)) throw new Exception("Last resident unreachable");

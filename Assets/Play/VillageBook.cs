@@ -170,7 +170,8 @@ namespace Hills
             }
         }
 
-        static float RowHeight(Rect area) => area.height/Max(1,Min(6,FloorToInt(area.height/74)));
+        static int RowsPerPage(Rect area) => Clamp(FloorToInt(area.height/74),1,6);
+        static float RowHeight(Rect area) => area.height/RowsPerPage(area);
         float PersonStride => RowHeight(listArea);
         float peopleOffset;
 
@@ -240,15 +241,20 @@ namespace Hills
             }
             if(roster.Count==0) Label(x,area.y+30,width,36,rosterFilter==2 ? "No one is free" : "Everyone is free",19,true,Sepia);
             BeginList(area,limit);
-            for(int i=0;i<roster.Count;i++)
+            // Keep each resident in the same visual slot until it leaves the page.
+            // One spare covers a partial row. The viewport clips the unused slot.
+            int slots=Min(roster.Count,RowsPerPage(area)+1);
+            int first=Min(FloorToInt(peopleOffset/PersonStride),roster.Count-slots);
+            for(int slot=0;slot<slots;slot++)
             {
+                int i=first+(slot+slots-first%slots)%slots;
                 var row=PersonRow(i);
-                if(row.yMax<=0 || row.y>=area.height) continue;
+                if(row.yMax<=0 || row.y>=area.height) row.y=-2*row.height;
                 int index=roster[i];
                 var w=town.Workers[index];
                 StoryFace(9,row.center.y-34,68,w.Name,w.Face);
                 EntryText(row,ResidentName(index),Activity(w));
-                if(i+1<roster.Count) LedgerLine(2,row.yMax,row.width-6);
+                LedgerLine(2,i+1<roster.Count ? row.yMax : -2,row.width-6);
             }
             EndList();
         }
