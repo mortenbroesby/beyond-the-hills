@@ -38,3 +38,9 @@ From Tools/Runa run `npm ci --ignore-scripts` and `node check-cast.mjs`. Inspect
 3. Inspect the cheek, jaw, chin and neck in the light and shade. Hide hair and beard geometry to reveal seams, stray painted edges and skin tinted twice. Restore the layers and check the moustache, lips and beard silhouette together. Match skin tone and detail between face and hands.
 4. Look across the palm edge-on. Check the thumb pad, knuckle arch, separate fingers and relaxed curl. Follow each hand from the wrist to the fingertips through a walk, a turn, a load and a complete tool swing. Check the grip against the actual handle at rest, lift and impact.
 5. Check shoulder seams, belt, boots, braid, cloak and pack in motion. Look for intersections as the torso bends, hands pass the hips and feet plant. Review close-ups and actual phone-sized and desktop player captures. Record the views inspected, issues found and remaining limits in the active change.
+
+## Portrait sheet
+
+After changing a rig, dye or model, rebuild the Mac proof player and run the [population scenario](../../README.md#build-and-check). It writes `FjordCast.png` in the proof output directory beside the full-body views. Compare the faces, hats and shoulders with those views. Copy the generated sheet to `Assets/Resources/FjordCast.png` and keep its existing metadata. Rebuild and check `crowd` (both ends of People), `childhood` (all variants), `lanternday` and `millstory` (local speakers). Check the new sheet against a second export on the same machine.
+
+The sheet has ten columns and ten rows, indexed from the bottom left. Each model reserves five consecutive cells for wool variants. Runa’s three neighbouring cells hold the post, mill and inn speakers. Empty cells are intentional. The WebGL build ships a preview and requests the full sheet when a portrait first appears.

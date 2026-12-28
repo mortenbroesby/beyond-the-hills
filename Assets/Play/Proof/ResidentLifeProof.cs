@@ -1214,14 +1214,20 @@ namespace Hills
             }
             foreach(var w in valley.Workers) Check(w.Name,w.Face);
             foreach(string host in new[]{"Edda","Signe","Nils","Surveyor","Merchant"}) Check(host);
-            if(unique.Count!=38) throw new Exception("Expected 32 residents, Runa and five hosts");
-            foreach(var w in valley.Workers)
+            if(unique.Count!=Town.PopulationLimit+6) throw new Exception("Expected a full village, Runa and five hosts");
+            unique.Clear();
+            for(int template=0;template<ResidentRig.Cast.Length;template++)
             {
-                if(w.Adventurer || !Town.ResidentFace(w.Face)) continue;
-                var original=Town.Appearance(w.Name).template;
-                var design=FaceArt(ResidentRig.Cast[original].asset,original);
-                if(FaceArt(w.Name,w.Face)!=design) throw new Exception("Portrait follows roster order");
+                if(!Town.ResidentFace(template)) continue;
+                foreach(string name in Town.Neighbours(template))
+                {
+                    Check(name,template);
+                    var design=FaceArt(name,template);
+                    foreach(int slot in new[]{0,ResidentRig.Cast.Length,Town.FaceSlots-1,Town.FaceSlots+8})
+                        if(FaceArt(name,slot)!=design) throw new Exception("Portrait follows slot "+slot+" for "+name);
+                }
             }
+            foreach(string host in new[]{"Runa","Edda","Signe","Nils","Surveyor","Merchant"}) Check(host);
         }
 
         ProofAction CheckChildhood(int step)

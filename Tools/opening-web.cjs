@@ -61,7 +61,7 @@ async function exercise(browser) {
     assert(await page.locator('canvas').evaluate(c=>c.valleyReady && !c.inert))
     await shot('title-'+name)
     assert(!sheets.includes('Grass'))
-    assert(!sheets.includes('Knowledge') && !sheets.includes('FjordArrivals'))
+    assert(!sheets.includes('Knowledge') && !sheets.includes('FjordCast'))
     assert.equal(bundles,0,'Resident group belongs to the world')
     if(name==='village'){
       assert(await page.locator('audio').evaluate(a=>!a.paused))

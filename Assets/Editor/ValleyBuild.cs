@@ -22,7 +22,7 @@ public sealed class ValleyImport : AssetPostprocessor
         t.mipmapEnabled = true;
         t.wrapMode = (assetPath.EndsWith("Grass.png") || assetPath.EndsWith("Clover.png")) ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
         t.filterMode = FilterMode.Bilinear;
-        t.maxTextureSize = assetPath=="Assets/Resources/FjordInn.png" || assetPath=="Assets/Resources/FjordNeighbours.png" ? 512 : 4096;
+        t.maxTextureSize = 4096;
         t.textureCompression = TextureImporterCompression.Uncompressed;
     }
 }

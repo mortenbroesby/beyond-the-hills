@@ -232,6 +232,7 @@ namespace Hills
             if(skyMenu) { skyMenu=false; return; }
             if(resourceCell.HasValue || pickedNeighbour!=null) { ClearWorldChoice(); return; }
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }
+            if(panel==Panel.PersonalMeals) { CloseTrail(); return; }
             if(panel==Panel.Map && trailPage==TrailPage.Found && placingHall) { trailPage=TrailPage.Walk; return; }
             if(panel==Panel.Map && MeadowControls && ActionMenu) { BackFromActions(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
