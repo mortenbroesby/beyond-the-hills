@@ -27,9 +27,69 @@ Marta SHALL use one articulated solid model throughout the playable village.
 #### Scenario: Sculpt comparison in play
 
 - **WHEN** the player follows Marta and zooms back to the settlement
-- **THEN** her red kerchief, plait, cream knit and separate heeled boots belong to the same moving figure and the other residents retain their existing models
+- **THEN** her red kerchief, plait, cream smock and separate boots belong to the same moving figure among the fitted villagers
 
 #### Scenario: Hand-sized construction tool
 
 - **WHEN** a resident walks with a hammer, works on a site or carries a log
 - **THEN** the hammer is shorter than a third of the resident height, has a distinct striking face and stays clear of the ground, without changing tool loans or construction speed
+
+### Requirement: Individually authored village cast
+
+The game SHALL replace all non-hero resident models with a cast based on twelve visually distinct prototypes and individually fitted additional identities.
+
+#### Scenario: Revisit a resident
+
+- **WHEN** an artist opens the source for any base or related identity
+- **THEN** its full front and true side T-pose drawings match in pose, scale and landmarks
+- **AND** an editable rigged model and reproducible game import are available
+
+#### Scenario: Recognise the village
+
+- **WHEN** the player sees the full cast including both indoor hosts and later arrivals
+- **THEN** the eighteen non-hero entries preserve their individual identity cues across zoom, bearings and work
+- **AND** builds, age, face, hair, hats, facial hair, garment outlines and materials distinguish the twelve base silhouettes
+- **AND** nobody uses a retired resident model
+
+#### Scenario: Follow someone working
+
+- **WHEN** a resident walks, turns, lifts, carries or works at a site
+- **THEN** clothing follows the body, boots meet the ground and the hands support tools and cargo at the correct scale
+- **AND** the same figure remains readable at phone and desktop sizes
+
+#### Scenario: Populate a busy map
+
+- **WHEN** more villagers arrive than there are base designs
+- **THEN** each keeps their assigned face and variation through selection, work and recovery
+- **AND** the game reuses character resources across instances and keeps each mesh within 12,000 vertices
+
+#### Scenario: Inspect a moving crowd
+
+- **WHEN** a reviewer runs the crowd comparison on each build at a fixed screen size
+- **THEN** the same village advances for the same number of steps and reports median and 95th percentile frame intervals alongside distance walked
+- **AND** the reviewer can compare the same stopped moment at all four bearings without including captures in the timings
+
+#### Scenario: Reuse the approved traveller rig
+
+- **WHEN** an artist opens the new Marta or Erik master
+- **THEN** the skeleton retains the approved traveller hierarchy including independent fingers
+- **AND** the source locomotion plays at the character’s own proportions with a grounded standing pose and no detached clothing
+
+#### Scenario: Compare standing heights
+
+- **WHEN** a fitted villager stands beside the playable traveller
+- **THEN** their height is within the normal individual range around Runa’s measured standing height
+- **AND** their tools and loads still meet their hands
+
+#### Scenario: Travel with a pack
+
+- **WHEN** Runa walks, runs or bends in any pack tier
+- **THEN** the shaped pack remains attached to her back, with visible closures and clear arm movement
+- **AND** the front straps follow the tunic without bowing out into open loops in profile
+- **AND** tier changes remain recognisable without changing capacity or controls
+
+#### Scenario: The pack responds to each stride
+
+- **WHEN** Runa walks, accelerates to a run and stops
+- **THEN** the pack follows the shoulders with restrained secondary motion, more pronounced when running
+- **AND** the lower edge settles at rest without detaching, even after a camera cut or pause

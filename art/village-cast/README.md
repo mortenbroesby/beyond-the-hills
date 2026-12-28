@@ -1,6 +1,6 @@
 # Village cast
 
-Use [the roster](../../openspec/changes/renew-village-cast/design.md) for identity and body shape. The sheets below are modelling references. They are outside the player. They were generated from the existing Mac population proof portraits with [Runa’s T-pose](../runa-study/Runa-reference.png) as a pose and rendering guide.
+Use [the roster](../../openspec/changes/archive/2026-12-28-renew-village-cast/design.md) for identity and body shape. The sheets below are modelling references. They are outside the player. They were generated from the existing Mac population proof portraits with [Runa’s T-pose](../runa-study/Runa-reference.png) as a pose and rendering guide.
 
 | Sheet | Fit from the front | Check in profile |
 | --- | --- | --- |
