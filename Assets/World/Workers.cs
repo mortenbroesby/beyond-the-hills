@@ -189,8 +189,9 @@ namespace Hills
                 var strap=new Vector3[]{
                     new(x,h*.66f,-.026f), new(side*.059f,.117f,-.012f),
                     new(side*.062f,.162f,.018f), new(side*.063f,.187f,.058f),
-                    new(side*.068f,.16f,.108f), new(side*.083f,.104f,.123f),
-                    new(side*.079f,.041f,.094f), new(side*.078f,.012f,.04f),
+                    new(side*.061f,.16f,.102f), new(side*.063f,.116f,.111f),
+                    new(side*.064f,.078f,.098f), new(side*.069f,.044f,.078f),
+                    new(side*.078f,.012f,.04f),
                     new(side*w,-h*.4f,-.02f)
                 };
                 for(int i=1;i<strap.Length;i++) Beam(strap[i-1],strap[i],.012f,leather);
