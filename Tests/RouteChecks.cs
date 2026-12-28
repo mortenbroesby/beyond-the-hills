@@ -49,6 +49,21 @@ namespace Hills
                 }
         }
 
+        internal void CheckMovedWall()
+        {
+            Workers.Clear();
+            var walker=new Worker { X=-8,Z=0 };
+            Workers.Add(walker);
+            var house=new Site { Kind=Kind.Cottage,X=-4,Z=0,Complete=true };
+            Sites.Add(house);
+            SpaceWorkers(false);
+            if(walker.FootX!=-8 || walker.FootZ!=0) throw new Exception("Open lane displaced a walker");
+            house.X=-8;
+            SpaceWorkers(false);
+            if(Body(house.X,house.Z,house.Facing,house.Kind).CrowdsWall(walker.FootX,walker.FootZ))
+                throw new Exception("Ignored a moved wall with unchanged site count");
+        }
+
         internal void CheckTrip(int x, int z, string expected, bool stroll = false)
         {
             int from = Cell(0, 1);
@@ -103,6 +118,7 @@ static class RouteChecks
         if (!meadow.BuildRoad(0, 1, 3, 3) || meadow.TravelTime(0, 1, 3, 3) != preview.TripSeconds)
             throw new Exception("Committed road differs from preview");
         meadow.CheckTrip(3, 3, "35:EAA");
+        new Town().CheckMovedWall();
     }
 
     public static void Measure()
