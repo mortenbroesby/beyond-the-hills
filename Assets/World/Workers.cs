@@ -755,6 +755,10 @@ namespace Hills
                 bool picking=w.HammerPickup>0 && !reduced;
                 float toolReach=picking ? Sin(PI*w.HammerPickup/Worker.PickupDuration) : 0;
                 var load=picking || firing ? null : casting ? (w.Adventurer ? rods[town.RodTier] : rod) : w.Catch ? trout : fitting ? null : CarriedMesh(w);
+#if VALLEY_PROOF
+                float approach=ResidentRig.Handoff ? actor.Model.Handover(w,load==plank,reduced,delta,(float)town.Fraction) : 0;
+                toolReach*=1-approach;
+#endif
                 actor.Solid.enabled=load!=null;
                 actor.Bundle.enabled=!firing && !picking && !fitting && load==null && w.Cargo!=Good.None;
                 if(load) actor.Filter.sharedMesh=load;
@@ -880,6 +884,9 @@ namespace Hills
                 float pitch=Lerp(150,-32+strike*(smith || quarry ? 83 : 129),lift);
                 if(breakingStone) pitch=Lerp(138,-6+strike*94,lift);
                 if(hammering) pitch=Lerp(150,sawing ? 0 : Lerp(-30,90,strike*strike),lift);
+#if VALLEY_PROOF
+                if(ResidentRig.Handoff && hammering) pitch=Lerp(16,pitch,actor.Model.DrawHammer);
+#endif
                 // Keep advancing movement and heading offscreen. Pose samples the current
                 // cycle directly, so a camera jump needs no intermediate mesh updates.
                 var foot=cameraFrame.MultiplyPoint3x4(actor.Root.position);
@@ -918,6 +925,13 @@ namespace Hills
                         if(reaching) position=new Vector3(.085f,.11f,.34f);
                         pitch=Lerp(150,90,reaching ? 1 : toolReach);
                     }
+#if VALLEY_PROOF
+                    if(approach>0)
+                    {
+                        position=Vector3.Lerp(position,actor.Model.StoredGrip,approach);
+                        pitch=Lerp(pitch,16,approach);
+                    }
+#endif
                     actor.Hammer.transform.localPosition=facing*position;
                     actor.Hammer.transform.localRotation=facing*Quaternion.Euler(pitch,0,0);
                 }

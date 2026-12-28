@@ -10,6 +10,16 @@ namespace Hills
         internal void TraceWorkPose(Worker worker,int step)
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
+            if(ResidentRig.Handoff && actor.Setup<1 && actor.Hammer.enabled && actor.Body is SkinnedMeshRenderer drawing)
+            {
+                var model=actor.Model;
+                var hammer=actor.Hammer.transform;
+                var hand=drawing.bones[12].TransformPoint(new Vector3(.055f,-.027f,0));
+                var belt=actor.Body.transform.TransformPoint(model.StoredGrip);
+                float gap=model.DrawHammer==0 ? Vector3.Distance(belt,hammer.position)
+                    : Vector3.Distance(hand,hammer.TransformPoint(Vector3.up*model.ShaftGrip));
+                Debug.Log(System.FormattableString.Invariant($"DRAW {step} {model.DrawHammer:F3} {gap:F5}"));
+            }
             if(actor.Body is not SkinnedMeshRenderer body || !actor.Trestle ||
                 !actor.Trestle.enabled || actor.Setup<1 || !actor.Hammer.enabled) return;
             var joints=body.bones;
@@ -33,7 +43,33 @@ namespace Hills
     {
         // Only the worker journeys opt in. Each comparison starts a new player.
         internal static bool Rehearse,CorrectHands,LookAtTask,SecondFit,FitReach;
-        float workPhase;
+        internal static bool Handoff;
+        float workPhase,release;
+        Worker carrier;
+        internal float DrawHammer => SmoothStep(0,1,1-release*2);
+        // Catch the upper shaft below its collar. Slide down to the leather grip
+        // as the hammer leaves the belt, without moving the head or scaling the arm.
+        internal float ShaftGrip => .105f*(1-DrawHammer);
+        internal Vector3 StoredGrip => Belt-Quaternion.Euler(16,0,0)*(Vector3.up*.172f);
+
+        // Only the last few ticks of borrowing the hammer are available for the
+        // reach. A recall keeps the load until deposit, even after losing its site.
+        internal float Handover(Worker worker,bool board,bool reduced,float delta,float fraction)
+        {
+            if(fitted==null) return 0;
+            float last=release;
+            if(worker!=carrier || reduced) release=0;
+            carrier=worker;
+            float approach=worker.Cargo==Good.Plank && worker.HammerPickup>0 && !reduced
+                ? SmoothStep(0,1,(4-worker.HammerPickup+fraction)/4) : 0;
+            bool free=worker.Cargo==Good.None && (worker.Task==Work.Idle || worker.BuildTicks>0);
+            release=board && !reduced ? 1 : free ? MoveTowards(release,0,delta/.32f) : 0;
+            float cup=board ? 0 : Max(approach,SmoothStep(0,1,2*release-1));
+            if(fitted.Cup!=cup || last!=release) previous=null;
+            fitted.Cup=cup;
+            return approach;
+        }
+
         internal void Stroke(float phase)
         {
             if(workPhase==phase) return;
@@ -66,6 +102,26 @@ namespace Hills
         sealed partial class Fitted
         {
             internal bool Bracing,Supporting;
+            internal float Cup;
+
+            internal void ReachForBoard(int side,Vector3 outward,ref Vector3 grip,ref Quaternion hand,ref Vector3 palm)
+            {
+                if(Cup<=0) return;
+                var board=Quaternion.Euler(0,0,-4);
+                var turn=Quaternion.FromToRotation(outward,Vector3.forward)*Quaternion.AngleAxis(180,outward);
+                var centre=new Vector3(0,.681f,.215f);
+                var support=new Vector3(outward.x*.174f,-.056f,0)/BodyHeight;
+                if(CorrectHands)
+                {
+                    turn=Quaternion.Euler(9,0,0)*turn;
+                    support.y-=FitReach ? supportDepth[side] : .011f;
+                }
+                grip=Vector3.Lerp(grip,centre+board*support,Cup);
+                hand=Quaternion.Slerp(hand,board*turn,Cup);
+                int wrist=side==0 ? 30 : 12;
+                palm=Vector3.Lerp(palm,(bind[wrist+3]-bind[wrist])*.87f,Cup);
+            }
+            internal float BodyHeight;
             readonly float[] supportDepth=new float[2];
 
             // Measure the cupped hand in its bind pose once per fitted body.

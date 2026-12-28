@@ -115,6 +115,7 @@ namespace Hills
                     }
                     if(Bracing && side==0)
                         hand=Quaternion.FromToRotation(outward,Vector3.forward);
+                    ReachForBoard(side,outward,ref grip,ref hand,ref palm);
 #endif
                     var at=grip-hand*palm;
                     var delta=Matrix4x4.TRS(at,hand,Vector3.one)*World[wrist].inverse;

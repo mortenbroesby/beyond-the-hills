@@ -2797,6 +2797,7 @@ namespace Hills
                 fixedView=int.TryParse(Environment.GetEnvironmentVariable("VALLEY_WORK_BEARING"),out int bearing);
                 if(fixedView && (uint)bearing>3) throw new Exception("Expected a bearing from 0 to 3");
                 studyClose=Environment.GetEnvironmentVariable("VALLEY_WORK_CLOSE")=="1";
+                ResidentRig.Handoff=Environment.GetEnvironmentVariable("VALLEY_WORK_HANDOFF")=="1";
                 ResidentRig.FitReach=Environment.GetEnvironmentVariable("VALLEY_WORK_REACH")=="1";
                 ResidentRig.SecondFit=Environment.GetEnvironmentVariable("VALLEY_WORK_ERIK")=="1";
                 ResidentRig.Rehearse=Environment.GetEnvironmentVariable("VALLEY_WORK_BODY")=="1";
@@ -2846,7 +2847,7 @@ namespace Hills
             world.Focus(x,z);
             bool movie=Environment.GetEnvironmentVariable("VALLEY_WORK_FRAMES")=="1";
             world.Size=(movie || studyClose) ? 1.38f : Screen.height>Screen.width ? 3.9f : 2.5f;
-            if(movie || step%15==0 || fixedView && step is 14 or 79 or 80 or 98 or 106 or 194 or 197 or 203)
+            if(movie || step%15==0 || fixedView && step is 10 or 12 or 14 or 16 or 79 or 80 or 82 or 84 or 98 or 106 or 194 or 197 or 203)
                 Shot($"Work{step:000}");
             return ProofAction.Hold;
         }

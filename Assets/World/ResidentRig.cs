@@ -122,6 +122,7 @@ namespace Hills
             if(fitted!=null)
             {
                 bool plank=hold==Hold.Timber && cargo==Good.Plank;
+                fitted.BodyHeight=stature;
                 fitted.Supporting=CorrectHands && plank;
                 fitted.Bracing=rehearse;
                 fitted.Board=LoadRotation;
@@ -129,6 +130,11 @@ namespace Hills
                 if(plank && Rehearse && FitReach) handle.y+=.015f;
                 fitted.Watch=building ? new Vector3(.138f,.438f,.442f) : handle;
                 fitted.Attention=!LookAtTask ? 0 : building ? lift : plank ? .52f : 0;
+                if(fitted.Cup>0 && LookAtTask)
+                {
+                    fitted.Watch=Vector3.Lerp(fitted.Watch,new Vector3(0,.681f,.215f),fitted.Cup);
+                    fitted.Attention=Lerp(fitted.Attention,.52f,fitted.Cup);
+                }
             }
 #endif
             Grip=handle*stature;
@@ -199,7 +205,15 @@ namespace Hills
                     if(hold==Hold.Saw) arc=new Vector3(.235f,.418f+.092f/stature,.103f+.154f*strike);
                     else if(building) arc+=new Vector3(.035f,.04f,.092f)*Sin(PI*strike);
                     hand=Vector3.Lerp(hand,arc,lift);
+#if VALLEY_PROOF
+                    if(Handoff && building && fitted!=null)
+                        hand=Vector3.Lerp(StoredGrip/stature,hand,DrawHammer);
+#endif
                     ToolGrip=hand*stature;
+#if VALLEY_PROOF
+                    if(Handoff && building && fitted!=null && pitch.HasValue)
+                        hand+=Quaternion.Euler(pitch.Value,0,0)*Vector3.up*(ShaftGrip/stature);
+#endif
                 }
 #if VALLEY_PROOF || WORKER_PROFILE
                 if(rehearse && side==0)
