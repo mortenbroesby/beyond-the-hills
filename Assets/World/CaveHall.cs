@@ -60,26 +60,35 @@ namespace Hills
             return Join("Fallen slab");
         }
 
-        // A split cap with a sloping bedding plane and a stepped, darker foot.
-        void Ledge(Vector3 p,float h,Color wall)
+        // Flat shading preserves the large fracture planes at phone scale.
+        void ScanStone(sbyte[] shape,Vector3 centre,Vector3 size,Quaternion rotation,Color tint)
         {
-            float split=.31f+.38f*Roll(),angle=Roll()*PI;
-            var tilt=Radial(.25f,0,Roll()*2*PI);
-            Vector3 Corner(int i,float r,float y)
+            for(int i=0;i<shape.Length;i+=9)
             {
-                var radial=Radial(r,y*h,angle+(i%6)*PI/3);
-                return p+radial+Vector3.up*Vector3.Dot(tilt,radial)*y;
+                Color face=Weather(tint);
+                face.a=1;
+                for(int j=i;j<i+9;j+=3)
+                {
+                    Vector3 local=new(shape[j]*size.x,shape[j+1]*size.y,shape[j+2]*size.z);
+                    triangles.Add(vertices.Count);
+                    vertices.Add(centre+rotation*(local*.01f));
+                    colours.Add(face);
+                }
             }
-            float cap=.59f+.24f*Roll();
-            for(int i=0;i<6;i++)
-            {
-                var a=Corner(i,cap,1);
-                var b=Corner(i+1,cap,1);
-                Facet(Corner(i,.86f,-.08f),Corner(i,.82f,split),Corner(i+1,.82f,split),Corner(i+1,.86f,-.08f),Weather(wall*.67f));
-                Facet(Corner(i,.82f,split),Corner(i,.69f,split),Corner(i+1,.69f,split),Corner(i+1,.82f,split),wall*.55f);
-                Facet(Corner(i,.69f,split),a,b,Corner(i+1,.69f,split),Weather(wall));
-                Facet(a,p+Vector3.up*h,p+Vector3.up*h,b,Weather(wall));
-            }
+        }
+
+        void Ledge(Vector3 p,float h,Color wall,Vector3 inward)
+        {
+            var turn=Quaternion.LookRotation(inward);
+            // The closed boulder backs the open cliff scan at corners and bends.
+            ScanStone(MineStone.Boulder,p+Vector3.up*(h*.31f),new(2.28f,h*1.35f,1.66f),
+                turn*Quaternion.Euler(-9,Roll()*34-17,Roll()*26-13),wall);
+            if(Roll()<.58f)
+                ScanStone(MineStone.Outcrop,p+inward*.28f+Vector3.up*(h*.32f),
+                    new(2.35f,h*1.21f,.95f),turn*Quaternion.Euler(-14,0,15),Color.Lerp(wall,Slate,.24f));
+            var foot=p+inward*.66f;
+            ScanStone(MineStone.Boulder,foot+Vector3.up*.12f,new(.62f,.35f+Roll()*.54f,.58f),
+                Quaternion.Euler(6,Roll()*360,12),wall);
         }
 
         // Join only short stretches. Even in heavily fractured rock each
@@ -121,11 +130,15 @@ namespace Hills
                     continue;
                 }
                 if(!near) continue;
-                // Two ragged ledges with a recessed horizontal fracture.
                 float h=.46f+PerlinNoise((x+50)*.29f,(z+50)*.29f)*1.6f+Roll()*.76f;
-                Ledge(p,h,wall);
-                if(Roll()<.43f)
-                    Nodule(p+Radial(.59f,.14f,Roll()*2*PI),new(.41f,.25f+Roll()*.43f,.35f),wall,true);
+                var inward=floor.Floor(x+1,z) ? Vector3.right : floor.Floor(x-1,z) ? Vector3.left :
+                    floor.Floor(x,z+1) ? Vector3.forward : Vector3.back;
+                // Keep the cart and buffer visible behind the lip of the loading bay.
+                float distance=Vector3.Distance(p,new Vector3(floor.TrolleyX,0,floor.UpZ));
+                if(distance<2.8f)
+                    ScanStone(MineStone.Boulder,p+Vector3.up*.04f,new(2.1f,.42f,1.42f),
+                        Quaternion.LookRotation(inward),wall);
+                else Ledge(p,h,wall,inward);
                 if(depth==GemMine.Levels-1 && Abs(z-floor.DownZ)<6 && Abs(x-floor.DownX)<7)
                 {
                     var ice=ValleyWorld.GemColor((x-z+60)%GemMine.GemNames.Length);
@@ -206,19 +219,94 @@ namespace Hills
             for(int n=first;n<vertices.Count;n++) vertices[n]=origin+turn*vertices[n];
         }
 
-        void Rails(Vector3 start,Vector3 end)
+        // Sample both rails from one curve so bends share endpoints and gauge.
+        void Track(Vector3 a,Vector3 b,Vector3 c,Vector3 d,ref float nextTie,bool siding=false)
         {
-            Vector3 axis=(end-start).normalized,right=Vector3.Cross(Vector3.up,axis);
-            for(float d=.25f;d<(end-start).magnitude;d+=.58f)
+            Vector3 CentreAt(float t)
             {
-                var tie=start+d*axis+Vector3.up*.016f;
-                Beam(tie-.61f*right,tie+.61f*right,.07f,Weather(Bark));
+                float u=1-t;
+                return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;
             }
-            for(int side=-1;side<=1;side+=2)
+            Vector3 RightAt(float t)
             {
-                var rail=side*.37f*right+Vector3.up*.073f;
-                Beam(start+rail-axis*.18f,end+rail+axis*.18f,.055f,Dye(0x756c62));
+                float u=1-t;
+                var tangent=u*u*(b-a)+2*u*t*(c-b)+t*t*(d-c);
+                return Vector3.Cross(Vector3.up,tangent.normalized);
             }
+            var prev=a;
+            var right=RightAt(0);
+            for(int k=1;k<=12;k++)
+            {
+                float t=k/12f;
+                var point=CentreAt(t);
+                var edge=RightAt(t);
+                var delta=point-prev;
+                var along=delta.normalized;
+                var turn=Quaternion.LookRotation(along);
+                var mid=(prev+point)*.5f;
+                if(!siding || k>5)
+                    Board(mid,new(1.34f,.038f,delta.magnitude+.024f),Weather(Dye(0x51483e)),turn);
+                while(nextTie<delta.magnitude)
+                {
+                    var tie=prev+nextTie*along;
+                    Board(tie+Vector3.up*.04f,new(1.2f,.073f,.175f),Weather(Dye(0xa67246)),turn);
+                    for(int sign=-1;sign<=1;sign+=2)
+                    {
+                        var pin=tie+sign*.446f*right;
+                        Block(pin.x,.085f,pin.z,.065f,.04f,.065f,Iron);
+                        var chip=tie+sign*(.62f+.14f*Roll())*right;
+                        Board(chip,new(.13f,.073f,.105f),Weather(Slate),Quaternion.Euler(10,Roll()*180,7));
+                    }
+                    nextTie+=.46f;
+                }
+                nextTie-=delta.magnitude;
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    var lift=Vector3.up*(siding ? .112f : .109f);
+                    Beam(prev+lift+sign*.37f*right-along*.014f,point+lift+sign*.37f*edge+along*.014f,.073f,Dye(0xa89b88));
+                }
+                prev=point;
+                right=edge;
+            }
+        }
+
+        void Haulage(CaveTrail floor)
+        {
+            var path=floor.RoutePoints;
+            Vector3 P(int i) => new(path[i].x,0,path[i].z);
+            Vector3 Direction(int i) => (P(Min(path.Length-1,i+1))-P(Max(0,i-1))).normalized;
+            float tie=.14f;
+            for(int i=0;i<path.Length-1;i++)
+            {
+                var a=P(i);
+                var b=P(i+1);
+                if(i==path.Length-2) b-=1.42f*Direction(i+1);
+                Track(a,a+Direction(i)*2,b-Direction(i+1)*2,b,ref tie);
+            }
+
+            // Branch backwards from the first length to the loaded wagon.
+            var axis=Direction(0);
+            var side=Vector3.right*Sign(floor.TrolleyX);
+            var cart=P(0)+Vector3.right*floor.TrolleyX;
+            // The switch shares the midpoint and tangent of the first cubic.
+            var start=(P(0)+P(1))*.5f+.75f*(axis-Direction(1));
+            axis=(P(1)-P(0)-axis-Direction(1)).normalized;
+            var stop=cart+side*.79f;
+            tie=1.48f;
+            Track(start,start-axis*2.35f,P(0)+side*1.2f,stop,ref tie,true);
+            Trolley(cart+Vector3.up*.13f,Quaternion.Euler(0,90,0));
+            foreach(int sign in new[]{-1,1})
+            {
+                var post=stop+Vector3.forward*(sign*.44f);
+                Block(post.x,.36f,post.z,.16f,.72f,.16f,Bark);
+                Beam(post+side*.38f,post+Vector3.up*.56f,.11f,Pine);
+            }
+            Block(stop.x,.63f,stop.z,.21f,.19f,1.34f,Pine);
+            var lever=start-axis*.6f+Vector3.Cross(Vector3.up,axis)*Sign(floor.TrolleyX)*.82f;
+            Block(lever.x,.08f,lever.z,.28f,.15f,.32f,Bark);
+            var handle=lever+Vector3.up*.49f+axis*.17f;
+            Beam(lever,handle,.056f,Iron);
+            Nodule(handle,new(.115f,.115f,.115f),Dye(0xb36234),true);
         }
 
         // Old square-cut pit props, with an iron collar and hanging lamp.
@@ -244,18 +332,15 @@ namespace Hills
             var path=floor.RoutePoints;
             Vector3 entry=Pos(path[0]),end=Pos(path[^1]);
             Ladder(entry,false);
-            var spur=entry+Vector3.right*floor.TrolleyX;
-            Rails(entry,spur);
-            Trolley(spur,Quaternion.Euler(0,90,0));
+            Haulage(floor);
             lights[0]=entry+new Vector3(.53f,2.14f,.72f);
             for(int i=1;i<path.Length;i++)
             {
                 var a=Pos(path[i-1]);
                 var b=Pos(path[i]);
                 var axis=(b-a).normalized;
-                Rails(a,i==path.Length-1 ? b-axis*1.22f : b);
                 var side=Vector3.Cross(Vector3.up,axis);
-                lights[i]=Support((a+b)*.5f,side*(i%2==0 ? 2.42f : -2.42f));
+                lights[i]=Support(Vector3.Lerp(a,b,i==1 ? .72f : .5f),side*(i%2==0 ? 2.42f : -2.42f));
             }
             for(int i=0;i<2;i++)
             {

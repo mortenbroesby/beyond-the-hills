@@ -17,5 +17,7 @@
 - Validate with `python3 Tools/check-openspec.py origin/main` and `openspec validate --all --strict`. Keep this change active for owner review. The trial uses six persistent levels with two specimens per level and prices from one to six coins. Review how easily the player recognises a covered shaft, returns to the surface and finds the trading route.
 
 ## Stone and rail
-- [ ] 2.1 Verify CC0 source and reproduce reduced rock geometry without shipping scans or textures.
+- [x] 2.1 Verify CC0 source and reproduce reduced rock geometry without shipping scans or textures.
 - [ ] 2.2 Model original connected track, siding and end stop, preserve routes and inspect matching Mac phone and desktop captures.
+
+Poly Haven Boulder 01 and Rock Face 02 reduced to 64 faces each. Re-running `uv run Tools/mine_stone.py` reproduced the same file. The first player run showed a hidden cart and post beside the branch. Lowered the edge, moved the post and joined the siding at the actual curve midpoint. This comparison is retained in Git.

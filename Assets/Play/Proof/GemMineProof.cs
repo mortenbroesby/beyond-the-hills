@@ -309,6 +309,13 @@ namespace Hills
                                 if(c.Covered || c.Level!=level) throw new Exception("Lost cleared ladder");
                                 GuestAction("Climb down");
                             }
+                            // Sample each inherited outdoor bearing and one intermediate angle.
+                            if(c.Level>=2)
+                            {
+                                world.RotateMap(c.Level==5 ? 135 : 90);
+                                world.ShowCave(town.Workers[town.Adventurer]);
+                            }
+                            MinePosition(c.Floor.TrolleyX*.54f,c.Floor.UpZ-1.6f);
                             Shot("Arrival"+c.Level);
                         }
                         else
