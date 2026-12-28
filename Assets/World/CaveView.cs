@@ -211,8 +211,7 @@ namespace Hills
             }
             caveCamera.transform.localPosition=focus-caveCamera.transform.forward*15;
             caveTreasure.GetComponent<MeshFilter>().sharedMesh=c.ChestOpen ? OpenCache : sealedChest;
-            caveStone.SetVector("_Entrance",new Vector4(Lit(ValleyLight.Air) ? 1 : 0,
-                !reduced && Lit(ValleyLight.Finish) ? Max(0,1-caveTime) : 0,caveTime,CaveTrail.StartZ));
+            caveStone.SetFloat("_Adaptation",!reduced && Lit(ValleyLight.Finish) ? Max(0,1-caveTime) : 0);
             caveStone.SetFloat("_Fire",1+.035f*Sin(caveTime*8));
             caveStone.SetFloat("_Treasure",!c.ChestOpen && c.Trial!=TrollCave.Challenge.Fighting ? 1 : 0);
             caveStone.SetVector("_Runa",new Vector4(hero.x,hero.z,c.Guard>0 ? 1 : 0));

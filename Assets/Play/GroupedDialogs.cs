@@ -188,7 +188,7 @@ namespace Hills
             if(settings && cameraSettings) height+=54;
             if(panel==Panel.Settings && (!playing || cameraSettings)) height+=SettingsActionGap;
             if(panel==Panel.Settings && playing && !room) height+=columns ? 0 : 55;
-            if(panel==Panel.Lighting) { width=narrow ? 344 : 414; height=514; }
+            if(panel==Panel.Lighting) { width=narrow ? 344 : 414; height=410; }
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+(settings && !playing ? 18 : 70)));
             dialogSettings.scale=unit;
@@ -306,12 +306,10 @@ namespace Hills
             }
             void Switch(string title,ValleyLight pass) =>
                 SettingRow(body,title,()=>(lightOptions & pass)!=0,()=>Apply(lightOptions ^ pass));
-            Group(body,"VALLEY LIGHTING · TRIAL");
+            Group(body,"VALLEY LIGHTING");
             Switch("Ambient shadows",ValleyLight.Depth);
             Switch("Sun and clouds",ValleyLight.Sun);
-            Switch("Mist and sunbeams",ValleyLight.Air);
             Switch("Lamplight and bloom",ValleyLight.Lamps);
-            Switch("Weather details",ValleyLight.Weather);
             Switch("Surfaces and focus",ValleyLight.Finish);
             var pair=Part(body,"pair");
             pair.style.marginTop=8;

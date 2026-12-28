@@ -24,6 +24,18 @@ namespace Hills
             switch(step)
             {
                 case 1:
+                    var all=ValleyLight.Depth|ValleyLight.Sun|ValleyLight.Lamps|ValleyLight.Finish;
+                    string key="proof-light-"+Guid.NewGuid();
+                    try
+                    {
+                        if(ReadLighting(key)!=all || ValleyLight.All!=all) throw new Exception("Lighting defaults");
+                        PlayerPrefs.SetInt(key,0);
+                        if(ReadLighting(key)!=ValleyLight.Original) throw new Exception("Respect Original");
+                        PlayerPrefs.SetInt(key,(int)ValleyLight.Lamps|4|16);
+                        if(ReadLighting(key)!=ValleyLight.Lamps) throw new Exception("Saved subset");
+                    }
+                    finally { PlayerPrefs.DeleteKey(key); }
+                    lightOptions=all;
                     difficulty=Difficulty.Easy;
                     chosenValley=Valley.Meadow;
                     BeginVillageProof();
@@ -35,7 +47,8 @@ namespace Hills
                 case 3: Press("Lighting"); break;
                 case 4:
                     string before=JsonUtility.ToJson(town);
-                    Press("All effects");
+                    if(world.Lighting!=ValleyLight.All || dialogRoot.Q<Button>("Mist and sunbeams")!=null ||
+                        dialogRoot.Q<Button>("Weather details")!=null) throw new Exception("Lighting choices");
                     Press("Ambient shadows");
                     if(world.Lighting!=(ValleyLight.All ^ ValleyLight.Depth)) throw new Exception("Light mix");
                     Press("Original");
@@ -55,9 +68,10 @@ namespace Hills
                     Capture((step%2==1?"Before":"After")+new[]{"Dawn","Noon","Sunset","Night"}[k],
                         step%2==1 ? ValleyLight.Original : ValleyLight.All);
                     break;
-                case >=15 and <=20:
+                case >=15 and <=18:
                     town.DayTick=1700;
-                    Capture("Pass"+(step-14),(ValleyLight)(1<<(step-15)));
+                    var pass=new[]{ValleyLight.Depth,ValleyLight.Sun,ValleyLight.Lamps,ValleyLight.Finish}[step-15];
+                    Capture(pass.ToString(),pass);
                     break;
                 case 21:
                     town.Day=2;
@@ -128,14 +142,14 @@ namespace Hills
                     town.DayTick=1800;
                     world.Size=zoom=24;
                     world.Focus(11,-10);
-                    Capture("WetFog");
+                    Capture("RainBoundary");
                     world.CheckRainCoverage();
                     break;
                 case 37:
                     town.Day=18;
                     town.DayTick=4200;
                     FrameWorkshop(0,0,4);
-                    Capture("Fireflies");
+                    Capture("SummerNight");
                     break;
                 case 38:
                     town.Day=33;

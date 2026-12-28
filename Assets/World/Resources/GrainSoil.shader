@@ -47,7 +47,6 @@ Shader "Valley/GrainSoil" {
     if(_LightBounds.w>.5) {
         float2 p=i.ground*float2(1,-1);
         c=outsideLight(c,p,valleyField(p),.18*(1-i.profile.x),.9,0);
-        c*=1-.28*_Climate.x*_Climate.z;
     }
     return float4(displayColor(c),fade);
  }
