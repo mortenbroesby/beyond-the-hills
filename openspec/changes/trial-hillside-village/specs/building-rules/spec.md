@@ -22,3 +22,7 @@ The temporary Hillside village SHALL demonstrate highlands, adaptive housing and
 #### Scenario: Painted hillside materials
 - **WHEN** a player views the uplands at settlement scale
 - **THEN** broad painted areas unify the grass, turf and irregular granite shoulders while paths and buildings remain legible and other valleys keep their palette
+
+#### Scenario: Preserve the meadow
+- **WHEN** the player compares the slope from the same camera at walking and settlement scale
+- **THEN** the original grass and clover remain visible across open ground, with less extreme shifts between yellow-green light and blue shade

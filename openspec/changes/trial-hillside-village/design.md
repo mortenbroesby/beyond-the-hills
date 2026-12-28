@@ -15,3 +15,6 @@ Compare an independently sampled highland surface with the coarse triangle surfa
 
 ## Owner art direction
 The first captures show busy saturated turf and repetitive rings around cone-like peaks. Compare softer painted grass, quieter stone and roof colors, broken ridge silhouettes and more local detail at paths and buildings, only in the trial. Preserve ordinary village art.
+
+## Ground texture correction
+Owner review found that the painted pass obscured too much detail. Preserve the actual meadow texture at every zoom. Control hue and saturation independently from the light and dark variation on grass. Compare the same player cameras against both prior passes.
