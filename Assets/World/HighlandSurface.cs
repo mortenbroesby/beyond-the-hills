@@ -67,11 +67,7 @@ namespace Hills
             for(int i=0;i<stages.Count;i++)
                 if(lastClassic!=classic || i<town.Sites.Count && town.Sites[i].Kind is Kind.Cottage or Kind.FamilyCottage)
                     stages[i]=(-1,null);
-            if(lastClassic!=classic)
-            {
-                lastClassic=classic;
-                InvalidateSlopePaths();
-            }
+            lastClassic=classic;
 
             void Settle(Transform root)
             {

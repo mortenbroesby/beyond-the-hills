@@ -234,7 +234,7 @@ namespace Hills
             }
         }
 
-        void Cladding(float w,float d,float eave,float rise,Color paint,bool open,int sideBays=1,bool step=true)
+        void Cladding(float w,float d,float eave,float rise,Color paint,bool open,int sideBays=1,bool step=true,bool banked=false)
         {
             for(int side=-1;side<=1;side+=2)
             {
@@ -254,11 +254,11 @@ namespace Hills
                     float pitch=2*d/boards;
                     for(int i=0;i<boards;i++)
                         Block(w*side,(eave+.23f)/2,Centre-d+(i+.5f)*pitch,.06f,eave-.23f,pitch-.005f,Weather(paint));
-                    for(int bay=0;bay<sideBays;bay++)
+                    for(int bay=0;bay<(banked ? 1 : sideBays);bay++)
                         Window(new Vector3(side*(w+.046f),.83f,Centre-d+(2*bay+1)*d/sideBays),-90*side,.78f);
                 }
                 Block(0,eave-.07f,Centre+side*(d+.064f),2*w+.09f,.082f,.064f,open ? Pine : Trim);
-                if(!open || side>0)
+                if((!open || side>0) && (!banked || side<0))
                 {
                     for(int end=-1;end<=1;end+=2)
                     {

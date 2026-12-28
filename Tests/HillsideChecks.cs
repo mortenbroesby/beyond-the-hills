@@ -23,6 +23,7 @@ static class HillsideChecks
             Check(t.Road(home.GateX,home.GateZ) && t.TravelTime(0,1,home.GateX,home.GateZ)>0,"reachable door");
         Check(SettlementCheckpoint.Accepts(t,true),"opening checkpoint");
         OccupiedGround(t);
+        BankHouse();
         int stock=t.Available(Good.Stone);
         t.Tick(45);
         Check(t.Available(Good.Stone)>stock,"walking deliveries from the high quarry");
@@ -40,6 +41,19 @@ static class HillsideChecks
             t.ShapeLand(t.RiverX(0),0,Earthwork.Raise,0)!=null,"protect sites and water");
         Shape(t);
         Console.WriteLine("Passed hillside siting, earthworks, journeys and recovery.");
+    }
+
+    static void BankHouse()
+    {
+        var t=Town.HillsideVillage();
+        const int x=-6,z=-11;
+        Check(t.InsetHome(x,z,Kind.FamilyCottage,0) && t.Place(Kind.FamilyCottage,x,z),
+            "family cottage above quarry");
+        var copy=BreadRouteChecks.Copy(t);
+        var house=copy.Sites.Last();
+        copy.Tick(90);
+        Check(house.Complete && copy.InsetHome(house) && copy.Rise(house.GateX,house.GateZ)<copy.Rise(x,z) &&
+            copy.TravelTime(0,1,house.GateX,house.GateZ)>0,"banked home and reachable downhill gate after recovery");
     }
 
     static void OccupiedGround(Town t)

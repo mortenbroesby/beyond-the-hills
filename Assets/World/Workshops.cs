@@ -196,7 +196,7 @@ namespace Hills
                     Window(new Vector3(-.34f,.81f,Centre-d-.052f),0,.76f);
                     Window(new Vector3(0,.82f,Centre+d+.052f),180,.75f);
                 }
-                else Cladding(w,d,eave,rise,Red,false,sideBays:2,step:!hillside);
+                else Cladding(w,d,eave,rise,Red,false,sideBays:2,step:!hillside,banked:inset);
             }
             if(!turf)
             {
