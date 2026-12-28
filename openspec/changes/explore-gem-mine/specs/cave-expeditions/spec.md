@@ -88,3 +88,8 @@ The visual trial SHALL use original reusable mine geometry throughout.
 - **THEN** tilted layers, chips and interlocking boulders drawn from ten original shapes line the route
 - **AND** mine fittings share weathered wood and iron details and the loose stone is recognisable by its fracture
 - **AND** no third-party rock geometry or textures ship in the trial
+
+#### Scenario: Assess a new model
+
+- **WHEN** a contributor adds a model
+- **THEN** the review compares detail with the playable cast and relevant concept art at normal and close views and requests human review if uncertain

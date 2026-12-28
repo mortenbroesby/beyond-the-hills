@@ -17,3 +17,5 @@ Retire paid spear orders and inaccurate combat benefits that would otherwise out
 Trial the owner's Stone and rail direction with simplified CC0 rock shapes and original narrow gauge track on the same generated levels.
 
 Following the owner's pivot, replace the CC0 comparison with ten original reusable stones and matching hand-built mine fittings from both concept sheets.
+
+Record the owner's standing model fidelity rule for all contributors. Preserve both original reference sheets outside the player.

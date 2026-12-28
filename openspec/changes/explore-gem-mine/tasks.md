@@ -26,3 +26,4 @@ Poly Haven Boulder 01 and Rock Face 02 reduced to 64 faces each. Re-running `uv 
 - [ ] 3.1 Replace the comparison with ten original reusable silhouettes and matching fittings.
 - [ ] 3.2 Inspect and compare player captures at gameplay scale, verify routes, CI and review.
 - [ ] 3.3 Owner selects the visual direction before merge.
+- [ ] 3.4 Document the reusable fidelity rule, preserve references outside Assets and compare close and gameplay views.
