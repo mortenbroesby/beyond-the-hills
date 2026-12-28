@@ -330,7 +330,7 @@ namespace Hills
             var favour=town.Request;
             if(favour==Favour.None) { Open(Panel.Mayor); return; }
             bool roof=favour==Favour.Roof;
-            Face(x+(width-68)/2,y+6,68,roof ? "Nils" : "Signe");
+            StoryFace(x+(width-68)/2,y+6,68,roof ? "Nils" : "Signe");
             Label(x,y+77,width,30,roof ? "Nils · The leaking seed store" : "Signe · A traveller’s fall",18,true,Gold);
             if(town.Reply!=Answer.Waiting)
             {

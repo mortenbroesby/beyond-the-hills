@@ -169,8 +169,8 @@ namespace Hills
                 hitLayer[actionIndex-1].pickingMode=PickingMode.Ignore;
                 if(i>0) Box(new Rect(10,top,area.width-20,1),new Color32(164,117,60,130),0);
                 if(hit.Contains(pointer)) Box(new Rect(4,top+3,area.width-10,LetterHeight-6),new Color32(184,115,31,34));
-                int portrait=from switch { Letter.Edda=>0, Letter.Marta=>1, Letter.Signe=>2, Letter.Nils=>3, _=>4 };
-                BookIcon(portrait,42,top+44,80);
+                if(from==Letter.Village) BookIcon(4,42,top+44,80);
+                else StoryFace(10,top+12,64,from.ToString());
                 alignment=TextAnchor.MiddleLeft;
                 Label(86,top+10,area.width-130,29,from==Letter.Village ? "Village hall" : from.ToString(),21,true,Pen);
                 Label(86,top+38,area.width-104,40,subject,16,false,Sepia,titleFont);

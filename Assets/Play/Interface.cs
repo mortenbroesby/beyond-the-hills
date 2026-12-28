@@ -89,11 +89,39 @@ namespace Hills
             circle.Bind(size,sheet,uv);
         }
 
-        void Face(float x,float y,float size,string name,int slot=-1,bool speaking=true)
+        // Read each four-person painting from the top left. Variants of a
+        // villager share the same illustration even when their wool is dyed.
+        readonly Texture2D[] storySheets=new Texture2D[5];
+        (Texture2D sheet,Rect uv) StoryArt(string name,int slot=-1)
         {
-            Box(new Rect(x,y,size,size),speaking ? Brass : Line,size/2);
+            string design=slot<0 ? name : ResidentRig.Cast[ResidentRig.Appearance(slot,name).template].asset;
+            int tile=design switch
+            {
+                "Runa"=>0, "Edda"=>1, "Signe"=>2, "Nils"=>3,
+                "Marta"=>4, "Liv"=>5, "Erik"=>6, "Ida"=>7,
+                "Oskar"=>8, "Freja"=>9, "Astrid"=>10, "Ingrid"=>11,
+                "Tor"=>12, "Leif"=>13, "Solveig"=>14, "Rune"=>15,
+                "Birk"=>16, "Alva"=>17, "Surveyor"=>18, "Merchant"=>19,
+                _=>throw new System.ArgumentException("Unknown speaker "+design)
+            };
+            int page=tile/4;
+            if(!storySheets[page])
+                storySheets[page]=Illustration("FjordStories"+page,t=>storySheets[page]=t);
+            const float edge=.008f;
+            return (storySheets[page],new Rect(tile%2*.5f+edge,(1-tile/2%2)*.5f+edge,.5f-2*edge,.5f-2*edge));
+        }
+
+        void Face(float x,float y,float size,string name,int slot=-1) =>
+            FramedFace(x,y,size,FaceArt(name,slot),Brass);
+
+        void StoryFace(float x,float y,float size,string name,int slot=-1,bool speaking=true) =>
+            FramedFace(x,y,size,StoryArt(name,slot),speaking ? Brass : Line);
+
+        void FramedFace(float x,float y,float size,(Texture2D sheet,Rect uv) art,Color rim)
+        {
+            Box(new Rect(x,y,size,size),rim,size/2);
             var circle=Visual<Medallion>(new Rect(x+2,y+2,size-4,size-4));
-            BindFace(circle,size-4,name,slot);
+            circle.Bind(size-4,art.sheet,art.uv);
         }
 
         void SpeakerName(float centre,float y,string name)
@@ -110,8 +138,8 @@ namespace Hills
         // At the inn both participants can share the space above the choices.
         void Conversation(float x,float y,string words)
         {
-            Face(x+14,y-78,86,"Runa",speaking:false);
-            Face(x+244,y-104,112,"Edda");
+            StoryFace(x+14,y-78,86,"Runa",speaking:false);
+            StoryFace(x+244,y-104,112,"Edda");
             SpeakerName(x+185,y+7,"Edda");
             Label(x+20,y+38,330,74,words.Trim('“','”').Replace("\n"," "),18,true,Cream,titleFont);
         }
@@ -122,7 +150,7 @@ namespace Hills
             float left=reply ? x+355-size : x+15;
             float text=reply ? x+15 : left+size+10;
             float width=330-size;
-            Face(left,y+(height-size)*.5f,size,name,slot);
+            StoryFace(left,y+(height-size)*.5f,size,name,slot);
             SpeakerName(text+width/2,y,name);
             Label(text,y+30,width,height-31,words.Trim('“','”').Replace("\n"," "),height>=110 ? 17 : 16,false,Cream);
         }

@@ -44,3 +44,17 @@ From Tools/Runa run `npm ci --ignore-scripts` and `node check-cast.mjs`. Inspect
 After changing a rig, dye or model, rebuild the Mac proof player and run the [population scenario](../../README.md#build-and-check). It writes `FjordCast.png` in the proof output directory beside the full-body views. Compare the faces, hats and shoulders with those views. Copy the generated sheet to `Assets/Resources/FjordCast.png` and keep its existing metadata. Rebuild and check `crowd` (both ends of People), `childhood` (all variants), `lanternday` and `millstory` (local speakers). Check the new sheet against a second export on the same machine.
 
 The sheet has ten columns and ten rows, indexed from the bottom left. Each model reserves five consecutive cells for wool variants. Runa’s three neighbouring cells hold the post, mill and inn speakers. Empty cells are intentional. The WebGL build ships a preview and requests the full sheet when a portrait first appears.
+
+## Story portraits
+
+The five original illustrated sheets follow the fitted cast and the [earlier Lantern Inn study](https://github.com/mortenbroesby/beyond-the-hills/blob/9d22fb85/Assets/Resources/FjordInn.png). Read each from the top left. The speaker’s template selects the painting in `StoryArt`. Edda keeps her own expression, blue kerchief and teal clothing even though she borrows Dagny’s model.
+
+| Sheet | Top left | Top right | Bottom left | Bottom right |
+| --- | --- | --- | --- | --- |
+| [0](../../Assets/Resources/FjordStories0.jpg) | Runa | Edda | Signe | Nils |
+| [1](../../Assets/Resources/FjordStories1.jpg) | Marta | Liv | Erik | Ida |
+| [2](../../Assets/Resources/FjordStories2.jpg) | Oskar | Freja | Astrid | Ingrid |
+| [3](../../Assets/Resources/FjordStories3.jpg) | Tor | Leif | Solveig | Rune |
+| [4](../../Assets/Resources/FjordStories4.jpg) | Birk | Alva | Surveyor | Merchant |
+
+Check the circular crops in the Mac player with `lantern`, `mail`, `friends` and `millstory`. Use `childhood` to verify every resident variant, then `crowd` to check the fitted portraits in People. WebGL starts with a 256-pixel preview of each sheet and requests the larger image when a speaker on that sheet first appears.
