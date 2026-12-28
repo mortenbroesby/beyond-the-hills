@@ -68,3 +68,6 @@ The focused Release gem-mine check passed 64 seeds at six depths with both forme
 - [x] 6.3 Cover cleared gem and metal footprints, movement and same-build recovery on a former seam.
 
 Review on f6ce430a identified invisible seam collisions. The focused Release gem-mine test now walks onto a spent gem at each depth and spent copper, restores the checkpoint while on the tile, then exits to an open neighbour. Unworked seams remain blocked. Copper has a wall to its west, so its test walks out to the north.
+
+- [ ] 7.1 Restore C with its visible cart collision and open arrival, keeping cleared seams traversable.
+- [ ] 7.2 Verify textured stone, recessed ladder, absence of upward ladders, and compare the same shots in player builds. Hold for owner review.

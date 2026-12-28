@@ -35,3 +35,5 @@ The owner chose B. Adopt the scanned cover with its original 2K colour and OpenG
 The owner rejected the visual trials, including B, and selected the connected tunnels from #132 without monsters. Supersede the rock and rail proposals. Preserve safe gemstone exploration and direct return.
 
 Clear the collision footprint of each extracted seam, matching its hidden model.
+
+The owner identified prototype C (b6648640) as the intended mine. Restore that prototype with only stone surface and ladder refinements. Keep the approved safe exploration, journal and Return home.

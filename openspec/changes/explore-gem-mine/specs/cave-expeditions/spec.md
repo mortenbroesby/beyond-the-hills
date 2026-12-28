@@ -68,15 +68,15 @@ The smith and forge SHALL only advertise available benefits and sources.
 - **THEN** she cannot spend materials on a combat spear and sees no promise of cave defence or troll drops
 - **AND** she can still order clothing, fishing rods, packs and axes
 
-### Requirement: Connected tunnels
+### Requirement: Prototype C mine
 
-The mine SHALL use the connected galleries of #132 without monsters, combat or rail equipment.
+The mine SHALL retain prototype C’s original shapes, siding, cart, timber supports and lighting, without monsters.
 
-#### Scenario: Read a junction
+#### Scenario: Compare the selected mine
 
-- **WHEN** Runa walks from the wall arch into a branching gallery
-- **THEN** blue-grey paved floors and low continuous rocky edges frame a walkable corridor
-- **AND** cyan and gold waystones follow the different branches with no missing cart blocking movement
+- **WHEN** Runa enters and visits a gemstone seam
+- **THEN** the same ten stone profiles and curved track frame the floor, with detailed weathering following the surfaces
+- **AND** only the visible cart blocks its position while the former upward ladder position is clear
 
 #### Scenario: Open a covered passage
 
@@ -101,7 +101,7 @@ Runa SHALL have a direct return home at every depth without upward ladders.
 #### Scenario: Inspect entrance and descent
 
 - **WHEN** Runa approaches the mine and explores inside
-- **THEN** the surface entrance and the arrival wall have visible portals and a descending ladder is recessed in a framed hole
+- **THEN** the surface entrance remains marked and no upward ladder stands at arrival and a descending ladder is recessed in a framed hole
 - **AND** no ladder or action leads to a previous level
 
 #### Scenario: Check ladder construction and return
