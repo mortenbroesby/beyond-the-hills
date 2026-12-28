@@ -16,7 +16,9 @@
 - [x] 4. Building — Build catalog, placement, roads, bridges, site inspectors, crews and production. Keep costs and destructive choices explicit.
 - [x] 5. People and goods — roster, council, daily life, food and stock reports, backpack, chests and indoor furnishings. Verify transfers and capacity.
 - [x] 6. Progression — learning atlas, trade, contracts, expeditions, discoveries, mine, forge and specialty panels. Preserve artwork, return paths and recovery.
-- [ ] 7. Remove remaining IMGUI controls. Audit every panel, tooltip, notice and loading state at narrow and wide sizes. Remove superseded drawing paths and compare idle and travel costs before closing.
+- [ ] 7.1 Review the [ListView trial #432](https://github.com/mortenbroesby/beyond-the-hills/pull/432) against the [shipped illustrated rows #437](https://github.com/mortenbroesby/beyond-the-hills/pull/437). Check first-pass allocation spikes and input latency on a physical phone before reconsidering the control.
+- [ ] 7.2 Test a short roster and a full roster. Scroll to the last resident, drag across a row without selecting, open Free time and return, then follow the intended person. Check changed status, cargo and portraits during row reuse. If a person leaves between press and release, never follow their replacement. Check cancellation, Back, keyboard focus, pointer release and no world action beneath the list.
+- [ ] 7.3 Audit remaining IMGUI controls and superseded drawing paths. Remove any confirmed leftovers. Compare idle and travel costs. Share narrow and wide evidence for every panel, tooltip, notice and loading state with [Hybrid Fjord 6–8](../adopt-hybrid-fjord-ui/tasks.md). Completion of the roster trial alone cannot close this review.
 
 ## First batch review and verification
 
