@@ -110,3 +110,5 @@ For 3.3a build the Mac proof player and run `-valleyScenario cast-crowd`. For th
 The full village clustered at doors and produced 22.0 units walked and 3,840 close pairs across samples. The second pass moves the whole cast in the clearing with the simulation held. Every resident requested a pose, the 32 measured workers travelled 172.8 units with zero close pairs and all four bearings were inspected at both sizes in both builds. A few foreground trees obscure individual walkers from the side.
 
 Village medians were close. The staged walk had higher p95 intervals at both sizes. Runs varied, with the fitted portrait walk medians spanning 16.67–24.96 ms and an isolated 91.49 ms interval. The Mac build reports 39.7 MB per shared map compared with 9.6 MB previously. These are Mac timings and build sizes. Physical handset and browser costs remain unmeasured.
+
+For the four camera views, Turn now refreshes once at zero elapsed time with full motion. Reduced motion had attenuated the stride during inspection. This change happens after sampling and leaves the timing series above intact.

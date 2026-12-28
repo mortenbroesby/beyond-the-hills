@@ -1069,8 +1069,7 @@ namespace Hills
                 if(town.Villagers!=Town.PopulationLimit || walked<=0 || closePairs!=0)
                     throw new Exception("Expected a moving, spaced full village");
                 int bearing=step-263;
-                world.Turn(bearing-world.Bearing,true);
-                world.Refresh(0,true);
+                world.Turn(bearing-world.Bearing);
                 Shot("CastBearing"+bearing);
             }
             return ProofAction.Hold;
