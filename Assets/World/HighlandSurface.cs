@@ -26,14 +26,6 @@ namespace Hills
         static float Ridge(float a,float b,float c,float d,float t)
         {
             static float Tangent(float l,float r) => l*r<=0 ? 0 : 2*l*r/(l+r);
-            // The steepest span has an upper lip and a narrow foot. Keep
-            // quarter steps on either side grassy and expose the central face.
-            float drop=Abs(c-b);
-            if(drop>1)
-            {
-                float shoulder=t<.5f ? t*.13f : 1-(1-t)*.13f;
-                t=Lerp(t,t==.5f ? .5f : shoulder,Clamp01(drop-1));
-            }
             float s=1-t;
             return b+(c-b)*t*t*(3-2*t)+s*t*(s*Tangent(b-a,c-b)-t*Tangent(c-b,d-c));
         }

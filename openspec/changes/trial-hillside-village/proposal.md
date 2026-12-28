@@ -12,3 +12,5 @@ A single uneven cell stops an entire yard. The owner wants to play through hills
 
 ## Impact
 Simulation terrain, scenario restoration, rendering, player controls and proofs, Unity tooling and tests.
+
+The follow-up after the cliff comparison keeps the meadow continuous across all grades in the trial. Preserve separate stones and structural masonry.

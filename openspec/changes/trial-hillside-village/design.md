@@ -19,5 +19,5 @@ The first captures show busy saturated turf and repetitive rings around cone-lik
 ## Ground texture correction
 Owner review found that the painted pass obscured too much detail. Preserve the actual meadow texture at every zoom. Control hue and saturation independently from the light and dark variation on grass. Compare the same player cameras against both prior passes.
 
-## Cliff edges
-Retain the original grass texture. On steep grades, reshape the ground mesh itself with a short shoulder above an exposed face. Use local slope and broken facets to reveal rock, keep flat crowns green and sample the same triangles when clicking. Compare with the untouched grid and with a freshly raised edge. No game files from the reference are needed.
+## Continuous grass
+The owner retired the exposed cliff treatment after trial 1.11. Keep the monotone cubic through steep spans without pinching the middle. Preserve meadow textures in both modes. Use directional light and subtle local occlusion in hollows to show depth. Keep separate stones and structural masonry. Decisions 02, 11 and 12 retain their existing placement and movement rules.

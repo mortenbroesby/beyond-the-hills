@@ -29,7 +29,7 @@ Shader "Valley/Meadow" {
     o.sea=v.texcoord1.x;
     o.elevation=v.vertex.y;
     o.slope=1-v.normal.y;
-    o.light=.94+dot(v.normal.xz,float2(-.42,.52));
+    o.light=(.94+dot(v.normal.xz,float2(-.42,.52)))*v.color.a;
     return o;
  }
  // Sample along the local tangent to stretch reflections through bends.
@@ -98,29 +98,10 @@ Shader "Valley/Meadow" {
     land=lerp(land,winter,_Seasons.w*(.77+.22*drift));
     // Weathered granite breaks through on the sloping edges of a shelf.
     float rock=smoothstep(.018,.075,i.slope+.022*(patches-.5));
-    float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
-    if(_Hillside>.5) {
-        float wash=valleyNoise(float2(.17*p.x+.06*p.y,.31*p.y-.08*p.x));
-        float brush=valleyNoise(float2(p.x*1.6+p.y*.63,p.y*4.6-.81*p.x)+patches);
-        // A grass cap and foot surround narrow, fractured outcrops.
-        // Derivatives follow individual cliff triangles rather than smoothing
-        // their colours across the entire hill.
-        float3 rockPoint=float3(p.x,i.elevation,-p.y);
-        float3 face=cross(ddx(rockPoint),ddy(rockPoint));
-        face*=sign(face.y)*rsqrt(max(1e-14,dot(face,face)));
-        float fold=valleyNoise(float2(p.x*.57+.29*p.y,p.y*.43-i.elevation*.55));
-        float steep=1-face.y;
-        float exposure=smoothstep(.22,.40,steep+.14*(fold-.5)+.055*(brush-.5));
-        float2 slabs=float2(p.x+.66*p.y+.24*i.elevation,1.9*i.elevation+.32*p.y-.18*p.x);
-        slabs+=.21*float2(fold,brush);
-        slabs.x+=.38*floor(slabs.y);
-        float seam=smoothstep(.39,.5,max(abs(frac(slabs.x)-.5),abs(frac(slabs.y)-.5)));
-        float3 granite=lerp(float3(.39,.42,.42),float3(.74,.67,.53),.45*wash+.55*hash2(floor(slabs)));
-        granite*=.82+.30*dot(face,float3(-.44,.78,.44))+.10*brush+.08*grit-.16*seam;
-        float moss=smoothstep(.50,.75,patches+.15*brush)*.48;
-        land=lerp(land,granite,exposure*(.97-moss));
+    if(_Hillside<.5) {
+        float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
+        land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
     }
-    else land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
     float snow=smoothstep(9,13,i.elevation+2*patches-1.6*rock);
     land=lerp(land,float3(.86,.92,.99)*i.light,snow);
     // Only confirmed, cardinal road edges leave a mark on the meadow.
