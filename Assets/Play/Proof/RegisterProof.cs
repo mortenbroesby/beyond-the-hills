@@ -111,6 +111,16 @@ namespace Hills
                     Shot("Follow");
                     Debug.Log($"REGISTER followed {follow} of {town.Workers.Count}, offset {savedRegisterOffset} made {rowsMade} bound {rowsBound}");
                     break;
+                case 37:
+                    SubmitButton(siteLayer.Q<SiteAction>("Guide"));
+                    ConsumeMapCommand();
+                    break;
+                case 40:
+                    if(!Personal || !town.GuidingHero) throw new Exception("Return to Runa");
+                    CheckDock();
+                    if(StickCentre!=new Vector2(70,H-70)) throw new Exception("Detached joystick on return");
+                    Shot("Guide");
+                    break;
             }
             return ProofAction.Hold;
         }

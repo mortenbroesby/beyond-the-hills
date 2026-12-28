@@ -1,8 +1,8 @@
 - [x] 1. Capture the current toolbar and ledger journeys with a busy village. Trace input ownership, safe areas and return state.
 - [x] 2. Compare a proof-only ListView with the same book, roster and filters. Count creation and rebinding. Retain the ordinary path.
 - [x] 3. Dispatch mouse, touch and keyboard through the panel. Exercise drag, wheel, rail, cancellation, rebind, empty results, Free time, profile, Back and Find.
-- [ ] 4. Review full screens on desktop and both phone orientations with safe insets. Check world controls on return.
-- [ ] 5. Compare paired Mac and Web costs, document limitations and recommend a decision. Hold adoption for owner review.
+- [x] 4. Review full screens on desktop and both phone orientations with safe insets. Check world controls on return.
+- [x] 5. Compare paired Mac and Web costs, document limitations and recommend a decision. Hold adoption for owner review.
 
 ## Current Register
 
@@ -31,5 +31,18 @@ Native created six rows per visit and bound 33 times. Whole-frame scrolling rema
 
 - At 390×844, 844×390 and 1280×720, register-input on the candidate followed the last worker after the Free time and profile round trips. Portrait created eight rows and performed 14 binds. The other sizes created six and performed 11 binds. The earlier baseline reached the same worker. The paper tabs remain clear of recycled rows. The last row is fully readable at each size.
 - On both paths register-touch cancelled, tapped the first row, returned, dragged the mouse thumb to the final entry and scrolled by touch without opening a profile. All three sizes reached the end of the rail (2,335.5 in portrait, 2,100 at the two wider sizes). The synthetic touch drag moved 140 units with no selection. These are pooled Unity events, not physical devices.
-- In register-keys the candidate ignored a press released after recycling. Back restored focus to Marta. Navigation submit opened her again. Initially Runa inherited Marta's highlight after filtering. Clearing focus on identity changes removed it. Inspected Focused, Free and Empty with 18/30/12/20 pixel left/top/right/bottom test insets. One-match and empty filters passed, and Everyone restored all entries. Neither the book nor the profile shows a world joystick. The Find action opens a resident card. A direct transition to personal joystick control still needs verification.
+- In register-keys the candidate ignored a press released after recycling. Back restored focus to Marta. Navigation submit opened her again. Initially Runa inherited Marta's highlight after filtering. Clearing focus on identity changes removed it. Inspected Focused, Free and Empty with 18/30/12/20 pixel left/top/right/bottom test insets. One-match and empty filters passed, and Everyone restored all entries. Neither the book nor the profile shows a world joystick. The Find action opens a resident card. The extended register-input proof selects Guide Runa from that card. All six runs returned to personal control. Compared Guide.png byte for byte between implementations at each size and inspected the screens. The joystick sits at bottom left on both simulated phones and stays hidden at desktop size. Hall and Enter sit immediately above the right-hand tools.
 - At 1280×720 run register-drag with and without VALLEY_LISTVIEW=1. The proof fails on an unintended activation and separately reports travel. The same 120-unit mouse content drag moved paper by 120 and ListView by zero. Neither opened a profile. **Reject native replacement as tested.** The current renderer already limits drawing to visible people. A replacement needs the existing mouse gesture, dependable focus and an implementation simpler than maintaining a second gesture path. Keep Goods and Build unchanged.
+
+## Web timing
+
+Chrome 159.0.8154.108 completed the three pairs at 1280×720. Same snapshot, journey and units as Mac. Each native visit created six rows and bound 33 times.
+
+| Mode | Idle | Still | Scroll | Travel | Open / Back / Close |
+|---|---|---|---|---|---|
+| paper | 30000/32000 · 386/386 | 33000/36000 · 354/354 | 36000/43000 · 330/18650 | 28000/131000 · 1938/2598 | 30000 / 35000 / 34000 |
+| native | 30000/32000 · 386/386 | 33000/36000 · 250/250 | 35000/37000 · 250/299 | 27000/134000 · 1938/2484 | 30000 / 35000 / 35000 |
+
+Both later traversals measured 18,650 versus 299 bytes at p95. Scroll frame p95 was 38 versus 38 ms and 43 versus 37 ms on those pairs. The median difference of 1 ms is one timer tick. The first paper traversal went first overall, reached 735,602 bytes at p95 and opened in 150 ms. The first native open took 94 ms. These are not independent cold starts. The browser comparison uses programmatic offsets, not a physical touch or mouse journey.
+
+Keep the current Register. Investigate allocations as new portraits scroll into view separately. The repeated allocation difference merits investigation, but does not justify losing mouse drag or shipping two paths. Adoption remains on hold for owner review.
