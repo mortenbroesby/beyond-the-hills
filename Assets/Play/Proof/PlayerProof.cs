@@ -2480,7 +2480,7 @@ namespace Hills
                 "runa-stride" => (0,34),
                 "saw-feed" => (0,66),
                 "trout" => (0,400),
-                "worker-motion" => (0,720),
+                "worker-motion" or "worker-contact" or "worker-recall" => (0,720),
                 "clear-site" => (0,10),
                 "quick-village" => (0,16),
                 "restore-village" => (0,10),
@@ -2623,7 +2623,7 @@ namespace Hills
                     return;
                 }
                 // After the branch capture, try to close the loop via the workshop gate.
-                if(frame==349 && tool==Tool.Inspect)
+                if(scenario==null && frame==349 && tool==Tool.Inspect)
                 {
                     RoadMode();
                     RoadPoint(new Vector2Int(3,3));
@@ -2636,7 +2636,7 @@ namespace Hills
                     Debug.Log("VALLEY second workshop route rejected");
                     return;
                 }
-                if(frame==349) Back();
+                if(scenario==null && frame==349) Back();
                 frame++;
                 var action=scenario switch
                 {
@@ -2688,6 +2688,8 @@ namespace Hills
                     "saw-feed" => CheckSawFeed(frame),
                     "trout" => CheckTrout(frame),
                     "worker-motion" => CheckWorkerMotion(frame),
+                    "worker-contact" => CheckWorkerMotion(frame,true),
+                    "worker-recall" => CheckWorkerRecall(frame),
                     "clear-site" => CheckClearing(frame),
                     "quick-village" => CheckVillageStart(frame,true),
                     "first-gathering" => CheckGathering(frame),

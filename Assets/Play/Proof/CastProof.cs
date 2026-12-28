@@ -7,6 +7,51 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
+        // Sample the visible skin against the flat underside, excluding Timber's
+        // chamfered edges. Positive distance is air, negative is penetration.
+        internal void CheckPlankContact(Worker worker,int frame)
+        {
+            var actor=walkers[town.Workers.IndexOf(worker)];
+            if(actor.Resident!=worker || actor.Body is not SkinnedMeshRenderer body ||
+                !actor.Solid.enabled || actor.Filter.sharedMesh!=plank)
+                throw new System.Exception("Expected a visible fitted plank carrier");
+            var baked=new Mesh();
+            try
+            {
+                body.BakeMesh(baked);
+                var vertices=baked.vertices;
+                var weights=body.sharedMesh.boneWeights;
+                var bounds=plank.bounds;
+                var relative=actor.Solid.transform.worldToLocalMatrix*body.transform.localToWorldMatrix;
+                float Gap(int wrist,bool fingers,Matrix4x4 toPlank)
+                {
+                    float top=float.NegativeInfinity;
+                    for(int i=0;i<vertices.Length;i++)
+                    {
+                        // BindWalker sorts weights with the dominant bone first.
+                        int offset=weights[i].boneIndex0-wrist;
+                        if(fingers ? offset<1 || offset>10 : offset!=0) continue;
+                        var p=toPlank.MultiplyPoint3x4(vertices[i]);
+                        if(Mathf.Abs(p.z)>.09f || Mathf.Abs(p.x)>bounds.extents.x) continue;
+                        top=Mathf.Max(top,p.y);
+                    }
+                    if(float.IsNegativeInfinity(top)) throw new System.Exception("No hand samples below plank");
+                    return bounds.min.y-top;
+                }
+                string Hand(int wrist)
+                {
+                    float palm=Gap(wrist,false,relative);
+                    float tips=Gap(wrist,true,relative);
+                    var displaced=Matrix4x4.Translate(Vector3.down*.1f)*relative;
+                    if(Mathf.Abs(Gap(wrist,false,displaced)-palm-.1f)>.0001f)
+                        throw new System.Exception("Missed displaced palm");
+                    return $"{palm:F5} {tips:F5}";
+                }
+                Debug.Log($"PLANK {frame} {worker.Name} {worker.Task} {Hand(30)} {Hand(12)}");
+            }
+            finally { Destroy(baked); }
+        }
+
         internal void CheckSpearGrip()
         {
             var wrist=ResidentRig.SampleArm(caveRig.Skin.vertices,.58f);

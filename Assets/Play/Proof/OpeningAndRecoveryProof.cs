@@ -2753,7 +2753,43 @@ namespace Hills
 
         int workFinish,verifiedSwings;
         bool sawLoad,sawStrike,checkedSaw;
-        ProofAction CheckWorkerMotion(int step)
+        Worker returningBuilder;
+        int plankFrames,recallFrame,stockOnRecall;
+        ProofAction CheckWorkerRecall(int step)
+        {
+            if(step>=719) throw new Exception("Worker recall timed out");
+            if(recallFrame==0)
+            {
+                if(CheckWorkerMotion(step,true)==ProofAction.Finish) throw new Exception("Missed recall");
+                if(plankFrames==12)
+                {
+                    stockOnRecall=town.Available(Good.Plank);
+                    town.Cancel(1);
+                    if(returningBuilder.Task!=Work.Back || returningBuilder.Cargo!=Good.Plank ||
+                        returningBuilder.SiteIndex!=-1 || town.Available(Good.Plank)!=stockOnRecall)
+                        throw new Exception("Recall lost timber custody");
+                    recallFrame=step;
+                }
+                return ProofAction.Hold;
+            }
+            AdvanceFrame(1f/24);
+            var worker=returningBuilder;
+            world.Focus(worker.FootX,worker.FootZ);
+            Shot($"Work{step:000}");
+            if(worker.Cargo==Good.Plank)
+            {
+                if(worker.Task!=Work.Back || town.Available(Good.Plank)!=stockOnRecall)
+                    throw new Exception("Returning plank counted before deposit");
+                world.CheckPlankContact(worker,step);
+                return ProofAction.Hold;
+            }
+            if(step<=recallFrame+1 || worker.Cargo!=Good.None || town.Available(Good.Plank)!=stockOnRecall+1)
+                throw new Exception("Missing physical return or incorrect deposit");
+            Debug.Log($"RECALL {recallFrame} {step} {worker.Name} {stockOnRecall} {town.Available(Good.Plank)}");
+            return ProofAction.Finish;
+        }
+
+        ProofAction CheckWorkerMotion(int step,bool measure=false)
         {
             if(step==1)
             {
@@ -2766,7 +2802,16 @@ namespace Hills
             foreach(var w in town.Workers)
                 if(w.SiteIndex==1 && !site.Complete)
                 {
-                    if(w.Cargo==Good.Plank && w.HammerPickup==0) sawLoad=true;
+                    if(w.Cargo==Good.Plank && w.HammerPickup==0)
+                    {
+                        sawLoad=true;
+                        if(measure)
+                        {
+                            returningBuilder=w;
+                            plankFrames++;
+                            world.CheckPlankContact(w,step);
+                        }
+                    }
                     if(w.BuildTicks>0 && w.HasHammer) sawStrike=true;
                     x=w.FootX; z=w.FootZ;
                     if(w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && step%30==0)
