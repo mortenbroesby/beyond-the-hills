@@ -63,7 +63,7 @@ namespace Hills
         public int HalfWidth(int z) => widths[Row(z)];
         public int ShoreZ(int x) => coast[Row(x)]+1;
         public int SeaDistance(int x,int z) => z-coast[Row(x)];
-        public bool Water(int x,int z) => SeaDistance(x,z)<=0 || Abs(x-RiverX(z))<=HalfWidth(z);
+        public bool Water(int x,int z) => SeaDistance(x,z)<=0 || RiverDistance(x,z)<=0;
         public int Rise(int x,int z) => heights[Row(x)+Row(z)*Width];
 
         public bool LevelYard(int x,int z,GridFootprint yard)
@@ -81,20 +81,26 @@ namespace Hills
         // The route grid and terrain share a row stride. Both cells are already in bounds.
         internal int Climb(int from,int to) => Max(0,heights[to]-heights[from])*5;
 
-        // Preserve the ford, the two mill faces and the hand-off to distant bends.
-        // Each pair describes the centre and half-width of the wet cells.
-        static (int centre,int width) MeadowReach(int z) => z switch
+        readonly MeadowRiver.Reach[] banks=new MeadowRiver.Reach[Width];
+        readonly MeadowRiver.Reach[] fork=new MeadowRiver.Reach[Width];
+        public int RiverDistance(int x,int z)
         {
-            >=-12 and <=-6 => (9,1),
-            -5 or -3 or 3 => (10,1),
-            -2 or 2 => (9,1),
-            -4 or 4 => (11,1),
-            >=5 and <=7 => (12,2),
-            8 => (11,2),
-            9 => (10,2),
-            >=10 and <=13 => (9,1),
-            _ => (8,0)
-        };
+            int j=Row(z);
+            return Min(banks[j].Distance(x),fork[j].Distance(x));
+        }
+
+        public int ChannelX(int x,int z)
+        {
+            int j=Row(z);
+            return fork[j].Distance(x)<banks[j].Distance(x) ? (fork[j].West+fork[j].East)/2 : stream[j];
+        }
+
+        public (int left,int right) Shores(int z,bool tributary)
+        {
+            var reach=(tributary ? fork : banks)[Row(z)];
+            return (reach.West-1,reach.East+1);
+        }
+        public bool Symmetric(int z) => banks[Row(z)].East-banks[Row(z)].West==2*HalfWidth(z);
 
         // Two sweeps propagate low points from water and cap cardinal grades.
         internal ValleyTerrain(ValleyDefinition t, bool journey=false)
@@ -113,11 +119,22 @@ namespace Hills
                 int u=Sign(d)*Max(0,Abs(d)-t.Straight);
                 stream[j]=t.CrossingX+t.Bend(u);
                 widths[j]=u==0 ? 0 : Min(Abs(u),1+(int)(1.1+Sin(u*.093)));
-                if(journey && Abs(z)<=t.Straight) (stream[j],widths[j])=MeadowReach(z);
+                bool shaped=journey && z>=MeadowRiver.First && z<=MeadowRiver.Last;
+                banks[j]=shaped ? MeadowRiver.Course(z) : new MeadowRiver.Reach(stream[j],widths[j]+.5f);
+                fork[j]=journey && z>=MeadowRiver.Join && z<=MeadowRiver.Spring ?
+                    MeadowRiver.Tributary(z) : banks[j];
+                if(shaped)
+                {
+                    stream[j]=(banks[j].West+banks[j].East)/2;
+                    widths[j]=(banks[j].East-banks[j].West)/2;
+                }
                 for(int i=first;i<=last;i++)
                 {
                     int x=i-Radius, r=Max(Abs(x),Abs(z));
-                    int bank=Max(0,Min(z-coast[i],Abs(x-stream[j])-widths[j])-1);
+                    int bank=Max(0,Min(z-coast[i],RiverDistance(x,z))-1);
+                    // Keep the spring lip and the adjoining dry row at water level.
+                    if(journey && z==MeadowRiver.Spring+1)
+                        bank=Min(bank,Max(0,fork[j-1].Distance(x)-1));
                     double ridge=Abs(Sin(x*.076+Sin(z*.061))+Cos(z*.088+x*.026));
                     double crag=Abs(Sin(x*.21-z*.12)+Cos(z*.18+x*.14));
                     int outer=(int)(ridge*(crown ? 20 : pine ? 14 : 9)+crag*4);
@@ -162,6 +179,8 @@ namespace Hills
         public int HalfWidth(int z) => Land.HalfWidth(z);
         public int SeaDistance(int x,int z) => Land.SeaDistance(x,z);
         public bool Water(int x,int z) => Land.Water(x,z);
+        public int RiverDistance(int x,int z) => Land.RiverDistance(x,z);
+        public int ChannelX(int x,int z) => Land.ChannelX(x,z);
         public int Rise(int x,int z) => Land.Rise(x,z);
         public bool LevelYard(int x,int z,Kind kind=Kind.Hall,int facing=0) => Land.LevelYard(x,z,Yard(x,z,kind,facing));
     }

@@ -8,23 +8,33 @@ namespace Hills
     {
         // Place the channel below the bridge datum. Water approaches sea level
         // at the estuary. Outside the banks the original ground stays intact.
-        Vector2 Limits(int row,int part) =>
-            bankLimits[Clamp((row+Town.Width/2)*BankSteps+part,0,BankSamples-1)];
+        Vector2 Limits(int row,int part,bool feeder=false) =>
+            (feeder ? branchLimits : bankLimits)[Clamp((row+Town.Width/2)*BankSteps+part,0,BankSamples-1)];
 
-        float FlowTime(int row) => travel[Clamp(row+Town.Width/2,0,Town.Width)];
+        static float Margin(float x,Vector2 bounds) => Max(bounds.x-x,x-bounds.y);
 
-        static float ChannelDepth(float x,Vector2 bounds,float coastDistance)
+        // Union the beds before displacement so there is no seam or ridge
+        // through the fork. The third component blends the two currents.
+        Vector3 Channel(float x,int row,int part,float coastDistance)
         {
-            float bank=Max(bounds.x-x,x-bounds.y);
-            return StreamFlow.Bed*SmoothStep(1,0,InverseLerp(-.20f,.25f,bank))*Clamp01(coastDistance/3);
+            float a=Margin(x,Limits(row,part)),b=Margin(x,Limits(row,part,true));
+            float fraction=SmoothStep(1,0,InverseLerp(-.20f,.25f,Min(a,b)))*Clamp01(coastDistance/3);
+            float t=part/(float)BankSteps;
+            float weight=SmoothStep(0,1,InverseLerp(-.65f,.65f,a-b))*
+                Clamp01(row+t-MeadowRiver.Join);
+            if(!town.OpenMeadow || row>MeadowRiver.Spring || row<MeadowRiver.Join) weight=0;
+            int k=Clamp(row+Town.Width/2,0,Town.Width-1);
+            float time=Lerp(Lerp(travel[k],travel[k+1],t),Lerp(branchTravel[k],branchTravel[k+1],t),weight);
+            return new Vector3(fraction,time,weight);
         }
 
         // The diagonal follows the nearer bank, so a rising bend cannot
         // alternate between a submerged vertex and a dry one along its lip.
         bool AlongBend(int row,int part,float x)
         {
-            var a=Limits(row,part);
-            var b=Limits(row,part+1);
+            bool feeder=Margin(x,Limits(row,part,true))<Margin(x,Limits(row,part));
+            var a=Limits(row,part,feeder);
+            var b=Limits(row,part+1,feeder);
             return x*2<a.x+a.y ? b.x>a.x : b.y>a.y;
         }
 
@@ -40,9 +50,10 @@ namespace Hills
                 float dx=a/(float)BankSteps;
                 float shore=Lerp(town.SeaDistance(col,row),town.SeaDistance(col+1,row),dx);
                 float t=b/(float)BankSteps;
-                float bed=ChannelDepth(col+dx,Limits(row,b),shore+t);
+                var channel=Channel(col+dx,row,b,shore+t);
                 float depth=Lerp(flow.Depth(row),flow.Depth(row+1),t);
-                return Max(0,bed-depth*bed/StreamFlow.Bed);
+                depth=Lerp(depth,Lerp(flow.BranchDepth(row),flow.BranchDepth(row+1),t),channel.z);
+                return Max(0,channel.x*(StreamFlow.Bed-depth));
             }
             float right=Sample(i+1,j),left=Sample(i,j+1);
             if(AlongBend(row,j,col+(i+.5f)/BankSteps))
@@ -53,7 +64,7 @@ namespace Hills
 
         readonly List<Vector3> shaped=new();
         readonly List<Vector2> shoreData=new();
-        readonly List<Vector2> streamBed=new();
+        readonly List<Vector3> streamBed=new();
         readonly List<Color32> reliefColors=new();
         readonly List<int> reliefFaces=new();
         int[] ordinaryFaces;
@@ -67,14 +78,14 @@ namespace Hills
             reliefColors.AddRange(habitats); shoreData.AddRange(coast);
             for(int j=0;j<=n;j++)
             {
-                var bounds=Limits(originZ+j-n/2,0);
+                int row=originZ+j-n/2;
                 for(int i=0;i<=n;i++)
                 {
                     int k=j*(n+1)+i;
                     var point=vertices[k];
-                    float bed=ChannelDepth(point.x,bounds,coast[k].x);
-                    streamBed.Add(new Vector2(bed/StreamFlow.Bed,FlowTime(originZ+j-n/2)));
-                    point.y-=bed;
+                    var channel=Channel(point.x,row,0,coast[k].x);
+                    streamBed.Add(channel);
+                    point.y-=channel.x*StreamFlow.Bed;
                     shaped.Add(point);
                 }
             }
@@ -82,13 +93,18 @@ namespace Hills
             for(int j=0;j<n;j++)
             {
                 int row=originZ+j-n/2;
-                var from=Limits(row,0);
-                var to=Limits(row+1,0);
+                bool Outside(float col,bool feeder)
+                {
+                    if(feeder && (!town.OpenMeadow || row<MeadowRiver.Join-1 || row>MeadowRiver.Spring)) return true;
+                    var from=Limits(row,0,feeder);
+                    var to=Limits(row+1,0,feeder);
+                    return col+1<Min(from.x,to.x)-.5f || col>Max(from.y,to.y)+.5f;
+                }
                 for(int i=0;i<n;i++)
                 {
                     int k=j*(n+1)+i,t=(j*n+i)*6;
                     float col=vertices[k].x;
-                    if(col+1<Min(from.x,to.x)-.5f || col>Max(from.y,to.y)+.5f)
+                    if(Outside(col,false) && Outside(col,true))
                     {
                         for(int m=0;m<6;m++) reliefFaces.Add(ordinaryFaces[t+m]);
                         continue;
@@ -97,7 +113,6 @@ namespace Hills
                     for(int v=0;v<=steps;v++)
                     {
                         float z=v/(float)steps;
-                        var bounds=Limits(row,v);
                         for(int u=0;u<=steps;u++)
                         {
                             float x=u/(float)steps;
@@ -105,9 +120,9 @@ namespace Hills
                             point.y=Height(point.x,-point.z);
                             var shore=Vector2.Lerp(Vector2.Lerp(coast[k],coast[k+1],x),
                                 Vector2.Lerp(coast[k+n+1],coast[k+n+2],x),z);
-                            float bed=ChannelDepth(point.x,bounds,shore.x);
-                            streamBed.Add(new Vector2(bed/StreamFlow.Bed,Lerp(FlowTime(row),FlowTime(row+1),z)));
-                            point.y-=bed;
+                            var channel=Channel(point.x,row,v,shore.x);
+                            streamBed.Add(channel);
+                            point.y-=channel.x*StreamFlow.Bed;
                             int index=shaped.Count, above=index-steps-1;
                             shaped.Add(point);
                             Color tint=Color.Lerp(Color.Lerp(habitats[k],habitats[k+1],x),

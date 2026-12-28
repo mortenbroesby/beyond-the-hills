@@ -88,7 +88,7 @@ namespace Hills
         {
             var fir=NearbyFir(x,z);
             bool timber=fir!=null && Math.Abs(Parent(fir.GX)-x)+Math.Abs(Parent(fir.GZ)-z)<=10;
-            bool water=Math.Abs(x-RiverX(z))-HalfWidth(z)<=8;
+            bool water=RiverDistance(x,z)<=8;
             int room=0;
             foreach(int offset in new[]{-4,4})
                 if(Known(x+offset,z) && LevelYard(x+offset,z) && !Occupied(Yard(x+offset,z))) room++;

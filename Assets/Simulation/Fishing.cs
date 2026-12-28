@@ -19,8 +19,8 @@ namespace Hills
         }
 
         public bool FishingSpot(int x,int z) => Known(x,z) && !Water(x,z) && !AcrossRiver(x,z) &&
-            (SeaDistance(x,z)==1 || (Math.Abs(x-RiverX(z))==HalfWidth(z)+1 &&
-                !Bridges.Contains(z) && BridgeBuilder?.PickupZ!=z));
+            (SeaDistance(x,z)==1 || (RiverDistance(x,z)==1 &&
+                (Math.Abs(x-RiverX(z))>DeckReach(z) || (!Bridges.Contains(z) && BridgeBuilder?.PickupZ!=z))));
 
         // The dry reserve is kept clear of structures. Prefer the same bank
         // so a nearby hut never needs a detour across the bridge.
@@ -38,7 +38,14 @@ namespace Hills
                 sz=j;
             }
             for(int j=z-range;j<=z+range;j++)
-                Consider(RiverX(j)+side*(HalfWidth(j)+1),j);
+            {
+                var main=Land.Shores(j,false);
+                Consider(side<0 ? main.left : main.right,j);
+                if(!OpenMeadow || j<MeadowRiver.Join || j>MeadowRiver.Spring) continue;
+                var branch=Land.Shores(j,true);
+                Consider(branch.left,j);
+                Consider(branch.right,j);
+            }
             if(Definition.Coast.HasValue)
                 for(int i=x-range;i<=x+range;i++) Consider(i,Land.ShoreZ(i));
             px=sx;

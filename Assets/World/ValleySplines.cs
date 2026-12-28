@@ -11,8 +11,8 @@ namespace Hills
         // on mobile without floating-point texture support.
         const int BankSteps=4, BankSamples=Town.Width*BankSteps+1;
 
-        readonly Vector2[] bankLimits=new Vector2[BankSamples];
-        readonly float[] travel=new float[Town.Width+1];
+        readonly Vector2[] bankLimits=new Vector2[BankSamples], branchLimits=new Vector2[BankSamples];
+        readonly float[] travel=new float[Town.Width+1], branchTravel=new float[Town.Width+1];
 
         StreamFlow flow;
         Texture2D flowTexture;
@@ -32,7 +32,9 @@ namespace Hills
             {
                 float depth=flow.Depth(z);
                 flowSamples[Town.Width/2+z]=new Color32((byte)RoundToInt(depth*255),
-                    (byte)RoundToInt(Clamp01(flow.Speed(z))*255),0,255);
+                    (byte)RoundToInt(Clamp01(flow.Speed(z))*255),
+                    (byte)RoundToInt(flow.BranchDepth(z)*255),
+                    (byte)RoundToInt(Clamp01(flow.BranchSpeed(z))*255));
             }
             flowTexture.SetPixels32(flowSamples);
             flowTexture.Apply(false);
@@ -50,10 +52,19 @@ namespace Hills
                 travel[mid+i]=travel[mid+i-1]+TimeAcross(i-1);
                 travel[mid-i]=travel[mid-i+1]-TimeAcross(-i);
             }
+            branchTravel[mid+MeadowRiver.Join]=travel[mid+MeadowRiver.Join];
+            for(int z=MeadowRiver.Join+1;z<=MeadowRiver.Spring+1;z++)
+                branchTravel[mid+z]=branchTravel[mid+z-1]+1/flow.BranchSpeed(z);
             flowTexture=CurveTexture(flowSamples.Length,1,flowSamples);
             terrain.SetTexture("_Current",flowTexture);
             AdvanceWater(StreamFlow.Interval);
-            var pixels=new Color32[BankSamples];
+            var pixels=new Color32[2*BankSamples];
+            void Store(int index,Vector2 pair,bool feeder)
+            {
+                int left=RoundToInt((pair.x+512)*64),right=RoundToInt((pair.y+512)*64);
+                (feeder ? branchLimits : bankLimits)[index]=new Vector2(left/64f-512,right/64f-512);
+                pixels[index+(feeder ? BankSamples : 0)]=new Color32((byte)(left>>8),(byte)left,(byte)(right>>8),(byte)right);
+            }
             Vector3 Row(int z)
             {
                 float centre=town.RiverX(z), radius=town.HalfWidth(z)+.5f;
@@ -92,12 +103,26 @@ namespace Hills
                 for(int j=0;j<=BankSteps;j++)
                 {
                     var p=CurveUtility.EvaluatePosition(curve,j/(float)BankSteps);
-                    int left=RoundToInt((p.x+512)*64), right=RoundToInt((p.y+512)*64);
-                    bankLimits[i*BankSteps+j]=new Vector2(left/64f-512,right/64f-512);
-                    pixels[i*BankSteps+j]=new Color32((byte)(left>>8),(byte)left,(byte)(right>>8),(byte)right);
+                    float row=z+j/(float)BankSteps;
+                    var pair=new Vector2(p.x,p.y);
+                    if(town.OpenMeadow && row>=MeadowRiver.First && row<=MeadowRiver.Last)
+                    {
+                        var reach=MeadowRiver.Course(row);
+                        pair=new Vector2(reach.Left,reach.Right);
+                    }
+                    int index=i*BankSteps+j;
+                    Store(index,pair,false);
+                    // Reversed limits leave the feeder dry outside its source.
+                    var feeder=new Vector2(1,-1);
+                    if(town.OpenMeadow && row>=MeadowRiver.Join-1 && row<=MeadowRiver.Spring+2)
+                    {
+                        var branch=MeadowRiver.Tributary(row);
+                        feeder=row<MeadowRiver.Join ? new Vector2(branch.Right,branch.Left) : new Vector2(branch.Left,branch.Right);
+                    }
+                    Store(index,feeder,true);
                 }
             }
-            return CurveTexture(BankSamples,1,pixels);
+            return CurveTexture(BankSamples,2,pixels);
         }
 
         // One small distance field per four-bit RoadEdges mask. Each tile owns
@@ -152,8 +177,9 @@ namespace Hills
                 Color32 p=banks.GetPixel((z+Town.Width/2)*BankSteps,0);
                 float left=(p.r*256+p.g)/64f-512, right=(p.b*256+p.a)/64f-512;
                 int x=town.RiverX(z),w=town.HalfWidth(z);
-                float tolerance=town.Bridges.Contains(z) ? 0 : .365f;
-                if(Abs(left-(x-w-.5f))>tolerance || Abs(right-(x+w+.5f))>tolerance ||
+                var reach=town.OpenMeadow && z>=MeadowRiver.First && z<=MeadowRiver.Last ?
+                    MeadowRiver.Course(z) : new MeadowRiver.Reach(x,w+.5f);
+                if(Abs(left-reach.Left)>.365f || Abs(right-reach.Right)>.365f ||
                     town.Inside(x,z)!=town.Bridges.Contains(z))
                     throw new System.Exception("Bank alignment at "+z);
             }

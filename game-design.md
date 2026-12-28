@@ -708,7 +708,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-[River and meadow reset](openspec/changes/shape-living-valley/tasks.md) · Decisions 05, 06, 11, 12, 20 and 27. Both starts use the earlier meadow and ordinary cabin. The hill baker and elevation tools are retired. [Fitted crossings](README.md#build-a-crossing) span the curved river. Bank access still requires a completed bridge.
+[River and meadow reset](openspec/changes/shape-living-valley/tasks.md) · Decisions 05, 06, 11, 12, 20 and 27. Both starts use the earlier meadow and ordinary cabin. The hill baker and elevation tools are retired. [Fitted crossings](README.md#build-a-crossing) span the main river below the [meadow confluence](openspec/changes/shape-living-valley/design.md#meadow-confluence). Bank access still requires a completed bridge.
 
 [The bread-only bakery](openspec/changes/remove-biscuits/tasks.md) revises the production and expedition examples from `1475b14e`. A loaf provisions Iron tor. The civic opening retains the two-supper reserve.
 

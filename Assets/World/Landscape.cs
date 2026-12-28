@@ -50,7 +50,7 @@ namespace Hills
         float BankDistance(float x,float z)
         {
             int row=RoundToInt(z);
-            return Min(town.SeaDistance(RoundToInt(x),row),Abs(x-town.RiverX(row))-town.HalfWidth(row));
+            return Min(town.SeaDistance(RoundToInt(x),row),town.RiverDistance(RoundToInt(x),row));
         }
 
         // All three passes share this moving window and world-space samples.
@@ -233,6 +233,10 @@ namespace Hills
             // Only decorative woodland recedes at the edge of the solo pasture.
             float edge=town.OpenMeadow ? Town.PastureEdge(col,row) : Sqrt(x*x+z*z)-7;
             density*=SmoothStep(0,1,InverseLerp(0,8,edge));
+            // A stand of trees on the spit separates the two upstream courses.
+            bool spit=town.OpenMeadow && row>=13 && row<=20 && col>town.RiverX(row) &&
+                col<MeadowRiver.Tributary(row).Left;
+            if(spit) density=Max(density,.95f*SmoothStep(0,1,InverseLerp(12,17,row)));
             if(Roll()>=.48f*density || town.Rise(col,row)>30)
             {
                 if(town.OpenMeadow)
@@ -240,7 +244,7 @@ namespace Hills
                     // Mix both coordinates so neighbouring cells do not form rows.
                     random=new System.Random(unchecked(col*73856093 ^ row*19349663 ^ 391));
                     float patch=Roll();
-                    if(patch<.055f)
+                    if(patch<(spit ? .29f : .055f))
                     {
                         float px=x+.56f*(Roll()-.5f),pz=z+.56f*(Roll()-.5f);
                         var plant=patch<.009f || town.Rise(col,row)>22 ?

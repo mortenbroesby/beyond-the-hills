@@ -76,8 +76,8 @@ namespace Hills
 
         public static bool InParcel(int x, int z, int centreX, int centreZ) => Yard(centreX, centreZ).Overlaps(StepArea(x, z));
         // Banks stay free of permanent occupation, but walkers can reach the bridge.
-        bool RiverStrip(int x,int z) => SeaDistance(x,z)<=1 || Math.Abs(x-RiverX(z))<=HalfWidth(z)+1;
-        public bool Bank(int x, int z) => RiverStrip(x,z) && (!Bridges.Contains(z) || SeaDistance(x,z)<=1);
+        bool RiverStrip(int x,int z) => SeaDistance(x,z)<=1 || RiverDistance(x,z)<=1;
+        public bool Bank(int x, int z) => RiverStrip(x,z) && (!Bridges.Contains(z) || Math.Abs(x-RiverX(z))>DeckReach(z) || SeaDistance(x,z)<=1);
 
         bool PlotIn(GridFootprint area,Site except=null,bool allowClearing=false,bool ignoreGroves=false)
         {

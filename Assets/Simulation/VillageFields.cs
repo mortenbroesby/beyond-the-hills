@@ -6,7 +6,7 @@ namespace Hills
     {
         public bool RiverSoil((int x,int z) bed)
         {
-            int distance=Math.Abs(bed.x-RiverX(bed.z))-HalfWidth(bed.z);
+            int distance=RiverDistance(bed.x,bed.z);
             return distance>0 && distance<=3 && SeaDistance(bed.x,bed.z)>0;
         }
 

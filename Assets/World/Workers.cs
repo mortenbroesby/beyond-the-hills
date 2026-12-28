@@ -616,12 +616,12 @@ namespace Hills
             }
             var w=town.Workers[town.Controlled];
             bool ocean=town.SeaDistance(w.PickupX,w.PickupZ)==1;
-            var outward=ocean ? Vector3.forward : Vector3.right*Sign(town.RiverX(w.PickupZ)-w.PickupX);
+            var outward=ocean ? Vector3.forward : Vector3.right*Sign(town.ChannelX(w.PickupX,w.PickupZ)-w.PickupX);
             var across=Vector3.Cross(outward,Vector3.up);
             float seconds=reduced ? 0 : (town.LineTicks+town.ReelTicks)/20f;
             float phase=seconds*(town.RunningFish ? 5 : 2.4f);
             float distance=town.FightingFish ? .9f+town.LineOut*.012f : 1.14f;
-            if(!ocean) distance=Min(distance,Abs(town.RiverX(w.PickupZ)-w.X));
+            if(!ocean) distance=Min(distance,Abs(town.ChannelX(w.PickupX,w.PickupZ)-w.X));
             var water=Ground(w.X,w.Z)+outward*distance+across*(Sin(phase)*.31f);
             water.y=Height(water.x,-water.z)+.018f;
             if(!ocean) water.y-=RiverDepth(water.x,-water.z);
@@ -745,7 +745,7 @@ namespace Hills
                 bool casting=w.Task==Work.Fishing && w.X==w.PickupX && w.Z==w.PickupZ;
                 bool fitting=w.Task==Work.Bridge && w.Timer<Town.BridgeTicks;
                 if(casting || fitting) actor.Heading=town.SeaDistance(w.PickupX,w.PickupZ)==1 ?
-                    Vector3.forward : Vector3.right*Sign(town.RiverX(w.PickupZ)-w.PickupX);
+                    Vector3.forward : Vector3.right*Sign(town.ChannelX(w.PickupX,w.PickupZ)-w.PickupX);
                 if((w.Task==Work.Visit && w.Timer>0 || w.Task==Work.Idle || w.Task is Work.Bonfire or Work.Recreation && w.Steps==0) &&
                     town.Companion(w) is Worker neighbour && (neighbour.Task==Work.Idle || neighbour.Timer>0))
                 {

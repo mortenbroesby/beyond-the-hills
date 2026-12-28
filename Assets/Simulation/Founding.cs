@@ -38,6 +38,8 @@ namespace Hills
             OpenDay();
             // Show the open bank on arrival, leaving the far end to discover on foot.
             Reveal(-4,0,20);
+            // See both currents from the meadow. The far bank still needs a bridge.
+            Reveal(12,10,7);
             // Follow only the lantern trail beyond the opening bank.
             // Rows 3–6 pass between both bands of seeded finds.
             for(int x=InnX;x<=-22;x++)
