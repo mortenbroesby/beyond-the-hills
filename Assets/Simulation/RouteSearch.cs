@@ -47,7 +47,7 @@ namespace Hills
                     int x=CellX(cell),z=CellZ(cell),side=distances[cell];
                     bool Visit(int nx,int nz)
                     {
-                        if(!town.Inside(nx,nz) || !town.Land.CanStep(cell,Cell(nx,nz))) return false;
+                        if(!town.Inside(nx,nz)) return false;
                         int next=Cell(nx,nz);
                         if(stamp[next]==search) return distances[next]==3-side;
                         stamp[next]=search;
@@ -126,7 +126,6 @@ namespace Hills
                         if(stamp[next]==search && distances[next]<=cheapest) continue;
                         if(dx!=0 && Math.Abs(direction)!=1 &&
                             (Blocked(cell+dx) || Blocked(next-dx))) continue;
-                        if(!land.CanStride(cell,next,dx)) continue;
                         int distance = distances[cell] + Cost(land,cell,next,stroll);
                         if (stamp[next]==search && distance >= distances[next]) continue;
                         stamp[next]=search;

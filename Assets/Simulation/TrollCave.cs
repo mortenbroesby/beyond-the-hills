@@ -257,12 +257,12 @@ namespace Hills
         public bool HasWoodenSpear => Adventurer>=0;
 
         // A scout must finish her journey. Taking control mid-trip would recall her.
-        public bool CanWalkToLandmark => !Cave.Active && !SettlersComing && !BuildingStop && Adventurer>=0 &&
+        public bool CanWalkToDungeon => !Cave.Active && !SettlersComing && !BuildingStop && Adventurer>=0 &&
             (GuidingHero ? CanArrangePack : Controlled<0 && Workers[Adventurer].Task==Work.Standby && Eligible(Workers[Adventurer]));
 
         public string WalkToDungeon()
         {
-            if(!CanWalkToLandmark) return "Runa is busy";
+            if(!CanWalkToDungeon) return "Runa is busy";
             var arch=SecretAt(Secret.Ruins);
             if(!GuidingHero && !TakeControl(Adventurer)) return "Runa is busy";
             return MoveTo(arch.X,arch.Z+1);

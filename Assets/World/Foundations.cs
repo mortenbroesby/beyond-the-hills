@@ -11,7 +11,7 @@ namespace Hills
         readonly Mesh[] axles=new Mesh[4];
         static Quaternion FacingRotation(int facing) => Quaternion.Euler(0,90*facing,0);
 
-        public enum MapPlace { None, Site, Camp, Post, Mill, Inn, Discovery, Clearance, Baker }
+        public enum MapPlace { None, Site, Camp, Post, Mill, Inn, Discovery, Clearance }
 
         // Test a tap against the visible surfaces, not a circle around the door.
         // Reuse buffers and reject distant meshes before reading any triangles.
@@ -74,9 +74,6 @@ namespace Hills
             Test(post,MapPlace.Post);
             Test(meadowMill,MapPlace.Mill);
             Test(lanternInn,MapPlace.Inn);
-            Test(breadSign,MapPlace.Baker);
-            Test(hillBakery,MapPlace.Baker);
-            Test(hillBaker,MapPlace.Baker);
             for(int i=0;i<town.LeadCount;i++)
                 if(town.Lead(i).Kind is not (Secret.Chest or Secret.Rune)) Test(secrets[i],MapPlace.Discovery,i);
             return result;
@@ -86,10 +83,10 @@ namespace Hills
 
         Mesh personalCabin;
 
-        Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false,bool personal=false,bool hillside=false)
+        Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false,bool personal=false)
         {
             if(kind==Kind.Hall && stage==4) return Hall(x,z,facing);
-            if(personal && !personalCabin) personalCabin=Keep(new BuildingModel().PersonalCabin(hillside));
+            if(personal && !personalCabin) personalCabin=Keep(new BuildingModel().PersonalCabin());
             var model=personal ? personalCabin : StructureMesh(kind,stage,flourMill);
             var root=Root(kind.ToString(),x,z);
             if(kind==Kind.Forager) root.localScale=Vector3.one*.8f;

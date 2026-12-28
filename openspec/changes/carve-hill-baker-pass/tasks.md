@@ -1,8 +1,10 @@
+The owner retired this trial in the [river and meadow reset](../shape-living-valley/tasks.md#river-and-meadow-reset). These checks describe the former build.
+
 - [x] 1. Check both choices, routes, custody, trades and recovery with simulation tests.
 - [x] 2. Shape ridge, falls, trail and worksite. Protect the baker and existing journeys.
 - [x] 3. Implement original working hill baker and review views, scale and movement.
 - [x] 4. Integrate explicit actions, construction and founding. Check HUD, recovery and packaged journeys.
-- [ ] 5. Owner to play the pass and judge the landscape, character and trade balance.
+5. The reset supersedes the pending playtest.
 - [x] 6. Verify default landscape across both normal starts and provide a playable build.
 - [x] 7. Check relocation of affected stress scenario districts, work, routes and power against real terrain.
 
