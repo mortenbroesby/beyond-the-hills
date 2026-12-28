@@ -1,0 +1,3 @@
+# Matched experiment
+
+Pin 8958351b, Unity 6000.3.31f1 and 1280×720. Use the existing Building rush performance profiles unchanged for the busy village and camera travel. Run the two platforms serially. Separate whole-frame tails and memory from kernel timings. Compare a snapshot of the discovery bitset through Town.Known, a row-oriented managed loop, native buffers, scheduled jobs and Burst where available. Include data transfers and completion. Validate every pixel and bounds across camera positions. Keep the trial source outside Assets and stage it only for disposable profile builds. Assess whether entity ownership would remove any measured work. Report unsupported paths and missing evidence explicitly.
