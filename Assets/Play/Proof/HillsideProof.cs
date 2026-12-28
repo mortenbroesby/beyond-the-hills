@@ -1,0 +1,150 @@
+#if VALLEY_PROOF
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        ProofAction CheckHillside(int step)
+        {
+            void View(int x,int z,float size)
+            {
+                world.Focus(x,z);
+                world.Size=zoom=size;
+                world.Refresh(0,reduced);
+            }
+            void CheckPick()
+            {
+                var cell=world.Ground(-5.25f,-13.25f);
+                var actual=world.GroundAt(world.View.WorldToScreenPoint(cell));
+                if(Vector2.Distance(actual,new Vector2(cell.x,-cell.z))>.02f)
+                    throw new Exception("Upland picking failed "+actual);
+            }
+            switch(step)
+            {
+                case 1:
+                    StartValley(null,Town.NewVillage(17,Difficulty.Normal,appointMayor:true));
+                    ReturnToTitle();
+                    Settings();
+                    break;
+                case 2: SubmitButton(dialogRoot.Q<Button>("Scenarios")); break;
+                case 3: Shot("Scenarios"); break;
+                case 4:
+                    SubmitButton(dialogRoot.Q<Button>("Hillside village"));
+                    if(!temporary || !overview || !town.Hillside || !world.Sculpted || saved==null ||
+                        ValleySave.Parse(JsonUtility.ToJson(saved))!=null) throw new Exception("Missing trial");
+                    break;
+                case 5: Shot("Arrival"); break;
+                case 6:
+                    world.VerifyHillside();
+                    CheckPick();
+                    View(-13,-9,4);
+                    Shot("Inset");
+                    break;
+                case 7: View(-4,-8,4); Shot("Base"); break;
+                case 8: View(-9,-14,5); Shot("Crest"); break;
+                case 9:
+                    world.RotateMap(45);
+                    View(-9,-10,8);
+                    Shot("Ridge");
+                    break;
+                case 10:
+                    world.ToggleRelief();
+                    world.Refresh(0,reduced);
+                    CheckPick();
+                    world.VerifyHillside();
+                    Shot("Classic");
+                    break;
+                case 11:
+                    world.RotateMap(-45);
+                    world.ToggleRelief();
+                    View(-5,-13,6);
+                    SubmitButton(hudLayer.Q<Button>("Land"));
+                    ConsumeMapCommand();
+                    if(tool!=Tool.Landscape) throw new Exception("Missing landscaping controls");
+                    Pick(world.View.WorldToScreenPoint(world.Ground(-5,-13)));
+                    if(target!=new Vector2Int(-5,-13)) throw new Exception("Land selection");
+                    break;
+                case 12: Shot("Landscape"); break;
+                case 13:
+                    int height=town.Rise(-5,-13);
+                    ApplyLand();
+                    if(town.Rise(-5,-13)!=height+1 || !Save()) throw new Exception("Raise or save failed");
+                    CheckPick();
+                    Shot("Raised");
+                    break;
+                case 14:
+                    // The newly raised sample now drops two steps to the south.
+                    float y=world.Ground(-5,-13).y;
+                    if(y-world.Ground(-5,-12.75f).y>.08f || y-world.Ground(-5,-12.25f).y<.71f)
+                        throw new Exception("Missing grassy lip or cliff");
+                    if(town.ShapeLand(-5,-13,Earthwork.Lower,0)!=null) throw new Exception("Lower cliff");
+                    world.Refresh(0,reduced);
+                    if(Mathf.Abs(world.Ground(-5,-13).y-y+.4f)>.001f) throw new Exception("Cliff failed to recede");
+                    if(town.ShapeLand(-5,-13,Earthwork.Raise,0)!=null) throw new Exception("Recreate cliff");
+                    world.Refresh(0,reduced);
+                    brush=Earthwork.Ramp;
+                    MarkLand(target.Value);
+                    break;
+                case 15: Shot("Ramp"); break;
+                case 16:
+                    StartValley(saved);
+                    if(!town.Hillside || town.LandRevision!=1) throw new Exception("Lost hillside");
+                    View(-17,-7,5);
+                    world.Preview(-17,-7,Kind.Cottage,true);
+                    Shot("NewHome");
+                    break;
+                case 17:
+                    world.HidePreview();
+                    ExecuteMap(MapCommand.Role,0);
+                    break;
+                case 18:
+                    if(ShowProofStick)
+                    {
+                        steering=true;
+                        thumb=new Vector2(26,-15);
+                        Shot("Drag");
+                    }
+                    break;
+                case 19:
+                    steering=false;
+                    thumb=Vector2.zero;
+                    Shot("Resident");
+                    break;
+                case 20:
+                    if(!Personal) throw new Exception("Resident controls unavailable");
+                    RequestVillage();
+                    break;
+                case 21: View(-15,-14,12); Shot("Highlands"); break;
+                case 22:
+                    View(-7,-3,6);
+                    ExecuteMap(MapCommand.Sculpt,0);
+                    brush=Earthwork.Level;
+                    MarkLand(new Vector2Int(-7,-3));
+                    ApplyLand();
+                    if(town.LandRevision!=1) throw new Exception("Leaked partial edit into wheat");
+                    break;
+                case 23: toast=""; Shot("Fields"); break;
+                case 24:
+                    Map();
+                    View(-21,-17,9);
+                    Shot("Summit");
+                    break;
+                case 25:
+                    View(-13,-9,4);
+                    world.RotateMap(135);
+                    Shot("Rear");
+                    break;
+                case 26:
+                    world.RotateMap(-135);
+                    View(-9,-9,9);
+                    Shot("Village");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+    }
+}
+#endif

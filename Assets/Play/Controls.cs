@@ -47,6 +47,7 @@ namespace Hills
         void Rule(float x,float y,float width) => Box(new Rect(x,y,width,1),Brass,0);
 
         static int VillageTile(MapCommand command) => command switch {
+            MapCommand.Sculpt=>1,
             MapCommand.Build=>0,     // Hammer
             MapCommand.People=>2,    // Neighbours
             MapCommand.Overview=>3,  // Scroll

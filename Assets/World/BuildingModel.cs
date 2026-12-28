@@ -234,7 +234,7 @@ namespace Hills
             }
         }
 
-        void Cladding(float w,float d,float eave,float rise,Color paint,bool open,int sideBays=1)
+        void Cladding(float w,float d,float eave,float rise,Color paint,bool open,int sideBays=1,bool step=true)
         {
             for(int side=-1;side<=1;side+=2)
             {
@@ -286,7 +286,7 @@ namespace Hills
             Block(.18f,.72f,front-.103f,.051f,.08f,.052f,Gold);
             Board(new Vector3(0,1.33f,front-.09f),new Vector3(.81f,.065f,.32f),Bark,Quaternion.Euler(-12,0,0));
             Block(0,1.294f,front-.235f,.83f,.044f,.058f,Trim);
-            Block(0,.103f,front-.125f,.77f,.18f,.32f,Stone);
+            if(step) Block(0,.103f,front-.125f,.77f,.18f,.32f,Stone);
         }
     }
 }

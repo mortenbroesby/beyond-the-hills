@@ -186,10 +186,14 @@ namespace Hills
         void BeginAssembly(int i,Site site)
         {
             assembly[i]=default;
+            if(town.Hillside && site.Stage>0)
+                FitSlope(houses[i],site.Kind,site.X,site.Z,site.Facing,site.Stage,town.InsetHome(site));
             if(town.SoloJourney || site.Stage is 0 or 4) return;
-            var model=StructureMesh(site.Kind,site.Stage+1);
+            var model=town.Hillside && site.Kind==Kind.FamilyCottage && site.Stage==3
+                ? HillGable(town.InsetHome(site)) : StructureMesh(site.Kind,site.Stage+1);
             var current=houses[i].Find("Structure").GetComponent<MeshRenderer>();
             var next=Draw("Incoming construction",model,solidSurface,houses[i]);
+            next.transform.localPosition=current.transform.localPosition;
             current.GetPropertyBlock(props);
             next.SetPropertyBlock(props);
             assembly[i]=(current,next,model.bounds);
@@ -264,7 +268,10 @@ namespace Hills
                 float front=s.Kind switch { Kind.Farm=>-.90f, Kind.Warehouse or Kind.FamilyCottage=>-1.05f, _=>-.83f };
                 float back=s.Kind switch { Kind.Farm=>.90f, Kind.Warehouse or Kind.FamilyCottage=>2.5f, _=>1.75f };
                 float height=s.Stage<2 ? .18f : 1;
-                if(body.position!=Ground(s.X,s.Z) || body.rotation!=FacingRotation(s.Facing) ||
+                var basePoint=Ground(s.X,s.Z);
+                if(town.Hillside && s.Stage>0 && s.Kind is Kind.Cottage or Kind.FamilyCottage)
+                    basePoint.y=Max(basePoint.y,Height(s.GateX,s.GateZ));
+                if(body.position!=basePoint || body.rotation!=FacingRotation(s.Facing) ||
                    bounds.min.y>.01f || bounds.max.y<height || bounds.size.z<1 ||
                    bounds.min.z<front || bounds.max.z>back)
                     throw new System.Exception("Misaligned building "+s.Kind+" "+bounds);

@@ -157,7 +157,7 @@ namespace Hills
 
         internal Mesh PersonalCabin() => CottageShell(true,4,"Runa’s cabin",personal:true);
 
-        Mesh CottageShell(bool turf,int stage,string label,bool miller=false,bool personal=false)
+        Mesh CottageShell(bool turf,int stage,string label,bool miller=false,bool personal=false,bool inset=false,bool hillside=false)
         {
             float w=turf ? .79f : 1.26f, d=turf ? .74f : 1.38f;
             float eave=turf ? 1.27f : 1.55f, rise=turf ? .36f : 1.18f;
@@ -196,11 +196,12 @@ namespace Hills
                     Window(new Vector3(-.34f,.81f,Centre-d-.052f),0,.76f);
                     Window(new Vector3(0,.82f,Centre+d+.052f),180,.75f);
                 }
-                else Cladding(w,d,eave,rise,Red,false,sideBays:2);
+                else Cladding(w,d,eave,rise,Red,false,sideBays:2,step:!hillside);
             }
             if(!turf)
             {
-                if(stage==4)
+                if(stage==4 && inset) SodRoof(w,d,eave,rise,hillside);
+                else if(stage==4)
                 {
                     Shingles(w,d,eave,rise,Dye(0x65443b),Trim);
                     RearElevation(Kind.FamilyCottage,w,Centre+d);
@@ -214,7 +215,7 @@ namespace Hills
             {
                 if(turf)
                 {
-                    SodRoof(w,d,eave,rise);
+                    SodRoof(w,d,eave,rise,hillside);
                     float front=Centre-d-.067f;
                     Block(.33f,.71f,front,.62f,.99f,.09f,Trim);
                     for(int i=-2;i<=2;i++)
@@ -236,7 +237,7 @@ namespace Hills
                             Block(side*.84f+i*.093f,.69f+.04f*Roll(),front-.153f,.049f,.059f,.051f,i%2==0 ? Ochre : Red);
                     }
                     Board(new Vector3(0,1.4f,front-.23f),new Vector3(.94f,.073f,.57f),Slate,Quaternion.Euler(-14,0,0));
-                    Block(0,.058f,front-.4f,.92f,.108f,.25f,Stone);
+                    if(!hillside) Block(0,.058f,front-.4f,.92f,.108f,.25f,Stone);
                 }
                 float flueX=turf ? -.16f : -.39f, flueZ=turf ? .96f : 1.96f, height=turf ? 2.22f : 2.9f;
                 for(int i=0;i<9;i++)
@@ -260,7 +261,7 @@ namespace Hills
             return Join(label);
         }
 
-        void SodRoof(float w,float d,float eave,float rise)
+        void SodRoof(float w,float d,float eave,float rise,bool hillside=false)
         {
             float length=Sqrt(w*w+rise*rise)+.11f;
             foreach(int side in new[]{-1,1})
@@ -268,7 +269,7 @@ namespace Hills
                 var rotation=Quaternion.Euler(0,0,-side*Atan2(rise,w)*Rad2Deg);
                 Vector3 Point(float t,float lift,float z) =>
                     new Vector3(0,eave+rise,z)+rotation*new Vector3(t*side,lift,0);
-                Board(Point(length/2,.045f,Centre),new Vector3(length,.12f,2*d+.29f),Dye(0x5c6428),rotation);
+                Board(Point(length/2,.045f,Centre),new Vector3(length,.12f,2*d+.29f),Dye(hillside ? 0x75814b : 0x5c6428),rotation);
                 foreach(int edge in new[]{-1,1})
                     Board(Point(length/2,.013f,Centre+edge*(d+.15f)),new Vector3(length,.098f,.057f),Trim,rotation);
                 // Scatter irregular clumps along the slope and break up the eave outline.
@@ -276,7 +277,8 @@ namespace Hills
                 {
                     float t=Roll()*length, z=Centre+(Roll()-.5f)*(2*d+.26f);
                     float patch=PerlinNoise(t*3+side*7,z*2);
-                    var moss=Weather(Color.Lerp(Dye(0x69741f),Dye(0xbfbe42),patch));
+                    var moss=hillside ? Color.Lerp(Dye(0x687b50),Dye(0xa6ac63),patch) :
+                        Weather(Color.Lerp(Dye(0x69741f),Dye(0xbfbe42),patch));
                     float lift=.106f+.038f*patch+.025f*Roll();
                     Board(Point(t,lift,z),new Vector3(.075f+.075f*Roll(),.064f,.071f+.082f*Roll()),
                         moss,rotation*Quaternion.Euler(0,Roll()*90,0));

@@ -313,6 +313,7 @@ namespace Hills
             }
             float x=W/2-185,y=H-65;
             if(tool==Tool.Decorate) { GardenBar(); return; }
+            if(tool==Tool.Landscape) { LandPanel(x,y); return; }
             if(tool==Tool.Road) { RoadPanel(x,y); return; }
             if(tool==Tool.Poles) { PolePanel(x,y); return; }
             if(tool==Tool.Machinery) { MachinePanel(x,y); return; }
@@ -394,7 +395,7 @@ namespace Hills
             get
             {
 #if VALLEY_PROOF
-                return proof && (scenario is "clear-site" or "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "meadow-map" or "crops" or "work-menu" or "dock" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "targets" or "troll-cave" or "energy") && Screen.width<=900 && Screen.height<=900;
+                return proof && (scenario is "hillside" or "clear-site" or "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "meadow-map" or "crops" or "work-menu" or "dock" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "targets" or "troll-cave" or "energy") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
 #endif

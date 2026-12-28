@@ -11,6 +11,7 @@ Shader "Valley/Meadow" {
  #pragma fragment frag
  #include "Valley.cginc"
  float4 _Current_TexelSize;
+ float _Hillside;
  float4 _CurveScale, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
  sampler2D _Current, _MainTex, _Routes, _Footpaths, _Clover;
  struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float sea:TEXCOORD5; float4 river:TEXCOORD6; float4 flux:TEXCOORD7; };
@@ -66,6 +67,13 @@ Shader "Valley/Meadow" {
     float hollow=smoothstep(.32,.68,patches*.6+sun*.4);
     land*=lerp(float3(.88,.92,.94),float3(.56,.81,1.18),hollow);
     land=lerp(land,leaves*light*i.light*float3(.83,.94,1.12),.27*closeGrass);
+    if(_Hillside>.5) {
+        // Keep the meadow's light and dark brushwork. Nudge its hue toward
+        // moss and straw without painting over individual leaves.
+        float value=dot(land,float3(.26,.64,.10));
+        float3 tint=lerp(float3(1.09,1.05,.48),float3(.74,1.10,.88),hollow);
+        land=lerp(land,value*tint,.38);
+    }
     // A small apron of worn stones at the discovered inn. Paint it before
     // weather and roads so snow and placed paving always take precedence.
     float2 gate=p-_InnGate.xy;
@@ -91,7 +99,28 @@ Shader "Valley/Meadow" {
     // Weathered granite breaks through on the sloping edges of a shelf.
     float rock=smoothstep(.018,.075,i.slope+.022*(patches-.5));
     float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
-    land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
+    if(_Hillside>.5) {
+        float wash=valleyNoise(float2(.17*p.x+.06*p.y,.31*p.y-.08*p.x));
+        float brush=valleyNoise(float2(p.x*1.6+p.y*.63,p.y*4.6-.81*p.x)+patches);
+        // A grass cap and foot surround narrow, fractured outcrops.
+        // Derivatives follow individual cliff triangles rather than smoothing
+        // their colours across the entire hill.
+        float3 rockPoint=float3(p.x,i.elevation,-p.y);
+        float3 face=cross(ddx(rockPoint),ddy(rockPoint));
+        face*=sign(face.y)*rsqrt(max(1e-14,dot(face,face)));
+        float fold=valleyNoise(float2(p.x*.57+.29*p.y,p.y*.43-i.elevation*.55));
+        float steep=1-face.y;
+        float exposure=smoothstep(.22,.40,steep+.14*(fold-.5)+.055*(brush-.5));
+        float2 slabs=float2(p.x+.66*p.y+.24*i.elevation,1.9*i.elevation+.32*p.y-.18*p.x);
+        slabs+=.21*float2(fold,brush);
+        slabs.x+=.38*floor(slabs.y);
+        float seam=smoothstep(.39,.5,max(abs(frac(slabs.x)-.5),abs(frac(slabs.y)-.5)));
+        float3 granite=lerp(float3(.39,.42,.42),float3(.74,.67,.53),.45*wash+.55*hash2(floor(slabs)));
+        granite*=.82+.30*dot(face,float3(-.44,.78,.44))+.10*brush+.08*grit-.16*seam;
+        float moss=smoothstep(.50,.75,patches+.15*brush)*.48;
+        land=lerp(land,granite,exposure*(.97-moss));
+    }
+    else land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
     float snow=smoothstep(9,13,i.elevation+2*patches-1.6*rock);
     land=lerp(land,float3(.86,.92,.99)*i.light,snow);
     // Only confirmed, cardinal road edges leave a mark on the meadow.
@@ -113,6 +142,8 @@ Shader "Valley/Meadow" {
     float worn=1-smoothstep(.15,.295,edge);
     float3 earth=lerp(float3(.45,.32,.19),float3(.75,.59,.39),
         saturate(.74-.95*track+.42*bend.y+.40*(grain-.5)));
+    if(_Hillside>.5)
+        land=lerp(land,earth,.34*(1-smoothstep(.23,.48,edge))*(1-worn));
     land=lerp(land,earth*(.90+.19*grit)*light,worn);
     // The channel field carries distance to bank, cross-stream position,
     // upstream heading and the submerged fraction of the bed.
