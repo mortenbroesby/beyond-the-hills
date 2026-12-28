@@ -2386,7 +2386,7 @@ namespace Hills
                 "electric-works" => (0,11),
                 "utility-yards" => (0,16),
                 "wind-power" => (0,17),
-                "shape" => (0,16),
+                "shape" => (0,19),
                 "hill-pass" => (0,25),
                 "meadow-map" => (0,12),
                 "interface-motion" => (0,114),

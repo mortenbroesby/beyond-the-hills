@@ -624,6 +624,7 @@ namespace Hills
             if(!ocean) distance=Min(distance,Abs(town.RiverX(w.PickupZ)-w.X));
             var water=Ground(w.X,w.Z)+outward*distance+across*(Sin(phase)*.31f);
             water.y=Height(water.x,-water.z)+.018f;
+            if(!ocean) water.y-=RiverDepth(water.x,-water.z);
             swimmingFish.position=water;
             swimmingFish.rotation=Quaternion.LookRotation(outward)*Quaternion.Euler(0,Cos(phase)<0 ? 0 : 180,0);
             castWake.position=water;

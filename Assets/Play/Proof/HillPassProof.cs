@@ -32,6 +32,13 @@ namespace Hills
                     for(int i=0;i<1800 && !town.Bridges.Contains(6);i++) town.Tick(.05f);
                     if(!town.Bridges.Contains(6)) throw new Exception("Bridge not built");
                     Aim(12,6,narrow ? 9 : 5);
+                    var river=world.transform.Find("Meadow and stream").GetComponent<MeshFilter>().sharedMesh;
+                    if(!Array.Exists(river.vertices,p=>p.x==12 && p.z==-6 && p.y<-.15f))
+                        throw new Exception("River must sit below the landings");
+                    var deck=world.transform.Find("Bridge/Timber crossing");
+                    if(!deck || deck.GetComponent<MeshRenderer>().bounds.min.y>-.28f)
+                        throw new Exception("Bridge piers miss the water");
+                    world.VerifyMillStyles();
                     Shot("Crossing"); break;
                 case 4:
                     StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,false));
@@ -67,7 +74,12 @@ namespace Hills
                 case 16:
                     GuestAction("Apply"); GuestAction("Done");
                     if(town.Rise(-2,7)!=3 || !Save()) throw new Exception("Fill");
+                    if(world.Ground(-3.38f,6).y<1.19f || world.Ground(-2,8).y<.39f)
+                        throw new Exception("Ledge shoulder or approach");
                     Aim(-2,7,4); Shot("Filled"); break;
+                case 17: case 18: case 19:
+                    world.Turn(1,true);
+                    Aim(-2,7,4); Shot("Shelf"+step); break;
             }
             return ProofAction.Hold;
         }

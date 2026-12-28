@@ -11,7 +11,7 @@ Shader "Valley/Meadow" {
  #include "Valley.cginc"
  float4 _CurveScale, _Banks_TexelSize, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
  sampler2D _MainTex, _Routes, _Banks, _Footpaths, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float2 coastTrail:TEXCOORD5; };
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float elevation:TEXCOORD4; float2 coastTrail:TEXCOORD5; };
  v2f vert(appdata_full v){
     v2f o;
     o.pos=UnityObjectToClipPos(v.vertex);
@@ -19,7 +19,6 @@ Shader "Valley/Meadow" {
     o.habitat=v.color.rgb;
     o.coastTrail=v.texcoord1.xy;
     o.elevation=v.vertex.y;
-    o.slope=1-v.normal.y;
     o.light=.94+dot(v.normal.xz,float2(-.42,.52));
     return o;
  }
@@ -77,7 +76,7 @@ Shader "Valley/Meadow" {
     float3 ground=float3(p.x,i.elevation,p.y);
     float3 surfaceNormal=normalize(cross(ddx(ground),ddy(ground)));
     float incline=1-abs(surfaceNormal.y);
-    float rock=smoothstep(.018,.075,min(i.slope,incline)+.022*(patches-.5));
+    float rock=smoothstep(.045,.19,incline+.025*(patches-.5));
     float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
     // Heath clings to the apron below the exposed crest. Irregular mineral
     // seams and yellow-green moss break up otherwise uniform mapped slopes.
@@ -92,11 +91,13 @@ Shader "Valley/Meadow" {
     // Distinguish a cut from a grassy ramp even where adjacent normals average out.
     float face=smoothstep(.23,.48,incline);
     float along=dot(p,float2(.9,.6));
-    float bed=i.elevation*3+.19*along+.18*valleyNoise(p*2.7);
-    float joint=smoothstep(.04,.18,frac(bed));
+    float crease=valleyNoise(float2(along*1.8,i.elevation*3.1));
+    float bed=i.elevation*2.35+.19*along+.44*crease+.10*valleyNoise(p*6);
+    float joint=smoothstep(.02,.19,frac(bed))*(.4+.6*crease);
+    float split=smoothstep(.015,.095,abs(frac(along*1.23+.36*floor(bed)+.25*crease)-.5));
     float band=valleyNoise(float2(along*1.6,floor(bed)));
     float3 schist=lerp(float3(.29,.295,.32),float3(.56,.54,.49),band);
-    schist*=(.73+.25*joint+.12*grit)*(.84+.20*i.light);
+    schist*=(.74+.32*joint+.10*grit)*(.75+.25*split)*(.51+.48*i.light);
     land=lerp(land,schist,face);
     float snow=smoothstep(9,13,i.elevation+2*patches-1.6*rock);
     land=lerp(land,float3(.86,.92,.99)*i.light,snow);
@@ -132,7 +133,7 @@ Shader "Valley/Meadow" {
     // Exposed shingle, shallow jade margins and a colder fast channel.
     float4 banks=tex2D(_Banks,float2(.5+p.y*_CurveScale.x*_Banks_TexelSize.x,.5));
     float2 bounds=(banks.xz*256+banks.yw)*(255.0/64.0)-512;
-    float bank=max(bounds.x-p.x,p.x-bounds.y)+.22*bend.x+.09*(grit-.5);
+    float bank=max(bounds.x-p.x,p.x-bounds.y)+.085*bend.x+.04*(grit-.5);
     float beach=i.coastTrail.x-.48+.21*bend.x+.11*(grit-.5);
     bank=min(bank,beach);
     float sand=1-smoothstep(.22,1.9,beach+.46*bend.y);
@@ -145,14 +146,14 @@ Shader "Valley/Meadow" {
         float downstream=p.y+_Clock*.58;
         float eddy=valleyNoise(float2(lane*2.7,downstream*1.35));
         float ripple=valleyNoise(float2(lane*7.8,downstream*7.2-_Clock*.9)+eddy*1.6);
-        float wave=sin(downstream*15+eddy*4.8+ripple*2.7-.6*lane*lane);
-        float glint=smoothstep(.70,.98,wave)*smoothstep(.52,.81,ripple+.25*(eddy-.5));
+        float wave=sin(downstream*11+eddy*6+ripple*3.8-.6*lane*lane);
+        float glint=smoothstep(.86,.99,wave)*smoothstep(.59,.87,ripple+.37*(eddy-.5));
         float shallows=smoothstep(-1.25,-.08,bank+.28*(eddy-.5));
-        float3 water=lerp(float3(.105,.32,.415),float3(.22,.51,.56),shallows);
-        water+=float3(.065,.115,.14)*(eddy-.45)+.072*(ripple-.5)+.02*wave;
-        water+=float3(.27,.34,.36)*glint*(.68+.26*closeGrass);
+        float3 water=lerp(float3(.105,.29,.34),float3(.24,.50,.49),shallows);
+        water+=float3(.065,.115,.14)*(eddy-.45)+.054*(ripple-.5)+.012*wave;
+        water+=float3(.27,.34,.36)*glint*(.45+.24*closeGrass);
         // Dark, undercut margins and broken foam rather than a bright outline.
-        water*=1-.37*smoothstep(-.24,.015,bank);
+        water*=1-.38*smoothstep(-.32,.015,bank);
         float foam=(1-smoothstep(.015,.16,abs(bank+.19)))*smoothstep(.70,.95,ripple+.18*eddy);
         float swell=sin(beach*4.3-_Clock*1.6+eddy*2);
         float blue=1-smoothstep(-8,0,beach);
@@ -160,7 +161,10 @@ Shader "Valley/Meadow" {
         foam+=smoothstep(.76,1,swell)*(1-smoothstep(.25,3,abs(beach)))*(.3+.45*eddy);
         water+=float3(.32,.33,.31)*foam;
         float3 gravel=lerp(float3(.28,.29,.21),float3(.67,.64,.45),grit*.65+stone*.35);
-        land=lerp(land,gravel,1-smoothstep(.016,.29+.23*bend.y,bank));
+        float shingle=valleyNoise(p*7.3);
+        float wet=smoothstep(.02,.27,bank+.07*(shingle-.5));
+        gravel*=lerp(.51,1.08,wet)*(.78+.36*shingle)*i.light;
+        land=lerp(land,gravel,1-smoothstep(.12,.34+.14*bend.y,bank));
         land=lerp(water,land,smoothstep(-.05,.035,bank));
 
     }

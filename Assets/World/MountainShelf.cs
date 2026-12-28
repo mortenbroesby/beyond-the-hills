@@ -62,6 +62,18 @@ namespace Hills
             }
         }
 
+        // Unit-height rock skirt. The crest lies just under the grassy
+        // shoulder so a filled step never gains a second walking surface.
+        internal Mesh ShelfStone(int variant)
+        {
+            float shift=(variant-1.5f)*.048f;
+            Slab(new Vector3(shift,-.13f,.073f),.61f,.195f,.41f,variant*6-8,false);
+            Slab(new Vector3(-shift,.17f,.033f),.56f,.214f,.37f,9-variant*5,false);
+            Slab(new Vector3(shift,.43f,-.044f),.59f,.184f,.32f,variant*5-9,true);
+            if(variant!=2) Tuft(new Vector3(shift*3,.448f,.041f),.14f,variant==0);
+            return Join("Weathered shelf");
+        }
+
         // Follow a sequence of surveyed cross-sections. All faces, including
         // the rear, share the same crest. The dark joints lean uphill and
         // continue through the lower ledge without gaps between modules.

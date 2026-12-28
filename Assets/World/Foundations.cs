@@ -138,7 +138,10 @@ namespace Hills
                     if(!axles[side]) axles[side]=Keep(new BuildingModel().MillAxle(style,extra));
                     var inverse=Quaternion.Inverse(root.rotation);
                     Machine("Axle",axles[side],Vector3.zero).localRotation=inverse;
-                    var wheel=Machine("Waterwheel",wheelMesh,inverse*new Vector3(style*(2.52f+extra),.65f,.5f));
+                    var wheel=Machine("Waterwheel",wheelMesh,inverse*new Vector3(style*(2.76f+extra),.65f,.5f));
+                    // Keep the hub on the existing axle, extending the paddles
+                    // radially to meet the lower current through a full turn.
+                    wheel.localScale=new Vector3(1,1.34f,1.34f);
                     wheel.localRotation=inverse;
                 }
             }
@@ -220,14 +223,17 @@ namespace Hills
             for(int facing=0;facing<4;facing++)
             foreach(int bank in new[]{-1,1,0})
             {
-                int reach=(facing&1)==0 ? 4 : 3;
-                var cell=new Vector2Int(bank==0 ? -5 : town.RiverX(4)-bank*reach,4);
+                // Row four bends in the open meadow. Use a straight pair
+                // of rows and measure from the nearest wet cell.
+                int row=town.OpenMeadow ? -8 : 4;
+                int reach=((facing&1)==0 ? 4 : 3)+town.HalfWidth(row);
+                var cell=new Vector2Int(bank==0 ? -5 : town.RiverX(row)-bank*reach,row);
                 var mill=Structure(Kind.Sawmill,cell.x,cell.y,4,facing);
                 var wheel=mill.Find("Waterwheel");
                 if(bank!=0)
                 {
-                    if(!wheel || Abs(wheel.position.x-town.RiverX(cell.y))>.6f ||
-                       wheel.GetComponent<MeshRenderer>().bounds.min.y>0)
+                    if(!wheel || Abs(wheel.position.x-town.RiverX(row)+bank*town.HalfWidth(row))>.3f ||
+                       wheel.GetComponent<MeshRenderer>().bounds.min.y>-.28f)
                         throw new System.Exception("Wheel misses river "+cell);
                 }
                 else if(wheel || !mill.Find("Treadle")) throw new System.Exception("Dry saw shed "+cell);

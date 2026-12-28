@@ -2289,6 +2289,11 @@ namespace Hills
                     GuestAction("Fish");
                     WaitFor(()=>town.Reeling);
                     CheckButtons();
+                    world.Refresh(0);
+                    var wake=world.transform.Find("Cast");
+                    var angler=town.Workers[town.Controlled];
+                    if(!wake || town.SeaDistance(angler.PickupX,angler.PickupZ)>3 && wake.position.y>-.15f)
+                        throw new Exception("Fishing wake above channel");
                     Shot("Wait");
                     break;
                 case 4:

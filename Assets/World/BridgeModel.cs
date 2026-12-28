@@ -69,6 +69,12 @@ namespace Hills
                 for(int i=-intervals;i<=intervals;i++)
                 {
                     float x=i*spacing;
+                    // Inset paired trestles carry the span through the water.
+                    if(i%2==0 && Abs(i)<intervals)
+                    {
+                        Beam(x-.082f,x+.082f,-.61f,-.075f,z,.164f,oak*.72f);
+                        Beam(x-.092f,x+.092f,-.16f,-.094f,z,.184f,iron);
+                    }
                     Beam(x-.051f,x+.051f,-.116f,.37f,z,.102f,Timber());
                     Beam(x-.056f,x+.056f,.31f,.338f,z,.112f,iron);
                     Beam(x-.065f,x+.065f,.365f,.395f,z,.13f,pine);
