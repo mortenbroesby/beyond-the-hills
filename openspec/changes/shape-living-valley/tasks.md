@@ -33,7 +33,9 @@ PR #430 review caught the second half of an active step. The regression failed b
 The first river height assertion failed on the flat player. The integrated Mac proof now measures water below the landing at (12,6), piers below the water, wheel depth on both banks in four rotations and a level tread across the shelf. The wider wheel check uses two straight rows, since the old fixture at row 4 is a bend in the new valley. The `reeling` proof checks the cast at the waterline. Rechecked `shape` and `hill-pass` on desktop, portrait and landscape, plus portrait `recovery` and `reeling`, desktop `splines` and the full Release simulation suite after integrating the ledger. Inspect Crossing, Filled and Shelf17 through Shelf19 for depth, angles and visibility. Follow-up review identified a sawtooth along the diagonal bank, so triangulate along the bend and recheck the same crossing. The visual decision and physical phone feel stay with the owner.
 
 ## Half-height levels
-- [ ] Verify a two-level ledge, a walkable half step and detours with safety and recovery.
-- [ ] Integrate natural benches, picking, shelf geometry and height previews.
-- [ ] Review the same player views as Valley 449, the pass and cabin, controls and packaged checks.
-- [ ] Check that the map preserves signed elevation after a cut below the meadow.
+- [x] Verify a two-level ledge, a walkable half step and detours with safety and recovery.
+- [x] Integrate natural benches, picking, shelf geometry and height previews.
+- [x] Review the same player views as Valley 449, the pass and cabin, controls and packaged checks.
+- [x] Check that the map preserves signed elevation after a cut below the meadow.
+
+Verified with the Release simulation suite including targeted --earth and --hill checks on both difficulties. The packaged Mac shape proof measures single steps, sharp edges, signed chart samples and a completed cottage restored on a raised yard. Compare Yard and TerraceHome after raising a 5×5 patch and its central 3×3 with the direct Ledge and Slope views. Reviewed shape and hill-pass at 1280×720, 390×844 and 844×390 against the previous terrain and checked joystick rest, drag and release in both phone orientations. Passed targets on desktop and portrait, splines on desktop, recovery and reeling in portrait. Owner visual acceptance and physical phone feel remain open.

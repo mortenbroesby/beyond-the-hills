@@ -26,7 +26,7 @@ namespace Hills
             Array.Copy(source.heights,heights,Cells);
         }
 
-        internal bool CanStep(int a,int b) => Math.Abs(heights[a]-heights[b])<=2;
+        internal bool CanStep(int a,int b) => Math.Abs(heights[a]-heights[b])<=Town.WalkableRise;
 
         internal bool CanStride(int a,int b,int dx)
         {
@@ -39,7 +39,9 @@ namespace Hills
 
     public partial class Town
     {
-        public const int MinGrade=-4;
+        public const int MinGrade=-4,MaxGrade=48;
+        public const int WalkableRise=1;
+        public const float LevelHeight=.5f;
         public List<GroundEdit> Earth=new();
         ValleyTerrain editedLand;
         public int GroundRevision { get; private set; }
@@ -83,7 +85,7 @@ namespace Hills
         public int ProposedHeight(int x,int z,Grade mode,int level,GridFootprint area) => mode switch {
             Grade.Level => level,
             Grade.Fill => Math.Max(level,Rise(x,z)),
-            Grade.Ledge => level+(z==Parent(area.MaxGZ) && x==Parent(area.GX+area.Width/2) ? 1 : 3),
+            Grade.Ledge => level+(z==Parent(area.MaxGZ) && x==Parent(area.GX+area.Width/2) ? 1 : 2),
             _ => Rise(x,z)+(mode==Grade.Raise ? 1 : -1)
         };
 
@@ -91,7 +93,7 @@ namespace Hills
         {
             amount=0;
             if(!CanGrade) return Planning ? "Pause the mayor’s plans first" : "Build the village hall first";
-            if((uint)mode>4 || level<MinGrade || level>48 || area.Width<2 || area.Height<2 ||
+            if((uint)mode>4 || level<MinGrade || level>MaxGrade || area.Width<2 || area.Height<2 ||
                 area.Width>14 || area.Height>14 || (area.GX|area.GZ|area.Width|area.Height)%2!=0)
                 return "Choose a smaller area";
             int left=Parent(area.GX),right=Parent(area.MaxGX),back=Parent(area.GZ),front=Parent(area.MaxGZ);
@@ -104,14 +106,14 @@ namespace Hills
                 if(!Inside(x,z) || !Known(x,z) || AcrossRiver(x,z)) return "Choose explored land you can reach";
                 int h=Next(x,z);
                 if(h==Rise(x,z)) continue;
-                if(h<MinGrade || h>48) return h<0 ? "At the digging limit" : "At the height limit";
+                if(h<MinGrade || h>MaxGrade) return h<0 ? "At the digging limit" : "At the height limit";
                 if(Water(x,z) || Bank(x,z) || NearBridge(x,z)) return "Keep the river banks clear";
                 if(ProtectedBank(x,z) || OnCliff(x,z)) return "Leave the pass intact";
                 if(Occupied(StepArea(x,z)) || FieldIn(StepArea(x,z))) return "Keep buildings, paths and crops clear";
                 int drop=Math.Max(Math.Max(Math.Abs(Next(x+1,z)-h),Math.Abs(Next(x-1,z)-h)),
                     Math.Max(Math.Abs(Next(x,z+1)-h),Math.Abs(Next(x,z-1)-h)));
                 if(drop>4) return "Too steep · shape a wider slope first";
-                if(drop>2) ledge=true;
+                if(drop>WalkableRise) ledge=true;
                 amount+=Math.Abs(h-Rise(x,z));
             }
             if(amount==0) return "Already level";
@@ -125,8 +127,8 @@ namespace Hills
                 // Walk interpolates between adjacent cell centres. Rounding
                 // changes cells halfway through, before the edge is clear.
                 int x=nx+Math.Sign(w.X-nx),z=nz+Math.Sign(w.Z-nz);
-                if(Math.Abs(Next(x,z)-Next(nx,z))>2 || Math.Abs(Next(x,z)-Next(x,nz))>2 ||
-                    Math.Abs(Next(nx,nz)-Next(nx,z))>2 || Math.Abs(Next(nx,nz)-Next(x,nz))>2)
+                if(Math.Abs(Next(x,z)-Next(nx,z))>WalkableRise || Math.Abs(Next(x,z)-Next(x,nz))>WalkableRise ||
+                    Math.Abs(Next(nx,nz)-Next(nx,z))>WalkableRise || Math.Abs(Next(nx,nz)-Next(x,nz))>WalkableRise)
                     return "Wait for the walker to pass";
             }
             var queue=new Queue<int>();
@@ -145,7 +147,7 @@ namespace Hills
                     {
                         int n=c+Directions[i],nx=CellX(n),nz=CellZ(n);
                         if(nx<left-2 || nx>right+2 || nz<back-2 || nz>front+2 ||
-                            seen.Contains(n) || Math.Abs(Next(cx,cz)-Next(nx,nz))>2 || !Open(nx,nz)) continue;
+                            seen.Contains(n) || Math.Abs(Next(cx,cz)-Next(nx,nz))>WalkableRise || !Open(nx,nz)) continue;
                         seen.Add(n);
                         queue.Enqueue(n);
                     }
@@ -159,7 +161,7 @@ namespace Hills
                         int n=c+Directions[i],nx=CellX(n),nz=CellZ(n);
                         if(!seen.Contains(n) && (cx>=left && cx<=right && cz>=back && cz<=front ||
                             nx>=left && nx<=right && nz>=back && nz<=front) &&
-                            Open(nx,nz) && Math.Abs(Rise(cx,cz)-Rise(nx,nz))<=2)
+                            Open(nx,nz) && Math.Abs(Rise(cx,cz)-Rise(nx,nz))<=WalkableRise)
                             return "Leave a walking ramp to the shelf";
                     }
                 }
@@ -205,7 +207,7 @@ namespace Hills
             foreach(var e in Earth)
             {
                 int x=e.X,z=e.Z,h=e.Height;
-                if(!Inside(x,z) || !Known(x,z) || h<MinGrade || h>48 || !used.Add(Cell(x,z)) ||
+                if(!Inside(x,z) || !Known(x,z) || h<MinGrade || h>MaxGrade || !used.Add(Cell(x,z)) ||
                     Water(x,z) || Bank(x,z) || ProtectedBank(x,z) || OnCliff(x,z) ||
                     h==ValleyTerrain.Journey.Value.Rise(x,z) || h!=Rise(x,z) ||
                     Math.Abs(Rise(x+1,z)-h)>4 || Math.Abs(Rise(x-1,z)-h)>4 ||

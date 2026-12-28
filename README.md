@@ -16,8 +16,9 @@ Starting as Runa, make a choice before settling down. A meadow tent costs one lo
 
 In village view choose **Build → Land** while you direct construction. If the mayor is planning, pause their plans first. Tap open ground and inspect the preview before choosing **Apply**. **Cancel** preserves the original surface. These tools change terrain immediately without spending supplies.
 
-- **Raise** and **Lower** move a 1×1, 3×3 or 5×5 patch by one level. **Level** matches the centre height.
-- **Ledge** raises a rocky shelf with an access step. Drops greater than two levels force a detour. Keep a walkable approach. **Fill** brings a gap up to the highest neighbouring ground.
+- **Raise** and **Lower** move a 1×1, 3×3 or 5×5 patch by half a tile per application. The preview shows height in tiles. **Level** matches the centre height.
+- **Ledge** raises a rocky shelf one tile above the centre with a half-height approach. A drop of two levels or more forces a detour. Keep a walkable approach. **Fill** brings a gap up to the highest neighbouring ground.
+- For a gentler cottage site, raise a flat 5×5 patch once, then raise its central 3×3 once. The result is a level yard one tile high with a walkable half-height border.
 - An eligible sloping building plan offers **Level site**. This changes the ground. Confirm the building separately, with the usual crew, clearing and material rules.
 
 From the main menu or during play, choose **Settings → About & roadmap** to open [the player guide](Assets/Resources/Roadmap.txt). Scroll from the overview into the chapters, or open Contents to jump straight to a topic. [See the phone layout](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PortraitRoadmap.png).

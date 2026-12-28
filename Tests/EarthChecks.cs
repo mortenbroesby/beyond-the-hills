@@ -18,6 +18,15 @@ static class EarthChecks
             Check(!t.Shape(Town.Brush(t.HallX,t.HallZ,0),Grade.Raise,0) &&
                 !t.Shape(Town.Brush(t.RiverX(0),0,0),Grade.Raise,0) &&
                 !t.Shape(Town.Brush(Town.HillX,Town.HillZ,1),Grade.Raise,0),"protected land");
+            var terrace=BreadRouteChecks.Copy(t);
+            var (tx,tz)=Site(terrace,2);
+            Check(terrace.Shape(Town.Brush(tx,tz,2),Grade.Raise,0) &&
+                terrace.Shape(Town.Brush(tx,tz,1),Grade.Raise,1) &&
+                terrace.Place(Kind.Cottage,tx,tz),"build on two broad levels");
+            var gate=terrace.Sites[terrace.Sites.Count-1];
+            Check(terrace.TravelTime(terrace.Sites[0].GateX,terrace.Sites[0].GateZ,gate.GateX,gate.GateZ)>0 &&
+                SettlementCheckpoint.Accepts(BreadRouteChecks.Copy(terrace),true),"terraced home access and reload");
+            Console.WriteLine($"Terraced cottage {tx},{tz}");
             var p=Site(t);
             int x=p.x,z=p.z;
             var centre=Town.Brush(x,z,0);
@@ -38,20 +47,21 @@ static class EarthChecks
             Check(walker.Steps==0 && walking.Shape(shelf,Grade.Ledge,0),"release on arrival");
             string reason=ridge.GradeIssue(shelf,Grade.Ledge,0,out _);
             Check(reason=="" && ridge.Shape(shelf,Grade.Ledge,0),"ledge "+reason);
-            Check(ridge.Rise(x,z)==3 && ridge.Rise(x,z+1)==1 &&
+            Check(ridge.Rise(x,z)==2 && ridge.Rise(x,z+1)==1 &&
                 ridge.TravelTime(x-1,z,x-2,z)>1 && ridge.TravelTime(x-1,z,x-2,z)<30,"accessible detour");
+            Check(ridge.TravelTime(x,z+2,x,z+1)>0 && ridge.TravelTime(x,z+1,x,z)>0,
+                "two half steps reach the shelf");
             Check(!ridge.BuildRoad(x-1,z,x-2,z) && ridge.SeamAt(x,z)==t.SeamAt(x,z),"no road up cliff or minted quarry");
-            Check(!ridge.Shape(Town.Brush(x,z+1,0),Grade.Fill,3),"do not seal the ramp");
-            Check(ridge.Shape(centre,Grade.Lower,3) && ridge.FillHeight(centre)==3 &&
-                ridge.Shape(centre,Grade.Fill,3) && ridge.Rise(x,z)==3 &&
+            Check(!ridge.Shape(Town.Brush(x,z+1,0),Grade.Fill,2),"do not seal the ramp");
+            Check(ridge.Shape(centre,Grade.Lower,2) && ridge.FillHeight(centre)==2 &&
+                ridge.Shape(centre,Grade.Fill,2) && ridge.Rise(x,z)==2 &&
                 SettlementCheckpoint.Accepts(BreadRouteChecks.Copy(ridge),true),"fill and reload");
             float walk=t.TravelTime(x-1,z,x,z);
             Check(t.GradeIssue(centre,Grade.Raise,0,out int moved)=="" && moved==1 &&
                 t.Rise(x,z)==0 && t.Earth.Count==0,"preview");
             Check(t.Shape(centre,Grade.Raise,0) && t.Rise(x,z)==1 && neighbour.Rise(x,z)==0 &&
                 t.TravelTime(x-1,z,x,z)>walk && !t.CanPlace(Kind.Cottage,x,z),"grade and route cost");
-            Check(t.Shape(centre,Grade.Raise,0) && !t.Shape(centre,Grade.Raise,0) &&
-                t.Shape(centre,Grade.Lower,0),"slope limit");
+            Check(!t.Shape(centre,Grade.Raise,1) && t.Rise(x,z)==1,"no isolated second level");
             t=BreadRouteChecks.Copy(t);
             Check(t.Rise(x,z)==1 && SettlementCheckpoint.Accepts(t,true),"reload");
             var bad=BreadRouteChecks.Copy(t);
@@ -65,11 +75,11 @@ static class EarthChecks
         }
     }
 
-    static (int x,int z) Site(Town t)
+    static (int x,int z) Site(Town t,int radius=1)
     {
         for(int z=3;z<13;z++)
         for(int x=-5;x<4;x++)
-            if(t.CanPlace(Kind.Cottage,x,z) && t.Rise(x,z)==0 && t.GradeIssue(Town.Brush(x,z,1),Grade.Raise,0,out _)=="")
+            if(t.CanPlace(Kind.Cottage,x,z) && t.Rise(x,z)==0 && t.GradeIssue(Town.Brush(x,z,radius),Grade.Raise,0,out _)=="")
                 return (x,z);
         throw new Exception("No site");
     }

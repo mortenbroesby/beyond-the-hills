@@ -7,6 +7,8 @@ namespace Hills
         Grade grade;
         int radius;
 
+        static string TileHeight(int level) => (level*Town.LevelHeight).ToString("0.#");
+
         void EarthMode()
         {
             Map();
@@ -35,8 +37,8 @@ namespace Hills
                 !target.HasValue ? "Tap open land to preview the slope" : town.GradeIssue(area,grade,level,out amount);
             int next=town.ProposedHeight(p.x,p.y,grade,level,area);
             Label(x+4,y-190,362,34,issue!="" ? issue : grade==Grade.Ledge ?
-                $"Rock shelf · elevation {next} with a ramp" : grade==Grade.Level ?
-                $"Match the centre · elevation {level}" :  $"Preview · elevation {town.Rise(p.x,p.y)} → {next}",16,true,Gold);
+                "Shelf · +1 tile with a ramp" : grade==Grade.Level ?
+                $"Centre height in tiles · {TileHeight(level)}" : $"Height in tiles · {TileHeight(town.Rise(p.x,p.y))} → {TileHeight(next)}",16,true,Gold);
             for(int i=0;i<5;i++)
             {
                 float width=i<3 ? 121 : 181;
@@ -73,7 +75,7 @@ namespace Hills
             var area=Town.Yard(p.x,p.y,blueprint,planFacing);
             int level=town.Rise(p.x,p.y);
             Card(x,y-80,370,136);
-            Label(x+6,y-78,358,37,$"Level {area.Width/2} × {area.Height/2} to elevation {level}",18,true,Gold);
+            Label(x+6,y-78,358,37,$"Level {area.Width/2} × {area.Height/2} · height in tiles {TileHeight(level)}",18,true,Gold);
             Label(x+6,y-44,358,40,"Shape the ground, then confirm construction.",15);
             if(Button(x+6,y+4,148,"Level site",true))
             {

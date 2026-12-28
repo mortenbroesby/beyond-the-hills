@@ -77,7 +77,10 @@ Shader "Valley/Meadow" {
     float3 ground=float3(p.x,i.elevation,p.y);
     float3 surfaceNormal=normalize(cross(ddx(ground),ddy(ground)));
     float incline=1-abs(surfaceNormal.y);
-    float rock=smoothstep(.045,.19,incline+.025*(patches-.5));
+    // Single steps keep their turf. Reserve exposed stone for steep
+    // faces and the higher natural slopes above the valley.
+    float rock=smoothstep(.21,.39,incline+.05*(patches-.5));
+    rock=max(rock,smoothstep(2.0,5.5,i.elevation)*smoothstep(.07,.22,incline));
     float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
     // Heath clings to the apron below the exposed crest. Irregular mineral
     // seams and yellow-green moss break up otherwise uniform mapped slopes.
@@ -90,7 +93,7 @@ Shader "Valley/Meadow" {
     }
     land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
     // Distinguish a cut from a grassy ramp even where adjacent normals average out.
-    float face=smoothstep(.23,.48,incline);
+    float face=smoothstep(.32,.54,incline);
     float along=dot(p,float2(.9,.6));
     float crease=valleyNoise(float2(along*1.8,i.elevation*3.1));
     float bed=i.elevation*2.35+.19*along+.44*crease+.10*valleyNoise(p*6);
