@@ -1,6 +1,6 @@
 ## Decisions
 
-Keep the two-ended cardinal search. Join the reachable sets only on contact and continue the anchor queue for the next gate. Preserve projected cuts, access flags and endpoint rules. Never reuse results across proposals.
+Keep the two-ended cardinal search. Join the reachable sets only on contact and continue the anchor queue for the next gate. Preserve access flags and endpoint rules. After #439 the meadow has no projected cuts. Use current walkable terrain and obstacles. Never reuse results across proposals.
 
 ## Risks and verification
 

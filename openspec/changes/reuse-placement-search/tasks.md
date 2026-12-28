@@ -11,3 +11,7 @@ In a temporary .NET 8 Release harness with DOTNET_TieredCompilation=0, create Cr
 Compared CanPlace, blockedAccess and both SlopeOptions flags byte for byte for 14,400 cases. Use InhabitedVillage(9, Easy, false), CrowdedValley, NewSettlement(10, Meadow, Easy) and NewValley(32, Easy mode). Test Cottage, Farm, Forester and Warehouse on both axes from −14 to 14 in steps of two, all four bearings. All matched including 150 cases with slope options. The separate OrientationChecks fixture blocks a later door then clears it.
 
 Release Tests with --building-rules, --earth and all groups, Tools/SimulationProperties and the 144-record --settlement-trace comparison passed. Unity 6000.3.31f1 ProofMac crowd passed at 1280×720. No Web or physical device timing.
+
+## Integration after #439
+
+- [ ] Verify the shared search against the restored meadow without slope options. Compare placement and blocked access for the same 14,400 cases and rerun the blocked gate retry.

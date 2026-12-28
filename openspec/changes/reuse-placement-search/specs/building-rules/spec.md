@@ -9,5 +9,5 @@ A placement SHALL preserve access from the anchor to every required destination 
 - **THEN** placement fails with blocked access
 
 #### Scenario: Reconsider a changed proposal
-- **WHEN** a yard rotates or switches between a cut and a foundation
-- **THEN** only the new obstacles and heights determine the result
+- **WHEN** a yard rotates or a gate moves
+- **THEN** only the current terrain, obstacles and gate locations determine the result
