@@ -23,7 +23,7 @@ For each pair preserve the two drawings, editable models and maps, check rig and
 ## 3. Complete the remaining identities
 
 - [x] 3.1 Draw, model and verify Alva, Tor and Birk with their own clothing, faces and silhouettes.
-- [ ] 3.2 Draw, model and verify Rune, Solveig and the surveyor. Check both indoor hosts.
+- [x] 3.2 Draw, model and verify Rune, Solveig and the surveyor. Check both indoor hosts.
 - [ ] 3.3 Verify later arrivals, People, work and same-build recovery. Compare crowded performance with the baseline and inspect all bearings at phone and desktop sizes.
 - [ ] 3.4 Retire unused old model resources and generators, validate coverage and record final evidence.
 
@@ -86,3 +86,9 @@ For 1.9 compared Pack2Walk06 and Pack2Run09 before and after refitting the leath
 - For 3.1 compared the [three sheets and masters](../../../art/village-cast/README.md) at the crown, shoulder, waist, hand and sole. Reviewed the front, both profiles, back, faces without hair, palms, waving and locomotion. Tucked the hair under the scarf and brims, removed a painted shadow from Alva’s jaw and corrected the double tint on the men’s trousers. Adjusted depth after Mads and Svend failed the player bounds check.
 - All three GLBs passed glTF validation without errors or warnings. Both Node checks passed. Repeating the import reproduced all nineteen outputs byte for byte. All 21 prior padded tiles matched 4313f788 on both maps using pngjs. Alva uses 10,475 vertices and 277,112 bytes, Tor 9,722 and 257,348, Birk 9,892 and 261,340. Both maps together use 23.29 MB on disk.
 - Mac population and crew passed at 480 × 852 and 1280 × 800. Inspected portraits beside Runa, alternate clothing, walking, turning, log support, hammer lift and strike, gathering and tool pickup. Heights were Alva 0.935, Tor 1.024 and Birk 0.943 beside Runa 0.972. Vertex and index buffers occupied 1,031,024, 957,044 and 973,276 bytes respectively. Sampling 512 poses took 11.7–12.4 ms per character excluding drawing. Physical phone and full crowd performance remain open under 3.3.
+
+### Rune, Solveig and the surveyor
+
+- For 3.2 compared [the three reference sheets and masters](../../../art/village-cast/README.md) at the face, shoulder, hand, belt and sole. Inspected both profiles, back, bare faces, palms, waving, walks and runs. Refitted Rune’s moustache, cleared painted hair from both foreheads and held the centre back of the surveyor’s coat to the pelvis after checking the turn. All three masters passed glTF validation without errors or warnings.
+- Both Node checks passed. The repeat import matched all 22 outputs byte for byte. All 24 previous padded tiles on both maps matched ccca961d using pngjs. Both maps now measure 2112 × 3696, totalling 26.23 MB as PNGs. The Mac build reports 39.7 MB for each. The player uses 10,482 vertices and 276,426 bytes for Rune, 9,516 and 250,848 for Solveig and 9,865 and 258,802 for the surveyor including coat linings.
+- Mac population, crew and childhood passed at 480 × 852 and 1280 × 800. Nearby passed at 1280 × 800. Reviewed portraits, walking, turning, loads, hammer lift and strike, gathering, tool pickup and both hosts inside their rooms. Heights were Rune 1.016, Solveig 0.979, surveyor 0.992 and Runa 0.972. Vertex and index buffers occupied 1,030,842, 935,712 and 968,794 bytes respectively. Sampling 512 poses took 11.6–13.7 ms per character excluding drawing. Full crowd and physical phone performance remain open.

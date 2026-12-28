@@ -25,7 +25,7 @@ Shader "Valley/Resident" {
         float2 uv=i.rest.xy;
         float id=floor(i.rest.z+.5);
         // Match the padded atlas grid in Tools/Runa/cast.mjs.
-        const float2 grid=float2(4,6);
+        const float2 grid=float2(4,7);
         float2 tile=float2(fmod(id,grid.x),floor(id/grid.x));
         float2 at=(tile*528+8+frac(uv)*512)/(grid*528);
         at.y=1-at.y;

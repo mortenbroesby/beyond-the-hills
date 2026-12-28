@@ -40,7 +40,7 @@ namespace Hills
         };
         static Color Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
 
-        internal static readonly string[] FittedCast={"Marta","Erik","Liv","Nils","Signe","Ida","Oskar","Freja","Astrid","Ingrid","Leif","Merchant","Alva","Tor","Birk"};
+        internal static readonly string[] FittedCast={"Marta","Erik","Liv","Nils","Signe","Ida","Oskar","Freja","Astrid","Ingrid","Leif","Merchant","Alva","Tor","Birk","Rune","Solveig","Surveyor"};
 
         internal ResidentRig(int face,string name,SkinnedMeshRenderer walker=null)
         {
