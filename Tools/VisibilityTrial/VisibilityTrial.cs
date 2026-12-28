@@ -124,7 +124,9 @@ namespace Hills
                 {
                     int index=(k+(round+6)/6)%modes;
                     var mode=(Mode)index;
+#if !UNITY_WEBGL
                     long gc=GC.GetAllocatedBytesForCurrentThread();
+#endif
                     double start=Time.realtimeSinceStartupAsDouble;
                     for(int n=0;n<Batch;n++)
                     {
@@ -147,7 +149,11 @@ namespace Hills
                     double elapsed=Time.realtimeSinceStartupAsDouble-start;
                     if(round>=0)
                     {
+#if UNITY_WEBGL
+                        allocated[index]=-1; // Web IL2CPP does not implement the per-thread allocation counter.
+#else
                         allocated[index]+=GC.GetAllocatedBytesForCurrentThread()-gc;
+#endif
                         timings[index,round]=elapsed*1e6/Batch;
                         if(index>=4) compiled[index]+=rect[4];
                     }
