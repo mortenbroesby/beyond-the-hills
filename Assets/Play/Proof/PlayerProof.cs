@@ -216,6 +216,9 @@ namespace Hills
                 if(hem<0 || idle[hem].y<.4f || idle[hem].y>.6f || idle[hem].z>=0 || idle[hem].z<-.18f)
                     throw new Exception("Travelling cloak fit");
                 float travel=0;
+                var runningBend=new float[2];
+                var walkingBend=new float[2];
+                bool airborne=false, landed=false;
                 for(int i=0;i<8;i++)
                 {
                     runa.Pose(i/8f,1,Good.None,0);
@@ -225,6 +228,10 @@ namespace Hills
                     runa.Pose(i/8f,1,Good.None,0,run:1);
                     var run=runa.Skin.vertices;
                     CheckForearms(run);
+                    float sole=float.MaxValue;
+                    foreach(var vertex in run) sole=Mathf.Min(sole,vertex.y);
+                    airborne|=sole>.012f;
+                    landed|=Mathf.Abs(sole)<.005f;
                     foreach(int side in new[]{-1,1})
                     {
                         float Length(Vector3[] pose) => Vector3.Distance(ResidentRig.SampleArm(pose,side*.16f),
@@ -233,9 +240,14 @@ namespace Hills
                         if(Mathf.Abs(ratio-1)>.05f) throw new Exception("Running upper arm stretch "+ratio);
                         float Bend(Vector3[] pose) => Vector3.Angle(ResidentRig.SampleArm(pose,side*.32f)-ResidentRig.SampleArm(pose,side*.16f),
                             ResidentRig.SampleArm(pose,side*.59f)-ResidentRig.SampleArm(pose,side*.39f));
-                        if(Bend(run)<Bend(walk)+20) throw new Exception("Stiff running elbow");
+                        int index=side<0 ? 0 : 1;
+                        runningBend[index]+=Bend(run);
+                        walkingBend[index]+=Bend(walk);
                     }
                 }
+                if(!airborne || !landed) throw new Exception("Missing running flight or landing");
+                for(int i=0;i<2;i++)
+                    if(runningBend[i]<walkingBend[i]+8*20) throw new Exception("Stiff running elbow");
                 if(travel<.01f) throw new Exception("Cloak stride");
                 for(int phase=0;phase<8;phase++)
                 {

@@ -1,6 +1,6 @@
 # Runa in motion
 
-This independent study accompanies [the approved traveller](../../art-direction.md). It lives outside Unity. No player prefab, camera, tool grip or animator uses it.
+The [lighter model](Runa-low-rig.glb) is the approved source for [playable Runa](../../Tools/Runa/README.md). The detailed model and drawings stay outside the game.
 
 ## Return to the drawing
 

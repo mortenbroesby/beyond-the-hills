@@ -209,7 +209,10 @@ namespace Hills
             if(traveller!=null)
             {
                 PackPose=torso;
-                traveller.Pose(cycle,weight,torso,joints,loaded,strike,tend,lift,stature,run,hold);
+                // Locomotion already includes weight shift, shoulder rotation and forward lean.
+                bool working=loaded || strike>0 || tend>0 || lift>0 || hold!=Hold.Ordinary;
+                traveller.Pose(cycle,weight,working ? torso : Matrix4x4.identity,joints,
+                    loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold);
                 return;
             }
             PoseSkin(torso,gaze);
