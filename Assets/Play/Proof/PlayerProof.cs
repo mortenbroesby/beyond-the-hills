@@ -2600,6 +2600,8 @@ namespace Hills
                 "scenarios" => (0,44),
                 "crowd" => (0,145),
                 "cast-crowd" => (0,266),
+                "light-cost" => (0,6),
+                "nordic" => (0,40),
                 "daylight" => (0,10),
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),
                 "copper" => (0,19),
@@ -2846,6 +2848,8 @@ namespace Hills
                     "scenarios" => CheckScenarios(frame),
                     "crowd" => CheckCrowd(frame),
                     "cast-crowd" => CheckCastCrowd(frame),
+                    "light-cost" => CheckLightCost(frame),
+                    "nordic" => CheckNordic(frame),
                     "daylight" => CheckDaylight(frame),
                     "interiors" => CheckInterior(frame),
                     _ => RunProofFrame(frame)

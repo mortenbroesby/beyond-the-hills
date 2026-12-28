@@ -43,7 +43,13 @@ Shader "Valley/GrainSoil" {
     float2 above=lerp(_Corners.xy,_Corners.zw,step(0,i.tile.y));
     margin=min(margin,length(d)+lerp(above.x,above.y,step(0,i.tile.x)));
     float fade=smoothstep(.004,.15,margin+.055*(bands-.5)+.028*(clods-.5));
-    return float4(displayColor(daylight(earth*light)),fade);
+    float3 c=daylight(earth*light);
+    if(_LightBounds.w>.5) {
+        float2 p=i.ground*float2(1,-1);
+        c=outsideLight(c,p,valleyField(p),.18*(1-i.profile.x),.9,0);
+        c*=1-.28*_Climate.x*_Climate.z;
+    }
+    return float4(displayColor(c),fade);
  }
  ENDCG
  }

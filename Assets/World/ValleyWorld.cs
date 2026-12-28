@@ -137,6 +137,7 @@ namespace Hills
             if(!reduced) { clock+=delta; AdvanceWater(delta); }
             foreach (var mat in materials)
                 mat.SetFloat("_Clock",clock);
+            emerge=Max(0,emerge-delta*1.6f);
             BeginStreamSample();
             StreamLandscape();
             BeginDiscoverySample();

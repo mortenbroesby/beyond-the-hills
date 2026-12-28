@@ -1,7 +1,16 @@
 ## 1. Lighting trial
-- [ ] 1.1 Characterize the original view and add repeatable comparison and preference checks.
-- [ ] 1.2 Add switchable contact shading, sun and ambient depth.
-- [ ] 1.3 Add power-sensitive night light and weather detail.
-- [ ] 1.4 Add surface response and restrained camera effects.
-- [ ] 1.5 Verify time, weather, motion, outage, controls and cost. Document limits.
+- [x] 1.1 Characterize the original view and add repeatable comparison and preference checks.
+- [x] 1.2 Add switchable contact shading, sun and ambient depth.
+- [x] 1.3 Add power-sensitive night light and weather detail.
+- [x] 1.4 Add surface response and restrained camera effects.
+- [x] 1.5 Verify time, weather, motion, outage, controls and cost. Document limits.
 - [ ] 1.6 Owner reviews captures and device performance before any default change.
+
+## Evidence
+
+- Decisions 23, 26 and 27. The original player passed daylight and failed the new check at the missing Lighting action. The prior-weather assertion failed to compile before exposing the calendar query. `dotnet run --project Tests -c Release` then passed.
+- Unity 6000.3.31f1, `ValleyBuild.ProofMac`, `-valleyScenario nordic` at 390×844, 844×390 and 1280×720. The comparison visits Settings, toggles the individual and combined passes without changing the serialized town, then captures Before/After Dawn, Noon, Sunset and Night. Pass1–6 isolate each group. The approved art direction remains the default.
+- Inspected powered, disconnected and restored streetlights and cottage glass, cave entry and adaptation, snow, seasonal detail and the dark edge of discovery. The player checks lamp state and precipitation coverage against actual renders. The revised pass reduces warmth above windows and separates beams from morning mist. The isometric camera shows the aurora as a high, reflected wash of colour.
+- Also passed `dock`, `daylight`, `rain`, `seasons`, `district`, `opening` in both phone orientations and `recovery`. The two settings panels stay in the safe area. The joystick remains at lower left at rest, through a drag and on release before and after founding.
+- `-valleyScenario light-cost` on Mac at 1280×720, Electric city at night. Eight interleaved blocks, four warm-up frames then 12 measured samples per block. Original median 23.22 ms, p90 27.80 ms. All effects median 29.94 ms, p90 32.96 ms. These timings include world refresh, offscreen camera rendering and a synchronizing pixel read. They exclude UI, simulation and presentation. They are a local comparison, not a frame-rate guarantee.
+- Occlusion uses soft footprints and surface shading. Shafts use a projected pattern, bloom uses neighbouring colours and water reflects nearby light through the same bounded field. These estimates avoid depth reconstruction and secondary scene cameras. Check a physical phone before choosing any default.
