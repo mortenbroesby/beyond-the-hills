@@ -31,3 +31,5 @@ The two Stone and rail studies guide an original trial. Remove scan data and its
 Review new models beside playable Runa and villagers at gameplay distance and close up. Compare with the relevant owner-selected concept art. Involve the owner whenever detail or style is in doubt. Optimise measured costs without imposing a blanket low polygon budget.
 
 Split long planar edges, vary chips and crown breaks and shade mineral grain at a finer scale. Keep the same gameplay scale, gallery lights and clearances for comparison. Bound chunk size to prevent 16-bit overflow. Check the same seed and close views on both sides of the comparison. Hold for human review.
+
+Match the study’s three profiles and their depth, including twin sloping toes, gold in a Y fracture, and a quartz band over an undercut. Map an original tiling stone colour field over the geometry, derive fine height detail and perturb the lighting normal separately. Keep the study outside the build. Check the three forms from the front and right alongside gameplay captures.

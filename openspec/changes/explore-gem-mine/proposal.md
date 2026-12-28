@@ -21,3 +21,5 @@ Following the owner's pivot, replace the CC0 comparison with ten original reusab
 Record the owner's standing model fidelity rule for all contributors. Preserve both original reference sheets outside the player.
 
 The owner requested higher resolution rocks after seeing the first custom pass. Preserve the ten identifiable forms while refining their geometry and surface detail.
+
+Use the new front and right-side studies of the fin, split block and overhang to shape three showcase rocks with colour mapping and bump relief.

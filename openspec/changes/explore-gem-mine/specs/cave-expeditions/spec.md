@@ -99,3 +99,9 @@ The visual trial SHALL use original reusable mine geometry throughout.
 - **WHEN** a wall or cover is seen close to Runa
 - **THEN** broken bevels, smaller planes and fine grain remain visible along the stone profile
 - **AND** moving closer changes neither its placement nor its interaction range
+
+#### Scenario: Compare the three studies
+
+- **WHEN** the fin, loose block and layered shelf are viewed from front and right
+- **THEN** each has a different profile in both directions and the loose block has a visible Y fracture
+- **AND** mapped colour and surface relief remain attached to the rock as the camera turns
