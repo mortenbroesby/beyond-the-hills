@@ -196,8 +196,6 @@ namespace Hills
                 float icon=Min(46,tab.height-21);
                 ActionIcon(tab.center.x-icon/2,tab.center.y-icon/2-9,icon,family.art);
                 Label(tab.x,tab.center.y+icon/2-11,tab.width,21,family.name,14,true,selected ? Pen : Cream,titleFont);
-                Outline(new Rect(tab.x-4,tab.center.y-4,8,8),JournalBrass,Sepia,4);
-                Box(new Rect(tab.x-2,tab.center.y-3,4,3),Gold,2);
                 if(ActionAt(tab,family.name)) { BrowsePlans(i); return; }
             }
             JournalPaper(paper);

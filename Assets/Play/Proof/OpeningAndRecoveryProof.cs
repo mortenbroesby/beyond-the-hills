@@ -179,7 +179,7 @@ namespace Hills
                     peopleOffset=listLimit;
                     RefreshScreen();
                     var last=town.Workers.FindLast(w=>!w.Adventurer);
-                    var expected=FaceArt(last.Name,last.Face);
+                    var expected=StoryArt(last.Name,last.Face);
                     if(!artLayer.Query<Medallion>().ToList().Exists(m=>
                         m.Q<Image>().image==expected.sheet && m.Q<Image>().uv==expected.uv))
                         throw new Exception("Missing last arrival portrait "+last.Name);
@@ -836,12 +836,20 @@ namespace Hills
                     if(panel!=Panel.People) throw new Exception("People destination");
                     break;
                 case 10:
-                    if(hitLayer.Q<ScreenAction>("Next")!=null || listOwner!=Panel.People || listLimit<=0)
+                    if(hitLayer.Q<ScreenAction>("Ledger")==null || hitLayer.Q<ScreenAction>("Next")!=null || listOwner!=Panel.People || listLimit<=0)
                         throw new Exception("Expected a scrolling roster");
                     Shot("People");
                     break;
                 case 11:
                 {
+                    int visualCount=viewport.childCount;
+                    var lastVisual=viewport[visualCount-1];
+                    void CheckReuse()
+                    {
+                        RefreshScreen();
+                        if(viewport.childCount!=visualCount || viewport[visualCount-1]!=lastVisual)
+                            throw new Exception("Rebuilt Register visuals during scroll");
+                    }
                     var point=listArea.center;
                     void InputRow(GestureType type,Vector2 at) =>
                         PeopleInput(new ListGesture {type=type,mousePosition=at});
@@ -849,20 +857,36 @@ namespace Hills
                     InputRow(GestureType.MouseDrag,point-Vector2.up*100);
                     InputRow(GestureType.MouseUp,point-Vector2.up*100);
                     if(peopleOffset<=0 || panel!=Panel.People) throw new Exception("Roster drag selected a person");
+                    CheckReuse();
                     float offset=peopleOffset;
                     GuestAction("Free time");
                     GuestAction("Done");
                     if(panel!=Panel.People || peopleOffset!=offset) throw new Exception("Roster lost position");
-                    PeopleInput(new ListGesture {type=GestureType.ScrollWheel,mousePosition=point,delta=Vector2.up*100});
+                    // Returning from Free time starts a new visit to the viewport.
+                    visualCount=viewport.childCount;
+                    lastVisual=viewport[visualCount-1];
+                    PeopleInput(new ListGesture {type=GestureType.ScrollWheel,mousePosition=point,delta=Vector2.down*100});
+                    var thumb=new Vector2(listArea.xMax-10,listArea.y+ThumbHeight(listArea,listLimit)/2);
+                    InputRow(GestureType.MouseDown,thumb);
+                    InputRow(GestureType.MouseDrag,thumb+Vector2.up*listArea.height);
+                    InputRow(GestureType.MouseUp,thumb+Vector2.up*listArea.height);
+                    if(peopleOffset!=listLimit || profile>=0) throw new Exception("Drag thumb to last person");
+                    CheckReuse();
                     var last=town.Workers.Count-1;
                     point=listArea.position+PersonRow(last).center;
                     if(!listArea.Contains(point)) throw new Exception("Last resident unreachable");
                     InputRow(GestureType.MouseDown,point);
                     InputRow(GestureType.MouseUp,point);
+                    if(profile!=last) throw new Exception("Last profile");
+                    GuestAction("Back");
+                    if(profile>=0 || peopleOffset!=listLimit) throw new Exception("Profile lost position");
+                    InputRow(GestureType.MouseDown,point);
+                    InputRow(GestureType.MouseUp,point);
+                    GuestAction("Find "+town.Workers[last].Name);
                     if(panel!=Panel.Map || follow!=last) throw new Exception("Wrong resident after scrolling");
                     Back();
                     Choose("Overview");
-                    if(panel!=Panel.Overview) throw new Exception("Overview destination");
+                    if(panel!=Panel.Ledger) throw new Exception("Overview destination");
                     break;
                 }
                 case 12: Shot("Overview"); break;
@@ -917,6 +941,7 @@ namespace Hills
                     RefreshScreen();
                     SubmitButton(screen.Q<Button>("Overview"));
                     ConsumeMapCommand();
+                    GuestAction("Food");
                     if(panel!=Panel.Overview) throw new Exception("Overview unavailable");
                     break;
                 case 5: Shot("Overview"); break;
@@ -1413,7 +1438,7 @@ namespace Hills
                     Back();
                     GuestAction("Actions");
                     GuestAction("Overview");
-                    if(!Personal || panel!=Panel.Overview) throw new Exception("Overview as Runa");
+                    if(!Personal || panel!=Panel.Ledger) throw new Exception("Overview as Runa");
                     Back();
                     RefreshScreen();
                     var village=hitLayer.Q<ScreenAction>("Village view");
@@ -2289,6 +2314,11 @@ namespace Hills
                     GuestAction("Fish");
                     WaitFor(()=>town.Reeling);
                     CheckButtons();
+                    world.Refresh(0);
+                    var wake=world.transform.Find("Cast");
+                    var angler=town.Workers[town.Controlled];
+                    if(!wake || town.SeaDistance(angler.PickupX,angler.PickupZ)>3 && wake.position.y>-.15f)
+                        throw new Exception("Fishing wake above channel");
                     Shot("Wait");
                     break;
                 case 4:

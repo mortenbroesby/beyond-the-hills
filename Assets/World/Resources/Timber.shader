@@ -10,7 +10,7 @@ Shader "Valley/Timber" {
     Output o;
     o.position=UnityObjectToClipPos(v.vertex);
     float3 n=UnityObjectToWorldNormal(v.normal);
-    float light=.76+.31*dot(n,normalize(float3(-.8,1,.2)));
+    float light=.76+.31*dot(n,sunBearing(float3(-.8,1,.2)));
     o.wood=displayColor(daylight(saturate(v.color.rgb*light)));
     return o;
  }

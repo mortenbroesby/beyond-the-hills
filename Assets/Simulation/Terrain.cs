@@ -81,6 +81,21 @@ namespace Hills
         // The route grid and terrain share a row stride. Both cells are already in bounds.
         internal int Climb(int from,int to) => Max(0,heights[to]-heights[from])*5;
 
+        // Preserve the ford, the two mill faces and the hand-off to distant bends.
+        // Each pair describes the centre and half-width of the wet cells.
+        static (int centre,int width) MeadowReach(int z) => z switch
+        {
+            >=-12 and <=-6 => (9,1),
+            -5 or -3 or 3 => (10,1),
+            -2 or 2 => (9,1),
+            -4 or 4 => (11,1),
+            >=5 and <=7 => (12,2),
+            8 => (11,2),
+            9 => (10,2),
+            >=10 and <=13 => (9,1),
+            _ => (8,0)
+        };
+
         // Two sweeps propagate low points from water and cap cardinal grades.
         internal ValleyTerrain(ValleyDefinition t, bool journey=false)
         {
@@ -98,6 +113,7 @@ namespace Hills
                 int u=Sign(d)*Max(0,Abs(d)-t.Straight);
                 stream[j]=t.CrossingX+t.Bend(u);
                 widths[j]=u==0 ? 0 : Min(Abs(u),1+(int)(1.1+Sin(u*.093)));
+                if(journey && Abs(z)<=t.Straight) (stream[j],widths[j])=MeadowReach(z);
                 for(int i=first;i<=last;i++)
                 {
                     int x=i-Radius, r=Max(Abs(x),Abs(z));

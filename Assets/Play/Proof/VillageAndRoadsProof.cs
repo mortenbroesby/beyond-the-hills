@@ -16,6 +16,61 @@ namespace Hills
                 throw new Exception("Village toolbar or map input blocked at frame "+frame);
         }
 
+        ProofAction CheckRiver(int step)
+        {
+            void Aim(int x,int z,float size)
+            {
+                world.Focus(x,z);
+                world.Size=zoom=size;
+                world.Refresh(.1f);
+                RefreshScreen();
+            }
+            switch(step)
+            {
+                case 1:
+                    StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,false));
+                    town.SetStock(Good.Plank,8);
+                    Aim(4,1,narrow ? 14 : 11);
+                    Shot("Reach"); break;
+                case 2:
+                    BridgeMode();
+                    if(target?.y!=6) throw new Exception("New river span "+target);
+                    Shot("BridgeSite"); break;
+                case 3:
+                    GuestAction("Build bridge");
+                    for(int i=0;i<1800 && !town.Bridges.Contains(6);i++) town.Tick(.05f);
+                    if(!town.Bridges.Contains(6)) throw new Exception("Bridge not built");
+                    Aim(12,6,narrow ? 9 : 5);
+                    var river=world.transform.Find("Meadow and stream").GetComponent<MeshFilter>().sharedMesh;
+                    if(!Array.Exists(river.vertices,p=>p.x==12 && p.z==-6 && p.y<-.65f))
+                        throw new Exception("River must sit below the landings");
+                    var deck=world.transform.Find("Bridge/Timber crossing");
+                    if(!deck || deck.GetComponent<MeshRenderer>().bounds.min.y>-.28f)
+                        throw new Exception("Bridge piers miss the water");
+                    world.VerifyMillStyles();
+                    Shot("Crossing"); break;
+                case 4:
+                    if(!Save()) throw new Exception("Save river crossing");
+                    StartValley(saved);
+                    if(!town.Bridges.Contains(6)) throw new Exception("Lost crossing");
+                    Aim(9,1,narrow ? 9 : 6); Shot("Bend"); break;
+                case 5:
+                    StartValley(null,Town.NewJourney(9));
+                    Aim(1,0,9); Shot("Runa"); break;
+                case 6:
+                    // Expose the course only for the survey, after the natural opening.
+                    Array.Fill(town.Discovered,-1);
+                    town.DiscoveryRevision++;
+                    Aim(9,0,12); Shot("Course"); break;
+                case 7:
+                    Aim(11,5,5); Shot("Pool"); break;
+                case 8:
+                    world.Turn(1,true);
+                    Aim(9,-5,6); Shot("Narrows"); break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSplines(int step)
         {
             if(step==1) return ProofAction.Hold; // Let the player settle on its requested resolution.

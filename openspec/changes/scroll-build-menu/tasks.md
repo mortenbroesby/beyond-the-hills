@@ -3,6 +3,7 @@
 - [x] 4. Exercise category switching, expansion, scroll, placement, research and grid management in the player proofs.
 - [x] 5. Implement the illustrated binding, common project list, expandable plans and footer across categories.
 - [x] 6. Check actual player captures and input at phone and desktop sizes and update the guide.
+- [x] 7. Removed the gold dots beside all seven tabs. ProofMac 844 passed builder-book in the three phone and desktop layouts above excluding 540×600, plus dock in portrait. Inspected Homes, Power and Materials with the cream selection intact.
 
 ### Player checks
 

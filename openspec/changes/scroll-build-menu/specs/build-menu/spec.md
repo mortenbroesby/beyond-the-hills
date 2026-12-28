@@ -6,6 +6,7 @@ Build SHALL use one side index, scrollable parchment list and expanded action pa
 #### Scenario: Browse
 - **WHEN** a player moves between Homes, Food, Materials, Workshops, Village, Transport and Power
 - **THEN** the selected tab, preview, purpose and cost follow the same layout
+- **AND** the active parchment tab remains distinct without dots beside any category
 - **AND** scrolling to the last row never selects it or spends materials
 
 #### Scenario: Choose

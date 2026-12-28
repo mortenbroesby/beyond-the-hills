@@ -1,18 +1,25 @@
 Shader "Valley/Meadow" {
- Properties { _MainTex("Grass",2D)="white"{} _Clover("Clover",2D)="white"{} _Routes("Paths",2D)="black"{} _Banks("Banks",2D)="black"{} _Footpaths("Footpaths",2D)="black"{} }
+ Properties { _MainTex("Grass",2D)="white"{} _Clover("Clover",2D)="white"{} _Routes("Paths",2D)="black"{} _Banks("Banks",2D)="black"{} _Current("Depth and velocity",2D)="black"{} _Footpaths("Footpaths",2D)="black"{} }
  SubShader {
  Tags { "Queue"="Geometry-10" }
- Cull Off ZWrite Off
+ Cull Back ZWrite On
+ Offset 1,1
  Pass {
  CGPROGRAM
+ #pragma target 3.0
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
+ float4 _Current_TexelSize;
  float4 _CurveScale, _Banks_TexelSize, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
- sampler2D _MainTex, _Routes, _Banks, _Footpaths, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float sea:TEXCOORD5; };
+ sampler2D _Current, _MainTex, _Routes, _Banks, _Footpaths, _Clover;
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float sea:TEXCOORD5; float3 flow:TEXCOORD6; };
  v2f vert(appdata_full v){
     v2f o;
+    o.flow.z=v.texcoord2.y;
+    o.flow.xy=tex2Dlod(_Current,float4(.5-v.vertex.z*_Current_TexelSize.x,.5,0,0)).rg;
+    o.flow.r*=v.texcoord2.x;
+    v.vertex.y+=o.flow.r;
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=v.vertex.xz*float2(1,-1);
     o.habitat=v.color.rgb;
@@ -103,35 +110,82 @@ Shader "Valley/Meadow" {
     // Exposed shingle, shallow jade margins and a colder fast channel.
     float4 banks=tex2D(_Banks,float2(.5+p.y*_CurveScale.x*_Banks_TexelSize.x,.5));
     float2 bounds=(banks.xz*256+banks.yw)*(255.0/64.0)-512;
-    float bank=max(bounds.x-p.x,p.x-bounds.y)+.14*bend.x+.05*(grit-.5);
+    float bank=max(bounds.x-p.x,p.x-bounds.y)+.085*bend.x+.04*(grit-.5);
     float beach=i.sea-.48+.21*bend.x+.11*(grit-.5);
     bank=min(bank,beach);
     float sand=1-smoothstep(.22,1.9,beach+.46*bend.y);
     land=lerp(land,float3(.79,.70,.51)*(.78+.18*grit+.18*stone),sand);
     if(bank<.44) {
-        float2 flow=float2(p.x*3.4,(p.y-_Clock*.53)*1.8);
-        float eddy=valleyNoise(flow);
-        float ripple=valleyNoise(float2(p.x*7,p.y*11-_Clock*2.9)+eddy*2);
-        float glint=smoothstep(.67,.89,ripple);
-        float3 water=lerp(float3(.092,.30,.36),float3(.18,.53,.52),
-            smoothstep(-1.04,-.05,bank+.35*(eddy-.5)));
-        water+=float3(.04,.085,.12)*eddy+.072*(ripple-.5);
-        water+=float3(.44,.55,.54)*glint*(.08+.57*eddy);
-        float foam=(1-smoothstep(.015,.23,abs(bank+.12)))*smoothstep(.24,.79,ripple+.25*eddy);
+        // Avoid lighting each individual bank triangle like a cliff.
+        float margin=1-smoothstep(.19,.44,bank);
+        land=lerp(land,grass*light*(.81+.22*grit),margin);
+        // Advect short crests toward the coast. Measuring across from the
+        // spline centre keeps the current following the bends and widening pools.
+        float across=p.x-.5*(bounds.x+bounds.y);
+        float lane=across*rsqrt(max(.5,.5*(bounds.y-bounds.x)));
+        float speed=i.flow.g;
+        float downstream=(i.flow.z+_Clock)*.29+sin(_Clock*1.35+p.y*.55)*speed*.14;
+        downstream=lerp(downstream,p.y+_Clock*.31,1-smoothstep(-1,0,beach));
+        float eddy=valleyNoise(float2(lane*2.7,downstream*1.35));
+        float ripple=valleyNoise(float2(lane*7.8,downstream*7.2-_Clock*.9)+eddy*1.6);
+        float wave=sin(downstream*11+eddy*6+ripple*3.8-.6*lane*lane);
+        float glint=smoothstep(.86,.99,wave)*smoothstep(.59,.87,ripple+.37*(eddy-.5));
+        float shallows=smoothstep(-1.25,-.08,bank+.28*(eddy-.5));
+        float3 water=lerp(float3(.085,.335,.415),float3(.31,.56,.52),shallows);
+        float thread=smoothstep(.35,.8,speed)*smoothstep(.76,.97,wave);
+        water*=1-.16*smoothstep(.24,.50,i.flow.r);
+        float stones=valleyNoise(p*16+eddy*.14);
+        water+=float3(.11,.18,.17)*thread+float3(.09,.073,.04)*stones*shallows;
+        water+=float3(.065,.115,.14)*(eddy-.45)+.054*(ripple-.5)+.012*wave;
+        water+=float3(.27,.34,.36)*glint*(.45+.24*closeGrass);
+        // Dark, undercut margins and broken foam rather than a bright outline.
+        water*=1-.38*smoothstep(-.32,.015,bank);
+        float foam=(1-smoothstep(.015,.16,abs(bank+.19)))*smoothstep(.70,.95,ripple+.18*eddy);
         float swell=sin(beach*4.3-_Clock*1.6+eddy*2);
         float blue=1-smoothstep(-8,0,beach);
         water=lerp(water,float3(.045,.19,.32)+.038*swell+.11*glint,blue);
         foam+=smoothstep(.76,1,swell)*(1-smoothstep(.25,3,abs(beach)))*(.3+.45*eddy);
         water+=float3(.32,.33,.31)*foam;
         float3 gravel=lerp(float3(.28,.29,.21),float3(.67,.64,.45),grit*.65+stone*.35);
-        land=lerp(land,gravel,1-smoothstep(.03,.24+.19*bend.y,bank));
+        float shingle=valleyNoise(p*7.3);
+        float wet=smoothstep(-.01,.26,bank+.12*(shingle-.5));
+        gravel*=lerp(.51,1.08,wet)*(.78+.36*shingle)*(.71+.29*i.light);
+        land=lerp(land,gravel,1-smoothstep(.14,.37+.12*bend.y,bank));
         land=lerp(water,land,smoothstep(-.05,.035,bank));
 
     }
     float2 hearth=p-_CampLight.xy;
     float pool=saturate(1-dot(hearth,hearth)*.59);
     amber+=_CampLight.z*pool*pool*(.47+_Daylight.x);
-    return float4(displayColor(saturate(daylight(land)+amber*float3(.22,.094,.015))),1);
+    land=daylight(land);
+    if(_LightBounds.w>.5) {
+        float4 field=valleyField(p);
+        float day=1-_Daylight.x;
+        float waterMask=1-smoothstep(-.05,.035,bank);
+        float phase=dot(p,float2(.78,.28))-_SkyArc.z*1.28;
+        land=outsideLight(land,p,field,i.slope*.48,1,0);
+        if(_Climate.x>.5) {
+            float wind=sin(phase*2+3*patches)*sin(phase*.56+grit*.22);
+            land+=.041*wind*day*(1-worn)*(1-_Seasons.w)*(1-waterMask)*_Climate.w;
+            float puddle=smoothstep(.65,.81,patches+.09*bend.x)*(1-smoothstep(.01,.14,i.slope));
+            float3 sheen=lerp(land*.73,float3(.34,.47,.54)*(.36+.64*day)+.04*wind,puddle*.7);
+            land=lerp(land,sheen,_Climate.z*(1-waterMask));
+        }
+        if(_Climate.y>.5) {
+            float sparkle=smoothstep(.973,.998,grit)*saturate(sin(phase+p.x*11));
+            land+=.27*_Seasons.w*day*sparkle*closeGrass;
+        }
+        if(waterMask>0) {
+            float bands=sin(p.x*11+phase*2+sin(p.y*8))+sin(p.y*13+_SkyArc.z*1.5+sin(7*p.x));
+            float crest=smoothstep(.92,1.87,bands);
+            float shallow=smoothstep(-1.3,-.08,bank);
+            float path=smoothstep(.25,1,1-abs((p.x-.5*(bounds.x+bounds.y))/max(.5,.5*(bounds.y-bounds.x))-.54*_SkyArc.x));
+            land+=_Climate.y*waterMask*day*(float3(.15,.24,.21)*shallow*crest+
+                float3(.51,.42,.26)*path*crest*crest);
+            land+=_Passes.w*_Daylight.x*field.a*waterMask*float3(.91,.42,.08)*(.07+.93*crest);
+        }
+    }
+    return float4(displayColor(saturate(land+amber*float3(.22,.094,.015))),1);
  }
  ENDCG
  }

@@ -93,6 +93,7 @@ namespace Hills
             if((day*7+1)%13>=showers) return Weather.Clear;
             return season==Season.Winter ? Weather.Snow : Weather.Rain;
         }
+        public Weather WeatherYesterday => Day>1 ? WeatherOn(Day-1) : Weather.Clear;
         public Weather WeatherToday => WeatherOn(Day);
         public Weather WeatherTomorrow => WeatherOn(Day+1);
 

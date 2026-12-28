@@ -1,5 +1,7 @@
 # Runa in motion
 
+Follow the [three-pass character workflow](../village-cast/README.md#review-every-character) from T-pose drawings through in-game review.
+
 The [lighter model](Runa-low-rig.glb) is the approved source for [playable Runa](../../Tools/Runa/README.md). The detailed model and drawings stay outside the game.
 
 ## Return to the drawing

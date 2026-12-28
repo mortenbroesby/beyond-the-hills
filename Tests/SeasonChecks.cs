@@ -20,9 +20,11 @@ static class SeasonChecks
             for(int i=0;i<14;i++)
             {
                 if(t.WeatherToday!=Weather.Clear) rain++;
+                var observed=t.WeatherToday;
                 var forecast=t.WeatherTomorrow;
                 t.Day++;
                 Check(t.WeatherToday==forecast,"forecast");
+                Check(t.WeatherYesterday==observed,"wet ground follows yesterday across seasons");
             }
             Check(rain>0 && rain<14,"weather variety");
         }

@@ -192,6 +192,7 @@ namespace Hills
             if(panel==Panel.Construct && town.HallReady) { ConstructionTray(); return; }
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
             if(panel==Panel.FreeTime) { FreeTimePanel(); return; }
+            if(panel is Panel.Ledger or Panel.People) { VillageBook(); return; }
             if(panel==Panel.MeadowMap) { MeadowMap(); return; }
             if(panel==Panel.Friends) { NeighbourBook(); return; }
             if(panel==Panel.Lantern)
@@ -215,7 +216,7 @@ namespace Hills
             PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
                 Panel.Hints=>"First neighbour",Panel.Food=>"Food options",Panel.StaveHall=>"Great Stave Hall",Panel.Square=>"Village square",Panel.Trades=>"Personal mastery",Panel.Construct=>"Build",Panel.Power=>"Power grid",
-                Panel.Overview=>"Village overview",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
+                Panel.Overview=>"Food reserves",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
                 Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
                 _=>panel.ToString()
             };
@@ -258,8 +259,7 @@ namespace Hills
                 case Panel.Chain: ChainReport(x,y,width); break;
                 case Panel.Bread: BreadReport(x,y,width); break;
                 default:
-                    if(panel==Panel.People) PeopleRows(x,y,width);
-                    else BuildingRows(x,y,width);
+                    BuildingRows(x,y,width);
                     break;
             }
         }
@@ -540,72 +540,6 @@ namespace Hills
                 }
                 return;
             }
-        }
-
-        const float PersonStride=72;
-        float peopleOffset;
-
-        Rect PersonRow(int index) => new Rect(0,index*PersonStride-peopleOffset,
-            listArea.width-(listLimit>0 ? 20 : 0),PersonStride-4);
-
-        void PeopleInput(ListGesture gesture)
-        {
-            if(!ScrollInput(listArea,listLimit,ref peopleOffset,gesture)) return;
-            Vector2 point=gesture.mousePosition-listArea.position;
-            int index=FloorToInt((point.y+peopleOffset)/PersonStride);
-            if(index<0 || index>=town.Workers.Count) return;
-            var row=PersonRow(index);
-            if(row.Contains(point) && row.Contains(scrollStart-listArea.position)) SelectWorker(index);
-        }
-
-        static MarkArt ActivityArt(Work task) => task switch {
-            Work.Chop=>MarkArt.Axe,
-            Work.Replant or Work.Sow or Work.Forage or Work.Garden or Work.WildBerries=>MarkArt.Seed,
-            Work.Till or Work.TendField or Work.Harvest or Work.CarrySheaf=>MarkArt.Wheat,
-            Work.Fishing=>MarkArt.Fish,
-            Work.FetchLog or Work.HaulLog=>MarkArt.Logs,
-            Work.Explore or Work.Back or Work.Homeward=>MarkArt.Pack,
-            Work.Bridge=>MarkArt.Bridge,
-            Work.Studying=>MarkArt.Journal,
-            Work.Square or Work.Recreation or Work.Visit=>MarkArt.Bell,
-            Work.Bonfire or Work.FetchFood or Work.DeliverFood=>MarkArt.Cook,
-            Work.Sleeping or Work.Rest or Work.StrollHome=>MarkArt.Home,
-            _=>MarkArt.Work
-        };
-
-        void PeopleRows(float x,float y,float width)
-        {
-            var area=new Rect(x+4,y+4,width-8,PersonStride*5);
-            float limit=Max(0,town.Workers.Count*PersonStride-area.height);
-            peopleOffset=Clamp(peopleOffset,0,limit);
-            ScrollBar(area,limit,peopleOffset);
-            BeginList(area,limit);
-            var prior=alignment;
-            alignment=TextAnchor.MiddleLeft;
-            for(int i=0;i<town.Workers.Count;i++)
-            {
-                var row=PersonRow(i);
-                if(row.yMax<=0 || row.y>=area.height) continue;
-                var worker=town.Workers[i];
-                ActionPlate(row,!Input.touchSupported && row.Contains(pointer-area.position),quiet:true);
-                Portrait(i,7,row.y+6,54);
-                string badge=i==town.Steward ? " · Mayor" : i==town.Player ? " · You" : "";
-                Label(69,row.y+3,row.width-117,27,worker.Name+badge,20,true,Gold);
-                Label(69,row.y+27,row.width-115,36,worker.Status,14);
-                float iconX=row.width-42,iconY=row.y+15;
-                if(worker.Cargo!=Good.None)
-                    ItemPicture(new PackSlot {Good=worker.Cargo,Count=1},iconX,iconY,36);
-                else if(worker.Task is Work.Out or Work.Processing && (uint)worker.SiteIndex<town.Sites.Count)
-                    WorkshopPicture(town.Sites[worker.SiteIndex].Kind,new Rect(iconX,iconY,36,36));
-                else if(worker.Task!=Work.Idle) ActionIcon(iconX,iconY,36,ActivityArt(worker.Task));
-                else if(worker.Gear!=Gear.None) ItemPicture(worker.Slots[worker.Equipped],iconX,iconY,36);
-            }
-            alignment=prior;
-            EndList();
-            string count=town.Adults==1 ? "1 villager" : town.Adults+" villagers";
-            if(town.Adventurer>=0) count+=" + "+town.Workers[town.Adventurer].Name;
-            Label(x,y+378,width/2,44,count,15,true,Gold);
-            if(Button(x+width/2,y+378,width/2-4,"Free time",size:16)) Open(Panel.FreeTime);
         }
 
         void BuildingRows(float x,float y,float width)

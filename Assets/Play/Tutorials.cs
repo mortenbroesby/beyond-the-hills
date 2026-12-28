@@ -126,7 +126,7 @@ namespace Hills
             if(page==3)
                 return (2,"Cross the river",town.Bridges.Count>0 ? "A bridge is open. Plan a road across it to shorten the trip." :
                     town.BridgeBuilder!=null ? "Watch the builder fit the deck. The far bank opens when it’s finished." :
-                    "With a spare plank, choose Build → Bridge and tap a narrow stretch of river.",town.Bridges.Count>0 || town.BridgeBuilder!=null);
+                    "With a spare plank, choose Build → Bridge and tap a straight stretch of river.",town.Bridges.Count>0 || town.BridgeBuilder!=null);
             return (11,"Care for the village",town.PackedSupper ?
                 "Tonight’s supper is packed. Tap the day to check beds and future meals." :
                 "Tap the day to check supper. Fish feed one each and bread feeds two.",true);
