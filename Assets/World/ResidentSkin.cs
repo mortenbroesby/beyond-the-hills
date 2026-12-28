@@ -78,7 +78,7 @@ namespace Hills
         Transform[] BindWalker(SkinnedMeshRenderer skin,Blend[] blends)
         {
             var body=skin.transform;
-#if VALLEY_PROOF
+#if VALLEY_PROOF || WORKER_PROFILE
             fitted.Host=body;
 #endif
             var bones=new Transform[fitted.World.Length];

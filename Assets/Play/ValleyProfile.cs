@@ -115,7 +115,7 @@ namespace Hills
             Debug.Log($"PROFILE metric {name} {count} {At((count-1)/2)} {At((int)Math.Ceiling(.95*count)-1)} {At(count-1)}");
         }
 
-        IEnumerator Measure(string phase,int duration,bool travel,int fixedFrames=0)
+        IEnumerator Measure(string phase,int duration,bool travel,int fixedFrames=0,float fixedDelta=.06f)
         {
             using var gc=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"GC Allocated In Frame");
             for(int i=0;i<30;i++) yield return null;
@@ -125,7 +125,7 @@ namespace Hills
             while(fixedFrames>0 ? n<fixedFrames : previous-start<duration)
             {
                 if(travel) world.Focus(-Mathf.PingPong((float)(previous-start)*8,120),0);
-                float dt=fixedFrames>0 ? .06f : Mathf.Min(.25f,Time.unscaledDeltaTime);
+                float dt=fixedFrames>0 ? fixedDelta : Mathf.Min(.25f,Time.unscaledDeltaTime);
                 int batch=new SimulationClock(town.Fraction,dt*SimulationClock.ClockRate).Steps;
                 AdvanceFrame(dt);
                 if(batch>0) { ticks[active++]=tickTime; steps+=batch; }
@@ -347,6 +347,9 @@ namespace Hills
             Debug.Log("CHECKPOINT PASS cost");
         }
 
+#if WORKER_PROFILE
+        IEnumerator Start() => WorkerProfile();
+#else
         IEnumerator Start()
         {
             if (CheckpointTrial.Phase is string phase)
@@ -421,6 +424,7 @@ namespace Hills
             Application.Quit();
 #endif
         }
+#endif
 #endif
     }
 }

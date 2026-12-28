@@ -811,7 +811,7 @@ namespace Hills
                     // Time flows forward even though the work timer counts down.
                     // Lift slowly, accelerate into the peg, bounce and settle before lifting again.
                     float phase=Repeat((w.Face*5-w.Timer+(float)town.Fraction)/18f,1);
-#if VALLEY_PROOF
+#if VALLEY_PROOF || WORKER_PROFILE
                     if(ResidentRig.Rehearse) actor.Model.Stroke(reduced ? .74f-.055f : phase);
 #endif
                     float windup=SmoothStep(0,1,phase/.53f);

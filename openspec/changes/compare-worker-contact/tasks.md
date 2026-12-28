@@ -50,3 +50,7 @@ On the graph build Runa passed runa-stride (390×844) and fishing-hands (844×39
 - [ ] 9. Run matched one-worker and Building Rush measurements plus controlled active and inactive poses on both player targets. Record counts and measurement limitations for step 5.
 
 The d692ab10 package-free Mac proof passed worker-contact with the corrected analytical solver (bearing 3, 844×390). Its 335 POSE rows, 65 PLANK rows and 37 PNGs matched the same analytical solver in the package-enabled proof.
+
+## Timing harness check
+
+The first Mac rotation (1280×720) completed all three sets of 437 job and 300 rush frames. Each job advanced 303 steps and each rush 299. Graph mode observed 410 evaluations on one builder and 2,077 across 15 rig instances during Building Rush. The independent single and 32-worker pose windows verified evaluation counts, including no solves while walking. Some chains already exist after scene setup. First-pose time includes only the remaining lazy setup, so do not equate it with cold initialization of the entire group. This first check overlapped other Unity compiles and cannot establish a performance budget.

@@ -1,4 +1,4 @@
-#if VALLEY_PROOF
+#if VALLEY_PROOF || WORKER_PROFILE
 using UnityEngine;
 using static UnityEngine.Mathf;
 

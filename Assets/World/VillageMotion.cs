@@ -76,7 +76,7 @@ namespace Hills
                 // Work targets are in the same boot-centred frame as tools and
                 // loads. Keep the walking feet, but bend the knees under the hips.
                 for(int i=0;i<10;i++) World[i]=torso*Matrix4x4.Translate(bind[i]);
-#if VALLEY_PROOF
+#if VALLEY_PROOF || WORKER_PROFILE
                 Aim();
 #endif
                 for(int side=0;side<2;side++)
@@ -106,7 +106,7 @@ namespace Hills
                         : carry ? Quaternion.FromToRotation(outward,Vector3.forward)*Quaternion.AngleAxis(180,outward) : lower;
                     var palm=(bind[arm+5]-bind[wrist])*(carry ? .87f : .72f);
                     if(tool) palm=new Vector3(.055f,-.027f,0);
-#if VALLEY_PROOF
+#if VALLEY_PROOF || WORKER_PROFILE
                     if(Supporting)
                     {
                         // Rotate around the palm, aligning both hands to the tilted board.
@@ -119,7 +119,7 @@ namespace Hills
                     var at=grip-hand*palm;
                     var delta=Matrix4x4.TRS(at,hand,Vector3.one)*World[wrist].inverse;
                     for(int i=wrist;i<=arm+12;i++) World[i]=delta*World[i];
-#if VALLEY_PROOF
+#if VALLEY_PROOF || WORKER_PROFILE
                     // Use the calibrated cup, independent of walking finger curls.
                     if(Supporting && FitReach)
                         for(int i=wrist+1;i<=arm+12;i++)
@@ -135,7 +135,7 @@ namespace Hills
                                 Quaternion.Euler(0,0,curl),Vector3.one);
                         }
                     }
-#if VALLEY_PROOF
+#if VALLEY_PROOF || WORKER_PROFILE
                     if(FitReach && (Bracing || Supporting))
                     {
                         // Allow the shoulder girdle to follow the wrist by at most
@@ -151,7 +151,7 @@ namespace Hills
                     var span=at-shoulder;
                     float top=Vector3.Distance(bind[arm],bind[arm+1]);
                     float bottom=Vector3.Distance(bind[arm+1],bind[wrist]);
-#if VALLEY_PROOF
+#if VALLEY_PROOF || WORKER_PROFILE
                     bool fixedLength=FitReach && (Bracing || Supporting);
                     if(fixedLength)
                     {
@@ -167,7 +167,7 @@ namespace Hills
                         (reach*reach+top*top-bottom*bottom)/(2*reach);
                     var pole=Vector3.ProjectOnPlane(new Vector3(sign*.66f,-1,-.72f),span).normalized;
                     elbow=shoulder+span.normalized*along+pole*Sqrt(Max(.0005f,top*top-along*along));
-#if VALLEY_PROOF
+#if VALLEY_PROOF || WORKER_PROFILE
                     if(fixedLength) elbow=shoulder+span.normalized*along+pole*Sqrt(Max(0,top*top-along*along));
 #endif
                     var upper=Quaternion.FromToRotation(Vector3.down,elbow-shoulder)*down;

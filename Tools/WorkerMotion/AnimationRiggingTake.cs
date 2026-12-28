@@ -1,4 +1,4 @@
-#if VALLEY_PROOF
+#if VALLEY_PROOF || WORKER_PROFILE
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
 using UnityEngine.Playables;
@@ -12,7 +12,11 @@ namespace Hills
     {
         sealed partial class Fitted
         {
+#if WORKER_PROFILE
+            static bool UseGraph => MeasureGraph;
+#else
             static readonly bool UseGraph=System.Environment.GetEnvironmentVariable("VALLEY_WORK_GRAPH")=="1";
+#endif
             sealed class Chain
             {
                 internal Transform upper,lower,tip,target,hint;
@@ -20,8 +24,10 @@ namespace Hills
             }
             readonly Chain[] arms=new Chain[2];
             RigBuilder graph;
+#if VALLEY_PROOF
             long setupTicks,solveTicks,transferTicks;
             int samples;
+#endif
             static Transform Child(Transform parent,string name)
             {
                 var t=new GameObject(name).transform;
@@ -30,7 +36,9 @@ namespace Hills
             }
             void BuildArms()
             {
+#if VALLEY_PROOF
                 long start=Clock.GetTimestamp();
+#endif
                 var root=Child(Host,"Arm comparison");
                 var animator=root.gameObject.AddComponent<Animator>();
                 animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
@@ -63,7 +71,12 @@ namespace Hills
                 graph.layers.Add(new RigLayer(layer));
                 if(!graph.Build()) throw new System.Exception("Unable to create arm graph");
                 graph.graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+#if WORKER_PROFILE
+                Graphs++;
+#endif
+#if VALLEY_PROOF
                 setupTicks=Clock.GetTimestamp()-start;
+#endif
             }
 
             partial void SolveArms(int side,Vector3 shoulder,Vector3 at,Quaternion hand,ref bool solved)
@@ -76,11 +89,18 @@ namespace Hills
                 chain.target.SetLocalPositionAndRotation(at-shoulder,hand);
                 if(side==0) return;
 
+#if WORKER_PROFILE
+                Evaluations++;
+#endif
+#if VALLEY_PROOF
                 long start=Clock.GetTimestamp();
+#endif
                 graph.Evaluate(0);
+#if VALLEY_PROOF
                 long end=Clock.GetTimestamp();
                 solveTicks+=end-start;
                 float residual=0, excess=0;
+#endif
                 for(int s=0;s<2;s++)
                 {
                     int arm=s==0 ? 28 : 10;
@@ -95,16 +115,20 @@ namespace Hills
                     var wrist=Matrix4x4.TRS(c.shoulder+tip,rotation*c.tip.localRotation,Vector3.one);
                     var offset=wrist*World[arm+2].inverse;
                     for(int i=arm+2;i<=arm+12;i++) World[i]=offset*World[i];
+#if VALLEY_PROOF
                     float miss=Vector3.Distance(tip,c.target.localPosition);
                     float over=Mathf.Max(0,c.target.localPosition.magnitude-c.lower.localPosition.magnitude-c.tip.localPosition.magnitude);
                     residual=Mathf.Max(residual,miss);
                     excess=Mathf.Max(excess,over);
                     if(!float.IsFinite(miss) || miss>over+.002f)
                         throw new System.Exception($"Arm {s} missed reachable target by {miss-over:F5}");
+#endif
                 }
+#if VALLEY_PROOF
                 transferTicks+=Clock.GetTimestamp()-end;
                 samples++;
                 Debug.Log($"ARM {samples} {Supporting} {residual:F5} {excess:F5} {setupTicks} {solveTicks} {transferTicks} {Clock.Frequency}");
+#endif
             }
         }
     }
