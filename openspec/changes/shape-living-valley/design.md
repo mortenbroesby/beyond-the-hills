@@ -13,3 +13,7 @@ Compare packaged views with the three studies and the original hill-pass capture
 ## Owner direction, 28 December
 
 Use the second, practical terrace study. Model small rock seams under broad grassy steps. Rebuild the hill baker’s cave mouth as a permanent irregular recess in that slope with a turf overhang and visible heated oven. Maintain the interaction distance, handoff and sightline. Compare packaged screenshots and make them accessible on the owner’s phone.
+
+## Abrupt edges and filling
+
+The owner wants both abrupt drops and blended slopes. Use a ledge brush to raise a shelf with a lower access step, and fill a hollow up to neighbouring ground. A height jump above two grades is a rock face. Prevent diagonal shortcuts, reject severed local paths, protect moving residents, and retain access in bridge estimates, road planning, direct walking and saves. Use the same rock rule for edges made by repeated editing.

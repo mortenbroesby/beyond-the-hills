@@ -5,3 +5,4 @@
 - [ ] 5. Exercise the packaged game at phone and desktop sizes and compare before and after.
 - [ ] 6. Record evidence, playable access and remaining owner acceptance.
 - [ ] 7. Fit the baker’s cave into the terraced slope and inspect the oven, interaction and silhouette.
+- [ ] 8. Verify abrupt terrain, gap filling, routing, road safety, input and reload.

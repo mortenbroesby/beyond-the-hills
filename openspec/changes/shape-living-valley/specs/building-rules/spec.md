@@ -32,3 +32,14 @@ The baker’s workshop SHALL read as an inhabited opening in the hill.
 #### Scenario: Approaching from the trail
 - **WHEN** Runa walks to the oven or opens the trade
 - **THEN** the stone and turf continue over the irregular cave opening while the baker, fire and bread handoff remain visible
+
+### Requirement: Ledges and gaps
+Ground tools SHALL permit steep drops with accessible approaches as well as smooth slopes.
+
+#### Scenario: Make a ledge and reconnect land
+- **WHEN** a player previews and raises a shelf then fills a gap
+- **THEN** steep rock faces divert walkers, safe grades remain traversable, and filling a gap can restore a direct route
+
+#### Scenario: Cutting off access
+- **WHEN** a proposed cut interrupts an active step or isolates previously connected ground
+- **THEN** it cannot be committed and the current paths and land are preserved
