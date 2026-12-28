@@ -2500,7 +2500,7 @@ namespace Hills
                 "craftwork" => (0,11),
                 "ambition" => (0,8),
                 "rivercraft" => (0,7),
-                "river" => (0,8),
+                "river" => (0,11),
                 "splines" => (0,6),
                 "crossing" => (0,10),
                 "firsttrip" => (0,8),

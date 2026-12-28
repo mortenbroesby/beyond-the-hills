@@ -95,6 +95,8 @@ namespace Hills
                     (i<deck-radius || i>deck+radius) && !town.Inside(CellX(i),CellZ(i));
                 if(Blocked(start) || Blocked(end) || (deck<0 && town.Bridges.Count==0 &&
                     (CellX(start)-land.RiverX(CellZ(start)))*(CellX(end)-land.RiverX(CellZ(end)))<0)) return -1;
+                if(town.OpenMeadow && land.Upper(CellX(start),CellZ(start))!=land.Upper(CellX(end),CellZ(end)) &&
+                    !town.Linked(true,bridgeRow)) return -1;
                 stamp[start]=search;
                 distances[start] = 0;
                 // Keep the original lower bounds for deterministic route ties. On opposite banks

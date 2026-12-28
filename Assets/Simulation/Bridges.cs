@@ -9,7 +9,21 @@ namespace Hills
         public const int BridgeTicks=80;
         public Worker BridgeBuilder => Workers.Find(w=>w.Task==Work.Bridge);
         bool FarBank(int x,int z) => (x-RiverX(z))*RiverX(0)>0;
-        public bool AcrossRiver(int x,int z) => Bridges.Count==0 && FarBank(x,z);
+        public bool AcrossRiver(int x,int z)
+        {
+            if(!FarBank(x,z)) return false;
+            if(Bridges.Count==0) return true;
+            if(!OpenMeadow || Water(x,z)) return false;
+            return !Linked(Land.Upper(x,z),null);
+        }
+
+        bool Linked(bool upper,int? preview)
+        {
+            bool Serves(int row) => Land.Upper(RiverX(row)+HalfWidth(row)+1,row)==upper;
+            if(preview.HasValue && Serves(preview.Value)) return true;
+            foreach(int row in Bridges) if(Serves(row)) return true;
+            return false;
+        }
         // Centre to outermost ramp. The builder works on the first dry tile.
         public int DeckReach(int z) => HalfWidth(z)+2;
         int BridgeLanding(int z) => RiverX(z)-Math.Sign(RiverX(0))*(HalfWidth(z)+1);
@@ -18,7 +32,7 @@ namespace Hills
         {
             if(z<=-MapRadius || z>=MapMaxCoord || !Known(RiverX(z),z)) return false;
             for(int j=z-1;j<=z+1;j++)
-                if(HalfWidth(j)!=HalfWidth(z) || RiverX(j)!=RiverX(z) || SeaDistance(RiverX(j),j)<3) return false;
+                if(!Land.Symmetric(j) || HalfWidth(j)!=HalfWidth(z) || RiverX(j)!=RiverX(z) || SeaDistance(RiverX(j),j)<3) return false;
             int centre=RiverX(z), reach=DeckReach(z);
             for(int side=-1;side<=1;side+=2)
                 if(Water(centre+side*(reach-1),z) || Water(centre+side*reach,z)) return false;
@@ -33,7 +47,7 @@ namespace Hills
         int BankDrive(int x,int z,int span)
         {
             int dx=RiverX(z)-x;
-            if(Math.Abs(dx)!=span/2+2+HalfWidth(z) || z==CrossingZ || z==CrossingZ+1 ||
+            if(!Land.Symmetric(z) || !Land.Symmetric(z-1) || Math.Abs(dx)!=span/2+2+HalfWidth(z) || z==CrossingZ || z==CrossingZ+1 ||
                RiverX(z)!=RiverX(z-1) || HalfWidth(z)!=HalfWidth(z-1) ||
                Bridges.Contains(z) || Bridges.Contains(z-1) ||
                BridgeBuilder?.PickupZ==z || BridgeBuilder?.PickupZ==z-1) return 0;

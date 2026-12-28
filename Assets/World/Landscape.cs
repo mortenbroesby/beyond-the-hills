@@ -50,7 +50,7 @@ namespace Hills
         float BankDistance(float x,float z)
         {
             int row=RoundToInt(z);
-            return Min(town.SeaDistance(RoundToInt(x),row),Abs(x-town.RiverX(row))-town.HalfWidth(row));
+            return Min(town.SeaDistance(RoundToInt(x),row),town.RiverDistance(RoundToInt(x),row));
         }
 
         // All three passes share this moving window and world-space samples.
@@ -92,7 +92,7 @@ namespace Hills
             }
             originX=x;
             originZ=z;
-            UploadRiver();
+            ShapeLandscape();
             relief.RecalculateBounds();
             relief.RecalculateNormals();
             var centre=new Vector4(x,z,0,0);
@@ -112,26 +112,16 @@ namespace Hills
 
         void Landscape()
         {
-            var indices = new int[n*n*6];
-            for (int j=0; j<n; j++)
-                for (int i=0; i<n; i++)
-                {
-                    int k=j*(n+1)+i;
-                    int t=(j*n+i)*6;
-                    indices[t]=k; indices[t+1]=k+1; indices[t+2]=k+n+1;
-                    indices[t+3]=k+1; indices[t+4]=k+n+2; indices[t+5]=k+n+1;
-                }
-            ordinaryFaces=indices;
-            var mesh=relief=Keep(new Mesh { vertices=vertices, triangles=indices });
+            var mesh=relief=Keep(new Mesh());
             paths=Keep(new Texture2D(MapSide,MapSide,TextureFormat.RGBA32,false,true) {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Point});
             paths.SetPixels32(mask);
             paths.Apply();
             terrain.mainTexture=sheets["Grass"];
             terrain.SetTexture("_Clover",sheets["Clover"]);
             terrain.SetTexture("_Routes",paths);
-            terrain.SetTexture("_Banks",RiverBanks());
+            CreateWater();
             terrain.SetTexture("_Footpaths",Footpaths());
-            terrain.SetVector("_CurveScale",new Vector4(BankSteps,PathSteps,PathSize,0));
+            terrain.SetVector("_CurveScale",new Vector4(0,PathSteps,PathSize,0));
             Draw("Meadow and stream",mesh,terrain);
             knowledge=Keep(new Texture2D(SightSide,SightSide,TextureFormat.RGBA32,false,true)
                 {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear});
@@ -233,6 +223,8 @@ namespace Hills
             // Only decorative woodland recedes at the edge of the solo pasture.
             float edge=town.OpenMeadow ? Town.PastureEdge(col,row) : Sqrt(x*x+z*z)-7;
             density*=SmoothStep(0,1,InverseLerp(0,8,edge));
+            bool riverside=town.OpenMeadow && row>=12 && town.RiverDistance(col,row)<=4;
+            if(riverside) density=Max(density,.76f);
             if(Roll()>=.48f*density || town.Rise(col,row)>30)
             {
                 if(town.OpenMeadow)
@@ -240,7 +232,7 @@ namespace Hills
                     // Mix both coordinates so neighbouring cells do not form rows.
                     random=new System.Random(unchecked(col*73856093 ^ row*19349663 ^ 391));
                     float patch=Roll();
-                    if(patch<.055f)
+                    if(patch<(riverside ? .28f : .055f))
                     {
                         float px=x+.56f*(Roll()-.5f),pz=z+.56f*(Roll()-.5f);
                         var plant=patch<.009f || town.Rise(col,row)>22 ?

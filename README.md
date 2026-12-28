@@ -458,7 +458,7 @@ The hut holds the harvest. A hauler collects [waiting baskets](https://github.co
 
 ### Build a crossing
 
-The banks curve between grid squares. A submerged bed and a flow model give the water depth. Each section receives water from upstream and passes it to the next section. Groundwater enters above the village. The current slows across broad pools. The banks stay fixed, so the water does not flood adjacent land.
+In either River Meadow start, follow the river upstream from the village. Two rivers enter from the northern and eastern edges. They meet above the village and run past the cottage to the southern edge. You can fish from accessible banks of either river. Crossing below the fork opens the southern bank. The land between the rivers needs a separate crossing upstream. Bridges still span straight stretches of the main river. The currents carry water along the bends within fixed banks. They do not flood adjoining land.
 
 **Developer scenario.** Try crossing starts a temporary River Meadow village with homes, a school and workshops. Practice and Handcarts are complete. The clock runs while the map is open.
 
