@@ -13,3 +13,5 @@ Runa's fitted traveller is in play. The owner wants to revisit the new T-pose ar
 Decision 27 and the resident-model specification guide the comparison. The owner retains the decision on adopting the model. The study has no Unity import or runtime dependency.
 
 Extend the motion pass to reduce the mechanical stride in both meshes. Keep the four clips in place.
+
+Change the study expression toward a more mysterious closed-mouth look. Preserve the reference portrait.

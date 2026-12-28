@@ -21,3 +21,4 @@
 
 - [ ] 2.1 Compare the profile arcs and wrist rotations across a full run and inspect both sides.
 - [ ] 2.2 Check the trim from behind and in profile across the walk cycle.
+- [ ] 2.3 Inspect the quieter expression in frontal and oblique views on both meshes.

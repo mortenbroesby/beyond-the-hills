@@ -58,3 +58,8 @@ The character study SHALL preserve the matched front and profile T-pose drawing,
 
 - **WHEN** either arm swings behind Runa during Walk
 - **THEN** the sleeve stays under the embroidered edge of the mantle on both models
+
+#### Scenario: Quiet expression
+
+- **WHEN** the artist views the resting face on either study mesh
+- **THEN** Runa has closed lips without exposed teeth and the original smiling portrait remains available as reference
