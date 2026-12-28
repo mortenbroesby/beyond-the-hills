@@ -25,3 +25,8 @@
 - Also passed `dock`, `daylight`, `rain`, `seasons`, `district`, `opening` in both phone orientations and `recovery`. The two settings panels stay in the safe area. The joystick remains at lower left at rest, through a drag and on release before and after founding.
 - `-valleyScenario light-cost` on Mac at 1280×720, Electric city at night. Eight interleaved blocks, four warm-up frames then 12 measured samples per block. Original median 23.22 ms, p90 27.80 ms. All effects median 29.94 ms, p90 32.96 ms. These timings include world refresh, offscreen camera rendering and a synchronizing pixel read. They exclude UI, simulation and presentation. They are a local comparison, not a frame-rate guarantee.
 - Occlusion uses soft footprints and surface shading. Shafts use a projected pattern, bloom uses neighbouring colours and water reflects nearby light through the same bounded field. These estimates avoid depth reconstruction and secondary scene cameras. Check a physical phone before choosing any default.
+
+## 3. Village-scale contrast
+- [ ] 3.1 Capture the existing four groups and check new contact, sun and spill behavior in player proofs.
+- [ ] 3.2 Tune contact shading, sun direction and warmth, and light from occupied or active sources. Preserve Original, switches and power behavior.
+- [ ] 3.3 Compare the same player views, check rotations, weather and blackout, measure cost and make a phone preview.

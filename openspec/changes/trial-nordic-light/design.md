@@ -11,3 +11,6 @@ Keep the existing shader pipeline and prove the same village at different times.
 6. Accentuate timber, stone, copper, water, snow, foliage and silhouettes. Limit focus softness to distant views. Ease exposure at cave transitions.
 ## Risks / Trade-offs
 Test transparency against exploration boundaries, keep UI outside camera effects, bound light counts and avoid per-frame scene searches. Prefer approximations to full-screen depth reconstruction. Compare player cost at the same camera. Physical mobile and Web acceptance remain separate from Mac windows.
+
+## Stronger contrast after phone review
+The owner found the four groups subtle in play. Keep the same switches, default, Original and retired bits. Shape ground shadows and gate light using the existing world texture and patch geometry. Keep the field bounded, avoid additional render passes, respect discovery and power, and compare the same camera and clock against 000ec3df. Check four reference bearings and a free angle. Decisions 23, 26, 27 and 28.
