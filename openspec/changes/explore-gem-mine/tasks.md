@@ -4,3 +4,4 @@
 - [ ] 1.3 Integrate controls, map, illustrated journal and trading post and update decisions and guidance.
 - [ ] 1.4 Exercise entry, collection, sales, completion, safe return and recovery. Inspect phone and desktop captures, validate coverage and strict specs.
 - [ ] 1.5 Owner reviews the mine before adoption.
+- [ ] 1.6 Verify varied persistent levels, depth rarity, reachable ladders and hidden covers.

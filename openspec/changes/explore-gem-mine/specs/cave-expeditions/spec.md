@@ -37,3 +37,18 @@ Runa SHALL be able to discover a complete set, sell any owned stone and retain t
 - **WHEN** Runa finds the final variety and restores a same-build checkpoint
 - **THEN** the illustrated journal still shows the completed set, accurate holdings and worked seams
 - **AND** invalid inventories and foreign checkpoints are rejected
+
+### Requirement: Descending galleries
+
+The player SHALL find the way deeper through varied persistent floors.
+
+#### Scenario: Hidden descent
+
+- **WHEN** Runa finds a covered ladder hole and breaks the covering rock with her pickaxe
+- **THEN** a visible ladder leads down to a different reachable gallery with rarer finds
+- **AND** climbing back up reveals the same cleared opening
+
+#### Scenario: Reachability
+
+- **WHEN** a new valley generates its mine
+- **THEN** every level has a reachable entrance, deposits and a way down except at the bottom, and reversing course is always safe

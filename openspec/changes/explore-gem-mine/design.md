@@ -11,3 +11,7 @@ Keep a small dedicated gem pouch with counts and separate permanent journal stat
 ## Risks
 
 Check every seam is reachable, discovery survives sale and reload, mined seams cannot be repeatedly collected by re-entering, and Runa can leave without fighting. Test first visit and return, collection completion, minimal gear and phone layouts. Preserve other owners' work.
+
+## Depth amendment
+
+Generate connected floors from a persistent per-valley seed and depth. Vary gallery shapes, deposit placement and the down shaft without reshuffling on load. Use six floors for the first pass, an obvious return ladder and progressively rarer finds. Some down shafts require an explicit pickaxe action to clear the covering rock. Remember cleared covers and extraction separately per floor. Keep the surface exit available. Use a final geode chamber at the bottom. Preserve the economy's existing ore quantities.
