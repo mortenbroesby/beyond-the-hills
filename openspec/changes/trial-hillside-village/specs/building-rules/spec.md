@@ -21,16 +21,16 @@ The temporary Hillside village SHALL demonstrate highlands, adaptive housing and
 
 #### Scenario: Painted hillside materials
 - **WHEN** a player views the uplands at settlement scale
-- **THEN** broad painted areas unify the grass, turf and irregular granite shoulders while paths and buildings remain legible and other valleys keep their palette
+- **THEN** broad painted areas unify the grass, turf and rounded shoulders while paths and buildings remain legible and other valleys keep their palette
 
 #### Scenario: Preserve the meadow
 - **WHEN** the player compares the slope from the same camera at walking and settlement scale
 - **THEN** the original grass and clover remain visible across open ground, with less extreme shifts between yellow-green light and blue shade
 
-#### Scenario: Grass breaks into cliffs
-- **WHEN** an edit creates a steep drop in sculpted mode
-- **THEN** the surface forms a grass-covered shoulder and a steeper exposed stone face, returning to meadow as the slope is eased, with picking on the same triangles
+#### Scenario: Continuous meadow on steep ground
+- **WHEN** a player views the ridge or raises and lowers a steep edge in Hillside village
+- **THEN** grass and clover continue across the grade in both views, with no automatic stone faces, and sculpted mode rounds the transition while picking follows the visible triangles
 
-#### Scenario: Broken outcrops
-- **WHEN** a player looks across the highlands from either side
-- **THEN** short angular outcrops alternate with planted shelves and grassy slopes instead of continuous rounded gray masses
+#### Scenario: Depth without cliff bands
+- **WHEN** the player turns the camera over a hollow
+- **THEN** soft shading follows the terrain, and independent stones, the inset home and built stonework remain distinct
