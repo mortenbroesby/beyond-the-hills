@@ -187,6 +187,14 @@ namespace Hills
             width-=hudOrigin.x+width*ValleyInset(2);
             height-=hudOrigin.y+height*ValleyInset(3);
 #endif
+#if VALLEY_PROOF && !UNITY_WEBGL
+            if(scenario=="register-keys")
+            {
+                hudOrigin=new Vector2(18,30);
+                width-=30;
+                height-=50;
+            }
+#endif
             scale=Min(width/390f,height/560f);
             W=width/scale; H=height/scale;
             fullScreen=new Rect(-hudOrigin/scale,new Vector2(Screen.width,Screen.height)/scale);

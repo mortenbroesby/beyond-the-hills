@@ -349,6 +349,9 @@ namespace Hills
 
         IEnumerator Start()
         {
+#if REGISTER_PROFILE
+            yield return RegisterProfile();
+#else
             if (CheckpointTrial.Phase is string phase)
             {
                 if(phase=="cost") yield return CheckpointCost();
@@ -416,6 +419,7 @@ namespace Hills
 #endif
             foreach(string suffix in new[]{"0","1","head"}) PlayerPrefs.DeleteKey(ValleySave.Prefix+suffix);
             PlayerPrefs.Save();
+#endif
             Debug.Log("PROFILE done");
 #if !UNITY_WEBGL
             Application.Quit();

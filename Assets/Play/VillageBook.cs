@@ -231,6 +231,9 @@ namespace Hills
             var area=new Rect(x,y+50,width,paper.height-68);
             float limit=Max(0,roster.Count*RowHeight(area)-area.height);
             peopleOffset=Clamp(peopleOffset,0,limit);
+#if VALLEY_PROOF || REGISTER_PROFILE
+            if(nativeRegister && roster.Count>0) { DrawRegisterList(area,limit); return; }
+#endif
             if(limit>0)
             {
                 float grip=ThumbHeight(area,limit);
