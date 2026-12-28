@@ -14,14 +14,14 @@ Shader "Valley/Meadow" {
  float _Hillside;
  float4 _CurveScale, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
  sampler2D _Current, _MainTex, _Routes, _Footpaths, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float sea:TEXCOORD5; float4 river:TEXCOORD6; float3 flux:TEXCOORD7; };
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float sea:TEXCOORD5; float4 river:TEXCOORD6; float4 flux:TEXCOORD7; };
  v2f vert(appdata_full v){
     v2f o;
     o.river=v.texcoord2;
     float2 nodes=(v.texcoord3.xy+.5)*_Current_TexelSize.x;
-    float2 a=tex2Dlod(_Current,float4(nodes.x,.5,0,0)).rg;
-    float2 b=tex2Dlod(_Current,float4(nodes.y,.5,0,0)).rg;
-    o.flux=float3(lerp(a,b,v.texcoord3.z),v.texcoord3.w);
+    float3 a=tex2Dlod(_Current,float4(nodes.x,.5,0,0)).rgb;
+    float3 b=tex2Dlod(_Current,float4(nodes.y,.5,0,0)).rgb;
+    o.flux=float4(lerp(a,b,v.texcoord3.z),v.texcoord3.w);
     v.vertex.y+=o.flux.r*o.river.w;
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=v.vertex.xz*float2(1,-1);
@@ -32,19 +32,12 @@ Shader "Valley/Meadow" {
     o.light=.94+dot(v.normal.xz,float2(-.42,.52));
     return o;
  }
- // Shade each scrolling layer before blending so the foam keeps its shape.
- float3 currentDetail(float2 uv,float2 heading) {
-    float wash=valleyNoise(uv*1.55);
-    float ripple=valleyNoise(uv*5.7+wash);
-    // Orient short broken streaks in local cells. A world-space rotation
-    // around the origin would shear at bends far from the village.
-    float2 cell=uv*1.18+.31*wash;
-    float seed=hash2(floor(cell));
-    float2 spot=frac(cell)-.5-.32*(frac(seed*float2(17,41))-.5);
-    float2 axis=float2(dot(spot,heading),dot(spot,float2(-heading.y,heading.x)));
-    axis*=float2(3.15+2*frac(seed*7),23);
-    float foam=(1-smoothstep(.22,1,dot(axis,axis)))*smoothstep(.5,.83,seed);
-    return float3(wash,ripple,foam*saturate(dot(heading,heading)));
+ // Sample along the local tangent to stretch reflections through bends.
+ float2 currentDetail(float2 uv,float2 heading) {
+    float wash=valleyNoise(uv*1.1);
+    float2 ripple=uv*5.8+wash;
+    float sheen=.6*valleyNoise(ripple)+.2*(valleyNoise(ripple-heading*.74)+valleyNoise(ripple+heading*.74));
+    return float2(wash,sheen);
  }
  float4 frag(v2f i):SV_Target {
     float2 p=i.world;
@@ -165,22 +158,28 @@ Shader "Valley/Meadow" {
 
         // Sampling upstream carries features downstream. Each layer has
         // zero weight at its wrap and travels at most half a cycle from p.
-        float2 heading=lerp(float2(i.river.z,i.flux.z),float2(.35,.8),ocean);
-        float speed=(.45+2.55*i.flux.g)*lerp(.42,1,smoothstep(0,1.3,-shore));
+        float2 heading=lerp(float2(i.river.z,i.flux.w),float2(.35,.8),ocean);
+        float run=i.flux.b*(1-ocean);
+        float speed=(.38+1.7*i.flux.g+.58*run)*lerp(.42,1,smoothstep(0,1.3,-shore));
         float cycle=2.4;
         float phase=frac(_Clock/cycle);
         float2 drift=heading*speed*cycle;
-        float3 a=currentDetail(p+drift*(phase-.5),heading);
-        float3 b=currentDetail(p+drift*(frac(phase+.5)-.5),heading);
-        float3 flow=lerp(a,b,abs(2*phase-1));
-        crest=smoothstep(.64,.94,flow.g+.34*(flow.r-.5));
-        float shallow=1-smoothstep(.02,1.25,-shore+.28*bend.y);
-        float3 deep=lerp(float3(.063,.295,.355),float3(.058,.21,.33),ocean);
-        float3 jade=float3(.24,.51,.455)+float3(.09,.08,.05)*grain;
+        float2 a=currentDetail(p+drift*(phase-.5),heading);
+        float2 b=currentDetail(p+drift*(frac(phase+.5)-.5),heading);
+        float2 flow=lerp(a,b,abs(2*phase-1));
+        float shallow=1-smoothstep(.02,1.18,-shore+.28*bend.y);
+        float3 deep=lerp(float3(.075,.26,.31),float3(.058,.21,.33),ocean);
+        float3 jade=float3(.22,.42,.37)+float3(.08,.07,.05)*grain;
         float3 river=lerp(deep,jade,shallow);
-        river+=float3(.13,.21,.2)*(flow.r-.5)+.105*(flow.g-.5);
-        float froth=1-smoothstep(.025,.19,abs(shore+.14));
-        river+=float3(.61,.67,.62)*(.91*flow.b+.14*crest+.31*froth*flow.g);
+        river+=float3(.10,.15,.15)*(flow.r-.5)+.12*(flow.g-.5);
+        float reflection=smoothstep(.57,.74,flow.g)*smoothstep(.38,.72,flow.r);
+        river+=float3(.074,.10,.11)*reflection;
+        // Keep the pools glassy. Break the surface in short rocky runs,
+        // with quiet water between the patches of whitewater.
+        float riffle=smoothstep(.44,.9,run)*smoothstep(.38,.75,bar+.2*bend.y);
+        float broken=smoothstep(.53,.81,flow.g+.26*(flow.r-.5));
+        crest=broken*(.18+.65*riffle);
+        river+=float3(.62,.69,.65)*broken*(.07+.58*riffle);
 
         // Wet shingle and rounded granite among the sedge.
         float shingle=hash2(floor(p*13));
@@ -191,14 +190,14 @@ Shader "Valley/Meadow" {
         float3 meadow=lerp(moss,land,smoothstep(.18,.62,shore));
         land=lerp(silt*(.56+.48*wet),meadow,smoothstep(.015,lip,shore));
         land=lerp(river,land,smoothstep(-.06,.04,shore));
-        float2 bed=p*float2(3.1,3.8)+bend*.73;
+        float2 bed=p*float2(2.4,2.9)+bend*.67;
         float stone=hash2(floor(bed));
         float2 q=frac(bed)-.5+.2*(frac(stone*float2(13,37))-.5);
-        float cluster=smoothstep(.32,.68,grain*.32+bar*.68);
-        float radius=(.1+.3*stone)*cluster*(1-smoothstep(.08,.27+.31*shelf,abs(shore-.09)));
+        float cluster=smoothstep(.32,.68,grain*.32+bar*.68+.13*run);
+        float radius=(.1+.3*stone)*cluster*(1-smoothstep(.08,.23+.28*shelf+.13*run,abs(shore-.15+.05*run)));
         float facet=dot(q,float2(-.42,.84));
         float3 granite=lerp(float3(.26,.28,.28),float3(.59,.58,.52),
-            saturate(.32+facet*2+.31*grit))*(.87+.13*wet);
+            saturate(.32+facet*2+.31*grit))*(.79+.21*wet);
         land=lerp(land,granite,smoothstep(0,.07,radius-length(q)));
     }
     float2 hearth=p-_CampLight.xy;
