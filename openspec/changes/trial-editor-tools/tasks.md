@@ -1,0 +1,5 @@
+- [ ] 1. Check UI Toolkit Debugger and Device Simulator against packaged WebGL in both orientations.
+- [ ] 2. Capture and inspect walking, work and construction with Recorder.
+- [ ] 3. Compare Building rush, markers, Profile Analyzer and Memory Profiler against Mac and Web evidence.
+- [ ] 4. Record limitations, costs, recommendation and removal path.
+- [ ] 5. Owner checks the LAN player on physical devices in portrait and landscape.
