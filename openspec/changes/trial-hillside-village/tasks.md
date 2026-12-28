@@ -9,3 +9,4 @@
 - [ ] 1.8 Compare the calmer palette, ridge shapes, turf and approach details on the same cameras.
 - [ ] 1.9 Restore grass and clover detail and compare all three passes.
 - [ ] 1.10 Form rock faces and grassy shoulders at steep edges, verify raising and lowering.
+- [ ] 1.11 Inspect broken outcrops from the ridge and village after the owner rejected broad gray masses.

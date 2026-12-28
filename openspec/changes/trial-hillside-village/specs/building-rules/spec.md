@@ -30,3 +30,7 @@ The temporary Hillside village SHALL demonstrate highlands, adaptive housing and
 #### Scenario: Grass breaks into cliffs
 - **WHEN** an edit creates a steep drop in sculpted mode
 - **THEN** the surface forms a grass-covered shoulder and a steeper exposed stone face, returning to meadow as the slope is eased, with picking on the same triangles
+
+#### Scenario: Broken outcrops
+- **WHEN** a player looks across the highlands from either side
+- **THEN** short angular outcrops alternate with planted shelves and grassy slopes instead of continuous rounded gray masses
