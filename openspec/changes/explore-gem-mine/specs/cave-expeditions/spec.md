@@ -52,3 +52,8 @@ The player SHALL find the way deeper through varied persistent floors.
 
 - **WHEN** a new valley generates its mine
 - **THEN** every level has a reachable entrance, deposits and a way down except at the bottom, and reversing course is always safe
+
+#### Scenario: Solo visit before founding
+
+- **WHEN** Runa enters with only her starter axe
+- **THEN** a mine-only borrowed pick allows collecting gems and uncovering ladders without adding a tool to her pack or unlocking metal extraction

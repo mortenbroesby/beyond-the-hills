@@ -5,3 +5,4 @@
 - [ ] 1.4 Exercise entry, collection, sales, completion, safe return and recovery. Inspect phone and desktop captures, validate coverage and strict specs.
 - [ ] 1.5 Owner reviews the mine before adoption.
 - [ ] 1.6 Verify varied persistent levels, depth rarity, reachable ladders and hidden covers.
+- [ ] 1.7 Check solo Runa can collect before founding and cannot bypass metal requirements.
