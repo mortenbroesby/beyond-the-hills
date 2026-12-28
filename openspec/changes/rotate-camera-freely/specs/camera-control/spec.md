@@ -9,11 +9,27 @@ The player SHALL be able to stop at any yaw using held Q/E or a two-finger twist
 - **WHEN** a player turns past a full revolution and releases both keys
 - **THEN** the view holds its intermediate angle and preserves centre, zoom and ground picking
 
-#### Scenario: Twist and pinch
+#### Scenario: Pinch with incidental twist
 
-- **WHEN** the same two fingers turn and spread on the map
-- **THEN** yaw and zoom follow the gesture without repeated motion at rest
-- **AND** replacing a finger or lifting the last one cannot jump the view or issue a tap
+- **WHEN** a player pinches or spreads on the map with small angle changes
+- **THEN** only zoom changes, even if the fingers turn later in the same gesture
+
+#### Scenario: Twist with incidental pinch
+
+- **WHEN** a player twists with small span changes
+- **THEN** only yaw changes, even if the fingers spread later in the same gesture
+
+#### Scenario: Wait and reset
+
+- **WHEN** fingers wobble below the intent threshold or hold still
+- **THEN** neither zoom nor yaw changes
+- **AND** replacing a finger, cancelling, or lifting the last one cannot jump the view or issue a tap
+- **AND** the next pair can choose either gesture independently
+
+#### Scenario: Pinch inside a building
+
+- **WHEN** two fingers pinch in a room
+- **THEN** the angle and automatic room framing stay fixed
 
 #### Scenario: Inspect a room
 
