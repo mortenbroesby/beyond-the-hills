@@ -14,9 +14,6 @@ namespace Hills
                 float t=(phase-support)/(1-support);
                 return new Vector2(SmoothStep(-.158f,.158f,t),.074f*Sin(PI*t)*(1.3f-.6f*t));
             }
-
-            internal static float BootRoll(float phase,float weight) => weight*(.22f*(1-SmoothStep(0,1,phase/.09f))
-                    -.46f*SmoothStep(0,1,InverseLerp(.4f,.56f,phase))*(1-SmoothStep(0,1,InverseLerp(.56f,.85f,phase))));
         }
     }
 }

@@ -5,7 +5,7 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
-        // Hair and complexion in Tools/Marta/cast.mjs order, matching ResidentRig.Cast.
+        // Hair and complexion in ResidentRig.Cast order.
         static readonly (int Hair,int Skin)[] YoungPalette={
             (0x6f311b,0xe59a71), // Marta
             (0xba8956,0xd78f66), // Liv

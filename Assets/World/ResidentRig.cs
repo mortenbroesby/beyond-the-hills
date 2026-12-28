@@ -1,15 +1,14 @@
-using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
 namespace Hills
 {
     // One mesh in a boot-centred frame. +Z is the resident's gaze, +Y is up.
-    // The section profiles and colours are authored here in walking-step units.
     internal sealed partial class ResidentRig
     {
-        enum Bone { Coat, Head, LThigh, LShin, LBoot, LArm, LSleeve, LHand,
-            RThigh, RShin, RBoot, RArm, RSleeve, RHand, Count }
+        // Procedural arm targets for the traveller and the fitted villagers.
+        enum Bone { LArm, LSleeve, LHand, RArm, RSleeve, RHand, Count }
+        static int Arm(int side) => (int)(side==0 ? Bone.LArm : Bone.RArm);
         readonly Matrix4x4[] joints=new Matrix4x4[(int)Bone.Count];
         readonly Vector3[] rest;
         readonly Vector3[] posed;
@@ -21,12 +20,10 @@ namespace Hills
         internal Vector3 ToolGrip {get; private set;}
         internal Vector3 Grip {get; private set;}
 
-        const int Head=(int)Bone.Head;
         readonly Traveller traveller;
         readonly Fitted fitted;
         readonly float stature, waist, shoulders;
         internal float Stature => stature;
-        readonly Vector3 headScale;
         // Face IDs are stable even after a departure changes the roster order.
         internal static readonly (string asset,float height,float waist,float shoulders)[] Cast={
             ("Marta",.95f,1,1), ("Liv",.958f,1.36f,1.11f), ("Erik",1.04f,1.17f,1.28f),
@@ -40,8 +37,6 @@ namespace Hills
         };
         static Color Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
 
-        internal static readonly string[] FittedCast={"Marta","Erik","Liv","Nils","Signe","Ida","Oskar","Freja","Astrid","Ingrid","Leif","Merchant","Alva","Tor","Birk","Rune","Solveig","Surveyor"};
-
         internal ResidentRig(int face,string name,SkinnedMeshRenderer walker=null)
         {
             // A slot follows the person through work and housing. Their name
@@ -51,34 +46,25 @@ namespace Hills
             stature=design.height*HeightFactor[variant];
             waist=design.waist;
             shoulders=design.shoulders;
-            // Keep the approved kerchief silhouette. Give uncovered faces a fuller crown.
-            headScale=template==7 || template==17 ? Vector3.one : new Vector3(1.055f,1.05f,1.16f);
             if(face==Worker.HeroFace)
             {
                 traveller=new Traveller();
                 Skin=traveller.Skin;
                 return;
             }
-            if(System.Array.IndexOf(FittedCast,design.asset)>=0) fitted=new Fitted();
+            fitted=new Fitted();
             var weights=ReadSkin(design.asset,variant,fitted,out var points,out var colours,out var indices);
             Skin=new Mesh {name=name};
             if(!walker) Skin.MarkDynamic();
             Skin.SetVertices(points);
             Skin.SetColors(colours);
-            var weave=new List<Vector4>(points.Length);
-            for(int i=0;i<points.Length;i++)
-            {
-                var p=points[i];
-                weave.Add(fitted!=null ? fitted.UV[i] : new Vector4(p.x,p.y,p.z,weights[i].Bone==Head ? 0 : 1));
-            }
-            Skin.SetUVs(0,weave);
+            Skin.SetUVs(0,fitted.UV);
             Skin.SetTriangles(indices,0);
             if(walker) bones=BindWalker(walker,weights);
             else
             {
                 rest=points;
                 blends=weights;
-                bind=fitted?.Inverse ?? BindSkin();
                 posed=new Vector3[points.Length];
             }
         }
@@ -107,8 +93,6 @@ namespace Hills
             var torso=Matrix4x4.Translate(pivot+shift)*Matrix4x4.Rotate(
                 Quaternion.Euler((cradle ? 2 : loaded ? 7 : 0)+run*10+strike*16+46*tend+brace*10,
                     loaded ? wave*3 : wave*8+brace*(18-24*strike),brace*4-wave*(cradle ? 3 : 0)))*Matrix4x4.Translate(-pivot);
-            joints[(int)Bone.Coat]=torso;
-            var gaze=Quaternion.Euler(strike*12-6+52*tend+brace*19,wave*3,0);
             var handle=shift+new Vector3(0,.64f-.17f*tend,.245f+.144f*tend);
             LoadRotation=cradle ? Quaternion.Euler(2*settle,5*wave,2*wave+(hold==Hold.Trout ? -6 : -4)) : Quaternion.identity;
             if(trout)
@@ -123,21 +107,9 @@ namespace Hills
             for(int side=0;side<2;side++)
             {
                 float s=side==0 ? -1 : 1;
-                int leg=(int)Bone.LThigh+side*6,arm=leg+3;
+                int arm=Arm(side);
                 float phase=Repeat(cycle+side*.5f,1);
                 var step=ValleyWorld.WalkingRig.Foot(phase)*weight;
-                var boot=new Vector3(s*.053f,step.y,step.x-s*.078f*brace);
-                var hip=shift+new Vector3(s*.046f,.556f,0);
-                float roll=ValleyWorld.WalkingRig.BootRoll(phase,weight);
-                var contact=Vector3.forward*(roll>0 ? -.056f : .112f);
-                var rotation=Quaternion.Euler(-roll*Rad2Deg,0,0);
-                joints[leg+2]=Matrix4x4.TRS(boot+contact-rotation*contact,rotation,Vector3.one);
-                var ankle=joints[leg+2].MultiplyPoint3x4(Vector3.up*.06f);
-                var reach=ankle-hip;
-                var bend=Vector3.ProjectOnPlane(Vector3.forward,reach).normalized;
-                var knee=(hip+ankle)*.5f+bend*Sqrt(Max(.0009f,.256f*.256f-reach.sqrMagnitude*.25f));
-                Limb(leg,hip,knee);
-                Limb(leg+1,knee,ankle);
                 var shoulder=torso.MultiplyPoint3x4(Shoulder(s));
                 var hand=cargo==Good.Bread ? handle+new Vector3(s*.127f,-.087f,.015f)
                     : loaded ? handle+new Vector3(s*.17f,cargo==Good.Plank ? -.065f : -.098f,.021f)
@@ -210,22 +182,16 @@ namespace Hills
                 Limb(arm+1,elbow,hand);
                 joints[arm+2]=Matrix4x4.Translate(hand);
             }
+            bool working=loaded || strike>0 || tend>0 || lift>0 || hold!=Hold.Ordinary;
             if(traveller!=null)
             {
                 // Locomotion already includes weight shift, shoulder rotation and forward lean.
-                bool working=loaded || strike>0 || tend>0 || lift>0 || hold!=Hold.Ordinary;
                 traveller.Pose(cycle,weight,working ? torso : Matrix4x4.identity,joints,
                     loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold);
                 return;
             }
-            if(fitted!=null)
-            {
-                bool working=loaded || strike>0 || tend>0 || lift>0 || hold!=Hold.Ordinary;
-                fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold==Hold.Feed,pitch);
-                ApplySkin(fitted.World,0);
-                return;
-            }
-            PoseSkin(torso,gaze);
+            fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold==Hold.Feed,pitch);
+            ApplySkin();
         }
     }
 }
