@@ -63,7 +63,7 @@ namespace Hills
         public int HalfWidth(int z) => widths[Row(z)];
         public int ShoreZ(int x) => coast[Row(x)]+1;
         public int SeaDistance(int x,int z) => z-coast[Row(x)];
-        public bool Water(int x,int z) => SeaDistance(x,z)<=0 || Abs(x-RiverX(z))<=HalfWidth(z);
+        public bool Water(int x,int z) => SeaDistance(x,z)<=0 || RiverDistance(x,z)==0;
         public int Rise(int x,int z) => heights[Row(x)+Row(z)*Width];
 
         public bool LevelYard(int x,int z,GridFootprint yard)
@@ -81,26 +81,92 @@ namespace Hills
         // The route grid and terrain share a row stride. Both cells are already in bounds.
         internal int Climb(int from,int to) => Max(0,heights[to]-heights[from])*5;
 
-        // Preserve the ford, the two mill faces and the hand-off to distant bends.
-        // Each pair describes the centre and half-width of the wet cells.
-        static (int centre,int width) MeadowReach(int z) => z switch
+        public readonly RiverNetwork Rivers;
+        readonly byte[] distance=new byte[Cells];
+        // Flood the dry north-east bank once. After a fork, a bridge to
+        // one bank cannot grant access to the land across the other river.
+        readonly bool[] upper;
+        public bool Upper(int x,int z) => upper!=null && upper[Row(z)*Width+Row(x)];
+        bool[] UpperBank()
         {
-            >=-12 and <=-6 => (9,1),
-            -5 or -3 or 3 => (10,1),
-            -2 or 2 => (9,1),
-            -4 or 4 => (11,1),
-            >=5 and <=7 => (12,2),
-            8 => (11,2),
-            9 => (10,2),
-            >=10 and <=13 => (9,1),
-            _ => (8,0)
-        };
+            var cells=new bool[Cells];
+            var pending=new System.Collections.Generic.Queue<int>();
+            void Visit(int cell)
+            {
+                if(distance[cell]==0 || cells[cell]) return;
+                cells[cell]=true;
+                pending.Enqueue(cell);
+            }
+            Visit(Cells-1);
+            while(pending.Count>0)
+            {
+                int k=pending.Dequeue();
+                if(k%Width!=0) Visit(k-1);
+                if(k%Width!=Width-1) Visit(k+1);
+                if(k>=Width) Visit(k-Width);
+                if(k<Cells-Width) Visit(k+Width);
+            }
+            return cells;
+        }
+        readonly bool[] centred=new bool[Width];
+        public int RiverDistance(int x,int z) => distance[Row(z)*Width+Row(x)];
+        public bool Symmetric(int z) => centred[Row(z)];
+
+        // The channel is a 2D mask. The main crossing index is derived from
+        // it solely for the east-west bridge, mill and route heuristics.
+        void Survey(bool village,int extent)
+        {
+            for(int j=first;j<=last;j++)
+            {
+                int z=j-Radius,west=int.MaxValue,east=int.MinValue;
+                int start=j*Width+Radius;
+                if(village)
+                {
+                    for(int x=Rivers.West;x<=Rivers.East;x++)
+                    {
+                        if(Rivers.At(x,z,true).Bank>0) continue;
+                        west=Min(west,x);
+                        east=Max(east,x);
+                    }
+                    if(west>east) throw new System.InvalidOperationException("Broken river at "+z);
+                }
+                else
+                {
+                    var anchor=Rivers[z+extent+1].Tip;
+                    west=(int)Ceiling(anchor.X-anchor.Radius);
+                    east=(int)Floor(anchor.X+anchor.Radius);
+                }
+                stream[j]=(west+east)/2;
+                widths[j]=(east-west)/2;
+                centred[j]=(east-west)%2==0;
+                for(int i=first;i<=last;i++)
+                {
+                    int x=i-Radius;
+                    bool wet=x>=west && x<=east;
+                    if(village && !wet && x>=Rivers.West && x<=Rivers.East)
+                        wet=Rivers.At(x,z).Bank<=0;
+                    int k=start+x;
+                    distance[k]=wet ? (byte)0 : (byte)Min(255,1+Min(i>first ? distance[k-1] : 255,
+                        village && j>first ? distance[k-Width] : 255));
+                }
+            }
+            for(int j=last;j>=first;j--)
+            for(int i=last;i>=first;i--)
+            {
+                int k=j*Width+i;
+                int next=Min(i<last ? distance[k+1] : 255,village && j<last ? distance[k+Width] : 255);
+                distance[k]=(byte)Min(distance[k],1+next);
+            }
+        }
 
         // Two sweeps propagate low points from water and cap cardinal grades.
         internal ValleyTerrain(ValleyDefinition t, bool journey=false)
         {
+            Rivers=new RiverNetwork(t,journey);
             first=Radius-t.Extent;
             last=Radius+t.Extent-1;
+            Survey(journey,t.Extent);
+            if(journey) upper=UpperBank();
             bool pine=t.Shape==Relief.Terraces, crown=t.Shape==Relief.Highland;
             for(int i=first;i<=last;i++)
             {
@@ -109,15 +175,11 @@ namespace Hills
             }
             for(int j=first;j<=last;j++)
             {
-                int z=j-Radius, d=z-t.CrossingZ;
-                int u=Sign(d)*Max(0,Abs(d)-t.Straight);
-                stream[j]=t.CrossingX+t.Bend(u);
-                widths[j]=u==0 ? 0 : Min(Abs(u),1+(int)(1.1+Sin(u*.093)));
-                if(journey && Abs(z)<=t.Straight) (stream[j],widths[j])=MeadowReach(z);
+                int z=j-Radius;
                 for(int i=first;i<=last;i++)
                 {
                     int x=i-Radius, r=Max(Abs(x),Abs(z));
-                    int bank=Max(0,Min(z-coast[i],Abs(x-stream[j])-widths[j])-1);
+                    int bank=Max(0,Min(z-coast[i],distance[j*Width+i])-1);
                     double ridge=Abs(Sin(x*.076+Sin(z*.061))+Cos(z*.088+x*.026));
                     double crag=Abs(Sin(x*.21-z*.12)+Cos(z*.18+x*.14));
                     int outer=(int)(ridge*(crown ? 20 : pine ? 14 : 9)+crag*4);
@@ -162,6 +224,15 @@ namespace Hills
         public int HalfWidth(int z) => Land.HalfWidth(z);
         public int SeaDistance(int x,int z) => Land.SeaDistance(x,z);
         public bool Water(int x,int z) => Land.Water(x,z);
+        public RiverNetwork Rivers => Land.Rivers;
+        public int RiverDistance(int x,int z) => Land.RiverDistance(x,z);
+        public (int x,int z) CastDirection(int x,int z)
+        {
+            if(SeaDistance(x,z)==1) return (0,-1);
+            if(Water(x-1,z)) return (-1,0);
+            if(Water(x+1,z)) return (1,0);
+            return Water(x,z-1) ? (0,-1) : (0,1);
+        }
         public int Rise(int x,int z) => Land.Rise(x,z);
         public bool LevelYard(int x,int z,Kind kind=Kind.Hall,int facing=0) => Land.LevelYard(x,z,Yard(x,z,kind,facing));
     }

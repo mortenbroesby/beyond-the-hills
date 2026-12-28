@@ -39,7 +39,7 @@ namespace Hills
                     float grit=(float)random.NextDouble();
                     float noise=PerlinNoise(31+x*.15f,42+z*.15f);
                     float slope=t.Rise(a-1,b)-t.Rise(a+1,b);
-                    int water=Min(t.SeaDistance(a,b),Abs(a-t.RiverX(b))-t.HalfWidth(b));
+                    int water=Min(t.SeaDistance(a,b),t.RiverDistance(a,b));
                     float forest=PerlinNoise(19+x*.08f,8+z*.08f);
                     Color grass=Color.Lerp(new Color32(93,138,63,255),new Color32(234,197,99,255),noise);
                     Color pine=Color.Lerp(new Color32(22,72,65,255),new Color32(87,138,75,255),noise);

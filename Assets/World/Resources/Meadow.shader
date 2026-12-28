@@ -1,5 +1,5 @@
 Shader "Valley/Meadow" {
- Properties { _MainTex("Grass",2D)="white"{} _Clover("Clover",2D)="white"{} _Routes("Paths",2D)="black"{} _Banks("Banks",2D)="black"{} _Current("Depth and velocity",2D)="black"{} _Footpaths("Footpaths",2D)="black"{} }
+ Properties { _MainTex("Grass",2D)="white"{} _Clover("Clover",2D)="white"{} _Routes("Paths",2D)="black"{} _Current("Depth and velocity",2D)="black"{} _Footpaths("Footpaths",2D)="black"{} }
  SubShader {
  Tags { "Queue"="Geometry-10" }
  Cull Back ZWrite On
@@ -11,15 +11,17 @@ Shader "Valley/Meadow" {
  #pragma fragment frag
  #include "Valley.cginc"
  float4 _Current_TexelSize;
- float4 _CurveScale, _Banks_TexelSize, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
- sampler2D _Current, _MainTex, _Routes, _Banks, _Footpaths, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float sea:TEXCOORD5; float3 flow:TEXCOORD6; };
+ float4 _CurveScale, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
+ sampler2D _Current, _MainTex, _Routes, _Footpaths, _Clover;
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float sea:TEXCOORD5; float4 river:TEXCOORD6; float3 flux:TEXCOORD7; };
  v2f vert(appdata_full v){
     v2f o;
-    o.flow.z=v.texcoord2.y;
-    o.flow.xy=tex2Dlod(_Current,float4(.5-v.vertex.z*_Current_TexelSize.x,.5,0,0)).rg;
-    o.flow.r*=v.texcoord2.x;
-    v.vertex.y+=o.flow.r;
+    o.river=v.texcoord2;
+    float2 nodes=(v.texcoord3.xy+.5)*_Current_TexelSize.x;
+    float2 a=tex2Dlod(_Current,float4(nodes.x,.5,0,0)).rg;
+    float2 b=tex2Dlod(_Current,float4(nodes.y,.5,0,0)).rg;
+    o.flux=float3(lerp(a,b,v.texcoord3.z),v.texcoord3.w);
+    v.vertex.y+=o.flux.r*o.river.w;
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=v.vertex.xz*float2(1,-1);
     o.habitat=v.color.rgb;
@@ -105,54 +107,40 @@ Shader "Valley/Meadow" {
     float3 earth=lerp(float3(.45,.32,.19),float3(.75,.59,.39),
         saturate(.74-.95*track+.42*bend.y+.40*(grain-.5)));
     land=lerp(land,earth*(.90+.19*grit)*light,worn);
-    float stone=hash2(floor(p*8));
-
-    // Exposed shingle, shallow jade margins and a colder fast channel.
-    float4 banks=tex2D(_Banks,float2(.5+p.y*_CurveScale.x*_Banks_TexelSize.x,.5));
-    float2 bounds=(banks.xz*256+banks.yw)*(255.0/64.0)-512;
-    float bank=max(bounds.x-p.x,p.x-bounds.y)+.085*bend.x+.04*(grit-.5);
-    float beach=i.sea-.48+.21*bend.x+.11*(grit-.5);
-    bank=min(bank,beach);
-    float sand=1-smoothstep(.22,1.9,beach+.46*bend.y);
-    land=lerp(land,float3(.79,.70,.51)*(.78+.18*grit+.18*stone),sand);
-    if(bank<.44) {
-        // Avoid lighting each individual bank triangle like a cliff.
-        float margin=1-smoothstep(.19,.44,bank);
-        land=lerp(land,grass*light*(.81+.22*grit),margin);
-        // Advect short crests toward the coast. Measuring across from the
-        // spline centre keeps the current following the bends and widening pools.
-        float across=p.x-.5*(bounds.x+bounds.y);
-        float lane=across*rsqrt(max(.5,.5*(bounds.y-bounds.x)));
-        float speed=i.flow.g;
-        float downstream=(i.flow.z+_Clock)*.29+sin(_Clock*1.35+p.y*.55)*speed*.14;
-        downstream=lerp(downstream,p.y+_Clock*.31,1-smoothstep(-1,0,beach));
-        float eddy=valleyNoise(float2(lane*2.7,downstream*1.35));
-        float ripple=valleyNoise(float2(lane*7.8,downstream*7.2-_Clock*.9)+eddy*1.6);
-        float wave=sin(downstream*11+eddy*6+ripple*3.8-.6*lane*lane);
-        float glint=smoothstep(.86,.99,wave)*smoothstep(.59,.87,ripple+.37*(eddy-.5));
-        float shallows=smoothstep(-1.25,-.08,bank+.28*(eddy-.5));
-        float3 water=lerp(float3(.085,.335,.415),float3(.31,.56,.52),shallows);
-        float thread=smoothstep(.35,.8,speed)*smoothstep(.76,.97,wave);
-        water*=1-.16*smoothstep(.24,.50,i.flow.r);
-        float stones=valleyNoise(p*16+eddy*.14);
-        water+=float3(.11,.18,.17)*thread+float3(.09,.073,.04)*stones*shallows;
-        water+=float3(.065,.115,.14)*(eddy-.45)+.054*(ripple-.5)+.012*wave;
-        water+=float3(.27,.34,.36)*glint*(.45+.24*closeGrass);
-        // Dark, undercut margins and broken foam rather than a bright outline.
-        water*=1-.38*smoothstep(-.32,.015,bank);
-        float foam=(1-smoothstep(.015,.16,abs(bank+.19)))*smoothstep(.70,.95,ripple+.18*eddy);
-        float swell=sin(beach*4.3-_Clock*1.6+eddy*2);
-        float blue=1-smoothstep(-8,0,beach);
-        water=lerp(water,float3(.045,.19,.32)+.038*swell+.11*glint,blue);
-        foam+=smoothstep(.76,1,swell)*(1-smoothstep(.25,3,abs(beach)))*(.3+.45*eddy);
-        water+=float3(.32,.33,.31)*foam;
-        float3 gravel=lerp(float3(.28,.29,.21),float3(.67,.64,.45),grit*.65+stone*.35);
-        float shingle=valleyNoise(p*7.3);
-        float wet=smoothstep(-.01,.26,bank+.12*(shingle-.5));
-        gravel*=lerp(.51,1.08,wet)*(.78+.36*shingle)*(.71+.29*i.light);
-        land=lerp(land,gravel,1-smoothstep(.14,.37+.12*bend.y,bank));
-        land=lerp(water,land,smoothstep(-.05,.035,bank));
-
+    // The channel field carries distance to bank, cross-stream position,
+    // upstream heading and the submerged fraction of the bed.
+    float coast=i.sea-.48+.21*bend.x+.11*(grit-.5);
+    float shore=min(i.river.x,coast)+.074*bend.y+.045*(grain-.5);
+    if(shore<.62) {
+        float ocean=1-smoothstep(-7,0,coast);
+        // Crossfade two scrolling noise fields. Local tangents carry the
+        // ripples through turns without stretching UVs across the junction.
+        float2 heading=lerp(float2(i.river.z,i.flux.z),float2(.35,.8),ocean);
+        float2 drift=heading*(.38+2.6*i.flux.y);
+        float phase=frac(_Clock*.155);
+        float2 a=p+drift*phase;
+        float2 b=p+drift*frac(phase+.5);
+        float weight=abs(2*phase-1);
+        float wash=lerp(valleyNoise(a*1.6),valleyNoise(b*1.6),weight);
+        float ribbons=lerp(valleyNoise(a*float2(3.2,7.5)),valleyNoise(b*float2(3.2,7.5)),weight);
+        float facets=valleyNoise(p*2.7+.17*wash);
+        float wave=sin(p.y*18+2.1*wash+6*ribbons+facets);
+        float shallow=1-smoothstep(.03,1.12,-shore+.36*(facets-.5));
+        float3 deep=lerp(float3(.092,.333,.39),float3(.058,.21,.33),ocean);
+        float3 jade=float3(.255,.49,.438)+float3(.08,.065,.042)*grit;
+        float3 river=lerp(deep,jade,shallow);
+        river+=float3(.14,.21,.19)*(wash-.5)+.07*(facets-.5)+.055*(ribbons-.5);
+        float sparkle=smoothstep(.76,.985,wave)*smoothstep(.48,.86,ribbons+.24*i.flux.g);
+        float froth=smoothstep(.61,.86,wash+.29*ribbons)*(1-smoothstep(.025,.19,abs(shore+.18)));
+        river+=float3(.51,.57,.53)*(.33*sparkle+.23*froth);
+        float bar=smoothstep(.39,.8,valleyNoise(p*.36)+bend.x*.11);
+        float shingle=hash2(floor(p*13));
+        float3 silt=lerp(float3(.33,.31,.205),float3(.78,.68,.49),.5*shingle+.3*grit+.2*bar);
+        float wet=smoothstep(-.03,.33,shore);
+        float lip=.14+.46*bar+.06*(grain-.5);
+        float3 meadow=lerp(grass*(.79+.18*grit),land,smoothstep(.18,.62,shore));
+        land=lerp(silt*(.56+.48*wet),meadow,smoothstep(.015,lip,shore));
+        land=lerp(river,land,smoothstep(-.06,.04,shore));
     }
     float2 hearth=p-_CampLight.xy;
     float pool=saturate(1-dot(hearth,hearth)*.59);
@@ -161,7 +149,7 @@ Shader "Valley/Meadow" {
     if(_LightBounds.w>.5) {
         float4 field=valleyField(p);
         float day=1-_Daylight.x;
-        float waterMask=1-smoothstep(-.05,.035,bank);
+        float waterMask=1-smoothstep(-.05,.035,shore);
         float phase=dot(p,float2(.78,.28))-_SkyArc.z*1.28;
         land=outsideLight(land,p,field,i.slope*.48,1,0);
         if(_Climate.x>.5) {
@@ -178,8 +166,8 @@ Shader "Valley/Meadow" {
         if(waterMask>0) {
             float bands=sin(p.x*11+phase*2+sin(p.y*8))+sin(p.y*13+_SkyArc.z*1.5+sin(7*p.x));
             float crest=smoothstep(.92,1.87,bands);
-            float shallow=smoothstep(-1.3,-.08,bank);
-            float path=smoothstep(.25,1,1-abs((p.x-.5*(bounds.x+bounds.y))/max(.5,.5*(bounds.y-bounds.x))-.54*_SkyArc.x));
+            float shallow=smoothstep(-1.3,-.08,shore);
+            float path=smoothstep(.25,1,1-abs(i.river.y-.54*_SkyArc.x));
             land+=_Climate.y*waterMask*day*(float3(.15,.24,.21)*shallow*crest+
                 float3(.51,.42,.26)*path*crest*crest);
             land+=_Passes.w*_Daylight.x*field.a*waterMask*float3(.91,.42,.08)*(.07+.93*crest);
