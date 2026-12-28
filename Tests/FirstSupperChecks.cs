@@ -10,7 +10,7 @@ static class FirstSupperChecks
 
     public static void Run()
     {
-        var t=Town.NewValley(7,Valley.Crown,Difficulty.Hard);
+        var t=Town.NewValley(7,Valley.Meadow,Difficulty.Hard);
         t.TakeCharge();
         void Expect(Kind kind,int index=-1)
         {
@@ -37,7 +37,8 @@ static class FirstSupperChecks
         t.Sites.Add(new Site {Kind=Kind.Windmill});
         Expect(Kind.Windmill,4);
         t.SetStock(Good.Flour,1);
-        Expect(Kind.Bakery); // Crown starts with extra stone.
+        t.SetStock(Good.Stone,4);
+        Expect(Kind.Bakery);
         t.SetStock(Good.Stone,2);
         Expect(Kind.Quarry);
         t.SetStock(Good.Stone,4);

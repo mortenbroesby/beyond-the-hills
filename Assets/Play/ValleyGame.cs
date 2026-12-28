@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Bonfire, Road, Landscape, Decorate, Bridge, Field, Poles, Wind, Machinery }
-        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Lighting, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Setup, Tutorials, Settings, Lighting, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -43,7 +43,7 @@ namespace Hills
             if (!FindFirstObjectByType<ValleyGame>()) new GameObject("Beyond the Hills").AddComponent<ValleyGame>();
         }
 
-        enum Trial { None, Family, Winter, Hall, Crossing, BreadA, BreadB, Joinery, River, Coast, Space, Guest }
+        enum Trial { None, Family, Winter, Hall, Crossing, BreadA, BreadB, Joinery, River, Space, Guest }
         Trial trial;
         bool temporary;
         static ValleyLight ReadLighting(string key) =>
@@ -278,7 +278,7 @@ namespace Hills
             if(panel==Panel.Bread) { int reportDay=page; Open(Panel.Goods); page=reportDay; return; }
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
             if(panel==Panel.Pack && (smithChoice!=Kit.None || movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
-            if(panel==Panel.Setup) { Open(Panel.Maps); return; }
+            if(panel==Panel.Setup) { Open(Panel.Journey); return; }
             if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
             if(panel==Panel.Map && tool==Tool.Bridge && bridgeForHomes) { Map(); Open(Panel.Growth); return; }
             if(panel==Panel.Growth) { Open(Panel.Families); return; }

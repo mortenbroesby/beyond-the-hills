@@ -14,7 +14,7 @@ namespace Hills
                 var (valley,report)=trial switch {
                     Trial.Guest=>(Town.GuestValley(),Panel.Growth),
                     Trial.Space=>(Town.SpaceValley(),Panel.Growth),
-                    Trial.River or Trial.Coast=>(Town.FishingValley(),Panel.Map),
+                    Trial.River=>(Town.FishingValley(),Panel.Map),
                     Trial.Joinery=>(Town.JoineryValley(),Panel.Map),
                     Trial.BreadA or Trial.BreadB=>(Town.BreadValley(trial==Trial.BreadA),Panel.Overview),
                     Trial.Crossing=>(Town.CrossingValley(),Panel.Map),
@@ -27,15 +27,15 @@ namespace Hills
                 projectPlan=null;
                 projectPage=0;
                 if(trial==Trial.Crossing) OpenRiverMap();
-                else if(trial is Trial.River or Trial.Coast)
+                else if(trial is Trial.River)
                 {
-                    var river=new Vector2Int(1,-3);
-                    var coast=new Vector2Int(12,-13);
+                    var river=new Vector2Int(3,0);
+                    var upstream=new Vector2Int(3,-5);
                     world.Turn(1,true);
                     world.Size=zoom=narrow ? 7 : 5;
                     PlaceMode(Kind.Fishery);
-                    pinnedBank=(trial==Trial.River ? coast : river,0);
-                    ShowBank(trial==Trial.River ? river : coast,0);
+                    pinnedBank=(upstream,0);
+                    ShowBank(river,0);
                 }
                 else if(trial==Trial.Joinery) SelectSite(town.Sites.FindIndex(s=>s.Kind==Kind.Carpenter),true);
                 else Open(report);
@@ -50,17 +50,9 @@ namespace Hills
 
         void StartMeadow(bool village)
         {
-            if(village)
-            {
-                StartValley(null,Town.InhabitedVillage(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
-                Open(Panel.Planner);
-                Save();
-            }
-            else
-            {
-                StartValley(null,Town.NewJourney(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
-                if(saved!=null) Save();
-            }
+            StartValley(null,Town.RiverMeadow(UnityEngine.Random.Range(0,int.MaxValue),difficulty,village));
+            if(village) Open(Panel.Planner);
+            if(village || saved!=null) Save();
         }
 
         void JourneySetup()

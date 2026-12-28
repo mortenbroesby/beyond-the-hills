@@ -71,8 +71,8 @@ namespace Hills
 
         public static Town SpaceValley(int familyHomes=0)
         {
-            // Starting-bank layout from the seed 7 Crown growth comparison.
-            var t=NewValley(7,Valley.Crown,Difficulty.Easy);
+            // Fixed starting-bank layout for the housing comparison.
+            var t=NewValley(7,Valley.Meadow,Difficulty.Easy);
             t.ManualLearning=true; // The full-bank trial reserves the next building for housing.
             t.ReleaseControl();
             t.Bridges.Clear();
@@ -101,11 +101,12 @@ namespace Hills
             t.FillHomes();
             while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
             t.SpaceWorkers(true);
-            // The smaller turf plan can fit the former side gardens. Keep this
-            // bridge exercise full by retaining firs in the unused strips.
-            foreach(var (x,z) in new[]{(-6,-1),(-5,-1),(-4,-1),(-6,-9),(-6,-4),(-4,-4),(-2,-7),(-2,-5),(3,-1),(-2,-1),(-6,9),(2,9),(-6,2)})
-                if(!t.InSquare(x,z) && !t.Sites.Exists(site=>Yard(site.X,site.Z,site.Kind).Overlaps(StepArea(x,z))))
-                    t.Trees.Add(Fir(x,z,true));
+            // Keep the bridge exercise full on the wider Meadow bank. Plant
+            // young firs on clear ground, leaving the opposite shore open.
+            for(int z=-15;z<=15;z++)
+            for(int x=-15;x<=6;x++)
+                if(t.Known(x,z) && !t.Occupied(StepArea(x,z)) && (x+z)%2==0)
+                    t.Trees.Add(Fir(x,z));
             t.SetStock(Good.Plank,12);
             t.SetStock(Good.Bread,32);
             t.SetBedGoal(32);
@@ -113,7 +114,7 @@ namespace Hills
             return t;
         }
 
-        public static Town FishingValley(Valley map=Valley.Crown)
+        public static Town FishingValley(Valley map=Valley.Meadow)
         {
             var t=NewValley(7,map,Difficulty.Easy);
             t.ReleaseControl();
@@ -125,9 +126,7 @@ namespace Hills
             t.SetStock(Good.Bread,3);
             t.Knowledge[(int)Study.Practice]=true;
             t.Reveal(0,0,30);
-            t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=6 && Math.Abs(Parent(p.GZ))<=6 ||
-                Math.Abs(Parent(p.GX)-12)<=3 && Math.Abs(Parent(p.GZ)+13)<=3 ||
-                Math.Abs(Parent(p.GX))<=3 && Math.Abs(Parent(p.GZ)+18)<=3);
+            t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=6 && Math.Abs(Parent(p.GZ))<=7);
             t.OpenDay();
             return t;
         }

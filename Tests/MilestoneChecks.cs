@@ -31,7 +31,7 @@ static class MilestoneChecks
     public static void Run()
     {
         Grow(Valley.Meadow,Difficulty.Easy);
-        Grow(Valley.Pine,Difficulty.Normal);
+        Grow(Valley.Meadow,Difficulty.Normal);
     }
 
     static void Grow(Valley map,Difficulty mode)

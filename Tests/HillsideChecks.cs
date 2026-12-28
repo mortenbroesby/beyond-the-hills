@@ -11,6 +11,35 @@ static class HillsideChecks
 
     public static void Run()
     {
+        Check(ValleyDefinition.Count==1,"one map");
+        var village=Town.RiverMeadow(9,Difficulty.Easy,true);
+        Check(village.Hillside && SettlementCheckpoint.Accepts(village,true),"village opening");
+        foreach(var site in village.Sites)
+            Check(village.LevelYard(site.X,site.Z,site.Kind,site.Facing),"supported starting "+site.Kind);
+        Check(village.ShapeLand(-5,-13,Earthwork.Raise,0)==null,"edit meadow");
+        var resume=BreadRouteChecks.Copy(village);
+        Check(resume.Rise(-5,-13)==village.Rise(-5,-13) && SettlementCheckpoint.Accepts(resume,true),"meadow recovery");
+        foreach(bool steer in new[]{true,false})
+        {
+            var solo=Town.RiverMeadow(9,Difficulty.Normal,false);
+            Check(solo.Rise(-9,-11)>solo.Rise(-9,-10) && SettlementCheckpoint.Accepts(solo,false),"solo opening");
+            Check(solo.TravelTime(-9,-10,-9,-11)>solo.TravelTime(-9,-11,-9,-10),"workers still climb");
+            var runa=solo.Workers[solo.Player];
+            runa.X=-9;
+            runa.Z=-10;
+            if(steer) solo.Tick(.25f,0,-1);
+            else
+            {
+                Check(solo.MoveTo(-9,-11)=="","choose crest");
+                solo.Tick(.25f);
+            }
+            Check(Math.Abs(runa.Z+(steer ? 11.1f : 11f))<.001f,"flat running pace uphill "+steer);
+        }
+        for(int id=1;id<=3;id++)
+        {
+            resume.Map=(Valley)id;
+            Check(!SettlementCheckpoint.Accepts(resume,true),"retired map "+id);
+        }
         var ordinary=Town.NewVillage(9,Difficulty.Easy);
         var t=Town.HillsideVillage();
         Check(t.Hillside && !ordinary.Hillside && t.Rise(-9,-14)>=11 && ordinary.Rise(-9,-14)==0 &&

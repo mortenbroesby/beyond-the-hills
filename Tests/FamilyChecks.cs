@@ -7,7 +7,7 @@ static class FamilyChecks
 {
     public static void CompareGrowth()
     {
-        foreach(var (map,mode) in new[]{(Valley.Meadow,Difficulty.Easy),(Valley.Pine,Difficulty.Normal)})
+        foreach(var (map,mode) in new[]{(Valley.Meadow,Difficulty.Easy),(Valley.Meadow,Difficulty.Normal)})
         {
             var t=Town.NewValley(7,map,mode);
             t.DayTick=Town.DaySeconds*20/4;

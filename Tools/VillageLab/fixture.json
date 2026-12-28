@@ -1,6 +1,6 @@
 {
   "opening": "fixtureVillage",
-  "maps": ["Meadow", "Pine", "Crown", "Inlet"],
+  "maps": ["Meadow"],
   "difficulties": ["Hard"],
   "seeds": [7, 17],
   "days": 5,

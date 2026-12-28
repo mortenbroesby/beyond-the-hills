@@ -25,16 +25,32 @@ namespace Hills
             switch(step)
             {
                 case 1:
-                    StartValley(null,Town.NewVillage(17,Difficulty.Normal,appointMayor:true));
-                    ReturnToTitle();
-                    Settings();
+                    StartMeadow(false);
+                    if(temporary || !town.SoloJourney || !world.Sculpted || !Save() || ValleySave.Load()==null)
+                        throw new Exception("Missing personal highlands");
+                    Shot("SoloMeadow");
                     break;
-                case 2: SubmitButton(dialogRoot.Q<Button>("Scenarios")); break;
-                case 3: Shot("Scenarios"); break;
+                case 2:
+                    StartMeadow(true);
+                    if(temporary || panel!=Panel.Planner || !world.Sculpted || ValleySave.Load()?.ChoosingMayor!=true)
+                        throw new Exception("Missing village highlands");
+                    Shot("VillageMeadow");
+                    break;
+                case 3:
+                    Map();
+                    if(town.ShapeLand(-5,-13,Earthwork.Raise,0)!=null || !Save())
+                        throw new Exception("Meadow earthworks");
+                    StartValley(ValleySave.Load());
+                    if(town.LandRevision!=1 || !world.Sculpted) throw new Exception("Meadow recovery");
+                    View(-9,-10,10);
+                    Shot("Meadow");
+                    break;
                 case 4:
-                    SubmitButton(dialogRoot.Q<Button>("Hillside village"));
-                    if(!temporary || !overview || !town.Hillside || !world.Sculpted || saved==null ||
-                        ValleySave.Parse(JsonUtility.ToJson(saved))!=null) throw new Exception("Missing trial");
+                    temporary=true;
+                    saved=null;
+                    StartValley(null,Town.HillsideVillage());
+                    View(-9,-10,9);
+                    if(!Save()) throw new Exception("Missing fixture");
                     break;
                 case 5: Shot("Arrival"); break;
                 case 6:

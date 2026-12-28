@@ -250,7 +250,6 @@ static class RiverCraftChecks
         {
             t.Tick(1);
             if(t.Available(Good.Plank)>=plankStart+6 && plankTime==0) plankTime=second;
-            // Pine brought an extra stone home, so its quarry stops before replacing all 18.
             if(t.Available(Good.Stone)>=stoneStart+16 && stoneTime==0) stoneTime=second;
         }
         Check(plankTime>0 && stoneTime>0,"Reach both restocking targets");
@@ -441,7 +440,6 @@ static class RiverCraftChecks
     {
         CrossingChoice();
         OpeningChoice();
-        foreach(var map in new[]{Valley.Pine,Valley.Inlet,Valley.Crown}) Discover(map);
         var local=Town.NewValley(7,Valley.Meadow,Difficulty.Easy);
         local.TakeCharge();
         Check(local.SendHero(local.Adventurer,0),"Local journey");

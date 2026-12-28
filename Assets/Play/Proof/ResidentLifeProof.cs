@@ -707,11 +707,11 @@ namespace Hills
             return ProofAction.Hold;
         }
 
-        ProofAction CheckWinterHomes(int step,bool crown=false)
+        ProofAction CheckWinterHomes(int step)
         {
             if(step==1)
             {
-                var valley=Town.NewValley(17,crown ? Valley.Crown : Valley.Meadow,Difficulty.Normal);
+                var valley=Town.NewValley(17,Valley.Meadow,Difficulty.Normal);
                 valley.DayTick=Town.DaySeconds*20/4;
                 valley.SetPlanning(true);
                 valley.ReleaseControl();
@@ -735,7 +735,6 @@ namespace Hills
                     town.Tick(10);
                 }
             }
-            if(crown && step>=42) return CheckCottageSpace(step);
             if(step==42)
             {
                 if(town.Day!=42 || town.Villagers!=32 || town.HeatDemand!=4 || town.FurnishedHomes!=0)
@@ -894,52 +893,6 @@ namespace Hills
                 case 4:
                     ReturnToTitle();
                     if(temporary || JsonUtility.ToJson(saved)!=regularCheckpoint) throw new Exception("Trial isolation");
-                    break;
-            }
-            return ProofAction.Hold;
-        }
-
-        ProofAction CheckCottageSpace(int step)
-        {
-            const string preview="Preview bridge · 1 plank";
-            switch(step)
-            {
-                case 42:
-                    Open(Panel.Daily);
-                    GuestAction("Families");
-                    GuestAction("Growth");
-                    if(growthSpace!=HousingSpace.Bridge || town.Beds!=20) throw new Exception("Stalled expansion");
-                    Shot("NoYard");
-                    break;
-                case 43:
-                    GuestAction(preview);
-                    if(tool!=Tool.Bridge || town.BridgeBuilder!=null) throw new Exception("Preview only");
-                    Shot("Preview");
-                    break;
-                case 44:
-                    GuestAction("Cancel");
-                    if(panel!=Panel.Growth) throw new Exception("Return from bridge preview");
-                    GuestAction("Clear goal");
-                    if(town.BedGoal!=0 || growthSpace!=HousingSpace.None || hitLayer.Q<ScreenAction>(preview)!=null) throw new Exception("Clear site advice");
-                    GuestAction("32");
-                    int planks=town.Available(Good.Plank);
-                    GuestAction(preview);
-                    GuestAction("Build bridge");
-                    if(town.Available(Good.Plank)!=planks-1 || town.BridgeBuilder==null) throw new Exception("Bridge cost");
-                    Open(Panel.Growth);
-                    if(growthSpace==HousingSpace.Bridge) throw new Exception("Duplicate crossing");
-                    Shot("BuildingBridge");
-                    break;
-                case 45:
-                    Map();
-                    for(int i=0;i<480 && town.Beds==20;i++) town.Tick(1);
-                    if(town.Beds<=20 || town.Bridges.Count!=1 || !Save()) throw new Exception("New cottage");
-                    StartValley(saved);
-                    break;
-                case 46:
-                    Open(Panel.Growth);
-                    if(town.Beds<=20 || growthSpace!=HousingSpace.None) throw new Exception("Space after restore");
-                    Shot("MoreBeds");
                     break;
             }
             return ProofAction.Hold;
