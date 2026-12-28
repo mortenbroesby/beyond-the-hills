@@ -102,8 +102,8 @@ namespace Hills
                     Shot("BuildPoles");
                     break;
                 case 7:
-                    Press("Power grid");
-                    Press("Power poles");
+                    Press("Power");
+                    ChoosePlan(1);
                     if(tool!=Tool.Poles) throw new Exception("Pole tool");
                     var mill=town.Sites[2];
                     FrameWorkshop((mill.X+farPost.X)*.5f,(mill.Z+farPost.Z)*.5f,narrow ? 5.2f : 4.7f);

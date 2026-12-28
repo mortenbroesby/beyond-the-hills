@@ -1513,10 +1513,7 @@ namespace Hills
                 town.SetStock(Good.Plank,5);
                 Open(Panel.Construct);
                 buildGroup=Array.FindIndex(BuildFamilies,f=>f.name=="Village");
-                var area=new Rect(0,0,narrow?320:602,BuildHeight);
-                var point=BuildCard(1,area.width).center;
-                BuildInput(area,new ListGesture {type=GestureType.MouseDown,mousePosition=point});
-                BuildInput(area,new ListGesture {type=GestureType.MouseUp,mousePosition=point});
+                ChoosePlan(1);
                 if(tool!=Tool.Bonfire) throw new Exception("Choose bonfire");
                 world.Focus(-5,5);
                 Pick(world.View.WorldToScreenPoint(world.Ground(-5,5)));
@@ -1552,10 +1549,7 @@ namespace Hills
         {
             Open(Panel.Construct);
             buildGroup=Array.FindIndex(BuildFamilies,f=>f.name=="Village");
-            var area=new Rect(0,0,narrow?320:602,BuildHeight);
-            var point=BuildCard(0,area.width).center;
-            BuildInput(area,new ListGesture {type=GestureType.MouseDown,mousePosition=point});
-            BuildInput(area,new ListGesture {type=GestureType.MouseUp,mousePosition=point});
+            ChoosePlan(0);
             if(tool!=Tool.Square) throw new Exception("Choose square");
             int planks=town.Available(Good.Plank);
             Pick(world.View.WorldToScreenPoint(world.Ground(0,0)));
