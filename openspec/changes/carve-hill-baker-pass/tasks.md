@@ -1,0 +1,5 @@
+- [ ] 1. Check both choices, routes, custody, trades and recovery with simulation tests.
+- [ ] 2. Shape ridge, falls, trail and worksite. Protect the baker and existing journeys.
+- [ ] 3. Implement original working hill baker and review views, scale and movement.
+- [ ] 4. Integrate explicit actions, construction and founding. Check HUD, recovery and packaged journeys.
+- [ ] 5. Record checks, gaps and owner playtest.
