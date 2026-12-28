@@ -51,8 +51,8 @@ static class GemMineChecks
                 var (x,z)=queue.Dequeue();
                 Visit(x+1,z); Visit(x-1,z); Visit(x,z+1); Visit(x,z-1);
             }
-            Check(!f.Open(f.TrolleyX,f.UpZ) && !f.Open(f.UpX,f.UpZ+1) &&
-                f.Open(f.DownX,f.DownZ)!=f.HasDown,"avoid the trolley, ladder and shaft");
+            Check(f.Open(4.24f,f.UpZ) && f.Open(-4.24f,f.UpZ) && f.Open(f.UpX,f.UpZ+1) &&
+                f.Open(f.DownX,f.DownZ)!=f.HasDown,"clear arrival floor and blocked shaft");
             Check(reachable.Contains((f.UpX,f.UpZ)) &&
                 reachable.Contains((f.DownX,f.DownZ+1)),"no trapped explorer");
             foreach(var d in f.Deposits)

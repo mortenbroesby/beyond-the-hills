@@ -1,5 +1,4 @@
 Shader "Valley/Cave" {
- Properties { _Slate ("Slate colour and grain", 2D) = "gray" {} }
  SubShader {
  Pass {
  CGPROGRAM
@@ -14,9 +13,7 @@ Shader "Valley/Cave" {
     float3 p:TEXCOORD1;
     float glow:TEXCOORD2;
     float3 sight:TEXCOORD3;
-    float3 local:TEXCOORD4;
  };
- sampler2D _Slate;
  float _Adaptation;
  float4 _Entry, _Deep;
  float4 _Lamps[8];
@@ -24,7 +21,6 @@ Shader "Valley/Cave" {
     Output o;
     o.position=UnityObjectToClipPos(v.vertex);
     o.dye=v.color;
-    o.local=v.vertex.xyz;
     o.normal=UnityObjectToWorldNormal(v.normal);
     o.p=mul(unity_ObjectToWorld,v.vertex).xyz;
     o.p.y-=600;
@@ -48,61 +44,18 @@ Shader "Valley/Cave" {
     float2 uv=p.xz+p.y*float2(.35,.8);
     float grit=valleyNoise(uv*16);
     float grain=valleyNoise(uv*1.6);
-    float light=.54+.42*dot(n,normalize(float3(.45,.87,.27)));
-    float3 c=i.dye.rgb*light*float3(.78,.89,1.08);
-    if(p.y<.002 && n.y>.9) {
-        // Compacted gravel rather than laid flagstones.
-        float2 fleck=uv*7+grain;
-        float gravel=smoothstep(.70,.81,valleyNoise(fleck));
-        c*=.77+.22*grain+.16*grit-.18*gravel;
-        c+=.06*gravel*smoothstep(.4,.8,grit);
-        c+=float3(.02,.05,.06)*smoothstep(.59,.72,valleyNoise(uv*.74)+grit*.1);
-    } else if(i.dye.a>.4 && i.dye.a<.7) {
-        // Keep the stone quiet enough for gem deposits to stand out.
-        float2 stoneUV=p.xz+p.y*float2(.58,-.91);
-        // Blend projections in world units so steep walls and caps share texel density.
-        float3 weight=pow(abs(n),6);
-        weight/=max(.001,weight.x+weight.y+weight.z);
-        float3 projection=p*.36+float3(.28,.11,.52);
-        float3 rock=tex2D(_Slate,projection.zy).rgb*weight.x+
-            tex2D(_Slate,projection.xz).rgb*weight.y+tex2D(_Slate,projection.xy).rgb*weight.z;
-        float grit2=dot(rock,float3(.3,.55,.15));
-        c*=clamp(.51+1.12*rock,.58,1.28);
-        float bedding=valleyNoise(stoneUV*5.7+grain*.8);
-        float split=0;
-        if(i.dye.a>.6) {
-            // A fork cut into the local block. The joint continues up over the crown.
-            float2 q=i.local.xy;
-            q.y-=.53;
-            q.x+=.057*(bedding-.5)+.013*(grit-.5);
-            float joint=abs(q.x+.12*q.y);
-            float branchLine=abs(q.y-.49*abs(q.x)+.055*(grain-.5));
-            float fissureDistance=q.y>0 ? min(branchLine,abs(q.x)*.2+q.y) : joint;
-            split=1-smoothstep(.005,.033,fissureDistance);
-        }
-        float relief=.024*bedding+.007*grit+.043*grit2-.054*split;
-        float3 dx=ddx(p),dz=ddy(p);
-        float3 u=cross(dz,n),v=cross(n,dx);
-        float det=dot(dx,u);
-        float3 slope=ddx(relief)*u+ddy(relief)*v;
-        float3 roughNormal=normalize(n-sign(det)*slope/max(1e-6,abs(det)));
-        float ridge=dot(roughNormal-n,normalize(float3(.45,.87,.27)));
-        c*=.81+.12*grit+.18*grain+.44*ridge;
-        c*=1-.69*split;
-        c*=.71+.29*smoothstep(0,.35,p.y);
-    } else if(i.dye.a>.71 && i.dye.a<.88) {
-        float2 wood=i.dye.a<.76 ? float2(p.x+p.z,p.y) :
-            i.dye.a<.82 ? float2(p.y+p.z,p.x) : float2(p.y+p.x,p.z);
+    float light=.67+.36*dot(n,normalize(float3(.45,.87,.27)))+.17*(grain-.5)+.1*(grit-.5);
+    float3 c=i.dye.rgb*light*float3(.82,.94,1.12);
+    if(i.dye.a>.33 && i.dye.a<.39) {
+        float2 wood=i.dye.a<.35 ? float2(p.x+p.z,p.y) :
+            i.dye.a<.37 ? float2(p.y+p.z,p.x) : float2(p.y+p.x,p.z);
         float fibre=valleyNoise(wood*float2(94,4)+grain*.7);
         c*=.53+.74*fibre+.18*grit;
-    } else {
-        float seam=sin(24*p.y+5*grain+p.x*2+p.z);
-        c*=.90+.13*grit+.08*grain-.12*smoothstep(.75,1,seam);
     }
     float2 entrance=p.xz-_Entry.xy,deep=p.xz-_Deep.xy;
     c+=float3(.18,.22,.27)*_Entry.z*exp(-dot(entrance,entrance)*.105);
     c+=float3(.04,.19,.30)*_Deep.z*exp(-dot(deep,deep)*.055);
-    c+=float3(1,.52,.16)*i.glow*(i.dye.a>.4 && i.dye.a<.7 ? .41+grit*.38 : 1)*(1+.025*sin(_Clock*4));
+    c+=float3(.45,.32,.2)*i.glow*(1+.025*sin(_Clock*4));
     float2 hero=p.xz-_Resident.xz;
     float d=dot(hero,hero);
     c+=float3(.2,.152,.093)*exp(-d*.21);
@@ -114,7 +67,7 @@ Shader "Valley/Cave" {
     }
     c*=lerp(.055,1,smoothstep(-1.25,.04,p.y));
     c*=1-.28*_Adaptation;
-    c*=1-.80*smoothstep(3,10,length(hero));
+    c*=1-.65*smoothstep(4,11,length(hero));
     return float4(displayColor(saturate(c)),1);
  }
  ENDCG

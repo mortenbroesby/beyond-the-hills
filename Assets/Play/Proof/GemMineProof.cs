@@ -1,76 +1,10 @@
 #if VALLEY_PROOF
 using System;
-using System.IO;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Hills
 {
-    internal sealed partial class BuildingModel
-    {
-        internal Mesh StoneStudy(int shape)
-        {
-            if(shape==1) return ShaftCover();
-            var tone=Color.Lerp(Dye(Strata[0]),Dye(0x747582),.45f);
-            if(shape==0) Fin(Vector3.zero,Quaternion.identity,1.45f,tone,true);
-            else Shelf(Vector3.zero,Quaternion.identity,1.22f,tone,true);
-            return Join(shape==0 ? "Fin" : "Shelf");
-        }
-    }
-
-    public sealed partial class ValleyWorld
-    {
-        internal void CheckStones(string folder)
-        {
-            var root=new GameObject("Mine stone comparison");
-            var camera=root.AddComponent<Camera>();
-            var target=new RenderTexture(1280,720,24) {antiAliasing=4};
-            var pixels=new Texture2D(1280,720,TextureFormat.RGB24,false);
-            var active=RenderTexture.active;
-            var study=new Material(caveStone);
-            try
-            {
-                camera.enabled=false;
-                camera.orthographic=true;
-                camera.orthographicSize=1.04f;
-                camera.targetTexture=target;
-                camera.cullingMask=1<<30;
-                camera.clearFlags=CameraClearFlags.SolidColor;
-                camera.backgroundColor=new Color(.91f,.875f,.78f);
-                study.SetVector("_Resident",new Vector4(2.8f,0,1.5f,1));
-                study.SetFloat("_Adaptation",0);
-                study.SetVectorArray("_Lamps",new[]{new Vector4(-2,2,2,1),new Vector4(2,2,2,1),
-                    Vector4.one*50,Vector4.one*50,Vector4.one*50,Vector4.one*50,Vector4.one*50,Vector4.one*50});
-                var centre=Vector3.up*600;
-                foreach(int shape in new[]{0,1,2})
-                {
-                    var mesh=new BuildingModel().StoneStudy(shape);
-                    var sample=Draw("Stone",mesh,study);
-                    sample.gameObject.layer=30;
-                    sample.transform.position=centre;
-                    foreach(bool side in new[]{false,true})
-                    {
-                        camera.transform.position=centre+Vector3.up*.71f+(side ? Vector3.left : Vector3.forward)*6;
-                        camera.transform.LookAt(centre+Vector3.up*.59f);
-                        camera.Render();
-                        RenderTexture.active=target;
-                        pixels.ReadPixels(new Rect(0,0,target.width,target.height),0,0);
-                        File.WriteAllBytes(Path.Combine(folder,"Stone"+shape+(side ? "Side" : "Front")+".png"),pixels.EncodeToPNG());
-                    }
-                    sample.enabled=false;
-                    Destroy(sample.gameObject);
-                    Destroy(mesh);
-                }
-            }
-            finally
-            {
-                RenderTexture.active=active;
-                camera.targetTexture=null;
-                Destroy(target); Destroy(pixels); Destroy(root); Destroy(study);
-            }
-        }
-    }
-
     public sealed partial class ValleyGame
     {
         ProofAction CheckCopper(int step)
@@ -338,7 +272,6 @@ namespace Hills
                 StartValley(null,Town.NewJourney(9));
                 WalkIntoCave();
                 Advance(.2f);
-                if(W>H) world.CheckStones(folder);
                 Shot("Entrance");
                 return ProofAction.Hold;
             }
@@ -388,9 +321,10 @@ namespace Hills
                                 world.RotateMap(c.Level==5 ? 135 : 90);
                                 world.ShowCave(town.Workers[town.Adventurer]);
                             }
-                            MinePosition(c.Floor.TrolleyX*.54f,c.Floor.UpZ-1.6f);
-                            if(c.Level==2) world.InteriorCamera(true).orthographicSize=2.85f;
-                            Shot("Arrival"+c.Level);
+                            bool fork=c.Level==2 || c.Level==4;
+                            var spot=c.Floor.RoutePoints[fork ? 1 : 0];
+                            MinePosition(spot.x,spot.z);
+                            Shot((fork ? "Fork" : "Arrival")+c.Level);
                         }
                         else
                         {

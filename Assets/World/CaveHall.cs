@@ -5,9 +5,6 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
-        // Warm iron-rich shale gives way to colder, blue-green strata at depth.
-        static readonly int[] Strata={0x8e7568,0x89758f,0x955d54,0x648890,0x557e73,0x525993};
-
         // Colour alpha marks polished crystal faces for the mine shader only.
         void Crystal(Vector3 foot,float width,float height,Color dye,float lean)
         {
@@ -55,131 +52,72 @@ namespace Hills
 
         internal Mesh ShaftCover()
         {
-            Stratum(Cut.Split,Vector3.zero,new(2.07f,1.02f,1.92f),Quaternion.identity,Dye(0x797470));
-            for(int i=0;i<9;i++)
-                Stratum(i%2==0 ? Cut.Wedge : Cut.Flake,Radial(.78f,0,i*PI/4.5f),
-                    new(.27f+Roll()*.24f,.13f+Roll()*.19f,.33f),Quaternion.Euler(0,i*40,0),Slate);
-            return Join("Fallen slab");
+            Block(0,-.08f,0,1.3f,.18f,1.3f,Slate);
+            Nodule(Vector3.zero,new(1.09f,.94f,1.05f),Weather(Stone),true);
+            for(int i=0;i<8;i++)
+                Nodule(Radial(.71f,.04f,i*PI/4),new(.26f,.23f,.27f),Weather(Slate),true);
+            return Join("Loose rock");
         }
 
-        // Join only short stretches. Even in heavily fractured rock each
-        // four-cell square stays below 16-bit indices and culls independently.
-        internal const int MineChunk=4;
+        internal const int MineChunk=6;
         internal Mesh MineRock(CaveTrail floor,int x0,int z0)
         {
-            int depth=floor.Level;
-            Color wall=Dye(Strata[depth]);
-            Color dirt=Color.Lerp(Dye(0x958779),wall,.44f);
             for(int z=z0;z<z0+MineChunk;z++)
             for(int x=x0;x<x0+MineChunk;x++)
             {
-                bool near=floor.Floor(x+1,z) || floor.Floor(x-1,z) || floor.Floor(x,z+1) || floor.Floor(x,z-1);
-                bool edge=!floor.Floor(x+1,z) || !floor.Floor(x-1,z) || !floor.Floor(x,z+1) || !floor.Floor(x,z-1);
-                var p=new Vector3(x,0,z);
+                bool blue=x<-5;
+                var accent=blue ? Dye(0x49dfdd) : Gold;
                 if(floor.Floor(x,z))
                 {
                     if(floor.HasDown && x==floor.DownX && z==floor.DownZ) continue;
-                    Facet(p+new Vector3(-.5f,0,-.5f),p+new Vector3(-.5f,0,.5f),
-                          p+new Vector3(.5f,0,.5f),p+new Vector3(.5f,0,-.5f),dirt);
-                    if(floor.HasDown)
-                    {
-                        // Pull the four inner grid corners back under the timbers.
-                        for(int i=vertices.Count-4;i<vertices.Count;i++)
-                        {
-                            var v=vertices[i];
-                            float dx=v.x-floor.DownX,dz=v.z-floor.DownZ;
-                            if(Abs(dx)==.5f && Abs(dz)==.5f)
-                                vertices[i]=v+new Vector3(.26f*dx,0,.26f*dz);
-                        }
-                    }
-                    // Shared corner shading under stone and timber.
-                    for(int i=vertices.Count-4;i<vertices.Count;i++)
-                    {
-                        var v=vertices[i];
-                        int u=FloorToInt(v.x),w=FloorToInt(v.z);
-                        bool clear=floor.Floor(u,w) && floor.Floor(u+1,w) && floor.Floor(u,w+1) && floor.Floor(u+1,w+1);
-                        float shade=clear ? 1 : .53f;
-                        if(Abs(v.x-floor.TrolleyX)<.85f && Abs(v.z-floor.UpZ)<1) shade*=.52f;
-                        foreach(var d in floor.Deposits)
-                            if(Abs(v.x-d.x)<1 && Abs(v.z-d.z)<1) shade*=.62f;
-                        colours[i]=Color.Lerp(Color.black,dirt,shade);
-                    }
-                    if(edge || Roll()<.12f)
-                    {
-                        float r=edge ? .11f : .044f;
-                        Board(p+new Vector3(Roll()-.5f,.01f,Roll()-.5f),new(2*r,r,1.3f*r),
-                            Weather(wall),Quaternion.Euler(9,Roll()*180,6));
-                    }
+                    var stone=blue ? Dye(0x608182) : z<-7 ? Dye(0x857374) : Dye(0x74778a);
+                    Block(x,-.155f,z,.998f,.3f,.998f,Weather(stone));
                     continue;
                 }
-                if(!near) continue;
-                float h=.46f+PerlinNoise((x+50)*.29f,(z+50)*.29f)*1.6f+Roll()*.76f;
-                var inward=floor.Floor(x+1,z) ? Vector3.right : floor.Floor(x-1,z) ? Vector3.left :
-                    floor.Floor(x,z+1) ? Vector3.forward : Vector3.back;
-                // Keep the cart and buffer visible behind the lip of the loading bay.
-                float distance=Vector3.Distance(p,new Vector3(floor.TrolleyX,0,floor.UpZ));
-                Ledge(p,h,wall,inward,distance<2.8f);
-                if(depth==GemMine.Levels-1 && Abs(z-floor.DownZ)<6 && Abs(x-floor.DownX)<7)
-                {
-                    var ice=ValleyWorld.GemColor((x-z+60)%GemMine.GemNames.Length);
-                    for(int i=-1;i<=1;i++)
-                        Crystal(p+new Vector3(i*.28f,h*.82f,0),.19f,1.12f+Roll(),ice,18*i);
-                }
+                if(z==floor.UpZ+5 && Abs(x-floor.UpX)<=1) continue;
+                if(!floor.Floor(x+1,z) && !floor.Floor(x-1,z) &&
+                   !floor.Floor(x,z+1) && !floor.Floor(x,z-1)) continue;
+                float height=.5f+.67f*Roll();
+                Nodule(new Vector3(x,-.08f,z),new Vector3(.68f,height,.68f),Weather(Dye(0x455168)),true);
+                Nodule(new Vector3(x+.26f,0,z+.19f),new Vector3(.38f,height*.63f,.41f),Weather(Slate),true);
+                if((x+z)%4!=0) continue;
+                for(int j=-1;j<=1;j++)
+                    Nodule(new Vector3(x+j*.15f,height*.73f,z),new Vector3(.11f,.26f+Roll()*.32f,.11f),accent,true,j*24);
             }
-            return vertices.Count==0 ? null : Join("Quarried stone");
+            return vertices.Count==0 ? null : Join("Gallery");
         }
 
-        void PitLamp(Vector3 p)
+        void GalleryArch(float z,float centre)
         {
-            // Tapered hood and shackle.
-            Plate(.183f,.20f);
-            Plate(.218f,.155f);
-            Block(p.x,p.y+.265f,p.z,.07f,.085f,.07f,Iron);
-            // Glass has a dedicated emissive channel, held inside an iron cage.
-            void Plate(float dy,float size) => Block(p.x,p.y+dy,p.z,size,.044f,size,Iron);
-            Plate(-.135f,.23f);
-            Plate(.135f,.25f);
-            Block(p.x,p.y,p.z,.17f,.25f,.17f,Glass);
-            for(int i=0;i<4;i++)
-                Block(p.x+(i%2==0 ? -.089f : .089f),p.y,p.z+(i<2 ? -.089f : .089f),.018f,.26f,.018f,Tar);
-            Block(p.x,p.y+.19f,p.z,.11f,.07f,.11f,Tar);
-        }
-
-        void MinePortal(Vector3 p)
-        {
-            // A dark inset between three receding timber sets.
-            Block(p.x,1.05f,p.z+.59f,1.91f,2.1f,.12f,Dye(0x080808));
-            for(int frame=0;frame<3;frame++)
+            int first=vertices.Count;
+            var gem=Dye(0x4ddcff);
+            Block(0,1.03f,-.66f,1.83f,2.1f,.12f,Dye(0x0c111d));
+            for(int side=-1;side<=1;side+=2)
             {
-                float z=p.z+.26f*frame;
-                var wood=frame==0 ? Bark : Tar;
-                Block(p.x,2.05f,z,2.31f,.24f,.24f,wood);
-                for(int s=-1;s<=1;s+=2)
-                {
-                    float x=p.x+s*.88f;
-                    Block(x,1,z,.23f,2,.22f,wood);
-                    Beam(new(x,1.37f,z),new(x-s*.52f,1.95f,z),.14f,wood);
-                    if(frame!=0) continue;
-                    foreach(float y in new[]{.17f,1.73f,2.05f})
-                    {
-                        Block(x,y,z,.265f,.14f,.262f,Iron);
-                        Block(x,y,z-.14f,.054f,.054f,.045f,Burnished);
-                    }
-                }
+                float x=side*1.04f;
+                for(int j=0;j<6;j++)
+                    Block(x,.156f+j*.32f,-.43f,.48f,.31f,.55f,Weather(Stone));
+                Block(x,1.93f,-.43f,.62f,.178f,.68f,Weather(Stone));
+                Block(x,.75f,-.079f,.16f,.48f,.18f,Iron);
+                Block(x,.98f,.03f,.289f,.153f,.34f,Tar);
+                Nodule(new Vector3(x,1.18f,.03f),new Vector3(.117f,.22f,.13f),gem);
             }
-            PitLamp(p+new Vector3(.57f,1.58f,-.21f));
-            Block(p.x+.57f,1.88f,p.z-.21f,.04f,.16f,.04f,Iron);
-            for(int i=-1;i<=1;i++) Block(p.x,.032f,p.z+i*.16f,1.54f,.071f,.146f,Weather(Heart));
+            Block(0,2.17f,-.45f,2.55f,.34f,.65f,Stone);
+            Block(0,2.17f,-.43f,.44f,.56f,.76f,Slate);
+            Board(new Vector3(0,2.17f,0),Vector3.one*.18f,gem,Quaternion.Euler(0,0,45));
+            for(int i=first;i<vertices.Count;i++)
+            {
+                var p=vertices[i];
+                vertices[i]=new Vector3(centre-p.x,p.y,z-p.z);
+            }
         }
 
-        // Shape the four worn corners before cutting the ends. Alpha selects
-        // the grain direction for the side rails and cross pieces.
         void ShaftTimber(Vector3 a,Vector3 b,float width,float depth,Color timber)
         {
             var axis=(b-a).normalized;
             var across=Vector3.Cross(axis,Abs(axis.y)>.9f ? Vector3.forward : Vector3.up).normalized;
             var up=Vector3.Cross(axis,across);
-            float channel=Abs(axis.y)>.9f ? .73f : Abs(axis.x)>.9f ? .79f : .85f;
+            float channel=Abs(axis.y)>.9f ? .34f : Abs(axis.x)>.9f ? .36f : .38f;
             Vector3 Rim(int i)
             {
                 float t=PI*.25f*(i+.5f);
@@ -238,183 +176,34 @@ namespace Hills
             return Join("Timber shaft");
         }
 
-        void Trolley(Vector3 origin,Quaternion turn)
+        internal Mesh GalleryLights(CaveTrail floor,Vector4[] lights)
         {
-            int first=vertices.Count;
-            Block(0,.255f,0,.91f,.119f,1.14f,Tar);
-            for(int i=0;i<3;i++)
+            // Place the portal in the last wall row, leaving the arrival floor free.
+            GalleryArch(floor.UpZ+4.6f,floor.UpX);
+            lights[0]=new(floor.UpX,1.18f,floor.UpZ+4.5f);
+            for(int i=1;i<floor.RoutePoints.Length;i++)
             {
-                float h=.33f+i*.155f;
-                for(int side=-1;side<=1;side+=2)
-                {
-                    Block(side*.43f,h,0,.065f,.145f,1.12f,Weather(Pine));
-                    Block(0,h,side*.525f,.8f,.145f,.065f,Weather(Bark));
-                }
+                var joint=floor.RoutePoints[i];
+                lights[i]=new(joint.x,1.4f,joint.z);
             }
-            for(int side=-1;side<=1;side+=2)
-            {
-                Block(side*.44f,.72f,0,.09f,.082f,1.13f,Iron);
-                for(int end=-1;end<=1;end+=2)
-                {
-                    Block(side*.475f,.495f,end*.43f,.04f,.46f,.088f,Tar);
-                    for(int row=0;row<3;row++)
-                        Block(side*.501f,.327f+row*.157f,end*.43f,.028f,.044f,.044f,Burnished);
-                    Log(new(side*.32f,.18f,end*.38f),new(side*.46f,.18f,end*.38f),.17f,Iron,Slate);
-                    Log(new(side*.455f,.18f,end*.38f),new(side*.49f,.18f,end*.38f),.126f,Tar,Iron);
-                    Block(side*.51f,.18f,end*.38f,.045f,.084f,.084f,Burnished);
-                }
-            }
-            Block(0,.49f,0,.8f,.18f,1,Slate);
-            for(int i=0;i<7;i++)
-                Stratum(i%2==0 ? Cut.Wedge : Cut.Drum,new(Roll()*.48f-.24f,.59f,Roll()*.68f-.34f),
-                    new(.41f,.27f,.38f),Quaternion.Euler(0,Roll()*360,9),Weather(Stone));
-            for(int n=first;n<vertices.Count;n++) vertices[n]=origin+turn*vertices[n];
-        }
-
-        // Sample both rails from one curve so bends share endpoints and gauge.
-        void Track(Vector3 a,Vector3 b,Vector3 c,Vector3 d,ref float nextTie,bool siding=false)
-        {
-            Vector3 CentreAt(float t)
-            {
-                float u=1-t;
-                return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;
-            }
-            Vector3 RightAt(float t)
-            {
-                float u=1-t;
-                var tangent=u*u*(b-a)+2*u*t*(c-b)+t*t*(d-c);
-                return Vector3.Cross(Vector3.up,tangent.normalized);
-            }
-            var prev=a;
-            var right=RightAt(0);
-            for(int k=1;k<=12;k++)
-            {
-                float t=k/12f;
-                var point=CentreAt(t);
-                var edge=RightAt(t);
-                var delta=point-prev;
-                var along=delta.normalized;
-                var turn=Quaternion.LookRotation(along);
-                var mid=(prev+point)*.5f;
-                if(!siding || k>5)
-                    Board(mid,new(1.34f,.038f,delta.magnitude+.024f),Weather(Dye(0x51483e)),turn);
-                while(nextTie<delta.magnitude)
-                {
-                    var tie=prev+nextTie*along;
-                    Board(tie+Vector3.up*.04f,new(1.2f,.073f,.175f),Weather(Dye(0xa67246)),turn);
-                    for(int sign=-1;sign<=1;sign+=2)
-                    {
-                        var pin=tie+sign*.446f*right;
-                        Block(pin.x,.085f,pin.z,.065f,.04f,.065f,Iron);
-                        var chip=tie+sign*(.62f+.14f*Roll())*right;
-                        Board(chip,new(.13f,.073f,.105f),Weather(Slate),Quaternion.Euler(10,Roll()*180,7));
-                    }
-                    nextTie+=.46f;
-                }
-                nextTie-=delta.magnitude;
-                for(int sign=-1;sign<=1;sign+=2)
-                {
-                    var lift=Vector3.up*(siding ? .112f : .109f);
-                    Beam(prev+lift+sign*.37f*right-along*.014f,point+lift+sign*.37f*edge+along*.014f,.073f,Dye(0xa89b88));
-                }
-                prev=point;
-                right=edge;
-            }
-        }
-
-        void Haulage(CaveTrail floor)
-        {
-            var path=floor.RoutePoints;
-            Vector3 P(int i) => new(path[i].x,0,path[i].z);
-            Vector3 Direction(int i) => (P(Min(path.Length-1,i+1))-P(Max(0,i-1))).normalized;
-            float tie=.14f;
-            for(int i=0;i<path.Length-1;i++)
-            {
-                var a=P(i);
-                var b=P(i+1);
-                if(i==path.Length-2) b-=1.42f*Direction(i+1);
-                Track(a,a+Direction(i)*2,b-Direction(i+1)*2,b,ref tie);
-            }
-
-            // Branch backwards from the first length to the loaded wagon.
-            var axis=Direction(0);
-            var side=Vector3.right*Sign(floor.TrolleyX);
-            var cart=P(0)+Vector3.right*floor.TrolleyX;
-            // The switch shares the midpoint and tangent of the first cubic.
-            var start=(P(0)+P(1))*.5f+.75f*(axis-Direction(1));
-            axis=(P(1)-P(0)-axis-Direction(1)).normalized;
-            var stop=cart+side*.79f;
-            tie=1.48f;
-            Track(start,start-axis*2.35f,P(0)+side*1.2f,stop,ref tie,true);
-            Trolley(cart+Vector3.up*.13f,Quaternion.Euler(0,90,0));
-            foreach(int sign in new[]{-1,1})
-            {
-                var post=stop+Vector3.forward*(sign*.44f);
-                Block(post.x,.36f,post.z,.16f,.72f,.16f,Bark);
-                Beam(post+side*.38f,post+Vector3.up*.56f,.11f,Pine);
-            }
-            Block(stop.x,.63f,stop.z,.21f,.19f,1.34f,Pine);
-            var lever=start-axis*.6f+Vector3.Cross(Vector3.up,axis)*Sign(floor.TrolleyX)*.82f;
-            Block(lever.x,.08f,lever.z,.28f,.15f,.32f,Bark);
-            var handle=lever+Vector3.up*.49f+axis*.17f;
-            Beam(lever,handle,.056f,Iron);
-            Nodule(handle,new(.115f,.115f,.115f),Dye(0xb36234),true);
-        }
-
-        // Old square-cut pit props, with an iron collar and hanging lamp.
-        Vector3 Support(Vector3 centre,Vector3 across)
-        {
-            for(int side=-1;side<=1;side+=2)
-            {
-                Vector3 edge=centre+across*side;
-                Block(edge.x,1.08f,edge.z,.27f,2.18f,.27f,Weather(Bark));
-                Block(edge.x,.19f,edge.z,.32f,.21f,.32f,Iron);
-                Block(edge.x,1.93f,edge.z,.314f,.16f,.314f,Iron);
-                var pin=Vector3.Cross(across.normalized,Vector3.up)*.166f;
-                for(int face=-1;face<=1;face+=2)
-                    Block(edge.x+face*pin.x,1.93f,edge.z+face*pin.z,.065f,.064f,.065f,Burnished);
-                Beam(edge+Vector3.up*1.35f,edge-across.normalized*side*.78f+Vector3.up*2.17f,.155f,Pine);
-            }
-            Beam(centre-across+Vector3.up*2.2f,centre+across+Vector3.up*2.2f,.242f,Weather(Bark));
-            var lamp=centre+across*.54f+Vector3.up*1.78f;
-            PitLamp(lamp);
-            Block(lamp.x,2.074f,lamp.z,.037f,.11f,.037f,Iron);
-            return lamp;
-        }
-
-        internal Mesh MineTimbers(CaveTrail floor,Vector4[] lights)
-        {
-            Vector3 Pos((int x,int z) p) => new(p.x,0,p.z);
-            var path=floor.RoutePoints;
-            Vector3 entry=Pos(path[0]),end=Pos(path[^1]);
-            MinePortal(entry+Vector3.forward);
-            Haulage(floor);
-            lights[0]=entry+new Vector3(.57f,1.58f,.79f);
-            for(int i=1;i<path.Length;i++)
-            {
-                var a=Pos(path[i-1]);
-                var b=Pos(path[i]);
-                var axis=(b-a).normalized;
-                var side=Vector3.Cross(Vector3.up,axis);
-                lights[i]=Support(Vector3.Lerp(a,b,i==1 ? .72f : .5f),side*(i%2==0 ? 2.42f : -2.42f));
-            }
-            for(int i=0;i<2;i++)
+            for(int i=0;i<floor.Deposits.Length;i++)
             {
                 var seam=floor.Deposits[i];
-                var b=new Vector3(seam.x,0,seam.z);
-                var a=Pos(path[seam.z>0 ? 1 : 3]);
-                lights[path.Length+i]=Support((a+b)*.5f,Vector3.Cross(Vector3.up,(b-a).normalized)*1.78f);
+                var joint=floor.RoutePoints[i==0 ? 1 : i==1 ? 3 : 2];
+                lights[5+i]=new(seam.x,1.2f,seam.z);
+                if(seam.gem<0) continue;
+                Vector3 start=new(joint.x,0,joint.z);
+                Vector3 end=new(seam.x,0,seam.z);
+                var direction=(end-start).normalized;
+                for(float step=1;step<Vector3.Distance(start,end)-1;step+=1.35f)
+                {
+                    var p=start+direction*step;
+                    Board(p,new(.38f,.016f,.38f),Slate,Quaternion.Euler(0,45,0));
+                    Board(p+Vector3.up*.012f,new(.2f,.016f,.2f),seam.x<0 ? Dye(0x49dfdd) : Gold,Quaternion.Euler(0,45,0));
+                }
             }
-            // The broken base remains even when its collectible facets are gone.
-            foreach(var d in floor.Deposits)
-                for(int i=0;i<5;i++)
-                    Nodule(new Vector3(d.x,.06f,d.z)+Radial(.33f,0,i*PI*.4f),
-                        new(.32f,.11f+Roll()*.12f,.29f),Slate,true);
-            var lampPost=end+new Vector3(-1.75f,0,.65f);
-            Block(lampPost.x,.58f,lampPost.z,.15f,1.14f,.15f,Bark);
-            lights[^1]=lampPost+Vector3.up*1.31f;
-            PitLamp(lights[^1]);
-            return Join("Haulage rails and pit props");
+            if(floor.Deposits.Length<3) lights[^1]=new(0,-100,0);
+            return Join("Gallery arch and waystones");
         }
     }
 }
