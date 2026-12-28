@@ -66,3 +66,7 @@ The ordinary valley SHALL use one tile horizontally and half a tile vertically p
 #### Scenario: Return to the valley
 - **WHEN** either starting role visits the natural terraces or a player reloads edited land
 - **THEN** ground, picking and buildings share the same height scale and the pass, excavation and river crossing remain usable
+
+#### Scenario: Inspect lowered land on the map
+- **WHEN** a player cuts below the meadow and opens the surveyed map
+- **THEN** the map shades the depression below the meadow and does not wrap negative levels to mountain height

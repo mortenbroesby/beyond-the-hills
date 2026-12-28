@@ -36,3 +36,4 @@ The first river height assertion failed on the flat player. The integrated Mac p
 - [ ] Verify a two-level ledge, a walkable half step and detours with safety and recovery.
 - [ ] Integrate natural benches, picking, shelf geometry and height previews.
 - [ ] Review the same player views as Valley 449, the pass and cabin, controls and packaged checks.
+- [ ] Check that the map preserves signed elevation after a cut below the meadow.
