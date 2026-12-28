@@ -40,6 +40,14 @@ That is the order of attention. **See the work first, recognise the people next,
 
 [Reference order](#reference-order) · [The valley](#the-valley) · [People](#people) · [Projection](#projection) · [First interaction](#first-interaction) · [Current assessment](#current-assessment) · [Proposed sequence](#proposed-sequence)
 
+## Model fidelity
+
+Use playable Runa and the villagers as the detail benchmark for every new model. Avoid low-poly additions. Build the forms that give a material its character, from chipped stone edges to the fastenings on a timber joint. Give broad surfaces variation at several scales. Check the silhouette, surface detail, scale and points of contact beside the cast in the actual player, at normal play distance and close up. Compare the same framing on phone and desktop and rotate through the four bearings and intermediate angles.
+
+Follow the owner’s concept art for the subject. For the mine, use [Stone and rail](art/references/mine/stone-and-rail.png) for the front, side and top shapes and [the isometric study](art/references/mine/isometric.png) for placement. Look for inclined beds of rock, broken edges, a readable fracture in loose stone, dark iron straps, lamps and a cart that sits on its rails.
+
+When the visual fit is uncertain, show the owner the reference alongside player captures and wait for a decision. Measure performance before simplifying. Preserve detail through shared meshes and materials where possible. If optimisation changes the look, repeat the comparison before acceptance.
+
 ## Reference order
 
 **Gem mine · owner trial.** Set warm lamp light against cold quarried walls. Timber supports, cart tracks and rough cut ledges lead into the dark. Distinguish the ladder leading up from the framed hole going down. Give covered shafts a breakable rock. Match the coloured seams to Runa’s illustrated collection. Keep depth and progress between Leave and Pause. Reserve the lower corners for steering and the nearby action.

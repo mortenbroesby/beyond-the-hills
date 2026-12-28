@@ -53,14 +53,24 @@ Shader "Valley/Cave" {
         c*=.77+.22*grain+.16*grit-.18*gravel;
         c+=.06*gravel*smoothstep(.4,.8,grit);
         c+=float3(.02,.05,.06)*smoothstep(.59,.72,valleyNoise(uv*.74)+grit*.1);
+    } else if(i.dye.a>.4 && i.dye.a<.5) {
+        // Mineral threads follow inclined bedding through adjacent facets.
+        float bed=p.y-.32*p.x+.17*p.z+.19*grain+.032*grit;
+        float crack=abs(frac(bed*1.72)-.5);
+        float thread=1-smoothstep(.008,.045,crack);
+        float rust=smoothstep(.56,.78,grain+.10*grit);
+        c*=.81+.30*grit+.18*grain-.19*(1-smoothstep(.02,.095,crack));
+        c+=float3(.15,.089,.036)*rust*(thread+.25*grit);
+        c+=float3(.115,.12,.14)*thread*smoothstep(.35,.68,grit);
+        c*=.71+.29*smoothstep(0,.35,p.y);
     } else {
         float seam=sin(24*p.y+5*grain+p.x*2+p.z);
         c*=.90+.13*grit+.08*grain-.12*smoothstep(.75,1,seam);
     }
     float2 entrance=p.xz-_Entry.xy,deep=p.xz-_Deep.xy;
-    c+=float3(.24,.32,.38)*_Entry.z*exp(-dot(entrance,entrance)*.105);
+    c+=float3(.18,.22,.27)*_Entry.z*exp(-dot(entrance,entrance)*.105);
     c+=float3(.04,.19,.30)*_Deep.z*exp(-dot(deep,deep)*.055);
-    c+=float3(1,.53,.18)*i.glow*(1+.025*sin(_Clock*4));
+    c+=float3(1,.52,.16)*i.glow*(1+.025*sin(_Clock*4));
     float2 hero=p.xz-_Resident.xz;
     float d=dot(hero,hero);
     c+=float3(.2,.152,.093)*exp(-d*.21);

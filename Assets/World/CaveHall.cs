@@ -55,40 +55,9 @@ namespace Hills
 
         internal Mesh ShaftCover()
         {
-            Nodule(new(0,.33f,0),new(.88f,.76f,.89f),Weather(Stone),true);
+            Stratum(Cut.Split,Vector3.zero,new(1.78f,1.28f,1.73f),Quaternion.identity,Weather(Stone));
             for(int i=0;i<9;i++) Nodule(Radial(.72f,.13f,i*PI/4.5f),new(.29f,.22f,.28f),Slate,true);
             return Join("Fallen slab");
-        }
-
-        // Flat shading preserves the large fracture planes at phone scale.
-        void ScanStone(sbyte[] shape,Vector3 centre,Vector3 size,Quaternion rotation,Color tint)
-        {
-            for(int i=0;i<shape.Length;i+=9)
-            {
-                Color face=Weather(tint);
-                face.a=1;
-                for(int j=i;j<i+9;j+=3)
-                {
-                    Vector3 local=new(shape[j]*size.x,shape[j+1]*size.y,shape[j+2]*size.z);
-                    triangles.Add(vertices.Count);
-                    vertices.Add(centre+rotation*(local*.01f));
-                    colours.Add(face);
-                }
-            }
-        }
-
-        void Ledge(Vector3 p,float h,Color wall,Vector3 inward)
-        {
-            var turn=Quaternion.LookRotation(inward);
-            // The closed boulder backs the open cliff scan at corners and bends.
-            ScanStone(MineStone.Boulder,p+Vector3.up*(h*.31f),new(2.28f,h*1.35f,1.66f),
-                turn*Quaternion.Euler(-9,Roll()*34-17,Roll()*26-13),wall);
-            if(Roll()<.58f)
-                ScanStone(MineStone.Outcrop,p+inward*.28f+Vector3.up*(h*.32f),
-                    new(2.35f,h*1.21f,.95f),turn*Quaternion.Euler(-14,0,15),Color.Lerp(wall,Slate,.24f));
-            var foot=p+inward*.66f;
-            ScanStone(MineStone.Boulder,foot+Vector3.up*.12f,new(.62f,.35f+Roll()*.54f,.58f),
-                Quaternion.Euler(6,Roll()*360,12),wall);
         }
 
         // Join only short stretches. Even in heavily fractured rock each
@@ -135,10 +104,7 @@ namespace Hills
                     floor.Floor(x,z+1) ? Vector3.forward : Vector3.back;
                 // Keep the cart and buffer visible behind the lip of the loading bay.
                 float distance=Vector3.Distance(p,new Vector3(floor.TrolleyX,0,floor.UpZ));
-                if(distance<2.8f)
-                    ScanStone(MineStone.Boulder,p+Vector3.up*.04f,new(2.1f,.42f,1.42f),
-                        Quaternion.LookRotation(inward),wall);
-                else Ledge(p,h,wall,inward);
+                Ledge(p,h,wall,inward,distance<2.8f);
                 if(depth==GemMine.Levels-1 && Abs(z-floor.DownZ)<6 && Abs(x-floor.DownX)<7)
                 {
                     var ice=ValleyWorld.GemColor((x-z+60)%GemMine.GemNames.Length);
@@ -151,6 +117,10 @@ namespace Hills
 
         void PitLamp(Vector3 p)
         {
+            // Tapered hood and shackle.
+            Plate(.183f,.20f);
+            Plate(.218f,.155f);
+            Block(p.x,p.y+.265f,p.z,.07f,.085f,.07f,Iron);
             // Glass has a dedicated emissive channel, held inside an iron cage.
             void Plate(float dy,float size) => Block(p.x,p.y+dy,p.z,size,.044f,size,Iron);
             Plate(-.135f,.23f);
@@ -175,6 +145,11 @@ namespace Hills
                 {
                     Block(p.x+side*.59f,.065f,p.z,.19f,.17f,1.4f,Bark);
                     Block(p.x,.065f,p.z+side*.59f,1,.17f,.19f,Heart);
+                    for(int end=-1;end<=1;end+=2)
+                    {
+                        Block(p.x+.59f*side,.157f,p.z+.59f*end,.215f,.032f,.214f,Iron);
+                        Block(p.x+.59f*side,.193f,p.z+.59f*end,.072f,.056f,.072f,Burnished);
+                    }
                 }
             }
             for(float y=low+.13f;y<top-.05f;y+=.275f) Block(p.x,y,z,.74f,.067f,.085f,Heart);
@@ -194,6 +169,7 @@ namespace Hills
         void Trolley(Vector3 origin,Quaternion turn)
         {
             int first=vertices.Count;
+            Block(0,.255f,0,.91f,.119f,1.14f,Tar);
             for(int i=0;i<3;i++)
             {
                 float h=.33f+i*.155f;
@@ -209,13 +185,17 @@ namespace Hills
                 for(int end=-1;end<=1;end+=2)
                 {
                     Block(side*.475f,.495f,end*.43f,.04f,.46f,.088f,Tar);
-                    Log(new(side*.36f,.18f,end*.38f),new(side*.46f,.18f,end*.38f),.17f,Iron,Slate);
-                    Block(side*.47f,.18f,end*.38f,.04f,.10f,.10f,Iron);
+                    for(int row=0;row<3;row++)
+                        Block(side*.501f,.327f+row*.157f,end*.43f,.028f,.044f,.044f,Burnished);
+                    Log(new(side*.32f,.18f,end*.38f),new(side*.46f,.18f,end*.38f),.17f,Iron,Slate);
+                    Log(new(side*.455f,.18f,end*.38f),new(side*.49f,.18f,end*.38f),.126f,Tar,Iron);
+                    Block(side*.51f,.18f,end*.38f,.045f,.084f,.084f,Burnished);
                 }
             }
             Block(0,.49f,0,.8f,.18f,1,Slate);
             for(int i=0;i<7;i++)
-                Nodule(new(Roll()*.52f-.26f,.63f,Roll()*.75f-.37f),new(.19f,.18f,.21f),Weather(Slate),true);
+                Stratum(i%2==0 ? Cut.Wedge : Cut.Drum,new(Roll()*.48f-.24f,.59f,Roll()*.68f-.34f),
+                    new(.41f,.27f,.38f),Quaternion.Euler(0,Roll()*360,9),Weather(Stone));
             for(int n=first;n<vertices.Count;n++) vertices[n]=origin+turn*vertices[n];
         }
 
@@ -317,12 +297,16 @@ namespace Hills
                 Vector3 edge=centre+across*side;
                 Block(edge.x,1.08f,edge.z,.27f,2.18f,.27f,Weather(Bark));
                 Block(edge.x,.19f,edge.z,.32f,.21f,.32f,Iron);
+                Block(edge.x,1.93f,edge.z,.314f,.16f,.314f,Iron);
+                var pin=Vector3.Cross(across.normalized,Vector3.up)*.166f;
+                for(int face=-1;face<=1;face+=2)
+                    Block(edge.x+face*pin.x,1.93f,edge.z+face*pin.z,.065f,.064f,.065f,Burnished);
                 Beam(edge+Vector3.up*1.35f,edge-across.normalized*side*.78f+Vector3.up*2.17f,.155f,Pine);
             }
             Beam(centre-across+Vector3.up*2.2f,centre+across+Vector3.up*2.2f,.242f,Weather(Bark));
             var lamp=centre+across*.54f+Vector3.up*1.78f;
             PitLamp(lamp);
-            Block(lamp.x,2,lamp.z,.031f,.19f,.031f,Iron);
+            Block(lamp.x,2.074f,lamp.z,.037f,.11f,.037f,Iron);
             return lamp;
         }
 

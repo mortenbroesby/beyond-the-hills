@@ -257,6 +257,14 @@ namespace Hills
             Advance(.05f);
         }
 
+        void ClearShaft()
+        {
+            if(!town.Cave.Covered) return;
+            GuestAction("Break rock");
+            Advance(4);
+            if(town.Cave.Covered) throw new Exception("Cover remained");
+        }
+
         ProofAction CheckGemMine(int step)
         {
             if(step==1)
@@ -284,21 +292,24 @@ namespace Hills
                         GuestAction("Mine "+GemMine.GemNames[level].ToLowerInvariant());
                         Advance(.5f);
                         if(c.ExtractionTicks==0) throw new Exception("No pick stroke");
+                        world.InteriorCamera(true).orthographicSize=2.35f;
                         Shot("Pick"+level);
                         break;
                     case 2:
                         Advance(4);
                         if(c.FoundCount!=level+1 || c.Gems[level]!=1) throw new Exception("Gem record");
                         MinePosition(c.Floor.DownX,c.Floor.DownZ+1);
-                        if(c.Covered)
+                        if(level==3 && c.Covered)
                         {
-                            GuestAction("Break rock");
-                            Advance(4);
-                            if(c.Covered) throw new Exception("Cover remained");
+                            world.InteriorCamera(true).orthographicSize=2.65f;
+                            Shot("LooseRock");
+                            break;
                         }
+                        ClearShaft();
                         Shot(c.Floor.HasDown ? "Ladder"+level : "CrystalChamber");
                         break;
                     case 3:
+                        ClearShaft();
                         if(c.Floor.HasDown)
                         {
                             GuestAction("Climb down");
@@ -316,6 +327,7 @@ namespace Hills
                                 world.ShowCave(town.Workers[town.Adventurer]);
                             }
                             MinePosition(c.Floor.TrolleyX*.54f,c.Floor.UpZ-1.6f);
+                            if(c.Level==2) world.InteriorCamera(true).orthographicSize=2.85f;
                             Shot("Arrival"+c.Level);
                         }
                         else
