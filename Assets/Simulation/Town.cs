@@ -394,7 +394,7 @@ namespace Hills
             foreach(var m in Machines)
                 if(!blockedAccess) blockedAccess=!Accessible(Cell(m.X,m.GateZ));
             if(OpenMeadow && !blockedAccess)
-                blockedAccess=!Accessible(Cell(InnX,InnZ+1)) ||
+                blockedAccess=!Accessible(Cell(BakerX,BakerZ+1)) || !Accessible(Cell(InnX,InnZ+1)) ||
                     !Accessible(Cell(MillX,MillZ+1)) ||
                     !PartRecovered && !Accessible(Cell(PartX,PartZ));
             return !blockedAccess;

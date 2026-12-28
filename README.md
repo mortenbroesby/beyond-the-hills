@@ -6,6 +6,12 @@
 
 Spend a day fishing as Runa or plan a Nordic village. Zoom out as you walk to see how the village uses your deliveries.
 
+### Walk the hill pass
+
+Both ordinary starts share the mountain valley. Open **Map → Hill pass → Walk to baker** to take Runa up the winding track. You can also follow the falls and chimney smoke on foot. At the oven choose **Talk**. Once a day, exchange a log for one loaf or a stone for two. The baker shares supper with Runa. The village store stays untouched.
+
+Starting as Runa, make a choice before settling down. A meadow tent costs one log and can move. Four more logs turn it into a permanent cabin. For a permanent home above the falls, keep three logs in the pack and choose **Map → Hill pass → Walk to cabin site → Cabin site**. Use **Actions → Gather → Cut fir** for timber. Pack any temporary camp first. Excavation takes three times as long as pitching the tent and yields two stone. Cancel before completion to keep your logs. You can found a village separately afterwards.
+
 From the main menu or during play, choose **Settings → About & roadmap** to open [the player guide](Assets/Resources/Roadmap.txt). Scroll from the overview into the chapters, or open Contents to jump straight to a topic. [See the phone layout](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/PortraitRoadmap.png).
 
 The game reads that file directly. Use `#` for a status, `##` for a chapter and `###` for a subheading. Each other nonempty line is a paragraph. When a feature lands, describe the playable version and move it out of the future chapters. Check both orientations. Changes ship with the next build.

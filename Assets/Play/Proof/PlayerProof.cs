@@ -2311,6 +2311,7 @@ namespace Hills
                 "electric-works" => (0,11),
                 "utility-yards" => (0,16),
                 "wind-power" => (0,17),
+                "hill-pass" => (0,25),
                 "meadow-map" => (0,12),
                 "interface-motion" => (0,114),
                 "satin-menu" => (0,8),
@@ -2564,6 +2565,7 @@ namespace Hills
                 frame++;
                 var action=scenario switch
                 {
+                    "hill-pass" => CheckPass(frame),
                     "meadow-map" => CheckMeadowMap(frame),
                     "interface-motion" => CheckInterfaceMotion(frame),
                     "satin-menu" => CheckSatinMenu(frame),
@@ -2802,7 +2804,7 @@ namespace Hills
                 {
                     int x=pos.Item1+i-n/2,z=pos.Item2+j-n/2,k=j*(n+1)+i;
                     if(!vertices[k].Equals(Ground(x,z)) || !habitats[k].Equals((Color32)Habitat(x,z)) ||
-                       !coast[k].Equals(new Vector2(town.SeaDistance(x,z),0)))
+                       !coast[k].Equals(new Vector2(town.SeaDistance(x,z),town.OpenMeadow ? town.PassTrail(x,z) : 3)))
                         throw new Exception($"Stale landscape sample {x},{z} after move to {pos}");
                 }
             }

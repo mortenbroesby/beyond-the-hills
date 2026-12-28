@@ -78,7 +78,7 @@ namespace Hills
                 if(OpenMeadow)
                 {
                     var step=StepArea(CellX(i),CellZ(i));
-                    if(Body(InnX,InnZ).Overlaps(step) || Body(MillX,MillZ).Overlaps(step) || PartApproach(step))
+                    if(Bakery(false).Overlaps(step) || OnCliff(step) || Body(InnX,InnZ).Overlaps(step) || Body(MillX,MillZ).Overlaps(step) || PartApproach(step))
                         return false;
                 }
                 for(int bit=0;bit<4;bit++)

@@ -155,9 +155,9 @@ namespace Hills
             return Join("Hens and kitchen garden");
         }
 
-        internal Mesh PersonalCabin() => CottageShell(true,4,"Runa’s cabin",personal:true);
+        internal Mesh PersonalCabin(bool hillside) => CottageShell(true,4,"Runa’s cabin",personal:true,hillside:hillside);
 
-        Mesh CottageShell(bool turf,int stage,string label,bool miller=false,bool personal=false)
+        Mesh CottageShell(bool turf,int stage,string label,bool miller=false,bool personal=false,bool hillside=false)
         {
             float w=turf ? .79f : 1.26f, d=turf ? .74f : 1.38f;
             float eave=turf ? 1.27f : 1.55f, rise=turf ? .36f : 1.18f;
@@ -191,10 +191,10 @@ namespace Hills
                             Block(x,.22f+h/2,Centre+side*d,.098f,h,.064f,Weather(siding));
                             Block(side*w,.74f,Centre+i*.096f,.069f,1.04f,.093f,Weather(siding));
                         }
-                        Window(new Vector3(side*(w+.048f),.77f,Centre),-90*side,.71f);
+                        if(!hillside) Window(new Vector3(side*(w+.048f),.77f,Centre),-90*side,.71f);
                     }
                     Window(new Vector3(-.34f,.81f,Centre-d-.052f),0,.76f);
-                    Window(new Vector3(0,.82f,Centre+d+.052f),180,.75f);
+                    if(!hillside) Window(new Vector3(0,.82f,Centre+d+.052f),180,.75f);
                 }
                 else Cladding(w,d,eave,rise,Red,false,sideBays:2);
             }
