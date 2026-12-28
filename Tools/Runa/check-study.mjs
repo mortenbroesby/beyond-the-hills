@@ -62,6 +62,7 @@ for (const file of ['Runa-rig.glb', 'Runa-low-rig.glb']) {
     let raised = false;
     let flights = 0;
     const sway = [], roll = [], lean = [];
+    const hands = [[], []];
     const boots = node('Boots');
     for (let frame = 0; frame < 32; frame++) {
       mixer.setTime(clip.duration * frame / 32);
@@ -88,6 +89,12 @@ for (const file of ['Runa-rig.glb', 'Runa-low-rig.glb']) {
         }
       }
       if (name === 'Wave') continue;
+      if (name === 'Run') {
+        for (const [i, side] of ['L', 'R'].entries()) {
+          const direction = position('Middle' + side).sub(position('Wrist' + side));
+          hands[i].push(Math.atan2(direction.z, -direction.y));
+        }
+      }
       sway.push(position('Pelvis').x);
       roll.push(node('AnkleL').getWorldQuaternion(new Quaternion()).x);
       lean.push(position('Throat').z - position('Spine').z);
@@ -114,6 +121,12 @@ for (const file of ['Runa-rig.glb', 'Runa-low-rig.glb']) {
     }
     if (name === 'Run') {
       assert.equal(support.size, 2);
+      // Compare profile swing against the other hand half a stride later.
+      const [left, right] = hands;
+      assert(Math.max(...left) - Math.min(...left) > .8);
+      for (let i = 0; i < left.length; i++) {
+        assert(Math.abs(left[i] - right[(i + left.length / 2) % left.length]) < .1);
+      }
       assert(flights >= 2 && flights < 24);
       assert(Math.min(...lean) > .05);
     }

@@ -17,8 +17,10 @@
 - Sampled poses do not prove clearance at every frame. Owner review of the hand shape and wardrobe in motion is pending. No runtime or physical device test.
 - Rechecked the retargeted gaits on both meshes with 32 samples per cycle. Walk shifts across the centre line with heel and toe roll. Run alternates stance and flight with the throat more than 5 cm ahead of the waist. Inspected full-speed browser playback and sampled front and profile frames.
 
-### Running symmetry
+## 2. Running symmetry, clothing and expression
 
-- [ ] 2.1 Compare the profile arcs and wrist rotations across a full run and inspect both sides.
-- [ ] 2.2 Check the trim from behind and in profile across the walk cycle.
-- [ ] 2.3 Inspect the quieter expression in frontal and oblique views on both meshes.
+- [x] 2.1 Compare the profile arcs and wrist rotations across a full run and inspect both sides.
+- [x] 2.2 Check the trim from behind and in profile across the walk cycle.
+- [x] 2.3 Inspect the quieter expression in frontal and oblique views on both meshes.
+
+Across 64 samples, the running hand arcs in profile changed from roughly 103° and 40° to 71° and 70°. Inspected the sleeve and embroidered trim in side and rear views at opposing walk poses on both meshes. Checked the closed lips from the front and at an angle. Retained the original portrait.
