@@ -5,3 +5,4 @@
 - [ ] 1.3 Check embedded maps, skin weights, poses, stride, contacts, accessory motion and loop closure. Inspect animated front, profile and back views and record limitations.
 - [ ] 1.4 Owner reviews the study in motion before deciding whether to commission game integration.
 - [ ] 1.5 Retarget and check Idle, Walk, Run and Wave from the existing CC0 source. Document the adjustments.
+- [ ] 1.6 Inspect baked contact shading and light clothing wear on both meshes.

@@ -26,3 +26,9 @@ The character study SHALL preserve the matched front and profile T-pose drawing,
 - **WHEN** the artist plays Run and Wave on the same skeleton
 - **THEN** Run repeats with a quicker cadence than Walk and Wave raises a hand for a greeting
 - **AND** the source for all four adapted motions is documented
+
+#### Scenario: Worn travelling clothes
+
+- **WHEN** the artist turns the traveller and switches between the two meshes
+- **THEN** the cloth has soft local contact shadows and gently worn edges in the same places
+- **AND** the mantle border and skirt embroidery follow the fabric in motion

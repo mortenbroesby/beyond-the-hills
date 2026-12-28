@@ -13,3 +13,7 @@ Inspect the side view and moving shoulders because the braid and red mantle over
 ## Motion source amendment
 
 The owner requested reuse of existing animation. Retarget Idle, Walk, Run and Wave from the CC0 Quaternius character already in Tools/Runa. Keep the study skeleton fitted to its own proportions. Transfer motion in the source joint frames and tune the stride, hand clearance and secondary motion for this outfit. Record the source and verify the exported clips. Wave is a one-shot gesture.
+
+## Clothing amendment
+
+Use restrained baked contact shading at layered garments and subtle wear at exposed seams, cuffs, hems and leather. Keep lighting direction independent of the baked color. Retain the gold diamonds and seams in the fabric maps. Both densities should read as the same outfit.
