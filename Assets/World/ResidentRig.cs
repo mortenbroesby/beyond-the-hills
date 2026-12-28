@@ -98,6 +98,10 @@ namespace Hills
             var torso=Matrix4x4.Translate(pivot+shift)*Matrix4x4.Rotate(
                 Quaternion.Euler((cradle ? 2 : loaded ? 7 : 0)+run*10+strike*16+46*tend+brace*10,
                     loaded ? wave*3 : wave*8+brace*(18-24*strike),brace*4-wave*(cradle ? 3 : 0)))*Matrix4x4.Translate(-pivot);
+#if VALLEY_PROOF
+            bool rehearse=Rehearse && building && fitted!=null;
+            if(rehearse) torso=WorkTorso(hold==Hold.Saw,lift);
+#endif
             var handle=shift+new Vector3(0,.64f-.17f*tend,.245f+.144f*tend);
             LoadRotation=cradle ? Quaternion.Euler(2*settle,5*wave,2*wave+(hold==Hold.Trout ? -6 : -4)) : Quaternion.identity;
             if(trout)
@@ -107,6 +111,18 @@ namespace Hills
                 LoadRotation=torso.rotation*Quaternion.Euler(-16,-4,-6);
             }
             else if(cradle) handle+=new Vector3(-wave*.014f,.04f+.012f*settle,.012f);
+#if VALLEY_PROOF
+            if(fitted!=null)
+            {
+                bool plank=hold==Hold.Timber && cargo==Good.Plank;
+                fitted.Supporting=CorrectHands && plank;
+                fitted.Bracing=rehearse;
+                fitted.Board=LoadRotation;
+                if(plank && Rehearse) handle.z-=.026f;
+                fitted.Watch=building ? new Vector3(.138f,.438f,.442f) : handle;
+                fitted.Attention=!LookAtTask ? 0 : building ? lift : plank ? .52f : 0;
+            }
+#endif
             Grip=handle*stature;
             Belt=torso.MultiplyPoint3x4(new Vector3(.078f*waist,.569f,0))*stature;
             for(int side=0;side<2;side++)
@@ -169,6 +185,10 @@ namespace Hills
                     hand=Vector3.Lerp(hand,arc,lift);
                     ToolGrip=hand*stature;
                 }
+#if VALLEY_PROOF
+                if(rehearse && side==0)
+                    hand=Vector3.Lerp(hand,new Vector3(-.12f,.437f,.357f),lift);
+#endif
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
                 if(cradle || building || flint || (spear && side==1) || hold is Hold.Cart or Hold.Feed)
                 {

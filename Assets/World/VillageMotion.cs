@@ -8,7 +8,7 @@ namespace Hills
     {
         // Tools/Runa/cast.mjs writes one shared set of local rotations in Runa's
         // bone order. A resident supplies the limb lengths, mesh and bind pose.
-        sealed class Fitted
+        sealed partial class Fitted
         {
             static Vector3 Point(BinaryReader input) =>
                 new Vector3(input.ReadInt16(),input.ReadInt16(),input.ReadInt16())*.0001f;
@@ -76,6 +76,9 @@ namespace Hills
                 // Work targets are in the same boot-centred frame as tools and
                 // loads. Keep the walking feet, but bend the knees under the hips.
                 for(int i=0;i<10;i++) World[i]=torso*Matrix4x4.Translate(bind[i]);
+#if VALLEY_PROOF
+                Aim();
+#endif
                 for(int side=0;side<2;side++)
                 {
                     int arm=28-18*side,leg=arm+14;
@@ -103,6 +106,16 @@ namespace Hills
                         : carry ? Quaternion.FromToRotation(outward,Vector3.forward)*Quaternion.AngleAxis(180,outward) : lower;
                     var palm=(bind[arm+5]-bind[wrist])*(carry ? .87f : .72f);
                     if(tool) palm=new Vector3(.055f,-.027f,0);
+#if VALLEY_PROOF
+                    if(Supporting)
+                    {
+                        // Rotate around the palm, aligning both hands to the tilted board.
+                        hand=Board*Quaternion.Euler(9,0,0)*hand;
+                        grip+=Board*Vector3.down*.011f;
+                    }
+                    if(Bracing && side==0)
+                        hand=Quaternion.FromToRotation(outward,Vector3.forward);
+#endif
                     var at=grip-hand*palm;
                     var delta=Matrix4x4.TRS(at,hand,Vector3.one)*World[wrist].inverse;
                     for(int i=wrist;i<=arm+12;i++) World[i]=delta*World[i];

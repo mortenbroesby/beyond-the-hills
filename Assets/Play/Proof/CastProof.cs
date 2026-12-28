@@ -45,6 +45,9 @@ namespace Hills
                     var displaced=Matrix4x4.Translate(Vector3.down*.1f)*relative;
                     if(Mathf.Abs(Gap(wrist,false,displaced)-palm-.1f)>.0001f)
                         throw new System.Exception("Missed displaced palm");
+                    if(Environment.GetEnvironmentVariable("VALLEY_VERIFY_SUPPORT")=="1" &&
+                        (Mathf.Min(palm,tips)<-.005f || Mathf.Min(palm,tips)>.005f))
+                        throw new Exception($"Unsupported or embedded hand {wrist} at {frame}: {palm:F5} {tips:F5}");
                     return $"{palm:F5} {tips:F5}";
                 }
                 Debug.Log($"PLANK {frame} {worker.Name} {worker.Task} {Hand(30)} {Hand(12)}");

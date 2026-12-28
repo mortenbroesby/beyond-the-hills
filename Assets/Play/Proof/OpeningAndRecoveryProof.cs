@@ -2793,6 +2793,9 @@ namespace Hills
         {
             if(step==1)
             {
+                ResidentRig.Rehearse=Environment.GetEnvironmentVariable("VALLEY_WORK_BODY")=="1";
+                ResidentRig.CorrectHands=Environment.GetEnvironmentVariable("VALLEY_WORK_HANDS")=="1";
+                ResidentRig.LookAtTask=Environment.GetEnvironmentVariable("VALLEY_WORK_GAZE")=="1";
                 StartValley(null,Town.NewVillage(9,Difficulty.Normal,appointMayor:true));
                 if(!town.Place(Kind.Woodcutter,-5,0)) throw new Exception("Work site");
             }
