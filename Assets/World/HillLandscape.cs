@@ -41,12 +41,38 @@ namespace Hills
             int k=stand>.43f && h<9 ? 3 : dice.Next(3);
             if(!ridgePlants[k]) ridgePlants[k]=Keep(new BuildingModel().FellPatch(k));
             var patch=Draw(k==3 ? "Heather" : "Lichen and schist",ridgePlants[k],solidSurface).transform;
+            CragSurface(patch.GetComponent<MeshRenderer>());
             patch.position=Ground(x+Roll()*.54f-.27f,z+Roll()*.54f-.27f);
             patch.localRotation=Quaternion.Euler(0,Roll()*360,0);
             patch.localScale=Vector3.one*(.51f+.64f*Roll());
             groves.Add((patch,area,false));
         }
 
+        // The meadow does not write depth. Clip only the buried portion of
+        // fixed ledges against the actual triangulated ground. Leave the
+        // moving, reusable heath patches in their own local coordinates.
+        Mesh FitLedge(Mesh mesh,Transform root)
+        {
+            var points=mesh.vertices;
+            var ground=new Vector2[points.Length];
+            for(int i=0;i<points.Length;i++)
+            {
+                var p=points[i]+root.position;
+                ground[i]=new Vector2(p.y-Height(p.x,-p.z,true),1);
+            }
+            mesh.uv3=ground;
+            return Keep(mesh);
+        }
+
+        void CragSurface(MeshRenderer surface)
+        {
+            props.Clear();
+            props.SetFloat("_Hall",1);
+            props.SetFloat("_Crag",1);
+            surface.SetPropertyBlock(props);
+        }
+
+        Texture2D ridgeGrass,ridgeClover;
         Transform cascade,terrace,breadSign;
 
         void Trailhead()
@@ -65,6 +91,14 @@ namespace Hills
         void UpdateHillLandscape(bool reduced)
         {
             if(!town.OpenMeadow) return;
+            // The browser streams the larger meadow sheets after startup.
+            if(ridgeGrass!=sheets["Grass"] || ridgeClover!=sheets["Clover"])
+            {
+                ridgeGrass=sheets["Grass"];
+                ridgeClover=sheets["Clover"];
+                solidSurface.SetTexture("_RidgeGrass",ridgeGrass);
+                solidSurface.SetTexture("_RidgeClover",ridgeClover);
+            }
             Trailhead();
             if(!terrace && town.Known(Town.HillX,Town.HillZ+2))
             {
@@ -75,11 +109,9 @@ namespace Hills
             if(!cascade)
             {
                 cascade=Root("Spring above the pass",-8,-14);
-                var rock=Draw("Granite and falling water",Keep(new BuildingModel().PassFalls()),solidSurface,cascade);
-                props.Clear();
-                props.SetFloat("_Hall",1);
-                rock.SetPropertyBlock(props);
-                Draw("High pasture",Keep(new BuildingModel().BakerRidge()),solidSurface,cascade).SetPropertyBlock(props);
+                var rock=Draw("Granite and falling water",FitLedge(new BuildingModel().PassFalls(),cascade),solidSurface,cascade);
+                CragSurface(rock);
+                CragSurface(Draw("High pasture",FitLedge(new BuildingModel().BakerRidge(),cascade),solidSurface,cascade));
                 // Place windblown spruce on the actual ledges.
                 void SpruceAt(float x,float y,float z,float scale)
                 {
@@ -90,17 +122,18 @@ namespace Hills
                     props.SetFloat("_Canopy",1);
                     spruce.SetPropertyBlock(props);
                 }
-                SpruceAt(-10.52f,1.98f,7.44f,.67f);
-                SpruceAt(-8.57f,2.38f,7.45f,.85f);
-                SpruceAt(-7.12f,2.65f,6.42f,.66f);
-                SpruceAt(-5.96f,3.65f,5.7f,.72f);
-                SpruceAt(-3.17f,1.18f,2.38f,.51f);
-                SpruceAt(-4.22f,3.54f,4.35f,.86f);
-                SpruceAt(-3.64f,3.54f,4.15f,.63f);
-                SpruceAt(-1.9f,4.56f,4.74f,.79f);
-                SpruceAt(1.7f,3.83f,4.8f,.72f);
-                SpruceAt(4.44f,2.4f,2.16f,.92f);
-                SpruceAt(5.02f,2.4f,2.53f,.51f);
+                SpruceAt(-10.49f,1.31f,7.44f,.69f);
+                SpruceAt(-9.57f,1.71f,7.45f,.85f);
+                SpruceAt(-7.12f,1.87f,7.28f,.61f);
+                SpruceAt(-6.07f,1.31f,4.88f,.88f);
+                SpruceAt(-5.48f,1.32f,4.69f,.64f);
+                SpruceAt(-4.43f,.23f,2.13f,.61f);
+                SpruceAt(-3.69f,1.57f,4.18f,.89f);
+                SpruceAt(-2.19f,1.95f,4.02f,.77f);
+                SpruceAt(1.48f,1.62f,4.19f,.86f);
+                SpruceAt(2.07f,1.57f,4.28f,.63f);
+                SpruceAt(3.83f,.83f,1.73f,.78f);
+                SpruceAt(4.29f,.74f,1.47f,.51f);
                 var mesh=Keep(new BuildingModel().WaterFoam());
                 for(int i=0;i<glints.Length;i++)
                     glints[i]=Draw("White water",mesh,solidSurface,cascade).transform;
@@ -109,7 +142,7 @@ namespace Hills
             {
                 var drop=glints[i];
                 float t=Repeat((reduced ? 0 : clock)*(.85f+.14f*(i%3))+i*.38197f,1);
-                int run=i%3;
+                int run=i%2;
                 float down=t*t;
                 drop.localPosition=BuildingModel.PassFlow(run,down,(i%7-3)*.072f)+new Vector3(0,.026f,-.027f);
                 drop.localScale=new Vector3(.66f,.55f+1.6f*t,1f)*Sin(PI*t);
@@ -123,23 +156,17 @@ namespace Hills
         {
             if(variant<3)
             {
-                for(int i=0;i<4;i++)
+                Slab(new(0,.084f+variant*.045f,0),.44f,.24f,.49f,variant*42,true);
+                for(int i=0;i<5;i++)
                 {
-                    float scale=1-i*.20f;
-                    var centre=new Vector3(i==0 ? 0 : .68f*Roll()-.34f,-.06f,i==0 ? 0 : .68f*Roll()-.34f);
-                    var shape=new Vector3(.48f,.19f+.05f*variant,.3f)*scale;
-                    var angle=Quaternion.Euler(4,variant*42+7*Roll(),-13);
-                    Nodule(centre,shape,Weather(Dye(0x92949b)),angle,true);
-                    if(i==0) Nodule(centre+new Vector3(-.08f,shape.y*.78f,.03f),
-                        new Vector3(.31f,.066f,.18f),Dye(0x869649),angle,true);
+                    float scale=.12f+.21f*Roll();
+                    Slab(new(.58f*Roll()-.29f,.062f,.56f*Roll()-.28f),scale,scale*.72f,.24f,Roll()*190,false);
                 }
             }
-            for(int i=0;i<(variant==3 ? 17 : 6);i++)
+            for(int i=0;i<(variant==3 ? 5 : 2);i++)
             {
-                var a=new Vector3(.68f*Roll()-.34f,-.13f,.64f*Roll()-.32f);
-                var b=a+new Vector3(.12f*Roll()-.06f,.26f+Roll()*.19f,.17f*Roll()-.085f);
-                Beam(a,b,.027f,Weather(Dye(0x778437)));
-                if(i%2==0) Beam(Vector3.Lerp(a,b,.82f),b,.047f,Weather(Dye(variant==3 ? 0xc07fb7 : 0xf1d596)));
+                var a=new Vector3(.58f*Roll()-.29f,-.044f,.53f*Roll()-.265f);
+                Tuft(a,.21f+.16f*Roll(),variant==3);
             }
             return Join("Granite heath");
         }
@@ -177,88 +204,15 @@ namespace Hills
             return Join("Stone terrace");
         }
 
-        // Broken strata with a sloping cap, angled vertical joints and darker
-        // undersides. Each rib is anchored to the bedrock, not stacked spheres.
-        void Granite(float x,float top,float z,float width,float depth,float height,bool turf)
-        {
-            var origin=new Vector3(x,top,z);
-            var stone=Color.Lerp(Dye(0x787581),Dye(0x9c988e),Roll());
-            float pitch=.14f+.27f*Roll(), angle=(Roll()-.5f)*.65f;
-            float joint=.19f+.33f*Roll(), skew=.17f*Roll();
-            var rotation=Quaternion.Euler(0,angle*Rad2Deg,0);
-            Vector3 Corner(int i,float y,float radius)
-            {
-                float a=i*PI/4+PI/8;
-                float chip=Sin(3*a+angle*7);
-                var point=rotation*new Vector3(Cos(a)*width,0,Sin(a)*depth)*radius*(1+chip*.085f);
-                return origin+point+new Vector3(y*skew,y+point.x*pitch+.08f*chip*depth,0);
-            }
-            void Tri(Vector3 a,Vector3 b,Vector3 c,Color dye)
-            {
-                int n=vertices.Count;
-                vertices.Add(a); vertices.Add(b); vertices.Add(c);
-                colours.Add(dye); colours.Add(dye); colours.Add(dye);
-                triangles.Add(n); triangles.Add(n+1); triangles.Add(n+2);
-            }
-            for(int i=0;i<8;i++)
-            {
-                var a=Corner(i,-height,1.18f);
-                var b=Corner(i+1,-height,1.18f);
-                var c=Corner(i,-.31f*depth,1);
-                var d=Corner(i+1,-.31f*depth,1);
-                var e=Corner(i,0,.79f);
-                var f=Corner(i+1,0,.79f);
-                var tint=Weather(stone);
-                if(height>1.3f)
-                {
-                    float y=-height*joint;
-                    var g=Corner(i,y-.22f,1.13f);
-                    var h=Corner(i+1,y-.22f,1.13f);
-                    var j=Corner(i,y-.055f,.93f);
-                    var k=Corner(i+1,y-.055f,.93f);
-                    Tri(a,g,b,tint*.76f);
-                    Tri(b,g,h,tint*.93f);
-                    Tri(g,j,h,tint*.78f);
-                    Tri(h,j,k,tint*.81f);
-                    Tri(j,c,k,tint*.88f);
-                    Tri(k,c,d,tint);
-                }
-                else
-                {
-                    Tri(a,c,b,tint*.91f);
-                    Tri(b,c,d,tint);
-                }
-                Tri(c,e,d,tint*1.07f);
-                Tri(d,e,f,tint);
-                Tri(origin,f,e,Weather(turf ? Dye(0x87963f) : stone));
-            }
-            if(!turf) return;
-            for(int i=0;i<5;i++)
-            {
-                var p=Corner(i+3,-.05f,.68f);
-                Nodule(p,new Vector3(width*.34f,.09f,depth*.29f),
-                    Weather(Dye(0x788839)),Quaternion.Euler(0,0,pitch*Rad2Deg),true);
-            }
-            for(int i=0;i<17;i++)
-            {
-                var p=Corner(i%8,0,.29f+.47f*Roll());
-                var q=p+new Vector3(.08f*Roll()-.04f,.074f+.17f*Roll(),.03f);
-                Beam(p-Vector3.up*.03f,q,.024f,Weather(Dye(0x829537)));
-                if(i%4==0) Beam(Vector3.Lerp(p,q,.6f),q,.039f,Weather(Dye(0xc288af)));
-            }
-        }
-
         internal static Vector3 PassFlow(int run,float down,float across)
         {
             float t=Sqrt(down);
             float swell=Sin(PI*t);
             across*=.86f+.36f*down;
             float surge=.08f*swell*Sin(17*across+run);
-            return run switch {
-                0=>new Vector3(.02f+across,3.27f-1.82f*down,3.33f-.98f*t+surge),
-                1=>new Vector3(-.2f+across,1.51f-.99f*down,1.39f-.88f*t+surge),
-                _=>new Vector3(.11f+across,.57f-1.12f*down,-.19f-.97f*t+surge)
-            };
+            return run==0
+                ? new Vector3(.06f+across,1.91f-.86f*down,3.54f-1.23f*t+surge)
+                : new Vector3(-.14f+across,1.08f-1.64f*down,1.65f-2.59f*t+surge);
         }
 
         internal Mesh BreadSign()
@@ -284,81 +238,56 @@ namespace Hills
             return Join("Sunlit spray");
         }
 
-        // This continuation uses the same spring datum. Step down into the
-        // turf roof on the left and into the cut directly above the terrace.
+        // Local datum is the middle of the falls. The western spur runs
+        // down to the oven roof, then turns back towards the cabin shelf.
         internal Mesh BakerRidge()
         {
-            Granite(-10.48f,1.98f,7.41f,1.04f,.93f,2.33f,true);
-            Granite(-8.57f,2.38f,7.45f,1.54f,1.08f,2.7f,true);
-            Granite(-6.48f,2.16f,7.53f,1.27f,.85f,2.27f,false);
-            Granite(-5.18f,1.69f,7.46f,.81f,.99f,1.9f,true);
-            Granite(-7.12f,2.65f,6.42f,.79f,.99f,2.85f,true);
-            Granite(-5.96f,3.65f,5.7f,1.26f,1.53f,4.2f,true);
-            Granite(-6.74f,2.36f,4.72f,.84f,1.29f,2.64f,false);
-            Granite(-5.68f,2.95f,3.61f,.84f,1.13f,3.21f,false);
-            Granite(-6.76f,1.26f,3.17f,.72f,1.24f,1.87f,true);
-            Granite(-5.33f,1.84f,2.48f,1.01f,.67f,2.43f,true);
-            Granite(-4.18f,1.48f,2.12f,1.04f,.81f,2.24f,false);
-            Granite(-3.17f,1.18f,2.38f,.73f,.81f,1.85f,true);
-            Granite(-2.28f,1.43f,2.17f,.73f,.73f,1.94f,false);
-            // A ragged cap joins the soil face without covering the doorway.
-            for(int i=0;i<19;i++)
-            {
-                float x=-6.93f+i*.239f;
-                var c=new Vector3(x,.66f+.18f*Roll(),1.42f+.18f*Roll());
-                Nodule(c,new Vector3(.34f,.31f,.42f),Weather(Dye(0x788736)),true);
-                for(int j=0;j<4;j++)
-                {
-                    var p=c+new Vector3(Roll()*.31f,.1f,Roll()*.24f);
-                    var tip=p+new Vector3(.08f,.23f+Roll()*.2f,.053f);
-                    Beam(p,tip,.04f,Weather(Dye(0x719038)));
-                    Beam(Vector3.Lerp(p,tip,.62f),tip,.05f,Weather(Dye(0xb579a5)));
-                }
-            }
-            return Join("Heather ridge");
+            Scarp(true,
+                (-11.45f,6.45f,8.35f,.34f,-.58f),(-10.52f,6.18f,8.4f,1.31f,-.58f),
+                (-9.12f,6.28f,8.42f,1.79f,-.48f),(-7.48f,6.05f,8.42f,1.92f,-.48f),
+                (-6.36f,5.51f,8.29f,1.71f,-.21f),(-5.07f,5.21f,8.23f,1.58f,.23f),
+                (-4.65f,5.39f,8.22f,1.37f,.37f));
+            Scarp(true,
+                (-7.62f,4.11f,6.53f,.69f,-.64f),(-6.61f,2.54f,6.82f,1.28f,-.83f),
+                (-5.85f,2.28f,6.85f,1.38f,-.81f),(-4.52f,2.03f,5.41f,1.25f,-.73f),
+                (-3.26f,1.81f,5.17f,1.13f,-.54f),(-1.75f,1.69f,5.12f,.81f,-.54f));
+            Scarp(true,
+                (-7.06f,1.22f,3.42f,-.81f,-1.32f),(-6.54f,.95f,3.3f,-.19f,-1.24f),
+                (-5.58f,.77f,3.03f,.23f,-1.22f),(-3.62f,1.14f,3.02f,.31f,-1.32f),
+                (-2.74f,1.08f,2.93f,-.02f,-1.28f));
+            return Join("Oven ridge and heather terraces");
         }
 
         internal Mesh PassFalls()
         {
-            // The spring cuts a channel between two buttresses. Upper and
-            // lower ledges overlap all the way down to the valley floor.
-            Granite(-4.1f,3.54f,4.35f,1.45f,1.17f,3.85f,true);
-            Granite(-1.9f,4.56f,4.74f,1.4f,1.08f,4.38f,true);
-            Granite(-.48f,3.96f,5.08f,.96f,.71f,3.44f,false);
-            Granite(1.7f,3.83f,4.8f,1.61f,1.01f,3.7f,true);
-            Granite(3.83f,3.27f,4.2f,1.37f,1.34f,4.5f,false);
-            Granite(5.26f,2.17f,4.23f,1.02f,1.1f,4.1f,true);
-            Granite(-4.5f,2.14f,3.45f,.85f,.81f,2.79f,false);
-            Granite(-3.19f,2.68f,3.5f,1.11f,1.06f,3.66f,true);
-            Granite(-1.95f,3.22f,3.38f,.76f,.9f,3.77f,false);
-            Granite(1.43f,2.89f,3.42f,1.03f,.91f,3.52f,false);
-            Granite(2.7f,2.17f,2.24f,1.14f,1.05f,3.33f,true);
-            Granite(4.44f,2.4f,2.16f,1.46f,1.21f,4.01f,true);
-            Granite(5.77f,.67f,2.25f,.7f,1.5f,2.64f,false);
-            Granite(2.35f,1.39f,.79f,.84f,1.22f,2.11f,false);
-            Granite(3.64f,.52f,.51f,1.12f,.81f,2.3f,true);
-            Granite(5.29f,.07f,.45f,.89f,1,2.1f,false);
-            // Broken scree follows the foot of the wall down into the meadow.
-            for(int i=0;i<34;i++)
-            {
-                float x=i<13 ? -5.08f+i*.29f : 1.94f+(i-13)*.199f;
-                float z=i<13 ? 2.91f : .03f;
-                float y=i<13 ? .85f : .12f-(x-2)*.49f;
-                float size=.24f+.43f*Roll();
-                var rock=new Vector3(x,y-.23f*Roll(),z+.36f*Roll());
-                Nodule(rock,new Vector3(size*.89f,size*1.52f,size),Weather(Dye(0x827d78)),true);
-                if(i%3==0)
-                    Nodule(rock+Vector3.up*size*1.15f,new Vector3(size*.67f,.14f,size*.61f),Dye(0x7d8c3f),true);
-            }
-            for(int i=0;i<3;i++)
+            // Low grass-covered steps flank the spring. The saddle opens
+            // towards the pool, following the slope of the playable land.
+            Scarp(true,
+                (-5.42f,3.26f,5.42f,1.35f,.23f),(-3.76f,2.4f,5.45f,1.53f,.23f),
+                (-2.21f,2.24f,5.46f,1.99f,.38f),(-1.59f,2.42f,5.46f,2.08f,.58f),
+                (-.81f,3.65f,5.46f,2.06f,1.19f),(.13f,4.11f,5.46f,1.91f,1.56f),
+                (1.43f,2.67f,5.46f,1.64f,.72f),(2.57f,2.35f,5.46f,1.55f,.43f),
+                (4.38f,2.03f,5.38f,1.12f,-.34f),(5.77f,1.64f,5.38f,.62f,-.61f),
+                (6.34f,2.04f,5.37f,.07f,-.78f));
+            Scarp(true,
+                (1.05f,.04f,3.43f,.77f,-.55f),(2.28f,-.32f,3.81f,.94f,-.56f),
+                (3.99f,-.39f,4.04f,.86f,-.68f),(4.57f,-.17f,4.05f,.63f,-.62f),
+                (5.96f,-.14f,3.88f,.14f,-.85f),(6.33f,.08f,3.57f,-.21f,-.91f));
+            // The broken walls hug the stream, leaving the full chute visible.
+            for(int i=0;i<2;i++)
             {
                 var lip=PassFlow(i,0,0);
-                Granite(lip.x,lip.y-.17f,lip.z+.56f,1.05f,.77f,1.98f,false);
-                foreach(int side in new[]{-1,1})
+                Slab(lip+new Vector3(0,-.224f,.54f),1.02f,.8f,1.63f,2,false);
+                for(int side=-1;side<=1;side+=2)
                 {
-                    float rim=lip.y+.11f+.49f*Roll();
-                    Granite(side*(1.02f+.13f*Roll()),rim,lip.z+.44f,.56f,1.1f,2.12f,i!=0);
-                    Granite(side*(1+.11f*Roll()),rim-.57f,lip.z-.39f,.43f,.65f,1.76f,side==1);
+                    float x=lip.x+side*1.04f;
+                    float rim=lip.y+.11f+.18f*Roll();
+                    for(int j=0;j<4;j++)
+                    {
+                        var p=new Vector3(x+.09f*Roll(),rim-.34f*j,lip.z+.59f-.53f*j);
+                        Slab(p,.58f,.75f,1.52f,Roll()*27-11,j%3!=2);
+                        if(j%2==0) Tuft(p,.31f,i==0);
+                    }
                 }
                 Nodule(lip+new Vector3(0,-.095f,.46f),new Vector3(.89f,.132f,.8f),Dye(0x389399));
                 for(int j=-7;j<=7;j++)
@@ -375,12 +304,32 @@ namespace Hills
                     Nodule(end,new Vector3(.14f,.104f*Roll()+.05f,.19f),Weather(Dye(0xbde9ed)),true);
                 }
             }
-            Granite(0,-.73f,-1.47f,1.17f,.91f,.64f,false);
-            Nodule(new Vector3(0,-.66f,-1.36f),new Vector3(1,.17f,.76f),Dye(0x37868f));
-            for(int i=0;i<16;i++)
+            // The still water has a narrow band of shallows and a rocky
+            // outer bank underneath, so the downhill edge never floats.
+            var centre=new Vector3(-.04f,-.534f,-1.53f);
+            Vector3 Shore(int i)
             {
-                float x=Sin(i*.41f)*1.06f,z=Cos(i*.41f)*.74f-1.55f;
-                Granite(x,-.56f+Roll()*.19f,z,.21f+.24f*Roll(),.25f,.84f,i%5==1);
+                float a=(i%26)*PI/13;
+                float r=.95f+.071f*Sin(3*a)+.043f*Cos(7*a);
+                return new Vector3(Sin(a)*1.27f,0,Cos(a)*1.04f)*r;
+            }
+            for(int i=0;i<26;i++)
+            {
+                var a=Shore(i);
+                var b=Shore(i+1);
+                var depth=Vector3.up*.62f;
+                var p=centre+a*.84f;
+                var q=centre+b*.84f;
+                Facet(centre,p,q,Dye(0x398794));
+                var shallow=Weather(Dye(0x529e9d));
+                Facet(p,centre+a,q,shallow);
+                Facet(q,centre+a,centre+b,shallow);
+                Facet(centre+a,centre+a*1.18f-depth,centre+b,LedgeGrass);
+                Facet(centre+b,centre+a*1.18f-depth,centre+b*1.18f-depth,LedgeGrass);
+                if(i<2 || i==25 || i%4==0) continue;
+                var rock=centre+a+Vector3.up*(.046f+.096f*Roll());
+                Slab(rock,.16f+.15f*Roll(),.22f,.54f,Roll()*77,i%3!=1);
+                if(i%3==0) Tuft(rock,.19f,false);
             }
             return Join("Headwater and ledges");
         }

@@ -36,6 +36,7 @@ namespace Hills
 
         public void CancelBuilding()
         {
+            if(DiggingHill && StopTicks<=DigTicks*3/5 && !SoloCabin) CutBank(false);
             BuildX=BuildZ=StopTicks=0;
             BuildingHome=DiggingHill=false;
         }
@@ -57,6 +58,7 @@ namespace Hills
             if(!BuildingStop) return;
             if(!CanArrangePack) { CancelBuilding(); return; }
             if(Mode==Difficulty.Easy && SlowWork && DayTick%2!=0) return;
+            if(DiggingHill && StopTicks==DigTicks*3/5+1) CutBank(true);
             if(--StopTicks>0) return;
             if(DiggingHill) FinishExcavation();
             else if(Timber>0 && (BuildingHome ? FinishCamp(BuildX,BuildZ) : FinishFire(BuildX,BuildZ)))

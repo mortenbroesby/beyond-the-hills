@@ -11,6 +11,8 @@ namespace Hills
         // on mobile without floating-point texture support.
         const int BankSteps=4, BankSamples=Town.Width*BankSteps+1;
 
+        readonly Vector2[] bankLimits=new Vector2[BankSamples];
+
         Texture2D RiverBanks()
         {
             var pixels=new Color32[BankSamples];
@@ -45,6 +47,7 @@ namespace Hills
                 {
                     var p=CurveUtility.EvaluatePosition(curve,j/(float)BankSteps);
                     int left=RoundToInt((p.x+512)*64), right=RoundToInt((p.y+512)*64);
+                    bankLimits[i*BankSteps+j]=new Vector2(left/64f-512,right/64f-512);
                     pixels[i*BankSteps+j]=new Color32((byte)(left>>8),(byte)left,(byte)(right>>8),(byte)right);
                 }
             }

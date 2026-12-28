@@ -334,7 +334,10 @@ namespace Hills
 
         public bool CanPlace(Kind kind, int x, int z, int facing=0) => CanPlace(kind,x,z,facing,out _);
 
-        public bool CanPlace(Kind kind,int x,int z,int facing,out bool blockedAccess,bool allowClearing=false)
+        public bool CanPlace(Kind kind,int x,int z,int facing,out bool blockedAccess,bool allowClearing=false) =>
+            CheckPlacement(kind,x,z,facing,out blockedAccess,allowClearing,false);
+
+        bool CheckPlacement(Kind kind,int x,int z,int facing,out bool blockedAccess,bool allowClearing,bool grading)
         {
             blockedAccess=false;
             if ((uint)facing>3 || !HallReady || kind <= Kind.Hall || kind > Kind.Forager || !YardInBounds(x,z,kind,facing)) return false;
@@ -343,7 +346,7 @@ namespace Hills
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
             if(AcrossRiver(x,z) || NearBridge(x,z,kind,facing)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,HutRange,out _,out _)) return false;
-            return ClearYard(x,z,facing,Cell(Sites[0].GateX,Sites[0].GateZ),out blockedAccess,kind,allowClearing:allowClearing);
+            return ClearYard(x,z,facing,Cell(Sites[0].GateX,Sites[0].GateZ),out blockedAccess,kind,allowClearing:allowClearing,grading:grading);
         }
 
         public bool YardInBounds(int x,int z,Kind kind=Kind.Hall,int facing=0)
@@ -354,7 +357,7 @@ namespace Hills
                 Parent(yard.GZ)>=-MapRadius && Parent(yard.MaxGZ)<=MapMaxCoord;
         }
 
-        bool ClearYard(int x,int z,int facing,int anchor,out bool blockedAccess,Kind kind=Kind.Hall,bool replaceStop=false,bool allowClearing=false)
+        bool ClearYard(int x,int z,int facing,int anchor,out bool blockedAccess,Kind kind=Kind.Hall,bool replaceStop=false,bool allowClearing=false,bool grading=false)
         {
             blockedAccess=false;
             var yard = Yard(x,z,kind,facing);
@@ -362,7 +365,7 @@ namespace Hills
             for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
                 for(int i=Parent(yard.GX);i<=Parent(yard.MaxGX);i++)
                     if(!Known(i,j) || RiverStrip(i,j)) return false;
-            if (!LevelYard(x,z,kind,facing) || CrowdsSquare(yard) || SiteIn(yard, true,replaceStop) || PoleIn(yard) || MachineIn(yard) || PlotIn(yard,allowClearing:allowClearing) || allowClearing && PatchIn(yard)) return false;
+            if (!grading && !LevelYard(x,z,kind,facing) || CrowdsSquare(yard) || SiteIn(yard, true,replaceStop) || PoleIn(yard) || MachineIn(yard) || PlotIn(yard,allowClearing:allowClearing) || allowClearing && PatchIn(yard)) return false;
             for (int pz = Parent(body.GZ); pz <= Parent(body.MaxGZ); pz++)
                 for (int px = Parent(body.GX); px <= Parent(body.MaxGX); px++)
                     if (Road(px, pz)) return false;

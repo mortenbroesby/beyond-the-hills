@@ -624,6 +624,7 @@ namespace Hills
             if(!ocean) distance=Min(distance,Abs(town.RiverX(w.PickupZ)-w.X));
             var water=Ground(w.X,w.Z)+outward*distance+across*(Sin(phase)*.31f);
             water.y=Height(water.x,-water.z)+.018f;
+            if(!ocean) water.y-=RiverDepth(water.x,-water.z);
             swimmingFish.position=water;
             swimmingFish.rotation=Quaternion.LookRotation(outward)*Quaternion.Euler(0,Cos(phase)<0 ? 0 : 180,0);
             castWake.position=water;
@@ -731,7 +732,7 @@ namespace Hills
                 actor.Previous=pos;
 
                 int row=RoundToInt(pos.y);
-                float bridge=town.Bridges.Contains(row) ? SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(pos.x-town.RiverX(row)))) : 0;
+                float bridge=town.Bridges.Contains(row) ? BridgeModel.Height(pos.x-town.RiverX(row),town.DeckReach(row)) : 0;
                 actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*bridge;
 
                 if(town.Controlled==i)

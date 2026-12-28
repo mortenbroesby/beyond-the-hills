@@ -13,7 +13,7 @@ namespace Hills
         bool proof => false;
 #endif
 
-        enum Tool { Inspect, Place, Square, Bonfire, Road, Decorate, Bridge, Field, Poles, Wind, Machinery }
+        enum Tool { Inspect, Earth, Place, Square, Bonfire, Road, Decorate, Bridge, Field, Poles, Wind, Machinery }
         enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints, HillPass }
         Panel panel = Panel.Title;
         Tool tool;
@@ -478,7 +478,22 @@ namespace Hills
 
         void PreviewPlan(Vector2Int cell)
         {
+            if(target.HasValue && town.CanLevelSite(cell.x,cell.y,blueprint,planFacing))
+            {
+                world.PreviewGrade(Town.Yard(cell.x,cell.y,blueprint,planFacing),Grade.Level,town.Rise(cell.x,cell.y),true);
+                return;
+            }
+            world.ClearGrade();
             world.Preview(cell.x,cell.y,blueprint,town.CanPlace(blueprint,cell.x,cell.y,planFacing,out _,allowClearing:true),planFacing);
+        }
+
+        float CrossingSize(int row)
+        {
+            // Include both ramps and a margin at any of the four map bearings.
+            var camera=world.View.transform;
+            float radius=town.DeckReach(row)+1;
+            return Max((radius*Abs(camera.right.x)+Abs(camera.right.z))/Aspect,
+                       radius*Abs(camera.up.x)+Abs(camera.up.z)+1);
         }
 
         void BridgeMode(int lead=-1,bool homes=false)
@@ -492,7 +507,7 @@ namespace Hills
             target=new Vector2Int(town.RiverX(row),row);
             world.Focus(target.Value.x,row);
             world.PreviewBridge(row,town.BridgeIssue(row)==null);
-            zoom=world.Size=narrow ? 5 : 3.8f;
+            zoom=world.Size=Max(narrow ? 5 : 3.8f,CrossingSize(row));
         }
 
         void RoadMode()
@@ -1108,6 +1123,7 @@ namespace Hills
                 else Notice(town.MoveTo(cell.x,cell.y));
                 return;
             }
+            if(tool==Tool.Earth) { target=cell; PreviewEarth(); return; }
             if(tool==Tool.Road) { RoadPoint(cell); return; }
             if(tool==Tool.Inspect && !Personal && world.MachineAtPixel(point) is YardMachine hit)
             {
@@ -1122,7 +1138,7 @@ namespace Hills
             if(tool is Tool.Poles or Tool.Wind) { PickPole(point,cell); return; }
             if(tool==Tool.Bridge)
             {
-                if(Abs(cell.x-town.RiverX(cell.y))>town.HalfWidth(cell.y)+2 || !town.Known(cell.x,cell.y))
+                if(Abs(cell.x-town.RiverX(cell.y))>town.DeckReach(cell.y) || !town.Known(cell.x,cell.y))
                 {
                     target=null;
                     world.HidePreview();
@@ -1130,6 +1146,12 @@ namespace Hills
                     return;
                 }
                 target=new Vector2Int(town.RiverX(cell.y),cell.y);
+                float fit=CrossingSize(cell.y);
+                if(fit>world.Size)
+                {
+                    zoom=world.Size=fit;
+                    world.Focus(target.Value.x,cell.y);
+                }
                 return;
             }
             if(!Personal && tool==Tool.Inspect && !town.Known(cell.x,cell.y) && InspectBuilding(point)) return;
@@ -1161,7 +1183,7 @@ namespace Hills
             {
                 target=cell;
                 PreviewPlan(cell);
-                if(!town.CanPlace(blueprint,cell.x,cell.y,planFacing,out bool blockedAccess,allowClearing:true))
+                if(!town.CanLevelSite(cell.x,cell.y,blueprint,planFacing) && !town.CanPlace(blueprint,cell.x,cell.y,planFacing,out bool blockedAccess,allowClearing:true))
                     Notice(blueprint==Kind.Sawmill && town.TooCloseToHall(cell.x,cell.y,planFacing) ? "Leave 3 clear tiles from the village hall." : blockedAccess ? "Keep a path to the hall." : town.NearBridge(cell.x,cell.y,blueprint,planFacing) ? "Leave one tile by the bridge." : "Try rotating or choose a clear, level yard.");
                 return;
             }

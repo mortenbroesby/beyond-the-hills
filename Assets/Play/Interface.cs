@@ -313,6 +313,7 @@ namespace Hills
             }
             float x=W/2-185,y=H-65;
             if(tool==Tool.Decorate) { GardenBar(); return; }
+            if(tool==Tool.Earth) { EarthPanel(W>900 ? W-380 : x,y); return; }
             if(tool==Tool.Road) { RoadPanel(x,y); return; }
             if(tool==Tool.Poles) { PolePanel(x,y); return; }
             if(tool==Tool.Machinery) { MachinePanel(x,y); return; }
@@ -331,7 +332,9 @@ namespace Hills
                 else if(compare) CompareBridge(target.Value.y);
                 if(lead>=0) extra+=50;
                 PanelSurface(new Rect(x,y-60-extra,370,116+extra));
-                Label(x,y-57-extra,370,27,"Bridge · 1 plank",18,true,Gold);
+                int tiles=target.HasValue ? 2*town.HalfWidth(target.Value.y)+1 : 0;
+                string span=tiles>1 ? $" · {tiles} water tiles" : "";
+                Label(x,y-57-extra,370,27,"Bridge"+span+" · 1 plank",18,true,Gold);
                 if(compare) Label(x+4,y-56,362,25,bridgeAdvice,16,true,Cream);
                 if(lead>=0)
                 {
@@ -368,6 +371,11 @@ namespace Hills
             {
                 bool blockedAccess=false;
                 bool ok=target.HasValue && town.CanPlace(blueprint,target.Value.x,target.Value.y,planFacing,out blockedAccess,allowClearing:true);
+                if(!ok && target is Vector2Int land && town.CanLevelSite(land.x,land.y,blueprint,planFacing))
+                {
+                    LevelPanel(x,y,land);
+                    return;
+                }
                 BuildingPreview(x,y,ok,blockedAccess);
                 bool clear=ok && world.NeedsClearing(Town.Yard(target.Value.x,target.Value.y,blueprint,planFacing));
                 if(Button(x+6,y+4,148,clear ? "Clear & build" : "Build here",true,ok)) ConfirmTool();

@@ -357,7 +357,7 @@ namespace Hills
         void GuideArea(GridFootprint area,bool valid,bool growing=false,int facing=-1,Site farm=null)
         {
             bool range=farm!=null;
-            int cells=range ? 2*(Town.FieldRange*2+1) : Town.GardenSide;
+            int cells=range ? 2*(Town.FieldRange*2+1) : gradeArea.Width>0 ? 3*Max(area.Width,area.Height) : Town.GardenSide;
             int stride=cells+1;
             if (!gardenGrid || nodes.Length!=stride*stride)
             {

@@ -1,0 +1,53 @@
+## ADDED Requirements
+
+### Requirement: Editable valley floor
+The ordinary world SHALL use one coherent terrain for player earthworks, buildings and travel.
+
+#### Scenario: Grade a site
+- **WHEN** a player raises, lowers or levels open land or prepares a sloped building site
+- **THEN** a preview precedes commitment, cancel leaves the land unchanged and confirmed work changes the actual surface, placement checks and travel costs
+
+#### Scenario: Safety and persistence
+- **WHEN** a grade would disrupt an occupied or protected site or a player reloads a settlement
+- **THEN** invalid work is rejected and valid elevation persists without changing another game
+
+#### Scenario: Cut into the hill
+- **WHEN** a player builds the turf home
+- **THEN** a section of the connected mountain changes shape with construction, revealing the entrance and returning the turf to the slope
+
+### Requirement: Moving river and fitted crossings
+Both ordinary starts SHALL have visible bends, varied banks and moving water, with usable bridges spanning the channel.
+
+#### Scenario: Cross a wider reach
+- **WHEN** a player previews and completes a legal multi-cell crossing
+- **THEN** the guide, construction and finished deck reach both banks and the same span supports routing, travel estimates and recovery
+
+#### Scenario: Protect other uses
+- **WHEN** people fish, build near water or plan a bridge
+- **THEN** the same banks constrain all activities and invalid sites cannot spend timber
+
+### Requirement: Embedded bakehouse
+The baker’s workshop SHALL read as an inhabited opening in the hill.
+
+#### Scenario: Approaching from the trail
+- **WHEN** Runa walks to the oven or opens the trade
+- **THEN** the stone and turf continue over the irregular cave opening while the baker, fire and bread handoff remain visible
+
+### Requirement: Ledges and gaps
+Ground tools SHALL permit steep drops with accessible approaches as well as smooth slopes.
+
+#### Scenario: Make a ledge and reconnect land
+- **WHEN** a player previews and raises a shelf then fills a gap
+- **THEN** steep rock faces divert walkers, safe grades remain traversable, and filling a gap can restore a direct route
+
+#### Scenario: Cutting off access
+- **WHEN** a proposed cut interrupts an active step or isolates previously connected ground
+- **THEN** it cannot be committed and the current paths and land are preserved
+
+#### Scenario: Inspect the waterline and the shelf
+- **WHEN** a player turns the camera at a bend or a raised shelf
+- **THEN** the water runs below the grassy banks and dry deck ends, steep drops have broad grassy shoulders, and the walkable approach connects to the top without a pinched diagonal
+
+#### Scenario: Use the recessed channel
+- **WHEN** a resident fishes, a mill wheel turns or a bridge crosses the channel
+- **THEN** the wake sits on the water, the paddles reach the current and bridge piers extend into it without dropping the deck or its walkers
