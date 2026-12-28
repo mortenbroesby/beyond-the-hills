@@ -9,3 +9,11 @@ Solve each arm from load-local palm offsets and elbow hints, clamping unreachabl
 ## Decision
 
 Compare setup, inactive and moving costs, allocations, frame time including p95, cold import and build size on matched Mac and Web runs for one worker and a busy village. Record machine, revision, scenario, samples and repeats. Discard effects visible only in close-up or that change work outcomes. Keep baseline if quality or cost is inconclusive. Require owner review before rollout. Keep People UI and the parallel ECS experiment independent.
+
+## Evaluate motion before choosing a solver
+
+The current 24 fps proof switches from reaching for a hammer to full plank support at frames 14–15 and from carrying to hammer at 79–80. A smaller palm gap cannot fix abrupt staging. Compare whole actions with and without contact correction on the same timeline. Review the silhouette at gameplay scale and joints close up. Keep site stages and transfers authoritative. Anticipate contact with empty hands and follow through after release. Never invent a second load.
+
+For building, inspect the approach, planting both boots, bracing the workpiece, driving through the peg, rebound, rest and switching tools. Hammer and saw currently share an 18-tick period. The saw applies the same strike input to arm travel and forward torso pitch. Compare a level push and return with the body leading the working stroke, against a hammer arc with delayed wrist acceleration. Look for outstretched frozen elbows, stiff knees and a free hand crossing the blade. Keep the hammer face on the peg and blade on its guide. Check the same gestures from behind. No camera-specific corrections.
+
+Review the remaining action families for the same problems. Compare Runa and workers where actions overlap. Retain motions that work. Record replace, correct or retain per family with a concrete reason and capture. Extend coverage before changing any additional family.

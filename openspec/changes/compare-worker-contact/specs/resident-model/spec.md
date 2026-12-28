@@ -33,3 +33,9 @@ The proof SHALL compare rendered contact on the same fitted worker and job witho
 
 - **WHEN** a standalone worker scenario runs past the full journey's road branch
 - **THEN** it continues the job without entering road mode or closing a panel and the full journey still rejects a second workshop road
+
+#### Scenario: Whole construction movement
+
+- **WHEN** a worker changes from delivery to hammer, saw and hammer again
+- **THEN** the proof compares whole-body anticipation, stance, bracing hand, working-end path and recovery against the original at the same stage and tick
+- **AND** the tools remain at their original scale and the work completes at the same time and cost
