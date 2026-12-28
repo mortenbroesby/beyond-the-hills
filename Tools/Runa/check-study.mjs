@@ -1,7 +1,7 @@
 // Run from Tools/Runa after npm ci. Textures stay embedded, no GPU required.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { AnimationMixer, LoopOnce, Vector3 } from 'three';
+import { AnimationMixer, LoopOnce, Quaternion, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const folder = new URL('../../art/runa-study/', import.meta.url);
@@ -60,6 +60,8 @@ for (const file of ['Runa-rig.glb', 'Runa-low-rig.glb']) {
     action.play();
     const support = new Set();
     let raised = false;
+    let flights = 0;
+    const sway = [], roll = [], lean = [];
     const boots = node('Boots');
     for (let frame = 0; frame < 32; frame++) {
       mixer.setTime(clip.duration * frame / 32);
@@ -85,15 +87,24 @@ for (const file of ['Runa-rig.glb', 'Runa-low-rig.glb']) {
           assert(posed[u].distanceTo(posed[v]) < length * 2 + .006, 'stretched fingertip');
         }
       }
-      if (name !== 'Idle' && name !== 'Walk') continue;
+      if (name === 'Wave') continue;
+      sway.push(position('Pelvis').x);
+      roll.push(node('AnkleL').getWorldQuaternion(new Quaternion()).x);
+      lean.push(position('Throat').z - position('Spine').z);
       const soles = [Infinity, Infinity];
       const p = new Vector3();
       for (let i = 0; i < boots.geometry.attributes.position.count; i++) {
         boots.getVertexPosition(i, p);
-        const side = p.x > 0 ? 1 : 0;
+        const side = boots.geometry.attributes.position.getX(i) > 0 ? 1 : 0;
         soles[side] = Math.min(soles[side], p.y);
       }
-      assert(Math.abs(Math.min(...soles)) < .006, name + ' ground ' + soles);
+      const clearance = Math.min(...soles);
+      assert(clearance > -.006, name + ' below ground ' + soles);
+      if (name === 'Run' && clearance > .006) {
+        flights++;
+        continue;
+      }
+      assert(clearance <= .006, name + ' ground ' + soles);
       if (name === 'Idle') assert(Math.max(...soles) < .006);
       if (Math.abs(soles[0] - soles[1]) > .025) support.add(soles[0] < soles[1] ? 'R' : 'L');
       if (name === 'Walk' && (frame === 0 || frame === 16)) {
@@ -101,7 +112,14 @@ for (const file of ['Runa-rig.glb', 'Runa-low-rig.glb']) {
         assert(span('Ankle') * span('Wrist') < 0);
       }
     }
+    if (name === 'Run') {
+      assert.equal(support.size, 2);
+      assert(flights >= 2 && flights < 24);
+      assert(Math.min(...lean) > .05);
+    }
     if (name === 'Walk') {
+      assert(Math.min(...sway) < -.01 && Math.max(...sway) > .01);
+      assert(Math.min(...roll) < -.1 && Math.max(...roll) > .2);
       assert.equal(support.size, 2);
       for (const bone of ['Plait2', 'MantleBack']) {
         const track = clip.tracks.find(track => track.name === bone + '.quaternion');

@@ -17,7 +17,7 @@ Both contain color and normal maps, soft baked contact shading and light fabric 
 
 ## Motion source and adjustments
 
-The motion source is the [local copy](../../Tools/Runa/source/AnimatedWoman.glb) of Quaternius’s [Animated Woman](https://poly.pizza/m/nIItLV9nxS), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The study uses its own skeleton. The clips sample the source arm directions, head and torso motion, with adjusted timing and clearances for the new proportions. Feet follow fitted trajectories in place. The braid, mantle, hem, fingers and blink have local animation.
+The motion source is the [local copy](../../Tools/Runa/source/AnimatedWoman.glb) of Quaternius’s [Animated Woman](https://poly.pizza/m/nIItLV9nxS), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The study uses its own skeleton. The clips sample the source arm directions, head and torso motion, with adjusted timing and clearances for the new proportions. Walk and Run transfer thigh and shin directions at the target limb lengths and use the source foot pitch. Opposite strides are paired half a cycle apart to smooth the loop. The pelvis follows the boots in stance and a continuous arc in flight. Run adds forward torso lean. Both clips play in place. The braid, mantle, hem, fingers and blink have local animation.
 
 - **Idle** lasts 4.2 seconds. Check the relaxed fingers and both soles.
 - **Walk** lasts 1.12 seconds. Check alternating support and the opposing arm swing.

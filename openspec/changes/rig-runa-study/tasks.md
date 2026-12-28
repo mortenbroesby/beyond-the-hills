@@ -9,9 +9,10 @@
 - [x] 1.7 Review articulated hands from the palm, back and side in T-pose and motion.
 - [x] 1.8 Check the fit of cuffs, shoulders and skirt in the bind pose and in motion on both meshes.
 
-- [ ] 1.9 Inspect both gaits and verify weight shift, forward lean, contact and flight.
+- [x] 1.9 Inspect both gaits and verify weight shift, forward lean, contact and flight.
 ## Verification
 
 - Ran `node Tools/Runa/check-study.mjs` on both GLBs. See [measurements and review steps](../../../art/runa-study/README.md).
 - Khronos glTF Validator reported zero errors and warnings on each model. Inspected browser renders of both meshes in bind pose and sampled motion, including palm, back, edge, relaxed fingers, bent running fingers and greeting. Checked the viewer with a 390 × 844 touch viewport.
 - Sampled poses do not prove clearance at every frame. Owner review of the hand shape and wardrobe in motion is pending. No runtime or physical device test.
+- Rechecked the retargeted gaits on both meshes with 32 samples per cycle. Walk shifts across the centre line with heel and toe roll. Run alternates stance and flight with the throat more than 5 cm ahead of the waist. Inspected full-speed browser playback and sampled front and profile frames.
