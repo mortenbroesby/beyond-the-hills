@@ -1,0 +1,16 @@
+## ADDED Requirements
+
+### Requirement: Playable hillside experiment
+The temporary Hillside village SHALL demonstrate highlands, adaptive housing and editable slopes without adopting any new economic rules in ordinary play.
+
+#### Scenario: Approaching from below
+- **WHEN** a player enters the trial and rotates the camera
+- **THEN** a crest, a supported hillside home, a rock-backed home and stepped approaches are visible, with accessible entrances
+
+#### Scenario: Shaping land
+- **WHEN** the player chooses to raise, lower, level, smooth, terrace or grade a ramp on suitable ground
+- **THEN** the ground, route costs and placement respond to the change, with protected sites and water left intact
+
+#### Scenario: Building and returning
+- **WHEN** a player places a cottage on a supported slope and recovers the trial
+- **THEN** the site and ground agree and an ordinary valley still requires level yards

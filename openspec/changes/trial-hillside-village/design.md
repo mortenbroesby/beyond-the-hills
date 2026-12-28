@@ -1,0 +1,11 @@
+## Context
+Decisions 02, 11, 12, 26 and 27. The owner approved a playable comparison of phases 1–5 after the three cross sections. Keep the hidden grid, one level floor, usable gates, original Nordic models and rotating camera.
+
+## Goals / Non-Goals
+Show relief, stone bases, ground editing, paths and a rock-backed home together. No balancing, deployment, full volumetric tunnels or water simulation.
+
+## Decisions
+Derive ground, route costs, placement and checkpoints from the same deterministic elevation samples. Keep editing explicit, bounded and clear of water and existing structures. Fit the downhill foundation to the grade and meet the uphill face with stone and turf. Use the existing room system. Compare Unity terrain heights, holes, sculpting, mesh data and splines on representative data. Keep editor-only dependencies away from the shipping player where possible.
+
+## Risks / Trade-offs
+Test slope picking, rotated views, camera occlusion, actor contact, route invalidation, recovery and browser performance. Preserve the active landscape and owner review gates. A rock shell suggests an inset room without a second walkable surface.
