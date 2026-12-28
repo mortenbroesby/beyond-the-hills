@@ -6,7 +6,8 @@
 - [x] 1.4 Build a repeatable import for both and measure mesh, texture, animation, memory and player costs before scaling up.
 - [x] 1.5 Integrate both and inspect walking, turning, loads, tools and work in the player at desktop and phone sizes.
 - [x] 1.6 Verify standing heights against playable Runa and preserve individual variation.
-- [ ] 1.7 Fit Runa’s three trail packs to her moving back and inspect rear and profile player views.
+- [x] 1.7 Fit Runa’s three trail packs to her moving back and inspect rear and profile player views.
+- [x] 1.8 Check a full walk and run cycle, shoulder attachment, continuity and a stationary pack at rest.
 ## 2. Complete twelve base prototypes
 
 For each pair preserve the two drawings, editable models and maps, check rig and fit, then integrate and review the player views before marking it complete.
@@ -40,3 +41,9 @@ For 1.3, `node Tools/Runa/check-cast.mjs` checked Runa’s hierarchy, motion tra
 - For 1.5 and 1.6 the Mac population proof passed at 480 × 852 and 1280 × 800. The vertex and index buffers occupied 980,704 and 1,125,566 bytes. Sampling each walker 512 times took 11.6–16.3 ms per batch. These timings exclude drawing and do not predict frame rate. The measured standing heights were Marta 0.911, Runa 0.972 and Erik 1.008. The crew scenario passed at both sizes and saw-feed passed in portrait.
 - Inspected both cast portraits, the village, walks, rear turns, log support, hammer lift and impact. The proof compares Unity’s baked skinned mesh with the CPU mesh and renders the measured pose to avoid stale single-frame skinning. Corrected Marta’s mirrored plait and pouch, scale and open hammer grip. Checked Erik’s cap, sculpted ear rims, swept temple hair, beard contour and both uncovered jaw profiles. Removed the double skin tint below his beard. See the [review checklist](../../../art/village-cast/README.md#review-every-character).
 - Physical phone performance and the complete crowd comparison remain open in 3.3. The next equipment check is Runa’s pack.
+
+### Trail pack evidence
+
+For 1.7–1.8 the Mac field-kit proof passed at 480 × 852 and 1280 × 800. Reviewed three bag silhouettes, straps, buckle placement and bedroll in rear and profile captures while walking, running and bending. The initial braid collapsed in profile. The final drape retains the offsets of the individual strands above the flap.
+
+Inspected twenty samples each of Walk and Run on the largest pack. The base moved 0.0259 units vertically on a walk and 0.0427 on a run. Repeated phase zero matched the loop end and an idle phase change left the attachment still. Mac runa-stride, carry-fish and troll-cave passed at 1280 × 800. The shoulder response comes from the same clipped stride as the traveller, so it requires no saved physics state. Physical handset and Web performance remain unmeasured.

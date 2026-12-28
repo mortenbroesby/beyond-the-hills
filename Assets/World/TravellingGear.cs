@@ -37,7 +37,7 @@ namespace Hills
         // Tools/Runa/bake.mjs samples the approved GLB. Keep a single immutable
         // copy of both authored strides across all hero views.
         internal bool IsTraveller => traveller!=null;
-        internal Matrix4x4 PackPose {get; private set;}
+        internal Matrix4x4 PackPose => traveller.PackPose;
         internal void Dress(int tier) => traveller.Dress(tier);
 
         sealed class Traveller
@@ -48,7 +48,8 @@ namespace Hills
                 internal readonly Color32[] Colours;
                 internal readonly Vector4[] UV;
                 internal readonly float[] Arms;
-                internal readonly int[] Triangles, Sleeve;
+                internal readonly int[] Triangles, Sleeve, Plait;
+                internal readonly int Left, Right, Hem;
                 internal readonly Matrix4x4[] Bind=new Matrix4x4[4];
                 internal readonly Matrix4x4 ToolBind;
 
@@ -88,6 +89,26 @@ namespace Hills
                         Frames[j]=new Vector3[count];
                         for(int i=0;i<count;i++) Frames[j][i]=Point();
                     }
+                    // Resolve landmarks once from the rest mesh, never by vertex order.
+                    int Mantle(Vector3 target)
+                    {
+                        float best=float.PositiveInfinity;
+                        int at=-1;
+                        for(int i=0;i<count;i++)
+                        {
+                            if(UV[i].z!=0) continue;
+                            float d=(Frames[0][i]-target).sqrMagnitude;
+                            if(d<best) { best=d; at=i; }
+                        }
+                        return at;
+                    }
+                    Left=Mantle(new(-.05f,.70f,-.062f));
+                    Right=Mantle(new(.05f,.70f,-.062f));
+                    Hem=Mantle(new(0,.566f,-.071f));
+                    var plait=new List<int>();
+                    for(int i=0;i<count;i++)
+                        if(UV[i].z==4 && Frames[0][i].y<.78f) plait.Add(i);
+                    Plait=plait.ToArray();
                     if(input.BaseStream.Position!=input.BaseStream.Length)
                         throw new InvalidDataException("Unexpected traveller pose data");
                 }
@@ -102,6 +123,56 @@ namespace Hills
             readonly Vector3[] posed=new Vector3[pattern.UV.Length];
             readonly Matrix4x4[] arms=new Matrix4x4[4];
             internal readonly Mesh Skin=new Mesh {name="Runa"};
+
+            internal Matrix4x4 PackPose {get; private set;}
+
+            // The samples wrap, so a camera cut or pause needs no simulation history.
+            static Vector3 ShoulderCentre(int first,int steps,float frame)
+            {
+                float at=Repeat(frame,steps);
+                int i=FloorToInt(at)%steps;
+                Vector3 Mid(Vector3[] pose)=>(pose[pattern.Left]+pose[pattern.Right])*.5f;
+                return Vector3.Lerp(Mid(pattern.Frames[first+i]),Mid(pattern.Frames[first+(i+1)%steps]),at-i);
+            }
+
+            void FitPack(float height,float phase,int steps,float weight,float run)
+            {
+                var left=posed[pattern.Left];
+                var right=posed[pattern.Right];
+                var top=(left+right)*.5f;
+                var up=(top-posed[pattern.Hem]).normalized;
+                var forward=Vector3.Cross(right-left,up).normalized;
+                var rotation=Quaternion.LookRotation(forward,up);
+                var contact=top-up*(.102f*height)+forward*(.009f*height);
+                // Let the lower edge follow the last fraction of a stride. Keep
+                // the top of the bag tethered rather than shifting it wholesale.
+                if(weight>0)
+                {
+                    Vector3 Lag(int first,float at)=>ShoulderCentre(first,steps,at-steps*.075f)
+                        -ShoulderCentre(first,steps,at);
+                    var lag=Vector3.Lerp(Lag(1,phase),Lag(1+steps,phase+steps*.5f),run)*weight;
+                    float lift=Clamp(lag.y*Lerp(.16f,.24f,run),-.007f,.007f);
+                    var pivot=Vector3.up*.075f;
+                    var sway=Quaternion.Euler(Clamp(-lag.y*160,-2,5),0,Clamp(lag.x*145,-4,4));
+                    contact+=rotation*(pivot-sway*pivot+Vector3.up*lift)*height;
+                    rotation*=sway;
+                }
+                PackPose=Matrix4x4.TRS(contact,rotation,Vector3.one*height);
+                // Bend the plait over the flap, preserving its lateral motion.
+                var local=PackPose.inverse;
+                foreach(int i in pattern.Plait)
+                {
+                    var p=local.MultiplyPoint3x4(posed[i]);
+                    var rest=pattern.Frames[0][i];
+                    float bend=SmoothStep(0,1,InverseLerp(.78f,.661f,rest.y));
+                    // Use each strand's offset from the braid centre. Clamping
+                    // vertices to the surface flattens the braid in profile.
+                    float centre=Lerp(-.087f,-.101f,InverseLerp(.619f,.545f,rest.y));
+                    p.z=Lerp(p.z,-.103f+rest.z-centre,bend);
+                    p.y=Lerp(p.y,rest.y-.598f+.031f*bend,bend);
+                    posed[i]=PackPose.MultiplyPoint3x4(p);
+                }
+            }
 
             internal Traveller()
             {
@@ -210,6 +281,7 @@ namespace Hills
                     posed[i]-=trim[side]*InverseLerp(.60f,.81f,distance);
                     posed[i]+=.1f*(anchor-along)*Forearm[side];
                 }
+                FitPack(height,phase,steps,weight,run);
                 Skin.vertices=posed;
                 Skin.RecalculateNormals();
                 Skin.RecalculateBounds();

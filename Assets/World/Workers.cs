@@ -148,23 +148,64 @@ namespace Hills
 
         internal Mesh TrailBag(int tier)
         {
-            float width=.23f+tier*.047f, height=.18f+tier*.058f;
-            var hide=tier==0 ? Bark : tier==1 ? Dye(0x995024) : Spruce;
-            Block(0,0,0,width,height,.128f,hide);
-            Block(0,height*.28f,-.062f,width+.013f,height*.42f,.048f,tier==0 ? Pine : Bark);
+            // Local origin is the centre of contact with the travelling cloak.
+            float w=.076f+.009f*tier,h=.068f+.008f*tier;
+            var hide=tier==0 ? Dye(0x92512c) : tier==1 ? Dye(0xa56638) : Spruce;
+            var leather=Dye(0x613622);
+            var saddle=Dye(0xb87543);
+            var brass=Dye(0xdfaa53);
+
+            // Rounded corners and a slightly tucked base give the leather volume.
+            void Pouch(float x,float y,float z,float width,float height,float depth,Color tone)
+            {
+                const int count=24;
+                int first=vertices.Count;
+                float Round(float v)=>Sign(v)*Pow(Abs(v),.48f);
+                void Ring(float level,float size)
+                {
+                    int start=vertices.Count;
+                    for(int i=0;i<count;i++)
+                    {
+                        float a=i*2*PI/count;
+                        float u=Round(Sin(a)),v=Round(Cos(a));
+                        vertices.Add(new Vector3(x+width*size*u,y+height*level,
+                            z+depth*size*v+.004f*u*u));
+                        colours.Add(tone*(.89f+.09f*level+.025f*Sin(7*a)));
+                        if(start==first) continue;
+                        int k=start+i,j=start+(i+1)%count;
+                        triangles.Add(k-count); triangles.Add(j-count); triangles.Add(k);
+                        triangles.Add(k); triangles.Add(j-count); triangles.Add(j);
+                    }
+                }
+                Ring(-1,0); Ring(-.96f,.71f); Ring(-.77f,.94f); Ring(-.28f,1);
+                Ring(.64f,.97f); Ring(.92f,.84f); Ring(1,0);
+            }
+            Pouch(0,0,-.033f,w,h,.043f,hide);
+            Pouch(0,h*.53f,-.044f,w*1.03f,h*.52f,.044f,tier==2 ? Dye(0x476953) : saddle);
             for(int side=-1;side<=1;side+=2)
             {
-                float x=side*width*.29f;
-                Block(x,0,-.088f,.024f,height,.012f,Heart);
-                Block(x,.008f,-.098f,.038f,.032f,.012f,Ochre);
-                if(tier==2) Block(side*width*.52f,-.047f,0,.059f,.117f,.11f,Bark);
+                float x=side*w*.62f;
+                // Shoulder straps turn over the mantle and back under the arms.
+                var strap=new Vector3[]{
+                    new(x,h*.66f,-.026f), new(side*.059f,.117f,-.012f),
+                    new(side*.062f,.162f,.018f), new(side*.063f,.187f,.058f),
+                    new(side*.068f,.16f,.108f), new(side*.083f,.104f,.123f),
+                    new(side*.079f,.041f,.094f), new(side*.078f,.012f,.04f),
+                    new(side*w,-h*.4f,-.02f)
+                };
+                for(int i=1;i<strap.Length;i++) Beam(strap[i-1],strap[i],.012f,leather);
+                Block(x,h*.51f,-.087f,.015f,h*.78f,.006f,leather);
+                Block(x,-h*.22f,-.076f,.015f,h*.70f,.008f,leather);
+                Block(x,h*.09f,-.087f,.022f,.021f,.009f,brass);
+                Block(x,h*.09f,-.092f,.012f,.011f,.003f,leather);
+                if(tier==2) Pouch(side*w,-.022f,-.033f,.016f,.037f,.031f,leather);
             }
             if(tier==2)
             {
-                float y=height*.5f+.045f;
-                Log(new(-.215f,y,0),new(.215f,y,0),.059f,Dye(0xc9a66c),Heart);
+                float y=-h-.019f;
+                Log(new(-.114f,y,-.041f),new(.114f,y,-.041f),.027f,Dye(0xc9a66c),Heart);
                 for(int side=-1;side<=1;side+=2)
-                    Log(new(.09f*side,y,0),new(.12f*side,y,0),.064f,Bark,Bark);
+                    Log(new(.05f*side,y,-.041f),new(.066f*side,y,-.041f),.029f,leather,leather);
             }
             return Join("Trail bag");
         }
@@ -372,8 +413,8 @@ namespace Hills
             if(!bag.gameObject.activeSelf) bag.gameObject.SetActive(true);
             if(bag.sharedMesh!=bags[tier]) bag.sharedMesh=bags[tier];
             bag.transform.SetLocalPositionAndRotation(
-                rig.PackPose.MultiplyPoint3x4(new Vector3(0,.605f,-.128f))*rig.Stature,rig.PackPose.rotation);
-            bag.transform.localScale=Vector3.one*rig.Stature*.76f;
+                rig.PackPose.GetColumn(3),rig.PackPose.rotation);
+            bag.transform.localScale=Vector3.one*rig.Stature;
         }
 
         Mesh trestle,quarryStone,copperLoad,axe,pickaxe,flintPick,hoe,sickle,sheaf,flourSack,loaf,rod,trout,hammer,frameSaw,cart,wheels;
