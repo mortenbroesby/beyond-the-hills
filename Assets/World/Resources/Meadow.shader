@@ -102,20 +102,23 @@ Shader "Valley/Meadow" {
     if(_Hillside>.5) {
         float wash=valleyNoise(float2(.17*p.x+.06*p.y,.31*p.y-.08*p.x));
         float brush=valleyNoise(float2(p.x*1.6+p.y*.63,p.y*4.6-.81*p.x)+patches);
-        // Broad broken planes, without regular height bands.
-        float fold=valleyNoise(float2(p.x*.57+.29*p.y,p.y*.43-i.elevation*.55));
-        float3 granite=lerp(float3(.42,.47,.51),float3(.72,.69,.59),.34*wash+.66*fold);
-        // Warm planes face the sun. Broken flecks collect along the rock edge.
+        // A grass cap and foot surround narrow, fractured outcrops.
+        // Derivatives follow individual cliff triangles rather than smoothing
+        // their colours across the entire hill.
         float3 rockPoint=float3(p.x,i.elevation,-p.y);
         float3 face=cross(ddx(rockPoint),ddy(rockPoint));
         face*=sign(face.y)*rsqrt(max(1e-14,dot(face,face)));
-        float facet=dot(face,float3(-.44,.78,.44));
-        float vein=smoothstep(.57,.74,.58*fold+.42*brush);
-        granite*=.76+.24*facet+.075*brush+.035*grit+.12*vein;
-        granite+=float3(.08,.063,.045)*smoothstep(.7,.97,facet);
-        float moss=smoothstep(.35,.8,patches+.11*brush)*(1-smoothstep(.09,.26,i.slope));
-        float exposure=smoothstep(.087,.245,i.slope+.085*(fold-.5)+.043*(brush-.5));
-        land=lerp(land,granite*lerp(1,i.light,.73),exposure*(.98-.56*moss));
+        float fold=valleyNoise(float2(p.x*.57+.29*p.y,p.y*.43-i.elevation*.55));
+        float steep=1-face.y;
+        float exposure=smoothstep(.22,.40,steep+.14*(fold-.5)+.055*(brush-.5));
+        float2 slabs=float2(p.x+.66*p.y+.24*i.elevation,1.9*i.elevation+.32*p.y-.18*p.x);
+        slabs+=.21*float2(fold,brush);
+        slabs.x+=.38*floor(slabs.y);
+        float seam=smoothstep(.39,.5,max(abs(frac(slabs.x)-.5),abs(frac(slabs.y)-.5)));
+        float3 granite=lerp(float3(.39,.42,.42),float3(.74,.67,.53),.45*wash+.55*hash2(floor(slabs)));
+        granite*=.82+.30*dot(face,float3(-.44,.78,.44))+.10*brush+.08*grit-.16*seam;
+        float moss=smoothstep(.50,.75,patches+.15*brush)*.48;
+        land=lerp(land,granite,exposure*(.97-moss));
     }
     else land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
     float snow=smoothstep(9,13,i.elevation+2*patches-1.6*rock);

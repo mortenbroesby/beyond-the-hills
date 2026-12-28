@@ -76,6 +76,15 @@ namespace Hills
                     Shot("Raised");
                     break;
                 case 14:
+                    // The newly raised sample now drops two steps to the south.
+                    float y=world.Ground(-5,-13).y;
+                    if(y-world.Ground(-5,-12.75f).y>.08f || y-world.Ground(-5,-12.25f).y<.71f)
+                        throw new Exception("Missing grassy lip or cliff");
+                    if(town.ShapeLand(-5,-13,Earthwork.Lower,0)!=null) throw new Exception("Lower cliff");
+                    world.Refresh(0,reduced);
+                    if(Mathf.Abs(world.Ground(-5,-13).y-y+.4f)>.001f) throw new Exception("Cliff failed to recede");
+                    if(town.ShapeLand(-5,-13,Earthwork.Raise,0)!=null) throw new Exception("Recreate cliff");
+                    world.Refresh(0,reduced);
                     brush=Earthwork.Ramp;
                     MarkLand(target.Value);
                     break;
