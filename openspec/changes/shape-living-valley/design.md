@@ -32,3 +32,7 @@ Decisions 05, 06, 11, 12, 20 and 27. Preview a permanent cut to the lowest yard 
 ## Owner amendment after the dry terrain trial
 
 This supersedes the hill pass, earthworks, half-height landforms, foundations and experimental dry gaps. Restore the pre-pass land and normal interactions of 9100e867 for both roles. Retain the later illustrated ledger and menu changes, fitted bridges and crossing progression. Replace river rendering and channel profile using continuous curved banks sampled within the occupied grid, a submerged bed, and downstream exchange between cross sections. Test conservation, bounded depth, propagation delay, different velocities, shore contact, bridge work, fishing, placement, checkpoints and player views. Keep banks fixed during play. No flooding, player redirection or new crossing rules. Decisions 05, 06, 11, 12, 20 and 27 apply.
+
+## Meadow confluence
+
+Shape the village reach from continuous courses and radii before sampling wet cells. Feed a spring river into the main channel and conserve their combined volume. Share the union of both beds across presentation and gameplay. Keep a straight building reach away from the merge. Inspect the result against the Tunaån and Meander references at village scale.

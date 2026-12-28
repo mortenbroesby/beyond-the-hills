@@ -26,3 +26,7 @@ Offer excavation or a removable raised foundation when placing a building across
 ## River and meadow reset
 
 Continue the spline river rebuild with actual channel depth and moving water. Restore the earlier terrain, remove the hill baker and stop the elevation experiment. Keep the existing crossing rules, ordinary cave encounters, illustrated village ledger and improved Build menu.
+
+## Meadow confluence
+
+Following the owner review of Valley 452, replace the abrupt pinches with broad bends, gradual width changes and two rivers meeting upstream of the village. Keep both openings and the original crossing progression.

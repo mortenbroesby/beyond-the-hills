@@ -100,3 +100,14 @@ The game SHALL replace the hill experiment with the earlier terrain, retaining c
 #### Scenario: Use a bank
 - **WHEN** residents fish, drive a mill, place or reload a bridge
 - **THEN** water and its banks align with the playable terrain, and a completed crossing is still needed for the far side
+
+### Requirement: Two meadow rivers meet
+River Meadow SHALL contain a connected spring river and main river with gradually varying widths and a common downstream channel.
+
+#### Scenario: Look upstream
+- **WHEN** a resident or village explores upstream
+- **THEN** two curved beds meet without an intervening ridge and both currents supply the downstream reach
+
+#### Scenario: Use the banks
+- **WHEN** planning a crossing, walking, building or fishing near the fork
+- **THEN** both channels block ordinary land use, accessible dry banks allow fishing and a completed span opens its own wet cells only
