@@ -1,3 +1,11 @@
+## Builder’s book · decisions 27 and 29
+
+- [ ] 4. Exercise category switching, expansion, scroll, placement, research and grid management in the player proofs.
+- [ ] 5. Implement the illustrated binding, common project list, expandable plans and footer across categories.
+- [ ] 6. Check actual player captures and input at phone and desktop sizes and update the guide.
+
+## Earlier card layout
+
 - [x] 1. Check card geometry, first and last choices, drag cancellation and reopening in the player proof.
 - [x] 2. Replace the mixed-size controls with a scrollable set of uniform cards and preserve placement behaviour.
 - [x] 3. Check both player sizes and refresh the menu captures and guidance.
