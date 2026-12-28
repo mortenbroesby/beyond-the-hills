@@ -122,12 +122,12 @@ namespace Hills
                     Aim(-1,7,narrow ? 6 : 4); Shot("TerraceHome"); break;
                 case 24:
                     StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,false));
-                    if(!town.Shape(Town.Brush(-2,7,0),Grade.Raise,0)) throw new Exception("Raise high side");
+                    if(!town.Shape(Town.Brush(-3,7,0),Grade.Raise,0)) throw new Exception("Raise high side");
                     PlaceMode(Kind.Cottage); Aim(-2,7,5); Point(); GuestAction("Foundation");
-                    Aim(-2,7,4); Shot("Piers"); break;
+                    Aim(-2,7,narrow ? 5 : 4); Shot("Piers"); break;
                 case 25:
                     GuestAction("Rotate"); GuestAction("Cancel");
-                    if(town.Rise(-2,7)!=1 || town.Sites.Exists(s=>s.Foundation)) throw new Exception("Changed cancelled yard");
+                    if(town.Rise(-3,7)!=1 || town.Rise(-2,7)!=0 || town.Sites.Exists(s=>s.Foundation)) throw new Exception("Changed cancelled yard");
                     town.SetStock(Good.Plank,8);
                     PlaceMode(Kind.Cottage); Aim(-2,7,5); Point(); GuestAction("Foundation");
                     GuestAction(world.NeedsClearing(Town.Yard(-2,7,Kind.Cottage)) ? "Clear & build" : "Build here");
@@ -137,7 +137,7 @@ namespace Hills
                     for(int i=0;i<2400 && !raised.Complete;i++) town.Tick(.05f);
                     if(!raised.Complete || !Save()) throw new Exception("Finish raised cottage "+raised.Status);
                     StartValley(saved);
-                    if(!town.Sites.Exists(s=>s.Foundation && s.Complete) || town.Rise(-2,7)!=1 ||
+                    if(!town.Sites.Exists(s=>s.Foundation && s.Complete) || town.Rise(-3,7)!=1 || town.Rise(-2,7)!=0 ||
                         town.Rise(-2,8)!=0) throw new Exception("Restore supported cottage");
                     Aim(-2,7,4); world.VerifyFoundations(); Shot("RaisedHome"); break;
                 case 26:
@@ -148,7 +148,7 @@ namespace Hills
                         throw new Exception("Dismantle on piers");
                     StartValley(saved);
                     for(int i=0;i<2400 && town.Dismantling.Count>0;i++) town.Tick(.05f);
-                    if(town.Dismantling.Count!=0 || town.Rise(-2,7)!=1 || town.Rise(-2,8)!=0)
+                    if(town.Dismantling.Count!=0 || town.Rise(-3,7)!=1 || town.Rise(-2,7)!=0 || town.Rise(-2,8)!=0)
                         throw new Exception("Lost underlying slope");
                     Aim(-2,7,3); Shot("RecoveredSlope"); break;
             }
