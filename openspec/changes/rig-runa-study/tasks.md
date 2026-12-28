@@ -6,3 +6,4 @@
 - [ ] 1.4 Owner reviews the study in motion before deciding whether to commission game integration.
 - [ ] 1.5 Retarget and check Idle, Walk, Run and Wave from the existing CC0 source. Document the adjustments.
 - [ ] 1.6 Inspect baked contact shading and light clothing wear on both meshes.
+- [ ] 1.7 Review articulated hands from the palm, back and side in T-pose and motion.

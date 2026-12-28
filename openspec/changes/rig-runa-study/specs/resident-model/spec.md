@@ -32,3 +32,8 @@ The character study SHALL preserve the matched front and profile T-pose drawing,
 - **WHEN** the artist turns the traveller and switches between the two meshes
 - **THEN** the cloth has soft local contact shadows and gently worn edges in the same places
 - **AND** the mantle border and skirt embroidery follow the fabric in motion
+
+#### Scenario: Articulated hands
+
+- **WHEN** an artist compares the open greeting with the relaxed stance
+- **THEN** each hand has separate finger and thumb controls and the greeting opens the fingers

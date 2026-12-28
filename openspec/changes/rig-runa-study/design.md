@@ -17,3 +17,7 @@ The owner requested reuse of existing animation. Retarget Idle, Walk, Run and Wa
 ## Clothing amendment
 
 Use restrained baked contact shading at layered garments and subtle wear at exposed seams, cuffs, hems and leather. Keep lighting direction independent of the baked color. Retain the gold diamonds and seams in the fabric maps. Both densities should read as the same outfit.
+
+## Hand review
+
+Shape the thumb web, knuckle arc and fingertips in the bind pose. Use individual finger joints so the hands relax during idle, curl on a run and open for a wave.
