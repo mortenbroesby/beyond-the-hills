@@ -196,7 +196,8 @@ namespace Hills
                     break;
                 case 36: case 37:
                     if(step==37) { ReturnToTitle(); Open(Panel.Journey); }
-                    GuestAction("River Meadow");
+                    GuestAction("Meadow");
+                    if(step==36) Shot("MeadowChoice");
                     GuestAction(step==36 ? "Start as Runa" : "Start with a village");
                     if(town.SoloJourney!=(step==36) || world.Sculpted || !Save() || ValleySave.Load()?.Town.Hillside!=false)
                         throw new Exception("Flat opening");

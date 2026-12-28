@@ -73,11 +73,13 @@ namespace Hills
             {
                 var hit=new Rect(left,row,152,48);
                 float top=SatinPlate(hit,selected?176:0,324);
-                Label(left,top,152,48,text,size,true,selected ? new Color32(62,45,23,255) : Cream);
+                // The selected plate has a painted tick in its left margin.
+                int inset=selected ? 24 : 0;
+                Label(left+inset,top,152-inset,48,text,size,true,selected ? new Color32(62,45,23,255) : Cream);
                 return ActionAt(hit,text);
             }
-            if(Choice(x+18,y+9,ValleyName(Valley.Meadow),!highlands,17)) highlands=false;
-            if(Choice(x+182,y+9,HighlandsName,highlands,16)) highlands=true;
+            if(Choice(x+18,y+9,"Meadow",!highlands,18)) highlands=false;
+            if(Choice(x+182,y+9,"Highlands",highlands,18)) highlands=true;
             Heading(y+57,"Difficulty",49);
             if(Choice(x+18,y+88,"Easy",difficulty==Difficulty.Easy,19)) difficulty=Difficulty.Easy;
             if(Choice(x+182,y+88,"Normal",difficulty==Difficulty.Normal,19)) difficulty=Difficulty.Normal;
