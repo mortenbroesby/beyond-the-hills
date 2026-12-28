@@ -850,7 +850,7 @@ namespace Hills
 
         bool ChooseVisit(Worker w,int sharedHome=0)
         {
-            Outing plan = PlanVisit(w,sharedHome:sharedHome);
+            var plan = PlanVisit(w,sharedHome:sharedHome);
             if (plan.Gate == 0) return false;
             BeginVisit(w,plan.Gate);
             return true;

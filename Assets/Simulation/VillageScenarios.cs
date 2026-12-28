@@ -51,13 +51,14 @@ namespace Hills
             FinishedSite(Kind.Cottage,4,0);
             FinishedSite(Kind.FamilyCottage,-9,0);
             FinishedSite(Kind.FamilyCottage,-9,3,2);
-            FinishedSite(Kind.FamilyCottage,-18,0);
+            FinishedSite(Kind.FamilyCottage,-12,-9);
             FinishedSite(Kind.FamilyCottage,4,3,2);
             FinishedSite(Kind.Longhouse,-14,0);
             FinishedSite(Kind.Longhouse,-14,3,2);
 
-            foreach(var (a,b,c,d) in new[]{(-18,1,4,1),(-14,2,-7,2),(-7,1,-7,2),(4,1,4,2),
-                (-10,-4,0,-4),(-7,-4,-7,1),(-2,1,-2,9),(-14,9,5,9)})
+            foreach(var (a,b,c,d) in new[]{(-14,1,4,1),(-14,2,-7,2),(-7,1,-7,2),(4,1,4,2),
+                (-10,-4,0,-4),(-7,-4,-7,1),(-12,-8,-10,-8),(-10,-8,-10,-7),(-10,-7,-7,-7),
+                (-7,-7,-7,-4),(-2,1,-2,9),(-14,9,5,9)})
                 if(!BuildRoad(a,b,c,d)) throw new InvalidOperationException($"Missing village lane at {a},{b}");
         }
 
@@ -78,10 +79,10 @@ namespace Hills
             t.GrainSeeds=32;
             t.SetStock(Good.Log,12);
             t.SetStock(Good.Stone,24);
-            foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-6),(Kind.Quarry,-18,-5),(Kind.Bakery,-7,12),
+            foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-6),(Kind.Quarry,-15,-8),(Kind.Bakery,-7,12),
                 (Kind.Woodcutter,3,-3),(Kind.Windmill,4,-10),(Kind.Farm,-15,11),
-                (Kind.Woodcutter,-21,-8),(Kind.Quarry,-18,4),(Kind.Bakery,-21,4),
-                (Kind.Carpenter,1,12),(Kind.Windmill,4,12),(Kind.Woodcutter,-22,-4)})
+                (Kind.Woodcutter,-8,-8),(Kind.Quarry,-3,-8),(Kind.Bakery,-13,-13),
+                (Kind.Carpenter,-8,-13),(Kind.Windmill,-3,-13),(Kind.Woodcutter,2,-13)})
                 if(!t.Place(kind,x,z)) throw new InvalidOperationException($"Missing building project {kind} at {x},{z}");
             t.PrepareHarvest(-3,12);
             t.OpenDay();
@@ -123,7 +124,7 @@ namespace Hills
             t.Gears=16;
             t.BrassIngots=4;
             t.CopperIngots=5;
-            foreach(var (kind,x,z) in new[]{(Machine.Workshop,-5,-5),(Machine.Generator,-18,-6),
+            foreach(var (kind,x,z) in new[]{(Machine.Workshop,-5,-5),(Machine.Generator,-17,-9),
                 (Machine.Battery,-8,-8),(Machine.Battery,-7,-8),(Machine.Battery,-8,-9),(Machine.Battery,-7,-9)})
             {
                 if(!t.ChangeMachine(kind,x,z,false)) throw new InvalidOperationException("Missing "+kind);
@@ -137,9 +138,9 @@ namespace Hills
                 }
                 if(kind==Machine.Workshop) t.OrderMachine(m,HandBatch.Gear);
             }
-            foreach(var (x,z) in new[]{(-17,-7),(-11,-8),(-5,-8),(-2,-3),(-11,-13),(-5,-13),(-17,-14),(1,-10),(-9,-1),(-2,4)})
+            foreach(var (x,z) in new[]{(-17,-7),(-11,-8),(-5,-8),(-2,-3),(-11,-14),(-5,-14),(-17,-14),(1,-10),(-9,-1),(-2,4)})
                 if(!t.ChangePole(x,z,false)) throw new InvalidOperationException("Missing power pole "+x+","+z);
-            foreach(var (x,z) in new[]{(-19,-16),(-10,-15),(-3,-12)})
+            foreach(var (x,z) in new[]{(-19,-16),(-12,-17),(-5,-17)})
                 if(!t.ChangeTurbine(x,z,false)) throw new InvalidOperationException("Missing turbine "+x+","+z);
             if(!t.ChangeMotor(staffed,false) || !t.ChangeMotor(automatic,false) || !t.ChangeFeeder(automatic,false))
                 throw new InvalidOperationException("Missing sawmill drive");

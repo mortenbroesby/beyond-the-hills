@@ -42,13 +42,20 @@ Shader "Valley/Resident" {
         float inv=rsqrt(max(1e-14,max(dot(t,t),dot(bit,bit))));
         n=normalize(n*bump.z+(t*bump.x+bit*bump.y)*inv);
     }
-    float diffuse=dot(n,normalize(float3(-.8,1,.2)));
+    float diffuse=dot(n,sunBearing(float3(-.8,1,.2)));
     float light=.78+.30*diffuse+.045*max(0,n.y);
     // Gentle bounce under the brow and reflected sky on the shoulders.
     light+=.04*max(0,n.y)-.055*saturate(-n.y);
     float rim=pow(1-saturate(dot(n,unity_CameraToWorld._m02_m12_m22)),3);
     float3 cloth=saturate(dye*light+.045*rim);
-    return float4(displayColor(lerp(cloth,daylight(cloth),.68)),1);
+    cloth=lerp(cloth,daylight(cloth),.68);
+    if(_LightBounds.w>.5) {
+        float2 p=i.world.xz*float2(1,-1);
+        float4 lamp=valleyField(p);
+        cloth=outsideLight(cloth,p,lamp,.17*saturate(-n.y),.6+.4*diffuse,1);
+        cloth+=_Climate.y*float3(.122,.108,.073)*rim*saturate(diffuse+.24);
+    }
+    return float4(displayColor(cloth),1);
  }
  ENDCG
  }

@@ -11,7 +11,7 @@ namespace Hills
         readonly Mesh[] axles=new Mesh[4];
         static Quaternion FacingRotation(int facing) => Quaternion.Euler(0,90*facing,0);
 
-        public enum MapPlace { None, Site, Camp, Post, Mill, Inn, Discovery, Clearance, Baker }
+        public enum MapPlace { None, Site, Camp, Post, Mill, Inn, Discovery, Clearance }
 
         // Test a tap against the visible surfaces, not a circle around the door.
         // Reuse buffers and reject distant meshes before reading any triangles.
@@ -74,9 +74,6 @@ namespace Hills
             Test(post,MapPlace.Post);
             Test(meadowMill,MapPlace.Mill);
             Test(lanternInn,MapPlace.Inn);
-            Test(breadSign,MapPlace.Baker);
-            Test(hillBakery,MapPlace.Baker);
-            Test(hillBaker,MapPlace.Baker);
             for(int i=0;i<town.LeadCount;i++)
                 if(town.Lead(i).Kind is not (Secret.Chest or Secret.Rune)) Test(secrets[i],MapPlace.Discovery,i);
             return result;
@@ -86,17 +83,10 @@ namespace Hills
 
         Mesh personalCabin;
 
-        readonly Dictionary<(Kind,bool),Mesh> footings=new();
-
-        Vector3 SitePosition(int x,int z,Kind kind,int facing,bool foundation) => foundation ?
-            new Vector3(x,town.FloorLevel(x,z,kind,facing)*Town.LevelHeight,-z) : Ground(x,z);
-
-        Vector3 SitePosition(Site site) => SitePosition(site.X,site.Z,site.Kind,site.Facing,site.Foundation && !site.Clearing);
-
-        Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false,bool personal=false,bool hillside=false,bool foundation=false)
+        Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false,bool personal=false)
         {
             if(kind==Kind.Hall && stage==4) return Hall(x,z,facing);
-            if(personal && !personalCabin) personalCabin=Keep(new BuildingModel().PersonalCabin(hillside));
+            if(personal && !personalCabin) personalCabin=Keep(new BuildingModel().PersonalCabin());
             var model=personal ? personalCabin : StructureMesh(kind,stage,flourMill);
             var root=Root(kind.ToString(),x,z);
             if(kind==Kind.Forager) root.localScale=Vector3.one*.8f;
@@ -106,16 +96,6 @@ namespace Hills
             props.SetFloat("_Hall",1);
             if(kind==Kind.Tavern) props.SetFloat("_Inn",1);
             body.SetPropertyBlock(props);
-            if(foundation)
-            {
-                int level=town.FloorLevel(x,z,kind,facing);
-                bool stairs=town.Rise(Town.GateX(x,facing,kind),Town.GateZ(z,facing,kind))<level;
-                root.position=new Vector3(x,level*Town.LevelHeight,-z);
-                if(!footings.TryGetValue((kind,stairs),out var mesh))
-                    footings[(kind,stairs)]=mesh=Keep(new BuildingModel().RaisedFloor(kind,stairs));
-                var floor=Draw("Stone piers",mesh,solidSurface,root);
-                floor.transform.localScale=Vector3.one/root.localScale.x;
-            }
             if(stage!=4) return root;
 
             Transform Machine(string label,Mesh mesh,Vector3 position)
@@ -280,17 +260,11 @@ namespace Hills
                 var s=town.Sites[i];
                 var body=houses[i].Find("Structure");
                 var bounds=body.GetComponent<MeshFilter>().sharedMesh.bounds;
-                if(s.Foundation)
-                {
-                    var floor=houses[i].Find("Stone piers").GetComponent<MeshFilter>().sharedMesh.bounds;
-                    if(floor.min.y> -1 || floor.max.y<0 || s.Kind==Kind.Cottage && (floor.min.x> -1.29f || floor.max.x<.29f))
-                        throw new System.Exception("Unsupported sill "+floor);
-                }
                 // The barn is centred on its gate. Its bound straw projects to -0.89.
                 float front=s.Kind switch { Kind.Farm=>-.90f, Kind.Warehouse or Kind.FamilyCottage=>-1.05f, _=>-.83f };
                 float back=s.Kind switch { Kind.Farm=>.90f, Kind.Warehouse or Kind.FamilyCottage=>2.5f, _=>1.75f };
                 float height=s.Stage<2 ? .18f : 1;
-                if(body.position!=SitePosition(s) || body.rotation!=FacingRotation(s.Facing) ||
+                if(body.position!=Ground(s.X,s.Z) || body.rotation!=FacingRotation(s.Facing) ||
                    bounds.min.y>.01f || bounds.max.y<height || bounds.size.z<1 ||
                    bounds.min.z<front || bounds.max.z>back)
                     throw new System.Exception("Misaligned building "+s.Kind+" "+bounds);

@@ -11,6 +11,19 @@ static class OrientationChecks
 
     public static void Run()
     {
+        // The proposed door and first existing gate connect before a later gate fails.
+        var access=new Town();
+        access.Sites.Add(new Site {Kind=Kind.Cottage,X=-5,Z=0,Complete=true});
+        access.Sites.Add(new Site {Kind=Kind.Cottage,X=-9,Z=0,Complete=true});
+        var last=access.Sites[^1];
+        Check(access.CanPlace(Kind.Cottage,5,0,0,out bool blocked) && !blocked,"All gates reachable");
+        last.X=-5;
+        last.Z=-1;
+        Check(!access.CanPlace(Kind.Cottage,5,0,0,out blocked) && blocked,"Last door inside the first wall");
+        last.X=-9;
+        last.Z=0;
+        Check(access.CanPlace(Kind.Cottage,5,0,0,out blocked) && !blocked,"Retry with the door clear");
+
         var span=new Town();
         Check(span.CanPlace(Kind.Cottage,5,0) && span.BuildBridge(0),"Order bridge on open land");
         for(int facing=0;facing<4;facing++)
