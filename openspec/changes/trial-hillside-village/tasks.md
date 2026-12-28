@@ -3,7 +3,7 @@
 - [x] 1.2 Integrate sculpted terrain, level floors, stone bases, stairs, terraces and inset housing.
 - [x] 1.3 Add scenario selection, landscape controls and player proofs.
 - [x] 1.4 Exercise representative Unity terrain and mesh tooling, record tradeoffs and limits.
-- [ ] 1.5 Verify simulation, Mac and packaged Web, mobile controls and share a tunnel.
+- [x] 1.5 Verify simulation, Mac and packaged Web, mobile controls and share a tunnel.
 - [ ] 1.6 Owner plays the prototype before any adoption or economy design.
 - [x] 1.7 Compare the new surface and original triangles in the same trial, including picking.
 - [x] 1.8 Compare the calmer palette, ridge shapes, turf and approach details on the same cameras.
@@ -15,6 +15,7 @@
 From title Settings choose Scenarios → Hillside village. This temporary settlement starts with eight residents under player control. Pan toward the upper left to inspect the escarpment. Choose Land, tap a clear patch and Apply. Raise and Lower change one sample, the other tools affect three by three. Ramp turns in quarter turns. Try classic and Try sculpted compare the same edits and settlement. Done resumes normal inspection. Use Build to preview cottages at different bearings. The temporary checkpoint remembers the ground. Exiting the trial discards it.
 
 ## Evidence and limits
+- The full Release simulation suite passed. In packaged WebGL 1.0.862, Chrome touch emulation with safe insets opened the trial at 390×844, raised a point from 9 to 10 and switched to classic. At 844×390 the selection remained, switching back to sculpted and lowering restored 9. Done restored the village toolbar. Rotation back to portrait completed without reported browser or shader errors. Verified the temporary tunnel served the packaged index and WebAssembly response.
 - Release simulation checks include `dotnet run --project Tests -c Release -- --hillside`. Checked loaded quarry deliveries, sloped cottage completion after recovery, all six brushes, gate rejection, route cost and invalid edits. [Occupied land cases](../protect-landscape-edits/tasks.md) use the same settlement.
 - Unity ProofMac `-valleyScenario hillside` passed at 1280×720, 390×844 and 844×390. Reviewed Arrival, Base, Inset, Rear, Summit, Highlands, Ridge and Classic. Checked a camera turn and ground picking, raising and lowering at the shoulder, and restoration. Compared grass and clover against the broad painted wash and the first pass with the same cameras. The final ridge has short faces separated by turf. The room uses a fitted rock shell, without a diggable roof.
 - The village toolbar contains Land. The landscape panel takes its place at the bottom. Resident mode clears the panel. Drag and Resident captures show the thumb moving within the anchored bottom-left ring and returning. The earlier scenario regression checks passed at both phone sizes, along with dock and recovery.
