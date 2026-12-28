@@ -36,3 +36,7 @@ Head 0c144c69 passed coverage, replay and simulation. Codex review reported no m
 - [ ] 4.1 Refine stone profiles, edge breaks and surface relief while keeping paths and props fixed.
 - [ ] 4.2 Compare the same entrance, seam, close-up and ladder cover with the previous kit. Verify the player builds and request owner review.
 - [ ] 4.3 Compare the three study shapes in front and right-side views, verify mapped colour and bump relief on the fitted forms.
+
+## Mine doors and return
+- [ ] 5.1 Replace ascent and arch exit with direct return from all levels, including pause and mid-strike. Verify starting spot, camp, village and recovery.
+- [ ] 5.2 Model the outdoor and indoor thresholds and recessed shaft, verify and inspect the same player views.

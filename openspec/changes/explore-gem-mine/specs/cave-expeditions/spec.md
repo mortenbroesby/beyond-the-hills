@@ -51,7 +51,7 @@ The player SHALL find the way deeper through varied persistent floors.
 #### Scenario: Reachability
 
 - **WHEN** a new valley generates its mine
-- **THEN** every level has a reachable entrance, deposits and a way down except at the bottom, and reversing course is always safe
+- **THEN** every level has a reachable entrance, deposits and a way down except at the bottom, and returning home is always safe
 
 #### Scenario: Solo visit before founding
 
@@ -105,3 +105,19 @@ The visual trial SHALL use original reusable mine geometry throughout.
 - **WHEN** the fin, loose block and layered shelf are viewed from front and right
 - **THEN** each has a different profile in both directions and the loose block has a visible Y fracture
 - **AND** mapped colour and surface relief remain attached to the rock as the camera turns
+
+### Requirement: Direct return and descent
+
+Runa SHALL have a direct return home at every depth without upward ladders.
+
+#### Scenario: Leave at any time
+
+- **WHEN** Runa selects Return home while exploring, paused or mining
+- **THEN** she immediately appears at the village hall gate, her camp approach or her starting position if she has neither
+- **AND** an unfinished stroke grants nothing and saved inventory, progress and completed discoveries persist
+
+#### Scenario: Inspect entrance and descent
+
+- **WHEN** Runa approaches the mine and explores inside
+- **THEN** the surface arch and arrival have visible timber portals and a descending ladder is recessed in a framed hole
+- **AND** no ladder or action leads to a previous level

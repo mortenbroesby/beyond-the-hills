@@ -33,3 +33,7 @@ Review new models beside playable Runa and villagers at gameplay distance and cl
 Split long planar edges, vary chips and crown breaks and shade mineral grain at a finer scale. Keep the same gameplay scale, gallery lights and clearances for comparison. Bound chunk size to prevent 16-bit overflow. Check the same seed and close views on both sides of the comparison. Hold for human review.
 
 Match the study’s three profiles and their depth, including twin sloping toes, gold in a Y fracture, and a quartz band over an undercut. Map an original tiling stone colour field over the geometry, derive fine height detail and perturb the lighting normal separately. Keep the study outside the build. Check the three forms from the front and right alongside gameplay captures.
+
+## Return home amendment
+
+This supersedes returning to the arch and upper ladders. Runa can leave even while paused or working. Cancel any unearned extraction and place her immediately at her hall gate, camp approach or original starting position before camp. Restore the personal camera. Keep inventory and discoveries, checkpoint the return and retain the independent ruins choice. Replace the upward ladder with a timber portal and frame the downward hole with heavy squared logs, iron pins, a dark lining and recessed rungs.

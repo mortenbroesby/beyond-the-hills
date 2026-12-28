@@ -23,3 +23,5 @@ Record the owner's standing model fidelity rule for all contributors. Preserve b
 The owner requested higher resolution rocks after seeing the first custom pass. Preserve the ten identifiable forms while refining their geometry and surface detail.
 
 Use the new front and right-side studies of the fin, split block and overhang to shape three showcase rocks with colour mapping and bump relief.
+
+Replace floor-by-floor ascent with direct Return home at any depth. Model the exterior portal, arrival and downward shaft to match the reference.
