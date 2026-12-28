@@ -1,0 +1,3 @@
+- [ ] 1. Characterize current building placement outcomes and crowded planning cost.
+- [ ] 2. Reuse the search within each candidate and challenge disconnected gates and changed obstacles.
+- [ ] 3. Compare placement, simulation and replay outcomes, timing and packaged crowd checks.
