@@ -1,5 +1,7 @@
 # Editing Runa and the fitted villagers
 
+Follow the [three-pass character workflow](../../art/village-cast/README.md#review-every-character) from T-pose drawings through in-game review.
+
 The [lighter traveller](../../art/runa-study/Runa-low-rig.glb) is the game master. See [Runa in motion](../../art/runa-study/README.md) for the reference art, higher resolution model and source credits.
 
 Use Node 22. From this directory run
