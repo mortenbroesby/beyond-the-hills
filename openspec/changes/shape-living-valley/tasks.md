@@ -51,6 +51,8 @@ Review follow-up moved the high point off the cottage anchor and aligned plume a
 ## River and meadow reset
 
 The preceding sections record earlier trials. The owner has retired the mountain pass, baker and editable elevation.
-- [ ] Restore the earlier meadow and ordinary interactions, preserving later unrelated interface work.
-- [ ] Rebuild and verify curved channel, bed, flow, fishing contact and crossing rules.
-- [ ] Inspect packaged views and verify controls, simulation and checkpoint recovery.
+- [x] Restore the earlier meadow and ordinary interactions, preserving later unrelated interface work.
+- [x] Rebuild and verify curved channel, bed, flow, fishing contact and crossing rules.
+- [x] Inspect packaged views and verify controls, simulation and checkpoint recovery.
+
+The Release Tests executable passed both --reach and the full suite. ProofMac passed river, splines, reeling, firsttrip, bridgegain, recovery, ledger, quick-village and meadow at 1280×720. River, dock, quick-village, reeling and recovery passed at 390×844 and 844×390. Reviewed the starts, banks, pool, completed span, ledger, fishing and dock at rest, drag and release. Survey shots reveal fog for inspection. Flow is confined to the channel and resets on load. Owner visual acceptance and physical phone testing remain open.

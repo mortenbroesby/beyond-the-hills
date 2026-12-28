@@ -180,7 +180,6 @@ namespace Hills
             Visual<BookStitches>(new Rect(x+6,y+6,w-12,tray.height-12));
             Emblem(x+20,y+11,39,VillageTile(MapCommand.Build));
             Label(x+64,y+5,w-128,48,"Build",28,true,Cream);
-            if(town.OpenMeadow && Button(x+65,y+7,83,"Land",size:16,h:43)) { EarthMode(); return; }
             if(Button(tray.xMax-57,y+7,46,"×",size:22,h:44)) { Map(); return; }
 
             float rail=narrow ? 82 : 95;

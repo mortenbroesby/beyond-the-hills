@@ -36,10 +36,6 @@ Use [painted portraits](art/village-cast/README.md#story-portraits) in conversat
 
 A red mill turns beside a cold stream. Sunlight catches the white trim and the end of the log Marta carries. At district scale, you see where the timber is going. Lean closer and one of the mossy stones beside the bridge appears to be asleep.
 
-The selected [terrace study](openspec/changes/shape-living-valley/design.md) refines the mountain silhouette. Keep broad grassy steps buildable, expose small bands of rock on steeper edges, tuck the working oven under turf and carry moving water around bends. Compare the whole landscape and the conversation distance from actual play.
-
-The [hill pass trial](openspec/changes/carve-hill-baker-pass/tasks.md) follows the selected mountain, turf house and [baker studies](art/folklore-study/README.md). Read the route by the pale track, exposed stone and spray, then chimney smoke and oven light. At conversation distance keep both sets of hands and the peel visible. Review the playable interpretation with the owner before extending it to other neighbours.
-
 That is the order of attention. **See the work first, recognise the people next, discover the folklore last.**
 
 [Reference order](#reference-order) · [The valley](#the-valley) · [People](#people) · [Projection](#projection) · [First interaction](#first-interaction) · [Current assessment](#current-assessment) · [Proposed sequence](#proposed-sequence)

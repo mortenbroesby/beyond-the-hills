@@ -66,7 +66,7 @@ namespace Hills
                         hall ? BuildingModel.Flue : furnace ? BuildingModel.MetalFlue(site.Kind) : BuildingModel.OvenFlue;
                     plume.transform.rotation = View.transform.rotation;
                     plume.transform.localScale = new Vector3(.32f,.39f,1)*width;
-                    plume.transform.position = SitePosition(site)
+                    plume.transform.position = Ground(site.X,site.Z)
                         + FacingRotation(site.Facing)*flue - View.transform.right*(.0896f*width);
                 }
             }
