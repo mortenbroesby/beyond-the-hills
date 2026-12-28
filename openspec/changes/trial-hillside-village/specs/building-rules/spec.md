@@ -26,3 +26,7 @@ The temporary Hillside village SHALL demonstrate highlands, adaptive housing and
 #### Scenario: Preserve the meadow
 - **WHEN** the player compares the slope from the same camera at walking and settlement scale
 - **THEN** the original grass and clover remain visible across open ground, with less extreme shifts between yellow-green light and blue shade
+
+#### Scenario: Grass breaks into cliffs
+- **WHEN** an edit creates a steep drop in sculpted mode
+- **THEN** the surface forms a grass-covered shoulder and a steeper exposed stone face, returning to meadow as the slope is eased, with picking on the same triangles
