@@ -47,3 +47,5 @@ Add a shallow underground stream, local mystical colour, small fleeing spiders a
 Owner colour amendment: Keep the underground river near black under the rails, with narrow silver ripples that reveal the current.
 
 Let sound lead Runa to a mineral pool. Reward stillness with glowworms and leave traces of earlier miners without adding prompts.
+
+Replace the oversized pair with several very small near-black spiders climbing the stream bank rocks.

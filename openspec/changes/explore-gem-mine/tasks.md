@@ -90,3 +90,5 @@ C18 passed all seven Mac journeys. Inspected Entrance and Arrival2 without the l
 C22 ProofMac gem-mine passed at 390×844, 844×390 and 1280×720. Compared Stream against C20 and inspected AfterRetreat, Seam1, Seam4 and Spring. The water reads near black with silver streaks. The fifth bay has a marked stone and hanging glowworms above the reflected mineral colours. The top HUD crops some of the overhang in the close landscape proof. The proof checks the distance curve, Nature mute, reduced motion, resting glow, spider retreat, music play/mute/resume and return. It positions Runa for deep shots, so listening through an ordinary approach still needs human review. Verified the one-minute audio loop separately.
 
 First-level mesh samples in triangles: supports 11,550, railway 13,765, water with banks 2,351, lantern 3,024, spider 1,632, shaft 1,900, cover 566, gem seam 854. Counts reflect the silhouette and footprint, with shared mesh instances for lanterns and spiders. Owner approval remains open.
+
+- [ ] 10.1 Verify small dark climbers, surface contact, independent motion, proximity retreat and reduced motion in the player.

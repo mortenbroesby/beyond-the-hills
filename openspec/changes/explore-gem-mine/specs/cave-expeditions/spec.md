@@ -158,3 +158,8 @@ The mine SHALL have peaceful environmental motion and an original underground sc
 - **WHEN** Runa stops at the fifth level pool
 - **THEN** glowworms gradually light up overhead and tally marks remain beside the spent seam
 - **AND** reduced motion gives a steady view without animated rings or new prompts
+
+#### Scenario: Watch the bank stones
+- **WHEN** Runa waits near the crossing
+- **THEN** several very small near-black spiders climb the stone faces independently
+- **AND** nearby spiders retreat when approached, without combat, prompts or movement blocking
