@@ -2756,6 +2756,55 @@ namespace Hills
         Worker returningBuilder;
         int plankFrames,recallFrame,stockOnRecall;
         bool fixedView,studyClose;
+        // Insert three render-only frames at the hammer lift and saw stroke.
+        // Keep the worker journey on its original simulation clock.
+        ProofAction CheckWorkerStill(int step)
+        {
+            int after=step<=108 ? 105 : 206;
+            int extra=step-after;
+            if(extra is >=1 and <=3)
+            {
+                world.Refresh(0,extra==2);
+                string pose=after==105 ? "Hammer" : "Saw";
+                Shot(pose+(extra==1 ? "Paused" : extra==2 ? "Reduced" : "Resumed"));
+                return ProofAction.Hold;
+            }
+            return CheckWorkerMotion(step-(step>209 ? 6 : step>108 ? 3 : 0),true);
+        }
+
+        int depositedAt;
+        ResidentRig returnedRig;
+
+        ProofAction CheckWorkerReassignment(int step)
+        {
+            if(depositedAt==0)
+            {
+                var action=CheckWorkerRecall(step);
+                if(recallFrame==step) returnedRig=world.WorkerModel(returningBuilder);
+                if(action==ProofAction.Finish) depositedAt=step;
+                return ProofAction.Hold;
+            }
+            if(step>=719) throw new Exception("Worker was not reassigned");
+            AdvanceFrame(1f/24);
+            var worker=returningBuilder;
+            world.Focus(worker.FootX,worker.FootZ);
+            if(world.WorkerModel(worker)!=returnedRig) throw new Exception("Worker model replaced");
+            if(step==depositedAt+12)
+            {
+                returnedRig.VerifyReleased();
+                Shot("Released");
+                if(!town.Place(Kind.Woodcutter,-5,0)) throw new Exception("Reorder after recall");
+            }
+            if(step>depositedAt+12 && worker.Cargo==Good.Plank && worker.HammerPickup==0)
+            {
+                world.CheckPlankContact(worker,step);
+                Shot("Reassigned");
+                Debug.Log($"REASSIGNED {step} {worker.Name}");
+                return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckWorkerRecall(int step)
         {
             if(step>=719) throw new Exception("Worker recall timed out");
@@ -2847,7 +2896,7 @@ namespace Hills
             world.Focus(x,z);
             bool movie=Environment.GetEnvironmentVariable("VALLEY_WORK_FRAMES")=="1";
             world.Size=(movie || studyClose) ? 1.38f : Screen.height>Screen.width ? 3.9f : 2.5f;
-            if(movie || step%15==0 || fixedView && step is 10 or 12 or 14 or 16 or 79 or 80 or 82 or 84 or 98 or 106 or 194 or 197 or 203)
+            if(movie || step%15==0 || scenario=="worker-still" && step==203 || fixedView && step is 10 or 12 or 14 or 16 or 79 or 80 or 82 or 84 or 98 or 106 or 194 or 197 or 203)
                 Shot($"Work{step:000}");
             return ProofAction.Hold;
         }

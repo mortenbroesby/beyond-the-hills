@@ -6,6 +6,9 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
+#if VALLEY_PROOF
+        internal ResidentRig WorkerModel(Worker worker) => walkers[town.Workers.IndexOf(worker)].Model;
+#endif
         // Sample the renderer after positioning. Keep allocations out of timed runs.
         internal void TraceWorkPose(Worker worker,int step)
         {
@@ -44,6 +47,13 @@ namespace Hills
         // Only the worker journeys opt in. Each comparison starts a new player.
         internal static bool Rehearse,CorrectHands,LookAtTask,SecondFit,FitReach;
         internal static bool Handoff;
+#if VALLEY_PROOF
+        internal void VerifyReleased()
+        {
+            if(fitted.Supporting || fitted.Bracing || fitted.Cup!=0 || fitted.Attention!=0 || release!=0)
+                throw new System.Exception("Worker retained a previous task target");
+        }
+#endif
         float workPhase,release;
         Worker carrier;
         internal float DrawHammer => SmoothStep(0,1,1-release*2);

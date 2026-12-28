@@ -1,11 +1,11 @@
 - [x] 1. Capture the original packaged worker sequence, cancellation and swing. Index visible defects by frame and trace the final pose writer.
 - [x] 2. Add independent contact checks with a deliberately displaced negative control. Verify matching job outcomes.
-- [ ] 3. Compare targeted two-arm IK and bounded gaze independently with baseline and Unity Animation Rigging. Check target loss, reassignments and reuse.
-- [ ] 4. Review matched player captures across four bearings, normal and close views, phone orientations, pause, reduced motion, a second body and Runa.
+- [x] 3. Compare targeted two-arm IK and bounded gaze independently with baseline and Unity Animation Rigging. Check target loss, reassignments and reuse.
+- [x] 4. Review matched player captures across four bearings, normal and close views, phone orientations, pause, reduced motion, a second body and Runa.
 - [ ] 5. Compare matched Mac and Web costs and record regressions, unsupported cases and a recommendation. Review with the owner before any rollout.
 
 - [x] 6. Isolate the full proof's frame 349 road check before rerunning step 1. On unchanged 9100e867 the 640×480 worker-motion journey captured frames 1–349 then failed with “Second route to the workshop” before the job could finish.
-- [ ] 7. Compare replacement pickup, release, hammer and saw motions against the same worker without corrections, then with corrections. Assess full-body timing separately from IK.
+- [x] 7. Compare replacement pickup, release, hammer and saw motions against the same worker without corrections, then with corrections. Assess full-body timing separately from IK.
 - [ ] 8. Audit locomotion, idle and social gestures, carrying, farming, chopping, mining, fishing and other tool work for Runa and villagers. Record visible reasons to retain, correct or replace each family before widening implementation.
 
 ## Mac baseline on 9100e867 with proof isolation
@@ -47,7 +47,7 @@ A normal 390×844 view at bearing 0 also passed. Inspected the wind-up and saw a
 
 On the graph build Runa passed runa-stride (390×844) and fishing-hands (844×390). All 34 stride journey PNGs and all 19 fishing and equipment PNGs were byte-identical to their package-free controls. This verifies preservation of her existing motion in these journeys.
 
-- [ ] 9. Run matched one-worker and Building Rush measurements plus controlled active and inactive poses on both player targets. Record counts and measurement limitations for step 5.
+- [x] 9. Run matched one-worker and Building Rush measurements plus controlled active and inactive poses on both player targets. Record counts and measurement limitations for step 5.
 
 The d692ab10 package-free Mac proof passed worker-contact with the corrected analytical solver (bearing 3, 844×390). Its 335 POSE rows, 65 PLANK rows and 37 PNGs matched the same analytical solver in the package-enabled proof.
 
@@ -74,7 +74,7 @@ The graph took roughly twice as long as fitted corrections in both active pose w
 
 For worker-contact set VALLEY_WORK_REACH, VALLEY_WORK_BODY, VALLEY_WORK_GAZE and VALLEY_WORK_HANDS to 1. Set VALLEY_WORK_BEARING to 0–3. Compare 844×390 at normal scale with 390×844 and VALLEY_WORK_CLOSE=1. Enable VALLEY_WORK_HANDOFF=1 for the approach and release treatment. Do not set VALLEY_WORK_FRAMES for these shots because it forces close zoom.
 
-- The first handoff take passed all eight Mac journeys with 42 images, 65 loaded frames and 335 settled samples each. Bearing 0 shows both palms turning before the board appears in Work014–015. The two 844×390 takes at bearing 3 differed only in Work010, 012, 014, 080, 082 and 084. Contact and settled logs were identical. The recall again returned one plank at 41. The short body completed the same job. Reject the first release. In the clear portrait at bearing 0 the hammer moves while both palms are open in Work080.
+- The first handoff take passed all eight Mac journeys with 42 images, 65 loaded frames and 335 settled samples each. Bearing 0 shows both palms turning before the board appears in Work014–015. The two 844×390 takes at bearing 3 differed only in Work010, 012, 014, 080, 082 and 084. Contact and settled logs were identical. The recall again returned one plank at 41. The taller Erik fit completed the same job. Reject the first release. In the clear portrait at bearing 0 the hammer moves while both palms are open in Work080.
 - Compare Work105 and Work203. At bearing 0 the hammer lift, bracing arm and bent knees read in silhouette. At bearing 1 the hammer is clear above the foundation but the finished wall hides the saw. At 2 the raised hammer overlaps the head in projection and roof timbers cross the saw. At 3 the blade is visible, but a fir hides part of the stance. These are actual player occlusions. They do not prove a joint or tool passed through a surface.
 - Runa's portrait runa-stride Stride09 and Stride26 retain a readable stride, pack and braid. The red garment ends high on the shoulders. The side-on Forged hammer proof shows thin disconnected-looking red edges at the back. Keep the walking identity and review the garment separately. The fishing-hands Cast2 rod and float read clearly. The free hand hangs beside the skirt. The axe, hammer, hoe and pick equipment plates use the same held pose, so those plates check proportions only.
 - Portrait boulders passed. In Swing00 the flint point reaches the rock, but the striking forearm appears elongated and the free hand sits near the torso. Swing12 and Swing24 show little help from the planted legs. Revisit reach, weight transfer and counterbalance on the sampled traveller path before changing tool scale. A projected image alone cannot establish the amount of bone stretch.
@@ -86,3 +86,33 @@ At 844×390 the residents, living-village and saw-feed journeys passed. WorkFocu
 Final Mac handoff take at 390×844, bearing 2, close. Worker-contact passed for Marta, second body (VALLEY_WORK_ERIK=1) and body-only control (hands and gaze off, reach retained). Each produced 65 loaded frames and 335 settled samples. Worker-recall again returned exactly one plank at 41. On all three deliveries DRAW measured 0.00000 at the belt in frames 80–83 and at the moving shaft contact in 84–89. Work080, 082, 084 and 090 show the open palms, return to belt, grasp and lift. The shaft ends at 0.193 above the origin, the leather grip at 0.045 and the collar starts at 0.139. The hand slides from 0.105 to zero with no mesh scaling. The test measures a palm landmark, not every finger. The board still transfers directly to the stack at the simulation event. It needs distinct set-down staging. This take has not been profiled or compared through the graph.
 
 The open-side Feed08 and Feed56 show the worker reaching the sawmill control. Keep the two-hand feed pose for now. The far views cannot establish individual finger contact.
+
+## Motion review
+
+- Keep the existing identity, fitted walking cycle and independent traveller path for now. The square proof at 844×390 shows repeated straight arms and an upright neutral stance around the gathering. Vary weight shifts, resting elbows and gaze before adding more crowd gestures. A distant growth shot cannot show whether two people are making eye contact.
+- In field-kit, Axe0 and Axe2 place the handle almost end-on at the front bearing. The axe head overlaps the body. Prioritise a readable diagonal swing and a balancing left arm. Pack0Bend and Pack2Bend show a narrow strip under the pack and a sharp edge on the bent skirt. Check the back and hem through the bend before touching the garment. These are review findings, not proposed replacements for the character art.
+- In the 640×480 worker-contact replay with VALLEY_WORK_FRAMES enabled, compare Work195 to 196 and Work311 to 312. The tool changes immediately, including a jump from sawing to a raised hammer. A fixed grip cannot stage this exchange. Keep the bracing hand, bring the working hand down to a common exchange point and give the tools a visible resting place before considering a blended clip. Keep the current stage clock.
+- [BuilderHammer and FrameSaw](../../../Assets/World/Workers.cs) retain their authored dimensions. Against nominal heights of 0.95 and 1.04, the hammer from butt to top is about a quarter of standing height, with a 0.026 leather diameter and a 0.126 head span. The saw blade is 0.39 long with a 0.03 thick vertical grip. No camera-specific scale or bone extension was used to close the grip. The new draw changes the point on the shaft.
+
+## Web timing on b1c0c8e0
+
+Web Performance in Chrome 159.0.8154.108 at 1280×720 on the same Iris Plus Graphics 640, ANGLE Metal. All three rotations completed. Each job advanced 303 steps, each rush 299. Graph runs measured 410 evaluations on one builder and 2,077 across 15 rig instances in the rush on every rotation. Same table units as Mac. Zero time samples are below the browser timer resolution. Do not rank sub-millisecond cases from these values.
+
+| Work | Original | Fitted | Graph |
+|---|---|---|---|
+| job | 0/2000 · 17000/18000 · 590/670 · – | 0/2000 · 17000/18000 · 590/670 · – | 0/2000 · 17000/18000 · 590/670 · – |
+| rush | 2000/3000 · 28000/121000 · 1938/2414 · – | 2000/3000 · 28000/123000 · 1938/2414 · – | 2000/3000 · 28000/116000 · 1938/2854 · – |
+| one | 0/0 · 25000/26000 · 418/418 · 0 | 0/1000 · 25000/26000 · 418/418 · 0 | 0/1000 · 25000/27000 · 418/418 · 2000 |
+| rest | 0/0 · 27000/36000 · 418/418 · 0 | 0/0 · 28000/36000 · 418/418 · 0 | 0/0 · 27000/35000 · 418/418 · 0 |
+| many | 1000/2000 · 29000/32000 · 1410/1410 · 1000 | 1000/2000 · 28000/33000 · 1410/1410 · 1000 | 3000/4000 · 28000/35000 · 1410/1410 · 60000 |
+| walk | 1000/1000 · 27000/31000 · 1410/1410 · 1000 | 1000/1000 · 28000/30000 · 1410/1410 · 1000 | 1000/1000 · 28000/35000 · 1410/1410 · 1000 |
+
+## Recommendation
+
+Reject adding the Unity graph for this fitted worker. Keep the existing fitted solver and use its corrected target placement for further proof work. The rendered hand and tool results agree. The controlled 32-carrier pose pass cost 3.65 ms fitted versus 7.60 ms graph on Mac and 1 versus 3 ms on Web. First graph pose with 32 carriers took 49–62 ms on Web. This is a stress case. A real rush did not keep 32 people solving every frame. Web median rush frame time was 28 ms in all modes with 116–123 ms p95. These runs cannot attribute a whole-game speedup to either solver. They also do not show a sustained allocation difference in the controlled poses.
+
+The isolated development exports occupied about 552 MiB on Mac and 173 MiB on Web (disk usage including supporting files). These are not download sizes or incremental package costs. A matched package-free cold import and export size comparison is outstanding. Do not add a package, change Runa's sampled rig or promote a motion to ordinary builds without owner review. Fix staging at delivery and tool changes before revisiting solver choice.
+
+## Reassignment and pause
+
+Run worker-reassign and worker-still with the final handoff settings, bearing 0 at 390×844, close. Both passed in Mac Proof. Reassignment cancelled at 26, deposited at 41, checked the released targets twelve frames later and verified contact on the same model at 67. The still journey added three render-only frames at each of Work105 and Work203. Paused and resumed PNGs were byte-identical to their respective reference. The two reduced views were distinct, with hammer down on the peg and blade resting at the guide. The proof retained the existing geometric impact assertions. These checks cover model reuse on reassignment, not a transfer between characters.
