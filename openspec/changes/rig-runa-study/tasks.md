@@ -1,10 +1,16 @@
 ## 1. Preserve and animate the study
 
-- [ ] 1.1 Store the T-pose sheet and face reference with the study. Link them from the art guide.
-- [ ] 1.2 Bind the detailed and lighter mesh to a skeleton with idle and walk loops. Keep playable assets unchanged.
-- [ ] 1.3 Check embedded maps, skin weights, poses, stride, contacts, accessory motion and loop closure. Inspect animated front, profile and back views and record limitations.
+- [x] 1.1 Store the T-pose sheet and face reference with the study. Link them from the art guide.
+- [x] 1.2 Bind the detailed and lighter mesh to a skeleton with idle and walk loops. Keep playable assets unchanged.
+- [x] 1.3 Check embedded maps, skin weights, poses, stride, contacts, accessory motion and loop closure. Inspect animated front, profile and back views and record limitations.
 - [ ] 1.4 Owner reviews the study in motion before deciding whether to commission game integration.
-- [ ] 1.5 Retarget and check Idle, Walk, Run and Wave from the existing CC0 source. Document the adjustments.
-- [ ] 1.6 Inspect baked contact shading and light clothing wear on both meshes.
-- [ ] 1.7 Review articulated hands from the palm, back and side in T-pose and motion.
-- [ ] 1.8 Check the fit of cuffs, shoulders and skirt in the bind pose and in motion on both meshes.
+- [x] 1.5 Retarget and check Idle, Walk, Run and Wave from the existing CC0 source. Document the adjustments.
+- [x] 1.6 Inspect baked contact shading and light clothing wear on both meshes.
+- [x] 1.7 Review articulated hands from the palm, back and side in T-pose and motion.
+- [x] 1.8 Check the fit of cuffs, shoulders and skirt in the bind pose and in motion on both meshes.
+
+## Verification
+
+- Ran `node Tools/Runa/check-study.mjs` on both GLBs. See [measurements and review steps](../../../art/runa-study/README.md).
+- Khronos glTF Validator reported zero errors and warnings on each model. Inspected browser renders of both meshes in bind pose and sampled motion, including palm, back, edge, relaxed fingers, bent running fingers and greeting. Checked the viewer with a 390 × 844 touch viewport.
+- Sampled poses do not prove clearance at every frame. Owner review of the hand shape and wardrobe in motion is pending. No runtime or physical device test.
