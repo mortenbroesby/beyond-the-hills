@@ -21,6 +21,12 @@ namespace Hills
             if(!AtTent || Timber<CabinLogs) return false;
             var home=Sites[0];
             Workers[Player].Spend(Good.Log,CabinLogs);
+            CompleteCabin(home);
+            return true;
+        }
+
+        void CompleteCabin(Site home)
+        {
             home.Kind=Kind.Cottage;
             home.Cabin=CabinStyle.Timber;
             home.Complete=true;
@@ -33,7 +39,6 @@ namespace Hills
             home.Chests.Add(new RoomChest {Cell=79,Slots=owner.Chest});
             owner.Chest=new PackSlot[PackSize];
             MapRevision++;
-            return true;
         }
 
         public bool AtCabin(Site house) => GuidingHero && house!=null && house.PersonalHome && AtDoor(house);
@@ -91,6 +96,7 @@ namespace Hills
             int number=0;
             foreach(var home in Sites)
             {
+                if(home.Hillside && (!OpenMeadow || !home.PersonalHome || home.X!=HillX || home.Z!=HillZ || home.Facing!=0)) return false;
                 if(home.GardenDay<0 || home.GardenDay>Day || home.Homestead && !home.CabinFurnished) return false;
                 if(home.PersonalHome && (++number>1 || !home.Complete || home.Suspended ||
                     home.Kind!=Kind.Cottage || home.Progress!=1 || home.ResidentFaces!=0 ||

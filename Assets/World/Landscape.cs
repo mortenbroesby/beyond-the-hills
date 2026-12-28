@@ -86,7 +86,7 @@ namespace Hills
                         int k=j*side+i, col=x+i-n/2;
                         vertices[k]=Ground(col,row);
                         habitats[k]=Habitat(col,row);
-                        coast[k]=new Vector2(town.SeaDistance(col,row),0);
+                        coast[k]=new Vector2(town.SeaDistance(col,row),town.OpenMeadow ? town.PassTrail(col,row) : 3);
                     }
                 }
             }
@@ -224,6 +224,13 @@ namespace Hills
             if(town.Bank(col,row)) { Reeds(random,col,row); return; }
             if(BankDistance(col,row)<1.5f || col*col+row*row<18) return;
             var area=Town.StepArea(col,row);
+            if(town.OpenMeadow && row<=-7 && col>=-32 && col<=3 &&
+                row>=-36 && town.Rise(col,row)>0)
+            {
+                RidgeCover(col,row,area,random);
+                return;
+            }
+            if(town.PassTrail(col,row)<.85f) return;
             float x=col,z=row;
             float stand=PerlinNoise(18+x*.092f,23+z*.092f);
             float thicket=PerlinNoise(47+x*.31f,16+z*.31f);
@@ -706,7 +713,7 @@ namespace Hills
                     fields[i]=null;
                     continue;
                 }
-                houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome);
+                houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome,hillside:site.Hillside);
                 if(site.Homestead)
                 {
                     bool ripe=site.GardenReady(town.Day);

@@ -10,13 +10,13 @@ Shader "Valley/Meadow" {
  #include "Valley.cginc"
  float4 _CurveScale, _Banks_TexelSize, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
  sampler2D _MainTex, _Routes, _Banks, _Footpaths, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float sea:TEXCOORD5; };
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float2 coastTrail:TEXCOORD5; };
  v2f vert(appdata_full v){
     v2f o;
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=v.vertex.xz*float2(1,-1);
     o.habitat=v.color.rgb;
-    o.sea=v.texcoord1.x;
+    o.coastTrail=v.texcoord1.xy;
     o.elevation=v.vertex.y;
     o.slope=1-v.normal.y;
     o.light=.94+dot(v.normal.xz,float2(-.42,.52));
@@ -75,6 +75,15 @@ Shader "Valley/Meadow" {
     // Weathered granite breaks through on the sloping edges of a shelf.
     float rock=smoothstep(.018,.075,i.slope+.022*(patches-.5));
     float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
+    // Heath clings to the apron below the exposed crest. Irregular mineral
+    // seams and yellow-green moss break up otherwise uniform mapped slopes.
+    if(i.coastTrail.y<=2 && p.y< -6 && p.y> -38 && p.x> -34 && p.x<4) {
+        float seam=valleyNoise(float2(.72*p.x+patches,2.4*p.y-.61*p.x+sun));
+        float bare=smoothstep(.22,.74,.62*seam+.5*patches);
+        rock*=.19+.81*bare;
+        ledge*=.85+.22*seam+.23*patches;
+        land=lerp(land,grass*float3(.88,.96,.62)*i.light,rock*(1-bare)*.73);
+    }
     land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
     float snow=smoothstep(9,13,i.elevation+2*patches-1.6*rock);
     land=lerp(land,float3(.86,.92,.99)*i.light,snow);
@@ -85,6 +94,13 @@ Shader "Valley/Meadow" {
     float2 sampleAt=(p-cell+.5)*_CurveScale.y+.5;
     sampleAt.y+=edges*_CurveScale.z;
     float track=tex2D(_Footpaths,sampleAt*_Footpaths_TexelSize.xy).r;
+    // A winding natural track below constructed roads. Gravel shows at the edges.
+    float mountain=i.coastTrail.y;
+    if(mountain<1.6) {
+        float shoulder=1-smoothstep(.35,1.28,mountain+.24*bend.x);
+        land=lerp(land,lerp(float3(.41,.36,.33),float3(.75,.68,.58),grit)*i.light,shoulder*.65);
+        track=min(track,.37*max(0,mountain+.12*bend.y));
+    }
     // A soft tread from the inn fades into pasture without adding road edges.
     if(_InnGate.z>.5 && gate.x>0 && gate.x<13 && abs(gate.y)<5) {
         float offset=gate.y+.09*gate.x+2.5*smoothstep(.55,3.8,gate.x)-.57*sin(.8*gate.x);
@@ -104,7 +120,7 @@ Shader "Valley/Meadow" {
     float4 banks=tex2D(_Banks,float2(.5+p.y*_CurveScale.x*_Banks_TexelSize.x,.5));
     float2 bounds=(banks.xz*256+banks.yw)*(255.0/64.0)-512;
     float bank=max(bounds.x-p.x,p.x-bounds.y)+.14*bend.x+.05*(grit-.5);
-    float beach=i.sea-.48+.21*bend.x+.11*(grit-.5);
+    float beach=i.coastTrail.x-.48+.21*bend.x+.11*(grit-.5);
     bank=min(bank,beach);
     float sand=1-smoothstep(.22,1.9,beach+.46*bend.y);
     land=lerp(land,float3(.79,.70,.51)*(.78+.18*grit+.18*stone),sand);

@@ -49,6 +49,7 @@ namespace Hills
         // The route and terrain buffers use the same stride even on the smaller maps.
         internal const int Radius = 385, StandardRadius = 345, Width = 2*Radius, Cells = Width*Width;
         readonly int first,last;
+        readonly bool hasPass;
 
         internal static readonly System.Lazy<ValleyTerrain> Journey =
             new(() => new ValleyTerrain(ValleyDefinition.For(Valley.Meadow), true));
@@ -76,14 +77,41 @@ namespace Hills
         }
 
         public int Climb(int x,int z,int nextX,int nextZ) =>
-            Max(0,Rise(nextX,nextZ)-Rise(x,z))*5;
+            Climb(Row(x)+Row(z)*Width,Row(nextX)+Row(nextZ)*Width);
 
         // The route grid and terrain share a row stride. Both cells are already in bounds.
-        internal int Climb(int from,int to) => Max(0,heights[to]-heights[from])*5;
+        internal int Climb(int from,int to)
+        {
+            int rise=heights[to]-heights[from];
+            if(rise==0) return 0;
+            int extra=hasPass ? HillTrail.RoughGround(to%Width-Radius,to/Width-Radius) : 0;
+            return Max(0,rise)*5+extra;
+        }
+
+        // Two ledges on the north wall. The distance transform below rounds
+        // their shoulders into the same grades used by routes and picking.
+        static int NorthWall(int x,int z)
+        {
+            int north=-z;
+            if(north<=6 || x<=-40 || x>=4) return 0;
+            // Keep the mill bank, inn trail, ruin approach and first homes level.
+            int west=x+20+Max(0,north-11);
+            int foot=north-7+Max(0,-x-8);
+            int cottage=Max(0,north-8)+Max(0,Abs(x+6)-1);
+            int east=Min(4-x,2-x+Max(0,north-11));
+            int rim=Min(Min(west,east),Min(Min(cottage,foot),Min(x+40,51-north)));
+            int ridge=Min(rim,15+(int)(4*Sin(.41*x)+3*Cos(.32*z)));
+            int Shelf(int left,int right,int back,int front,int height) =>
+                height+Max(0,Max(left-x,x-right))+Max(0,Max(back-z,z-front));
+            int cabin=Shelf(-15,-11,-13,-10,3);
+            int oven=Shelf(-19,-15,-20,-16,6);
+            return Min(ridge,Min(cabin,oven));
+        }
 
         // Two sweeps propagate low points from water and cap cardinal grades.
         internal ValleyTerrain(ValleyDefinition t, bool journey=false)
         {
+            hasPass=journey;
             first=Radius-t.Extent;
             last=Radius+t.Extent-1;
             bool pine=t.Shape==Relief.Terraces, crown=t.Shape==Relief.Highland;
@@ -110,6 +138,7 @@ namespace Hills
                     if(!pine && !crown) h=Min(h,4+Max(0,r-35));
                     if(journey) h=Min(h,Max(0,(int)PastureEdge(x,z)));
                     h=Min(h,outer+(crown ? 6 : 4));
+                    if(journey) h=Max(h,NorthWall(x,z));
                     if(crown && x>stream[j]) h=Min(h,Max(0,r-14));
                     int k=j*Width+i;
                     h=Min(bank,Min(48,h));

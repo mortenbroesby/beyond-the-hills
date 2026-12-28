@@ -708,6 +708,8 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
+[Hill pass](README.md#walk-the-hill-pass) applies decisions 05, 06, 11, 12, 20 and 27 to both ordinary starts. Runa can exchange personal supplies with a friendly hill baker. Before founding she can trade digging time for a smaller timber bill and recovered stone at one fixed bank. The existing meadow camp and upgrade remain available. [Checks and outstanding playtest](openspec/changes/carve-hill-baker-pass/tasks.md).
+
 [The bread-only bakery](openspec/changes/remove-biscuits/tasks.md) revises the production and expedition examples from `1475b14e`. A loaf provisions Iron tor. The civic opening retains the two-supper reserve.
 
 [Village electricity](openspec/changes/electrify-village-workshops/tasks.md) under decisions 17, 19, 20, 22 and 23 starts with [Village copper and parts](README.md#village-copper-and-parts). The [personal route](README.md#mine-and-refine) remains available. See the [supply checks](Tests/CopperSupplyChecks.cs) and Mac scenarios `village-copper`, `power-poles` `wind-power` and `utility-yards`. See [connection checks](Tests/PoleChecks.cs) for the pole trial.

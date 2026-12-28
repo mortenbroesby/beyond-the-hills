@@ -190,7 +190,9 @@ namespace Hills
         void Dialog()
         {
             if(panel==Panel.Construct && town.HallReady) { ConstructionTray(); return; }
+            if(panel==Panel.HillPass && hillCloseup) { HillCard(); return; }
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
+            if(panel==Panel.HillPass) { HillCard(); return; }
             if(panel==Panel.FreeTime) { FreeTimePanel(); return; }
             if(panel==Panel.MeadowMap) { MeadowMap(); return; }
             if(panel==Panel.Friends) { NeighbourBook(); return; }

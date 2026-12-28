@@ -38,6 +38,10 @@ namespace Hills
             OpenDay();
             // Show the open bank on arrival, leaving the far end to discover on foot.
             Reveal(-4,0,20);
+            Reveal(BakerX,BakerZ,5);
+            Reveal(-7,-17,7);
+            Trees.Add(Fir(HillX-3,HillZ+2,true));
+            Trees.Add(Fir(HillX+2,HillZ+3,true));
             // Follow only the lantern trail beyond the opening bank.
             // Rows 3–6 pass between both bands of seeded finds.
             for(int x=InnX;x<=-22;x++)

@@ -158,6 +158,9 @@ namespace Hills
             StackLogs(delta,reduced);
             ShowBread();
             ShowSecrets();
+            UpdateHillLandscape(reduced);
+            UpdateHillBaker(reduced);
+            ShowHillCut();
             RunMills(reduced ? 0 : delta);
             RunMachines(reduced ? 0 : delta);
             BeginResidentSample();
