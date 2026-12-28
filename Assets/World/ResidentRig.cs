@@ -30,7 +30,7 @@ namespace Hills
         // Face IDs are stable even after a departure changes the roster order.
         internal static readonly (string asset,float height,float waist,float shoulders)[] Cast={
             ("Marta",.95f,1,1), ("Liv",.958f,1.36f,1.11f), ("Erik",1.04f,1.17f,1.28f),
-            ("Signe",.99f,.92f,.98f), ("Nils",1.002f,1.36f,1.11f), ("Ida",.90f,1,1),
+            ("Signe",1.046f,.92f,.98f), ("Nils",1.002f,1.36f,1.11f), ("Ida",.956f,1,1),
             ("Oskar",1.07f,.92f,.98f), ("Freja",.97f,1.17f,1.28f), ("Astrid",.99f,1.36f,1.11f),
             ("Runa",1.02f,1,1),
             ("Surveyor",1.03f,.92f,.98f), ("Merchant",1,1.17f,1.28f),
@@ -40,7 +40,7 @@ namespace Hills
         };
         static Color Tint(int rgb) => new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
 
-        internal static readonly string[] FittedCast={"Marta","Erik","Liv","Nils"};
+        internal static readonly string[] FittedCast={"Marta","Erik","Liv","Nils","Signe","Ida"};
 
         internal ResidentRig(int face,string name,SkinnedMeshRenderer walker=null)
         {

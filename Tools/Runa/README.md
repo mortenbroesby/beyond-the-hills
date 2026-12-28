@@ -11,13 +11,13 @@ node check-cast.mjs
 npm run build
 ```
 
-Commit the changed GLB and generated Runa.bytes, Marta.bytes, Erik.bytes, Liv.bytes, Nils.bytes, VillageMotion.bytes, RunaColour.png and RunaRelief.png in Assets/Resources. Keep their metadata. The web preview and full Addressables textures share these PNGs.
+Commit the changed GLB and generated Runa.bytes, Marta.bytes, Erik.bytes, Liv.bytes, Nils.bytes, Signe.bytes, Ida.bytes, VillageMotion.bytes, RunaColour.png and RunaRelief.png in Assets/Resources. Keep their metadata. The web preview and full Addressables textures share these PNGs.
 
 ## Fitted villagers
 
 [The cast](../../art/village-cast/README.md) shares 32 samples each of Idle, Walk and Run. [The importer](cast.mjs) reflects the artwork into Unity coordinates, scales the boots-to-crown height to the village, and stores each T-pose with two joint influences per vertex. VillageMotion holds only the common hierarchy, root positions and local rotations. Keep the order of the wrist and finger chains in sync with [the work poses](../../Assets/World/VillageMotion.cs).
 
-The first nine atlas tiles belong to Runa. Marta, Erik, Liv and Nils occupy tiles 9 through 12 in order. The atlas is three columns by five rows of padded 528-pixel tiles. When adding a row, update the dimensions in Resident.shader. The **population** proof checks the GPU walker against the interior mesh and captures walking, turning, carrying and hammering. Inspect both hands and the shoulder seams after rebaking.
+The first nine atlas tiles belong to Runa. Marta, Erik, Liv, Nils, Signe and Ida occupy tiles 9 through 14 in order. The atlas is three columns by five rows of padded 528-pixel tiles. When adding a row, update the dimensions in Resident.shader. The **population** proof checks the GPU walker against the interior mesh and captures walking, turning, carrying and hammering. Inspect both hands and the shoulder seams after rebaking.
 
 ## Editing Runa
 
