@@ -119,6 +119,8 @@ The owner wants [natural adult proportions](art/references/3d/resident-and-scree
 
 ### Marta in motion
 
+[Village cast modelling sheets](art/village-cast/README.md) · Preserve each resident’s identifying features while rebuilding the cast to match Runa.
+
 Compare [the close view](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MartaWorkwear.jpg), [the portrait window](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/ResidentPortrait.png) and [eight headings with and without timber](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/ResidentHeadings.gif). The red kerchief, braid, wool yoke, belt and work boots should identify Marta without enlarging her head or eyes. The articulated [body](Assets/World/ResidentRig.cs) and [faces](Assets/World/ResidentFaces.cs) share the same lighting. Check small features in motion for shimmer. Board clearance and boot contact still matter.
 
 ### Historical portrait sheets
