@@ -45,6 +45,7 @@ The game SHALL replace all non-hero resident models with a cast based on twelve 
 
 - **WHEN** Runa walks, runs or bends in any pack tier
 - **THEN** the shaped pack remains attached to her back, with visible closures and clear arm movement
+- **AND** the front straps follow the tunic without bowing out into open loops in profile
 - **AND** tier changes remain recognisable without changing capacity or controls
 
 #### Scenario: The pack responds to each stride

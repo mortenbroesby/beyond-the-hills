@@ -8,6 +8,8 @@
 - [x] 1.6 Verify standing heights against playable Runa and preserve individual variation.
 - [x] 1.7 Fit Runa’s three trail packs to her moving back and inspect rear and profile player views.
 - [x] 1.8 Check a full walk and run cycle, shoulder attachment, continuity and a stationary pack at rest.
+- [ ] 1.9 Fit the front strap to the tunic and check the profile through walking, running and bending across pack sizes.
+
 ## 2. Complete twelve base prototypes
 
 For each pair preserve the two drawings, editable models and maps, check rig and fit, then integrate and review the player views before marking it complete.
