@@ -28,3 +28,4 @@ PR #430 review caught the second half of an active step. The regression failed b
 - [ ] Model the recessed channel and fit the waterline to the existing bank samples.
 - [ ] Keep broad grassy steps and continuous access on mixed cliff and ramp corners.
 - [ ] Compare packaged views, exercise bridge and landscape edits, and recheck recovery.
+- [ ] Check water contact at the fishing wake, mill and timber supports.

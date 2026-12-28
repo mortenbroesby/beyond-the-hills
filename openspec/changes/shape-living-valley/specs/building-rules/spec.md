@@ -47,3 +47,7 @@ Ground tools SHALL permit steep drops with accessible approaches as well as smoo
 #### Scenario: Inspect the waterline and the shelf
 - **WHEN** a player turns the camera at a bend or a raised shelf
 - **THEN** the water runs below the grassy banks and dry deck ends, steep drops have broad grassy shoulders, and the walkable approach connects to the top without a pinched diagonal
+
+#### Scenario: Use the recessed channel
+- **WHEN** a resident fishes, a mill wheel turns or a bridge crosses the channel
+- **THEN** the wake sits on the water, the paddles reach the current and bridge piers extend into it without dropping the deck or its walkers
