@@ -14,3 +14,7 @@ Retire the row generator for both ordinary starts and replace the bed, water sha
 ## Impact
 
 Terrain, rendering, movement, fishing, placement, tests and proof captures. No save migration.
+
+## Owner amendment · boundary flow
+
+Both rivers enter from outside the playable map. Their shared course exits beyond the opposite edge. Keep the main village channel broad, with no one-tile crossing constraint. Defer bridge redesign.

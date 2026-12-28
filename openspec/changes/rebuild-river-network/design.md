@@ -9,3 +9,7 @@ Draw a directed network of variable-radius paths in map space. Each reach has on
 ## Risks
 
 Guard against disconnected raster cells, a seam at the fork, an inaccessible far bank, obstructed starting sites and mist hiding the new junction. Verify a return bend that intersects a row multiple times.
+
+## Boundary flow
+
+Carry the eastern branch beyond the eastern limit and the trunk across both north and south limits. Avoid placing the eastern route between the home crossing and Iron tor. Verify the grid mask at all three boundaries and the broad channel near the village.
