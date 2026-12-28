@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Optional hillside homestead
-River Meadow SHALL provide an optional mountain destination, a distinct personal cabin decision and a neighbour who trades by consent.
+River Meadow SHALL provide a default mountain landscape for both starts, a distinct personal cabin decision and a neighbour who trades by consent.
 
 #### Scenario: Approaching the pass
 - **WHEN** Runa follows the ridge trail
@@ -18,3 +18,7 @@ River Meadow SHALL provide an optional mountain destination, a distinct personal
 #### Scenario: Trading and recovery
 - **WHEN** the player approaches the troll, leaves, cancels work or restores a save
 - **THEN** only explicit actions exchange goods and neither construction nor trade can duplicate a reward
+
+#### Scenario: Default world
+- **WHEN** a player starts Village or Runa normally
+- **THEN** modeled relief, contrasting meadow and highland vegetation and stony ground are part of ordinary play without selecting a scenario, setting or test

@@ -3,3 +3,4 @@
 - [ ] 3. Implement original working hill baker and review views, scale and movement.
 - [ ] 4. Integrate explicit actions, construction and founding. Check HUD, recovery and packaged journeys.
 - [ ] 5. Record checks, gaps and owner playtest.
+- [ ] 6. Verify default landscape across both normal starts and provide a playable build.
