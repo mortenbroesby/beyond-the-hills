@@ -7,3 +7,4 @@
 - [ ] 1.5 Retarget and check Idle, Walk, Run and Wave from the existing CC0 source. Document the adjustments.
 - [ ] 1.6 Inspect baked contact shading and light clothing wear on both meshes.
 - [ ] 1.7 Review articulated hands from the palm, back and side in T-pose and motion.
+- [ ] 1.8 Check the fit of cuffs, shoulders and skirt in the bind pose and in motion on both meshes.

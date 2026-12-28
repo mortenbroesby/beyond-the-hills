@@ -37,3 +37,8 @@ The character study SHALL preserve the matched front and profile T-pose drawing,
 
 - **WHEN** an artist compares the open greeting with the relaxed stance
 - **THEN** each hand has separate finger and thumb controls and the greeting opens the fingers
+
+#### Scenario: Check the clothing silhouette
+
+- **WHEN** the artist turns Runa in the bind pose and samples the stride and greeting on each mesh
+- **THEN** the cuffs sit against the sleeves, the mantle follows the shoulders and the raised knee remains covered by the skirt
