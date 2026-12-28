@@ -144,6 +144,13 @@ namespace Hills
                     View(-9,-9,9);
                     Shot("Village");
                     break;
+                case 27:
+                    if(!town.CanPlace(Kind.FamilyCottage,-6,-11) || !town.InsetHome(-6,-11,Kind.FamilyCottage,0))
+                        throw new Exception("Unavailable hillside cottage");
+                    View(-6,-11,5);
+                    world.Preview(-6,-11,Kind.FamilyCottage,true);
+                    Shot("BankPreview");
+                    break;
             }
             return ProofAction.Hold;
         }

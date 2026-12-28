@@ -179,7 +179,7 @@ namespace Hills
             if(Site.CapacityOf(blueprint)>0 && ok)
                 hint=town.Sheltered(cell.x,cell.y) ? "Sheltered" : "Exposed";
             if(ok && town.Hillside && blueprint is Kind.Cottage or Kind.FamilyCottage)
-                hint=town.InsetHome(cell.x,cell.y,blueprint,planFacing) ? "Rock inset" : "Stone base";
+                hint=town.InsetHome(cell.x,cell.y,blueprint,planFacing) ? "Hillside inset" : "Stone base";
             if(blueprint==Kind.Warehouse && ok) hint="+144 public slots";
             if(blueprint==Kind.Fishery) hint=ok ? currentWalk.Bank+" · 1 fish per trip" : "Near an explored bank";
             if(blueprint==Kind.Sawmill && ok)
