@@ -46,10 +46,12 @@ The second mapped pass passed the eight Mac journeys including three sizes of ge
 - [ ] 5.3 Inspect the shaped ladder in close and gameplay views and verify detailed stone geometry across seeds and both phone layouts.
 - [x] 5.4 Check the first rendered frame of returning home shows Runa at the correct destination.
 
-- [ ] 5.5 Inspect matched player shots of the authored and scanned cover. Record the owner decision before adopting a replacement throughout the mine.
+- [x] 5.5 Inspect matched player shots of the authored and scanned cover. Record the owner decision before adopting a replacement throughout the mine.
 
 The owner rejected Fractured Slate. The next Mac comparison removed repeated bright bands and increased sampling on large stones. The same fourth-floor shaft was also captured with [Poly Haven Boulder 01](https://polyhaven.com/a/boulder_01) ([CC0](https://polyhaven.com/license)), 66,122 triangles with its 2K diffuse and GL normal maps. The temporary Mac probe replaced only the cover in the LooseRock shot. Its narrower base exposes part of the opening. Neither the probe nor the scan ships. Hold both directions for owner selection.
 
 The Mac proof passed gem-mine at all three sizes, map-dungeon, copper, solo-trails, nordic and recovery. Inspected both ReturnHome and MeadowReturn. The first frame now shows Runa in the meadow. Reviewed Ladder0 close up and Ladder1 at ordinary distance, Entrance and Arrival1–5. The back of the portal still looks freestanding on reverse bearings. The second probe run passed gem-mine at 844×390 and 1280×720. The resulting comparison covers the same camera and actor, separate from the 64-seed simulation check. Human acceptance remains open.
 
 Before integrating the Hillside proof list, WebGL built successfully on 003e964e. Verified the temporary public build through Start as Runa → Map → Walk to gem mine → Map → Enter gem mine in touch-emulated Chrome at 390×844, then inspected the same mine at 844×390. This verifies entry and orientation, not physical touch or a full Web descent. The Mac capture comparison stays separate from the playable build.
+
+- [ ] 5.6 Fit owner-selected B over the entire opening. Inspect from multiple bearings before and after clearing. Verify Mac and Web builds and retain the merge hold.
