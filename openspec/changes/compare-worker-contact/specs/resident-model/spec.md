@@ -28,3 +28,8 @@ The proof SHALL compare rendered contact on the same fitted worker and job witho
 
 - **WHEN** the comparison extends to another fitted body and Runa
 - **THEN** it records the second worker's reach and checks Runa's free hand, tool and cape on her own pose path
+
+#### Scenario: Worker journey crosses frame 349
+
+- **WHEN** a standalone worker scenario runs past the full journey's road branch
+- **THEN** it continues the job without entering road mode or closing a panel and the full journey still rejects a second workshop road
