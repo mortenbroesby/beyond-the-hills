@@ -44,6 +44,8 @@ if(args.Contains("--building-rules"))
 }
 if(args.Contains("--living-village")) { LivingVillage.Run(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+HillsideChecks.Run();
+if(args.Contains("--hillside")) return;
 CheckpointChecks.Run();
 if(args.Contains("--checkpoint-rules")) return;
 ResearchChecks.Run();

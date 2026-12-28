@@ -56,7 +56,17 @@ namespace Hills
         // Distance from the edge of the west-bank pasture, shared with the woodland blend.
         internal static double PastureEdge(int x,int z) => Sqrt((x+17)*(x+17)+1.5*z*z)-21;
         readonly int[] coast=new int[Width], stream=new int[Width], widths=new int[Width];
-        readonly byte[] heights=new byte[Cells];
+        byte[] heights=new byte[Cells];
+
+        // River geometry never changes. Only the trial's elevations are writable.
+        internal ValleyTerrain CopyHeights()
+        {
+            var copy=(ValleyTerrain)MemberwiseClone();
+            copy.heights=(byte[])heights.Clone();
+            return copy;
+        }
+
+        internal void SetRise(int x,int z,int height) => heights[Row(x)+Row(z)*Width]=(byte)height;
 
         int Row(int n) => Max(first,Min(last,n+Radius));
         public int RiverX(int z) => stream[Row(z)];
@@ -219,7 +229,7 @@ namespace Hills
         public int MapMaxCoord => MapRadius-1;
         public bool OpenMeadow => (SoloJourney || FoundedVillage) && Map==Valley.Meadow;
         public static float PastureEdge(int x,int z) => (float)ValleyTerrain.PastureEdge(x,z);
-        ValleyTerrain Land => OpenMeadow ? ValleyTerrain.Journey.Value : Definition.Terrain;
+        ValleyTerrain Land => Hillside ? uplands ??= MakeUplands() : OpenMeadow ? ValleyTerrain.Journey.Value : Definition.Terrain;
         public int RiverX(int z) => Land.RiverX(z);
         public int HalfWidth(int z) => Land.HalfWidth(z);
         public int SeaDistance(int x,int z) => Land.SeaDistance(x,z);
@@ -234,6 +244,8 @@ namespace Hills
             return Water(x,z-1) ? (0,-1) : (0,1);
         }
         public int Rise(int x,int z) => Land.Rise(x,z);
-        public bool LevelYard(int x,int z,Kind kind=Kind.Hall,int facing=0) => Land.LevelYard(x,z,Yard(x,z,kind,facing));
+        public bool LevelYard(int x,int z,Kind kind=Kind.Hall,int facing=0) =>
+            Hillside && kind is Kind.Cottage or Kind.FamilyCottage
+                ? SupportsHome(x,z,kind,facing) : Land.LevelYard(x,z,Yard(x,z,kind,facing));
     }
 }

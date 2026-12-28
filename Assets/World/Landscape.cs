@@ -56,6 +56,8 @@ namespace Hills
         // All three passes share this moving window and world-space samples.
         void StreamLandscape()
         {
+            if(town.Hillside && (landRevision!=town.LandRevision || classic!=lastClassic))
+                RebuildHighlands();
             int x=RoundToInt(Centre.x/24)*24, z=RoundToInt(Centre.y/24)*24;
             if(x==originX && z==originZ) return;
             const int side=n+1;
@@ -119,6 +121,7 @@ namespace Hills
             terrain.mainTexture=sheets["Grass"];
             terrain.SetTexture("_Clover",sheets["Clover"]);
             terrain.SetTexture("_Routes",paths);
+            terrain.SetFloat("_Hillside",town.Hillside ? 1 : 0);
             CreateWater();
             terrain.SetTexture("_Footpaths",Footpaths());
             terrain.SetVector("_CurveScale",new Vector4(0,PathSteps,PathSize,0));
@@ -289,6 +292,12 @@ namespace Hills
                 bool framing=town.BuildingStop && Town.InParcel(x,z,town.BuildX,town.BuildZ);
                 bool bank=town.Bank(x,z);
                 bool show=!approach && !framing && (bank || !town.Occupied(area));
+                if(show && town.Hillside && !bank)
+                {
+                    int h=town.Rise(x,z);
+                    show=Abs(town.Rise(x-1,z)-h)<=2 && Abs(town.Rise(x+1,z)-h)<=2 &&
+                        Abs(town.Rise(x,z-1)-h)<=2 && Abs(town.Rise(x,z+1)-h)<=2;
+                }
                 if(show && !tree && !bank && town.HallReady)
                 {
                     // Decorative foliage can overhang the cell where it takes root.

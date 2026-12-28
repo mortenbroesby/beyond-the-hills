@@ -11,6 +11,7 @@ Shader "Valley/Meadow" {
  #pragma fragment frag
  #include "Valley.cginc"
  float4 _Current_TexelSize;
+ float _Hillside;
  float4 _CurveScale, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
  sampler2D _Current, _MainTex, _Routes, _Footpaths, _Clover;
  struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float sea:TEXCOORD5; float4 river:TEXCOORD6; float3 flux:TEXCOORD7; };
@@ -98,7 +99,33 @@ Shader "Valley/Meadow" {
     // Weathered granite breaks through on the sloping edges of a shelf.
     float rock=smoothstep(.018,.075,i.slope+.022*(patches-.5));
     float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
-    land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
+    if(_Hillside>.5) {
+        // A broad wash of blue-green in the hollows and straw on dry shoulders.
+        // Keep the fine grain for the footpath margins and close inspection.
+        float wash=valleyNoise(float2(.17*p.x+.06*p.y,.31*p.y-.08*p.x));
+        float dry=saturate(.31+.48*wash+.16*sun-.22*zone.r-.29*zone.b);
+        float3 paint=lerp(float3(.29,.48,.39),float3(.71,.74,.39),dry);
+        float brush=valleyNoise(float2(p.x*1.6+p.y*.63,p.y*4.6-.81*p.x)+patches);
+        paint*=.96+.065*brush+.03*straw+.014*grit;
+        float3 turf=paint*lerp(1,light,.4)*lerp(1,i.light,.76);
+        land=lerp(land,turf,(.86-.09*closeGrass)*(1-.9*_Seasons.w-.39*_Seasons.z));
+
+        // Broad broken planes, without regular height bands.
+        float fold=valleyNoise(float2(p.x*.57+.29*p.y,p.y*.43-i.elevation*.55));
+        float3 granite=lerp(float3(.42,.47,.51),float3(.72,.69,.59),.34*wash+.66*fold);
+        // Warm planes face the sun. Broken flecks collect along the rock edge.
+        float3 rockPoint=float3(p.x,i.elevation,-p.y);
+        float3 face=cross(ddx(rockPoint),ddy(rockPoint));
+        face*=sign(face.y)*rsqrt(max(1e-14,dot(face,face)));
+        float facet=dot(face,float3(-.44,.78,.44));
+        float vein=smoothstep(.57,.74,.58*fold+.42*brush);
+        granite*=.76+.24*facet+.075*brush+.035*grit+.12*vein;
+        granite+=float3(.08,.063,.045)*smoothstep(.7,.97,facet);
+        float moss=smoothstep(.35,.8,patches+.11*brush)*(1-smoothstep(.09,.26,i.slope));
+        float exposure=smoothstep(.087,.245,i.slope+.085*(fold-.5)+.043*(brush-.5));
+        land=lerp(land,granite*lerp(1,i.light,.73),exposure*(.98-.56*moss));
+    }
+    else land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
     float snow=smoothstep(9,13,i.elevation+2*patches-1.6*rock);
     land=lerp(land,float3(.86,.92,.99)*i.light,snow);
     // Only confirmed, cardinal road edges leave a mark on the meadow.
@@ -120,6 +147,8 @@ Shader "Valley/Meadow" {
     float worn=1-smoothstep(.15,.295,edge);
     float3 earth=lerp(float3(.45,.32,.19),float3(.75,.59,.39),
         saturate(.74-.95*track+.42*bend.y+.40*(grain-.5)));
+    if(_Hillside>.5)
+        land=lerp(land,earth,.34*(1-smoothstep(.23,.48,edge))*(1-worn));
     land=lerp(land,earth*(.90+.19*grit)*light,worn);
     // The channel field carries distance to bank, cross-stream position,
     // upstream heading and the submerged fraction of the bed.
