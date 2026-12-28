@@ -20,3 +20,4 @@
 ### Running symmetry
 
 - [ ] 2.1 Compare the profile arcs and wrist rotations across a full run and inspect both sides.
+- [ ] 2.2 Check the trim from behind and in profile across the walk cycle.

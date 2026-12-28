@@ -53,3 +53,8 @@ The character study SHALL preserve the matched front and profile T-pose drawing,
 
 - **WHEN** the artist compares each hand in profile over one Run loop
 - **THEN** the hands swing in opposition with comparable angular travel and neither wrist snaps
+
+#### Scenario: Shoulder clearance
+
+- **WHEN** either arm swings behind Runa during Walk
+- **THEN** the sleeve stays under the embroidered edge of the mantle on both models
