@@ -10,7 +10,7 @@ namespace Hills
         readonly System.Random shuffle=new System.Random();
         int remaining;
         bool firstPiece=true;
-        AudioSource tune, outgoing;
+        AudioSource tune, outgoing, mineSong;
         float mineBlend;
         float blend, gain, previousLevel;
         bool heardTune;
@@ -150,6 +150,7 @@ namespace Hills
                 outgoing.Stop();
                 if(tableSong) tableSong.Stop();
                 tableBlend=0;
+                if(mineSong) mineSong.Stop();
                 mineBlend=0;
                 blend=0;
                 tune.clip=outgoing.clip=null;
@@ -167,7 +168,24 @@ namespace Hills
 #if UNITY_WEBGL && !UNITY_EDITOR
             if(browserTheme) browserTheme=ValleyFadeMusic(Mathf.Sqrt(1-blend))!=0;
 #endif
-            mineBlend=Mathf.MoveTowards(mineBlend,village && town!=null && town.Cave.Active ? 1 : 0,dt/FadeSeconds);
+            bool underground=village && town!=null && town.Cave.Active;
+            if(underground && !mineSong)
+            {
+                mineSong=MusicVoice();
+                mineSong.clip=Resources.Load<AudioClip>("BelowTheHills");
+                mineSong.loop=true;
+            }
+            if(underground && !mineSong.isPlaying)
+            {
+                mineSong.volume=0;
+                mineSong.Play();
+            }
+            mineBlend=Mathf.MoveTowards(mineBlend,underground && mineSong.isPlaying ? 1 : 0,dt/FadeSeconds);
+            if(mineSong)
+            {
+                mineSong.volume=gain*mineBlend;
+                if(!underground && mineBlend==0) mineSong.Stop();
+            }
             float level=gain*(1-mineBlend);
             bool bySquare=village && town!=null && town.Gathering && world &&
                 (Personal ? town.AtSquare : Vector2.Distance(world.Centre,new Vector2(town.SquareX,town.SquareZ))<7);

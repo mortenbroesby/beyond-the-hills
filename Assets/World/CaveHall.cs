@@ -21,7 +21,15 @@ namespace Hills
                 var b=Point(1,.69f,i+1);
                 var tint=Color.Lerp(dye*.72f,dye*1.25f,Roll());
                 tint.a=.25f;
-                Facet(Point(.86f,0,i),a,b,Point(.86f,0,i+1),tint);
+                var lower=Color.Lerp(tint,Slate,.35f);
+                lower.a=.25f;
+                var glint=Color.Lerp(tint,Color.white,.25f);
+                glint.a=.25f;
+                var shoulder=Point(.965f,.65f,i);
+                var next=Point(.965f,.65f,i+1);
+                Facet(Point(.71f,0,i),Point(.89f,.23f,i),Point(.89f,.23f,i+1),Point(.71f,0,i+1),lower);
+                Facet(Point(.89f,.23f,i),shoulder,next,Point(.89f,.23f,i+1),tint);
+                Facet(shoulder,a,b,next,glint);
                 var tip=Color.Lerp(dye,Color.white,i%3==0 ? .8f : .28f);
                 tip.a=.1f;
                 Facet(a,peak,peak,b,tip);
@@ -30,11 +38,13 @@ namespace Hills
 
         internal Mesh MineSeam(int gem,Good ore)
         {
-            Nodule(new(0,.18f,0),new(.70f,.47f,.63f),Slate,true);
+            Stratum(Cut.Drum,Vector3.zero,new(1.36f,.59f,1.18f),Quaternion.identity,Slate);
+            Stratum(Cut.Shelf,new(0,.28f,0),new(1.09f,.35f,.86f),Quaternion.Euler(0,37,0),Stone);
             for(int i=0;i<8;i++)
             {
                 float a=i*PI/4;
-                Nodule(Radial(.59f,.075f,a),new(.19f,.11f+Roll()*.18f,.24f),Weather(Stone),true);
+                Stratum(i%2==0 ? Cut.Wedge : Cut.Flake,Radial(.55f,0,a),
+                    new(.41f,.15f+Roll()*.22f,.36f),Quaternion.Euler(0,45*i,0),Weather(Stone));
             }
             if(gem>=0)
             {
@@ -48,7 +58,9 @@ namespace Hills
             {
                 var tint=ore==Good.Gold ? (i%2==0 ? Dye(0xffe890) : Dye(0xe7a526)) :
                     (i%3==0 ? Patina : i%2==0 ? Burnished : Copper);
-                Nodule(Radial(.07f+.06f*i,.71f-.034f*i,i*2.4f),new(.21f,.19f,.18f),tint,true);
+                var root=Radial(.07f+.06f*i,.61f-.037f*i,i*2.4f);
+                Nodule(root,new(.21f,.19f,.18f),tint,true);
+                Nodule(root+Radial(.12f,.1f,i*2.4f),new(.081f,.073f,.067f),Color.Lerp(tint,Burnished,.38f),true);
             }
             return Join(ore+" seam");
         }
@@ -113,7 +125,7 @@ namespace Hills
                 {
                     var ice=ValleyWorld.GemColor((x-z+60)%GemMine.GemNames.Length);
                     for(int i=-1;i<=1;i++)
-                        Crystal(p+new Vector3(i*.28f,h*.82f,0),.19f,1.12f+Roll(),ice,18*i);
+                        Crystal(p+new Vector3(i*.23f,h*.29f,0),.18f,h*.52f+.47f+Roll()*.75f,ice,16*i);
                 }
             }
             return vertices.Count==0 ? null : Join("Quarried stone");
@@ -243,8 +255,8 @@ namespace Hills
                 float h=.33f+i*.155f;
                 for(int side=-1;side<=1;side+=2)
                 {
-                    Block(side*.43f,h,0,.065f,.145f,1.12f,Weather(Pine));
-                    Block(0,h,side*.525f,.8f,.145f,.065f,Weather(Bark));
+                    PitTimber(new(side*.43f,h,-.56f),new(side*.43f,h,.56f),.065f,.145f,Pine);
+                    PitTimber(new(-.4f,h,side*.525f),new(.4f,h,side*.525f),.065f,.145f,Bark);
                 }
             }
             for(int side=-1;side<=1;side+=2)
@@ -257,7 +269,14 @@ namespace Hills
                         Block(side*.501f,.327f+row*.157f,end*.43f,.028f,.044f,.044f,Burnished);
                     Log(new(side*.32f,.18f,end*.38f),new(side*.46f,.18f,end*.38f),.17f,Iron,Slate);
                     Log(new(side*.455f,.18f,end*.38f),new(side*.49f,.18f,end*.38f),.126f,Tar,Iron);
-                    Block(side*.51f,.18f,end*.38f,.045f,.084f,.084f,Burnished);
+                    var hub=new Vector3(side*.493f,.18f,end*.38f);
+                    Log(hub,hub+Vector3.right*(side*.043f),.056f,Iron,Burnished);
+                    for(int spoke=0;spoke<6;spoke++)
+                    {
+                        float angle=spoke*PI/3;
+                        var ray=new Vector3(0,Sin(angle),Cos(angle));
+                        Beam(hub+ray*.045f,hub+ray*.125f,.022f,Copper);
+                    }
                 }
             }
             Block(0,.49f,0,.8f,.18f,1,Slate);
@@ -297,11 +316,13 @@ namespace Hills
                 while(nextTie<delta.magnitude)
                 {
                     var tie=prev+nextTie*along;
-                    Board(tie+Vector3.up*.04f,new(1.2f,.073f,.175f),Weather(Dye(0xa67246)),turn);
+                    var basePoint=tie+Vector3.up*.04f;
+                    PitTimber(basePoint-right*.6f,basePoint+right*.6f,.175f,.073f,Dye(0xa67246));
                     for(int sign=-1;sign<=1;sign+=2)
                     {
                         var pin=tie+sign*.446f*right;
-                        Block(pin.x,.085f,pin.z,.065f,.04f,.065f,Iron);
+                        Board(pin+Vector3.up*.08f,new(.09f,.021f,.118f),Iron,turn);
+                        Board(pin+Vector3.up*.104f,new(.043f,.038f,.049f),Slate,turn);
                         var chip=tie+sign*(.62f+.14f*Roll())*right;
                         Board(chip,new(.13f,.073f,.105f),Weather(Slate),Quaternion.Euler(10,Roll()*180,7));
                     }
@@ -318,7 +339,7 @@ namespace Hills
             }
         }
 
-        void Haulage(CaveTrail floor)
+        internal Mesh Haulage(CaveTrail floor)
         {
             var path=floor.RoutePoints;
             Vector3 P(int i) => new(path[i].x,0,path[i].z);
@@ -349,7 +370,8 @@ namespace Hills
                 Block(post.x,.36f,post.z,.16f,.72f,.16f,Bark);
                 Beam(post+side*.38f,post+Vector3.up*.56f,.11f,Pine);
             }
-            Block(stop.x,.63f,stop.z,.21f,.19f,1.34f,Pine);
+            PitTimber(stop+new Vector3(0,.63f,-.67f),stop+new Vector3(0,.63f,.67f),.21f,.19f,Pine);
+            return Join("Haulage rails and cart");
         }
 
         // Old square-cut pit props, with an iron collar and hanging lamp.
@@ -421,7 +443,6 @@ namespace Hills
             PitTimber(new(lamp.x,2.02f,entry.z+3.86f),new(lamp.x,2.02f,entry.z+5.1f),.18f,.17f,Pine);
             Beam(new(lamp.x,1.44f,entry.z+4.92f),new(lamp.x,1.99f,entry.z+4.31f),.11f,Bark);
             Block(lamp.x,1.89f,lamp.z,.035f,.15f,.035f,Iron);
-            Haulage(floor);
             lights[0]=lamp;
             for(int i=1;i<path.Length;i++)
             {
@@ -448,7 +469,7 @@ namespace Hills
             Block(lampPost.x,1.1f,lampPost.z,.185f,.08f,.185f,Iron);
             lights[^1]=lampPost+Vector3.up*1.31f;
             Block(lampPost.x,1.14f,lampPost.z,.225f,.035f,.225f,Copper);
-            return Join("Haulage rails and pit props");
+            return Join("Pit props");
         }
     }
 }

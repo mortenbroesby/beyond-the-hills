@@ -70,7 +70,7 @@ The focused Release gem-mine check passed 64 seeds at six depths with both forme
 Review on f6ce430a identified invisible seam collisions. The focused Release gem-mine test now walks onto a spent gem at each depth and spent copper, restores the checkpoint while on the tile, then exits to an open neighbour. Unworked seams remain blocked. Copper has a wall to its west, so its test walks out to the north.
 
 - [x] 7.1 Restore C with its visible cart collision and open arrival, keeping cleared seams traversable.
-- [ ] 7.2 Verify textured stone, recessed ladder, absence of upward ladders, and compare the same shots in player builds. Hold for owner review.
+- [x] 7.2 Verify textured stone, recessed ladder, absence of upward ladders, and compare the same shots in player builds. Hold for owner review.
 
 C15 restores the MineStone.cs blob 42623846 from b6648640. 64 seeds × 6 levels passed, with arrival clear, cart blocking only its side and mined seams traversable. ProofMac passed gem-mine at all three sizes and map-dungeon, copper, solo-trails and recovery. Inspected Entrance, Arrival1–5, Pick2, LooseRock, Ladder0 and Ladder1. The first pass left the former ladder lamp unsupported. Moved its bracket to the rear wall. The updated 12-frame comparison loaded at 390px.
 
@@ -80,9 +80,13 @@ C15 restores the MineStone.cs blob 42623846 from b6648640. 64 seeds × 6 levels 
 
 C18 passed all seven Mac journeys. Inspected Entrance and Arrival2 without the lever, TimberSet and Lantern close-up, both phone layouts, the slimmer ladder at Ladder0 and Ladder1, hidden rock, and pickup. The shared lantern and roof supports replace the first pass’s exposed crosspieces.
 
-- [ ] 8.1 Model and inspect the stream, mineral colour, harmless retreat and consistent kit detail.
+- [x] 8.1 Model and inspect the stream, mineral colour, harmless retreat and consistent kit detail.
 - [ ] 8.2 Verify the original soundtrack, mute and return transitions, reduced motion and player builds. Keep owner approval open.
 
-- [ ] 8.3 Compare near-black water and visible moving highlights against the turquoise crossing on both phone layouts.
+- [x] 8.3 Compare near-black water and visible moving highlights against the turquoise crossing on both phone layouts.
 
-- [ ] 9.1 Verify the proximity mix, ripple, rare stillness reveal, reduced motion and tally stone after extraction in the player.
+- [x] 9.1 Verify the proximity mix, ripple, rare stillness reveal, reduced motion and tally stone after extraction in the player.
+
+C22 ProofMac gem-mine passed at 390×844, 844×390 and 1280×720. Compared Stream against C20 and inspected AfterRetreat, Seam1, Seam4 and Spring. The water reads near black with silver streaks. The fifth bay has a marked stone and hanging glowworms above the reflected mineral colours. The top HUD crops some of the overhang in the close landscape proof. The proof checks the distance curve, Nature mute, reduced motion, resting glow, spider retreat, music play/mute/resume and return. It positions Runa for deep shots, so listening through an ordinary approach still needs human review. Verified the one-minute audio loop separately.
+
+First-level mesh samples in triangles: supports 11,550, railway 13,765, water with banks 2,351, lantern 3,024, spider 1,632, shaft 1,900, cover 566, gem seam 854. Counts reflect the silhouette and footprint, with shared mesh instances for lanterns and spiders. Owner approval remains open.

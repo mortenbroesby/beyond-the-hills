@@ -7,10 +7,44 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
+        internal void CheckCrossing(GemMine mine)
+        {
+            foreach(var part in new[]{mineProps,mineRails,stream,spiders[0],lanterns[0],mineShaft,mineCover,seams[0],galleries[0]})
+            {
+                var mesh=part.GetComponent<MeshFilter>().sharedMesh;
+                if(!mesh || mesh.vertexCount>=65535 || mesh.vertexCount==0) throw new Exception("Invalid mine mesh "+part.name);
+                Debug.Log($"Mine mesh {part.name}: {mesh.vertexCount} vertices, {mesh.GetIndexCount(0)/3} triangles");
+            }
+            float before=caveTime;
+            CaveFrame(mine,.2f,true);
+            if(caveTime!=before || spiders[0].gameObject.activeSelf) throw new Exception("Reduced motion in mine");
+            CaveFrame(mine,.19f,false);
+            if(retreat[0]<=0 || !spiders[0].gameObject.activeSelf) throw new Exception("Spider retreat");
+        }
+
+        internal void CheckSpring(GemMine mine)
+        {
+            var spot=mine.Floor.Deposits[0];
+            var bank=new Vector3(spot.x,0,spot.z+1.42f);
+            if(SpringProximity(bank)<=SpringProximity(bank+Vector3.right*6) ||
+                SpringProximity(bank+Vector3.right*6)<=0) throw new Exception("Spring falloff");
+            CaveFrame(mine,.2f,true,false);
+            if((trickle && trickle.isPlaying) || caveStone.GetFloat("_RingAge")<3)
+                throw new Exception("Quiet spring");
+            CaveFrame(mine,3.5f,false,true);
+            if(!trickle || !trickle.isPlaying || trickle.volume<.5f || stillness<.99f)
+                throw new Exception("Resting by the spring "+stillness);
+            CaveFrame(mine,.86f,false,true);
+        }
+
+        internal void CheckRetreat()
+        {
+            foreach(var spider in spiders)
+                if(spider.gameObject.activeSelf) throw new Exception("Retreat did not finish");
+        }
+
         internal void FrameMineLight(bool close)
         {
-            var mesh=mineProps.GetComponent<MeshFilter>().sharedMesh;
-            if(mesh.vertexCount>=65535 || mesh.vertexCount==0) throw new Exception("Mine timber mesh size");
             var point=close ? lanterns[^1].position : caveHero.position+Vector3.up*1.1f;
             caveCamera.transform.position=point-caveCamera.transform.forward*15;
             caveCamera.orthographicSize=close ? .83f : 2.65f;
@@ -288,17 +322,48 @@ namespace Hills
                 return ProofAction.Hold;
             }
             var c=town.Cave;
-            if(step==2 || step==3)
+            if(step==2)
+            {
+                UpdateMusic(FadeSeconds,true,true);
+                if(!mineSong || !mineSong.loop || !mineSong.isPlaying || mineBlend<.99f || mineSong.volume<=0)
+                    throw new Exception("Missing mine music");
+                MinePosition(0,c.Floor.UpZ-2.52f);
+                world.CheckCrossing(c);
+                world.InteriorCamera(true).orthographicSize=2.3f;
+                Shot("Stream");
+                return ProofAction.Hold;
+            }
+            if(step==3)
+            {
+                UpdateMusic(1,true,false);
+                if(mineSong.isPlaying || mineBlend!=0) throw new Exception("Mine mute");
+                UpdateMusic(FadeSeconds,true,true);
+                world.CaveFrame(c,1,false);
+                world.CheckRetreat();
+                world.InteriorCamera(true).orthographicSize=2.3f;
+                Shot("AfterRetreat");
+                return ProofAction.Hold;
+            }
+            if(step==4 || step==5)
             {
                 var a=c.Floor.RoutePoints[0];
                 var b=c.Floor.RoutePoints[1];
-                if(step==2) MinePosition(Mathf.Lerp(a.x,b.x,.72f),Mathf.Lerp(a.z,b.z,.72f));
+                if(step==4) MinePosition(Mathf.Lerp(a.x,b.x,.72f),Mathf.Lerp(a.z,b.z,.72f));
                 else MinePosition(c.Floor.DownX,c.Floor.DownZ+1);
-                world.FrameMineLight(step==3);
-                Shot(step==3 ? "Lantern" : "TimberSet");
+                world.FrameMineLight(step==5);
+                Shot(step==5 ? "Lantern" : "TimberSet");
                 return ProofAction.Hold;
             }
-            step-=2;
+            // Stay in the fifth bay for one frame after working the seam.
+            if(step==24)
+            {
+                Advance(4);
+                world.CheckSpring(c);
+                world.InteriorCamera(true).orthographicSize=3.15f;
+                Shot("Spring");
+                return ProofAction.Hold;
+            }
+            step-=step>24 ? 5 : 4;
             if(step<=25)
             {
                 int level=(step-2)/4;
@@ -363,6 +428,8 @@ namespace Hills
             {
                 case 26:
                     GuestAction("Return home");
+                    UpdateMusic(FadeSeconds,true,true);
+                    if(mineBlend!=0 || mineSong.isPlaying) throw new Exception("Music after home");
                     if(c.Active || town.Workers[0].X!=0 || town.Workers[0].Z!=1) throw new Exception("Surface");
                     GuestAction("Journal");
                     GuestAction("Gemstones");

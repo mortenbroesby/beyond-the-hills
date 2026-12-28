@@ -11,7 +11,7 @@ namespace Hills
         };
         public static Color GemColor(int index) => GemDyes[index];
 
-        Transform cavern,caveHero,cavePick,mineProps,mineCover,mineShaft;
+        Transform cavern,caveHero,cavePick,mineProps,mineRails,mineCover,mineShaft;
         Camera caveCamera;
         Material caveStone;
         readonly Transform[] lanterns=new Transform[8];
@@ -19,20 +19,70 @@ namespace Hills
         CaveTrail mineFloor;
         readonly System.Collections.Generic.List<Transform> galleries=new();
         readonly System.Collections.Generic.List<Transform> seams=new();
-        AudioSource drip;
+        AudioSource drip,trickle;
+        float stillness,ringAge;
+
+        // A loop of small overlapping droplets, with no dependency on the simulation RNG.
+        AudioSource SpringWater()
+        {
+            const int rate=24000;
+            var samples=new float[rate*5];
+            var random=new System.Random(481);
+            for(int j=0;j<320;j++)
+            {
+                int start=random.Next(samples.Length);
+                float hz=random.Next(375,1870);
+                float gain=.046f*(375/hz);
+                for(int i=0;i<rate/6;i++)
+                {
+                    float t=(float)i/rate;
+                    samples[(start+i)%samples.Length]+=gain*Sin(2*PI*t*hz*(1+1.7f*t))*Exp(-34*t)*Min(1,t*900);
+                }
+            }
+            var source=cavern.gameObject.AddComponent<AudioSource>();
+            source.playOnAwake=false;
+            source.loop=true;
+            source.clip=Keep(AudioClip.Create("Mineral spring",samples.Length,1,rate,false));
+            source.clip.SetData(samples,0);
+            return source;
+        }
+
+        float SpringProximity(Vector3 hero)
+        {
+            if(mineFloor.Level!=1 && mineFloor.Level!=4) return 0;
+            var vein=mineFloor.Deposits[0];
+            float distance=Vector3.Distance(hero,new Vector3(vein.x,0,vein.z+1.42f));
+            return SmoothStep(0,1,InverseLerp(11,1.8f,distance));
+        }
+
         float dripWait;
         int dripCount;
 
         // A short rising bubble followed by two quieter reflections.
-        void MineAmbience(float dt,bool nature)
+        void MineAmbience(float dt,bool nature,float proximity,bool reduced)
         {
+            if(nature && dt>0 && proximity>0)
+            {
+                if(!trickle) trickle=SpringWater();
+                trickle.volume=.88f*proximity;
+                if(!trickle.isPlaying) trickle.Play();
+            }
+            else if(trickle && trickle.isPlaying) trickle.Stop();
+            if(!reduced) ringAge+=dt;
+            dripWait-=dt;
+            bool due=dripWait<=0;
+            if(due)
+            {
+                ringAge=0;
+                dripWait=Lerp(3.8f+6*PerlinNoise(.31f,++dripCount*2.7f),2.35f,proximity);
+            }
+            caveStone.SetFloat("_RingAge",reduced ? 4 : ringAge);
             if(!nature || dt<=0)
             {
                 if(drip && drip.isPlaying) drip.Stop();
                 return;
             }
-            dripWait-=dt;
-            if(dripWait>0) return;
+            if(!due) return;
             if(!drip)
             {
                 const int rate=24000;
@@ -53,7 +103,7 @@ namespace Hills
             }
             drip.pitch=.87f+.28f*PerlinNoise(dripCount*1.63f,.41f);
             drip.Play();
-            dripWait=3.8f+6*PerlinNoise(.31f,++dripCount*2.7f);
+
         }
 
         bool entering;
@@ -76,6 +126,7 @@ namespace Hills
             var lantern=Keep(new BuildingModel().PitLantern());
             for(int i=0;i<lanterns.Length;i++)
                 lanterns[i]=Draw("Oil lantern",lantern,caveStone,cavern).transform;
+            mineRails=Draw("Railway",null,caveStone,cavern).transform;
             mineProps=Draw("Workings",null,caveStone,cavern).transform;
             mineShaft=Draw("Shaft",Keep(new BuildingModel().Shaft()),caveStone,cavern).transform;
             mineCover=Draw("Cave-in",Keep(new BuildingModel().ShaftCover()),caveStone,cavern).transform;
@@ -91,6 +142,7 @@ namespace Hills
         void ShowGallery(CaveTrail floor)
         {
             mineFloor=floor;
+            PlaceMineLife(floor);
             entering=true;
             caveStride=caveWeight=0;
             int part=0;
@@ -104,6 +156,7 @@ namespace Hills
             }
             for(;part<galleries.Count;part++) SetModel(galleries[part],null);
             var lights=new Vector4[lanterns.Length];
+            SetModel(mineRails,new BuildingModel().Haulage(floor));
             SetModel(mineProps,new BuildingModel().MineTimbers(floor,lights));
             for(int i=0;i<lights.Length;i++) lanterns[i].localPosition=lights[i];
             caveStone.SetVectorArray("_Lamps",lights);
@@ -144,7 +197,7 @@ namespace Hills
         public void CaveFrame(GemMine c,float dt,bool reduced,bool nature=false)
         {
             if(mineFloor!=c.Floor) ShowGallery(c.Floor);
-            MineAmbience(dt,nature);
+
             caveCamera.orthographicSize=Max(4.35f,3.55f/caveCamera.aspect);
             if(!reduced) caveTime+=dt;
             // Keep the camera and the feet on the same interpolated sample between 20 Hz ticks.
@@ -152,6 +205,13 @@ namespace Hills
             if(!entering)
                 hero=dt==0 ? caveHero.localPosition :
                     Vector3.Lerp(new Vector3(c.PreviousX,0,c.PreviousZ),hero,(float)town.Fraction);
+            float proximity=SpringProximity(hero);
+            MineAmbience(dt,nature,proximity,reduced);
+            bool resting=mineFloor.Level==4 && proximity>.85f && c.ExtractionTicks==0 &&
+                c.X==c.PreviousX && c.Z==c.PreviousZ;
+            stillness=MoveTowards(stillness,resting ? 1 : 0,dt*(resting ? .33f : 1.4f));
+            caveStone.SetFloat("_Stillness",reduced && mineFloor.Level==4 ? 1 : SmoothStep(0,1,stillness));
+            Scurry(hero,dt,reduced);
             caveCamera.transform.localPosition=hero+Vector3.up*.48f-caveCamera.transform.forward*15;
             caveStone.SetFloat("_Adaptation",!reduced && Lit(ValleyLight.Finish) ? Max(0,1-caveTime) : 0);
             caveStone.SetFloat("_Clock",caveTime);

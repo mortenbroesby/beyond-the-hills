@@ -19,11 +19,17 @@ Shader "Valley/Cave" {
     float3 sight:TEXCOORD3;
  };
  sampler2D _Rock, _Relief;
- float _Adaptation;
- float4 _Entry, _Deep;
+ float _Adaptation, _Stillness, _RingAge;
+ float4 _Entry, _Deep, _Pocket;
  float4 _Lamps[8];
  Output vert(appdata_full v) {
     Output o;
+    if(v.color.a>.12 && v.color.a<.17) {
+        float stride=(v.color.a<.145 ? 1 : -1)*sin(46*_Clock);
+        float foot=1-smoothstep(.01,.08,v.vertex.y);
+        v.vertex.z+=.022*stride*foot;
+        v.vertex.y+=.018*max(stride,0)*foot;
+    }
     o.position=UnityObjectToClipPos(v.vertex);
     o.dye=v.color;
     o.normal=UnityObjectToWorldNormal(v.normal);
@@ -94,7 +100,30 @@ Shader "Valley/Cave" {
     float d=dot(hero,hero);
     c+=float3(.2,.152,.093)*exp(-d*.21);
     c*=1-.76*exp(-d*8);
-    if(i.dye.a<.32) {
+    // A mineral pool of light local to one side chamber per floor.
+    float2 delta=p.xz-_Pocket.xy;
+    float halo=exp(-.142*dot(delta,delta));
+    float sweep=.5+.5*sin(p.z*1.6+p.x*.78+_Pocket.z+_Clock*.36);
+    c+=lerp(float3(.025,.205,.25),float3(.185,.055,.27),sweep)*halo*(.86+.25*grain);
+    if(i.dye.a>.05 && i.dye.a<.07) {
+        float2 flow=float2(p.x-_Clock*.53,p.z+.12*sin(p.x*3-_Clock));
+        float ripple=valleyNoise(flow*float2(2.8,14));
+        float glint=valleyNoise(flow*float2(7,29)+_Clock*.25);
+        float bed=valleyNoise(p.xz*8);
+        c=float3(.009,.013,.021)+float3(.049,.064,.082)*(ripple*.7+bed*.45);
+        c+=float3(.49,.53,.55)*smoothstep(.63,.86,glint*.65+ripple*.35);
+        c+=float3(.23,.15,.09)*i.glow;
+    } else if(i.dye.a>.07 && i.dye.a<.09) {
+        float2 water=delta-float2(0,1.42);
+        float dist=length(water);
+        float wave=dist-_RingAge*.69;
+        float ring=(1-smoothstep(.008,.04,min(abs(wave),abs(wave+.17))))*(1-saturate(_RingAge*.46));
+        float shimmer=valleyNoise(float2(water.x*5,water.y*19+ring));
+        c=float3(.012,.024,.044)+lerp(float3(.025,.31,.34),float3(.29,.09,.38),sweep)*(.19+.61*shimmer);
+        c+=float3(.48,.79,.78)*ring+float3(.16,.42,.33)*_Stillness*pow(shimmer,5);
+    } else if(i.dye.a>.18 && i.dye.a<.2) {
+        c=lerp(float3(.028,.052,.061),i.dye.rgb*1.6,_Stillness);
+    } else if(i.dye.a<.32 && (i.dye.a<.12 || i.dye.a>.17)) {
         float sparkle=pow(saturate(sin(_Clock*1.8+p.y*7+p.x+p.z)),14);
         c=i.dye.rgb*(.78+.55*light)+sparkle*.24;
         if(i.dye.a<.04) c=float3(1,i.dye.g,.18+.36*pow(abs(n.y),2))+.12*pow(abs(n.x),12);
