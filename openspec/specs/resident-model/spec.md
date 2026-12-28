@@ -96,7 +96,7 @@ The game SHALL replace all non-hero resident models with a cast based on twelve 
 
 ### Requirement: Portraits follow fitted appearances
 
-The game SHALL identify a person with a portrait derived from their fitted model and clothing variant.
+The gameplay HUD, map and People list SHALL identify a person with a portrait derived from their fitted model and clothing variant.
 
 #### Scenario: An arrival shares a model
 
@@ -107,7 +107,7 @@ The game SHALL identify a person with a portrait derived from their fitted model
 #### Scenario: Speak with a host
 
 - **WHEN** a local speaker and resident share a name or model
-- **THEN** the host has a distinct view of their own fitted appearance and the resident keeps their own portrait
+- **THEN** the HUD identifies the host with a distinct view of their fitted appearance and the resident keeps their own portrait in People
 
 #### Scenario: Update a character
 
@@ -118,3 +118,19 @@ The game SHALL identify a person with a portrait derived from their fitted model
 
 - **WHEN** Runa closes My supper in a founded settlement
 - **THEN** the Journal returns on the map and the player can reach the miller’s portrait through the mill story
+
+### Requirement: Illustrated speakers
+
+Conversations, signed letters and story quest portraits SHALL use paintings that match the model’s defining features.
+
+#### Scenario: A neighbour speaks
+
+- **WHEN** a resident speaks at home or at the inn
+- **THEN** their design determines the illustrated portrait across roster slots and wool colours
+- **AND** their name and the dialogue choices remain available
+
+#### Scenario: Read a story
+
+- **WHEN** a player views a named sender or quest speaker
+- **THEN** the painting matches the speaker and the village hall keeps its own seal
+- **AND** returning to People shows fitted portraits again
