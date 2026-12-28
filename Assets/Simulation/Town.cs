@@ -129,6 +129,9 @@ namespace Hills
         public int ReadyCount;
         public bool NextBreadBonus;
         public bool RichPairReady;
+        // A cut is one finished batch, independent of yield and shared seam bonuses.
+        public const int QuarrySections=9, QuarryLimit=3*QuarrySections;
+        public int QuarryCuts;
         public int StockTarget, MadeToday;
         public bool HasOrders => Complete && Kind is Kind.Woodcutter or Kind.Sawmill or Kind.Quarry or Kind.Farm or Kind.Windmill or Kind.Bakery;
         public bool SharedRoute => HasOrders && Kind!=Kind.Quarry;
@@ -963,6 +966,8 @@ namespace Hills
                 if(!CopperLeft) { w.GoHome(); return; }
                 Veins[0]--;
             }
+            if(s.Kind==Kind.Quarry && w.Product==Good.Stone && s.QuarryCuts<Site.QuarryLimit)
+                s.QuarryCuts++;
             s.RichPairReady=w.Product==Good.Stone && CutSeam(s);
             ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted,s.RichPairReady);
             if(FoodSite(s)) SendFood(s,w);

@@ -1,0 +1,269 @@
+using System.Collections.Generic;
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Hills
+{
+    internal sealed partial class BuildingModel
+    {
+        internal const float PitX=-.32f, PitZ=.5f, Pulley=1.94f;
+        static readonly Color Oak=Dye(0xc38345), Rope=Dye(0xd6ac6c);
+        static readonly Color Amber=new Color(1,.58f,.12f,.2f);
+
+        // A chipped octagonal stone with a bevel catching light along its upper edge.
+        void SplitStone(float x,float y,float z,float w,float h,float d,Color tint)
+        {
+            float a=w*.5f,b=d*.5f,c=Min(a,b)*(.24f+.19f*Roll());
+            var p=new Vector3(x,y,z);
+            var rim=new[]{new Vector3(-a+c,0,-b),new Vector3(-a,0,-b+c),new Vector3(-a,0,b-c),
+                new Vector3(-a+c,0,b),new Vector3(a-c,0,b),new Vector3(a,0,b-c),
+                new Vector3(a,0,-b+c),new Vector3(a-c,0,-b)};
+            void Face(Vector3 u,Vector3 v,Vector3 r,Color colour)
+            {
+                int k=vertices.Count;
+                vertices.Add(p+u); vertices.Add(p+v); vertices.Add(p+r);
+                for(int i=0;i<3;i++) { triangles.Add(k+i); colours.Add(colour); }
+            }
+            var drop=Vector3.down*h;
+            var bevel=Vector3.down*Min(h*.3f,.04f);
+            for(int i=0;i<8;i++)
+            {
+                var u=rim[i]; var v=rim[(i+1)%8];
+                var tone=Weather(tint);
+                Face(Vector3.zero,u*.87f,v*.87f,tint);
+                Face(u*.87f,u+bevel,v+bevel,tone);
+                Face(u*.87f,v+bevel,v*.87f,tone);
+                Face(u+bevel,u+drop,v+drop,tone);
+                Face(u+bevel,v+drop,v+bevel,tone);
+            }
+        }
+
+        // Start under the skip, then open a connected spiral to the outer corners.
+        static readonly int[] CutOrder={8,1,2,7,0,3,6,5,4};
+        internal Mesh QuarryBed(int cuts)
+        {
+            for(int i=0;i<9;i++)
+            {
+                int level=(cuts+8-CutOrder[i])/Site.QuarrySections;
+                float x=PitX+(i%3-1)*.6f,z=PitZ+(i/3-1)*.6f;
+                float top=-.075f-.37f*level;
+                var tint=level switch {0=>Dye(0xb7a58d),1=>Dye(0x716966),2=>Dye(0x393d43),_=>Dye(0x141d2a)};
+                Block(x,top-.25f,z,.601f,.42f,.601f,tint);
+                SplitStone(x,top,z,.596f,.46f,.596f,Weather(tint));
+                for(int j=0;j<4;j++)
+                    SplitStone(x+.39f*(Roll()-.5f),top+.015f+.03f*Roll(),z+.4f*(Roll()-.5f),.055f+.09f*Roll(),.06f,.075f,tint);
+            }
+            return Join("Quarry floor "+cuts);
+        }
+
+        internal Mesh QuarryWorks(int stage)
+        {
+            // Reserve the entire walking row in front of the lip.
+            for(int i=0;i<8;i++)
+                Block(1,.094f,-.35f+.24f*i,.91f,.16f,.234f,Weather(Oak));
+            for(int side=-1;side<=1;side+=2)
+            {
+                float z=PitZ+side*.88f;
+                for(int k=0;k<4;k++)
+                {
+                    float x=PitX-.87f+k*.56f;
+                    if(side<0 && k>1) continue;
+                    Block(x,.155f,z,.059f,.37f,.058f,Bark);
+                    if(k>0) Beam(new Vector3(x-.56f,.27f,z),new Vector3(x,.253f,z),.046f,Oak);
+                }
+                Block(PitX-.87f,.227f,PitZ+side*.44f,.05f,.05f,.91f,Oak);
+            }
+            Block(PitX-.87f,.158f,PitZ,.064f,.365f,.064f,Bark);
+            if(stage>=2)
+            {
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float z=PitZ+side*.259f;
+                    Block(.79f,.97f,z,.133f,1.63f,.136f,Weather(Oak));
+                    Beam(new Vector3(1.37f,.21f,z),new Vector3(.79f,1.69f,z),.103f,Bark);
+                    Beam(new Vector3(.79f,.97f,z),new Vector3(-.12f,1.87f,PitZ+side*.073f),.091f,Heart);
+                    Beam(new Vector3(1.18f,1.69f,z),new Vector3(-.46f,1.98f,PitZ+side*.073f),.126f,Oak);
+                    foreach(float y in new[]{.31f,.96f,1.72f})
+                    {
+                        Block(.79f,y,z,.157f,.069f,.154f,Iron);
+                        Block(.79f,y,z+side*.082f,.038f,.04f,.019f,Heart);
+                    }
+                }
+            }
+            if(stage>=3)
+            {
+                void Axle(float x,float y,float r,float length,Color tint) =>
+                    Log(new Vector3(x,y,PitZ-length),new Vector3(x,y,PitZ+length),r,tint,Iron);
+                Axle(PitX,Pulley,.103f,.116f,Iron);
+                Axle(1.09f,.62f,.122f,.32f,Bark);
+                for(int i=-5;i<=5;i++)
+                {
+                    float z=PitZ+i*.033f;
+                    Log(new Vector3(1.09f,.62f,z),new Vector3(1.09f,.62f,z+.03f),.14f,Rope,Heart);
+                }
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float z=PitZ+side*.211f;
+                    Log(new Vector3(1.09f,.62f,z),new Vector3(1.09f,.62f,z+.043f),.192f,Oak,Heart);
+                    Block(1.09f,.395f,z,.108f,.49f,.096f,Bark);
+                }
+                Beam(new Vector3(1.09f,.62f,.165f),new Vector3(1.09f,.84f,.165f),.045f,Iron);
+                Block(1.09f,.84f,.1f,.048f,.05f,.15f,Heart);
+                Beam(new Vector3(1.19f,.67f,PitZ),new Vector3(1.04f,1.84f,PitZ),.028f,Rope);
+                Beam(new Vector3(1.04f,1.84f,PitZ),new Vector3(PitX,2.035f,PitZ),.028f,Rope);
+                Block(1.14f,1.55f,.76f,.026f,.24f,.024f,Iron);
+                Block(1.14f,1.41f,.76f,.103f,.129f,.103f,Amber);
+                Block(1.14f,1.49f,.76f,.14f,.041f,.14f,Iron);
+            }
+            if(stage==4)
+            {
+                for(int i=0;i<5;i++)
+                    SplitStone(.79f+i%3*.235f,.315f+i/3*.148f,-.239f,.226f,.154f,.239f,Weather(Dye(0xb9b4a9)));
+            }
+            return Join("Quarry stage "+stage);
+        }
+
+        internal Mesh QuarryLining()
+        {
+            for(int side=-1;side<=1;side+=2)
+            for(int row=0;row<4;row++)
+            {
+                float y=.025f-.335f*row;
+                var stone=Color.Lerp(Dye(0x91857a),Dye(0x222934),row/3f);
+                for(int i=0;i<6;i++)
+                {
+                    float a=(i-2.5f)*.31f;
+                    float edge=side*(.91f+.037f*Roll());
+                    SplitStone(PitX+a,y,PitZ+edge,.328f,.36f,.233f,Weather(stone));
+                    SplitStone(PitX+edge,y,PitZ+a,.227f,.36f,.326f,Weather(stone));
+                }
+            }
+            for(int side=-1;side<=1;side+=2)
+                Block(PitX+side*.13f,-.54f,1.237f,.035f,1.27f,.043f,Oak);
+            for(int j=0;j<7;j++) Block(PitX,-.12f-j*.16f,1.21f,.28f,.032f,.037f,Heart);
+            for(int j=0;j<2;j++)
+            {
+                Block(-1.083f,-.24f-j*.47f,.81f,.068f,.085f,.073f,Amber);
+                Block(-1.083f,-.18f-j*.47f,.81f,.099f,.034f,.096f,Iron);
+            }
+            return Join("Split granite");
+        }
+
+        internal Mesh QuarrySkip()
+        {
+            Block(0,.026f,0,.427f,.051f,.394f,Bark);
+            for(int side=-1;side<=1;side+=2)
+            {
+                for(int i=0;i<3;i++)
+                {
+                    Block(0,.075f+i*.069f,.181f*side,.415f,.063f,.037f,Weather(Oak));
+                    Block(.189f*side,.075f+i*.069f,0,.037f,.063f,.332f,Weather(Oak));
+                }
+                for(int end=-1;end<=1;end+=2)
+                {
+                    Block(side*.146f,.128f,end*.2f,.039f,.257f,.027f,Iron);
+                    Beam(new Vector3(side*.146f,.25f,end*.19f),Vector3.up*.558f,.022f,Rope);
+                    SplitStone(side*.068f,.31f+Roll()*.066f,end*.068f,.154f,.176f,.145f,Weather(Stone));
+                }
+            }
+            return Join("Loaded skip");
+        }
+
+        internal Mesh QuarryLine()
+        {
+            Block(0,-.5f,0,.029f,1,.029f,Rope);
+            return Join("Hemp line");
+        }
+    }
+
+    public sealed partial class ValleyWorld
+    {
+        readonly Mesh[] quarryBeds=new Mesh[Site.QuarryLimit+1];
+        Mesh quarryLining,quarrySkip,quarryLine;
+        readonly List<(int index,MeshFilter bed,Transform skip,Transform line)> lifts=new();
+        readonly List<int> quarryCells=new();
+
+        void SyncQuarries()
+        {
+            bool dirty=quarryCells.Count>0;
+            foreach(int k in quarryCells) { mask[k].r=0; mask[k].b=0; }
+            quarryCells.Clear();
+            lifts.Clear();
+            for(int i=0;i<town.Sites.Count;i++)
+            {
+                var s=town.Sites[i];
+                if(s.Kind!=Kind.Quarry || !s.Complete || town.SoloJourney) continue;
+                if(!quarryLining)
+                {
+                    quarryLining=Keep(new BuildingModel().QuarryLining());
+                    quarrySkip=Keep(new BuildingModel().QuarrySkip());
+                    quarryLine=Keep(new BuildingModel().QuarryLine());
+                }
+                var root=houses[i];
+                if(!root.Find("Pit floor"))
+                {
+                    Draw("Pit walls",quarryLining,solidSurface,root);
+                    Draw("Pit floor",null,solidSurface,root);
+                    Draw("Skip",quarrySkip,solidSurface,root);
+                    Draw("Line",quarryLine,solidSurface,root);
+                }
+                lifts.Add((i,root.Find("Pit floor").GetComponent<MeshFilter>(),root.Find("Skip"),root.Find("Line")));
+                // Encode the centre relative to each covered cell, in map coordinates.
+                var offset=FacingRotation(s.Facing)*new Vector3(BuildingModel.PitX,0,BuildingModel.PitZ);
+                for(int z=-1;z<=1;z++)
+                for(int x=-1;x<=1;x++)
+                {
+                    int k=s.X+x+MapSide/2+(s.Z+z+MapSide/2)*MapSide;
+                    mask[k].r=(byte)RoundToInt(128+50*(x-offset.x));
+                    mask[k].b=(byte)RoundToInt(128+50*(z+offset.z));
+                    quarryCells.Add(k);
+                }
+            }
+            if(!dirty && quarryCells.Count==0) return;
+            paths.SetPixels32(mask);
+            paths.Apply();
+        }
+
+#if VALLEY_PROOF
+        public void CheckExcavation(int cuts)
+        {
+            if(cuts<0)
+            {
+                if(lifts.Count!=0 || quarryCells.Count!=0 || mask[MapSide/2-9+(MapSide/2-9)*MapSide].r!=0)
+                    throw new System.Exception("Quarry opening survived removal");
+                return;
+            }
+            if(lifts.Count!=1 || quarryCells.Count!=9 || !quarryBeds[cuts] ||
+                lifts[0].bed.sharedMesh!=quarryBeds[cuts])
+                throw new System.Exception("Missing excavation at cut "+cuts);
+            var centre=Ground(-9,-9)+new Vector3(BuildingModel.PitX,0,BuildingModel.PitZ);
+            if(BuildingAt(View.WorldToScreenPoint(centre)).place!=MapPlace.Site)
+                throw new System.Exception("Quarry picking");
+        }
+#endif
+
+        void RunQuarries(bool reduced)
+        {
+            foreach(var lift in lifts)
+            {
+                var s=town.Sites[lift.index];
+                int cuts=s.QuarryCuts;
+                if(!quarryBeds[cuts]) quarryBeds[cuts]=Keep(new BuildingModel().QuarryBed(cuts));
+                if(lift.bed.sharedMesh!=quarryBeds[cuts]) lift.bed.sharedMesh=quarryBeds[cuts];
+                float height=.54f;
+                if(!reduced && !s.Suspended)
+                    foreach(var worker in town.Workers)
+                        if(worker.SiteIndex==lift.index && worker.Task==Work.Processing && worker.Product==Good.Stone)
+                        {
+                            float phase=.5f+.5f*Cos((worker.Timer-(float)town.Fraction)*.093f);
+                            height=Lerp(.04f-.37f*(cuts/Site.QuarrySections),.96f,phase);
+                            break;
+                        }
+                var pulley=new Vector3(BuildingModel.PitX,BuildingModel.Pulley,BuildingModel.PitZ);
+                lift.skip.localPosition=new Vector3(pulley.x,height,pulley.z);
+                lift.line.localPosition=pulley;
+                lift.line.localScale=new Vector3(1,pulley.y-height-.55f,1);
+            }
+        }
+    }
+}

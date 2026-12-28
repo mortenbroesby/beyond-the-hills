@@ -107,7 +107,12 @@ Shader "Valley/Meadow" {
     // Only confirmed, cardinal road edges leave a mark on the meadow.
     float2 bend=float2(valleyNoise(p*1.1),valleyNoise(p*1.1+37))-.5;
     float2 cell=floor(p+.5);
-    float edges=round(tex2D(_Routes,cell*_Routes_TexelSize.xy+.5).g*255);
+    float3 site=round(tex2D(_Routes,cell*_Routes_TexelSize.xy+.5).rgb*255);
+    float edges=site.g;
+    // The other channels hold a signed offset to the quarry opening.
+    // Unmarked cells decode well outside the rounded lip.
+    float2 pit=abs(p-cell+(site.rb-128)/50);
+    clip(length(max(pit-.61,0))-.26);
     float2 sampleAt=(p-cell+.5)*_CurveScale.y+.5;
     sampleAt.y+=edges*_CurveScale.z;
     float track=tex2D(_Footpaths,sampleAt*_Footpaths_TexelSize.xy).r;

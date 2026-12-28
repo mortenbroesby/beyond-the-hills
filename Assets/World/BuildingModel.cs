@@ -131,16 +131,7 @@ namespace Hills
         void RearElevation(Kind kind,float halfWidth,float wall)
         {
             float face=wall+.074f;
-            if(kind==Kind.Quarry)
-            {
-                // Brace the stone bin between the shelter posts, before the bay shifts right.
-                for(int row=0;row<5;row++)
-                    Block(0,.29f+.12f*row,wall,.97f,.114f,.085f,Weather(Bark));
-                for(int side=-1;side<=1;side+=2)
-                    Beam(new Vector3(side*.48f,.25f,wall+.045f),new Vector3(0,.80f,wall+.045f),.085f,Heart);
-                Block(0,.86f,wall,1.08f,.082f,.16f,Trim);
-            }
-            else if(kind==Kind.FamilyCottage || kind==Kind.Tavern)
+            if(kind==Kind.FamilyCottage || kind==Kind.Tavern)
             {
                 // A pair of planted boxes below the warm windows.
                 for(int side=-1;side<=1;side+=2)

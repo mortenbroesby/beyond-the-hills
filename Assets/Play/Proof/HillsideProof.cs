@@ -151,6 +151,27 @@ namespace Hills
                     world.Preview(-6,-11,Kind.FamilyCottage,true);
                     Shot("BankPreview");
                     break;
+                case 28: case 29: case 30: case 31: case 32:
+                    world.HidePreview();
+                    int cuts=step switch {28=>0,29=>5,30=>9,31=>18,_=>27};
+                    town.Sites.Find(s=>s.Kind==Kind.Quarry).QuarryCuts=cuts;
+                    View(-9,-9,3);
+                    world.CheckExcavation(cuts);
+                    Shot("Quarry"+cuts);
+                    break;
+                case 33:
+                    world.RotateMap(135);
+                    View(-9,-9,3);
+                    Shot("QuarryRear");
+                    break;
+                case 34:
+                    world.RotateMap(-135);
+                    if(!town.Demolish(town.Sites.FindIndex(s=>s.Kind==Kind.Quarry)))
+                        throw new Exception("Quarry removal");
+                    View(-9,-9,3);
+                    world.CheckExcavation(-1);
+                    Shot("QuarryRemoved");
+                    break;
             }
             return ProofAction.Hold;
         }
