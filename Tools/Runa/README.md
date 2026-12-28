@@ -11,13 +11,13 @@ node check-cast.mjs
 npm run build
 ```
 
-Commit the changed GLB and generated Runa.bytes, Marta.bytes, Erik.bytes, Liv.bytes, Nils.bytes, Signe.bytes, Ida.bytes, Oskar.bytes, Freja.bytes, Astrid.bytes, Ingrid.bytes, Leif.bytes, Merchant.bytes, VillageMotion.bytes, RunaColour.png and RunaRelief.png in Assets/Resources. Keep their metadata. The web preview and full Addressables textures share these PNGs.
+Commit the changed GLB and generated Runa.bytes, Marta.bytes, Erik.bytes, Liv.bytes, Nils.bytes, Signe.bytes, Ida.bytes, Oskar.bytes, Freja.bytes, Astrid.bytes, Ingrid.bytes, Leif.bytes, Merchant.bytes, Alva.bytes, Tor.bytes, Birk.bytes, VillageMotion.bytes, RunaColour.png and RunaRelief.png in Assets/Resources. Keep their metadata. The web preview and full Addressables textures share these PNGs.
 
 ## Fitted villagers
 
 [The cast](../../art/village-cast/README.md) shares 32 samples each of Idle, Walk and Run. [The importer](cast.mjs) reflects the artwork into Unity coordinates, scales the boots-to-crown height to the village, and stores each T-pose with two joint influences per vertex. VillageMotion holds only the common hierarchy, root positions and local rotations. Keep the order of the wrist and finger chains in sync with [the work poses](../../Assets/World/VillageMotion.cs).
 
-The first nine atlas tiles belong to Runa. Marta, Erik, Liv, Nils, Signe, Ida, Oskar, Freja, Astrid, Ingrid, Leif and Merchant occupy tiles 9 through 20 in order. The atlas is four columns by six rows of padded 528-pixel tiles. Keep the grid in Resident.shader aligned with cast.mjs. Four columns fit all 27 planned tiles within Unity’s 4096 pixel limit. The **population** proof checks the GPU walker against the interior mesh and captures walking, turning, carrying and hammering. Inspect both hands and the shoulder seams after rebaking.
+The first nine atlas tiles belong to Runa. Marta, Erik, Liv, Nils, Signe, Ida, Oskar, Freja, Astrid, Ingrid, Leif, Merchant, Alva, Tor and Birk occupy tiles 9 through 23 in order. The atlas is four columns by six rows of padded 528-pixel tiles. Keep the grid in Resident.shader aligned with cast.mjs. Four columns fit all 27 planned tiles within Unity’s 4096 pixel limit. The **population** proof checks the GPU walker against the interior mesh and captures walking, turning, carrying and hammering. Inspect both hands and the shoulder seams after rebaking.
 
 ## Editing Runa
 
