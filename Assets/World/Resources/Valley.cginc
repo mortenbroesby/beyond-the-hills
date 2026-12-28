@@ -83,17 +83,23 @@ float3 outsideLight(float3 c,float2 p,float4 field,float contact,float face,floa
     float dark=_Daylight.x, clear=(1-dark)*(1-.83*_Daylight.w);
     float gold=saturate(_Daylight.y+.98*_Daylight.z);
     // Cool occluded corners retain a trace of meadow bounce.
-    float occlusion=_Passes.x*saturate(contact+field.r*.58*saturate(1-height*1.35));
-    c*=1-occlusion*float3(.46,.39,.29);
+    float occlusion=_Passes.x*saturate(contact+field.r*.77*saturate(1-height*1.35));
+    c*=1-occlusion*float3(.56,.46,.32);
     c+=_Passes.x*float3(.047,.036,.014)*(1-saturate(face))*clear;
     if(_Passes.y>.5) {
         float cloud=smoothstep(.34,.79,valleyNoise(p*.088+_SkyArc.z*float2(.021,-.012)));
+        // Preserve the cool sky fill on the shaded side of each building.
         float warmth=saturate(face)*(1-cloud)*clear;
         c*=lerp(float3(.79,.88,1.01),float3(1.08,1.05,.99),warmth);
-        c+=warmth*(float3(.046,.029,.008)+gold*float3(.12,.06,.021));
+        c+=warmth*float3(.046,.029,.008);
+        float low=gold*clear;
+        float direct=smoothstep(.22,.94,face)*(1-.7*cloud);
+        c*=1+low*lerp(float3(-.26,-.12,.15),float3(.18,.045,-.18),direct);
+        c+=low*direct*float3(.176,.081,.013);
         c+=float3(.049,.041,.013)*dark*saturate(face);
     }
-    float lantern=_Passes.w*field.g*saturate(dark*1.4+.4*_Daylight.z)*(1-.94*smoothstep(.35,1.76,height));
-    c+=float3(.53,.26,.061)*lantern*(.64+.62*c);
+    float lantern=_Passes.w*field.g*saturate(dark*1.55+.53*_Daylight.z)*(1-.94*smoothstep(.35,1.76,height));
+    // Let the surface supply most of the colour. Warm the highlights near the source.
+    c+=lantern*(float3(.135,.076,.018)+c*float3(1.48,.76,.24));
     return saturate(c);
 }
