@@ -5,3 +5,4 @@
 - [ ] 1.4 Exercise representative Unity terrain and mesh tooling, record tradeoffs and limits.
 - [ ] 1.5 Verify simulation, Mac and packaged Web, mobile controls and share a tunnel.
 - [ ] 1.6 Owner plays the prototype before any adoption or economy design.
+- [ ] 1.7 Compare the new surface and original triangles in the same trial, including picking.

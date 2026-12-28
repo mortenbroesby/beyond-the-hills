@@ -14,3 +14,7 @@ The temporary Hillside village SHALL demonstrate highlands, adaptive housing and
 #### Scenario: Building and returning
 - **WHEN** a player places a cottage on a supported slope and recovers the trial
 - **THEN** the site and ground agree and an ordinary valley still requires level yards
+
+#### Scenario: Compare a replacement surface
+- **WHEN** a player switches between the original triangle surface and a new highland surface in the trial
+- **THEN** the same village and land edits remain, and picking and the rendered ground follow the selected surface

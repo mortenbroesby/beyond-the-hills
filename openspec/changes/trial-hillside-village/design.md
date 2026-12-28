@@ -9,3 +9,6 @@ Derive ground, route costs, placement and checkpoints from the same deterministi
 
 ## Risks / Trade-offs
 Test slope picking, rotated views, camera occlusion, actor contact, route invalidation, recovery and browser performance. Preserve the active landscape and owner review gates. A rock shell suggests an inset room without a second walkable surface.
+
+## Replacement trial
+Compare an independently sampled highland surface with the coarse triangle surface in play. Use bounded interpolation, stitched to existing land outside the uplands. Preserve discrete simulation samples and river data to isolate surface quality. Reconsider the complete terrain stack after testing both in the same scene.
