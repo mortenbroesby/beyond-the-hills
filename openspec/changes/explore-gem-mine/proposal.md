@@ -19,3 +19,5 @@ Trial the owner's Stone and rail direction with simplified CC0 rock shapes and o
 Following the owner's pivot, replace the CC0 comparison with ten original reusable stones and matching hand-built mine fittings from both concept sheets.
 
 Record the owner's standing model fidelity rule for all contributors. Preserve both original reference sheets outside the player.
+
+The owner requested higher resolution rocks after seeing the first custom pass. Preserve the ten identifiable forms while refining their geometry and surface detail.

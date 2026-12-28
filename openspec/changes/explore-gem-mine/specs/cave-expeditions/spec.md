@@ -93,3 +93,9 @@ The visual trial SHALL use original reusable mine geometry throughout.
 
 - **WHEN** a contributor adds a model
 - **THEN** the review compares detail with the playable cast and relevant concept art at normal and close views and requests human review if uncertain
+
+#### Scenario: Inspect a rock beside Runa
+
+- **WHEN** a wall or cover is seen close to Runa
+- **THEN** broken bevels, smaller planes and fine grain remain visible along the stone profile
+- **AND** moving closer changes neither its placement nor its interaction range

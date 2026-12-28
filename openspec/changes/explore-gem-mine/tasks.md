@@ -24,8 +24,14 @@ Poly Haven Boulder 01 and Rock Face 02 reduced to 64 faces each. Re-running `uv 
 
 ## Original kit
 - [x] 3.1 Replace the comparison with ten original reusable silhouettes and matching fittings.
-- [ ] 3.2 Inspect and compare player captures at gameplay scale, verify routes, CI and review.
+- [x] 3.2 Inspect and compare player captures at gameplay scale, verify routes, CI and review.
 - [ ] 3.3 Owner selects the visual direction before merge.
 - [x] 3.4 Document the reusable fidelity rule, preserve references outside Assets and compare close and gameplay views.
 
 The CC0 comparison at 435e01d7 and the original kit passed ProofMac gem-mine at 390×844, 844×390 and 1280×720, map-dungeon at 390×844 and copper at 1280×720. Compared the same entrance across all three versions. The proof samples four inherited bearings and an intermediate angle on successive levels. Inspect Arrival2, Pick2 and LooseRock for close views. The proof camera changes framing for these shots only. The iron-bound cart is visible after lowering the loading edge. Some foreground geometry still visibly dithers near Runa. The [fidelity rule and concept sheets](../../../art-direction.md#model-fidelity) guide review. No physical phone check. The initial mine built for WebGL before the new kit. The custom visual comparison uses the Mac player.
+
+Head 0c144c69 passed coverage, replay and simulation. Codex review reported no major issues. The owner requested more detailed rocks before adoption.
+
+## Higher resolution rock comparison
+- [ ] 4.1 Refine stone profiles, edge breaks and surface relief while keeping paths and props fixed.
+- [ ] 4.2 Compare the same entrance, seam, close-up and ladder cover with the previous kit. Verify the player builds and request owner review.
