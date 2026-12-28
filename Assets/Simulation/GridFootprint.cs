@@ -23,8 +23,24 @@ namespace Hills
         // Leave room for both boots, including when passing along a wall.
         public float ClearX => .5f*Width/Town.Subdivisions+.2f;
         public float ClearZ => .5f*Height/Town.Subdivisions+.2f;
-        public bool CrowdsWall(float x,float z) =>
-            Math.Abs(x-CentreX)<ClearX && Math.Abs(z-CentreZ)<ClearZ;
+        public bool CrowdsWall(float x,float z) => new WallClearance(this).CrowdsWall(x,z);
+
+        // A spacing pass tests the same wall against many moving feet.
+        internal readonly struct WallClearance
+        {
+            internal readonly float CentreX,CentreZ,ClearX,ClearZ;
+
+            internal WallClearance(GridFootprint body)
+            {
+                CentreX=body.CentreX;
+                CentreZ=body.CentreZ;
+                ClearX=body.ClearX;
+                ClearZ=body.ClearZ;
+            }
+
+            internal bool CrowdsWall(float x,float z) =>
+                Math.Abs(x-CentreX)<ClearX && Math.Abs(z-CentreZ)<ClearZ;
+        }
 
         public bool Contains(int gx, int gz) => GX <= gx && gx <= MaxGX && GZ <= gz && gz <= MaxGZ;
         public bool Overlaps(GridFootprint other) =>

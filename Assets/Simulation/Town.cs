@@ -589,13 +589,7 @@ namespace Hills
                     foreach(var mill in Sites)
                         if(mill.Feeder && FeederPowered(mill)) Feed(mill);
                 }
-                foreach (Worker w in Workers)
-                {
-                    float x = w.X, z = w.Z;
-                    Step(w,steerX,steerZ,ref changes);
-                    w.DeltaX = w.X - x;
-                    w.DeltaZ = w.Z - z;
-                }
+                StepWorkers(steerX,steerZ,ref changes);
                 if(OpenMeadow) { StepKitchen(); StepRunaCare(); }
                 if(SoloJourney) HandWork();
                 if(GrindingTicks>1) GrindingTicks--;
