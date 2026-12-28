@@ -25,7 +25,7 @@ Shader "Valley/Cave" {
  Output vert(appdata_full v) {
     Output o;
     if(v.color.a>.12 && v.color.a<.17) {
-        float stride=(v.color.a<.145 ? 1 : -1)*sin(46*_Clock);
+        float stride=(v.color.a<.145 ? 1 : -1)*sin(39*_Clock+unity_ObjectToWorld._m03*11);
         float foot=1-smoothstep(.01,.08,v.vertex.y);
         v.vertex.z+=.022*stride*foot;
         v.vertex.y+=.018*max(stride,0)*foot;
@@ -128,6 +128,9 @@ Shader "Valley/Cave" {
         c=i.dye.rgb*(.78+.55*light)+sparkle*.24;
         if(i.dye.a<.04) c=float3(1,i.dye.g,.18+.36*pow(abs(n.y),2))+.12*pow(abs(n.x),12);
     }
+    if(i.dye.a>.12 && i.dye.a<.17) c=i.dye.rgb;
+    if(i.dye.a>.34 && i.dye.a<.36)
+        c=i.dye.rgb*(.54+.46*light)+.16*pow(saturate(dot(n,normalize(float3(.3,1,.42)))),12);
     if(i.dye.a>.54 && i.dye.a<.56) c+=float3(.08,.053,.022)*saturate(n.y);
     c*=lerp(.055,1,smoothstep(-1.25,.04,p.y));
     c*=1-.28*_Adaptation;

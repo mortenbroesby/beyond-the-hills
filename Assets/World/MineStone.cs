@@ -31,7 +31,8 @@ namespace Hills
             new Vector3[]{new(-45,40,-23),new(-21,76,-45),new(20,82,-39),new(46,68,-11),new(41,52,27),new(16,44,45),new(-16,40,44),new(-47,33,23)}
         };
 
-        void Stratum(Cut cut,Vector3 foot,Vector3 size,Quaternion tilt,Color stone,bool flip=false)
+        void Stratum(Cut cut,Vector3 foot,Vector3 size,Quaternion tilt,Color stone,bool flip=false,
+            System.Action<int,Vector3,Vector3,Vector3> capFace=null)
         {
             var rim=Rims[(int)cut];
             int count=rim.Length;
@@ -65,6 +66,7 @@ namespace Hills
                     b=d;
                 }
                 int n=vertices.Count;
+                capFace?.Invoke(i,a,peak,b);
                 vertices.Add(a); vertices.Add(peak); vertices.Add(b);
                 var cap=Tone(value*1.08f);
                 for(int j=0;j<3;j++) { triangles.Add(n+j); colours.Add(cap); }

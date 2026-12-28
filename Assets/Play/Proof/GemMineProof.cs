@@ -19,7 +19,28 @@ namespace Hills
             CaveFrame(mine,.2f,true);
             if(caveTime!=before || spiders[0].gameObject.activeSelf) throw new Exception("Reduced motion in mine");
             CaveFrame(mine,.19f,false);
-            if(retreat[0]<=0 || !spiders[0].gameObject.activeSelf) throw new Exception("Spider retreat");
+            var first=spiders[0].localPosition;
+            CaveFrame(mine,.48f,false);
+            if(first==spiders[0].localPosition || spiders.Length<3) throw new Exception("No climbing");
+            foreach(var spider in spiders)
+            {
+                if(!spider.gameObject.activeSelf || spider.localScale.x>.25f || spider.up.y>=.9999f)
+                    throw new Exception("Spider fit");
+            }
+        }
+
+        internal void FrameClimbers()
+        {
+            var point=cavern.position+spiderPaths[1].rim+spiderPaths[1].uphill*.34f;
+            caveCamera.transform.position=point-caveCamera.transform.forward*15;
+            caveCamera.orthographicSize=.58f;
+        }
+
+        internal void ApproachBank()
+        {
+            Scurry(spiderPaths[1].rim,.2f,false);
+            if(retreat[1]<=0) throw new Exception("No retreat");
+            Scurry(spiderPaths[1].rim,1,false);
         }
 
         internal void CheckSpring(GemMine mine)
@@ -335,10 +356,18 @@ namespace Hills
             }
             if(step==3)
             {
+                world.FrameClimbers();
+                Shot("Climbers");
+                return ProofAction.Hold;
+            }
+            if(step>3) step--;
+            if(step==3)
+            {
                 UpdateMusic(1,true,false);
                 if(mineSong.isPlaying || mineBlend!=0) throw new Exception("Mine mute");
                 UpdateMusic(FadeSeconds,true,true);
                 world.CaveFrame(c,1,false);
+                world.ApproachBank();
                 world.CheckRetreat();
                 world.InteriorCamera(true).orthographicSize=2.3f;
                 Shot("AfterRetreat");

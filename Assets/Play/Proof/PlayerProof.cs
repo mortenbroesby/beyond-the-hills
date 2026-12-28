@@ -2607,7 +2607,7 @@ namespace Hills
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),
                 "copper" => (0,19),
                 "map-dungeon" => (0,7),
-                "gem-mine" => (0,35),
+                "gem-mine" => (0,36),
                 "crew" => (389,393),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)

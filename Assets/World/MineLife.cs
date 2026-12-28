@@ -6,7 +6,7 @@ namespace Hills
     internal sealed partial class BuildingModel
     {
         // One shallow crossing in the broad approach. Clip the banks to this floor.
-        internal Mesh MineStream(CaveTrail floor)
+        internal Mesh MineStream(CaveTrail floor,SpiderPath[] spiderPaths)
         {
             float phase=(floor.Seed%7)*.53f+floor.Level;
             Vector3 Bank(float x,int side)
@@ -44,6 +44,14 @@ namespace Hills
                 var vein=floor.Deposits[0];
                 Spring(new Vector3(vein.x,0,vein.z),floor.Level==4);
             }
+            // The bank opposite the loaded cart keeps the climbers clear of the turnout.
+            float xBank=-Sign(floor.TrolleyX)*2.94f;
+            var rock=Bank(xBank,1);
+            rock.z=Max(rock.z+.27f,floor.UpZ-2.51f);
+            Stratum(Cut.Drum,rock,new(1.13f,.61f,.93f),Quaternion.Euler(0,20,0),Weather(Slate),
+                capFace:(i,a,peak,b)=>{
+                    if(i>=4 && i<8) spiderPaths[i-4]=new SpiderPath(a,peak,b);
+                });
             return Join("Underground stream");
         }
 
@@ -100,17 +108,28 @@ namespace Hills
             }
         }
 
-        // Three segments per leg meet at raised knees. The alternating
-        // groups carry their own phase so the feet move only during retreat.
+        // Follow a sloping triangle from its outer edge toward the crown.
+        internal readonly struct SpiderPath
+        {
+            internal readonly Vector3 rim,uphill,normal;
+            internal SpiderPath(Vector3 a,Vector3 peak,Vector3 b)
+            {
+                rim=(a+b)*.5f;
+                uphill=peak-rim;
+                normal=Vector3.Cross(peak-a,b-a).normalized;
+            }
+        }
+
+        // Alternating groups of four feet contact the stone.
         internal Mesh MineSpider()
         {
-            var shell=Dye(0x493729);
-            var legs=Dye(0x261e1b);
+            var shell=Dye(0x101116);
+            var legs=Dye(0x060609);
             Nodule(new(0,.068f,-.044f),new(.058f,.049f,.077f),shell);
             Nodule(new(0,.057f,.044f),new(.045f,.038f,.045f),legs);
             for(int s=-1;s<=1;s+=2)
             {
-                Nodule(new(s*.016f,.071f,.081f),Vector3.one*.008f,Copper);
+                Nodule(new(s*.016f,.071f,.081f),new(.008f,.009f,.021f),legs);
                 for(int j=0;j<4;j++)
                 {
                     int start=vertices.Count;
@@ -129,6 +148,12 @@ namespace Hills
                     }
                 }
             }
+            for(int i=0;i<colours.Count;i++)
+            {
+                var c=colours[i];
+                if(c.a>.5f) c.a=.35f;
+                colours[i]=c;
+            }
             return Join("Stone spider");
         }
     }
@@ -136,8 +161,11 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         Transform stream;
-        readonly Transform[] spiders=new Transform[2];
-        readonly float[] retreat=new float[2];
+        const int Climbers=4;
+        readonly Transform[] spiders=new Transform[Climbers];
+        readonly BuildingModel.SpiderPath[] spiderPaths=new BuildingModel.SpiderPath[Climbers];
+        readonly float[] retreat=new float[Climbers];
+        readonly float[] perch=new float[Climbers];
 
         void PlaceMineLife(CaveTrail floor)
         {
@@ -146,9 +174,12 @@ namespace Hills
                 stream=Draw("Stream",null,caveStone,cavern).transform;
                 var mesh=Keep(new BuildingModel().MineSpider());
                 for(int i=0;i<spiders.Length;i++)
+                {
                     spiders[i]=Draw("Stone spider",mesh,caveStone,cavern).transform;
+                    spiders[i].localScale=Vector3.one*(.16f+.026f*i);
+                }
             }
-            SetModel(stream,new BuildingModel().MineStream(floor));
+            SetModel(stream,new BuildingModel().MineStream(floor,spiderPaths));
             stillness=0;
             ringAge=4;
             dripWait=1;
@@ -162,16 +193,20 @@ namespace Hills
             for(int i=0;i<spiders.Length;i++)
             {
                 var spider=spiders[i];
-                float side=i==0 ? -1 : 1;
-                var start=new Vector3(side*(1.68f+i*.29f),.018f,mineFloor.UpZ-2.62f-i*.24f);
-                if(!reduced && dt>0 && (retreat[i]>0 || (start-hero).sqrMagnitude<5.4f))
-                    retreat[i]=Min(1,retreat[i]+dt*(1.18f+i*.26f));
+                var path=spiderPaths[i];
+                if(!reduced && dt>0 && (retreat[i]>0 || (path.rim-hero).sqrMagnitude<1.6f))
+                    retreat[i]=Min(1,retreat[i]+dt*(1.55f+i*.17f));
                 float t=retreat[i];
                 spider.gameObject.SetActive(!reduced && t<1);
                 if(reduced || t>=1) continue;
-                spider.localRotation=Quaternion.Euler(0,90*side+12*Sin(t*12),0);
-                spider.localPosition=Vector3.Lerp(start,new(side*4.53f,.018f,mineFloor.UpZ-3),t)
-                    +new Vector3(0,.012f*Abs(Sin(t*37)),.13f*Sin(t*12));
+
+                float phase=caveTime*(.93f+i*.19f)+i*2.35f;
+                if(t==0) perch[i]=.32f+.23f*Sin(phase);
+                float climb=perch[i]*(1-t*t);
+                float turn=t>0 ? PI : PI*SmoothStep(0,1,InverseLerp(.2f,-.2f,Cos(phase)));
+                var facing=Quaternion.AngleAxis(turn*Rad2Deg,path.normal)*path.uphill;
+                spider.localRotation=Quaternion.LookRotation(facing,path.normal);
+                spider.localPosition=path.rim+path.uphill*climb+path.normal*(.001f-.045f*SmoothStep(0,1,InverseLerp(.83f,1,t)));
             }
         }
     }

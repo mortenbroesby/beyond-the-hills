@@ -91,4 +91,6 @@ C22 ProofMac gem-mine passed at 390×844, 844×390 and 1280×720. Compared Strea
 
 First-level mesh samples in triangles: supports 11,550, railway 13,765, water with banks 2,351, lantern 3,024, spider 1,632, shaft 1,900, cover 566, gem seam 854. Counts reflect the silhouette and footprint, with shared mesh instances for lanterns and spiders. Owner approval remains open.
 
-- [ ] 10.1 Verify small dark climbers, surface contact, independent motion, proximity retreat and reduced motion in the player.
+- [x] 10.1 Verify small dark climbers, surface contact, independent motion, proximity retreat and reduced motion in the player.
+
+C23 ProofMac passed gem-mine at 390×844, 844×390 and 1280×720. Inspected Climbers, Stream, Entrance and AfterRetreat against C22. Four spiders use the shared mesh at 16–23.8% of its former width. Each uses its own cap triangle, phase, speed and normal. The player checks movement and the reduced-motion setting and passes a nearby position to the retreat routine. This is a staged close-up, not a physical phone test. The stream and bank mesh now totals 2,414 triangles.
