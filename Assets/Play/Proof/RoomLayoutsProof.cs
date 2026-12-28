@@ -295,16 +295,34 @@ namespace Hills
             steering=dragging=true;
             if(!CaptureGesture(2) || steering || dragging) throw new Exception("Gesture takeover");
             CameraPair(a,b,false);
-            b.position=new Vector2(100,100);
-            CameraPair(b,a,false);
+            b.position=new Vector2(102,1);
             CameraPair(a,b,false);
+            b.position=new Vector2(100+8*scale,8*scale);
+            CameraPair(a,b,false);
+            if(world.Yaw!=22.5f || zoom!=startZoom) throw new Exception("Jitter or ambiguous movement");
+            b.position=new Vector2(140,3);
+            CameraPair(b,a,false);
+            b.position=new Vector2(100,100);
+            CameraPair(a,b,false);
+            CameraPair(a,b,false);
+            if(world.Yaw!=22.5f || Mathf.Abs(zoom-startZoom/Mathf.Sqrt(2))>.001f)
+                throw new Exception("Pinch changed angle or lost scale");
+            b.position=new Vector2(110,0);
+            CameraPair(a,b,false);
+            if(world.Yaw!=22.5f || Mathf.Abs(zoom-startZoom/1.1f)>.001f)
+                throw new Exception("Reversed pinch");
             b.fingerId=11;
-            b.position=new Vector2(-100,0);
+            b.position=new Vector2(100,0);
+            CameraPair(a,b,false);
+            float heldZoom=zoom;
+            b.position=new Vector2(100,30);
+            CameraPair(a,b,false);
+            b.position=new Vector2(160,160);
             CameraPair(a,b,false);
             b.phase=TouchPhase.Canceled;
             CameraPair(a,b,false);
-            if(Mathf.Abs(world.Yaw-67.5f)>.01f || Mathf.Abs(zoom-startZoom/Mathf.Sqrt(2))>.001f ||
-                previousPair!=Vector2.zero) throw new Exception("Pinch, twist or contact replacement");
+            if(Mathf.Abs(world.Yaw-67.5f)>.01f || zoom!=heldZoom || previousPair!=Vector2.zero)
+                throw new Exception("Twist changed zoom or contact replacement jumped");
             if(!CaptureGesture(1) || !pinching || !CaptureGesture(0) || pinching || CaptureGesture(1))
                 throw new Exception("Gesture release leaked or blocked a fresh tap");
             zoom=startZoom;
@@ -339,6 +357,15 @@ namespace Hills
                     var a=new Touch { fingerId=1,phase=TouchPhase.Moved };
                     var b=new Touch { fingerId=2,phase=TouchPhase.Moved,position=Vector2.right*100 };
                     CaptureGesture(2);
+                    CameraPair(a,b,true);
+                    var initialRotation=world.InteriorCamera(false).transform.rotation;
+                    b.position=new Vector2(140,4);
+                    CameraPair(a,b,true);
+                    if(world.InteriorCamera(false).transform.rotation!=initialRotation)
+                        throw new Exception("Room pinch rotated");
+                    CaptureGesture(0);
+                    CaptureGesture(2);
+                    b.position=Vector2.right*100;
                     CameraPair(a,b,true);
                     b.position=new Vector2(100,100*Mathf.Tan(22.5f*Mathf.Deg2Rad));
                     CameraPair(a,b,true);
