@@ -27,3 +27,9 @@ Keep the existing face indices and compare with the current population proof and
 ## Rig choice
 
 The owner selected the approved traveller rig for the replacement cast. Use Runa’s skeleton and motion clips from the lighter GLB. Fit the joint centres and segment lengths to each T-pose, retaining the wrist, thumb and independent finger chains. Give plaits and garments their own weights where applicable. Preserve the game’s work targets, carrying and tool scale when importing. Compare motion and resource cost before expanding across the crowd.
+
+## Scale and trail pack
+
+Use playable Runa’s idle boot-to-crown height as the common reference. Allow individual variation within about seven percent for the base villagers, preserving the short-to-tall order and the scale of doors, cargo and tools. Compare all three at a common camera scale. Keep larger differences in build and silhouette.
+
+Fit all three trail pack tiers to the approved traveller. Model a soft body, straps and closures and follow the moving back during locomotion and work. Check rear and profile clearance against the plait, mantle, arms and hips. Retain the existing tier behaviour in the valley, rooms and cave.

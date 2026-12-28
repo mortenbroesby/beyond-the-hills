@@ -5,7 +5,8 @@
 - [x] 1.3 Sculpt and texture both, then fit Runa’s rig and clips. Compare the hands, faces, stance and silhouette against their sheets.
 - [ ] 1.4 Build a repeatable import for both and measure mesh, texture, animation, memory and player costs before scaling up.
 - [ ] 1.5 Integrate both and inspect walking, turning, loads, tools and work in the player at desktop and phone sizes.
-
+- [ ] 1.6 Verify standing heights against playable Runa and preserve individual variation.
+- [ ] 1.7 Fit Runa’s three trail packs to her moving back and inspect rear and profile player views.
 ## 2. Complete twelve base prototypes
 
 For each pair preserve the two drawings, editable models and maps, check rig and fit, then integrate and review the player views before marking it complete.
