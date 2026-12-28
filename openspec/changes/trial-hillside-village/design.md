@@ -2,13 +2,13 @@
 Decisions 02, 11, 12, 26 and 27. The owner approved a playable comparison of phases 1–5 after the three cross sections. Keep the hidden grid, one level floor, usable gates, original Nordic models and rotating camera.
 
 ## Goals / Non-Goals
-Show relief, stone bases, ground editing, paths and a rock-backed home together. No balancing, deployment, full volumetric tunnels or water simulation.
+Show relief, stone bases, ground editing, paths and a banked home together. No balancing, deployment, full volumetric tunnels or water simulation.
 
 ## Decisions
 Derive ground, route costs, placement and checkpoints from the same deterministic elevation samples. Keep editing explicit, bounded and clear of water and existing structures. Fit the downhill foundation to the grade and meet the uphill face with stone and turf. Use the existing room system. Compare Unity terrain heights, holes, sculpting, mesh data and splines on representative data. Keep editor-only dependencies away from the shipping player where possible.
 
 ## Risks / Trade-offs
-Test slope picking, rotated views, camera occlusion, actor contact, route invalidation, recovery and browser performance. Preserve the active landscape and owner review gates. A rock shell suggests an inset room without a second walkable surface.
+Test slope picking, rotated views, camera occlusion, actor contact, route invalidation, recovery and browser performance. Preserve the active landscape and owner review gates. Seat the house at its approach and let the existing ground rise against the sides and rear. Keep the doorway clear and the turf roof free of applied boulders. Use the existing path shader on grades and a short threshold at the porch. Preserve the underlying land on removal and use the same fit for preview and construction. No underground paths or excavated room simulation.
 
 ## Replacement trial
 Compare an independently sampled highland surface with the coarse triangle surface in play. Use bounded interpolation, stitched to existing land outside the uplands. Preserve discrete simulation samples and river data to isolate surface quality. Reconsider the complete terrain stack after testing both in the same scene.

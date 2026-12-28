@@ -5,7 +5,7 @@ The temporary Hillside village SHALL demonstrate highlands, adaptive housing and
 
 #### Scenario: Approaching from below
 - **WHEN** a player enters the trial and rotates the camera
-- **THEN** a crest, a supported hillside home, a rock-backed home and stepped approaches are visible, with accessible entrances
+- **THEN** a crest, a supported hillside home, a banked home and continuous worn paths are visible, with accessible entrances
 
 #### Scenario: Shaping land
 - **WHEN** the player chooses to raise, lower, level, smooth, terrace or grade a ramp on suitable ground
@@ -34,3 +34,11 @@ The temporary Hillside village SHALL demonstrate highlands, adaptive housing and
 #### Scenario: Depth without cliff bands
 - **WHEN** the player turns the camera over a hollow
 - **THEN** soft shading follows the terrain, and independent stones, the inset home and built stonework remain distinct
+
+#### Scenario: Build into the bank
+- **WHEN** the player previews and builds a Family cottage facing downhill with two steps of rise behind it
+- **THEN** the placement card identifies the hillside fit, the floor sits lower than the original anchor, grass meets the rear wall, and the exposed door and turf roof remain free of added rocks
+
+#### Scenario: Walk uphill
+- **WHEN** the player follows a sloping road in either terrain view
+- **THEN** the earth path follows the slope without stone flights and the cottage has a short threshold
