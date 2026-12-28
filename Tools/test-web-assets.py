@@ -1,8 +1,20 @@
 """Rehearse current packaging without a Unity seat or release credentials."""
 from pathlib import Path
-import os, subprocess, sys, tempfile, zipfile
+import os, runpy, subprocess, sys, tempfile, zipfile
 
 tools = Path(__file__).resolve().parent
+# Keep synthetic measurements out of the trusted export summary.
+os.environ.pop("GITHUB_STEP_SUMMARY", None)
+check_startup = runpy.run_path(str(tools/'web-assets.py'))['check_startup']
+check_startup(56_043_962, 14, {})
+check_startup(80_000_000, 14, {})
+try:
+    check_startup(80_000_001, 14, {})
+except SystemExit as error:
+    assert '80,000,001 / 80,000,000' in str(error)
+else:
+    raise AssertionError('Accepted startup one byte over budget')
+
 template = Path('Assets/WebGLTemplates/Valley/index.html').read_text()
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
@@ -57,7 +69,7 @@ with tempfile.TemporaryDirectory() as tmp:
     song.rename(song.with_suffix('.missing'))
     assert pack().returncode, 'Accepted a missing opening score'
     song.with_suffix('.missing').rename(song)
-    (web/'Build/Web.data').write_bytes(os.urandom(55_000_001))
+    (web/'Build/Web.data').write_bytes(os.urandom(80_000_001))
     oversized = pack()
     assert oversized.returncode and 'budget' in oversized.stderr, oversized.stderr
     (web/'Build/Web.data').write_bytes(b'data')

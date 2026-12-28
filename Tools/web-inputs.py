@@ -1,6 +1,7 @@
 """PR-size signal without running a licensed Unity editor on pull request code."""
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 
@@ -28,10 +29,11 @@ def preview(path):
     return bool(size and int(size[1]) <= 512 and 'overridden: 1' in block[1])
 
 
+budget = runpy.run_path(str(Path(__file__).with_name('web-assets.py')))['BUDGET']
 base, current = inputs(sys.argv[1]), inputs('HEAD')
 print('## Web download review')
 print('Tracked Resources and opening backgrounds, source bytes before Unity import. '
-      'The trusted Web export measures gzip and enforces the 55 MB startup limit.\n')
+      f'The trusted Web export measures gzip and enforces the {budget / 1_000_000:g} MB startup limit.\n')
 print(f'{sum(base.values()):,} → {sum(current.values()):,} bytes '
       f'({sum(current.values())-sum(base.values()):+,}).\n')
 print('| Changed input or large candidate | Byte delta | Delivery |\n|---|---:|---|')
