@@ -74,7 +74,9 @@ namespace Hills
                 case 16:
                     GuestAction("Apply"); GuestAction("Done");
                     if(town.Rise(-2,7)!=3 || !Save()) throw new Exception("Fill");
-                    if(world.Ground(-3.38f,6).y<1.19f || world.Ground(-2,8).y<.39f)
+                    if(world.Ground(-3.38f,6).y<1.19f || world.Ground(-2,8).y<.39f ||
+                        Mathf.Abs(world.Ground(-2.32f,8).y-world.Ground(-1.68f,8).y)>.01f ||
+                        world.Ground(-2.32f,8).y>.41f)
                         throw new Exception("Ledge shoulder or approach");
                     Aim(-2,7,4); Shot("Filled"); break;
                 case 17: case 18: case 19:

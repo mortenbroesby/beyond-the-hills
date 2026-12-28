@@ -22,7 +22,17 @@ namespace Hills
 
         static float Shoulder(int i) => i switch { 0=>0, 1=>.4f, 2=>.6f, _=>1 };
 
-        static float ShelfHeight(int a,int b,int c,int d,int u,int v)
+        // Find the narrow approach from the grades themselves, including
+        // restored or hand-shaped land. Both quads sharing an edge must agree.
+        int Inset(int x,int z,int left,int right,bool picking)
+        {
+            if(Abs(left-right)!=2) return 0;
+            int side=left<right ? -1 : 1;
+            int beyond=side<0 ? x-1 : x+2;
+            return (picking ? town.Rise(beyond,z) : RenderRise(beyond,z))>=Max(left,right) ? side : 0;
+        }
+
+        static float ShelfHeight(int a,int b,int c,int d,int u,int v,int upper=0,int lower=0)
         {
             // A single steep edge tapers toward the opposing walkable
             // grade. Interpolate across the ramp to avoid a diagonal notch.
@@ -30,6 +40,13 @@ namespace Hills
             bool left=Abs(a-c)>2, right=Abs(b-d)>2;
             float h=Shoulder(u), k=Shoulder(v);
             float across=u<=1 ? 0 : 1, down=v<=1 ? 0 : 1;
+            if(upper!=0 || lower!=0)
+            {
+                // Leave a boot-width tread either side of the centreline.
+                float start=Lerp(a,c,left ? down : k), end=Lerp(b,d,right ? down : k);
+                float blend=Lerp(upper!=0 || top ? across : h,lower!=0 || bottom ? across : h,k);
+                return Lerp(start,end,blend);
+            }
             if(!left && !right)
                 return Lerp(Lerp(a,b,top ? across : h),Lerp(c,d,bottom ? across : h),k);
             if(!top && !bottom)
@@ -51,14 +68,14 @@ namespace Hills
             return i;
         }
 
-        static float Surface(int a,int b,int c,int d,float u,float v)
+        static float Surface(int a,int b,int c,int d,float u,float v,int upper=0,int lower=0)
         {
-            if(Sharp(a,b,c,d))
+            if(upper!=0 || lower!=0 || Sharp(a,b,c,d))
             {
                 int x=Interval(ref u),z=Interval(ref v);
-                float right=ShelfHeight(a,b,c,d,x+1,z), left=ShelfHeight(a,b,c,d,x,z+1);
-                return .4f*(u+v<=1 ? (1-u-v)*ShelfHeight(a,b,c,d,x,z)+u*right+v*left :
-                    (u+v-1)*ShelfHeight(a,b,c,d,x+1,z+1)+(1-u)*left+(1-v)*right);
+                float right=ShelfHeight(a,b,c,d,x+1,z,upper,lower), left=ShelfHeight(a,b,c,d,x,z+1,upper,lower);
+                return .4f*(u+v<=1 ? (1-u-v)*ShelfHeight(a,b,c,d,x,z,upper,lower)+u*right+v*left :
+                    (u+v-1)*ShelfHeight(a,b,c,d,x+1,z+1,upper,lower)+(1-u)*left+(1-v)*right);
             }
             return .4f*(u+v<=1 ? (1-u-v)*a+u*b+v*c : (u+v-1)*d+(1-u)*c+(1-v)*b);
         }
@@ -72,7 +89,16 @@ namespace Hills
         static float ChannelDepth(float x,Vector2 bounds,float coastDistance)
         {
             float bank=Max(bounds.x-x,x-bounds.y);
-            return .28f*SmoothStep(1,0,InverseLerp(-.08f,.25f,bank))*Clamp01(coastDistance/3);
+            return .28f*SmoothStep(1,0,InverseLerp(-.20f,.25f,bank))*Clamp01(coastDistance/3);
+        }
+
+        // The diagonal follows the nearer bank, so a rising bend cannot
+        // alternate between a submerged vertex and a dry one along its lip.
+        bool AlongBend(int row,int part,float x)
+        {
+            var a=Limits(row,part);
+            var b=Limits(row,part+1);
+            return x*2<a.x+a.y ? b.x>a.x : b.y>a.y;
         }
 
         // The fishing wake samples the same triangles as the bank strips.
@@ -89,6 +115,8 @@ namespace Hills
                 return ChannelDepth(col+dx,Limits(row,b),shore+b/(float)BankSteps);
             }
             float right=Sample(i+1,j),left=Sample(i,j+1);
+            if(AlongBend(row,j,col+(i+.5f)/BankSteps))
+                return (1-Max(u,v))*Sample(i,j)+Min(u,v)*Sample(i+1,j+1)+Abs(u-v)*(u>v ? right : left);
             return u+v<=1 ? (1-u-v)*Sample(i,j)+u*right+v*left :
                 (u+v-1)*Sample(i+1,j+1)+(1-u)*left+(1-v)*right;
         }
@@ -146,10 +174,12 @@ namespace Hills
                     int k=j*(n+1)+i,t=(j*n+i)*6;
                     int a=RoundToInt(vertices[k].y*2.5f),b=RoundToInt(vertices[k+1].y*2.5f);
                     int c=RoundToInt(vertices[k+n+1].y*2.5f),d=RoundToInt(vertices[k+n+2].y*2.5f);
-                    bool steep=Sharp(a,b,c,d);
+                    int x0=originX+i-n/2;
+                    int upper=Inset(x0,row,a,b,false),lower=Inset(x0,row+1,c,d,false);
+                    bool steep=upper!=0 || lower!=0 || Sharp(a,b,c,d);
                     float col=vertices[k].x;
                     bool river=col+1>=Min(from.x,to.x)-.25f && col<=Max(from.y,to.y)+.25f &&
-                        (col<Max(from.x,to.x)+.08f || col+1>Min(from.y,to.y)-.08f);
+                        (col<Max(from.x,to.x)+.20f || col+1>Min(from.y,to.y)-.20f);
                     if(!steep && !river)
                     {
                         for(int m=0;m<6;m++) reliefFaces.Add(ordinaryFaces[t+m]);
@@ -166,16 +196,28 @@ namespace Hills
                         {
                             float x=steep ? Shoulder(u) : u/(float)steps;
                             var point=vertices[k]+new Vector3(x,0,-z);
-                            point.y=steep ? .4f*ShelfHeight(a,b,c,d,u,v) : Surface(a,b,c,d,x,z);
+                            point.y=steep ? .4f*ShelfHeight(a,b,c,d,u,v,upper,lower) : Surface(a,b,c,d,x,z);
                             var shore=Vector2.Lerp(Vector2.Lerp(coast[k],coast[k+1],x),
                                 Vector2.Lerp(coast[k+n+1],coast[k+n+2],x),z);
                             if(river) point.y-=ChannelDepth(point.x,bounds,shore.x);
                             int index=shaped.Count, above=index-steps-1;
                             shaped.Add(point);
-                            reliefColors.Add(Color.Lerp(Color.Lerp(habitats[k],habitats[k+1],x),
-                                Color.Lerp(habitats[k+n+1],habitats[k+n+2],x),z));
+                            Color tint=Color.Lerp(Color.Lerp(habitats[k],habitats[k+1],x),
+                                Color.Lerp(habitats[k+n+1],habitats[k+n+2],x),z);
+                            if(upper!=0 || lower!=0)
+                            {
+                                float Tread(int side) => side==0 ? 0 : Clamp01(1.3f-2*(side<0 ? x : 1-x));
+                                tint.a=1-Lerp(Tread(upper),Tread(lower),z);
+                            }
+                            reliefColors.Add(tint);
                             shoreData.Add(shore);
                             if(v==0 || u==0) continue;
+                            if(!steep && AlongBend(row,v-1,point.x-.5f/steps))
+                            {
+                                reliefFaces.Add(above-1); reliefFaces.Add(above); reliefFaces.Add(index);
+                                reliefFaces.Add(above-1); reliefFaces.Add(index); reliefFaces.Add(index-1);
+                                continue;
+                            }
                             reliefFaces.Add(above-1); reliefFaces.Add(above); reliefFaces.Add(index-1);
                             reliefFaces.Add(above); reliefFaces.Add(index); reliefFaces.Add(index-1);
                         }

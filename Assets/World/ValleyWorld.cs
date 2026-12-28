@@ -125,7 +125,8 @@ namespace Hills
             int Read(int col,int row) => picking ? town.Rise(col,row) : RenderRise(col,row);
             int a=FloorToInt(x), b=FloorToInt(z);
             float u=x-a, v=z-b;
-            return Surface(Read(a,b),Read(a+1,b),Read(a,b+1),Read(a+1,b+1),u,v);
+            int nw=Read(a,b),ne=Read(a+1,b),sw=Read(a,b+1),se=Read(a+1,b+1);
+            return Surface(nw,ne,sw,se,u,v,Inset(a,b,nw,ne,picking),Inset(a,b+1,sw,se,picking));
         }
 
         partial void BeginResidentSample();

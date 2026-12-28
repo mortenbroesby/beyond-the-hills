@@ -11,7 +11,7 @@ Shader "Valley/Meadow" {
  #include "Valley.cginc"
  float4 _CurveScale, _Banks_TexelSize, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
  sampler2D _MainTex, _Routes, _Banks, _Footpaths, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float elevation:TEXCOORD4; float2 coastTrail:TEXCOORD5; };
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float tread:TEXCOORD3; float elevation:TEXCOORD4; float2 coastTrail:TEXCOORD5; };
  v2f vert(appdata_full v){
     v2f o;
     o.pos=UnityObjectToClipPos(v.vertex);
@@ -19,6 +19,7 @@ Shader "Valley/Meadow" {
     o.habitat=v.color.rgb;
     o.coastTrail=v.texcoord1.xy;
     o.elevation=v.vertex.y;
+    o.tread=1-v.color.a;
     o.light=.94+dot(v.normal.xz,float2(-.42,.52));
     return o;
  }
@@ -125,6 +126,10 @@ Shader "Valley/Meadow" {
     float grain=valleyNoise(p*6.4);
     float edge=track+.075*bend.x+.065*(grain-.5)+.035*(grit-.5);
     float worn=1-smoothstep(.15,.295,edge);
+    float approach=smoothstep(.08,.46,i.tread+.12*(grain-.5));
+    float ledgeStep=frac(6*i.elevation+.13*bend.x+.04*grain);
+    float3 tread=lerp(float3(.33,.255,.17),float3(.70,.56,.395),.40*grit+.29*patches+.31*grain);
+    land=lerp(land,tread*(.72+.29*smoothstep(.04,.31,ledgeStep))*light,approach);
     float3 earth=lerp(float3(.45,.32,.19),float3(.75,.59,.39),
         saturate(.74-.95*track+.42*bend.y+.40*(grain-.5)));
     land=lerp(land,earth*(.90+.19*grit)*light,worn);
@@ -139,6 +144,9 @@ Shader "Valley/Meadow" {
     float sand=1-smoothstep(.22,1.9,beach+.46*bend.y);
     land=lerp(land,float3(.79,.70,.51)*(.78+.18*grit+.18*stone),sand);
     if(bank<.44) {
+        // Avoid lighting each individual bank triangle like a cliff.
+        float margin=1-smoothstep(.19,.44,bank);
+        land=lerp(land,grass*light*(.81+.22*grit),margin);
         // Advect short crests toward the coast. Measuring across from the
         // spline centre keeps the current following the bends and widening pools.
         float across=p.x-.5*(bounds.x+bounds.y);
@@ -163,7 +171,7 @@ Shader "Valley/Meadow" {
         float3 gravel=lerp(float3(.28,.29,.21),float3(.67,.64,.45),grit*.65+stone*.35);
         float shingle=valleyNoise(p*7.3);
         float wet=smoothstep(.02,.27,bank+.07*(shingle-.5));
-        gravel*=lerp(.51,1.08,wet)*(.78+.36*shingle)*i.light;
+        gravel*=lerp(.51,1.08,wet)*(.78+.36*shingle)*(.71+.29*i.light);
         land=lerp(land,gravel,1-smoothstep(.12,.34+.14*bend.y,bank));
         land=lerp(water,land,smoothstep(-.05,.035,bank));
 

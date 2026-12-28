@@ -25,7 +25,9 @@ The full Release suite passed, including 32 residents, district power, regional 
 PR #430 review caught the second half of an active step. The regression failed before the fix. On both difficulties the same brush now refuses the ledge after the midpoint and accepts it after arrival. Rechecked with the targeted earth suite.
 
 ## Follow-up after phone comparison
-- [ ] Model the recessed channel and fit the waterline to the existing bank samples.
-- [ ] Keep broad grassy steps and continuous access on mixed cliff and ramp corners.
-- [ ] Compare packaged views, exercise bridge and landscape edits, and recheck recovery.
-- [ ] Check water contact at the fishing wake, mill and timber supports.
+- [x] Model the recessed channel and fit the waterline to the existing bank samples.
+- [x] Keep broad grassy steps and continuous access on mixed cliff and ramp corners.
+- [x] Compare packaged views, exercise bridge and landscape edits, and recheck recovery.
+- [x] Check water contact at the fishing wake, mill and timber supports.
+
+The first river height assertion failed on the flat player. The integrated Mac proof now measures water below the landing at (12,6), piers below the water, wheel depth on both banks in four rotations and a level tread across the shelf. The wider wheel check uses two straight rows, since the old fixture at row 4 is a bend in the new valley. The `reeling` proof checks the cast at the waterline. Rechecked `shape` and `hill-pass` on desktop, portrait and landscape, plus portrait `recovery` and `reeling`, desktop `splines` and the full Release simulation suite after integrating the ledger. Inspect Crossing, Filled and Shelf17 through Shelf19 for depth, angles and visibility. Follow-up review identified a sawtooth along the diagonal bank, so triangulate along the bend and recheck the same crossing. The visual decision and physical phone feel stay with the owner.
