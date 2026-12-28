@@ -79,3 +79,6 @@ C15 restores the MineStone.cs blob 42623846 from b6648640. 64 seeds × 6 levels 
 - [x] 7.4 Inspect the lever-free turnout in the player with the loaded cart still present.
 
 C18 passed all seven Mac journeys. Inspected Entrance and Arrival2 without the lever, TimberSet and Lantern close-up, both phone layouts, the slimmer ladder at Ladder0 and Ladder1, hidden rock, and pickup. The shared lantern and roof supports replace the first pass’s exposed crosspieces.
+
+- [ ] 8.1 Model and inspect the stream, mineral colour, harmless retreat and consistent kit detail.
+- [ ] 8.2 Verify the original soundtrack, mute and return transitions, reduced motion and player builds. Keep owner approval open.

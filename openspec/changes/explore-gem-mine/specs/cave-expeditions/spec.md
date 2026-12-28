@@ -126,3 +126,25 @@ Runa SHALL have a direct return home at every depth without upward ladders.
 
 - **WHEN** Runa approaches the curved siding
 - **THEN** the cart and buffer remain visible without a lever or handle beside the track
+
+### Requirement: Living mine
+
+The mine SHALL have peaceful environmental motion and an original underground score.
+
+#### Scenario: Cross a stream
+
+- **WHEN** Runa approaches water and a mineral pocket
+- **THEN** flowing water and local coloured reflections are visible without blocking the track, work or passage
+- **AND** small spiders retreat into the rocks without combat or damage
+- **AND** reduced motion suppresses decorative movement
+
+#### Scenario: Hear the mine
+
+- **WHEN** Runa enters with Music enabled
+- **THEN** a quiet instrumental loop replaces surface music and fades out on return
+- **AND** Music mutes it independently of Nature
+
+#### Scenario: Compare the kit
+
+- **WHEN** the player examines the mine beside Runa
+- **THEN** comparable details are visible across the hand-modelled rocks, crystal bases, cart, rail fittings, supports and new objects at normal and close views

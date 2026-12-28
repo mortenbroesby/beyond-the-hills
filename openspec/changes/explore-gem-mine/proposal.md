@@ -41,3 +41,5 @@ The owner identified prototype C (b6648640) as the intended mine. Restore that p
 Refine the lamps and overhead timber supports at higher geometric detail. Narrow the ladder itself while keeping the opening and play controls.
 
 Remove the decorative cart lever at the owner’s request.
+
+Add a shallow underground stream, local mystical colour, small fleeing spiders and original underground instrumental ambience. Review the mine kit for comparable modelling detail.

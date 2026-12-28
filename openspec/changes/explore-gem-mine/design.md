@@ -61,3 +61,7 @@ Supersede the connected gallery fallback. Preserve the original MineStone geomet
 Preserve C’s wall shapes and support locations. Use shaped glass, separate metal caps, protective ribs and hanging loops. Keep amber light off the opaque ironwork. Add chamfers, bearing blocks, iron bands, bolts and bracing to the overhead sets. Separate lamp meshes from the rail mesh if needed for 16-bit indices. Narrow ladder stile centres from ±0.355 to ±0.265 units, adjusting rungs, pegs and straps together. Keep the existing shaft, approach, collision and rung spacing. Inspect the results beside Runa.
 
 Delete the lever base, handle and knob from Haulage. Its track geometry, cart, end stop and collisions remain unchanged.
+
+## Living mine
+
+Keep the selected profiles, cart placement and layout. Carry a narrow, animated runnel across the route beneath a rail bridge. Mark selected mineral pockets with cool reflected colour and restrained movement. Small spiders flee from Runa to the edge, never pursue, block, hurt or change state in the simulation. Respect reduced motion. Mix an original looping instrumental with Music and keep Nature drips independent. Review walls, cover, ore, crystals, cart, timber, ties, rail fastenings, lamp, ladder, stream and spiders at comparable screen sizes and measure geometry. Spend triangles where they affect the visible form, with no change to tool or actor scale. Verify Web and Mac.
