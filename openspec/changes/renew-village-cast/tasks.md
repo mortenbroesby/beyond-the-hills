@@ -14,7 +14,7 @@ For each pair preserve the two drawings, editable models and maps, check rig and
 
 - [x] 2.1 Liv and Nils
 - [x] 2.2 Signe and Ida
-- [ ] 2.3 Oskar and Freja
+- [x] 2.3 Oskar and Freja
 - [ ] 2.4 Astrid and Ingrid
 - [ ] 2.5 Leif and the merchant
 
@@ -58,3 +58,9 @@ Inspected twenty samples each of Walk and Run on the largest pack. The base move
 - For 2.2 reviewed [both reference sheets and textured masters](../../../art/village-cast/README.md), front, both sides, back, uncovered jaw, hands, walking, running and waving. Fitted Signe’s braided band over her bob, filled out Ida’s curls and adjusted her profile depth. Restored toe clearance after the Walk check caught a longer boot. Both masters passed glTF validation without errors or warnings. The two Node checks passed and repeating the import reproduced all ten outputs exactly.
 - The player adds 635 vertices for the inside of Signe’s split tunic. Matching its triangles exactly to the outside fixed speckling and kept the hem visible from below during hammer work. Signe uses 11,253 vertices and 295,296 bytes on disk. Ida uses 10,280 and 270,998. The two PNGs total 14.46 MB. The rig and motion data are unchanged.
 - Mac population and crew passed at 480 × 852 and 1280 × 800. Checked portraits and alternate wool, turns, walking, log carrying, hammer lift and impact, tool pickup and gathering. Heights were Signe 1.006, Runa 0.972, Ida 0.919. Sampling 512 poses took 11.5–12.2 ms per character excluding drawing. Vertex and index buffers occupied 1,105,224 and 1,010,870 bytes respectively. Physical phone and full crowd performance remain open under 3.3.
+
+### Oskar and Freja
+
+- For 2.3 reviewed [the two sheets and masters](../../../art/village-cast/README.md), front, both sides, back, faces with the hair hidden, hands, gait and wave. Refit the cap to the nape, softened the painted cheek shadow, filled the temples beneath the kerchief and shaped the knot. Moved Oskar’s floating knee patches into the trouser colour and relief maps. Both GLBs passed glTF validation without errors or warnings. The two Node checks passed, including palm thickness for all eight villagers. Repeating the import matched all twelve files byte for byte.
+- Oskar uses 10,084 vertices and 267,118 bytes on disk. Freja uses 11,568 with the coat lining and 305,382 bytes. The two 1584 × 3168 PNGs total 16.46 MB. The Mac build reports 25.5 MB for each imported texture. Check texture dimensions before adding the eighth row as it would exceed the 4096 pixel import limit.
+- Population and crew passed in the Mac player at 480 × 852 and 1280 × 800. Checked portraits, alternate wool, turns, walking, log support, hammer lift and strike, gathering and tool pickup. Heights were Oskar 1.032, Runa 0.972, Freja 0.974. Vertex and index buffers occupied 992,878 and 1,137,990 bytes for the pair respectively. With other work running, 512 pose samples took 20.6 and 14.6 ms and Signe reached 105.3 ms. An isolated repeat measured 11.6, 11.8 and 12.7 ms respectively. This excludes drawing. Physical phone and full crowd performance remain open under 3.3.

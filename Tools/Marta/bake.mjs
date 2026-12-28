@@ -1,7 +1,7 @@
 // Run with Node 22, three@0.174.0 and meshoptimizer@0.24.0 installed here.
 import {name,names} from './cast.mjs';
 import {execFileSync} from 'node:child_process';
-const fitted=new Set(["Runa","Marta","Erik","Liv","Nils","Signe","Ida"]);
+const fitted=new Set(["Runa","Marta","Erik","Liv","Nils","Signe","Ida","Oskar","Freja"]);
 if(!process.argv[2]){
     for(const i of names.keys()) if(!fitted.has(names[i])) execFileSync(process.execPath,[process.argv[1],String(i)],{stdio:'inherit'});
     process.exit(0);

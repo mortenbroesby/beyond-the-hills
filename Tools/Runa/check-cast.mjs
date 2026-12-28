@@ -42,7 +42,6 @@ for (const name of names) {
   for (const side of ['L', 'R']) {
     const joint = part => node(part + side).getWorldPosition(new Vector3());
     assert(Math.abs(joint('Upper').y - joint('Wrist').y) < .005);
-    if (name !== 'Erik') continue;
     // Measure both palm pads in a narrow section halfway to the knuckles.
     const center = joint('Wrist').lerp(joint('Middle'), .55);
     const heights = [];
@@ -51,8 +50,10 @@ for (const name of names) {
         heights.push(rest.getY(i));
     }
     const depth = Math.max(...heights) - Math.min(...heights);
-    assert(depth > .05 && depth < .065, side + ' palm thickness');
-    assert(joint('Index').y - joint('Little').y > .008, side + ' palm arch');
+    // Marta retains the traveller's flatter open hand in the bind pose.
+    const flat = name === 'Marta';
+    assert(depth > (flat ? .03 : .05) && depth < .065, name + side + ' palm thickness');
+    if (!flat) assert(joint('Index').y - joint('Little').y > .008, name + side + ' palm arch');
   }
   const mixer = new AnimationMixer(scene);
   for (const id of ['Idle', 'Walk', 'Run', 'Wave']) {

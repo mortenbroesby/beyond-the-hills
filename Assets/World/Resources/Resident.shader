@@ -25,10 +25,10 @@ Shader "Valley/Resident" {
         float2 uv=i.rest.xy;
         float id=floor(i.rest.z+.5);
         float2 tile=float2(fmod(id,3),floor(id/3));
-        float2 at=(tile*528+8+frac(uv)*512)/float2(1584,2640);
+        float2 at=(tile*528+8+frac(uv)*512)/float2(1584,3168);
         at.y=1-at.y;
         float2 dx=ddx(uv),dy=ddy(uv);
-        float2 scale=float2(512./1584.,-512./2640.);
+        float2 scale=float2(512./1584.,-512./3168.);
         float3 pigment=tex2Dgrad(_RunaColour,at,dx*scale,dy*scale).rgb;
         // A later arrival can wear different wool. Preserve weave and shading.
         if(i.rest.w < -1.5) pigment=dot(pigment,float3(.299,.587,.114)).xxx;
