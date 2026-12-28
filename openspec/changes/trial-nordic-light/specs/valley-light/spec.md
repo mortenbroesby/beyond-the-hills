@@ -46,3 +46,7 @@ The retained lighting groups SHALL distinguish contact, low sun and pools of war
 #### Scenario: Night spill
 - **WHEN** Lamplight and bloom is enabled after dusk
 - **THEN** lit doorways cast warm light toward their gates, active hearths and lanterns light nearby ground, and unpowered district lamps lose their spill
+
+#### Scenario: Light falls on different surfaces
+- **WHEN** a lit pole stands on grass or near a path at night
+- **THEN** the surface texture remains visible through the light without a second orange disc painted over it
