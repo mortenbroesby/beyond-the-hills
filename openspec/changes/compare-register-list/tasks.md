@@ -1,0 +1,5 @@
+- [ ] 1. Capture the current toolbar and ledger journeys with a busy village. Trace input ownership, safe areas and return state.
+- [ ] 2. Compare a proof-only ListView with the same book, roster and filters. Count creation and rebinding. Retain the ordinary path.
+- [ ] 3. Dispatch mouse, touch and keyboard through the panel. Exercise drag, wheel, rail, cancellation, rebind, empty results, Free time, profile, Back and Find.
+- [ ] 4. Review full screens on desktop and both phone orientations with safe insets. Check world controls on return.
+- [ ] 5. Compare paired Mac and Web costs, document limitations and recommend a decision. Hold adoption for owner review.
