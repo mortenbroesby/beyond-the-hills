@@ -46,3 +46,7 @@ Compared the graph with the fixed-length analytical solver in the same 844×390 
 A normal 390×844 view at bearing 0 also passed. Inspected the wind-up and saw at 98 and 203. A fir covers the lower body at bearing 3, and the rising wall obscures Erik at bearing 1 during sawing. This is incomplete visual coverage. Review unobstructed views, other bearings, wrist motion, release and task changes before selection.
 
 On the graph build Runa passed runa-stride (390×844) and fishing-hands (844×390). All 34 stride journey PNGs and all 19 fishing and equipment PNGs were byte-identical to their package-free controls. This verifies preservation of her existing motion in these journeys.
+
+- [ ] 9. Run matched one-worker and Building Rush measurements plus controlled active and inactive poses on both player targets. Record counts and measurement limitations for step 5.
+
+The d692ab10 package-free Mac proof passed worker-contact with the corrected analytical solver (bearing 3, 844×390). Its 335 POSE rows, 65 PLANK rows and 37 PNGs matched the same analytical solver in the package-enabled proof.

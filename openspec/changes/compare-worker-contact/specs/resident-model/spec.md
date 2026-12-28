@@ -39,3 +39,9 @@ The proof SHALL compare rendered contact on the same fitted worker and job witho
 - **WHEN** a worker changes from delivery to hammer, saw and hammer again
 - **THEN** the proof compares whole-body anticipation, stance, bracing hand, working-end path and recovery against the original at the same stage and tick
 - **AND** the tools remain at their original scale and the work completes at the same time and cost
+
+#### Scenario: Matched player costs
+
+- **WHEN** a dedicated measurement copy runs the same rendering and job workload on Mac and Web with original poses, fitted corrections and Animation Rigging
+- **THEN** the report distinguishes one worker, busy village and controlled simultaneous posing, records solver activity, setup, allocations where supported, median and p95 frame and pose time, and keeps screenshots and per-frame logging outside timed intervals
+- **AND** ordinary player builds and the default performance journey retain their original dependencies and entry points
