@@ -12,12 +12,14 @@ Use [the roster](../../openspec/changes/renew-village-cast/design.md) for identi
 | [Ida](Ida.png) | Compact frame, russet curls, leaf jacket with three brass buttons and cinnamon trousers | Follow the curls down to the nape, the rolled cuffs, boot laces and the sole at toe-off. |
 | [Oskar](Oskar.png) | Tall, narrow build, angular clean-shaven face and oatmeal knit | Fit the rolled cap over the temples and nape. Keep the stitched patches on the knees as they bend. |
 | [Freja](Freja.png) | Broad shoulders, dark plait on her right, belted sea-green coat with toggles | Check the kerchief knot, hair above the ear and plait crossing the shoulder. Keep both coat panels outside the trousers. |
+| [Astrid](Astrid.png) | Rounded cheeks, layered golden curls, full hips and patterned orange cuffs | Inspect the ribbed collar, belt, fabric over the hip and cuffs as her hands swing past. |
+| [Ingrid](Ingrid.png) | Fine cheekbones, silver hair, high blue collar and brass fasteners | Check the low bun, hair over the ear, back of the collar and both long coat panels as the knees bend. |
 
 Each sheet fits the subject to the page. Restore their different heights in the game. Compare crown, elbow, belt, knees and soles across both drawings. The near hand is seen end-on in profile. Check fingers against the open hand on the rig before posing them around tools.
 
 ## Rigged masters
 
-[Marta](Marta.glb) has 9,967 vertices and [Erik](Erik.glb) has 11,426. [Liv](Liv.glb) has 9,404 and [Nils](Nils.glb) has 9,199. [Signe](Signe.glb) has 10,618 and [Ida](Ida.glb) has 10,280. [Oskar](Oskar.glb) has 10,084 and [Freja](Freja.glb) has 11,187. Edit the GLBs directly. Each includes a 512 × 512 colour map and tangent-space normal map. All retain Runa’s 46 joints in order and her Idle, Walk, Run and Wave tracks. Keep the individual bind positions. Erik’s broader shoulders and forearms lead into cupped palms with a lower little finger and an opposed thumb.
+[Marta](Marta.glb) has 9,967 vertices and [Erik](Erik.glb) has 11,426. [Liv](Liv.glb) has 9,404 and [Nils](Nils.glb) has 9,199. [Signe](Signe.glb) has 10,618 and [Ida](Ida.glb) has 10,280. [Oskar](Oskar.glb) has 10,084 and [Freja](Freja.glb) has 11,187. [Astrid](Astrid.glb) has 10,300 and [Ingrid](Ingrid.glb) has 10,190. Edit the GLBs directly. Each includes a 512 × 512 colour map and tangent-space normal map. All retain Runa’s 46 joints in order and her Idle, Walk, Run and Wave tracks. Keep the individual bind positions. Erik’s broader shoulders and forearms lead into cupped palms with a lower little finger and an opposed thumb.
 
 From Tools/Runa run `npm ci --ignore-scripts` and `node check-cast.mjs`. Inspect the T-pose edge-on, the relaxed hand beside the thigh, the open wave and closed running fingers. Use the [game importer](../../Tools/Runa/README.md) to reproduce the models, then run the population proof to see the hands on the hammer and beneath the log. Erik’s skin colour comes from the face texture alone. Check both profiles under the beard and behind the ears if changing the jaw.
 

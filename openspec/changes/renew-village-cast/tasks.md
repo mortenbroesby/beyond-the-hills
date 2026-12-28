@@ -15,7 +15,7 @@ For each pair preserve the two drawings, editable models and maps, check rig and
 - [x] 2.1 Liv and Nils
 - [x] 2.2 Signe and Ida
 - [x] 2.3 Oskar and Freja
-- [ ] 2.4 Astrid and Ingrid
+- [x] 2.4 Astrid and Ingrid
 - [ ] 2.5 Leif and the merchant
 
 ## 3. Complete the remaining identities
@@ -64,3 +64,9 @@ Inspected twenty samples each of Walk and Run on the largest pack. The base move
 - For 2.3 reviewed [the two sheets and masters](../../../art/village-cast/README.md), front, both sides, back, faces with the hair hidden, hands, gait and wave. Refit the cap to the nape, softened the painted cheek shadow, filled the temples beneath the kerchief and shaped the knot. Moved Oskar’s floating knee patches into the trouser colour and relief maps. Both GLBs passed glTF validation without errors or warnings. The two Node checks passed, including palm thickness for all eight villagers. Repeating the import matched all twelve files byte for byte.
 - Oskar uses 10,084 vertices and 267,118 bytes on disk. Freja uses 11,568 with the coat lining and 305,382 bytes. The two 1584 × 3168 PNGs total 16.46 MB. The Mac build reports 25.5 MB for each imported texture. Check texture dimensions before adding the eighth row as it would exceed the 4096 pixel import limit.
 - Population and crew passed in the Mac player at 480 × 852 and 1280 × 800. Checked portraits, alternate wool, turns, walking, log support, hammer lift and strike, gathering and tool pickup. Heights were Oskar 1.032, Runa 0.972, Freja 0.974. Vertex and index buffers occupied 992,878 and 1,137,990 bytes for the pair respectively. With other work running, 512 pose samples took 20.6 and 14.6 ms and Signe reached 105.3 ms. An isolated repeat measured 11.6, 11.8 and 12.7 ms respectively. This excludes drawing. Physical phone and full crowd performance remain open under 3.3.
+
+### Astrid and Ingrid
+
+- For 2.4 reviewed [the two sheets and masters](../../../art/village-cast/README.md), front, both sides, back, faces with the hair hidden, hands, gait and wave. Corrected Astrid’s boot placement after the Walk check, rounded Ingrid’s low bun, closed the gap at the back of her collar and fitted the split coat panels through a stride and hammer swing. Both GLBs passed glTF validation without errors or warnings. The two Node checks passed and a repeat import matched all fourteen files byte for byte.
+- Astrid uses 10,300 vertices and 271,744 bytes in the player. Ingrid uses 280,208 bytes including her coat lining. The shared PNGs total 18.40 MB. Four columns keep 27 tiles within the 4096 pixel import limit. The current 2112 × 2640 textures each occupy 28.4 MB in the Mac build report. Compared all 528 rows of each of the 17 previous padded tiles against 56426a37 using pngjs. Both colour and relief matched exactly.
+- Mac population and crew passed at 480 × 852 and 1280 × 800. Runa-stride passed at 1280 × 800. Checked all fitted portraits, alternate wool, turns, walking, log carrying, hammer lift and strike, gathering, tool pickup and Runa in motion. Heights were Astrid 0.952, Runa 0.972 and Ingrid 0.995. Sampling 512 poses took 11.6–12.5 ms per character excluding drawing. Vertex and index buffers occupied 1,013,056 and 1,049,024 bytes respectively. Physical phone and full crowd performance remain open under 3.3.
