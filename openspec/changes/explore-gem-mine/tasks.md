@@ -82,3 +82,5 @@ C18 passed all seven Mac journeys. Inspected Entrance and Arrival2 without the l
 
 - [ ] 8.1 Model and inspect the stream, mineral colour, harmless retreat and consistent kit detail.
 - [ ] 8.2 Verify the original soundtrack, mute and return transitions, reduced motion and player builds. Keep owner approval open.
+
+- [ ] 8.3 Compare near-black water and visible moving highlights against the turquoise crossing on both phone layouts.

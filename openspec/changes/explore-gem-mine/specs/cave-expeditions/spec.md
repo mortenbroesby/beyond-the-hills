@@ -134,7 +134,7 @@ The mine SHALL have peaceful environmental motion and an original underground sc
 #### Scenario: Cross a stream
 
 - **WHEN** Runa approaches water and a mineral pocket
-- **THEN** flowing water and local coloured reflections are visible without blocking the track, work or passage
+- **THEN** near-black water with silver ripples and local coloured mineral reflections are visible without blocking the track, work or passage
 - **AND** small spiders retreat into the rocks without combat or damage
 - **AND** reduced motion suppresses decorative movement
 

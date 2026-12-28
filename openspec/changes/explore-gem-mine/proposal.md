@@ -43,3 +43,5 @@ Refine the lamps and overhead timber supports at higher geometric detail. Narrow
 Remove the decorative cart lever at the owner’s request.
 
 Add a shallow underground stream, local mystical colour, small fleeing spiders and original underground instrumental ambience. Review the mine kit for comparable modelling detail.
+
+Owner colour amendment: Keep the underground river near black under the rails, with narrow silver ripples that reveal the current.

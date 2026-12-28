@@ -65,3 +65,5 @@ Delete the lever base, handle and knob from Haulage. Its track geometry, cart, e
 ## Living mine
 
 Keep the selected profiles, cart placement and layout. Carry a narrow, animated runnel across the route beneath a rail bridge. Mark selected mineral pockets with cool reflected colour and restrained movement. Small spiders flee from Runa to the edge, never pursue, block, hurt or change state in the simulation. Respect reduced motion. Mix an original looping instrumental with Music and keep Nature drips independent. Review walls, cover, ore, crystals, cart, timber, ties, rail fastenings, lamp, ladder, stream and spiders at comparable screen sizes and measure geometry. Spend triangles where they affect the visible form, with no change to tool or actor scale. Verify Web and Mac.
+
+Use a charcoal bed, subdued light from nearby lanterns and moving silver reflections. Compare the same crossing on both phone layouts with the previous turquoise water.
