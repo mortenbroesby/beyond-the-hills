@@ -55,3 +55,5 @@ The Mac proof passed gem-mine at all three sizes, map-dungeon, copper, solo-trai
 Before integrating the Hillside proof list, WebGL built successfully on 003e964e. Verified the temporary public build through Start as Runa → Map → Walk to gem mine → Map → Enter gem mine in touch-emulated Chrome at 390×844, then inspected the same mine at 844×390. This verifies entry and orientation, not physical touch or a full Web descent. The Mac capture comparison stays separate from the playable build.
 
 - [ ] 5.6 Fit owner-selected B over the entire opening. Inspect from multiple bearings before and after clearing. Verify Mac and Web builds and retain the merge hold.
+
+- [ ] 6.1 Restore the connected tunnels without monsters. Check former cart and entrance positions, routes, safe extraction, clearing and return. Verify gameplay views and a new Web trial. The scan was rejected and task 5.6 is cancelled.

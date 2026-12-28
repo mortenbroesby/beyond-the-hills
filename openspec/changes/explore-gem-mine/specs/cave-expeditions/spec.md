@@ -68,43 +68,25 @@ The smith and forge SHALL only advertise available benefits and sources.
 - **THEN** she cannot spend materials on a combat spear and sees no promise of cave defence or troll drops
 - **AND** she can still order clothing, fishing rods, packs and axes
 
-### Requirement: Legible mine workings
+### Requirement: Connected tunnels
 
-The mine SHALL show varied rock formations and a connected cart route.
+The mine SHALL use the connected galleries of #132 without monsters, combat or rail equipment.
 
-#### Scenario: Inspect the entrance
+#### Scenario: Read a junction
 
-- **WHEN** Runa enters a gallery
-- **THEN** irregular stone surrounds a continuous pair of rails with sleepers and a curved cart siding ending at a stop
-- **AND** the route remains walkable and the ladder and nearby seams remain visible
+- **WHEN** Runa walks from the wall arch into a branching gallery
+- **THEN** blue-grey paved floors and low continuous rocky edges frame a walkable corridor
+- **AND** cyan and gold waystones follow the different branches with no missing cart blocking movement
 
-### Requirement: Original stone and rail kit
+#### Scenario: Open a covered passage
 
-The visual trial SHALL use original reusable mine geometry throughout.
-
-#### Scenario: Compare galleries
-
-- **WHEN** Runa follows the track past the loading bay and finds a covered descent
-- **THEN** tilted layers, chips and interlocking boulders drawn from ten original shapes line the route
-- **AND** mine fittings share weathered wood and iron details and the loose stone is recognisable by its fracture
-- **AND** no third-party rock geometry or textures ship in the trial
+- **WHEN** Runa breaks a loose rock
+- **THEN** the rock fully clears to reveal a usable descent without a combat encounter
 
 #### Scenario: Assess a new model
 
 - **WHEN** a contributor adds a model
 - **THEN** the review compares detail with the playable cast and relevant concept art at normal and close views and requests human review if uncertain
-
-#### Scenario: Inspect a rock beside Runa
-
-- **WHEN** a wall or cover is seen close to Runa
-- **THEN** broken bevels, smaller planes and fine grain remain visible along the stone profile
-- **AND** moving closer changes neither its placement nor its interaction range
-
-#### Scenario: Compare the three studies
-
-- **WHEN** the fin, loose block and layered shelf are viewed from front and right
-- **THEN** each has a different profile in both directions and the loose block has a visible Y fracture
-- **AND** mapped colour and surface relief remain attached to the rock as the camera turns
 
 ### Requirement: Direct return and descent
 
@@ -119,7 +101,7 @@ Runa SHALL have a direct return home at every depth without upward ladders.
 #### Scenario: Inspect entrance and descent
 
 - **WHEN** Runa approaches the mine and explores inside
-- **THEN** the surface arch and arrival have visible timber portals and a descending ladder is recessed in a framed hole
+- **THEN** the surface entrance and the arrival wall have visible portals and a descending ladder is recessed in a framed hole
 - **AND** no ladder or action leads to a previous level
 
 #### Scenario: Check ladder construction and return
@@ -127,15 +109,3 @@ Runa SHALL have a direct return home at every depth without upward ladders.
 - **WHEN** Runa finds the open shaft
 - **THEN** the timber ladder has distinct shaped rails, joined rungs and fastenings descending into shadow
 - **AND** choosing Return home shows Runa at home on the first outdoor frame
-
-#### Scenario: Judge one cover before choosing a material
-
-- **WHEN** the owner compares both covers at the same shaft
-- **THEN** Runa, framing and lighting provide a consistent scale reference
-- **AND** the scan is excluded from the shipped player pending approval
-
-#### Scenario: Fit the selected scanned cover
-
-- **WHEN** a shaft is covered
-- **THEN** a cool-toned scanned boulder and rubble fully conceal the opening from all bearings
-- **AND** clearing the rock removes both pieces and reveals the usable timber ladder

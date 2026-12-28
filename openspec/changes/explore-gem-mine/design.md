@@ -45,3 +45,7 @@ Use bevelled stiles and cross-grain rungs seated into the rails, iron pegs, wood
 Remove the repeated bright bands. Hold the camera, lamps and worker fixed in a Mac proof. Compare an authored stone with one CC0 Poly Haven boulder_01 using its original UVs, colour and normal maps. Keep the scan and comparison harness outside the delivered game. Neither option is approved.
 
 Import the pinned CC0 Boulder 01 binary once in the Editor. Preserve the full mesh, UVs and tangent-space detail. Render the cover once per covered floor over a fitted debris bed spanning the entire cutout. The bed and boulder leave together, revealing the existing timber shaft. Tone the stone under existing mine lights. Scope the scan to the selected cover, with no collision or mining rule changes.
+
+## Connected gallery decision
+
+Restore c0eb2408 gallery paving, rock edges and waystones on the seeded floor mask. Use the actual deposit and route coordinates. Set the arch against the arrival wall and remove the cart, rails, blocking boxes, imported or mapped stone trials and proof-only profiles. Keep the recessed ladder and small covered opening. Replace track lighting with junction lights. Use the connected tunnels as the reference for familiar, bright navigation. Core Keeper’s dark edges and Tunic’s lit turns informed the review. Do not copy external assets. This supersedes all previous art trials.

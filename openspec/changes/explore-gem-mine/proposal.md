@@ -31,3 +31,5 @@ Improve the timber ladder and rock fidelity alongside Runa. Correct the stale ou
 The owner rejected Fractured Slate. Compare one detailed authored cover stone with a full-resolution scanned boulder beside Runa before selecting a replacement.
 
 The owner chose B. Adopt the scanned cover with its original 2K colour and OpenGL normal maps, cool its tone and fit it to the shaft. This supersedes the proof-only restriction for the selected asset.
+
+The owner rejected the visual trials, including B, and selected the connected tunnels from #132 without monsters. Supersede the rock and rail proposals. Preserve safe gemstone exploration and direct return.
