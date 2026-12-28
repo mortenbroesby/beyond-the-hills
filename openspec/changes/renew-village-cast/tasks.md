@@ -8,6 +8,8 @@
 - [x] 1.6 Verify standing heights against playable Runa and preserve individual variation.
 - [x] 1.7 Fit Runa’s three trail packs to her moving back and inspect rear and profile player views.
 - [x] 1.8 Check a full walk and run cycle, shoulder attachment, continuity and a stationary pack at rest.
+- [x] 1.9 Fit the front strap to the tunic and check the profile through walking, running and bending across pack sizes.
+
 ## 2. Complete twelve base prototypes
 
 For each pair preserve the two drawings, editable models and maps, check rig and fit, then integrate and review the player views before marking it complete.
@@ -47,6 +49,8 @@ For 1.3, `node Tools/Runa/check-cast.mjs` checked Runa’s hierarchy, motion tra
 For 1.7–1.8 the Mac field-kit proof passed at 480 × 852 and 1280 × 800. Reviewed three bag silhouettes, straps, buckle placement and bedroll in rear and profile captures while walking, running and bending. The initial braid collapsed in profile. The final drape retains the offsets of the individual strands above the flap.
 
 Inspected twenty samples each of Walk and Run on the largest pack. The base moved 0.0259 units vertically on a walk and 0.0427 on a run. Repeated phase zero matched the loop end and an idle phase change left the attachment still. Mac runa-stride, carry-fish and troll-cave passed at 1280 × 800. The shoulder response comes from the same clipped stride as the traveller, so it requires no saved physics state. Physical handset and Web performance remain unmeasured.
+
+For 1.9 compared Pack2Walk06 and Pack2Run09 before and after refitting the leather around the chest. The open loop in profile closed. Checked the new front captures for all three tiers, side and bending views and the largest pack in motion. Mac field-kit passed at 480 × 852 and 1280 × 800 with unchanged travel and rest checks. Mac runa-stride passed at 1280 × 800.
 
 ### Liv and Nils
 

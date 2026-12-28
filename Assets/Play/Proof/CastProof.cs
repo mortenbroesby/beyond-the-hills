@@ -214,6 +214,7 @@ namespace Hills
                     File.WriteAllBytes(Path.Combine(folder,"Pack"+tier+label+".png"),pixels.EncodeToPNG());
                 }
                 Study("Rear",0,0);
+                Study("Front",180,1);
                 Study("Walk",90,1);
                 Study("Run",-65,2);
                 Study("Bend",90,0,1);
