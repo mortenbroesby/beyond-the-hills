@@ -21,3 +21,8 @@
 - [ ] 2.2 Model original connected track, siding and end stop, preserve routes and inspect matching Mac phone and desktop captures.
 
 Poly Haven Boulder 01 and Rock Face 02 reduced to 64 faces each. Re-running `uv run Tools/mine_stone.py` reproduced the same file. The first player run showed a hidden cart and post beside the branch. Lowered the edge, moved the post and joined the siding at the actual curve midpoint. This comparison is retained in Git.
+
+## Original kit
+- [ ] 3.1 Replace the comparison with ten original reusable silhouettes and matching fittings.
+- [ ] 3.2 Inspect and compare player captures at gameplay scale, verify routes, CI and review.
+- [ ] 3.3 Owner selects the visual direction before merge.

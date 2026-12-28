@@ -23,3 +23,7 @@ The smith must not consume resources for attacks that no longer exist. Remove th
 ## Stone and rail trial
 
 Use the approved direction of the isometric study. Reduce public-domain Poly Haven geometry offline and keep the game palette, shared cave shader and existing walkability. Record source, licence and reproducible reduction. Overlap inclined stone along walls, with distinct loose cover. Draw continuous paired rails following the gallery, sleepers, a turnout, cart siding and buffer. The rail is scenery. Keep the existing collision, simulation, ladder and seam placement. Review at matching gameplay scale before adoption.
+
+## Original kit amendment
+
+The two Stone and rail studies guide an original trial. Remove scan data and its importer, leaving the comparison in Git. Author ten different silhouettes in local coordinates and reuse them with rotation, scale and mirroring that preserves winding. Group inclined strata with dark breaks and chips, keep a clearly cracked cover and warm mineral flecks. Refine the original track, iron-bound timber, loaded wagon, buffer, hanging lamps and framed shaft in the same palette. No new interactions or change to the simulated route. Compare matched captures before the owner decides.

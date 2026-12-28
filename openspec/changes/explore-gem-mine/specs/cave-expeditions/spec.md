@@ -77,3 +77,14 @@ The mine SHALL show varied rock formations and a connected cart route.
 - **WHEN** Runa enters a gallery
 - **THEN** irregular stone surrounds a continuous pair of rails with sleepers and a curved cart siding ending at a stop
 - **AND** the route remains walkable and the ladder and nearby seams remain visible
+
+### Requirement: Original stone and rail kit
+
+The visual trial SHALL use original reusable mine geometry throughout.
+
+#### Scenario: Compare galleries
+
+- **WHEN** Runa follows the track past the loading bay and finds a covered descent
+- **THEN** tilted layers, chips and interlocking boulders drawn from ten original shapes line the route
+- **AND** mine fittings share weathered wood and iron details and the loose stone is recognisable by its fracture
+- **AND** no third-party rock geometry or textures ship in the trial
