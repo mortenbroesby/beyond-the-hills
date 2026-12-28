@@ -775,13 +775,14 @@ namespace Hills
                 if(store) for(int i=0;i<vertices.Count;i++) vertices[i]+=new Vector3(-.4f,0,.46f);
                 return Join(label);
             }
-            bool wind=kind==Kind.Windmill, pit=kind==Kind.Quarry;
+            if(kind==Kind.Quarry && stage>0) return QuarryWorks(stage);
+            bool wind=kind==Kind.Windmill;
             bool lodge=kind==Kind.Woodcutter;
-            bool open=lodge || pit || Town.Furnace(kind) || kind==Kind.Carpenter || kind==Kind.HaulingPost;
+            bool open=lodge || Town.Furnace(kind) || kind==Kind.Carpenter || kind==Kind.HaulingPost;
             float w=wind ? .77f : 1.17f;
             float d=.76f;
-            float eave=wind ? 1.97f : pit ? 1.18f : 1.59f;
-            float rise=wind ? .64f : pit ? .45f : .81f;
+            float eave=wind ? 1.97f : 1.59f;
+            float rise=wind ? .64f : .81f;
             Color paint=lodge ? Bark : kind==Kind.Bakery ? Ochre : Red;
             Color roof=wind ? Slate : Dye(0x755745);
             if(kind==Kind.Kiln) { eave=1.28f; rise=.55f; paint=Bark; roof=Slate; }
@@ -804,23 +805,20 @@ namespace Hills
             }
             Sill(w,d);
             if(stage==1) return Join(label);
-            // Leave an open lifting bay to the left of the quarry shelter.
             int firstPost=vertices.Count;
-            if(pit) w=.52f;
             void ShapeFrame()
             {
-                if(!pit && !wind) return;
+                if(!wind) return;
                 for(int i=firstPost;i<vertices.Count;i++)
                 {
                     var v=vertices[i];
-                    if(pit) v.x+=.66f;
-                    else v.x*=Lerp(1.16f,.86f,InverseLerp(.25f,eave,v.y));
+                    v.x*=Lerp(1.16f,.86f,InverseLerp(.25f,eave,v.y));
                     vertices[i]=v;
                 }
             }
             Frame(w,d,eave,rise,stage==2 ? Pine : open ? Weather(Pine) : Trim);
             if(stage==2) { ShapeFrame(); return Join(label); }
-            if(!pit) Cladding(w,d,eave,rise,paint,open);
+            Cladding(w,d,eave,rise,paint,open);
             if(stage==3)
             {
                 for(int side=-1;side<=1;side+=2)
@@ -837,25 +835,21 @@ namespace Hills
             if(kind==Kind.Forester) SaplingBeds();
             if(kind==Kind.Forager) BerryStall();
             if(Town.Furnace(kind)) Metalworks(kind);
-            if(!pit)
+            // Mortised barge boards and short exposed rafter tails.
+            for(int side=-1;side<=1;side+=2)
             {
-                // Mortised barge boards and short exposed rafter tails.
-                for(int side=-1;side<=1;side+=2)
+                for(int i=-3;i<=3;i++)
+                    Block(side*(w+.067f),eave-.096f,Centre+i*d/3,.18f,.095f,.073f,Weather(Bark));
+                for(int end=-1;end<=1;end+=2)
                 {
-                    for(int i=-3;i<=3;i++)
-                        Block(side*(w+.067f),eave-.096f,Centre+i*d/3,.18f,.095f,.073f,Weather(Bark));
-                    for(int end=-1;end<=1;end+=2)
-                    {
-                        float z=Centre+end*(d+.074f);
-                        Beam(new Vector3(side*w,eave,z),new Vector3(side*(w-.38f),eave+.36f*rise/w,z),
-                            .056f,open ? Heart : Trim);
-                        Block(side*w,.303f,Centre+end*d,.155f,.18f,.154f,Tar);
-                    }
+                    float z=Centre+end*(d+.074f);
+                    Beam(new Vector3(side*w,eave,z),new Vector3(side*(w-.38f),eave+.36f*rise/w,z),
+                        .056f,open ? Heart : Trim);
+                    Block(side*w,.303f,Centre+end*d,.155f,.18f,.154f,Tar);
                 }
             }
             if(kind==Kind.School) SchoolTower(eave+rise,roof);
             if(lodge) ChoppingBlock();
-            if(pit) { ShapeFrame(); Derrick(); }
             if(kind==Kind.Bakery)
             {
                 float height=OvenFlue.y;
@@ -959,21 +953,6 @@ namespace Hills
             Block(.8f,.43f,-.12f,.32f,.073f,.64f,Stone);
             Beam(new Vector3(.78f,.42f,-.27f),new Vector3(.72f,1.34f,.18f),.056f,Pine);
             Block(.72f,1.25f,.14f,.29f,.17f,.074f,Iron);
-        }
-
-        void Derrick()
-        {
-            for(int i=0;i<13;i++)
-                Board(new Vector3(.32f+Roll()*.54f,.37f+i*.027f,Roll()),new Vector3(.41f,.25f,.38f),
-                    Weather(Stone),Quaternion.Euler(7*i,31*i,0));
-            int rig=vertices.Count;
-            Log(new Vector3(-.6f,.24f,.2f),new Vector3(-.6f,2.33f,.2f),.096f,Bark,Heart);
-            Beam(new Vector3(-.6f,2.23f,.2f),new Vector3(.46f,2.55f,-.39f),.13f,Pine);
-            Beam(new Vector3(-.6f,1.61f,.2f),new Vector3(.12f,2.43f,-.2f),.089f,Bark);
-            Block(.43f,1.78f,-.38f,.024f,1.52f,.024f,Tar);
-            Block(.43f,.92f,-.38f,.43f,.27f,.32f,Stone);
-            Block(.43f,.92f,-.38f,.049f,.302f,.34f,Iron);
-            for(int i=rig;i<vertices.Count;i++) vertices[i]+=new Vector3(-.51f,0,.03f);
         }
 
         internal Mesh SawLog()

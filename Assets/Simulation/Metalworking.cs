@@ -102,6 +102,8 @@ namespace Hills
             foreach(var s in Sites)
             {
                 if(s.BatchOrdered && (!Furnace(s.Kind) || s.Suspended || !s.Complete)) return false;
+                if(s.QuarryCuts!=0 && (s.Kind!=Kind.Quarry || !s.Complete || (uint)s.QuarryCuts>Site.QuarryLimit))
+                    return false;
                 if(s.RichPairReady && (!s.Complete || s.Kind!=Kind.Quarry || s.Ready!=Good.Stone ||
                     s.ReadyCount<2 || s.ReadyCount>3)) return false;
             }

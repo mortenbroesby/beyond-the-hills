@@ -341,7 +341,7 @@ namespace Hills
                     byte built=(byte)town.RoadEdges(x,z);
                     if(mask[k].g==built) continue;
                     roadChanged=true;
-                    mask[k]=new Color32(0,built,0,255);
+                    mask[k].g=built;
                     dirty=true;
                 }
             if (!dirty) return;
@@ -756,6 +756,7 @@ namespace Hills
                     }
                 }
             }
+            if(changes) SyncQuarries();
             if(schoolLamp) schoolLamp.SetActive(town.ScholarPresent);
             if (changes || roadChanged)
             {
