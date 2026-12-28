@@ -9,3 +9,7 @@ Keep the two original reference images with self-contained binary glTF files. Th
 ## Risks and boundaries
 
 Inspect the side view and moving shoulders because the braid and red mantle overlap. Check the support foot in consecutive samples. The smaller model targets the current 12,000 vertex ceiling before Unity baking. No player replacement, new character identity approval, retargeting of work actions or deployment is included.
+
+## Motion source amendment
+
+The owner requested reuse of existing animation. Retarget Idle, Walk, Run and Wave from the CC0 Quaternius character already in Tools/Runa. Keep the study skeleton fitted to its own proportions. Transfer motion in the source joint frames and tune the stride, hand clearance and secondary motion for this outfit. Record the source and verify the exported clips. Wave is a one-shot gesture.

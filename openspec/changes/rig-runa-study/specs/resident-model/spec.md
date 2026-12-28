@@ -20,3 +20,9 @@ The character study SHALL preserve the matched front and profile T-pose drawing,
 
 - **WHEN** the artist inspects the lightweight model
 - **THEN** it retains the rig and clips under 12,000 stored vertices without changing the shipped Runa
+
+#### Scenario: Exercise reused motions
+
+- **WHEN** the artist plays Run and Wave on the same skeleton
+- **THEN** Run repeats with a quicker cadence than Walk and Wave raises a hand for a greeting
+- **AND** the source for all four adapted motions is documented
