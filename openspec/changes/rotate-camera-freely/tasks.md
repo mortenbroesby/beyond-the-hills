@@ -26,3 +26,4 @@
 
 - [ ] 3.1 Remove implicit empty-ground travel for Runa, keep explicit actions and update hints.
 - [ ] 3.2 Verify map, room and cave inputs and update the phone trial.
+- [ ] 3.3 Verify the complete chest route with the warden-specific pose and return checks.

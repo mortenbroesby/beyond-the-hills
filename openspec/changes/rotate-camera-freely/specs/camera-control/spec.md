@@ -49,3 +49,8 @@ A tap or click on empty space SHALL NOT set a walking destination for Runa.
 
 - **WHEN** a player taps an unoccupied floor away from a door or object in a room or cave
 - **THEN** Runa stays put and floor selection for an active furnishing plan still works
+
+#### Scenario: Explicit chest approach and return
+
+- **WHEN** a vault replay taps the chest and finishes the encounter
+- **THEN** the replay verifies the warden pose and disappearance independently of resident renderers

@@ -17,3 +17,4 @@ After accepting continuous rotation, the owner requested a separate trial. Let p
 ## Runa movement adjustment
 
 Decision 27. In the gesture trial, remove point-and-click travel on empty terrain and floors for Runa. Keep explicit interactions, manual steering and Village controls.
+The cave input replay must distinguish the vault warden from skinned residents when verifying the chest route and return.

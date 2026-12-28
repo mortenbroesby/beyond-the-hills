@@ -21,3 +21,4 @@ Phone feel is the owner checkpoint. Keep this trial unmerged until accepted.
 ## Empty ground
 
 Remove the implicit movement fallback in personal map picking before and after founding and in room and cave picking. Keep existing named actions and object approaches, including door and chest interactions. Other residents retain their existing movement. Align the movement hint and player instructions.
+The vault replay found a resident renderer first. Select the named warden in proof code for arm pose and absence checks. Keep the rig and encounter unchanged.
