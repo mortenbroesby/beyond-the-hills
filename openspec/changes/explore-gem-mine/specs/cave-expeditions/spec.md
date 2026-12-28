@@ -115,3 +115,9 @@ Runa SHALL have a direct return home at every depth without upward ladders.
 - **WHEN** Runa mines a gem or metal deposit and walks through its former position
 - **THEN** the empty tile permits movement, including after saving and restoring on it
 - **AND** other unmined deposits still block movement
+
+#### Scenario: Inspect the overhead set and descent
+
+- **WHEN** Runa stands under a timber set or beside the shaft
+- **THEN** shaped lamp glass, cap, guards and hanger read separately from the supported beam, bracing and bolted ironwork
+- **AND** the narrower ladder sits inside the original opening with its rungs still joined to both rails and the same descent action

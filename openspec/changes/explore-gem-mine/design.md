@@ -55,3 +55,7 @@ Use the active floor’s mined bitmask for movement and checkpoint validation. K
 ## Owner selection of prototype C
 
 Supersede the connected gallery fallback. Preserve the original MineStone geometry, lighting, supports, gravel, track and cart. Use tileable 2K CC0 Rock Face 03 colour and height data in world space with the original depth palette. No scanned mesh. Remove the entry ladder and its collision. Keep the entry lamp on its timber set at the wall. Fit the recessed shaft and ladder with iron straps, seated rungs, wood grain and progressive shadow. Leave mined seams walkable. Compare entrance, seam and shaft to C before owner review.
+
+## Fittings
+
+Preserve C’s wall shapes and support locations. Use shaped glass, separate metal caps, protective ribs and hanging loops. Keep amber light off the opaque ironwork. Add chamfers, bearing blocks, iron bands, bolts and bracing to the overhead sets. Separate lamp meshes from the rail mesh if needed for 16-bit indices. Narrow ladder stile centres from ±0.355 to ±0.265 units, adjusting rungs, pegs and straps together. Keep the existing shaft, approach, collision and rung spacing. Inspect the results beside Runa.
