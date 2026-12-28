@@ -1,0 +1,11 @@
+## Why
+
+The owner wants a safe, rough working mine where Runa can collect gemstones and keep a permanent record of each discovery even after selling every specimen. This replaces the expedition combat loop in decisions 04, 08 and 27.
+
+## What Changes
+
+Replace the troll cave with connected rock galleries, timber supports, worked seams, six collectible stones, an illustrated journal collection and explicit trading post sales. Retain copper and gold, the map approach, pickaxe extraction, joystick and keyboard, pause, return and same-build recovery. Remove threats, wagers, combat cues and defeat. Preserve the separate quarry.
+
+## Impact
+
+Simulation and tests, checkpoint checks, world renderer and assets, map, expedition input, music, journal, trading post, player proofs and documentation. No release, migration or merge before owner review.

@@ -1,0 +1,13 @@
+## Context
+
+The owner chose to preserve discovery records and sell any gemstone. Earlier cave defence, vault, encounter and fight-score instructions are superseded in this location. Preserve other systems including the working quarry, tools and outdoor care.
+
+## Decisions
+
+Use one shared mine floor for rendering and movement. Keep the existing arch approach and steer directly underground. Rough quarried rock, structural timbers, lamps, tools, tracks and a crystal chamber mark progress. Keep ambient sounds subtle and suppress the combat score. No hazards, damage, forced return or fighting. The owner reviews the new design in player captures before adoption.
+
+Keep a small dedicated gem pouch with counts and separate permanent journal state. Six identifiable varieties can be found with the pickaxe, with rarer specimens deeper in. Explicit single-stone sales near the trading post pay coins and never erase discovery. Check eligibility at action time. Keep ore in ordinary pack slots. Preserve ore rates, extraction cancellation, valid recovery and rejection of impossible states. Do not retain obsolete combat save fields.
+
+## Risks
+
+Check every seam is reachable, discovery survives sale and reload, mined seams cannot be repeatedly collected by re-entering, and Runa can leave without fighting. Test first visit and return, collection completion, minimal gear and phone layouts. Preserve other owners' work.
