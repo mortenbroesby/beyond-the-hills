@@ -1,11 +1,12 @@
 // Run with Node 22, three@0.174.0 and meshoptimizer@0.24.0 installed here.
 import {name,names} from './cast.mjs';
 import {execFileSync} from 'node:child_process';
+const fitted=new Set(["Runa","Marta","Erik"]);
 if(!process.argv[2]){
-    for(const i of names.keys()) if(names[i]!=="Runa") execFileSync(process.execPath,[process.argv[1],String(i)],{stdio:'inherit'});
+    for(const i of names.keys()) if(!fitted.has(names[i])) execFileSync(process.execPath,[process.argv[1],String(i)],{stdio:'inherit'});
     process.exit(0);
 }
-if(name==="Runa") throw Error("Build Runa with npm run build in Tools/Runa");
+if(fitted.has(name)) throw Error("Build "+name+" with npm run build in Tools/Runa");
 const {scene}=await import('./sculpt.mjs');
 import {shade} from './shade.mjs';
 import {MeshoptSimplifier as simplify} from 'meshoptimizer';
@@ -48,7 +49,7 @@ shade(body);
 const {position,color}=body.attributes;
 await simplify.ready;
 const [indices]=simplify.simplifyWithAttributes(new Uint32Array(body.index.array),
-    position.array,3,color.array,3,[.045,.045,.045],null,(name==="Marta"?18000:14300)*3,.024);
+    position.array,3,color.array,3,[.045,.045,.045],null,14300*3,.024);
 const [remap,count]=simplify.compactMesh(indices);
 if(count>12000) throw Error('Sculpt exceeds resident vertex budget');
 const bytes=Buffer.alloc(8+12*count+2*indices.length);

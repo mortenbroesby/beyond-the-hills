@@ -1,3 +1,4 @@
+import { bakeCast, rows } from './cast.mjs';
 import fs from 'node:fs';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -33,7 +34,7 @@ const output = '../../Assets/Resources/';
 const tile = 512,
   pad = 8,
   side = tile + pad * 2;
-const atlases = ['Colour', 'Relief'].map(() => new PNG({ width: side * 3, height: side * 3 }));
+const atlases = ['Colour', 'Relief'].map(() => new PNG({ width: side * 3, height: side * rows }));
 // The equipment renderer substitutes the mantle tile with wool or leather.
 const fabrics = ['Mantle', 'Face', 'Tunic', 'Boots', 'Mane', 'Hands', 'Neck', 'Brass', 'Skirt'];
 const slots = new Map(fabrics.map((name, i) => [scene.getObjectByName(name).material, i]));
@@ -46,18 +47,20 @@ function slot(material) {
   const index = doc.materials.findIndex((m) => m.name === material.name);
   const m = doc.materials[index];
   for (const [k, map] of [m.pbrMetallicRoughness.baseColorTexture, m.normalTexture].entries()) {
-    const src = images[doc.textures[map.index].source],
-      dst = atlases[k];
-    for (let y = -pad; y < tile + pad; y++)
-      for (let x = -pad; x < tile + pad; x++) {
-        const u = Math.floor((((x + tile) % tile) * src.width) / tile);
-        const v = Math.floor((((y + tile) % tile) * src.height) / tile);
-        const from = 4 * (u + src.width * v);
-        const to = 4 * ((id % 3) * side + x + pad + dst.width * (Math.floor(id / 3) * side + y + pad));
-        dst.data.writeUInt32LE(src.data.readUInt32LE(from), to);
-      }
+    copyTile(id, k, images[doc.textures[map.index].source]);
   }
   return id;
+}
+function copyTile(id, k, src) {
+  const dst = atlases[k];
+  for (let y = -pad; y < tile + pad; y++)
+    for (let x = -pad; x < tile + pad; x++) {
+      const u = Math.floor((((x + tile) % tile) * src.width) / tile);
+      const v = Math.floor((((y + tile) % tile) * src.height) / tile);
+      const from = 4 * (u + src.width * v);
+      const to = 4 * ((id % 3) * side + x + pad + dst.width * (Math.floor(id / 3) * side + y + pad));
+      dst.data.writeUInt32LE(src.data.readUInt32LE(from), to);
+    }
 }
 const vertices = [],
   indices = [];
@@ -140,5 +143,6 @@ for (const name of ['Walk', 'Run']) {
 }
 if (offset !== buf.length) throw Error('Unexpected mesh layout');
 fs.writeFileSync(output + 'Runa.bytes', buf);
+await bakeCast(scene, mixer, animations, output, copyTile);
 for (const [i, name] of ['Colour', 'Relief'].entries())
   fs.writeFileSync(output + 'Runa' + name + '.png', PNG.sync.write(atlases[i]));

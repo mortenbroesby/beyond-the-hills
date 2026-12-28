@@ -832,6 +832,9 @@ namespace Hills
                 bool bothHands=casting || w.Catch || w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ||
                     w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate;
                 var grip=firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
+                float pitch=Lerp(150,-32+strike*(smith || quarry ? 83 : 129),lift);
+                if(breakingStone) pitch=Lerp(138,-6+strike*94,lift);
+                if(hammering) pitch=Lerp(150,sawing ? 0 : Lerp(-30,90,strike*strike),lift);
                 // Keep advancing movement and heading offscreen. Pose samples the current
                 // cycle directly, so a camera jump needs no intermediate mesh updates.
                 var foot=cameraFrame.MultiplyPoint3x4(actor.Root.position);
@@ -840,7 +843,8 @@ namespace Hills
                     CountResidentPose();
                     var hold=casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : feeding ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
-                    actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed);
+                    actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
+                        lift>0 && !casting && !feeding && !picking ? pitch : null);
                     if(w.Adventurer) OutfitTraveller(actor.Model,actor.Body.transform,ref actor.Bag);
                 }
                 var facing=actor.Positioned && !feeding ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
@@ -857,9 +861,6 @@ namespace Hills
                     if(actor.ToolFilter.sharedMesh!=tool) actor.ToolFilter.sharedMesh=tool;
                     bool packed=w.Cargo!=Good.None && !picking;
                     var position=packed ? new Vector3(.19f,.56f,-.12f) : actor.Model.ToolGrip;
-                    float pitch=Lerp(150,-32+strike*(smith || quarry ? 83 : 129),lift);
-                    if(breakingStone) pitch=Lerp(138,-6+strike*94,lift);
-                    if(hammering) pitch=Lerp(150,sawing ? 0 : Lerp(-30,90,strike*strike),lift);
                     if(packed && tool==hammer)
                     {
                         // Hang the head from the moving belt, handle down behind the thigh.

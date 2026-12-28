@@ -20,15 +20,15 @@ Shader "Valley/Resident" {
  float4 frag(Output i):SV_Target {
     float3 n=normalize(i.normal);
     float3 dye=i.dye;
-    // Negative w selects the traveller. z indexes padded tiles from Tools/Runa.
+    // Negative w selects the painted cast. z indexes padded tiles from Tools/Runa.
     if(i.rest.w<-.5 && i.rest.z>=-.5) {
         float2 uv=i.rest.xy;
         float id=floor(i.rest.z+.5);
         float2 tile=float2(fmod(id,3),floor(id/3));
-        float2 at=(tile*528+8+frac(uv)*512)/float2(1584,1584);
+        float2 at=(tile*528+8+frac(uv)*512)/float2(1584,2112);
         at.y=1-at.y;
         float2 dx=ddx(uv),dy=ddy(uv);
-        float2 scale=float2(512./1584.,-512./1584.);
+        float2 scale=float2(512./1584.,-512./2112.);
         dye*=tex2Dgrad(_RunaColour,at,dx*scale,dy*scale).rgb;
         float3 bump=tex2Dgrad(_RunaRelief,at,dx*scale,dy*scale).rgb*2-1;
         // Reconstruct tangent directions on the moving cloth.

@@ -11,6 +11,14 @@ Each sheet fits the subject to the page. Restore their different heights in the 
 
 ## Rigged masters
 
-[Marta](Marta.glb) has 9,967 vertices and [Erik](Erik.glb) has 8,900. Edit the GLBs directly. Each includes a 512 × 512 colour map and tangent-space normal map. Both retain Runa’s 46 joints in order and her Idle, Walk, Run and Wave tracks. Keep the individual bind positions. Erik’s broader shoulders and forearms lead into cupped palms with a lower little finger and an opposed thumb.
+[Marta](Marta.glb) has 9,967 vertices and [Erik](Erik.glb) has 11,426. Edit the GLBs directly. Each includes a 512 × 512 colour map and tangent-space normal map. Both retain Runa’s 46 joints in order and her Idle, Walk, Run and Wave tracks. Keep the individual bind positions. Erik’s broader shoulders and forearms lead into cupped palms with a lower little finger and an opposed thumb.
 
-From Tools/Runa run `npm ci --ignore-scripts` and `node check-cast.mjs`. Inspect the T-pose edge-on, the relaxed hand beside the thigh, the open wave and closed running fingers. Recheck both grips with the actual props during player integration.
+From Tools/Runa run `npm ci --ignore-scripts` and `node check-cast.mjs`. Inspect the T-pose edge-on, the relaxed hand beside the thigh, the open wave and closed running fingers. Use the [game importer](../../Tools/Runa/README.md) to reproduce both models, then run the population proof to see the hands on the hammer and beneath the log. Erik’s skin colour comes from the face texture alone. Check both profiles under the beard and behind the ears if changing the jaw.
+
+## Review every character
+
+1. Line up the front and true side T-pose drawings at the soles and crown. Keep both arms at shoulder height. Compare the face, chest, waist, elbows and hands. Stand the imported figure beside Runa with a common floor, camera and zoom. Keep individual variation in height and build.
+2. Rotate through front, both profiles, three-quarter views and back. Follow the brow and skull around the rim of a hat or scarf. Check for floating edges, hair piercing the crown, bare patches above ears and gaps at the sideburns. Give the ear a rim, inner fold and lobe.
+3. Inspect the cheek, jaw, chin and neck in the light and shade. Hide hair and beard geometry to reveal seams, stray painted edges and skin tinted twice. Restore the layers and check the moustache, lips and beard silhouette together. Match skin tone and detail between face and hands.
+4. Look across the palm edge-on. Check the thumb pad, knuckle arch, separate fingers and relaxed curl. Follow each hand from the wrist to the fingertips through a walk, a turn, a load and a complete tool swing. Check the grip against the actual handle at rest, lift and impact.
+5. Check shoulder seams, belt, boots, braid, cloak and pack in motion. Look for intersections as the torso bends, hands pass the hips and feet plant. Review close-ups and actual phone-sized and desktop player captures. Record the views inspected, issues found and remaining limits in the active change.

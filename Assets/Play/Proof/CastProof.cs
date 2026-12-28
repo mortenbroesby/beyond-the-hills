@@ -95,6 +95,91 @@ namespace Hills
             }
         }
 
+        // Compare the actual skinned walker to the CPU pose used in interiors.
+        internal void CheckFittedWalkers(string folder)
+        {
+            var root=new GameObject("Cast actions");
+            var camera=root.AddComponent<Camera>();
+            var target=new RenderTexture(560,600,24) {antiAliasing=4};
+            var pixels=new Texture2D(560,600,TextureFormat.RGB24,false);
+            var active=RenderTexture.active;
+            var baked=new Mesh();
+            try
+            {
+                camera.enabled=false;
+                camera.orthographic=true;
+                camera.orthographicSize=.68f;
+                camera.targetTexture=target;
+                camera.cullingMask=1<<30;
+                camera.clearFlags=CameraClearFlags.SolidColor;
+                camera.backgroundColor=new Color(.91f,.875f,.78f);
+                // Camera.Render can reuse the first GPU deformation within a frame.
+                // Render each freshly baked pose being compared below.
+                var study=Draw("Pose",baked,figureKnit,root.transform);
+                study.gameObject.layer=30;
+                var prop=Draw("Work",log,figureWood,root.transform);
+                prop.gameObject.layer=30;
+                foreach(string name in new[]{"Marta","Erik"})
+                {
+                    int face=Array.FindIndex(ResidentRig.Cast,x=>x.asset==name);
+                    var model=DrawWalker(face,name,root.transform,out var body);
+                    var skin=(SkinnedMeshRenderer)body;
+                    body.enabled=false;
+                    var cpu=new ResidentRig(face,name);
+                    try
+                    {
+                        if(skin.bones.Length!=46) throw new Exception(name+" missing fitted skeleton");
+                        void Study(string label,float cycle,float yaw,ResidentRig.Hold hold,float strike=0)
+                        {
+                            bool carry=hold==ResidentRig.Hold.Timber,build=hold==ResidentRig.Hold.Builder;
+                            var turn=Quaternion.Euler(0,yaw,0);
+                            study.transform.localPosition=new Vector3(0,-.565f,3);
+                            study.transform.localRotation=turn;
+                            foreach(var rig in new[]{cpu,model})
+                                rig.Pose(cycle,build ? 0 : 1,carry ? Good.Log : Good.None,strike,lift:build ? 1 : 0,hold:hold,pitch:build ? -30+120*strike*strike : null);
+                            skin.BakeMesh(baked);
+                            var a=baked.vertices;
+                            var b=cpu.Skin.vertices;
+                            for(int i=0;i<a.Length;i++)
+                                if(Vector3.Distance(a[i],b[i])>.001f)
+                                    throw new Exception(name+" pose mismatch "+label+" "+i+" "+a[i]+" "+b[i]);
+                            prop.enabled=carry || build;
+                            prop.GetComponent<MeshFilter>().sharedMesh=carry ? log : hammer;
+                            prop.transform.localPosition=study.transform.localPosition+turn*(carry ? model.Grip : model.ToolGrip);
+                            prop.transform.localRotation=turn*(carry ? model.LoadRotation : Quaternion.Euler(-30+120*strike*strike,0,0));
+                            camera.Render();
+                            RenderTexture.active=target;
+                            pixels.ReadPixels(new Rect(0,0,560,600),0,0);
+                            File.WriteAllBytes(Path.Combine(folder,name+"-"+label+".png"),pixels.EncodeToPNG());
+                        }
+                        Study("Walk",.05f,100,ResidentRig.Hold.Ordinary);
+                        Study("Turn",.45f,35,ResidentRig.Hold.Ordinary);
+                        Study("Carry",.2f,138,ResidentRig.Hold.Timber);
+                        Study("Raise",0,145,ResidentRig.Hold.Builder);
+                        Study("Strike",0,100,ResidentRig.Hold.Builder,1);
+                        var timer=System.Diagnostics.Stopwatch.StartNew();
+                        for(int i=0;i<512;i++) model.Pose((i%32)/32f,1,Good.None,0);
+                        timer.Stop();
+                        long buffers=model.Skin.GetIndexCount(0)*2;
+                        for(int i=0;i<model.Skin.vertexBufferCount;i++)
+                            buffers+=model.Skin.GetVertexBufferStride(i)*model.Skin.vertexCount;
+                        Debug.Log("VALLEY "+name+" 512 walker poses "+timer.Elapsed.TotalMilliseconds+
+                            " ms, vertex and index bytes "+buffers);
+                    }
+                    finally
+                    {
+                        Destroy(cpu.Skin);
+                    }
+                }
+            }
+            finally
+            {
+                RenderTexture.active=active;
+                camera.targetTexture=null;
+                Destroy(baked); Destroy(target); Destroy(pixels); Destroy(root);
+            }
+        }
+
         internal int PoseRequests;
         partial void BeginResidentSample() => PoseRequests=0;
         partial void CountResidentPose() => PoseRequests++;
@@ -163,6 +248,7 @@ namespace Hills
                 camera.transform.rotation=Quaternion.Euler(9,158,0);
                 camera.transform.position=body.transform.position+Vector3.up*.56f-camera.transform.forward*2;
                 camera.targetTexture=target;
+                var heights=new System.Collections.Generic.Dictionary<string,float>();
                 for(int face=0;face<ResidentRig.Cast.Length;face++)
                 foreach(string name in Town.ResidentFace(face) ? Town.Neighbours(face) : new[]{ResidentRig.Cast[face].asset})
                 {
@@ -174,6 +260,9 @@ namespace Hills
                         if(rig.Skin.vertexCount>12000 || bounds.size.z<.2f || bounds.size.y<.85f ||
                             bounds.size.y>1.3f || Mathf.Abs(bounds.min.y)>.03f)
                             throw new Exception(name+" invalid cast mesh "+rig.Skin.vertexCount+" "+bounds);
+                        heights[name]=bounds.size.y;
+                        if(name=="Marta" || name=="Erik" || name=="Runa")
+                            Debug.Log("VALLEY height "+name+" "+bounds.size.y);
                         body.GetComponent<MeshFilter>().sharedMesh=rig.Skin;
                         camera.Render();
                         RenderTexture.active=target;
@@ -191,6 +280,8 @@ namespace Hills
                     }
                     finally { Destroy(rig.Skin); }
                 }
+                foreach(var name in new[]{"Marta","Erik"})
+                    if(Mathf.Abs(heights[name]/heights["Runa"]-1)>.07f) throw new Exception(name+" height vs Runa");
                 Debug.Log("VALLEY resident pool, bounds and grip passed");
             }
             finally
