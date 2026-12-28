@@ -5,6 +5,20 @@ using UnityEngine.UIElements;
 
 namespace Hills
 {
+    public sealed partial class ValleyWorld
+    {
+        public void CheckVillageLight()
+        {
+            // The test cottage faces +Z. Sample the apron one tile past the door
+            // and an equally distant point across the lane.
+            Color At(float x,float z) => lightMap.GetPixelBilinear(
+                .5f+(x-fieldCentre.x)*Density/FieldSize,.5f+(z-fieldCentre.y)*Density/FieldSize);
+            if(At(-4,2).g<=At(-3,1).g) throw new Exception("Light should follow the cottage gate");
+            if(At(-4,.5f).r<.4f) throw new Exception("Missing shade at the front sill");
+            if(solidSurface.GetVector("_Sun").y<=1) throw new Exception("Short sunset shadow");
+        }
+    }
+
     public sealed partial class ValleyGame
     {
         ProofAction CheckNordic(int step)
@@ -72,6 +86,15 @@ namespace Hills
                     town.DayTick=1700;
                     var pass=new[]{ValleyLight.Depth,ValleyLight.Sun,ValleyLight.Lamps,ValleyLight.Finish}[step-15];
                     Capture(pass.ToString(),pass);
+                    break;
+                case 19:
+                    town.DayTick=(town.SunsetHour-4)*200;
+                    world.RotateMap(37);
+                    Capture("ObliqueSunset");
+                    world.CheckVillageLight();
+                    break;
+                case 20:
+                    world.RotateMap(-37);
                     break;
                 case 21:
                     town.Day=2;

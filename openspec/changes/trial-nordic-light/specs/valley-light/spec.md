@@ -31,3 +31,22 @@ Lighting SHALL distinguish water, foliage, timber, metal, stone, snow and window
 #### Scenario: Change views
 - **WHEN** a player zooms out or enters a cave
 - **THEN** focus or exposure changes spare controls and outdoor weather remains outside
+
+### Requirement: Readable light at village scale
+The retained lighting groups SHALL distinguish contact, low sun and pools of warm light at normal play zoom without changing the controls or simulation.
+
+#### Scenario: Ground contact
+- **WHEN** Ambient shadows is enabled
+- **THEN** foundations, trunks, rocks and feet meet the ground with visible contact shade that stays attached through camera rotation
+
+#### Scenario: Golden hour
+- **WHEN** the sun is low in clear weather
+- **THEN** the lit surfaces warm against cooler shade and cast shadows extend away from the sun, with a gentler effect under cloud cover
+
+#### Scenario: Night spill
+- **WHEN** Lamplight and bloom is enabled after dusk
+- **THEN** lit doorways cast warm light toward their gates, active hearths and lanterns light nearby ground, and unpowered district lamps lose their spill
+
+#### Scenario: Light falls on different surfaces
+- **WHEN** a lit pole stands on grass or near a path at night
+- **THEN** the surface texture remains visible through the light without a second orange disc painted over it

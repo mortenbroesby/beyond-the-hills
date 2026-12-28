@@ -31,6 +31,20 @@ Shader "Valley/Meadow" {
     o.light=.94+dot(v.normal.xz,float2(-.42,.52));
     return o;
  }
+ // Shade each scrolling layer before blending so the foam keeps its shape.
+ float3 currentDetail(float2 uv,float2 heading) {
+    float wash=valleyNoise(uv*1.55);
+    float ripple=valleyNoise(uv*5.7+wash);
+    // Orient short broken streaks in local cells. A world-space rotation
+    // around the origin would shear at bends far from the village.
+    float2 cell=uv*1.18+.31*wash;
+    float seed=hash2(floor(cell));
+    float2 spot=frac(cell)-.5-.32*(frac(seed*float2(17,41))-.5);
+    float2 axis=float2(dot(spot,heading),dot(spot,float2(-heading.y,heading.x)));
+    axis*=float2(3.15+2*frac(seed*7),23);
+    float foam=(1-smoothstep(.22,1,dot(axis,axis)))*smoothstep(.5,.83,seed);
+    return float3(wash,ripple,foam*saturate(dot(heading,heading)));
+ }
  float4 frag(v2f i):SV_Target {
     float2 p=i.world;
     float grit=hash2(floor(p*32));
@@ -111,54 +125,70 @@ Shader "Valley/Meadow" {
     // upstream heading and the submerged fraction of the bed.
     float coast=i.sea-.48+.21*bend.x+.11*(grit-.5);
     float shore=min(i.river.x,coast)+.074*bend.y+.045*(grain-.5);
-    if(shore<.62) {
+    float crest=0;
+    if(shore<.84) {
         float ocean=1-smoothstep(-7,0,coast);
-        // Crossfade two scrolling noise fields. Local tangents carry the
-        // ripples through turns without stretching UVs across the junction.
+        float bar=valleyNoise(p*.36)+bend.x*.16;
+        // Project gravel bars into the shallows and scallop the opposite
+        // edge. Fade out inland and leave the surveyed bed untouched.
+        float shelf=smoothstep(.28,.76,bar);
+        shore+=(.36*(shelf-.5)+.12*bend.x)*(1-smoothstep(.25,.84,abs(shore)))*(1-ocean);
+
+        // Sampling upstream carries features downstream. Each layer has
+        // zero weight at its wrap and travels at most half a cycle from p.
         float2 heading=lerp(float2(i.river.z,i.flux.z),float2(.35,.8),ocean);
-        float2 drift=heading*(.38+2.6*i.flux.y);
-        float phase=frac(_Clock*.155);
-        float2 a=p+drift*phase;
-        float2 b=p+drift*frac(phase+.5);
-        float weight=abs(2*phase-1);
-        float wash=lerp(valleyNoise(a*1.6),valleyNoise(b*1.6),weight);
-        float ribbons=lerp(valleyNoise(a*float2(3.2,7.5)),valleyNoise(b*float2(3.2,7.5)),weight);
-        float facets=valleyNoise(p*2.7+.17*wash);
-        float wave=sin(p.y*18+2.1*wash+6*ribbons+facets);
-        float shallow=1-smoothstep(.03,1.12,-shore+.36*(facets-.5));
-        float3 deep=lerp(float3(.092,.333,.39),float3(.058,.21,.33),ocean);
-        float3 jade=float3(.255,.49,.438)+float3(.08,.065,.042)*grit;
+        float speed=(.45+2.55*i.flux.g)*lerp(.42,1,smoothstep(0,1.3,-shore));
+        float cycle=2.4;
+        float phase=frac(_Clock/cycle);
+        float2 drift=heading*speed*cycle;
+        float3 a=currentDetail(p+drift*(phase-.5),heading);
+        float3 b=currentDetail(p+drift*(frac(phase+.5)-.5),heading);
+        float3 flow=lerp(a,b,abs(2*phase-1));
+        crest=smoothstep(.64,.94,flow.g+.34*(flow.r-.5));
+        float shallow=1-smoothstep(.02,1.25,-shore+.28*bend.y);
+        float3 deep=lerp(float3(.063,.295,.355),float3(.058,.21,.33),ocean);
+        float3 jade=float3(.24,.51,.455)+float3(.09,.08,.05)*grain;
         float3 river=lerp(deep,jade,shallow);
-        river+=float3(.14,.21,.19)*(wash-.5)+.07*(facets-.5)+.055*(ribbons-.5);
-        float sparkle=smoothstep(.76,.985,wave)*smoothstep(.48,.86,ribbons+.24*i.flux.g);
-        float froth=smoothstep(.61,.86,wash+.29*ribbons)*(1-smoothstep(.025,.19,abs(shore+.18)));
-        river+=float3(.51,.57,.53)*(.33*sparkle+.23*froth);
-        float bar=smoothstep(.39,.8,valleyNoise(p*.36)+bend.x*.11);
+        river+=float3(.13,.21,.2)*(flow.r-.5)+.105*(flow.g-.5);
+        float froth=1-smoothstep(.025,.19,abs(shore+.14));
+        river+=float3(.61,.67,.62)*(.91*flow.b+.14*crest+.31*froth*flow.g);
+
+        // Wet shingle and rounded granite among the sedge.
         float shingle=hash2(floor(p*13));
-        float3 silt=lerp(float3(.33,.31,.205),float3(.78,.68,.49),.5*shingle+.3*grit+.2*bar);
+        float3 silt=lerp(float3(.29,.28,.24),float3(.74,.67,.53),.52*shingle+.3*grit+.18*shelf);
         float wet=smoothstep(-.03,.33,shore);
-        float lip=.14+.46*bar+.06*(grain-.5);
-        float3 meadow=lerp(grass*(.79+.18*grit),land,smoothstep(.18,.62,shore));
+        float lip=.12+.48*shelf+.13*(grain-.5);
+        float3 moss=grass*float3(.83,.88,.69)*(.75+.4*grain);
+        float3 meadow=lerp(moss,land,smoothstep(.18,.62,shore));
         land=lerp(silt*(.56+.48*wet),meadow,smoothstep(.015,lip,shore));
         land=lerp(river,land,smoothstep(-.06,.04,shore));
+        float2 bed=p*float2(3.1,3.8)+bend*.73;
+        float stone=hash2(floor(bed));
+        float2 q=frac(bed)-.5+.2*(frac(stone*float2(13,37))-.5);
+        float cluster=smoothstep(.32,.68,grain*.32+bar*.68);
+        float radius=(.1+.3*stone)*cluster*(1-smoothstep(.08,.27+.31*shelf,abs(shore-.09)));
+        float facet=dot(q,float2(-.42,.84));
+        float3 granite=lerp(float3(.26,.28,.28),float3(.59,.58,.52),
+            saturate(.32+facet*2+.31*grit))*(.87+.13*wet);
+        land=lerp(land,granite,smoothstep(0,.07,radius-length(q)));
     }
     float2 hearth=p-_CampLight.xy;
-    float pool=saturate(1-dot(hearth,hearth)*.59);
-    amber+=_CampLight.z*pool*pool*(.47+_Daylight.x);
+    float pool=saturate(1-dot(hearth,hearth)*lerp(.59,.24,_Passes.w));
+    amber+=_CampLight.z*pool*pool*(.47+_Daylight.x*(1+.48*_Passes.w));
     land=daylight(land);
     if(_LightBounds.w>.5) {
         float4 field=valleyField(p);
         float day=1-_Daylight.x;
         float waterMask=1-smoothstep(-.05,.035,shore);
         float phase=dot(p,float2(.78,.28))-_SkyArc.z*1.28;
+        // Break up the edge of the light on grass, using the existing meadow detail.
+        field.g*=.8+.3*grit;
         land=outsideLight(land,p,field,i.slope*.48,1,0);
         if(_Passes.z>.5) {
             float sparkle=smoothstep(.973,.998,grit)*saturate(sin(phase+p.x*11));
             land+=.27*_Seasons.w*day*sparkle*closeGrass;
         }
         if(waterMask>0) {
-            float bands=sin(p.x*11+phase*2+sin(p.y*8))+sin(p.y*13+_SkyArc.z*1.5+sin(7*p.x));
-            float crest=smoothstep(.92,1.87,bands);
             float shallow=smoothstep(-1.3,-.08,shore);
             float path=smoothstep(.25,1,1-abs(i.river.y-.54*_SkyArc.x));
             land+=_Passes.z*waterMask*day*(float3(.15,.24,.21)*shallow*crest+
