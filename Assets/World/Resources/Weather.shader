@@ -38,7 +38,6 @@ Shader "Valley/Weather" {
     #if UNITY_UV_STARTS_AT_TOP
     p.y=-p.y;
     #endif
-    p.x+=_Climate.x*_Snow*(.12*sin(.7*_Clock+p.y*2)+.18*p.y);
     float a=fall(p,9,lerp(11,1.3,_Snow))+.55*fall(p,15,lerp(14,1.7,_Snow));
     if(_Snow<.5) {
         float depth=(tex2D(_MainTex,i.uv).r-.5)*20;

@@ -148,7 +148,7 @@ The title vista may have a horizon and painterly perspective. **Gameplay is stri
 
 ## Outdoor light
 
-**[Nordic lighting trial](README.md#lighting-trial).** Compare the same clearing at dawn, noon, sunset and night. Let the moving shadows and warm doorways show the time. Preserve the dark edge beyond explored land, the outline of each resident and the contrast of the HUD. Inspect both powered and unpowered homes. Leave Original selected for new players pending the owner's visual and performance review.
+**[Nordic lighting](README.md#lighting).** Compare the same clearing at dawn, noon, sunset and night. Let the moving shadows and warm doorways show the time. Preserve the dark edge beyond explored land, the outline of each resident and the contrast of the HUD. Inspect both powered and unpowered homes. Start with all four effects enabled and respect saved choices. Keep discovery haze independent of lighting.
 
 Compare the [same clearing across the year](README.md#seasons-and-winter-stores). Keep firs evergreen under the snow and let birches turn gold. Apply snow to meadow and crowns while keeping paths and running water readable. [Rain](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seasons/Rain.png) and [snow](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Seasons/SeasonSnow.png) stay outdoors. Preserve the seasonal palette with reduced motion.
 

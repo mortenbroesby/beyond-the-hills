@@ -7,7 +7,8 @@ Shader "Valley/Cave" {
  #pragma fragment frag
  #include "Valley.cginc"
  struct Output { float4 position:SV_POSITION; float3 dye:COLOR; float3 normal:TEXCOORD0; float3 p:TEXCOORD1; float3 glow:TEXCOORD2; };
- float4 _Entrance, _Runa, _Enemy, _Impact, _Pool, _Vault;
+ float _Adaptation;
+ float4 _Runa, _Enemy, _Impact, _Pool, _Vault;
  float _Fire, _Treasure;
  float4 _Braziers[28];
  Output vert(appdata_full v) {
@@ -71,11 +72,7 @@ Shader "Valley/Cave" {
         float3 water=lerp(float3(.04,.44,.53),float3(.25,.97,.86),r*grain+.08*waves);
         c=lerp(c,water,pool*(1-smoothstep(.01,.05,p.y)));
     }
-    float2 entrance=p.xz-float2(.56*p.y,_Entrance.w);
-    float beam=exp(-.30*dot(entrance,entrance))*_Entrance.x;
-    float dust=smoothstep(.91,.99,hash2(floor(p.xz*22)));
-    c+=float3(.39,.48,.54)*beam*(.78+.22*sin(entrance.x*8)+dust*.16*sin(_Entrance.z*2));
-    c*=1-.28*_Entrance.y;
+    c*=1-.28*_Adaptation;
     float2 chest=p.xz-_Vault.xy;
     c+=float3(.68,.4,.06)*_Treasure*exp(-dot(chest,chest)*1.74);
     float2 hero=p.xz-_Runa.xy, foe=p.xz-_Enemy.xy;

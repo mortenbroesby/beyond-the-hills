@@ -4,9 +4,20 @@
 - [x] 1.3 Add power-sensitive night light and weather detail.
 - [x] 1.4 Add surface response and restrained camera effects.
 - [x] 1.5 Verify time, weather, motion, outage, controls and cost. Document limits.
-- [ ] 1.6 Owner reviews captures and device performance before any default change.
+- [ ] 1.6 Owner review of physical device performance remains open. The owner has directed the four-group default below, superseding the proposed six-group default gate. No merge or deployment authorized.
 
-## Evidence
+## 2. Four default groups
+
+- [x] 2.1 Verify missing and explicit preferences, then remove the two groups and update Settings.
+- [x] 2.2 Remove the associated rendering and unused calendar query. Preserve ordinary weather, discovery, aurora and exposure.
+- [x] 2.3 Verify the player, inspect phone and desktop views, measure Mac cost and record limitations.
+
+## Four-group evidence · 28 December 2026
+
+- Release simulation passed. ProofMac passed nordic at 390×844, 844×390 and 1280×720, dock in both phone shapes, daylight, rain, seasons, recovery and light-cost. Inspected both Lighting dialogs, dock and desktop AfterDawn. The four switches fit and controls stay anchored.
+- Electric city 1280×720 per protocol below. Original median 23.17 ms and p90 30.32 ms. All four median 29.03 ms and p90 30.43 ms. Web and physical phone performance remain unverified.
+
+## Historical six-group evidence
 
 - Decisions 23, 26 and 27. The original player passed daylight and failed the new check at the missing Lighting action. The prior-weather assertion failed to compile before exposing the calendar query. `dotnet run --project Tests -c Release` then passed.
 - Unity 6000.3.31f1, `ValleyBuild.ProofMac`, `-valleyScenario nordic` at 390×844, 844×390 and 1280×720. The comparison visits Settings, toggles the individual and combined passes without changing the serialized town, then captures Before/After Dawn, Noon, Sunset and Night. Pass1–6 isolate each group. The approved art direction remains the default.
