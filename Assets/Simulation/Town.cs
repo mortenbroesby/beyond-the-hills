@@ -556,7 +556,7 @@ namespace Hills
             bool shortage = FarmNeedsSeed;
             bool carrying = Contract == ContractState.Carrying, returning = FindInTransit;
 
-            // Keep the entire batch of input underground, even on a defeat tick.
+            // Underground steering must never move Runa at the surface.
             float caveX=0,caveZ=0;
             if(Cave.Active)
             {

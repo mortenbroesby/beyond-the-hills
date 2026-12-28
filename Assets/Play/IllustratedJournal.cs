@@ -7,7 +7,7 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         bool LetterFolder => innPage is InnPage.Journal or InnPage.Inbox or InnPage.Archive;
-        bool BookPage => LetterFolder || innPage is InnPage.Requests or InnPage.Angling or InnPage.StoneBook or InnPage.Market;
+        bool BookPage => LetterFolder || innPage is InnPage.Requests or InnPage.Angling or InnPage.StoneBook or InnPage.Market or InnPage.Gems;
 
         Texture2D journalArt;
         float journalOffset;
@@ -40,8 +40,8 @@ namespace Hills
                 new Rect(.20f*cell,3.20f*cell,.62f*cell,.60f*cell),new Color(1,1,1,.36f));
         }
 
-        static readonly InnPage[] BookTabs={InnPage.Journal,InnPage.Requests,InnPage.Angling,InnPage.StoneBook,InnPage.Market};
-        static readonly string[] BookNames={"Letters","River lamp","Fish log","Last Stone","Market days"};
+        static readonly InnPage[] BookTabs={InnPage.Journal,InnPage.Requests,InnPage.Angling,InnPage.StoneBook,InnPage.Market,InnPage.Gems};
+        static readonly string[] BookNames={"Letters","River lamp","Fish log","Last Stone","Market days","Gemstones"};
 
         void IllustratedJournal()
         {
@@ -54,10 +54,10 @@ namespace Hills
             Outline(frame,Binding,JournalBrass,24,2);
             var paper=new Rect(x+12,y+108,frame.width-24,height-176);
             int selected=LetterFolder ? 0 : System.Array.IndexOf(BookTabs,innPage);
-            float stride=Min(79,paper.height/5);
+            float stride=Min(79,paper.height/BookTabs.Length);
             for(int i=0;i<BookTabs.Length;i++)
             {
-                float cy=paper.center.y+(i-2)*stride;
+                float cy=paper.center.y+(i-(BookTabs.Length-1)*.5f)*stride;
                 var tab=new Rect(paper.xMax-4,cy-stride/2+1,56,stride-2);
                 bool active=i==selected;
                 // Extend each opaque tab under the page so its root never exposes the world.
@@ -69,7 +69,8 @@ namespace Hills
                     float cell=journalArt.width/4f;
                     Sprite(new Rect(tab.x-4,leaf.y-7,tab.width+7,leaf.height+14),journalArt,new Rect(2*cell,3*cell,cell,cell));
                 }
-                BookIcon(7+i,tab.center.x,cy,Min(51,leafHeight-3));
+                if(BookTabs[i]==InnPage.Gems) GemIcon(4,tab.center.x,cy,Min(45,leafHeight),true);
+                else BookIcon(7+i,tab.center.x,cy,Min(51,leafHeight-3));
                 string name=i==4 && town.MarketOpen ? "Cart in town" : BookNames[i];
                 if(ActionAt(tab,name))
                 {
@@ -123,7 +124,70 @@ namespace Hills
                 if(MailButton(paper.x+paper.width*.42f+4,foot,paper.width*.58f-4,"Close journal")) { CloseTrail(); return; }
             }
             if(LetterFolder) JournalLetters(paper);
+            else if(innPage==InnPage.Gems) GemCollection(paper);
             else JournalActivity(paper);
+        }
+
+        // A different cut for each entry. The dark edge keeps a pale quartz
+        // visible against the page. Unfound specimens show only the silhouette.
+        readonly Texture2D[] cuts=new Texture2D[GemMine.Levels];
+        void GemIcon(int index,float cx,float cy,float size,bool found)
+        {
+            const int side=96;
+            if(!cuts[index])
+            {
+                var stone=cuts[index]=new Texture2D(side,side,TextureFormat.RGBA32,true);
+                var pixels=new Color32[side*side];
+                Color hue=ValleyWorld.GemColor(index);
+                int sides=index switch { 0=>6,1=>5,2=>8,3=>6,4=>8,_=>4 };
+                float arc=2*PI/sides;
+                for(int y=0;y<side;y++)
+                for(int x=0;x<side;x++)
+                {
+                    float u=(x-47.5f)/44,v=(y-47.5f)/44;
+                    if(index==0 || index==1) u*=1.35f;
+                    if(index==3 || index==4) v*=1.28f;
+                    float a=Atan2(u,v)+(index==4 ? 0 : arc*.5f);
+                    float sector=Round(a/arc)*arc;
+                    float radius=Sqrt(u*u+v*v)*Cos(a-sector)/Cos(arc*.5f);
+                    if(radius>1) continue;
+                    float light=.48f+.39f*Cos(sector+.56f)+(a>sector ? .11f : -.09f);
+                    Color face=Color.Lerp(hue*.42f,hue,light*1.35f);
+                    if(radius<.52f) face=Color.Lerp(hue,Color.white,.22f+.33f*(v-u));
+                    else if(light>.72f) face=Color.Lerp(face,Color.white,(light-.72f)*2.8f);
+                    if(radius>.94f) face=Color.Lerp(Pen,hue,.25f);
+                    if(Abs(u+.25f)*Abs(v-.32f)<.004f && Abs(u+.25f)+Abs(v-.32f)<.24f) face=Color.white;
+                    face.a=1;
+                    pixels[y*side+x]=face;
+                }
+                stone.SetPixels32(pixels);
+                stone.Apply(true,true);
+            }
+            Sprite(new Rect(cx-size/2,cy-size/2,size,size),cuts[index],new Rect(0,0,side,side),
+                found ? Color.white : new Color(.21f,.15f,.10f,.38f));
+        }
+
+        void GemCollection(Rect paper)
+        {
+            var c=town.Cave;
+            string progress=c.FoundCount==GemMine.Levels ? "Collection complete" : $"{c.FoundCount} of {GemMine.Levels} discovered";
+            Label(paper.x,paper.y+5,paper.width,31,progress,20,true,Pen,titleFont);
+            float w=(paper.width-16)/2,h=(paper.height-86)/3;
+            for(int i=0;i<GemMine.Levels;i++)
+            {
+                float x=paper.x+8+i%2*w,y=paper.y+38+i/2*h;
+                bool found=c.Found(i);
+                Outline(new Rect(x+3,y+2,w-6,h-4),new Color(.97f,.88f,.72f,.66f),new Color(.48f,.28f,.12f,.4f),9,1);
+                GemIcon(i,x+27,y+h/2,42,found);
+                Label(x+48,y+h/2-24,w-53,25,found ? GemMine.GemNames[i] : "Level "+(i+1),16,true,Pen);
+                Label(x+48,y+h/2,w-53,23,found ? "Held "+c.Gems[i] : "Unfound",15,false,Sepia);
+            }
+            if(MailButton(paper.x+8,paper.yMax-48,paper.width-16,"Gem trading",true))
+            {
+                CloseTrail();
+                ShowPost();
+                gemPage=true;
+            }
         }
 
         void JournalLetters(Rect paper)

@@ -4,6 +4,7 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
+if(args.Contains("--gem-mine")) { GemMineChecks.Run(); return; }
 if(args.Contains("--reach")) { RiverReachChecks.Run(); return; }
 if(args.Contains("--provision")) { ProvisionChecks.Run(); return; }
 if(args.Contains("--forest")) { ForestChecks.Run(); return; }
@@ -460,7 +461,7 @@ SettlementPolicyChecks.Run();
     Until(t,()=>quarry.ReadyCount==0);
     Check(quarry.MadeToday==2 && t.Flow(0,Good.Stone).Made==2,"Pickup cannot duplicate the bonus");
 }
-TrollCaveChecks.Run();
+GemMineChecks.Run();
 SiteWorkChecks.Run();
 SalvageChecks.Run();
 DismantleChecks.Run();

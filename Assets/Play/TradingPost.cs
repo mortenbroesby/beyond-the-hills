@@ -6,7 +6,7 @@ namespace Hills
     {
         string postReceipt="";
         int noticeDay;
-        bool surveyPage,orePage,merchantPage;
+        bool surveyPage,orePage,merchantPage,gemPage;
 
         bool TrailButton(float x,float y,float width,string title,bool primary=false,bool enabled=true)
         {
@@ -183,6 +183,7 @@ namespace Hills
         {
             merchantPage=false;
             orePage=ores;
+            gemPage=false;
             Deselect();
             postReceipt="";
             noticeDay=0;
@@ -264,6 +265,38 @@ namespace Hills
             { projectPlan=null; projectPage=0; Open(Panel.StaveHall); }
         }
 
+        void SellGemstones(float x,float y)
+        {
+            for(int i=0;i<GemMine.Levels;i++)
+            {
+                float row=y+102+54*i;
+                bool found=town.Cave.Found(i);
+                GemIcon(i,x+31,row+24,44,found);
+                Label(x+53,row,132,27,found ? GemMine.GemNames[i] : "Level "+(i+1),17,true,Cream);
+                Label(x+53,row+23,132,24,found ? "Held "+town.Cave.Gems[i] : "Undiscovered",15,false,Gold);
+                if(Button(x+190,row,136,"Sell · "+GemMine.Prices[i]+(GemMine.Prices[i]==1 ? " coin" : " coins"),true,town.CanSellGem(i),15,47)
+                    && town.SellGem(i))
+                {
+                    postReceipt=Save() ? GemMine.GemNames[i]+" sold · +"+GemMine.Prices[i]+(GemMine.Prices[i]==1 ? " coin" : " coins") : "Sold · Could not save";
+                    return;
+                }
+            }
+            Label(x+5,y+430,326,31,postReceipt!="" ? postReceipt : town.AtPost ?
+                "Sold stones stay in your journal" : "Bring Runa to the trading post",16,true,Gold);
+            if(Button(x+9,y+470,154,"Gem journal",size:16)) ShowInnPage(InnPage.Gems);
+            if(!town.GuidingHero)
+            {
+                if(Button(x+169,y+470,158,"Guide Runa",true,town.CanGuideRunaToLandmark,16)) GuideRuna();
+                return;
+            }
+            if(Button(x+169,y+470,158,town.AtPost ? "Back" : "Visit post",true,
+                town.AtPost || !paused && town.CanGuideRunaToLandmark,16))
+            {
+                if(town.AtPost) Back();
+                else VisitPost();
+            }
+        }
+
         void TradingPost()
         {
             float height=noticeDay==0 && !surveyPage ? Mathf.Min(H,526) : 482;
@@ -278,6 +311,12 @@ namespace Hills
             bool unlocked=town.TrustedCourier;
             bool offers=overview && merchantPage;
             bool stores=noticeDay==0 && !surveyPage && !offers;
+            if(town.SoloJourney || overview && gemPage)
+            {
+                Label(x+9,y+49,318,44,"Gemstones",19,true,Gold);
+                SellGemstones(x,y);
+                return;
+            }
             if(overview)
             {
                 if(Tab(x+6,y+48,60,"Stores",stores && !orePage)) { ShowPost(); return; }
@@ -289,15 +328,21 @@ namespace Hills
             }
             else
             {
-                if(Tab(x+8,y+48,73,"Stores",stores && !orePage)) { ShowPost(); return; }
-                if(Tab(x+84,y+48,61,"Ores",stores && orePage)) { ShowPost(true); return; }
-                if(Tab(x+148,y+48,99,"Contracts",noticeDay!=0)) { ReadBoard(); return; }
-                if(unlocked && Tab(x+250,y+48,78,town.Survey==SurveyState.Charted ? "Chart" : "Search",surveyPage))
+                if(Tab(x+6,y+48,62,"Stores",stores && !orePage && !gemPage)) { ShowPost(); return; }
+                if(Tab(x+69,y+48,48,"Ores",stores && orePage)) { ShowPost(true); return; }
+                if(Tab(x+118,y+48,55,"Gems",gemPage)) { ShowPost(); gemPage=true; return; }
+                if(Tab(x+174,y+48,85,"Contracts",noticeDay!=0)) { ReadBoard(); return; }
+                if(unlocked && Tab(x+260,y+48,70,town.Survey==SurveyState.Charted ? "Chart" : "Search",surveyPage))
                 { ReadTrail(); return; }
             }
             if(offers) { MerchantCard(x,y); return; }
             if(surveyPage) { SurveyCard(x,y); return; }
             if(noticeDay!=0) { ContractCard(x,y); return; }
+            if(!overview && gemPage)
+            {
+                SellGemstones(x,y);
+                return;
+            }
             int first=orePage ? (int)Good.Copper : 1;
             int end=orePage ? ProductionCatalog.GoodSlots : (int)Good.Copper;
             for(int i=first;i<end;i++)

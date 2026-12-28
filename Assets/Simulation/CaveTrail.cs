@@ -2,68 +2,80 @@ using System;
 
 namespace Hills
 {
-    // One floor shared by the renderer, tap routes, steering and checkpoint checks.
-    public static class CaveTrail
+    // One deterministic floor shared by collision, interaction and the mine renderer.
+    public sealed class CaveTrail
     {
-        public const int Radius=46, Side=Radius*2+1;
-        public const int SpringX=-12, SpringZ=-6, ChestX=12, ChestZ=-38, StartZ=15;
-        public const int WardenX=ChestX-2, WardenZ=ChestZ+5;
-        static readonly bool[] floor=new bool[Side*Side];
-        static readonly int[] offsets={1,-1,Side,-Side};
-        public static int Cell(float x,float z) => ((int)Math.Round(z)+Radius)*Side+(int)Math.Round(x)+Radius;
-        public static int X(int cell) => cell%Side-Radius;
-        public static int Z(int cell) => cell/Side-Radius;
-        public static bool Floor(int x,int z) => Math.Abs(x)<Radius && Math.Abs(z)<Radius && floor[Cell(x,z)];
-        public static bool Open(float x,float z) => Math.Abs(x)<Radius && Math.Abs(z)<Radius &&
-            floor[Cell(x,z)] && (Math.Abs(x-ChestX)>=1 || Math.Abs(z-ChestZ)>=1);
-        static CaveTrail()
+        public const int Radius=24, Side=Radius*2+1;
+        public readonly int Seed,Level;
+        public readonly int UpX=0,UpZ=15,DownX,DownZ=-14;
+        public readonly bool Hidden;
+        public float TrolleyX => (Seed&1)==0 ? 4.24f : -4.24f;
+        public bool HasDown => Level<GemMine.Levels-1;
+        public readonly (int x,int z)[] RoutePoints;
+        public readonly (int x,int z,Good ore,int gem)[] Deposits;
+        readonly bool[] floor=new bool[Side*Side];
+
+        public CaveTrail(int seed,int level)
         {
-            void Carve(float radius,params (int x,int z)[] points)
+            Seed=seed;
+            Level=level;
+            var random=new Random(unchecked(seed*7919+level*131+773));
+            DownX=random.Next(-6,7);
+            Hidden=HasDown && (level%2==1 || level>0 && random.Next(2)==0);
+            RoutePoints=new (int x,int z)[]{
+                (UpX,UpZ),(random.Next(-4,5),7),(random.Next(-5,6),0),(random.Next(-4,5),-7),(DownX,DownZ)
+            };
+            for(int i=1;i<RoutePoints.Length;i++) Carve(RoutePoints[i-1],RoutePoints[i],2.5f);
+            foreach(var p in RoutePoints)
+                Carve(p,p,p.z==UpZ ? 5 : !HasDown && p.z==DownZ ? 5.5f : 3.8f);
+
+            // The first two seams always carry this depth's stone. The metal
+            // deposits are finite and shared by every visit to the valley.
+            Deposits=new (int,int,Good,int)[level==0 || level==3 ? 3 : 2];
+            int side=random.Next(2)==0 ? -1 : 1;
+            for(int i=0;i<2;i++)
             {
-                for(int i=1;i<points.Length;i++)
-                {
-                    var a=points[i-1]; var b=points[i];
-                    int dx=b.x-a.x,dz=b.z-a.z;
-                    for(int z=-Radius+1;z<Radius;z++)
-                    for(int x=-Radius+1;x<Radius;x++)
-                    {
-                        float t=Math.Clamp(((x-a.x)*dx+(z-a.z)*dz)/(float)(dx*dx+dz*dz),0,1);
-                        float u=x-a.x-t*dx,v=z-a.z-t*dz;
-                        if(u*u+v*v<=radius*radius) floor[Cell(x,z)]=true;
-                    }
-                }
+                var joint=RoutePoints[1+2*i];
+                var bay=(x:side*random.Next(10,17),z:joint.z+random.Next(-3,4));
+                Carve(joint,bay,1.8f);
+                Carve(bay,bay,3.2f);
+                Deposits[i]=(bay.x,bay.z,Good.None,level);
+                side=-side;
             }
-            Carve(3.2f,(-1,15),(1,14));
-            Carve(2.1f,(0,14),(-4,9),(0,3));
-            Carve(4.6f,(-1,3),(1,1));
-            Carve(2.2f,(1,1),(6,-1),(10,-8));
-            Carve(2,(-2,2),(-10,1),(-13,-5),(-8,-11),(0,-9),(6,-12),(11,-10));
-            Carve(3.6f,(-12,-6),(-11,-7));
-            Carve(2,(-1,1),(-4,-5),(0,-9));
-            Carve(5,(10,-9),(12,-13));
-            // An unguarded outer gallery joins the old ore route before the throat.
-            Carve(2.1f,(1,15),(21,15),(21,-18),(12,-18));
-            Carve(3.5f,(20,3),(22,1));
-            Carve(1.1f,(14,-18),(14,-33));
-            Carve(5,(10,-32),(12,-36));
+            if(level==0) Deposits[2]=(-4,13,Good.Copper,-1);
+            if(level==3)
+            {
+                var bay=(x:-side*11,z:1);
+                Carve(RoutePoints[2],bay,1.8f);
+                Carve(bay,bay,3.2f);
+                Deposits[2]=(bay.x,bay.z,Good.Gold,-1);
+            }
         }
 
-        // Flood from the destination only on a new tap. The route is disposable on restore.
-        internal static int[] Route(float x,float z)
+        static int Cell(int x,int z) => (z+Radius)*Side+x+Radius;
+        public bool Floor(int x,int z) => Math.Abs(x)<Radius && Math.Abs(z)<Radius && floor[Cell(x,z)];
+        public bool Open(float x,float z)
         {
-            var next=new int[floor.Length];
-            var queue=new int[floor.Length];
-            int start=Cell(x,z),end=1;
-            queue[0]=next[start]=start;
-            for(int i=0;i<end;i++)
-                foreach(int offset in offsets)
-                {
-                    int cell=queue[i]+offset;
-                    if(next[cell]!=0 || !Open(X(cell),Z(cell))) continue;
-                    next[cell]=queue[i];
-                    queue[end++]=cell;
-                }
-            return next;
+            if(!(Math.Abs(x)<Radius && Math.Abs(z)<Radius) || !Floor((int)Math.Round(x),(int)Math.Round(z))) return false;
+            if(Math.Abs(x-TrolleyX)<.62f && Math.Abs(z-UpZ)<.5f) return false;
+            if(Math.Abs(x-UpX)<.7f && Math.Abs(z-(UpZ+1))<.7f) return false;
+            if(HasDown && Math.Abs(x-DownX)<.7f && Math.Abs(z-DownZ)<.7f) return false;
+            foreach(var d in Deposits)
+                if(Math.Abs(x-d.x)<.7f && Math.Abs(z-d.z)<.7f) return false;
+            return true;
+        }
+
+        void Carve((int x,int z) a,(int x,int z) b,float radius)
+        {
+            int dx=b.x-a.x,dz=b.z-a.z;
+            int lengthSquared=dx*dx+dz*dz;
+            for(int z=-Radius+1;z<Radius;z++)
+            for(int x=-Radius+1;x<Radius;x++)
+            {
+                float t=lengthSquared==0 ? 0 : Math.Clamp(((x-a.x)*dx+(z-a.z)*dz)/(float)lengthSquared,0,1);
+                float u=x-a.x-t*dx,v=z-a.z-t*dz;
+                if(u*u+v*v<=radius*radius) floor[Cell(x,z)]=true;
+            }
         }
     }
 }

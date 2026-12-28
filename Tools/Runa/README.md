@@ -27,7 +27,7 @@ Import the lightweight GLB in a modeller. Preserve metres, the T-pose, node name
 
 Nine material tiles use the same padding and order as [the resident shader](../../Assets/World/Resources/Resident.shader) and [the gear renderer](../../Assets/World/TravellingGear.cs). The first holds the embroidered mantle. Equipment can substitute wool or leather. The renderer takes control of the arms for tools, fishing and loads.
 
-Check the [Mac proof player](../../README.md#build-and-check) with the runa-stride, carry-fish, fishing-hands and troll-cave scenarios. Inspect the boots and shoulders in motion and compare tool handles with both hands. The illustrated dialogue portrait remains independent.
+Check the [Mac proof player](../../README.md#build-and-check) with the runa-stride, carry-fish, fishing-hands and gem-mine scenarios. Inspect the boots and shoulders in motion and compare tool handles with both hands. The illustrated dialogue portrait remains independent.
 
 ## Motion source
 

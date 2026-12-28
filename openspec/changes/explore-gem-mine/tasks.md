@@ -1,9 +1,17 @@
 ## 1. Safe mine
-- [ ] 1.1 Replace combat with walkable galleries, ore and gem collection, sales, save validation and simulation tests.
-- [ ] 1.2 Rebuild the mine presentation and remove combat assets and cues.
-- [ ] 1.3 Integrate controls, map, illustrated journal and trading post and update decisions and guidance.
-- [ ] 1.4 Exercise entry, collection, sales, completion, safe return and recovery. Inspect phone and desktop captures, validate coverage and strict specs.
+- [x] 1.1 Replace combat with walkable galleries, ore and gem collection, sales, save validation and simulation tests.
+- [x] 1.2 Rebuild the mine presentation and remove combat assets and cues.
+- [x] 1.3 Integrate controls, map, illustrated journal and trading post and update decisions and guidance.
+- [x] 1.4 Exercise entry, collection, sales, completion, safe return and recovery. Inspect phone and desktop captures, validate coverage and strict specs.
 - [ ] 1.5 Owner reviews the mine before adoption.
-- [ ] 1.6 Verify varied persistent levels, depth rarity, reachable ladders and hidden covers.
-- [ ] 1.7 Check solo Runa can collect before founding and cannot bypass metal requirements.
-- [ ] 1.8 Retire combat-only smith purchases and guidance. Verify remaining commissions, clothing and ore sources.
+- [x] 1.6 Verify varied persistent levels, depth rarity, reachable ladders and hidden covers.
+- [x] 1.7 Check solo Runa can collect before founding and cannot bypass metal requirements.
+- [x] 1.8 Retire combat-only smith purchases and guidance. Verify remaining commissions, clothing and ore sources.
+
+## Trial evidence
+
+- Run `dotnet run --project Tests -c Release` and the focused `-- --gem-mine` check. The Release suite passed on the mine. The focused run exercises 64 seeds × 6 levels, deposit and shaft access, cancellation, rock clearing, both specimens of each variety, sale through zero, purse limits, invalid saves and metal extraction.
+- Build with `ValleyBuild.ProofMac`. Use `-valleyScenario gem-mine` at 390×844, 844×390 and 1280×720. The runs passed. The script walks to the arch, positions Runa beside each seam and shaft, and activates the player controls for extraction, clearing, descent, ascent and sale. It checks paused restoration underground and all six journal entries after selling the last quartz and reloading.
+- Inspected Entrance, Seam2, Pick0, Ladder0, Ladder1, CrystalChamber, Collection, Sales and Remembered across the player runs. The first run exposed a solo shop storage access before founding. The solo route now opens just gemstone sales. Later captures show clear ladder rungs and crystals beside Runa. The actual generated path is tested in simulation. The scripted captures do not establish human navigation or touch comfort.
+- Mac scenarios map-dungeon, copper, solo-trails, nordic and recovery passed. The smith-order proof passed after removing the obsolete spear commission. Rod and VillageOrder show the four remaining orders.
+- Validate with `python3 Tools/check-openspec.py origin/main` and `openspec validate --all --strict`. Keep this change active for owner review. The trial uses six persistent levels with two specimens per level and prices from one to six coins. Review how easily the player recognises a covered shaft, returns to the surface and finds the trading route.

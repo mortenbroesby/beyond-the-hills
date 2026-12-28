@@ -620,7 +620,10 @@ namespace Hills
             BeginTickSample();
             bool busy=panel!=Panel.Map || !WalkingMode || resourceCell.HasValue || pickedNeighbour!=null ||
                 skyMenu || choosingWork || neighbourPage>=0 || site>=0 || follow>=0;
+            bool mining=town.Cave.ExtractionTicks>0;
+            int level=town.Cave.Level,seam=mining ? town.Cave.Outcrop : -1;
             var changes=seconds>0 ? town.Tick(seconds,input.Drive.x,input.Drive.y,busy) : default;
+            if(mining) FinishExtraction(level,seam);
             EndTickSample();
             if(arriving && town.FoundedVillage)
             {

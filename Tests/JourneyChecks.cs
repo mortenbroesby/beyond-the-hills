@@ -321,11 +321,11 @@ static class JourneyChecks
                 int logs=t.Timber;
                 Check(t.EnterCave() && SettlementCheckpoint.Accepts(t,false),"save inside cave");
                 t=Restore(t);
-                Check(t.CaveMove(0,2),"approach troll");
                 t.Tick(24);
-                Check(t.Cave.Defeated && !t.Cave.Active && t.SoloJourney && !t.InvitationSent &&
-                    t.Timber==logs && t.Workers[0].Gear==Gear.Axe && (seed==9 ?
-                        t.Workers[0].X==0 && t.Workers[0].Z==1 : t.AtFire),"return from solo defeat "+seed);
+                Check(t.Cave.Active && t.Cave.NearUp && t.Cave.ExtractionTicks==0,"safe to idle in the mine");
+                t.LeaveCave();
+                Check(t.AtSecret(Secret.Ruins) && !t.Cave.Active && t.SoloJourney && !t.InvitationSent &&
+                    t.Timber==logs && t.Workers[0].Gear==Gear.Axe,"return to arch with gear "+seed);
             }
             Check(SettlementCheckpoint.Accepts(Restore(t),false),"keep "+kind);
         }
@@ -352,7 +352,7 @@ static class JourneyChecks
             Check(!t.AtSmith && t.PitchCamp(0,0),"order by a stop");
             t.Tick(6);
             Check(!t.Commission(Kit.Rod),"no materials");
-            foreach(var kit in new[]{Kit.Axe,Kit.Rod,Kit.Spear,Kit.Pack,Kit.Coat})
+            foreach(var kit in new[]{Kit.Axe,Kit.Rod,Kit.Pack,Kit.Coat})
             {
                 for(int price=1;price<=2;price++)
                 {
