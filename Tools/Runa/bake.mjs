@@ -1,4 +1,4 @@
-import { bakeCast, rows } from './cast.mjs';
+import { bakeCast, columns, rows } from './cast.mjs';
 import fs from 'node:fs';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -34,7 +34,8 @@ const output = '../../Assets/Resources/';
 const tile = 512,
   pad = 8,
   side = tile + pad * 2;
-const atlases = ['Colour', 'Relief'].map(() => new PNG({ width: side * 3, height: side * rows }));
+if (Math.max(columns, rows) * side > 4096) throw Error('Resident atlas exceeds the Unity import limit');
+const atlases = ['Colour', 'Relief'].map(() => new PNG({ width: side * columns, height: side * rows }));
 // The equipment renderer substitutes the mantle tile with wool or leather.
 const fabrics = ['Mantle', 'Face', 'Tunic', 'Boots', 'Mane', 'Hands', 'Neck', 'Brass', 'Skirt'];
 const slots = new Map(fabrics.map((name, i) => [scene.getObjectByName(name).material, i]));
@@ -58,7 +59,7 @@ function copyTile(id, k, src) {
       const u = Math.floor((((x + tile) % tile) * src.width) / tile);
       const v = Math.floor((((y + tile) % tile) * src.height) / tile);
       const from = 4 * (u + src.width * v);
-      const to = 4 * ((id % 3) * side + x + pad + dst.width * (Math.floor(id / 3) * side + y + pad));
+      const to = 4 * ((id % columns) * side + x + pad + dst.width * (Math.floor(id / columns) * side + y + pad));
       dst.data.writeUInt32LE(src.data.readUInt32LE(from), to);
     }
 }
