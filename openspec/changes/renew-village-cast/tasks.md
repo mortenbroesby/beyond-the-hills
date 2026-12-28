@@ -12,7 +12,7 @@
 
 For each pair preserve the two drawings, editable models and maps, check rig and fit, then integrate and review the player views before marking it complete.
 
-- [ ] 2.1 Liv and Nils
+- [x] 2.1 Liv and Nils
 - [ ] 2.2 Signe and Ida
 - [ ] 2.3 Oskar and Freja
 - [ ] 2.4 Astrid and Ingrid
@@ -47,3 +47,8 @@ For 1.3, `node Tools/Runa/check-cast.mjs` checked Runa’s hierarchy, motion tra
 For 1.7–1.8 the Mac field-kit proof passed at 480 × 852 and 1280 × 800. Reviewed three bag silhouettes, straps, buckle placement and bedroll in rear and profile captures while walking, running and bending. The initial braid collapsed in profile. The final drape retains the offsets of the individual strands above the flap.
 
 Inspected twenty samples each of Walk and Run on the largest pack. The base moved 0.0259 units vertically on a walk and 0.0427 on a run. Repeated phase zero matched the loop end and an idle phase change left the attachment still. Mac runa-stride, carry-fish and troll-cave passed at 1280 × 800. The shoulder response comes from the same clipped stride as the traveller, so it requires no saved physics state. Physical handset and Web performance remain unmeasured.
+
+### Liv and Nils
+
+- For 2.1 inspected [both references and rigs](../../../art/village-cast/README.md), front, both profiles, back, fingers, faces and movement. Reworked Liv’s jaw seam and bun, Nils’s cap, hair and temple coverage and both ear rims. glTF validation reported no errors or warnings. The two Node checks passed and repeating the import matched all eight outputs byte for byte. Liv uses 247,478 bytes and Nils 242,470. The shared colour and relief PNGs now total 12.54 MB.
+- Population and crew passed in the Mac player at 480 × 852 and 1280 × 800. Reviewed portraits, walking, rear turns, log support, hammer lift and strike, gathering and tool pickup. Increased Nils’s profile depth after the first bounds check. Verified separate wool colours on Gunnar, Sten, Arne and Bo. Heights were 0.929 for Liv and 0.964 for Nils beside Runa at 0.972. Sampling 512 poses took 11.5–11.7 ms per character excluding drawing. The respective vertex and index buffers used 924,278 and 904,510 bytes. Runa-stride passed at 1280 × 800. Physical device and full crowd costs remain open in 3.3.

@@ -5,7 +5,8 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { PNG } from 'pngjs';
 
-const names = ['Marta', 'Erik'];
+const depths = { Marta: 1.095, Erik: 1.18, Liv: 1, Nils: 1.14 };
+export const names = Object.keys(depths);
 export const rows = 3 + Math.ceil(names.length / 3);
 // Runa stands .972 units high. Match her .953-unit body before the
 // village applies its existing per-character stature factors.
@@ -57,18 +58,20 @@ export async function bakeCast(source, mixer, animations, output, copyTile) {
 
     const vertices = [], indices = [], bind = [];
     // Preserve village depth in profile, especially Erik’s broad build.
-    const depth = name === 'Erik' ? 1.18 : 1.095;
+    const depth = depths[name];
     for (const bone of bones) vector(bind, bone.getWorldPosition(new T.Vector3()), depth);
     scene.traverse(mesh => {
       if (!mesh.isMesh) return;
       const { position, uv, color, skinIndex, skinWeight } = mesh.geometry.attributes;
+      const wool = mesh.name === 'Shirt' || mesh.name === 'Sleeves' ||
+        (name === 'Nils' && ['Cuff', 'Collar'].includes(mesh.name));
       const base = vertices.length;
       for (let i = 0; i < position.count; i++) {
         const point = [];
         vector(point, new T.Vector3().fromBufferAttribute(position, i), depth);
         const c = new T.Color().fromBufferAttribute(color, i).convertLinearToSRGB();
         vertices.push({ point, c, u: uv.getX(i), v: uv.getY(i),
-          primary: skinIndex.getX(i) | (mesh.name === 'Shirt' || mesh.name === 'Sleeves' ? 128 : 0),
+          primary: skinIndex.getX(i) | (wool ? 128 : 0),
           other: skinIndex.getY(i), weight: skinWeight.getY(i) });
       }
       const triangles = mesh.geometry.index.array;
