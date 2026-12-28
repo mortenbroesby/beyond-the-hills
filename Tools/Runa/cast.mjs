@@ -5,7 +5,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { PNG } from 'pngjs';
 
-const depths = { Marta: 1.095, Erik: 1.18, Liv: 1, Nils: 1.14, Signe: 1.04, Ida: 1.17, Oskar: 1.21, Freja: 1.055, Astrid: 1, Ingrid: 1.095 };
+const depths = { Marta: 1.095, Erik: 1.18, Liv: 1, Nils: 1.14, Signe: 1.04, Ida: 1.17, Oskar: 1.21, Freja: 1.055, Astrid: 1, Ingrid: 1.095, Leif: 1.245, Merchant: 1.095 };
 export const names = Object.keys(depths);
 export const columns = 4;
 export const rows = Math.ceil((9 + names.length) / columns);
@@ -65,7 +65,7 @@ export async function bakeCast(source, mixer, animations, output, copyTile) {
       if (!mesh.isMesh) return;
       const { position, uv, color, skinIndex, skinWeight } = mesh.geometry.attributes;
       const wool = ['Shirt', 'Sleeves', 'Panels'].includes(mesh.name) ||
-        (['Nils', 'Ida', 'Oskar', 'Freja', 'Ingrid'].includes(name) && ['Cuff', 'Collar'].includes(mesh.name));
+        (['Nils', 'Ida', 'Oskar', 'Freja', 'Ingrid', 'Leif'].includes(name) && ['Cuff', 'Collar'].includes(mesh.name));
       const base = vertices.length;
       for (let i = 0; i < position.count; i++) {
         const point = [];
