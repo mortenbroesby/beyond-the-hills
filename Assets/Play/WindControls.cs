@@ -49,7 +49,7 @@ namespace Hills
             int tabs=town.District ? 4 : 3;
             float tab=(width+6)/tabs-6;
             int font=town.District ? 14 : 16;
-            if(Button(x,y,tab,"Build",size:font)) { Back(); return; }
+            if(Button(x,y,tab,ledgerReport==Panel.Power ? "Ledger" : "Build",size:font)) { Back(); return; }
             if(Button(x+tab+6,y,tab,"Machines",page==1,size:font)) page=1;
             if(Button(x+tab*2+12,y,tab,"Networks",page==2,size:font)) page=2;
             if(town.District && Button(x+tab*3+18,y,tab,"District",page==3,size:font)) page=3;

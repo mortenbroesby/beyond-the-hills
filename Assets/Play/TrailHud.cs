@@ -148,7 +148,7 @@ namespace Hills
                 {
                     CloseTrail();
                     if(town.SoloJourney) ShowInnPage(InnPage.Care);
-                    else Open(Panel.Overview);
+                    else Open(Panel.Ledger);
                     return;
                 }
                 if(town.SoloJourney)
