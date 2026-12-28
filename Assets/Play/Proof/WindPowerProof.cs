@@ -17,7 +17,7 @@ namespace Hills
         void OpenPower()
         {
             ExecuteMap(MapCommand.Build,0);
-            PressPower("Power grid");
+            PressPower("Power");
         }
 
         ProofAction CheckWindPower(int step)
@@ -36,13 +36,13 @@ namespace Hills
                     Shot("PowerGrid");
                     break;
                 case 7:
-                    PressPower("Power poles");
+                    ChoosePlan(1);
                     FrameWorkshop((mill.X+farPost.X)*.5f,(mill.Z+farPost.Z)*.5f,narrow ? 6.1f : 5.2f);
                     Pick(world.PoleScreen(nearPost.X,nearPost.Z,0));
                     PressPower("Place pole");
                     PressPower("Done");
                     OpenPower();
-                    PressPower("Wind turbine");
+                    ChoosePlan(0);
                     Pick(world.PoleScreen(farPost.X,farPost.Z,0));
                     RefreshScreen();
                     if(town.Wire!=3 || town.Turbines.Count!=0 || world.VisibleTurbines!=1) throw new Exception("Wind preview");
@@ -83,7 +83,7 @@ namespace Hills
                     break;
                 case 14:
                     OpenPower();
-                    PressPower("Wind turbine");
+                    ChoosePlan(0);
                     FrameWorkshop(farPost.X,farPost.Z,4);
                     Pick(world.PoleScreen(farPost.X,farPost.Z,1.5f));
                     PressPower("Remove turbine");

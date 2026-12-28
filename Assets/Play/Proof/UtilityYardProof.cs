@@ -29,8 +29,7 @@ namespace Hills
         void PlacePad(Machine k)
         {
             OpenPower();
-            if(k==Machine.Workshop) PressPower("Machines");
-            PressPower(MachineName(k));
+            ChoosePlan(2+Array.IndexOf(GridMachines,k));
             var pole=town.Poles[0];
             for(int r=1;r<=6;r++)
             for(int x=pole.X-r;x<=pole.X+r;x++)
@@ -68,6 +67,7 @@ namespace Hills
             void Menu()
             {
                 OpenPower();
+                PressPower("Manage grid");
                 PressPower("District");
             }
             void Look(Site s,string name)
@@ -209,12 +209,13 @@ namespace Hills
                 case 2:
                     var windPreview=world.ConnectionPicture(true);
                     var post=world.ConnectionPicture(false);
-                    PressPower("Machines");
-                    PressPower("Connect");
+                    PressPower("Manage grid");
+                    PressPower("Build");
                     if(!windPreview.IsCreated() || !post.IsCreated() || windPreview==post ||
                         windPreview!=world.ConnectionPicture(true) || post!=world.ConnectionPicture(false) ||
                         town.Turbines.Count!=1 || town.Poles.Count!=1)
                         throw new Exception("Connection portraits must be distinct, cached and leave the grid alone");
+                    PressPower("Manage grid");
                     PressPower("Machines");
                     Shot("Drives");
                     break;

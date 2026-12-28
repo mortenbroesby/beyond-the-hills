@@ -49,21 +49,18 @@ namespace Hills
             int tabs=town.District ? 4 : 3;
             float tab=(width+6)/tabs-6;
             int font=town.District ? 14 : 16;
-            if(Button(x,y,tab,"Connect",page==0,size:font)) page=0;
+            if(Button(x,y,tab,"Build",size:font)) { Back(); return; }
             if(Button(x+tab+6,y,tab,"Machines",page==1,size:font)) page=1;
             if(Button(x+tab*2+12,y,tab,"Networks",page==2,size:font)) page=2;
             if(town.District && Button(x+tab*3+18,y,tab,"District",page==3,size:font)) page=3;
             if(town.District && page==3) { DistrictMenu(x,y+52,width); return; }
             if(page==2) { NetworkReport(x,y+52,width); return; }
             Label(x,y+48,width,28,PartsStock,16,true,Gold);
-            const int wind=-1,pole=-2;
-            bool Option(int row,string name,string purpose,string cost,int icon,Machine? machine=null)
+            bool Option(int row,string name,string purpose,string cost,int icon)
             {
                 var hit=new Rect(x,y+80+row*86,width,81);
                 Box(hit,hit.Contains(pointer) ? Moss : Pine,11);
-                if(machine.HasValue) Picture(new Rect(x+3,hit.y+10,60,60),world.MachinePicture(machine.Value));
-                else if(icon==wind || icon==pole) Picture(new Rect(x+3,hit.y+10,60,60),world.ConnectionPicture(icon==wind));
-                else Emblem(x+9,hit.y+18,44,icon);
+                Emblem(x+9,hit.y+18,44,icon);
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
                 Label(x+65,hit.y+3,width-69,26,name,18,true,Gold);
@@ -72,40 +69,25 @@ namespace Hills
                 alignment=old;
                 return ActionAt(hit,name);
             }
-            bool Equipment(int row,Machine kind)
-            {
-                if(!Option(row,MachineName(kind),MachinePurpose(kind),town.MachineCost(kind),0,kind)) return false;
-                StartMachine(kind);
-                return true;
-            }
-            if(page==0)
-            {
-                if(Option(0,"Wind turbine",WindReport+" · "+town.WindPower+" power now","3 planks · 1 gear · 2 wire",wind))
-                {
-                    Map();
-                    Deselect();
-                    tool=Tool.Wind;
-                    toast="";
-                    return;
-                }
-                if(Option(1,"Power poles",$"Span {Town.PoleRange} tiles · Reach {Town.LeadRange} tiles","1 plank · 1 wire",pole)) { PoleMode(); return; }
-                if(Equipment(2,Machine.Generator)) return;
-                Equipment(3,Machine.Battery);
-                return;
-            }
             if(Option(0,"Hall workbench","Make wire and gears by hand","No electricity required",0))
             {
                 SelectSite(0,true);
                 ExecuteMap(MapCommand.Bench,0);
                 return;
             }
-            if(Equipment(1,Machine.Workshop)) return;
+            if(Option(1,"Engineering workshop","View building plan",town.MachineCost(Machine.Workshop),VillageTile(MapCommand.Build)))
+            {
+                Open(Panel.Construct);
+                BrowsePlans(PowerGroup);
+                ExpandPlan(BuildCount-1);
+                return;
+            }
             Label(x,y+342,width,62,"Automatic feed · 10 power\nHaulers bring logs and collect planks",16,true,Gold);
             int mill=town.Sites.FindIndex(s=>s.Kind==Kind.Sawmill && s.Complete);
             if(Option(2,mill<0 ? "Find sawmill plans" : "Inspect sawmill","Motor first, then automatic feed","Motor · 1 gear + 1 wire",14))
             {
                 if(mill>=0) SelectSite(mill,true);
-                else { Open(Panel.Construct); buildGroup=System.Array.FindIndex(BuildFamilies,f=>System.Array.IndexOf(f.items,(Kind?)Kind.Sawmill)>=0); }
+                else { Open(Panel.Construct); BrowsePlans(System.Array.FindIndex(BuildFamilies,f=>System.Array.IndexOf(f.items,(Kind?)Kind.Sawmill)>=0)); }
             }
         }
 

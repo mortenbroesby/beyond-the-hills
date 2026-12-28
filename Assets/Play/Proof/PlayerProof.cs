@@ -62,6 +62,79 @@ namespace Hills
             town.Knowledge[(int)branch]=true;
         }
 
+        void TapPlan(int index,bool confirm=false)
+        {
+            RefreshScreen();
+            var area=listArea;
+            var row=BuildCard(index,area.width);
+            var point=area.position+(confirm ? PlanButton(row).center : row.center);
+            if(panel!=Panel.Construct || !area.Contains(point) || (confirm && expandedPlan!=index))
+                throw new Exception($"Plan {index} outside book or not expanded");
+            foreach(var type in new[]{GestureType.MouseDown,GestureType.MouseUp})
+                BuildInput(area,new ListGesture {type=type,mousePosition=point});
+            RefreshScreen();
+            if(!confirm && (panel!=Panel.Construct || expandedPlan!=index))
+                throw new Exception("Plan did not expand in place");
+        }
+
+        void ChoosePlan(int index)
+        {
+            buildOffset=PlanOffset(index);
+            TapPlan(index);
+            TapPlan(index,true);
+        }
+
+        ProofAction CheckBuilderBook(int step)
+        {
+            if(step<=5) return CheckToolbar(step);
+            switch(step)
+            {
+                case 6:
+                    TapPlan(1);
+                    Shot("Cottage");
+                    break;
+                case 7:
+                    PressPower("Power");
+                    if(!PowerBook || expandedPlan!=-1 || buildOffset!=0) throw new Exception("Power tab");
+                    Shot("Power");
+                    break;
+                case 8:
+                    if(BuildCard(2,listArea.width).center.y>=listArea.height)
+                        BuildInput(listArea,new ListGesture {type=GestureType.ScrollWheel,mousePosition=listArea.center,delta=Vector2.up*5});
+                    TapPlan(2);
+                    Shot("Battery");
+                    break;
+                case 9:
+                    PressPower("Manage grid");
+                    if(panel!=Panel.Power || page!=2) throw new Exception("Manage grid");
+                    Back();
+                    if(!PowerBook || expandedPlan!=2) throw new Exception("Return from grid");
+                    Back();
+                    PressPower("Research");
+                    Back();
+                    if(panel!=Panel.Construct || !PowerBook || expandedPlan!=-1) throw new Exception("Return from research");
+                    RefreshScreen();
+                    BuildInput(listArea,new ListGesture {type=GestureType.ScrollWheel,mousePosition=listArea.center,delta=Vector2.up*100});
+                    TapPlan(BuildCount-1);
+                    if(BuildCard(expandedPlan,listArea.width).yMax>listArea.height) throw new Exception("Workshop action clipped");
+                    Shot("Engineering");
+                    break;
+                case 10: case 11: case 12: case 13: case 14:
+                    string category=BuildFamilies[step-9].name;
+                    PressPower(category);
+                    if(buildGroup!=step-9 || expandedPlan!=-1 || buildOffset!=0) throw new Exception(category);
+                    Shot(category);
+                    break;
+                case 15:
+                    PressPower("Homes");
+                    TapPlan(1);
+                    TapPlan(1,true);
+                    if(tool!=Tool.Place || blueprint!=Kind.FamilyCottage) throw new Exception("Cottage preview");
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         void BrowseBuildMenu()
         {
             if(world.BuildChoice(Kind.Fishery)==world.BuildPortrait(Kind.Fishery) ||
@@ -85,13 +158,13 @@ namespace Hills
                     if(Array.IndexOf(family.items,project)>=0) hits++;
                 if(hits!=1) throw new Exception("Build category for "+project);
             }
-            var area=new Rect(0,0,narrow?320:602,BuildHeight);
+            var area=new Rect(0,0,listArea.width,BuildHeight);
             var first=BuildCard(0,area.width);
             for(int i=1;i<Projects.Length;i++)
                 if(BuildCard(i,area.width).size!=first.size) throw new Exception("Unequal Build cards");
             void Send(GestureType type,Vector2 point,float wheel=0) =>
                 BuildInput(area,new ListGesture {type=type,mousePosition=point,delta=new Vector2(0,wheel)});
-            var start=first.center+Vector2.up*220;
+            var start=first.center+Vector2.up*180;
             Send(GestureType.MouseDown,start);
             Send(GestureType.MouseDrag,start-Vector2.up*130);
             Send(GestureType.MouseUp,start-Vector2.up*130);
@@ -105,18 +178,20 @@ namespace Hills
             Send(GestureType.MouseDrag,start-Vector2.up*40);
             Send(GestureType.MouseUp,start);
             if(panel!=Panel.Construct || buildOffset!=0) throw new Exception("Drag back selected a project");
-            Send(GestureType.ScrollWheel,first.center,100);
-            var last=BuildCard(Projects.Length-1,area.width);
-            if(BuildCard(BuildCount-1,area.width).yMax!=area.yMax || last.yMin<0) throw new Exception("Warehouse outside Build menu");
-            Send(GestureType.MouseDown,last.center);
-            Send(GestureType.MouseUp,last.center);
+            Send(GestureType.ScrollWheel,first.center,200);
+            if(BuildCard(BuildCount-1,area.width).yMax!=area.yMax || expandedPlan!=-1)
+                throw new Exception("Last plan outside book or drag expanded a plan");
+            int warehouse=Array.IndexOf(Projects,(Kind?)Kind.Warehouse);
+            ChoosePlan(warehouse);
             if(panel!=Panel.Knowledge || inspected!=Study.Sawing || tool==Tool.Place)
                 throw new Exception("Locked warehouse must explain its prerequisite");
             Back();
-            if(panel!=Panel.Construct || buildGroup!=AllProjects || buildOffset!=BuildLimit)
+            if(panel!=Panel.Construct || buildGroup!=AllProjects || expandedPlan!=warehouse || buildOffset!=PlanOffset(warehouse))
                 throw new Exception("Return from locked Warehouse");
             Back();
-            if(buildGroup!=BuildHome || buildOffset!=0) throw new Exception("Reopen Build");
+            if(expandedPlan!=-1) throw new Exception("Collapse warehouse");
+            PressPower("Homes");
+            if(buildGroup!=0 || buildOffset!=0) throw new Exception("Reopen Build");
         }
 
         void VerifyMix()
@@ -2385,6 +2460,7 @@ namespace Hills
                 "work-menu" => (0,8),
                 "lanternday" => (0,24),
                 "drawers" => (0,27),
+                "builder-book" => (0,16),
                 "planning" => (0,22),
                 "knowledge" => (0,14),
                 "research-rewards" => (0,7),
@@ -2591,6 +2667,7 @@ namespace Hills
                     "work-menu" => CheckWorkMenu(frame),
                     "lanternday" => CheckLanternDay(frame),
                     "drawers" => CheckDrawers(frame),
+                    "builder-book" => CheckBuilderBook(frame),
                     "planning" => CheckPlanning(frame),
                     "knowledge" => CheckKnowledge(frame),
                     "research-rewards" => CheckResearchRewards(frame),

@@ -22,7 +22,7 @@ namespace Hills
                 case 505:
                     Open(Panel.Construct);
                     buildGroup=AllProjects;
-                    buildOffset=Mathf.Min(BuildLimit,Array.IndexOf(Projects,(Kind?)Kind.Kiln)/BuildColumns*(CardHeight+CardGap));
+                    buildOffset=PlanOffset(Array.IndexOf(Projects,(Kind?)Kind.Kiln));
                     Shot("MetalBuild");
                     return ProofAction.Hold;
                 case 506:
