@@ -47,6 +47,10 @@ namespace Hills
             // A slot follows the person through work and housing. Their name
             // determines the same template in the square, at home and at work.
             var (template,variant)=Appearance(face,name);
+#if VALLEY_PROOF
+            // Change only the fitted body. Keep Marta's job, phase, speed and identity.
+            if(SecondFit && walker && face==0) template=2;
+#endif
             var design=Cast[template];
             stature=design.height*HeightFactor[variant];
             waist=design.waist;
@@ -59,6 +63,9 @@ namespace Hills
             }
             fitted=new Fitted();
             var weights=ReadSkin(design.asset,variant,fitted,out var points,out var colours,out var indices);
+#if VALLEY_PROOF
+            if(FitReach) fitted.FitPalms(points,weights,stature);
+#endif
             Skin=new Mesh {name=name};
             if(!walker) Skin.MarkDynamic();
             Skin.SetVertices(points);
@@ -118,7 +125,8 @@ namespace Hills
                 fitted.Supporting=CorrectHands && plank;
                 fitted.Bracing=rehearse;
                 fitted.Board=LoadRotation;
-                if(plank && Rehearse) handle.z-=.026f;
+                if(plank && Rehearse) handle.z-=FitReach ? .042f : .026f;
+                if(plank && Rehearse && FitReach) handle.y+=.015f;
                 fitted.Watch=building ? new Vector3(.138f,.438f,.442f) : handle;
                 fitted.Attention=!LookAtTask ? 0 : building ? lift : plank ? .52f : 0;
             }
@@ -151,6 +159,11 @@ namespace Hills
                 if(flint && side==0)
                     hand=Vector3.Lerp(hand,new Vector3(-.2f,.52f-.09f*strike,.19f-.12f*strike),lift);
                 if(building && side==0) hand=Vector3.Lerp(hand,new Vector3(-.14f,.458f,.365f),brace);
+#if VALLEY_PROOF
+                // Approach with bent elbows before the trestle is in reach.
+                if(rehearse && FitReach)
+                    hand=shoulder+new Vector3(s*.044f,-.155f,.119f);
+#endif
                 if(spear && side==1)
                 {
                     // Keep the butt outside the hip. Extend from a bent elbow and
@@ -171,6 +184,9 @@ namespace Hills
                     {
                         // Sweep out in an arc and land the face on the peg at 90 degrees.
                         raised=shoulder+new Vector3(.118f,.216f,.093f);
+#if VALLEY_PROOF
+                        if(rehearse && FitReach) raised=shoulder+new Vector3(.059f,.156f,.116f);
+#endif
                         impact=new Vector3(.138f,.438f,.442f)+new Vector3(0,.063f,-.172f)/stature;
                     }
                     if(flint)
@@ -187,7 +203,7 @@ namespace Hills
                 }
 #if VALLEY_PROOF
                 if(rehearse && side==0)
-                    hand=Vector3.Lerp(hand,new Vector3(-.12f,.437f,.357f),lift);
+                    hand=Vector3.Lerp(hand,new Vector3(-.12f,.437f,FitReach ? .336f : .357f),lift);
 #endif
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
                 if(cradle || building || flint || (spear && side==1) || hold is Hold.Cart or Hold.Feed)

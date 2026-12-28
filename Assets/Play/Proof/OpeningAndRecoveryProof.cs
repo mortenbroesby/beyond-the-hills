@@ -2755,6 +2755,7 @@ namespace Hills
         bool sawLoad,sawStrike,checkedSaw;
         Worker returningBuilder;
         int plankFrames,recallFrame,stockOnRecall;
+        bool fixedView,studyClose;
         ProofAction CheckWorkerRecall(int step)
         {
             if(step>=719) throw new Exception("Worker recall timed out");
@@ -2793,10 +2794,16 @@ namespace Hills
         {
             if(step==1)
             {
+                fixedView=int.TryParse(Environment.GetEnvironmentVariable("VALLEY_WORK_BEARING"),out int bearing);
+                if(fixedView && (uint)bearing>3) throw new Exception("Expected a bearing from 0 to 3");
+                studyClose=Environment.GetEnvironmentVariable("VALLEY_WORK_CLOSE")=="1";
+                ResidentRig.FitReach=Environment.GetEnvironmentVariable("VALLEY_WORK_REACH")=="1";
+                ResidentRig.SecondFit=Environment.GetEnvironmentVariable("VALLEY_WORK_ERIK")=="1";
                 ResidentRig.Rehearse=Environment.GetEnvironmentVariable("VALLEY_WORK_BODY")=="1";
                 ResidentRig.CorrectHands=Environment.GetEnvironmentVariable("VALLEY_WORK_HANDS")=="1";
                 ResidentRig.LookAtTask=Environment.GetEnvironmentVariable("VALLEY_WORK_GAZE")=="1";
                 StartValley(null,Town.NewVillage(9,Difficulty.Normal,appointMayor:true));
+                if(fixedView) world.Turn(bearing-world.Bearing,true);
                 if(!town.Place(Kind.Woodcutter,-5,0)) throw new Exception("Work site");
             }
             AdvanceFrame(1f/24);
@@ -2815,11 +2822,15 @@ namespace Hills
                             world.CheckPlankContact(w,step);
                         }
                     }
-                    if(w.BuildTicks>0 && w.HasHammer) sawStrike=true;
+                    if(w.BuildTicks>0 && w.HasHammer)
+                    {
+                        sawStrike=true;
+                        if(measure) world.TraceWorkPose(w,step);
+                    }
                     x=w.FootX; z=w.FootZ;
                     if(w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && step%30==0)
                     {
-                        if(Screen.width!=640) world.Turn(1);
+                        if(!fixedView && Screen.width!=640) world.Turn(1);
                         world.VerifyStrike(w);
                         if(site.Stage==2) checkedSaw=true;
                         verifiedSwings++;
@@ -2834,8 +2845,9 @@ namespace Hills
             }
             world.Focus(x,z);
             bool movie=Environment.GetEnvironmentVariable("VALLEY_WORK_FRAMES")=="1";
-            world.Size=movie ? 1.38f : Screen.height>Screen.width ? 3.9f : 2.5f;
-            if(movie || step%15==0) Shot($"Work{step:000}");
+            world.Size=(movie || studyClose) ? 1.38f : Screen.height>Screen.width ? 3.9f : 2.5f;
+            if(movie || step%15==0 || fixedView && step is 14 or 79 or 80 or 98 or 106 or 194 or 197 or 203)
+                Shot($"Work{step:000}");
             return ProofAction.Hold;
         }
 

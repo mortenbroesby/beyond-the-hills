@@ -111,7 +111,7 @@ namespace Hills
                     {
                         // Rotate around the palm, aligning both hands to the tilted board.
                         hand=Board*Quaternion.Euler(9,0,0)*hand;
-                        grip+=Board*Vector3.down*.011f;
+                        grip+=Board*Vector3.down*(FitReach ? supportDepth[side] : .011f);
                     }
                     if(Bracing && side==0)
                         hand=Quaternion.FromToRotation(outward,Vector3.forward);
@@ -119,6 +119,12 @@ namespace Hills
                     var at=grip-hand*palm;
                     var delta=Matrix4x4.TRS(at,hand,Vector3.one)*World[wrist].inverse;
                     for(int i=wrist;i<=arm+12;i++) World[i]=delta*World[i];
+#if VALLEY_PROOF
+                    // Use the calibrated cup, independent of walking finger curls.
+                    if(Supporting && FitReach)
+                        for(int i=wrist+1;i<=arm+12;i++)
+                            World[i]=World[wrist]*Matrix4x4.Translate(bind[i]-bind[wrist]);
+#endif
                     if(tool)
                     {
                         for(int i=wrist+1;i<=wrist+8;i++)
@@ -129,14 +135,41 @@ namespace Hills
                                 Quaternion.Euler(0,0,curl),Vector3.one);
                         }
                     }
+#if VALLEY_PROOF
+                    if(FitReach && (Bracing || Supporting))
+                    {
+                        // Allow the shoulder girdle to follow the wrist by at most
+                        // one tenth of the arm length. Never lengthen the bones.
+                        var request=at-shoulder;
+                        float lengthLimit=Vector3.Distance(bind[arm],bind[arm+1])+Vector3.Distance(bind[arm+1],bind[wrist]);
+                        shoulder+=request.normalized*Clamp(request.magnitude-.975f*lengthLimit,0,.1f*lengthLimit);
+                    }
+                    bool solved=false;
+                    SolveArms(side,shoulder,at,hand,ref solved);
+                    if(solved) continue;
+#endif
                     var span=at-shoulder;
                     float top=Vector3.Distance(bind[arm],bind[arm+1]);
                     float bottom=Vector3.Distance(bind[arm+1],bind[wrist]);
+#if VALLEY_PROOF
+                    bool fixedLength=FitReach && (Bracing || Supporting);
+                    if(fixedLength)
+                    {
+                        var clamped=shoulder+span.normalized*Clamp(span.magnitude,Abs(top-bottom)+.0001f,top+bottom);
+                        var adjust=Matrix4x4.Translate(clamped-at);
+                        for(int i=wrist;i<=arm+12;i++) World[i]=adjust*World[i];
+                        at=clamped;
+                        span=at-shoulder;
+                    }
+#endif
                     float reach=Max(.001f,span.magnitude);
                     float along=reach>top+bottom ? top/(top+bottom)*reach :
                         (reach*reach+top*top-bottom*bottom)/(2*reach);
                     var pole=Vector3.ProjectOnPlane(new Vector3(sign*.66f,-1,-.72f),span).normalized;
                     elbow=shoulder+span.normalized*along+pole*Sqrt(Max(.0005f,top*top-along*along));
+#if VALLEY_PROOF
+                    if(fixedLength) elbow=shoulder+span.normalized*along+pole*Sqrt(Max(0,top*top-along*along));
+#endif
                     var upper=Quaternion.FromToRotation(Vector3.down,elbow-shoulder)*down;
                     World[arm]=Matrix4x4.TRS(shoulder,upper,new Vector3(
                         Vector3.Distance(elbow,shoulder)/top,1,1));
