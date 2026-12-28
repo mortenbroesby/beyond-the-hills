@@ -59,3 +59,5 @@ Supersede the connected gallery fallback. Preserve the original MineStone geomet
 ## Fittings
 
 Preserve C’s wall shapes and support locations. Use shaped glass, separate metal caps, protective ribs and hanging loops. Keep amber light off the opaque ironwork. Add chamfers, bearing blocks, iron bands, bolts and bracing to the overhead sets. Separate lamp meshes from the rail mesh if needed for 16-bit indices. Narrow ladder stile centres from ±0.355 to ±0.265 units, adjusting rungs, pegs and straps together. Keep the existing shaft, approach, collision and rung spacing. Inspect the results beside Runa.
+
+Delete the lever base, handle and knob from Haulage. Its track geometry, cart, end stop and collisions remain unchanged.

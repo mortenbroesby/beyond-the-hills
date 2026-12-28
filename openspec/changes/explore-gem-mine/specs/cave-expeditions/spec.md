@@ -121,3 +121,8 @@ Runa SHALL have a direct return home at every depth without upward ladders.
 - **WHEN** Runa stands under a timber set or beside the shaft
 - **THEN** shaped lamp glass, cap, guards and hanger read separately from the supported beam, bracing and bolted ironwork
 - **AND** the narrower ladder sits inside the original opening with its rungs still joined to both rails and the same descent action
+
+#### Scenario: View the turnout
+
+- **WHEN** Runa approaches the curved siding
+- **THEN** the cart and buffer remain visible without a lever or handle beside the track

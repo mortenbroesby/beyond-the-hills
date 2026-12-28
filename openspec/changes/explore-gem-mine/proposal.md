@@ -39,3 +39,5 @@ Clear the collision footprint of each extracted seam, matching its hidden model.
 The owner identified prototype C (b6648640) as the intended mine. Restore that prototype with only stone surface and ladder refinements. Keep the approved safe exploration, journal and Return home.
 
 Refine the lamps and overhead timber supports at higher geometric detail. Narrow the ladder itself while keeping the opening and play controls.
+
+Remove the decorative cart lever at the owner’s request.
