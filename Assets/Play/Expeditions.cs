@@ -75,6 +75,7 @@ namespace Hills
             if(!chart.IsCreated() || chartBearing!=world.Bearing)
             {
                 if(!chartPaint) chartPaint=new Material(Resources.Load<Shader>("AdventureChart"));
+                chartPaint.SetFloat("_MinGrade",Town.MinGrade);
                 chartPaint.SetVector("_Across",(Vector3)(chartRight/ChartScale));
                 chartPaint.SetVector("_Down",(Vector3)(chartDown/(chartDown.sqrMagnitude*ChartScale)));
                 chartPaint.SetVector("_North",(Vector3)ChartOffset(0,-1).normalized);
@@ -110,7 +111,7 @@ namespace Hills
                     // Bridges join both banks east to west. Other links use the four road bits.
                     int links=!known ? 0 : water && town.Inside(x,z) ? 3 : town.RoadEdges(x,z);
                     pixels[row*stride+col]=new Color32((byte)(sight*255/24),water ? (byte)255 : (byte)0,
-                        known ? (byte)town.Rise(x,z) : (byte)0,(byte)links);
+                        (byte)((known ? town.Rise(x,z) : 0)-Town.MinGrade),(byte)links);
                 }
             chartGrid.Apply(false);
         }

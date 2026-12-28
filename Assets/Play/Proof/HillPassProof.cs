@@ -50,7 +50,9 @@ namespace Hills
                     ExecuteMap(MapCommand.Build,0); GuestAction("Land"); GuestAction("1 × 1");
                     Point(); GuestAction("Apply"); Aim(-2,7,4); Shot("Raised"); break;
                 case 7:
-                    if(town.Rise(-2,7)!=1 || !Save()) throw new Exception("Earthwork");
+                    if(town.Rise(-2,7)!=1 || Mathf.Abs(world.Ground(-2,7).y-.5f)>.001f ||
+                        Mathf.Abs(world.Ground(-1.82f,7.18f).y-.5f)>.001f || !Save())
+                        throw new Exception("Half-level landing");
                     StartValley(saved);
                     if(town.Rise(-2,7)!=1) throw new Exception("Lost elevation");
                     PlaceMode(Kind.Cottage); Aim(-2,7,5); Point(); Shot("Slope"); break;
@@ -73,15 +75,50 @@ namespace Hills
                     Point(); GuestAction("Apply"); GuestAction("Fill"); Point(); Shot("Gap"); break;
                 case 16:
                     GuestAction("Apply"); GuestAction("Done");
-                    if(town.Rise(-2,7)!=3 || !Save()) throw new Exception("Fill");
-                    if(world.Ground(-3.38f,6).y<1.19f || world.Ground(-2,8).y<.39f ||
+                    if(town.Rise(-2,7)!=2 || !Save()) throw new Exception("Fill");
+                    if(Mathf.Abs(world.Ground(-3.38f,6).y-1)>.01f || world.Ground(-2,8).y<.49f ||
                         Mathf.Abs(world.Ground(-2.32f,8).y-world.Ground(-1.68f,8).y)>.01f ||
-                        world.Ground(-2.32f,8).y>.41f)
+                        world.Ground(-2.32f,8).y>.51f)
                         throw new Exception("Ledge shoulder or approach");
                     Aim(-2,7,4); Shot("Filled"); break;
                 case 17: case 18: case 19:
                     world.Turn(1,true);
                     Aim(-2,7,4); Shot("Shelf"+step); break;
+                case 20:
+                    StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,false));
+                    if(!town.Shape(Town.Brush(-2,7,0),Grade.Lower,0))
+                        throw new Exception("Cut below the meadow");
+                    UpdateChartGrid();
+                    int col=ChartReach+1-2-chartOriginX,row=ChartRadius+1+7;
+                    Color32 cut=chartGrid.GetPixel(col,row), meadow=chartGrid.GetPixel(col+1,row);
+                    if(cut.b+1!=meadow.b || cut.b+Town.MinGrade!=-1)
+                        throw new Exception("Map cut must be lower than meadow");
+                    Aim(-2,7,3); Shot("Cut"); break;
+                case 21:
+                    if(!town.Shape(Town.Brush(-2,7,0),Grade.Fill,0) ||
+                        !town.Shape(Town.Brush(-2,7,1),Grade.Raise,0) ||
+                        !town.Shape(Town.Brush(-2,7,0),Grade.Raise,1))
+                        throw new Exception("Build two walkable levels");
+                    Aim(-2,7,4);
+                    var top=world.Ground(-2,7);
+                    var hit=world.GroundAt(world.View.WorldToScreenPoint(top));
+                    if(top.y!=1 || world.Ground(-2,8).y!=.5f || Vector2.Distance(hit,new Vector2(-2,7))>.01f)
+                        throw new Exception("Pick the upper terrace");
+                    Shot("Benches"); break;
+                case 22:
+                    StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,false));
+                    if(!town.Shape(Town.Brush(-1,7,2),Grade.Raise,0) ||
+                        !town.Shape(Town.Brush(-1,7,1),Grade.Raise,1))
+                        throw new Exception("Grade a broad terrace");
+                    Aim(-1,7,narrow ? 6 : 4); Shot("Yard"); break;
+                case 23:
+                    town.SetStock(Good.Plank,8);
+                    if(!town.Place(Kind.Cottage,-1,7)) throw new Exception("Terrace cottage");
+                    var cottage=town.Sites[town.Sites.Count-1];
+                    for(int i=0;i<2400 && !cottage.Complete;i++) town.Tick(.05f);
+                    if(!cottage.Complete || !Save()) throw new Exception("Build on the terrace");
+                    StartValley(saved);
+                    Aim(-1,7,narrow ? 6 : 4); Shot("TerraceHome"); break;
             }
             return ProofAction.Hold;
         }

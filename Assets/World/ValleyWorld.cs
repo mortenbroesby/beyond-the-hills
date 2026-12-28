@@ -105,7 +105,7 @@ namespace Hills
             var ray = View.ScreenPointToRay(pixelPos);
             // Bisect the ray over the height range. Iteration by projecting
             // vertically can oscillate on ramps facing the camera.
-            float low=Town.MinGrade*.4f, high=20;
+            float low=Town.MinGrade*Town.LevelHeight, high=Town.MaxGrade*Town.LevelHeight;
             Vector3 p=default;
             for(int i=0;i<18;i++)
             {
@@ -126,7 +126,8 @@ namespace Hills
             int a=FloorToInt(x), b=FloorToInt(z);
             float u=x-a, v=z-b;
             int nw=Read(a,b),ne=Read(a+1,b),sw=Read(a,b+1),se=Read(a+1,b+1);
-            return Surface(nw,ne,sw,se,u,v,Inset(a,b,nw,ne,picking),Inset(a,b+1,sw,se,picking));
+            return Surface(nw,ne,sw,se,u,v,Inset(a,b,nw,ne,picking),Inset(a,b+1,sw,se,picking),
+                ChangedCorners(a,b,nw,ne,sw,se));
         }
 
         partial void BeginResidentSample();

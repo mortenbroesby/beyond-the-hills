@@ -51,3 +51,22 @@ Ground tools SHALL permit steep drops with accessible approaches as well as smoo
 #### Scenario: Use the recessed channel
 - **WHEN** a resident fishes, a mill wheel turns or a bridge crosses the channel
 - **THEN** the wake sits on the water, the paddles reach the current and bridge piers extend into it without dropping the deck or its walkers
+
+### Requirement: Half-height terraces
+The ordinary valley SHALL use one tile horizontally and half a tile vertically per elevation level.
+
+#### Scenario: Shape a gentle approach
+- **WHEN** a player raises one level or builds a ledge on level meadow
+- **THEN** the preview and applied ground rise by half a tile or one tile respectively, and the shelf has a half-height approach
+
+#### Scenario: Travel across the levels
+- **WHEN** a resident plans travel or a player edits a drop
+- **THEN** a single step remains walkable, two steps require a detour, and a cut cannot strand a walker or seal the last approach
+
+#### Scenario: Return to the valley
+- **WHEN** either starting role visits the natural terraces or a player reloads edited land
+- **THEN** ground, picking and buildings share the same height scale and the pass, excavation and river crossing remain usable
+
+#### Scenario: Inspect lowered land on the map
+- **WHEN** a player cuts below the meadow and opens the surveyed map
+- **THEN** the map shades the depression below the meadow and does not wrap negative levels to mountain height

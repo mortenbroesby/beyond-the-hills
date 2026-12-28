@@ -157,7 +157,7 @@ namespace Hills
                     if(journey) h=Max(h,NorthWall(x,z));
                     if(crown && x>stream[j]) h=Min(h,Max(0,r-14));
                     int k=j*Width+i;
-                    h=Min(bank,Min(48,h));
+                    h=Min(bank,Min(Town.MaxGrade,h));
                     if(i>first) h=Min(h,heights[k-1]+1);
                     if(j>first) h=Min(h,heights[k-Width]+1);
                     heights[k]=(sbyte)h;
@@ -172,7 +172,15 @@ namespace Hills
                 if(j<last) h=Min(h,heights[k+Width]+1);
                 heights[k]=(sbyte)h;
             }
-            if(journey) for(int x=Town.HillX-1;x<=Town.HillX;x++) SetRise(x,Town.HillZ-2,7);
+            if(journey)
+            {
+                // Keep the sheltered meadow and cabin pad. Above the first
+                // three levels, four rises and a bench span each five contours.
+                // The monotone mapping cannot introduce an impassable edge.
+                for(int i=0;i<heights.Length;i++)
+                    heights[i]-=(sbyte)((heights[i]+1)/5);
+                for(int x=Town.HillX-1;x<=Town.HillX;x++) SetRise(x,Town.HillZ-2,7);
+            }
         }
     }
 
@@ -193,6 +201,7 @@ namespace Hills
         public int SeaDistance(int x,int z) => Land.SeaDistance(x,z);
         public bool Water(int x,int z) => Land.Water(x,z);
         public int Rise(int x,int z) => Land.Rise(x,z);
+        public int NaturalRise(int x,int z) => (OpenMeadow ? ValleyTerrain.Journey.Value : Definition.Terrain).Rise(x,z);
         public bool LevelYard(int x,int z,Kind kind=Kind.Hall,int facing=0) => Land.LevelYard(x,z,Yard(x,z,kind,facing));
     }
 }

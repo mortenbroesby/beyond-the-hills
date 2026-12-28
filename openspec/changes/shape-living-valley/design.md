@@ -21,3 +21,7 @@ The owner wants both abrupt drops and blended slopes. Use a ledge brush to raise
 ## River and shelf geometry review
 
 The phone comparison showed that the river read as paint and the shelf pinched into triangles. Retain the selected grassy terrace direction and decisions 05, 06, 11, 12, 20 and 27. Use column heights with distinct shoulders, rock faces and interpolated walkable approaches. Sample a recessed water surface and sloping banks from the same bend data as the current. Keep the deck at the dry landing datum. Limit extra geometry to the channel and sharp edges. Compare the same camera and brushes before and after. Full volumetric storage would allow tunnels under walkable ground but adds no benefit to these edits.
+
+## Half-height levels
+
+A horizontal cell spans one world unit. Each integer level spans half a unit. The former three-grade shelf rose 1.2 units. To reduce its overall height, use two levels with a one-level approach. Interpolate single steps and expose stone at larger differences, with the same threshold for route previews, active walkers, roads, fill and safety checks. Spread the natural climb over benches while preserving the pass, water datum, opening meadow and dig. Keep simulation grades integral and convert to world units for meshes, picking and labels. Compare the same player shots against Valley 449. Leave costs, inventory, camera tilt and save policy intact.

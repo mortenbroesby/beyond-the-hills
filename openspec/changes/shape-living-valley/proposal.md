@@ -16,3 +16,7 @@ The opening river reads as a stripe. The high bank looks assembled from isolated
 ## Impact
 
 Terrain, rendering and picking, routes, building tools, bridge economy, maps, scenarios, recovery, playable proofs and guidance. Preserve both starts, difficulties and personal control.
+
+## Half-height terrain amendment
+
+Use the owner's 1 × 1 × 0.5 grid for the hybrid terrace direction. A single level should make a gentle approach and stacked levels should form a useful rocky platform with a clear way up.

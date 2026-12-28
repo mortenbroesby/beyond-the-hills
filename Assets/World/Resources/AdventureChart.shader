@@ -12,6 +12,7 @@ Shader "Valley/AdventureChart"
             #pragma fragment frag
             #include "UnityCG.cginc"
 
+            float _MinGrade;
             sampler2D _MainTex;
             float4 _MainTex_TexelSize;
             float2 _Across, _Down, _North, _Size;
@@ -42,7 +43,7 @@ Shader "Valley/AdventureChart"
                 float contour=abs(frac(ridge*4)-.5);
                 fog+=.065*(1-smoothstep(.01,.08,contour));
 
-                float height=cell.b*255;
+                float height=cell.b*255+_MinGrade;
                 float relief=saturate(.75*ridge+.25*detail+.065*height);
                 float3 land=lerp(float3(.12,.33,.23),float3(.87,.75,.39),relief);
                 land*=clamp(1+ddy(height)*.8,.74,1.2);
