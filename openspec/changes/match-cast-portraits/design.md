@@ -5,3 +5,5 @@ Use the same template and dye lookup as ResidentRig. Bake a single sheet from po
 ## Verification
 
 Exercise all appearance variants at founding, arrival and synthetic future slots. The actual cap stays 32. Inspect player images at three viewport sizes and check the resulting sheet against a fresh bake. New appearances require rebaking the sheet.
+
+Use the existing trail close operation when leaving the personal meal panel. Otherwise the hidden Table page suppresses the Journal button on the map.

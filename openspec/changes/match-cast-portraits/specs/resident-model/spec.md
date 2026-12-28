@@ -19,3 +19,8 @@ The game SHALL identify a person with a portrait derived from their fitted model
 
 - **WHEN** the population proof renders the roster
 - **THEN** the generated sheet covers every fitted appearance, Runa and all five speakers
+
+#### Scenario: Return to the journal after supper
+
+- **WHEN** Runa closes My supper in a founded settlement
+- **THEN** the Journal returns on the map and the player can reach the miller’s portrait through the mill story

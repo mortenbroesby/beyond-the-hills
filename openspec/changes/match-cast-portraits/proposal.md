@@ -9,3 +9,5 @@ Use the fitted models to generate matching, framed headshots for the HUD, People
 ## Impact
 
 Replace the independent sheets and their lookup. Keep the rendering step in the player proof outside normal gameplay. Verify every possible neighbour including names beyond the current simultaneous limit.
+
+The miller portrait check exposed a blocked Journal after closing My supper. Restore access to the speaker from this panel without changing meals or story progress.
