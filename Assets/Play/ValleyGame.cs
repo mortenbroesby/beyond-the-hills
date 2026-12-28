@@ -46,6 +46,9 @@ namespace Hills
         enum Trial { None, Family, Winter, Hall, Crossing, BreadA, BreadB, Joinery, River, Coast, Space, Guest }
         Trial trial;
         bool temporary;
+        static ValleyLight ReadLighting(string key) =>
+            (ValleyLight)PlayerPrefs.GetInt(key,(int)ValleyLight.All) & ValleyLight.All;
+
         void Awake()
         {
             Application.targetFrameRate=60;
@@ -57,7 +60,7 @@ namespace Hills
             LoadArt();
             music=PlayerPrefs.GetInt(MusicKey,1)!=0;
             nature=PlayerPrefs.GetInt(NatureKey,1)!=0;
-            lightOptions=(ValleyLight)PlayerPrefs.GetInt(LightingKey,0) & ValleyLight.All;
+            lightOptions=ReadLighting(LightingKey);
             reduced=PlayerPrefs.GetInt(MotionKey,0)!=0;
             showTrailTime=PlayerPrefs.GetInt(TrailTimeKey,0)!=0;
             reverse=PlayerPrefs.GetInt(ReverseKey,0)!=0;

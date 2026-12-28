@@ -148,17 +148,15 @@ As Runa, share grilled fish with Signe at the trading post. Read her letter and 
 
 The sky clock follows you from [the trail](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Continuity/SoloRest.png) to [personal play](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Continuity/Together.png) and the village at [noon](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/SkyNoon.png) and [night](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/SkyMoon.png). Read the season and day beside the dial. Its pointer moves clockwise from 03:00 at the lower left through noon at the top. The sun and crescent follow local daylight, from 03:00–22:00 in midsummer to 08:00–17:00 in midwinter. Pause freezes the sky. Supper stays at 20:00 and rest at 22:00. The calendar turns at 03:00. Runa wakes at 07:00 or sunrise, whichever is later.
 
-### Lighting trial
+### Lighting
 
-While outdoors, choose **Settings → Lighting → All effects → Resume valley**. Select **Original** to return to the default look or switch the six groups independently. The simulation pauses while you compare. **Reduce motion** keeps the seasonal palette and still shadows while stopping wind, particles and moving light.
+All four effects start enabled. Under **Settings → Lighting**, choose **Original** to disable them or adjust individual groups. Your choices persist. The simulation pauses while you compare. **Reduce motion** keeps the seasonal palette and still shadows.
 
 | Switch | Where to look |
 | --- | --- |
 | Ambient shadows | Cottage foundations, tree roots, boards and eaves |
 | Sun and clouds | Watch the workshop shadow cross the grass from morning to evening |
-| Mist and sunbeams | Look across a clearing at sunrise or step through the cave arch |
 | Lamplight and bloom | At night in Electric city, compare the street and cottages before and after **Test blackout**. Watch for northern lights on clear winter nights. |
-| Weather details | Look for pollen, summer fireflies, autumn leaves, winter breath and wet tracks that dry after rain |
 | Surfaces and focus | Inspect reflections, foliage and highlights up close, then zoom out to soften the edges of the view |
 
 For a lighter effect, try **Ambient shadows** and **Sun and clouds** together. [Trial checks and performance](openspec/changes/trial-nordic-light/tasks.md)

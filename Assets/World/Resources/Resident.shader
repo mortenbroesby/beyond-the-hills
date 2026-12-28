@@ -53,7 +53,7 @@ Shader "Valley/Resident" {
         float2 p=i.world.xz*float2(1,-1);
         float4 lamp=valleyField(p);
         cloth=outsideLight(cloth,p,lamp,.17*saturate(-n.y),.6+.4*diffuse,1);
-        cloth+=_Climate.y*float3(.122,.108,.073)*rim*saturate(diffuse+.24);
+        cloth+=_Passes.z*float3(.122,.108,.073)*rim*saturate(diffuse+.24);
     }
     return float4(displayColor(cloth),1);
  }

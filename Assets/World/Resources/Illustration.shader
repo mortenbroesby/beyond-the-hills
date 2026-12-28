@@ -57,7 +57,7 @@ Shader "Valley/Illustration" {
         float2 p=i.world.xz*float2(1,-1);
         c=outsideLight(c,p,valleyField(p),.39*(1-i.uv.y),.85,i.uv.y);
         float translucent=foliage*i.uv.y*(1-_Daylight.x)*(.4+.6*abs(_SkyArc.x));
-        c+=float3(.14,.16,.028)*translucent*_Climate.y;
+        c+=float3(.14,.16,.028)*translucent*_Passes.z;
     }
     return float4(displayColor(c),1);
  }

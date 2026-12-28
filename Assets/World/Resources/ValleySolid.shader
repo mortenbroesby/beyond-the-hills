@@ -79,7 +79,7 @@ Shader "Valley/Solid" {
         float under=saturate(-n.y)*.58+.49*wall*(1-smoothstep(.01,.37,roof));
         c=outsideLight(c,i.map,valleyField(i.map),under,.5+.5*sun,p.y);
         float beam=saturate(sun)*(1-_Daylight.x);
-        if(_Climate.y>.5) {
+        if(_Passes.z>.5) {
             float3 dye=i.dye.rgb;
             float copper=smoothstep(.12,.32,dye.r-dye.g)*smoothstep(.06,.22,dye.g-dye.b);
             float stone=1-smoothstep(.03,.11,abs(dye.r-dye.b));
@@ -88,8 +88,6 @@ Shader "Valley/Solid" {
                 (weather-.18)*stone*.31+(fibre-.5)*float3(.073,.047,.03)*(1-stone));
             if(_Canopy>.5) c+=float3(.19,.21,.03)*saturate(-sun)*saturate(p.y)*detail*(1-_Daylight.x);
         }
-        c=lerp(c,c*.78+float3(.12,.16,.19)*pow(saturate(n.y),5)*(.6+weather),
-            _Climate.x*_Climate.z*saturate(n.y));
     }
     if(_Inn>.5) {
         float3 doorLight=p-float3(.47,.68,-.58);
@@ -99,7 +97,7 @@ Shader "Valley/Solid" {
         float reflection=smoothstep(.15,.83,frac(p.y*3.4+.21*grain.x));
         float3 pane=lerp(float3(.17,.24,.25),float3(.56,.64,.59),reflection);
         // An unwired building keeps the ambient dusk curve. Grid glass follows its own circuit.
-        pane+=_Climate.y*(1-_Daylight.x)*float3(.07,.12,.17)*reflection;
+        pane+=_Passes.z*(1-_Daylight.x)*float3(.07,.12,.17)*reflection;
         float lightLevel=_GridLight==0 ? .24+.76*_Lamps : saturate(_GridLight);
         c=lerp(daylight(pane),float3(1,.77,.37),lightLevel);
         if(_Inn>.5) {

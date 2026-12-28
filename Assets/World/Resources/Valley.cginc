@@ -69,7 +69,7 @@ void openView(float2 pixel,float3 resident,float3 bed,float hall) {
 }
 
 // Outdoor materials receive these uniforms per world. Preview and interior materials stay neutral.
-float4 _Passes, _Climate, _SkyArc, _LightBounds;
+float4 _Passes, _SkyArc, _LightBounds;
 sampler2D _LightField;
 float3 sunBearing(float3 original) {
     return normalize(lerp(original,float3(-_SkyArc.x,1,-_SkyArc.y),_Passes.y));
