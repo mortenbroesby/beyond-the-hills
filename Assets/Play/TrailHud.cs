@@ -93,7 +93,7 @@ namespace Hills
             bool root=trailPage==TrailPage.Actions;
             bool locate=root && !new Rect(0,0,W,H).Contains(HudPoint(world.WorkerPoint(town.Controlled)));
             bool atStop=trailPage==TrailPage.Camp && town.AtFire && !town.InvitationSent;
-            float height=root ? (town.SoloJourney ? 376 : 310) : trailPage==TrailPage.Gather || atStop ? 332 : 266;
+            float height=root ? (town.SoloJourney ? 376 : 310) : trailPage is TrailPage.Gather or TrailPage.Contacts || atStop ? 332 : 266;
             float y=H-height-8;
             HudPanel(x,y,370,height);
             bool ready=town.CanArrangePack;
@@ -170,6 +170,7 @@ namespace Hills
             {
                 if(Row(0,"Signe","Trading post · Read her letter",contact)) { CloseTrail(); Open(Panel.Lantern); ReadFrom(Letter.Signe,InnPage.Journal); }
                 if(Row(1,"Edda","Lantern Inn · Read her letter",contact)) { CloseTrail(); Open(Panel.Lantern); ReadFrom(Letter.Edda,InnPage.Journal); }
+                if(Row(2,"Hill baker","Follow the smoke above the falls",cook)) { CloseTrail(); OpenPass(true); }
             }
             else if(trailPage==TrailPage.Gather)
             {
@@ -400,7 +401,9 @@ namespace Hills
             if(busy) HudPanel(left,y,370,H-y-8);
             if(town.BuildingStop)
             {
-                Label(left,y+4,370,40,town.BuildingHome ? "Raising the shelter" : "Laying the fire",20,true,Gold);
+                Label(left,y+4,370,40,town.DiggingHill ? (town.StopProgress<.4f ? "Cutting into the slope" :
+                    town.StopProgress<.72f ? "Laying stone walls" : "Lifting the turf roof") :
+                    town.BuildingHome ? "Raising the shelter" : "Laying the fire",20,true,Gold);
                 Inset(new Rect(left+19,y+53,332,12),Walnut);
                 Box(new Rect(left+19,y+53,332*town.StopProgress,12),Gold,3);
                 if(Button(left+10,y+88,350,"Cancel work")) town.CancelBuilding();
@@ -428,6 +431,13 @@ namespace Hills
             bool travelling=town.HasTarget && string.IsNullOrEmpty(hint);
             QuickBar(travelling ? status : null);
             y-=activityHeight;
+            if(town.AtBaker || town.AtHill && !town.HasStop)
+            {
+                bool baker=town.AtBaker;
+                if(NearbyAction(dock,y+8,span,baker ? "Hill baker" : "Hillside",baker ? "Talk" : "Cabin site",
+                    baker ? "Talk to baker" : "Cabin site",baker ? 2 : 7)) OpenPass();
+                return;
+            }
             if(primary==null)
             {
                 if(!travelling && status!="")

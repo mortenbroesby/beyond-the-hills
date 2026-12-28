@@ -240,7 +240,7 @@ namespace Hills
                     if(!town.SendHero(town.Adventurer,0)) throw new Exception("Start scouting trip");
                     OpenAtlas();
                     RefreshScreen();
-                    if(hitLayer.Q<ScreenAction>("Dungeon")!=null || town.CanWalkToDungeon)
+                    if(hitLayer.Q<ScreenAction>("Dungeon")!=null || town.CanWalkToLandmark)
                         throw new Exception("Scout unavailable");
                     Shot("DungeonAway");
                     break;

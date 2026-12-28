@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Bonfire, Road, Decorate, Bridge, Field, Poles, Wind, Machinery }
-        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Scenarios, StartOver, Construct, Buildings, People, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints, HillPass }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -171,7 +171,7 @@ namespace Hills
         bool Save()
         {
             if(!playing) return false;
-            var slot=new ValleySave { Town=town, ChoosingMayor=panel==Panel.Planner, Overview=overview, X=world.Centre.x, Z=world.Centre.y, Size=world.Size, Seconds=age };
+            var slot=new ValleySave { Town=town, ChoosingMayor=panel==Panel.Planner, Overview=overview, X=hillCloseup ? previousCentre.x : world.Centre.x, Z=hillCloseup ? previousCentre.y : world.Centre.y, Size=hillCloseup ? previousSize : world.Size, Seconds=age };
             var checkpoint=slot.Write(temporary);
             if(checkpoint==null) { Notice("Could not save. Check local storage."); return false; }
             saved=checkpoint;
@@ -186,6 +186,7 @@ namespace Hills
         Panel scheduleOrigin;
         void Open(Panel p)
         {
+            if(panel==Panel.HillPass) LeavePass();
             ClearWorldChoice();
             skyMenu=false;
             requested=default;
@@ -226,6 +227,7 @@ namespace Hills
 
         void Back()
         {
+            if(panel==Panel.HillPass && passDirections) { Open(Panel.MeadowMap); return; }
             if(panel==Panel.FreeTime && scheduleOrigin!=Panel.Map) { Open(scheduleOrigin); return; }
             if(panel==Panel.Planner) return;
             if(GroupedPanel) { CloseDialog(); return; }
@@ -494,6 +496,11 @@ namespace Hills
             if(WaitForOpening()) return;
 #endif
             ReadPlayerInput();
+            if(playing && panel==Panel.HillPass && hillCloseup)
+            {
+                FramePass();
+                world.Refresh(Mathf.Min(.1f,Time.unscaledDeltaTime),reduced);
+            }
             if(playing && panel is Panel.Map or Panel.Room or Panel.Mine or Panel.Knowledge or Panel.Cave)
                 AdvanceFrame(Min(.25f,Time.unscaledDeltaTime));
         }
@@ -986,6 +993,9 @@ namespace Hills
                     break;
                 case ValleyWorld.MapPlace.Post when visiting && town.AtPost:
                     trailPage=TrailPage.Neighbour;
+                    break;
+                case ValleyWorld.MapPlace.Baker:
+                    OpenPass();
                     break;
                 case ValleyWorld.MapPlace.Inn when visiting:
                     ShowInnPage(InnPage.Door);
