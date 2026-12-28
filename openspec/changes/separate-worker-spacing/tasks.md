@@ -1,0 +1,3 @@
+- [ ] 1. Characterize individual movements and crowded and opening days before the refactor.
+- [ ] 2. Split movement and spacing responsibilities and verify refreshed clearance after a same-count edit.
+- [ ] 3. Compare exact feet, state, costs, settlement replay, simulation properties and Mac player.
