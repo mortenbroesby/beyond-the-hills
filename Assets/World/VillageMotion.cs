@@ -79,7 +79,7 @@ namespace Hills
                 for(int side=0;side<2;side++)
                 {
                     int arm=28-18*side,leg=arm+14;
-                    int target=(int)Bone.LArm+6*side;
+                    int target=Arm(side);
                     float sign=side==0 ? -1 : 1;
                     var hip=torso.MultiplyPoint3x4(bind[leg]);
                     Vector3 ankle=World[leg+2].GetColumn(3);

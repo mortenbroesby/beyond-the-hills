@@ -26,7 +26,7 @@ For each pair preserve the two drawings, editable models and maps, check rig and
 - [x] 3.2 Draw, model and verify Rune, Solveig and the surveyor. Check both indoor hosts.
 - [x] 3.3 Verify later arrivals, People, work and same-build recovery. Compare crowded performance with the baseline and inspect all bearings at phone and desktop sizes.
 - [x] 3.3a Use the same 32-resident fixture and consecutive frame sampler on the playable Runa baseline and the fitted cast. Keep close-ups and turns outside the timed interval.
-- [ ] 3.4 Retire unused old model resources and generators, validate coverage and record final evidence.
+- [x] 3.4 Retire unused old model resources and generators, validate coverage and record final evidence.
 
 ## Baseline
 
@@ -112,3 +112,12 @@ The full village clustered at doors and produced 22.0 units walked and 3,840 clo
 Village medians were close. The staged walk had higher p95 intervals at both sizes. Runs varied, with the fitted portrait walk medians spanning 16.67–24.96 ms and an isolated 91.49 ms interval. The Mac build reports 39.7 MB per shared map compared with 9.6 MB previously. These are Mac timings and build sizes. Physical handset and browser costs remain unmeasured.
 
 For the four camera views, Turn now refreshes once at zero elapsed time with full motion. Reduced motion had attenuated the stride during inspection. This change happens after sampling and leaves the timing series above intact.
+
+### Final replacement checks
+
+Removed Tools/Marta, the provisional mesh reader and pose path, the duplicate fitted roster and the obsolete fabric shading. The player proof enumerates the live cast directly. All 18 villager sheets and rigged GLBs have matching game imports. The largest mesh is Leif at 11,685 vertices.
+
+- In Tools/Runa, run `node check-study.mjs`, `node check-cast.mjs` and `npm run build`. All 22 output hashes matched the committed files.
+- Built ValleyBuild.ProofMac with Unity 6000.3.31f1. All 161 portrait population images matched the pre-removal captures byte for byte, including 90 individual walk, turn, carry, lift and strike images.
+- Passed population, crew, childhood, field-kit, crowd and cast-crowd at 480 × 852 and 1280 × 800. Also passed carry-fish, fishing-hands, troll-cave and runa-stride at 1280 × 800. Inspected both indoor hosts, the crowd, grips, clothes and pack in the player.
+- Rechecked the corrected four bearings against the earlier cast at both sizes. Each first bearing exactly matched its last moving frame. One additional desktop village run recorded an isolated 573 ms interval. The short comparison cannot attribute that stall. Handset and browser performance remain open measurements.

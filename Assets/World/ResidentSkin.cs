@@ -6,7 +6,7 @@ namespace Hills
 {
     internal sealed partial class ResidentRig
     {
-        // Tools/Marta/bake.mjs stores the sculpt's rest pose and two influences.
+        // Tools/Runa/cast.mjs stores the sculpt's rest pose and two influences.
         readonly struct Blend
         {
             public readonly byte Bone,Other;
@@ -20,7 +20,6 @@ namespace Hills
         }
 
         readonly Blend[] blends;
-        readonly Matrix4x4[] bind;
         const float SculptScale=.18f;
 
         static readonly float[] HeightFactor={1,.97f,1.025f,.985f,1.04f};
@@ -33,8 +32,8 @@ namespace Hills
             using var input=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>(asset).bytes));
             var weights=new Blend[input.ReadInt32()];
             indices=new int[input.ReadInt32()];
-            fitted?.ReadBind(input,weights.Length);
-            float scale=fitted==null ? SculptScale/5000 : .0001f;
+            fitted.ReadBind(input,weights.Length);
+            const float scale=.0001f;
             points=new Vector3[weights.Length];
             colours=new Color[weights.Length];
             var knit=new List<int>();
@@ -51,7 +50,7 @@ namespace Hills
                     brightness+=colours[i].grayscale;
                 }
                 weights[i]=new Blend(materialBone,input);
-                if(fitted!=null) fitted.UV[i]=new Vector4(input.ReadUInt16()/65535f,input.ReadUInt16()/65535f,fitted.Tile,redye ? -2 : -1);
+                fitted.UV[i]=new Vector4(input.ReadUInt16()/65535f,input.ReadUInt16()/65535f,fitted.Tile,redye ? -2 : -1);
             }
             // Preserve baked shadows and the lighter or darker jacquard.
             foreach(int i in knit)
@@ -65,8 +64,6 @@ namespace Hills
             return weights;
         }
 
-        // The study stands with one foot forward and the elbows bent. Undo that
-        // stance once. Use down for limb axes to keep the twist stable near rest.
         static Matrix4x4 Segment(Vector3 start,Vector3 end)
         {
             var axis=end-start;
@@ -76,38 +73,15 @@ namespace Hills
 
         Vector3 Shoulder(float side) => new Vector3(side*.5f*shoulders,4.11f,0)*SculptScale;
 
-        Matrix4x4[] BindSkin()
-        {
-            var inverse=new Matrix4x4[(int)Bone.Count];
-            for(int i=0;i<inverse.Length;i++) inverse[i]=Matrix4x4.identity;
-            for(int side=0;side<2;side++)
-            {
-                int leg=(int)Bone.LThigh+side*6,arm=leg+3;
-                float s=side==0 ? -1 : 1;
-                var hip=new Vector3(.256f*s-.05f,2.76f,0)*SculptScale;
-                var knee=(side==0 ? new Vector3(-.467f,1.635f,.207f) : new Vector3(.247f,1.635f,.028f))*SculptScale;
-                var sole=(side==0 ? new Vector3(-.702f,0,.125f) : new Vector3(.298f,0,-.054f))*SculptScale;
-                var shoulder=Shoulder(s);
-                var elbow=new Vector3(s*(.719f+.28f*(waist-1)),3.528f,0)*SculptScale;
-                var palm=(side==0 ? new Vector3(-.855f,2.64f,.185f) : new Vector3(.892f,2.72f,.225f))*SculptScale;
-                inverse[leg]=Segment(hip,knee).inverse;
-                inverse[leg+1]=Segment(knee,sole+Vector3.up*.06f).inverse;
-                inverse[leg+2]=Matrix4x4.Translate(-sole);
-                inverse[arm]=Segment(shoulder,elbow).inverse;
-                inverse[arm+1]=Segment(elbow,palm).inverse;
-            }
-            return inverse;
-        }
-
         readonly Transform[] bones;
 
         Transform[] BindWalker(SkinnedMeshRenderer skin,Blend[] blends)
         {
             var body=skin.transform;
-            var bones=new Transform[fitted?.World.Length ?? joints.Length];
+            var bones=new Transform[fitted.World.Length];
             for(int i=0;i<bones.Length;i++)
             {
-                bones[i]=new GameObject(fitted==null ? ((Bone)i).ToString() : "Joint "+i).transform;
+                bones[i]=new GameObject("Joint "+i).transform;
                 bones[i].SetParent(body,false);
             }
             var weights=new BoneWeight[blends.Length];
@@ -120,7 +94,7 @@ namespace Hills
                     boneIndex1=swap ? b.Bone : b.Other, weight1=swap ? 1-b.Weight : b.Weight
                 };
             }
-            Skin.bindposes=fitted?.Inverse ?? BindSkin();
+            Skin.bindposes=fitted.Inverse;
             Skin.boneWeights=weights;
             Skin.RecalculateNormals();
             skin.bones=bones;
@@ -145,21 +119,15 @@ namespace Hills
             }
         }
 
-        void PoseSkin(Matrix4x4 torso,Quaternion gaze)
+        void ApplySkin()
         {
-            var neck=Vector3.up*(4.62f*SculptScale);
-            joints[Head]=Matrix4x4.TRS(torso.MultiplyPoint3x4(neck),gaze,headScale)*Matrix4x4.Translate(-neck);
-            ApplySkin(joints,(int)Bone.LThigh);
-        }
-
-        void ApplySkin(Matrix4x4[] transforms,int first)
-        {
+            var transforms=fitted.World;
             if(bones!=null)
             {
                 MoveBones(transforms);
                 return;
             }
-            for(int i=first;i<transforms.Length;i++) transforms[i]*=bind[i];
+            for(int i=0;i<transforms.Length;i++) transforms[i]*=fitted.Inverse[i];
             for(int i=0;i<blends.Length;i++)
             {
                 var point=rest[i];

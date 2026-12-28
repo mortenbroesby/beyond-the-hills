@@ -119,9 +119,10 @@ namespace Hills
                 study.gameObject.layer=30;
                 var prop=Draw("Work",log,figureWood,root.transform);
                 prop.gameObject.layer=30;
-                foreach(string name in ResidentRig.FittedCast)
+                for(int face=0;face<ResidentRig.Cast.Length;face++)
                 {
-                    int face=Array.FindIndex(ResidentRig.Cast,x=>x.asset==name);
+                    if(face==Worker.HeroFace) continue;
+                    string name=ResidentRig.Cast[face].asset;
                     var model=DrawWalker(face,name,root.transform,out var body);
                     var skin=(SkinnedMeshRenderer)body;
                     body.enabled=false;
@@ -332,7 +333,7 @@ namespace Hills
                             bounds.size.y>1.3f || Mathf.Abs(bounds.min.y)>.03f)
                             throw new Exception(name+" invalid cast mesh "+rig.Skin.vertexCount+" "+bounds);
                         heights[name]=bounds.size.y;
-                        if(Array.IndexOf(ResidentRig.FittedCast,name)>=0 || name=="Runa")
+                        if(name==ResidentRig.Cast[face].asset)
                             Debug.Log("VALLEY height "+name+" "+bounds.size.y);
                         body.GetComponent<MeshFilter>().sharedMesh=rig.Skin;
                         camera.Render();
@@ -351,8 +352,8 @@ namespace Hills
                     }
                     finally { Destroy(rig.Skin); }
                 }
-                foreach(var name in ResidentRig.FittedCast)
-                    if(Mathf.Abs(heights[name]/heights["Runa"]-1)>.07f) throw new Exception(name+" height vs Runa");
+                foreach(var design in ResidentRig.Cast)
+                    if(Mathf.Abs(heights[design.asset]/heights["Runa"]-1)>.07f) throw new Exception(design.asset+" height vs Runa");
                 Debug.Log("VALLEY resident pool, bounds and grip passed");
             }
             finally
