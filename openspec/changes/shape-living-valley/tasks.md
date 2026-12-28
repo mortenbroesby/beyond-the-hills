@@ -23,3 +23,8 @@ Owner acceptance of the rendered terraces, phone performance, natural discovery 
 The full Release suite passed, including 32 residents, district power, regional deliveries and 15 of 15 fed on day 13 in both entrusted first-hour runs. Mac Proof passed shape and hill-pass at 390×844, 844×390 and 1280×720. The owner can compare the in-game views with the selected study on the temporary Cloudflare page. The ordinary web player follows the repository release queue.
 
 PR #430 review caught the second half of an active step. The regression failed before the fix. On both difficulties the same brush now refuses the ledge after the midpoint and accepts it after arrival. Rechecked with the targeted earth suite.
+
+## Follow-up after phone comparison
+- [ ] Model the recessed channel and fit the waterline to the existing bank samples.
+- [ ] Keep broad grassy steps and continuous access on mixed cliff and ramp corners.
+- [ ] Compare packaged views, exercise bridge and landscape edits, and recheck recovery.

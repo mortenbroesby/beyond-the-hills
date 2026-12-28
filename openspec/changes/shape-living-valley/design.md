@@ -17,3 +17,7 @@ Use the second, practical terrace study. Model small rock seams under broad gras
 ## Abrupt edges and filling
 
 The owner wants both abrupt drops and blended slopes. Use a ledge brush to raise a shelf with a lower access step, and fill a hollow up to neighbouring ground. A height jump above two grades is a rock face. Prevent diagonal shortcuts, reject severed local paths, protect moving residents, and retain access in bridge estimates, road planning, direct walking and saves. Use the same rock rule for edges made by repeated editing.
+
+## River and shelf geometry review
+
+The phone comparison showed that the river read as paint and the shelf pinched into triangles. Retain the selected grassy terrace direction and decisions 05, 06, 11, 12, 20 and 27. Use column heights with distinct shoulders, rock faces and interpolated walkable approaches. Sample a recessed water surface and sloping banks from the same bend data as the current. Keep the deck at the dry landing datum. Limit extra geometry to the channel and sharp edges. Compare the same camera and brushes before and after. Full volumetric storage would allow tunnels under walkable ground but adds no benefit to these edits.

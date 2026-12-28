@@ -43,3 +43,7 @@ Ground tools SHALL permit steep drops with accessible approaches as well as smoo
 #### Scenario: Cutting off access
 - **WHEN** a proposed cut interrupts an active step or isolates previously connected ground
 - **THEN** it cannot be committed and the current paths and land are preserved
+
+#### Scenario: Inspect the waterline and the shelf
+- **WHEN** a player turns the camera at a bend or a raised shelf
+- **THEN** the water runs below the grassy banks and dry deck ends, steep drops have broad grassy shoulders, and the walkable approach connects to the top without a pinched diagonal
