@@ -139,7 +139,7 @@ Match [the eight villagers at the hall](https://github.com/mortenbroesby/beyond-
 
 ## Projection
 
-The title vista may have a horizon and painterly perspective. **Gameplay is strictly isometric.** Use an orthographic camera with four bearings 90° apart and no perspective convergence. Start with 45° yaw and approximately 35.264° downward elevation. The acceptance test is symmetric projection of equal ground axes, not a match to a painted roof or a particular editor field.
+The title vista may have a horizon and painterly perspective. **Gameplay keeps a fixed isometric tilt.** Use an orthographic camera with continuous yaw and no perspective convergence. Start with 45° yaw and approximately 35.264° downward elevation. Check equal projected ground axes at the four diagonal reference views. At intermediate angles check the tilt, ground contact and vertical edges.
 
 1. On a flat patch project an origin, a unit step along X and a unit step along Z. The screen vectors must have equal length and mirror one another at approximately 30° to horizontal. World up projects vertically. Complete a unit square and check that its diamond has equal edges. Test far, middle and near zoom.
 2. Use a hidden grid for footprints, door thresholds, roof ridges, timber stacks and construction phases. Keep one ground pivot per placement. The plot, masonry, frame and finished bakery must occupy the same footprint and meet the same gate. Preserve organic roads, river bends and real elevation. The flat-axis test does not require every trail to run diagonally.
@@ -158,7 +158,7 @@ Compare the same village at [noon](https://github.com/mortenbroesby/beyond-the-h
 
 Compare [both cottages at four bearings](captures/Architecture/README.md) with their rooms. The owner approved both cottage designs after milestone 2.
 
-Use the outside silhouette as a guide to usable floor space. A broad barn should give Runa more walking room than a forager’s hut. The table or machinery occupies three squares across and two deep. Leave a route behind it. The near walls and everything attached to them cut away together at each quarter turn. Keep public chests blue and private chests red so they remain distinct from the scenery.
+Use the outside silhouette as a guide to usable floor space. A broad barn should give Runa more walking room than a forager’s hut. The table or machinery occupies three squares across and two deep. Leave a route behind it. The near walls and everything attached to them cut away together as they turn toward the camera. Keep public chests blue and private chests red so they remain distinct from the scenery.
 
 | Floor | Mac player captures | Identifying details |
 | --- | --- | --- |

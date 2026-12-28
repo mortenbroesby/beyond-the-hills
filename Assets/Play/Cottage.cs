@@ -74,8 +74,7 @@ namespace Hills
             bool cave=panel==Panel.Cave;
             if(!cave)
             {
-                if(Input.GetKeyDown(KeyCode.Q)) world.TurnRoom(-1);
-                if(Input.GetKeyDown(KeyCode.E)) world.TurnRoom(1);
+                if(CameraInput(true)) return;
             }
             else if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) paused=!paused;
             if(cave && !paused && !ScreenActionFocused)
