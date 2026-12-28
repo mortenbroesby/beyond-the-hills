@@ -51,6 +51,8 @@ static class EarthChecks
                 ridge.TravelTime(x-1,z,x-2,z)>1 && ridge.TravelTime(x-1,z,x-2,z)<30,"accessible detour");
             Check(ridge.TravelTime(x,z+2,x,z+1)>0 && ridge.TravelTime(x,z+1,x,z)>0,
                 "two half steps reach the shelf");
+            Check(!ridge.SlopeOptions(x,z+1,Kind.Cottage,0).support &&
+                !ridge.OrderBuilding(Kind.Cottage,x,z+1,0,new(),true),"reject full drop at the door");
             Check(!ridge.BuildRoad(x-1,z,x-2,z) && ridge.SeamAt(x,z)==t.SeamAt(x,z),"no road up cliff or minted quarry");
             Check(!ridge.Shape(Town.Brush(x,z+1,0),Grade.Fill,2),"do not seal the ramp");
             Check(ridge.Shape(centre,Grade.Lower,2) && ridge.FillHeight(centre)==2 &&
@@ -67,7 +69,29 @@ static class EarthChecks
             var bad=BreadRouteChecks.Copy(t);
             bad.Earth.Add(bad.Earth[0]);
             Check(!SettlementCheckpoint.Accepts(bad,true),"duplicate");
-            Check(t.CanLevelSite(x,z,Kind.Cottage,0) && t.Shape(Town.Yard(x,z,Kind.Cottage),Grade.Level,1) &&
+            var options=t.SlopeOptions(x,z,Kind.Cottage,0);
+            Check(options==(true,true,0,1) && !t.Place(Kind.Cottage,x,z),"two slope previews, explicit consent");
+            var cut=BreadRouteChecks.Copy(t);
+            Check(cut.Shape(Town.Yard(x,z,Kind.Cottage),Grade.Level,options.low) &&
+                cut.Earth.Count==0 && cut.CanPlace(Kind.Cottage,x,z),"excavate to low side");
+            for(int facing=0;facing<4;facing++)
+            {
+                var raised=BreadRouteChecks.Copy(t);
+                Check(raised.SlopeOptions(x,z,Kind.Cottage,facing).support,"rotated supports "+facing);
+                Check(raised.OrderBuilding(Kind.Cottage,x,z,facing,new(){new BrushCell(x,z)},true),"order raised cottage");
+                int index=raised.Sites.Count-1;
+                var home=raised.Sites[index];
+                Check(home.Clearing && home.Foundation && raised.Rise(x,z)==1 &&
+                    raised.TravelTime(raised.HomeX,raised.HomeZ,home.GateX,home.GateZ)>=0 &&
+                    SettlementCheckpoint.Accepts(BreadRouteChecks.Copy(raised),true),"raised order and gate survive");
+                home.Foundation=false;
+                Check(!SettlementCheckpoint.Accepts(BreadRouteChecks.Copy(raised),true),"reject missing support");
+                home.Foundation=true;
+                raised.Cancel(index);
+                Check(raised.Earth.Count==1 && raised.Rise(x,z)==1 && raised.Sites.Count==index,"remove without grading");
+            }
+            Check(!cut.OrderBuilding(Kind.Cottage,x,z,0,new(),true),"reject stale foundation after cutting");
+            Check(t.Shape(Town.Yard(x,z,Kind.Cottage),Grade.Level,1) &&
                 t.LevelYard(x,z,Kind.Cottage) && t.CanPlace(Kind.Cottage,x,z),"level footprint");
             Check(t.Place(Kind.Cottage,x,z) && !t.Shape(centre,Grade.Lower,1) &&
                 SettlementCheckpoint.Accepts(t,true),"place and protect");

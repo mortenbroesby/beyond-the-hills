@@ -455,6 +455,7 @@ namespace Hills
         {
             Map(); Deselect();
             blueprint=kind;
+            foundation=false;
             planFacing=0;
             tool=Tool.Place;
             if(town.Day!=1 || town.OldWorks==Restoration.None || !overview) return;
@@ -478,9 +479,16 @@ namespace Hills
 
         void PreviewPlan(Vector2Int cell)
         {
-            if(target.HasValue && town.CanLevelSite(cell.x,cell.y,blueprint,planFacing))
+            var options=target.HasValue ? town.SlopeOptions(cell.x,cell.y,blueprint,planFacing) : default;
+            if(options.support && (foundation || !options.cut))
             {
-                world.PreviewGrade(Town.Yard(cell.x,cell.y,blueprint,planFacing),Grade.Level,town.Rise(cell.x,cell.y),true);
+                world.ClearGrade();
+                world.Preview(cell.x,cell.y,blueprint,true,planFacing,true);
+                return;
+            }
+            if(options.cut)
+            {
+                world.PreviewGrade(Town.Yard(cell.x,cell.y,blueprint,planFacing),Grade.Level,options.low,true);
                 return;
             }
             world.ClearGrade();
@@ -1183,7 +1191,8 @@ namespace Hills
             {
                 target=cell;
                 PreviewPlan(cell);
-                if(!town.CanLevelSite(cell.x,cell.y,blueprint,planFacing) && !town.CanPlace(blueprint,cell.x,cell.y,planFacing,out bool blockedAccess,allowClearing:true))
+                var slope=town.SlopeOptions(cell.x,cell.y,blueprint,planFacing);
+                if(!slope.cut && !slope.support && !town.CanPlace(blueprint,cell.x,cell.y,planFacing,out bool blockedAccess,allowClearing:true))
                     Notice(blueprint==Kind.Sawmill && town.TooCloseToHall(cell.x,cell.y,planFacing) ? "Leave 3 clear tiles from the village hall." : blockedAccess ? "Keep a path to the hall." : town.NearBridge(cell.x,cell.y,blueprint,planFacing) ? "Leave one tile by the bridge." : "Try rotating or choose a clear, level yard.");
                 return;
             }
@@ -1261,7 +1270,10 @@ namespace Hills
                 Notice(town.BridgeBuilder.Name+" is bringing a plank");
                 return;
             }
-            if(tool==Tool.Place && world.OrderBuilding(blueprint,p.x,p.y,planFacing))
+            if(tool!=Tool.Place) return;
+            var options=town.SlopeOptions(p.x,p.y,blueprint,planFacing);
+            bool support=options.support && (foundation || !options.cut);
+            if(world.OrderBuilding(blueprint,p.x,p.y,planFacing,support))
             {
                 int index=town.Sites.Count-1;
                 if(town.Sites[index].Clearing) { Map(); Deselect(); }

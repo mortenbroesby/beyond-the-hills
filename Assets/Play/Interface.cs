@@ -371,10 +371,14 @@ namespace Hills
             {
                 bool blockedAccess=false;
                 bool ok=target.HasValue && town.CanPlace(blueprint,target.Value.x,target.Value.y,planFacing,out blockedAccess,allowClearing:true);
-                if(!ok && target is Vector2Int land && town.CanLevelSite(land.x,land.y,blueprint,planFacing))
+                if(!ok && target is Vector2Int land)
                 {
-                    LevelPanel(x,y,land);
-                    return;
+                    var options=town.SlopeOptions(land.x,land.y,blueprint,planFacing);
+                    if(options.cut || options.support)
+                    {
+                        LevelPanel(x,y,land,options);
+                        return;
+                    }
                 }
                 BuildingPreview(x,y,ok,blockedAccess);
                 bool clear=ok && world.NeedsClearing(Town.Yard(target.Value.x,target.Value.y,blueprint,planFacing));

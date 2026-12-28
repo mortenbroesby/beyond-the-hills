@@ -318,21 +318,23 @@ namespace Hills
         public void GroveGuide(int x,int z,bool valid) => GuideArea(Town.Yard(x,z),valid);
 
         int shownFacing;
-        public void Preview(int x,int z,Kind kind,bool valid,int facing=0)
+        bool shownFoundation;
+        public void Preview(int x,int z,Kind kind,bool valid,int facing=0,bool foundation=false)
         {
             bool building=kind!=Kind.Hall || town.SoloJourney;
             var bounds=building ? Town.Yard(x,z,kind,facing) : Town.StepArea(x,z);
             GuideArea(bounds,valid,facing:building ? facing : -1);
-            if(!building || !valid || kind!=Kind.Hall && NeedsClearing(bounds))
+            if(!building || !valid || kind!=Kind.Hall && !foundation && NeedsClearing(bounds))
             {
                 if(preview) preview.gameObject.SetActive(false);
                 return;
             }
-            if(!preview || shownFacing!=facing || kind!=shownKind || shownAnchor.x!=x || shownAnchor.y!=z)
+            if(!preview || shownFoundation!=foundation || shownFacing!=facing || kind!=shownKind || shownAnchor.x!=x || shownAnchor.y!=z)
             {
                 if(preview) Destroy(preview.gameObject);
                 shownFacing=facing;
-                preview=Structure(kind,x,z,4,facing);
+                shownFoundation=foundation;
+                preview=Structure(kind,x,z,4,facing,foundation:foundation);
                 preview.name="Building preview";
                 if(kind==Kind.Hall)
                 {

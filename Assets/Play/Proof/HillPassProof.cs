@@ -56,7 +56,8 @@ namespace Hills
                     StartValley(saved);
                     if(town.Rise(-2,7)!=1) throw new Exception("Lost elevation");
                     PlaceMode(Kind.Cottage); Aim(-2,7,5); Point(); Shot("Slope"); break;
-                case 8: GuestAction("Level site"); Aim(-2,7,5); Shot("Level"); break;
+                case 8: GuestAction("Dig yard");
+                    if(town.Rise(-2,7)!=0) throw new Exception("Excavate to low side"); Aim(-2,7,5); Shot("Level"); break;
                 case 9:
                     GuestAction(world.NeedsClearing(Town.Yard(-2,7,Kind.Cottage)) ? "Clear & build" : "Build here");
                     if(!town.Sites.Exists(s=>s.X==-2 && s.Z==7)) throw new Exception("Site");
@@ -119,6 +120,37 @@ namespace Hills
                     if(!cottage.Complete || !Save()) throw new Exception("Build on the terrace");
                     StartValley(saved);
                     Aim(-1,7,narrow ? 6 : 4); Shot("TerraceHome"); break;
+                case 24:
+                    StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,false));
+                    if(!town.Shape(Town.Brush(-2,7,0),Grade.Raise,0)) throw new Exception("Raise high side");
+                    PlaceMode(Kind.Cottage); Aim(-2,7,5); Point(); GuestAction("Foundation");
+                    Aim(-2,7,4); Shot("Piers"); break;
+                case 25:
+                    GuestAction("Rotate"); GuestAction("Cancel");
+                    if(town.Rise(-2,7)!=1 || town.Sites.Exists(s=>s.Foundation)) throw new Exception("Changed cancelled yard");
+                    town.SetStock(Good.Plank,8);
+                    PlaceMode(Kind.Cottage); Aim(-2,7,5); Point(); GuestAction("Foundation");
+                    GuestAction(world.NeedsClearing(Town.Yard(-2,7,Kind.Cottage)) ? "Clear & build" : "Build here");
+                    var raised=town.Sites[town.Sites.Count-1];
+                    if(!raised.Foundation) throw new Exception("Missing supports");
+                    Map(); Deselect();
+                    for(int i=0;i<2400 && !raised.Complete;i++) town.Tick(.05f);
+                    if(!raised.Complete || !Save()) throw new Exception("Finish raised cottage "+raised.Status);
+                    StartValley(saved);
+                    if(!town.Sites.Exists(s=>s.Foundation && s.Complete) || town.Rise(-2,7)!=1 ||
+                        town.Rise(-2,8)!=0) throw new Exception("Restore supported cottage");
+                    Aim(-2,7,4); world.VerifyFoundations(); Shot("RaisedHome"); break;
+                case 26:
+                    world.Turn(1,true); Aim(-2,7,3); Shot("RaisedSide"); break;
+                case 27:
+                    int index=town.Sites.FindIndex(s=>s.Foundation);
+                    if(!town.Demolish(index) || !town.Dismantling.Exists(d=>d.Foundation) || !Save())
+                        throw new Exception("Dismantle on piers");
+                    StartValley(saved);
+                    for(int i=0;i<2400 && town.Dismantling.Count>0;i++) town.Tick(.05f);
+                    if(town.Dismantling.Count!=0 || town.Rise(-2,7)!=1 || town.Rise(-2,8)!=0)
+                        throw new Exception("Lost underlying slope");
+                    Aim(-2,7,3); Shot("RecoveredSlope"); break;
             }
             return ProofAction.Hold;
         }

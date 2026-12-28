@@ -30,7 +30,7 @@ namespace Hills
             // Walking forbids cutting corners, so cardinal steps suffice for connectivity.
             // Search from both doors so an enclosure on either side ends the check early.
             // The two queues share the path scratch array. Each cell enters at most once.
-            public bool Connected(Town town,int start,int end,GridFootprint proposed,bool replaceStop)
+            public bool Connected(Town town,int start,int end,GridFootprint proposed,bool replaceStop,GridFootprint yard,int? cutLevel)
             {
                 Begin(town,proposed,replaceStop);
                 if(stamp[start]==search || stamp[end]==search ||
@@ -47,7 +47,15 @@ namespace Hills
                     int x=CellX(cell),z=CellZ(cell),side=distances[cell];
                     bool Visit(int nx,int nz)
                     {
-                        if(!town.Inside(nx,nz) || !town.Land.CanStep(cell,Cell(nx,nz))) return false;
+                        if(!town.Inside(nx,nz)) return false;
+                        // Test the future door row after a cut without mutating shared terrain.
+                        if(cutLevel.HasValue)
+                        {
+                            int Height(int i,int j) => yard.Contains(i*Subdivisions,j*Subdivisions) ?
+                                cutLevel.Value : town.Rise(i,j);
+                            if(System.Math.Abs(Height(x,z)-Height(nx,nz))>WalkableRise) return false;
+                        }
+                        else if(!town.Land.CanStep(cell,Cell(nx,nz))) return false;
                         int next=Cell(nx,nz);
                         if(stamp[next]==search) return distances[next]==3-side;
                         stamp[next]=search;

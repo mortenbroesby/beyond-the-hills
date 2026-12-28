@@ -41,5 +41,7 @@ The first river height assertion failed on the flat player. The integrated Mac p
 Verified with the Release simulation suite including targeted --earth and --hill checks on both difficulties. The packaged Mac shape proof measures single steps, sharp edges, signed chart samples and a completed cottage restored on a raised yard. Compare Yard and TerraceHome after raising a 5×5 patch and its central 3×3 with the direct Ledge and Slope views. Reviewed shape and hill-pass at 1280×720, 390×844 and 844×390 against the previous terrain and checked joystick rest, drag and release in both phone orientations. Passed targets on desktop and portrait, splines on desktop, recovery and reeling in portrait. Owner visual acceptance and physical phone feel remain open.
 
 ## Slope construction
-- [ ] Verify excavation, opt-in foundation eligibility, travel, clearing and recovery.
-- [ ] Inspect preview and built supports at player scale with normal controls and verify cancellation.
+- [x] Verify excavation, opt-in foundation eligibility, travel, clearing and recovery.
+- [x] Inspect preview and built supports at player scale with normal controls and verify cancellation.
+
+Passed dotnet run --project Tests -c Release with --earth and the full suite. Normal and Easy cover all four cottage orientations, gate access, stale orders, clearing, checkpoint validation and cancellation. The packaged ProofMac shape scenario passed at 1280×720, 390×844 and 844×390. Inspect Slope, Level, Piers, RaisedHome, RaisedSide and RecoveredSlope. Side review caught the offset turf cottage sill. Aligned the piers under both walls and verified bounds, reload and dismantling. Passed desktop hill-pass and both phone sizes for dock and clear-site. Reviewed rest, drag and release with anchored controls. Physical device feel and owner art acceptance remain open.

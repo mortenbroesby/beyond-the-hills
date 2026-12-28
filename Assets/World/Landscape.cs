@@ -295,11 +295,11 @@ namespace Hills
 
         public bool NeedsClearing(GridFootprint yard) => town.TimberIn(yard) || BrushIn(yard);
 
-        public bool OrderBuilding(Kind kind,int x,int z,int facing)
+        public bool OrderBuilding(Kind kind,int x,int z,int facing,bool foundation)
         {
             var order=new List<BrushCell>();
             BrushIn(Town.Yard(x,z,kind,facing),order);
-            return town.OrderBuilding(kind,x,z,facing,order);
+            return town.OrderBuilding(kind,x,z,facing,order,foundation);
         }
 
         void SeatGrove(Transform root)
@@ -704,6 +704,7 @@ namespace Hills
                     VisibleMotors++;
                 }
                 if(site.Complete && site.DistrictKit) key|=1<<12;
+                if(site.Foundation) key|=1<<3;
                 if(site.PersonalHome) key|=1<<17;
                 if(site.Homestead) key|=(site.GardenReady(town.Day) ? 1<<14 : 1<<13) | (town.AppleSeedling ? 1<<15 : 0);
                 if(site.Furnished) key|=1<<18;
@@ -713,7 +714,7 @@ namespace Hills
                 var appearance=(key,site.Field);
                 if (i<houses.Count)
                 {
-                    if (stages[i]==appearance && houses[i].position==Ground(x,z))
+                    if (stages[i]==appearance && houses[i].position==SitePosition(site))
                     {
                         if(!site.Complete) Assemble(i,site);
                         if(fields[i]!=null) FieldRows(houses[i],site,fields[i]);
@@ -732,7 +733,7 @@ namespace Hills
                     fields[i]=null;
                     continue;
                 }
-                houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome,hillside:site.Hillside);
+                houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome,hillside:site.Hillside,foundation:site.Foundation);
                 if(site.Homestead)
                 {
                     bool ripe=site.GardenReady(town.Day);

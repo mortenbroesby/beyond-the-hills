@@ -169,11 +169,50 @@ namespace Hills
             return "";
         }
 
-        public bool CanLevelSite(int x,int z,Kind kind,int facing)
+        (int low,int high) YardRange(GridFootprint yard)
         {
-            if(!CanGrade || !YardInBounds(x,z,kind,facing) || LevelYard(x,z,kind,facing)) return false;
-            return GradeIssue(Yard(x,z,kind,facing),Grade.Level,Rise(x,z),out _)=="" &&
-                CheckPlacement(kind,x,z,facing,out _,allowClearing:true,grading:true);
+            int low=MaxGrade,high=MinGrade;
+            for(int z=Parent(yard.GZ);z<=Parent(yard.MaxGZ);z++)
+            for(int x=Parent(yard.GX);x<=Parent(yard.MaxGX);x++)
+            {
+                int h=Rise(x,z);
+                low=Math.Min(low,h);
+                high=Math.Max(high,h);
+            }
+            return (low,high);
+        }
+
+        public int FloorLevel(int x,int z,Kind kind,int facing) => YardRange(Yard(x,z,kind,facing)).high;
+
+        bool CanSupport(int x,int z,Kind kind,int facing,int low,int high)
+        {
+            if(!OpenMeadow || !FoundedVillage || kind<=Kind.Hall || kind>Kind.Forager ||
+                low==high || high-low>2 || high-Rise(GateX(x,facing,kind),GateZ(z,facing,kind))>WalkableRise ||
+                kind==Kind.Sawmill && MillBank(x,z,facing)!=0) return false;
+            var yard=Yard(x,z,kind,facing);
+            for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
+            for(int i=Parent(yard.GX);i<=Parent(yard.MaxGX);i++)
+                if(ProtectedBank(i,j) || OnCliff(i,j) || Water(i,j) || Bank(i,j)) return false;
+            return true;
+        }
+
+        internal bool ValidFloor(int x,int z,Kind kind,int facing,bool foundation)
+        {
+            if(!foundation) return LevelYard(x,z,kind,facing);
+            var (low,high)=YardRange(Yard(x,z,kind,facing));
+            return CanSupport(x,z,kind,facing,low,high);
+        }
+
+        public (bool cut,bool support,int low,int high) SlopeOptions(int x,int z,Kind kind,int facing,bool allowClearing=true)
+        {
+            if(!CanGrade || !YardInBounds(x,z,kind,facing) || LevelYard(x,z,kind,facing)) return default;
+            var yard=Yard(x,z,kind,facing);
+            var (low,high)=YardRange(yard);
+            bool cut=GradeIssue(yard,Grade.Level,low,out _)=="" &&
+                CheckPlacement(kind,x,z,facing,out _,allowClearing,grading:true,cutLevel:low);
+            bool support=CanSupport(x,z,kind,facing,low,high) &&
+                CheckPlacement(kind,x,z,facing,out _,allowClearing,grading:true);
+            return (cut,support,low,high);
         }
 
         public bool Shape(GridFootprint area,Grade mode,int level)

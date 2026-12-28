@@ -11,6 +11,7 @@ namespace Hills
         public const int Duration=120;
         public int X,Z,Remaining=Duration;
         public int Facing;
+        public bool Foundation;
         public int GateX => Town.GateX(X,Facing,Kind);
         public int GateZ => Town.GateZ(Z,Facing,Kind);
         public Kind Kind;
@@ -44,7 +45,7 @@ namespace Hills
                 foreach(var w in Workers)
                     if((w.Task==Work.FetchLog || w.Task==Work.FetchHall || w.Task==Work.FetchFuel) && w.PickupX==s.X && w.PickupZ==s.Z)
                         w.GoHome();
-            if(s.Complete) Dismantling.Add(new DismantleSite{Kind=s.Kind,X=s.X,Z=s.Z,Facing=s.Facing});
+            if(s.Complete) Dismantling.Add(new DismantleSite{Kind=s.Kind,X=s.X,Z=s.Z,Facing=s.Facing,Foundation=s.Foundation});
         }
 
         static bool Removing(Worker w,DismantleSite d) =>
@@ -87,7 +88,7 @@ namespace Hills
                 var d=Dismantling[i];
                 if(d==null || (uint)d.Facing>3 || d.Kind<=Kind.Hall || d.Kind>Kind.Forager ||
                     d.Remaining<1 || d.Remaining>DismantleSite.Duration ||
-                    !YardInBounds(d.X,d.Z,d.Kind,d.Facing)) return false;
+                    !YardInBounds(d.X,d.Z,d.Kind,d.Facing) || !ValidFloor(d.X,d.Z,d.Kind,d.Facing,d.Foundation)) return false;
                 var yard=Yard(d.X,d.Z,d.Kind,d.Facing);
                 foreach(var s in Sites) if(yard.Overlaps(Yard(s.X,s.Z,s.Kind,s.Facing))) return false;
                 for(int j=0;j<i;j++)
