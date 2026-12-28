@@ -2386,6 +2386,7 @@ namespace Hills
                 "electric-works" => (0,11),
                 "utility-yards" => (0,16),
                 "wind-power" => (0,17),
+                "shape" => (0,16),
                 "hill-pass" => (0,25),
                 "meadow-map" => (0,12),
                 "interface-motion" => (0,114),
@@ -2641,6 +2642,7 @@ namespace Hills
                 frame++;
                 var action=scenario switch
                 {
+                    "shape" => CheckShape(frame),
                     "hill-pass" => CheckPass(frame),
                     "meadow-map" => CheckMeadowMap(frame),
                     "interface-motion" => CheckInterfaceMotion(frame),

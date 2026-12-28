@@ -9,32 +9,17 @@ namespace Hills
         // is removed while digging, then the house closes the exposed face.
         internal Mesh CabinBank(bool cut)
         {
-            var moss=Dye(0x768637);
-            for(int i=0;i<17;i++)
-            {
-                float x=(i-8)*.271f, h=2.08f-.18f*Abs(x)+.17f*Sin(2*x);
-                bool notch=cut && x>=-1.42f && x<.45f;
-                float lip=notch ? 1.77f : 1.48f+Roll()*.24f;
-                var angle=Quaternion.Euler(6+Roll()*9,Roll()*26-13,Roll()*15-8);
-                var granite=Color.Lerp(Slate,Dye(0x918984),Roll());
-                for(int j=0;j<3;j++)
-                {
-                    float y=.29f+j*(h-.52f)/3;
-                    Nodule(new(x,y,lip+.52f+j*.14f),new(.39f+.18f*Roll(),.55f,.64f),
-                        Weather(notch ? Dye(0x815438) : granite),angle,true);
-                }
-                float crown=notch ? 1.72f-.32f*Abs(x+.5f) : h;
-                Nodule(new(x,crown-.31f,2.52f),new(.51f,.46f,1.03f),Weather(moss),angle,true);
-                Nodule(new(x,1.26f,3.04f),new(.47f,.54f,.6f),Weather(granite),angle,true);
-                if(notch) continue;
-                for(int j=0;j<12;j++)
-                {
-                    var p=new Vector3(x+.23f*Roll(),crown+.05f,2.05f+.48f*Roll());
-                    var end=p+new Vector3(Roll()*.12f-.06f,.1f+.24f*Roll(),-.09f);
-                    Beam(p,end,.023f,Weather(moss));
-                    if(j%3==0) Nodule(end,Vector3.one*.04f,Weather(j==3 ? Trim : Dye(0xc58ac1)),true);
-                }
-            }
+            // The unbroken bank covers the raised ground directly behind
+            // the yard. Opening the centre exposes the returned lower grade.
+            if(!cut)
+                Scarp(true,(-2.19f,1.66f,3.54f,.27f,-.21f),(-1.77f,1.48f,3.63f,1.48f,-.19f),
+                    (-.99f,1.28f,3.68f,1.98f,-.22f),(.42f,1.34f,3.74f,1.81f,-.19f),
+                    (1.45f,1.52f,3.48f,1.66f,-.19f),(2.32f,1.67f,3.36f,.31f,-.27f));
+            else
+                Scarp(true,(-2.19f,1.66f,3.54f,.27f,-.21f),(-1.77f,1.48f,3.63f,1.48f,-.19f),
+                    (-1.42f,1.64f,3.68f,1.48f,-.22f),(-.49f,1.76f,3.74f,1.67f,-.19f),
+                    (.47f,1.6f,3.53f,1.21f,-.21f),(.76f,1.49f,3.5f,1.81f,-.2f),
+                    (1.45f,1.52f,3.48f,1.66f,-.19f),(2.32f,1.67f,3.36f,.31f,-.27f));
             return Join(cut ? "Open seam" : "Heather bank");
         }
 
@@ -105,15 +90,17 @@ namespace Hills
                 for(int i=-7;i<=7;i++)
                 {
                     float x=i*.124f;
-                    Nodule(new(x-.5f,1.62f-Abs(x)*.45f,1.57f),new(.19f,.17f,.56f),Weather(grass),true);
+                    var sod=new Vector3(x-.5f,1.73f-Abs(x)*.45f,1.63f);
+                    Slab(sod,.24f,.62f,.5f,-5+Roll()*10,true);
+                    Tuft(sod,.16f,i%4==0);
                 }
                 foreach(int side in new[]{-1,1})
                 for(int i=0;i<6;i++)
                 {
                     float x=-.5f+.83f*side,z=.26f+i*.21f;
                     float h=.34f+i*.18f;
-                    Nodule(new(x,h*.48f,z),new(.17f,h*.65f,.34f),Weather(Slate),true);
-                    Nodule(new(x,h,z),new(.17f,.11f,.27f),Weather(grass),true);
+                    Slab(new(x,h,z),.23f,.33f,h+.19f,side*7,true);
+                    Tuft(new(x,h,z),.13f,i%2==0);
                 }
             }
             return Join("Hill cottage · cut "+stage);
@@ -137,7 +124,7 @@ namespace Hills
             if(!bankFaces[face])
             {
                 var bank=Root("Heather bank",Town.HillX,Town.HillZ);
-                Draw("Low ridge",Keep(new BuildingModel().CabinBank(face==1)),solidSurface,bank);
+                CragSurface(Draw("Low ridge",FitLedge(new BuildingModel().CabinBank(face==1),bank),solidSurface,bank));
                 bankFaces[face]=bank;
             }
             if(bankFaces[1-face]) bankFaces[1-face].gameObject.SetActive(false);

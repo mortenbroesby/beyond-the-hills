@@ -6,6 +6,72 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckShape(int step)
+        {
+            void Aim(int x,int z,float size)
+            {
+                world.Focus(x,z);
+                world.Size=zoom=size;
+                world.Refresh(.1f);
+                RefreshScreen();
+            }
+            void Point() => Pick(world.View.WorldToScreenPoint(world.Ground(-2,7)));
+            switch(step)
+            {
+                case 1:
+                    StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,false));
+                    town.SetStock(Good.Plank,8);
+                    Aim(5,2,12);
+                    Shot("Reach"); break;
+                case 2:
+                    BridgeMode();
+                    if(target?.y!=6) throw new Exception("New river span "+target);
+                    Shot("BridgeSite"); break;
+                case 3:
+                    GuestAction("Build bridge");
+                    for(int i=0;i<1800 && !town.Bridges.Contains(6);i++) town.Tick(.05f);
+                    if(!town.Bridges.Contains(6)) throw new Exception("Bridge not built");
+                    Aim(12,6,narrow ? 9 : 5);
+                    Shot("Crossing"); break;
+                case 4:
+                    StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,false));
+                    Aim(-2,7,5); ExecuteMap(MapCommand.Build,0); Shot("Book"); break;
+                case 5: GuestAction("Land"); GuestAction("1 × 1"); Point(); Shot("Raise"); break;
+                case 6:
+                    GuestAction("Cancel");
+                    if(town.Rise(-2,7)!=0) throw new Exception("Cancelled earthwork");
+                    ExecuteMap(MapCommand.Build,0); GuestAction("Land"); GuestAction("1 × 1");
+                    Point(); GuestAction("Apply"); Aim(-2,7,4); Shot("Raised"); break;
+                case 7:
+                    if(town.Rise(-2,7)!=1 || !Save()) throw new Exception("Earthwork");
+                    StartValley(saved);
+                    if(town.Rise(-2,7)!=1) throw new Exception("Lost elevation");
+                    PlaceMode(Kind.Cottage); Aim(-2,7,5); Point(); Shot("Slope"); break;
+                case 8: GuestAction("Level site"); Aim(-2,7,5); Shot("Level"); break;
+                case 9:
+                    GuestAction(world.NeedsClearing(Town.Yard(-2,7,Kind.Cottage)) ? "Clear & build" : "Build here");
+                    if(!town.Sites.Exists(s=>s.X==-2 && s.Z==7)) throw new Exception("Site");
+                    Shot("Foundation"); break;
+                case 10: case 11: case 12: case 13:
+                    Map(); Deselect();
+                    if(step>10) world.Turn(1,true);
+                    Aim(-8,-10,13);
+                    Shot("Slope"+step); break;
+                case 14:
+                    StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,false));
+                    Aim(-2,7,5); ExecuteMap(MapCommand.Build,0); GuestAction("Land");
+                    GuestAction("Ledge"); Point(); Shot("Ledge"); break;
+                case 15:
+                    GuestAction("Apply"); GuestAction("Lower"); GuestAction("1 × 1");
+                    Point(); GuestAction("Apply"); GuestAction("Fill"); Point(); Shot("Gap"); break;
+                case 16:
+                    GuestAction("Apply"); GuestAction("Done");
+                    if(town.Rise(-2,7)!=3 || !Save()) throw new Exception("Fill");
+                    Aim(-2,7,4); Shot("Filled"); break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckPass(int step)
         {
             if(step<=2) return CheckMeadow(step);

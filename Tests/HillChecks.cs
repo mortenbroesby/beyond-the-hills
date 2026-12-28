@@ -34,10 +34,12 @@ static class HillChecks
             Check(t.AtHill && !t.Excavate(),"insufficient logs");
             var runa=t.Workers[t.Player];
             Check(runa.Add(Good.Log,2) && t.Excavate(),"excavation "+t.HillIssue());
-            t.Tick(4);
+            t.Tick(8);
+            Check(t.Rise(Town.HillX,Town.HillZ-2)==4,"actual bank cut");
             Check(t.DiggingHill && SettlementCheckpoint.Accepts(t,false),"in progress");
             t=BreadRouteChecks.Copy(t);
             t.CancelBuilding();
+            Check(t.Rise(Town.HillX,Town.HillZ-2)==7,"restore the bank");
             Check(t.Timber==3 && !t.HasStop && t.Workers[t.Player].Count(Good.Stone)==0 && t.Excavate(),"full cancellation");
             t.Tick(32);
             runa=t.Workers[t.Player];

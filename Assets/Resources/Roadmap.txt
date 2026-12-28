@@ -121,8 +121,13 @@ Suppose the bakery is close to the mill but the route back to the hall winds aro
 
 A route can bend around different sides of a building. The useful comparison is the trip between the gates. A path that looks straight from above can leave the worker with a long walk at either end.
 
+### Shape the valley
+When you direct construction, choose Build → Land. Pick a brush, tap open ground and check the shape before applying it. Level matches the centre. Ledge creates a rock face with an approach. Fill brings a hollow up to its rim. People and roads need a route around steep drops.
+
+On a clear slope, Level site prepares the footprint. You still decide whether to build.
+
 ### A bridge is a village project
-Rivers bend and change width. A crossing needs a straight, narrow channel with room to approach on both banks. A tempting spot across a wide pool may mean a walk upstream to find a suitable span.
+Rivers bend and change width. A crossing needs a straight reach with room to approach on both banks. Preview the full span across the water, including the ramps on dry ground.
 
 A bridge takes a spare plank and a worker from the hall. The village protects the timber needed to get its first woodcutter and sawmill going. Until the deck is finished, a discovery across the water can be visible and still out of reach.
 

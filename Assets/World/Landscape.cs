@@ -54,9 +54,17 @@ namespace Hills
         }
 
         // All three passes share this moving window and world-space samples.
+        int groundVersion;
         void StreamLandscape()
         {
             int x=RoundToInt(Centre.x/24)*24, z=RoundToInt(Centre.y/24)*24;
+            if(groundVersion!=town.GroundRevision)
+            {
+                groundVersion=town.GroundRevision;
+                originX=int.MinValue;
+                guideBounds=default;
+                foreach(var grove in groves) SeatGrove(grove.root);
+            }
             if(x==originX && z==originZ) return;
             const int side=n+1;
             // Each retained sample comes from (i+dx,j+dz) in the old window.
@@ -92,9 +100,7 @@ namespace Hills
             }
             originX=x;
             originZ=z;
-            relief.vertices=vertices;
-            relief.colors32=habitats;
-            relief.uv2=coast;
+            UploadRelief();
             relief.RecalculateBounds();
             relief.RecalculateNormals();
             var centre=new Vector4(x,z,0,0);
@@ -123,6 +129,7 @@ namespace Hills
                     indices[t]=k; indices[t+1]=k+1; indices[t+2]=k+n+1;
                     indices[t+3]=k+1; indices[t+4]=k+n+2; indices[t+5]=k+n+1;
                 }
+            ordinaryFaces=indices;
             var mesh=relief=Keep(new Mesh { vertices=vertices, triangles=indices });
             paths=Keep(new Texture2D(MapSide,MapSide,TextureFormat.RGBA32,false,true) {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Point});
             paths.SetPixels32(mask);
@@ -200,7 +207,7 @@ namespace Hills
                 var cell=new Vector2Int(x,z);
                 if(!planted.Add(cell)) continue;
                 // RefreshGroves applies current occupancy before rendering.
-                if(parked.Remove(cell,out var grove)) groves.Add(grove);
+                if(parked.Remove(cell,out var grove)) { SeatGrove(grove.root); groves.Add(grove); }
                 else Populate(x,z);
             }
         }
@@ -295,13 +302,19 @@ namespace Hills
             return town.OrderBuilding(kind,x,z,facing,order);
         }
 
+        void SeatGrove(Transform root)
+        {
+            var p=root.position;
+            root.position=Ground(p.x,-p.z);
+        }
+
         void RefreshGroves()
         {
             RefreshTrailLights();
             foreach(var (root,area,tree) in groves)
             {
                 int x=Town.Parent(area.GX),z=Town.Parent(area.GZ);
-                bool approach=(town.Bridges.Contains(z) || town.BridgeBuilder?.PickupZ==z) && Abs(x-town.RiverX(z))<=2;
+                bool approach=(town.Bridges.Contains(z) || town.BridgeBuilder?.PickupZ==z) && Abs(x-town.RiverX(z))<=town.DeckReach(z);
                 bool framing=town.BuildingStop && Town.InParcel(x,z,town.BuildX,town.BuildZ);
                 bool bank=town.Bank(x,z);
                 bool show=!approach && !framing && (bank || !town.Occupied(area));
@@ -506,16 +519,21 @@ namespace Hills
             }
         }
 
-        readonly Mesh[] decks=new Mesh[4];
+        readonly Dictionary<(int stage,int reach,float start,float end),Mesh> decks=new();
         int spans,deckStage=-1,workRow;
         Transform bridgeWork;
 
         Transform Span(string label,int z,int stage)
         {
-            if(!decks[stage]) decks[stage]=Keep(BridgeModel.Build(stage));
-            var root=Root(label,town.RiverX(z),z);
-            Draw("Timber crossing",decks[stage],solidSurface,root);
-            if(town.RiverX(0)<0) root.localRotation=Quaternion.Euler(0,180,0);
+            int reach=town.DeckReach(z);
+            int centre=town.RiverX(z), direction=town.RiverX(0)<0 ? -1 : 1;
+            float start=Height(centre-direction*reach,z), end=Height(centre+direction*reach,z);
+            var key=(stage,reach,start,end);
+            if(!decks.TryGetValue(key,out var mesh))
+                decks[key]=mesh=Keep(BridgeModel.Build(stage,reach,start,end));
+            var root=Root(label,centre,z);
+            Draw("Timber crossing",mesh,solidSurface,root);
+            if(direction<0) root.localRotation=Quaternion.Euler(0,180,0);
             return root;
         }
 
@@ -534,8 +552,9 @@ namespace Hills
 
         public void PreviewBridge(int z,bool valid)
         {
-            GuideArea(new GridFootprint((town.RiverX(z)-2)*Town.Subdivisions,z*Town.Subdivisions,
-                5*Town.Subdivisions,Town.Subdivisions),valid);
+            int reach=town.DeckReach(z);
+            GuideArea(new GridFootprint((town.RiverX(z)-reach)*Town.Subdivisions,z*Town.Subdivisions,
+                (2*reach+1)*Town.Subdivisions,Town.Subdivisions),valid);
         }
 
 

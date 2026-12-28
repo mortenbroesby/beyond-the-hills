@@ -45,7 +45,7 @@ namespace Hills
         static void Connect(int[] words,int i,int bit) => words[i>>3]|=1<<((i&7)*4+bit);
         public int MapRevision;
 
-        public bool Inside(int x, int z) => InBounds(x,z) && (!Water(x,z) || (Bridges.Contains(z) && x==RiverX(z)));
+        public bool Inside(int x, int z) => InBounds(x,z) && (!Water(x,z) || (Bridges.Contains(z) && Math.Abs(x-RiverX(z))<=HalfWidth(z)));
         static int Cell(int x, int z) => x+GridRadius+(z+GridRadius)*Width;
         static int CellX(int cell) => cell % Width - GridRadius;
         static int CellZ(int cell) => cell / Width - GridRadius;
@@ -86,7 +86,7 @@ namespace Hills
                     if((edges&(1<<bit))==0) continue;
                     int next=i+Directions[bit];
                     if(next<0 || next>=Cells || Math.Abs(CellX(next)-CellX(i))>1 ||
-                        (EdgesAt(roads,next)&(1<<(bit^1)))==0) return false;
+                        !Land.CanStep(i,next) || (EdgesAt(roads,next)&(1<<(bit^1)))==0) return false;
                     if(next<i) continue;
                     int a=Root(i), b=Root(next);
                     if(a==b) return false;
@@ -133,6 +133,7 @@ namespace Hills
                 if(x!=endX && (!alternate || z==endZ)) x+=Math.Sign(endX-x);
                 else z+=Math.Sign(endZ-z);
                 int to=Cell(x,z);
+                if(!Land.CanStep(from,to)) plan.Issue ??= "Take the road around the ledge";
                 int bit=Array.IndexOf(Directions,to-from);
                 if((EdgesAt(Roads,from)&(1<<bit))!=0) plan.Issue ??= "Road overlaps an existing stretch";
                 Connect(proposed,from,bit);
@@ -219,8 +220,8 @@ namespace Hills
             for(int i=0;i<LeadCount;i++) Slide(Lead(i).Body);
             int a=Parent(Fine(nextX)), b=Parent(Fine(nextZ));
             bool Open(int i,int j) => Inside(i,j) && !SiteIn(StepArea(i,j),false);
-            if(a!=x && !Open(a,z)) { a=x; nextX=w.X; }
-            if(b!=z && (!Open(x,b) || !Open(a,b))) { b=z; nextZ=w.Z; }
+            if(a!=x && (!Open(a,z) || !Land.CanStep(Cell(x,z),Cell(a,z)))) { a=x; nextX=w.X; }
+            if(b!=z && (!Open(x,b) || !Open(a,b) || !Land.CanStride(Cell(x,z),Cell(a,b),a-x))) { b=z; nextZ=w.Z; }
             if(x!=a || z!=b)
             {
                 Reveal(a,b,ScoutRange(w));

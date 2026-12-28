@@ -3,7 +3,7 @@
 - [x] 3. Implement original working hill baker and review views, scale and movement.
 - [x] 4. Integrate explicit actions, construction and founding. Check HUD, recovery and packaged journeys.
 - [ ] 5. Owner to play the pass and judge the landscape, character and trade balance.
-- [ ] 6. Verify default landscape across both normal starts and provide a playable build.
+- [x] 6. Verify default landscape across both normal starts and provide a playable build.
 - [x] 7. Check relocation of affected stress scenario districts, work, routes and power against real terrain.
 
 ## Evidence
@@ -15,3 +15,5 @@ Use [the Mac proof profile](../../../README.md#build-and-check) with `-valleySce
 Against the three studies, inspect MorningPass and Falls for the winding dirt track, heather, exposed granite, spruce and stepped cascade. Compare Earth, Footings, Frame, Turf and Inside to check the bank changing around the house. The cut is one authored site. Compare Oven, Turn7–9, Trade and Traded for the baker’s silhouette, bare feet, apron, hands, loaf and nod. Six model views and scale inspection put him at 1.54 world units against Runa’s 0.972. Both hands move with the peel. The 0.056 shaft fits inside a 0.194 palm. The follow-up pass joined the rock faces, lowered the action to the dock and kept the handoff above or beside the panel.
 
 Owner review remains open. Follow [the playable route](../../../README.md#walk-the-hill-pass) from either start. Check whether the sign, path and smoke invite exploration and whether the longer dig earns its savings. Physical phones and web performance remain unverified locally.
+
+Delivered in #425, verified on remote main at 1d531f45. Ordinary Mac 1.0.261228 built and passed signature verification. Web version valley-447-b71df978 included the pass. See [the terrace follow-up](../shape-living-valley/tasks.md) for the later owner-selected landscape and cave.

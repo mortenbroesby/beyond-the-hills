@@ -105,13 +105,13 @@ namespace Hills
             var ray = View.ScreenPointToRay(pixelPos);
             // Bisect the ray over the height range. Iteration by projecting
             // vertically can oscillate on ramps facing the camera.
-            float low=0, high=20;
+            float low=Town.MinGrade*.4f, high=20;
             Vector3 p=default;
             for(int i=0;i<18;i++)
             {
                 float h=(low+high)*.5f;
                 p=ray.GetPoint((h-ray.origin.y)/ray.direction.y);
-                if(h<Height(p.x,-p.z)) low=h;
+                if(h<Height(p.x,-p.z,true)) low=h;
                 else high=h;
             }
             return new Vector2(p.x,-p.z);
@@ -120,13 +120,12 @@ namespace Hills
         public Vector3 Ground(float x, float z) => new Vector3(x,Height(x,z),-z);
 
         // Match the exact diagonal and two triangles of each landscape square.
-        float Height(float x,float z)
+        float Height(float x,float z,bool picking=false)
         {
+            int Read(int col,int row) => picking ? town.Rise(col,row) : RenderRise(col,row);
             int a=FloorToInt(x), b=FloorToInt(z);
             float u=x-a, v=z-b;
-            int left=town.Rise(a,b+1), right=town.Rise(a+1,b);
-            return .4f*(u+v<=1 ? (1-u-v)*town.Rise(a,b)+u*right+v*left
-                : (u+v-1)*town.Rise(a+1,b+1)+(1-u)*left+(1-v)*right);
+            return Surface(Read(a,b),Read(a+1,b),Read(a,b+1),Read(a+1,b+1),u,v);
         }
 
         partial void BeginResidentSample();
@@ -304,6 +303,7 @@ namespace Hills
 
         public void HidePreview()
         {
+            ClearGrade();
             if(roadGuide) roadGuide.enabled=false;
             if(poleChange.HasValue || towerChange.HasValue || machinePlan.HasValue || blockedMachine) ShowPoles(null,true);
             if(preview) preview.gameObject.SetActive(false);

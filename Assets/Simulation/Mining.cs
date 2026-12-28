@@ -9,7 +9,7 @@ namespace Hills
         public int HighlandCuts=RichCuts, FarBankCuts=RichCuts;
 
         public StoneSeam SeamAt(int x,int z) => FarBank(x,z) ? StoneSeam.FarBank :
-            Rise(x,z)>=3 ? StoneSeam.Highland : StoneSeam.Plain;
+            (OpenMeadow ? ValleyTerrain.Journey.Value.Rise(x,z) : Rise(x,z))>=3 ? StoneSeam.Highland : StoneSeam.Plain;
 
         public int CutsLeft(StoneSeam seam) => seam==StoneSeam.Highland ? HighlandCuts :
             seam==StoneSeam.FarBank ? FarBankCuts : 0;

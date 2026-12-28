@@ -89,7 +89,7 @@ namespace Hills
             if(site)
             {
                 string issue=town.HillIssue();
-                int seconds=town.Mode==Difficulty.Easy && town.SlowWork ? 10 : 5;
+                int seconds=SimulationClock.NormalSeconds(town.Mode==Difficulty.Easy && town.SlowWork ? 200 : 100);
                 Label(x+12,y+110,336,56,$"Meadow · 5 logs with shelter · {seconds}s\nHill · 3 logs · {seconds*3}s · gain 2 stone",17,true,Gold);
                 Label(x+10,y+173,340,43,paused ? "Resume to build" : issue!="" ? issue :
                     "Permanent cabin · Cancel before it’s built",15);

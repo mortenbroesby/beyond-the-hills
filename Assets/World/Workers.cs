@@ -731,7 +731,7 @@ namespace Hills
                 actor.Previous=pos;
 
                 int row=RoundToInt(pos.y);
-                float bridge=town.Bridges.Contains(row) ? SmoothStep(0,.105f,InverseLerp(2,1.3f,Abs(pos.x-town.RiverX(row)))) : 0;
+                float bridge=town.Bridges.Contains(row) ? BridgeModel.Height(pos.x-town.RiverX(row),town.DeckReach(row)) : 0;
                 actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*bridge;
 
                 if(town.Controlled==i)

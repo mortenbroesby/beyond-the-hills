@@ -2,7 +2,8 @@ Shader "Valley/Meadow" {
  Properties { _MainTex("Grass",2D)="white"{} _Clover("Clover",2D)="white"{} _Routes("Paths",2D)="black"{} _Banks("Banks",2D)="black"{} _Footpaths("Footpaths",2D)="black"{} }
  SubShader {
  Tags { "Queue"="Geometry-10" }
- Cull Off ZWrite Off
+ Cull Back ZWrite On
+ Offset 1,1
  Pass {
  CGPROGRAM
  #pragma vertex vert
@@ -73,7 +74,10 @@ Shader "Valley/Meadow" {
     float3 winter=lerp(float3(.50,.63,.74),float3(.97,.98,1),drift)*i.light;
     land=lerp(land,winter,_Seasons.w*(.77+.22*drift));
     // Weathered granite breaks through on the sloping edges of a shelf.
-    float rock=smoothstep(.018,.075,i.slope+.022*(patches-.5));
+    float3 ground=float3(p.x,i.elevation,p.y);
+    float3 surfaceNormal=normalize(cross(ddx(ground),ddy(ground)));
+    float incline=1-abs(surfaceNormal.y);
+    float rock=smoothstep(.018,.075,min(i.slope,incline)+.022*(patches-.5));
     float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
     // Heath clings to the apron below the exposed crest. Irregular mineral
     // seams and yellow-green moss break up otherwise uniform mapped slopes.
@@ -85,6 +89,15 @@ Shader "Valley/Meadow" {
         land=lerp(land,grass*float3(.88,.96,.62)*i.light,rock*(1-bare)*.73);
     }
     land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
+    // Distinguish a cut from a grassy ramp even where adjacent normals average out.
+    float face=smoothstep(.23,.48,incline);
+    float along=dot(p,float2(.9,.6));
+    float bed=i.elevation*3+.19*along+.18*valleyNoise(p*2.7);
+    float joint=smoothstep(.04,.18,frac(bed));
+    float band=valleyNoise(float2(along*1.6,floor(bed)));
+    float3 schist=lerp(float3(.29,.295,.32),float3(.56,.54,.49),band);
+    schist*=(.73+.25*joint+.12*grit)*(.84+.20*i.light);
+    land=lerp(land,schist,face);
     float snow=smoothstep(9,13,i.elevation+2*patches-1.6*rock);
     land=lerp(land,float3(.86,.92,.99)*i.light,snow);
     // Only confirmed, cardinal road edges leave a mark on the meadow.
@@ -119,28 +132,35 @@ Shader "Valley/Meadow" {
     // Exposed shingle, shallow jade margins and a colder fast channel.
     float4 banks=tex2D(_Banks,float2(.5+p.y*_CurveScale.x*_Banks_TexelSize.x,.5));
     float2 bounds=(banks.xz*256+banks.yw)*(255.0/64.0)-512;
-    float bank=max(bounds.x-p.x,p.x-bounds.y)+.14*bend.x+.05*(grit-.5);
+    float bank=max(bounds.x-p.x,p.x-bounds.y)+.22*bend.x+.09*(grit-.5);
     float beach=i.coastTrail.x-.48+.21*bend.x+.11*(grit-.5);
     bank=min(bank,beach);
     float sand=1-smoothstep(.22,1.9,beach+.46*bend.y);
     land=lerp(land,float3(.79,.70,.51)*(.78+.18*grit+.18*stone),sand);
     if(bank<.44) {
-        float2 flow=float2(p.x*3.4,(p.y-_Clock*.53)*1.8);
-        float eddy=valleyNoise(flow);
-        float ripple=valleyNoise(float2(p.x*7,p.y*11-_Clock*2.9)+eddy*2);
-        float glint=smoothstep(.67,.89,ripple);
-        float3 water=lerp(float3(.092,.30,.36),float3(.18,.53,.52),
-            smoothstep(-1.04,-.05,bank+.35*(eddy-.5)));
-        water+=float3(.04,.085,.12)*eddy+.072*(ripple-.5);
-        water+=float3(.44,.55,.54)*glint*(.08+.57*eddy);
-        float foam=(1-smoothstep(.015,.23,abs(bank+.12)))*smoothstep(.24,.79,ripple+.25*eddy);
+        // Advect short crests toward the coast. Measuring across from the
+        // spline centre keeps the current following the bends and widening pools.
+        float across=p.x-.5*(bounds.x+bounds.y);
+        float lane=across*rsqrt(max(.5,.5*(bounds.y-bounds.x)));
+        float downstream=p.y+_Clock*.58;
+        float eddy=valleyNoise(float2(lane*2.7,downstream*1.35));
+        float ripple=valleyNoise(float2(lane*7.8,downstream*7.2-_Clock*.9)+eddy*1.6);
+        float wave=sin(downstream*15+eddy*4.8+ripple*2.7-.6*lane*lane);
+        float glint=smoothstep(.70,.98,wave)*smoothstep(.52,.81,ripple+.25*(eddy-.5));
+        float shallows=smoothstep(-1.25,-.08,bank+.28*(eddy-.5));
+        float3 water=lerp(float3(.105,.32,.415),float3(.22,.51,.56),shallows);
+        water+=float3(.065,.115,.14)*(eddy-.45)+.072*(ripple-.5)+.02*wave;
+        water+=float3(.27,.34,.36)*glint*(.68+.26*closeGrass);
+        // Dark, undercut margins and broken foam rather than a bright outline.
+        water*=1-.37*smoothstep(-.24,.015,bank);
+        float foam=(1-smoothstep(.015,.16,abs(bank+.19)))*smoothstep(.70,.95,ripple+.18*eddy);
         float swell=sin(beach*4.3-_Clock*1.6+eddy*2);
         float blue=1-smoothstep(-8,0,beach);
         water=lerp(water,float3(.045,.19,.32)+.038*swell+.11*glint,blue);
         foam+=smoothstep(.76,1,swell)*(1-smoothstep(.25,3,abs(beach)))*(.3+.45*eddy);
         water+=float3(.32,.33,.31)*foam;
         float3 gravel=lerp(float3(.28,.29,.21),float3(.67,.64,.45),grit*.65+stone*.35);
-        land=lerp(land,gravel,1-smoothstep(.03,.24+.19*bend.y,bank));
+        land=lerp(land,gravel,1-smoothstep(.016,.29+.23*bend.y,bank));
         land=lerp(water,land,smoothstep(-.05,.035,bank));
 
     }
