@@ -2448,6 +2448,7 @@ namespace Hills
                 "large-homes" => (0,33),
                 "scenarios" => (0,44),
                 "crowd" => (0,145),
+                "cast-crowd" => (0,266),
                 "daylight" => (0,10),
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),
                 "copper" => (0,19),
@@ -2690,6 +2691,7 @@ namespace Hills
                     "map-dungeon" => CheckMapDungeon(frame),
                     "scenarios" => CheckScenarios(frame),
                     "crowd" => CheckCrowd(frame),
+                    "cast-crowd" => CheckCastCrowd(frame),
                     "daylight" => CheckDaylight(frame),
                     "interiors" => CheckInterior(frame),
                     _ => RunProofFrame(frame)
