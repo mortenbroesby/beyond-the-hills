@@ -9,3 +9,5 @@ Give the two tools distinct motions from the carry transition through framing. P
 ## Owner amendment · Woodcutter stock
 
 Remove the nine decorative rounds baked into the lodge. Only real log inventory should appear in the timber chain.
+
+The full journey exposed an overhanging sawmill loading deck. Move the deck with its stock and keep the existing footprint and road checks.

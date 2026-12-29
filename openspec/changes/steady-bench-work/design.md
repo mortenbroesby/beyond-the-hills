@@ -11,3 +11,7 @@ Sample complete cycles in worker-motion. Inspect packaged frames at fixed and ro
 Keep the chopping block, remove the static pile and use the existing inventory rack. Check an empty lodge, a delivery and removal of the final log in the player.
 
 The worker replay reached the full journey’s road-loop check at frame 349. Scope that check and its Back action to the full journey so the worker run can finish.
+
+## Deck clearance
+
+The front iron stop at -0.535 - 0.285 - 0.0315 reaches -0.8515. Use -0.51 for the shared deck centre to clear the -0.83 limit without changing gates, routes, scale or production.

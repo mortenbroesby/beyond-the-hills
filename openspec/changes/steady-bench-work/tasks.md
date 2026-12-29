@@ -4,3 +4,4 @@
 - [ ] 4. Owner timing review.
 - [ ] 5. Remove permanent woodcutter logs and verify empty, stocked and emptied views.
 - [ ] 6. Isolate the road input at frame 349 and exercise the full route check.
+- [ ] 7. Align the sawmill decks and stock and rerun the workshop checks.
