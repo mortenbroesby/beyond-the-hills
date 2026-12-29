@@ -9,3 +9,5 @@ Use separate yard footprints. Connect each converter to the nearest boiler withi
 ## Presentation
 
 Use owner-selected B and the front studies. Red gabled open boiler, brick stack, fuel and fire, green open timber sheds, flywheel and crank, generator coils, copper steam pipes and distinct mechanical drive adapters. Respect paths and reduced motion. Show costs, placement reach and blocked states within existing panels. Verify at phone sizes and on desktop. Owner art review remains open.
+
+Boiler recovery returns unburned stock and vents leftover heat. Disclose this on confirmation so a fractional amount below one job cannot strand the boiler.

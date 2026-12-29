@@ -21,3 +21,7 @@ Steam equipment SHALL support voluntary placement, fuel and conversion with visi
 #### Scenario: Safe placement
 - **WHEN** a player previews a machine or lacks materials
 - **THEN** show actual costs and connection guidance before spending and allow cancellation
+
+#### Scenario: Recover a stopped boiler
+- **WHEN** a player recovers a boiler with remaining heat
+- **THEN** disclose heat loss before confirmation and return unburned logs once
