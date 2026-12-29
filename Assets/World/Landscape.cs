@@ -237,6 +237,8 @@ namespace Hills
             density*=SmoothStep(0,1,InverseLerp(0,8,edge));
             bool riverside=town.OpenMeadow && row>=12 && town.RiverDistance(col,row)<=4;
             if(riverside) density=Max(density,.76f);
+            bool lakeside=town.OpenMeadow && town.RiverDistance(col,row)<=3 && town.Rivers.At(col,row).Lake;
+            if(lakeside) density=Max(density,.96f);
             if(Roll()>=.48f*density || town.Rise(col,row)>30)
             {
                 if(town.OpenMeadow)
@@ -263,6 +265,7 @@ namespace Hills
             float width=(2+Roll())*Width*(1.46f+.32f*Roll());
             float mix=Lerp(.18f+.53f*thicket,.93f,habitat.r);
             int species=Roll()<Lerp(mix,.08f,habitat.g+.76f*habitat.b) ? 5 : 4;
+            if(lakeside && thicket>.38f) species=5;
             width*=1+habitat.r*.12f;
             var tree=species==5 && x*x+z*z<144 ? Fir(x,z,width/1.48f) :
                 Place("Nordic",species,x,z,width,width*.36f);

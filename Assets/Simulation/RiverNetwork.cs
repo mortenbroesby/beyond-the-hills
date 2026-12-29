@@ -33,6 +33,7 @@ namespace Hills
         {
             public float Bank,Across,DirX,DirZ,Blend;
             public int Segment;
+            public bool Lake;
         }
 
         readonly List<Reach> reaches=new();
@@ -135,9 +136,41 @@ namespace Hills
             Draw(Junction,east);
         }
 
+        // A broad, lobed forest lake and a glacial trough west of the pasture.
+        // Margins are in tiles, negative under water. The same contours feed
+        // the route survey and sub-tile mesh without creating hydraulic nodes.
+        static float LakeBank(float x,float z)
+        {
+            if(x< -80 || x> -29 || z< -79 || z>51 || (z> -26 && z<8)) return 3;
+            float Oval(float u,float v,float a,float b) =>
+                (Sqrt(u*u/(a*a)+v*v/(b*b))-1)*Min(a,b);
+            float margin;
+            if(z>0)
+            {
+                float u=x+54,v=z-29;
+                margin=Min(Oval(u+.34f*v,v,12,8),Oval(u-8,v-6,7,5));
+                margin=Min(margin,Oval(u+10,v+4,6,6));
+                margin=Min(margin,Oval(u+5,v-7,5,6));
+                // Leave a wooded neck to the mainland between the two coves.
+                margin=Max(margin,-Oval(u+4+.26f*v,v+8,3.2f,7.6f));
+            }
+            else
+            {
+                float v=z+52;
+                float u=x+49-.48f*v-1.6f*Sin(.33f*v);
+                margin=Min(Oval(u,v+6,5.1f,13),Oval(u,v-10,3.8f,9));
+            }
+            return margin+.48f*Sin(.79f*x+.31f*z)+.27f*Cos(1.23f*z-.25f*x);
+        }
+
         public Sample At(float x,float z,bool trunkOnly=false)
         {
             var best=new Sample { Bank=3,Segment=1 };
+            if(!trunkOnly && Junction>=0 && x<West-3)
+            {
+                float bank=LakeBank(x,z);
+                return bank<3 ? new Sample { Lake=true, Bank=bank } : best;
+            }
             if(!nearby.TryGetValue((Bucket(x),Bucket(z)),out var bin)) return best;
             foreach(int id in bin)
             {

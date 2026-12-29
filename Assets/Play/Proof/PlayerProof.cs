@@ -2593,6 +2593,7 @@ namespace Hills
                 "crowd" => (0,145),
                 "cast-crowd" => (0,266),
                 "light-cost" => (0,6),
+                "lakes" => (0,13),
                 "landscapes" => (0,5),
                 "hillside" => (0,38),
                 "nordic" => (0,40),
@@ -2842,6 +2843,7 @@ namespace Hills
                     "crowd" => CheckCrowd(frame),
                     "cast-crowd" => CheckCastCrowd(frame),
                     "light-cost" => CheckLightCost(frame),
+                    "lakes" => CheckLakes(frame),
                     "landscapes" => CaptureLandscapes(frame),
                     "hillside" => CheckHillside(frame),
                     "nordic" => CheckNordic(frame),
@@ -2915,6 +2917,8 @@ namespace Hills
                     throw new Exception($"Fog differs at {originX},{originZ} pixel {i}");
             }
         }
+
+        internal void VerifyLakeBanks() => CheckBanks();
 
         internal void VerifyTerrainWindow()
         {

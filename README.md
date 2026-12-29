@@ -48,6 +48,8 @@ Established village and Building rush have working fields. In [Building rush](ht
 
 ### Find a home in River Meadow
 
+Both landscapes have two lakes west of the clearing. Follow the map compass southwest for a broad forest lake with sheltered bays or northwest for a long, narrow mountain lake. Explore the shores to reveal them on the map. Runa can fish from dry ground.
+
 On Grassy Highlands, look northwest of the starting clearing for the grassy ridge. Runa runs uphill at her usual speed with the stick, keyboard or a destination. Workers still take longer to haul uphill.
 
 In Village mode on the highlands, choose **Land** to shape explored highland ground. **Level** matches a 3×3 patch to its centre. Keep buildings, gates, crops, roads, equipment and riverbanks clear. Rotate a family cottage so its door faces downhill to tuck the rear wall into a bank. Save and continue to keep your changes.

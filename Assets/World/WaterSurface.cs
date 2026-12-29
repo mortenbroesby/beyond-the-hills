@@ -74,8 +74,8 @@ namespace Hills
             {
                 float px=i/(float)DetailSteps,pz=j/(float)DetailSteps;
                 var sample=WaterSample(px,pz);
-                int to=town.Rivers[sample.Segment].Drain;
-                float depth=Lerp(current.Depth(to),current.Depth(sample.Segment),sample.Blend);
+                float depth=sample.Lake ? RiverCurrent.Rest :
+                    Lerp(current.Depth(town.Rivers[sample.Segment].Drain),current.Depth(sample.Segment),sample.Blend);
                 return Cut(sample.Bank,town.SeaDistance(RoundToInt(px),RoundToInt(pz)))*(RiverCurrent.Bed-depth);
             }
             u-=a; v-=b;
@@ -94,7 +94,9 @@ namespace Hills
             terrainTint.Add(tint);
             terrainShore.Add(shore);
             surfaceData.Add(new Vector4(s.Bank,s.Across,s.DirX,cut));
-            flowData.Add(new Vector4(town.Rivers[s.Segment].Drain,s.Segment,s.Blend,s.DirZ));
+            // Negative blend marks a still lake. Its level never samples discharge.
+            flowData.Add(s.Lake ? new Vector4(0,0,-1,RiverCurrent.Rest) :
+                new Vector4(town.Rivers[s.Segment].Drain,s.Segment,s.Blend,s.DirZ));
             return index;
         }
 
