@@ -801,6 +801,9 @@ namespace Hills
             return Join("Survey stake");
         }
 
+        internal static bool OpenBay(Kind kind) =>
+            kind is Kind.Woodcutter or Kind.Carpenter or Kind.HaulingPost or Kind.Forager || Town.Furnace(kind);
+
         internal Mesh SiteModel(Kind kind,int stage,bool flourMill)
         {
             string label=kind+" stage "+stage;
@@ -825,7 +828,7 @@ namespace Hills
             if(kind==Kind.Quarry && stage>0) return QuarryWorks(stage);
             bool wind=kind==Kind.Windmill;
             bool lodge=kind==Kind.Woodcutter;
-            bool open=lodge || Town.Furnace(kind) || kind==Kind.Carpenter || kind==Kind.HaulingPost;
+            bool open=OpenBay(kind);
             float w=wind ? .77f : 1.17f;
             float d=.76f;
             float eave=wind ? 1.97f : 1.59f;
@@ -837,7 +840,7 @@ namespace Hills
             if(kind==Kind.Carpenter) { paint=Ochre; roof=Slate; rise=.72f; }
             if(kind==Kind.HaulingPost) { paint=Dye(0x446172); roof=Tar; eave=1.28f; rise=.51f; }
             if(kind==Kind.Tavern) { paint=Dye(0x992d21); roof=Dye(0x74332d); eave=1.78f; rise=1.03f; w=1.27f; }
-            if(kind==Kind.Forager) { open=true; paint=Red; roof=Dye(0x566338); eave=1.23f; rise=.54f; w=.66f; d=.46f; }
+            if(kind==Kind.Forager) { paint=Red; roof=Dye(0x566338); eave=1.23f; rise=.54f; w=.66f; d=.46f; }
             if(kind==Kind.Forester) { paint=Spruce; roof=Dye(0x694331); eave=1.48f; rise=1.04f; w=1.02f; }
             if(stage==0)
             {

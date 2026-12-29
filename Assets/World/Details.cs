@@ -313,6 +313,8 @@ namespace Hills
             public FeedRig Feeder;
             public Transform Cut;
             public Worker Sawyer;
+            public Walker Joiner;
+            public float FloorOffset;
             public bool Claimed;
             public float Roll=1;
             public int RollFrom;

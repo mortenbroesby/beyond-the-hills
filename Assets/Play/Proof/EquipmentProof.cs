@@ -96,11 +96,23 @@ namespace Hills
                 if(step==68)
                     for(int i=0;i<600 && home.Planks==0;i++) Advance(.05f);
                 if(step==70)
+                {
+                    for(int i=0;i<600 && home.Progress<.55f;i++) Advance(.05f);
+                    world.VerifyFrameLift(3);
+                    if(!Save()) throw new Exception("Save during lift");
+                    town.Suspend(3);
+                    world.Refresh(.05f);
+                    world.VerifyBoardStack(3,1);
+                    StartValley(saved);
+                    home=town.Sites[3];
+                    world.Refresh(0);
+                    world.VerifyFrameLift(3);
                     for(int i=0;i<600 && home.Progress<.62f;i++) Advance(.05f);
+                }
                 if(step==69) Advance(.45f);
                 if(step==68) world.CheckRelease(3);
                 if(step==70 && home.Stage!=2) throw new Exception("Missing frame");
-                world.VerifyBoardStack(3,1);
+                world.VerifyBoardStack(3,1,raised:step==70);
                 FrameWorkshop(home.GateX,home.GateZ,2.2f);
                 Shot(step==68 ? "Delivery" : step==69 ? "Stack" : "Frame");
             }
