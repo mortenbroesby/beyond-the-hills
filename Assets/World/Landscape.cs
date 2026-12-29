@@ -139,6 +139,7 @@ namespace Hills
             terrain.SetTexture("_Clover",sheets["Clover"]);
             terrain.SetTexture("_Routes",paths);
             terrain.SetFloat("_Hillside",town.SunlitRidge ? 2 : town.Hillside ? 1 : 0);
+            paint.SetFloat("_SunlitRidge",town.SunlitRidge ? 1 : 0);
             CreateWater();
             terrain.SetTexture("_Footpaths",Footpaths());
             terrain.SetVector("_CurveScale",new Vector4(0,PathSteps,PathSize,0));

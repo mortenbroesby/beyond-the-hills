@@ -80,6 +80,10 @@ Shader "Valley/Meadow" {
         float crest=smoothstep(4.5,5.55,i.elevation)*smoothstep(.77,1.06,i.light);
         float3 pasture=lerp(field,value*dye,.76)*i.light*(.91+.14*light);
         pasture+=crest*float3(.18,.115,.033)*(.72+value);
+        // Short runs of flowers trace the grass below the crown.
+        float band=abs(i.elevation+.52*(patches-.5)-3.65);
+        float bloom=(1-smoothstep(.03,.33,band))*smoothstep(.46,.69,sun)*smoothstep(.85,.96,grit);
+        pasture=lerp(pasture,float3(.96,.77,.71)*i.light,bloom*(1-_Seasons.z)*.72);
         land=lerp(land,pasture,.89*smoothstep(.0,.85,i.elevation));
     }
     else if(_Hillside>.5) {
