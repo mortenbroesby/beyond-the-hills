@@ -95,3 +95,48 @@
 
 .life-dial { background-image: url("SatinDial.png"); }
 .life-socket { background-image: url("SatinSocket.png"); }
+
+/* The touch target includes the icon above the satin face. */
+.map-hud #Toolbar {
+    position: absolute;
+    flex-direction: row;
+    padding: 0 5px 6px;
+}
+.map-hud .village-action > .game-plate {
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    top: 21px;
+    bottom: 0;
+}
+.map-hud .village-action > Image {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+}
+.map-hud .village-action > Label {
+    width: 100%;
+    margin: -3px 0 0;
+    padding: 0;
+    height: 20px;
+    font-size: 14px;
+}
+.map-hud .hud-key.village-action, .map-hud .hud-key.village-action:focus {
+    position: relative;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0;
+    margin: 0;
+    background-image: none;
+    background-color: transparent;
+    border-width: 0;
+}
+.map-hud .village-action:focus > .game-plate {
+    background-image: url("SatinMidnight.png");
+}
+.map-hud .village-action:active > .game-plate {
+    background-image: url("SatinHoney.png");
+}
+.map-hud .village-action:active > Label { color: #3e2d17; }

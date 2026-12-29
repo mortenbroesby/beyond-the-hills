@@ -929,11 +929,31 @@ namespace Hills
                     BeginVillageProof();
                     break;
                 case 16:
-                    Choose("Build");
-                    if(town.HallReady || hitLayer.Q<ScreenAction>("Power")!=null)
+                case 18:
+                {
+                    var build=hudLayer.Q<Button>("Build");
+                    var point=build.Q<Image>().worldBound.center;
+                    if(screen.panel.Pick(point)!=build) throw new Exception("Raised hammer misses Build");
+                    var mouse=new Event { type=step==16 ? EventType.MouseDown : EventType.MouseUp, button=0, mousePosition=point };
+                    using EventBase press=step==16 ? PointerDownEvent.GetPooled(mouse) : PointerUpEvent.GetPooled(mouse);
+                    press.target=build;
+                    proof=false;
+                    try { build.SendEvent(press); }
+                    finally { proof=true; }
+                    if(step==16) break;
+                    ConsumeMapCommand();
+                    RefreshScreen();
+                    if(panel!=Panel.Construct || town.HallReady || hitLayer.Q<ScreenAction>("Power")!=null)
                         throw new Exception("Keep the grid gated during founding");
                     break;
-                case 17: StartRoad(); break;
+                }
+                case 17:
+                    var face=hudLayer.Q<Button>("Build").Q<GamePlate>();
+                    if(face.resolvedStyle.backgroundImage.texture.name!="SatinHoney")
+                        throw new Exception("Missing honey feedback");
+                    Shot("VillagePress");
+                    break;
+                case 19: StartRoad(); break;
             }
             return ProofAction.Hold;
         }

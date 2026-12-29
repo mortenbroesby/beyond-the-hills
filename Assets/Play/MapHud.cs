@@ -92,11 +92,11 @@ namespace Hills
                     return section;
                 }
                 header=Section("Header");
-                toolbar=Section("Toolbar");
-                Control Key(string name,Rect r,MapCommand command)
+                toolbar=root.Q("Toolbar");
+                Control Key(string name,Rect? r,MapCommand command)
                 {
                     var key=root.Q<Control>(name);
-                    PositionAt(key,r);
+                    if(r.HasValue) PositionAt(key,r.Value);
                     key.clicked+=()=>
                     {
                         if(g.mapHud!=this || key.panel==null || !g.playing || !Fits(g)) return;
@@ -147,25 +147,32 @@ namespace Hills
                 float span=Min(500,width-16),x=(width-span)/2;
                 toolArea=new Rect(x,height-86,span,80);
                 if(resident>=0) return;
-                Bar(toolbar,toolArea);
+                PositionAt(toolbar,toolArea);
+                Bar(toolbar,new Rect(0,17,span,63));
                 if(hillside)
                 {
                     var land=new Control {name="Land"};
                     land.AddToClassList("hud-key");
-                    toolbar.Add(land);
+                    toolbar.Insert(toolbar.IndexOf(toolbar.Q<Control>("More")),land);
                 }
-                void Tile(int index,string name,MapCommand command)
+                void Tile(string name,MapCommand command)
                 {
-                    float slot=(span-18)/(hillside ? 5 : 4);
-                    var key=Key(name,new Rect(x+10+slot*index,height-78,slot-2,64),command);
-                    Crop(key,new Rect((slot-2-38)/2,2,38,38),g.tools,g.EmblemRegion(VillageTile(command)));
-                    Text(key,new Rect(-1,39,slot-2,21),name,slot<85 ? 14 : 15);
+                    var key=Key(name,null,command);
+                    key.AddToClassList("village-action");
+                    var plate=new GamePlate { pickingMode=PickingMode.Ignore };
+                    plate.AddToClassList("quiet");
+                    key.Add(plate);
+                    key.Add(new Image {
+                        image=g.tools, sourceRect=g.EmblemRegion(VillageTile(command)),
+                        scaleMode=ScaleMode.ScaleToFit, pickingMode=PickingMode.Ignore
+                    });
+                    key.Add(new TextLabel(name) { pickingMode=PickingMode.Ignore });
                 }
-                Tile(0,"Build",MapCommand.Build);
-                Tile(1,"People",MapCommand.People);
-                Tile(2,"Overview",MapCommand.Overview);
-                if(hillside) Tile(3,"Land",MapCommand.Sculpt);
-                Tile(hillside ? 4 : 3,"More",MapCommand.More);
+                Tile("Build",MapCommand.Build);
+                Tile("People",MapCommand.People);
+                Tile("Overview",MapCommand.Overview);
+                if(hillside) Tile("Land",MapCommand.Sculpt);
+                Tile("More",MapCommand.More);
             }
 
             public void Bind(ValleyGame g,bool village)

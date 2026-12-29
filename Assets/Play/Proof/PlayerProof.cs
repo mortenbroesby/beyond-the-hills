@@ -2826,7 +2826,7 @@ namespace Hills
                 "mail" => (0,21),
                 "actions" => (0,16),
                 "energy" => (0,12),
-                "toolbar" => (0,19),
+                "toolbar" => (0,21),
                 "goods" => (0,18),
                 "homes" => (0,24),
                 "large-homes" => (0,33),

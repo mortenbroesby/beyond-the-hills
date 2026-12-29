@@ -12,7 +12,13 @@
 
 ## Village toolbar
 
-- [ ] 5. Fit the selected artwork and feedback to both action counts without changing command routing.
-- [ ] 6. Check actual player layouts and interaction in phone and desktop framing.
+- [x] 5. Fit the selected artwork and feedback to both action counts without changing command routing.
+- [x] 6. Check actual player layouts and interaction in phone and desktop framing.
 
-- [ ] 7. Check automatic distribution with four and five keys and across viewport sizes.
+- [x] 7. Check automatic distribution with four and five keys and across viewport sizes.
+
+### Toolbar evidence · 30 December 2026
+
+- Built with ValleyBuild.ProofMac and ran both toolbar and hillside with -valleyScenario at 390×844, 844×390 and 1280×720. All six passed. Village and Arrival show four and five evenly spaced actions respectively. No change to the map exclusion rectangle.
+- VillagePress checks a picked hammer, honey face while held and Build on release. The other actions retain their navigation checks including Land. The original automated press was ignored when proof mode blocked commands, so dispatch now follows the existing SubmitButton guard.
+- Physical phone, WebGL and final visual acceptance remain open. The interface change is confined to the village row.
