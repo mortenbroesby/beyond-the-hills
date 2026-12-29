@@ -1,0 +1,7 @@
+## Motion
+
+Keep the existing worker clock, grip origin and peg. Bend over planted boots and brace the off hand. Shorten the hammer lift, accelerate into a brief seated contact and recoil. Guide the saw along one cut with a quiet torso, clear handle and moving elbow. Use the existing reduced poses. Keep the current carry and construction handoff.
+
+## Review
+
+Sample complete cycles in worker-motion. Inspect packaged frames at fixed and rotated views and check saw-feed through the cottage delivery. Keep owner judgement on timing separate.

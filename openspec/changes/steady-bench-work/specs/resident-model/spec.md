@@ -1,0 +1,16 @@
+## ADDED Requirements
+
+### Requirement: Bench work follows the tool
+Builders SHALL brace the workpiece and use distinct hammer and saw strokes without changing labour or materials.
+
+#### Scenario: Set a peg
+- **WHEN** a builder strikes a peg at ordinary speed
+- **THEN** the hammer face seats visibly before the rebound and the off hand stays clear
+
+#### Scenario: Saw a board
+- **WHEN** a builder pushes and returns the saw
+- **THEN** the teeth track the same cut with the handle clear of the board and a steady stance
+
+#### Scenario: Pause the work
+- **WHEN** work pauses or motion is reduced
+- **THEN** the pose holds or rests on the workpiece without losing the underlying stroke phase
