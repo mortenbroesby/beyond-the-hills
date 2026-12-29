@@ -15,3 +15,8 @@
 - [x] 2.2 Verify the first greeting and departure at village zoom, close up and with reduced motion.
 
 Unity 6000.3.31f1 ValleyBuild.ProofMac with `-valleyScenario greetings` passed after sampling 20 individual frames instead of jumping to the first gesture. Before the fix a moving capture showed both actors striding in place through that gesture. After the fix, the same Mac square at camera sizes 7.5 and 1.6 showed planted feet, a greeting and reply, and normal departure. With reduced motion the pair stayed quiet until departure. Each temporary recording sampled 140 frames at 20 Hz. The nod remains subtle at village zoom. The capture used a staged square on base 53521d83. Phone gameplay and live cottage motion remain unverified.
+
+## 3. Natural idle amendment
+- [ ] 3.1 Replace the alternating gestures with independent idle motion and update the pose checks.
+- [ ] 3.2 Inspect sustained motion at village and close zoom, reduced motion and return to walking.
+- [ ] 3.3 Owner reviews the revised motion.
