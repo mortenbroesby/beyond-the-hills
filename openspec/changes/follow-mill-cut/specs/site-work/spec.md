@@ -16,3 +16,7 @@ A mill SHALL keep the cut length from the input deck to the finished boards with
 - **WHEN** power stops or a powered stroke is restored
 - **THEN** the gripper and timber follow the saved feed position
 - **AND** reduced motion presents stationary stock without extra timber
+
+#### Scenario: Supported deck crossing
+- **WHEN** a single piece transfers between either deck and the roller bed
+- **THEN** the deck supports it at roller height and the side guard leaves the path clear

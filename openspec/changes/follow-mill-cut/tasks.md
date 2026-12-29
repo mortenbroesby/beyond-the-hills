@@ -1,3 +1,4 @@
 - [ ] 1. Demonstrate the length mismatch in the existing saw journey.
 - [ ] 2. Carry one length through the bed, blade, powered grip and output.
 - [ ] 3. Verify stock, quiet motion, recovery and both Mac layouts. Review frames and record limitations.
+- [ ] 4. Review side transfers with level support and clear guards.
