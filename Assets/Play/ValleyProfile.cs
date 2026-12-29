@@ -22,6 +22,63 @@ namespace Hills
         partial void EndWoodlandSample();
 
 #if VALLEY_PROFILE && !UNITY_EDITOR
+        internal int Replacements, GroveScans;
+        internal bool OriginalDelivery;
+
+        internal void CheckDelivery()
+        {
+            int index=town.Sites.FindIndex(s=>!s.Complete && !s.Clearing);
+            var site=town.Sites[index];
+            site.Progress=0;
+            site.Planks=site.Stones=0;
+            Refresh(0);
+            var root=houses[index];
+            int scans=GroveScans;
+            void Stock(int boards,int stones)
+            {
+                if(houses[index]!=root || GroveScans!=scans)
+                    throw new Exception("Stock change rebuilt structure or woodland");
+                foreach(Transform child in root)
+                {
+                    if(!child.gameObject.activeSelf) continue;
+                    if(child.name=="Delivered plank" && child.localPosition!=StackPoint(--boards))
+                        throw new Exception("Wrong board position");
+                    if(child.name=="Delivered stone") stones--;
+                }
+                if(boards!=0 || stones!=0) throw new Exception("Wrong remaining stock");
+            }
+            site.Planks=1;
+            Refresh(0);
+            if(OriginalDelivery)
+            {
+                if(houses[index]==root || GroveScans==scans)
+                    throw new Exception("Original did not reproduce delivery rebuild");
+                Debug.Log("PROFILE stock reproduced");
+                return;
+            }
+            Stock(1,0);
+            site.Stones=2;
+            Refresh(0);
+            Stock(1,2);
+            site.Planks=site.Stones=0;
+            Refresh(0);
+            Stock(0,0);
+            site.Planks=3;
+            site.Progress=.5f;
+            Refresh(0);
+            if(houses[index]==root || !assembly[index].next) throw new Exception("Missing assembly");
+            root=houses[index];
+            scans=GroveScans;
+            site.Progress=.57f;
+            Refresh(0);
+            Stock(1,0);
+            site.Complete=true;
+            Refresh(0);
+            if(houses[index]==root || houses[index].Find("Delivered plank"))
+                throw new Exception("Stale stock after completion");
+            Debug.Log("PROFILE stock checks passed");
+        }
+
         double groupStart;
         internal double GardenTime { get; private set; }
         internal double BuildingTime { get; private set; }
@@ -480,6 +537,22 @@ namespace Hills
                 Array.IndexOf(Environment.GetCommandLineArgs(),"-frameProfile")>=0)
             {
                 yield return FrameComparison();
+                Debug.Log("PROFILE done");
+                Application.Quit();
+                yield break;
+            }
+            if(Application.absoluteURL.EndsWith("?deliveryProfile") ||
+                Array.IndexOf(Environment.GetCommandLineArgs(),"-deliveryProfile")>=0)
+            {
+                foreach(string window in new[] { "original", "incremental" })
+                {
+                    if(window=="incremental") yield return Restart(-1);
+                    world.OriginalDelivery=window=="original";
+                    world.Replacements=world.GroveScans=0;
+                    yield return Measure(window,0,false,300);
+                    Debug.Log($"PROFILE stock {window} replacements={world.Replacements} scans={world.GroveScans}");
+                    world.CheckDelivery();
+                }
                 Debug.Log("PROFILE done");
                 Application.Quit();
                 yield break;
