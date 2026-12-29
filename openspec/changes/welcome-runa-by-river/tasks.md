@@ -1,7 +1,7 @@
 ## 1. First journey
 - [x] 1.1 Stage the live arrival, skip and reduced motion handoff.
 - [x] 1.2 Present Signe's letter, reply and optional missions using real state.
-- [x] 1.3 Add optional games for chopping, fire, cooking, splitting, skipping and foraging alongside fishing.
+- [x] 1.3 Trial six practice games. Retired after feedback.
 - [ ] 1.4 Verify in the packaged player, including bypass, input, recovery and both aspect ratios.
 ## 2. World detail
 - [ ] 2.1 Review boat landing, bird delivery and enclosures in motion.
@@ -12,9 +12,9 @@
 - Packaged Mac river-opening passed at 390×844 and 1280×720. The first portrait view clipped the boat. Widened the close shot and inspected the skiff, delivery, wax seal, note, sketch, mission rows and game choices again. The 21-second manual PlayableGraph drives Unity Splines on the real map. A cut takes Runa from the skiff to the bank.
 - Read Signe's note and unfold her sketch without accepting or moving. Talk at the post to reply. The hand-drawn bearing uses the actual cabin, chest or ruins for this valley. No second quest store. Existing letters still use the journal after the first delivery.
 - Played all six practice rounds using actual UI Toolkit actions. No free inventory or requirements for ordinary jobs. Use the separate work buttons for chopping, fire placement and grilling. Go fishing uses the normal cast. The original simulation test suite passed locally.
-- Visual acceptance of the new skiff and courier, physical phone play and the longer discovery arc remain open. No manual deployment.
+- First cut only. Visual acceptance of the new skiff and courier, physical phone play and the longer discovery arc remain open. No manual deployment.
 
 ## 3. Second cut
 - [ ] 3.1 Stage the landing, wake and visible letter delivery. Inspect moving shots at both framings.
-- [ ] 3.2 Replace repetitive practice prompts with distinct interactions and visible consequences.
+- [ ] 3.2 Remove the practice menu. Connect the actual fishing game to supper.
 - [ ] 3.3 Recheck the integrated arrival, ordinary play, skips and recovery.

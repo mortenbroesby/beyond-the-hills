@@ -2,7 +2,7 @@
 
 Use Unity Splines for paths, native Playables for timing and UI Toolkit for the overlay. Keep the existing orthographic world camera, bearings and motion preference. Play only on a fresh public solo choice. Hold time and input until the final shot hands back the exact gameplay framing. On reduced motion skip travel. A skip must not move Runa or answer mail.
 
-Use the journal and the existing catch, camp, meal, trading post, mill, shelter and inn rules as the source of truth. Reading, accepting and handing in remain separate. A player who builds first or brings supper early should see useful next steps. Keep practice scores separate from inventory and paid work. No branching save migration.
+Use the journal and the existing catch, camp, meal, trading post, mill, shelter and inn rules as the source of truth. Reading, accepting and handing in remain separate. A player who builds first or brings supper early should see useful next steps. Let the activity happen at the destination as part of the story. No branching save migration.
 
 ## Story and follow-through
 
@@ -14,4 +14,4 @@ Compare portrait and desktop. Exercise complete and skipped arrival, reduced mot
 
 ## Second cut
 
-The owner found the entrance short on flair and several games too slight. Show the weight of the boat in the water, carry the letter in view and let an action visibly change the subject of each game. The owner rejected the bird. Signe meets Runa on shore and hands her the letter. Keep the six games available for comparison until the owner selects which to develop. Keep the first cut available for comparison. Validate full motion and bypass side by side before adoption.
+The owner found the entrance short on flair and several games too slight. Show the weight of the boat in the water, carry the letter in view and let an action visibly change the subject of each game. The owner rejected the bird. Signe meets Runa on shore and hands her the letter. The owner clarified that the activities should be part of guided missions and celebrations. Retire the practice screen. A player should know why they are there, who is involved and what changed when the event ends. Keep the first cut available for comparison. Validate full motion and bypass side by side before adoption.

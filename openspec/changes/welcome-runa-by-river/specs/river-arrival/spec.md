@@ -24,13 +24,13 @@ Letters SHALL lead to optional missions that reflect actual progress and keep re
 - **WHEN** Runa catches and grills a fish
 - **THEN** the next suggestion changes to bringing the meal to Signe
 
-### Requirement: Small games on the trail
+### Requirement: Play during the mission
 
-The trail SHALL offer optional skill games without granting duplicate resources or requiring them to proceed.
+Runa SHALL encounter optional games through real story activities, without a practice menu or automatic orders.
 
-#### Scenario: Practice ends
-- **WHEN** Runa finishes or leaves a challenge
-- **THEN** the result is clear and normal play remains available with no automatic order
+#### Scenario: Supper on the river
+- **WHEN** Runa needs fish and chooses to go fishing
+- **THEN** the ordinary cast and reeling game can provide her real catch
 
 ### Requirement: Physical feedback on arrival and during play
 
@@ -39,7 +39,3 @@ The introduction and optional games SHALL show the consequences of movement and 
 #### Scenario: Approaching the bank
 - **WHEN** the boat approaches land
 - **THEN** its motion leaves a wake that settles at the bank and Runa steps ashore to take the letter directly from Signe
-
-#### Scenario: A player throws a stone
-- **WHEN** a player throws a stone in the skipping game
-- **THEN** the flight and contacts with the surface are visible before the result
