@@ -3,12 +3,13 @@
 - [x] 0.1 Audit both public Normal starts with hints off, a desktop world action and the existing short landscape layout. Record [what was observed](study.md) separately from source findings.
 - [x] 0.2 Trace hidden alternate routes, interruption hazards and first-day timing. Compare four mobile games and both platforms' guidance.
 - [x] 0.3 Test the labelled phone comparison for A and B including a blocked action and village placement. Record preview scope and review evidence.
-- [ ] 0.4 Owner chooses a targeting policy and reviews the proposed HUD hierarchy. Record this choice in design.md before implementation. Split follow-ups if priorities change.
+- [x] 0.4 Record the [owner’s targeting choice](design.md#selected-interaction). A leads when clear and B resolves ambiguity.
+- [ ] 0.5 Review the proposed HUD hierarchy with the owner before implementing major layout changes.
 
 ## 1. Baseline and input safety
 
 - [ ] 1.1 Record identical seed, device, build, input, start, hints, speed, task, screenshot, observed presses, time, error, recovery and destination. Use the script below before and after each slice. Keep counterexamples.
-- [ ] 1.2 Add failing simulation tests for preview purity, subject identity, exact bank, stale resource, inaccessible shore, blocked path, full pack, tool restrictions, competing subjects, wrong owner, requests and duplicate release. Preserve current save rejection and recovery.
+- [ ] 1.2 Add failing simulation tests for preview purity, subject identity, exact bank, stale resource, inaccessible shore, blocked path, full pack, tool restrictions, two firs at different distances, overlapping targets, a second target arriving during a press, Choose becoming clear before release, wrong owner, requests and duplicate release. Preserve current save rejection and recovery.
 - [ ] 1.3 Add the read-only resolver and commit validation. Compare general travel against exact target commands. Prove 160 ticks of passive focus leave autonomous work unchanged. Check roster reorder, two fingers, pinch, drag, focus loss and press during arrival before exposing buttons.
 
 ## 2. First playable slice · the personal map
@@ -49,5 +50,5 @@ Recruit at least five unfamiliar players per role for a formative test. Give eac
 ## Provisional release gates
 
 - Zero unintended commitments, changed targets, duplicate costs, blocked-control leaks or lost saved results. No detached controls or overlapping touch zones. One failure stops rollout of that interaction.
-- In an eligible clear state, A needs one deliberate press, B two including selection, with no tool menu. Ambiguous targets require disambiguation. Suggested project ≤3 and general Build → category → project → ground → confirm ≤5, excluding optional rotation. Setup ≤3 for Runa, ≤4 for Village on Normal, Continue and role switch one each where available.
+- One press for a clear eligible subject. Two for direct selection and commit. At most three via Choose → subject → commit. No tool menu. Suggested project ≤3 and general Build → category → project → ground → confirm ≤5, excluding optional rotation. Setup ≤3 for Runa, ≤4 for Village on Normal, Continue and role switch one each where available.
 - Aim for at least 4 of 5 newcomers per role to make a meaningful voluntary choice within 60 seconds of control, find the specified task unaided within 30 seconds of being asked, predict the consequence and name a next goal at minute 30. Report each measure separately. If a target is missed, review the first false expectation and repeat that case before extending the redesign.
