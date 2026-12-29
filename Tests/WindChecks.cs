@@ -39,6 +39,63 @@ static class WindChecks
         return tick;
     }
 
+    static void ForgeDrive()
+    {
+        foreach(bool water in new[]{false,true})
+        {
+            var t=new Town { DayTick=1200, Gears=1, Wire=1, Ore=2, Charcoal=1 };
+            t.Knowledge[(int)Study.Practice]=t.Knowledge[(int)Study.Metalworking]=true;
+            int x=water ? t.RiverX(-3)-t.HalfWidth(-3)-2 : -4;
+            var s=new Site { Kind=Kind.Blacksmith,Complete=true,X=x,Z=water ? -3 : 0,Facing=water ? 2 : 0 };
+            t.RegisterSite(s);
+            Check(t.ForgeWheel(s)==water,"Drive matches river side");
+            if(water)
+            {
+                Check(!t.ForgeWheel(x,-3,0),"Wheel faces inland");
+                Check(t.ForgeWheel(x+2,-1,1) && t.ForgeWheel(x+2,-5,3),"Rotated drive faces river");
+            }
+            else
+            {
+                t.Poles.Add(new Pole(-4,-2));
+                t.Turbines.Add(new Pole(-3,-4));
+                Check(t.ChangeMotor(s,false) && t.ValidPower() && t.PowerGrid().Leads.Any(l=>l.Mill==s),"Connect forge motor");
+                Check(!t.ChangeFeeder(s,false) && !t.MotorRunning(s),"No automatic or idle forging");
+            }
+            Check(t.OrderBatch(1),"Order iron");
+            for(int i=0;i<600 && !t.Firing(s);i++)
+            {
+                Check(!t.MotorRunning(s),"Wait for delivery");
+                t.Tick(.05f);
+            }
+            var w=t.FurnaceOperator(s);
+            Check(w!=null && w.Metal==MetalLoad.Charge && !t.OrderBatch(1),"Exactly one operator");
+            int remaining=w.Timer;
+            if(water)
+            {
+                t.Tick(.15f);
+                Check(w.Timer==remaining-4,"Wheel does four work units in three ticks");
+            }
+            else
+            {
+                Check(t.MotorRunning(s) && !t.ChangeMotor(s,true),"Staffed forge draws local power");
+                var json=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+                t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,json),json);
+                s=t.Sites[1];
+                w=t.FurnaceOperator(s);
+                Check(t.ValidPower() && t.MotorRunning(s),"Restored drive");
+                t.Tick(.05f);
+                Check(w.Timer==remaining-2,"Electric forge advances twice");
+                t.Turbines.Clear();
+                t.Tick(.05f);
+                Check(w.Timer==remaining-3 && !t.MotorRunning(s),"Manual fallback");
+            }
+            t.Tick(24);
+            Check(!t.Firing(s) && t.Ore==0 && t.Charcoal==0 && t.Iron==1,"One returned iron");
+            if(!water) Check(t.ChangeMotor(s,true) && t.Gears==1 && t.Wire==1 &&
+                !t.PowerGrid().Leads.Any(l=>l.Mill==s),"Recover after work");
+        }
+    }
+
     static void Equipment()
     {
         var t=new Town();
@@ -150,6 +207,7 @@ static class WindChecks
         t.Suspend(1);
         Check(t.PowerAt(mill.X,mill.Z).Demand==0,"Suspended");
         Equipment();
+        ForgeDrive();
         Storage();
         LocalAllocation();
         Console.WriteLine("Passed reversible wind equipment, local power, drive comparisons and interrupted cuts.");

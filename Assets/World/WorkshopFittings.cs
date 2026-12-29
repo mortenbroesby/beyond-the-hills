@@ -54,16 +54,7 @@ namespace Hills
                     Block(.636f,.984f,0,.106f,.107f,.462f,Red);
                     break;
                 case Kind.Blacksmith:
-                    Drum(.054f,0,0,.38f,.37f,Bark,Heart);
-                    Drum(.054f,0,.217f,.306f,.385f,Iron,Iron);
-                    Block(.054f,.424f,0,.754f,.125f,.503f,Iron);
-                    Block(.054f,.576f,0,.431f,.246f,.342f,Slate);
-                    Block(.134f,.769f,0,.916f,.197f,.415f,Iron);
-                    Block(.134f,.876f,0,.945f,.06f,.43f,steel);
-                    for(int i=0;i<4;i++)
-                        Log(new Vector3(-.31f-i*.099f,.766f+i*.018f,0),
-                            new Vector3(-.409f-i*.099f,.784f+i*.018f,0),.131f-i*.03f,Slate,steel);
-                    Block(.434f,.914f,.081f,.086f,.021f,.086f,Iron);
+                    ForgeStand();
                     break;
                 case Kind.Carpenter:
                     Trestle(Red);

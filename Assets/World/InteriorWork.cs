@@ -77,6 +77,59 @@ namespace Hills
         internal bool SampleVisible(int i) => hallSamples[i] && hallSamples[i].gameObject.activeInHierarchy;
 #endif
 
+        Transform roomApron;
+        readonly System.Collections.Generic.List<(Transform source,Transform copy)> forgeDetails=new();
+
+        void PrepareRoomForge(Site site)
+        {
+            foreach(var pair in forgeDetails) Destroy(pair.copy.gameObject);
+            forgeDetails.Clear();
+            if(site.Kind!=Kind.Blacksmith) return;
+            int index=town.Sites.IndexOf(site);
+            if(index<0 || index>=houses.Count || !forges.TryGetValue(houses[index],out var forge)) return;
+            apparatus.localScale=Vector3.one*1.05f;
+            apparatus.localPosition=new Vector3(-.2f,-.02f,-.15f);
+            // Share the outdoor rig's meshes and transforms. The waterwheel stays outside.
+            void Copy(Transform source)
+            {
+                if(!source) return;
+                var copy=Draw(source.name,source.GetComponent<MeshFilter>().sharedMesh,equipment,apparatus).transform;
+                forgeDetails.Add((source,copy));
+            }
+            Copy(forge.Beam);
+            Copy(forge.Tongs);
+            Copy(forge.Sleeve);
+            Copy(forge.Pin);
+            Copy(forge.Pedal);
+            Copy(forge.Crank);
+            Copy(houses[index].Find("Bearings"));
+            foreach(var spark in forge.Sparks) Copy(spark);
+        }
+
+        void ShowRoomForge(Site site,Worker person)
+        {
+            bool smith=person!=null && site.Kind==Kind.Blacksmith && forgeDetails.Count>0;
+            if(roomApron) roomApron.gameObject.SetActive(smith);
+            if(site.Kind!=Kind.Blacksmith || forgeDetails.Count==0) return;
+            foreach(var (source,copy) in forgeDetails)
+            {
+                if(!source) continue;
+                copy.gameObject.SetActive(source.gameObject.activeSelf);
+                copy.localPosition=source.localPosition;
+                copy.localRotation=source.localRotation;
+                copy.localScale=source.localScale;
+            }
+            if(!smith) return;
+            var actor=operatorAtBench;
+            if(!roomApron) roomApron=FitApron(actor.Body,actor.Rig.ApronFit).transform;
+            roomApron.localScale=actor.Rig.ApronFit;
+            actor.Body.localPosition=apparatus.localPosition+SmithStand*apparatus.localScale.x;
+            actor.Body.localScale=apparatus.localScale;
+            var f=forges[houses[person.SiteIndex]];
+            PoseApron(roomApron,f);
+            actor.Rig.Pose(0,0,Good.None,f.Stroke*.24f,0,f.Manual ? f.Foot : 0,0,ResidentRig.Hold.Smith,TongGrip(f));
+        }
+
         void PrepareWork(RoomVisit room)
         {
             var kind=room.House.Kind;
@@ -93,6 +146,7 @@ namespace Hills
                 apparatus.localPosition=Vector3.right*.04f;
                 apparatus.localScale=new Vector3(.58f,.78f,.82f);
             }
+            PrepareRoomForge(room.House);
             if(!flame)
                 flame=DrawFire(roomWalls[1]).transform;
             flame.localPosition=kind==Kind.Bakery ? new Vector3(0,.69f,-.46f) : new Vector3(0,.50f,-.37f);
@@ -119,6 +173,7 @@ namespace Hills
         {
             PoseWorker(actor,person,station,reach);
             if(person==null) return;
+            actor.Body.localScale=Vector3.one*1.16f;
             actor.Body.localPosition=new Vector3(side*.55f,.038f,0);
             actor.Body.localRotation=Quaternion.LookRotation(Vector3.left*side);
         }
@@ -166,6 +221,7 @@ namespace Hills
             float t=first==null ? 0 : clock;
             float stroke=Sin(t*6);
             PoseAtBench(operatorAtBench,first,1,.69f+.30f*stroke);
+            ShowRoomForge(site,first);
             PoseAtBench(guest,second,-1,.44f-.26f*stroke);
             PoseAtBench(thirdScholar,third,1,.53f+.24f*Cos(t*5));
             if(third!=null)

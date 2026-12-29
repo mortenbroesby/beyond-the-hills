@@ -492,7 +492,7 @@ namespace Hills
                     }
                 }
                 else if(kind==Kind.Kiln) { mesh=log; at=new Vector3(.53f,.315f,-.14f); }
-                else { mesh=charge; at=new Vector3(-.57f,.895f,-.11f); }
+                else { mesh=charge; at=new Vector3(-.608f,.593f,.824f); }
                 if(n==rack.Pieces.Count)
                     rack.Pieces.Add(Draw("Delivery",mesh,solidSurface,rack.House).transform);
                 var item=rack.Pieces[n];
@@ -533,12 +533,14 @@ namespace Hills
                 bool chop=w.Task==Work.Chop && w.X==w.PickupX && w.Z==w.PickupZ;
                 bool mining=w.Task==Work.Processing && w.Product is Good.Stone or Good.Copper;
                 bool firing=w.Task==Work.Fire && town.Firing(town.Sites[w.SiteIndex]);
-                bool smith=firing && w.Metal==MetalLoad.Charge;
+                bool smith=firing && w.Metal==MetalLoad.Charge && forges[houses[w.SiteIndex]].Time>=0;
                 if(firing && (actor.Solid.enabled || actor.Bundle.enabled))
                     throw new System.Exception("Batch still in hands");
                 if(mining && (actor.Hammer.enabled || !lifts.Exists(l=>l.operatorAtDrum==w)))
                     throw new System.Exception("Expected a quarry winch operator");
-                Mesh tool=chop ? axe : smith ? hammer : null;
+                if(smith && (!actor.Apron || !actor.Apron.enabled || actor.Hammer.enabled))
+                    throw new System.Exception("Smith must wear an apron and use the forge hammer");
+                Mesh tool=chop ? axe : null;
                 if(tool && (!actor.Hammer.enabled || actor.ToolFilter.sharedMesh!=tool))
                     throw new System.Exception("Missing tool "+tool.name);
                 Mesh held=atBank ? rod : w.Catch ? trout : w.Cargo==Good.Stone ? quarryStone :

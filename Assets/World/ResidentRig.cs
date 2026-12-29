@@ -16,7 +16,7 @@ namespace Hills
         readonly Vector3[] rest;
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, SharedStud, Feed, Winch, Flint, Rod, Spear }
+        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, SharedStud, Feed, Winch, Flint, Rod, Spear, Smith }
         internal Quaternion LoadRotation {get; private set;}
         (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float seconds,float amount) idle)? previous;
         internal Vector3 Belt {get; private set;}
@@ -27,6 +27,7 @@ namespace Hills
         readonly Fitted fitted;
         readonly float stature, waist, shoulders;
         internal float Stature => stature;
+        internal Vector3 ApronFit => new Vector3(1+.36f*(waist-1),1,1+.15f*(waist-1))*stature;
         // Face IDs are stable even after a departure changes the roster order.
         internal static readonly (string asset,float height,float waist,float shoulders)[] Cast={
             ("Marta",.95f,1,1), ("Liv",.958f,1.36f,1.11f), ("Erik",1.04f,1.17f,1.28f),
@@ -226,8 +227,9 @@ namespace Hills
                     hand=Vector3.Lerp(hand,arc,lift);
                     ToolGrip=hand*stature;
                 }
+                if(hold==Hold.Smith) hand=(feed+Vector3.right*(s*.054f))/stature;
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
-                if(winding || cradle || building || flint || hold==Hold.Axe || (spear && side==1) || hold is Hold.Cart or Hold.Feed)
+                if(winding || cradle || building || flint || hold==Hold.Axe || (spear && side==1) || hold is Hold.Cart or Hold.Feed or Hold.Smith)
                 {
                     var span=hand-shoulder;
                     var pole=Vector3.ProjectOnPlane(new Vector3(s*.63f,-1,-.72f),span).normalized;
@@ -252,7 +254,7 @@ namespace Hills
                     loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold);
                 return;
             }
-            fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch,working ? default : idle);
+            fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch,working ? default : idle,hold==Hold.Smith ? lift/stature : -1);
             if(!working && idle.amount>0 && weight<1) Settle(idle.seconds,idle.amount*(1-weight));
             ApplySkin();
         }

@@ -22,7 +22,7 @@ namespace Hills
         readonly List<(Site mill,int x,int z)> mills=new();
         readonly Pole[] original;
         static bool NeedsLead(Town town,Site s) => s.Complete &&
-            (s.Kind==Kind.Sawmill || town.District && (s.DistrictKit || s.Kind==Kind.FamilyCottage));
+            (s.Kind==Kind.Sawmill || (s.Kind==Kind.Blacksmith && s.Motor) || town.District && (s.DistrictKit || s.Kind==Kind.FamilyCottage));
 
         internal bool Matches(Town town)
         {
