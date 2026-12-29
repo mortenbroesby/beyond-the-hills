@@ -16,7 +16,7 @@ namespace Hills
         readonly Vector3[] rest;
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, Feed, Winch, Flint, Rod, Spear, Smith }
+        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, Feed, Winch, Flint, Rod, Spear, Smith, HandFit }
         internal Quaternion LoadRotation {get; private set;}
         (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float seconds,float amount) idle,float smile)? previous;
         internal Vector3 Belt {get; private set;}
@@ -94,9 +94,10 @@ namespace Hills
             // A saw stroke comes from the elbow. Keep the bracing shoulder
             // over the work instead of dipping the whole body on every push.
             bool sawing=hold==Hold.Saw;
-            float drive=sawing ? (.51f+.19f*strike)*lift : strike;
+            bool handFit=hold==Hold.HandFit;
+            float drive=handFit ? (.42f+.18f*strike)*lift : sawing ? (.51f+.19f*strike)*lift : strike;
             float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-drive*.035f;
-            bool building=hold is Hold.Builder or Hold.Saw;
+            bool building=handFit || hold is Hold.Builder or Hold.Saw;
             bool rack=hold==Hold.Rack;
             bool stud=hold==Hold.Stud;
             bool cradle=rack || stud || hold is Hold.Trout or Hold.Timber;
@@ -222,6 +223,8 @@ namespace Hills
                         float travel=Lerp(.044f,.31f-.114f/stature,strike);
                         arc=new Vector3(.235f,.418f+.092f/stature,travel);
                     }
+                    else if(handFit)
+                        arc=new Vector3(Lerp(.014f,.138f,strike),.46f,.395f);
                     else if(building) arc+=new Vector3(.021f,.034f,.064f)*Sin(PI*strike);
                     hand=Vector3.Lerp(hand,arc,lift);
                     ToolGrip=hand*stature;

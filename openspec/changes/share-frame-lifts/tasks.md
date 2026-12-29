@@ -17,3 +17,10 @@ After integrating 93085c25 the 1280 × 720 crew journey passed pause, reduced mo
 The revised crew proof failed on #501 because the workers lifted staged timber. The first independent run exposed a missing trestle on the first frame after restore. A worker restored at a crew station now starts in the working pose.
 
 ValleyBuild.ProofMac with #503 passed crew at 1100 × 680 and 390 × 844. Reviewed CrewRestored and 50 VALLEY_WORK_FRAMES=1 samples at 20 Hz. Builders saw separately and work by hand, with the far worker partly obscured by the corner post at this bearing. Checked two and three stations, tool state, stock, reduced motion, reducing to one, restoring and completion. Worker-motion, recovery, forge and saw-feed passed at 1280 × 720. No exhaustive survey of every layout or bearing.
+
+## Hand fitting after #504
+
+- [x] 7. Replace empty-handed construction swings with supported joint work.
+- [x] 8. Check both palms, quiet motion, tools and release, and compare the packaged crew footage.
+
+Compared 50 frames at 20 Hz from the same camera in #504 and after integrating #505. The right worker previously dipped with neither a tool nor a workpiece. With both warehouse benches forward of the posts the worker braces the board and slides the other palm toward the peg. ValleyBuild.ProofMac passed crew at 1100 × 680 and 390 × 844 with contact, tool, release and reduced-motion checks. Worker-motion, saw-feed, recovery and forge passed at 1280 × 720. No Web or physical phone check.

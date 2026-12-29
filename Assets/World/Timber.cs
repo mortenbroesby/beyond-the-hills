@@ -627,7 +627,22 @@ namespace Hills
             foreach(var actor in walkers)
             {
                 var worker=actor.Resident;
-                if(worker.SiteIndex!=index || worker.BuildTicks<=0) continue;
+                if(worker.SiteIndex!=index || worker.BuildTicks<=0)
+                {
+                    if(actor.Trestle && actor.Trestle.enabled && worker.Task!=Work.Processing && worker.Task!=Work.Dismantle)
+                        throw new System.Exception("Bench followed a released builder");
+                    continue;
+                }
+                if(!worker.HasHammer)
+                {
+                    if(!actor.Trestle || !actor.Trestle.enabled) throw new System.Exception("Missing hand work");
+                    var bench=actor.Trestle.transform;
+                    var left=bench.InverseTransformPoint(WorkerPalm(worker,0));
+                    var right=bench.InverseTransformPoint(WorkerPalm(worker,1));
+                    if(Vector3.Distance(left,new Vector3(-.14f,.458f,.365f))>.02f ||
+                        right.x<0 || right.x>.16f || Abs(right.y-.46f)>.02f || Abs(right.z-.395f)>.02f)
+                        throw new System.Exception($"Hands clear of the joint {left} {right}");
+                }
                 if(FrameJob(actor)!=null || actor.Hammer.enabled!=worker.HasHammer)
                     throw new System.Exception("Builder left independent work");
                 var foot=rack.House.InverseTransformPoint(actor.Root.position);
