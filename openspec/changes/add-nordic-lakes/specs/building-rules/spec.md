@@ -11,3 +11,7 @@ Both outdoor landscapes SHALL include two distinct, persistent lakes in the west
 #### Scenario: Separate lakes and river
 - **WHEN** water advances or the landscape is restored in the same build
 - **THEN** both lakes retain their outline and quiet surface without changing river flow, bridge widths or authored challenge maps
+
+#### Scenario: Approach the sheltered bay
+- **WHEN** a resident approaches the broad lake
+- **THEN** a dry wooded point encloses a cove, with broken pale rock and warm shallows visible along parts of the shore

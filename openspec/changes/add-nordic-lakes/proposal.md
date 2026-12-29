@@ -9,3 +9,5 @@ Add two original lake basins to the shared western terrain of River Meadow and G
 ## Impact
 
 Terrain survey, open-world water presentation, tests and staged player views. No new economy, input or HUD.
+
+Use Swedish inland photography for the shore treatment. Keep the land accessible.
