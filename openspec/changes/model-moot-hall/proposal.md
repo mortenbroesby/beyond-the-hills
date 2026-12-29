@@ -10,4 +10,4 @@ Replace the completed hall exterior with a honey timber truss, flared shingled g
 
 Decisions 11, 12, 15, 19, 22 and 27. Exterior and matching player proof only. No new building, event, audio, production or UI rules.
 
-Owner refinement: bake modest use and exposure into the completed model only.
+The owner chose the clean model after a visual comparison. Path ideas remain concept art only.
