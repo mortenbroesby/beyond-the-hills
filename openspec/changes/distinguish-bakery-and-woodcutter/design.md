@@ -13,3 +13,7 @@ The shared loaf mesh showed dark upright spikes on the new counter. Correct the 
 ## Profile correction
 
 Rack5 shows a centred peak, a level tie and isolated green dots. Offset the ridge above the chopping bay, lower the rack eave, fit the back wall and braces to the two pitches, and lay broken strips of moss on lapped shakes. Loaves3 shows a flat bright wall behind the bread and a narrow stack. Recess the counter in a shaded opening, support the cloth, articulate the door and broaden the brick courses into a block oven. Build the new roofs on both structures without changing the general house roof. Compare to the original views at the same camera and check both at normal zoom.
+
+## Local plaster
+
+The shared building shader derives directional grain from object coordinates. Isolate the existing dome triangles in the bakery and give them a matte clay finish with fine directionless mottling. Retain construction clipping, outdoor light, discovery and picking. Do not edit global shaders. Capture matched idle and lit close, side and normal views before and after.

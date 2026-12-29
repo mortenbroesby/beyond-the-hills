@@ -30,3 +30,8 @@ The woodcutter and bakery SHALL show actual local stock on their distinct exteri
 - **WHEN** the player turns around the bakery
 - **THEN** stepped brown shakes overlap, brick courses widen at the oven, and the blue awning projects over a dark serving recess beside the detailed plank door
 - **AND** the existing flour, bread and drive positions still function
+
+#### Scenario: Oven plaster
+- **WHEN** viewed idle or baking at a close, side or village distance
+- **THEN** the dome has warm matte plaster and shaded curvature without wood fibres or horizontal stripes
+- **AND** the arch, stack, silhouette and other buildings retain their existing materials and behaviour

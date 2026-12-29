@@ -13,3 +13,7 @@ Decisions 17, 19, 20, 22, 23 and 27. Exterior models, visible stock, oven effect
 ## Owner revision after #513
 
 Rework the shallow symmetrical woodcutter and flat bakery toward approved panels A and B. Change geometry and material relief within the same plots. Keep the existing camera, stock, jobs and connection rules.
+
+## Oven surface feedback
+
+Remove directional timber bands from the bakehouse dome only. Preserve its shape, arch, stack and working fire.
