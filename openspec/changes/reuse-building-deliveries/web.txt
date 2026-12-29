@@ -1,0 +1,33 @@
+PROFILE begin WebGLPlayer 1280 720 ANGLE (Intel, ANGLE Metal Renderer: Intel(R) Iris(TM) Plus Graphics 640, Unspecified Version)
+PROFILE metric setup 1 9894000 9894000 9894000
+PROFILE memory -1 63668224 194245264 205375185
+PROFILE scene BuildingRush 32 30 12
+PROFILE phase original 22098 299 32 30
+PROFILE decisions original passes=299 pickups=2 claims=2 over33ms=272
+PROFILE metric original.dispatch 299 300 1400 16000
+PROFILE metric original.frame 300 57000 184000 340000
+PROFILE metric original.tick 299 8000 28000 66000
+PROFILE metric original.refresh 300 7000 144000 265000
+PROFILE metric original.residents 300 3000 9000 49000
+PROFILE metric original.buildings 300 0 137000 253000
+PROFILE metric original.gardens 300 2000 7000 45000
+PROFILE metric original.other 300 1000 7000 21000
+PROFILE metric original.gc 300 2066 2642 724580
+PROFILE stock original replacements=21 scans=21
+PROFILE stock reproduced
+PROFILE metric setup 1 5429000 5429000 5429000
+PROFILE memory -1 65781760 194929336 206829161
+PROFILE phase incremental 19977 299 32 30
+PROFILE decisions incremental passes=299 pickups=2 claims=2 over33ms=262
+PROFILE metric incremental.dispatch 299 300 1400 11400
+PROFILE metric incremental.frame 300 56000 145000 211000
+PROFILE metric incremental.tick 299 8000 33000 91000
+PROFILE metric incremental.refresh 300 7000 18000 126000
+PROFILE metric incremental.residents 300 3000 7000 38000
+PROFILE metric incremental.buildings 300 0 1000 119000
+PROFILE metric incremental.gardens 300 2000 5000 19000
+PROFILE metric incremental.other 300 1000 5000 25000
+PROFILE metric incremental.gc 300 2066 2564 721886
+PROFILE stock incremental replacements=11 scans=2
+PROFILE stock checks passed
+PROFILE done
