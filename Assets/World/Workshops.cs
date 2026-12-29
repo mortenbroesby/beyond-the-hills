@@ -551,31 +551,29 @@ namespace Hills
             Block(0,eave+rise+.021f,Centre,.226f,.076f,.226f,Tar);
         }
 
-        // The narrow roof shelters the drive and leaves the feed rollers visible.
-        void MillShed(float w,float d,int stage)
+        // A low line shaft behind the saw leaves the log and blade exposed
+        // from both banks. Its trestles go up before the decks and rollers.
+        void SawBench(float w,float d,int stage)
         {
-            const float roofDepth=.401f,eave=1.48f,rise=.455f;
-            int roof=vertices.Count;
-            Frame(roofDepth,w,eave,rise,Pine);
-            if(stage==4) Shingles(roofDepth,w,eave,rise,Dye(0x714431),Heart);
-            for(int i=roof;i<vertices.Count;i++)
+            float rear=Centre+d-.21f;
+            for(int i=-1;i<=1;i++)
             {
-                var v=vertices[i];
-                vertices[i]=new Vector3(v.z-Centre,v.y,Centre+d-roofDepth-v.x);
+                float x=i*1.45f;
+                for(int end=-1;end<=1;end+=2)
+                {
+                    float z=rear+end*.172f;
+                    Post(x,.576f,z,.119f,.69f,.112f,Bark);
+                    Beam(new Vector3(x,.48f,z),new Vector3(x+.32f,.9f,z),.059f,Pine);
+                    Beam(new Vector3(x,.48f,z),new Vector3(x-.32f,.9f,z),.059f,Pine);
+                }
+                Block(x,.903f,rear,.751f,.106f,.49f,Heart);
+                if(stage<4) continue;
+                Block(x,1.005f,rear,.183f,.123f,.269f,Iron);
+                Log(new Vector3(x-.097f,1.101f,rear),new Vector3(x+.097f,1.101f,rear),.094f,Iron,Iron);
             }
             for(int side=-1;side<=1;side+=2)
             {
-                float x=side*1.14f;
-                Post(x,.849f,Centre+d,.114f,1.235f,.104f,Bark);
-                if(stage==4)
-                {
-                    float z=Centre+d-2*roofDepth;
-                    Beam(new Vector3(side*w,1.12f,z),new Vector3(side*(w-.38f),eave,z),.082f,Heart);
-                    Block(side*w,1.223f,z,.145f,.057f,.142f,Iron);
-                    Block(side*w,1.223f,z-.078f,.042f,.038f,.023f,Ochre);
-                }
-                for(int end=-1;end<=1;end+=2)
-                    Beam(new Vector3(x,1.12f,Centre+d),new Vector3(x+end*.36f,eave,Centre+d),.084f,Heart);
+                Block(side*w*.5f,.69f,rear+.173f,w,.097f,.086f,Bark);
                 if(stage<3) continue;
                 // Broad loading decks. The inlet has upright stops for two pairs of round logs.
                 for(int i=-4;i<=4;i++)
@@ -592,8 +590,6 @@ namespace Hills
                         Block(foot,.648f,z,.085f,.053f,.063f,Iron);
                     }
                 }
-                for(int i=0;i<4;i++)
-                    Block(side*w/2,.334f+i*.163f,Centre+d,w,.155f,.069f,Weather(Dye(0x99492c)));
                 if(stage<4) continue;
                 for(int i=0;i<3;i++)
                 {
@@ -619,12 +615,16 @@ namespace Hills
             Beam(new Vector3(.48f,.29f,-.15f),FeedPivot,.087f,Iron);
             Block(.48f,.128f,-.5f,.14f,.256f,.123f,Bark);
             Block(0,1.557f,.04f,.105f,.084f,.755f,Heart);
-            Block(0,1.338f,Centre+d,2*w,.122f,.095f,Bark);
-            for(int i=-1;i<=1;i++)
+            Log(new Vector3(-1.68f,1.101f,rear),new Vector3(1.68f,1.101f,rear),.055f,Iron,Heart);
+            for(int side=-1;side<=1;side+=2)
             {
-                float x=i*1.45f;
-                Log(new Vector3(x,1.117f,.903f),new Vector3(x,1.117f,1.244f),.167f,Bark,Heart);
-                Log(new Vector3(x,1.117f,.858f),new Vector3(x,1.117f,.903f),.062f,Iron,Iron);
+                float x=side*1.078f;
+                Log(new Vector3(x-.115f,1.101f,rear),new Vector3(x+.115f,1.101f,rear),.196f,Bark,Heart);
+                for(int rim=-1;rim<=1;rim+=2)
+                {
+                    float edge=x+rim*.09f;
+                    Log(new Vector3(edge-.016f,1.101f,rear),new Vector3(edge+.016f,1.101f,rear),.204f,Iron,Iron);
+                }
             }
         }
 
@@ -809,7 +809,7 @@ namespace Hills
                 if(stage>=2)
                 {
                     if(store) Storehouse(halfWidth,halfDepth,stage);
-                    else MillShed(halfWidth,halfDepth,stage);
+                    else SawBench(halfWidth,halfDepth,stage);
                 }
                 if(store) for(int i=0;i<vertices.Count;i++) vertices[i]+=new Vector3(-.4f,0,.46f);
                 return Join(label);
