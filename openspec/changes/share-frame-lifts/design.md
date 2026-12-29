@@ -11,3 +11,7 @@ Use the warehouse journey to check separated positions, tools, stock, reduced mo
 ## Hand fitting
 
 Reuse the scaled trestle and left palm brace when a builder has no hammer. Move the free palm along the joint, pause and reset without an overhead swing or repeated deep squat. Leave room to see the flank bench from the front. Preserve solo lifts, dismantling, hammer loans and speed. Check contact against the actual bench in the warehouse journey and review the same camera as #504.
+
+## Replace the palm sweep
+
+Both hands follow one bench plane on a clear lane in front of the peg. Push with the shoulders, release pressure on the return and settle in contact for reduced motion. A dark wooden stock, iron and two distinct grips identify the plane. Keep this part of the workstation, with no hammer issue or change to work time. Review scale, palms, sole, posture and release in the warehouse journey.

@@ -24,3 +24,8 @@ ValleyBuild.ProofMac with #503 passed crew at 1100 × 680 and 390 × 844. Review
 - [x] 8. Check both palms, quiet motion, tools and release, and compare the packaged crew footage.
 
 Compared 50 frames at 20 Hz from the same camera in #504 and after integrating #505. The right worker previously dipped with neither a tool nor a workpiece. With both warehouse benches forward of the posts the worker braces the board and slides the other palm toward the peg. ValleyBuild.ProofMac passed crew at 1100 × 680 and 390 × 844 with contact, tool, release and reduced-motion checks. Worker-motion, saw-feed, recovery and forge passed at 1280 × 720. No Web or physical phone check.
+
+## Planing after #506
+
+- [ ] 9. Replace the unexplained arm sweep with a two-handed plane stroke.
+- [ ] 10. Verify the grips and sole, scale, return, reduced motion and crew release in the player.
