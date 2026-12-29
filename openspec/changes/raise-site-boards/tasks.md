@@ -1,0 +1,4 @@
+- [ ] 1. Reproduce the unsupported board and inspect existing tool contact.
+- [ ] 2. Connect one builder and the actual staged timber to frame progress.
+- [ ] 3. Vary hammer motion and verify the working end and grip.
+- [ ] 4. Review the packaged sequence, interrupted work, recovery and both layouts.
