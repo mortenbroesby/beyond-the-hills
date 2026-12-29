@@ -315,6 +315,7 @@ namespace Hills
             public Worker Sawyer;
             public bool Claimed;
             public float Roll=1;
+            public int RollFrom;
             public int Stroke,Remaining;
             public int[] Displayed;
             public float Arrival;
@@ -457,7 +458,7 @@ namespace Hills
             if(count==rack.Count && (kind!=Kind.Sawmill || rack.Inputs==site.Logs)) return;
             if(kind==Kind.Sawmill)
             {
-                if(rack.Inputs>site.Logs && site.Logs>0) rack.Roll=0;
+                if(rack.Inputs>site.Logs && site.Logs>0) { rack.RollFrom=0; rack.Roll=0; }
                 if(rack.Count>=0 && site.ReadyCount>rack.Count-rack.Inputs) rack.Arrival=0;
                 else if(site.ReadyCount==0 || rack.Count<0) rack.Arrival=1;
             }
@@ -495,7 +496,10 @@ namespace Hills
                 item.GetComponent<MeshFilter>().sharedMesh=mesh;
                 if(kind==Kind.Hall) item.localRotation=Quaternion.Euler(90,0,0);
                 if(kind==Kind.Sawmill)
+                {
+                    if(n!=0 || site.Logs==0 || rack.Roll==0) item.localRotation=Quaternion.identity;
                     item.localScale=Vector3.one;
+                }
                 item.localPosition=at;
                 item.gameObject.SetActive(true);
             }
@@ -606,7 +610,8 @@ namespace Hills
                     if(rack.Site.Kind==Kind.Sawmill && rack.Count>=0 && rack.Inputs==0 && rack.Site.Logs==1)
                         foreach(var actor in walkers)
                             if(actor.Reach.Site==rack.Site && actor.Reach.Trip==Work.HaulLog &&
-                                actor.Reach.Bend>0 && actor.Resident.Cargo==Good.None) rack.Roll=0;
+                                actor.Reach.Bend>0 && actor.Resident.Cargo==Good.None)
+                            { rack.RollFrom=1; rack.Roll=0; }
                     ShowTradeRack(rack);
                     if(rack.Site.Kind==Kind.Sawmill) CutTimber(rack,delta,reduced);
                     continue;

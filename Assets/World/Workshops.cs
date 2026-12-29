@@ -556,7 +556,7 @@ namespace Hills
 
         // A low line shaft behind the saw leaves the log and blade exposed
         // from both banks. Its trestles go up before the decks and rollers.
-        internal const float SawDeckZ=-.51f;
+        internal const float SawDeckZ=-.51f, SawDeckX=1.52f, RollerTop=.526f+.057f;
 
         void SawBench(float w,float d,int stage)
         {
@@ -582,17 +582,18 @@ namespace Hills
                 if(stage<3) continue;
                 // Broad loading decks. The inlet has upright stops for two pairs of round logs.
                 for(int i=-4;i<=4;i++)
-                    Block(side*1.52f+i*.145f,.216f,SawDeckZ,.14f,.088f,.62f,Weather(Pine));
+                    Block(side*SawDeckX+i*.145f,RollerTop-.044f,SawDeckZ,.14f,.088f,.62f,Weather(Pine));
                 for(int end=-1;end<=1;end+=2)
                 {
-                    float foot=side*1.52f+end*.48f;
-                    Block(foot,.077f,SawDeckZ,.115f,.192f,.554f,Bark);
+                    float foot=side*SawDeckX+end*.48f;
+                    float height=RollerTop-.088f;
+                    Block(foot,height/2,SawDeckZ,.115f,height,.554f,Bark);
                     if(side>0) continue;
                     for(int lip=-1;lip<=1;lip+=2)
                     {
                         float z=SawDeckZ+.285f*lip;
-                        Block(foot,.429f,z,.075f,.454f,.053f,Red);
-                        Block(foot,.648f,z,.085f,.053f,.063f,Iron);
+                        Block(foot,RollerTop+.169f,z,.075f,.454f,.053f,Red);
+                        Block(foot,RollerTop+.388f,z,.085f,.053f,.063f,Iron);
                     }
                 }
                 if(stage<4) continue;
@@ -602,8 +603,10 @@ namespace Hills
                     Block(post,.43f,.04f,.127f,.402f,.466f,Bark);
                     Block(post,.528f,.04f,.163f,.077f,.499f,Heart);
                 }
-                for(int end=-1;end<=1;end+=2)
-                    Block(side*1.081f,.565f,.04f+end*.201f,2.088f,.088f,.071f,Iron);
+                // Keep the rear guide continuous. Leave a loading gap between the stops.
+                Block(side*1.081f,.565f,.241f,2.088f,.088f,.071f,Iron);
+                Block(side*.576f,.565f,-.161f,1.078f,.088f,.071f,Iron);
+                Block(side*2.025f,.565f,-.161f,.20f,.088f,.071f,Iron);
                 for(int i=0;i<11;i++)
                 {
                     float roller=side*(.134f+i*.189f);
