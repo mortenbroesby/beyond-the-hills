@@ -706,7 +706,7 @@ As mayor, Liv aims for a [two-bed cottage](https://github.com/mortenbroesby/beyo
 
 The sawmill works outdoors. Select it and choose **Walk to sawmill**. At the [loading area](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Sawmill/Loading.png), **Deliver log** or **Take plank** moves one item. A reserved board stays with its carrier. Open **Workplace** for orders.
 
-The woodcutter, quarry, hauling post, forester’s lodge and fishery also work outdoors. Tap **Workplace** for orders or staffing. To go underground, equip the pickaxe and choose **Go to mine** in Pack. Walking to the quarry keeps Runa above ground.
+The blacksmith, woodcutter, quarry, hauling post, forester’s lodge and fishery also work outdoors. Tap **Workplace** for orders or staffing. To go underground, equip the pickaxe and choose **Go to mine** in Pack. Walking to the quarry keeps Runa above ground.
 
 In Village view, select a finished building with a room and choose [Inside](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/RoomOrders/Inspect.png). Look around without moving Runa. **Stairs** changes floors. **Outside** returns to the village map.
 
@@ -1082,7 +1082,7 @@ Open `Builds/Mac/Beyond the Hills.app`. The ordinary build excludes scripted che
 "Builds/ProofMac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
 
-For the blacksmith, append `-valleyScenario forge` for the three staffed drives, grip and impact checks, reduced motion, room view and motor controls. Use `-valleyScenario forge-motion` for 24 fps stroke frames.
+For the blacksmith, append `-valleyScenario forge` for the three staffed drives, grip and impact checks, reduced motion, outdoor-only access and motor controls. Use `-valleyScenario forge-motion` for 24 fps stroke frames.
 
 For the solo start, append `-valleyScenario meadow` to follow Runa from a temporary stop through fishing, cooking, a favour, building, invitation and recovery.
 

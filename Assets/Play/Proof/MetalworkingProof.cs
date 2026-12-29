@@ -138,11 +138,10 @@ namespace Hills
                     reduced=true;
                     world.Refresh(0,true);
                     world.CheckForgePose(1,true,false);
-                    OpenRoom(new RoomVisit(s),true);
+                    if(!s.Outdoor || s.Enterable) throw new Exception("Forge must remain outdoors");
                     Shot("ForgeSteady");
                     break;
                 case 8: case 14: case 18:
-                    if(step==8) Back();
                     Advance(24);
                     if(town.Iron!=1 || town.Ore!=0 || town.Charcoal!=0) throw new Exception("Forge return");
                     world.CheckForgePose(1,false,false);
@@ -150,6 +149,12 @@ namespace Hills
                     break;
                 case 9: case 19:
                     SelectSite(1,true);
+                    RefreshScreen();
+                    for(int i=0;i<siteLayer.childCount;i++)
+                        if(siteLayer[i] is SiteAction key && key.Command is MapCommand.Inside or MapCommand.Enter)
+                            throw new Exception("Room action at open forge");
+                    ExecuteMap(MapCommand.Inside,0);
+                    if(visit!=null) throw new Exception("Stale Inside opened the forge");
                     Shot("Forge"+step+"Controls");
                     break;
                 case 20:

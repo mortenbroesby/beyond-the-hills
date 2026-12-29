@@ -53,9 +53,6 @@ namespace Hills
                     Beam(new Vector3(-.41f,.825f,0),new Vector3(.697f,.984f,0),.084f,Iron);
                     Block(.636f,.984f,0,.106f,.107f,.462f,Red);
                     break;
-                case Kind.Blacksmith:
-                    ForgeStand();
-                    break;
                 case Kind.Carpenter:
                     Trestle(Red);
                     // Wooden screw vise and the joiner's bright brass rule.
@@ -103,11 +100,11 @@ namespace Hills
                 Block(0,.585f,-.455f,2.34f,.074f,.069f,Bark);
             }
 
-            void Hearth(bool kiln)
+            void Hearth()
             {
                 // Dark arched throat and a pale stone rim.
-                Color casing=kiln ? brick : Stone;
-                Block(0,1.34f,-.21f,kiln ? 1.18f : .91f,1.43f,.27f,soot);
+                Color casing=brick;
+                Block(0,1.34f,-.21f,1.18f,1.43f,.27f,soot);
                 for(int i=0;i<4;i++)
                     Block(0,1.39f+i*.182f,-.29f,1.28f-.128f*i,.17f,.18f,Weather(casing));
                 for(int i=-1;i<=1;i+=2)
@@ -123,8 +120,7 @@ namespace Hills
                         new Vector3(.249f,.385f,.28f),i==0 ? Heart : Weather(casing),Quaternion.Euler(0,0,-20*i));
                 }
                 Block(0,.44f,-.31f,2.16f,.115f,.435f,Slate);
-                if(kiln)
-                    for(int i=-2;i<=2;i++) Block(i*.2f,.77f,-.496f,.044f,.53f,.05f,Iron);
+                for(int i=-2;i<=2;i++) Block(i*.2f,.77f,-.496f,.044f,.53f,.05f,Iron);
             }
 
             switch(kind)
@@ -149,7 +145,7 @@ namespace Hills
                     }
                     break;
                 case Kind.Kiln:
-                    if(feature) Hearth(true);
+                    if(feature) Hearth();
                     else
                     {
                         for(int i=-1;i<=1;i+=2)
@@ -158,21 +154,6 @@ namespace Hills
                             Slat(i*.731f,.514f,-.249f,.449f,.64f,i*21,Slate);
                             Slat(i*.816f,.286f,-.26f,.468f,.104f,i*21,steel);
                             Slat(i*.206f,1.898f,-.23f,.332f,.097f,i*21,Iron);
-                        }
-                    }
-                    break;
-                case Kind.Blacksmith:
-                    if(feature) Hearth(false);
-                    else
-                    {
-                        Block(0,1.278f,-.167f,2.38f,.243f,.114f,Iron);
-                        for(int i=-1;i<=1;i++)
-                        {
-                            float height=1.478f+.157f*i;
-                            Block(i*.729f,height-.51f,-.294f,.125f,1.211f,.131f,Heart);
-                            Block(i*.729f,height,-.294f,.597f,.294f,.289f,Slate);
-                            Block(i*.729f-.258f,height,-.294f,.104f,.337f,.321f,steel);
-                            Block(i*.729f,height-.861f,-.294f,.152f,.484f,.175f,Dye(0x9c422b));
                         }
                     }
                     break;

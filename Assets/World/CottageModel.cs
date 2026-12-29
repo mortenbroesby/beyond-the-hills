@@ -72,15 +72,14 @@ namespace Hills
                 Kind.Forager => (Dye(0xb78a58),Spruce,Dye(0x7f943e)),
                 Kind.Windmill => (Heart,Slate,Dye(0xa37741)),
                 Kind.Kiln => (Dye(0x99624d),Bark,Red),
-                Kind.Blacksmith => (Dye(0x777878),Iron,Dye(0xb5522e)),
                 Kind.Warehouse => (Dye(0xb38456),Dye(0x3e5e65),Ochre),
                 Kind.Carpenter => (Heart,Ochre,Red),
                 _ => (Dye(0xb67d48),Bark,Red)
             };
         }
 
-        static bool Masonry(Kind kind) => kind is Kind.Blacksmith or Kind.Kiln;
-        static bool Workshop(Kind kind) => kind is Kind.Windmill or Kind.Kiln or Kind.Blacksmith or Kind.Carpenter;
+        static bool Masonry(Kind kind) => kind==Kind.Kiln;
+        static bool Workshop(Kind kind) => kind is Kind.Windmill or Kind.Kiln or Kind.Carpenter;
 
         internal Mesh RoomStation(RoomVisit room)
         {
