@@ -15,5 +15,5 @@ A staffed construction site SHALL show multiple builders working individually ar
 
 #### Scenario: Building without a hammer
 - **WHEN** a builder without a hammer works at a construction station
-- **THEN** one hand steadies a board and the other checks its joint on a visible trestle
-- **AND** the builder has no tool, holds contact in reduced motion and puts away the bench on leaving the job
+- **THEN** both hands grip a wooden plane that travels along the board on a visible trestle
+- **AND** the builder borrows no hammer, holds contact in reduced motion and puts away the bench on leaving the job

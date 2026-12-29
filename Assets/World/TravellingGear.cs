@@ -219,7 +219,7 @@ namespace Hills
                 if(oneHanded || !loaded && lift>0)
                     arms[3]=joints[(int)Bone.RArm+1]*pattern.ToolBind;
                 // Lock the spear hand through the entire stride. Leave the other arm free.
-                float Reach(float mark) => oneHanded && mark<0 ? 0 : hold==Hold.Spear ? 1 :
+                float Reach(float mark) => oneHanded && mark<0 ? 0 : hold==Hold.Spear ? 1 : hold==Hold.Plane ? lift :
                     loaded ? 1 : Max(mark>0 ? lift : 0,Max(strike,tend));
                 var gripPoint=joints[(int)Bone.RHand].MultiplyPoint3x4(Vector3.zero);
                 for(int i=0;i<posed.Length;i++)

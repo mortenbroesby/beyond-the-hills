@@ -9,6 +9,8 @@ namespace Hills
         // Procedural arm targets for the traveller and the fitted villagers.
         enum Bone { LArm, LSleeve, LHand, RArm, RSleeve, RHand, Count }
 #if VALLEY_PROOF
+        // Fitted arm starts at 10 on the right, with the wrist two bones below.
+        internal Vector3 RightGripAxis => fitted.World[12].MultiplyVector(Vector3.forward).normalized;
         internal Vector3 Palm(int side) => joints[Arm(side)+2].MultiplyPoint3x4(Vector3.zero)*stature;
 #endif
         static int Arm(int side) => (int)(side==0 ? Bone.LArm : Bone.RArm);
@@ -16,7 +18,7 @@ namespace Hills
         readonly Vector3[] rest;
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, Feed, Winch, Flint, Rod, Spear, Smith, HandFit }
+        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, Feed, Winch, Flint, Rod, Spear, Smith, Plane }
         internal Quaternion LoadRotation {get; private set;}
         (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float seconds,float amount) idle,float smile)? previous;
         internal Vector3 Belt {get; private set;}
@@ -94,10 +96,10 @@ namespace Hills
             // A saw stroke comes from the elbow. Keep the bracing shoulder
             // over the work instead of dipping the whole body on every push.
             bool sawing=hold==Hold.Saw;
-            bool handFit=hold==Hold.HandFit;
-            float drive=handFit ? (.42f+.18f*strike)*lift : sawing ? (.51f+.19f*strike)*lift : strike;
+            bool planing=hold==Hold.Plane;
+            float drive=planing ? (.5f+.21f*strike)*lift : sawing ? (.51f+.19f*strike)*lift : strike;
             float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-drive*.035f;
-            bool building=handFit || hold is Hold.Builder or Hold.Saw;
+            bool building=planing || hold is Hold.Builder or Hold.Saw;
             bool rack=hold==Hold.Rack;
             bool stud=hold==Hold.Stud;
             bool cradle=rack || stud || hold is Hold.Trout or Hold.Timber;
@@ -111,6 +113,7 @@ namespace Hills
             // the hands without dropping the hips below a high load.
             float bend=handling ? tend*SmoothStep(1,0,InverseLerp(.39f,.72f,feed.y)) : tend;
             var shift=new Vector3(.018f*wave-.023f*brace,rise-.166f*bend-.032f*brace,-.046f*bend-.025f*brace);
+            if(planing) shift.x+=feed.x*.56f*lift;
             // A low stack needs a squat. Keep the boots planted and use
             // less knee and hip travel for the higher rack and infeed.
             if(handling) shift.y-=Max(0,.35f-feed.y)*.53f*tend;
@@ -178,7 +181,9 @@ namespace Hills
                         new Vector3(.084f,.166f,.337f),tend);
                 if(flint && side==0)
                     hand=Vector3.Lerp(hand,new Vector3(-.2f,.52f-.09f*strike,.19f-.12f*strike),lift);
-                if(building && side==0) hand=Vector3.Lerp(hand,new Vector3(-.14f,.458f,.365f),brace);
+                if(planing)
+                    hand=Vector3.Lerp(hand,feed+new Vector3(s*.064f,.069f,0),lift);
+                else if(building && side==0) hand=Vector3.Lerp(hand,new Vector3(-.14f,.458f,.365f),brace);
                 if(hold==Hold.Axe)
                 {
                     // Both hands share one haft. At impact the cutting edge
@@ -199,7 +204,7 @@ namespace Hills
                     LoadRotation=Quaternion.Slerp(Quaternion.Euler(Lerp(-25,-3,strike),-6,0),
                         Quaternion.Euler(-28,-83,0),lift);
                 }
-                else if(side==1 && !stud)
+                else if(side==1 && !stud && !planing)
                 {
                     var raised=shoulder+new Vector3(.085f,.21f,.197f);
                     var impact=shoulder+new Vector3(.042f,-.21f,.311f);
@@ -223,8 +228,6 @@ namespace Hills
                         float travel=Lerp(.044f,.31f-.114f/stature,strike);
                         arc=new Vector3(.235f,.418f+.092f/stature,travel);
                     }
-                    else if(handFit)
-                        arc=new Vector3(Lerp(.014f,.138f,strike),.46f,.395f);
                     else if(building) arc+=new Vector3(.021f,.034f,.064f)*Sin(PI*strike);
                     hand=Vector3.Lerp(hand,arc,lift);
                     ToolGrip=hand*stature;

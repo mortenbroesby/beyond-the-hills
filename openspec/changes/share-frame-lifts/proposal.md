@@ -9,3 +9,7 @@ Replace the shared lift with separate building positions. A lone builder retains
 ## Hand work after #504
 
 The builder without a loaned hammer bends into empty space at the corner post. Give this worker a visible board to steady and check by hand.
+
+## Legible bench work after #506
+
+The bare palm stroke still looks unexplained. Show the builder smoothing the board with a two-handed wooden plane that stays at the bench.
