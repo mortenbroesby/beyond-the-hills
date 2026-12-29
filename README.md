@@ -49,9 +49,11 @@ Established village and Building rush have working fields. In [Building rush](ht
 
 ### Find a home in River Meadow
 
-Choose **Start as Runa** to follow the river into the selected landscape. **Skip** and Escape return control immediately. Reduced motion, village starts and saved journeys bypass the camera sequence. On arrival, **Break the seal** to read Signe’s note or choose **Later**. Reading makes no promise. Talk to her at the trading post to agree to help.
+Choose **Start as Runa** to see four painted memories of a red ribbon, then follow the skiff into the selected landscape. **Skip** and Escape return control immediately. Reduced motion, village starts and saved journeys bypass the camera sequence. On arrival, **Break the seal** to read Signe’s note or choose **Later**. Reading makes no promise. Talk to her at the trading post to agree to help.
 
 From Signe’s letter or **Actions → Missions**, follow supper, shelter, the mill and the inn in any order. Progress reflects the current valley. **Go fishing** starts a real trip. Use **Reel** on the cast to play for your catch.
+
+**Lantern Night** begins with Edda’s invitation. Accept, walk to the inn and wait until 18:00. Choose **Lantern Night** at the door, call Signe and Nils and match each verse to a lantern. A mistake gives you a hint. Leaving early lets you start again that evening. The lights stay on until closing. You can also join the table directly.
 
 Both landscapes have two lakes west of the clearing. Follow the map compass southwest for a broad forest lake with sheltered bays or northwest for a long, narrow mountain lake. Explore the shores to reveal them on the map. Runa can fish from dry ground.
 

@@ -2759,7 +2759,7 @@ namespace Hills
                 "workplaces" => (0,22),
                 "architecture" => (0,23),
                 "phone" => (0,14), "today" => (0,13),
-                "lantern-night" => (0,11), "river-opening" => (0,15), "river-film" => (0,425),
+                "lantern-night" => (0,11), "river-opening" => (0,19), "river-film" => (0,750),
                 "targets" => (0,28),
                 "mail" => (0,21),
                 "actions" => (0,16),

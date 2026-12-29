@@ -70,28 +70,32 @@ namespace Hills
                     GuestAction("Start as Runa");
                     Require(InFilm && saved!=null,"missing film or first save");
                     break;
-                case 2: RunFilm(4); Shot("Bend"); break;
-                case 3: RunFilm(2); Shot("Skiff"); break;
-                case 4:
+                case 2: RunFilm(2); Shot("Valley"); break;
+                case 3: RunFilm(6); Shot("Ribbon"); break;
+                case 4: RunFilm(6); Shot("Memory"); break;
+                case 5: RunFilm(5); Shot("Home"); break;
+                case 6: RunFilm(2); Shot("Bend"); break;
+                case 7: RunFilm(1.1f); Shot("Skiff"); break;
+                case 8:
                     Require(filmTime>5 && Save() && saved.X==landing.x && saved.Size==zoom,"camera leaked into save");
                     RunFilm(5); Shot("Meeting"); break;
-                case 5: RunFilm(3.4f); Shot("Seal"); break;
-                case 6:
+                case 9: RunFilm(3.4f); Shot("Seal"); break;
+                case 10:
                     RunFilm(7);
                     Require(!InFilm && panel==Panel.Envelope && world.Centre==landing && world.Size==zoom &&
                         town.DayTick==saved.Town.DayTick,"handoff");
                     Shot("Envelope"); break;
-                case 7:
+                case 11:
                     GuestAction("Break the seal");
                     Require(!town.Unread(Letter.Signe) && !town.SupperPromised,"unintended reply");
                     Shot("Signe"); break;
-                case 8:
+                case 12:
                     GuestAction("Unfold the sketch");
                     Require(!town.HasTarget && !town.CabinSearched,"sketch started a walk");
                     Shot("Sketch"); break;
-                case 9:
+                case 13:
                     GuestAction("Back to letter"); GuestAction("Missions"); Shot("Missions"); break;
-                case 10:
+                case 14:
                     GuestAction("Go fishing");
                     for(int i=0;i<800 && !town.ReelReady;i++) Advance(.05f);
                     Require(town.ReelReady,"arrive at water");
@@ -100,20 +104,20 @@ namespace Hills
                     Advance(10);
                     Require(town.PersonalFish==1,"catch");
                     break;
-                case 11:
+                case 15:
                     StartValley(saved);
                     Require(!InFilm && panel==Panel.Map,"resume");
                     BeginRiver(); GuestAction("Skip");
                     Require(!InFilm && panel==Panel.Map && !town.HasTarget,"skip"); break;
-                case 12:
+                case 16:
                     reduced=true;
                     BeginRiver();
                     Require(!InFilm,"reduced"); reduced=false; break;
-                case 13:
-                    BeginRiver(); RunFilm(22);
+                case 17:
+                    BeginRiver(); RunFilm(38);
                     GuestAction("Later");
                     Require(town.Unread(Letter.Signe) && !town.SupperPromised,"later"); break;
-                case 14:
+                case 18:
                     StartMeadow(true);
                     Require(!InFilm && panel==Panel.Planner,"village"); break;
             }

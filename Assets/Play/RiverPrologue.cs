@@ -20,12 +20,13 @@ namespace Hills
         Vector2 landing,bankEdge;
         BezierCurve glide;
         float filmTime;
-        const float RunningTime=21;
+        const float LiveOffset=16.1f, RunningTime=LiveOffset+21;
         bool InFilm=>riverFilm.IsValid();
 
         void BeginRiver()
         {
             if(reduced) return;
+            memories=Resources.Load<Texture2D>("RedRibbon");
             landing=world.Centre;
             Vector3 Stream(int z)=>new Vector3(town.RiverX(z),0,z);
             // Sample the continuous bank, since the width in tiles rounds the shore.
@@ -63,6 +64,8 @@ namespace Hills
         void SampleRiver(float t,float dt)
         {
             filmTime=t;
+            if(t<20.5f) return;
+            t-=LiveOffset;
             float drift=SmoothStep(0,1,InverseLerp(0,8,t));
             Vector3 hull=CurveUtility.EvaluatePosition(glide,drift);
             Vector3 tangent=CurveUtility.EvaluateTangent(glide,drift);
@@ -79,9 +82,47 @@ namespace Hills
             world.StageRiver(t,point,bankEdge,new Vector2(tangent.x,tangent.z));
         }
 
+        Texture2D memories;
+
+        void MemoryPanel(float time)
+        {
+            // Keep the mill, ribbon, Signe and Runa inside a narrower phone crop.
+            void Painting(int index,float phase,float alpha)
+            {
+                float anchor=index switch { 0=>.71f, 1=>.46f, 2=>.37f, _=>.53f };
+                float frameW=memories.width*.5f-8,frameH=memories.height*.5f-8;
+                float zoomIn=index==1 ? .92f-.06f*phase : .87f+.07f*phase;
+                float w=Min(frameW,frameH*W/H)*zoomIn,h=w*H/W;
+                float pan=index==2 ? 1-phase : phase;
+                float u=Clamp((frameW-w)*anchor+frameW*.062f*(pan-.5f),0,frameW-w);
+                float v=(frameH-h)*(.44f+.13f*phase);
+                Sprite(fullScreen,memories,new Rect((index%2)*memories.width*.5f+4+u,
+                    (index/2)*memories.height*.5f+4+v,w,h),new Color(1,1,1,alpha));
+            }
+            int shotIndex=Min(3,FloorToInt(time/5.5f));
+            float local=time-5.5f*shotIndex;
+            if(shotIndex>0 && local<1) Painting(shotIndex-1,(local+5.5f)/6.5f,1);
+            Painting(shotIndex,Clamp01(local/6.5f),shotIndex==0 ? 1 : shotIndex==3 ?
+                Min(Clamp01(local),Clamp01((22-time)/1.5f)) : Clamp01(local));
+            float opacity=Clamp01(Min((local-(shotIndex==0 ? 0 : .45f))*2,
+                ((shotIndex==3 ? 4.1f : 5.5f)-local)*2.5f));
+            if(opacity<=0) return;
+            string line=shotIndex switch {
+                0=>"As children, Signe and I had a secret.",
+                1=>"A red ribbon on the mill wheel meant\n“Meet me by the river.”",
+                2=>"After all these years, Signe sent me\na scrap of that same ribbon.",
+                _=>"So I came home."
+            };
+            for(int i=0;i<16;i++)
+                Box(new Rect(0,H-168+i*8,W,168-i*8),new Color(.02f,.06f,.1f,.063f*opacity),0);
+            int size=Clamp(FloorToInt(W/18),18,32);
+            Label(15,H-134,W-30,119,line,size,true,new Color(0,0,0,opacity),titleFont);
+            Label(14,H-136,W-28,119,line,size,true,new Color(1,.96f,.86f,opacity),titleFont);
+        }
+
         void FilmHud()
         {
-            float t=filmTime;
+            float t=filmTime-LiveOffset;
             float fade=Max(1-Clamp01(t/1.35f),1-Clamp01(Abs(t-17.9f)/.52f));
             Box(fullScreen,new Color(.024f,.062f,.092f,fade),0);
             if(t>1.3f && t<8)
@@ -96,6 +137,7 @@ namespace Hills
                 Label(0,H-99,W,64,t<13.45f ? "Signe   ·   Runa! You made it.\nDo you hear that?" :
                     "Runa   ·   Just the river.\nWhat happened to the mill?",17,true,Cream);
             }
+            if(filmTime<22) MemoryPanel(filmTime);
             if(MailButton(W-110,14,96,"Skip")) EndFilm(false);
         }
 
