@@ -85,7 +85,9 @@ The updated `phone` check verifies one press for a single fir, shore or turnip. 
 
 - [x] Verify quiet starts on both landscapes and difficulties, restored mail, later availability and solo parity.
 - [x] Offer direct building and exploration choices, retain planner authority on role switch and check Today with no mail.
-- [ ] Check packaged village, solo, cart and recovery paths and inspect both layouts on phone and desktop.
+- [x] Check packaged village, solo, cart and recovery paths and inspect both layouts on phone and desktop.
 
 The Release `--solo-journey` run first failed at “A village has no inherited mail”. After separating the village start, the mail and restoration checks passed for River Meadow and Grassy Highlands on Normal and Easy. The first 390×844 Mac pass passed `quick-village` but the new Today test expected Close journal on a page with Back. The next `today` and `quick-village` passed including the explicit switch in the empty journal, restored planner, visible project and no incoming note. Review found a house described as a portrait and a zero-stone requirement. Check the revised labels across sizes.
 The revised Release run passed including an early inn visit, reading in person without committing, and restoring that letter. Both revised Mac paths passed at 390×844. The project omits unused materials. The journal names the house in personal view and the portrait in village view.
+
+Packaged Mac at 27f64b87 passed `quick-village` and `today` at 390×844, 844×390 and 1280×800. At 390×844 `mail` and `place-hall` passed. Desktop also passed `restore-village` and `travelling-family`. Reviewed VillageChoice and VillageStart at the lower edge, VillageExplorer with the joystick anchored at bottom left and action dock on the right, and both Today pages with their footer attached. These are scripted player checks. No new Web build or physical device test in this pass.
