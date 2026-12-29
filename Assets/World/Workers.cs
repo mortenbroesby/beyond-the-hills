@@ -774,11 +774,11 @@ namespace Hills
                     smith=forge.Time>=0;
                     if(!actor.Apron)
                     {
-                        actor.Apron=ForgeDraw(ForgePart.Apron,actor.Body.transform);
-                        actor.Apron.transform.localScale=actor.Model.ApronFit;
+                        actor.Apron=FitApron(actor.Body.transform,actor.Model.ApronFit);
                     }
                 }
-                if(actor.Apron) actor.Apron.enabled=smith;
+                if(actor.Apron) actor.Apron.gameObject.SetActive(smith);
+                if(smith) PoseApron(actor.Apron.transform,forge);
                 bool breakingStone=chopping && !felling && town.Tool==PlotKind.Break;
                 if (chopping)
                 {

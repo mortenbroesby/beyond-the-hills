@@ -14,8 +14,8 @@ namespace Hills
             var actor=walkers.Find(a=>a.Resident==forge.Operator);
             var root=new GameObject("Smith scale");
             var camera=root.AddComponent<Camera>();
-            var target=new RenderTexture(860,600,24) { antiAliasing=4 };
-            var pixels=new Texture2D(860,600,TextureFormat.RGB24,false);
+            var target=new RenderTexture(1180,600,24) { antiAliasing=4 };
+            var pixels=new Texture2D(1180,600,TextureFormat.RGB24,false);
             var active=RenderTexture.active;
             var baked=new Mesh();
             var runa=new ResidentRig(Worker.HeroFace,"Runa");
@@ -31,22 +31,22 @@ namespace Hills
                 ((SkinnedMeshRenderer)actor.Body).BakeMesh(baked);
                 var smith=Draw("Smith",baked,figureKnit,root.transform).transform;
                 smith.localPosition=new Vector3(.3f,-.53f,3);
-                var apron=ForgeDraw(ForgePart.Apron,smith).transform;
-                apron.localScale=actor.Apron.transform.localScale;
+                var apron=FitApron(smith,actor.Apron.transform.localScale).transform;
+                PoseApron(apron,forge);
                 var tongs=ForgeDraw(ForgePart.Tongs,smith).transform;
                 tongs.localPosition=actor.Body.transform.InverseTransformPoint(forge.Tongs.position);
                 tongs.localRotation=Quaternion.Inverse(actor.Body.transform.rotation)*forge.Tongs.rotation;
                 runa.Pose(0,0,Good.None,0);
                 var reference=Draw("Runa",runa.Skin,figureKnit,root.transform).transform;
-                reference.localPosition=new Vector3(-.69f,-.53f,3);
+                reference.localPosition=new Vector3(-1.04f,-.53f,3);
                 reference.localRotation=Quaternion.Euler(0,180,0);
-                foreach(var part in new[]{smith,apron,tongs,reference}) part.gameObject.layer=30;
+                foreach(var part in new[]{smith,apron,apron.GetChild(0),tongs,reference}) part.gameObject.layer=30;
                 foreach(int yaw in new[]{0,90,135,180,270})
                 {
                     smith.localRotation=Quaternion.Euler(0,yaw,0);
                     camera.Render();
                     RenderTexture.active=target;
-                    pixels.ReadPixels(new Rect(0,0,860,600),0,0);
+                    pixels.ReadPixels(new Rect(0,0,1180,600),0,0);
                     File.WriteAllBytes(Path.Combine(folder,$"Smith{yaw}.png"),pixels.EncodeToPNG());
                 }
             }

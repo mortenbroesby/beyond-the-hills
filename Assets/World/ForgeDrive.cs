@@ -3,7 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace Hills
 {
-    internal enum ForgePart { Beam, Tongs, Pedal, Crank, Wheel, Gear, Pulley, Bearings, Motor, Belt, Straps, Sleeve, Pin, Spark, Fire, Apron }
+    internal enum ForgePart { Beam, Tongs, Pedal, Crank, Wheel, Gear, Pulley, Bearings, Motor, Belt, Straps, Sleeve, Pin, Spark, Fire, Apron, Skirt }
 
     internal sealed partial class BuildingModel
     {
@@ -147,7 +147,8 @@ namespace Hills
                             i%3==0 ? Dye(0xffcf34) : Dye(0xff6a13));
                     break;
                 case ForgePart.Apron:
-                    SmithApron();
+                case ForgePart.Skirt:
+                    SmithApron(part==ForgePart.Skirt);
                     break;
             }
             return Join("Forge "+part);

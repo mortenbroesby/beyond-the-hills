@@ -19,6 +19,21 @@ namespace Hills
             return Draw(part.ToString(),mesh,solidSurface,parent);
         }
 
+        MeshRenderer FitApron(Transform body,Vector3 scale)
+        {
+            var apron=ForgeDraw(ForgePart.Apron,body);
+            apron.transform.localScale=scale;
+            var panel=ForgeDraw(ForgePart.Skirt,apron.transform);
+            panel.transform.localPosition=BuildingModel.ApronHinge;
+            return apron;
+        }
+
+        static void PoseApron(Transform apron,ForgeRig forge)
+        {
+            float angle=forge.Manual ? Lerp(29,43,InverseLerp(.05f,.15f,forge.Foot)) : 5;
+            apron.GetChild(0).localRotation=Quaternion.Euler(-angle,0,0);
+        }
+
         sealed class ForgeRig
         {
             internal Transform Beam,Pedal,Wheel,Crank,Gear,Pulley,Motor,Pin,Sleeve,Tongs,Fire;
@@ -85,7 +100,7 @@ namespace Hills
             int count=0;
             foreach(var actor in walkers)
             {
-                if(!actor.Apron || !actor.Apron.enabled) continue;
+                if(!actor.Apron || !actor.Apron.gameObject.activeSelf) continue;
                 count++;
                 if(actor.Resident!=f.Operator || actor.Hammer.enabled) throw new System.Exception("Wrong smith");
                 for(int i=0;i<2;i++)

@@ -121,11 +121,12 @@ namespace Hills
             }
             if(!smith) return;
             var actor=operatorAtBench;
-            if(!roomApron) roomApron=ForgeDraw(ForgePart.Apron,actor.Body).transform;
+            if(!roomApron) roomApron=FitApron(actor.Body,actor.Rig.ApronFit).transform;
             roomApron.localScale=actor.Rig.ApronFit;
             actor.Body.localPosition=apparatus.localPosition+SmithStand*apparatus.localScale.x;
             actor.Body.localScale=apparatus.localScale;
             var f=forges[houses[person.SiteIndex]];
+            PoseApron(roomApron,f);
             actor.Rig.Pose(0,0,Good.None,f.Stroke*.24f,0,f.Manual ? f.Foot : 0,0,ResidentRig.Hold.Smith,TongGrip(f));
         }
 

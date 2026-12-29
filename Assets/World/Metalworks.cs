@@ -30,7 +30,9 @@ namespace Hills
             Block(top.x+.11f,.41f,-.38f,.14f,.04f,.05f,Gold);
         }
 
-        void SmithApron()
+        internal static readonly Vector3 ApronHinge=new Vector3(0,.548f,.117f);
+
+        void SmithApron(bool skirt)
         {
             Color hide=Dye(0x75391f), edge=Dye(0xb8753b);
             // Join the panels across curved rows, with room for the coat hem.
@@ -52,23 +54,31 @@ namespace Hills
                     triangles.Add(n); triangles.Add(n+2); triangles.Add(n+3);
                 }
             }
-            Row(.302f,.318f,.131f,.13f,.129f,.128f,edge);
-            Row(.318f,.548f,.13f,.116f,.128f,.117f,hide);
+            if(skirt)
+            {
+                Row(.302f,.318f,.131f,.13f,.129f,.128f,edge);
+                Row(.318f,.548f,.13f,.116f,.128f,.117f,hide);
+                Board(new Vector3(.052f,.453f,.123f),new Vector3(.086f,.083f,.012f),Bark,Quaternion.Euler(0,14,0));
+                Board(new Vector3(.052f,.49f,.131f),new Vector3(.087f,.011f,.01f),edge,Quaternion.Euler(0,14,0));
+                // The lower panel swings from the belt with the raised knee.
+                for(int i=0;i<vertices.Count;i++) vertices[i]-=ApronHinge;
+                return;
+            }
             Row(.548f,.704f,.116f,.091f,.117f,.128f,hide);
             Row(.704f,.737f,.091f,.087f,.128f,.123f,hide);
             Row(.535f,.565f,.119f,.118f,.123f,.124f,edge);
             for(int s=-1;s<=1;s+=2)
             {
                 Beam(new Vector3(s*.062f,.717f,.106f),new Vector3(s*.074f,.79f,.013f),.021f,edge);
-                Beam(new Vector3(s*.074f,.79f,.013f),new Vector3(-s*.089f,.55f,-.109f),.021f,hide);
-                Beam(new Vector3(s*.115f,.55f,.088f),new Vector3(s*.113f,.55f,-.094f),.024f,edge);
+                var back=new Vector3(s*.071f,.745f,-.068f);
+                Beam(new Vector3(s*.074f,.79f,.013f),back,.021f,hide);
+                Beam(back,new Vector3(-s*.089f,.55f,-.077f),.021f,hide);
+                Beam(new Vector3(s*.115f,.55f,.088f),new Vector3(s*.108f,.55f,-.073f),.024f,edge);
                 Block(s*.062f,.718f,.116f,.015f,.015f,.011f,Gold);
             }
-            Block(0,.55f,-.103f,.232f,.027f,.018f,edge);
+            Block(0,.55f,-.075f,.232f,.027f,.018f,edge);
             Block(0,.55f,.129f,.05f,.034f,.015f,Gold);
             Block(0,.55f,.138f,.031f,.019f,.005f,Bark);
-            Board(new Vector3(.052f,.453f,.123f),new Vector3(.086f,.083f,.012f),Bark,Quaternion.Euler(0,14,0));
-            Board(new Vector3(.052f,.49f,.131f),new Vector3(.087f,.011f,.01f),edge,Quaternion.Euler(0,14,0));
         }
 
         internal Mesh ForgeBundle(MetalLoad load)
