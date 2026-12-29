@@ -5,3 +5,4 @@
 - [ ] 1.3 Run coverage, strict validation and simulation checks, record evidence.
 - [ ] 1.4 Test and implement chest reservations, staff, suspension, recovery, inventory and handoff.
 - [ ] 1.5 Model both chests and verify personal controls, costs, capacity and ordinary orders in the player.
+- [ ] 1.6 Verify shared orders, queued ore trips, single pickup and automatic return without Runa.
