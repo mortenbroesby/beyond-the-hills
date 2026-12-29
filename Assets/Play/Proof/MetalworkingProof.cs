@@ -6,6 +6,111 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction RecordForge(int step)
+        {
+            // Fixed playback time keeps missed display frames out of the recording.
+            int sample=(step-1)%48;
+            int mode=(step-1)/48;
+            if(mode==3) return ProofAction.Finish;
+            if(sample==0) CheckForge(mode==0 ? 1 : mode==1 ? 10 : 15,false);
+            else Advance(1f/24);
+            var smithy=town.Sites[1];
+            FrameWorkshop(smithy.X,smithy.Z,1.31f);
+            Shot($"Stroke{step:D3}");
+            return ProofAction.Hold;
+        }
+
+        ProofAction CheckForge(int step,bool capture=true)
+        {
+            if(step==1 || step==10 || step==15)
+            {
+                bool water=step==10,electric=step==15;
+                var valley=new Town { DayTick=1200, Ore=2, Charcoal=1 };
+                valley.Trees.Clear();
+                int z=water ? -3 : 0;
+                int x=water ? valley.RiverX(z)-valley.HalfWidth(z)-2 : -4;
+                var smithy=new Site { Kind=Kind.Blacksmith,X=x,Z=z,Facing=water ? 2 : 0,Complete=true };
+                valley.RegisterSite(smithy);
+                if(electric)
+                {
+                    valley.Gears=valley.Wire=1;
+                    valley.Poles.Add(new Pole(-4,-2));
+                    valley.Turbines.Add(new Pole(-3,-4));
+                    if(!valley.ChangeMotor(smithy,false)) throw new Exception("Install forge drive");
+                }
+                StartValley(null,valley);
+                SeedStudy(Study.Metalworking);
+                Deselect();
+                paused=false;
+                speed=1;
+                reduced=false;
+                world.RotateMap(smithy.Facing*90-world.Yaw);
+                FrameWorkshop(x,z,2.4f);
+                if(!town.OrderBatch(1)) throw new Exception("Order forge proof batch");
+                for(int i=0;i<1200 && !town.Firing(smithy);i++) town.Tick(.05f);
+                if(!town.Firing(smithy) || town.MotorRunning(smithy)!=electric || town.ForgeWheel(smithy)!=water)
+                    throw new Exception("Forge proof dispatch or drive");
+                world.Refresh(0);
+                if(capture) Shot("Forge"+step+"Start");
+                return ProofAction.Hold;
+            }
+            var s=town.Sites[1];
+            switch(step)
+            {
+                case 2: case 11: case 16:
+                    Advance(step==16 ? .8f : 1.2f);
+                    FrameWorkshop(s.X,s.Z,1.42f);
+                    world.CheckForgePose(1,true,false);
+                    Shot("Forge"+step+"Lift");
+                    break;
+                case 3: case 12: case 17:
+                    Advance(step==17 ? .25f : .375f);
+                    world.CheckForgePose(1,true,true);
+                    Shot("Forge"+step+"Impact");
+                    break;
+                case 4: case 13:
+                    world.RotateMap(90);
+                    FrameWorkshop(s.X,s.Z,1.26f);
+                    Shot("Forge"+step+"Profile");
+                    break;
+                case 5: case 6:
+                    world.RotateMap(90);
+                    FrameWorkshop(s.X,s.Z,1.55f);
+                    Shot("Forge"+step+"Turn");
+                    break;
+                case 7:
+                    reduced=true;
+                    world.Refresh(0,true);
+                    world.CheckForgePose(1,true,false);
+                    OpenRoom(new RoomVisit(s),true);
+                    Shot("ForgeSteady");
+                    break;
+                case 8: case 14: case 18:
+                    if(step==8) Back();
+                    Advance(24);
+                    if(town.Iron!=1 || town.Ore!=0 || town.Charcoal!=0) throw new Exception("Forge return");
+                    world.CheckForgePose(1,false,false);
+                    Shot("Forge"+step+"Idle");
+                    break;
+                case 9: case 19:
+                    SelectSite(1,true);
+                    Shot("Forge"+step+"Controls");
+                    break;
+                case 20:
+                    PressOrder(MapCommand.Motor);
+                    if(!motorPage) throw new Exception("Inspect forge drive");
+                    Shot("ForgeDrivePanel");
+                    break;
+                case 21:
+                    PressPower("Recover motor");
+                    if(s.Motor || town.Gears!=1 || town.Wire!=1) throw new Exception("Recover forge motor");
+                    PressPower("Install motor");
+                    if(!s.Motor || town.Gears!=0 || town.Wire!=0) throw new Exception("Refit forge motor");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckMetalworking()
         {
             switch(frame)

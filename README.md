@@ -867,6 +867,9 @@ If you need just one iron, the [hall forge](#mine-and-refine) takes two ore and 
 2. Unload ore at the hall. Select the [blacksmith](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Blacksmith.png) and choose [Smelt iron](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/IronOrder.png). A worker takes two ore and one charcoal to the forge and returns one iron to the hall.
 3. Order another smelt with the remaining charcoal. Four ore now cost **one log for two iron**, half the timber of the hall route. Allow time for the work and both trips.
 
+The smith puts on a leather apron, grips the iron with tongs and works the treadle. Rotate the plan to put the left side of the open front beside a river. **Waterwheel** in the placement preview means a batch takes three quarters of the hand-powered work time. From Village view, select the finished forge and choose **Fit motor**. One gear and one wire connect the drive. With 10 local power it works at twice hand speed. If power drops, the smith keeps working with the wheel or treadle. Recover the motor between batches. Every drive needs a worker and the same ore and charcoal.
+
+
 Each order runs once. Cancel a waiting order or suspend a working shop to send its worker home with the unspent materials.
 
 ### Village copper and parts
@@ -1076,6 +1079,8 @@ Open `Builds/Mac/Beyond the Hills.app`. The ordinary build excludes scripted che
 "$U" -batchmode -nographics -quit -projectPath "$PWD" -buildTarget OSXUniversal -executeMethod ValleyBuild.ProofMac -logFile /tmp/hills-proof-build.log
 "Builds/ProofMac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
+
+For the blacksmith, append `-valleyScenario forge` for the three staffed drives, grip and impact checks, reduced motion, room view and motor controls. Use `-valleyScenario forge-motion` for 24 fps stroke frames.
 
 For the solo start, append `-valleyScenario meadow` to follow Runa from a temporary stop through fishing, cooking, a favour, building, invitation and recovery.
 

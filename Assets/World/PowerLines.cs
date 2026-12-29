@@ -220,6 +220,7 @@ namespace Hills
             {
                 var tap=mill.Kind switch
                 {
+                    Kind.Blacksmith=>new Vector3(-1.04f,1.66f,1.08f),
                     Kind.Warehouse=>new Vector3(-.4f,3.24f,.96f),
                     Kind.FamilyCottage=>new Vector3(0,3.14f,1f),
                     Kind.Windmill=>new Vector3(0,3.02f,.95f),

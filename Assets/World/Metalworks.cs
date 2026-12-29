@@ -5,51 +5,70 @@ namespace Hills
     internal sealed partial class BuildingModel
     {
         internal static Vector3 MetalFlue(Kind kind) =>
-            new Vector3(-.57f,kind==Kind.Kiln ? 2.08f : 2.95f,.24f);
+            kind==Kind.Kiln ? new Vector3(-.57f,2.08f,.24f) : new Vector3(.664f,2.107f,.87f);
 
-        void Metalworks(Kind kind)
+        void CharcoalKiln()
         {
-            bool kiln=kind==Kind.Kiln;
-            var top=MetalFlue(kind);
-            Color masonry=kiln ? Dye(0x754435) : Stone;
+            var top=MetalFlue(Kind.Kiln);
+            Color masonry=Dye(0x754435);
             for(int i=0;i<13;i++)
                 Block(top.x,top.y-.225f-i*.145f,top.z,.38f,.143f,.39f,Weather(masonry));
             Block(top.x,top.y-.145f,top.z,.44f,.083f,.45f,Iron);
             ChimneyCap(top,.49f,.5f,masonry);
             for(int band=1;band<=2;band++)
                 Block(top.x,top.y-band*.32f,top.z,.404f,.039f,.415f,Iron);
-            if(kiln)
+            // Corbelled brick kiln with iron hoops and a small draught door.
+            for(int i=0;i<10;i++)
             {
-                // Corbelled brick kiln with iron hoops and a small draught door.
-                for(int i=0;i<10;i++)
+                float y=.11f+i*.108f, radius=.534f-Mathf.Max(0,i-5)*.064f;
+                var centre=new Vector3(top.x,y,top.z);
+                Log(centre,centre+Vector3.up*.106f,radius,Weather(masonry),masonry);
+                if(i==2 || i==5) Log(centre,centre+Vector3.up*.045f,radius+.018f,Iron,Iron);
+            }
+            Block(top.x,.4f,-.292f,.49f,.55f,.08f,Iron);
+            Block(top.x,.38f,-.34f,.35f,.38f,.03f,Tar);
+            Block(top.x+.11f,.41f,-.38f,.14f,.04f,.05f,Gold);
+        }
+
+        void SmithApron()
+        {
+            Color hide=Dye(0x75391f), edge=Dye(0xb8753b);
+            // Join the panels across curved rows, with room for the coat hem.
+            void Row(float lower,float upper,float halfBase,float halfTop,float bottom,float top,Color tone)
+            {
+                Vector3 Point(float x,float y,float width,float depth) =>
+                    new Vector3(x*width,y,depth-.038f*x*x);
+                for(int i=-5;i<5;i++)
                 {
-                    float y=.11f+i*.108f, radius=.534f-Mathf.Max(0,i-5)*.064f;
-                    var centre=new Vector3(top.x,y,top.z);
-                    Log(centre,centre+Vector3.up*.106f,radius,Weather(masonry),masonry);
-                    if(i==2 || i==5) Log(centre,centre+Vector3.up*.045f,radius+.018f,Iron,Iron);
+                    float l=i*.2f,r=(i+1)*.2f;
+                    var a=Point(l,lower,halfBase,bottom);
+                    var b=Point(r,lower,halfBase,bottom);
+                    var c=Point(r,upper,halfTop,top);
+                    var d=Point(l,upper,halfTop,top);
+                    int n=vertices.Count;
+                    vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
+                    for(int j=0;j<4;j++) colours.Add(tone);
+                    triangles.Add(n); triangles.Add(n+1); triangles.Add(n+2);
+                    triangles.Add(n); triangles.Add(n+2); triangles.Add(n+3);
                 }
-                Block(top.x,.4f,-.292f,.49f,.55f,.08f,Iron);
-                Block(top.x,.38f,-.34f,.35f,.38f,.03f,Tar);
-                Block(top.x+.11f,.41f,-.38f,.14f,.04f,.05f,Gold);
             }
-            else
+            Row(.302f,.318f,.131f,.13f,.129f,.128f,edge);
+            Row(.318f,.548f,.13f,.116f,.128f,.117f,hide);
+            Row(.548f,.704f,.116f,.091f,.117f,.128f,hide);
+            Row(.704f,.737f,.091f,.087f,.128f,.123f,hide);
+            Row(.535f,.565f,.119f,.118f,.123f,.124f,edge);
+            for(int s=-1;s<=1;s+=2)
             {
-                for(int i=0;i<5;i++)
-                    Block(top.x,.16f+i*.118f,.13f,.96f,.115f,.87f,Weather(Stone));
-                Block(top.x,.71f,.13f,.98f,.07f,.88f,Iron);
-                Block(top.x,.76f,.005f,.62f,.04f,.4f,Dye(0xb75629));
-                for(int i=0;i<5;i++)
-                    Block(top.x,1.31f+.104f*i,.18f,.97f-i*.14f,.105f,.9f-i*.12f,Weather(Iron));
-                // Stump-mounted anvil. The working hammer follows the smith.
-                var stump=new Vector3(.56f,.12f,-.18f);
-                Log(stump,stump+Vector3.up*.46f,.228f,Bark,Heart);
-                Log(stump+Vector3.up*.35f,stump+Vector3.up*.4f,.235f,Iron,Iron);
-                Block(.56f,.61f,-.18f,.42f,.08f,.32f,Iron);
-                Block(.56f,.72f,-.18f,.24f,.2f,.21f,Iron);
-                Block(.56f,.84f,-.18f,.59f,.104f,.28f,Slate);
-                for(int i=0;i<4;i++)
-                    Block(.22f-.052f*i,.85f,-.18f,.06f,.085f-.014f*i,.2f-.043f*i,Iron);
+                Beam(new Vector3(s*.062f,.717f,.106f),new Vector3(s*.074f,.79f,.013f),.021f,edge);
+                Beam(new Vector3(s*.074f,.79f,.013f),new Vector3(-s*.089f,.55f,-.109f),.021f,hide);
+                Beam(new Vector3(s*.115f,.55f,.088f),new Vector3(s*.113f,.55f,-.094f),.024f,edge);
+                Block(s*.062f,.718f,.116f,.015f,.015f,.011f,Gold);
             }
+            Block(0,.55f,-.103f,.232f,.027f,.018f,edge);
+            Block(0,.55f,.129f,.05f,.034f,.015f,Gold);
+            Block(0,.55f,.138f,.031f,.019f,.005f,Bark);
+            Board(new Vector3(.052f,.453f,.123f),new Vector3(.086f,.083f,.012f),Bark,Quaternion.Euler(0,14,0));
+            Board(new Vector3(.052f,.49f,.131f),new Vector3(.087f,.011f,.01f),edge,Quaternion.Euler(0,14,0));
         }
 
         internal Mesh ForgeBundle(MetalLoad load)

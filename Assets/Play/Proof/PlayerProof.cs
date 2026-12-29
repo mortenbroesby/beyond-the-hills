@@ -2613,6 +2613,8 @@ namespace Hills
                 "gem-mine" => (0,GemMineFrames),
                 "crew" => (389,393),
                 "studies" => (483,503),
+                "forge" => (0,21),
+                "forge-motion" => (0,145),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
             };
         }
@@ -2720,6 +2722,8 @@ namespace Hills
                 var action=scenario switch
                 {
                     "meadow-map" => CheckMeadowMap(frame),
+                    "forge" => CheckForge(frame),
+                    "forge-motion" => RecordForge(frame),
                     "interface-motion" => CheckInterfaceMotion(frame),
                     "satin-menu" => CheckSatinMenu(frame),
                     "hall" => CheckHall(frame),
