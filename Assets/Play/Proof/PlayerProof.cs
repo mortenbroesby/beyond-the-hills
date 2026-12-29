@@ -2582,7 +2582,7 @@ namespace Hills
                 "seasons" => (0,15),
                 "workplaces" => (0,22),
                 "architecture" => (0,23),
-                "targets" => (0,26),
+                "targets" => (0,28),
                 "mail" => (0,21),
                 "actions" => (0,16),
                 "energy" => (0,12),

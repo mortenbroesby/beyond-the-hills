@@ -401,6 +401,14 @@ namespace Hills
                     GuestAction("Walk here");
                     if(!town.HasTarget || town.Tool!=PlotKind.Walk) throw new Exception("Walk to shore");
                     break;
+                case 26:
+                    StartSettlementProof();
+                    StartTutorial(Lesson.Harvest);
+                    break;
+                case 27:
+                    if(town.Walked || town.Tutorial!=Lesson.Harvest) throw new Exception("First walk hint");
+                    Shot("FirstWalk");
+                    break;
             }
             return ProofAction.Hold;
         }
