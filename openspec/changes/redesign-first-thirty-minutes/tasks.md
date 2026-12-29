@@ -65,3 +65,7 @@ Recruit at least five unfamiliar players per role for a formative test. Give eac
 All six 390×844 scenarios passed on 93bdf724 including `targets`, `mail`, `dock`, `actions`, `today` and `phone`. Also passed `phone`, `today` and `dock` at 844×390, `phone`, `today` and `targets` at 1280×800 and `quick-village`, `place-hall`, `hints`, `opening`, `meadow`, `reeling`, `long-cast` and `work-menu` at 360×640. The carry-fish check failed on a global fish total. Track the carrier through delivery and compare the stock change on arrival.
 
 The next targeted Release run passed `--banks` for two crops sharing a tile, stock custody, wild seeds and target replacement. Preserve villager berry work. Runa cannot take a villager's WildBerries assignment under the current DailyLife rules. Existing Talk, Enter and Cook interactions stay explicit. Playtest grouping and verify any replacements before closing 2.3.
+
+### Player review
+
+The updated `phone` check verifies one press for a single fir, shore or turnip. It submits a cut across an ambiguous transition and checks no work started. At 390×844, `phone`, `targets` and `carry-fish` passed including the stock increase on Runa's arrival. The village work button was isolated above the right edge when no neighbour was present. Attach its labelled tab to the dock and rerun after integrating the timber changes from #491.

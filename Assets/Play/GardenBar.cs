@@ -66,8 +66,19 @@ namespace Hills
         {
             float y=WalkingRow;
             var hit=new Rect(x+178,y,54,54);
+            if(MeadowControls)
+            {
+                // A tab on the dock also anchors the sickle when there is no door or visitor.
+                HudPanel(hit.x-5,y-4,64,H-76-y);
+                Box(new Rect(hit.x+8,y+54,38,10),Brass,3);
+            }
             ToolFace(hit,!Input.touchSupported && hit.Contains(pointer),choosingWork);
-            ActionIcon(hit.x+3,hit.y+3,48,MarkArt.Work);
+            if(MeadowControls)
+            {
+                ActionIcon(hit.x+10,hit.y,34,MarkArt.Work);
+                Label(hit.x,hit.y+31,54,21,"Work",13,true,Cream);
+            }
+            else ActionIcon(hit.x+3,hit.y+3,48,MarkArt.Work);
             if(ActionAt(hit,"Choose work")) { neighbourPage=-1; choosingWork=!choosingWork; }
             if(choosingWork)
             {
