@@ -77,15 +77,11 @@ namespace Hills
                 if(CameraInput(true)) return;
             }
             else if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) paused=!paused;
-            if(cave && !paused && !ScreenActionFocused)
-            {
-                if(Input.GetKeyDown(KeyCode.F)) UseSpearOrCollect();
-                if(Input.GetKeyDown(KeyCode.G)) town.CaveGuard();
-            }
+            if(cave && !ScreenActionFocused && Input.GetKeyDown(KeyCode.F)) MineAction();
             if(cave || (!villageRoom && !confirmSleep && placing==Furnishing.None))
             {
                 KeyboardWalk();
-                // Track the driving finger independently of a second thumb on Guard.
+                // Keep steering independent of the action button.
                 for(int i=0;i<Input.touchCount;i++)
                 {
                     var t=Input.GetTouch(i);
@@ -103,7 +99,7 @@ namespace Hills
                 }
             }
             steering=false;
-            if(Input.touchCount>1) { dragging=false; return; }
+            if(cave || Input.touchCount>1) { dragging=false; return; }
             bool touch=Input.touchCount==1;
             var finger=touch ? Input.GetTouch(0) : default;
             var point=touch ? finger.position : (Vector2)Input.mousePosition;
@@ -111,7 +107,7 @@ namespace Hills
             if(touch ? finger.phase==TouchPhase.Began : Input.GetMouseButtonDown(0))
             {
                 float y=HudPoint(point).y;
-                dragging=y>(cave ? 85 : 70) && y<H-(cave ? 80 : 104) && !OverInterface(point);
+                dragging=y>70 && y<H-104 && !OverInterface(point);
                 press=point;
             }
             if(!dragging) return;
@@ -119,8 +115,7 @@ namespace Hills
             if(touch ? finger.phase==TouchPhase.Ended : Input.GetMouseButtonUp(0))
             {
                 dragging=false;
-                if(cave) CaveTap(point);
-                else RoomTap(point);
+                RoomTap(point);
             }
         }
 

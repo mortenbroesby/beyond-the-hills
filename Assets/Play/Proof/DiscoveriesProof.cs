@@ -147,7 +147,7 @@ namespace Hills
                     Shot("Invitation");
                     break;
                 case 7:
-                    GuestAction("Enter troll cave");
+                    GuestAction("Enter gem mine");
                     if(!town.Cave.Active || !Save()) throw new Exception("Save solo cave");
                     Shot("Descent");
                     break;
@@ -158,9 +158,9 @@ namespace Hills
                     break;
                 case 9:
                     GuestAction("Resume");
-                    if(!town.CaveMove(0,2)) throw new Exception("Cross the threshold");
-                    for(int i=0;i<480 && town.Cave.Active;i++) Advance(.05f);
-                    if(!town.Cave.Defeated || !town.SeekingHome || town.Timber!=1 || !Save()) throw new Exception("Return with pack");
+                    Advance(24);
+                    GuestAction("Return home");
+                    if(town.Cave.Active || !town.SeekingHome || town.Timber!=1 || !Save()) throw new Exception("Return with pack");
                     Shot("MeadowReturn");
                     break;
                 case 10:
@@ -232,16 +232,15 @@ namespace Hills
                     StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,true));
                     WalkIntoCave();
                     var cave=town.Cave;
-                    cave.PreviousX=cave.X=CaveTrail.ChestX;
-                    cave.PreviousZ=cave.Z=CaveTrail.ChestZ+1;
-                    Advance(.1f);
-                    if(!cave.Active || !cave.AtVault) throw new Exception("Vault visit");
-                    Shot("Vault");
+                    var vein=cave.Floor.Deposits[0];
+                    MinePosition(vein.x+1,vein.z);
+                    Shot("QuartzSeam");
                     break;
                 case 16:
-                    if(!town.CaveAction() || !town.Cave.ChestOpen) throw new Exception("Open vault");
-                    Advance(.1f);
-                    Shot("OpenVault");
+                    GuestAction("Mine quartz");
+                    Advance(4);
+                    if(!town.Cave.Found(0)) throw new Exception("First quartz");
+                    Shot("QuartzFound");
                     break;
                 case 17:
                     StartSettlementProof();

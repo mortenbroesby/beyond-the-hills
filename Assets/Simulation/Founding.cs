@@ -27,7 +27,7 @@ namespace Hills
         {
             SoloJourney=true;
             CarriedGrain=StartingGrain;
-            LayoutSeed=seed;
+            LayoutSeed=Cave.Seed=seed;
             // Keep the two eastern forage patches on the dry floodplain.
             FindAt(12,3).X=16;
             FindAt(19,13).Z=9;

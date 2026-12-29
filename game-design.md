@@ -2,7 +2,7 @@
 
 **Grow a village and follow the grain from a farmer’s field to the supper table.**
 
-The village is open-ended. Send a [hero](README.md#paths-beyond-the-bridge) to find stone, mill magic or ore. Combat is optional inside the [troll cave](README.md#the-troll-cave).
+The village is open-ended. Send a [hero](README.md#paths-beyond-the-bridge) to find stone, mill magic or ore. Collect gemstones in the [mine](README.md#the-gem-mine).
 
 ## A day in the valley
 
@@ -168,19 +168,7 @@ You should be able to leave a safe trip to the hero while you sort out a shortag
 
 Encounters unfold on the same terrain as the village. Units defend themselves. Pause to inspect threats, reposition the party, pick targets or issue ability orders. Resume to see those orders play out.
 
-**27 December 2026 · Expedition cues (04, 08, 26, 27).** The owner chose Frostwatch from cave entry through exploration and fights. This replaces the earlier threat-only music rule. Enemy sounds and the health display still signal immediate danger. Runa extends the spear from her grip at the same scale throughout the attack.
-
-**21 December 2026 · Cave defence (04, 08, 27).** The owner found repeated thrusts too simple and asked for distinct monster sounds, different survival tactics and a return to base. [Monster counterplay](openspec/changes/deepen-cave-counterplay/tasks.md) pairs each call with a visible warning. Strike heavy enemies during recovery and avoid lingering venom. The original exit preserved the exploration position. Keep that for retreat, but return Runa to the supply camp or completed hall after defeat with gear and coins intact on every difficulty. The unclaimed vault wager still applies.
-
-**27 December 2026 · Dungeon journey (04, 27).** The owner replaced direct map entry with [a walk to the arch](openspec/changes/enter-dungeon-from-map/design.md). Mark the entrance from day one on both charts. Runa must travel there and enter deliberately. Keep fog, scouting and the separate vault choice. Retreat returns Runa to the arch.
-
-**21 December 2026 · Warden’s pass (04, 08, 27).** The two guard kills made the treasure a combat reward but hid the boss from explorers. The owner chose a larger cave with a [narrow approach](openspec/changes/open-warden-pass/design.md). Follow red stones from the entrance to see the warden without fighting. The guarded galleries still offer ore. Walking into the hall leaves the choice of reward and challenge to the player.
-
-**21 December 2026 · Vault challenge (04, 08, 27).** The owner requested more varied encounters and a reason to take risks. Two spiders guard the side trails. At the chest, Runa may secure the original reward or confirm a single [warden challenge](openspec/changes/awaken-vault-guardian/design.md). Only the unclaimed chest value changes. The first balance pass uses 12 safe, 24 on victory and 6 on defeat or retreat. These numbers remain open to playtesting.
-
-**21 December 2026 · Continuous exploration (04, 27).** The owner found separate indoor controls confusing and the walk animation jagged. Share camera-relative steering and tap walking in buildings and the [continuous cave](openspec/changes/open-cavern-trails/design.md). Smooth visible movement between simulation steps. Show the area a troll commits to hitting and reward a well-timed guard with a counter. Walking alone remains safe from accidental orders.
-
-**21 December 2026 · First playable encounter.** The owner approved a first dungeon with a wooden spear, trolls, materials and a guarded chest. Earlier builds deferred combat to protect peaceful play. Choosing to enter below the ruins confines the danger to Runa’s expedition. The village stays peaceful. The [expedition vision](openspec/changes/explore-troll-cave/design.md) keeps broader equipment and practice proposals separate.
+**28 December 2026 · Safe gem mine (04, 08, 26, 27).** The owner replaced the cave encounters, treasure challenge and battle score with peaceful mineral collecting. The battle design above remains deferred. Walk to the arch before entering. Runa can explore alone from day one, find ladder shafts under loose rocks, descend through varied galleries and collect rarer stones at depth. Return straight to the hall, camp or starting spot from any level. Selling a gemstone never removes the discovery from her journal. See the [mine trial](openspec/changes/explore-gem-mine/tasks.md).
 
 Attention is scarce when two things go wrong at once. If a carrier is threatened while you are inspecting a quarry, self-defence buys time. Pause, order the party to withdraw along the road and look back at the quarry. The quarry should have made no further progress until you resume. A player who prefers to avoid the encounter should be able to recognise the risk in advance under [10](#decision-10).
 
@@ -354,7 +342,7 @@ Try a sawmill beside a working building site, then fill the site’s receiving s
 
 **Layered needs (C)**
 
-**Owner trial · 26 December 2026.** The owner wants to see how exploration feels without personal upkeep. Pause [the previous energy rules](openspec/changes/unify-runa-energy/proposal.md) everywhere, including mines, caves and the vault. Keep health, attack timing, voluntary meals, sleep, shift pay and household supper. Runa never uses supplies automatically for fatigue. See the [trial and checks](openspec/changes/pause-personal-energy/tasks.md).
+**Owner trial · 26 December 2026.** The owner wants to see how exploration feels without personal upkeep. Pause [the previous energy rules](openspec/changes/unify-runa-energy/proposal.md) everywhere, including the gem mine. Keep health, voluntary meals, sleep, shift pay and household supper. Runa never uses supplies automatically for fatigue. See the [trial and checks](openspec/changes/pause-personal-energy/tasks.md).
 
 Food, water and shelter sustain everyday life. Variety, clothing, healthcare, leisure and better homes improve wellbeing. Households obtain necessities automatically. Gradual shortages give players time to respond.
 
@@ -557,7 +545,7 @@ Look away from the figures in the panel. Can you tell whether grain is arriving,
 | Ripe grain | Press **Harvest** for one delivery or choose **Harvest** as an ongoing focus | Show where the load goes. One crop yields one load, even if another worker arrives. |
 | A workshop | Inspect the building, then open its orders if desired | Keep production and staffing under the same village rules. |
 
-If there is no useful action, leave the space empty. If a target is blocked, explain why at the target. A drag, pinch or release of the stick must never confirm an order. Keep the village running through every change of scale. Reserve an explicit attack for a valid hostile target in the troll cave. Keep it away from friendly residents and ordinary chores.
+If there is no useful action, leave the space empty. If a target is blocked, explain why at the target. A drag, pinch or release of the stick must never confirm an order. Keep the village running through every change of scale. In the mine, require an explicit action to break rock, extract a stone or climb.
 
 **Trial to run.** With guidance off, walk through a busy yard, gather seeds, plant two adjacent squares, interrupt one approach, harvest and deliver to the hall without opening the full command panel. Repeat with a mouse. Check the seed count, cargo destination, target visibility under a thumb and absence of accidental orders. Compare against the current [guided route](README.md#find-seeds-and-grow-a-grove).
 
@@ -773,7 +761,7 @@ The [hero and trading trial](openspec/changes/visit-trading-post/tasks.md) build
 | [01 · Opening](#decision-01) | [Two River Meadow starts](README.md#find-a-home-in-river-meadow) on Easy and Normal. [Start as Runa](Assets/Simulation/Founding.cs) or [begin with six neighbours](Assets/Simulation/InvitedParty.cs). [Choose who plans](Assets/Play/RoleHud.cs) after the village appears. |
 | [02 · Paths](#decision-02) | Free walking, timed road previews and a single paved route between connected gates. No dedicated road carriers. [Routes](Assets/Simulation/Routes.cs) |
 | [03 · Hero travel](#decision-03) | Choose Runa or one free villager on the [adventure map](README.md#paths-beyond-the-bridge). Follow or recall a round trip. Waypoint queues remain open. |
-| [04 · Combat](#decision-04) | [Troll cave](README.md#the-troll-cave) with a [direct warden route](openspec/changes/open-warden-pass/tasks.md), [monster warnings and recovery windows](openspec/changes/deepen-cave-counterplay/tasks.md), guard, retreat and shared pause. The village stays peaceful. [Checks](Tests/TrollCaveChecks.cs) |
+| [04 · Combat](#decision-04) | Deferred. The [gem mine](README.md#the-gem-mine) offers safe exploration and a permanent collection. [Checks](Tests/GemMineChecks.cs) |
 | [05 · Discovery](#decision-05) | [Resident rumours](README.md#follow-a-rumour) lead to a runestone, abandoned cabin, coffer and [ancient ruins](README.md#risk-the-ruins) on the near bank. Travel reveals the [valley](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Valley.png) permanently for the whole settlement. Wild seeds replenish planting supplies. Quarry trips fund tool upgrades. Three rumours lead to finite stone, mill magic and finite ore. [Town](Assets/Simulation/Town.cs) |
 | [06 · Low fantasy](#decision-06) | The grove expedition improves three sawmill loads. No spell tree. |
 | [07 · Culture](#decision-07) | One visual culture. No exchange. [Compare banks](README.md#fishing-for-supper) by the hall round trip before placing a fisher hut. [Landscape](Assets/World/Landscape.cs) |
