@@ -77,9 +77,24 @@ function armMark(mesh, x) {
   return Math.sign(x) * .81;
 }
 
+// Rest-space metres on the approved travelling face. Ease the lip corners
+// up into the cheeks and soften the inward slope of the brows.
+function softenExpression(position) {
+  for (let i = 0; i < position.count; i++) {
+    const x = Math.abs(position.getX(i)), y = position.getY(i);
+    if (position.getZ(i) < .06) continue;
+    const corner = T.MathUtils.smoothstep(x, .003, .026)
+      * (1 - T.MathUtils.smoothstep(x, .028, .05));
+    const smile = corner * Math.exp(-(((y - 1.482) / .017) ** 2));
+    const brow = Math.exp(-(((x - .016) / .017) ** 2 + ((y - 1.562) / .008) ** 2));
+    position.setY(i, y + .0055 * smile + .0028 * brow);
+  }
+}
+
 scene.traverse((o) => {
   if (!o.isMesh) return;
   const { position, uv, color } = o.geometry.attributes;
+  if (o.name === 'Face') softenExpression(position);
   const map = slot(o.material);
   const base = vertices.length;
   for (let i = 0; i < position.count; i++) {
@@ -125,6 +140,36 @@ for (const { u, v, map, c, arm } of vertices) {
   byte(map + 1);
 }
 for (const i of indices) short(i);
+// Keep the source shoulder beat and the slightly later wrist reversal.
+// Aim the bones before skinning so the sleeve, hand and nails move together.
+function runningArms() {
+  const restore = [];
+  for (const side of ['L', 'R']) {
+    const upper = scene.getObjectByName('Upper' + side);
+    const elbow = scene.getObjectByName('Elbow' + side);
+    const wrist = scene.getObjectByName('Wrist' + side);
+    const sign = side === 'L' ? 1 : -1;
+    const position = (bone) => bone.getWorldPosition(new T.Vector3());
+    const pitch = (v) => Math.atan2(v.z, -v.y);
+    const swing = pitch(position(elbow).sub(position(upper)));
+    const follow = pitch(position(wrist).sub(position(elbow)));
+    function aim(bone, end, angle, outward) {
+      restore.push([bone, bone.quaternion.clone()]);
+      const from = position(end).sub(position(bone)).normalize();
+      const to = new T.Vector3(sign * outward, -Math.cos(angle), Math.sin(angle)).normalize();
+      const turn = new T.Quaternion().setFromUnitVectors(from, to);
+      const parent = bone.parent.getWorldQuaternion(new T.Quaternion());
+      bone.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent));
+    }
+    const forward = T.MathUtils.smoothstep(swing, -1.35, .18);
+    aim(upper, elbow, .75 * swing + .22, .29 - .09 * forward);
+    aim(elbow, wrist, 1.28 * follow + .70, .04 - .38 * forward);
+  }
+  scene.updateMatrixWorld(true);
+  return () => {
+    for (const [bone, rotation] of restore) bone.quaternion.copy(rotation);
+  };
+}
 function sample() {
   const p = new T.Vector3();
   for (const { o, i } of vertices) {
@@ -139,7 +184,9 @@ for (const name of ['Walk', 'Run']) {
   const duration = play(name);
   for (let i = 0; i < frames; i++) {
     pose((duration * i) / frames);
+    const restore = name === 'Run' ? runningArms() : null;
     sample();
+    restore?.();
   }
 }
 if (offset !== buf.length) throw Error('Unexpected mesh layout');

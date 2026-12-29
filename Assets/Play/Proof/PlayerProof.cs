@@ -456,6 +456,7 @@ namespace Hills
                     throw new Exception("Travelling cloak fit");
                 float travel=0;
                 var runningBend=new float[2];
+                var raisedWrist=new bool[2];
                 var walkingBend=new float[2];
                 bool airborne=false, landed=false;
                 for(int i=0;i<8;i++)
@@ -480,13 +481,18 @@ namespace Hills
                         float Bend(Vector3[] pose) => Vector3.Angle(ResidentRig.SampleArm(pose,side*.32f)-ResidentRig.SampleArm(pose,side*.16f),
                             ResidentRig.SampleArm(pose,side*.59f)-ResidentRig.SampleArm(pose,side*.39f));
                         int index=side<0 ? 0 : 1;
+                        var forearm=ResidentRig.SampleArm(run,side*.58f)-ResidentRig.SampleArm(run,side*.35f);
+                        raisedWrist[index]|=forearm.z>0 && forearm.y>.012f;
                         runningBend[index]+=Bend(run);
                         walkingBend[index]+=Bend(walk);
                     }
                 }
                 if(!airborne || !landed) throw new Exception("Missing running flight or landing");
                 for(int i=0;i<2;i++)
+                {
                     if(runningBend[i]<walkingBend[i]+8*20) throw new Exception("Stiff running elbow");
+                    if(!raisedWrist[i]) throw new Exception("Running wrist stays below the elbow on side "+i);
+                }
                 if(travel<.01f) throw new Exception("Cloak stride");
                 for(int phase=0;phase<8;phase++)
                 {
@@ -2703,7 +2709,7 @@ namespace Hills
                 "copper" => (0,19),
                 "map-dungeon" => (0,7),
                 "gem-mine" => (0,GemMineFrames),
-                "crew" => (389,393),
+                "crew" => (389,444),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
             };
@@ -2857,6 +2863,7 @@ namespace Hills
                     "runa-pace" => CheckRunaPace(frame),
                     "camp-flames" => CheckCampFlames(frame),
                     "roots" => CheckRootCrops(frame),
+                    "crew" => CheckConstructionCrew(),
                     "runa-stride" => CheckRunaStride(frame),
                     "saw-feed" => CheckSawFeed(frame),
                     "trout" => CheckTrout(frame),
