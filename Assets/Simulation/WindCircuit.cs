@@ -345,7 +345,7 @@ namespace Hills
             if(!HasPowerEquipment || !s.Motor && !s.Adapter) return 1f;
             AllocatePower();
             if(s.Feeder) return FeederPowered(s) ? 2 : 1;
-            if(s.Kind==Kind.Quarry) return AdapterPowered(s) ? 2 : 1;
+            if(s.Adapter && s.Kind!=Kind.Sawmill) return AdapterPowered(s) ? 2 : 1;
             var w=DriveOperator(Sites.IndexOf(s));
             if(s.Kind==Kind.Blacksmith) return w!=null && driven.Contains(w) ? 2 : 1;
             return w!=null && driven.Contains(w) ? 1+w.SawBoost*.5f : 1f;
@@ -366,7 +366,7 @@ namespace Hills
             {
                 if(s.Adapter)
                 {
-                    if(!s.Complete || s.Motor || s.Feeder || s.Kind is not (Kind.Quarry or Kind.Sawmill)) return false;
+                    if(!s.Complete || s.Motor || s.Feeder || s.DistrictKit || !SupportsAdapter(s.Kind)) return false;
                     adapters++;
                 }
                 if(s.Motor)

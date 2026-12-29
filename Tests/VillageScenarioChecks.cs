@@ -244,6 +244,8 @@ static class VillageScenarioChecks
             "staffed steam demonstration");
         Check(SettlementCheckpoint.Accepts(t,true),"steam checkpoint");
         t=BreadRouteChecks.Copy(t);
+        Check(t.Sites.Count(s=>s.Adapter && t.EngineFor(s)!=null)>=5 && t.Machines.Any(m=>m.Twin && m.Logs>0),
+            "connected workshops and a supplied twin boiler");
         var saw=t.Sites.Single(s=>s.Kind==Kind.Sawmill && s.Adapter);
         var quarry=t.Sites.Single(s=>s.Kind==Kind.Quarry && s.Adapter);
         var dynamo=t.Machines.Single(m=>m.Kind==Machine.Dynamo);

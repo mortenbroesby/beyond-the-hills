@@ -95,11 +95,15 @@ namespace Hills
             var t=NewVillage(9,Difficulty.Easy,appointMayor:true);
             t.PausePlanning();
             t.Reveal(0,0,36);
-            t.Trees.RemoveAll(p=>Parent(p.GX)>=-21 && Parent(p.GX)<=5 && Parent(p.GZ)>=-12 && Parent(p.GZ)<=6);
+            t.Trees.RemoveAll(p=>Parent(p.GX)>=-21 && Parent(p.GX)<=5 && Parent(p.GZ)>=-16 && Parent(p.GZ)<=6);
             t.SetStock(Good.Plank,44);
             if(!t.BuildSquare(-10,10)) throw new InvalidOperationException("Missing steam square");
-            foreach(var topic in new[]{Study.Practice,Study.Handcarts,Study.Sawing})
+            foreach(var topic in new[]{Study.Practice,Study.Handcarts,Study.Sawing,Study.Milling,Study.Joinery,Study.Metalworking})
                 t.Knowledge[(int)topic]=true;
+            var forge=t.FinishedSite(Kind.Blacksmith,-13,-13);
+            var mill=t.FinishedSite(Kind.Windmill,-9,-13);
+            var bakery=t.FinishedSite(Kind.Bakery,-5,-13);
+            var shop=t.FinishedSite(Kind.Carpenter,-9,-1);
             var saw=t.FinishedSite(Kind.Sawmill,-4,-9);
             var quarry=t.FinishedSite(Kind.Quarry,-4,-5);
             var automatic=t.FinishedSite(Kind.Sawmill,-17,0);
@@ -110,7 +114,11 @@ namespace Hills
             t.FillHomes();
             t.SetHaulers(4);
             foreach(var site in new[]{saw,quarry,automatic,woods}) site.StockTarget=site.MaxTarget;
-            t.SetStock(Good.Bread,72);
+            t.SetStock(Good.Bread,24);
+            t.SetStock(Good.Grain,16);
+            t.SetStock(Good.Flour,8);
+            t.Charcoal=4;
+            t.Ore=8;
             t.SetStock(Good.Log,16);
             t.Wire=16;
             t.Gears=18;
@@ -130,6 +138,12 @@ namespace Hills
                 Install(Machine.Boiler,-13,z).Logs=2;
                 Install(Machine.Engine,-9,z);
             }
+            var twin=t.MachineAt(-13,-9);
+            if(!t.AddTwin(twin)) throw new InvalidOperationException(t.TwinIssue(twin));
+            twin.Logs=twin.LogLimit;
+            foreach(var site in new[]{forge,mill,bakery,shop})
+                if(!t.ChangeAdapter(site,false) || t.EngineFor(site)==null)
+                    throw new InvalidOperationException("Missing steam connection "+site.Kind);
             var dynamo=Install(Machine.Dynamo,-18,-5);
             if(!t.ChangePole(-18,-2,false) || !t.ChangeMotor(automatic,false) || !t.ChangeFeeder(automatic,false) ||
                 !t.ChangeAdapter(saw,false) || !t.ChangeAdapter(quarry,false))
