@@ -974,10 +974,12 @@ namespace Hills
                     return ProofAction.Hold;
                 case 432:
                     if(!town.Place(Kind.Sawmill,-7,-1)) throw new Exception("Rack mill placement");
-                    for(int tick=0;tick<2000 && town.Sites[1].Logs==Site.LogCapacity;tick++) town.Tick(.05f);
+                    for(int tick=0;tick<2000 && !town.Workers.Exists(w=>w.Task==Work.FetchLog);tick++) town.Tick(.05f);
                     world.Refresh(0);
-                    if(!town.Workers.Exists(w=>w.Task==Work.HaulLog && w.Cargo==Good.Log) || !Save() || saved==null)
-                        throw new Exception("Sawmill pickup");
+                    for(int tick=0;tick<1000 && town.Sites[1].Logs==Site.LogCapacity;tick++) Advance(.025f);
+                    var porter=town.Workers.Find(w=>w.Task==Work.HaulLog && w.Cargo==Good.Log);
+                    if(porter==null || !Save() || saved==null) throw new Exception("Sawmill pickup");
+                    world.CheckLift(porter);
                     CheckRack(Site.LogCapacity-1,"RackPickup");
                     Debug.Log("VALLEY timber rack passed");
                     return ProofAction.Hold;
