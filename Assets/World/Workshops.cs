@@ -331,9 +331,12 @@ namespace Hills
             Part(.144f,.435f,-.09f,.033f,.037f,.031f,Ochre);
         }
 
+        const float LongDepth=.805f, LongEave=1.31f, LongRise=.72f;
+        internal static readonly Vector4 LonghouseRoof=new(LongEave+LongRise,LongRise/LongDepth,Centre,0);
+
         Mesh LargeHome(bool loft,int stage,string label)
         {
-            float w=loft ? .86f : 2.22f, d=loft ? .74f : .805f;
+            float w=loft ? .86f : 2.22f, d=loft ? .74f : LongDepth;
             if(stage==0) Stakes(w,d);
             else Sill(w,d);
             if(stage>=2)
@@ -348,7 +351,7 @@ namespace Hills
 
         void Longhouse(float w,float d,int stage)
         {
-            const float eave=1.31f,rise=.72f,front=.078f;
+            const float eave=LongEave,rise=LongRise,front=.078f;
             var wood=stage==2 ? Pine : Trim;
             // Run the roof ridge along the long axis. Keep the porch under the same slope.
             int roofStart=vertices.Count;

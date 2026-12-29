@@ -41,6 +41,14 @@ namespace Hills
 
         // Start under the skip, then open a connected spiral to the outer corners.
         static readonly int[] CutOrder={8,1,2,7,0,3,6,5,4};
+        internal static Vector3 CutOffset(int cuts)
+        {
+            if(cuts>=Site.QuarryLimit) return Vector3.zero;
+            int i=System.Array.IndexOf(CutOrder,cuts%Site.QuarrySections);
+            // Stay inside the lining, clear of the ladder and wall lamps.
+            return new Vector3(i%3-1,0,i/3-1)*.44f;
+        }
+
         internal Mesh QuarryBed(int cuts)
         {
             for(int i=0;i<9;i++)
@@ -250,11 +258,14 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
-        public float CheckSkip(int index,bool loaded)
+        public float CheckSkip(int index,bool loaded,int visibleCuts,int completedCuts)
         {
             var lift=lifts.Find(l=>l.index==index);
             if(lift==null || lift.skip.sharedMesh!=(loaded ? stoneSkip : quarrySkip))
                 throw new System.Exception("Unexpected quarry load");
+            if(!quarryBeds[visibleCuts] || lift.bed.sharedMesh!=quarryBeds[visibleCuts] ||
+                town.Sites[index].QuarryCuts!=completedCuts)
+                throw new System.Exception("Quarry floor and load out of sync");
             return lift.skip.transform.localPosition.y;
         }
 
@@ -281,8 +292,7 @@ namespace Hills
             {
                 var s=town.Sites[lift.index];
                 int cuts=s.QuarryCuts;
-                if(!quarryBeds[cuts]) quarryBeds[cuts]=Keep(new BuildingModel().QuarryBed(cuts));
-                if(lift.bed.sharedMesh!=quarryBeds[cuts]) lift.bed.sharedMesh=quarryBeds[cuts];
+                var offset=Vector3.zero;
                 const float landing=.78f;
                 float height=landing;
                 var basket=quarrySkip;
@@ -303,19 +313,33 @@ namespace Hills
                 if(!reduced && crew!=null)
                 {
                     float phase=1-Clamp01((crew.Timer-(float)town.Fraction)/lift.duration);
-                    // The centre block is the first cut of each layer.
-                    float floor=-.035f-.37f*((cuts+Site.QuarrySections-1)/Site.QuarrySections);
-                    float down=SmoothStep(0,1,InverseLerp(.12f,.44f,phase));
+                    bool stone=crew.Product==Good.Stone;
+                    // Uncut stone is one level higher than the centre after the first cut.
+                    int level=(stone ? cuts : cuts+Site.QuarrySections-1)/Site.QuarrySections;
+                    float floor=-.035f-.37f*level;
+                    const float contact=.44f;
+                    float down=SmoothStep(0,1,InverseLerp(.12f,contact,phase));
                     float up=SmoothStep(0,1,InverseLerp(.57f,.94f,phase));
                     height=Lerp(landing,floor,down-up);
-                    if(phase>=.51f) basket=crew.Product==Good.Copper ? copperSkip : stoneSkip;
+                    if(stone) offset=BuildingModel.CutOffset(cuts)*(down-up);
+                    if(phase>=contact)
+                    {
+                        basket=stone ? stoneSkip : copperSkip;
+                        // Show the cut at pickup. Only the simulation commits it at collection.
+                        if(stone && cuts<Site.QuarryLimit) cuts++;
+                    }
                 }
+                if(!quarryBeds[cuts]) quarryBeds[cuts]=Keep(new BuildingModel().QuarryBed(cuts));
+                if(lift.bed.sharedMesh!=quarryBeds[cuts]) lift.bed.sharedMesh=quarryBeds[cuts];
                 if(lift.skip.sharedMesh!=basket) lift.skip.sharedMesh=basket;
                 var pulley=new Vector3(BuildingModel.PitX,BuildingModel.Pulley,BuildingModel.PitZ);
-                lift.skip.transform.localPosition=new Vector3(pulley.x,height,pulley.z);
-                lift.drum.localRotation=Quaternion.Euler(0,0,(height-landing)/.14f*Rad2Deg);
+                lift.skip.transform.localPosition=new Vector3(pulley.x,height,pulley.z)+offset;
+                var rope=lift.skip.transform.localPosition+Vector3.up*.558f-pulley;
+                float length=rope.magnitude;
+                lift.drum.localRotation=Quaternion.Euler(0,0,(pulley.y-landing-.558f-length)/.14f*Rad2Deg);
                 lift.line.localPosition=pulley;
-                lift.line.localScale=new Vector3(1,pulley.y-height-.55f,1);
+                lift.line.localRotation=Quaternion.FromToRotation(Vector3.down,rope);
+                lift.line.localScale=new Vector3(1,length,1);
             }
         }
     }
