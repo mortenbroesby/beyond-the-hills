@@ -1,17 +1,19 @@
 # A world you can act on
 
-## Decision to make after the study
+## Selected interaction
 
-Compare the same clearing, riverbank and village with the same lower edge, visit sequence and feedback. These are alternative policies for the same control, not a settings matrix. [Case study and evidence](study.md) · [Acceptance checklist](tasks.md).
+The owner chose **A with B for ambiguity** after the phone comparison. Use one control on both phone and desktop. When a single subject is clear, one press starts the named action. When subjects compete, let the player choose before acting. No setting is needed. [Case study and evidence](study.md) · [Acceptance checklist](tasks.md).
 
 | Choice | One clear fir or bank | Two overlapping subjects | Tradeoff |
 |---|---|---|---|
-| **A · Ready action** (recommended) | After settling, the relevant trunk base or dry bank gets a restrained highlight. One press of **Cut fir** or **Fish** starts work on that exact target. | Show **Choose** instead of guessing. A tap can override the candidate. | Best for one thumb and repeats. Requires reliable focus, stable labels and strong safeguards. |
-| **B · Pick first** | Tap the desired tree or bank. The same action area lights up with its verb and yield. Press once to commit. | Choose directly, or use a short named list when hit areas overlap. | Predictable in dense woods. Always costs two activations and needs reachable hit areas. |
+| **A · Ready action** (clear target) | After settling, the relevant trunk base or dry bank gets a restrained highlight. One press of **Cut fir** or **Fish** starts work on that exact target. | Show **Choose** instead of guessing. A tap can override the candidate. | Best for one thumb and repeats. Requires reliable focus, stable labels and strong safeguards. |
+| **B · Pick first** (crowded scene or override) | Tap the desired tree or bank. The same action area lights up with its verb and yield. Press once to commit. | Choose directly, or use a short named list when hit areas overlap. | Predictable in dense woods. Direct selection and confirmation take two activations. Opening a list adds one. |
 
 A combines speed with the ability to select any other object. If A produces a wrong cut, unintended spend or frequent target changes under a resting thumb, withdraw automatic focus for that situation and test B. Do not solve ambiguity by adding another tool page. A joystick plus several permanently exposed verbs would crowd the 360-wide layout and split attention. A radial menu or hold as the only route hides actions and competes with the camera. Neither advances this trial.
 
-Build a temporary, phone-sized tap comparison on existing game captures as review evidence. Label it as a simulation. It should show both target choices, a blocked state, a result and a village plan. Keep current and proposed controls distinct and show the actual live routes alongside. No source or saved games on the preview. The owner selects the policy and reviews major layout changes before implementation. This is a new interaction hierarchy within the current visual identity.
+For two firs, even at different distances within reach, show **Choose**. Tapping either trunk selects it directly. Where the trunks overlap, offer a short list with matching highlights so the player can tell them apart. Selecting a row previews the tree. Only **Cut fir** starts work. If one tree disappears while the finger is on **Choose**, release cannot become a cut.
+
+The comparison used simulated controls over player captures. The targeting decision leaves major HUD layout changes for owner review before implementation and keeps the existing visual identity.
 
 ## What changes on screen
 

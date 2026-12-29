@@ -8,7 +8,7 @@ In the [opening study](study.md), the first two routes compete with letters, too
 
 Redesign the opening around three questions. What can I do here? What will it change? What might I try next? Make the world, a stable thumb area and a quiet journal work together. Keep the existing fjord, characters, painted art and satin brass language. Change hierarchy, input, task feedback and navigation across both roles. Start with choices the player can reverse, then give one small action a visible result and a useful follow-up.
 
-This proposal covers the first 30 minutes from launch and a return visit. Compare two interactive design studies before committing to the preferred targeting policy. Record the owner's choice, then implement the selected contract in reviewed slices. Merging this plan does not change the live game or select an option.
+This proposal covers the first 30 minutes from launch and a return visit. The owner selected [one press when clear and explicit selection when crowded](design.md#selected-interaction). Implement the contract in reviewed slices. This plan leaves the live game unchanged.
 
 ## Impact
 
