@@ -185,6 +185,7 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        Vector3 savedMillGrip;
         ProofAction CheckUtilityYards(int step)
         {
             switch(step)
@@ -278,6 +279,7 @@ namespace Hills
                     for(int i=0;i<1200 && mill.FeedTicks<7;i++) Advance(.05f);
                     if(mill.FeedTicks==0 || !Save() || TrialPad(Machine.Generator).Fuel<=0)
                         throw new Exception("Fuel checkpoint "+mill.Status);
+                    savedMillGrip=world.CheckMillGrip(mill);
                     Shot("AutomaticCut");
                     break;
                 case 8:
@@ -285,6 +287,7 @@ namespace Hills
                     if(!TrialPad(Machine.Battery).Protected || TrialPad(Machine.Battery).Cells!=2)
                         throw new Exception("Lost cell or protection");
                     var restored=town.Sites.Find(s=>s.Feeder);
+                    if(world.CheckMillGrip(restored)!=savedMillGrip) throw new Exception("Feed jumped on restore");
                     for(int i=0;i<1600 && town.Available(Good.Plank)<yardPlanks+2;i++) Advance(.05f);
                     InspectPad(Machine.Generator);
                     if(town.Available(Good.Plank)<yardPlanks+2 || TrialPad(Machine.Generator).Logs!=1 ||
