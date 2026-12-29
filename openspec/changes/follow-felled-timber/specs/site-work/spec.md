@@ -22,3 +22,8 @@ A woodcutter SHALL visibly collect and stow the single log associated with a suc
 - **WHEN** a player fast-forwards during a cut or the return trip
 - **THEN** the cutter keeps up with the current trip and the next stock event clears the load
 - **AND** ordinary presentation such as camera and water speed is unaffected
+
+#### Scenario: Room to swing
+- **WHEN** a woodcutter is working at a mature spruce
+- **THEN** the low branches clear the axe and the cut length comes from the lower trunk
+- **AND** untouched trees retain their shapes and a cancelled job leaves no lingering work pose

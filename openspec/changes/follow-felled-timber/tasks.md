@@ -4,3 +4,4 @@
 - [ ] 4. Check interruption, pause, recovery and reduced motion.
 - [ ] 5. Review close and village views, both layouts, simulation and packaged regressions. Record limits.
 - [ ] 6. Check a short return at normal, triple and sixfold speed.
+- [ ] 7. Check the worked spruce, the origin of the log, its grip and cancellation across camera angles.
