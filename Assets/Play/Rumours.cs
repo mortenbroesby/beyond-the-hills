@@ -92,16 +92,13 @@ namespace Hills
                     _=>"A sealed vault stands above a passage into the hillside."
                 };
                 Label(left,y+94,306,58,story,17,true);
-                string danger=town.Cave.ChestOpen ? $"Chest claimed · {town.Cave.Prize} coins" :
-                    town.Cave.WardenWaiting ? "Red stones lead to the warden" :
-                    $"Chest awaits · {town.Cave.Prize} coins";
-                Label(left,y+154,306,30,danger,17,true,Gold);
-                Label(left,y+181,306,30,town.GuidingHero ? EquipmentName(Kit.Spear,town.SpearTier)+" · Ore and treasure" :
+                Label(left,y+154,306,30,$"Gem mine · {town.Cave.FoundCount} / {GemMine.Levels} found",17,true,Gold);
+                Label(left,y+181,306,30,town.GuidingHero ? "Borrow a pick for gems · Bring one for ore" :
                     "Guide Runa to explore",15);
                 if(near && town.GuidingHero)
                 {
                     if(!done && Button(left,y+210,306,"Investigate vault",true,size:16)) investigating=true;
-                    if(Button(left,y+260,306,"Enter troll cave",true,size:17)) BeginExpedition();
+                    if(Button(left,y+260,306,"Enter gem mine",true,size:17)) BeginExpedition();
                 }
                 else if(!near && Button(left,y+247,306,paused ? "Resume first" :
                     town.CanArrangePack ? "Follow the rumour" : "Finish action first",true,!paused && town.CanArrangePack,16))

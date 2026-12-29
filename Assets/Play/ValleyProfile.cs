@@ -360,6 +360,49 @@ namespace Hills
             Debug.Log("CHECKPOINT PASS cost");
         }
 
+        IEnumerator GroveCost()
+        {
+            StartValley(null,Town.HillsideVillage());
+            suppressHud=true;
+            world.Focus(-18,-20);
+            world.Size=zoom=6;
+            world.Refresh(0,true);
+            var layer=world.transform.Find("Woodland edge");
+            if(!layer) throw new Exception("Missing woodland edge");
+            var mesh=layer.GetComponent<MeshFilter>().sharedMesh;
+            Debug.Log($"PROFILE woodland {mesh.vertexCount} vertices {mesh.GetIndexCount(0)/3} triangles");
+            // Alternate draw order to reduce drift as the machine warms up.
+            // Both views share an identical paused scene and light field.
+            for(int pass=0;pass<4;pass++)
+            {
+                bool on=pass==1 || pass==2;
+                layer.gameObject.SetActive(on);
+                for(int i=0;i<30;i++) yield return null;
+                double previous=Now;
+                for(int i=0;i<120;i++)
+                {
+                    yield return null;
+                    double current=Now;
+                    frames[i]=current-previous;
+                    previous=current;
+                }
+                Report("grove."+(on ? "on" : "off")+pass,frames,120);
+            }
+            layer.gameObject.SetActive(true);
+            for(int i=0;i<30;i++)
+            {
+                yield return null;
+                double before=Now;
+                world.MeasureGrove(false);
+                double between=Now;
+                world.MeasureGrove(true);
+                frames[i]=between-before;
+                ticks[i]=Now-between;
+            }
+            Report("grove.rescan",frames,30);
+            Report("grove.rebuild",ticks,30);
+        }
+
         IEnumerator Start()
         {
             if (CheckpointTrial.Phase is string phase)
@@ -372,6 +415,16 @@ namespace Hills
                 yield break;
             }
             Debug.Log($"PROFILE begin {Application.platform} {Screen.width} {Screen.height} {SystemInfo.graphicsDeviceName}");
+            if(Application.absoluteURL.Contains("groveCost=1") ||
+                Array.IndexOf(Environment.GetCommandLineArgs(),"-groveCost")>=0)
+            {
+                yield return GroveCost();
+                Debug.Log("PROFILE done");
+#if !UNITY_WEBGL
+                Application.Quit();
+#endif
+                yield break;
+            }
 #if UNITY_STANDALONE_OSX
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"-woodlandProfile")>=0)
             {

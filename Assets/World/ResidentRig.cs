@@ -16,7 +16,7 @@ namespace Hills
         readonly Vector3[] rest;
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Builder, Saw, Trout, Cart, Timber, Feed, Winch, Flint, Rod, Spear }
+        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Feed, Winch, Flint, Rod, Spear }
         internal Quaternion LoadRotation {get; private set;}
         (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float seconds,float amount) idle)? previous;
         internal Vector3 Belt {get; private set;}
@@ -79,6 +79,9 @@ namespace Hills
 
         void Limb(int bone,Vector3 start,Vector3 end) => joints[bone]=Segment(start,end);
 
+        internal static Quaternion AxeRotation(float strike) =>
+            Quaternion.Euler(Lerp(-18,115,strike),Lerp(8,-32,strike),0);
+
         internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default,float? pitch=null,(float seconds,float amount) idle=default)
         {
             run*=weight;
@@ -93,17 +96,24 @@ namespace Hills
             float drive=sawing ? (.51f+.19f*strike)*lift : strike;
             float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-drive*.035f;
             bool building=hold is Hold.Builder or Hold.Saw;
-            bool cradle=hold is Hold.Trout or Hold.Timber;
+            bool rack=hold==Hold.Rack;
+            bool cradle=rack || hold is Hold.Trout or Hold.Timber;
             bool trout=hold==Hold.Trout && traveller!=null;
             bool flint=hold==Hold.Flint;
             bool spear=hold==Hold.Spear;
             float brace=building ? lift : flint ? .52f*lift : 0;
+            bool handling=rack || hold==Hold.Timber && feed.z>0;
             float settle=cradle ? weight*Sin(4*PI*cycle-1.6f) : 0;
-            // Drop the hips over planted boots, then fold towards the bed.
-            var shift=new Vector3(.018f*wave-.023f*brace,rise-.166f*tend-.032f*brace,-.046f*tend-.025f*brace);
+            // The upper rack rows are already at chest height. Reach with
+            // the hands without dropping the hips below a high load.
+            float bend=handling ? tend*SmoothStep(1,0,InverseLerp(.39f,.72f,feed.y)) : tend;
+            var shift=new Vector3(.018f*wave-.023f*brace,rise-.166f*bend-.032f*brace,-.046f*bend-.025f*brace);
+            // A low stack needs a squat. Keep the boots planted and use
+            // less knee and hip travel for the higher rack and infeed.
+            if(handling) shift.y-=Max(0,.35f-feed.y)*.53f*tend;
             var pivot=Vector3.up*.55f;
             var torso=Matrix4x4.Translate(pivot+shift)*Matrix4x4.Rotate(
-                Quaternion.Euler((cradle ? 2 : loaded ? 7 : 0)+run*10+drive*16+46*tend+brace*10,
+                Quaternion.Euler((cradle ? 2 : loaded ? 7 : 0)+run*10+drive*16+46*bend+brace*10,
                     loaded ? wave*3 : wave*8+brace*(18-24*drive),brace*4-wave*(cradle ? 3 : 0)))*Matrix4x4.Translate(-pivot);
             var handle=shift+new Vector3(0,.64f-.17f*tend,.245f+.144f*tend);
             LoadRotation=cradle ? Quaternion.Euler(2*settle,5*wave,2*wave+(hold==Hold.Trout ? -6 : -4)) : Quaternion.identity;
@@ -114,6 +124,23 @@ namespace Hills
                 LoadRotation=torso.rotation*Quaternion.Euler(-16,-4,-6);
             }
             else if(cradle) handle+=new Vector3(-wave*.014f,.04f+.012f*settle,.012f);
+            // Turn clear of the row and shift both hands to the near end
+            // before pushing the log home. Pickup reverses the same stroke.
+            float turn=rack ? SmoothStep(0,1,InverseLerp(.08f,.64f,tend)) : 0;
+            if(rack)
+            {
+                // Keep contact through the frame where stock changes hands.
+                float reach=Min(1,tend/.84f);
+                float push=SmoothStep(0,1,InverseLerp(.64f,1,reach));
+                var aligned=new Vector3(0,feed.y+.08f,.37f);
+                handle=Vector3.Lerp(handle,Vector3.Lerp(aligned,feed,push)/stature,reach);
+                LoadRotation=Quaternion.Slerp(LoadRotation,Quaternion.Euler(0,-90,0),turn);
+            }
+            else if(handling)
+            {
+                handle=Vector3.Lerp(handle,feed/stature,tend);
+                LoadRotation=Quaternion.Slerp(LoadRotation,Quaternion.identity,tend);
+            }
             Grip=handle*stature;
             Belt=torso.MultiplyPoint3x4(new Vector3(.078f*waist,.569f,0))*stature;
             for(int side=0;side<2;side++)
@@ -132,19 +159,30 @@ namespace Hills
                     var support=hold==Hold.Trout ? new Vector3(s*.105f,s<0 ? -.059f : -.038f,0)
                         : new Vector3(s*.174f,cargo==Good.Plank ? -.056f : -.098f,0);
                     if(trout) support=new Vector3(s*.088f,s<0 ? -.067f : -.05f,-.009f);
-                    hand=handle+LoadRotation*support/stature;
+                    if(rack) support=Vector3.Lerp(support,new Vector3(-.30f,-.068f,-s*.065f),turn);
+                    if(handling) support.y=Max(support.y,.022f-feed.y);
+                    var contact=handle+LoadRotation*support/stature;
+                    hand=handling && !loaded ? Vector3.Lerp(hand,contact,tend) : contact;
                 }
                 bool winding=hold==Hold.Winch && side==1;
                 if(winding) hand=feed/stature;
                 if(hold==Hold.Feed) hand=(feed+Vector3.right*(s*.114f))/stature;
                 if(hold==Hold.Cart) hand=new Vector3(s*.17f,.54f,.239f)/stature;
-                if(!loaded)
+                if(!loaded && !handling)
                     hand=Vector3.Lerp(hand,side==0 ? new Vector3(-.174f,.296f,.195f) :
                         new Vector3(.084f,.166f,.337f),tend);
                 if(flint && side==0)
                     hand=Vector3.Lerp(hand,new Vector3(-.2f,.52f-.09f*strike,.19f-.12f*strike),lift);
                 if(building && side==0) hand=Vector3.Lerp(hand,new Vector3(-.14f,.458f,.365f),brace);
-                if(spear && side==1)
+                if(hold==Hold.Axe)
+                {
+                    // Both hands share one haft. At impact the cutting edge
+                    // meets the near face regardless of the cutter's stature.
+                    ToolGrip=Vector3.Lerp(new Vector3(.136f,.946f,.12f)*stature,new Vector3(.083f,.535f,.244f),strike)
+                        +Vector3.forward*(.102f*Sin(PI*strike));
+                    hand=(ToolGrip+AxeRotation(strike)*(Vector3.up*(side==0 ? .112f : 0)))/stature;
+                }
+                else if(spear && side==1)
                 {
                     // Keep the butt outside the hip. Extend from a bent elbow and
                     // let the shoulder carry the last part of the lunge.
@@ -185,7 +223,7 @@ namespace Hills
                     ToolGrip=hand*stature;
                 }
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
-                if(winding || cradle || building || flint || (spear && side==1) || hold is Hold.Cart or Hold.Feed)
+                if(winding || cradle || building || flint || hold==Hold.Axe || (spear && side==1) || hold is Hold.Cart or Hold.Feed)
                 {
                     var span=hand-shoulder;
                     var pole=Vector3.ProjectOnPlane(new Vector3(s*.63f,-1,-.72f),span).normalized;

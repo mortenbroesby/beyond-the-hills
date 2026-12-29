@@ -32,18 +32,6 @@ namespace Hills
         public List<BerryPatch> Patches=new List<BerryPatch>();
         public bool Complete, Suspended;
         public bool Furnished, SupplyHall;
-        public static int CapacityOf(Kind kind) => BuildingLayout.For(kind).Beds;
-        public bool IsHome => CapacityOf(Kind)>0;
-        public int HomeBeds => Complete && !PersonalHome ? CapacityOf(Kind) : 0;
-        public int Occupants
-        {
-            get
-            {
-                int count=0;
-                for(long mask=ResidentFaces;mask!=0;mask&=mask-1) count++;
-                return count;
-            }
-        }
         public int Gatherings;
         // Shared by storage, pathfinding and the cutaway. Odd widths centre the doorway.
         BuildingLayout Layout => BuildingLayout.For(Kind);
@@ -59,56 +47,6 @@ namespace Hills
         public bool HasStore => Array.IndexOf(Floor,Furnishing.Store)>=0;
         public bool HasBelongings => Chests.Exists(c=>Floor[c.Cell]==Furnishing.Chest && !c.Empty);
         public bool FixedChest(int cell) => Kind==Kind.Hall && (cell==StoreCell || cell==SecondStore);
-
-        internal void Furnish()
-        {
-            if(!Complete) return;
-            if(Kind==Kind.Hall || Kind==Kind.Warehouse)
-            {
-                // Three pairs with clear aisles between the rows.
-                for(int row=0;row<3;row++)
-                {
-                    Floor[StoreCell+row*2*RoomWidth]=Furnishing.Store;
-                    Floor[SecondStore+row*2*RoomWidth]=Furnishing.Store;
-                }
-            }
-            else if(Kind==Kind.Longhouse)
-            {
-                // Three pairs face the length of the common room.
-                for(int pair=0;pair<3;pair++)
-                {
-                    Floor[1+pair*6]=Floor[4+pair*6]=Furnishing.Bed;
-                }
-                Floor[4*RoomWidth+RoomWidth/2]=Furnishing.Store;
-            }
-            else if(Kind==Kind.LoftHouse)
-            {
-                int cells=RoomWidth*RoomRows;
-                Array.Resize(ref Floor,Levels*cells);
-                for(int level=0;level<Levels;level++)
-                {
-                    int start=level*cells;
-                    Floor[start+1]=Floor[start+RoomWidth-3]=Furnishing.Bed;
-                    Floor[start+5*RoomWidth+level*4]=Furnishing.Store;
-                }
-            }
-            else if(Kind==Kind.FamilyCottage)
-            {
-                // A central aisle leads to two beds along each side.
-                Floor[0]=Floor[RoomWidth-2]=Furnishing.Bed;
-                Floor[4*RoomWidth]=Floor[5*RoomWidth-2]=Furnishing.Bed;
-                Floor[StoreCell+3]=Furnishing.Store;
-            }
-            else if(Kind==Kind.Cottage)
-            {
-                Floor[18]=Floor[6]=Furnishing.Bed;
-                Floor[79]=Furnishing.Store;
-            }
-            else if(Kind==Kind.Woodcutter || Kind==Kind.Sawmill) Floor[SecondStore]=Furnishing.Store;
-            for(int i=0;i<Floor.Length;i++)
-                if(Floor[i]==Furnishing.Store && !Chests.Exists(c=>c.Cell==i))
-                    Chests.Add(new RoomChest { Cell=i });
-        }
 
         public int CrewLimit=1, BuildPriority;
         [NonSerialized] internal int BlockedAtRevision=-1, ReachableAtRevision=-1;
@@ -559,7 +497,7 @@ namespace Hills
             bool shortage = FarmNeedsSeed;
             bool carrying = Contract == ContractState.Carrying, returning = FindInTransit;
 
-            // Keep the entire batch of input underground, even on a defeat tick.
+            // Underground steering must never move Runa at the surface.
             float caveX=0,caveZ=0;
             if(Cave.Active)
             {
@@ -616,6 +554,10 @@ namespace Hills
         public int HaulerLimit => Math.Max(1,WorkingPopulation-1);
 
         public bool IsHauler(Worker worker) => Roster(true).IsHauler(worker);
+
+        // FreeLogs and MillRoom already exclude this worker's booked log.
+        public bool CanCartToMill(Site shed,int millIndex) =>
+            Learned(Study.Handcarts) && FreeLogs(shed)>0 && MillRoom(millIndex)>0;
 
         Site LogSource(Worker w) => Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ &&
             s.Kind==Kind.Woodcutter && s.Complete);
@@ -849,8 +791,7 @@ namespace Hills
                 var shed=LogSource(w);
                 if(shed==null || shed.Suspended || shed.Logs==0 || NeedsHeatDelivery) { w.GoHome(); return; }
                 if(!Walk(w,shed.GateX,shed.GateZ)) return;
-                // FreeLogs excludes every booked pickup, including this one.
-                w.CartLog=Learned(Study.Handcarts) && FreeLogs(shed)>0 && MillRoom(w.SiteIndex)>0;
+                w.CartLog=CanCartToMill(shed,w.SiteIndex);
                 w.Cargo=Good.Log;
                 shed.Stores[(int)Good.Log]-=w.LoadCount;
                 w.Task=Work.HaulLog;

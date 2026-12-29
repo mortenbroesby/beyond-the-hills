@@ -313,15 +313,15 @@ namespace Hills
             public FeedRig Feeder;
             public Transform Cut;
             public Worker Sawyer;
+            public bool Claimed;
+            public float Roll=1;
             public int Stroke,Remaining;
-            public Vector3 From;
-            public Quaternion Rotation;
             public int[] Displayed;
             public float Arrival;
         }
 
         readonly List<Rack> racks=new List<Rack>();
-        Mesh stackedLog,diningSet,sawLog;
+        Mesh diningSet,sawLog;
 
         // Index zero is iron ore, as in HallSupply. Packed tools follow the goods.
         const int LastGood=(int)Good.Gold;
@@ -474,7 +474,7 @@ namespace Hills
                     {
                         mesh=log;
                         int slot=n-1;
-                        at=new Vector3(-1.52f,.386f+.25f*(slot/2),BuildingModel.SawDeckZ+.242f*(slot%2-.5f));
+                        at=Infeed(slot);
                     }
                     else
                     {
@@ -552,7 +552,7 @@ namespace Hills
                     if(Visible(quarryStone)!=(s.Stage==0 ? s.Stones : 0)) throw new System.Exception("Staged stone");
                     continue;
                 }
-                if(s.Kind==Kind.Woodcutter && (stackedLog ? Visible(stackedLog) : 0)!=s.Logs)
+                if(s.Kind==Kind.Woodcutter && Visible(log)!=s.Logs)
                     throw new System.Exception("Woodcutter rack does not match stored logs");
                 if(s.Kind==Kind.Hall && Visible(trout)!=Min(town.Fish,4)) throw new System.Exception("Fresh fish");
                 if(s.Kind==Kind.Sawmill)
@@ -576,7 +576,9 @@ namespace Hills
             // Fill the centre first so the first delivery clears the corner posts.
             int direction=(6-row)%2==0 ? 1 : -1;
             int col=(5-row)/2 + direction*(index%2==0 ? -index/2 : (index+1)/2);
-            return new Vector3(-.82f+col*.252f+row*.126f,.37f+row*.217f,.34f+.016f*(index*3%5));
+            // The first row sits on the floor. Each next row nests between
+            // the two neighbours below it, just inside the front sill.
+            return new Vector3(-.19f+(col+row*.5f-2.5f)*.208f,.347f+row*.18f,-.05f+.006f*(index*3%5));
         }
 
         void StackLogs(float delta,bool reduced)
@@ -587,7 +589,7 @@ namespace Hills
                 if(!rack.House || !rack.House.gameObject.activeInHierarchy) { racks.RemoveAt(i); continue; }
                 if(!rack.Site.Complete)
                 {
-                    StageBoards(rack,delta,reduced);
+                    StageBoards(rack,reduced);
                     continue;
                 }
                 if(rack.Site.Kind==Kind.Warehouse)
@@ -597,30 +599,29 @@ namespace Hills
                 }
                 if(rack.Site.Kind is Kind.Hall or Kind.Sawmill or Kind.Kiln or Kind.Blacksmith)
                 {
+                    if(rack.Site.Kind==Kind.Sawmill && rack.Count>=0 && rack.Inputs==0 && rack.Site.Logs==1)
+                        foreach(var actor in walkers)
+                            if(actor.Reach.Site==rack.Site && actor.Reach.Trip==Work.HaulLog &&
+                                actor.Reach.Bend>0 && actor.Resident.Cargo==Good.None) rack.Roll=0;
                     ShowTradeRack(rack);
                     if(rack.Site.Kind==Kind.Sawmill) CutTimber(rack,delta,reduced);
                     continue;
                 }
+                rack.Claimed=false;
                 bool berries=rack.Site.Kind==Kind.Forager;
                 int count=berries ? town.WaitingBaskets(rack.Site) : rack.Site.Logs;
                 if(count!=rack.Count)
                 {
-                    if(!berries && !stackedLog) stackedLog=Keep(new BuildingModel().StackedLog());
                     while(rack.Pieces.Count<count)
-                        rack.Pieces.Add(Draw(berries ? "Berry basket" : "Stored fir",berries ? basket : stackedLog,solidSurface,rack.House).transform);
+                        rack.Pieces.Add(Draw(berries ? "Berry basket" : "Stored fir",berries ? basket : log,solidSurface,rack.House).transform);
                     for(int n=0;n<rack.Pieces.Count;n++)
                     {
                         rack.Pieces[n].gameObject.SetActive(n<count);
+                        if(!berries) rack.Pieces[n].localRotation=StoredDirection;
                         rack.Pieces[n].localPosition=berries ? new Vector3((n-1)*.38f,.569f,-.06f) : RackSlot(n);
                     }
-                    rack.Arrival=!berries && rack.Count>=0 && count==rack.Count+1 ? 0 : 1;
                     rack.Count=count;
                 }
-                if(rack.Arrival>=1) continue;
-                float t=rack.Arrival=reduced ? 1 : Min(1,rack.Arrival+delta/.36f);
-                var end=RackSlot(count-1);
-                rack.Pieces[count-1].localPosition=Vector3.Lerp(new Vector3(0,.74f,-1),end,SmoothStep(0,1,t))
-                    +Vector3.up*(1.6f*t*(1-t));
             }
         }
 

@@ -4,7 +4,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum InnPage { Journal, Inbox, Archive, Requests, StoneBook, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon, Market, Angling, News }
+        enum InnPage { Journal, Inbox, Archive, Requests, StoneBook, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon, Market, Angling, News, Gems }
         InnPage innPage;
         Letter reading;
         InnPage readOrigin;
@@ -64,7 +64,7 @@ namespace Hills
             else if(innPage==InnPage.Kitchen) innPage=InnPage.Door;
             else if(innPage==InnPage.Beacon) innPage=town.AtTable ? InnPage.Table : InnPage.Journal;
             else if(innPage==InnPage.Read) innPage=readOrigin;
-            else if(innPage is InnPage.Inbox or InnPage.Archive or InnPage.Requests or InnPage.StoneBook or InnPage.Care or InnPage.Market or InnPage.Angling) innPage=InnPage.Journal;
+            else if(innPage is InnPage.Inbox or InnPage.Archive or InnPage.Requests or InnPage.StoneBook or InnPage.Care or InnPage.Market or InnPage.Angling or InnPage.Gems) innPage=InnPage.Journal;
             else if(innPage==InnPage.Bed) innPage=InnPage.Door;
             else if(innPage is InnPage.Stories or InnPage.Stones) innPage=InnPage.Table;
             else CloseTrail();

@@ -45,10 +45,9 @@ namespace Hills
 
         bool ToolSpace(PackSlot item,bool deposit)
         {
-            foreach(var s in Sites)
-                foreach(var c in s.Chests)
-                    if(s.Floor[c.Cell]==Furnishing.Store &&
-                        (deposit ? SlotInventory.AddStack(c.Slots,item) : SlotInventory.Total(c.Slots,item,true)>0)) return true;
+            foreach(var chest in Supply.Chests)
+                if(deposit ? SlotInventory.AddStack(chest.Slots,item) : SlotInventory.Space(chest.Slots,item)>0)
+                    return true;
             return false;
         }
 

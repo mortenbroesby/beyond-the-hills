@@ -8,8 +8,40 @@ static class RiverReachChecks
         if(!ok) throw new Exception("River reach: "+detail);
     }
 
+    static void CheckLakes()
+    {
+        foreach(bool highlands in new[]{false,true})
+        foreach(bool village in new[]{false,true})
+        {
+            var t=Town.RiverMeadow(9,Difficulty.Normal,village,highlands);
+            var restored=BreadRouteChecks.Copy(t);
+            Check(SettlementCheckpoint.Accepts(restored,village),"lake landscape recovery");
+            Array.Fill(t.Discovered,-1);
+            Check(t.Water(-62,25) && t.Water(-52,25) && t.TravelTime(0,1,-57,25)>0,
+                "walk onto the wooded point between the coves");
+            foreach(var (cx,cz) in new[]{(-54,29),(-49,-52)})
+            {
+                Check(!t.Inside(cx,cz) && !t.CanPlace(Kind.Cottage,cx,cz) && !t.CanRoad(cx,cz),"lake blocks land use");
+                int shore=cx;
+                while(shore<=t.MapMaxCoord && t.Water(shore,cz)) shore++;
+                Check(t.FishingSpot(shore,cz) && t.TravelTime(0,1,shore,cz)>0,"accessible lake bank");
+                for(int z=cz-22;z<=cz+22;z++)
+                for(int x=cx-22;x<=cx+22;x++)
+                {
+                    bool wet=t.Water(x,z);
+                    var sample=t.Rivers.At(x,z);
+                    Check(wet==(sample.Lake && sample.Bank<=0) && wet==restored.Water(x,z),"shared lake mask");
+                    if(wet) Check(t.Rise(x,z)==0 && !t.Inside(x,z),"level water bed");
+                }
+            }
+        }
+        var challenge=ValleyDefinition.For(Valley.Meadow).Terrain;
+        Check(!challenge.Water(-54,29) && !challenge.Water(-49,-52),"scripted terrain unchanged");
+    }
+
     public static void Run()
     {
+        CheckLakes();
         var valley=Town.NewJourney(9);
         for(int z=-20;z<=20;z++)
         {

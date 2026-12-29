@@ -481,6 +481,7 @@ namespace Hills
         {
             FrameWorkshop(-7,3.5f,2.4f);
             toast="";
+            world.CheckStoredTimber(town.Sites[1]);
             int shown=Array.FindAll(world.GetComponentsInChildren<MeshRenderer>(),r=>r.name=="Stored fir").Length;
             if(town.Sites[1].Logs!=count || shown!=count) throw new Exception($"Rack {shot}: {shown} visible, {town.Sites[1].Logs} stored");
             Shot(shot);
@@ -489,6 +490,7 @@ namespace Hills
         // An unnumbered frame advances normally. Hold means the scenario owns time.
         enum ProofAction { Advance, Hold, Finish }
         string scenario;
+        const int GemMineFrames=36;
         int scenarioEnd;
 
         ProofAction CheckRescue(int step)
@@ -2582,7 +2584,7 @@ namespace Hills
                 "seasons" => (0,15),
                 "workplaces" => (0,22),
                 "architecture" => (0,23),
-                "targets" => (0,26),
+                "targets" => (0,28),
                 "mail" => (0,21),
                 "actions" => (0,16),
                 "energy" => (0,12),
@@ -2594,18 +2596,18 @@ namespace Hills
                 "crowd" => (0,145),
                 "cast-crowd" => (0,266),
                 "light-cost" => (0,6),
+                "lakes" => (0,13),
                 "home-life" => (0,20),
                 "threshold" => (0,9),
                 "landscapes" => (0,5),
                 "hillside" => (0,38),
+                "grove-edge" => (0,178),
                 "nordic" => (0,40),
                 "daylight" => (0,10),
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),
                 "copper" => (0,19),
                 "map-dungeon" => (0,7),
-                "troll-cave" => (562,576),
-                "warden-pass" => (562,569),
-                "vault" => (562,578),
+                "gem-mine" => (0,GemMineFrames),
                 "crew" => (389,393),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
@@ -2635,7 +2637,7 @@ namespace Hills
             <= 509 => CheckMetalworking(),
             <= 556 => CheckVillageTrades(),
             <= 562 => CheckNearbyDoors(),
-            <= 576 => CheckTrollCave(),
+            <= 562+GemMineFrames => CheckGemMine(step-562),
             _ => throw new InvalidOperationException("Unexpected proof frame "+step)
         };
 
@@ -2839,17 +2841,19 @@ namespace Hills
                     "goods" => CheckGoods(frame),
                     "homes" => CheckCottages(frame),
                     "large-homes" => CheckLargerHomes(frame),
-                    "vault" => CheckTrollCave(),
+                    "gem-mine" => CheckGemMine(frame),
                     "copper" => CheckCopper(frame),
                     "map-dungeon" => CheckMapDungeon(frame),
                     "scenarios" => CheckScenarios(frame),
                     "crowd" => CheckCrowd(frame),
                     "cast-crowd" => CheckCastCrowd(frame),
                     "light-cost" => CheckLightCost(frame),
+                    "lakes" => CheckLakes(frame),
                     "home-life" => CheckHouseholdWindows(frame),
                     "threshold" => CheckThreshold(frame),
                     "landscapes" => CaptureLandscapes(frame),
                     "hillside" => CheckHillside(frame),
+                    "grove-edge" => CheckGroveEdge(frame),
                     "nordic" => CheckNordic(frame),
                     "daylight" => CheckDaylight(frame),
                     "interiors" => CheckInterior(frame),
@@ -2922,6 +2926,7 @@ namespace Hills
             }
         }
 
+        internal void VerifyLakeBanks() => CheckBanks();
         internal Mesh CottageDetail(int index)
         {
             var house=houses[index];

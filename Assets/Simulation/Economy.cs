@@ -174,11 +174,9 @@ namespace Hills
         public VillageLoads StoredTools()
         {
             var tools=new VillageLoads();
-            foreach(var site in Sites)
-                foreach(var c in site.Chests)
-                    if(site.Floor[c.Cell]==Furnishing.Store)
-                        foreach(var item in c.Slots)
-                            if(item.Tool!=Gear.None) tools.Add(item);
+            foreach(var chest in Supply.Chests)
+                foreach(var item in chest.Slots)
+                    if(item.Tool!=Gear.None) tools.Add(item);
             return tools;
         }
 

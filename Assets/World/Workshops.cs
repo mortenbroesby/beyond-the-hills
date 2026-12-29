@@ -1002,12 +1002,6 @@ namespace Hills
             return Join("Bread shelf");
         }
 
-        internal Mesh StackedLog()
-        {
-            Log(Vector3.back*.72f,Vector3.forward*.72f,.123f,Bark,Heart);
-            return Join("Stacked fir");
-        }
-
         void ChoppingBlock()
         {
             Log(new Vector3(.8f,.24f,-.12f),new Vector3(.8f,.487f,-.12f),.278f,Bark,Heart,.92f);

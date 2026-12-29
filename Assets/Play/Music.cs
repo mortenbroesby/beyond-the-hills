@@ -10,10 +10,10 @@ namespace Hills
         readonly System.Random shuffle=new System.Random();
         int remaining;
         bool firstPiece=true;
-        AudioSource tune, outgoing, dangerTheme;
-        float dangerBlend;
+        AudioSource tune, outgoing, mineSong;
+        float mineBlend;
         float blend, gain, previousLevel;
-        bool heardTune, playingDanger;
+        bool heardTune;
 
         string NextPiece()
         {
@@ -89,34 +89,6 @@ namespace Hills
             openingBell.Play();
         }
 
-        float MixDanger(float dt,TrollCave cave)
-        {
-            // The score belongs to the expedition. Health still follows nearby threats.
-            bool danger=cave?.Active==true;
-            if(!danger) dangerBlend=0;
-            if(danger && !dangerTheme)
-            {
-                dangerTheme=MusicVoice();
-                dangerTheme.clip=Resources.Load<AudioClip>("Frostwatch");
-                dangerTheme.loop=true;
-            }
-            if(!dangerTheme) return gain;
-            if(danger && !playingDanger)
-            {
-                dangerTheme.volume=0;
-                dangerTheme.Play();
-                playingDanger=true;
-            }
-            dangerBlend=Mathf.MoveTowards(dangerBlend,danger && dangerTheme.isPlaying ? 1 : 0,dt/FadeSeconds);
-            dangerTheme.volume=gain*Mathf.Sqrt(dangerBlend);
-            if(!danger && playingDanger && dangerBlend==0)
-            {
-                dangerTheme.Stop();
-                playingDanger=false;
-            }
-            return gain*Mathf.Sqrt(1-dangerBlend);
-        }
-
         AudioSource tableSong;
         float tableBlend;
 
@@ -178,9 +150,8 @@ namespace Hills
                 outgoing.Stop();
                 if(tableSong) tableSong.Stop();
                 tableBlend=0;
-                if(dangerTheme) dangerTheme.Stop();
-                dangerBlend=0;
-                playingDanger=false;
+                if(mineSong) mineSong.Stop();
+                mineBlend=0;
                 blend=0;
                 tune.clip=outgoing.clip=null;
                 return;
@@ -197,7 +168,25 @@ namespace Hills
 #if UNITY_WEBGL && !UNITY_EDITOR
             if(browserTheme) browserTheme=ValleyFadeMusic(Mathf.Sqrt(1-blend))!=0;
 #endif
-            float level=MixDanger(dt,village ? town?.Cave : null);
+            bool underground=village && town!=null && town.Cave.Active;
+            if(underground && !mineSong)
+            {
+                mineSong=MusicVoice();
+                mineSong.clip=Resources.Load<AudioClip>("BelowTheHills");
+                mineSong.loop=true;
+            }
+            if(underground && !mineSong.isPlaying)
+            {
+                mineSong.volume=0;
+                mineSong.Play();
+            }
+            mineBlend=Mathf.MoveTowards(mineBlend,underground && mineSong.isPlaying ? 1 : 0,dt/FadeSeconds);
+            if(mineSong)
+            {
+                mineSong.volume=gain*mineBlend;
+                if(!underground && mineBlend==0) mineSong.Stop();
+            }
+            float level=gain*(1-mineBlend);
             bool bySquare=village && town!=null && town.Gathering && world &&
                 (Personal ? town.AtSquare : Vector2.Distance(world.Centre,new Vector2(town.SquareX,town.SquareZ))<7);
             level=MixTable(dt,level,village && town!=null && !town.Cave.Active && (town.AtTable || bySquare));

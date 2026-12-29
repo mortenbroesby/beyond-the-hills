@@ -620,7 +620,10 @@ namespace Hills
             BeginTickSample();
             bool busy=panel!=Panel.Map || !WalkingMode || resourceCell.HasValue || pickedNeighbour!=null ||
                 skyMenu || choosingWork || neighbourPage>=0 || site>=0 || follow>=0;
+            bool mining=town.Cave.ExtractionTicks>0;
+            int level=town.Cave.Level,seam=mining ? town.Cave.Outcrop : -1;
             var changes=seconds>0 ? town.Tick(seconds,input.Drive.x,input.Drive.y,busy) : default;
+            if(mining) FinishExtraction(level,seam);
             EndTickSample();
             if(arriving && town.FoundedVillage)
             {
@@ -645,7 +648,7 @@ namespace Hills
             AdvanceSession(seconds);
             bool steeringRuna=panel==Panel.Map && input.Drive!=Vector2.zero && town.GuidingHero;
             bool trackStep=world.TrackSteering(steeringRuna);
-            UpdatePresentation(dt,elapsed ?? dt,input.FollowResident,trackStep);
+            UpdatePresentation(dt,elapsed ?? dt,input.FollowResident,trackStep,seconds);
         }
 
         // Keep identities, not worker indices, across a possible departure.
@@ -745,7 +748,7 @@ namespace Hills
             if(changes.ParcelExpired) Notice("Parcel expired · A new notice is up");
         }
 
-        void UpdatePresentation(float dt,float elapsed,bool followResident,bool trackStep=false)
+        void UpdatePresentation(float dt,float elapsed,bool followResident,bool trackStep=false,float seconds=0)
         {
             float blend=reduced ? 1 : 1-Exp(-elapsed*12);
             world.Size=Lerp(world.Size,zoom,blend);
@@ -779,7 +782,7 @@ namespace Hills
             }
             if(gardenCell.HasValue && panel==Panel.Map) UpdateSpot();
             BeginRefreshSample();
-            world.Refresh(paused ? 0 : dt,reduced);
+            world.Refresh(paused ? 0 : dt,reduced,seconds);
             EndRefreshSample();
             // Track the exact rendered displacement, including the release frame.
             // Only the initial offset from a panned camera needs easing.
@@ -798,6 +801,8 @@ namespace Hills
 
         Vector2 press,last;
         bool dragging, pinching, steering;
+        enum PairGesture { Pending, Pinch, Twist }
+        PairGesture gesture;
         Vector2 previousPair;
         int firstFinger,secondFinger;
         Vector2 thumb;
@@ -938,17 +943,31 @@ namespace Hills
                 previousPair=default;
                 return;
             }
-            // Compare positions, since Web can repeat stale touch deltas.
-            if(previousPair!=Vector2.zero && a.fingerId==firstFinger && b.fingerId==secondFinger &&
-               a.phase!=TouchPhase.Began && b.phase!=TouchPhase.Began)
+            if(previousPair==Vector2.zero || a.fingerId!=firstFinger || b.fingerId!=secondFinger ||
+               a.phase==TouchPhase.Began || b.phase==TouchPhase.Began)
+                gesture=PairGesture.Pending;
+            else
             {
-                if(!room) Magnify(pair.magnitude/previousPair.magnitude);
+                float before=previousPair.magnitude, now=pair.magnitude;
                 float cross=previousPair.x*pair.y-previousPair.y*pair.x;
-                float turn=Atan2(cross,Vector2.Dot(previousPair,pair))*Rad2Deg;
-                if(turn!=0)
+                float radians=Atan2(cross,Vector2.Dot(previousPair,pair));
+                if(gesture==PairGesture.Pending)
                 {
-                    if(room) world.RotateRoom(turn);
-                    else RotateView(turn);
+                    // Compare span and arc in pixels. Keep the initial sample while
+                    // undecided so even a slow deliberate gesture can cross the gate.
+                    float pinch=Abs(now-before), twist=Abs(radians)*Min(before,now);
+                    float motion=Max(pinch,twist);
+                    if(motion<6*scale || (motion<16*scale && motion<1.25f*Min(pinch,twist))) return;
+                    gesture=pinch>=twist ? PairGesture.Pinch : PairGesture.Twist;
+                }
+                if(gesture==PairGesture.Pinch)
+                {
+                    if(!room) Magnify(now/before);
+                }
+                else if(radians!=0)
+                {
+                    if(room) world.RotateRoom(radians*Rad2Deg);
+                    else RotateView(radians*Rad2Deg);
                 }
             }
             previousPair=pair;
@@ -1129,7 +1148,7 @@ namespace Hills
                 if(town.SettlersComing || town.BuildingStop || trailPage!=TrailPage.Walk) return;
                 if(placingHall) { PreviewHall(cell); return; }
                 if(target.HasValue) PreviewCamp(cell);
-                else if(!InspectBuilding(point) && !PickSecret(point) && !OfferResource(world.BoulderCell(point,cell))) Notice(town.MoveTo(cell.x,cell.y));
+                else if(!InspectBuilding(point) && !PickSecret(point)) OfferResource(world.BoulderCell(point,cell));
                 return;
             }
             if(tool==Tool.Inspect && (!Personal || WalkingMode))
@@ -1215,7 +1234,7 @@ namespace Hills
                         if(!s.Complete && Town.Body(s.X,s.Z,s.Facing,s.Kind).Contains(Town.Fine(at.x),Town.Fine(at.y)))
                         { SelectSite(i,false); return; }
                     }
-                    if(!OfferResource(world.BoulderCell(point,cell))) Notice(town.MoveTo(cell.x,cell.y));
+                    if(!OfferResource(world.BoulderCell(point,cell)) && !town.GuidingHero) Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));
                 return;

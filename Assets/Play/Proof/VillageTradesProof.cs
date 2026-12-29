@@ -359,17 +359,34 @@ namespace Hills
                     ViewTrade("EmptyLodge");
                     break;
                 case 6:
-                    Wait(()=>town.Sites[1].Logs>0);
+                    var logger=Job(Work.Chop);
+                    if(logger==null) throw new Exception("Missing cutter");
+                    for(int i=0;i<2000 && logger.Timer>1;i++) Advance(.025f);
+                    world.CheckAxeBite(logger);
+                    for(int i=0;i<3 && logger.Task==Work.Chop;i++) Advance(.025f);
+                    world.CheckCutLength(logger);
+                    for(int i=0;i<80 && !world.HasGroundGrip(logger);i++) Advance(.0125f);
+                    if(!world.HasGroundGrip(logger)) throw new Exception("Missing two-hand grip before lift");
+                    for(int i=0;i<2000 && town.Sites[1].Logs==0;i++) Advance(.025f);
+                    if(town.Sites[1].Logs!=1) throw new Exception("Missing rack deposit");
+                    world.CheckRelease(1);
                     ViewTrade("StockedLodge");
                     break;
                 case 7:
-                    Wait(()=>town.Sites[1].Logs==0 && Job(Work.HaulLog)!=null);
-                    ViewTrade("CollectedLodge");
+                    for(int i=0;i<2000 && Job(Work.HaulLog)==null;i++) Advance(.025f);
+                    var porter=Job(Work.HaulLog);
+                    if(porter==null || town.Sites[1].Logs!=0) throw new Exception("Missing log pickup");
+                    world.CheckLift(porter);
+                    world.VerifyTrades();
+                    Shot("CollectedLodge");
                     break;
                 case 8:
-                    Wait(()=>town.Sites[2].Logs>0);
                     FrameWorkshop(-7,-1,2.2f);
-                    ViewTrade("SawLog");
+                    for(int i=0;i<2000 && town.Sites[2].Logs==0;i++) Advance(.025f);
+                    if(town.Sites[2].Logs==0) throw new Exception("Missing mill delivery");
+                    world.VerifyTrades();
+                    world.CheckRelease(2);
+                    Shot("SawLog");
                     break;
                 case 9:
                     Wait(()=>town.Sites[2].ReadyCount>0);
@@ -705,7 +722,7 @@ namespace Hills
                     return ProofAction.Hold;
                 case 511:
                     Map();
-                    town.SetStock(Good.Plank,8);
+                    town.SetStock(Good.Plank,9); // Four protected, four buildings and one furniture order.
                     town.SetStock(Good.Stone,3);
                     if(!town.Place(Kind.Carpenter,-5,0) || !town.Place(Kind.Tavern,3,0) ||
                         !town.Place(Kind.HaulingPost,0,-5) || !town.Place(Kind.Forester,-5,5))
