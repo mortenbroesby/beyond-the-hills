@@ -168,7 +168,7 @@ namespace Hills
             }
             selectedFurniture=-1;
             if(visit.IsDoor(cell) && visit.Feet==cell && world.AtRoomCell(cell)) Back();
-            else roomGoal=cell;
+            else if(!town.GuidingHero || visit.IsDoor(cell)) roomGoal=cell;
         }
 
         void ApproachRack()
@@ -539,7 +539,7 @@ namespace Hills
                 world.RoomActivity!=null ? world.RoomActivity+(world.RoomStock==null ? "" : " · "+world.RoomStock) :
                 world.RoomStock!=null ? world.RoomStock :
                 house.HasStore ? "Blue · Public     Red · Private" :
-                "Tap the floor to walk or furniture to use it";
+                town.GuidingHero ? "Steer to walk · Tap furniture to use it" : "Tap the floor to walk or furniture to use it";
             Label(x,y-34,364,29,hint,16,true,Cream);
             Card(x,y,364,61);
             if(confirmSleep)

@@ -56,7 +56,6 @@ namespace Hills
             if((Mathf.Abs(ground.x-CaveTrail.ChestX)<1.02f && Mathf.Abs(ground.y-CaveTrail.ChestZ)<1.02f) ||
                Vector2.Distance(point,world.CavePixel(CaveTrail.ChestX,CaveTrail.ChestZ))<24*scale)
                 town.CaveMove(CaveTrail.ChestX,CaveTrail.ChestZ+1f);
-            else town.CaveMove(ground.x,ground.y);
         }
 
         void UseSpearOrCollect()
