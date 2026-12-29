@@ -27,5 +27,9 @@ Compared 50 frames at 20 Hz from the same camera in #504 and after integrating #
 
 ## Planing after #506
 
-- [ ] 9. Replace the unexplained arm sweep with a two-handed plane stroke.
-- [ ] 10. Verify the grips and sole, scale, return, reduced motion and crew release in the player.
+- [x] 9. Replace the unexplained arm sweep with a two-handed plane stroke.
+- [x] 10. Verify the grips and sole, scale, return, reduced motion and crew release in the player.
+
+Reviewed matched 50-frame warehouse samples against #506. The plane is about one fifth of standing height, with a 0.023-wide rear grip in the palm and 0.128 between hands in local bench units. Both grips follow the stock along the near edge of the board. The sole rests at 0.42 through the cut and clears it by up to 0.019 while returning. The peg remains behind its path. No zoom scaling.
+
+ValleyBuild.ProofMac passed crew at 1100 × 680 and 390 × 844 with grip, sole, tool, release and quiet pose checks. Worker-motion, saw-feed, recovery, carry-fish and runa-stride passed at 1280 × 720. The footage shows the regular village builder. No dedicated shot of Runa using the plane, Web test or physical phone check.
