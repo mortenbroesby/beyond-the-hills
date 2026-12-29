@@ -257,6 +257,15 @@ namespace Hills
             rack.Cut.localScale=new Vector3(split,1,1);
         }
 
+        const float FootingShare=.2f;
+
+        static int StonesLeft(Site site) => site.Stage switch
+        {
+            0 => site.Stones,
+            1 => CeilToInt(site.Stones*Clamp01(1-3*site.Progress/FootingShare)),
+            _ => 0
+        };
+
         static int BoardsLeft(Site site) => site.Stage switch
         {
             0 or 1 => site.Planks,
@@ -317,11 +326,12 @@ namespace Hills
         {
             var site=rack.Site;
             int left=BoardsLeft(site);
-            if(site.Stage==0 && (site.Stones>0 || rack.Stones!=null))
+            int stoneCount=StonesLeft(site);
+            if(stoneCount>0 || rack.Stones!=null)
             {
                 var stones=rack.Stones ??= new List<Transform>();
-                TrimStack(stones,site.Stones);
-                while(stones.Count<site.Stones)
+                TrimStack(stones,stoneCount);
+                while(stones.Count<stoneCount)
                 {
                     var stone=Draw("Delivered stone",quarryStone,solidSurface,rack.House).transform;
                     stone.localPosition=new Vector3(.88f,.1f+.22f*stones.Count,-.48f);
@@ -614,6 +624,27 @@ namespace Hills
             var before=piece.position;
             Refresh(0);
             if(piece.position!=before) throw new System.Exception("Paused pickup moved");
+        }
+
+        internal void VerifyAssembly(int index)
+        {
+            var site=town.Sites[index];
+            int stones=0,boards=0;
+            foreach(Transform piece in houses[index])
+            {
+                if(!piece.gameObject.activeSelf) continue;
+                if(piece.name=="Delivered stone") stones++;
+                if(piece.name=="Delivered plank") boards++;
+            }
+            // Warehouse fixture starts with two stones and four planks.
+            int expectedStone=site.Progress<1f/30 ? 2 : site.Progress<1f/15 ? 1 : 0;
+            int expectedWood=Clamp(CeilToInt(8-12*site.Progress),0,4);
+            if(stones!=expectedStone || boards!=expectedWood)
+                throw new System.Exception($"Warehouse at {site.Progress}: {stones} stones, {boards} boards");
+            if(site.Complete) return;
+            var (current,next,_)=assembly[index];
+            if(!next || next.enabled!=(expectedStone==0) || current.enabled!=(expectedStone>0 || site.Stage>1))
+                throw new System.Exception("Wrong footing or frame at "+site.Progress);
         }
 
         internal Vector2 VerifyCrewWork(int index,int expected)

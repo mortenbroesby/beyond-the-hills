@@ -65,6 +65,15 @@ namespace Hills
             return Join("Wooden plane");
         }
 
+        internal Mesh Sawdust()
+        {
+            // One small cluster, in the same timber palette as the cut.
+            for(int i=0;i<7;i++)
+                Block(.012f*(i%3),.015f*Sin(i*3.7f),.019f*Cos(i*2.6f),
+                    .011f,.008f,.016f,i%2==0 ? Pine : Ochre);
+            return Join("Saw flecks");
+        }
+
         internal Mesh FrameSaw()
         {
             // Closed wooden grip and a thin backed blade. The palm is the origin.
@@ -424,6 +433,7 @@ namespace Hills
             Refresh(0);
             if(Vector3.Distance(grip,tool.position)>.0001f) throw new System.Exception("Paused swing moved");
             Refresh(0,true);
+            if(actor.Dust && actor.Dust.enabled) throw new System.Exception("Sawdust in reduced motion");
             if(town.Sites[worker.SiteIndex].Stage==2)
             {
                 var cut=tool.InverseTransformPoint(actor.Trestle.transform.TransformPoint(new Vector3(.235f,.418f,.39f)));
@@ -449,7 +459,7 @@ namespace Hills
             public bool Cutting;
             public Transform Root;
             public Renderer Body;
-            public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle,Plane,Apron;
+            public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle,Plane,Dust,Apron;
             public float WheelAngle;
             public MeshFilter Filter,ToolFilter;
             public Vector2 Previous, Velocity;
@@ -496,7 +506,7 @@ namespace Hills
         // the worker's forward direction and centre the cutting lane.
         static readonly Quaternion PlaneFacing=Quaternion.Euler(0,90,0);
         static readonly Vector3 PlaneOrigin=new Vector3(-.355f,0,.36f);
-        Mesh trestle,benchPlane,quarryStone,copperLoad,axe,pickaxe,flintPick,hoe,sickle,sheaf,flourSack,loaf,rod,trout,hammer,frameSaw,cart,wheels;
+        Mesh trestle,benchPlane,sawdust,quarryStone,copperLoad,axe,pickaxe,flintPick,hoe,sickle,sheaf,flourSack,loaf,rod,trout,hammer,frameSaw,cart,wheels;
         Mesh SolidLoad(Good cargo) => cargo==Good.Log ? log : cargo==Good.Plank ? plank :
             cargo==Good.Copper ? copperLoad : cargo==Good.Stone ? quarryStone : cargo==Good.Grain ? sheaf : cargo==Good.Flour ? flourSack :
             cargo==Good.Bread ? loaf : null;
@@ -683,7 +693,9 @@ namespace Hills
             if(reduced) return 1;
             // A driving blow, a second shorter swing and a light setting tap.
             // A shared recoil joins cycles without a jump at the boundary.
-            float beat=Repeat(ticks,54);
+            // Settle with the head just clear of the peg before the next set.
+            float beat=Repeat(ticks,62);
+            if(beat>=54) return .84f;
             float start=beat<22 ? 0 : beat<40 ? 22 : 40;
             float duration=start==0 ? 22 : start==22 ? 18 : 14;
             float high=start==0 ? 0 : start==22 ? .16f : .45f;
@@ -1030,6 +1042,7 @@ namespace Hills
                 }
                 bool dismantling=w.Task==Work.Dismantle && w.X==w.PickupX && w.Z==w.PickupZ;
                 bool planing=building && !w.HasHammer;
+                float flecks=0;
                 bool sawing=building && workplace.Stage==2 && w.HasHammer;
                 if(building || dismantling)
                 {
@@ -1042,6 +1055,8 @@ namespace Hills
                     actor.Setup=reduced || station>=0 && !actor.Positioned ? 1 : MoveTowards(actor.Setup,1,delta*2.7f);
                     float ticks=w.Face*5-w.Timer+(float)town.Fraction;
                     float phase=Repeat(ticks/18f,1);
+                    // Vary cadence without advancing a separate animation clock.
+                    float tempo=.92f+.035f*(w.Face%6);
                     if(w.HasHammer || planing)
                     {
                         if(!actor.Trestle)
@@ -1066,8 +1081,15 @@ namespace Hills
                             actor.Plane.transform.localPosition=sole;
                             feed=PlaneOrigin+PlaneFacing*sole;
                         }
-                        else if(sawing) strike=reduced ? .5f : .5f-.5f*Cos(2*PI*phase);
-                        else strike=HammerStroke(ticks,reduced)*lift;
+                        else if(sawing)
+                        {
+                            // Three cuts, then a short rest with the teeth in the kerf.
+                            float set=Repeat(ticks*tempo,66);
+                            float stroke=set<60 ? Repeat(set/20,1) : 0;
+                            strike=reduced ? .5f : SmoothStep(0,1,stroke/.54f)-SmoothStep(0,1,(stroke-.57f)/.43f);
+                            if(!reduced && actor.Setup>=.99f) flecks=InverseLerp(.21f,.66f,stroke);
+                        }
+                        else strike=HammerStroke(ticks*tempo,reduced)*lift;
                     }
                     else
                     {
@@ -1091,6 +1113,18 @@ namespace Hills
                 bool hammering=(building || dismantling) && w.HasHammer;
                 if(actor.Trestle) actor.Trestle.enabled=(hammering || planing) && actor.Setup>=.85f;
                 if(actor.Plane) actor.Plane.enabled=planing && actor.Trestle.enabled;
+                if(flecks>0 && flecks<1)
+                {
+                    if(!actor.Dust)
+                    {
+                        if(!sawdust) sawdust=Keep(new BuildingModel().Sawdust());
+                        actor.Dust=Draw("Sawdust",sawdust,figureWood,actor.Trestle.transform);
+                    }
+                    var dust=actor.Dust.transform;
+                    dust.localPosition=new Vector3(.235f+.14f*flecks,.42f+.18f*flecks-.33f*flecks*flecks,.39f+.1f*flecks);
+                    dust.localScale=Vector3.one*Sin(PI*flecks);
+                }
+                if(actor.Dust) actor.Dust.enabled=flecks>0 && flecks<1;
                 if(fitting && !reduced) strike=Pow(.5f+.5f*Cos(w.Timer*2*PI/14),3);
                 if(town.BuildingStop && i==town.Player)
                 {

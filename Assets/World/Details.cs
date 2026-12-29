@@ -562,7 +562,7 @@ namespace Hills
                 if(!s.Complete)
                 {
                     if(Visible(plank)!=BoardsLeft(s)) throw new System.Exception("Staged planks");
-                    if(Visible(quarryStone)!=(s.Stage==0 ? s.Stones : 0)) throw new System.Exception("Staged stone");
+                    if(Visible(quarryStone)!=StonesLeft(s)) throw new System.Exception("Staged stone");
                     continue;
                 }
                 if(s.Kind==Kind.Woodcutter && Visible(log)!=s.Logs)
