@@ -32,18 +32,6 @@ namespace Hills
         public List<BerryPatch> Patches=new List<BerryPatch>();
         public bool Complete, Suspended;
         public bool Furnished, SupplyHall;
-        public static int CapacityOf(Kind kind) => BuildingLayout.For(kind).Beds;
-        public bool IsHome => CapacityOf(Kind)>0;
-        public int HomeBeds => Complete && !PersonalHome ? CapacityOf(Kind) : 0;
-        public int Occupants
-        {
-            get
-            {
-                int count=0;
-                for(long mask=ResidentFaces;mask!=0;mask&=mask-1) count++;
-                return count;
-            }
-        }
         public int Gatherings;
         // Shared by storage, pathfinding and the cutaway. Odd widths centre the doorway.
         BuildingLayout Layout => BuildingLayout.For(Kind);
