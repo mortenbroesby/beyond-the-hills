@@ -210,15 +210,38 @@ namespace Hills
             var (current,next,bounds)=assembly[i];
             if(!next) return;
             float fraction=Clamp01(site.Progress*3-(site.Stage-1));
-            // Raise posts, fit siding across the frame, then shingle up to the ridge.
-            bool across=site.Stage==2;
-            if(across && site.Planks>0) fraction=CladdingProgress(site);
-            float edge=across ? Lerp(bounds.min.x,bounds.max.x,fraction) :
-                Lerp(site.Stage==1 ? .25f : 0,bounds.max.y+(site.Stage==1 ? .24f : 0),fraction);
-            var plane=across ? new Vector4(1,0,0,-edge) : new Vector4(0,1,0,-edge);
+            // The first fifth of framing lays the sill from the working edge.
+            // Use the full sill mesh until the frame takes it over.
+            bool footing=site.Stage==1 && fraction<FootingShare;
+            current.enabled=footing || site.Stage!=1;
+            next.enabled=!footing;
+            Vector4 plane;
+            if(footing || site.Stage==2)
+            {
+                // In house space the builders face +Z. Start at the front left
+                // and turn the corner towards the opposite bench.
+                float progress=footing ? fraction/FootingShare :
+                    site.Planks>0 ? CladdingProgress(site) : fraction;
+                float span=bounds.size.z+.42f*bounds.size.x;
+                float edge=bounds.min.z+.42f*bounds.min.x+span*progress;
+                plane=new Vector4(.42f,0,1,-edge);
+                if(footing) plane=-plane;
+            }
+            else if(site.Stage==1)
+            {
+                float frame=InverseLerp(FootingShare,1,fraction);
+                plane=new Vector4(0,1,0,-Lerp(.25f,bounds.max.y+.24f,frame));
+            }
+            else
+            {
+                // A short hold between courses keeps the roof from rising
+                // continuously like a curtain. Finish exactly at the ridge.
+                float rows=Ceil(bounds.size.y/.19f);
+                float course=fraction*rows;
+                float laid=Floor(course)+SmoothStep(0,1,Repeat(course,1)/.72f);
+                plane=new Vector4(0,1,0,-bounds.max.y*laid/rows);
+            }
             current.GetPropertyBlock(props);
-            // The frame already contains its own foundation.
-            current.enabled=site.Stage!=1;
             props.SetVector(buildPlane,plane);
             current.SetPropertyBlock(props);
             props.SetVector(buildPlane,-plane);

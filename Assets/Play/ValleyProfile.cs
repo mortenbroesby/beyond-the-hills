@@ -41,7 +41,7 @@ namespace Hills
                 foreach(Transform child in root)
                 {
                     if(!child.gameObject.activeSelf) continue;
-                    if(child.name=="Delivered plank" && child.localPosition!=StackPoint(--boards))
+                    if(child.name=="Delivered plank" && child.localPosition!=StackPoint(site,--boards))
                         throw new Exception("Wrong board position");
                     if(child.name=="Delivered stone") stones--;
                 }

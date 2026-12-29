@@ -97,7 +97,7 @@ namespace Hills
             // over the work instead of dipping the whole body on every push.
             bool sawing=hold==Hold.Saw;
             bool planing=hold==Hold.Plane;
-            float drive=planing ? (.45f+.49f*strike)*lift : sawing ? (.51f+.19f*strike)*lift : strike;
+            float drive=planing ? (.45f+.49f*strike)*lift : sawing ? (.43f+.31f*strike)*lift : strike;
             float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-drive*.035f;
             bool building=planing || hold is Hold.Builder or Hold.Saw;
             bool rack=hold==Hold.Rack;
@@ -115,6 +115,12 @@ namespace Hills
             var shift=new Vector3(.018f*wave-.023f*brace,rise-.166f*bend-.032f*brace,-.046f*bend-.025f*brace);
             // Lead with the left shoulder and transfer weight over the board.
             if(planing) shift.z+=(.042f+.115f*strike)*lift;
+            else if(sawing) shift.z+=(strike-.5f)*.075f*lift;
+            else if(hold==Hold.Builder)
+            {
+                // Let the hips follow the blow while the left palm takes the load.
+                shift+=new Vector3(.03f*strike,-.023f*strike*strike,.061f*strike)*lift;
+            }
             // A low stack needs a squat. Keep the boots planted and use
             // less knee and hip travel for the higher rack and infeed.
             if(handling) shift.y-=Max(0,.35f-feed.y)*.53f*tend;
@@ -184,7 +190,8 @@ namespace Hills
                     hand=Vector3.Lerp(hand,new Vector3(-.2f,.52f-.09f*strike,.19f-.12f*strike),lift);
                 if(planing)
                     hand=Vector3.Lerp(hand,feed+new Vector3(0,.069f,-s*.064f),lift);
-                else if(building && side==0) hand=Vector3.Lerp(hand,new Vector3(-.14f,.458f,.365f),brace);
+                else if(building && side==0)
+                    hand=Vector3.Lerp(hand,new Vector3(sawing ? -.112f : -.147f,.455f,.371f),brace);
                 if(hold==Hold.Axe)
                 {
                     // Both hands share one haft. At impact the cutting edge
@@ -212,7 +219,7 @@ namespace Hills
                     if(building)
                     {
                         // Sweep out in an arc and land the face on the peg at 90 degrees.
-                        raised=shoulder+new Vector3(.097f,.104f,.145f);
+                        raised=shoulder+new Vector3(.082f,.135f,.116f);
                         impact=new Vector3(.138f,.438f,.442f)+new Vector3(0,.063f,-.172f)/stature;
                     }
                     if(flint)
@@ -226,7 +233,7 @@ namespace Hills
                     {
                         // Leave the wooden guard short of the near edge even
                         // for short builders. The saw itself has a fixed length.
-                        float travel=Lerp(.044f,.31f-.114f/stature,strike);
+                        float travel=Lerp(.012f,.31f-.114f/stature,strike);
                         arc=new Vector3(.235f,.418f+.092f/stature,travel);
                     }
                     else if(building) arc+=new Vector3(.021f,.034f,.064f)*Sin(PI*strike);

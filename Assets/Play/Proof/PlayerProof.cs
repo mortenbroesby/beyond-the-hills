@@ -2726,7 +2726,7 @@ namespace Hills
                 "copper" => (0,19),
                 "map-dungeon" => (0,7),
                 "gem-mine" => (0,GemMineFrames),
-                "crew" => (389,444),
+                "crew" => (389,545),
                 "studies" => (483,503),
                 "forge" => (0,27),
                 "forge-motion" => (0,145),
