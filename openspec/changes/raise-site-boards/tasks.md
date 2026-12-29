@@ -11,3 +11,5 @@ The original packaged saw-feed run showed a board at 78% size. The first lift al
 ValleyBuild.ProofMac with main through #489 passed cottages, crew, recovery, trade-shift, rack, worker-motion and saw-feed at 1280 × 720, plus worker-motion, saw-feed and cottages at 390 × 844. Saw-feed checks the grip, pause, reduced motion, suspension and same-build recovery during a cottage lift. Reviewed the 640 × 420 VALLEY_WORK_FRAMES=1 recording and sampled the rotating journeys. The roof can obscure hands from behind. No Web, hardware phone or exhaustive per-building visual pass. Timing with multiple builders remains a question for visual review.
 
 Checked with python3 Tools/check-openspec.py origin/main and openspec validate --all --strict.
+
+- [ ] 6. Recheck the solo lift after separating multi-builder work.

@@ -5,3 +5,5 @@ Keep temporary presentation state outside saves. No pickup on suspension, reduce
 ## Open frontage review
 
 The woodcutter replay revealed a stud standing in the middle of the opening until the stage changed. Align fitting with an actual front corner on an open workshop, the hoist support at a quarry and the existing bearing and deck positions at a sawmill. Keep the final models unchanged. Check suspension and a same-build restore during the lift, before the piece seats.
+
+The owner replaced shared fitting with independent crew work after #501. The lift and fit scenario now applies to a solo builder. See share-frame-lifts for crews.
