@@ -21,7 +21,7 @@ namespace Hills
 
         sealed class ForgeRig
         {
-            internal Transform Beam,Pedal,Wheel,Crank,Motor,Pin,Sleeve,Tongs,Fire;
+            internal Transform Beam,Pedal,Wheel,Crank,Gear,Pulley,Motor,Pin,Sleeve,Tongs,Fire;
             internal readonly Transform[] Sparks=new Transform[7];
             internal float Time,Stroke,Foot;
             internal Worker Operator;
@@ -39,9 +39,9 @@ namespace Hills
         ForgeRig InstallForge(Transform house,Site site)
         {
             var f=new ForgeRig();
-            Transform Fit(ForgePart part,Vector3 position,Transform parent=null)
+            Transform Fit(ForgePart part,Vector3 position)
             {
-                var t=ForgeDraw(part,parent ? parent : house).transform;
+                var t=ForgeDraw(part,house).transform;
                 t.localPosition=position;
                 return t;
             }
@@ -60,13 +60,16 @@ namespace Hills
                 if(water)
                 {
                     f.Wheel=Fit(ForgePart.Wheel,new Vector3(-1.823f,.793f,.147f));
-                    Fit(ForgePart.Gear,Vector3.zero,f.Crank);
+                    f.Gear=Fit(ForgePart.Gear,f.Crank.localPosition);
                 }
                 if(site.Motor)
                 {
+                    // Mount the belt outboard of the river gear on a shared shaft.
+                    var offset=water ? Vector3.left*.092f : Vector3.zero;
                     Fit(ForgePart.Belt,Vector3.zero);
-                    f.Motor=Fit(ForgePart.Motor,new Vector3(-1.162f,.376f,.68f));
-                    Fit(ForgePart.Pulley,water ? Vector3.right*.089f : Vector3.zero,f.Crank);
+                    Fit(ForgePart.Straps,offset);
+                    f.Motor=Fit(ForgePart.Motor,new Vector3(-1.162f,.376f,.68f)+offset);
+                    f.Pulley=Fit(ForgePart.Pulley,f.Crank.localPosition+offset);
                 }
             }
             forges.Add(house,f);
@@ -121,7 +124,13 @@ namespace Hills
             f.Beam.localRotation=Quaternion.AngleAxis((f.Manual ? 13.2f : 21.2f)*f.Stroke,Vector3.forward);
             float turn=t*180;
             if(f.Crank) f.Crank.localRotation=Quaternion.Euler(f.Manual ? 0 : -turn,0,0);
-            if(f.Motor) f.Motor.localRotation=Quaternion.Euler(electric ? -turn*3 : 0,0,0);
+            // The unused drive freewheels on the common shaft.
+            if(f.Motor)
+            {
+                f.Pulley.localRotation=electric ? f.Crank.localRotation : Quaternion.identity;
+                f.Motor.localRotation=Quaternion.Euler(electric ? -turn*3 : 0,0,0);
+            }
+            if(f.Gear) f.Gear.localRotation=electric ? Quaternion.identity : f.Crank.localRotation;
             if(f.Wheel) f.Wheel.localRotation=Quaternion.Euler((electric ? 0 : turn)-10,0,0);
             if(f.Pedal)
             {

@@ -28,52 +28,56 @@ namespace Hills
                 for(int side=-1;side<=1;side+=2)
                 {
                     float x=1.30f*side;
-                    foreach(float z in new[]{-.32f,1.14f})
+                    foreach(float z in new[]{-.166f,1.14f})
                     {
-                        float h=z<0 ? 1.68f : 1.35f;
-                        Block(x,h/2,z,.104f,h,.11f,Weather(Red));
-                        Block(x,.099f,z,.151f,.103f,.15f,Stone);
-                        foreach(float y in new[]{.17f,h-.12f})
+                        float h=z<0 ? 1.956f : 1.35f;
+                        Block(x,.103f,z,.205f,.115f,.205f,Weather(Stone));
+                        Block(x,.171f,z,.182f,.032f,.182f,Slate);
+                        Vector3 At(float y) => new Vector3(x,y,z);
+                        Log(At(.184f),At(h),.086f,Weather(Pine),Bark,.89f);
+                        foreach(float y in new[]{.223f,h-.137f})
                         {
-                            Block(x,y,z,.117f,.049f,.12f,Iron);
-                            Block(x,y,z-.063f,.026f,.024f,.018f,Gold);
+                            float radius=y<.3f ? .093f : .085f;
+                            Log(At(y-.026f),At(y+.026f),radius,Iron,Iron);
+                            for(int sideBolt=-1;sideBolt<=1;sideBolt+=2)
+                                Block(x,y,z+sideBolt*radius,.021f,.02f,.014f,Gold);
                         }
                         Beam(new Vector3(x,h-.41f,z),new Vector3(x-side*.29f,h-.065f,z),.065f,Pine);
                         Beam(new Vector3(x,h-.4f,z),new Vector3(x,h-.12f,z+(z<0?.29f:-.29f)),.065f,Pine);
                     }
                 }
-                Block(0,1.635f,-.32f,2.77f,.125f,.12f,Bark);
+                Block(0,1.901f,-.166f,2.77f,.125f,.12f,Bark);
                 for(int i=-5;i<=5;i++)
-                    Beam(new Vector3(i*.268f,1.299f,1.27f),new Vector3(i*.268f,1.74f,-.53f),.063f,Bark);
+                    Beam(new Vector3(i*.268f,1.299f,1.27f),new Vector3(i*.268f,1.953f,-.185f),.063f,Bark);
             }
             if(stage>=3)
             {
                 for(int i=-12;i<=12;i++) Block(i*.104f,.69f,1.148f,.101f,1.27f,.053f,Weather(Red));
                 foreach(float y in new[]{.17f,1.25f}) Block(0,y,1.1f,2.64f,.085f,.077f,Bark);
-                for(int j=0;j<11;j++)
+                for(int j=0;j<9;j++)
                     for(int i=-11;i<=11;i++)
                     {
                         float x=i*.124f,z=1.235f-j*.174f;
                         if(Abs(x-.664f)<.19f && Abs(z-.87f)<.19f) continue;
-                        Board(new Vector3(x,1.385f+j*.042f,z+.014f*Roll()),new Vector3(.122f,.045f,.221f),
-                            Weather(Dye((i+j)%3==0?0x864531:0x9f6242)),Quaternion.Euler(18,0,0));
+                        Board(new Vector3(x,1.385f+j*.078f,z+.014f*Roll()),new Vector3(.122f,.045f,.221f),
+                            Weather(Dye((i+j)%3==0?0x864531:0x9f6242)),Quaternion.Euler(24,0,0));
                     }
-                Block(0,1.747f,-.55f,2.92f,.082f,.063f,Pine);
-                Block(0,1.696f,-.55f,2.89f,.019f,.065f,Iron);
+                Block(0,1.992f,-.215f,2.92f,.082f,.063f,Pine);
+                Block(0,1.941f,-.215f,2.89f,.019f,.065f,Iron);
                 for(int i=-5;i<=5;i++)
                 {
                     float x=i*.261f;
-                    Block(x,1.747f,-.586f,.02f,.02f,.014f,Iron);
+                    Block(x,1.992f,-.251f,.02f,.02f,.014f,Iron);
                     for(int s=-1;s<=1;s+=2)
-                        Board(new Vector3(x+s*.053f,1.746f,-.585f),new Vector3(.064f,.013f,.01f),Bark,Quaternion.Euler(0,0,s*32));
+                        Board(new Vector3(x+s*.053f,1.991f,-.25f),new Vector3(.064f,.013f,.01f),Bark,Quaternion.Euler(0,0,s*32));
                 }
                 for(int s=-1;s<=1;s+=2)
                 {
-                    Beam(new Vector3(s*1.436f,1.32f,1.33f),new Vector3(s*1.436f,1.775f,-.58f),.071f,Pine);
+                    Beam(new Vector3(s*1.436f,1.32f,1.33f),new Vector3(s*1.436f,2.013f,-.24f),.071f,Pine);
                     float x=s*1.009f;
-                    Block(x,1.505f,-.31f,.021f,.23f,.02f,Iron);
-                    Block(x,1.39f,-.31f,.088f,.112f,.088f,Glass);
-                    foreach(float y in new[]{1.327f,1.453f}) Block(x,y,-.31f,.127f,.021f,.126f,Iron);
+                    Block(x,1.705f, -.166f,.021f,.23f,.02f,Iron);
+                    Block(x,1.59f, -.166f,.088f,.112f,.088f,Glass);
+                    foreach(float y in new[]{1.527f,1.653f}) Block(x,y, -.166f,.127f,.021f,.126f,Iron);
                 }
                 ForgeHearth();
             }
@@ -120,7 +124,7 @@ namespace Hills
             for(int i=0;i<10;i++) Block(.334f+i*.073f,.889f,.59f,.014f,.014f,.017f,Gold);
             for(int i=0;i<8;i++) Block(.988f+i*.033f,.732f,.86f,.034f,.07f+i*.044f,.14f+i*.024f,i%2==0?Bark:Pine);
             Beam(new Vector3(.96f,.75f,.86f),new Vector3(1.27f,.99f,.519f),.036f,Bark);
-            Board(new Vector3(.664f,1.503f,.87f),new Vector3(.586f,.063f,.587f),Iron,Quaternion.Euler(14,0,0));
+            Board(new Vector3(.664f,1.566f,.87f),new Vector3(.586f,.063f,.587f),Iron,Quaternion.Euler(24,0,0));
             for(int i=0;i<9;i++)
                 for(int j=0;j<2;j++) Block(.58f+j*.168f,1.196f+i*.102f,.87f,.165f,.098f,.31f,Weather(Stone));
             ChimneyCap(MetalFlue(Kind.Blacksmith),.41f,.39f,Stone);

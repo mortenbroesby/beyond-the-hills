@@ -17,3 +17,4 @@
 - Before implementation, the targeted wind build failed at the missing ForgeWheel API. Strict proposal validation passed for 332 entries.
 - The focused WindChecks.Run test includes actual powered and riverside orders, returning one iron, a motor restored in service, removal and reconnection, feeder rejection and fallback. The full --wind path passed before the final test expansion. A standalone .NET runner passed the expanded checks against the same simulation sources.
 - The presentation compiles with VALLEY_PROOF against Unity 6000.3.31f1 managed assemblies. Check the packaged player with -valleyScenario forge and forge-motion before accepting the visuals.
+- The initial 1260×800 ProofMac forge scenario passed at 56a2eadc. Reviewing Forge2Lift and Forge11Lift showed the eave obscured the high stroke. Shorten and raise it for the roundwood pass. Recheck the packaged pose from five angles against Runa and recheck the independent belt and wheel clutches.

@@ -3,7 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace Hills
 {
-    internal enum ForgePart { Beam, Tongs, Pedal, Crank, Wheel, Gear, Pulley, Bearings, Motor, Belt, Sleeve, Pin, Spark, Fire, Apron }
+    internal enum ForgePart { Beam, Tongs, Pedal, Crank, Wheel, Gear, Pulley, Bearings, Motor, Belt, Straps, Sleeve, Pin, Spark, Fire, Apron }
 
     internal sealed partial class BuildingModel
     {
@@ -105,7 +105,7 @@ namespace Hills
                     }
                     break;
                 case ForgePart.Motor:
-                    Axle(0,0,0,.214f,.037f,Slate);
+                    Axle(.05f,0,0,.314f,.037f,Slate);
                     Axle(-.088f,0,0,.058f,.067f,Gold);
                     Axle(-.12f,.044f,0,.014f,.012f,Iron);
                     break;
@@ -117,12 +117,17 @@ namespace Hills
                     for(int s=-1;s<=1;s+=2)
                     {
                         Axle(-1.039f+s*.154f,.376f,.68f,.028f,.18f,Gold);
-                        Beam(new Vector3(-1.25f,.376f+s*.065f,.68f+.016f*s),
-                            new Vector3(-1.25f,.437f+s*.196f,.147f+.051f*s),.024f,Bark);
                     }
                     Beam(new Vector3(-1.04f,.457f,.81f),new Vector3(-1.04f,.457f,1.08f),.023f,Iron);
                     Beam(new Vector3(-1.04f,.457f,1.08f),new Vector3(-1.04f,1.66f,1.08f),.023f,Iron);
                     Block(-1.04f,1.65f,1.08f,.067f,.058f,.067f,Gold);
+                    break;
+                case ForgePart.Straps:
+                    for(int s=-1;s<=1;s+=2)
+                    {
+                        Beam(new Vector3(-1.25f,.376f+s*.065f,.68f+.016f*s),
+                            new Vector3(-1.25f,.437f+s*.196f,.147f+.051f*s),.024f,Bark);
+                    }
                     break;
                 case ForgePart.Sleeve:
                     Block(0,.109f,0,.048f,.218f,.047f,Iron);
@@ -134,7 +139,7 @@ namespace Hills
                     Axle(0,0,0,.105f,.041f,Gold);
                     break;
                 case ForgePart.Spark:
-                    Block(0,0,0,.017f,.046f,.016f,Dye(0xffed83));
+                    Block(0,0,0,.019f,.05f,.018f,Dye(0xffec6a)*2.5f);
                     break;
                 case ForgePart.Fire:
                     for(int i=0;i<19;i++)

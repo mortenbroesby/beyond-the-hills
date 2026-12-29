@@ -1,9 +1,64 @@
 #if VALLEY_PROOF
 using System;
+using System.IO;
 using UnityEngine;
 
 namespace Hills
 {
+    public sealed partial class ValleyWorld
+    {
+        // Compare the dispatched walker's actual fitted pose and tools with Runa.
+        internal void ReviewSmith(string folder,int index)
+        {
+            var forge=forges[houses[index]];
+            var actor=walkers.Find(a=>a.Resident==forge.Operator);
+            var root=new GameObject("Smith scale");
+            var camera=root.AddComponent<Camera>();
+            var target=new RenderTexture(860,600,24) { antiAliasing=4 };
+            var pixels=new Texture2D(860,600,TextureFormat.RGB24,false);
+            var active=RenderTexture.active;
+            var baked=new Mesh();
+            var runa=new ResidentRig(Worker.HeroFace,"Runa");
+            try
+            {
+                camera.enabled=false;
+                camera.orthographic=true;
+                camera.orthographicSize=.71f;
+                camera.targetTexture=target;
+                camera.cullingMask=1<<30;
+                camera.clearFlags=CameraClearFlags.SolidColor;
+                camera.backgroundColor=new Color(.91f,.875f,.78f);
+                ((SkinnedMeshRenderer)actor.Body).BakeMesh(baked);
+                var smith=Draw("Smith",baked,figureKnit,root.transform).transform;
+                smith.localPosition=new Vector3(.3f,-.53f,3);
+                var apron=ForgeDraw(ForgePart.Apron,smith).transform;
+                apron.localScale=actor.Apron.transform.localScale;
+                var tongs=ForgeDraw(ForgePart.Tongs,smith).transform;
+                tongs.localPosition=actor.Body.transform.InverseTransformPoint(forge.Tongs.position);
+                tongs.localRotation=Quaternion.Inverse(actor.Body.transform.rotation)*forge.Tongs.rotation;
+                runa.Pose(0,0,Good.None,0);
+                var reference=Draw("Runa",runa.Skin,figureKnit,root.transform).transform;
+                reference.localPosition=new Vector3(-.69f,-.53f,3);
+                reference.localRotation=Quaternion.Euler(0,180,0);
+                foreach(var part in new[]{smith,apron,tongs,reference}) part.gameObject.layer=30;
+                foreach(int yaw in new[]{0,90,135,180,270})
+                {
+                    smith.localRotation=Quaternion.Euler(0,yaw,0);
+                    camera.Render();
+                    RenderTexture.active=target;
+                    pixels.ReadPixels(new Rect(0,0,860,600),0,0);
+                    File.WriteAllBytes(Path.Combine(folder,$"Smith{yaw}.png"),pixels.EncodeToPNG());
+                }
+            }
+            finally
+            {
+                RenderTexture.active=active;
+                camera.targetTexture=null;
+                Destroy(target); Destroy(pixels); Destroy(root); Destroy(baked); Destroy(runa.Skin);
+            }
+        }
+    }
+
     public sealed partial class ValleyGame
     {
         ProofAction RecordForge(int step)
@@ -61,6 +116,7 @@ namespace Hills
                     Advance(step==16 ? .8f : 1.2f);
                     FrameWorkshop(s.X,s.Z,1.42f);
                     world.CheckForgePose(1,true,false);
+                    if(step==2) world.ReviewSmith(folder,1);
                     Shot("Forge"+step+"Lift");
                     break;
                 case 3: case 12: case 17:
