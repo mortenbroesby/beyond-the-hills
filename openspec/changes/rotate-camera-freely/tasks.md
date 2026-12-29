@@ -32,3 +32,5 @@
 
 - ProofMac passed nine runs. Targets before and after founding in portrait and desktop, interiors in portrait and landscape, copper, vault in landscape and desktop, dock and village-rooms. The vault replay originally mistook another skinned character for the warden. Selecting the named warden fixed both pose and absence checks.
 - Built Web and replayed mouse and touch input in Chrome. Runa stayed still after an empty-ground tap or click and moved with D. Inspected resource, dock, room and cave views. The public WebAssembly and data matched the local export. Physical phone acceptance remains open.
+
+Owner approved adoption of #446 on 29 December 2026 after the Mac and browser checks, without requiring a physical phone test first. Task 2.4 remains unverified on hardware.
