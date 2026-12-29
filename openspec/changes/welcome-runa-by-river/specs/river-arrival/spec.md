@@ -39,3 +39,19 @@ The introduction and optional games SHALL show the consequences of movement and 
 #### Scenario: Approaching the bank
 - **WHEN** the boat approaches land
 - **THEN** its motion leaves a wake that settles at the bank and Runa steps ashore to take the letter directly from Signe
+
+### Requirement: Lantern Night at the inn
+
+Edda SHALL offer a voluntary celebration during a real evening visit on Runa's journey.
+
+#### Scenario: An evening together
+- **WHEN** Runa accepts the invitation, reaches the inn and joins Lantern Night
+- **THEN** she can gather guests, follow the lights with them and see the celebration at the inn
+
+#### Scenario: A missed cue
+- **WHEN** Runa selects the wrong lantern
+- **THEN** she can try again without losing the evening or paying anything
+
+#### Scenario: After the lights
+- **WHEN** a player returns to a completed evening including after a save
+- **THEN** the inn stays lit until closing, with no duplicate visit or reward

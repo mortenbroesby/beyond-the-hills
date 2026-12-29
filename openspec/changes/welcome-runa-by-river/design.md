@@ -15,3 +15,7 @@ Compare portrait and desktop. Exercise complete and skipped arrival, reduced mot
 ## Second cut
 
 The owner found the entrance short on flair and several games too slight. Show the weight of the boat in the water, carry the letter in view and let an action visibly change the subject of each game. The owner rejected the bird. Signe meets Runa on shore and hands her the letter. The owner clarified that the activities should be part of guided missions and celebrations. Retire the practice screen. A player should know why they are there, who is involved and what changed when the event ends. Keep the first cut available for comparison. Validate full motion and bypass side by side before adoption.
+
+## Lantern Night
+
+Edda invites solo Runa to the inn. At evening opening, offer an optional gathering alongside the ordinary table. Runa calls two guests and lights the inn with them by following Edda’s cues. Keep the world visible. Use the existing table song and actual courtyard. Allow mistakes, hints and leaving. A finished evening leaves the lanterns lit until closing, including after reload. Leaving mid-game preserves the table visit and lets the player begin the activity again. The guests are visiting performers, outside village production and housing.

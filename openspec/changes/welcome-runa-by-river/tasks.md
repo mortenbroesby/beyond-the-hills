@@ -18,3 +18,5 @@
 - [ ] 3.1 Stage the landing, wake and visible letter delivery. Inspect moving shots at both framings.
 - [ ] 3.2 Remove the practice menu. Connect the actual fishing game to supper.
 - [ ] 3.3 Recheck the integrated arrival, ordinary play, skips and recovery.
+- [ ] 3.4 Invite Runa to Lantern Night. Gather guests and light the courtyard together.
+- [ ] 3.5 Check missing invitations, a missed cue, leaving, completion, reload and closing.
