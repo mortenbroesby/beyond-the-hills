@@ -91,7 +91,7 @@ namespace Hills
                         {
                             considerRelief=false;
                             advanced=candidate;
-                            Assign(advanced,scheduler);
+                            Assign(advanced,scheduler,advanced:true);
                         }
                     }
                     bool cover=!Sites[i].Complete || (foraging && Sites[i].Kind==Kind.Woodcutter);
@@ -458,7 +458,7 @@ namespace Hills
             else { s.Observation=SiteActivity.Paused; s.Status="Waiting for power"; }
         }
 
-        void Assign(int index, WorkerScheduler scheduler,bool appointment=false,bool search=true,Worker helper=null)
+        void Assign(int index, WorkerScheduler scheduler,bool appointment=false,bool search=true,Worker helper=null,bool advanced=false)
         {
             Site s = Sites[index];
             if(s.Complete && !appointment && (s.Kind==Kind.Forager || s.Kind!=Kind.Farm && s.HutFace>=0)) return;
@@ -612,6 +612,15 @@ namespace Hills
             if(Tracked(s)) s.Observation=load!=Good.None ? SiteActivity.Delivery : SiteActivity.Collection;
             if (load != Good.None) Take(load, 1);
             if (product != Good.Log) free.Task = Work.Out;
+            // Capture the decision once. Later deliveries can change the
+            // live forecast before this worker reaches the destination.
+            free.Purpose=helper==free ? WorkPurpose.Help : !advanced ? WorkPurpose.None : s.Kind switch
+            {
+                Kind.Windmill or Kind.Bakery => WorkSupperTarget()==3 && LoavesShortForTwo()==0 ?
+                    WorkPurpose.Winter : WorkPurpose.Supper,
+                Kind.Woodcutter when NeedsFirewoodCut => WorkPurpose.Heat,
+                _ => WorkPurpose.Build
+            };
             free.Cargo = load;
             free.Product = product;
             free.SiteIndex = index;

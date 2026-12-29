@@ -119,9 +119,11 @@ namespace Hills
             if(!narrow && site>0 && town.Sites[site].Complete &&
                 (town.Sites[site].Kind is Kind.Farm or Kind.Woodcutter || Personal && town.Sites[site].Outdoor))
                 x=24;
-            if(!narrow && follow>=0 && town.NeighboursOpen && !town.Workers[follow].Adventurer) x=24;
+            if(!narrow && follow>=0 && !town.Workers[follow].Adventurer) x=24;
             int extra=editingField && SelectedSite?.Kind==Kind.Farm ? 53 :
                 editingOrders && SelectedSite?.HasOrders==true ? 16 : 0;
+            bool villager=follow>=0 && !town.Workers[follow].Adventurer && !Town.Travelling(town.Workers[follow]);
+            if(follow>=0 && !town.Workers[follow].Adventurer && town.NeighboursOpen) extra=48;
             y-=extra;
             HudPanel(x-10,y-5,336,260+extra,94);
             if(Dismiss(new Rect(x+264,y+2,50,44))) { CloseInspector(); return; }
@@ -145,12 +147,7 @@ namespace Hills
             if(follow>=0)
             {
                 Worker worker=town.Workers[follow];
-                if(town.NeighboursOpen && !worker.Adventurer &&
-                    Button(x,y-55,316,"Neighbour book",true,size:16))
-                {
-                    OpenNeighbour(follow);
-                    return;
-                }
+                if(villager) { VillagerCard(worker,x,y); return; }
                 Portrait(follow,x+1,y+5,79);
                 Heading(worker.Name+(worker.Adventurer?" · Hero":follow==town.Player?" · You":follow==town.Steward?" · Mayor":town.Profession(worker) is string job?" · "+job:town.IsHauler(worker)?" · Hauler":""),
                     town.Companion(worker) is Worker companion ? CompanyLine(worker,companion) :
@@ -174,14 +171,9 @@ namespace Hills
                     Label(x,y+147,316,24,trade+ToolName(worker),16,true,Gold);
                     Label(x,y+170,316,25,$"Build {worker.Practice[(int)Gear.Hammer]}/{Worker.Trained}  ·  Fell {worker.Practice[(int)Gear.Axe]}/{Worker.Trained}  ·  Mine {worker.Practice[(int)Gear.Pickaxe]}/{Worker.Trained}",15,true);
                 }
-                if(worker.Adventurer || Town.Travelling(worker))
-                {
-                    SiteButton(MapCommand.Atlas,x,y+200,316,"Adventure map");
-                    return;
-                }
-                bool steward=town.Steward==follow;
-                SiteButton(steward ? MapCommand.Mayor : MapCommand.Appoint,x,y+200,201,steward?"Mayor":"Appoint mayor",size:17);
-                SiteButton(MapCommand.NextResident,x+206,y+200,110,"Next");
+                SiteButton(MapCommand.Atlas,x,y+200,316,"Adventure map");
+                if(!worker.Adventurer && town.NeighboursOpen && Button(x,y+248,316,"Neighbour book",true,size:16))
+                    OpenNeighbour(follow);
                 return;
             }
 
