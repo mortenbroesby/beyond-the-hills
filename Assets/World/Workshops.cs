@@ -556,6 +556,8 @@ namespace Hills
 
         // A low line shaft behind the saw leaves the log and blade exposed
         // from both banks. Its trestles go up before the decks and rollers.
+        internal const float SawDeckZ=-.51f;
+
         void SawBench(float w,float d,int stage)
         {
             float rear=Centre+d-.21f;
@@ -580,15 +582,15 @@ namespace Hills
                 if(stage<3) continue;
                 // Broad loading decks. The inlet has upright stops for two pairs of round logs.
                 for(int i=-4;i<=4;i++)
-                    Block(side*1.52f+i*.145f,.216f,-.535f,.14f,.088f,.62f,Weather(Pine));
+                    Block(side*1.52f+i*.145f,.216f,SawDeckZ,.14f,.088f,.62f,Weather(Pine));
                 for(int end=-1;end<=1;end+=2)
                 {
                     float foot=side*1.52f+end*.48f;
-                    Block(foot,.077f,-.535f,.115f,.192f,.554f,Bark);
+                    Block(foot,.077f,SawDeckZ,.115f,.192f,.554f,Bark);
                     if(side>0) continue;
                     for(int lip=-1;lip<=1;lip+=2)
                     {
-                        float z=-.535f+.285f*lip;
+                        float z=SawDeckZ+.285f*lip;
                         Block(foot,.429f,z,.075f,.454f,.053f,Red);
                         Block(foot,.648f,z,.085f,.053f,.063f,Iron);
                     }
@@ -903,17 +905,7 @@ namespace Hills
                 }
             }
             if(kind==Kind.School) SchoolTower(eave+rise,roof);
-            if(lodge)
-            {
-                ChoppingBlock();
-                // Split rounds under the open eave, showing end grain from the gate.
-                for(int row=0;row<3;row++)
-                for(int i=0;i<4-row;i++)
-                {
-                    float x=-.94f+.188f*i+.094f*row,y=.34f+.162f*row;
-                    Log(new Vector3(x,y,-.235f+.042f*(i%2)),new Vector3(x,y,.44f),.096f,Bark,Heart);
-                }
-            }
+            if(lodge) ChoppingBlock();
             if(kind==Kind.Bakery)
             {
                 float height=OvenFlue.y;

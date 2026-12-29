@@ -2520,6 +2520,7 @@ namespace Hills
                 "families" => (0,12),
                 "childhood" => (0,11),
                 "place-square" => (0,9),
+                "greetings" => (0,15),
                 "square" => (0,13),
                 "population" => (0,22),
                 "work-menu" => (0,8),
@@ -2545,7 +2546,7 @@ namespace Hills
                 "runa-pace" => (0,6),
                 "camp-flames" => (0,51),
                 "runa-stride" => (0,34),
-                "saw-feed" => (0,66),
+                "saw-feed" => (0,72),
                 "trout" => (0,400),
                 "worker-motion" => (0,720),
                 "clear-site" => (0,10),
@@ -2568,7 +2569,7 @@ namespace Hills
                 "bread-staff" => (540,544),
                 "bread-route" => (544,549),
                 "orders" => (1816,1822),
-                "trade-shift" => (1802,1816),
+                "trade-shift" => (1802,1819),
                 "bread-shift" => (800,1802),
                 "roots" => (0,12),
                 "fields" => (549,556),
@@ -2594,9 +2595,11 @@ namespace Hills
                 "cast-crowd" => (0,266),
                 "light-cost" => (0,6),
                 "lakes" => (0,13),
+                "home-life" => (0,20),
                 "threshold" => (0,9),
                 "landscapes" => (0,5),
                 "hillside" => (0,38),
+                "grove-edge" => (0,178),
                 "nordic" => (0,40),
                 "daylight" => (0,10),
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),
@@ -2696,7 +2699,7 @@ namespace Hills
                     return;
                 }
                 // After the branch capture, try to close the loop via the workshop gate.
-                if(frame==349 && tool==Tool.Inspect)
+                if(scenario==null && frame==349 && tool==Tool.Inspect)
                 {
                     RoadMode();
                     RoadPoint(new Vector2Int(3,3));
@@ -2709,7 +2712,7 @@ namespace Hills
                     Debug.Log("VALLEY second workshop route rejected");
                     return;
                 }
-                if(frame==349) Back();
+                if(scenario==null && frame==349) Back();
                 frame++;
                 var action=scenario switch
                 {
@@ -2732,6 +2735,7 @@ namespace Hills
                     "families" => CheckFamilies(frame),
                     "childhood" => CheckChildhood(frame),
                     "place-square" => CheckSquarePlacement(frame),
+                    "greetings" => CheckGreetings(frame),
                     "square" => CheckSquare(frame),
                     "population" => CheckPopulation(frame),
                     "work-menu" => CheckWorkMenu(frame),
@@ -2845,9 +2849,11 @@ namespace Hills
                     "cast-crowd" => CheckCastCrowd(frame),
                     "light-cost" => CheckLightCost(frame),
                     "lakes" => CheckLakes(frame),
+                    "home-life" => CheckHouseholdWindows(frame),
                     "threshold" => CheckThreshold(frame),
                     "landscapes" => CaptureLandscapes(frame),
                     "hillside" => CheckHillside(frame),
+                    "grove-edge" => CheckGroveEdge(frame),
                     "nordic" => CheckNordic(frame),
                     "daylight" => CheckDaylight(frame),
                     "interiors" => CheckInterior(frame),
@@ -2921,6 +2927,24 @@ namespace Hills
         }
 
         internal void VerifyLakeBanks() => CheckBanks();
+        internal Mesh CottageDetail(int index)
+        {
+            var house=houses[index];
+            if(town.Sites[index].Furnished)
+            {
+                var set=house.Find("Table and stools");
+                var pad=house.Find("Dining terrace");
+                if(!pad || !set || Mathf.Abs(pad.position.y-set.position.y)>.002f ||
+                    set.localPosition.x>-.9f || set.localPosition.z>-.55f)
+                    throw new Exception("Unsupported dining set");
+                foreach(var corner in new[]{new Vector3(-.5f,-1,-.5f),new Vector3(.5f,-1,.5f)})
+                {
+                    var p=pad.TransformPoint(corner);
+                    if(p.y>Height(p.x,-p.z)) throw new Exception("Floating terrace");
+                }
+            }
+            return house.Find("Structure/Household")?.GetComponent<MeshFilter>().sharedMesh;
+        }
 
         internal void VerifyTerrainWindow()
         {

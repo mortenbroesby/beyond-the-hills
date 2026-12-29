@@ -14,7 +14,7 @@ Shader "Valley/Meadow" {
  float _Hillside;
  float4 _CurveScale, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
  sampler2D _Current, _MainTex, _Routes, _Footpaths, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float sea:TEXCOORD5; float4 river:TEXCOORD6; float4 flux:TEXCOORD7; };
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float2 shoreData:TEXCOORD5; float4 river:TEXCOORD6; float4 flux:TEXCOORD7; };
  v2f vert(appdata_full v){
     v2f o;
     o.river=v.texcoord2;
@@ -27,10 +27,12 @@ Shader "Valley/Meadow" {
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=v.vertex.xz*float2(1,-1);
     o.habitat=v.color.rgb;
-    o.sea=v.texcoord1.x;
+    o.shoreData=v.texcoord1.xy;
     o.elevation=v.vertex.y;
     o.slope=1-v.normal.y;
     o.light=(.94+dot(v.normal.xz,float2(-.42,.52)))*v.color.a;
+    if(_Hillside>.5)
+        o.light=lerp(.94+dot(v.normal.xz,float2(-.42,.52)),.94+(v.color.a-.5)*.74,smoothstep(0,.8,o.elevation));
     return o;
  }
  // Sample along the local tangent to stretch reflections through bends.
@@ -69,11 +71,30 @@ Shader "Valley/Meadow" {
     land*=lerp(float3(.88,.92,.94),float3(.56,.81,1.18),hollow);
     land=lerp(land,leaves*light*i.light*float3(.83,.94,1.12),.27*closeGrass);
     if(_Hillside>.5) {
-        // Keep the meadow's light and dark brushwork. Nudge its hue toward
-        // moss and straw without painting over individual leaves.
-        float value=dot(land,float3(.26,.64,.10));
-        float3 tint=lerp(float3(1.09,1.05,.48),float3(.74,1.10,.88),hollow);
-        land=lerp(land,value*tint,.38);
+        // Keep individual blades but let the crest, rather than the noise
+        // texture, decide where straw gives way to cool sheltered pasture.
+        float high=smoothstep(.35,5.6,i.elevation);
+        float exposure=smoothstep(.72,1.22,i.light+.15*high+.06*(sun-.5));
+        float3 field=lerp(grass,leaves,.24*closeGrass);
+        float value=dot(field,float3(.26,.64,.10));
+        float3 dye=lerp(float3(.75,.94,.71),float3(1.24,1.09,.53),exposure);
+        float crestDistance=abs(i.shoreData.y+.29*(sun-.5)+.12*(patches-.5));
+        float crest=(1-smoothstep(.02,1.65,crestDistance))*smoothstep(3.2,4.85,i.elevation);
+        // Group the distant strokes into planes of light. Bring back
+        // the full clover detail as the player comes down to the lane.
+        float tone=lerp(.44+.08*(patches-.5),value,.55+.45*closeGrass);
+        float3 pasture=(tone*dye+.16*(field-value))*i.light*(.91+.14*light);
+        // A broad golden shoulder and a narrow rim describe the same
+        // continuous curve even where the playable height is quantised.
+        float shoulder=(1-smoothstep(.35,5.2,crestDistance))*high;
+        float sunlight=(1-_Daylight.x)*(1-.82*_Daylight.w);
+        pasture+=sunlight*(shoulder*float3(.125,.053,.008)+
+            crest*float3(.315,.18,.072)*(.78+.57*value));
+        // Short runs of flowers trace the grass below the crown.
+        float band=abs(i.elevation+.68*(patches-.5)-2.65);
+        float bloom=(1-smoothstep(.03,.33,band))*smoothstep(.34,.62,sun)*smoothstep(.61,.91,grit);
+        pasture=lerp(pasture,float3(1,.81,.82)*i.light,bloom*(1-_Seasons.z)*.72);
+        land=lerp(land,pasture,.96*smoothstep(.0,.72,i.elevation));
     }
     // A small apron of worn stones at the discovered inn. Paint it before
     // weather and roads so snow and placed paving always take precedence.
@@ -134,7 +155,7 @@ Shader "Valley/Meadow" {
     land=lerp(land,earth*(.90+.19*grit)*light,worn);
     // The channel field carries distance to bank, cross-stream position,
     // upstream heading and the submerged fraction of the bed.
-    float coast=i.sea-.48+.21*bend.x+.11*(grit-.5);
+    float coast=i.shoreData.x-.48+.21*bend.x+.11*(grit-.5);
     float shore=min(i.river.x,coast)+.074*bend.y+.045*(grain-.5);
     float crest=0;
     if(shore<.84) {
@@ -224,6 +245,16 @@ Shader "Valley/Meadow" {
         // Break up the edge of the light on grass, using the existing meadow detail.
         field.g*=.8+.3*grit;
         land=outsideLight(land,p,field,i.slope*.48,1,0);
+        // Project the upper canopy into the same surface that carries the
+        // grass and roads. The painted shadow quad alone cuts through a slope.
+        if(_Hillside>.5 && _Passes.y>.5 && i.elevation>.1) {
+            float2 cast=normalize(_SkyArc.xy)*float2(1,-1);
+            float reach=.68+3.9*abs(_SkyArc.x);
+            float shade=max(valleyField(p-cast*reach).b,.9*valleyField(p-cast*reach*.66).b);
+            shade=max(shade,.74*valleyField(p-cast*reach*.33).b);
+            float cover=smoothstep(.06,.91,shade)*day*(1-.82*_Daylight.w)*smoothstep(.1,1,i.elevation);
+            land*=1-cover*float3(.39,.31,.16);
+        }
         if(_Passes.z>.5) {
             float sparkle=smoothstep(.973,.998,grit)*saturate(sin(phase+p.x*11));
             land+=.27*_Seasons.w*day*sparkle*closeGrass;

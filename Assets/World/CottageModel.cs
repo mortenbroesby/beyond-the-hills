@@ -5,6 +5,56 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        // Use the fitted structure's local axes, including its hillside offset.
+        internal Mesh HouseholdWindows(bool family,int palette,bool shared,bool fitted)
+        {
+            Color paint=palette switch { 1=>Dye(0x356475), 2=>Dye(0xba7432), _=>Spruce };
+            Color petals=palette switch { 1=>Gold, 2=>Trim, _=>Dye(0xee8074) };
+            void Dress(Vector3 window,float angle)
+            {
+                var turn=Quaternion.Euler(0,angle,0);
+                void Part(float x,float y,float z,float w,float h,float d,Color dye,float roll=0)
+                {
+                    Board(window+turn*new Vector3(x,y,z),new Vector3(w,h,d),dye,
+                        turn*Quaternion.Euler(0,0,roll));
+                }
+                foreach(int side in new[]{-1,1})
+                {
+                    float x=side*.274f;
+                    Part(x,0,0,.16f,.45f,.044f,paint);
+                    foreach(float y in new[]{-.146f,.146f})
+                        Part(x,y,-.027f,.156f,.03f,.018f,Weather(Heart));
+                    Part(x,0,-.027f,.058f,.058f,.016f,Trim,45);
+                }
+                if(shared)
+                {
+                    Part(0,-.285f,-.127f,.52f,.121f,.14f,Bark);
+                    Part(0,-.233f,-.199f,.54f,.031f,.024f,Heart);
+                    for(int i=-2;i<=2;i++)
+                    {
+                        float y=-.188f+.045f*Roll();
+                        Part(i*.097f,y,-.155f,.111f,.096f,.104f,Weather(Spruce),22*i);
+                        Part(i*.097f,y+.046f,-.203f,.063f,.059f,.054f,i%2==0 ? petals : Trim,32*i);
+                    }
+                }
+                if(fitted)
+                {
+                    Part(0,.313f,-.06f,.76f,.069f,.125f,paint);
+                    Part(0,.355f,-.06f,.81f,.029f,.15f,Trim);
+                    for(int i=-3;i<=3;i++)
+                        Part(i*.101f,.308f,-.128f,.042f,.042f,.019f,i%2==0 ? Gold : Trim,45);
+                }
+            }
+
+            // The family porch already has its own boxes. Use the first side
+            // bay on both walls so an inset rear stays clear of the bank.
+            for(int side=-1;side<=1;side+=2)
+                Dress(family ? new Vector3(side*1.306f,.83f,.20f)
+                    : new Vector3(-.5f+side*.838f,.77f,Centre),-90*side);
+            if(!family) Dress(new Vector3(-.84f,.81f,-.292f),0);
+            return Join("Household windows");
+        }
+
         // Floor, lower panelling and woven trim echo the materials outside.
         static (Color floor,Color paint,Color trim) RoomColours(RoomVisit room)
         {

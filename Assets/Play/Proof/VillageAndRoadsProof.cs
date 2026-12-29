@@ -128,9 +128,11 @@ namespace Hills
                     Shot("ValleySetup");
                     return ProofAction.Hold;
                 case 335:
-                    difficulty=Difficulty.Easy;
                     Back();
-                    if(panel!=Panel.Title || playing) throw new Exception("Setup back");
+                    if(panel!=Panel.Landscapes || playing) throw new Exception("Setup back");
+                    Back();
+                    if(panel!=Panel.Title || playing) throw new Exception("Landscapes back");
+                    difficulty=Difficulty.Easy;
                     BeginVillageProof();
                     Advance(40);
                     if(Personal || town.Steward!=-1 || town.Sites.Count!=1 || town.Planning) throw new Exception("Manual opening");

@@ -1526,6 +1526,67 @@ namespace Hills
             SelectSite(0,true);
         }
 
+        ProofAction CheckGreetings(int step)
+        {
+            if(step==1)
+            {
+                var village=new Town();
+                if(!village.BuildSquare(0,5)) throw new Exception("Place greeting square");
+                village.DayTick=24*20-1;
+                village.Tick(2.6f);
+                var guest=village.Workers.Find(w=>w.Task==Work.Square);
+                if(guest==null || guest.Timer<120 || village.GreetingPartner(guest)==null) throw new Exception("Missing square pair");
+                village.Tick((guest.Timer-120)/20f);
+                StartValley(null,village);
+                paused=true;
+                reduced=false;
+                world.Size=1.6f;
+                world.Focus(0,5);
+                // Sample real steps so settling cannot hide a lingering walk pose.
+                for(int i=0;i<20;i++)
+                {
+                    town.Tick(.05f);
+                    world.Refresh(.05f,reduced);
+                }
+                var listener=town.GreetingPartner(guest);
+                if(listener==null || world.StrideWeight(guest)>0 || world.StrideWeight(listener)>0)
+                    throw new Exception("Neighbours still stepping through their greeting");
+            }
+            if(step==4) Shot("Standing");
+            if(step==5)
+            {
+                var guest=town.Workers.Find(w=>w.Task==Work.Square);
+                var friend=town.GreetingPartner(guest);
+                var first=world.StandingHead(guest);
+                var second=world.StandingHead(friend);
+                float movement=0,reply=0;
+                for(int i=0;i<60;i++)
+                {
+                    town.Tick(.05f);
+                    world.Refresh(.05f,false);
+                    movement=Mathf.Max(movement,Vector3.Distance(first,world.StandingHead(guest)));
+                    reply=Mathf.Max(reply,Vector3.Distance(second,world.StandingHead(friend)));
+                }
+                if(movement<.003f || reply<.003f) throw new Exception("Frozen standing pose");
+                var still=world.StandingHead(guest);
+                world.Refresh(0,false);
+                if(world.StandingHead(guest)!=still) throw new Exception("Idle moved on pause");
+            }
+            if(step==8) Shot("Shift");
+            if(step==11)
+            {
+                reduced=true;
+                world.Refresh(0,true);
+                var guest=town.Workers.Find(w=>w.Task==Work.Square);
+                var still=world.StandingHead(guest);
+                town.Tick(1);
+                world.Refresh(1,true);
+                if(world.StandingHead(guest)!=still) throw new Exception("Idle moved with reduced motion");
+            }
+            if(step==13) Shot("Quiet");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSquare(int step)
         {
             switch(step)

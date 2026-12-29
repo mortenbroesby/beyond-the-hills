@@ -16,8 +16,8 @@ namespace Hills
                 var valley=Town.RiverMeadow(9,Difficulty.Normal,true,hills);
                 Array.Fill(valley.Discovered,-1);
                 StartValley(null,valley);
-                world.Focus(hills ? -11 : 4,hills ? -9 : 0);
-                world.Size=zoom=hills ? 10 : 9;
+                world.Focus(hills ? -14 : 4,hills ? -13 : 0);
+                world.Size=zoom=hills ? 11 : 9;
                 world.Refresh(0,true);
             }
             if(step!=2 && step!=4) return ProofAction.Hold;
@@ -64,6 +64,71 @@ namespace Hills
             world.Refresh(0,true);
             world.VerifyLakeBanks();
             Shot((highlands ? "Highlands" : "Meadow")+(broad ? "Lake" : "Tarn")+yaw);
+            return ProofAction.Hold;
+        }
+
+        Mesh firstShutters;
+        Mesh sharedShutters;
+        int previousDetail;
+
+        ProofAction CheckHouseholdWindows(int step)
+        {
+            if(step==1)
+            {
+                temporary=true;
+                StartValley(null,Town.HillsideVillage());
+            }
+            if(step>=16 && step<=19)
+            {
+                if(step==16)
+                {
+                    StartValley(null,Town.RiverMeadow(9,Difficulty.Easy,true));
+                    world.Focus(6,-1);
+                    world.Size=zoom=2.7f;
+                }
+                else world.RotateMap(90);
+                world.Refresh(0,true);
+                for(int i=0;i<town.Sites.Count;i++)
+                {
+                    var home=town.Sites[i];
+                    bool expected=home.Complete && home.IsHome && home.Occupants>0;
+                    if((world.CottageDetail(i)!=null)!=expected)
+                        throw new Exception("Unexpected household at site "+i);
+                }
+                Shot("Village"+step);
+                return ProofAction.Hold;
+            }
+            if(step<2 || step>15) return ProofAction.Hold;
+            bool family=step>=9;
+            int phase=(step-2)%7;
+            int index=town.Sites.FindIndex(s=>family ? s.Kind==Kind.FamilyCottage : s.Kind==Kind.Cottage && s.X==-4);
+            var site=town.Sites[index];
+            if(phase==0)
+            {
+                world.Focus(site.X,site.Z);
+                world.Size=zoom=family ? 3.2f : 2.45f;
+                previousDetail=0;
+            }
+            // Isolate exterior updates without advancing the settlement clock.
+            site.ResidentFaces=phase switch { 0 or 6=>0, 1 or 5=>1, 4=>12, _=>3 };
+            site.Furnished=phase==3;
+            world.Refresh(0,true);
+            var mesh=world.CottageDetail(index);
+            if(phase is 0 or 6)
+            {
+                if(mesh) throw new Exception("Vacant home still decorated");
+            }
+            else
+            {
+                if(!mesh || phase<=3 && mesh.vertexCount<=previousDetail)
+                    throw new Exception("Missing household detail at phase "+phase);
+                if(phase==1) firstShutters=mesh;
+                if(phase==2) sharedShutters=mesh;
+                if(phase==4 && mesh==sharedShutters) throw new Exception("Stale household palette");
+                if(phase==5 && mesh!=firstShutters) throw new Exception("Shutters changed on return");
+                previousDetail=mesh.vertexCount;
+            }
+            Shot((family ? "Family" : "Turf")+phase);
             return ProofAction.Hold;
         }
 

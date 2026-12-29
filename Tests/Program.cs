@@ -244,8 +244,15 @@ if(args.Contains("--flows")) return;
     var enRoute=BreadRouteChecks.Copy(t);
     Check(enRoute.ValidSquare() && enRoute.Workers.Count(w=>w.Task==Work.Square && w.Steps>0)==2,
         "Resume both walks to the square");
+    var visitorA=enRoute.Workers.First(w=>w.Task==Work.Square);
+    Check(enRoute.GreetingPartner(visitorA)==null,"No greeting on the walk");
     enRoute.Tick(2.5f);
     Check(enRoute.Workers.Count(w=>w.Task==Work.Square && w.X==0 && w.Z==3)==2,"Restored visitors arrive");
+    var companion=enRoute.GreetingPartner(visitorA);
+    Check(companion!=null && enRoute.GreetingPartner(companion)==visitorA,"Meet in the square");
+    enRoute.GatheringDay=enRoute.Day;
+    Check(enRoute.Dances(visitorA) && enRoute.GreetingPartner(visitorA)==null,"Keep the gathering dance");
+    enRoute.GatheringDay=0;
     t.Tick(2.5f);
     Check(t.Workers.Count(w=>w.Task==Work.Square && w.X==0 && w.Z==3)==2,"Walk to the selected square");
     t.Tick(9);
