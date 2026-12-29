@@ -53,6 +53,18 @@ namespace Hills
             return Join("Joiner's trestle");
         }
 
+        internal Mesh BenchPlane()
+        {
+            // Origin on the sole. The front knob and rear tote are a palm apart.
+            Block(0,.019f,0,.19f,.032f,.058f,Heart);
+            Block(0,.004f,0,.19f,.008f,.056f,Iron);
+            Board(new Vector3(0,.049f,0),new Vector3(.012f,.066f,.047f),Slate,Quaternion.Euler(0,0,-28));
+            Log(new Vector3(-.064f,.028f,0),new Vector3(-.064f,.074f,0),.014f,Bark,Heart);
+            Block(-.064f,.072f,0,.036f,.023f,.035f,Ochre);
+            Beam(new Vector3(.053f,.031f,0),new Vector3(.075f,.103f,0),.023f,Bark);
+            return Join("Wooden plane");
+        }
+
         internal Mesh FrameSaw()
         {
             // Closed wooden grip and a thin backed blade. The palm is the origin.
@@ -437,7 +449,7 @@ namespace Hills
             public bool Cutting;
             public Transform Root;
             public Renderer Body;
-            public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle,Apron;
+            public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle,Plane,Apron;
             public float WheelAngle;
             public MeshFilter Filter,ToolFilter;
             public Vector2 Previous, Velocity;
@@ -480,7 +492,7 @@ namespace Hills
             bag.transform.localScale=Vector3.one*rig.Stature;
         }
 
-        Mesh trestle,quarryStone,copperLoad,axe,pickaxe,flintPick,hoe,sickle,sheaf,flourSack,loaf,rod,trout,hammer,frameSaw,cart,wheels;
+        Mesh trestle,benchPlane,quarryStone,copperLoad,axe,pickaxe,flintPick,hoe,sickle,sheaf,flourSack,loaf,rod,trout,hammer,frameSaw,cart,wheels;
         Mesh SolidLoad(Good cargo) => cargo==Good.Log ? log : cargo==Good.Plank ? plank :
             cargo==Good.Copper ? copperLoad : cargo==Good.Stone ? quarryStone : cargo==Good.Grain ? sheaf : cargo==Good.Flour ? flourSack :
             cargo==Good.Bread ? loaf : null;
@@ -1013,7 +1025,7 @@ namespace Hills
                     }
                 }
                 bool dismantling=w.Task==Work.Dismantle && w.X==w.PickupX && w.Z==w.PickupZ;
-                bool handFit=building && !w.HasHammer;
+                bool planing=building && !w.HasHammer;
                 bool sawing=building && workplace.Stage==2 && w.HasHammer;
                 if(building || dismantling)
                 {
@@ -1026,7 +1038,7 @@ namespace Hills
                     actor.Setup=reduced || station>=0 && !actor.Positioned ? 1 : MoveTowards(actor.Setup,1,delta*2.7f);
                     float ticks=w.Face*5-w.Timer+(float)town.Fraction;
                     float phase=Repeat(ticks/18f,1);
-                    if(w.HasHammer || handFit)
+                    if(w.HasHammer || planing)
                     {
                         if(!actor.Trestle)
                         {
@@ -1035,11 +1047,19 @@ namespace Hills
                             actor.Trestle.transform.localScale=Vector3.one*actor.Model.Stature;
                         }
                         lift=SmoothStep(0,1,actor.Setup);
-                        if(handFit)
+                        if(planing)
                         {
-                            // Trace the joint, hold pressure, then slide the hand back.
-                            float check=Repeat(ticks/38f,1);
-                            strike=reduced ? 1 : SmoothStep(0,1,check/.44f)-SmoothStep(0,1,(check-.64f)/.36f);
+                            if(!actor.Plane)
+                            {
+                                if(!benchPlane) benchPlane=Keep(new BuildingModel().BenchPlane());
+                                actor.Plane=Draw("Plane",benchPlane,figureWood,actor.Trestle.transform);
+                            }
+                            // Cut towards the front knob. Ease the sole off on the return.
+                            float stroke=reduced ? 0 : Repeat(ticks/32f,1);
+                            float back=InverseLerp(.56f,.94f,stroke);
+                            strike=SmoothStep(0,1,stroke/.5f)-SmoothStep(0,1,back);
+                            feed=new Vector3(Lerp(.125f,-.125f,strike),.42f+.019f*Sin(PI*back),.355f);
+                            actor.Plane.transform.localPosition=feed;
                         }
                         else if(sawing) strike=reduced ? .5f : .5f-.5f*Cos(2*PI*phase);
                         else strike=HammerStroke(ticks,reduced)*lift;
@@ -1064,7 +1084,8 @@ namespace Hills
                 }
                 else actor.Setup=0;
                 bool hammering=(building || dismantling) && w.HasHammer;
-                if(actor.Trestle) actor.Trestle.enabled=(hammering || handFit) && actor.Setup>=.85f;
+                if(actor.Trestle) actor.Trestle.enabled=(hammering || planing) && actor.Setup>=.85f;
+                if(actor.Plane) actor.Plane.enabled=planing && actor.Trestle.enabled;
                 if(fitting && !reduced) strike=Pow(.5f+.5f*Cos(w.Timer*2*PI/14),3);
                 if(town.BuildingStop && i==town.Player)
                 {
@@ -1138,7 +1159,7 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=handFit ? ResidentRig.Hold.HandFit : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
+                    var hold=planing ? ResidentRig.Hold.Plane : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
                         actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
@@ -1150,7 +1171,7 @@ namespace Hills
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
-                if(hammering || handFit) actor.Trestle.transform.localRotation=facing;
+                if(hammering || planing) actor.Trestle.transform.localRotation=facing;
                 actor.Hammer.enabled=!smith && (fieldTool || chopping || (w.BorrowedHammer && !handling && job==null) || ((building || dismantling) && w.HasHammer));
                 if(actor.Hammer.enabled)
                 {

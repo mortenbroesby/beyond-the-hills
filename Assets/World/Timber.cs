@@ -627,6 +627,8 @@ namespace Hills
             foreach(var actor in walkers)
             {
                 var worker=actor.Resident;
+                if(actor.Plane && actor.Plane.enabled && (worker.HasHammer || worker.BuildTicks<=0))
+                    throw new System.Exception("Plane followed a released builder");
                 if(worker.SiteIndex!=index || worker.BuildTicks<=0)
                 {
                     if(actor.Trestle && actor.Trestle.enabled && worker.Task!=Work.Processing && worker.Task!=Work.Dismantle)
@@ -635,13 +637,18 @@ namespace Hills
                 }
                 if(!worker.HasHammer)
                 {
-                    if(!actor.Trestle || !actor.Trestle.enabled) throw new System.Exception("Missing hand work");
-                    var bench=actor.Trestle.transform;
-                    var left=bench.InverseTransformPoint(WorkerPalm(worker,0));
-                    var right=bench.InverseTransformPoint(WorkerPalm(worker,1));
-                    if(Vector3.Distance(left,new Vector3(-.14f,.458f,.365f))>.02f ||
-                        right.x<0 || right.x>.16f || Abs(right.y-.46f)>.02f || Abs(right.z-.395f)>.02f)
-                        throw new System.Exception($"Hands clear of the joint {left} {right}");
+                    if(!actor.Trestle || !actor.Trestle.enabled || !actor.Plane || !actor.Plane.enabled)
+                        throw new System.Exception("Missing bench plane");
+                    var plane=actor.Plane.transform;
+                    var sole=plane.localPosition;
+                    if(Abs(sole.x)>.13f || sole.y<.419f || sole.y>.44f || Abs(sole.z-.355f)>.002f)
+                        throw new System.Exception("Plane off board "+sole);
+                    for(int side=0;side<2;side++)
+                    {
+                        var palm=plane.InverseTransformPoint(WorkerPalm(worker,side));
+                        if(Vector3.Distance(palm,new Vector3(side==0 ? -.064f : .064f,.069f,0))>.012f)
+                            throw new System.Exception("Lost plane grip "+palm);
+                    }
                 }
                 if(FrameJob(actor)!=null || actor.Hammer.enabled!=worker.HasHammer)
                     throw new System.Exception("Builder left independent work");
