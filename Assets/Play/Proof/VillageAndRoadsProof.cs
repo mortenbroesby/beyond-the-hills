@@ -122,7 +122,8 @@ namespace Hills
                     ClearScene();
                     saved=null;
                     EnterValley();
-                    if(panel!=Panel.Journey || playing) throw new Exception("Fresh journey");
+                    if(panel!=Panel.Landscapes || playing) throw new Exception("Fresh journey");
+                    GuestAction("River Meadow");
                     if(difficulty!=Difficulty.Normal) throw new Exception("Default difficulty");
                     Shot("ValleySetup");
                     return ProofAction.Hold;
