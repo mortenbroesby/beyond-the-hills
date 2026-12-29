@@ -3,7 +3,7 @@
 - [x] 2. Add a bounded highland presentation layer and inspect matched player frames.
 - [x] 3. Check four bearings, near and village zooms, phone layouts and a walking clip.
 - [x] 4. Compare matched Mac and Web costs and record verification and limitations.
-- [ ] 5. Obtain explicit owner approval before adoption.
+- [x] 5. Obtain owner visual approval of the bounded highland trial. The owner approved the matched views and walk on 29 December 2026. Expansion remains outside this change.
 
 ProofMac failed first with “Missing woodland edge beside the ridge” at 53521d83. After #466 and #467, ran `-valleyScenario grove-edge` at 1280×720, 390×844 and 844×390. Verified vertex positions after recovery, field marking, raising ground, road placement, adding and removing a tree, and the absence of the layer on River Meadow. Compared four camera bearings and two zooms with the same renderer toggled between frames. The first portrait crop missed the trees. The revised crop follows the stand. All 48 images decoded on the review page.
 
