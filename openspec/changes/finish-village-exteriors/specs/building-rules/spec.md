@@ -25,3 +25,14 @@ The sawmill SHALL expose the working floor and moving saw from the map, with no 
 #### Scenario: Check building taps
 - **WHEN** Runa taps the cabin or ruins on foot before the workshop survey
 - **THEN** the tapped structure identifies the correct rumour without starting a walk
+
+### Requirement: Working quarry lift
+A working quarry SHALL pair its crew with the winch and only carry stone on the return.
+
+#### Scenario: Watch one batch
+- **WHEN** a resident works the quarry
+- **THEN** the operator turns the crank from clear footing, the empty skip descends once, stone appears at the pit floor, and the loaded skip rises before collection
+
+#### Scenario: Stop the winch
+- **WHEN** work stops or motion is reduced
+- **THEN** the parked basket is empty and the worker does not swing a pick at empty air

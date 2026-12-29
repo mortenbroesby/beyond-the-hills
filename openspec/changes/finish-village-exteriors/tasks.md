@@ -11,10 +11,11 @@
 - Hall, turf cottage, family cottage, longhouse and loft house received shaped timber, masonry, turf retainers, smoke hoods or ridge details. The school has a pitched lantern roof and retains the scholar-controlled light. The tavern keeps its distinctive split shakes, window lighting and canopy.
 - The woodcutter, sawmill, quarry, kiln, blacksmith, carpenter, hauling post and warehouse keep their open working areas, drive positions and delivery access. Changes include split rounds, a stump, braced posts, stone caps, clamps, an enclosed hoist lamp and a loading pulley.
 - Farm, windmill, bakery, fishery, forester and forager keep their existing footprints. Look for hay vents, gallery supports, an oven flue, loft trim, tapered nursery trees and a cloth stall valance.
-- Summed MeshFilter vertex counts across one of each study, including the same attachments in both sets. 398,208 before and 424,360 after (+6.6%). Largest individual mesh 33,648 vertices. No new renderers or runtime update functions. This is a geometry comparison, not a frame-time measurement.
+- Summed MeshFilter vertex counts across one of each study, including the same attachments in both sets. 398,208 before and 413,440 with the open mill (+3.8%). Largest individual mesh 33,648 vertices. No new renderers or runtime update functions. This comparison excludes the optional electric upgrade and measures geometry only.
 - At 97d55acd the original architecture check stopped before its first shot. At 145 seconds the warehouse and loft house were unfinished, with 12 beds. Both completed by 205 seconds, reaching the expected 18. The check now advances until completion with a 240-second ceiling and retains the completion, stock, machinery and restore assertions. Inspection also found the old mill camera pointing at the bridge. Close views now follow the placed projects.
 - Standard `ValleyBuild.ProofMac` passed `architecture` and `workplaces` in 1280×720 and 390×844 windows, plus `hillside`, `saw-feed` and `recovery` at 1280×720. Verified the corrected mill and store framing, same-build restore and foreign save rejection. The additional building-taps check stopped on its old cabin panel expectation. See the follow-up below.
 
 ## Follow-up
 - [ ] 5. Open the sawmill and verify its equipment and exterior picking.
 - [ ] 6. Check the updated player views and record limits.
+- [ ] 7. Correct the quarry load, winch and operator, then inspect one complete cycle and parked states.
