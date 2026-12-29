@@ -90,6 +90,68 @@ namespace Hills
             return t;
         }
 
+        public static Town SteamVillage()
+        {
+            var t=NewVillage(9,Difficulty.Easy,appointMayor:true);
+            t.PausePlanning();
+            t.Reveal(0,0,36);
+            t.Trees.RemoveAll(p=>Parent(p.GX)>=-21 && Parent(p.GX)<=5 && Parent(p.GZ)>=-12 && Parent(p.GZ)<=6);
+            t.SetStock(Good.Plank,44);
+            if(!t.BuildSquare(-10,10)) throw new InvalidOperationException("Missing steam square");
+            foreach(var topic in new[]{Study.Practice,Study.Handcarts,Study.Sawing})
+                t.Knowledge[(int)topic]=true;
+            var saw=t.FinishedSite(Kind.Sawmill,-4,-9);
+            var quarry=t.FinishedSite(Kind.Quarry,-4,-5);
+            var automatic=t.FinishedSite(Kind.Sawmill,-17,0);
+            var woods=t.FinishedSite(Kind.Woodcutter,-21,4);
+            foreach(var (x,z) in new[]{(-5,1),(-12,1),(1,6)}) t.FinishedSite(Kind.FamilyCottage,x,z);
+            t.FinishedSite(Kind.Warehouse,-7,5);
+            while(t.Villagers<t.Beds) t.JoinVillage(t.NextNeighbour());
+            t.FillHomes();
+            t.SetHaulers(4);
+            foreach(var site in new[]{saw,quarry,automatic,woods}) site.StockTarget=site.MaxTarget;
+            t.SetStock(Good.Bread,72);
+            t.SetStock(Good.Log,16);
+            t.Wire=16;
+            t.Gears=18;
+            t.BrassIngots=3;
+            t.CopperIngots=4;
+            YardMachine Install(Machine kind,int x,int z)
+            {
+                if(!t.ChangeMachine(kind,x,z,false))
+                    throw new InvalidOperationException($"{kind} at {x},{z}: {t.MachineIssue(kind,x,z,false)}");
+                return t.MachineAt(x,z);
+            }
+
+            // Each row has a short visible steam pipe and belt. The second
+            // boiler shares its remaining capacity with the electric feeder.
+            foreach(int z in new[]{-9,-5})
+            {
+                Install(Machine.Boiler,-13,z).Logs=2;
+                Install(Machine.Engine,-9,z);
+            }
+            var dynamo=Install(Machine.Dynamo,-18,-5);
+            if(!t.ChangePole(-18,-2,false) || !t.ChangeMotor(automatic,false) || !t.ChangeFeeder(automatic,false) ||
+                !t.ChangeAdapter(saw,false) || !t.ChangeAdapter(quarry,false))
+                throw new InvalidOperationException("Missing steam drives");
+            woods.Stores[(int)Good.Log]=10;
+            automatic.Stores[(int)Good.Log]=5;
+            saw.Stores[(int)Good.Log]=5;
+            // Start the electric feeder when both workshop crews are on duty.
+            // Warm up through normal assignment, travel and material use.
+            automatic.Suspended=true;
+            t.OpenDay();
+            for(int i=0;i<1200;i++)
+            {
+                t.Tick(.05f);
+                if(!t.AdapterRunning(saw) || !t.AdapterRunning(quarry)) continue;
+                automatic.Suspended=false;
+                if(t.SteamRunning(dynamo)) return t;
+                break;
+            }
+            throw new InvalidOperationException($"Steam works failed to start: {saw.Status}, {quarry.Status}, {automatic.Status}");
+        }
+
         public static Town ElectricVillage()
         {
             var t=NewVillage(9,Difficulty.Easy,appointMayor:true);

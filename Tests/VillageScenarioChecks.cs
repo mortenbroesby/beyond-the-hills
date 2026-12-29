@@ -237,8 +237,29 @@ static class VillageScenarioChecks
         Check(!t.ValidSquare(),"reject invalid duration");
     }
 
+    public static void CheckSteam()
+    {
+        var t=Town.SteamVillage();
+        Check(t.Temporary && t.OpenMeadow && t.FoundedVillage && t.ValidHomes() && t.Villagers==t.Beds,
+            "staffed steam demonstration");
+        Check(SettlementCheckpoint.Accepts(t,true),"steam checkpoint");
+        t=BreadRouteChecks.Copy(t);
+        var saw=t.Sites.Single(s=>s.Kind==Kind.Sawmill && s.Adapter);
+        var quarry=t.Sites.Single(s=>s.Kind==Kind.Quarry && s.Adapter);
+        var dynamo=t.Machines.Single(m=>m.Kind==Machine.Dynamo);
+        var feeder=t.Sites.Single(s=>s.Feeder);
+        Check(t.AdapterRunning(saw) && t.AdapterRunning(quarry) && t.SteamRunning(dynamo) &&
+            t.PowerAt(dynamo.X,dynamo.Z).Used>0,"steam drives are active on arrival");
+        int a=saw.MadeToday,b=quarry.MadeToday,c=feeder.MadeToday;
+        t.Tick(30);
+        Check(saw.MadeToday>a && quarry.MadeToday>b && feeder.MadeToday>c &&
+            SettlementCheckpoint.Accepts(t,true),"steam village production and recovery");
+        Console.WriteLine($"Passed steam village with {t.Villagers} villagers.");
+    }
+
     public static void Run()
     {
+        CheckSteam();
         CheckFreeTime();
         CheckPublicSpaces();
         CheckTravellingHousehold();

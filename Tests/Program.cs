@@ -4,6 +4,7 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
+if(args.Contains("--steam")) { VillageScenarioChecks.CheckSteam(); return; }
 if(args.Contains("--quarry")) { StonePlotChecks.Run(); return; }
 if(args.Contains("--reach")) { RiverReachChecks.Run(); return; }
 if(args.Contains("--provision")) { ProvisionChecks.Run(); return; }
