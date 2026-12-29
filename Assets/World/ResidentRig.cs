@@ -13,7 +13,7 @@ namespace Hills
         readonly Vector3[] rest;
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Builder, Saw, Trout, Cart, Timber, Feed, Flint, Rod, Spear }
+        internal enum Hold { Ordinary, Builder, Saw, Trout, Cart, Timber, Feed, Winch, Flint, Rod, Spear }
         internal Quaternion LoadRotation {get; private set;}
         (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch)? previous;
         internal Vector3 Belt {get; private set;}
@@ -127,6 +127,8 @@ namespace Hills
                     if(trout) support=new Vector3(s*.088f,s<0 ? -.067f : -.05f,-.009f);
                     hand=handle+LoadRotation*support/stature;
                 }
+                bool winding=hold==Hold.Winch && side==1;
+                if(winding) hand=feed/stature;
                 if(hold==Hold.Feed) hand=(feed+Vector3.right*(s*.114f))/stature;
                 if(hold==Hold.Cart) hand=new Vector3(s*.17f,.54f,.239f)/stature;
                 if(!loaded)
@@ -170,7 +172,7 @@ namespace Hills
                     ToolGrip=hand*stature;
                 }
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
-                if(cradle || building || flint || (spear && side==1) || hold is Hold.Cart or Hold.Feed)
+                if(winding || cradle || building || flint || (spear && side==1) || hold is Hold.Cart or Hold.Feed)
                 {
                     var span=hand-shoulder;
                     var pole=Vector3.ProjectOnPlane(new Vector3(s*.63f,-1,-.72f),span).normalized;
@@ -195,7 +197,7 @@ namespace Hills
                     loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold);
                 return;
             }
-            fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold==Hold.Feed,pitch);
+            fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch);
             ApplySkin();
         }
     }

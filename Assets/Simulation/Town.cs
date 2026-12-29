@@ -729,6 +729,9 @@ namespace Hills
             return true;
         }
 
+        public int QuarryBatchTicks(Worker w) =>
+            VillageWork(w,CraftTicks(RegionalCraft.Stonecutters,w.QuarryTicks(ProductionCatalog.Batch(w.Product).Ticks)));
+
         void Step(Worker w,float steerX,float steerZ,ref TickChanges changes)
         {
             if (w.Task == Work.Manual)
@@ -922,8 +925,7 @@ namespace Hills
                 if (s.Ready != Good.None) { Collect(w, s); return; }
                 var recipe = ProductionCatalog.Batch(w.Product);
                 if (s.Stores[(int)recipe.Input] < recipe.Amount) { w.GoHome(); return; }
-                w.Timer = s.Kind==Kind.Quarry ? CraftTicks(RegionalCraft.Stonecutters,w.QuarryTicks(recipe.Ticks)) :
-                    w.Product==Good.Plank ? SawTicks(s.X,s.Z,s.Facing) : recipe.Ticks;
+                w.Timer = w.Product==Good.Plank ? SawTicks(s.X,s.Z,s.Facing) : recipe.Ticks;
                 if(s.Kind==Kind.Sawmill)
                 {
                     // Freeze drive ratios at the start of this batch, just like the ordinary timer.
@@ -932,7 +934,7 @@ namespace Hills
                     w.SawRemainder=0;
                 }
                 w.Task = Work.Processing;
-                w.Timer = VillageWork(w,w.Timer);
+                w.Timer = s.Kind==Kind.Quarry ? QuarryBatchTicks(w) : VillageWork(w,w.Timer);
                 s.Status=w.Status="Making "+w.Product;
                 return;
             }

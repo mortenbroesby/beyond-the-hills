@@ -369,10 +369,29 @@ namespace Hills
                     if(!town.Place(Kind.Quarry,-5,0)) throw new Exception("Quarry yard");
                     town.Sites[1].Complete=true;
                     Wait(()=>Job(Work.Processing)!=null);
-                    ViewTrade("QuarryPick",Job(Work.Processing));
+                    var operatorAtDrum=Job(Work.Processing);
+                    int duration=operatorAtDrum.Timer;
+                    float parked=world.CheckSkip(1,false);
+                    Wait(()=>operatorAtDrum.Timer<=duration*3/4);
+                    float descending=world.CheckSkip(1,false);
+                    Wait(()=>operatorAtDrum.Timer<=duration*11/20);
+                    float bottom=world.CheckSkip(1,false);
+                    Wait(()=>operatorAtDrum.Timer<=duration*9/20);
+                    if(!Mathf.Approximately(world.CheckSkip(1,true),bottom))
+                        throw new Exception("Load only while stopped at the bottom");
+                    Wait(()=>operatorAtDrum.Timer<=duration/4);
+                    float rising=world.CheckSkip(1,true);
+                    if(!(parked>descending && descending>bottom && rising>bottom && rising<parked))
+                        throw new Exception("Quarry descent and return");
+                    world.Refresh(0,true);
+                    if(!Mathf.Approximately(world.CheckSkip(1,false),parked))
+                        throw new Exception("Park the empty skip with reduced motion");
+                    FrameWorkshop(-5,0,2.1f);
+                    ViewTrade("QuarryWinch");
                     break;
                 case 8:
                     Wait(()=>town.Workers.Exists(w=>w.Cargo==Good.Stone && w.Steps>0));
+                    world.CheckSkip(1,false);
                     ViewTrade("CarryStone",town.Workers.Find(w=>w.Cargo==Good.Stone));
                     break;
                 case 9:

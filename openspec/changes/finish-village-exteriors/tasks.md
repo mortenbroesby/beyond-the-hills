@@ -11,12 +11,17 @@
 - Hall, turf cottage, family cottage, longhouse and loft house received shaped timber, masonry, turf retainers, smoke hoods or ridge details. The school has a pitched lantern roof and retains the scholar-controlled light. The tavern keeps its distinctive split shakes, window lighting and canopy.
 - The woodcutter, sawmill, quarry, kiln, blacksmith, carpenter, hauling post and warehouse keep their open working areas, drive positions and delivery access. Changes include split rounds, a stump, braced posts, stone caps, clamps, an enclosed hoist lamp and a loading pulley.
 - Farm, windmill, bakery, fishery, forester and forager keep their existing footprints. Look for hay vents, gallery supports, an oven flue, loft trim, tapered nursery trees and a cloth stall valance.
-- Summed MeshFilter vertex counts across one of each study, including the same attachments in both sets. 398,208 before and 413,440 with the open mill (+3.8%). Largest individual mesh 33,648 vertices. No new renderers or runtime update functions. This comparison excludes the optional electric upgrade and measures geometry only.
+- Summed MeshFilter vertex counts across one of each study, including the same attachments in both sets. 398,208 before and 413,440 with the open mill before clearing the winch apron (+3.8%). Largest individual mesh 33,648 vertices. No new renderers or runtime update functions. This comparison excludes the optional electric upgrade and measures geometry only.
 - At 97d55acd the original architecture check stopped before its first shot. At 145 seconds the warehouse and loft house were unfinished, with 12 beds. Both completed by 205 seconds, reaching the expected 18. The check now advances until completion with a 240-second ceiling and retains the completion, stock, machinery and restore assertions. Inspection also found the old mill camera pointing at the bridge. Close views now follow the placed projects.
 - Standard `ValleyBuild.ProofMac` passed `architecture` and `workplaces` in 1280×720 and 390×844 windows, plus `hillside`, `saw-feed` and `recovery` at 1280×720. Verified the corrected mill and store framing, same-build restore and foreign save rejection. The additional building-taps check stopped on its old cabin panel expectation. See the follow-up below.
 
 ## Follow-up
-- [ ] 5. Open the sawmill and verify its equipment and exterior picking.
-- [ ] 6. Check the updated player views and record limits.
-- [ ] 7. Correct the quarry load, winch and operator, then inspect one complete cycle and parked states.
-- [ ] 8. Replace the old quarry pick proof with winch and cargo checks in trade-shift and retain delivery verification.
+- [x] 5. Open the sawmill and verify its equipment and exterior picking.
+- [x] 6. Check the updated player views and record limits.
+- [x] 7. Correct the quarry load, winch and operator, then inspect one complete cycle and parked states.
+- [x] 8. Replace the old quarry pick proof with winch and cargo checks in trade-shift and retain delivery verification.
+
+- The open sawmill keeps a supported line shaft, loading platforms, waterwheel, rollers and treadle. Inspected both banks and the electric bracket in ProofMac. Passed architecture and building-taps at 1280×720 and 390×844, saw-feed, electric-works and recovery at 1280×720. The tap check uses the current rumour panel for discoveries, the saw frame and hoist post for open sites, and the original aim for enclosed structures. It verifies all four bearings in both modes.
+- Removed the decorative stockpile from the operator's footing and raised the crank to hand height. The right hand follows the rotating grip. Empty, stone and copper skips share the existing renderer. The centre cut determines the floor. Reduced motion parks the empty basket. At collection, the load switches to the worker in one step. The visible handoff is still simplified.
+- Passed `dotnet run --project Tests -c Release -- --quarry` and the full Release suite. The first cuts occurred at 198 and 206 ticks for the ordinary and rich plots. In a temporary player study observed an 80-tick shift at three-tick intervals. Saw an empty basket at 41 remaining, loaded at 38, raised at 2, empty on collection, with one new cut. Removed the study. Standard ProofMac `trade-shift` passed at 1280×720, including the empty descent, still loading interval, loaded rise, reduced motion, carrying and delivery checks.
+- Physical phone, live Web performance and owner visual acceptance remain open. No save schema, camera controls or player commands changed.
