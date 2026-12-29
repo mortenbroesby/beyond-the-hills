@@ -24,6 +24,23 @@ namespace Hills
 
     public partial class Town
     {
+        void BuildAtSite(Worker w,Site s,ref TickChanges changes)
+        {
+            if (s.Suspended || !ConstructionWork.Staged(s)) return;
+            if (!Walk(w,s.GateX,s.GateZ)) return;
+            if(!ConstructionWork.Advance(s,w)) return;
+            Today.Consume(Good.Plank,s.Planks);
+            Today.Consume(Good.Stone,s.Stones);
+            if(s.IsHome) FillHomes();
+            if(s.HasStore) Supply.Shelve();
+            if(s.Kind==Kind.Hall)
+            {
+                s.Status="Headquarters";
+                changes.HallCompleted=true;
+            }
+            ConstructionWork.Release(Workers,w.SiteIndex);
+        }
+
         public bool PendingClear(int x,int z)
         {
             foreach(var site in Sites) if(site.Clearing && site.Awaiting(x,z)) return true;
