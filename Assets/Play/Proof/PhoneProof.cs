@@ -22,7 +22,7 @@ namespace Hills
                 case 3:
                     var clearing=Town.NewJourney(9);
                     var runa=clearing.Workers[clearing.Player];
-                    runa.X=-2; runa.Z=2;
+                    runa.X=-2; runa.Z=3;
                     clearing.Trees.RemoveAll(p=>Town.Parent(p.GX)!=-3 || Town.Parent(p.GZ)!=3);
                     StartValley(null,clearing);
                     toast="";
@@ -62,6 +62,7 @@ namespace Hills
                     {
                         if(!town.FishingSpot(x,z) || !town.PreviewBank(x,z).Ready) continue;
                         angler.X=x; angler.Z=z;
+                        angler.SetPreviousFoot(x,z,false);
                         toast="";
                         world.Refresh(.1f);
                         world.Focus(x,z);
@@ -96,6 +97,29 @@ namespace Hills
                     GuestAction("See site");
                     if(site<0) throw new Exception("Inspect the frame");
                     Shot("MayorSite");
+                    break;
+                case 12:
+                    var garden=Town.InhabitedVillage(9,Difficulty.Normal);
+                    var root=garden.Plots.Find(p=>p.Ripe && p.Crop==Crop.Turnip);
+                    garden.Plots.RemoveAll(p=>p!=root);
+                    garden.Trees.Clear();
+                    garden.Finds.Clear();
+                    StartValley(null,garden);
+                    ExecuteMap(MapCommand.Role,0);
+                    var grower=town.Workers[town.Player];
+                    grower.X=Town.Parent(root.GX); grower.Z=Town.Parent(root.GZ);
+                    grower.SetPreviousFoot(grower.X,grower.Z,false);
+                    world.Focus(grower.X,grower.Z);
+                    world.Refresh(.1f);
+                    Settle();
+                    if(town.HasTarget || suggestion?.CropPlot!=root) throw new Exception("Offer the ready turnip");
+                    Shot("ReadyCrop");
+                    break;
+                case 13:
+                    var crop=suggestion.Value.CropPlot;
+                    GuestAction("Harvest");
+                    if(!town.HasTarget || town.Tool!=PlotKind.Harvest || town.TargetGX!=crop.GX ||
+                        town.TargetGZ!=crop.GZ || town.PackHarvest) throw new Exception("Keep the full crop address and hall destination");
                     break;
             }
             return ProofAction.Hold;

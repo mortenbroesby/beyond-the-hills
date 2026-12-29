@@ -8,28 +8,36 @@ namespace Hills
     {
         readonly Worker owner;
         readonly (WoodOrder Species,int Logs) timber;
+        readonly (int GX,int GZ,Crop Crop,bool Communal,bool Tended) harvest;
         public readonly int X,Z;
+        public readonly Plot CropPlot;
+        public readonly WildFind Patch;
         public readonly Plot Tree;
         public readonly bool ToPack;
         public readonly string Issue;
-        public bool IsFish => Tree==null;
+        public bool IsFish => Tree==null && CropPlot==null && Patch==null;
         public bool Ready => owner!=null && Issue==null;
 
-        internal NearbyActionTarget(Worker owner,int x,int z,Plot tree,bool toPack,string issue)
+        internal NearbyActionTarget(Worker owner,int x,int z,Plot tree,bool toPack,string issue,
+            Plot crop=null,WildFind patch=null)
         {
             this.owner=owner;
             X=x;
             Z=z;
             Tree=tree;
             timber=tree==null ? default : (tree.Species,tree.Logs);
+            CropPlot=crop;
+            Patch=patch;
+            harvest=crop==null ? default : (crop.GX,crop.GZ,crop.Crop,crop.Communal,crop.Tended);
             ToPack=toPack;
             Issue=issue;
         }
 
         public bool Equals(NearbyActionTarget other) => owner==other.owner && Tree==other.Tree &&
+            CropPlot==other.CropPlot && Patch==other.Patch && harvest==other.harvest &&
             X==other.X && Z==other.Z && timber==other.timber && ToPack==other.ToPack && Issue==other.Issue;
         public override bool Equals(object obj) => obj is NearbyActionTarget other && Equals(other);
-        public override int GetHashCode() => (owner,Tree,X,Z,timber,ToPack,Issue).GetHashCode();
+        public override int GetHashCode() => (owner,Tree,CropPlot,Patch,X,Z,timber,harvest,ToPack,Issue).GetHashCode();
         public static bool operator ==(NearbyActionTarget a,NearbyActionTarget b) => a.Equals(b);
         public static bool operator !=(NearbyActionTarget a,NearbyActionTarget b) => !a.Equals(b);
     }
@@ -50,6 +58,26 @@ namespace Hills
             if(issue==null && w.Room(Good.Log)==0) issue="Pack full";
             if(issue==null && TravelTime(Parent(Fine(w.X)),Parent(Fine(w.Z)),x,z)<0) issue="No path to this tree";
             return new NearbyActionTarget(w,x,z,tree,true,issue);
+        }
+
+        // The garden is available after founding. As in the manual garden,
+        // harvests travel home and wild seed goes to the common seed stocks.
+        public NearbyActionTarget PreviewCrop(Plot crop) => PreviewGarden(crop,null);
+        public NearbyActionTarget PreviewPatch(WildFind patch) => PreviewGarden(null,patch);
+
+        NearbyActionTarget PreviewGarden(Plot crop,WildFind patch)
+        {
+            if(crop==null && patch==null) return new NearbyActionTarget(null,0,0,null,false,"Choose a crop or seeds");
+            int gx=crop?.GX ?? Fine(patch.X),gz=crop?.GZ ?? Fine(patch.Z);
+            int x=Parent(gx),z=Parent(gz);
+            var w=FreeRuna;
+            string issue=!FoundedVillage ? "Found a village first" : w==null ? "Guide Runa first" :
+                crop!=null && PlotAt(gx,gz)!=crop ? "Choose a visible crop" :
+                patch!=null && FindAt(x,z)!=patch ? "Choose a wild seed patch" :
+                SpotIssue(gx,gz,crop!=null ? PlotKind.Harvest : PlotKind.Gather);
+            if(issue==null && (TravelTime(Parent(Fine(w.X)),Parent(Fine(w.Z)),x,z)<0 ||
+                (crop!=null && TravelTime(x,z,HomeX,HomeZ)<0))) issue="No path to gather here";
+            return new NearbyActionTarget(w,x,z,null,false,issue,crop,patch);
         }
 
         public NearbyActionTarget PreviewBank(int x,int z)
@@ -110,11 +138,17 @@ namespace Hills
                 }
                 result.Add(candidate);
             }
+            bool InView(int x,int z) => BuildingDistanceSquared(x,z)<=BuildingReachSquared &&
+                Known(x,z) && (visible==null || visible(x,z));
             foreach(var tree in Trees)
+                if(InView(Parent(tree.GX),Parent(tree.GZ))) Offer(PreviewTree(tree));
+            if(FoundedVillage)
             {
-                int x=Parent(tree.GX),z=Parent(tree.GZ);
-                if(BuildingDistanceSquared(x,z)<=BuildingReachSquared && Known(x,z) &&
-                    (visible==null || visible(x,z))) Offer(PreviewTree(tree));
+                foreach(var crop in Plots)
+                    if(crop.Kind==PlotKind.Plant && crop.Ripe && InView(Parent(crop.GX),Parent(crop.GZ)))
+                        Offer(PreviewCrop(crop));
+                foreach(var patch in Finds)
+                    if(InView(patch.X,patch.Z)) Offer(PreviewPatch(patch));
             }
             var bank=LocalBank(Parent(Fine(w.X)),Parent(Fine(w.Z)),false,visible);
             if(bank.HasValue) Offer(bank.Value);
@@ -125,7 +159,9 @@ namespace Hills
             const string changed="Choose again";
             if(!target.Ready) return target.Issue ?? changed;
             if(visible!=null && !visible(target.X,target.Z)) return changed;
-            var current=target.IsFish ? PreviewBank(target.X,target.Z) : PreviewTree(target.Tree);
+            var current=target.CropPlot!=null ? PreviewCrop(target.CropPlot) :
+                target.Patch!=null ? PreviewPatch(target.Patch) :
+                target.IsFish ? PreviewBank(target.X,target.Z) : PreviewTree(target.Tree);
             if(current!=target) return current.Issue ?? changed;
             if(!explicitSelection)
             {
@@ -133,7 +169,9 @@ namespace Hills
                 NearbyActions(options,visible);
                 if(options.Count!=1 || options[0]!=target) return changed;
             }
-            if(!target.IsFish) return Tend(target.Tree.GX,target.Tree.GZ,PlotKind.Fell,true);
+            if(target.CropPlot!=null) return Tend(target.CropPlot.GX,target.CropPlot.GZ,PlotKind.Harvest);
+            if(target.Patch!=null) return Tend(Fine(target.X),Fine(target.Z),PlotKind.Gather);
+            if(target.Tree!=null) return Tend(target.Tree.GX,target.Tree.GZ,PlotKind.Fell,true);
             BeginShoreCast(Workers[Controlled],target.X,target.Z);
             return "";
         }

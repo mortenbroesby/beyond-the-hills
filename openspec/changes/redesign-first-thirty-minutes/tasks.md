@@ -59,3 +59,9 @@ Recruit at least five unfamiliar players per role for a formative test. Give eac
 - [x] Verify simulation target identity and interruption with `dotnet build Tests -c Release --artifacts-path /tmp/phone-target-tests`, followed by the Release runner with `--banks` and with no arguments. The first failing check preceded the resolver. Coverage includes same-cell replacement, a second tree appearing, cancellation, pack capacity, the exact shore, an unreachable route and 160 passive ticks.
 - [x] Check the first 390×844 Mac player pass with `phone`, `today` and `builder-book`. The phone proof starts via the menu before a fixed seed 9 scene for competing trees and a clear shore. Today verifies first entry without a manual save, planner recovery, optional mail and an expiring request. These are scripted journeys.
 - [ ] Recheck the integrated game across views. The initial dock and mail checks opened the journal before testing its first invitation. The targets replay expected a distant shortcut after packing up camp. Keep a fresh invitation path and exercise deliberate Gather travel separately.
+
+### Second pass
+
+All six 390×844 scenarios passed on 93bdf724 including `targets`, `mail`, `dock`, `actions`, `today` and `phone`. Also passed `phone`, `today` and `dock` at 844×390, `phone`, `today` and `targets` at 1280×800 and `quick-village`, `place-hall`, `hints`, `opening`, `meadow`, `reeling`, `long-cast` and `work-menu` at 360×640. The carry-fish check failed on a global fish total. Track the carrier through delivery and compare the stock change on arrival.
+
+The next targeted Release run passed `--banks` for two crops sharing a tile, stock custody, wild seeds and target replacement. Preserve villager berry work. Runa cannot take a villager's WildBerries assignment under the current DailyLife rules. Existing Talk, Enter and Cook interactions stay explicit. Playtest grouping and verify any replacements before closing 2.3.

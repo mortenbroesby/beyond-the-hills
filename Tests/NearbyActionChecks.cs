@@ -121,6 +121,91 @@ static class NearbyActionChecks
         Check(w.Catch && t.PersonalFish==0,"Carry the catch home in a village");
     }
 
+    static void Crops()
+    {
+        var t=Town.InhabitedVillage(9,Difficulty.Normal,true);
+        Check(t.TakeControl(t.Player),"Visit the village garden");
+        var w=t.Workers[t.Player];
+        var ripe=t.Plots.Where(p=>p.Communal && p.Ripe).Take(2).ToArray();
+        var crop=ripe[0];
+        int x=Town.Parent(crop.GX),z=Town.Parent(crop.GZ);
+        w.X=x; w.Z=z;
+        var choices=new List<NearbyActionTarget>();
+        t.NearbyActions(choices);
+        var selected=choices.Single(c=>c.CropPlot==crop);
+        Check(!selected.ToPack && !selected.IsFish && selected.Ready && !t.HasTarget &&
+            choices.All(c=>c.CropPlot==null || c.CropPlot.Ripe) &&
+            choices.Any(c=>c.CropPlot==ripe[1] && c.X==selected.X && c.Z==selected.Z && c!=selected),
+            "Distinguish two ripe crops on the same tile");
+        Check(t.StartNearbyAction(selected,false)!="" && !t.HasTarget,"Require a choice between ripe crops");
+        crop.Ripe=false;
+        Check(!t.PreviewCrop(crop).Ready && t.StartNearbyAction(selected,true)!="","Wait for a ripe crop");
+        crop.Ripe=true;
+        crop.Communal=false;
+        Check(t.StartNearbyAction(selected,true)!="","Recheck garden ownership");
+        crop.Communal=true;
+        t.Plots.Reverse();
+        Check(t.StartNearbyAction(selected,true)=="" && !t.PackHarvest && t.TargetGX==crop.GX &&
+            t.TargetGZ==crop.GZ && t.Tool==PlotKind.Harvest,"Harvest the selected fine cell for the hall");
+        t.Tick(.05f);
+        Check(!t.Plots.Contains(crop) && w.Produce==Crop.Turnip && t.Plots.Contains(ripe[1]),
+            "Bring the turnip home without taking the next one");
+    }
+
+    static void Grain()
+    {
+        var t=Town.InhabitedVillage(9,Difficulty.Easy);
+        Check(t.TakeControl(t.Player),"Visit a single grain bed");
+        var w=t.Workers[t.Player];
+        var crop=t.Plots.First(p=>p.Communal && p.Ripe);
+        t.Plots.RemoveAll(p=>p!=crop);
+        crop.Communal=false;
+        crop.Crop=Crop.Wheat;
+        crop.Age=20*crop.Crop.Seconds();
+        w.X=Town.Parent(crop.GX); w.Z=Town.Parent(crop.GZ);
+        Array.Fill(w.Slots,new PackSlot {Good=Good.Bread,Count=10});
+        var choices=new List<NearbyActionTarget>();
+        t.NearbyActions(choices);
+        var selected=choices.Single();
+        Check(selected.CropPlot==crop && selected.Ready && !selected.ToPack &&
+            t.StartNearbyAction(selected,false)=="" && !t.PackHarvest,
+            "An ordinary grain harvest can still go to the hall when the pack is full");
+        t.Tick(.05f);
+        Check(w.Cargo==Good.Grain && w.CarriesSeed && w.Count(Good.Grain)==0,"Carry grain and seed home");
+    }
+
+    static void Seeds()
+    {
+        var solo=Town.NewJourney(9);
+        var choices=new List<NearbyActionTarget>();
+        var patch=solo.FindAt(-3,-3);
+        solo.Workers[solo.Player].X=patch.X;
+        solo.Workers[solo.Player].Z=patch.Z;
+        solo.NearbyActions(choices);
+        Check(!solo.PreviewPatch(patch).Ready && choices.All(c=>c.Patch==null),
+            "Respect the village garden boundary");
+        var t=Town.NewVillage(9,Difficulty.Easy);
+        Check(t.TakeControl(t.Player),"Guide Runa to a seed patch");
+        patch=t.FindAt(-3,-3);
+        var w=t.Workers[t.Player];
+        w.X=patch.X; w.Z=patch.Z;
+        int grain=t.GrainSeeds,mixed=t.MixedSeeds,fir=t.FirSeeds;
+        t.NearbyActions(choices);
+        var pick=choices.Single();
+        Check(pick.Patch==patch && !pick.IsFish && !pick.ToPack && pick==t.PreviewPatch(patch),
+            "Identify one seed patch");
+        t.Finds.Remove(patch);
+        var replacement=new WildFind { X=patch.X,Z=patch.Z };
+        t.Finds.Add(replacement);
+        Check(t.StartNearbyAction(pick,true)!="" && !t.HasTarget,"Reject a replacement patch");
+        Check(t.StartNearbyAction(t.PreviewPatch(replacement),false)=="" && t.Tool==PlotKind.Gather,
+            "One press gathers seeds");
+        t.Tick(.05f);
+        Check(t.FindAt(patch.X,patch.Z)==null && t.GrainSeeds==grain+patch.GrainSeeds &&
+            t.MixedSeeds==mixed+2 && t.FirSeeds==fir+patch.FirSeeds && t.StartNearbyAction(pick,true)!="",
+            "Collect the existing seed yield exactly once");
+    }
+
     static void Assistance()
     {
         var t=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
@@ -145,7 +230,10 @@ static class NearbyActionChecks
         Timber();
         Banks();
         VillageBank();
+        Crops();
+        Grain();
+        Seeds();
         Assistance();
-        Console.WriteLine("Passed nearby tree choice, exact fishing and passive assistance.");
+        Console.WriteLine("Passed nearby tree choice, exact fishing, ripe crops, wild seeds and passive assistance.");
     }
 }

@@ -2586,7 +2586,7 @@ namespace Hills
                 "seasons" => (0,15),
                 "workplaces" => (0,22),
                 "architecture" => (0,23),
-                "phone" => (0,12), "today" => (0,11),
+                "phone" => (0,14), "today" => (0,11),
                 "targets" => (0,28),
                 "mail" => (0,21),
                 "actions" => (0,16),

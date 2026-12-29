@@ -2001,8 +2001,16 @@ namespace Hills
             }
             if(step==7)
             {
-                for(int i=0;i<500 && town.Fish==0;i++) Advance(.05f);
-                if(town.Fish!=1 || town.Workers[town.Player].Catch) throw new Exception("Missing delivery");
+                // Other residents may already have brought a catch to the hall.
+                var carrier=town.Workers[town.Player];
+                int before=town.Fish;
+                for(int i=0;i<500 && carrier.Catch;i++)
+                {
+                    before=town.Fish;
+                    Advance(.05f);
+                }
+                if(carrier.Catch || town.Fish<=before)
+                    throw new Exception($"Missing delivery · carrying {carrier.Catch} · hall {before} → {town.Fish}");
             }
             return ProofAction.Hold;
         }

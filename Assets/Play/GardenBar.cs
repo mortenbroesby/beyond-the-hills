@@ -518,7 +518,8 @@ namespace Hills
             if(Personal) ResourceMarkers();
             UpdateSpot();
             bool ready=gardenCell.HasValue && spotIssue==null;
-            string action=gardenTool==PlotKind.Clear?"Clear":direct?"Place":GardenTools[(int)gardenTool];
+            string action=gardenTool==PlotKind.Clear ? "Clear" : direct ? "Place" :
+                gardenTool==PlotKind.Harvest ? "Pick for hall" : gardenTool==PlotKind.Gather ? "Pick seeds" : GardenTools[(int)gardenTool];
             string detail=spotIssue ?? (ready?"Tap another spot to move": "Tap the ground to choose a spot");
             var grain=SelectedGrain();
             if(grain!=null && !grain.Ripe)

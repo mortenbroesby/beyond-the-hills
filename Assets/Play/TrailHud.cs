@@ -254,6 +254,7 @@ namespace Hills
             if(resourceCell.HasValue && world) world.HideGarden();
             pickedNeighbour=null;
             selectedTree=null;
+            chosenWork=null;
             resourceCell=null;
         }
 
@@ -291,7 +292,9 @@ namespace Hills
             var tree=selectedTree;
             bool rock=town.BoulderAt(cell.x,cell.y);
             if(!town.CanArrangePack || !town.GuidingHero || !WalkingMode || paused ||
-                (tree!=null ? !town.Trees.Contains(tree) : !rock && !town.FishingSpot(cell.x,cell.y)))
+                (chosenWork?.CropPlot!=null ? !town.Plots.Contains(chosenWork.Value.CropPlot) :
+                 chosenWork?.Patch!=null ? !town.Finds.Contains(chosenWork.Value.Patch) :
+                 tree!=null ? !town.Trees.Contains(tree) : !rock && !town.FishingSpot(cell.x,cell.y)))
             { ClearWorldChoice(); return false; }
             if(!rock)
             {
