@@ -134,6 +134,16 @@ static class BreadRouteChecks
         t.Sites[1].Ready=Good.Flour;
         t.Sites[1].ReadyCount=1;
         t.OpenDay();
+        // Same shortage, no override. A helper finishing at the mill can save
+        // the empty leg and get one of the nearer oven's loaves home before supper.
+        var local=Copy(t);
+        local.Workers[4].X=local.Sites[1].GateX;
+        local.Workers[4].Z=local.Sites[1].GateZ;
+        Until(local,()=>local.DayTick==Town.SupperTick);
+        Console.WriteLine($"Gate helper fed {local.LastSupper}/8, baked {local.Today.Baked}, waiting {local.Today.Ticks(SiteActivity.Flour)}");
+        Check(local.LastSupper>=6 && local.Today.Baked==2 && local.ValidEconomy(),
+            "The helper gets at least one loaf home for two more diners");
+
         foreach(var (priority,pause) in new[]{(false,false),(true,false),(true,true)})
         {
             var run=Copy(t);
@@ -199,6 +209,63 @@ static class BreadRouteChecks
         }
         Check(week.Yesterday.Baked>0 && week.Beds==8 && week.PlanningRound>=10,"Sustained autonomous production");
         Console.WriteLine("Passed late flour comparison, mayor handoff and 56 unattended meals.");
+    }
+
+    internal static void GatePickup(bool report=false)
+    {
+        foreach(bool post in new[]{false,true})
+        {
+            var t=Chain(post);
+            t.Sites[1].Suspended=true;
+            var mill=t.Sites[2];
+            mill.Ready=Good.Flour;
+            mill.ReadyCount=1;
+            Check(t.TakeControl(1),"Control one helper");
+            foreach(int i in new[]{1,2,3,4})
+            {
+                t.Workers[i].X=mill.GateX;
+                t.Workers[i].Z=mill.GateZ;
+            }
+            t.Workers[2].Task=Work.Sleeping;
+            t.Tick(.05f);
+            var trip=t.Workers.Single(w=>w.Task==Work.FetchFood);
+            Check(t.Workers[1].Task==Work.Manual,"Keep direct control at pickup");
+            Check(trip.SiteIndex==3 && mill.ReadyCount==1 && trip.Cargo==Good.None,"Reserve only the receiver");
+            int pickup=1;
+            Until(t,()=>{ if(mill.ReadyCount==0) return true; pickup++; return false; });
+            Check(trip.Task==Work.DeliverFood && trip.Cargo==Good.Flour,"Load the batch exactly once");
+            int delivery=pickup;
+            Until(t,()=>{ if(trip.Task!=Work.DeliverFood) return true; delivery++; return false; });
+            Check(trip.Cargo==Good.None && t.Sites[3].Stores[(int)Good.Flour]==1,"Deliver one unit to the oven");
+            if(report) Console.WriteLine($"post={post} worker={trip.Face} pickup={pickup} delivered={delivery}");
+            else
+            {
+                Check(trip==t.Workers[post ? 6 : 3],"Prefer the first awake helper at the gate after appointed porters");
+                if(!post) Check(pickup==2,"Load at the gate on the next step");
+            }
+        }
+    }
+
+    internal static void WaitingPickup()
+    {
+        var t=Chain(false);
+        t.Sites[1].Suspended=true;
+        var mill=t.Sites[2];
+        mill.Ready=Good.Flour;
+        mill.ReadyCount=1;
+        Check(t.AssignHut(2,5),"Appoint the miller");
+        t.Workers[5].Task=Work.Sleeping;
+        t.Workers[0].X=mill.GateX;
+        t.Workers[0].Z=mill.GateZ;
+        t.Tick(.05f);
+        Check(mill.ReadyCount==1 && !t.Workers.Any(w=>w.Task==Work.FetchFood) &&
+            !FoodDelivery.Reserved(t.Workers,3),"Wait without booking while the miller rests");
+        t.Sites.Add(new Site {Kind=Kind.Bakery,X=-8,Z=-5,Complete=true});
+        t.HaulPriority=4;
+        t.Workers[5].Task=Work.Idle;
+        t.Tick(.05f);
+        var trip=t.Workers.Single(w=>w.Task==Work.FetchFood);
+        Check(trip==t.Workers[5] && trip.SiteIndex==4,"Use the named worker and current priority when work resumes");
     }
 
     static void Orders()
@@ -303,6 +370,8 @@ static class BreadRouteChecks
 
     public static void Run()
     {
+        GatePickup();
+        WaitingPickup();
         Orders();
         var ovens=Chain(true);
         var oven=ovens.Sites[3];

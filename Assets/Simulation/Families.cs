@@ -21,7 +21,6 @@ namespace Hills
         public string FamilyNews="";
         public int FamilyDay;
 
-        public Site ChildHome(Child child) => Sites.Find(s=>(s.ResidentFaces & (1L<<child.Face))!=0);
         public string ChildName(Child child) => ResidentName(child.Face);
 
         public void SetFamilyTrial(bool enabled)
@@ -88,7 +87,7 @@ namespace Hills
                         // FeedChildren gives the hungriest children the first portions.
                         int ahead=0;
                         foreach(var other in t.Children)
-                            if(ChildOrder(other,child)<0) ahead++;
+                            if(SupperPlan.ChildOrder(other,child)<0) ahead++;
                         ate=ahead<meal.Served;
                     }
                     int progress=housed ? child.Nights+(ate ? 1 : 0) : -1;
@@ -111,25 +110,6 @@ namespace Hills
         }
 
         public FamilyOutlook FamilyForecast() => new FamilyOutlook(this);
-
-        static int ChildOrder(Child a,Child b) =>
-            a.Missed!=b.Missed ? b.Missed.CompareTo(a.Missed) : a.Face.CompareTo(b.Face);
-
-        // A missed meal gets first claim within the children's share next time.
-        int FeedChildren(SupperPlan meal)
-        {
-            int meals=meal.Served;
-            if(Children.Count==0) return meals;
-            Children.Sort(ChildOrder);
-            foreach(var c in Children)
-            {
-                c.Meals.Record(meal.Portion(meal.Served-meals,Day,PackedSupper));
-                c.Fed=meals>0;
-                if(c.Fed) { meals--; c.Missed=0; }
-                else c.Missed++;
-            }
-            return meals;
-        }
 
         void FamilyDawn()
         {

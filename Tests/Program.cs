@@ -21,6 +21,7 @@ if(args.Contains("--root-crops"))
 }
 if(args.Contains("--site-work"))
 {
+    WorkerProgressChecks.Run();
     SiteWorkChecks.Run();
     RoomOrderChecks.Run();
     DismantleChecks.Run();
@@ -43,14 +44,17 @@ if(args.Contains("--building-rules"))
     return;
 }
 if(args.Contains("--living-village")) { LivingVillage.Run(); return; }
+if(args.Contains("--pickup")) { BreadRouteChecks.GatePickup(); BreadRouteChecks.WaitingPickup(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
 HillsideChecks.Run();
 if(args.Contains("--hillside")) return;
+DailyCycleChecks.Run();
 CheckpointChecks.Run();
 if(args.Contains("--checkpoint-rules")) return;
 ResearchChecks.Run();
 ResearchRewardChecks.Run();
 if(args.Contains("--research")) return;
+FurnishingChecks.Run();
 RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;
 RiverReachChecks.Run();
@@ -170,6 +174,7 @@ if(args.Contains("--hall-spacing")) { GrowthChecks.Spacing(); return; }
 GrowthChecks.Rules();
 if(args.Contains("--growth")) { GrowthChecks.Run(true); GrowthChecks.Run(false); return; }
 if(args.Contains("--family-growth")) { FamilyChecks.CompareGrowth(); return; }
+HomeAllocationChecks.Run();
 FamilyChecks.Run();
 if(args.Contains("--families")) return;
 SupplyShiftChecks.Run();
@@ -466,6 +471,7 @@ SettlementPolicyChecks.Run();
     Check(quarry.MadeToday==2 && t.Flow(0,Good.Stone).Made==2,"Pickup cannot duplicate the bonus");
 }
 GemMineChecks.Run();
+WorkerProgressChecks.Run();
 SiteWorkChecks.Run();
 SalvageChecks.Run();
 DismantleChecks.Run();

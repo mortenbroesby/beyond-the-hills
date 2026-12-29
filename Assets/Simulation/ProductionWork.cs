@@ -1,7 +1,91 @@
+using System;
+
 namespace Hills
 {
+    public partial class Town
+    {
+        public int SawTicks(int x,int z,int facing=0)
+        {
+            int ticks=ProductionCatalog.Batch(Good.Plank).Ticks;
+            return CraftTicks(RegionalCraft.Millwrights,MillBank(x,z,facing)==0 ? ticks : ticks*3/4);
+        }
+
+        public int QuarryBatchTicks(Worker w) =>
+            VillageWork(w,CraftTicks(RegionalCraft.Stonecutters,w.QuarryTicks(ProductionCatalog.Batch(w.Product).Ticks)));
+
+        void StartBatch(Worker w,Site s)
+        {
+            if(s.Feeder && (s.Ready==Good.None || DeliveryRoom(Good.Plank,w)<=0))
+            { w.GoHome(); return; }
+            if (w.Cargo != Good.None) s.Stores[(int)w.Cargo]++;
+            w.Cargo = Good.None;
+            if (s.Ready != Good.None) { Collect(w, s); return; }
+            var recipe = ProductionCatalog.Batch(w.Product);
+            if (s.Stores[(int)recipe.Input] < recipe.Amount) { w.GoHome(); return; }
+            w.Timer = w.Product==Good.Plank ? SawTicks(s.X,s.Z,s.Facing) : recipe.Ticks;
+            if(s.Kind==Kind.Sawmill) ProductionWork.SetDrive(w);
+            w.Task = Work.Processing;
+            w.Timer = s.Kind==Kind.Quarry ? QuarryBatchTicks(w) : VillageWork(w,w.Timer);
+            s.Status=w.Status="Making "+w.Product;
+        }
+
+        void ProcessBatch(Worker w,Site s)
+        {
+            bool motor=s.Kind==Kind.Sawmill && HasPowerEquipment && driven.Contains(w);
+            if(!ProductionWork.Advance(w,motor,s.DistrictKit && DriveRunning(s))) return;
+            if(w.Product==Good.Copper)
+            {
+                if(!CopperLeft) { w.GoHome(); return; }
+                Veins[0]--;
+            }
+            if(s.Kind==Kind.Quarry && w.Product==Good.Stone && s.QuarryCuts<Site.QuarryLimit)
+                s.QuarryCuts++;
+            s.RichPairReady=w.Product==Good.Stone && CutSeam(s);
+            ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted,s.RichPairReady);
+            if(FoodSite(s)) SendFood(s,w);
+            else Collect(w,s);
+        }
+
+        void Collect(Worker w, Site s)
+        {
+            if(s.Ready==Good.Copper && DeliveryRoom(Good.Copper)<=0) { w.GoHome(); return; }
+            if(s.Ready==Good.Stone)
+            {
+                int room=DeliveryRoom(Good.Stone);
+                if(room<=0) { w.GoHome(); return; }
+                w.PairedStone=s.RichPairReady && room>=2;
+                s.RichPairReady=false;
+            }
+            s.ReadyCount-=w.PairedStone ? 2 : 1;
+            if(s.ReadyCount==0) s.Ready=Good.None;
+            w.Cargo = w.Product;
+            w.GoHome();
+            if(w.PairedStone) w.Status="Carrying 2 stone";
+        }
+    }
+
     internal static class ProductionWork
     {
+        internal static void SetDrive(Worker w)
+        {
+            // Freeze drive ratios at the start of this batch, just like the ordinary timer.
+            int hand=ProductionCatalog.Batch(Good.Plank).Ticks;
+            w.SawBoost=Math.Max(0,4*w.Timer/hand-2);
+            w.SawRemainder=0;
+        }
+
+        internal static bool Advance(Worker w,bool motor,bool district)
+        {
+            if(motor)
+            {
+                w.SawRemainder+=w.SawBoost;
+                w.Timer-=w.SawRemainder/2;
+                w.SawRemainder%=2;
+            }
+            if(district) w.Timer--;
+            return --w.Timer<=0;
+        }
+
         public static void Finish(Site s,Good product,StudyRules studies,EconomyDay today,ref int millGifts,Fitting fitting,bool richStone=false)
         {
             var batch = ProductionCatalog.Batch(product);
