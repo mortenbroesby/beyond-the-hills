@@ -77,16 +77,14 @@ namespace Hills
         bool YardRefundFits(int planks,int zinc,int logs)
         {
             int empty=0;
-            foreach(var s in Sites)
-                foreach(var c in s.Chests)
-                    if(s.Floor[c.Cell]==Furnishing.Store)
-                        foreach(var slot in c.Slots)
-                        {
-                            if(slot.Empty) empty++;
-                            else if(slot.Good==Good.Plank) planks-=slot.Limit-slot.Count;
-                            else if(slot.Good==Good.Zinc) zinc-=slot.Limit-slot.Count;
-                            else if(slot.Good==Good.Log) logs-=slot.Limit-slot.Count;
-                        }
+            foreach(var chest in Supply.Chests)
+                foreach(var slot in chest.Slots)
+                {
+                    if(slot.Empty) empty++;
+                    else if(slot.Good==Good.Plank) planks-=slot.Limit-slot.Count;
+                    else if(slot.Good==Good.Zinc) zinc-=slot.Limit-slot.Count;
+                    else if(slot.Good==Good.Log) logs-=slot.Limit-slot.Count;
+                }
             int Slots(int amount,Good g)
             {
                 int limit=ProductionCatalog.Item(g).Stack;
