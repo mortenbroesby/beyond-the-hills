@@ -40,9 +40,11 @@ namespace Hills
             return null;
         }
 
-        int FreeHaulSlot(Worker w)
+        int FreeHaulSlot(Worker w) => FreeHaulSlot(w,Roster(true));
+
+        int FreeHaulSlot(Worker w,WorkerScheduler roster)
         {
-            int slot=Roster(true).SlotOf(w);
+            int slot=roster.SlotOf(w);
             return slot>0 && TripCarrier(slot)==null ? slot : 0;
         }
 

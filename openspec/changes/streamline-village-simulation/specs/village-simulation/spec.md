@@ -56,3 +56,21 @@ The toolkit SHALL run the existing game simulation without Unity and produce com
 #### Scenario: Bread misses the serving deadline
 - **WHEN** a bakery makes bread after supper
 - **THEN** the report distinguishes production and public stock one tick before serving from the completed day totals
+
+### Requirement: Deterministic pickup choice
+The simulation SHALL choose a food carrier before assigning the existing physical trip and preserve player direction, rest, named appointments, reachability and unique reservations.
+
+#### Scenario: An idle helper at the gate
+- **WHEN** a reachable batch awaits general collection and a later eligible helper is already at its gate
+- **THEN** the first eligible helper at that gate takes the only pickup ahead of an off-site helper
+- **AND** the batch stays at the source until pickup and reaches the chosen receiver once
+
+#### Scenario: Preferred staff and unavailable helpers
+- **WHEN** a post carrier, producer or named worker has precedence
+- **THEN** proximity does not override that order or a busy named appointment
+- **AND** a resting or directly controlled resident cannot be taken as a general helper
+
+#### Scenario: Waiting for staff
+- **WHEN** no carrier is eligible and public storage has room
+- **THEN** the source waits without claiming a receiver or stock
+- **AND** the next decision sees current staff, reservations and haul priority
