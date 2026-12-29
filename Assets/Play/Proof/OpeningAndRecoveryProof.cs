@@ -2558,8 +2558,10 @@ namespace Hills
                     {
                         var clue=town.SecretAt(kind);
                         Frame(clue.X,clue.Z);
-                        Pick(Pixel(clue.X,clue.Z,kind==Secret.Ruins ? 1.75f : 1));
-                        Expect(panel==Panel.Landmark && selectedPlace==ValleyWorld.MapPlace.Discovery && CurrentClue.Kind==kind,kind.ToString());
+                        var pixel=Pixel(clue.X,clue.Z,kind==Secret.Ruins ? 1.75f : 1);
+                        Expect(world.BuildingAt(pixel).place==ValleyWorld.MapPlace.Discovery,kind+" surface");
+                        Pick(pixel);
+                        Expect(panel==Panel.Rumour && CurrentClue.Kind==kind,kind.ToString());
                         Back();
                     }
                     break;
@@ -2588,7 +2590,14 @@ namespace Hills
                         {
                             var home=town.Sites[i];
                             world.Focus(home.X,home.Z);
-                            var pixel=Pixel(home.X,home.Z,1.15f);
+                            // Aim at solid timber on the open saw frame and quarry hoist.
+                            Vector3 target=home.Kind switch
+                            {
+                                Kind.Sawmill=>new Vector3(0,1.557f,.04f),
+                                Kind.Quarry=>new Vector3(.79f,.97f,BuildingModel.PitZ-.259f),
+                                _=>new Vector3(0,1.15f,.45f)
+                            };
+                            Vector2 pixel=world.View.WorldToScreenPoint(world.Ground(home.X,home.Z)+target);
                             Expect(world.BuildingAt(pixel)==(ValleyWorld.MapPlace.Site,i),home.Kind+" surface");
                             Pick(pixel);
                             Expect(site==i,home.Kind+" inspector");

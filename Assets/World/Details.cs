@@ -511,7 +511,9 @@ namespace Hills
                 bool smith=firing && w.Metal==MetalLoad.Charge;
                 if(firing && (actor.Solid.enabled || actor.Bundle.enabled))
                     throw new System.Exception("Batch still in hands");
-                Mesh tool=chop ? axe : mining ? pickaxe : smith ? hammer : null;
+                if(mining && (actor.Hammer.enabled || !lifts.Exists(l=>l.operatorAtDrum==w)))
+                    throw new System.Exception("Expected a quarry winch operator");
+                Mesh tool=chop ? axe : smith ? hammer : null;
                 if(tool && (!actor.Hammer.enabled || actor.ToolFilter.sharedMesh!=tool))
                     throw new System.Exception("Missing tool "+tool.name);
                 Mesh held=atBank ? rod : w.Catch ? trout : w.Cargo==Good.Stone ? quarryStone :
