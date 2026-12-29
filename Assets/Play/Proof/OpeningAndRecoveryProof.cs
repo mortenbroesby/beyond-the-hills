@@ -295,6 +295,13 @@ namespace Hills
                 Pick(world.View.WorldToScreenPoint(world.Ground(x,z)));
                 RefreshScreen();
             }
+            void CheckEmptyGround()
+            {
+                var feet=world.Feet(town.Workers[town.Controlled]);
+                Tap(Mathf.RoundToInt(feet.x)+1,Mathf.RoundToInt(feet.y));
+                if(town.HasTarget) throw new Exception("Ground tap sent Runa walking");
+                ClearWorldChoice();
+            }
             void CrowdQuickSlots()
             {
                 var slots=town.Workers[town.Controlled].Slots;
@@ -338,6 +345,7 @@ namespace Hills
             switch(step)
             {
                 case 3:
+                    CheckEmptyGround();
                     CrowdQuickSlots();
                     Tree();
                     CheckHiddenBar();
@@ -372,6 +380,7 @@ namespace Hills
                     Back(); Back();
                     break;
                 case 22:
+                    CheckEmptyGround();
                     // The founding replay exhausts the original grove. Seed a mature managed fir.
                     for(int z=-8;z<=8;z++)
                     {
@@ -391,6 +400,14 @@ namespace Hills
                 case 25:
                     GuestAction("Walk here");
                     if(!town.HasTarget || town.Tool!=PlotKind.Walk) throw new Exception("Walk to shore");
+                    break;
+                case 26:
+                    StartSettlementProof();
+                    StartTutorial(Lesson.Harvest);
+                    break;
+                case 27:
+                    if(town.Walked || town.Tutorial!=Lesson.Harvest) throw new Exception("First walk hint");
+                    Shot("FirstWalk");
                     break;
             }
             return ProofAction.Hold;
@@ -604,7 +621,7 @@ namespace Hills
                 case 3:
                     town.DayTick=Town.NightTick;
                     Advance(15);
-                    if(town.Health!=100 || town.CareWarning!="" || playingDanger)
+                    if(town.Health!=100 || town.CareWarning!="")
                         throw new Exception("Staying up should be safe");
                     CheckDock();
                     Shot("Night");
@@ -2936,7 +2953,7 @@ namespace Hills
             int tier=(step-1)/5, pose=(step-1)%5;
             void Outfit(Town start)
             {
-                start.PackTier=start.SpearTier=start.RodTier=start.CoatTier=tier;
+                start.PackTier=start.RodTier=start.CoatTier=tier;
                 StartValley(null,start);
             }
             void CloseView()
@@ -2986,9 +3003,9 @@ namespace Hills
                 case 4:
                     Outfit(Town.InhabitedVillage(9,Difficulty.Normal,true));
                     WalkIntoCave();
-                    if(!town.Cave.Active) throw new Exception("Spear expedition");
+                    if(!town.Cave.Active) throw new Exception("Mine expedition");
                     Advance(.25f);
-                    Shot("Spear"+tier);
+                    Shot("MineKit"+tier);
                     break;
             }
             return ProofAction.Hold;

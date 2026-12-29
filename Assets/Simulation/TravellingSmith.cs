@@ -2,11 +2,11 @@ using System;
 
 namespace Hills
 {
-    public enum Kit { None, Axe, Rod, Spear, Pack, Coat }
+    public enum Kit { None, Axe, Rod, Pack, Coat }
 
     public partial class Town
     {
-        public int RodTier, SpearTier, PackTier, CoatTier;
+        public int RodTier, PackTier, CoatTier;
         public Kit SmithJob;
         public int SmithDay;
         public PackSlot SubmittedAxe;
@@ -22,7 +22,7 @@ namespace Hills
             Kit.Axe => SmithJob==Kit.Axe ? AxeFinish(SubmittedAxe) :
                 GuidingHero && Workers[Controlled].Gear==Gear.Axe ?
                 AxeFinish(Workers[Controlled].Slots[Workers[Controlled].Equipped]) : -1,
-            Kit.Rod => RodTier, Kit.Spear => SpearTier, Kit.Pack => PackTier, Kit.Coat => CoatTier, _ => -1
+            Kit.Rod => RodTier, Kit.Pack => PackTier, Kit.Coat => CoatTier, _ => -1
         };
 
         public bool CanCommission(Kit item)
@@ -67,7 +67,6 @@ namespace Hills
                     SubmittedAxe=default;
                     break;
                 case Kit.Rod: RodTier++; break;
-                case Kit.Spear: SpearTier++; break;
                 case Kit.Pack: PackTier++; break;
                 case Kit.Coat: CoatTier++; break;
                 default: return false;
@@ -79,9 +78,9 @@ namespace Hills
 
         internal bool ValidSmith()
         {
-            if((uint)RodTier>2 || (uint)SpearTier>2 || (uint)PackTier>2 || (uint)CoatTier>2 ||
+            if((uint)RodTier>2 || (uint)PackTier>2 || (uint)CoatTier>2 ||
                 !SubmittedAxe.Valid() || !SubmittedAxe.Empty && SmithJob!=Kit.Axe) return false;
-            if(Adventurer<0 && RodTier+SpearTier+PackTier+CoatTier!=0) return false;
+            if(Adventurer<0 && RodTier+PackTier+CoatTier!=0) return false;
             if(SmithJob==Kit.None) return SmithDay==0;
             return Adventurer>=0 && SmithDay>=1 && SmithDay<=Day && KitTier(SmithJob) is 0 or 1;
         }

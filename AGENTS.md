@@ -40,6 +40,12 @@ Follow [decision 27](game-design.md#decision-27) for personal controls. Keep the
 
 Design ordinary work so players can do it from the world with the main menu closed. Keep walking safe. Never infer consent to cut, spend, clear or fight from movement. Check the first harvest with hints off in phone portrait and with a mouse. The proposed buttons in the manuscript still need a playtest before adoption. Combat remains deferred.
 
+## Model fidelity
+
+Do not add low-poly models. Match the visible detail of playable Runa and the villagers, and follow the owner-selected concept art for the subject. Apply this to scenery, buildings, props, tools and characters, including imported and generated assets. Give silhouettes, joints, edges and material transitions enough geometry to read at the same scale as the cast. Use [the model review](art-direction.md#model-fidelity) before accepting any new model.
+
+If the level of detail or style is uncertain, stop at a trial, show the owner matching in-game views beside the reference and ask for a decision before adoption. Never resolve that uncertainty by silently simplifying the model.
+
 ## Character modelling
 
 For every character, follow the [cast review](art/village-cast/README.md#review-every-character). Inspect front, both profiles, three-quarter and rear views. Check headwear, hair around both ears, skin beneath facial hair, palm depth, finger curl, clothing and load fit. Compare standing height with playable Runa at the same scale. Inspect actual moving and working player views before accepting a model.

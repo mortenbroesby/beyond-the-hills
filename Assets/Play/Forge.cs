@@ -77,7 +77,7 @@ namespace Hills
         void RecipeDetails(float x,float y,float width)
         {
             var tool=recipe.Tool;
-            string use=tool==Gear.Axe ? "Fell firs faster" : tool==Gear.Pickaxe ? "Mine at a quarry or cave" : "Speed up building work";
+            string use=tool==Gear.Axe ? "Fell firs faster" : tool==Gear.Pickaxe ? "Mine at a quarry or gem mine" : "Speed up building work";
             Label(x,y,width,34,tool+"   ·   Hall forge",21,true,Gold);
             Label(x,y+32,width,28,use,16);
             Rule(x+5,y+65,width-10);
@@ -160,9 +160,9 @@ namespace Hills
                 Label(x,y,width,35,name+" ingot  ·  "+bars+" stored",20,true,Gold);
                 string source=kind switch {
                     Ingot.Brass=>"Smelt copper first. Find zinc at quarry\nlevel 2 or Trading post → Ores.",
-                    Ingot.Gold=>"Quarry level 3, deep in the troll cave\nor Trading post → Ores.",
-                    Ingot.Copper=>"Quarry, troll cave entrance\nor Trading post → Ores.",
-                    _=>"Mine at the quarry or collect ore\nfrom a fallen troll."
+                    Ingot.Gold=>"Quarry level 3, deep in the gem mine\nor Trading post → Ores.",
+                    Ingot.Copper=>"Quarry, gem mine entrance\nor Trading post → Ores.",
+                    _=>"Mine iron ore at the quarry."
                 };
                 Label(x,y+35,width,40,source,15);
                 string stock=alloy ? $"{town.CopperIngots} copper · {ore} zinc" : $"{ore} ore";

@@ -10,7 +10,6 @@ namespace Hills
         static string EquipmentName(Kit item,int tier) => item switch {
             Kit.Axe => tier<0 ? "Equip an axe" : tier==0 ? "Worn axe" : tier==1 ? "Iron axe" : "Forged axe",
             Kit.Rod => tier==0 ? "Simple rod" : tier==1 ? "Reinforced rod" : "River master rod",
-            Kit.Spear => tier==0 ? "Wooden spear" : tier==1 ? "Iron spear" : "Hunter spear",
             Kit.Pack => tier==0 ? "Small pack" : tier==1 ? "Leather pack" : "Expedition pack",
             _ => tier==0 ? "Travel clothes" : tier==1 ? "Wool cloak" : "Reinforced leather"
         };
@@ -25,13 +24,13 @@ namespace Hills
             Label(x,y+5,344,37,"Travelling smith",23,true,Gold);
             Label(x,y+43,344,28,$"My pack · {w.Count(Good.Log)} logs · {w.Count(Good.Stone)} stone",16);
             bool busy=town.SmithJob!=Kit.None;
-            for(int i=1;i<=5;i++)
+            for(int i=1;i<=(int)Kit.Coat;i++)
             {
                 var item=(Kit)i;
                 int level=town.KitTier(item);
                 string name=EquipmentName(item,level);
                 if(item==Kit.Axe && busy && town.SmithJob==item) name+=" · with smith";
-                if(Button(x+10,y+25+i*48,324,name,smithChoice==item,!busy || item==town.SmithJob,16))
+                if(Button(x+10,y+15+i*60,324,name,smithChoice==item,!busy || item==town.SmithJob,16))
                     smithChoice=item;
             }
             int tier=town.KitTier(smithChoice);
@@ -39,9 +38,8 @@ namespace Hills
             string benefit=smithChoice switch {
                 Kit.Axe => tier==0 ? "Fell a tree in one strike" : "Brass grip · Faster cutting",
                 Kit.Rod => "Easier hook timing",
-                Kit.Spear => tier==0 ? "Stronger counterattacks" : "Stronger thrusts and counters",
                 Kit.Pack => $"Carry {4+tier*2} oatcakes",
-                _ => $"Block {(tier+1)*3} damage per cave hit"
+                _ => "New travel outfit"
             };
             bool full=town.SmithJob==Kit.Axe && w.Packed==Town.PackSize;
             string detail=tier<0 ? "Equip your axe to improve it" : tier==2 ? "Fully upgraded" :
@@ -108,7 +106,7 @@ namespace Hills
             bool compass=w.Adventurer && town.HasCompass;
             Label(x+50,y,width-100,w.Adventurer ? 29 : 47,w.Name+"’s pack   "+w.Packed+" / "+Town.PackSize,21,true,Gold);
             if(w.Adventurer) Label(x+50,y+27,width-100,21,
-                EquipmentName(Kit.Spear,town.SpearTier)+(compass ? " · Sight 12 tiles" : " · Troll cave"),14,true,Cream);
+                "Gems "+town.Cave.FoundCount+" / "+GemMine.Levels+(compass ? " · Sight 12 tiles" : " · See journal"),14,true,Cream);
             if(Button(x+width-49,y+2,44,"×",size:24)) { Map(); return; }
             x+=10;
             y+=52;

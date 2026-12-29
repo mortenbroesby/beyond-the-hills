@@ -233,13 +233,13 @@ namespace Hills
             pin.y=Clamp(pin.y,map.y+22,map.yMax-22);
             if((point-pin).sqrMagnitude>16*16)
                 Box(new Rect(point.x-4,point.y-4,8,8),Gold,4);
-            Outline(new Rect(pin.x-15,pin.y-15,30,30),Warning,Gold,15,2);
+            Outline(new Rect(pin.x-15,pin.y-15,30,30),Binding,Gold,15,2);
             ActionIcon(pin.x-11,pin.y-11,22,MarkArt.Door);
-            bool ready=town.CanWalkToDungeon;
+            bool ready=town.CanGuideRunaToLandmark;
             bool arrived=ready && town.GuidingHero && town.AtSecret(Secret.Ruins);
-            string label=arrived ? "Enter dungeon" : ready ? "Walk to dungeon" :
+            string label=arrived ? "Enter gem mine" : ready ? "Walk to gem mine" :
                 town.Hero?.Adventurer==true ? "Runa is away" : "Runa is busy";
-            bool tapped=ready && ActionAt(new Rect(pin.x-22,pin.y-22,44,44),"Dungeon");
+            bool tapped=ready && ActionAt(new Rect(pin.x-22,pin.y-22,44,44),"Gem mine");
             if(!MailButton(map.x,map.yMax+5,map.width,label,arrived,ready) && !tapped) return false;
             if(arrived) BeginExpedition();
             else
@@ -249,7 +249,7 @@ namespace Hills
                 CloseTrail();
                 Deselect();
                 FocusResident();
-                Notice("Walking to the dungeon");
+                Notice("Walking to the gem mine");
             }
             return true;
         }
