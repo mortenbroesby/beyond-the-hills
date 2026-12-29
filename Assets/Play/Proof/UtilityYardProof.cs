@@ -195,7 +195,7 @@ namespace Hills
             {
                 bool grid=mode==0;
                 var valley=new Town {DayTick=1200};
-                var boiler=new YardMachine {Kind=Machine.Boiler,X=-8,Z=-8,Logs=2};
+                var boiler=new YardMachine {Kind=Machine.Boiler,X=-8,Z=-8,Logs=2,Twin=grid};
                 var drive=new YardMachine {Kind=grid ? Machine.Dynamo : Machine.Engine,X=-4,Z=-8};
                 valley.Machines.Add(boiler);
                 valley.Machines.Add(drive);
@@ -338,6 +338,7 @@ namespace Hills
                     Map();
                     FrameWorkshop(-7.5f,-4.5f,4.0f);
                     world.Refresh(0);
+                    world.CheckSteamExhaust(true);
                     Shot("SteamElectric");
                     break;
                 case 10:
@@ -385,6 +386,8 @@ namespace Hills
                     InspectPad(Machine.Boiler);
                     PressPower("Suspend");
                     if(town.SteamRunning(TrialPad(Machine.Engine))) throw new Exception("Still supplied");
+                    world.Refresh(0);
+                    world.CheckSteamExhaust(false);
                     PressPower("Resume");
                     PressPower("Twin · 2 planks + 1 gear");
                     if(!TrialPad(Machine.Boiler).Twin || !Save()) throw new Exception("Twin upgrade");
@@ -392,24 +395,29 @@ namespace Hills
                     if(!TrialPad(Machine.Boiler).Twin) throw new Exception("Twin restore");
                     View(-5.5f,-7.5f,narrow ? 5.2f : 2.95f,"TwinBoiler");
                     break;
-                case 17: case 18: case 19: case 20:
-                    var kind=new[]{Kind.Blacksmith,Kind.Windmill,Kind.Bakery,Kind.Carpenter}[step-17];
+                case 17:
+                    world.Refresh(0,true);
+                    world.CheckSteamExhaust(false);
+                    Shot("TwinReduced");
+                    break;
+                case 18: case 19: case 20: case 21:
+                    var kind=new[]{Kind.Blacksmith,Kind.Windmill,Kind.Bakery,Kind.Carpenter}[step-18];
                     var demo=Town.NewVillage(9,Difficulty.Easy,appointMayor:true);
                     demo.PausePlanning();
-                    demo.Reveal(0,0,20);
                     demo.Gears=1;
                     foreach(var study in new[]{Study.Practice,Study.Handcarts,Study.Sawing,Study.Milling,Study.Joinery,Study.Metalworking})
                         demo.Knowledge[(int)study]=true;
                     demo.Machines.Add(new YardMachine {Kind=Machine.Boiler,X=-8,Z=-8,Logs=2});
                     demo.Machines.Add(new YardMachine {Kind=Machine.Engine,X=-4,Z=-8});
                     StartValley(null,demo);
+                    town.AcknowledgeMail();
                     Fit(kind,1,-8);
                     if(town.EngineFor(SelectedSite)==null) throw new Exception("Workshop disconnected");
                     PressPower("Recover adapter");
                     if(SelectedSite.Adapter || town.Gears!=1) throw new Exception("Adapter refund");
                     PressPower("Fit adapter");
                     View(-1,-7.5f,narrow ? 5.7f : 3.65f,"Drive"+kind);
-                    if(step<20) break;
+                    if(step<21) break;
                     return ProofAction.Finish;
             }
             return ProofAction.Hold;

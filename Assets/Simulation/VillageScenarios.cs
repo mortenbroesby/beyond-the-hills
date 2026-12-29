@@ -100,8 +100,8 @@ namespace Hills
             if(!t.BuildSquare(-10,10)) throw new InvalidOperationException("Missing steam square");
             foreach(var topic in new[]{Study.Practice,Study.Handcarts,Study.Sawing,Study.Milling,Study.Joinery,Study.Metalworking})
                 t.Knowledge[(int)topic]=true;
-            var forge=t.FinishedSite(Kind.Blacksmith,-13,-13);
-            var mill=t.FinishedSite(Kind.Windmill,-9,-13);
+            var forge=t.FinishedSite(Kind.Blacksmith,-9,-13);
+            var mill=t.FinishedSite(Kind.Windmill,-13,-13);
             var bakery=t.FinishedSite(Kind.Bakery,-5,-13);
             var shop=t.FinishedSite(Kind.Carpenter,-9,-1);
             var saw=t.FinishedSite(Kind.Sawmill,-4,-9);

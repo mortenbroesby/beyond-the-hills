@@ -14,7 +14,7 @@ namespace Hills
             public Transform[] Logs,Gauges;
             public Transform[,] Rails;
             public Transform Piston,Rod;
-            public Transform[] Smoke;
+            public MeshRenderer Exhaust,Stack,SecondStack;
             public float Angle;
             public bool Matches(YardMachine m) =>
                 Kind==m.Kind && Twin==m.Twin && (Kind!=Machine.Battery || Gauges.Length==m.Cells);
@@ -310,6 +310,8 @@ namespace Hills
         void RunMachines(float dt,bool reduced)
         {
             if(machinery.Count==0 && !town.District) return;
+            if(vapour) vapour.SetFloat("_Clock",clock);
+            if(soot) soot.SetFloat("_Clock",clock);
             town.ReadPowerState();
             if(town.District) RunDistrict(dt);
             foreach(var (site,pulley) in steamAdapters)

@@ -2566,7 +2566,7 @@ namespace Hills
                 "district" => (0,10),
                 "electric-works" => (0,11),
                 "steam-film" => (0,145),
-                "steam" => (0,21),
+                "steam" => (0,22),
                 "utility-yards" => (0,16),
                 "wind-power" => (0,17),
                 "meadow-map" => (0,12),

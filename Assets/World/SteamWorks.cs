@@ -15,6 +15,8 @@ namespace Hills
             return mesh;
         }
 
+        Material vapour,soot;
+
         void FitSteam(MachineRig rig)
         {
             Transform Part(SteamPart part,Vector3 position)
@@ -23,6 +25,21 @@ namespace Hills
                 t.localPosition=position;
                 return t;
             }
+            if(!vapour)
+            {
+                var shader=Resources.Load<Shader>("Hearth");
+                vapour=Keep(new Material(shader));
+                vapour.EnableKeyword("PRESSURE_STEAM");
+                soot=Keep(new Material(shader));
+                soot.EnableKeyword("STACK_SMOKE");
+            }
+            MeshRenderer Plume(Material material)
+            {
+                var r=Draw("Exhaust",quad,material,rig.Pad);
+                r.enabled=false;
+                return r;
+            }
+            rig.Exhaust=Plume(vapour);
             if(rig.Kind==Machine.Boiler)
             {
                 rig.Level=Part(SteamPart.Grate,BuildingModel.GrateCentre(rig.Twin ? -1 : 0));
@@ -34,12 +51,8 @@ namespace Hills
                 rig.Logs=new Transform[rig.Twin ? 4 : 2];
                 for(int i=0;i<rig.Logs.Length;i++)
                     rig.Logs[i]=Part(SteamPart.Fuel,new(BuildingModel.RackX(rig.Twin),.241f+i*.164f,-.591f));
-                rig.Smoke=new Transform[rig.Twin ? 6 : 3];
-                for(int i=0;i<rig.Smoke.Length;i++)
-                {
-                    rig.Smoke[i]=Part(SteamPart.Smoke,Vector3.zero);
-                    rig.Smoke[i].gameObject.SetActive(false);
-                }
+                rig.Stack=Plume(soot);
+                if(rig.Twin) rig.SecondStack=Plume(soot);
                 return;
             }
             rig.Drive=Part(SteamPart.Wheel,BuildingModel.FlywheelCentre);
@@ -62,8 +75,18 @@ namespace Hills
             rig.Rod.localRotation=Quaternion.Euler(0,0,Atan2(crank.y,run)*Rad2Deg);
         }
 
-        static void RunSteam(MachineRig rig,YardMachine m,bool active,float dt,bool reduced)
+        void RunSteam(MachineRig rig,YardMachine m,bool active,float dt,bool reduced)
         {
+            void Plume(MeshRenderer r,Vector3 tip,float width,float height)
+            {
+                r.enabled=active && !reduced;
+                if(!r.enabled) return;
+                var t=r.transform;
+                t.rotation=View.transform.rotation;
+                t.localScale=new(width,height,1);
+                t.localPosition=tip-View.transform.right*(width*.31f);
+            }
+            Plume(rig.Exhaust,BuildingModel.Vent(m.Kind==Machine.Boiler,m.Twin),1.26f,m.Twin ? 1.65f : 1.24f);
             if(m.Kind!=Machine.Boiler)
             {
                 if(!active || dt<=0) return;
@@ -74,18 +97,19 @@ namespace Hills
             for(int i=0;i<rig.Logs.Length;i++) rig.Logs[i].gameObject.SetActive(i<m.Logs);
             rig.Level.gameObject.SetActive(active);
             if(rig.Twin) rig.SecondGrate.gameObject.SetActive(active);
-            if(active) rig.Angle=Repeat(rig.Angle+dt*.57f,1);
-            for(int i=0;i<rig.Smoke.Length;i++)
-            {
-                var puff=rig.Smoke[i];
-                puff.gameObject.SetActive(active && !reduced);
-                if(!active || reduced) continue;
-                int bank=rig.Twin ? (i<3 ? -1 : 1) : 0;
-                float age=Repeat(rig.Angle+i/3f+(bank==1 ? .16f : 0),1);
-                puff.localPosition=BuildingModel.SmokeOrigin(bank)+new Vector3(age*age*.29f,.035f+age*.81f,0);
-                puff.localScale=Vector3.one*(.48f+age*.99f)*(1-SmoothStep(0,1,InverseLerp(.72f,1,age)));
-            }
+            Plume(rig.Stack,BuildingModel.SmokeOrigin(rig.Twin ? -1 : 0),1.15f,1.52f);
+            if(rig.Twin) Plume(rig.SecondStack,BuildingModel.SmokeOrigin(1),1.15f,1.52f);
         }
+
+#if VALLEY_PROOF
+        internal void CheckSteamExhaust(bool visible)
+        {
+            int count=0;
+            foreach(var r in machinery)
+                if(r.Exhaust && r.Exhaust.enabled) count++;
+            if(visible ? count<2 : count!=0) throw new System.Exception("Active steam vents: "+count);
+        }
+#endif
 
         // Links live outside the selectable pads. Reuse renderers while a placement
         // preview moves between tiles. Both preview and live routes use the simulation.
@@ -159,7 +183,10 @@ namespace Hills
                 float depth=boiler ? BuildingModel.BoilerDepth : BuildingModel.EngineDepth;
                 if(Abs(d.x)>=Abs(d.z))
                     return (centre+new Vector3(Sign(d.x)*w,1.08f,drive ? -.43f : .43f),Vector3.right*Sign(d.x));
-                return (centre+new Vector3(drive ? w : -w,1.08f,Sign(d.z)*depth),Vector3.forward*Sign(d.z));
+                // Keep the front relief valve clear. A rear drive can use
+                // either corner so neighbouring workshops need not share one belt.
+                float corner=drive && d.z>0 && d.x>=0 ? w : -w;
+                return (centre+new Vector3(corner,1.08f,Sign(d.z)*depth),Vector3.forward*Sign(d.z));
             }
             void Connect(YardMachine source,YardMachine target,Site workshop,
                 (Vector3 wall,Vector3 axis) from,(Vector3 wall,Vector3 axis) to)

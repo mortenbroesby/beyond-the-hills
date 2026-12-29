@@ -3,7 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace Hills
 {
-    internal enum SteamPart { Fuel, Grate, Smoke, Wheel, Rod, Piston, Pulley, Flange, Bearing, Pipe, Elbow, Band, Shaft, Pier }
+    internal enum SteamPart { Fuel, Grate, Wheel, Rod, Piston, Pulley, Flange, Bearing, Pipe, Elbow, Band, Shaft, Pier }
 
     internal sealed partial class BuildingModel
     {
@@ -50,6 +50,10 @@ namespace Hills
                 triangles.Add(start+3); triangles.Add(j+3); triangles.Add(k+3);
             }
         }
+
+        internal static Vector3 Vent(bool boiler,bool twin) =>
+            new((twin ? TwinWidth : boiler ? BoilerWidth : EngineWidth)-.047f,1.67f,
+                -(boiler ? BoilerDepth : EngineDepth)-.28f);
 
         internal Mesh SteamHouse(Machine kind,bool twin=false)
         {
@@ -109,6 +113,14 @@ namespace Hills
             }
             if(boiler) BrickBoiler(twin);
             else EngineBed(kind==Machine.Dynamo);
+            // Brass relief pipe follows the corner post and clears the eave.
+            var tip=Vent(boiler,twin);
+            var knee=tip-Vector3.up*.53f;
+            Turn(knee+Vector3.forward*.42f,knee,.048f,Copper,Iron);
+            Turn(knee-Vector3.up*.04f,tip,.05f,Copper,Iron);
+            Turn(tip-Vector3.up*.26f,tip-Vector3.up*.17f,.093f,Iron,Gold);
+            Turn(tip-Vector3.up*.081f,tip,.078f,Burnished,Gold);
+            Turn(tip,tip+Vector3.up*.006f,.049f,Tar,Tar);
             return Join(kind+" house");
         }
 
@@ -287,10 +299,6 @@ namespace Hills
                         Block(i*.09f,0,0,.065f,.215f,.02f,new Color(1,.26f,.03f,.2f));
                         Block(i*.09f,-.016f,-.012f,.04f,.17f,.008f,new Color(1,.8f,.14f,.2f));
                     }
-                    break;
-                case SteamPart.Smoke:
-                    for(int i=-1;i<=1;i++)
-                        Nodule(new(i*.066f,i*.052f,0),new(.114f,.092f,.096f),Dye(0xd7d5c9));
                     break;
                 case SteamPart.Fuel:
                     for(int i=-1;i<=1;i+=2)

@@ -105,6 +105,13 @@ Birch gives a quick log. A lodge fir takes twice as long and gives two logs. A s
 ### Choose where logs go
 Handcarts opens the hauling post. Choose Mill runs for the existing sawmill route or Hall first to collect rack logs for shared use. Adjust the dedicated crew at the post. A cart can bring two logs if both are free.
 
+### Follow the steam
+On the title screen, choose Settings → Scenarios → Steam village. Watch the white puffs above each working valve. Follow copper pipes from the red boiler house to a green converter. Belts move the workshops. A generator sends power through the poles. Exit trial returns you to your own save.
+
+In your own village, open Build → Power. Order logs for a boiler. Put a mechanical converter within six tiles and fit a one-gear adapter to a workshop within six tiles of that converter. Try a sawmill, quarry, blacksmith, grain mill, bakery or carpenter. The worker can keep going if the fuel runs out.
+
+A boiler can drive two workshops at once. Choose Twin to double its capacity for two spare planks and a gear. Each log lasts for the same amount of work.
+
 ### Gather around a table
 Complete a sawmill, unlock Joinery and build a carpenter. Choose a cottage or tavern by number, then order a table and seats for one spare plank. Watch the worker carry the set to the terrace.
 

@@ -761,6 +761,7 @@ namespace Hills
                 {
                     if(site.Motor) key|=1<<5;
                     if(town.ForgeWheel(site)) key|=1<<4;
+                    if(site.Adapter) key|=1<<6;
                 }
                 if(site.Complete && site.DistrictKit) key|=1<<12;
                 if(site.PersonalHome) key|=1<<17;
