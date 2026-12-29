@@ -2924,7 +2924,31 @@ namespace Hills
             }
         }
 
-        internal void VerifyLakeBanks() => CheckBanks();
+        internal void VerifyLakeBanks()
+        {
+            CheckBanks();
+            var trees=new System.Collections.Generic.HashSet<Vector2Int>();
+            int shifted=0;
+            foreach(var (root,area,tree) in groves)
+            {
+                if(!tree) continue;
+                var cell=new Vector2Int(Town.Parent(area.GX),Town.Parent(area.GZ));
+                var delta=new Vector2(root.position.x,-root.position.z)-cell;
+                if(Mathf.Abs(delta.x)>.33f || Mathf.Abs(delta.y)>.33f)
+                    throw new Exception($"Trunk left its clearing cell at {cell}");
+                if(delta.sqrMagnitude>.01f) shifted++;
+                trees.Add(cell);
+            }
+            int rising=0,falling=0;
+            foreach(var cell in trees)
+            {
+                if(trees.Contains(cell+new Vector2Int(1,1))) rising++;
+                if(trees.Contains(cell+new Vector2Int(1,-1))) falling++;
+            }
+            Debug.Log($"VALLEY woodland {trees.Count} trunks, {shifted} shifted, diagonals {rising}/{falling}");
+            if(trees.Count<100 || shifted<trees.Count/2 || Mathf.Abs(rising-falling)>trees.Count*.15f)
+                throw new Exception("Lake woodland aligned in rows");
+        }
         internal Mesh CottageDetail(int index)
         {
             var house=houses[index];
