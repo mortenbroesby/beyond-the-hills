@@ -1,0 +1,3 @@
+- [ ] 1. Measure the low forward swing and check the existing player.
+- [ ] 2. Adjust only Runa’s baked running arms and check wrist lift on both sides.
+- [ ] 3. Verify repeatable export, packaged movement, loads and gear, and review motion.
