@@ -313,7 +313,7 @@ namespace Hills
             public FeedRig Feeder;
             public Transform Cut;
             public Worker Sawyer;
-            public bool Presented;
+            public bool Claimed;
             public float Roll=1;
             public int Stroke,Remaining;
             public int[] Displayed;
@@ -607,7 +607,7 @@ namespace Hills
                     if(rack.Site.Kind==Kind.Sawmill) CutTimber(rack,delta,reduced);
                     continue;
                 }
-                if(rack.Presented) PresentLog(rack,0);
+                rack.Claimed=false;
                 bool berries=rack.Site.Kind==Kind.Forager;
                 int count=berries ? town.WaitingBaskets(rack.Site) : rack.Site.Logs;
                 if(count!=rack.Count)
@@ -620,17 +620,8 @@ namespace Hills
                         if(!berries) rack.Pieces[n].localRotation=StoredDirection;
                         rack.Pieces[n].localPosition=berries ? new Vector3((n-1)*.38f,.569f,-.06f) : RackSlot(n);
                     }
-                    rack.Arrival=1;
-                    if(!berries && rack.Count>=0 && count==rack.Count+1)
-                        foreach(var actor in walkers)
-                            if(actor.Reach.Site==rack.Site && actor.Reach.Trip==Work.Out &&
-                                actor.Reach.Bend>0 && actor.Resident.Cargo==Good.None) rack.Arrival=0;
                     rack.Count=count;
                 }
-                if(rack.Arrival>=1) continue;
-                // Leave the log at the palms until they withdraw, then slide it home.
-                rack.Arrival=reduced ? 1 : Min(1,rack.Arrival+delta/.38f);
-                PresentLog(rack,SmoothStep(1,0,InverseLerp(.25f,1,rack.Arrival)));
             }
         }
 

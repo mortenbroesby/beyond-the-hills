@@ -1010,7 +1010,7 @@ namespace Hills
                         weight*=1-transfer.Bend;
                         toolReach=transfer.Bend;
                         float surface=Height(transfer.Site.X,transfer.Site.Z)+transfer.Seat.y;
-                        feed=new Vector3(0,surface-actor.Root.position.y,.32f);
+                        feed=new Vector3(0,surface-actor.Root.position.y,transfer.Depth);
                     }
                 }
                 bool bothHands=casting || w.Catch || w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ||
@@ -1026,7 +1026,7 @@ namespace Hills
                 {
                     CountResidentPose();
                     var hold=actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
-                        w.Catch ? ResidentRig.Hold.Trout : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
+                        w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
                         lift>0 && !casting && !feeding && !picking ? pitch : null,
                         actor.Rest>0 ? (clock*(.93f+.017f*(w.Face%9))+w.Face*2.71f,actor.Rest) : default);
