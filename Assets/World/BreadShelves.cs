@@ -47,12 +47,12 @@ namespace Hills
             if(counter)
             {
                 board.localScale=Vector3.one;
-                board.localPosition=new Vector3(-.089f,.319f,-.509f);
+                board.localPosition=new Vector3(-.06f,.319f,-.437f);
                 shelf.Oven=house.Find("Structure").GetComponent<MeshRenderer>();
                 shelf.Fire=DrawFire(house);
                 const float x=BuildingModel.OvenX;
-                shelf.Fire.transform.localPosition=new Vector3(x,.48f,-.061f);
-                shelf.Fire.transform.localScale=new Vector3(.284f,.172f,1);
+                shelf.Fire.transform.localPosition=new Vector3(x,.476f,-.115f);
+                shelf.Fire.transform.localScale=new Vector3(.224f,.146f,1);
                 if(!ovenEmbers) ovenEmbers=Keep(new BuildingModel().OvenEmbers());
                 shelf.Coals=Draw("Embers",ovenEmbers,solidSurface,house);
                 shelf.Coals.transform.localPosition=Vector3.right*x;
@@ -60,9 +60,9 @@ namespace Hills
                 for(int i=0;i<3;i++)
                 {
                     var dough=shelf.Batch[i]=Draw("Baking loaf",loaf,solidSurface,house);
-                    dough.transform.localPosition=new Vector3(x+(i==2 ? 0 : (i*2-1)*.134f),
-                        .45f-loaf.bounds.min.y*.47f,i==2 ? -.171f : -.338f);
-                    dough.transform.localScale=Vector3.one*.47f;
+                    dough.transform.localPosition=new Vector3(x+(i==2 ? 0 : (i*2-1)*.11f),
+                        .45f-loaf.bounds.min.y*.387f,i==2 ? -.21f : -.346f);
+                    dough.transform.localScale=Vector3.one*.387f;
                 }
             }
             shelves.Add(shelf);
@@ -170,9 +170,9 @@ namespace Hills
                     if(n>=count) continue;
                     var mesh=unit.sharedMesh=SolidLoad(good);
                     float scale=count>=2 && good==Good.Bread ? Mathf.Min(.85f,.88f/count/mesh.bounds.size.x) : 1;
-                    if(shelf.Counter) scale=.635f;
+                    if(shelf.Counter) scale=.54f;
                     unit.transform.localScale=Vector3.one*scale;
-                    unit.transform.localPosition=new Vector3((n-(count-1)*.5f)*(shelf.Counter ? .35f : .92f/count),
+                    unit.transform.localPosition=new Vector3((n-(count-1)*.5f)*(shelf.Counter ? .3f : .92f/count),
                         .352f-mesh.bounds.min.y*scale,0);
                 }
             }

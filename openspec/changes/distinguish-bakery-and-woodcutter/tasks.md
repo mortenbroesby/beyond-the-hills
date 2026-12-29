@@ -37,6 +37,12 @@ ProofMac workshop-fronts compares idle, baking and ready states at six matched a
 
 Workshop-fronts passed at desktop, phone portrait and landscape. Rack, steam and bread-shift passed in the packaged Mac player. The morning shift shows a hot recessed batch at 05:50, an empty hearth with two finished loaves at 06:10, then one loaf on the counter and one carried at 06:30. No WebGL or hardware phone test. The chamber and chimney checks preceded integration of the independent skiff change #515.
 
-- [ ] 11. Fit a smaller mouth, lining and masonry, inspect paired angles and verify normal baking and pickup.
+- [x] 11. Fit a smaller mouth, lining and masonry, inspect paired angles and verify normal baking and pickup.
 
-- [ ] 12. Compare a compact hatch-width counter with the original board, preserving three-loaf capacity.
+- [x] 12. Compare a compact hatch-width counter with the original board, preserving three-loaf capacity.
+
+## Fitted counter and oven
+
+Matched the previous vaulted build, fitted arch alone and fitted arch with compact counter. The clear mouth drops from about 0.59 to 0.452 across. The counter lip is 0.955 wide instead of 1.104 and the board stops short of the arch. Three local loaves fit beneath the cloth. The proof fixture clears a boulder beneath its staged worker. The actual village map is unchanged.
+
+ProofMac workshop-fronts at 1260×800, 390×844 and 844×390, rack, steam and bread-shift passed. Compared angled, profile, front and rear shots, including a real bake, two waiting loaves and one collected. Verified the temporary gallery's 57 matched images. No WebGL or hardware phone test.

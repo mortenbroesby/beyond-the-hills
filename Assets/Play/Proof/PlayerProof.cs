@@ -2372,6 +2372,9 @@ namespace Hills
                 var demo=Town.NewVillage(9,Difficulty.Easy,appointMayor:true);
                 demo.PausePlanning();
                 demo.Trees.Clear();
+                // Clear the outcrop under the staged baker between the two workshops.
+                const int radius=Town.Width/2;
+                demo.BrokenBoulders.Add((radius-6)*Town.Width+radius-7);
                 bool complete=step is 1 or 18 or 21;
                 float progress=complete ? 1 : (step-14)*.3f;
                 demo.RegisterSite(new Site {Kind=Kind.Bakery,X=-5,Z=-6,Complete=complete,Progress=progress});
