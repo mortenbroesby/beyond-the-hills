@@ -16,3 +16,7 @@ The woodcutter and bakery SHALL show actual local stock on their distinct exteri
 #### Scenario: Orientation
 - **WHEN** the player rotates the view or places either workshop
 - **THEN** the existing work and entry tiles, footprint and gameplay rules remain unchanged
+
+#### Scenario: Bread detail
+- **WHEN** a loaf is displayed on the counter or leaves it for delivery
+- **THEN** the same loaf has three pale scores lying along its crust

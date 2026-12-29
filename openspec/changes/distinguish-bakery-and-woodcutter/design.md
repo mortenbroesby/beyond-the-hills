@@ -7,3 +7,5 @@ Follow bakery study B. Place a masonry oven with brick arch and stack on the lef
 ## Verification
 
 Compare staged and completed models, stock changes, oven activity and entry clearance in the player. Preserve existing player checks. Owner review remains open.
+
+The shared loaf mesh showed dark upright spikes on the new counter. Correct the winding and crown contact of its three flour scores at the source, preserving the same loaf for carried and stored bread.
