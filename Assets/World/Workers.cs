@@ -796,7 +796,7 @@ namespace Hills
                     // The wider warehouse leaves space beside its walls for a trestle.
                     bool warehouse=workplace.Kind==Kind.Warehouse;
                     float across=width*.5f-.07f;
-                    float depth=station==0 ? -1.36f : warehouse ? -.26f : -.93f;
+                    float depth=station==0 ? -1.36f : warehouse ? -.72f : -.93f;
                     var stand=new Vector3(centreX+flank*across,0,depth);
                     stand=FacingRotation(workplace.Facing)*stand;
                     pos=new Vector2(workplace.X+stand.x,workplace.Z-stand.z);
@@ -1013,6 +1013,7 @@ namespace Hills
                     }
                 }
                 bool dismantling=w.Task==Work.Dismantle && w.X==w.PickupX && w.Z==w.PickupZ;
+                bool handFit=building && !w.HasHammer;
                 bool sawing=building && workplace.Stage==2 && w.HasHammer;
                 if(building || dismantling)
                 {
@@ -1025,7 +1026,7 @@ namespace Hills
                     actor.Setup=reduced || station>=0 && !actor.Positioned ? 1 : MoveTowards(actor.Setup,1,delta*2.7f);
                     float ticks=w.Face*5-w.Timer+(float)town.Fraction;
                     float phase=Repeat(ticks/18f,1);
-                    if(w.HasHammer)
+                    if(w.HasHammer || handFit)
                     {
                         if(!actor.Trestle)
                         {
@@ -1034,7 +1035,13 @@ namespace Hills
                             actor.Trestle.transform.localScale=Vector3.one*actor.Model.Stature;
                         }
                         lift=SmoothStep(0,1,actor.Setup);
-                        if(sawing) strike=reduced ? .5f : .5f-.5f*Cos(2*PI*phase);
+                        if(handFit)
+                        {
+                            // Trace the joint, hold pressure, then slide the hand back.
+                            float check=Repeat(ticks/38f,1);
+                            strike=reduced ? 1 : SmoothStep(0,1,check/.44f)-SmoothStep(0,1,(check-.64f)/.36f);
+                        }
+                        else if(sawing) strike=reduced ? .5f : .5f-.5f*Cos(2*PI*phase);
                         else strike=HammerStroke(ticks,reduced)*lift;
                     }
                     else
@@ -1057,7 +1064,7 @@ namespace Hills
                 }
                 else actor.Setup=0;
                 bool hammering=(building || dismantling) && w.HasHammer;
-                if(actor.Trestle) actor.Trestle.enabled=hammering && actor.Setup>=.85f;
+                if(actor.Trestle) actor.Trestle.enabled=(hammering || handFit) && actor.Setup>=.85f;
                 if(fitting && !reduced) strike=Pow(.5f+.5f*Cos(w.Timer*2*PI/14),3);
                 if(town.BuildingStop && i==town.Player)
                 {
@@ -1131,7 +1138,7 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
+                    var hold=handFit ? ResidentRig.Hold.HandFit : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
                         actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
@@ -1143,7 +1150,7 @@ namespace Hills
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
-                if(hammering) actor.Trestle.transform.localRotation=facing;
+                if(hammering || handFit) actor.Trestle.transform.localRotation=facing;
                 actor.Hammer.enabled=!smith && (fieldTool || chopping || (w.BorrowedHammer && !handling && job==null) || ((building || dismantling) && w.HasHammer));
                 if(actor.Hammer.enabled)
                 {
