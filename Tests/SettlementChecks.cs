@@ -178,6 +178,52 @@ static class SettlementChecks
         Check(restored.Available(Good.Bread)==4 && !next.SupperServed, "Replayed notices after restore");
     }
 
+    internal static void BusyRoster()
+    {
+        var builder=new Worker { Task=Work.Out, SiteIndex=2 };
+        var helper=new Worker { Task=Work.Sleeping };
+        var porter=new Worker { Task=Work.Idle, HaulSlot=1 };
+        var workers=new List<Worker> { builder,helper,porter };
+        var roster=new WorkerScheduler(workers,3,-1,1);
+        var crew=new Site { Kind=Kind.Cottage, Planks=1, Stones=5, CrewLimit=2 };
+        ulong checks=roster.RoutineSearchMask();
+        Check((checks & (1UL<<1))==0 && (checks & (1UL<<3))==0,"Busy crew still searched for empty sites");
+        Check((checks & (1UL<<2))!=0 && roster.Staff(crew,2).Assigned==1,"Keep partial crew visible");
+        builder.SiteIndex=66;
+        Check((roster.RoutineSearchMask() & (1UL<<(builder.SiteIndex&63)))!=0,"Keep high site numbers visible");
+        var relief=new WorkerScheduler(workers,3,-1,0);
+        Check(relief.RoutineSearchMask()==ulong.MaxValue,"Shared hauler must be available to relief work");
+        helper.Task=Work.Idle;
+        Check(roster.RoutineSearchMask()==ulong.MaxValue && roster.Staff(crew,1).Candidate==helper,
+            "Recheck the returning worker on the next pass");
+
+        foreach(bool batched in new[]{false,true})
+        {
+            var town=new Town();
+            town.RegisterSite(new Site { Kind=Kind.Quarry, X=-5, Complete=true });
+            town.RegisterSite(new Site { Kind=Kind.Bakery, X=5, Complete=true });
+            foreach(var w in town.Workers)
+            {
+                w.GoHome();
+                w.X=town.HomeX+1;
+                w.Z=town.HomeZ;
+            }
+            var returning=town.Workers[0];
+            returning.X=town.HomeX+.15f;
+            returning.Z=town.HomeZ;
+            if(batched) town.Tick(.1f);
+            else
+            {
+                town.Tick(.05f);
+                Check(town.Sites[1].Status=="Waiting for carrier" && town.Sites[2].Status=="Needs Flour",
+                    "Keep labour and supply observations while everyone is busy");
+                town.Tick(.05f);
+            }
+            Check(returning.SiteIndex==1 && returning.Task==Work.Out,
+                "Dispatch the worker on the step they return, including batched ticks");
+        }
+    }
+
     static void CheckClockAndStaffing()
     {
         var half = new SimulationClock(0, .025f);
@@ -234,6 +280,7 @@ static class SettlementChecks
         CheckConstructionChanges();
         CheckTickOutcomes();
         CheckClockAndStaffing();
+        BusyRoster();
         foreach (var map in Enum.GetValues<Valley>())
         {
             var a = Town.NewValley(3, map, Difficulty.Easy);
