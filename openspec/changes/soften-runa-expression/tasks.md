@@ -8,6 +8,10 @@ Compared the source face and smiling reference in art/runa-study. After npm run 
 
 ## Owner revision after the fixed smile
 
-- [ ] 4. Retain the selected expression sheet and remodel the resting face.
-- [ ] 5. Blend the middle expression during positive events, respecting pause and reduced motion.
-- [ ] 6. Compare the two faces, check the export and review packaged movement and fishing.
+- [x] 4. Retain the selected expression sheet and remodel the resting face.
+- [x] 5. Blend the middle expression during positive events, respecting pause and reduced motion.
+- [x] 6. Compare the two faces, check the export and review packaged movement and fishing.
+
+Reviewed the selected [study](../../../art/runa-study/Runa-expressions.png) and the actual exported mesh from front, profiles, oblique and rear views. A stronger brow lift read as worried. Kept an intermediate lift and a closed smile with 232 vertex offsets. From Tools/Runa, node check-study.mjs and node check-cast.mjs passed. Repeating npm run build reproduced the tracked output.
+
+ValleyBuild.ProofMac passed runa-stride and carry-fish at 1280 × 720 and 390 × 844, plus reeling, fishing-hands and first-gathering at 1280 × 720. Checked face-only changes, cheek and lip lift, exact return to rest, successful personal fishing, carrying and delivery, attending and leaving a gathering, pause and reduced motion. The expression is subtle at play distance. No HUD portrait change. No Web or physical phone run. The owner selected the two concepts and can still judge the final likeness in play.

@@ -12,4 +12,6 @@ ValleyBuild.ProofMac with main through #489 passed cottages, crew, recovery, tra
 
 Checked with python3 Tools/check-openspec.py origin/main and openspec validate --all --strict.
 
-- [ ] 6. Recheck the solo lift after separating multi-builder work.
+- [x] 6. Recheck the solo lift after separating multi-builder work.
+
+After removing the paired lift, ValleyBuild.ProofMac saw-feed at 1280 × 720 retained the solo grip and frame checks. The crew journey also returned to the solo action when the last helper was released. See [independent crew checks](../share-frame-lifts/tasks.md).
