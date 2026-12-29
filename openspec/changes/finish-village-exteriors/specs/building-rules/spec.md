@@ -14,3 +14,14 @@ The game SHALL present all permanent village buildings as solid Nordic structure
 #### Scenario: Exercise the finished village
 - **WHEN** running the architecture proof on the current Meadow terrain
 - **THEN** the six projects finish through normal construction and the restored site, home, machinery and access checks run
+
+### Requirement: Open-air sawmill structure
+The sawmill SHALL expose the working floor and moving saw from the map, with no long canopy or enclosing wall.
+
+#### Scenario: Watch and select a mill
+- **WHEN** following a log through an operating sawmill and turning the view
+- **THEN** the feed and saw are visible from either side, the drive remains supported, and tapping the structure opens its inspector
+
+#### Scenario: Check building taps
+- **WHEN** Runa taps the cabin or ruins on foot before the workshop survey
+- **THEN** the tapped structure identifies the correct rumour without starting a walk

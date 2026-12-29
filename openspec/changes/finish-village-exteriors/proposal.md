@@ -9,3 +9,7 @@ Refine all 21 permanent village building exteriors. Use shaped structural timber
 ## Impact
 
 Presentation only. Decisions 11, 12, 20 and 27. No changes to the economy, interiors, controls, terrain rules, plot sizes or machine pivots.
+
+## Open-air sawmill follow-up
+
+The owner suggested exposing the working sawmill. Remove the long canopy and back wall so the log, blade and feed line read from either bank. Keep the existing outdoor operation under decisions 11, 12, 17 and 27. Verify exterior picking as well as appearance.

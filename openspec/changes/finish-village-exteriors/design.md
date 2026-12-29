@@ -9,3 +9,9 @@ Inspect the full catalogue in a local Mac player before and after, with temporar
 ## Construction check
 
 The untouched 97d55acd architecture scenario stopped at the six-project completion check before producing views. Diagnose the setup and repair only the proof fixture if necessary. Keep production timing and the original completion, machine, inventory, access and save assertions.
+
+## Open floor and tap checks
+
+Remove the sawmill shed and build the back of the machine as an open braced drive frame with supported bearings. Retain the two loading platforms, carriage, treadle, wheel, motor and blade pivots. Check each bearing including tap targets on actual visible parts. Leave the separate inhabited miller's cottage intact.
+
+The building-taps scenario stopped before reaching workshops. In personal play InspectBuilding routes a discovery to ReadRumour. Assert a direct hit on the correct mesh and the matching rumour without movement, then continue through the site inspections. Update any stale fixture positions to target visible geometry. Keep gameplay input unchanged.
