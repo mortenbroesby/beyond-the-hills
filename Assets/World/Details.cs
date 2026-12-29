@@ -309,6 +309,7 @@ namespace Hills
             public Transform House;
             public Site Site;
             public readonly List<Transform> Pieces=new List<Transform>();
+            public List<Transform> Stones;
             public int Count=-1,Inputs;
             public FeedRig Feeder;
             public Transform Cut;
@@ -665,10 +666,8 @@ namespace Hills
         {
             if(!site.Complete)
             {
-                if(site.Stage<=2 && site.Planks>0) StageDelivery(house,site);
-                if(site.Stage==0)
-                    for(int i=0;i<site.Stones;i++) Draw("Delivered stone",quarryStone,solidSurface,house)
-                        .transform.localPosition=new Vector3(.88f,.1f+.22f*i,-.48f);
+                if(site.Stage<=2)
+                    racks.Add(new Rack {House=house,Site=site,FloorOffset=house.Find("Structure")?.localPosition.y ?? 0});
                 return;
             }
             if(site.Furnished)

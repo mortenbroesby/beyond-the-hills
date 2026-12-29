@@ -1,0 +1,33 @@
+PROFILE begin OSXPlayer 1280 720 Intel(R) Iris(TM) Plus Graphics 640
+PROFILE metric setup 1 3960435 3960435 3960435
+PROFILE memory -1 50589696 231423142 361013248
+PROFILE scene BuildingRush 32 30 12
+PROFILE phase original 15152 299 32 30
+PROFILE decisions original passes=299 pickups=2 claims=2 over33ms=239
+PROFILE metric original.dispatch 299 236 595 4517
+PROFILE metric original.frame 300 40650 105806 180215
+PROFILE metric original.tick 299 959 3461 14406
+PROFILE metric original.refresh 300 12670 59492 129801
+PROFILE metric original.residents 300 10255 27886 104533
+PROFILE metric original.buildings 300 104 26167 91397
+PROFILE metric original.gardens 300 418 789 4495
+PROFILE metric original.other 300 957 20019 74787
+PROFILE metric original.gc 300 2954 3778 725758
+PROFILE stock original replacements=21 scans=21
+PROFILE stock reproduced
+PROFILE metric setup 1 1409846 1409846 1409846
+PROFILE memory -1 50876416 232881732 444899328
+PROFILE phase incremental 13072 299 32 30
+PROFILE decisions incremental passes=299 pickups=2 claims=2 over33ms=236
+PROFILE metric incremental.dispatch 299 217 484 2454
+PROFILE metric incremental.frame 300 35214 77161 150036
+PROFILE metric incremental.tick 299 896 2069 4361
+PROFILE metric incremental.refresh 300 11623 33683 118199
+PROFILE metric incremental.residents 300 9778 16736 109565
+PROFILE metric incremental.buildings 300 100 333 27696
+PROFILE metric incremental.gardens 300 397 652 3123
+PROFILE metric incremental.other 300 830 19473 82991
+PROFILE metric incremental.gc 300 2954 3706 722602
+PROFILE stock incremental replacements=11 scans=2
+PROFILE stock checks passed
+PROFILE done

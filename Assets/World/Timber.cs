@@ -266,15 +266,14 @@ namespace Hills
 
         static Vector3 StackPoint(int i) => new(-.86f,.055f+.106f*i,-.48f);
 
-        void StageDelivery(Transform house,Site site)
+        static void TrimStack(List<Transform> pieces,int count)
         {
-            var rack=new Rack {House=house,Site=site,FloorOffset=house.Find("Structure")?.localPosition.y ?? 0};
-            racks.Add(rack);
-            for(int i=0;i<BoardsLeft(site);i++)
+            while(pieces.Count>count)
             {
-                var piece=Draw("Delivered plank",plank,solidSurface,house).transform;
-                piece.localPosition=StackPoint(i);
-                rack.Pieces.Add(piece);
+                var used=pieces[pieces.Count-1];
+                used.gameObject.SetActive(false);
+                Destroy(used.gameObject);
+                pieces.RemoveAt(pieces.Count-1);
             }
         }
 
@@ -318,12 +317,23 @@ namespace Hills
         {
             var site=rack.Site;
             int left=BoardsLeft(site);
-            while(rack.Pieces.Count>left)
+            if(site.Stage==0 && (site.Stones>0 || rack.Stones!=null))
             {
-                var used=rack.Pieces[rack.Pieces.Count-1];
-                used.gameObject.SetActive(false);
-                Destroy(used.gameObject);
-                rack.Pieces.RemoveAt(rack.Pieces.Count-1);
+                var stones=rack.Stones ??= new List<Transform>();
+                TrimStack(stones,site.Stones);
+                while(stones.Count<site.Stones)
+                {
+                    var stone=Draw("Delivered stone",quarryStone,solidSurface,rack.House).transform;
+                    stone.localPosition=new Vector3(.88f,.1f+.22f*stones.Count,-.48f);
+                    stones.Add(stone);
+                }
+            }
+            TrimStack(rack.Pieces,left);
+            while(rack.Pieces.Count<left)
+            {
+                var board=Draw("Delivered plank",plank,solidSurface,rack.House).transform;
+                board.localPosition=StackPoint(rack.Pieces.Count);
+                rack.Pieces.Add(board);
             }
             rack.Joiner=null;
             if(left==0 || site.Stage!=2) return;

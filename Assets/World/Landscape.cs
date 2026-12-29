@@ -24,7 +24,7 @@ namespace Hills
         int seenRevision=-1;
         readonly List<(Transform root,GridFootprint area,bool tree)> groves = new List<(Transform,GridFootprint,bool)>();
         readonly List<Transform> houses = new List<Transform>();
-        readonly List<(int building,CropSquare[] field,(int colour,bool shared) household)> stages = new();
+        readonly List<(int stage,(Site site,int key,CropSquare[] field,(int colour,bool shared) household) appearance)> stages = new();
         readonly List<FieldView> fields=new();
 
         // Shared by the ground, tree mix and flowers. Slow changes in aspect
@@ -749,7 +749,7 @@ namespace Hills
                 int stage=site.Stage;
                 int x=site.X,z=site.Z;
                 // Keep the full building kind above the delivery and field flags.
-                int key=stage | (site.Brush.Count<<25) | (site.Facing<<16) | ((int)site.Kind<<20);
+                int key=(site.Brush.Count<<25) | (site.Facing<<16) | ((int)site.Kind<<20);
                 if(site.Motor && site.Complete && site.Kind==Kind.Sawmill)
                 {
                     key|=1<<5;
@@ -768,12 +768,15 @@ namespace Hills
                 if(site.Furnished) key|=1<<18;
                 bool crates=i==0 && !town.SoloJourney && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
-                if (!site.Complete) key|=(site.Planks<<6) | (site.Stones<<9);
+#if VALLEY_PROFILE && !UNITY_EDITOR
+                if(OriginalDelivery && !site.Complete) key|=(site.Planks<<6) | (site.Stones<<9);
+#endif
                 var style=HouseholdStyle(site);
-                var appearance=(key,site.Field,style);
+                var appearance=(site,key,site.Field,style);
                 if (i<houses.Count)
                 {
-                    if (stages[i]==appearance && houses[i].position==Ground(x,z))
+                    bool sameSite=stages[i].appearance==appearance && houses[i].position==Ground(x,z);
+                    if (sameSite && stages[i].stage==stage)
                     {
                         if(forge) RunForge(houses[i],site,reduced);
                         if(!site.Complete) Assemble(i,site);
@@ -781,12 +784,18 @@ namespace Hills
                         continue;
                     }
                     forges.Remove(houses[i]);
+#if VALLEY_PROFILE && !UNITY_EDITOR
+                    Replacements++;
+                    if(OriginalDelivery) changes=true;
+#endif
+                    // Unfinished stages share the same reserved yard. Completion
+                    // can open paths, activate a quarry or change hall clearance.
+                    if(!sameSite || site.Complete || stages[i].stage==4) changes=true;
                     houses[i].gameObject.SetActive(false);
                     Destroy(houses[i].gameObject);
                 }
                 else { houses.Add(null); assembly.Add(default); fields.Add(null); stages.Add(default); cranks.Add(0); }
-                changes=true;
-                stages[i]=appearance;
+                stages[i]=(stage,appearance);
                 if(site.Clearing)
                 {
                     houses[i]=Reservation(site);
@@ -834,6 +843,9 @@ namespace Hills
             if(schoolLamp) schoolLamp.SetActive(town.ScholarPresent);
             if (changes || roadChanged)
             {
+#if VALLEY_PROFILE && !UNITY_EDITOR
+                GroveScans++;
+#endif
                 RefreshGroves();
                 roadChanged=false;
             }
