@@ -20,11 +20,11 @@ The owner found the entrance short on flair and several games too slight. Show t
 
 Edda invites solo Runa to the inn. At evening opening, offer an optional gathering alongside the ordinary table. Runa calls two guests and lights the inn with them by following Edda’s cues. Keep the world visible. Use the existing table song and actual courtyard. Allow mistakes, hints and leaving. A finished evening leaves the lanterns lit until closing, including after reload. Leaving mid-game preserves the table visit and lets the player begin the activity again. The guests are visiting performers, outside village production and housing.
 
-The painted prologue and score are a concept movie for review. Keep them out of the shipped game until accepted. In the live camera sequence Runa sits on a bench with bent knees, rises and steps out to meet Signe.
+The painted prologue and score are a concept movie for review. Keep them out of the shipped game until accepted. Runa sits on a bench with bent knees as she approaches the bank.
 
 The owner approved the four paintings and score on 29 December. Use the same PlayableGraph and Skip action throughout. Frame each illustration around its subject according to the screen shape. Retain the approved cue while evaluating gentler public-domain alternatives.
 
-## Landing alongside
+## Landing alongside (superseded by the shore dissolve)
 
 For decisions 11 and 27 the arrival is presentation only. The owner wants Runa to leave beside the centre bench. Sample the west bank along the skiff, finish the glide parallel to it, and turn Runa toward Signe before she steps over the side. Let the hull react as her weight shifts. Preserve the running time, letter and skip behaviour.
 
