@@ -73,7 +73,10 @@ static class FeederChecks
         t.SetHaulers(2);
         t.Tick(.1f);
         Check(t.Workers.Count(w=>w.Task==Work.FetchLog)==1 && t.ValidMachines(),"reserve one pickup per mill");
+        Check(t.CanCartToMill(rack,1),"second log fits alongside the booking");
         Until(t,()=>mill.Logs==4);
+        Until(t,()=>t.Workers.Any(w=>w.Task==Work.FetchLog));
+        Check(rack.Logs>1 && !t.CanCartToMill(rack,1),"approach on foot for the last mill slot");
         Until(t,()=>t.Carried(Good.Log)>0);
         Check(t.Carried(Good.Log)==1,"one space left for last cart");
         t=BreadRouteChecks.Copy(t);

@@ -91,8 +91,9 @@ namespace Hills
                 if(step==70)
                     for(int i=0;i<600 && home.Progress<.62f;i++) Advance(.05f);
                 if(step==69) Advance(.45f);
+                if(step==68) world.CheckRelease(3);
                 if(step==70 && home.Stage!=2) throw new Exception("Missing frame");
-                world.VerifyBoardStack(3,1,step==68);
+                world.VerifyBoardStack(3,1);
                 FrameWorkshop(home.GateX,home.GateZ,2.2f);
                 Shot(step==68 ? "Delivery" : step==69 ? "Stack" : "Frame");
             }
