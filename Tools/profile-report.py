@@ -8,6 +8,38 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def frame_windows(text, platform):
+    rows = [line.split()[1:] for line in text.splitlines() if line.startswith("PROFILE ")]
+    require("Exception:" not in text and rows and rows[0][:4] == ["begin", platform, "1280", "720"]
+            and rows[-1] == ["done"], "wrong player, viewport or incomplete run")
+    require(["scene", "BuildingRush", "32", "30", "12"] in rows, "unexpected settlement")
+    names = ["normal", "noMSAA", "empty", "repeat"]
+    require([row[1] for row in rows if row[0] == "phase"] == names, "unexpected windows")
+
+    def read(kind, name):
+        matches = [row[2:] for row in rows if row[:2] == [kind, name]]
+        require(len(matches) == 1, f"expected one {kind} {name}")
+        return matches[0]
+
+    mask, msaa, samples = read("camera", "normal")
+    require(mask != "mask=0" and msaa == "allowMSAA=True", "camera already restricted")
+    for name in names:
+        expected = ["mask=0" if name == "empty" else mask,
+                    "allowMSAA=False" if name == "noMSAA" else msaa, samples]
+        require(read("camera", name) == expected, "unexpected camera settings in "+name)
+        require(read("phase", name)[1:] == ["299", "32", "30"], "progress changed")
+        decisions = read("decisions", name)
+        require(decisions[:3] == ["passes=299", "pickups=2", "claims=2"], "dispatch changed")
+        slow = int(decisions[3].removeprefix("over33ms="))
+        counts = list(map(int, read("paired", name)))
+        require(len(counts) == 3 and min(counts) >= 0 and sum(counts) == slow <= 300,
+                "invalid slow frame attribution")
+        for group in ("frame", "tick", "refresh", "gc"):
+            count, median, p95, worst = map(int, read("metric", name+"."+group))
+            require(count == (299 if group == "tick" else 300) and 0 <= median <= p95 <= worst,
+                    f"invalid {name}.{group}")
+
+
 def parse(text, platform):
     require("Exception:" not in text, "player exception")
     rows = [line.split()[1:] for line in text.splitlines() if line.startswith("PROFILE ")]
@@ -83,8 +115,13 @@ def report(platform, result):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "--frames":
+        for platform, path in zip(("OSXPlayer", "WebGLPlayer"), sys.argv[2:]):
+            frame_windows(Path(path).read_text(), platform)
+            print(platform, "matched four 300-frame windows")
+        sys.exit(0)
     if len(sys.argv) != 3:
-        sys.exit("Usage: python3 Tools/profile-report.py mac.log web.log")
+        sys.exit("Usage: python3 Tools/profile-report.py [--frames] mac.log web.log")
     try:
         results = {platform: parse(Path(path).read_text(), platform)
                    for platform, path in zip(("OSXPlayer", "WebGLPlayer"), sys.argv[1:])}

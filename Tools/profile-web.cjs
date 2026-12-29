@@ -25,7 +25,7 @@ async function run() {
     let timer
     try {
       await Promise.race([
-        Promise.all([page.goto('http://127.0.0.1:8800/' + (process.argv.includes('--decisions') ? '?decisionProfile' : '')), done]),
+        Promise.all([page.goto('http://127.0.0.1:8800/' + (process.argv.includes('--frames') ? '?frameProfile' : process.argv.includes('--decisions') ? '?decisionProfile' : '')), done]),
         new Promise((_, reject) => {
           timer = setTimeout(() => reject(new Error('Incomplete profile')), 900000)
         })
