@@ -55,15 +55,28 @@ namespace Hills
                     var pending=ValleySave.Load();
                     if(pending==null || !pending.ChoosingMayor) throw new Exception("Planner choice lost");
                     StartValley(pending);
-                    GuestAction("Appoint mayor");
+                    GuestAction("Explore as Runa");
                     var appointed=ValleySave.Load();
                     if(appointed==null || appointed.ChoosingMayor || !appointed.Town.Planning)
                         throw new Exception("Appointment was not saved");
                     StartValley(appointed);
+                    if(!Personal || !town.GuidingHero || town.UnreadLetters!=0 || town.Steward!=0)
+                        throw new Exception("Restore exploration from the village");
+                    Shot("VillageExplorer");
+                    break;
+                case 7:
+                    GuestAction("Journal");
+                    if(hitLayer.Q<ScreenAction>("Browse fish")==null || hitLayer.Q<ScreenAction>("Archive")!=null)
+                        throw new Exception("No exploration lead");
+                    Shot("TodayExplorer");
+                    break;
+                case 8:
+                    GuestAction("Village view");
+                    if(Personal || !town.Planning || town.UnreadLetters!=0) throw new Exception("View switch changed plans");
                     GuestAction("Journal");
                     Shot("TodayVillage");
                     break;
-                case 7:
+                case 9:
                     GuestAction("Show on map");
                     if(panel!=Panel.Map || !town.Planning) throw new Exception("Site inspection changed authority");
                     town.Day=4;
@@ -71,13 +84,13 @@ namespace Hills
                     if(town.Request!=Favour.Roof) throw new Exception("Missing day four request");
                     Shot("TodayRequest");
                     break;
-                case 8:
+                case 10:
                     GuestAction("See request");
                     if(panel!=Panel.Requests || town.Reply!=Answer.Waiting) throw new Exception("Unasked reply");
                     Back();
                     if(panel!=Panel.Lantern || innPage!=InnPage.Journal) throw new Exception("Request lost its journal origin");
                     break;
-                case 9:
+                case 11:
                     GuestAction("See request");
                     GuestAction("Decline");
                     Back();
@@ -85,7 +98,7 @@ namespace Hills
                     if(town.Reply!=Answer.Declined || hitLayer.Q<ScreenAction>("See request")!=null)
                         throw new Exception("Declined request returned");
                     break;
-                case 10:
+                case 12:
                     town.Day=10;
                     RefreshScreen();
                     if(hitLayer.Q<ScreenAction>("See request")==null) throw new Exception("Last day hidden");

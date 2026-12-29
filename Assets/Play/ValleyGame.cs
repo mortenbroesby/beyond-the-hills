@@ -376,13 +376,14 @@ namespace Hills
         bool MeadowControls => Personal && town.OpenMeadow && town.GuidingHero;
         bool Personal => playing && !overview && town.Controlled>=0;
 
-        void PlayAs()
+        void PlayAs(bool initial=false)
         {
             bool changed=town.Controlled!=follow;
             if(!town.TakeControl(follow,keepFishing:true)) { Notice("Only Runa can be guided."); return; }
             Map();
             Deselect();
-            FocusResident();
+            FocusResident(initial);
+            if(initial) world.Size=zoom;
             if(changed && !town.Workers[town.Controlled].Adventurer && !town.HasHut(town.Workers[town.Controlled]))
                 town.CarryOn();
         }

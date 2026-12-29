@@ -16,6 +16,26 @@ static class InnEveningChecks
 
     internal static void Run()
     {
+        foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
+        foreach(bool hills in new[]{false,true})
+        {
+            var village=Town.RiverMeadow(9,mode,true,hills);
+            Check(village.UnreadLetters==0,"A village has no inherited mail");
+            village=Restore(village);
+            foreach(Letter letter in Enum.GetValues(typeof(Letter)))
+                Check(!village.HasLetter(letter) && !village.ReadLetter(letter),"No hidden opening letters");
+            var visit=Restore(village);
+            Check(visit.TakeControl(visit.Adventurer) && visit.MoveTo(visit.InnX,visit.InnZ+1)=="","Explore from the village");
+            visit.Tick(25);
+            Check(visit.AtInn && !visit.HasLetter(Letter.Edda) && visit.ReadLetter(Letter.Edda) &&
+                visit.InvitedDay==0 && Restore(visit).HasLetter(Letter.Edda),"Early invitation only on request");
+            village.DayTick=Town.SupperTick;
+            Check(village.Unread(Letter.Edda) && village.Unread(Letter.Village),"Evening invitations");
+            village.Day++;
+            village.DayTick=0;
+            Check(village.NewLetter(Letter.Signe) && !village.HasLetter(Letter.Marta),"Supper without a cart");
+            Check(Town.RiverMeadow(9,mode,false,hills).UnreadLetters==2,"Traveller keeps both invitations");
+        }
         var t=Town.NewJourney(13);
         Check(t.NewLetter(Letter.Edda) && t.NewLetter(Letter.Signe) && !t.NewLetter(Letter.Marta),"Initial delivery");
         t.AcknowledgeMail();

@@ -100,6 +100,23 @@ namespace Hills
             }
             JournalPaper(paper);
             float foot=frame.yMax-56;
+            if(innPage==InnPage.Journal && available==0 && town.VillageStart)
+            {
+                if(TodayOpportunity(paper)) return;
+                if(paper.height>=220)
+                {
+                    string planner=town.Planning ? town.Workers[town.Steward].Name+" plans construction." : "You plan construction.";
+                    Label(paper.x+8,paper.y+146,paper.width-16,65,planner+"\n"+(Personal ? "Tap the house to see the village." : "Tap the portrait to guide Runa."),16,false,Pen);
+                }
+                if(MailButton(paper.x,foot,paper.width*.58f-4,Personal ? "Village view" : "Explore as Runa"))
+                {
+                    CloseTrail();
+                    ExecuteMap(MapCommand.Role,0);
+                    return;
+                }
+                if(MailButton(paper.x+paper.width*.58f,foot,paper.width*.42f,"Back")) LeaveInnPage();
+                return;
+            }
             if(innPage==InnPage.Journal)
             {
                 float third=paper.width/3;
