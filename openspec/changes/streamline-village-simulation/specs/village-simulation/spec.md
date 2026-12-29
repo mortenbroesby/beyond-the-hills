@@ -74,3 +74,16 @@ The simulation SHALL choose a food carrier before assigning the existing physica
 - **WHEN** no carrier is eligible and public storage has room
 - **THEN** the source waits without claiming a receiver or stock
 - **AND** the next decision sees current staff, reservations and haul priority
+
+### Requirement: Busy workplace scheduling
+The routine workplace pass SHALL avoid repeated full roster searches when no worker is available and the site has no assignments, without changing work or observations.
+
+#### Scenario: No hands free
+- **WHEN** several empty workplaces compete while the whole eligible crew is busy
+- **THEN** the scheduler can rule out candidates without scanning every worker for every empty site
+- **AND** shortages, partial crews and active work remain visible with no change to inventory
+
+#### Scenario: A worker returns
+- **WHEN** a resident becomes eligible on the following simulation step
+- **THEN** the normal priority and roster order apply immediately, including when both steps are in one frame
+- **AND** appointments, farm rotation, reserved haulers and direct control keep their existing rules
