@@ -367,6 +367,8 @@ namespace Hills
             return Vector3.Distance(face,peg)<.001f;
         }
 
+        internal float StrideWeight(Worker worker) => walkers[town.Workers.IndexOf(worker)].Weight;
+
         internal void VerifyStrike(Worker worker)
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
@@ -760,7 +762,11 @@ namespace Hills
                 if(!w.HasPreviousFoot || direct) actor.Velocity=Vector2.zero;
                 else if(actor.Positioned) pos=EaseStride(actor.Previous,pos,ref actor.Velocity,delta);
                 var stride=pos-actor.Previous;
-                if (actor.Positioned && stride.sqrMagnitude>.0000001f)
+                var partner=town.GreetingPartner(w);
+                // Settled neighbours still ease a few centimetres into their standing
+                // spots. Only drive a step above a quarter tile per second there.
+                float settling=partner==null ? 0 : .25f*delta;
+                if (actor.Positioned && stride.sqrMagnitude>Max(.0000001f,settling*settling))
                 {
                     // Start facing into the new step while weight is still transferring.
                     var intent=new Vector3(w.FootX-w.PreviousFootX,0,w.PreviousFootZ-w.FootZ);
@@ -825,7 +831,6 @@ namespace Hills
                     var face=town.CastDirection(w.PickupX,w.PickupZ);
                     actor.Heading=new Vector3(face.x,0,-face.z);
                 }
-                var partner=town.GreetingPartner(w);
                 if((partner!=null || w.Task==Work.Visit && w.Timer>0 || w.Task==Work.Idle || w.Task is Work.Bonfire or Work.Recreation && w.Steps==0) &&
                     (partner ?? town.Companion(w)) is Worker neighbour && (neighbour.Task==Work.Idle || neighbour.Timer>0))
                 {

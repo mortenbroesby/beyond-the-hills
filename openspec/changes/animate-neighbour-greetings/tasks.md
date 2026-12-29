@@ -9,3 +9,9 @@
 - Decisions 08, 13 and 27. The Release build of Tests ran to completion. The invited cottage walk resumes its greeting after a copy, and a delivery or reassignment stops it. Scheduled square visitors take turns and retain the festival dance.
 - Unity 6000.3.31f1 ValleyBuild.ProofMac with `-valleyScenario greetings` passed. Reviewed Greeting, Nod, Reply and Quiet at 1280×720. Ida and Oskar face each other, exchange hand movements and lower their hands under reduced motion. The initial captures exposed an idle pose cache hit. The final cache includes hand and head motion, and the proof refreshes the world after advancing while paused.
 - The square camera is staged close for inspection. Cottage interaction was checked in simulation only. Web, phone and owner assessment of the timing at normal play zoom remain open.
+
+## 2. Arrival follow-up
+- [x] 2.1 Check slow spacing and ordinary movement in a moving player sequence.
+- [x] 2.2 Verify the first greeting and departure at village zoom, close up and with reduced motion.
+
+Unity 6000.3.31f1 ValleyBuild.ProofMac with `-valleyScenario greetings` passed after sampling 20 individual frames instead of jumping to the first gesture. Before the fix a moving capture showed both actors striding in place through that gesture. After the fix, the same Mac square at camera sizes 7.5 and 1.6 showed planted feet, a greeting and reply, and normal departure. With reduced motion the pair stayed quiet until departure. Each temporary recording sampled 140 frames at 20 Hz. The nod remains subtle at village zoom. The capture used a staged square on base 53521d83. Phone gameplay and live cottage motion remain unverified.
