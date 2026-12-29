@@ -1,6 +1,6 @@
 ## ADDED Requirements
 
-### Requirement: River Meadow includes hills
+### Requirement: Two landscapes for regular play
 Both starts SHALL offer Grassy Highlands and River Meadow, save the selected landscape and retain the original start choices.
 
 #### Scenario: Begin or found a village
