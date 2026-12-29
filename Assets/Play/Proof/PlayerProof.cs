@@ -2594,6 +2594,7 @@ namespace Hills
                 "crowd" => (0,145),
                 "cast-crowd" => (0,266),
                 "light-cost" => (0,6),
+                "home-life" => (0,20),
                 "threshold" => (0,9),
                 "landscapes" => (0,5),
                 "hillside" => (0,38),
@@ -2845,6 +2846,7 @@ namespace Hills
                     "crowd" => CheckCrowd(frame),
                     "cast-crowd" => CheckCastCrowd(frame),
                     "light-cost" => CheckLightCost(frame),
+                    "home-life" => CheckHouseholdWindows(frame),
                     "threshold" => CheckThreshold(frame),
                     "landscapes" => CaptureLandscapes(frame),
                     "hillside" => CheckHillside(frame),
@@ -2918,6 +2920,25 @@ namespace Hills
                 if(!pixels[i].Equals(new Color32(red,0,0,255)))
                     throw new Exception($"Fog differs at {originX},{originZ} pixel {i}");
             }
+        }
+
+        internal Mesh CottageDetail(int index)
+        {
+            var house=houses[index];
+            if(town.Sites[index].Furnished)
+            {
+                var set=house.Find("Table and stools");
+                var pad=house.Find("Dining terrace");
+                if(!pad || !set || Mathf.Abs(pad.position.y-set.position.y)>.002f ||
+                    set.localPosition.x>-.9f || set.localPosition.z>-.55f)
+                    throw new Exception("Unsupported dining set");
+                foreach(var corner in new[]{new Vector3(-.5f,-1,-.5f),new Vector3(.5f,-1,.5f)})
+                {
+                    var p=pad.TransformPoint(corner);
+                    if(p.y>Height(p.x,-p.z)) throw new Exception("Floating terrace");
+                }
+            }
+            return house.Find("Structure/Household")?.GetComponent<MeshFilter>().sharedMesh;
         }
 
         internal void VerifyTerrainWindow()

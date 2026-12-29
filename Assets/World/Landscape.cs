@@ -24,7 +24,7 @@ namespace Hills
         int seenRevision=-1;
         readonly List<(Transform root,GridFootprint area,bool tree)> groves = new List<(Transform,GridFootprint,bool)>();
         readonly List<Transform> houses = new List<Transform>();
-        readonly List<(int building,CropSquare[] field)> stages = new();
+        readonly List<(int building,CropSquare[] field,(int colour,bool shared) household)> stages = new();
         readonly List<FieldView> fields=new();
 
         // Shared by the ground, tree mix and flowers. Slow changes in aspect
@@ -677,6 +677,34 @@ namespace Hills
 
         readonly Mesh[] kitchenGardens=new Mesh[4];
 
+        readonly Dictionary<(Kind kind,int colour,bool shared,bool fitted),Mesh> homeWindows=new();
+
+        static (int colour,bool shared) HouseholdStyle(Site site)
+        {
+            if(!site.Complete || site.PersonalHome || site.ResidentFaces==0 ||
+                site.Kind is not (Kind.Cottage or Kind.FamilyCottage)) return default;
+            // Faces are stable across load and independent of worker list order.
+            ulong people=(ulong)site.ResidentFaces;
+            int face=0;
+            while((people&1)==0) { face++; people>>=1; }
+            return (1+face%3,people!=1);
+        }
+
+        void DressHome(Transform house,Site site,(int colour,bool shared) style)
+        {
+            var key=(site.Kind,style.colour,style.shared,site.Furnished);
+            if(!homeWindows.TryGetValue(key,out var mesh))
+            {
+                mesh=Keep(new BuildingModel().HouseholdWindows(site.Kind==Kind.FamilyCottage,
+                    style.colour-1,style.shared,site.Furnished));
+                homeWindows.Add(key,mesh);
+            }
+            var frame=house.Find("Structure");
+            var windows=Draw("Household",mesh,solidSurface,frame);
+            frame.GetComponent<MeshRenderer>().GetPropertyBlock(props);
+            windows.SetPropertyBlock(props);
+        }
+
         void Buildings(bool reduced)
         {
             IndexTilledGround();
@@ -717,7 +745,8 @@ namespace Hills
                 bool crates=i==0 && !town.SoloJourney && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
                 if (!site.Complete) key|=(site.Planks<<6) | (site.Stones<<9);
-                var appearance=(key,site.Field);
+                var style=HouseholdStyle(site);
+                var appearance=(key,site.Field,style);
                 if (i<houses.Count)
                 {
                     if (stages[i]==appearance && houses[i].position==Ground(x,z))
@@ -749,6 +778,7 @@ namespace Hills
                 }
                 BeginAssembly(i,site);
                 cranks[i]=0;
+                if(style.colour!=0) DressHome(houses[i],site,style);
                 Outfit(houses[i],site);
                 if(site.Complete && site.DistrictKit) FitDistrict(houses[i],site.Kind);
                 fields[i]=site.Extended ? new FieldView(site.Field.Length) : null;
