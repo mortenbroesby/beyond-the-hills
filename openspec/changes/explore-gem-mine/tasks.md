@@ -94,3 +94,5 @@ First-level mesh samples in triangles: supports 11,550, railway 13,765, water wi
 - [x] 10.1 Verify small dark climbers, surface contact, independent motion, proximity retreat and reduced motion in the player.
 
 C23 ProofMac passed gem-mine at 390×844, 844×390 and 1280×720. Inspected Climbers, Stream, Entrance and AfterRetreat against C22. Four spiders use the shared mesh at 16–23.8% of its former width. Each uses its own cap triangle, phase, speed and normal. The player checks movement and the reduced-motion setting and passes a nearby position to the retreat routine. This is a staged close-up, not a physical phone test. The stream and bank mesh now totals 2,414 triangles.
+
+C23 WebGL built and the public preview reached Copper drift via touch emulation at 390×844, then 844×390. Reviewed the entrance captures. Automated play did not follow individual spiders on Web. Moved the focused mine command below the feeder check to avoid #454’s insertion point. Both --quarry and --gem-mine passed in Release on a temporary combined tree with 582766bc. No gameplay changes after C23.

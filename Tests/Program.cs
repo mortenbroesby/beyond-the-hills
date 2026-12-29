@@ -4,11 +4,11 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
-if(args.Contains("--gem-mine")) { GemMineChecks.Run(); return; }
 if(args.Contains("--reach")) { RiverReachChecks.Run(); return; }
 if(args.Contains("--provision")) { ProvisionChecks.Run(); return; }
 if(args.Contains("--forest")) { ForestChecks.Run(); return; }
 if(args.Contains("--feeder")) { FeederChecks.Run(); YardChecks.Run(); FlowChecks.Run(); return; }
+if(args.Contains("--gem-mine")) { GemMineChecks.Run(); return; }
 if(args.Contains("--root-crops"))
 {
     CropChecks.Run();
