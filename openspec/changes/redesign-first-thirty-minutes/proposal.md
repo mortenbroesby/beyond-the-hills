@@ -13,3 +13,7 @@ This proposal covers the first 30 minutes from launch and a return visit. The ow
 ## Impact
 
 Decisions 01, 08, 11, 12, 19, 26–30. Scope includes setup, travel, ordinary work, the first build, planner authority, the first supper, save continuity and optional opportunities. Preserve the economy, difficulty, stock ownership, path rules, fishing skill, combat, same-build saves and the option to stay solo. No guided quest chain, new rewards, telemetry service, artwork replacement or production deployment.
+
+### Village arrival amendment
+
+The owner wants Start with a village to stand on its own. Let players lead construction or explore as Runa from a populated home without inheriting the solo traveller's correspondence. Preserve the solo and cart journeys and decision 27's explicit role controls.

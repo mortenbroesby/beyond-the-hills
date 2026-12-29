@@ -49,14 +49,25 @@ namespace Hills
                 {
                     var work=town.Sites[index];
                     var cost=new BuildingCost(work.Kind);
+                    string supplies=cost.Planks>0 ? $"Boards {work.Planks}/{cost.Planks}" : "";
+                    if(cost.Stone>0) supplies+=(supplies.Length>0 ? " · " : "")+$"Stone {work.Stones}/{cost.Stone}";
                     Note($"{BuildingName(work.Kind)} · {Mathf.FloorToInt(work.Progress*100)}%",
-                        $"{(work.Clearing ? "Clearing the site" : work.Status)}\nBoards {work.Planks}/{cost.Planks} · Stone {work.Stones}/{cost.Stone}");
+                        $"{(work.Clearing ? "Clearing the site" : work.Status)}\n{supplies}");
                     if(Locate(work.X,work.Z)) return true;
                     if(!Inspect(1,"View site")) return false;
                     CloseTrail();
                     SelectSite(index,true);
                     return true;
                 }
+            }
+
+            if(town.VillageStart && town.Day==1 && !town.SupperPromised && !town.HasLetter(Letter.Edda))
+            {
+                Note("The Lantern Inn","Explore the river on the way.\nMeet the neighbours at 18:00.");
+                if(Locate(town.InnX,town.InnZ)) return true;
+                if(!Inspect(1,"Browse fish")) return false;
+                ShowInnPage(InnPage.Angling);
+                return true;
             }
 
             if(Personal && !town.SupperShared && town.HasLetter(Letter.Signe))

@@ -168,6 +168,7 @@ namespace Hills
 
         public bool ValidOpening()
         {
+            if(VillageStart && !FoundedVillage) return false;
             if(!ValidRunaCare() || !ValidInvitation() || !ValidMill() || !ValidInn()) return false;
             if(!SoloJourney)
             {

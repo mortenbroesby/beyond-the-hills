@@ -102,7 +102,7 @@ namespace Hills
                 alignment=prior;
                 return ActionAt(hit,title);
             }
-            if(PathButton(y+194,true,"Start with a village","Lead six neighbours.\nA cottage is underway."))
+            if(PathButton(y+194,true,"Start with a village","Build with six neighbours\nor explore as Runa."))
             {
                 StartMeadow(true);
                 return;
@@ -166,18 +166,24 @@ namespace Hills
             float width=Min(W-24,474),x=(W-width)/2,y=H-218;
             HudPanel(x,y,width,206);
             int candidate=town.FoundedVillage ? 0 : 1;
+            bool arrival=town.VillageStart;
             Portrait(candidate,x+14,y+13,60);
-            Label(x+76,y+10,width-86,32,"Who plans the village?",21,true,Gold);
-            Label(x+76,y+41,width-86,37,"Switch planners later in Mayor.",15);
+            Label(x+76,y+10,width-86,32,arrival ? "Your village" : "Who plans the village?",21,true,Gold);
+            Label(x+76,y+41,width-86,37,arrival ? "Switch later in More → Mayor." : "Switch planners later in Mayor.",15);
             Rule(x+12,y+83,width-24);
             float half=(width-32)/2;
-            Label(x+12,y+88,half,52,"You choose what\nto build and where.",16,true);
-            Label(x+20+half,y+88,half,52,town.Workers[candidate].Name+" plans homes\nand workshops.",16,true);
+            Label(x+12,y+88,half,52,arrival ? "Lead the village.\nPlan a woodcutter." : "You choose what\nto build and where.",16,true);
+            Label(x+20+half,y+88,half,52,town.Workers[candidate].Name+(arrival ? " is mayor.\nTry the river." : " plans homes\nand workshops."),16,true);
             bool manual=Button(x+12,y+145,half,"I’ll build",size:17,h:49);
-            bool appoint=Button(x+20+half,y+145,half,"Appoint mayor",size:17,h:49);
+            bool appoint=Button(x+20+half,y+145,half,arrival ? "Explore as Runa" : "Appoint mayor",size:17,h:49);
             if(manual || (appoint && town.Appoint(candidate)))
             {
-                Map();
+                if(appoint && arrival)
+                {
+                    follow=town.Adventurer;
+                    PlayAs(initial:true);
+                }
+                else Map();
                 Save();
             }
         }

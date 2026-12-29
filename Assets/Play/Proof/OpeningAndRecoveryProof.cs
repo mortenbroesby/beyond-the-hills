@@ -22,7 +22,7 @@ namespace Hills
             Back();
             RefreshScreen();
             if(panel!=Panel.Planner || town.Steward!=-1 || saved?.ChoosingMayor!=true ||
-                hitLayer.Q<ScreenAction>("Appoint mayor")==null || hitLayer.Q<ScreenAction>("I’ll build")==null)
+                hitLayer.Q<ScreenAction>(town.VillageStart ? "Explore as Runa" : "Appoint mayor")==null || hitLayer.Q<ScreenAction>("I’ll build")==null)
                 throw new Exception("Expected two unanswered planning choices over the village");
         }
 
@@ -3314,7 +3314,8 @@ namespace Hills
             switch(step)
             {
                 case 3:
-                    GuestAction(narrow ? "I’ll build" : "Appoint mayor");
+                    GuestAction(narrow ? "I’ll build" : "Explore as Runa");
+                    if(!narrow) ExecuteMap(MapCommand.Role,0);
                     Advance(Town.DaySeconds-town.DayTick/20+65);
                     if(!town.VisitingPair || town.Villagers!=6 || !Save()) throw new Exception("Family arrival");
                     world.Size=zoom=3.5f;
@@ -3358,7 +3359,8 @@ namespace Hills
             switch(step)
             {
                 case 3:
-                    GuestAction(narrow ? "I’ll build" : "Appoint mayor");
+                    GuestAction(narrow ? "I’ll build" : "Explore as Runa");
+                    if(!narrow) ExecuteMap(MapCommand.Role,0);
                     VisitMayor();
                     Shot("Mayor");
                     break;
@@ -3424,15 +3426,17 @@ namespace Hills
                     case 3:
                         StartValley(saved);
                         CheckPlannerChoice();
-                        Press("Appoint mayor");
-                        if(panel!=Panel.Map || saved.ChoosingMayor || saved.Town.Steward!=0) throw new Exception("Save mayor answer");
-                        if(!overview || !town.Planning || !town.HallReady || town.Hour!=9 ||
+                        Press("I’ll build");
+                        if(town.UnreadLetters!=0 || hitLayer.Q<ScreenAction>("Later")!=null ||
+                            hitLayer.Q<ScreenAction>("Plan woodcutter")==null) throw new Exception("Quiet village project");
+                        if(panel!=Panel.Map || saved.ChoosingMayor || saved.Town.Steward!=-1) throw new Exception("Save mayor answer");
+                        if(!overview || town.Planning || !town.HallReady || town.Hour!=9 ||
                             town.Available(Good.Plank)!=4 || !Save()) throw new Exception($"Immediate Village {overview} {town.Planning} {town.HallReady} {town.Hour} {town.Available(Good.Plank)}");
                         Shot("VillageStart");
                         break;
                     case 4:
                         StartValley(saved);
-                        if(panel!=Panel.Map || town.Steward!=0 || !overview || !town.HallReady || !town.CanPlace(Kind.Woodcutter,-5,0))
+                        if(panel!=Panel.Map || town.Steward!=-1 || !overview || !town.HallReady || !town.CanPlace(Kind.Woodcutter,-5,0))
                             throw new Exception("Build on restored start");
                         ExecuteMap(MapCommand.Role,0);
                         if(!Personal || !town.GuidingHero) throw new Exception("Switch to Runa");

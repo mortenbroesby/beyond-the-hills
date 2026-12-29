@@ -60,7 +60,7 @@ The [free play](README.md#free-play-and-tutorials) example below follows the ear
 
 *Worked example · current implementation · [controls and launch](README.md#build-and-check)*
 
-1. Start with a village, or as Runa choose **Actions → Found village**, position the entrance and choose **Confirm site → Call the cart**. Once the village appears, choose **I’ll build** or **Appoint mayor**. Founding keeps you in control of Runa.
+1. Start with a village and choose **I’ll build** or **Explore as Runa** with Marta planning. If starting alone, choose **Actions → Found village**, position the entrance and choose **Confirm site → Call the cart**. When the cart arrives, choose **I’ll build** or **Appoint mayor**. Founding keeps you in control of Runa.
 2. If Marta is planning, use **More → Mayor → Take charge** in Village. Press **B**, choose a woodcutter, select clear ground in the meadow and choose **Build here**. Add a sawmill, quarry, farm, windmill and bakery. The hall protects enough planks to start timber production. After the sawmill, two stone remain towards the four needed for the windmill and bakery.
 3. Watch workers carry supplies from the hall and bring products back. Press **G** to inspect goods. Press **R**, start at the hall gate and select a workshop. Compare the trip times, adjust the bend and choose **Lay road**. Watch a worker make the trip.
 4. Inspect the [farm beds](README.md#the-first-sheaf), choose which job goes first and follow the harvester to the hall. The windmill turns grain into flour and the bakery turns flour into bread. Watch the hall’s stock. A loaf still in a worker’s hands does not count towards the four you need.
@@ -113,6 +113,8 @@ The first path tells you where people have already decided to go. The first expe
 ### 01 · What can I do in the first minute?
 
 **Hybrid opening (D)**
+
+**Village arrival · 29 December 2026 · Decisions 01, 08 and 27.** The owner wants the village to feel like a fresh start. Players used to inherit letters from the solo journey and had to switch views to explore after appointing a mayor. Begin with an empty inbox and [choose a first activity](openspec/changes/redesign-first-thirty-minutes/design.md#first-morning-in-an-existing-village). Lead construction directly or guide Runa while Marta plans. The schedule for later mail is open to tuning.
 
 **Inhabited start · 27 December 2026 · Decisions 01, 08, 18, 19, 27 and 30.** The hall-only opening left room for building but little sign of an existing community. The owner chose [six neighbours](openspec/changes/revive-river-meadow/tasks.md) for the direct Village start. A turf cottage and a family cottage house them. The square can receive visitors. Two suppers of bread leave time to inspect the garden and choose where to build. Starting alone keeps the existing supplies and two-person invitation. Neither path commits the player to a tutorial.
 
