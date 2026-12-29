@@ -7,3 +7,7 @@ Extend the packaged warehouse crew journey for delivery, a shared lift, a change
 The independent crew direction supersedes the shared lift above. Use the actual builders working on this site, in the order already used by the gate lanes. Place the crew at distinct front and flank stations sized to the plot and turned with its entrance. Face each worker toward their own workpiece and retain individual hammer, saw or hand work. Keep the stack grounded through crew work and reconcile it from the site stock. A single worker still fits a board. Remove paired grips, partner selection and the old shared-lift checks.
 
 Use the warehouse journey to check separated positions, tools, stock, reduced motion, releasing helpers, restoring and capacity. Review the actual motion and confirm the single-worker journey still passes.
+
+## Hand fitting
+
+Reuse the scaled trestle and left palm brace when a builder has no hammer. Move the free palm along the joint, pause and reset without an overhead swing or repeated deep squat. Leave room to see the flank bench from the front. Preserve solo lifts, dismantling, hammer loans and speed. Check contact against the actual bench in the warehouse journey and review the same camera as #504.

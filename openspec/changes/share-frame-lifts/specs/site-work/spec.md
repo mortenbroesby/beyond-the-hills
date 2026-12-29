@@ -12,3 +12,8 @@ A staffed construction site SHALL show multiple builders working individually ar
 - **WHEN** the player reduces the crew to one or restores a staffed checkpoint
 - **THEN** only actual builders appear at the site and the solo fitting action returns for one builder
 - **AND** materials, tool assignments, reduced motion and construction speed follow existing rules
+
+#### Scenario: Building without a hammer
+- **WHEN** a builder without a hammer works at a construction station
+- **THEN** one hand steadies a board and the other checks its joint on a visible trestle
+- **AND** the builder has no tool, holds contact in reduced motion and puts away the bench on leaving the job
