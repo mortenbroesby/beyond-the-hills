@@ -18,10 +18,11 @@ namespace Hills
         // Mail follows the journey, including a packed shelter. Reading is separate from the reply.
         public bool HasLetter(Letter from) => OpenMeadow && (from switch
         {
-            Letter.Edda or Letter.Signe => true,
+            Letter.Edda => !VillageStart || Day>1 || DayTick>=DoorsOpen || EddaReadDay==Day,
+            Letter.Signe => !VillageStart || Day>1 || SupperPromised,
             Letter.Nils => MillRepaired,
-            Letter.Marta => LastSiteNumber>0,
-            Letter.Village => NeighboursOpen,
+            Letter.Marta => !VillageStart && LastSiteNumber>0,
+            Letter.Village => NeighboursOpen && (!VillageStart || Day>1 || DayTick>=SupperTick),
             _ => false
         });
 
@@ -50,7 +51,9 @@ namespace Hills
 
         public bool ReadLetter(Letter from)
         {
-            if(!HasLetter(from) || (!GuidingHero && !FoundedVillage)) return false;
+            // Edda can hand over tonight’s invitation in person before delivery.
+            bool atDoor=from==Letter.Edda && VillageStart && AtInn && GuidingHero;
+            if((!HasLetter(from) && !atDoor) || (!GuidingHero && !FoundedVillage)) return false;
             if(from==Letter.Edda) EddaReadDay=Day;
             else LettersRead|=1<<(int)from;
             return true;

@@ -112,6 +112,8 @@ namespace Hills
         {
             if(!OpenMeadow || !GuidingHero || !AtPost || SupperPromised || BuildingStop) return false;
             SupperPromised=true;
+            // Keep a promise made in person in the journal without a new delivery.
+            if(VillageStart && Day==1) ReadLetter(Letter.Signe);
             return true;
         }
 
