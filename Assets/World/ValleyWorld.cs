@@ -161,8 +161,13 @@ namespace Hills
         partial void BeginResidentSample();
         partial void EndResidentSample();
 
-        public void Refresh(float delta,bool reduced=false)
+        // Work tied to a route must keep up with fast-forward. Water,
+        // idle poses and other ambient motion still use presentation time.
+        float workDelta;
+
+        public void Refresh(float delta,bool reduced=false,float? simulationSeconds=null)
         {
+            workDelta=simulationSeconds ?? delta;
             if(!reduced) { clock+=delta; AdvanceWater(delta); }
             foreach (var mat in materials)
                 mat.SetFloat("_Clock",clock);

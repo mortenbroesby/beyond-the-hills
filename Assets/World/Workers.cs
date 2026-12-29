@@ -791,6 +791,7 @@ namespace Hills
                 var transfer=actor.Reach;
                 bool handling=transfer.Bend>0;
                 if(handling || transfer.Rejoining) building=feeding=false;
+                bool returning=w.Task==Work.Out && w.Cargo==Good.Log && w.CarriesSeed;
                 var stride=pos-actor.Previous;
                 var partner=town.GreetingPartner(w);
                 bool resting=!w.Adventurer && w.Steps==0 && !dance && w.Cargo==Good.None &&
@@ -803,7 +804,6 @@ namespace Hills
                 {
                     // Start facing into the new step while weight is still transferring.
                     var intent=new Vector3(w.FootX-w.PreviousFootX,0,w.PreviousFootZ-w.FootZ);
-                    bool returning=w.Task==Work.Out && w.Cargo==Good.Log && w.CarriesSeed;
                     if(transfer.Rejoining || returning) actor.Heading=new Vector3(stride.x,0,-stride.y).normalized;
                     else if(w.HasPreviousFoot && intent.sqrMagnitude>.0001f) actor.Heading=intent.normalized;
                     bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
@@ -1032,7 +1032,7 @@ namespace Hills
                         actor.Rest>0 ? (clock*(.93f+.017f*(w.Face%9))+w.Face*2.71f,actor.Rest) : default);
                     if(w.Adventurer) OutfitTraveller(actor.Model,actor.Body.transform,ref actor.Bag);
                 }
-                var facing=actor.Positioned && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
+                var facing=actor.Positioned && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,returning ? workDelta : delta)
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;

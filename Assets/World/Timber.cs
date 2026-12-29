@@ -137,7 +137,7 @@ namespace Hills
             // walk. Recover that distance over several steps, including the
             // final approach, instead of snapping back to the moving target.
             bool returning=w.Task==Work.Out && w.Cargo==Good.Log;
-            float step=delta*3.8f;
+            float step=workDelta*3.8f;
             if(returning)
             {
                 pos=Vector2.MoveTowards(actor.Previous,target,step);
@@ -161,7 +161,7 @@ namespace Hills
             reach.Trip=w.Task;
             reach.Seat=seat;
             reach.Turn=SmoothStep(0,1,InverseLerp(1.1f,.42f,distance));
-            reach.Bend=SmoothStep(0,1,InverseLerp(.82f,.16f,distance));
+            reach.Bend=SmoothStep(0,1,InverseLerp(.82f,returning ? .36f : .16f,distance));
             if(source!=null && reach.Bend>0) PresentLog(source,reach.Bend);
         }
 

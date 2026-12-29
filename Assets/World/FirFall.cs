@@ -11,8 +11,8 @@ namespace Hills
             public Transform Root, Crown, Stump;
             public Quaternion Upright;
             public Vector3 Axis;
-            public float Elapsed,Rate=1;
-            public float Motion => Elapsed*Rate;
+            public float Elapsed,CutterRate;
+            public float Motion => Elapsed*Max(1,CutterRate);
             public readonly Transform[] Chips=new Transform[7];
         }
 
@@ -66,7 +66,7 @@ namespace Hills
                 var lodge=town.Sites[w.SiteIndex];
                 float trip=Vector2.Distance(new Vector2(w.PickupX,w.PickupZ),new Vector2(lodge.GateX,lodge.GateZ));
                 // Leave time for the walk back, even beside the gate.
-                fall.Rate=1/Clamp(.17f*trip,.24f,1);
+                fall.CutterRate=1/Clamp(.17f*trip,.24f,1);
                 actor.Cut=fall;
                 collecting=true;
                 break;
@@ -87,7 +87,7 @@ namespace Hills
             for(int i=falls.Count-1;i>=0;i--)
             {
                 var f=falls[i];
-                f.Elapsed+=delta;
+                f.Elapsed+=f.CutterRate>0 ? workDelta : delta;
                 float t=f.Motion;
                 var foot=f.Root.position;
                 if(reduced || f.Elapsed>=7f || firTiles.ContainsKey(new Vector2Int(RoundToInt(foot.x),RoundToInt(-foot.z))))
