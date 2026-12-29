@@ -45,6 +45,14 @@ namespace Hills
                 Block(.43f*side,.23f,-.04f,.074f,.46f,.28f,Bark);
                 Block(0,.44f,-.04f+.083f*side,1.1f,.075f,.164f,Weather(Pine));
             }
+            // A short scalloped linen valance shades the berry counter.
+            for(int i=-4;i<=4;i++)
+            {
+                var shade=i%2==0 ? Dye(0x963c37) : Trim;
+                Board(new Vector3(.132f*i,1.12f,-.156f),new Vector3(.131f,.045f,.32f),
+                    shade,Quaternion.Euler(-14,0,0));
+                Block(.132f*i,1.04f,-.309f,.131f,.095f,.035f,shade);
+            }
             Beam(new Vector3(0,1.26f,-.09f),new Vector3(0,1.54f,-.09f),.055f,Trim);
             for(int i=-1;i<=1;i++)
                 Log(new Vector3(i*.103f,1.32f+Abs(i)*.08f,-.096f),

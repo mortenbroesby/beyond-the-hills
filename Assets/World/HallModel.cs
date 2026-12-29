@@ -72,6 +72,10 @@ namespace Hills
             }
             Part(0,-.33f,-.062f,.54f,.05f,.15f,Weather(Pine));
             Part(0,.34f,-.05f,.52f,.052f,.145f,Trim);
+            // Drip cap and a pair of small sill corbels, turned with the wall.
+            Part(0,.374f,-.061f,.56f,.025f,.165f,Tar);
+            for(int side=-1;side<=1;side+=2)
+                Part(.166f*side,-.382f,-.058f,.052f,.066f,.094f,Bark);
         }
 
         void Walls()
@@ -111,7 +115,7 @@ namespace Hills
             }
             for(int side=-1;side<=1;side+=2)
             {
-                Block(1.34f*side,.925f,.5f+end*.875f,.116f,1.41f,.12f,Trim);
+                Post(1.34f*side,.925f,.5f+end*.875f,.116f,1.41f,.12f,Trim);
                 if(end<0) Pennant(.91f*side);
                 else Window(new Vector3(.74f*side,.875f,1.407f),180,1);
             }
@@ -177,7 +181,7 @@ namespace Hills
             for(int i=-1;i<=1;i++) Block(.098f*i,1.116f,-.467f,.042f,.10f,.04f,Glass);
             for(int side=-1;side<=1;side+=2)
             {
-                Block(.468f*side,.80f,-.474f,.11f,1.26f,.116f,Trim);
+                Post(.468f*side,.80f,-.474f,.11f,1.26f,.116f,Trim);
                 Block(.468f*side,.301f,-.48f,.147f,.157f,.148f,Stone);
                 Board(new Vector3(.315f*side,1.245f,-.485f),new Vector3(.33f,.081f,.097f),
                     Trim,Quaternion.Euler(0,0,-side*43));
@@ -241,8 +245,14 @@ namespace Hills
             Block(0,2.584f,HallCentre,.148f,.104f,2.235f+Extension,Weather(Pine));
             for(int i=0;i<7;i++)
                 Block(Chimney.x,Chimney.y-.14f-i*.106f,Chimney.z,.267f+.019f*Roll(),.103f,.31f,Weather(Stone));
-            Block(Chimney.x,Chimney.y-.052f,Chimney.z,.35f,.104f,.387f,Iron);
-            Block(Chimney.x,Chimney.y+.002f,Chimney.z,.17f,.01f,.195f,Dye(0x171816));
+            ChimneyCap(Chimney,.35f,.387f,Slate);
+            for(int end=-1;end<=1;end+=2)
+            {
+                float z=HallCentre+end*(1.07f+Extension/2);
+                Post(0,2.636f,z,.105f,.28f,.106f,Red);
+                Block(0,2.694f,z,.144f,.044f,.15f,Gold);
+                Nodule(new Vector3(0,2.797f,z),new Vector3(.075f,.104f,.075f),Gold);
+            }
         }
 
         internal Mesh Hall()

@@ -14,8 +14,10 @@ namespace Hills
             Color masonry=kiln ? Dye(0x754435) : Stone;
             for(int i=0;i<13;i++)
                 Block(top.x,top.y-.225f-i*.145f,top.z,.38f,.143f,.39f,Weather(masonry));
-            Block(top.x,top.y-.09f,top.z,.49f,.18f,.5f,masonry);
-            Block(top.x,top.y,top.z,.31f,.012f,.32f,Tar);
+            Block(top.x,top.y-.145f,top.z,.44f,.083f,.45f,Iron);
+            ChimneyCap(top,.49f,.5f,masonry);
+            for(int band=1;band<=2;band++)
+                Block(top.x,top.y-band*.32f,top.z,.404f,.039f,.415f,Iron);
             if(kiln)
             {
                 // Corbelled brick kiln with iron hoops and a small draught door.
