@@ -1,0 +1,11 @@
+## Why
+
+The owner wants every village building reviewed, especially the simplest silhouettes. Several small workshops share a plain roof and square posts while houses already use detailed turf and dormers.
+
+## What Changes
+
+Refine all 21 permanent village building exteriors. Use shaped structural timber, roof finishes and fittings suited to the trade. Keep the approved Nordic models, colours, construction and camera. Include the cottage variants, personal cabin and miller's house where they share the same parts.
+
+## Impact
+
+Presentation only. Decisions 11, 12, 20 and 27. No changes to the economy, interiors, controls, terrain rules, plot sizes or machine pivots.

@@ -1,0 +1,12 @@
+## ADDED Requirements
+
+### Requirement: Finished village exteriors
+The game SHALL present all permanent village buildings as solid Nordic structures with shaped details appropriate to their use.
+
+#### Scenario: Compare neighbours
+- **WHEN** looking at completed homes or workshops from different bearings and zooms
+- **THEN** the same solid roof, framing and trade details stay attached to each structure and leave entrances and working equipment clear
+
+#### Scenario: Build and return
+- **WHEN** a resident builds a structure and the player later restores the same build
+- **THEN** its finished fittings follow the correct phase and the original plot, access and equipment remain usable
