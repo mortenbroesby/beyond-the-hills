@@ -70,6 +70,7 @@ namespace Hills
             {
                 for(int i=0;i<1200 && town.Sites[2].ReadyCount==0;i++) Advance(.05f);
                 if(town.Sites[2].ReadyCount==0) throw new Exception("No mill output");
+                Advance(.15f); // First board reaches the operator.
                 world.CheckOutput(town.Sites[2]);
                 world.RotateMap(35);
                 FrameWorkshop(-7,-1,2.4f);

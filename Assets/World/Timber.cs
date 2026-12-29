@@ -40,12 +40,14 @@ namespace Hills
             public Site Site;
             public Work Trip;
             public Vector3 Seat;
-            public float Bend,Turn;
+            public float Bend,Turn,Pickup;
+            public bool TakingBoard => Trip==Work.Processing && Bend>0;
             public int Stock;
             public bool Rejoining;
             public bool AtRack => Site!=null && Site.Complete && Site.Kind==Kind.Woodcutter;
             // Keep the boots outside the deck even when reaching the back row.
-            public float Depth => AtRack ? .69f : Trip==Work.HaulLog ? Seat.z-Infeed(1).z+.32f : .32f;
+            public float Depth => AtRack ? .69f : Trip==Work.HaulLog ? Seat.z-Infeed(1).z+.32f :
+                TakingBoard ? .37f : .32f;
         }
 
         static Vector3 Infeed(int slot) =>
@@ -74,6 +76,28 @@ namespace Hills
                     return;
                 }
                 actor.Cut=null;
+            }
+
+            // A staffed mill gives the first plank directly to the operator.
+            // Let that load clear the blade before taking it away from the bar.
+            if(reach.Trip==Work.Processing && w.Task==Work.Back && w.Cargo==Good.Plank &&
+                !reach.Site.Suspended && town.Sites.Contains(reach.Site))
+            {
+                reach.Pickup+=delta;
+                reach.Bend=1-SmoothStep(0,1,InverseLerp(.2f,.42f,reach.Pickup));
+                if(reach.Bend>0)
+                {
+                    pos=actor.Previous;
+                    actor.Velocity=Vector2.zero;
+                    return;
+                }
+                pos=Vector2.MoveTowards(actor.Previous,target,delta*3.4f);
+                if(pos!=target)
+                {
+                    reach.Rejoining=true;
+                    reach.Turn=0;
+                    return;
+                }
             }
 
             // Hold the feet at the sill while lifting or withdrawing empty palms.
@@ -381,6 +405,17 @@ namespace Hills
 
         internal void CheckOutput(Site mill)
         {
+            var operatorAtSaw=walkers.Find(a=>a.Reach.Site==mill && a.Reach.TakingBoard);
+            if(operatorAtSaw==null || operatorAtSaw.Resident.Cargo!=Good.Plank ||
+                !operatorAtSaw.Solid.enabled || operatorAtSaw.Filter.sharedMesh!=plank)
+                throw new System.Exception("Sawyer left before receiving the first plank");
+            var board=operatorAtSaw.Solid.transform;
+            for(int i=0;i<2;i++)
+            {
+                var grip=board.InverseTransformPoint(WorkerPalm(operatorAtSaw.Resident,i));
+                if(Vector3.Distance(grip,new Vector3(i==0 ? -.174f : .174f,-.056f,0))>.01f)
+                    throw new System.Exception("First board missed hand "+grip);
+            }
             var rack=racks.Find(r=>r.Site==mill);
             if(rack.Count!=mill.Logs+mill.ReadyCount || rack.Inputs!=mill.Logs ||
                 Abs(plank.bounds.size.x-log.bounds.size.x)>.001f)
