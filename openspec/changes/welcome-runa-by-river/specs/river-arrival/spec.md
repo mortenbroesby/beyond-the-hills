@@ -59,3 +59,15 @@ Edda SHALL offer a voluntary celebration during a real evening visit on Runa's j
 #### Scenario: Travelling by skiff
 - **WHEN** the boat rounds the bend
 - **THEN** Runa rides seated on a thwart, rises before leaving the boat and resumes her ordinary stance on land
+
+### Requirement: The red ribbon
+
+Runa’s arrival SHALL open with four full-screen painted memories, gentle camera movement, first-person captions and music respecting the player's settings.
+
+#### Scenario: From memory to play
+- **WHEN** the story reaches Runa’s decision to come home
+- **THEN** the painted skiff dissolves into her live arrival and the music gives way to ordinary play
+
+#### Scenario: Leave during a painting
+- **WHEN** the player skips the story before the boat appears
+- **THEN** both film and score end and ordinary controls return with the letter available

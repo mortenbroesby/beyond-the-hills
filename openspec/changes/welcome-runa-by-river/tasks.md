@@ -23,3 +23,4 @@
 - [x] 3.6 Preview painted memories with music. Seat Runa aboard the live skiff, stand her up and review the transition.
 
 Second cut. The owner selected the seated skiff, Signe at the bank and Lantern Night. Removed the courier and standalone practice. Mac river-opening and lantern-night passed at 390×844 and 1280×720, covering a real reel, leaving and rejoining, a missed cue, all lights and recovery. The simulation suite passed including next-day reset. Reviewed the painted concept dissolved over a new 20 Hz Mac capture. The owner approved The Red Ribbon for integration. The story pass still needs in-player checks.
+- [ ] 3.7 Integrate the approved paintings, camera sweeps, text and cue. Verify bypass and timing.
