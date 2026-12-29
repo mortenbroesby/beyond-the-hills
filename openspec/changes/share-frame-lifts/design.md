@@ -1,0 +1,3 @@
+Use the existing staged board and progress on sites with more than one plank. Choose the first two builders actually processing this site in the same order used for gate lanes. The left worker supports the foot while the centre worker raises the head. Move the grips with the same board and leave a third bench beyond their path. Keep foot positions local to the building facing. Reconstruct the participants from live work so removing a builder, suspension or restoring does not leave a ghost helper. Use the existing quiet and solo paths when applicable.
+
+Extend the packaged warehouse crew journey for delivery, a shared lift, a change in crew and completion. Inspect grip and spacing at the stack and frame. Maintain the existing solo and tool checks.

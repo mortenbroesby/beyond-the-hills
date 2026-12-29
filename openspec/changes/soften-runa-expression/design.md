@@ -1,0 +1,1 @@
+Sculpt the existing face in its rest pose before the importer samples it, using a local falloff at the lip corners and inner brows. Keep the approved source GLB and shared textures intact. No per-frame expression, new rig or facial reaction system. Compare matching front, profile and three-quarter views against the current model and check her movement in the packaged player.

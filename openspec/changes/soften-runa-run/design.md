@@ -1,0 +1,3 @@
+Use the existing Runa importer to rotate the upper arm and elbow before skinning each run sample. Follow the source stride and shoulder timing, soften the rear reach, let the elbow fold as the hand comes forward and allow the wrist to follow the reversal. Keep the approved source rig, grip overrides, frame count and runtime path. Restore sampled joints before shared motion export.
+
+Compare matched player captures at full speed and inspect the shoulders, wrists and pack from both sides, front, rear and oblique views. Check the transition to walking and stopping. Keep gameplay, camera and user interface unchanged.
