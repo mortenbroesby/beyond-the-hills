@@ -2,3 +2,4 @@
 - [ ] 2. Connect one builder and the actual staged timber to frame progress.
 - [ ] 3. Vary hammer motion and verify the working end and grip.
 - [ ] 4. Review the packaged sequence, interrupted work, recovery and both layouts.
+- [ ] 5. Check the upright against the open bay and interrupt an active lift.

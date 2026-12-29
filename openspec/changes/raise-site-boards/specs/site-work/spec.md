@@ -16,3 +16,7 @@ Construction SHALL show a builder using a delivered board without changing the o
 #### Scenario: Quiet or interrupted construction
 - **WHEN** work pauses, is suspended, resumes from a save or runs with reduced motion
 - **THEN** visible materials reflect progress without extra inventory, drift or abandoned airborne boards
+
+#### Scenario: An open work bay
+- **WHEN** a woodcutter reaches the end of framing
+- **THEN** the fitted board lines up with a corner post and leaves the opening clear
