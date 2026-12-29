@@ -120,7 +120,7 @@ namespace Hills
             return mesh;
         }
 
-        internal static Mesh Build(int seed,int tiers=10)
+        internal static Mesh Build(int seed,int tiers=10,bool limbed=false)
         {
             var random=new System.Random(seed);
             float Range(float a,float b) => Lerp(a,b,(float)random.NextDouble());
@@ -198,6 +198,9 @@ namespace Hills
             float spread=Range(.91f,1.04f);
             float skirt=Range(.8f,.94f);
             float taper=Range(.94f,1.36f);
+            // At a cutter's working tree lift only the low whorls. Keep the
+            // seed sequence, trunk, tip and branch bearings of that exact fir.
+            if(limbed) skirt+=.52f;
             // New growth starts with a few open, upward-facing whorls.
             float youth=(10-tiers)/8f;
             spread*=1+.34f*youth*youth;

@@ -605,14 +605,7 @@ namespace Hills
                     if(rack.Site.Kind==Kind.Sawmill) CutTimber(rack,delta,reduced);
                     continue;
                 }
-                if(rack.Presented)
-                {
-                    var top=rack.Pieces[rack.Count-1];
-                    top.localPosition=RackSlot(rack.Count-1);
-                    top.localRotation=Quaternion.identity;
-                    top.localScale=Vector3.one;
-                    rack.Presented=false;
-                }
+                if(rack.Presented) PresentLog(rack,0);
                 bool berries=rack.Site.Kind==Kind.Forager;
                 int count=berries ? town.WaitingBaskets(rack.Site) : rack.Site.Logs;
                 if(count!=rack.Count)
@@ -625,14 +618,17 @@ namespace Hills
                         rack.Pieces[n].gameObject.SetActive(n<count);
                         rack.Pieces[n].localPosition=berries ? new Vector3((n-1)*.38f,.569f,-.06f) : RackSlot(n);
                     }
-                    rack.Arrival=!berries && rack.Count>=0 && count==rack.Count+1 ? 0 : 1;
+                    rack.Arrival=1;
+                    if(!berries && rack.Count>=0 && count==rack.Count+1)
+                        foreach(var actor in walkers)
+                            if(actor.Reach.Site==rack.Site && actor.Reach.Trip==Work.Out &&
+                                actor.Reach.Bend>0 && actor.Resident.Cargo==Good.None) rack.Arrival=0;
                     rack.Count=count;
                 }
                 if(rack.Arrival>=1) continue;
-                float t=rack.Arrival=reduced ? 1 : Min(1,rack.Arrival+delta/.36f);
-                var end=RackSlot(count-1);
-                rack.Pieces[count-1].localPosition=Vector3.Lerp(new Vector3(0,.74f,-1),end,SmoothStep(0,1,t))
-                    +Vector3.up*(1.6f*t*(1-t));
+                // Leave the log at the palms until they withdraw, then slide it home.
+                rack.Arrival=reduced ? 1 : Min(1,rack.Arrival+delta/.38f);
+                PresentLog(rack,SmoothStep(1,0,InverseLerp(.25f,1,rack.Arrival)));
             }
         }
 

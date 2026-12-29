@@ -648,7 +648,7 @@ namespace Hills
             AdvanceSession(seconds);
             bool steeringRuna=panel==Panel.Map && input.Drive!=Vector2.zero && town.GuidingHero;
             bool trackStep=world.TrackSteering(steeringRuna);
-            UpdatePresentation(dt,elapsed ?? dt,input.FollowResident,trackStep);
+            UpdatePresentation(dt,elapsed ?? dt,input.FollowResident,trackStep,seconds);
         }
 
         // Keep identities, not worker indices, across a possible departure.
@@ -748,7 +748,7 @@ namespace Hills
             if(changes.ParcelExpired) Notice("Parcel expired · A new notice is up");
         }
 
-        void UpdatePresentation(float dt,float elapsed,bool followResident,bool trackStep=false)
+        void UpdatePresentation(float dt,float elapsed,bool followResident,bool trackStep=false,float seconds=0)
         {
             float blend=reduced ? 1 : 1-Exp(-elapsed*12);
             world.Size=Lerp(world.Size,zoom,blend);
@@ -782,7 +782,7 @@ namespace Hills
             }
             if(gardenCell.HasValue && panel==Panel.Map) UpdateSpot();
             BeginRefreshSample();
-            world.Refresh(paused ? 0 : dt,reduced);
+            world.Refresh(paused ? 0 : dt,reduced,seconds);
             EndRefreshSample();
             // Track the exact rendered displacement, including the release frame.
             // Only the initial offset from a panned camera needs easing.
