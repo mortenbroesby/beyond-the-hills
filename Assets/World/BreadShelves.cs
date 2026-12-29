@@ -11,6 +11,7 @@ namespace Hills
             public Transform Board;
             public MeshRenderer Fire;
             public bool Input;
+            public bool Counter => Site.Kind==Kind.Bakery && !Input;
             public Good Good;
             public int Count;
             public readonly List<MeshFilter> Pieces=new();
@@ -22,7 +23,10 @@ namespace Hills
         void AddShelf(Transform house,Site site,bool input)
         {
             if(!breadShelf) breadShelf=Keep(new BuildingModel().BreadShelf());
-            var board=Draw("Loading bench",breadShelf,solidSurface,house).transform;
+            bool counter=site.Kind==Kind.Bakery && !input;
+            var board=counter ? new GameObject("Bakery counter").transform :
+                Draw("Loading bench",breadShelf,solidSurface,house).transform;
+            if(counter) board.SetParent(house,false);
             bool hall=site.Kind==Kind.Hall;
             bool mill=site.Kind==Kind.Windmill;
             // Keep the doorway, rotating sails and oven mouth clear.
@@ -35,14 +39,16 @@ namespace Hills
             }
             if(input && site.Kind==Kind.Bakery)
             {
-                board.localPosition=new Vector3(-1.37f,0,.32f);
+                board.localPosition=new Vector3(1.37f,0,.32f);
                 board.localRotation=Quaternion.Euler(0,90,0);
             }
             var shelf=new Shelf {Site=site,Board=board,Input=input};
-            if(site.Kind==Kind.Bakery && !input)
+            if(counter)
             {
+                board.localScale=Vector3.one;
+                board.localPosition=new Vector3(-.089f,.319f,-.509f);
                 shelf.Fire=DrawFire(house);
-                shelf.Fire.transform.localPosition=new Vector3(-.8f,.46f,-.635f);
+                shelf.Fire.transform.localPosition=new Vector3(-1.006f,.447f,-.465f);
                 shelf.Fire.transform.localScale=new Vector3(.45f,.202f,1);
             }
             shelves.Add(shelf);
@@ -55,6 +61,8 @@ namespace Hills
             var site=shelf.Site;
             if(site.Kind==Kind.Hall)
                 return (Good.Bread,Mathf.Clamp(bread-(shelf.Input ? 0 : 2),0,2));
+            if(shelf.Counter)
+                return (Good.Bread,site.Ready==Good.Bread ? Mathf.Clamp(site.ReadyCount,0,3) : 0);
             if(!shelf.Input) return (site.Ready,site.ReadyCount);
             if(site.Kind==Kind.Windmill) return (Good.Grain,site.Stores[(int)Good.Grain]);
             return (Good.Flour,site.Stores[(int)Good.Flour]);
@@ -67,6 +75,7 @@ namespace Hills
             foreach(var shelf in shelves)
             {
                 if(shelf.Fire && shelf.Fire.enabled!=town.Baking(shelf.Site)) throw new System.Exception("Oven fire");
+                int before=active;
                 for(int n=0;n<shelf.Pieces.Count;n++)
                 {
                     var unit=shelf.Pieces[n];
@@ -74,6 +83,8 @@ namespace Hills
                     if(unit.sharedMesh!=SolidLoad(shelf.Good)) throw new System.Exception("Wrong item on shelf");
                     active++;
                 }
+                if(shelf.Counter && active-before!=(shelf.Site.Ready==Good.Bread ? Mathf.Min(3,shelf.Site.ReadyCount) : 0))
+                    throw new System.Exception("Bakery counter does not match local loaves");
             }
             int smokeCount=0;
             foreach(var s in town.Sites)
@@ -123,8 +134,9 @@ namespace Hills
                     if(n>=count) continue;
                     var mesh=unit.sharedMesh=SolidLoad(good);
                     float scale=count>=2 && good==Good.Bread ? Mathf.Min(.85f,.88f/count/mesh.bounds.size.x) : 1;
+                    if(shelf.Counter) scale=.635f;
                     unit.transform.localScale=Vector3.one*scale;
-                    unit.transform.localPosition=new Vector3((n-(count-1)*.5f)*(.92f/count),
+                    unit.transform.localPosition=new Vector3((n-(count-1)*.5f)*(shelf.Counter ? .35f : .92f/count),
                         .352f-mesh.bounds.min.y*scale,0);
                 }
             }

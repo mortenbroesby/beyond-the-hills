@@ -2365,6 +2365,62 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckWorkshopFronts(int step)
+        {
+            if(step==1 || step>=14)
+            {
+                var demo=Town.NewVillage(9,Difficulty.Easy,appointMayor:true);
+                demo.PausePlanning();
+                demo.Trees.Clear();
+                float progress=step==1 ? 1 : (step-14)*.3f;
+                demo.RegisterSite(new Site {Kind=Kind.Bakery,X=-5,Z=-6,Complete=step==1,Progress=progress});
+                demo.RegisterSite(new Site {Kind=Kind.Woodcutter,X=-9,Z=-6,Complete=step==1,Progress=progress});
+                StartValley(null,demo);
+                Deselect();
+                town.AcknowledgeMail();
+                paused=true;
+            }
+            if(step>=14)
+            {
+                FrameWorkshop(-7,-6,3.64f);
+                world.Refresh(0,false);
+                Shot("Stage"+town.Sites.Find(s=>s.Kind==Kind.Bakery).Stage);
+                return ProofAction.Hold;
+            }
+            var oven=town.Sites.Find(s=>s.Kind==Kind.Bakery);
+            var lodge=town.Sites.Find(s=>s.Kind==Kind.Woodcutter);
+            if(step<=4)
+            {
+                oven.ReadyCount=step-1;
+                oven.Ready=step==1 ? Good.None : Good.Bread;
+            }
+            else if(step==6) lodge.Stores[(int)Good.Log]=8;
+            else if(step==7) lodge.Stores[(int)Good.Log]=0;
+            else if(step==12)
+            {
+                oven.Ready=Good.None;
+                oven.ReadyCount=0;
+                oven.Stores[(int)Good.Flour]=1;
+                var baker=town.Workers[0];
+                baker.X=oven.GateX;
+                baker.Z=oven.GateZ;
+                baker.SiteIndex=town.Sites.IndexOf(oven);
+                baker.Task=Work.Processing;
+                baker.Timer=24;
+                baker.Product=Good.Bread;
+            }
+            bool pair=step>=8 && step<=11;
+            float bearing=pair ? (step-8)*90 : -22;
+            world.RotateMap(bearing-world.Yaw);
+            FrameWorkshop(pair ? -7 : step is 5 or 6 or 7 ? -9 : -5,-6,pair ? 3.64f : 2.51f);
+            world.Refresh(0,step==13);
+            world.CheckStoredTimber(lodge);
+            world.VerifyBreadShift(step==13);
+            Shot(step<=4 ? "Loaves"+(step-1) : step<=7 ? "Rack"+step : pair ? "Pair"+(step-8) :
+                step==12 ? "Baking" : "Reduced");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckTimber(int step)
         {
             switch(step)
@@ -2619,6 +2675,7 @@ namespace Hills
                 "banks" => (0,5),
                 "stoneplots" => (0,14),
                 "soil" => (0,11),
+                "workshop-fronts" => (0,17),
                 "timber" => (0,8),
                 "orientation" => (0,13+Projects.Length),
                 "hall" => (0,10),
@@ -2947,6 +3004,7 @@ namespace Hills
                     "banks" => CheckBanks(frame),
                     "stoneplots" => CheckStonePlots(frame),
                     "soil" => CheckSoil(frame),
+                    "workshop-fronts" => CheckWorkshopFronts(frame),
                     "timber" => CheckTimber(frame),
                     "orientation" => CheckOrientation(frame),
                     "orders" => CheckOrders(frame-1816),

@@ -185,7 +185,8 @@ namespace Hills
                 {
                     var p=m.points[k];
                     float x=.104f*j+p.y*.33f;
-                    m.points[k]=new Vector3(x+p.x,.13f-.67f*x*x-3.8f*p.y*p.y+p.z,p.y);
+                    // Rotate each ring onto the crust without reversing its normals.
+                    m.points[k]=new Vector3(x+p.x,.118f-.82f*x*x-3.2f*p.y*p.y-p.z,p.y);
                 }
             }
             return m.Finish("Scored rye loaf");
