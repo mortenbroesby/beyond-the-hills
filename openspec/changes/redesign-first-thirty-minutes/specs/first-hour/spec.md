@@ -24,8 +24,18 @@ The outdoor personal interface SHALL keep steering and committing separate, keep
 #### Scenario: One reachable subject
 - **WHEN** Runa is free and a single known, reachable, eligible fir, bank or ripe crop is in context
 - **THEN** the player can see the exact subject, verb and outcome before starting work without opening a menu or equipping a tool manually
-- **AND** starting requires one explicit activation on a resolved action, or at most two including deliberate object selection under the chosen policy
+- **AND** one explicit activation starts work on that exact subject without a separate selection step
 - **AND** manual fishing, reeling, long casting, harvesting and automatic work keep their existing separate eligibility and destination rules
+
+#### Scenario: Crowded clearing
+- **WHEN** two eligible firs are in context and the player has selected neither
+- **THEN** the control offers Choose even if one is closer
+- **AND** tapping a distinct trunk or picking a highlighted subject from Choose previews it without starting work
+- **AND** one subsequent Cut fir press acts only on that tree
+
+#### Scenario: Focus changes during a press
+- **WHEN** a single suggestion becomes ambiguous or Choose resolves to one candidate between press and release
+- **THEN** release starts no work and the updated control requires a fresh press
 
 #### Scenario: Choose another object
 - **WHEN** several valid targets compete, or the player taps or clicks a specific known object
