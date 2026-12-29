@@ -6,3 +6,6 @@ Derive details from the household and existing site state. Match open shutters t
 
 ## Risks
 Test changes in place, vacancy, furniture, both cottage sizes, slope contact and recovery. Preserve authored porch furniture and the plain preview. Review the same house at the same camera before deciding on gardens, sheds or larger expansions.
+
+## Dining set contact
+The first furnished hillside capture showed the old outdoor table hanging over the slope and passing through the family window box. Keep the table outdoors. Fit it to a narrow supported apron beside the gate using the actual terrain at its corners. Preserve other building types.

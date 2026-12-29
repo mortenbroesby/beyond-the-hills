@@ -13,3 +13,7 @@ Completed village cottages and family cottages SHALL reflect current occupants a
 #### Scenario: Other structures
 - **WHEN** viewing construction, a placement preview or the personal cabin
 - **THEN** village household decorations are absent
+
+#### Scenario: Furnish a sloping site
+- **WHEN** a carpenter finishes a table for a hillside cottage
+- **THEN** the outdoor table and seats stand on a supported surface clear of the door and window boxes
