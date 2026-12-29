@@ -641,8 +641,6 @@ namespace Hills
                     if(!actor.Trestle || !actor.Trestle.enabled || !actor.Plane || !actor.Plane.enabled)
                         throw new System.Exception("Missing bench plane");
                     var plane=actor.Plane.transform;
-                    if(!actor.Model.IsTraveller && Vector3.Dot(actor.Model.RightGripAxis,Vector3.up)<.999f)
-                        throw new System.Exception("Wrist twisted away from the plane handle");
                     var body=actor.Body.transform;
                     var point=body.InverseTransformPoint(plane.position)/actor.Model.Stature;
                     if(Vector3.Dot(-plane.right,body.forward)<.999f || Abs(point.x)>.002f)
@@ -653,6 +651,8 @@ namespace Hills
                         throw new System.Exception("Plane off board "+sole);
                     for(int side=0;side<2;side++)
                     {
+                        if(!actor.Model.IsTraveller && Vector3.Dot(actor.Model.GripAxis(side),Vector3.up)<.999f)
+                            throw new System.Exception("Wrist twisted away from the plane handle");
                         var palm=plane.InverseTransformPoint(WorkerPalm(worker,side));
                         if(Vector3.Distance(palm,new Vector3(side==0 ? -.064f : .064f,.069f,0))>.012f)
                             throw new System.Exception("Lost plane grip "+palm);

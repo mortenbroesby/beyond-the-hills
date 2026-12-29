@@ -9,8 +9,8 @@ namespace Hills
         // Procedural arm targets for the traveller and the fitted villagers.
         enum Bone { LArm, LSleeve, LHand, RArm, RSleeve, RHand, Count }
 #if VALLEY_PROOF
-        // Fitted arm starts at 10 on the right, with the wrist two bones below.
-        internal Vector3 RightGripAxis => fitted.World[12].MultiplyVector(Vector3.forward).normalized;
+        // Wrist indices follow the fitted arm layout in VillageMotion.
+        internal Vector3 GripAxis(int side) => fitted.World[30-18*side].MultiplyVector(Vector3.forward).normalized;
         internal Vector3 Palm(int side) => joints[Arm(side)+2].MultiplyPoint3x4(Vector3.zero)*stature;
 #endif
         static int Arm(int side) => (int)(side==0 ? Bone.LArm : Bone.RArm);
@@ -260,7 +260,7 @@ namespace Hills
                     loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold,smile);
                 return;
             }
-            fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch,working ? default : idle,hold==Hold.Smith ? lift/stature : -1);
+            fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch,working ? default : idle,hold==Hold.Smith ? lift/stature : -1,planing);
             if(!working && idle.amount>0 && weight<1) Settle(idle.seconds,idle.amount*(1-weight));
             ApplySkin();
         }
