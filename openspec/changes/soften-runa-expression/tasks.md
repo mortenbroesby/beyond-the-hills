@@ -1,3 +1,7 @@
-- [ ] 1. Compare the current face with the smiling reference and locate landmarks.
-- [ ] 2. Adjust the face in the existing export and inspect matched views.
-- [ ] 3. Check export and packaged movement with the final face.
+- [x] 1. Compare the current face with the smiling reference and locate landmarks.
+- [x] 2. Adjust the face in the existing export and inspect matched views.
+- [x] 3. Check export and packaged movement with the final face.
+
+## Verification
+
+Compared the source face and smiling reference in art/runa-study. After npm run build only 285 face-material vertices changed relative to the arm revision, with no change to the shared atlas, source GLB or other cast members. Reviewed matched exports from the front, profiles, oblique views and rear. ValleyBuild.ProofMac passed runa-stride and carry-fish with the final expression. The difference is subtle at village zoom. Owner preference remains open.
