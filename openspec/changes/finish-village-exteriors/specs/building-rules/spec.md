@@ -36,3 +36,15 @@ A working quarry SHALL pair its crew with the winch and only carry stone on the 
 #### Scenario: Stop the winch
 - **WHEN** work stops or motion is reduced
 - **THEN** the parked basket is empty and the worker does not swing a pick at empty air
+
+#### Scenario: Load at contact
+- **WHEN** the empty skip reaches the stone surface
+- **THEN** the working section drops as the skip fills and stays down on ascent and collection, without awarding an extra cut
+- **AND** an interrupted batch leaves no permanent cut
+
+### Requirement: Longhouse roof shading
+The timber longhouse SHALL shade the area beneath its own eaves.
+
+#### Scenario: Inspect either slope
+- **WHEN** viewing the longhouse from each of the four map bearings
+- **THEN** no diagonal band of wall shade cuts across either shingled slope
