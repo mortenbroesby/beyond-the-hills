@@ -1,7 +1,7 @@
 ## Why
 
-Construction crews spread out at a gate but the current fitting action sends just one worker to the boards. A neighbour can keep sawing in the lift path.
+After reviewing the paired lift in #501, the owner prefers builders to surround the building and work independently. The identical trip to the stack drew everyone to one spot.
 
 ## What Changes
 
-Show a pair fitting a plank on larger builds. Keep a third worker clear. Preserve the solo animation, decisions 11, 12 and 22, the simulation, tools, stock and saves.
+Replace the shared lift with separate building positions. A lone builder retains the delivered board action. Keep the existing crew assignments, deliveries, project cost, elapsed labour and tool availability under decisions 11, 12 and 22.

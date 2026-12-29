@@ -48,6 +48,7 @@ namespace Hills
                 internal readonly Color32[] Colours;
                 internal readonly Vector4[] UV;
                 internal readonly float[] Arms;
+                internal readonly (int vertex, Vector3 shift)[] Smile;
                 internal readonly int[] Triangles, Sleeve, Plait;
                 internal readonly int Left, Right, Hem;
                 internal readonly Matrix4x4[] Bind=new Matrix4x4[4];
@@ -109,6 +110,8 @@ namespace Hills
                     for(int i=0;i<count;i++)
                         if(UV[i].z==4 && Frames[0][i].y<.78f) plait.Add(i);
                     Plait=plait.ToArray();
+                    Smile=new (int,Vector3)[input.ReadUInt16()];
+                    for(int i=0;i<Smile.Length;i++) Smile[i]=(input.ReadUInt16(),Point());
                     if(input.BaseStream.Position!=input.BaseStream.Length)
                         throw new InvalidDataException("Unexpected traveller pose data");
                 }
@@ -197,7 +200,7 @@ namespace Hills
             }
 
             internal void Pose(float cycle,float weight,Matrix4x4 torso,Matrix4x4[] joints,
-                bool loaded,float strike,float tend,float lift,float height,float run,Hold hold)
+                bool loaded,float strike,float tend,float lift,float height,float run,Hold hold,float smile)
             {
                 bool oneHanded=hold is Hold.Rod or Hold.Spear;
                 var frames=pattern.Frames;
@@ -281,6 +284,9 @@ namespace Hills
                     posed[i]-=trim[side]*InverseLerp(.60f,.81f,distance);
                     posed[i]+=.1f*(anchor-along)*Forearm[side];
                 }
+                if(smile>0)
+                    foreach(var (vertex,shift) in pattern.Smile)
+                        posed[vertex]+=torso.MultiplyVector(shift)*smile;
                 FitPack(height,phase,steps,weight,run);
                 Skin.vertices=posed;
                 Skin.RecalculateNormals();

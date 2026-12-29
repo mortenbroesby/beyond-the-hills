@@ -1,10 +1,10 @@
 ## ADDED Requirements
 
 ### Requirement: Build with the staged plank
-Construction SHALL show a builder using a delivered board without changing the order, cost or duration of work.
+Solo construction SHALL show a builder using a delivered board without changing the order, cost or duration of work.
 
 #### Scenario: Lift and fit
-- **WHEN** a staffed site advances through framing with staged planks
+- **WHEN** a site with one active builder advances through framing with staged planks
 - **THEN** a builder frees both hands and lifts the top piece at its delivered size
 - **AND** the same piece reaches the structure before that part of the stack is consumed
 

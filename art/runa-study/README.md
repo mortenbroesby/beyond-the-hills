@@ -1,5 +1,7 @@
 # Runa in motion
 
+The [expression study](Runa-expressions.png) guides the face sculpt. Use the relaxed left portrait for everyday play and the closed smile in the middle for happy moments. The toothy option stays in the study.
+
 Follow the [three-pass character workflow](../village-cast/README.md#review-every-character) from T-pose drawings through in-game review.
 
 The [lighter model](Runa-low-rig.glb) is the approved source for [playable Runa](../../Tools/Runa/README.md). The detailed model and drawings stay outside the game.

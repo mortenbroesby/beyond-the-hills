@@ -1,9 +1,13 @@
 ## ADDED Requirements
 
-### Requirement: A warmer resting expression
-Playable Runa SHALL have a gentle closed-mouth smile in her normal travelling pose.
+### Requirement: Runa's expression follows her activity
+Playable Runa SHALL normally use the relaxed left expression from the approved sheet and use its middle smile during happy moments.
 
-#### Scenario: Seen up close
-- **WHEN** Runa stands or moves with her face visible
-- **THEN** the corners of her mouth turn slightly up and the inner brows relax
-- **AND** her eyes, hair, freckles, outfit and silhouette remain recognizable
+#### Scenario: Everyday activity
+- **WHEN** Runa walks, waits or works without a happy event
+- **THEN** her brow and lips rest naturally without a fixed grin
+
+#### Scenario: A successful catch or gathering
+- **WHEN** Runa lands a fish, carries the catch home or attends the celebration at the square
+- **THEN** her lips, cheeks and lower eyelids show a gentle closed-mouth smile together
+- **AND** she returns to rest after the moment passes, with animation held on pause and transitions skipped for reduced motion

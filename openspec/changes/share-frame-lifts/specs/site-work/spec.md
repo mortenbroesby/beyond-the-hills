@@ -1,14 +1,14 @@
 ## ADDED Requirements
 
-### Requirement: A crew shares a frame lift
-A multi-plank site SHALL show two active builders sharing a single board when both are available during fitting.
+### Requirement: Independent crew work around the frame
+A staffed construction site SHALL show multiple builders working individually around the building.
 
-#### Scenario: Two or three builders at work
-- **WHEN** a crew lifts a staged board
-- **THEN** two builders set aside their tools and support different ends without overlapping
-- **AND** a third worker has a separate place outside the lift path
+#### Scenario: Two or three active builders
+- **WHEN** more than one builder is working on the same site
+- **THEN** each occupies a separate position relative to the entrance and performs their own construction motion
+- **AND** staged planks remain on the stack until consumed with no shared lift
 
-#### Scenario: Fewer hands
-- **WHEN** a builder leaves, work is suspended, motion is reduced or a checkpoint is restored
-- **THEN** the piece, grips and tools reflect the current workers and progress
-- **AND** no extra delivery, labour or worker is introduced
+#### Scenario: The crew changes
+- **WHEN** the player reduces the crew to one or restores a staffed checkpoint
+- **THEN** only actual builders appear at the site and the solo fitting action returns for one builder
+- **AND** materials, tool assignments, reduced motion and construction speed follow existing rules

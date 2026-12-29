@@ -7,3 +7,13 @@
 The previous StageBoards stopped after assigning one builder, irrespective of warehouse staffing. Decisions 11, 12 and 22 keep labour, stock and controls intact. ValleyBuild.ProofMac crew with VALLEY_WORK_FRAMES=1 captured the three-person warehouse. Reviewed the lift, tilt and return to work. A pair handles the board and the third worker stays clear. The movement is brisk with a full crew.
 
 After integrating 93085c25 the 1280 × 720 crew journey passed pause, reduced motion, helper release, solo grips, restore, shared contact, spacing and warehouse completion. Saw-feed and worker-motion also passed. Checked with python3 Tools/check-openspec.py origin/main and openspec validate --all --strict. No exhaustive visual pass over every building, terrain or tool combination.
+
+## Independent work supersedes the paired lift
+
+- [x] 4. Remove paired grips and position each active builder by the oriented footprint.
+- [x] 5. Verify two and three builders, reduced motion, release to solo, restore and completion.
+- [x] 6. Review packaged crew motion and recheck solo construction.
+
+The revised crew proof failed on #501 because the workers lifted staged timber. The first independent run exposed a missing trestle on the first frame after restore. A worker restored at a crew station now starts in the working pose.
+
+ValleyBuild.ProofMac with #503 passed crew at 1100 × 680 and 390 × 844. Reviewed CrewRestored and 50 VALLEY_WORK_FRAMES=1 samples at 20 Hz. Builders saw separately and work by hand, with the far worker partly obscured by the corner post at this bearing. Checked two and three stations, tool state, stock, reduced motion, reducing to one, restoring and completion. Worker-motion, recovery, forge and saw-feed passed at 1280 × 720. No exhaustive survey of every layout or bearing.
