@@ -29,17 +29,22 @@ namespace Hills
             memories=Resources.Load<Texture2D>("RedRibbon");
             landing=world.Centre;
             Vector3 Stream(int z)=>new Vector3(town.RiverX(z),0,z);
-            // Sample the continuous bank, since the width in tiles rounds the shore.
-            float west=Stream(1).x;
-            for(int i=0;i<120 && town.Rivers.At(west,1,true).Bank<0;i++) west-=.1f;
-            bankEdge=new Vector2(west,1);
-            var shore=new Vector3(west+1.02f,0,1);
-            glide=new BezierCurve(Stream(-6),Stream(-3),shore+Vector3.right*1.65f,shore);
+            // Fit the final tangent to the bank across the length of the hull.
+            float West(int z)
+            {
+                float x=town.RiverX(z);
+                for(int i=0;i<120 && town.Rivers.At(x,z,true).Bank<0;i++) x-=.05f;
+                return x;
+            }
+            bankEdge=new Vector2(West(1),1);
+            var along=new Vector3(West(2)-West(0),0,2).normalized;
+            var berth=new Vector3(bankEdge.x+.54f,0,bankEdge.y);
+            glide=new BezierCurve(Stream(-6),Stream(-3),berth-along*2,berth);
             riverFilm=PlayableGraph.Create("A letter at the bend");
             riverFilm.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             shot=ScriptPlayable<RiverShot>.Create(riverFilm);
             shot.GetBehaviour().Owner=this;
-            var output=ScriptPlayableOutput.Create(riverFilm,"Skiff and courier");
+            var output=ScriptPlayableOutput.Create(riverFilm,"Skiff and Signe");
             output.SetSourcePlayable(shot);
             riverFilm.Play();
             riverFilm.Evaluate(0);

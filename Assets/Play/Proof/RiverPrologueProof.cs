@@ -5,6 +5,21 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction LandingFrame(int step,bool hills)
+        {
+            if(step==1)
+            {
+                reduced=false;
+                StartValley(null,Town.RiverMeadow(9,Difficulty.Normal,false,hills));
+                BeginRiver();
+                RunFilm(LiveOffset+5);
+            }
+            RunFilm(.05f);
+            if(step==61 || step==81 || step==120) world.CheckSideLanding(step);
+            Shot($"Shore{step:000}");
+            return ProofAction.Hold;
+        }
+
         ProofAction FilmFrame(int step)
         {
             if(step==1) { reduced=false; StartValley(null,Town.RiverMeadow(9,Difficulty.Normal,false)); BeginRiver(); }
