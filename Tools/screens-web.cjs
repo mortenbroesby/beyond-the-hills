@@ -81,12 +81,19 @@ async function journey(browser,phone) {
     await snap('arrival')
     const dock=Math.max(140,w-302)
     const actions=dock+(phone?79:91)
+    const actionLabel=async()=>ink(await region(actions-23,h-38,46,19))
+    const idleLabel=await actionLabel()
+    assert.ok(idleLabel.some(Boolean),'Actions visible at arrival')
     await click(actions,h-46) // Actions
     await click(w-313,h-278) // Build
     await click(w-195,h-111) // Shelter
     await click(w/2+72,h-41) // Build shelter
-    // Wait for the Actions label. The progress card occupies the same space as Cook.
-    await waitForPanel('shelter actions',()=>region(actions-24,h-40,48,22))
+    // Cancel work also has pale text on navy. Match the actual idle label.
+    const shelterDeadline=Date.now()+90000
+    while(!similar(idleLabel,await actionLabel())) {
+      assert.ok(Date.now()<shelterDeadline,'waiting for Actions after building shelter')
+      await wait()
+    }
     await snap('shelter')
     await click(actions,h-46)
     await click(w-195,h-135) // Found village

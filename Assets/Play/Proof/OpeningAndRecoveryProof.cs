@@ -1194,6 +1194,16 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void CheckConfirmationCancel()
+        {
+            SyncDialog();
+            if(dialogRoot.Q<UnityEngine.UIElements.Button>("Confirm")?.enabledSelf!=true)
+                throw new Exception("Missing confirmation");
+            Back();
+            SyncDialog();
+            if(panel!=Panel.Title || dialogRoot.childCount!=0) throw new Exception("Confirmation cancel");
+        }
+
         ProofAction CheckSatinMenu(int step)
         {
             switch(step)
@@ -1235,7 +1245,7 @@ namespace Hills
                 case 6:
                     GuestAction("New valley");
                     if(panel!=Panel.StartOver) throw new Exception("New valley needs confirmation");
-                    Back();
+                    CheckConfirmationCancel();
                     break;
                 case 7:
                     GuestAction("Continue");
@@ -4132,16 +4142,8 @@ namespace Hills
                     SyncDialog();
                     SubmitButton(dialogRoot.Q<Button>("Close"));
                     if(panel!=Panel.Title) throw new Exception("Lost title");
-                    foreach(var confirmation in new[]{Panel.StartOver,Panel.Quit})
-                    {
-                        ConfirmFrom(confirmation);
-                        SyncDialog();
-                        if(!dialogRoot.Q<UnityEngine.UIElements.Button>("Confirm").enabledSelf)
-                            throw new Exception("Missing confirmation");
-                        Back();
-                        SyncDialog();
-                        if(panel!=Panel.Title || dialogRoot.childCount!=0) throw new Exception("Confirmation cancel");
-                    }
+                    ConfirmFrom(Panel.Quit);
+                    CheckConfirmationCancel();
                     break;
                 case 12:
                     BeginRunaProof(true);

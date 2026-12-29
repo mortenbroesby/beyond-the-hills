@@ -58,7 +58,7 @@ Recruit at least five unfamiliar players per role for a formative test. Give eac
 - [x] Record approval before implementation in aa9ae4a4. Keep both normal starts and preserve the alternate general fishing route.
 - [x] Verify simulation target identity and interruption with `dotnet build Tests -c Release --artifacts-path /tmp/phone-target-tests`, followed by the Release runner with `--banks` and with no arguments. The first failing check preceded the resolver. Coverage includes same-cell replacement, a second tree appearing, cancellation, pack capacity, the exact shore, an unreachable route and 160 passive ticks.
 - [x] Check the first 390×844 Mac player pass with `phone`, `today` and `builder-book`. The phone proof starts via the menu before a fixed seed 9 scene for competing trees and a clear shore. Today verifies first entry without a manual save, planner recovery, optional mail and an expiring request. These are scripted journeys.
-- [ ] Recheck the integrated game across views. The initial dock and mail checks opened the journal before testing its first invitation. The targets replay expected a distant shortcut after packing up camp. Keep a fresh invitation path and exercise deliberate Gather travel separately.
+- [x] Recheck the integrated game across views. The initial dock and mail checks opened the journal before testing its first invitation. The targets replay expected a distant shortcut after packing up camp. Keep a fresh invitation path and exercise deliberate Gather travel separately.
 
 ### Second pass
 
@@ -69,3 +69,14 @@ The next targeted Release run passed `--banks` for two crops sharing a tile, sto
 ### Player review
 
 The updated `phone` check verifies one press for a single fir, shore or turnip. It submits a cut across an ambiguous transition and checks no work started. At 390×844, `phone`, `targets` and `carry-fish` passed including the stock increase on Runa's arrival. The village work button was isolated above the right edge when no neighbour was present. Attach its labelled tab to the dock and rerun after integrating the timber changes from #491.
+
+### Integrated pass · PR #490
+
+- [x] Recheck after #491. The Mac player from f82b05eb passed `phone` at 390×844, 844×390 and 1280×800. At 390×844 it also passed `dock`, `today`, `targets`, `mail`, `builder-book`, `carry-fish`, `reeling`, `long-cast` and `work-menu`. The Work tab is attached. The desktop action shows F. The shore proof checks the selected tile and the first cast.
+- [x] Check numbered Web export valley-49001-f82b05eb. With Chrome touch emulation at 390×844, Normal River Meadow, Play → River Meadow → Start as Runa took three taps. Tapping the distant trunk and pressing Cut fir took two. The tree became a sapling, the pack showed two logs including the starting log and the surrounding grove offered Choose. Two joystick drags brought Runa to the bank. Fish started a perch cast with one tap. These were ordinary controls on a fresh random map. No timed newcomer result is inferred.
+- [x] Replay `Tools/opening-web.cjs` with the map choice before difficulty and after save replacement. Back from map selection previously picked Highlands in the test. Verified loading in both orientations, cancelling replacement, one-tap Continue into Village and confirmed replacement with Runa. `Tools/settings-web.cjs` passed on phone and desktop.
+- [ ] Keep the wider matrix open for physical devices, the full 30-minute newcomer sessions, dense village frame profiling, simultaneous gesture edge cases and the remaining work in 2.3. No manual deployment.
+- [x] Run `Tools/screens-web.cjs` at 1280×720 with a mouse and 390×844 with touch. Compare the Actions lettering with the arrival frame so Cancel work cannot be mistaken for completed construction. Both passed through shelter, founding, planner choice, Pack, role switch, day report, Build, preview cancellation and Knowledge.
+- [x] Inspect the 390×844 browser arrival, shelter and village frames and Mac dock rest, drag and release. The joystick stays at the lower left and Cook sits over the right dock. The planner replaces both regions. The village toolbar sits at the bottom. On the Mac landscape phone the action group stays at the lower right. At desktop size the right group remains with no touch stick.
+- [x] Both `recovery` and `satin-menu` passed at 390×844. The former forced a replacement dialog on a title with no saved game. The latter now checks Confirm and cancel with a real save. Recovery still checks Quit.
+- [x] Replay the complete opening check over the temporary HTTPS tunnel including both starts, save recovery and replacement. The numbered Web build has the same gameplay as this review update, which changes only checks and documentation.
