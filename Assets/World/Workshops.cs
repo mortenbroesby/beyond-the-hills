@@ -221,7 +221,7 @@ namespace Hills
                     for(int i=-2;i<=2;i++)
                         Block(.33f+i*.1f,.697f,front-.056f,.096f,.927f,.038f,Weather(Dye(personal ? 0xd89540 : 0x606338)));
                     Block(.46f,.68f,front-.09f,.056f,.09f,.052f,Iron);
-                    Block(.33f,.112f,front-.13f,.64f,.18f,.31f,Stone);
+                    if(!hillside) Block(.33f,.112f,front-.13f,.64f,.18f,.31f,Stone);
                 }
                 else
                 {
