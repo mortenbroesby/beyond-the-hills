@@ -38,3 +38,14 @@ The original ProofMac skiff-flat failed with “Bow points at Signe”. After fi
 - [x] 5.2 Check the blend, Skip, cleanup and letter handoff in portrait and widescreen.
 
 ProofMac reproduced the earlier rise on skiff-flat. The replacement passed 131-frame pose checks in River Meadow (960×540, 844×390) and Grassy Highlands (390×844). Reviewed both sides of the one-second dissolve and the midpoint. The camera holds the shoreline and Skip remains at the upper right. River-opening passed at 390×844 and 1280×720 including Skip during the blend, texture release, camera restoration and normal letter delivery. Mac only. Physical phones and WebGL not rerun for this cut.
+
+## 6. Phone framing
+- [x] 6.1 Bundle the original Web artwork, check startup cost and frame the paintings for phone screens.
+- [x] 6.2 Separate painted and live skiffs without changing the later shore dissolve.
+- [x] 6.3 Review portrait, short landscape and desktop player evidence, skip and delivery. Record Web verification limits.
+
+The Web importer previously capped the four-panel sheet at 512 pixels. The packaged Web player now contains the 1672 × 941 original. With the new portrait framing the opening crop spans about 305 source pixels at 393 × 852. Chrome touch emulation at 3× device scale confirmed a detailed first frame, no separate RedRibbon request, no page or player errors and a working Skip back to Runa with the journal notice and lower-left stick.
+
+ValleyBuild.Web and Tools/web-assets.py measured 66,335,231 of 80,000,000 startup bytes. The local comparison build with deferred art measured 61,170,364. The difference includes minor code changes. Physical iOS Safari and connection-specific performance remain untested.
+
+ValleyBuild.ProofMac river-opening passed at 390 × 844, 844 × 390 and 1280 × 720, including Skip and normal delivery. Reviewed the painted subjects, two-line captions clear of the seal and ribbon, upper-right Skip and fade. The inactive HUD stays hidden until handoff. These player checks preceded the independent Village Hall merge.

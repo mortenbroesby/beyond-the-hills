@@ -13,3 +13,7 @@ Introduce the river, Signe and Runa through a skippable live camera sequence. Le
 ## Impact
 
 Unity presentation, input, journal and packaged proof. Use the actual chosen map, existing art and resident. No paid assets or mandatory tutorial.
+
+## Phone framing
+
+On a portrait phone the preview crops away the mill and magnifies a small section of each painting. Restore scene context and detail for the four memories and keep the transition to the live river legible. Decisions 11 and 27 remain unchanged.
