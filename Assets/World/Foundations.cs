@@ -97,8 +97,6 @@ namespace Hills
             if(kind==Kind.Tavern) props.SetFloat("_Inn",1);
             if(kind==Kind.Longhouse) props.SetVector("_LonghouseRoof",BuildingModel.LonghouseRoof);
             body.SetPropertyBlock(props);
-            if(stage!=4) return root;
-
             Transform Machine(string label,Mesh mesh,Vector3 position)
             {
                 var part=Draw(label,mesh,solidSurface,root);
@@ -107,6 +105,12 @@ namespace Hills
                 part.transform.localPosition=position;
                 return part.transform;
             }
+            if(kind==Kind.Quarry && stage>=3)
+            {
+                if(!quarryJib) quarryJib=Keep(new BuildingModel().QuarryJib());
+                Machine("Jib",quarryJib,BuildingModel.JibPivot);
+            }
+            if(stage!=4) return root;
             if(kind==Kind.Windmill)
             {
                 if(!sailMesh) sailMesh=Keep(new BuildingModel().Sails());

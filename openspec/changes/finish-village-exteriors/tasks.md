@@ -33,3 +33,11 @@
 - At 1c0ea27d both slopes showed diagonal bands near the hoods. A local ProofMac survey at 900×600 after the correction showed continuous shingle courses from all four bearings. The village hall front and back PNGs matched the previous captures byte for byte.
 - Followed a real 80-tick quarry shift in the Mac player. The basket was empty at 47 remaining, loaded over the missing section at 44, and the same hole was visible during ascent and after collection. Also sampled the nine final-layer positions and the cap by setting explicit cut counts. Removed temporary camera and positioning code.
 - With regular ProofMac, trade-shift checks the first visible cut at contact and on ascent, still zero committed until one at collection. Reduced motion parks the empty basket at the committed depth. The simulation was unchanged. This supersedes the earlier pickup timing above. No physical phone or local WebGL build for this correction.
+
+## Turn the derrick
+- [x] 11. Swing the loaded skip to the operator, match the handoff and return empty.
+- [x] 12. Verify reach, cargo, return, reduced motion and delivery in the player.
+
+- Added a separately pivoted timber jib above the fixed trestle. One shared mesh and one extra renderer per completed quarry allow the pulley to swing 74 degrees without moving the deck. Construction fits the jib at stage three. The worker steps onto the path, takes the load with both hands and leaves while the empty basket returns. This replaces the earlier instant handoff over the pit.
+- In a local Mac player study recorded 105 consecutive frames at 20 Hz. Reviewed the rising load, turn, reach, collection and return. At frame 80 the operator reached the basket with one tick left. At 81 the worker had the stone and one cut was complete. The empty crane returned while the worker carried it away. Removed the diagnostic framing before the standard build.
+- The existing trade-shift proof passed on Mac at 1280×720. It checks both palms against the load in basket coordinates, pulley alignment, reduced motion, empty return, stone transfer and delivery. The reach uses the existing two-hand pose. At higher game speeds fewer frames of the same shift are visible. No simulation or save changes.
