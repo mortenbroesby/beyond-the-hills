@@ -9,3 +9,5 @@ Sample complete cycles in worker-motion. Inspect packaged frames at fixed and ro
 ## Lodge stock
 
 Keep the chopping block, remove the static pile and use the existing inventory rack. Check an empty lodge, a delivery and removal of the final log in the player.
+
+The worker replay reached the full journey’s road-loop check at frame 349. Scope that check and its Back action to the full journey so the worker run can finish.

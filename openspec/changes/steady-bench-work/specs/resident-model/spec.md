@@ -14,3 +14,8 @@ Builders SHALL brace the workpiece and use distinct hammer and saw strokes witho
 #### Scenario: Pause the work
 - **WHEN** work pauses or motion is reduced
 - **THEN** the pose holds or rests on the workpiece without losing the underlying stroke phase
+
+#### Scenario: Worker replay reaches the roof
+- **WHEN** the worker replay passes frame 349
+- **THEN** it continues through construction without running road input from the full journey
+- **AND** the full journey still rejects a second route to the workshop
