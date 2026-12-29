@@ -88,11 +88,11 @@ function sculptFace(position, base) {
       Math.exp(-(((Math.abs(x) - cx) / width) ** 2 + ((y - cy) / height) ** 2));
     const corner = mask(.025, 1.482, .012, .015);
     const cheek = mask(.037, 1.517, .019, .021);
-    const brow = mask(.016, 1.562, .018, .009);
+    const brow = mask(.016, 1.562, .019, .013);
     const lid = mask(.032, 1.537, .017, .008);
     const side = Math.sign(x);
     position.setXYZ(i, x + side * .001 * corner,
-      y + .0013 * corner + .004 * brow, z + .001 * cheek);
+      y + .0013 * corner + .0065 * brow, z + .001 * cheek);
 
     const shift = [side * .0024 * corner,
       .0036 * corner + .0027 * cheek + .0016 * lid,
