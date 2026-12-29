@@ -2696,7 +2696,7 @@ namespace Hills
                     return;
                 }
                 // After the branch capture, try to close the loop via the workshop gate.
-                if(frame==349 && tool==Tool.Inspect)
+                if(scenario==null && frame==349 && tool==Tool.Inspect)
                 {
                     RoadMode();
                     RoadPoint(new Vector2Int(3,3));
@@ -2709,7 +2709,7 @@ namespace Hills
                     Debug.Log("VALLEY second workshop route rejected");
                     return;
                 }
-                if(frame==349) Back();
+                if(scenario==null && frame==349) Back();
                 frame++;
                 var action=scenario switch
                 {
