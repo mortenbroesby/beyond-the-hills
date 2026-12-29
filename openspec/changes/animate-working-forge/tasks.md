@@ -5,7 +5,7 @@
 - [x] 1.3 Reproduce the approved long-arm forge, stroke and impact in all orientations.
 - [x] 1.4 Pose the assigned resident with apron, tongs and treadle, then restore normal work.
 - [x] 1.5 Check the four round log columns and the clear view through the front.
-- [ ] 1.6 Inspect the partially filled bucket from the playable camera.
+- [x] 1.6 Inspect the partially filled bucket from the playable camera.
 
 ## 2. Review
 
@@ -26,3 +26,4 @@
 - d6d3397f passed ValleyBuild.Web, dotnet run --project Tests -c Release, locked restore and Release run of Tools/SimulationProperties and all six Tools/VillageLab/test_lab.py tests. No deployment.
 - Tools/settings-web.cjs and Tools/screens-web.cjs passed with the candidate Web export in Chrome at desktop and emulated phone sizes. These verify ordinary controls and navigation, not a late-game forge in Web. In the 390-resident capture the joystick sits at bottom left and actions at bottom right. The existing note from Signe is outside the forge work.
 - After integrating #501 at f1d6458e, rebuilt ProofMac and passed forge (1260×800 and 390×844), crew and runa-stride. The merge retains both grips for paired studs and the separate smith targets. Web and motion footage predate the #501 integration. Physical phone and owner visual acceptance remain open.
+- aaf5e5ca. Rebuilt ProofMac and passed forge at 1260×800 and 390×844, plus the 144-frame forge-motion capture. Forge1Start in portrait and Forge2Lift and Forge6Turn on desktop show a recessed teal surface, stave ends, handle and two iron bands. The close portrait crop cuts into the right edge of the yard. The wider portrait view shows the complete bucket. The Web export predates this model-only adjustment.
