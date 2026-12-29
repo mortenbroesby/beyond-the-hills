@@ -1998,6 +1998,7 @@ namespace Hills
                 if(!runa.Catch) throw new Exception("Expected trout on walk home");
                 if(step>3) world.Turn(1,true);
                 Advance(.12f);
+                if(step==4) world.VerifySmile(runa,true);
                 world.Focus(runa.X,runa.Z);
                 world.Size=zoom=1.05f;
                 if(step==6)
@@ -2021,6 +2022,8 @@ namespace Hills
                 }
                 if(carrier.Catch || town.Fish<=before)
                     throw new Exception($"Missing delivery · carrying {carrier.Catch} · hall {before} → {town.Fish}");
+                Advance(.6f);
+                world.VerifySmile(carrier,false);
             }
             return ProofAction.Hold;
         }

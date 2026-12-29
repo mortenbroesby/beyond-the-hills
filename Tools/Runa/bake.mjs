@@ -77,24 +77,34 @@ function armMark(mesh, x) {
   return Math.sign(x) * .81;
 }
 
-// Rest-space metres on the approved travelling face. Ease the lip corners
-// up into the cheeks and soften the inward slope of the brows.
-function softenExpression(position) {
+// Shape the rest face in bind-space metres, then export only the vertices
+// that move in a smile. Both use the same lip seam and painted freckles.
+const smile = [];
+function sculptFace(position, base) {
   for (let i = 0; i < position.count; i++) {
-    const x = Math.abs(position.getX(i)), y = position.getY(i);
-    if (position.getZ(i) < .06) continue;
-    const corner = T.MathUtils.smoothstep(x, .003, .026)
-      * (1 - T.MathUtils.smoothstep(x, .028, .05));
-    const smile = corner * Math.exp(-(((y - 1.482) / .017) ** 2));
-    const brow = Math.exp(-(((x - .016) / .017) ** 2 + ((y - 1.562) / .008) ** 2));
-    position.setY(i, y + .0055 * smile + .0028 * brow);
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    if (z < .06) continue;
+    const mask = (cx, cy, width, height) =>
+      Math.exp(-(((Math.abs(x) - cx) / width) ** 2 + ((y - cy) / height) ** 2));
+    const corner = mask(.025, 1.482, .012, .015);
+    const cheek = mask(.037, 1.517, .019, .021);
+    const brow = mask(.016, 1.562, .018, .009);
+    const lid = mask(.032, 1.537, .017, .008);
+    const side = Math.sign(x);
+    position.setXYZ(i, x + side * .001 * corner,
+      y + .0013 * corner + .004 * brow, z + .001 * cheek);
+
+    const shift = [side * .0024 * corner,
+      .0036 * corner + .0027 * cheek + .0016 * lid,
+      .0022 * cheek - .001 * corner].map(v => Math.round(v * 5600));
+    if (shift.some(Boolean)) smile.push([base + i, ...shift]);
   }
 }
 
 scene.traverse((o) => {
   if (!o.isMesh) return;
   const { position, uv, color } = o.geometry.attributes;
-  if (o.name === 'Face') softenExpression(position);
+  if (o.name === 'Face') sculptFace(position, vertices.length);
   const map = slot(o.material);
   const base = vertices.length;
   for (let i = 0; i < position.count; i++) {
@@ -108,7 +118,7 @@ scene.traverse((o) => {
 console.log(vertices.length, 'vertices', indices.length / 3, 'triangles');
 if (vertices.length > 12000) throw Error('Exceeds resident vertex budget');
 const frames = 20;
-const buf = Buffer.alloc(12 + 36 + vertices.length * (16 + 6 * (2 * frames + 1)) + indices.length * 2);
+const buf = Buffer.alloc(12 + 36 + vertices.length * (16 + 6 * (2 * frames + 1)) + indices.length * 2 + 2 + smile.length * 8);
 let offset = 0;
 function byte(n) {
   buf.writeUInt8(n, offset++);
@@ -189,6 +199,8 @@ for (const name of ['Walk', 'Run']) {
     restore?.();
   }
 }
+short(smile.length);
+for (const delta of smile) for (const n of delta) short(n);
 if (offset !== buf.length) throw Error('Unexpected mesh layout');
 fs.writeFileSync(output + 'Runa.bytes', buf);
 await bakeCast(scene, mixer, animations, output, copyTile);

@@ -344,6 +344,19 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
 #if VALLEY_PROOF
+        internal void VerifySmile(Worker worker,bool expected)
+        {
+            var actor=walkers[town.Workers.IndexOf(worker)];
+            float value=actor.Smile;
+            Refresh(0);
+            if((value>0)!=expected || actor.Smile!=value)
+                throw new System.Exception($"Unexpected paused expression {value} → {actor.Smile}");
+            Refresh(0,true);
+            if(actor.Smile!=(expected ? 1 : 0))
+                throw new System.Exception("Unexpected reduced expression");
+            Refresh(0);
+        }
+
         internal Vector3 WorkerPalm(Worker worker,int side)
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
@@ -429,6 +442,8 @@ namespace Hills
             public MeshFilter Filter,ToolFilter;
             public Vector2 Previous, Velocity;
             public bool Positioned;
+            public int PersonalFish;
+            public float Smile,CatchJoy;
             public ResidentRig Model;
             public MeshFilter Bag;
             public Vector3 Heading=Vector3.back;
@@ -576,7 +591,7 @@ namespace Hills
                 solid.enabled=false;
                 var tool=Draw("Work tool",hammer,wood,root);
                 walkers.Insert(i,new Walker {
-                    Resident=w, Root=root, Previous=new Vector2(w.FootX,w.FootZ), Heading=Quaternion.Euler(0,20+10*(w.Face%5),0)*Vector3.back,
+                    Resident=w, PersonalFish=town.PersonalFish, Root=root, Previous=new Vector2(w.FootX,w.FootZ), Heading=Quaternion.Euler(0,20+10*(w.Face%5),0)*Vector3.back,
                     Hammer=tool,ToolFilter=tool.GetComponent<MeshFilter>(),
                     Solid=solid, Filter=solid.GetComponent<MeshFilter>(),
                     Model=model, Body=body,
@@ -744,6 +759,14 @@ namespace Hills
             {
                 var w=town.Workers[i];
                 var actor=walkers[i];
+                if(actor.Model.IsTraveller)
+                {
+                    actor.CatchJoy=town.PersonalFish>actor.PersonalFish ? 2 : Max(0,actor.CatchJoy-delta);
+                    actor.PersonalFish=town.PersonalFish;
+                    bool happy=actor.CatchJoy>0 || w.Catch || town.Dances(w) || town.Gathering && town.AtSquare;
+                    float target=happy ? 1 : 0;
+                    actor.Smile=reduced ? target : MoveTowards(actor.Smile,target,delta*3.5f);
+                }
                 bool visible=w.Task!=Work.Sleeping;
                 if(actor.Root.gameObject.activeSelf!=visible) actor.Root.gameObject.SetActive(visible);
                 if(!visible) { actor.Reach=default; actor.Cut=null; actor.Cutting=false; actor.Positioned=false; actor.Velocity=Vector2.zero; continue; }
@@ -987,7 +1010,7 @@ namespace Hills
                     float inward=workplace?.Kind==Kind.Warehouse ? 90 : 55;
                     float angle=station switch { 0=>0, 1=>inward, 2=>-inward, _=>-32 };
                     actor.Heading=Quaternion.Euler(0,90*side+angle,0)*Vector3.forward;
-                    actor.Setup=reduced ? 1 : MoveTowards(actor.Setup,1,delta*2.7f);
+                    actor.Setup=reduced || station>=0 && !actor.Positioned ? 1 : MoveTowards(actor.Setup,1,delta*2.7f);
                     float ticks=w.Face*5-w.Timer+(float)town.Fraction;
                     float phase=Repeat(ticks/18f,1);
                     if(w.HasHammer)
@@ -1101,7 +1124,7 @@ namespace Hills
                         w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
                         lift>0 && job==null && !casting && !feeding && !picking ? pitch : null,
-                        actor.Rest>0 ? (clock*(.93f+.017f*(w.Face%9))+w.Face*2.71f,actor.Rest) : default);
+                        actor.Rest>0 ? (clock*(.93f+.017f*(w.Face%9))+w.Face*2.71f,actor.Rest) : default,actor.Smile);
                     if(w.Adventurer) OutfitTraveller(actor.Model,actor.Body.transform,ref actor.Bag);
                 }
                 var facing=actor.Positioned && job==null && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,returning ? workDelta : delta)

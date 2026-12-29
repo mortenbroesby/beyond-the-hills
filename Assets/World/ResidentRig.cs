@@ -18,7 +18,7 @@ namespace Hills
         internal readonly Mesh Skin;
         internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, Feed, Winch, Flint, Rod, Spear }
         internal Quaternion LoadRotation {get; private set;}
-        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float seconds,float amount) idle)? previous;
+        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float seconds,float amount) idle,float smile)? previous;
         internal Vector3 Belt {get; private set;}
         internal Vector3 ToolGrip {get; private set;}
         internal Vector3 Grip {get; private set;}
@@ -82,10 +82,10 @@ namespace Hills
         internal static Quaternion AxeRotation(float strike) =>
             Quaternion.Euler(Lerp(-18,115,strike),Lerp(8,-32,strike),0);
 
-        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default,float? pitch=null,(float seconds,float amount) idle=default)
+        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default,float? pitch=null,(float seconds,float amount) idle=default,float smile=0)
         {
             run*=weight;
-            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold,feed,pitch,idle);
+            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold,feed,pitch,idle,smile);
             if(previous==pose) return;
             previous=pose;
             bool loaded=cargo!=Good.None;
@@ -248,7 +248,7 @@ namespace Hills
             {
                 // Locomotion already includes weight shift, shoulder rotation and forward lean.
                 traveller.Pose(cycle,weight,working ? torso : Matrix4x4.identity,joints,
-                    loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold);
+                    loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold,smile);
                 return;
             }
             fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch,working ? default : idle);
