@@ -79,7 +79,7 @@ namespace Hills
                 for(int side=-1;side<=1;side+=2)
                 {
                     float z=PitZ+side*.259f;
-                    Block(.79f,.97f,z,.133f,1.63f,.136f,Weather(Oak));
+                    Post(.79f,.97f,z,.133f,1.63f,.136f,Weather(Oak));
                     Beam(new Vector3(1.37f,.21f,z),new Vector3(.79f,1.69f,z),.103f,Bark);
                     Beam(new Vector3(.79f,.97f,z),new Vector3(-.12f,1.87f,PitZ+side*.073f),.091f,Heart);
                     Beam(new Vector3(1.18f,1.69f,z),new Vector3(-.46f,1.98f,PitZ+side*.073f),.126f,Oak);
@@ -94,12 +94,16 @@ namespace Hills
             {
                 Log(new Vector3(PitX,Pulley,PitZ-.116f),new Vector3(PitX,Pulley,PitZ+.116f),.103f,Iron,Iron);
                 for(int side=-1;side<=1;side+=2)
-                    Block(1.09f,.395f,PitZ+side*.211f,.108f,.49f,.096f,Bark);
+                    Post(1.09f,.395f,PitZ+side*.211f,.108f,.49f,.096f,Bark);
                 Beam(new Vector3(1.19f,.67f,PitZ),new Vector3(1.04f,1.84f,PitZ),.028f,Rope);
                 Beam(new Vector3(1.04f,1.84f,PitZ),new Vector3(PitX,2.035f,PitZ),.028f,Rope);
                 Block(1.14f,1.55f,.76f,.026f,.24f,.024f,Iron);
                 Block(1.14f,1.41f,.76f,.103f,.129f,.103f,Amber);
                 Block(1.14f,1.49f,.76f,.14f,.041f,.14f,Iron);
+                Block(1.14f,1.34f,.76f,.126f,.029f,.126f,Iron);
+                for(int i=-1;i<=1;i+=2)
+                for(int j=-1;j<=1;j+=2)
+                    Block(1.14f+.05f*i,1.41f,.76f+.05f*j,.014f,.132f,.014f,Iron);
             }
             if(stage==4)
             {
