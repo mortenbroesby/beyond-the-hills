@@ -186,6 +186,212 @@ namespace Hills
         }
 
         Vector3 savedMillGrip;
+        // Compare the same two foundations across all three operating loads.
+        ProofAction RecordSteam(int step)
+        {
+            int frame=(step-1)%48,mode=(step-1)/48;
+            if(mode==3) return ProofAction.Finish;
+            if(frame==0)
+            {
+                bool grid=mode==0;
+                var valley=new Town {DayTick=1200};
+                var boiler=new YardMachine {Kind=Machine.Boiler,X=-8,Z=-8,Logs=2};
+                var drive=new YardMachine {Kind=grid ? Machine.Dynamo : Machine.Engine,X=-4,Z=-8};
+                valley.Machines.Add(boiler);
+                valley.Machines.Add(drive);
+                var site=new Site {Kind=mode==2 ? Kind.Quarry : Kind.Sawmill,Complete=true,X=1,Z=-8,
+                    Motor=grid,Feeder=grid,Adapter=!grid,StockTarget=20};
+                if(site.Kind==Kind.Sawmill) site.Stores[(int)Good.Log]=1;
+                if(grid) valley.Poles.Add(new Pole(-2,-6));
+                valley.RegisterSite(site);
+                valley.Priority=1;
+                for(int i=0;i<1200 && !valley.SteamRunning(drive);i++) valley.Tick(.05f);
+                if(!valley.SteamRunning(drive)) throw new Exception("No steam for "+mode+" "+site.Status);
+                StartValley(null,valley);
+                Deselect();
+                paused=reduced=false;
+                speed=1;
+                world.RotateMap(-45-world.Yaw);
+                FrameWorkshop(grid ? -5.5f : -1.35f,-7.5f,grid ? 2.85f : 3.8f);
+                world.Refresh(0);
+            }
+            else Advance(1f/24);
+            Shot($"Steam{step:D3}");
+            return ProofAction.Hold;
+        }
+
+        ProofAction CheckSteam(int step)
+        {
+            void Plan(Machine k)
+            {
+                OpenPower();
+                ChoosePlan(2+Array.IndexOf(GridMachines,k));
+                if(tool!=Tool.Machinery || planning!=k) throw new Exception("Open "+k);
+            }
+            void Aim(Machine k,int x,int z)
+            {
+                AimPad(new YardMachine {Kind=k,X=x,Z=z});
+                Pick(world.PoleScreen(x,z,0));
+                RefreshScreen();
+                if(target!=new Vector2Int(x,z) || world.VisibleMachines!=town.Machines.Count+1)
+                    throw new Exception($"Missing {k} preview at {target} · "+town.MachineIssue(k,x,z,false));
+            }
+            void Build(Machine k,int x,int z)
+            {
+                PressPower("Build");
+                if(town.MachineAt(x,z)?.Kind!=k) throw new Exception(k+" "+town.MachineIssue(k,x,z,false));
+            }
+            void Fit(Kind kind,int x,int z)
+            {
+                if(!town.CanPlace(kind,x,z)) throw new Exception("No room for "+kind);
+                town.RegisterSite(new Site {Kind=kind,X=x,Z=z,Complete=true});
+                FrameWorkshop(x,z,4);
+                SelectSite(town.Sites.Count-1,false);
+                PressOrder(MapCommand.Motor);
+                if(kind==Kind.Sawmill) PressPower("Steam adapter");
+                PressPower("Fit adapter");
+                if(!SelectedSite.Adapter) throw new Exception("Fit "+kind);
+            }
+            void View(float x,float z,float width,string name)
+            {
+                Map();
+                Deselect();
+                world.RotateMap(-45-world.Yaw);
+                FrameWorkshop(x,z,width);
+                world.Refresh(0);
+                RefreshScreen();
+                Shot(name);
+            }
+            switch(step)
+            {
+                case 1:
+                    difficulty=Difficulty.Easy;
+                    chosenValley=Valley.Meadow;
+                    BeginVillageProof();
+                    town.SetStock(Good.Plank,19);
+                    town.SetStock(Good.Log,12);
+                    town.CopperIngots=1;
+                    town.Wire=6;
+                    town.Gears=8;
+                    OpenPower();
+                    int plan=2+Array.IndexOf(GridMachines,Machine.Boiler);
+                    buildOffset=PlanOffset(plan);
+                    TapPlan(plan);
+                    Shot("SteamPlans");
+                    break;
+                case 2:
+                    TapPlan(expandedPlan,true);
+                    Aim(Machine.Boiler,-8,-8);
+                    Shot("BoilerPreview");
+                    break;
+                case 3:
+                    PressPower("Cancel");
+                    if(town.Machines.Count!=0 || town.Gears!=8) throw new Exception("Cancel steam placement");
+                    Plan(Machine.Boiler);
+                    Aim(Machine.Boiler,-8,-8);
+                    Build(Machine.Boiler,-8,-8);
+                    PressPower("Deliver 2 logs");
+                    UntilYard(Machine.Boiler,m=>m.Logs==2);
+                    Shot("BoilerDelivery");
+                    break;
+                case 4:
+                    PressPower("Done");
+                    Plan(Machine.Engine);
+                    Aim(Machine.Engine,-4,-8);
+                    Shot("EnginePreview");
+                    break;
+                case 5:
+                    Build(Machine.Engine,-4,-8);
+                    PressPower("View linked boiler");
+                    if(target!=new Vector2Int(-8,-8)) throw new Exception("Find boiler");
+                    PressPower("Done");
+                    View(-5.5f,-7.5f,narrow ? 5.2f : 2.95f,"SteamPair");
+                    break;
+                case 6:
+                    world.RotateMap(45);
+                    FrameWorkshop(-5.5f,-7.5f,narrow ? 4.65f : 4.1f);
+                    world.Refresh(0);
+                    Shot("SteamAngle");
+                    break;
+                case 7:
+                    if(!town.ChangePole(-6,-4,false)) throw new Exception("Steam pole");
+                    Plan(Machine.Dynamo);
+                    Aim(Machine.Dynamo,-8,-4);
+                    Build(Machine.Dynamo,-8,-4);
+                    Shot("SteamGrid");
+                    break;
+                case 8:
+                    PressPower("Done");
+                    world.RotateMap(-28-world.Yaw);
+                    FrameWorkshop(-7.5f,-3.5f,narrow ? 2.65f : 2.25f);
+                    world.Refresh(0);
+                    Shot("GeneratorFront");
+                    break;
+                case 9:
+                    world.RotateMap(-world.Yaw);
+                    Plan(Machine.Workshop);
+                    Aim(Machine.Workshop,-8,-1);
+                    Build(Machine.Workshop,-8,-1);
+                    PressPower("Draw 4 wire");
+                    UntilYard(Machine.Dynamo,m=>town.SteamRunning(m));
+                    if(!Save()) throw new Exception("Dynamo checkpoint");
+                    Map();
+                    FrameWorkshop(-7.5f,-4.5f,4.0f);
+                    world.Refresh(0);
+                    Shot("SteamElectric");
+                    break;
+                case 10:
+                    StartValley(saved);
+                    UntilYard(Machine.Workshop,m=>m.Batch==HandBatch.None);
+                    if(town.CopperIngots!=0 || town.Wire!=7) throw new Exception("Powered wire");
+                    Fit(Kind.Sawmill,1,-8);
+                    world.Refresh(0);
+                    Shot("SteamAdapter");
+                    break;
+                case 11:
+                    PressPower("View converter");
+                    if(target!=new Vector2Int(-4,-8)) throw new Exception("Find converter");
+                    PressPower("Done");
+                    View(-1,-7.5f,narrow ? 5.7f : 3.65f,"SteamMill");
+                    break;
+                case 12:
+                    Fit(Kind.Quarry,-4,-5);
+                    PressPower("Recover adapter");
+                    if(SelectedSite.Adapter) throw new Exception("Adapter recovery");
+                    PressPower("Fit adapter");
+                    if(!SelectedSite.Adapter || !Save()) throw new Exception("Adapter checkpoint");
+                    world.Refresh(0);
+                    Shot("SteamHoist");
+                    break;
+                case 13:
+                    StartValley(saved);
+                    if(town.Sites.FindAll(s=>s.Adapter).Count!=2) throw new Exception("Restore drives");
+                    UntilYard(Machine.Engine,m=>town.SteamRunning(m));
+                    View(-3,-6,narrow ? 5.8f : 5.25f,"SteamFront");
+                    break;
+                case 14:
+                    world.RotateMap(90);
+                    FrameWorkshop(-4,-6,4.8f);
+                    world.Refresh(0);
+                    Shot("SteamSide");
+                    break;
+                case 15:
+                    world.RotateMap(-45);
+                    FrameWorkshop(-3,-6.5f,narrow ? 5.65f : 6.8f);
+                    world.Refresh(0);
+                    Shot("SteamOverview");
+                    break;
+                case 16:
+                    InspectPad(Machine.Boiler);
+                    PressPower("Suspend");
+                    if(town.SteamRunning(TrialPad(Machine.Engine))) throw new Exception("Still supplied");
+                    PressPower("Resume");
+                    PressPower("Done");
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckUtilityYards(int step)
         {
             switch(step)

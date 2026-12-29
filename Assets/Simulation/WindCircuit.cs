@@ -84,6 +84,7 @@ namespace Hills
         public string MotorIssue(Site s,bool remove)
         {
             if(!HallReady || s==null || s.Kind is not (Kind.Sawmill or Kind.Blacksmith) || !s.Complete || !Sites.Contains(s)) return "Select a finished sawmill or forge";
+            if(s.Adapter) return "Recover the adapter first";
             if(s.Motor!=remove) return remove ? "No motor fitted" : "Motor already fitted";
             if(remove)
             {
@@ -131,15 +132,6 @@ namespace Hills
         {
             public int Renewable,Potential,Demand,Used,StorageDraw,Surplus,Stored,Limited,Essential,ReservedUsed;
             public int ProtectedDraw => Math.Max(0,Essential-Renewable);
-            public bool Request(bool feeder=false,int amount=10)
-            {
-                Demand+=amount;
-                int available=feeder ? Potential : Potential-Math.Max(0,Limited-ProtectedDraw);
-                if(available-Used<amount) return false;
-                if(feeder) Essential+=amount;
-                Used+=amount;
-                return true;
-            }
         }
 
         [NonSerialized] HashSet<Worker> driven;
@@ -162,7 +154,12 @@ namespace Hills
             driven.Clear();
             powered.Clear();
             balance.Clear();
-            if(!District && Poles.Count==0) return;
+            StartSteam();
+            if(!District && Poles.Count==0)
+            {
+                if(advance) foreach(var flow in steamDraw) BurnFuel(flow.Key,flow.Value);
+                return;
+            }
             var network=PowerGrid();
             if(District) RiverSupply(network);
             bool cut=District && Blackout;
@@ -190,6 +187,7 @@ namespace Hills
                     local.Limited+=Math.Min(m.Rate,m.Charge)-FreeRate(m.Charge,m);
                     local.Potential+=Math.Min(m.Rate,m.Charge);
                 }
+                if(!cut && m.Kind==Machine.Dynamo) LinkDynamo(m,group);
                 if(!cut && m.Kind==Machine.Generator)
                     local.Potential+=Math.Min(DeviceRate,m.Fuel+m.Logs*LogEnergy);
                 balance[group]=local;
@@ -201,7 +199,7 @@ namespace Hills
                 int group=network.GroupAt(s.X,s.Z);
                 if(group<0) continue;
                 balance.TryGetValue(group,out var local);
-                if(local.Request(true)) feeders.Add(s);
+                if(RequestPower(group,ref local,true)) feeders.Add(s);
                 balance[group]=local;
             }
             for(int i=1;i<Sites.Count;i++)
@@ -215,7 +213,7 @@ namespace Hills
                 int group=network.GroupAt(s.X,s.Z);
                 if(group<0) continue;
                 balance.TryGetValue(group,out var local);
-                if(local.Request()) driven.Add(w);
+                if(RequestPower(group,ref local)) driven.Add(w);
                 balance[group]=local;
             }
             // Serve complete loads only. Remaining wind can charge, never burn fuel to charge.
@@ -225,7 +223,7 @@ namespace Hills
                 int group=network.GroupAt(m.X,m.Z);
                 if(group<0) continue;
                 var local=balance[group];
-                if(local.Request()) powered.Add(m);
+                if(RequestPower(group,ref local)) powered.Add(m);
                 balance[group]=local;
             }
             if(District) DistrictDemand(network,advance);
@@ -258,19 +256,11 @@ namespace Hills
                 int draw=Math.Min(DeviceRate,Math.Min(deficit,m.Fuel+m.Logs*LogEnergy));
                 if(draw<=0) continue;
                 powered.Add(m);
-                if(advance)
-                {
-                    if(m.Fuel<draw)
-                    {
-                        m.Fuel+=LogEnergy;
-                        m.Logs--;
-                        Today.Consume(Good.Log);
-                    }
-                    m.Fuel-=draw;
-                }
+                if(advance) BurnFuel(m,draw);
                 local.StorageDraw+=draw;
                 balance[group]=local;
             }
+            if(advance) foreach(var flow in steamDraw) BurnFuel(flow.Key,flow.Value);
         }
 
         internal bool FeederPowered(Site mill) => feeders!=null && feeders.Contains(mill);
@@ -352,15 +342,16 @@ namespace Hills
 
         public float MotorSpeed(Site s)
         {
-            if(!s.Motor || !HasPowerEquipment) return 1f;
+            if(!HasPowerEquipment || !s.Motor && !s.Adapter) return 1f;
             AllocatePower();
             if(s.Feeder) return FeederPowered(s) ? 2 : 1;
+            if(s.Kind==Kind.Quarry) return AdapterPowered(s) ? 2 : 1;
             var w=DriveOperator(Sites.IndexOf(s));
             if(s.Kind==Kind.Blacksmith) return w!=null && driven.Contains(w) ? 2 : 1;
             return w!=null && driven.Contains(w) ? 1+w.SawBoost*.5f : 1f;
         }
 
-        public bool MotorRunning(Site s) => MotorSpeed(s)>1f;
+        public bool MotorRunning(Site s) => s.Motor && MotorSpeed(s)>1f;
 
         public bool ValidPower()
         {
@@ -370,15 +361,26 @@ namespace Hills
             foreach(var p in Turbines)
                 if(!ClearPoleCell(p.X,p.Z) || HasPole(p.X,p.Z) || !seen.Add(Cell(p.X,p.Z)) || !RotorClear(p.X,p.Z))
                     return false;
-            int motors=0, automatic=0;
+            int motors=0, automatic=0, adapters=0;
             foreach(var s in Sites)
+            {
+                if(s.Adapter)
+                {
+                    if(!s.Complete || s.Motor || s.Feeder || s.Kind is not (Kind.Quarry or Kind.Sawmill)) return false;
+                    adapters++;
+                }
                 if(s.Motor)
                 {
                     if(!s.Complete || s.Kind is not (Kind.Sawmill or Kind.Blacksmith)) return false;
                     motors++;
                     if(s.Feeder) automatic++;
                 }
+            }
             foreach(var w in Workers)
+            {
+                if(w.Stonecutting && (w.Task!=Work.Processing || w.Timer<=0 ||
+                    (uint)w.SiteIndex>=Sites.Count || Sites[w.SiteIndex].Kind!=Kind.Quarry || !Sites[w.SiteIndex].Complete))
+                    return false;
                 if(w.SawBoost!=0 || w.SawRemainder!=0)
                 {
                     if((uint)w.SawBoost>2 || (uint)w.SawRemainder>1 || w.SawBoost!=1 && w.SawRemainder!=0 ||
@@ -386,8 +388,9 @@ namespace Hills
                         (uint)w.SiteIndex>=Sites.Count || Sites[w.SiteIndex].Kind!=Kind.Sawmill ||
                         !Sites[w.SiteIndex].Complete) return false;
                 }
+            }
             return Wire<=int.MaxValue-Poles.Count-2*Turbines.Count-motors-automatic &&
-                Gears<=int.MaxValue-Turbines.Count-motors-2*automatic;
+                Gears<=int.MaxValue-Turbines.Count-motors-2*automatic-adapters;
         }
     }
 }

@@ -27,7 +27,7 @@ namespace Hills
                 m.Ticks!=0 || m.Batch!=HandBatch.None || YardWorker(m)!=null) return false;
             if(m.Kind==Machine.Workshop && batch is HandBatch.Gear or HandBatch.Wire)
                 m.Batch=batch;
-            else if(batch==HandBatch.None && m.Kind==Machine.Generator)
+            else if(batch==HandBatch.None && m.Kind is Machine.Generator or Machine.Boiler)
                 m.Ordered=2;
             else return false;
             return true;
@@ -62,6 +62,19 @@ namespace Hills
                 if(CrewSize==0) return "Assign a hauler";
                 if(WorkshopLogs==0 && HallLogSource()==null) return "Waiting for a spare log";
                 return "Waiting for a hauler";
+            }
+            if(m.Kind==Machine.Boiler)
+                return MachineRunning(m) ? "Supplying steam" : m.Logs>0 || m.Fuel>0 ? "Ready for demand" : "Order fuel";
+            if(m.Kind is Machine.Dynamo or Machine.Engine)
+            {
+                var boiler=BoilerFor(m);
+                if(boiler==null) return "Need a boiler within 6 tiles";
+                if(boiler.Suspended) return "Resume the boiler";
+                if(m.Kind==Machine.Dynamo && PowerGrid().GroupAt(m.X,m.Z)<0) return "Need a pole within 6 tiles";
+                if(boiler.Fuel==0 && boiler.Logs==0) return "Order logs at the boiler";
+                if(MachineRunning(m)) return m.Kind==Machine.Engine ? "Driving machinery" : "Generating electricity";
+                if(MachinePowered(boiler)) return "Sharing boiler pressure";
+                return m.Kind==Machine.Engine ? "Ready for an adapted workshop" : "Ready for demand";
             }
             if(m.Kind==Machine.Generator) return MachineRunning(m) ? "Supplying backup power" : m.Logs>0 || m.Fuel>0 ? "Ready for demand" : "Order fuel";
             if(m.Kind==Machine.Battery)
@@ -163,7 +176,7 @@ namespace Hills
                     if(hall) Supply.Withdraw(Good.Log,1);
                     else source.Stores[(int)Good.Log]--;
                     w.Cargo=Good.Log;
-                    StartYardJob(w,m,Work.DeliverFuel,"Log to generator");
+                    StartYardJob(w,m,Work.DeliverFuel,m.Kind==Machine.Boiler ? "Log to boiler" : "Log to generator");
                     break;
                 case Work.DeliverFuel:
                     if(!Walk(w,m.X,m.GateZ)) return;

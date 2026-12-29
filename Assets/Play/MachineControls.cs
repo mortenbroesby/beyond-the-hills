@@ -11,6 +11,8 @@ namespace Hills
         static string MachineName(Machine kind) => kind switch
         {
             Machine.Workshop=>"Engineering workshop", Machine.Battery=>"Battery bank",
+            Machine.Boiler=>"Steam boiler", Machine.Dynamo=>"Steam generator",
+            Machine.Engine=>"Mechanical converter",
             _=>"Log generator"
         };
 
@@ -18,8 +20,27 @@ namespace Hills
         {
             Machine.Workshop=>"Staffed · Faster wire and gears",
             Machine.Battery=>"Stack 3 cells · 120 power-hours each",
+            Machine.Boiler=>"Deliver logs to supply nearby converters",
+            Machine.Dynamo=>"Needs a boiler and a pole within 6 tiles",
+            Machine.Engine=>"Drives sawmills and quarries via adapters",
             _=>"Backup · Burns delivered logs only"
         };
+
+        string MachineHint(YardMachine m)
+        {
+            if(planning==Machine.Boiler) return "Place within 6 tiles of a steam converter";
+            if(planning is Machine.Engine or Machine.Dynamo)
+            {
+                if(m==null) return "Tap clear ground within 6 tiles of a boiler";
+                var boiler=town.BoilerFor(m);
+                if(boiler==null) return "No steam · Add a boiler within 6 tiles";
+                if(boiler.Suspended) return "Linked boiler is suspended";
+                if(planning==Machine.Engine) return "Linked · Fit adapters within 6 tiles";
+                return town.PowerGrid().Nearest(m.X,m.Z).HasValue ? "Boiler and pole in reach" : "Boiler linked · Add a pole within 6 tiles";
+            }
+            if(m==null) return "Tap clear ground within 6 tiles of a pole";
+            return town.PowerGrid().Nearest(m.X,m.Z).HasValue ? "Preview connects to the highlighted pole" : "Off grid · Add a pole within 6 tiles";
+        }
 
         void StartMachine(Machine kind)
         {
@@ -32,13 +53,23 @@ namespace Hills
             toast="";
         }
 
+        void InspectMachine(YardMachine pad)
+        {
+            StartMachine(pad.Kind);
+            target=new Vector2Int(pad.X,pad.Z);
+            if(pad.Kind is Machine.Engine or Machine.Boiler or Machine.Dynamo)
+            {
+                world.Focus(pad.X+.5f,pad.Z+.5f);
+                world.Pan(narrow ? Vector2.up*(Screen.height*.105f) : Vector2.right*(Screen.width*.16f));
+            }
+        }
+
         void PickMachine(Vector2Int cell)
         {
             var pad=town.MachineAt(cell.x,cell.y);
             if(pad!=null)
             {
-                StartMachine(pad.Kind);
-                target=new Vector2Int(pad.X,pad.Z);
+                InspectMachine(pad);
                 return;
             }
             if(target is Vector2Int prior && town.MachineAt(prior.x,prior.y)!=null)
@@ -53,6 +84,7 @@ namespace Hills
 
         void MachinePanel(float x,float y)
         {
+            if(!narrow && planning is Machine.Boiler or Machine.Dynamo or Machine.Engine) x=14;
             var pad=target is Vector2Int cell ? town.MachineAt(cell.x,cell.y) : null;
             if(pad!=null && !reclaiming)
             {
@@ -69,20 +101,26 @@ namespace Hills
                 world.ShowMachineBounds(planning,model.X,model.Z);
             bool returnCell=remove && planning==Machine.Battery;
             int size=Town.MachineSize(planning);
-            PowerReach(x,y-124,ground ? new Pole(model.X,model.Z) : (Pole?)null,false);
+            if(planning is not (Machine.Boiler or Machine.Engine))
+                PowerReach(x,y-124,ground ? new Pole(model.X,model.Z) : (Pole?)null,false);
             Card(x,y-124,370,180);
             Label(x+8,y-121,354,32,MachineName(planning)+$" · {size}×{size}",20,true,Gold);
             Label(x+6,y-89,358,25,MachinePurpose(planning),16);
             Label(x+6,y-63,358,26,(remove ? returnCell ? "Return 1 cell · " : "Return " : "")+town.MachineCost(planning),16,true);
-            string hint=returnCell ? "Return one empty cell and keep the rest" : remove ? "Recover equipment and unburnt logs" : model==null ? "Tap clear ground within 6 tiles of a pole" :
-                town.PowerGrid().Nearest(model.X,model.Z).HasValue ? "Preview connects to the highlighted pole" : "Off grid · Add a pole within 6 tiles";
+            string hint=returnCell ? "Return one empty cell and keep the rest" : remove ? planning==Machine.Boiler && model.Fuel>0 ? "Return whole logs · Remaining heat lost" :
+                "Recover equipment and unburnt logs" : MachineHint(model);
             Label(x+6,y-36,358,30,issue ?? hint,15,false,Gold);
             if(Button(x+9,y+3,221,returnCell ? "Recover cell" : remove ? "Recover equipment" : "Build",true,ground && issue==null,16))
             {
                 if(town.ChangeMachine(planning,model.X,model.Z,remove))
                 {
                     if(remove) Map();
-                    else plannedPad=null;
+                    else
+                    {
+                        plannedPad=null;
+                        if(planning is Machine.Boiler or Machine.Engine or Machine.Dynamo)
+                            InspectMachine(town.MachineAt(model.X,model.Z));
+                    }
                 }
                 return;
             }
@@ -126,14 +164,32 @@ namespace Hills
             {
                 Card(x,y-217,370,273);
                 Label(x+8,y-214,354,32,MachineName(m.Kind),21,true,Gold);
-                Label(x+8,y-181,354,26,Flow(m.X,m.Z),16);
+                bool converter=m.Kind is Machine.Engine or Machine.Dynamo;
+                var boiler=converter ? town.BoilerFor(m) : null;
+                string supply=m.Kind==Machine.Boiler ? "Up to 20 power · 6 tile reach" :
+                    m.Kind==Machine.Engine ? "Mechanical drive · 6 tile reach" : Flow(m.X,m.Z);
+                Label(x+8,y-181,354,26,supply,16);
                 Rule(x+12,y-150,346);
                 Label(x+8,y-146,354,31,town.MachineStatus(m),16,true,Gold);
-                string details=m.Kind==Machine.Workshop ?
+                string details=converter ? boiler==null ? "Add a steam boiler within 6 tiles" :
+                    $"Boiler · {boiler.Logs} logs · {boiler.Ordered} ordered" :
+                    m.Kind==Machine.Boiler ? $"Logs {m.Logs}/2 · Ordered {m.Ordered} · Fuel {(float)m.Fuel/Town.PowerHour:0.##} / 20" :
+                    m.Kind==Machine.Workshop ?
                     $"Ingots {town.CopperIngots} · Spare planks {town.SparePlanks}" :
                     $"Racked {m.Logs} · Ordered {m.Ordered} · Fuel {(float)m.Fuel/Town.PowerHour:0.##} / 20";
                 Label(x+7,y-114,356,28,details,15);
-                if(m.Ordered>0 || m.Batch!=HandBatch.None)
+                if(converter)
+                {
+                    if(boiler==null)
+                    {
+                        if(Button(x+10,y-70,350,"Place steam boiler",true, size:16)) StartMachine(Machine.Boiler);
+                    }
+                    else if(Button(x+10,y-70,350,"View linked boiler",size:16))
+                    {
+                        InspectMachine(boiler);
+                    }
+                }
+                else if(m.Ordered>0 || m.Batch!=HandBatch.None)
                 {
                     if(Button(x+10,y-70,350,"Cancel order",false,m.Ticks==0,16))
                         if(!town.CancelMachineOrder(m)) Notice("Delivery already underway");

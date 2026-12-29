@@ -193,9 +193,9 @@ namespace Hills
             StackLogs(delta,reduced);
             ShowBread();
             ShowSecrets();
+            RunMachines(reduced ? 0 : delta,reduced);
             RunMills(reduced ? 0 : delta);
             RunQuarries(delta,reduced);
-            RunMachines(reduced ? 0 : delta);
             BeginResidentSample();
             Animate(delta,reduced);
             if(layout==null) ShowChildren();

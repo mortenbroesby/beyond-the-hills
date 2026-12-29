@@ -182,7 +182,8 @@ namespace Hills
                     else if(current.Nearest(px,pz)!=null) detached++;
                 }
                 foreach(var t in town.Turbines) CheckLead(t.X,t.Z);
-                foreach(var m in town.Machines) CheckLead(m.X,m.Z);
+                foreach(var m in town.Machines)
+                    if(m.Kind is not (Machine.Engine or Machine.Boiler)) CheckLead(m.X,m.Z);
                 hint=detached>0 ? $"Detached: {detached} devices · {lost} mills" : lost>0 ? $"Disconnected mills: {lost}  ·  Grids: {after.Groups}" :
                     isolated ? "Isolated post · No links in range" : summary;
             }

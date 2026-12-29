@@ -112,7 +112,7 @@ namespace Hills
         void Inspector()
         {
             if(atlas) { AdventureMap(); return; }
-            if(motorPage && !Personal && SelectedSite?.Kind is Kind.Sawmill or Kind.Blacksmith) { MotorPanel(SelectedSite); return; }
+            if(motorPage && !Personal && SelectedSite?.Kind is Kind.Sawmill or Kind.Blacksmith or Kind.Quarry) { MotorPanel(SelectedSite); return; }
             if(site==0 && town.HallReady && editingOrders && !Personal) { BenchPanel(); return; }
             float x=W/2-158,y=H-286;
             if(!narrow && site>0 && town.Sites[site].Clearing) x=24;
@@ -528,9 +528,15 @@ namespace Hills
                 return;
             }
             if(forestry) { ForestryButtons(s,x,y); return; }
+            if(s.Kind==Kind.Quarry && !Personal)
+            {
+                SiteButton(MapCommand.Motor,x,y+200,155,"Steam adapter",s.Adapter,size:16);
+                SiteButton(MapCommand.Remove,x+161,y+200,155,"Demolish");
+                return;
+            }
             if(s.Kind==Kind.Sawmill && !Personal)
             {
-                SiteButton(MapCommand.Motor,x,y+200,122,s.Feeder ? "Feeder · Grid" : s.Motor ? "Motor · Grid" : "Fit motor",s.Motor,size:16);
+                SiteButton(MapCommand.Motor,x,y+200,122,s.Feeder ? "Feeder · Grid" : s.Motor ? "Motor · Grid" : s.Adapter ? "Steam drive" : "Drives",s.Motor || s.Adapter,size:16);
                 SiteButton(MapCommand.Knowledge,x+126,y+200,98,"Knowledge",size:15);
                 SiteButton(MapCommand.Remove,x+228,y+200,88,"Demolish",size:15);
                 return;

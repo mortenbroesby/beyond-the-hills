@@ -25,6 +25,8 @@ namespace Hills
             w.Timer = w.Product==Good.Plank ? SawTicks(s.X,s.Z,s.Facing) : recipe.Ticks;
             if(s.Kind==Kind.Sawmill) ProductionWork.SetDrive(w);
             w.Task = Work.Processing;
+            // As with the saw, the craft choice is frozen for this batch.
+            w.Stonecutting=s.Kind==Kind.Quarry && RiverCraft==RegionalCraft.Stonecutters;
             w.Timer = s.Kind==Kind.Quarry ? QuarryBatchTicks(w) : VillageWork(w,w.Timer);
             s.Status=w.Status="Making "+w.Product;
         }
@@ -32,7 +34,8 @@ namespace Hills
         void ProcessBatch(Worker w,Site s)
         {
             bool motor=s.Kind==Kind.Sawmill && HasPowerEquipment && driven.Contains(w);
-            if(!ProductionWork.Advance(w,motor,s.DistrictKit && DriveRunning(s))) return;
+            bool hoist=s.Kind==Kind.Quarry && s.Adapter && HasPowerEquipment && driven.Contains(w);
+            if(!ProductionWork.Advance(w,motor,hoist || s.DistrictKit && DriveRunning(s))) return;
             if(w.Product==Good.Copper)
             {
                 if(!CopperLeft) { w.GoHome(); return; }
@@ -74,7 +77,7 @@ namespace Hills
             w.SawRemainder=0;
         }
 
-        internal static bool Advance(Worker w,bool motor,bool district)
+        internal static bool Advance(Worker w,bool motor,bool extraTick)
         {
             if(motor)
             {
@@ -82,7 +85,7 @@ namespace Hills
                 w.Timer-=w.SawRemainder/2;
                 w.SawRemainder%=2;
             }
-            if(district) w.Timer--;
+            if(extraTick) w.Timer--;
             return --w.Timer<=0;
         }
 

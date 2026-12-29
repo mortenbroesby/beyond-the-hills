@@ -31,7 +31,8 @@ namespace Hills
             System.Array.IndexOf(DisplayedProjects,(Kind?)Kind.Tavern)>=0 ? 0 : -1;
         int BonfireCard => SquareCard<0 ? -1 : SquareCard+1;
         int GridStart => DisplayedProjects.Length+(SquareCard>=0 ? 2 : 0);
-        static readonly Machine[] GridMachines={Machine.Battery,Machine.Generator,Machine.Workshop};
+        static readonly Machine[] GridMachines={Machine.Battery,Machine.Generator,Machine.Workshop,
+            Machine.Boiler,Machine.Dynamo,Machine.Engine};
         int BuildCount => GridStart+(PowerBook || buildGroup==AllProjects ? 2+GridMachines.Length : 0);
         Kind? ProjectAt(int i) => DisplayedProjects[SquareCard==0 ? i-2 : i];
 
@@ -280,10 +281,14 @@ namespace Hills
                     var machine=GridMachines[grid-2];
                     Picture(art,world.MachinePicture(machine));
                     name=MachineName(machine);
-                    job=machine switch { Machine.Battery=>"Stores power",Machine.Generator=>"Generates power",_=>"Makes wire and gears" };
+                    job=machine switch { Machine.Battery=>"Stores power",Machine.Generator=>"Generates power",
+                        Machine.Boiler=>"Logs into steam",Machine.Dynamo=>"Steam into electricity",
+                        Machine.Engine=>"Steam into motion",_=>"Makes wire and gears" };
                     cost=town.MachineCost(machine);
                     detail=MachinePurpose(machine);
-                    action=machine switch { Machine.Battery=>"Place battery",Machine.Generator=>"Place generator",_=>"Place workshop" };
+                    action=machine switch { Machine.Battery=>"Place battery",Machine.Generator=>"Place generator",
+                        Machine.Boiler=>"Place boiler",Machine.Dynamo=>"Place dynamo",
+                        Machine.Engine=>"Place engine",_=>"Place workshop" };
                 }
             }
             else if(i==SquareCard || i==BonfireCard)

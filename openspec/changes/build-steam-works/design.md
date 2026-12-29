@@ -1,0 +1,13 @@
+## Decisions
+
+17, 19, 20, 22, 23 and 27. Use ordinary settled villages and existing yard placement. Preserve voluntary orders, heating reserves, staff and manual fallback. The existing log generator remains available. Water is implicit in this trial. No new extraction economy.
+
+## Links and accounting
+
+Use separate yard footprints. Connect each converter to the nearest boiler within six tiles and each fitted workshop to the nearest mechanical converter within six, with stable ties. Show the same links in the world and controls. A suspended source stops supply. Keep capacity finite and never charge fuel for inspecting state. Apply steam backup to unmet local grid demand. A mechanical drive accelerates actual staffed cutting or extraction without stacking bonuses or changing yields. Installation costs a gear and recovery refunds it. Preserve cargo and same-build recovery. Reject invalid state.
+
+## Presentation
+
+Use owner-selected B and the front studies. Red gabled open boiler, brick stack, fuel and fire, green open timber sheds, flywheel and crank, generator coils, copper steam pipes and distinct mechanical drive adapters. Respect paths and reduced motion. Show costs, placement reach and blocked states within existing panels. Verify at phone sizes and on desktop. Owner art review remains open.
+
+Boiler recovery returns unburned stock and vents leftover heat. Disclose this on confirmation so a fractional amount below one job cannot strand the boiler.

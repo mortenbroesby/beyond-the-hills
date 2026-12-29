@@ -662,7 +662,7 @@ namespace Hills
                             worker.Product==(cutting ? Good.Plank : Good.Flour))
                         {
                             working=true;
-                            if(mill.Motor) speed=town.MotorSpeed(mill);
+                            if(mill.Motor || mill.Adapter) speed=town.MotorSpeed(mill);
                             break;
                         }
                 }
@@ -678,7 +678,7 @@ namespace Hills
                 // Keep the crank phase per mill. It holds its last stroke between orders.
                 var blade=house.Find("Blade");
                 float phase=Repeat(cranks[i]+dt*2*speed,1);
-                if(speed>1)
+                if(speed>1 && mill.Motor)
                 {
                     house.Find("Motor pulley").Rotate(0,0,dt*720*speed);
                     house.Find("Saw pulley").Rotate(0,0,dt*720*speed);
