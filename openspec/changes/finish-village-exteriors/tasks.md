@@ -25,3 +25,11 @@
 - Removed the decorative stockpile from the operator's footing and raised the crank to hand height. The right hand follows the rotating grip. Empty, stone and copper skips share the existing renderer. The centre cut determines the floor. Reduced motion parks the empty basket. At collection, the load switches to the worker in one step. The visible handoff is still simplified.
 - Passed `dotnet run --project Tests -c Release -- --quarry` and the full Release suite. The first cuts occurred at 198 and 206 ticks for the ordinary and rich plots. In a temporary player study observed an 80-tick shift at three-tick intervals. Saw an empty basket at 41 remaining, loaded at 38, raised at 2, empty on collection, with one new cut. Removed the study. Standard ProofMac `trade-shift` passed at 1280×720, including the empty descent, still loading interval, loaded rise, reduced motion, carrying and delivery checks.
 - Physical phone, live Web performance and owner visual acceptance remain open. No save schema, camera controls or player commands changed.
+
+## Owner follow-up
+- [x] 9. Align longhouse shading with the ridge and inspect all bearings.
+- [x] 10. Show the cut at floor contact and verify descent, load, return and collection.
+
+- At 1c0ea27d both slopes showed diagonal bands near the hoods. A local ProofMac survey at 900×600 after the correction showed continuous shingle courses from all four bearings. The village hall front and back PNGs matched the previous captures byte for byte.
+- Followed a real 80-tick quarry shift in the Mac player. The basket was empty at 47 remaining, loaded over the missing section at 44, and the same hole was visible during ascent and after collection. Also sampled the nine final-layer positions and the cap by setting explicit cut counts. Removed temporary camera and positioning code.
+- With regular ProofMac, trade-shift checks the first visible cut at contact and on ascent, still zero committed until one at collection. Reduced motion parks the empty basket at the committed depth. The simulation was unchanged. This supersedes the earlier pickup timing above. No physical phone or local WebGL build for this correction.

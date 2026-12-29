@@ -17,3 +17,7 @@ The owner suggested exposing the working sawmill. Remove the long canopy and bac
 ## Quarry operation
 
 The owner spotted stones riding down into the pit and workers swinging at empty air. Make the operator wind the drum from clear footing and show a single empty descent and loaded return for each stone batch. Preserve decisions 11, 12 and 27 and the current production rules.
+
+## Roof shade and quarry pickup
+
+Owner review identified dark triangular patches across both slopes of the timber longhouse and a delayed quarry cut. Keep the existing shingles and hoods. Follow the actual ridge when shading the walls and show the stone leaving the floor as the basket reaches it.
