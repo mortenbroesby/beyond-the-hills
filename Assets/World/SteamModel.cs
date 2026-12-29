@@ -113,6 +113,11 @@ namespace Hills
             for(int i=-2;i<=2;i++)
                 Block(x+i*.184f,.25f+row*.101f,0,.18f,.096f,.988f,Weather(Lacquer));
             Block(x,.406f,0,.964f,.031f,1.016f,Iron);
+            // The hauler arrives on the left. Keep the rack on the right apron
+            // under the gauge, clear of the fire door and the delivery tile.
+            Block(.492f,.114f,-.754f,.392f,.088f,.391f,Bark);
+            for(int i=-1;i<=1;i+=2)
+                Post(.492f+i*.183f,.331f,-.871f,.036f,.487f,.049f,Iron);
             void Shell(float y,float height,float r,Color metal) =>
                 Turn(new(x,y,0),new(x,y+height,0),r,metal,metal,36);
             Shell(.42f,.769f,.432f,Dye(0x383942));
@@ -295,11 +300,11 @@ namespace Hills
                         Nodule(new(i*.066f,i*.052f,0),new(.114f,.092f,.096f),Dye(0xd7d5c9));
                     break;
                 case SteamPart.Fuel:
-                    for(int i=-1;i<=1;i++)
+                    for(int i=-1;i<=1;i+=2)
                     {
-                        var root=new Vector3(i*.166f,i==0?.154f:0,0);
-                        Log(root,root+Vector3.back*.486f,.096f,Weather(Bark),Heart);
-                        Log(root+Vector3.back*.487f,root+Vector3.back*.49f,.054f,Pine,Oak);
+                        var root=new Vector3(i*.083f,0,0);
+                        Log(root,root+Vector3.back*.344f,.083f,Weather(Bark),Heart);
+                        Log(root+Vector3.back*.345f,root+Vector3.back*.348f,.046f,Pine,Oak);
                     }
                     break;
                 case SteamPart.Pulley:
