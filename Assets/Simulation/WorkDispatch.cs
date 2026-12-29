@@ -81,9 +81,14 @@ namespace Hills
                     // milling forward when routine extraction would compete.
                     if(considerMill && Sites[i].Complete && Sites[i].Kind is Kind.Quarry or Kind.Woodcutter)
                     {
-                        considerMill=false;
-                        milling=SupperMill(i);
-                        if(milling>0) Assign(milling,scheduler);
+                        int candidate=SupperMill(i);
+                        if(candidate<0) considerMill=false;
+                        else if(ExtractionNeedsHand(i,scheduler))
+                        {
+                            considerMill=false;
+                            milling=candidate;
+                            Assign(milling,scheduler);
+                        }
                     }
                     bool cover=!Sites[i].Complete || (foraging && Sites[i].Kind==Kind.Woodcutter);
                     Assign(i,cover ? relief : scheduler,search:(searches & (1UL << (i & 63)))!=0);
@@ -95,6 +100,20 @@ namespace Hills
 #if VALLEY_PROFILE
             DispatchTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-start;
 #endif
+        }
+
+        // A paused or already staffed extractor cannot take a farmer's turn.
+        // Leave collection of finished output in its original place too.
+        bool ExtractionNeedsHand(int index,WorkerScheduler scheduler)
+        {
+            var site=Sites[index];
+            if(site.Suspended || site.HutFace>=0 || site.Ready!=Good.None || TargetMet(site) ||
+                scheduler.Staff(site,index,this).Candidate==null) return false;
+            if(site.Kind==Kind.Woodcutter)
+                return site.Logs<Site.LogCapacity && CutTarget(site.X,site.Z)!=null;
+            var product=site.Output;
+            return (product!=Good.Copper || CopperLeft) && !Stocked(index,product) &&
+                DeliveryRoom(product)>0 && Supply.HasSpace(product);
         }
 
         // Respond to an oven that actually lacks flour this tick. The usual

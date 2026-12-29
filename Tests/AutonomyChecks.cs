@@ -52,6 +52,24 @@ static class AutonomyChecks
             "prefer staged grain only at a reachable mill");
     }
 
+    static void InactiveExtraction()
+    {
+        foreach(var kind in new[]{Kind.Quarry,Kind.Woodcutter})
+        foreach(bool paused in new[]{true,false})
+        {
+            var t=BreadRouteChecks.Chain(false);
+            t.SetStock(Good.Grain,1);
+            t.SetStock(Good.Stone,1);
+            t.Trees.Clear();
+            t.Sites.Insert(1,new Site {Kind=kind,X=-5,Complete=true,Suspended=paused,
+                StockTarget=kind==Kind.Quarry && !paused ? 1 : 0});
+            for(int i=1;i<t.Workers.Count;i++) t.Workers[i].Task=Work.Standby;
+            t.Tick(.05f);
+            Check(t.Workers[0].SiteIndex==2 && t.Workers[0].Task==Work.Harvest,
+                $"inactive {kind} paused={paused} moved milling ahead of harvest: {t.Workers[0].Task} at {t.Workers[0].SiteIndex}");
+        }
+    }
+
     static void CheckOrders()
     {
         foreach(string rule in new[]{"quarry first","oven closed","mill closed","no grain","enough food","flour arriving"})
@@ -138,6 +156,7 @@ static class AutonomyChecks
         SupperDeadline();
         SuppliedMill(false);
         SuppliedMill(true);
+        InactiveExtraction();
         CheckOrders();
         FollowGrain(false);
         FollowGrain(true);
