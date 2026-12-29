@@ -14,3 +14,5 @@
 
 - [ ] 5. Fit the selected artwork and feedback to both action counts without changing command routing.
 - [ ] 6. Check actual player layouts and interaction in phone and desktop framing.
+
+- [ ] 7. Check automatic distribution with four and five keys and across viewport sizes.
