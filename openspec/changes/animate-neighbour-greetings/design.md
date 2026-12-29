@@ -5,3 +5,7 @@ Use the existing visit destination, remaining time and stable resident identitie
 ## Review
 
 Check eligibility and timing independently of Unity. Check the exchange in the packaged player and leave subjective motion acceptance to the owner.
+
+## Arrival follow-up
+
+Distinguish the final spacing adjustment from a stride by speed only for confirmed resting partners. Keep the existing ease, braking, heading, departures, travel and reduced motion. Check a running sequence since isolated poses hid this issue.
