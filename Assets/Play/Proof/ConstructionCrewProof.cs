@@ -73,6 +73,35 @@ namespace Hills
                     if(town.Sites[1].Planks!=4 || town.Sites[1].Stones!=2 || town.Sites[1].Progress<=0)
                         throw new Exception("Restore warehouse deliveries and labour");
                     paused=false;
+                    if(scenario!="crew") goto case 444;
+                    if(!town.SetCrew(1,3)) throw new Exception("Warehouse crew order");
+                    // Interrupt the second lift. The remaining builder must be able to
+                    // handle it alone, and restoring must put both workers back.
+                    for(int i=0;i<1200 && town.Sites[1].Progress<.462f;i++) Advance(.05f);
+                    FrameWorkshop(-5,1,1.8f);
+                    world.Refresh(0);
+                    world.VerifySharedLift(1);
+                    if(!Save() || !town.SetCrew(1,1)) throw new Exception("Release extra builders");
+                    world.Refresh(0);
+                    world.VerifyFrameLift(1);
+                    StartValley(saved);
+                    paused=false;
+                    FrameWorkshop(-5,1,1.8f);
+                    world.Refresh(0);
+                    world.VerifySharedLift(1);
+                    Shot("TeamLift");
+                    return ProofAction.Hold;
+                case >=394 and <=443:
+                    float before=town.Sites[1].Progress;
+                    Advance(.05f);
+                    float progress=town.Sites[1].Progress;
+                    FrameWorkshop(-5,1,1.8f);
+                    if(progress<.483f) world.VerifySharedLift(1);
+                    if(Environment.GetEnvironmentVariable("VALLEY_WORK_FRAMES")=="1") Shot($"Crew{frame}");
+                    else if(before<.473f && progress>=.473f) Shot("TeamTurn");
+                    else if(before<.481f && progress>=.481f) Shot("TeamFit");
+                    return ProofAction.Hold;
+                case 444:
                     Advance(90);
                     if(town.PublicSlots!=288) throw new Exception("Warehouse capacity");
                     FrameWorkshop(-5,0,2.4f);

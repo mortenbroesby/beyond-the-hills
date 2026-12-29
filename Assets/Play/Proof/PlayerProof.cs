@@ -2709,7 +2709,7 @@ namespace Hills
                 "copper" => (0,19),
                 "map-dungeon" => (0,7),
                 "gem-mine" => (0,GemMineFrames),
-                "crew" => (389,393),
+                "crew" => (389,444),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
             };
@@ -2863,6 +2863,7 @@ namespace Hills
                     "runa-pace" => CheckRunaPace(frame),
                     "camp-flames" => CheckCampFlames(frame),
                     "roots" => CheckRootCrops(frame),
+                    "crew" => CheckConstructionCrew(),
                     "runa-stride" => CheckRunaStride(frame),
                     "saw-feed" => CheckSawFeed(frame),
                     "trout" => CheckTrout(frame),

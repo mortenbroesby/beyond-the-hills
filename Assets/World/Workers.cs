@@ -356,7 +356,7 @@ namespace Hills
             var job=FrameJob(actor);
             if(job!=null)
             {
-                if(actor.Trestle.enabled || actor.Hammer.enabled) throw new System.Exception("Tools during fitting");
+                if(actor.Trestle && actor.Trestle.enabled || actor.Hammer.enabled) throw new System.Exception("Tools during fitting");
                 if(job.Site.Kind==Kind.Woodcutter && job.Site.Progress>=.61f && job.Pieces[0].localPosition.x> -1.1f)
                     throw new System.Exception("Upright blocks the lodge opening");
                 return false;
@@ -744,6 +744,18 @@ namespace Hills
                 bool smith=firing && workplace.Kind==Kind.Blacksmith;
                 bool quarry=w.Task==Work.Processing && workplace.Complete && workplace.Kind==Kind.Quarry;
                 bool building=w.Task==Work.Processing && !workplace.Complete;
+                if(building && workplace.CrewLimit==3 && workplace.Stage==2 && workplace.Planks>1)
+                {
+                    // The third bench stays clear even as the pair crosses the last bay.
+                    int ahead=0;
+                    for(int j=0;j<i;j++)
+                        if(town.Workers[j].SiteIndex==w.SiteIndex && town.Workers[j].BuildTicks>0) ahead++;
+                    if(ahead==2)
+                    {
+                        var bench=FacingRotation(workplace.Facing)*new Vector3(1.34f,0,-1.12f);
+                        pos=new Vector2(workplace.X+bench.x,workplace.Z-bench.z);
+                    }
+                }
                 bool feeding=w.Task==Work.Processing && workplace.Complete && !workplace.Suspended &&
                     workplace.Kind==Kind.Sawmill && w.Product==Good.Plank;
                 if(feeding)
@@ -807,10 +819,11 @@ namespace Hills
                 bool handling=transfer.Bend>0;
                 if(handling || transfer.Rejoining) building=feeding=false;
                 var job=building && workplace.Stage==2 ? FrameJob(actor) : null;
+                float boardEnd=job?.Helper==null ? 0 : job.Helper==actor ? -1 : 1;
                 float reachBoard=0,tiltBoard=0;
                 if(job!=null)
                 {
-                    FitBoard(job,target,ref pos,out reachBoard,out tiltBoard);
+                    FitBoard(job,boardEnd,target,ref pos,out reachBoard,out tiltBoard);
                     actor.Velocity=Vector2.zero;
                     building=false;
                 }
@@ -982,7 +995,8 @@ namespace Hills
                     toolReach=reachBoard;
                     lift=tiltBoard;
                     var board=job.Pieces[job.Pieces.Count-1];
-                    feed=Quaternion.Inverse(job.House.rotation)*(board.position-actor.Root.position);
+                    var holdPoint=board.position+board.right*(boardEnd*.166f);
+                    feed=Quaternion.Inverse(job.House.rotation)*(holdPoint-actor.Root.position);
                 }
                 else actor.Setup=0;
                 bool hammering=(building || dismantling) && w.HasHammer;
@@ -1060,7 +1074,8 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=job!=null ? ResidentRig.Hold.Stud : actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
+                    var hold=boardEnd!=0 ? ResidentRig.Hold.SharedStud : job!=null ? ResidentRig.Hold.Stud :
+                        actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
                         lift>0 && job==null && !casting && !feeding && !picking ? pitch : null,

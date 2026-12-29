@@ -325,7 +325,7 @@ namespace Hills
                 Destroy(used.gameObject);
                 rack.Pieces.RemoveAt(rack.Pieces.Count-1);
             }
-            rack.Joiner=null;
+            rack.Joiner=rack.Helper=null;
             if(left==0 || site.Stage!=2) return;
             var top=rack.Pieces[left-1];
             var rest=StackPoint(left-1);
@@ -335,8 +335,10 @@ namespace Hills
                 {
                     var w=actor.Resident;
                     if(w.Task!=Work.Processing || town.Sites[w.SiteIndex]!=site || w.HammerPickup>0) continue;
-                    rack.Joiner=actor;
-                    break;
+                    // Match the centre and left gate lanes in worker order.
+                    if(rack.Joiner==null) rack.Joiner=actor;
+                    else rack.Helper=actor;
+                    if(site.Planks==1 || rack.Helper!=null) break;
                 }
             // A seated stud stays in place. Otherwise return it to the stack
             // when the worker leaves or motion is reduced.
@@ -355,15 +357,15 @@ namespace Hills
         Rack FrameJob(Walker actor)
         {
             foreach(var rack in racks)
-                if(rack.Joiner==actor) return rack;
+                if(rack.Joiner==actor || rack.Helper==actor) return rack;
             return null;
         }
 
-        static void FitBoard(Rack job,Vector2 gate,ref Vector2 pos,out float reach,out float turn)
+        static void FitBoard(Rack job,float end,Vector2 gate,ref Vector2 pos,out float reach,out float turn)
         {
             var board=job.Pieces[job.Pieces.Count-1];
             float use=FitProgress(job.Site,job.Pieces.Count);
-            var grip=board.position-job.House.forward*.32f;
+            var grip=board.position-job.House.forward*.32f+job.House.right*(end*.235f);
             float walk=SmoothStep(0,1,InverseLerp(.24f,.39f,use))*SmoothStep(1,0,InverseLerp(.87f,1,use));
             pos=Vector2.Lerp(gate,new Vector2(grip.x,-grip.z),walk);
             reach=SmoothStep(0,1,InverseLerp(.39f,.46f,use))*SmoothStep(1,0,InverseLerp(.80f,.87f,use));
@@ -602,6 +604,35 @@ namespace Hills
             var before=piece.position;
             Refresh(0);
             if(piece.position!=before) throw new System.Exception("Paused pickup moved");
+        }
+
+        internal void VerifySharedLift(int index)
+        {
+            var rack=racks.Find(r=>r.Site==town.Sites[index]);
+            if(rack.Pieces.Count!=3) throw new System.Exception("Unexpected warehouse stock");
+            var board=rack.Pieces[2];
+            int lifting=0, crew=0;
+            foreach(var actor in walkers)
+            {
+                var worker=actor.Resident;
+                if(worker.SiteIndex!=index || worker.BuildTicks<=0) continue;
+                crew++;
+                if(FrameJob(actor)!=rack) continue;
+                if(actor.Hammer.enabled || actor.Trestle && actor.Trestle.enabled)
+                    throw new System.Exception("Occupied hands during team lift");
+                for(int i=0;i<2;i++)
+                {
+                    var grip=board.InverseTransformPoint(WorkerPalm(worker,i));
+                    if((lifting==0 ? grip.x : -grip.x)<.04f || Abs(grip.x)>.33f || Abs(grip.y)>.09f || Abs(grip.z)>.12f)
+                        throw new System.Exception($"Builder {lifting} missed end of plank {grip}");
+                }
+                foreach(var other in walkers)
+                    if(other!=actor && other.Resident.SiteIndex==index && other.Resident.BuildTicks>0 &&
+                        Vector3.Distance(actor.Root.position,other.Root.position)<.4f)
+                        throw new System.Exception("Overlapping crew");
+                lifting++;
+            }
+            if(crew!=3 || lifting!=2) throw new System.Exception($"Lifting {lifting} of {crew}");
         }
 
         internal void VerifyFrameLift(int index)
