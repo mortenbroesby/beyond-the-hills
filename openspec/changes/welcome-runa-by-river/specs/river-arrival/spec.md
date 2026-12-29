@@ -38,7 +38,7 @@ The introduction and optional games SHALL show the consequences of movement and 
 
 #### Scenario: Approaching the bank
 - **WHEN** the boat approaches land
-- **THEN** its motion leaves a wake that settles at the bank and Runa steps ashore to take the letter directly from Signe
+- **THEN** its motion leaves a wake that settles at the bank and Runa is shown on shore taking the letter directly from Signe
 
 ### Requirement: Lantern Night at the inn
 
@@ -58,7 +58,7 @@ Edda SHALL offer a voluntary celebration during a real evening visit on Runa's j
 
 #### Scenario: Travelling by skiff
 - **WHEN** the boat rounds the bend
-- **THEN** Runa rides seated on a thwart, rises before leaving the boat and resumes her ordinary stance on land
+- **THEN** Runa remains seated on a thwart until the scene dissolves to her ordinary stance on land
 
 ### Requirement: The red ribbon
 
@@ -72,6 +72,6 @@ Runa’s arrival SHALL open with four full-screen painted memories, gentle camer
 - **WHEN** the player skips the story before the boat appears
 - **THEN** both film and score end and ordinary controls return with the letter available
 
-#### Scenario: Leaving beside the bench
+#### Scenario: Dissolving to shore
 - **WHEN** the skiff comes to rest on either landscape
-- **THEN** its long side lies alongside the bank and Runa turns and steps ashore near the middle of the hull before meeting Signe
+- **THEN** its long side lies alongside the bank and the image of Runa seated aboard crossfades directly to Runa already standing by Signe, without a rise, stride or rail crossing
