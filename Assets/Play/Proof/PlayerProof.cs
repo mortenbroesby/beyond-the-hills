@@ -2367,15 +2367,15 @@ namespace Hills
 
         ProofAction CheckWorkshopFronts(int step)
         {
-            if(step==1 || step is >=14 and <=18)
+            if(step==1 || step is >=14 and <=18 || step==21)
             {
                 var demo=Town.NewVillage(9,Difficulty.Easy,appointMayor:true);
                 demo.PausePlanning();
                 demo.Trees.Clear();
-                bool complete=step==1 || step==18;
+                bool complete=step is 1 or 18 or 21;
                 float progress=complete ? 1 : (step-14)*.3f;
                 demo.RegisterSite(new Site {Kind=Kind.Bakery,X=-5,Z=-6,Complete=complete,Progress=progress});
-                demo.RegisterSite(new Site {Kind=Kind.Woodcutter,X=-9,Z=-6,Complete=complete,Progress=progress});
+                if(step!=21) demo.RegisterSite(new Site {Kind=Kind.Woodcutter,X=-9,Z=-6,Complete=complete,Progress=progress});
                 StartValley(null,demo);
                 Deselect();
                 town.AcknowledgeMail();
@@ -2383,16 +2383,31 @@ namespace Hills
             }
             if(step>=21)
             {
-                bool hot=step>=24;
-                int angle=(step-21)%3;
+                bool hot=step>=27 && step<33;
                 var bakery=town.Sites.Find(s=>s.Kind==Kind.Bakery);
-                if(step==24) StageBake(bakery);
-                world.RotateMap((angle==1 ? 28 : -22)-world.Yaw);
-                FrameWorkshop(-5,-6,angle==2 ? 7.5f : 1.59f);
+                if(step==27) StageBake(bakery);
+                if(step==33)
+                {
+                    town.Workers[0].Task=Work.Idle;
+                    bakery.Stores[(int)Good.Flour]=0;
+                    bakery.Ready=Good.Bread;
+                    bakery.ReadyCount=2;
+                }
+                var (name,yaw,size)=((step-21)%6) switch
+                {
+                    0 => ("Close",-22,1.59f),
+                    1 => ("Side",28,1.59f),
+                    2 => ("Play",-22,7.5f),
+                    3 => ("Front",-45,2.38f),
+                    4 => ("Profile",45,2.38f),
+                    _ => ("Rear",100,2.38f)
+                };
+                world.RotateMap(yaw-world.Yaw);
+                FrameWorkshop(-5,-6,size);
                 world.Refresh(0,false);
                 world.VerifyBreadShift(false);
                 if(town.Baking(bakery)!=hot) throw new Exception("Oven activity");
-                Shot((hot ? "Hot" : "Idle")+(angle==0 ? "Close" : angle==1 ? "Side" : "Play"));
+                Shot((step>=33 ? "Done" : hot ? "Hot" : "Idle")+name);
                 return ProofAction.Hold;
             }
             if(step>=18)
@@ -2703,7 +2718,7 @@ namespace Hills
                 "banks" => (0,5),
                 "stoneplots" => (0,14),
                 "soil" => (0,11),
-                "workshop-fronts" => (0,26),
+                "workshop-fronts" => (0,38),
                 "timber" => (0,8),
                 "orientation" => (0,13+Projects.Length),
                 "hall" => (0,10),

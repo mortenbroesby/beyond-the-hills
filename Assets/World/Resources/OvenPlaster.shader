@@ -12,7 +12,7 @@ Shader "Valley/OvenPlaster" {
  float4 _Origin, _BuildPlane;
  sampler2D _Survey;
  float4 _Survey_TexelSize;
- float _Hall;
+ float _Hall, _Baking;
  struct Output {
     float4 position:SV_POSITION;
     float4 dye:COLOR;
@@ -55,6 +55,13 @@ Shader "Valley/OvenPlaster" {
     float3 c=daylight(i.dye.rgb*(.78+.32*sun)*(.93+.07*smoothstep(.42,.75,p.y))*(1+.075*fleck*detail));
     if(_LightBounds.w>.5)
         c=outsideLight(c,i.map,valleyField(i.map),saturate(-n.y)*.58,.5+.5*sun,p.y);
+    // Restrict reflected heat and contact shade to the inner vault and hearth.
+    float2 mouth=float2(p.x+1.006,max(0,p.y-.69));
+    float inner=(1-smoothstep(.30,.34,length(mouth)))*smoothstep(-.51,-.39,p.z)*(1-smoothstep(.09,.12,p.z));
+    float depth=smoothstep(-.46,.06,p.z);
+    c*=1-inner*(.24+.56*depth);
+    float3 coal=p-float3(-1.006,.49,-.045);
+    c+=_Baking*inner*float3(.56,.145,.024)*saturate(1-dot(coal,coal)*4.6);
     float survey=tex2D(_Survey,i.root).r;
     clip(survey-.5);
     float mist=1-smoothstep(.5,.69,survey);

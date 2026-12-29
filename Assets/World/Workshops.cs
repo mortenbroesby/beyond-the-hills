@@ -1118,22 +1118,23 @@ namespace Hills
             for(int i=0;i<vertices.Count;i++) vertices[i]+=Vector3.right*.26f;
             if(stage>=1) BakeOven(stage);
             var mesh=Join(label);
-            if(plaster!=null)
+            if(stage>=3)
             {
-                triangles.RemoveRange(plasterStart,plaster.Length);
+                // Split after Join so the curved normals include all the dome faces.
+                var masonry=triangles.GetRange(masonryStart,triangles.Count-masonryStart);
+                triangles.RemoveRange(masonryStart,masonry.Count);
                 mesh.subMeshCount=2;
                 mesh.SetTriangles(triangles,0);
-                mesh.SetTriangles(plaster,1);
+                mesh.SetTriangles(masonry,1);
             }
             return mesh;
         }
 
-        int plasterStart;
-        int[] plaster;
+        int masonryStart;
 
         void BakeOven(int stage)
         {
-            const float x=-1.006f;
+            const float x=OvenX;
             var brick=Dye(0xa34b32);
             for(int layer=0;layer<2;layer++)
             for(int i=0;i<10;i++)
@@ -1144,39 +1145,105 @@ namespace Hills
             }
             Log(new(x,.016f,.105f),new(x,.417f,.105f),.448f,Tar,Tar);
             if(stage<3) return;
-            // Keep the original dome vertices and isolate just its faces from the timber finish.
-            int start=triangles.Count;
-            Nodule(new(x,.467f,.111f),new(.474f,.735f,.496f),Weather(Dye(0xdcb58c)));
-            plaster=triangles.GetRange(start,triangles.Count-start).ToArray();
-            plasterStart=start;
-            // A stepped brick throat widens towards the masonry dome.
-            for(int row=0;row<(stage==3 ? 5 : 14);row++)
+            // Keep the outside stack in the masonry material. The timber material
+            // projects an eave shadow even beyond the edge of the roof.
+            masonryStart=triangles.Count;
+            OvenShell();
+            for(int row=0;row<(stage==3 ? 2 : 10);row++)
             {
-                float width=.347f+.041f*Max(0,7-row);
+                float width=row==0 ? .356f : row==1 ? .338f : .308f;
+                float y=OvenFlue.y-.124f-(9.5f-row)*.116f;
                 int count=row%2==0 ? 2 : 3;
+                Block(OvenFlue.x,y,OvenFlue.z,width-.015f,.117f,width-.015f,Dye(0x653c32));
+                for(int face=0;face<4;face++)
                 for(int i=0;i<count;i++)
-                for(int side=-1;side<=1;side+=2)
                 {
-                    float y=.778f+.118f*row;
-                    Block(x+(i-(count-1)*.5f)*width/count,y,.401f+side*width*.366f,
-                        width/count-.006f,.111f,width*.268f,Weather(brick));
-                    if(i==0)
-                        Block(x+side*width*.365f,y,.401f,width*.268f,.111f,width*.454f,Weather(brick));
+                    var r=Quaternion.Euler(0,90*face,0);
+                    var centre=new Vector3(OvenFlue.x,y,OvenFlue.z);
+                    float span=(width-.042f)/count;
+                    Board(centre+r*new Vector3((i-(count-1)*.5f)*span+.021f,0,width*.5f-.021f),
+                        new(span-.006f,.109f,.042f),Weather(brick),r);
                 }
             }
+            if(stage==4) ChimneyCap(OvenFlue,.38f,.38f,brick);
             if(stage<4) return;
-            ChimneyCap(OvenFlue,.409f,.409f,brick);
-            const float z=-.396f;
-            Block(x,.53f,z,.434f,.24f,.081f,Tar);
-            Log(new(x,.642f,z+.14f),new(x,.642f,z-.052f),.216f,Tar,Tar);
+
+            // The arch returns into the dome. Its inner faces mask the fire as
+            // the camera turns, leaving a clear floor in front of the coals.
+            const float spring=.69f;
+            var soot=Dye(0x241413);
+            Block(x,.698f,.115f,.633f,.566f,.057f,soot);
+            for(int i=-6;i<=6;i++)
+            {
+                var r=Quaternion.Euler(0,0,i*15);
+                var offset=r*Vector3.up;
+                Board(new Vector3(x,spring,-.178f)+offset*.332f,new(.095f,.074f,.545f),Weather(Dye(0x563027)),r);
+                Board(new Vector3(x,spring,-.438f)+offset*.35f,new(.089f,.108f,.136f),Weather(brick),r);
+            }
+            for(int side=-1;side<=1;side+=2)
+            {
+                Block(x+side*.332f,.546f,-.178f,.074f,.293f,.545f,Dye(0x482621));
+                for(int row=0;row<2;row++)
+                    Block(x+side*.35f,.48f+.123f*row,-.438f,.108f,.116f,.136f,Weather(brick));
+            }
+            for(int i=-1;i<=1;i++)
+                Block(x+i*.196f,.424f,-.178f,.193f,.052f,.559f,Weather(Dye(0x634737)));
+            SplitStone(x,.412f,-.527f,.816f,.076f,.158f,Slate);
+        }
+
+        // Each ring omits the part inside the arched mouth. Above the opening
+        // the clay rounds into a continuous shoulder under the first brick.
+        void OvenShell()
+        {
+            const int sides=32;
+            void Ring(float y,float rx,float rz,float opening,float shift)
+            {
+                float angle=Asin(opening/rx);
+                int start=vertices.Count;
+                for(int i=0;i<=sides;i++)
+                {
+                    float a=Lerp(angle,2*PI-angle,i/(float)sides);
+                    vertices.Add(new Vector3(Lerp(OvenX,OvenFlue.x,shift)+rx*Sin(a),y,
+                        Lerp(.111f,OvenFlue.z,shift)-rz*Cos(a)));
+                    colours.Add(Color.Lerp(Dye(0xac805e),Dye(0xe5bd94),InverseLerp(.4f,1.15f,y)));
+                    if(i==0 || y<=.4f) continue;
+                    int b=start+i,a0=b-sides-1;
+                    triangles.Add(a0-1); triangles.Add(b-1); triangles.Add(a0);
+                    triangles.Add(a0); triangles.Add(b-1); triangles.Add(b);
+                }
+            }
+            Ring(.399f,.471f,.493f,.311f,0);
+            Ring(.52f,.474f,.496f,.311f,0);
+            for(int i=0;i<=8;i++)
+            {
+                float angle=i*PI/16;
+                float y=.69f+.311f*Sin(angle);
+                float scale=Sqrt(1-Pow((y-.467f)/.735f,2));
+                Ring(y,.474f*scale,.496f*scale,Max(0,.311f*Cos(angle)),0);
+            }
+            Ring(1.079f,.304f,.306f,0,.47f);
+            Ring(1.166f,.259f,.259f,0,1);
+            Ring(1.183f,.248f,.248f,0,1);
+            int centre=vertices.Count;
+            vertices.Add(new Vector3(OvenFlue.x,1.183f,OvenFlue.z));
+            colours.Add(Dye(0xe5bd94));
+            for(int i=1;i<=sides;i++)
+            {
+                triangles.Add(centre);
+                triangles.Add(centre-i);
+                triangles.Add(centre-i-1);
+            }
+        }
+
+        internal Mesh OvenEmbers()
+        {
             for(int i=-5;i<=5;i++)
             {
-                var r=Quaternion.Euler(0,0,i*18);
-                Board(new Vector3(x,.636f,z)+r*Vector3.up*.27f,new(.082f,.11f,.227f),Weather(brick),r);
+                var ember=Color.Lerp(Dye(0xb22a0e),Dye(0xff982f),Roll());
+                ember.a=.2f;
+                Nodule(new(i*.046f,.467f,-.044f+Roll()*.069f),new(.038f,.017f+Roll()*.026f,.044f),ember);
             }
-            for(int i=-1;i<=1;i+=2)
-                Block(x+i*.269f,.507f,z,.109f,.192f,.22f,Weather(brick));
-            SplitStone(x,.409f,z-.041f,.689f,.068f,.274f,Slate);
+            return Join("Banked oven coals");
         }
 
         Mesh TimberLodge(int stage,string label)

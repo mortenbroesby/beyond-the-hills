@@ -27,6 +27,12 @@ After integrating b510d637, ValleyBuild.ProofMac and workshop-fronts passed at 1
 
 Two packaged ProofMac workshop-fronts runs at 1260×800 used matching cameras for hot and idle captures. Only the dome region differed. In both states the close view changed 27,572 pixels, the side 21,985 and normal zoom 1,315. The three-loaf view changed within x400–540 and y347–493. Shared shaders were untouched. No WebGL or hardware phone checks for the new material.
 
-- [ ] 9. Compare matched idle and lit views around the chimney, verify its roof clearance, support and flue alignment.
+- [x] 9. Compare matched idle and lit views around the chimney, verify its roof clearance, support and flue alignment.
 
-- [ ] 10. Model the hollow chamber, bind active batch and heat and check idle, work and collection views and rotations.
+- [x] 10. Model the hollow chamber, bind active batch and heat and check idle, work and collection views and rotations.
+
+## Vault and chimney checks
+
+ProofMac workshop-fronts compares idle, baking and ready states at six matched angles without a neighbouring roof in the way. The diagonal wall shading no longer crosses the brickwork. With the +0.26 translation, maximum shake width and lift put the left edge at x ≥ −0.886 while the shaft at roof height ends at −0.967. The cap and smoke use OvenFlue. Rear and profile captures show the plaster shoulder supporting the brick seat. The profile hides the flame completely. The 390×844 extreme close view crops the left edge of the stack, while the front view frames the whole bakery.
+
+Workshop-fronts passed at desktop, phone portrait and landscape. Rack, steam and bread-shift passed in the packaged Mac player. The morning shift shows a hot recessed batch at 05:50, an empty hearth with two finished loaves at 06:10, then one loaf on the counter and one carried at 06:30. No WebGL or hardware phone test. The chamber and chimney checks preceded integration of the independent skiff change #515.
