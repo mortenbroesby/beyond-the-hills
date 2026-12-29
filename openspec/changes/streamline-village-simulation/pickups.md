@@ -38,3 +38,40 @@ Compare the two traces with `cmp`. Each profile warms one full day per fixture b
 For packaged players use the [performance build commands](../measure-valley-runtime/baseline.md#reproduce) for ProfileMac and ProfileWeb. Add `-decisionProfile` to the Mac player command. Serve the Web build at the documented loopback address and run `node Tools/profile-web.cjs --decisions` with playwright-core available. Both use the same fixed input window, 30 warmup frames and 300 measured frames at 1280 × 720. Check the scene, phase, decisions and done lines before comparing the fixed metrics. The normal six-minute report expects a different workload.
 
 Dispatch uses elapsed main-thread time in ScheduleWork aggregated per frame with a pass. It sits inside the simulation tick. Pickup counts include immediate sends by producers as well as dispatch retries. GC Allocated In Frame uses the existing Unity ProfilerRecorder and covers the whole player frame. The slow-frame count uses an interval greater than 1/30 second. The probes only compile into performance builds.
+
+## Measurements on the pinned base
+
+Compare 643d6e02 with the pickup implementation in 3be3b5e6. Use the same tests and profile probes on both. Both versions ran locally on the same Intel Mac. Each .NET 8.0.428 Release set alternated old/new then new/old over five pairs. Timing uses elapsed time on the simulation thread, including preemption. These are exploratory measurements on a shared laptop.
+
+The first set overlapped other Unity proofs. Building Rush median total was 1064.3 → 986.6 ms, p99 1694.1 → 1153.2 µs and allocations 4,024,280 → 3,930,584 bytes. The waiting probe took 155.71 → 59.40 ms. Because control timings varied too, repeat the complete set starting with no other Unity player or editor active.
+
+| Repeat, median of five runs | Total ms | Tick p99 µs | Worst tick µs | Managed bytes |
+|---|---:|---:|---:|---:|
+| Opening, seed 32, 8 | 25.5 → 29.8 | 28.7 → 30.8 | 450 → 617 | 154,328 → 151,856 |
+| Crowded Valley, seed 32, 32 | 113.4 → 124.6 | 84.7 → 87.9 | 1,470 → 1,579 | 384,880 → 381,400 |
+| Building Rush, seed 9, 32 | 342.3 → 405.7 | 189.2 → 222.8 | 4,209 → 5,744 | 4,026,872 → 3,929,472 |
+| Waiting miller, 20,000 calls | 57.43 → 26.71 | — | — | 0 → 0 |
+
+All ten pairs agreed on every fixture digest, diners fed (8, 32, 32) and empty pickup worker-steps (0, 0, 805). The waiting case improved in every pair. Building Rush saved about 2.4% of tick allocations in the repeat, consistent with removing a closure during each approach. Its repeat totals ranged from 341–387 ms before and 342–694 ms after. The full-day timing changed direction between sets. Treat the higher repeat p99 as a risk. No whole-loop speedup is established.
+
+### Packaged players
+
+Unity 6000.3.31f1, Intel Iris Plus Graphics 640, Chrome 159.0.8154.108 with ANGLE Metal. Each run started and ended with 32 residents and 30 sites, with 12 projects at entry. All recorded 299 steps and 299 dispatch passes, two pickup decisions and two claims in 300 frames. The first fixed increment leaves a fractional tick. Times are median / p95 / max in ms. GC is bytes per frame.
+
+| Player | Dispatch | Simulation tick | Frame | Over 33⅓ ms | GC |
+|---|---|---|---|---:|---|
+| Mac base | 0.269 / 0.499 / 2.988 | 0.779 / 1.758 / 4.629 | 34.226 / 51.533 / 69.594 | 224 | 3138 / 3962 / 2978990 |
+| Mac change | 0.269 / 0.480 / 2.545 | 0.800 / 1.683 / 4.732 | 33.690 / 50.965 / 67.885 | 210 | 3138 / 3962 / 2981278 |
+| Web base | 1.9 / 3.5 / 11.7 | 7 / 15 / 31 | 33 / 111 / 206 | 135 | 2202 / 2778 / 2977918 |
+| Web change | 2.7 / 6.3 / 28.8 | 9 / 27 / 68 | 44 / 147 / 245 | 242 | 2202 / 2778 / 2977918 |
+| Same Web change replayed | 1.7 / 3.0 / 3.4 | 6 / 14 / 23 | 32 / 90 / 138 | 104 | 2202 / 2778 / 2977918 |
+
+The slow Web run overlapped other work. Building refresh p95 alone moved from 85 to 103 ms. Replaying the same binary without an active Unity build at launch reversed the frame difference. Avoid attributing it to two claims. Keep [the #428 limits](../measure-visibility-jobs/results.md) in mind. This short stationary window measures neither crossings nor phone performance. No layout or input changed. No physical phone, Safari, release or deployment check was performed.
+
+Next, measure why the dispatcher revisits sites when no eligible workers remain. Count expensive staff and supply queries per pass before considering a short circuit. Preserve status observations, appointment priority and retries after a worker becomes idle. Repeat the busy day on a dedicated host before treating timing differences as representative.
+
+## Integration
+
+After integrating df38c3f0, compare again with a fresh extraction of its Tests and Assets/Simulation using the same reporting code. All three crowd digests matched their respective new baselines and all 36 settlement trace records matched byte for byte. The Release suite, locked SimulationProperties (300 inventory, 300 supper and 80 delivery cases with seed 1739), six VillageLab checks and the Web runner syntax check passed. The packaged comparisons above deliberately use the pinned pair before the other sessions' map, storage, control, mining and animation changes.
+
+Five further alternating pairs on this integrated base agreed on all replay digests and meals. Median Building Rush totals were 396.5 → 391.4 ms, tick p99 243.7 → 248.4 µs, worst tick 5.16 → 4.89 ms, and 4,024,520 → 3,926,616 bytes. The isolated wait took 73.96 → 30.47 ms with zero managed bytes. Other player proofs were active. The consistent gains are the shorter gate trip, cheaper wait and smaller allocation volume.
