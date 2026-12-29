@@ -80,7 +80,7 @@ namespace Hills
                 if(item==Furnishing.Store)
                 {
                     w.Cargo=Good.None;
-                    s.Chests.Find(c=>c.Cell==cell).Built=true;
+                    s.ChestAt(cell).Built=true;
                     Today.Consume(Good.Plank);
                     Supply.Shelve();
                 }
