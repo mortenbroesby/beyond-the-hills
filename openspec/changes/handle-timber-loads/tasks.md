@@ -1,0 +1,5 @@
+- [ ] 1. Observe the missing lift and release in the existing player journeys.
+- [ ] 2. Connect rack pickup to two-hand carry and lower timber before release.
+- [ ] 3. Check pauses, cancellation, reduced motion and same-build recovery.
+- [ ] 4. Review packaged motion at two scales and both layouts and record limits.
+- [ ] 5. Owner timing review.
