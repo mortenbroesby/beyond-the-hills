@@ -1,0 +1,4 @@
+- [ ] 1. Model the two workshops and bind visible stock and oven effects.
+- [ ] 2. Verify empty and stocked views, the three-loaf shelf, multiple angles and phone scale.
+- [ ] 3. Run regressions, validation and review.
+- [ ] 4. Owner reviews the visuals.
