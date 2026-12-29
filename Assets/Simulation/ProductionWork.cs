@@ -34,8 +34,8 @@ namespace Hills
         void ProcessBatch(Worker w,Site s)
         {
             bool motor=s.Kind==Kind.Sawmill && HasPowerEquipment && driven.Contains(w);
-            bool hoist=s.Kind==Kind.Quarry && s.Adapter && HasPowerEquipment && driven.Contains(w);
-            if(!ProductionWork.Advance(w,motor,hoist || s.DistrictKit && DriveRunning(s))) return;
+            bool shaft=s.Kind!=Kind.Sawmill && s.Adapter && HasPowerEquipment && driven.Contains(w);
+            if(!ProductionWork.Advance(w,motor,shaft || s.DistrictKit && DriveRunning(s))) return;
             if(w.Product==Good.Copper)
             {
                 if(!CopperLeft) { w.GoHome(); return; }

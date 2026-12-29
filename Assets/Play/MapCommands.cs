@@ -95,8 +95,8 @@ namespace Hills
                 case MapCommand.BuildPriority: s.BuildPriority=s.BuildPriority==2 ? -2 : s.BuildPriority+1; break;
                 case MapCommand.Suspend: town.Suspend(site); break;
                 case MapCommand.Motor:
-                    motorPage=(s?.Kind is Kind.Sawmill or Kind.Blacksmith or Kind.Quarry) && s.Complete && !Personal;
-                    steamPage=motorPage && (s.Kind==Kind.Quarry || s.Adapter);
+                    motorPage=s!=null && Town.SupportsAdapter(s.Kind) && s.Complete && !Personal;
+                    steamPage=motorPage && (s.Kind is not (Kind.Sawmill or Kind.Blacksmith) || s.Adapter);
                     if(steamPage) FrameWork(s.X,s.Z);
                     break;
                 case MapCommand.Remove: Open(Panel.Remove); break;

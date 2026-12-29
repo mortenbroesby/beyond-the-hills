@@ -23,12 +23,12 @@ namespace Hills
 
         public bool OrderMachine(YardMachine m,HandBatch batch=HandBatch.None)
         {
-            if(m==null || !Machines.Contains(m) || m.Suspended || m.Ordered!=0 || m.Logs!=0 ||
+            if(m==null || !Machines.Contains(m) || m.Suspended || m.Ordered!=0 ||
                 m.Ticks!=0 || m.Batch!=HandBatch.None || YardWorker(m)!=null) return false;
             if(m.Kind==Machine.Workshop && batch is HandBatch.Gear or HandBatch.Wire)
                 m.Batch=batch;
-            else if(batch==HandBatch.None && m.Kind is Machine.Generator or Machine.Boiler)
-                m.Ordered=2;
+            else if(batch==HandBatch.None && m.OrderSize>0)
+                m.Ordered=m.OrderSize;
             else return false;
             return true;
         }

@@ -168,7 +168,7 @@ namespace Hills
             s.Status=w.Status=kiln?"Burning charcoal":"Smelting iron";
             // The wheel does four units of work in three ticks. A motor replaces
             // that drive while supplied, so the two bonuses cannot stack.
-            bool motor=!kiln && s.Motor && HasPowerEquipment && driven.Contains(w);
+            bool motor=!kiln && (s.Motor || s.Adapter) && HasPowerEquipment && driven.Contains(w);
             w.Timer-=motor || (!kiln && w.Timer%4==0 && ForgeWheel(s)) ? 2 : 1;
             if(w.Timer>0) return;
             w.Timer=0;

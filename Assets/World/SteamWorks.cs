@@ -15,6 +15,8 @@ namespace Hills
             return mesh;
         }
 
+        Material vapour,soot;
+
         void FitSteam(MachineRig rig)
         {
             Transform Part(SteamPart part,Vector3 position)
@@ -23,25 +25,39 @@ namespace Hills
                 t.localPosition=position;
                 return t;
             }
+            if(!vapour)
+            {
+                var shader=Resources.Load<Shader>("Hearth");
+                vapour=Keep(new Material(shader));
+                vapour.EnableKeyword("PRESSURE_STEAM");
+                soot=Keep(new Material(shader));
+                soot.EnableKeyword("STACK_SMOKE");
+            }
+            MeshRenderer Plume(Material material)
+            {
+                var r=Draw("Exhaust",quad,material,rig.Pad);
+                r.enabled=false;
+                return r;
+            }
+            rig.Exhaust=Plume(vapour);
             if(rig.Kind==Machine.Boiler)
             {
-                rig.Level=Part(SteamPart.Grate,new(.133f,.707f,-.574f));
-                rig.Logs=new Transform[2];
-                for(int i=0;i<2;i++)
-                    rig.Logs[i]=Part(SteamPart.Fuel,new(.492f,.241f+i*.164f,-.591f));
-                rig.Smoke=new Transform[3];
-                for(int i=0;i<3;i++)
+                rig.Level=Part(SteamPart.Grate,BuildingModel.GrateCentre(rig.Twin ? -1 : 0));
+                if(rig.Twin)
                 {
-                    rig.Smoke[i]=Part(SteamPart.Smoke,BuildingModel.SteamStack);
-                    rig.Smoke[i].gameObject.SetActive(false);
+                    rig.SecondGrate=Part(SteamPart.Grate,BuildingModel.GrateCentre(1));
+                    rig.Level.localScale=rig.SecondGrate.localScale=BuildingModel.TwinScale;
                 }
+                rig.Logs=new Transform[rig.Twin ? 4 : 2];
+                for(int i=0;i<rig.Logs.Length;i++)
+                    rig.Logs[i]=Part(SteamPart.Fuel,new(BuildingModel.RackX(rig.Twin),.241f+i*.164f,-.591f));
+                rig.Stack=Plume(soot);
+                if(rig.Twin) rig.SecondStack=Plume(soot);
                 return;
             }
             rig.Drive=Part(SteamPart.Wheel,BuildingModel.FlywheelCentre);
             rig.Rod=Part(SteamPart.Rod,Vector3.zero);
             rig.Piston=Part(SteamPart.Piston,Vector3.zero);
-            if(rig.Kind==Machine.Engine)
-                rig.Reel=Part(SteamPart.Pulley,BuildingModel.PowerTakeoff);
             rig.Angle=132;
             PoseSteamEngine(rig);
         }
@@ -57,11 +73,20 @@ namespace Hills
             var slide=BuildingModel.FlywheelCentre+new Vector3(crank.x-run,0,-.12f);
             rig.Piston.localPosition=rig.Rod.localPosition=slide;
             rig.Rod.localRotation=Quaternion.Euler(0,0,Atan2(crank.y,run)*Rad2Deg);
-            if(rig.Reel) rig.Reel.localRotation=Quaternion.Euler(0,rig.Angle,0);
         }
 
-        static void RunSteam(MachineRig rig,YardMachine m,bool active,float dt,bool reduced)
+        void RunSteam(MachineRig rig,YardMachine m,bool active,float dt,bool reduced)
         {
+            void Plume(MeshRenderer r,Vector3 tip,float width,float height)
+            {
+                r.enabled=active && !reduced;
+                if(!r.enabled) return;
+                var t=r.transform;
+                t.rotation=View.transform.rotation;
+                t.localScale=new(width,height,1);
+                t.localPosition=tip-View.transform.right*(width*.31f);
+            }
+            Plume(rig.Exhaust,BuildingModel.Vent(m.Kind==Machine.Boiler,m.Twin),1.26f,m.Twin ? 1.65f : 1.24f);
             if(m.Kind!=Machine.Boiler)
             {
                 if(!active || dt<=0) return;
@@ -71,17 +96,20 @@ namespace Hills
             }
             for(int i=0;i<rig.Logs.Length;i++) rig.Logs[i].gameObject.SetActive(i<m.Logs);
             rig.Level.gameObject.SetActive(active);
-            if(active) rig.Angle=Repeat(rig.Angle+dt*.57f,1);
-            for(int i=0;i<rig.Smoke.Length;i++)
-            {
-                var puff=rig.Smoke[i];
-                puff.gameObject.SetActive(active && !reduced);
-                if(!active || reduced) continue;
-                float age=Repeat(rig.Angle+i/3f,1);
-                puff.localPosition=BuildingModel.SteamStack+new Vector3(age*age*.29f,.035f+age*.81f,0);
-                puff.localScale=Vector3.one*(.48f+age*.99f)*(1-SmoothStep(0,1,InverseLerp(.72f,1,age)));
-            }
+            if(rig.Twin) rig.SecondGrate.gameObject.SetActive(active);
+            Plume(rig.Stack,BuildingModel.SmokeOrigin(rig.Twin ? -1 : 0),1.15f,1.52f);
+            if(rig.Twin) Plume(rig.SecondStack,BuildingModel.SmokeOrigin(1),1.15f,1.52f);
         }
+
+#if VALLEY_PROOF
+        internal void CheckSteamExhaust(bool visible)
+        {
+            int count=0;
+            foreach(var r in machinery)
+                if(r.Exhaust && r.Exhaust.enabled) count++;
+            if(visible ? count<2 : count!=0) throw new System.Exception("Active steam vents: "+count);
+        }
+#endif
 
         // Links live outside the selectable pads. Reuse renderers while a placement
         // preview moves between tiles. Both preview and live routes use the simulation.
@@ -139,64 +167,74 @@ namespace Hills
             void Span(SteamPart part,Vector3 a,Vector3 b)
             {
                 var delta=b-a;
+                if(delta.sqrMagnitude<.000001f) return;
                 var angle=Quaternion.FromToRotation(Vector3.right,delta);
                 Link(part,a,angle).localScale=new(delta.magnitude,1,1);
             }
             Vector3 Centre(YardMachine m) => YardCentre(m.Kind,m.X,m.Z);
+            // Keep the side windows and the open work bay clear. The steam
+            // socket and the drive bearing occupy opposite ends of each wall.
+            (Vector3 wall,Vector3 axis) Port(YardMachine m,Vector3 other,bool drive)
+            {
+                var centre=Centre(m);
+                var d=other-centre;
+                bool boiler=m.Kind==Machine.Boiler;
+                float w=m.Twin ? BuildingModel.TwinWidth : boiler ? BuildingModel.BoilerWidth : BuildingModel.EngineWidth;
+                float depth=boiler ? BuildingModel.BoilerDepth : BuildingModel.EngineDepth;
+                if(Abs(d.x)>=Abs(d.z))
+                    return (centre+new Vector3(Sign(d.x)*w,1.08f,drive ? -.43f : .43f),Vector3.right*Sign(d.x));
+                // Keep the front relief valve clear. A rear drive can use
+                // either corner so neighbouring workshops need not share one belt.
+                float corner=drive && d.z>0 && d.x>=0 ? w : -w;
+                return (centre+new Vector3(corner,1.08f,Sign(d.z)*depth),Vector3.forward*Sign(d.z));
+            }
+            void Connect(YardMachine source,YardMachine target,Site workshop,
+                (Vector3 wall,Vector3 axis) from,(Vector3 wall,Vector3 axis) to)
+            {
+                bool drive=workshop!=null;
+                var stem=drive ? SteamPart.Shaft : SteamPart.Pipe;
+                float gap=Vector3.Distance(from.wall,to.wall);
+                float reach=Min(drive ? .34f : .29f,gap*.30f);
+                var a=from.wall+from.axis*reach;
+                var b=to.wall+to.axis*reach;
+                float roof=CrossedRoof(a,b,source,target,workshop);
+                float level=Max(a.y,b.y)-1.08f+(drive ? BuildingModel.BandHeight : BuildingModel.SteamHeight);
+                if(roof>0) level=Max(level,roof+(drive ? .34f : 0));
+                Vector3 Riser((Vector3 wall,Vector3 axis) port,Vector3 joint)
+                {
+                    Link(drive ? SteamPart.Bearing : SteamPart.Flange,port.wall,
+                        Quaternion.FromToRotation(Vector3.right,port.axis));
+                    Span(stem,port.wall,joint);
+                    Link(SteamPart.Elbow,joint,Quaternion.identity);
+                    var top=new Vector3(joint.x,level,joint.z);
+                    Span(stem,joint,top);
+                    if(drive) steamAdapters.Add((workshop,Link(SteamPart.Pulley,top,Quaternion.identity)));
+                    else Link(SteamPart.Elbow,top,Quaternion.identity);
+                    return top;
+                }
+                // Touching walls have no space for two external pulley wheels.
+                if(gap<.92f && roof==0 && Vector3.Dot(from.axis,to.axis)<-.99f)
+                {
+                    foreach(var port in new[]{from,to})
+                        Link(drive ? SteamPart.Bearing : SteamPart.Flange,port.wall,
+                            Quaternion.FromToRotation(Vector3.right,port.axis));
+                    Span(stem,from.wall,to.wall);
+                    return;
+                }
+                a=Riser(from,a);
+                b=Riser(to,b);
+                Span(drive ? SteamPart.Band : SteamPart.Pipe,a,b);
+                if(drive || (a-b).sqrMagnitude<10 || roof>0) return;
+                var middle=(a+b)*.5f;
+                if(!town.PoleGround(RoundToInt(middle.x),RoundToInt(-middle.z))) return;
+                var basePoint=Ground(middle.x,-middle.z);
+                var post=Link(SteamPart.Pier,basePoint,Quaternion.LookRotation(b-a));
+                post.localScale=new(1,(middle.y-basePoint.y)/BuildingModel.SteamHeight,1);
+            }
             void Supply(YardMachine m)
             {
                 var source=town.BoilerFor(m,steamPlan);
-                if(source==null) return;
-                var a=Centre(source)+BuildingModel.SteamOutlet;
-                var b=Centre(m)+BuildingModel.SteamInlet;
-                // When a route would strike the chimney, clutch or pole, use a
-                // square elbow on the open side of the roof instead.
-                bool Clips(Vector3 start,Vector3 end)
-                {
-                    bool Near(Vector3 point,float radius)
-                    {
-                        Vector3 d=end-start;
-                        float t=Clamp01(Vector3.Dot(point-start,d)/Max(.001f,d.sqrMagnitude));
-                        return (point-start-t*d).sqrMagnitude<radius*radius;
-                    }
-                    var stack=Centre(source)+BuildingModel.SteamStack;
-                    stack.y=a.y;
-                    var shaft=Centre(m)+(m.Kind==Machine.Engine ? BuildingModel.PowerTakeoff : BuildingModel.YardSocket(m.Kind));
-                    shaft.y=b.y;
-                    return Near(stack,.335f) || Near(shaft,.157f);
-                }
-                var bend=new Vector3(a.x,a.y,b.z);
-                bool elbow=Clips(a,b);
-                if(elbow && (Clips(a,bend) || Clips(bend,b))) bend=new(b.x,b.y,a.z);
-                float rise=elbow ? Max(CrossedRoof(a,bend,source,m),CrossedRoof(bend,b,source,m)) :
-                    CrossedRoof(a,b,source,m);
-                if(rise>Max(a.y,b.y))
-                {
-                    void Riser(ref Vector3 joint)
-                    {
-                        var foot=joint;
-                        joint.y=rise;
-                        Span(SteamPart.Pipe,foot,joint);
-                        Link(SteamPart.Elbow,joint,Quaternion.identity);
-                    }
-                    Riser(ref a);
-                    Riser(ref b);
-                    elbow=false;
-                }
-                if(elbow)
-                {
-                    Span(SteamPart.Pipe,a,bend);
-                    Link(SteamPart.Elbow,bend,Quaternion.identity);
-                    a=bend;
-                }
-                Span(SteamPart.Pipe,a,b);
-                if((a-b).sqrMagnitude<10 || rise>0) return;
-                var middle=(a+b)*.5f;
-                int x=RoundToInt(middle.x),z=RoundToInt(-middle.z);
-                if(!town.PoleGround(x,z)) return;
-                var basePoint=Ground(middle.x,-middle.z);
-                var post=Link(SteamPart.Pier,basePoint,Quaternion.LookRotation(Vector3.ProjectOnPlane(b-a,Vector3.up)));
-                post.localScale=new(1,(middle.y-basePoint.y)/BuildingModel.SteamHeight,1);
+                if(source!=null) Connect(source,m,null,Port(source,Centre(m),false),Port(m,Centre(source),false));
             }
             foreach(var m in town.Machines) Supply(m);
             if(steamPlan!=null) Supply(steamPlan);
@@ -206,29 +244,34 @@ namespace Hills
                 var turn=FacingRotation(s.Facing);
                 var origin=Ground(s.X,s.Z);
                 bool mill=s.Kind==Kind.Sawmill;
-                Link(mill ? SteamPart.MillClutch : SteamPart.WinchClutch,origin,turn);
-                var axle=BuildingModel.ClutchBase(mill);
-                axle.y=BuildingModel.BandHeight;
-                var top=origin+turn*axle;
-                var pulley=Link(SteamPart.Pulley,top,turn);
-                steamAdapters.Add((s,pulley));
                 var source=town.EngineFor(s,steamPlan);
-                if(source==null) continue;
-                var start=Centre(source)+BuildingModel.PowerTakeoff;
-                float clearance=CrossedRoof(start,top,source,null,s)+.34f;
-                if(clearance>Max(start.y,top.y))
+                // Both ends of the saw shaft and the quarry drum turn together.
+                var local=source==null ? Vector3.one : Quaternion.Inverse(turn)*(Centre(source)-origin);
+                Vector3 axle,axis;
+                if(mill || s.Kind==Kind.Quarry)
                 {
-                    void Extend(ref Vector3 point)
-                    {
-                        var lower=point;
-                        point.y=clearance;
-                        Span(SteamPart.Shaft,lower,point);
-                        steamAdapters.Add((s,Link(SteamPart.Pulley,point,turn)));
-                    }
-                    Extend(ref start);
-                    Extend(ref top);
+                    axle=BuildingModel.ClutchBase(mill);
+                    if(mill) axle.x*=Sign(local.x);
+                    else if(local.z<BuildingModel.DrumCentre.z) axle.z=2*BuildingModel.DrumCentre.z-axle.z;
+                    axis=turn*(mill ? Vector3.right*Sign(axle.x) : Vector3.forward*Sign(axle.z-BuildingModel.DrumCentre.z));
                 }
-                Span(SteamPart.Band,start,top);
+                else
+                {
+                    // A forge uses the round corner post. The other workshops
+                    // carry the bearing on the nearer side of the timber frame.
+                    float side=Sign(local.x);
+                    axle=s.Kind switch
+                    {
+                        Kind.Blacksmith=>new(1.30f*side,1.08f,local.z<.5f ? -.166f : 1.14f),
+                        _=>new(1.17f*side,1.08f,.96f)
+                    };
+                    axis=turn*Vector3.right*side;
+                }
+                var end=origin+turn*axle;
+                Span(SteamPart.Shaft,end-axis*(s.Kind==Kind.Quarry ? .412f : .165f),end);
+                if(source==null)
+                    Link(SteamPart.Bearing,end,Quaternion.FromToRotation(Vector3.right,axis));
+                else Connect(source,null,s,Port(source,end,true),(end,axis));
             }
             for(int i=used;i<steamLinks.Count;i++) steamLinks[i].gameObject.SetActive(false);
         }

@@ -11,7 +11,10 @@ namespace Hills
         public Machine Kind;
         public int X,Z,Charge,Fuel,Logs,Ordered,Ticks;
         public HandBatch Batch;
-        public bool Suspended,Protected;
+        public bool Suspended,Protected,Twin;
+        public int LogLimit => Kind==Machine.Boiler ? (Twin ? 4 : 2) : Kind==Machine.Generator ? 2 : 0;
+        public int OrderSize => Ordered>0 || Suspended || Kind==Machine.Generator && Logs!=0 ?
+            0 : Math.Min(2,LogLimit-Logs);
         public int Cells=1;
         public int Capacity => Cells*Town.BankCapacity;
         public int Rate => Cells*20;
@@ -97,6 +100,24 @@ namespace Hills
             return Slots(planks,Good.Plank)+Slots(zinc,Good.Zinc)+Slots(logs,Good.Log)<=empty;
         }
 
+        public string TwinIssue(YardMachine boiler)
+        {
+            if(!HallReady || boiler?.Kind!=Machine.Boiler || !Machines.Contains(boiler)) return "Select a steam boiler";
+            if(boiler.Twin) return "Already a twin boiler";
+            return MachineMaterials(Machine.Boiler);
+        }
+
+        public bool AddTwin(YardMachine boiler)
+        {
+            if(TwinIssue(boiler)!=null) return false;
+            var (planks,gears)=Materials(Machine.Boiler);
+            Supply.Withdraw(Good.Plank,planks);
+            Gears-=gears;
+            boiler.Twin=true;
+            MapRevision++;
+            return true;
+        }
+
         public const int MaxCells=3;
 
         public int LinkedCells(YardMachine bank,int dx,int dz)
@@ -139,6 +160,7 @@ namespace Hills
                 if(m.Ordered!=0 || m.Ticks!=0 || m.Batch!=HandBatch.None || YardWorker(m)!=null) return "Finish or cancel the order first";
                 if(m.Fuel!=0 && k!=Machine.Boiler) return "Use remaining fuel first";
                 if(m.Charge>(m.Cells-1)*BankCapacity) return m.Cells==1 ? "Discharge the bank first" : "Discharge the top cell first";
+                if(m.Twin) { planks*=2; gears*=2; }
                 if(!YardRefundFits(planks,k==Machine.Battery ? 1 : 0,m.Logs) ||
                     (NeedsWire(k) && Wire==int.MaxValue) || Gears>int.MaxValue-gears) return "Make room in public stores";
                 return null;
@@ -164,6 +186,7 @@ namespace Hills
             if(remove)
             {
                 var m=MachineAt(x,z);
+                if(m.Twin) { planks*=2; gears*=2; }
                 if(m.Cells>1) m.Cells--;
                 else Machines.Remove(m);
                 Supply.Deposit(Good.Plank,planks);
@@ -193,9 +216,10 @@ namespace Hills
                 for(int i=m.X;i<m.X+MachineSize(m.Kind);i++)
                     for(int j=m.Z;j<=m.GateZ;j++)
                         if(!used.Add(Cell(i,j))) return false;
+                if(m.Twin && m.Kind!=Machine.Boiler) return false;
                 if(m.Cells<1 || m.Cells>(m.Kind==Machine.Battery ? MaxCells : 1)) return false;
                 if((uint)m.Ticks>40 || (uint)m.Charge>m.Capacity || (uint)m.Fuel>LogEnergy ||
-                    (uint)m.Ordered>2 || (uint)m.Logs>2)
+                    (uint)m.Ordered>2 || (uint)m.Logs>m.LogLimit || m.Logs+m.Ordered>m.LogLimit)
                     return false;
                 if(m.Kind!=Machine.Battery && (m.Charge!=0 || m.Protected) ||
                     m.Kind is not (Machine.Generator or Machine.Boiler) && m.Fuel!=0 ||
@@ -206,7 +230,6 @@ namespace Hills
                         m.Batch==HandBatch.None && m.Ticks!=0) return false;
                 }
                 else if(m.Ticks!=0) return false;
-                if(m.Logs+m.Ordered>(m.Kind is Machine.Generator or Machine.Boiler ? 2 : 0)) return false;
             }
             foreach(var w in Workers)
             {

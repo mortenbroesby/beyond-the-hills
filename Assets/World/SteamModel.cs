@@ -3,16 +3,24 @@ using static UnityEngine.Mathf;
 
 namespace Hills
 {
-    internal enum SteamPart { Fuel, Grate, Smoke, Wheel, Rod, Piston, Pulley, MillClutch, WinchClutch, Pipe, Elbow, Band, Shaft, Pier }
+    internal enum SteamPart { Fuel, Grate, Wheel, Rod, Piston, Pulley, Flange, Bearing, Pipe, Elbow, Band, Shaft, Pier }
 
     internal sealed partial class BuildingModel
     {
-        internal static readonly Vector3 SteamStack=new(-.21f,2.64f,.32f);
+        static readonly Vector3 SteamStack=new(-.21f,2.64f,.32f);
+        internal const float TwinWidth=.90f;
+        internal static readonly Vector3 TwinScale=new(.79f,1,.78f);
+        internal static float RackX(bool twin) => twin ? 0 : .492f;
+        // The twin pair sits further back to leave the left delivery tile open.
+        // Use the same transform for the ironwork and its moving parts.
+        static Vector3 VesselPoint(Vector3 p,int bank) => bank==0 ? p :
+            new Vector3(bank*.41f,.0f,.215f)+Vector3.Scale(p-Vector3.right*.133f,TwinScale);
+        internal static Vector3 GrateCentre(int bank) => VesselPoint(new(.133f,.707f,-.574f),bank);
+        static Vector3 StackTop(bool twin) => twin ? new(.133f,2.808f,.32f) : SteamStack;
+        internal static Vector3 SmokeOrigin(int bank) => VesselPoint(StackTop(bank!=0),bank);
         internal static readonly Vector3 FlywheelCentre=new(.39f,.75f,-.41f);
-        internal const float StrokeRadius=.192f, RodLength=.57f, SteamHeight=2.21f, BandHeight=2.44f;
-        internal static readonly Vector3 PowerTakeoff=new(.39f,BandHeight,.22f);
-        internal static readonly Vector3 SteamInlet=new(-.43f,SteamHeight,.11f);
-        internal static readonly Vector3 SteamOutlet=new(.26f,SteamHeight,.11f);
+        internal const float StrokeRadius=.192f, RodLength=.57f, SteamHeight=1.68f, BandHeight=1.92f;
+        internal const float BoilerWidth=.72f, BoilerDepth=.71f, EngineWidth=.91f, EngineDepth=.60f;
         static readonly Color Enamel=Dye(0x356345), Lacquer=Dye(0xb13722);
 
         // A turned surface with independent edges on the end caps. Close bearings and
@@ -43,10 +51,14 @@ namespace Hills
             }
         }
 
-        internal Mesh SteamHouse(Machine kind)
+        internal static Vector3 Vent(bool boiler,bool twin) =>
+            new((twin ? TwinWidth : boiler ? BoilerWidth : EngineWidth)-.047f,1.67f,
+                -(boiler ? BoilerDepth : EngineDepth)-.28f);
+
+        internal Mesh SteamHouse(Machine kind,bool twin=false)
         {
             bool boiler=kind==Machine.Boiler;
-            float w=boiler ? .72f : .91f, d=boiler ? .71f : .60f;
+            float w=twin ? TwinWidth : boiler ? BoilerWidth : EngineWidth, d=boiler ? BoilerDepth : EngineDepth;
             const float eave=1.48f;
             Color frame=boiler ? Trim : Heart, paint=boiler ? Red : Dye(0x355239);
             Block(0,.045f,0,w*2,.161f,d*2,Slate);
@@ -99,25 +111,41 @@ namespace Hills
                 var p=new Vector3(i*(boiler?w:d)/6f,eave+h*.5f,end*(boiler?d:w));
                 Board(rot*p,new Vector3((boiler?w:d)*.164f,h,.063f),Weather(paint),rot);
             }
-            if(boiler) BrickBoiler();
+            if(boiler) BrickBoiler(twin);
             else EngineBed(kind==Machine.Dynamo);
+            // Brass relief pipe follows the corner post and clears the eave.
+            var tip=Vent(boiler,twin);
+            var knee=tip-Vector3.up*.53f;
+            Turn(knee+Vector3.forward*.42f,knee,.048f,Copper,Iron);
+            Turn(knee-Vector3.up*.04f,tip,.05f,Copper,Iron);
+            Turn(tip-Vector3.up*.26f,tip-Vector3.up*.17f,.093f,Iron,Gold);
+            Turn(tip-Vector3.up*.081f,tip,.078f,Burnished,Gold);
+            Turn(tip,tip+Vector3.up*.006f,.049f,Tar,Tar);
             return Join(kind+" house");
         }
 
-        void BrickBoiler()
+        void BrickBoiler(bool twin)
         {
             for(int i=-1;i<=1;i++)
                 Nodule(new(i*.059f,1.583f,-.761f),new(.028f,.093f,.028f),Trim,lean:-i*43);
+            BoilerVessel(twin ? -1 : 0);
+            if(twin) BoilerVessel(1);
+
+            // On the larger model the taller rack sits between the two doors.
+            float rack=RackX(twin), height=twin ? .815f : .487f;
+            Block(rack,.114f,-.754f,.392f,.088f,.391f,Bark);
+            for(int i=-1;i<=1;i+=2)
+                Post(rack+i*.183f,.0875f+height*.5f,-.871f,.036f,height,.049f,Iron);
+        }
+
+        void BoilerVessel(int bank)
+        {
+            int start=vertices.Count;
             const float x=.133f;
             for(int row=0;row<2;row++)
             for(int i=-2;i<=2;i++)
                 Block(x+i*.184f,.25f+row*.101f,0,.18f,.096f,.988f,Weather(Lacquer));
             Block(x,.406f,0,.964f,.031f,1.016f,Iron);
-            // The hauler arrives on the left. Keep the rack on the right apron
-            // under the gauge, clear of the fire door and the delivery tile.
-            Block(.492f,.114f,-.754f,.392f,.088f,.391f,Bark);
-            for(int i=-1;i<=1;i+=2)
-                Post(.492f+i*.183f,.331f,-.871f,.036f,.487f,.049f,Iron);
             void Shell(float y,float height,float r,Color metal) =>
                 Turn(new(x,y,0),new(x,y+height,0),r,metal,metal,36);
             Shell(.42f,.769f,.432f,Dye(0x383942));
@@ -148,9 +176,10 @@ namespace Hills
                 Beam(new Vector3(.369f,1.068f,-.575f)+mark*.077f,
                     new Vector3(.369f,1.068f,-.575f)+mark*.094f,.008f,i==3 ? Red : Tar);
             }
-            var top=SteamStack;
-            Turn(new(x,1.312f,0),top-Vector3.up*.89f,.145f,Iron,Iron);
-            for(int i=0;i<9;i++)
+            var top=StackTop(bank!=0);
+            Turn(new(x,1.312f,0),new(top.x,1.75f,top.z),.145f,Iron,Iron);
+            int courses=bank==0 ? 9 : 11;
+            for(int i=0;i<courses;i++)
             for(int j=-1;j<=1;j+=2)
             {
                 bool odd=i%2==1;
@@ -158,15 +187,8 @@ namespace Hills
                     odd?.324f:.16f,.08f,odd?.16f:.324f,Weather(Dye(0xa3482f)));
             }
             ChimneyCap(top,.404f,.404f,Slate);
-            SteamTap(SteamOutlet,1.32f);
-        }
-
-        void SteamTap(Vector3 top,float start)
-        {
-            Vector3 a=new(top.x,start,top.z);
-            Turn(a,top,.062f,Copper,Burnished);
-            Turn(top-Vector3.up*.095f,top+Vector3.up*.072f,.096f,Burnished,Copper);
-            Turn(top-Vector3.up*.223f,top-Vector3.up*.166f,.132f,Iron,Slate);
+            if(bank!=0)
+                for(int i=start;i<vertices.Count;i++) vertices[i]=VesselPoint(vertices[i],bank);
         }
 
         void EngineBed(bool electric)
@@ -186,7 +208,6 @@ namespace Hills
             if(electric)
                 for(int i=-1;i<=1;i+=2)
                     Insulator(new Vector3(.238f*i,2.359f,0));
-            SteamTap(SteamInlet,.75f);
             Turn(new(-.43f,.75f,.11f),new(-.59f,.75f,-.5f),.061f,Copper,Burnished);
             // Sleeved horizontal cylinder and guides on a green cast-iron bed.
             Block(-.598f,.48f,-.37f,.31f,.536f,.16f,Enamel);
@@ -204,11 +225,7 @@ namespace Hills
             Block(.39f,.48f,-.187f,.183f,.55f,.178f,Verdigris);
             Block(.39f,.238f,-.187f,.324f,.084f,.268f,Enamel);
             Log(FlywheelCentre,new(.39f,.75f,.32f),.057f,Iron,Gold);
-            if(!electric)
-            {
-                SteamClutch(new(.39f,.75f,.22f));
-                return;
-            }
+            if(!electric) return;
 
             // Offset the dynamo under the slide. Belt transmission on the rear shaft
             // keeps the copper windings visible through the front of the shed.
@@ -235,18 +252,6 @@ namespace Hills
 
         // All workshops share a vertical input shaft. Horizontal overhead belts can
         // meet the pulley from any compass bearing without crossing the worker's path.
-        void SteamClutch(Vector3 foot)
-        {
-            Vector3 top=new(foot.x,BandHeight,foot.z);
-            Turn(foot,top,.048f,Iron,Gold);
-            Turn(foot,foot+Vector3.up*.22f,.122f,Enamel,Gold);
-            Turn(foot+Vector3.up*.172f,foot+Vector3.up*.206f,.132f,Burnished,Copper);
-            Turn(top-Vector3.up*.193f,top-Vector3.up*.079f,.092f,Slate,Iron);
-            var lever=foot+new Vector3(.149f,.361f,-.056f);
-            Beam(foot+Vector3.up*.108f,lever,.031f,Iron);
-            Nodule(lever,Vector3.one*.054f,Lacquer);
-        }
-
         internal static Vector3 ClutchBase(bool mill) => mill ? new(1.671f,1.101f,1.03f) : DrumCentre+Vector3.forward*.412f;
 
         void RimCasting()
@@ -295,10 +300,6 @@ namespace Hills
                         Block(i*.09f,-.016f,-.012f,.04f,.17f,.008f,new Color(1,.8f,.14f,.2f));
                     }
                     break;
-                case SteamPart.Smoke:
-                    for(int i=-1;i<=1;i++)
-                        Nodule(new(i*.066f,i*.052f,0),new(.114f,.092f,.096f),Dye(0xd7d5c9));
-                    break;
                 case SteamPart.Fuel:
                     for(int i=-1;i<=1;i+=2)
                     {
@@ -314,12 +315,18 @@ namespace Hills
                     Log(Vector3.up*.06f,Vector3.up*.107f,.067f,Iron,Gold);
                     Block(.098f,.073f,0,.093f,.016f,.039f,Iron);
                     break;
-                case SteamPart.MillClutch:
-                case SteamPart.WinchClutch:
-                    bool mill=part==SteamPart.MillClutch;
-                    var foot=ClutchBase(mill);
-                    SteamClutch(foot);
-                    Turn(foot,mill ? foot+Vector3.left*.165f : DrumCentre,.058f,Iron,Copper);
+                case SteamPart.Flange:
+                case SteamPart.Bearing:
+                    // The local X axis points out of the wall along the stub.
+                    bool pipe=part==SteamPart.Flange;
+                    Turn(Vector3.left*.06f,Vector3.right*.045f,.148f,Iron,Slate);
+                    Turn(Vector3.right*.043f,Vector3.right*.074f,.128f,pipe ? Copper : Enamel,Gold);
+                    Turn(Vector3.right*.07f,Vector3.right*.11f,.087f,Burnished,Iron);
+                    for(int i=0;i<6;i++)
+                    {
+                        var pin=Quaternion.AngleAxis(60*i,Vector3.right)*Vector3.up*.108f;
+                        Turn(pin+Vector3.right*.071f,pin+Vector3.right*.089f,.015f,Iron,Gold,6);
+                    }
                     break;
                 case SteamPart.Pipe:
                     Turn(Vector3.zero,Vector3.right,.065f,Dye(0xdf773e),Copper);
@@ -341,12 +348,12 @@ namespace Hills
                     break;
                 case SteamPart.Pier:
                     SplitStone(0,.098f,0,.23f,.128f,.224f,Stone);
-                    Post(0,1.12f,0,.092f,2.054f,.092f,Oak);
-                    Block(0,2.087f,0,.593f,.094f,.118f,Bark);
+                    Post(0,.84f,0,.092f,1.54f,.092f,Oak);
+                    Block(0,1.56f,0,.593f,.094f,.118f,Bark);
                     for(int i=-1;i<=1;i+=2)
                     {
-                        Beam(Vector3.up*1.782f,new(i*.228f,2.074f,0),.058f,Pine);
-                        Log(new(i*.198f,2.08f,-.071f),new(i*.198f,2.08f,.071f),.019f,Iron,Ash);
+                        Beam(Vector3.up*1.26f,new(i*.228f,1.55f,0),.058f,Pine);
+                        Log(new(i*.198f,1.55f,-.071f),new(i*.198f,1.55f,.071f),.019f,Iron,Ash);
                     }
                     break;
             }

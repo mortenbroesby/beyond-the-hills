@@ -57,7 +57,8 @@ namespace Hills
                 Shot("Settings");
             }
             if(step<3) return ProofAction.Hold;
-            string name=new[]{"Electric city","Building rush","Established village"}[(step-3)/14];
+            string name=new[]{"Electric city","Building rush","Established village","Steam village"}[(step-3)/14];
+            bool steam=name=="Steam village";
             switch((step-3)%14)
             {
                 case 0:
@@ -70,6 +71,10 @@ namespace Hills
                     Press(name);
                     if(!temporary || !overview || saved==null || town.StressTest || ValleySave.StressSlot)
                         throw new Exception("Trial checkpoint "+name);
+                    if(steam && (!town.Machines.Exists(m=>m.Kind==Machine.Dynamo && town.SteamRunning(m)) ||
+                        !town.Sites.Exists(s=>s.Kind==Kind.Quarry && town.AdapterRunning(s)) ||
+                        !town.Sites.Exists(s=>s.Kind==Kind.Sawmill && town.AdapterRunning(s))))
+                        throw new Exception("Missing active steam loads");
                     if(name=="Established village")
                     {
                         CheckPlannerChoice();
@@ -107,10 +112,10 @@ namespace Hills
                 case 9:
                     Press("Retry");
                     if(panel!=Panel.Map || (name=="Established village" && town.Planning)) throw new Exception("Retry changed planner");
-                    if(!temporary || !overview || age<3 || town.Villagers!=(name=="Building rush" ? 32 : name=="Electric city" ? 12 : 4))
+                    if(!temporary || !overview || age<3 || !steam && town.Villagers!=(name=="Building rush" ? 32 : name=="Electric city" ? 12 : 4))
                         throw new Exception("Trial retry "+name);
                     if(!town.OpenMeadow || !town.FoundedVillage) throw new Exception("Lost Meadow after Retry");
-                    if(name=="Electric city") break;
+                    if(name=="Electric city" || steam) break;
                     bool small=town.Villagers==4;
                     toast="";
                     world.Focus(small ? 1 : -9,small ? 8 : 9);
@@ -120,10 +125,10 @@ namespace Hills
                     RefreshScreen();
                     if(hitLayer.Q<ScreenAction>("Journal")==null || hitLayer.Q<ScreenAction>("Play as Runa")==null)
                         throw new Exception("Missing Meadow controls after Retry");
-                    if(name!="Electric city") Shot(name.Replace(" ","")+"Fields");
+                    if(name!="Electric city" && !steam) Shot(name.Replace(" ","")+"Fields");
                     break;
                 case 11:
-                    if(name=="Electric city")
+                    if(name=="Electric city" || steam)
                     {
                         Advance(30);
                         if(town.PowerGrid().Groups!=1 || !town.ValidPower() || !Save())
@@ -141,7 +146,7 @@ namespace Hills
                 case 13:
                     if(playing || temporary || ValleySave.StressSlot || saved==null || saved.Town.Villagers!=2 ||
                         saved.Town.Sites.Count!=1 || saved.Seconds!=0) throw new Exception("Ordinary save after "+name);
-                    if(step<44) Settings();
+                    if(step<58) Settings();
                     break;
             }
             return ProofAction.Hold;

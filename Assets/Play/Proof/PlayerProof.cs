@@ -2566,7 +2566,7 @@ namespace Hills
                 "district" => (0,10),
                 "electric-works" => (0,11),
                 "steam-film" => (0,145),
-                "steam" => (0,17),
+                "steam" => (0,21),
                 "utility-yards" => (0,16),
                 "wind-power" => (0,17),
                 "meadow-map" => (0,12),
@@ -2710,7 +2710,7 @@ namespace Hills
                 "goods" => (0,18),
                 "homes" => (0,24),
                 "large-homes" => (0,33),
-                "scenarios" => (0,44),
+                "scenarios" => (0,58),
                 "crowd" => (0,145),
                 "cast-crowd" => (0,266),
                 "light-cost" => (0,6),
@@ -2728,7 +2728,7 @@ namespace Hills
                 "gem-mine" => (0,GemMineFrames),
                 "crew" => (389,545),
                 "studies" => (483,503),
-                "forge" => (0,27),
+                "forge" => (0,31),
                 "forge-motion" => (0,145),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
             };

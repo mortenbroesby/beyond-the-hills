@@ -56,7 +56,8 @@ namespace Hills
             {
                 if(!Walk(w,shop.GateX,shop.GateZ)) return;
                 shop.Status=w.Status="Making a table and seats";
-                if(--w.Timer>0) return;
+                w.Timer-=shop.Adapter && HasPowerEquipment && driven.Contains(w) ? 2 : 1;
+                if(w.Timer>0) return;
                 w.Task=Work.DeliverFurniture;
                 w.Revision=-1;
                 shop.Status=w.Status="Delivering furniture";
