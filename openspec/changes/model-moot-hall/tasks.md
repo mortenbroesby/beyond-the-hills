@@ -5,4 +5,6 @@
 
 Initial model tested in Unity 6000.3.31f1 ProofMac with hall at 1260×800, 390×844 and 844×390, stave and bread-shift. Inspected both entrances, side and rear angles, opening, four loaves and empty shelves. The existing camera cutaway shows people through the roof from directly behind. Release simulation, coverage and 343 strict validations passed. Phone sizes are player windows.
 
-- [ ] 5. Compare a lightly weathered hall with the clean version at matching zoom and repeat packaged checks before owner review.
+- [x] 5. Compare a lightly weathered hall with the clean version at matching zoom and repeat packaged checks before owner review.
+
+Compared the clean and worn ProofMac captures at matching zoom. Repeated hall at all three window sizes, stave and bread-shift with the worn mesh. All five passed. The owner selected the hybrid concept. Final model feedback remains open.
