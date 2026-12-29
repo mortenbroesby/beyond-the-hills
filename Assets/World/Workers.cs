@@ -410,6 +410,8 @@ namespace Hills
         {
             public Worker Resident;
             public TimberReach Reach;
+            public Fall Cut;
+            public bool Cutting;
             public Transform Root;
             public Renderer Body;
             public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle;
@@ -623,6 +625,18 @@ namespace Hills
             return Vector2.SmoothDamp(from,target,ref velocity,.105f,Mathf.Infinity,dt);
         }
 
+        static readonly Vector3 CuttingDirection=new Vector3(1,0,-1).normalized;
+
+        static float AxeStroke(int left,int ticks,float fraction)
+        {
+            // Recover from the previous bite, gather above the shoulder and
+            // drive into the trunk just before the cut timer expires.
+            float phase=Repeat((fraction-left)/ticks,1);
+            if(phase<.55f) return SmoothStep(1,0,phase/.55f);
+            float drop=InverseLerp(.6f,.93f,phase);
+            return drop*drop;
+        }
+
         static float HammerStroke(float phase,bool reduced)
         {
             // The final recoil leads into the next lift. Hold contact for
@@ -698,7 +712,7 @@ namespace Hills
                 var actor=walkers[i];
                 bool visible=w.Task!=Work.Sleeping;
                 if(actor.Root.gameObject.activeSelf!=visible) actor.Root.gameObject.SetActive(visible);
-                if(!visible) { actor.Reach=default; actor.Positioned=false; actor.Velocity=Vector2.zero; continue; }
+                if(!visible) { actor.Reach=default; actor.Cut=null; actor.Cutting=false; actor.Positioned=false; actor.Velocity=Vector2.zero; continue; }
                 var pos=StepPoint(w);
                 var clearing=w.Task==Work.Out && w.SiteIndex>0 && town.Sites[w.SiteIndex].Clearing &&
                     w.X==town.Sites[w.SiteIndex].GateX && w.Z==town.Sites[w.SiteIndex].GateZ ? town.Sites[w.SiteIndex] : null;
@@ -708,6 +722,7 @@ namespace Hills
                     pos=Vector2.Lerp(pos,new Vector2(plant.X,plant.Z),SmoothStep(0,1,clearing.ClearingTicks/10f));
                 }
                 bool felling=clearing!=null || w.Task==Work.Chop && w.X==w.PickupX && w.Z==w.PickupZ;
+                actor.Cutting=felling && clearing==null;
                 bool chopping=felling || (town.Controlled==i && w.Task==Work.Manual && town.ChopTicks>0);
                 var workplace=w.Task is Work.Fire or Work.Processing ? town.Sites[w.SiteIndex] : null;
                 bool firing=w.Task==Work.Fire && w.X==workplace.GateX && w.Z==workplace.GateZ;
@@ -743,6 +758,7 @@ namespace Hills
                 if (chopping)
                 {
                     // Stand beside the tree or rock, facing it.
+                    if(actor.Cutting) pos=new Vector2(w.PickupX,w.PickupZ);
                     pos-=new Vector2(.39f,.39f);
                 }
                 else if (town.Controlled==i && w.Task==Work.Manual)
@@ -775,6 +791,7 @@ namespace Hills
                 var transfer=actor.Reach;
                 bool handling=transfer.Bend>0;
                 if(handling || transfer.Rejoining) building=feeding=false;
+                bool returning=w.Task==Work.Out && w.Cargo==Good.Log && w.CarriesSeed;
                 var stride=pos-actor.Previous;
                 var partner=town.GreetingPartner(w);
                 bool resting=!w.Adventurer && w.Steps==0 && !dance && w.Cargo==Good.None &&
@@ -787,10 +804,10 @@ namespace Hills
                 {
                     // Start facing into the new step while weight is still transferring.
                     var intent=new Vector3(w.FootX-w.PreviousFootX,0,w.PreviousFootZ-w.FootZ);
-                    if(transfer.Rejoining) actor.Heading=new Vector3(stride.x,0,-stride.y).normalized;
+                    if(transfer.Rejoining || returning) actor.Heading=new Vector3(stride.x,0,-stride.y).normalized;
                     else if(w.HasPreviousFoot && intent.sqrMagnitude>.0001f) actor.Heading=intent.normalized;
                     bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
-                    actor.Cycle=Repeat(actor.Cycle+WalkCycle(stride.magnitude,delta,stroll,town.RunningPace(w)),1);
+                    actor.Cycle=Repeat(actor.Cycle+WalkCycle(stride.magnitude,delta,stroll,returning || town.RunningPace(w)),1);
                     actor.Weight=MoveTowards(actor.Weight,1,delta*5);
                 }
                 else
@@ -874,7 +891,7 @@ namespace Hills
                 else if(atPlot) toolReach=reduced ? .45f : Pow(Sin(PI*(w.Timer%20)/20),2);
                 if(chopping)
                 {
-                    actor.Heading=new Vector3(1,0,-1).normalized;
+                    actor.Heading=CuttingDirection;
                     lift=reduced ? .46f : 1;
                     if(breakingStone)
                     {
@@ -890,7 +907,7 @@ namespace Hills
                     {
                         int ticks=w.WorkTicks(Gear.Axe,Town.StrikeTicks);
                         int left=clearing!=null ? clearing.ClearingTicks : felling ? w.Timer : town.ChopTicks;
-                        strike=Pow(Sin(PI*(left%ticks)/ticks),2);
+                        strike=actor.Cutting ? AxeStroke(left,ticks,(float)town.Fraction) : Pow(Sin(PI*(left%ticks)/ticks),2);
                     }
                 }
                 if(firing)
@@ -976,7 +993,15 @@ namespace Hills
                     }
                 }
                 if(receiving) strike=.54f*winch.reach;
-                if(transfer.Site!=null)
+                bool grounded=actor.Cut!=null && actor.Cut.Motion<.75f;
+                if(actor.Cut!=null)
+                {
+                    actor.Heading=CuttingDirection;
+                    weight=0;
+                    feed=new Vector3(0,.12f,.32f);
+                    toolReach=transfer.Bend;
+                }
+                else if(transfer.Site!=null)
                 {
                     var forward=FacingRotation(transfer.Site.Facing)*Vector3.forward;
                     actor.Heading=Vector3.Slerp(actor.Heading,forward,transfer.Turn);
@@ -990,7 +1015,7 @@ namespace Hills
                 }
                 bool bothHands=casting || w.Catch || w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ||
                     w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate;
-                var grip=firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
+                var grip=grounded || firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
                 float pitch=Lerp(150,-32+strike*(smith ? 83 : 129),lift);
                 if(breakingStone) pitch=Lerp(138,-6+strike*94,lift);
                 if(hammering) pitch=Lerp(150,sawing ? 0 : Lerp(3,90,strike*strike),lift);
@@ -1000,14 +1025,14 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
+                    var hold=actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
                         lift>0 && !casting && !feeding && !picking ? pitch : null,
                         actor.Rest>0 ? (clock*(.93f+.017f*(w.Face%9))+w.Face*2.71f,actor.Rest) : default);
                     if(w.Adventurer) OutfitTraveller(actor.Model,actor.Body.transform,ref actor.Bag);
                 }
-                var facing=actor.Positioned && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
+                var facing=actor.Positioned && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,returning ? workDelta : delta)
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
@@ -1034,9 +1059,9 @@ namespace Hills
                         pitch=Lerp(150,90,reaching ? 1 : toolReach);
                     }
                     actor.Hammer.transform.localPosition=facing*position;
-                    actor.Hammer.transform.localRotation=facing*Quaternion.Euler(pitch,0,0);
+                    actor.Hammer.transform.localRotation=facing*(actor.Cutting ? ResidentRig.AxeRotation(strike) : Quaternion.Euler(pitch,0,0));
                 }
-                var centre=facing*actor.Model.Grip;
+                var centre=facing*(grounded ? feed : actor.Model.Grip);
                 if(w.CartLog && !actor.Wheels) actor.Wheels=Draw("Wheels",wheels,figureWood,actor.Root);
                 if(actor.Wheels)
                 {
@@ -1049,7 +1074,8 @@ namespace Hills
                     actor.Solid.transform.localScale=load==loaf ? Vector3.one*.68f : Vector3.one;
                     actor.Solid.transform.localPosition=w.CartLog ? Vector3.zero : load==loaf ? centre-Vector3.up*.03f : centre;
                     float bob=casting && !reduced ? 4*Sin(w.Timer*PI/24) : 0;
-                    actor.Solid.transform.localRotation=facing*actor.Model.LoadRotation*Quaternion.Euler(bob,0,0);
+                    actor.Solid.transform.localRotation=grounded ? facing : facing*actor.Model.LoadRotation*Quaternion.Euler(bob,0,0);
+                    if(grounded) SettleCutLength(actor.Cut,actor.Solid.transform);
                 }
                 else if(actor.Bundle.enabled)
                 {

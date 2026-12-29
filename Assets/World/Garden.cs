@@ -30,7 +30,9 @@ namespace Hills
         static Vector2Int Tile(int gx,int gz) => new Vector2Int(Town.Parent(gx),Town.Parent(gz));
 
         readonly Dictionary<Vector2Int,Transform> woodland = new Dictionary<Vector2Int,Transform>();
-        readonly Dictionary<Plot,(Transform root,int stage)> managed=new();
+        readonly Dictionary<Plot,(Transform root,int stage,bool limbed)> managed=new();
+        readonly HashSet<Plot> workingFirs=new();
+        readonly Mesh[] limbedFirs=new Mesh[3];
         readonly Dictionary<Vector2Int,Plot> firTiles=new();
         readonly List<Plot> cut=new();
         readonly Mesh[] youngFirs=new Mesh[3];
@@ -86,13 +88,21 @@ namespace Hills
             foreach(var tree in town.Trees)
             {
                 var cell=Tile(tree.GX,tree.GZ);
-                var (root,stage)=managed[tree];
+                var (root,stage,limbed)=managed[tree];
                 if(tree==growing && stage!=expected) throw new System.Exception("Expected fir stage "+expected);
                 var shape=root.Find("Boughs").GetComponent<MeshFilter>().sharedMesh;
-                if((tree.Species!=WoodOrder.Fir ? crowns[(int)tree.Species,stage]!=shape : tree.Ripe ? System.Array.IndexOf(firs,shape)<0 || shape.bounds.size.z<.7f : youngFirs[stage]!=shape) ||
+                if((tree.Species!=WoodOrder.Fir ? crowns[(int)tree.Species,stage]!=shape : tree.Ripe ? System.Array.IndexOf(limbed ? limbedFirs : firs,shape)<0 || shape.bounds.size.z<.7f : youngFirs[stage]!=shape) ||
                     root.position!=Ground(cell.x,cell.y) || !Approximately(root.localScale.y,FirSize(stage)))
                     throw new System.Exception("Fir shape or growth "+cell);
             }
+        }
+
+        void SetLowerBranches(Transform root,bool limbed)
+        {
+            var boughs=root.Find("Boughs").GetComponent<MeshFilter>();
+            int i=System.Array.IndexOf(limbed ? firs : limbedFirs,boughs.sharedMesh);
+            if(!limbedFirs[i]) limbedFirs[i]=Keep(FirModel.Build(325+i,limbed:true));
+            boughs.sharedMesh=limbed ? limbedFirs[i] : firs[i];
         }
 
         void ManagedFirs(float delta,bool reduced)
@@ -112,12 +122,26 @@ namespace Hills
                 roadChanged=true;
             }
             UpdateFalls(delta,reduced);
+            workingFirs.Clear();
+            foreach(var w in town.Workers)
+                if(w.Task==Work.Chop && w.X==w.PickupX && w.Z==w.PickupZ &&
+                    firTiles.TryGetValue(new Vector2Int(w.PickupX,w.PickupZ),out var fir) &&
+                    fir.Ripe && fir.Species==WoodOrder.Fir) workingFirs.Add(fir);
             foreach(var tree in town.Trees)
             {
                 int stage=FirStage(tree);
+                bool limbed=workingFirs.Contains(tree);
                 if(managed.TryGetValue(tree,out var previous))
                 {
-                    if(stage==previous.stage) continue;
+                    if(stage==previous.stage)
+                    {
+                        if(limbed!=previous.limbed)
+                        {
+                            SetLowerBranches(previous.root,limbed);
+                            managed[tree]=(previous.root,stage,limbed);
+                        }
+                        continue;
+                    }
                     Destroy(previous.root.gameObject);
                 }
                 else roadChanged=true;
@@ -136,7 +160,8 @@ namespace Hills
                     if(!youngFirs[stage]) youngFirs[stage]=Keep(FirModel.Build(325+stage,2+stage*2));
                     root.Find("Boughs").GetComponent<MeshFilter>().sharedMesh=youngFirs[stage];
                 }
-                managed[tree]=(root,stage);
+                if(limbed) SetLowerBranches(root,true);
+                managed[tree]=(root,stage,limbed);
             }
         }
 
