@@ -316,8 +316,6 @@ namespace Hills
             public bool Presented;
             public float Roll=1;
             public int Stroke,Remaining;
-            public Vector3 From;
-            public Quaternion Rotation;
             public int[] Displayed;
             public float Arrival;
         }
@@ -589,7 +587,7 @@ namespace Hills
                 if(!rack.House || !rack.House.gameObject.activeInHierarchy) { racks.RemoveAt(i); continue; }
                 if(!rack.Site.Complete)
                 {
-                    StageBoards(rack,delta,reduced);
+                    StageBoards(rack,reduced);
                     continue;
                 }
                 if(rack.Site.Kind==Kind.Warehouse)

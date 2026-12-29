@@ -406,7 +406,6 @@ namespace Hills
         sealed class Walker
         {
             public Worker Resident;
-            public Site BoardDestination;
             public TimberReach Reach;
             public Transform Root;
             public Renderer Body;
@@ -852,9 +851,6 @@ namespace Hills
                 bool picking=w.HammerPickup>0 && !reduced;
                 float toolReach=picking ? Sin(PI*w.HammerPickup/Worker.PickupDuration) : 0;
                 var load=picking || firing ? null : casting ? (w.Adventurer ? rods[town.RodTier] : rod) : w.Catch ? trout : fitting ? null : CarriedMesh(w);
-                // Keep the destination with the previous frame's hand position until delivery.
-                actor.BoardDestination=load==plank && w.Task==Work.Out && w.SiteIndex>=0 &&
-                    !town.Sites[w.SiteIndex].Complete ? town.Sites[w.SiteIndex] : null;
                 actor.Solid.enabled=load!=null;
                 actor.Bundle.enabled=!firing && !picking && !fitting && load==null && w.Cargo!=Good.None;
                 if(load) actor.Filter.sharedMesh=load;
@@ -980,7 +976,8 @@ namespace Hills
                     {
                         weight*=1-transfer.Bend;
                         toolReach=transfer.Bend;
-                        feed=new Vector3(0,transfer.Seat.y,.32f);
+                        float surface=Height(transfer.Site.X,transfer.Site.Z)+transfer.Seat.y;
+                        feed=new Vector3(0,surface-actor.Root.position.y,.32f);
                     }
                 }
                 bool bothHands=casting || w.Catch || w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ||
@@ -1007,7 +1004,7 @@ namespace Hills
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
                 if(hammering) actor.Trestle.transform.localRotation=Quaternion.LookRotation(actor.Heading);
-                actor.Hammer.enabled=fieldTool || smith || chopping || w.BorrowedHammer && !handling || ((building || dismantling) && w.HasHammer);
+                actor.Hammer.enabled=fieldTool || smith || chopping || (w.BorrowedHammer && !handling) || ((building || dismantling) && w.HasHammer);
                 if(actor.Hammer.enabled)
                 {
                     var tool=fieldTool ? (w.Task==Work.Till ||

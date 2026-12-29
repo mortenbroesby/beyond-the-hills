@@ -375,6 +375,7 @@ namespace Hills
                     for(int i=0;i<2000 && town.Sites[2].Logs==0;i++) Advance(.025f);
                     if(town.Sites[2].Logs==0) throw new Exception("Missing mill delivery");
                     world.VerifyTrades();
+                    world.CheckRelease(2);
                     Shot("SawLog");
                     break;
                 case 9:

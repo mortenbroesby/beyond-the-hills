@@ -42,7 +42,7 @@ namespace Hills
         {
             var w=actor.Resident;
             ref var reach=ref actor.Reach;
-            if(reduced || !actor.Positioned || w.CartLog || w.HammerPickup>0 || w.Cargo is not (Good.None or Good.Log or Good.Plank))
+            if(reduced || delta>.25f || !actor.Positioned || w.CartLog || w.HammerPickup>0 || w.Cargo is not (Good.None or Good.Log or Good.Plank))
             {
                 reach=default;
                 return;
@@ -89,6 +89,8 @@ namespace Hills
                 seat=StackPoint(site.Planks);
             }
             else return;
+            // Do not pull a passer-by through the building on an earlier leg.
+            if(w.Cursor+2<w.Path.Count) return;
             float distance=Vector2.Distance(new Vector2(w.X,w.Z),new Vector2(site.GateX,site.GateZ));
             if(distance>=2 || site.Suspended) return;
             var stand=FacingRotation(site.Facing)*(seat-Vector3.forward*.32f);
@@ -158,7 +160,7 @@ namespace Hills
                 if(rack.Roll<1)
                 {
                     rack.Roll=reduced || moving ? 1 : Min(1,rack.Roll+delta/.38f);
-                    float roll=SmoothStep(0,1,rack.Roll);
+                    float roll=SmoothStep(0,1,InverseLerp(.25f,1,rack.Roll));
                     raw.localScale=Vector3.Lerp(new Vector3(.66f/1.9f,.71f,.71f),raw.localScale,roll);
                     var centre=Vector3.Scale(raw.localScale,new Vector3(.01f,.727f,.04f));
                     raw.localPosition=Vector3.Lerp(Infeed(0)-centre,raw.localPosition,roll);
@@ -185,7 +187,7 @@ namespace Hills
 
         void StageDelivery(Transform house,Site site)
         {
-            var rack=new Rack {House=house,Site=site,Arrival=1};
+            var rack=new Rack {House=house,Site=site};
             racks.Add(rack);
             for(int i=0;i<BoardsLeft(site);i++)
             {
@@ -193,28 +195,9 @@ namespace Hills
                 piece.localPosition=StackPoint(i);
                 rack.Pieces.Add(piece);
             }
-            // The foundation may replace the site model mid-delivery.
-            foreach(var prior in racks)
-                if(prior!=rack && prior.Site==site && prior.Pieces.Count==site.Planks && prior.Arrival<1)
-                {
-                    rack.From=prior.From;
-                    rack.Rotation=prior.Rotation;
-                    rack.Arrival=prior.Arrival;
-                    return;
-                }
-            // Outfit runs before the workers discard their previous rendered loads.
-            foreach(var actor in walkers)
-                if(actor.BoardDestination==site && actor.Resident.Cargo!=Good.Plank && actor.Solid.enabled)
-                {
-                    if(actor.Reach.Bend>=.99f) return;
-                    rack.From=house.InverseTransformPoint(actor.Solid.transform.position);
-                    rack.Rotation=Quaternion.Inverse(house.rotation)*actor.Solid.transform.rotation;
-                    rack.Arrival=0;
-                    break;
-                }
         }
 
-        void StageBoards(Rack rack,float delta,bool reduced)
+        void StageBoards(Rack rack,bool reduced)
         {
             var site=rack.Site;
             int left=BoardsLeft(site);
@@ -228,13 +211,6 @@ namespace Hills
             if(left==0) return;
             var top=rack.Pieces[left-1];
             var rest=StackPoint(left-1);
-            if(rack.Arrival<1)
-            {
-                rack.Arrival=reduced ? 1 : Min(1,rack.Arrival+delta/.38f);
-                float t=SmoothStep(0,1,rack.Arrival);
-                top.localPosition=Vector3.Lerp(rack.From,rest,t)+Vector3.up*(.59f*t*(1-t));
-                top.localRotation=Quaternion.Slerp(rack.Rotation,Quaternion.identity,t);
-            }
             if(site.Stage!=2) return;
             // Each board spends its last part of the framing pass on the trestle.
             float use=left-site.Planks*(2-3*site.Progress);
@@ -308,6 +284,20 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        internal void CheckRelease(int siteIndex)
+        {
+            var site=town.Sites[siteIndex];
+            var carrier=walkers.Find(a=>a.Reach.Site==site && a.Resident.Cargo==Good.None);
+            if(carrier==null || carrier.Solid.enabled || carrier.Hammer.enabled)
+                throw new System.Exception("Expected empty hands before tools at "+site.Kind);
+            var rack=racks.Find(r=>r.Site==site);
+            var piece=rack.Pieces[0];
+            var centre=site.Kind==Kind.Sawmill ? piece.TransformPoint(new Vector3(.01f,.727f,.04f)) : piece.position;
+            // The disabled renderer retains the last hand position relative to the planted feet.
+            if(Vector3.Distance(centre,carrier.Solid.transform.position)>.035f)
+                throw new System.Exception("Timber jumped on release "+site.Kind+" "+centre+" from "+carrier.Solid.transform.position);
+        }
+
         internal void CheckLift(Worker worker)
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
