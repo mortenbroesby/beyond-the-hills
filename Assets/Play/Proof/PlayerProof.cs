@@ -91,6 +91,97 @@ namespace Hills
             TapPlan(index,true);
         }
 
+        ProofAction CheckWorkerCard(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    difficulty=Difficulty.Easy;
+                    chosenValley=Valley.Meadow;
+                    BeginVillageProof();
+                    SelectWorker(0);
+                    toast="";
+                    break;
+                case 3: Shot("Neighbour"); break;
+                case 4:
+                    if(siteLayer.Q<SiteAction>("WorkDetails")==null) throw new Exception("Missing work details");
+                    ExecuteMap(MapCommand.WorkDetails,0);
+                    break;
+                case 6: Shot("Details"); break;
+                case 7:
+                    Back();
+                    if(follow!=0 || workerDetails) throw new Exception("Work details Back");
+                    ExecuteMap(MapCommand.WorkDetails,0);
+                    ExecuteMap(MapCommand.NextResident,0);
+                    if(follow!=1 || workerDetails || Personal) throw new Exception("Next worker");
+                    CloseInspector();
+                    ExecuteMap(MapCommand.Role,0);
+                    if(!town.GuidingHero) throw new Exception("Runa control");
+                    toast="";
+                    break;
+                case 9: Shot("Walk"); break;
+                case 10:
+                    var t=Town.NewValley(17,mode:Difficulty.Easy);
+                    t.ReleaseControl();
+                    t.SetPlanning(false);
+                    t.PackedSupper=false;
+                    t.SetStock(Good.Flour,0);
+                    t.SetStock(Good.Bread,0);
+                    t.SetStock(Good.Log,0);
+                    t.RegisterSite(new Site {Kind=Kind.Sawmill,Complete=true,X=-6});
+                    t.RegisterSite(new Site {Kind=Kind.Woodcutter,Complete=true,Z=-6});
+                    t.RegisterSite(new Site {Kind=Kind.Bakery,Complete=true,X=5});
+                    var helper=t.HaulerAt(1);
+                    for(int i=0;i<t.Adults;i++) t.Workers[i].Task=t.Workers[i]==helper ? Work.Idle : Work.Standby;
+                    t.Sites[3].Stores[(int)Good.Flour]=1;
+                    for(int i=0;i<600 && helper.Task!=Work.Processing;i++) t.Tick(.05f,busy:true);
+                    if(helper.Task!=Work.Processing || helper.Purpose!=WorkPurpose.Help) throw new Exception("Automatic baking");
+                    StartValley(null,t);
+                    SelectWorker(t.Workers.IndexOf(helper));
+                    world.Focus(helper.X,helper.Z);
+                    toast="";
+                    break;
+                case 13: Shot("Helping"); break;
+                case 14:
+                    StartSettlementProof();
+                    TakeCharge(false);
+                    town.RegisterSite(new Site {Kind=Kind.Bakery,Complete=true,X=5});
+                    town.SetStock(Good.Flour,0);
+                    town.SetStock(Good.Bread,0);
+                    if(!town.AssignHut(1,0)) throw new Exception("Baker appointment");
+                    town.Tick(.05f,busy:true);
+                    SelectWorker(0);
+                    if(!WorkLine(SelectedWorker,WorkLocation(SelectedWorker)).Contains("flour"))
+                        throw new Exception("Baker missing flour "+SelectedWorker.Task);
+                    toast="";
+                    break;
+                case 17: Shot("Waiting"); break;
+                case 18:
+                    StartValley(null,Town.NewVillage(17,Difficulty.Normal,true));
+                    SelectWorker(0);
+                    toast="";
+                    break;
+                case 20: Shot("Mayor"); break;
+                case 21:
+                    CloseInspector();
+                    ExecuteMap(MapCommand.Role,0);
+                    toast="";
+                    break;
+                case 23: Shot("Stick"); break;
+                case 24:
+                    steering=true;
+                    thumb=Vector2.right*36;
+                    break;
+                case 26: Shot("Drag"); break;
+                case 27:
+                    steering=false;
+                    thumb=Vector2.zero;
+                    break;
+                case 29: Shot("Release"); break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckLedger(int step)
         {
             switch(step)
@@ -2531,6 +2622,7 @@ namespace Hills
                 "lanternday" => (0,24),
                 "drawers" => (0,27),
                 "ledger" => (0,12),
+                "worker-card" => (0,31),
                 "builder-book" => (0,16),
                 "planning" => (0,22),
                 "knowledge" => (0,14),
@@ -2749,6 +2841,7 @@ namespace Hills
                     "lanternday" => CheckLanternDay(frame),
                     "drawers" => CheckDrawers(frame),
                     "ledger" => CheckLedger(frame),
+                    "worker-card" => CheckWorkerCard(frame),
                     "builder-book" => CheckBuilderBook(frame),
                     "planning" => CheckPlanning(frame),
                     "knowledge" => CheckKnowledge(frame),

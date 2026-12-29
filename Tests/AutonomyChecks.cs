@@ -230,6 +230,7 @@ static class AutonomyChecks
             t.Tick(.05f,busy:true);
             int expected=need=="saw" ? 3 : 2;
             var w=t.Workers[0];
+            Check(w.Purpose==(need=="heat" ? WorkPurpose.Heat : WorkPurpose.Build),"explain "+need);
             Check(w.SiteIndex==expected && t.GuidingHero==hero && t.Planning==mayor,
                 $"prepare {need} mayor={mayor} hero={hero} actual={w.SiteIndex} {w.Task} {t.Sites[expected].Status}");
         }
@@ -260,6 +261,7 @@ static class AutonomyChecks
             bool boost=autumn ? after : !after;
             Check(t.LoavesShortForTwo()==0 && (view.Nights>0 && view.LoavesMissing>0)==boost,$"readiness boundary {t.Day} quick={quick} autumn={autumn} after={after}");
             t.Tick(.05f,busy:true);
+            Check(t.Workers[1].Purpose==(boost ? WorkPurpose.Winter : WorkPurpose.None),"explain winter");
             Check(t.Workers[1].SiteIndex==(boost ? 2 : 1) && t.GuidingHero==hero && t.Planning==mayor,
                 $"winter reserve quick={quick} mayor={mayor} hero={hero} autumn={autumn} after={after} job={t.Workers[1].SiteIndex}");
         }
@@ -383,12 +385,13 @@ static class AutonomyChecks
         village.Tick(1,busy:true);
         village=BreadRouteChecks.Copy(village);
         var helper=village.HaulerAt(1);
+        Check(helper.Purpose==WorkPurpose.Help,"restore temporary work purpose");
         // Five logs allow a top-up even while the second board awaits pickup.
         village.Sites[2].Stores[(int)Good.Log]=5;
         for(int i=0;i<1200 && helper.HaulTrip==0;i++) village.Tick(.05f,busy:true);
         Check(village.Today.Goods[(int)Good.Plank].Made==2 && village.Available(Good.Plank)==1 &&
             village.Sites[1].Ready==Good.Plank && village.Sites[1].ReadyCount==1 &&
-            helper.HaulTrip==1 && helper.Task==Work.FetchLog && helper.HaulSlot==0 && village.Haulers==1,
+            helper.Purpose==WorkPurpose.None && helper.HaulTrip==1 && helper.Task==Work.FetchLog && helper.HaulSlot==0 && village.Haulers==1,
             $"one restored batch then haul again, {helper.Task} {helper.HaulTrip} planks={village.Available(Good.Plank)}");
     }
 
@@ -401,6 +404,7 @@ static class AutonomyChecks
             var t=BusyVillage(kind,mayor,hero);
             var porter=t.HaulerAt(1);
             t.Tick(.05f,busy:true);
+            Check(porter.Purpose==WorkPurpose.Help,"explain temporary workshop relief");
             Check(porter.Task==Work.Out && porter.SiteIndex==t.Sites.FindIndex(s=>s.Kind==kind) &&
                 porter.HaulTrip==0 && porter.Cargo==Good.None && t.Planning==mayor && t.GuidingHero==hero,
                 $"free carrier helps {kind} mayor={mayor} hero={hero} actual={porter.Task} site={porter.SiteIndex}");
