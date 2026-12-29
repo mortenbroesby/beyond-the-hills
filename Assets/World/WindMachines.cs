@@ -136,12 +136,12 @@ namespace Hills
 
         internal Mesh FeedClaw()
         {
-            Log(Vector3.zero,Vector3.up*.281f,.047f,Iron,Gold);
+            Log(Vector3.zero,Vector3.up*.37f,.047f,Iron,Gold);
             Block(0,.046f,0,.135f,.073f,.251f,Ochre);
             for(int side=-1;side<=1;side+=2)
             {
-                Beam(new Vector3(0,.046f,side*.094f),new Vector3(0,-.078f,side*.166f),.062f,Ochre);
-                Block(0,-.092f,side*.166f,.154f,.064f,.054f,Iron);
+                Beam(new Vector3(0,.046f,side*.094f),new Vector3(0,-.078f,side*.126f),.052f,Ochre);
+                Block(0,-.092f,side*.126f,.154f,.064f,.046f,Iron);
             }
             return Join("Timber gripper");
         }

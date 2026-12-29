@@ -315,13 +315,14 @@ namespace Hills
             public Worker Sawyer;
             public bool Claimed;
             public float Roll=1;
+            public int RollFrom;
             public int Stroke,Remaining;
             public int[] Displayed;
             public float Arrival;
         }
 
         readonly List<Rack> racks=new List<Rack>();
-        Mesh diningSet,sawLog;
+        Mesh diningSet;
 
         // Index zero is iron ore, as in HallSupply. Packed tools follow the goods.
         const int LastGood=(int)Good.Gold;
@@ -430,15 +431,17 @@ namespace Hills
             // the timber and the mechanism together, including after a checkpoint reload.
             var rig=rack.Feeder;
             float t=reduced ? 0 : (float)rack.Site.FeedTicks/Town.FeedDuration;
-            float distance=1.94f*InverseLerp(.10f,.975f,t);
-            float grip=Min(InverseLerp(0,.10f,t),InverseLerp(.82f,.72f,t));
-            float x=Min(-.30f,-1.78f+distance);
-            x=SmoothStep(x,-1.78f,InverseLerp(.82f,1,t));
+            float stroke=InverseLerp(.10f,1,t);
+            float distance=Travel(stroke);
+            // Grip near the trailing end, release before the saw and return above the next log.
+            const float home=-MillDeck-.20f;
+            float grip=Min(InverseLerp(0,.10f,t),InverseLerp(.64f,.54f,t));
+            float x=SmoothStep(Min(-.29f,home+distance),home,InverseLerp(.66f,1,t));
             rig.Carriage.localPosition=new Vector3(x,1.257f,0);
-            rig.Claw.localPosition=new Vector3(x,1.016f-.144f*grip,.04f);
+            rig.Claw.localPosition=new Vector3(x,1.016f-.226f*grip,BladeZ);
             var spin=Quaternion.Euler(0,0,-Rad2Deg*distance/BuildingModel.RollerRadius);
             foreach(var roller in rig.Rollers) roller.localRotation=spin;
-            return distance/1.94f;
+            return stroke;
         }
 
         // One log on the cutting table, then two layers on the infeed deck.
@@ -454,7 +457,11 @@ namespace Hills
             };
             if(count==rack.Count && (kind!=Kind.Sawmill || rack.Inputs==site.Logs)) return;
             if(kind==Kind.Sawmill)
-                rack.Arrival=rack.Count>=0 && site.ReadyCount>rack.Count-rack.Inputs ? 0 : 1;
+            {
+                if(rack.Inputs>site.Logs && site.Logs>0) { rack.RollFrom=0; rack.Roll=0; }
+                if(rack.Count>=0 && site.ReadyCount>rack.Count-rack.Inputs) rack.Arrival=0;
+                else if(site.ReadyCount==0 || rack.Count<0) rack.Arrival=1;
+            }
             rack.Count=count;
             rack.Inputs=site.Logs;
             for(int n=0;n<Max(count,rack.Pieces.Count);n++)
@@ -469,12 +476,10 @@ namespace Hills
                 }
                 else if(kind==Kind.Sawmill)
                 {
-                    if(n==0 && site.Logs>0) { mesh=sawLog; at=Vector3.zero; }
-                    else if(n<site.Logs)
+                    if(n<site.Logs)
                     {
                         mesh=log;
-                        int slot=n-1;
-                        at=Infeed(slot);
+                        at=n==0 ? Vector3.zero : Infeed(n-1);
                     }
                     else
                     {
@@ -491,7 +496,10 @@ namespace Hills
                 item.GetComponent<MeshFilter>().sharedMesh=mesh;
                 if(kind==Kind.Hall) item.localRotation=Quaternion.Euler(90,0,0);
                 if(kind==Kind.Sawmill)
-                    item.localScale=mesh==sawLog ? Vector3.one : new Vector3(1.74f,1.2f,1.2f);
+                {
+                    if(n!=0 || site.Logs==0 || rack.Roll==0) item.localRotation=Quaternion.identity;
+                    item.localScale=Vector3.one;
+                }
                 item.localPosition=at;
                 item.gameObject.SetActive(true);
             }
@@ -557,7 +565,7 @@ namespace Hills
                 if(s.Kind==Kind.Hall && Visible(trout)!=Min(town.Fish,4)) throw new System.Exception("Fresh fish");
                 if(s.Kind==Kind.Sawmill)
                 {
-                    if(Visible(sawLog)!=Min(1,s.Logs) || Visible(log)!=Max(0,s.Logs-1) || Visible(plank)!=s.ReadyCount)
+                    if(Visible(log)!=s.Logs || Visible(plank)!=s.ReadyCount)
                         throw new System.Exception("Mill stock");
                     if(Visible(feedMesh)!=(s.Feeder ? 0 : 1) || Visible(feedClaw)!=(s.Feeder ? 1 : 0) ||
                         Visible(feedRoller)!=(s.Feeder ? 4 : 0))
@@ -602,7 +610,8 @@ namespace Hills
                     if(rack.Site.Kind==Kind.Sawmill && rack.Count>=0 && rack.Inputs==0 && rack.Site.Logs==1)
                         foreach(var actor in walkers)
                             if(actor.Reach.Site==rack.Site && actor.Reach.Trip==Work.HaulLog &&
-                                actor.Reach.Bend>0 && actor.Resident.Cargo==Good.None) rack.Roll=0;
+                                actor.Reach.Bend>0 && actor.Resident.Cargo==Good.None)
+                            { rack.RollFrom=1; rack.Roll=0; }
                     ShowTradeRack(rack);
                     if(rack.Site.Kind==Kind.Sawmill) CutTimber(rack,delta,reduced);
                     continue;
@@ -675,7 +684,6 @@ namespace Hills
                 case Kind.Forager:
                 case Kind.Woodcutter: racks.Add(new Rack { House=house, Site=site }); break;
                 case Kind.Sawmill:
-                    if(!sawLog) sawLog=Keep(new BuildingModel().SawLog());
                     racks.Add(new Rack { House=house, Site=site, Feeder=site.Feeder ? FitFeeder(house) : null });
                     break;
                 case Kind.Kiln:
