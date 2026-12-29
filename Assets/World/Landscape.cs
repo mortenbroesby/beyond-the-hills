@@ -90,24 +90,16 @@ namespace Hills
                         habitats[k]=Habitat(col,row);
                         // Store light in habitat alpha. On the ridge, use the whole
                         // hillside grade so individual height steps cast no stripes.
-                        // Older maps shade the foot of each hill instead.
-                        if(town.SunlitRidge && !InUplands(col,row)) habitats[k].a=128;
-                        else if(town.SunlitRidge)
+                        if(town.Hillside && !InUplands(col,row)) habitats[k].a=128;
+                        else if(town.Hillside)
                         {
                             int east=town.Rise(col+2,row)-town.Rise(col-2,row);
                             int south=town.Rise(col,row+2)-town.Rise(col,row-2);
                             habitats[k].a=(byte)Clamp(128+6*east+10*south,48,208);
                         }
-                        else if(town.Hillside && InUplands(col,row))
-                        {
-                            int twice=2*town.Rise(col,row);
-                            int across=town.Rise(col-1,row)+town.Rise(col+1,row)-twice;
-                            int along=town.Rise(col,row-1)+town.Rise(col,row+1)-twice;
-                            habitats[k].a=(byte)(255-Min(40,8*(Max(0,across)+Max(0,along))));
-                        }
                         // The spare shore coordinate measures distance from the
                         // spine. Keep its sunlit edge continuous between grid heights.
-                        float offset=town.SunlitRidge && col>=-35 && col<=-5 && row>=-30 && row<=-8
+                        float offset=town.Hillside && col>=-35 && col<=-5 && row>=-30 && row<=-8
                             ? row-(float)Town.RidgeRow(col) : 32;
                         coast[k]=new Vector2(town.SeaDistance(col,row),offset);
                     }
@@ -142,8 +134,8 @@ namespace Hills
             terrain.mainTexture=sheets["Grass"];
             terrain.SetTexture("_Clover",sheets["Clover"]);
             terrain.SetTexture("_Routes",paths);
-            terrain.SetFloat("_Hillside",town.SunlitRidge ? 2 : town.Hillside ? 1 : 0);
-            paint.SetFloat("_SunlitRidge",town.SunlitRidge ? 1 : 0);
+            terrain.SetFloat("_Hillside",town.Hillside ? 1 : 0);
+            paint.SetFloat("_SunlitRidge",town.Hillside ? 1 : 0);
             CreateWater();
             terrain.SetTexture("_Footpaths",Footpaths());
             terrain.SetVector("_CurveScale",new Vector4(0,PathSteps,PathSize,0));
@@ -277,7 +269,7 @@ namespace Hills
             float mix=Lerp(.18f+.53f*thicket,.93f,habitat.r);
             int species=Roll()<Lerp(mix,.08f,habitat.g+.76f*habitat.b) ? 5 : 4;
             width*=1+habitat.r*.12f;
-            if(town.SunlitRidge && species==4 && InUplands(x,z))
+            if(town.Hillside && species==4 && InUplands(x,z))
                 width*=1-.28f*SmoothStep(0,1,InverseLerp(6,13,town.Rise(col,row)));
             var tree=species==5 && x*x+z*z<144 ? Fir(x,z,width/1.48f) :
                 Place("Nordic",species,x,z,width,width*.36f);

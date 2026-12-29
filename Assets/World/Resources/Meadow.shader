@@ -30,7 +30,7 @@ Shader "Valley/Meadow" {
     o.elevation=v.vertex.y;
     o.slope=1-v.normal.y;
     o.light=(.94+dot(v.normal.xz,float2(-.42,.52)))*v.color.a;
-    if(_Hillside>1.5)
+    if(_Hillside>.5)
         o.light=lerp(.94+dot(v.normal.xz,float2(-.42,.52)),.94+(v.color.a-.5)*.74,smoothstep(0,.8,o.elevation));
     return o;
  }
@@ -69,7 +69,7 @@ Shader "Valley/Meadow" {
     float hollow=smoothstep(.32,.68,patches*.6+sun*.4);
     land*=lerp(float3(.88,.92,.94),float3(.56,.81,1.18),hollow);
     land=lerp(land,leaves*light*i.light*float3(.83,.94,1.12),.27*closeGrass);
-    if(_Hillside>1.5) {
+    if(_Hillside>.5) {
         // Keep individual blades but let the crest, rather than the noise
         // texture, decide where straw gives way to cool sheltered pasture.
         float high=smoothstep(.35,5.6,i.elevation);
@@ -89,13 +89,6 @@ Shader "Valley/Meadow" {
         float bloom=(1-smoothstep(.03,.33,band))*smoothstep(.34,.62,sun)*smoothstep(.75,.94,grit);
         pasture=lerp(pasture,float3(1,.81,.82)*i.light,bloom*(1-_Seasons.z)*.72);
         land=lerp(land,pasture,.96*smoothstep(.0,.72,i.elevation));
-    }
-    else if(_Hillside>.5) {
-        // Keep the meadow's light and dark brushwork. Nudge its hue toward
-        // moss and straw without painting over individual leaves.
-        float value=dot(land,float3(.26,.64,.10));
-        float3 tint=lerp(float3(1.09,1.05,.48),float3(.74,1.10,.88),hollow);
-        land=lerp(land,value*tint,.38);
     }
     // A small apron of worn stones at the discovered inn. Paint it before
     // weather and roads so snow and placed paving always take precedence.
@@ -225,7 +218,7 @@ Shader "Valley/Meadow" {
         land=outsideLight(land,p,field,i.slope*.48,1,0);
         // Project the upper canopy into the same surface that carries the
         // grass and roads. The painted shadow quad alone cuts through a slope.
-        if(_Hillside>1.5 && _Passes.y>.5 && i.elevation>.1) {
+        if(_Hillside>.5 && _Passes.y>.5 && i.elevation>.1) {
             float2 cast=normalize(_SkyArc.xy)*float2(1,-1);
             float reach=.68+2.35*abs(_SkyArc.x);
             float shade=max(valleyField(p-cast*reach).b,.82*valleyField(p-cast*reach*.58).b);
