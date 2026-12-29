@@ -95,6 +95,7 @@ namespace Hills
             props.Clear();
             props.SetFloat("_Hall",1);
             if(kind==Kind.Tavern) props.SetFloat("_Inn",1);
+            if(kind==Kind.Longhouse) props.SetVector("_LonghouseRoof",BuildingModel.LonghouseRoof);
             body.SetPropertyBlock(props);
             if(stage!=4) return root;
 

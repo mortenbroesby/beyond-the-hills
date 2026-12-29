@@ -27,5 +27,9 @@
 - Physical phone, live Web performance and owner visual acceptance remain open. No save schema, camera controls or player commands changed.
 
 ## Owner follow-up
-- [ ] 9. Align longhouse shading with the ridge and inspect all bearings.
-- [ ] 10. Show the cut at floor contact and verify descent, load, return and collection.
+- [x] 9. Align longhouse shading with the ridge and inspect all bearings.
+- [x] 10. Show the cut at floor contact and verify descent, load, return and collection.
+
+- At 1c0ea27d both slopes showed diagonal bands near the hoods. A local ProofMac survey at 900×600 after the correction showed continuous shingle courses from all four bearings. The village hall front and back PNGs matched the previous captures byte for byte.
+- Followed a real 80-tick quarry shift in the Mac player. The basket was empty at 47 remaining, loaded over the missing section at 44, and the same hole was visible during ascent and after collection. Also sampled the nine final-layer positions and the cap by setting explicit cut counts. Removed temporary camera and positioning code.
+- With regular ProofMac, trade-shift checks the first visible cut at contact and on ascent, still zero committed until one at collection. Reduced motion parks the empty basket at the committed depth. The simulation was unchanged. This supersedes the earlier pickup timing above. No physical phone or local WebGL build for this correction.
