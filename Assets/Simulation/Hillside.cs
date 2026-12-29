@@ -64,11 +64,16 @@ namespace Hills
 
         // A long curved back, rolling into a shallow saddle above the village.
         // Taper both ends and the valley flank smoothly into the pasture.
+        public static double RidgeRow(int x)
+        {
+            double along=(x+20)/15.0;
+            return -20.4+1.6*along+.85*Sin(5*along);
+        }
+
         static int GrassySpine(int x,int z)
         {
             double along=(x+20)/15.0;
-            double axis=-20.4+1.6*along+.85*Sin(5*along);
-            double across=(z-axis)/11.0;
+            double across=(z-RidgeRow(x))/11.0;
             double cap=along*along*along;
             double radius=Min(1,Sqrt(cap*cap+across*across));
             return (int)Round(14*(1-radius*radius*(3-2*radius)));

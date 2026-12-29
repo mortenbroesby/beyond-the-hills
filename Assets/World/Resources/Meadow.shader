@@ -14,7 +14,7 @@ Shader "Valley/Meadow" {
  float _Hillside;
  float4 _CurveScale, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
  sampler2D _Current, _MainTex, _Routes, _Footpaths, _Clover;
- struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float sea:TEXCOORD5; float4 river:TEXCOORD6; float4 flux:TEXCOORD7; };
+ struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float2 shoreData:TEXCOORD5; float4 river:TEXCOORD6; float4 flux:TEXCOORD7; };
  v2f vert(appdata_full v){
     v2f o;
     o.river=v.texcoord2;
@@ -26,7 +26,7 @@ Shader "Valley/Meadow" {
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=v.vertex.xz*float2(1,-1);
     o.habitat=v.color.rgb;
-    o.sea=v.texcoord1.x;
+    o.shoreData=v.texcoord1.xy;
     o.elevation=v.vertex.y;
     o.slope=1-v.normal.y;
     o.light=(.94+dot(v.normal.xz,float2(-.42,.52)))*v.color.a;
@@ -77,12 +77,13 @@ Shader "Valley/Meadow" {
         float3 field=lerp(grass,leaves,.24*closeGrass);
         float value=dot(field,float3(.26,.64,.10));
         float3 dye=lerp(float3(.75,.94,.71),float3(1.24,1.09,.53),exposure);
-        float crest=smoothstep(4.35,5.5,i.elevation)*smoothstep(.72,.99,i.light);
+        float crestDistance=abs(i.shoreData.y+.29*(sun-.5)+.12*(patches-.5));
+        float crest=(1-smoothstep(.02,1.65,crestDistance))*smoothstep(3.2,4.85,i.elevation);
         // Group the distant strokes into planes of light. Bring back
         // the full clover detail as the player comes down to the lane.
         float tone=lerp(.44+.08*(patches-.5),value,.55+.45*closeGrass);
         float3 pasture=(tone*dye+.16*(field-value))*i.light*(.91+.14*light);
-        pasture+=crest*float3(.31,.18,.062)*(.72+value);
+        pasture+=crest*float3(.35,.225,.093)*(.86+.39*value)*(1-_Daylight.x);
         // Short runs of flowers trace the grass below the crown.
         float band=abs(i.elevation+.68*(patches-.5)-2.65);
         float bloom=(1-smoothstep(.03,.33,band))*smoothstep(.34,.62,sun)*smoothstep(.75,.94,grit);
@@ -155,7 +156,7 @@ Shader "Valley/Meadow" {
     land=lerp(land,earth*(.90+.19*grit)*light,worn);
     // The channel field carries distance to bank, cross-stream position,
     // upstream heading and the submerged fraction of the bed.
-    float coast=i.sea-.48+.21*bend.x+.11*(grit-.5);
+    float coast=i.shoreData.x-.48+.21*bend.x+.11*(grit-.5);
     float shore=min(i.river.x,coast)+.074*bend.y+.045*(grain-.5);
     float crest=0;
     if(shore<.84) {
@@ -228,7 +229,7 @@ Shader "Valley/Meadow" {
             float2 cast=normalize(_SkyArc.xy)*float2(1,-1);
             float reach=.68+2.35*abs(_SkyArc.x);
             float shade=max(valleyField(p-cast*reach).b,.82*valleyField(p-cast*reach*.58).b);
-            float cover=smoothstep(.04,.71,shade)*day*(1-.82*_Daylight.w)*smoothstep(.1,1,i.elevation);
+            float cover=smoothstep(.06,.91,shade)*day*(1-.82*_Daylight.w)*smoothstep(.1,1,i.elevation);
             land*=1-cover*float3(.44,.36,.19);
         }
         if(_Passes.z>.5) {

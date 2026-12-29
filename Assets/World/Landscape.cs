@@ -105,7 +105,11 @@ namespace Hills
                             int along=town.Rise(col,row-1)+town.Rise(col,row+1)-twice;
                             habitats[k].a=(byte)(255-Min(40,8*(Max(0,across)+Max(0,along))));
                         }
-                        coast[k]=new Vector2(town.SeaDistance(col,row),0);
+                        // The spare shore coordinate measures distance from the
+                        // spine. Keep its sunlit edge continuous between grid heights.
+                        float offset=town.SunlitRidge && col>=-35 && col<=-5 && row>=-30 && row<=-8
+                            ? row-(float)Town.RidgeRow(col) : 32;
+                        coast[k]=new Vector2(town.SeaDistance(col,row),offset);
                     }
                 }
             }
