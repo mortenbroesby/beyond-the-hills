@@ -30,3 +30,9 @@ The outdoor blacksmith SHALL provide distinct input and output chests usable by 
 - **WHEN** a village queues multiple smelts
 - **THEN** villagers bring missing ore from available hall stock to the input chest and process the batches in turn
 - **AND** iron left in the output chest returns to the hall without player intervention
+
+#### Scenario: Read the two stores
+- **WHEN** Runa stands between the open ore bin and the finished goods chest
+- **THEN** both stay visible and the lid opens only for waiting iron
+- **AND** recovered bars can be given at the hall without being stranded in shared storage
+- **AND** demolition leaves stored materials recoverable
