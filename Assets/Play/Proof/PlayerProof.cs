@@ -2367,18 +2367,30 @@ namespace Hills
 
         ProofAction CheckWorkshopFronts(int step)
         {
-            if(step==1 || step>=14)
+            if(step==1 || step is >=14 and <=18)
             {
                 var demo=Town.NewVillage(9,Difficulty.Easy,appointMayor:true);
                 demo.PausePlanning();
                 demo.Trees.Clear();
-                float progress=step==1 ? 1 : (step-14)*.3f;
-                demo.RegisterSite(new Site {Kind=Kind.Bakery,X=-5,Z=-6,Complete=step==1,Progress=progress});
-                demo.RegisterSite(new Site {Kind=Kind.Woodcutter,X=-9,Z=-6,Complete=step==1,Progress=progress});
+                bool complete=step==1 || step==18;
+                float progress=complete ? 1 : (step-14)*.3f;
+                demo.RegisterSite(new Site {Kind=Kind.Bakery,X=-5,Z=-6,Complete=complete,Progress=progress});
+                demo.RegisterSite(new Site {Kind=Kind.Woodcutter,X=-9,Z=-6,Complete=complete,Progress=progress});
                 StartValley(null,demo);
                 Deselect();
                 town.AcknowledgeMail();
                 paused=true;
+            }
+            if(step>=18)
+            {
+                bool close=step==18;
+                world.RotateMap((step==20 ? 0 : -45)-world.Yaw);
+                FrameWorkshop(-7,-6,3.64f);
+                if(!close) world.Size=zoom=7.5f;
+                else if(narrow) world.Size=zoom=8.55f;
+                world.Refresh(0,false);
+                Shot(close ? "Facade" : step==19 ? "FrontPlay" : "VillagePlay");
+                return ProofAction.Hold;
             }
             if(step>=14)
             {
@@ -2675,7 +2687,7 @@ namespace Hills
                 "banks" => (0,5),
                 "stoneplots" => (0,14),
                 "soil" => (0,11),
-                "workshop-fronts" => (0,17),
+                "workshop-fronts" => (0,20),
                 "timber" => (0,8),
                 "orientation" => (0,13+Projects.Length),
                 "hall" => (0,10),

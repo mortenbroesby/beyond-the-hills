@@ -13,6 +13,12 @@
 
 ## Owner revision after #513
 
-- [ ] 5. Rebuild the profiles and physical details against panels A and B.
-- [ ] 6. Compare front and rotated views at normal and close zoom and rerun stock, delivery, steam and build checks.
+- [x] 5. Rebuild the profiles and physical details against panels A and B.
+- [x] 6. Compare front and rotated views at normal and close zoom and rerun stock, delivery, steam and build checks.
 - [ ] 7. Review and verify the correction through integration.
+
+### Correction evidence
+
+Compared Rack5 and Loaves3 at identical yaw and zoom with #513. The first pass hid the hatch and repeated moss rows. Shortened the canopy, broke the moss into tufts and moved the chopping block forward to clear the brace. Verified the new profiles in Facade, FrontPlay and VillagePlay (orthographic size 7.5 for normal views), construction and four bearings. The outer roof edge touches the portrait close-up boundary.
+
+After integrating b510d637, ValleyBuild.ProofMac and workshop-fronts passed at 1260×800, 390×844 and 844×390. Rack, steam and bread-shift passed at 1260×800, including a working fire and one remaining loaf on pickup. Release simulation suite, cumulative scope check and strict validation passed. Phone hardware and WebGL remain untested. Owner review remains open.
