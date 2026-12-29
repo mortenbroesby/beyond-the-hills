@@ -49,3 +49,5 @@ Owner colour amendment: Keep the underground river near black under the rails, w
 Let sound lead Runa to a mineral pool. Reward stillness with glowworms and leave traces of earlier miners without adding prompts.
 
 Replace the oversized pair with several very small near-black spiders climbing the stream bank rocks.
+
+Owner revision: Remove the flowing river from every mine level. Keep the still pools, light, sound and wildlife.

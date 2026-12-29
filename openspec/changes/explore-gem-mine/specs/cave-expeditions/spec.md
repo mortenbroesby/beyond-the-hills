@@ -131,10 +131,10 @@ Runa SHALL have a direct return home at every depth without upward ladders.
 
 The mine SHALL have peaceful environmental motion and an original underground score.
 
-#### Scenario: Cross a stream
+#### Scenario: Cross the dry approach
 
-- **WHEN** Runa approaches water and a mineral pocket
-- **THEN** near-black water with silver ripples and local coloured mineral reflections are visible without blocking the track, work or passage
+- **WHEN** Runa arrives on any level
+- **THEN** the rails run over dry ground with no river or riverbank, while mineral pockets retain their local colour
 - **AND** small spiders retreat into the rocks without combat or damage
 - **AND** reduced motion suppresses decorative movement
 
@@ -159,7 +159,7 @@ The mine SHALL have peaceful environmental motion and an original underground sc
 - **THEN** glowworms gradually light up overhead and tally marks remain beside the spent seam
 - **AND** reduced motion gives a steady view without animated rings or new prompts
 
-#### Scenario: Watch the bank stones
+#### Scenario: Watch the stone opposite the cart
 - **WHEN** Runa waits near the crossing
 - **THEN** several very small near-black spiders climb the stone faces independently
 - **AND** nearby spiders retreat when approached, without combat, prompts or movement blocking

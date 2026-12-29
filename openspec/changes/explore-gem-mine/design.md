@@ -71,3 +71,5 @@ Use a charcoal bed, subdued light from nearby lanterns and moving silver reflect
 Use the first seam bay on levels 2 and 5 for a shallow pool. Shape sound by distance on Nature. Use the same drop timing for visible ripples. Restrict the glowworm overhang to level 5, easing up at rest. Leave a scored stone by a worked vein. No collision, save, danger or journal change.
 
 Use one shared eight-legged mesh with dark legs and a restrained shell highlight. Follow actual bank stone faces, with different phases and sizes, slow climbing and quick retreat when approached. Keep the same world scale at every zoom. Hide in reduced motion.
+
+The dry crossing supersedes the earlier stream and water colour requests. Remove the channel, its banks and the current shader. Anchor the climbers to a single rock opposite the cart. Keep the two separate side pools.
