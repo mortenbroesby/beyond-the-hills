@@ -9,4 +9,4 @@ Initial model tested in Unity 6000.3.31f1 ProofMac with hall at 1260×800, 390×
 
 Compared the clean and worn ProofMac captures at matching zoom. Repeated hall at all three window sizes, stave and bread-shift with the worn mesh. All five passed. The owner selected the hybrid concept. Final model feedback remains open.
 
-- [ ] 6. Restore the selected clean hall and confirm exact geometry source, strict validation and coverage.
+- [x] 6. Restore the selected clean hall and confirm exact geometry source, strict validation and coverage.
