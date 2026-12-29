@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Bonfire, Road, Landscape, Decorate, Bridge, Field, Poles, Wind, Machinery }
-        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Lighting, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Landscapes, Journey, Setup, Tutorials, Settings, Lighting, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -43,7 +43,7 @@ namespace Hills
             if (!FindFirstObjectByType<ValleyGame>()) new GameObject("Beyond the Hills").AddComponent<ValleyGame>();
         }
 
-        enum Trial { None, Family, Winter, Hall, Crossing, BreadA, BreadB, Joinery, River, Coast, Space, Guest }
+        enum Trial { None, Family, Winter, Hall, Crossing, BreadA, BreadB, Joinery, River, Space, Guest }
         Trial trial;
         bool temporary;
         static ValleyLight ReadLighting(string key) =>
@@ -210,7 +210,7 @@ namespace Hills
             }
             if(p==Panel.Growth) growthSpace=town.GrowthSpace();
             if(p==Panel.Restorations) restorationAdvice=town.RestorationAdvice();
-            if(p==Panel.Journey) difficulty=Difficulty.Normal;
+            if(p==Panel.Landscapes && panel!=Panel.Journey) { difficulty=Difficulty.Normal; highlands=true; }
             if(p==Panel.Setup) shortFirstYear=false;
             if(p==Panel.Construct && panel!=Panel.Power && !(panel==Panel.Knowledge && researchFromBuild)) BrowsePlans(0);
             if(p==Panel.Goods) goodsGroup=0;
@@ -278,7 +278,7 @@ namespace Hills
             if(panel==Panel.Bread) { int reportDay=page; Open(Panel.Goods); page=reportDay; return; }
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
             if(panel==Panel.Pack && (smithChoice!=Kit.None || movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
-            if(panel==Panel.Setup) { Open(Panel.Maps); return; }
+            if(panel is Panel.Setup or Panel.Journey) { Open(Panel.Landscapes); return; }
             if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
             if(panel==Panel.Map && tool==Tool.Bridge && bridgeForHomes) { Map(); Open(Panel.Growth); return; }
             if(panel==Panel.Growth) { Open(Panel.Families); return; }
@@ -801,6 +801,8 @@ namespace Hills
 
         Vector2 press,last;
         bool dragging, pinching, steering;
+        enum PairGesture { Pending, Pinch, Twist }
+        PairGesture gesture;
         Vector2 previousPair;
         int firstFinger,secondFinger;
         Vector2 thumb;
@@ -941,17 +943,31 @@ namespace Hills
                 previousPair=default;
                 return;
             }
-            // Compare positions, since Web can repeat stale touch deltas.
-            if(previousPair!=Vector2.zero && a.fingerId==firstFinger && b.fingerId==secondFinger &&
-               a.phase!=TouchPhase.Began && b.phase!=TouchPhase.Began)
+            if(previousPair==Vector2.zero || a.fingerId!=firstFinger || b.fingerId!=secondFinger ||
+               a.phase==TouchPhase.Began || b.phase==TouchPhase.Began)
+                gesture=PairGesture.Pending;
+            else
             {
-                if(!room) Magnify(pair.magnitude/previousPair.magnitude);
+                float before=previousPair.magnitude, now=pair.magnitude;
                 float cross=previousPair.x*pair.y-previousPair.y*pair.x;
-                float turn=Atan2(cross,Vector2.Dot(previousPair,pair))*Rad2Deg;
-                if(turn!=0)
+                float radians=Atan2(cross,Vector2.Dot(previousPair,pair));
+                if(gesture==PairGesture.Pending)
                 {
-                    if(room) world.RotateRoom(turn);
-                    else RotateView(turn);
+                    // Compare span and arc in pixels. Keep the initial sample while
+                    // undecided so even a slow deliberate gesture can cross the gate.
+                    float pinch=Abs(now-before), twist=Abs(radians)*Min(before,now);
+                    float motion=Max(pinch,twist);
+                    if(motion<6*scale || (motion<16*scale && motion<1.25f*Min(pinch,twist))) return;
+                    gesture=pinch>=twist ? PairGesture.Pinch : PairGesture.Twist;
+                }
+                if(gesture==PairGesture.Pinch)
+                {
+                    if(!room) Magnify(now/before);
+                }
+                else if(radians!=0)
+                {
+                    if(room) world.RotateRoom(radians*Rad2Deg);
+                    else RotateView(radians*Rad2Deg);
                 }
             }
             previousPair=pair;
@@ -1132,7 +1148,7 @@ namespace Hills
                 if(town.SettlersComing || town.BuildingStop || trailPage!=TrailPage.Walk) return;
                 if(placingHall) { PreviewHall(cell); return; }
                 if(target.HasValue) PreviewCamp(cell);
-                else if(!InspectBuilding(point) && !PickSecret(point) && !OfferResource(world.BoulderCell(point,cell))) Notice(town.MoveTo(cell.x,cell.y));
+                else if(!InspectBuilding(point) && !PickSecret(point)) OfferResource(world.BoulderCell(point,cell));
                 return;
             }
             if(tool==Tool.Inspect && (!Personal || WalkingMode))
@@ -1218,7 +1234,7 @@ namespace Hills
                         if(!s.Complete && Town.Body(s.X,s.Z,s.Facing,s.Kind).Contains(Town.Fine(at.x),Town.Fine(at.y)))
                         { SelectSite(i,false); return; }
                     }
-                    if(!OfferResource(world.BoulderCell(point,cell))) Notice(town.MoveTo(cell.x,cell.y));
+                    if(!OfferResource(world.BoulderCell(point,cell)) && !town.GuidingHero) Notice(town.MoveTo(cell.x,cell.y));
                 }
                 else SelectSpot(SpotAt(point,at));
                 return;

@@ -12,6 +12,8 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+[Resting villagers](changes/archive/2026-12-29-animate-neighbour-greetings/tasks.md) breathe and shift their weight independently while waiting or meeting at a cottage or the square. Reduced motion keeps their stance quiet.
+
 [Village electricity](changes/electrify-village-workshops/tasks.md) · [Quarry and hall bench](../README.md#village-copper-and-parts) supply wire and gears. [Reversible poles](../README.md#power-poles) connect finished sawmills. [Wind generation](../README.md#wind-power) assists staffed saws. [Powered equipment](../README.md#powered-equipment) adds staffed engineering, battery storage, fuel deliveries and an automated plank factory.
 
 [Exploration roadmap](adventure-roadmap.md) · [Three resident discoveries](changes/discover-valley-secrets/tasks.md) use the live valley, ordinary walking and private pack. The [cabin lantern](changes/carry-scouting-lantern/tasks.md) tests personal scouting. The [troll cave](changes/explore-troll-cave/tasks.md) adds an optional five-room expedition beneath the ruins.
@@ -32,7 +34,7 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 **[Resident proportions and close detail](changes/refine-village-detail/tasks.md)** · Check the adult silhouettes in a line and walking with a load. Use the same camera for the timber buildings and check the new roof heights against the workers.
 
-**[Nordic buildings](changes/model-nordic-buildings/tasks.md)** · Review both sawmill drives and all eight building types. Model coverage includes placement previews, three phases of construction, workshop machinery and yard stock. Artwork approval, performance comparisons and the remaining non-building world still have separate checks.
+**[Nordic buildings](changes/model-nordic-buildings/tasks.md)** · Review both sawmill drives and the [21 village exteriors](changes/finish-village-exteriors/tasks.md). Model coverage includes placement previews, three phases of construction, workshop machinery and yard stock. Artwork approval, performance comparisons and the remaining non-building world still have separate checks.
 
 **[Village roads](changes/plan-deliberate-roads/tasks.md)** · Compare travel times from the hall, flip the bend and follow a delivery. After version 36 feedback, verify that walking leaves clear grass and that a second route between gates is blocked.
 

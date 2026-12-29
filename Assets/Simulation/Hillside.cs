@@ -21,6 +21,13 @@ namespace Hills
         public int HighlandX => -9;
         public int HighlandZ => -10;
 
+        public static Town RiverMeadow(int seed,Difficulty mode,bool village,bool highlands=true)
+        {
+            var t=village ? InhabitedVillage(seed,mode) : NewJourney(seed,mode);
+            t.Hillside=highlands;
+            return t;
+        }
+
         public static Town HillsideVillage()
         {
             var t=NewVillage(9,Difficulty.Easy);
@@ -53,6 +60,23 @@ namespace Hills
             return t;
         }
 
+        // A long curved back, rolling into a shallow saddle above the village.
+        // Taper both ends and the valley flank smoothly into the pasture.
+        public static double RidgeRow(int x)
+        {
+            double along=(x+20)/15.0;
+            return -20.4+1.6*along+.85*Sin(5*along);
+        }
+
+        static int GrassySpine(int x,int z)
+        {
+            double along=(x+20)/15.0;
+            double across=(z-RidgeRow(x))/11.0;
+            double cap=along*along*along;
+            double radius=Min(1,Sqrt(cap*cap+across*across));
+            return (int)Round(14*(1-radius*radius*(3-2*radius)));
+        }
+
         ValleyTerrain MakeUplands()
         {
             var land=ValleyTerrain.Journey.Value.CopyHeights();
@@ -61,18 +85,7 @@ namespace Hills
             {
                 int dx=x+9,dz=z+14;
                 int crest=12-(int)Round(Sqrt(dx*dx*.55+dz*dz));
-                // Offset granite shoulders frame the gentler, settled spur.
-                // Long, gently folded backs, with only short runs of broken scarp.
-                int Shelf(int cx,int cz,int top,double lean)
-                {
-                    double u=x-cx,v=z-cz;
-                    double edge=Max(Abs(u+lean*v)*1.32,Abs(v-.32*u)*1.54);
-                    double seam=.67*Sin(.72*x+.37*z)+.48*Cos(.52*z-.83*x);
-                    double shelf=top-edge+seam;
-                    if(u+lean*v>0 && v>0) shelf-=Min(3,Max(0,(edge+seam-3)*2));
-                    return (int)Round(Min(top-1,shelf));
-                }
-                int spur=Max(Shelf(-22,-18,15,.58),Max(Shelf(-17,-21,12,-.41),Shelf(-26,-13,10,.36)));
+                int spur=GrassySpine(x,z);
                 int height=Min(Max(crest,spur),land.RiverDistance(x,z)-1);
                 // A flat shelf for the working quarry, beneath the crest.
                 if(Abs(x+9)<=1 && Abs(z+9)<=1) height=7;

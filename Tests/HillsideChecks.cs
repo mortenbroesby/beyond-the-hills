@@ -11,6 +11,50 @@ static class HillsideChecks
 
     public static void Run()
     {
+        Check(ValleyDefinition.Count==1,"one map");
+        foreach(bool settled in new[]{false,true})
+        {
+            var meadow=Town.RiverMeadow(9,Difficulty.Normal,settled,highlands:false);
+            var flat=BreadRouteChecks.Copy(meadow);
+            Check(!flat.Hillside && flat.Rise(-9,-14)==0 && flat.SoloJourney!=settled &&
+                SettlementCheckpoint.Accepts(flat,settled),"flat opening and recovery");
+        }
+        var village=Town.RiverMeadow(9,Difficulty.Easy,true);
+        Check(village.Hillside && SettlementCheckpoint.Accepts(village,true),"village opening");
+        Check(village.Rise(-22,-21)>=13,"rounded summit");
+        for(int col=-29;col<=-11;col++)
+        {
+            Check(village.Rise(col,-20)>=9,"connected crest at "+col);
+            for(int row=-24;row<=-10;row++)
+                Check(Math.Abs(village.Rise(col,row)-village.Rise(col,row+1))<=3,"broken flank at "+col+","+row);
+        }
+        foreach(var site in village.Sites)
+            Check(village.LevelYard(site.X,site.Z,site.Kind,site.Facing),"supported starting "+site.Kind);
+        Check(village.ShapeLand(-5,-13,Earthwork.Raise,0)==null,"edit meadow");
+        var resume=BreadRouteChecks.Copy(village);
+        Check(resume.Rise(-22,-21)==village.Rise(-22,-21) &&
+            resume.Rise(-5,-13)==village.Rise(-5,-13) && SettlementCheckpoint.Accepts(resume,true),"meadow recovery");
+        foreach(bool steer in new[]{true,false})
+        {
+            var solo=Town.RiverMeadow(9,Difficulty.Normal,false);
+            Check(solo.Rise(-9,-11)>solo.Rise(-9,-10) && SettlementCheckpoint.Accepts(solo,false),"solo opening");
+            Check(solo.TravelTime(-9,-10,-9,-11)>solo.TravelTime(-9,-11,-9,-10),"workers still climb");
+            var runa=solo.Workers[solo.Player];
+            runa.X=-9;
+            runa.Z=-10;
+            if(steer) solo.Tick(.25f,0,-1);
+            else
+            {
+                Check(solo.MoveTo(-9,-11)=="","choose crest");
+                solo.Tick(.25f);
+            }
+            Check(Math.Abs(runa.Z+(steer ? 11.1f : 11f))<.001f,"flat running pace uphill "+steer);
+        }
+        for(int id=1;id<=3;id++)
+        {
+            resume.Map=(Valley)id;
+            Check(!SettlementCheckpoint.Accepts(resume,true),"retired map "+id);
+        }
         var ordinary=Town.NewVillage(9,Difficulty.Easy);
         var t=Town.HillsideVillage();
         Check(t.Hillside && !ordinary.Hillside && t.Rise(-9,-14)>=11 && ordinary.Rise(-9,-14)==0 &&
@@ -23,6 +67,7 @@ static class HillsideChecks
             Check(t.Road(home.GateX,home.GateZ) && t.TravelTime(0,1,home.GateX,home.GateZ)>0,"reachable door");
         Check(SettlementCheckpoint.Accepts(t,true),"opening checkpoint");
         OccupiedGround(t);
+        BankHouse();
         int stock=t.Available(Good.Stone);
         t.Tick(45);
         Check(t.Available(Good.Stone)>stock,"walking deliveries from the high quarry");
@@ -40,6 +85,19 @@ static class HillsideChecks
             t.ShapeLand(t.RiverX(0),0,Earthwork.Raise,0)!=null,"protect sites and water");
         Shape(t);
         Console.WriteLine("Passed hillside siting, earthworks, journeys and recovery.");
+    }
+
+    static void BankHouse()
+    {
+        var t=Town.HillsideVillage();
+        const int x=-6,z=-11;
+        Check(t.InsetHome(x,z,Kind.FamilyCottage,0) && t.Place(Kind.FamilyCottage,x,z),
+            "family cottage above quarry");
+        var copy=BreadRouteChecks.Copy(t);
+        var house=copy.Sites.Last();
+        copy.Tick(90);
+        Check(house.Complete && copy.InsetHome(house) && copy.Rise(house.GateX,house.GateZ)<copy.Rise(x,z) &&
+            copy.TravelTime(0,1,house.GateX,house.GateZ)>0,"banked home and reachable downhill gate after recovery");
     }
 
     static void OccupiedGround(Town t)

@@ -6,6 +6,13 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        internal Mesh DiningTerrace()
+        {
+            for(int i=-1;i<=1;i++)
+                Block(i/3f,-.5f,0,.331f,1,1,Weather(Ash));
+            return Join("Dining terrace");
+        }
+
         // Low, overlapping sprays. One shared mesh per colour, without the
         // berries that identify the forager’s working patches.
         internal Mesh MeadowShrub(bool hazel)
@@ -304,6 +311,11 @@ namespace Hills
             public readonly List<Transform> Pieces=new List<Transform>();
             public int Count=-1,Inputs;
             public FeedRig Feeder;
+            public Transform Cut;
+            public Worker Sawyer;
+            public bool Presented;
+            public float Roll=1;
+            public int Stroke,Remaining;
             public int[] Displayed;
             public float Arrival;
         }
@@ -412,7 +424,7 @@ namespace Hills
             return rig;
         }
 
-        static void PoseFeeder(Rack rack,bool reduced)
+        static float PoseFeeder(Rack rack,bool reduced)
         {
             // Drive the whole stroke from the saved simulation tick. Power loss freezes
             // the timber and the mechanism together, including after a checkpoint reload.
@@ -426,7 +438,7 @@ namespace Hills
             rig.Claw.localPosition=new Vector3(x,1.016f-.144f*grip,.04f);
             var spin=Quaternion.Euler(0,0,-Rad2Deg*distance/BuildingModel.RollerRadius);
             foreach(var roller in rig.Rollers) roller.localRotation=spin;
-            if(rack.Inputs>0) rack.Pieces[0].localPosition=Vector3.right*(reduced ? 0 : distance-.97f);
+            return distance/1.94f;
         }
 
         // One log on the cutting table, then two layers on the infeed deck.
@@ -441,6 +453,8 @@ namespace Hills
                 _ => town.Firing(site) ? 1 : 0
             };
             if(count==rack.Count && (kind!=Kind.Sawmill || rack.Inputs==site.Logs)) return;
+            if(kind==Kind.Sawmill)
+                rack.Arrival=rack.Count>=0 && site.ReadyCount>rack.Count-rack.Inputs ? 0 : 1;
             rack.Count=count;
             rack.Inputs=site.Logs;
             for(int n=0;n<Max(count,rack.Pieces.Count);n++)
@@ -460,13 +474,13 @@ namespace Hills
                     {
                         mesh=log;
                         int slot=n-1;
-                        at=new Vector3(-1.52f,.386f+.25f*(slot/2),-.656f+.242f*(slot%2));
+                        at=Infeed(slot);
                     }
                     else
                     {
                         mesh=plank;
                         int slot=n-site.Logs;
-                        at=new Vector3(1.52f,.32f+.12f*(slot/2),-.668f+.266f*(slot%2));
+                        at=Outfeed(slot);
                     }
                 }
                 else if(kind==Kind.Kiln) { mesh=log; at=new Vector3(.53f,.315f,-.14f); }
@@ -511,7 +525,9 @@ namespace Hills
                 bool smith=firing && w.Metal==MetalLoad.Charge;
                 if(firing && (actor.Solid.enabled || actor.Bundle.enabled))
                     throw new System.Exception("Batch still in hands");
-                Mesh tool=chop ? axe : mining ? pickaxe : smith ? hammer : null;
+                if(mining && (actor.Hammer.enabled || !lifts.Exists(l=>l.operatorAtDrum==w)))
+                    throw new System.Exception("Expected a quarry winch operator");
+                Mesh tool=chop ? axe : smith ? hammer : null;
                 if(tool && (!actor.Hammer.enabled || actor.ToolFilter.sharedMesh!=tool))
                     throw new System.Exception("Missing tool "+tool.name);
                 Mesh held=atBank ? rod : w.Catch ? trout : w.Cargo==Good.Stone ? quarryStone :
@@ -532,10 +548,12 @@ namespace Hills
                 }
                 if(!s.Complete)
                 {
-                    if(Visible(plank)!=(s.Stage<2 ? s.Planks : 0)) throw new System.Exception("Staged planks");
+                    if(Visible(plank)!=BoardsLeft(s)) throw new System.Exception("Staged planks");
                     if(Visible(quarryStone)!=(s.Stage==0 ? s.Stones : 0)) throw new System.Exception("Staged stone");
                     continue;
                 }
+                if(s.Kind==Kind.Woodcutter && (stackedLog ? Visible(stackedLog) : 0)!=s.Logs)
+                    throw new System.Exception("Woodcutter rack does not match stored logs");
                 if(s.Kind==Kind.Hall && Visible(trout)!=Min(town.Fish,4)) throw new System.Exception("Fresh fish");
                 if(s.Kind==Kind.Sawmill)
                 {
@@ -567,6 +585,11 @@ namespace Hills
             {
                 var rack=racks[i];
                 if(!rack.House || !rack.House.gameObject.activeInHierarchy) { racks.RemoveAt(i); continue; }
+                if(!rack.Site.Complete)
+                {
+                    StageBoards(rack,reduced);
+                    continue;
+                }
                 if(rack.Site.Kind==Kind.Warehouse)
                 {
                     ShowWarehouse(rack);
@@ -574,9 +597,21 @@ namespace Hills
                 }
                 if(rack.Site.Kind is Kind.Hall or Kind.Sawmill or Kind.Kiln or Kind.Blacksmith)
                 {
+                    if(rack.Site.Kind==Kind.Sawmill && rack.Count>=0 && rack.Inputs==0 && rack.Site.Logs==1)
+                        foreach(var actor in walkers)
+                            if(actor.Reach.Site==rack.Site && actor.Reach.Trip==Work.HaulLog &&
+                                actor.Reach.Bend>0 && actor.Resident.Cargo==Good.None) rack.Roll=0;
                     ShowTradeRack(rack);
-                    if(rack.Feeder!=null) PoseFeeder(rack,reduced);
+                    if(rack.Site.Kind==Kind.Sawmill) CutTimber(rack,delta,reduced);
                     continue;
+                }
+                if(rack.Presented)
+                {
+                    var top=rack.Pieces[rack.Count-1];
+                    top.localPosition=RackSlot(rack.Count-1);
+                    top.localRotation=Quaternion.identity;
+                    top.localScale=Vector3.one;
+                    rack.Presented=false;
                 }
                 bool berries=rack.Site.Kind==Kind.Forager;
                 int count=berries ? town.WaitingBaskets(rack.Site) : rack.Site.Logs;
@@ -601,13 +636,34 @@ namespace Hills
             }
         }
 
+        Mesh diningTerrace;
+
+        void SeatDiningSet(Transform house,Transform table,bool family)
+        {
+            // Keep the entire set in the strip beside the walking lane.
+            var centre=new Vector3(-.96f,0,family ? -.89f : -.58f);
+            float low=float.PositiveInfinity, high=float.NegativeInfinity;
+            for(int x=-1;x<=1;x++)
+            for(int z=-1;z<=1;z++)
+            {
+                var point=house.TransformPoint(centre+new Vector3(x*.41f,0,z*.19f));
+                float ground=Height(point.x,-point.z)-house.position.y;
+                low=Min(low,ground);
+                high=Max(high,ground);
+            }
+            centre.y=high+.025f;
+            if(!diningTerrace) diningTerrace=Keep(new BuildingModel().DiningTerrace());
+            var pad=Draw("Dining terrace",diningTerrace,solidSurface,house).transform;
+            pad.localPosition=table.localPosition=centre;
+            pad.localScale=new Vector3(.82f,centre.y-low+.075f,.38f);
+            table.localScale=Vector3.one*.84f;
+        }
+
         void Outfit(Transform house,Site site)
         {
             if(!site.Complete)
             {
-                if(site.Stage<2)
-                    for(int i=0;i<site.Planks;i++) Draw("Delivered plank",plank,solidSurface,house)
-                        .transform.localPosition=new Vector3(-.86f,.055f+.12f*i,-.48f);
+                if(site.Stage<=2 && site.Planks>0) StageDelivery(house,site);
                 if(site.Stage==0)
                     for(int i=0;i<site.Stones;i++) Draw("Delivered stone",quarryStone,solidSurface,house)
                         .transform.localPosition=new Vector3(.88f,.1f+.22f*i,-.48f);
@@ -617,8 +673,10 @@ namespace Hills
             {
                 if(!diningSet) diningSet=Keep(new BuildingModel().DiningSet());
                 // Keep the entrance and road clear, even with both apron lanes paved.
-                Draw("Table and stools",diningSet,solidSurface,house).transform.localPosition=
-                    new Vector3(-.84f,0,site.IsHome ? -.56f : -.62f);
+                var table=Draw("Table and stools",diningSet,solidSurface,house).transform;
+                if(site.Kind is Kind.Cottage or Kind.FamilyCottage && !site.PersonalHome)
+                    SeatDiningSet(house,table,site.Kind==Kind.FamilyCottage);
+                else table.localPosition=new Vector3(-.84f,0,site.IsHome ? -.56f : -.62f);
             }
             switch(site.Kind)
             {

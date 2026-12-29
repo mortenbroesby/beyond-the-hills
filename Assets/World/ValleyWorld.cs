@@ -178,7 +178,6 @@ namespace Hills
             Gardens(delta,reduced);
             BeginBuildingSample();
             Buildings(reduced);
-            if(town.Hillside) RefreshHillside();
             EndBuildingSample();
             RefreshPoles();
             if(town.SoloJourney)
@@ -190,6 +189,7 @@ namespace Hills
             ShowBread();
             ShowSecrets();
             RunMills(reduced ? 0 : delta);
+            RunQuarries(delta,reduced);
             RunMachines(reduced ? 0 : delta);
             BeginResidentSample();
             Animate(delta,reduced);

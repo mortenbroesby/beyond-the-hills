@@ -710,7 +710,7 @@ namespace Hills
             {
                 if(!town.Walked && gardenTool==PlotKind.Walk && !needSeed)
                 {
-                    string move=Input.touchSupported ? "Drag the stick or tap a path." : "Use WASD or click a path.";
+                    string move=Input.touchSupported ? "Drag the stick to walk." : "Walk with WASD or arrow keys.";
                     if(Offer("Hi, "+w.Name+"! "+move,"Show patch")) ShowPatch();
                 }
                 else if(gardenTool==PlotKind.Gather)

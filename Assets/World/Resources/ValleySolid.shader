@@ -9,7 +9,7 @@ Shader "Valley/Solid" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
- float4 _Origin, _BuildPlane;
+ float4 _Origin, _BuildPlane, _LonghouseRoof;
  sampler2D _Survey;
  float4 _Survey_TexelSize;
  float _GridLight, _Lamps, _Hall, _Inn, _HallPlan, _Firelight;
@@ -55,7 +55,10 @@ Shader "Valley/Solid" {
     float sun=dot(n,sunBearing(float3(-.72,1,-.28)));
     float light=.75+.34*sun;
     // Ambient shade under the projecting boards of the gable and eaves.
-    float roof=2.65-.68*abs(p.x)-p.y;
+    // Longhouse rafters run across local Z, centred on the veranda roof.
+    float roof=_LonghouseRoof.x>0
+        ? _LonghouseRoof.x-_LonghouseRoof.y*abs(p.z-_LonghouseRoof.z)-p.y
+        : 2.65-.68*abs(p.x)-p.y;
     float wall=step(i.dye.g,i.dye.r)*step(.02,roof);
     light*=1-.29*wall*(1-smoothstep(0,.35,roof));
     // Long fibres in the boards, short streaks across the roof.

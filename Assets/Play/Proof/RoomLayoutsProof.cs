@@ -63,7 +63,9 @@ namespace Hills
                 foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-7),(Kind.Warehouse,-5,0),
                     (Kind.Longhouse,-5,-5),(Kind.LoftHouse,0,-5),(Kind.FamilyCottage,-5,5),(Kind.Cottage,-2,5)})
                     if(!town.Place(kind,x,z)) throw new Exception("Place "+kind);
-                Advance(145);
+                // Wait for actual deliveries, with a four-minute limit on the six builds.
+                for(int seconds=0;seconds<240 && !town.Sites.TrueForAll(s=>s.Complete);seconds+=5)
+                    Advance(5);
                 if(town.Beds!=18 || !town.Sites.TrueForAll(s=>s.Complete) || !Save())
                     throw new Exception("Complete the six projects and save");
                 StartValley(saved);
@@ -94,8 +96,11 @@ namespace Hills
                 zoom=world.Size=group==0 ? Mathf.Max(11,10/Aspect) :
                     group==1 ? Mathf.Max(3.75f,3.55f/Aspect) : Mathf.Max(4.1f,3.1f/Aspect);
                 if(group==0) world.Focus(-1,0);
-                else if(group==1) world.Focus(4.5f,3.5f);
-                else world.Focus(-5.5f,-1);
+                else
+                {
+                    var subject=town.Sites[group];
+                    world.Focus(subject.X,subject.Z-.5f);
+                }
                 world.View.transform.position+=Vector3.up*(group==2 ? 1.53f : 1);
                 world.Refresh(0,true);
                 Shot((group==0 ? "Village" : group==1 ? "Mill" : "Store")+shot%4);
@@ -106,7 +111,7 @@ namespace Hills
                 for(int n=0;n<300 && saw.ReadyCount==0;n++) Advance(.05f);
                 if(saw.ReadyCount==0 || saw.Ready!=Good.Plank) throw new Exception("Receive sawn boards");
                 world.VerifyTrades();
-                FrameWorkshop(4,4,Mathf.Max(4.1f,3.55f/Aspect));
+                FrameWorkshop(saw.X,saw.Z,Mathf.Max(4.1f,3.55f/Aspect));
                 Shot("Planks");
             }
             if(step==16 || step==19)
@@ -270,6 +275,14 @@ namespace Hills
                     for(int tick=0;tick<600 && town.Sites[1].Stage<stage;tick++) Advance(.05f);
                     if(town.Sites[1].Stage!=stage) throw new Exception("Missing "+kind+" stage "+stage);
                     world.VerifyStage(1);
+                    if(stage==2)
+                    {
+                        var home=town.Sites[1];
+                        world.VerifyBoardStack(1,home.Planks);
+                        for(int tick=0;tick<600 && home.Progress<.60f;tick++) Advance(.05f);
+                        if(home.Stage!=2) throw new Exception("Missed frame work");
+                        world.VerifyBoardStack(1,1);
+                    }
                 }
             }
             return ProofAction.Hold;
@@ -295,16 +308,34 @@ namespace Hills
             steering=dragging=true;
             if(!CaptureGesture(2) || steering || dragging) throw new Exception("Gesture takeover");
             CameraPair(a,b,false);
-            b.position=new Vector2(100,100);
-            CameraPair(b,a,false);
+            b.position=new Vector2(102,1);
             CameraPair(a,b,false);
+            b.position=new Vector2(100+8*scale,8*scale);
+            CameraPair(a,b,false);
+            if(world.Yaw!=22.5f || zoom!=startZoom) throw new Exception("Jitter or ambiguous movement");
+            b.position=new Vector2(140,3);
+            CameraPair(b,a,false);
+            b.position=new Vector2(100,100);
+            CameraPair(a,b,false);
+            CameraPair(a,b,false);
+            if(world.Yaw!=22.5f || Mathf.Abs(zoom-startZoom/Mathf.Sqrt(2))>.001f)
+                throw new Exception("Pinch changed angle or lost scale");
+            b.position=new Vector2(110,0);
+            CameraPair(a,b,false);
+            if(world.Yaw!=22.5f || Mathf.Abs(zoom-startZoom/1.1f)>.001f)
+                throw new Exception("Reversed pinch");
             b.fingerId=11;
-            b.position=new Vector2(-100,0);
+            b.position=new Vector2(100,0);
+            CameraPair(a,b,false);
+            float heldZoom=zoom;
+            b.position=new Vector2(100,30);
+            CameraPair(a,b,false);
+            b.position=new Vector2(160,160);
             CameraPair(a,b,false);
             b.phase=TouchPhase.Canceled;
             CameraPair(a,b,false);
-            if(Mathf.Abs(world.Yaw-67.5f)>.01f || Mathf.Abs(zoom-startZoom/Mathf.Sqrt(2))>.001f ||
-                previousPair!=Vector2.zero) throw new Exception("Pinch, twist or contact replacement");
+            if(Mathf.Abs(world.Yaw-67.5f)>.01f || zoom!=heldZoom || previousPair!=Vector2.zero)
+                throw new Exception("Twist changed zoom or contact replacement jumped");
             if(!CaptureGesture(1) || !pinching || !CaptureGesture(0) || pinching || CaptureGesture(1))
                 throw new Exception("Gesture release leaked or blocked a fresh tap");
             zoom=startZoom;
@@ -339,6 +370,15 @@ namespace Hills
                     var a=new Touch { fingerId=1,phase=TouchPhase.Moved };
                     var b=new Touch { fingerId=2,phase=TouchPhase.Moved,position=Vector2.right*100 };
                     CaptureGesture(2);
+                    CameraPair(a,b,true);
+                    var initialRotation=world.InteriorCamera(false).transform.rotation;
+                    b.position=new Vector2(140,4);
+                    CameraPair(a,b,true);
+                    if(world.InteriorCamera(false).transform.rotation!=initialRotation)
+                        throw new Exception("Room pinch rotated");
+                    CaptureGesture(0);
+                    CaptureGesture(2);
+                    b.position=Vector2.right*100;
                     CameraPair(a,b,true);
                     b.position=new Vector2(100,100*Mathf.Tan(22.5f*Mathf.Deg2Rad));
                     CameraPair(a,b,true);
@@ -770,6 +810,8 @@ namespace Hills
                 int start=visit.Feet;
                 int next=start-visit.Width;
                 if(!visit.CanStep(next)) throw new Exception("Blocked cottage entry");
+                RoomTap(world.RoomPixel(next));
+                if(roomGoal>=0 || visit.Feet!=start) throw new Exception("Floor tap moved Runa");
                 var pixels=world.RoomPixel(next)-world.RoomPixel(start);
                 Steer(new Vector2(pixels.x,-pixels.y).normalized*36);
                 Advance(.05f);

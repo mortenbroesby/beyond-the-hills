@@ -171,7 +171,7 @@ namespace Hills
             w.Task is Work.Manual or Work.Fishing;
 
         static int CardinalCost(bool stroll) => stroll ? 15 : WalkTicks;
-        static int Cost(ValleyTerrain land,int from,int to,bool stroll,Worker runner=null)
+        static int Cost(ValleyTerrain land,int from,int to,bool stroll,Worker runner=null,bool running=false)
         {
             int run=Math.Abs(to-from);
             bool diagonal=run==Width+1 || run==Width-1;
@@ -179,18 +179,18 @@ namespace Hills
             if(runner!=null)
             {
                 // Round cumulative travel time to the nearest tick, including mixed
-                // routes. Each 11 old ticks now costs 10. Uphill effort stays fixed.
+                // routes. Each 11 old ticks now costs 10.
                 int units=(diagonal ? 70 : 50)+(runner.Cursor==0 ? 5 : runner.RunRemainder);
                 flat=units/11;
                 runner.RunRemainder=units%11;
             }
-            return flat+land.Climb(from,to);
+            return runner!=null || running ? flat : flat+land.Climb(from,to);
         }
         // Queries on a thread are serial. Keep search memory out of saves.
         [ThreadStatic] static RouteSearch navigation;
 
-        int Route(int start, int end, List<int> path, bool stroll=false) =>
-            (navigation ??= new RouteSearch()).Find(this, start, end, path, stroll);
+        int Route(int start, int end, List<int> path, bool stroll=false,bool running=false) =>
+            (navigation ??= new RouteSearch()).Find(this, start, end, path, stroll,running:running);
 
         public float TravelTime(int x1, int z1, int x2, int z2)
         {
@@ -205,8 +205,8 @@ namespace Hills
         {
             int x=Parent(Fine(w.X)), z=Parent(Fine(w.Z));
             float length=MathF.Sqrt(dx*dx+dz*dz);
-            int uphill=Land.Climb(x,z,x+(int)MathF.Round(dx/length),z+(int)MathF.Round(dz/length));
-            float divisor=((RunningPace(w) ? RunTicks : WalkTicks)+uphill)*Math.Max(1,length);
+            float ticks=RunningPace(w) ? RunTicks : WalkTicks+Land.Climb(x,z,x+(int)MathF.Round(dx/length),z+(int)MathF.Round(dz/length));
+            float divisor=ticks*Math.Max(1,length);
             float nextX=w.X+dx/divisor, nextZ=w.Z+dz/divisor;
             // Slide along the outside of a wall before crossing a cell boundary.
             void Slide(GridFootprint body)
@@ -254,7 +254,7 @@ namespace Hills
                 {
                     w.Cursor = 0;
                     w.Revision = MapRevision;
-                    if (Route(Cell(cx,cz), Cell(x,z), w.Path,stroll) < 0) return false;
+                    if (Route(Cell(cx,cz), Cell(x,z), w.Path,stroll,RunningPace(w)) < 0) return false;
                 }
                 int from=Cell(cx,cz);
                 w.Steps = Cost(Land,from,w.Path[w.Cursor],stroll,RunningPace(w) ? w : null);

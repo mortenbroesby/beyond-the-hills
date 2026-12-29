@@ -7,6 +7,14 @@ namespace Hills
     {
         void JoinersBench()
         {
+            // Long clamps hung along the boarded side of the workshop.
+            for(int i=0;i<4;i++)
+            {
+                float z=.5f+(i<2 ? -1 : 1)*(.42f+i%2*.17f);
+                Block(-1.22f,.83f,z,.052f,.79f,.05f,Iron);
+                for(int end=-1;end<=1;end+=2)
+                    Block(-1.267f,.83f+end*(.23f+.028f*i),z,.154f,.056f,.083f,Heart);
+            }
             // Through-tenoned bench, iron screw vise and the plane on its workpiece.
             for(int side=-1;side<=1;side+=2)
             {
@@ -116,8 +124,9 @@ namespace Hills
                     Block(x+i*.2f,(y+.27f)/2,-.55f,.026f,y-.27f,.026f,Pine);
                     for(int j=0;j<3;j++)
                     {
-                        float span=.167f-j*.042f;
-                        Block(x+i*.2f,y+j*.081f,-.55f,span,.103f,span,Weather(j==2 ? Dye(0x89ae43) : Spruce));
+                        var basePoint=new Vector3(x+i*.2f,y-.05f+j*.087f,-.55f);
+                        Color green=j==2 ? Dye(0x89ae43) : Spruce;
+                        Log(basePoint,basePoint+Vector3.up*.167f,.104f-j*.018f,green,green,.07f);
                     }
                 }
             }

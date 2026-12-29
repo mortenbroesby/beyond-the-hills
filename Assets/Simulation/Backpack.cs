@@ -77,29 +77,23 @@ namespace Hills
                 return count;
             }
         }
-        public int Count(Good good) => good == Good.None ? 0 : Total(new PackSlot {Good=good});
-        public int Ore => Total(new PackSlot {IsOre=true});
-        public int Room(Good good) => Total(new PackSlot {Good=good},true);
-        public int OreRoom => Total(new PackSlot {IsOre=true},true);
+        public int Count(Good good) => good == Good.None ? 0 : SlotInventory.Count(Slots,new PackSlot {Good=good});
+        public int Ore => SlotInventory.Count(Slots,new PackSlot {IsOre=true});
+        public int Room(Good good) => SlotInventory.Space(Slots,new PackSlot {Good=good});
+        public int OreRoom => SlotInventory.Space(Slots,new PackSlot {IsOre=true});
         public bool ValidPack() =>
             Slots?.Length == Town.PackSize && Selected >= 0 && Selected < Slots.Length &&
             (Equipped == -1 || Equipped >= 0 && Equipped < Slots.Length && Slots[Equipped].Tool != Gear.None) &&
             Array.TrueForAll(Slots,s => s.Valid()) && Chest?.Length == Town.PackSize &&
             Array.TrueForAll(Chest,s => s.Valid());
 
-        int Total(PackSlot kind,bool room=false) => SlotInventory.Total(Slots,kind,room);
-
         public bool Add(Good good,int amount=1,bool fresh=false) =>
             AddStack(new PackSlot {Good=good,Count=amount,Fresh=fresh ? amount : 0});
         public bool AddOre(int amount) => AddStack(new PackSlot {IsOre=true,Count=amount});
         bool AddStack(PackSlot stack) => SlotInventory.AddStack(Slots,stack);
 
-        internal int Spend(Good good,int amount)
-        {
-            for(int i=0;i<Slots.Length && amount>0;i++)
-                if(Slots[i].Good==good) amount-=Slots[i].Remove(Math.Min(amount,Slots[i].Count)).Count;
-            return amount;
-        }
+        internal int Spend(Good good,int amount) =>
+            SlotInventory.Withdraw(Slots,new PackSlot {Good=good},amount);
     }
 
     public partial class Town
@@ -118,33 +112,41 @@ namespace Hills
         public bool CanOpenChest(RoomVisit room) => room==null ? AtHall || AtTent :
             AtDoor(room.House) && (!room.House.PersonalHome || GuidingHero) && room.ChestSlots!=null;
 
-        public int ChestAmount(bool store,int index,bool stack,RoomVisit roomVisit=null)
+        // Preview and commit both resolve live access, direction and reservations.
+        int PlanChestTransfer(bool store,int index,bool stack,RoomVisit room,
+            out PackSlot[] source,out PackSlot[] destination)
         {
-            if (!CanOpenChest(roomVisit) || index<0 || index>=PackSize) return 0;
-            Worker w=Workers[Controlled];
-            if (store && w.Equipped==index) return 0;
-            PackSlot item=(store ? w.Slots : roomVisit==null ? w.Chest : roomVisit.ChestSlots)[index];
-            if (item.Empty) return 0;
-            int room=SlotInventory.Total(store ? (roomVisit==null ? w.Chest : roomVisit.ChestSlots) : w.Slots,item,true);
-            if(!store && roomVisit?.Shared==true && item.Good is Good.Plank or Good.Stone) room=Math.Min(room,Transferable(item.Good));
-            return Math.Min(stack ? item.Count : 1,room);
+            source=destination=null;
+            if(!CanOpenChest(room) || index<0 || index>=PackSize) return 0;
+            var worker=Workers[Controlled];
+            if(store && worker.Equipped==index) return 0;
+            var chest=room==null ? worker.Chest : room.ChestSlots;
+            source=store ? worker.Slots : chest;
+            destination=store ? chest : worker.Slots;
+            var item=source[index];
+            if(item.Empty) return 0;
+            int limit=SlotInventory.Space(destination,item);
+            if(!store && room?.Shared==true && item.Good is Good.Plank or Good.Stone)
+                limit=Math.Min(limit,Transferable(item.Good));
+            return Math.Min(stack ? item.Count : 1,limit);
         }
+
+        public int ChestAmount(bool store,int index,bool stack,RoomVisit roomVisit=null) =>
+            PlanChestTransfer(store,index,stack,roomVisit,out _,out _);
 
         public bool TransferChest(bool store,int index,bool stack,RoomVisit roomVisit=null)
         {
-            int amount=ChestAmount(store,index,stack,roomVisit);
-            if (amount==0) return false;
-            Worker w=Workers[Controlled];
-            var source=store ? w.Slots : roomVisit==null ? w.Chest : roomVisit.ChestSlots;
+            int amount=PlanChestTransfer(store,index,stack,roomVisit,out var source,out var destination);
+            if(amount==0) return false;
             var remainder=source[index];
             var part=remainder.Remove(amount);
-            bool shared=store && roomVisit?.Shared==true;
+            bool shared=roomVisit?.Shared==true;
             var deposit=part;
-            if(shared) deposit.Fresh=0;
-            if (!SlotInventory.AddStack(store ? (roomVisit==null ? w.Chest : roomVisit.ChestSlots) : w.Slots,deposit)) return false;
-            if(shared) ReleaseSeeds(part);
-            if(roomVisit?.Shared==true) Today.Transfer(part.Good,store ? amount : -amount);
+            if(shared && store) deposit.Fresh=0;
+            if(!SlotInventory.AddStack(destination,deposit)) return false;
             source[index]=remainder;
+            if(shared && store) ReleaseSeeds(part);
+            if(shared) Today.Transfer(part.Good,store ? amount : -amount);
             return true;
         }
 

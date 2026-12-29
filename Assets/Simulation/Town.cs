@@ -129,6 +129,9 @@ namespace Hills
         public int ReadyCount;
         public bool NextBreadBonus;
         public bool RichPairReady;
+        // A cut is one finished batch, independent of yield and shared seam bonuses.
+        public const int QuarrySections=9, QuarryLimit=3*QuarrySections;
+        public int QuarryCuts;
         public int StockTarget, MadeToday;
         public bool HasOrders => Complete && Kind is Kind.Woodcutter or Kind.Sawmill or Kind.Quarry or Kind.Farm or Kind.Windmill or Kind.Bakery;
         public bool SharedRoute => HasOrders && Kind!=Kind.Quarry;
@@ -614,6 +617,10 @@ namespace Hills
 
         public bool IsHauler(Worker worker) => Roster(true).IsHauler(worker);
 
+        // FreeLogs and MillRoom already exclude this worker's booked log.
+        public bool CanCartToMill(Site shed,int millIndex) =>
+            Learned(Study.Handcarts) && FreeLogs(shed)>0 && MillRoom(millIndex)>0;
+
         Site LogSource(Worker w) => Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ &&
             s.Kind==Kind.Woodcutter && s.Complete);
 
@@ -725,6 +732,9 @@ namespace Hills
             SendToCut(shed,worker,Parent(closest.GX),Parent(closest.GZ));
             return true;
         }
+
+        public int QuarryBatchTicks(Worker w) =>
+            VillageWork(w,CraftTicks(RegionalCraft.Stonecutters,w.QuarryTicks(ProductionCatalog.Batch(w.Product).Ticks)));
 
         void Step(Worker w,float steerX,float steerZ,ref TickChanges changes)
         {
@@ -843,8 +853,7 @@ namespace Hills
                 var shed=LogSource(w);
                 if(shed==null || shed.Suspended || shed.Logs==0 || NeedsHeatDelivery) { w.GoHome(); return; }
                 if(!Walk(w,shed.GateX,shed.GateZ)) return;
-                // FreeLogs excludes every booked pickup, including this one.
-                w.CartLog=Learned(Study.Handcarts) && FreeLogs(shed)>0 && MillRoom(w.SiteIndex)>0;
+                w.CartLog=CanCartToMill(shed,w.SiteIndex);
                 w.Cargo=Good.Log;
                 shed.Stores[(int)Good.Log]-=w.LoadCount;
                 w.Task=Work.HaulLog;
@@ -919,8 +928,7 @@ namespace Hills
                 if (s.Ready != Good.None) { Collect(w, s); return; }
                 var recipe = ProductionCatalog.Batch(w.Product);
                 if (s.Stores[(int)recipe.Input] < recipe.Amount) { w.GoHome(); return; }
-                w.Timer = s.Kind==Kind.Quarry ? CraftTicks(RegionalCraft.Stonecutters,w.QuarryTicks(recipe.Ticks)) :
-                    w.Product==Good.Plank ? SawTicks(s.X,s.Z,s.Facing) : recipe.Ticks;
+                w.Timer = w.Product==Good.Plank ? SawTicks(s.X,s.Z,s.Facing) : recipe.Ticks;
                 if(s.Kind==Kind.Sawmill)
                 {
                     // Freeze drive ratios at the start of this batch, just like the ordinary timer.
@@ -929,7 +937,7 @@ namespace Hills
                     w.SawRemainder=0;
                 }
                 w.Task = Work.Processing;
-                w.Timer = VillageWork(w,w.Timer);
+                w.Timer = s.Kind==Kind.Quarry ? QuarryBatchTicks(w) : VillageWork(w,w.Timer);
                 s.Status=w.Status="Making "+w.Product;
                 return;
             }
@@ -963,6 +971,8 @@ namespace Hills
                 if(!CopperLeft) { w.GoHome(); return; }
                 Veins[0]--;
             }
+            if(s.Kind==Kind.Quarry && w.Product==Good.Stone && s.QuarryCuts<Site.QuarryLimit)
+                s.QuarryCuts++;
             s.RichPairReady=w.Product==Good.Stone && CutSeam(s);
             ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted,s.RichPairReady);
             if(FoodSite(s)) SendFood(s,w);

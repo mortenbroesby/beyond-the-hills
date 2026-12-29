@@ -5,7 +5,7 @@ The temporary Hillside village SHALL demonstrate highlands, adaptive housing and
 
 #### Scenario: Approaching from below
 - **WHEN** a player enters the trial and rotates the camera
-- **THEN** a crest, a supported hillside home, a rock-backed home and stepped approaches are visible, with accessible entrances
+- **THEN** a crest, a supported hillside home, a banked home and continuous worn paths are visible, with accessible entrances
 
 #### Scenario: Shaping land
 - **WHEN** the player chooses to raise, lower, level, smooth, terrace or grade a ramp on suitable ground
@@ -21,16 +21,24 @@ The temporary Hillside village SHALL demonstrate highlands, adaptive housing and
 
 #### Scenario: Painted hillside materials
 - **WHEN** a player views the uplands at settlement scale
-- **THEN** broad painted areas unify the grass, turf and irregular granite shoulders while paths and buildings remain legible and other valleys keep their palette
+- **THEN** broad painted areas unify the grass, turf and rounded shoulders while paths and buildings remain legible and other valleys keep their palette
 
 #### Scenario: Preserve the meadow
 - **WHEN** the player compares the slope from the same camera at walking and settlement scale
 - **THEN** the original grass and clover remain visible across open ground, with less extreme shifts between yellow-green light and blue shade
 
-#### Scenario: Grass breaks into cliffs
-- **WHEN** an edit creates a steep drop in sculpted mode
-- **THEN** the surface forms a grass-covered shoulder and a steeper exposed stone face, returning to meadow as the slope is eased, with picking on the same triangles
+#### Scenario: Continuous meadow on steep ground
+- **WHEN** a player views the ridge or raises and lowers a steep edge in Hillside village
+- **THEN** grass and clover continue across the grade in both views, with no automatic stone faces, and sculpted mode rounds the transition while picking follows the visible triangles
 
-#### Scenario: Broken outcrops
-- **WHEN** a player looks across the highlands from either side
-- **THEN** short angular outcrops alternate with planted shelves and grassy slopes instead of continuous rounded gray masses
+#### Scenario: Depth without cliff bands
+- **WHEN** the player turns the camera over a hollow
+- **THEN** soft shading follows the terrain, and independent stones, the inset home and built stonework remain distinct
+
+#### Scenario: Build into the bank
+- **WHEN** the player previews and builds a Family cottage facing downhill with two steps of rise behind it
+- **THEN** the placement card identifies the hillside fit, the floor sits lower than the original anchor, grass meets the rear wall, and the exposed door and turf roof remain free of added rocks
+
+#### Scenario: Walk uphill
+- **WHEN** the player follows a sloping road in either terrain view
+- **THEN** the earth path follows the slope without stone flights and the cottage has a short threshold

@@ -81,14 +81,14 @@ static class StonePlotChecks
         Until(tight,()=>tight.Available(Good.Stone)==capacity);
         Check(mine.ReadyCount==0 && mine.MadeToday==2,"Collect held stone once after freeing room");
 
-        var t=ValleyTown(Valley.Crown);
-        Check(t.CanPlace(Kind.Quarry,-5,0) && t.SeamAt(-5,0)==StoneSeam.Highland,"Crown highland");
-        var quarry=new Site{Kind=Kind.Quarry,X=-5,Complete=true};
+        var t=ValleyTown();
+        Check(t.CanPlace(Kind.Quarry,-10,-27) && t.SeamAt(-10,-27)==StoneSeam.Highland,"Meadow highland");
+        var quarry=new Site{Kind=Kind.Quarry,X=-10,Z=-27,Complete=true};
         t.Sites.Add(quarry);
         Until(t,()=>t.Workers.Any(w=>w.Task==Work.Processing));
         t.Suspend(1);
         t.Tick(9);
-        Check(t.HighlandCuts==8 && quarry.MadeToday==0,"No cut spent on interrupted work");
+        Check(t.HighlandCuts==8 && quarry.MadeToday==0 && quarry.QuarryCuts==0,"No cut spent on interrupted work");
         t.Suspend(1);
         for(int cut=1;cut<=Town.RichCuts;cut++)
         {
@@ -98,14 +98,14 @@ static class StonePlotChecks
         Until(t,()=>t.Available(Good.Stone)>=16);
         Check(t.Today.Goods[(int)Good.Stone].Made==16,"Sixteen stones delivered from eight cuts");
         Check(t.Demolish(1),"Retire spent quarry");
-        var replacement=new Site{Kind=Kind.Quarry,X=-6,Complete=true};
+        var replacement=new Site{Kind=Kind.Quarry,X=-10,Z=-27,Complete=true};
         t.Sites.Add(replacement);
         Until(t,()=>replacement.MadeToday>0);
         Check(replacement.MadeToday==1 && t.HighlandCuts==0,"Rebuilding keeps ordinary output");
         t.HighlandCuts=-1;
         Check(!t.ValidIndustry(),"Invalid depletion");
-        var gold=ValleyTown(Valley.Crown);
-        gold.Sites.Add(new Site{Kind=Kind.Quarry,X=-5,Complete=true});
+        var gold=ValleyTown();
+        gold.Sites.Add(new Site{Kind=Kind.Quarry,X=-10,Z=-27,Complete=true});
         Until(gold,()=>gold.Workers.Any(w=>w.Task==Work.Processing));
         var cutter=gold.Workers.First(w=>w.Task==Work.Processing);
         cutter.Slots[0]=new PackSlot{Tool=Gear.Pickaxe,Count=1,Fit=Fitting.Gold};
@@ -146,10 +146,11 @@ static class StonePlotChecks
         neighbour.Complete=true;
         Check(t2.Sheltered(-5,0) && t2.HeatDemand==0,"Empty house shelters neighbour without heat");
         Check(t2.Demolish(1) && !t2.Sheltered(-5,0),"Demolition changes exposure");
-        var pine=ValleyTown(Valley.Pine);
-        Check(pine.CanPlace(Kind.Cottage,5,2) && pine.Sheltered(5,2),"Known ridge");
-        Array.Clear(pine.Discovered);
-        Check(!pine.Sheltered(5,2),"No hidden ridge advice");
+        var hill=Town.RiverMeadow(9,Difficulty.Easy,false);
+        Array.Fill(hill.Discovered,-1);
+        Check(hill.Sheltered(-9,-9),"Known ridge");
+        Array.Clear(hill.Discovered);
+        Check(!hill.Sheltered(-9,-9),"No hidden ridge advice");
     }
 
     public static void Run()
@@ -157,6 +158,20 @@ static class StonePlotChecks
         var plain=Quarry(-13,0);
         var far=Quarry(13,0);
         Check(plain.Sites[1].MadeToday==1 && far.Sites[1].MadeToday==2,"Far bank seam");
+        Check(plain.Sites[1].QuarryCuts==1 && far.Sites[1].QuarryCuts==1,"One excavation per batch");
+        var restored=Copy(plain);
+        var pit=restored.Sites[1];
+        Check(pit.QuarryCuts==1,"Retain local depth");
+        pit.QuarryCuts=26;
+        Until(restored,()=>pit.QuarryCuts==27);
+        int made=pit.MadeToday;
+        Until(restored,()=>pit.MadeToday>made);
+        Check(pit.QuarryCuts==27 && restored.ValidIndustry(),"Deepest quarry keeps producing");
+        pit.QuarryCuts=28;
+        Check(!restored.ValidIndustry(),"Impossible fourth layer");
+        pit.QuarryCuts=0;
+        restored.Sites[0].QuarryCuts=1;
+        Check(!restored.ValidIndustry(),"No excavation under hall");
         Stone(far);
         Warmth();
         Console.WriteLine("Passed shared seams, replacement, gold, shelter and heat reserves.");

@@ -295,6 +295,13 @@ namespace Hills
                 Pick(world.View.WorldToScreenPoint(world.Ground(x,z)));
                 RefreshScreen();
             }
+            void CheckEmptyGround()
+            {
+                var feet=world.Feet(town.Workers[town.Controlled]);
+                Tap(Mathf.RoundToInt(feet.x)+1,Mathf.RoundToInt(feet.y));
+                if(town.HasTarget) throw new Exception("Ground tap sent Runa walking");
+                ClearWorldChoice();
+            }
             void CrowdQuickSlots()
             {
                 var slots=town.Workers[town.Controlled].Slots;
@@ -338,6 +345,7 @@ namespace Hills
             switch(step)
             {
                 case 3:
+                    CheckEmptyGround();
                     CrowdQuickSlots();
                     Tree();
                     CheckHiddenBar();
@@ -372,6 +380,7 @@ namespace Hills
                     Back(); Back();
                     break;
                 case 22:
+                    CheckEmptyGround();
                     // The founding replay exhausts the original grove. Seed a mature managed fir.
                     for(int z=-8;z<=8;z++)
                     {
@@ -391,6 +400,14 @@ namespace Hills
                 case 25:
                     GuestAction("Walk here");
                     if(!town.HasTarget || town.Tool!=PlotKind.Walk) throw new Exception("Walk to shore");
+                    break;
+                case 26:
+                    StartSettlementProof();
+                    StartTutorial(Lesson.Harvest);
+                    break;
+                case 27:
+                    if(town.Walked || town.Tutorial!=Lesson.Harvest) throw new Exception("First walk hint");
+                    Shot("FirstWalk");
                     break;
             }
             return ProofAction.Hold;
@@ -1081,13 +1098,14 @@ namespace Hills
                     GuestAction("Back");
                     if(LogoAlpha()!=255 || titleArt.style.opacity.value!=1) throw new Exception("Replayed daylight");
                     GuestAction("Play");
-                    if(panel!=Panel.Journey) throw new Exception("Rapid Play and Back");
+                    if(panel!=Panel.Landscapes) throw new Exception("Rapid Play and Back");
                     break;
                 case 6: Shot("JourneyOpening"); break;
                 case 20:
                     Shot("Journey");
                     break;
                 case 21:
+                    GuestAction("Grassy Highlands");
                     GuestAction("Start as Runa");
                     RefreshScreen();
                     if(!playing || panel!=Panel.Map) throw new Exception("Immediate solo entry");
@@ -1187,7 +1205,10 @@ namespace Hills
                 case 4:
                     Back();
                     GuestAction("Play");
-                    if(panel!=Panel.Journey) throw new Exception("Start a fresh journey");
+                    if(panel!=Panel.Landscapes || hitLayer.Q<ScreenAction>("Start as Runa")!=null)
+                        throw new Exception("Map first");
+                    GuestAction("River Meadow");
+                    if(panel!=Panel.Journey || highlands) throw new Exception("Start a fresh journey");
                     var upper=hitLayer.Q<ScreenAction>("Start with a village").key.Item1;
                     var lower=hitLayer.Q<ScreenAction>("Start as Runa").key.Item1;
                     if(upper.x!=lower.x || upper.width!=lower.width || !Mathf.Approximately(upper.yMax,lower.y))
@@ -1196,8 +1217,11 @@ namespace Hills
                     break;
                 case 5:
                     GuestAction("Back");
+                    if(panel!=Panel.Landscapes || highlands || playing) throw new Exception("Back to maps");
+                    GuestAction("Back");
                     if(panel!=Panel.Title || playing) throw new Exception("Leave journey setup");
                     GuestAction("Play");
+                    GuestAction("Grassy Highlands");
                     GuestAction("Start as Runa");
                     if(!playing || !Save()) throw new Exception("Save menu journey");
                     ClearScene();
@@ -1216,6 +1240,7 @@ namespace Hills
                     Open(Panel.Title);
                     saved=null;
                     GuestAction("Play");
+                    GuestAction("River Meadow");
                     GuestAction("Easy");
                     GuestAction("Start with a village");
                     if(!playing || panel!=Panel.Planner || town.Mode!=Difficulty.Easy)
@@ -2550,8 +2575,10 @@ namespace Hills
                     {
                         var clue=town.SecretAt(kind);
                         Frame(clue.X,clue.Z);
-                        Pick(Pixel(clue.X,clue.Z,kind==Secret.Ruins ? 1.75f : 1));
-                        Expect(panel==Panel.Landmark && selectedPlace==ValleyWorld.MapPlace.Discovery && CurrentClue.Kind==kind,kind.ToString());
+                        var pixel=Pixel(clue.X,clue.Z,kind==Secret.Ruins ? 1.75f : 1);
+                        Expect(world.BuildingAt(pixel).place==ValleyWorld.MapPlace.Discovery,kind+" surface");
+                        Pick(pixel);
+                        Expect(panel==Panel.Rumour && CurrentClue.Kind==kind,kind.ToString());
                         Back();
                     }
                     break;
@@ -2580,7 +2607,14 @@ namespace Hills
                         {
                             var home=town.Sites[i];
                             world.Focus(home.X,home.Z);
-                            var pixel=Pixel(home.X,home.Z,1.15f);
+                            // Aim at solid timber on the open saw frame and quarry hoist.
+                            Vector3 target=home.Kind switch
+                            {
+                                Kind.Sawmill=>new Vector3(0,1.557f,.04f),
+                                Kind.Quarry=>new Vector3(.79f,.97f,BuildingModel.PitZ-.259f),
+                                _=>new Vector3(0,1.15f,.45f)
+                            };
+                            Vector2 pixel=world.View.WorldToScreenPoint(world.Ground(home.X,home.Z)+target);
                             Expect(world.BuildingAt(pixel)==(ValleyWorld.MapPlace.Site,i),home.Kind+" surface");
                             Pick(pixel);
                             Expect(site==i,home.Kind+" inspector");
@@ -2782,7 +2816,7 @@ namespace Hills
         }
 
         int workFinish,verifiedSwings;
-        bool sawLoad,sawStrike,checkedSaw;
+        bool sawLoad,sawStrike,checkedSaw,wasSeated,heldContact;
         ProofAction CheckWorkerMotion(int step)
         {
             if(step==1)
@@ -2799,9 +2833,13 @@ namespace Hills
                     if(w.Cargo==Good.Plank && w.HammerPickup==0) sawLoad=true;
                     if(w.BuildTicks>0 && w.HasHammer) sawStrike=true;
                     x=w.FootX; z=w.FootZ;
+                    bool seated=w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && world.CheckBenchContact(w);
+                    heldContact|=seated && wasSeated;
+                    wasSeated=seated;
                     if(w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && step%30==0)
                     {
-                        if(Screen.width!=640) world.Turn(1);
+                        if(narrow) world.RotateMap(45);
+                        else if(Screen.width!=640) world.Turn(1);
                         world.VerifyStrike(w);
                         if(site.Stage==2) checkedSaw=true;
                         verifiedSwings++;
@@ -2811,6 +2849,7 @@ namespace Hills
             if(site.Complete && workFinish==0) workFinish=step;
             if(step==719 || workFinish>0 && step>workFinish+12)
             {
+                if(!heldContact) throw new Exception("Hammer never settles on the peg");
                 if(!site.Complete || !sawLoad || !sawStrike || !checkedSaw || verifiedSwings<4) throw new Exception("Incomplete work replay");
                 return ProofAction.Finish;
             }
@@ -3613,6 +3652,7 @@ namespace Hills
                     saved=null;
                     RefreshScreen();
                     Press("Play");
+                    Press("River Meadow");
                     if(hitLayer.Q<ScreenAction>("Start as Runa")==null || hitLayer.Q<ScreenAction>("Hard")!=null ||
                         hitLayer.Q<ScreenAction>("Start with a village")==null) throw new Exception("Two starts");
                     Press("Easy");
@@ -3845,8 +3885,9 @@ namespace Hills
                 case 19:
                     SubmitButton(dialogRoot.Q<Button>("Confirm"));
                     RefreshScreen();
-                    if(panel!=Panel.Journey || saved==null || !saved.Town.HallReady)
+                    if(panel!=Panel.Landscapes || saved==null || !saved.Town.HallReady)
                         throw new Exception("Keep village until a new journey starts");
+                    Press("River Meadow");
                     Press("Easy");
                     Press("Start as Runa");
                     if(!Personal || !town.SeekingHome || town.Mode!=Difficulty.Easy || !saved.Town.SoloJourney)

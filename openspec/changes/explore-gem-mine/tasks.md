@@ -3,7 +3,7 @@
 - [x] 1.2 Rebuild the mine presentation and remove combat assets and cues.
 - [x] 1.3 Integrate controls, map, illustrated journal and trading post and update decisions and guidance.
 - [x] 1.4 Exercise entry, collection, sales, completion, safe return and recovery. Inspect phone and desktop captures, validate coverage and strict specs.
-- [ ] 1.5 Owner reviews the mine before adoption.
+- [x] 1.5 Owner reviews the mine before adoption.
 - [x] 1.6 Verify varied persistent levels, depth rarity, reachable ladders and hidden covers.
 - [x] 1.7 Check solo Runa can collect before founding and cannot bypass metal requirements.
 - [x] 1.8 Retire combat-only smith purchases and guidance. Verify remaining commissions, clothing and ore sources.
@@ -25,7 +25,7 @@ Poly Haven Boulder 01 and Rock Face 02 reduced to 64 faces each. Re-running `uv 
 ## Original kit
 - [x] 3.1 Replace the comparison with ten original reusable silhouettes and matching fittings.
 - [x] 3.2 Inspect and compare player captures at gameplay scale, verify routes, CI and review.
-- [ ] 3.3 Owner selects the visual direction before merge.
+- [x] 3.3 Owner selects the visual direction before merge.
 - [x] 3.4 Document the reusable fidelity rule, preserve references outside Assets and compare close and gameplay views.
 
 The CC0 comparison at 5e3c0ccb and the original kit passed ProofMac gem-mine at 390×844, 844×390 and 1280×720, map-dungeon at 390×844 and copper at 1280×720. Compared the same entrance across all three versions. The proof samples four inherited bearings and an intermediate angle on successive levels. Inspect Arrival2, Pick2 and LooseRock for close views. The proof camera changes framing for these shots only. The iron-bound cart is visible after lowering the loading edge. Some foreground geometry still visibly dithers near Runa. The [fidelity rule and concept sheets](../../../art-direction.md#model-fidelity) guide review. No physical phone check. The initial mine built for WebGL before the new kit. The custom visual comparison uses the Mac player.
@@ -57,7 +57,7 @@ Before integrating the Hillside proof list, WebGL built successfully on 003e964e
 Cancelled 5.6 · Fit owner-selected B over the entire opening. Inspect from multiple bearings before and after clearing. Verify Mac and Web builds and retain the merge hold.
 
 - [x] 6.1 Restore the connected tunnels without monsters. Check former cart and entrance positions, routes, safe extraction, clearing and return. Verify gameplay views. The scan was rejected and task 5.6 is cancelled.
-- [ ] 6.2 Check a new Web trial and obtain owner visual acceptance.
+- [x] 6.2 Check a new Web trial and obtain owner visual acceptance.
 
 ## Connected tunnels · supersedes the earlier visual trials
 
@@ -100,3 +100,5 @@ C23 WebGL built and the public preview reached Copper drift via touch emulation 
 - [x] 11.1 Inspect the dry approach, climbers and retained pools in both orientations. Verify the player and focused mine journey.
 
 C24 supersedes the stream in 8.1 and 8.3. ProofMac gem-mine passed at 390×844, 844×390 and 1280×720. Inspected DryTrack, Entrance, Arrival3 and Arrival5 over dry ground. Climbers, Seam1 and Spring show the retained rock, pools and glowworms. The first-level detail mesh fell from 2,414 to 63 triangles. No change to movement, simulation, music or Nature settings.
+
+Owner approved integration on 29 December 2026. Connected tunnels and the C24 dry approach supersede the threshold and stone experiments in 5.2–5.3. The Web trial above covers connected tunnels. Approval does not establish physical phone audio testing for 8.2. The mine keeps direct movement from #446 and has no pointer travel to empty ground.

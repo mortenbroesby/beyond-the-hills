@@ -24,7 +24,7 @@ namespace Hills
         int seenRevision=-1;
         readonly List<(Transform root,GridFootprint area,bool tree)> groves = new List<(Transform,GridFootprint,bool)>();
         readonly List<Transform> houses = new List<Transform>();
-        readonly List<(int building,CropSquare[] field)> stages = new();
+        readonly List<(int building,CropSquare[] field,(int colour,bool shared) household)> stages = new();
         readonly List<FieldView> fields=new();
 
         // Shared by the ground, tree mix and flowers. Slow changes in aspect
@@ -88,7 +88,19 @@ namespace Hills
                         int k=j*side+i, col=x+i-n/2;
                         vertices[k]=Ground(col,row);
                         habitats[k]=Habitat(col,row);
-                        coast[k]=new Vector2(town.SeaDistance(col,row),0);
+                        // Store light in habitat alpha. On the ridge, use the whole
+                        // hillside grade so individual height steps cast no stripes.
+                        if(town.Hillside && !InUplands(col,row)) habitats[k].a=128;
+                        else if(town.Hillside)
+                        {
+                            int east=town.Rise(col+2,row)-town.Rise(col-2,row);
+                            int south=town.Rise(col,row+2)-town.Rise(col,row-2);
+                            habitats[k].a=(byte)Clamp(128+6*east+10*south,48,208);
+                        }
+                        // The spare shore coordinate measures distance from the
+                        // spine. Keep its sunlit edge continuous between grid heights.
+                        float offset=!town.Hillside ? 0 : RidgeOffset(col,row);
+                        coast[k]=new Vector2(town.SeaDistance(col,row),offset);
                     }
                 }
             }
@@ -122,6 +134,7 @@ namespace Hills
             terrain.SetTexture("_Clover",sheets["Clover"]);
             terrain.SetTexture("_Routes",paths);
             terrain.SetFloat("_Hillside",town.Hillside ? 1 : 0);
+            paint.SetFloat("_SunlitRidge",town.Hillside ? 1 : 0);
             CreateWater();
             terrain.SetTexture("_Footpaths",Footpaths());
             terrain.SetVector("_CurveScale",new Vector4(0,PathSteps,PathSize,0));
@@ -197,6 +210,9 @@ namespace Hills
             }
         }
 
+        static float RidgeOffset(int col,int row) =>
+            col>=-35 && col<=-5 && row>=-30 && row<=-8 ? row-(float)Town.RidgeRow(col) : 32;
+
         void Populate(int col,int row)
         {
             if(Abs(col-town.PostX)<=2 && Abs(row-Town.PostZ)<=2) return;
@@ -228,8 +244,17 @@ namespace Hills
             density*=SmoothStep(0,1,InverseLerp(0,8,edge));
             bool riverside=town.OpenMeadow && row>=12 && town.RiverDistance(col,row)<=4;
             if(riverside) density=Max(density,.76f);
-            if(Roll()>=.48f*density || town.Rise(col,row)>30)
+            bool lakeside=town.OpenMeadow && town.RiverDistance(col,row)<=3 && town.Rivers.At(col,row).Lake;
+            if(lakeside) density=Max(density,.96f);
+            // Small birch stands follow the spine. Leave the lee open to the
+            // grass and flowers. This pass only places decorative woodland.
+            float across=town.Hillside ? Abs(RidgeOffset(col,row)) : 32;
+            bool crest=across<=.5f && town.Rise(col,row)>=10;
+            float chance=crest ? (thicket>.42f ? 1 : 0) :
+                .48f*density*SmoothStep(.04f,1,InverseLerp(2,9,across));
+            if(Roll()>=chance || town.Rise(col,row)>30)
             {
+                if(across<7 && town.Rise(col,row)>2) return;
                 if(town.OpenMeadow)
                 {
                     // Mix both coordinates so neighbouring cells do not form rows.
@@ -254,7 +279,11 @@ namespace Hills
             float width=(2+Roll())*Width*(1.46f+.32f*Roll());
             float mix=Lerp(.18f+.53f*thicket,.93f,habitat.r);
             int species=Roll()<Lerp(mix,.08f,habitat.g+.76f*habitat.b) ? 5 : 4;
+            if(lakeside && thicket>.38f) species=5;
+            if(crest) { species=4; width*=1.24f; }
             width*=1+habitat.r*.12f;
+            if(town.Hillside && species==4 && InUplands(x,z))
+                width*=1-.28f*SmoothStep(0,1,InverseLerp(6,13,town.Rise(col,row)));
             var tree=species==5 && x*x+z*z<144 ? Fir(x,z,width/1.48f) :
                 Place("Nordic",species,x,z,width,width*.36f);
             groves.Add((tree,area,true));
@@ -317,6 +346,7 @@ namespace Hills
                 }
                 root.gameObject.SetActive(show || town.PendingClear(x,z));
             }
+            DressWoodland();
         }
 
         int lastRevision=-1;
@@ -332,7 +362,7 @@ namespace Hills
                     byte built=(byte)town.RoadEdges(x,z);
                     if(mask[k].g==built) continue;
                     roadChanged=true;
-                    mask[k]=new Color32(0,built,0,255);
+                    mask[k].g=built;
                     dirty=true;
                 }
             if (!dirty) return;
@@ -651,6 +681,34 @@ namespace Hills
 
         readonly Mesh[] kitchenGardens=new Mesh[4];
 
+        readonly Dictionary<(Kind kind,int colour,bool shared,bool fitted),Mesh> homeWindows=new();
+
+        static (int colour,bool shared) HouseholdStyle(Site site)
+        {
+            if(!site.Complete || site.PersonalHome || site.ResidentFaces==0 ||
+                site.Kind is not (Kind.Cottage or Kind.FamilyCottage)) return default;
+            // Faces are stable across load and independent of worker list order.
+            ulong people=(ulong)site.ResidentFaces;
+            int face=0;
+            while((people&1)==0) { face++; people>>=1; }
+            return (1+face%3,people!=1);
+        }
+
+        void DressHome(Transform house,Site site,(int colour,bool shared) style)
+        {
+            var key=(site.Kind,style.colour,style.shared,site.Furnished);
+            if(!homeWindows.TryGetValue(key,out var mesh))
+            {
+                mesh=Keep(new BuildingModel().HouseholdWindows(site.Kind==Kind.FamilyCottage,
+                    style.colour-1,style.shared,site.Furnished));
+                homeWindows.Add(key,mesh);
+            }
+            var frame=house.Find("Structure");
+            var windows=Draw("Household",mesh,solidSurface,frame);
+            frame.GetComponent<MeshRenderer>().GetPropertyBlock(props);
+            windows.SetPropertyBlock(props);
+        }
+
         void Buildings(bool reduced)
         {
             IndexTilledGround();
@@ -691,7 +749,8 @@ namespace Hills
                 bool crates=i==0 && !town.SoloJourney && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
                 if (!site.Complete) key|=(site.Planks<<6) | (site.Stones<<9);
-                var appearance=(key,site.Field);
+                var style=HouseholdStyle(site);
+                var appearance=(key,site.Field,style);
                 if (i<houses.Count)
                 {
                     if (stages[i]==appearance && houses[i].position==Ground(x,z))
@@ -723,6 +782,7 @@ namespace Hills
                 }
                 BeginAssembly(i,site);
                 cranks[i]=0;
+                if(style.colour!=0) DressHome(houses[i],site,style);
                 Outfit(houses[i],site);
                 if(site.Complete && site.DistrictKit) FitDistrict(houses[i],site.Kind);
                 fields[i]=site.Extended ? new FieldView(site.Field.Length) : null;
@@ -747,6 +807,7 @@ namespace Hills
                     }
                 }
             }
+            if(changes) SyncQuarries();
             if(schoolLamp) schoolLamp.SetActive(town.ScholarPresent);
             if (changes || roadChanged)
             {
