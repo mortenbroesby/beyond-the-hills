@@ -21,6 +21,7 @@ if(args.Contains("--root-crops"))
 }
 if(args.Contains("--site-work"))
 {
+    WorkerProgressChecks.Run();
     SiteWorkChecks.Run();
     RoomOrderChecks.Run();
     DismantleChecks.Run();
@@ -468,6 +469,7 @@ SettlementPolicyChecks.Run();
     Check(quarry.MadeToday==2 && t.Flow(0,Good.Stone).Made==2,"Pickup cannot duplicate the bonus");
 }
 GemMineChecks.Run();
+WorkerProgressChecks.Run();
 SiteWorkChecks.Run();
 SalvageChecks.Run();
 DismantleChecks.Run();
