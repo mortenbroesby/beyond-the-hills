@@ -5,3 +5,7 @@ Keep the existing worker clock, grip origin and peg. Bend over planted boots and
 ## Review
 
 Sample complete cycles in worker-motion. Inspect packaged frames at fixed and rotated views and check saw-feed through the cottage delivery. Keep owner judgement on timing separate.
+
+## Lodge stock
+
+Keep the chopping block, remove the static pile and use the existing inventory rack. Check an empty lodge, a delivery and removal of the final log in the player.

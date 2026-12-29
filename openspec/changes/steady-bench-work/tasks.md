@@ -2,3 +2,4 @@
 - [ ] 2. Separate hammer contact and recoil from the braced saw stroke.
 - [ ] 3. Inspect carry, build and framing in packaged views, verify controls and record limits.
 - [ ] 4. Owner timing review.
+- [ ] 5. Remove permanent woodcutter logs and verify empty, stocked and emptied views.
