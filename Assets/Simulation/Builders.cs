@@ -72,15 +72,23 @@ namespace Hills
                 {
                     var s=Sites[i];
                     if(s.Complete || s.BuildPriority!=rank) continue;
-                    int before;
-                    do
-                    {
-                        before=Crew(i);
-                        Assign(i,scheduler);
-                    }
-                    while(before+1<s.CrewLimit && Crew(i)>before);
+                    FillProjectCrew(i,s.CrewLimit,scheduler);
                 }
             return true;
+        }
+
+        void FillProjectCrew(int index,int limit,WorkerScheduler scheduler)
+        {
+            // Always try once so a blocked or fully staffed site reports its status.
+            int assigned=Crew(index);
+            while(true)
+            {
+                Assign(index,scheduler);
+                if(assigned+1>=limit) return;
+                int current=Crew(index);
+                if(current<=assigned) return;
+                assigned=current;
+            }
         }
     }
 }
