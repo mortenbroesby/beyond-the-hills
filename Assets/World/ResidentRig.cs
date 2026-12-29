@@ -18,7 +18,7 @@ namespace Hills
         internal readonly Mesh Skin;
         internal enum Hold { Ordinary, Builder, Saw, Trout, Cart, Timber, Feed, Winch, Flint, Rod, Spear }
         internal Quaternion LoadRotation {get; private set;}
-        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch)? previous;
+        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float hand,float nod) greeting)? previous;
         internal Vector3 Belt {get; private set;}
         internal Vector3 ToolGrip {get; private set;}
         internal Vector3 Grip {get; private set;}
@@ -79,10 +79,10 @@ namespace Hills
 
         void Limb(int bone,Vector3 start,Vector3 end) => joints[bone]=Segment(start,end);
 
-        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default,float? pitch=null)
+        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default,float? pitch=null,(float hand,float nod) greeting=default)
         {
             run*=weight;
-            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold,feed,pitch);
+            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold,feed,pitch,greeting);
             if(previous==pose) return;
             previous=pose;
             bool loaded=cargo!=Good.None;
@@ -201,6 +201,7 @@ namespace Hills
                 return;
             }
             fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch);
+            if(!working && weight==0) Converse(greeting.hand,greeting.nod);
             ApplySkin();
         }
     }

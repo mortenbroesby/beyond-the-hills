@@ -304,6 +304,11 @@ namespace Hills
             public readonly List<Transform> Pieces=new List<Transform>();
             public int Count=-1,Inputs;
             public FeedRig Feeder;
+            public Transform Cut;
+            public Worker Sawyer;
+            public int Stroke,Remaining;
+            public Vector3 From;
+            public Quaternion Rotation;
             public int[] Displayed;
             public float Arrival;
         }
@@ -412,7 +417,7 @@ namespace Hills
             return rig;
         }
 
-        static void PoseFeeder(Rack rack,bool reduced)
+        static float PoseFeeder(Rack rack,bool reduced)
         {
             // Drive the whole stroke from the saved simulation tick. Power loss freezes
             // the timber and the mechanism together, including after a checkpoint reload.
@@ -426,7 +431,7 @@ namespace Hills
             rig.Claw.localPosition=new Vector3(x,1.016f-.144f*grip,.04f);
             var spin=Quaternion.Euler(0,0,-Rad2Deg*distance/BuildingModel.RollerRadius);
             foreach(var roller in rig.Rollers) roller.localRotation=spin;
-            if(rack.Inputs>0) rack.Pieces[0].localPosition=Vector3.right*(reduced ? 0 : distance-.97f);
+            return distance/1.94f;
         }
 
         // One log on the cutting table, then two layers on the infeed deck.
@@ -441,6 +446,8 @@ namespace Hills
                 _ => town.Firing(site) ? 1 : 0
             };
             if(count==rack.Count && (kind!=Kind.Sawmill || rack.Inputs==site.Logs)) return;
+            if(kind==Kind.Sawmill)
+                rack.Arrival=rack.Count>=0 && site.ReadyCount>rack.Count-rack.Inputs ? 0 : 1;
             rack.Count=count;
             rack.Inputs=site.Logs;
             for(int n=0;n<Max(count,rack.Pieces.Count);n++)
@@ -466,7 +473,7 @@ namespace Hills
                     {
                         mesh=plank;
                         int slot=n-site.Logs;
-                        at=new Vector3(1.52f,.32f+.12f*(slot/2),-.668f+.266f*(slot%2));
+                        at=Outfeed(slot);
                     }
                 }
                 else if(kind==Kind.Kiln) { mesh=log; at=new Vector3(.53f,.315f,-.14f); }
@@ -534,7 +541,7 @@ namespace Hills
                 }
                 if(!s.Complete)
                 {
-                    if(Visible(plank)!=(s.Stage<2 ? s.Planks : 0)) throw new System.Exception("Staged planks");
+                    if(Visible(plank)!=BoardsLeft(s)) throw new System.Exception("Staged planks");
                     if(Visible(quarryStone)!=(s.Stage==0 ? s.Stones : 0)) throw new System.Exception("Staged stone");
                     continue;
                 }
@@ -569,6 +576,11 @@ namespace Hills
             {
                 var rack=racks[i];
                 if(!rack.House || !rack.House.gameObject.activeInHierarchy) { racks.RemoveAt(i); continue; }
+                if(!rack.Site.Complete)
+                {
+                    StageBoards(rack,delta,reduced);
+                    continue;
+                }
                 if(rack.Site.Kind==Kind.Warehouse)
                 {
                     ShowWarehouse(rack);
@@ -577,7 +589,7 @@ namespace Hills
                 if(rack.Site.Kind is Kind.Hall or Kind.Sawmill or Kind.Kiln or Kind.Blacksmith)
                 {
                     ShowTradeRack(rack);
-                    if(rack.Feeder!=null) PoseFeeder(rack,reduced);
+                    if(rack.Site.Kind==Kind.Sawmill) CutTimber(rack,delta,reduced);
                     continue;
                 }
                 bool berries=rack.Site.Kind==Kind.Forager;
@@ -607,9 +619,7 @@ namespace Hills
         {
             if(!site.Complete)
             {
-                if(site.Stage<2)
-                    for(int i=0;i<site.Planks;i++) Draw("Delivered plank",plank,solidSurface,house)
-                        .transform.localPosition=new Vector3(-.86f,.055f+.12f*i,-.48f);
+                if(site.Stage<=2 && site.Planks>0) StageDelivery(house,site);
                 if(site.Stage==0)
                     for(int i=0;i<site.Stones;i++) Draw("Delivered stone",quarryStone,solidSurface,house)
                         .transform.localPosition=new Vector3(.88f,.1f+.22f*i,-.48f);
