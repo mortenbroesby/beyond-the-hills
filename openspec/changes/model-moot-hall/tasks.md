@@ -1,0 +1,4 @@
+- [ ] 1. Model the selected timber hall and bell tower in the original plot.
+- [ ] 2. Compare front, sides, rear, village scale and phone-sized player views. Check paths, portraits, bread and existing bell.
+- [ ] 3. Review scope and validate the changes.
+- [ ] 4. Owner reviews the model in context.
