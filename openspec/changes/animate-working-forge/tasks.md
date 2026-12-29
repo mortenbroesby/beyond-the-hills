@@ -4,6 +4,7 @@
 - [ ] 1.2 Connect forge drives to placement, local grid and inspector.
 - [ ] 1.3 Reproduce the approved long-arm forge, stroke and impact in all orientations.
 - [ ] 1.4 Pose the assigned resident with apron, tongs and treadle, then restore normal work.
+- [ ] 1.5 Check the four round log columns and the clear view through the front.
 
 ## 2. Review
 

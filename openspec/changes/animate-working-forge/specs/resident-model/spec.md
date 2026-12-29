@@ -23,3 +23,8 @@ The village SHALL depict a working blacksmith with an assigned operator and a me
 - **THEN** the appropriate powered drive runs during staffed work with electric priority
 - **AND** an inland forge without supplied power uses the treadle
 - **AND** each batch still consumes two ore and one charcoal for one iron
+
+#### Scenario: An open timber frame
+
+- **WHEN** the smithy frame goes up
+- **THEN** four round log columns carry the roof and the open front leaves the striking area visible
