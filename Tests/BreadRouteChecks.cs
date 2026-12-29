@@ -57,9 +57,9 @@ static class BreadRouteChecks
             Check(village.PlanningInterval>=33*20,"Return to regular reviews "+start);
         }
 
-        foreach(var map in new[]{Valley.Meadow,Valley.Inlet,Valley.Pine})
+        foreach(var map in Enum.GetValues<Valley>())
         {
-            var late=Town.NewValley(map==Valley.Pine ? 13 : 18,map,Difficulty.Hard);
+            var late=Town.NewValley(18,map,Difficulty.Hard);
             late.DayTick=Town.DaySeconds*20/4;
             late.ReleaseControl();
             late.Tick(Town.DaySeconds+(Town.SupperTick-late.DayTick)/20f);

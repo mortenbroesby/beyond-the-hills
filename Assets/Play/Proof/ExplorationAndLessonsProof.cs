@@ -126,26 +126,10 @@ namespace Hills
         {
             switch(frame)
             {
-                case 356:
-                    ClearScene();
-                    mapPage=1;
-                    Open(Panel.Maps);
-                    Shot("MoreValleys");
+                case 356: case 357: case 358: case 359: case 361: case 362:
                     return ProofAction.Hold;
-                case 357:
-                    chosenValley=Valley.Inlet;
-                    Open(Panel.Setup);
-                    Back();
-                    if(panel!=Panel.Maps || mapPage!=1) throw new Exception("Lost map page");
-                    return ProofAction.Hold;
-                case 359:
-                    mapPage=0;
-                    ClearScene();
-                    Open(Panel.Maps);
-                    Shot("ChooseValley");
-                    return ProofAction.Hold;
-                case 358: case 360: case 361: case 362:
-                    chosenValley=frame==358 ? Valley.Inlet : (Valley)(frame-360);
+                case 360:
+                    chosenValley=Valley.Meadow;
                     StartGuidedProof();
                     if(!Personal || town.Map!=chosenValley) throw new Exception("Resident map");
                     BeginVillageProof(true);
@@ -205,7 +189,7 @@ namespace Hills
                     Shot("Fisherman");
                     return ProofAction.Hold;
                 case 367:
-                    StartSettlementProof(Valley.Crown);
+                    StartSettlementProof(Valley.Meadow);
                     if(town.MoveTo(-116,83)!="") throw new Exception("Far journey");
                     town.Tick(150);
                     if(!town.Known(-116,83) || !town.BuildRoad(-116,83,-115,83)) throw new Exception("Distant paving");
@@ -260,17 +244,7 @@ namespace Hills
                         throw new Exception("Missing crossing after restore");
                     Shot("BridgeDone");
                     return ProofAction.Hold;
-                case 372:
-                    StartSettlementProof(Valley.Crown);
-                    if(town.MoveTo(-12,-28)!="") throw new Exception("Beach walk");
-                    Advance(28);
-                    if(!town.Known(-12,-29) || !town.FishFromShore()) throw new Exception("Sea fishing");
-                    Advance(2);
-                    world.Focus(-12,-28);
-                    zoom=world.Size=narrow ? 6.2f : 4.8f;
-                    toast="";
-                    Shot("Coast");
-                    return ProofAction.Hold;
+                case 372: return ProofAction.Hold;
                 case 373:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Normal;

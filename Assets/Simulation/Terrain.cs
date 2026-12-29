@@ -153,7 +153,7 @@ namespace Hills
                 {
                     int x=i-Radius;
                     bool wet=x>=west && x<=east;
-                    if(village && !wet && x>=Rivers.West && x<=Rivers.East)
+                    if(village && !wet && x<=Rivers.East)
                         wet=Rivers.At(x,z).Bank<=0;
                     int k=start+x;
                     distance[k]=wet ? (byte)0 : (byte)Min(255,1+Min(i>first ? distance[k-1] : 255,

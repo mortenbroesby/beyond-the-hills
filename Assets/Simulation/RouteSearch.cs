@@ -84,7 +84,7 @@ namespace Hills
                 return false;
             }
 
-            public int Find(Town town, int start, int end, List<int> path, bool stroll, GridFootprint? proposed=null,int? bridgeRow=null)
+            public int Find(Town town, int start, int end, List<int> path, bool stroll, GridFootprint? proposed=null,int? bridgeRow=null,bool running=false)
             {
                 path?.Clear();
                 Begin(town,proposed);
@@ -150,7 +150,7 @@ namespace Hills
                         if(stamp[next]==search && distances[next]<=cheapest) continue;
                         if(dx!=0 && Math.Abs(direction)!=1 &&
                             (Blocked(cell+dx) || Blocked(next-dx))) continue;
-                        int distance = distances[cell] + Cost(land,cell,next,stroll);
+                        int distance = distances[cell] + Cost(land,cell,next,stroll,running:running);
                         if (stamp[next]==search && distance >= distances[next]) continue;
                         stamp[next]=search;
                         previous[next] = cell;

@@ -21,7 +21,8 @@ static class JourneyChecks
         foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
         foreach(int planner in new[]{-1,0,1})
         {
-            var t=planner<0 ? Town.NewJourney(9,mode) : Town.InhabitedVillage(9,mode,planner==1);
+            var t=Town.RiverMeadow(9,mode,planner>=0);
+            if(planner==1) Check(t.Appoint(0),"meadow mayor");
             Check(t.GatheringDay==0 && !t.ChooseDirection(Pathway.Craft),"wait for ten");
             int first=0,guests=0;
             int seconds=(int)(3600*SimulationClock.ClockRate);

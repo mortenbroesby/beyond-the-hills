@@ -18,7 +18,7 @@ namespace Hills
         }
 
         // Separate end grain from the bark, including on the exposed log pile.
-        void Log(Vector3 a,Vector3 b,float radius,Color bark,Color end)
+        void Log(Vector3 a,Vector3 b,float radius,Color bark,Color end,float taper=1)
         {
             var axis=(b-a).normalized;
             var u=Vector3.Cross(axis,Abs(axis.y)>.9f ? Vector3.right : Vector3.up).normalized*radius;
@@ -34,8 +34,64 @@ namespace Hills
             {
                 var p=Rim(i); var q=Rim(i+1);
                 var wood=Weather(bark);
-                Triangle(a+p,a+q,b+q,wood); Triangle(a+p,b+q,b+p,wood);
-                Triangle(a,a+q,a+p,end); Triangle(b,b+p,b+q,end);
+                Triangle(a+p,a+q,b+q*taper,wood); Triangle(a+p,b+q*taper,b+p*taper,wood);
+                Triangle(a,a+q,a+p,end); Triangle(b,b+p*taper,b+q*taper,end);
+            }
+        }
+
+        // Plane the corners off heavy uprights. Keep the same section at
+        // the joints so existing braces, straps and sill plates still fit.
+        void Post(float x,float y,float z,float w,float h,float d,Color tint)
+        {
+            if(installation!=null)
+            {
+                Block(x,y,z,w,h,d,tint);
+                return;
+            }
+            float a=w*.5f,b=d*.5f,cut=Min(w,d)*.17f;
+            Vector3 foot=new(x,y-h*.5f,z),top=foot+Vector3.up*h;
+            Vector3 Corner(int i) => (i%8) switch
+            {
+                0=>new(-a+cut,0,-b), 1=>new(-a,0,-b+cut),
+                2=>new(-a,0,b-cut), 3=>new(-a+cut,0,b),
+                4=>new(a-cut,0,b), 5=>new(a,0,b-cut),
+                6=>new(a,0,-b+cut), _=>new(a-cut,0,-b)
+            };
+            for(int i=0;i<8;i++)
+            {
+                var u=Corner(i); var v=Corner(i+1);
+                int n=vertices.Count;
+                vertices.Add(foot+u); vertices.Add(foot+v);
+                vertices.Add(top+v); vertices.Add(top+u);
+                colours.Add(tint*.76f); colours.Add(tint*.76f);
+                colours.Add(tint); colours.Add(tint);
+                triangles.Add(n); triangles.Add(n+1); triangles.Add(n+2);
+                triangles.Add(n); triangles.Add(n+2); triangles.Add(n+3);
+            }
+            for(int end=0;end<2;end++)
+            {
+                int n=vertices.Count;
+                for(int i=0;i<8;i++)
+                {
+                    vertices.Add((end==0 ? foot : top)+Corner(end==0 ? 7-i : i));
+                    colours.Add(tint);
+                    if(i>=2) { triangles.Add(n); triangles.Add(n+i-1); triangles.Add(n+i); }
+                }
+            }
+        }
+
+        // A stepped throat and four separate coping stones leave an open
+        // flue at the smoke anchor. The cap stays within the former footprint.
+        void ChimneyCap(Vector3 top,float width,float depth,Color stone)
+        {
+            float x=top.x,y=top.y,z=top.z;
+            Block(x,y-.103f,z,width*.93f,.054f,depth*.93f,stone*.72f);
+            Block(x,y-.068f,z,width,.045f,depth,stone);
+            Block(x,y-.044f,z,width*.83f,.012f,depth*.83f,Dye(0x211c1a));
+            for(int side=-1;side<=1;side+=2)
+            {
+                Block(x+side*width*.38f,y-.022f,z,width*.215f,.052f,depth*.96f,stone*1.12f);
+                Block(x,y-.022f,z+side*depth*.38f,width*.52f,.052f,depth*.215f,stone*.88f);
             }
         }
 
@@ -74,7 +130,7 @@ namespace Hills
                 for(int end=-1;end<=1;end+=2)
                 {
                     float z=Centre+d*end;
-                    Block(x,(eave+.21f)/2,z,.113f,eave-.21f,.113f,wood);
+                    Post(x,(eave+.21f)/2,z,.113f,eave-.21f,.113f,wood);
                     Beam(new Vector3(x,eave-.38f,z),new Vector3(x-side*.34f,eave,z),.07f,wood);
                     Beam(new Vector3(x,eave-.38f,z),new Vector3(x,eave,z-end*.35f),.065f,wood);
                 }
@@ -94,6 +150,9 @@ namespace Hills
                 var r=Quaternion.Euler(0,0,-side*Atan2(rise,w)*Rad2Deg);
                 void Tile(float t,float lift,float z,float width,float height,float depth,Color c) =>
                     Board(new Vector3(0,eave+rise,z)+r*new Vector3(t*side,lift,0),new Vector3(width,height,depth),c,r);
+                // Pitch each shake off the backing so the lower edge laps
+                // the next course. Reuse the six faces of the original tile.
+                var pitch=r*Quaternion.Euler(0,0,side*8);
                 Tile(length/2,.034f,Centre,length,.066f,2*d+.27f,Tar);
                 for(int row=0;row<rows;row++)
                 {
@@ -110,7 +169,9 @@ namespace Hills
                             Tile((row+.5f)*step,lift,z+span*.5f,step-.006f,.056f,span-.009f,Weather(c));
                             Tile((row+.91f)*step,lift+.028f,z+span*.5f,.011f,.008f,span-.015f,c*1.14f);
                         }
-                        else Tile((row+.5f)*step,lift,z+span*.5f,step+.004f,.056f,span-.006f,Weather(c));
+                        else Board(new Vector3(0,eave+rise,z+span*.5f)+
+                            r*new Vector3((row+.5f)*step*side,lift,0),
+                            new Vector3(step+.012f,.056f,Max(.004f,span-.006f)),Weather(c),pitch);
                         z+=span;
                     }
                 }
@@ -122,6 +183,13 @@ namespace Hills
                         Tile((i+.5f)*length/7,.024f,Centre+end*(d+.193f),.025f,.025f,.016f,Iron);
                 }
                 Tile(length-.02f,-.008f,Centre,.086f,.11f,2*d+.34f,Weather(Bark));
+                Tile(length+.019f,.029f,Centre,.025f,.045f,2*d+.32f,edging);
+            }
+            // Forged ridge straps at the two barge boards.
+            for(int end=-1;end<=1;end+=2)
+            {
+                float z=Centre+end*(d+.135f);
+                Log(new Vector3(0,eave+rise+.092f,z-.033f),new Vector3(0,eave+rise+.092f,z+.033f),.078f,Iron,Iron);
             }
             Log(new Vector3(0,eave+rise+.092f,Centre-d-.2f),new Vector3(0,eave+rise+.092f,Centre+d+.2f),.063f,Bark,Heart);
         }

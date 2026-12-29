@@ -19,7 +19,7 @@ static class InvitationChecks
         }
         for(int facing=0;facing<4;facing++)
         {
-            var t=Town.NewJourney(9);
+            var t=Town.RiverMeadow(9,Difficulty.Normal,false);
             Check(!t.OrderVillage(t.RiverX(0),0,0) && !t.OrderVillage(0,0,4) &&
                 !t.HasStop && !t.InvitationSent,"Invalid ground or rotation");
             bool delegatePlanning=facing%2==1;
@@ -31,7 +31,7 @@ static class InvitationChecks
             t.Tick(2);
             Check(t.UnloadingCart && t.CampGrain==3,"Unload before crediting supplies");
             t.Tick(1);
-            Check(t.FoundedVillage && t.Workers.Count==3 && t.Available(Good.Grain)==5 &&
+            Check(t.Hillside && t.Rise(-9,-14)>=11 && t.FoundedVillage && t.Workers.Count==3 && t.Available(Good.Grain)==5 &&
                 t.GuidingHero && t.Steward==-1 && t.Sites[0].Facing==facing &&
                 !t.OrderVillage(-5,0,0),"Automatic handoff");
             if(delegatePlanning) Check(t.Appoint(0) && t.GuidingHero,"Appoint after arrival");

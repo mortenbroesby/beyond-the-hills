@@ -152,7 +152,6 @@ namespace Hills
                 Trial.Guest=>"Try a guest",
                 Trial.Space=>"Try expansion",
                 Trial.River=>"Try river",
-                Trial.Coast=>"Try coast",
                 Trial.Joinery=>"Try joinery",
                 Trial.BreadA=>"Try bakery A",
                 Trial.BreadB=>"Try bakery B",

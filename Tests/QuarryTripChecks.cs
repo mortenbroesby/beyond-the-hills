@@ -40,22 +40,12 @@ static class QuarryTripChecks
     public static void Run()
     {
         // A single cutter in a cleared valley. Fixed legal plots keep the comparison reproducible.
-        foreach(var (map,x,z,facing) in new[]{
-            (Valley.Meadow,13,1,1),(Valley.Pine,-20,2,2),(Valley.Crown,13,1,1),(Valley.Inlet,11,1,1)})
-        {
-            int fresh=Trial(map,"far",x,z,facing);
-            int spent=Trial(map,"spent",x,z,facing,true);
-            if(fresh!=2*spent) throw new Exception("Fresh seam should double each early delivery");
-            if(map!=Valley.Crown) Trial(map,"inland",3,1,1);
-        }
+        int fresh=Trial(Valley.Meadow,"far",13,1,1);
+        int spent=Trial(Valley.Meadow,"spent",13,1,1,true);
+        if(fresh!=2*spent) throw new Exception("Fresh seam should double each early delivery");
+        Trial(Valley.Meadow,"inland",3,1,1);
         Trial(Valley.Meadow,"river",4,3,1);
-        Trial(Valley.Pine,"river",-5,1,3);
-        Trial(Valley.Inlet,"river",4,1,1);
-        Trial(Valley.Inlet,"coast",1,-21,0);
         Trial(Valley.Meadow,"high",-10,-27,0);
-        Trial(Valley.Crown,"high",0,-3,0);
-        if(Trial(Valley.Pine,"high",0,7,2)<=Trial(Valley.Pine,"inland",3,1,1))
-            throw new Exception("Pine highland should repay the longer walk while fresh");
         var t=Start(Valley.Meadow);
         if(t.QuarryWalk(3,1,1)>=t.QuarryWalk(3,1,3)) throw new Exception("Rotate away from hall");
         Console.WriteLine("Passed matched quarry deliveries and planned walk estimates.");

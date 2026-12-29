@@ -32,7 +32,7 @@ namespace Hills
                 var t=save?.Town;
                 if(save==null || save.Sequence<=0 || save.Sequence==long.MaxValue ||
                     save.Build!=CurrentBuild || t==null || t.StressTest!=StressSlot) return null;
-                if((t.District || t.Hillside) && !temporary) return null;
+                if(t.District && !temporary) return null;
                 if(save.ChoosingMayor && (t.SoloJourney || t.Steward>=0 || t.Cave.Active || t.Depth>0)) return null;
                 return SettlementCheckpoint.Accepts(t,save.Overview) ? save : null;
             }

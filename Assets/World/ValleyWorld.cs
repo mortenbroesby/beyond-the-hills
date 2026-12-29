@@ -189,7 +189,7 @@ namespace Hills
             ShowBread();
             ShowSecrets();
             RunMills(reduced ? 0 : delta);
-            RunQuarries(reduced);
+            RunQuarries(delta,reduced);
             RunMachines(reduced ? 0 : delta);
             BeginResidentSample();
             Animate(delta,reduced);

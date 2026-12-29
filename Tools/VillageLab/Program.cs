@@ -27,8 +27,7 @@ static class Program
             throw new ArgumentException($"Unknown difficulty {input.Difficulty}");
         var t=input.Opening switch
         {
-            "village" => Town.InhabitedVillage(input.Seed,mode),
-            "runa" => Town.NewJourney(input.Seed,mode),
+            "village" or "runa" => Town.RiverMeadow(input.Seed,mode,input.Opening=="village"),
             "fixtureVillage" or "fixtureRuna" => Town.NewValley(input.Seed,map,mode),
             _ => throw new ArgumentException("Unknown opening")
         };

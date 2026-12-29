@@ -63,7 +63,9 @@ namespace Hills
                 foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-7),(Kind.Warehouse,-5,0),
                     (Kind.Longhouse,-5,-5),(Kind.LoftHouse,0,-5),(Kind.FamilyCottage,-5,5),(Kind.Cottage,-2,5)})
                     if(!town.Place(kind,x,z)) throw new Exception("Place "+kind);
-                Advance(145);
+                // Wait for actual deliveries, with a four-minute limit on the six builds.
+                for(int seconds=0;seconds<240 && !town.Sites.TrueForAll(s=>s.Complete);seconds+=5)
+                    Advance(5);
                 if(town.Beds!=18 || !town.Sites.TrueForAll(s=>s.Complete) || !Save())
                     throw new Exception("Complete the six projects and save");
                 StartValley(saved);
@@ -94,8 +96,11 @@ namespace Hills
                 zoom=world.Size=group==0 ? Mathf.Max(11,10/Aspect) :
                     group==1 ? Mathf.Max(3.75f,3.55f/Aspect) : Mathf.Max(4.1f,3.1f/Aspect);
                 if(group==0) world.Focus(-1,0);
-                else if(group==1) world.Focus(4.5f,3.5f);
-                else world.Focus(-5.5f,-1);
+                else
+                {
+                    var subject=town.Sites[group];
+                    world.Focus(subject.X,subject.Z-.5f);
+                }
                 world.View.transform.position+=Vector3.up*(group==2 ? 1.53f : 1);
                 world.Refresh(0,true);
                 Shot((group==0 ? "Village" : group==1 ? "Mill" : "Store")+shot%4);
@@ -106,7 +111,7 @@ namespace Hills
                 for(int n=0;n<300 && saw.ReadyCount==0;n++) Advance(.05f);
                 if(saw.ReadyCount==0 || saw.Ready!=Good.Plank) throw new Exception("Receive sawn boards");
                 world.VerifyTrades();
-                FrameWorkshop(4,4,Mathf.Max(4.1f,3.55f/Aspect));
+                FrameWorkshop(saw.X,saw.Z,Mathf.Max(4.1f,3.55f/Aspect));
                 Shot("Planks");
             }
             if(step==16 || step==19)
@@ -270,6 +275,14 @@ namespace Hills
                     for(int tick=0;tick<600 && town.Sites[1].Stage<stage;tick++) Advance(.05f);
                     if(town.Sites[1].Stage!=stage) throw new Exception("Missing "+kind+" stage "+stage);
                     world.VerifyStage(1);
+                    if(stage==2)
+                    {
+                        var home=town.Sites[1];
+                        world.VerifyBoardStack(1,home.Planks);
+                        for(int tick=0;tick<600 && home.Progress<.60f;tick++) Advance(.05f);
+                        if(home.Stage!=2) throw new Exception("Missed frame work");
+                        world.VerifyBoardStack(1,1);
+                    }
                 }
             }
             return ProofAction.Hold;

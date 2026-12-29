@@ -93,6 +93,9 @@ namespace Hills
         internal Mesh MillMotor()
         {
             var motor=SawDrive+Vector3.right*BeltLength;
+            // Cantilever the motor plate from the saw frame, behind the drive belt.
+            Block(BeltLength*.5f,1.528f,-.245f,BeltLength,.082f,.09f,Bark);
+            Beam(new Vector3(0,1.44f,-.245f),new Vector3(.56f,1.527f,-.245f),.055f,Iron);
             Block(motor.x,1.49f,-.26f,.39f,.08f,.38f,Tar);
             Block(motor.x,1.4f,-.21f,.18f,.18f,.19f,Verdigris);
             Dynamo(motor+Vector3.forward*.234f,.162f);

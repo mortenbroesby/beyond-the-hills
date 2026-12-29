@@ -1,116 +1,73 @@
 using UnityEngine;
-using static UnityEngine.Mathf;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        Texture2D meadowView,highlandsView;
         Valley chosenValley;
-        const int MapsPerPage=3;
-        int mapPage;
-        readonly Texture2D[] surveys=new Texture2D[ValleyDefinition.Count];
-
+        const string HighlandsName="Grassy Highlands";
+        string LandscapeName => town.Hillside ? HighlandsName : ValleyName(town.Map);
         static string ValleyName(Valley map) => ValleyDefinition.For(map).Name;
 
-        // Rasterise the camera's X+Z / X-Z bearings from back to front.
-        static Texture2D Survey(Valley map)
+        sealed class LandscapeArt : VisualElement
         {
-            const int w=512,h=336;
-            var t=new Town {Map=map};
-            bool wooded=t.Definition.Shape==Relief.Terraces;
-            var image=new Texture2D(w,h,TextureFormat.RGBA32,true);
-            var pixels=new Color32[w*h];
-            var random=new System.Random(701+(int)map);
-            void Dot(int x,int y,Color colour)
+            public readonly Image View=new Image { scaleMode=ScaleMode.ScaleAndCrop, pickingMode=PickingMode.Ignore };
+
+            public LandscapeArt()
             {
-                if(x<0 || y<0 || x>=w || y>=h) return;
-                colour.a=1;
-                pixels[y*w+x]=colour;
+                style.borderTopLeftRadius=style.borderTopRightRadius=10;
+                style.overflow=Overflow.Hidden;
+                View.style.flexGrow=1;
+                Add(View);
             }
-            for(int d=248;d>=-248;d--)
-            {
-                int span=248-Abs(d);
-                for(int u=-span;u<=span;u++)
-                {
-                    float x=(u+d)/6f,z=(u-d)/6f;
-                    int a=RoundToInt(x),b=RoundToInt(z);
-                    int level=t.Rise(a,b);
-                    int i=256+u, y=RoundToInt(167+d*.55f+level*2.35f);
-                    float grit=(float)random.NextDouble();
-                    float noise=PerlinNoise(31+x*.15f,42+z*.15f);
-                    float slope=t.Rise(a-1,b)-t.Rise(a+1,b);
-                    int water=Min(t.SeaDistance(a,b),t.RiverDistance(a,b));
-                    float forest=PerlinNoise(19+x*.08f,8+z*.08f);
-                    Color grass=Color.Lerp(new Color32(93,138,63,255),new Color32(234,197,99,255),noise);
-                    Color pine=Color.Lerp(new Color32(22,72,65,255),new Color32(87,138,75,255),noise);
-                    Color ground=Color.Lerp(grass,pine,SmoothStep(0,1,InverseLerp(.36f,.68f,forest+(wooded ? .17f : 0))));
-                    ground=Color.Lerp(ground,new Color32(126,127,122,255),Clamp01((level-6)*.083f));
-                    ground=Color.Lerp(ground,new Color32(224,238,238,255),Clamp01((level+noise*5-22)*.18f));
-                    ground*=.95f+.14f*grit+.18f*slope;
-                    if(water==1) ground=new Color32(207,187,124,255);
-                    if(water<=0) ground=Color.Lerp(new Color32(23,105,143,255),new Color32(107,213,218,255),grit*.65f);
-                    if(t.SeaDistance(a,b)<0) ground=Color.Lerp(ground,new Color32(17,58,98,255),Clamp01(-water*.14f));
-                    if(d<=0 && Abs(u)==span)
-                        for(int k=1;k<=level*2.35f+17;k++)
-                            Dot(i,y-k,new Color(.42f,.29f,.19f)*(u<0 ? .8f : 1.24f)*(.72f+.24f*grit+.18f*Cos(k*.7f)));
-                    for(int k=3;k>=0;k--) Dot(i,y-k,ground*(k>1 ? .66f : 1));
-                    if(water>1 && level<22 && grit<.018f && forest>(wooded ? .35f : .53f))
-                    {
-                        int size=random.Next(5,14);
-                        for(int k=0;k<size;k++)
-                            for(int m=-(size-k)/4;m<=(size-k)/4;m++)
-                                Dot(i+m,y+k,pine*(m<0 ? 1.35f : .52f));
-                    }
-                }
-            }
-            image.SetPixels32(pixels);
-            image.Apply(true,true);
-            return image;
         }
 
-        void ChooseValley()
+        void ChooseLandscape()
         {
-            float width=narrow ? 328 : Min(846,W-68);
-            float height=narrow ? Min(586,H-76) : 426;
-            float x=(W-width)/2,y=(H-height)/2;
-            PanelSurface(new Rect(x,y,width,height));
-            Label(x,y,width,40,"Choose a valley",26,true,Gold);
-            Label(x,y+39,width,25,"Choose a map, then the difficulty",16);
-            int first=mapPage*MapsPerPage;
-            int count=Min(MapsPerPage,surveys.Length-first);
-            float column=width/MapsPerPage;
-            float row=(height-125)/MapsPerPage;
-            for(int slot=0;slot<count;slot++)
+            meadowView??=Resources.Load<Texture2D>("MeadowView");
+            highlandsView??=Resources.Load<Texture2D>("HighlandsView");
+            bool stack=W<700;
+            float width=stack ? 358 : 668;
+            float height=stack ? Mathf.Min(H-28,598) : 392;
+            float x=(W-width)/2, y=(H-height)/2;
+            float cardWidth=stack ? width-32 : (width-46)/2;
+            float cardHeight=stack ? (height-148)/2 : height-136;
+            Box(new Rect(x,y+4,width,height),Ink,19);
+            Outline(new Rect(x,y,width,height),new Color32(22,42,60,243),Brass,19);
+            Rule(x+18,y+34,(width-262)/2);
+            Rule(x+width/2+113,y+34,(width-262)/2);
+            Label(x,y+10,width,46,"Choose a map",29,true,Cream);
+
+            bool Card(float left,float top,bool hills)
             {
-                int i=first+slot;
-                float position=slot+(MapsPerPage-count)*.5f;
-                var map=(Valley)i;
-                var definition=ValleyDefinition.For(map);
-                float w=narrow ? width-8 : column-8, h=narrow ? row-5 : 295;
-                var r=new Rect(x+4+(narrow ? 0 : position*column),y+69+(narrow ? position*row : 0),w,h);
-                bool hot=!Input.touchSupported && r.Contains(pointer);
-                Inset(r,hot ? Moss : Pine);
-                if(!surveys[i]) surveys[i]=Survey(map);
-                float span=narrow ? Min(134,h-10) : w-18;
-                var area=new Rect(r.x+9,narrow ? r.center.y-span*.33f : r.y+10,span,span*.66f);
-                Picture(area,surveys[i]);
-                Emblem(area.center.x-12,area.center.y-17,24,7);
-                float left=narrow ? area.xMax+6 : r.x, top=narrow ? r.center.y-48 : r.y+182;
-                float textWidth=narrow ? r.xMax-left-6 : w;
-                Label(left,top,textWidth,30,ValleyName(map),21,true,Gold);
-                Label(left,top+34,textWidth,26,definition.Benefit,17,true);
-                Label(left,top+61,textWidth,29,definition.Cost,16);
-                if(ActionAt(r,ValleyName(map)))
-                {
-                    chosenValley=map;
-                    Open(Panel.Setup);
-                    return;
-                }
+                var hit=new Rect(left,top,cardWidth,cardHeight);
+                bool hot=hit.Contains(pointer);
+                string name=hills ? HighlandsName : ValleyName(Valley.Meadow);
+                if(hot && Input.GetMouseButton(0) && !reduced) top+=2;
+                Outline(new Rect(left,top,cardWidth,cardHeight),hot ? Moss : Pine,hot ? Gold : Brass,12);
+                var art=Visual<LandscapeArt>(new Rect(left+2,top+2,cardWidth-4,cardHeight-72));
+                art.View.image=hills ? highlandsView : meadowView;
+                float bottom=top+cardHeight;
+                var prior=alignment;
+                alignment=TextAnchor.MiddleLeft;
+                Label(left+14,bottom-66,cardWidth-52,30,name,22,true,Cream);
+                Label(left+14,bottom-37,cardWidth-40,29,hills ? "Shape slopes and build into hills." :
+                    "Open fields beside a winding river.",15,false,new Color32(219,230,235,255));
+                alignment=prior;
+                Label(left+cardWidth-37,bottom-60,28,44,"›",32,true,Gold);
+                return ActionAt(hit,name);
             }
-            float bottom=y+height-49;
-            if(first>0 && Button(W/2-157,bottom,104,"Previous",size:16)) mapPage--;
-            if(Button(W/2-48,bottom,96,"Back",size:16)) Back();
-            if(first+count<surveys.Length && Button(W/2+53,bottom,104,"Next",size:16)) mapPage++;
+
+            bool flat=Card(x+16,y+60,false);
+            if(flat || Card(stack ? x+16 : x+30+cardWidth,stack ? y+72+cardHeight : y+60,true))
+            {
+                highlands=!flat;
+                Open(Panel.Journey);
+                return;
+            }
+            if(LandingButton(new Rect(x+width/2-108,y+height-62,216,48),"Back",false)) Back();
         }
     }
 }

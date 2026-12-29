@@ -151,15 +151,10 @@ static class FishingBankChecks
         ReelChecks();
         AutomaticCasts();
         Survey(Valley.Meadow,3,0,false);
-        Survey(Valley.Pine,-3,-1,false);
-        int crown=Survey(Valley.Crown,1,-3,false);
-        int coast=Survey(Valley.Crown,12,-13,true);
-        int inlet=Survey(Valley.Inlet,3,0,false);
-        int beach=Survey(Valley.Inlet,0,-18,true);
-        Check(crown>=2 && coast==1 && inlet>beach && beach>=2,"Matched supper outcomes");
+        Survey(Valley.Meadow,3,-5,false);
         var hidden=Town.FishingValley();
         Array.Clear(hidden.Discovered);
-        Check(hidden.FishingTrip(12,-13,0).WalkTicks<0 && !hidden.CanPlace(Kind.Fishery,12,-13),
+        Check(hidden.FishingTrip(3,-5,0).WalkTicks<0 && !hidden.CanPlace(Kind.Fishery,3,-5),
             "No route through unknown banks");
         Console.WriteLine("Passed bank selection, paired trips, delivery and supper.");
     }

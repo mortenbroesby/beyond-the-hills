@@ -27,8 +27,6 @@ if(args.Contains("--site-work"))
     return;
 }
 if(args.Contains("--space-trial")) { WinterChecks.SpaceTrial(); return; }
-if(args.Contains("--crown-welcome")) { WinterChecks.CottageSpace(true); return; }
-if(args.Contains("--cottage-space")) { WinterChecks.CottageSpace(); return; }
 if(args.Contains("--shelter-growth")) { WinterChecks.ShelterGrowth(); return; }
 if(args.Contains("--full-winter")) { WinterChecks.FullVillage(); return; }
 if(args.Contains("--angling")) { JourneyChecks.Angling(); FishingBankChecks.Run(); return; }
@@ -149,8 +147,6 @@ BridgeWalkChecks.Run();
 if(args.Contains("--bridge-walk")) return;
 QuarryTripChecks.Run();
 if(args.Contains("--quarry-trips")) return;
-CrownAccessChecks.Run();
-if(args.Contains("--gate-access")) return;
 StonePlotChecks.Run();
 if(args.Contains("--stoneplots")) return;
 SoilChecks.Run();
@@ -248,8 +244,15 @@ if(args.Contains("--flows")) return;
     var enRoute=BreadRouteChecks.Copy(t);
     Check(enRoute.ValidSquare() && enRoute.Workers.Count(w=>w.Task==Work.Square && w.Steps>0)==2,
         "Resume both walks to the square");
+    var visitorA=enRoute.Workers.First(w=>w.Task==Work.Square);
+    Check(enRoute.GreetingPartner(visitorA)==null,"No greeting on the walk");
     enRoute.Tick(2.5f);
     Check(enRoute.Workers.Count(w=>w.Task==Work.Square && w.X==0 && w.Z==3)==2,"Restored visitors arrive");
+    var companion=enRoute.GreetingPartner(visitorA);
+    Check(companion!=null && enRoute.GreetingPartner(companion)==visitorA,"Meet in the square");
+    enRoute.GatheringDay=enRoute.Day;
+    Check(enRoute.Dances(visitorA) && enRoute.GreetingPartner(visitorA)==null,"Keep the gathering dance");
+    enRoute.GatheringDay=0;
     t.Tick(2.5f);
     Check(t.Workers.Count(w=>w.Task==Work.Square && w.X==0 && w.Z==3)==2,"Walk to the selected square");
     t.Tick(9);
@@ -1510,7 +1513,8 @@ Console.WriteLine("Passed three seeded discoveries, choices, pack capacity and r
     {
         Explore(run,dest,cabin.Z+1);
         Check(run.Known(dest+dir*10,cabin.Z+1)==(run==lit),"Route sight follows equipment");
-        for(int tick=0;tick<18;tick++) run.Tick(.05f,dir,0);
+        // Two tiles at the guided running pace. Keep the sample beyond unlit sight.
+        for(int tick=0;tick<9;tick++) run.Tick(.05f,dir,0);
         Check(run.Known(dest+dir*11,cabin.Z+1)==(run==lit),"Stick sight follows equipment");
     }
     var hall=Town.NewValley();
@@ -1837,12 +1841,7 @@ foreach(var land in Enum.GetValues<Valley>())
     hardVillage.TakeCharge(true);
     Check(hardVillage.FoundHall() && hardVillage.SetCrew(0,3),"Begin Hard settlement");
     Until(hardVillage,()=>hardVillage.HallReady);
-    var supperYards=easy.Definition.Shape switch
-    {
-        Relief.Plain => new[]{(0,-3),(4,-6),(-3,0),(3,-3),(3,3)},
-        Relief.Terraces => new[]{(3,0),(-2,-7),(0,7),(-5,2),(-3,7)},
-        _ => new[]{(-3,0),(1,7),(-6,0),(1,-3),(-1,-6)}
-    };
+    var supperYards=new[]{(0,-3),(4,-6),(-3,0),(3,-3),(3,3)};
     int supperSite=0;
     foreach(var kind in new[]{Kind.Woodcutter,Kind.Sawmill,Kind.School,Kind.Fishery,Kind.Fishery})
     {
@@ -1853,9 +1852,7 @@ foreach(var land in Enum.GetValues<Valley>())
             hardVillage.PauseStudy();
         }
         var (x,z)=supperYards[supperSite++];
-        int facing=kind==Kind.Sawmill && easy.Definition.Shape==Relief.Highland ? 1 : 0;
-        // Face the school and first fisher hut back along the terrace.
-        if(land==Valley.Pine && (supperSite==3 || supperSite==4)) facing=2;
+        const int facing=0;
         // A passing villager can briefly occupy the next yard. Wait for clear
         // ground, still requiring all eight meals by the original deadline.
         Until(hardVillage,()=>hardVillage.CanPlace(kind,x,z,facing));
@@ -1948,13 +1945,7 @@ Console.WriteLine("Passed all difficulty starts, founding, interruption and firs
     Until(t,()=>t.Workers[t.Controlled].Task==Work.Manual);
     Check(t.Bridges.Count==0 && t.Available(Good.Plank)+t.Sites[1].Planks+t.Carried(Good.Plank)==5,
         "Interrupted bridge worker returns the plank while the mill takes deliveries");
-    var coast=EasyStart(3,Valley.Crown);
-    Check(!coast.Inside(-12,-29) && !coast.CanPlace(Kind.Farm,-12,-30) && coast.Inside(-12,-28),"Dry beach above sea");
-    Explore(coast,-12,-28);
-    Check(coast.FishFromShore() && coast.Workers[coast.Controlled].PickupZ==-28,"Cast into sea");
-    Until(coast,()=>coast.Fish==1);
-    Check(coast.MoveTo(-12,-29)!="" && !coast.BuildRoad(-12,-28,-12,-30),"No sea path");
-    Console.WriteLine("Passed working mill clearance, builder interruption and sea fishing.");
+    Console.WriteLine("Passed working mill clearance and builder interruption.");
 }
 foreach(var land in Enum.GetValues<Valley>())
 {
@@ -1996,25 +1987,7 @@ foreach(var land in Enum.GetValues<Valley>())
     foreach(var p in Town.Places) Check(t.TravelTime(0,1,p.X,p.Z)>0,"Reach every landmark");
     var resumedMap=JsonSerializer.Deserialize<Town>(Save(t),options);
     Check(resumedMap.Map==land && Snapshot(resumedMap).SequenceEqual(Snapshot(t)),"Resume chosen map");
-    if(t.Definition.Shape==Relief.Plain)
-        Check(t.CanPlace(Kind.Farm,3,0) && t.CanPlace(Kind.Farm,0,-5),"Open meadow floor");
-    else
-    {
-        bool pine=t.Definition.Shape==Relief.Terraces;
-        int x=pine ? 0 : 5, z=pine ? -5 : 0;
-        Check(!t.LevelYard(x,z) && !t.Place(Kind.Woodcutter,x,z) && t.Available(Good.Plank)==4,"Reject unlevel yard before spending");
-        int a=pine ? -4 : 6, b=pine ? 2 : 1, c=pine ? -4 : 1, d=pine ? 7 : 1;
-        var roadPlan=t.PlanRoad(a,b,c,d);
-        Check(roadPlan.Issue==null && roadPlan.TripSeconds>5*.45f &&
-            t.BuildRoad(a,b,c,d) && t.TravelTime(a,b,c,d)==roadPlan.TripSeconds &&
-            t.TravelTime(c,d,a,b)<roadPlan.TripSeconds,"Uphill forecast and return");
-        var hillWalker=t.Workers[0];
-        hillWalker.X=a; hillWalker.Z=b; hillWalker.Task=Work.Idle;
-        Check(t.TakeControl(0) && t.MoveTo(c,d)=="","Cross a ramp");
-        int ticks=0;
-        while(t.HasTarget && ticks<200) { t.Tick(.05f); ticks++; }
-        Check(hillWalker.X==c && hillWalker.Z==d && ticks==Math.Round(roadPlan.TripSeconds*20),"Forecast matches real steps");
-    }
+    Check(t.CanPlace(Kind.Farm,3,0) && t.CanPlace(Kind.Farm,0,-5),"Open meadow floor");
     foreach(int seed in new[]{0,3,7})
     {
         var governed=Town.NewValley(seed,land);

@@ -275,7 +275,7 @@ namespace Hills
                     temporary=true;
                     saved=null;
                     StartValley(null,settlement);
-                    world.Focus(settlement.Hillside ? settlement.HighlandX : x,settlement.Hillside ? settlement.HighlandZ : z);
+                    world.Focus(x,z);
                     world.Size=zoom=Mathf.Max(size,size*.66f/Aspect);
                     if(chooseMayor) Open(Panel.Planner);
                     if(!Save()) Notice("Could not create trial checkpoint");
@@ -287,7 +287,6 @@ namespace Hills
             Choice("Established village","4 residents · Grain and berries",Town.EstablishedVillage,1,7,6,chooseMayor:true);
             Choice("Electric city","Power grid · District trials",Town.ElectricVillage,-10,-6,16);
             Choice("Building rush","32 residents · 12 projects",Town.BuildingRush,-4,-5,12);
-            Choice("Hillside village","Highlands · Shape the land",Town.HillsideVillage,0,0,9);
             ReturnAction(Part(body,"footer"),"Back to settings");
         }
 
@@ -423,7 +422,7 @@ namespace Hills
             {
                 if(panel==Panel.Quit) Application.Quit();
                 else if(panel==Panel.StartOver && town?.StressTest==true) LoadCrowd(true);
-                else if(panel==Panel.StartOver) Open(Panel.Journey);
+                else if(panel==Panel.StartOver) Open(Panel.Landscapes);
                 else if(site>=0 && site<town.Sites.Count && town.Sites[site]==building && !building.Motor && !building.HasBelongings)
                 {
                     if(!building.Complete) town.Cancel(site);

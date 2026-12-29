@@ -502,7 +502,7 @@ namespace Hills
             {
                 case 1:
                     difficulty=Difficulty.Hard;
-                    chosenValley=Valley.Crown;
+                    chosenValley=Valley.Meadow;
                     BeginVillageProof();
                     OpenFoodReport();
                     if(town.Tutorial!=Lesson.Off || town.CoveredAtNextSupper()!=0) throw new Exception("Hard start");
@@ -1987,7 +1987,7 @@ namespace Hills
             if(step==1)
             {
                 difficulty=Difficulty.Easy;
-                chosenValley=Valley.Crown;
+                chosenValley=Valley.Meadow;
                 BeginVillageProof();
                 town.Trees.Clear();
                 town.SetStock(Good.Plank,8);
@@ -2024,24 +2024,24 @@ namespace Hills
 
         ProofAction CheckBanks(int step)
         {
-            void Start(bool sea)
+            void Start()
             {
-                trial=sea ? Trial.Coast : Trial.River;
-                GuestAction(sea ? "Try coast" : "Try river");
+                trial=Trial.River;
+                GuestAction("Try river");
                 if(!temporary || saved==null || Personal || !target.HasValue || pinnedBank==null ||
-                    town.Sites.Count!=1 || town.Available(Good.Plank)!=3) throw new Exception("Fishing start");
+                    town.Sites.Count!=1 || town.Available(Good.Plank)!=5) throw new Exception("Fishing start");
             }
-            void Build(bool sea)
+            void Build()
             {
                 GuestAction("Build here");
                 if(pinnedBank!=null || town.Sites.Count!=2) throw new Exception("Single fishing order");
                 for(int i=0;i<80 && !town.Workers.Exists(w=>w.Task==Work.Fishing);i++) Advance(1);
                 var w=town.Workers.Find(person=>person.Task==Work.Fishing);
-                if(w==null || (town.SeaDistance(w.PickupX,w.PickupZ)==1)!=sea || !Save())
+                if(w==null || (town.SeaDistance(w.PickupX,w.PickupZ)==1) || !Save())
                     throw new Exception("Check actual bank");
                 StartValley(saved);
                 Advance((Town.SupperTick-town.DayTick)/20f);
-                if(town.LastSupper!=(sea?7:8) || town.Today.Fresh.Made!=(sea?1:5))
+                if(town.LastSupper!=8 || town.Today.Fresh.Made!=7)
                     throw new Exception($"Supper {town.LastSupper} caught {town.Today.Fresh.Made}");
                 Open(Panel.Overview);
             }
@@ -2051,33 +2051,24 @@ namespace Hills
                     BeginVillageProof();
                     ReturnToTitle();
                     regularCheckpoint=JsonUtility.ToJson(saved);
-                    Start(false);
+                    Start();
                     Shot("River");
                     break;
                 case 2:
                     GuestAction("Unpin");
                     RotatePlan();
                     GuestAction("Pin site to compare");
-                    ShowBank(new Vector2Int(12,-13),0);
+                    ShowBank(new Vector2Int(3,-5),0);
                     RefreshScreen();
                     if(otherWalk.Bank!="River") throw new Exception("Pinned river");
                     GuestAction("View river · "+otherWalk.Time+"  ›");
-                    if(planFacing!=1 || target!=new Vector2Int(1,-3)) throw new Exception("Restore pinned plan");
+                    if(planFacing!=1 || target!=new Vector2Int(3,0)) throw new Exception("Restore pinned plan");
                     GuestAction("Cancel");
                     if(pinnedBank!=null || town.Sites.Count!=1) throw new Exception("Clear unused plan");
                     ReturnToTitle();
-                    Start(false);
-                    Build(false);
+                    Start();
+                    Build();
                     Shot("RiverSupper");
-                    break;
-                case 3:
-                    ReturnToTitle();
-                    Start(true);
-                    Shot("Coast");
-                    break;
-                case 4:
-                    Build(true);
-                    Shot("SeaSupper");
                     break;
                 case 5:
                     ReturnToTitle();
@@ -2123,12 +2114,13 @@ namespace Hills
                     break;
                 case 6:
                     Map();
-                    chosenValley=Valley.Crown;
+                    chosenValley=Valley.Meadow;
                     BeginVillageProof();
                     town.Trees.Clear();
                     town.SetStock(Good.Plank,8);
-                    ProofPlot(Kind.Quarry,-5,0);
-                    if(town.SeamAt(-5,0)!=StoneSeam.Highland) throw new Exception("Highland");
+                    Array.Fill(town.Discovered,-1);
+                    ProofPlot(Kind.Quarry,-10,-27);
+                    if(town.SeamAt(-10,-27)!=StoneSeam.Highland) throw new Exception("Highland");
                     Shot("Seam");
                     break;
                 case 7:
@@ -2147,8 +2139,8 @@ namespace Hills
                     StartValley(saved);
                     if(town.HighlandCuts!=left) throw new Exception("Seam changed on restore");
                     bool found=false;
-                    for(int z=-6;z<=6 && !found;z++)
-                        for(int x=-7;x<=7;x++)
+                    for(int z=-33;z<=-21 && !found;z++)
+                        for(int x=-16;x<=-4;x++)
                             if(town.CanPlace(Kind.Quarry,x,z) && town.SeamAt(x,z)==StoneSeam.Highland)
                             {
                                 ProofPlot(Kind.Quarry,x,z);
@@ -2528,6 +2520,7 @@ namespace Hills
                 "families" => (0,12),
                 "childhood" => (0,11),
                 "place-square" => (0,9),
+                "greetings" => (0,15),
                 "square" => (0,13),
                 "population" => (0,22),
                 "work-menu" => (0,8),
@@ -2553,7 +2546,7 @@ namespace Hills
                 "runa-pace" => (0,6),
                 "camp-flames" => (0,51),
                 "runa-stride" => (0,34),
-                "saw-feed" => (0,66),
+                "saw-feed" => (0,72),
                 "trout" => (0,400),
                 "worker-motion" => (0,720),
                 "clear-site" => (0,10),
@@ -2576,7 +2569,7 @@ namespace Hills
                 "bread-staff" => (540,544),
                 "bread-route" => (544,549),
                 "orders" => (1816,1822),
-                "trade-shift" => (1802,1816),
+                "trade-shift" => (1802,1819),
                 "bread-shift" => (800,1802),
                 "roots" => (0,12),
                 "fields" => (549,556),
@@ -2601,7 +2594,12 @@ namespace Hills
                 "crowd" => (0,145),
                 "cast-crowd" => (0,266),
                 "light-cost" => (0,6),
-                "hillside" => (0,35),
+                "lakes" => (0,13),
+                "home-life" => (0,20),
+                "threshold" => (0,9),
+                "landscapes" => (0,5),
+                "hillside" => (0,38),
+                "grove-edge" => (0,178),
                 "nordic" => (0,40),
                 "daylight" => (0,10),
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),
@@ -2701,7 +2699,7 @@ namespace Hills
                     return;
                 }
                 // After the branch capture, try to close the loop via the workshop gate.
-                if(frame==349 && tool==Tool.Inspect)
+                if(scenario==null && frame==349 && tool==Tool.Inspect)
                 {
                     RoadMode();
                     RoadPoint(new Vector2Int(3,3));
@@ -2714,7 +2712,7 @@ namespace Hills
                     Debug.Log("VALLEY second workshop route rejected");
                     return;
                 }
-                if(frame==349) Back();
+                if(scenario==null && frame==349) Back();
                 frame++;
                 var action=scenario switch
                 {
@@ -2731,13 +2729,13 @@ namespace Hills
                     "winter" => CheckWinter(frame),
                     "gueststores" => CheckGuestStores(frame),
                     "space" => CheckSpaceTrial(frame),
-                    "cottages" => CheckWinterHomes(frame,true),
                     "winterhomes" => CheckWinterHomes(frame),
                     "growth" => CheckGrowth(frame),
                     "household" => CheckHousehold(frame),
                     "families" => CheckFamilies(frame),
                     "childhood" => CheckChildhood(frame),
                     "place-square" => CheckSquarePlacement(frame),
+                    "greetings" => CheckGreetings(frame),
                     "square" => CheckSquare(frame),
                     "population" => CheckPopulation(frame),
                     "work-menu" => CheckWorkMenu(frame),
@@ -2850,7 +2848,12 @@ namespace Hills
                     "crowd" => CheckCrowd(frame),
                     "cast-crowd" => CheckCastCrowd(frame),
                     "light-cost" => CheckLightCost(frame),
+                    "lakes" => CheckLakes(frame),
+                    "home-life" => CheckHouseholdWindows(frame),
+                    "threshold" => CheckThreshold(frame),
+                    "landscapes" => CaptureLandscapes(frame),
                     "hillside" => CheckHillside(frame),
+                    "grove-edge" => CheckGroveEdge(frame),
                     "nordic" => CheckNordic(frame),
                     "daylight" => CheckDaylight(frame),
                     "interiors" => CheckInterior(frame),
@@ -2921,6 +2924,26 @@ namespace Hills
                 if(!pixels[i].Equals(new Color32(red,0,0,255)))
                     throw new Exception($"Fog differs at {originX},{originZ} pixel {i}");
             }
+        }
+
+        internal void VerifyLakeBanks() => CheckBanks();
+        internal Mesh CottageDetail(int index)
+        {
+            var house=houses[index];
+            if(town.Sites[index].Furnished)
+            {
+                var set=house.Find("Table and stools");
+                var pad=house.Find("Dining terrace");
+                if(!pad || !set || Mathf.Abs(pad.position.y-set.position.y)>.002f ||
+                    set.localPosition.x>-.9f || set.localPosition.z>-.55f)
+                    throw new Exception("Unsupported dining set");
+                foreach(var corner in new[]{new Vector3(-.5f,-1,-.5f),new Vector3(.5f,-1,.5f)})
+                {
+                    var p=pad.TransformPoint(corner);
+                    if(p.y>Height(p.x,-p.z)) throw new Exception("Floating terrace");
+                }
+            }
+            return house.Find("Structure/Household")?.GetComponent<MeshFilter>().sharedMesh;
         }
 
         internal void VerifyTerrainWindow()

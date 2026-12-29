@@ -707,11 +707,11 @@ namespace Hills
             return ProofAction.Hold;
         }
 
-        ProofAction CheckWinterHomes(int step,bool crown=false)
+        ProofAction CheckWinterHomes(int step)
         {
             if(step==1)
             {
-                var valley=Town.NewValley(17,crown ? Valley.Crown : Valley.Meadow,Difficulty.Normal);
+                var valley=Town.NewValley(17,Valley.Meadow,Difficulty.Normal);
                 valley.DayTick=Town.DaySeconds*20/4;
                 valley.SetPlanning(true);
                 valley.ReleaseControl();
@@ -735,7 +735,6 @@ namespace Hills
                     town.Tick(10);
                 }
             }
-            if(crown && step>=42) return CheckCottageSpace(step);
             if(step==42)
             {
                 if(town.Day!=42 || town.Villagers!=32 || town.HeatDemand!=4 || town.FurnishedHomes!=0)
@@ -894,52 +893,6 @@ namespace Hills
                 case 4:
                     ReturnToTitle();
                     if(temporary || JsonUtility.ToJson(saved)!=regularCheckpoint) throw new Exception("Trial isolation");
-                    break;
-            }
-            return ProofAction.Hold;
-        }
-
-        ProofAction CheckCottageSpace(int step)
-        {
-            const string preview="Preview bridge · 1 plank";
-            switch(step)
-            {
-                case 42:
-                    Open(Panel.Daily);
-                    GuestAction("Families");
-                    GuestAction("Growth");
-                    if(growthSpace!=HousingSpace.Bridge || town.Beds!=20) throw new Exception("Stalled expansion");
-                    Shot("NoYard");
-                    break;
-                case 43:
-                    GuestAction(preview);
-                    if(tool!=Tool.Bridge || town.BridgeBuilder!=null) throw new Exception("Preview only");
-                    Shot("Preview");
-                    break;
-                case 44:
-                    GuestAction("Cancel");
-                    if(panel!=Panel.Growth) throw new Exception("Return from bridge preview");
-                    GuestAction("Clear goal");
-                    if(town.BedGoal!=0 || growthSpace!=HousingSpace.None || hitLayer.Q<ScreenAction>(preview)!=null) throw new Exception("Clear site advice");
-                    GuestAction("32");
-                    int planks=town.Available(Good.Plank);
-                    GuestAction(preview);
-                    GuestAction("Build bridge");
-                    if(town.Available(Good.Plank)!=planks-1 || town.BridgeBuilder==null) throw new Exception("Bridge cost");
-                    Open(Panel.Growth);
-                    if(growthSpace==HousingSpace.Bridge) throw new Exception("Duplicate crossing");
-                    Shot("BuildingBridge");
-                    break;
-                case 45:
-                    Map();
-                    for(int i=0;i<480 && town.Beds==20;i++) town.Tick(1);
-                    if(town.Beds<=20 || town.Bridges.Count!=1 || !Save()) throw new Exception("New cottage");
-                    StartValley(saved);
-                    break;
-                case 46:
-                    Open(Panel.Growth);
-                    if(town.Beds<=20 || growthSpace!=HousingSpace.None) throw new Exception("Space after restore");
-                    Shot("MoreBeds");
                     break;
             }
             return ProofAction.Hold;
@@ -1571,6 +1524,67 @@ namespace Hills
             ConfirmTool();
             if(!town.InSquare(0,3) || town.Available(Good.Plank)!=planks-1) throw new Exception("Place square");
             SelectSite(0,true);
+        }
+
+        ProofAction CheckGreetings(int step)
+        {
+            if(step==1)
+            {
+                var village=new Town();
+                if(!village.BuildSquare(0,5)) throw new Exception("Place greeting square");
+                village.DayTick=24*20-1;
+                village.Tick(2.6f);
+                var guest=village.Workers.Find(w=>w.Task==Work.Square);
+                if(guest==null || guest.Timer<120 || village.GreetingPartner(guest)==null) throw new Exception("Missing square pair");
+                village.Tick((guest.Timer-120)/20f);
+                StartValley(null,village);
+                paused=true;
+                reduced=false;
+                world.Size=1.6f;
+                world.Focus(0,5);
+                // Sample real steps so settling cannot hide a lingering walk pose.
+                for(int i=0;i<20;i++)
+                {
+                    town.Tick(.05f);
+                    world.Refresh(.05f,reduced);
+                }
+                var listener=town.GreetingPartner(guest);
+                if(listener==null || world.StrideWeight(guest)>0 || world.StrideWeight(listener)>0)
+                    throw new Exception("Neighbours still stepping through their greeting");
+            }
+            if(step==4) Shot("Standing");
+            if(step==5)
+            {
+                var guest=town.Workers.Find(w=>w.Task==Work.Square);
+                var friend=town.GreetingPartner(guest);
+                var first=world.StandingHead(guest);
+                var second=world.StandingHead(friend);
+                float movement=0,reply=0;
+                for(int i=0;i<60;i++)
+                {
+                    town.Tick(.05f);
+                    world.Refresh(.05f,false);
+                    movement=Mathf.Max(movement,Vector3.Distance(first,world.StandingHead(guest)));
+                    reply=Mathf.Max(reply,Vector3.Distance(second,world.StandingHead(friend)));
+                }
+                if(movement<.003f || reply<.003f) throw new Exception("Frozen standing pose");
+                var still=world.StandingHead(guest);
+                world.Refresh(0,false);
+                if(world.StandingHead(guest)!=still) throw new Exception("Idle moved on pause");
+            }
+            if(step==8) Shot("Shift");
+            if(step==11)
+            {
+                reduced=true;
+                world.Refresh(0,true);
+                var guest=town.Workers.Find(w=>w.Task==Work.Square);
+                var still=world.StandingHead(guest);
+                town.Tick(1);
+                world.Refresh(1,true);
+                if(world.StandingHead(guest)!=still) throw new Exception("Idle moved with reduced motion");
+            }
+            if(step==13) Shot("Quiet");
+            return ProofAction.Hold;
         }
 
         ProofAction CheckSquare(int step)

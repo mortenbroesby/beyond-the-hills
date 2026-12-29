@@ -15,7 +15,10 @@ float3 seasonalLeaves(float3 c,float species,float dust) {
     float3 birch=lerp(float3(.45,.115,.045),float3(1,.75,.16),smoothstep(.15,.83,value));
     float3 autumn=species>1.5 ? birch : c*float3(1.09,.94,.92);
     float3 tint=c*(1+_Seasons.x*float3(.06,.13,.04)+_Seasons.y*float3(-.06,.02,-.05));
-    if(species>1.5) tint=lerp(tint,float3(.82,1.14,.52)*value,_Seasons.x+.84*_Seasons.y);
+    if(species>1.5) tint=lerp(tint,float3(.65,.89,.61)*value,_Seasons.x+.84*_Seasons.y);
+    // Roll the sunniest yellow greens toward sage before autumn and snow.
+    float bright=smoothstep(.45,.84,value)*smoothstep(.06,.27,c.g-c.b);
+    tint=lerp(tint,tint*float3(.75,.82,1.04),bright);
     tint=lerp(tint,autumn,_Seasons.z);
     float3 snow=lerp(c*float3(.54,.72,.92),float3(.76,.85,.95)*(.72+.5*value),saturate(dust)*(species>1.5 ? .96 : .72));
     return lerp(c,lerp(tint,snow,_Seasons.w),leaf);

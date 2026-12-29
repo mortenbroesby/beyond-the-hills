@@ -621,7 +621,7 @@ namespace Hills
                     if(Act("Sleep until morning") && town.SleepByFire())
                     {
                         CloseTrail();
-                        Notice("Morning in River Meadow");
+                        Notice("Morning in "+LandscapeName);
                     }
                     break;
                 case TrailPage.Found:
