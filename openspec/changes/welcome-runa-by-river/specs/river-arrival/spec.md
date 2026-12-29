@@ -62,11 +62,11 @@ Edda SHALL offer a voluntary celebration during a real evening visit on Runa's j
 
 ### Requirement: The red ribbon
 
-Runa’s arrival SHALL open with four full-screen painted memories, gentle camera movement, first-person captions and music respecting the player's settings.
+Runa’s arrival SHALL open with four painted memories framed for the display, gentle camera movement, first-person captions and music respecting the player's settings.
 
 #### Scenario: From memory to play
 - **WHEN** the story reaches Runa’s decision to come home
-- **THEN** the painted skiff dissolves into her live arrival and the music gives way to ordinary play
+- **THEN** the painted skiff fades through dark blue into her live arrival and the music gives way to ordinary play
 
 #### Scenario: Leave during a painting
 - **WHEN** the player skips the story before the boat appears
