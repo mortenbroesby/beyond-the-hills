@@ -39,8 +39,60 @@ static class BuilderChecks
         return elapsed;
     }
 
+    static void ProjectChoices()
+    {
+        var sites=new System.Collections.Generic.List<Site> {
+            new Site { Kind=Kind.Hall,Complete=true },
+            new Site { Kind=Kind.Woodcutter,Complete=true },
+            new Site { Kind=Kind.Sawmill,Complete=true }
+        };
+        var stock=new int[ProductionCatalog.GoodSlots];
+        stock[(int)Good.Plank]=4;
+        stock[(int)Good.Stone]=3;
+        var supply=new HallSupply(stock,sites,new(),new());
+        var quarry=new ConstructionPlanner(0,0,supply);
+        var farm=new ConstructionPlanner(4,4,supply);
+        Check(quarry.Choose(sites,2,8,2)==(Kind.Quarry,-1,true,"Supper") &&
+            farm.Choose(sites,2,8,2)==(Kind.Farm,-1,true,"Supper"),"Seeded supplier order");
+        Check(quarry.Choose(sites,2,8,2,1<<(int)Kind.Quarry).Project==Kind.Farm &&
+            farm.Choose(sites,2,8,2,1<<(int)Kind.Farm).Project==Kind.Quarry,
+            "Delay only the first order, not its future dependencies");
+        Check(quarry.Choose(sites,2,8,2,-1)==(Kind.Hall,-1,false,"Waiting a day before replacing removed buildings."),
+            "No undelayed suppliers");
+        Check(stock[(int)Good.Plank]==4 && stock[(int)Good.Stone]==3 && sites.Count==3,"Review spends nothing");
+        stock[(int)Good.Plank]=0;
+        Check(!farm.Choose(sites,2,8,2).Ready,"New review sees missing supplies");
+        stock[(int)Good.Plank]=4;
+        Check(farm.Choose(sites,2,8,2)==(Kind.Farm,-1,true,"Supper"),"Restore supply without rerolling");
+    }
+
+    static void ProjectCombinations()
+    {
+        // With spare material every missing workshop can eventually be built.
+        // Leave one possible first order at a time to exercise prerequisite chains.
+        const int projects=(1<<((int)Kind.Cottage+1))-2;
+        var search=new ProjectSearch(13,5,true,6,6);
+        for(int start=0;start<=projects;start+=2)
+        {
+            int facts=start | (1<<(int)Kind.School);
+            var first=search.FirstOrder(facts,projects,0);
+            if(start==projects)
+            {
+                Check(first==Kind.Hall,"Complete supply chain needs no order");
+                continue;
+            }
+            int bit=1<<(int)first;
+            Check((bit & projects)!=0 && (start & bit)==0,"Choose a missing project");
+            Check(search.FirstOrder(facts,projects,projects & ~bit)==first,
+                "A delay cannot prevent later steps in the chain");
+            Check(search.FirstOrder(facts,projects,bit)!=first,"Never replace a delayed project first");
+        }
+    }
+
     public static void Run()
     {
+        ProjectChoices();
+        ProjectCombinations();
         var loft=new Site { Kind=Kind.LoftHouse,Planks=4,Stones=2 };
         var manual=new Worker();
         ConstructionWork.Start(loft,manual,ConstructionWork.Duration(loft,manual));
