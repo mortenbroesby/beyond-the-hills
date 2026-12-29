@@ -17,3 +17,8 @@ A woodcutter SHALL visibly collect and stow the single log associated with a suc
 #### Scenario: Interruption
 - **WHEN** the player pauses, interrupts work, restores a game or requests reduced motion
 - **THEN** paused contact holds and no obsolete motion, phantom stock or duplicate carried log survives a change of state
+
+#### Scenario: Accelerated return
+- **WHEN** a player fast-forwards during a cut or the return trip
+- **THEN** the cutter keeps up with the current trip and the next stock event clears the load
+- **AND** ordinary presentation such as camera and water speed is unaffected

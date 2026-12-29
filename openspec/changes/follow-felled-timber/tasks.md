@@ -3,3 +3,4 @@
 - [ ] 3. Guide the carried log into stock and preserve the next pickup.
 - [ ] 4. Check interruption, pause, recovery and reduced motion.
 - [ ] 5. Review close and village views, both layouts, simulation and packaged regressions. Record limits.
+- [ ] 6. Check a short return at normal, triple and sixfold speed.
