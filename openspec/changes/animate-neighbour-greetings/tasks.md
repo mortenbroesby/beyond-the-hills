@@ -18,5 +18,7 @@ Unity 6000.3.31f1 ValleyBuild.ProofMac with `-valleyScenario greetings` passed a
 
 ## 3. Natural idle amendment
 - [x] 3.1 Replace the alternating gestures with independent idle motion and update the pose checks.
-- [ ] 3.2 Inspect sustained motion at village and close zoom, reduced motion and return to walking.
+- [x] 3.2 Inspect sustained motion at village and close zoom, reduced motion and return to walking.
 - [ ] 3.3 Owner reviews the revised motion.
+
+Release simulation suite passed. Unity 6000.3.31f1 ProofMac greetings sampled each head joint after landing and checked motion, pause and reduced motion. Inspected 340-frame Mac captures at 20 Hz at camera sizes 1.6 and 7.5 and with reduced motion. In the staged 16-second rest the neighbours shift independently, keep their hands low, then walk away. The quiet sequence holds the pose. At village zoom the movement is subtle. Captures predate integration of #469. No game Web or physical phone check.
