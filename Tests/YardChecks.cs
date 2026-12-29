@@ -133,6 +133,81 @@ static class YardChecks
         Check(t.Available(Good.Log)==t.HeatTarget && t.CancelMachineOrder(m) && m.Logs==1,"Cancel outstanding only");
     }
 
+    static void TwinBoiler()
+    {
+        var t=Place(Machine.Boiler);
+        var b=t.Machines[0];
+        t.SetStock(Good.Log,4);
+        int stock=t.Available(Good.Plank);
+        t.Gears=0;
+        Check(!t.AddTwin(b) && t.Available(Good.Plank)==stock,"No partial upgrade");
+        t.Gears=1;
+        Check(t.AddTwin(b) && !t.AddTwin(b) && b.Twin && b.LogLimit==4 &&
+            t.Available(Good.Plank)==stock-2 && t.Gears==0,"One extra boiler");
+        Check(t.AssignHauler(1,1) && t.OrderMachine(b),"Order first pair");
+        Wait(t,()=>b.Logs==2);
+        Check(b.OrderSize==2 && t.OrderMachine(b),"Order second pair");
+        Wait(t,()=>b.Logs==3);
+        Check(t.CancelMachineOrder(b) && b.OrderSize==1 && t.OrderMachine(b) && b.Ordered==1,"Order one remaining log");
+        t=Copy(t);
+        b=t.Machines[0];
+        Wait(t,()=>b.Logs==4);
+        Check(b.Twin && !t.OrderMachine(b) && t.Available(Good.Log)==0,"Full twin survives restore");
+        b.Ordered=1;
+        Check(!t.ValidMachines(),"No excess pending fuel");
+        b.Ordered=0;
+        Check(t.ChangeMachine(b.Kind,b.X,b.Z,true) && t.Gears==2 && t.Available(Good.Plank)==stock+2 &&
+            t.Available(Good.Log)==4,"Recover both vessels and full rack");
+        t=Place(Machine.Engine);
+        b=t.Machines[0];
+        Check(!t.AddTwin(b),"Only a boiler can be upgraded");
+        b.Twin=true;
+        Check(!t.ValidMachines(),"Reject wrong twin");
+    }
+
+    static void WorkshopDrives()
+    {
+        var t=new Town{DayTick=1200,Gears=5};
+        t.SetStock(Good.Plank,15);
+        var boiler=new YardMachine{Kind=Machine.Boiler,X=-6,Z=-4,Logs=1};
+        t.Machines.Add(boiler);
+        t.Machines.Add(new YardMachine{Kind=Machine.Engine,X=-3,Z=-4});
+        Worker Staff(Kind kind,Work work,Good product,int x,int z)
+        {
+            var s=new Site{Kind=kind,Complete=true,X=x,Z=z};
+            t.RegisterSite(s);
+            Check(Town.SupportsAdapter(kind) && t.ChangeAdapter(s,false),"Fit "+kind);
+            var w=new Worker{X=s.GateX,Z=s.GateZ,SiteIndex=t.Sites.IndexOf(s),Task=work,Product=product,Timer=24};
+            t.Workers.Add(w);
+            return w;
+        }
+        var secondOven=Staff(Kind.Bakery,Work.Processing,Good.Bread,-3,-8);
+        var bakery=Staff(Kind.Bakery,Work.Processing,Good.Bread,1,-7);
+        var smith=Staff(Kind.Blacksmith,Work.Fire,Good.None,-7,-7);
+        var joiner=Staff(Kind.Carpenter,Work.Joinery,Good.None,-6,0);
+        t.Sites[1].Stores[(int)Good.Flour]=1;
+        t.Sites[2].Stores[(int)Good.Flour]=1;
+        smith.Metal=MetalLoad.Charge;
+        joiner.Cargo=Good.Plank;
+        Check(!Town.SupportsAdapter(Kind.Cottage) && !t.ChangeMotor(t.Sites[3],false),"No unsupported or stacked drive");
+        t.Tick(.05f);
+        Check(secondOven.Timer==22 && bakery.Timer==22 && smith.Timer==23 && joiner.Timer==23 &&
+            boiler.Fuel==Town.LogEnergy-20,"Two ordinary drives");
+        Check(t.AddTwin(boiler),"Increase capacity");
+        t.Tick(.05f);
+        Check(secondOven.Timer==20 && bakery.Timer==20 && smith.Timer==21 && joiner.Timer==21 &&
+            boiler.Fuel==Town.LogEnergy-60,"Four simultaneous drives, same energy per log");
+        joiner.X++;
+        smith.Metal=MetalLoad.None;
+        Check(!t.AdapterRunning(t.Sites[3]) && !t.AdapterRunning(t.Sites[4]),"Travel and collection need no power");
+        joiner.X--;
+        smith.Metal=MetalLoad.Charge;
+        t.SuspendMachine(boiler);
+        t.Tick(.05f);
+        Check(secondOven.Timer==19 && bakery.Timer==19 && smith.Timer==20 && joiner.Timer==20 &&
+            boiler.Fuel==Town.LogEnergy-60,"Four manual fallbacks");
+    }
+
     static void SteamValley()
     {
         var t=Town.NewValley(0,Valley.Meadow,Difficulty.Easy);
@@ -269,6 +344,8 @@ static class YardChecks
         Workshop(true);
         Fuel(Machine.Generator);
         Fuel(Machine.Boiler);
+        TwinBoiler();
+        WorkshopDrives();
         SteamValley();
         Steam();
         Console.WriteLine("Passed utility yard costs, staffing and physical deliveries.");

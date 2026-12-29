@@ -74,7 +74,7 @@ namespace Hills
             for(int i=0;i<f.Sparks.Length;i++) f.Sparks[i]=Fit(ForgePart.Spark,Billet);
             bool water=town.ForgeWheel(site);
             if(!water) f.Pedal=Fit(ForgePart.Pedal,new Vector3(-1.008f,.101f,.519f));
-            if(water || site.Motor)
+            if(water || site.Motor || site.Adapter)
             {
                 f.Crank=Fit(ForgePart.Crank,new Vector3(-1.008f,.437f,.147f));
                 Fit(ForgePart.Bearings,Vector3.zero);
@@ -130,7 +130,8 @@ namespace Hills
             f.Initialized=true;
             bool working=smith!=null;
             bool electric=working && site.Motor && town.MotorRunning(site);
-            f.Manual=!electric && !f.Wheel;
+            bool powered=electric || working && site.Adapter && town.AdapterRunning(site);
+            f.Manual=!powered && !f.Wheel;
             if(f.Operator!=smith)
             {
                 f.Operator=smith;
@@ -139,7 +140,7 @@ namespace Hills
                 f.Time=working && workDelta>0 && !reduced ? -.44f : 0;
             }
             if(reduced) f.Time=0;
-            else if(working) f.Time=(f.Time+workDelta*(electric ? 1.5f : 1))%2;
+            else if(working) f.Time=(f.Time+workDelta*(powered ? 1.5f : 1))%2;
             float t=!working ? 0 : reduced ? .84f : Max(0,f.Time);
             float lift=SmoothStep(0,1,InverseLerp(.09f,1.13f,t));
             float drop=InverseLerp(1.265f,1.525f,t);
@@ -154,8 +155,8 @@ namespace Hills
                 f.Pulley.localRotation=electric ? f.Crank.localRotation : Quaternion.identity;
                 f.Motor.localRotation=Quaternion.Euler(electric ? -turn*3 : 0,0,0);
             }
-            if(f.Gear) f.Gear.localRotation=electric ? Quaternion.identity : f.Crank.localRotation;
-            if(f.Wheel) f.Wheel.localRotation=Quaternion.Euler((electric ? 0 : turn)-10,0,0);
+            if(f.Gear) f.Gear.localRotation=powered ? Quaternion.identity : f.Crank.localRotation;
+            if(f.Wheel) f.Wheel.localRotation=Quaternion.Euler((powered ? 0 : turn)-10,0,0);
             if(f.Pedal)
             {
                 f.Pedal.localRotation=Quaternion.Euler(f.Manual ? 3.5f-7.5f*f.Stroke : 0,0,0);

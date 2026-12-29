@@ -38,23 +38,27 @@ namespace Hills
             converter?.Kind is Machine.Engine or Machine.Dynamo ?
                 SteamLink(Machine.Boiler,converter.X,converter.Z,preview) : null;
 
+        public static bool SupportsAdapter(Kind kind) =>
+            kind is Kind.Sawmill or Kind.Quarry or Kind.Bakery or Kind.Blacksmith or Kind.Carpenter;
+
         public YardMachine EngineFor(Site site,YardMachine preview=null) =>
-            site?.Kind is Kind.Sawmill or Kind.Quarry ?
+            site!=null && SupportsAdapter(site.Kind) ?
                 SteamLink(Machine.Engine,site.X,site.Z,preview) : null;
 
         public string AdapterIssue(Site s,bool remove)
         {
-            if(!HallReady || s==null || s.Kind is not (Kind.Sawmill or Kind.Quarry) || !s.Complete || !Sites.Contains(s))
-                return "Select a finished sawmill or quarry";
+            if(!HallReady || s==null || !SupportsAdapter(s.Kind) || !s.Complete || !Sites.Contains(s))
+                return "Select a finished workshop";
             if(s.Adapter!=remove) return remove ? "No adapter fitted" : "Adapter already fitted";
             if(remove)
             {
                 if(Gears==int.MaxValue) return "Make room in public stores";
                 int index=Sites.IndexOf(s);
                 foreach(var w in Workers)
-                    if(w.SiteIndex==index && w.Task==Work.Processing) return "Finish the batch first";
+                    if(w.SiteIndex==index && w.Task is Work.Processing or Work.Joinery or Work.Fire) return "Finish the batch first";
                 return null;
             }
+            if(s.DistrictKit) return "Already using district equipment";
             if(s.Motor || s.Feeder) return "Recover the motor first";
             return Gears<1 ? "Carve 1 gear at the hall" : null;
         }
@@ -85,7 +89,7 @@ namespace Hills
         int SteamLeft(YardMachine boiler)
         {
             steamDraw.TryGetValue(boiler,out int used);
-            return Math.Min(DeviceRate,boiler.Fuel+boiler.Logs*LogEnergy)-used;
+            return Math.Min(boiler.Twin ? 2*DeviceRate : DeviceRate,boiler.Fuel+boiler.Logs*LogEnergy)-used;
         }
 
         void DrawSteam(YardMachine boiler,YardMachine converter,int draw)
@@ -108,9 +112,18 @@ namespace Hills
             if(Machines.Count==0) return;
             foreach(var w in Workers)
             {
-                if(w.Task!=Work.Processing || w.Stonecutting || w.Timer<=1 || (uint)w.SiteIndex>=Sites.Count) continue;
+                if(w.Stonecutting || w.Timer<=1 || (uint)w.SiteIndex>=Sites.Count) continue;
                 var s=Sites[w.SiteIndex];
-                if(!s.Adapter || s.Suspended || s.Motor || s.Feeder) continue;
+                if(!s.Adapter || s.Suspended || s.Motor || s.Feeder || s.DistrictKit) continue;
+                // Fire and Joinery include the trip to the gate. Neither that
+                // trip nor collecting the completed bar uses the drive.
+                if(s.Kind is Kind.Blacksmith or Kind.Carpenter)
+                {
+                    if(w.X!=s.GateX || w.Z!=s.GateZ || w.Steps!=0) continue;
+                    if(s.Kind==Kind.Carpenter ? w.Task!=Work.Joinery :
+                        w.Task!=Work.Fire || w.Metal!=MetalLoad.Charge) continue;
+                }
+                else if(w.Task!=Work.Processing) continue;
                 if(s.Kind==Kind.Sawmill && (w.SawBoost==0 || s.Logs==0)) continue;
                 var engine=EngineFor(s);
                 var boiler=BoilerFor(engine);

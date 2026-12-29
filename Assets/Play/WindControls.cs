@@ -187,7 +187,7 @@ namespace Hills
                 boiler.Suspended ? "Resume the steam boiler" :
                 boiler.Fuel==0 && boiler.Logs==0 ? "Supply logs at the linked boiler" :
                 town.AdapterRunning(s) ? "Running on steam" : "Linked to a supplied converter";
-            Label(x,y+5,336,39,s.Kind==Kind.Quarry ? "Quarry drive" : "Sawmill drive",23,true,Gold);
+            Label(x,y+5,336,39,BuildingName(s.Kind)+" drive",23,true,Gold);
             Label(x+4,y+55,328,30,s.Adapter ? "Steam adapter fitted" : "Steam adapter",18,true);
             Label(x+4,y+86,328,36,source,15,true,Gold);
             Label(x+4,y+124,328,38,"Workers can continue without steam",15);
@@ -206,7 +206,7 @@ namespace Hills
             }
             if(Button(x+207,y+284,119,"Back",size:16))
             {
-                if(s.Kind==Kind.Sawmill && !s.Adapter) steamPage=false;
+                if((s.Kind is Kind.Sawmill or Kind.Blacksmith) && !s.Adapter) steamPage=false;
                 else motorPage=false;
             }
         }
@@ -232,6 +232,11 @@ namespace Hills
                 Label(x+4,y+199,328,28,problem ?? $"Gears {town.Gears}   ·   Wire {town.Wire}",15);
                 if(Button(x+10,y+232,316,remove ? "Recover motor" : "Install motor",true,problem==null,16))
                     town.ChangeMotor(mill,remove);
+                if(!remove && Button(x+10,y+284,190,"Steam adapter",size:16))
+                {
+                    steamPage=true;
+                    FrameWork(mill.X,mill.Z);
+                }
                 if(Button(x+207,y+284,119,"Back",size:16)) motorPage=false;
                 return;
             }

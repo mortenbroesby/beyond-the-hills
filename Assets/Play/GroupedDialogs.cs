@@ -182,9 +182,9 @@ namespace Hills
             bool scenarios=panel==Panel.Scenarios;
             bool room=settings && settingsOrigin==Panel.Room;
             bool columns=settings && !narrow && !room && !scenarios;
-            float width=columns ? 666 : narrow ? 330 : 450;
+            float width=columns || scenarios && !narrow ? 666 : narrow ? 330 : 450;
             float height=panel==Panel.Remove ? 350 : !settings ? 230 : !playing ? 478 : (columns ? 396 : 562)+(town.StressTest ? 54 : 0);
-            if(settings && !playing) height=scenarios ? (CompactChoices ? 394 : 492) : columns ? 274 : 440;
+            if(settings && !playing) height=scenarios ? (narrow ? 471 : 296) : columns ? 274 : 440;
             if(room) height=396;
             if(settings) height+=52;
             if(settings && cameraSettings) height+=54;
@@ -265,29 +265,37 @@ namespace Hills
             Refresh();
         }
 
-        bool CompactChoices => H*scale<490;
-
         void ScenarioContent(VisualElement body)
         {
-            void Choice(string name,string detail,Func<Town> create,int x,int z,float size,bool chooseMayor=false)
+            Group(body,"TEMPORARY · RESETS ON EXIT");
+            var row=narrow ? body : Part(body,"columns");
+            var choices=narrow ? body : Part(row,"column");
+            if(!narrow) choices.AddToClassList("leading");
+            void Choice(string name,string detail,Func<Town> create,int x,int z,float size,bool chooseMayor=false,bool steam=false)
             {
-                DialogAction(body,name,()=>
+                DialogAction(choices,name,()=>
                 {
                     var settlement=create();
                     temporary=true;
                     saved=null;
                     StartValley(null,settlement);
+                    if(steam)
+                    {
+                        town.AcknowledgeMail();
+                        world.RotateMap(-29-world.Yaw);
+                    }
                     world.Focus(x,z);
                     world.Size=zoom=Mathf.Max(size,size*.66f/Aspect);
                     if(chooseMayor) Open(Panel.Planner);
                     if(!Save()) Notice("Could not create trial checkpoint");
                 });
-                var label=Caption(body,detail,15,"status");
-                if(CompactChoices) label.style.height=21;
+                var label=Caption(choices,detail,15,"status");
+                label.style.height=narrow ? 36 : 32;
             }
-            Group(body,"TEMPORARY · RESETS ON EXIT");
             Choice("Established village","4 residents · Grain and berries",Town.EstablishedVillage,1,7,6,chooseMayor:true);
             Choice("Electric city","Power grid · District trials",Town.ElectricVillage,-10,-6,16);
+            if(!narrow) choices=Part(row,"column");
+            Choice("Steam village","Boilers · Belts · Workshop drives",Town.SteamVillage,-10,-8,7,steam:true);
             Choice("Building rush","32 residents · 12 projects",Town.BuildingRush,-4,-5,12);
             ReturnAction(Part(body,"footer"),"Back to settings");
         }

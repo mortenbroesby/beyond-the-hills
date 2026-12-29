@@ -112,7 +112,7 @@ namespace Hills
         void Inspector()
         {
             if(atlas) { AdventureMap(); return; }
-            if(motorPage && !Personal && SelectedSite?.Kind is Kind.Sawmill or Kind.Blacksmith or Kind.Quarry) { MotorPanel(SelectedSite); return; }
+            if(motorPage && !Personal && SelectedSite!=null && Town.SupportsAdapter(SelectedSite.Kind)) { MotorPanel(SelectedSite); return; }
             if(site==0 && town.HallReady && editingOrders && !Personal) { BenchPanel(); return; }
             float x=W/2-158,y=H-286;
             if(!narrow && site>0 && town.Sites[site].Clearing) x=24;
@@ -427,7 +427,7 @@ namespace Hills
                 if(!kiln && !Personal)
                 {
                     SiteButton(MapCommand.Priority,x,y+200,107,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15);
-                    SiteButton(MapCommand.Motor,x+111,y+200,108,s.Motor ? "Motor · Grid" : "Fit motor",s.Motor,size:15);
+                    SiteButton(MapCommand.Motor,x+111,y+200,108,s.Motor ? "Motor · Grid" : s.Adapter ? "Steam drive" : "Drives",s.Motor || s.Adapter,size:15);
                     SiteButton(MapCommand.Remove,x+223,y+200,93,"Demolish",size:15);
                     return;
                 }
@@ -539,6 +539,14 @@ namespace Hills
                 SiteButton(MapCommand.Motor,x,y+200,122,s.Feeder ? "Feeder · Grid" : s.Motor ? "Motor · Grid" : s.Adapter ? "Steam drive" : "Drives",s.Motor || s.Adapter,size:16);
                 SiteButton(MapCommand.Knowledge,x+126,y+200,98,"Knowledge",size:15);
                 SiteButton(MapCommand.Remove,x+228,y+200,88,"Demolish",size:15);
+                return;
+            }
+            if(foodWorkshop && Town.SupportsAdapter(s.Kind) && !Personal && !s.DistrictKit)
+            {
+                SiteButton(MapCommand.Motor,x,y+200,80,s.Adapter ? "Drive" : "Steam",s.Adapter,size:15);
+                SiteButton(MapCommand.WorkshopStaff,x+84,y+200,54,"Staff",false,!s.Suspended,15);
+                SiteButton(MapCommand.Knowledge,x+142,y+200,89,"Knowledge",size:14);
+                SiteButton(MapCommand.Remove,x+235,y+200,81,"Demolish",size:14);
                 return;
             }
             SiteButton(MapCommand.Remove,x,y+200,(foodWorkshop || farm)?110:316,"Demolish");

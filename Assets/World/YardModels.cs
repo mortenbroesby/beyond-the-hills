@@ -16,9 +16,9 @@ namespace Hills
             return new Vector3(-corner,2.22f,corner);
         }
 
-        internal Mesh UtilityPad(Machine kind)
+        internal Mesh UtilityPad(Machine kind,bool twin=false)
         {
-            if(kind is Machine.Boiler or Machine.Engine or Machine.Dynamo) return SteamHouse(kind);
+            if(kind is Machine.Boiler or Machine.Engine or Machine.Dynamo) return SteamHouse(kind,twin);
             float radius=Town.MachineSize(kind)*.5f;
             int boards=RoundToInt(radius*12);
             Block(0,.01f,0,2*radius-.06f,.14f,2*radius-.06f,Tar);

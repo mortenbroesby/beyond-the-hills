@@ -42,6 +42,7 @@ Open **Settings → [Scenarios](https://github.com/mortenbroesby/beyond-the-hill
 | --- | --- |
 | [Established village](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Established.png) | Four residents and six beds. Choose who plans new buildings while the village is paused. Start beside a farmer sowing, a harvester and a forager working the neighbouring berry patch. Watch the [field crew](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Harvest.png) or guide Runa. |
 | [Electric city](#electric-city) | Twelve residents. Follow the road from the logging camp to two sawmills. Compare a staffed motor with an automatic feeder. Inspect the eight-cell battery block, engineering workshop, copper quarry and backup generator. The mayor’s expansion plans are paused. |
+| [Steam village](#steam-works) | Twelve residents. Follow the copper pipes from two boiler houses to the green converters. Compare five staffed drives with an electric sawmill. |
 | Building rush | Follow 32 residents as they tackle twelve construction projects. Look for the timber yard above the homes and the mill and bakery along the farms’ lane. |
 
 Established village and Building rush have working fields. In [Building rush](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Food.png), look for the two red barns and the nearby forager’s hut. Watch workers carry sheaves to the barn and baskets to the hut. A carrier brings the berries to the hall. Once the grain store fills, crews wait for demand.
@@ -941,6 +942,8 @@ Adjacent stacks on the same grid join with copper rails at matching heights. Eac
 
 ### Steam works
 
+Try **Settings → Scenarios → Steam village** from the title screen. Start with a working sawmill, quarry and electric feeder. The back row has a blacksmith, grain mill and bakery. The windmill runs independently of steam. The carpenter is closer to the houses. Order iron or a furniture set to use those drives. Suspend a boiler to see what can still run. **Settings → Exit trial** returns to the title without replacing your normal save.
+
 Open **Build → Power** and scroll past the engineering workshop. Place each 2×2 building separately on level ground. The preview shows nearby connections. The copper pipe carries steam. A belt carries motion from the mechanical converter to a fitted workshop.
 
 | Plan | Full cost | Use |
@@ -949,9 +952,9 @@ Open **Build → Power** and scroll past the engineering workshop. Place each 2�
 | Steam generator | 3 spare planks, 1 gear, 1 wire | Place within six tiles of both a boiler and a power pole. Supplies unmet demand on that grid after wind, eligible batteries and log generators. |
 | Mechanical converter | 2 spare planks, 1 gear | Place within six tiles of a boiler and a sawmill or quarry. Works without poles. |
 
-Select a finished sawmill and choose **Drives → Steam adapter**, or select a finished quarry and choose **Steam adapter**. **Fit adapter** costs one gear. A sawmill with an electric motor needs that motor recovered first. A steam drive still needs a worker. If steam runs out, ordinary work continues. **Recover adapter** returns the gear when the workshop is idle.
+On a finished sawmill or blacksmith choose **Drives → Steam adapter**. Select **Steam adapter** on a quarry or **Steam** at the bakery or carpenter. **Fit adapter** costs one gear. Recover any electric motor first. Existing district drives keep their own equipment. A steam drive still needs a worker. If steam runs out, ordinary work continues. **Recover adapter** returns the gear when the workshop is idle.
 
-A boiler supplies up to 20 power at once and each log gives 20 power-hours. Staffed mechanical jobs draw 10 each before electricity generation. Connections use the nearest source within six tiles, keeping the earliest placed on a tie. A suspended source stays connected. Select a converter and choose **View linked boiler** to check fuel or resume it. Recovering a boiler returns whole logs and loses any leftover heat.
+A boiler supplies up to 20 power at once and each log gives 20 power-hours. Select **Twin · 2 planks + 1 gear** to add a second vessel on the same pad. This increases the rack to four logs and the output limit to 40. Order up to two logs at a time. Staffed mechanical jobs draw 10 each before electricity generation. Connections use the nearest source within six tiles, keeping the earliest placed on a tie. A suspended source stays connected. Select a converter and choose **View linked boiler** to check fuel or resume it. Recovering a boiler returns whole logs and loses any leftover heat.
 
 ### Electric city
 
@@ -1104,7 +1107,7 @@ Open `Builds/Mac/Beyond the Hills.app`. The ordinary build excludes scripted che
 "Builds/ProofMac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
 
-For the steam supply and both adapter routes, append `-valleyScenario steam`. The check starts a Meadow village with materials, exercises placement and hauling, supplies a wire order and restores both drives. Use `-valleyScenario steam-film` to capture the generator, sawmill and quarry under load in separate staged villages.
+For the steam supply, twin upgrade and all five workshop drives, append `-valleyScenario steam`. The check starts a Meadow village with materials, exercises placement and hauling, supplies a wire order and restores both drives. Use `-valleyScenario steam-film` to capture the generator, sawmill and quarry under load in separate staged villages.
 
 For the blacksmith, append `-valleyScenario forge` for the three staffed drives, grip and impact checks, reduced motion, outdoor-only access, motor controls, the ore bin, queued deliveries and shared iron collection. Use `-valleyScenario forge-motion` for 24 fps stroke frames.
 

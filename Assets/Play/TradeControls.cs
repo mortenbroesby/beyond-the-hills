@@ -203,6 +203,13 @@ namespace Hills
                 SiteButton(MapCommand.PlantTrees,x,y+150,316,"Plant trees",true,!s.Suspended);
             }
             if(s.Kind==Kind.Forester) { ForestryButtons(s,x,y); return; }
+            if(s.Kind==Kind.Carpenter && !Personal)
+            {
+                SiteButton(MapCommand.Motor,x,y+200,110,s.Adapter ? "Steam drive" : "Steam",s.Adapter,size:15);
+                SiteButton(MapCommand.Suspend,x+114,y+200,98,s.Suspended?"Resume":"Suspend",size:16);
+                SiteButton(MapCommand.Remove,x+216,y+200,100,"Demolish",size:16);
+                return;
+            }
             SiteButton(MapCommand.Suspend,x,y+200,155,s.Suspended?"Resume":"Suspend");
             SiteButton(MapCommand.Remove,x+161,y+200,155,"Demolish");
         }
