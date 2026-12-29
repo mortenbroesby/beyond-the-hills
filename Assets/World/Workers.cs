@@ -353,9 +353,12 @@ namespace Hills
         internal bool CheckBenchContact(Worker worker)
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
-            if(FrameJob(actor)!=null)
+            var job=FrameJob(actor);
+            if(job!=null)
             {
                 if(actor.Trestle.enabled || actor.Hammer.enabled) throw new System.Exception("Tools during fitting");
+                if(job.Site.Kind==Kind.Woodcutter && job.Site.Progress>=.61f && job.Pieces[0].localPosition.x> -1.1f)
+                    throw new System.Exception("Upright blocks the lodge opening");
                 return false;
             }
             var bench=actor.Trestle.transform;

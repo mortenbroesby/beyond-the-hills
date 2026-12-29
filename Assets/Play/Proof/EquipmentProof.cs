@@ -99,6 +99,14 @@ namespace Hills
                 {
                     for(int i=0;i<600 && home.Progress<.55f;i++) Advance(.05f);
                     world.VerifyFrameLift(3);
+                    if(!Save()) throw new Exception("Save during lift");
+                    town.Suspend(3);
+                    world.Refresh(.05f);
+                    world.VerifyBoardStack(3,1);
+                    StartValley(saved);
+                    home=town.Sites[3];
+                    world.Refresh(0);
+                    world.VerifyFrameLift(3);
                     for(int i=0;i<600 && home.Progress<.62f;i++) Advance(.05f);
                 }
                 if(step==69) Advance(.45f);

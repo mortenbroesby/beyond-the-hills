@@ -299,6 +299,15 @@ namespace Hills
                 Kind.FamilyCottage or Kind.Farm => -.48f,
                 Kind.Warehouse => -.33f, Kind.Forager => .06f, _ => -.22f
             };
+            // Open workshops have no front wall. Face the corner post instead.
+            if(BuildingModel.OpenBay(site.Kind)) x=site.Kind==Kind.Forager ? -.64f : -1.15f;
+            if(site.Kind==Kind.Quarry)
+                return new Vector3(.79f,.174f+CutLength/2,BuildingModel.PitZ-.259f);
+            if(site.Kind==Kind.Sawmill)
+            {
+                x=left==2 ? -.42f : left==1 ? MillDeck : -MillDeck;
+                z=left==2 ? BladeZ : BuildingModel.SawDeckZ;
+            }
             if(site.Kind==Kind.Cottage) x=-.34f;
             if(site.Kind==Kind.LoftHouse) x-=.35f;
             float floor=site.Kind==Kind.Farm ? .212f : .2465f;
@@ -631,7 +640,8 @@ namespace Hills
                     if(raised &&
                         Vector3.Dot(piece.transform.localRotation*Vector3.right,Vector3.up)<.99f)
                         throw new System.Exception("Plank was never raised into the frame");
-                    if(count==0 && expected==1 && town.Sites[index].Stage<2 &&
+                    var site=town.Sites[index];
+                    if(count==0 && expected==1 && (site.Stage<2 || site.Suspended) &&
                         Vector3.Distance(piece.transform.localPosition,StackPoint(0))>.01f)
                         throw new System.Exception("Plank handoff at the gate");
                     count++;
