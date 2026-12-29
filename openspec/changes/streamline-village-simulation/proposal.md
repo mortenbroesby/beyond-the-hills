@@ -25,3 +25,7 @@ Under decisions 2, 19, 24 and 27, shorten the empty leg of a waiting food pickup
 ## Task 7.4 · Busy workplaces
 
 Under decisions 19, 20, 27 and 28, reduce repeated worker searches in the routine workplace pass. Players must see the same work, priority, shortages, occupied crews and immediate response when a worker becomes available. Preserve physical stock, input and step order.
+
+## Task 7.5 · Hauler availability
+
+Under decisions 19, 24 and 27, remove repeated roster and slot searches during dispatch. Preserve the same named and automatic porters, builder and forager exclusions, control, existing trips, physical stock and dispatch order.

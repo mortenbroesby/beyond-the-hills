@@ -14,6 +14,7 @@
     - [x] 7.2 Separate carrier choice from execution, avoid redundant scans and verify deterministic outcomes.
     - [x] 7.3 Compare Release and packaged profiles, assess Unity Behavior and record limits and next steps.
 - [x] 7.4 Count repeated visits, test busy and released staff, reduce redundant routine searches and verify matched performance, outcomes and replay.
+- [ ] 7.5 Measure and reduce repeated hauler searches, verify competing jobs and live changes, and compare paired busy-day results and replay.
 - [ ] 8. Follow up the [visibility measurements](../../engineering.md#performance-comparison) with direct row access in the live crossing. Include restart evidence for architecture task 7. Record separate decisions for Jobs, Burst and Entities after checking matched Mac and Web frames, replay and visual equivalence.
 
 ## Results
