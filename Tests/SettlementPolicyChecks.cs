@@ -42,8 +42,46 @@ static class SettlementPolicyChecks
             carrier.Practice[(int)Gear.Hammer]==0 && other.Task==Work.Processing,"Release only this crew");
     }
 
+    static void PublicStorage()
+    {
+        Site Store() => new Site { Complete=true, Floor=new[]{Furnishing.Chest,Furnishing.Store},
+            Chests=new List<RoomChest>{new RoomChest(),new RoomChest{Cell=1}} };
+        var first=Store();
+        var last=Store();
+        var sites=new List<Site>{first,last};
+        var loose=new int[ProductionCatalog.GoodSlots];
+        var supply=new HallSupply(loose,sites,new List<Worker>(),new List<Recovery>());
+        var hidden=first.Chests[0].Slots;
+        var early=first.Chests[1].Slots;
+        var late=last.Chests[1].Slots;
+        var grain=new PackSlot {Good=Good.Grain,Count=1};
+        hidden[0]=grain;
+        late[0]=grain;
+        supply.Deposit(Good.Grain,grain.Limit);
+        Check(supply.PublicSlots==2*Town.PackSize && late[0].Count==grain.Limit &&
+            early[0].Count==1 && hidden[0].Count==1,"Fill later partial before earlier empty public slots");
+        loose[(int)Good.Grain]=2;
+        supply.Withdraw(Good.Grain,3);
+        Check(loose[(int)Good.Grain]==0 && early[0].Empty && supply.Available(Good.Grain)==grain.Limit,
+            "Withdraw overflow before public stock in site order");
+        sites.RemoveAt(1);
+        Check(supply.Available(Good.Grain)==0 && supply.SpaceFor(Good.Grain)==Town.PackSize*grain.Limit,
+            "Live capacity excludes private and removed chests");
+
+        var town=Town.NewValley();
+        var hero=town.Workers[town.Player];
+        hero.Slots[0]=new PackSlot {Good=Good.Grain,Count=2,Fresh=2};
+        hero.Equipped=-1;
+        Check(town.ChestAmount(true,0,true)==2,"Preview available room");
+        int seeds=town.GrainSeeds;
+        Array.Fill(hero.Chest,new PackSlot {Good=Good.Log,Count=10});
+        Check(!town.TransferChest(true,0,true) && hero.Slots[0].Fresh==2 && hero.Slots[0].Count==2 &&
+            hero.Chest[0].Good==Good.Log && town.GrainSeeds==seeds,"Recheck capacity at commit");
+    }
+
     public static void Run()
     {
+        PublicStorage();
         Construction();
         var grain=new PackSlot {Good=Good.Grain,Count=2,Fresh=2};
         var slots=new PackSlot[2];
