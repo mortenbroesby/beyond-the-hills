@@ -133,13 +133,29 @@ namespace Hills
                 seat=StackPoint(site.Planks);
             }
             else return;
+            // Picking up the cut length spends part of the simulated return
+            // walk. Recover that distance over several steps, including the
+            // final approach, instead of snapping back to the moving target.
+            bool returning=w.Task==Work.Out && w.Cargo==Good.Log;
+            float step=delta*3.8f;
+            if(returning)
+            {
+                pos=Vector2.MoveTowards(actor.Previous,target,step);
+                actor.Velocity=Vector2.zero;
+            }
             // Do not pull a passer-by through the building on an earlier leg.
             if(w.Cursor+2<w.Path.Count) return;
             float distance=Vector2.Distance(new Vector2(w.X,w.Z),new Vector2(site.GateX,site.GateZ));
             if(distance>=2 || site.Suspended) return;
             var stand=FacingRotation(site.Facing)*(seat-Vector3.forward*.32f);
             float approach=SmoothStep(0,1,InverseLerp(2,.38f,distance));
-            pos=paused ? actor.Previous : Vector2.Lerp(pos,new Vector2(site.X+stand.x,site.Z-stand.z),approach);
+            var dock=new Vector2(site.X+stand.x,site.Z-stand.z);
+            if(returning)
+            {
+                var point=Vector2.Lerp(target,dock,approach);
+                pos=Vector2.MoveTowards(actor.Previous,point,step);
+            }
+            else pos=paused ? actor.Previous : Vector2.Lerp(pos,dock,approach);
             reach.Site=site;
             reach.Stock=site.Complete ? site.Logs : site.Planks;
             reach.Trip=w.Task;
@@ -320,6 +336,21 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        internal void CheckAxeBite(Worker worker)
+        {
+            var actor=walkers[town.Workers.IndexOf(worker)];
+            var axe=actor.Hammer.transform;
+            var edge=axe.TransformPoint(new Vector3(.08f,.304f,0))-Ground(worker.PickupX,worker.PickupZ);
+            if(!actor.Hammer.enabled || new Vector2(edge.x,edge.z).magnitude>.12f || edge.y<.2f || edge.y>.6f)
+                throw new System.Exception("Axe missed trunk "+edge);
+            for(int i=0;i<2;i++)
+            {
+                var grip=axe.InverseTransformPoint(WorkerPalm(worker,i));
+                if(Vector3.Distance(grip,Vector3.up*(i==0 ? .112f : 0))>.005f)
+                    throw new System.Exception("Axe grip "+grip);
+            }
+        }
+
         internal void CheckCutLength(Worker worker)
         {
             var actor=walkers[town.Workers.IndexOf(worker)];

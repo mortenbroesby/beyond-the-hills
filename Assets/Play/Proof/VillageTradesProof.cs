@@ -361,7 +361,9 @@ namespace Hills
                 case 6:
                     var logger=Job(Work.Chop);
                     if(logger==null) throw new Exception("Missing cutter");
-                    for(int i=0;i<2000 && logger.Task==Work.Chop;i++) Advance(.025f);
+                    for(int i=0;i<2000 && logger.Timer>1;i++) Advance(.025f);
+                    world.CheckAxeBite(logger);
+                    for(int i=0;i<3 && logger.Task==Work.Chop;i++) Advance(.025f);
                     world.CheckCutLength(logger);
                     for(int i=0;i<2000 && town.Sites[1].Logs==0;i++) Advance(.025f);
                     if(town.Sites[1].Logs!=1) throw new Exception("Missing rack deposit");

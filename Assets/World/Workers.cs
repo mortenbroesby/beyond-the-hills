@@ -803,10 +803,11 @@ namespace Hills
                 {
                     // Start facing into the new step while weight is still transferring.
                     var intent=new Vector3(w.FootX-w.PreviousFootX,0,w.PreviousFootZ-w.FootZ);
-                    if(transfer.Rejoining) actor.Heading=new Vector3(stride.x,0,-stride.y).normalized;
+                    bool returning=w.Task==Work.Out && w.Cargo==Good.Log && w.CarriesSeed;
+                    if(transfer.Rejoining || returning) actor.Heading=new Vector3(stride.x,0,-stride.y).normalized;
                     else if(w.HasPreviousFoot && intent.sqrMagnitude>.0001f) actor.Heading=intent.normalized;
                     bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
-                    actor.Cycle=Repeat(actor.Cycle+WalkCycle(stride.magnitude,delta,stroll,town.RunningPace(w)),1);
+                    actor.Cycle=Repeat(actor.Cycle+WalkCycle(stride.magnitude,delta,stroll,returning || town.RunningPace(w)),1);
                     actor.Weight=MoveTowards(actor.Weight,1,delta*5);
                 }
                 else
