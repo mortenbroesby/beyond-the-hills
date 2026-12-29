@@ -267,6 +267,8 @@ The camp holds four of each listed good. When the hall opens, its six [public ch
 
 Select a finished woodcutter, sawmill, quarry, farm, windmill or bakery and tap **Orders**. Check [why the mill is idle](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/OrdersIdle.png), [who is baking](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/OrdersBaking.png) and how much the site has made since dawn. The stock figure counts public stores across the village. A woodcutter uses its own log rack. A bakery counts finished loaves.
 
+Look under the blue awning to see up to three loaves waiting for collection at that bakery. The oven glows while the baker works. At the woodcutter, the chopping block stays when the last log leaves the rack.
+
 - **Work first** gives this site first choice of spare labour. It can keep producing past the usual two stacks while space remains. Named workers keep their jobs.
 - **Haul first** favours this stop when choosing between waiting food pickups, eligible customers or timber routes. The quarry worker carries stone straight home, so there’s no haul switch there. The hauling post still sets whether hall logs come first.
 - Each switch can favour one workplace. Tap again to clear it. A new preference leaves booked trips and active work alone.

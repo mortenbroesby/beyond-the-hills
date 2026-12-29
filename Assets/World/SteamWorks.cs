@@ -262,6 +262,8 @@ namespace Hills
                     float side=Sign(local.x);
                     axle=s.Kind switch
                     {
+                        // Clear the side oven and meet the rear corner of the bakehouse.
+                        Kind.Bakery=>new(.26f+.91f*side,1.08f,1.18f),
                         Kind.Blacksmith=>new(1.30f*side,1.08f,local.z<.5f ? -.166f : 1.14f),
                         _=>new(1.17f*side,1.08f,.96f)
                     };

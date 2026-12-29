@@ -7,7 +7,7 @@ namespace Hills
     {
         static readonly Color Bark=Dye(0x65402c), Heart=Dye(0xe4b775), Ash=Dye(0x94816b),
             Ochre=Dye(0xd38c37), Spruce=Dye(0x355d50), Slate=Dye(0x4b5155);
-        internal static readonly Vector3 OvenFlue=new(.73f,2.38f,.76f);
+        internal static readonly Vector3 OvenFlue=new(-1.006f,2.449f,.401f);
         const float Centre=.5f;
 
         void Beam(Vector3 a,Vector3 b,float size,Color tone)
@@ -233,7 +233,7 @@ namespace Hills
                 }
                 Log(hub,hub+Vector3.forward*.09f,.063f,Iron,Gold);
             }
-            else if(kind==Kind.Carpenter || kind==Kind.Blacksmith || kind==Kind.Woodcutter)
+            else if(kind==Kind.Carpenter || kind==Kind.Blacksmith)
             {
                 // Tool handles hang from a pegged rail.
                 Block(0,1.09f,face,.8f,.106f,.129f,Heart);
@@ -243,8 +243,6 @@ namespace Hills
                     Beam(new Vector3(x,.48f,face+.098f),new Vector3(x,1.22f,face+.098f),.065f,Pine);
                     Block(x,1.09f,face+.068f,.107f,.065f,.117f,Iron);
                     Block(x,1.21f,face+.095f,.27f,.119f,.092f,kind==Kind.Carpenter ? Bark : Iron);
-                    if(kind==Kind.Woodcutter)
-                        Block(x+.118f*side,1.2f,face+.095f,.068f,.198f,.096f,Ash);
                 }
             }
             else if(kind==Kind.Forester || kind==Kind.Forager)
