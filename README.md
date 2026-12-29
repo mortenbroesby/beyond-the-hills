@@ -190,6 +190,8 @@ With a completed hall, open [**Seasons → Winter fires → Start heating**](htt
 
 A full reserve can still run out. [Winter fires](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/LaterFires.png) shows how many remaining winter nights your logs would cover at today's demand. Six logs at two per night will keep you warm for three nights. If hauling stopped, choose **Plan 1 shared hauler** while the reserve is full and a reachable woodcutter has spare logs. This staffs the crew immediately. Deliveries wait for space and demand. Only the reserve is protected from workshop use.
 
+If the reserve is short and no reachable rack has a spare log, a woodcutter can take a free hand before routine quarrying. You still need a hauling crew. Logs on their way count toward dispatch, and the hall count changes only on arrival.
+
 With heating on, each occupied cottage starts at half a log per winter supper. [Shelter](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/HallShelter.png) halves its share and furniture halves it again. The village adds the shares and rounds up once. Four sheltered homes use one log instead of two. Empty homes use none.
 
 For shelter, place a home three or four tiles from a completed hall or cottage along either axis, at most one tile off that line. A discovered ridge at least two levels higher exactly three tiles north, south, east or west also works. The preview assumes an occupied home without furniture. Building or removing a neighbour can change the winter forecast.
@@ -275,6 +277,8 @@ Try giving the windmill **Work first** and the bakery [**Haul first**](https://g
 **Developer scenario.** Try bakery A and bakery B. Each temporary valley has eight diners and four loaves. Can you feed everyone twice? Returning to the title restores your regular valley.
 
 When shared stores cover exactly one supper, **Overview → Food** estimates how many more loaves would cover the following meal for the same diners. It counts food already in store. With one supper or less, tap the named bakery delay to inspect today's supply chain. Opening it leaves orders unchanged.
+
+**Villagers help supply your building orders.** When a project lacks planks, a free villager can saw available logs or cut timber for an empty mill before routine extraction. When it lacks stone, a stone quarry can take precedence over logging. Higher construction priorities come first. Villagers deduct materials already delivered or heading to the site. This works with or without a mayor.
 
 **Villagers plan for two suppers.** If tonight is covered and tomorrow is short, an idle villager can bake with available flour or mill grain before taking a routine logging or quarry job. This works while you manage the village or play as Runa. A batch in progress or on its way prevents an extra rush order. Only delivered food counts toward the forecast. Explicit priorities, named jobs and stock targets still apply.
 

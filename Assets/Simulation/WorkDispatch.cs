@@ -74,20 +74,21 @@ namespace Hills
             // Relief includes anyone the regular roster could offer, plus a shared carrier.
             ulong searches=relief.RoutineSearchMask();
             int advanced=-1;
-            bool considerFood=searches==ulong.MaxValue;
+            bool considerRelief=searches==ulong.MaxValue;
             for (int i = 1; i < Sites.Count; i++)
                 if (i != Priority && i!=renewal && i!=supply && i!=advanced && (!directed || Sites[i].Complete) &&
                     !(needsBread && Sites[i].Complete && Sites[i].Kind==Kind.Bakery))
                 {
                     // Preserve earlier farm and building decisions. Allow one
-                    // food job to move ahead of competing routine extraction.
-                    if(considerFood && Sites[i].Complete && Sites[i].Kind is Kind.Quarry or Kind.Woodcutter)
+                    // food or material job to move ahead of competing routine extraction.
+                    if(considerRelief && Sites[i].Complete && Sites[i].Kind is Kind.Quarry or Kind.Woodcutter)
                     {
                         int candidate=SupperJob(i,needsBread);
-                        if(candidate<0) considerFood=false;
+                        if(candidate<0) candidate=MaterialJob(i,scheduler);
+                        if(candidate<0) considerRelief=false;
                         else if(ExtractionNeedsHand(i,scheduler))
                         {
-                            considerFood=false;
+                            considerRelief=false;
                             advanced=candidate;
                             Assign(advanced,scheduler);
                         }
@@ -116,6 +117,73 @@ namespace Hills
             var product=site.Output;
             return (product!=Good.Copper || CopperLeft) && !Stocked(index,product) &&
                 DeliveryRoom(product)>0 && Supply.HasSpace(product);
+        }
+
+        // Only the next undelivered material of a committed project can
+        // change the order. Reuse the bill that already deducts outbound loads.
+        Good ProjectShortage()
+        {
+            int first=-1;
+            BuildingCost bill=default;
+            for(int i=1;i<Sites.Count;i++)
+            {
+                var site=Sites[i];
+                if(site.Complete || site.Suspended || site.Clearing ||
+                    first>0 && site.BuildPriority<=Sites[first].BuildPriority) continue;
+                var remaining=Supply.Remaining(i);
+                if(remaining.Planks+remaining.Stone==0 || !GateReachable(site)) continue;
+                first=i;
+                bill=remaining;
+            }
+            if(first<0) return Good.None;
+            if(bill.Planks>0) return Supply.CanDispatchPlank(first) ? Good.None : Good.Plank;
+            int stone=Sites[first].Kind==Kind.Sawmill ? Available(Good.Stone) : Supply.SpareStone;
+            return stone>0 ? Good.None : Good.Stone;
+        }
+
+        int MaterialJob(int after,WorkerScheduler scheduler)
+        {
+            if(!HallReady) return -1;
+            var competing=Sites[after].Kind;
+            bool heat=Haulers>0 && NeedsHeatDelivery && HallLogSource()==null;
+            Good need=heat ? Good.Log : ProjectShortage();
+            if(need==Good.None || need==Good.Log && competing==Kind.Woodcutter ||
+                need==Good.Stone && competing==Kind.Quarry) return -1;
+
+            if(need!=Good.Log)
+            {
+                if(DeliveryRoom(need)<=0 || !Supply.HasSpace(need)) return -1;
+                foreach(var worker in Workers)
+                    if(worker.Task==Work.Back && worker.Cargo==need ||
+                        worker.Product==need && worker.Task is Work.Out or Work.Processing) return -1;
+            }
+            if(need==Good.Plank)
+            {
+                bool emptyMill=false;
+                for(int i=1;i<Sites.Count;i++)
+                {
+                    var mill=Sites[i];
+                    if(mill.Kind!=Kind.Sawmill || !mill.Complete || mill.Suspended ||
+                        !GateReachable(mill)) continue;
+                    if(mill.Ready==Good.Plank) return -1;
+                    if(Stocked(i,Good.Plank)) continue;
+                    // Only staffed saws can fetch unreserved logs from the hall.
+                    if(mill.Logs==0 && (mill.Feeder || WorkshopLogs==0)) { emptyMill=true; continue; }
+                    if(mill.Feeder || mill.HutFace>=0 || i<=after || i==Priority) continue;
+                    if(scheduler.Staff(mill,i,this).Candidate!=null) return i;
+                }
+                if(!emptyMill || Haulers==0 || competing==Kind.Woodcutter || HallLogSource()!=null ||
+                    Workers.Exists(w=>w.Task is Work.FetchLog or Work.HaulLog)) return -1;
+            }
+            var kind=need==Good.Stone ? Kind.Quarry : Kind.Woodcutter;
+            for(int i=after+1;i<Sites.Count;i++)
+            {
+                var site=Sites[i];
+                if(i!=Priority && site.Complete && site.Kind==kind &&
+                    (kind!=Kind.Quarry || site.Output==Good.Stone) &&
+                    ExtractionNeedsHand(i,scheduler) && GateReachable(site)) return i;
+            }
+            return -1;
         }
 
         int SupperJob(int after,bool urgent)
