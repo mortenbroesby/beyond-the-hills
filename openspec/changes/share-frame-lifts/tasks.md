@@ -1,0 +1,3 @@
+- [ ] 1. Check existing crew lanes and reproduce the lone lift on a staffed warehouse.
+- [ ] 2. Share a board with separate grips and clear the third work position.
+- [ ] 3. Verify crew changes, quiet motion, recovery, solo work and completion in the player.
