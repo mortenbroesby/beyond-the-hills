@@ -21,7 +21,6 @@ namespace Hills
         public string FamilyNews="";
         public int FamilyDay;
 
-        public Site ChildHome(Child child) => Sites.Find(s=>(s.ResidentFaces & (1L<<child.Face))!=0);
         public string ChildName(Child child) => ResidentName(child.Face);
 
         public void SetFamilyTrial(bool enabled)

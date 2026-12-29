@@ -171,6 +171,7 @@ if(args.Contains("--hall-spacing")) { GrowthChecks.Spacing(); return; }
 GrowthChecks.Rules();
 if(args.Contains("--growth")) { GrowthChecks.Run(true); GrowthChecks.Run(false); return; }
 if(args.Contains("--family-growth")) { FamilyChecks.CompareGrowth(); return; }
+HomeAllocationChecks.Run();
 FamilyChecks.Run();
 if(args.Contains("--families")) return;
 SupplyShiftChecks.Run();
