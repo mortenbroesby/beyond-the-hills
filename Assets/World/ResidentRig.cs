@@ -9,6 +9,8 @@ namespace Hills
         // Procedural arm targets for the traveller and the fitted villagers.
         enum Bone { LArm, LSleeve, LHand, RArm, RSleeve, RHand, Count }
 #if VALLEY_PROOF
+        // Fitted arm starts at 10 on the right, with the wrist two bones below.
+        internal Vector3 RightGripAxis => fitted.World[12].MultiplyVector(Vector3.forward).normalized;
         internal Vector3 Palm(int side) => joints[Arm(side)+2].MultiplyPoint3x4(Vector3.zero)*stature;
 #endif
         static int Arm(int side) => (int)(side==0 ? Bone.LArm : Bone.RArm);

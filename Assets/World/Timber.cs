@@ -640,6 +640,8 @@ namespace Hills
                     if(!actor.Trestle || !actor.Trestle.enabled || !actor.Plane || !actor.Plane.enabled)
                         throw new System.Exception("Missing bench plane");
                     var plane=actor.Plane.transform;
+                    if(!actor.Model.IsTraveller && Vector3.Dot(actor.Model.RightGripAxis,Vector3.up)<.999f)
+                        throw new System.Exception("Wrist twisted away from the plane handle");
                     var sole=plane.localPosition;
                     if(Abs(sole.x)>.13f || sole.y<.419f || sole.y>.44f || Abs(sole.z-.355f)>.002f)
                         throw new System.Exception("Plane off board "+sole);

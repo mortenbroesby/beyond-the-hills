@@ -61,7 +61,7 @@ namespace Hills
             Board(new Vector3(0,.049f,0),new Vector3(.012f,.066f,.047f),Slate,Quaternion.Euler(0,0,-28));
             Log(new Vector3(-.064f,.028f,0),new Vector3(-.064f,.074f,0),.014f,Bark,Heart);
             Block(-.064f,.072f,0,.036f,.023f,.035f,Ochre);
-            Beam(new Vector3(.053f,.031f,0),new Vector3(.075f,.103f,0),.023f,Bark);
+            Beam(new Vector3(.064f,.031f,0),new Vector3(.064f,.103f,0),.023f,Bark);
             return Join("Wooden plane");
         }
 
@@ -1150,7 +1150,7 @@ namespace Hills
                 bool bothHands=casting || w.Catch || w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ||
                     w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate;
                 var grip=grounded || firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
-                float pitch=Lerp(150,-32+strike*129,lift);
+                float pitch=planing ? 0 : Lerp(150,-32+strike*129,lift);
                 if(breakingStone) pitch=Lerp(138,-6+strike*94,lift);
                 if(hammering) pitch=Lerp(150,sawing ? 0 : Lerp(3,90,strike*strike),lift);
                 // Keep advancing movement and heading offscreen. Pose samples the current
