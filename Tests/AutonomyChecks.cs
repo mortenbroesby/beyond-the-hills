@@ -119,6 +119,193 @@ static class AutonomyChecks
             ordered.Sites[1].MadeToday>0,"feed both founders unless the player selects quarry work");
     }
 
+    static Town Materials(bool mayor,bool hero,bool stone=false)
+    {
+        var t=Founders(mayor,hero);
+        t.Workers[0].Task=Work.Idle;
+        t.Workers[1].Task=Work.Standby;
+        t.SetStock(Good.Log,0);
+        t.SetStock(Good.Plank,0);
+        t.SetStock(Good.Stone,0);
+        t.SetStock(Good.Bread,4);
+        t.RegisterSite(new Site {Kind=stone ? Kind.Woodcutter : Kind.Quarry,X=-5,Complete=true});
+        t.RegisterSite(new Site {Kind=stone ? Kind.Quarry : Kind.Woodcutter,Z=-5,Complete=true});
+        return t;
+    }
+
+    static Town ColdVillage()
+    {
+        var t=Materials(false,true);
+        t.Day=3*t.SeasonLength;
+        t.HeatingTrial=true;
+        t.RegisterSite(new Site {Kind=Kind.Cottage,X=5,Complete=true});
+        t.FillHomes();
+        return t;
+    }
+
+    static void MaterialLimits()
+    {
+        foreach(string rule in new[]{"off","covered","rack","crew","priority","paused","inbound"})
+        {
+            var t=ColdVillage();
+            switch(rule)
+            {
+                case "off": t.HeatingTrial=false; break;
+                case "covered": t.SetStock(Good.Log,t.HeatTarget); break;
+                case "rack": t.Sites[2].Stores[(int)Good.Log]=1; break;
+                case "crew": t.SetHaulers(0); break;
+                case "priority": t.Prioritize(1); break;
+                case "paused": t.Suspend(2); break;
+                case "inbound":
+                    t.SetStock(Good.Log,t.HeatTarget-1);
+                    t.Workers[1].Task=Work.Back;
+                    t.Workers[1].Cargo=Good.Log;
+                    t.Workers[1].X=-4;
+                    break;
+            }
+            t.Tick(.05f,busy:true);
+            Check(t.Workers[0].SiteIndex==1,"no extra cutting for "+rule);
+        }
+        foreach(string rule in new[]{"paid","suspended","travelling","higher order","saw closed","priority"})
+        {
+            var t=Materials(false,false);
+            t.SetStock(Good.Log,1);
+            t.RegisterSite(new Site {Kind=Kind.Sawmill,X=5,Complete=true});
+            t.RegisterSite(new Site {Kind=Kind.Cottage,Z=5});
+            switch(rule)
+            {
+                case "paid": t.Sites[4].Planks=1; break;
+                case "suspended": t.Suspend(4); break;
+                case "travelling":
+                    t.Workers[1].Task=Work.Out;
+                    t.Workers[1].SiteIndex=4;
+                    t.Workers[1].Cargo=Good.Plank;
+                    break;
+                case "higher order":
+                    t.RegisterSite(new Site {Kind=Kind.Bakery,X=-5,Z=5,Planks=1,BuildPriority=1});
+                    break;
+                case "saw closed": t.Suspend(3); break;
+                case "priority": t.Prioritize(1); break;
+            }
+            t.Tick(.05f,busy:true);
+            Check(t.Workers[0].SiteIndex==1 && t.Available(Good.Log)==1,"no extra sawing for "+rule);
+        }
+        var mixed=Materials(false,false);
+        mixed.SetStock(Good.Log,1);
+        mixed.RegisterSite(new Site {Kind=Kind.Sawmill,X=5,Complete=true,Motor=true,Feeder=true});
+        mixed.RegisterSite(new Site {Kind=Kind.Sawmill,Z=5,Complete=true});
+        mixed.RegisterSite(new Site {Kind=Kind.Cottage,Z=5,X=-5});
+        mixed.Tick(.05f,busy:true);
+        Check(mixed.Workers[0].SiteIndex==4 && mixed.Workers[0].Cargo==Good.Log,
+            "an empty feeder cannot hide a staffed mill able to collect a hall log");
+
+        var winter=ColdVillage();
+        winter.Workers[1].Task=Work.Idle;
+        winter.Tick(.05f,busy:true);
+        Check(winter.Available(Good.Log)==0 && winter.Workers[0].Task==Work.Chop,"no instant firewood");
+        winter=BreadRouteChecks.Copy(winter);
+        for(int i=0;i<90 && winter.Available(Good.Log)==0;i++) winter.Tick(1,busy:true);
+        Check(winter.Available(Good.Log)>0,"deliver a real log after restore");
+    }
+
+    static void MaterialChoice(bool mayor,bool hero)
+    {
+        foreach(string need in new[]{"heat","cut","saw","stone"})
+        {
+            var t=Materials(mayor,hero,need=="stone");
+            if(need=="heat")
+            {
+                t.Day=3*t.SeasonLength;
+                t.HeatingTrial=true;
+                t.RegisterSite(new Site {Kind=Kind.Cottage,X=5,Complete=true});
+                t.FillHomes();
+                Check(t.HeatTarget>0 && t.Haulers>0,"autumn reserve");
+            }
+            else
+            {
+                t.RegisterSite(new Site {Kind=Kind.Sawmill,X=5,Complete=true});
+                if(need=="saw") t.SetStock(Good.Log,1);
+                t.RegisterSite(new Site {Kind=Kind.Bakery,Z=5,Planks=need=="stone" ? 1 : 0});
+            }
+            t.Tick(.05f,busy:true);
+            int expected=need=="saw" ? 3 : 2;
+            var w=t.Workers[0];
+            Check(w.SiteIndex==expected && t.GuidingHero==hero && t.Planning==mayor,
+                $"prepare {need} mayor={mayor} hero={hero} actual={w.SiteIndex} {w.Task} {t.Sites[expected].Status}");
+        }
+    }
+
+    static Town WinterFood(bool mayor=false,bool hero=true)
+    {
+        var t=Food(mayor,hero);
+        t.SetStock(Good.Bread,2);
+        t.Day=3*t.SeasonLength;
+        return t;
+    }
+
+    static void SeasonalWork()
+    {
+        foreach(bool quick in new[]{false,true})
+        foreach(bool mayor in new[]{false,true})
+        foreach(bool hero in new[]{false,true})
+        foreach(bool autumn in new[]{true,false})
+        foreach(bool after in new[]{false,true})
+        {
+            var t=WinterFood(mayor,hero);
+            t.Day=1; // Select the calendar while still in its first year.
+            t.ShortFirstYear=quick;
+            t.Day=(autumn ? 3 : 4)*t.SeasonLength-2;
+            t.DayTick=Town.SupperTick+(after ? 1 : -2);
+            var view=t.WinterOutlook(true);
+            bool boost=autumn ? after : !after;
+            Check(t.LoavesShortForTwo()==0 && (view.Nights>0 && view.LoavesMissing>0)==boost,$"readiness boundary {t.Day} quick={quick} autumn={autumn} after={after}");
+            t.Tick(.05f,busy:true);
+            Check(t.Workers[1].SiteIndex==(boost ? 2 : 1) && t.GuidingHero==hero && t.Planning==mayor,
+                $"winter reserve quick={quick} mayor={mayor} hero={hero} autumn={autumn} after={after} job={t.Workers[1].SiteIndex}");
+        }
+    }
+
+    static void WinterReserve()
+    {
+        foreach(string rule in new[]{"packed","mixed","priority","heating","spring","blocked cutter"})
+        {
+            var t=WinterFood();
+            int expected=1;
+            switch(rule)
+            {
+                case "packed": t.PackedSupper=true; break;
+                case "mixed": t.Fish=1; t.Berries=1; break;
+                case "priority": t.Prioritize(1); break;
+                case "spring":
+                    t.Day=4*t.SeasonLength;
+                    t.SetStock(Good.Bread,1);
+                    expected=2;
+                    break;
+                case "heating":
+                case "blocked cutter":
+                    t.Workers[0].Task=Work.Idle;
+                    t.Workers[1].Task=Work.Standby;
+                    t.RegisterSite(new Site {Kind=Kind.Cottage,Z=5,Complete=true});
+                    t.RegisterSite(new Site {Kind=Kind.Woodcutter,X=-5,Z=-5,Complete=true});
+                    t.FillHomes();
+                    t.HeatingTrial=true;
+                    if(rule=="blocked cutter") t.Suspend(5);
+                    expected=rule=="heating" ? 5 : 2;
+                    break;
+            }
+            t.Tick(.05f,busy:true);
+            int worker=t.HeatingTrial ? 0 : 1;
+            Check(t.Workers[worker].SiteIndex==expected,$"seasonal limit {rule} actual {t.Workers[worker].SiteIndex}");
+        }
+        var village=WinterFood();
+        village.Tick(1,busy:true);
+        Check(village.Available(Good.Bread)==2 && village.Workers[1].SiteIndex==2,"third meal still needs work");
+        village=BreadRouteChecks.Copy(village);
+        for(int i=0;i<90 && village.Available(Good.Bread)==2;i++) village.Tick(1,busy:true);
+        Check(village.Available(Good.Bread)>2 && village.WinterOutlook(true).LoavesMissing==0,
+            "deliver winter bread after restore");
+    }
+
     static void ReserveChoices(bool mayor,bool hero)
     {
         foreach(string input in new[]{"grain","flour","at oven"})
@@ -229,6 +416,9 @@ static class AutonomyChecks
         SupperDeadline();
         FollowingSupper();
         ReserveLimits();
+        SeasonalWork();
+        WinterReserve();
+        MaterialLimits();
         SuppliedMill(false);
         SuppliedMill(true);
         InactiveExtraction();
@@ -245,6 +435,7 @@ static class AutonomyChecks
         foreach(bool mayor in new[]{true,false})
         foreach(bool hero in new[]{false,true})
         {
+            MaterialChoice(mayor,hero);
             ReserveChoices(mayor,hero);
             Saw(mayor,hero,false);
             Saw(mayor,hero,true);

@@ -114,6 +114,16 @@ namespace Hills
 
         public int SuppersUntilSpring => DaysToChange+(3-(int)CurrentSeason)*SeasonLength-(DayTick>=SupperTick ? 1 : 0);
 
+        int WinterNights(int suppers,int remaining) =>
+            Math.Max(0,suppers-Math.Max(0,remaining-SeasonLength));
+
+        // Follow Readiness without estimating crops or calculating heating per job.
+        int WorkSupperTarget()
+        {
+            int remaining=SuppersUntilSpring;
+            return remaining>=3 && WinterNights(3,remaining)>0 ? 3 : 2;
+        }
+
         public readonly struct WinterPlan
         {
             public readonly int Suppers, Fed, Nights, Warm, LoavesMissing, LogsMissing, GrainEstimate;
@@ -122,7 +132,7 @@ namespace Hills
                 int remaining=t.SuppersUntilSpring;
                 Suppers=nextThree ? Math.Min(3,remaining) : remaining;
                 Fed=t.RehearseSuppers(t.Villagers,true,Suppers,out LoavesMissing);
-                Nights=Math.Max(0,Suppers-Math.Max(0,remaining-t.SeasonLength));
+                Nights=t.WinterNights(Suppers,remaining);
                 int demand=t.HeatingTrial ? t.HeatDemand : 0;
                 int logs=t.Available(Good.Log);
                 Warm=demand>0 ? Math.Min(Nights,logs/demand) : 0;
