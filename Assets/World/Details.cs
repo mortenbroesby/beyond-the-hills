@@ -474,7 +474,7 @@ namespace Hills
                     {
                         mesh=log;
                         int slot=n-1;
-                        at=new Vector3(-1.52f,.386f+.25f*(slot/2),-.656f+.242f*(slot%2));
+                        at=new Vector3(-1.52f,.386f+.25f*(slot/2),BuildingModel.SawDeckZ+.242f*(slot%2-.5f));
                     }
                     else
                     {
