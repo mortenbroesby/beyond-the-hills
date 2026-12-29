@@ -15,3 +15,12 @@ The completed Village Hall SHALL combine a carved gathering porch and swept gabl
 #### Scenario: Clean hall finish
 - **WHEN** viewed from the entrance or village camera
 - **THEN** the hall matches the clean comparison with timber steps, unstained stone and varied shingles with sparse moss
+
+#### Scenario: Approaching a completed hall
+- **WHEN** a player circles a completed Village Hall
+- **THEN** a narrow packed-earth path rounds all four corners and broadens at the porch
+- **AND** nearby roads and the village square retain their access and appearance
+
+#### Scenario: No finished hall
+- **WHEN** the hall is absent, under construction or shown as a solo shelter
+- **THEN** the meadow has no hall loop and no automatic road connections

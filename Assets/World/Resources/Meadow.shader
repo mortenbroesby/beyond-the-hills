@@ -12,7 +12,7 @@ Shader "Valley/Meadow" {
  #include "Valley.cginc"
  float4 _Current_TexelSize;
  float _Hillside;
- float4 _CurveScale, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight;
+ float4 _CurveScale, _Footpaths_TexelSize, _Routes_TexelSize, _InnGate, _CampLight, _HallApron;
  sampler2D _Current, _MainTex, _Routes, _Footpaths, _Clover;
  struct v2f { float4 pos:SV_POSITION; float2 world:TEXCOORD0; float light:TEXCOORD1; float3 habitat:TEXCOORD2; float slope:TEXCOORD3; float elevation:TEXCOORD4; float2 shoreData:TEXCOORD5; float4 river:TEXCOORD6; float4 flux:TEXCOORD7; };
  v2f vert(appdata_full v){
@@ -144,8 +144,19 @@ Shader "Valley/Meadow" {
         float trail=abs(offset+.16*bend.y)*.62+smoothstep(10,13,gate.x);
         track=min(track,trail+1-smoothstep(.35,1.4,gate.x));
     }
-    // Footfall packs the centre. Broken edges let the meadow show through.
     float grain=valleyNoise(p*6.4);
+    // A fixed verge around the hall joins the road surface without creating road edges.
+    float2 hall=p-_HallApron.xy;
+    if(dot(hall,hall)<16 && dot(_HallApron.zw,_HallApron.zw)>.5) {
+        float2 local=float2(dot(hall,_HallApron.zw),dot(hall,float2(-_HallApron.w,_HallApron.z)));
+        float porch=smoothstep(.55,1.1,local.y)*(1-smoothstep(.15,1.32,abs(local.x)));
+        float2 corner=abs(local+float2(0,.5)+.17*bend)-float2(1.20,1.07);
+        float loopDistance=length(max(corner,0))+min(max(corner.x,corner.y),0)-.69;
+        float width=.76+.13*bend.y+.88*porch;
+        float tread=abs(loopDistance)/width;
+        track=min(track,tread*(1+.48*(grain-.5)+.28*(grit-.5)));
+    }
+    // Footfall packs the centre. Broken edges let the meadow show through.
     float edge=track+.075*bend.x+.065*(grain-.5)+.035*(grit-.5);
     float worn=1-smoothstep(.15,.295,edge);
     float3 earth=lerp(float3(.45,.32,.19),float3(.75,.59,.39),
