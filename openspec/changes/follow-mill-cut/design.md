@@ -1,0 +1,3 @@
+Use the existing log mesh, place it on the rollers at its own radius and move the feed with the existing stroke. Reserve the first part for approaching the blade. Drive the powered gripper and rollers from the same saved feed position. At the blade split the visible length between bark and a fresh sawn section. It represents the cut before the actual output count is known. Only the simulation awards planks, including bonuses. Slide those boards along the rollers and down to the output deck. Use the same length for carried and stored planks. Keep reduced motion stationary and avoid separate simulation state.
+
+Check the existing saw-feed, trade-shift and powered journeys, recovery, both layouts and actual frames. Keep recording tools outside the game.
