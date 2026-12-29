@@ -11,8 +11,8 @@ namespace Hills
             // Two fresh faces, either side of the vertical kerf.
             for(int side=-1;side<=1;side+=2)
             {
-                Block(0,.70f,side*.063f,.72f,.202f,.114f,Heart);
-                Block(0,.806f,side*.063f,.72f,.012f,.106f,Pine);
+                Block(0,-.005f,side*.052f,ValleyWorld.CutLength,.19f,.096f,Heart);
+                Block(0,.095f,side*.052f,ValleyWorld.CutLength,.01f,.09f,Pine);
             }
             return Join("Sawn timber");
         }
@@ -22,7 +22,16 @@ namespace Hills
     {
         Mesh log, plank, sawnTimber;
 
-        static Vector3 Outfeed(int slot) => new(1.52f,.32f+.12f*(slot/2),BuildingModel.SawDeckZ+.266f*(slot%2-.5f));
+        internal const float CutLength=.66f;
+        const float MillDeck=1.52f, RollerTop=.583f, BladeZ=.04f;
+        const float Approach=MillDeck-CutLength/2;
+
+        // Travel quickly to the blade, then feed slowly through the teeth.
+        static float Travel(float stroke) => stroke<.25f
+            ? Approach*SmoothStep(0,1,stroke*4)
+            : Approach+CutLength*InverseLerp(.25f,1,stroke);
+
+        static Vector3 Outfeed(int slot) => new(MillDeck,.31f+.10f*(slot/2),BuildingModel.SawDeckZ+.266f*(slot%2-.5f));
 
         // Reach uses the last part of the actual trip. The short follow-through
         // belongs to the walker and is never part of a checkpoint.
@@ -39,7 +48,7 @@ namespace Hills
         }
 
         static Vector3 Infeed(int slot) =>
-            new(-1.52f,.386f+.25f*(slot/2),BuildingModel.SawDeckZ+.242f*(slot%2-.5f));
+            new(-MillDeck,.363f+.206f*(slot/2),BuildingModel.SawDeckZ+.21f*(slot%2-.5f));
 
         static readonly Quaternion StoredDirection=Quaternion.Euler(0,-90,0);
 
@@ -161,12 +170,15 @@ namespace Hills
             var mill=rack.Site;
             if(rack.Arrival<1)
             {
-                rack.Arrival=reduced ? 1 : Min(1,rack.Arrival+delta/.38f);
-                float t=SmoothStep(0,1,rack.Arrival);
+                rack.Arrival=reduced ? 1 : Min(1,rack.Arrival+delta/.64f);
+                float run=SmoothStep(0,1,rack.Arrival/.58f);
+                float lower=SmoothStep(0,1,InverseLerp(.58f,1,rack.Arrival));
                 for(int slot=0;slot<mill.ReadyCount;slot++)
                 {
                     var board=rack.Pieces[rack.Inputs+slot];
-                    board.localPosition=Vector3.Lerp(new Vector3(.95f,.71f+slot*.12f,.04f),Outfeed(slot),t);
+                    var onBed=new Vector3(Lerp(CutLength/2,MillDeck,run),RollerTop+.05f+.10f*slot,BladeZ);
+                    board.localPosition=Vector3.Lerp(onBed,Outfeed(slot),lower)
+                        +Vector3.up*(.44f*lower*(1-lower));
                 }
             }
             float cut=0;
@@ -192,21 +204,22 @@ namespace Hills
             }
             // Keep the working wood out of the finished stock count. The
             // trailing end of the log and leading boards share the blade plane.
-            bool moving=!reduced && rack.Inputs>0 && cut>0;
+            float distance=reduced ? 0 : Travel(cut);
+            float split=Clamp01((distance-Approach)/CutLength);
+            bool moving=rack.Inputs>0 && split>0;
             if(rack.Cut && rack.Cut.gameObject.activeSelf!=moving) rack.Cut.gameObject.SetActive(moving);
             if(rack.Inputs>0)
             {
                 var raw=rack.Pieces[0];
-                float left=moving ? 1-cut : 1;
-                raw.localScale=new Vector3(left,1,1);
-                raw.localPosition=Vector3.right*(reduced ? 0 : -.96f*left);
+                raw.localScale=new Vector3(1-split,1,1);
+                float centre=-MillDeck+distance-split*CutLength/2;
+                raw.localPosition=new Vector3(centre,RollerTop+.103f,BladeZ);
                 if(rack.Roll<1)
                 {
                     rack.Roll=reduced || moving ? 1 : Min(1,rack.Roll+delta/.38f);
                     float roll=SmoothStep(0,1,InverseLerp(.25f,1,rack.Roll));
-                    raw.localScale=Vector3.Lerp(new Vector3(.66f/1.9f,.71f,.71f),raw.localScale,roll);
-                    var centre=Vector3.Scale(raw.localScale,new Vector3(.01f,.727f,.04f));
-                    raw.localPosition=Vector3.Lerp(Infeed(0)-centre,raw.localPosition,roll);
+                    raw.localPosition=Vector3.Lerp(Infeed(0),raw.localPosition,roll)
+                        +Vector3.up*(.86f*roll*(1-roll));
                 }
             }
             if(!moving) return;
@@ -215,8 +228,8 @@ namespace Hills
                 if(!sawnTimber) sawnTimber=Keep(new BuildingModel().SawnTimber());
                 rack.Cut=Draw("Sawn timber",sawnTimber,solidSurface,rack.House).transform;
             }
-            rack.Cut.localPosition=new Vector3(.95f*cut,0,.04f);
-            rack.Cut.localScale=new Vector3(1.9f*cut/.72f,1,1);
+            rack.Cut.localPosition=new Vector3(CutLength*split/2,RollerTop+.10f,BladeZ);
+            rack.Cut.localScale=new Vector3(split,1,1);
         }
 
         static int BoardsLeft(Site site) => site.Stage switch
@@ -310,7 +323,7 @@ namespace Hills
                 };
                 return i%16<8 ? edge : -edge;
             }
-            var end=Vector3.right*(round ? .33f : .36f);
+            var end=Vector3.right*(CutLength/2);
             var cut=new Color(1,.79f,.49f);
             for(int i=0;i<sides;i++)
             {
@@ -355,6 +368,30 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        internal Vector3 CheckMillGrip(Site mill)
+        {
+            var rack=racks.Find(r=>r.Site==mill);
+            var grip=rack.Feeder.Claw.localPosition;
+            var raw=rack.Pieces[0].localPosition;
+            if(Vector3.Distance(grip,raw+new Vector3(-.2f,.104f,0))>.005f)
+                throw new System.Exception("Powered gripper missed timber "+grip+" vs "+raw);
+            return grip;
+        }
+
+        internal void CheckOutput(Site mill)
+        {
+            var rack=racks.Find(r=>r.Site==mill);
+            if(rack.Count!=mill.Logs+mill.ReadyCount || rack.Inputs!=mill.Logs ||
+                Abs(plank.bounds.size.x-log.bounds.size.x)>.001f)
+                throw new System.Exception("Mill output count or length");
+            for(int i=rack.Inputs;i<rack.Count;i++)
+            {
+                var piece=rack.Pieces[i];
+                if(piece.GetComponent<MeshFilter>().sharedMesh!=plank || piece.localScale!=Vector3.one)
+                    throw new System.Exception("Output differs from carried plank");
+            }
+        }
+
         internal void CheckStoredTimber(Site shed)
         {
             var rack=racks.Find(r=>r.Site==shed);
@@ -443,7 +480,7 @@ namespace Hills
                     throw new System.Exception("Log released across the rack");
             }
             var piece=rack.Pieces[0];
-            var centre=site.Kind==Kind.Sawmill ? piece.TransformPoint(new Vector3(.01f,.727f,.04f)) : piece.position;
+            var centre=piece.position;
             // The disabled renderer retains the last hand position relative to the planted feet.
             if(Vector3.Distance(centre,carrier.Solid.transform.position)>.035f)
                 throw new System.Exception("Timber jumped on release "+site.Kind+" "+centre+" from "+carrier.Solid.transform.position);

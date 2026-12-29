@@ -1010,12 +1010,6 @@ namespace Hills
             Block(.72f,1.25f,.14f,.29f,.17f,.074f,Iron);
         }
 
-        internal Mesh SawLog()
-        {
-            Log(new Vector3(-.94f,.727f,.04f),new Vector3(.96f,.727f,.04f),.145f,Bark,Heart);
-            return Join("Log on saw");
-        }
-
         internal Mesh MillAxle(int bank,int extra)
         {
             // A timber outboard bearing and a raised axle cross the dry lip.
