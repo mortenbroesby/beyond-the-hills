@@ -27,6 +27,9 @@ Shader "Valley/Illustration" {
         v.vertex.x+=_Sway*v.texcoord.y*bend;
         v.vertex.y+=_Sway*.38*v.texcoord.y*(v.texcoord.x-.5)*bend;
     }
+    // Keep the pivot at the trunk while opening gaps between birch crowns.
+    if(_SunlitRidge>.5 && _Canopy>1.5)
+        v.vertex.x=.5+(v.vertex.x-.5)*.76;
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=mul(unity_ObjectToWorld,v.vertex).xyz;
     o.uv=v.texcoord.xy;
@@ -48,7 +51,7 @@ Shader "Valley/Illustration" {
     if(_Canopy>.5) c=seasonalLeaves(c,_Canopy,smoothstep(.22,.62,c.g));
     if(_SunlitRidge>.5 && _Canopy>1.5) {
         float green=foliage*(1-_Seasons.w-_Seasons.z);
-        float3 sage=lerp(float3(.71,.74,.94),float3(1,.83,.76),smoothstep(.36,.96,i.uv.y));
+        float3 sage=lerp(float3(.61,.67,.91),float3(1.09,.86,.63),smoothstep(.36,.96,i.uv.y));
         c=lerp(c,c*sage,green);
     }
     c*=1-.09*(1-smoothstep(.04,.31,i.uv.y));

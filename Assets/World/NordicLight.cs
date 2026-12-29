@@ -79,7 +79,7 @@ namespace Hills
                 if(!tree || !root.gameObject.activeSelf) continue;
                 int x=Town.Parent(area.GX),z=Town.Parent(area.GZ);
                 if(Abs(x-fieldCentre.x)>35 || Abs(z-fieldCentre.y)>35 || !town.Known(x,z)) continue;
-                Stamp(root.position.x,-root.position.z,1.63f,.9f,0,crown:true);
+                Stamp(root.position.x,-root.position.z,1.63f,town.Hillside ? .49f : .9f,0,crown:true);
             }
             foreach(var tree in town.Trees)
                 Stamp(Town.FineCentre(tree.GX),Town.FineCentre(tree.GZ),1.38f,.9f,0,crown:tree.Ripe);
