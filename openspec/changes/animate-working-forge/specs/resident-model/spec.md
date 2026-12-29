@@ -28,3 +28,8 @@ The village SHALL depict a working blacksmith with an assigned operator and a me
 
 - **WHEN** the smithy frame goes up
 - **THEN** four round log columns carry the roof and the open front leaves the striking area visible
+
+#### Scenario: An open quench bucket
+
+- **WHEN** the finished forge is viewed from the village
+- **THEN** the quench bucket has a visible opening, a handle and a waterline below the wooden rim

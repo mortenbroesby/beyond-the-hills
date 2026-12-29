@@ -5,6 +5,7 @@
 - [x] 1.3 Reproduce the approved long-arm forge, stroke and impact in all orientations.
 - [x] 1.4 Pose the assigned resident with apron, tongs and treadle, then restore normal work.
 - [x] 1.5 Check the four round log columns and the clear view through the front.
+- [ ] 1.6 Inspect the partially filled bucket from the playable camera.
 
 ## 2. Review
 

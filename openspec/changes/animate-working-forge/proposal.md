@@ -11,3 +11,5 @@ Replace the finished exterior with the approved open forge. Show the real operat
 Village rendering, operator poses, grid allocation, workshop inspector, motor validation, player checks and tests. No migration or deployment.
 
 The owner requested a four-post roundwood frame for the open smithy.
+
+The owner requested an open, partly filled quench bucket that reads clearly from the village camera.
