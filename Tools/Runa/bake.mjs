@@ -77,9 +77,24 @@ function armMark(mesh, x) {
   return Math.sign(x) * .81;
 }
 
+// Rest-space metres on the approved travelling face. Ease the lip corners
+// up into the cheeks and soften the inward slope of the brows.
+function softenExpression(position) {
+  for (let i = 0; i < position.count; i++) {
+    const x = Math.abs(position.getX(i)), y = position.getY(i);
+    if (position.getZ(i) < .06) continue;
+    const corner = T.MathUtils.smoothstep(x, .003, .026)
+      * (1 - T.MathUtils.smoothstep(x, .028, .05));
+    const smile = corner * Math.exp(-(((y - 1.482) / .017) ** 2));
+    const brow = Math.exp(-(((x - .016) / .017) ** 2 + ((y - 1.562) / .008) ** 2));
+    position.setY(i, y + .0055 * smile + .0028 * brow);
+  }
+}
+
 scene.traverse((o) => {
   if (!o.isMesh) return;
   const { position, uv, color } = o.geometry.attributes;
+  if (o.name === 'Face') softenExpression(position);
   const map = slot(o.material);
   const base = vertices.length;
   for (let i = 0; i < position.count; i++) {
