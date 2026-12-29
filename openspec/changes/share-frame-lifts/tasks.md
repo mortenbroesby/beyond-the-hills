@@ -35,3 +35,8 @@ Reviewed matched 50-frame warehouse samples against #506. The plane is about one
 ValleyBuild.ProofMac passed crew at 1100 × 680 and 390 × 844 with grip, sole, tool, release and quiet pose checks. Worker-motion, saw-feed, recovery, carry-fish and runa-stride passed at 1280 × 720. The footage shows the regular village builder. No dedicated shot of Runa using the plane, Web test or physical phone check.
 
 Review found the hammer swing still rotated the fitted right wrist around a stationary grip. Aligned the rear handle vertically and locked the wrist pitch. The proof now checks the fitted wrist axis through the stroke in addition to the two target positions. Repeated all seven player runs successfully.
+
+## Forward stroke after #507
+
+- [ ] 11. Align the bench, grips and weight transfer with the builder's forward direction.
+- [ ] 12. Check outward contact, lighter return and grip alignment in the player and compare the footage.
