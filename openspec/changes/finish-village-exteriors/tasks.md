@@ -19,3 +19,4 @@
 - [ ] 5. Open the sawmill and verify its equipment and exterior picking.
 - [ ] 6. Check the updated player views and record limits.
 - [ ] 7. Correct the quarry load, winch and operator, then inspect one complete cycle and parked states.
+- [ ] 8. Replace the old quarry pick proof with winch and cargo checks in trade-shift and retain delivery verification.

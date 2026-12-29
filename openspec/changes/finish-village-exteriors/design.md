@@ -19,3 +19,5 @@ The building-taps scenario stopped before reaching workshops. In personal play I
 ## Quarry cycle
 
 Separate the load from the wood and rope. Use the existing stone timer and its production duration for travel, a loading pause at the actual centre cut, and a loaded rise to collection. Leave an empty skip at rest. Share the duration calculation with production without changing its result. Align the operator with the crank on the front apron, follow the handle with the working hand and clear the space for the operator. Check the sequence and recovery in the player, with a quiet stationary pose for reduced motion.
+
+The trade-shift proof still explicitly demands a swinging pick. Replace that expectation with checks at empty descent, bottom, loaded return and reduced motion in the same journey, keeping delivery and the separate cave pick intact. Use the same winch for copper with an ore-coloured load. Keep the sampled duration stable through benefit changes during a shift.
