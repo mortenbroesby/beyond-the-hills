@@ -13,7 +13,7 @@ A combines speed with the ability to select any other object. If A produces a wr
 
 For two firs, even at different distances within reach, show **Choose**. Tapping either trunk selects it directly. Where the trunks overlap, offer a short list with matching highlights so the player can tell them apart. Selecting a row previews the tree. Only **Cut fir** starts work. If one tree disappears while the finger is on **Choose**, release cannot become a cut.
 
-The comparison used simulated controls over player captures. The targeting decision leaves major HUD layout changes for owner review before implementation and keeps the existing visual identity.
+The comparison used simulated controls over player captures. The owner approved building and testing this lower edge for chopping and fishing within the existing visual identity.
 
 ## What changes on screen
 

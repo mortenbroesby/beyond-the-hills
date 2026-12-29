@@ -4,7 +4,7 @@
 - [x] 0.2 Trace hidden alternate routes, interruption hazards and first-day timing. Compare four mobile games and both platforms' guidance.
 - [x] 0.3 Test the labelled phone comparison for A and B including a blocked action and village placement. Record preview scope and review evidence.
 - [x] 0.4 Record the [owner’s targeting choice](design.md#selected-interaction). A leads when clear and B resolves ambiguity.
-- [ ] 0.5 Review the proposed HUD hierarchy with the owner before implementing major layout changes.
+- [x] 0.5 Owner approved the comparison layout for the first playable chopping and fishing pass. Keep the joystick left and named action right with Pack and Actions beside it.
 
 ## 1. Baseline and input safety
 
