@@ -26,3 +26,9 @@ Second cut. The owner selected the seated skiff, Signe at the bank and Lantern N
 - [x] 3.7 Integrate the approved paintings, camera sweeps, text and cue. Verify bypass and timing.
 
 The Red Ribbon uses original painted art and an instrumental Sound cue. No external recording. Mac river-opening passed at 390×844 and 1280×720 with readable subject crops, a 37.1-second handoff, immediate skip, actual catch and ordinary resume. Mac lantern-night passed at both sizes. Hardware phone review remains open.
+
+## 4. Landing alongside
+- [x] 4.1 Check the approach and side exit on both maps in the packaged player.
+- [x] 4.2 Review the weight shift and step at phone and desktop sizes and recheck Skip and delivery.
+
+The original ProofMac skiff-flat failed with “Bow points at Signe”. After fitting the glide to the bank, skiff-flat at 960×540 and skiff-hills at 390×844 passed the heading, crossing and dry handoff checks. Reviewed both 131-frame sequences at 20 Hz. River-opening passed at 390×844 and 1280×720 including skip, letter, fishing and resume. Phone framing was captured on Mac. Physical phone and WebGL were not retested for this change.
