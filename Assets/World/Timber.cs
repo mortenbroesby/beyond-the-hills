@@ -22,7 +22,7 @@ namespace Hills
     {
         Mesh log, plank, sawnTimber;
 
-        static Vector3 Outfeed(int slot) => new(1.52f,.32f+.12f*(slot/2),-.668f+.266f*(slot%2));
+        static Vector3 Outfeed(int slot) => new(1.52f,.32f+.12f*(slot/2),BuildingModel.SawDeckZ+.266f*(slot%2-.5f));
 
         void CutTimber(Rack rack,float delta,bool reduced)
         {

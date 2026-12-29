@@ -2569,7 +2569,7 @@ namespace Hills
                 "bread-staff" => (540,544),
                 "bread-route" => (544,549),
                 "orders" => (1816,1822),
-                "trade-shift" => (1802,1816),
+                "trade-shift" => (1802,1819),
                 "bread-shift" => (800,1802),
                 "roots" => (0,12),
                 "fields" => (549,556),
@@ -2698,7 +2698,7 @@ namespace Hills
                     return;
                 }
                 // After the branch capture, try to close the loop via the workshop gate.
-                if(frame==349 && tool==Tool.Inspect)
+                if(scenario==null && frame==349 && tool==Tool.Inspect)
                 {
                     RoadMode();
                     RoadPoint(new Vector2Int(3,3));
@@ -2711,7 +2711,7 @@ namespace Hills
                     Debug.Log("VALLEY second workshop route rejected");
                     return;
                 }
-                if(frame==349) Back();
+                if(scenario==null && frame==349) Back();
                 frame++;
                 var action=scenario switch
                 {

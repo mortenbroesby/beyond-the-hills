@@ -51,7 +51,7 @@ static class NeighbourWalkChecks
         var restored=BreadRouteChecks.Copy(t);
         var a=restored.Workers[0];
         var b=restored.Workers[1];
-        Check(restored.GreetingPartner(a)==b && restored.GreetingPose(a,b)==t.GreetingPose(m,e),
+        Check(restored.GreetingPartner(a)==b && restored.GreetingPartner(b)==a,
             "Resume the same conversation after loading");
         b.X++;
         Check(restored.GreetingPartner(a)==null,"Wait for both arrivals");

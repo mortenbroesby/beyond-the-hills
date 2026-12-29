@@ -344,6 +344,38 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
 #if VALLEY_PROOF
+        internal Vector3 WorkerPalm(Worker worker,int side)
+        {
+            var actor=walkers[town.Workers.IndexOf(worker)];
+            return actor.Body.transform.TransformPoint(actor.Model.Palm(side));
+        }
+
+        internal bool CheckBenchContact(Worker worker)
+        {
+            var actor=walkers[town.Workers.IndexOf(worker)];
+            var bench=actor.Trestle.transform;
+            var tool=actor.Hammer.transform;
+            var hand=WorkerPalm(worker,1);
+            var brace=bench.InverseTransformPoint(WorkerPalm(worker,0));
+            if(Vector3.Distance(hand,tool.position)>.002f || brace.x>-.08f || brace.x<-.27f ||
+                Abs(brace.y-.45f)>.02f || Abs(brace.z-.39f)>.07f)
+                throw new System.Exception("Lost tool grip or bracing hand "+brace);
+            if(actor.ToolFilter.sharedMesh==frameSaw)
+            {
+                var cut=tool.InverseTransformPoint(bench.TransformPoint(new Vector3(.235f,.418f,.39f)));
+                var near=tool.InverseTransformPoint(bench.TransformPoint(new Vector3(.235f,.418f,.31f)));
+                if(Abs(cut.x)>.005f || Abs(cut.y+.092f)>.005f || cut.z>.46f || near.z<.10f)
+                    throw new System.Exception("Moving saw leaves the cut or grip hits wood "+near);
+                return false;
+            }
+            var face=tool.TransformPoint(new Vector3(0,.172f,.063f));
+            var peg=bench.TransformPoint(new Vector3(.138f,.438f,.442f));
+            return Vector3.Distance(face,peg)<.001f;
+        }
+
+        internal Vector3 StandingHead(Worker worker) =>
+            walkers[town.Workers.IndexOf(worker)].Body.transform.Find("Joint 4").localPosition;
+
         internal float StrideWeight(Worker worker) => walkers[town.Workers.IndexOf(worker)].Weight;
 
         internal void VerifyStrike(Worker worker)
@@ -388,7 +420,7 @@ namespace Hills
             public ResidentRig Model;
             public MeshFilter Bag;
             public Vector3 Heading=Vector3.back;
-            public float Cycle, Weight, Run, Setup;
+            public float Cycle, Weight, Run, Setup, Rest;
         }
         readonly List<Walker> walkers=new List<Walker>();
         Mesh charge,coal,bars,flatPack,basket,carrots,potatoes,freightCrate;
@@ -591,6 +623,21 @@ namespace Hills
             return Vector2.SmoothDamp(from,target,ref velocity,.105f,Mathf.Infinity,dt);
         }
 
+        static float HammerStroke(float phase,bool reduced)
+        {
+            // The final recoil leads into the next lift. Hold contact for
+            // about a tenth of a second so the blow reads at village speed.
+            if(reduced) return 1;
+            const float rebound=.87f;
+            if(phase<.54f) return SmoothStep(rebound,0,phase/.54f);
+            if(phase<.74f)
+            {
+                float drop=InverseLerp(.56f,.74f,phase);
+                return drop*drop;
+            }
+            return SmoothStep(1,rebound,InverseLerp(.84f,1,phase));
+        }
+
         internal static Quaternion TurnBody(Quaternion from,Vector3 heading,float dt) =>
             Quaternion.RotateTowards(from,Quaternion.LookRotation(heading),dt*600);
 
@@ -725,6 +772,9 @@ namespace Hills
                 else if(actor.Positioned) pos=EaseStride(actor.Previous,pos,ref actor.Velocity,delta);
                 var stride=pos-actor.Previous;
                 var partner=town.GreetingPartner(w);
+                bool resting=!w.Adventurer && w.Steps==0 && !dance && w.Cargo==Good.None &&
+                    (w.Task is Work.Idle or Work.Standby || w.Task is Work.Visit or Work.Square or Work.Recreation or Work.Bonfire && w.Timer>0);
+                actor.Rest=reduced ? 0 : MoveTowards(actor.Rest,resting ? 1 : 0,delta*3);
                 // Settled neighbours still ease a few centimetres into their standing
                 // spots. Only drive a step above a quarter tile per second there.
                 float settling=partner==null ? 0 : .25f*delta;
@@ -859,13 +909,7 @@ namespace Hills
                     int side=dismantling ? shell.Facing : workplace.Facing;
                     actor.Heading=Quaternion.Euler(0,90*side-32,0)*Vector3.forward;
                     actor.Setup=reduced ? 1 : MoveTowards(actor.Setup,1,delta*2.7f);
-                    // Time flows forward even though the work timer counts down.
-                    // Lift slowly, accelerate into the peg, bounce and settle before lifting again.
                     float phase=Repeat((w.Face*5-w.Timer+(float)town.Fraction)/18f,1);
-                    float windup=SmoothStep(0,1,phase/.53f);
-                    float drop=Clamp01((phase-.56f)/.17f);
-                    float bounce=Clamp01((phase-.73f)/.18f);
-                    strike=reduced ? 1 : 1-windup+drop*drop-.135f*Sin(PI*bounce);
                     if(w.HasHammer)
                     {
                         if(!actor.Trestle)
@@ -876,9 +920,16 @@ namespace Hills
                         }
                         lift=SmoothStep(0,1,actor.Setup);
                         if(sawing) strike=reduced ? .5f : .5f-.5f*Cos(2*PI*phase);
-                        else strike*=lift;
+                        else strike=HammerStroke(phase,reduced)*lift;
                     }
-                    else toolReach=reduced ? .46f : .25f+strike*.55f;
+                    else
+                    {
+                        float windup=SmoothStep(0,1,phase/.53f);
+                        float drop=Clamp01((phase-.56f)/.17f);
+                        float bounce=Clamp01((phase-.73f)/.18f);
+                        strike=reduced ? 1 : 1-windup+drop*drop-.135f*Sin(PI*bounce);
+                        toolReach=reduced ? .46f : .25f+strike*.55f;
+                    }
                     weight*=1-actor.Setup;
                 }
                 else actor.Setup=0;
@@ -927,7 +978,7 @@ namespace Hills
                 var grip=firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
                 float pitch=Lerp(150,-32+strike*(smith ? 83 : 129),lift);
                 if(breakingStone) pitch=Lerp(138,-6+strike*94,lift);
-                if(hammering) pitch=Lerp(150,sawing ? 0 : Lerp(-30,90,strike*strike),lift);
+                if(hammering) pitch=Lerp(150,sawing ? 0 : Lerp(3,90,strike*strike),lift);
                 // Keep advancing movement and heading offscreen. Pose samples the current
                 // cycle directly, so a camera jump needs no intermediate mesh updates.
                 var foot=cameraFrame.MultiplyPoint3x4(actor.Root.position);
@@ -938,7 +989,7 @@ namespace Hills
                         w.Catch ? ResidentRig.Hold.Trout : load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
                         lift>0 && !casting && !feeding && !picking ? pitch : null,
-                        !reduced && partner!=null ? town.GreetingPose(w,partner) : default);
+                        actor.Rest>0 ? (clock*(.93f+.017f*(w.Face%9))+w.Face*2.71f,actor.Rest) : default);
                     if(w.Adventurer) OutfitTraveller(actor.Model,actor.Body.transform,ref actor.Bag);
                 }
                 var facing=actor.Positioned && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
