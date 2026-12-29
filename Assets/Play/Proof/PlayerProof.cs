@@ -2381,6 +2381,20 @@ namespace Hills
                 town.AcknowledgeMail();
                 paused=true;
             }
+            if(step>=21)
+            {
+                bool hot=step>=24;
+                int angle=(step-21)%3;
+                var bakery=town.Sites.Find(s=>s.Kind==Kind.Bakery);
+                if(step==24) StageBake(bakery);
+                world.RotateMap((angle==1 ? 28 : -22)-world.Yaw);
+                FrameWorkshop(-5,-6,angle==2 ? 7.5f : 1.59f);
+                world.Refresh(0,false);
+                world.VerifyBreadShift(false);
+                if(town.Baking(bakery)!=hot) throw new Exception("Oven activity");
+                Shot((hot ? "Hot" : "Idle")+(angle==0 ? "Close" : angle==1 ? "Side" : "Play"));
+                return ProofAction.Hold;
+            }
             if(step>=18)
             {
                 bool close=step==18;
@@ -2408,19 +2422,7 @@ namespace Hills
             }
             else if(step==6) lodge.Stores[(int)Good.Log]=8;
             else if(step==7) lodge.Stores[(int)Good.Log]=0;
-            else if(step==12)
-            {
-                oven.Ready=Good.None;
-                oven.ReadyCount=0;
-                oven.Stores[(int)Good.Flour]=1;
-                var baker=town.Workers[0];
-                baker.X=oven.GateX;
-                baker.Z=oven.GateZ;
-                baker.SiteIndex=town.Sites.IndexOf(oven);
-                baker.Task=Work.Processing;
-                baker.Timer=24;
-                baker.Product=Good.Bread;
-            }
+            else if(step==12) StageBake(oven);
             bool pair=step>=8 && step<=11;
             float bearing=pair ? (step-8)*90 : -22;
             world.RotateMap(bearing-world.Yaw);
@@ -2431,6 +2433,20 @@ namespace Hills
             Shot(step<=4 ? "Loaves"+(step-1) : step<=7 ? "Rack"+step : pair ? "Pair"+(step-8) :
                 step==12 ? "Baking" : "Reduced");
             return ProofAction.Hold;
+        }
+
+        void StageBake(Site oven)
+        {
+            oven.Ready=Good.None;
+            oven.ReadyCount=0;
+            oven.Stores[(int)Good.Flour]=1;
+            var baker=town.Workers[0];
+            baker.X=oven.GateX;
+            baker.Z=oven.GateZ;
+            baker.SiteIndex=town.Sites.IndexOf(oven);
+            baker.Task=Work.Processing;
+            baker.Timer=24;
+            baker.Product=Good.Bread;
         }
 
         ProofAction CheckTimber(int step)
@@ -2687,7 +2703,7 @@ namespace Hills
                 "banks" => (0,5),
                 "stoneplots" => (0,14),
                 "soil" => (0,11),
-                "workshop-fronts" => (0,20),
+                "workshop-fronts" => (0,26),
                 "timber" => (0,8),
                 "orientation" => (0,13+Projects.Length),
                 "hall" => (0,10),

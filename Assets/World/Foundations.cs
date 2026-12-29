@@ -29,7 +29,17 @@ namespace Hills
             var origin=part.InverseTransformPoint(ray.origin);
             var direction=part.InverseTransformVector(ray.direction);
             mesh.GetVertices(pickVertices);
-            mesh.GetTriangles(pickIndices,0);
+            bool hit=false;
+            for(int partIndex=0;partIndex<mesh.subMeshCount;partIndex++)
+            {
+                mesh.GetTriangles(pickIndices,partIndex);
+                hit|=HitTriangles(origin,direction,ref nearest);
+            }
+            return hit;
+        }
+
+        bool HitTriangles(Vector3 origin,Vector3 direction,ref float nearest)
+        {
             bool hit=false;
             for(int i=0;i<pickIndices.Count;i+=3)
             {
@@ -91,7 +101,7 @@ namespace Hills
             var root=Root(kind.ToString(),x,z);
             if(kind==Kind.Forager) root.localScale=Vector3.one*.8f;
             root.localRotation=FacingRotation(facing);
-            var body=Draw("Structure",model,solidSurface,root);
+            var body=DrawStructure("Structure",model,root);
             props.Clear();
             props.SetFloat("_Hall",1);
             if(kind==Kind.Tavern) props.SetFloat("_Inn",1);
@@ -150,6 +160,13 @@ namespace Hills
             return root;
         }
 
+        MeshRenderer DrawStructure(string label,Mesh model,Transform parent)
+        {
+            var body=Draw(label,model,solidSurface,parent);
+            if(model.subMeshCount==2) body.sharedMaterials=new[]{solidSurface,ovenPlaster};
+            return body;
+        }
+
         Mesh StructureMesh(Kind kind,int stage,bool flourMill=false)
         {
             if(kind==Kind.Hall && stage==4) return hall;
@@ -197,7 +214,7 @@ namespace Hills
             var model=town.Hillside && site.Kind==Kind.FamilyCottage && site.Stage==3
                 ? HillGable(town.InsetHome(site)) : StructureMesh(site.Kind,site.Stage+1);
             var current=houses[i].Find("Structure").GetComponent<MeshRenderer>();
-            var next=Draw("Incoming construction",model,solidSurface,houses[i]);
+            var next=DrawStructure("Incoming construction",model,houses[i]);
             next.transform.localPosition=current.transform.localPosition;
             current.GetPropertyBlock(props);
             next.SetPropertyBlock(props);

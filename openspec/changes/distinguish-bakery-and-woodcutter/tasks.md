@@ -23,4 +23,6 @@ Compared Rack5 and Loaves3 at identical yaw and zoom with #513. The first pass h
 
 After integrating b510d637, ValleyBuild.ProofMac and workshop-fronts passed at 1260×800, 390×844 and 844×390. Rack, steam and bread-shift passed at 1260×800, including a working fire and one remaining loaf on pickup. Release simulation suite, cumulative scope check and strict validation passed. Phone hardware and WebGL remain untested. Owner review remains open.
 
-- [ ] 8. Record matched idle and hot dome baselines, isolate the plaster and compare all six views.
+- [x] 8. Record matched idle and hot dome baselines, isolate the plaster and compare all six views.
+
+Two packaged ProofMac workshop-fronts runs at 1260×800 used matching cameras for hot and idle captures. Only the dome region differed. In both states the close view changed 27,572 pixels, the side 21,985 and normal zoom 1,315. The three-loaf view changed within x400–540 and y347–493. Shared shaders were untouched. No WebGL or hardware phone checks for the new material.

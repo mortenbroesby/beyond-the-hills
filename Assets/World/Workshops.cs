@@ -1117,8 +1117,19 @@ namespace Hills
             }
             for(int i=0;i<vertices.Count;i++) vertices[i]+=Vector3.right*.26f;
             if(stage>=1) BakeOven(stage);
-            return Join(label);
+            var mesh=Join(label);
+            if(plaster!=null)
+            {
+                triangles.RemoveRange(plasterStart,plaster.Length);
+                mesh.subMeshCount=2;
+                mesh.SetTriangles(triangles,0);
+                mesh.SetTriangles(plaster,1);
+            }
+            return mesh;
         }
+
+        int plasterStart;
+        int[] plaster;
 
         void BakeOven(int stage)
         {
@@ -1133,7 +1144,11 @@ namespace Hills
             }
             Log(new(x,.016f,.105f),new(x,.417f,.105f),.448f,Tar,Tar);
             if(stage<3) return;
-            Nodule(new(x,.467f,.111f),new(.474f,.735f,.496f),Weather(Dye(0xc9a37b)));
+            // Keep the original dome vertices and isolate just its faces from the timber finish.
+            int start=triangles.Count;
+            Nodule(new(x,.467f,.111f),new(.474f,.735f,.496f),Weather(Dye(0xdcb58c)));
+            plaster=triangles.GetRange(start,triangles.Count-start).ToArray();
+            plasterStart=start;
             // A stepped brick throat widens towards the masonry dome.
             for(int row=0;row<(stage==3 ? 5 : 14);row++)
             {

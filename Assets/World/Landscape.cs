@@ -7,7 +7,7 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         Texture2D paths;
-        Material solidSurface;
+        Material solidSurface,ovenPlaster;
         Mesh hall;
         readonly Mesh[] firs=new Mesh[3];
         // A blank texel border keeps clamp sampling outside the map empty.
@@ -114,6 +114,7 @@ namespace Hills
             weatherSurface.SetVector("_Origin",centre);
             paint.SetVector("_Origin",centre);
             solidSurface.SetVector("_Origin",centre);
+            ovenPlaster.SetVector("_Origin",centre);
             seenRevision=-1;
         }
 
@@ -145,7 +146,9 @@ namespace Hills
             fog.mainTexture=knowledge;
             paint.SetTexture("_Survey",knowledge);
             solidSurface=Keep(new Material(Resources.Load<Shader>("ValleySolid")));
+            ovenPlaster=Keep(new Material(Resources.Load<Shader>("OvenPlaster")));
             solidSurface.SetTexture("_Survey",knowledge);
+            ovenPlaster.SetTexture("_Survey",knowledge);
             hall=Keep(new BuildingModel().Hall());
             for(int i=0;i<firs.Length;i++) firs[i]=Keep(FirModel.Build(325+i));
             Draw("Unexplored valley",mesh,fog);
@@ -478,6 +481,7 @@ namespace Hills
             NordicSky(hour,rise,set,light,reduced,ref sun);
             shade.SetVector("_Sun",sun);
             solidSurface.SetVector("_Sun",sun);
+            ovenPlaster.SetVector("_Sun",sun);
             fog.SetFloat("_Clock",reduced ? 0 : clock);
             if(seenRevision==town.DiscoveryRevision) return;
             bool moved=seenRevision<0;
