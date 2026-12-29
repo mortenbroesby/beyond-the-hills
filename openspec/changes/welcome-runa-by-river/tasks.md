@@ -38,3 +38,8 @@ The original ProofMac skiff-flat failed with “Bow points at Signe”. After fi
 - [x] 5.2 Check the blend, Skip, cleanup and letter handoff in portrait and widescreen.
 
 ProofMac reproduced the earlier rise on skiff-flat. The replacement passed 131-frame pose checks in River Meadow (960×540, 844×390) and Grassy Highlands (390×844). Reviewed both sides of the one-second dissolve and the midpoint. The camera holds the shoreline and Skip remains at the upper right. River-opening passed at 390×844 and 1280×720 including Skip during the blend, texture release, camera restoration and normal letter delivery. Mac only. Physical phones and WebGL not rerun for this cut.
+
+## 6. Phone framing
+- [ ] 6.1 Request original Web artwork, preserve local fallback and frame the paintings for phone screens.
+- [ ] 6.2 Separate painted and live skiffs without changing the later shore dissolve.
+- [ ] 6.3 Review portrait, short landscape and desktop player evidence, skip and delivery. Record Web verification limits.

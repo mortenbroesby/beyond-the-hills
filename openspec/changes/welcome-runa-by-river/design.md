@@ -31,3 +31,7 @@ For decisions 11 and 27 the arrival is presentation only. The owner wants Runa t
 ## Shore dissolve
 
 The owner replaced the side step with a direct dissolve. Keep the parallel approach. Blend the final seated view over the live shore shot with stable framing, then ease into the conversation. Skip must remain above the transition. Release the captured view on completion, skip or teardown. Decisions 11 and 27 still apply. The presentation must not advance or reposition the simulated resident.
+
+## Phone framing
+
+Use the existing Web art manifest to request RedRibbon during new journey selection, keeping the local preview available offline. Use normalized painting margins at both resolutions. Compose for the physical screen, keeping captions and Skip within safe bounds. Give portrait shots room to show their subjects, and separate the painted and live skiffs with a short fade through river blue. Preserve the later seated dissolve, score, running time, simulation and skip routes.

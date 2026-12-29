@@ -75,3 +75,11 @@ Runa’s arrival SHALL open with four full-screen painted memories, gentle camer
 #### Scenario: Dissolving to shore
 - **WHEN** the skiff comes to rest on either landscape
 - **THEN** its long side lies alongside the bank and the image of Runa seated aboard crossfades directly to Runa already standing by Signe, without a rise, stride or rail crossing
+
+#### Scenario: Phone memories
+- **WHEN** a player watches in portrait or short landscape
+- **THEN** the mill wheel, ribbon, letter and seated Runa stay identifiable in their respective shots and the painted and live boats never appear on top of each other
+
+#### Scenario: Detail on the Web
+- **WHEN** the original painting sheet becomes available on Web
+- **THEN** it replaces the local preview without resetting time or moving the crop, and a failed request leaves the story playable
