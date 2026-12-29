@@ -244,6 +244,8 @@ namespace Hills
             density*=SmoothStep(0,1,InverseLerp(0,8,edge));
             bool riverside=town.OpenMeadow && row>=12 && town.RiverDistance(col,row)<=4;
             if(riverside) density=Max(density,.76f);
+            bool lakeside=town.OpenMeadow && town.RiverDistance(col,row)<=3 && town.Rivers.At(col,row).Lake;
+            if(lakeside) density=Max(density,.96f);
             // Small birch stands follow the spine. Leave the lee open to the
             // grass and flowers. This pass only places decorative woodland.
             float across=town.Hillside ? Abs(RidgeOffset(col,row)) : 32;
@@ -277,6 +279,7 @@ namespace Hills
             float width=(2+Roll())*Width*(1.46f+.32f*Roll());
             float mix=Lerp(.18f+.53f*thicket,.93f,habitat.r);
             int species=Roll()<Lerp(mix,.08f,habitat.g+.76f*habitat.b) ? 5 : 4;
+            if(lakeside && thicket>.38f) species=5;
             if(crest) { species=4; width*=1.24f; }
             width*=1+habitat.r*.12f;
             if(town.Hillside && species==4 && InUplands(x,z))

@@ -21,7 +21,8 @@ Shader "Valley/Meadow" {
     float2 nodes=(v.texcoord3.xy+.5)*_Current_TexelSize.x;
     float3 a=tex2Dlod(_Current,float4(nodes.x,.5,0,0)).rgb;
     float3 b=tex2Dlod(_Current,float4(nodes.y,.5,0,0)).rgb;
-    o.flux=float4(lerp(a,b,v.texcoord3.z),v.texcoord3.w);
+    o.flux=v.texcoord3.z<0 ? float4(v.texcoord3.w,0,-1,0) :
+        float4(lerp(a,b,v.texcoord3.z),v.texcoord3.w);
     v.vertex.y+=o.flux.r*o.river.w;
     o.pos=UnityObjectToClipPos(v.vertex);
     o.world=v.vertex.xz*float2(1,-1);
@@ -165,20 +166,34 @@ Shader "Valley/Meadow" {
         float shelf=smoothstep(.28,.76,bar);
         shore+=(.36*(shelf-.5)+.12*bend.x)*(1-smoothstep(.25,.84,abs(shore)))*(1-ocean);
 
-        // Sampling upstream carries features downstream. Each layer has
-        // zero weight at its wrap and travels at most half a cycle from p.
-        float2 heading=lerp(float2(i.river.z,i.flux.w),float2(.35,.8),ocean);
-        float run=i.flux.b*(1-ocean);
-        float speed=(.38+1.7*i.flux.g+.58*run)*lerp(.42,1,smoothstep(0,1.3,-shore));
-        float cycle=2.4;
-        float phase=frac(_Clock/cycle);
-        float2 drift=heading*speed*cycle;
-        float2 a=currentDetail(p+drift*(phase-.5),heading);
-        float2 b=currentDetail(p+drift*(frac(phase+.5)-.5),heading);
-        float2 flow=lerp(a,b,abs(2*phase-1));
+        bool lake=i.flux.b<0;
+        float run=max(0,i.flux.b)*(1-ocean);
+        float2 flow;
+        if(lake) {
+            // Wind wrinkles the sky reflection without transporting it downstream.
+            float sky=valleyNoise(p*.24+float2(0,_Clock*.012));
+            float2 wind=float2(p.x+.38*p.y,p.y-.38*p.x);
+            float breeze=valleyNoise(wind*float2(2.5,8)+float2(.04,.31)*_Clock+grain);
+            flow=float2(sky,lerp(.5,breeze,.46));
+        } else {
+            // Sample upstream, fading each layer out before it wraps.
+            float2 heading=lerp(float2(i.river.z,i.flux.w),float2(.35,.8),ocean);
+            float speed=(.38+1.7*i.flux.g+.58*run)*lerp(.42,1,smoothstep(0,1.3,-shore));
+            float cycle=2.4;
+            float phase=frac(_Clock/cycle);
+            float2 drift=heading*speed*cycle;
+            float2 a=currentDetail(p+drift*(phase-.5),heading);
+            float2 b=currentDetail(p+drift*(frac(phase+.5)-.5),heading);
+            flow=lerp(a,b,abs(2*phase-1));
+        }
         float shallow=1-smoothstep(.02,1.18,-shore+.28*bend.y);
         float3 deep=lerp(float3(.075,.26,.31),float3(.058,.21,.33),ocean);
         float3 jade=float3(.22,.42,.37)+float3(.08,.07,.05)*grain;
+        if(lake) {
+            deep=lerp(float3(.036,.105,.18),float3(.14,.34,.58),flow.r);
+            jade=lerp(float3(.17,.18,.15),float3(.47,.31,.16),bar);
+            shallow=1-smoothstep(.01,.95,-shore+.16*bend.y);
+        }
         float3 river=lerp(deep,jade,shallow);
         river+=float3(.10,.15,.15)*(flow.r-.5)+.12*(flow.g-.5);
         float reflection=smoothstep(.57,.74,flow.g)*smoothstep(.38,.72,flow.r);
@@ -186,7 +201,7 @@ Shader "Valley/Meadow" {
         // Keep the pools glassy. Break the surface in short rocky runs,
         // with quiet water between the patches of whitewater.
         float riffle=smoothstep(.44,.9,run)*smoothstep(.38,.75,bar+.2*bend.y);
-        float broken=smoothstep(.53,.81,flow.g+.26*(flow.r-.5));
+        float broken=lake ? 0 : smoothstep(.53,.81,flow.g+.26*(flow.r-.5));
         crest=broken*(.18+.65*riffle);
         river+=float3(.62,.69,.65)*broken*(.07+.58*riffle);
 
@@ -208,6 +223,15 @@ Shader "Valley/Meadow" {
         float3 granite=lerp(float3(.26,.28,.28),float3(.59,.58,.52),
             saturate(.32+facet*2+.31*grit))*(.79+.21*wet);
         land=lerp(land,granite,smoothstep(0,.07,radius-length(q)));
+        if(lake) {
+            // Pale, weathered slabs emerge through the wet shingle in patches.
+            float slab=smoothstep(.49,.69,bar+.09*grain);
+            float seam=abs(frac(dot(p,float2(.58,-.26))+.08*bend.x+.04*grain)-.5);
+            float3 stoneFace=float3(.64,.6,.54)*(.67+.24*grain+.15*grit+.18*wet);
+            stoneFace*=.73+.27*smoothstep(.008,.04,seam);
+            float shelfEdge=smoothstep(-.16,.06,shore)*(1-smoothstep(.4,.83,shore));
+            land=lerp(land,stoneFace,slab*shelfEdge);
+        }
     }
     float2 hearth=p-_CampLight.xy;
     float pool=saturate(1-dot(hearth,hearth)*lerp(.59,.24,_Passes.w));
