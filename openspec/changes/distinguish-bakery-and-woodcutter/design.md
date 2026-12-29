@@ -21,3 +21,7 @@ The shared building shader derives directional grain from object coordinates. Is
 ## Chimney seat
 
 The stock wall shadow cuts at y = 2.63 − 0.68 |x|, even beyond the roof. Give only the exterior stack the same local matte surface as the dome, retaining red brick and the dark opening. Seat the stack on a continuous plaster throat with positive clearance to the translated shingles. Use the same flue centre for masonry and smoke. Match player angles before and after without the neighbouring lodge blocking the side.
+
+## Hearth depth
+
+Cut the front of the plaster geometry to the arched opening. Return the lining and floor to a dark back wall. Recess coals and a small shared flame behind the batch without changing other fires. Reuse the bread mesh for the active batch, hide it as processing ends and leave the delivery shelf independent. Verify the transition in the player with an unobstructed view around the oven.

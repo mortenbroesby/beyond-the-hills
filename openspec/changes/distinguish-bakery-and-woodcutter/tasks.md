@@ -28,3 +28,5 @@ After integrating b510d637, ValleyBuild.ProofMac and workshop-fronts passed at 1
 Two packaged ProofMac workshop-fronts runs at 1260×800 used matching cameras for hot and idle captures. Only the dome region differed. In both states the close view changed 27,572 pixels, the side 21,985 and normal zoom 1,315. The three-loaf view changed within x400–540 and y347–493. Shared shaders were untouched. No WebGL or hardware phone checks for the new material.
 
 - [ ] 9. Compare matched idle and lit views around the chimney, verify its roof clearance, support and flue alignment.
+
+- [ ] 10. Model the hollow chamber, bind active batch and heat and check idle, work and collection views and rotations.

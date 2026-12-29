@@ -21,3 +21,7 @@ Remove directional timber bands from the bakehouse dome only. Preserve its shape
 ## Chimney feedback
 
 Fit the brick chimney onto the plaster dome without exposed lower corners or the diagonal eave-shading artefact. Keep the cap and smoke in register.
+
+## Working chamber
+
+Replace the flat painted mouth and foreground flame with a real vaulted opening and work-only batch. Keep the outside counter strictly tied to pickup stock.
