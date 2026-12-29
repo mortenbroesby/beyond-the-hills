@@ -28,7 +28,7 @@ namespace Hills
                 case 506:
                     Map();
                     Deselect();
-                    town.SetStock(Good.Plank,4);
+                    town.SetStock(Good.Plank,6); // Four protected for timber, two for the workshops.
                     if(!town.Place(Kind.Kiln,-5,0) || !town.Place(Kind.Blacksmith,3,0))
                         throw new Exception("Workshop placement");
                     Advance(60);

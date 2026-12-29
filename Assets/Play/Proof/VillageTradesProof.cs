@@ -722,7 +722,7 @@ namespace Hills
                     return ProofAction.Hold;
                 case 511:
                     Map();
-                    town.SetStock(Good.Plank,8);
+                    town.SetStock(Good.Plank,9); // Four protected, four buildings and one furniture order.
                     town.SetStock(Good.Stone,3);
                     if(!town.Place(Kind.Carpenter,-5,0) || !town.Place(Kind.Tavern,3,0) ||
                         !town.Place(Kind.HaulingPost,0,-5) || !town.Place(Kind.Forester,-5,5))
