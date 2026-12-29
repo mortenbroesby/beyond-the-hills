@@ -1,0 +1,3 @@
+- [ ] 1. Reproduce replacement on delivery and count replacements and grove scans.
+- [ ] 2. Update material views locally while retaining structural and site invalidation.
+- [ ] 3. Check stock and stage transitions, compare matched packaged runs and verify Release and OpenSpec.
