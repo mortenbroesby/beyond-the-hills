@@ -10,21 +10,23 @@ static class CrowdProfile
 
     public static void Run()
     {
-        foreach(bool crowded in new[]{false,true})
+        BreadRouteChecks.GatePickup(true);
+        foreach(var scenario in new[]{"opening","crowded","rush"})
         {
-            Measure(crowded,false);
-            Measure(crowded,true);
+            Measure(scenario,false);
+            Measure(scenario,true);
         }
     }
 
-    static void Measure(bool crowded,bool report)
+    static void Measure(string scenario,bool report)
     {
-        var t=crowded ? Town.CrowdedValley() : Town.NewValley(32,mode:Difficulty.Easy);
-        if(!crowded) { t.DayTick=Town.DaySeconds*20/4; t.ReleaseControl(); }
+        var t=scenario=="rush" ? Town.BuildingRush() : scenario=="crowded" ? Town.CrowdedValley() : Town.NewValley(32,mode:Difficulty.Easy);
+        if(scenario=="opening") { t.DayTick=Town.DaySeconds*20/4; t.ReleaseControl(); }
         int residents=t.Villagers;
         var ticks=new long[Town.DaySeconds*20];
         using var state=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         long total=0,bytes=0;
+        int fetch=0;
         for(int i=0;i<ticks.Length;i++)
         {
             long startBytes=GC.GetAllocatedBytesForCurrentThread();
@@ -33,12 +35,13 @@ static class CrowdProfile
             ticks[i]=Stopwatch.GetTimestamp()-start;
             bytes+=GC.GetAllocatedBytesForCurrentThread()-startBytes;
             total+=ticks[i];
+            foreach(var worker in t.Workers) if(worker.Task==Work.FetchFood) fetch++;
             if((i+1)%200==0) state.AppendData(JsonSerializer.SerializeToUtf8Bytes(t,Fields));
         }
         if(!report) return;
         Array.Sort(ticks);
         double us=1e6/Stopwatch.Frequency;
         Console.WriteLine(FormattableString.Invariant(
-            $"residents={residents} ticks={ticks.Length} ms={total*us/1000:F1} p99_us={ticks[ticks.Length*99/100-1]*us:F1} max_us={ticks[^1]*us:F1} bytes={bytes} state={Convert.ToHexString(state.GetHashAndReset())}"));
+            $"scenario={scenario} residents={residents} ticks={ticks.Length} ms={total*us/1000:F1} p99_us={ticks[ticks.Length*99/100-1]*us:F1} max_us={ticks[^1]*us:F1} bytes={bytes} fetch_ticks={fetch} fed={t.LastSupper} baked={t.Yesterday.Baked+t.Today.Baked} state={Convert.ToHexString(state.GetHashAndReset())}"));
     }
 }

@@ -4,9 +4,17 @@ namespace Hills
 {
     public partial class Town
     {
+#if VALLEY_PROFILE
+        [NonSerialized] public int DispatchCount, PickupDecisions, PickupClaims;
+        [NonSerialized] public long DispatchTicks;
+#endif
         // Earlier assignments consume workers and goods before later sites bid.
         void ScheduleWork()
         {
+#if VALLEY_PROFILE
+            long start=System.Diagnostics.Stopwatch.GetTimestamp();
+            DispatchCount++;
+#endif
             ScheduleDismantling();
             ScheduleRoomOrders();
             DispatchRecovery();
@@ -72,6 +80,9 @@ namespace Hills
             Provision(scheduler);
             StartVisit(scheduler);
             FreeTime(scheduler);
+#if VALLEY_PROFILE
+            DispatchTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-start;
+#endif
         }
 
         // Never move a mill or bakery ahead of an earlier construction order.

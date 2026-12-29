@@ -111,6 +111,9 @@ namespace Hills
 
         void SendFood(Site source,Worker producer=null)
         {
+#if VALLEY_PROFILE
+            PickupDecisions++;
+#endif
             Good good=source.Ready;
             int target=Customer(source,good);
             if(target<0)
@@ -142,6 +145,9 @@ namespace Hills
                 if(carrier==null || carrier.Task!=Work.Idle) { source.Observation=SiteActivity.Pickup; source.Status="Waiting for pickup"; return; }
             }
             if(carrier!=producer) producer?.GoHome();
+#if VALLEY_PROFILE
+            PickupClaims++;
+#endif
             FoodDelivery.Begin(carrier,source,Sites,target);
             if(carrier==producer) FoodDelivery.Load(carrier,source,Sites);
         }

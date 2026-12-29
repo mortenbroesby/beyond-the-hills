@@ -120,6 +120,10 @@ namespace Hills
             using var gc=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"GC Allocated In Frame");
             for(int i=0;i<30;i++) yield return null;
             int n=0,active=0,crossed=0,steps=0;
+            var dispatch=new double[Capacity];
+            int scheduled=0,slow=0;
+            int lastPass=town.DispatchCount, passes=lastPass, decisions=town.PickupDecisions, claims=town.PickupClaims;
+            long elapsed=town.DispatchTicks;
             double start=Now, previous=start;
             bool observed=false;
             while(fixedFrames>0 ? n<fixedFrames : previous-start<duration)
@@ -128,6 +132,12 @@ namespace Hills
                 float dt=fixedFrames>0 ? .06f : Mathf.Min(.25f,Time.unscaledDeltaTime);
                 int batch=new SimulationClock(town.Fraction,dt*SimulationClock.ClockRate).Steps;
                 AdvanceFrame(dt);
+                if(town.DispatchCount!=lastPass)
+                {
+                    dispatch[scheduled++]=(town.DispatchTicks-elapsed)/(double)System.Diagnostics.Stopwatch.Frequency;
+                    elapsed=town.DispatchTicks;
+                    lastPass=town.DispatchCount;
+                }
                 if(batch>0) { ticks[active++]=tickTime; steps+=batch; }
                 refresh[n]=refreshTime;
                 residents[n]=world.ResidentTime;
@@ -137,6 +147,7 @@ namespace Hills
                 yield return null;
                 double current=Now;
                 frames[n]=current-previous;
+                if(frames[n]>1.0/30) slow++;
                 previous=current;
                 if(gc.Valid)
                 {
@@ -154,6 +165,8 @@ namespace Hills
                 n++;
             }
             Debug.Log($"PROFILE phase {phase} {(int)((previous-start)*1000)} {steps} {town.Villagers} {town.Sites.Count}");
+            if(fixedFrames>0) Debug.Log($"PROFILE decisions {phase} passes={town.DispatchCount-passes} pickups={town.PickupDecisions-decisions} claims={town.PickupClaims-claims} over33ms={slow}");
+            Report(phase+".dispatch",dispatch,scheduled);
             Report(phase+".frame",frames,n);
             Report(phase+".tick",ticks,active);
             Report(phase+".refresh",refresh,n);
@@ -372,6 +385,18 @@ namespace Hills
             yield return Restart(-1);
             int projects=town.Sites.FindAll(site=>!site.Complete).Count;
             Debug.Log($"PROFILE scene BuildingRush {town.Villagers} {town.Sites.Count} {projects}");
+#if UNITY_STANDALONE_OSX
+            bool decisionsOnly=Array.IndexOf(Environment.GetCommandLineArgs(),"-decisionProfile")>=0;
+#else
+            bool decisionsOnly=Application.absoluteURL.EndsWith("?decisionProfile");
+#endif
+            if(decisionsOnly)
+            {
+                yield return Measure("fixed",0,false,300);
+                Debug.Log("PROFILE done");
+                Application.Quit();
+                yield break;
+            }
 #if UNITY_STANDALONE_OSX
             var args=Environment.GetCommandLineArgs();
             int sample=Array.IndexOf(args,"-refreshSample");

@@ -201,6 +201,35 @@ static class BreadRouteChecks
         Console.WriteLine("Passed late flour comparison, mayor handoff and 56 unattended meals.");
     }
 
+    internal static void GatePickup(bool report=false)
+    {
+        foreach(bool post in new[]{false,true})
+        {
+            var t=Chain(post);
+            t.Sites[1].Suspended=true;
+            var mill=t.Sites[2];
+            mill.Ready=Good.Flour;
+            mill.ReadyCount=1;
+            foreach(int i in new[]{2,3,4})
+            {
+                t.Workers[i].X=mill.GateX;
+                t.Workers[i].Z=mill.GateZ;
+            }
+            t.Workers[2].Task=Work.Sleeping;
+            t.Tick(.05f);
+            var trip=t.Workers.Single(w=>w.Task==Work.FetchFood);
+            Check(trip.SiteIndex==3 && mill.ReadyCount==1 && trip.Cargo==Good.None,"Reserve only the receiver");
+            int pickup=1;
+            Until(t,()=>{ if(mill.ReadyCount==0) return true; pickup++; return false; });
+            Check(trip.Task==Work.DeliverFood && trip.Cargo==Good.Flour,"Load the batch exactly once");
+            int delivery=pickup;
+            Until(t,()=>{ if(trip.Task!=Work.DeliverFood) return true; delivery++; return false; });
+            Check(trip.Cargo==Good.None && t.Sites[3].Stores[(int)Good.Flour]==1,"Deliver one unit to the oven");
+            if(report) Console.WriteLine($"post={post} worker={trip.Face} pickup={pickup} delivered={delivery}");
+            else Check(trip==t.Workers[post ? 6 : 3],"Prefer the first awake helper at the gate after appointed porters");
+        }
+    }
+
     static void Orders()
     {
         foreach(bool blocked in new[]{false,true})
@@ -303,6 +332,7 @@ static class BreadRouteChecks
 
     public static void Run()
     {
+        GatePickup();
         Orders();
         var ovens=Chain(true);
         var oven=ovens.Sites[3];
