@@ -1,0 +1,182 @@
+using System;
+using Hills;
+
+static class AutonomyChecks
+{
+    static void Check(bool ok,string detail)
+    {
+        if(!ok) throw new Exception("Autonomy: "+detail);
+    }
+
+    static Town Founders(bool mayor,bool hero)
+    {
+        var t=Town.NewVillage(17,Difficulty.Normal,appointMayor:mayor);
+        if(hero) Check(t.TakeControl(t.Player),"play Runa");
+        t.Workers[0].Task=Work.Standby;
+        t.Workers[1].Task=Work.Idle;
+        return t;
+    }
+
+    static void Saw(bool mayor,bool hero,bool named)
+    {
+        var t=Founders(mayor,hero);
+        t.RegisterSite(new Site {Kind=Kind.Sawmill,Complete=true,X=-6});
+        t.Sites[1].Stores[(int)Good.Log]=1;
+        t.RegisterSite(new Site {Kind=Kind.Woodcutter,Complete=true,Z=-6});
+        if(named) Check(t.AssignHauler(1,1),"appoint hauler");
+        t.Tick(.05f,busy:true);
+        Check((t.Workers[1].SiteIndex==1)==!named,$"saw relief mayor={mayor} hero={hero} named={named} task={t.Workers[1].Task} status={t.Sites[1].Status}");
+        Check(t.GuidingHero==hero && t.Planning==mayor && !t.HelpingVillage,"protect authority and Runa");
+    }
+
+    static Town Food(bool mayor,bool hero)
+    {
+        var t=Founders(mayor,hero);
+        t.SetStock(Good.Bread,0);
+        t.SetStock(Good.Grain,1);
+        t.RegisterSite(new Site {Kind=Kind.Quarry,Complete=true,X=-5});
+        t.RegisterSite(new Site {Kind=Kind.Windmill,Complete=true,Z=-5});
+        t.RegisterSite(new Site {Kind=Kind.Bakery,Complete=true,X=5});
+        return t;
+    }
+
+    static void SuppliedMill(bool blocked)
+    {
+        var t=Food(false,true);
+        var second=new Site {Kind=Kind.Windmill,Complete=true,X=blocked ? 15 : -5,Z=blocked ? 4 : -5};
+        t.RegisterSite(second);
+        second.Stores[(int)Good.Grain]=1;
+        Check((t.TravelTime(t.HomeX,t.HomeZ,second.GateX,second.GateZ)<0)==blocked,"mill access");
+        t.Tick(.05f,busy:true);
+        Check(t.Workers[1].SiteIndex==(blocked ? 2 : 4) && t.Available(Good.Grain)==(blocked ? 0 : 1),
+            "prefer staged grain only at a reachable mill");
+    }
+
+    static void InactiveExtraction()
+    {
+        foreach(var kind in new[]{Kind.Quarry,Kind.Woodcutter})
+        foreach(bool paused in new[]{true,false})
+        {
+            var t=BreadRouteChecks.Chain(false);
+            t.SetStock(Good.Grain,1);
+            t.SetStock(Good.Stone,1);
+            t.Trees.Clear();
+            t.Sites.Insert(1,new Site {Kind=kind,X=-5,Complete=true,Suspended=paused,
+                StockTarget=kind==Kind.Quarry && !paused ? 1 : 0});
+            for(int i=1;i<t.Workers.Count;i++) t.Workers[i].Task=Work.Standby;
+            t.Tick(.05f);
+            Check(t.Workers[0].SiteIndex==2 && t.Workers[0].Task==Work.Harvest,
+                $"inactive {kind} paused={paused} moved milling ahead of harvest: {t.Workers[0].Task} at {t.Workers[0].SiteIndex}");
+        }
+    }
+
+    static void CheckOrders()
+    {
+        foreach(string rule in new[]{"quarry first","oven closed","mill closed","no grain","enough food","flour arriving"})
+        {
+            var t=Food(false,true);
+            switch(rule)
+            {
+                case "quarry first": t.Prioritize(1); break;
+                case "oven closed": t.Suspend(3); break;
+                case "mill closed": t.Suspend(2); break;
+                case "no grain": t.SetStock(Good.Grain,0); break;
+                case "enough food": t.SetStock(Good.Bread,4); break;
+                case "flour arriving":
+                    t.Workers[0].Task=Work.Back;
+                    t.Workers[0].Cargo=Good.Flour;
+                    t.Workers[0].X=-4;
+                    break;
+            }
+            t.Tick(.05f,busy:true);
+            Check(t.Workers[1].SiteIndex==1,"respect "+rule);
+        }
+    }
+
+    static void FollowGrain(bool hero)
+    {
+        var t=Food(false,hero);
+        Check(t.SetFreeTime(true,3) && t.SetFreeTime(false,2),"personal recreation choice");
+        t.Tick(.05f,busy:true);
+        t=BreadRouteChecks.Copy(t);
+        t.Tick(55,busy:true);
+        Check(t.Available(Good.Bread)>0 && t.Available(Good.Grain)==0,
+            $"grain reached supper after restore, bread={t.Available(Good.Bread)}, job={t.Workers[1].Status}, oven={t.Sites[3].Status}");
+        Check(!t.Planning && t.Sites.Count==4 && t.FunTime==2 && t.SocialTime==3 && (!hero || !t.HelpingVillage) &&
+            t.GuidingHero==hero,$"plan={t.Planning} sites={t.Sites.Count} fun={t.FunTime} social={t.SocialTime} helping={t.HelpingVillage} hero={t.GuidingHero}");
+    }
+
+    static void SupperDeadline()
+    {
+        var t=Food(false,true);
+        t.DayTick=Town.SupperTick-1100;
+        var ordered=BreadRouteChecks.Copy(t);
+        ordered.Prioritize(1);
+        t.Tick(55,busy:true);
+        ordered.Tick(55,busy:true);
+        Console.WriteLine($"Supper with one available worker: automatic {t.LastSupper}, quarry first {ordered.LastSupper}.");
+        Check(t.LastSupper==2 && t.Sites[3].MadeToday>0 && ordered.LastSupper==0 &&
+            ordered.Sites[1].MadeToday>0,"feed both founders unless the player selects quarry work");
+    }
+
+    static void Grove(bool mayor)
+    {
+        var t=Founders(mayor,true);
+        t.Trees.Clear();
+        t.FirSeeds=1;
+        t.RegisterSite(new Site {Kind=Kind.Quarry,Complete=true,X=-5});
+        var lodge=new Site {Kind=Kind.Forester,Complete=true,X=5};
+        t.RegisterSite(lodge);
+        lodge.Grove.Add(new Woodland(5,4,WoodOrder.Fir));
+        t.Tick(.05f,busy:true);
+        Check(t.Workers[1].Task==Work.Replant,"renew marked grove, "+lodge.Status);
+    }
+
+    static void BerryGoal(bool mayor,bool welcome)
+    {
+        var t=Town.InhabitedVillage(9,Difficulty.Normal,mayor);
+        Check(t.SetBedGoal(welcome ? 12 : 0),"choose admission goal");
+        t.Berries=t.Villagers;
+        var picker=t.Workers[1];
+        var hut=new Site {Kind=Kind.Forager,X=-5,Z=-1,Complete=true,HutFace=picker.Face};
+        hut.Patches.Add(new BerryPatch {X=-6,Z=1,Age=BerryPatch.Ripen});
+        t.RegisterSite(hut);
+        picker.SiteIndex=t.Sites.Count-1;
+        picker.Task=Work.Forage;
+        picker.X=picker.PickupX=hut.GateX;
+        picker.Z=picker.PickupZ=hut.GateZ;
+        picker.Timer=1;
+        t.Tick(.05f,busy:true);
+        Check((picker.PickupX==-6 && picker.PickupZ==1)==welcome && t.Berries==t.Villagers,
+            "collect for expected neighbours without granting unpicked berries");
+    }
+
+    public static void Run()
+    {
+        SupperDeadline();
+        SuppliedMill(false);
+        SuppliedMill(true);
+        InactiveExtraction();
+        CheckOrders();
+        FollowGrain(false);
+        FollowGrain(true);
+        Grove(true);
+        Grove(false);
+        foreach(bool mayor in new[]{true,false})
+        {
+            BerryGoal(mayor,true);
+            BerryGoal(mayor,false);
+        }
+        foreach(bool mayor in new[]{true,false})
+        foreach(bool hero in new[]{false,true})
+        {
+            Saw(mayor,hero,false);
+            Saw(mayor,hero,true);
+            var t=Food(mayor,hero);
+            t.Tick(.05f,busy:true);
+            Check(t.Workers[1].SiteIndex==2 && t.Workers[1].Cargo==Good.Grain,
+                $"mill before routine quarry mayor={mayor} hero={hero} job={t.Workers[1].SiteIndex} oven={t.Sites[3].Status}");
+        }
+        Console.WriteLine("Passed independent founder relief, supper, grove renewal and admission reserves.");
+    }
+}
