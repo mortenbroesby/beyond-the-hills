@@ -93,7 +93,7 @@ namespace Hills
             int group=grid.GroupAt(x,z);
             if(group<0) return false;
             balance.TryGetValue(group,out var local);
-            bool supplied=local.Request(amount:amount);
+            bool supplied=RequestPower(group,ref local,amount:amount);
             balance[group]=local;
             return supplied;
         }
