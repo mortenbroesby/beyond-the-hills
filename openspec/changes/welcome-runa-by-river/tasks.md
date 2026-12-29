@@ -20,3 +20,4 @@
 - [ ] 3.3 Recheck the integrated arrival, ordinary play, skips and recovery.
 - [ ] 3.4 Invite Runa to Lantern Night. Gather guests and light the courtyard together.
 - [ ] 3.5 Check missing invitations, a missed cue, leaving, completion, reload and closing.
+- [ ] 3.6 Preview painted memories with music. Seat Runa aboard the live skiff, stand her up and review the transition.

@@ -55,3 +55,7 @@ Edda SHALL offer a voluntary celebration during a real evening visit on Runa's j
 #### Scenario: After the lights
 - **WHEN** a player returns to a completed evening including after a save
 - **THEN** the inn stays lit until closing, with no duplicate visit or reward
+
+#### Scenario: Travelling by skiff
+- **WHEN** the boat rounds the bend
+- **THEN** Runa rides seated on a thwart, rises before leaving the boat and resumes her ordinary stance on land
