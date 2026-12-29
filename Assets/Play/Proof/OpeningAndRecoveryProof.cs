@@ -2882,9 +2882,15 @@ namespace Hills
                 if(!site.Complete || !sawLoad || !sawStrike || !checkedSaw || verifiedSwings<4) throw new Exception("Incomplete work replay");
                 return ProofAction.Finish;
             }
-            world.Focus(x,z);
             bool movie=Environment.GetEnvironmentVariable("VALLEY_WORK_FRAMES")=="1";
-            if(movie && step==1 && Screen.width==640) world.RotateMap(-65);
+            if(movie && Screen.width==640)
+            {
+                // Face the working hand and leave room for the raised hammer.
+                if(step==1) world.RotateMap(-125);
+                var axis=world.View.transform.forward;
+                world.Focus(x+axis.x*.75f,z-axis.z*.75f);
+            }
+            else world.Focus(x,z);
             world.Size=movie ? 1.38f : Screen.height>Screen.width ? 3.9f : 2.5f;
             if(movie || step%15==0) Shot($"Work{step:000}");
             return ProofAction.Hold;

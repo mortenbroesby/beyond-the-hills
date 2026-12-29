@@ -130,7 +130,13 @@ namespace Hills
                     else if(frame==467) Shot("CrewAtWork");
                     return ProofAction.Hold;
                 case >=491 and <=544:
-                    if(narrow && frame==491) world.RotateMap(45);
+                    // The close-up advanced through several wall sections. Resume
+                    // the progress samples from the same saved framing point.
+                    if(frame==491)
+                    {
+                        StartValley(saved);
+                        paused=false;
+                    }
                     SampleAssembly(frame-444);
                     return ProofAction.Hold;
                 case 545:
