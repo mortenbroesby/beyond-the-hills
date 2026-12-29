@@ -32,3 +32,7 @@ The Red Ribbon uses original painted art and an instrumental Sound cue. No exter
 - [x] 4.2 Review the weight shift and step at phone and desktop sizes and recheck Skip and delivery.
 
 The original ProofMac skiff-flat failed with “Bow points at Signe”. After fitting the glide to the bank, skiff-flat at 960×540 and skiff-hills at 390×844 passed the heading, crossing and dry handoff checks. Reviewed both 131-frame sequences at 20 Hz. River-opening passed at 390×844 and 1280×720 including skip, letter, fishing and resume. Phone framing was captured on Mac. Physical phone and WebGL were not retested for this change.
+
+## 5. Shore dissolve
+- [ ] 5.1 Replace the disembarkation animation and verify only the seated and standing positions are used.
+- [ ] 5.2 Check the blend, Skip, cleanup and letter handoff in portrait and widescreen.

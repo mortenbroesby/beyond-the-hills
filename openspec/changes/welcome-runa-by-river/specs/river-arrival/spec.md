@@ -72,6 +72,6 @@ Runa’s arrival SHALL open with four full-screen painted memories, gentle camer
 - **WHEN** the player skips the story before the boat appears
 - **THEN** both film and score end and ordinary controls return with the letter available
 
-#### Scenario: Leaving beside the bench
+#### Scenario: Dissolving to shore
 - **WHEN** the skiff comes to rest on either landscape
-- **THEN** its long side lies alongside the bank and Runa turns and steps ashore near the middle of the hull before meeting Signe
+- **THEN** its long side lies alongside the bank and the image of Runa seated aboard crossfades directly to Runa already standing by Signe, without a rise, stride or rail crossing

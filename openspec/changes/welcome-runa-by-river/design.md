@@ -27,3 +27,7 @@ The owner approved the four paintings and score on 29 December. Use the same Pla
 ## Landing alongside
 
 For decisions 11 and 27 the arrival is presentation only. The owner wants Runa to leave beside the centre bench. Sample the west bank along the skiff, finish the glide parallel to it, and turn Runa toward Signe before she steps over the side. Let the hull react as her weight shifts. Preserve the running time, letter and skip behaviour.
+
+## Shore dissolve
+
+The owner replaced the side step with a direct dissolve. Keep the parallel approach. Blend the final seated view over the live shore shot with stable framing, then ease into the conversation. Skip must remain above the transition. Release the captured view on completion, skip or teardown. Decisions 11 and 27 still apply. The presentation must not advance or reposition the simulated resident.
