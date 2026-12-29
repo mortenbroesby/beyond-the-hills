@@ -27,8 +27,8 @@ namespace Hills
         public static bool NeedsForager(int adults,bool squareOpen,int suppers) =>
             adults==2 ? suppers<=1 : adults>=3 && squareOpen;
 
-        public static int BerryReserve(int villagers,int bedGoal,bool delegated) =>
-            delegated && bedGoal>villagers ? 2*villagers+1 : villagers;
+        public static int BerryReserve(int villagers,int bedGoal,bool founded) =>
+            founded && bedGoal>villagers ? 2*villagers+1 : villagers;
 
         public static HelpOrder Assistance(int villagers,int freshPortions,int suppers)
         {

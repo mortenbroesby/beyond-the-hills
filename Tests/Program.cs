@@ -46,6 +46,7 @@ if(args.Contains("--building-rules"))
 if(args.Contains("--living-village")) { LivingVillage.Run(); return; }
 if(args.Contains("--haulers")) { TimberChecks.Haulers(); return; }
 if(args.Contains("--busy-roster")) { SettlementChecks.BusyRoster(); return; }
+if(args.Contains("--autonomy")) { AutonomyChecks.Run(); return; }
 if(args.Contains("--pickup")) { BreadRouteChecks.GatePickup(); BreadRouteChecks.WaitingPickup(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
 HillsideChecks.Run();
@@ -64,6 +65,7 @@ ProvisionChecks.Run();
 VillageScenarioChecks.Run();
 if(args.Contains("--scenarios")) return;
 VillageHelpChecks.Run();
+AutonomyChecks.Run();
 if(args.Contains("--village-help")) return;
 BoulderChecks.Run();
 if(args.Contains("--boulders")) return;
