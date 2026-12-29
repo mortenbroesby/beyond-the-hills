@@ -65,6 +65,26 @@ namespace Hills
             return Join("Quarry floor "+cuts);
         }
 
+        internal static readonly Vector3 JibPivot=new(.79f,1.87f,PitZ);
+        internal static readonly Vector3 JibTip=new(PitX-JibPivot.x,Pulley-JibPivot.y,0);
+
+        internal Mesh QuarryJib()
+        {
+            for(int side=-1;side<=1;side+=2)
+            {
+                Beam(new Vector3(.94f,1.87f,PitZ+side*.096f),
+                    new Vector3(-.46f,1.98f,PitZ+side*.073f),.111f,Oak);
+                Beam(new Vector3(.79f,2.185f,PitZ+side*.065f),
+                    new Vector3(-.28f,2.01f,PitZ+side*.07f),.047f,Heart);
+            }
+            Post(.79f,2.036f,PitZ,.136f,.368f,.138f,Bark);
+            Block(.79f,2.18f,PitZ,.158f,.065f,.165f,Iron);
+            Log(new Vector3(PitX,Pulley,PitZ-.116f),new Vector3(PitX,Pulley,PitZ+.116f),.103f,Iron,Iron);
+            Beam(new Vector3(.79f,2.035f,PitZ),new Vector3(PitX,2.035f,PitZ),.028f,Rope);
+            for(int i=0;i<vertices.Count;i++) vertices[i]-=JibPivot;
+            return Join("Quarry jib");
+        }
+
         internal Mesh QuarryWorks(int stage)
         {
             // Reserve the entire walking row in front of the lip.
@@ -90,22 +110,21 @@ namespace Hills
                     float z=PitZ+side*.259f;
                     Post(.79f,.97f,z,.133f,1.63f,.136f,Weather(Oak));
                     Beam(new Vector3(1.37f,.21f,z),new Vector3(.79f,1.69f,z),.103f,Bark);
-                    Beam(new Vector3(.79f,.97f,z),new Vector3(-.12f,1.87f,PitZ+side*.073f),.091f,Heart);
-                    Beam(new Vector3(1.18f,1.69f,z),new Vector3(-.46f,1.98f,PitZ+side*.073f),.126f,Oak);
+                    Beam(new Vector3(.79f,1.33f,z),new Vector3(.53f,1.74f,z),.075f,Heart);
                     foreach(float y in new[]{.31f,.96f,1.72f})
                     {
                         Block(.79f,y,z,.157f,.069f,.154f,Iron);
                         Block(.79f,y,z+side*.082f,.038f,.04f,.019f,Heart);
                     }
                 }
+                Block(.79f,1.737f,PitZ,.61f,.104f,.663f,Bark);
+                Log(new Vector3(.79f,1.78f,PitZ),JibPivot,.157f,Iron,Iron);
             }
             if(stage>=3)
             {
-                Log(new Vector3(PitX,Pulley,PitZ-.116f),new Vector3(PitX,Pulley,PitZ+.116f),.103f,Iron,Iron);
                 for(int side=-1;side<=1;side+=2)
                     Post(1.09f,.535f,PitZ+side*.211f,.108f,.77f,.096f,Bark);
-                Beam(new Vector3(1.19f,.94f,PitZ),new Vector3(1.04f,1.84f,PitZ),.028f,Rope);
-                Beam(new Vector3(1.04f,1.84f,PitZ),new Vector3(PitX,2.035f,PitZ),.028f,Rope);
+                Beam(new Vector3(1.19f,.94f,PitZ),new Vector3(.79f,2.035f,PitZ),.028f,Rope);
                 Block(1.14f,1.55f,.76f,.026f,.24f,.024f,Iron);
                 Block(1.14f,1.41f,.76f,.103f,.129f,.103f,Amber);
                 Block(1.14f,1.49f,.76f,.14f,.041f,.14f,Iron);
@@ -187,13 +206,14 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         readonly Mesh[] quarryBeds=new Mesh[Site.QuarryLimit+1];
-        Mesh quarryLining,quarrySkip,stoneSkip,copperSkip,quarryLine,quarryDrum;
+        Mesh quarryJib,quarryLining,quarrySkip,stoneSkip,copperSkip,quarryLine,quarryDrum;
         sealed class QuarryLift
         {
             public int index,duration,remaining;
             public Worker operatorAtDrum;
             public MeshFilter bed,skip;
-            public Transform line,drum;
+            public Transform line,drum,jib;
+            public float swing,step,reach;
         }
         readonly List<QuarryLift> lifts=new();
         readonly List<int> quarryCells=new();
@@ -240,7 +260,7 @@ namespace Hills
                 lifts.Add(new QuarryLift {
                     index=i, bed=root.Find("Pit floor").GetComponent<MeshFilter>(),
                     skip=root.Find("Skip").GetComponent<MeshFilter>(),
-                    line=root.Find("Line"), drum=root.Find("Drum")
+                    line=root.Find("Line"), drum=root.Find("Drum"), jib=root.Find("Jib")
                 });
                 // Encode the centre relative to each covered cell, in map coordinates.
                 var offset=FacingRotation(s.Facing)*new Vector3(BuildingModel.PitX,0,BuildingModel.PitZ);
@@ -269,6 +289,31 @@ namespace Hills
             return lift.skip.transform.localPosition.y;
         }
 
+        public void CheckQuarryPickup(int index)
+        {
+            var lift=lifts.Find(l=>l.index==index);
+            var operatorBody=walkers.Find(a=>a.Resident==lift.operatorAtDrum);
+            var skip=lift.skip.transform;
+            if(skip.localPosition.z>-.45f || lift.skip.sharedMesh!=stoneSkip ||
+                Vector3.Distance(lift.jib.TransformPoint(BuildingModel.JibTip),lift.line.position)>.01f)
+                throw new System.Exception("Bring the loaded skip to the gate");
+            for(int side=0;side<2;side++)
+            {
+                var palm=operatorBody.Body.transform.TransformPoint(operatorBody.Model.Palm(side));
+                var point=skip.InverseTransformPoint(palm);
+                if(Abs(point.x)>.16f || Abs(point.z)>.15f || Abs(point.y-.325f)>.07f)
+                    throw new System.Exception("Quarry hand outside load "+point);
+            }
+        }
+
+        public void CheckQuarryReturn(int index)
+        {
+            var lift=lifts.Find(l=>l.index==index);
+            if(lift.skip.sharedMesh!=quarrySkip || lift.swing!=0 ||
+                Abs(lift.skip.transform.localPosition.x-BuildingModel.PitX)>.01f)
+                throw new System.Exception("Return the empty basket");
+        }
+
         public void CheckExcavation(int cuts)
         {
             if(cuts<0)
@@ -286,7 +331,7 @@ namespace Hills
         }
 #endif
 
-        void RunQuarries(bool reduced)
+        void RunQuarries(float delta,bool reduced)
         {
             foreach(var lift in lifts)
             {
@@ -308,6 +353,12 @@ namespace Hills
                 // duration fixed just as the simulation does at the start.
                 if(crew!=null && (crew!=lift.operatorAtDrum || crew.Timer>lift.remaining))
                     lift.duration=Max(crew.Timer,town.QuarryBatchTicks(crew));
+                // On an interruption park the empty jib. A completed load
+                // leaves the operator's hands free of the returning basket.
+                if(reduced || s.Suspended || (crew==null && lift.operatorAtDrum!=null &&
+                    lift.operatorAtDrum.Cargo==Good.None)) lift.swing=0;
+                else if(crew==null) lift.swing=MoveTowards(lift.swing,0,delta*1.35f);
+                lift.step=lift.reach=0;
                 lift.operatorAtDrum=crew;
                 lift.remaining=crew?.Timer ?? 0;
                 if(!reduced && crew!=null)
@@ -319,7 +370,10 @@ namespace Hills
                     float floor=-.035f-.37f*level;
                     const float contact=.44f;
                     float down=SmoothStep(0,1,InverseLerp(.12f,contact,phase));
-                    float up=SmoothStep(0,1,InverseLerp(.57f,.94f,phase));
+                    float up=SmoothStep(0,1,InverseLerp(.51f,.74f,phase));
+                    lift.swing=InverseLerp(.74f,.95f,phase);
+                    lift.step=SmoothStep(0,1,InverseLerp(.74f,.865f,phase));
+                    lift.reach=SmoothStep(0,1,InverseLerp(.90f,.975f,phase));
                     height=Lerp(landing,floor,down-up);
                     if(stone) offset=BuildingModel.CutOffset(cuts)*(down-up);
                     if(phase>=contact)
@@ -332,7 +386,11 @@ namespace Hills
                 if(!quarryBeds[cuts]) quarryBeds[cuts]=Keep(new BuildingModel().QuarryBed(cuts));
                 if(lift.bed.sharedMesh!=quarryBeds[cuts]) lift.bed.sharedMesh=quarryBeds[cuts];
                 if(lift.skip.sharedMesh!=basket) lift.skip.sharedMesh=basket;
-                var pulley=new Vector3(BuildingModel.PitX,BuildingModel.Pulley,BuildingModel.PitZ);
+                // Keep the skip upright, with the line directly under the turning pulley.
+                var turn=Quaternion.Euler(0,-74*SmoothStep(0,1,Min(1,lift.swing*1.2f)),0);
+                lift.jib.localRotation=turn;
+                var pulley=BuildingModel.JibPivot+turn*BuildingModel.JibTip;
+                height=Lerp(height,.31f,SmoothStep(0,1,InverseLerp(.77f,1,lift.swing)));
                 lift.skip.transform.localPosition=new Vector3(pulley.x,height,pulley.z)+offset;
                 var rope=lift.skip.transform.localPosition+Vector3.up*.558f-pulley;
                 float length=rope.magnitude;

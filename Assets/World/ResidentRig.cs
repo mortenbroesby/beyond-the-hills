@@ -8,6 +8,9 @@ namespace Hills
     {
         // Procedural arm targets for the traveller and the fitted villagers.
         enum Bone { LArm, LSleeve, LHand, RArm, RSleeve, RHand, Count }
+#if VALLEY_PROOF
+        internal Vector3 Palm(int side) => joints[Arm(side)+2].MultiplyPoint3x4(Vector3.zero)*stature;
+#endif
         static int Arm(int side) => (int)(side==0 ? Bone.LArm : Bone.RArm);
         readonly Matrix4x4[] joints=new Matrix4x4[(int)Bone.Count];
         readonly Vector3[] rest;
