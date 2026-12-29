@@ -91,6 +91,32 @@ namespace Hills
         bool steamDirty=true;
         YardMachine steamPlan;
 
+        // Compute clearance only on topology changes. Project the span into the
+        // horizontal footprint so it cannot disappear through an intervening roof.
+        float CrossedRoof(Vector3 a,Vector3 b,YardMachine source,YardMachine target,Site workshop=null)
+        {
+            var delta=b-a;
+            var ray=new Ray(a,delta);
+            float length=delta.magnitude, height=0;
+            void Check(GridFootprint area,float roof)
+            {
+                var bounds=new Bounds(new(area.CentreX,a.y,-area.CentreZ),
+                    new(2*area.ClearX,100,2*area.ClearZ));
+                if(bounds.IntersectRay(ray,out float distance) && distance<length)
+                    height=Max(height,Height(area.CentreX,area.CentreZ)+roof);
+            }
+            foreach(var s in town.Sites)
+                if(s!=workshop) Check(Town.Body(s.X,s.Z,s.Facing,s.Kind),4.3f);
+            void Other(YardMachine m)
+            {
+                if(m!=null && m!=source && m!=target)
+                    Check(PadBounds(m.Kind,m.X,m.Z),3f);
+            }
+            foreach(var m in town.Machines) Other(m);
+            Other(steamPlan);
+            return height;
+        }
+
         void SyncSteam()
         {
             if(!steamDirty && steamRevision==town.MapRevision) return;
@@ -123,8 +149,48 @@ namespace Hills
                 if(source==null) return;
                 var a=Centre(source)+BuildingModel.SteamOutlet;
                 var b=Centre(m)+BuildingModel.SteamInlet;
+                // When a route would strike the chimney, clutch or pole, use a
+                // square elbow on the open side of the roof instead.
+                bool Clips(Vector3 start,Vector3 end)
+                {
+                    bool Near(Vector3 point,float radius)
+                    {
+                        Vector3 d=end-start;
+                        float t=Clamp01(Vector3.Dot(point-start,d)/Max(.001f,d.sqrMagnitude));
+                        return (point-start-t*d).sqrMagnitude<radius*radius;
+                    }
+                    var stack=Centre(source)+BuildingModel.SteamStack;
+                    stack.y=a.y;
+                    var shaft=Centre(m)+(m.Kind==Machine.Engine ? BuildingModel.PowerTakeoff : BuildingModel.YardSocket(m.Kind));
+                    shaft.y=b.y;
+                    return Near(stack,.335f) || Near(shaft,.157f);
+                }
+                var bend=new Vector3(a.x,a.y,b.z);
+                bool elbow=Clips(a,b);
+                if(elbow && (Clips(a,bend) || Clips(bend,b))) bend=new(b.x,b.y,a.z);
+                float rise=elbow ? Max(CrossedRoof(a,bend,source,m),CrossedRoof(bend,b,source,m)) :
+                    CrossedRoof(a,b,source,m);
+                if(rise>Max(a.y,b.y))
+                {
+                    void Riser(ref Vector3 joint)
+                    {
+                        var foot=joint;
+                        joint.y=rise;
+                        Span(SteamPart.Pipe,foot,joint);
+                        Link(SteamPart.Elbow,joint,Quaternion.identity);
+                    }
+                    Riser(ref a);
+                    Riser(ref b);
+                    elbow=false;
+                }
+                if(elbow)
+                {
+                    Span(SteamPart.Pipe,a,bend);
+                    Link(SteamPart.Elbow,bend,Quaternion.identity);
+                    a=bend;
+                }
                 Span(SteamPart.Pipe,a,b);
-                if((a-b).sqrMagnitude<10) return;
+                if((a-b).sqrMagnitude<10 || rise>0) return;
                 var middle=(a+b)*.5f;
                 int x=RoundToInt(middle.x),z=RoundToInt(-middle.z);
                 if(!town.PoleGround(x,z)) return;
@@ -147,7 +213,22 @@ namespace Hills
                 var pulley=Link(SteamPart.Pulley,top,turn);
                 steamAdapters.Add((s,pulley));
                 var source=town.EngineFor(s,steamPlan);
-                if(source!=null) Span(SteamPart.Band,Centre(source)+BuildingModel.PowerTakeoff,top);
+                if(source==null) continue;
+                var start=Centre(source)+BuildingModel.PowerTakeoff;
+                float clearance=CrossedRoof(start,top,source,null,s)+.34f;
+                if(clearance>Max(start.y,top.y))
+                {
+                    void Extend(ref Vector3 point)
+                    {
+                        var lower=point;
+                        point.y=clearance;
+                        Span(SteamPart.Shaft,lower,point);
+                        steamAdapters.Add((s,Link(SteamPart.Pulley,point,turn)));
+                    }
+                    Extend(ref start);
+                    Extend(ref top);
+                }
+                Span(SteamPart.Band,start,top);
             }
             for(int i=used;i<steamLinks.Count;i++) steamLinks[i].gameObject.SetActive(false);
         }

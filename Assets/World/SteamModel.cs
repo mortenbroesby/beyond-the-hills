@@ -3,7 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace Hills
 {
-    internal enum SteamPart { Fuel, Grate, Smoke, Wheel, Rod, Piston, Pulley, MillClutch, WinchClutch, Pipe, Band, Pier }
+    internal enum SteamPart { Fuel, Grate, Smoke, Wheel, Rod, Piston, Pulley, MillClutch, WinchClutch, Pipe, Elbow, Band, Shaft, Pier }
 
     internal sealed partial class BuildingModel
     {
@@ -256,7 +256,7 @@ namespace Hills
                     }
                     break;
                 case SteamPart.Piston:
-                    Turn(Vector3.left*.41f,Vector3.zero,.032f,Ash,Slate);
+                    Turn(Vector3.left*.425f,Vector3.zero,.032f,Ash,Slate);
                     Block(-.054f,0,0,.11f,.119f,.112f,Enamel);
                     break;
                 case SteamPart.Grate:
@@ -299,6 +299,12 @@ namespace Hills
                         var p=Vector3.right*(.168f+i*.332f);
                         Turn(p,p+Vector3.right*.013f,.083f,Copper,Burnished);
                     }
+                    break;
+                case SteamPart.Elbow:
+                    Nodule(Vector3.zero,Vector3.one*.092f,Burnished);
+                    break;
+                case SteamPart.Shaft:
+                    Turn(Vector3.zero,Vector3.right,.048f,Iron,Gold);
                     break;
                 case SteamPart.Band:
                     for(int i=-1;i<=1;i+=2)
