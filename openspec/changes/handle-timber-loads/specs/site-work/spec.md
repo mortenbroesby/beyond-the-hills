@@ -15,3 +15,7 @@ Single logs and building planks SHALL have a supported handoff at their real inv
 #### Scenario: Interrupt the motion
 - **WHEN** the worker is interrupted, the scene is restored or reduced motion is enabled
 - **THEN** the visible timber matches current custody and no abandoned handoff continues
+
+#### Scenario: Room for one
+- **WHEN** handcarts are known and the mill has only one unreserved slot for the approaching hauler
+- **THEN** the worker reaches for one log even if the source holds several

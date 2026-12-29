@@ -4,4 +4,4 @@ Single logs switch from storage to a walking carrier without a lift. A delivered
 
 ## What Changes
 
-Show a two-handed reach and lift at the woodcutter, lower a single log onto the mill infeed and put a board down before taking up tools. Decisions 11, 12 and 17 retain the existing delivery event, labour and stock. Leave paired handcarts, the quarry and social poses alone.
+Show a two-handed reach and lift at the woodcutter, lower a single log onto the mill infeed and put a board down before taking up tools. Decisions 11, 12 and 17 retain the existing delivery event, labour and stock. Share the existing cart eligibility check with presentation. Leave paired handcarts, the quarry and social poses alone.

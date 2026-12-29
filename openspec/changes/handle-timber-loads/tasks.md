@@ -2,7 +2,8 @@
 - [x] 2. Connect rack pickup to two-hand carry and lower timber before release.
 - [x] 3. Check pauses, cancellation, reduced motion and same-build recovery.
 - [x] 4. Review packaged motion at two scales and both layouts and record limits.
-- [ ] 5. Owner timing review.
+- [ ] 5. Verify cart eligibility at a nearly full mill.
+- [ ] 6. Owner timing review.
 
 ## Mac review, 29 December 2026
 

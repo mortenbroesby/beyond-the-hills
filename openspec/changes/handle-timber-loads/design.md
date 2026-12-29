@@ -5,3 +5,5 @@ Use the existing rendered rack, worker and receiving piece. Approach the working
 ## Review
 
 Extend the existing trade and cottage journeys for moving contact. Sample working and village zoom and both layouts in packaged Mac. Check stock counts, grip, support, pause, recovery and interruption. Keep timing judgement open for the owner.
+
+Use one read-only cart eligibility query for the approach and actual pickup, counting existing reservations and mill space at each point. Re-evaluate on arrival.
