@@ -71,23 +71,23 @@ namespace Hills
             if(renewal>0 && renewal!=Priority) Assign(renewal,relief);
             // Relief includes anyone the regular roster could offer, plus a shared carrier.
             ulong searches=relief.RoutineSearchMask();
-            int milling=-1;
-            bool considerMill=needsBread && searches==ulong.MaxValue;
+            int advanced=-1;
+            bool considerFood=searches==ulong.MaxValue;
             for (int i = 1; i < Sites.Count; i++)
-                if (i != Priority && i!=renewal && i!=supply && i!=milling && (!directed || Sites[i].Complete) &&
+                if (i != Priority && i!=renewal && i!=supply && i!=advanced && (!directed || Sites[i].Complete) &&
                     !(needsBread && Sites[i].Complete && Sites[i].Kind==Kind.Bakery))
                 {
-                    // Preserve earlier farm and building decisions. Only bring
-                    // milling forward when routine extraction would compete.
-                    if(considerMill && Sites[i].Complete && Sites[i].Kind is Kind.Quarry or Kind.Woodcutter)
+                    // Preserve earlier farm and building decisions. Allow one
+                    // food job to move ahead of competing routine extraction.
+                    if(considerFood && Sites[i].Complete && Sites[i].Kind is Kind.Quarry or Kind.Woodcutter)
                     {
-                        int candidate=SupperMill(i);
-                        if(candidate<0) considerMill=false;
+                        int candidate=SupperJob(i,needsBread);
+                        if(candidate<0) considerFood=false;
                         else if(ExtractionNeedsHand(i,scheduler))
                         {
-                            considerMill=false;
-                            milling=candidate;
-                            Assign(milling,scheduler);
+                            considerFood=false;
+                            advanced=candidate;
+                            Assign(advanced,scheduler);
                         }
                     }
                     bool cover=!Sites[i].Complete || (foraging && Sites[i].Kind==Kind.Woodcutter);
@@ -116,13 +116,37 @@ namespace Hills
                 DeliveryRoom(product)>0 && Supply.HasSpace(product);
         }
 
-        // Respond to an oven that actually lacks flour this tick. The usual
-        // assignment still checks the worker, cargo, storage and route rules.
+        int SupperJob(int after,bool urgent)
+        {
+            // In a shortage the ovens have already had first refusal this tick.
+            if(urgent)
+                return Sites.Exists(s=>s.Kind==Kind.Bakery && s.Observation==SiteActivity.Flour)
+                    ? SupperMill(after) : -1;
+
+            // Tonight is covered. Use the same two-meal forecast as Overview.
+            // Work in progress suppresses the boost without promising a delivery.
+            if(!Sites.Exists(s=>s.Kind==Kind.Bakery && s.Complete && !s.Suspended) ||
+                LoavesShortForTwo()==0 || Carried(Good.Bread)>0 || !Supply.HasSpace(Good.Bread)) return -1;
+
+            int oven=-1,stocked=-1;
+            for(int i=1;i<Sites.Count;i++)
+            {
+                var site=Sites[i];
+                if(site.Kind!=Kind.Bakery || !site.Complete || site.Suspended) continue;
+                if(site.Ready==Good.Bread || FoodDelivery.Reserved(Workers,i)) return -1;
+                if(site.HutFace>=0 || Stocked(i,Good.Bread) || !GateReachable(site)) continue;
+                if(oven<0) oven=i;
+                if(stocked<0 && site.Stores[(int)Good.Flour]>0) stocked=i;
+            }
+            if(oven<0) return -1;
+            if(stocked>0) oven=stocked;
+            else if(Available(Good.Flour)==0) return SupperMill(after);
+            return oven>after && oven!=Priority ? oven : -1;
+        }
+
         int SupperMill(int after)
         {
-            if(!Sites.Exists(s=>s.Kind==Kind.Bakery && s.Observation==SiteActivity.Flour) ||
-                Carried(Good.Flour)>0) return -1;
-
+            if(Carried(Good.Flour)>0) return -1;
             int fromHall=-1,stocked=-1;
             for(int i=1;i<Sites.Count;i++)
             {

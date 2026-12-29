@@ -119,6 +119,79 @@ static class AutonomyChecks
             ordered.Sites[1].MadeToday>0,"feed both founders unless the player selects quarry work");
     }
 
+    static void ReserveChoices(bool mayor,bool hero)
+    {
+        foreach(string input in new[]{"grain","flour","at oven"})
+        {
+            var t=Food(mayor,hero);
+            t.SetStock(Good.Bread,1);
+            if(input=="flour") t.SetStock(Good.Flour,1);
+            if(input=="at oven") t.Sites[3].Stores[(int)Good.Flour]=1;
+            t.Tick(.05f,busy:true);
+            var worker=t.Workers[1];
+            var cargo=input=="grain" ? Good.Grain : input=="flour" ? Good.Flour : Good.None;
+            Check(worker.SiteIndex==(input=="grain" ? 2 : 3) && worker.Cargo==cargo &&
+                t.LoavesShortForTwo()==1 && t.GuidingHero==hero && t.Planning==mayor,
+                $"advance only the missing step, input={input} mayor={mayor} hero={hero}");
+        }
+    }
+
+    static void ReserveLimits()
+    {
+        foreach(string rule in new[]{"packed","mixed","target","closed","named","arriving","in oven"})
+        {
+            var t=Food(false,true);
+            t.SetStock(Good.Bread,1);
+            t.SetStock(Good.Flour,1);
+            switch(rule)
+            {
+                case "packed": t.PackedSupper=true; break;
+                case "mixed": t.Fish=1; t.Berries=1; break;
+                case "target": t.Sites[3].StockTarget=1; break;
+                case "closed": t.Suspend(3); break;
+                case "named": Check(t.AssignHut(3,0),"appoint baker"); break;
+                case "arriving":
+                    t.Workers[0].Task=Work.Back;
+                    t.Workers[0].Cargo=Good.Bread;
+                    t.Workers[0].X=-4;
+                    break;
+                case "in oven":
+                    t.Sites[3].Stores[(int)Good.Flour]=1;
+                    t.RegisterSite(new Site {Kind=Kind.Bakery,X=-5,Z=-5,Complete=true});
+                    t.Workers[0].Task=Work.Processing;
+                    t.Workers[0].SiteIndex=4;
+                    t.Workers[0].Product=Good.Bread;
+                    t.Workers[0].Timer=40;
+                    break;
+            }
+            Check(t.LoavesShortForTwo()==(rule is "packed" or "mixed" ? 0 : 1),"forecast "+rule);
+            t.Tick(.05f,busy:true);
+            Check(t.Workers[1].SiteIndex==1 && t.Available(Good.Flour)==1,"no extra boost for "+rule);
+        }
+    }
+
+    static void FollowingSupper()
+    {
+        var t=Food(false,true);
+        t.DayTick=Town.SupperTick-1100;
+        t.SetStock(Good.Bread,1);
+        Check(t.FullSuppers()==1 && t.LoavesShortForTwo()==1,"only tonight is covered");
+        var ordered=BreadRouteChecks.Copy(t);
+        ordered.Prioritize(1);
+        t.Tick(1,busy:true);
+        t=BreadRouteChecks.Copy(t);
+        ordered.Tick(1,busy:true);
+        foreach(var play in new[]{t,ordered})
+        {
+            play.Tick(54,busy:true);
+            Check(play.LastSupper==2,"tonight stays covered");
+            play.Suspend(3); // The oven is unavailable for the following day.
+            play.Tick(Town.DaySeconds,busy:true);
+        }
+        Console.WriteLine($"Following supper after bakery closure: automatic {t.LastSupper}, quarry first {ordered.LastSupper}.");
+        Check(t.LastSupper==2 && ordered.LastSupper<2,"use the earlier shift to protect the next day");
+    }
+
     static void Grove(bool mayor)
     {
         var t=Founders(mayor,true);
@@ -154,6 +227,8 @@ static class AutonomyChecks
     public static void Run()
     {
         SupperDeadline();
+        FollowingSupper();
+        ReserveLimits();
         SuppliedMill(false);
         SuppliedMill(true);
         InactiveExtraction();
@@ -170,6 +245,7 @@ static class AutonomyChecks
         foreach(bool mayor in new[]{true,false})
         foreach(bool hero in new[]{false,true})
         {
+            ReserveChoices(mayor,hero);
             Saw(mayor,hero,false);
             Saw(mayor,hero,true);
             var t=Food(mayor,hero);
