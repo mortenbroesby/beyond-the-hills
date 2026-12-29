@@ -99,7 +99,7 @@ namespace Hills
         void BrickBoiler()
         {
             for(int i=-1;i<=1;i++)
-                Nodule(new(i*.059f,1.583f,-.761f),new(.028f,.093f,.028f),Trim,-i*43);
+                Nodule(new(i*.059f,1.583f,-.761f),new(.028f,.093f,.028f),Trim,lean:-i*43);
             const float x=.133f;
             for(int row=0;row<2;row++)
             for(int i=-2;i<=2;i++)
