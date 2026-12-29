@@ -20,3 +20,8 @@ A mill SHALL keep the cut length from the input deck to the finished boards with
 #### Scenario: Supported deck crossing
 - **WHEN** a single piece transfers between either deck and the roller bed
 - **THEN** the deck supports it at roller height and the side guard leaves the path clear
+
+#### Scenario: The operator takes the first board
+- **WHEN** a staffed batch gives a plank directly to the worker at the lever
+- **THEN** the worker stays facing the bed until the first board reaches both hands
+- **AND** the deck receives only the remaining stock
