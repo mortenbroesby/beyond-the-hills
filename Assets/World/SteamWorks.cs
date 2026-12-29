@@ -28,7 +28,7 @@ namespace Hills
                 rig.Level=Part(SteamPart.Grate,new(.133f,.707f,-.574f));
                 rig.Logs=new Transform[2];
                 for(int i=0;i<2;i++)
-                    rig.Logs[i]=Part(SteamPart.Fuel,new(-.461f,.278f+i*.21f,-.38f));
+                    rig.Logs[i]=Part(SteamPart.Fuel,new(-.461f,.297f+i*.25f,-.452f));
                 rig.Smoke=new Transform[3];
                 for(int i=0;i<3;i++)
                 {

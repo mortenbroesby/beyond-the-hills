@@ -48,7 +48,7 @@ namespace Hills
             bool boiler=kind==Machine.Boiler;
             float w=boiler ? .72f : .91f, d=boiler ? .71f : .60f;
             const float eave=1.48f;
-            Color frame=boiler ? Trim : Pine, paint=boiler ? Red : Dye(0x355239);
+            Color frame=boiler ? Trim : Heart, paint=boiler ? Red : Dye(0x355239);
             Block(0,.045f,0,w*2,.161f,d*2,Slate);
             for(int i=-5;i<=5;i++)
             {
@@ -59,6 +59,14 @@ namespace Hills
             {
                 for(int i=-4;i<=4;i++)
                     Block(side*w,.83f,i*d*.213f,.059f,1.31f,d*.205f,Weather(paint));
+                // Deep framed light facing each machine aisle.
+                Block(side*(w+.036f),.91f,0,.026f,.552f,.531f,Dye(0x293d48));
+                for(int i=-1;i<=1;i++)
+                {
+                    Block(side*(w+.057f),.91f+i*.273f,0,.052f,.033f,.574f,frame);
+                    Block(side*(w+.059f),.91f,i*.27f,.052f,.56f,.034f,frame);
+                }
+                Block(side*(w+.055f),.603f,0,.129f,.053f,.64f,Weather(Oak));
                 for(int i=-2;i<=2;i++)
                 {
                     SplitStone(i*w*.404f,.128f,side*d,w*.402f,.182f,.115f,Weather(Stone));
@@ -126,9 +134,15 @@ namespace Hills
             for(int side=-1;side<=1;side+=2)
                 Block(x-.225f,.688f+side*.14f,-.532f,.137f,.04f,.045f,Ash);
             Log(new(.333f,.753f,-.544f),new(.412f,.668f,-.589f),.023f,Gold,Burnished);
-            Turn(new(.369f,1.143f,-.31f),new(.369f,1.143f,-.499f),.117f,Burnished,Gold);
-            Turn(new(.369f,1.143f,-.50f),new(.369f,1.143f,-.507f),.091f,Bark,Trim);
-            Beam(new(.369f,1.143f,-.511f),new(.417f,1.194f,-.511f),.012f,Tar);
+            Turn(new(.369f,1.068f,-.31f),new(.369f,1.068f,-.556f),.123f,Burnished,Gold);
+            Turn(new(.369f,1.068f,-.556f),new(.369f,1.068f,-.568f),.097f,Bark,Trim);
+            Beam(new(.369f,1.068f,-.574f),new(.417f,1.129f,-.574f),.014f,Tar);
+            for(int i=-3;i<=3;i++)
+            {
+                var mark=Quaternion.Euler(0,0,i*35)*Vector3.up;
+                Beam(new Vector3(.369f,1.068f,-.575f)+mark*.077f,
+                    new Vector3(.369f,1.068f,-.575f)+mark*.094f,.008f,i==3 ? Red : Tar);
+            }
             var top=SteamStack;
             Turn(new(x,1.312f,0),top-Vector3.up*.89f,.145f,Iron,Iron);
             for(int i=0;i<9;i++)
@@ -153,28 +167,33 @@ namespace Hills
         void EngineBed(bool electric)
         {
             // Louvered ridge vent with an overhanging slate cap.
-            Block(0,1.907f,0,.574f,.222f,.283f,Tar);
+            Block(0,1.969f,0,.61f,.318f,.34f,Tar);
             for(int i=-1;i<=1;i++)
-                Block(0,1.91f+i*.052f,0,.582f,.026f,.321f,Weather(Pine));
+                Block(0,2.008f+i*.063f,0,.618f,.026f,.409f,Weather(Oak));
             for(int s=-1;s<=1;s+=2)
             {
-                Block(.28f*s,1.91f,0,.054f,.224f,.34f,Heart);
+                Block(.308f*s,1.968f,0,.054f,.312f,.405f,Heart);
                 for(int i=-3;i<=3;i++)
-                    Board(new(i*.099f,2.035f,s*.114f),new(.095f,.054f,.252f),
+                    Board(new(i*.099f,2.153f,s*.114f),new(.095f,.054f,.252f),
                         Weather(Bark),Quaternion.Euler(16*s,0,0));
             }
-            Block(0,2.076f,0,.708f,.05f,.043f,Oak);
+            Block(0,2.196f,0,.716f,.054f,.049f,Oak);
+            if(electric)
+                for(int i=-1;i<=1;i+=2)
+                    Insulator(new Vector3(.238f*i,2.359f,0));
             SteamTap(SteamInlet,.75f);
             Turn(new(-.43f,.75f,.11f),new(-.59f,.75f,-.5f),.061f,Copper,Burnished);
             // Sleeved horizontal cylinder and guides on a green cast-iron bed.
             Block(-.598f,.48f,-.37f,.31f,.536f,.16f,Enamel);
             Block(-.594f,.249f,-.441f,.407f,.082f,.336f,Enamel);
             Block(-.606f,.916f,-.482f,.258f,.068f,.18f,Enamel);
+            Block(-.606f,.95f,-.482f,.274f,.019f,.188f,Gold);
             Turn(new(-.805f,.75f,-.53f),new(-.405f,.75f,-.53f),.147f,Enamel,Iron);
             for(int side=-1;side<=1;side+=2)
             {
                 float x=-.607f+side*.169f;
                 Turn(new(x-.022f,.75f,-.53f),new(x+.022f,.75f,-.53f),.16f,Iron,Burnished);
+                Turn(new(x-.009f,.75f,-.53f),new(x+.009f,.75f,-.53f),.165f,Burnished,Copper);
                 Log(new(x,.29f,-.527f),new(x,.317f,-.527f),.022f,Iron,Gold);
             }
             Block(.39f,.48f,-.187f,.183f,.55f,.178f,Verdigris);
@@ -188,11 +207,16 @@ namespace Hills
 
             // Offset the dynamo under the slide. Belt transmission on the rear shaft
             // keeps the copper windings visible through the front of the shed.
-            var coil=new Vector3(-.12f,.432f,-.237f);
-            Dynamo(coil,.176f);
-            Block(coil.x,.231f,coil.z,.38f,.06f,.46f,Verdigris);
-            Turn(coil,new(coil.x,coil.y,.29f),.044f,Iron,Burnished);
-            Vector3 a=new(.39f,.75f,.22f), b=new(coil.x,coil.y,.22f);
+            var coil=new Vector3(-.363f,.40f,-.695f);
+            Block(coil.x,.202f,coil.z,.65f,.082f,.396f,Verdigris);
+            int start=vertices.Count;
+            Dynamo(Vector3.zero,.191f);
+            var tilt=Quaternion.Euler(0,90,0);
+            for(int i=start;i<vertices.Count;i++) vertices[i]=coil+tilt*vertices[i];
+            var drive=coil+Vector3.right*.283f;
+            Block(drive.x,coil.y,coil.z,.113f,.147f,.157f,Verdigris);
+            Turn(drive,new(drive.x,drive.y,.29f),.044f,Iron,Burnished);
+            Vector3 a=new(.39f,.75f,.22f), b=new(drive.x,drive.y,.22f);
             var offset=Vector3.Cross((a-b).normalized,Vector3.forward)*.112f;
             foreach(var p in new[]{a,b}) Turn(p-Vector3.forward*.047f,p+Vector3.forward*.047f,.112f,Iron,Copper);
             Beam(a+offset,b+offset,.038f,Tar);
@@ -268,14 +292,14 @@ namespace Hills
                     break;
                 case SteamPart.Smoke:
                     for(int i=-1;i<=1;i++)
-                        Nodule(new(i*.066f,i*.052f,0),new(.114f,.092f,.096f),Dye(0xbdb7a5));
+                        Nodule(new(i*.066f,i*.052f,0),new(.114f,.092f,.096f),Dye(0xd7d5c9));
                     break;
                 case SteamPart.Fuel:
                     for(int i=-1;i<=1;i++)
                     {
-                        var root=new Vector3(i*.139f,i==0?.115f:0,0);
-                        Log(root,root+Vector3.back*.45f,.078f,Weather(Bark),Heart);
-                        Log(root+Vector3.back*.451f,root+Vector3.back*.454f,.043f,Pine,Oak);
+                        var root=new Vector3(i*.166f,i==0?.154f:0,0);
+                        Log(root,root+Vector3.back*.486f,.096f,Weather(Bark),Heart);
+                        Log(root+Vector3.back*.487f,root+Vector3.back*.49f,.054f,Pine,Oak);
                     }
                     break;
                 case SteamPart.Pulley:

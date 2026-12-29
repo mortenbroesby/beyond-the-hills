@@ -662,8 +662,7 @@ namespace Hills
                             worker.Product==(cutting ? Good.Plank : Good.Flour))
                         {
                             working=true;
-                            if(mill.Motor) speed=town.MotorSpeed(mill);
-                            else if(mill.Adapter && town.AdapterPowered(mill)) speed=1+worker.SawBoost*.5f;
+                            if(mill.Motor || mill.Adapter) speed=town.MotorSpeed(mill);
                             break;
                         }
                 }
