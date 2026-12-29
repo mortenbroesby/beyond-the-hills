@@ -130,6 +130,33 @@ namespace Hills
             ChimneyCap(MetalFlue(Kind.Blacksmith),.41f,.39f,Stone);
         }
 
+        void QuenchBucket()
+        {
+            var basePoint=new Vector3(1.09f,.056f,-.38f);
+            const int count=16;
+            Vector3 Rim(int i,float height,float radius) =>
+                basePoint+Quaternion.Euler(0,i*360f/count,0)*new Vector3(0,height,radius);
+
+            // Thin, splayed staves leave a real inner wall above the waterline.
+            for(int i=0;i<count;i++)
+            {
+                var turn=Quaternion.Euler(0,i*360f/count,0);
+                Board(Rim(i,.121f,.122f),new Vector3(.057f,.245f,.017f),
+                    Weather(i%3==0 ? Bark : Pine),turn*Quaternion.Euler(9,0,0));
+                Beam(Rim(i,.033f,.118f),Rim(i+1,.033f,.118f),.018f,Iron);
+                Beam(Rim(i,.207f,.146f),Rim(i+1,.207f,.146f),.017f,Iron);
+            }
+            Log(basePoint,basePoint+Vector3.up*.016f,.105f,Bark,Bark);
+            var water=basePoint+Vector3.up*.132f;
+            Log(water,water+Vector3.up*.004f,.118f,Dye(0x254556),Dye(0x41848d));
+            var pivot=basePoint+Vector3.up*.207f;
+            Vector3 Bail(float angle) => pivot+new Vector3(.15f*Cos(angle),.164f*Sin(angle),-.052f*Sin(angle));
+            for(int i=0;i<12;i++) Beam(Bail(i*PI/12),Bail((i+1)*PI/12),.013f,Iron);
+            foreach(int side in new[]{-1,1})
+                Log(pivot+Vector3.right*(side*.127f),pivot+Vector3.right*(side*.165f),.021f,Iron,Gold);
+            Log(Bail(5*PI/12),Bail(7*PI/12),.019f,Bark,Pine);
+        }
+
         void ForgeTools()
         {
             Block(-.1f,1.04f,1.069f,1.57f,.063f,.06f,Bark);
@@ -144,16 +171,7 @@ namespace Hills
                 else for(int s=-1;s<=1;s+=2)
                     Beam(new Vector3(x+s*.055f,.748f,1.012f),new Vector3(x-s*.02f,1.062f,1.012f),.015f,Iron);
             }
-            // Leave room at the right of the anvil for the operator and the tongs.
-            for(int i=0;i<16;i++)
-            {
-                float angle=i*22.5f;
-                var r=Quaternion.Euler(0,angle,0);
-                Board(new Vector3(1.15f,.23f,-.38f)+r*Vector3.forward*.145f,new Vector3(.055f,.349f,.023f),Weather(Pine),r);
-            }
-            foreach(float y in new[]{.104f,.34f,.4f})
-                Log(new Vector3(1.15f,y,-.38f),new Vector3(1.15f,y+.023f,-.38f),.165f,Iron,Iron);
-            Log(new Vector3(1.15f,.42f,-.38f),new Vector3(1.15f,.426f,-.38f),.139f,Blue,Blue);
+            QuenchBucket();
             foreach(float x in new[]{-.88f,-.33f})
                 foreach(float z in new[]{.72f,.96f}) Block(x,.226f,z,.057f,.35f,.059f,Bark);
             for(int i=0;i<3;i++) Block(-.60f,.424f,.727f+i*.11f,.68f,.053f,.108f,Weather(Pine));
