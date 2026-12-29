@@ -1542,7 +1542,7 @@ namespace Hills
                 reduced=false;
                 world.Size=1.6f;
                 world.Focus(0,5);
-                // Sample real steps. Skipping straight to the peak hides a lingering walk pose.
+                // Sample real steps so settling cannot hide a lingering walk pose.
                 for(int i=0;i<20;i++)
                 {
                     town.Tick(.05f);
@@ -1552,13 +1552,37 @@ namespace Hills
                 if(listener==null || world.StrideWeight(guest)>0 || world.StrideWeight(listener)>0)
                     throw new Exception("Neighbours still stepping through their greeting");
             }
-            if(step==4) Shot("Greeting");
-            if(step==5) town.Tick(.6f);
-            if(step==7) Shot("Nod");
-            if(step==8) town.Tick(2.4f);
-            if(step==10) Shot("Reply");
-            if(step==11) reduced=true;
-            if(step==5 || step==8 || step==11) world.Refresh(0,reduced);
+            if(step==4) Shot("Standing");
+            if(step==5)
+            {
+                var guest=town.Workers.Find(w=>w.Task==Work.Square);
+                var friend=town.GreetingPartner(guest);
+                var first=world.StandingHead(guest);
+                var second=world.StandingHead(friend);
+                float movement=0,reply=0;
+                for(int i=0;i<60;i++)
+                {
+                    town.Tick(.05f);
+                    world.Refresh(.05f,false);
+                    movement=Mathf.Max(movement,Vector3.Distance(first,world.StandingHead(guest)));
+                    reply=Mathf.Max(reply,Vector3.Distance(second,world.StandingHead(friend)));
+                }
+                if(movement<.003f || reply<.003f) throw new Exception("Frozen standing pose");
+                var still=world.StandingHead(guest);
+                world.Refresh(0,false);
+                if(world.StandingHead(guest)!=still) throw new Exception("Idle moved on pause");
+            }
+            if(step==8) Shot("Shift");
+            if(step==11)
+            {
+                reduced=true;
+                world.Refresh(0,true);
+                var guest=town.Workers.Find(w=>w.Task==Work.Square);
+                var still=world.StandingHead(guest);
+                town.Tick(1);
+                world.Refresh(1,true);
+                if(world.StandingHead(guest)!=still) throw new Exception("Idle moved with reduced motion");
+            }
             if(step==13) Shot("Quiet");
             return ProofAction.Hold;
         }
