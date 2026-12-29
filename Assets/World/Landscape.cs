@@ -273,6 +273,8 @@ namespace Hills
             float mix=Lerp(.18f+.53f*thicket,.93f,habitat.r);
             int species=Roll()<Lerp(mix,.08f,habitat.g+.76f*habitat.b) ? 5 : 4;
             width*=1+habitat.r*.12f;
+            if(town.SunlitRidge && species==4 && InUplands(x,z))
+                width*=1-.28f*SmoothStep(0,1,InverseLerp(6,13,town.Rise(col,row)));
             var tree=species==5 && x*x+z*z<144 ? Fir(x,z,width/1.48f) :
                 Place("Nordic",species,x,z,width,width*.36f);
             groves.Add((tree,area,true));

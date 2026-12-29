@@ -16,8 +16,8 @@ namespace Hills
                 var valley=Town.RiverMeadow(9,Difficulty.Normal,true,hills);
                 Array.Fill(valley.Discovered,-1);
                 StartValley(null,valley);
-                world.Focus(hills ? -11 : 4,hills ? -9 : 0);
-                world.Size=zoom=hills ? 10 : 9;
+                world.Focus(hills ? -14 : 4,hills ? -13 : 0);
+                world.Size=zoom=hills ? 11 : 9;
                 world.Refresh(0,true);
             }
             if(step!=2 && step!=4) return ProofAction.Hold;

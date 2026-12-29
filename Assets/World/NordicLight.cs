@@ -30,8 +30,8 @@ namespace Hills
         bool lastBlackout;
 
         // A world-space footprint map keeps shader cost independent of the number of lamps.
-        // Red absorbs ambient light, green emits it and alpha catches reflections.
-        void Stamp(float x,float z,float radius,float shade,float glow,float reflection=0,float halfX=0,float halfZ=0)
+        // Red absorbs ambient light, green emits it, blue marks crowns and alpha catches reflections.
+        void Stamp(float x,float z,float radius,float shade,float glow,float reflection=0,float halfX=0,float halfZ=0,bool crown=false)
         {
             float u=(x-fieldCentre.x)*Density+FieldSize*.5f-.5f;
             float v=(z-fieldCentre.y)*Density+FieldSize*.5f-.5f;
@@ -53,6 +53,7 @@ namespace Hills
                 ref var pixel=ref lightPixels[j*FieldSize+i];
                 pixel.r=(byte)Max(pixel.r,shade*a);
                 pixel.g=(byte)Max(pixel.g,glow*a);
+                if(crown) pixel.b=(byte)Max(pixel.b,a);
                 pixel.a=(byte)Max(pixel.a,reflection*a);
             }
         }
@@ -78,10 +79,10 @@ namespace Hills
                 if(!tree || !root.gameObject.activeSelf) continue;
                 int x=Town.Parent(area.GX),z=Town.Parent(area.GZ);
                 if(Abs(x-fieldCentre.x)>35 || Abs(z-fieldCentre.y)>35 || !town.Known(x,z)) continue;
-                Stamp(root.position.x,-root.position.z,1.63f,.9f,0);
+                Stamp(root.position.x,-root.position.z,1.63f,.9f,0,crown:true);
             }
             foreach(var tree in town.Trees)
-                Stamp(Town.FineCentre(tree.GX),Town.FineCentre(tree.GZ),1.38f,.9f,0);
+                Stamp(Town.FineCentre(tree.GX),Town.FineCentre(tree.GZ),1.38f,.9f,0,crown:tree.Ripe);
             foreach(var plot in town.Plots)
                 if(plot.Kind is PlotKind.Fence or PlotKind.Stone)
                     Stamp(Town.FineCentre(plot.GX),Town.FineCentre(plot.GZ),.52f,.94f,0);

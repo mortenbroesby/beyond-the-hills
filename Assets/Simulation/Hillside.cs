@@ -66,10 +66,11 @@ namespace Hills
         // Taper both ends and the valley flank smoothly into the pasture.
         static int GrassySpine(int x,int z)
         {
-            double along=(x+22)/13.0;
-            double axis=-16.5-2.1*along+.7*Sin(5*along);
-            double across=(z-axis)/9.6;
-            double radius=Min(1,Sqrt(along*along*along*along+across*across));
+            double along=(x+20)/15.0;
+            double axis=-20.4+1.6*along+.85*Sin(5*along);
+            double across=(z-axis)/11.0;
+            double cap=along*along*along;
+            double radius=Min(1,Sqrt(cap*cap+across*across));
             return (int)Round(14*(1-radius*radius*(3-2*radius)));
         }
 

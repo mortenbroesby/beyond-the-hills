@@ -77,14 +77,17 @@ Shader "Valley/Meadow" {
         float3 field=lerp(grass,leaves,.24*closeGrass);
         float value=dot(field,float3(.26,.64,.10));
         float3 dye=lerp(float3(.75,.94,.71),float3(1.24,1.09,.53),exposure);
-        float crest=smoothstep(4.5,5.55,i.elevation)*smoothstep(.77,1.06,i.light);
-        float3 pasture=lerp(field,value*dye,.76)*i.light*(.91+.14*light);
-        pasture+=crest*float3(.18,.115,.033)*(.72+value);
+        float crest=smoothstep(4.35,5.5,i.elevation)*smoothstep(.72,.99,i.light);
+        // Group the distant strokes into planes of light. Bring back
+        // the full clover detail as the player comes down to the lane.
+        float tone=lerp(.44+.08*(patches-.5),value,.55+.45*closeGrass);
+        float3 pasture=(tone*dye+.16*(field-value))*i.light*(.91+.14*light);
+        pasture+=crest*float3(.31,.18,.062)*(.72+value);
         // Short runs of flowers trace the grass below the crown.
-        float band=abs(i.elevation+.52*(patches-.5)-3.65);
-        float bloom=(1-smoothstep(.03,.33,band))*smoothstep(.46,.69,sun)*smoothstep(.85,.96,grit);
-        pasture=lerp(pasture,float3(.96,.77,.71)*i.light,bloom*(1-_Seasons.z)*.72);
-        land=lerp(land,pasture,.89*smoothstep(.0,.85,i.elevation));
+        float band=abs(i.elevation+.68*(patches-.5)-2.65);
+        float bloom=(1-smoothstep(.03,.33,band))*smoothstep(.34,.62,sun)*smoothstep(.75,.94,grit);
+        pasture=lerp(pasture,float3(1,.81,.82)*i.light,bloom*(1-_Seasons.z)*.72);
+        land=lerp(land,pasture,.96*smoothstep(.0,.72,i.elevation));
     }
     else if(_Hillside>.5) {
         // Keep the meadow's light and dark brushwork. Nudge its hue toward
@@ -219,6 +222,15 @@ Shader "Valley/Meadow" {
         // Break up the edge of the light on grass, using the existing meadow detail.
         field.g*=.8+.3*grit;
         land=outsideLight(land,p,field,i.slope*.48,1,0);
+        // Project the upper canopy into the same surface that carries the
+        // grass and roads. The painted shadow quad alone cuts through a slope.
+        if(_Hillside>1.5 && _Passes.y>.5 && i.elevation>.1) {
+            float2 cast=normalize(_SkyArc.xy)*float2(1,-1);
+            float reach=.68+2.35*abs(_SkyArc.x);
+            float shade=max(valleyField(p-cast*reach).b,.82*valleyField(p-cast*reach*.58).b);
+            float cover=smoothstep(.04,.71,shade)*day*(1-.82*_Daylight.w)*smoothstep(.1,1,i.elevation);
+            land*=1-cover*float3(.44,.36,.19);
+        }
         if(_Passes.z>.5) {
             float sparkle=smoothstep(.973,.998,grit)*saturate(sin(phase+p.x*11));
             land+=.27*_Seasons.w*day*sparkle*closeGrass;
