@@ -16,6 +16,42 @@ namespace Hills
         }
     }
 
+    // A fresh cursor per pass keeps public ownership and iteration order identical
+    // for stock, tool recovery and refunds without allocating an iterator per tick.
+    internal struct PublicChests
+    {
+        readonly List<Site> sites;
+        int siteIndex,chestIndex;
+
+        internal PublicChests(List<Site> sites)
+        {
+            this.sites=sites;
+            siteIndex=chestIndex=0;
+            Current=null;
+        }
+
+        public RoomChest Current { get; private set; }
+        public PublicChests GetEnumerator() => new PublicChests(sites);
+
+        public bool MoveNext()
+        {
+            while(siteIndex<sites.Count)
+            {
+                var site=sites[siteIndex];
+                while(chestIndex<site.Chests.Count)
+                {
+                    var chest=site.Chests[chestIndex++];
+                    if(site.Floor[chest.Cell]!=Furnishing.Store) continue;
+                    Current=chest;
+                    return true;
+                }
+                siteIndex++;
+                chestIndex=0;
+            }
+            return false;
+        }
+    }
+
     // A live view of existing custody records. Never keep a second stock balance.
     internal readonly struct HallSupply
     {
@@ -34,15 +70,15 @@ namespace Hills
 
         static PackSlot Item(Good good) => new PackSlot {Good=good,IsOre=good==Good.None};
 
+        internal PublicChests Chests => new PublicChests(sites);
+
         // Chest contents are the stock. Only camp supplies and excess deliveries
         // live outside. Iterate in stable building and furnishing order.
         public int Available(Good good)
         {
             int count=stock[(int)good];
-            foreach(var site in sites)
-                foreach(var chest in site.Chests)
-                    if(site.Floor[chest.Cell]==Furnishing.Store)
-                        count+=SlotInventory.Total(chest.Slots,Item(good),false);
+            var item=Item(good);
+            foreach(var chest in Chests) count+=SlotInventory.Count(chest.Slots,item);
             return count;
         }
 
@@ -51,9 +87,7 @@ namespace Hills
             get
             {
                 int count=0;
-                foreach(var site in sites)
-                    foreach(var chest in site.Chests)
-                        if(site.Floor[chest.Cell]==Furnishing.Store) count+=chest.Slots.Length;
+                foreach(var chest in Chests) count+=chest.Slots.Length;
                 return count;
             }
         }
@@ -66,13 +100,12 @@ namespace Hills
         {
             if(!sites[0].Complete) return Math.Max(0,4-stock[(int)good]);
             int space=0;
-            foreach(var site in sites)
-                foreach(var chest in site.Chests)
-                    if(site.Floor[chest.Cell]==Furnishing.Store)
-                    {
-                        space+=SlotInventory.Total(chest.Slots,Item(good),true);
-                        if(firstMatch && space>0) return space;
-                    }
+            var item=Item(good);
+            foreach(var chest in Chests)
+            {
+                space+=SlotInventory.Space(chest.Slots,item);
+                if(firstMatch && space>0) return space;
+            }
             return space;
         }
 
@@ -82,9 +115,8 @@ namespace Hills
             var part=Item(good);
             part.Count=amount;
             for(int pass=0;pass<2;pass++)
-                foreach(var site in sites)
-                    foreach(var chest in site.Chests)
-                        if(site.Floor[chest.Cell]==Furnishing.Store && SlotInventory.Fill(chest.Slots,ref part,pass==1)) return;
+                foreach(var chest in Chests)
+                    if(SlotInventory.Fill(chest.Slots,ref part,pass==1)) return;
             stock[(int)good]+=part.Count;
         }
 
@@ -105,16 +137,11 @@ namespace Hills
             amount-=outside;
             if(amount==0) return;
             var item=Item(good);
-            foreach(var site in sites)
-                foreach(var chest in site.Chests)
-                    if(site.Floor[chest.Cell]==Furnishing.Store)
-                        for(int i=0;i<chest.Slots.Length;i++)
-                        {
-                            ref var slot=ref chest.Slots[i];
-                            if(!slot.Matches(item)) continue;
-                            amount-=slot.Remove(Math.Min(amount,slot.Count)).Count;
-                            if(amount==0) return;
-                        }
+            foreach(var chest in Chests)
+            {
+                amount=SlotInventory.Withdraw(chest.Slots,item,amount);
+                if(amount==0) return;
+            }
             throw new InvalidOperationException("Missing village stock");
         }
 
