@@ -26,3 +26,7 @@ Second cut. The owner selected the seated skiff, Signe at the bank and Lantern N
 - [x] 3.7 Integrate the approved paintings, camera sweeps, text and cue. Verify bypass and timing.
 
 The Red Ribbon uses original painted art and an instrumental Sound cue. No external recording. Mac river-opening passed at 390×844 and 1280×720 with readable subject crops, a 37.1-second handoff, immediate skip, actual catch and ordinary resume. Mac lantern-night passed at both sizes. Hardware phone review remains open.
+
+## 4. Landing alongside
+- [ ] 4.1 Check the approach and side exit on both maps in the packaged player.
+- [ ] 4.2 Review the weight shift and step at phone and desktop sizes and recheck Skip and delivery.
