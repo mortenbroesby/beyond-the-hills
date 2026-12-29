@@ -371,62 +371,6 @@ namespace Hills
         public int CoveredAtNextSupper() => NextSupper().Served;
 
         public int SupperCost => StoredLoavesNeeded(Villagers);
-        public int Beds
-        {
-            get
-            {
-                int beds = 0;
-                foreach (Site s in Sites) beds += s.HomeBeds;
-                return beds;
-            }
-        }
-
-        public Site HomeOf(Worker w)
-        {
-            if(w.Adventurer) return null;
-            foreach(var s in Sites)
-                if((s.ResidentFaces & (1L<<w.Face))!=0) return s;
-            return null;
-        }
-
-        internal void FillHomes()
-        {
-            foreach(var child in Children) if(ChildHome(child)==null) House(child.Face);
-            foreach(var w in Workers) if(!w.Adventurer && HomeOf(w)==null) House(w.Face);
-            void House(int face)
-            {
-                foreach(var s in Sites)
-                {
-                    if(s.HomeBeds==0 || s.Occupants>=s.HomeBeds) continue;
-                    s.ResidentFaces |= 1L<<face;
-                    break;
-                }
-            }
-        }
-
-        public bool ValidHomes()
-        {
-            long eligible=0;
-            foreach(var c in Children) eligible|=1L<<c.Face;
-            int housed=0;
-            foreach(var w in Workers)
-            {
-                if(!w.Meals.Valid || (w.Adventurer && w.Meals.Latest!=Plate.None)) return false;
-                if(!w.Adventurer) eligible |= 1L<<w.Face;
-            }
-            foreach(var s in Sites)
-            {
-                long mask=s.ResidentFaces;
-                if(mask==0) continue;
-                if(!s.IsHome || !s.Complete || (mask & ~eligible)!=0) return false;
-                eligible &= ~mask;
-                int count=s.Occupants;
-                if(count>s.HomeBeds) return false;
-                housed+=count;
-            }
-            return housed==Math.Min(Beds,Villagers);
-        }
-
         public const int WarningLimit=3;
         public string LastDeparture="";
         public int DepartureDay, LastDiners;
