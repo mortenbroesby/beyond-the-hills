@@ -481,6 +481,7 @@ namespace Hills
         {
             FrameWorkshop(-7,3.5f,2.4f);
             toast="";
+            world.CheckStoredTimber(town.Sites[1]);
             int shown=Array.FindAll(world.GetComponentsInChildren<MeshRenderer>(),r=>r.name=="Stored fir").Length;
             if(town.Sites[1].Logs!=count || shown!=count) throw new Exception($"Rack {shot}: {shown} visible, {town.Sites[1].Logs} stored");
             Shot(shot);

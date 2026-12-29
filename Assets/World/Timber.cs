@@ -34,23 +34,14 @@ namespace Hills
             public float Bend,Turn;
             public int Stock;
             public bool Rejoining;
+            public bool AtRack => Site!=null && Site.Complete && Site.Kind==Kind.Woodcutter;
+            public float Depth => AtRack ? .69f : .32f;
         }
 
         static Vector3 Infeed(int slot) =>
             new(-1.52f,.386f+.25f*(slot/2),BuildingModel.SawDeckZ+.242f*(slot%2-.5f));
 
-        static Vector3 RackMouth(int slot) => new(RackSlot(slot).x,.37f,-.41f);
-
-        static void PresentLog(Rack rack,float amount)
-        {
-            // Share the same opening, orientation and scale in both directions.
-            int slot=rack.Count-1;
-            var top=rack.Pieces[slot];
-            top.localPosition=Vector3.Lerp(RackSlot(slot),RackMouth(slot),amount);
-            top.localRotation=Quaternion.Euler(0,90*amount,0);
-            top.localScale=Vector3.Lerp(Vector3.one,new Vector3(.84f,.84f,.66f/1.44f),amount);
-            rack.Presented=amount>0;
-        }
+        static readonly Quaternion StoredDirection=Quaternion.Euler(0,-90,0);
 
         void ApproachTimber(Walker actor,Vector2 target,ref Vector2 pos,float delta,bool reduced)
         {
@@ -112,10 +103,10 @@ namespace Hills
                 foreach(var rack in racks)
                     if(rack.Site.Kind==Kind.Woodcutter && rack.Site.X==w.PickupX && rack.Site.Z==w.PickupZ)
                     { source=rack; break; }
-                if(source==null || source.Count<=0 || source.Presented ||
+                if(source==null || source.Count<=0 || source.Claimed ||
                     town.CanCartToMill(source.Site,w.SiteIndex)) return;
                 site=source.Site;
-                seat=RackMouth(source.Count-1);
+                seat=RackSlot(source.Count-1);
             }
             else if(w.Task==Work.HaulLog && w.Cargo==Good.Log)
             {
@@ -125,7 +116,7 @@ namespace Hills
             else if(w.Task==Work.Out && w.Cargo==Good.Log && w.CarriesSeed && w.SiteIndex>=0 && town.Sites[w.SiteIndex].Kind==Kind.Woodcutter)
             {
                 site=town.Sites[w.SiteIndex];
-                seat=RackMouth(site.Logs);
+                seat=RackSlot(site.Logs);
             }
             else if(w.Task==Work.Out && w.Cargo==Good.Plank && w.SiteIndex>=0 && !town.Sites[w.SiteIndex].Complete)
             {
@@ -147,7 +138,8 @@ namespace Hills
             if(w.Cursor+2<w.Path.Count) return;
             float distance=Vector2.Distance(new Vector2(w.X,w.Z),new Vector2(site.GateX,site.GateZ));
             if(distance>=2 || site.Suspended) return;
-            var stand=FacingRotation(site.Facing)*(seat-Vector3.forward*.32f);
+            reach.Site=site;
+            var stand=FacingRotation(site.Facing)*(seat-Vector3.forward*reach.Depth);
             float approach=SmoothStep(0,1,InverseLerp(2,.38f,distance));
             var dock=new Vector2(site.X+stand.x,site.Z-stand.z);
             if(returning)
@@ -156,13 +148,12 @@ namespace Hills
                 pos=Vector2.MoveTowards(actor.Previous,point,step);
             }
             else pos=paused ? actor.Previous : Vector2.Lerp(pos,dock,approach);
-            reach.Site=site;
             reach.Stock=site.Complete ? site.Logs : site.Planks;
             reach.Trip=w.Task;
             reach.Seat=seat;
-            reach.Turn=SmoothStep(0,1,InverseLerp(1.1f,.42f,distance));
-            reach.Bend=SmoothStep(0,1,InverseLerp(.82f,returning ? .36f : .16f,distance));
-            if(source!=null && reach.Bend>0) PresentLog(source,reach.Bend);
+            reach.Turn=SmoothStep(0,1,reach.AtRack ? InverseLerp(1.48f,.84f,distance) : InverseLerp(1.1f,.42f,distance));
+            reach.Bend=SmoothStep(0,1,reach.AtRack ? InverseLerp(1.14f,.34f,distance) : InverseLerp(.82f,.16f,distance));
+            if(source!=null && reach.Bend>0) source.Claimed=true;
         }
 
         void CutTimber(Rack rack,float delta,bool reduced)
@@ -302,11 +293,15 @@ namespace Hills
                 }
             }
             // Chamfered edges and alternating strips of heartwood on the cut plank.
-            int sides=round ? 12 : 16;
+            int sides=round ? 24 : 16;
             Vector3 Rim(int i)
             {
                 float angle=(i%sides+.5f)*2*PI/sides;
-                if(round) return new Vector3(0,Cos(angle)*.103f,Sin(angle)*.103f);
+                if(round)
+                {
+                    float bark=.103f-.003f*Sin(angle*7)-.002f*Cos(angle*11);
+                    return new Vector3(0,Cos(angle),Sin(angle))*bark;
+                }
                 var edge=(i%8) switch {
                     0 => new Vector3(0,.05f,-.09f), 1 => new Vector3(0,.05f,-.032f),
                     2 => new Vector3(0,.05f,-.026f), 3 => new Vector3(0,.05f,.046f),
@@ -321,11 +316,35 @@ namespace Hills
             {
                 var a=Rim(i);
                 var b=Rim(i+1);
-                var wood=round ? new Color(.56f,.31f,.16f)*(i%2==0 ? 1 : .86f) : new Color(.95f,.71f,.4f)*(i%8==1 ? .75f : i%2==0 ? 1 : .9f);
-                Triangle(a-end,b-end,b+end,wood);
-                Triangle(a-end,b+end,a+end,wood);
-                Triangle(end,end+a,end+b,cut);
-                Triangle(-end,b-end,a-end,cut);
+                if(round)
+                {
+                    // Irregular bark, a broken bevel and concentric end grain.
+                    // Both ends stay inside the same 0.66-unit cut length.
+                    var bark=new Color(.53f,.296f,.155f)*(.93f+.13f*Sin(i*13.7f));
+                    var shoulder=end-Vector3.right*.009f;
+                    Triangle(a-shoulder,b-shoulder,b+shoulder,bark);
+                    Triangle(a-shoulder,b+shoulder,a+shoulder,bark*.95f);
+                    for(int sign=-1;sign<=1;sign+=2)
+                    {
+                        var face=end*sign;
+                        var near=shoulder*sign;
+                        var u=sign>0 ? a : b;
+                        var v=sign>0 ? b : a;
+                        Triangle(near+u,near+v,face+v*.9f,bark);
+                        Triangle(near+u,face+v*.9f,face+u*.9f,bark*1.17f);
+                        Triangle(face+u*.9f,face+v*.9f,face+v*.63f,cut);
+                        Triangle(face+u*.9f,face+v*.63f,face+u*.63f,cut);
+                        Triangle(face,face+u*.63f,face+v*.63f,new Color(.87f,.595f,.326f));
+                    }
+                }
+                else
+                {
+                    var wood=new Color(.95f,.71f,.4f)*(i%8==1 ? .75f : i%2==0 ? 1 : .9f);
+                    Triangle(a-end,b-end,b+end,wood);
+                    Triangle(a-end,b+end,a+end,wood);
+                    Triangle(end,end+a,end+b,cut);
+                    Triangle(-end,b-end,a-end,cut);
+                }
             }
             var mesh=new Mesh {name=round ? "Log" : "Plank"};
             mesh.SetVertices(points);
@@ -336,6 +355,32 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        internal void CheckStoredTimber(Site shed)
+        {
+            var rack=racks.Find(r=>r.Site==shed);
+            if(rack==null || rack.Count!=shed.Logs) throw new System.Exception("Missing timber rack");
+            for(int i=0;i<rack.Count;i++)
+            {
+                var piece=rack.Pieces[i];
+                var mesh=piece.GetComponent<MeshFilter>().sharedMesh;
+                if(mesh!=log || piece.localScale!=Vector3.one)
+                    throw new System.Exception("Stored log size "+Vector3.Scale(mesh.bounds.size,piece.localScale)+" carried "+log.bounds.size);
+                if(Vector3.Distance(piece.localPosition,RackSlot(i))>.001f ||
+                    Quaternion.Angle(piece.localRotation,StoredDirection)>.1f)
+                    throw new System.Exception("Log still moving after release "+i);
+                int supports=0;
+                for(int j=0;j<i;j++)
+                {
+                    var offset=piece.localPosition-rack.Pieces[j].localPosition;
+                    float spacing=new Vector2(offset.x,offset.y).magnitude;
+                    if(spacing<.20f) throw new System.Exception("Overlapping logs");
+                    if(offset.y>.1f && spacing<.214f) supports++;
+                }
+                if(piece.localPosition.y>.4f && supports!=2)
+                    throw new System.Exception("Unsupported log "+i);
+            }
+        }
+
         internal void CheckAxeBite(Worker worker)
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
@@ -391,6 +436,12 @@ namespace Hills
             if(carrier==null || carrier.Solid.enabled || carrier.Hammer.enabled)
                 throw new System.Exception("Expected empty hands before tools at "+site.Kind);
             var rack=racks.Find(r=>r.Site==site);
+            if(site.Kind==Kind.Woodcutter)
+            {
+                CheckStoredTimber(site);
+                if(Quaternion.Angle(carrier.Solid.transform.rotation,rack.House.rotation*StoredDirection)>2)
+                    throw new System.Exception("Log released across the rack");
+            }
             var piece=rack.Pieces[0];
             var centre=site.Kind==Kind.Sawmill ? piece.TransformPoint(new Vector3(.01f,.727f,.04f)) : piece.position;
             // The disabled renderer retains the last hand position relative to the planted feet.
@@ -402,9 +453,21 @@ namespace Hills
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
             var piece=actor.Solid.transform;
-            if(!actor.Solid.enabled || actor.Filter.sharedMesh!=log || piece.localPosition.y>.45f)
-                throw new System.Exception("Log already at carry height on pickup "+piece.localPosition);
-            if(!SupportsLog(worker,piece,.005f)) throw new System.Exception("Pickup grip");
+            var shed=town.Sites.Find(s=>s.Kind==Kind.Woodcutter && s.X==worker.PickupX && s.Z==worker.PickupZ);
+            if(!actor.Solid.enabled || actor.Filter.sharedMesh!=log || shed==null ||
+                Abs(piece.localPosition.y-RackSlot(shed.Logs).y)>.035f)
+                throw new System.Exception("Log missed pickup row "+piece.localPosition);
+            var rack=racks.Find(r=>r.Site==shed);
+            var expected=rack.House.TransformPoint(RackSlot(shed.Logs));
+            if(Vector3.Distance(piece.position,expected)>.035f ||
+                Quaternion.Angle(piece.rotation,rack.House.rotation*StoredDirection)>2)
+                throw new System.Exception("Pickup moved before grip");
+            for(int i=0;i<2;i++)
+            {
+                var contact=piece.InverseTransformPoint(WorkerPalm(worker,i));
+                if(Vector3.Distance(contact,new Vector3(-.30f,-.068f,i==0 ? .065f : -.065f))>.01f)
+                    throw new System.Exception("Grip on rack end "+contact);
+            }
             var before=piece.position;
             Refresh(0);
             if(piece.position!=before) throw new System.Exception("Paused pickup moved");
