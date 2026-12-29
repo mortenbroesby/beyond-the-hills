@@ -246,8 +246,31 @@ static class BreadRouteChecks
         }
     }
 
+    static void EqualBakeryTrips()
+    {
+        foreach(int preference in new[]{0,2,4,5})
+        {
+            var t=Chain(false);
+            t.Sites[1].Suspended=true;
+            t.Sites[1].Z=5;
+            var mill=t.Sites[2];
+            mill.Ready=Good.Flour;
+            mill.ReadyCount=1;
+            t.Sites.Add(new Site {Kind=Kind.Bakery,X=-5,Z=-5,Complete=true});
+            t.Sites.Add(new Site {Kind=Kind.Bakery,X=15,Z=4,Complete=true});
+            float Trip(Site site)=>t.TravelTime(mill.GateX,mill.GateZ,site.GateX,site.GateZ);
+            Check(Trip(t.Sites[3])>0 && Trip(t.Sites[3])==Trip(t.Sites[4]) && Trip(t.Sites[5])<0,
+                "Two equal bakery trips and a blocked gate");
+            t.HaulPriority=preference;
+            t.Tick(.05f);
+            var trip=t.Workers.Single(w=>w.Task==Work.FetchFood);
+            Check(trip.SiteIndex==(preference==4 ? 4 : 3),"Prefer a reachable bakery, then the earliest equal trip");
+        }
+    }
+
     internal static void WaitingPickup()
     {
+        EqualBakeryTrips();
         var t=Chain(false);
         t.Sites[1].Suspended=true;
         var mill=t.Sites[2];

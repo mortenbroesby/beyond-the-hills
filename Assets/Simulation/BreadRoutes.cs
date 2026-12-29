@@ -78,19 +78,23 @@ namespace Hills
         }
 
         // A job owns the receiver until delivery. No separate stock or reservation ledger.
-        int Customer(Site source,Good good)
+        int Customer(Site source,Good good,bool anyReachable=false)
         {
             if(good is not (Good.Grain or Good.Flour)) return -1;
             int best=-1;
             float shortest=float.MaxValue;
-            for(int i=1;i<Sites.Count;i++)
+            // Visit the preferred receiver once, then preserve site order on ties.
+            for(int order=0;order<Sites.Count;order++)
             {
+                int i=DeliveryIndex(order);
+                if(i==0) continue; // Hall storage is a separate fallback.
                 var s=Sites[i];
-                if(!FoodDelivery.Accepts(s,good) || Stocked(i,ProductionCatalog.Building(s.Kind).Product) || !GateReachable(s)) continue;
-                if(FoodDelivery.Reserved(Workers,i)) continue;
+                if(!FoodDelivery.Accepts(s,good) || Stocked(i,ProductionCatalog.Building(s.Kind).Product)) continue;
+                if(FoodDelivery.Reserved(Workers,i) || !GateReachable(s)) continue;
                 float time=TravelTime(source.GateX,source.GateZ,s.GateX,s.GateZ);
-                if(time<0 || (i!=HaulPriority && time>=shortest)) continue;
-                if(i==HaulPriority) return i;
+                if(time<0) continue;
+                if(anyReachable || i==HaulPriority) return i;
+                if(time>=shortest) continue;
                 best=i;
                 shortest=time;
             }
@@ -146,7 +150,7 @@ namespace Hills
             Good good=source.Ready;
             // A waiting source only needs to know whether any destination has
             // room. Don't search routes to ovens until someone can leave.
-            if(!hasCarrier) return DeliveryRoom(good)>0 ? 0 : Customer(source,good);
+            if(!hasCarrier) return DeliveryRoom(good)>0 ? 0 : Customer(source,good,anyReachable:true);
             int target=Customer(source,good);
             if(target>0) return target;
             return DeliveryRoom(good)>0 && GateReachable(source) ? 0 : -1;
