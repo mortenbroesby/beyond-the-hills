@@ -80,3 +80,9 @@ The updated `phone` check verifies one press for a single fir, shore or turnip. 
 - [x] Inspect the 390×844 browser arrival, shelter and village frames and Mac dock rest, drag and release. The joystick stays at the lower left and Cook sits over the right dock. The planner replaces both regions. The village toolbar sits at the bottom. On the Mac landscape phone the action group stays at the lower right. At desktop size the right group remains with no touch stick.
 - [x] Both `recovery` and `satin-menu` passed at 390×844. The former forced a replacement dialog on a title with no saved game. The latter now checks Confirm and cancel with a real save. Recovery still checks Quit.
 - [x] Replay the complete opening check over the temporary HTTPS tunnel including both starts, save recovery and replacement. The numbered Web build has the same gameplay as this review update, which changes only checks and documentation.
+
+### Village arrival
+
+- [ ] Verify quiet starts on both landscapes and difficulties, restored mail, later availability and solo parity.
+- [ ] Offer direct building and exploration choices, retain planner authority on role switch and check Today with no mail.
+- [ ] Check packaged village, solo, cart and recovery paths and inspect both layouts on phone and desktop.

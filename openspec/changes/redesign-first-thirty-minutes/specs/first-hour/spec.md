@@ -78,3 +78,20 @@ Touch and desktop layouts SHALL keep frequent interactions attached to safe edge
 - **WHEN** the player changes orientation, switches between Village and Runa, opens a modal, backgrounds the app or returns from placement
 - **THEN** each action remains identifiable without hover or colour alone, pending gestures clear, no input leaks through and no detached control or empty reserved strip remains
 - **AND** the steering control returns in its usual place when personal movement resumes
+
+### Requirement: A village of your own
+The occupied start SHALL open without pending mail and SHALL let the player choose either role without another menu.
+
+#### Scenario: Lead construction
+- **WHEN** a player starts with a village and chooses to build
+- **THEN** village controls and the real project are available with no mayor appointed, no unread badge and no inherited letters
+
+#### Scenario: Set out from home
+- **WHEN** the player chooses to explore with Marta planning
+- **THEN** Runa is immediately controllable and Continue restores that role and planner without generating mail
+- **AND** switching views alone never changes authority
+
+#### Scenario: Later correspondence
+- **WHEN** the village day advances
+- **THEN** the inn and neighbours can still invite the player and no obsolete founding offer arrives
+- **AND** starting alone and founding by cart preserve their original mail
