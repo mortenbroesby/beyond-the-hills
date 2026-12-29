@@ -1,0 +1,3 @@
+- [ ] 1. Characterize mixed ownership, ordering, live changes and rejected transfers before refactoring.
+- [ ] 2. Unify public traversal and slot operations. Resolve chest direction and limits once per action.
+- [ ] 3. Check simulation, generated properties, allocation behavior and replay against the pinned baseline.
