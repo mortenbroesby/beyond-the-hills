@@ -589,56 +589,56 @@ namespace Hills
 
         void DailyLife()
         {
-            if (++DayTick == DaySeconds*20)
+            if(++DayTick==DaySeconds*20) StartDay();
+            if(DayTick==0 || NeighboursOpen && DayTick<=WakeWindow) WakeWorkers();
+            if(DayTick==SupperTick) ServeSupper();
+        }
+
+        void StartDay()
+        {
+            DayTick = 0;
+            Day++;
+            if(CurrentSeason==Season.Spring) LastHeatNeed=LastHeatUsed=0;
+            if(History.Count==7) History.RemoveAt(6);
+            History.Insert(0,Today);
+            Today=new EconomyDay();
+            OpenDay();
+            Contract=ContractState.Open;
+            ReviewHomes();
+            DirectionGift();
+            SquareDawn();
+            FamilyDawn();
+            RenewWildSeeds();
+        }
+
+        void WakeWorkers()
+        {
+            for(int i=0;i<Adults;i++)
             {
-                DayTick = 0;
-                Day++;
-                if(CurrentSeason==Season.Spring) LastHeatNeed=LastHeatUsed=0;
-                if(History.Count==7) History.RemoveAt(6);
-                History.Insert(0,Today);
-                Today=new EconomyDay();
-                OpenDay();
-                Contract=ContractState.Open;
-                ReviewHomes();
-                DirectionGift();
-                SquareDawn();
-                FamilyDawn();
-                RenewWildSeeds();
+                var w=Workers[i];
+                if(w.Task is Work.Rest or Work.Sleeping && DayTick>=ShiftDelay(i)) w.GoHome();
             }
-            if (DayTick==0 || NeighboursOpen && DayTick<=WakeWindow)
-                for(int i=0;i<Adults;i++)
-                {
-                    var w=Workers[i];
-                    if(w.Task is Work.Rest or Work.Sleeping && DayTick>=ShiftDelay(i)) w.GoHome();
-                }
-            if (DayTick == SupperTick)
-            {
-                HeatHomes();
-                LastDiners=Villagers;
-                var meal=NextSupper();
-                Fish-=meal.Fish;
-                SmokedFish-=meal.Smoked;
-                Berries-=meal.Fruit;
-                Roots-=meal.Roots;
-                Take(Good.Bread,meal.Loaves);
-                Today.Consume(Good.Bread,meal.Loaves);
-                Today.Fresh.Used+=meal.Fish+meal.Smoked+meal.Fruit+meal.Roots;
-                Today.Supper+=meal.Loaves;
-                LastSupper=meal.Served;
-                Today.Diners=LastDiners;
-                Today.Fed=LastSupper;
-                MealsServed += LastSupper;
-                // Prioritise anyone who went without last night.
-                int adultMeals=FeedChildren(meal);
-                var diners = Workers.GetRange(0,Adults);
-                diners.Sort((a,b) => b.MissedMeals.CompareTo(a.MissedMeals));
-                for (int i=0; i<diners.Count; i++)
-                {
-                    diners[i].Meals.Record(meal.Portion(Children.Count+i,Day,PackedSupper));
-                    diners[i].MissedMeals = i < adultMeals ? 0 : diners[i].MissedMeals+1;
-                }
-                PackedSupper=false;
-            }
+        }
+
+        void ServeSupper()
+        {
+            HeatHomes();
+            LastDiners=Villagers;
+            var meal=NextSupper();
+            Fish-=meal.Fish;
+            SmokedFish-=meal.Smoked;
+            Berries-=meal.Fruit;
+            Roots-=meal.Roots;
+            Take(Good.Bread,meal.Loaves);
+            Today.Consume(Good.Bread,meal.Loaves);
+            Today.Fresh.Used+=meal.Fish+meal.Smoked+meal.Fruit+meal.Roots;
+            Today.Supper+=meal.Loaves;
+            LastSupper=meal.Served;
+            Today.Diners=LastDiners;
+            Today.Fed=LastSupper;
+            MealsServed += LastSupper;
+            meal.Distribute(Children,Workers,Adults,Day);
+            PackedSupper=false;
         }
 
         // Spread the off-duty roster over the first hour, rotating the order each day.

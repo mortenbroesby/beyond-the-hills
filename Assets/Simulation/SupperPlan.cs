@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Hills
 {
     public enum Plate { None, Missed, Packed, Bread, Fish, Smoked, Berries, Roots }
@@ -24,7 +26,9 @@ namespace Hills
     {
         public readonly int Fish, Smoked, Fruit, Roots, Loaves, Served;
 
-        SupperPlan(int fish,int smoked,int fruit,int roots,int loaves,int served)
+        readonly bool packed;
+
+        SupperPlan(int fish,int smoked,int fruit,int roots,int loaves,int served,bool packed=false)
         {
             Fish=fish;
             Smoked=smoked;
@@ -32,10 +36,11 @@ namespace Hills
             Roots=roots;
             Loaves=loaves;
             Served=served;
+            this.packed=packed;
         }
 
         // Rotate the portions among diners who were already served. Hunger priority stays intact.
-        internal Plate Portion(int seat,int day,bool packed)
+        Plate Portion(int seat,int day)
         {
             if(seat>=Served) return Plate.Missed;
             if(packed) return Plate.Packed;
@@ -47,12 +52,39 @@ namespace Hills
             return Plate.Bread;
         }
 
+        internal static int ChildOrder(Child a,Child b) =>
+            a.Missed!=b.Missed ? b.Missed.CompareTo(a.Missed) : a.Face.CompareTo(b.Face);
+
+        // A single seat order determines both the receipt and hunger. Children
+        // keep their priority order. The worker list must stay in roster order.
+        internal void Distribute(List<Child> children,List<Worker> workers,int adults,int day)
+        {
+            if(children.Count>1) children.Sort(ChildOrder);
+            int seat=0;
+            foreach(var child in children)
+            {
+                var plate=Portion(seat++,day);
+                child.Meals.Record(plate);
+                child.Fed=plate!=Plate.Missed;
+                child.Missed=child.Fed ? 0 : child.Missed+1;
+            }
+
+            var diners=workers.GetRange(0,adults);
+            diners.Sort((a,b)=>b.MissedMeals.CompareTo(a.MissedMeals));
+            foreach(var diner in diners)
+            {
+                var plate=Portion(seat++,day);
+                diner.Meals.Record(plate);
+                diner.MissedMeals=plate==Plate.Missed ? diner.MissedMeals+1 : 0;
+            }
+        }
+
         public static int Cost(int diners,int fish,int smoked,int fruit,int roots) =>
             System.Math.Max(0,diners-fish-smoked-fruit-roots+1)/2;
 
         public static SupperPlan Serve(int diners,int fish,int smoked,int fruit,int roots,int bread,bool packed)
         {
-            if(packed) return new SupperPlan(0,0,0,0,0,diners);
+            if(packed) return new SupperPlan(0,0,0,0,0,diners,packed:true);
             fish=System.Math.Min(fish,diners);
             smoked=System.Math.Min(smoked,diners-fish);
             fruit=System.Math.Min(fruit,diners-fish-smoked);
