@@ -711,6 +711,25 @@ namespace Hills
             castWake.localScale=Vector3.one*(.19f+.24f*Repeat(seconds,1));
         }
 
+        // Use the same stable order as the gate lanes. A builder on the road
+        // does not displace a solo worker already fitting a board.
+        int CrewStation(Worker worker)
+        {
+            if(town.Sites[worker.SiteIndex].CrewLimit<2) return -1;
+            int slot=0;
+            bool found=false;
+            foreach(var other in town.Workers)
+            {
+                if(other==worker) found=true;
+                else if(other.SiteIndex==worker.SiteIndex && other.BuildTicks>0)
+                {
+                    if(found) return slot;
+                    slot++;
+                }
+            }
+            return slot==0 ? -1 : slot;
+        }
+
         void Animate(float delta,bool reduced)
         {
             ShowFishing(reduced);
@@ -744,17 +763,20 @@ namespace Hills
                 bool smith=firing && workplace.Kind==Kind.Blacksmith;
                 bool quarry=w.Task==Work.Processing && workplace.Complete && workplace.Kind==Kind.Quarry;
                 bool building=w.Task==Work.Processing && !workplace.Complete;
-                if(building && workplace.CrewLimit==3 && workplace.Stage==2 && workplace.Planks>1)
+                int station=building ? CrewStation(w) : -1;
+                if(station>=0)
                 {
-                    // The third bench stays clear even as the pair crosses the last bay.
-                    int ahead=0;
-                    for(int j=0;j<i;j++)
-                        if(town.Workers[j].SiteIndex==w.SiteIndex && town.Workers[j].BuildTicks>0) ahead++;
-                    if(ahead==2)
-                    {
-                        var bench=FacingRotation(workplace.Facing)*new Vector3(1.34f,0,-1.12f);
-                        pos=new Vector2(workplace.X+bench.x,workplace.Z-bench.z);
-                    }
+                    // Even footprints extend one extra tile to the left of the anchor.
+                    int width=Town.Dimensions(workplace.Kind).Width;
+                    float centreX=width%2==0 ? -.5f : 0;
+                    float flank=station==1 ? -1 : station==2 ? 1 : 0;
+                    // The wider warehouse leaves space beside its walls for a trestle.
+                    bool warehouse=workplace.Kind==Kind.Warehouse;
+                    float across=width*.5f-.07f;
+                    float depth=station==0 ? -1.36f : warehouse ? -.26f : -.93f;
+                    var stand=new Vector3(centreX+flank*across,0,depth);
+                    stand=FacingRotation(workplace.Facing)*stand;
+                    pos=new Vector2(workplace.X+stand.x,workplace.Z-stand.z);
                 }
                 bool feeding=w.Task==Work.Processing && workplace.Complete && !workplace.Suspended &&
                     workplace.Kind==Kind.Sawmill && w.Product==Good.Plank;
@@ -819,11 +841,10 @@ namespace Hills
                 bool handling=transfer.Bend>0;
                 if(handling || transfer.Rejoining) building=feeding=false;
                 var job=building && workplace.Stage==2 ? FrameJob(actor) : null;
-                float boardEnd=job?.Helper==null ? 0 : job.Helper==actor ? -1 : 1;
                 float reachBoard=0,tiltBoard=0;
                 if(job!=null)
                 {
-                    FitBoard(job,boardEnd,target,ref pos,out reachBoard,out tiltBoard);
+                    FitBoard(job,target,ref pos,out reachBoard,out tiltBoard);
                     actor.Velocity=Vector2.zero;
                     building=false;
                 }
@@ -961,9 +982,11 @@ namespace Hills
                 if(building || dismantling)
                 {
                     var shell=dismantling ? town.DismantlingGate(w.PickupX,w.PickupZ) : null;
-                    // Face across the workpiece, keeping adjacent builders parallel.
+                    // Turn the flank benches in towards the two front corners.
                     int side=dismantling ? shell.Facing : workplace.Facing;
-                    actor.Heading=Quaternion.Euler(0,90*side-32,0)*Vector3.forward;
+                    float inward=workplace?.Kind==Kind.Warehouse ? 90 : 55;
+                    float angle=station switch { 0=>0, 1=>inward, 2=>-inward, _=>-32 };
+                    actor.Heading=Quaternion.Euler(0,90*side+angle,0)*Vector3.forward;
                     actor.Setup=reduced ? 1 : MoveTowards(actor.Setup,1,delta*2.7f);
                     float ticks=w.Face*5-w.Timer+(float)town.Fraction;
                     float phase=Repeat(ticks/18f,1);
@@ -995,8 +1018,7 @@ namespace Hills
                     toolReach=reachBoard;
                     lift=tiltBoard;
                     var board=job.Pieces[job.Pieces.Count-1];
-                    var holdPoint=board.position+board.right*(boardEnd*.166f);
-                    feed=Quaternion.Inverse(job.House.rotation)*(holdPoint-actor.Root.position);
+                    feed=Quaternion.Inverse(job.House.rotation)*(board.position-actor.Root.position);
                 }
                 else actor.Setup=0;
                 bool hammering=(building || dismantling) && w.HasHammer;
@@ -1074,7 +1096,7 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=boardEnd!=0 ? ResidentRig.Hold.SharedStud : job!=null ? ResidentRig.Hold.Stud :
+                    var hold=job!=null ? ResidentRig.Hold.Stud :
                         actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,

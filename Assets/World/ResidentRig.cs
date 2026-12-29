@@ -16,7 +16,7 @@ namespace Hills
         readonly Vector3[] rest;
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, SharedStud, Feed, Winch, Flint, Rod, Spear }
+        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, Feed, Winch, Flint, Rod, Spear }
         internal Quaternion LoadRotation {get; private set;}
         (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float seconds,float amount) idle)? previous;
         internal Vector3 Belt {get; private set;}
@@ -97,7 +97,7 @@ namespace Hills
             float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-drive*.035f;
             bool building=hold is Hold.Builder or Hold.Saw;
             bool rack=hold==Hold.Rack;
-            bool stud=hold is Hold.Stud or Hold.SharedStud;
+            bool stud=hold==Hold.Stud;
             bool cradle=rack || stud || hold is Hold.Trout or Hold.Timber;
             bool trout=hold==Hold.Trout && traveller!=null;
             bool flint=hold==Hold.Flint;
@@ -162,7 +162,6 @@ namespace Hills
                     if(trout) support=new Vector3(s*.088f,s<0 ? -.067f : -.05f,-.009f);
                     if(stud) support=Vector3.Lerp(new Vector3(s*.174f,-.048f,-.083f),
                         new Vector3(s*.148f,-s*.05f,-.098f),lift);
-                    if(hold==Hold.SharedStud) support.x=s*.079f;
                     if(rack) support=Vector3.Lerp(support,new Vector3(-.30f,-.068f,-s*.065f),turn);
                     if(handling) support.y=Max(support.y,.022f-feed.y);
                     var contact=handle+LoadRotation*support/stature;
