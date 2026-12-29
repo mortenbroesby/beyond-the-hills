@@ -343,6 +343,7 @@ namespace Hills
                 }
                 root.gameObject.SetActive(show || town.PendingClear(x,z));
             }
+            DressWoodland();
         }
 
         int lastRevision=-1;
