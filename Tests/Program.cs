@@ -9,6 +9,7 @@ if(args.Contains("--reach")) { RiverReachChecks.Run(); return; }
 if(args.Contains("--provision")) { ProvisionChecks.Run(); return; }
 if(args.Contains("--forest")) { ForestChecks.Run(); return; }
 if(args.Contains("--feeder")) { FeederChecks.Run(); YardChecks.Run(); FlowChecks.Run(); return; }
+if(args.Contains("--gem-mine")) { GemMineChecks.Run(); return; }
 if(args.Contains("--root-crops"))
 {
     CropChecks.Run();
@@ -464,7 +465,7 @@ SettlementPolicyChecks.Run();
     Until(t,()=>quarry.ReadyCount==0);
     Check(quarry.MadeToday==2 && t.Flow(0,Good.Stone).Made==2,"Pickup cannot duplicate the bonus");
 }
-TrollCaveChecks.Run();
+GemMineChecks.Run();
 SiteWorkChecks.Run();
 SalvageChecks.Run();
 DismantleChecks.Run();

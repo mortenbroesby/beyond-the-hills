@@ -621,7 +621,7 @@ namespace Hills
                 case 3:
                     town.DayTick=Town.NightTick;
                     Advance(15);
-                    if(town.Health!=100 || town.CareWarning!="" || playingDanger)
+                    if(town.Health!=100 || town.CareWarning!="")
                         throw new Exception("Staying up should be safe");
                     CheckDock();
                     Shot("Night");
@@ -2953,7 +2953,7 @@ namespace Hills
             int tier=(step-1)/5, pose=(step-1)%5;
             void Outfit(Town start)
             {
-                start.PackTier=start.SpearTier=start.RodTier=start.CoatTier=tier;
+                start.PackTier=start.RodTier=start.CoatTier=tier;
                 StartValley(null,start);
             }
             void CloseView()
@@ -3003,9 +3003,9 @@ namespace Hills
                 case 4:
                     Outfit(Town.InhabitedVillage(9,Difficulty.Normal,true));
                     WalkIntoCave();
-                    if(!town.Cave.Active) throw new Exception("Spear expedition");
+                    if(!town.Cave.Active) throw new Exception("Mine expedition");
                     Advance(.25f);
-                    Shot("Spear"+tier);
+                    Shot("MineKit"+tier);
                     break;
             }
             return ProofAction.Hold;

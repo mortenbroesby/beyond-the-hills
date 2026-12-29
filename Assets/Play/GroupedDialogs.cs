@@ -63,6 +63,7 @@ namespace Hills
 
         void OnDestroy()
         {
+            foreach(var stone in cuts) if(stone) Destroy(stone);
             if(lanternGlass) Destroy(lanternGlass);
             if(!dialogSettings) return;
             Destroy(dialogSettings.themeStyleSheet);

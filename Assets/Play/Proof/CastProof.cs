@@ -7,13 +7,6 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        internal void CheckSpearGrip()
-        {
-            var wrist=ResidentRig.SampleArm(caveRig.Skin.vertices,.58f);
-            if(Vector3.Distance(wrist,caveSpear.localPosition)>.04f)
-                throw new Exception($"Spear slipped from palm {wrist} to {caveSpear.localPosition}");
-        }
-
         // Compare inventory silhouettes in profile at one orthographic scale.
         internal void CheckEquipment(string folder)
         {
