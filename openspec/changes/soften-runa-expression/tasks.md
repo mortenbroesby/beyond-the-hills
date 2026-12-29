@@ -1,0 +1,3 @@
+- [ ] 1. Compare the current face with the smiling reference and locate landmarks.
+- [ ] 2. Adjust the face in the existing export and inspect matched views.
+- [ ] 3. Check export and packaged movement with the final face.
