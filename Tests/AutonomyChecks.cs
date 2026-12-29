@@ -354,6 +354,31 @@ static class AutonomyChecks
             if(rule=="staffed") Check(t.Workers[0].SiteIndex==1,"ordinary labour first");
         }
 
+        foreach(var kind in new[]{Kind.Bakery,Kind.Windmill,Kind.Sawmill})
+        foreach(bool ready in new[]{false,true})
+        {
+            var t=BusyVillage(kind);
+            var active=new Site {Kind=kind,X=5,Z=5,Complete=true};
+            t.RegisterSite(active);
+            if(ready)
+            {
+                active.Ready=active.Output;
+                active.ReadyCount=1;
+            }
+            else
+            {
+                var operatorAtWork=t.Workers[0];
+                operatorAtWork.SiteIndex=t.Sites.Count-1;
+                operatorAtWork.Task=Work.Processing;
+                operatorAtWork.Timer=40;
+                operatorAtWork.Product=active.Output;
+                active.Stores[(int)ProductionCatalog.Batch(active.Output).Input]=1;
+            }
+            var porter=t.HaulerAt(1);
+            t.Tick(.05f,busy:true);
+            Check(porter.Task!=Work.Out,$"no duplicate batch {kind} ready={ready}");
+        }
+
         var village=BusyVillage(Kind.Sawmill);
         village.Tick(1,busy:true);
         village=BreadRouteChecks.Copy(village);
@@ -366,7 +391,6 @@ static class AutonomyChecks
             helper.HaulTrip==1 && helper.Task==Work.FetchLog && helper.HaulSlot==0 && village.Haulers==1,
             $"one restored batch then haul again, {helper.Task} {helper.HaulTrip} planks={village.Available(Good.Plank)}");
     }
-
 
     static void SpareHands()
     {

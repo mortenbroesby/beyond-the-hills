@@ -107,6 +107,20 @@ namespace Hills
 #endif
         }
 
+        // Relief waits for existing work, including output still at the
+        // workshop. A loaded carrier alone does not describe the whole queue.
+        bool BatchPending(Kind kind,Good product)
+        {
+            if(Carried(product)>0) return true;
+            for(int i=1;i<Sites.Count;i++)
+            {
+                var site=Sites[i];
+                if(site.Kind!=kind || !site.Complete || site.Suspended) continue;
+                if(site.Ready==product || FoodDelivery.Reserved(Workers,i)) return true;
+            }
+            return false;
+        }
+
         // Trips and normal staffing have had first refusal. An automatic
         // carrier can help for one batch without taking a new appointment.
         void HelpStockedWorkshop(WorkerScheduler carriers)
@@ -140,15 +154,16 @@ namespace Hills
             if(oven>0 || mill>0)
             {
                 int target=WorkSupperTarget();
-                if(RehearseSuppers(Villagers,true,target,out _)<target && Carried(Good.Bread)==0)
+                if(RehearseSuppers(Villagers,true,target,out _)<target && !BatchPending(Kind.Bakery,Good.Bread))
                 {
                     if(oven>0) food=oven;
-                    else if(Available(Good.Flour)==0 && Carried(Good.Flour)==0 &&
+                    else if(Available(Good.Flour)==0 && !BatchPending(Kind.Windmill,Good.Flour) &&
                         Sites.Exists(s=>s.Kind==Kind.Bakery && s.Observation==SiteActivity.Flour))
                         food=mill;
                 }
             }
-            if(saw>0 && (food<0 || saw==Priority) && ProjectShortage()==Good.Plank)
+            if(saw>0 && (food<0 || saw==Priority) && ProjectShortage()==Good.Plank &&
+                !BatchPending(Kind.Sawmill,Good.Plank))
                 Assign(saw,carriers,helper:helper);
             else if(food>0) Assign(food,carriers,helper:helper);
         }
