@@ -34,7 +34,7 @@ namespace Hills
             if(installation!=null && centre.y>.25f)
             {
                 // Place complete posts before braces and rafters. Stagger matching pairs.
-                float height=centre.y+Clamp(.13f*centre.x+.065f*centre.z,-.24f,.24f);
+                float height=centre.y+Clamp(.065f*centre.x+.13f*centre.z,-.24f,.24f);
                 while(installation.Count<vertices.Count) installation.Add(Vector2.zero);
                 for(int i=0;i<24;i++) installation.Add(new Vector2(Max(.26f,height),0));
             }

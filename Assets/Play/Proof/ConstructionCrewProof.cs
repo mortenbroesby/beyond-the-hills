@@ -19,6 +19,17 @@ namespace Hills
         Vector2 previousPlane;
         bool pushedPlane,returnedPlane;
 
+        void SampleAssembly(int percent)
+        {
+            var site=town.Sites[1];
+            for(int i=0;i<120 && !site.Complete && site.Progress<percent*.01f;i++) Advance(.05f);
+            if(!site.Complete && site.Progress<percent*.01f) throw new Exception("Stalled warehouse "+percent);
+            FrameWorkshop(-5.4f,0,3.35f);
+            world.Refresh(0);
+            world.VerifyAssembly(1);
+            if(Environment.GetEnvironmentVariable("VALLEY_WORK_FRAMES")=="1") Shot($"Assembly{percent:000}");
+        }
+
         ProofAction CheckConstructionCrew()
         {
             switch(frame)
@@ -76,8 +87,13 @@ namespace Hills
                     if(town.Sites[1].Planks!=4 || town.Sites[1].Stones!=2 || town.Sites[1].Progress<=0)
                         throw new Exception("Restore warehouse deliveries and labour");
                     paused=false;
-                    if(scenario!="crew") goto case 444;
+                    if(scenario!="crew") goto case 545;
                     if(!town.SetCrew(1,3)) throw new Exception("Warehouse crew order");
+                    return ProofAction.Hold;
+                case >=394 and <=439:
+                    SampleAssembly(frame-393);
+                    return ProofAction.Hold;
+                case 440:
                     // Sample the same framing progress with three, two and one builder.
                     for(int i=0;i<1200 && town.Sites[1].Progress<.462f;i++) Advance(.05f);
                     FrameWorkshop(-5.4f,1,2.4f);
@@ -99,8 +115,8 @@ namespace Hills
                     pushedPlane=returnedPlane=false;
                     Shot("CrewRestored");
                     return ProofAction.Hold;
-                case >=394 and <=443:
-                    if(narrow && frame==394) world.RotateMap(-45);
+                case >=441 and <=490:
+                    if(narrow && frame==441) world.RotateMap(-45);
                     Advance(.05f);
                     if(narrow) FrameWorkshop(-3.9f,.72f,1.08f);
                     else FrameWorkshop(-5.4f,1,2.4f);
@@ -108,12 +124,22 @@ namespace Hills
                     pushedPlane|=plane.x>previousPlane.x+.005f && plane.y<.422f;
                     returnedPlane|=plane.x<previousPlane.x-.005f && plane.y>.43f;
                     previousPlane=plane;
-                    if(frame==443 && !(pushedPlane && returnedPlane))
+                    if(frame==490 && !(pushedPlane && returnedPlane))
                         throw new Exception("Missing forward cut or raised return");
                     if(Environment.GetEnvironmentVariable("VALLEY_WORK_FRAMES")=="1") Shot($"Crew{frame}");
-                    else if(frame==420) Shot("CrewAtWork");
+                    else if(frame==467) Shot("CrewAtWork");
                     return ProofAction.Hold;
-                case 444:
+                case >=491 and <=544:
+                    // The close-up advanced through several wall sections. Resume
+                    // the progress samples from the same saved framing point.
+                    if(frame==491)
+                    {
+                        StartValley(saved);
+                        paused=false;
+                    }
+                    SampleAssembly(frame-444);
+                    return ProofAction.Hold;
+                case 545:
                     Advance(90);
                     if(town.PublicSlots!=288) throw new Exception("Warehouse capacity");
                     FrameWorkshop(-5,0,2.4f);
