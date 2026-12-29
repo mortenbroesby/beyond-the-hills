@@ -25,8 +25,10 @@ namespace Hills
                 if(source.Complete && !source.Suspended && source.Ready!=Good.None && FoodSite(source) && GateReachable(source) &&
                     !BeingFetched(source)) SendFood(source);
             }
+            // Forager assignments are final for this pass. Tasks and trips still change.
+            var carriers=Roster(true,fixedCrew:true);
+            var scheduler=ReserveHaulers ? carriers : Roster(false);
             // Give existing appointments first refusal before general jobs claim idle hands.
-            var scheduler = DispatchRoster();
             void ResumeAppointment(int i)
             {
                 var hut=Sites[i];
@@ -42,10 +44,10 @@ namespace Hills
             var relief=share ? Roster(false) : scheduler;
             bool directed=DispatchProjects(relief);
             bool foraging=share && Workers.Exists(w=>w.Task==Work.Forage);
-            CollectBaskets();
-            DispatchHall();
-            StaffMachines(scheduler);
-            DispatchTimber();
+            CollectBaskets(carriers);
+            DispatchHall(carriers);
+            StaffMachines(scheduler,carriers);
+            DispatchTimber(carriers);
             StaffBench(scheduler);
 
             if (!HallReady) Assign(0, scheduler);
@@ -104,14 +106,16 @@ namespace Hills
             return false;
         }
 
-        WorkerScheduler Roster(bool reserveCrew) =>
-            new WorkerScheduler(Workers, Adults, Controlled, reserveCrew ? CrewSize : 0);
+        WorkerScheduler Roster(bool reserveCrew,bool fixedCrew=false) =>
+            new WorkerScheduler(Workers, Adults, Controlled, reserveCrew ? CrewSize : 0,fixedCrew);
 
-        WorkerScheduler DispatchRoster() => Roster(Haulers > 0 && WorkingPopulation > 1 &&
+        WorkerScheduler DispatchRoster() => Roster(ReserveHaulers);
+
+        bool ReserveHaulers => Haulers > 0 && WorkingPopulation > 1 &&
             (Machines.Exists(m=>!m.Suspended && m.Ordered>0) ||
             Sites.Exists(s=>s.Feeder && !s.Suspended && (s.Ready!=Good.None || s.Logs<MillSlots)) ||
             Sites.Exists(s => s.Kind == Kind.Woodcutter && s.Complete && !s.Suspended) &&
-            (HallPriority || NeedsHeatDelivery || NeedsBenchLog || Sites.Exists(s => s.Kind == Kind.Sawmill && s.Complete && !s.Suspended))));
+            (HallPriority || NeedsHeatDelivery || NeedsBenchLog || Sites.Exists(s => s.Kind == Kind.Sawmill && s.Complete && !s.Suspended)));
 
         int FreeLogs(Site shed)
         {
@@ -156,7 +160,7 @@ namespace Hills
                 (source.Kind,Math.Abs(source.GateX-gx)+Math.Abs(source.GateZ-gz));
         }
 
-        void DispatchTimber()
+        void DispatchTimber(WorkerScheduler carriers)
         {
             if(Haulers==0 || !Supply.HasSpace(Good.Plank)) return;
             // Deliver finished boards and first loads before topping up spare racks.
@@ -177,7 +181,16 @@ namespace Hills
                 if(booked || !GateReachable(mill)) continue;
                 bool hall=!boards && WorkshopLogs>0;
                 if(hall && !mill.Feeder) continue; // Staffed operators carry their own hall input.
-                var porter=Workers.Find(w=>w.Task==Work.Idle && FreeHaulSlot(w)>0);
+                Worker porter=null;
+                int slot=0;
+                foreach(var w in Workers)
+                {
+                    if(w.Task!=Work.Idle) continue;
+                    slot=FreeHaulSlot(w,carriers);
+                    if(slot==0) continue;
+                    porter=w;
+                    break;
+                }
                 if(porter==null) return;
                 if(boards)
                 {
@@ -205,7 +218,7 @@ namespace Hills
                     porter.PickupZ=source.Z;
                     porter.Status="Collecting a log";
                 }
-                porter.HaulTrip=FreeHaulSlot(porter);
+                porter.HaulTrip=slot;
                 porter.SiteIndex=i;
                 porter.Revision=-1;
                 mill.Status=porter.Status;

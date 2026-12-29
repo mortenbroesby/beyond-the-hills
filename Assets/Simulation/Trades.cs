@@ -187,7 +187,7 @@ namespace Hills
 
         public bool RestoreFirewoodCrew() => (FirewoodStatus is Firewood.Crew or Firewood.PlanCrew) && SetHaulers(1);
 
-        void DispatchHall()
+        void DispatchHall(WorkerScheduler carriers)
         {
             if(Haulers==0) return;
             bool post=HallPriority;
@@ -196,7 +196,7 @@ namespace Hills
             foreach(var w in Workers)
             {
                 if(w.Task!=Work.Idle) continue;
-                int slot=FreeHaulSlot(w);
+                int slot=FreeHaulSlot(w,carriers);
                 if(slot==0) continue;
                 if(HallRoom()<=0 || (!post && !NeedsHeatDelivery && !NeedsBenchLog)) break;
                 var source=HallLogSource();

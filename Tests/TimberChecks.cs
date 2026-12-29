@@ -43,8 +43,39 @@ static class TimberChecks
         throw new Exception("No plank delivery");
     }
 
+    internal static void Haulers()
+    {
+        var t=Valley();
+        t.SetStock(Good.Log,4);
+        Check(t.SetHaulers(2) && t.AssignHauler(1,0),"Name a porter alongside the automatic one");
+        foreach(int x in new[]{-4,4})
+            t.Sites.Add(new Site { Kind=Kind.Sawmill,Complete=true,Feeder=true,X=x,Z=-7 });
+        var named=t.Workers[0];
+        var other=t.HaulerAt(2);
+        var former=t.Workers[1];
+        former.Task=Work.HaulLog;
+        former.HaulTrip=1;
+        former.Cargo=Good.Log;
+        t.CheckMillDispatch();
+        Check(named.Task==Work.Idle && other.HaulTrip==2 && other.Cargo==Good.Log &&
+            other.SiteIndex==1 && t.Available(Good.Log)==3,"Only the free slot takes the first load");
+        former.HaulTrip=0;
+        t.CheckMillDispatch();
+        Check(named.HaulTrip==1 && named.SiteIndex==2 && t.Available(Good.Log)==2,"Second mill takes the released slot");
+
+        t=Valley();
+        t.Sites.Add(new Site { Kind=Kind.Sawmill,Complete=true,Feeder=true,X=-4,Z=-7 });
+        t.HaulerAt(1).Task=Work.Sleeping;
+        t.CheckMillDispatch();
+        long start=GC.GetAllocatedBytesForCurrentThread();
+        for(int i=0;i<100;i++) t.CheckMillDispatch();
+        long bytes=GC.GetAllocatedBytesForCurrentThread()-start;
+        Check(bytes==0 && t.Available(Good.Log)==1,"Waiting for a porter allocated "+bytes+" bytes");
+    }
+
     public static void Run()
     {
+        Haulers();
         Check(Town.Dimensions(Kind.Sawmill)==(5,3),"Full sawmill footprint");
         var valley=Valley();
         for(int facing=0;facing<4;facing++)
@@ -101,5 +132,13 @@ static class TimberChecks
         tree.GX=Town.Fine(20);
         Check(t.TreeDistance(-3,0,0)<0,"Unexplored target");
         Console.WriteLine("Passed timber sites, water power, gate distance, priority and reservations.");
+    }
+}
+
+namespace Hills
+{
+    public partial class Town
+    {
+        internal void CheckMillDispatch() => DispatchTimber(Roster(true,fixedCrew:true));
     }
 }

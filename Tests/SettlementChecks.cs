@@ -254,6 +254,16 @@ static class SettlementChecks
         Check(reserved.SlotOf(second)==1 && reserved.SlotOf(first)==2,"Recheck live eligibility");
         porter.Task=Work.Idle;
         first.HaulSlot=0;
+        WorkerScheduler Pass() => new WorkerScheduler(workers,4,3,1,fixedCrew:true);
+        var pass=Pass();
+        Check(pass.SlotOf(porter)==1 && pass.SlotOf(player)==0,"Dispatch skips the controlled worker");
+        second.BuilderSlot=1;
+        porter.Task=Work.Forage;
+        Check(Pass().SlotOf(first)==1,"Next dispatch skips both the builder and forager");
+        first.HaulSlot=1;
+        porter.Task=Work.Idle;
+        Check(Pass().SlotOf(first)==1 && Pass().SlotOf(porter)==0,"Named porter takes precedence");
+        first.HaulSlot=second.BuilderSlot=0;
         var scheduler = new WorkerScheduler(workers, villagers:4, controlled:3, haulers:1);
         var hut = new Site { Kind=Kind.Fishery, Complete=true };
         Check(scheduler.IsHauler(porter) && !scheduler.IsHauler(player) && !scheduler.IsHauler(guest),
