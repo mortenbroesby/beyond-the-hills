@@ -104,9 +104,9 @@ namespace Hills
             if(planning is not (Machine.Boiler or Machine.Engine))
                 PowerReach(x,y-124,ground ? new Pole(model.X,model.Z) : (Pole?)null,false);
             Card(x,y-124,370,180);
-            Label(x+8,y-121,354,32,MachineName(planning)+$" · {size}×{size}",20,true,Gold);
+            Label(x+8,y-121,354,32,(remove && model.Twin ? "Twin boiler" : MachineName(planning))+$" · {size}×{size}",20,true,Gold);
             Label(x+6,y-89,358,25,MachinePurpose(planning),16);
-            Label(x+6,y-63,358,26,(remove ? returnCell ? "Return 1 cell · " : "Return " : "")+town.MachineCost(planning),16,true);
+            Label(x+6,y-63,358,26,(remove ? returnCell ? "Return 1 cell · " : "Return " : "")+(remove && model.Twin ? "4 planks · 2 gears" : town.MachineCost(planning)),16,true);
             string hint=returnCell ? "Return one empty cell and keep the rest" : remove ? planning==Machine.Boiler && model.Fuel>0 ? "Return whole logs · Remaining heat lost" :
                 "Recover equipment and unburnt logs" : MachineHint(model);
             Label(x+6,y-36,358,30,issue ?? hint,15,false,Gold);
@@ -163,17 +163,17 @@ namespace Hills
             else
             {
                 Card(x,y-217,370,273);
-                Label(x+8,y-214,354,32,MachineName(m.Kind),21,true,Gold);
+                Label(x+8,y-214,354,32,m.Twin ? "Twin boiler" : MachineName(m.Kind),21,true,Gold);
                 bool converter=m.Kind is Machine.Engine or Machine.Dynamo;
                 var boiler=converter ? town.BoilerFor(m) : null;
-                string supply=m.Kind==Machine.Boiler ? "Up to 20 power · 6 tile reach" :
+                string supply=m.Kind==Machine.Boiler ? $"Up to {(m.Twin ? 40 : 20)} power · 6 tile reach" :
                     m.Kind==Machine.Engine ? "Mechanical drive · 6 tile reach" : Flow(m.X,m.Z);
                 Label(x+8,y-181,354,26,supply,16);
                 Rule(x+12,y-150,346);
                 Label(x+8,y-146,354,31,town.MachineStatus(m),16,true,Gold);
                 string details=converter ? boiler==null ? "Add a steam boiler within 6 tiles" :
                     $"Boiler · {boiler.Logs} logs · {boiler.Ordered} ordered" :
-                    m.Kind==Machine.Boiler ? $"Logs {m.Logs}/2 · Ordered {m.Ordered} · Fuel {(float)m.Fuel/Town.PowerHour:0.##} / 20" :
+                    m.Kind==Machine.Boiler ? $"Logs {m.Logs}/{m.LogLimit} · Ordered {m.Ordered} · Fuel {(float)m.Fuel/Town.PowerHour:0.##} / 20" :
                     m.Kind==Machine.Workshop ?
                     $"Ingots {town.CopperIngots} · Spare planks {town.SparePlanks}" :
                     $"Racked {m.Logs} · Ordered {m.Ordered} · Fuel {(float)m.Fuel/Town.PowerHour:0.##} / 20";
@@ -199,8 +199,19 @@ namespace Hills
                     if(Button(x+9,y-70,173,"Draw 4 wire",true,!m.Suspended,16)) town.OrderMachine(m,HandBatch.Wire);
                     if(Button(x+188,y-70,173,"Carve 1 gear",true,!m.Suspended,16)) town.OrderMachine(m,HandBatch.Gear);
                 }
-                else if(Button(x+10,y-70,350,"Deliver 2 logs",true,!m.Suspended && m.Logs==0,16))
-                    if(!town.OrderMachine(m)) Notice("Finish the current delivery first");
+                else
+                {
+                    bool expand=m.Kind==Machine.Boiler && !m.Twin;
+                    string order=m.OrderSize==1 ? "Deliver 1 log" : m.Logs==m.LogLimit ? "Rack full" : "Deliver 2 logs";
+                    if(Button(x+10,y-70,expand ? 141 : 350,order,true,!m.Suspended && m.OrderSize>0,16))
+                        if(!town.OrderMachine(m)) Notice("Finish the current delivery first");
+                    if(expand && Button(x+157,y-70,203,"Twin · 2 planks + 1 gear",size:15))
+                    {
+                        string issue=town.TwinIssue(m);
+                        if(issue!=null) Notice(issue);
+                        else town.AddTwin(m);
+                    }
+                }
             }
             if(Button(x+9,y+3,112,m.Suspended ? "Resume" : "Suspend",size:16)) town.SuspendMachine(m);
             if(Button(x+127,y+3,116,"Recover",size:16)) reclaiming=true;

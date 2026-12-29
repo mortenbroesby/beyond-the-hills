@@ -248,7 +248,7 @@ namespace Hills
                 FrameWorkshop(x,z,4);
                 SelectSite(town.Sites.Count-1,false);
                 PressOrder(MapCommand.Motor);
-                if(kind==Kind.Sawmill) PressPower("Steam adapter");
+                if(kind is Kind.Sawmill or Kind.Blacksmith) PressPower("Steam adapter");
                 PressPower("Fit adapter");
                 if(!SelectedSite.Adapter) throw new Exception("Fit "+kind);
             }
@@ -386,7 +386,30 @@ namespace Hills
                     PressPower("Suspend");
                     if(town.SteamRunning(TrialPad(Machine.Engine))) throw new Exception("Still supplied");
                     PressPower("Resume");
-                    PressPower("Done");
+                    PressPower("Twin · 2 planks + 1 gear");
+                    if(!TrialPad(Machine.Boiler).Twin || !Save()) throw new Exception("Twin upgrade");
+                    StartValley(saved);
+                    if(!TrialPad(Machine.Boiler).Twin) throw new Exception("Twin restore");
+                    View(-5.5f,-7.5f,narrow ? 5.2f : 2.95f,"TwinBoiler");
+                    break;
+                case 17: case 18: case 19: case 20:
+                    var kind=new[]{Kind.Blacksmith,Kind.Windmill,Kind.Bakery,Kind.Carpenter}[step-17];
+                    var demo=Town.NewVillage(9,Difficulty.Easy,appointMayor:true);
+                    demo.PausePlanning();
+                    demo.Reveal(0,0,20);
+                    demo.Gears=1;
+                    foreach(var study in new[]{Study.Practice,Study.Handcarts,Study.Sawing,Study.Milling,Study.Joinery,Study.Metalworking})
+                        demo.Knowledge[(int)study]=true;
+                    demo.Machines.Add(new YardMachine {Kind=Machine.Boiler,X=-8,Z=-8,Logs=2});
+                    demo.Machines.Add(new YardMachine {Kind=Machine.Engine,X=-4,Z=-8});
+                    StartValley(null,demo);
+                    Fit(kind,1,-8);
+                    if(town.EngineFor(SelectedSite)==null) throw new Exception("Workshop disconnected");
+                    PressPower("Recover adapter");
+                    if(SelectedSite.Adapter || town.Gears!=1) throw new Exception("Adapter refund");
+                    PressPower("Fit adapter");
+                    View(-1,-7.5f,narrow ? 5.7f : 3.65f,"Drive"+kind);
+                    if(step<20) break;
                     return ProofAction.Finish;
             }
             return ProofAction.Hold;

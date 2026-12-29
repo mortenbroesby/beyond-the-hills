@@ -8,6 +8,8 @@ namespace Hills
         sealed class MachineRig
         {
             public Machine Kind;
+            public bool Twin;
+            public Transform SecondGrate;
             public Transform Pad,Drive,Reel,Level,Reserve;
             public Transform[] Logs,Gauges;
             public Transform[,] Rails;
@@ -15,11 +17,11 @@ namespace Hills
             public Transform[] Smoke;
             public float Angle;
             public bool Matches(YardMachine m) =>
-                Kind==m.Kind && (Kind!=Machine.Battery || Gauges.Length==m.Cells);
+                Kind==m.Kind && Twin==m.Twin && (Kind!=Machine.Battery || Gauges.Length==m.Cells);
         }
 
         const int YardKinds=(int)Machine.Engine+1;
-        readonly Mesh[] yardPads=new Mesh[YardKinds];
+        readonly Mesh[] yardPads=new Mesh[YardKinds+1]; // Last slot is the twin boiler.
         readonly Mesh[,] yardCorners=new Mesh[YardKinds,2];
         readonly RenderTexture[] yardPictures=new RenderTexture[YardKinds];
         readonly List<MachineRig> machinery=new();
@@ -37,11 +39,11 @@ namespace Hills
             return Ground(x+offset,z+offset);
         }
 
-        MachineRig MakeMachine(Machine kind,int cells=1)
+        MachineRig MakeMachine(Machine kind,int cells=1,bool twin=false)
         {
-            int k=(int)kind;
-            if(!yardPads[k]) yardPads[k]=Keep(new BuildingModel().UtilityPad(kind));
-            var rig=new MachineRig { Kind=kind, Pad=Draw(kind+" pad",yardPads[k],solidSurface).transform };
+            int k=twin ? YardKinds : (int)kind;
+            if(!yardPads[k]) yardPads[k]=Keep(new BuildingModel().UtilityPad(kind,twin));
+            var rig=new MachineRig { Kind=kind, Twin=twin, Pad=Draw(kind+" pad",yardPads[k],solidSurface).transform };
             Transform Part(string label,Mesh mesh,Vector3 position,float scale=1)
             {
                 var part=Draw(label,mesh,solidSurface,rig.Pad);
@@ -195,12 +197,12 @@ namespace Hills
             for(int i=0;i<connectedMachines.Count;i++)
             {
                 var m=connectedMachines[i];
-                if(i==machinery.Count) machinery.Add(MakeMachine(m.Kind,m.Cells));
+                if(i==machinery.Count) machinery.Add(MakeMachine(m.Kind,m.Cells,m.Twin));
                 if(!machinery[i].Matches(m))
                 {
                     machinery[i].Pad.gameObject.SetActive(false);
                     Destroy(machinery[i].Pad.gameObject);
-                    machinery[i]=MakeMachine(m.Kind,m.Cells);
+                    machinery[i]=MakeMachine(m.Kind,m.Cells,m.Twin);
                 }
                 machinery[i].Pad.position=YardCentre(m.Kind,m.X,m.Z);
                 if(m.Kind==Machine.Battery)
