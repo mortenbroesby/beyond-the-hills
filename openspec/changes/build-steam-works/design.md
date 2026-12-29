@@ -23,3 +23,7 @@ Use ordinary workers, inventory, fuel, adapters and demand in a staged River Mea
 ### More workshops and twin boiler
 
 Use a one-gear side adapter and the same limited supply for forging, milling, baking and joinery. Accelerate only the productive stage of staffed work. Keep electrical and water bonuses exclusive. Retain the existing architecture and show an exterior bearing with moving pulley. Offer a second vessel on the existing boiler pad for another boiler's parts. Double maximum draw and log storage, retain the energy per log, reach, controls and voluntary deliveries. Show both vessels on the enlarged model. Provide the additional connections in the test settlement.
+
+### Exhaust and motion
+
+Emit short, pale puffs at physical relief valves on active boilers and converters. Separate the exhaust from darker stack smoke. Reuse pooled parts and suppress plumes under reduced motion. Engage the blacksmith crank when its adapter is powered.

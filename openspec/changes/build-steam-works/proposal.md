@@ -31,3 +31,7 @@ Offer a complete working steam village in the existing temporary scenario picker
 ## Owner follow-up · workshop power and large villages
 
 Offer mechanical power to the blacksmith, grain mill, bakery and carpenter alongside the sawmill and quarry. Let a larger village expand a boiler in place.
+
+## Owner follow-up · visible steam
+
+Show the difference between a working steam circuit and an idle connection at ordinary village zoom.

@@ -19,3 +19,4 @@
 - [ ] 9. Test and build a staffed steam scenario, expose it in Settings and verify menu selection, loads and safe return.
 - [ ] 10. Verify four further workshop adapters, their side bearings, power demand and manual fallback.
 - [ ] 11. Check twin boiler costs, delivery, capacity, model, recovery and temporary village access.
+- [ ] 12. Verify visible pressure exhaust, stopped and reduced motion states and the powered forge crank.

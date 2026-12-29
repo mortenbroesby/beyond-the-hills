@@ -45,3 +45,8 @@ Steam equipment SHALL support voluntary placement, fuel and conversion with visi
 - **WHEN** a player spends another boiler's parts to add a second vessel
 - **THEN** the boiler stores four logs and provides up to twice the simultaneous power without increasing the energy per log
 - **AND** the additional vessel, stock and connections persist on same-build recovery
+
+#### Scenario: Visible pressure
+- **WHEN** boilers and converters are under load
+- **THEN** pale steam rises from their valves, separately from the fire smoke
+- **AND** idle and reduced-motion machines have no moving exhaust
