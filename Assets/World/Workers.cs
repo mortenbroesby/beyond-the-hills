@@ -344,13 +344,19 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
 #if VALLEY_PROOF
+        internal Vector3 WorkerPalm(Worker worker,int side)
+        {
+            var actor=walkers[town.Workers.IndexOf(worker)];
+            return actor.Body.transform.TransformPoint(actor.Model.Palm(side));
+        }
+
         internal bool CheckBenchContact(Worker worker)
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
             var bench=actor.Trestle.transform;
             var tool=actor.Hammer.transform;
-            var hand=actor.Body.transform.TransformPoint(actor.Model.Palm(1));
-            var brace=bench.InverseTransformPoint(actor.Body.transform.TransformPoint(actor.Model.Palm(0)));
+            var hand=WorkerPalm(worker,1);
+            var brace=bench.InverseTransformPoint(WorkerPalm(worker,0));
             if(Vector3.Distance(hand,tool.position)>.002f || brace.x>-.08f || brace.x<-.27f ||
                 Abs(brace.y-.45f)>.02f || Abs(brace.z-.39f)>.07f)
                 throw new System.Exception("Lost tool grip or bracing hand "+brace);
