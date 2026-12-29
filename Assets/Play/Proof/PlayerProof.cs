@@ -490,6 +490,7 @@ namespace Hills
         // An unnumbered frame advances normally. Hold means the scenario owns time.
         enum ProofAction { Advance, Hold, Finish }
         string scenario;
+        const int GemMineFrames=36;
         int scenarioEnd;
 
         ProofAction CheckRescue(int step)
@@ -2606,7 +2607,7 @@ namespace Hills
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),
                 "copper" => (0,19),
                 "map-dungeon" => (0,7),
-                "gem-mine" => (0,36),
+                "gem-mine" => (0,GemMineFrames),
                 "crew" => (389,393),
                 "studies" => (483,503),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
@@ -2636,7 +2637,7 @@ namespace Hills
             <= 509 => CheckMetalworking(),
             <= 556 => CheckVillageTrades(),
             <= 562 => CheckNearbyDoors(),
-            <= 592 => CheckGemMine(step-562),
+            <= 562+GemMineFrames => CheckGemMine(step-562),
             _ => throw new InvalidOperationException("Unexpected proof frame "+step)
         };
 

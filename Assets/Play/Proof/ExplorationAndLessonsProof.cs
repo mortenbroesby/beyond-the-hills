@@ -151,16 +151,23 @@ namespace Hills
                     Shot("Terrain"+chosenValley);
                     return ProofAction.Hold;
                 case 363:
+                    StartValley(null,Town.HillsideVillage());
+                    world.Focus(-6,-10);
+                    world.Size=zoom=narrow ? 10 : 7;
                     PlaceMode(Kind.Farm);
-                    target=new Vector2Int(5,0);
-                    if(town.CanPlace(Kind.Farm,5,0)) throw new Exception("Slope accepted");
+                    target=new Vector2Int(-6,-11);
+                    if(town.LevelYard(-6,-11,Kind.Farm) || town.CanPlace(Kind.Farm,-6,-11))
+                        throw new Exception("Expected an uneven farm plot");
                     Shot("SlopePreview");
                     return ProofAction.Hold;
                 case 364:
                     RoadMode();
-                    RoadPoint(new Vector2Int(6,1));
-                    RoadPoint(new Vector2Int(1,1));
-                    if(roadPlan.Issue!=null || roadPlan.TripSeconds<=2.25f) throw new Exception("Climb omitted");
+                    RoadPoint(new Vector2Int(-6,-8));
+                    RoadPoint(new Vector2Int(-6,-13));
+                    float downhill=town.TravelTime(-6,-13,-6,-8);
+                    if(town.Rise(-6,-13)<=town.Rise(-6,-8) || downhill!=2.25f || roadPlan==null ||
+                        roadPlan.Issue!=null || roadPlan.TripSeconds<=downhill)
+                        throw new Exception($"Hillside road {roadPlan?.Issue}, uphill {roadPlan?.TripSeconds}, downhill {downhill}");
                     Shot("UphillRoad");
                     Debug.Log("VALLEY terrain, restore, projection and climbing passed");
                     return ProofAction.Hold;
