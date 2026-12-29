@@ -5,3 +5,7 @@ Use one shared mesh and fixed dimensions for the individual log in hand and in s
 ## Checks
 
 Compare empty, one, two, full, interrupted and restored storage with the real worker and transfer journeys. Confirm counts, scale, support, reduced motion and same-build recovery. Review the packaged result at working and village zoom and both layouts.
+
+## Motion review amendment
+
+The first constant-size trial exposed a rotation after the cutter's hands withdrew. Move this rotation onto the held load and let the hands slide to the near end to push it home. Keep the exposed stock stationary until actual pickup. Check the final supported transform against the real slot, including angle, and remove independent rack motion.

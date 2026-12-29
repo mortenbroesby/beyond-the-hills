@@ -2,3 +2,4 @@
 - [ ] 2. Share a detailed cut length and refit the supported rows.
 - [ ] 3. Guide the piece through the opening at its own height.
 - [ ] 4. Review normal and reduced motion, restoration, stock counts, frame continuity and both Mac layouts.
+- [ ] 5. Confirm the seated position and orientation at both transfers. Remove the unsupported turn.

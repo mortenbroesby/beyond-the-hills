@@ -15,3 +15,8 @@ The lodge SHALL show the same individual timber dimensions on both sides of a si
 #### Scenario: Resumed or reduced motion
 - **WHEN** a player restores a checkpoint, changes motion settings or interrupts a transfer
 - **THEN** current custody determines the visible count and no abandoned pose changes log size
+
+#### Scenario: Release at rest
+- **WHEN** a single piece passes between the hands and the rack
+- **THEN** it turns in the hands before deposit or after collection
+- **AND** the stored piece stays seated while the empty hands approach or withdraw
