@@ -210,10 +210,10 @@ namespace Hills
                         if(!carried.GetComponent<MeshRenderer>().enabled) throw new Exception("Hidden timber");
                         foreach(int side in new[]{-1,1})
                         {
-                            var palm=model.Find(side<0 ? "LHand" : "RHand");
+                            var palm=world.WorkerPalm(marta,side<0 ? 0 : 1);
                             var support=new Vector3(side*.174f,-.098f,0);
-                            if(Vector3.Distance(carried.InverseTransformPoint(palm.position),support)>.0001f)
-                                throw new Exception("Timber lost grip "+bearing+" "+palm.name);
+                            if(Vector3.Distance(carried.InverseTransformPoint(palm),support)>.0001f)
+                                throw new Exception("Timber lost grip "+bearing+" side "+side);
                         }
                     }
                     Shot("Marta"+sampleIndex);

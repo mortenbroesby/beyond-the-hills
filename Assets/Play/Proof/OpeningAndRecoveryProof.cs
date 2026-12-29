@@ -2799,7 +2799,7 @@ namespace Hills
         }
 
         int workFinish,verifiedSwings;
-        bool sawLoad,sawStrike,checkedSaw;
+        bool sawLoad,sawStrike,checkedSaw,wasSeated,heldContact;
         ProofAction CheckWorkerMotion(int step)
         {
             if(step==1)
@@ -2816,9 +2816,13 @@ namespace Hills
                     if(w.Cargo==Good.Plank && w.HammerPickup==0) sawLoad=true;
                     if(w.BuildTicks>0 && w.HasHammer) sawStrike=true;
                     x=w.FootX; z=w.FootZ;
+                    bool seated=w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && world.CheckBenchContact(w);
+                    heldContact|=seated && wasSeated;
+                    wasSeated=seated;
                     if(w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && step%30==0)
                     {
-                        if(Screen.width!=640) world.Turn(1);
+                        if(narrow) world.RotateMap(45);
+                        else if(Screen.width!=640) world.Turn(1);
                         world.VerifyStrike(w);
                         if(site.Stage==2) checkedSaw=true;
                         verifiedSwings++;
@@ -2828,6 +2832,7 @@ namespace Hills
             if(site.Complete && workFinish==0) workFinish=step;
             if(step==719 || workFinish>0 && step>workFinish+12)
             {
+                if(!heldContact) throw new Exception("Hammer never settles on the peg");
                 if(!site.Complete || !sawLoad || !sawStrike || !checkedSaw || verifiedSwings<4) throw new Exception("Incomplete work replay");
                 return ProofAction.Finish;
             }

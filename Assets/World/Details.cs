@@ -474,7 +474,7 @@ namespace Hills
                     {
                         mesh=log;
                         int slot=n-1;
-                        at=new Vector3(-1.52f,.386f+.25f*(slot/2),-.656f+.242f*(slot%2));
+                        at=new Vector3(-1.52f,.386f+.25f*(slot/2),BuildingModel.SawDeckZ+.242f*(slot%2-.5f));
                     }
                     else
                     {
@@ -552,6 +552,8 @@ namespace Hills
                     if(Visible(quarryStone)!=(s.Stage==0 ? s.Stones : 0)) throw new System.Exception("Staged stone");
                     continue;
                 }
+                if(s.Kind==Kind.Woodcutter && (stackedLog ? Visible(stackedLog) : 0)!=s.Logs)
+                    throw new System.Exception("Woodcutter rack does not match stored logs");
                 if(s.Kind==Kind.Hall && Visible(trout)!=Min(town.Fish,4)) throw new System.Exception("Fresh fish");
                 if(s.Kind==Kind.Sawmill)
                 {
