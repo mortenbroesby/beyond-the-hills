@@ -83,7 +83,7 @@ namespace Hills
                     // food or material job to move ahead of competing routine extraction.
                     if(considerRelief && Sites[i].Complete && Sites[i].Kind is Kind.Quarry or Kind.Woodcutter)
                     {
-                        int candidate=SupperJob(i,needsBread);
+                        int candidate=SupperJob(i,needsBread,scheduler);
                         if(candidate<0) candidate=MaterialJob(i,scheduler);
                         if(candidate<0) considerRelief=false;
                         else if(ExtractionNeedsHand(i,scheduler))
@@ -141,12 +141,13 @@ namespace Hills
             return stone>0 ? Good.None : Good.Stone;
         }
 
+        bool NeedsFirewoodCut => Haulers>0 && NeedsHeatDelivery && HallLogSource()==null;
+
         int MaterialJob(int after,WorkerScheduler scheduler)
         {
             if(!HallReady) return -1;
             var competing=Sites[after].Kind;
-            bool heat=Haulers>0 && NeedsHeatDelivery && HallLogSource()==null;
-            Good need=heat ? Good.Log : ProjectShortage();
+            Good need=NeedsFirewoodCut ? Good.Log : ProjectShortage();
             if(need==Good.None || need==Good.Log && competing==Kind.Woodcutter ||
                 need==Good.Stone && competing==Kind.Quarry) return -1;
 
@@ -175,8 +176,12 @@ namespace Hills
                 if(!emptyMill || Haulers==0 || competing==Kind.Woodcutter || HallLogSource()!=null ||
                     Workers.Exists(w=>w.Task is Work.FetchLog or Work.HaulLog)) return -1;
             }
-            var kind=need==Good.Stone ? Kind.Quarry : Kind.Woodcutter;
-            for(int i=after+1;i<Sites.Count;i++)
+            return ExtractorJob(after+1,need==Good.Stone ? Kind.Quarry : Kind.Woodcutter,scheduler);
+        }
+
+        int ExtractorJob(int start,Kind kind,WorkerScheduler scheduler)
+        {
+            for(int i=start;i<Sites.Count;i++)
             {
                 var site=Sites[i];
                 if(i!=Priority && site.Complete && site.Kind==kind &&
@@ -186,17 +191,24 @@ namespace Hills
             return -1;
         }
 
-        int SupperJob(int after,bool urgent)
+        int SupperJob(int after,bool urgent,WorkerScheduler scheduler)
         {
             // In a shortage the ovens have already had first refusal this tick.
             if(urgent)
                 return Sites.Exists(s=>s.Kind==Kind.Bakery && s.Observation==SiteActivity.Flour)
                     ? SupperMill(after) : -1;
 
-            // Tonight is covered. Use the same two-meal forecast as Overview.
-            // Work in progress suppresses the boost without promising a delivery.
-            if(!Sites.Exists(s=>s.Kind==Kind.Bakery && s.Complete && !s.Suspended) ||
-                LoavesShortForTwo()==0 || Carried(Good.Bread)>0 || !Supply.HasSpace(Good.Bread)) return -1;
+            if(!Sites.Exists(s=>s.Kind==Kind.Bakery && s.Complete && !s.Suspended)) return -1;
+            int target=WorkSupperTarget();
+            int covered=RehearseSuppers(Villagers,true,target,out _);
+            if(covered>=target || Carried(Good.Bread)>0 || !Supply.HasSpace(Good.Bread)) return -1;
+
+            // Only the optional third supper yields to an actionable heating gap.
+            if(covered==2 && NeedsFirewoodCut)
+            {
+                int cutter=ExtractorJob(after,Kind.Woodcutter,scheduler);
+                if(cutter>=after) return cutter==after ? -1 : cutter;
+            }
 
             int oven=-1,stocked=-1;
             for(int i=1;i<Sites.Count;i++)
