@@ -84,8 +84,6 @@ namespace Hills
             if(stage==4)
             {
                 ForgeTools();
-                ForgeChest(-.81f,false);
-                ForgeChest(.81f,true);
                 ForgeStand();
             }
             return Join(label);
@@ -133,31 +131,65 @@ namespace Hills
         }
 
         // Gate stays open between the ore and finished iron bins.
-        void ForgeChest(float centre,bool output)
+        void ForgeStores()
         {
-            Color paint=output ? Dye(0x256377) : Dye(0xa94320);
-            const float z=-.86f;
-            Block(centre,.049f,z,.61f,.085f,.405f,Bark);
-            Block(centre,.17f,z,.532f,.17f,.325f,Tar);
-            for(int side=-1;side<=1;side+=2)
+            // The low lip lets the smith shovel out a charge from the front.
+            const float x=-.84f,z=-.86f;
+            Block(x,.048f,z,.66f,.088f,.45f,Bark);
+            for(int i=0;i<5;i++)
+            {
+                Block(x,.128f+i*.067f,z+.203f,.656f,.064f,.041f,Weather(Pine));
+                if(i<2) Block(x,.128f+i*.067f,z-.203f,.656f,.064f,.041f,Weather(Dye(0xb24b25)));
+            }
+            Block(x,.23f,z-.203f,.68f,.033f,.054f,Iron);
+            Block(x,.44f,z+.203f,.68f,.033f,.054f,Iron);
+            foreach(int side in new[]{-1,1})
+            {
+                float edge=x+side*.31f;
+                for(int i=0;i<6;i++)
+                {
+                    float h=.15f+i*.033f;
+                    Block(edge,.078f+h/2,z-.15f+i*.06f,.041f,h,.058f,Weather(Bark));
+                }
+                Board(new Vector3(edge,.33f,z),new Vector3(.059f,.045f,.465f),Pine,Quaternion.Euler(-27,0,0));
+                Block(edge,.157f,z-.23f,.046f,.17f,.022f,Iron);
+                Block(edge,.17f,z-.245f,.022f,.022f,.01f,Gold);
+            }
+
+            const float c=.84f;
+            Block(c,.055f,z,.62f,.09f,.41f,Bark);
+            Block(c,.168f,z,.526f,.163f,.318f,Tar);
+            foreach(int side in new[]{-1,1})
             {
                 for(int i=0;i<4;i++)
                 {
-                    float y=.115f+i*.064f;
-                    Block(centre,y,z+side*.183f,.60f,.061f,.037f,Weather(paint));
-                    Block(centre+side*.283f,y,z,.034f,.061f,.334f,Weather(paint));
+                    float y=.124f+i*.059f;
+                    Block(c,y,z+side*.184f,.6f,.056f,.036f,Weather(Dye(0x256377)));
+                    Block(c+side*.282f,y,z,.036f,.056f,.332f,Weather(Dye(0x256377)));
                 }
-                Block(centre,.349f,z+side*.183f,.621f,.034f,.048f,Pine);
-                Block(centre+side*.285f,.349f,z,.048f,.034f,.34f,Pine);
-                Block(centre+side*.216f,.203f,z-.207f,.043f,.31f,.021f,Iron);
-                foreach(float y in new[]{.095f,.296f})
-                    Block(centre+side*.216f,y,z-.221f,.021f,.02f,.009f,Gold);
-                Block(centre+side*.316f,.204f,z,.023f,.038f,.143f,Gold);
+                Block(c,.342f,z+side*.184f,.626f,.027f,.042f,Gold);
+                Block(c+side*.289f,.342f,z,.042f,.027f,.33f,Gold);
+                Block(c+side*.217f,.20f,z-.213f,.042f,.29f,.02f,Iron);
+                Block(c+side*.312f,.206f,z,.026f,.044f,.137f,Gold);
             }
-            // Mineral and ingot badges remain readable when the chests are empty.
-            if(output) Block(centre,.21f,z-.218f,.198f,.064f,.028f,Stone);
-            else for(int i=-1;i<=1;i++)
-                Board(new Vector3(centre+i*.063f,i==0?.24f:.19f,z-.218f),Vector3.one*.071f,Ochre,Quaternion.Euler(0,0,i*31));
+            Block(c,.293f,z-.221f,.081f,.077f,.036f,Gold);
+        }
+
+        void ForgeLid()
+        {
+            // Local origin is the rear hinge. Slats and bands turn together.
+            for(int i=-3;i<=3;i++)
+            {
+                float z=-.205f+i*.058f,y=.088f-.007f*i*i;
+                var angle=Quaternion.Euler(13*i,0,0);
+                Board(new Vector3(0,y,z),new Vector3(.62f,.042f,.067f),Weather(Dye(0x287789)),angle);
+                foreach(int side in new[]{-1,1})
+                {
+                    Block(.29f*side,y*.5f,z,.04f,y,.059f,Bark);
+                    Board(new Vector3(.217f*side,y+.024f,z),new Vector3(.044f,.019f,.077f),Iron,angle);
+                }
+            }
+            Block(0,.002f,-.421f,.062f,.092f,.025f,Gold);
         }
 
         void QuenchBucket()

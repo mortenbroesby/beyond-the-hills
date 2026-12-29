@@ -126,7 +126,7 @@ namespace Hills
             source=store ? worker.Slots : chest;
             destination=store ? chest : worker.Slots;
             var item=source[index];
-            if(item.Empty) return 0;
+            if(item.Empty || store && item.IsBar && room?.Shared==true) return 0;
             int limit=SlotInventory.Space(destination,item);
             if(!store && room?.Shared==true && item.Good is Good.Plank or Good.Stone)
                 limit=Math.Min(limit,Transferable(item.Good));

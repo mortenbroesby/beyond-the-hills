@@ -210,7 +210,7 @@ namespace Hills
                 {
                     if(s.Kind!=Kind.Blacksmith || !s.Complete || !Learned(Study.Metalworking) ||
                        (uint)s.ForgeOre>ForgeCapacity || s.ForgeOre%2!=0 || (uint)s.ForgeQueue>3 ||
-                       s.ForgeQueue>0 && (s.BatchOrdered || s.Suspended)) return false;
+                       s.BatchOrdered && s.ForgeOutput || s.ForgeQueue>0 && (s.BatchOrdered || s.Suspended)) return false;
                 }
                 if(s.BatchOrdered && (!Furnace(s.Kind) || s.Suspended || !s.Complete)) return false;
                 if(s.QuarryCuts!=0 && (s.Kind!=Kind.Quarry || !s.Complete || (uint)s.QuarryCuts>Site.QuarryLimit))

@@ -16,7 +16,7 @@ namespace Hills
                 mesh=Keep(new BuildingModel().ForgePiece(part));
                 forgeMeshes.Add(part,mesh);
             }
-            return Draw(part.ToString(),mesh,solidSurface,parent);
+            return Draw(part.ToString(),mesh,part is ForgePart.Stores or ForgePart.Lid or ForgePart.Bar or ForgePart.OrePair ? figureWood : solidSurface,parent);
         }
 
         MeshRenderer FitApron(Transform body,Vector3 scale)
@@ -37,7 +37,7 @@ namespace Hills
         sealed class ForgeRig
         {
             internal readonly Transform[] OrePairs=new Transform[3];
-            internal Transform Bar,Beam,Pedal,Wheel,Crank,Gear,Pulley,Motor,Pin,Sleeve,Tongs,Fire;
+            internal Transform Lid,Bar,Beam,Pedal,Wheel,Crank,Gear,Pulley,Motor,Pin,Sleeve,Tongs,Fire;
             internal readonly Transform[] Sparks=new Transform[7];
             internal float Time,Stroke,Foot;
             internal Worker Operator;
@@ -61,9 +61,11 @@ namespace Hills
                 t.localPosition=position;
                 return t;
             }
+            Fit(ForgePart.Stores,Vector3.zero);
+            f.Lid=Fit(ForgePart.Lid,new Vector3(.84f,.356f,-.655f));
             for(int i=0;i<f.OrePairs.Length;i++)
-                f.OrePairs[i]=Fit(ForgePart.OrePair,new Vector3(-.973f+i*.163f,.338f,-.86f));
-            f.Bar=Fit(ForgePart.Bar,new Vector3(.81f,.327f,-.86f));
+                f.OrePairs[i]=Fit(ForgePart.OrePair,new Vector3(-1.014f+i*.174f,.25f,-.86f));
+            f.Bar=Fit(ForgePart.Bar,new Vector3(.84f,.302f,-.86f));
             f.Beam=Fit(ForgePart.Beam,Fulcrum);
             f.Tongs=Fit(ForgePart.Tongs,Billet);
             f.Fire=Fit(ForgePart.Fire,Vector3.zero);
@@ -121,6 +123,7 @@ namespace Hills
         {
             if(!forges.TryGetValue(house,out var f)) f=InstallForge(house,site);
             for(int i=0;i<f.OrePairs.Length;i++) f.OrePairs[i].gameObject.SetActive(site.ForgeOre>i*2);
+            f.Lid.localRotation=Quaternion.Euler(site.ForgeOutput ? 83 : 0,0,0);
             f.Bar.gameObject.SetActive(site.ForgeOutput);
             var smith=town.FurnaceOperator(site);
             if(f.Initialized && smith==null && f.Operator==null) return;

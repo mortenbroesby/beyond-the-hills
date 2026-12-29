@@ -62,7 +62,8 @@ namespace Hills
                 town.CrewSize==0 ? (projectPlan.HasValue ? "Add a hauler at the woodcutter." : "Logs → View site → Crew +") : "Check racks and timber haulers.",
             SiteActivity.Rack=>"Send logs to the mill or hall.",
             SiteActivity.Trees=>"Check for free mature trees.",
-            SiteActivity.Order=>town.HasFuel(chainKind) ? "Order a batch at this workshop." :
+            SiteActivity.Order=>town.HasFuel(chainKind) || chainKind==Kind.Blacksmith &&
+                town.Sites.Exists(s=>s.Kind==Kind.Blacksmith && s.Complete && town.HasFuel(s)) ? "Order a batch at this workshop." :
                 chainKind==Kind.Kiln ? "Stock a hall log before ordering." :
                 town.Charcoal<1 ? "Make charcoal before ordering." : "Mine two ore before ordering.",
             SiteActivity.Charcoal=>"Order charcoal at the kiln.",

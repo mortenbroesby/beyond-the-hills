@@ -207,10 +207,13 @@ namespace Hills
                     for(int i=0;i<1200 && !s.ForgeOutput;i++) town.Tick(.05f);
                     if(!s.ForgeOutput) throw new Exception("Output missing");
                     world.Refresh(0);
+                    Shot("ForgeBoth");
+                    break;
+                case 26:
                     SelectSite(1,true);
                     Shot("ForgeOutput");
                     break;
-                case 26:
+                case 27:
                     PressOrder(MapCommand.TakeIron,"Take iron");
                     if(town.Workers[town.Player].Bars!=1 || s.ForgeOutput) throw new Exception("Take iron");
                     for(int i=0;i<2400 && town.Iron!=2;i++) town.Tick(.05f);

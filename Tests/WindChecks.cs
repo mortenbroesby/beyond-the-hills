@@ -61,6 +61,10 @@ static class WindChecks
         Check(s.ForgeOutput && t.Iron==0 && t.ValidIndustry(),"Shared output");
         t.Suspend(1);
         Check(s.ForgeOutput && t.ValidIndustry(),"Interrupted output stays at site");
+        var salvage=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,json),json);
+        Check(salvage.Demolish(1) && salvage.ValidSalvage() &&
+            salvage.Recoveries.Sum(r=>r.Freight.IsOre ? r.Freight.Count : 0)==4 &&
+            salvage.Recoveries.Sum(r=>r.Freight.IsBar ? r.Freight.Count : 0)==1,"Demolition recovers both stores");
         var old=runa.Slots;
         runa.Slots=Enumerable.Repeat(new PackSlot {Good=Good.Log,Count=1},Town.PackSize).ToArray();
         Check(!t.TakeForgeIron(s) && s.ForgeOutput,"Full pack leaves output alone");
@@ -68,6 +72,10 @@ static class WindChecks
         Check(t.TakeForgeIron(s) && !t.TakeForgeIron(s) && runa.ValidPack(),"One collected bar");
         int slot=Array.FindIndex(runa.Slots,item=>item.IsBar);
         runa.X=t.HomeX; runa.Z=t.HomeZ;
+        var hall=new RoomVisit(t.Sites[0]);
+        hall.SelectChest(hall.House.StoreCell);
+        Check(hall.Shared && t.CanOpenChest(hall) && !t.TransferChest(true,slot,true,hall) && runa.Bars==1,
+            "Do not strand iron in a public slot");
         Check(slot>=0 && t.GiveSlot(slot) && t.Iron==1 && t.Ore==0 && t.Charcoal==2,"Bar reaches hall once");
         t.Suspend(1);
         Check(t.QueueForge(1),"Restart remaining two smelts");
