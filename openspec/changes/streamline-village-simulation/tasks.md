@@ -13,6 +13,7 @@
     - [x] 7.1 Capture the busy base, demonstrate the pickup regression and check precedence and custody.
     - [x] 7.2 Separate carrier choice from execution, avoid redundant scans and verify deterministic outcomes.
     - [x] 7.3 Compare Release and packaged profiles, assess Unity Behavior and record limits and next steps.
+    - [ ] 7.4 Count repeated visits, test busy and released staff, reduce redundant routine searches and verify matched performance, outcomes and replay.
 - [ ] 8. Follow up the [visibility measurements](../../engineering.md#performance-comparison) with direct row access in the live crossing. Include restart evidence for architecture task 7. Record separate decisions for Jobs, Burst and Entities after checking matched Mac and Web frames, replay and visual equivalence.
 
 ## Results
