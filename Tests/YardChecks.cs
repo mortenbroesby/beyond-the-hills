@@ -181,21 +181,21 @@ static class YardChecks
             t.Workers.Add(w);
             return w;
         }
-        var mill=Staff(Kind.Windmill,Work.Processing,Good.Flour,-3,-8);
+        var secondOven=Staff(Kind.Bakery,Work.Processing,Good.Bread,-3,-8);
         var bakery=Staff(Kind.Bakery,Work.Processing,Good.Bread,1,-7);
         var smith=Staff(Kind.Blacksmith,Work.Fire,Good.None,-7,-7);
         var joiner=Staff(Kind.Carpenter,Work.Joinery,Good.None,-6,0);
-        t.Sites[1].Stores[(int)Good.Grain]=1;
+        t.Sites[1].Stores[(int)Good.Flour]=1;
         t.Sites[2].Stores[(int)Good.Flour]=1;
         smith.Metal=MetalLoad.Charge;
         joiner.Cargo=Good.Plank;
         Check(!Town.SupportsAdapter(Kind.Cottage) && !t.ChangeMotor(t.Sites[3],false),"No unsupported or stacked drive");
         t.Tick(.05f);
-        Check(mill.Timer==22 && bakery.Timer==22 && smith.Timer==23 && joiner.Timer==23 &&
+        Check(secondOven.Timer==22 && bakery.Timer==22 && smith.Timer==23 && joiner.Timer==23 &&
             boiler.Fuel==Town.LogEnergy-20,"Two ordinary drives");
         Check(t.AddTwin(boiler),"Increase capacity");
         t.Tick(.05f);
-        Check(mill.Timer==20 && bakery.Timer==20 && smith.Timer==21 && joiner.Timer==21 &&
+        Check(secondOven.Timer==20 && bakery.Timer==20 && smith.Timer==21 && joiner.Timer==21 &&
             boiler.Fuel==Town.LogEnergy-60,"Four simultaneous drives, same energy per log");
         joiner.X++;
         smith.Metal=MetalLoad.None;
@@ -204,7 +204,7 @@ static class YardChecks
         smith.Metal=MetalLoad.Charge;
         t.SuspendMachine(boiler);
         t.Tick(.05f);
-        Check(mill.Timer==19 && bakery.Timer==19 && smith.Timer==20 && joiner.Timer==20 &&
+        Check(secondOven.Timer==19 && bakery.Timer==19 && smith.Timer==20 && joiner.Timer==20 &&
             boiler.Fuel==Town.LogEnergy-60,"Four manual fallbacks");
     }
 

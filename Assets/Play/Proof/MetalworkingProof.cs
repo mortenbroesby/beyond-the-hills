@@ -77,15 +77,22 @@ namespace Hills
 
         ProofAction CheckForge(int step,bool capture=true)
         {
-            if(step==1 || step==10 || step==15)
+            if(step==1 || step==10 || step==15 || step==28)
             {
-                bool water=step==10,electric=step==15;
+                bool water=step==10,electric=step==15,steam=step==28;
                 var valley=new Town { DayTick=1200, Ore=2, Charcoal=1 };
                 valley.Trees.Clear();
                 int z=water ? -3 : 0;
                 int x=water ? valley.RiverX(z)-valley.HalfWidth(z)-2 : -4;
                 var smithy=new Site { Kind=Kind.Blacksmith,X=x,Z=z,Facing=water ? 2 : 0,Complete=true };
                 valley.RegisterSite(smithy);
+                if(steam)
+                {
+                    valley.Gears=1;
+                    valley.Machines.Add(new YardMachine {Kind=Machine.Boiler,X=-12,Z=0,Logs=2});
+                    valley.Machines.Add(new YardMachine {Kind=Machine.Engine,X=-8,Z=0});
+                    if(!valley.ChangeAdapter(smithy,false)) throw new Exception("Install steam hammer");
+                }
                 if(electric)
                 {
                     valley.Gears=valley.Wire=1;
@@ -106,20 +113,26 @@ namespace Hills
                 if(!town.Firing(smithy) || town.MotorRunning(smithy)!=electric || town.ForgeWheel(smithy)!=water)
                     throw new Exception("Forge proof dispatch or drive");
                 world.Refresh(0);
+                if(steam)
+                {
+                    if(!town.AdapterRunning(smithy)) throw new Exception("Steam hammer disconnected");
+                    world.CheckSteamExhaust(true);
+                    FrameWorkshop(-7.5f,0,4.4f);
+                }
                 if(capture) Shot("Forge"+step+"Start");
                 return ProofAction.Hold;
             }
             var s=town.Sites[1];
             switch(step)
             {
-                case 2: case 11: case 16:
-                    Advance(step==16 ? .8f : 1.2f);
+                case 2: case 11: case 16: case 29:
+                    Advance(step is 16 or 29 ? .8f : 1.2f);
                     FrameWorkshop(s.X,s.Z,1.42f);
                     world.CheckForgePose(1,true,false);
                     Shot("Forge"+step+"Lift");
                     break;
-                case 3: case 12: case 17:
-                    Advance(step==17 ? .25f : .375f);
+                case 3: case 12: case 17: case 30:
+                    Advance(step is 17 or 30 ? .25f : .375f);
                     world.CheckForgePose(1,true,true);
                     if(step==3) world.ReviewSmith(folder,1);
                     Shot("Forge"+step+"Impact");
@@ -141,7 +154,7 @@ namespace Hills
                     if(!s.Outdoor || s.Enterable) throw new Exception("Forge must remain outdoors");
                     Shot("ForgeSteady");
                     break;
-                case 8: case 14: case 18:
+                case 8: case 14: case 18: case 31:
                     Advance(24);
                     if(town.Iron!=1 || town.Ore!=0 || town.Charcoal!=0) throw new Exception("Forge return");
                     world.CheckForgePose(1,false,false);

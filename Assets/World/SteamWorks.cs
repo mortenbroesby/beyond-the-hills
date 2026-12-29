@@ -263,7 +263,6 @@ namespace Hills
                     axle=s.Kind switch
                     {
                         Kind.Blacksmith=>new(1.30f*side,1.08f,local.z<.5f ? -.166f : 1.14f),
-                        Kind.Windmill=>new(.79f*side,.92f,.84f),
                         _=>new(1.17f*side,1.08f,.96f)
                     };
                     axis=turn*Vector3.right*side;

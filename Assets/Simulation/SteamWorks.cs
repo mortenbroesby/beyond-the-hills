@@ -39,7 +39,7 @@ namespace Hills
                 SteamLink(Machine.Boiler,converter.X,converter.Z,preview) : null;
 
         public static bool SupportsAdapter(Kind kind) =>
-            kind is Kind.Sawmill or Kind.Quarry or Kind.Windmill or Kind.Bakery or Kind.Blacksmith or Kind.Carpenter;
+            kind is Kind.Sawmill or Kind.Quarry or Kind.Bakery or Kind.Blacksmith or Kind.Carpenter;
 
         public YardMachine EngineFor(Site site,YardMachine preview=null) =>
             site!=null && SupportsAdapter(site.Kind) ?

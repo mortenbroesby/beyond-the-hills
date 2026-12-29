@@ -244,7 +244,10 @@ static class VillageScenarioChecks
             "staffed steam demonstration");
         Check(SettlementCheckpoint.Accepts(t,true),"steam checkpoint");
         t=BreadRouteChecks.Copy(t);
-        Check(t.Sites.Count(s=>s.Adapter && t.EngineFor(s)!=null)>=5 && t.Machines.Any(m=>m.Twin && m.Logs>0),
+        var windmill=t.Sites.Single(s=>s.Kind==Kind.Windmill);
+        Check(!windmill.Adapter && t.EngineFor(windmill)==null && !t.ChangeAdapter(windmill,false),
+            "windmill stays independent of steam");
+        Check(t.Sites.Count(s=>s.Adapter && t.EngineFor(s)!=null)==5 && t.Machines.Any(m=>m.Twin && m.Logs>0),
             "connected workshops and a supplied twin boiler");
         var saw=t.Sites.Single(s=>s.Kind==Kind.Sawmill && s.Adapter);
         var quarry=t.Sites.Single(s=>s.Kind==Kind.Quarry && s.Adapter);

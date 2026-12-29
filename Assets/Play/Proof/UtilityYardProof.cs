@@ -400,8 +400,8 @@ namespace Hills
                     world.CheckSteamExhaust(false);
                     Shot("TwinReduced");
                     break;
-                case 18: case 19: case 20: case 21:
-                    var kind=new[]{Kind.Blacksmith,Kind.Windmill,Kind.Bakery,Kind.Carpenter}[step-18];
+                case 18: case 19: case 20:
+                    var kind=new[]{Kind.Blacksmith,Kind.Bakery,Kind.Carpenter}[step-18];
                     var demo=Town.NewVillage(9,Difficulty.Easy,appointMayor:true);
                     demo.PausePlanning();
                     demo.Gears=1;
@@ -417,7 +417,7 @@ namespace Hills
                     if(SelectedSite.Adapter || town.Gears!=1) throw new Exception("Adapter refund");
                     PressPower("Fit adapter");
                     View(-1,-7.5f,narrow ? 5.7f : 3.65f,"Drive"+kind);
-                    if(step<21) break;
+                    if(step<20) break;
                     return ProofAction.Finish;
             }
             return ProofAction.Hold;

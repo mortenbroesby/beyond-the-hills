@@ -22,7 +22,7 @@ namespace Hills
             Machine.Battery=>"Stack 3 cells · 120 power-hours each",
             Machine.Boiler=>"Deliver logs to supply nearby converters",
             Machine.Dynamo=>"Needs a boiler and a pole within 6 tiles",
-            Machine.Engine=>"Drives six workshop types via adapters",
+            Machine.Engine=>"Drives five workshop types via adapters",
             _=>"Backup · Burns delivered logs only"
         };
 

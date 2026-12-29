@@ -541,7 +541,7 @@ namespace Hills
                 SiteButton(MapCommand.Remove,x+228,y+200,88,"Demolish",size:15);
                 return;
             }
-            if(foodWorkshop && !Personal && !s.DistrictKit)
+            if(foodWorkshop && Town.SupportsAdapter(s.Kind) && !Personal && !s.DistrictKit)
             {
                 SiteButton(MapCommand.Motor,x,y+200,80,s.Adapter ? "Drive" : "Steam",s.Adapter,size:15);
                 SiteButton(MapCommand.WorkshopStaff,x+84,y+200,54,"Staff",false,!s.Suspended,15);
