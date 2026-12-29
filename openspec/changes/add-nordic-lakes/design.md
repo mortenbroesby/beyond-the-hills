@@ -9,3 +9,5 @@ Survey from the same signed margins used for the rendered shoreline. Reuse the t
 ## Swedish lake references
 
 [Åsnen aerial](https://destinationasnen.se/om-destination-asnen/om-asnen/) shows wooded points and sheltered bays. Use a connected peninsula so the shore remains reachable. [Tiveden shore](https://www.jaybe.tv/blog/schweden-nationalpark-tiveden) shows pale exposed rock and a dark tree line. [Stenkällerundan](https://www.komoot.com/nl-nl/smarttour/e2187881457/stenkaellerundan) shows amber shallows against deep blue. Use original procedural colour and geometry. No photos enter the build.
+
+The pale round crowns use the birch channel of the Nordic tree sheet. Reduce their spring and summer yellow-green tint toward muted silver green. Keep neutral bark, evergreen colour, autumn gold and winter snow. Check matching views around the tarn.

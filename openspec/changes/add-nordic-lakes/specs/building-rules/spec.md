@@ -15,3 +15,8 @@ Both outdoor landscapes SHALL include two distinct, persistent lakes in the west
 #### Scenario: Approach the sheltered bay
 - **WHEN** a resident approaches the broad lake
 - **THEN** a dry wooded point encloses a cove, with broken pale rock and warm shallows visible along parts of the shore
+
+#### Scenario: Look across the birch shore
+- **WHEN** the player sees birches on either landscape in spring or summer
+- **THEN** the foliage is a softer silver green and retains visible shading alongside unchanged spruce
+- **AND** seasonal gold and snow remain visible in autumn and winter
