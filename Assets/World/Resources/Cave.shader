@@ -105,15 +105,7 @@ Shader "Valley/Cave" {
     float halo=exp(-.142*dot(delta,delta));
     float sweep=.5+.5*sin(p.z*1.6+p.x*.78+_Pocket.z+_Clock*.36);
     c+=lerp(float3(.025,.205,.25),float3(.185,.055,.27),sweep)*halo*(.86+.25*grain);
-    if(i.dye.a>.05 && i.dye.a<.07) {
-        float2 flow=float2(p.x-_Clock*.53,p.z+.12*sin(p.x*3-_Clock));
-        float ripple=valleyNoise(flow*float2(2.8,14));
-        float glint=valleyNoise(flow*float2(7,29)+_Clock*.25);
-        float bed=valleyNoise(p.xz*8);
-        c=float3(.009,.013,.021)+float3(.049,.064,.082)*(ripple*.7+bed*.45);
-        c+=float3(.49,.53,.55)*smoothstep(.63,.86,glint*.65+ripple*.35);
-        c+=float3(.23,.15,.09)*i.glow;
-    } else if(i.dye.a>.07 && i.dye.a<.09) {
+    if(i.dye.a>.07 && i.dye.a<.09) {
         float2 water=delta-float2(0,1.42);
         float dist=length(water);
         float wave=dist-_RingAge*.69;

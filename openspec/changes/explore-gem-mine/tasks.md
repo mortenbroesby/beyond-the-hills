@@ -97,4 +97,6 @@ C23 ProofMac passed gem-mine at 390×844, 844×390 and 1280×720. Inspected Clim
 
 C23 WebGL built and the public preview reached Copper drift via touch emulation at 390×844, then 844×390. Reviewed the entrance captures. Automated play did not follow individual spiders on Web. Moved the focused mine command below the feeder check to avoid #454’s insertion point. Both --quarry and --gem-mine passed in Release on a temporary combined tree with 582766bc. No gameplay changes after C23.
 
-- [ ] 11.1 Inspect the dry approach, climbers and retained pools in both orientations. Verify the player and focused mine journey.
+- [x] 11.1 Inspect the dry approach, climbers and retained pools in both orientations. Verify the player and focused mine journey.
+
+C24 supersedes the stream in 8.1 and 8.3. ProofMac gem-mine passed at 390×844, 844×390 and 1280×720. Inspected DryTrack, Entrance, Arrival3 and Arrival5 over dry ground. Climbers, Seam1 and Spring show the retained rock, pools and glowworms. The first-level detail mesh fell from 2,414 to 63 triangles. No change to movement, simulation, music or Nature settings.

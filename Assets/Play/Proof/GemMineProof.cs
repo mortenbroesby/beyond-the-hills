@@ -7,9 +7,9 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        internal void CheckCrossing(GemMine mine)
+        internal void CheckApproach(GemMine mine)
         {
-            foreach(var part in new[]{mineProps,mineRails,stream,spiders[0],lanterns[0],mineShaft,mineCover,seams[0],galleries[0]})
+            foreach(var part in new[]{mineProps,mineRails,mineDetails,spiders[0],lanterns[0],mineShaft,mineCover,seams[0],galleries[0]})
             {
                 var mesh=part.GetComponent<MeshFilter>().sharedMesh;
                 if(!mesh || mesh.vertexCount>=65535 || mesh.vertexCount==0) throw new Exception("Invalid mine mesh "+part.name);
@@ -36,7 +36,7 @@ namespace Hills
             caveCamera.orthographicSize=.58f;
         }
 
-        internal void ApproachBank()
+        internal void ApproachRock()
         {
             Scurry(spiderPaths[1].rim,.2f,false);
             if(retreat[1]<=0) throw new Exception("No retreat");
@@ -349,9 +349,9 @@ namespace Hills
                 if(!mineSong || !mineSong.loop || !mineSong.isPlaying || mineBlend<.99f || mineSong.volume<=0)
                     throw new Exception("Missing mine music");
                 MinePosition(0,c.Floor.UpZ-2.52f);
-                world.CheckCrossing(c);
+                world.CheckApproach(c);
                 world.InteriorCamera(true).orthographicSize=2.3f;
-                Shot("Stream");
+                Shot("DryTrack");
                 return ProofAction.Hold;
             }
             if(step==3)
@@ -367,7 +367,7 @@ namespace Hills
                 if(mineSong.isPlaying || mineBlend!=0) throw new Exception("Mine mute");
                 UpdateMusic(FadeSeconds,true,true);
                 world.CaveFrame(c,1,false);
-                world.ApproachBank();
+                world.ApproachRock();
                 world.CheckRetreat();
                 world.InteriorCamera(true).orthographicSize=2.3f;
                 Shot("AfterRetreat");

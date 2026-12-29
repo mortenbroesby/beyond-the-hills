@@ -5,54 +5,20 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
-        // One shallow crossing in the broad approach. Clip the banks to this floor.
-        internal Mesh MineStream(CaveTrail floor,SpiderPath[] spiderPaths)
+        internal Mesh MineDetails(CaveTrail floor,SpiderPath[] spiderPaths)
         {
-            float phase=(floor.Seed%7)*.53f+floor.Level;
-            Vector3 Bank(float x,int side)
-            {
-                float centre=floor.UpZ-3.39f+.32f*Sin(1.13f*x+phase)+.12f*Sin(x*2.7f);
-                return new(x,.012f,centre+side*(.455f+.078f*Sin(x*2+side)));
-            }
-            var water=Dye(0x10151c);
-            water.a=.06f;
-            for(int i=-64;i<64;i++)
-            {
-                float x=i*.125f;
-                var a=Bank(x,-1);
-                var b=Bank(x,1);
-                if(!floor.Floor(RoundToInt(x),RoundToInt((a.z+b.z)*.5f))) continue;
-                Facet(a,b,Bank(x+.125f,1),Bank(x+.125f,-1),water);
-                if(i%2!=0) continue;
-                for(int side=-1;side<=1;side+=2)
-                {
-                    var edge=side<0 ? a : b;
-                    if(!floor.Floor(RoundToInt(edge.x),RoundToInt(edge.z))) continue;
-                    // Keep the crossing open under the main track and turnout.
-                    var joint=floor.RoutePoints[1];
-                    float rail=joint.x*(floor.UpZ-edge.z)/(floor.UpZ-joint.z);
-                    if(Abs(edge.x-rail)<1.08f || (edge.z>floor.UpZ-4.45f &&
-                        (edge.x-rail)*Sign(floor.TrolleyX)>0 && Abs(edge.x-rail)<1.86f)) continue;
-                    float r=.05f+.145f*Roll();
-                    edge.z+=side*Roll()*.095f;
-                    Stratum(i%4==0 ? Cut.Flake : Cut.Wedge,edge,new(.14f+.19f*Roll(),r,.14f+.15f*Roll()),
-                        Quaternion.Euler(0,Roll()*150,0),Weather(Slate));
-                }
-            }
             if(floor.Level==1 || floor.Level==4)
             {
                 var vein=floor.Deposits[0];
                 Spring(new Vector3(vein.x,0,vein.z),floor.Level==4);
             }
-            // The bank opposite the loaded cart keeps the climbers clear of the turnout.
-            float xBank=-Sign(floor.TrolleyX)*2.94f;
-            var rock=Bank(xBank,1);
-            rock.z=Max(rock.z+.27f,floor.UpZ-2.51f);
+            // Keep the climbers opposite the loaded cart and clear of the turnout.
+            var rock=new Vector3(-Sign(floor.TrolleyX)*2.94f,0,floor.UpZ-2.51f);
             Stratum(Cut.Drum,rock,new(1.13f,.61f,.93f),Quaternion.Euler(0,20,0),Weather(Slate),
                 capFace:(i,a,peak,b)=>{
                     if(i>=4 && i<8) spiderPaths[i-4]=new SpiderPath(a,peak,b);
                 });
-            return Join("Underground stream");
+            return Join("Mine details");
         }
 
         void Spring(Vector3 vein,bool deep)
@@ -160,7 +126,7 @@ namespace Hills
 
     public sealed partial class ValleyWorld
     {
-        Transform stream;
+        Transform mineDetails;
         const int Climbers=4;
         readonly Transform[] spiders=new Transform[Climbers];
         readonly BuildingModel.SpiderPath[] spiderPaths=new BuildingModel.SpiderPath[Climbers];
@@ -169,9 +135,9 @@ namespace Hills
 
         void PlaceMineLife(CaveTrail floor)
         {
-            if(!stream)
+            if(!mineDetails)
             {
-                stream=Draw("Stream",null,caveStone,cavern).transform;
+                mineDetails=Draw("Mine details",null,caveStone,cavern).transform;
                 var mesh=Keep(new BuildingModel().MineSpider());
                 for(int i=0;i<spiders.Length;i++)
                 {
@@ -179,7 +145,7 @@ namespace Hills
                     spiders[i].localScale=Vector3.one*(.16f+.026f*i);
                 }
             }
-            SetModel(stream,new BuildingModel().MineStream(floor,spiderPaths));
+            SetModel(mineDetails,new BuildingModel().MineDetails(floor,spiderPaths));
             stillness=0;
             ringAge=4;
             dripWait=1;
