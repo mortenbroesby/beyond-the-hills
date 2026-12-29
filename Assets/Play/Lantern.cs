@@ -114,6 +114,11 @@ namespace Hills
             {
                 if(Button(x+116,y+275,244,"Tonight’s news & supper",size:16)) innPage=InnPage.News;
             }
+            else if(innPage==InnPage.Door && town.SoloJourney && town.AtInn && town.InnEvening &&
+                town.InvitedDay==town.Day && !town.CourtyardLit && town.KitchenTicks==0)
+            {
+                if(Button(x+116,y+275,244,"Lantern Night",true,size:16)) { BeginLanternNight(); return; }
+            }
             else if(!mail) Label(x+112,y+275,246,44,$"Day {town.Day}    {town.Hour:00}:{town.Minute:00}    ·    Runa",16,true,Gold);
             bool ready=town.CanArrangePack;
             if(town.KitchenTicks>0 && innPage!=InnPage.Care)
@@ -153,7 +158,7 @@ namespace Hills
                     }
                     if(reading==Letter.Edda)
                     {
-                        Body("I’ve set a place by the lantern. Bring a tale\nor try to beat me at Last Stone.\n\nTonight, 18:00 to 22:00. No charge.");
+                        Body(town.SoloJourney ? "It’s Lantern Night! Come help me call\nour friends and light the courtyard.\n\nLantern Inn · 18:00 to 22:00" : "I’ve set a place by the lantern. Bring a tale\nor try to beat me at Last Stone.\n\nTonight, 18:00 to 22:00. No charge.");
                         if(!Personal) break;
                         if(town.DayTick>=Town.NightTick) Label(x,y+148,370,44,"Closed tonight · Try again tomorrow",16);
                         else if(town.InvitedDay!=town.Day)
@@ -184,8 +189,10 @@ namespace Hills
                     {
                         Body(reading==Letter.Nils ?
                             "The wheel’s song woke me this morning.\nI’ve put aside the first sack for you.\nCome by the river when you can." :
-                            "A traveller came in hungry. Could you\nspare a grilled fish? You’ll find me\nat the trading post west of the river.");
+                            "Dear Runa, the wheel stopped turning.\nA traveller came in hungry. Could you\nbring a grilled fish to the trading post?\nI’ll tell you what happened.    — Signe");
                         if(!Personal) break;
+                        if(SigneMissions && Key(2,"Unfold the sketch")) { Open(Panel.Enclosure); return; }
+                        if(SigneMissions && Key(1,"Missions")) { Open(Panel.Missions); return; }
                         if(reading==Letter.Nils || town.SupperShared)
                         {
                             if(Key(0,"Mill story",ready))

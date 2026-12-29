@@ -316,6 +316,8 @@ namespace Hills
                 candle.localPosition=new Vector3(.935f,.51f,-1.16f);
                 candle.localScale=new Vector3(.22f,.36f,.22f);
             }
+            if(town.CourtyardLit && (!festival || !festival.gameObject.activeSelf)) Courtyard(2,7,1,true);
+            if(festival && !town.InnEvening) festival.gameObject.SetActive(false);
             if(nearTrader) nearTrader.gameObject.SetActive(town.SeatedGuest==null);
             if(innEvening && innEvening.gameObject.activeSelf!=town.InnEvening)
                 innEvening.gameObject.SetActive(town.InnEvening);

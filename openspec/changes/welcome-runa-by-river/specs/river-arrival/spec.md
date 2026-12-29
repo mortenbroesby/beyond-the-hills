@@ -1,0 +1,73 @@
+## ADDED Requirements
+
+### Requirement: A skippable river arrival
+
+The game SHALL introduce fresh solo play with a live cinematic, using the chosen landscape and ending at Runa, without advancing the simulation or consuming a gameplay action.
+
+#### Scenario: The player skips
+- **WHEN** a player skips the sequence
+- **THEN** the ordinary camera returns to Runa and no work or promise starts
+
+#### Scenario: Returning or managing
+- **WHEN** a save is loaded or the village start is chosen
+- **THEN** the arrival does not run
+
+### Requirement: A personal first day
+
+Letters SHALL lead to optional missions that reflect actual progress and keep reading distinct from agreeing.
+
+#### Scenario: A letter can wait
+- **WHEN** the player postpones Signe's note
+- **THEN** the journal still provides the letter and no promise is made
+
+#### Scenario: Supper progresses
+- **WHEN** Runa catches and grills a fish
+- **THEN** the next suggestion changes to bringing the meal to Signe
+
+### Requirement: Play during the mission
+
+Runa SHALL encounter optional games through real story activities, without a practice menu or automatic orders.
+
+#### Scenario: Supper on the river
+- **WHEN** Runa needs fish and chooses to go fishing
+- **THEN** the ordinary cast and reeling game can provide her real catch
+
+### Requirement: Physical feedback on arrival and during play
+
+The introduction and optional games SHALL show the consequences of movement and input on the subject in the scene.
+
+#### Scenario: Approaching the bank
+- **WHEN** the boat approaches land
+- **THEN** its motion leaves a wake that settles at the bank and Runa steps ashore to take the letter directly from Signe
+
+### Requirement: Lantern Night at the inn
+
+Edda SHALL offer a voluntary celebration during a real evening visit on Runa's journey.
+
+#### Scenario: An evening together
+- **WHEN** Runa accepts the invitation, reaches the inn and joins Lantern Night
+- **THEN** she can gather guests, follow the lights with them and see the celebration at the inn
+
+#### Scenario: A missed cue
+- **WHEN** Runa selects the wrong lantern
+- **THEN** she can try again without losing the evening or paying anything
+
+#### Scenario: After the lights
+- **WHEN** a player returns to a completed evening including after a save
+- **THEN** the inn stays lit until closing, with no duplicate visit or reward
+
+#### Scenario: Travelling by skiff
+- **WHEN** the boat rounds the bend
+- **THEN** Runa rides seated on a thwart, rises before leaving the boat and resumes her ordinary stance on land
+
+### Requirement: The red ribbon
+
+Runa’s arrival SHALL open with four full-screen painted memories, gentle camera movement, first-person captions and music respecting the player's settings.
+
+#### Scenario: From memory to play
+- **WHEN** the story reaches Runa’s decision to come home
+- **THEN** the painted skiff dissolves into her live arrival and the music gives way to ordinary play
+
+#### Scenario: Leave during a painting
+- **WHEN** the player skips the story before the boat appears
+- **THEN** both film and score end and ordinary controls return with the letter available

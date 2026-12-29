@@ -78,6 +78,9 @@ async function journey(browser,phone) {
       click(setupX,h/2+95) // Start as Runa
     ])
     await wait()
+    await snap('river-intro')
+    await click(w-62,37) // Skip the solo prologue
+    await wait()
     await snap('arrival')
     const dock=Math.max(140,w-302)
     const actions=dock+(phone?79:91)

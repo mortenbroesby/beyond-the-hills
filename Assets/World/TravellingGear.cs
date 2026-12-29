@@ -200,7 +200,7 @@ namespace Hills
             }
 
             internal void Pose(float cycle,float weight,Matrix4x4 torso,Matrix4x4[] joints,
-                bool loaded,float strike,float tend,float lift,float height,float run,Hold hold,float smile)
+                bool loaded,float strike,float tend,float lift,float height,float run,Hold hold,float smile,float seated)
             {
                 bool oneHanded=hold is Hold.Rod or Hold.Spear;
                 var frames=pattern.Frames;
@@ -219,7 +219,7 @@ namespace Hills
                 if(oneHanded || !loaded && lift>0)
                     arms[3]=joints[(int)Bone.RArm+1]*pattern.ToolBind;
                 // Lock the spear hand through the entire stride. Leave the other arm free.
-                float Reach(float mark) => oneHanded && mark<0 ? 0 : hold==Hold.Spear ? 1 : hold==Hold.Plane ? lift :
+                float Reach(float mark) => hold==Hold.Seated ? seated : hold==Hold.Feed ? 1 : oneHanded && mark<0 ? 0 : hold==Hold.Spear ? 1 : hold==Hold.Plane ? lift :
                     loaded ? 1 : Max(mark>0 ? lift : 0,Max(strike,tend));
                 var gripPoint=joints[(int)Bone.RHand].MultiplyPoint3x4(Vector3.zero);
                 for(int i=0;i<posed.Length;i++)
@@ -288,6 +288,23 @@ namespace Hills
                     foreach(var (vertex,shift) in pattern.Smile)
                         posed[vertex]+=torso.MultiplyVector(shift)*smile;
                 FitPack(height,phase,steps,weight,run);
+                if(seated>0)
+                {
+                    // Hinge thighs about the hips and counter-rotate the shins.
+                    // Translate boots with the knees so both soles stay on deck.
+                    var hip=Vector3.up*(.45f*height);
+                    var knee=Vector3.up*(.23f*height);
+                    var fold=Quaternion.Euler(-83*seated,0,0);
+                    var advance=hip+fold*(knee-hip)-knee;
+                    for(int i=0;i<posed.Length;i++)
+                    {
+                        var v=posed[i];
+                        if(v.y>.52f*height || Abs(pattern.Arms[i])>.08f) continue;
+                        var thigh=hip+fold*(v-hip);
+                        var leg=Vector3.Lerp(v+advance,thigh,SmoothStep(0,1,InverseLerp(.19f,.29f,v.y/height)));
+                        posed[i]=Vector3.Lerp(leg,v,SmoothStep(0,1,InverseLerp(.37f,.52f,v.y/height)));
+                    }
+                }
                 Skin.vertices=posed;
                 Skin.RecalculateNormals();
                 Skin.RecalculateBounds();

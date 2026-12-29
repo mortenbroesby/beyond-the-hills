@@ -18,7 +18,7 @@ namespace Hills
         readonly Vector3[] rest;
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, Feed, Winch, Flint, Rod, Spear, Smith, Plane }
+        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, Feed, Winch, Flint, Rod, Spear, Smith, Plane, Seated }
         internal Quaternion LoadRotation {get; private set;}
         (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float seconds,float amount) idle,float smile)? previous;
         internal Vector3 Belt {get; private set;}
@@ -181,6 +181,7 @@ namespace Hills
                 }
                 bool winding=hold==Hold.Winch && side==1;
                 if(winding) hand=feed/stature;
+                if(hold==Hold.Seated) hand=new Vector3(s*.078f,.54f,.17f)/stature;
                 if(hold==Hold.Feed) hand=(feed+Vector3.right*(s*.114f))/stature;
                 if(hold==Hold.Cart) hand=new Vector3(s*.17f,.54f,.239f)/stature;
                 if(!loaded && !handling)
@@ -242,7 +243,7 @@ namespace Hills
                 }
                 if(hold==Hold.Smith) hand=(feed+Vector3.right*(s*.054f))/stature;
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
-                if(winding || cradle || building || flint || hold==Hold.Axe || (spear && side==1) || hold is Hold.Cart or Hold.Feed or Hold.Smith)
+                if(winding || cradle || building || flint || hold==Hold.Axe || (spear && side==1) || hold is Hold.Cart or Hold.Feed or Hold.Smith or Hold.Seated)
                 {
                     var span=hand-shoulder;
                     var pole=Vector3.ProjectOnPlane(new Vector3(s*.63f,-1,-.72f),span).normalized;
@@ -264,7 +265,7 @@ namespace Hills
             {
                 // Locomotion already includes weight shift, shoulder rotation and forward lean.
                 traveller.Pose(cycle,weight,working ? torso : Matrix4x4.identity,joints,
-                    loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold,smile);
+                    loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold,smile,hold==Hold.Seated ? feed.y : 0);
                 return;
             }
             fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch,working ? default : idle,hold==Hold.Smith ? lift/stature : -1,planing);

@@ -1,0 +1,128 @@
+#if VALLEY_PROOF
+using System;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        ProofAction FilmFrame(int step)
+        {
+            if(step==1) { reduced=false; StartValley(null,Town.RiverMeadow(9,Difficulty.Normal,false)); BeginRiver(); }
+            if(InFilm) RunFilm(.05f);
+            Shot($"Bend{step:000}");
+            return ProofAction.Hold;
+        }
+
+        ProofAction CheckNight(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    var t=Town.NewJourney(9);
+                    if(!t.AcceptEvening() || t.MoveTo(t.InnX,t.InnZ+1)!="") throw new Exception("Invitation");
+                    t.Tick(25);
+                    if(!t.WaitForInn()) throw new Exception("Opening");
+                    StartValley(null,t);
+                    ShowInnPage(InnPage.Door); Shot("Door"); break;
+                case 2: GuestAction("Lantern Night"); Shot("Welcome"); break;
+                case 3: GuestAction("Call Signe"); calledAt-=2; Shot("Signe"); break;
+                case 4:
+                    GuestAction("Leave");
+                    ShowInnPage(InnPage.Door); GuestAction("Lantern Night");
+                    if(town.Visits!=1 || callers!=0) throw new Exception("Double visit");
+                    GuestAction("Call Signe"); calledAt-=2;
+                    GuestAction("Call Nils"); calledAt-=2; Shot("Together"); break;
+                case 5:
+                    GuestAction(Wicks[Wick(1)]);
+                    if(!missedLight || litCount!=0) throw new Exception("Miss");
+                    Shot("Hint"); break;
+                case 6: GuestAction(Wicks[Wick(0)]); Shot("First"); break;
+                case 7: GuestAction(Wicks[Wick(1)]); Shot("Second"); break;
+                case 8:
+                    GuestAction(Wicks[Wick(2)]);
+                    if(!town.CourtyardLit || !Save() || saved.X!=priorView.x) throw new Exception("Lighting");
+                    Shot("Shine"); break;
+                case 9:
+                    GuestAction("Take a seat with Edda");
+                    if(world.Centre!=priorView || world.Size!=priorSize) throw new Exception("Night camera");
+                    break;
+                case 10:
+                    StartValley(saved);
+                    if(!town.CourtyardLit || town.Visits!=1) throw new Exception("Lost night");
+                    Shot("Return"); break;
+            }
+            return ProofAction.Hold;
+        }
+
+        ProofAction CheckRiverOpening(int step)
+        {
+            void Require(bool ok,string reason)
+            {
+                if(!ok) throw new Exception("River opening "+step+" "+reason);
+            }
+            switch(step)
+            {
+                case 1:
+                    reduced=false;
+                    saved=null;
+                    GuestAction("Play");
+                    GuestAction("River Meadow");
+                    GuestAction("Start as Runa");
+                    Require(InFilm && saved!=null,"missing film or first save");
+                    break;
+                case 2: RunFilm(2); Shot("Valley"); break;
+                case 3: RunFilm(6); Shot("Ribbon"); break;
+                case 4: RunFilm(6); Shot("Memory"); break;
+                case 5: RunFilm(5); Shot("Home"); break;
+                case 6: RunFilm(2); Shot("Bend"); break;
+                case 7: RunFilm(1.1f); Shot("Skiff"); break;
+                case 8:
+                    Require(filmTime>5 && Save() && saved.X==landing.x && saved.Size==zoom,"camera leaked into save");
+                    RunFilm(5); Shot("Meeting"); break;
+                case 9: RunFilm(3.4f); Shot("Seal"); break;
+                case 10:
+                    RunFilm(7);
+                    Require(!InFilm && panel==Panel.Envelope && world.Centre==landing && world.Size==zoom &&
+                        town.DayTick==saved.Town.DayTick,"handoff");
+                    Shot("Envelope"); break;
+                case 11:
+                    GuestAction("Break the seal");
+                    Require(!town.Unread(Letter.Signe) && !town.SupperPromised,"unintended reply");
+                    Shot("Signe"); break;
+                case 12:
+                    GuestAction("Unfold the sketch");
+                    Require(!town.HasTarget && !town.CabinSearched,"sketch started a walk");
+                    Shot("Sketch"); break;
+                case 13:
+                    GuestAction("Back to letter"); GuestAction("Missions"); Shot("Missions"); break;
+                case 14:
+                    GuestAction("Go fishing");
+                    for(int i=0;i<800 && !town.ReelReady;i++) Advance(.05f);
+                    Require(town.ReelReady,"arrive at water");
+                    GuestAction("Reel");
+                    Require(town.ReelAttempt==1,"reel");
+                    Advance(10);
+                    Require(town.PersonalFish==1,"catch");
+                    break;
+                case 15:
+                    StartValley(saved);
+                    Require(!InFilm && panel==Panel.Map,"resume");
+                    BeginRiver(); GuestAction("Skip");
+                    Require(!InFilm && panel==Panel.Map && !town.HasTarget,"skip"); break;
+                case 16:
+                    reduced=true;
+                    BeginRiver();
+                    Require(!InFilm,"reduced"); reduced=false; break;
+                case 17:
+                    BeginRiver(); RunFilm(38);
+                    GuestAction("Later");
+                    Require(town.Unread(Letter.Signe) && !town.SupperPromised,"later"); break;
+                case 18:
+                    StartMeadow(true);
+                    Require(!InFilm && panel==Panel.Planner,"village"); break;
+            }
+            return ProofAction.Hold;
+        }
+    }
+}
+#endif

@@ -227,6 +227,11 @@ namespace Hills
         }
         void ComposeScreen()
         {
+            if(InFilm) { FilmHud(); return; }
+            if(panel==Panel.LanternNight) { LanternNight(); return; }
+            if(panel==Panel.Enclosure) { Enclosure(); return; }
+            if(panel==Panel.Envelope) { Envelope(); return; }
+            if(panel==Panel.Missions) { Missions(); return; }
             if(!playing)
             {
                 PaintOpening(fullScreen);

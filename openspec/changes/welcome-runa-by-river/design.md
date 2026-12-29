@@ -1,0 +1,25 @@
+## Approach
+
+Use Unity Splines for paths, native Playables for timing and UI Toolkit for the overlay. Keep the existing orthographic world camera, bearings and motion preference. Play only on a fresh public solo choice. Hold time and input until the final shot hands back the exact gameplay framing. On reduced motion skip travel. A skip must not move Runa or answer mail.
+
+Use the journal and the existing catch, camp, meal, trading post, mill, shelter and inn rules as the source of truth. Reading, accepting and handing in remain separate. A player who builds first or brings supper early should see useful next steps. Let the activity happen at the destination as part of the story. No branching save migration.
+
+## Story and follow-through
+
+Signe writes about the quiet wheel and supper by the river. Explore a boat landing, Signe carrying a sealed letter, character-specific enclosures, a hand-drawn clue and an evening invitation. Reuse models only where the physical action and scale fit. Review new models in the player before adoption. Keep the broken crossing, hillside lights, abandoned home, sign, chest and stranger's letter as linked discoveries to develop without gating ordinary play.
+
+## Checks
+
+Compare portrait and desktop. Exercise complete and skipped arrival, reduced motion, reading and deferring, mission progression, hits and misses, dismissal, ordinary fishing, village start and recovery. No preview should overwrite an owner save.
+
+## Second cut
+
+The owner found the entrance short on flair and several games too slight. Show the weight of the boat in the water, carry the letter in view and let an action visibly change the subject of each game. The owner rejected the bird. Signe meets Runa on shore and hands her the letter. The owner clarified that the activities should be part of guided missions and celebrations. Retire the practice screen. A player should know why they are there, who is involved and what changed when the event ends. Keep the first cut available for comparison. Validate full motion and bypass side by side before adoption.
+
+## Lantern Night
+
+Edda invites solo Runa to the inn. At evening opening, offer an optional gathering alongside the ordinary table. Runa calls two guests and lights the inn with them by following Edda’s cues. Keep the world visible. Use the existing table song and actual courtyard. Allow mistakes, hints and leaving. A finished evening leaves the lanterns lit until closing, including after reload. Leaving mid-game preserves the table visit and lets the player begin the activity again. The guests are visiting performers, outside village production and housing.
+
+The painted prologue and score are a concept movie for review. Keep them out of the shipped game until accepted. In the live camera sequence Runa sits on a bench with bent knees, rises and steps out to meet Signe.
+
+The owner approved the four paintings and score on 29 December. Use the same PlayableGraph and Skip action throughout. Frame each illustration around its subject according to the screen shape. Retain the approved cue while evaluating gentler public-domain alternatives.

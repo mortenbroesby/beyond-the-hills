@@ -42,6 +42,8 @@ static class InnEveningChecks
             Check(Town.RiverMeadow(9,mode,false,hills).UnreadLetters==2,"Traveller keeps both invitations");
         }
         var t=Town.NewJourney(13);
+        Check(!t.FinishLanternNight(),"No party without an invitation");
+
         Check(t.NewLetter(Letter.Edda) && t.NewLetter(Letter.Signe) && !t.NewLetter(Letter.Marta),"Initial delivery");
         t.AcknowledgeMail();
         t=Restore(t);
@@ -62,6 +64,12 @@ static class InnEveningChecks
         t.Tick(18);
         Check(t.AtInn && !t.JoinEvening() && t.WaitForInn() && t.Hour==18 &&
             t.Visits==0 && !t.PlayStones(1) && t.JoinEvening() && !t.JoinEvening(),"Choose to sit");
+        Check(t.FinishLanternNight() && !t.FinishLanternNight() && Restore(t).CourtyardLit && t.Visits==1,"Light the inn once");
+        invalid=Restore(t);
+        invalid.LanternNightDay++;
+        Check(!invalid.ValidOpening(),"Reject tomorrow’s lanterns");
+        var dawn=Restore(t);
+        Check(dawn.SleepAtInn() && !Restore(dawn).CourtyardLit,"Lights out");
         Check(!t.ShareTale(Tale.Mill) && t.ShareTale(Tale.Road) && !t.ShareTale(Tale.Road),"One true story");
         Check(!t.PlayStones(4) && !t.PlayStones(0) && t.PlayStones(1),"Take a legal turn");
         var loss=Restore(t);

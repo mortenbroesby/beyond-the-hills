@@ -51,9 +51,11 @@ namespace Hills
             return voice;
         }
 
+        bool riverScore;
         void ChangeTune(bool village)
         {
-            string name=village ? NextPiece() : "FjordLights";
+            riverScore=InFilm;
+            string name=riverScore ? "RiverHome" : village ? NextPiece() : "FjordLights";
             previousLevel=Mathf.Sqrt(blend);
             (tune,outgoing)=(outgoing,tune);
             tune.Stop();
@@ -157,8 +159,8 @@ namespace Hills
                 return;
             }
             // Follow actual playback, even when a browser delays the first sound.
-            if(enabled && (!tune.clip || tune.loop==village ||
-                (village && (tune.time>=tune.clip.length-FadeSeconds || heardTune && !tune.isPlaying))))
+            if(enabled && (!tune.clip || riverScore!=InFilm || !InFilm && (tune.loop==village ||
+                (village && (tune.time>=tune.clip.length-FadeSeconds || heardTune && !tune.isPlaying)))))
                 ChangeTune(village);
             if(tune.isPlaying)
             {

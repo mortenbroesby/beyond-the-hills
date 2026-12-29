@@ -121,7 +121,14 @@ namespace Hills
                 alignment=prior;
                 return enabled && ActionAt(hit,verb);
             }
-            if(Button(x+10,H-71,root && !locate ? 350 : 114,"Back",size:16,h:50)) { BackFromActions(); return; }
+            bool stories=root && town.SoloJourney;
+            if(stories && Button(x+130,H-71,locate ? 112 : 230,"Missions",true,size:16,h:50))
+            {
+                CloseTrail();
+                Open(Panel.Missions);
+                return;
+            }
+            if(Button(x+10,H-71,root && !locate && !stories ? 350 : 114,"Back",size:16,h:50)) { BackFromActions(); return; }
             if(root)
             {
                 bool Tile(int index,MapCommand command,string name)
@@ -160,7 +167,7 @@ namespace Hills
                 {
                     if(Row(0,"Tools","Land, fishing and village life",toolsIcon)) { CloseTrail(); orders=true; return; }
                 }
-                if(locate && Button(x+130,H-71,230,"Find Runa",size:16,h:50))
+                if(locate && Button(x+(stories ? 248 : 130),H-71,stories ? 112 : 230,"Find Runa",size:16,h:50))
                 {
                     CloseTrail();
                     FocusResident();

@@ -350,6 +350,7 @@ namespace Hills
                     GuestAction("River Meadow");
                     if(step==36) Shot("MeadowChoice");
                     GuestAction(step==36 ? "Start as Runa" : "Start with a village");
+                    if(InFilm) GuestAction("Skip");
                     if(town.SoloJourney!=(step==36) || world.Sculpted || !Save() || ValleySave.Load()?.Town.Hillside!=false)
                         throw new Exception("Flat opening");
                     Shot(step==36 ? "FlatRuna" : "FlatVillage");
