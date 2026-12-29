@@ -1,0 +1,5 @@
+- [ ] 1. Characterise the current cut and deposit in the Mac player.
+- [ ] 2. Connect the axe stroke, fall, low pickup and departure to the real cutter.
+- [ ] 3. Guide the carried log into stock and preserve the next pickup.
+- [ ] 4. Check interruption, pause, recovery and reduced motion.
+- [ ] 5. Review close and village views, both layouts, simulation and packaged regressions. Record limits.
