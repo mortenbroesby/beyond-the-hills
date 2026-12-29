@@ -12,7 +12,7 @@ namespace Hills
         internal const float StrokeRadius=.192f, RodLength=.57f, SteamHeight=2.21f, BandHeight=2.44f;
         internal static readonly Vector3 PowerTakeoff=new(.39f,BandHeight,.22f);
         internal static readonly Vector3 SteamInlet=new(-.43f,SteamHeight,.11f);
-        internal static readonly Vector3 SteamOutlet=new(.26f,SteamHeight,-.15f);
+        internal static readonly Vector3 SteamOutlet=new(.26f,SteamHeight,.11f);
         static readonly Color Enamel=Dye(0x356345), Lacquer=Dye(0xb13722);
 
         // A turned surface with independent edges on the end caps. Close bearings and

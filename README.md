@@ -912,7 +912,7 @@ For a compact first circuit, draw **four wire** from one ingot. Start with **six
 
 1. Place one pole within six tiles of your finished sawmill.
 2. Select **Build → Power → Wind turbine → Place turbine**. Tap clear ground within six tiles of the same pole. The tower takes three planks, one gear and two wire. Keep three tiles between towers on the same row for the blades.
-3. Select the sawmill and choose **Fit motor → Install motor** for one gear and one wire. Keep a log and a worker available.
+3. Select the sawmill and choose **Drives → Install motor** for one gear and one wire. Keep a log and a worker available.
 4. Open **Motor · Grid** to compare local supply, demand and power in use. Each running motor needs 10 power. Wind varies every two game hours between calm, breeze (10) and strong wind (20). Separate grids cannot lend power.
 
 The motor can halve ordinary hand cutting time. The faster existing drive wins, so Millwrights do not draw power for work they can do just as quickly. Losing wind or a connection during a cut leaves the operator working at ordinary speed. The grain windmill is independent.
@@ -934,6 +934,20 @@ In Village, open **Build → Power**. Choose a source, battery or engineering wo
 The grid powers automatic feeders first, then staffed sawmill motors, then engineering. Wind supplies the grid before batteries and ordered fuel. The grid estimate assumes steady demand and wind and excludes fuel. With no wind, a single full cell can run two feeders continuously for six game hours. **Reserve 25% for feeders** keeps the bottom quarter of that stack for automatic cutting. Staffed drives can still work by hand.
 
 Adjacent stacks on the same grid join with copper rails at matching heights. Each tile still needs a pole within six tiles. Neighbours on different networks stay separate. **Recover → Recover cell** returns one empty layer at a time. Discharge the top layer first. For generators, finish partially burned fuel before removal. Whole logs left in the generator return to public storage.
+
+### Steam works
+
+Open **Build → Power** and scroll past the engineering workshop. Place each 2×2 building separately on level ground. The preview shows nearby connections. The copper pipe carries steam. A belt carries motion from the mechanical converter to a fitted workshop.
+
+| Plan | Full cost | Use |
+| --- | --- | --- |
+| Steam boiler | 2 spare planks, 1 gear | Select **Deliver 2 logs**. A hauler brings spare wood while protecting the heating reserve. Water is implicit. |
+| Steam generator | 3 spare planks, 1 gear, 1 wire | Place within six tiles of both a boiler and a power pole. Supplies unmet demand on that grid after wind, eligible batteries and log generators. |
+| Mechanical converter | 2 spare planks, 1 gear | Place within six tiles of a boiler and a sawmill or quarry. Works without poles. |
+
+Select a finished sawmill and choose **Drives → Steam adapter**, or select a finished quarry and choose **Steam adapter**. **Fit adapter** costs one gear. A sawmill with an electric motor needs that motor recovered first. A steam drive still needs a worker. If steam runs out, ordinary work continues. **Recover adapter** returns the gear when the workshop is idle.
+
+A boiler supplies up to 20 power at once and each log gives 20 power-hours. Staffed mechanical jobs draw 10 each before electricity generation. Connections use the nearest source within six tiles, keeping the earliest placed on a tie. A suspended source stays connected. Select a converter and choose **View linked boiler** to check fuel or resume it. Recovering a boiler returns whole logs and loses any leftover heat.
 
 ### Electric city
 
@@ -1085,6 +1099,8 @@ Open `Builds/Mac/Beyond the Hills.app`. The ordinary build excludes scripted che
 "$U" -batchmode -nographics -quit -projectPath "$PWD" -buildTarget OSXUniversal -executeMethod ValleyBuild.ProofMac -logFile /tmp/hills-proof-build.log
 "Builds/ProofMac/Beyond the Hills.app/Contents/MacOS/Beyond the Hills" -valleyProof "$PWD/Builds/Proof" -logFile /tmp/hills-proof.log
 ```
+
+For the steam supply and both adapter routes, append `-valleyScenario steam`. The check starts a Meadow village with materials, exercises placement and hauling, supplies a wire order and restores both drives. Use `-valleyScenario steam-film` to capture the generator, sawmill and quarry under load in separate staged villages.
 
 For the blacksmith, append `-valleyScenario forge` for the three staffed drives, grip and impact checks, reduced motion, outdoor-only access, motor controls, the ore bin, queued deliveries and shared iron collection. Use `-valleyScenario forge-motion` for 24 fps stroke frames.
 

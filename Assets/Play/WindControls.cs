@@ -4,7 +4,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        bool motorPage;
+        bool motorPage,steamPage;
 
         string WindReport => town.WindPower switch { 0=>"Calm",10=>"Breeze",_=>"Strong wind" };
         string PartsStock => $"Planks {town.SparePlanks}   ·   Gears {town.Gears}   ·   Wire {town.Wire}";
@@ -176,10 +176,46 @@ namespace Hills
             }
         }
 
+        void AdapterPanel(Site s,float x,float y)
+        {
+            var engine=town.EngineFor(s);
+            var boiler=engine==null ? null : town.BoilerFor(engine);
+            string issue=town.AdapterIssue(s,s.Adapter);
+            string source=engine==null ? "Add a mechanical converter within 6 tiles" :
+                engine.Suspended ? "Resume the mechanical converter" :
+                boiler==null ? "Converter needs a boiler within 6 tiles" :
+                boiler.Suspended ? "Resume the steam boiler" :
+                boiler.Fuel==0 && boiler.Logs==0 ? "Supply logs at the linked boiler" :
+                town.AdapterRunning(s) ? "Running on steam" : "Linked to a supplied converter";
+            Label(x,y+5,336,39,s.Kind==Kind.Quarry ? "Quarry drive" : "Sawmill drive",23,true,Gold);
+            Label(x+4,y+55,328,30,s.Adapter ? "Steam adapter fitted" : "Steam adapter",18,true);
+            Label(x+4,y+86,328,36,source,15,true,Gold);
+            Label(x+4,y+124,328,38,"Workers can continue without steam",15);
+            Rule(x+12,y+168,312);
+            Label(x+4,y+172,328,26,s.Adapter ? "Returns 1 gear" : "Costs 1 gear",16,true);
+            Label(x+4,y+199,328,28,issue ?? $"Village · {town.Gears} gears",15);
+            if(Button(x+10,y+232,316,s.Adapter ? "Recover adapter" : "Fit adapter",true,issue==null,16))
+            {
+                town.ChangeAdapter(s,s.Adapter);
+                return;
+            }
+            if(engine!=null && Button(x+10,y+284,190,"View converter",size:16))
+            {
+                InspectMachine(engine);
+                return;
+            }
+            if(Button(x+207,y+284,119,"Back",size:16))
+            {
+                if(s.Kind==Kind.Sawmill && !s.Adapter) steamPage=false;
+                else motorPage=false;
+            }
+        }
+
         void MotorPanel(Site mill)
         {
-            float x=W/2-168,y=H-363;
+            float x=steamPage && !narrow ? 14 : W/2-168,y=H-363;
             HudPanel(x,y,336,340,50);
+            if(steamPage) { AdapterPanel(mill,x,y); return; }
             if(mill.Kind==Kind.Blacksmith)
             {
                 bool remove=mill.Motor;
@@ -226,6 +262,11 @@ namespace Hills
                 if(mill.Motor) town.ChangeFeeder(mill,mill.Feeder);
                 else town.ChangeMotor(mill,false);
                 return;
+            }
+            if(!mill.Motor && Button(x+10,y+284,190,"Steam adapter",size:16))
+            {
+                steamPage=true;
+                FrameWork(mill.X,mill.Z);
             }
             if(mill.Motor && !mill.Feeder && Button(x+10,y+284,190,"Recover motor",false,town.MotorIssue(mill,true)==null,16))
                 town.ChangeMotor(mill,true);
