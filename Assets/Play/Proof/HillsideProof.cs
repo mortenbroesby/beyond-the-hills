@@ -44,6 +44,29 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckLakes(int step)
+        {
+            if(step<1 || step>12) return ProofAction.Hold;
+            bool highlands=step>6;
+            int angle=(step-1)%6;
+            if(angle==0)
+            {
+                var valley=Town.RiverMeadow(9,Difficulty.Normal,true,highlands);
+                Array.Fill(valley.Discovered,-1);
+                StartValley(null,valley);
+            }
+            bool broad=highlands ? angle==5 : angle!=5;
+            bool close=angle==4;
+            int yaw=close ? 45 : (angle%4)*90;
+            world.RotateMap(yaw-world.Yaw);
+            world.Focus(broad ? (close ? -42 : -54) : (close ? -43 : -49),broad ? 29 : -52);
+            world.Size=zoom=close ? 7 : 19;
+            world.Refresh(0,true);
+            world.VerifyLakeBanks();
+            Shot((highlands ? "Highlands" : "Meadow")+(broad ? "Lake" : "Tarn")+yaw);
+            return ProofAction.Hold;
+        }
+
         Mesh firstShutters;
         Mesh sharedShutters;
         int previousDetail;

@@ -2594,6 +2594,7 @@ namespace Hills
                 "crowd" => (0,145),
                 "cast-crowd" => (0,266),
                 "light-cost" => (0,6),
+                "lakes" => (0,13),
                 "home-life" => (0,20),
                 "threshold" => (0,9),
                 "landscapes" => (0,5),
@@ -2847,6 +2848,7 @@ namespace Hills
                     "crowd" => CheckCrowd(frame),
                     "cast-crowd" => CheckCastCrowd(frame),
                     "light-cost" => CheckLightCost(frame),
+                    "lakes" => CheckLakes(frame),
                     "home-life" => CheckHouseholdWindows(frame),
                     "threshold" => CheckThreshold(frame),
                     "landscapes" => CaptureLandscapes(frame),
@@ -2924,6 +2926,7 @@ namespace Hills
             }
         }
 
+        internal void VerifyLakeBanks() => CheckBanks();
         internal Mesh CottageDetail(int index)
         {
             var house=houses[index];
