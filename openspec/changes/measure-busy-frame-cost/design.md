@@ -1,0 +1,3 @@
+# Matched windows
+
+Use a separate opt-in mode in the existing Unity profiler. Start identical Building Rush towns at the same camera and step for 300 frames per window. Bracket two diagnostic windows with normal rendering. First disallow camera MSAA, then restore the camera setting and exclude the world via its culling mask. Preserve simulation, refresh and HUD. Record effective configuration, frame and allocation distributions, progression, and paired slow-frame timings. Time outside measured tick and refresh includes scheduling, HUD, engine and presentation. It is not a GPU timer. Reject mismatched workloads and incomplete runs. Require owner review before substantial rendering changes.

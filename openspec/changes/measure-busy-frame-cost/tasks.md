@@ -1,0 +1,3 @@
+- [ ] 1. Characterize existing timing and reject incomplete or mismatched profiles.
+- [ ] 2. Add opt-in paired timing and camera controls to the performance player and Web runner.
+- [ ] 3. Verify both packaged players, compare limits and recommend the next change.
