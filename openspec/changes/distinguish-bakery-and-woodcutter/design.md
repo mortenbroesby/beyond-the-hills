@@ -17,3 +17,7 @@ Rack5 shows a centred peak, a level tie and isolated green dots. Offset the ridg
 ## Local plaster
 
 The shared building shader derives directional grain from object coordinates. Isolate the existing dome triangles in the bakery and give them a matte clay finish with fine directionless mottling. Retain construction clipping, outdoor light, discovery and picking. Do not edit global shaders. Capture matched idle and lit close, side and normal views before and after.
+
+## Chimney seat
+
+The stock wall shadow cuts at y = 2.63 − 0.68 |x|, even beyond the roof. Give only the exterior stack the same local matte surface as the dome, retaining red brick and the dark opening. Seat the stack on a continuous plaster throat with positive clearance to the translated shingles. Use the same flue centre for masonry and smoke. Match player angles before and after without the neighbouring lodge blocking the side.

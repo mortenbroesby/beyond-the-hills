@@ -35,3 +35,8 @@ The woodcutter and bakery SHALL show actual local stock on their distinct exteri
 - **WHEN** viewed idle or baking at a close, side or village distance
 - **THEN** the dome has warm matte plaster and shaded curvature without wood fibres or horizontal stripes
 - **AND** the arch, stack, silhouette and other buildings retain their existing materials and behaviour
+
+#### Scenario: Outside flue
+- **WHEN** viewed from the front, exposed side and rear during baking and while idle
+- **THEN** the chimney rises from supported masonry clear of the eave with no diagonal band across its bricks
+- **AND** active smoke rises at the cap with unchanged oven and reduced motion rules

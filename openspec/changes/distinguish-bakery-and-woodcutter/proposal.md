@@ -17,3 +17,7 @@ Rework the shallow symmetrical woodcutter and flat bakery toward approved panels
 ## Oven surface feedback
 
 Remove directional timber bands from the bakehouse dome only. Preserve its shape, arch, stack and working fire.
+
+## Chimney feedback
+
+Fit the brick chimney onto the plaster dome without exposed lower corners or the diagonal eave-shading artefact. Keep the cap and smoke in register.
