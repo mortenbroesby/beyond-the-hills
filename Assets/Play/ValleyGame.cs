@@ -13,7 +13,7 @@ namespace Hills
         bool proof => false;
 #endif
 
-        enum Tool { Inspect, Place, Square, Bonfire, Road, Decorate, Bridge, Field, Poles, Wind, Machinery }
+        enum Tool { Inspect, Place, Square, Bonfire, Road, Landscape, Decorate, Bridge, Field, Poles, Wind, Machinery }
         enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Journey, Maps, Setup, Tutorials, Settings, Lighting, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
@@ -1180,6 +1180,7 @@ namespace Hills
                 else Notice(town.MoveTo(cell.x,cell.y));
                 return;
             }
+            if(tool==Tool.Landscape) { MarkLand(cell); return; }
             if(tool==Tool.Road) { RoadPoint(cell); return; }
             if(tool==Tool.Inspect && !Personal && world.MachineAtPixel(point) is YardMachine hit)
             {

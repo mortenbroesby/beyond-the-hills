@@ -56,6 +56,8 @@ namespace Hills
         // All three passes share this moving window and world-space samples.
         void StreamLandscape()
         {
+            if(town.Hillside && (landRevision!=town.LandRevision || classic!=lastClassic))
+                RebuildHighlands();
             int x=RoundToInt(Centre.x/24)*24, z=RoundToInt(Centre.y/24)*24;
             if(x==originX && z==originZ) return;
             const int side=n+1;
@@ -86,6 +88,15 @@ namespace Hills
                         int k=j*side+i, col=x+i-n/2;
                         vertices[k]=Ground(col,row);
                         habitats[k]=Habitat(col,row);
+                        // Store sky visibility in the unused habitat alpha. Opposite
+                        // rises cancel on a steady grade and shade the foot of a hill.
+                        if(town.Hillside && InUplands(col,row))
+                        {
+                            int twice=2*town.Rise(col,row);
+                            int across=town.Rise(col-1,row)+town.Rise(col+1,row)-twice;
+                            int along=town.Rise(col,row-1)+town.Rise(col,row+1)-twice;
+                            habitats[k].a=(byte)(255-Min(40,8*(Max(0,across)+Max(0,along))));
+                        }
                         coast[k]=new Vector2(town.SeaDistance(col,row),0);
                     }
                 }
@@ -119,6 +130,7 @@ namespace Hills
             terrain.mainTexture=sheets["Grass"];
             terrain.SetTexture("_Clover",sheets["Clover"]);
             terrain.SetTexture("_Routes",paths);
+            terrain.SetFloat("_Hillside",town.Hillside ? 1 : 0);
             CreateWater();
             terrain.SetTexture("_Footpaths",Footpaths());
             terrain.SetVector("_CurveScale",new Vector4(0,PathSteps,PathSize,0));
@@ -289,6 +301,12 @@ namespace Hills
                 bool framing=town.BuildingStop && Town.InParcel(x,z,town.BuildX,town.BuildZ);
                 bool bank=town.Bank(x,z);
                 bool show=!approach && !framing && (bank || !town.Occupied(area));
+                if(show && town.Hillside && !bank)
+                {
+                    int h=town.Rise(x,z);
+                    show=Abs(town.Rise(x-1,z)-h)<=2 && Abs(town.Rise(x+1,z)-h)<=2 &&
+                        Abs(town.Rise(x,z-1)-h)<=2 && Abs(town.Rise(x,z+1)-h)<=2;
+                }
                 if(show && !tree && !bank && town.HallReady)
                 {
                     // Decorative foliage can overhang the cell where it takes root.
@@ -323,7 +341,7 @@ namespace Hills
                     byte built=(byte)town.RoadEdges(x,z);
                     if(mask[k].g==built) continue;
                     roadChanged=true;
-                    mask[k]=new Color32(0,built,0,255);
+                    mask[k].g=built;
                     dirty=true;
                 }
             if (!dirty) return;
@@ -738,6 +756,7 @@ namespace Hills
                     }
                 }
             }
+            if(changes) SyncQuarries();
             if(schoolLamp) schoolLamp.SetActive(town.ScholarPresent);
             if (changes || roadChanged)
             {

@@ -131,16 +131,7 @@ namespace Hills
         void RearElevation(Kind kind,float halfWidth,float wall)
         {
             float face=wall+.074f;
-            if(kind==Kind.Quarry)
-            {
-                // Brace the stone bin between the shelter posts, before the bay shifts right.
-                for(int row=0;row<5;row++)
-                    Block(0,.29f+.12f*row,wall,.97f,.114f,.085f,Weather(Bark));
-                for(int side=-1;side<=1;side+=2)
-                    Beam(new Vector3(side*.48f,.25f,wall+.045f),new Vector3(0,.80f,wall+.045f),.085f,Heart);
-                Block(0,.86f,wall,1.08f,.082f,.16f,Trim);
-            }
-            else if(kind==Kind.FamilyCottage || kind==Kind.Tavern)
+            if(kind==Kind.FamilyCottage || kind==Kind.Tavern)
             {
                 // A pair of planted boxes below the warm windows.
                 for(int side=-1;side<=1;side+=2)
@@ -234,7 +225,7 @@ namespace Hills
             }
         }
 
-        void Cladding(float w,float d,float eave,float rise,Color paint,bool open,int sideBays=1)
+        void Cladding(float w,float d,float eave,float rise,Color paint,bool open,int sideBays=1,bool step=true,bool banked=false)
         {
             for(int side=-1;side<=1;side+=2)
             {
@@ -254,11 +245,11 @@ namespace Hills
                     float pitch=2*d/boards;
                     for(int i=0;i<boards;i++)
                         Block(w*side,(eave+.23f)/2,Centre-d+(i+.5f)*pitch,.06f,eave-.23f,pitch-.005f,Weather(paint));
-                    for(int bay=0;bay<sideBays;bay++)
+                    for(int bay=0;bay<(banked ? 1 : sideBays);bay++)
                         Window(new Vector3(side*(w+.046f),.83f,Centre-d+(2*bay+1)*d/sideBays),-90*side,.78f);
                 }
                 Block(0,eave-.07f,Centre+side*(d+.064f),2*w+.09f,.082f,.064f,open ? Pine : Trim);
-                if(!open || side>0)
+                if((!open || side>0) && (!banked || side<0))
                 {
                     for(int end=-1;end<=1;end+=2)
                     {
@@ -286,7 +277,7 @@ namespace Hills
             Block(.18f,.72f,front-.103f,.051f,.08f,.052f,Gold);
             Board(new Vector3(0,1.33f,front-.09f),new Vector3(.81f,.065f,.32f),Bark,Quaternion.Euler(-12,0,0));
             Block(0,1.294f,front-.235f,.83f,.044f,.058f,Trim);
-            Block(0,.103f,front-.125f,.77f,.18f,.32f,Stone);
+            if(step) Block(0,.103f,front-.125f,.77f,.18f,.32f,Stone);
         }
     }
 }

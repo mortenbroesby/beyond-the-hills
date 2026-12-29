@@ -49,6 +49,7 @@ namespace Hills
                     Retire(old.root);
                 }
                 var root=Structure(job.Kind,job.X,job.Z,job.Stage,job.Facing);
+                if(town.Hillside) FitSlope(root,job.Kind,job.X,job.Z,job.Facing,job.Stage,false);
                 root.name="Dismantling";
                 shells[i]=(root,job.Kind,job.Stage);
             }

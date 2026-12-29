@@ -132,7 +132,8 @@ namespace Hills
             for(int i=0;i<n;i++)
             {
                 int k=j*(n+1)+i;
-                if(surfaceData[k].x>1 && surfaceData[k+1].x>1 && surfaceData[k+n+1].x>1 && surfaceData[k+n+2].x>1)
+                if(!(Sculpted && InUplands(vertices[k].x+.5f,-vertices[k].z+.5f)) &&
+                    surfaceData[k].x>1 && surfaceData[k+1].x>1 && surfaceData[k+n+1].x>1 && surfaceData[k+n+2].x>1)
                 {
                     Quad(k,k+1,k+n+1,k+n+2);
                     continue;

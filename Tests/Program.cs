@@ -4,6 +4,7 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
+if(args.Contains("--quarry")) { StonePlotChecks.Run(); return; }
 if(args.Contains("--reach")) { RiverReachChecks.Run(); return; }
 if(args.Contains("--provision")) { ProvisionChecks.Run(); return; }
 if(args.Contains("--forest")) { ForestChecks.Run(); return; }
@@ -44,6 +45,8 @@ if(args.Contains("--building-rules"))
 }
 if(args.Contains("--living-village")) { LivingVillage.Run(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
+HillsideChecks.Run();
+if(args.Contains("--hillside")) return;
 CheckpointChecks.Run();
 if(args.Contains("--checkpoint-rules")) return;
 ResearchChecks.Run();

@@ -88,7 +88,7 @@ static class StonePlotChecks
         Until(t,()=>t.Workers.Any(w=>w.Task==Work.Processing));
         t.Suspend(1);
         t.Tick(9);
-        Check(t.HighlandCuts==8 && quarry.MadeToday==0,"No cut spent on interrupted work");
+        Check(t.HighlandCuts==8 && quarry.MadeToday==0 && quarry.QuarryCuts==0,"No cut spent on interrupted work");
         t.Suspend(1);
         for(int cut=1;cut<=Town.RichCuts;cut++)
         {
@@ -157,6 +157,20 @@ static class StonePlotChecks
         var plain=Quarry(-13,0);
         var far=Quarry(13,0);
         Check(plain.Sites[1].MadeToday==1 && far.Sites[1].MadeToday==2,"Far bank seam");
+        Check(plain.Sites[1].QuarryCuts==1 && far.Sites[1].QuarryCuts==1,"One excavation per batch");
+        var restored=Copy(plain);
+        var pit=restored.Sites[1];
+        Check(pit.QuarryCuts==1,"Retain local depth");
+        pit.QuarryCuts=26;
+        Until(restored,()=>pit.QuarryCuts==27);
+        int made=pit.MadeToday;
+        Until(restored,()=>pit.MadeToday>made);
+        Check(pit.QuarryCuts==27 && restored.ValidIndustry(),"Deepest quarry keeps producing");
+        pit.QuarryCuts=28;
+        Check(!restored.ValidIndustry(),"Impossible fourth layer");
+        pit.QuarryCuts=0;
+        restored.Sites[0].QuarryCuts=1;
+        Check(!restored.ValidIndustry(),"No excavation under hall");
         Stone(far);
         Warmth();
         Console.WriteLine("Passed shared seams, replacement, gold, shelter and heat reserves.");

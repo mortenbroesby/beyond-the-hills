@@ -37,6 +37,7 @@ namespace Hills
             readonly float width,height;
             readonly Texture2D toolbarSheet;
             readonly int resident;
+            readonly bool hillside;
             readonly VisualElement header,toolbar,pauseBars;
             readonly Control role,pause,speedKey;
             readonly TextLabel day,time,phase;
@@ -48,7 +49,7 @@ namespace Hills
             int rate;
 
             public bool Fits(ValleyGame g) => toolbarSheet==g.tools && width==g.W && height==g.H &&
-                resident==(g.Personal ? g.town.Controlled : -1);
+                hillside==g.town.Hillside && resident==(g.Personal ? g.town.Controlled : -1);
 
             static T Add<T>(VisualElement parent,Rect r) where T:VisualElement,new()
             {
@@ -78,6 +79,7 @@ namespace Hills
             {
                 width=g.W; height=g.H;
                 toolbarSheet=g.tools;
+                hillside=g.town.Hillside;
                 resident=g.Personal ? g.town.Controlled : -1;
                 var root=g.hudLayer;
                 g.hudTemplate.CloneTree(root);
@@ -146,9 +148,15 @@ namespace Hills
                 toolArea=new Rect(x,height-86,span,80);
                 if(resident>=0) return;
                 Bar(toolbar,toolArea);
+                if(hillside)
+                {
+                    var land=new Control {name="Land"};
+                    land.AddToClassList("hud-key");
+                    toolbar.Add(land);
+                }
                 void Tile(int index,string name,MapCommand command)
                 {
-                    float slot=(span-18)/4;
+                    float slot=(span-18)/(hillside ? 5 : 4);
                     var key=Key(name,new Rect(x+10+slot*index,height-78,slot-2,64),command);
                     Crop(key,new Rect((slot-2-38)/2,2,38,38),g.tools,g.EmblemRegion(VillageTile(command)));
                     Text(key,new Rect(-1,39,slot-2,21),name,slot<85 ? 14 : 15);
@@ -156,7 +164,8 @@ namespace Hills
                 Tile(0,"Build",MapCommand.Build);
                 Tile(1,"People",MapCommand.People);
                 Tile(2,"Overview",MapCommand.Overview);
-                Tile(3,"More",MapCommand.More);
+                if(hillside) Tile(3,"Land",MapCommand.Sculpt);
+                Tile(hillside ? 4 : 3,"More",MapCommand.More);
             }
 
             public void Bind(ValleyGame g,bool village)

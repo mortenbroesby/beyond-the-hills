@@ -121,6 +121,19 @@ namespace Hills
             // Bisect the ray over the height range. Iteration by projecting
             // vertically can oscillate on ramps facing the camera.
             float low=0, high=20;
+            // On a steep face the ray can meet the ground several times.
+            // Bracket the visible crossing first, then refine as usual.
+            if(town.Hillside)
+            {
+                for(float h=high;h>=0;h-=.125f)
+                {
+                    var q=ray.GetPoint((h-ray.origin.y)/ray.direction.y);
+                    if(h>Height(q.x,-q.z)) continue;
+                    low=h;
+                    high=h+.125f;
+                    break;
+                }
+            }
             Vector3 p=default;
             for(int i=0;i<18;i++)
             {
@@ -137,6 +150,7 @@ namespace Hills
         // Match the exact diagonal and two triangles of each landscape square.
         float Height(float x,float z)
         {
+            if(Sculpted && InUplands(x,z)) return HighlandHeight(x,z);
             int a=FloorToInt(x), b=FloorToInt(z);
             float u=x-a, v=z-b;
             int left=town.Rise(a,b+1), right=town.Rise(a+1,b);
@@ -175,6 +189,7 @@ namespace Hills
             ShowBread();
             ShowSecrets();
             RunMills(reduced ? 0 : delta);
+            RunQuarries(reduced);
             RunMachines(reduced ? 0 : delta);
             BeginResidentSample();
             Animate(delta,reduced);
@@ -355,6 +370,7 @@ namespace Hills
                 if(preview) Destroy(preview.gameObject);
                 shownFacing=facing;
                 preview=Structure(kind,x,z,4,facing);
+                if(town.Hillside) FitSlope(preview,kind,x,z,facing,4,town.InsetHome(x,z,kind,facing));
                 preview.name="Building preview";
                 if(kind==Kind.Hall)
                 {
