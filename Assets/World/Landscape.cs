@@ -844,7 +844,18 @@ namespace Hills
                     }
                 }
             }
-            if(changes) SyncQuarries();
+            if(changes)
+            {
+                SyncQuarries();
+                // Meadow coordinates invert world Z. A zero axis disables the apron.
+                Vector4 apron=Vector4.zero;
+                if(town.HallReady && !town.SoloJourney)
+                {
+                    var right=FacingRotation(town.Sites[0].Facing)*Vector3.right;
+                    apron=new Vector4(town.HallX,town.HallZ,right.x,-right.z);
+                }
+                terrain.SetVector("_HallApron",apron);
+            }
             if(schoolLamp) schoolLamp.SetActive(town.ScholarPresent);
             if (changes || roadChanged)
             {
