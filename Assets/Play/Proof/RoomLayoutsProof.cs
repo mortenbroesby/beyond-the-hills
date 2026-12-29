@@ -275,6 +275,14 @@ namespace Hills
                     for(int tick=0;tick<600 && town.Sites[1].Stage<stage;tick++) Advance(.05f);
                     if(town.Sites[1].Stage!=stage) throw new Exception("Missing "+kind+" stage "+stage);
                     world.VerifyStage(1);
+                    if(stage==2)
+                    {
+                        var home=town.Sites[1];
+                        world.VerifyBoardStack(1,home.Planks);
+                        for(int tick=0;tick<600 && home.Progress<.60f;tick++) Advance(.05f);
+                        if(home.Stage!=2) throw new Exception("Missed frame work");
+                        world.VerifyBoardStack(1,1);
+                    }
                 }
             }
             return ProofAction.Hold;

@@ -375,6 +375,7 @@ namespace Hills
         sealed class Walker
         {
             public Worker Resident;
+            public Site BoardDestination;
             public Transform Root;
             public Renderer Body;
             public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle;
@@ -796,6 +797,9 @@ namespace Hills
                 bool picking=w.HammerPickup>0 && !reduced;
                 float toolReach=picking ? Sin(PI*w.HammerPickup/Worker.PickupDuration) : 0;
                 var load=picking || firing ? null : casting ? (w.Adventurer ? rods[town.RodTier] : rod) : w.Catch ? trout : fitting ? null : CarriedMesh(w);
+                // Keep the destination with the previous frame's hand position until delivery.
+                actor.BoardDestination=load==plank && w.Task==Work.Out && w.SiteIndex>=0 &&
+                    !town.Sites[w.SiteIndex].Complete ? town.Sites[w.SiteIndex] : null;
                 actor.Solid.enabled=load!=null;
                 actor.Bundle.enabled=!firing && !picking && !fitting && load==null && w.Cargo!=Good.None;
                 if(load) actor.Filter.sharedMesh=load;
