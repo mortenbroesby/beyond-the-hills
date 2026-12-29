@@ -2,7 +2,7 @@
 
 - [x] 0.1 Audit both public Normal starts with hints off, a desktop world action and the existing short landscape layout. Record [what was observed](study.md) separately from source findings.
 - [x] 0.2 Trace hidden alternate routes, interruption hazards and first-day timing. Compare four mobile games and both platforms' guidance.
-- [ ] 0.3 Test the labelled phone comparison for A and B including a blocked action and village placement. Record preview scope and review evidence.
+- [x] 0.3 Test the labelled phone comparison for A and B including a blocked action and village placement. Record preview scope and review evidence.
 - [ ] 0.4 Owner chooses a targeting policy and reviews the proposed HUD hierarchy. Record this choice in design.md before implementation. Split follow-ups if priorities change.
 
 ## 1. Baseline and input safety

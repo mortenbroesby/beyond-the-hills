@@ -46,3 +46,23 @@ Android store bands below are rounded download floors at review time. They justi
 ## Design verdict
 
 Keep the three-step opening and strong payoff in the world. Spend the redesign on the gap between them. The dock should answer one local question. The journal should remember one longer intention. The village should show why a person or building needs help. Compare [two ways of choosing the local target](design.md) with the same art, triggers, costs and outcomes before selecting a default.
+
+## The decision in numbers
+
+These are matched task hypotheses. Distinguish the existing shortest safe route from the more visible menu route. No benefit is counted for a button the player cannot find.
+
+| From a free map, with one clear eligible subject | Current route | Ready action | Pick first |
+|---|---|---|---|
+| Start cutting a chosen fir | 2 with the trunk, 3 via solo Gather for a nearest fir | 1 | 2 |
+| Start fishing | 2 with a dry bank, 3 via solo Gather | 1 | 2 |
+| Start a ripe communal harvest in manual Runa view | 2 on a selectable patch, from source | 1 | 2 |
+| Confirm a suggested woodcutter on a clear plot | 6 via catalogue | 3 | 3 |
+| Open a free preview, then decide against building | No spend on Cancel | No spend | No spend |
+
+Reducing a menu route from three presses to one only matters when the player trusts what will happen. In a crowded grove, one wrong cut is worse than a second press. At the river, teaching the player that the shore matters is more valuable than merely hiding Gather.
+
+### Review record
+
+An isolated tap comparison used the Web captures as scenery, with a steady left thumb area and a right action group. The study is a simulation of choice, not a Unity build. Chrome touch emulation exercised a ready cut in one press, object-first cut and fishing in two, a blocked pack and a three-press plan. Small portrait, short landscape and desktop layouts were inspected after fixing the landscape action area being below the fold. The comparison does not simulate routes, stock mutation, gestures, save writes or the fishing challenge. These remain implementation tests.
+
+Reproduce the comparison with the same marked fir, reachable dry bank, packed inventory and suitable site. Use the same art, scale, captions and camera. Randomise the first variant across participants. Record whether the first touch was the tool, target, verb or menu, and whether a player can correct a mistaken selection before paying. The important comparison is time to the first intended result with zero accidental actions.
