@@ -16,7 +16,7 @@ namespace Hills
         readonly Vector3[] rest;
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Builder, Saw, Trout, Cart, Timber, Feed, Winch, Flint, Rod, Spear }
+        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Feed, Winch, Flint, Rod, Spear }
         internal Quaternion LoadRotation {get; private set;}
         (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float seconds,float amount) idle)? previous;
         internal Vector3 Belt {get; private set;}
@@ -78,6 +78,9 @@ namespace Hills
         }
 
         void Limb(int bone,Vector3 start,Vector3 end) => joints[bone]=Segment(start,end);
+
+        internal static Quaternion AxeRotation(float strike) =>
+            Quaternion.Euler(Lerp(-18,115,strike),Lerp(8,-32,strike),0);
 
         internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default,float? pitch=null,(float seconds,float amount) idle=default)
         {
@@ -155,7 +158,15 @@ namespace Hills
                 if(flint && side==0)
                     hand=Vector3.Lerp(hand,new Vector3(-.2f,.52f-.09f*strike,.19f-.12f*strike),lift);
                 if(building && side==0) hand=Vector3.Lerp(hand,new Vector3(-.14f,.458f,.365f),brace);
-                if(spear && side==1)
+                if(hold==Hold.Axe)
+                {
+                    // Both hands share one haft. At impact the cutting edge
+                    // meets the near face regardless of the cutter's stature.
+                    ToolGrip=Vector3.Lerp(new Vector3(.136f,.946f,.12f)*stature,new Vector3(.083f,.535f,.244f),strike)
+                        +Vector3.forward*(.102f*Sin(PI*strike));
+                    hand=(ToolGrip+AxeRotation(strike)*(Vector3.up*(side==0 ? .112f : 0)))/stature;
+                }
+                else if(spear && side==1)
                 {
                     // Keep the butt outside the hip. Extend from a bent elbow and
                     // let the shoulder carry the last part of the lunge.
@@ -196,7 +207,7 @@ namespace Hills
                     ToolGrip=hand*stature;
                 }
                 var elbow=(shoulder+hand)*.5f+new Vector3(s*.022f,loaded ? -.071f : 0,loaded ? -.09f : -.069f);
-                if(winding || cradle || building || flint || (spear && side==1) || hold is Hold.Cart or Hold.Feed)
+                if(winding || cradle || building || flint || hold==Hold.Axe || (spear && side==1) || hold is Hold.Cart or Hold.Feed)
                 {
                     var span=hand-shoulder;
                     var pole=Vector3.ProjectOnPlane(new Vector3(s*.63f,-1,-.72f),span).normalized;

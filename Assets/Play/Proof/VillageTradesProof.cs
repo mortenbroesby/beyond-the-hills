@@ -359,7 +359,13 @@ namespace Hills
                     ViewTrade("EmptyLodge");
                     break;
                 case 6:
-                    Wait(()=>town.Sites[1].Logs>0);
+                    var logger=Job(Work.Chop);
+                    if(logger==null) throw new Exception("Missing cutter");
+                    for(int i=0;i<2000 && logger.Task==Work.Chop;i++) Advance(.025f);
+                    world.CheckCutLength(logger);
+                    for(int i=0;i<2000 && town.Sites[1].Logs==0;i++) Advance(.025f);
+                    if(town.Sites[1].Logs!=1) throw new Exception("Missing rack deposit");
+                    world.CheckRelease(1);
                     ViewTrade("StockedLodge");
                     break;
                 case 7:
