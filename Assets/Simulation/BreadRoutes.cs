@@ -109,41 +109,83 @@ namespace Hills
 
         static bool Fetching(Worker w,Site s) => w.Task==Work.FetchFood && w.PickupX==s.X && w.PickupZ==s.Z;
 
-        void SendFood(Site source,Worker producer=null)
+        // A choice lasts only until this call commits the trip. Earlier jobs in
+        // this tick already own their slots and receivers through Worker.Task.
+        (Worker carrier,int slot) ChooseFoodCarrier(Site source,Worker producer)
         {
-            Good good=source.Ready;
-            int target=Customer(source,good);
-            if(target<0)
-            {
-                if(DeliveryRoom(good)<=0 || !GateReachable(source))
-                {
-                    producer?.GoHome();
-                    source.Observation=SiteActivity.Full;
-                    source.Status="Waiting for storage";
-                    return;
-                }
-                target=0;
-            }
-            Worker carrier=null;
             int post=PostIndex;
             if(post>0 && Sites[post].Complete && !Sites[post].Suspended)
+            {
+                var roster=Roster(true);
                 foreach(var w in Workers)
-                    if(w.Task==Work.Idle && FreeHaulSlot(w)>0 && !HasHut(w))
-                    {
-                        carrier=w;
-                        w.HaulTrip=FreeHaulSlot(w);
-                        break;
-                    }
-            if(carrier==null && producer!=null) carrier=producer;
+                {
+                    if(w.Task!=Work.Idle) continue;
+                    int slot=FreeHaulSlot(w,roster);
+                    if(slot>0 && !HasHut(w)) return (w,slot);
+                }
+            }
+            if(producer!=null) return (producer,0);
+            var named=HutWorker(source,source.Kind==Kind.Farm);
+            if(named!=null) return (named.Task==Work.Idle ? named : null,0);
+
+            // Avoid an empty walk without routing every candidate across the map.
+            Worker first=null;
+            int x=source.GateX,z=source.GateZ;
+            for(int i=0;i<Workers.Count;i++)
+            {
+                var w=Workers[i];
+                if(w.Task!=Work.Idle || w.Adventurer || i==Controlled) continue;
+                if(w.X==x && w.Z==z) return (w,0);
+                first??=w;
+            }
+            return (first,0);
+        }
+
+        int FoodDestination(Site source,bool hasCarrier)
+        {
+            Good good=source.Ready;
+            // A waiting source only needs to know whether any destination has
+            // room. Don't search routes to ovens until someone can leave.
+            if(!hasCarrier) return DeliveryRoom(good)>0 ? 0 : Customer(source,good);
+            int target=Customer(source,good);
+            if(target>0) return target;
+            return DeliveryRoom(good)>0 && GateReachable(source) ? 0 : -1;
+        }
+
+        void SendFood(Site source,Worker producer=null)
+        {
+#if VALLEY_PROFILE
+            PickupDecisions++;
+#endif
+            var (carrier,slot)=ChooseFoodCarrier(source,producer);
+            int target=FoodDestination(source,carrier!=null);
+            if(target<0)
+            {
+                producer?.GoHome();
+                source.Observation=SiteActivity.Full;
+                source.Status="Waiting for storage";
+                return;
+            }
             if(carrier==null)
             {
-                var named=HutWorker(source,source.Kind==Kind.Farm);
-                carrier=named ?? Workers.Find(w=>w.Task==Work.Idle && !w.Adventurer);
-                if(carrier==null || carrier.Task!=Work.Idle) { source.Observation=SiteActivity.Pickup; source.Status="Waiting for pickup"; return; }
+                source.Observation=SiteActivity.Pickup;
+                source.Status="Waiting for pickup";
+                return;
             }
+            if(slot>0) carrier.HaulTrip=slot;
             if(carrier!=producer) producer?.GoHome();
+#if VALLEY_PROFILE
+            PickupClaims++;
+#endif
             FoodDelivery.Begin(carrier,source,Sites,target);
             if(carrier==producer) FoodDelivery.Load(carrier,source,Sites);
+        }
+
+        Site FoodSource(Worker w)
+        {
+            foreach(var s in Sites)
+                if(s.X==w.PickupX && s.Z==w.PickupZ) return s;
+            return null;
         }
 
         void CarryFood(Worker w)
@@ -152,7 +194,7 @@ namespace Hills
             if(w.SiteIndex!=0 && (!FoodDelivery.Accepts(target,w.Product) || !GateReachable(target))) { w.GoHome(); return; }
             if(w.Task==Work.FetchFood)
             {
-                var source=Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ);
+                var source=FoodSource(w);
                 if(source==null || !FoodDelivery.CanLoad(w,source) || !GateReachable(source)) { w.GoHome(); return; }
                 if(!Walk(w,source.GateX,source.GateZ)) return;
                 // Public chests may have filled while the porter walked to the gate.
@@ -198,7 +240,7 @@ namespace Hills
                 if(w.SiteIndex!=0 && (!FoodDelivery.Accepts(Sites[w.SiteIndex],w.Product) || !targets.Add(w.SiteIndex))) return false;
                 if(w.Task==Work.FetchFood)
                 {
-                    var s=Sites.Find(p=>p.X==w.PickupX && p.Z==w.PickupZ);
+                    var s=FoodSource(w);
                     if(s==null || !FoodSite(s) || !FoodDelivery.CanLoad(w,s) || !pickups.Add((s.X,s.Z))) return false;
                 }
                 else if(!FoodDelivery.Loaded(w)) return false;

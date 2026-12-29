@@ -43,6 +43,7 @@ if(args.Contains("--building-rules"))
     return;
 }
 if(args.Contains("--living-village")) { LivingVillage.Run(); return; }
+if(args.Contains("--pickup")) { BreadRouteChecks.GatePickup(); BreadRouteChecks.WaitingPickup(); return; }
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
 HillsideChecks.Run();
 if(args.Contains("--hillside")) return;

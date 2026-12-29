@@ -27,3 +27,9 @@ The first seeded year showed the oven spending long periods at stock limits. To 
 Coordinate with the daylight opening work in #119. Name the experimental opening explicitly. A full day with Runa stationary begins at 03:00. Village at 09:00 applies the same planning choice and releases control with a quarter day elapsed and no earlier work. Advance only the remaining ticks on day one. Keep opening choice in the report so paired comparisons can distinguish the cases.
 
 Observe stock, production and completed ovens one tick before supper. Split only the ten-second batch containing the serving deadline. Compare the resulting state digests with ordinary unsplit stepping on matched cases.
+
+## Task 7 · Decide before claiming a load
+
+Town.Tick calls ScheduleWork after workers move. SendFood also runs at production. Separate a synchronous read-only choice of worker and slot from the existing FoodDelivery transitions. Retain the first available post carrier, then producer, then the named worker (wait if busy). Only the general fallback compares idle residents at the source gate, breaking ties in roster order. Keep the old fallback order elsewhere. Avoid new path searches per worker and repeated haul-slot queries. Skip unnecessary receiver searches where the waiting state is already known. Do not retain decisions across ticks or introduce a second reservation list.
+
+Compare a fixed seed crowded day and a controlled pickup with the same initial conditions before and after. Count decisions and measure dispatch, tick and frame tails and allocations using the existing performance players. Keep the simulation engine-independent and exclude profiling overhead from ordinary builds. Assess Unity Behavior against the same selection, timing and replay contract. Require evidence before adding a runtime dependency.
