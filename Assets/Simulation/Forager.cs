@@ -96,18 +96,24 @@ namespace Hills
             return count;
         }
 
-        void CollectBaskets()
+        void CollectBaskets(WorkerScheduler carriers)
         {
             int post=PostIndex;
             foreach(var hut in Sites)
             {
                 if(hut.Baskets==0) continue;
-                bool staffed=post>=0 && Sites[post].Complete && !Sites[post].Suspended &&
-                    Workers.Exists(w=>IsHauler(w) && !HasHut(w,Kind.Forager) && w.Task!=Work.Studying);
+                bool staffed=false;
+                if(post>=0 && Sites[post].Complete && !Sites[post].Suspended)
+                    foreach(var w in Workers)
+                        if(carriers.IsHauler(w) && !HasHut(w,Kind.Forager) && w.Task!=Work.Studying)
+                        {
+                            staffed=true;
+                            break;
+                        }
                 foreach(var carrier in Workers)
                 {
                     if(carrier.Task!=Work.Idle || HasHut(carrier,Kind.Forager)) continue;
-                    int slot=staffed ? FreeHaulSlot(carrier) : 0;
+                    int slot=staffed ? FreeHaulSlot(carrier,carriers) : 0;
                     if(staffed && slot==0) continue;
                     carrier.HaulTrip=slot;
                     // Transfer custody to a standard pickup. No material product means a berry basket.
