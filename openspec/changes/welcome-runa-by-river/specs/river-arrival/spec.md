@@ -81,5 +81,5 @@ Runa’s arrival SHALL open with four full-screen painted memories, gentle camer
 - **THEN** the mill wheel, ribbon, letter and seated Runa stay identifiable in their respective shots and the painted and live boats never appear on top of each other
 
 #### Scenario: Detail on the Web
-- **WHEN** the original painting sheet becomes available on Web
-- **THEN** it replaces the local preview without resetting time or moving the crop, and a failed request leaves the story playable
+- **WHEN** the first painting appears on Web, even before optional art downloads finish
+- **THEN** all four shots use the original sheet resolution from the first frame without a second network request for the painting

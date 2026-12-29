@@ -34,4 +34,4 @@ The owner replaced the side step with a direct dissolve. Keep the parallel appro
 
 ## Phone framing
 
-Use the existing Web art manifest to request RedRibbon during new journey selection, keeping the local preview available offline. Use normalized painting margins at both resolutions. Compose for the physical screen, keeping captions and Skip within safe bounds. Give portrait shots room to show their subjects, and separate the painted and live skiffs with a short fade through river blue. Preserve the later seated dissolve, score, running time, simulation and skip routes.
+The owner's phone screenshot shows a clear caption over a pixelated opening landscape. Bundle the original RedRibbon sheet on Web just as on Mac. A background download can lose the race to the first frame. Measure the compressed startup cost against the existing Web allowance. Compose for the physical screen, keeping captions and Skip within safe bounds. Give portrait shots room to show their subjects, and separate the painted and live skiffs with a short fade through river blue. Preserve the later seated dissolve, score, running time, simulation and skip routes.
