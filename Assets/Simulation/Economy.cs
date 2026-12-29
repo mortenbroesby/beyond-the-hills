@@ -129,6 +129,7 @@ namespace Hills
             public void Add(PackSlot item)
             {
                 if(item.IsOre) Ore+=item.Count;
+                if(item.IsBar) Iron+=item.Count;
                 switch(item.Tool)
                 {
                     case Gear.Axe: Axes++; break;
@@ -142,7 +143,12 @@ namespace Hills
         public VillageLoads Loads()
         {
             var loads=new VillageLoads();
-            foreach(var s in Sites) loads.Berries+=s.Baskets;
+            foreach(var s in Sites)
+            {
+                loads.Berries+=s.Baskets;
+                loads.Ore+=s.ForgeOre;
+                if(s.ForgeOutput) loads.Iron++;
+            }
             foreach(var r in Recoveries)
             {
                 loads.Add(r.Freight);
@@ -163,6 +169,8 @@ namespace Hills
                 if(w.Produce==Crop.Herbs) loads.Remedies++;
                 switch(w.Metal)
                 {
+                    case MetalLoad.Ore: loads.Ore+=2; break;
+                    case MetalLoad.Fuel: loads.Charcoal++; break;
                     case MetalLoad.Charge: loads.Ore+=2; loads.Charcoal++; break;
                     case MetalLoad.Iron: loads.Iron++; break;
                     case MetalLoad.Charcoal: loads.Charcoal+=2; break;

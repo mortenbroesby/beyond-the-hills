@@ -214,10 +214,23 @@ namespace Hills
                 var pack=town.Workers[town.Controlled];
                 Heading(RoomName(s),shed ? $"Rack {s.Logs}/{Site.LogCapacity}" :
                     timber ? $"Logs {s.Logs}/{town.MillCapacity}  ·  Planks ready {s.ReadyCount}" : s.Status);
+                bool forge=s.Kind==Kind.Blacksmith;
+                if(forge)
+                {
+                    Label(x,y+94,316,24,$"Input · {s.ForgeOre}/6 ore     Output · {(s.ForgeOutput?1:0)} iron",16,true,Gold);
+                    Label(x,y+118,316,24,$"Pack · {pack.Ore} ore   ·   {pack.Bars} iron",15);
+                }
                 if(timber) Label(x,y+98,316,44,$"Pack · Logs {pack.Count(Good.Log)}  ·  Planks {pack.Count(Good.Plank)}",16);
                 else if(s.Kind==Kind.Quarry) Label(x,y+98,316,44,"Pack → Pickaxe → Go to mine",16);
                 if(!town.AtGate(s))
                     SiteButton(MapCommand.Walk,x,y+150,316,shed ? "Walk to rack" : timber ? "Walk to sawmill" : "Walk here",true);
+                else if(forge)
+                {
+                    string input=s.Suspended ? "Suspended" : !town.ForgeRoom(s) ? "Input full" : pack.Ore<2 ? "Need 2 ore" : null;
+                    string output=!s.ForgeOutput ? "No iron yet" : !pack.BarRoom ? "Pack full" : null;
+                    SiteButton(MapCommand.LoadOre,x,y+150,155,input ?? "Add 2 ore",true,input==null,16);
+                    SiteButton(MapCommand.TakeIron,x+161,y+150,155,output ?? "Take iron",true,output==null,16);
+                }
                 else if(timber)
                 {
                     string block=shed ? town.LogPickupBlock(s) : town.PlankPickupBlock(s);
@@ -397,13 +410,20 @@ namespace Hills
                 string stock=kiln ? $"Logs {town.Available(Good.Log)} · Charcoal {town.Charcoal} · Resin {town.Resin}" :
                     $"Hall · Ore {town.Ore} · Charcoal {town.Charcoal} · Iron {town.Iron}";
                 Label(x,y+94,316,22,stock,15,true,Gold);
-                Label(x,y+117,316,26,kiln?(town.Resin>0 ? "1 log + resin · 25% less burn time" : "1 log makes 2 charcoal"):"2 ore + 1 charcoal make 1 iron",16);
+                bool queued=s.ForgeQueue>0;
+                string detail=kiln ? (town.Resin>0 ? "1 log + resin · 25% less burn time" : "1 log makes 2 charcoal") :
+                    $"Input {s.ForgeOre}/6 · Output {(s.ForgeOutput?1:0)} · "+(queued ? $"{s.ForgeQueue} queued" : "2 ore + 1 charcoal");
+                Label(x,y+117,316,26,detail,15);
                 bool busy=town.Workers.Exists(w=>w.SiteIndex==site && w.Task==Work.Fire);
-                string button=s.BatchOrdered?"Cancel order":busy?"Working":town.HasFuel(s.Kind)?
+                bool cancel=s.BatchOrdered || queued;
+                string button=cancel?(queued?"Cancel queue":"Cancel order"):busy?"Working":town.HasFuel(s)?
                     (kiln?"Fire kiln":"Smelt iron"):kiln?"Need 1 log":town.Charcoal<1?"Need charcoal":"Need 2 ore";
-                SiteButton(MapCommand.Batch,x,y+150,155,button,!s.BatchOrdered,!s.Suspended && !busy &&
-                    (s.BatchOrdered || town.HasFuel(s.Kind)),16);
-                SiteButton(MapCommand.Suspend,x+161,y+150,155,s.Suspended?"Resume":"Suspend");
+                int count=kiln ? 0 : town.QueueSize(s);
+                bool multi=count>1 && !busy && !cancel && !s.Suspended && !s.ForgeOutput;
+                SiteButton(MapCommand.Batch,x,y+150,multi?104:155,button,!cancel,!s.Suspended &&
+                    (cancel || !busy && !s.ForgeOutput && town.HasFuel(s)),multi?15:16);
+                if(multi) SiteButton(MapCommand.QueueIron,x+108,y+150,103,"Queue "+count,false,true,15,arg:count);
+                SiteButton(MapCommand.Suspend,x+(multi?215:161),y+150,multi?101:155,s.Suspended?"Resume":"Suspend",size:16);
                 if(!kiln && !Personal)
                 {
                     SiteButton(MapCommand.Priority,x,y+200,107,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15);
