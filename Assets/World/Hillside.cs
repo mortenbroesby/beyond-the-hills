@@ -57,14 +57,33 @@ namespace Hills
             for(int side=-1;side<=1;side+=2)
                 Wall(centre+side*width,front,rear-front,true);
 
-            // Run one oak sill from the doorway down to the worn path.
-            float top=small ? .092f : .204f;
+            // One dressed threshold. Its back seats in the wall and the toe
+            // narrows toward the walking row, even when the door is off-centre.
             float door=small ? -.17f : 0;
-            float startZ=small ? -.45f : -.54f;
-            float runZ=1+startZ, rise=top-gate;
-            var sill=new Vector3(door,(top+gate)*.5f,startZ-runZ*.5f);
-            Board(sill,new Vector3(small ? .64f : .805f,.065f,Sqrt(runZ*runZ+rise*rise)),
-                Heart,Quaternion.Euler(-Atan2(rise,runZ)*Rad2Deg,0,0));
+            float start=small ? -.31f : -.55f;
+            float half=small ? .36f : .28f;
+            const float end=-1.05f, toe=.245f;
+            float left=soil(-toe,end),right=soil(toe,end);
+            // A single cap and two worn flags share the same grade. Sink
+            // the skirt past the lowest corner so there is no daylight below.
+            float bottom=Min(Min(left,right),Min(soil(door-half,start),soil(door+half,start)))-.15f;
+            float lip=start-.14f;
+            SplitStone(door,.211f,(start+lip)*.5f,half*2,.211f-bottom,start-lip+.05f,Ash);
+            for(int side=-1;side<=1;side+=2)
+            {
+                int first=vertices.Count;
+                SplitStone(side*half*.5f,0,(lip+end)*.5f,half,.4f,lip-end,Weather(Stone));
+                for(int i=first;i<vertices.Count;i++)
+                {
+                    var p=vertices[i];
+                    float across=p.x/half;
+                    float t=InverseLerp(lip,end,p.z);
+                    p.x=Lerp(door+half*across,toe*across,t);
+                    float path=Lerp(left,right,(across+1)*.5f);
+                    p.y=p.y<-.2f ? bottom : p.y+Lerp(.207f,path+.029f,t);
+                    vertices[i]=p;
+                }
+            }
             // The family porch extends beyond the body. Seat its oak posts on
             // separate plinths, leaving a clear passage down the middle.
             if(!small)
@@ -132,6 +151,27 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        public void VerifyThresholds()
+        {
+            for(int i=0;i<town.Sites.Count;i++)
+            {
+                var site=town.Sites[i];
+                if(!site.Complete || site.Kind is not (Kind.Cottage or Kind.FamilyCottage)) continue;
+                var foot=houses[i].Find("Stone courses");
+                foreach(int side in new[]{-1,1})
+                {
+                    bool seated=false;
+                    foreach(var vertex in foot.GetComponent<MeshFilter>().sharedMesh.vertices)
+                    {
+                        if(vertex.z>-.92f || side*vertex.x<.16f) continue;
+                        var p=foot.TransformPoint(vertex);
+                        if(p.y<Height(p.x,-p.z)-.04f) seated=true;
+                    }
+                    if(!seated) throw new System.Exception("Exposed threshold at "+site.X+","+site.Z+" side "+side);
+                }
+            }
+        }
+
         public void VerifyHillside()
         {
             bool inset=false, supported=false;

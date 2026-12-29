@@ -32,7 +32,7 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 **[Resident proportions and close detail](changes/refine-village-detail/tasks.md)** · Check the adult silhouettes in a line and walking with a load. Use the same camera for the timber buildings and check the new roof heights against the workers.
 
-**[Nordic buildings](changes/model-nordic-buildings/tasks.md)** · Review both sawmill drives and all eight building types. Model coverage includes placement previews, three phases of construction, workshop machinery and yard stock. Artwork approval, performance comparisons and the remaining non-building world still have separate checks.
+**[Nordic buildings](changes/model-nordic-buildings/tasks.md)** · Review both sawmill drives and the [21 village exteriors](changes/finish-village-exteriors/tasks.md). Model coverage includes placement previews, three phases of construction, workshop machinery and yard stock. Artwork approval, performance comparisons and the remaining non-building world still have separate checks.
 
 **[Village roads](changes/plan-deliberate-roads/tasks.md)** · Compare travel times from the hall, flip the bend and follow a delivery. After version 36 feedback, verify that walking leaves clear grass and that a second route between gates is blocked.
 

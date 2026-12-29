@@ -671,10 +671,22 @@ namespace Hills
                     var stand=FacingRotation(workplace.Facing)*new Vector3(BuildingModel.FeedPivot.x,0,-.806f);
                     pos=new Vector2(workplace.X+stand.x,workplace.Z-stand.z);
                 }
-                if(smith || quarry)
+                QuarryLift winch=null;
+                if(quarry)
                 {
-                    // Line the striking hand up with the anvil or the suspended block.
-                    var offset=FacingRotation(workplace.Facing)*new Vector3(smith ? .41f : -.22f,0,smith ? .31f : 0);
+                    foreach(var machine in lifts)
+                        if(machine.operatorAtDrum==w) { winch=machine; break; }
+                    if(winch!=null)
+                    {
+                        var stand=Vector3.Lerp(new Vector3(.94f,0,-.157f),new Vector3(.484f,0,-.91f),winch.step);
+                        stand=FacingRotation(workplace.Facing)*stand;
+                        pos=new Vector2(workplace.X+stand.x,workplace.Z-stand.z);
+                    }
+                }
+                if(smith)
+                {
+                    // Line the striking hand up with the anvil.
+                    var offset=FacingRotation(workplace.Facing)*new Vector3(.41f,0,.31f);
                     pos+=new Vector2(offset.x,-offset.z);
                 }
                 bool breakingStone=chopping && !felling && town.Tool==PlotKind.Break;
@@ -735,6 +747,30 @@ namespace Hills
                 int row=RoundToInt(pos.y);
                 float bridge=town.Bridges.Contains(row) ? BridgeModel.Height(pos.x-town.RiverX(row),town.DeckReach(row)) : 0;
                 actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*bridge;
+                bool winding=false,receiving=false;
+                Vector3 feed=default;
+                if(winch!=null)
+                {
+                    var house=houses[w.SiteIndex];
+                    var here=house.InverseTransformPoint(actor.Root.position);
+                    // Step up onto the timber apron before taking the crank.
+                    actor.Root.position+=Vector3.up*(.174f*SmoothStep(0,1,InverseLerp(-.57f,-.35f,here.z)));
+                    winding=winch.step==0 && Abs(here.x-.94f)<.055f && Abs(here.z+.157f)<.055f;
+                    if(winding)
+                    {
+                        actor.Heading=house.forward;
+                        var handle=winch.drum.TransformPoint(BuildingModel.CrankGrip);
+                        feed=Quaternion.Inverse(house.rotation)*(handle-actor.Root.position);
+                    }
+                    else if(winch.reach>0)
+                    {
+                        // Approach the near edge of the load with both palms.
+                        receiving=true;
+                        actor.Heading=house.forward;
+                        var loadPoint=winch.skip.transform.localPosition+new Vector3(0,.325f,-.082f);
+                        feed=Vector3.Lerp(new Vector3(0,.49f,.11f),loadPoint-here,winch.reach);
+                    }
+                }
 
                 if(town.Controlled==i)
                 {
@@ -742,7 +778,7 @@ namespace Hills
                     focus.w=1;
                 }
 
-                float weight=chopping ? 0 : SmoothStep(0,1,actor.Weight)*(reduced ? .55f : 1);
+                float weight=chopping || winding || receiving ? 0 : SmoothStep(0,1,actor.Weight)*(reduced ? .55f : 1);
                 bool casting=w.Task==Work.Fishing && w.X==w.PickupX && w.Z==w.PickupZ;
                 bool fitting=w.Task==Work.Bridge && w.Timer<Town.BridgeTicks;
                 if(casting || fitting)
@@ -794,10 +830,10 @@ namespace Hills
                         strike=Pow(Sin(PI*(left%ticks)/ticks),2);
                     }
                 }
-                if(quarry || firing)
+                if(firing)
                 {
                     actor.Heading=FacingRotation(workplace.Facing)*Vector3.forward;
-                    if(quarry || smith)
+                    if(smith)
                     {
                         lift=reduced ? .46f : 1;
                         float swing=Repeat((w.Timer+w.Face*3)/21f,1);
@@ -861,7 +897,6 @@ namespace Hills
                     weight=.88f;
                     lift=.35f+.32f*Sin(beat);
                 }
-                Vector3 feed=default;
                 if(feeding)
                 {
                     var house=houses[w.SiteIndex];
@@ -876,10 +911,11 @@ namespace Hills
                         strike=InverseLerp(.2f,.41f,feed.z);
                     }
                 }
+                if(receiving) strike=.54f*winch.reach;
                 bool bothHands=casting || w.Catch || w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ||
                     w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate;
                 var grip=firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
-                float pitch=Lerp(150,-32+strike*(smith || quarry ? 83 : 129),lift);
+                float pitch=Lerp(150,-32+strike*(smith ? 83 : 129),lift);
                 if(breakingStone) pitch=Lerp(138,-6+strike*94,lift);
                 if(hammering) pitch=Lerp(150,sawing ? 0 : Lerp(-30,90,strike*strike),lift);
                 // Keep advancing movement and heading offscreen. Pose samples the current
@@ -888,23 +924,23 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : feeding ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
+                    var hold=casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
                         lift>0 && !casting && !feeding && !picking ? pitch : null);
                     if(w.Adventurer) OutfitTraveller(actor.Model,actor.Body.transform,ref actor.Bag);
                 }
-                var facing=actor.Positioned && !feeding ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
+                var facing=actor.Positioned && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
                 if(hammering) actor.Trestle.transform.localRotation=Quaternion.LookRotation(actor.Heading);
-                actor.Hammer.enabled=fieldTool || quarry || smith || chopping || w.BorrowedHammer || ((building || dismantling) && w.HasHammer);
+                actor.Hammer.enabled=fieldTool || smith || chopping || w.BorrowedHammer || ((building || dismantling) && w.HasHammer);
                 if(actor.Hammer.enabled)
                 {
                     var tool=fieldTool ? (w.Task==Work.Till ||
                         !town.Sites[w.SiteIndex].Field[w.Field].Crop.Grain() ? hoe : sickle) :
-                        quarry ? pickaxe : breakingStone ? flintPick : chopping ? axes[w.Gear!=Gear.Axe || !w.IronTool ? 0 : w.Fitted==Fitting.Brass ? 2 : 1] : sawing ? frameSaw : hammer;
+                        breakingStone ? flintPick : chopping ? axes[w.Gear!=Gear.Axe || !w.IronTool ? 0 : w.Fitted==Fitting.Brass ? 2 : 1] : sawing ? frameSaw : hammer;
                     if(actor.ToolFilter.sharedMesh!=tool) actor.ToolFilter.sharedMesh=tool;
                     bool packed=w.Cargo!=Good.None && !picking;
                     var position=packed ? new Vector3(.19f,.56f,-.12f) : actor.Model.ToolGrip;

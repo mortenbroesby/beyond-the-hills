@@ -67,6 +67,32 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckThreshold(int step)
+        {
+            if(step==1)
+            {
+                temporary=true;
+                StartValley(null,Town.HillsideVillage());
+                world.Focus(-4,-7.5f);
+                world.Size=zoom=1.65f;
+            }
+            if(step>=2 && step<=6)
+            {
+                if(step>2) world.RotateMap(step==5 ? -90 : 30);
+                world.Refresh(0,true);
+                Shot("Door"+step);
+            }
+            if(step==7)
+            {
+                world.Focus(-13,-8.5f);
+                world.Size=zoom=2.1f;
+                world.Refresh(0,true);
+                Shot("Porch");
+            }
+            if(step==8) world.VerifyThresholds();
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckHillside(int step)
         {
             void View(int x,int z,float size)

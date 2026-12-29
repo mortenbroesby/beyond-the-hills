@@ -369,10 +369,33 @@ namespace Hills
                     if(!town.Place(Kind.Quarry,-5,0)) throw new Exception("Quarry yard");
                     town.Sites[1].Complete=true;
                     Wait(()=>Job(Work.Processing)!=null);
-                    ViewTrade("QuarryPick",Job(Work.Processing));
+                    var operatorAtDrum=Job(Work.Processing);
+                    int duration=operatorAtDrum.Timer;
+                    float parked=world.CheckSkip(1,false,0,0);
+                    Wait(()=>operatorAtDrum.Timer<=duration*3/4);
+                    float descending=world.CheckSkip(1,false,0,0);
+                    Wait(()=>operatorAtDrum.Timer<=duration*11/20);
+                    float bottom=world.CheckSkip(1,true,1,0);
+                    Wait(()=>operatorAtDrum.Timer<=duration/2);
+                    if(!Mathf.Approximately(world.CheckSkip(1,true,1,0),bottom))
+                        throw new Exception("Load only while stopped at the bottom");
+                    Wait(()=>operatorAtDrum.Timer<=duration*7/20);
+                    float rising=world.CheckSkip(1,true,1,0);
+                    if(!(parked>descending && descending>bottom && rising>bottom && rising<parked))
+                        throw new Exception("Quarry descent and return");
+                    world.Refresh(0,true);
+                    if(!Mathf.Approximately(world.CheckSkip(1,false,0,0),parked))
+                        throw new Exception("Park the empty skip with reduced motion");
+                    FrameWorkshop(-5,0,2.1f);
+                    ViewTrade("QuarryWinch");
+                    Wait(()=>operatorAtDrum.Timer==1);
+                    world.CheckQuarryPickup(1);
                     break;
                 case 8:
                     Wait(()=>town.Workers.Exists(w=>w.Cargo==Good.Stone && w.Steps>0));
+                    world.CheckSkip(1,false,1,1);
+                    world.Refresh(.5f);
+                    world.CheckQuarryReturn(1);
                     ViewTrade("CarryStone",town.Workers.Find(w=>w.Cargo==Good.Stone));
                     break;
                 case 9:
