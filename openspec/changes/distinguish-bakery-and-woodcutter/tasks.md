@@ -38,3 +38,5 @@ ProofMac workshop-fronts compares idle, baking and ready states at six matched a
 Workshop-fronts passed at desktop, phone portrait and landscape. Rack, steam and bread-shift passed in the packaged Mac player. The morning shift shows a hot recessed batch at 05:50, an empty hearth with two finished loaves at 06:10, then one loaf on the counter and one carried at 06:30. No WebGL or hardware phone test. The chamber and chimney checks preceded integration of the independent skiff change #515.
 
 - [ ] 11. Fit a smaller mouth, lining and masonry, inspect paired angles and verify normal baking and pickup.
+
+- [ ] 12. Compare a compact hatch-width counter with the original board, preserving three-loaf capacity.

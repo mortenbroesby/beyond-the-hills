@@ -29,3 +29,7 @@ Cut the front of the plaster geometry to the arched opening. Return the lining a
 ## Fitted arch
 
 Use radial wedge faces instead of overlapping rectangular arch blocks. Give the returns, floor and jambs a shared spring height and radius. Fit the opening and embers to a roughly one-quarter smaller width. Leave clearance between the outside rim and counter. Compare against the previous vaulted build, including side, front, portrait, hot and ready states.
+
+## Serving ledge
+
+Match the board to the recessed hatch and bring its front edge back. Fit the brackets and existing count-driven loaves on the shorter board and compare it with the original counter under identical cameras.

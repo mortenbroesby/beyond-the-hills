@@ -29,3 +29,7 @@ Replace the flat painted mouth and foreground flame with a real vaulted opening 
 ## Oven proportion and joints
 
 Owner found the mouth too large and some seams unfinished. Reduce its size and remove intersections at the counter, rim, hearth and base while retaining the working batch.
+
+## Counter alternative
+
+Compare a more compact serving ledge beside the reduced oven mouth. Preserve capacity and access.

@@ -51,3 +51,7 @@ The woodcutter and bakery SHALL show actual local stock on their distinct exteri
 - **WHEN** viewed closely or rotated from front to side while baking or idle
 - **THEN** the reduced opening clears the counter, its masonry has fitted joints and the floor meets the sill without overlapping visible faces
 - **AND** the batch sits inside the lining and clears when the loaves are ready
+
+#### Scenario: Short counter
+- **WHEN** three loaves wait under the awning
+- **THEN** all three fit on the shorter counter with space between the counter, oven and doorway
