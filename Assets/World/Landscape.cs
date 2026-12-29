@@ -91,7 +91,8 @@ namespace Hills
                         // Store light in habitat alpha. On the ridge, use the whole
                         // hillside grade so individual height steps cast no stripes.
                         // Older maps shade the foot of each hill instead.
-                        if(town.SunlitRidge && InUplands(col,row))
+                        if(town.SunlitRidge && !InUplands(col,row)) habitats[k].a=128;
+                        else if(town.SunlitRidge)
                         {
                             int east=town.Rise(col+2,row)-town.Rise(col-2,row);
                             int south=town.Rise(col,row+2)-town.Rise(col,row-2);

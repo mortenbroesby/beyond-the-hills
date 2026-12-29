@@ -67,9 +67,9 @@ namespace Hills
         static int GrassySpine(int x,int z)
         {
             double along=(x+22)/13.0;
-            double axis=-16-3.5*along+1.15*Sin(4*along);
-            double across=(z-axis)/10.0;
-            double radius=Min(1,Sqrt(along*along+across*across));
+            double axis=-16.5-2.1*along+.7*Sin(5*along);
+            double across=(z-axis)/9.6;
+            double radius=Min(1,Sqrt(along*along*along*along+across*across));
             return (int)Round(14*(1-radius*radius*(3-2*radius)));
         }
 

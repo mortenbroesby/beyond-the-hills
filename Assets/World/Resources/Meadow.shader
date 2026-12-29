@@ -30,8 +30,8 @@ Shader "Valley/Meadow" {
     o.elevation=v.vertex.y;
     o.slope=1-v.normal.y;
     o.light=(.94+dot(v.normal.xz,float2(-.42,.52)))*v.color.a;
-    if(_Hillside>1.5 && v.color.a<.99)
-        o.light=.94+(v.color.a-.5)*.81;
+    if(_Hillside>1.5)
+        o.light=lerp(.94+dot(v.normal.xz,float2(-.42,.52)),.94+(v.color.a-.5)*.74,smoothstep(0,.8,o.elevation));
     return o;
  }
  // Sample along the local tangent to stretch reflections through bends.
@@ -76,8 +76,10 @@ Shader "Valley/Meadow" {
         float exposure=smoothstep(.72,1.22,i.light+.15*high+.06*(sun-.5));
         float3 field=lerp(grass,leaves,.24*closeGrass);
         float value=dot(field,float3(.26,.64,.10));
-        float3 dye=lerp(float3(.71,.95,.77),float3(1.19,1.09,.49),exposure);
-        float3 pasture=lerp(field,value*dye,.72)*i.light*(.94+.14*light);
+        float3 dye=lerp(float3(.75,.94,.71),float3(1.24,1.09,.53),exposure);
+        float crest=smoothstep(4.5,5.55,i.elevation)*smoothstep(.77,1.06,i.light);
+        float3 pasture=lerp(field,value*dye,.76)*i.light*(.91+.14*light);
+        pasture+=crest*float3(.18,.115,.033)*(.72+value);
         land=lerp(land,pasture,.89*smoothstep(.0,.85,i.elevation));
     }
     else if(_Hillside>.5) {
