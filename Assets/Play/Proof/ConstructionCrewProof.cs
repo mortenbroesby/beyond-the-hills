@@ -80,7 +80,7 @@ namespace Hills
                     for(int i=0;i<1200 && town.Sites[1].Progress<.462f;i++) Advance(.05f);
                     FrameWorkshop(-5,1,1.8f);
                     world.Refresh(0);
-                    world.VerifySharedLift(1);
+                    world.VerifySharedLift(1,checkPause:true);
                     if(!Save() || !town.SetCrew(1,1)) throw new Exception("Release extra builders");
                     world.Refresh(0);
                     world.VerifyFrameLift(1);

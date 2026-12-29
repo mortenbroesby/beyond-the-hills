@@ -606,7 +606,7 @@ namespace Hills
             if(piece.position!=before) throw new System.Exception("Paused pickup moved");
         }
 
-        internal void VerifySharedLift(int index)
+        internal void VerifySharedLift(int index,bool checkPause=false)
         {
             var rack=racks.Find(r=>r.Site==town.Sites[index]);
             if(rack.Pieces.Count!=3) throw new System.Exception("Unexpected warehouse stock");
@@ -633,6 +633,7 @@ namespace Hills
                 lifting++;
             }
             if(crew!=3 || lifting!=2) throw new System.Exception($"Lifting {lifting} of {crew}");
+            if(checkPause) VerifyQuietLift(rack,board);
         }
 
         internal void VerifyFrameLift(int index)
@@ -643,7 +644,6 @@ namespace Hills
                 worker.Solid.enabled || worker.Resident.Cargo!=Good.None)
                 throw new System.Exception("Builder has no free hands");
             var board=rack.Pieces[rack.Pieces.Count-1];
-            var before=board.position;
             if(board.localPosition.y<.4f || board.localScale!=Vector3.one)
                 throw new System.Exception("Board not lifted at delivered size");
             for(int i=0;i<2;i++)
@@ -652,10 +652,17 @@ namespace Hills
                 if(Abs(grip.x-(i==0 ? -.16f : .16f))>.02f || Abs(grip.y)>.06f || Abs(grip.z)>.1f)
                     throw new System.Exception("Builder missed the plank "+grip);
             }
+            VerifyQuietLift(rack,board);
+        }
+
+        void VerifyQuietLift(Rack rack,Transform board)
+        {
+            var before=board.position;
             Refresh(0);
             if(board.position!=before) throw new System.Exception("Paused frame moved");
             Refresh(0,true);
-            if(board.localPosition!=StackPoint(rack.Pieces.Count-1)) throw new System.Exception("Airborne quiet board");
+            if(rack.Joiner!=null || rack.Helper!=null || board.localPosition!=StackPoint(rack.Pieces.Count-1))
+                throw new System.Exception("Active lift during reduced motion");
             Refresh(0);
             if(board.position!=before) throw new System.Exception("Lost frame progress");
         }

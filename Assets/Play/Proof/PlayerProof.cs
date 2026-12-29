@@ -489,7 +489,7 @@ namespace Hills
                 }
                 if(!airborne || !landed) throw new Exception("Missing running flight or landing");
                 for(int i=0;i<2;i++)
-                    {
+                {
                     if(runningBend[i]<walkingBend[i]+8*20) throw new Exception("Stiff running elbow");
                     if(!raisedWrist[i]) throw new Exception("Running wrist stays below the elbow on side "+i);
                 }
