@@ -35,3 +35,13 @@ Steam equipment SHALL support voluntary placement, fuel and conversion with visi
 - **WHEN** a player opens Settings → Scenarios → Steam village
 - **THEN** a temporary settlement starts with supplied steam generation, electrical demand, a mechanical converter and staffed sawmill and quarry adapters
 - **AND** ordinary simulation powers both kinds of load and leaving the scenario preserves the normal save
+
+#### Scenario: Workshop power
+- **WHEN** a staffed blacksmith, windmill, bakery or carpenter has a fitted adapter and available steam
+- **THEN** productive work runs faster without stacking with a second drive or changing output per batch
+- **AND** ordinary work continues without steam and the adapter can be recovered when idle
+
+#### Scenario: Larger village
+- **WHEN** a player spends another boiler's parts to add a second vessel
+- **THEN** the boiler stores four logs and provides up to twice the simultaneous power without increasing the energy per log
+- **AND** the additional vessel, stock and connections persist on same-build recovery

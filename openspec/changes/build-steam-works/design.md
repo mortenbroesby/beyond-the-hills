@@ -19,3 +19,7 @@ Select the wall towards the paired building. Seat horizontal copper flanges and 
 ### Steam village
 
 Use ordinary workers, inventory, fuel, adapters and demand in a staged River Meadow town. Focus the camera on its machinery. Use the existing temporary checkpoint and return path to preserve normal saves. Check menu fit and reachable controls on phone and desktop.
+
+### More workshops and twin boiler
+
+Use a one-gear side adapter and the same limited supply for forging, milling, baking and joinery. Accelerate only the productive stage of staffed work. Keep electrical and water bonuses exclusive. Retain the existing architecture and show an exterior bearing with moving pulley. Offer a second vessel on the existing boiler pad for another boiler's parts. Double maximum draw and log storage, retain the energy per log, reach, controls and voluntary deliveries. Show both vessels on the enlarged model. Provide the additional connections in the test settlement.

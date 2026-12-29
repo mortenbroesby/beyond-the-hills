@@ -27,3 +27,7 @@ Move both types of connectors off the roofs. Keep the existing machines, economy
 ## Owner follow-up · test village
 
 Offer a complete working steam village in the existing temporary scenario picker so players can inspect both power routes immediately.
+
+## Owner follow-up · workshop power and large villages
+
+Offer mechanical power to the blacksmith, grain mill, bakery and carpenter alongside the sawmill and quarry. Let a larger village expand a boiler in place.
