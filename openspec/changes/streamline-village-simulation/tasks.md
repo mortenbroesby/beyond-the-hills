@@ -13,7 +13,7 @@
     - [x] 7.1 Capture the busy base, demonstrate the pickup regression and check precedence and custody.
     - [x] 7.2 Separate carrier choice from execution, avoid redundant scans and verify deterministic outcomes.
     - [x] 7.3 Compare Release and packaged profiles, assess Unity Behavior and record limits and next steps.
-- [ ] 7.4 Count repeated visits, test busy and released staff, reduce redundant routine searches and verify matched performance, outcomes and replay.
+- [x] 7.4 Count repeated visits, test busy and released staff, reduce redundant routine searches and verify matched performance, outcomes and replay.
 - [ ] 8. Follow up the [visibility measurements](../../engineering.md#performance-comparison) with direct row access in the live crossing. Include restart evidence for architecture task 7. Record separate decisions for Jobs, Burst and Entities after checking matched Mac and Web frames, replay and visual equivalence.
 
 ## Results
@@ -62,3 +62,19 @@ Temporary counters on the warmed, measured day of `DOTNET_TieredCompilation=0 do
 | Building Rush 32, seed 9 | 1,569 | 96,687 → 74,170 | 2,633,970 → 1,981,620 | 36,368 / 37,346 |
 
 The summary reads 23,964 / 51,398 / 90,711 entries respectively. The opening paid 348 extra worker reads over a day. On both busy maps the avoided checks more than covered this cost. The count excludes nested haul-slot lookups. Keep the two separate supply queries until their contribution can be isolated without hiding stock changes.
+
+The focused `--busy-roster` regression failed with the old unconditional search. It covers shared and reserved haulers, a partial crew, high site numbers, preserved labour and flour statuses, and assignment on return in separate and batched steps. The full Release suite, 680 generated cases (seed 1739), six VillageLab checks and a byte comparison of the 36-record settlement trace passed. The change touches neither controls nor layouts.
+
+Run the uninstrumented Release crowd profile above five times per version, alternating order in each pair. The first set overlapped other builds. Building Rush totals ranged from 640 to 11,103 ms on the base alone. Repeat with other sessions holding Unity builds. The table shows medians of this second set, including the median of each run's worst tick. All ten pairs matched on the three serialized state digests, meals served, loaves baked and empty pickup steps.
+
+| Repeat | Total ms | Tick p99 µs | Worst tick µs | Managed bytes |
+|---|---:|---:|---:|---:|
+| Opening | 22.3 → 23.0 | 25.1 → 25.4 | 461 → 447 | 150,984 → 150,984 |
+| Crowded Valley | 125.5 → 111.4 | 111.9 → 90.9 | 1,739 → 2,983 | 380,816 → 388,224 |
+| Building Rush | 322.1 → 331.4 | 185.2 → 202.3 | 4,160 → 4,103 | 3,933,640 → 3,926,216 |
+
+[Fixed player profiles](pickups.md#reproduce) on 8f06530a ran 300 frames at 1280 × 720 with 32 residents, 12 initial projects, 299 dispatch passes, two pickups and two claims each. On Mac, dispatch median/p95 was 0.196/0.912 ms, tick 0.887/4.355 ms, frame 48.32/148.35 ms, GC 3,138/4,170 bytes and 233 frames exceeded 1/30 second. On Chrome WebGL the corresponding figures were 0.3/0.9 ms, 6/20 ms, 38/128 ms, 2,202/2,964 bytes and 209 frames. These are candidate checks only. No physical phone test or deployment.
+
+The two busy days inspect 21% and 25% fewer worker entries. Day timing and allocation deltas are mixed. Keep this limited shortcut and measure nested haul-slot lookups next before further caching. Do not infer a frame-rate gain from search counts.
+
+After integrating 9bb9fba5, the Release build, focused regression, three crowd digests and complete settlement trace still matched expectations. The packaged runs preceded the separate construction and animation updates.
