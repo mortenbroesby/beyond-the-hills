@@ -48,6 +48,7 @@ if(args.Contains("--pickup")) { BreadRouteChecks.GatePickup(); BreadRouteChecks.
 if(args.Contains("--crowd-profile")) { CrowdProfile.Run(); return; }
 HillsideChecks.Run();
 if(args.Contains("--hillside")) return;
+DailyCycleChecks.Run();
 CheckpointChecks.Run();
 if(args.Contains("--checkpoint-rules")) return;
 ResearchChecks.Run();
