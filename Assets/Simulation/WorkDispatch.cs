@@ -38,7 +38,7 @@ namespace Hills
             for(int i=1;i<Sites.Count;i++)
                 if(i!=Priority) ResumeAppointment(i);
             // With two founders the automatic carrier is the only builder while the other tends berries.
-            bool share=Planning && FoundedVillage && Adults==2 && !Workers.Exists(w=>w.HaulSlot>0);
+            bool share=FoundedVillage && Adults==2 && !Workers.Exists(w=>w.HaulSlot>0);
             var relief=share ? Roster(false) : scheduler;
             bool directed=DispatchProjects(relief);
             bool foraging=share && Workers.Exists(w=>w.Task==Work.Forage);
@@ -66,15 +66,25 @@ namespace Hills
                 if(supply>0) Assign(supply,scheduler);
             }
             // Restore a depleted grove before an open-ended quarry job takes the last hand.
-            int renewal=Planning && Trees.Count<3 && FirSeeds>0 ?
+            int renewal=Trees.Count<3 && FirSeeds>0 ?
                 Sites.FindIndex(s=>s.Kind==Kind.Forester && s.Complete && s.GroveSet && !s.Suspended) : -1;
             if(renewal>0 && renewal!=Priority) Assign(renewal,relief);
             // Relief includes anyone the regular roster could offer, plus a shared carrier.
             ulong searches=relief.RoutineSearchMask();
+            int milling=-1;
+            bool considerMill=needsBread && searches==ulong.MaxValue;
             for (int i = 1; i < Sites.Count; i++)
-                if (i != Priority && i!=renewal && i!=supply && (!directed || Sites[i].Complete) &&
+                if (i != Priority && i!=renewal && i!=supply && i!=milling && (!directed || Sites[i].Complete) &&
                     !(needsBread && Sites[i].Complete && Sites[i].Kind==Kind.Bakery))
                 {
+                    // Preserve earlier farm and building decisions. Only bring
+                    // milling forward when routine extraction would compete.
+                    if(considerMill && Sites[i].Complete && Sites[i].Kind is Kind.Quarry or Kind.Woodcutter)
+                    {
+                        considerMill=false;
+                        milling=SupperMill(i);
+                        if(milling>0) Assign(milling,scheduler);
+                    }
                     bool cover=!Sites[i].Complete || (foraging && Sites[i].Kind==Kind.Woodcutter);
                     Assign(i,cover ? relief : scheduler,search:(searches & (1UL << (i & 63)))!=0);
                 }
@@ -85,6 +95,31 @@ namespace Hills
 #if VALLEY_PROFILE
             DispatchTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-start;
 #endif
+        }
+
+        // Respond to an oven that actually lacks flour this tick. The usual
+        // assignment still checks the worker, cargo, storage and route rules.
+        int SupperMill(int after)
+        {
+            if(!Sites.Exists(s=>s.Kind==Kind.Bakery && s.Observation==SiteActivity.Flour) ||
+                Carried(Good.Flour)>0) return -1;
+
+            int fromHall=-1,stocked=-1;
+            for(int i=1;i<Sites.Count;i++)
+            {
+                var mill=Sites[i];
+                if(mill.Kind!=Kind.Windmill || !mill.Complete || mill.Suspended) continue;
+                // Do not accelerate a second batch while flour is on its way.
+                if(mill.Ready==Good.Flour || FoodDelivery.Reserved(Workers,i)) return -1;
+                if(i<=after || i==Priority || mill.HutFace>=0 || TargetMet(mill) || !GateReachable(mill)) continue;
+                if(mill.Stores[(int)Good.Grain]>0)
+                {
+                    if(stocked<0) stocked=i;
+                }
+                else if(fromHall<0) fromHall=i;
+            }
+            if(stocked>0) return stocked;
+            return fromHall>0 && Available(Good.Grain)>0 ? fromHall : -1;
         }
 
         // Never move a mill or bakery ahead of an earlier construction order.
