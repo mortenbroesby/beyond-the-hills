@@ -768,12 +768,13 @@ namespace Hills
                         town.SquareZ+.25f+.32f*side*Sin(beat*.46f));
                 }
                 bool direct=w.Adventurer && (drivingRuna || brakingRuna);
+                var target=pos;
                 if(!w.HasPreviousFoot || direct) actor.Velocity=Vector2.zero;
                 else if(actor.Positioned) pos=EaseStride(actor.Previous,pos,ref actor.Velocity,delta);
-                ApproachTimber(actor,ref pos,delta,reduced);
+                ApproachTimber(actor,target,ref pos,delta,reduced);
                 var transfer=actor.Reach;
                 bool handling=transfer.Bend>0;
-                if(handling) building=false;
+                if(handling || transfer.Rejoining) building=feeding=false;
                 var stride=pos-actor.Previous;
                 var partner=town.GreetingPartner(w);
                 bool resting=!w.Adventurer && w.Steps==0 && !dance && w.Cargo==Good.None &&
@@ -786,7 +787,8 @@ namespace Hills
                 {
                     // Start facing into the new step while weight is still transferring.
                     var intent=new Vector3(w.FootX-w.PreviousFootX,0,w.PreviousFootZ-w.FootZ);
-                    if(w.HasPreviousFoot && intent.sqrMagnitude>.0001f) actor.Heading=intent.normalized;
+                    if(transfer.Rejoining) actor.Heading=new Vector3(stride.x,0,-stride.y).normalized;
+                    else if(w.HasPreviousFoot && intent.sqrMagnitude>.0001f) actor.Heading=intent.normalized;
                     bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
                     actor.Cycle=Repeat(actor.Cycle+WalkCycle(stride.magnitude,delta,stroll,town.RunningPace(w)),1);
                     actor.Weight=MoveTowards(actor.Weight,1,delta*5);

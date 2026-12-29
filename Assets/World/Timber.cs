@@ -33,12 +33,13 @@ namespace Hills
             public Vector3 Seat;
             public float Bend,Turn;
             public int Stock;
+            public bool Rejoining;
         }
 
         static Vector3 Infeed(int slot) =>
             new(-1.52f,.386f+.25f*(slot/2),BuildingModel.SawDeckZ+.242f*(slot%2-.5f));
 
-        void ApproachTimber(Walker actor,ref Vector2 pos,float delta,bool reduced)
+        void ApproachTimber(Walker actor,Vector2 target,ref Vector2 pos,float delta,bool reduced)
         {
             var w=actor.Resident;
             ref var reach=ref actor.Reach;
@@ -53,7 +54,7 @@ namespace Hills
             bool lifting=reach.Trip==Work.FetchLog && w.Task==Work.HaulLog && w.Cargo==Good.Log;
             bool delivered=site!=null && w.Cargo==Good.None &&
                 (reach.Trip==Work.Out && site.Planks>reach.Stock || reach.Trip==Work.HaulLog && site.Logs>reach.Stock);
-            if(site!=null && reach.Bend>0 && (lifting || delivered) && !site.Suspended &&
+            if(site!=null && (reach.Bend>0 || reach.Rejoining) && (lifting || delivered) && !site.Suspended &&
                 town.Sites.Contains(site) && w.Task is Work.HaulLog or Work.Processing or Work.Idle or Work.Back)
             {
                 reach.Bend=MoveTowards(reach.Bend,0,delta/(lifting ? .28f : .19f));
@@ -63,8 +64,20 @@ namespace Hills
                     actor.Velocity=Vector2.zero;
                     return;
                 }
+                // The gate and tool stand can be a full stride away from the stack.
+                if(delivered && (target-actor.Previous).sqrMagnitude<9)
+                {
+                    pos=Vector2.MoveTowards(actor.Previous,target,delta*3.4f);
+                    if(pos!=target)
+                    {
+                        reach.Turn=0;
+                        reach.Rejoining=true;
+                        return;
+                    }
+                }
             }
 
+            bool paused=delta==0 && site!=null;
             reach=default;
             Rack source=null;
             Vector3 seat;
@@ -95,7 +108,7 @@ namespace Hills
             if(distance>=2 || site.Suspended) return;
             var stand=FacingRotation(site.Facing)*(seat-Vector3.forward*.32f);
             float approach=SmoothStep(0,1,InverseLerp(2,.38f,distance));
-            pos=Vector2.Lerp(pos,new Vector2(site.X+stand.x,site.Z-stand.z),approach);
+            pos=paused ? actor.Previous : Vector2.Lerp(pos,new Vector2(site.X+stand.x,site.Z-stand.z),approach);
             reach.Site=site;
             reach.Stock=w.Task==Work.Out ? site.Planks : site.Logs;
             reach.Trip=w.Task;
