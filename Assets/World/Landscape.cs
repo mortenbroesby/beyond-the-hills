@@ -99,8 +99,7 @@ namespace Hills
                         }
                         // The spare shore coordinate measures distance from the
                         // spine. Keep its sunlit edge continuous between grid heights.
-                        float offset=!town.Hillside ? 0 : col>=-35 && col<=-5 && row>=-30 && row<=-8
-                            ? row-(float)Town.RidgeRow(col) : 32;
+                        float offset=!town.Hillside ? 0 : RidgeOffset(col,row);
                         coast[k]=new Vector2(town.SeaDistance(col,row),offset);
                     }
                 }
@@ -211,6 +210,9 @@ namespace Hills
             }
         }
 
+        static float RidgeOffset(int col,int row) =>
+            col>=-35 && col<=-5 && row>=-30 && row<=-8 ? row-(float)Town.RidgeRow(col) : 32;
+
         void Populate(int col,int row)
         {
             if(Abs(col-town.PostX)<=2 && Abs(row-Town.PostZ)<=2) return;
@@ -242,8 +244,15 @@ namespace Hills
             density*=SmoothStep(0,1,InverseLerp(0,8,edge));
             bool riverside=town.OpenMeadow && row>=12 && town.RiverDistance(col,row)<=4;
             if(riverside) density=Max(density,.76f);
-            if(Roll()>=.48f*density || town.Rise(col,row)>30)
+            // Small birch stands follow the spine. Leave the lee open to the
+            // grass and flowers. This pass only places decorative woodland.
+            float across=town.Hillside ? Abs(RidgeOffset(col,row)) : 32;
+            bool crest=across<=.5f && town.Rise(col,row)>=10;
+            float chance=crest ? (thicket>.42f ? 1 : 0) :
+                .48f*density*SmoothStep(.04f,1,InverseLerp(2,9,across));
+            if(Roll()>=chance || town.Rise(col,row)>30)
             {
+                if(across<7 && town.Rise(col,row)>2) return;
                 if(town.OpenMeadow)
                 {
                     // Mix both coordinates so neighbouring cells do not form rows.
@@ -268,6 +277,7 @@ namespace Hills
             float width=(2+Roll())*Width*(1.46f+.32f*Roll());
             float mix=Lerp(.18f+.53f*thicket,.93f,habitat.r);
             int species=Roll()<Lerp(mix,.08f,habitat.g+.76f*habitat.b) ? 5 : 4;
+            if(crest) { species=4; width*=1.24f; }
             width*=1+habitat.r*.12f;
             if(town.Hillside && species==4 && InUplands(x,z))
                 width*=1-.28f*SmoothStep(0,1,InverseLerp(6,13,town.Rise(col,row)));

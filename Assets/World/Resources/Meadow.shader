@@ -83,10 +83,15 @@ Shader "Valley/Meadow" {
         // the full clover detail as the player comes down to the lane.
         float tone=lerp(.44+.08*(patches-.5),value,.55+.45*closeGrass);
         float3 pasture=(tone*dye+.16*(field-value))*i.light*(.91+.14*light);
-        pasture+=crest*float3(.35,.225,.093)*(.86+.39*value)*(1-_Daylight.x);
+        // A broad golden shoulder and a narrow rim describe the same
+        // continuous curve even where the playable height is quantised.
+        float shoulder=(1-smoothstep(.35,5.2,crestDistance))*high;
+        float sunlight=(1-_Daylight.x)*(1-.82*_Daylight.w);
+        pasture+=sunlight*(shoulder*float3(.125,.053,.008)+
+            crest*float3(.315,.18,.072)*(.78+.57*value));
         // Short runs of flowers trace the grass below the crown.
         float band=abs(i.elevation+.68*(patches-.5)-2.65);
-        float bloom=(1-smoothstep(.03,.33,band))*smoothstep(.34,.62,sun)*smoothstep(.75,.94,grit);
+        float bloom=(1-smoothstep(.03,.33,band))*smoothstep(.34,.62,sun)*smoothstep(.61,.91,grit);
         pasture=lerp(pasture,float3(1,.81,.82)*i.light,bloom*(1-_Seasons.z)*.72);
         land=lerp(land,pasture,.96*smoothstep(.0,.72,i.elevation));
     }
@@ -220,10 +225,11 @@ Shader "Valley/Meadow" {
         // grass and roads. The painted shadow quad alone cuts through a slope.
         if(_Hillside>.5 && _Passes.y>.5 && i.elevation>.1) {
             float2 cast=normalize(_SkyArc.xy)*float2(1,-1);
-            float reach=.68+2.35*abs(_SkyArc.x);
-            float shade=max(valleyField(p-cast*reach).b,.82*valleyField(p-cast*reach*.58).b);
+            float reach=.68+3.9*abs(_SkyArc.x);
+            float shade=max(valleyField(p-cast*reach).b,.9*valleyField(p-cast*reach*.66).b);
+            shade=max(shade,.74*valleyField(p-cast*reach*.33).b);
             float cover=smoothstep(.06,.91,shade)*day*(1-.82*_Daylight.w)*smoothstep(.1,1,i.elevation);
-            land*=1-cover*float3(.44,.36,.19);
+            land*=1-cover*float3(.39,.31,.16);
         }
         if(_Passes.z>.5) {
             float sparkle=smoothstep(.973,.998,grit)*saturate(sin(phase+p.x*11));
