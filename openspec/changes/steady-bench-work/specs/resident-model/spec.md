@@ -19,3 +19,7 @@ Builders SHALL brace the workpiece and use distinct hammer and saw strokes witho
 - **WHEN** the worker replay passes frame 349
 - **THEN** it continues through construction without running road input from the full journey
 - **AND** the full journey still rejects a second route to the workshop
+
+#### Scenario: Carry a log to work
+- **WHEN** a resident walks with a solid log at any of the eight sampled bearings
+- **THEN** both palms follow the rotating supports on the visible load

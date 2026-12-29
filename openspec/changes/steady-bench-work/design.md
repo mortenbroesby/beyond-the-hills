@@ -15,3 +15,5 @@ The worker replay reached the full journey’s road-loop check at frame 349. Sco
 ## Deck clearance
 
 The front iron stop at -0.535 - 0.285 - 0.0315 reaches -0.8515. Use -0.51 for the shared deck centre to clear the -0.83 limit without changing gates, routes, scale or production.
+
+The full journey stopped at the first loaded bearing after eight unladen captures. Read the resident’s current palm anchors as the quarry proof does. The skinned model has indexed joints instead of LHand and RHand objects. Keep the existing support positions and tolerance.
