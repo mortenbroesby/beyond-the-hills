@@ -213,7 +213,7 @@ namespace Hills
             return Remaining(index).Planks<=Outstanding(site.Kind).Planks;
         }
 
-        BuildingCost Remaining(int i)
+        internal BuildingCost Remaining(int i)
         {
             var s=sites[i];
             var cost=new BuildingCost(s.Kind);
