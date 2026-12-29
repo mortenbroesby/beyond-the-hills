@@ -233,50 +233,14 @@ namespace Hills
 
         static int Fact(Kind kind) => 1 << (int)kind;
 
-        // A state records working suppliers and whether the current housing
-        // target is met. Search the cheapest sequence of builds, then execute
-        // only its first order. Actual deliveries stay with the carriers.
-        Kind PlanBuild(int start, int goal, int delayed)
+        Kind PlanBuild(int start,int goal,int delayed)
         {
-            int wood=Fact(Kind.Woodcutter), timber=wood|Fact(Kind.Sawmill);
-            var open = new List<(int Facts,int Cost,Kind First)> { (start,0,Kind.Hall) };
-            var costs = new Dictionary<int,int> { [start]=0 };
-            while(open.Count>0)
-            {
-                int best=0;
-                for(int i=1;i<open.Count;i++)
-                    if(open[i].Cost<open[best].Cost) best=i;
-                var p=open[best];
-                open.RemoveAt(best);
-                if(p.Cost!=costs[p.Facts]) continue;
-                if((p.Facts & goal)==goal) return p.First;
-                for(Kind kind=Kind.Woodcutter;kind<=Kind.Cottage;kind++)
-                {
-                    int bit=Fact(kind);
-                    if((p.Facts & bit)!=0 || (p.First==Kind.Hall && (delayed & bit)!=0)) continue;
-                    int needs=kind switch
-                    {
-                        Kind.Woodcutter => 0,
-                        Kind.Sawmill => wood,
-                        Kind.Cottage => supply.SparePlanks>0 ? 0 : timber,
-                        Kind.Windmill => timber|Fact(Kind.Farm),
-                        Kind.Bakery => timber|Fact(Kind.Windmill),
-                        _ => timber
-                    };
-                    if((p.Facts & needs)!=needs) continue;
-                    int stone=kind==Kind.Sawmill ? supply.Available(Good.Stone) : supply.SpareStone;
-                    if((p.Facts & ~start & Fact(Kind.Windmill))!=0) stone-=Town.StoneCost(Kind.Windmill);
-                    if(Town.StoneCost(kind)>0 && stone<Town.StoneCost(kind) && (p.Facts & Fact(Kind.Quarry))==0) continue;
-                    int next=p.Facts|bit;
-                    // Independent projects may trade places, but no tie break
-                    // is worth an extra building.
-                    int cost=p.Cost+100+(int)(Preference(next)%10);
-                    if(costs.TryGetValue(next,out int seen) && seen<=cost) continue;
-                    costs[next]=cost;
-                    open.Add((next,cost,p.First==Kind.Hall ? kind : p.First));
-                }
-            }
-            return Kind.Hall;
+            if((start & goal)==goal) return Kind.Hall;
+            // Deliveries and reservations can change between reviews, never
+            // while comparing hypothetical projects in the same review.
+            var search=new ProjectSearch(seed,round,supply.SparePlanks>0,
+                supply.Available(Good.Stone),supply.SpareStone);
+            return search.FirstOrder(start,goal,delayed);
         }
 
         public (Kind Project, int Site, bool Ready, string Detail) Choose(

@@ -21,3 +21,7 @@ Following the owner decision, defer the custom editor in step 3. Give developers
 ## Task 7 · Food pickup decisions
 
 Under decisions 2, 19, 24 and 27, shorten the empty leg of a waiting food pickup. Keep the delivery order, appointed staff and producer precedence. When a general helper is needed, prefer an eligible resident already at the reachable gate. Compare the cost of deciding with the time saved getting real goods to their destination. No new player controls or economy tuning.
+
+## Task 7.4 · Busy workplaces
+
+Under decisions 19, 20, 27 and 28, reduce repeated worker searches in the routine workplace pass. Players must see the same work, priority, shortages, occupied crews and immediate response when a worker becomes available. Preserve physical stock, input and step order.

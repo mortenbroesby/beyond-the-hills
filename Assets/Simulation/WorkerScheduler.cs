@@ -48,6 +48,20 @@ namespace Hills
 
         public bool Available(Worker worker) => worker.Task == Work.Idle && !IsHauler(worker);
 
+        // During the final site pass workers can take jobs but cannot become idle.
+        // If nobody is available, only sites already referenced need a crew check.
+        // Shared bits above site 63 can cause extra checks, never missed occupants.
+        internal ulong RoutineSearchMask()
+        {
+            ulong sites=0;
+            foreach(var worker in workers)
+            {
+                if(Available(worker)) return ulong.MaxValue;
+                if(worker.SiteIndex>=0) sites |= 1UL << (worker.SiteIndex & 63);
+            }
+            return sites;
+        }
+
         internal static int Score(Site site,Worker worker)
         {
             Gear trade = !site.Complete ? Gear.Hammer : site.Kind == Kind.Woodcutter ? Gear.Axe : site.Kind==Kind.Quarry ? Gear.Pickaxe : Gear.None;
