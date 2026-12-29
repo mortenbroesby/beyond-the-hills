@@ -17,7 +17,7 @@ namespace Hills
 
         PlayableGraph riverFilm;
         ScriptPlayable<RiverShot> shot;
-        Vector2 landing;
+        Vector2 landing,bankEdge;
         BezierCurve glide;
         float filmTime;
         const float RunningTime=21;
@@ -28,9 +28,12 @@ namespace Hills
             if(reduced) return;
             landing=world.Centre;
             Vector3 Stream(int z)=>new Vector3(town.RiverX(z),0,z);
-            // Set the bow towards the near shore before cutting to the clearing.
-            var shore=Stream(1)-Vector3.right*Max(0,town.HalfWidth(1)-.68f);
-            glide=new BezierCurve(Stream(-6),Stream(-4),Stream(0),shore);
+            // Sample the continuous bank, since the width in tiles rounds the shore.
+            float west=Stream(1).x;
+            for(int i=0;i<120 && town.Rivers.At(west,1,true).Bank<0;i++) west-=.1f;
+            bankEdge=new Vector2(west,1);
+            var shore=new Vector3(west+1.02f,0,1);
+            glide=new BezierCurve(Stream(-6),Stream(-3),shore+Vector3.right*1.65f,shore);
             riverFilm=PlayableGraph.Create("A letter at the bend");
             riverFilm.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             shot=ScriptPlayable<RiverShot>.Create(riverFilm);
@@ -60,31 +63,26 @@ namespace Hills
         void SampleRiver(float t,float dt)
         {
             filmTime=t;
-            float drift=SmoothStep(0,1,InverseLerp(0,11,t));
+            float drift=SmoothStep(0,1,InverseLerp(0,8,t));
             Vector3 hull=CurveUtility.EvaluatePosition(glide,drift);
             Vector3 tangent=CurveUtility.EvaluateTangent(glide,drift);
             Vector2 point=new Vector2(hull.x,hull.z);
-            float reveal=SmoothStep(0,1,InverseLerp(11,17,t));
-            float release=SmoothStep(0,1,InverseLerp(17,21,t));
-            Vector2 focus=t<11 ? point+new Vector2(1,-2)*(1-drift) :
-                landing+new Vector2(-1,1)*(1-reveal);
+            float meet=SmoothStep(0,1,InverseLerp(7,11,t));
+            float release=SmoothStep(0,1,InverseLerp(17.9f,21,t));
+            Vector2 focus=t<17.9f ? Vector2.Lerp(point+new Vector2(1,-2)*(1-drift),
+                bankEdge-Vector2.right*1.29f,meet) : landing;
             world.Focus(focus.x,focus.y);
-            float safeWidth=1.38f/Max(.25f,world.View.aspect);
-            world.Size=t<11 ? Lerp(8,Max(1.92f,safeWidth),drift) :
-                Lerp(Lerp(4,Max(1.78f,safeWidth),reveal),zoom,release);
+            float width=Max(.25f,world.View.aspect);
+            world.Size=t<17.9f ? Lerp(Lerp(8,Max(1.7f,1.52f/width),drift),Max(1.27f,.88f/width),meet) :
+                Lerp(3.2f,zoom,release);
             world.Refresh(dt,false,0);
-            Vector3 bank=world.Ground(0,1);
-            var fly=new BezierCurve(bank+new Vector3(-5,3,-4),bank+new Vector3(-1,2,-2),
-                bank+new Vector3(1.7f,1.2f,1.5f),bank+new Vector3(.65f,.14f,-.2f));
-            float u=Clamp01((t-11)/6.7f);
-            world.StageRiver(t,point,new Vector2(tangent.x,tangent.z),
-                CurveUtility.EvaluatePosition(fly,u),CurveUtility.EvaluateTangent(fly,u));
+            world.StageRiver(t,point,bankEdge,new Vector2(tangent.x,tangent.z));
         }
 
         void FilmHud()
         {
             float t=filmTime;
-            float fade=Max(1-Clamp01(t/1.35f),1-Clamp01(Abs(t-11)/.85f));
+            float fade=Max(1-Clamp01(t/1.35f),1-Clamp01(Abs(t-17.9f)/.52f));
             Box(fullScreen,new Color(.024f,.062f,.092f,fade),0);
             if(t>1.3f && t<8)
             {
@@ -92,10 +90,11 @@ namespace Hills
                 Label(1,H-121,W,49,"Beyond the bend",30,true,new Color(0,0,0,a),titleFont);
                 Label(0,H-123,W,49,"Beyond the bend",30,true,new Color(1,.95f,.8f,a),titleFont);
             }
-            if(t>12 && t<18)
+            if(t>9.9f && t<17.35f)
             {
                 Outline(new Rect((W-342)/2,H-103,342,74),Ink,Brass,16);
-                Label(0,H-99,W,64,"The mill had fallen silent.\nSomeone still knew my name.",17,true,Cream);
+                Label(0,H-99,W,64,t<13.45f ? "Signe   ·   Runa! You made it.\nDo you hear that?" :
+                    "Runa   ·   Just the river.\nWhat happened to the mill?",17,true,Cream);
             }
             if(MailButton(W-110,14,96,"Skip")) EndFilm(false);
         }

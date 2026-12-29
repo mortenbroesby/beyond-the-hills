@@ -114,6 +114,11 @@ namespace Hills
             {
                 if(Button(x+116,y+275,244,"Tonight’s news & supper",size:16)) innPage=InnPage.News;
             }
+            else if(innPage==InnPage.Door && town.SoloJourney && town.AtInn && town.InnEvening &&
+                town.InvitedDay==town.Day && !town.CourtyardLit && town.KitchenTicks==0)
+            {
+                if(Button(x+116,y+275,244,"Lantern Night",true,size:16)) { BeginLanternNight(); return; }
+            }
             else if(!mail) Label(x+112,y+275,246,44,$"Day {town.Day}    {town.Hour:00}:{town.Minute:00}    ·    Runa",16,true,Gold);
             bool ready=town.CanArrangePack;
             if(town.KitchenTicks>0 && innPage!=InnPage.Care)
@@ -153,7 +158,7 @@ namespace Hills
                     }
                     if(reading==Letter.Edda)
                     {
-                        Body("I’ve set a place by the lantern. Bring a tale\nor try to beat me at Last Stone.\n\nTonight, 18:00 to 22:00. No charge.");
+                        Body(town.SoloJourney ? "It’s Lantern Night! Come help me call\nour friends and light the courtyard.\n\nLantern Inn · 18:00 to 22:00" : "I’ve set a place by the lantern. Bring a tale\nor try to beat me at Last Stone.\n\nTonight, 18:00 to 22:00. No charge.");
                         if(!Personal) break;
                         if(town.DayTick>=Town.NightTick) Label(x,y+148,370,44,"Closed tonight · Try again tomorrow",16);
                         else if(town.InvitedDay!=town.Day)

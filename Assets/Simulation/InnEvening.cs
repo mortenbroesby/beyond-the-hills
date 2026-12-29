@@ -162,8 +162,19 @@ namespace Hills
             return true;
         }
 
+        public int LanternNightDay;
+        public bool CourtyardLit=>LanternNightDay==Day && InnEvening;
+
+        public bool FinishLanternNight()
+        {
+            if(!SoloJourney || !AtTable || CourtyardLit) return false;
+            LanternNightDay=Day;
+            return true;
+        }
+
         bool ValidInn()
         {
+            if(LanternNightDay<0 || LanternNightDay>VisitDay || VillageStart && LanternNightDay>0) return false;
             if(((LettersRead|MailNoticed) & ~30)!=0 || EddaNoticedDay<0 || EddaNoticedDay>Day ||
                 EddaReadDay<0 || EddaReadDay>Day ||
                 InvitedDay<0 || InvitedDay>EddaReadDay || VisitDay<0 || VisitDay>InvitedDay ||

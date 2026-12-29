@@ -13,6 +13,47 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckNight(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    var t=Town.NewJourney(9);
+                    if(!t.AcceptEvening() || t.MoveTo(t.InnX,t.InnZ+1)!="") throw new Exception("Invitation");
+                    t.Tick(25);
+                    if(!t.WaitForInn()) throw new Exception("Opening");
+                    StartValley(null,t);
+                    ShowInnPage(InnPage.Door); Shot("Door"); break;
+                case 2: GuestAction("Lantern Night"); Shot("Welcome"); break;
+                case 3: GuestAction("Call Signe"); calledAt-=2; Shot("Signe"); break;
+                case 4:
+                    GuestAction("Leave");
+                    ShowInnPage(InnPage.Door); GuestAction("Lantern Night");
+                    if(town.Visits!=1 || callers!=0) throw new Exception("Double visit");
+                    GuestAction("Call Signe"); calledAt-=2;
+                    GuestAction("Call Nils"); calledAt-=2; Shot("Together"); break;
+                case 5:
+                    GuestAction(Wicks[Wick(1)]);
+                    if(!missedLight || litCount!=0) throw new Exception("Miss");
+                    Shot("Hint"); break;
+                case 6: GuestAction(Wicks[Wick(0)]); Shot("First"); break;
+                case 7: GuestAction(Wicks[Wick(1)]); Shot("Second"); break;
+                case 8:
+                    GuestAction(Wicks[Wick(2)]);
+                    if(!town.CourtyardLit || !Save() || saved.X!=priorView.x) throw new Exception("Lighting");
+                    Shot("Shine"); break;
+                case 9:
+                    GuestAction("Take a seat with Edda");
+                    if(world.Centre!=priorView || world.Size!=priorSize) throw new Exception("Night camera");
+                    break;
+                case 10:
+                    StartValley(saved);
+                    if(!town.CourtyardLit || town.Visits!=1) throw new Exception("Lost night");
+                    Shot("Return"); break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRiverOpening(int step)
         {
             void Require(bool ok,string reason)
@@ -30,13 +71,13 @@ namespace Hills
                     Require(InFilm && saved!=null,"missing film or first save");
                     break;
                 case 2: RunFilm(4); Shot("Bend"); break;
-                case 3: RunFilm(5); Shot("Skiff"); break;
+                case 3: RunFilm(2); Shot("Skiff"); break;
                 case 4:
-                    Require(filmTime>8 && Save() && saved.X==landing.x && saved.Size==zoom,"camera leaked into save");
-                    RunFilm(7); Shot("Flight"); break;
-                case 5: RunFilm(3); Shot("Bank"); break;
+                    Require(filmTime>5 && Save() && saved.X==landing.x && saved.Size==zoom,"camera leaked into save");
+                    RunFilm(5); Shot("Meeting"); break;
+                case 5: RunFilm(3.4f); Shot("Seal"); break;
                 case 6:
-                    RunFilm(3);
+                    RunFilm(7);
                     Require(!InFilm && panel==Panel.Envelope && world.Centre==landing && world.Size==zoom &&
                         town.DayTick==saved.Town.DayTick,"handoff");
                     Shot("Envelope"); break;
@@ -50,46 +91,29 @@ namespace Hills
                     Shot("Sketch"); break;
                 case 9:
                     GuestAction("Back to letter"); GuestAction("Missions"); Shot("Missions"); break;
-                case 10: GuestAction("Trail games"); Shot("Games"); break;
-                case 11: GuestAction("Fell a fir"); Shot("Fir"); break;
-                case 12:
-                    for(int i=0;i<3;i++) GuestAction("Swing");
-                    Require(roundStep==3 && town.Timber==1,"chop");
-                    GuestAction("Games"); GuestAction("A first spark");
-                    GuestAction("Strike"); GuestAction("Catch spark"); GuestAction("Blow");
-                    Require(!town.HasStop && roundStep==3,"fire"); break;
-                case 13:
-                    GuestAction("Games"); GuestAction("Grill a trout");
-                    GuestAction("Turn fish"); GuestAction("Lift fish");
-                    Require(town.GrilledFish==0 && roundStep==2,"fish"); break;
-                case 14:
-                    GuestAction("Games"); GuestAction("Split a log"); Shot("Grain"); break;
-                case 15:
-                    for(int i=0;i<3;i++) GuestAction("Log "+((patch+i*2)%3+1));
-                    Require(points==3,"grain");
-                    GuestAction("Games"); GuestAction("Skip stones");
-                    GuestAction("Set strength"); GuestAction("Release");
-                    Require(roundStep==2,"stones"); break;
-                case 16: GuestAction("Games"); GuestAction("Berry hunt"); Shot("Berries"); break;
-                case 17:
-                    for(int i=0;i<12;i++)
-                        if((i+patch)%12 is 0 or 5 or 7) GuestAction("Cluster "+(i+1));
-                    Require(points==3 && town.Timber==1,"berries");
-                    GuestAction("Return to Runa"); break;
-                case 18:
+                case 10:
+                    GuestAction("Go fishing");
+                    for(int i=0;i<800 && !town.ReelReady;i++) Advance(.05f);
+                    Require(town.ReelReady,"arrive at water");
+                    GuestAction("Reel");
+                    Require(town.ReelAttempt==1,"reel");
+                    Advance(10);
+                    Require(town.PersonalFish==1,"catch");
+                    break;
+                case 11:
                     StartValley(saved);
                     Require(!InFilm && panel==Panel.Map,"resume");
                     BeginRiver(); GuestAction("Skip");
                     Require(!InFilm && panel==Panel.Map && !town.HasTarget,"skip"); break;
-                case 19:
+                case 12:
                     reduced=true;
                     BeginRiver();
                     Require(!InFilm,"reduced"); reduced=false; break;
-                case 20:
+                case 13:
                     BeginRiver(); RunFilm(22);
                     GuestAction("Later");
                     Require(town.Unread(Letter.Signe) && !town.SupperPromised,"later"); break;
-                case 21:
+                case 14:
                     StartMeadow(true);
                     Require(!InFilm && panel==Panel.Planner,"village"); break;
             }

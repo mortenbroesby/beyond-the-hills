@@ -27,68 +27,108 @@ namespace Hills
                 Beam(new Vector3(s*.23f,.27f,-.79f),new Vector3(s*.29f,.30f,.74f),.025f,Ochre);
                 Board(new Vector3(s*.238f,.28f,-.65f),new Vector3(.087f,.024f,.32f),Heart,Quaternion.identity);
             }
+            Block(0,.27f,0,.74f,.052f,.21f,Pine);
             return Join("Painted river skiff");
         }
 
-        internal Mesh Courier(bool wing)
+        internal Mesh SealedNote()
         {
-            Color feather=Dye(0x51637a);
-            if(wing)
-            {
-                for(int i=0;i<6;i++)
-                    Board(new Vector3(.098f+i*.022f,0,.052f-i*.026f),new Vector3(.19f+i*.021f,.017f,.033f),
-                        i==2 ? Trim : feather,Quaternion.Euler(0,14+i*2,0));
-            }
-            else
-            {
-                Nodule(Vector3.zero,new Vector3(.076f,.068f,.152f),feather);
-                Nodule(new Vector3(0,.051f,.115f),Vector3.one*.058f,Bark);
-                Nodule(new Vector3(0,-.027f,.065f),new Vector3(.064f,.052f,.09f),Trim);
-                Block(0,.05f,.179f,.03f,.025f,.055f,Ochre);
-                Block(0,0,-.165f,.099f,.02f,.148f,feather);
-                Block(0,-.092f,.04f,.16f,.018f,.099f,Trim);
-                Block(0,-.104f,.04f,.047f,.012f,.042f,Red);
-            }
-            return Join(wing ? "Flight feathers" : "Letter carrier");
+            Block(0,0,0,.26f,.022f,.16f,Trim);
+            for(int s=-1;s<=1;s+=2)
+                Beam(new Vector3(s*.125f,.013f,.073f),new Vector3(0,.013f,-.015f),.007f,Ochre);
+            Nodule(new Vector3(0,.015f,-.014f),new Vector3(.031f,.008f,.031f),Red);
+            return Join("Signe’s wax seal");
         }
+
     }
 
     public sealed partial class ValleyWorld
     {
-        Transform skiff,courier,portWing,starboardWing;
-        public void StageRiver(float seconds,Vector2 boat,Vector2 facing,Vector3 flight,Vector3 heading)
+        Transform skiff,signe,note;
+        ResidentRig hostRig;
+        readonly Transform[] ripples=new Transform[4];
+        public void StageRiver(float seconds,Vector2 boat,Vector2 edge,Vector2 facing)
         {
             if(!skiff)
             {
                 skiff=Draw("River crossing",Keep(new BuildingModel().RiverSkiff()),solidSurface).transform;
-                courier=Draw("Signe’s post",Keep(new BuildingModel().Courier(false)),solidSurface).transform;
-                var wing=Keep(new BuildingModel().Courier(true));
-                portWing=Draw("Left wing",wing,solidSurface,courier).transform;
-                starboardWing=Draw("Right wing",wing,solidSurface,courier).transform;
+                signe=Root("Signe at the landing",0,0);
+                hostRig=DrawWalker(3,"Signe",signe,out _);
+                Shadow(signe,.23f);
+                note=Draw("Letter",Keep(new BuildingModel().SealedNote()),solidSurface).transform;
+                var ring=Keep(new BuildingModel().FishingWake());
+                for(int i=0;i<ripples.Length;i++)
+                    ripples[i]=Draw("Wake",ring,solidSurface).transform;
             }
-            bool crossing=seconds<11;
+            bool crossing=seconds<17.9f;
             skiff.gameObject.SetActive(crossing);
+            signe.gameObject.SetActive(crossing);
+            note.gameObject.SetActive(crossing);
+            for(int i=0;i<ripples.Length;i++)
+            {
+                float age=Repeat(seconds*.81f+i*.25f,1);
+                var ring=ripples[i];
+                float strength=Clamp01(8.7f-seconds);
+                ring.gameObject.SetActive(strength>0);
+                if(strength<=0) continue;
+                var trail=boat-facing.normalized*(.6f+age*1.2f);
+                ring.position=new Vector3(trail.x,.024f,-trail.y);
+                ring.rotation=Quaternion.LookRotation(new Vector3(facing.x,0,-facing.y));
+                ring.localScale=new Vector3(.38f+.5f*age,.55f,.52f+age)*strength*Clamp01((1-age)*5);
+            }
             if(crossing)
             {
-                skiff.position=new Vector3(boat.x,.018f+.013f*Sin(seconds*2),-boat.y);
-                skiff.rotation=Quaternion.LookRotation(new Vector3(facing.x,0,-facing.y))*Quaternion.Euler(0,0,2*Sin(2*seconds));
+                float leave=SmoothStep(0,1,InverseLerp(8,10.45f,seconds));
+                float heave=Sin(seconds*2.7f);
+                skiff.position=new Vector3(boat.x+.17f*leave,.018f+.013f*heave,-boat.y);
+                skiff.rotation=Quaternion.LookRotation(new Vector3(facing.x,0,-facing.y))*
+                    Quaternion.Euler(1.5f*heave+3*Sin(leave*PI),0,3*Sin(2*seconds));
                 var passenger=walkers[town.Player];
-                passenger.Root.position=skiff.TransformPoint(0,.06f,0);
-                passenger.Model.Pose(0,0,Good.None,0,idle:(seconds,1));
+                float sit=1-SmoothStep(0,1,InverseLerp(6.7f,7.95f,seconds));
+                float fold=83*sit*Deg2Rad;
+                var deck=skiff.TransformPoint(0,.06f-.22f*(1-Cos(fold)),-.04f*sit);
+                var shore=Ground(edge.x-.94f,edge.y);
+                float stride=Clamp01(Min(leave,1-leave)*7);
+                var foot=Vector3.Lerp(deck,shore,leave);
+                // Step over the forward thwart and the raised stem before planting on turf.
+                foot.y+=.21f*Sin(PI*InverseLerp(.08f,.42f,leave))+
+                    .45f*Sin(PI*InverseLerp(.32f,.78f,leave));
+                passenger.Root.position=foot;
+                passenger.Body.transform.localRotation=Quaternion.LookRotation(new Vector3(facing.x,0,-facing.y));
+                // The two stand opposite each other. Move the paper between their palms.
+                signe.position=Ground(edge.x-1.64f,edge.y);
+                signe.rotation=Quaternion.LookRotation(Vector3.right);
+                float offer=SmoothStep(0,1,InverseLerp(12.8f,14.4f,seconds));
+                float take=SmoothStep(0,1,InverseLerp(14.5f,15.6f,seconds));
+                float reach=SmoothStep(0,1,InverseLerp(13.45f,14.4f,seconds));
+                var from=new Vector3(0,.60f+.052f*offer,.19f+.16f*offer);
+                var to=new Vector3(0,.652f+.036f*take,.35f-.15f*take);
+                hostRig.Pose(0,0,Good.None,0,hold:ResidentRig.Hold.Feed,
+                    feed:Vector3.Lerp(from,new Vector3(0,.41f,.15f),take));
+                note.position=Vector3.Lerp(signe.TransformPoint(from),foot+Vector3.up*to.y+Vector3.left*to.z,reach);
+                note.rotation=Quaternion.Euler(-14+28*take,90,0);
+                if(seconds>=13.45f)
+                {
+                    passenger.Model.Pose(0,0,Good.None,0,hold:ResidentRig.Hold.Feed,
+                        feed:Vector3.Lerp(new Vector3(0,.43f,.15f),to,reach),smile:take);
+                    return;
+                }
+                if(sit>0)
+                {
+                    passenger.Model.Pose(0,0,Good.None,0,hold:ResidentRig.Hold.Seated,feed:Vector3.up*sit);
+                    return;
+                }
+                passenger.Model.Pose(Repeat(leave*2.5f,1),stride,Good.None,0,idle:(seconds,1-stride));
+                return;
             }
-            courier.position=flight;
-            float settle=SmoothStep(0,1,InverseLerp(16.7f,17.8f,seconds));
-            courier.rotation=Quaternion.Slerp(Quaternion.LookRotation(heading),
-                Quaternion.LookRotation(new Vector3(-1,0,.2f)),settle);
-            float flap=Lerp(Sin(seconds*21)*38,-52,settle);
-            portWing.localRotation=Quaternion.Euler(0,0,180-flap);
-            starboardWing.localRotation=Quaternion.Euler(0,0,flap);
         }
 
         public void EndRiver()
         {
             if(skiff) skiff.gameObject.SetActive(false);
-            if(courier) courier.gameObject.SetActive(false);
+            if(signe) signe.gameObject.SetActive(false);
+            if(note) note.gameObject.SetActive(false);
+            foreach(var ring in ripples) if(ring) ring.gameObject.SetActive(false);
             Refresh(0,true);
         }
     }

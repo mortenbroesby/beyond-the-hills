@@ -15,9 +15,11 @@
 - First cut only. Visual acceptance of the new skiff and courier, physical phone play and the longer discovery arc remain open. No manual deployment.
 
 ## 3. Second cut
-- [ ] 3.1 Stage the landing, wake and visible letter delivery. Inspect moving shots at both framings.
-- [ ] 3.2 Remove the practice menu. Connect the actual fishing game to supper.
-- [ ] 3.3 Recheck the integrated arrival, ordinary play, skips and recovery.
-- [ ] 3.4 Invite Runa to Lantern Night. Gather guests and light the courtyard together.
-- [ ] 3.5 Check missing invitations, a missed cue, leaving, completion, reload and closing.
-- [ ] 3.6 Preview painted memories with music. Seat Runa aboard the live skiff, stand her up and review the transition.
+- [x] 3.1 Stage the landing, wake and visible letter delivery. Inspect moving shots at both framings.
+- [x] 3.2 Remove the practice menu. Connect the actual fishing game to supper.
+- [x] 3.3 Recheck the integrated arrival, ordinary play, skips and recovery.
+- [x] 3.4 Invite Runa to Lantern Night. Gather guests and light the courtyard together.
+- [x] 3.5 Check missing invitations, a missed cue, leaving, completion, reload and closing.
+- [x] 3.6 Preview painted memories with music. Seat Runa aboard the live skiff, stand her up and review the transition.
+
+Second cut. The owner selected the seated skiff, Signe at the bank and Lantern Night. Removed the courier and standalone practice. Mac river-opening and lantern-night passed at 390×844 and 1280×720, covering a real reel, leaving and rejoining, a missed cue, all lights and recovery. The simulation suite passed including next-day reset. Reviewed the painted concept dissolved over a new 20 Hz Mac capture. The owner approved The Red Ribbon for integration. The story pass still needs in-player checks.

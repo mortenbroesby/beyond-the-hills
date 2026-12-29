@@ -51,7 +51,7 @@ Established village and Building rush have working fields. In [Building rush](ht
 
 Choose **Start as Runa** to follow the river into the selected landscape. **Skip** and Escape return control immediately. Reduced motion, village starts and saved journeys bypass the camera sequence. On arrival, **Break the seal** to read Signe’s note or choose **Later**. Reading makes no promise. Talk to her at the trading post to agree to help.
 
-From Signe’s letter or **Actions → Missions**, follow supper, shelter, the mill and the inn in any order. Progress reflects the current valley. **Trail games** offers free practice with axe strokes, sparks, grilling, splitting logs, skipping stones and finding ripe berries. Practice uses no supplies. **Go fishing** starts a real trip. Use **Reel** on the cast to play for your catch.
+From Signe’s letter or **Actions → Missions**, follow supper, shelter, the mill and the inn in any order. Progress reflects the current valley. **Go fishing** starts a real trip. Use **Reel** on the cast to play for your catch.
 
 Both landscapes have two lakes west of the clearing. Follow the map compass southwest for a broad forest lake with sheltered bays or northwest for a long, narrow mountain lake. Explore the shores to reveal them on the map. Runa can fish from dry ground.
 

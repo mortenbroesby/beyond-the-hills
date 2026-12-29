@@ -110,19 +110,19 @@ namespace Hills
                 trailPage=TrailPage.Mill;
                 return;
             }
-            if(QuestRow(x,y+347,"Edda","A seat by the lantern",town.VisitDay==town.Day ? "You joined tonight" :
+            if(QuestRow(x,y+347,"Edda","Lantern Night",town.VisitDay==town.Day ? "You joined tonight" :
                 town.DayTick>=Town.NightTick ? "Visit tomorrow evening" :
-                town.InvitedDay==town.Day ? "Seat reserved · 18:00–22:00" : "Join Edda for Last Stone\n18:00–22:00 at the inn"))
+                town.InvitedDay==town.Day ? "Seat reserved · 18:00–22:00" : "Light the inn with Edda\n18:00–22:00 at the inn"))
             {
                 OpenToday();
                 ReadFrom(Letter.Edda,InnPage.Journal);
                 return;
             }
             if(MailButton(x+14,y+458,124,"Back")) Map();
-            else if(MailButton(x+146,y+458,206,"Trail games",true,ready))
+            else if(MailButton(x+146,y+458,206,"Go fishing",true,ready))
             {
-                gameChoice=TrailGame.None;
-                Open(Panel.Pastimes);
+                CloseTrail();
+                if(!town.FishFromShore()) Notice("Walk closer to a riverbank");
             }
         }
     }
