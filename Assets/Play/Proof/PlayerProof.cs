@@ -2622,12 +2622,27 @@ namespace Hills
                 if(world.BuildPortrait(Kind.Hall)!=world.BuildChoice(Kind.Hall) ||
                     world.BuildChoice(Kind.Fishery)==world.BuildPortrait(Kind.Fishery))
                     throw new Exception("Hall or locked portrait");
-                FrameWorkshop(0,-.5f,3.55f);
             }
             if(step<=4)
             {
                 if(step>1) world.Turn(1,true);
+                FrameHall(4.05f);
                 Shot("LongHall"+step);
+            }
+            if(step>=10)
+            {
+                if(step==10) { Map(); Deselect(); }
+                float yaw=step switch {10=>-45,11=>-20,12=>45,13=>135,_=>0};
+                world.RotateMap(yaw-world.Yaw);
+                FrameHall(step==14 ? 7.5f : 3.91f);
+                Shot(step switch {10=>"HallFront",11=>"HallPorch",12=>"HallSide",13=>"HallRear",_=>"HallScale"});
+            }
+
+            void FrameHall(float size)
+            {
+                var axis=world.View.transform.forward;
+                world.Focus(axis.x*1.93f,-.5f-axis.z*1.93f);
+                world.Size=zoom=narrow && size<7 ? 5.61f : size;
             }
             if(step==5)
             {
@@ -2724,7 +2739,7 @@ namespace Hills
                 "workshop-fronts" => (0,38),
                 "timber" => (0,8),
                 "orientation" => (0,13+Projects.Length),
-                "hall" => (0,10),
+                "hall" => (0,14),
                 "village-choices" => (0,11),
                 "pacing" => (0,9),
                 "hearth" => (0,10),
