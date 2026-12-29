@@ -27,6 +27,9 @@ namespace Hills
                     hero.Slots[0]=new PackSlot{Tool=Gear.Pickaxe,Count=1};
                     hero.Equipped=0;
                     WalkIntoCave();
+                    float goalX=town.Cave.GoalX,goalZ=town.Cave.GoalZ;
+                    CaveTap(world.CavePixel(-3,13));
+                    if(town.Cave.GoalX!=goalX || town.Cave.GoalZ!=goalZ) throw new Exception("Cave floor moved Runa");
                     town.CaveMove(-3,13);
                     Advance(3);
                     break;
@@ -282,9 +285,12 @@ namespace Hills
         int vaultFrame;
         readonly System.Collections.Generic.HashSet<AudioClip> capturedCalls=new();
 
+        SkinnedMeshRenderer ActiveWarden() =>
+            Array.Find(world.GetComponentsInChildren<SkinnedMeshRenderer>(),skin=>skin.name=="Vault warden");
+
         Quaternion BossArm()
         {
-            var skin=world.GetComponentInChildren<SkinnedMeshRenderer>();
+            var skin=ActiveWarden();
             if(!skin || skin.bones.Length<10 || !skin.sharedMaterial.mainTexture)
                 throw new Exception("Missing textured warden rig");
             return skin.transform.Find("Hips/Spine/Free arm").localRotation;
@@ -300,12 +306,13 @@ namespace Hills
             }
             void Walk(int x,int z)
             {
-                CaveTap(world.CavePixel(x,z));
+                if(x==CaveTrail.ChestX && z==CaveTrail.ChestZ+1) CaveTap(world.CavePixel(x,z));
+                else town.CaveMove(x,z);
                 for(int n=0;n<600 && (Mathf.Abs(town.Cave.X-x)>.05f || Mathf.Abs(town.Cave.Z-z)>.05f);n++)
                     town.Tick(.05f);
                 Advance(.1f);
                 if(Mathf.Abs(town.Cave.X-x)>.06f || Mathf.Abs(town.Cave.Z-z)>.06f)
-                    throw new Exception($"Cave tap {x},{z} targeted {town.Cave.GoalX},{town.Cave.GoalZ} and reached {town.Cave.X},{town.Cave.Z}");
+                    throw new Exception($"Cave route {x},{z} targeted {town.Cave.GoalX},{town.Cave.GoalZ} and reached {town.Cave.X},{town.Cave.Z}");
             }
             void Meet(int x,int z)
             {
@@ -555,7 +562,7 @@ namespace Hills
                     Advance(.05f);
                     CheckCall("WardenGrunt");
                     Advance(15);
-                    if(world.GetComponentInChildren<SkinnedMeshRenderer>()) throw new Exception("Warden outside cave");
+                    if(ActiveWarden()) throw new Exception("Warden outside cave");
                     var runa=town.Workers[town.Adventurer];
                     if(panel!=Panel.Map || !saved.Town.ValidCave() || !saved.Town.Cave.Defeated ||
                         saved.Town.Cave.Prize!=6 || runa.Ore!=4 || runa.FootX!=town.Sites[0].GateX || runa.FootZ!=town.Sites[0].GateZ)
