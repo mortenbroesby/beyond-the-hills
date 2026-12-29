@@ -113,77 +113,6 @@ static class WinterChecks
         }
     }
 
-    public static void CottageSpace(bool welcome=false)
-    {
-        foreach(int seed in new[]{7,17})
-        {
-            var (t,_,_)=Expand(seed,Valley.Crown,true,false);
-            Console.WriteLine($"{seed} day {t.Day} {t.Villagers}/{t.Beds} {t.NextOrder().Detail}");
-            for(int f=0;f<4;f++)
-            {
-                int clear=0;
-                for(int z=-33;z<=33;z++)
-                    for(int x=-33;x<=33;x++)
-                        if(t.CanPlace(Kind.Cottage,x,z,f)) clear++;
-                Check(clear==0,"No quick rotation on day 42");
-            }
-            Check(t.GrowthSpace()==HousingSpace.Bridge,"Preview even when waiting for a worker");
-            if(t.BridgeIssue(t.CrossingZ)!=null) Check(!t.BuildBridge(t.CrossingZ),"Respect unavailable crew");
-            for(int i=0;i<120 && t.BridgeIssue(t.CrossingZ)!=null;i++) t.Tick(1);
-            var state=JsonSerializer.Serialize(t,Fields);
-            Check(t.GrowthSpace()==HousingSpace.Bridge && t.SuggestBridge()==t.CrossingZ &&
-                JsonSerializer.Serialize(t,Fields)==state,"Preview only");
-            var changed=Copy(t);
-            changed.SetBedGoal(0);
-            Check(changed.GrowthSpace()==HousingSpace.None,"Clear goal");
-            changed.SetBedGoal(32);
-            changed.SetStock(Good.Bread,0);
-            Check(changed.GrowthSpace()==HousingSpace.None,"Food takes priority");
-            changed=Copy(t);
-            changed.SetPlanning(false);
-            Check(changed.GrowthSpace()==HousingSpace.None,"Manual placement");
-            foreach(string route in new[]{"wait","bridge","scout"})
-            {
-                if(welcome && route!="bridge") continue;
-                var a=Copy(t);
-                if(route!="wait")
-                {
-                    int stock=a.Available(Good.Plank);
-                    Check(a.BuildBridge(a.SuggestBridge()) && a.Available(Good.Plank)==stock-1 &&
-                        a.GrowthSpace()!=HousingSpace.Bridge,"Order one crossing");
-                    for(int i=0;i<100 && a.Bridges.Count==0;i++) a.Tick(1);
-                    Check(a.Bridges.Count==1 && a.GrowthSpace()!=HousingSpace.Bridge,"Finish crossing");
-                }
-                if(route=="scout")
-                {
-                    Check(a.TakeControl(a.Adventurer),"Guide Runa");
-                    foreach(var (x,z) in new[]{(13,11),(13,-5)})
-                    {
-                        Check(a.MoveTo(x,z)=="","Walk to far bank");
-                        for(int i=0;i<100 && a.HasTarget;i++) a.Tick(1);
-                        var w=a.Workers[a.Adventurer];
-                        Check(w.X==x && w.Z==z,"Reach far bank");
-                    }
-                    a.ReleaseControl();
-                }
-                Check(a.Day==42 && a.DayTick<Town.SupperTick,"Start before supper");
-                int missed=0;
-                while(a.Day<70)
-                {
-                    if(a.DayTick<Town.SupperTick) a.WelcomeVisitor(false);
-                    a.Tick(1);
-                    if(a.DayTick==Town.SupperTick) missed+=a.LastDiners-a.LastSupper;
-                }
-                var hall=a.Sites[0];
-                Check(a.Sites.Skip(1).All(s=>a.TravelTime(hall.GateX,hall.GateZ,s.GateX,s.GateZ)>=0),"Keep doors open");
-                Check(missed==0 && a.ValidSquare() && a.ValidHomes(),"Sustainable expansion");
-                Check(route=="wait" ? a.Beds==20 : a.Beds==32 && a.Villagers>20,"Crossing unlocks more homes");
-                if(welcome) WelcomeAfterBridge(a);
-                Console.WriteLine($"Route {route} {a.Villagers}/{a.Beds} missed {missed} {a.NextOrder().Detail}");
-            }
-        }
-    }
-
     public static void ShelterGrowth()
     {
         foreach(var map in Enum.GetValues<Valley>())
@@ -195,7 +124,7 @@ static class WinterChecks
             int sheltered=t.Sites.Count(s=>s.HomeBeds>0 && s.Occupants>0 && t.Sheltered(s.X,s.Z));
             Console.WriteLine($"{map} {seed} people {t.Villagers}/{t.Beds} full {full} sheltered {sheltered} logs {t.HeatDemand} missed {missed} blocked {blocked}");
             if(full==0) Console.WriteLine($"Day {t.Day} {t.NextOrder().Detail} planks {t.Available(Good.Plank)} bread {t.Available(Good.Bread)}");
-            int baseline=map==Valley.Crown ? (seed==7 ? 18 : 20) : 32;
+            const int baseline=32;
             Check(t.Beds>=baseline && t.Villagers>=baseline && missed==0,"Preserve beds and fed population");
             Check(blocked==0 && t.ValidHomes() && t.ValidSquare() && !t.StressTest,"Ordinary growth and access");
         }
@@ -404,7 +333,7 @@ static class WinterChecks
 
     public static void Pacing()
     {
-        foreach(var map in new[]{Valley.Meadow,Valley.Pine})
+        foreach(var map in Enum.GetValues<Valley>())
         foreach(var mode in Enum.GetValues<Difficulty>())
         foreach(bool trial in new[]{false,true})
         {
@@ -562,7 +491,7 @@ static class WinterChecks
 
     public static void Year()
     {
-        foreach(var map in new[]{Valley.Meadow,Valley.Pine})
+        foreach(var map in Enum.GetValues<Valley>())
         {
             var t=Town.NewValley(7,map,Difficulty.Normal);
             t.DayTick=Town.DaySeconds*20/4;

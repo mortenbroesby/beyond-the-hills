@@ -329,8 +329,9 @@ namespace Hills
                     frame=454;
                     Debug.Log("VALLEY lantern equip and recovery passed");
                     return ProofAction.Hold;
-                case 455: case 456:
-                    StartSettlementProof(frame==455 ? Valley.Pine : Valley.Crown);
+                case 455: return ProofAction.Hold;
+                case 456:
+                    StartSettlementProof(Valley.Meadow);
                     ScoutSecret(Secret.Cabin);
                     return ProofAction.Hold;
                 case 457:

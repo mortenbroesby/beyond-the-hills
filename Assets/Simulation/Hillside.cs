@@ -21,6 +21,13 @@ namespace Hills
         public int HighlandX => -9;
         public int HighlandZ => -10;
 
+        public static Town RiverMeadow(int seed,Difficulty mode,bool village,bool highlands=true)
+        {
+            var t=village ? InhabitedVillage(seed,mode) : NewJourney(seed,mode);
+            t.Hillside=highlands;
+            return t;
+        }
+
         public static Town HillsideVillage()
         {
             var t=NewVillage(9,Difficulty.Easy);

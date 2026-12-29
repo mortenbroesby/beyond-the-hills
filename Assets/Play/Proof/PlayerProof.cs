@@ -502,7 +502,7 @@ namespace Hills
             {
                 case 1:
                     difficulty=Difficulty.Hard;
-                    chosenValley=Valley.Crown;
+                    chosenValley=Valley.Meadow;
                     BeginVillageProof();
                     OpenFoodReport();
                     if(town.Tutorial!=Lesson.Off || town.CoveredAtNextSupper()!=0) throw new Exception("Hard start");
@@ -1987,7 +1987,7 @@ namespace Hills
             if(step==1)
             {
                 difficulty=Difficulty.Easy;
-                chosenValley=Valley.Crown;
+                chosenValley=Valley.Meadow;
                 BeginVillageProof();
                 town.Trees.Clear();
                 town.SetStock(Good.Plank,8);
@@ -2024,24 +2024,24 @@ namespace Hills
 
         ProofAction CheckBanks(int step)
         {
-            void Start(bool sea)
+            void Start()
             {
-                trial=sea ? Trial.Coast : Trial.River;
-                GuestAction(sea ? "Try coast" : "Try river");
+                trial=Trial.River;
+                GuestAction("Try river");
                 if(!temporary || saved==null || Personal || !target.HasValue || pinnedBank==null ||
-                    town.Sites.Count!=1 || town.Available(Good.Plank)!=3) throw new Exception("Fishing start");
+                    town.Sites.Count!=1 || town.Available(Good.Plank)!=5) throw new Exception("Fishing start");
             }
-            void Build(bool sea)
+            void Build()
             {
                 GuestAction("Build here");
                 if(pinnedBank!=null || town.Sites.Count!=2) throw new Exception("Single fishing order");
                 for(int i=0;i<80 && !town.Workers.Exists(w=>w.Task==Work.Fishing);i++) Advance(1);
                 var w=town.Workers.Find(person=>person.Task==Work.Fishing);
-                if(w==null || (town.SeaDistance(w.PickupX,w.PickupZ)==1)!=sea || !Save())
+                if(w==null || (town.SeaDistance(w.PickupX,w.PickupZ)==1) || !Save())
                     throw new Exception("Check actual bank");
                 StartValley(saved);
                 Advance((Town.SupperTick-town.DayTick)/20f);
-                if(town.LastSupper!=(sea?7:8) || town.Today.Fresh.Made!=(sea?1:5))
+                if(town.LastSupper!=8 || town.Today.Fresh.Made!=7)
                     throw new Exception($"Supper {town.LastSupper} caught {town.Today.Fresh.Made}");
                 Open(Panel.Overview);
             }
@@ -2051,33 +2051,24 @@ namespace Hills
                     BeginVillageProof();
                     ReturnToTitle();
                     regularCheckpoint=JsonUtility.ToJson(saved);
-                    Start(false);
+                    Start();
                     Shot("River");
                     break;
                 case 2:
                     GuestAction("Unpin");
                     RotatePlan();
                     GuestAction("Pin site to compare");
-                    ShowBank(new Vector2Int(12,-13),0);
+                    ShowBank(new Vector2Int(3,-5),0);
                     RefreshScreen();
                     if(otherWalk.Bank!="River") throw new Exception("Pinned river");
                     GuestAction("View river · "+otherWalk.Time+"  ›");
-                    if(planFacing!=1 || target!=new Vector2Int(1,-3)) throw new Exception("Restore pinned plan");
+                    if(planFacing!=1 || target!=new Vector2Int(3,0)) throw new Exception("Restore pinned plan");
                     GuestAction("Cancel");
                     if(pinnedBank!=null || town.Sites.Count!=1) throw new Exception("Clear unused plan");
                     ReturnToTitle();
-                    Start(false);
-                    Build(false);
+                    Start();
+                    Build();
                     Shot("RiverSupper");
-                    break;
-                case 3:
-                    ReturnToTitle();
-                    Start(true);
-                    Shot("Coast");
-                    break;
-                case 4:
-                    Build(true);
-                    Shot("SeaSupper");
                     break;
                 case 5:
                     ReturnToTitle();
@@ -2123,12 +2114,13 @@ namespace Hills
                     break;
                 case 6:
                     Map();
-                    chosenValley=Valley.Crown;
+                    chosenValley=Valley.Meadow;
                     BeginVillageProof();
                     town.Trees.Clear();
                     town.SetStock(Good.Plank,8);
-                    ProofPlot(Kind.Quarry,-5,0);
-                    if(town.SeamAt(-5,0)!=StoneSeam.Highland) throw new Exception("Highland");
+                    Array.Fill(town.Discovered,-1);
+                    ProofPlot(Kind.Quarry,-10,-27);
+                    if(town.SeamAt(-10,-27)!=StoneSeam.Highland) throw new Exception("Highland");
                     Shot("Seam");
                     break;
                 case 7:
@@ -2147,8 +2139,8 @@ namespace Hills
                     StartValley(saved);
                     if(town.HighlandCuts!=left) throw new Exception("Seam changed on restore");
                     bool found=false;
-                    for(int z=-6;z<=6 && !found;z++)
-                        for(int x=-7;x<=7;x++)
+                    for(int z=-33;z<=-21 && !found;z++)
+                        for(int x=-16;x<=-4;x++)
                             if(town.CanPlace(Kind.Quarry,x,z) && town.SeamAt(x,z)==StoneSeam.Highland)
                             {
                                 ProofPlot(Kind.Quarry,x,z);
@@ -2601,7 +2593,7 @@ namespace Hills
                 "crowd" => (0,145),
                 "cast-crowd" => (0,266),
                 "light-cost" => (0,6),
-                "hillside" => (0,35),
+                "hillside" => (0,38),
                 "nordic" => (0,40),
                 "daylight" => (0,10),
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),
@@ -2731,7 +2723,6 @@ namespace Hills
                     "winter" => CheckWinter(frame),
                     "gueststores" => CheckGuestStores(frame),
                     "space" => CheckSpaceTrial(frame),
-                    "cottages" => CheckWinterHomes(frame,true),
                     "winterhomes" => CheckWinterHomes(frame),
                     "growth" => CheckGrowth(frame),
                     "household" => CheckHousehold(frame),

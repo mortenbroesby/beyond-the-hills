@@ -14,7 +14,7 @@ namespace Hills
                 var (valley,report)=trial switch {
                     Trial.Guest=>(Town.GuestValley(),Panel.Growth),
                     Trial.Space=>(Town.SpaceValley(),Panel.Growth),
-                    Trial.River or Trial.Coast=>(Town.FishingValley(),Panel.Map),
+                    Trial.River=>(Town.FishingValley(),Panel.Map),
                     Trial.Joinery=>(Town.JoineryValley(),Panel.Map),
                     Trial.BreadA or Trial.BreadB=>(Town.BreadValley(trial==Trial.BreadA),Panel.Overview),
                     Trial.Crossing=>(Town.CrossingValley(),Panel.Map),
@@ -27,15 +27,15 @@ namespace Hills
                 projectPlan=null;
                 projectPage=0;
                 if(trial==Trial.Crossing) OpenRiverMap();
-                else if(trial is Trial.River or Trial.Coast)
+                else if(trial is Trial.River)
                 {
-                    var river=new Vector2Int(1,-3);
-                    var coast=new Vector2Int(12,-13);
+                    var river=new Vector2Int(3,0);
+                    var upstream=new Vector2Int(3,-5);
                     world.Turn(1,true);
                     world.Size=zoom=narrow ? 7 : 5;
                     PlaceMode(Kind.Fishery);
-                    pinnedBank=(trial==Trial.River ? coast : river,0);
-                    ShowBank(trial==Trial.River ? river : coast,0);
+                    pinnedBank=(upstream,0);
+                    ShowBank(river,0);
                 }
                 else if(trial==Trial.Joinery) SelectSite(town.Sites.FindIndex(s=>s.Kind==Kind.Carpenter),true);
                 else Open(report);
@@ -47,20 +47,13 @@ namespace Hills
 
         Difficulty difficulty=Difficulty.Normal;
         bool shortFirstYear;
+        bool highlands=true;
 
         void StartMeadow(bool village)
         {
-            if(village)
-            {
-                StartValley(null,Town.InhabitedVillage(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
-                Open(Panel.Planner);
-                Save();
-            }
-            else
-            {
-                StartValley(null,Town.NewJourney(UnityEngine.Random.Range(0,int.MaxValue),difficulty));
-                if(saved!=null) Save();
-            }
+            StartValley(null,Town.RiverMeadow(UnityEngine.Random.Range(0,int.MaxValue),difficulty,village,highlands));
+            if(village) Open(Panel.Planner);
+            if(village || saved!=null) Save();
         }
 
         void JourneySetup()
@@ -70,24 +63,26 @@ namespace Hills
             var frame=new Rect(x,y,352,456);
             Box(new Rect(x-1,y+3,354,456),Ink,18);
             Satin(frame,new Rect(0,396,352,456));
-            Label(x,y+9,352,44,ValleyName(Valley.Meadow),29,true,Cream);
             void Heading(float top,string title,float gap)
             {
                 Rule(x+22,top+14,154-gap);
                 Rule(x+176+gap,top+14,154-gap);
                 Label(x,top,352,28,title,16,true,Gold);
             }
-            Heading(y+52,"Difficulty",49);
-            void Mode(float left,Difficulty value,string text)
+            bool Choice(float left,float row,string text,bool selected,int size)
             {
-                var hit=new Rect(left,y+88,152,48);
-                bool selected=difficulty==value;
+                var hit=new Rect(left,row,152,48);
                 float top=SatinPlate(hit,selected?176:0,324);
-                Label(left,top,152,48,text,19,true,selected ? new Color32(62,45,23,255) : Cream);
-                if(ActionAt(hit,text)) difficulty=value;
+                // The selected plate has a painted tick in its left margin.
+                int inset=selected ? 24 : 0;
+                Label(left+inset,top,152-inset,48,text,size,true,selected ? new Color32(62,45,23,255) : Cream);
+                return ActionAt(hit,text);
             }
-            Mode(x+18,Difficulty.Easy,"Easy");
-            Mode(x+182,Difficulty.Normal,"Normal");
+            if(Choice(x+18,y+9,"Meadow",!highlands,18)) highlands=false;
+            if(Choice(x+182,y+9,"Highlands",highlands,18)) highlands=true;
+            Heading(y+57,"Difficulty",49);
+            if(Choice(x+18,y+88,"Easy",difficulty==Difficulty.Easy,19)) difficulty=Difficulty.Easy;
+            if(Choice(x+182,y+88,"Normal",difficulty==Difficulty.Normal,19)) difficulty=Difficulty.Normal;
             Label(x,y+139,352,26,difficulty==Difficulty.Easy ?
                 "Winter crops grow at 75% speed." : "Winter crops grow at 50% speed.",15,false,Cream);
             Heading(y+161,"Choose your start",78);
@@ -121,7 +116,7 @@ namespace Hills
             if(LandingButton(new Rect(x+68,y+391,216,48),"Back",false)) Back();
         }
 
-        // Other maps and legacy setups are fixtures for the Mac player proofs.
+        // Legacy setups are fixtures for the Mac player proofs.
         void BeginValley(bool? mayor)
         {
             bool replace=saved!=null;

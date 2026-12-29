@@ -81,9 +81,9 @@ static class StonePlotChecks
         Until(tight,()=>tight.Available(Good.Stone)==capacity);
         Check(mine.ReadyCount==0 && mine.MadeToday==2,"Collect held stone once after freeing room");
 
-        var t=ValleyTown(Valley.Crown);
-        Check(t.CanPlace(Kind.Quarry,-5,0) && t.SeamAt(-5,0)==StoneSeam.Highland,"Crown highland");
-        var quarry=new Site{Kind=Kind.Quarry,X=-5,Complete=true};
+        var t=ValleyTown();
+        Check(t.CanPlace(Kind.Quarry,-10,-27) && t.SeamAt(-10,-27)==StoneSeam.Highland,"Meadow highland");
+        var quarry=new Site{Kind=Kind.Quarry,X=-10,Z=-27,Complete=true};
         t.Sites.Add(quarry);
         Until(t,()=>t.Workers.Any(w=>w.Task==Work.Processing));
         t.Suspend(1);
@@ -98,14 +98,14 @@ static class StonePlotChecks
         Until(t,()=>t.Available(Good.Stone)>=16);
         Check(t.Today.Goods[(int)Good.Stone].Made==16,"Sixteen stones delivered from eight cuts");
         Check(t.Demolish(1),"Retire spent quarry");
-        var replacement=new Site{Kind=Kind.Quarry,X=-6,Complete=true};
+        var replacement=new Site{Kind=Kind.Quarry,X=-10,Z=-27,Complete=true};
         t.Sites.Add(replacement);
         Until(t,()=>replacement.MadeToday>0);
         Check(replacement.MadeToday==1 && t.HighlandCuts==0,"Rebuilding keeps ordinary output");
         t.HighlandCuts=-1;
         Check(!t.ValidIndustry(),"Invalid depletion");
-        var gold=ValleyTown(Valley.Crown);
-        gold.Sites.Add(new Site{Kind=Kind.Quarry,X=-5,Complete=true});
+        var gold=ValleyTown();
+        gold.Sites.Add(new Site{Kind=Kind.Quarry,X=-10,Z=-27,Complete=true});
         Until(gold,()=>gold.Workers.Any(w=>w.Task==Work.Processing));
         var cutter=gold.Workers.First(w=>w.Task==Work.Processing);
         cutter.Slots[0]=new PackSlot{Tool=Gear.Pickaxe,Count=1,Fit=Fitting.Gold};
@@ -146,10 +146,11 @@ static class StonePlotChecks
         neighbour.Complete=true;
         Check(t2.Sheltered(-5,0) && t2.HeatDemand==0,"Empty house shelters neighbour without heat");
         Check(t2.Demolish(1) && !t2.Sheltered(-5,0),"Demolition changes exposure");
-        var pine=ValleyTown(Valley.Pine);
-        Check(pine.CanPlace(Kind.Cottage,5,2) && pine.Sheltered(5,2),"Known ridge");
-        Array.Clear(pine.Discovered);
-        Check(!pine.Sheltered(5,2),"No hidden ridge advice");
+        var hill=Town.RiverMeadow(9,Difficulty.Easy,false);
+        Array.Fill(hill.Discovered,-1);
+        Check(hill.Sheltered(-9,-9),"Known ridge");
+        Array.Clear(hill.Discovered);
+        Check(!hill.Sheltered(-9,-9),"No hidden ridge advice");
     }
 
     public static void Run()

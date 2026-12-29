@@ -25,16 +25,33 @@ namespace Hills
             switch(step)
             {
                 case 1:
-                    StartValley(null,Town.NewVillage(17,Difficulty.Normal,appointMayor:true));
-                    ReturnToTitle();
-                    Settings();
+                    highlands=true;
+                    StartMeadow(false);
+                    if(temporary || !town.SoloJourney || !world.Sculpted || !Save() || ValleySave.Load()==null)
+                        throw new Exception("Missing personal highlands");
+                    Shot("SoloMeadow");
                     break;
-                case 2: SubmitButton(dialogRoot.Q<Button>("Scenarios")); break;
-                case 3: Shot("Scenarios"); break;
+                case 2:
+                    StartMeadow(true);
+                    if(temporary || panel!=Panel.Planner || !world.Sculpted || ValleySave.Load()?.ChoosingMayor!=true)
+                        throw new Exception("Missing village highlands");
+                    Shot("VillageMeadow");
+                    break;
+                case 3:
+                    Map();
+                    if(town.ShapeLand(-5,-13,Earthwork.Raise,0)!=null || !Save())
+                        throw new Exception("Meadow earthworks");
+                    StartValley(ValleySave.Load());
+                    if(town.LandRevision!=1 || !world.Sculpted) throw new Exception("Meadow recovery");
+                    View(-9,-10,10);
+                    Shot("Meadow");
+                    break;
                 case 4:
-                    SubmitButton(dialogRoot.Q<Button>("Hillside village"));
-                    if(!temporary || !overview || !town.Hillside || !world.Sculpted || saved==null ||
-                        ValleySave.Parse(JsonUtility.ToJson(saved))!=null) throw new Exception("Missing trial");
+                    temporary=true;
+                    saved=null;
+                    StartValley(null,Town.HillsideVillage());
+                    View(-9,-10,9);
+                    if(!Save()) throw new Exception("Missing fixture");
                     break;
                 case 5: Shot("Arrival"); break;
                 case 6:
@@ -171,6 +188,20 @@ namespace Hills
                     View(-9,-9,3);
                     world.CheckExcavation(-1);
                     Shot("QuarryRemoved");
+                    break;
+                case 35:
+                    ReturnToTitle();
+                    Open(Panel.Journey);
+                    Shot("Maps");
+                    break;
+                case 36: case 37:
+                    if(step==37) { ReturnToTitle(); Open(Panel.Journey); }
+                    GuestAction("Meadow");
+                    if(step==36) Shot("MeadowChoice");
+                    GuestAction(step==36 ? "Start as Runa" : "Start with a village");
+                    if(town.SoloJourney!=(step==36) || world.Sculpted || !Save() || ValleySave.Load()?.Town.Hillside!=false)
+                        throw new Exception("Flat opening");
+                    Shot(step==36 ? "FlatRuna" : "FlatVillage");
                     break;
             }
             return ProofAction.Hold;
