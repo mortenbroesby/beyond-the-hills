@@ -1,3 +1,5 @@
 Use the existing cached Hall mesh for the village, personal play, preview and inspector. Fit the roof and tower into the same plan and preserve access to the bread shelves and gate. Use a dark carved recess, handmade crossed finials and a golden sun as the front bearing. Give the open tower a shaped bronze bell, visible clapper, hanging beam and weather vane. Retain three long-wall bays, an aligned smoke outlet and an unobstructed rear walking row. Compare with the concept and current model at fixed camera angles and at play scale. Owner aesthetic acceptance remains open.
 
 Restore the clean model from 37f4e064, retaining original shingle variation and sparse moss. Remove added foot wear, rain staining and sun bleaching.
+
+Pass the completed hall position and facing to the meadow when structures change. Blend a softly irregular rounded loop with the existing earth treatment, widening under the steps. Preserve the clean mesh and let roads join the loop without new road edges. Exclude plans and solo shelters.

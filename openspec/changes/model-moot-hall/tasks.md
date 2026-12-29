@@ -10,3 +10,6 @@ Initial model tested in Unity 6000.3.31f1 ProofMac with hall at 1260×800, 390×
 Compared the clean and worn ProofMac captures at matching zoom. Repeated hall at all three window sizes, stave and bread-shift with the worn mesh. All five passed. The owner selected the hybrid concept. Final model feedback remains open.
 
 - [x] 6. Restore the selected clean hall and confirm exact geometry source, strict validation and coverage.
+
+- [ ] 7. Fit the selected earth loop around the finished hall without adding road edges or changing the clean model.
+- [ ] 8. Compare packaged entrance, rear, village zoom and phone dimensions with the study. Check road and square joins, validate and review.

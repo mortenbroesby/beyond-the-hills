@@ -11,3 +11,5 @@ Replace the completed hall exterior with a honey timber truss, flared shingled g
 Decisions 11, 12, 15, 19, 22 and 27. Exterior and matching player proof only. No new building, event, audio, production or UI rules.
 
 The owner chose the clean model after a visual comparison. Path ideas remain concept art only.
+
+The owner selected Earth after comparing grass and paving. Add a narrow packed-earth apron around the completed clean hall. Under decision 02 this is fixed landscaping like the inn approach. Players retain control of the road network.
