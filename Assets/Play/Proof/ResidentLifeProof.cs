@@ -1526,6 +1526,34 @@ namespace Hills
             SelectSite(0,true);
         }
 
+        ProofAction CheckGreetings(int step)
+        {
+            if(step==1)
+            {
+                var village=new Town();
+                if(!village.BuildSquare(0,5)) throw new Exception("Place greeting square");
+                village.DayTick=24*20-1;
+                village.Tick(2.95f);
+                var guest=village.Workers.Find(w=>w.Task==Work.Square);
+                if(guest==null || guest.Timer<100 || village.GreetingPartner(guest)==null) throw new Exception("Missing square pair");
+                village.Tick((guest.Timer-100)/20f);
+                StartValley(null,village);
+                paused=true;
+                reduced=false;
+                world.Size=1.6f;
+                world.Focus(0,5);
+            }
+            if(step==4) Shot("Greeting");
+            if(step==5) town.Tick(.6f);
+            if(step==7) Shot("Nod");
+            if(step==8) town.Tick(2.4f);
+            if(step==10) Shot("Reply");
+            if(step==11) reduced=true;
+            if(step==5 || step==8 || step==11) world.Refresh(0,reduced);
+            if(step==13) Shot("Quiet");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSquare(int step)
         {
             switch(step)
