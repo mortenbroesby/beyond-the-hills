@@ -48,3 +48,14 @@ The timber longhouse SHALL shade the area beneath its own eaves.
 #### Scenario: Inspect either slope
 - **WHEN** viewing the longhouse from each of the four map bearings
 - **THEN** no diagonal band of wall shade cuts across either shingled slope
+
+### Requirement: Receive a quarry load
+The quarry SHALL bring its loaded basket within reach of the operator before collection.
+
+#### Scenario: Collect from the basket
+- **WHEN** a resident finishes winding up a quarry load
+- **THEN** the jib and suspended load swing together above the lip, the resident reaches into the lowered basket with both hands, and collection leaves an empty basket returning over the pit
+
+#### Scenario: Quiet derrick
+- **WHEN** reduced motion is enabled or production is interrupted
+- **THEN** the basket parks empty without an extra delivery or an abandoned load

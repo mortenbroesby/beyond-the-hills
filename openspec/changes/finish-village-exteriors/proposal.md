@@ -21,3 +21,7 @@ The owner spotted stones riding down into the pit and workers swinging at empty 
 ## Roof shade and quarry pickup
 
 Owner review identified dark triangular patches across both slopes of the timber longhouse and a delayed quarry cut. Keep the existing shingles and hoods. Follow the actual ridge when shading the walls and show the stone leaving the floor as the basket reaches it.
+
+## Turn the derrick for collection
+
+The owner wants the worker to take stone from the basket. Bring the working end of the quarry crane to the path after the loaded lift. Keep the deck and pit fixed. Keep the current station, economy and controls under decisions 11, 12 and 27.

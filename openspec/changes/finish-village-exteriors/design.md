@@ -27,3 +27,7 @@ The trade-shift proof still explicitly demands a swinging pick. Replace that exp
 The longhouse ridge runs along local X. The generic eaves shader projects a slope across X, drawing diagonal bands through the shingles even before the smoke hood change. Pass this home's roof section from the model to the shared shader. Keep the ordinary hall and other building defaults. Compare front, back and both ends in the player.
 
 Use the existing spiral order to guide the basket to the next exposed section at its current depth. Keep the line attached. Switch the bed and stone basket together at floor contact, then hold during the lift. The visible cut anticipates production. Suspension, interruption and reduced motion display the committed bed. Completion must not double count. Leave the final bed and copper production alone. Extend the trade proof to check the bed and load together.
+
+## Handoff at the apron
+
+Separate the jib and head pulley from the braced support. Use one pivot above the winch, with the rope routed through the pivot. Use the existing batch clock to raise clear of the pit, swing the loaded skip to the gate and lower to a two-handed reach. Move the worker from the crank to the path and match both hands to the load just before the existing collection tick. Let the empty jib return with world motion. Preserve pause, reduced motion, site facing, suspension, copper, delivery, construction and same-build recovery. Use the standard trade proof and inspect player frames before, during and after collection. Do not retain diagnostic camera code.
