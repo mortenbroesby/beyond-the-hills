@@ -6,7 +6,7 @@ Use the journal and the existing catch, camp, meal, trading post, mill, shelter 
 
 ## Story and follow-through
 
-Signe writes about the quiet wheel and supper by the river. Explore a boat landing, a postal bird with a sealed letter, character-specific enclosures, a hand-drawn clue and an evening invitation. Reuse models only where the physical action and scale fit. Review new models in the player before adoption. Keep the broken crossing, hillside lights, abandoned home, sign, chest and stranger's letter as linked discoveries to develop without gating ordinary play.
+Signe writes about the quiet wheel and supper by the river. Explore a boat landing, Signe carrying a sealed letter, character-specific enclosures, a hand-drawn clue and an evening invitation. Reuse models only where the physical action and scale fit. Review new models in the player before adoption. Keep the broken crossing, hillside lights, abandoned home, sign, chest and stranger's letter as linked discoveries to develop without gating ordinary play.
 
 ## Checks
 
@@ -14,4 +14,4 @@ Compare portrait and desktop. Exercise complete and skipped arrival, reduced mot
 
 ## Second cut
 
-The owner found the entrance short on flair and several games too slight. Show the weight of the boat in the water, carry the letter in view and let an action visibly change the subject of each game. Prefer a smaller set of distinct, replayable activities. Keep the first cut available for comparison. Validate full motion and bypass side by side before adoption.
+The owner found the entrance short on flair and several games too slight. Show the weight of the boat in the water, carry the letter in view and let an action visibly change the subject of each game. The owner rejected the bird. Signe meets Runa on shore and hands her the letter. Keep the six games available for comparison until the owner selects which to develop. Keep the first cut available for comparison. Validate full motion and bypass side by side before adoption.

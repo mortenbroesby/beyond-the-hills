@@ -38,7 +38,7 @@ The introduction and optional games SHALL show the consequences of movement and 
 
 #### Scenario: Approaching the bank
 - **WHEN** the boat approaches land
-- **THEN** its motion leaves a wake that settles at the bank and the delivery is visible before the letter opens
+- **THEN** its motion leaves a wake that settles at the bank and Runa steps ashore to take the letter directly from Signe
 
 #### Scenario: A player throws a stone
 - **WHEN** a player throws a stone in the skipping game
