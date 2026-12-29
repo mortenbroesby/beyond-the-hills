@@ -2569,7 +2569,7 @@ namespace Hills
                 "bread-staff" => (540,544),
                 "bread-route" => (544,549),
                 "orders" => (1816,1822),
-                "trade-shift" => (1802,1816),
+                "trade-shift" => (1802,1819),
                 "bread-shift" => (800,1802),
                 "roots" => (0,12),
                 "fields" => (549,556),

@@ -903,17 +903,7 @@ namespace Hills
                 }
             }
             if(kind==Kind.School) SchoolTower(eave+rise,roof);
-            if(lodge)
-            {
-                ChoppingBlock();
-                // Split rounds under the open eave, showing end grain from the gate.
-                for(int row=0;row<3;row++)
-                for(int i=0;i<4-row;i++)
-                {
-                    float x=-.94f+.188f*i+.094f*row,y=.34f+.162f*row;
-                    Log(new Vector3(x,y,-.235f+.042f*(i%2)),new Vector3(x,y,.44f),.096f,Bark,Heart);
-                }
-            }
+            if(lodge) ChoppingBlock();
             if(kind==Kind.Bakery)
             {
                 float height=OvenFlue.y;

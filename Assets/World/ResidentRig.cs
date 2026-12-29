@@ -87,7 +87,11 @@ namespace Hills
             previous=pose;
             bool loaded=cargo!=Good.None;
             float wave=Sin(2*PI*cycle)*weight;
-            float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-strike*.035f;
+            // A saw stroke comes from the elbow. Keep the bracing shoulder
+            // over the work instead of dipping the whole body on every push.
+            bool sawing=hold==Hold.Saw;
+            float drive=sawing ? (.51f+.19f*strike)*lift : strike;
+            float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-drive*.035f;
             bool building=hold is Hold.Builder or Hold.Saw;
             bool cradle=hold is Hold.Trout or Hold.Timber;
             bool trout=hold==Hold.Trout && traveller!=null;
@@ -99,8 +103,8 @@ namespace Hills
             var shift=new Vector3(.018f*wave-.023f*brace,rise-.166f*tend-.032f*brace,-.046f*tend-.025f*brace);
             var pivot=Vector3.up*.55f;
             var torso=Matrix4x4.Translate(pivot+shift)*Matrix4x4.Rotate(
-                Quaternion.Euler((cradle ? 2 : loaded ? 7 : 0)+run*10+strike*16+46*tend+brace*10,
-                    loaded ? wave*3 : wave*8+brace*(18-24*strike),brace*4-wave*(cradle ? 3 : 0)))*Matrix4x4.Translate(-pivot);
+                Quaternion.Euler((cradle ? 2 : loaded ? 7 : 0)+run*10+drive*16+46*tend+brace*10,
+                    loaded ? wave*3 : wave*8+brace*(18-24*drive),brace*4-wave*(cradle ? 3 : 0)))*Matrix4x4.Translate(-pivot);
             var handle=shift+new Vector3(0,.64f-.17f*tend,.245f+.144f*tend);
             LoadRotation=cradle ? Quaternion.Euler(2*settle,5*wave,2*wave+(hold==Hold.Trout ? -6 : -4)) : Quaternion.identity;
             if(trout)
@@ -159,7 +163,7 @@ namespace Hills
                     if(building)
                     {
                         // Sweep out in an arc and land the face on the peg at 90 degrees.
-                        raised=shoulder+new Vector3(.118f,.216f,.093f);
+                        raised=shoulder+new Vector3(.097f,.104f,.145f);
                         impact=new Vector3(.138f,.438f,.442f)+new Vector3(0,.063f,-.172f)/stature;
                     }
                     if(flint)
@@ -169,8 +173,14 @@ namespace Hills
                     }
                     var arc=Vector3.Lerp(raised,impact,strike);
                     if(flint) arc+=new Vector3(.015f,.046f,.09f)*Sin(PI*strike);
-                    if(hold==Hold.Saw) arc=new Vector3(.235f,.418f+.092f/stature,.103f+.154f*strike);
-                    else if(building) arc+=new Vector3(.035f,.04f,.092f)*Sin(PI*strike);
+                    if(sawing)
+                    {
+                        // Leave the wooden guard short of the near edge even
+                        // for short builders. The saw itself has a fixed length.
+                        float travel=Lerp(.044f,.31f-.114f/stature,strike);
+                        arc=new Vector3(.235f,.418f+.092f/stature,travel);
+                    }
+                    else if(building) arc+=new Vector3(.021f,.034f,.064f)*Sin(PI*strike);
                     hand=Vector3.Lerp(hand,arc,lift);
                     ToolGrip=hand*stature;
                 }

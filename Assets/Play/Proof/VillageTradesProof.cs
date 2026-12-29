@@ -354,15 +354,28 @@ namespace Hills
                     break;
                 case 5:
                     world.Turn(-2,true);
-                    Wait(()=>town.Sites[2].Logs>0);
-                    FrameWorkshop(-4,-1,2.2f);
-                    ViewTrade("SawLog");
+                    FrameWorkshop(-7,4,2.25f);
+                    if(town.Sites[1].Logs!=0) throw new Exception("Expected empty lodge before felling");
+                    ViewTrade("EmptyLodge");
                     break;
                 case 6:
+                    Wait(()=>town.Sites[1].Logs>0);
+                    ViewTrade("StockedLodge");
+                    break;
+                case 7:
+                    Wait(()=>town.Sites[1].Logs==0 && Job(Work.HaulLog)!=null);
+                    ViewTrade("CollectedLodge");
+                    break;
+                case 8:
+                    Wait(()=>town.Sites[2].Logs>0);
+                    FrameWorkshop(-7,-1,2.2f);
+                    ViewTrade("SawLog");
+                    break;
+                case 9:
                     Wait(()=>town.Sites[2].ReadyCount>0);
                     ViewTrade("CutBoards");
                     break;
-                case 7:
+                case 10:
                     BeginVillageProof();
                     town.Trees.Clear();
                     town.SetStock(Good.Stone,0);
@@ -391,14 +404,14 @@ namespace Hills
                     Wait(()=>operatorAtDrum.Timer==1);
                     world.CheckQuarryPickup(1);
                     break;
-                case 8:
+                case 11:
                     Wait(()=>town.Workers.Exists(w=>w.Cargo==Good.Stone && w.Steps>0));
                     world.CheckSkip(1,false,1,1);
                     world.Refresh(.5f);
                     world.CheckQuarryReturn(1);
                     ViewTrade("CarryStone",town.Workers.Find(w=>w.Cargo==Good.Stone));
                     break;
-                case 9:
+                case 12:
                     SeedStudy(Study.Milling);
                     town.SetStock(Good.Plank,6);
                     if(!town.Place(Kind.Windmill,3,0)) throw new Exception("Stone yard");
@@ -406,11 +419,11 @@ namespace Hills
                     FrameWorkshop(3,0,2.2f);
                     ViewTrade("FirstStone");
                     break;
-                case 10:
+                case 13:
                     Wait(()=>town.Sites[2].Stones==2);
                     ViewTrade("SecondStone");
                     break;
-                case 11:
+                case 14:
                     BeginVillageProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Metalworking);
@@ -424,7 +437,7 @@ namespace Hills
                     FrameFiring(1);
                     ViewTrade("KilnLog");
                     break;
-                case 12:
+                case 15:
                     Wait(()=>town.Charcoal==2);
                     if(!town.OrderBatch(2)) throw new Exception("No smelt");
                     FrameFiring(2);
@@ -432,12 +445,12 @@ namespace Hills
                     FrameWorkshop(3,0,2.1f);
                     ViewTrade("SmithStrike");
                     break;
-                case 13:
+                case 16:
                     world.Turn(1,true);
                     Wait(()=>town.Workers.Exists(w=>w.Metal==MetalLoad.Iron && w.Steps>0));
                     ViewTrade("CarryIron",town.Workers.Find(w=>w.Metal==MetalLoad.Iron));
                     break;
-                case 14:
+                case 17:
                     Wait(()=>town.Iron==1);
                     world.VerifyTrades();
                     return ProofAction.Finish;
