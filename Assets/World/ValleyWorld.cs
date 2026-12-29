@@ -65,7 +65,7 @@ namespace Hills
             enclosedFire=Keep(new Material(fireShader));
             materials = new[] {terrain,paint,shade,lowPaint,openFire,enclosedFire};
             Figures();
-            outdoors=new[]{terrain,paint,shade,grainSoil,lowPaint,solidSurface,fog,figureWood,figureKnit};
+            outdoors=new[]{terrain,paint,shade,grainSoil,lowPaint,solidSurface,ovenPlaster,fog,figureWood,figureKnit};
             Refresh(0);
         }
 
