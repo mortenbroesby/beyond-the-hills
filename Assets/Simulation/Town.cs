@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace Hills
 {
+    public enum WorkPurpose { None, Supper, Winter, Heat, Build, Help }
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager }
     public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bonfire, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom, WildBerries, Recreation, KitchenHarvest }
@@ -110,6 +111,7 @@ namespace Hills
         public void ClearPreviousFoot() => HasPreviousFoot = false;
 
         public Work Task;
+        public WorkPurpose Purpose;
         public Good Cargo, Product;
         public bool CartLog, PairedStone, SalvagedSet, Salvaging;
         public PackSlot Freight;
@@ -149,6 +151,7 @@ namespace Hills
         internal void GoHome()
         {
             if(Cargo==Good.None && !Basket) HaulTrip=0;
+            Purpose=WorkPurpose.None;
             Task = Work.Back;
             ReturningFromInn=false;
             TimedOuting=false;

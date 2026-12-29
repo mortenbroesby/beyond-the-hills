@@ -239,6 +239,7 @@ namespace Hills
 
         void Back()
         {
+            if(panel==Panel.Map && follow>=0 && workerDetails) { workerDetails=false; return; }
             if(panel==Panel.FreeTime && scheduleOrigin!=Panel.Map) { Open(scheduleOrigin); return; }
             if(panel is Panel.Ledger or Panel.People)
             {
@@ -324,7 +325,7 @@ namespace Hills
             return Personal;
         }
 
-        void Deselect() { motorPage=false; workplacePage=false; salvageGate=null; follow=site=-1; atlas=false; }
+        void Deselect() { workerDetails=false; motorPage=false; workplacePage=false; salvageGate=null; follow=site=-1; atlas=false; }
         void Centre()
         {
             Map();
@@ -771,12 +772,12 @@ namespace Hills
             {
                 var watched=town.Workers[follow];
                 var point=world.Feet(watched);
-                if(town.NeighboursOpen && !watched.Adventurer)
+                if(!watched.Adventurer)
                 {
                     // Frame the feet in the space left by the neighbour inspector.
                     var view=world.View;
                     var centre=new Vector2(view.pixelWidth,view.pixelHeight)*.5f;
-                    var offset=narrow ? new Vector2(0,158*scale) : new Vector2(174*scale,0);
+                    var offset=narrow ? new Vector2(0,(town.NeighboursOpen ? 158 : 134)*scale) : new Vector2(174*scale,0);
                     point+=world.GroundAt(centre-offset)-world.Centre;
                 }
                 var next=Vector2.Lerp(world.Centre,point,blend);
