@@ -37,3 +37,7 @@ Compare a fixed seed crowded day and a controlled pickup with the same initial c
 ## Busy workplace pass
 
 Measure actual worker visits and supply queries in the two 32-resident days first. Limit the shortcut to routine site selection after directed work and appointments. A local summary may rule out a search only when neither a candidate nor an existing assignment can affect the answer. Preserve live checks for ambiguous cases, relief crews and special staff. Keep all status and supply evaluation in place. Rebuild within each step, with no saved cache, per-step allocation or Unity dependency. Compare the same Release workloads and serialized traces, including retry on the next step. Discard shortcuts that lose useful results or consistently cost more than they save.
+
+## Hauler searches
+
+Count roster construction, slot probes and trip checks over the same crowded workloads. Reuse stable eligibility information only within a dispatch interval where assignments cannot change who holds a haul slot. Keep idle state and trip ownership live. Do not retain a snapshot across steps or make interactive roster queries stale. Verify the decision against the original order, including a named reservation, an active trip after reassignment and two competing deliveries. Compare operation counts, allocations, timings and deterministic replays.

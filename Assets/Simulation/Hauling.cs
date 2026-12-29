@@ -40,8 +40,6 @@ namespace Hills
             return null;
         }
 
-        int FreeHaulSlot(Worker w) => FreeHaulSlot(w,Roster(true));
-
         int FreeHaulSlot(Worker w,WorkerScheduler roster)
         {
             int slot=roster.SlotOf(w);

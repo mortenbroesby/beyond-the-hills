@@ -87,3 +87,15 @@ The routine workplace pass SHALL avoid repeated full roster searches when no wor
 - **WHEN** a resident becomes eligible on the following simulation step
 - **THEN** the normal priority and roster order apply immediately, including when both steps are in one frame
 - **AND** appointments, farm rotation, reserved haulers and direct control keep their existing rules
+
+### Requirement: Bounded hauler selection
+The scheduler SHALL reuse stable roster information during dispatch without changing eligibility, priority, custody or reservation order.
+
+#### Scenario: Competing trips
+- **WHEN** more than one load requests a porter during a single pass
+- **THEN** each job uses the first eligible idle porter in the established order and cannot reuse a claimed slot
+- **AND** checking another candidate does not require rebuilding the same roster
+
+#### Scenario: A changed roster
+- **WHEN** control, a builder or forager assignment, a named slot or a trip changes
+- **THEN** the next applicable search respects the change and a slot still in transit remains unavailable

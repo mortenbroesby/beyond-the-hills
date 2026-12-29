@@ -14,6 +14,7 @@
     - [x] 7.2 Separate carrier choice from execution, avoid redundant scans and verify deterministic outcomes.
     - [x] 7.3 Compare Release and packaged profiles, assess Unity Behavior and record limits and next steps.
 - [x] 7.4 Count repeated visits, test busy and released staff, reduce redundant routine searches and verify matched performance, outcomes and replay.
+- [x] 7.5 Measure and reduce repeated hauler searches, verify competing jobs and live changes, and compare paired busy-day results and replay.
 - [ ] 8. Follow up the [visibility measurements](../../engineering.md#performance-comparison) with direct row access in the live crossing. Include restart evidence for architecture task 7. Record separate decisions for Jobs, Burst and Entities after checking matched Mac and Web frames, replay and visual equivalence.
 
 ## Results
@@ -78,3 +79,29 @@ Run the uninstrumented Release crowd profile above five times per version, alter
 The two busy days inspect 21% and 25% fewer worker entries. Day timing and allocation deltas are mixed. Keep this limited shortcut and measure nested haul-slot lookups next before further caching. Do not infer a frame-rate gain from search counts.
 
 After integrating 9bb9fba5, the Release build, focused regression, three crowd digests and complete settlement trace still matched expectations. The packaged runs preceded the separate construction and animation updates.
+
+### 7.5 · Hauler searches
+
+[Scope](https://github.com/mortenbroesby/beyond-the-hills/commit/1488181c) precedes implementation ae5cedba. After foragers take jobs, basket, hall, machine and sawmill deliveries share one roster. Only a sole automatic porter gets a direct reference. Named and larger crews keep the ordered search. Each load still checks current tasks and trips. Assignments from earlier in the pass remain binding. Interactive queries keep their live eligibility rules.
+
+In disposable copies of 6a6953ba and 4db6dcc7, count each adult position in positive-crew roster setup (including the new reverse search), each position in the general slot search and each worker inspected by TripCarrier. Reset after warmup. These counts exclude ordinary work-site scans and direct reference comparisons.
+
+| Day | Roster builds | Setup positions | Slot search positions | Trip positions |
+|---|---:|---:|---:|---:|
+| Opening | 4,084 → 4,800 | 32,672 → 43,200 | 9,220 → 0 | 5,076 → 4,995 |
+| Crowded Valley | 4,800 → 4,800 | 153,600 → 158,400 | 593,642 → 0 | 0 → 0 |
+| Building Rush | 4,802 → 4,802 | 153,664 → 158,464 | 337,105 → 11 | 0 → 0 |
+
+The opening pays for eager setup even on quiet steps. Its trip checks fell from 564 to 555 because sawmills reuse the selected slot. The two busy days exercise staffing, with no free-trip queries. The separate Release regression `--haulers` checks two mills, a named replacement whose slot remains in transit and the next free slot. It failed before implementation with 6,400 bytes allocated in 100 warmed waiting attempts, now zero. Staffing tests cover control exclusions, builders, foragers and named reservations.
+
+Run `dotnet build Tests -c Release` and `dotnet Tests/bin/Release/net8.0/Tests.dll --crowd-profile` with DOTNET_TieredCompilation=0 on .NET SDK 8.0.428. Medians of five alternating pairs without counters, 4,800 steps per day. Repeated on a quiet machine after integrating #492 and #493. All sampled state hashes and outcome counters matched, including 8/32/32 fed and 805 fetch ticks in Building Rush. The 36 records from `--settlement-trace` matched byte for byte.
+
+| Day | Total ms | Tick p99 µs | Worst tick µs | Managed bytes |
+|---|---:|---:|---:|---:|
+| Opening | 24.8 → 22.5 | 26.9 → 24.1 | 461 → 482 | 145,544 → 87,368 |
+| Crowded Valley | 115.7 → 106.4 | 85.0 → 83.9 | 1,530 → 1,822 | 387,248 → 387,680 |
+| Building Rush | 358.8 → 317.5 | 208.6 → 192.3 | 4,632 → 4,121 | 3,929,592 → 3,931,656 |
+
+The reliable wins are fewer busy-day searches and zero allocations at the waiting sawmill. Busy-day bytes rose slightly. An earlier run against 32592c42 overlapping other tests had worse p99 in Building Rush (705 → 820 µs). Timing varies with machine load. Measure multi-porter traffic before considering any larger index.
+
+[Packaged player checks](pickups.md#reproduce) on ae5cedba before #492 and #493 used Building Rush at 1280 × 720 for 300 frames. Both ran 299 passes, two pickups and two claims with 32 residents, 30 sites and 12 projects. Mac median/p95 dispatch was 0.266/0.525 ms, tick 0.950/2.396 ms, frame 45.024/72.651 ms, GC 2,954/3,778 bytes. Chrome WebGL recorded 0.300/0.900 ms, 6/24 ms, 42/180 ms and 2,066/2,642 bytes respectively. Frames over 1/30 second numbered 271 and 216, respectively. These single player runs establish no frame-rate improvement. No layout changes, physical phone test or deployment.

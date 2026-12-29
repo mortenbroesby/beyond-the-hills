@@ -84,7 +84,7 @@ namespace Hills
             return n;
         }
 
-        void StaffMachines(WorkerScheduler scheduler)
+        void StaffMachines(WorkerScheduler scheduler,WorkerScheduler carriers)
         {
             foreach(var m in Machines)
             {
@@ -110,7 +110,7 @@ namespace Hills
                 foreach(var w in Workers)
                 {
                     if(w.Task!=Work.Idle || w.Adventurer || HasHut(w)) continue;
-                    int slot=FreeHaulSlot(w);
+                    int slot=FreeHaulSlot(w,carriers);
                     if(slot==0) continue;
                     var source=WorkshopLogs>0 ? Sites[0] : NeedsHeatDelivery ? null : TimberRack(m.X,m.GateZ);
                     if(source==null) break;

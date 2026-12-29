@@ -7,24 +7,46 @@ namespace Hills
     internal readonly struct WorkerScheduler
     {
         readonly List<Worker> workers;
+        readonly Worker solePorter;
         readonly int villagers, controlled, haulers, named;
 
-        public WorkerScheduler(List<Worker> workers, int villagers, int controlled, int haulers)
+        public WorkerScheduler(List<Worker> workers, int villagers, int controlled, int haulers, bool fixedCrew=false)
         {
             this.workers = workers;
             this.villagers = villagers;
             this.controlled = controlled;
             this.haulers = haulers;
+            solePorter=null;
             named=0;
             for(int i=0;i<villagers && haulers>0;i++)
-                if(i!=controlled && workers[i].HaulSlot>0) named |= 1 << workers[i].HaulSlot;
+            {
+                if(i==controlled) continue;
+                var w=workers[i];
+                if(w.HaulSlot>0) named |= 1 << w.HaulSlot;
+            }
+            // Only dispatch fixes eligibility. Interactive queries must see new foragers.
+            if(fixedCrew && haulers==1 && named==0)
+                for(int i=villagers-1;i>=0;i--)
+                {
+                    if(i==controlled || !Automatic(workers[i])) continue;
+                    solePorter=workers[i];
+                    break;
+                }
         }
+
+        static bool Automatic(Worker w) => w.Task!=Work.Forage && w.BuilderSlot==0;
 
         public bool IsHauler(Worker worker) => SlotOf(worker)>0;
 
         public int SlotOf(Worker worker)
         {
             if(haulers==0) return 0;
+            if(solePorter!=null) return worker==solePorter ? 1 : 0;
+            return FindSlot(worker);
+        }
+
+        int FindSlot(Worker worker)
+        {
             int slot=1;
             for(int i=villagers-1;i>=0;i--)
             {
@@ -35,7 +57,7 @@ namespace Hills
                     if(w==worker && w.HaulSlot<=haulers) return w.HaulSlot;
                     continue;
                 }
-                if(w.Task==Work.Forage || w.BuilderSlot>0) continue;
+                if(!Automatic(w)) continue;
                 while(slot<=haulers && (named & (1<<slot))!=0) slot++;
                 if(w==worker) return slot<=haulers ? slot : 0;
                 slot++;
