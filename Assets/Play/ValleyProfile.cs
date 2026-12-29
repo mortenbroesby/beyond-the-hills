@@ -115,13 +115,13 @@ namespace Hills
             Debug.Log($"PROFILE metric {name} {count} {At((count-1)/2)} {At((int)Math.Ceiling(.95*count)-1)} {At(count-1)}");
         }
 
-        IEnumerator Measure(string phase,int duration,bool travel,int fixedFrames=0)
+        IEnumerator Measure(string phase,int duration,bool travel,int fixedFrames=0,bool paired=false)
         {
             using var gc=ProfilerRecorder.StartNew(ProfilerCategory.Memory,"GC Allocated In Frame");
             for(int i=0;i<30;i++) yield return null;
             int n=0,active=0,crossed=0,steps=0;
             var dispatch=new double[Capacity];
-            int scheduled=0,slow=0;
+            int scheduled=0,slow=0,tickOver=0,combinedOver=0;
             int lastPass=town.DispatchCount, passes=lastPass, decisions=town.PickupDecisions, claims=town.PickupClaims;
             long elapsed=town.DispatchTicks;
             double start=Now, previous=start;
@@ -131,6 +131,7 @@ namespace Hills
                 if(travel) world.Focus(-Mathf.PingPong((float)(previous-start)*8,120),0);
                 float dt=fixedFrames>0 ? .06f : Mathf.Min(.25f,Time.unscaledDeltaTime);
                 int batch=new SimulationClock(town.Fraction,dt*SimulationClock.ClockRate).Steps;
+                if(paired) tickTime=refreshTime=0;
                 AdvanceFrame(dt);
                 if(town.DispatchCount!=lastPass)
                 {
@@ -147,7 +148,12 @@ namespace Hills
                 yield return null;
                 double current=Now;
                 frames[n]=current-previous;
-                if(frames[n]>1.0/30) slow++;
+                if(frames[n]>1.0/30)
+                {
+                    slow++;
+                    if(tickTime>1.0/30) tickOver++;
+                    else if(tickTime+refresh[n]>1.0/30) combinedOver++;
+                }
                 previous=current;
                 if(gc.Valid)
                 {
@@ -166,6 +172,8 @@ namespace Hills
             }
             Debug.Log($"PROFILE phase {phase} {(int)((previous-start)*1000)} {steps} {town.Villagers} {town.Sites.Count}");
             if(fixedFrames>0) Debug.Log($"PROFILE decisions {phase} passes={town.DispatchCount-passes} pickups={town.PickupDecisions-decisions} claims={town.PickupClaims-claims} over33ms={slow}");
+            // Disjoint slow frames: tick alone, tick plus refresh, or neither.
+            if(paired) Debug.Log($"PROFILE paired {phase} {tickOver} {combinedOver} {slow-tickOver-combinedOver}");
             Report(phase+".dispatch",dispatch,scheduled);
             Report(phase+".frame",frames,n);
             Report(phase+".tick",ticks,active);
@@ -403,6 +411,31 @@ namespace Hills
             Report("grove.rebuild",ticks,30);
         }
 
+        IEnumerator FrameComparison()
+        {
+            foreach(string phase in new[] { "normal", "noMSAA", "empty", "repeat" })
+            {
+                if(phase!="normal") yield return Restart(-1);
+                var view=world.View;
+                bool msaa=view.allowMSAA;
+                int mask=view.cullingMask;
+                try
+                {
+                    if(phase=="noMSAA") view.allowMSAA=false;
+                    if(phase=="empty") view.cullingMask=0;
+                    Debug.Log($"PROFILE camera {phase} mask={view.cullingMask} allowMSAA={view.allowMSAA} samples={QualitySettings.antiAliasing}");
+                    yield return Measure(phase,0,false,300,paired:true);
+                    if(view.cullingMask!=(phase=="empty" ? 0 : mask) || view.allowMSAA!=(msaa && phase!="noMSAA"))
+                        throw new Exception("Camera changed during "+phase);
+                }
+                finally
+                {
+                    view.allowMSAA=msaa;
+                    view.cullingMask=mask;
+                }
+            }
+        }
+
         IEnumerator Start()
         {
             if (CheckpointTrial.Phase is string phase)
@@ -443,6 +476,14 @@ namespace Hills
 #else
             bool decisionsOnly=Application.absoluteURL.EndsWith("?decisionProfile");
 #endif
+            if(Application.absoluteURL.EndsWith("?frameProfile") ||
+                Array.IndexOf(Environment.GetCommandLineArgs(),"-frameProfile")>=0)
+            {
+                yield return FrameComparison();
+                Debug.Log("PROFILE done");
+                Application.Quit();
+                yield break;
+            }
             if(decisionsOnly)
             {
                 yield return Measure("fixed",0,false,300);
