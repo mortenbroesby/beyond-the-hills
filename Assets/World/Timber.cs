@@ -87,7 +87,7 @@ namespace Hills
                     if(rack.Site.Kind==Kind.Woodcutter && rack.Site.X==w.PickupX && rack.Site.Z==w.PickupZ)
                     { source=rack; break; }
                 if(source==null || source.Count<=0 || source.Presented ||
-                    source.Count>1 && town.Learned(Study.Handcarts)) return;
+                    town.CanCartToMill(source.Site,w.SiteIndex)) return;
                 site=source.Site;
                 seat=new Vector3(RackSlot(source.Count-1).x,.37f,-.41f);
             }

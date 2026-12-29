@@ -617,6 +617,10 @@ namespace Hills
 
         public bool IsHauler(Worker worker) => Roster(true).IsHauler(worker);
 
+        // FreeLogs and MillRoom already exclude this worker's booked log.
+        public bool CanCartToMill(Site shed,int millIndex) =>
+            Learned(Study.Handcarts) && FreeLogs(shed)>0 && MillRoom(millIndex)>0;
+
         Site LogSource(Worker w) => Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ &&
             s.Kind==Kind.Woodcutter && s.Complete);
 
@@ -849,8 +853,7 @@ namespace Hills
                 var shed=LogSource(w);
                 if(shed==null || shed.Suspended || shed.Logs==0 || NeedsHeatDelivery) { w.GoHome(); return; }
                 if(!Walk(w,shed.GateX,shed.GateZ)) return;
-                // FreeLogs excludes every booked pickup, including this one.
-                w.CartLog=Learned(Study.Handcarts) && FreeLogs(shed)>0 && MillRoom(w.SiteIndex)>0;
+                w.CartLog=CanCartToMill(shed,w.SiteIndex);
                 w.Cargo=Good.Log;
                 shed.Stores[(int)Good.Log]-=w.LoadCount;
                 w.Task=Work.HaulLog;
