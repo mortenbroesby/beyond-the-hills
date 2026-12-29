@@ -36,7 +36,8 @@ namespace Hills
 
         sealed class ForgeRig
         {
-            internal Transform Beam,Pedal,Wheel,Crank,Gear,Pulley,Motor,Pin,Sleeve,Tongs,Fire;
+            internal readonly Transform[] OrePairs=new Transform[3];
+            internal Transform Bar,Beam,Pedal,Wheel,Crank,Gear,Pulley,Motor,Pin,Sleeve,Tongs,Fire;
             internal readonly Transform[] Sparks=new Transform[7];
             internal float Time,Stroke,Foot;
             internal Worker Operator;
@@ -60,6 +61,9 @@ namespace Hills
                 t.localPosition=position;
                 return t;
             }
+            for(int i=0;i<f.OrePairs.Length;i++)
+                f.OrePairs[i]=Fit(ForgePart.OrePair,new Vector3(-.973f+i*.163f,.338f,-.86f));
+            f.Bar=Fit(ForgePart.Bar,new Vector3(.81f,.327f,-.86f));
             f.Beam=Fit(ForgePart.Beam,Fulcrum);
             f.Tongs=Fit(ForgePart.Tongs,Billet);
             f.Fire=Fit(ForgePart.Fire,Vector3.zero);
@@ -116,6 +120,8 @@ namespace Hills
         void RunForge(Transform house,Site site,bool reduced)
         {
             if(!forges.TryGetValue(house,out var f)) f=InstallForge(house,site);
+            for(int i=0;i<f.OrePairs.Length;i++) f.OrePairs[i].gameObject.SetActive(site.ForgeOre>i*2);
+            f.Bar.gameObject.SetActive(site.ForgeOutput);
             var smith=town.FurnaceOperator(site);
             if(f.Initialized && smith==null && f.Operator==null) return;
             f.Initialized=true;

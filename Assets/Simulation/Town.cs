@@ -52,6 +52,8 @@ namespace Hills
         public int CrewLimit=1, BuildPriority;
         [NonSerialized] internal int BlockedAtRevision=-1, ReachableAtRevision=-1;
         public bool BatchOrdered;
+        public int ForgeOre, ForgeQueue;
+        public bool ForgeOutput;
         public const int NeedsCare=120, Ripe=240;
         public int[] Beds=Array.Empty<int>();
         public bool SowFirst;
@@ -439,6 +441,7 @@ namespace Hills
                 EndVisitAt(s.Number);
                 s.HutFace=s.HarvestFace=-1;
                 s.BatchOrdered=false;
+                s.ForgeQueue=0;
                 RoomBuilder(s)?.GoHome();
                 RecallSiteWork(site,removing:false);
                 s.Status = "Suspended";

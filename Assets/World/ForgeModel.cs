@@ -84,6 +84,8 @@ namespace Hills
             if(stage==4)
             {
                 ForgeTools();
+                ForgeChest(-.81f,false);
+                ForgeChest(.81f,true);
                 ForgeStand();
             }
             return Join(label);
@@ -128,6 +130,34 @@ namespace Hills
             for(int i=0;i<9;i++)
                 for(int j=0;j<2;j++) Block(.58f+j*.168f,1.196f+i*.102f,.87f,.165f,.098f,.31f,Weather(Stone));
             ChimneyCap(MetalFlue(Kind.Blacksmith),.41f,.39f,Stone);
+        }
+
+        // Gate stays open between the ore and finished iron bins.
+        void ForgeChest(float centre,bool output)
+        {
+            Color paint=output ? Dye(0x256377) : Dye(0xa94320);
+            const float z=-.86f;
+            Block(centre,.049f,z,.61f,.085f,.405f,Bark);
+            Block(centre,.17f,z,.532f,.17f,.325f,Tar);
+            for(int side=-1;side<=1;side+=2)
+            {
+                for(int i=0;i<4;i++)
+                {
+                    float y=.115f+i*.064f;
+                    Block(centre,y,z+side*.183f,.60f,.061f,.037f,Weather(paint));
+                    Block(centre+side*.283f,y,z,.034f,.061f,.334f,Weather(paint));
+                }
+                Block(centre,.349f,z+side*.183f,.621f,.034f,.048f,Pine);
+                Block(centre+side*.285f,.349f,z,.048f,.034f,.34f,Pine);
+                Block(centre+side*.216f,.203f,z-.207f,.043f,.31f,.021f,Iron);
+                foreach(float y in new[]{.095f,.296f})
+                    Block(centre+side*.216f,y,z-.221f,.021f,.02f,.009f,Gold);
+                Block(centre+side*.316f,.204f,z,.023f,.038f,.143f,Gold);
+            }
+            // Mineral and ingot badges remain readable when the chests are empty.
+            if(output) Block(centre,.21f,z-.218f,.198f,.064f,.028f,Stone);
+            else for(int i=-1;i<=1;i++)
+                Board(new Vector3(centre+i*.063f,i==0?.24f:.19f,z-.218f),Vector3.one*.071f,Ochre,Quaternion.Euler(0,0,i*31));
         }
 
         void QuenchBucket()

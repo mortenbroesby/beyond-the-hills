@@ -10,24 +10,24 @@ namespace Hills
         public Good Good;
         public Gear Tool;
         public Fitting Fit;
-        public bool Iron, Copper, IsOre;
+        public bool Iron, Copper, IsOre, IsBar;
         public int Count, Fresh; // Harvested pieces that still carry a seed.
         public bool Empty => Count == 0;
-        public int Limit => Tool != Gear.None ? 1 : IsOre ? 20 : ProductionCatalog.Item(Good).Stack;
+        public int Limit => Tool != Gear.None ? 1 : IsOre || IsBar ? 20 : ProductionCatalog.Item(Good).Stack;
 
         internal bool Valid()
         {
             if((uint)Fit>(uint)Fitting.Gold || (Fit==Fitting.Gold && Tool!=Gear.Pickaxe) ||
                 (Fit==Fitting.Brass && (Tool==Gear.None || Tool==Gear.Lantern))) return false;
             if (Good < Good.None || Good > Good.Gold || (Copper && (Iron || Tool!=Gear.Pickaxe)) || Tool < Gear.None || Tool > Gear.Lantern || (Tool==Gear.Lantern && Iron)) return false;
-            int kinds = (Good != Good.None ? 1 : 0) + (IsOre ? 1 : 0) + (Tool != Gear.None ? 1 : 0);
+            int kinds = (Good != Good.None ? 1 : 0) + (IsOre ? 1 : 0) + (IsBar ? 1 : 0) + (Tool != Gear.None ? 1 : 0);
             return kinds == (Empty ? 0 : 1) && Count >= 0 && Count <= Limit &&
                 (!Iron || Tool != Gear.None) && Fresh >= 0 && Fresh <= Count &&
                 (Fresh == 0 || Good == Good.Grain || Good == Good.Log);
         }
 
         internal bool Matches(PackSlot other) =>
-            Good == other.Good && IsOre == other.IsOre && Tool == Gear.None && other.Tool == Gear.None;
+            Good == other.Good && IsOre == other.IsOre && IsBar == other.IsBar && Tool == Gear.None && other.Tool == Gear.None;
 
         internal PackSlot Remove(int amount)
         {
@@ -80,6 +80,8 @@ namespace Hills
         public int Count(Good good) => good == Good.None ? 0 : SlotInventory.Count(Slots,new PackSlot {Good=good});
         public int Ore => SlotInventory.Count(Slots,new PackSlot {IsOre=true});
         public int Room(Good good) => SlotInventory.Space(Slots,new PackSlot {Good=good});
+        public int Bars => SlotInventory.Count(Slots,new PackSlot {IsBar=true});
+        public bool BarRoom => SlotInventory.Space(Slots,new PackSlot {IsBar=true})>0;
         public int OreRoom => SlotInventory.Space(Slots,new PackSlot {IsOre=true});
         public bool ValidPack() =>
             Slots?.Length == Town.PackSize && Selected >= 0 && Selected < Slots.Length &&

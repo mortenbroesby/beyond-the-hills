@@ -113,7 +113,8 @@ namespace Hills
                 Kind.Sawmill=>SiteActivity.Sawing, _=>SiteActivity.Milling };
             if(w.Task==Work.Fire)
                 return w.X!=site.GateX || w.Z!=site.GateZ || w.Steps!=0 ? SiteActivity.Delivery :
-                    site.Kind==Kind.Kiln ? SiteActivity.Burning : SiteActivity.Smelting;
+                    site.Kind==Kind.Kiln ? SiteActivity.Burning : site.ForgeOutput ? SiteActivity.Collection :
+                    w.Metal==MetalLoad.Charge ? SiteActivity.Smelting : SiteActivity.Delivery;
             if(w.Task is Work.Chop or Work.Replant)
                 return w.X!=w.PickupX || w.Z!=w.PickupZ || w.Steps!=0 ? SiteActivity.Collection :
                     w.Task==Work.Chop ? SiteActivity.Cutting : SiteActivity.Planting;

@@ -39,6 +39,42 @@ static class WindChecks
         return tick;
     }
 
+    static void ForgeChests()
+    {
+        var t=new Town { DayTick=1200,Charcoal=3,Ore=4 };
+        t.Knowledge[(int)Study.Practice]=t.Knowledge[(int)Study.Metalworking]=true;
+        var s=new Site { Kind=Kind.Blacksmith,Complete=true,X=-4,Z=0 };
+        t.RegisterSite(s);
+        var runa=new Worker { Name="Runa",Face=Worker.HeroFace,X=t.HomeX,Z=t.HomeZ };
+        t.Player=t.Workers.Count;
+        t.Workers.Add(runa);
+        Check(t.TakeControl(t.Player) && runa.AddOre(2) && !t.LoadForge(s),"No remote delivery");
+        runa.X=s.GateX; runa.Z=s.GateZ;
+        Check(t.LoadForge(s) && !t.LoadForge(s) && t.Charcoal==3 && runa.Ore==0 && s.ForgeOre==2,"Shared input");
+        Check(t.QueueForge(1) && !t.QueueForge(1),"One three-batch queue");
+        for(int i=0;i<1200 && s.ForgeOre<6;i++) t.Tick(.05f);
+        Check(s.ForgeOre==6 && t.Ore==0 && t.ValidIndustry(),"Villagers physically stock the queue");
+        var json=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+        t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,json),json);
+        s=t.Sites[1]; runa=t.Workers[t.Player];
+        for(int i=0;i<1200 && !s.ForgeOutput;i++) t.Tick(.05f);
+        Check(s.ForgeOutput && t.Iron==0 && t.ValidIndustry(),"Shared output");
+        t.Suspend(1);
+        Check(s.ForgeOutput && t.ValidIndustry(),"Interrupted output stays at site");
+        var old=runa.Slots;
+        runa.Slots=Enumerable.Repeat(new PackSlot {Good=Good.Log,Count=1},Town.PackSize).ToArray();
+        Check(!t.TakeForgeIron(s) && s.ForgeOutput,"Full pack leaves output alone");
+        runa.Slots=old;
+        Check(t.TakeForgeIron(s) && !t.TakeForgeIron(s) && runa.ValidPack(),"One collected bar");
+        int slot=Array.FindIndex(runa.Slots,item=>item.IsBar);
+        runa.X=t.HomeX; runa.Z=t.HomeZ;
+        Check(slot>=0 && t.GiveSlot(slot) && t.Iron==1 && t.Ore==0 && t.Charcoal==2,"Bar reaches hall once");
+        t.Suspend(1);
+        Check(t.QueueForge(1),"Restart remaining two smelts");
+        for(int i=0;i<2400 && t.Iron<3;i++) t.Tick(.05f);
+        Check(t.Iron==3 && !s.ForgeOutput && s.ForgeOre==0 && t.Charcoal==0 && t.ValidIndustry(),"Automatic return");
+    }
+
     static void ForgeDrive()
     {
         foreach(bool water in new[]{false,true})
@@ -208,6 +244,7 @@ static class WindChecks
         Check(t.PowerAt(mill.X,mill.Z).Demand==0,"Suspended");
         Equipment();
         ForgeDrive();
+        ForgeChests();
         Storage();
         LocalAllocation();
         Console.WriteLine("Passed reversible wind equipment, local power, drive comparisons and interrupted cuts.");

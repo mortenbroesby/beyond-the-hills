@@ -440,7 +440,7 @@ namespace Hills
             w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ? basket :
             w.Task==Work.Back && (w.Freight.Tool!=Gear.None || w.Freight.IsOre) ? freightCrate :
             w.Task==Work.DeliverFurniture || (w.Task==Work.Back && w.SalvagedSet) ? flatPack : w.Metal switch {
-            MetalLoad.Charge => charge, MetalLoad.Charcoal => coal, MetalLoad.Iron => bars,
+            MetalLoad.Charge or MetalLoad.Ore => charge, MetalLoad.Charcoal or MetalLoad.Fuel => coal, MetalLoad.Iron => bars,
             _ => w.CartLog ? cart : SolidLoad(w.Cargo)
         };
 

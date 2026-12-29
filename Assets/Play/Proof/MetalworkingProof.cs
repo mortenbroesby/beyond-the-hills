@@ -168,6 +168,57 @@ namespace Hills
                     PressPower("Install motor");
                     if(!s.Motor || town.Gears!=0 || town.Wire!=0) throw new Exception("Refit forge motor");
                     break;
+                case 22:
+                    var supply=new Town { DayTick=1200, Ore=4, Charcoal=3 };
+                    supply.Trees.Clear();
+                    var yard=new Site { Kind=Kind.Blacksmith,X=-4,Z=0,Complete=true };
+                    supply.RegisterSite(yard);
+                    supply.Player=supply.Workers.Count;
+                    var hero=new Worker { Name="Runa",Face=Worker.HeroFace,X=yard.GateX,Z=yard.GateZ };
+                    supply.Workers.Add(hero);
+                    StartValley(null,supply);
+                    SeedStudy(Study.Metalworking);
+                    paused=false;
+                    reduced=false;
+                    if(!town.TakeControl(town.Adventurer) || !hero.AddOre(2)) throw new Exception("Stage ore");
+                    overview=false;
+                    SelectSite(1,true);
+                    EnterRoom(yard);
+                    if(!Personal || visit!=null || town.AtDoor(yard)) throw new Exception("Outdoor access");
+                    world.Refresh(0);
+                    Shot("ForgeInput");
+                    break;
+                case 23:
+                    PressOrder(MapCommand.LoadOre,"Add 2 ore");
+                    if(s.ForgeOre!=2 || town.Workers[town.Player].Ore!=0) throw new Exception("Shared input");
+                    PressOrder(MapCommand.Workplace);
+                    Shot("ForgeQueue");
+                    break;
+                case 24:
+                    PressOrder(MapCommand.QueueIron,"Queue 3");
+                    for(int i=0;i<1200 && s.ForgeOre<6;i++) town.Tick(.05f);
+                    if(s.ForgeOre!=6 || town.Ore!=0) throw new Exception("Stocked input");
+                    world.Refresh(0);
+                    Deselect();
+                    FrameWorkshop(s.X,s.Z,2.1f);
+                    Shot("ForgeStocked");
+                    break;
+                case 25:
+                    for(int i=0;i<1200 && !s.ForgeOutput;i++) town.Tick(.05f);
+                    if(!s.ForgeOutput) throw new Exception("Output missing");
+                    world.Refresh(0);
+                    SelectSite(1,true);
+                    Shot("ForgeOutput");
+                    break;
+                case 26:
+                    PressOrder(MapCommand.TakeIron,"Take iron");
+                    if(town.Workers[town.Player].Bars!=1 || s.ForgeOutput) throw new Exception("Take iron");
+                    for(int i=0;i<2400 && town.Iron!=2;i++) town.Tick(.05f);
+                    if(town.Iron!=2 || town.Charcoal!=0 || s.ForgeOre!=0 || s.ForgeOutput)
+                        throw new Exception("Return remaining iron");
+                    world.Refresh(0);
+                    Shot("ForgeCollected");
+                    break;
             }
             return ProofAction.Hold;
         }

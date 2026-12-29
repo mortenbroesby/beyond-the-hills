@@ -14,7 +14,7 @@ namespace Hills
 
         static string ItemName(PackSlot item) => item.Empty ? "Empty" :
             item.Tool!=Gear.None ? (item.Iron ? "Iron " : item.Copper ? "Copper " : "")+item.Tool+ (item.Fit==Fitting.None ? "" : " · "+item.Fit) :
-            item.IsOre ? "Iron ore" : item.Good>=Good.Copper ? item.Good+" ore" : item.Good.ToString();
+            item.IsBar ? "Iron bar" : item.IsOre ? "Iron ore" : item.Good>=Good.Copper ? item.Good+" ore" : item.Good.ToString();
 
         void ItemPicture(PackSlot item,float x,float y,float side)
         {
@@ -33,6 +33,11 @@ namespace Hills
                 Bar(3,16,14,2,Brass);
             }
             else if(item.Tool==Gear.Axe) ActionIcon(x,y,side,MarkArt.Axe);
+            else if(item.IsBar)
+            {
+                Box(new Rect(x+side*.08f,y+side*.36f,side*.84f,side*.36f),new Color32(86,109,129,255),4);
+                Box(new Rect(x+side*.14f,y+side*.28f,side*.72f,side*.24f),new Color32(205,220,231,255),3);
+            }
             else if(item.Good>=Good.Copper)
             {
                 if(item.Good!=Good.Copper)
