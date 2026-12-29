@@ -12,7 +12,6 @@ The completed Village Hall SHALL combine a carved gathering porch and swept gabl
 - **THEN** the porch leaves the entrance, rear path and real shelf stock accessible
 - **AND** inspection uses the same completed geometry without changing construction or celebration rules
 
-#### Scenario: Light wear on the hall
-- **WHEN** a player views the completed hall at the entrance and from village zoom
-- **THEN** the steps show a worn centre, timber darkens near the ground and shingles vary with exposure
-- **AND** the banners, sun and bell remain clear and the pattern stays fixed through camera rotation
+#### Scenario: Clean hall finish
+- **WHEN** viewed from the entrance or village camera
+- **THEN** the hall matches the clean comparison with timber steps, unstained stone and varied shingles with sparse moss
