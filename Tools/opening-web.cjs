@@ -67,6 +67,7 @@ async function exercise(browser) {
       assert(await page.locator('audio').evaluate(a=>!a.paused))
       await tap(195,702) // Play
       await shot('normal')
+      await tap(195,300) // River Meadow
       await tap(110,305) // Easy
       await shot('choices')
       for(const [width,height] of [[844,390],[1280,720],[390,844]]){
@@ -100,13 +101,14 @@ async function exercise(browser) {
   await page.waitForTimeout(1200)
   await shot('setup-after-cancel')
   assert(!sheets.includes('Grass'),'Cancelled opening leaked into ordinary setup')
-  await tap(195,609) // Back
+  await tap(195,684) // Back
   await page.touchscreen.tap(195,702)
   await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/Build/Art/Grass-')))
   await page.waitForTimeout(1200)
   await shot('restored')
   await visit('confirm-replacement')
   await tap(270,500) // Confirm replacement
+  await tap(195,300) // River Meadow
   const applied=page.waitForEvent('console',{predicate:m=>m.text().includes('Resident detail ready'),timeout:30000})
   await Promise.all([applied,page.touchscreen.tap(195,511)]) // Start as Runa
   await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/Build/Art/Grass-')),null,{timeout:15000})

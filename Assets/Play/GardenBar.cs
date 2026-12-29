@@ -66,8 +66,19 @@ namespace Hills
         {
             float y=WalkingRow;
             var hit=new Rect(x+178,y,54,54);
+            if(MeadowControls)
+            {
+                // A tab on the dock also anchors the sickle when there is no door or visitor.
+                HudPanel(hit.x-5,y-4,64,H-76-y);
+                Box(new Rect(hit.x+8,y+54,38,10),Brass,3);
+            }
             ToolFace(hit,!Input.touchSupported && hit.Contains(pointer),choosingWork);
-            ActionIcon(hit.x+3,hit.y+3,48,MarkArt.Work);
+            if(MeadowControls)
+            {
+                ActionIcon(hit.x+10,hit.y,34,MarkArt.Work);
+                Label(hit.x,hit.y+31,54,21,"Work",13,true,Cream);
+            }
+            else ActionIcon(hit.x+3,hit.y+3,48,MarkArt.Work);
             if(ActionAt(hit,"Choose work")) { neighbourPage=-1; choosingWork=!choosingWork; }
             if(choosingWork)
             {
@@ -315,6 +326,12 @@ namespace Hills
         // order actually added or removed a plot or consumed a wild patch.
         void FieldOutcome(PlotKind order,int before,bool packing,Worker worker)
         {
+            if(order==PlotKind.Fell && packing)
+            {
+                int logs=worker.Count(Good.Log);
+                Notice(logs>before ? $"+1 log · {logs} in pack" : worker.Status);
+                return;
+            }
             if(order==PlotKind.Hoe)
             {
                 if(town.GroundActions!=before && town.Prepared(town.RowStart,town.TargetGZ) && WalkingMode && panel==Panel.Map)
@@ -512,7 +529,8 @@ namespace Hills
             if(Personal) ResourceMarkers();
             UpdateSpot();
             bool ready=gardenCell.HasValue && spotIssue==null;
-            string action=gardenTool==PlotKind.Clear?"Clear":direct?"Place":GardenTools[(int)gardenTool];
+            string action=gardenTool==PlotKind.Clear ? "Clear" : direct ? "Place" :
+                gardenTool==PlotKind.Harvest ? "Pick for hall" : gardenTool==PlotKind.Gather ? "Pick seeds" : GardenTools[(int)gardenTool];
             string detail=spotIssue ?? (ready?"Tap another spot to move": "Tap the ground to choose a spot");
             var grain=SelectedGrain();
             if(grain!=null && !grain.Ripe)

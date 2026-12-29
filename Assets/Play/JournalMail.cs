@@ -35,16 +35,8 @@ namespace Hills
         {
             if(!journalVisible || skyMenu || ShowingNotice || trailPage!=TrailPage.Walk ||
                 town.KitchenTicks>0 || town.PersonalCast || atlas) return;
-            int count=0;
-            Letter first=default,second=default;
-            for(var from=Letter.Edda;from<=Letter.Village;from++)
-            {
-                if(!town.NewLetter(from)) continue;
-                if(count==0) first=from;
-                if(count==1) second=from;
-                count++;
-            }
-            if(count==0) return;
+            // Signe writes once. Later deliveries update the book badge quietly.
+            if(!town.NewLetter(Letter.Signe)) return;
 
             // Reserve the strip only when the book is available and the space is clear.
             float x=W-382;
@@ -53,15 +45,9 @@ namespace Hills
             zones.Add(bounds);
             Box(new Rect(W-91,59,3,14),Brass,1);
             Outline(bounds,Ink,Brass,16);
-            Label(x+8,78,180,24,count==1 ? "New letter" : $"{count} new letters",18,true,Gold);
-            string senders=count==1 ? (first==Letter.Village ? "From the hall" : $"From {first}") : count==2 ? $"{first} and {second}" : $"{first} and {count-1} others";
-            Label(x+8,102,180,21,senders,15,true,Cream);
-            if(MailButton(x+191,80,89,count==1 ? "Read" : "Open",true))
-            {
-                ShowInnPage(InnPage.Inbox);
-                town.AcknowledgeMail();
-                if(count==1) ReadFrom(first,InnPage.Inbox);
-            }
+            Label(x+8,78,180,24,"A note from Signe",17,true,Gold);
+            Label(x+8,102,180,21,"A place at supper",15,true,Cream);
+            if(MailButton(x+191,80,89,"Today",true)) OpenToday();
             else if(MailButton(x+285,80,76,"Later")) town.AcknowledgeMail();
         }
 

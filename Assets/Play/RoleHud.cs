@@ -53,7 +53,7 @@ namespace Hills
         {
             StartValley(null,Town.RiverMeadow(UnityEngine.Random.Range(0,int.MaxValue),difficulty,village,highlands));
             if(village) Open(Panel.Planner);
-            if(village || saved!=null) Save();
+            Save();
         }
 
         void JourneySetup()
@@ -83,7 +83,7 @@ namespace Hills
             if(Choice(x+18,y+88,"Easy",difficulty==Difficulty.Easy,19)) difficulty=Difficulty.Easy;
             if(Choice(x+182,y+88,"Normal",difficulty==Difficulty.Normal,19)) difficulty=Difficulty.Normal;
             Label(x,y+139,352,26,difficulty==Difficulty.Easy ?
-                "Winter crops grow at 75% speed." : "Winter crops grow at 50% speed.",15,false,Cream);
+                "Wider fishing band · Winter growth 75%" : "Standard fishing band · Winter growth 50%",15,false,Cream);
             Heading(y+161,"Choose your start",78);
             bool PathButton(float top,bool village,string title,string description)
             {
@@ -102,12 +102,12 @@ namespace Hills
                 alignment=prior;
                 return ActionAt(hit,title);
             }
-            if(PathButton(y+194,true,"Start with a village","Lead six villagers with two\ncottages and a village hall."))
+            if(PathButton(y+194,true,"Start with a village","Lead six neighbours.\nA cottage is underway."))
             {
                 StartMeadow(true);
                 return;
             }
-            if(PathButton(y+280,false,"Start as Runa","Explore alone. Build a hall\nwhen you’re ready."))
+            if(PathButton(y+280,false,"Start as Runa","Explore alone. Make a fire\nor try the river."))
             {
                 StartMeadow(false);
                 return;
@@ -168,10 +168,10 @@ namespace Hills
             int candidate=town.FoundedVillage ? 0 : 1;
             Portrait(candidate,x+14,y+13,60);
             Label(x+76,y+10,width-86,32,"Who plans the village?",21,true,Gold);
-            Label(x+76,y+41,width-86,37,town.OldWorks!=Restoration.None ? "Restorations in More → Mayor" : "You can switch at any time.",15);
+            Label(x+76,y+41,width-86,37,"Switch planners later in Mayor.",15);
             Rule(x+12,y+83,width-24);
             float half=(width-32)/2;
-            Label(x+12,y+88,half,52,"You choose what\nto build and when.",16,true);
+            Label(x+12,y+88,half,52,"You choose what\nto build and where.",16,true);
             Label(x+20+half,y+88,half,52,town.Workers[candidate].Name+" plans homes\nand workshops.",16,true);
             bool manual=Button(x+12,y+145,half,"I’ll build",size:17,h:49);
             bool appoint=Button(x+20+half,y+145,half,"Appoint mayor",size:17,h:49);
@@ -214,8 +214,8 @@ namespace Hills
             }
             string activity=null;
             if(town.PersonalCast || town.HelpingVillage) FishingCard();
-            else if(!NeighbourChoice() && !ResourceActions()) HarvestShortcuts(out activity);
-            if(Personal) QuickBar(activity);
+            else if(!NeighbourChoice() && !ResourceActions() && !choosingTarget) HarvestShortcuts(out activity);
+            if(Personal && !(MeadowControls && resourceCell.HasValue && !town.BoulderAt(resourceCell.Value.x,resourceCell.Value.y))) QuickBar(activity);
             WalkControls();
         }
     }

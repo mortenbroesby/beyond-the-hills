@@ -16,11 +16,45 @@ namespace Hills
                 Label(12,y,302,39,"Runa · "+town.CareNotice,15,true,Gold);
             }
             if(!ShowingNotice && town.Tutorial==Lesson.Village) RoleLesson();
+            else if(town.OldWorks!=Restoration.None && town.Day<=5 && !ShowingNotice &&
+                !(hints && town.FoundedVillage && !town.WelcomedNeighbour)) OpeningProjects();
             if(hints && town.FoundedVillage && !town.WelcomedNeighbour && town.Tutorial==Lesson.Off && !ShowingNotice)
             {
                 float width=Min(500,W-16);
                 if(Button((W-width)/2,H-134,width,HintCaption,size:16,h:46)) Open(Panel.Hints);
             }
+        }
+
+        void OpeningProjects()
+        {
+            var budget=town.Projects(Kind.Woodcutter);
+            bool suggest=!town.Planning && town.HallReady && town.Unlocked(Kind.Woodcutter) &&
+                budget.Left.Planks>=0 && budget.Left.Stone>=0 &&
+                !town.Sites.Exists(s=>s.Kind==Kind.Woodcutter) &&
+                town.Trees.Exists(t=>t.Ripe && town.Known(Town.Parent(t.GX),Town.Parent(t.GZ)));
+            if(!suggest && budget.Index<0) return;
+            float width=Min(500,W-16),x=(W-width)/2,y=H-86-(budget.Index>=0 ? 66 : 0)-(suggest ? 58 : 0);
+            HudPanel(x,y,width,H-86-y);
+            if(budget.Index>=0)
+            {
+                var s=town.Sites[budget.Index];
+                string state=s.Suspended ? "Paused" : s.Clearing ? "Clearing" : RoundToInt(s.Progress*100)+"%";
+                int beds=Site.CapacityOf(s.Kind);
+                var carrier=town.Workers.Find(w=>w.SiteIndex==budget.Index && w.Task==Work.Out &&
+                    (w.Cargo==Good.Plank || w.Cargo==Good.Stone));
+                string detail=carrier!=null ? carrier.Name+" bringing "+carrier.Cargo.ToString().ToLowerInvariant() :
+                    budget.SiteToSend.Planks>0 ? $"Needs {budget.SiteToSend.Planks} more planks" :
+                    budget.SiteToSend.Stone>0 ? $"Needs {budget.SiteToSend.Stone} more stone" :
+                    beds>0 ? $"+{beds} beds when complete" : "Materials delivered";
+                Label(x+5,y+4,width-126,28,BuildingName(s.Kind)+" · "+state,16,true,Gold);
+                Label(x+5,y+31,width-126,26,detail,14);
+                if(Button(x+width-117,y+8,110,"See site",size:15,h:50)) { SelectSite(budget.Index,true); return; }
+                y+=66;
+            }
+            if(!suggest) return;
+            Label(x+5,y+4,width-190,25,"Logs for the sawmill",15,true,Gold);
+            Label(x+5,y+27,width-190,25,budget.Proposal.ToString(),14);
+            if(Button(x+width-180,y+4,173,"Plan woodcutter",true,size:16,h:48)) PlaceMode(Kind.Woodcutter);
         }
 
         string QuarryYield(int x,int z)
@@ -195,7 +229,8 @@ namespace Hills
             Label(x+64,y-51,196,25,"Cost · "+cost,15,true);
             string Balance(int value) => value<0 ? $"{-value} short" : $"{value} left";
             var left=budget.Left;
-            string result="Planks "+Balance(left.Planks);
+            string result=budget.Proposal.Stone>0 || left.Planks<0 ? "Planks "+Balance(left.Planks) :
+                $"Planks {left.Planks+budget.Proposal.Planks} → {left.Planks} after build";
             if(budget.Proposal.Stone>0) result+=" · Stone "+Balance(left.Stone);
             Label(x+6,y-26,260,26,result,15,true,left.Planks<0 || (budget.Proposal.Stone>0 && left.Stone<0) ? Gold : Cream);
             if(Button(x+269,y-47,94,"Projects",size:15)) ShowProjects(blueprint);

@@ -97,10 +97,15 @@ namespace Hills
                 if(!row.Contains(point) || !row.Contains(start)) continue;
                 var button=PlanButton(row);
                 if(i==expandedPlan && button.Contains(point) && button.Contains(start)) UsePlan(i);
+                else if(DirectPlan(i) && point.x<row.xMax-64 && start.x<row.xMax-64) UsePlan(i);
                 else ExpandPlan(i==expandedPlan ? -1 : i);
                 return;
             }
         }
+
+        // The illustration previews an ordinary building. The right edge keeps its details available.
+        bool DirectPlan(int i) => buildGroup!=AllProjects && i<GridStart && i!=expandedPlan &&
+            i!=SquareCard && i!=BonfireCard && ProjectAt(i) is Kind kind && town.Unlocked(kind) && ExistingSite(kind)<0;
 
         int ExistingSite(Kind kind) => kind switch {
             Kind.HaulingPost=>town.PostIndex,Kind.School=>town.SchoolIndex,_=>-1
@@ -333,7 +338,7 @@ namespace Hills
             alignment=TextAnchor.MiddleLeft;
             int titleSize=name.Length>17 && span<195 ? 14 : name.Length>=16 && span<178 ? 16 : span<178 ? 17 : 19;
             float mid=y+CardHeight/2;
-            Label(left,mid-41,span-(open ? 0 : 11),31,name,titleSize,true,Pen,titleFont);
+            Label(left,mid-41,span-(DirectPlan(i) ? 61 : open ? 0 : 11),31,name,titleSize,true,Pen,titleFont);
             if(home)
             {
                 Box(new Rect(left,mid-6,3,14),Sepia,1);
@@ -350,7 +355,8 @@ namespace Hills
             alignment=old;
             if(!open)
             {
-                Label(w-15,mid-42,15,29,"›",21,true,Sepia);
+                if(DirectPlan(i)) Label(w-64,mid-42,64,32,"Details",13,true,Sepia);
+                else Label(w-15,mid-42,15,29,"›",21,true,Sepia);
                 return;
             }
             var button=PlanButton(row);

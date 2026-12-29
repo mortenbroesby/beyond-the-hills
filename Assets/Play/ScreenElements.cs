@@ -316,6 +316,8 @@ namespace Hills
         sealed class ScreenAction : Control
         {
             public (Rect,Panel,Tool,int,int,int,bool,string,string,int) key;
+            public NearbyActionTarget? subject;
+            public int generation;
             public ScreenAction(ValleyGame game)
             {
                 style.position=Position.Absolute;
@@ -328,16 +330,17 @@ namespace Hills
         }
 
         bool ActionAt(Rect bounds,string caption=null,
-            [CallerMemberName] string caller="",[CallerLineNumber] int line=0)
+            [CallerMemberName] string caller="",[CallerLineNumber] int line=0,NearbyActionTarget? subject=null)
         {
             if(panel is Panel.Map or Panel.Room or Panel.Cave) zones.Add(bounds);
             var key=(bounds,panel,tool,site,follow,page,orders,caption,caller,line);
             int i=actionIndex++;
             var button=i<hitLayer.childCount ? (ScreenAction)hitLayer[i] : null;
-            if(button==null || button.key!=key)
+            if(button==null || button.key!=key || button.subject!=subject ||
+                subject.HasValue && button.generation!=pressGeneration)
             {
                 if(button!=null) hitLayer.RemoveAt(i);
-                button=new ScreenAction(this) { key=key, name=caption??caller };
+                button=new ScreenAction(this) { key=key, name=caption??caller, subject=subject, generation=pressGeneration };
                 PositionAt(button,bounds);
                 hitLayer.Insert(i,button);
             }
@@ -379,7 +382,9 @@ namespace Hills
             visualIndex=actionIndex=siteIndex=0;
             showVillage=false;
             activityHeight=0;
+            drewWork=false;
             ComposeScreen();
+            if(!drewWork && (suggestion.HasValue || markedWork.HasValue || choosingTarget)) ClearSuggestion();
         }
 
         void RefreshScreen()

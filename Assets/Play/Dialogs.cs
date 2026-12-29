@@ -53,15 +53,29 @@ namespace Hills
             return top;
         }
 
+        string SavedValleyLabel
+        {
+            get
+            {
+                var t=saved.Town;
+                string place=t.Hillside ? HighlandsName : ValleyName(t.Map);
+                string role=saved.Overview || t.Controlled<0 ? "Village" : t.Workers[t.Controlled].Name;
+                return $"{place} · Day {t.Day} · {role}";
+            }
+        }
+
         bool LandingButton(Rect hit,string text,bool primary)
         {
             bool hot=hit.Contains(pointer);
             float top=SatinPlate(hit,0,primary ? (trial==Trial.None ? 0 : 92) : 184,240);
-            int size=primary ? 29 : hit.width<130 ? 16 : 19;
-            Label(hit.x,top+(primary ? 1 : 2),hit.width,hit.height,text,size,true,
+            bool resume=primary && trial==Trial.None && saved!=null;
+            int size=resume ? 24 : primary ? 29 : hit.width<130 ? 16 : 19;
+            float line=resume ? 44 : hit.height;
+            Label(hit.x,top+(primary ? 1 : 2),hit.width,line,text,size,true,
                 primary ? new Color(1,.96f,.78f,.7f) : new Color(0,.04f,.08f,.75f));
-            Label(hit.x,top,hit.width,hit.height,text,size,true,
+            Label(hit.x,top,hit.width,line,text,size,true,
                 primary ? new Color32(62,45,23,255) : hot ? Gold : Cream);
+            if(resume) Label(hit.x,top+36,hit.width,22,SavedValleyLabel,15,true,new Color32(62,45,23,255));
             return ActionAt(hit,text);
         }
 
@@ -146,8 +160,11 @@ namespace Hills
             if(daylight<=ButtonsAt) return;
             BeginArrival(titleArt);
             titleArt.style.opacity=Mathf.SmoothStep(0,1,(daylight-ButtonsAt)/ButtonFade);
-            bool Entry(float dy,string text,bool primary=false) =>
-                LandingButton(new Rect(centre-108,y+dy-(primary?20:0),216,primary?68:48),text,primary);
+            bool Entry(float dy,string text,bool primary=false)
+            {
+                float width=primary && trial==Trial.None && saved!=null ? 308 : 216;
+                return LandingButton(new Rect(centre-width/2,y+dy-(primary?20:0),width,primary?68:48),text,primary);
+            }
             string start=trial switch {
                 Trial.Guest=>"Try a guest",
                 Trial.Space=>"Try expansion",
@@ -339,7 +356,7 @@ namespace Hills
                 Label(x+8,y+108,width-16,88,reply,17,true,Cream);
                 if(town.Reply!=Answer.Declined)
                     Label(x,y+200,width,46,roof ? "+3 mixed seeds" : "+4 village coins",18,true,Gold);
-                if(Button(x,y+320,width,"Back to mayor")) Back();
+                if(Button(x,y+320,width,requestFromToday ? "Back to Today" : "Back to mayor")) Back();
                 return;
             }
             Label(x+6,y+110,width-12,80,roof ? "Rain came through the roof. Can you spare a board or seed to trade for turf?" :

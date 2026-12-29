@@ -39,7 +39,13 @@ namespace Hills
                 Box(new Rect(x+28,y-2,22,22),Gold,11);
                 Label(x+28,y-2,22,22,town.UnreadLetters.ToString(),14,true,Ink);
             }
-            if(ActionAt(bounds,"Journal")) ShowInnPage(InnPage.Journal);
+            if(ActionAt(bounds,"Journal")) OpenToday();
+        }
+
+        void OpenToday()
+        {
+            town.AcknowledgeMail();
+            ShowInnPage(InnPage.Journal);
         }
 
         void ReadFrom(Letter letter,InnPage origin)

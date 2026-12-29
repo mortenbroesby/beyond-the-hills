@@ -89,11 +89,26 @@ namespace Hills
             ReelTicks>0 && ReelTicks<160 && ReelAttempt>=-1 && ReelAttempt<=1 &&
             (GuidingHero || HelpingVillage) && ShoreCast && Workers[Adventurer].Timer<=160-ReelTicks);
 
+        const int PersonalShoreRange=14;
+
         public bool FishFromShore()
         {
             if(Controlled<0 || Depth>0) return false;
             var w=Workers[Controlled];
-            if(w.Task!=Work.Manual || !Shore(Parent(Fine(w.X)),Parent(Fine(w.Z)),14,out int x,out int z)) return false;
+            if(w.Task!=Work.Manual || !Shore(Parent(Fine(w.X)),Parent(Fine(w.Z)),PersonalShoreRange,out int x,out int z)) return false;
+            BeginShoreCast(w,x,z);
+            return true;
+        }
+
+        public bool FishFromShore(int x,int z)
+        {
+            if(!PreviewBank(x,z).Ready) return false;
+            BeginShoreCast(Workers[Controlled],x,z);
+            return true;
+        }
+
+        void BeginShoreCast(Worker w,int x,int z)
+        {
             Independent=false;
             HasTarget=HeadingUnderground=PackHarvest=false;
             RowLeft=0;
@@ -101,7 +116,6 @@ namespace Hills
             Tool=PlotKind.Walk;
             ReelTicks=ReelAttempt=0;
             StartCast(w,-1,x,z);
-            return true;
         }
 
         public bool StopFishing()
