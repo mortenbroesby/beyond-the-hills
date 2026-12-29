@@ -212,6 +212,7 @@ namespace Hills
             float fraction=Clamp01(site.Progress*3-(site.Stage-1));
             // Raise posts, fit siding across the frame, then shingle up to the ridge.
             bool across=site.Stage==2;
+            if(across && site.Planks>0) fraction=CladdingProgress(site);
             float edge=across ? Lerp(bounds.min.x,bounds.max.x,fraction) :
                 Lerp(site.Stage==1 ? .25f : 0,bounds.max.y+(site.Stage==1 ? .24f : 0),fraction);
             var plane=across ? new Vector4(1,0,0,-edge) : new Vector4(0,1,0,-edge);

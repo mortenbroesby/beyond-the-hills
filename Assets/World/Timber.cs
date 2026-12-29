@@ -268,7 +268,7 @@ namespace Hills
 
         void StageDelivery(Transform house,Site site)
         {
-            var rack=new Rack {House=house,Site=site};
+            var rack=new Rack {House=house,Site=site,FloorOffset=house.Find("Structure")?.localPosition.y ?? 0};
             racks.Add(rack);
             for(int i=0;i<BoardsLeft(site);i++)
             {
@@ -276,6 +276,33 @@ namespace Hills
                 piece.localPosition=StackPoint(i);
                 rack.Pieces.Add(piece);
             }
+        }
+
+        // A board is still site stock while the joiner fits it. Its transform,
+        // the grip and the wall sweep all follow the same fraction of labour.
+        static float FitProgress(Site site,int left) =>
+            Clamp01(left-site.Planks*(2-3*site.Progress));
+
+        static float CladdingProgress(Site site)
+        {
+            int left=BoardsLeft(site);
+            if(left==0) return 1;
+            float sweep=SmoothStep(0,1,InverseLerp(.79f,1,FitProgress(site,left)));
+            return (site.Planks-left+sweep)/site.Planks;
+        }
+
+        static Vector3 FrameSeat(Site site,int left)
+        {
+            // Centre each stud above the sill in its own bay, from left to right.
+            float x=(site.Planks-left-(site.Planks-1)*.5f)*.45f;
+            float z=site.Kind switch {
+                Kind.FamilyCottage or Kind.Farm => -.48f,
+                Kind.Warehouse => -.33f, Kind.Forager => .06f, _ => -.22f
+            };
+            if(site.Kind==Kind.Cottage) x=-.34f;
+            if(site.Kind==Kind.LoftHouse) x-=.35f;
+            float floor=site.Kind==Kind.Farm ? .212f : .2465f;
+            return new Vector3(x,floor+CutLength/2,z);
         }
 
         void StageBoards(Rack rack,bool reduced)
@@ -289,29 +316,49 @@ namespace Hills
                 Destroy(used.gameObject);
                 rack.Pieces.RemoveAt(rack.Pieces.Count-1);
             }
-            if(left==0) return;
+            rack.Joiner=null;
+            if(left==0 || site.Stage!=2) return;
             var top=rack.Pieces[left-1];
             var rest=StackPoint(left-1);
-            if(site.Stage!=2) return;
-            // Each board spends its last part of the framing pass on the trestle.
-            float use=left-site.Planks*(2-3*site.Progress);
-            float fit=reduced ? 0 : SmoothStep(0,1,InverseLerp(.70f,.80f,use));
-            if(fit>0)
+            float use=FitProgress(site,left);
+            if(!reduced && !site.Suspended && use>=.24f)
                 foreach(var actor in walkers)
                 {
                     var w=actor.Resident;
-                    if(w.Task!=Work.Processing || town.Sites[w.SiteIndex]!=site ||
-                        !actor.Trestle || !actor.Trestle.enabled) continue;
-                    var bench=actor.Trestle.transform;
-                    var target=rack.House.InverseTransformPoint(bench.TransformPoint(new Vector3(0,.384f,.39f)));
-                    top.localPosition=Vector3.Lerp(rest,target,fit)+Vector3.up*(1.12f*fit*(1-fit));
-                    top.localRotation=Quaternion.Slerp(Quaternion.identity,Quaternion.Inverse(rack.House.rotation)*bench.rotation,fit);
-                    top.localScale=Vector3.Lerp(Vector3.one,bench.localScale*.82f,fit);
-                    return;
+                    if(w.Task!=Work.Processing || town.Sites[w.SiteIndex]!=site || w.HammerPickup>0) continue;
+                    rack.Joiner=actor;
+                    break;
                 }
-            top.localPosition=rest;
-            top.localRotation=Quaternion.identity;
-            top.localScale=Vector3.one;
+            // A seated stud stays in place. Otherwise return it to the stack
+            // when the worker leaves or motion is reduced.
+            if(rack.Joiner==null && use<.8f) use=0;
+            float lift=SmoothStep(0,1,InverseLerp(.46f,.58f,use));
+            float carry=SmoothStep(0,1,InverseLerp(.56f,.78f,use));
+            float turn=SmoothStep(0,1,InverseLerp(.60f,.79f,use));
+            var seat=FrameSeat(site,left);
+            seat.y+=rack.FloorOffset;
+            var point=Vector3.Lerp(rest,seat,carry);
+            point.y=Lerp(rest.y,seat.y,lift)+.052f*Sin(PI*carry);
+            top.localPosition=point;
+            top.localRotation=Quaternion.Euler(0,0,90*turn);
+        }
+
+        Rack FrameJob(Walker actor)
+        {
+            foreach(var rack in racks)
+                if(rack.Joiner==actor) return rack;
+            return null;
+        }
+
+        static void FitBoard(Rack job,Vector2 gate,ref Vector2 pos,out float reach,out float turn)
+        {
+            var board=job.Pieces[job.Pieces.Count-1];
+            float use=FitProgress(job.Site,job.Pieces.Count);
+            var grip=board.position-job.House.forward*.32f;
+            float walk=SmoothStep(0,1,InverseLerp(.24f,.39f,use))*SmoothStep(1,0,InverseLerp(.87f,1,use));
+            pos=Vector2.Lerp(gate,new Vector2(grip.x,-grip.z),walk);
+            reach=SmoothStep(0,1,InverseLerp(.39f,.46f,use))*SmoothStep(1,0,InverseLerp(.80f,.87f,use));
+            turn=SmoothStep(0,1,InverseLerp(.60f,.79f,use));
         }
 
         // Extrude each cross section along local X. Separate faces keep the
@@ -548,12 +595,42 @@ namespace Hills
             if(piece.position!=before) throw new System.Exception("Paused pickup moved");
         }
 
-        internal void VerifyBoardStack(int index,int expected)
+        internal void VerifyFrameLift(int index)
+        {
+            var rack=racks.Find(r=>r.Site==town.Sites[index]);
+            var worker=rack.Joiner;
+            if(worker==null || worker.Hammer.enabled || worker.Trestle && worker.Trestle.enabled ||
+                worker.Solid.enabled || worker.Resident.Cargo!=Good.None)
+                throw new System.Exception("Builder has no free hands");
+            var board=rack.Pieces[rack.Pieces.Count-1];
+            var before=board.position;
+            if(board.localPosition.y<.4f || board.localScale!=Vector3.one)
+                throw new System.Exception("Board not lifted at delivered size");
+            for(int i=0;i<2;i++)
+            {
+                var grip=board.InverseTransformPoint(WorkerPalm(worker.Resident,i));
+                if(Abs(grip.x-(i==0 ? -.16f : .16f))>.02f || Abs(grip.y)>.06f || Abs(grip.z)>.1f)
+                    throw new System.Exception("Builder missed the plank "+grip);
+            }
+            Refresh(0);
+            if(board.position!=before) throw new System.Exception("Paused frame moved");
+            Refresh(0,true);
+            if(board.localPosition!=StackPoint(rack.Pieces.Count-1)) throw new System.Exception("Airborne quiet board");
+            Refresh(0);
+            if(board.position!=before) throw new System.Exception("Lost frame progress");
+        }
+
+        internal void VerifyBoardStack(int index,int expected,bool raised=false)
         {
             int count=0;
             foreach(var piece in houses[index].GetComponentsInChildren<MeshFilter>())
                 if(piece.sharedMesh==plank)
                 {
+                    if(piece.transform.localScale!=Vector3.one)
+                        throw new System.Exception("Staged plank changed size "+piece.transform.localScale);
+                    if(raised &&
+                        Vector3.Dot(piece.transform.localRotation*Vector3.right,Vector3.up)<.99f)
+                        throw new System.Exception("Plank was never raised into the frame");
                     if(count==0 && expected==1 && town.Sites[index].Stage<2 &&
                         Vector3.Distance(piece.transform.localPosition,StackPoint(0))>.01f)
                         throw new System.Exception("Plank handoff at the gate");
