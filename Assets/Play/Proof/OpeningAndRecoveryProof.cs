@@ -2836,13 +2836,15 @@ namespace Hills
                     bool seated=w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && world.CheckBenchContact(w);
                     heldContact|=seated && wasSeated;
                     wasSeated=seated;
-                    if(w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && step%30==0)
+                    if(w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && (step%30==0 || site.Stage==2 && !checkedSaw))
                     {
                         if(narrow) world.RotateMap(45);
                         else if(Screen.width!=640) world.Turn(1);
-                        world.VerifyStrike(w);
-                        if(site.Stage==2) checkedSaw=true;
-                        verifiedSwings++;
+                        if(world.VerifyStrike(w))
+                        {
+                            if(site.Stage==2) checkedSaw=true;
+                            verifiedSwings++;
+                        }
                     }
                     break;
                 }
