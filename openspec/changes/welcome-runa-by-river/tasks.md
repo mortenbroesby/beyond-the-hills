@@ -41,5 +41,5 @@ ProofMac reproduced the earlier rise on skiff-flat. The replacement passed 131-f
 
 ## 6. Phone framing
 - [ ] 6.1 Bundle the original Web artwork, check startup cost and frame the paintings for phone screens.
-- [ ] 6.2 Separate painted and live skiffs without changing the later shore dissolve.
+- [x] 6.2 Separate painted and live skiffs without changing the later shore dissolve.
 - [ ] 6.3 Review portrait, short landscape and desktop player evidence, skip and delivery. Record Web verification limits.
