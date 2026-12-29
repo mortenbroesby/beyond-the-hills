@@ -48,3 +48,17 @@
 - Replaying the eight original Hard cases verified all forty days. A separate .NET build on the same simulation advanced in uninterrupted ten-second batches. All forty daily rows matched after removing only the extra pre-supper observation, including the serialized state fingerprints. These are checks of simulation outcomes, not interactive player or save tests.
 - [Normal winter](../../../Tools/VillageLab/winter.json) covers Meadow and Pine, the same two seeds, Village opening and 56 days. Compare with the same scenario plus `"recipes":{"Bread":{"ticks":40}}` instead of 80 ticks. Both groups missed 32 of 1,792 meals, all at the second supper. All 448 winter portions were served in each group. All 32 residents stayed in each group. Faster baking saved 16,494 recorded baking ticks across the four villages. Total loaves changed from 952 to 950. The baseline recorded 914,498 of 994,338 oven ticks as Full, a category including stock targets and available storage.
 - The 528 village days in these two paired experiments are small deterministic samples. They do not predict every seed, real player choices or a population beyond the starting eight. Test earlier supply or construction decisions next. No economy tuning, Mac build, Web build or release was performed.
+
+### 7.4 · Busy workplaces
+
+On c3020d95, after priorities, appointments and relief assignments, the routine site loop called Staff even when nobody could take work. It also checked the inputs, storage and staffing needed for status and accounting. Keep those observations. Collect a conservative summary of occupied sites using the more permissive relief roster. Stop summarising at the first available worker and use live searches as before. If no worker is free, a site without any reference has no crew and no candidate. The final loop cannot free a worker. Site numbers sharing a bit only cause an extra live search. Rebuild after movement on every step, including within a single frame.
+
+Temporary counters on the warmed, measured day of `DOTNET_TieredCompilation=0 dotnet run --project Tests -c Release -- --crowd-profile` counted entries to WorkerScheduler.Staff, its worker loop and the new summary loop. Count HallSupply.Available and the inner SpaceFor separately during the same final loop, ending before RecordShifts. Count a busy pass if the relief roster offers nobody at entry. Reset after fixture setup. Exclude these probes from timing runs and shipped code.
+
+| Day (4,800 steps) | Busy passes | Staff calls before → after | Worker entries before → after, including summary | Available / SpaceFor, both |
+|---|---:|---:|---:|---:|
+| Opening 8, seed 32 | 1,529 | 11,875 → 9,251 | 68,198 → 68,546 | 2,065 / 2,870 |
+| Crowded Valley 32, seed 32 | 1,038 | 40,166 → 32,028 | 1,038,750 → 821,594 | 15,413 / 11,564 |
+| Building Rush 32, seed 9 | 1,569 | 96,687 → 74,170 | 2,633,970 → 1,981,620 | 36,368 / 37,346 |
+
+The summary reads 23,964 / 51,398 / 90,711 entries respectively. The opening paid 348 extra worker reads over a day. On both busy maps the avoided checks more than covered this cost. The count excludes nested haul-slot lookups. Keep the two separate supply queries until their contribution can be isolated without hiding stock changes.
