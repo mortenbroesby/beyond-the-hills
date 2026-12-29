@@ -21,11 +21,26 @@ static class HillsideChecks
         }
         var village=Town.RiverMeadow(9,Difficulty.Easy,true);
         Check(village.Hillside && SettlementCheckpoint.Accepts(village,true),"village opening");
+        Check(village.SunlitRidge && village.Rise(-22,-16)>=13,"rounded summit");
+        for(int col=-26;col<=-17;col++)
+        {
+            Check(village.Rise(col,-16)>=8,"connected crest at "+col);
+            for(int row=-20;row<=-10;row++)
+                Check(Math.Abs(village.Rise(col,row)-village.Rise(col,row+1))<=3,"broken flank at "+col+","+row);
+        }
+        // A pre-ridge save has no SunlitRidge field. Rebuild its transient
+        // height cache on load and retain the original abrupt shelf.
+        var old=Town.RiverMeadow(9,Difficulty.Easy,true);
+        old.SunlitRidge=false;
+        var legacy=BreadRouteChecks.Copy(old);
+        Check(legacy.Rise(-21,-15)==10 && legacy.Rise(-21,-14)==5 &&
+            SettlementCheckpoint.Accepts(legacy,true),"original highland shelves");
         foreach(var site in village.Sites)
             Check(village.LevelYard(site.X,site.Z,site.Kind,site.Facing),"supported starting "+site.Kind);
         Check(village.ShapeLand(-5,-13,Earthwork.Raise,0)==null,"edit meadow");
         var resume=BreadRouteChecks.Copy(village);
-        Check(resume.Rise(-5,-13)==village.Rise(-5,-13) && SettlementCheckpoint.Accepts(resume,true),"meadow recovery");
+        Check(resume.SunlitRidge && resume.Rise(-22,-16)==village.Rise(-22,-16) &&
+            resume.Rise(-5,-13)==village.Rise(-5,-13) && SettlementCheckpoint.Accepts(resume,true),"meadow recovery");
         foreach(bool steer in new[]{true,false})
         {
             var solo=Town.RiverMeadow(9,Difficulty.Normal,false);

@@ -30,6 +30,8 @@ Shader "Valley/Meadow" {
     o.elevation=v.vertex.y;
     o.slope=1-v.normal.y;
     o.light=(.94+dot(v.normal.xz,float2(-.42,.52)))*v.color.a;
+    if(_Hillside>1.5 && v.color.a<.99)
+        o.light=.94+(v.color.a-.5)*.81;
     return o;
  }
  // Sample along the local tangent to stretch reflections through bends.
@@ -67,7 +69,18 @@ Shader "Valley/Meadow" {
     float hollow=smoothstep(.32,.68,patches*.6+sun*.4);
     land*=lerp(float3(.88,.92,.94),float3(.56,.81,1.18),hollow);
     land=lerp(land,leaves*light*i.light*float3(.83,.94,1.12),.27*closeGrass);
-    if(_Hillside>.5) {
+    if(_Hillside>1.5) {
+        // Keep individual blades but let the crest, rather than the noise
+        // texture, decide where straw gives way to cool sheltered pasture.
+        float high=smoothstep(.35,5.6,i.elevation);
+        float exposure=smoothstep(.72,1.22,i.light+.15*high+.06*(sun-.5));
+        float3 field=lerp(grass,leaves,.24*closeGrass);
+        float value=dot(field,float3(.26,.64,.10));
+        float3 dye=lerp(float3(.71,.95,.77),float3(1.19,1.09,.49),exposure);
+        float3 pasture=lerp(field,value*dye,.72)*i.light*(.94+.14*light);
+        land=lerp(land,pasture,.89*smoothstep(.0,.85,i.elevation));
+    }
+    else if(_Hillside>.5) {
         // Keep the meadow's light and dark brushwork. Nudge its hue toward
         // moss and straw without painting over individual leaves.
         float value=dot(land,float3(.26,.64,.10));

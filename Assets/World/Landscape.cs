@@ -88,9 +88,16 @@ namespace Hills
                         int k=j*side+i, col=x+i-n/2;
                         vertices[k]=Ground(col,row);
                         habitats[k]=Habitat(col,row);
-                        // Store sky visibility in the unused habitat alpha. Opposite
-                        // rises cancel on a steady grade and shade the foot of a hill.
-                        if(town.Hillside && InUplands(col,row))
+                        // Store light in habitat alpha. On the ridge, use the whole
+                        // hillside grade so individual height steps cast no stripes.
+                        // Older maps shade the foot of each hill instead.
+                        if(town.SunlitRidge && InUplands(col,row))
+                        {
+                            int east=town.Rise(col+2,row)-town.Rise(col-2,row);
+                            int south=town.Rise(col,row+2)-town.Rise(col,row-2);
+                            habitats[k].a=(byte)Clamp(128+6*east+10*south,48,208);
+                        }
+                        else if(town.Hillside && InUplands(col,row))
                         {
                             int twice=2*town.Rise(col,row);
                             int across=town.Rise(col-1,row)+town.Rise(col+1,row)-twice;
@@ -130,7 +137,7 @@ namespace Hills
             terrain.mainTexture=sheets["Grass"];
             terrain.SetTexture("_Clover",sheets["Clover"]);
             terrain.SetTexture("_Routes",paths);
-            terrain.SetFloat("_Hillside",town.Hillside ? 1 : 0);
+            terrain.SetFloat("_Hillside",town.SunlitRidge ? 2 : town.Hillside ? 1 : 0);
             CreateWater();
             terrain.SetTexture("_Footpaths",Footpaths());
             terrain.SetVector("_CurveScale",new Vector4(0,PathSteps,PathSize,0));

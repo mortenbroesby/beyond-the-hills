@@ -15,6 +15,8 @@ namespace Hills
     public partial class Town
     {
         public bool Hillside;
+        // Absent in older saves, which must keep their original shelves.
+        public bool SunlitRidge;
         public int LandRevision;
         public List<LandHeight> LandEdits=new();
         [NonSerialized] ValleyTerrain uplands;
@@ -24,14 +26,14 @@ namespace Hills
         public static Town RiverMeadow(int seed,Difficulty mode,bool village,bool highlands=true)
         {
             var t=village ? InhabitedVillage(seed,mode) : NewJourney(seed,mode);
-            t.Hillside=highlands;
+            t.Hillside=t.SunlitRidge=highlands;
             return t;
         }
 
         public static Town HillsideVillage()
         {
             var t=NewVillage(9,Difficulty.Easy);
-            t.Hillside=true;
+            t.Hillside=t.SunlitRidge=true;
             t.Reveal(-9,-10,28);
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-20 && Parent(p.GX)<=0 && Parent(p.GZ)>=-17 && Parent(p.GZ)<=1);
             t.SetStock(Good.Plank,16);
@@ -60,6 +62,31 @@ namespace Hills
             return t;
         }
 
+        // A long curved back, rolling into a shallow saddle above the village.
+        // Taper both ends and the valley flank smoothly into the pasture.
+        static int GrassySpine(int x,int z)
+        {
+            double along=(x+22)/13.0;
+            double axis=-16-3.5*along+1.15*Sin(4*along);
+            double across=(z-axis)/10.0;
+            double radius=Min(1,Sqrt(along*along+across*across));
+            return (int)Round(14*(1-radius*radius*(3-2*radius)));
+        }
+
+        static int OldShelves(int x,int z)
+        {
+            int Shelf(int cx,int cz,int top,double lean)
+            {
+                double u=x-cx,v=z-cz;
+                double edge=Max(Abs(u+lean*v)*1.32,Abs(v-.32*u)*1.54);
+                double seam=.67*Sin(.72*x+.37*z)+.48*Cos(.52*z-.83*x);
+                double shelf=top-edge+seam;
+                if(u+lean*v>0 && v>0) shelf-=Min(3,Max(0,(edge+seam-3)*2));
+                return (int)Round(Min(top-1,shelf));
+            }
+            return Max(Shelf(-22,-18,15,.58),Max(Shelf(-17,-21,12,-.41),Shelf(-26,-13,10,.36)));
+        }
+
         ValleyTerrain MakeUplands()
         {
             var land=ValleyTerrain.Journey.Value.CopyHeights();
@@ -68,18 +95,7 @@ namespace Hills
             {
                 int dx=x+9,dz=z+14;
                 int crest=12-(int)Round(Sqrt(dx*dx*.55+dz*dz));
-                // Offset granite shoulders frame the gentler, settled spur.
-                // Long, gently folded backs, with only short runs of broken scarp.
-                int Shelf(int cx,int cz,int top,double lean)
-                {
-                    double u=x-cx,v=z-cz;
-                    double edge=Max(Abs(u+lean*v)*1.32,Abs(v-.32*u)*1.54);
-                    double seam=.67*Sin(.72*x+.37*z)+.48*Cos(.52*z-.83*x);
-                    double shelf=top-edge+seam;
-                    if(u+lean*v>0 && v>0) shelf-=Min(3,Max(0,(edge+seam-3)*2));
-                    return (int)Round(Min(top-1,shelf));
-                }
-                int spur=Max(Shelf(-22,-18,15,.58),Max(Shelf(-17,-21,12,-.41),Shelf(-26,-13,10,.36)));
+                int spur=SunlitRidge ? GrassySpine(x,z) : OldShelves(x,z);
                 int height=Min(Max(crest,spur),land.RiverDistance(x,z)-1);
                 // A flat shelf for the working quarry, beneath the crest.
                 if(Abs(x+9)<=1 && Abs(z+9)<=1) height=7;
@@ -176,7 +192,7 @@ namespace Hills
 
         internal bool ValidHighlands()
         {
-            if(!Hillside) return LandRevision==0 && (LandEdits==null || LandEdits.Count==0);
+            if(!Hillside) return !SunlitRidge && LandRevision==0 && (LandEdits==null || LandEdits.Count==0);
             if(!OpenMeadow || LandEdits==null || LandRevision<0 || LandRevision==int.MaxValue ||
                 LandEdits.Count>9L*LandRevision || (LandEdits.Count==0)!=(LandRevision==0)) return false;
             var seen=new HashSet<int>();
