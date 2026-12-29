@@ -3705,6 +3705,7 @@ namespace Hills
                     break;
                 case 2:
                     Press("Start as Runa");
+                    if(InFilm) Press("Skip");
                     if(!Personal || !town.SeekingHome || town.Workers.Count!=1 || saved==null)
                         throw new Exception("Expected a saveable, unclaimed meadow");
                     string current=saved.Build;
@@ -3936,6 +3937,7 @@ namespace Hills
                     Press("River Meadow");
                     Press("Easy");
                     Press("Start as Runa");
+                    if(InFilm) Press("Skip");
                     if(!Personal || !town.SeekingHome || town.Mode!=Difficulty.Easy || !saved.Town.SoloJourney)
                         throw new Exception("Replacement must start alone as Runa");
                     break;
