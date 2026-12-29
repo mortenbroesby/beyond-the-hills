@@ -14,3 +14,5 @@
 - Built `ValleyBuild.ProofMac`. The `steam` journey passed at 1260×800, 390×844 and 844×390. Verified ordered delivery, supply to a wire order, both adapter controls, following links and restoring state. Inspected the pipe, drive and workshop captures. The `steam-film` journey captured three staged loads over 144 frames.
 - Mac regression journeys passed for utility-yards, wind-power, power-poles and builder-book in both phone orientations for the build menu. Reviewed the cumulative diff and checked OpenSpec coverage and strict validation.
 - Phone sizes are Mac windows. Physical touch and a fresh WebGL candidate remain untested. Links are automatic and can cross scenery. Owner review of the silhouettes and mechanism motion remains open.
+
+- [ ] 8. Replace rooftop connections on steam and drive routes with side fittings and check player captures from multiple angles.

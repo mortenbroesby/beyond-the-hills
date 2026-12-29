@@ -19,3 +19,7 @@ Give the player a visible choice between local mechanical work and electric dist
 ## Impact
 
 Simulation, village controls, yard meshes and player checks. No external assets.
+
+## Owner follow-up · side connections
+
+Move both types of connectors off the roofs. Keep the existing machines, economy and automatic reach.

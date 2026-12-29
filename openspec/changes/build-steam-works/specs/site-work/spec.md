@@ -25,3 +25,8 @@ Steam equipment SHALL support voluntary placement, fuel and conversion with visi
 #### Scenario: Recover a stopped boiler
 - **WHEN** a player recovers a boiler with remaining heat
 - **THEN** disclose heat loss before confirmation and return unburned logs once
+
+#### Scenario: Side connections
+- **WHEN** a boiler supplies a converter or a mechanical converter drives a workshop
+- **THEN** the pipe and drive connect through side fittings rather than roof penetrations
+- **AND** placement previews and restored links use the same fittings
