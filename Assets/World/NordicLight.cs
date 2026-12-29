@@ -26,7 +26,7 @@ namespace Hills
         Color32[] lightPixels;
         Vector2 fieldCentre;
         float nextField;
-        int lightCount=-1,siteCount=-1;
+        int lightCount=-1,siteCount=-1,machineCount=-1;
         bool lastBlackout;
 
         // A world-space footprint map keeps shader cost independent of the number of lamps.
@@ -66,10 +66,11 @@ namespace Hills
                     {name="Valley light",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear});
                 lightPixels=new Color32[FieldSize*FieldSize];
             }
-            if(!force && clock<nextField && siteCount==town.Sites.Count && lastBlackout==town.Blackout &&
+            if(!force && clock<nextField && siteCount==town.Sites.Count && machineCount==town.Machines.Count && lastBlackout==town.Blackout &&
                 lightCount==town.LightsOn && (Centre-fieldCentre).sqrMagnitude<16) return;
             nextField=clock+.35f;
             siteCount=town.Sites.Count;
+            machineCount=town.Machines.Count;
             lastBlackout=town.Blackout;
             lightCount=town.LightsOn;
             fieldCentre=new Vector2(Round(Centre.x),Round(Centre.y));
@@ -104,6 +105,12 @@ namespace Hills
                 int dx=System.Math.Sign(site.GateX-site.X),dz=System.Math.Sign(site.GateZ-site.Z);
                 Stamp(site.GateX+.48f*dx,site.GateZ+.48f*dz,1.53f,0,glow,
                     halfX:.53f*Abs(dx),halfZ:.53f*Abs(dz));
+            }
+            foreach(var m in town.Machines)
+            {
+                if(m.Kind is not (Machine.Boiler or Machine.Engine or Machine.Dynamo) || !town.Known(m.X,m.Z)) continue;
+                Stamp(m.X+.5f,m.Z+.5f,.87f,.88f,0,halfX:.73f,halfZ:.61f);
+                if(m.Kind==Machine.Boiler && town.MachinePowered(m)) Stamp(m.X+.62f,m.Z+1.23f,1.22f,0,.87f);
             }
             if(town.BonfireOpen && town.Hour>=17 && town.Hour<23 && town.Known(town.BonfireX,town.BonfireZ))
                 Stamp(town.BonfireX,town.BonfireZ,3.15f,0,1);

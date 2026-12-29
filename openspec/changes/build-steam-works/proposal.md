@@ -1,0 +1,21 @@
+## Why
+
+Give the player a visible choice between local mechanical work and electric distribution. The owner selected the detailed detached boiler and converter and requested adapters.
+
+## What Changes
+
+- Place a steam boiler, steam generator or mechanical converter from Power.
+- Order fuel, see physical delivery and trace steam to a converter. Fit removable drives on staffed sawmills and quarries.
+- Reuse the yard, work, checkpoint and electricity systems. The greenhouse remains a future consumer.
+
+## Capabilities
+
+### New Capabilities
+
+### Modified Capabilities
+
+- `site-work`: Steam supply and work.
+
+## Impact
+
+Simulation, village controls, yard meshes and player checks. No external assets.

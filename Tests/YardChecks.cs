@@ -37,7 +37,7 @@ static class YardChecks
             where t.MachineGround(k,x,z) && t.PoleGround(x-1,z) && t.PoleGround(x-1,z-1)
             orderby Math.Abs(x+5)+Math.Abs(z+4) select (x,z)).First();
         Check(t.ChangeMachine(k,p.x,p.z,false),t.MachineIssue(k,p.x,p.z,false));
-        Check(t.ValidMachines() && t.Wire==0,"Valid placement");
+        Check(t.ValidMachines() && t.Wire==(k is Machine.Boiler or Machine.Engine ? 1 : 0),"Valid placement");
         return t;
     }
 
@@ -70,9 +70,9 @@ static class YardChecks
         Check(t.Gears==2 && t.Available(Good.Plank)==stock-1,"One gear blank");
     }
 
-    static void Fuel()
+    static void Fuel(Machine kind)
     {
-        var t=Place(Machine.Generator);
+        var t=Place(kind);
         var m=t.Machines[0];
         m.Protected=true;
         Check(!t.ValidMachines(),"Only banks may protect a reserve");
@@ -114,9 +114,9 @@ static class YardChecks
         Check(t.ChangeMachine(bank.Kind,bank.X,bank.Z,true) && t.Available(Good.Zinc)==1,"Split refund");
     }
 
-    static void ProtectedFuel()
+    static void ProtectedFuel(Machine kind)
     {
-        var t=Place(Machine.Generator);
+        var t=Place(kind);
         var m=t.Machines[0];
         t.Sites.Add(new Site {Kind=Kind.Cottage,X=4,Z=4,Complete=true});
         t.FillHomes();
@@ -133,6 +133,124 @@ static class YardChecks
         Check(t.Available(Good.Log)==t.HeatTarget && t.CancelMachineOrder(m) && m.Logs==1,"Cancel outstanding only");
     }
 
+    static void SteamValley()
+    {
+        var t=Town.NewValley(0,Valley.Meadow,Difficulty.Easy);
+        t.DayTick=Town.DaySeconds*20/4;
+        t.SetPlanning(false);
+        t.ReleaseControl();
+        t.SetStock(Good.Plank,19);
+        t.SetStock(Good.Log,12);
+        t.CopperIngots=1;
+        t.Wire=6;
+        t.Gears=8;
+        YardMachine Build(Machine k,int x,int z)
+        {
+            Check(t.ChangeMachine(k,x,z,false),k+" "+t.MachineIssue(k,x,z,false));
+            return t.MachineAt(x,z);
+        }
+        void Fit(Kind kind,int x,int z)
+        {
+            Check(t.CanPlace(kind,x,z),"Place "+kind);
+            var s=new Site{Kind=kind,X=x,Z=z,Complete=true};
+            t.RegisterSite(s);
+            Check(t.ChangeAdapter(s,false),"Fit "+kind);
+        }
+        var b=Build(Machine.Boiler,-8,-8);
+        Check(t.OrderMachine(b),"Order boiler logs");
+        Wait(t,()=>b.Logs==2);
+        Build(Machine.Engine,-4,-8);
+        Check(t.ChangePole(-6,-4,false),"Place pole");
+        var d=Build(Machine.Dynamo,-8,-4);
+        var shop=Build(Machine.Workshop,-8,-1);
+        Check(t.OrderMachine(shop,HandBatch.Wire),"Order wire");
+        Wait(t,()=>t.SteamRunning(d));
+        t=Copy(t);
+        Check(SettlementCheckpoint.Accepts(t,true),"Restore generating power");
+        Wait(t,()=>t.Machines[3].Batch==HandBatch.None);
+        Check(t.CopperIngots==0 && t.Wire==7,"Correct wire balance");
+        Fit(Kind.Sawmill,1,-8);
+        Fit(Kind.Quarry,-4,-5);
+        Wait(t,()=>t.SteamRunning(t.Machines[1]));
+        t=Copy(t);
+        Check(SettlementCheckpoint.Accepts(t,true) && t.Sites.Count(s=>s.Adapter)==2 &&
+            t.SteamRunning(t.Machines[1]),"Restore active adapters and steam");
+    }
+
+    static void Steam()
+    {
+        var t=Place(Machine.Boiler);
+        var b=t.Machines[0];
+        var d=new YardMachine{Kind=Machine.Dynamo,X=b.X+6,Z=b.Z};
+        Check(t.BoilerFor(d)==b,"Preview steam reach");
+        d.X++;
+        Check(t.BoilerFor(d)==null,"Beyond pipe range");
+        var p=(from x in Enumerable.Range(b.X-4,9) from z in Enumerable.Range(b.Z-4,9)
+            where t.MachineGround(Machine.Dynamo,x,z) && t.PoleGround(x-1,z)
+            select (x,z)).First();
+        Check(t.ChangeMachine(Machine.Dynamo,p.x,p.z,false) && t.Wire==0,"Build dynamo");
+        d=t.Machines[1];
+        Check(!t.OrderMachine(d),"Only boilers and log generators take logs");
+        d.Logs=1;
+        Check(!t.ValidMachines(),"Invalid converter stock");
+        d.Logs=0;
+        b.Logs=1;
+        t.Poles.Add(new Pole(d.X-1,d.Z));
+        Check(!t.SteamRunning(d) && b.Fuel==0 && b.Logs==1,"No idle burn");
+        t=Copy(t);
+        b=t.Machines[0]; d=t.Machines[1];
+        Check(t.BoilerFor(d)==b && b.Logs==1,"Restore steam connection and stock");
+        b.Fuel=7;
+        int stock=t.Available(Good.Log);
+        Check(t.ChangeMachine(b.Kind,b.X,b.Z,true) && t.Available(Good.Log)==stock+1 &&
+            t.BoilerFor(d)==null,"Recover only unburned logs, disconnect steam");
+
+        t=new Town{DayTick=1200,Gears=2};
+        t.Poles.Add(new Pole(5,0));
+        b=new YardMachine{Kind=Machine.Boiler,X=0,Z=-5,Logs=1};
+        d=new YardMachine{Kind=Machine.Dynamo,X=4,Z=-4};
+        var engine=new YardMachine{Kind=Machine.Engine,X=-4,Z=-4};
+        t.Machines.AddRange(new[]{b,d,engine});
+        Site Staff(Kind kind,int x,int z,int index,bool motor)
+        {
+            var s=new Site{Kind=kind,X=x,Z=z,Complete=true,Motor=motor};
+            t.RegisterSite(s);
+            if(!motor) Check(t.ChangeAdapter(s,false) && !t.ChangeAdapter(s,false),"Fit once");
+            var w=t.Workers[index];
+            w.SiteIndex=t.Sites.IndexOf(s);
+            w.Task=Work.Processing;
+            w.Product=kind==Kind.Quarry ? Good.Stone : Good.Plank;
+            w.Timer=30;
+            if(w.Product==Good.Plank) { w.SawBoost=2; s.Stores[(int)Good.Log]=1; }
+            return s;
+        }
+        var saw=Staff(Kind.Sawmill,-5,0,0,false);
+        var pit=Staff(Kind.Quarry,-4,4,1,false);
+        var mill=Staff(Kind.Sawmill,5,3,2,true);
+        Check(!t.ChangeMotor(saw,false) && !t.Demolish(1) && t.Gears==0,"Drives are exclusive and recoverable");
+        Check(t.EngineFor(pit)==null && t.EngineFor(saw)==engine,"Nearest mechanical input");
+        Check(t.SteamRunning(b) && t.SteamRunning(d) && t.AdapterRunning(saw) && t.MotorSpeed(saw)==2 && t.PowerAt(5,0)==(10,10,10)
+            && b.Logs==1 && b.Fuel==0,"Preview shared output without spending");
+        t.Tick(.05f);
+        Check(t.Workers[0].Timer==28 && t.Workers[1].Timer==29 && t.Workers[2].Timer==28 &&
+            b.Logs==0 && b.Fuel==Town.LogEnergy-20,"One log powers both local work and grid");
+        t.Machines.Add(new YardMachine{Kind=Machine.Engine,X=-3,Z=0});
+        Check(t.AdapterRunning(pit) && !t.SteamRunning(d),"Finite supply prioritises mechanical work");
+        t.Tick(.05f);
+        Check(t.Workers[1].Timer==27 && t.Workers[2].Timer==27,"Only powered quarry gains a tick");
+        int fuel=b.Fuel;
+        t.SuspendMachine(b);
+        t.Tick(.05f);
+        Check(t.Workers[0].Timer==25 && t.Workers[1].Timer==26 && b.Fuel==fuel,"Interrupted drives fall back");
+        t.SuspendMachine(b);
+        t.Poles.Clear();
+        Check(t.AdapterRunning(saw) && t.AdapterRunning(pit) && !t.SteamRunning(d),"No grid needed for shafts");
+        Wait(t,()=>saw.MadeToday>0 && pit.MadeToday>0);
+        Check(t.ChangeAdapter(saw,true) && !t.ChangeAdapter(saw,true) && t.Gears==1,"Recover one gear");
+        pit.Motor=true;
+        Check(!t.ValidPower(),"Reject conflicting drives");
+    }
+
     public static void Run()
     {
         foreach(var k in Enum.GetValues<Machine>())
@@ -145,10 +263,14 @@ static class YardChecks
                 t.Available(Good.Zinc)==1 && t.BrassIngots==1 && t.Available(Good.Plank)==12,"Return once");
         }
         RecoveryLimits();
-        ProtectedFuel();
+        ProtectedFuel(Machine.Generator);
+        ProtectedFuel(Machine.Boiler);
         Workshop(false);
         Workshop(true);
-        Fuel();
+        Fuel(Machine.Generator);
+        Fuel(Machine.Boiler);
+        SteamValley();
+        Steam();
         Console.WriteLine("Passed utility yard costs, staffing and physical deliveries.");
     }
 }

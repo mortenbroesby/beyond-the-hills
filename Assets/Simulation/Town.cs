@@ -159,6 +159,7 @@ namespace Hills
             TimedOuting=false;
             BuildTicks=HammerPickup=0;
             SawBoost=SawRemainder=0;
+            Stonecutting=false;
             Status = Basket ? "Carrying berries" : BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
             Revision = -1;
             Timer = 0;
@@ -457,7 +458,7 @@ namespace Hills
 
         public bool Demolish(int index)
         {
-            if (index <= 0 || index >= Sites.Count || !Sites[index].Complete || Sites[index].PersonalHome || Sites[index].HasBelongings || Sites[index].Motor) return false;
+            if (index <= 0 || index >= Sites.Count || !Sites[index].Complete || Sites[index].PersonalHome || Sites[index].HasBelongings || Sites[index].Motor || Sites[index].Adapter) return false;
             RemoveSite(index);
             return true;
         }

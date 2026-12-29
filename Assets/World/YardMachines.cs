@@ -11,11 +11,14 @@ namespace Hills
             public Transform Pad,Drive,Reel,Level,Reserve;
             public Transform[] Logs,Gauges;
             public Transform[,] Rails;
+            public Transform Piston,Rod;
+            public Transform[] Smoke;
+            public float Angle;
             public bool Matches(YardMachine m) =>
                 Kind==m.Kind && (Kind!=Machine.Battery || Gauges.Length==m.Cells);
         }
 
-        const int YardKinds=(int)Machine.Generator+1;
+        const int YardKinds=(int)Machine.Engine+1;
         readonly Mesh[] yardPads=new Mesh[YardKinds];
         readonly Mesh[,] yardCorners=new Mesh[YardKinds,2];
         readonly RenderTexture[] yardPictures=new RenderTexture[YardKinds];
@@ -57,6 +60,11 @@ namespace Hills
             }
             switch(kind)
             {
+                case Machine.Boiler:
+                case Machine.Engine:
+                case Machine.Dynamo:
+                    FitSteam(rig);
+                    break;
                 case Machine.Workshop:
                     rig.Drive=Part("Winding gear",Sample(3),new Vector3(.33f,1.04f,-.076f),1.53f);
                     rig.Drive.localRotation=Quaternion.Euler(-90,0,0);
@@ -123,6 +131,8 @@ namespace Hills
             if(!machinePlan.HasValue) return;
             drawnGrid=null;
             machinePlan=null;
+            steamPlan=null;
+            steamDirty=true;
             HideGarden();
             if(planRig!=null) planRig.Pad.gameObject.SetActive(false);
             if(planCorners) planCorners.enabled=false;
@@ -140,6 +150,8 @@ namespace Hills
                     poleChange=towerChange=null;
                     drawnGrid=null;
                     machinePlan=key;
+                    steamPlan=remove ? null : preview;
+                    steamDirty=true;
                     allowMachine=valid;
                     reclaimMachine=remove;
                     var centre=YardCentre(key.Kind,key.X,key.Z);
@@ -293,16 +305,23 @@ namespace Hills
         }
 #endif
 
-        void RunMachines(float dt)
+        void RunMachines(float dt,bool reduced)
         {
             if(machinery.Count==0 && !town.District) return;
             town.ReadPowerState();
             if(town.District) RunDistrict(dt);
+            foreach(var (site,pulley) in steamAdapters)
+                if(dt>0 && town.AdapterPowered(site)) pulley.Rotate(0,-224*dt,0);
             for(int i=0;i<machinery.Count;i++)
             {
                 var rig=machinery[i];
                 var m=connectedMachines[i];
                 bool powered=town.MachinePowered(m);
+                if(m.Kind is Machine.Boiler or Machine.Engine or Machine.Dynamo)
+                {
+                    RunSteam(rig,m,powered,dt,reduced);
+                    continue;
+                }
                 if(m.Kind==Machine.Battery)
                 {
                     float fill=(float)m.Charge*m.Cells/m.Capacity;

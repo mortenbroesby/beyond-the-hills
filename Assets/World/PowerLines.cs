@@ -171,6 +171,7 @@ namespace Hills
 
         void RefreshPoles()
         {
+            SyncSteam();
             if(!poleChange.HasValue && town.Poles.Count==0 && posts.Count==0 &&
                 !towerChange.HasValue && town.Turbines.Count==0 && towers.Count==0 &&
                 town.Machines.Count==0 && machinery.Count==0 && !machinePlan.HasValue && VisibleMachines==0) return;
@@ -246,6 +247,7 @@ namespace Hills
             for(int i=VisibleTurbines;i<towers.Count;i++) towers[i].Stand.gameObject.SetActive(false);
             void Device(Machine kind,int x,int z,bool preview,int cells=1)
             {
+                if(kind is Machine.Engine or Machine.Boiler) return;
                 if(grid.Nearest(x,z) is not Pole supply) return;
                 var terminal=YardCentre(kind,x,z)+BuildingModel.YardSocket(kind,cells);
                 Span(supply,terminal,false,preview || Selected(supply),true);
