@@ -20,6 +20,8 @@ namespace Hills
                 Recoveries.Add(new Recovery {X=s.GateX,Z=s.GateZ,Good=good,Freight=freight,
                     Furniture=set,Salvage=true,Wait=s.Complete?80:0});
             }
+            if(s.ForgeOre>0) Leave(Good.None,new PackSlot {IsOre=true,Count=s.ForgeOre});
+            if(s.ForgeOutput) Leave(Good.None,new PackSlot {IsBar=true,Count=1});
             foreach(var chest in s.Chests)
             {
                 if(chest.Built) Leave(Good.Plank);
@@ -85,6 +87,7 @@ namespace Hills
         {
             if(w.SalvagedSet) SpareFurniture++;
             if(w.Freight.IsOre) Supply.Deposit(Good.None,w.Freight.Count);
+            else if(w.Freight.IsBar) Iron+=w.Freight.Count;
             // Storage can disappear on the return trip. Leave tools intact at the hall.
             if(w.Freight.Tool!=Gear.None && !ToolSpace(w.Freight,true))
                 Recoveries.Add(new Recovery {X=HomeX,Z=HomeZ,Salvage=true,Freight=w.Freight});

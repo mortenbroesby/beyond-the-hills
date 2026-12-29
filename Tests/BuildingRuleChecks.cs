@@ -22,7 +22,7 @@ static class BuildingRuleChecks
                 Kind.Warehouse     => (4,4,15,13,1,0,false,4,2),
                 Kind.School        => (3,3,11, 9,1,0,false,1,0),
                 Kind.Kiln          => (3,3, 9, 7,1,0,false,1,1),
-                Kind.Blacksmith    => (3,3,11, 9,1,0,false,1,1),
+                Kind.Blacksmith    => (3,3,11, 9,1,0,true ,1,1),
                 Kind.Carpenter     => (3,3,11, 9,1,0,false,1,0),
                 Kind.HaulingPost   => (3,3,11, 7,1,0,true, 1,0),
                 Kind.Tavern        => (3,3,13, 9,1,0,false,1,1),

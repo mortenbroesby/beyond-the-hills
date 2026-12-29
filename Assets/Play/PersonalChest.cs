@@ -76,6 +76,7 @@ namespace Hills
                 string status=item.Empty ? "Choose an item from either side" :
                     ItemName(item)+"  × "+item.Count+(item.Fresh>0 ? "   ·   "+item.Fresh+" with seed" : "");
                 if(locked) status=ItemName(item)+"   ·   equipped";
+                else if(storing && item.IsBar && visit?.Shared==true) status="Give iron at the hall from Pack";
                 else if(!storing && visit?.Shared==true && item.Good is Good.Plank or Good.Stone && town.Transferable(item.Good)<item.Count)
                     status=$"{ItemName(item)} · {town.Transferable(item.Good)} free · Timber reserve";
                 else if(!item.Empty && amount==0) status="No room in your "+target;

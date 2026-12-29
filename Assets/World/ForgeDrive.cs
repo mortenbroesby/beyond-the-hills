@@ -3,7 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace Hills
 {
-    internal enum ForgePart { Beam, Tongs, Pedal, Crank, Wheel, Gear, Pulley, Bearings, Motor, Belt, Straps, Sleeve, Pin, Spark, Fire, Apron, Skirt }
+    internal enum ForgePart { Beam, Tongs, Pedal, Crank, Wheel, Gear, Pulley, Bearings, Motor, Belt, Straps, Sleeve, Pin, Spark, Fire, Apron, Skirt, Stores, Lid, OrePair, Bar }
 
     internal sealed partial class BuildingModel
     {
@@ -145,6 +145,17 @@ namespace Hills
                     for(int i=0;i<19;i++)
                         Block(.489f+.346f*Roll(),.626f,.683f+.18f*Roll(),.07f,.04f+.135f*Roll(),.079f,
                             i%3==0 ? Dye(0xffcf34) : Dye(0xff6a13));
+                    break;
+                case ForgePart.Stores: ForgeStores(); break;
+                case ForgePart.Lid: ForgeLid(); break;
+                case ForgePart.OrePair:
+                    Block(0,-.078f,0,.151f,.158f,.29f,Bark);
+                    for(int i=-1;i<=1;i+=2)
+                        Board(new Vector3(0,0,i*.072f),new Vector3(.138f,.146f,.128f),i<0?Ochre:Dye(0x895139),Quaternion.Euler(15*i,30,17*i));
+                    break;
+                case ForgePart.Bar:
+                    Block(0,0,0,.411f,.102f,.179f,Slate);
+                    Block(0,.053f,0,.38f,.023f,.156f,Dye(0xb2c6d1));
                     break;
                 case ForgePart.Apron:
                 case ForgePart.Skirt:

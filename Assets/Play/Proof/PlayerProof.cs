@@ -2726,7 +2726,7 @@ namespace Hills
                 "gem-mine" => (0,GemMineFrames),
                 "crew" => (389,444),
                 "studies" => (483,503),
-                "forge" => (0,21),
+                "forge" => (0,27),
                 "forge-motion" => (0,145),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
             };

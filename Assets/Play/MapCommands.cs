@@ -10,7 +10,7 @@ namespace Hills
         {
             None, Daily, Role, Guide, Mayor, Appoint, WorkDetails, NextResident, Pause, Speed, Settings, Overview, Goods, Build, Sculpt, Road, RotatePlan, People, More,
             Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Carrot, Potato, Bushes, Planting, Land, DoneFields, Sow, FarmCrew, FarmStaff, WorkshopStaff,
-            Knowledge, Batch, FoundHall, Atlas, Workplace, Inside, Enter, Walk, DeliverLog, TakeLog, TakePlank, Close,
+            Knowledge, Batch, QueueIron, LoadOre, TakeIron, FoundHall, Atlas, Workplace, Inside, Enter, Walk, DeliverLog, TakeLog, TakePlank, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Smoking,
             Farmer, Harvester, AutoFarm, DoneFarm, BuilderSlot, BuilderLimit, AutoBuilder, DoneBuilder,
@@ -135,8 +135,13 @@ namespace Hills
                         Kind.Fishery=>Study.Smoking, _=>Study.Practice
                     };
                     break;
+                case MapCommand.LoadOre: if(Personal) town.LoadForge(s); break;
+                case MapCommand.TakeIron: if(Personal) town.TakeForgeIron(s); break;
+                case MapCommand.QueueIron:
+                    if(s!=null && town.QueueSize(s)==arg) town.QueueForge(site);
+                    break;
                 case MapCommand.Batch:
-                    if(s.BatchOrdered) town.CancelBatch(site);
+                    if(s.BatchOrdered || s.ForgeQueue>0) town.CancelBatch(site);
                     else town.OrderBatch(site);
                     break;
                 case MapCommand.Bell:

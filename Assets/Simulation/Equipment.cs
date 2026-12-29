@@ -115,6 +115,7 @@ namespace Hills
             // A departing carrier leaves the light at the ruin, never as scrap.
             if(part.Tool==Gear.Lantern) return;
             if(part.IsOre) Ore+=part.Count;
+            else if(part.IsBar) Iron+=part.Count;
             else if(part.Tool!=Gear.None)
             {
                 Supply.Deposit(Good.Plank,PlanksFor(part.Tool));
