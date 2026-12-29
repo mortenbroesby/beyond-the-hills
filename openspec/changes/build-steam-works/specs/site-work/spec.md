@@ -37,7 +37,7 @@ Steam equipment SHALL support voluntary placement, fuel and conversion with visi
 - **AND** ordinary simulation powers both kinds of load and leaving the scenario preserves the normal save
 
 #### Scenario: Workshop power
-- **WHEN** a staffed blacksmith, windmill, bakery or carpenter has a fitted adapter and available steam
+- **WHEN** a staffed blacksmith, bakery or carpenter has a fitted adapter and available steam
 - **THEN** productive work runs faster without stacking with a second drive or changing output per batch
 - **AND** ordinary work continues without steam and the adapter can be recovered when idle
 
@@ -50,3 +50,7 @@ Steam equipment SHALL support voluntary placement, fuel and conversion with visi
 - **WHEN** boilers and converters are under load
 - **THEN** pale steam rises from their valves, separately from the fire smoke
 - **AND** idle and reduced-motion machines have no moving exhaust
+
+#### Scenario: Windmill remains independent
+- **WHEN** a player inspects a grain windmill, including the one in Steam village
+- **THEN** it has no steam adapter, mechanical link or steam demand
