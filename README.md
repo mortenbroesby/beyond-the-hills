@@ -278,6 +278,8 @@ Try giving the windmill **Work first** and the bakery [**Haul first**](https://g
 
 When shared stores cover exactly one supper, **Overview → Food** estimates how many more loaves would cover the following meal for the same diners. It counts food already in store. With one supper or less, tap the named bakery delay to inspect today's supply chain. Opening it leaves orders unchanged.
 
+**Temporary workshop help.** In villages with more than two adults, automatic haulers check deliveries first. If a hauler is still idle and a workshop is waiting for labour, they can bake, mill grain or saw planks for a shortage. The ingredients must already be there. Named haulers and appointed workers keep their jobs. A new pickup may wait while a helper finishes the batch and returns. Crew settings stay the same.
+
 **Villagers help supply your building orders.** When a project lacks planks, a free villager can saw available logs or cut timber for an empty mill before routine extraction. When it lacks stone, a stone quarry can take precedence over logging. Higher construction priorities come first. Villagers deduct materials already delivered or heading to the site. This works with or without a mayor.
 
 **Villagers plan for at least two suppers.** If tonight is covered and tomorrow is short, an idle villager can bake with available flour or mill grain before taking a routine logging or quarry job. This works while you manage the village or play as Runa. A batch in progress or on its way prevents an extra rush order. Only delivered food counts toward the forecast. Explicit priorities, named jobs and stock targets still apply.
