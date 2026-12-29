@@ -51,6 +51,7 @@ namespace Hills
             else if(MailButton(x+285,80,76,"Later")) town.AcknowledgeMail();
         }
 
-        float MailHeight() => !Personal ? 242 : reading==Letter.Edda ? 346 : 298;
+        bool SigneMissions => reading==Letter.Signe && town.SoloJourney;
+        float MailHeight() => !Personal ? 242 : SigneMissions ? 398 : reading==Letter.Edda ? 346 : 298;
     }
 }

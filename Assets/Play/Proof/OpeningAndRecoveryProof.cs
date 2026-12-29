@@ -1111,6 +1111,7 @@ namespace Hills
                 case 21:
                     GuestAction("Grassy Highlands");
                     GuestAction("Start as Runa");
+                    if(InFilm) GuestAction("Skip");
                     RefreshScreen();
                     if(!playing || panel!=Panel.Map) throw new Exception("Immediate solo entry");
                     break;

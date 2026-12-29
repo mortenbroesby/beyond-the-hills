@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Bonfire, Road, Landscape, Decorate, Bridge, Field, Poles, Wind, Machinery }
-        enum Panel { Map, MeadowMap, FreeTime, Planner, Title, Landscapes, Journey, Setup, Tutorials, Settings, Lighting, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, Envelope, Missions, Pastimes, Enclosure, MeadowMap, FreeTime, Planner, Title, Landscapes, Journey, Setup, Tutorials, Settings, Lighting, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -125,6 +125,7 @@ namespace Hills
 
         void ClearScene()
         {
+            EndFilm(false);
             if(openingBell) openingBell.Stop();
             if(visit!=null) { world.ShowOutside(); visit=null; }
             if(world) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
@@ -176,7 +177,7 @@ namespace Hills
         bool Save()
         {
             if(!playing) return false;
-            var slot=new ValleySave { Town=town, ChoosingMayor=panel==Panel.Planner, Overview=overview, X=world.Centre.x, Z=world.Centre.y, Size=world.Size, Seconds=age };
+            var slot=new ValleySave { Town=town, ChoosingMayor=panel==Panel.Planner, Overview=overview, X=InFilm ? landing.x : world.Centre.x, Z=InFilm ? landing.y : world.Centre.y, Size=InFilm ? zoom : world.Size, Seconds=age };
             var checkpoint=slot.Write(temporary);
             if(checkpoint==null) { Notice("Could not save. Check local storage."); return false; }
             saved=checkpoint;
@@ -239,6 +240,10 @@ namespace Hills
 
         void Back()
         {
+            if(panel==Panel.Enclosure) { Open(Panel.Lantern); return; }
+            if(panel==Panel.Envelope) { town.AcknowledgeMail(); Map(); return; }
+            if(panel==Panel.Missions) { Map(); return; }
+            if(panel==Panel.Pastimes) { Open(Panel.Missions); return; }
             if(panel==Panel.Map && follow>=0 && workerDetails) { workerDetails=false; return; }
             if(panel==Panel.FreeTime && scheduleOrigin!=Panel.Map) { Open(scheduleOrigin); return; }
             if(panel is Panel.Ledger or Panel.People)
@@ -527,6 +532,12 @@ namespace Hills
 #if UNITY_WEBGL && !UNITY_EDITOR
             if(WaitForOpening()) return;
 #endif
+            if(InFilm)
+            {
+                if(Input.GetKeyDown(KeyCode.Escape)) EndFilm(false);
+                else RunFilm(Min(.1f,Time.unscaledDeltaTime));
+                return;
+            }
             ReadPlayerInput();
             if(playing && panel is Panel.Map or Panel.Room or Panel.Mine or Panel.Knowledge or Panel.Cave)
                 AdvanceFrame(Min(.25f,Time.unscaledDeltaTime));

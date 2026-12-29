@@ -110,6 +110,7 @@ namespace Hills
             if(PathButton(y+280,false,"Start as Runa","Explore alone. Make a fire\nor try the river."))
             {
                 StartMeadow(false);
+                BeginRiver();
                 return;
             }
             if(LandingButton(new Rect(x+68,y+391,216,48),"Back",false)) Back();

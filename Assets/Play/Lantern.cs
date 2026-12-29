@@ -184,8 +184,10 @@ namespace Hills
                     {
                         Body(reading==Letter.Nils ?
                             "The wheel’s song woke me this morning.\nI’ve put aside the first sack for you.\nCome by the river when you can." :
-                            "A traveller came in hungry. Could you\nspare a grilled fish? You’ll find me\nat the trading post west of the river.");
+                            "Dear Runa, the wheel stopped turning.\nA traveller came in hungry. Could you\nbring a grilled fish to the trading post?\nI’ll tell you what happened.    — Signe");
                         if(!Personal) break;
+                        if(SigneMissions && Key(2,"Unfold the sketch")) { Open(Panel.Enclosure); return; }
+                        if(SigneMissions && Key(1,"Missions")) { Open(Panel.Missions); return; }
                         if(reading==Letter.Nils || town.SupperShared)
                         {
                             if(Key(0,"Mill story",ready))
