@@ -41,12 +41,17 @@ namespace Hills
                     throw new Exception("Operator away from lever");
                 var timber=world.transform.Find("Sawmill/Delivery");
                 var cut=world.transform.Find("Sawmill/Sawn timber");
-                if(!timber || !cut || !cut.gameObject.activeSelf || timber.localScale.x>=1 ||
-                    Mathf.Abs(timber.localPosition.x+.96f*timber.localScale.x)>.01f ||
-                    Mathf.Abs(cut.localPosition.x-.36f*cut.localScale.x)>.01f)
+                float Length(Transform part) => part.GetComponent<MeshFilter>().sharedMesh.bounds.size.x*part.localScale.x;
+                bool split=cut && cut.gameObject.activeSelf;
+                float raw=Length(timber), sawn=split ? Length(cut) : 0;
+                if(Mathf.Abs(raw+sawn-.66f)>.002f) throw new Exception($"Mill length {raw} + {sawn}");
+                if(split && (Mathf.Abs(timber.localPosition.x+raw/2)>.002f ||
+                    Mathf.Abs(cut.localPosition.x-sawn/2)>.002f))
                     throw new Exception("Raw and cut timber meet at the saw");
+                if(!split && (step>=48 || timber.localPosition.x+raw/2>0))
+                    throw new Exception("Missing cut at blade");
                 world.Refresh(0,true);
-                if(cut.gameObject.activeSelf || timber.localScale!=Vector3.one)
+                if((cut && cut.gameObject.activeSelf) || timber.localScale!=Vector3.one)
                     throw new Exception("Park timber with reduced motion");
                 if(before!=lever.localRotation) throw new Exception("Reduced feed");
                 world.Refresh(.08f);
@@ -65,6 +70,8 @@ namespace Hills
             {
                 for(int i=0;i<1200 && town.Sites[2].ReadyCount==0;i++) Advance(.05f);
                 if(town.Sites[2].ReadyCount==0) throw new Exception("No mill output");
+                Advance(.15f); // First board reaches the operator.
+                world.CheckOutput(town.Sites[2]);
                 world.RotateMap(35);
                 FrameWorkshop(-7,-1,2.4f);
                 Shot("Outfeed");

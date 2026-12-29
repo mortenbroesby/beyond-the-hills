@@ -3,6 +3,7 @@
 const { chromium } = require('playwright-core')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const {title: titleControls,controls} = require('./title-web.cjs')
 const output = process.argv[2] || 'Builds/ScreenEvidence'
 async function journey(browser,phone) {
   const width=phone?390:1280, height=phone?844:720, scale=phone?1:height/560
@@ -24,17 +25,17 @@ async function journey(browser,phone) {
     }
     await wait()
   }
-  const scroll=async()=>{
+  const scroll=async(x=w/2,y=h/2)=>{
     if(!phone) {
-      await page.mouse.move(width/2,height/2)
+      await page.mouse.move(x*scale,y*scale)
       await page.mouse.wheel(0,480)
     } else {
       const session=await page.context().newCDPSession(page)
-      const touch=(type,y)=>session.send('Input.dispatchTouchEvent',{type,
-        touchPoints:y?[{x:width/2,y}]:[]})
-      await touch('touchStart',height/2+74)
+      const touch=(type,row)=>session.send('Input.dispatchTouchEvent',{type,
+        touchPoints:row?[{x,y:row}]:[]})
+      await touch('touchStart',y+74)
       for(let i=1;i<=8;i++) {
-        await touch('touchMove',height/2+74-i*20)
+        await touch('touchMove',y+74-i*20)
         await page.waitForTimeout(60)
       }
       await touch('touchEnd')
@@ -42,14 +43,20 @@ async function journey(browser,phone) {
     }
     await wait()
   }
+  const {ink,fraction,navy,headingVisible,similar}=controls(page)
+  const waitForPanel=async (name,sample)=>{
+    const deadline=Date.now()+90000
+    while(!await headingVisible(await sample())) {
+      assert.ok(Date.now()<deadline,'waiting for '+name)
+      await wait()
+    }
+  }
   try {
-    await page.goto('http://127.0.0.1:8819/')
-    await page.locator('output').waitFor({state:'detached',timeout:180000})
-    await wait()
+    const menu=titleControls(page,phone,(x,y)=>click(x/scale,y/scale))
+    await menu.load()
     await snap('title')
-    const cx=phone?w/2:w*.19, top=phone?h-258:h*.38+80
-    await click(cx,top+90) // Settings
-    const footer=phone?204:121, side=phone?82:166
+    await menu.settings()
+    const footer=phone?208:125, side=phone?82:166
     await click(w/2-side,h/2+footer) // About & roadmap
     await snap('guide')
     const reading=()=>region(w/2-100,h/2-60,200,120)
@@ -59,104 +66,111 @@ async function journey(browser,phone) {
     await snap('read')
     await click(w/2+(phone?168:313)-22,38+24)
     await click(w/2+side,h/2+footer) // Back from Settings
-    await click(cx,top+26)
+    await menu.play()
     await page.waitForTimeout(1800)
     await snap('setup')
-    await click(w/2-85,h/2-10) // Easy
-    await click(w/2+50,h/2+112) // Start as Runa
-    await page.waitForTimeout(3400)
+    await click(phone?w/2:w/2-160,phone?h/2-120:h/2) // River Meadow
+    await snap('choices')
+    const setupX=phone?w/2:w*.21
+    await click(setupX-82,h/2-116) // Easy
+    await Promise.all([
+      page.waitForEvent('console',{predicate:m=>m.text().includes('Resident detail ready'),timeout:90000}),
+      click(setupX,h/2+95) // Start as Runa
+    ])
+    await wait()
     await snap('arrival')
-    await click(w/2+141,h-46) // Tools
-    await click(w/2,h-140) // Settle here
+    await click(w-41,h-46) // Actions
+    await click(w-313,h-278) // Build
+    await click(w-195,h-111) // Shelter
     await click(w/2+72,h-41) // Build shelter
-    await page.waitForTimeout(8000)
+    // Wait for the Actions label. The progress card occupies the same space as Cook.
+    await waitForPanel('shelter actions',()=>region(w-64,h-40,48,22))
     await snap('shelter')
-    await click(w/2+45,h-46) // Letter
-    await click(w/2+70,h-42) // Send for them
-    await page.waitForTimeout(20000)
-    await click(w/2+45,h-46) // Raise hall
+    await click(w-41,h-46)
+    await click(w-195,h-135) // Found village
+    await click(w/2+100,h-41) // Confirm site
+    await click(w/2+72,h-41) // Call the cart
+
+    // The planner heading appears above the cart progress bar on arrival.
+    await waitForPanel('planner',()=>region(w/2-70,h-206,140,26))
     await snap('founding')
-    await click(w/2-90,h-97) // I’ll plan
-    await page.waitForTimeout(20000)
+    await click(w/2-90,h-49) // I’ll build
     await snap('resident')
-    // Check the lettering independently of hover and the animated world.
-    const lettering=sourceImage=>page.evaluate(async source=>{
-      const image=new Image()
-      image.src='data:image/png;base64,'+source
-      await image.decode()
-      const canvas=document.createElement('canvas')
-      canvas.width=image.width
-      canvas.height=image.height
-      const ctx=canvas.getContext('2d')
-      ctx.drawImage(image,0,0)
-      const pixels=ctx.getImageData(0,0,image.width,image.height).data
-      const letters=[]
-      for(let i=0;i<pixels.length;i+=4)
-        letters.push(pixels[i]>165 && pixels[i+1]>165)
-      return letters
-    },sourceImage.toString('base64'))
-    const header=async()=>lettering(await region(w-228,24,66,23))
+
+    // Compare the icon inside the role button, away from hover and animated scenery.
+    const header=async()=>ink(await region(w-210,20,32,32))
     const hero=await header()
-    const matches=async expected=>{
-      const actual=await header()
-      const ink=expected.filter(Boolean).length
-      return ink>0 && expected.filter((pixel,i)=>pixel!==actual[i]).length<ink*.2
-    }
+    const matches=async expected=>similar(expected,await header())
     assert.ok(hero.some(Boolean),'resident HUD')
-    await click(phone?w/2+110:w-100,h-44)
+    await click(w-(phone?85:100),h-44)
     await snap('pack')
-    const pack=await reading()
+    assert.ok(await headingVisible(await region(w/2-70,h/2-236,140,24)),'pack heading')
+    assert.ok(!await matches(hero),'open pack')
     await click(w/2+(phone?145:298),h/2-222)
-    assert.ok(!pack.equals(await reading()),'close pack')
     assert.ok(await matches(hero),'return from pack')
     await click(w-194,37)
     assert.ok(!await matches(hero),'switch to village')
     const village=await header()
     await snap('village')
-    // The former icon column now belongs to the text-only day control.
-    await click(31,35)
+    await click(31,35) // Clock
+    await click(90,248) // Daily report
     await snap('daily')
-    assert.ok(!await matches(village),'day report from left edge')
-    await click(w/2+(phone?141:282),h/2-220)
+    assert.ok(await headingVisible(await region(w/2-70,h/2-229,140,28)),'day heading')
+    assert.ok(!await matches(village),'day report')
+    const closeDialog=()=>click(w/2+(phone?141:282),h/2-220)
+    await closeDialog()
     assert.ok(await matches(village),'return from day report')
-    const title=()=>region(w/2-64,h/2-235,128,31)
-    let shortcutTitle
+
+    const slot=(Math.min(500,w-16)-18)/4
+    const build=()=>click(w/2-1.5*slot,h-46)
+    const bookX=phone?w/2:w-240, bookY=phone?h-660:6
+    const heading=()=>region(bookX-46,bookY+12,92,32)
+    const cards=()=>region(bookX,bookY+125,120,165)
+    const paper=async()=>fraction(await ink(await cards()))>.40
+    // Build shows a hall progress dialog until the workers finish. Close
+    // it between attempts so time can advance and the catalog can open.
+    const readyBy=Date.now()+90000
+    await build()
+    while(!await paper()) {
+      assert.ok(Date.now()<readyBy,'waiting for completed hall and Build catalog')
+      await closeDialog()
+      assert.ok(await matches(village),'return from hall progress')
+      await page.waitForTimeout(4000)
+      await build()
+    }
+    await snap('build')
+    const catalog=await heading()
+    const titleInk=await ink(catalog)
+    assert.ok(titleInk.some(Boolean),'Build shows a heading')
     if(!phone) {
-      await page.keyboard.press('b',{delay:180})
-      await wait()
-      assert.ok(!await matches(village),'B opens the build catalog')
-      await snap('shortcut')
-      shortcutTitle=await lettering(await title())
       await page.keyboard.press('Escape',{delay:180})
       await wait()
       assert.ok(await matches(village),'Escape restores the village')
+      await page.keyboard.press('b',{delay:180})
+      await wait()
+      await snap('shortcut')
+      assert.deepEqual(await ink(await heading()),titleInk,'B and Build open the same catalog')
     }
-    const slot=(Math.min(500,w-16)-18)/4
-    await click(w/2-1.5*slot,h-46)
-    await snap('build')
-    assert.ok(!await matches(village),'open catalog')
-    const catalog=await title(), cards=await reading()
-    if(!phone) {
-      assert.ok(shortcutTitle.some(Boolean),'B shows a catalog heading')
-      assert.deepEqual(shortcutTitle,await lettering(catalog),'B and Build open the same catalog')
-    }
-    await scroll()
-    assert.ok(catalog.equals(await title()),'drag selected a building')
-    assert.ok(!cards.equals(await reading()),'catalog scroll')
+    await click(bookX-(phone?15:40),h-42) // All projects
+    const before=await cards()
+    await scroll(bookX+52,bookY+260)
+    assert.ok(catalog.equals(await heading()),'drag selected a building')
+    assert.ok(!before.equals(await cards()),'catalog scroll')
     await snap('scrolled')
-    await click(w/2+(phone?141:282),h/2-220)
-    await click(w/2-1.5*slot,h-46)
-    await click(w/2-(phone?0:145),h/2-140)
+    await click(w-41,bookY+29)
+    await build()
+    await click(bookX+44,bookY+140) // Expand turf cottage
+    await click(bookX+44,bookY+245) // Place cottage
     await snap('preview')
-    assert.ok(await matches(village),'return to map for placement')
-    assert.ok(!catalog.equals(await title()),'project preview')
-    await click(w/2+105,h-37)
+    assert.ok(await navy(await region(w/2-102,h-105,204,44))>.55,'project preview')
+    await click(w/2+135,h-40) // Cancel
+    assert.ok(await matches(village),'cancel returns to village')
     await click(w/2+1.5*slot,h-46)
     await snap('services')
-    const services=await region(w/2-145,h-134,122,34)
-    await click(w/2-80,h-113)
+    await click(w-266,h-256) // Research
     await snap('knowledge')
-    assert.ok(!services.equals(await region(w/2-145,h-134,122,34)),'open knowledge')
+    const knowledge=await region(w/2-80,phone?122:50,160,29)
+    assert.ok(await headingVisible(knowledge),'Book of Knowledge')
     assert.deepEqual(errors,[])
     console.log(width,'PASS')
   } catch(e) {

@@ -12,6 +12,8 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+[First 30 minutes on a phone](changes/redesign-first-thirty-minutes/study.md) · Selected [targeting policy](changes/redesign-first-thirty-minutes/design.md#selected-interaction) and [playtest gates](changes/redesign-first-thirty-minutes/tasks.md) for both starts. The public game still uses the current controls.
+
 [Resting villagers](changes/archive/2026-12-29-animate-neighbour-greetings/tasks.md) breathe and shift their weight independently while waiting or meeting at a cottage or the square. Reduced motion keeps their stance quiet.
 
 [Village electricity](changes/electrify-village-workshops/tasks.md) · [Quarry and hall bench](../README.md#village-copper-and-parts) supply wire and gears. [Reversible poles](../README.md#power-poles) connect finished sawmills. [Wind generation](../README.md#wind-power) assists staffed saws. [Powered equipment](../README.md#powered-equipment) adds staffed engineering, battery storage, fuel deliveries and an automated plank factory.

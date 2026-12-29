@@ -990,6 +990,9 @@ namespace Hills
                     {
                         weight=0;
                         strike=InverseLerp(.2f,.41f,feed.z);
+                        if(!reduced)
+                            actor.Reach=new TimberReach {Site=workplace,Trip=Work.Processing,Turn=1,
+                                Seat=new Vector3(CutLength/2,RollerTop+.15f,BladeZ)};
                     }
                 }
                 if(receiving) strike=.54f*winch.reach;
@@ -1076,6 +1079,12 @@ namespace Hills
                     float bob=casting && !reduced ? 4*Sin(w.Timer*PI/24) : 0;
                     actor.Solid.transform.localRotation=grounded ? facing : facing*actor.Model.LoadRotation*Quaternion.Euler(bob,0,0);
                     if(grounded) SettleCutLength(actor.Cut,actor.Solid.transform);
+                    if(transfer.TakingBoard && transfer.Pickup<.2f)
+                    {
+                        var bed=Ground(transfer.Site.X,transfer.Site.Z)+facing*transfer.Seat;
+                        actor.Solid.transform.position=Vector3.Lerp(bed,actor.Solid.transform.position,
+                            SmoothStep(0,1,transfer.Pickup/.2f));
+                    }
                 }
                 else if(actor.Bundle.enabled)
                 {
