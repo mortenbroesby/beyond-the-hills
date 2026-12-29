@@ -256,22 +256,7 @@ namespace Hills
                 Board(new Vector3(.18f*i,1.393f,-.565f),new Vector3(.063f,.063f,.02f),
                     Red,Quaternion.Euler(0,0,45));
             for(int step=0;step<3;step++)
-            {
-                Color timber=Weather(Oak);
-                // Split the tread across the grain so the worn path fades into each end.
-                for(int strip=-3;strip<3;strip++)
-                {
-                    int first=vertices.Count;
-                    Block((strip+.5f)*.168f,.035f+step*.07f,-.562f+step*.048f,.168f,.068f,.408f-step*.096f,timber);
-                    for(int i=first;i<vertices.Count;i++)
-                    {
-                        var v=vertices[i];
-                        float traffic=1-SmoothStep(0,1,Abs(v.x+.025f*Sin(step*4))/.43f);
-                        float lip=InverseLerp(-.59f,-.766f,v.z-step*.096f);
-                        colours[i]=Color.Lerp(timber,Heart,traffic*lip*(v.y>step*.07f+.04f ? .55f : .07f));
-                    }
-                }
-            }
+                Block(0,.035f+step*.07f,-.562f+step*.048f,1.008f,.068f,.408f-step*.096f,Weather(Oak));
         }
 
         void Roof()
@@ -297,17 +282,7 @@ namespace Hills
                         Color shade=Color.Lerp(Dye(0x48322b),Dye(0x916048),.17f+Roll()*.69f);
                         if((row==4 && i==6) || (row==5 && (i==6 || i==7)) || (row==7 && i==4))
                             shade=Weather(Dye(0x85833e));
-                        // Rain catches the projecting butt. Sun bleaches irregular patches above it.
-                        float sun=PerlinNoise(.34f*i+side+3,row*.32f);
-                        shade=Color.Lerp(shade,Dye(0xb69b81),.32f*InverseLerp(.3f,.81f,sun));
-                        int first=vertices.Count;
                         Board(tile,new(length+.033f,.054f,(b-a)*.22f-.008f),shade,tilt);
-                        var downhill=tilt*Vector3.right*side;
-                        for(int k=first;k<vertices.Count;k++)
-                        {
-                            float fall=Vector3.Dot(vertices[k]-tile,downhill);
-                            if(fall>0) colours[k]=Color.Lerp(shade,Dye(0x39271f),.25f);
-                        }
                         var edge=tile+tilt*new Vector3(side*(length+.034f)*.5f,0,0);
                         Board(edge,new(.006f,.055f,(b-a)*.22f-.008f),Tar,tilt);
                     }
@@ -411,14 +386,6 @@ namespace Hills
         internal Mesh Hall()
         {
             Walls();
-            // The stone feet and lower ends of exposed timbers catch splashback.
-            for(int i=0;i<vertices.Count;i++)
-            {
-                var v=vertices[i];
-                if(v.y>.46f || (Abs(v.x)<.58f && v.z<0)) continue;
-                float damp=InverseLerp(.46f,0,v.y)*(.24f+.22f*PerlinNoise(3+v.x*3,4+v.z*3));
-                colours[i]=Color.Lerp(colours[i],Dye(0x3e3827),damp);
-            }
             Roof();
             return Join("Timber hall");
         }
