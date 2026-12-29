@@ -356,11 +356,27 @@ namespace Hills
             var actor=walkers[town.Workers.IndexOf(worker)];
             var piece=actor.Solid.transform;
             if(worker.Cargo!=Good.Log || actor.Filter.sharedMesh!=log || !actor.Solid.enabled ||
-                piece.localPosition.y>.22f || actor.Hammer.enabled)
-                throw new System.Exception("Expected one low log after the final stroke "+piece.localPosition);
+                actor.Hammer.enabled)
+                throw new System.Exception("Expected one log after the final stroke");
+            var cut=Ground(worker.PickupX,worker.PickupZ)+Vector3.up*.17f;
+            if(Vector3.Distance(piece.TransformPoint(Vector3.left*.33f),cut)>.03f)
+                throw new System.Exception("Cut length detached from the trunk");
             var position=piece.position;
             Refresh(0);
             if(piece.position!=position) throw new System.Exception("Paused cut length moved");
+        }
+
+        internal bool HasGroundGrip(Worker worker)
+        {
+            var actor=walkers[town.Workers.IndexOf(worker)];
+            var piece=actor.Solid.transform;
+            if(!actor.Solid.enabled || piece.localPosition.y>.15f || actor.Hammer.enabled) return false;
+            for(int i=0;i<2;i++)
+            {
+                var contact=piece.InverseTransformPoint(WorkerPalm(worker,i));
+                if(Vector3.Distance(contact,new Vector3(i==0 ? -.174f : .174f,-.098f,0))>.012f) return false;
+            }
+            return true;
         }
 
         internal void CheckRelease(int siteIndex)

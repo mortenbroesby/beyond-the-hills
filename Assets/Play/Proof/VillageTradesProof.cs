@@ -365,6 +365,8 @@ namespace Hills
                     world.CheckAxeBite(logger);
                     for(int i=0;i<3 && logger.Task==Work.Chop;i++) Advance(.025f);
                     world.CheckCutLength(logger);
+                    for(int i=0;i<80 && !world.HasGroundGrip(logger);i++) Advance(.0125f);
+                    if(!world.HasGroundGrip(logger)) throw new Exception("Missing two-hand grip before lift");
                     for(int i=0;i<2000 && town.Sites[1].Logs==0;i++) Advance(.025f);
                     if(town.Sites[1].Logs!=1) throw new Exception("Missing rack deposit");
                     world.CheckRelease(1);

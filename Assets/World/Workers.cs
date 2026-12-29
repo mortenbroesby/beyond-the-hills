@@ -1075,6 +1075,7 @@ namespace Hills
                     actor.Solid.transform.localPosition=w.CartLog ? Vector3.zero : load==loaf ? centre-Vector3.up*.03f : centre;
                     float bob=casting && !reduced ? 4*Sin(w.Timer*PI/24) : 0;
                     actor.Solid.transform.localRotation=grounded ? facing : facing*actor.Model.LoadRotation*Quaternion.Euler(bob,0,0);
+                    if(grounded) SettleCutLength(actor.Cut,actor.Solid.transform);
                 }
                 else if(actor.Bundle.enabled)
                 {
