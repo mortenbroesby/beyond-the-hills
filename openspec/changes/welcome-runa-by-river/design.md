@@ -1,0 +1,13 @@
+## Approach
+
+Use Unity Splines for paths, native Playables for timing and UI Toolkit for the overlay. Keep the existing orthographic world camera, bearings and motion preference. Play only on a fresh public solo choice. Hold time and input until the final shot hands back the exact gameplay framing. On reduced motion skip travel. A skip must not move Runa or answer mail.
+
+Use the journal and the existing catch, camp, meal, trading post, mill, shelter and inn rules as the source of truth. Reading, accepting and handing in remain separate. A player who builds first or brings supper early should see useful next steps. Keep practice scores separate from inventory and paid work. No branching save migration.
+
+## Story and follow-through
+
+Signe writes about the quiet wheel and supper by the river. Explore a boat landing, a postal bird with a sealed letter, character-specific enclosures, a hand-drawn clue and an evening invitation. Reuse models only where the physical action and scale fit. Review new models in the player before adoption. Keep the broken crossing, hillside lights, abandoned home, sign, chest and stranger's letter as linked discoveries to develop without gating ordinary play.
+
+## Checks
+
+Compare portrait and desktop. Exercise complete and skipped arrival, reduced motion, reading and deferring, mission progression, hits and misses, dismissal, ordinary fishing, village start and recovery. No preview should overwrite an owner save.
