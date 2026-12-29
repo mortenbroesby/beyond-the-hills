@@ -2546,7 +2546,7 @@ namespace Hills
                 "runa-pace" => (0,6),
                 "camp-flames" => (0,51),
                 "runa-stride" => (0,34),
-                "saw-feed" => (0,66),
+                "saw-feed" => (0,72),
                 "trout" => (0,400),
                 "worker-motion" => (0,720),
                 "clear-site" => (0,10),

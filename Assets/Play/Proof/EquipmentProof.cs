@@ -20,6 +20,7 @@ namespace Hills
                 world.Refresh(.4f);
                 toast="";
             }
+            if(step>65) return TimberDelivery(step);
             AdvanceFrame(1f/24);
             var lever=world.transform.Find("Sawmill/Feed lever");
             if(!lever) throw new Exception("Missing feed");
@@ -29,14 +30,24 @@ namespace Hills
                 town.Suspend(2);
                 world.Refresh(.13f);
                 if(before!=lever.localRotation) throw new Exception("Unstaffed feed");
-                return ProofAction.Finish;
+                town.SetStock(Good.Plank,0);
+                town.Suspend(2);
+                return ProofAction.Hold;
             }
             if(step%16==0)
             {
                 var sawyer=town.Workers.Find(w=>w.SiteIndex==2 && w.Task==Work.Processing && w.Product==Good.Plank);
                 if(sawyer==null || Vector3.Distance(world.transform.Find(sawyer.Name).position,lever.position)>.6f)
                     throw new Exception("Operator away from lever");
+                var timber=world.transform.Find("Sawmill/Delivery");
+                var cut=world.transform.Find("Sawmill/Sawn timber");
+                if(!timber || !cut || !cut.gameObject.activeSelf || timber.localScale.x>=1 ||
+                    Mathf.Abs(timber.localPosition.x+.96f*timber.localScale.x)>.01f ||
+                    Mathf.Abs(cut.localPosition.x-.36f*cut.localScale.x)>.01f)
+                    throw new Exception("Raw and cut timber meet at the saw");
                 world.Refresh(0,true);
+                if(cut.gameObject.activeSelf || timber.localScale!=Vector3.one)
+                    throw new Exception("Park timber with reduced motion");
                 if(before!=lever.localRotation) throw new Exception("Reduced feed");
                 world.Refresh(.08f);
                 if(before==lever.localRotation) throw new Exception("Stalled feed");
@@ -45,6 +56,46 @@ namespace Hills
             world.Focus(-7,-.64f);
             world.Size=narrow ? 3.45f : 1.94f;
             if(step%8==0) Shot($"Feed{step:00}");
+            return ProofAction.Hold;
+        }
+
+        ProofAction TimberDelivery(int step)
+        {
+            if(step==66)
+            {
+                for(int i=0;i<1200 && town.Sites[2].ReadyCount==0;i++) Advance(.05f);
+                if(town.Sites[2].ReadyCount==0) throw new Exception("No mill output");
+                world.RotateMap(35);
+                FrameWorkshop(-7,-1,2.4f);
+                Shot("Outfeed");
+            }
+            if(step==67)
+            {
+                for(int i=0;i<1200 && town.Available(Good.Plank)==0;i++) Advance(.05f);
+                if(!town.Place(Kind.Cottage,-4,5)) throw new Exception("Build with the new boards");
+                var home=town.Sites[3];
+                bool Approaching(Worker w) => w.SiteIndex==3 && w.Cargo==Good.Plank && w.HammerPickup==0 &&
+                    Math.Abs(w.X-home.GateX)+Math.Abs(w.Z-home.GateZ)<=2;
+                for(int i=0;i<1200 && !town.Workers.Exists(Approaching);i++) Advance(.05f);
+                if(!town.Workers.Exists(Approaching)) throw new Exception("Carrying to the cottage");
+                world.VerifyTimber(Good.Plank);
+                FrameWorkshop(home.GateX,home.GateZ,2.4f);
+                Shot("Haul");
+            }
+            if(step==71) return ProofAction.Finish;
+            if(step>=68)
+            {
+                var home=town.Sites[3];
+                if(step==68)
+                    for(int i=0;i<600 && home.Planks==0;i++) Advance(.05f);
+                if(step==70)
+                    for(int i=0;i<600 && home.Progress<.62f;i++) Advance(.05f);
+                if(step==69) Advance(.45f);
+                if(step==70 && home.Stage!=2) throw new Exception("Missing frame");
+                world.VerifyBoardStack(3,1,step==68);
+                FrameWorkshop(home.GateX,home.GateZ,2.2f);
+                Shot(step==68 ? "Delivery" : step==69 ? "Stack" : "Frame");
+            }
             return ProofAction.Hold;
         }
 
