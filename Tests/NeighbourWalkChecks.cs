@@ -47,6 +47,20 @@ static class NeighbourWalkChecks
         Check(m.X==-9 && m.Z==1 && e.X==m.X && e.Z==m.Z && m.Timer>0 && e.Timer==m.Timer &&
             t.Meetings(m,e)==0,"A route change keeps both guests at the same gate");
         Check(t.Companion(m)==e && t.Companion(e)==m,"Name the companion during a visit");
+        Check(t.GreetingPartner(m)==e && t.GreetingPartner(e)==m,"Share a greeting at the cottage gate");
+        var restored=BreadRouteChecks.Copy(t);
+        var a=restored.Workers[0];
+        var b=restored.Workers[1];
+        Check(restored.GreetingPartner(a)==b && restored.GreetingPose(a,b)==t.GreetingPose(m,e),
+            "Resume the same conversation after loading");
+        b.X++;
+        Check(restored.GreetingPartner(a)==null,"Wait for both arrivals");
+        b.X--;
+        b.Cargo=Good.Log;
+        Check(restored.GreetingPartner(a)==null,"Keep the delivery pose");
+        b.Cargo=Good.None;
+        b.Task=Work.Standby;
+        Check(restored.GreetingPartner(a)==null,"Stop immediately on reassignment");
         var cleared=BreadRouteChecks.Copy(t);
         Check(cleared.Demolish(1) && cleared.Friendships.Count==0 && cleared.ValidFriendships(),
             "Clear unfinished introductions when the site goes away");

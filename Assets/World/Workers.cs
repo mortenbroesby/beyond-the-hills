@@ -786,13 +786,14 @@ namespace Hills
                     var face=town.CastDirection(w.PickupX,w.PickupZ);
                     actor.Heading=new Vector3(face.x,0,-face.z);
                 }
-                if((w.Task==Work.Visit && w.Timer>0 || w.Task==Work.Idle || w.Task is Work.Bonfire or Work.Recreation && w.Steps==0) &&
-                    town.Companion(w) is Worker neighbour && (neighbour.Task==Work.Idle || neighbour.Timer>0))
+                var partner=town.GreetingPartner(w);
+                if((partner!=null || w.Task==Work.Visit && w.Timer>0 || w.Task==Work.Idle || w.Task is Work.Bonfire or Work.Recreation && w.Steps==0) &&
+                    (partner ?? town.Companion(w)) is Worker neighbour && (neighbour.Task==Work.Idle || neighbour.Timer>0))
                 {
                     var across=new Vector3(neighbour.FootX-w.FootX,0,w.FootZ-neighbour.FootZ);
                     if(across.sqrMagnitude>.001f) actor.Heading=across.normalized;
                 }
-                if(w.Task==Work.Square && w.X==town.SquareX && w.Z==town.SquareZ) actor.Heading=w.OffsetX<-.2f ? Vector3.right : Vector3.left;
+                if(partner==null && w.Task==Work.Square && w.X==town.SquareX && w.Z==town.SquareZ) actor.Heading=w.OffsetX<-.2f ? Vector3.right : Vector3.left;
                 bool picking=w.HammerPickup>0 && !reduced;
                 float toolReach=picking ? Sin(PI*w.HammerPickup/Worker.PickupDuration) : 0;
                 var load=picking || firing ? null : casting ? (w.Adventurer ? rods[town.RodTier] : rod) : w.Catch ? trout : fitting ? null : CarriedMesh(w);
@@ -927,7 +928,8 @@ namespace Hills
                     var hold=casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
-                        lift>0 && !casting && !feeding && !picking ? pitch : null);
+                        lift>0 && !casting && !feeding && !picking ? pitch : null,
+                        !reduced && partner!=null ? town.GreetingPose(w,partner) : default);
                     if(w.Adventurer) OutfitTraveller(actor.Model,actor.Body.transform,ref actor.Bag);
                 }
                 var facing=actor.Positioned && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)

@@ -1,5 +1,11 @@
 ## 1. Neighbour greetings
-- [ ] 1.1 Check shared stops, turn timing, interruptions and festival precedence in simulation.
-- [ ] 1.2 Show reciprocal gestures on the existing rig with reduced motion protection.
-- [ ] 1.3 Check the packaged Mac player and record evidence and limitations.
+- [x] 1.1 Check shared stops, turn timing, interruptions and festival precedence in simulation.
+- [x] 1.2 Show reciprocal gestures on the existing rig with reduced motion protection.
+- [x] 1.3 Check the packaged Mac player and record evidence and limitations.
 - [ ] 1.4 Owner reviews motion in play.
+
+## Evidence
+
+- Decisions 08, 13 and 27. The Release build of Tests ran to completion. The invited cottage walk resumes its greeting after a copy, and a delivery or reassignment stops it. Scheduled square visitors take turns and retain the festival dance.
+- Unity 6000.3.31f1 ValleyBuild.ProofMac with `-valleyScenario greetings` passed. Reviewed Greeting, Nod, Reply and Quiet at 1280×720. Ida and Oskar face each other, exchange hand movements and lower their hands under reduced motion. The initial captures exposed an idle pose cache hit. The final cache includes hand and head motion, and the proof refreshes the world after advancing while paused.
+- The square camera is staged close for inspection. Cottage interaction was checked in simulation only. Web, phone and owner assessment of the timing at normal play zoom remain open.
