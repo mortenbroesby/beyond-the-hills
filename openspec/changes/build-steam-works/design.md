@@ -15,3 +15,7 @@ Boiler recovery returns unburned stock and vents leftover heat. Disclose this on
 ### Side connections
 
 Select the wall towards the paired building. Seat horizontal copper flanges and mechanical bearings below the eaves, with bends or pulley towers outside the wall for clearance. Carry the workshop side through its existing adapter in the workshop's orientation. Reuse the same geometry for preview and live links.
+
+### Steam village
+
+Use ordinary workers, inventory, fuel, adapters and demand in a staged River Meadow town. Focus the camera on its machinery. Use the existing temporary checkpoint and return path to preserve normal saves. Check menu fit and reachable controls on phone and desktop.

@@ -16,3 +16,4 @@
 - Phone sizes are Mac windows. Physical touch and a fresh WebGL candidate remain untested. Links are automatic and can cross scenery. Owner review of the silhouettes and mechanism motion remains open.
 
 - [ ] 8. Replace rooftop connections on steam and drive routes with side fittings and check player captures from multiple angles.
+- [ ] 9. Test and build a staffed steam scenario, expose it in Settings and verify menu selection, loads and safe return.

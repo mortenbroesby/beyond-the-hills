@@ -30,3 +30,8 @@ Steam equipment SHALL support voluntary placement, fuel and conversion with visi
 - **WHEN** a boiler supplies a converter or a mechanical converter drives a workshop
 - **THEN** the pipe and drive connect through side fittings rather than roof penetrations
 - **AND** placement previews and restored links use the same fittings
+
+#### Scenario: Test village
+- **WHEN** a player opens Settings → Scenarios → Steam village
+- **THEN** a temporary settlement starts with supplied steam generation, electrical demand, a mechanical converter and staffed sawmill and quarry adapters
+- **AND** ordinary simulation powers both kinds of load and leaving the scenario preserves the normal save
