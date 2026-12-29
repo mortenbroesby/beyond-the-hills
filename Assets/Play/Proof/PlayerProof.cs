@@ -2594,6 +2594,7 @@ namespace Hills
                 "crowd" => (0,145),
                 "cast-crowd" => (0,266),
                 "light-cost" => (0,6),
+                "home-life" => (0,20),
                 "threshold" => (0,9),
                 "landscapes" => (0,5),
                 "hillside" => (0,38),
@@ -2845,6 +2846,7 @@ namespace Hills
                     "crowd" => CheckCrowd(frame),
                     "cast-crowd" => CheckCastCrowd(frame),
                     "light-cost" => CheckLightCost(frame),
+                    "home-life" => CheckHouseholdWindows(frame),
                     "threshold" => CheckThreshold(frame),
                     "landscapes" => CaptureLandscapes(frame),
                     "hillside" => CheckHillside(frame),
@@ -2919,6 +2921,9 @@ namespace Hills
                     throw new Exception($"Fog differs at {originX},{originZ} pixel {i}");
             }
         }
+
+        internal Mesh CottageDetail(int index) =>
+            houses[index].Find("Structure/Household")?.GetComponent<MeshFilter>().sharedMesh;
 
         internal void VerifyTerrainWindow()
         {
