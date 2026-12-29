@@ -31,3 +31,15 @@ The trail SHALL offer optional skill games without granting duplicate resources 
 #### Scenario: Practice ends
 - **WHEN** Runa finishes or leaves a challenge
 - **THEN** the result is clear and normal play remains available with no automatic order
+
+### Requirement: Physical feedback on arrival and during play
+
+The introduction and optional games SHALL show the consequences of movement and input on the subject in the scene.
+
+#### Scenario: Approaching the bank
+- **WHEN** the boat approaches land
+- **THEN** its motion leaves a wake that settles at the bank and the delivery is visible before the letter opens
+
+#### Scenario: A player throws a stone
+- **WHEN** a player throws a stone in the skipping game
+- **THEN** the flight and contacts with the surface are visible before the result

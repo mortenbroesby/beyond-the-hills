@@ -13,3 +13,8 @@
 - Read Signe's note and unfold her sketch without accepting or moving. Talk at the post to reply. The hand-drawn bearing uses the actual cabin, chest or ruins for this valley. No second quest store. Existing letters still use the journal after the first delivery.
 - Played all six practice rounds using actual UI Toolkit actions. No free inventory or requirements for ordinary jobs. Use the separate work buttons for chopping, fire placement and grilling. Go fishing uses the normal cast. The original simulation test suite passed locally.
 - Visual acceptance of the new skiff and courier, physical phone play and the longer discovery arc remain open. No manual deployment.
+
+## 3. Second cut
+- [ ] 3.1 Stage the landing, wake and visible letter delivery. Inspect moving shots at both framings.
+- [ ] 3.2 Replace repetitive practice prompts with distinct interactions and visible consequences.
+- [ ] 3.3 Recheck the integrated arrival, ordinary play, skips and recovery.

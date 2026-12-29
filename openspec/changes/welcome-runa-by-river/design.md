@@ -11,3 +11,7 @@ Signe writes about the quiet wheel and supper by the river. Explore a boat landi
 ## Checks
 
 Compare portrait and desktop. Exercise complete and skipped arrival, reduced motion, reading and deferring, mission progression, hits and misses, dismissal, ordinary fishing, village start and recovery. No preview should overwrite an owner save.
+
+## Second cut
+
+The owner found the entrance short on flair and several games too slight. Show the weight of the boat in the water, carry the letter in view and let an action visibly change the subject of each game. Prefer a smaller set of distinct, replayable activities. Keep the first cut available for comparison. Validate full motion and bypass side by side before adoption.
