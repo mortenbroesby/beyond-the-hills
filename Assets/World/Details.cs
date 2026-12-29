@@ -6,6 +6,13 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        internal Mesh DiningTerrace()
+        {
+            for(int i=-1;i<=1;i++)
+                Block(i/3f,-.5f,0,.331f,1,1,Weather(Ash));
+            return Join("Dining terrace");
+        }
+
         // Low, overlapping sprays. One shared mesh per colour, without the
         // berries that identify the forager’s working patches.
         internal Mesh MeadowShrub(bool hazel)
@@ -617,6 +624,29 @@ namespace Hills
             }
         }
 
+        Mesh diningTerrace;
+
+        void SeatDiningSet(Transform house,Transform table,bool family)
+        {
+            // Keep the entire set in the strip beside the walking lane.
+            var centre=new Vector3(-.96f,0,family ? -.89f : -.58f);
+            float low=float.PositiveInfinity, high=float.NegativeInfinity;
+            for(int x=-1;x<=1;x++)
+            for(int z=-1;z<=1;z++)
+            {
+                var point=house.TransformPoint(centre+new Vector3(x*.41f,0,z*.19f));
+                float ground=Height(point.x,-point.z)-house.position.y;
+                low=Min(low,ground);
+                high=Max(high,ground);
+            }
+            centre.y=high+.025f;
+            if(!diningTerrace) diningTerrace=Keep(new BuildingModel().DiningTerrace());
+            var pad=Draw("Dining terrace",diningTerrace,solidSurface,house).transform;
+            pad.localPosition=table.localPosition=centre;
+            pad.localScale=new Vector3(.82f,centre.y-low+.075f,.38f);
+            table.localScale=Vector3.one*.84f;
+        }
+
         void Outfit(Transform house,Site site)
         {
             if(!site.Complete)
@@ -631,8 +661,10 @@ namespace Hills
             {
                 if(!diningSet) diningSet=Keep(new BuildingModel().DiningSet());
                 // Keep the entrance and road clear, even with both apron lanes paved.
-                Draw("Table and stools",diningSet,solidSurface,house).transform.localPosition=
-                    new Vector3(-.84f,0,site.IsHome ? -.56f : -.62f);
+                var table=Draw("Table and stools",diningSet,solidSurface,house).transform;
+                if(site.Kind is Kind.Cottage or Kind.FamilyCottage && !site.PersonalHome)
+                    SeatDiningSet(house,table,site.Kind==Kind.FamilyCottage);
+                else table.localPosition=new Vector3(-.84f,0,site.IsHome ? -.56f : -.62f);
             }
             switch(site.Kind)
             {
