@@ -99,7 +99,7 @@ namespace Hills
                         }
                         // The spare shore coordinate measures distance from the
                         // spine. Keep its sunlit edge continuous between grid heights.
-                        float offset=town.Hillside && col>=-35 && col<=-5 && row>=-30 && row<=-8
+                        float offset=!town.Hillside ? 0 : col>=-35 && col<=-5 && row>=-30 && row<=-8
                             ? row-(float)Town.RidgeRow(col) : 32;
                         coast[k]=new Vector2(town.SeaDistance(col,row),offset);
                     }
