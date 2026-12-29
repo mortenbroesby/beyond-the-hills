@@ -2,6 +2,7 @@
 const { chromium } = require('playwright-core')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
+const {title: titleControls,controls} = require('./title-web.cjs')
 const output = process.argv[2] || 'Builds/SettingsEvidence'
 
 async function exercise(browser, phone) {
@@ -28,45 +29,54 @@ async function exercise(browser, phone) {
   const width = phone?330:666
   const at = (x,y) => click(viewport.width/2+x*scale,viewport.height/2+y*scale)
   // Settings stacks Audio above Controls on phones and pairs them on desktop.
-  const top = -(phone?492:326)/2
+  const top = -(phone?500:334)/2
   const rows = phone ? [120,166,240,286,332] : [120,166,120,166,212]
   const switchX = i => !phone && i<2 ? -54 : width/2-60
   const footer = -top-42
-  // Compare only the switch interior, excluding hover labels and the painting.
-  const read = i => page.screenshot({clip:{
-    x:Math.round(viewport.width/2+(switchX(i)-32)*scale),
-    y:Math.round(viewport.height/2+(top+rows[i]-9)*scale),
-    width:Math.round(65*scale),height:Math.round(18*scale)}})
+  // Focus moves the track a few pixels. Read the gold knob on its right
+  // instead of comparing the entire highlighted row byte for byte.
+  const {mask,ink,fraction,similar}=controls(page)
+  const read = async i => {
+    const knob=await page.screenshot({clip:{
+      x:Math.round(viewport.width/2+(switchX(i)+12)*scale),
+      y:Math.round(viewport.height/2+(top+rows[i]-8)*scale),
+      width:Math.round(20*scale),height:Math.round(16*scale)}})
+    return fraction(await mask(knob,(r,g,b)=>r>210 && g>140 && r-b>30))>.25
+  }
+  const heading=async()=>ink(await page.screenshot({clip:{
+    x:viewport.width/2-60,y:Math.round(viewport.height/2+(top+12)*scale),width:120,height:24}}))
   const readAll = async () => {
     const values=[]
     for(let i=0;i<rows.length;i++) values.push(await read(i))
     return values
   }
+  let label
   const check = async expected => {
+    assert.ok(similar(label,await heading()),name+' Settings heading')
     const values=await readAll()
-    values.forEach((v,i)=>assert.ok(v.equals(expected[i]),name+' unexpected switch '+i))
+    values.forEach((v,i)=>assert.equal(v,expected[i],name+' unexpected switch '+i))
   }
-  const open = () => click(phone?195:243,phone?676:492)
+  const title=titleControls(page,phone,click)
+  const open=title.settings
   const load = async () => {
-    await page.goto('http://127.0.0.1:8819/')
-    await page.locator('output').waitFor({state:'detached',timeout:180000})
-    await settle()
+    await title.load()
     await open()
   }
   try {
     await load()
     await snap('')
+    label=await heading()
     const start=await readAll()
     const changed=start.slice()
     for (let i=0;i<rows.length;i++) {
       await at(switchX(i), top+rows[i])
       changed[i]=await read(i)
-      assert.ok(!changed[i].equals(start[i]),name+' unchanged switch '+i)
+      assert.notEqual(changed[i],start[i],name+' unchanged switch '+i)
     }
     await check(changed)
     await snap('-changed')
     await at(-width/4,footer)
-    assert.ok(!(await read(0)).equals(changed[0]),'roadmap did not open')
+    assert.ok(!similar(label,await heading()),'roadmap did not open')
     await at((phone?336:626)/2-22,-(phone?768:484)/2+24)
     await check(changed)
     if (!phone) {
@@ -82,7 +92,7 @@ async function exercise(browser, phone) {
     for (const close of [()=>at(width/4,footer),()=>at(width/2-32,top+32),
       ...phone?[]:[async()=>{await page.keyboard.press('Escape',{delay:180});await settle()}]]) {
       await close()
-      assert.ok(!(await read(0)).equals(changed[0]),'Settings did not close')
+      assert.ok(!similar(label,await heading()),'Settings did not close')
       await open()
       await check(changed)
     }
