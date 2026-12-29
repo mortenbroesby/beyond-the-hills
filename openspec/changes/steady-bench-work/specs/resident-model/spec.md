@@ -23,3 +23,7 @@ Builders SHALL brace the workpiece and use distinct hammer and saw strokes witho
 #### Scenario: Carry a log to work
 - **WHEN** a resident walks with a solid log at any of the eight sampled bearings
 - **THEN** both palms follow the rotating supports on the visible load
+
+#### Scenario: Reach the workshop fixture from setup
+- **WHEN** the full replay backs out of setup
+- **THEN** it checks landscape selection and then the title before starting the Easy village
