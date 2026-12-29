@@ -492,6 +492,10 @@ namespace Hills
             bag.transform.localScale=Vector3.one*rig.Stature;
         }
 
+        // The plane runs along local -X on the trestle. Turn that axis into
+        // the worker's forward direction and centre the cutting lane.
+        static readonly Quaternion PlaneFacing=Quaternion.Euler(0,90,0);
+        static readonly Vector3 PlaneOrigin=new Vector3(-.355f,0,.36f);
         Mesh trestle,benchPlane,quarryStone,copperLoad,axe,pickaxe,flintPick,hoe,sickle,sheaf,flourSack,loaf,rod,trout,hammer,frameSaw,cart,wheels;
         Mesh SolidLoad(Good cargo) => cargo==Good.Log ? log : cargo==Good.Plank ? plank :
             cargo==Good.Copper ? copperLoad : cargo==Good.Stone ? quarryStone : cargo==Good.Grain ? sheaf : cargo==Good.Flour ? flourSack :
@@ -1058,8 +1062,9 @@ namespace Hills
                             float stroke=reduced ? 0 : Repeat(ticks/32f,1);
                             float back=InverseLerp(.56f,.94f,stroke);
                             strike=SmoothStep(0,1,stroke/.5f)-SmoothStep(0,1,back);
-                            feed=new Vector3(Lerp(.125f,-.125f,strike),.42f+.019f*Sin(PI*back),.355f);
-                            actor.Plane.transform.localPosition=feed;
+                            var sole=new Vector3(Lerp(.115f,-.115f,strike),.42f+.019f*Sin(PI*back),.355f);
+                            actor.Plane.transform.localPosition=sole;
+                            feed=PlaneOrigin+PlaneFacing*sole;
                         }
                         else if(sawing) strike=reduced ? .5f : .5f-.5f*Cos(2*PI*phase);
                         else strike=HammerStroke(ticks,reduced)*lift;
@@ -1171,7 +1176,12 @@ namespace Hills
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
-                if(hammering || planing) actor.Trestle.transform.localRotation=facing;
+                if(hammering || planing)
+                {
+                    var bench=actor.Trestle.transform;
+                    bench.localPosition=planing ? facing*PlaneOrigin*actor.Model.Stature : Vector3.zero;
+                    bench.localRotation=planing ? facing*PlaneFacing : facing;
+                }
                 actor.Hammer.enabled=!smith && (fieldTool || chopping || (w.BorrowedHammer && !handling && job==null) || ((building || dismantling) && w.HasHammer));
                 if(actor.Hammer.enabled)
                 {

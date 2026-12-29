@@ -16,6 +16,9 @@ namespace Hills
                 throw new Exception("Return loans and order warehouse");
         }
 
+        Vector2 previousPlane;
+        bool pushedPlane,returnedPlane;
+
         ProofAction CheckConstructionCrew()
         {
             switch(frame)
@@ -92,13 +95,21 @@ namespace Hills
                     paused=false;
                     FrameWorkshop(-5.4f,1,2.4f);
                     world.Refresh(0);
-                    world.VerifyCrewWork(1,3);
+                    previousPlane=world.VerifyCrewWork(1,3);
+                    pushedPlane=returnedPlane=false;
                     Shot("CrewRestored");
                     return ProofAction.Hold;
                 case >=394 and <=443:
+                    if(narrow && frame==394) world.RotateMap(-45);
                     Advance(.05f);
-                    FrameWorkshop(-5.4f,1,2.4f);
-                    world.VerifyCrewWork(1,3);
+                    if(narrow) FrameWorkshop(-3.9f,.72f,1.08f);
+                    else FrameWorkshop(-5.4f,1,2.4f);
+                    var plane=world.VerifyCrewWork(1,3);
+                    pushedPlane|=plane.x>previousPlane.x+.005f && plane.y<.422f;
+                    returnedPlane|=plane.x<previousPlane.x-.005f && plane.y>.43f;
+                    previousPlane=plane;
+                    if(frame==443 && !(pushedPlane && returnedPlane))
+                        throw new Exception("Missing forward cut or raised return");
                     if(Environment.GetEnvironmentVariable("VALLEY_WORK_FRAMES")=="1") Shot($"Crew{frame}");
                     else if(frame==420) Shot("CrewAtWork");
                     return ProofAction.Hold;

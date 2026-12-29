@@ -52,7 +52,7 @@ namespace Hills
                 }
             }
 
-            internal void Pose(float cycle,float weight,float run,bool work,Matrix4x4 torso,Matrix4x4[] targets,bool carry,float? pitch,(float seconds,float amount) idle,float pedal)
+            internal void Pose(float cycle,float weight,float run,bool work,Matrix4x4 torso,Matrix4x4[] targets,bool carry,float? pitch,(float seconds,float amount) idle,float pedal,bool planing)
             {
                 float frame=Repeat(cycle,1)*Frames;
                 int a=FloorToInt(frame)%Frames,b=(a+1)%Frames;
@@ -114,14 +114,14 @@ namespace Hills
                     var down=Quaternion.FromToRotation(outward,Vector3.down);
                     var lower=Quaternion.FromToRotation(Vector3.down,grip-elbow)*down;
                     int wrist=arm+2;
-                    bool tool=side==1 && pitch.HasValue && !carry;
+                    bool tool=(side==1 || planing) && pitch.HasValue && !carry;
                     // Aim the thumb along the handle and bend the fingers around
                     // its centre. Open palms face up under a solid load.
-                    var hand=tool ? Quaternion.LookRotation(Quaternion.Euler(pitch.Value,0,0)*Vector3.up,Vector3.right)
+                    var hand=tool ? Quaternion.LookRotation(Quaternion.Euler(pitch.Value,0,0)*Vector3.up,outward)
                         : carry ? Quaternion.FromToRotation(outward,Vector3.forward)*Quaternion.AngleAxis(180,outward) : lower;
                     if(pedal>=0) hand=Quaternion.LookRotation(Vector3.forward,outward);
                     var palm=(bind[arm+5]-bind[wrist])*(carry ? .87f : .72f);
-                    if(tool) palm=new Vector3(.055f,-.027f,0);
+                    if(tool) palm=new Vector3(sign*.055f,-.027f,0);
                     var at=grip-hand*palm;
                     var delta=Matrix4x4.TRS(at,hand,Vector3.one)*World[wrist].inverse;
                     for(int i=wrist;i<=arm+12;i++) World[i]=delta*World[i];
@@ -131,6 +131,7 @@ namespace Hills
                         {
                             int parent=Parent[i];
                             float curl=parent==wrist ? -68 : -80;
+                            if(tool) curl*=sign;
                             World[i]=World[parent]*Matrix4x4.TRS(bind[i]-bind[parent],
                                 Quaternion.Euler(0,0,curl),Vector3.one);
                         }

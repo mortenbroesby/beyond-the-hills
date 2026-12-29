@@ -616,8 +616,9 @@ namespace Hills
             if(piece.position!=before) throw new System.Exception("Paused pickup moved");
         }
 
-        internal void VerifyCrewWork(int index,int expected)
+        internal Vector2 VerifyCrewWork(int index,int expected)
         {
+            Vector2 stroke=default;
             var rack=racks.Find(r=>r.Site==town.Sites[index]);
             if(rack.Pieces.Count!=BoardsLeft(rack.Site)) throw new System.Exception("Lost warehouse stock");
             for(int i=0;i<rack.Pieces.Count;i++)
@@ -640,13 +641,18 @@ namespace Hills
                     if(!actor.Trestle || !actor.Trestle.enabled || !actor.Plane || !actor.Plane.enabled)
                         throw new System.Exception("Missing bench plane");
                     var plane=actor.Plane.transform;
-                    if(!actor.Model.IsTraveller && Vector3.Dot(actor.Model.RightGripAxis,Vector3.up)<.999f)
-                        throw new System.Exception("Wrist twisted away from the plane handle");
+                    var body=actor.Body.transform;
+                    var point=body.InverseTransformPoint(plane.position)/actor.Model.Stature;
+                    if(Vector3.Dot(-plane.right,body.forward)<.999f || Abs(point.x)>.002f)
+                        throw new System.Exception("Plane is not cutting straight ahead");
+                    stroke=new Vector2(point.z,point.y);
                     var sole=plane.localPosition;
                     if(Abs(sole.x)>.13f || sole.y<.419f || sole.y>.44f || Abs(sole.z-.355f)>.002f)
                         throw new System.Exception("Plane off board "+sole);
                     for(int side=0;side<2;side++)
                     {
+                        if(!actor.Model.IsTraveller && Vector3.Dot(actor.Model.GripAxis(side),Vector3.up)<.999f)
+                            throw new System.Exception("Wrist twisted away from the plane handle");
                         var palm=plane.InverseTransformPoint(WorkerPalm(worker,side));
                         if(Vector3.Distance(palm,new Vector3(side==0 ? -.064f : .064f,.069f,0))>.012f)
                             throw new System.Exception("Lost plane grip "+palm);
@@ -660,6 +666,7 @@ namespace Hills
             }
             if(count!=expected || stations!=(expected==3 ? 7 : 5))
                 throw new System.Exception($"Warehouse builders {count}, stations {stations}");
+            return stroke;
         }
 
         internal void VerifyFrameLift(int index)
