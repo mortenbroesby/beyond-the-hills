@@ -10,3 +10,9 @@
 - ProofMac rack, steam and bread-shift passed. BusyOven, FreshLoaves and CarryLoaf show fire, stock and pickup in sequence. Reduced motion and chimney activity passed renderer checks. The two paused oven frames were visually identical, so smoke motion is unconfirmed.
 - dotnet run --project Tests -c Release, python3 Tools/check-openspec.py origin/main, openspec validate --all --strict and diff review. No physical phone or WebGL run for this pass.
 - Remaining question for the owner is whether the silhouettes and local stock read clearly during normal play.
+
+## Owner revision after #513
+
+- [ ] 5. Rebuild the profiles and physical details against panels A and B.
+- [ ] 6. Compare front and rotated views at normal and close zoom and rerun stock, delivery, steam and build checks.
+- [ ] 7. Review and verify the correction through integration.

@@ -9,3 +9,7 @@ Replace the generic end stages with an open timber lodge and ochre bakehouse. Ma
 ## Impact
 
 Decisions 17, 19, 20, 22, 23 and 27. Exterior models, visible stock, oven effects and player checks only.
+
+## Owner revision after #513
+
+Rework the shallow symmetrical woodcutter and flat bakery toward approved panels A and B. Change geometry and material relief within the same plots. Keep the existing camera, stock, jobs and connection rules.

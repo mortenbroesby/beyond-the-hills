@@ -9,3 +9,7 @@ Follow bakery study B. Place a masonry oven with brick arch and stack on the lef
 Compare staged and completed models, stock changes, oven activity and entry clearance in the player. Preserve existing player checks. Owner review remains open.
 
 The shared loaf mesh showed dark upright spikes on the new counter. Correct the winding and crown contact of its three flour scores at the source, preserving the same loaf for carried and stored bread.
+
+## Profile correction
+
+Rack5 shows a centred peak, a level tie and isolated green dots. Offset the ridge above the chopping bay, lower the rack eave, fit the back wall and braces to the two pitches, and lay broken strips of moss on lapped shakes. Loaves3 shows a flat bright wall behind the bread and a narrow stack. Recess the counter in a shaded opening, support the cloth, articulate the door and broaden the brick courses into a block oven. Build the new roofs on both structures without changing the general house roof. Compare to the original views at the same camera and check both at normal zoom.

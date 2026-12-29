@@ -20,3 +20,13 @@ The woodcutter and bakery SHALL show actual local stock on their distinct exteri
 #### Scenario: Bread detail
 - **WHEN** a loaf is displayed on the counter or leaves it for delivery
 - **THEN** the same loaf has three pale scores lying along its crust
+
+#### Scenario: Asymmetric woodcutter
+- **WHEN** viewed head-on and from either side at normal play scale or close up
+- **THEN** a long mossy pitch rises from the low rack side to a ridge above the chopping bay and drops steeply on the right
+- **AND** posts and heavy braces leave the live rack and block accessible
+
+#### Scenario: Bakehouse depth
+- **WHEN** the player turns around the bakery
+- **THEN** stepped brown shakes overlap, brick courses widen at the oven, and the blue awning projects over a dark serving recess beside the detailed plank door
+- **AND** the existing flour, bread and drive positions still function
