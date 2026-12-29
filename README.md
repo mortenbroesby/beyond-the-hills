@@ -110,7 +110,7 @@ Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](
 
 [Daylight](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/FjordInn/LanternDay.png) · [Evening visitors](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/FjordInn/LanternNight.png) · [Archived mail](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Journal/390x844Archive.png) · [Last Stone](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Lantern/LastStone.jpg) · [A return visit](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Dialogue/ReturnToEdda.png)
 
-An existing village starts without letters. Open **Today** to inspect the cottage or, as Runa, find the inn. Visit the inn or wait until 18:00 for Edda’s invitation. Neighbours write at supper and Signe writes on day two. Only the solo journey gets the cart offer.
+An existing village starts without letters. Open **Today** to inspect the cottage or, as Runa, find the inn. Visit the inn or wait until 18:00 for Edda’s invitation. Neighbours write at supper and Signe writes on day two. If you help her earlier, the journal records your promise without a second invitation. Only the solo journey gets the cart offer.
 
 Signe’s first note appears under the book when there is room. **Today** opens the journal. **Later** puts the notice away and keeps the letters unread, even after saving and restoring. You can keep walking. Later arrivals update the badge quietly.
 

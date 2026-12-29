@@ -68,6 +68,11 @@ namespace Hills
                     GuestAction("Journal");
                     if(hitLayer.Q<ScreenAction>("Browse fish")==null || hitLayer.Q<ScreenAction>("Archive")!=null)
                         throw new Exception("No exploration lead");
+                    GuestAction("River lamp");
+                    if(hitLayer.Q<ScreenAction>(SupperLabel)!=null) throw new Exception("Unavailable supper request");
+                    GuestAction("Browse fish");
+                    if(innPage!=InnPage.Angling) throw new Exception("No fish log");
+                    GuestAction("Today");
                     Shot("TodayExplorer");
                     break;
                 case 8:

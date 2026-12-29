@@ -29,6 +29,11 @@ static class InnEveningChecks
             visit.Tick(25);
             Check(visit.AtInn && !visit.HasLetter(Letter.Edda) && visit.ReadLetter(Letter.Edda) &&
                 visit.InvitedDay==0 && Restore(visit).HasLetter(Letter.Edda),"Early invitation only on request");
+            var supper=Restore(village);
+            Check(supper.TakeControl(supper.Adventurer) && supper.MoveTo(supper.PostX,Town.PostZ+1)=="","Find Signe from the village");
+            supper.Tick(30);
+            Check(supper.AtPost && !supper.HasLetter(Letter.Signe) && supper.AcceptFavour() &&
+                Restore(supper).HasLetter(Letter.Signe) && !supper.Unread(Letter.Signe),"Remember a direct promise without new mail");
             village.DayTick=Town.SupperTick;
             Check(village.Unread(Letter.Edda) && village.Unread(Letter.Village),"Evening invitations");
             village.Day++;

@@ -318,7 +318,11 @@ namespace Hills
                 return;
             }
             if(Choice(95,LampLabel)) innPage=InnPage.Beacon;
-            if(Choice(148,town.SupperShared ? "Mill story" : SupperLabel))
+            if(!town.HasLetter(Letter.Signe))
+            {
+                if(Choice(148,"Browse fish")) ShowInnPage(InnPage.Angling);
+            }
+            else if(Choice(148,town.SupperShared ? "Mill story" : SupperLabel))
             {
                 if(!town.SupperShared) ReadFrom(Letter.Signe,InnPage.Journal);
                 else

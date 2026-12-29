@@ -19,7 +19,7 @@ namespace Hills
         public bool HasLetter(Letter from) => OpenMeadow && (from switch
         {
             Letter.Edda => !VillageStart || Day>1 || DayTick>=DoorsOpen || EddaReadDay==Day,
-            Letter.Signe => !VillageStart || Day>1,
+            Letter.Signe => !VillageStart || Day>1 || SupperPromised,
             Letter.Nils => MillRepaired,
             Letter.Marta => !VillageStart && LastSiteNumber>0,
             Letter.Village => NeighboursOpen && (!VillageStart || Day>1 || DayTick>=SupperTick),

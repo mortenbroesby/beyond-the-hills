@@ -61,7 +61,7 @@ namespace Hills
                 }
             }
 
-            if(town.VillageStart && town.Day==1 && !town.HasLetter(Letter.Edda))
+            if(town.VillageStart && town.Day==1 && !town.SupperPromised && !town.HasLetter(Letter.Edda))
             {
                 Note("The Lantern Inn","Explore the river on the way.\nMeet the neighbours at 18:00.");
                 if(Locate(town.InnX,town.InnZ)) return true;
