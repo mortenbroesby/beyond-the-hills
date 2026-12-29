@@ -27,7 +27,8 @@ namespace Hills
             }
             // Forager assignments are final for this pass. Tasks and trips still change.
             var carriers=Roster(true,fixedCrew:true);
-            var scheduler=ReserveHaulers ? carriers : Roster(false);
+            bool reserved=ReserveHaulers;
+            var scheduler=reserved ? carriers : Roster(false);
             // Give existing appointments first refusal before general jobs claim idle hands.
             void ResumeAppointment(int i)
             {
@@ -96,6 +97,7 @@ namespace Hills
                     bool cover=!Sites[i].Complete || (foraging && Sites[i].Kind==Kind.Woodcutter);
                     Assign(i,cover ? relief : scheduler,search:(searches & (1UL << (i & 63)))!=0);
                 }
+            if(reserved && Adults>2) HelpStockedWorkshop(carriers);
             RecordShifts();
             Provision(scheduler);
             StartVisit(scheduler);
@@ -103,6 +105,52 @@ namespace Hills
 #if VALLEY_PROFILE
             DispatchTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-start;
 #endif
+        }
+
+        // Trips and normal staffing have had first refusal. An automatic
+        // carrier can help for one batch without taking a new appointment.
+        void HelpStockedWorkshop(WorkerScheduler carriers)
+        {
+            Worker helper=null;
+            for(int i=0;i<Adults;i++)
+            {
+                var w=Workers[i];
+                if(w.Task!=Work.Idle || w.HaulSlot!=0 || w.HaulTrip!=0 ||
+                    FreeHaulSlot(w,carriers)==0 || !CanStaffHut(i)) continue;
+                helper=w;
+                break;
+            }
+            if(helper==null) return;
+
+            int oven=-1,mill=-1,saw=-1;
+            for(int i=1;i<Sites.Count;i++)
+            {
+                var s=Sites[i];
+                if(s.Observation!=SiteActivity.Labour || !s.Complete || s.Suspended ||
+                    s.HutFace>=0 || s.Feeder || s.Ready!=Good.None ||
+                    s.Kind is not (Kind.Bakery or Kind.Windmill or Kind.Sawmill)) continue;
+                var batch=ProductionCatalog.Batch(s.Output);
+                if(s.Stores[(int)batch.Input]<batch.Amount || !GateReachable(s)) continue;
+                if(s.Kind==Kind.Bakery && (oven<0 || i==Priority)) oven=i;
+                if(s.Kind==Kind.Windmill && (mill<0 || i==Priority)) mill=i;
+                if(s.Kind==Kind.Sawmill && (saw<0 || i==Priority)) saw=i;
+            }
+
+            int food=-1;
+            if(oven>0 || mill>0)
+            {
+                int target=WorkSupperTarget();
+                if(RehearseSuppers(Villagers,true,target,out _)<target && Carried(Good.Bread)==0)
+                {
+                    if(oven>0) food=oven;
+                    else if(Available(Good.Flour)==0 && Carried(Good.Flour)==0 &&
+                        Sites.Exists(s=>s.Kind==Kind.Bakery && s.Observation==SiteActivity.Flour))
+                        food=mill;
+                }
+            }
+            if(saw>0 && (food<0 || saw==Priority) && ProjectShortage()==Good.Plank)
+                Assign(saw,carriers,helper:helper);
+            else if(food>0) Assign(food,carriers,helper:helper);
         }
 
         // A paused or already staffed extractor cannot take a farmer's turn.
@@ -395,7 +443,7 @@ namespace Hills
             else { s.Observation=SiteActivity.Paused; s.Status="Waiting for power"; }
         }
 
-        void Assign(int index, WorkerScheduler scheduler,bool appointment=false,bool search=true)
+        void Assign(int index, WorkerScheduler scheduler,bool appointment=false,bool search=true,Worker helper=null)
         {
             Site s = Sites[index];
             if(s.Complete && !appointment && (s.Kind==Kind.Forager || s.Kind!=Kind.Farm && s.HutFace>=0)) return;
@@ -432,6 +480,7 @@ namespace Hills
                 if(Tracked(s)) s.Observation=AtWork(s,occupant);
                 return;
             }
+            free ??= helper;
             if(s.Complete && s.Ready==Good.None && s.Kind!=Kind.Bakery && TargetMet(s) && !s.HasRootOrder)
             {
                 s.Observation=SiteActivity.Target;

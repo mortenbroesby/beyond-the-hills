@@ -306,6 +306,83 @@ static class AutonomyChecks
             "deliver winter bread after restore");
     }
 
+    static Town BusyVillage(Kind workshop,bool mayor=false,bool hero=false)
+    {
+        var t=Town.NewValley(17,mode:Difficulty.Easy);
+        if(!hero) t.ReleaseControl();
+        t.SetPlanning(mayor);
+        t.PackedSupper=false;
+        foreach(var good in new[]{Good.Log,Good.Bread,Good.Plank,Good.Flour,Good.Grain}) t.SetStock(good,0);
+        t.RegisterSite(new Site {Kind=Kind.Sawmill,Complete=true,X=-6});
+        t.RegisterSite(new Site {Kind=Kind.Woodcutter,Complete=true,Z=-6});
+        t.RegisterSite(new Site {Kind=Kind.Bakery,Complete=true,X=5});
+        t.RegisterSite(new Site {Kind=Kind.Windmill,Complete=true,Z=5});
+        t.RegisterSite(new Site {Kind=Kind.Cottage,X=-5,Z=5});
+        var site=t.Sites.Find(s=>s.Kind==workshop);
+        site.Stores[(int)ProductionCatalog.Batch(site.Output).Input]=1;
+        var porter=t.HaulerAt(1);
+        for(int i=0;i<t.Adults;i++)
+            t.Workers[i].Task=t.Workers[i]==porter ? Work.Idle : Work.Standby;
+        return t;
+    }
+
+    static void SpareHandLimits()
+    {
+        foreach(string rule in new[]{"named","appointment","suspended","no project","no shortage","empty","target","trip","staffed","full pantry"})
+        {
+            var t=BusyVillage(rule is "full pantry" or "target" ? Kind.Bakery : Kind.Sawmill);
+            var porter=t.HaulerAt(1);
+            int index=t.Workers.IndexOf(porter);
+            switch(rule)
+            {
+                case "named": Check(t.AssignHauler(1,index),"name carrier"); break;
+                case "appointment": Check(t.AssignHut(3,index),"name baker"); break;
+                case "suspended": t.Suspend(1); break;
+                case "no project": t.Suspend(5); break;
+                case "no shortage": t.SetStock(Good.Plank,1); break;
+                case "empty": t.Sites[1].Stores[(int)Good.Log]=0; t.SetStock(Good.Log,1); break;
+                case "target": t.SetStock(Good.Bread,1); t.Sites[3].StockTarget=1; break;
+                case "trip": t.Sites[2].Stores[(int)Good.Log]=5; break;
+                case "staffed": t.Workers[0].Task=Work.Idle; break;
+                case "full pantry": t.SetStock(Good.Bread,10); break;
+            }
+            t.Tick(.05f,busy:true);
+            if(rule=="trip") Check(porter.Task==Work.FetchLog && porter.HaulTrip==1,"haul before relief");
+            else if(rule=="suspended") Check(porter.SiteIndex!=1 && t.Sites[1].Logs==1,
+                "closing the only mill releases hauling reserve but leaves its log alone");
+            else Check(porter.Task==Work.Idle,"no temporary batch for "+rule+" actual="+porter.Task);
+            if(rule=="staffed") Check(t.Workers[0].SiteIndex==1,"ordinary labour first");
+        }
+
+        var village=BusyVillage(Kind.Sawmill);
+        village.Tick(1,busy:true);
+        village=BreadRouteChecks.Copy(village);
+        var helper=village.HaulerAt(1);
+        // Five logs allow a top-up even while the second board awaits pickup.
+        village.Sites[2].Stores[(int)Good.Log]=5;
+        for(int i=0;i<1200 && helper.HaulTrip==0;i++) village.Tick(.05f,busy:true);
+        Check(village.Today.Goods[(int)Good.Plank].Made==2 && village.Available(Good.Plank)==1 &&
+            village.Sites[1].Ready==Good.Plank && village.Sites[1].ReadyCount==1 &&
+            helper.HaulTrip==1 && helper.Task==Work.FetchLog && helper.HaulSlot==0 && village.Haulers==1,
+            $"one restored batch then haul again, {helper.Task} {helper.HaulTrip} planks={village.Available(Good.Plank)}");
+    }
+
+
+    static void SpareHands()
+    {
+        foreach(bool mayor in new[]{false,true})
+        foreach(bool hero in new[]{false,true})
+        foreach(var kind in new[]{Kind.Sawmill,Kind.Bakery,Kind.Windmill})
+        {
+            var t=BusyVillage(kind,mayor,hero);
+            var porter=t.HaulerAt(1);
+            t.Tick(.05f,busy:true);
+            Check(porter.Task==Work.Out && porter.SiteIndex==t.Sites.FindIndex(s=>s.Kind==kind) &&
+                porter.HaulTrip==0 && porter.Cargo==Good.None && t.Planning==mayor && t.GuidingHero==hero,
+                $"free carrier helps {kind} mayor={mayor} hero={hero} actual={porter.Task} site={porter.SiteIndex}");
+        }
+    }
+
     static void ReserveChoices(bool mayor,bool hero)
     {
         foreach(string input in new[]{"grain","flour","at oven"})
@@ -416,6 +493,8 @@ static class AutonomyChecks
         SupperDeadline();
         FollowingSupper();
         ReserveLimits();
+        SpareHands();
+        SpareHandLimits();
         SeasonalWork();
         WinterReserve();
         MaterialLimits();
