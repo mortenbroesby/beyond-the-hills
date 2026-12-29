@@ -1,0 +1,63 @@
+PROFILE begin WebGLPlayer 1280 720 ANGLE (Intel, ANGLE Metal Renderer: Intel(R) Iris(TM) Plus Graphics 640, Unspecified Version)
+PROFILE metric setup 1 12674000 12674000 12674000
+PROFILE memory -1 50036736 194177589 205307483
+PROFILE scene BuildingRush 32 30 12
+PROFILE camera normal mask=-1 allowMSAA=True samples=0
+PROFILE phase normal 32500 299 32 30
+PROFILE decisions normal passes=299 pickups=2 claims=2 over33ms=263
+PROFILE paired normal 37 59 167
+PROFILE metric normal.dispatch 299 300 2300 68500
+PROFILE metric normal.frame 300 81000 320000 495000
+PROFILE metric normal.tick 299 7000 76000 266000
+PROFILE metric normal.refresh 300 7000 238000 394000
+PROFILE metric normal.residents 300 2000 18000 173000
+PROFILE metric normal.buildings 300 0 225000 390000
+PROFILE metric normal.gardens 300 2000 22000 188000
+PROFILE metric normal.other 300 0 14000 104000
+PROFILE metric normal.gc 300 2066 2642 724580
+PROFILE metric setup 1 6179000 6179000 6179000
+PROFILE memory -1 51830784 194927139 206827018
+PROFILE camera noMSAA mask=-1 allowMSAA=False samples=0
+PROFILE phase noMSAA 31375 299 32 30
+PROFILE decisions noMSAA passes=299 pickups=2 claims=2 over33ms=266
+PROFILE paired noMSAA 33 58 175
+PROFILE metric noMSAA.dispatch 299 300 700 69600
+PROFILE metric noMSAA.frame 300 82000 293000 609000
+PROFILE metric noMSAA.tick 299 7000 68000 256000
+PROFILE metric noMSAA.refresh 300 7000 220000 437000
+PROFILE metric noMSAA.residents 300 2000 25000 95000
+PROFILE metric noMSAA.buildings 300 0 180000 430000
+PROFILE metric noMSAA.gardens 300 2000 18000 96000
+PROFILE metric noMSAA.other 300 1000 9000 215000
+PROFILE metric noMSAA.gc 300 2066 2642 721886
+PROFILE metric setup 1 9758000 9758000 9758000
+PROFILE memory -1 51998720 194942275 206842370
+PROFILE camera empty mask=0 allowMSAA=True samples=0
+PROFILE phase empty 13719 299 32 30
+PROFILE decisions empty passes=299 pickups=2 claims=2 over33ms=120
+PROFILE paired empty 30 37 53
+PROFILE metric empty.dispatch 299 200 1000 51300
+PROFILE metric empty.frame 300 27000 170000 410000
+PROFILE metric empty.tick 299 6000 50000 154000
+PROFILE metric empty.refresh 300 5000 139000 396000
+PROFILE metric empty.residents 300 2000 11000 64000
+PROFILE metric empty.buildings 300 0 128000 389000
+PROFILE metric empty.gardens 300 2000 9000 41000
+PROFILE metric empty.other 300 0 5000 37000
+PROFILE metric empty.gc 300 2066 2642 721886
+PROFILE metric setup 1 7494000 7494000 7494000
+PROFILE memory -1 51867648 194926339 206812934
+PROFILE camera repeat mask=-1 allowMSAA=True samples=0
+PROFILE phase repeat 26180 299 32 30
+PROFILE decisions repeat passes=299 pickups=2 claims=2 over33ms=266
+PROFILE paired repeat 20 53 193
+PROFILE metric repeat.dispatch 299 300 1300 38500
+PROFILE metric repeat.frame 300 72000 226000 477000
+PROFILE metric repeat.tick 299 8000 38000 125000
+PROFILE metric repeat.refresh 300 8000 157000 359000
+PROFILE metric repeat.residents 300 2000 13000 70000
+PROFILE metric repeat.buildings 300 0 148000 355000
+PROFILE metric repeat.gardens 300 2000 12000 95000
+PROFILE metric repeat.other 300 1000 9000 101000
+PROFILE metric repeat.gc 300 2066 2642 721886
+PROFILE done
