@@ -10,3 +10,7 @@ The game SHALL present all permanent village buildings as solid Nordic structure
 #### Scenario: Build and return
 - **WHEN** a resident builds a structure and the player later restores the same build
 - **THEN** its finished fittings follow the correct phase and the original plot, access and equipment remain usable
+
+#### Scenario: Exercise the finished village
+- **WHEN** running the architecture proof on the current Meadow terrain
+- **THEN** the six projects finish through normal construction and the restored site, home, machinery and access checks run
