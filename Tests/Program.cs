@@ -50,6 +50,7 @@ if(args.Contains("--checkpoint-rules")) return;
 ResearchChecks.Run();
 ResearchRewardChecks.Run();
 if(args.Contains("--research")) return;
+FurnishingChecks.Run();
 RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;
 RiverReachChecks.Run();
