@@ -20,3 +20,38 @@ The woodcutter and bakery SHALL show actual local stock on their distinct exteri
 #### Scenario: Bread detail
 - **WHEN** a loaf is displayed on the counter or leaves it for delivery
 - **THEN** the same loaf has three pale scores lying along its crust
+
+#### Scenario: Asymmetric woodcutter
+- **WHEN** viewed head-on and from either side at normal play scale or close up
+- **THEN** a long mossy pitch rises from the low rack side to a ridge above the chopping bay and drops steeply on the right
+- **AND** posts and heavy braces leave the live rack and block accessible
+
+#### Scenario: Bakehouse depth
+- **WHEN** the player turns around the bakery
+- **THEN** stepped brown shakes overlap, brick courses widen at the oven, and the blue awning projects over a dark serving recess beside the detailed plank door
+- **AND** the existing flour, bread and drive positions still function
+
+#### Scenario: Oven plaster
+- **WHEN** viewed idle or baking at a close, side or village distance
+- **THEN** the dome has warm matte plaster and shaded curvature without wood fibres or horizontal stripes
+- **AND** the arch, stack, silhouette and other buildings retain their existing materials and behaviour
+
+#### Scenario: Outside flue
+- **WHEN** viewed from the front, exposed side and rear during baking and while idle
+- **THEN** the chimney rises from supported masonry clear of the eave with no diagonal band across its bricks
+- **AND** active smoke rises at the cap with unchanged oven and reduced motion rules
+
+#### Scenario: Working hearth
+- **WHEN** viewed obliquely or from the side
+- **THEN** a real arch occludes the receding floor, lining and heat
+- **WHEN** baking begins and ends
+- **THEN** only an active bake shows bread and heat in the chamber and only ready stock appears on the outer shelf
+
+#### Scenario: Smaller fitted arch
+- **WHEN** viewed closely or rotated from front to side while baking or idle
+- **THEN** the reduced opening clears the counter, its masonry has fitted joints and the floor meets the sill without overlapping visible faces
+- **AND** the batch sits inside the lining and clears when the loaves are ready
+
+#### Scenario: Short counter
+- **WHEN** three loaves wait under the awning
+- **THEN** all three fit on the shorter counter with space between the counter, oven and doorway
