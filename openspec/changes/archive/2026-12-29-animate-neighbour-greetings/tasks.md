@@ -2,7 +2,7 @@
 - [x] 1.1 Check shared stops, turn timing, interruptions and festival precedence in simulation.
 - [x] 1.2 Show reciprocal gestures on the existing rig with reduced motion protection.
 - [x] 1.3 Check the packaged Mac player and record evidence and limitations.
-- [ ] 1.4 Owner reviews motion in play.
+- [x] 1.4 Owner reviewed the original motion and requested the natural idle amendment below.
 
 ## Evidence
 
@@ -19,6 +19,10 @@ Unity 6000.3.31f1 ValleyBuild.ProofMac with `-valleyScenario greetings` passed a
 ## 3. Natural idle amendment
 - [x] 3.1 Replace the alternating gestures with independent idle motion and update the pose checks.
 - [x] 3.2 Inspect sustained motion at village and close zoom, reduced motion and return to walking.
-- [ ] 3.3 Owner reviews the revised motion.
+- [x] 3.3 Owner approved the revised idle for merge.
 
 Release simulation suite passed. Unity 6000.3.31f1 ProofMac greetings sampled each head joint after landing and checked motion, pause and reduced motion. Inspected 340-frame Mac captures at 20 Hz at camera sizes 1.6 and 7.5 and with reduced motion. In the staged 16-second rest the neighbours shift independently, keep their hands low, then walk away. The quiet sequence holds the pose. At village zoom the movement is subtle. Captures predate integration of #469. No game Web or physical phone check.
+
+## Acceptance
+
+[The approved idle](https://github.com/mortenbroesby/beyond-the-hills/pull/470) supersedes the earlier gesture choreography. After integration of #469 the packaged Mac greetings and trade-shift scenarios passed together. Coverage, simulation and replay passed on the reviewed head. The merge at 0b0ce0da was verified on remote main. The owner approved this version for merge. No physical phone game test or manual deployment was performed.
