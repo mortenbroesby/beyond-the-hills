@@ -57,9 +57,10 @@ namespace Hills
             if(skirt)
             {
                 Row(.302f,.318f,.131f,.13f,.129f,.128f,edge);
-                Row(.318f,.548f,.13f,.116f,.128f,.117f,hide);
-                Board(new Vector3(.052f,.453f,.123f),new Vector3(.086f,.083f,.012f),Bark,Quaternion.Euler(0,14,0));
-                Board(new Vector3(.052f,.49f,.131f),new Vector3(.087f,.011f,.01f),edge,Quaternion.Euler(0,14,0));
+                Row(.318f,.422f,.13f,.125f,.128f,.148f,hide);
+                Row(.422f,.548f,.125f,.116f,.148f,.117f,hide);
+                Board(new Vector3(.052f,.453f,.145f),new Vector3(.086f,.083f,.012f),Bark,Quaternion.Euler(0,14,0));
+                Board(new Vector3(.052f,.49f,.141f),new Vector3(.087f,.011f,.01f),edge,Quaternion.Euler(0,14,0));
                 // The lower panel swings from the belt with the raised knee.
                 for(int i=0;i<vertices.Count;i++) vertices[i]-=ApronHinge;
                 return;

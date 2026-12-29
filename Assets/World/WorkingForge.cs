@@ -30,7 +30,7 @@ namespace Hills
 
         static void PoseApron(Transform apron,ForgeRig forge)
         {
-            float angle=forge.Manual ? Lerp(29,43,InverseLerp(.05f,.15f,forge.Foot)) : 5;
+            float angle=forge.Manual ? Lerp(29,50,InverseLerp(.05f,.12f,forge.Foot)) : 5;
             apron.GetChild(0).localRotation=Quaternion.Euler(-angle,0,0);
         }
 
@@ -149,7 +149,7 @@ namespace Hills
             if(f.Wheel) f.Wheel.localRotation=Quaternion.Euler((electric ? 0 : turn)-10,0,0);
             if(f.Pedal)
             {
-                f.Pedal.localRotation=Quaternion.Euler(f.Manual ? 7-11*f.Stroke : 0,0,0);
+                f.Pedal.localRotation=Quaternion.Euler(f.Manual ? 3.5f-7.5f*f.Stroke : 0,0,0);
                 f.Foot=(f.Pedal.localPosition+f.Pedal.localRotation*new Vector3(1.786f,.046f,-.469f)).y-SmithStand.y;
             }
             var lower=f.Manual ? f.Pedal.localPosition+f.Pedal.localRotation*Vector3.back*.372f :

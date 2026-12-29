@@ -116,12 +116,12 @@ namespace Hills
                     Advance(step==16 ? .8f : 1.2f);
                     FrameWorkshop(s.X,s.Z,1.42f);
                     world.CheckForgePose(1,true,false);
-                    if(step==2) world.ReviewSmith(folder,1);
                     Shot("Forge"+step+"Lift");
                     break;
                 case 3: case 12: case 17:
                     Advance(step==17 ? .25f : .375f);
                     world.CheckForgePose(1,true,true);
+                    if(step==3) world.ReviewSmith(folder,1);
                     Shot("Forge"+step+"Impact");
                     break;
                 case 4: case 13:
