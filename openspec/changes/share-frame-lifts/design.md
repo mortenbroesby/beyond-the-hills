@@ -15,3 +15,7 @@ Reuse the scaled trestle and left palm brace when a builder has no hammer. Move 
 ## Replace the palm sweep
 
 Both hands follow one bench plane on a clear lane in front of the peg. Push with the shoulders, release pressure on the return and settle in contact for reduced motion. A dark wooden stock, iron and two distinct grips identify the plane. Keep this part of the workstation, with no hammer issue or change to work time. Review scale, palms, sole, posture and release in the warehouse journey.
+
+## Forward cut
+
+Keep the same two grips, height and tool scale. Align the long axis of the workpiece with the builder's facing. Start near the waist with bent elbows and shift weight forward on the cutting stroke. Lift slightly while drawing the plane back. Keep the feet planted, leave hammer and saw stations as they were and reset the bench when tools change. Verify the direction in the builder's own frame, independent of site facing.

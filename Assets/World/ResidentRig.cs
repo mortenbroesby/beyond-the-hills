@@ -9,8 +9,8 @@ namespace Hills
         // Procedural arm targets for the traveller and the fitted villagers.
         enum Bone { LArm, LSleeve, LHand, RArm, RSleeve, RHand, Count }
 #if VALLEY_PROOF
-        // Fitted arm starts at 10 on the right, with the wrist two bones below.
-        internal Vector3 RightGripAxis => fitted.World[12].MultiplyVector(Vector3.forward).normalized;
+        // Wrist indices follow the fitted arm layout in VillageMotion.
+        internal Vector3 GripAxis(int side) => fitted.World[30-18*side].MultiplyVector(Vector3.forward).normalized;
         internal Vector3 Palm(int side) => joints[Arm(side)+2].MultiplyPoint3x4(Vector3.zero)*stature;
 #endif
         static int Arm(int side) => (int)(side==0 ? Bone.LArm : Bone.RArm);
@@ -97,7 +97,7 @@ namespace Hills
             // over the work instead of dipping the whole body on every push.
             bool sawing=hold==Hold.Saw;
             bool planing=hold==Hold.Plane;
-            float drive=planing ? (.5f+.21f*strike)*lift : sawing ? (.51f+.19f*strike)*lift : strike;
+            float drive=planing ? (.45f+.49f*strike)*lift : sawing ? (.51f+.19f*strike)*lift : strike;
             float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-drive*.035f;
             bool building=planing || hold is Hold.Builder or Hold.Saw;
             bool rack=hold==Hold.Rack;
@@ -113,14 +113,15 @@ namespace Hills
             // the hands without dropping the hips below a high load.
             float bend=handling ? tend*SmoothStep(1,0,InverseLerp(.39f,.72f,feed.y)) : tend;
             var shift=new Vector3(.018f*wave-.023f*brace,rise-.166f*bend-.032f*brace,-.046f*bend-.025f*brace);
-            if(planing) shift.x+=feed.x*.56f*lift;
+            // Lead with the left shoulder and transfer weight over the board.
+            if(planing) shift.z+=(.042f+.115f*strike)*lift;
             // A low stack needs a squat. Keep the boots planted and use
             // less knee and hip travel for the higher rack and infeed.
             if(handling) shift.y-=Max(0,.35f-feed.y)*.53f*tend;
             var pivot=Vector3.up*.55f;
             var torso=Matrix4x4.Translate(pivot+shift)*Matrix4x4.Rotate(
                 Quaternion.Euler((cradle ? 2 : loaded ? 7 : 0)+run*10+drive*16+46*bend+brace*10,
-                    loaded ? wave*3 : wave*8+brace*(18-24*drive),brace*4-wave*(cradle ? 3 : 0)))*Matrix4x4.Translate(-pivot);
+                    planing ? 17*lift : loaded ? wave*3 : wave*8+brace*(18-24*drive),brace*4-wave*(cradle ? 3 : 0)))*Matrix4x4.Translate(-pivot);
             var handle=shift+new Vector3(0,.64f-.17f*tend,.245f+.144f*tend);
             LoadRotation=cradle ? Quaternion.Euler(2*settle,5*wave,2*wave+(hold==Hold.Trout ? -6 : -4)) : Quaternion.identity;
             if(trout)
@@ -182,7 +183,7 @@ namespace Hills
                 if(flint && side==0)
                     hand=Vector3.Lerp(hand,new Vector3(-.2f,.52f-.09f*strike,.19f-.12f*strike),lift);
                 if(planing)
-                    hand=Vector3.Lerp(hand,feed+new Vector3(s*.064f,.069f,0),lift);
+                    hand=Vector3.Lerp(hand,feed+new Vector3(0,.069f,-s*.064f),lift);
                 else if(building && side==0) hand=Vector3.Lerp(hand,new Vector3(-.14f,.458f,.365f),brace);
                 if(hold==Hold.Axe)
                 {
@@ -259,7 +260,7 @@ namespace Hills
                     loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold,smile);
                 return;
             }
-            fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch,working ? default : idle,hold==Hold.Smith ? lift/stature : -1);
+            fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch,working ? default : idle,hold==Hold.Smith ? lift/stature : -1,planing);
             if(!working && idle.amount>0 && weight<1) Settle(idle.seconds,idle.amount*(1-weight));
             ApplySkin();
         }

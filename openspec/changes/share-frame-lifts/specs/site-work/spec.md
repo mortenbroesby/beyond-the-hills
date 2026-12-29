@@ -17,3 +17,8 @@ A staffed construction site SHALL show multiple builders working individually ar
 - **WHEN** a builder without a hammer works at a construction station
 - **THEN** both hands grip a wooden plane that travels along the board on a visible trestle
 - **AND** the builder borrows no hammer, holds contact in reduced motion and puts away the bench on leaving the job
+
+#### Scenario: Forward plane stroke
+- **WHEN** a builder smooths a board
+- **THEN** the cutting stroke travels away from the torso with the front knob leading
+- **AND** the lighter return comes back towards the torso along the same line
