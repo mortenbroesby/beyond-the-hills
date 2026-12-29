@@ -807,6 +807,7 @@ namespace Hills
         internal Mesh SiteModel(Kind kind,int stage,bool flourMill)
         {
             string label=kind+" stage "+stage;
+            if(kind==Kind.Blacksmith) return ForgeShell(stage,label);
             if(kind==Kind.Farm) return Barn(stage,label);
             if(kind is Kind.Longhouse or Kind.LoftHouse) return LargeHome(kind==Kind.LoftHouse,stage,label);
             if(Site.CapacityOf(kind)>0) return CottageShell(kind==Kind.Cottage,stage,label);
@@ -884,7 +885,7 @@ namespace Hills
             if(kind==Kind.Tavern) InnFront();
             if(kind==Kind.Forester) SaplingBeds();
             if(kind==Kind.Forager) BerryStall();
-            if(Town.Furnace(kind)) Metalworks(kind);
+            if(kind==Kind.Kiln) CharcoalKiln();
             // Mortised barge boards and short exposed rafter tails.
             for(int side=-1;side<=1;side+=2)
             {

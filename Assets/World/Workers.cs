@@ -437,7 +437,7 @@ namespace Hills
             public bool Cutting;
             public Transform Root;
             public Renderer Body;
-            public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle;
+            public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle,Apron;
             public float WheelAngle;
             public MeshFilter Filter,ToolFilter;
             public Vector2 Previous, Velocity;
@@ -764,8 +764,8 @@ namespace Hills
                     actor.CatchJoy=town.PersonalFish>actor.PersonalFish ? 2 : Max(0,actor.CatchJoy-delta);
                     actor.PersonalFish=town.PersonalFish;
                     bool happy=actor.CatchJoy>0 || w.Catch || town.Dances(w) || town.Gathering && town.AtSquare;
-                    float target=happy ? 1 : 0;
-                    actor.Smile=reduced ? target : MoveTowards(actor.Smile,target,delta*3.5f);
+                    float expression=happy ? 1 : 0;
+                    actor.Smile=reduced ? expression : MoveTowards(actor.Smile,expression,delta*3.5f);
                 }
                 bool visible=w.Task!=Work.Sleeping;
                 if(actor.Root.gameObject.activeSelf!=visible) actor.Root.gameObject.SetActive(visible);
@@ -782,7 +782,7 @@ namespace Hills
                 actor.Cutting=felling && clearing==null;
                 bool chopping=felling || (town.Controlled==i && w.Task==Work.Manual && town.ChopTicks>0);
                 var workplace=w.Task is Work.Fire or Work.Processing ? town.Sites[w.SiteIndex] : null;
-                bool firing=w.Task==Work.Fire && w.X==workplace.GateX && w.Z==workplace.GateZ;
+                bool firing=w.Task==Work.Fire && town.FurnaceOperator(workplace)==w;
                 bool smith=firing && workplace.Kind==Kind.Blacksmith;
                 bool quarry=w.Task==Work.Processing && workplace.Complete && workplace.Kind==Kind.Quarry;
                 bool building=w.Task==Work.Processing && !workplace.Complete;
@@ -820,12 +820,22 @@ namespace Hills
                         pos=new Vector2(workplace.X+stand.x,workplace.Z-stand.z);
                     }
                 }
+                ForgeRig forge=null;
                 if(smith)
                 {
-                    // Line the striking hand up with the anvil.
-                    var offset=FacingRotation(workplace.Facing)*new Vector3(.41f,0,.31f);
-                    pos+=new Vector2(offset.x,-offset.z);
+                    forge=forges[houses[w.SiteIndex]];
+                    float approach=SmoothStep(0,1,1+forge.Time/.44f);
+                    var path=Vector3.Lerp(Vector3.back,SmithStand,approach);
+                    var stand=houses[w.SiteIndex].TransformPoint(path);
+                    pos=new Vector2(stand.x,-stand.z);
+                    smith=forge.Time>=0;
+                    if(!actor.Apron)
+                    {
+                        actor.Apron=FitApron(actor.Body.transform,actor.Model.ApronFit);
+                    }
                 }
+                if(actor.Apron) actor.Apron.gameObject.SetActive(smith);
+                if(smith) PoseApron(actor.Apron.transform,forge);
                 bool breakingStone=chopping && !felling && town.Tool==PlotKind.Break;
                 if (chopping)
                 {
@@ -857,7 +867,7 @@ namespace Hills
                 }
                 bool direct=w.Adventurer && (drivingRuna || brakingRuna);
                 var target=pos;
-                if(!w.HasPreviousFoot || direct) actor.Velocity=Vector2.zero;
+                if(smith || !w.HasPreviousFoot || direct) actor.Velocity=Vector2.zero;
                 else if(actor.Positioned) pos=EaseStride(actor.Previous,pos,ref actor.Velocity,delta);
                 ApproachTimber(actor,target,ref pos,delta,reduced);
                 var transfer=actor.Reach;
@@ -906,7 +916,7 @@ namespace Hills
 
                 int row=RoundToInt(pos.y);
                 float bridge=town.Bridges.Contains(row) ? BridgeModel.Height(pos.x-town.RiverX(row),town.DeckReach(row)) : 0;
-                actor.Root.position=Ground(pos.x,pos.y)+Vector3.up*bridge;
+                actor.Root.position=smith ? houses[w.SiteIndex].TransformPoint(SmithStand) : Ground(pos.x,pos.y)+Vector3.up*bridge;
                 bool winding=false,receiving=false;
                 Vector3 feed=default;
                 if(winch!=null)
@@ -995,9 +1005,11 @@ namespace Hills
                     actor.Heading=FacingRotation(workplace.Facing)*Vector3.forward;
                     if(smith)
                     {
-                        lift=reduced ? .46f : 1;
-                        float swing=Repeat((w.Timer+w.Face*3)/21f,1);
-                        if(!reduced) strike=SmoothStep(0,1,Min(swing*5,(1-swing)*1.6f));
+                        actor.Heading=FacingRotation(workplace.Facing)*Vector3.left;
+                        weight=0;
+                        strike=forge.Stroke*.24f;
+                        feed=TongGrip(forge);
+                        lift=forge.Manual ? forge.Foot : 0;
                     }
                 }
                 bool dismantling=w.Task==Work.Dismantle && w.X==w.PickupX && w.Z==w.PickupZ;
@@ -1110,7 +1122,7 @@ namespace Hills
                 bool bothHands=casting || w.Catch || w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ||
                     w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate;
                 var grip=grounded || firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
-                float pitch=Lerp(150,-32+strike*(smith ? 83 : 129),lift);
+                float pitch=Lerp(150,-32+strike*129,lift);
                 if(breakingStone) pitch=Lerp(138,-6+strike*94,lift);
                 if(hammering) pitch=Lerp(150,sawing ? 0 : Lerp(3,90,strike*strike),lift);
                 // Keep advancing movement and heading offscreen. Pose samples the current
@@ -1119,20 +1131,20 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=job!=null ? ResidentRig.Hold.Stud :
+                    var hold=smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
                         actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
-                        lift>0 && job==null && !casting && !feeding && !picking ? pitch : null,
+                        !smith && lift>0 && job==null && !casting && !feeding && !picking ? pitch : null,
                         actor.Rest>0 ? (clock*(.93f+.017f*(w.Face%9))+w.Face*2.71f,actor.Rest) : default,actor.Smile);
                     if(w.Adventurer) OutfitTraveller(actor.Model,actor.Body.transform,ref actor.Bag);
                 }
-                var facing=actor.Positioned && job==null && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,returning ? workDelta : delta)
+                var facing=actor.Positioned && !smith && job==null && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,returning ? workDelta : delta)
                     : Quaternion.LookRotation(actor.Heading);
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
                 if(hammering) actor.Trestle.transform.localRotation=facing;
-                actor.Hammer.enabled=fieldTool || smith || chopping || (w.BorrowedHammer && !handling && job==null) || ((building || dismantling) && w.HasHammer);
+                actor.Hammer.enabled=!smith && (fieldTool || chopping || (w.BorrowedHammer && !handling && job==null) || ((building || dismantling) && w.HasHammer));
                 if(actor.Hammer.enabled)
                 {
                     var tool=fieldTool ? (w.Task==Work.Till ||

@@ -400,7 +400,7 @@ namespace Hills
                 panel==Panel.StartOver ? "Replace this save?\n"+SavedValleyLabel :
                 !removal ? "Leave Beyond the Hills?" :
                 site==0 ? "The village hall is protected." :
-                building.Motor ? "Recover the motor in Motor · Grid before demolishing the sawmill." :
+                building.Motor ? "Recover the motor in Motor · Grid before demolition." :
                 blocked ? "Empty the private chests first.\n\nGuide Runa inside and move your belongings into her pack. Public goods will be crated at the gate." :
                 RemovalSummary(building);
             var description=Caption(body,message,removal ? 17 : 19,"message");

@@ -180,6 +180,25 @@ namespace Hills
         {
             float x=W/2-168,y=H-363;
             HudPanel(x,y,336,340,50);
+            if(mill.Kind==Kind.Blacksmith)
+            {
+                bool remove=mill.Motor;
+                string problem=town.MotorIssue(mill,remove);
+                string fallback=town.ForgeWheel(mill) ? "Waterwheel" : "Treadle";
+                Label(x,y+5,336,39,"Forge drive",23,true,Gold);
+                Label(x+4,y+52,328,32,town.MotorRunning(mill) ? "Electric hammer running" :
+                    fallback+(remove ? " · Motor on standby" : " drive"),17,true,Gold);
+                Label(x+4,y+84,328,26,Flow(mill.X,mill.Z),15);
+                Label(x+4,y+110,328,26,"10 power doubles the smith’s pace",16);
+                Label(x+4,y+136,328,26,"The smith keeps working without power",15);
+                Rule(x+12,y+168,312);
+                Label(x+4,y+172,328,26,"Motor · 1 gear + 1 wire",16,true);
+                Label(x+4,y+199,328,28,problem ?? $"Gears {town.Gears}   ·   Wire {town.Wire}",15);
+                if(Button(x+10,y+232,316,remove ? "Recover motor" : "Install motor",true,problem==null,16))
+                    town.ChangeMotor(mill,remove);
+                if(Button(x+207,y+284,119,"Back",size:16)) motorPage=false;
+                return;
+            }
             Label(x,y+5,336,39,mill.Feeder ? "Automatic sawmill" : "Sawmill drive",23,true,Gold);
             bool linked=town.PowerGrid().Nearest(mill.X,mill.Z).HasValue;
             string drive=town.MillBank(mill.X,mill.Z,mill.Facing)==0 ? "Treadle" : "Waterwheel";

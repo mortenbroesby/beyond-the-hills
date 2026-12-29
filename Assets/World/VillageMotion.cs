@@ -52,7 +52,7 @@ namespace Hills
                 }
             }
 
-            internal void Pose(float cycle,float weight,float run,bool work,Matrix4x4 torso,Matrix4x4[] targets,bool carry,float? pitch,(float seconds,float amount) idle)
+            internal void Pose(float cycle,float weight,float run,bool work,Matrix4x4 torso,Matrix4x4[] targets,bool carry,float? pitch,(float seconds,float amount) idle,float pedal)
             {
                 float frame=Repeat(cycle,1)*Frames;
                 int a=FloorToInt(frame)%Frames,b=(a+1)%Frames;
@@ -95,6 +95,12 @@ namespace Hills
                     float sign=side==0 ? -1 : 1;
                     var hip=torso.MultiplyPoint3x4(bind[leg]);
                     Vector3 ankle=World[leg+2].GetColumn(3);
+                    if(pedal>0 && side==0)
+                    {
+                        var shift=Matrix4x4.Translate(new Vector3(-.097f-ankle.x,pedal,.067f-ankle.z));
+                        World[leg+2]=shift*World[leg+2];
+                        ankle=World[leg+2].GetColumn(3);
+                    }
                     var axis=ankle-hip;
                     var bend=Vector3.ProjectOnPlane(Vector3.forward,axis).normalized;
                     float length=Vector3.Distance(bind[leg],bind[leg+2]);
@@ -113,12 +119,13 @@ namespace Hills
                     // its centre. Open palms face up under a solid load.
                     var hand=tool ? Quaternion.LookRotation(Quaternion.Euler(pitch.Value,0,0)*Vector3.up,Vector3.right)
                         : carry ? Quaternion.FromToRotation(outward,Vector3.forward)*Quaternion.AngleAxis(180,outward) : lower;
+                    if(pedal>=0) hand=Quaternion.LookRotation(Vector3.forward,outward);
                     var palm=(bind[arm+5]-bind[wrist])*(carry ? .87f : .72f);
                     if(tool) palm=new Vector3(.055f,-.027f,0);
                     var at=grip-hand*palm;
                     var delta=Matrix4x4.TRS(at,hand,Vector3.one)*World[wrist].inverse;
                     for(int i=wrist;i<=arm+12;i++) World[i]=delta*World[i];
-                    if(tool)
+                    if(tool || pedal>=0)
                     {
                         for(int i=wrist+1;i<=wrist+8;i++)
                         {

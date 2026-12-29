@@ -11,6 +11,17 @@ namespace Hills
         public bool HasFuel(Kind kind) => kind==Kind.Kiln ? WorkshopLogs>0 :
             kind==Kind.Blacksmith && Charcoal>0 && Ore>=2;
 
+        // The wheel sits on the left of the open front, one cell outside the yard.
+        public bool ForgeWheel(Site s) => s.Kind==Kind.Blacksmith && ForgeWheel(s.X,s.Z,s.Facing);
+
+        public bool ForgeWheel(int x,int z,int facing)
+        {
+            x+=facing==0 ? -2 : facing==2 ? 2 : 0;
+            z+=facing==1 ? -2 : facing==3 ? 2 : 0;
+            return x>=-MapRadius && x<=MapMaxCoord && z>=-MapRadius && z<=MapMaxCoord &&
+                RiverDistance(x,z)==0 && !Bridges.Contains(z);
+        }
+
         public bool OrderBatch(int index)
         {
             if(index<=0 || index>=Sites.Count) return false;
@@ -59,12 +70,15 @@ namespace Hills
             s.Status=free.Status=kiln?"Delivering a log":"Delivering ore and charcoal";
         }
 
-        public bool Firing(Site site)
+        public Worker FurnaceOperator(Site site)
         {
             foreach(var w in Workers)
-                if(w.Task==Work.Fire && Sites[w.SiteIndex]==site && w.X==site.GateX && w.Z==site.GateZ) return true;
-            return false;
+                if(w.Task==Work.Fire && Sites[w.SiteIndex]==site && w.X==site.GateX && w.Z==site.GateZ && w.Steps==0)
+                    return w;
+            return null;
         }
+
+        public bool Firing(Site site) => FurnaceOperator(site)!=null;
 
         void FireBatch(Worker w)
         {
@@ -78,7 +92,12 @@ namespace Hills
                 w.Timer=VillageWork(w,kindling ? FiringTicks*3/4 : FiringTicks);
             }
             s.Status=w.Status=kiln?"Burning charcoal":"Smelting iron";
-            if(--w.Timer>0) return;
+            // The wheel does four units of work in three ticks. A motor replaces
+            // that drive while supplied, so the two bonuses cannot stack.
+            bool motor=!kiln && s.Motor && HasPowerEquipment && driven.Contains(w);
+            w.Timer-=motor || (!kiln && w.Timer%4==0 && ForgeWheel(s)) ? 2 : 1;
+            if(w.Timer>0) return;
+            w.Timer=0;
             w.Cargo=Good.None;
             if(kiln) Today.Consume(Good.Log);
             s.Shift.Made+=kiln ? 2 : 1;

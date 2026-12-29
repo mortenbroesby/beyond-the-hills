@@ -70,6 +70,9 @@ namespace Hills
             return true;
         }
 
+        Worker DriveOperator(int index) => Sites[index].Kind==Kind.Blacksmith
+            ? FurnaceOperator(Sites[index]) : SawOperator(index);
+
         Worker SawOperator(int index)
         {
             foreach(var w in Workers)
@@ -80,11 +83,12 @@ namespace Hills
 
         public string MotorIssue(Site s,bool remove)
         {
-            if(!HallReady || s==null || s.Kind!=Kind.Sawmill || !s.Complete || !Sites.Contains(s)) return "Select a finished sawmill";
+            if(!HallReady || s==null || s.Kind is not (Kind.Sawmill or Kind.Blacksmith) || !s.Complete || !Sites.Contains(s)) return "Select a finished sawmill or forge";
             if(s.Motor!=remove) return remove ? "No motor fitted" : "Motor already fitted";
             if(remove)
             {
                 if(s.Feeder) return "Recover the feeder first";
+                if(s.Kind==Kind.Blacksmith && Firing(s)) return "Finish smelting first";
                 if(SawOperator(Sites.IndexOf(s))!=null) return "Finish the cut before removal";
                 if(Wire==int.MaxValue || Gears==int.MaxValue) return "Make room in public stores";
                 return null;
@@ -203,9 +207,11 @@ namespace Hills
             for(int i=1;i<Sites.Count;i++)
             {
                 var s=Sites[i];
-                if(!s.Motor || s.Feeder || s.Suspended || s.Logs<ProductionCatalog.Batch(Good.Plank).Amount) continue;
-                var w=SawOperator(i);
-                if(w==null || w.SawBoost==0) continue;
+                if(!s.Motor || s.Feeder || s.Suspended) continue;
+                bool saw=s.Kind==Kind.Sawmill;
+                if(saw && s.Logs<ProductionCatalog.Batch(Good.Plank).Amount) continue;
+                var w=DriveOperator(i);
+                if(w==null || saw && w.SawBoost==0) continue;
                 int group=network.GroupAt(s.X,s.Z);
                 if(group<0) continue;
                 balance.TryGetValue(group,out var local);
@@ -349,7 +355,8 @@ namespace Hills
             if(!s.Motor || !HasPowerEquipment) return 1f;
             AllocatePower();
             if(s.Feeder) return FeederPowered(s) ? 2 : 1;
-            var w=SawOperator(Sites.IndexOf(s));
+            var w=DriveOperator(Sites.IndexOf(s));
+            if(s.Kind==Kind.Blacksmith) return w!=null && driven.Contains(w) ? 2 : 1;
             return w!=null && driven.Contains(w) ? 1+w.SawBoost*.5f : 1f;
         }
 
@@ -367,7 +374,7 @@ namespace Hills
             foreach(var s in Sites)
                 if(s.Motor)
                 {
-                    if(!s.Complete || s.Kind!=Kind.Sawmill) return false;
+                    if(!s.Complete || s.Kind is not (Kind.Sawmill or Kind.Blacksmith)) return false;
                     motors++;
                     if(s.Feeder) automatic++;
                 }

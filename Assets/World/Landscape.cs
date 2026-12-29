@@ -734,6 +734,7 @@ namespace Hills
             while (houses.Count>town.Sites.Count)
             {
                 int last=houses.Count-1;
+                forges.Remove(houses[last]);
                 houses[last].gameObject.SetActive(false);
                 Destroy(houses[last].gameObject);
                 houses.RemoveAt(last);
@@ -755,6 +756,12 @@ namespace Hills
                     if(site.Feeder) key|=1<<4;
                     VisibleMotors++;
                 }
+                bool forge=site.Complete && site.Kind==Kind.Blacksmith;
+                if(forge)
+                {
+                    if(site.Motor) key|=1<<5;
+                    if(town.ForgeWheel(site)) key|=1<<4;
+                }
                 if(site.Complete && site.DistrictKit) key|=1<<12;
                 if(site.PersonalHome) key|=1<<17;
                 if(site.Homestead) key|=(site.GardenReady(town.Day) ? 1<<14 : 1<<13) | (town.AppleSeedling ? 1<<15 : 0);
@@ -771,10 +778,12 @@ namespace Hills
                     bool sameSite=stages[i].appearance==appearance && houses[i].position==Ground(x,z);
                     if (sameSite && stages[i].stage==stage)
                     {
+                        if(forge) RunForge(houses[i],site,reduced);
                         if(!site.Complete) Assemble(i,site);
                         if(fields[i]!=null) FieldRows(houses[i],site,fields[i]);
                         continue;
                     }
+                    forges.Remove(houses[i]);
 #if VALLEY_PROFILE && !UNITY_EDITOR
                     Replacements++;
                     if(OriginalDelivery) changes=true;
@@ -806,6 +815,7 @@ namespace Hills
                 cranks[i]=0;
                 if(style.colour!=0) DressHome(houses[i],site,style);
                 Outfit(houses[i],site);
+                if(forge) RunForge(houses[i],site,reduced);
                 if(site.Complete && site.DistrictKit) FitDistrict(houses[i],site.Kind);
                 fields[i]=site.Extended ? new FieldView(site.Field.Length) : null;
                 if(fields[i]!=null) FieldRows(houses[i],site,fields[i]);

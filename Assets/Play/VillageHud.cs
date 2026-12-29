@@ -216,6 +216,8 @@ namespace Hills
                 hint=town.InsetHome(cell.x,cell.y,blueprint,planFacing) ? "Hillside inset" : "Stone base";
             if(blueprint==Kind.Warehouse && ok) hint="+144 public slots";
             if(blueprint==Kind.Fishery) hint=ok ? currentWalk.Bank+" · 1 fish per trip" : "Near an explored bank";
+            if(blueprint==Kind.Blacksmith && ok)
+                hint=town.ForgeWheel(cell.x,cell.y,planFacing) ? "Waterwheel" : "Foot treadle";
             if(blueprint==Kind.Sawmill && ok)
                 hint=town.MillBank(target.Value.x,target.Value.y,planFacing)==0 ? "Foot treadle" : "Waterwheel";
             bool slope=target.HasValue && town.Known(target.Value.x,target.Value.y) &&

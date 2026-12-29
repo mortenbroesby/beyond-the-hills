@@ -112,7 +112,7 @@ namespace Hills
         void Inspector()
         {
             if(atlas) { AdventureMap(); return; }
-            if(motorPage && !Personal && SelectedSite?.Kind==Kind.Sawmill) { MotorPanel(SelectedSite); return; }
+            if(motorPage && !Personal && SelectedSite?.Kind is Kind.Sawmill or Kind.Blacksmith) { MotorPanel(SelectedSite); return; }
             if(site==0 && town.HallReady && editingOrders && !Personal) { BenchPanel(); return; }
             float x=W/2-158,y=H-286;
             if(!narrow && site>0 && town.Sites[site].Clearing) x=24;
@@ -404,6 +404,13 @@ namespace Hills
                 SiteButton(MapCommand.Batch,x,y+150,155,button,!s.BatchOrdered,!s.Suspended && !busy &&
                     (s.BatchOrdered || town.HasFuel(s.Kind)),16);
                 SiteButton(MapCommand.Suspend,x+161,y+150,155,s.Suspended?"Resume":"Suspend");
+                if(!kiln && !Personal)
+                {
+                    SiteButton(MapCommand.Priority,x,y+200,107,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15);
+                    SiteButton(MapCommand.Motor,x+111,y+200,108,s.Motor ? "Motor · Grid" : "Fit motor",s.Motor,size:15);
+                    SiteButton(MapCommand.Remove,x+223,y+200,93,"Demolish",size:15);
+                    return;
+                }
                 SiteButton(MapCommand.Priority,x,y+200,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site);
                 SiteButton(MapCommand.Remove,x+161,y+200,155,"Demolish");
                 return;
