@@ -22,10 +22,13 @@ async function run() {
         }
       })
     })
+    const profile = process.argv.includes('--deliveries') ? '?deliveryProfile'
+      : process.argv.includes('--frames') ? '?frameProfile'
+      : process.argv.includes('--decisions') ? '?decisionProfile' : ''
     let timer
     try {
       await Promise.race([
-        Promise.all([page.goto('http://127.0.0.1:8800/' + (process.argv.includes('--frames') ? '?frameProfile' : process.argv.includes('--decisions') ? '?decisionProfile' : '')), done]),
+        Promise.all([page.goto('http://127.0.0.1:8800/' + profile), done]),
         new Promise((_, reject) => {
           timer = setTimeout(() => reject(new Error('Incomplete profile')), 900000)
         })

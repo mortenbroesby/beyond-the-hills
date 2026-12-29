@@ -66,7 +66,7 @@ namespace Hills
             foreach(var grove in parked.Values) Settle(grove.root);
             for(int i=0;i<stages.Count;i++)
                 if(lastClassic!=classic || i<town.Sites.Count && town.Sites[i].Kind is Kind.Cottage or Kind.FamilyCottage)
-                    stages[i]=(-1,null,default);
+                    stages[i]=default;
             lastClassic=classic;
 
             void Settle(Transform root)
