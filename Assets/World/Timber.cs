@@ -78,7 +78,7 @@ namespace Hills
             // Hold the feet at the sill while lifting or withdrawing empty palms.
             var site=reach.Site;
             bool lifting=reach.Trip==Work.FetchLog && w.Task==Work.HaulLog && w.Cargo==Good.Log;
-            bool delivered=site!=null && w.Cargo==Good.None &&
+            bool delivered=site!=null && reach.Trip is Work.Out or Work.HaulLog && w.Cargo==Good.None &&
                 (site.Complete ? site.Logs>reach.Stock : site.Planks>reach.Stock);
             if(site!=null && (reach.Bend>0 || reach.Rejoining) && (lifting || delivered) && !site.Suspended &&
                 town.Sites.Contains(site) && w.Task is Work.HaulLog or Work.Processing or Work.Idle or Work.Back)
@@ -122,7 +122,7 @@ namespace Hills
                 site=town.Sites[w.SiteIndex];
                 seat=Infeed(Max(0,site.Logs-1));
             }
-            else if(w.Task==Work.Out && w.Cargo==Good.Log && w.SiteIndex>=0 && town.Sites[w.SiteIndex].Kind==Kind.Woodcutter)
+            else if(w.Task==Work.Out && w.Cargo==Good.Log && w.CarriesSeed && w.SiteIndex>=0 && town.Sites[w.SiteIndex].Kind==Kind.Woodcutter)
             {
                 site=town.Sites[w.SiteIndex];
                 seat=RackMouth(site.Logs);
@@ -370,11 +370,16 @@ namespace Hills
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
             var piece=actor.Solid.transform;
-            if(!actor.Solid.enabled || piece.localPosition.y>.15f || actor.Hammer.enabled) return false;
+            return actor.Solid.enabled && piece.localPosition.y<=.15f && !actor.Hammer.enabled &&
+                SupportsLog(worker,piece,.012f);
+        }
+
+        bool SupportsLog(Worker worker,Transform piece,float tolerance)
+        {
             for(int i=0;i<2;i++)
             {
                 var contact=piece.InverseTransformPoint(WorkerPalm(worker,i));
-                if(Vector3.Distance(contact,new Vector3(i==0 ? -.174f : .174f,-.098f,0))>.012f) return false;
+                if(Vector3.Distance(contact,new Vector3(i==0 ? -.174f : .174f,-.098f,0))>tolerance) return false;
             }
             return true;
         }
@@ -399,12 +404,7 @@ namespace Hills
             var piece=actor.Solid.transform;
             if(!actor.Solid.enabled || actor.Filter.sharedMesh!=log || piece.localPosition.y>.45f)
                 throw new System.Exception("Log already at carry height on pickup "+piece.localPosition);
-            for(int i=0;i<2;i++)
-            {
-                var contact=piece.InverseTransformPoint(WorkerPalm(worker,i));
-                if(Vector3.Distance(contact,new Vector3(i==0 ? -.174f : .174f,-.098f,0))>.005f)
-                    throw new System.Exception("Pickup grip "+contact);
-            }
+            if(!SupportsLog(worker,piece,.005f)) throw new System.Exception("Pickup grip");
             var before=piece.position;
             Refresh(0);
             if(piece.position!=before) throw new System.Exception("Paused pickup moved");
