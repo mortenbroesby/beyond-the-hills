@@ -373,6 +373,9 @@ namespace Hills
             return Vector3.Distance(face,peg)<.001f;
         }
 
+        internal Vector3 StandingHead(Worker worker) =>
+            walkers[town.Workers.IndexOf(worker)].Body.transform.Find("Joint 4").localPosition;
+
         internal float StrideWeight(Worker worker) => walkers[town.Workers.IndexOf(worker)].Weight;
 
         internal void VerifyStrike(Worker worker)
@@ -417,7 +420,7 @@ namespace Hills
             public ResidentRig Model;
             public MeshFilter Bag;
             public Vector3 Heading=Vector3.back;
-            public float Cycle, Weight, Run, Setup;
+            public float Cycle, Weight, Run, Setup, Rest;
         }
         readonly List<Walker> walkers=new List<Walker>();
         Mesh charge,coal,bars,flatPack,basket,carrots,potatoes,freightCrate;
@@ -769,6 +772,9 @@ namespace Hills
                 else if(actor.Positioned) pos=EaseStride(actor.Previous,pos,ref actor.Velocity,delta);
                 var stride=pos-actor.Previous;
                 var partner=town.GreetingPartner(w);
+                bool resting=!w.Adventurer && w.Steps==0 && !dance && w.Cargo==Good.None &&
+                    (w.Task is Work.Idle or Work.Standby || w.Task is Work.Visit or Work.Square or Work.Recreation or Work.Bonfire && w.Timer>0);
+                actor.Rest=reduced ? 0 : MoveTowards(actor.Rest,resting ? 1 : 0,delta*3);
                 // Settled neighbours still ease a few centimetres into their standing
                 // spots. Only drive a step above a quarter tile per second there.
                 float settling=partner==null ? 0 : .25f*delta;
@@ -983,7 +989,7 @@ namespace Hills
                         w.Catch ? ResidentRig.Hold.Trout : load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
                         lift>0 && !casting && !feeding && !picking ? pitch : null,
-                        !reduced && partner!=null ? town.GreetingPose(w,partner) : default);
+                        actor.Rest>0 ? (clock*(.93f+.017f*(w.Face%9))+w.Face*2.71f,actor.Rest) : default);
                     if(w.Adventurer) OutfitTraveller(actor.Model,actor.Body.transform,ref actor.Bag);
                 }
                 var facing=actor.Positioned && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,delta)

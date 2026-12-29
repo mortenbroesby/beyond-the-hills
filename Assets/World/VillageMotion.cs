@@ -52,7 +52,7 @@ namespace Hills
                 }
             }
 
-            internal void Pose(float cycle,float weight,float run,bool work,Matrix4x4 torso,Matrix4x4[] targets,bool carry,float? pitch)
+            internal void Pose(float cycle,float weight,float run,bool work,Matrix4x4 torso,Matrix4x4[] targets,bool carry,float? pitch,(float seconds,float amount) idle)
             {
                 float frame=Repeat(cycle,1)*Frames;
                 int a=FloorToInt(frame)%Frames,b=(a+1)%Frames;
@@ -61,12 +61,24 @@ namespace Hills
                 int fastA=2*Frames+(a+Frames/2)%Frames,fastB=2*Frames+(b+Frames/2)%Frames;
                 var root=Vector3.Lerp(Root[a+Frames],Root[b+Frames],t);
                 if(run>0) root=Vector3.Lerp(root,Vector3.Lerp(Root[fastA],Root[fastB],t),pace);
-                root=Vector3.Lerp(Vector3.Lerp(Root[a],Root[b],t),root,weight);
+                // Keep the 4.2 second authored idle independent of the footfall
+                // phase, including while blending into and out of a stride.
+                float rest=Repeat(idle.seconds/4.2f,1)*Frames;
+                int u=FloorToInt(rest)%Frames,v=(u+1)%Frames;
+                float mix=rest-Floor(rest);
+                var baseRoot=Vector3.Lerp(Root[a],Root[b],t);
+                if(idle.amount>0) baseRoot=Vector3.Lerp(baseRoot,Vector3.Lerp(Root[u],Root[v],mix),idle.amount);
+                root=Vector3.Lerp(baseRoot,root,weight);
                 for(int i=0;i<World.Length;i++)
                 {
                     var q=Quaternion.Lerp(Rotation[a+Frames,i],Rotation[b+Frames,i],t);
                     if(run>0) q=Quaternion.Lerp(q,Quaternion.Lerp(Rotation[fastA,i],Rotation[fastB,i],t),pace);
-                    if(weight<1) q=Quaternion.Lerp(Quaternion.Lerp(Rotation[a,i],Rotation[b,i],t),q,weight);
+                    if(weight<1)
+                    {
+                        var standing=Quaternion.Lerp(Rotation[a,i],Rotation[b,i],t);
+                        if(idle.amount>0) standing=Quaternion.Lerp(standing,Quaternion.Lerp(Rotation[u,i],Rotation[v,i],mix),idle.amount);
+                        q=Quaternion.Lerp(standing,q,weight);
+                    }
                     int parent=Parent[i];
                     World[i]=parent<0 ? Matrix4x4.TRS(root,q,Vector3.one)
                         : World[parent]*Matrix4x4.TRS(bind[i]-bind[parent],q,Vector3.one);

@@ -18,7 +18,7 @@ namespace Hills
         internal readonly Mesh Skin;
         internal enum Hold { Ordinary, Builder, Saw, Trout, Cart, Timber, Feed, Winch, Flint, Rod, Spear }
         internal Quaternion LoadRotation {get; private set;}
-        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float hand,float nod) greeting)? previous;
+        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float seconds,float amount) idle)? previous;
         internal Vector3 Belt {get; private set;}
         internal Vector3 ToolGrip {get; private set;}
         internal Vector3 Grip {get; private set;}
@@ -79,10 +79,10 @@ namespace Hills
 
         void Limb(int bone,Vector3 start,Vector3 end) => joints[bone]=Segment(start,end);
 
-        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default,float? pitch=null,(float hand,float nod) greeting=default)
+        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default,float? pitch=null,(float seconds,float amount) idle=default)
         {
             run*=weight;
-            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold,feed,pitch,greeting);
+            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold,feed,pitch,idle);
             if(previous==pose) return;
             previous=pose;
             bool loaded=cargo!=Good.None;
@@ -210,8 +210,8 @@ namespace Hills
                     loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold);
                 return;
             }
-            fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch);
-            if(!working && weight==0) Converse(greeting.hand,greeting.nod);
+            fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch,working ? default : idle);
+            if(!working && idle.amount>0 && weight<1) Settle(idle.seconds,idle.amount*(1-weight));
             ApplySkin();
         }
     }
