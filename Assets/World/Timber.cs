@@ -39,16 +39,23 @@ namespace Hills
         static Vector3 Infeed(int slot) =>
             new(-1.52f,.386f+.25f*(slot/2),BuildingModel.SawDeckZ+.242f*(slot%2-.5f));
 
-        static Vector3 RackMouth(int slot) => new(RackSlot(slot).x,.37f,-.41f);
+        static readonly Quaternion StoredDirection=Quaternion.Euler(0,-90,0);
+
+        static Vector3 RackMouth(int slot)
+        {
+            var at=RackSlot(slot);
+            at.z=-.74f;
+            return at;
+        }
 
         static void PresentLog(Rack rack,float amount)
         {
-            // Share the same opening, orientation and scale in both directions.
+            // Slide lengthwise until the end clears the row, then turn across
+            // the palms. Reverse the same path when depositing.
             int slot=rack.Count-1;
             var top=rack.Pieces[slot];
-            top.localPosition=Vector3.Lerp(RackSlot(slot),RackMouth(slot),amount);
-            top.localRotation=Quaternion.Euler(0,90*amount,0);
-            top.localScale=Vector3.Lerp(Vector3.one,new Vector3(.84f,.84f,.66f/1.44f),amount);
+            top.localPosition=Vector3.Lerp(RackSlot(slot),RackMouth(slot),SmoothStep(0,1,amount/.55f));
+            top.localRotation=Quaternion.Slerp(StoredDirection,Quaternion.identity,SmoothStep(0,1,InverseLerp(.55f,1,amount)));
             rack.Presented=amount>0;
         }
 
@@ -302,11 +309,15 @@ namespace Hills
                 }
             }
             // Chamfered edges and alternating strips of heartwood on the cut plank.
-            int sides=round ? 12 : 16;
+            int sides=round ? 24 : 16;
             Vector3 Rim(int i)
             {
                 float angle=(i%sides+.5f)*2*PI/sides;
-                if(round) return new Vector3(0,Cos(angle)*.103f,Sin(angle)*.103f);
+                if(round)
+                {
+                    float bark=.103f-.003f*Sin(angle*7)-.002f*Cos(angle*11);
+                    return new Vector3(0,Cos(angle),Sin(angle))*bark;
+                }
                 var edge=(i%8) switch {
                     0 => new Vector3(0,.05f,-.09f), 1 => new Vector3(0,.05f,-.032f),
                     2 => new Vector3(0,.05f,-.026f), 3 => new Vector3(0,.05f,.046f),
@@ -321,11 +332,35 @@ namespace Hills
             {
                 var a=Rim(i);
                 var b=Rim(i+1);
-                var wood=round ? new Color(.56f,.31f,.16f)*(i%2==0 ? 1 : .86f) : new Color(.95f,.71f,.4f)*(i%8==1 ? .75f : i%2==0 ? 1 : .9f);
-                Triangle(a-end,b-end,b+end,wood);
-                Triangle(a-end,b+end,a+end,wood);
-                Triangle(end,end+a,end+b,cut);
-                Triangle(-end,b-end,a-end,cut);
+                if(round)
+                {
+                    // Irregular bark, a broken bevel and concentric end grain.
+                    // Both ends stay inside the same 0.66-unit cut length.
+                    var bark=new Color(.53f,.296f,.155f)*(.93f+.13f*Sin(i*13.7f));
+                    var shoulder=end-Vector3.right*.009f;
+                    Triangle(a-shoulder,b-shoulder,b+shoulder,bark);
+                    Triangle(a-shoulder,b+shoulder,a+shoulder,bark*.95f);
+                    for(int sign=-1;sign<=1;sign+=2)
+                    {
+                        var face=end*sign;
+                        var near=shoulder*sign;
+                        var u=sign>0 ? a : b;
+                        var v=sign>0 ? b : a;
+                        Triangle(near+u,near+v,face+v*.9f,bark);
+                        Triangle(near+u,face+v*.9f,face+u*.9f,bark*1.17f);
+                        Triangle(face+u*.9f,face+v*.9f,face+v*.63f,cut);
+                        Triangle(face+u*.9f,face+v*.63f,face+u*.63f,cut);
+                        Triangle(face,face+u*.63f,face+v*.63f,new Color(.87f,.595f,.326f));
+                    }
+                }
+                else
+                {
+                    var wood=new Color(.95f,.71f,.4f)*(i%8==1 ? .75f : i%2==0 ? 1 : .9f);
+                    Triangle(a-end,b-end,b+end,wood);
+                    Triangle(a-end,b+end,a+end,wood);
+                    Triangle(end,end+a,end+b,cut);
+                    Triangle(-end,b-end,a-end,cut);
+                }
             }
             var mesh=new Mesh {name=round ? "Log" : "Plank"};
             mesh.SetVertices(points);
@@ -336,6 +371,30 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        internal void CheckStoredTimber(Site shed)
+        {
+            var rack=racks.Find(r=>r.Site==shed);
+            if(rack==null || rack.Count!=shed.Logs) throw new System.Exception("Missing timber rack");
+            for(int i=0;i<rack.Count;i++)
+            {
+                var piece=rack.Pieces[i];
+                var mesh=piece.GetComponent<MeshFilter>().sharedMesh;
+                if(mesh!=log || piece.localScale!=Vector3.one)
+                    throw new System.Exception("Stored log size "+Vector3.Scale(mesh.bounds.size,piece.localScale)+" carried "+log.bounds.size);
+                if(rack.Presented && i==rack.Count-1) continue;
+                int supports=0;
+                for(int j=0;j<i;j++)
+                {
+                    var offset=piece.localPosition-rack.Pieces[j].localPosition;
+                    float spacing=new Vector2(offset.x,offset.y).magnitude;
+                    if(spacing<.20f) throw new System.Exception("Overlapping logs");
+                    if(offset.y>.1f && spacing<.214f) supports++;
+                }
+                if(piece.localPosition.y>.4f && supports!=2)
+                    throw new System.Exception("Unsupported log "+i);
+            }
+        }
+
         internal void CheckAxeBite(Worker worker)
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
@@ -402,8 +461,10 @@ namespace Hills
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
             var piece=actor.Solid.transform;
-            if(!actor.Solid.enabled || actor.Filter.sharedMesh!=log || piece.localPosition.y>.45f)
-                throw new System.Exception("Log already at carry height on pickup "+piece.localPosition);
+            var shed=town.Sites.Find(s=>s.Kind==Kind.Woodcutter && s.X==worker.PickupX && s.Z==worker.PickupZ);
+            if(!actor.Solid.enabled || actor.Filter.sharedMesh!=log || shed==null ||
+                Abs(piece.localPosition.y-RackMouth(shed.Logs).y)>.035f)
+                throw new System.Exception("Log missed pickup row "+piece.localPosition);
             if(!SupportsLog(worker,piece,.005f)) throw new System.Exception("Pickup grip");
             var before=piece.position;
             Refresh(0);

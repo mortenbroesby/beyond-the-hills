@@ -103,14 +103,16 @@ namespace Hills
             float brace=building ? lift : flint ? .52f*lift : 0;
             bool handling=hold==Hold.Timber && feed.z>0;
             float settle=cradle ? weight*Sin(4*PI*cycle-1.6f) : 0;
-            // Drop the hips over planted boots, then fold towards the bed.
-            var shift=new Vector3(.018f*wave-.023f*brace,rise-.166f*tend-.032f*brace,-.046f*tend-.025f*brace);
+            // The upper rack rows are already at chest height. Reach with
+            // the hands without dropping the hips below a high load.
+            float bend=handling ? tend*SmoothStep(1,0,InverseLerp(.39f,.72f,feed.y)) : tend;
+            var shift=new Vector3(.018f*wave-.023f*brace,rise-.166f*bend-.032f*brace,-.046f*bend-.025f*brace);
             // A low stack needs a squat. Keep the boots planted and use
             // less knee and hip travel for the higher rack and infeed.
             if(handling) shift.y-=Max(0,.35f-feed.y)*.53f*tend;
             var pivot=Vector3.up*.55f;
             var torso=Matrix4x4.Translate(pivot+shift)*Matrix4x4.Rotate(
-                Quaternion.Euler((cradle ? 2 : loaded ? 7 : 0)+run*10+drive*16+46*tend+brace*10,
+                Quaternion.Euler((cradle ? 2 : loaded ? 7 : 0)+run*10+drive*16+46*bend+brace*10,
                     loaded ? wave*3 : wave*8+brace*(18-24*drive),brace*4-wave*(cradle ? 3 : 0)))*Matrix4x4.Translate(-pivot);
             var handle=shift+new Vector3(0,.64f-.17f*tend,.245f+.144f*tend);
             LoadRotation=cradle ? Quaternion.Euler(2*settle,5*wave,2*wave+(hold==Hold.Trout ? -6 : -4)) : Quaternion.identity;
