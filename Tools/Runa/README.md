@@ -29,7 +29,7 @@ Nine material tiles use the same padding and order as [the resident shader](../.
 
 Check the [Mac proof player](../../README.md#build-and-check) with the runa-stride, carry-fish, fishing-hands and gem-mine scenarios. Inspect the boots and shoulders in motion and compare tool handles with both hands. The illustrated dialogue portrait remains independent.
 
-The bake lifts the traveller’s lip corners and inner brows in rest space before sampling all three actions. It adjusts the arm rotations only in Runa’s Run. The shared cast keeps the original motion. To compare the same stride from another side, set `VALLEY_STRIDE_VIEW` in degrees when launching the proof player with `-valleyScenario runa-stride`. Use 0 and 180 for the two profiles, 90 and 270 for front and rear, and 45-degree offsets for the turns between them. Check that the forward wrist rises above the elbow without cutting through the chest.
+The bake shapes a relaxed face before sampling all three actions. After the frames it writes a count and sparse vertex offsets for the closed smile. The player blends the lip corners, cheeks and lower lids on the posed mesh when Runa catches or carries fish or joins a celebration. It adjusts the arm rotations only in Runa’s Run. The shared cast keeps the original motion. To compare the same stride from another side, set `VALLEY_STRIDE_VIEW` in degrees when launching the proof player with `-valleyScenario runa-stride`. Use 0 and 180 for the two profiles, 90 and 270 for front and rear, and 45-degree offsets for the turns between them. Check that the forward wrist rises above the elbow without cutting through the chest.
 
 ## Motion source
 

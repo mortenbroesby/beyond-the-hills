@@ -228,7 +228,7 @@ Each valley has one [village hall](https://github.com/mortenbroesby/beyond-the-h
 
 [Village builders](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageBuilders.png) · [Wide layout](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageBuildersWide.png) · [Project priorities](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/BuildOrder.png)
 
-Watch for stakes, the foundation, a timber frame, walls and the finished home. Builders brace boards on a trestle to saw them while framing and hammer the joints in the other stages.
+Watch for stakes, the foundation, a timber frame, walls and the finished home. Builders brace boards on a trestle to saw them while framing and hammer the joints in the other stages. A lone builder can lift a board into place. When helpers arrive, the crew spreads around the site and each builder works separately.
 
 Open **Builders** at camp, at the hall or on an unfinished building. Choose a slot, browse neighbours with the arrows and tap **Assign**. **Automatic** clears the selected name. A busy builder finishes their trip and another neighbour can cover. **Limit** cycles from automatic staffing to one, two or three builders across the whole village. Reducing the limit clears names outside it. Existing jobs finish.
 

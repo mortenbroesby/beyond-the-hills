@@ -449,6 +449,21 @@ namespace Hills
                 CheckForearms(idle);
                 var uv=new System.Collections.Generic.List<Vector4>();
                 runa.Skin.GetUVs(0,uv);
+                runa.Pose(0,0,Good.None,0,smile:1);
+                var happy=runa.Skin.vertices;
+                bool lip=false,cheek=false;
+                for(int i=0;i<idle.Length;i++)
+                {
+                    if(happy[i]==idle[i]) continue;
+                    if(uv[i].z!=1) throw new Exception("Expression moved non-face geometry");
+                    if(happy[i].y<=idle[i].y) continue;
+                    lip|=uv[i].y>.59f;
+                    cheek|=uv[i].y>.36f && uv[i].y<.49f;
+                }
+                if(!lip || !cheek) throw new Exception("Missing lip or cheek lift");
+                runa.Pose(0,0,Good.None,0);
+                if(!System.Linq.Enumerable.SequenceEqual(idle,runa.Skin.vertices))
+                    throw new Exception("Smile did not settle");
                 int hem=-1;
                 for(int i=0;i<idle.Length;i++)
                     if(uv[i].w<0 && uv[i].z==0 && (hem<0 || idle[i].y<idle[hem].y)) hem=i;

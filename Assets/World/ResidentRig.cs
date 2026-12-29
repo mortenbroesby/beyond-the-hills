@@ -16,9 +16,9 @@ namespace Hills
         readonly Vector3[] rest;
         readonly Vector3[] posed;
         internal readonly Mesh Skin;
-        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, SharedStud, Feed, Winch, Flint, Rod, Spear, Smith }
+        internal enum Hold { Ordinary, Axe, Builder, Saw, Trout, Cart, Timber, Rack, Stud, Feed, Winch, Flint, Rod, Spear, Smith }
         internal Quaternion LoadRotation {get; private set;}
-        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float seconds,float amount) idle)? previous;
+        (float cycle,float weight,Good cargo,float strike,float tend,float lift,float run,Hold hold,Vector3 feed,float? pitch,(float seconds,float amount) idle,float smile)? previous;
         internal Vector3 Belt {get; private set;}
         internal Vector3 ToolGrip {get; private set;}
         internal Vector3 Grip {get; private set;}
@@ -83,10 +83,10 @@ namespace Hills
         internal static Quaternion AxeRotation(float strike) =>
             Quaternion.Euler(Lerp(-18,115,strike),Lerp(8,-32,strike),0);
 
-        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default,float? pitch=null,(float seconds,float amount) idle=default)
+        internal void Pose(float cycle,float weight,Good cargo,float strike,float tend=0,float lift=0,float run=0,Hold hold=Hold.Ordinary,Vector3 feed=default,float? pitch=null,(float seconds,float amount) idle=default,float smile=0)
         {
             run*=weight;
-            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold,feed,pitch,idle);
+            var pose=(cycle,weight,cargo,strike,tend,lift,run,hold,feed,pitch,idle,smile);
             if(previous==pose) return;
             previous=pose;
             bool loaded=cargo!=Good.None;
@@ -98,7 +98,7 @@ namespace Hills
             float rise=-.017f*Cos(4*PI*cycle-1)*weight-(loaded ? .014f : 0)-drive*.035f;
             bool building=hold is Hold.Builder or Hold.Saw;
             bool rack=hold==Hold.Rack;
-            bool stud=hold is Hold.Stud or Hold.SharedStud;
+            bool stud=hold==Hold.Stud;
             bool cradle=rack || stud || hold is Hold.Trout or Hold.Timber;
             bool trout=hold==Hold.Trout && traveller!=null;
             bool flint=hold==Hold.Flint;
@@ -163,7 +163,6 @@ namespace Hills
                     if(trout) support=new Vector3(s*.088f,s<0 ? -.067f : -.05f,-.009f);
                     if(stud) support=Vector3.Lerp(new Vector3(s*.174f,-.048f,-.083f),
                         new Vector3(s*.148f,-s*.05f,-.098f),lift);
-                    if(hold==Hold.SharedStud) support.x=s*.079f;
                     if(rack) support=Vector3.Lerp(support,new Vector3(-.30f,-.068f,-s*.065f),turn);
                     if(handling) support.y=Max(support.y,.022f-feed.y);
                     var contact=handle+LoadRotation*support/stature;
@@ -251,7 +250,7 @@ namespace Hills
             {
                 // Locomotion already includes weight shift, shoulder rotation and forward lean.
                 traveller.Pose(cycle,weight,working ? torso : Matrix4x4.identity,joints,
-                    loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold);
+                    loaded,strike,tend,lift,stature,weight>0 ? run/weight : 0,hold,smile);
                 return;
             }
             fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Feed or Hold.Winch,pitch,working ? default : idle,hold==Hold.Smith ? lift/stature : -1);

@@ -1998,6 +1998,7 @@ namespace Hills
                 if(!runa.Catch) throw new Exception("Expected trout on walk home");
                 if(step>3) world.Turn(1,true);
                 Advance(.12f);
+                if(step==4) world.VerifySmile(runa,true);
                 world.Focus(runa.X,runa.Z);
                 world.Size=zoom=1.05f;
                 if(step==6)
@@ -2021,6 +2022,8 @@ namespace Hills
                 }
                 if(carrier.Catch || town.Fish<=before)
                     throw new Exception($"Missing delivery · carrying {carrier.Catch} · hall {before} → {town.Fish}");
+                Advance(.6f);
+                world.VerifySmile(carrier,false);
             }
             return ProofAction.Hold;
         }
@@ -2083,6 +2086,7 @@ namespace Hills
                     GuestAction("Walk to the square");
                     for(int i=0;i<800 && town.HasTarget;i++) Advance(.05f);
                     if(!town.AtSquare) throw new Exception("Join celebration");
+                    world.VerifySmile(town.Workers[town.Player],true);
                     Shot("Attend");
                     break;
                 case 12:
@@ -2090,6 +2094,7 @@ namespace Hills
                     if(!town.Gathering || town.Direction!=Pathway.None) throw new Exception("Wait on choice");
                     Advance(Town.DaySeconds);
                     if(town.Gathering) throw new Exception("Clear gathering");
+                    world.VerifySmile(town.Workers[town.Player],false);
                     Shot("After");
                     break;
                 case 13:
@@ -2395,6 +2400,7 @@ namespace Hills
                     if(town.ReelAttempt!=1 || town.Reel()) throw new Exception("Double reel");
                     Advance(10);
                     if(town.PersonalFish!=1 || town.Reeling) throw new Exception("One catch");
+                    world.VerifySmile(town.Workers[town.Player],true);
                     CheckDock();
                     Shot("BackToTrail");
                     break;
