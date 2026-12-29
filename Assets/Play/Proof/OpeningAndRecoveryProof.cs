@@ -1081,13 +1081,14 @@ namespace Hills
                     GuestAction("Back");
                     if(LogoAlpha()!=255 || titleArt.style.opacity.value!=1) throw new Exception("Replayed daylight");
                     GuestAction("Play");
-                    if(panel!=Panel.Journey) throw new Exception("Rapid Play and Back");
+                    if(panel!=Panel.Landscapes) throw new Exception("Rapid Play and Back");
                     break;
                 case 6: Shot("JourneyOpening"); break;
                 case 20:
                     Shot("Journey");
                     break;
                 case 21:
+                    GuestAction("Grassy Highlands");
                     GuestAction("Start as Runa");
                     RefreshScreen();
                     if(!playing || panel!=Panel.Map) throw new Exception("Immediate solo entry");
@@ -1187,7 +1188,10 @@ namespace Hills
                 case 4:
                     Back();
                     GuestAction("Play");
-                    if(panel!=Panel.Journey) throw new Exception("Start a fresh journey");
+                    if(panel!=Panel.Landscapes || hitLayer.Q<ScreenAction>("Start as Runa")!=null)
+                        throw new Exception("Map first");
+                    GuestAction("River Meadow");
+                    if(panel!=Panel.Journey || highlands) throw new Exception("Start a fresh journey");
                     var upper=hitLayer.Q<ScreenAction>("Start with a village").key.Item1;
                     var lower=hitLayer.Q<ScreenAction>("Start as Runa").key.Item1;
                     if(upper.x!=lower.x || upper.width!=lower.width || !Mathf.Approximately(upper.yMax,lower.y))
@@ -1196,8 +1200,11 @@ namespace Hills
                     break;
                 case 5:
                     GuestAction("Back");
+                    if(panel!=Panel.Landscapes || highlands || playing) throw new Exception("Back to maps");
+                    GuestAction("Back");
                     if(panel!=Panel.Title || playing) throw new Exception("Leave journey setup");
                     GuestAction("Play");
+                    GuestAction("Grassy Highlands");
                     GuestAction("Start as Runa");
                     if(!playing || !Save()) throw new Exception("Save menu journey");
                     ClearScene();
@@ -1216,6 +1223,7 @@ namespace Hills
                     Open(Panel.Title);
                     saved=null;
                     GuestAction("Play");
+                    GuestAction("River Meadow");
                     GuestAction("Easy");
                     GuestAction("Start with a village");
                     if(!playing || panel!=Panel.Planner || town.Mode!=Difficulty.Easy)
@@ -3613,6 +3621,7 @@ namespace Hills
                     saved=null;
                     RefreshScreen();
                     Press("Play");
+                    Press("River Meadow");
                     if(hitLayer.Q<ScreenAction>("Start as Runa")==null || hitLayer.Q<ScreenAction>("Hard")!=null ||
                         hitLayer.Q<ScreenAction>("Start with a village")==null) throw new Exception("Two starts");
                     Press("Easy");
@@ -3845,8 +3854,9 @@ namespace Hills
                 case 19:
                     SubmitButton(dialogRoot.Q<Button>("Confirm"));
                     RefreshScreen();
-                    if(panel!=Panel.Journey || saved==null || !saved.Town.HallReady)
+                    if(panel!=Panel.Landscapes || saved==null || !saved.Town.HallReady)
                         throw new Exception("Keep village until a new journey starts");
+                    Press("River Meadow");
                     Press("Easy");
                     Press("Start as Runa");
                     if(!Personal || !town.SeekingHome || town.Mode!=Difficulty.Easy || !saved.Town.SoloJourney)

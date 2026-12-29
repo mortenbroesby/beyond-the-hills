@@ -7,6 +7,43 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        // Regenerate the Play cards from a fixed morning in the actual player.
+        ProofAction CaptureLandscapes(int step)
+        {
+            if(step==1 || step==3)
+            {
+                bool hills=step==3;
+                var valley=Town.RiverMeadow(9,Difficulty.Normal,true,hills);
+                Array.Fill(valley.Discovered,-1);
+                StartValley(null,valley);
+                world.Focus(hills ? -11 : 4,hills ? -9 : 0);
+                world.Size=zoom=hills ? 10 : 9;
+                world.Refresh(0,true);
+            }
+            if(step!=2 && step!=4) return ProofAction.Hold;
+            var view=world.View;
+            var previous=view.targetTexture;
+            var active=RenderTexture.active;
+            var target=RenderTexture.GetTemporary(768,384,24);
+            var shot=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+            try
+            {
+                view.targetTexture=target;
+                view.Render();
+                RenderTexture.active=target;
+                shot.ReadPixels(new Rect(0,0,target.width,target.height),0,0);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,step==2 ? "MeadowView.jpg" : "HighlandsView.jpg"),shot.EncodeToJPG(94));
+            }
+            finally
+            {
+                view.targetTexture=previous;
+                RenderTexture.active=active;
+                RenderTexture.ReleaseTemporary(target);
+                Destroy(shot);
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckHillside(int step)
         {
             void View(int x,int z,float size)
@@ -191,12 +228,12 @@ namespace Hills
                     break;
                 case 35:
                     ReturnToTitle();
-                    Open(Panel.Journey);
+                    Open(Panel.Landscapes);
                     Shot("Maps");
                     break;
                 case 36: case 37:
-                    if(step==37) { ReturnToTitle(); Open(Panel.Journey); }
-                    GuestAction("Meadow");
+                    if(step==37) { ReturnToTitle(); Open(Panel.Landscapes); }
+                    GuestAction("River Meadow");
                     if(step==36) Shot("MeadowChoice");
                     GuestAction(step==36 ? "Start as Runa" : "Start with a village");
                     if(town.SoloJourney!=(step==36) || world.Sculpted || !Save() || ValleySave.Load()?.Town.Hillside!=false)

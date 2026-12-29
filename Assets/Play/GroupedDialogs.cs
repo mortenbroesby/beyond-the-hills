@@ -422,7 +422,7 @@ namespace Hills
             {
                 if(panel==Panel.Quit) Application.Quit();
                 else if(panel==Panel.StartOver && town?.StressTest==true) LoadCrowd(true);
-                else if(panel==Panel.StartOver) Open(Panel.Journey);
+                else if(panel==Panel.StartOver) Open(Panel.Landscapes);
                 else if(site>=0 && site<town.Sites.Count && town.Sites[site]==building && !building.Motor && !building.HasBelongings)
                 {
                     if(!building.Complete) town.Cancel(site);
