@@ -25,3 +25,7 @@ The stock wall shadow cuts at y = 2.63 − 0.68 |x|, even beyond the roof. Give 
 ## Hearth depth
 
 Cut the front of the plaster geometry to the arched opening. Return the lining and floor to a dark back wall. Recess coals and a small shared flame behind the batch without changing other fires. Reuse the bread mesh for the active batch, hide it as processing ends and leave the delivery shelf independent. Verify the transition in the player with an unobstructed view around the oven.
+
+## Fitted arch
+
+Use radial wedge faces instead of overlapping rectangular arch blocks. Give the returns, floor and jambs a shared spring height and radius. Fit the opening and embers to a roughly one-quarter smaller width. Leave clearance between the outside rim and counter. Compare against the previous vaulted build, including side, front, portrait, hot and ready states.

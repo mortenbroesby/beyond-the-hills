@@ -46,3 +46,8 @@ The woodcutter and bakery SHALL show actual local stock on their distinct exteri
 - **THEN** a real arch occludes the receding floor, lining and heat
 - **WHEN** baking begins and ends
 - **THEN** only an active bake shows bread and heat in the chamber and only ready stock appears on the outer shelf
+
+#### Scenario: Smaller fitted arch
+- **WHEN** viewed closely or rotated from front to side while baking or idle
+- **THEN** the reduced opening clears the counter, its masonry has fitted joints and the floor meets the sill without overlapping visible faces
+- **AND** the batch sits inside the lining and clears when the loaves are ready

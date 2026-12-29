@@ -25,3 +25,7 @@ Fit the brick chimney onto the plaster dome without exposed lower corners or the
 ## Working chamber
 
 Replace the flat painted mouth and foreground flame with a real vaulted opening and work-only batch. Keep the outside counter strictly tied to pickup stock.
+
+## Oven proportion and joints
+
+Owner found the mouth too large and some seams unfinished. Reduce its size and remove intersections at the counter, rim, hearth and base while retaining the working batch.
