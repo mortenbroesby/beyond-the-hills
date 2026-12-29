@@ -313,6 +313,8 @@ namespace Hills
             public FeedRig Feeder;
             public Transform Cut;
             public Worker Sawyer;
+            public bool Presented;
+            public float Roll=1;
             public int Stroke,Remaining;
             public Vector3 From;
             public Quaternion Rotation;
@@ -474,7 +476,7 @@ namespace Hills
                     {
                         mesh=log;
                         int slot=n-1;
-                        at=new Vector3(-1.52f,.386f+.25f*(slot/2),BuildingModel.SawDeckZ+.242f*(slot%2-.5f));
+                        at=Infeed(slot);
                     }
                     else
                     {
@@ -597,9 +599,21 @@ namespace Hills
                 }
                 if(rack.Site.Kind is Kind.Hall or Kind.Sawmill or Kind.Kiln or Kind.Blacksmith)
                 {
+                    if(rack.Site.Kind==Kind.Sawmill && rack.Count>=0 && rack.Inputs==0 && rack.Site.Logs==1)
+                        foreach(var actor in walkers)
+                            if(actor.Reach.Site==rack.Site && actor.Reach.Trip==Work.HaulLog &&
+                                actor.Reach.Bend>0 && actor.Resident.Cargo==Good.None) rack.Roll=0;
                     ShowTradeRack(rack);
                     if(rack.Site.Kind==Kind.Sawmill) CutTimber(rack,delta,reduced);
                     continue;
+                }
+                if(rack.Presented)
+                {
+                    var top=rack.Pieces[rack.Count-1];
+                    top.localPosition=RackSlot(rack.Count-1);
+                    top.localRotation=Quaternion.identity;
+                    top.localScale=Vector3.one;
+                    rack.Presented=false;
                 }
                 bool berries=rack.Site.Kind==Kind.Forager;
                 int count=berries ? town.WaitingBaskets(rack.Site) : rack.Site.Logs;

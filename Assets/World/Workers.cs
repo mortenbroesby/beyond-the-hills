@@ -407,6 +407,7 @@ namespace Hills
         {
             public Worker Resident;
             public Site BoardDestination;
+            public TimberReach Reach;
             public Transform Root;
             public Renderer Body;
             public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle;
@@ -695,7 +696,7 @@ namespace Hills
                 var actor=walkers[i];
                 bool visible=w.Task!=Work.Sleeping;
                 if(actor.Root.gameObject.activeSelf!=visible) actor.Root.gameObject.SetActive(visible);
-                if(!visible) { actor.Positioned=false; actor.Velocity=Vector2.zero; continue; }
+                if(!visible) { actor.Reach=default; actor.Positioned=false; actor.Velocity=Vector2.zero; continue; }
                 var pos=StepPoint(w);
                 var clearing=w.Task==Work.Out && w.SiteIndex>0 && town.Sites[w.SiteIndex].Clearing &&
                     w.X==town.Sites[w.SiteIndex].GateX && w.Z==town.Sites[w.SiteIndex].GateZ ? town.Sites[w.SiteIndex] : null;
@@ -767,6 +768,10 @@ namespace Hills
                 bool direct=w.Adventurer && (drivingRuna || brakingRuna);
                 if(!w.HasPreviousFoot || direct) actor.Velocity=Vector2.zero;
                 else if(actor.Positioned) pos=EaseStride(actor.Previous,pos,ref actor.Velocity,delta);
+                ApproachTimber(actor,ref pos,delta,reduced);
+                var transfer=actor.Reach;
+                bool handling=transfer.Bend>0;
+                if(handling) building=false;
                 var stride=pos-actor.Previous;
                 var partner=town.GreetingPartner(w);
                 // Settled neighbours still ease a few centimetres into their standing
@@ -967,6 +972,17 @@ namespace Hills
                     }
                 }
                 if(receiving) strike=.54f*winch.reach;
+                if(transfer.Site!=null)
+                {
+                    var forward=FacingRotation(transfer.Site.Facing)*Vector3.forward;
+                    actor.Heading=Vector3.Slerp(actor.Heading,forward,transfer.Turn);
+                    if(handling)
+                    {
+                        weight*=1-transfer.Bend;
+                        toolReach=transfer.Bend;
+                        feed=new Vector3(0,transfer.Seat.y,.32f);
+                    }
+                }
                 bool bothHands=casting || w.Catch || w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ||
                     w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate;
                 var grip=firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
@@ -980,7 +996,7 @@ namespace Hills
                 {
                     CountResidentPose();
                     var hold=casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
-                        w.Catch ? ResidentRig.Hold.Trout : load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
+                        w.Catch ? ResidentRig.Hold.Trout : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
                         lift>0 && !casting && !feeding && !picking ? pitch : null,
                         !reduced && partner!=null ? town.GreetingPose(w,partner) : default);
@@ -991,7 +1007,7 @@ namespace Hills
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
                 if(hammering) actor.Trestle.transform.localRotation=Quaternion.LookRotation(actor.Heading);
-                actor.Hammer.enabled=fieldTool || smith || chopping || w.BorrowedHammer || ((building || dismantling) && w.HasHammer);
+                actor.Hammer.enabled=fieldTool || smith || chopping || w.BorrowedHammer && !handling || ((building || dismantling) && w.HasHammer);
                 if(actor.Hammer.enabled)
                 {
                     var tool=fieldTool ? (w.Task==Work.Till ||

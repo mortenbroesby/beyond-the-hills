@@ -363,13 +363,19 @@ namespace Hills
                     ViewTrade("StockedLodge");
                     break;
                 case 7:
-                    Wait(()=>town.Sites[1].Logs==0 && Job(Work.HaulLog)!=null);
-                    ViewTrade("CollectedLodge");
+                    for(int i=0;i<2000 && Job(Work.HaulLog)==null;i++) Advance(.025f);
+                    var porter=Job(Work.HaulLog);
+                    if(porter==null || town.Sites[1].Logs!=0) throw new Exception("Missing log pickup");
+                    world.CheckLift(porter);
+                    world.VerifyTrades();
+                    Shot("CollectedLodge");
                     break;
                 case 8:
-                    Wait(()=>town.Sites[2].Logs>0);
                     FrameWorkshop(-7,-1,2.2f);
-                    ViewTrade("SawLog");
+                    for(int i=0;i<2000 && town.Sites[2].Logs==0;i++) Advance(.025f);
+                    if(town.Sites[2].Logs==0) throw new Exception("Missing mill delivery");
+                    world.VerifyTrades();
+                    Shot("SawLog");
                     break;
                 case 9:
                     Wait(()=>town.Sites[2].ReadyCount>0);

@@ -24,6 +24,93 @@ namespace Hills
 
         static Vector3 Outfeed(int slot) => new(1.52f,.32f+.12f*(slot/2),BuildingModel.SawDeckZ+.266f*(slot%2-.5f));
 
+        // Reach uses the last part of the actual trip. The short follow-through
+        // belongs to the walker and is never part of a checkpoint.
+        struct TimberReach
+        {
+            public Site Site;
+            public Work Trip;
+            public Vector3 Seat;
+            public float Bend,Turn;
+            public int Stock;
+        }
+
+        static Vector3 Infeed(int slot) =>
+            new(-1.52f,.386f+.25f*(slot/2),BuildingModel.SawDeckZ+.242f*(slot%2-.5f));
+
+        void ApproachTimber(Walker actor,ref Vector2 pos,float delta,bool reduced)
+        {
+            var w=actor.Resident;
+            ref var reach=ref actor.Reach;
+            if(reduced || !actor.Positioned || w.CartLog || w.HammerPickup>0 || w.Cargo is not (Good.None or Good.Log or Good.Plank))
+            {
+                reach=default;
+                return;
+            }
+
+            // Hold the feet at the sill while lifting or withdrawing empty palms.
+            var site=reach.Site;
+            bool lifting=reach.Trip==Work.FetchLog && w.Task==Work.HaulLog && w.Cargo==Good.Log;
+            bool delivered=site!=null && w.Cargo==Good.None &&
+                (reach.Trip==Work.Out && site.Planks>reach.Stock || reach.Trip==Work.HaulLog && site.Logs>reach.Stock);
+            if(site!=null && reach.Bend>0 && (lifting || delivered) && !site.Suspended &&
+                town.Sites.Contains(site) && w.Task is Work.HaulLog or Work.Processing or Work.Idle or Work.Back)
+            {
+                reach.Bend=MoveTowards(reach.Bend,0,delta/(lifting ? .28f : .19f));
+                if(reach.Bend>0)
+                {
+                    pos=actor.Previous;
+                    actor.Velocity=Vector2.zero;
+                    return;
+                }
+            }
+
+            reach=default;
+            Rack source=null;
+            Vector3 seat;
+            if(w.Task==Work.FetchLog)
+            {
+                foreach(var rack in racks)
+                    if(rack.Site.Kind==Kind.Woodcutter && rack.Site.X==w.PickupX && rack.Site.Z==w.PickupZ)
+                    { source=rack; break; }
+                if(source==null || source.Count<=0 || source.Presented ||
+                    source.Count>1 && town.Learned(Study.Handcarts)) return;
+                site=source.Site;
+                seat=new Vector3(RackSlot(source.Count-1).x,.37f,-.41f);
+            }
+            else if(w.Task==Work.HaulLog && w.Cargo==Good.Log)
+            {
+                site=town.Sites[w.SiteIndex];
+                seat=Infeed(Max(0,site.Logs-1));
+            }
+            else if(w.Task==Work.Out && w.Cargo==Good.Plank && w.SiteIndex>=0 && !town.Sites[w.SiteIndex].Complete)
+            {
+                site=town.Sites[w.SiteIndex];
+                seat=StackPoint(site.Planks);
+            }
+            else return;
+            float distance=Vector2.Distance(new Vector2(w.X,w.Z),new Vector2(site.GateX,site.GateZ));
+            if(distance>=2 || site.Suspended) return;
+            var stand=FacingRotation(site.Facing)*(seat-Vector3.forward*.32f);
+            float approach=SmoothStep(0,1,InverseLerp(2,.38f,distance));
+            pos=Vector2.Lerp(pos,new Vector2(site.X+stand.x,site.Z-stand.z),approach);
+            reach.Site=site;
+            reach.Stock=w.Task==Work.Out ? site.Planks : site.Logs;
+            reach.Trip=w.Task;
+            reach.Seat=seat;
+            reach.Turn=SmoothStep(0,1,InverseLerp(1.1f,.42f,distance));
+            reach.Bend=SmoothStep(0,1,InverseLerp(.82f,.16f,distance));
+            if(source!=null && reach.Bend>0)
+            {
+                // Draw the exposed log lengthways out of the bay and turn it across the palms.
+                var top=source.Pieces[source.Count-1];
+                top.localPosition=Vector3.Lerp(RackSlot(source.Count-1),seat,reach.Bend);
+                top.localRotation=Quaternion.Euler(0,90*reach.Bend,0);
+                top.localScale=Vector3.Lerp(Vector3.one,new Vector3(.84f,.84f,.66f/1.44f),reach.Bend);
+                source.Presented=true;
+            }
+        }
+
         void CutTimber(Rack rack,float delta,bool reduced)
         {
             var mill=rack.Site;
@@ -68,6 +155,14 @@ namespace Hills
                 float left=moving ? 1-cut : 1;
                 raw.localScale=new Vector3(left,1,1);
                 raw.localPosition=Vector3.right*(reduced ? 0 : -.96f*left);
+                if(rack.Roll<1)
+                {
+                    rack.Roll=reduced || moving ? 1 : Min(1,rack.Roll+delta/.38f);
+                    float roll=SmoothStep(0,1,rack.Roll);
+                    raw.localScale=Vector3.Lerp(new Vector3(.66f/1.9f,.71f,.71f),raw.localScale,roll);
+                    var centre=Vector3.Scale(raw.localScale,new Vector3(.01f,.727f,.04f));
+                    raw.localPosition=Vector3.Lerp(Infeed(0)-centre,raw.localPosition,roll);
+                }
             }
             if(!moving) return;
             if(!rack.Cut)
@@ -111,6 +206,7 @@ namespace Hills
             foreach(var actor in walkers)
                 if(actor.BoardDestination==site && actor.Resident.Cargo!=Good.Plank && actor.Solid.enabled)
                 {
+                    if(actor.Reach.Bend>=.99f) return;
                     rack.From=house.InverseTransformPoint(actor.Solid.transform.position);
                     rack.Rotation=Quaternion.Inverse(house.rotation)*actor.Solid.transform.rotation;
                     rack.Arrival=0;
@@ -212,14 +308,31 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
-        internal void VerifyBoardStack(int index,int expected,bool arriving=false)
+        internal void CheckLift(Worker worker)
+        {
+            var actor=walkers[town.Workers.IndexOf(worker)];
+            var piece=actor.Solid.transform;
+            if(!actor.Solid.enabled || actor.Filter.sharedMesh!=log || piece.localPosition.y>.45f)
+                throw new System.Exception("Log already at carry height on pickup "+piece.localPosition);
+            for(int i=0;i<2;i++)
+            {
+                var contact=piece.InverseTransformPoint(WorkerPalm(worker,i));
+                if(Vector3.Distance(contact,new Vector3(i==0 ? -.174f : .174f,-.098f,0))>.005f)
+                    throw new System.Exception("Pickup grip "+contact);
+            }
+            var before=piece.position;
+            Refresh(0);
+            if(piece.position!=before) throw new System.Exception("Paused pickup moved");
+        }
+
+        internal void VerifyBoardStack(int index,int expected)
         {
             int count=0;
             foreach(var piece in houses[index].GetComponentsInChildren<MeshFilter>())
                 if(piece.sharedMesh==plank)
                 {
                     if(count==0 && expected==1 && town.Sites[index].Stage<2 &&
-                        (Vector3.Distance(piece.transform.localPosition,StackPoint(0))>.01f)!=arriving)
+                        Vector3.Distance(piece.transform.localPosition,StackPoint(0))>.01f)
                         throw new System.Exception("Plank handoff at the gate");
                     count++;
                 }
