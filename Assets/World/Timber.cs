@@ -155,7 +155,7 @@ namespace Hills
             else if(w.Task==Work.Out && w.Cargo==Good.Plank && w.SiteIndex>=0 && !town.Sites[w.SiteIndex].Complete)
             {
                 site=town.Sites[w.SiteIndex];
-                seat=StackPoint(site.Planks);
+                seat=StackPoint(site,site.Planks);
             }
             else return;
             // Picking up the cut length spends part of the simulated return
@@ -273,7 +273,13 @@ namespace Hills
             _ => 0
         };
 
-        static Vector3 StackPoint(int i) => new(-.86f,.055f+.106f*i,-.48f);
+        // Keep the low boards in front of the warehouse loading platform
+        // and out of the centre builder's bench, even as the walls arrive.
+        static Vector3 StackPoint(Site site,int i)
+        {
+            float y=.055f+.106f*i;
+            return site.Kind==Kind.Warehouse ? new Vector3(-1.32f,y,-1.02f) : new Vector3(-.86f,y,-.48f);
+        }
 
         static void TrimStack(List<Transform> pieces,int count)
         {
@@ -342,13 +348,13 @@ namespace Hills
             while(rack.Pieces.Count<left)
             {
                 var board=Draw("Delivered plank",plank,solidSurface,rack.House).transform;
-                board.localPosition=StackPoint(rack.Pieces.Count);
+                board.localPosition=StackPoint(site,rack.Pieces.Count);
                 rack.Pieces.Add(board);
             }
             rack.Joiner=null;
             if(left==0 || site.Stage!=2) return;
             var top=rack.Pieces[left-1];
-            var rest=StackPoint(left-1);
+            var rest=StackPoint(site,left-1);
             float use=FitProgress(site,left);
             if(!site.Suspended && use>=.24f)
                 foreach(var actor in walkers)
@@ -634,7 +640,11 @@ namespace Hills
             {
                 if(!piece.gameObject.activeSelf) continue;
                 if(piece.name=="Delivered stone") stones++;
-                if(piece.name=="Delivered plank") boards++;
+                if(piece.name=="Delivered plank")
+                {
+                    if(piece.localPosition.z>-.89f) throw new System.Exception("Plank inside loading platform");
+                    boards++;
+                }
             }
             // Warehouse fixture starts with two stones and four planks.
             int expectedStone=site.Progress<1f/30 ? 2 : site.Progress<1f/15 ? 1 : 0;
@@ -653,7 +663,7 @@ namespace Hills
             var rack=racks.Find(r=>r.Site==town.Sites[index]);
             if(rack.Pieces.Count!=BoardsLeft(rack.Site)) throw new System.Exception("Lost warehouse stock");
             for(int i=0;i<rack.Pieces.Count;i++)
-                if(rack.Pieces[i].localPosition!=StackPoint(i) || rack.Pieces[i].localRotation!=Quaternion.identity)
+                if(rack.Pieces[i].localPosition!=StackPoint(rack.Site,i) || rack.Pieces[i].localRotation!=Quaternion.identity)
                     throw new System.Exception("Crew lifted staged timber");
             int stations=0,count=0;
             foreach(var actor in walkers)
@@ -725,7 +735,7 @@ namespace Hills
             Refresh(0);
             if(board.position!=before) throw new System.Exception("Paused frame moved");
             Refresh(0,true);
-            if(rack.Joiner!=null || board.localPosition!=StackPoint(rack.Pieces.Count-1))
+            if(rack.Joiner!=null || board.localPosition!=StackPoint(rack.Site,rack.Pieces.Count-1))
                 throw new System.Exception("Active lift during reduced motion");
             Refresh(0);
             if(board.position!=before) throw new System.Exception("Lost frame progress");
@@ -744,7 +754,7 @@ namespace Hills
                         throw new System.Exception("Plank was never raised into the frame");
                     var site=town.Sites[index];
                     if(count==0 && expected==1 && (site.Stage<2 || site.Suspended) &&
-                        Vector3.Distance(piece.transform.localPosition,StackPoint(0))>.01f)
+                        Vector3.Distance(piece.transform.localPosition,StackPoint(site,0))>.01f)
                         throw new System.Exception("Plank handoff at the gate");
                     count++;
                 }

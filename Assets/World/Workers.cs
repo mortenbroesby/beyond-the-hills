@@ -384,7 +384,7 @@ namespace Hills
             return actor.Body.transform.TransformPoint(actor.Model.Palm(side));
         }
 
-        internal bool CheckBenchContact(Worker worker)
+        internal bool CheckBenchContact(Worker worker,ref bool sawFlecks)
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
             var job=FrameJob(actor);
@@ -404,6 +404,7 @@ namespace Hills
                 throw new System.Exception("Lost tool grip or bracing hand "+brace);
             if(actor.ToolFilter.sharedMesh==frameSaw)
             {
+                sawFlecks|=actor.Dust && actor.Dust.enabled;
                 var cut=tool.InverseTransformPoint(bench.TransformPoint(new Vector3(.235f,.418f,.39f)));
                 var near=tool.InverseTransformPoint(bench.TransformPoint(new Vector3(.235f,.418f,.31f)));
                 if(Abs(cut.x)>.005f || Abs(cut.y+.092f)>.005f || cut.z>.46f || near.z<.10f)

@@ -2842,7 +2842,7 @@ namespace Hills
         }
 
         int workFinish,verifiedSwings;
-        bool sawLoad,sawStrike,checkedSaw,wasSeated,heldContact;
+        bool sawLoad,sawStrike,checkedSaw,wasSeated,heldContact,sawFlecks;
         ProofAction CheckWorkerMotion(int step)
         {
             if(step==1)
@@ -2859,7 +2859,7 @@ namespace Hills
                     if(w.Cargo==Good.Plank && w.HammerPickup==0) sawLoad=true;
                     if(w.BuildTicks>0 && w.HasHammer) sawStrike=true;
                     x=w.FootX; z=w.FootZ;
-                    bool seated=w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && world.CheckBenchContact(w);
+                    bool seated=w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && world.CheckBenchContact(w,ref sawFlecks);
                     heldContact|=seated && wasSeated;
                     wasSeated=seated;
                     if(w.BuildTicks>0 && w.HasHammer && site.Progress>.15f && (step%30==0 || site.Stage==2 && !checkedSaw))
@@ -2878,11 +2878,13 @@ namespace Hills
             if(step==719 || workFinish>0 && step>workFinish+12)
             {
                 if(!heldContact) throw new Exception("Hammer never settles on the peg");
+                if(!sawFlecks) throw new Exception("Missing sawdust during the cut");
                 if(!site.Complete || !sawLoad || !sawStrike || !checkedSaw || verifiedSwings<4) throw new Exception("Incomplete work replay");
                 return ProofAction.Finish;
             }
             world.Focus(x,z);
             bool movie=Environment.GetEnvironmentVariable("VALLEY_WORK_FRAMES")=="1";
+            if(movie && step==1 && Screen.width==640) world.RotateMap(-65);
             world.Size=movie ? 1.38f : Screen.height>Screen.width ? 3.9f : 2.5f;
             if(movie || step%15==0) Shot($"Work{step:000}");
             return ProofAction.Hold;
