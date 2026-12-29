@@ -47,7 +47,7 @@ namespace Hills
         Transform skiff,signe,note;
         ResidentRig hostRig;
         readonly Transform[] ripples=new Transform[4];
-        public void StageRiver(float seconds,Vector2 boat,Vector2 edge,Vector2 facing)
+        public void StageRiver(float seconds,Vector2 boat,Vector2 edge,Vector2 facing,bool ashore)
         {
             if(!skiff)
             {
@@ -78,25 +78,14 @@ namespace Hills
             }
             if(crossing)
             {
-                float turn=SmoothStep(0,1,InverseLerp(7.58f,8.35f,seconds));
-                float leave=SmoothStep(0,1,InverseLerp(8.35f,10.45f,seconds));
-                // Tip toward the loaded side, then ease back as her foot reaches land.
-                float load=Sin(PI*InverseLerp(0,.52f,leave));
-                float push=SmoothStep(0,1,InverseLerp(.25f,.73f,leave));
                 var course=Quaternion.LookRotation(new Vector3(facing.x,0,-facing.y));
-                skiff.position=new Vector3(boat.x+.09f*push,.018f+.013f*Sin(seconds*2.7f)-.025f*load,-boat.y);
-                skiff.rotation=course*Quaternion.Euler(1.5f*Sin(seconds*2.7f),0,2*Sin(2*seconds)-6*load+3*Sin(push*PI));
+                skiff.position=new Vector3(boat.x,.018f+.013f*Sin(seconds*2.7f),-boat.y);
+                skiff.rotation=course*Quaternion.Euler(1.5f*Sin(seconds*2.7f),0,2*Sin(2*seconds));
                 var passenger=walkers[town.Player];
-                float sit=1-SmoothStep(0,1,InverseLerp(6.7f,7.95f,seconds));
-                float fold=83*sit*Deg2Rad;
-                // Stand in the footwell just ahead of the bench. Cross the near rail once.
-                var deck=skiff.TransformPoint(0,.06f-.22f*(1-Cos(fold)),Lerp(.24f,-.04f,sit));
-                var shore=Ground(edge.x-.94f,edge.y);
-                float stride=Clamp01(Min(leave,1-leave)*7);
-                var foot=Vector3.Lerp(deck,shore,leave);
-                foot.y+=.27f*Sin(PI*InverseLerp(.04f,.59f,leave));
+                var foot=ashore ? Ground(edge.x-.94f,edge.y) :
+                    skiff.TransformPoint(0,.06f-.22f*(1-Cos(83*Deg2Rad)),-.04f);
                 passenger.Root.position=foot;
-                passenger.Body.transform.localRotation=Quaternion.Slerp(course,Quaternion.LookRotation(Vector3.left),turn);
+                passenger.Body.transform.localRotation=ashore ? Quaternion.LookRotation(Vector3.left) : course;
                 // The two stand opposite each other. Move the paper between their palms.
                 signe.position=Ground(edge.x-1.64f,edge.y);
                 signe.rotation=Quaternion.LookRotation(Vector3.right);
@@ -115,29 +104,27 @@ namespace Hills
                         feed:Vector3.Lerp(new Vector3(0,.43f,.15f),to,reach),smile:take);
                     return;
                 }
-                if(sit>0)
-                {
-                    passenger.Model.Pose(0,0,Good.None,0,hold:ResidentRig.Hold.Seated,feed:Vector3.up*sit);
-                    return;
-                }
-                passenger.Model.Pose(Repeat(leave*2,1),stride,Good.None,0,idle:(seconds,1-stride));
-                return;
+                if(ashore) passenger.Model.Pose(0,0,Good.None,0,idle:(seconds,1));
+                else passenger.Model.Pose(0,0,Good.None,0,hold:ResidentRig.Hold.Seated,feed:Vector3.up);
             }
         }
 
 #if VALLEY_PROOF
-        internal void CheckSideLanding(int step)
+        internal void CheckShoreCut(bool ashore,bool docked)
         {
             var runa=walkers[town.Player];
             var aboard=skiff.InverseTransformPoint(runa.Root.position);
             var toward=signe.position-runa.Root.position;
-            if(step==61 && Abs(Vector3.Dot(skiff.forward,toward.normalized))>.45f)
+            if(docked && Abs(Vector3.Dot(skiff.forward,toward.normalized))>.45f)
                 throw new System.Exception("Bow points at Signe");
-            if(step==81 && (Abs(aboard.z)>.44f || Abs(aboard.x)<.31f ||
-                Vector3.Dot(runa.Body.transform.forward,toward.normalized)<.85f))
-                throw new System.Exception("Expected a sideways crossing beside the bench");
-            if(step==120 && (town.Rivers.At(runa.Root.position.x,-runa.Root.position.z,true).Bank<=0 ||
-                Abs(toward.magnitude-.7f)>.05f))
+            if(!ashore)
+            {
+                if(aboard.y>=0 || Abs(aboard.x)>.01f || Abs(aboard.z)>.05f)
+                    throw new System.Exception("Runa left the seated pose before the dissolve");
+                return;
+            }
+            if(town.Rivers.At(runa.Root.position.x,-runa.Root.position.z,true).Bank<=0 ||
+                Abs(toward.magnitude-.7f)>.05f || Vector3.Dot(runa.Body.transform.forward,toward.normalized)<.85f)
                 throw new System.Exception("Missing the dry handoff");
         }
 #endif

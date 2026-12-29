@@ -50,9 +50,41 @@ namespace Hills
             riverFilm.Evaluate(0);
         }
 
+        const float Docked=8.1f, OnShore=9.1f;
+        RenderTexture seatedFrame;
+
+        // Capture the world once, without the HUD. Skip stays live above both shots.
+        void HoldSkiff()
+        {
+            var camera=world.View;
+            var previous=camera.targetTexture;
+            var active=RenderTexture.active;
+            float scale=Min(1,1920f/Max(camera.pixelWidth,camera.pixelHeight));
+            seatedFrame=RenderTexture.GetTemporary(Max(1,RoundToInt(camera.pixelWidth*scale)),
+                Max(1,RoundToInt(camera.pixelHeight*scale)),24);
+            try
+            {
+                camera.targetTexture=seatedFrame;
+                camera.Render();
+            }
+            finally
+            {
+                camera.targetTexture=previous;
+                RenderTexture.active=active;
+            }
+        }
+
+        void ReleaseSkiff()
+        {
+            if(!seatedFrame) return;
+            RenderTexture.ReleaseTemporary(seatedFrame);
+            seatedFrame=null;
+        }
+
         void EndFilm(bool deliver)
         {
             if(!InFilm) return;
+            ReleaseSkiff();
             riverFilm.Destroy();
             world.Focus(landing.x,landing.y);
             world.Size=zoom;
@@ -75,7 +107,9 @@ namespace Hills
             Vector3 hull=CurveUtility.EvaluatePosition(glide,drift);
             Vector3 tangent=CurveUtility.EvaluateTangent(glide,drift);
             Vector2 point=new Vector2(hull.x,hull.z);
-            float meet=SmoothStep(0,1,InverseLerp(7,11,t));
+            // Hold the framing through the dissolve, then close in on the letter.
+            float meet=.32f*SmoothStep(0,1,InverseLerp(7,Docked,t))+
+                .68f*SmoothStep(0,1,InverseLerp(OnShore,11,t));
             float release=SmoothStep(0,1,InverseLerp(17.9f,21,t));
             Vector2 focus=t<17.9f ? Vector2.Lerp(point+new Vector2(1,-2)*(1-drift),
                 bankEdge-Vector2.right*1.29f,meet) : landing;
@@ -84,7 +118,14 @@ namespace Hills
             world.Size=t<17.9f ? Lerp(Lerp(8,Max(1.7f,1.52f/width),drift),Max(1.27f,.88f/width),meet) :
                 Lerp(3.2f,zoom,release);
             world.Refresh(dt,false,0);
-            world.StageRiver(t,point,bankEdge,new Vector2(tangent.x,tangent.z));
+            var facing=new Vector2(tangent.x,tangent.z);
+            if(t>=Docked && t<OnShore && !seatedFrame)
+            {
+                world.StageRiver(t,point,bankEdge,facing,false);
+                HoldSkiff();
+            }
+            if(t>=OnShore) ReleaseSkiff();
+            world.StageRiver(t,point,bankEdge,facing,t>=Docked);
         }
 
         Texture2D memories;
@@ -142,6 +183,9 @@ namespace Hills
                 Label(0,H-99,W,64,t<13.45f ? "Signe   ·   Runa! You made it.\nDo you hear that?" :
                     "Runa   ·   Just the river.\nWhat happened to the mill?",17,true,Cream);
             }
+            if(seatedFrame)
+                Sprite(fullScreen,seatedFrame,new Rect(0,0,seatedFrame.width,seatedFrame.height),
+                    new Color(1,1,1,SmoothStep(1,0,InverseLerp(Docked,OnShore,t))));
             if(filmTime<22) MemoryPanel(filmTime);
             if(MailButton(W-110,14,96,"Skip")) EndFilm(false);
         }

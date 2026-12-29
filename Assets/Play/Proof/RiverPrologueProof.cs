@@ -15,7 +15,9 @@ namespace Hills
                 RunFilm(LiveOffset+5);
             }
             RunFilm(.05f);
-            if(step==61 || step==81 || step==120) world.CheckSideLanding(step);
+            world.CheckShoreCut(filmTime-LiveOffset>=Docked,step==61);
+            if(step==72 && !seatedFrame || step==84 && seatedFrame)
+                throw new Exception("Unexpected dissolve lifetime");
             Shot($"Shore{step:000}");
             return ProofAction.Hold;
         }
@@ -123,7 +125,12 @@ namespace Hills
                     StartValley(saved);
                     Require(!InFilm && panel==Panel.Map,"resume");
                     BeginRiver(); GuestAction("Skip");
-                    Require(!InFilm && panel==Panel.Map && !town.HasTarget,"skip"); break;
+                    Require(!InFilm && panel==Panel.Map && !town.HasTarget,"skip");
+                    BeginRiver(); RunFilm(LiveOffset+8.6f);
+                    Require(seatedFrame && !world.View.targetTexture,"missing dissolve or redirected camera");
+                    GuestAction("Skip");
+                    Require(!InFilm && !seatedFrame && panel==Panel.Map && world.Centre==landing,"skip dissolve");
+                    break;
                 case 16:
                     reduced=true;
                     BeginRiver();
