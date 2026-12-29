@@ -227,9 +227,9 @@ namespace Hills
                 var clue=town.Lead(i);
                 if(Abs(col-clue.X)<=2 && Abs(row-clue.Z)<=2) return;
             }
-            var random=new System.Random(391+71*(int)town.Map+col*7919+row*104729);
-            float Roll() => (float)random.NextDouble();
-            if(town.Bank(col,row)) { Reeds(random,col,row); return; }
+            int mapSeed=391+71*(int)town.Map;
+            int originalSeed=mapSeed+col*7919+row*104729;
+            if(town.Bank(col,row)) { Reeds(new System.Random(originalSeed),col,row); return; }
             if(BankDistance(col,row)<1.5f || col*col+row*row<18) return;
             var area=Town.StepArea(col,row);
             float x=col,z=row;
@@ -250,8 +250,14 @@ namespace Hills
             // grass and flowers. This pass only places decorative woodland.
             float across=town.Hillside ? Abs(RidgeOffset(col,row)) : 32;
             bool crest=across<=.5f && town.Rise(col,row)>=10;
+            // Linear seeds give almost identical first draws along a diagonal.
+            // Offset the tree sample from the shrub sample below. Keep the crest intact.
+            int seed=unchecked((col+113)*73856093 ^ (row+137)*19349663 ^ mapSeed);
+            var random=new System.Random(crest ? originalSeed : seed);
+            float Roll() => (float)random.NextDouble();
+            float pocket=Lerp(.6f,1.4f,InverseLerp(.3f,.7f,thicket));
             float chance=crest ? (thicket>.42f ? 1 : 0) :
-                .48f*density*SmoothStep(.04f,1,InverseLerp(2,9,across));
+                .48f*density*pocket*SmoothStep(.04f,1,InverseLerp(2,9,across));
             if(Roll()>=chance || town.Rise(col,row)>30)
             {
                 if(across<7 && town.Rise(col,row)>2) return;
@@ -284,7 +290,14 @@ namespace Hills
             width*=1+habitat.r*.12f;
             if(town.Hillside && species==4 && InUplands(x,z))
                 width*=1-.28f*SmoothStep(0,1,InverseLerp(6,13,town.Rise(col,row)));
-            var tree=species==5 && x*x+z*z<144 ? Fir(x,z,width/1.48f) :
+            bool nearFir=species==5 && x*x+z*z<144;
+            if(!crest)
+            {
+                // Keep the entire root displacement within its original clearing cell.
+                x+=.64f*(Roll()-.5f);
+                z+=.64f*(Roll()-.5f);
+            }
+            var tree=nearFir ? Fir(x,z,width/1.48f) :
                 Place("Nordic",species,x,z,width,width*.36f);
             groves.Add((tree,area,true));
         }
