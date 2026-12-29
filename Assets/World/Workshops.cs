@@ -969,6 +969,66 @@ namespace Hills
             return Join("Study lantern");
         }
 
+        // Lay shakes from the ridge outwards. The raised toe of each shake
+        // covers the head of the next, with half-width starts on alternate rows.
+        void WorkshopRoof(float w,float d,float ridge,float peak,float left,float right,Color trim,bool moss)
+        {
+            for(int side=-1;side<=1;side+=2)
+            {
+                float run=w-side*ridge,fall=peak-(side<0 ? left : right);
+                var slope=Quaternion.Euler(0,0,-side*Atan2(fall,run)*Rad2Deg);
+                Vector3 Point(float t,float lift,float z) =>
+                    new Vector3(ridge,peak,z)+slope*new Vector3(side*t,lift,0);
+                float length=Sqrt(run*run+fall*fall)+.138f;
+                int rows=RoundToInt(length/.216f);
+                float step=length/rows;
+                Board(Point(length/2,.017f,Centre),new(length,.062f,2*d+.272f),Tar,slope);
+                for(int end=-1;end<=1;end+=2)
+                    Board(Point(length/2,.014f,Centre+end*(d+.144f)),new(length+.04f,.126f,.079f),trim,slope);
+                for(int row=0;row<rows;row++)
+                {
+                    float span=(2*d+.35f)/7;
+                    for(int i=0;i<7+row%2;i++)
+                    {
+                        float start=Max(0,i-.5f*(row%2)),stop=Min(7,i+1-.5f*(row%2));
+                        float z=Centre+((start+stop)/2-3.5f)*span;
+                        float t=(row+.5f)*step;
+                        Color tile=Color.Lerp(Dye(0x51362e),Dye(0x996546),.14f+Roll()*.76f);
+                        var pitch=slope*Quaternion.Euler(0,0,side*16);
+                        float width=step+.048f+.016f*Roll(),depthZ=(stop-start)*span-.015f;
+                        var centre=Point(t,.093f+.013f*Roll(),z);
+                        Board(centre,new(width,.062f,depthZ),tile,pitch);
+                        // Dark end grain defines the overlap even on the sunlit slope.
+                        Board(centre+pitch*new Vector3(side*width*.5f,0,0),new(.006f,.065f,depthZ),tile*.47f,pitch);
+                        Board(centre+pitch*new Vector3(0,0,depthZ*.5f),new(width,.062f,.005f),tile*.56f,pitch);
+                    }
+                }
+                if(!moss || side>0) continue;
+                // Broken mats hug the damp edge and trail off below the ridge.
+                for(int i=0;i<48;i++)
+                {
+                    float t=(i%24+1)*length/25;
+                    float z=Centre+(i<24 ? -.59f+.24f*Sin(t*2.7f) : .42f-.36f*Sin(t*3.1f));
+                    z+=.196f*(Roll()-.5f);
+                    if(z>Centre+d || (i>=24 && t>1.5f) || Roll()<.15f) continue;
+                    Color green=Color.Lerp(Dye(0x46511d),Dye(0x99952d),Roll());
+                    Nodule(Point(t,.146f,z),new(.09f+Roll()*.093f,.043f,.054f+.104f*Roll()),green,slope);
+                    for(int j=0;j<7;j++)
+                    {
+                        var root=Point(t+.18f*(Roll()-.5f),.174f,z+.178f*(Roll()-.5f));
+                        Beam(root,root+new Vector3(.084f*(Roll()-.5f),.035f+Roll()*.084f,.064f*(Roll()-.5f)),
+                            .018f,green*(.8f+.64f*Roll()));
+                    }
+                }
+            }
+            float depth=(2*d+.39f)/7;
+            for(int i=-3;i<=3;i++)
+            {
+                var cap=new Vector3(ridge,peak+.116f,Centre+i*depth);
+                Log(cap-Vector3.forward*(depth*.49f),cap+Vector3.forward*(depth*.49f),.104f,Weather(Dye(0x684338)),trim);
+            }
+        }
+
         Mesh Bakehouse(int stage,string label)
         {
             // Reserve the left third of the original plot for the outside oven.
@@ -984,6 +1044,12 @@ namespace Hills
                     {
                         float x=i*.106f;
                         float top=eave+rise*(1-Abs(x)/w);
+                        if(end<0 && i>=-7 && i<=1)
+                        {
+                            Block(x,.433f,front,.103f,.386f,.06f,Weather(Ochre));
+                            Block(x,(top+1.35f)/2,front,.103f,top-1.35f,.06f,Weather(Ochre));
+                            continue;
+                        }
                         Block(x,(top+.24f)/2,Centre+end*d,.103f,top-.24f,.06f,Weather(Ochre));
                         Block(x-.05f,(top+.24f)/2,Centre+end*(d+.034f),.015f,top-.24f,.017f,Weather(Ochre));
                     }
@@ -993,17 +1059,40 @@ namespace Hills
             }
             if(stage>=4)
             {
-                Shingles(w,d,eave,rise,Dye(0x714832),Trim,true);
+                WorkshopRoof(w,d,0,eave+rise,eave,eave,Trim,false);
                 Window(new(0,1.91f,front-.047f),0,.57f);
                 Window(new(0,.94f,Centre+d+.052f),180,.95f);
                 Window(new(w+.05f,1,Centre),-90,.74f);
-                Block(0,1.535f,front-.05f,1.78f,.075f,.094f,Trim);
+                // Set the back of the serving hatch inside the front wall.
+                Block(-.319f,.992f,front+.061f,1.03f,.765f,.045f,Dye(0x321f18));
+                Block(-.319f,.638f,front+.054f,1.024f,.063f,.26f,Tar);
+                Block(-.319f,1.36f,front+.042f,1.048f,.098f,.297f,Heart);
+                foreach(float jamb in new[]{-.804f,.164f})
+                    Block(jamb,1,front+.035f,.069f,.738f,.278f,Weather(Heart));
+                // Carved ears of wheat above the loft.
+                for(int i=-1;i<=1;i++)
+                {
+                    var stem=new Vector3(0,2.117f,front-.048f);
+                    var tip=stem+new Vector3(i*.107f,.176f-.043f*Abs(i),0);
+                    Beam(stem,tip,.012f,Heart);
+                    Nodule(tip,new(.029f,.061f,.019f),Gold,false,-i*34);
+                }
                 // Recessed right door, keeping the gate tile clear.
                 Block(.537f,.825f,front-.054f,.64f,1.23f,.077f,Trim);
                 Block(.537f,.78f,front-.103f,.522f,1.132f,.041f,Tar);
                 for(int i=-2;i<=2;i++)
                     Block(.537f+i*.096f,.797f,front-.132f,.093f,1.074f,.033f,Weather(Bark));
-                Block(.703f,.768f,front-.172f,.054f,.084f,.038f,Gold);
+                foreach(float y in new[]{.458f,1.144f})
+                {
+                    Block(.66f,y,front-.166f,.304f,.051f,.029f,Iron);
+                    Block(.79f,y,front-.17f,.042f,.102f,.035f,Iron);
+                    for(int i=0;i<3;i++) Block(.545f+i*.104f,y,front-.185f,.019f,.019f,.015f,Slate);
+                }
+                Block(.368f,.772f,front-.161f,.065f,.115f,.028f,Iron);
+                Nodule(new(.368f,.772f,front-.195f),new(.038f,.04f,.035f),Gold);
+                Block(.537f,1.435f,front-.099f,.711f,.088f,.148f,Trim);
+                for(int side=-1;side<=1;side+=2)
+                    SplitStone(side*w,.207f,front,.189f,.282f,.21f,Weather(Stone));
                 SplitStone(.537f,.119f,front-.222f,.68f,.171f,.347f,Stone);
                 // Canvas panels share a pitched rail. The hanging edge is scalloped.
                 Color blue=Dye(0x416993);
@@ -1011,105 +1100,242 @@ namespace Hills
                 {
                     float x=-.349f+i*.154f;
                     var dye=Weather(blue);
-                    Board(new(x,1.316f,front-.306f),new(.156f,.035f,.524f),dye,Quaternion.Euler(-18,0,0));
-                    Block(x,1.195f,front-.549f,.153f,.098f,.035f,dye);
-                    Nodule(new(x,1.15f,front-.55f),new(.076f,.037f,.019f),dye);
-                    Beam(new(x-.076f,1.414f,front-.058f),new(x-.076f,1.254f,front-.55f),.012f,Dye(0x97b1c2));
+                    Board(new(x,1.409f,front-.22f),new(.151f,.041f,.365f),dye,Quaternion.Euler(-18,0,0));
+                    Block(x,1.312f,front-.393f,.153f,.098f,.035f,dye);
+                    Nodule(new(x,1.266f,front-.394f),new(.076f,.037f,.019f),dye);
+                    Beam(new(x-.076f,1.485f,front-.048f),new(x-.076f,1.37f,front-.394f),.012f,Dye(0x97b1c2));
                 }
                 foreach(float x in new[]{-.804f,.105f})
                 {
-                    Beam(new(x,1.064f,front-.067f),new(x,1.226f,front-.503f),.036f,Bark);
-                    Beam(new(x,.426f,front-.059f),new(x,.611f,front-.38f),.046f,Heart);
+                    Beam(new(x,1.064f,front-.067f),new(x,1.336f,front-.367f),.063f,Heart);
+                    Beam(new(x,1.431f,front-.053f),new(x,1.319f,front-.383f),.051f,Heart);
+                    Block(x,1.212f,front-.084f,.073f,.38f,.072f,Heart);
+                    float support=x<0 ? -.694f : .054f;
+                    Beam(new(support,.397f,front-.051f),new(support,.607f,front-.295f),.073f,Bark);
+                    Block(support,.556f,front-.199f,.089f,.089f,.336f,Weather(Heart));
                 }
-                Block(-.349f,.635f,front-.279f,1.09f,.072f,.42f,Weather(Heart));
-                Block(-.349f,.629f,front-.481f,1.104f,.044f,.039f,Pine);
+                // Keep the ledge between the hatch jambs, clear of the arch and doorway.
+                for(int board=0;board<2;board++)
+                    Block(-.32f,.635f,front-.125f-.163f*board,.948f,.072f,.16f,Weather(Heart)*.83f);
+                Block(-.32f,.625f,front-.367f,.955f,.051f,.029f,Bark);
             }
             for(int i=0;i<vertices.Count;i++) vertices[i]+=Vector3.right*.26f;
             if(stage>=1) BakeOven(stage);
-            return Join(label);
+            var mesh=Join(label);
+            if(stage>=3)
+            {
+                // Split after Join so the curved normals include all the dome faces.
+                var masonry=triangles.GetRange(masonryStart,triangles.Count-masonryStart);
+                triangles.RemoveRange(masonryStart,masonry.Count);
+                mesh.subMeshCount=2;
+                mesh.SetTriangles(triangles,0);
+                mesh.SetTriangles(masonry,1);
+            }
+            return mesh;
+        }
+
+        int masonryStart;
+
+        const float Mouth=.226f, ArchSpring=.636f, Cutout=Mouth+.016f;
+
+        // A tapered solid between two radii. Each joint follows a radius so
+        // neighbouring stones meet at the inside and outside of the bend.
+        void MasonryWedge(Vector3 origin,Quaternion turn,float a,float b,float inner,float outer,
+            float front,float back,Color tint)
+        {
+            Vector3 Corner(float angle,float radius,float z) =>
+                origin+turn*new Vector3(-Cos(angle)*radius,Sin(angle)*radius,z);
+            var p=Corner(a,inner,front);
+            var q=Corner(b,inner,front);
+            var r=Corner(b,outer,front);
+            var t=Corner(a,outer,front);
+            var d=turn*Vector3.forward*(back-front);
+            void Face(Vector3 v0,Vector3 v1,Vector3 v2,Vector3 v3)
+            {
+                int n=vertices.Count;
+                vertices.Add(v0); vertices.Add(v1); vertices.Add(v2); vertices.Add(v3);
+                for(int k=0;k<4;k++) colours.Add(tint);
+                triangles.Add(n); triangles.Add(n+1); triangles.Add(n+2);
+                triangles.Add(n); triangles.Add(n+2); triangles.Add(n+3);
+            }
+            Face(p,t,r,q);
+            Face(p+d,q+d,r+d,t+d);
+            Face(p,q,q+d,p+d);
+            Face(t,t+d,r+d,r);
+            Face(p,p+d,t+d,t);
+            Face(q,r,r+d,q+d);
         }
 
         void BakeOven(int stage)
         {
-            const float x=-1.006f;
+            const float x=OvenX;
             var brick=Dye(0xa34b32);
-            for(int layer=0;layer<3;layer++)
+            var plinth=new Vector3(x,0,.105f);
+            var horizontal=Quaternion.Euler(-90,0,0);
+            Log(plinth+Vector3.up*.015f,plinth+Vector3.up*.415f,.489f,Dye(0x584941),Stone);
+            for(int layer=0;layer<2;layer++)
             for(int i=0;i<12;i++)
             {
-                var r=Quaternion.Euler(0,30*i+15*(layer%2),0);
-                Board(new Vector3(x,.091f+layer*.139f,.105f)+r*Vector3.forward*.398f,
-                    new(.21f,.134f,.16f),Weather(Stone),r);
+                float a=(i+.5f*layer)*PI/6;
+                MasonryWedge(plinth,horizontal,a+.009f,a+PI/6-.009f,.397f,.506f,
+                    .016f+layer*.204f,.211f+layer*.204f,Weather(Dye(0xa78a70)));
             }
             if(stage<3) return;
-            Nodule(new(x,.467f,.111f),new(.467f,.735f,.496f),Weather(Dye(0xc9a37b)));
-            for(int row=0;row<(stage==3 ? 5 : 14);row++)
-            for(int i=-1;i<=1;i+=2)
+            // Keep the outside stack in the masonry material. The timber material
+            // projects an eave shadow even beyond the edge of the roof.
+            masonryStart=triangles.Count;
+            OvenShell();
+            for(int row=0;row<(stage==3 ? 2 : 10);row++)
             {
-                bool odd=row%2!=0;
-                Block(x+(odd ? i*.083f : 0),.778f+.118f*row,.401f+(odd ? 0 : i*.083f),
-                    odd ? .161f : .335f,.112f,odd ? .335f : .161f,Weather(brick));
+                float width=row==0 ? .356f : row==1 ? .338f : .308f;
+                float y=OvenFlue.y-.124f-(9.5f-row)*.116f;
+                int count=row%2==0 ? 2 : 3;
+                Block(OvenFlue.x,y,OvenFlue.z,width-.015f,.117f,width-.015f,Dye(0x653c32));
+                for(int face=0;face<4;face++)
+                for(int i=0;i<count;i++)
+                {
+                    var r=Quaternion.Euler(0,90*face,0);
+                    var centre=new Vector3(OvenFlue.x,y,OvenFlue.z);
+                    float span=(width-.042f)/count;
+                    Board(centre+r*new Vector3((i-(count-1)*.5f)*span+.021f,0,width*.5f-.021f),
+                        new(span-.006f,.109f,.042f),Weather(brick),r);
+                }
             }
+            if(stage==4) ChimneyCap(OvenFlue,.38f,.38f,brick);
             if(stage<4) return;
-            ChimneyCap(OvenFlue,.409f,.409f,brick);
-            const float z=-.396f;
-            Block(x,.53f,z,.434f,.24f,.081f,Tar);
-            Log(new(x,.642f,z+.14f),new(x,.642f,z-.052f),.216f,Tar,Tar);
+
+            // The arch returns into the dome. Its inner faces mask the fire as
+            // the camera turns, leaving a clear floor in front of the coals.
+            var archCentre=new Vector3(x,ArchSpring,0);
+            var lining=Dye(0x512d23);
+            Block(x,.65f,.115f,.52f,.477f,.057f,Dye(0x241413));
+            const int wedges=11;
+            for(int i=0;i<wedges;i++)
+            {
+                float a=i*PI/wedges,b=(i+1)*PI/wedges;
+                MasonryWedge(archCentre,Quaternion.identity,a,b,Mouth+.004f,.302f,-.477f,.095f,lining);
+                MasonryWedge(archCentre,Quaternion.identity,a+.009f,b-.009f,Mouth,.324f,-.493f,-.379f,Weather(brick));
+            }
+            for(int side=-1;side<=1;side+=2)
+            {
+                Block(x+side*(Mouth+.04f),(.42f+ArchSpring)/2,-.191f,.072f,ArchSpring-.42f,.572f,lining);
+                for(int row=0;row<2;row++)
+                    Block(x+side*(Mouth+.049f),.477f+.105f*row,-.436f,.098f,.098f,.114f,Weather(brick));
+            }
+            // One continuous sill under the jambs. The floor butts into its back edge.
+            for(int i=-1;i<=1;i++)
+                Block(x+i*.154f,.424f,-.158f,.152f,.052f,.5f,Weather(Dye(0x634737)));
+            Block(x,.35f,-.404f,.586f,.1f,.153f,Stone);
+            SplitStone(x,.412f,-.498f,.676f,.076f,.18f,Slate);
+        }
+
+        // Each ring omits the part inside the arched mouth. Above the opening
+        // the clay rounds into a continuous shoulder under the first brick.
+        void OvenShell()
+        {
+            const int sides=32;
+            void Ring(float y,float rx,float rz,float opening,float shift)
+            {
+                float angle=Asin(opening/rx);
+                int start=vertices.Count;
+                for(int i=0;i<=sides;i++)
+                {
+                    float a=Lerp(angle,2*PI-angle,i/(float)sides);
+                    vertices.Add(new Vector3(Lerp(OvenX,OvenFlue.x,shift)+rx*Sin(a),y,
+                        Lerp(.111f,OvenFlue.z,shift)-rz*Cos(a)));
+                    colours.Add(Color.Lerp(Dye(0xac805e),Dye(0xe5bd94),InverseLerp(.4f,1.15f,y)));
+                    if(i==0 || y<=.4f) continue;
+                    int b=start+i,a0=b-sides-1;
+                    triangles.Add(a0-1); triangles.Add(b-1); triangles.Add(a0);
+                    triangles.Add(a0); triangles.Add(b-1); triangles.Add(b);
+                }
+            }
+            Ring(.399f,.471f,.493f,Cutout,0);
+            Ring(.52f,.474f,.496f,Cutout,0);
+            for(int i=0;i<=8;i++)
+            {
+                float angle=i*PI/16;
+                float y=ArchSpring+Cutout*Sin(angle);
+                float scale=Sqrt(1-Pow((y-.467f)/.735f,2));
+                Ring(y,.474f*scale,.496f*scale,Max(0,Cutout*Cos(angle)),0);
+            }
+            Ring(.988f,.338f,.352f,0,.15f);
+            Ring(1.079f,.298f,.305f,0,.54f);
+            Ring(1.166f,.259f,.259f,0,1);
+            Ring(1.183f,.248f,.248f,0,1);
+            int centre=vertices.Count;
+            vertices.Add(new Vector3(OvenFlue.x,1.183f,OvenFlue.z));
+            colours.Add(Dye(0xe5bd94));
+            for(int i=1;i<=sides;i++)
+            {
+                triangles.Add(centre);
+                triangles.Add(centre-i);
+                triangles.Add(centre-i-1);
+            }
+        }
+
+        internal Mesh OvenEmbers()
+        {
             for(int i=-5;i<=5;i++)
             {
-                var r=Quaternion.Euler(0,0,i*18);
-                Board(new Vector3(x,.636f,z)+r*Vector3.up*.27f,new(.082f,.11f,.227f),Weather(brick),r);
+                var ember=Color.Lerp(Dye(0xb22a0e),Dye(0xff982f),Roll());
+                ember.a=.2f;
+                Nodule(new(i*.036f,.467f,-.085f+Roll()*.069f),new(.031f,.014f+Roll()*.021f,.034f),ember);
             }
-            for(int i=-1;i<=1;i+=2)
-                Block(x+i*.269f,.507f,z,.109f,.192f,.22f,Weather(brick));
-            SplitStone(x,.409f,z-.041f,.689f,.068f,.274f,Slate);
+            return Join("Banked oven coals");
         }
 
         Mesh TimberLodge(int stage,string label)
         {
-            const float w=1.17f,d=.76f,eave=1.43f,rise=.596f;
+            const float w=1.17f,d=.76f,left=.914f,right=1.674f,peak=2.27f,ridge=.665f;
+            float Height(float x) => x<ridge ? Lerp(left,peak,(x+w)/(ridge+w)) : Lerp(peak,right,(x-ridge)/(w-ridge));
+            var wood=Dye(0xa26230);
             if(stage==0) Stakes(w,d);
             else
             {
                 for(int i=-7;i<=7;i++)
                     Block(i*.153f,.194f,Centre,.15f,.105f,1.54f,Weather(Bark));
-                for(int side=-1;side<=1;side+=2)
                 for(int end=-1;end<=1;end+=2)
-                    SplitStone(side*w,.17f,Centre+d*end,.287f,.32f,.298f,Weather(Stone));
+                foreach(float x in new[]{-w,.528f,w})
+                {
+                    float z=Centre+d*end;
+                    SplitStone(x,.166f,z,.246f,.327f,.248f,Weather(Stone));
+                    if(stage<2) continue;
+                    float h=Height(x);
+                    Post(x,(h+.31f)/2,z,.149f,h-.31f,.149f,Weather(wood));
+                    float dir=x==w ? -1 : 1;
+                    Beam(new(x,h-.346f,z),new(x,h,z-end*.322f),.101f,wood);
+                    if(x<0) Beam(new(x,h-.29f,z),new(x+.265f,Height(x+.265f),z),.091f,wood);
+                    else Beam(new(x,right-.306f,z),new(x+dir*.247f,right,z),.106f,wood);
+                }
             }
             if(stage>=2)
             {
-                Frame(w,d,eave,rise,Heart);
-                for(int side=-1;side<=1;side+=2)
                 for(int end=-1;end<=1;end+=2)
                 {
-                    float x=w*side,z=Centre+d*end;
-                    Post(x,.842f,z,.158f,1.14f,.158f,Weather(Heart));
-                    Block(x,.36f,z,.176f,.075f,.176f,Iron);
-                    Beam(new(x,eave-.463f,z),new(x-side*.469f,eave,z),.106f,Heart);
+                    float z=Centre+d*end;
+                    Block(.778f,right,z,.913f,.151f,.142f,wood);
+                    Post(ridge,(right+peak)/2,z,.101f,peak-right,.123f,wood);
+                    for(int i=0;i<=4;i++)
+                        Beam(new(w*end,Height(w*end),Centre+d*(i*.5f-1)),
+                            new(ridge,peak,Centre+d*(i*.5f-1)),.101f,wood);
                 }
+                foreach(float x in new[]{-w,.528f,ridge,w})
+                    Block(x,Height(x),Centre,.113f,.124f,2*d+.38f,wood);
             }
             if(stage>=3)
             {
                 for(int i=-9;i<=9;i++)
                 {
-                    float h=eave-.25f+rise*(1-Abs(i*.122f)/w);
+                    float h=Height(i*.122f)-.25f;
                     Block(i*.122f,.25f+h/2,Centre+d,.12f,h,.072f,Weather(Bark));
                 }
                 for(int i=0;i<8;i++)
-                    Block(-w,.829f,.04f+i*.152f,.073f,1.159f,.15f,Weather(Bark));
-                Block(0,eave+rise*.5f,Centre-d,.095f,rise,.096f,Heart);
+                    Block(-w,(left+.25f)/2,.04f+i*.152f,.073f,left-.25f,.15f,Weather(Bark));
             }
             if(stage>=4)
             {
-                Shingles(w,d,eave,rise,Dye(0x664332),Heart,true);
-                // A few uneven patches caught along the joints.
-                for(int i=0;i<32;i++)
-                {
-                    float x=Roll()*2.2f-1.1f,z=Centre+(Roll()-.5f)*1.54f;
-                    if(PerlinNoise(x*1.6f+9,z*2)<.51f) continue;
-                    Nodule(new(x,eave+rise*(1-Abs(x)/w)+.122f,z),new(.123f,.038f,.084f),
-                        Weather(Dye(0x727033)),false,-Sign(x)*27);
-                }
+                WorkshopRoof(w,d,ridge,peak,left,right,wood,true);
                 // Stops flank the live six-log bottom row, with the block outside it.
                 foreach(float x in new[]{-.869f,.489f})
                 {
@@ -1139,7 +1365,7 @@ namespace Hills
 
         void ChoppingBlock()
         {
-            var stump=new Vector3(.813f,.245f,-.21f);
+            var stump=new Vector3(.836f,.245f,-.448f);
             Log(stump,stump+Vector3.up*.434f,.24f,Bark,Heart,.932f);
             Log(stump+Vector3.up*.341f,stump+Vector3.up*.376f,.236f,Iron,Iron);
             for(int i=1;i<=3;i++)

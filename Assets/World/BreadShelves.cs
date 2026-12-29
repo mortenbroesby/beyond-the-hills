@@ -9,15 +9,16 @@ namespace Hills
         {
             public Site Site;
             public Transform Board;
-            public MeshRenderer Fire;
-            public bool Input;
+            public MeshRenderer Fire,Coals,Oven;
+            public MeshRenderer[] Batch;
+            public bool Input,HeatSet;
             public bool Counter => Site.Kind==Kind.Bakery && !Input;
             public Good Good;
             public int Count;
             public readonly List<MeshFilter> Pieces=new();
         }
 
-        Mesh breadShelf;
+        Mesh breadShelf,ovenEmbers;
         readonly List<Shelf> shelves=new();
 
         void AddShelf(Transform house,Site site,bool input)
@@ -46,10 +47,23 @@ namespace Hills
             if(counter)
             {
                 board.localScale=Vector3.one;
-                board.localPosition=new Vector3(-.089f,.319f,-.509f);
+                board.localPosition=new Vector3(-.06f,.319f,-.437f);
+                shelf.Oven=house.Find("Structure").GetComponent<MeshRenderer>();
                 shelf.Fire=DrawFire(house);
-                shelf.Fire.transform.localPosition=new Vector3(-1.006f,.447f,-.465f);
-                shelf.Fire.transform.localScale=new Vector3(.45f,.202f,1);
+                const float x=BuildingModel.OvenX;
+                shelf.Fire.transform.localPosition=new Vector3(x,.476f,-.115f);
+                shelf.Fire.transform.localScale=new Vector3(.224f,.146f,1);
+                if(!ovenEmbers) ovenEmbers=Keep(new BuildingModel().OvenEmbers());
+                shelf.Coals=Draw("Embers",ovenEmbers,solidSurface,house);
+                shelf.Coals.transform.localPosition=Vector3.right*x;
+                shelf.Batch=new MeshRenderer[3];
+                for(int i=0;i<3;i++)
+                {
+                    var dough=shelf.Batch[i]=Draw("Baking loaf",loaf,solidSurface,house);
+                    dough.transform.localPosition=new Vector3(x+(i==2 ? 0 : (i*2-1)*.11f),
+                        .45f-loaf.bounds.min.y*.387f,i==2 ? -.21f : -.346f);
+                    dough.transform.localScale=Vector3.one*.387f;
+                }
             }
             shelves.Add(shelf);
         }
@@ -74,7 +88,15 @@ namespace Hills
             int active=0,display=0;
             foreach(var shelf in shelves)
             {
-                if(shelf.Fire && shelf.Fire.enabled!=town.Baking(shelf.Site)) throw new System.Exception("Oven fire");
+                if(shelf.Counter)
+                {
+                    bool hot=town.Baking(shelf.Site);
+                    int inside=0;
+                    foreach(var piece in shelf.Batch) if(piece.enabled) inside++;
+                    if(shelf.Fire.enabled!=hot || shelf.Coals.enabled!=hot ||
+                        inside!=(hot ? (shelf.Site.NextBreadBonus ? 3 : 2) : 0))
+                        throw new System.Exception("Oven fire or baking batch");
+                }
                 int before=active;
                 for(int n=0;n<shelf.Pieces.Count;n++)
                 {
@@ -120,7 +142,21 @@ namespace Hills
             {
                 var shelf=shelves[i];
                 if(!shelf.Board || !shelf.Board.gameObject.activeInHierarchy) { shelves.RemoveAt(i); continue; }
-                if(shelf.Fire) shelf.Fire.enabled=town.Baking(shelf.Site);
+                if(shelf.Counter)
+                {
+                    bool baking=town.Baking(shelf.Site);
+                    if(shelf.Fire.enabled!=baking || !shelf.HeatSet)
+                    {
+                        shelf.Oven.GetPropertyBlock(props);
+                        props.SetFloat("_Baking",baking ? 1 : 0);
+                        shelf.Oven.SetPropertyBlock(props);
+                        shelf.HeatSet=true;
+                        shelf.Fire.enabled=shelf.Coals.enabled=baking;
+                    }
+                    int batch=baking ? ProductionCatalog.Batch(Good.Bread).Yield+
+                        (shelf.Site.NextBreadBonus && town.Learned(Study.BatchBaking) ? 1 : 0) : 0;
+                    for(int n=0;n<shelf.Batch.Length;n++) shelf.Batch[n].enabled=n<batch;
+                }
                 var (good,count)=ShelfContents(shelf,bread);
                 if(count==shelf.Count && good==shelf.Good) continue;
                 shelf.Count=count;
@@ -134,9 +170,9 @@ namespace Hills
                     if(n>=count) continue;
                     var mesh=unit.sharedMesh=SolidLoad(good);
                     float scale=count>=2 && good==Good.Bread ? Mathf.Min(.85f,.88f/count/mesh.bounds.size.x) : 1;
-                    if(shelf.Counter) scale=.635f;
+                    if(shelf.Counter) scale=.54f;
                     unit.transform.localScale=Vector3.one*scale;
-                    unit.transform.localPosition=new Vector3((n-(count-1)*.5f)*(shelf.Counter ? .35f : .92f/count),
+                    unit.transform.localPosition=new Vector3((n-(count-1)*.5f)*(shelf.Counter ? .3f : .92f/count),
                         .352f-mesh.bounds.min.y*scale,0);
                 }
             }
