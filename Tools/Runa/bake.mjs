@@ -125,6 +125,36 @@ for (const { u, v, map, c, arm } of vertices) {
   byte(map + 1);
 }
 for (const i of indices) short(i);
+// Keep the source shoulder beat and the slightly later wrist reversal.
+// Aim the bones before skinning so the sleeve, hand and nails move together.
+function runningArms() {
+  const restore = [];
+  for (const side of ['L', 'R']) {
+    const upper = scene.getObjectByName('Upper' + side);
+    const elbow = scene.getObjectByName('Elbow' + side);
+    const wrist = scene.getObjectByName('Wrist' + side);
+    const sign = side === 'L' ? 1 : -1;
+    const position = (bone) => bone.getWorldPosition(new T.Vector3());
+    const pitch = (v) => Math.atan2(v.z, -v.y);
+    const swing = pitch(position(elbow).sub(position(upper)));
+    const follow = pitch(position(wrist).sub(position(elbow)));
+    function aim(bone, end, angle, outward) {
+      restore.push([bone, bone.quaternion.clone()]);
+      const from = position(end).sub(position(bone)).normalize();
+      const to = new T.Vector3(sign * outward, -Math.cos(angle), Math.sin(angle)).normalize();
+      const turn = new T.Quaternion().setFromUnitVectors(from, to);
+      const parent = bone.parent.getWorldQuaternion(new T.Quaternion());
+      bone.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent));
+    }
+    const forward = T.MathUtils.smoothstep(swing, -1.35, .18);
+    aim(upper, elbow, .75 * swing + .22, .29 - .09 * forward);
+    aim(elbow, wrist, 1.28 * follow + .70, .04 - .38 * forward);
+  }
+  scene.updateMatrixWorld(true);
+  return () => {
+    for (const [bone, rotation] of restore) bone.quaternion.copy(rotation);
+  };
+}
 function sample() {
   const p = new T.Vector3();
   for (const { o, i } of vertices) {
@@ -139,7 +169,9 @@ for (const name of ['Walk', 'Run']) {
   const duration = play(name);
   for (let i = 0; i < frames; i++) {
     pose((duration * i) / frames);
+    const restore = name === 'Run' ? runningArms() : null;
     sample();
+    restore?.();
   }
 }
 if (offset !== buf.length) throw Error('Unexpected mesh layout');
