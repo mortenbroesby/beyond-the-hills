@@ -69,12 +69,14 @@ namespace Hills
             int renewal=Planning && Trees.Count<3 && FirSeeds>0 ?
                 Sites.FindIndex(s=>s.Kind==Kind.Forester && s.Complete && s.GroveSet && !s.Suspended) : -1;
             if(renewal>0 && renewal!=Priority) Assign(renewal,relief);
+            // Relief includes anyone the regular roster could offer, plus a shared carrier.
+            ulong searches=relief.RoutineSearchMask();
             for (int i = 1; i < Sites.Count; i++)
                 if (i != Priority && i!=renewal && i!=supply && (!directed || Sites[i].Complete) &&
                     !(needsBread && Sites[i].Complete && Sites[i].Kind==Kind.Bakery))
                 {
                     bool cover=!Sites[i].Complete || (foraging && Sites[i].Kind==Kind.Woodcutter);
-                    Assign(i,cover ? relief : scheduler);
+                    Assign(i,cover ? relief : scheduler,search:(searches & (1UL << (i & 63)))!=0);
                 }
             RecordShifts();
             Provision(scheduler);
@@ -222,7 +224,7 @@ namespace Hills
             else { s.Observation=SiteActivity.Paused; s.Status="Waiting for power"; }
         }
 
-        void Assign(int index, WorkerScheduler scheduler,bool appointment=false)
+        void Assign(int index, WorkerScheduler scheduler,bool appointment=false,bool search=true)
         {
             Site s = Sites[index];
             if(s.Complete && !appointment && (s.Kind==Kind.Forager || s.Kind!=Kind.Farm && s.HutFace>=0)) return;
@@ -252,7 +254,7 @@ namespace Hills
                     return;
                 }
             }
-            var (free, assigned, occupant) = scheduler.Staff(s, index, this);
+            var (free, assigned, occupant) = search ? scheduler.Staff(s, index, this) : default;
             if (occupant != null)
             {
                 if(appointment && s.Kind!=Kind.Farm && occupant.Face!=s.HutFace) s.Status="Waiting for "+occupant.Name;
