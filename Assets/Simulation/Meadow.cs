@@ -255,19 +255,34 @@ namespace Hills
             return "";
         }
 
+        void ClearManualRoute(Worker w)
+        {
+            Independent=false;
+            HasTarget=HeadingUnderground=PackHarvest=false;
+            RowLeft=0;
+            ChopTicks=0;
+            Tool=PlotKind.Walk;
+            w.Steps=w.Cursor=0;
+            w.Path.Clear();
+            w.Revision=-1;
+        }
+
+        public bool StopCutting()
+        {
+            if(!GuidingHero || !HasTarget || Tool!=PlotKind.Fell || Independent || !PackHarvest) return false;
+            var w=Workers[Controlled];
+            if(w.Task!=Work.Manual) return false;
+            ClearManualRoute(w);
+            w.Status="Under your control";
+            return true;
+        }
+
         void StepControl(Worker w,float steerX,float steerZ)
         {
             if (Depth > 0) { StepMine(w); return; }
             if(steerX!=0 || steerZ!=0)
             {
-                Independent=false;
-                HasTarget=HeadingUnderground=PackHarvest=false;
-                RowLeft=0;
-                ChopTicks=0;
-                Tool=PlotKind.Walk;
-                w.Steps=w.Cursor=0;
-                w.Path.Clear();
-                w.Revision=-1;
+                ClearManualRoute(w);
                 WalkFree(w,steerX,steerZ);
                 return;
             }

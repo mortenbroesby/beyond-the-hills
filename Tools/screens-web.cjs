@@ -79,14 +79,16 @@ async function journey(browser,phone) {
     ])
     await wait()
     await snap('arrival')
-    await click(w-41,h-46) // Actions
+    const dock=Math.max(140,w-302)
+    const actions=dock+(phone?79:91)
+    await click(actions,h-46) // Actions
     await click(w-313,h-278) // Build
     await click(w-195,h-111) // Shelter
     await click(w/2+72,h-41) // Build shelter
     // Wait for the Actions label. The progress card occupies the same space as Cook.
-    await waitForPanel('shelter actions',()=>region(w-64,h-40,48,22))
+    await waitForPanel('shelter actions',()=>region(actions-24,h-40,48,22))
     await snap('shelter')
-    await click(w-41,h-46)
+    await click(actions,h-46)
     await click(w-195,h-135) // Found village
     await click(w/2+100,h-41) // Confirm site
     await click(w/2+72,h-41) // Call the cart
@@ -102,7 +104,7 @@ async function journey(browser,phone) {
     const hero=await header()
     const matches=async expected=>similar(expected,await header())
     assert.ok(hero.some(Boolean),'resident HUD')
-    await click(w-(phone?85:100),h-44)
+    await click(dock+(phone?29:33),h-44)
     await snap('pack')
     assert.ok(await headingVisible(await region(w/2-70,h/2-236,140,24)),'pack heading')
     assert.ok(!await matches(hero),'open pack')
@@ -159,8 +161,7 @@ async function journey(browser,phone) {
     await snap('scrolled')
     await click(w-41,bookY+29)
     await build()
-    await click(bookX+44,bookY+140) // Expand turf cottage
-    await click(bookX+44,bookY+245) // Place cottage
+    await click(bookX+44,bookY+140) // Preview turf cottage directly
     await snap('preview')
     assert.ok(await navy(await region(w/2-102,h-105,204,44))>.55,'project preview')
     await click(w/2+135,h-40) // Cancel

@@ -315,6 +315,12 @@ namespace Hills
         // order actually added or removed a plot or consumed a wild patch.
         void FieldOutcome(PlotKind order,int before,bool packing,Worker worker)
         {
+            if(order==PlotKind.Fell && packing)
+            {
+                int logs=worker.Count(Good.Log);
+                Notice(logs>before ? $"+1 log · {logs} in pack" : worker.Status);
+                return;
+            }
             if(order==PlotKind.Hoe)
             {
                 if(town.GroundActions!=before && town.Prepared(town.RowStart,town.TargetGZ) && WalkingMode && panel==Panel.Map)

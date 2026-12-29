@@ -148,6 +148,7 @@ static class FishingBankChecks
 
     public static void Run()
     {
+        NearbyActionChecks.Run();
         ReelChecks();
         AutomaticCasts();
         Survey(Valley.Meadow,3,0,false);

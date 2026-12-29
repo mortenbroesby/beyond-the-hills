@@ -41,7 +41,7 @@ namespace Hills
         }
 
         static readonly InnPage[] BookTabs={InnPage.Journal,InnPage.Requests,InnPage.Angling,InnPage.StoneBook,InnPage.Market,InnPage.Gems};
-        static readonly string[] BookNames={"Letters","River lamp","Fish log","Last Stone","Market days","Gemstones"};
+        static readonly string[] BookNames={"Today","River lamp","Fish log","Last Stone","Market days","Gemstones"};
 
         void IllustratedJournal()
         {
@@ -122,6 +122,11 @@ namespace Hills
             {
                 if(MailButton(paper.x,foot,paper.width*.42f,"Back")) { LeaveInnPage(); return; }
                 if(MailButton(paper.x+paper.width*.42f+4,foot,paper.width*.58f-4,"Close journal")) { CloseTrail(); return; }
+            }
+            if(innPage==InnPage.Journal)
+            {
+                if(TodayOpportunity(paper)) return;
+                paper.yMin+=130;
             }
             if(LetterFolder) JournalLetters(paper);
             else if(innPage==InnPage.Gems) GemCollection(paper);

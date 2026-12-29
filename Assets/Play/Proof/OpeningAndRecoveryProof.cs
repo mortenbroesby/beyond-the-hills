@@ -307,12 +307,12 @@ namespace Hills
                 var slots=town.Workers[town.Controlled].Slots;
                 slots[2]=slots[3]=new PackSlot {Good=Good.Stone,Count=1};
                 RefreshScreen();
-                if(narrow && StickCentre.y!=H-145) throw new Exception("Make room for four slots");
+                if(StickCentre.y!=H-70) throw new Exception("Inventory must not move steering");
             }
-            void CheckHiddenBar()
+            void CheckHiddenBar(bool fishing=false)
             {
-                if(StickCentre.y!=H-70 || hitLayer.Q<ScreenAction>("Pack")!=null)
-                    throw new Exception("Anchor movement when the quick bar is hidden");
+                if(StickCentre.y!=H-70 || (hitLayer.Q<ScreenAction>("Pack")==null)!=fishing)
+                    throw new Exception("Keep steering fixed through selection and cast");
             }
             void Tree()
             {
@@ -361,15 +361,18 @@ namespace Hills
                     break;
                 case 5: CrowdQuickSlots(); Shore(); CheckHiddenBar(); Shot("Shore"); break;
                 case 6:
-                    GuestAction("Fish nearby");
+                    var bank=resourceCell.Value;
+                    GuestAction("Fish");
+                    var angler=town.Workers[town.Controlled];
+                    if(angler.PickupX!=bank.x || angler.PickupZ!=bank.y) throw new Exception("Wrong bank");
                     if(town.Workers[town.Controlled].Task!=Work.Fishing) throw new Exception("Explicit fish");
-                    CheckHiddenBar();
+                    CheckHiddenBar(true);
                     StartValley(saved);
                     break;
                 case 7:
                     Tree();
                     var tree=selectedTree;
-                    GuestAction("Cut tree");
+                    GuestAction("Cut "+tree.Species.ToString().ToLowerInvariant());
                     if(!town.HasTarget || town.Tool!=PlotKind.Fell || town.TargetGX!=tree.GX ||
                         town.TargetGZ!=tree.GZ || !town.PackHarvest) throw new Exception("Cut selected tree");
                     break;
@@ -422,7 +425,7 @@ namespace Hills
 
         ProofAction CheckMail(int step)
         {
-            if(step<=2) return CheckMeadow(step);
+            if(step<=2) return CheckMeadow(step,leaveMail:true);
             bool Offered() => hitLayer.Q<ScreenAction>("Later")!=null;
             switch(step)
             {
@@ -483,7 +486,8 @@ namespace Hills
                     Shot("NewDay");
                     break;
                 case 11:
-                    GuestAction("Read");
+                    if(Offered()) throw new Exception("Repeat invitation");
+                    GuestAction("Journal"); GuestAction("Edda · Tonight at the Lantern");
                     if(innPage!=InnPage.Read || reading!=Letter.Edda || town.UnreadLetters!=0 ||
                         town.InvitedDay!=0 || town.HasTarget) throw new Exception("Daily delivery or unasked reply");
                     Shot("Invitation");
@@ -493,7 +497,7 @@ namespace Hills
                     if(panel!=Panel.Map || town.InvitedDay!=0 || !Personal) throw new Exception("Leave invitation");
                     StartValley(null,Town.NewJourney(13));
                     toast="";
-                    GuestAction("Open");
+                    GuestAction("Today"); GuestAction(MailLabel);
                     if(innPage!=InnPage.Inbox || town.UnreadLetters!=2) throw new Exception("Open a batch safely");
                     GuestAction("Back"); GuestAction("Back");
                     if(Offered() || town.UnreadLetters!=2) throw new Exception("Batch repeated");
@@ -529,7 +533,7 @@ namespace Hills
                 case 18: GuestAction("River lamp"); GuestAction("Play as Runa"); GuestAction("River lamp"); Shot("RequestsTab"); break;
                 case 19: GuestAction("Last Stone"); Shot("StoneTab"); break;
                 case 20:
-                    GuestAction("Letters");
+                    GuestAction("Today");
                     if(town.UnreadLetters!=3 || town.InvitedDay!=0 || town.HasTarget || journalOffset!=0)
                         throw new Exception("Tabs changed the journey");
                     var tap=listArea.position+new Vector2(70,LetterHeight*1.5f);
@@ -1444,7 +1448,7 @@ namespace Hills
 
         ProofAction CheckNearby(int step)
         {
-            if(step<=2) return CheckMeadow(step);
+            if(step<=2) return CheckMeadow(step,leaveMail:true);
             if(step==20 || step==21)
             {
                 RefreshScreen();
@@ -1569,14 +1573,12 @@ namespace Hills
                 if(door==null || person==null || door.key.Item1.Overlaps(person.key.Item1) ||
                     hitLayer.Q<ScreenAction>("Next nearby")!=null) throw new Exception("Separate door and conversation");
                 var owner=town.Workers[town.Controlled];
-                for(int i=0;i<QuickCount;i++)
-                    if((hitLayer.Q<ScreenAction>("Slot "+(i+1))!=null)==owner.Slots[i].Empty)
-                        throw new Exception("Show only occupied slots");
                 if(!town.MoveSlot(0,4)) throw new Exception("Move tool to fifth slot");
                 RefreshScreen();
-                GuestAction("Slot 5");
+                CheckDock();
+                QuickSelect(4);
                 if(owner.Selected!=4 || owner.Equipped!=4 || hitLayer.Q<ScreenAction>("Slot 1")!=null)
-                    throw new Exception("Keep the original slot number");
+                    throw new Exception("Keep keyboard shortcuts without an equipment row");
                 Shot("Meet");
             }
             if(step==18)
@@ -1585,7 +1587,7 @@ namespace Hills
                 for(int i=0;i<QuickCount;i++)
                     if(owner.Slots[i].Empty) owner.Slots[i]=new PackSlot {Good=Good.Log,Count=1};
                 RefreshScreen();
-                var first=hitLayer.Q<ScreenAction>("Slot 1").key.Item1;
+                var first=hitLayer.Q<ScreenAction>("Pack").key.Item1;
                 if(first.Overlaps(new Rect(StickCentre.x-61,StickCentre.y-61,122,122)))
                     throw new Exception("Full bar obscures movement");
                 Shot("FullBar");
@@ -1992,7 +1994,7 @@ namespace Hills
                     for(int i=0;i<QuickCount;i++)
                         if(runa.Slots[i].Empty) runa.Slots[i]=new PackSlot {Good=Good.Log,Count=1};
                 RefreshScreen();
-                var bar=zones.Find(r=>Mathf.Abs(r.yMax-(H-7))<.01f && r.x==QuickStart()-5);
+                var bar=zones.Find(r=>Mathf.Abs(r.yMax-(H-7))<.01f && r.x==(MeadowControls ? Mathf.Max(140,W-302) : QuickStart()-5));
                 if(bar.height<104 || bar.Overlaps(new Rect(StickCentre.x-61,StickCentre.y-61,122,122)))
                     throw new Exception("Activity must share the quick bar and clear the stick "+bar);
                 Shot("Trout"+step);
@@ -3639,7 +3641,7 @@ namespace Hills
             return ProofAction.Hold;
         }
 
-        ProofAction CheckMeadow(int step)
+        ProofAction CheckMeadow(int step,bool leaveMail=false)
         {
             void Press(string caption)
             {
@@ -3661,7 +3663,7 @@ namespace Hills
                     break;
                 case 2:
                     Press("Start as Runa");
-                    if(!Personal || !town.SeekingHome || town.Workers.Count!=1 || !Save())
+                    if(!Personal || !town.SeekingHome || town.Workers.Count!=1 || saved==null)
                         throw new Exception("Expected a saveable, unclaimed meadow");
                     string current=saved.Build;
                     saved.Build="foreign";
@@ -3669,10 +3671,11 @@ namespace Hills
                     saved.Build=current;
                     RefreshScreen();
                     if(hitLayer.Q<ScreenAction>("Actions")==null || hitLayer.Q<ScreenAction>("Journal")==null || hitLayer.Q<ScreenAction>("Pause")!=null ||
-                        hitLayer.Q<ScreenAction>("Fish")!=null || artLayer.Q<Medallion>()==null || hitLayer.Q<ScreenAction>("Runa")==null)
+                        (hitLayer.Q<ScreenAction>("Fish")!=null && suggestion?.IsFish!=true) || artLayer.Q<Medallion>()==null || hitLayer.Q<ScreenAction>("Runa")==null)
                         throw new Exception("Expected a quiet trail header and folded actions");
                     if(hitLayer.Q<ScreenAction>("Shelter")!=null)
                         throw new Exception("Settlement belongs in Camp");
+                    if(leaveMail) break;
                     Press("Journal");
                     Press("River lamp"); Press("Runa’s day");
                     if(panel!=Panel.Lantern || innPage!=InnPage.Care) throw new Exception("Care through the journal");
@@ -3765,6 +3768,7 @@ namespace Hills
                     Press("Build");
                     Press("Pack up");
                     if(town.HasStop || town.Day!=2 || town.Timber!=0) throw new Exception("Breakfast departure");
+                    Press("Actions"); Press("Gather");
                     Press("Cut fir");
                     Advance(14);
                     if(town.Timber!=1) throw new Exception("Timber in pack");

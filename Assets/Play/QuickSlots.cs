@@ -118,6 +118,7 @@ namespace Hills
         float activityHeight;
         void QuickBar(string activity=null)
         {
+            if(MeadowControls) { PersonalDock(activity); return; }
             var w=town.Workers[town.Controlled];
             float left=PackLeft,top=H-74,pitch=QuickPitch,start=QuickStart();
             float width=W-start-3;
@@ -133,15 +134,7 @@ namespace Hills
                 next+=pitch;
             }
             if(CommandSlot(left,top,15,"Pack")) Open(Panel.Pack);
-            if(CommandSlot(left+(narrow ? 49 : 58),top,7,MeadowControls ? "Actions" : "Tools"))
-            {
-                if(!MeadowControls) { orders=true; return; }
-                skyMenu=false;
-                ClearWorldChoice();
-                choosingWork=false;
-                neighbourPage=-1;
-                trailPage=TrailPage.Actions;
-            }
+            if(CommandSlot(left+(narrow ? 49 : 58),top,7,"Tools")) orders=true;
         }
 
         bool CommandSlot(float x,float y,int icon,string title)

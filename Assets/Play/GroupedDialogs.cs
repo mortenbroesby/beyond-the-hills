@@ -397,7 +397,7 @@ namespace Hills
             bool blocked=removal && (site==0 || building.HasBelongings || building.Motor);
             string message=panel==Panel.StartOver && town?.StressTest==true ?
                 "Replace only the test save with a fresh village of 32 residents?" :
-                panel==Panel.StartOver ? "Replace your saved settlement with a new valley?" :
+                panel==Panel.StartOver ? "Replace this save?\n"+SavedValleyLabel :
                 !removal ? "Leave Beyond the Hills?" :
                 site==0 ? "The village hall is protected." :
                 building.Motor ? "Recover the motor in Motor · Grid before demolishing the sawmill." :

@@ -250,6 +250,7 @@ namespace Hills
 
         void ClearWorldChoice()
         {
+            ClearSuggestion();
             if(resourceCell.HasValue && world) world.HideGarden();
             pickedNeighbour=null;
             selectedTree=null;
@@ -270,7 +271,12 @@ namespace Hills
             foreach(var tree in town.Trees)
                 if(Town.Parent(tree.GX)==cell.x && Town.Parent(tree.GZ)==cell.y)
                 { selectedTree=tree; break; }
-            if(!rock && selectedTree==null && !town.FishingSpot(cell.x,cell.y)) return false;
+            if(!rock && selectedTree==null && !town.FishingSpot(cell.x,cell.y))
+            {
+                if(!town.Water(cell.x,cell.y) || town.BankByWater(cell.x,cell.y,InWorkView) is not NearbyActionTarget bank)
+                    return false;
+                cell=new Vector2Int(bank.X,bank.Z);
+            }
             choosingWork=false;
             neighbourPage=-1;
             resourceCell=cell;
@@ -287,22 +293,21 @@ namespace Hills
             if(!town.CanArrangePack || !town.GuidingHero || !WalkingMode || paused ||
                 (tree!=null ? !town.Trees.Contains(tree) : !rock && !town.FishingSpot(cell.x,cell.y)))
             { ClearWorldChoice(); return false; }
+            if(!rock)
+            {
+                PersonalDock(null,true);
+                return true;
+            }
             float x=W-248,y=H-(town.SoloJourney ? 172 : 250);
             HudPanel(x,y,238,162);
-            string title=rock ? "Boulder" : tree==null ? "Riverbank" : tree.Species.ToString();
-            string issue=rock ? town.SpotIssue(Town.Fine(cell.x),Town.Fine(cell.y),PlotKind.Break) : tree==null ? null :
-                town.SpotIssue(tree.GX,tree.GZ,PlotKind.Fell) ??
-                (town.Workers[town.Controlled].Room(Good.Log)==0 ? "Pack full" : null);
-            if(rock) Emblem(x+8,y+7,42,15);
-            else ActionIcon(x+8,y+7,42,tree==null ? MarkArt.Fish : MarkArt.Axe);
-            Label(x+50,y+2,182,26,title,18,true,Gold);
-            Label(x+49,y+26,184,26,issue ?? (rock ? $"Flint pick · +{Town.BoulderYield} stone" : tree==null ? "Nearest known bank" : "1 log to your pack"),14);
-            if(Button(x+6,y+55,226,rock ? "Break boulder" : tree==null ? "Fish nearby" : "Cut tree",true,issue==null,16,48))
+            string issue=town.SpotIssue(Town.Fine(cell.x),Town.Fine(cell.y),PlotKind.Break);
+            Emblem(x+8,y+7,42,15);
+            Label(x+50,y+2,182,26,"Boulder",18,true,Gold);
+            Label(x+49,y+26,184,26,issue ?? $"Flint pick · +{Town.BoulderYield} stone",14);
+            if(Button(x+6,y+55,226,"Break boulder",true,issue==null,16,48))
             {
                 ClearWorldChoice();
-                if(rock) Notice(town.Tend(Town.Fine(cell.x),Town.Fine(cell.y),PlotKind.Break));
-                else if(tree!=null) Notice(town.Tend(tree.GX,tree.GZ,PlotKind.Fell,true));
-                else if(!town.FishFromShore()) Notice("Walk closer to a riverbank");
+                Notice(town.Tend(Town.Fine(cell.x),Town.Fine(cell.y),PlotKind.Break));
             }
             if(Button(x+6,y+108,122,"Walk here",size:16,h:48))
             {
@@ -418,15 +423,16 @@ namespace Hills
                 town.AtInn ? (town.InnEvening ? "Lantern Inn · The table is open" : "Lantern Inn · A bed for the night") :
                 town.AtPost ? "Signe · The trading post" : town.AtFire ?
                 (town.TemporaryFire ? "Campfire · No land claimed" : town.SoloCabin ? "Runa’s cabin" : "Shelter") :
-                town.HasStop ? "Your fire is waiting" : town.Timber==0 ? "Cut a fir for another log" : "";
+                town.HasStop ? "Your fire is waiting" : "";
             string primary=
                 town.SoloCabin && town.AtCabin(town.Sites[0]) ? "Enter cabin" :
                 town.AtFire ? "Cook" : town.AtInn ? "Lantern Inn" : town.AtPost ? "Talk to Signe" :
-                town.HasStop ? "Walk to camp" : town.Timber==0 ? "Cut fir" : null;
+                town.HasStop ? "Walk to camp" : null;
             string hint=CareHint;
             if(!string.IsNullOrEmpty(hint)) status=hint;
             bool travelling=town.HasTarget && string.IsNullOrEmpty(hint);
             QuickBar(travelling ? status : null);
+            if(choosingTarget) return;
             y-=activityHeight;
             if(primary==null)
             {
@@ -453,7 +459,6 @@ namespace Hills
                 case "Lantern Inn": ShowInnPage(InnPage.Door); break;
                 case "Talk to Signe": trailPage=TrailPage.Neighbour; break;
                 case "Walk to camp": WalkFromLetter(town.StopX,town.StopZ+1); break;
-                case "Cut fir": Notice(town.ChopNearestFir()); break;
             }
         }
 

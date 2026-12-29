@@ -45,6 +45,7 @@ namespace Hills
 
         void OnApplicationFocus(bool focus)
         {
+            if(!focus) { pressGeneration++; pending=null; }
             if(focus || !playing || !town.FightingFish) return;
             liftPointer=null;
             town.Pulling=false;

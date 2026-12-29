@@ -198,6 +198,7 @@ namespace Hills
             neighbourPage=-1;
             choosingWork=false;
             draggingList=draggingThumb=false;
+            if(p==Panel.Requests) requestFromToday=panel==Panel.Lantern;
             if(p==Panel.Mayor) ReadMayorPriority();
             if(p==Panel.FreeTime) scheduleOrigin=panel is Panel.People or Panel.Mayor ? panel : Panel.Map;
             if(p==Panel.Ledger) ReadLedger();
@@ -251,7 +252,7 @@ namespace Hills
             if(panel==Panel.Planner) return;
             if(GroupedPanel) { CloseDialog(); return; }
             if(skyMenu) { skyMenu=false; return; }
-            if(resourceCell.HasValue || pickedNeighbour!=null) { ClearWorldChoice(); return; }
+            if(choosingTarget || resourceCell.HasValue || pickedNeighbour!=null) { ClearWorldChoice(); return; }
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }
             if(panel==Panel.PersonalMeals) { CloseTrail(); return; }
             if(panel==Panel.Map && trailPage==TrailPage.Found && placingHall) { trailPage=TrailPage.Walk; return; }
@@ -263,6 +264,7 @@ namespace Hills
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Food) { Open(foodOrigin); return; }
+            if(panel==Panel.Requests && requestFromToday) { ShowInnPage(InnPage.Journal); return; }
             if(panel is Panel.Gathering or Panel.Requests or Panel.Restorations) { Open(Panel.Mayor); return; }
             if(panel==Panel.StaveHall) { Open(Panel.Projects); page=projectPage; return; }
             if(panel==Panel.Supplies) { Open(Panel.Projects); page=projectPage; return; }
@@ -556,6 +558,17 @@ namespace Hills
 
         void ReadShortcut()
         {
+            // Queue the already displayed control. A fresh target cannot inherit the key press.
+            if(MeadowControls && WalkingMode && !ScreenActionFocused && !paused && !skyMenu &&
+                !pinching && !dragging && !steering && pending==null && Input.GetKeyDown(KeyCode.F))
+            {
+                for(int i=0;i<hitLayer.childCount;i++)
+                    if(hitLayer[i] is ScreenAction action && action.subject.HasValue && !choosingTarget)
+                    {
+                        pending=action;
+                        return;
+                    }
+            }
             if(town.SoloJourney)
             {
                 if(WalkingMode && Input.GetKeyDown(KeyCode.I)) { Open(Panel.Pack); return; }
@@ -619,7 +632,7 @@ namespace Hills
             int broken=town.BrokenBoulders.Count;
             BeginTickSample();
             bool busy=panel!=Panel.Map || !WalkingMode || resourceCell.HasValue || pickedNeighbour!=null ||
-                skyMenu || choosingWork || neighbourPage>=0 || site>=0 || follow>=0;
+                skyMenu || choosingTarget || choosingWork || neighbourPage>=0 || site>=0 || follow>=0;
             bool mining=town.Cave.ExtractionTicks>0;
             int level=town.Cave.Level,seam=mining ? town.Cave.Outcrop : -1;
             var changes=seconds>0 ? town.Tick(seconds,input.Drive.x,input.Drive.y,busy) : default;
@@ -670,6 +683,7 @@ namespace Hills
                 Resident=game.Personal ? town.Workers[town.Controlled] : null;
                 Order=Resident!=null && town.HasTarget ? town.Tool : PlotKind.Walk;
                 TargetsBefore=Order switch {
+                    PlotKind.Fell=>Resident.Count(Good.Log),
                     PlotKind.Gather=>town.Finds.Count,
                     PlotKind.Plant or PlotKind.Hoe=>town.GroundActions,
                     _=>town.Plots.Count
@@ -823,6 +837,7 @@ namespace Hills
                     return new Vector2(76,H-167);
                 }
                 if(panel==Panel.Cave) return new Vector2(70,H-70);
+                if(MeadowControls) return new Vector2(70,H-70);
                 bool aboveSlots=Personal && (!town.SoloJourney || JourneyDockVisible) && QuickStart()-5<136;
                 return new Vector2(70,H-(aboveSlots ? 145+activityHeight : 70));
             }
@@ -866,6 +881,7 @@ namespace Hills
                 return;
             }
             if(paused) return;
+            pressGeneration++;
             if(town.HelpingVillage) town.ResumeRuna();
             town.Hold();
             town.StopFishing();
@@ -907,6 +923,7 @@ namespace Hills
         {
             if(count<2 && !pinching) return false;
             dragging=steering=false;
+            pressGeneration++;
             pinching=count>0;
             if(count!=2) previousPair=default;
             return true;
@@ -1133,7 +1150,6 @@ namespace Hills
 
         void Pick(Vector2 point)
         {
-            if(Personal && town.FoundedVillage) town.ResumeRuna();
             Vector2 at=world.GroundAt(point);
             var cell=Anchor(at);
             ClearWorldChoice();

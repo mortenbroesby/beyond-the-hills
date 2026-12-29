@@ -54,7 +54,7 @@ namespace Hills
                 alignment=TextAnchor.MiddleLeft;
                 Label(left+14,bottom-66,cardWidth-52,30,name,22,true,Cream);
                 Label(left+14,bottom-37,cardWidth-40,29,hills ? "Shape slopes and build into hills." :
-                    "Open fields beside a winding river.",15,false,new Color32(219,230,235,255));
+                    "Build on level ground by the river.",15,false,new Color32(219,230,235,255));
                 alignment=prior;
                 Label(left+cardWidth-37,bottom-60,28,44,"›",32,true,Gold);
                 return ActionAt(hit,name);

@@ -1,0 +1,188 @@
+using System.Collections.Generic;
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Hills
+{
+    public sealed partial class ValleyGame
+    {
+        readonly List<NearbyActionTarget> nearbyWork=new();
+        NearbyActionTarget? suggestion, markedWork;
+        float focusSince;
+        bool choosingTarget, drewWork;
+        int choiceStart, pressGeneration;
+
+        bool InWorkView(int x,int z)
+        {
+            var p=world.View.WorldToScreenPoint(world.Ground(x,z));
+            var h=HudPoint(p);
+            return p.z>0 && h.x>8 && h.x<W-8 && h.y>72 && h.y<H-85 &&
+                (!(Input.touchSupported || ShowProofStick) || Vector2.Distance(h,StickCentre)>62);
+        }
+
+        void ClearSuggestion()
+        {
+            if(markedWork.HasValue && world && !resourceCell.HasValue && gardenTool==PlotKind.Walk && tool==Tool.Inspect)
+                world.HideGarden();
+            markedWork=suggestion=null;
+            choosingTarget=false;
+            choiceStart=0;
+        }
+
+        void MarkWork(NearbyActionTarget t)
+        {
+            if(markedWork==t) return;
+            markedWork=t;
+            world.ShowSpot(t.Tree?.GX ?? Town.Fine(t.X),t.Tree?.GZ ?? Town.Fine(t.Z),
+                t.IsFish ? PlotKind.Gather : PlotKind.Fell,t.Ready);
+        }
+
+        static string WorkVerb(NearbyActionTarget t) =>
+            t.IsFish ? "Fish" : "Cut "+t.Tree.Species.ToString().ToLowerInvariant();
+
+        // The hit element is replaced when its subject changes, even for two identical labels.
+        bool WorkButton(Rect r,string title,NearbyActionTarget t,bool primary,string result=null)
+        {
+            ActionPlate(r,r.Contains(pointer),primary);
+            if(result==null) Label(r.x,r.y,r.width,r.height,title,16,true,primary ? Ink : Cream);
+            else
+            {
+                Label(r.x,r.y+4,r.width,29,Input.touchSupported ? title : title+"  [F]",18,true,Ink);
+                Label(r.x,r.y+30,r.width,24,result,14,true,Ink);
+            }
+            return ActionAt(r,title,subject:t) && !steering && !pinching && !dragging && stickInput==Vector2.zero;
+        }
+
+        void ChooseWork(float x,float y,float width)
+        {
+            int count=nearbyWork.Count;
+            if(choiceStart>=count) choiceStart=0;
+            int rows=Min(3,count-choiceStart);
+            float top=y-52-rows*50;
+            HudPanel(x,top,width,y-top+4);
+            for(int i=0;i<rows;i++)
+            {
+                var t=nearbyWork[choiceStart+i];
+                var point=HudPoint(world.View.WorldToScreenPoint(world.Ground(t.X,t.Z)));
+                string number=(choiceStart+i+1).ToString();
+                if(point.y<top || point.x<x-14)
+                {
+                    Box(new Rect(point.x-13,point.y-13,26,26),Ink,12);
+                    Label(point.x-13,point.y-13,26,26,number,15,true,Gold);
+                }
+                if(WorkButton(new Rect(x+6,top+5+i*50,width-12,46),number+"   "+WorkVerb(t),t,false))
+                {
+                    ClearWorldChoice();
+                    resourceCell=new Vector2Int(t.X,t.Z);
+                    selectedTree=t.Tree;
+                    MarkWork(t);
+                    return;
+                }
+            }
+            if(count>3 && Button(x+6,y-47,width/2-8,"Next",size:15))
+                choiceStart=choiceStart+3<count ? choiceStart+3 : 0;
+            if(Button(x+width/2+2,y-47,width/2-8,"Cancel",size:15)) ClearWorldChoice();
+        }
+
+        void PersonalDock(string activity,bool inspect=false)
+        {
+            float x=Max(140,W-302),width=W-x-8,y=H-80;
+            float buttons=narrow ? 101 : 119,primary=width-buttons-10;
+            bool settled=!paused && !pinching && !steering && !dragging && stickInput==Vector2.zero && !skyMenu;
+            NearbyActionTarget? action=null;
+            bool crowd=false;
+            if(inspect || (settled && !town.HasTarget && town.CanArrangePack && !town.Independent &&
+                !town.PersonalCast && !town.HelpingVillage && !town.AtFire && !town.AtPost && !town.AtInn &&
+                pickedNeighbour==null && !choosingWork && neighbourPage<0 && site<0))
+            {
+                drewWork=true;
+                if(inspect && resourceCell is Vector2Int cell)
+                    action=selectedTree!=null ? town.PreviewTree(selectedTree) : town.PreviewBank(cell.x,cell.y);
+                else
+                {
+                    town.NearbyActions(nearbyWork,InWorkView);
+                    crowd=nearbyWork.Count>1;
+                    var candidate=nearbyWork.Count==1 ? nearbyWork[0] : (NearbyActionTarget?)null;
+                    if(suggestion!=candidate)
+                    {
+                        ClearSuggestion();
+                        suggestion=candidate;
+                        focusSince=Time.unscaledTime;
+                    }
+                    if(!crowd) choosingTarget=false;
+                    if(Time.unscaledTime-focusSince>=.15f) action=candidate;
+                }
+                if(action.HasValue) MarkWork(action.Value);
+            }
+            else ClearSuggestion();
+
+            bool cutting=town.HasTarget && town.Tool==PlotKind.Fell && town.PackHarvest && !town.Independent;
+            string detail=cutting && town.ChopTicks==0 ? "Walking to the tree" : activity;
+            bool outOfView=action is NearbyActionTarget visible && !InWorkView(visible.X,visible.Z);
+            string result=null;
+            if(outOfView) detail="Bring the target back into view";
+            else if(action is NearbyActionTarget ready && ready.Ready)
+                result=ready.IsFish ? (ready.ToPack ? "Catch to pack" : "Catch to hall") :
+                    ready.Tree.Logs>1 ? "Pack + ground" : "1 log to pack";
+            else if(action is NearbyActionTarget t)
+            {
+                if(town.SoloJourney || inspect) detail=t.Issue;
+                else result=t.Issue;
+            }
+            else if(crowd && !choosingTarget && town.SoloJourney) detail="Tap a target or choose below";
+            activityHeight=string.IsNullOrEmpty(detail) ? 0 : 36;
+            float top=y-activityHeight;
+            HudPanel(x,top,width,H-7-top,activityHeight);
+            if(activityHeight>0) Label(x+4,top,width-8,activityHeight,detail,14,true,Gold);
+            if(inspect)
+            {
+                HudPanel(x,top-58,width,58);
+                if(Button(x+6,top-53,width/2-8,"Walk here",size:15,h:48) && resourceCell is Vector2Int walk)
+                {
+                    ClearWorldChoice();
+                    Notice(town.MoveTo(walk.x,walk.y));
+                    return;
+                }
+                if(Button(x+width/2+2,top-53,width/2-8,"Cancel",size:15,h:48)) { ClearWorldChoice(); return; }
+            }
+            if(crowd && choosingTarget) ChooseWork(x,top,width);
+            if(CommandSlot(x+5,y+5,15,"Pack")) { ClearWorldChoice(); Open(Panel.Pack); return; }
+            if(CommandSlot(x+(narrow ? 55 : 63),y+5,7,"Actions"))
+            {
+                ClearWorldChoice();
+                skyMenu=choosingWork=false;
+                neighbourPage=-1;
+                trailPage=TrailPage.Actions;
+                return;
+            }
+            var hit=new Rect(x+buttons+5,y+6,primary,60);
+            if(action is NearbyActionTarget work)
+            {
+                if(!work.Ready || !settled || outOfView)
+                {
+                    zones.Add(hit);
+                    Label(hit.x+2,hit.y,hit.width-4,hit.height,result ?? WorkVerb(work),14,true,Cream);
+                }
+                else if(WorkButton(hit,WorkVerb(work),work,true,result))
+                {
+                    string issue=town.StartNearbyAction(work,inspect,InWorkView);
+                    ClearWorldChoice();
+                    if(!string.IsNullOrEmpty(issue)) Notice(issue);
+                }
+            }
+            else if(cutting)
+            {
+                if(Button(hit.x,hit.y,primary,"Stop",size:16,h:60)) town.StopCutting();
+            }
+            else if(crowd)
+            {
+                if(Button(hit.x,hit.y,primary,"Choose",true,size:16,h:60)) choosingTarget=!choosingTarget;
+            }
+            else if(Button(hit.x,hit.y,primary,"Gather",size:16,h:60))
+            {
+                trailPage=TrailPage.Gather;
+                skyMenu=false;
+            }
+        }
+    }
+}

@@ -73,7 +73,8 @@ namespace Hills
             RefreshScreen();
             var area=listArea;
             var row=BuildCard(index,area.width);
-            var point=area.position+(confirm ? PlanButton(row).center : row.center);
+            var point=area.position+(confirm ? PlanButton(row).center : DirectPlan(index) ?
+                new Vector2(row.xMax-32,row.center.y) : row.center);
             if(panel!=Panel.Construct || !area.Contains(point) || (confirm && expandedPlan!=index))
                 throw new Exception($"Plan {index} outside book or not expanded");
             foreach(var type in new[]{GestureType.MouseDown,GestureType.MouseUp})
@@ -198,8 +199,9 @@ namespace Hills
                     break;
                 case 15:
                     PressPower("Homes");
-                    TapPlan(1);
-                    TapPlan(1,true);
+                    var point=listArea.position+BuildCard(1,listArea.width).center;
+                    foreach(var type in new[]{GestureType.MouseDown,GestureType.MouseUp})
+                        BuildInput(listArea,new ListGesture {type=type,mousePosition=point});
                     if(tool!=Tool.Place || blueprint!=Kind.FamilyCottage) throw new Exception("Cottage preview");
                     return ProofAction.Finish;
             }
@@ -2584,6 +2586,7 @@ namespace Hills
                 "seasons" => (0,15),
                 "workplaces" => (0,22),
                 "architecture" => (0,23),
+                "phone" => (0,12), "today" => (0,11),
                 "targets" => (0,28),
                 "mail" => (0,21),
                 "actions" => (0,16),
@@ -2833,6 +2836,7 @@ namespace Hills
                     "seasons" => CheckSeasons(frame),
                     "workplaces" => CheckWorkplaces(frame),
                     "architecture" => CheckArchitecture(frame),
+                    "phone" => CheckPhone(frame), "today" => CheckToday(frame),
                     "targets" => CheckTargets(frame),
                     "mail" => CheckMail(frame),
                     "actions" => CheckActionMenus(frame),
