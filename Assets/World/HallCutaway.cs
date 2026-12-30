@@ -15,6 +15,46 @@ namespace Hills
         bool hallNight;
         readonly List<GameObject> hiddenForHall=new();
 
+        readonly MeshRenderer[] hallCradles=new MeshRenderer[2];
+        readonly Transform[] hallLogs=new Transform[16];
+        int visibleHallLogs;
+
+        void ShowHallLogs()
+        {
+            if(!hallCradles[0])
+            {
+                var frame=Keep(new BuildingModel().HallCradle());
+                var log=Keep(new BuildingModel().HallBillet());
+                for(int i=0;i<hallCradles.Length;i++)
+                {
+                    var rack=hallCradles[i]=Draw("Log rack",frame,equipment,interior);
+                    rack.transform.localPosition=new Vector3((i==0 ? -1 : 1)*(HalfWidth-1.11f),0,.365f-HalfDepth);
+                }
+                for(int i=0;i<hallLogs.Length;i++)
+                {
+                    var part=hallLogs[i]=Draw("Log",log,equipment,hallCradles[i%2].transform).transform;
+                    part.localPosition=new Vector3(.016f*Sin(i*3.7f),.283f+.158f*(i/4),i%4<2 ? -.082f : .082f);
+                    part.localRotation=Quaternion.Euler(37*i,0,0);
+                    part.gameObject.SetActive(false);
+                }
+            }
+            foreach(var rack in hallCradles)
+                if(!rack.gameObject.activeSelf) rack.gameObject.SetActive(true);
+            int count=Min(town.Available(Good.Log),hallLogs.Length);
+            while(visibleHallLogs<count) hallLogs[visibleHallLogs++].gameObject.SetActive(true);
+            while(visibleHallLogs>count) hallLogs[--visibleHallLogs].gameObject.SetActive(false);
+        }
+
+        public Vector2 HallRackPixel(int side) => inside.WorldToScreenPoint(hallCradles[side].bounds.center);
+
+        public bool HitHallRack(Vector2 point)
+        {
+            var ray=inside.ScreenPointToRay(point);
+            foreach(var rack in hallCradles)
+                if(rack && rack.gameObject.activeInHierarchy && rack.bounds.IntersectRay(ray)) return true;
+            return false;
+        }
+
         void HideForHall(Transform root)
         {
             if(!root || !root.gameObject.activeSelf) return;
@@ -41,6 +81,7 @@ namespace Hills
                 hallFire.localPosition=new Vector3(0,.27f,-.345f);
                 hallFire.localScale=new Vector3(.91f,.64f,1);
             }
+            ShowHallLogs();
             hallGround.enabled=true;
             hallFire.gameObject.SetActive(true);
             // Leave room between the lowest foundation stone and the action bar.
@@ -107,6 +148,7 @@ namespace Hills
         void CloseHall()
         {
             if(!hallGround || !hallGround.enabled) return;
+            foreach(var rack in hallCradles) rack.gameObject.SetActive(false);
             hallGround.enabled=false;
             hallFire.gameObject.SetActive(false);
             boards.SetFloat("_Hall",0);

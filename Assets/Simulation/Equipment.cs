@@ -85,22 +85,24 @@ namespace Hills
 
         public int Transferable(Good good) => Supply.Transferable(good,Available(good));
 
-        public bool CanTransfer(Good good,bool toPack)
+        public bool CanTransfer(Good good,bool toPack,RoomVisit hall=null)
         {
-            if (!AtHall || good<=Good.None || good>Good.Gold) return false;
+            if(good<=Good.None || good>Good.Gold) return false;
+            if(hall==null ? !AtHall : good!=Good.Log || Sites.Count==0 || hall.House!=Sites[0] ||
+                hall.House.Kind!=Kind.Hall || !AtDoor(hall.House)) return false;
             Worker w=Workers[Controlled];
             return toPack ? w.Room(good)>0 && Transferable(good)>0 : w.Count(good)>0;
         }
 
-        public bool Transfer(Good good,bool toPack,bool stack=false)
+        public bool Transfer(Good good,bool toPack,bool stack=false,RoomVisit hall=null)
         {
-            if (!CanTransfer(good,toPack)) return false;
+            if (!CanTransfer(good,toPack,hall)) return false;
             Worker w=Workers[Controlled];
             if (!toPack)
             {
                 // World harvest shortcut gives fresh produce first, even after sorting.
                 int i=Array.FindIndex(w.Slots,s=>s.Good==good && s.Fresh>0);
-                return GiveSlot(i>=0 ? i : Array.FindIndex(w.Slots,s=>s.Good==good),stack);
+                return GiveFromPack(i>=0 ? i : Array.FindIndex(w.Slots,s=>s.Good==good),stack);
             }
             int limit=stack ? new PackSlot {Good=good}.Limit : 1;
             int amount=Math.Min(limit,Math.Min(Transferable(good),w.Room(good)));
@@ -141,9 +143,11 @@ namespace Hills
             if(part.Good==Good.Grain && part.Fresh>0) { GrainSeeds+=part.Fresh; DeliveredGrain=true; }
         }
 
-        public bool GiveSlot(int index,bool stack=false)
+        public bool GiveSlot(int index,bool stack=false) => AtHall && GiveFromPack(index,stack);
+
+        bool GiveFromPack(int index,bool stack)
         {
-            if (!AtHall || index<0 || index>=PackSize) return false;
+            if (index<0 || index>=PackSize) return false;
             ref var slot=ref Workers[Controlled].Slots[index];
             if (slot.Empty || slot.Tool!=Gear.None) return false;
             Receive(slot.Remove(stack ? slot.Count : 1));

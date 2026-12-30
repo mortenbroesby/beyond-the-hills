@@ -14,3 +14,6 @@ Show a grounded timber hall in its surroundings with a detailed working chart ta
 ## Impact
 
 Room camera, hall rendering, direct walking through the hall entrance and player proofs. No opt-in, migration or deployment.
+
+## Hall log storage
+Fit both empty bays beside the entrance with visible shared logs. Make the same supply accessible indoors and at the existing outdoor hall exchange without creating new stock or capacity.

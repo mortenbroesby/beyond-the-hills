@@ -143,6 +143,11 @@ namespace Hills
             if(confirmSleep) return;
             if(visit.Merchant && world.HitMerchant(point)) { MeetMerchant(); return; }
             int cell=placing==Furnishing.None ? world.FurnitureCell(visit,point) : -1;
+            if(!villageRoom && cell<0 && placing==Furnishing.None && BuildingModel.VillageHall(visit) && world.HitHallRack(point))
+            {
+                InspectHallLogs();
+                return;
+            }
             if(!villageRoom && cell<0 && placing==Furnishing.None && visit.HasRack && world.HitRoomStock(point))
             {
                 ApproachRack();
@@ -172,6 +177,7 @@ namespace Hills
                 return;
             }
             usingRack=false;
+            if(visit.HallRack(cell)) { InspectHallLogs(); return; }
             if(visit.HasRack && visit.WorkArea(cell)) { ApproachRack(); return; }
             if(!visit.Open(cell))
             {
@@ -198,6 +204,25 @@ namespace Hills
             usingRack=false;
             roomGoal=-1;
             roomHint="";
+        }
+
+        void InspectHallLogs()
+        {
+            roomGoal=selectedFurniture=-1;
+            roomHint="";
+            usingRack=true;
+        }
+
+        void HallLogHud(float x,float y,bool still)
+        {
+            int stock=town.Available(Good.Log),held=town.Workers[town.Controlled].Count(Good.Log);
+            HudPanel(x,y-48,364,109,47);
+            Label(x,y-39,364,30,$"Shared logs · {stock}     Pack · {held}",16,true,Cream);
+            if(Button(x+8,y+8,112,"Store log",false,still && town.CanTransfer(Good.Log,false,visit),16))
+                town.Transfer(Good.Log,false,hall:visit);
+            if(Button(x+126,y+8,112,"Take log",false,still && town.CanTransfer(Good.Log,true,visit),16))
+                town.Transfer(Good.Log,true,hall:visit);
+            if(Button(x+244,y+8,112,"Done",size:16)) LeaveRack();
         }
 
         void RackHud(float x,float y,bool still)
@@ -552,6 +577,7 @@ namespace Hills
                 if(Button(x+244,y+8,112,"Outside",size:17)) Back();
                 return;
             }
+            if(usingRack && BuildingModel.VillageHall(visit)) { HallLogHud(x,y,still); return; }
             if(usingRack) { RackHud(x,y,still); return; }
             if(town.GuidingHero && house.Kind==Kind.Tavern && house.Furnished && !house.Suspended &&
                 placing==Furnishing.None && selectedFurniture<0) FestivalHud(x,house);
@@ -617,8 +643,11 @@ namespace Hills
             {
                 if(cottage && Button(x+8,y+8,102,"Place bed",false,canFurnish && visit.Beds<visit.BedLimit,16))
                     { placing=Furnishing.Bed; roomHint=""; }
+                bool hall=BuildingModel.VillageHall(visit);
+                if(hall && Button(x+8,y+8,112,"Logs",true,size:16)) InspectHallLogs();
                 if(visit.HasRack && Button(x+8,y+8,112,"Supplies",true,size:16)) ApproachRack();
-                if(Button(x+(cottage?116:visit.HasRack?126:8),y+8,cottage?122:visit.HasRack?112:230,affordable ? "Build chest" : "Need 1 plank",true,canFurnish && affordable,16))
+                bool split=visit.HasRack || hall;
+                if(Button(x+(cottage?116:split?126:8),y+8,cottage?122:split?112:230,affordable ? "Build chest" : "Need 1 plank",true,canFurnish && affordable,16))
                     { placing=Furnishing.Store; roomHint=""; }
             }
             if(Button(x+244,y+8,112,"Outside",size:17)) Back();
