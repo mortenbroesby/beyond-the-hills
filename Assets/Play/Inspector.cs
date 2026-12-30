@@ -8,34 +8,43 @@ namespace Hills
         bool workplacePage,editingOrders;
         int benchPart=-1;
 
+        void ManagementGauge(float x,float y,float width,float fraction)
+        {
+            Outline(new Rect(x,y,width,14),Ink,Brass,7,1);
+            float fill=Clamp01(fraction)*(width-4);
+            if(fill>0) Box(new Rect(x+2,y+2,fill,10),new Color32(80,198,168,255),5);
+        }
+
         void WorkshopOrders(Site s,float x,float y)
         {
             Good output=s.Output;
             bool first=town.Priority==site, haul=town.HaulPriority==site;
             int stock=town.OrderStock(s);
             string where=s.Kind==Kind.Woodcutter ? "on rack" : "in stores";
-            if(s.Kind==Kind.Quarry)
-                Label(x,y+94,316,24,$"{output} · {stock} stored · {town.Carried(output)} carried",15,true,Gold);
-            else Label(x,y+94,316,24,$"{output} · {s.MadeToday} made today · {stock} {where}",15,true,Gold);
-            SiteButton(MapCommand.Priority,x,y+123,s.SharedRoute ? 155 : 316,first ? "Work first · On" : "Work first",first,size:16);
+            SiteButton(MapCommand.Priority,x,y+169,s.SharedRoute ? 155 : 316,first ? "Work first · On" : "Work first",first,size:16);
             if(s.SharedRoute)
-                SiteButton(MapCommand.HaulFirst,x+161,y+123,155,haul ? "Haul first · On" : "Haul first",haul,size:16);
+                SiteButton(MapCommand.HaulFirst,x+161,y+169,155,haul ? "Haul first · On" : "Haul first",haul,size:16);
 
             int goal=s.StockTarget;
             int limit=s.Kind==Kind.Woodcutter ? Site.LogCapacity : 2*ProductionCatalog.Item(output).Stack;
             bool unlimited=goal==0 && first && s.Kind!=Kind.Woodcutter;
             string target=goal>0 ? goal.ToString() : unlimited ? "Until full" : "Auto · "+limit;
+            Icon(x+3,y+99,60,(int)output-1);
+            Label(x+67,y+93,246,30,$"{output} · {stock} {where}",18,true,Cream,titleFont);
+            if(!unlimited) ManagementGauge(x+71,y+125,238,(float)stock/(goal>0 ? goal : limit));
+            string detail=s.Kind==Kind.Quarry ? $"{town.Carried(output)} carried" : $"{s.MadeToday} made today";
+            Label(x+67,y+140,246,24,unlimited ? "Until full · "+detail : detail,15,true,Gold);
             // Step to either side of the displayed amount, including non-power-of-two defaults.
             int shown=goal>0 ? goal : unlimited ? s.MaxTarget+1 : limit;
             int lower=1;
             while(lower*2<shown) lower*=2;
             int higher=lower*2;
             if(higher==shown) higher*=2;
-            SiteButton(MapCommand.StockTarget,x,y+172,48,"−",enabled:shown>1,arg:lower);
-            Label(x+50,y+172,216,44,"Target · "+target,16,true);
-            SiteButton(MapCommand.StockTarget,x+268,y+172,48,"+",enabled:shown<s.MaxTarget,arg:Min(s.MaxTarget,higher));
-            SiteButton(MapCommand.StockTarget,x,y+221,155,"Auto target",enabled:goal>0,size:16);
-            SiteButton(MapCommand.DoneOrders,x+161,y+221,155,"Done",true);
+            SiteButton(MapCommand.StockTarget,x,y+220,48,"−",enabled:shown>1,arg:lower);
+            Label(x+50,y+220,216,44,"Target · "+target,16,true);
+            SiteButton(MapCommand.StockTarget,x+268,y+220,48,"+",enabled:shown<s.MaxTarget,arg:Min(s.MaxTarget,higher));
+            SiteButton(MapCommand.StockTarget,x,y+271,155,"Auto target",enabled:goal>0,size:16);
+            SiteButton(MapCommand.DoneOrders,x+161,y+271,155,"Done",true);
         }
 
         string OrderActivity(Site s)
@@ -146,7 +155,7 @@ namespace Hills
                 x=24;
             if(!narrow && follow>=0 && !town.Workers[follow].Adventurer) x=24;
             int extra=editingField && SelectedSite?.Kind==Kind.Farm ? 53 :
-                editingOrders && SelectedSite?.HasOrders==true ? 16 : 0;
+                editingOrders && SelectedSite?.HasOrders==true ? 72 : 0;
             bool villager=follow>=0 && !town.Workers[follow].Adventurer && !Town.Travelling(town.Workers[follow]);
             if(follow>=0 && !town.Workers[follow].Adventurer && town.NeighboursOpen) extra=48;
             y-=extra;
@@ -158,7 +167,7 @@ namespace Hills
             float header=y-(mill ? 104 : 0)-(report ? 62 : 0)-(recipe ? 44 : 0);
             float height=260+extra+footer+y-header;
             HudPanel(x-10,header-5,336,height,report ? 0 : 94);
-            if(report)
+            if(report || editingOrders || editingField)
             {
                 Outline(new Rect(x-10,header-5,336,height),Color.clear,Brass,19,1.6f);
                 Rule(x+1,header+89,314);
@@ -243,6 +252,12 @@ namespace Hills
                 return Pair(0)+(people.Count>2 ? "\n"+Pair(2) : "");
             }
 
+            bool illustrated=!report && ReportsWork(s) && (editingField || editingOrders || staffingWorkshop || staffingFarm);
+            if(illustrated)
+            {
+                Outline(new Rect(x-2,header+1,84,84),FjordInk,Brass,42,2);
+                WorkplaceArt(s.Kind,x,header+3,80);
+            }
             if(report) WorkplaceHeader(s,x,header);
             if(mill)
             {
@@ -256,13 +271,13 @@ namespace Hills
             }
             else if(hasDoor)
             {
-                if(!report) WorkshopPicture(s.Kind,new Rect(x+2,header+6,76,76),s);
+                if(!report && !illustrated) WorkshopPicture(s.Kind,new Rect(x+2,header+6,76,76),s);
                 // Keep the native target larger than the visible brass badge.
                 Outline(badge,FjordInk,Gold,17,1.5f);
                 ActionIcon(badge.x+4,badge.y+4,26,MarkArt.Door);
                 SiteButton(MapCommand.Inside,badge.center.x-22,header+44,44,"Inside");
             }
-            else if(!report) WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
+            else if(!report && !illustrated) WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             void WelcomeButton()
             {
                 int gap=town.VisitorLoafGap;
