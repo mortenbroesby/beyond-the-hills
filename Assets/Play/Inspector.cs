@@ -537,6 +537,8 @@ namespace Hills
             if(s.DistrictKit && s.Kind==Kind.Sawmill && s.Suspended)
                 activity=town.HydroRunning ? "Generating · +20 power" : "River generator idle";
             if(s.DistrictKit && town.DriveRunning(s)) activity="Electric drive · 2× speed";
+            if(s.Kind==Kind.Blacksmith && town.FurnaceOperator(s) is Worker smith && smith.ForgeLesson)
+                activity+="\n"+smith.Name+" · Sindre’s method";
             Heading(SiteName(s),
                 DeliveryStatus(s) ?? (s.Phase=="" ? activity : s.Phase+"\n"+activity),s.Kind==Kind.School || s.Kind==Kind.Forester || s.Kind==Kind.HaulingPost?17:22);
             if(s.Kind==Kind.Farm && s.Complete && staffingFarm && !s.Suspended) { FieldStaffing(s,x,y); return; }

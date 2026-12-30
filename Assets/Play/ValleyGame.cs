@@ -314,6 +314,7 @@ namespace Hills
             }
             if(panel==Panel.Bread) { int reportDay=page; Open(Panel.Goods); page=reportDay; return; }
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
+            if(panel==Panel.Pack && smithVisit) { smithVisit=false; return; }
             if(panel==Panel.Pack && (smithChoice!=Kit.None || movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel is Panel.Setup or Panel.Journey) { Open(Panel.Landscapes); return; }
             if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
