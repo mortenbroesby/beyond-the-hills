@@ -134,6 +134,7 @@ namespace Hills
         public System.Collections.Generic.IEnumerable<string> Steps(Func<Town,Town> restore)
         {
             var t=Current;
+            int opening=t.Available(Good.Bread);
             t.Tick(.05f,busy:mayor);
             int index=t.Sites.Count-1;
             string label=mayor ? "mayor" : priority==0 ? "auto" : "ordered";
@@ -142,7 +143,7 @@ namespace Hills
             {
                 Check(t.Sites[index].Kind==Kind.Bakery && t.Claims.Materials(index).Planks==1,"bakery order");
                 Check(t.PausePlanning() && t.TakeControl(t.Player),"pause and take control");
-                yield return $"{prefix} paused {t.DayTick} bakery {index} plank 1";
+                yield return $"{prefix} paused {t.DayTick} bakery {index} at {t.Sites[index].X},{t.Sites[index].Z} plank 1";
             }
             else
             {
@@ -164,15 +165,27 @@ namespace Hills
                 yield return $"{prefix} dismissed {t.DayTick} plank received";
             }
             else Check(t.Carried(Good.Flour)==1 && t.ValidBreadRoutes(),"custody");
-            t.Tick((Town.SupperTick-t.DayTick)/20f,busy:mayor);
+            int received=0;
+            while(t.DayTick<Town.SupperTick)
+            {
+                t.Tick(.05f,busy:mayor);
+                if(received==0 && t.Available(Good.Bread)>opening) received=t.DayTick;
+            }
+            Check((received!=0)==(priority!=2),"receipt before service");
             int served=count-(priority==2 ? 4 : 0);
             Check(t.DayTick==Town.SupperTick && t.LastSupper==served && t.Today.Diners==count && t.ValidEconomy(),"supper");
             if(mayor) Check(t.GuidingHero && t.Steward<0 && t.PlanningReview==1 && t.PlanningRound==1 && t.Sites.Count==index+1,"authority");
             yield return $"{prefix} supper {t.LastSupper}/{count} baked {t.Today.Baked} flour wait {t.Today.Ticks(SiteActivity.Flour)}";
-            t.Tick(Town.DaySeconds-t.DayTick/20f,busy:mayor);
+            while(t.Day==1 && received==0)
+            {
+                t.Tick(.05f,busy:mayor);
+                if(t.Available(Good.Bread)>0) received=t.DayTick;
+            }
+            Check(received>0,"bread reached the Hall");
+            t.Tick((Town.DaySeconds*20-t.DayTick)/20f,busy:mayor);
             Check(t.Day==2 && t.DayTick==0 && t.Yesterday.Fed==served && t.ValidEconomy(),"dawn");
             if(!mayor) Check(t.Yesterday.Baked==2 && t.Available(Good.Bread)==(priority==2 ? 2 : 0),"late stock");
-            yield return $"{prefix} dawn bread {t.Available(Good.Bread)} fed {t.Yesterday.Fed}";
+            yield return $"{prefix} dawn {t.Day} population {t.Villagers} bread {t.Available(Good.Bread)} first receipt {received} fed {t.Yesterday.Fed}";
         }
     }
 }

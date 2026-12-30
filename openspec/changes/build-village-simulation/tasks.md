@@ -170,3 +170,9 @@ Review added a two-hand counterexample to `--mayor-recovery`. With four resident
 ### M6.3 verification scope
 
 - [ ] Compare repeated headless, ProfileMac and ProfileWeb traces at eight and 32 residents with real save round trips, meal deadlines, actual building work and player overrides. Verify normal builds omit the fixtures. Record visible evidence and link to #528 without accepting the separate interface story.
+
+### M6.3 headless evidence
+
+Compared the exact merged 6.2 code at c852b8f6 against bb8cab26 after the berry layout update. All 824 daily records matched across seven VillageLab cases including normal, zero and four bread openings, fast recipes and winter. Replayed all seven from their reports. No seed increased missed portions or departures. At the 6.3 harness base, 36 settlement records and all three day digests matched, the Release suite passed, 680 properties passed and six lab tests passed.
+
+Run `dotnet run -c Release --project Tests -- --village-replay`. At ada08d25 plus the profile harness, each of six cases matched two restored replays. Both populations received automatic bread at tick 3330 before service at 3400. Explicit oven 2 returned at 3436, leaving four diners hungry and two late loaves available at dawn. The paused mayor's order delivered one plank before dismissal at 2301. First bread arrived at 2727 and 2682 respectively. Recheck these markers in ProfileMac and ProfileWeb before acceptance.

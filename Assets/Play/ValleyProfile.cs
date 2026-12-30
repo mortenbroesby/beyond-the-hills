@@ -512,12 +512,15 @@ namespace Hills
             foreach(int count in new[]{8,32})
             foreach(int route in new[]{0,2,-1})
             {
+                var baseline=new System.Collections.Generic.Queue<string>(new VillageRun(count,route).Steps(null));
                 var run=new VillageRun(count,route);
                 StartValley(null,run.Current);
                 world.Refresh(0);
                 yield return null;
                 foreach(string line in run.Steps(Restore))
                 {
+                    if(baseline.Count==0 || baseline.Dequeue()!=line)
+                        throw new Exception("Recovery differed from uninterrupted play at "+line);
                     overview=!town.GuidingHero;
                     world.Refresh(0);
                     if(town.DayTick==Town.SupperTick) Open(Panel.Bread);
@@ -533,6 +536,7 @@ namespace Hills
                     Debug.Log(line);
                     yield return null;
                 }
+                if(baseline.Count!=0) throw new Exception("Missing recovery steps");
             }
         }
 
