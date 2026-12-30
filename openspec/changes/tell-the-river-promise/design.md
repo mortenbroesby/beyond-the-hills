@@ -10,4 +10,4 @@ Use the approved portrait triptychs and matching landscape compositions. Show th
 
 Check focal crops, gutters, caption contrast and safe controls on portrait, short landscape and desktop. Keep the score separate from nature effects. Defer the winter letter, later story callbacks and voice acting.
 
-Owner art revision. Keep the compositions with the game’s cartoon character proportions, simplified painted forms and visible brushwork. Avoid photographic faces and materials.
+Owner art revision. Match the Lantern Inn and FjordStories0 dialogue portraits, including Runa’s freckles and Signe’s short dark bob and braided headband. Preserve natural proportions, expressive faces, fine painted wool and understated outlines. Avoid photographic realism and broad cartoon exaggeration.
