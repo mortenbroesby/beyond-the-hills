@@ -22,3 +22,7 @@ The engine SHALL avoid redundant generation, simulation and presentation work wh
 #### Scenario: Revisit a river bank
 - **WHEN** a camera crosses a terrain window and returns or jumps beyond the old window
 - **THEN** positions, tint, shore, surface and flow attributes and triangle order match a fresh build of each window, without retaining distant windows
+
+#### Scenario: Check player profile inputs
+- **WHEN** comparing elapsed and fixed frame profiles
+- **THEN** both require the same current Building Rush settlement and reject a different initial site count

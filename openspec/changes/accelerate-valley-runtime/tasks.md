@@ -52,7 +52,7 @@ Lighting stamps now share the vertical distance across a row and skip irrelevant
 
 ValleyBuild.ProofMac passed splines, crowd and worker-motion on the road change. The nordic scenario passed before and after the lighting edit. Compared 33 captures at 1280×720. 31 PNGs were identical. The differing pixels in Settings and Lighting were confined to the Controls, Checkpoint and Valley Lighting headings. All scene pixels matched. Independent review found no blocking issue. Isolated the waiting regression to Assign on the mill and bakery so unrelated ticks do not affect it. Reproduced 2,880 bytes on baseline and zero after.
 
-- [ ] 6. Compare the live visibility window during camera travel, verify equivalent output and keep only a measured improvement.
+- [x] 6. Compare the live visibility window during camera travel, verify equivalent output and keep only a measured improvement.
 
 ### Packaged WebGL
 
@@ -69,7 +69,7 @@ Built ValleyBuild.ProfileWeb from 05b0cf63 and f0fa0dfc. Served each locally on 
 
 Web frame p95 varied from 37–52 ms before and 44–46 ms after. Only whole milliseconds were available. Allocations fell consistently. No general Web frame-rate improvement is established. No changes to quality settings, fixed steps, controls, asset delivery or checkpoint format.
 
-- [ ] 7. Reduce repeated terrain work during camera travel. Compare live mesh streams, frame times and memory with full generation.
+- [x] 7. Reduce repeated terrain work during camera travel. Compare live mesh streams, frame times and memory with full generation.
 
 ### Camera travel
 
@@ -87,3 +87,28 @@ The row scan alone reduced ProfileMac median fog work from 2.419 / 2.418 to 1.52
 The comparison build ran both implementations. Verified all cells and bounds for 27 discovery windows against Known and exact mesh streams against the original generator at eight positions, including diagonals, jumps and returns. Each mesh had 43,681–104,521 vertices. The retained checks use direct Known comparisons with empty, full and patterned bitsets in ValleyTests and forced full refreshes in VerifyTerrainWindow. Only Meadow is currently defined. No Jobs, Burst or Entities dependency was needed.
 
 - [ ] 8. Isolate travel allocations and checkpoint staging, run size and recovery checks, and compare before and after costs.
+
+The same temporary route and equivalence checks passed in ProfileWeb. Both implementations were present in the comparison player, so its retained memory cannot identify the cost of a single implementation. After collection the two candidate phases used 76.10 and 76.13 MB of managed memory.
+
+| Chrome ms per crossing | Original 1 | Candidate 1 | Candidate 2 | Original 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Terrain streaming median | 393 | 27 | 27 | 396 |
+| Fog median | 1 | 1 | 1 | 1 |
+| Whole crossing median | 457 | 107 | 109 | 468 |
+| Whole crossing p95 | 550 | 316 | 318 | 557 |
+
+### Elapsed-time runs
+
+Ran separate unmodified ProfileMac and ProfileWeb exports at 05b0cf63 and e139e8a7. Each ran five minutes idle, one minute of travel, 20 saves and 11 starts including the initial memory sample. Used Tools/profile-report.py with only its historical 38-site checks adjusted locally to 30. Both started with 32 residents, 30 sites and 12 projects and finished travel with 33 sites. Each saw 20 crossings. Wall time determines step counts, so the workloads differ slightly. These single runs include machine load and give weaker evidence than the fixed route.
+
+| ms, original → candidate | Mac | Chrome |
+| --- | ---: | ---: |
+| Idle frame median | 46.0 → 48.3 | 37 → 37 |
+| Crossing median | 173 → 225 | 528 → 227 |
+| Crossing p95 | 1,518 → 397 | 878 → 824 |
+| Save median | 50 → 104 | 110 → 67 |
+| Save p95 | 55 → 212 | 163 → 219 |
+
+Mac managed memory from restart 0 to 10 grew 0.15 MB before and 0.14 MB after. Web grew 0.12 MB before and 0.11 MB after. The camera can still hitch and saves can still block a frame. The old and new ProfileMac captures matched exactly at village and close zoom. One channel differed by one level in one pixel on return. ProofMac passed recovery, river, splines, crowd, worker-motion, nordic and meadow at e139e8a7.
+
+- [ ] 9. Align the elapsed-time profile check with the frame fixture and verify it rejects altered input.

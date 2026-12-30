@@ -24,3 +24,7 @@ The matched crossing trial measured roughly 129 ms of terrain streaming against 
 The elapsed-time Mac profile showed a 17.6 MB peak allocation during camera travel. The first overlap grows a second set of terrain lists from zero. Test sizing those lists from the current window at first use, then reuse capacity. Keep the two-window limit and the single-window startup footprint.
 
 Checkpoint writes allocated about 3.65 MB per frame in both long runs. Measure the separate checkpoint cost fixture. Try renting UTF-8 staging buffers for the encode and decode phases, using only the actual byte counts. Return on every path including failed reads. Keep the JSON, gzip and base64 format, build checks, independent decoded copy, maximum lengths, malformed input handling, marker publication, fallback and durable write cadence unchanged. Compare repeated writes, switched slots and all restart checks before deciding.
+
+## Repeatable player comparison
+
+Building Rush starts with 32 residents, 30 sites and 12 projects. The elapsed-time validator still expects 38 sites while the frame validator expects 30. Share one explicit fixture between these modes and use its starting site count for the phase minimum. Keep the existing cross-platform settlement comparison and rejection of partial runs.
