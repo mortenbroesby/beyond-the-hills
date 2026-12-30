@@ -15,3 +15,7 @@ On phones the game SHALL move bottom controls and their existing frames down tog
 #### Scenario: Desktop input
 - **WHEN** the player uses a desktop browser even with touch emulation, or uses a mouse as primary input
 - **THEN** the joystick and its steering region are absent and keyboard shortcuts remain available
+
+#### Scenario: Joined field kit
+- **WHEN** the joystick shares the field kit frame
+- **THEN** the lower left border follows the boot base around to the bottom, meeting the straight rail tangentially at rest and during a drag
