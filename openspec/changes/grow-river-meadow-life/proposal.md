@@ -131,3 +131,9 @@ The sauna added in #589 has visible occupancy but no local sound when the first 
 ### W3 · Read the last power connections
 
 Under decisions 17, 19, 20, 22 and 23, distinguish an available engine, dynamo or battery from one deliberately stopped or missing its connection. Preserve grid allocation, feeder reserve, boiler range, delivery and placement. Make the onset of a working steam drive audible nearby.
+
+### W4 · Restore development player startup
+
+The first 32-resident performance run on the #615 tree failed before setup. Unity forbids creating the door transition property block in the ValleyWorld constructor. Restore the measurement path and keep decision 27 controls and the approved #612 threshold intact.
+
+The return from Mac Performance to Mac Proof also failed. Keep the sound counter used for player evidence out of Unity serialization so switching profiles works without changing runtime playback.

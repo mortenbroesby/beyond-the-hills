@@ -94,7 +94,7 @@ namespace Hills
         bool closing;
         Quaternion doorFacing;
         float roomRun;
-        readonly MaterialPropertyBlock sillProps=new();
+        MaterialPropertyBlock sillProps;
         static readonly int Sill=Shader.PropertyToID("_Sill");
 #if VALLEY_PROOF
         internal float DoorOpening => opening;

@@ -231,3 +231,9 @@ Use the existing oak stand at the front sill beside the drive and the bolted rac
 Use one brief local mechanical contact when an observed resting flywheel starts. Keep passive cells silent. Consume the transition while muted, distant, paused, reduced or skipping, and suppress initial poses on restore. Check live shafts, gauge levels and exhaust against allocation without drawing fuel in presentation. Compare the same equipment with panels closed and through rotation. No changes to delivery, storage, power priority, building footprints or the owner-selected models.
 
 The battery panel already explains a missing pole in its grid row. Preserve the separate stored energy description. In a district blackout a wired bank or dynamo is also isolated. Keep its suspension higher priority and leave a mechanical engine independent.
+
+### W4 · Initialise the threshold with the world
+
+The Mac development player reported MaterialPropertyBlock.CreateImpl during AddComponent before the world could register its assets. The packaged proof player did not flag the same constructor. Initialise the dedicated sill block beside the existing world block in Init. Keep the two separate so stepping through a door cannot overwrite other renderer state. Use the actual profile player to confirm startup and a completed 300-frame sample. Replay both threshold crossings, without changing their timing, art or controls.
+
+The Editor reported an extra Played field on ValleyWorld.Voice in Mac Proof. Mark just this conditional counter nonserialized. Keep the assertion paths and the separate save format intact. Exercise the profile switch and the sound replay in the same project.
