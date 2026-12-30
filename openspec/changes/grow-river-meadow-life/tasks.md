@@ -180,3 +180,9 @@ The mill starts with one sack. At pickup the shelf goes to zero, the porter hold
 Passed the full Release simulation suite (`dotnet run --project Tests -c Release --no-build` after building Tests), including `BreadRouteChecks.FoodCart`, and packaged `bread-shift` and `studies` at 1280×720. Next check the final sickle stroke and binding before a sheaf leaves the field.
 
 **Diversion regression from #540.** Suspend the bakery while paused with at most four steps of the final approach remaining. The previous path still exists but no longer qualifies as a route to the hall. Compare [before closure](../../../captures/BreadJourney/CartBeforeClosure.jpg) and [after closure](../../../captures/BreadJourney/CartClosed.jpg). The load, wheel angle and transfer phase stay fixed. On resume the porter pulls back from the bench and returns one sack to the hall, with zero delivered to the bakery. Covered by the same simulation and player checks above.
+
+### Grain binding checks within 3.1.1
+
+- [ ] Follow the last sickle stroke, gathering, tying, lifting and carrying on a real farm. Compare grain with a root crop.
+- [ ] Check the ripe bed, both hands, one unit at completion, cancellation, pause, restore, distance, mute and reduced motion.
+- [ ] Replay the harvest on desktop and at phone sizes and recheck the complete bread shift. Keep 3.1.1 open through the mill, bakery and supper work.
