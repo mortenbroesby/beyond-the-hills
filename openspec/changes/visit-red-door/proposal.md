@@ -14,3 +14,5 @@ Liv, a woodland root keeper, sells six seed varieties through the red door in th
 ## Impact
 
 Cave HUD, illustration, persistent purchases, manual planting, growth previews, checkpoint validation and tests. Existing building interiors and ordinary title remain unchanged.
+
+Limit ordinary sales to the post each day and rotate a premium order to make saving for Liv a choice.

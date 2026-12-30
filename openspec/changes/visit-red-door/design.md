@@ -17,3 +17,6 @@ Check desktop, phone portrait and landscape, direct selection, repeat visits, pl
 ## Coin pacing
 
 Decision 16 keeps Runa’s inn earnings separate from the village purse used for gem sales and planting supplies. Show which balance pays. To keep permanent bonuses worth saving for, test initial prices of 3, 6, 10, 15, 21 and 28 village coins. Repeat packets cost 1 through 6 respectively. One of each gemstone sells for 21 total, enough for the first three varieties. Even selling both deposits on each floor yields only 42 against 83 for the full selection. These are arithmetic comparisons before other income or expenses. Keep trade, wage and delivery rates unchanged.
+
+## Trading post demand
+Four sales across stores and ores per valley day. The first two matching units receive up to two extra coins each, capped at the purchase price. Rotate deterministically by day. Save both counters and reset at dawn. Keep gem sales, purchases, contracts, special offers and personal earnings separate.

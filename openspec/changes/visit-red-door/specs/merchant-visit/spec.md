@@ -28,3 +28,19 @@ The game SHALL offer a painted shop to Runa in the mine after discovering a gem.
 - **WHEN** the buyer has sold one gem of each kind and spends those 21 village coins in gallery order
 - **THEN** the first three distinct packets cost 19 and the fourth is out of reach
 - **AND** refills use the lower displayed price without spending personal inn earnings
+
+### Requirement: Daily demand for village goods
+The post SHALL show a shared four-unit daily sale allowance and a rotating order for two units, paying at most the purchase price.
+
+#### Scenario: Fill the order
+- **WHEN** a player sells three matching goods
+- **THEN** only the first two earn the displayed premium, the third earns base price and one sale remains across stores and ores
+
+#### Scenario: Exhaust demand
+- **WHEN** the fourth sale succeeds and the player reopens the post or restores a save
+- **THEN** ordinary sales stay closed while purchases and gem sales remain independent
+- **AND** advancing to the next day restores four slots and changes the order
+
+#### Scenario: Rejected sale
+- **WHEN** the player cannot transfer a good or receive payment
+- **THEN** neither the order nor the allowance changes
