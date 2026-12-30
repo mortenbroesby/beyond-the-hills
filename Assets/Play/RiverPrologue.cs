@@ -17,19 +17,15 @@ namespace Hills
 
         PlayableGraph riverFilm;
         ScriptPlayable<RiverShot> shot;
-        Vector2 landing,bankEdge;
+        Vector2 landing;
         BezierCurve glide;
         float filmTime;
-        const float LiveOffset=16.1f, RunningTime=LiveOffset+21;
+        const float LiveOffset=16.1f, RunningTime=LiveOffset+11.7f;
         bool InFilm=>riverFilm.IsValid();
 
-        void BeginRiver()
+        void PrepareSkiff()
         {
-            if(reduced) return;
-            skipUntil=0;
-            filmPointer=Input.mousePosition;
-            filmStartFrame=Time.frameCount;
-            landing=world.Centre;
+            if(!town.SoloJourney || !town.OpenMeadow) return;
             Vector3 Stream(int z)=>new Vector3(town.RiverX(z),0,z);
             // Fit the final tangent to the bank across the length of the hull.
             float West(int z)
@@ -38,15 +34,25 @@ namespace Hills
                 for(int i=0;i<120 && town.Rivers.At(x,z,true).Bank<0;i++) x-=.05f;
                 return x;
             }
-            bankEdge=new Vector2(West(1),1);
+            var bankEdge=new Vector2(West(1),1);
             var along=new Vector3(West(2)-West(0),0,2).normalized;
             var berth=new Vector3(bankEdge.x+.54f,0,bankEdge.y);
             glide=new BezierCurve(Stream(-6),Stream(-3),berth-along*2,berth);
-            riverFilm=PlayableGraph.Create("A letter at the bend");
+            world.MoorSkiff(new Vector2(berth.x,berth.z),new Vector2(along.x,along.z));
+        }
+
+        void BeginRiver()
+        {
+            if(reduced) return;
+            skipUntil=0;
+            filmPointer=Input.mousePosition;
+            filmStartFrame=Time.frameCount;
+            landing=world.Centre;
+            riverFilm=PlayableGraph.Create("Home by river");
             riverFilm.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             shot=ScriptPlayable<RiverShot>.Create(riverFilm);
             shot.GetBehaviour().Owner=this;
-            var output=ScriptPlayableOutput.Create(riverFilm,"Skiff and Signe");
+            var output=ScriptPlayableOutput.Create(riverFilm,"Runa at the bend");
             output.SetSourcePlayable(shot);
             riverFilm.Play();
             riverFilm.Evaluate(0);
@@ -83,7 +89,7 @@ namespace Hills
             seatedFrame=null;
         }
 
-        void EndFilm(bool deliver)
+        void EndFilm()
         {
             if(!InFilm) return;
             ReleaseSkiff();
@@ -92,17 +98,17 @@ namespace Hills
             world.Focus(landing.x,landing.y);
             world.Size=zoom;
             world.EndRiver();
-            if(deliver) { PlayOpeningBell(); Open(Panel.Envelope); }
         }
 
         void RunFilm(float dt)
         {
-            if(filmTime+dt>=RunningTime) EndFilm(true);
+            if(filmTime+dt>=RunningTime) EndFilm();
             else riverFilm.Evaluate(dt);
         }
 
         void SampleRiver(float t,float dt)
         {
+            bool arriving=filmTime-LiveOffset<Docked;
             filmTime=t;
             if(t<20.5f) return;
             if(t>=22) ReleasePortraits();
@@ -111,25 +117,24 @@ namespace Hills
             Vector3 hull=CurveUtility.EvaluatePosition(glide,drift);
             Vector3 tangent=CurveUtility.EvaluateTangent(glide,drift);
             Vector2 point=new Vector2(hull.x,hull.z);
-            // Hold the framing through the dissolve, then close in on the letter.
-            float meet=.32f*SmoothStep(0,1,InverseLerp(7,Docked,t))+
-                .68f*SmoothStep(0,1,InverseLerp(OnShore,11,t));
-            float release=SmoothStep(0,1,InverseLerp(17.9f,21,t));
-            Vector2 focus=t<17.9f ? Vector2.Lerp(point+new Vector2(1,-2)*(1-drift),
-                bankEdge-Vector2.right*1.29f,meet) : landing;
+            // Lock the framing for the dissolve. Pull back to the exact gameplay view.
+            float settle=SmoothStep(0,1,InverseLerp(6.6f,Docked,t));
+            float release=SmoothStep(0,1,InverseLerp(OnShore,RunningTime-LiveOffset,t));
+            var feet=world.Feet(town.Workers[town.Player]);
+            var centre=Vector2.Lerp(point+new Vector2(1,-2)*(1-drift),(feet+point)*.5f,settle);
+            var focus=Vector2.Lerp(centre,landing,release);
             world.Focus(focus.x,focus.y);
             float width=Max(.25f,world.View.aspect);
-            world.Size=t<17.9f ? Lerp(Lerp(8,Max(1.7f,1.52f/width),drift),Max(1.27f,.88f/width),meet) :
-                Lerp(3.2f,zoom,release);
+            world.Size=Lerp(Lerp(8,Max(1.95f,1.58f/width),drift),zoom,release);
             world.Refresh(dt,false,0);
-            var facing=new Vector2(tangent.x,tangent.z);
-            if(t>=Docked && t<OnShore && !seatedFrame)
+            if(t<Docked || arriving && t<OnShore)
             {
-                world.StageRiver(t,point,bankEdge,facing,false);
-                HoldSkiff();
+                world.StageRiver(t,point,new Vector2(tangent.x,tangent.z));
+                if(t>=Docked) HoldSkiff();
             }
+            // A jump over the entire dissolve must also settle the boat.
+            if(arriving && t>=Docked) world.EndRiver();
             if(t>=OnShore) ReleaseSkiff();
-            world.StageRiver(t,point,bankEdge,facing,t>=Docked);
         }
 
         Texture2D memories;
@@ -224,7 +229,7 @@ namespace Hills
 
         void FilmInput()
         {
-            if(Input.GetKeyDown(KeyCode.Escape)) { EndFilm(false); return; }
+            if(Input.GetKeyDown(KeyCode.Escape)) { EndFilm(); return; }
             if(Time.frameCount==filmStartFrame) return;
 
             // Publish the action on release so the revealing press can't also skip.
@@ -272,25 +277,19 @@ namespace Hills
             bool held=hit.Contains(pointer) && Input.GetMouseButton(0);
             Label(hit.x+1,1,hit.width,height,"Skip",18,true,new Color(0,0,0,.8f*alpha),titleFont);
             Label(hit.x,0,hit.width,height,"Skip",18,true,new Color(1,.96f,.86f,alpha*(held ? .65f : 1)),titleFont);
-            if(ActionAt(hit,"Skip")) EndFilm(false);
+            if(ActionAt(hit,"Skip")) EndFilm();
         }
 
         void FilmHud()
         {
             float t=filmTime-LiveOffset;
-            float fade=Max(1-Clamp01(t/1.35f),1-Clamp01(Abs(t-17.9f)/.52f));
+            float fade=1-Clamp01(t/1.35f);
             Box(fullScreen,new Color(.024f,.062f,.092f,fade),0);
             if(t>1.3f && t<8)
             {
                 float a=Min(Clamp01(t-1.3f),Clamp01(8-t));
                 Label(1,H-121,W,49,"Beyond the bend",30,true,new Color(0,0,0,a),titleFont);
                 Label(0,H-123,W,49,"Beyond the bend",30,true,new Color(1,.95f,.8f,a),titleFont);
-            }
-            if(t>9.9f && t<17.35f)
-            {
-                Outline(new Rect((W-342)/2,H-103,342,74),Ink,Brass,16);
-                Label(0,H-99,W,64,t<13.45f ? "Signe   ·   Runa! You made it.\nDo you hear that?" :
-                    "Runa   ·   Just the river.\nWhat happened to the mill?",17,true,Cream);
             }
             if(seatedFrame)
                 Sprite(fullScreen,seatedFrame,new Rect(0,0,seatedFrame.width,seatedFrame.height),
@@ -299,26 +298,6 @@ namespace Hills
             if(filmTime<21.25f) MemoryPanel(filmTime);
             else if(filmTime<22) Box(fullScreen,new Color(Ink.r,Ink.g,Ink.b,(22-filmTime)/.75f),0);
             FilmSkip();
-        }
-
-        void Envelope()
-        {
-            float x=(W-356)/2,y=(H-272)/2;
-            HudPanel(x,y,356,272);
-            Panorama(Vista.Meadow,new Rect(x+12,y+12,332,76));
-            StoryFace(x+137,y+16,82,"Signe");
-            Label(x,y+99,356,32,"A letter for Runa",24,true,Gold,titleFont);
-            Label(x,y+131,356,26,"From Signe at the trading post",16,true,Cream);
-            Rule(x+22,y+182,312);
-            Outline(new Rect(x+155,y+159,46,46),new Color32(148,39,26,255),JournalBrass,23,2);
-            Outline(new Rect(x+160,y+164,36,36),Color.clear,JournalBrass,18);
-            Label(x+155,y+158,46,46,"S",23,true,Gold,titleFont);
-            if(MailButton(x+16,y+212,200,"Break the seal",true))
-            {
-                OpenToday();
-                ReadFrom(Letter.Signe,InnPage.Journal);
-            }
-            else if(MailButton(x+224,y+212,116,"Later")) { town.AcknowledgeMail(); Map(); }
         }
     }
 }

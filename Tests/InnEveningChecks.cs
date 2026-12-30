@@ -39,7 +39,13 @@ static class InnEveningChecks
             village.Day++;
             village.DayTick=0;
             Check(village.NewLetter(Letter.Signe) && !village.HasLetter(Letter.Marta),"Supper without a cart");
-            Check(Town.RiverMeadow(9,mode,false,hills).UnreadLetters==2,"Traveller keeps both invitations");
+            var solo=Restore(Town.RiverMeadow(9,mode,false,hills));
+            var runa=solo.Workers[solo.Player];
+            int x=(int)runa.X,z=(int)runa.Z;
+            Check(!solo.Water(x,z) && solo.Water(x+1,z) && solo.Rivers.At(x,z,true).Bank>0 &&
+                !solo.HasTarget && solo.MoveTo(x-1,z)=="","Playable western shore");
+            Check(solo.UnreadLetters==2 && solo.Unread(Letter.Signe) && !solo.NewLetter(Letter.Signe)
+                && !solo.SupperPromised,"Quiet landing keeps both invitations");
         }
         var t=Town.NewJourney(13);
         Check(!t.FinishLanternNight(),"No party without an invitation");
