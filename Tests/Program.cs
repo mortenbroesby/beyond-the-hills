@@ -1187,8 +1187,13 @@ Console.WriteLine("Passed gather, harvest, recurring fishing, hold and restore."
     var t=EasyStart();
     t.SetPlanning(false);
     var hallRoom=new RoomVisit(t.Sites[0]);
-    Check(hallRoom.Open(hallRoom.Door) && !hallRoom.Open(hallRoom.Cells-2) &&
-        !hallRoom.Open(hallRoom.Cells-hallRoom.Width+1),"Keep both hall racks clear of feet");
+    for(int col=0;col<hallRoom.Width;col++)
+        Check(hallRoom.Open(hallRoom.Cells-hallRoom.Width+col)==(col>0 && col<hallRoom.Width-1),
+            "Only the outer edges of the hall entrance hold logs");
+    for(int row=1;row<=5;row++)
+        foreach(int col in new[]{0,hallRoom.Width-1})
+            Check(hallRoom.Open(hallRoom.Cells-row*hallRoom.Width+col)==(row>4),
+                "Each rack follows its side wall for four cells");
     var porter=t.Workers[t.Controlled];
     int seeds=t.FirSeeds, logs=t.Available(Good.Log);
     Check(porter.Add(Good.Log,1,true) && t.Transfer(Good.Log,false) &&

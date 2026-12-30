@@ -32,7 +32,7 @@ namespace Hills
         }
         public bool HasStation => House.PersonalHome || !House.IsHome;
         public bool HallRack(int cell) => House.Kind==Kind.Hall && !Merchant && Ruin==null &&
-            cell>=Cells-Width && cell<Cells && Math.Abs(cell-Door)>=3;
+            cell>=Cells-4*Width && cell<Cells && (cell%Width==0 || cell%Width==Width-1);
         bool FixedEquipment(int cell) => HallRack(cell) || WorkArea(cell);
         public bool WorkArea(int cell) => HasStation && cell>=Width && cell<3*Width &&
             Math.Abs(cell%Width-Width/2)<=1;
