@@ -13,5 +13,5 @@ On phones the game SHALL move bottom controls and their existing frames down tog
 - **AND** top and side insets remain intact
 
 #### Scenario: Desktop input
-- **WHEN** the primary pointer is a mouse even on a touch-capable desktop
+- **WHEN** the player uses a desktop browser even with touch emulation, or uses a mouse as primary input
 - **THEN** the joystick and its steering region are absent and keyboard shortcuts remain available
