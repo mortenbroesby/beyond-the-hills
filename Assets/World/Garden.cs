@@ -11,13 +11,10 @@ namespace Hills
         readonly Mesh[,] crops=new Mesh[System.Enum.GetValues(typeof(Crop)).Length,3];
         Mesh PlantMesh(Crop crop,int stage)
         {
-            if(crop.Grain()) return Wheat(stage);
             ref Mesh mesh=ref crops[(int)crop,stage];
-            if(!mesh) mesh=Keep(GrainModel.GardenPlant(crop,stage));
+            if(!mesh) mesh=Keep(crop.Grain() ? GrainModel.Crop(stage,false,crop==Crop.Barley) : GrainModel.GardenPlant(crop,stage));
             return mesh;
         }
-        readonly Mesh[] wheat=new Mesh[3];
-        Mesh Wheat(int stage) => wheat[stage] ? wheat[stage] : (wheat[stage]=Keep(GrainModel.Crop(stage)));
         readonly HashSet<Vector2Int> occupied = new HashSet<Vector2Int>();
         readonly HashSet<Vector2Int> gardenTiles = new HashSet<Vector2Int>();
         readonly List<Vector2Int> removed = new List<Vector2Int>();
@@ -249,7 +246,7 @@ namespace Hills
                     MeshFilter crop=null;
                     if (plot.Kind==PlotKind.Plant)
                     {
-                        crop=Draw("Wheat",Wheat(0),solidSurface,root).GetComponent<MeshFilter>();
+                        crop=Draw("Plant",PlantMesh(plot.Crop,0),plantSurface,root).GetComponent<MeshFilter>();
                         crop.transform.localRotation=Quaternion.Euler(0,90*((cell.x+cell.y)&3),0);
                     }
                     else if(plot.Kind!=PlotKind.Hoe) Detail(PlotTile(plot.Kind,cell.x,cell.y),x,z,Width*(fence ? .91f : .93f),root);

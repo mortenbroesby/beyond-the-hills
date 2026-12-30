@@ -7,6 +7,86 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckFieldWind(int step)
+        {
+            if(step<3) return CheckWorkingPlots(step);
+            if(step>=86) return ProofAction.Hold;
+            FrameWorkshop(-6.52f,-5.24f,3.04f);
+            reduced=step>=75;
+            world.Refresh(.0625f,reduced);
+            Shot("Wind"+step.ToString("D2"));
+            return ProofAction.Hold;
+        }
+
+        ProofAction CheckWorkingPlots(int step)
+        {
+            if(step==0 || step>=14) return ProofAction.Hold;
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginVillageProof();
+                town.Trees.Clear();
+                town.Finds.Clear();
+                Array.Fill(town.Discovered,-1);
+                if(!town.Place(Kind.Farm,-5,-5)) throw new Exception("Garden farm");
+                town.Sites[1].Complete=true;
+                toast="";
+            }
+            var farm=town.Sites[1];
+            if(step==13)
+            {
+                if(!town.Demolish(1)) throw new Exception("Remove garden farm");
+                world.Refresh(0,true);
+                world.CheckFarmPaths(farm,false);
+                return ProofAction.Hold;
+            }
+            if(step==2)
+            {
+                if(!town.BuildRoad(-9,-4,-1,-4) || !town.BuildRoad(-5,-4,-5,-1) ||
+                    !town.BuildRoad(-5,-6,-5,-9)) throw new Exception("Garden roads");
+                for(int q=0;q<4;q++)
+                {
+                    var crop=new[]{Crop.Wheat,Crop.Carrot,Crop.Barley,Crop.Potato}[q];
+                    int first=farm.Field.Length;
+                    for(int j=0;j<3;j++)
+                    for(int i=0;i<3;i++)
+                    {
+                        // Leave the inner corners clear for the granary tread.
+                        if(q<2 && j==2 && (q==0 ? i==2 : i==0)) continue;
+                        town.MarkField(1,new CropSquare((q%2==0 ? -8 : -4)+i,(q<2 ? -8 : -3)+j,crop));
+                    }
+                    if(farm.Field.Length-first<4) throw new Exception("Missing plot "+q);
+                    for(int i=first;i<farm.Field.Length;i++)
+                    {
+                        farm.Field[i].Tilled=true;
+                        farm.Beds[i]=crop==Crop.Barley ? Site.Ripe-1 : farm.RipeAt(i);
+                    }
+                }
+            }
+            if(step>=3 && step<=10) world.RotateMap(45);
+            if(step==10)
+                for(int i=0;i<farm.Beds.Length;i++)
+                {
+                    if(farm.Field[i].Crop!=Crop.Barley) continue;
+                    bool cut=farm.Field[i].Z==-1;
+                    farm.Beds[i]=cut ? 0 : farm.RipeAt(i);
+                    farm.Field[i].Stubble=cut;
+                }
+            if(step==11)
+                for(int i=0;i<farm.Beds.Length;i++)
+                {
+                    farm.Field[i].Stubble=false;
+                    farm.Beds[i]=i%3==0 ? 1 : farm.RipeAt(i)/2;
+                }
+            world.Refresh(0,true);
+            if(step>1) world.CheckFurrows(1);
+            FrameWorkshop(farm.X,farm.Z,step==12 ? 2.45f : narrow ? 7.24f : 5.25f);
+            Shot(step==1 ? "Tread" : step==11 ? "Growing" : "Plot"+step);
+            if(step==1 || step==12) world.CheckFarmPaths(farm,true);
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckGranary(int step)
         {
             if(step==1)

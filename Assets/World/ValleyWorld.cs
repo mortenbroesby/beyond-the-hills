@@ -14,7 +14,7 @@ namespace Hills
         float clock;
         readonly List<Object> owned = new List<Object>();
         readonly Dictionary<string, Texture2D> sheets = new Dictionary<string, Texture2D>();
-        Material paint, lowPaint, shade, terrain, grainSoil;
+        Material paint, lowPaint, shade, terrain, grainSoil, plantSurface;
         Material[] materials;
         Mesh quad;
         Transform preview;
@@ -63,9 +63,9 @@ namespace Hills
             openFire=Keep(new Material(fireShader));
             openFire.SetFloat("_Open",1);
             enclosedFire=Keep(new Material(fireShader));
-            materials = new[] {terrain,paint,shade,lowPaint,openFire,enclosedFire};
+            materials = new[] {terrain,paint,shade,lowPaint,openFire,enclosedFire,plantSurface};
             Figures();
-            outdoors=new[]{terrain,paint,shade,grainSoil,lowPaint,solidSurface,ovenPlaster,fog,figureWood,figureKnit};
+            outdoors=new[]{terrain,paint,shade,grainSoil,lowPaint,plantSurface,solidSurface,ovenPlaster,fog,figureWood,figureKnit};
             Refresh(0);
         }
 

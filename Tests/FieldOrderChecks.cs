@@ -199,6 +199,10 @@ static class FieldOrderChecks
         var broken=Copy();
         Check(broken.Sites[1].Field[0].Crop==Crop.Wheat && broken.Sites[1].Field[1].Crop==Crop.Barley && broken.ValidFields(),
             "Each painted square keeps its own crop after recovery");
+        Check(broken.Sites[1].Field[broken.Workers[3].Field].Stubble,"Cut grain survives a save");
+        var invalidCut=Copy();
+        invalidCut.Sites[1].Field[1-invalidCut.Workers[3].Field].Stubble=true;
+        Check(!invalidCut.ValidFields(),"Reject live crops under cut grain");
         broken.Sites[1].Field[0].X=99;
         Check(!broken.ValidFields(),"Reject corrupt bounds");
         var duplicate=Copy();
@@ -222,6 +226,9 @@ static class FieldOrderChecks
         t.SetPlanting(1,Planting.Finish);
         t.Tick(60);
         Check(!farm.Sown && t.GrainSeeds==4,"Finish standing barley without planting again");
+        Check(farm.Field[0].Stubble && t.SetPlanting(1,Planting.Repeat),"Cut rows remain until sowing");
+        Until(t,()=>farm.Sown);
+        Check(!farm.Field[0].Stubble && t.ValidFields(),"Resowing clears the cut stems");
         var small=Farm();
         small.Sites.Add(new Site {Kind=Kind.Farm,X=0,Z=5,Complete=true,Suspended=true});
         small.GrainSeeds=0;
