@@ -296,3 +296,10 @@ Passed workshop-stops and dock at all three sizes. Checked joystick rest, drag a
 **Listening.** Auditioned the two original 22,050 Hz effects in isolation using the sample expressions from TradeSounds.cs. Changed the initial bell-like note to a sharper strike with a short, uneven ring. Peaks before the mixer were 0.46 for ignition and 0.72 for iron. Player assertions count AudioSource.Play calls. They do not measure speaker output or the combined busy village mix in W4.
 
 Passed furnace-contacts at 1280×720, 390×844 and 844×390 in the packaged Mac player. Passed forge, smith-order, copper, village-copper, trade-contacts, workshop-stops and utility-yards on desktop. Web and physical phones were not tested. W3 and W4 remain open.
+
+### Outdoor checks within W3
+
+- [ ] O1 Check the patch gesture, berry pickup, hut stock, return and restored basket without an inspection panel.
+- [ ] O2 Compare an empty order, missing seeds, planting and a mature grove harvest. Inspect the stance at working scale and in rotation.
+- [ ] O3 Match a staffed splash to the rod, trout and hall trip. Check interruption, quiet frames and existing personal fishing.
+- [ ] O4 Audition the three contacts and compare desktop and phone layouts with the existing assignment and service replays.
