@@ -525,7 +525,11 @@ namespace Hills
                     world.Refresh(0);
                     if(town.DayTick==Town.SupperTick) Open(Panel.Bread);
                     else if(town.Temporary) Open(Panel.Mayor);
-                    else if(town.Carried(Good.Flour)>0) Open(Panel.Chain);
+                    else if(town.Carried(Good.Flour)>0)
+                    {
+                        var carrier=town.Workers.Find(w=>w.Cargo==Good.Flour);
+                        OpenBreadChain(0,town.Sites[carrier.SiteIndex]);
+                    }
                     else Map();
                     yield return null;
                     yield return null;
