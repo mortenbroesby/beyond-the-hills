@@ -231,7 +231,7 @@ namespace Hills
         enum InspectorMark { Orders, Pause, Resume, Drive, Staff, Book, Hammer, Grain, Logs, Fields, Axe, Priority, Wheat, Barley, Carrot, Potato, None }
         Texture2D inspectorMarks,managementMarks;
         Texture2D ManagementMarks => managementMarks ? managementMarks : managementMarks=Resources.Load<Texture2D>("ManagementMarks");
-        enum ManagementArt { Wheat, Barley, Carrot, Potato, Battery, Motor, Bed, Chest, Construction }
+        enum ManagementArt { Battery=4, Motor, Bed, Chest, Construction }
 
         void ManagementIcon(ManagementArt art,float x,float y,float side)
         {

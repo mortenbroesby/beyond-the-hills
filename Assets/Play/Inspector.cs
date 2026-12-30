@@ -169,7 +169,7 @@ namespace Hills
             y-=footer;
             float header=y-(mill ? 104 : 0)-(report ? 62 : 0)-(recipe ? 44 : 0);
             float height=260+extra+footer+y-header;
-            HudPanel(x-10,header-5,336,height,report ? 0 : 94);
+            HudPanel(x-10,header-5,336,height,report || editingOrders || editingField ? 0 : 94);
             if(report || editingOrders || editingField)
             {
                 Outline(new Rect(x-10,header-5,336,height),Color.clear,Brass,19,1.6f);
@@ -607,7 +607,18 @@ namespace Hills
                 }
                 ManagementGauge(x+6,y+165,304,s.Progress);
                 int crew=town.Crew(site);
-                Label(x,y+183,316,32,crew==0 ? "No builders assigned" : $"Builders assigned · {crew}",17,true,Cream,titleFont);
+                if(crew==0) Label(x,y+183,316,32,"No builders assigned",17,true,Cream,titleFont);
+                else
+                {
+                    Label(x,y+183,213,32,$"Builders assigned · {crew}",17,true,Cream,titleFont);
+                    int slot=0;
+                    for(int i=0;i<town.Workers.Count;i++)
+                    {
+                        var w=town.Workers[i];
+                        if(w.SiteIndex==site && w.Task is Work.Out or Work.Processing)
+                            Portrait(i,x+212+34*slot++,y+181,34);
+                    }
+                }
                 y+=69;
             }
             if(!s.Complete)

@@ -349,6 +349,7 @@ namespace Hills
             site=index;
             furnitureTarget=0;
             hutCandidate=null;
+            staffOffset=0;
             builderPosition=0;
             crewSlot=0;
             editingOrders=editingField=staffingWorkshop=staffingFarm=staffHarvest=false;

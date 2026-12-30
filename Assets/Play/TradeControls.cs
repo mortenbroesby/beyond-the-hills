@@ -79,9 +79,9 @@ namespace Hills
                 Portrait(index,4,top+2,42);
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
-                Label(53,top,114,46,worker.Name,17,true,Cream,titleFont);
-                string job=town.Profession(worker) ?? (town.IsHauler(worker) ? "Hauler" : "General work");
-                Label(168,top,128,46,job,15,true,Gold);
+                Label(53,top,101,46,worker.Name,17,true,Cream,titleFont);
+                string job=town.IsHauler(worker) ? "Hauler" : Activity(worker);
+                Label(155,top,141,46,job,Measure(job,15,141).y>44 ? 13 : 15,true,Gold);
                 alignment=old;
             }
             EndList();

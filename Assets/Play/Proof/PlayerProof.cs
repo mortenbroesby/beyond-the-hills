@@ -1236,6 +1236,7 @@ namespace Hills
             if(step==24)
             {
                 SelectSite(8,true);
+                town.SetStock(Good.Bread,6);
                 PressOrder(MapCommand.Orders);
                 PressOrder(MapCommand.StockTarget,"−");
                 if(SelectedSite.StockTarget<=0) throw new Exception("Set bread target");
@@ -1247,7 +1248,7 @@ namespace Hills
                 PressOrder(MapCommand.WorkshopStaff);
                 RefreshScreen();
                 StaffInput(new ListGesture {type=GestureType.ScrollWheel,mousePosition=listArea.center,delta=Vector2.up*100});
-                if(staffOffset!=listLimit || candidates.Count==0) throw new Exception("Browse staff");
+                if(staffOffset!=listLimit || listLimit<=0 || candidates.Count==0) throw new Exception("Browse staff");
                 var tap=listArea.center;
                 StaffInput(new ListGesture {type=GestureType.MouseDown,mousePosition=tap});
                 StaffInput(new ListGesture {type=GestureType.MouseUp,mousePosition=tap});
