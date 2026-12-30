@@ -170,7 +170,7 @@ namespace Hills
 
         Mesh StructureMesh(Kind kind,int stage,bool flourMill=false)
         {
-            if(kind==Kind.Hall && stage==4) return hall;
+            if(kind==Kind.Hall && stage==4) return HallMesh;
             var key=(kind,stage,flourMill);
             if(!structures.TryGetValue(key,out var model))
             {
