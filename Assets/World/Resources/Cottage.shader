@@ -52,6 +52,11 @@ Shader "Valley/Cottage" {
             float motif=(1-smoothstep(.018,.049,diamond))*smoothstep(.15,.24,rim);
             float3 wool=lerp(float3(.49,.105,.068),float3(.97,.73,.36),max(piping,motif));
             c=lerp(c,wool*(.83+.24*streak),smoothstep(-.012,.012,rim));
+            float2 bay=float2(f.x+.37*f.y, f.y+.22*f.x);
+            float2 shaft=abs(float2(abs(bay.x)-2.03,bay.y-1.42));
+            float sun=(1-smoothstep(.42,.60,shaft.x))*(1-smoothstep(.94,1.32,shaft.y));
+            sun*=smoothstep(.0,.09,min(shaft.x,shaft.y));
+            c+=float3(.26,.17,.061)*sun;
             float2 oven=f-float2(_HalfSize.x-.34,0);
             c*=.77+.22*smoothstep(.1,1.6,min(_HalfSize.x-rug.x,_HalfSize.y-abs(f.y)));
             c+=float3(.54,.21,.036)*exp(-dot(oven,oven)*.79);

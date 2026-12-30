@@ -109,7 +109,6 @@ namespace Hills
             switch(kind)
             {
                 case Kind.Hall:
-                    if(!feature) { Books(.91f); Herbs(1.93f); break; }
                     // Paired pennants frame the town's round shield.
                     Block(0,1.93f,-.18f,2.44f,.08f,.1f,Gold);
                     for(int s=-1;s<=1;s+=2)
@@ -310,7 +309,7 @@ namespace Hills
             switch(kind)
             {
                 case Kind.Hall:
-                    Table(Spruce,Bark);
+                    CouncilDesk();
                     // Raised sample shelf behind the chart and its survey pins.
                     for(int i=-1;i<=1;i+=2)
                     {

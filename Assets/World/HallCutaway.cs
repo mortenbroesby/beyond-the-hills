@@ -47,9 +47,20 @@ namespace Hills
                 hallGround.sharedMaterial.mainTexture=hallImage;
             }
             var rotation=inside.transform.rotation;
-            var centre=Ground(room.House.X,room.House.Z)+Vector3.up*.39f;
+            // Match the footprint centre and the street-level stone step.
+            var centre=Ground(room.House.X,room.House.Z)+new Vector3(0,.12f,.54f);
+            var ground=hallGround.sharedMaterial;
+            var right=rotation*Vector3.right;
+            var front=rotation*Vector3.forward;
+            var up=rotation*Vector3.up;
+            // Project the shadow of the stone foundation onto the village plane.
+            var across=right*w;
+            var along=(up-front*(up.y/front.y))*h;
+            var offset=front*(-1.06f/front.y);
+            ground.SetVector("_Across",new Vector4(across.x,across.z,offset.x,offset.z));
+            ground.SetVector("_Along",new Vector4(along.x,along.z,HalfWidth,HalfDepth));
             hallView.transform.SetPositionAndRotation(centre-rotation*Vector3.forward*105,rotation);
-            hallView.orthographicSize=h*.53f;
+            hallView.orthographicSize=h*.49f;
             hallView.targetTexture=hallImage;
             var roof=houses.Count>0 && houses[0] ? houses[0].gameObject : null;
             bool visible=roof && roof.activeSelf;
