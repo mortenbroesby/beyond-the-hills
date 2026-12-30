@@ -314,6 +314,34 @@ namespace Hills
             if(Button(x+14,y+420,312,"Done",true)) Back();
         }
 
+        // A hit target may span an icon, its caption and extra touch padding.
+        // Mark focus inside it without drawing a second, unrelated silhouette.
+        static void FocusCue(Control key)
+        {
+            key.RegisterCallback<FocusEvent>(e=>((Control)e.currentTarget).MarkDirtyRepaint());
+            key.RegisterCallback<BlurEvent>(e=>((Control)e.currentTarget).MarkDirtyRepaint());
+            key.generateVisualContent+=DrawFocus;
+        }
+
+        static void DrawFocus(MeshGenerationContext context)
+        {
+            var key=context.visualElement;
+            if(key.panel?.focusController.focusedElement!=key || key.ClassListContains("role-tab")) return;
+            var pen=context.painter2D;
+            float x=key.layout.width*.5f, y=key.layout.height-5;
+            float span=Mathf.Min(15,x*.45f);
+            pen.lineCap=LineCap.Round;
+            pen.BeginPath();
+            pen.MoveTo(new Vector2(x-span,y));
+            pen.LineTo(new Vector2(x+span,y));
+            pen.strokeColor=Ink;
+            pen.lineWidth=5;
+            pen.Stroke();
+            pen.strokeColor=Gold;
+            pen.lineWidth=3;
+            pen.Stroke();
+        }
+
         sealed class ScreenAction : Control
         {
             public (Rect,Panel,Tool,int,int,int,bool,string,string,int) key;
@@ -323,6 +351,7 @@ namespace Hills
             {
                 style.position=Position.Absolute;
                 AddToClassList("screen-action");
+                FocusCue(this);
                 clicked+=()=>
                 {
                     if(panel!=null && !game.pinching && !game.proof) game.pending=this;

@@ -31,16 +31,24 @@ namespace Hills
         // A single curved shoulder leaves the header rim and returns at its right edge.
         sealed class HeaderTab : VisualElement
         {
+            bool highlighted;
+            public void Highlight(bool value)
+            {
+                if(highlighted==value) return;
+                highlighted=value;
+                MarkDirtyRepaint();
+            }
+
             public HeaderTab() => generateVisualContent+=context=>
             {
                 var pen=context.painter2D;
                 float w=contentRect.width-.5f;
                 pen.fillColor=FjordInk;
-                pen.strokeColor=Brass;
+                pen.strokeColor=highlighted ? Gold : Brass;
                 // The header already draws the separator. Leave this stroke open.
                 float bottom=contentRect.height-1;
                 float shoulder=w-115;
-                pen.lineWidth=1;
+                pen.lineWidth=highlighted ? 2.5f : 1;
                 pen.BeginPath();
                 pen.MoveTo(new Vector2(0,0));
                 pen.BezierCurveTo(new Vector2(shoulder*.48f,0),new Vector2(shoulder*.52f,bottom),new Vector2(shoulder,bottom));
@@ -80,7 +88,7 @@ namespace Hills
             if(navigationRim!=null) navigationRim.borderBottomRightRadius=0;
             // Keep the 144 × 44 gesture surface while fitting a 137 × 42 face.
             float left=tab.xMax-137;
-            Visual<HeaderTab>(new Rect(left-Shoulder,tab.y,137+Shoulder,42));
+            var face=Visual<HeaderTab>(new Rect(left-Shoulder,tab.y,137+Shoulder,42));
             float iconX=left+11;
             Outline(new Rect(iconX,tab.y+4,33,33),Ink,Brass,17);
             if(Personal) ActionIcon(iconX+1,tab.y+5,31,MarkArt.Home);
@@ -89,6 +97,7 @@ namespace Hills
             Label(left+46,tab.y,59,41,Personal ? "Village" : "Runa",15,true,tab.Contains(pointer) ? Gold : Cream);
             bool switchNow=ActionAt(tab,destination);
             roleKey=(ScreenAction)hitLayer[actionIndex-1];
+            face.Highlight(roleKey.panel?.focusController.focusedElement==roleKey);
             if(!roleKey.ClassListContains("role-tab")) BindTab(roleKey);
             if(switchNow)
             {
