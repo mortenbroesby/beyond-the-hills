@@ -111,3 +111,7 @@ Follow carrots and potatoes from the final hoe stroke to the pantry under decisi
 ### W3 · Show when public storage fills
 
 Let a player distinguish a crowded display from a building that has no room left in its public chests. Preserve decisions 12, 17, 20 and 27, existing capacity, private ownership and delivery routes.
+
+### W3 · Read the hauling post
+
+Under decisions 17 and 24 let the player see whether a hauling crew is ready, away on deliveries, unavailable or suspended. Keep the existing crew, public stock, cart research and trip ownership.
