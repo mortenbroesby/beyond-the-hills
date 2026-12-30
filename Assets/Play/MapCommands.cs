@@ -9,7 +9,7 @@ namespace Hills
         enum MapCommand
         {
             None, TraceWork, Daily, Role, Guide, Mayor, Appoint, WorkDetails, NextResident, Pause, Speed, Settings, Overview, Goods, Build, Sculpt, Road, RotatePlan, People, More,
-            Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Carrot, Potato, Bushes, Planting, Land, DoneFields, Sow, FarmCrew, FarmStaff, WorkshopStaff,
+            Orders, DoneOrders, Motor, QuarryMode, Bench, InspectPart, HandOrder, CancelHand, HaulFirst, StockTarget, Priority, BuildPriority, Suspend, Remove, Builders, Crew, Fields, Wheat, Barley, Carrot, Potato, Turnip, Bushes, Planting, Land, DoneFields, Sow, FarmCrew, FarmStaff, WorkshopStaff,
             Knowledge, Batch, QueueIron, LoadOre, TakeIron, FoundHall, Atlas, Workplace, Inside, Enter, Walk, DeliverLog, TakeLog, TakePlank, Close,
             LessHauling, MoreHauling, HaulStaff, PrevCarrier, NextCarrier, AutoCarrier, DoneCarrier,
             PrevWorker, NextWorker, Assign, AutoWorkshop, DoneWorkshop, Smoking,
@@ -117,6 +117,7 @@ namespace Hills
                 case MapCommand.Wheat: BeginPaint(s,Crop.Wheat); break;
                 case MapCommand.Barley: BeginPaint(s,Crop.Barley); break;
                 case MapCommand.Carrot: BeginPaint(s,Crop.Carrot); break;
+                case MapCommand.Turnip: if(town.FarmTurnips) BeginPaint(s,Crop.Turnip); break;
                 case MapCommand.Potato: BeginPaint(s,Crop.Potato); break;
                 case MapCommand.Planting:
                     town.SetPlanting(site,(Planting)(((int)s.Policy+1)%3));
@@ -228,7 +229,7 @@ namespace Hills
             }
         }
 
-        enum InspectorMark { Orders, Pause, Resume, Drive, Staff, Book, Hammer, Grain, Logs, Fields, Axe, Priority, Wheat, Barley, Carrot, Potato, None }
+        enum InspectorMark { Orders, Pause, Resume, Drive, Staff, Book, Hammer, Grain, Logs, Fields, Axe, Priority, Wheat, Barley, Carrot, Potato, Turnip, None }
         Texture2D inspectorMarks,managementMarks;
         Texture2D ManagementMarks => managementMarks ? managementMarks : managementMarks=Resources.Load<Texture2D>("ManagementMarks");
         enum ManagementArt { Battery=4, Motor, Bed, Chest, Construction }
@@ -244,6 +245,7 @@ namespace Hills
         {
             if(editingField) return command switch {
                 MapCommand.Wheat=>InspectorMark.Wheat, MapCommand.Barley=>InspectorMark.Barley,
+                MapCommand.Turnip=>InspectorMark.Turnip,
                 MapCommand.Carrot=>InspectorMark.Carrot, MapCommand.Potato=>InspectorMark.Potato,
                 _=>InspectorMark.None
             };
@@ -309,6 +311,13 @@ namespace Hills
                 SetRegion(crop,SpriteUV(fjordActions,FjordRegion(art)));
                 return;
             }
+            if(mark==InspectorMark.Turnip)
+            {
+                rootDrawers??=Illustration("RootDrawers",t=>rootDrawers=t);
+                crop.image=rootDrawers;
+                if(rootDrawers) SetRegion(crop,SpriteUV(rootDrawers,ProduceRegion(0)));
+                return;
+            }
             int i=(int)mark;
             if(i>=(int)InspectorMark.Wheat)
             {
@@ -328,7 +337,7 @@ namespace Hills
             bool active=false,bool enabled=true,int size=18,int arg=0,bool benchRow=false)
         {
             var mark=WorkplaceMark(command);
-            bool stacked=mark is InspectorMark.Wheat or InspectorMark.Barley or InspectorMark.Carrot or InspectorMark.Potato or
+            bool stacked=mark is InspectorMark.Wheat or InspectorMark.Barley or InspectorMark.Carrot or InspectorMark.Potato or InspectorMark.Turnip or
                 InspectorMark.Drive or InspectorMark.Staff or InspectorMark.Book or
                 InspectorMark.Hammer or InspectorMark.Fields or InspectorMark.Axe or InspectorMark.Priority;
             bool mainRow=WorkplaceOpen && command is MapCommand.Orders or MapCommand.Suspend or MapCommand.Batch or MapCommand.QueueIron;

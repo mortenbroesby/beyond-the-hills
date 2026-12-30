@@ -109,8 +109,10 @@ namespace Hills
                 return "Choose ground within reach";
             for(int n=0;n<squares.Length;n++)
             {
+                if(farm.Kind==Kind.Farm && squares[n].Crop==Crop.Turnip && !FarmTurnips)
+                    return "Plant Mosgrim’s turnips as Runa first";
                 if(farm.Kind==Kind.Farm && !squares[n].Crop.Grain() && !squares[n].Crop.FieldRoot())
-                    return "Choose wheat, barley, carrots or potatoes";
+                    return "Choose a field crop";
                 if(!restore && (squares[n].Tilled || squares[n].Spent || squares[n].Stubble)) return "Choose unworked ground";
                 int i=squares[n].X,j=squares[n].Z;
                 if(!Inside(i,j) || !WithinFarm(farm,i,j)) return "Stay within 12 tiles of the door";

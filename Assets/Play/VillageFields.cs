@@ -53,8 +53,11 @@ namespace Hills
         {
             SiteButton(MapCommand.Wheat,x,y+94,155,"Paint wheat",size:16);
             SiteButton(MapCommand.Barley,x+161,y+94,155,"Paint barley",size:16);
-            SiteButton(MapCommand.Carrot,x,y+169,155,"Paint carrots",size:16);
-            SiteButton(MapCommand.Potato,x+161,y+169,155,"Paint potatoes",size:16);
+            bool taught=town.FarmTurnips;
+            float width=taught ? 102 : 155;
+            SiteButton(MapCommand.Carrot,x,y+169,width,taught ? "Carrots" : "Paint carrots",size:16);
+            SiteButton(MapCommand.Potato,x+width+(taught ? 5 : 6),y+169,width,taught ? "Potatoes" : "Paint potatoes",size:16);
+            if(taught) SiteButton(MapCommand.Turnip,x+214,y+169,width,"Turnips",size:16);
             Label(x,y+240,155,25,"Work order",15,true,Gold,titleFont);
             Label(x+161,y+240,155,25,"Planting",15,true,Gold,titleFont);
             y+=66;

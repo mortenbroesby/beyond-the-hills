@@ -23,6 +23,13 @@ namespace Hills
                     Log(b-Vector3.up*.025f,shoulder,.03f,Dye(0xd95316),Dye(0xff9229));
                     Beam(shoulder,shoulder+new Vector3(Cos(a)*.042f,.052f,Sin(a)*.042f),.021f,Dye(0x82a933));
                 }
+                else if(crop==Crop.Turnip)
+                {
+                    var top=b+Vector3.up*.053f;
+                    Log(b,top,.046f,Dye(0xfde6b3),Dye(0xb43d7b));
+                    Log(top,top+Vector3.up*.019f,.04f,Dye(0xb43d7b),Dye(0xd85495));
+                    Beam(top,top+new Vector3(Cos(a)*.026f,.066f,Sin(a)*.026f),.018f,Dye(0x80b837));
+                }
                 else if(crop==Crop.Potato)
                     Log(b,b+Vector3.up*.062f,.048f,Dye(0xa56834),Dye(0xe1b473));
                 else Log(b,b+Vector3.up*.052f,.041f,Red,Dye(0xe64232));

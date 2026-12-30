@@ -13,9 +13,9 @@ static class FieldOrderChecks
     public static CropSquare[] Prepared(int x,int z,Crop crop=Crop.Wheat) =>
         new[]{new CropSquare(x,z,crop){Tilled=true},new CropSquare(x+1,z){Tilled=true}};
 
-    static Town Farm()
+    static Town Farm(Town t=null)
     {
-        var t=new Town {GrainSeeds=4};
+        t??=new Town {GrainSeeds=4};
         t.Trees.Clear();
         t.RegisterSite(new Site {Kind=Kind.Farm,X=5,Z=6,Complete=true,Progress=1});
         t.Sites[1].Furnish();
@@ -30,10 +30,19 @@ static class FieldOrderChecks
 
     static void RootOrders()
     {
-        foreach(var crop in new[]{Crop.Carrot,Crop.Potato})
+        foreach(var crop in new[]{Crop.Carrot,Crop.Potato,Crop.Turnip})
         {
-            int amount=crop==Crop.Carrot ? 2 : 4;
-            var t=Farm();
+            int amount=crop==Crop.Carrot ? 2 : crop==Crop.Potato ? 4 : 1;
+            var t=crop==Crop.Turnip ? Farm(Town.NewVillage(9,Difficulty.Normal)) : Farm();
+            if(crop==Crop.Turnip)
+            {
+                t.SetStock(Good.Grain,0);
+                t.Fish=4; // Keep provisioners from adding fresh fish to the same ledger.
+                t.Cave.MinedMasks[0]=1;
+                t.Cave.RootSecrets=1;
+                Check(!t.MarkField(1,new CropSquare(4,4,crop)),"Wait for demonstration");
+                t.FarmTurnips=true;
+            }
             t.MixedSeeds=0;
             t.GrainSeeds=0;
             Check(!t.MarkField(1,new CropSquare(4,4,Crop.Herbs)) &&
@@ -67,13 +76,20 @@ static class FieldOrderChecks
             carrier.CarriesSeed=true;
             Check(!SettlementCheckpoint.Accepts(t,true),"No extra grain seed on a root trip");
             carrier.CarriesSeed=false;
-            carrier.Produce=Crop.Turnip;
+            if(crop==Crop.Turnip)
+            {
+                t.FarmTurnips=false;
+                Check(!t.ValidFields(),"No unearned field on restore");
+                t.FarmTurnips=true;
+            }
+            carrier.Produce=crop==Crop.Turnip ? Crop.Carrot : Crop.Turnip;
             Check(!t.ValidFields(),"Reject a mismatched harvest");
             carrier.Produce=crop;
             Until(t,()=>t.Roots>0);
             t.Tick(10);
             Check(t.Roots==amount && t.MixedSeeds==1 && t.GrainSeeds==0 && t.Available(Good.Grain)==0 &&
-                t.Today.Fresh.Made==amount && t.Sites[1].Field[0].Spent,"One harvest reaches the pantry");
+                t.Today.Fresh.Made==amount && t.Sites[1].Field[0].Spent,$"One {crop} harvest reaches the pantry");
+            if(crop==Crop.Turnip) t.Fish=0;
             t.DayTick=Town.SupperTick-1;
             t.PackedSupper=false;
             t.Tick(.05f);

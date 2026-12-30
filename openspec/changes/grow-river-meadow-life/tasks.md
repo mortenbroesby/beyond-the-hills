@@ -588,6 +588,10 @@ Desktop `recovery` rejected a foreign build and restored the current save. `smit
 
 ### Mosgrim’s turnips within 5.1.2
 
-- [ ] Crop 1 Check discovery, interrupted and completed hand sowing, field permissions, seed cost, timing, delivery and restore.
-- [ ] Crop 2 Explain the handoff at the red door, expose the learned field order and show the turnips through harvesting.
+- [x] Crop 1 Check discovery, interrupted and completed hand sowing, field permissions, seed cost, timing, delivery and restore.
+- [x] Crop 2 Explain the handoff at the red door, expose the learned field order and show the turnips through harvesting.
 - [ ] Crop 3 Replay the discovery through village delivery, review all three layouts with game-ui-review and regress existing field and shop play.
+
+**Decisions 05, 15, 16, 19, 20 and 27.** ProofMac `ember-turnips` starts with Play → River Meadow → Start as Runa, hints off. Establish the hall, stop fishing, take the gem mine walk, mine quartz and [buy Ember turnips](../../../captures/EmberTurnips/Receipt.jpg). Neither buying nor previewing enables field planting. In Actions → Tools → Sow → Crops, [choose the starred turnip](../../../captures/EmberTurnips/Varieties.jpg), [plant it](../../../captures/EmberTurnips/Demonstrate.jpg), reload and switch roles. [Fields](../../../captures/EmberTurnips/Fields.jpg) now offers five crops. Confirm [one plot for one round](../../../captures/EmberTurnips/Plan.jpg). Erik [digs the roots](../../../captures/EmberTurnips/Ripe.jpg) and [lifts the basket](../../../captures/EmberTurnips/Basket.jpg). Save in transit, restore and receive one serving and one mixed seed. [The field](../../../captures/EmberTurnips/Taught.jpg) retains its variety.
+
+The replay sets four village coins, positions Runa by the seam and near the door, then uses the shop controls. It sets eight planks for the farm, places it through the simulation and advances construction. The transfer and growth use real inventories, the normal field order and the actual farmer. The full Release Tests suite and focused `--gem-mine` and `--root-crops` passed. Tests include pre-founding hand sowing, walking away, personal starts, ordinary turnips, invalid saves, salvage, 300 base growth ticks, basket custody and supper.

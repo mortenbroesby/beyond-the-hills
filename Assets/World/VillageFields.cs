@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        const int CutGrain=14;
+        const int CutGrain=17;
         static int FieldStage(Site farm,int i)
         {
             int ticks=farm.Beds[i];
@@ -14,7 +14,7 @@ namespace Hills
             if(!crop.Grain())
             {
                 int ripe=farm.RipeAt(i);
-                return (crop==Crop.Carrot ? 8 : 11)+(ticks>=ripe ? 2 : ticks*3<ripe ? 0 : 1);
+                return (crop==Crop.Carrot ? 8 : crop==Crop.Potato ? 11 : 14)+(ticks>=ripe ? 2 : ticks*3<ripe ? 0 : 1);
             }
             if(crop==Crop.Barley) return ticks<Site.NeedsCare ? 5 : ticks<Site.Ripe ? 6 : 7;
             return ticks<Site.NeedsCare ? 1 : ticks==Site.NeedsCare ? 2 : ticks<Site.Ripe ? 3 : 4;

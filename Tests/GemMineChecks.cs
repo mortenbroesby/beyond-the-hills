@@ -193,10 +193,26 @@ static class GemMineChecks
             guest.Coins=price;
             Check(!guest.BuyRootSeeds(i) && Restore(guest).RootStart(crop),"carry the secret home");
             int stock=guest.Seeds(crop);
+            Check(!guest.FarmTurnips,"Purchase alone cannot teach farmers");
+            if(crop==Crop.Turnip)
+            {
+                var ordinary=Restore(guest);
+                ordinary.Cave.RootSecrets=0;
+                Check(ordinary.Tend(6,6,PlotKind.Plant,crop:crop)=="","Ordinary turnip");
+                for(int step=0;step<500 && ordinary.HasTarget;step++) ordinary.Tick(.05f);
+                Check(!ordinary.FarmTurnips && ordinary.MixedSeeds==stock-1,"Ordinary roots stay personal");
+                ordinary.FarmTurnips=true;
+                Check(!ordinary.ValidCrops(),"Reject missing seed knowledge");
+                var cancel=Restore(guest);
+                Check(cancel.Tend(6,6,PlotKind.Plant,crop:crop)=="" && cancel.MoveTo(2,2)=="","Walk instead");
+                cancel.Tick(10);
+                Check(!cancel.FarmTurnips && cancel.MixedSeeds==stock,"Cancelled sowing teaches nothing");
+            }
             Check(guest.Tend(6,6,PlotKind.Plant,crop:crop)=="","plant at home");
             for(int step=0;step<500 && guest.HasTarget;step++) guest.Tick(.05f);
             Check(guest.Seeds(crop)==stock-1 && guest.Plots[0].Growth>=.25f && guest.Plots[0].Growth<.27f &&
                 guest.ValidCrops(),"one regular seed for a quarter-grown crop");
+            Check(Restore(guest).FarmTurnips==(crop==Crop.Turnip),"Introduce only the demonstrated turnip");
             guest.Cave.RootSecrets|=1<<GemMine.Levels;
             Check(!guest.ValidCave(),"reject unknown secrets");
             Stand(c,c.Floor.DownX,c.Floor.DownZ+1);

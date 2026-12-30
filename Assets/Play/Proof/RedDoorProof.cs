@@ -6,6 +6,119 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckEmberTurnips(int step)
+        {
+            hints=false;
+            if(step<=14) return CheckMeadow(step);
+            if(step>=16 && step<=25) return CheckRedDoor(step-14);
+            if(step==26 || step==27) return CheckRedDoor(step-8);
+            switch(step)
+            {
+                case 15:
+                    StartValley(saved);
+                    town.SetPlanning(false);
+                    Advance(18);
+                    if(!town.HallReady || !town.GuidingHero) throw new Exception("Found and guide");
+                    if(town.Workers[town.Player].Task==Work.Fishing) town.StopFishing();
+                    if(!town.CanGuideRunaToLandmark || !Save()) throw new Exception("Leave for the mine "+town.Workers[town.Player].Status);
+                    StartValley(saved);
+                    town.Coins=4;
+                    GuestAction("Map");
+                    if(panel!=Panel.MeadowMap) throw new Exception("Map opened "+panel);
+                    GuestAction("Walk to gem mine");
+                    FinishDungeonWalk();
+                    GuestAction("Map");
+                    GuestAction("Enter gem mine");
+                    var d=town.Cave.Floor.Deposits[0];
+                    MinePosition(d.x+1,d.z);
+                    GuestAction("Mine quartz");
+                    Advance(4);
+                    MinePosition(0,town.Cave.Floor.UpZ-1);
+                    break;
+                case 28:
+                    GuestAction("Return home");
+                    if(!town.RootStart(Crop.Turnip) || town.FarmTurnips) throw new Exception("Seeds without lesson");
+                    GuestAction("Actions");
+                    GuestAction("Tools");
+                    GuestAction("Sow");
+                    GardenPress("Crops");
+                    Shot("Varieties");
+                    break;
+                case 29:
+                    GardenPress("★ Turnip "+GrowSeconds(Crop.Turnip)+"s");
+                    if(!gardenCell.HasValue || town.HasTarget || town.FarmTurnips) throw new Exception("Preview");
+                    Shot("Demonstrate");
+                    break;
+                case 30:
+                    int stock=town.MixedSeeds;
+                    GardenPress("Plant");
+                    for(int i=0;i<500 && town.HasTarget;i++) Advance(.05f);
+                    if(!town.FarmTurnips || town.MixedSeeds!=stock-1 || !Save()) throw new Exception("Teach on sow");
+                    StartValley(saved);
+                    ExecuteMap(MapCommand.Role,0);
+                    if(Personal || !town.FarmTurnips) throw new Exception("Remember across roles");
+                    town.SetStock(Good.Plank,8);
+                    if(!town.Place(Kind.Farm,3,0)) throw new Exception("Plan farm");
+                    for(int i=0;i<1200 && !town.Sites[1].Complete;i++) town.Tick(.05f);
+                    if(!town.Sites[1].Complete) throw new Exception("Build farm");
+                    world.Refresh(0,true);
+                    SelectSite(1,true);
+                    PressOrder(MapCommand.Fields);
+                    PressOrder(MapCommand.Planting);
+                    toast="";
+                    Shot("Fields");
+                    break;
+                case 31:
+                    PressOrder(MapCommand.Turnip);
+                    Paint(new Vector2Int(4,-4),false);
+                    if(fieldIssue!=null || painted.Count!=1 || town.Sites[1].Extended)
+                        throw new Exception("Turnip preview "+fieldIssue);
+                    Shot("Plan");
+                    break;
+                case 32:
+                    ConfirmTool();
+                    var farm=town.Sites[1];
+                    if(farm.Field[0].Crop!=Crop.Turnip || farm.Policy!=Planting.Once) throw new Exception("Turnip order");
+                    int mixed=town.MixedSeeds;
+                    for(int i=0;i<1500 && !farm.Sown;i++) town.Tick(.05f);
+                    if(town.MixedSeeds!=mixed-1 || farm.Beds[0]!=1) throw new Exception("One seed and normal growth");
+                    world.Focus(4,-4);
+                    world.Size=zoom=narrow ? 2.4f : 1.65f;
+                    for(int i=0;i<1200 && farm.Beds[0]<farm.RipeAt(0);i++) town.Tick(.05f);
+                    for(int i=0;i<600 && !town.Workers.Exists(w=>w.Task==Work.Harvest && w.Timer==10);i++) Advance(.05f);
+                    world.CheckRootLift(town.Workers.Find(w=>w.Task==Work.Harvest),Crop.Turnip,0);
+                    toast="";
+                    Shot("Ripe");
+                    break;
+                case 33:
+                    for(int i=0;i<20 && !town.Workers.Exists(w=>w.Task==Work.CarrySheaf);i++) Advance(.05f);
+                    var carrier=town.Workers.Find(w=>w.Task==Work.CarrySheaf);
+                    if(carrier==null || carrier.Produce!=Crop.Turnip || town.Roots!=0 || !Save())
+                        throw new Exception("Save turnip in transit");
+                    world.CheckRootLift(carrier,Crop.Turnip,2);
+                    toast="";
+                    Shot("Basket");
+                    break;
+                case >=34 and <=41:
+                    world.RotateMap(45);
+                    world.Refresh(0,reduced);
+                    world.CheckRootLift(town.Workers.Find(w=>w.Task==Work.CarrySheaf),Crop.Turnip,2);
+                    Shot("View"+(step-34));
+                    break;
+                case 42:
+                    StartValley(saved);
+                    int remaining=town.MixedSeeds;
+                    for(int i=0;i<800 && town.Roots==0;i++) town.Tick(.05f);
+                    if(town.Roots!=1 || town.MixedSeeds!=remaining+1 || !town.FarmTurnips ||
+                        !town.Sites[1].Field[0].Spent) throw new Exception("One gate delivery");
+                    SelectSite(1,true);
+                    PressOrder(MapCommand.Fields);
+                    Shot("Taught");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRedDoor(int step)
         {
             switch(step)
