@@ -1,0 +1,81 @@
+using UnityEngine;
+
+namespace Hills
+{
+    internal sealed partial class BuildingModel
+    {
+        // The rotating assembly shares the runner stone's origin and batch angle.
+        void MillSpindle()
+        {
+            Log(Vector3.up*.11f,Vector3.up*2.15f,.065f,Iron,Iron);
+            Log(Vector3.up*.77f,Vector3.up*2.06f,.116f,Oak,Heart);
+            for(int i=0;i<3;i++)
+            {
+                float y=.80f+i*.54f;
+                Log(Vector3.up*y,Vector3.up*(y+.095f),.134f,Iron,Iron);
+            }
+            const float hub=1.48f;
+            for(int i=0;i<18;i++)
+            {
+                var turn=Quaternion.Euler(0,20*i,0);
+                if(i%3==0)
+                    Board(turn*new Vector3(.26f,hub,0),new(.44f,.13f,.106f),Bark,turn);
+                Board(turn*new Vector3(.459f,hub,0),new(.103f,.16f,.166f),Weather(Heart),turn);
+                Board(turn*new Vector3(.54f,hub,0),new(.131f,.118f,.081f),Pine,turn);
+            }
+        }
+
+        Mesh MillWall(int side,float half)
+        {
+            bool door=side==2, window=side%2==1;
+            var white=Dye(0xe9cd98);
+            // A clear central bay for the entrance or a deep, open light.
+            for(int sign=-1;sign<=1;sign+=2)
+            {
+                float span=half-.55f;
+                float mid=sign*(half-span*.5f);
+                for(int row=0;row<3;row++)
+                {
+                    int count=window ? 4 : 3;
+                    for(int i=0;i<count;i++)
+                        SplitStone(mid+((i+.5f)/count-.5f)*span,.106f+row*.21f,0,
+                            span/count-.008f,.208f,.24f,Weather(row==0 ? Slate : Stone));
+                }
+                for(int i=0;i<10;i++)
+                    Block(mid,.71f+i*.154f,0,span,.148f,.115f,Weather(i<2 ? Red : Oak));
+                foreach(float x in new[]{.55f,half})
+                {
+                    Post(sign*x,1.10f,-.044f,.15f,2.24f,.186f,Bark);
+                    Block(sign*x,.62f,-.044f,.166f,.094f,.206f,Iron);
+                }
+                Beam(new(sign*.55f,.68f,-.10f),new(sign*half,2.09f,-.10f),.106f,Heart);
+                for(int i=0;i<2;i++)
+                    Block(sign*(i==0 ? .55f : half),i==0 ? .71f : 2.04f,-.17f,.057f,.057f,.052f,Iron);
+            }
+            Block(0,2.17f,0,half*2+.22f,.16f,.246f,Heart);
+            Block(0,2.28f,0,half*2+.26f,.066f,.278f,Red);
+            if(!door)
+            {
+                for(int i=0;i<(window ? 5 : 14);i++)
+                    Block(0,.08f+i*.153f,0,1.1f,.15f,.112f,Weather(Red));
+                if(window)
+                {
+                    for(int i=-1;i<=1;i++)
+                        Block(i*.48f,1.43f,0,.056f,1.28f,.084f,white);
+                    Block(0,1.53f,0,1.06f,.057f,.084f,white);
+                    Block(0,.79f,-.043f,1.26f,.088f,.32f,Heart);
+                    Block(0,2.035f,0,1.21f,.098f,.216f,white);
+                }
+                else
+                {
+                    // Bearing support over the hopper, tied back to the uprights.
+                    Block(.04f,1.69f,-.58f,.23f,.16f,1.21f,Heart);
+                    Block(.04f,1.69f,-1,.27f,.175f,.26f,Iron);
+                    for(int i=-1;i<=1;i+=2)
+                        Beam(new(i*.55f,1.16f,-.11f),new(.04f,1.65f,-.8f),.094f,Oak);
+                }
+            }
+            return Join("Mill frame");
+        }
+    }
+}

@@ -195,6 +195,7 @@ namespace Hills
             bool doorway=side==2, curtains=room.House.Kind is Kind.Cottage or Kind.Tavern or Kind.LoftHouse or Kind.Longhouse || room.Merchant;
             float half=(side%2==0 ? room.Width : room.Rows)*.25f;
             if(VillageHall(room)) return HallWall(side,half);
+            if(Cutaway(room)) return MillWall(side,half);
             var colours=RoomColours(room);
             Kind kind=room.House.Kind;
             Block(0,1.06f,.08f,2*half+.13f,2.16f,.12f,Tar);

@@ -829,6 +829,37 @@ namespace Hills
                     world.CheckRoomStock(Good.Flour);
                     Press("Done");
                     Press("Outside");
+                    StartSettlementProof();
+                    var mill=new Site { Kind=Kind.Windmill,Complete=true,X=-6,Z=4,Facing=1 };
+                    town.RegisterSite(mill);
+                    var walker=town.Workers[town.Controlled];
+                    walker.X=mill.GateX;
+                    walker.Z=mill.GateZ;
+                    walker.OffsetX=walker.OffsetZ=0;
+                    world.Size=zoom=PersonalZoom;
+                    world.Focus(walker.X,walker.Z);
+                    world.Refresh(0,true);
+                    WalkIntoCutaway(Vector2.up);
+                    if(panel!=Panel.Map) throw new Exception("Crossing mill entrance");
+                    Shot("MillApproach");
+                    break;
+                case 12:
+                    WalkIntoCutaway(Vector2.right);
+                    if(panel!=Panel.Room || visit.House.Kind!=Kind.Windmill ||
+                       Mathf.Abs(world.RoomViewSize-PersonalZoom)>.001f)
+                        throw new Exception("Mill walk-in scale");
+                    Shot("MillEntry");
+                    break;
+                case >=13 and <=19:
+                    world.RotateRoom(45);
+                    AdvanceRoom(0);
+                    Shot("MillTurn"+(step-12));
+                    break;
+                case 20:
+                    DriveRoom(Vector2.down);
+                    if(panel!=Panel.Map || Mathf.Abs(world.Size-PersonalZoom)>.001f)
+                        throw new Exception("Mill walk-out scale");
+                    Shot("MillDeparture");
                     Debug.Log("VALLEY rack transfers passed");
                     return ProofAction.Finish;
             }

@@ -722,7 +722,7 @@ namespace Hills
                 Notice($"+{Town.BoulderYield} stone · {town.Workers[town.Player].Count(Good.Stone)} in pack");
             AdvanceSession(seconds);
             if(seconds>0 && !busy && input.Drive!=Vector2.zero && panel==Panel.Map)
-                WalkIntoHall(input.Drive);
+                WalkIntoCutaway(input.Drive);
             bool steeringRuna=panel==Panel.Map && input.Drive!=Vector2.zero && town.GuidingHero;
             bool trackStep=world.TrackSteering(steeringRuna);
             UpdatePresentation(dt,elapsed ?? dt,input.FollowResident,trackStep,seconds);
@@ -1055,7 +1055,7 @@ namespace Hills
                 }
                 if(gesture==PairGesture.Pinch)
                 {
-                    if(!room || WalkingInHall) Magnify(now/before);
+                    if(!room || WalkingInCutaway) Magnify(now/before);
                 }
                 else if(radians!=0)
                 {
