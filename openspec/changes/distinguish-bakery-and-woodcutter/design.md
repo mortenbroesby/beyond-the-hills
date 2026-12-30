@@ -37,3 +37,5 @@ Match the board to the recessed hatch and bring its front edge back. Fit the bra
 ## Smaller woodcutter
 
 Fit a lower, shallower roof to a slightly narrower, less deep frame. Lift the low eave enough for the full rack. Match the back planks, rafters, moss and braces to the revised profile. Keep the plot, gate, axe, block and log coordinates unchanged. Compare the same player views with the earlier lodge under decisions 17, 19, 20, 22, 23 and 27.
+
+Fit the shortened shelter to the ground. SplitStone takes its top elevation, so share each bearing height with the timber it carries.

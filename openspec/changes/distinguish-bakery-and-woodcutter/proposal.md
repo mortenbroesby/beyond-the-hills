@@ -37,3 +37,5 @@ Compare a more compact serving ledge beside the reduced oven mouth. Preserve cap
 ## Owner revision after #516
 
 Reduce the size and pitch of the woodcutter shelter while preserving its offset ridge, original tool scale and usable rack. Bakery and gameplay stay unchanged.
+
+Include stone-to-timber contact on the revised lodge.

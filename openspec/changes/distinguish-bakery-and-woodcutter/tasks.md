@@ -51,3 +51,5 @@ ProofMac workshop-fronts at 1260×800, 390×844 and 844×390, rack, steam and br
 - [x] 15. Compare matched packaged views at desktop and phone dimensions, including rotations, stock and worker pickup. Validate scope.
 
 Unity 6000.3.31f1 ProofMac passed workshop-fronts at 1260×800, 390×844 and 844×390, timber and rack at 1260×800, and rack-transfers at 390×844. Compared Rack5, Rack6, Pair0–3 and FrontPlay with the prior lodge. Checked construction, 18 logs, porter pickup and personal transfers. Mac player windows only. No WebGL or device check.
+
+- [ ] 16. Verify tops of the post and stump footings meet their timbers on the final model.

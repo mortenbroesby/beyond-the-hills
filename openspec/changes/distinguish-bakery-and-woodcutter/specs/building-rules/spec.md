@@ -60,3 +60,4 @@ The woodcutter and bakery SHALL show actual local stock on their distinct exteri
 - **WHEN** viewed at the same camera settings as the previous shelter
 - **THEN** the roof is lower and less steep on both sides, with a shorter plan and visible moss and shingle courses
 - **AND** the axe, chopping block and actual stack retain their size and clearance
+- **AND** the posts and chopping block rest directly on their stone footings
