@@ -211,3 +211,7 @@ A player who traded by skiff should know the lot is gone from the journal, even 
 ### Rowan Pass and trade clocks
 
 “Let me follow the watchtower survey into the hills, leave the pass alone or mark it for faster deliveries. Show me how long a trader or skiff will take.” Under decisions 07, 10, 12, 17, 24 and 27 give the existing lookout a lasting effect on the existing hall exchange. Preserve the owner’s [meadow reset](../../shape-living-valley/tasks.md#river-and-meadow-reset), normal terrain, peaceful play and current construction rules. Correct harbour durations to match the merchant’s 1× clock.
+
+### Inspect the trail on arrival
+
+The first player replay left Runa in the trees without a clue on screen. Offer a way to inspect Rowan Pass from the world at the end of the marked route.

@@ -685,3 +685,4 @@ Advance to day 3 at 07:00 with idle help suppressed during the skip. Walk back a
 - [ ] Ridge 1 Test both openings, deferred and local payment, founding, blocked access, matched merchant dispatches, daily settlement, reserve, cancellation and recovery.
 - [ ] Ridge 2 Connect the surveyed route and persist the dispatch choice without changing the existing groundwork.
 - [ ] Ridge 3 Replay the trail and trade in the packaged player. Check the offers, countdown, skiff clock correction and anchored controls in three layouts. Record the remaining return journey.
+- [ ] Ridge 4 Follow the world action at the trail end through leave, reopen, pay, reload and inspect. Check anchoring beside the phone controls.

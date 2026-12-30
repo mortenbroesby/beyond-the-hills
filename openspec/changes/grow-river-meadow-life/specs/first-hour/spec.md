@@ -39,3 +39,8 @@ After surveying the watchtower Runa SHALL be able to open a pass by travelling t
 - **THEN** the offers and countdown show the connected relay taking 12 seconds at 1× and the usual road taking 24
 - **AND** an existing journey keeps its selected route through opening, loss of access and recovery
 - **AND** the same cancellation, once-daily receipt, supper, storage and project checks still apply
+
+#### Scenario: Arrive without reopening the journal
+- **WHEN** Runa stops at the far end after the survey
+- **THEN** the nearby discovery action opens the pass choice and remains available to revisit after marking
+- **AND** arrival, inspection and leaving keep the pack unchanged
