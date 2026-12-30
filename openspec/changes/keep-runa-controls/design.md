@@ -11,3 +11,7 @@ Use a shared header position for the painted village destination and return port
 Reuse the sky clock menu, journal with unread count and settings in Village. Use one position beside the journal for the cottage or Runa. Keep solo care in that position before founding. After founding use Journal → Runa’s day for care to avoid two portraits. Keep the village toolbar and the separate trial header. Test returning from the journal without taking control.
 
 Allow founded Meadow mail reads independently of control. Preserve the invitation guard and show a route to Runa for personal activities. Reading and Back leave the player in Village.
+
+## Destination tab amendment · Decision 27
+
+Replace the header swap slot in founded Meadows with a tab attached to the current controls. On phone join the clock and navigation within a single satin perimeter and retain the anchored stick. On desktop group time and playback separately from navigation and align the two idle role switches over the centered action tray. Use the existing hero, map, journal, cog, home and action art. Show the destination. A tap, deliberate horizontal swipe on the tab, or V on the idle map issues one role command. Protect other drags and cancel mixed gestures. Ease the camera toward the destination with the existing zoom, honour reduced motion and leave manual pan in charge. The classic scenario HUD, solo care, planner decisions and simulation remain separate.
