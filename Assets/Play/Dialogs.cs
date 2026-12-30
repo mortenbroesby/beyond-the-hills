@@ -227,7 +227,7 @@ namespace Hills
             if(panel==Panel.Roadmap) { ReadRoadmap(); return; }
             if(panel==Panel.Pack) { Backpack(); return; }
             float width=narrow ? 330 : 612;
-            const float height=492;
+            float height=panel is Panel.Chain or Panel.Supplies ? Min(H-36,644) : 492;
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
@@ -272,7 +272,7 @@ namespace Hills
                 case Panel.Overview: VillageOverview(x,y,width); break;
                 case Panel.Goods: GoodsReport(x,y,width); break;
                 case Panel.Supplies:
-                case Panel.Chain: ChainReport(x,y,width); break;
+                case Panel.Chain: ChainReport(x,y,width,height-492); break;
                 case Panel.Bread: BreadReport(x,y,width); break;
                 default:
                     BuildingRows(x,y,width);
