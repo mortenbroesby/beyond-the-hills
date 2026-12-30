@@ -9,3 +9,5 @@ From Village life, see who plans, what they intend, and how to appoint, pause, r
 ## Constraints
 
 Use existing Field kit and Ledger art conventions, framed portraits and native command captions. Reuse shared artwork and add painted subjects where missing. Preserve the meal clock, permissions, time pause, recovery and navigation. Check the shortest landscape layout and narrow phone first. No simulation edits.
+
+Show actual residents in a read-only Households list. Use HomeOf and ChildHome, exclude the adventurer, keep vacant homes visible, and group any remaining villagers on the hall floor. Do not infer kinship.

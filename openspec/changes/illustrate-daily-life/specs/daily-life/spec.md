@@ -17,3 +17,8 @@ The village reports SHALL show live household, meal and planning state and prese
 - **WHEN** a player appoints a mayor and then pauses planning
 - **THEN** the same person remains visibly appointed and can resume
 - **AND** dismissal remains a separate explicit choice
+
+#### Scenario: See who lives together
+- **WHEN** a player opens Households from Families
+- **THEN** a scrollable view groups residents by their actual home and shows bed capacity and any villagers without a bed
+- **AND** Back returns to Families, preserving the original route to the Ledger or Daily life
