@@ -214,7 +214,8 @@ namespace Hills
             if(worker!=null && BuildingModel.Cutaway(room))
             {
                 var feet=Feet(worker);
-                var point=View.transform.InverseTransformPoint(Ground(feet.x,feet.y));
+                approachFeet=Ground(feet.x,feet.y);
+                var point=View.transform.InverseTransformPoint(approachFeet);
                 // Keep the doorway under the resident even after an outdoor camera pan.
                 hallAnchor=new Vector2(point.x,point.y);
             }

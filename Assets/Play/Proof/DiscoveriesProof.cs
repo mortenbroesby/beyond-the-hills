@@ -394,9 +394,10 @@ namespace Hills
                     Shot("ThresholdExit");
                     break;
                 case 36:
-                    chosenValley=Valley.Meadow;
-                    difficulty=Difficulty.Easy;
-                    StartGuidedProof();
+                    var meadow=Town.RiverMeadow(9,Difficulty.Easy,true,false);
+                    if(!meadow.TakeControl(meadow.Player)) throw new Exception("Guide Runa in the meadow");
+                    StartValley(null,meadow);
+                    if(!MeadowControls) throw new Exception("Expected field kit");
                     var hero=town.Workers[town.Controlled];
                     hero.X=town.Sites[0].GateX;
                     hero.Z=town.Sites[0].GateZ;
@@ -439,6 +440,23 @@ namespace Hills
                     if(panel!=Panel.Map || visit!=null || !world.View.enabled || StickCentre!=doorStick)
                         throw new Exception("Outside controls");
                     Shot("Leaving");
+                    break;
+                case 41:
+                    EnterRoom(town.Sites[0]);
+                    GuestAction("Journal");
+                    if(panel!=Panel.Lantern) throw new Exception("Indoor journal");
+                    LeaveInnPage();
+                    if(!WalkingHud || !journalVisible) throw new Exception("Return from journal");
+                    GuestAction("Map");
+                    Back();
+                    if(!WalkingHud) throw new Exception("Return from map");
+                    GuestAction("Build");
+                    if(placing!=Furnishing.Store) throw new Exception("Plan a chest");
+                    GuestAction("Cancel");
+                    GuestAction("Village view");
+                    if(Personal || visit!=null || panel!=Panel.Map || !world.View.enabled)
+                        throw new Exception("Leave for village view");
+                    Shot("VillageReturn");
                     break;
             }
             return ProofAction.Hold;

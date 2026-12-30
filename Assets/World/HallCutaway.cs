@@ -13,6 +13,7 @@ namespace Hills
         const float CutawayUnit=.49f;
         float hallBearing,hallExtent;
         Vector2 hallAnchor;
+        Vector3 approachFeet;
 #if VALLEY_PROOF
         public float RoomViewSize => inside.orthographicSize/roomWalker.localScale.y;
 #endif
@@ -116,7 +117,9 @@ namespace Hills
             float w=h*inside.aspect;
             hallGround.transform.localPosition=new Vector3(-w-pan.x,-h-pan.y,21);
             hallGround.transform.localScale=new Vector3(2*w,2*h,1);
-            float scale=Min(.5f,768f/Max(inside.pixelWidth,inside.pixelHeight));
+            // Retain the outdoor detail at walking zoom. Bound the render target
+            // independently of the overscan so steps and pinches reuse its allocation.
+            float scale=Min(walking ? 1f : .5f,(walking ? 1536f : 768f)/Max(inside.pixelWidth,inside.pixelHeight));
             int width=Max(1,RoundToInt(inside.pixelWidth*scale)),height=Max(1,RoundToInt(inside.pixelHeight*scale));
             if(hallImage && (hallImage.width!=width || hallImage.height!=height)) ReleaseHallImage();
             if(hallImage && hallImage.IsCreated() && framedHall==room.House && hallExtent==h && hallBearing==roomYaw && hallNight==town.MoonUp) return;
@@ -125,10 +128,14 @@ namespace Hills
                 hallImage=new RenderTexture(width,height,16) {name="Hall surroundings",filterMode=FilterMode.Bilinear};
                 hallGround.sharedMaterial.mainTexture=hallImage;
             }
-            var rotation=Quaternion.Euler(0,90f*room.House.Facing,0)*inside.transform.rotation;
-            // Match the footprint centre and the street-level stone step.
-            var centre=Ground(room.House.X,room.House.Z)+Quaternion.Euler(0,90f*room.House.Facing,0)*new Vector3(0,.12f,.54f);
+            var facing=Quaternion.Euler(0,90f*room.House.Facing,0);
+            var rotation=facing*inside.transform.rotation;
+            // In walking view pin the room door to the actual approach, including
+            // off-centre steps and slopes. Inspection uses the building centre.
+            var centre=walking ? approachFeet+facing*(origin-RoomPoint(room.Door))*CutawayUnit :
+                Ground(room.House.X,room.House.Z)+facing*new Vector3(0,.12f,.54f);
             var ground=hallGround.sharedMaterial;
+            ground.SetFloat("_Walking",walking ? 1 : 0);
             var right=rotation*Vector3.right;
             var front=rotation*Vector3.forward;
             var up=rotation*Vector3.up;

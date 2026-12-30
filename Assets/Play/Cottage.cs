@@ -602,6 +602,8 @@ namespace Hills
             bool editable=visit.CanEdit(selectedFurniture);
             bool affordable=town.SparePlanks>0;
             string hint=confirmSleep ? "Village work continues while you sleep." :
+                WalkingHud && placing==Furnishing.Store && !canFurnish ?
+                    (house.RoomOrder!=Furnishing.None ? "Furniture order in progress" : "Room full") :
                 roomHint!="" ? roomHint : placing==Furnishing.Store ?
                     (!affordable ? "Need one spare village plank" : "Public chest · 1 plank · 24 slots") :
                 placing!=Furnishing.None ?
@@ -626,7 +628,7 @@ namespace Hills
             }
             if(placing!=Furnishing.None)
             {
-                if(Button(x+8,y+8,174,placing==Furnishing.Store ? "Build · 1 plank" : "Place bed",true,canPlacePiece && (placing!=Furnishing.Store || affordable),16)) ConfirmPiece();
+                if(Button(x+8,y+8,174,placing==Furnishing.Store ? "Build · 1 plank" : "Place bed",true,canFurnish && canPlacePiece && (placing!=Furnishing.Store || affordable),16)) ConfirmPiece();
                 if(Button(x+188,y+8,168,"Cancel")) CancelPlacement();
                 return;
             }

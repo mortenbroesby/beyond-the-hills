@@ -1,5 +1,4 @@
 using UnityEngine;
-using static UnityEngine.Mathf;
 
 namespace Hills
 {
@@ -34,13 +33,14 @@ namespace Hills
             bool hall=BuildingModel.VillageHall(visit);
             bool still=roomGoal<0 && world.AtRoomCell(visit.Feet);
             bool interacting=usingRack || selectedFurniture>=0 || placing!=Furnishing.None;
-            if(placing==Furnishing.None) WalkControls();
             if(!interacting)
             {
                 WalkingRoomDock(hall);
+                if(WalkingHud) WalkControls();
                 return;
             }
 
+            if(placing==Furnishing.None) WalkControls();
             float x=W/2-182,y=H-72;
             if(placing==Furnishing.None && (Input.touchSupported || ShowProofStick) && x<136)
                 y=StickCentre.y-126;
@@ -50,11 +50,12 @@ namespace Hills
                 else RackHud(x,y,still);
                 return;
             }
-            FurnitureActions(x,y,still,false,false,true);
+            FurnitureActions(x,y,still,false,false,CanAddChest);
         }
 
         void WalkingRoomDock(bool hall)
         {
+            string name=hall ? "Hall" : "Windmill";
             bool kit=MeadowControls && !WideDock;
             inlineWork=WideDock;
             fieldKit=kit;
@@ -64,12 +65,13 @@ namespace Hills
             {
                 KitFrame();
                 Label(x,H-142,width-80,54,hall ? "Village hall" : "Windmill",17,true,Gold,titleFont);
-                if(GatherKey(KitAction,MarkArt.Door,"Outside")) { Back(); return; }
+                if(PrimaryDockKey(KitAction,MarkArt.Door,"Outside")) { Back(); return; }
             }
             else if(inlineWork)
             {
                 HudPanel(x,H-80,width,73);
-                if(NearbyAction(x+124,y,124,RoomName(visit.House),"Outside","Outside",mark:MarkArt.Door))
+                Label(x+250,y,178,58,hall ? "Village hall" : "Windmill",17,true,Gold,titleFont);
+                if(NearbyAction(x+124,y,124,name,"Outside","Outside",mark:MarkArt.Door))
                 { Back(); return; }
             }
             else
@@ -79,7 +81,7 @@ namespace Hills
                 if(!WalkingHud) return;
                 x=W-244;
                 y=WalkingRow;
-                if(NearbyAction(x,y,110,RoomName(visit.House),"Outside","Outside",mark:MarkArt.Door))
+                if(NearbyAction(x,y,168,name,"Outside","Outside",mark:MarkArt.Door))
                 { Back(); return; }
             }
             if(kit || inlineWork)
@@ -87,21 +89,30 @@ namespace Hills
                 if(CommandSlot(x+(kit ? 0 : 5),y,MarkArt.Pack,"Pack")) { Open(Panel.Pack); return; }
                 if(CommandSlot(x+(kit ? KitPitch : 63),y,MarkArt.Hammer,"Build")) StartChestPlan();
             }
-            float left=kit ? x+KitPitch*2 : inlineWork ? x+260 : x+116;
+            float left=kit ? x+KitPitch*2 : inlineWork ? x+width-64 : x+178;
             string action=hall ? "Logs" : "Supplies";
             var mark=hall ? MarkArt.Logs : MarkArt.Wheat;
-            if(kit ? CommandSlot(left,y,mark,action) :
-                NearbyAction(left,y,inlineWork ? 226 : 116,RoomName(visit.House),action,action,mark:mark))
+            bool use;
+            if(kit || inlineWork) use=CommandSlot(left,y,mark,action);
+            else
+            {
+                var hit=new Rect(left,y,54,54);
+                ToolFace(hit,hit.Contains(pointer));
+                ActionIcon(left+9,y,36,mark);
+                Label(left,y+32,54,21,action,12,true,Cream);
+                use=ActionAt(hit,action);
+            }
+            if(use)
             {
                 if(hall) InspectHallLogs();
                 else ApproachRack();
             }
         }
 
+        bool CanAddChest => visit.House.RoomOrder==Furnishing.None && visit.Count<RoomVisit.Limit;
         void StartChestPlan()
         {
-            roomHint=visit.House.RoomOrder!=Furnishing.None ? "Furniture order in progress" :
-                visit.Count>=RoomVisit.Limit ? "Room full" : "";
+            CancelPlacement();
             placing=Furnishing.Store;
         }
     }

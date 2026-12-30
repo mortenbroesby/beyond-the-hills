@@ -143,7 +143,7 @@ namespace Hills
 
         Rect KitAction => new Rect(W-84,H-(town.SoloJourney ? 114 : 155),77,77);
 
-        bool GatherKey(Rect hit,MarkArt mark=MarkArt.Gather,string title="Gather")
+        bool PrimaryDockKey(Rect hit,MarkArt mark,string title)
         {
             if(fieldKit)
             {
@@ -289,7 +289,7 @@ namespace Hills
             {
                 if(Button(hit.x,hit.y,primary,"Choose",true,size:16,h:hit.height)) choosingTarget=!choosingTarget;
             }
-            else if(GatherKey(hit))
+            else if(PrimaryDockKey(hit,MarkArt.Gather,"Gather"))
             {
                 trailPage=TrailPage.Gather;
                 skyMenu=false;

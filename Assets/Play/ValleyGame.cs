@@ -308,7 +308,6 @@ namespace Hills
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
             if(panel==Panel.Pack && (smithChoice!=Kit.None || movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel is Panel.Setup or Panel.Journey) { Open(Panel.Landscapes); return; }
-            if(WalkingInCutaway && panel is Panel.Pack or Panel.MeadowMap or Panel.Daily) { ReturnToWalk(); return; }
             if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
             if(panel==Panel.Map && tool==Tool.Bridge && bridgeForHomes) { Map(); Open(Panel.Growth); return; }
             if(panel==Panel.Growth) { Open(Panel.Families); return; }
@@ -323,6 +322,7 @@ namespace Hills
             if(panel==Panel.Families) { Open(Panel.Daily); return; }
             if(panel==Panel.Daily && (page==HeatPage || page==ReadinessPage)) { page=1; return; }
             if(panel==Panel.Daily && page==1) { page=0; return; }
+            if(WalkingInCutaway && panel is Panel.Pack or Panel.MeadowMap or Panel.Daily) { ReturnToWalk(); return; }
             if(panel==Panel.Room && gardenPage) { gardenPage=false; return; }
             if(panel==Panel.Room && usingRack) { LeaveRack(); return; }
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }
