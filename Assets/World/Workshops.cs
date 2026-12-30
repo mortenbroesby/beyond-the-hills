@@ -1288,6 +1288,7 @@ namespace Hills
         Mesh TimberLodge(int stage,string label)
         {
             const float w=1.09f,d=.635f,left=1.08f,right=1.435f,peak=1.77f,ridge=.56f;
+            const float postBase=.31f;
             float Height(float x) => x<ridge ? Lerp(left,peak,(x+w)/(ridge+w)) : Lerp(peak,right,(x-ridge)/(w-ridge));
             var wood=Dye(0xa26230);
             if(stage==0) Stakes(w,d);
@@ -1299,10 +1300,10 @@ namespace Hills
                 foreach(float x in new[]{-w,ridge,w})
                 {
                     float z=Centre+d*end;
-                    SplitStone(x,.166f,z,.246f,.327f,.248f,Weather(Stone));
+                    SplitStone(x,postBase,z,.246f,postBase,.248f,Weather(Stone));
                     if(stage<2) continue;
                     float h=Height(x);
-                    Post(x,(h+.31f)/2,z,.149f,h-.31f,.149f,Weather(wood));
+                    Post(x,(h+postBase)/2,z,.149f,h-postBase,.149f,Weather(wood));
                     float dir=x==w ? -1 : 1;
                     Beam(new(x,h-.346f,z),new(x,h,z-end*.322f),.101f,wood);
                     if(x<0) Beam(new(x,h-.29f,z),new(x+.265f,Height(x+.265f),z),.091f,wood);
@@ -1345,8 +1346,6 @@ namespace Hills
                         Block(x,.674f,z,.078f,.044f,.079f,Iron);
                     }
                 }
-                // The block stands in front of the shorter deck.
-                SplitStone(.836f,.122f,-.448f,.49f,.246f,.49f,Weather(Stone));
                 ChoppingBlock();
             }
             return Join(label);
@@ -1367,6 +1366,7 @@ namespace Hills
         void ChoppingBlock()
         {
             var stump=new Vector3(.836f,.245f,-.448f);
+            SplitStone(stump.x,stump.y,stump.z,.49f,stump.y,.49f,Weather(Stone));
             Log(stump,stump+Vector3.up*.434f,.24f,Bark,Heart,.932f);
             Log(stump+Vector3.up*.341f,stump+Vector3.up*.376f,.236f,Iron,Iron);
             for(int i=1;i<=3;i++)
