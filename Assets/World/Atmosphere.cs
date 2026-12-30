@@ -9,7 +9,7 @@ namespace Hills
         Material smoke;
 
         bool CookingAtHome(Site home) => town.OpenMeadow && town.Hour>=17 && town.Hour<23 &&
-            !home.Suspended && home.Occupants>0 && home.Kind is Kind.Cottage or Kind.FamilyCottage;
+            !home.Suspended && home.Occupants>0 && home.Kind is Kind.Cottage or Kind.FamilyCottage or Kind.Longhouse;
         readonly List<MeshRenderer> chimneys = new List<MeshRenderer>();
 
         public void BeginAtmosphere()
@@ -66,7 +66,11 @@ namespace Hills
                     plume.enabled = true;
                     float width = BuildingWidth(site.Kind);
                     var flue = CookingAtHome(site) ?
-                        (site.Kind==Kind.Cottage ? new Vector3(-.66f,2.22f,.96f) : new Vector3(-.39f,2.9f,1.96f)) :
+                        site.Kind switch {
+                            Kind.Cottage => new Vector3(-.66f,2.22f,.96f),
+                            Kind.Longhouse => BuildingModel.LonghouseFlue,
+                            _ => new Vector3(-.39f,2.9f,1.96f)
+                        } :
                         site.Kind==Kind.Tavern ? new Vector3(.66f,3.18f,.72f) :
                         hall ? BuildingModel.Flue : furnace ? BuildingModel.MetalFlue(site.Kind) : BuildingModel.OvenFlue;
                     plume.transform.rotation = View.transform.rotation;

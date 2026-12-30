@@ -12,6 +12,21 @@ static class LargeRoomChecks
 
     public static void Run()
     {
+        foreach(var kind in new[]{Kind.Longhouse,Kind.LoftHouse})
+        {
+            var t=Town.NewVillage(9,Difficulty.Easy);
+            t.TakeCharge();
+            t.AcknowledgeMail();
+            t.Trees.Clear();
+            t.SetStock(Good.Plank,12);
+            t.SetStock(Good.Stone,6);
+            Check(t.Place(kind,-5,0),"Place "+kind);
+            t.Tick(100);
+            var home=t.Sites[1];
+            Check(home.HomeBeds==6 && home.Occupants==2 && home.Status=="Six beds",
+                kind+" status must report capacity, saw "+home.Status);
+        }
+
         var hall=new Site { Kind=Kind.Longhouse,Complete=true };
         hall.Furnish();
         var room=new RoomVisit(hall);

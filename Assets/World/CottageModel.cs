@@ -6,16 +6,16 @@ namespace Hills
     internal sealed partial class BuildingModel
     {
         // Use the fitted structure's local axes, including its hillside offset.
-        internal Mesh HouseholdWindows(bool family,int palette,bool shared,bool fitted)
+        internal Mesh HouseholdWindows(Kind kind,int palette,bool shared,bool fitted)
         {
             Color paint=palette switch { 1=>Dye(0x356475), 2=>Dye(0xba7432), _=>Spruce };
             Color petals=palette switch { 1=>Gold, 2=>Trim, _=>Dye(0xee8074) };
-            void Dress(Vector3 window,float angle)
+            void Dress(Vector3 window,float angle,float scale=1)
             {
                 var turn=Quaternion.Euler(0,angle,0);
                 void Part(float x,float y,float z,float w,float h,float d,Color dye,float roll=0)
                 {
-                    Board(window+turn*new Vector3(x,y,z),new Vector3(w,h,d),dye,
+                    Board(window+turn*new Vector3(x,y,z)*scale,new Vector3(w,h,d)*scale,dye,
                         turn*Quaternion.Euler(0,0,roll));
                 }
                 foreach(int side in new[]{-1,1})
@@ -46,12 +46,37 @@ namespace Hills
                 }
             }
 
-            // The family porch already has its own boxes. Use the first side
-            // bay on both walls so an inset rear stays clear of the bank.
-            for(int side=-1;side<=1;side+=2)
-                Dress(family ? new Vector3(side*1.306f,.83f,.20f)
-                    : new Vector3(-.5f+side*.838f,.77f,Centre),-90*side);
-            if(!family) Dress(new Vector3(-.84f,.81f,-.292f),0);
+            if(kind==Kind.Longhouse)
+            {
+                // Both gables and the sheltered bays between the three doors.
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Dress(new Vector3(side*2.269f,.796f,.67f),-90*side);
+                    Dress(new Vector3(side*.75f,.815f,.028f),0,.82f);
+                }
+            }
+            else if(kind==Kind.LoftHouse)
+            {
+                // Leave the entire stair wall free. Centre the trim before the shell shift.
+                for(int level=0;level<2;level++)
+                {
+                    float y=LoftFloor+(level+.5f)*LoftStorey;
+                    Dress(new Vector3(-.906f-LoftOffset,y,Centre),90);
+                    if(level==0) Dress(new Vector3(-.394f-LoftOffset,y,-.287f),0,.95f);
+                    else for(int side=-1;side<=1;side+=2)
+                        Dress(new Vector3(side*.4025f-LoftOffset,y,-.287f),0,.91f);
+                }
+            }
+            else
+            {
+                // The family porch already has its own boxes. Use the first side
+                // bay on both walls so an inset rear stays clear of the bank.
+                bool family=kind==Kind.FamilyCottage;
+                for(int side=-1;side<=1;side+=2)
+                    Dress(family ? new Vector3(side*1.306f,.83f,.20f)
+                        : new Vector3(-.5f+side*.838f,.77f,Centre),-90*side);
+                if(!family) Dress(new Vector3(-.84f,.81f,-.292f),0);
+            }
             return Join("Household windows");
         }
 
