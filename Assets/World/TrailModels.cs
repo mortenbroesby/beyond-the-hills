@@ -69,7 +69,7 @@ namespace Hills
             return Join("Ochre travelling tent");
         }
 
-        internal Mesh FireCircle(bool communal=false)
+        internal Mesh FireCircle(bool communal=false,int[] ends=null)
         {
             if(communal)
             {
@@ -104,11 +104,13 @@ namespace Hills
             {
                 float a=i*2*PI/11;
                 Nodule(new Vector3(.29f*Sin(a),.062f,.29f*Cos(a)),new Vector3(.098f,.078f,.09f),Stone,true);
+                if(ends!=null) ends[i]=triangles.Count;
             }
             for(int j=-1;j<=1;j++)
             {
                 float z=.084f*j;
                 Log(new Vector3(-.195f,.083f,z),new Vector3(.195f,.083f,z),.047f,Bark,Heart);
+                if(ends!=null) ends[12+j]=triangles.Count;
             }
             // Charcoal caught between the logs. The fire circle material heats it only when lit.
             for(int side=-1;side<=1;side+=2)
@@ -117,6 +119,7 @@ namespace Hills
                 var point=new Vector3(i*.046f+.012f*Roll(),.121f,side*(.033f+.028f*Roll()));
                 Nodule(point,new Vector3(.018f+.013f*Roll(),.017f+.014f*Roll(),.028f),Dye(0x342321),true);
             }
+            if(ends!=null) ends[14]=triangles.Count;
             return Join("Hearth stones and kindling");
         }
     }
