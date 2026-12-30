@@ -51,3 +51,21 @@ River Meadow SHALL provide two repairable landings on one continuously navigable
 - **THEN** she may recover it before launch, or send the skiff along the river and collect it at the far end
 - **AND** it stays in one place through pause, role change, reload, a full pack and an empty return trip
 - **AND** invalid journey time, missing repairs, impossible cargo and conflicting structures invalidate recovery
+
+### Requirement: Follow the harbour from shore
+
+The player SHALL find both ends from Runa’s outdoor controls and inspect a landing from the world without paying or starting a cast.
+
+#### Scenario: An unfamiliar bank
+- **WHEN** Runa opens Harbour, walks to a named landing and selects its bank
+- **THEN** the landing, fishing and cancellation remain available and no timber is spent
+- **AND** the card explains survey, crossing protection and personal cost before a repair
+
+#### Scenario: A visible load
+- **WHEN** the player loads a log and launches
+- **THEN** the painted skiff carries the log along the simulated channel, including after reload
+- **AND** the far bank keeps the visible load until a successful receipt and an empty return shows no log
+
+#### Scenario: Small screens
+- **WHEN** the journey is played on desktop and both phone layouts
+- **THEN** travel, repair, loading, recall of a staged log, launch and receipt use distinct legible controls on anchored panels without covering the steering base

@@ -309,3 +309,7 @@ Use the west bank upstream of the eastern junction, beyond the starting crossing
 Use one skiff at the first repaired landing. The two independent repairs cost one personal log each. A further log can be loaded and taken back before launch. The skiff can return empty. Count time in simulation ticks, derive position from the same route for either direction, leave the load aboard until Runa takes it and refuse a full pack. Keep custody through role changes and same-build recovery. A cargo run moves no people and creates no bridge for walkers.
 
 First check the simulation independently of presentation. Follow with the world controls, skiff, packaged comparison with walking and full harbour traffic. Reuse existing assets and present the visual plan before rendering work. Keep the pass and return journey open.
+
+### Harbour 3 · Shore controls and freight
+
+Give both openings the same anchored harbour card. Name each landing, offer walks and explain the two visits before the first payment. Show the personal cost, crossing reservation, freight direction and what to do when blocked. Close back to the world for movement. Keep fishing on the bank tray. Read discovered banks from the simulation. Give the landing timber piles, rope turns and worn boards that change after repair. Reuse the clinker hull and mill timber on its seats. Follow the surveyed path and float at river height. Preserve orientation at rest and reverse along the return course. Avoid floating markers and new camera modes.
