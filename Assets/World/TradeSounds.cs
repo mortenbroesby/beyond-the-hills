@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        enum TradeSound { Axe, Saw, Skip, Kiln, Anvil, Basket, Soil, Splash, Plane, Page, Table }
+        enum TradeSound { Axe, Saw, Skip, Kiln, Anvil, Basket, Soil, Splash, Plane, Page, Table, Peg, FrameSaw }
 
         // At most one voice for each kind of contact. Simultaneous blows
         // share the nearest sound instead of adding volume across the map.
@@ -19,7 +19,7 @@ namespace Hills
             public int Played;
 #endif
         }
-        readonly Voice[] tradeVoices=new Voice[(int)TradeSound.Table+1];
+        readonly Voice[] tradeVoices=new Voice[(int)TradeSound.FrameSaw+1];
 
         // Field contacts are outdoors even if the worker has an enterable hut.
         float TradeGain(TradeSound sound,Vector2 point,Site site) =>
@@ -27,7 +27,7 @@ namespace Hills
 
         void TradeContact(TradeSound sound,Vector2 point,Site site)
         {
-            if(!audible || workDelta<=0 || workDelta>LiftTime || site.Suspended) return;
+            if(!audible || workDelta<=0 || workDelta>LiftTime || site?.Suspended==true) return;
             float gain=TradeGain(sound,point,site);
             ref var voice=ref tradeVoices[(int)sound];
             if(gain<=voice.Gain) return;
@@ -66,7 +66,7 @@ namespace Hills
                 ref var v=ref tradeVoices[i];
                 if(v.Gain==0)
                 {
-                    if(v.Source && v.Source.isPlaying && (!audible || v.Site.Suspended ||
+                    if(v.Source && v.Source.isPlaying && (!audible || v.Site?.Suspended==true ||
                         TradeGain((TradeSound)i,v.Point,v.Site)<=0))
                         v.Source.Stop();
                     continue;
@@ -109,6 +109,9 @@ namespace Hills
                         .12f*Sin(4100*t+12900*t*t)*Exp(-90*Abs(t-.097f))+
                         .08f*Sin(9300*t+3900*t*t)*Exp(-110*Abs(t-.155f)),
                     TradeSound.Plane => (.23f*n+.46f*low)*Sin(PI*t*4)*(.8f+.2f*Sin(771*t)),
+                    TradeSound.Peg => .52f*Sin(1430*t)*Exp(-47*t)+.21f*Sin(2870*t)*Exp(-78*t)
+                        +.36f*n*Exp(-163*t),
+                    TradeSound.FrameSaw => (.24f*n+.69f*low+.072f*Sin(8800*t))*Sin(PI*t*4)*(.57f+.43f*Sin(166*t+330*t*t)),
                     TradeSound.Page => (.15f*n+.31f*low)*(Exp(-18*Abs(t-.08f))+Exp(-62*Abs(t-.18f))),
                     TradeSound.Table => (.48f*Sin(1090*t)+.27f*n)*Exp(-52*t)+
                         (.24f*Sin(6410*t)+.22f*low)*Exp(-45*Abs(t-.078f)),
@@ -128,6 +131,10 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        internal (int hammer,int saw,int plane) BenchSounds =>
+            (tradeVoices[(int)TradeSound.Peg].Played,tradeVoices[(int)TradeSound.FrameSaw].Played,
+                tradeVoices[(int)TradeSound.Plane].Played);
+
         internal (int plane,int page,int table) ServiceContacts =>
             (tradeVoices[(int)TradeSound.Plane].Played,tradeVoices[(int)TradeSound.Page].Played,
                 tradeVoices[(int)TradeSound.Table].Played);
