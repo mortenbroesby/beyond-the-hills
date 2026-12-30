@@ -70,3 +70,7 @@ Personal prompts SHALL show the sender, speaker or action inside their own contr
 #### Scenario: Approaching a campfire
 - **WHEN** Cook is available in the Field kit
 - **THEN** a cooking symbol accompanies the verb and cooking still requires a deliberate action
+
+#### Scenario: Receiving the sealed letter
+- **WHEN** the river opening finishes
+- **THEN** the panel shows Signe, her wax seal and distinct Break the seal and Later actions, without accepting her request

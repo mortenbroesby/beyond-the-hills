@@ -28,3 +28,5 @@ Use original painted vignettes over midnight satin and brass. Keep words and inp
 
 ## Letters and conversations
 For decisions 01, 26 and 27, reuse the painted cast, navy panels, gold rules and live text. Keep the illustrated journal index intact. Anchor Signe’s arrival to the HUD and give letters a signed header. Keep speech portraits inside the available dialogue area even on short screens. Use the existing cooking and travel art and Signe’s likeness for nearby actions. Preserve Later, Today, reading, accepting and travelling as distinct interactions.
+
+Keep the wax seal on the prologue envelope below a painted Meadow header. Preserve the existing film handoff and explicit Break the seal and Later actions.

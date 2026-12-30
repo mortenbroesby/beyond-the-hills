@@ -41,3 +41,5 @@ ValleyBuild.ProofMac passed quick-village and dock at 390×844, 844×390 and 128
 - [ ] 5.1 Unify arriving mail and signed letters while keeping the journal and explicit actions.
 - [ ] 5.2 Fit painted speakers to the dialogue and give nearby prompts the appropriate art.
 - [ ] 5.3 Inspect packaged mail, inn and Field kit journeys in portrait, short landscape and desktop.
+
+- [ ] 5.4 Match the sealed arrival and verify both responses with river-opening.
