@@ -176,3 +176,17 @@ The mine SHALL retain Runa’s regular top bar with expedition-specific destinat
 - **WHEN** the player uses the clock or adjacent mine controls
 - **THEN** the time display, pause and resume remain operable and only explicit departure ends the expedition
 - **AND** the top bar stays clear of the stick, extraction and merchant actions
+
+### Requirement: Familiar controls under the hill
+
+The mine SHALL use the surface Field kit with expedition-specific actions.
+
+#### Scenario: Check supplies and directions
+- **WHEN** Runa opens Pack or Actions while underground
+- **THEN** she can check supplies or consult guidance, the map and gemstones without starting work
+- **AND** Back retraces the opened pages to the same position
+
+#### Scenario: Work from the dock
+- **WHEN** Runa approaches a seam, loose rock, ladder or Mosgrim’s threshold
+- **THEN** the primary slot offers the nearby interaction alongside Pack and Actions without overlapping the joystick
+- **AND** pausing prevents work, extraction shows progress and movement still cancels it

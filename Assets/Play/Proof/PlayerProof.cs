@@ -3118,7 +3118,7 @@ namespace Hills
                 "interiors" => (0,2+4*(Enum.GetValues(typeof(Kind)).Length+2)),
                 "copper" => (0,19),
                 "map-dungeon" => (0,7),
-                "mine-header" => (0,10),
+                "mine-header" => (0,11),
                 "gem-mine" => (0,GemMineFrames),
                 "crew" => (389,545),
                 "lessons" => (377,382),

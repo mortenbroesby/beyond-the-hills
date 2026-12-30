@@ -80,3 +80,7 @@ Decisions 26 and 27. Share Runa’s top navigation artwork, grouping and targets
 
 ## Shared navigation revision
 Replace the standalone portrait with a pack action from the underground journal. Back from the pack returns to gemstones. Keep the expedition in place.
+
+## Expedition Field kit
+
+Decision 27. Reuse the personal dock frame, painted Pack and Actions buttons, compact touch shoulder and primary slot. Use the same two commands even after founding because there are no village jobs in a gallery. The right slot inspects the gallery away from work and offers the current seam, cover, ladder or door nearby. Show the subject and readiness or mining progress. Keep F, movement cancellation, pause, top controls and all simulation checks. Pack remains read-only. Actions offers guidance, the gallery and gemstones. Back retraces the route through any nested pages.
