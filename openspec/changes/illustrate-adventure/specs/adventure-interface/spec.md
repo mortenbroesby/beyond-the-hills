@@ -16,3 +16,8 @@ The game SHALL make exploration actions and their consequences legible without c
 - **WHEN** a player checks settings or considers a destructive confirmation
 - **THEN** the version in settings, save state and applicable consequence are clear and cancellation remains available
 - **AND** restore still accepts same-build saves and rejects incompatible builds
+
+#### Scenario: Follow help in the world
+- **WHEN** a resident or village lesson is on screen
+- **THEN** the current page and position in the guide are apparent alongside the existing Exit, Back and forward controls
+- **AND** turning pages leaves ongoing work and movement controls intact

@@ -7,3 +7,5 @@ Keep native grouped dialogs, focus, version and audio/motion preferences. Show s
 ## Evidence
 
 Inspect packaged desktop, portrait and landscape play, including joystick interaction, close, pause, recovery and return routes. Explicitly record platform limits.
+
+Extend the lesson chooser treatment into its in-world card. Keep its footprint, use the same title font and indicate page position independently of whether that task was completed.
