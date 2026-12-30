@@ -97,3 +97,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 ## M1 verification log
 
 The original code failed the new two-point assertion in SettlementPolicyChecks. On .NET 8, BuilderChecks completed the same cottage with one and two appointed builders and recovered 1/3 and 2/3 respectively. SettlementPolicyChecks checked the first teacher, capped 90/100 work time, ordering, travelling carriers and unrelated crews. CheckpointChecks and NeighbourWalkChecks exercised recovery, invalid memory, conversation and the companion tie. Replay with `dotnet run --project Tests -c Release`. [Player steps](../../../README.md#crews-and-storage). Open question for 1.2.3 — can players discover the lesson and still find the pair after clearing their appointments?
+
+### Player replay for 1.2.3
+
+Compare two matching cottages with the packaged Mac proof player. Verify the visible Build count, a same-build restore, the named lesson and a paired visit. Retain the captures with the replay command.
