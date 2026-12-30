@@ -97,12 +97,13 @@ namespace Hills
             {
                 var item=room.ItemAt(cell);
                 if(item==Furnishing.None) continue;
-                // Keep the established selection volume independent of the smaller chest artwork.
-                var bounds=item==Furnishing.Bed ? bedMesh.bounds :
-                    new Bounds(new Vector3(0,.26f,0),new Vector3(.826f,.486f,.615f));
-                float scale=item==Furnishing.Bed ? PieceScale(item) : .76f;
-                bounds.center=interior.position+CentreOfPiece(cell,item)+bounds.center*scale;
-                bounds.size*=scale;
+                // Other rooms retain their generous target around the smaller chest.
+                bool small=item!=Furnishing.Bed && !BuildingModel.VillageHall(room);
+                var bounds=item==Furnishing.Bed ? bedMesh.bounds : small ?
+                    new Bounds(new Vector3(0,.26f,0),new Vector3(.826f,.486f,.615f)) : chestMesh.bounds;
+                var scale=small ? Vector3.one*.76f : PieceScale(item);
+                bounds.center=interior.position+CentreOfPiece(cell,item)+Vector3.Scale(bounds.center,scale);
+                bounds.size=Vector3.Scale(bounds.size,scale);
                 if(!bounds.IntersectRay(ray,out float distance) || distance>=closest) continue;
                 hit=cell;
                 closest=distance;
@@ -110,10 +111,17 @@ namespace Hills
             return hit;
         }
 
-        static float PieceScale(Furnishing item) => item==Furnishing.Bed ? .9f : .63f;
+        Vector3 PieceScale(Furnishing item)
+        {
+            if(item==Furnishing.Bed) return Vector3.one*.9f;
+            // Restore chest width relative to the visitor. Keep the hinge plane uniform
+            // and the closed chest inside its single half-unit row.
+            if(BuildingModel.VillageHall(layout)) return new Vector3(1.04f,.84f,.84f);
+            return Vector3.one*.63f;
+        }
 
-        public Vector2 ChestLidPixel(int cell) => inside.WorldToScreenPoint(interior.position+
-            CentreOfPiece(cell,Furnishing.Chest)+Vector3.up*(chestMesh.bounds.max.y*PieceScale(Furnishing.Chest)));
+        public Vector2 ChestLidPixel(int cell,float offset=0) => inside.WorldToScreenPoint(interior.position+
+            CentreOfPiece(cell,Furnishing.Chest)+new Vector3(offset,chestMesh.bounds.max.y*PieceScale(Furnishing.Chest).y,0));
 
         public int FloorCell(Vector2 pixel)
         {
@@ -282,7 +290,7 @@ namespace Hills
                 var model=item==Furnishing.Bed ? bedMesh : item==Furnishing.Store ? storeMesh : room.Ruin?.CabinSearched==true ? OpenCache : chestMesh;
                 var filter=piece.GetComponent<MeshFilter>();
                 if(filter.sharedMesh!=model) filter.sharedMesh=model;
-                piece.localScale=Vector3.one*PieceScale(item);
+                piece.localScale=PieceScale(item);
                 piece.localPosition=CentreOfPiece(cell,item);
                 footprints[used++]=Footprint(cell,item);
             }
