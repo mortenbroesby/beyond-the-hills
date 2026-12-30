@@ -116,3 +116,7 @@ The interface SHALL show the same painted subject for a given work command or st
 #### Scenario: Moving between screens
 - **WHEN** the player compares camp choices, land tools and the pack with village supplies
 - **THEN** fire, shelter, sleep and storage have distinct illustrations and the same land tools, planks and stones retain their identities across menus
+
+#### Scenario: Learning an activity
+- **WHEN** a player opens Tutorials, resumes the fishing step or reads a village construction lesson
+- **THEN** the illustration shows the corresponding equipment, catch, supply or destination and leaving the lesson preserves the current task
