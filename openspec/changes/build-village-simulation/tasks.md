@@ -150,3 +150,7 @@ Run `dotnet run -c Release --project Tests -- --supper` and `--planning-trace`. 
 Suspending before pickup released the claim and left the sack on the rack. Suspending after pickup sent one sack to the Hall. Close the other oven too when observing Hall stock because it can withdraw the return in that step. Both restored trips passed checkpoint validation. No extra production or loss. The packaged late control now explicitly requests oven 2. Mac and Web acceptance remains in 6.3.
 
 Compared all 824 daily records, including digests, with 1b1a9158 using the seven M5 scenarios. Every record matched and all seven trials replayed. The full Release suite, 680 properties, six lab checks, 36 settlement records and all three crowd digests and day outcomes passed against a9b1b4da. Keep the delivery rule as the baseline for 6.2.
+
+### M6.2 verification scope
+
+Use the M5 shortage and timing sweep with the 6.1 baseline (994ae407). Keep independent explicit order controls. Verify the actual review and selected yard, the deadline, resource and authority guards, recovery and timber renewal before accepting the mayor change.
