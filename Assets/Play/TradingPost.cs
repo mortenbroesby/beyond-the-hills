@@ -67,7 +67,7 @@ namespace Hills
             }
             else if(near)
             {
-                if(Button(action,y+426,207,"Enter cabin",true)) OpenRoom(town.EnterRuin());
+                if(Button(action,y+426,207,"Visit cabin",true)) OpenRoom(town.EnterRuin());
             }
             else if(!active && town.AtPost)
             {
@@ -171,13 +171,6 @@ namespace Hills
         }
 
         string Purse => town.Coins==1 ? "1 coin" : town.Coins+" coins";
-
-        void MeetMerchant()
-        {
-            if(visit?.Merchant!=true || !town.AtPost) return;
-            Back();
-            ShowPost();
-        }
 
         void ShowPost(bool ores=false)
         {
@@ -382,7 +375,7 @@ namespace Hills
             bool playingHero=hero>=0 && town.Controlled==hero;
             if(here)
             {
-                if(Button(x+9,y+height-56,154,"Enter post",true,size:17)) OpenRoom(town.EnterPost());
+                if(Button(x+9,y+height-56,154,"Read board",true,size:17)) ReadBoard();
                 else if(Button(x+169,y+height-56,158,playingHero ? "Return to Runa" :
                     "Guide Runa",size:16))
                 {

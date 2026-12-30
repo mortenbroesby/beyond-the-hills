@@ -95,7 +95,7 @@ namespace Hills
                 ChestSelection(w,mid,y+250,shared);
             }
             Rule(x,y+353,width);
-            if(Button(mid,y+360,324,visit==null ? "Back to pack" : "Back to room",size:17)) Back();
+            if(Button(mid,y+360,324,visit==null ? "Back to pack" : ManagingBuilding ? "Back to building" : "Back to room",size:17)) Back();
         }
 
         void ChestSelection(Worker w,float x,float y,bool shared)

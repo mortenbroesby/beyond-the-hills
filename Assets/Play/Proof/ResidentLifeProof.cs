@@ -295,7 +295,7 @@ namespace Hills
                     break;
                 case 4:
                     Advance(.05f);
-                    if(world.RoomActivity?.Contains("Sharing a loaf")!=true) throw new Exception("Show both guests");
+                    if(BuildingActivity()?.Contains("Sharing a loaf")!=true) throw new Exception("Show both guests");
                     Shot("Guests");
                     break;
                 case 5:
@@ -1352,9 +1352,9 @@ namespace Hills
                     if(world.ChildFigure(child.Face)) throw new Exception("Outside at night");
                     GuideRuna();
                     OpenRoom(new RoomVisit(home));
-                    if(!world.ChildFigure(child.Face)) throw new Exception("Missing in home");
+                    if(!world.View.enabled || world.ChildFigure(child.Face)) throw new Exception("Outdoor management at night");
                     break;
-                case 7: Shot("InsideHome"); break;
+                case 7: Shot("ManageHome"); break;
                 case 8:
                     Back();
                     OpenRoom(RoomVisit.PreviewRoom(town,Enum.GetValues(typeof(Kind)).Length));

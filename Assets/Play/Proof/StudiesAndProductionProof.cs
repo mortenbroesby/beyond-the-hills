@@ -67,7 +67,7 @@ namespace Hills
                     SelectSite(town.SchoolIndex,true);
                     PressOrder(MapCommand.Inside);
                     Advance(.1f);
-                    if(world.RoomActivity!="3 scholars at work") throw new Exception("Three scholars inside");
+                    if(BuildingActivity()!="3 scholars at work") throw new Exception("Three scholars inside");
                     Shot("SchoolThree");
                     break;
                 case 5:
@@ -84,7 +84,7 @@ namespace Hills
                 case 6:
                     PressOrder(MapCommand.Inside);
                     Advance(.1f);
-                    if(world.RoomActivity!="2 scholars at work") throw new Exception("Two scholars inside");
+                    if(BuildingActivity()!="2 scholars at work") throw new Exception("Two scholars inside");
                     Shot("SchoolTwo");
                     break;
                 case 7:
@@ -180,7 +180,7 @@ namespace Hills
                     break;
                 case 4:
                     PressOrder(MapCommand.Inside);
-                    world.CheckRoomStock(Good.Bread,Good.Bread,Good.Bread);
+                    CheckSupplies(Good.Bread,Good.Bread,Good.Bread);
                     Shot("ThreeLoaves");
                     break;
                 case 5:

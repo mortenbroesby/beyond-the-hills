@@ -258,7 +258,7 @@ namespace Hills
                 }
                 if(atStop && town.SoloCabin)
                 {
-                    if(Row(2,"Enter cabin","Hearth, bed and private chest",MarkArt.Door,town.AtDoor(town.Sites[0])))
+                    if(Row(2,"Visit cabin","Hearth, bed and private chest",MarkArt.Door,town.AtDoor(town.Sites[0])))
                     {
                         CloseTrail();
                         EnterRoom(town.Sites[0]);
@@ -463,7 +463,7 @@ namespace Hills
                 (town.TemporaryFire ? "Campfire · No land claimed" : town.SoloCabin ? "Runa’s cabin" : "Shelter") :
                 town.HasStop ? "Your fire is waiting" : "";
             string primary=
-                town.SoloCabin && town.AtCabin(town.Sites[0]) ? "Enter cabin" :
+                town.SoloCabin && town.AtCabin(town.Sites[0]) ? "Visit cabin" :
                 town.AtFire ? "Cook" : town.AtInn ? "Lantern Inn" : town.AtPost ? "Talk to Signe" :
                 town.HasStop ? "Walk to camp" : null;
             string hint=CareHint;
@@ -521,13 +521,13 @@ namespace Hills
                 return;
             }
             MarkArt? symbol=primary switch {
-                "Enter cabin" or "Lantern Inn"=>MarkArt.Door, "Walk to camp"=>CampMark, _=>null };
+                "Visit cabin" or "Lantern Inn"=>MarkArt.Door, "Walk to camp"=>CampMark, _=>null };
             if(!NearbyAction(dock,y+8,span,place,primary,primary,enabled:town.CanArrangePack,
                 mark:symbol,speaker:primary=="Talk to Signe" ? "Signe" : null)) return;
             skyMenu=false;
             switch(primary)
             {
-                case "Enter cabin": EnterRoom(town.Sites[0]); break;
+                case "Visit cabin": EnterRoom(town.Sites[0]); break;
                 case "Lantern Inn": ShowInnPage(InnPage.Door); break;
                 case "Talk to Signe": trailPage=TrailPage.Neighbour; break;
                 case "Walk to camp": WalkFromLetter(town.StopX,town.StopZ+1); break;

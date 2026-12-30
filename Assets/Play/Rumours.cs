@@ -203,7 +203,7 @@ namespace Hills
                 }
                 else if(near && cabin)
                 {
-                    if(Button(left,y+249,306,"Enter cabin",true)) OpenRoom(town.EnterRuin());
+                    if(Button(left,y+249,306,"Visit cabin",true)) OpenRoom(town.EnterRuin());
                 }
                 else if(near && !done)
                 {

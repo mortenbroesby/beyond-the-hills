@@ -5,8 +5,10 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        internal static bool HasInterior(Kind kind) => kind is Kind.Hall or Kind.Windmill;
+
         internal static bool Cutaway(RoomVisit room) =>
-            !room.Merchant && room.Ruin==null && room.House.Kind is Kind.Hall or Kind.Windmill;
+            !room.Merchant && room.Ruin==null && HasInterior(room.House.Kind);
 
         internal static bool VillageHall(RoomVisit room) =>
             room.House.Kind==Kind.Hall && !room.Merchant && room.Ruin==null;
@@ -162,7 +164,7 @@ namespace Hills
                             Dye(0x367383),Quaternion.Euler(0,0,-38*Cos(j*.73f)));
                 }
             }
-            else if(side==1) LifeFitting(Kind.Hall,true,false,false);
+            else if(side==1) HallShield();
             else HallWindow(0);
             HallJoinery(side,half);
             return Join("Moot hall bay");
@@ -256,6 +258,56 @@ namespace Hills
             {
                 Block(.61f*s,.38f,-.417f,.053f,.502f,.051f,Ochre);
                 Block(.61f*s,.148f,-.417f,.09f,.059f,.077f,Iron);
+            }
+        }
+
+        void HallShield()
+        {
+            Color flax=Dye(0xe4c388);
+            void Tilt(float x,float y,float z,float w,float h,float depth,float angle,Color color) =>
+                Board(new Vector3(x,y,z),new Vector3(w,h,depth),color,Quaternion.Euler(0,0,angle));
+            void Disc(float x,float y,float z,float r,Color edge,Color face) =>
+                Log(new Vector3(x,y,z+.065f),new Vector3(x,y,z),r,edge,face);
+            // Paired pennants frame the town's round shield.
+            Block(0,1.93f,-.18f,2.44f,.08f,.1f,Gold);
+            for(int s=-1;s<=1;s+=2)
+            {
+                float x=s*.84f;
+                Block(x,1.29f,-.21f,.48f,1.24f,.065f,Red);
+                Tilt(x,.68f,-.21f,.34f,.34f,.064f,45,Red);
+                Block(x,1.29f,-.265f,.075f,1.24f,.05f,Gold);
+                Block(x,1.47f,-.265f,.49f,.07f,.05f,Gold);
+            }
+            Disc(0,1.53f,-.25f,.405f,Iron,Gold);
+            Disc(0,1.53f,-.32f,.36f,Iron,Spruce);
+            for(int i=0;i<4;i++) Tilt(0,1.53f,-.37f,.60f,.038f,.025f,i*45,flax);
+            Disc(0,1.53f,-.43f,.12f,Ochre,Gold);
+        }
+
+        void HallStation()
+        {
+            Color sea=Dye(0x397980), paper=Dye(0xf1d49a);
+            CouncilDesk();
+            // Raised sample shelf behind the chart and its survey pins.
+            for(int i=-1;i<=1;i+=2)
+            {
+                Block(i*.56f,.845f,.389f,.057f,.42f,.069f,Spruce);
+                Beam(new Vector3(i*.56f,.80f,.37f),new Vector3(i*.56f,1.012f,.177f),.038f,Heart);
+            }
+            Block(0,1.04f,.292f,1.38f,.06f,.345f,Bark);
+            Block(0,1.04f,.117f,1.394f,.024f,.024f,Gold);
+            Block(0,.678f,0,1.02f,.032f,.706f,paper);
+            for(int i=-1;i<=1;i+=2)
+                Log(new Vector3(i*.53f,.72f,-.36f),new Vector3(i*.53f,.72f,.36f),.064f,Trim,Ochre);
+            // River valley chart, a tiny bridge and a pair of survey pins.
+            for(int i=-3;i<=3;i++)
+                Board(new Vector3(i*.127f,.698f,Sin(i*.8f)*.143f),new Vector3(.185f,.015f,.074f),
+                    sea,Quaternion.Euler(0,-39*Cos(i*.8f),0));
+            Block(0,.718f,0,.083f,.028f,.24f,Bark);
+            for(int s=-1;s<=1;s+=2)
+            {
+                Block(s*.26f,.781f,-s*.162f,.039f,.177f,.039f,Iron);
+                Block(s*.26f+.044f,.866f,-s*.162f,.14f,.085f,.035f,s==1?Red:Gold);
             }
         }
     }

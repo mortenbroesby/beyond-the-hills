@@ -178,15 +178,8 @@ namespace Hills
                 throw new System.Exception("Wrong oven count");
             if(layout!=null)
             {
-                if(layout.House!=site || operatorAtBench.Person!=work.Person || lastStock.step!=work.Step ||
-                    (baking && System.Array.FindAll(roomLoaves,item=>item && item.enabled).Length!=OvenCount(site)))
+                if(layout.House!=site || operatorAtBench.Person!=work.Person || lastStock.step!=work.Step)
                     throw new System.Exception("Room and yard disagree");
-                if(work.Rolling)
-                {
-                    var grip=operatorAtBench.Body.InverseTransformPoint(drive.position);
-                    var palms=(operatorAtBench.Rig.Palm(0)+operatorAtBench.Rig.Palm(1))*.5f;
-                    if(Vector3.Distance(grip,palms)>.01f) throw new System.Exception("Room pin out of reach");
-                }
                 if(work.Milling && Quaternion.Angle(drive.localRotation,Quaternion.Euler(0,work.Turn,0))>.1f)
                     throw new System.Exception("Indoor millstone");
             }

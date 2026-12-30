@@ -1014,8 +1014,8 @@ namespace Hills
                     SelectSite(3,true);
                     PressOrder(MapCommand.Inside);
                     world.CheckBatch(bakery,"Baking");
-                    world.TurnRoom(1);
-                    Frame(bakery,"InsideOven");
+                    if(!world.View.enabled) throw new Exception("Bakery hid village");
+                    Frame(bakery,"Oven");
                     break;
                 case 32:
                     Back();
