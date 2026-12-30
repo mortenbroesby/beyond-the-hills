@@ -23,3 +23,5 @@ On a portrait phone the preview crops away the mill and magnifies a small sectio
 On a tall phone the landscape crops still magnify a small part of each memory and leave empty bands. Give Runa’s four memories their own full-height portrait compositions. Preserve the approved landscape illustrations, soundtrack and choices under decisions 11 and 27.
 
 The owner wants the story unobstructed until interaction. Give Skip the caption treatment and keep the existing immediate Escape shortcut.
+
+The owner finds the shore meeting clunky. Replace the staged exchange with a solo playable landing and optional journal reading.

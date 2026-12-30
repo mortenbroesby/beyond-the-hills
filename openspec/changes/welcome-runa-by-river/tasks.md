@@ -67,3 +67,8 @@ ValleyBuild.Web and Tools/web-assets.py measured 72,301,288 of 80,000,000 startu
 ValleyBuild.ProofMac river-opening first failed at “Skip before interaction”. With the new control the same scenario passed on Mac at 390 × 844, 844 × 390 and 1280 × 720, including the hidden press, tap release, timeout, mouse reveal, actual button submission, dissolve interruption and full arrival. The meadow scenario passed through village founding. The river captures showed bands behind Skip on bright water, prompting a smooth corner fade. The player proof supplies input states and submits UI Toolkit controls. Physical input, Safari and WebGL were not exercised.
 
 Repeated river-opening after smoothing the corner shadow. All three passed. Compare [watching](../../../captures/QuietIntro/phone-Valley.jpg) and [after a tap](../../../captures/QuietIntro/phone-Ribbon.jpg) at 390 × 844, [short landscape](../../../captures/QuietIntro/wide-Skiff.jpg) at 844 × 390 and [desktop](../../../captures/QuietIntro/desk-Skiff.jpg) at 1280 × 720. The label stays inside the upper right, clear of captions. The normal lower-left stick returns after Skip.
+
+## 9. Land alone
+- [ ] 9.1 Check dry playable spawn, optional mail and recovery.
+- [ ] 9.2 Replace staged meeting with a continuous camera release and docked skiff.
+- [ ] 9.3 Check gameplay handoff, both landscapes and phone and desktop framing.

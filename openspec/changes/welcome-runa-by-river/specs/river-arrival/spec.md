@@ -38,7 +38,7 @@ The introduction and optional games SHALL show the consequences of movement and 
 
 #### Scenario: Approaching the bank
 - **WHEN** the boat approaches land
-- **THEN** its motion leaves a wake that settles at the bank and Runa is shown on shore taking the letter directly from Signe
+- **THEN** its motion leaves a wake that settles at the bank and Runa lands alone alongside the empty skiff
 
 ### Requirement: Lantern Night at the inn
 
@@ -74,7 +74,7 @@ Runa’s arrival SHALL open with four painted memories framed for the display, g
 
 #### Scenario: Dissolving to shore
 - **WHEN** the skiff comes to rest on either landscape
-- **THEN** its long side lies alongside the bank and the image of Runa seated aboard crossfades directly to Runa already standing by Signe, without a rise, stride or rail crossing
+- **THEN** its long side lies alongside the bank and the image of Runa seated aboard crossfades directly to Runa already standing on the playable bank, without a rise, stride or rail crossing
 
 #### Scenario: Phone memories
 - **WHEN** a player watches in portrait or short landscape
@@ -111,3 +111,14 @@ The intro SHALL show a discreet Skip action only on interaction.
 #### Scenario: Direct keyboard shortcut
 - **WHEN** Escape is pressed while the control is hidden
 - **THEN** the intro ends immediately
+
+### Requirement: Play directly from the bank
+The solo River Meadow opening SHALL use the actual playable landing position.
+
+#### Scenario: Watching to the end
+- **WHEN** the boat docks and the dissolve completes
+- **THEN** the view eases into play without a second cut, dialogue or mail panel and Runa can move immediately beside the moored boat
+
+#### Scenario: Alternate entries
+- **WHEN** skipping, using reduced motion or restoring the first save
+- **THEN** Runa starts on the same dry bank with the letter unread in her journal and no promise made

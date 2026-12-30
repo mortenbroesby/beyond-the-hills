@@ -43,3 +43,7 @@ Use the approved Red Ribbon paintings as the reference for paired portrait illus
 ## Quiet playback control
 
 For decisions 11, 12 and 27 keep the solo film running while revealing its only action. Ignore the input that started the film. A fresh tap or click, deliberate mouse travel or a key reveals a caption-like Skip against the upper-right safe edge. Keep its generous hit area through a press, fade after four idle seconds and remove the action when hidden. Preserve direct Escape, normal delivery, saved play and reduced motion.
+
+## Solo landing amendment
+
+For decisions 11, 12 and 27 this supersedes the meeting and the presentation-only landing. Start fresh solo River Meadow at the western dry bank alongside the skiff before saving. Keep the four memories, aligned berth, wake, seated dissolve and quiet Skip. Hold the composition during the dissolve, then ease straight to the resident camera. Keep the empty skiff beside Runa. Remove Signe, the prop, dialogue, blackout and envelope interruption. Leave her invitation unread in the journal. Keep village starts, old test journeys and supper rules independent.
