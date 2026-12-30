@@ -111,3 +111,23 @@ Sample a bounded interval from DayTick and the latest MealRecord. No new timer i
 ### M3.1.2 · Stop on both sides of a transfer
 
 Use the existing seeded bread shift. Find transitions from the actual simulation in a second copy, so the player can pause on the last tick before each move and again immediately after it. Include a sheaf on foot, a gate, a cart, workshop inputs and processing, outputs, delivery to the hall and service. Check each local display, including the four-loaf limit at the hall. An active batch represents its stored input until completion. Oven previews and diners’ bowls do not add stock. Compare public storage, carried units and local holdings to reported goods and the day's production less consumption. Compare meals against individual records. Repeat an interrupted trip through a checkpoint and a short supper. Use proof-only checks and keep the existing full shift.
+
+### M3.1.3 · What the village currently communicates
+
+Starting point at d92c5d49. Compare Kind in Town.cs with ProductionCatalog.Building, WorkDispatch.Assign, WorkplaceShifts.AtWork and the current world renderers. This is a source inventory for player review. It does not certify any of the four states.
+
+| Place | Current visible work and completion | Remaining check |
+| --- | --- | --- |
+| Woodcutter | Axe and cut tree, hand lift and log rack | Hear the bite. Separate an empty forest or closed lodge from an idle crew. |
+| Sawmill | Incoming log, lever and blade, split timber, stacked boards | Hear the cut with hand and automatic feed. Check power loss, waiting for logs and blocked output. |
+| Quarry | Drum and line, loaded skip, new cut, carried stone or copper | Hear loading. Distinguish an exhausted bed, closure and waiting. |
+| Farm, Windmill, Bakery | Grain, filled shelves, workbench and cart verified in 3.1.1–2 | Check root crops, waiting versus blocked supplies and orders. |
+| Kiln, Blacksmith | Furnace inputs, glow, apron and metal loads | Compare fire, charge, output and interrupted work with sound. |
+| Forester, Forager, Fishery | Planting, baskets and patches, casting and trout | Check the field destination and return against depletion and missing assignments. |
+| Carpenter, Tavern, School | Joinery and flat pack, shared meal, assigned scholar | Check the outside view of a room job, the result and an unmet order. |
+| HaulingPost | Porters travel to other gates | Check an available or missing porter and return. There is no manufactured output here. |
+| Hall, Warehouse | Public trays and stored goods | Compare empty, receiving, stocked and full. A warehouse is passive storage without a processing crew. |
+| Cottage, FamilyCottage, Longhouse, LoftHouse | Home visits, beds, shutters and occupation | Homes do not run production batches. Check construction, furnishing and arrival separately. |
+| Construction and services | Trestle and hammer, frame, commissioning, fuel runs | Check stalled materials, completion, repairs, dismantling and powered yard work, including sound. |
+
+The existing trade-shift, saw-feed and timber captures are the visual baseline for the first group. Keep that lighting, framing and tool motion unchanged. Use the actual axe swing, the blade entering wood and the skip taking the load. Sample the work already being drawn. Never start a second work clock. Suppress first samples, jumps, pause and repeat refreshes. Use local, original non-musical contacts. Limit simultaneous sounds in busy views and keep the player's nature setting and room boundary. Check reduced motion and a newly restored world. Later visual changes require their own evidence and plan.

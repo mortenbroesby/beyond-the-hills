@@ -59,3 +59,7 @@ Show each recorded serving at the diner. Keep children at the doorway through co
 ### 3.1.2 · Account for each handoff
 
 The five-tick bread shift compares aggregate shelf counts. A misplaced item, a duplicate between samples or an incorrect hall spend can escape. Exercise single-tick transfers through the player, with a matching independent count of public food. Decisions 02, 12, 17, 20, 24 and 27. Preserve recipes, ownership, menus, saves and controls.
+
+### 3.1.3 · Workshop audit and first three contacts
+
+Decisions 02, 12, 17, 20, 24 and 27. The existing trade shift verifies the axe bite, a log being split and the rising quarry skip. The map has local sound for food, but these actions are silent. Let a nearby player hear their physical contacts without a panel. Preserve tools, drive speeds, loads, crew, housing and approved models. Audit every catalogue entry before closing this task.

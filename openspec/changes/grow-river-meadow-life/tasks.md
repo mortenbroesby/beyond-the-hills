@@ -253,3 +253,10 @@ The same Unity 6000.3.31f1 ProofMac build passed `interior-work`, `room-supplies
 The shift paused on both sides of 125 changes in 3,400 ticks. Twelve sheaves harvested less eleven milled left one held grain. Eleven flour made less ten baked left one carried sack. In a separate trip, [closing the bakery](../../../captures/BreadJourney/CountClosed.jpg) and [restoring the checkpoint](../../../captures/BreadJourney/CountRecovered.jpg) left the same porter with the sack. The cart faces home after recovery. The turn itself is not saved. [Before the return](../../../captures/BreadJourney/CountReturnBefore.jpg) it was carried. [One tick later](../../../captures/BreadJourney/CountReturnAfter.jpg) it was stored once and the bakery had none. With only two loaves, [four neighbours ate and four missed supper](../../../captures/BreadJourney/CountShortDiners.jpg). The player checked each individual record and visible portion.
 
 The scripted desktop replay used a 1280×720 window. Repeated bread-shift, food-cart, bread-work, grain-bind and supper-plates. No change to release gameplay. The separate workplace audit remains open.
+
+### Checks within 3.1.3
+
+- [ ] W1 Compare all catalogue entries and services with the simulation and record the states to check in play.
+- [ ] W2 Add local axe, saw and quarry contacts. Check timing, silence, interruption, recovery and existing movement and cargo replays.
+- [ ] W3 Verify the remaining workshop, construction, service and storage states in play. Close gaps in tools, cargo, motion and sound.
+- [ ] W4 Compare waiting, active, finished and blocked cases across the catalogue, including busy village cost and simultaneous sounds. Link player evidence before closing 3.1.3.
