@@ -261,3 +261,5 @@ Use the current bottom panel and buttons. Verify the empty preview, cancel, movi
 ### Return from the crossing
 
 The first player captures show the previous preview line after a row change and the walking controls over an empty stretch of river on Cancel. Redraw the selected deck immediately. Reframe the controlled resident on leaving personal bridge planning without changing speed or sending a movement command. Group the previous result separately from the price of another bridge so the old saving cannot be read as a new offer.
+
+Fit the measured span once at selection, using projected deck extent and the space between the header and the timed offer. Keep manual panning and rotation afterwards.

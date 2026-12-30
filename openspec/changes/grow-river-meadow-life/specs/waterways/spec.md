@@ -27,3 +27,7 @@ The bridge tool SHALL distinguish a forecast from actual loaded travel and match
 - **WHEN** a resident previews a different span and cancels
 - **THEN** the selected span and its advice agree before leaving, the camera returns to the resident, and no movement, role, delegation, stock or speed change occurs
 - **AND** a previous bridge result is visually separate from the next offer
+
+#### Scenario: Room for both approaches
+- **WHEN** a player chooses a span with a timed delivery comparison
+- **THEN** both ramps fit between the header and the comparison panel in portrait, short landscape and desktop views
