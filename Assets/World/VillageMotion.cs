@@ -152,6 +152,22 @@ namespace Hills
                 }
             }
 
+            // The jetty supports the hips, leaving the shins to hang freely.
+            // Swing each thigh forward from its own bind pivot and carry the boot
+            // with the knee rather than stretching the leg to reach the ground.
+            internal void Sit()
+            {
+                for(int leg=24;leg<=42;leg+=18)
+                {
+                    var hip=bind[leg];
+                    var knee=hip+Quaternion.Euler(-84,0,0)*(bind[leg+1]-hip);
+                    var ankle=knee+bind[leg+2]-bind[leg+1];
+                    Leg(leg,hip,knee);
+                    Leg(leg+1,knee,ankle);
+                    World[leg+2]=Matrix4x4.Translate(ankle);
+                }
+            }
+
             void Leg(int i,Vector3 start,Vector3 end)
             {
                 var rest=bind[i+1]-bind[i];

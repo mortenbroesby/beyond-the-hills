@@ -136,10 +136,10 @@ namespace Hills
                     else
                     {
                         // A predicate capturing w would allocate for every adult on every step.
-                        foreach(var tavern in Sites)
+                        foreach(var venue in Sites)
                         {
-                            if(tavern.Kind!=Kind.Tavern || tavern.GateX!=w.X || tavern.GateZ!=w.Z) continue;
-                            RememberCompany(first,w,tavern);
+                            if(venue.Kind is not (Kind.Tavern or Kind.Sauna) || venue.GateX!=w.X || venue.GateZ!=w.Z) continue;
+                            RememberCompany(first,w,venue);
                             break;
                         }
                     }

@@ -10,6 +10,13 @@ static class ResearchChecks
 
     public static void Run()
     {
+        var spa=new Town { KnowledgeTicks=399 };
+        Check(!spa.Unlocked(Kind.Sauna) && !spa.BuyKnowledge(Study.Sauna),"Sauna needs 40 points");
+        spa.KnowledgeTicks=404;
+        Check(spa.BuyKnowledge(Study.Sauna) && spa.Unlocked(Kind.Sauna) && !spa.Unlocked(Kind.Tavern)
+            && spa.KnowledgeTicks==4 && !spa.BuyKnowledge(Study.Sauna),"Independent sauna plan");
+        var plan=ProductionCatalog.Building(Kind.Sauna);
+        Check(plan.Planks==1 && plan.Stone==1,"Sauna materials");
         var t=new Town();
         Check(t.ValidStudy() && t.KnowledgePoints==0 && !t.BuyKnowledge(Study.Practice),"No starting grant");
         foreach(var goal in Enum.GetValues<Study>())
@@ -28,7 +35,7 @@ static class ResearchChecks
         Check(t.BuyKnowledge(Study.Joinery) && t.Unlocked(Kind.Carpenter) &&
             !t.BuyKnowledge(Study.Hospitality),"Unlocking does not build the workshop");
         t.Sites.Add(new Site {Kind=Kind.Carpenter,Complete=true});
-        Check(t.BuyKnowledge(Study.Hospitality) && t.KnowledgeTicks==9,"Tavern unlock");
+        Check(t.BuyKnowledge(Study.Hospitality) && t.KnowledgeTicks==9 && !t.Unlocked(Kind.Sauna),"Tavern unlock");
         t.Sites.RemoveRange(1,2);
         Check(t.Unlocked(Kind.Tavern) && t.ValidStudy(),"Retain plans after demolition");
         t.KnowledgeTicks=-1;
