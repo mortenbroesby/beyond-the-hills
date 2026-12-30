@@ -14,7 +14,13 @@ After #533, the 390×844 rerun passed the smith comparison before paying, the ne
 Ran openspec validate --all --strict and python3 Tools/check-openspec.py origin/main. See PR for final integrated checks. Owner review of portrait treatment and physical touch remain open. No WebGL run.
 
 ## 2. Illustrated planning books
-- [ ] 2.1 Paint original research, construction, village and register headings and fit them to the existing books.
-- [ ] 2.2 Improve selected study and building directory readability without changing commands.
-- [ ] 2.3 Verify the return from research, directory inspection and ledger navigation in portrait, landscape and desktop players.
-- [ ] 2.4 Correct the shared bell and bridge crop where the light selected state reveals the adjacent picture.
+- [x] 2.1 Paint original research, construction, village and register headings and fit them to the existing books.
+- [x] 2.2 Improve selected study and building directory readability without changing commands.
+- [x] 2.3 Verify the return from research, directory inspection and ledger navigation in portrait, landscape and desktop players.
+- [x] 2.4 Correct the shared bell and bridge crop where the light selected state reveals the adjacent picture.
+
+ValleyBuild.ProofMac on b946720b passed builder-book, ledger, numbers, studies, toolbar and planning at 390×844, 844×390 and 1280×720. The 390×844 player also passed hall, research-rewards and dock. See the [planning book captures](../../../art-direction.md). A locked warehouse showed Sawing, Back restored the expanded plan and scroll offset, and the cottage tap entered preview. In Buildings, Bakery #4 reopened the rebuilt oven. Ledger → Construction → carrier → Back led to the same job. The ledger anchors at the bottom, Build at the bottom or right and research and the directory are centred modal panels. The portrait stick stayed at the lower-left edge through drag and release before and after founding.
+
+The first review found a repeated landscape, a gap beneath small directories, a crowded longhouse title and bridge pixels on Hospitality. Retained one ledger heading, sized the directory to its entries and gave direct plans extra title space. The full-size atlas has transparent space between x=278 and x=304. Bell and bridge now use separate square crops scaled to the imported width.
+
+ValleyBuild.ProofMac on e3e061f4 includes the #569 sync and the adjusted study crops. The 390×844 planning and builder-book runs passed and [Hospitality](../../../captures/PlanningBooks/TavernRequirement.png) now has a clean selected edge. Checked the 512 WebGL preview setting and full-resolution key statically. Physical touch, browser streaming, live rotation and directory paging beyond eight buildings remain untested.
