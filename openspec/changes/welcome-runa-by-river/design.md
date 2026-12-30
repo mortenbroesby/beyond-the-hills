@@ -49,3 +49,6 @@ For decisions 11, 12 and 27 keep the solo film running while revealing its only 
 For decisions 11, 12 and 27 this supersedes the meeting and the presentation-only landing. Start fresh solo River Meadow at the western dry bank alongside the skiff before saving. Keep the four memories, aligned berth, wake, seated dissolve and quiet Skip. Hold the composition during the dissolve, then ease straight to the resident camera. Keep the empty skiff beside Runa. Remove Signe, the prop, dialogue, blackout and envelope interruption. Leave her invitation unread in the journal. Keep village starts, old test journeys and supper rules independent.
 
 The shore start also needs a usable camp preview. When the usual square is blocked, try nearby reachable ground without placing or spending.
+
+## Black handoff
+Use black behind the final painting and over the live world. Hold black for a quarter second at the existing artwork release boundary, then ease the cover away over 1.5 seconds. Use the existing film clock. Skip remains available on interaction. No extra scene, load or camera move.

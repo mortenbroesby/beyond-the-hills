@@ -25,3 +25,6 @@ On a tall phone the landscape crops still magnify a small part of each memory an
 The owner wants the story unobstructed until interaction. Give Skip the caption treatment and keep the existing immediate Escape shortcut.
 
 The owner finds the shore meeting clunky. Replace the staged exchange with a solo playable landing and optional journal reading.
+
+## Fade to the playable shore
+The owner wants the live 3D valley to emerge from black at the end of The Village We Drew. Keep decision 27 controls, Skip, the stationary camera and the six illustrations.

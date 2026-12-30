@@ -79,3 +79,6 @@ The shore assertion first failed at the old inland position. Focused Release Inn
 Mac meadow failed on Light fire at the waterline. The nearest valid alternative now keeps the camp gate close to Runa. The 390 × 844 rerun passed the full journey through cooking, visiting Signe, packing up, settlement and the replacement journey. Players still confirm placement.
 
 The [six scenes of The Village We Drew](../tell-the-river-promise/tasks.md) supersedes the earlier four-shot timing and paintings.
+
+## Fade from black into 3D
+- [ ] 31. Replace the blue dissolve with a black pause and eased reveal. Check the cover, partial reveal and playable bank on both landscapes, Skip and the phone and desktop handoff.
