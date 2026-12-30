@@ -10,7 +10,12 @@ namespace Hills
         MeshRenderer hallGround;
         Transform hallFire;
         RenderTexture hallImage;
-        float hallBearing;
+        const float HallUnit=.49f;
+        float hallBearing,hallExtent;
+        Vector2 hallAnchor;
+#if VALLEY_PROOF
+        public float RoomViewSize => inside.orthographicSize/roomWalker.localScale.y;
+#endif
         Site framedHall;
         bool hallNight;
         readonly List<GameObject> hiddenForHall=new();
@@ -85,16 +90,35 @@ namespace Hills
             ShowHallLogs();
             hallGround.enabled=true;
             hallFire.gameObject.SetActive(true);
-            // Leave room between the lowest foundation stone and the action bar.
-            inside.orthographicSize=Max(6.14f,inside.orthographicSize);
+            bool walking=roomWalker.gameObject.activeSelf;
+            var camera=inside.transform;
+            var origin=Vector3.up*.66f;
+            var pan=Vector3.zero;
+            if(walking)
+            {
+                // Express the player's valley zoom in room units. Keep the resident,
+                // scenery and furnishings on one scale as the camera follows the feet.
+                inside.orthographicSize=Size/HallUnit;
+                float horizontal=Size*View.aspect*.6f;
+                float x=Clamp(hallAnchor.x,-horizontal,horizontal);
+                float y=Clamp(hallAnchor.y,-Size*.5f,Size*.5f);
+                var focus=roomWalker.localPosition-(camera.right*x+camera.up*y)/HallUnit;
+                camera.localPosition=focus-camera.forward*12;
+                pan=Quaternion.Inverse(camera.localRotation)*(focus-origin);
+            }
+            else inside.orthographicSize=Max(6.14f,inside.orthographicSize);
             boards.SetFloat("_Hall",town.MoonUp ? 2 : 1);
-            float h=inside.orthographicSize,w=h*inside.aspect;
-            hallGround.transform.localPosition=new Vector3(-w,-h,21);
+            // Overscan in steps so walking and small zoom adjustments reuse the same image.
+            float h=inside.orthographicSize;
+            if(walking) h=Ceil((h+Max(Abs(pan.x)/inside.aspect,Abs(pan.y)))/4)*4;
+            if(walking && hallImage && hallExtent>=h && hallExtent<=h*2) h=hallExtent;
+            float w=h*inside.aspect;
+            hallGround.transform.localPosition=new Vector3(-w-pan.x,-h-pan.y,21);
             hallGround.transform.localScale=new Vector3(2*w,2*h,1);
             float scale=Min(.5f,768f/Max(inside.pixelWidth,inside.pixelHeight));
             int width=Max(1,RoundToInt(inside.pixelWidth*scale)),height=Max(1,RoundToInt(inside.pixelHeight*scale));
             if(hallImage && (hallImage.width!=width || hallImage.height!=height)) ReleaseHallImage();
-            if(hallImage && hallImage.IsCreated() && framedHall==room.House && hallBearing==roomYaw && hallNight==town.MoonUp) return;
+            if(hallImage && hallImage.IsCreated() && framedHall==room.House && hallExtent==h && hallBearing==roomYaw && hallNight==town.MoonUp) return;
             if(!hallImage)
             {
                 hallImage=new RenderTexture(width,height,16) {name="Hall surroundings",filterMode=FilterMode.Bilinear};
@@ -114,7 +138,7 @@ namespace Hills
             ground.SetVector("_Across",new Vector4(across.x,across.z,offset.x,offset.z));
             ground.SetVector("_Along",new Vector4(along.x,along.z,HalfWidth,HalfDepth));
             hallView.transform.SetPositionAndRotation(centre-rotation*Vector3.forward*105,rotation);
-            hallView.orthographicSize=h*.49f;
+            hallView.orthographicSize=h*HallUnit;
             hallView.targetTexture=hallImage;
             try
             {
@@ -125,6 +149,7 @@ namespace Hills
                 foreach(var child in young) HideForHall(child);
                 hallView.Render();
                 hallNight=town.MoonUp;
+                hallExtent=h;
                 hallBearing=roomYaw;
                 framedHall=room.House;
             }

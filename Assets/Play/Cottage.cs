@@ -87,12 +87,15 @@ namespace Hills
             EnterRoom(hall);
             steering=held;
         }
+        bool WalkingInHall => !villageRoom && visit!=null && BuildingModel.VillageHall(visit);
+
         void InputInterior()
         {
             bool cave=panel==Panel.Cave;
             if(!cave)
             {
                 if(CameraInput(true)) return;
+                if(WalkingInHall && !OverInterface(Input.mousePosition)) WheelZoom();
             }
             else if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) paused=!paused;
             if(cave && !ScreenActionFocused && Input.GetKeyDown(KeyCode.F)) MineAction();

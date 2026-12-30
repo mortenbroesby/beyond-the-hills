@@ -133,6 +133,7 @@ namespace Hills
             if(worker!=null && (worker.X!=s.GateX || worker.Z!=s.GateZ || worker.Steps!=0)) worker=null;
             PoseWorker(fitter,worker,interior,reduced || worker==null ? .5f : .6f+.35f*Sin(worker.Timer*.4f));
             if(worker==null) return;
+            fitter.Body.localScale=BuildingModel.VillageHall(room) ? roomWalker.localScale : Vector3.one*1.16f;
             var centre=CentreOfPiece(s.RoomCell%room.Cells,s.RoomOrder);
             float closest=float.MaxValue;
             for(int i=0;i<room.Cells;i++)
