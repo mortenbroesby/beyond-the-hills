@@ -798,12 +798,13 @@ namespace Hills
         ProofAction CheckFoodCart(int step)
         {
             if(step==0) return ProofAction.Hold;
-            if(step==1 || step==26 || step==28)
+            if(step==1 || step==26 || step==28 || step==32)
             {
                 CheckBreadShift(1);
-                town.Sites[1].Suspended=true;
-                town.Sites[2].Ready=Good.Flour;
-                town.Sites[2].ReadyCount=1;
+                town.Sites[1].Suspended=step!=32;
+                var source=town.Sites[step==32 ? 1 : 2];
+                source.Ready=step==32 ? Good.Grain : Good.Flour;
+                source.ReadyCount=1;
                 town.Knowledge[(int)Study.Handcarts]=step!=26;
                 nature=true;
                 reduced=false;
@@ -926,6 +927,21 @@ namespace Hills
                         throw new Exception("Diverted flour balance");
                     world.InspectCart(porter,false);
                     Frame("Returned");
+                    break;
+                case 33:
+                    Until(()=>porter.Task==Work.DeliverFood);
+                    if(porter.Cargo!=Good.Grain || town.Sites[1].ReadyCount!=0 ||
+                        world.InspectCart(porter,true).transfer<=0) throw new Exception("Sheaf pickup");
+                    Frame("Upright");
+                    break;
+                case 34:
+                    Advance(.15f);
+                    Frame("Turning");
+                    break;
+                case 35:
+                    Advance(.35f);
+                    if(world.InspectCart(porter,true).transfer!=0) throw new Exception("Sheaf still lifting");
+                    Frame("LoadedGrain");
                     break;
             }
             return ProofAction.Hold;
