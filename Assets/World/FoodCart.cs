@@ -238,6 +238,7 @@ namespace Hills
         }
 
         internal bool CartContactPlayed => contact && workSounds && workSounds.isPlaying && contactCount>0;
+        internal int CartContacts => contactCount;
         int contactCount;
 #endif
 

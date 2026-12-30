@@ -107,3 +107,7 @@ The fuel inspector shares its crew and timber rules with dispatch. Recheck the s
 ### W3 · Farm baskets
 
 Follow carrots and potatoes from the final hoe stroke to the pantry under decisions 17, 19, 20 and 27. Preserve field timing, mixed seeds, grain storage, yield and the farm gate as the normal delivery point.
+
+### W3 · Show when public storage fills
+
+Let a player distinguish a crowded display from a building that has no room left in its public chests. Preserve decisions 12, 17, 20 and 27, existing capacity, private ownership and delivery routes.
