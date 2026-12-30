@@ -40,3 +40,5 @@ Replace the old outlined tool sheet and generated mineral symbols with original 
 Keep the close affordance and disabled action shapes consistent in the three personal panels and preserve the Web opening budget.
 
 Extend the painted kit across personal actions, camp, work and the accompanying village and study panels. The sleeping troll on Break boulder and the sickle on stonecutting make the wrong promises about what a tap does.
+
+The owner reports misaligned Cook feedback and keyboard numbers on phones. Reconcile touch bounds with the visible action and preserve desktop shortcuts and real quantities.

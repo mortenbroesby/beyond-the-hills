@@ -129,3 +129,22 @@ The game SHALL show actual furniture making, school attendance and tavern meals 
 - **WHEN** the player suspends a service, attempts an unfunded order, pauses, mutes or restores the game
 - **THEN** no new work sound or output is invented and suspended services show the crossed stand
 - **AND** reduced motion holds the plane steady
+
+### Requirement: See the independent mill order from the river
+
+The repaired Meadow mill SHALL expose the actual work and uncollected flour at its entrance without taking goods or producing another order.
+
+#### Scenario: Repair and collect the gift
+- **WHEN** Runa explicitly fits the recovered hub with a log
+- **THEN** the wheel runs and a gift sack waits until claimed
+- **AND** an empty repaired mill can turn its wheel without showing or sounding a grinding order
+
+#### Scenario: Watch and recover a paid batch
+- **WHEN** Runa hands over one carried grain and a batch is running
+- **THEN** visible grain and the moving runner accompany nearby grinding until the order is ready
+- **AND** reduced motion holds the runner still, and pause, mute, distance, restore and time jumps do not replay missed contacts
+
+#### Scenario: Return with room
+- **WHEN** the finished sack cannot fit in Runa's pack
+- **THEN** it stays at the mill through recovery and leaves only on successful collection
+- **AND** the hall receives flour only when Runa stores it

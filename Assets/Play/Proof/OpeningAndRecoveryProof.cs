@@ -2971,6 +2971,19 @@ namespace Hills
                 world.Size=zoom=Mathf.Max(3.3f,2.4f/Aspect);
                 toast="";
             }
+            void Bench(string name,bool gift=false,bool grinding=false,bool ready=false)
+            {
+                framingResident=false;
+                FrameWorkshop(town.MillX+.7f,town.MillZ+.55f,narrow ? 2.85f : 2.45f);
+                world.Refresh(0,reduced);
+                world.CheckMillBench(gift,grinding,ready);
+                toast="";
+                Shot(name);
+            }
+            void Run(int steps)
+            {
+                for(int n=0;n<steps;n++) Advance(.05f);
+            }
             switch(step)
             {
                 case 18:
@@ -2990,6 +3003,7 @@ namespace Hills
                     Walk("Walk to the mill");
                     if(!town.AtMill || !Save()) throw new Exception("Reach the mill");
                     Frame(town.MillX+1,town.MillZ);
+                    world.CheckMillBench(false,false,false);
                     Shot("BrokenMill");
                     break;
                 case 20:
@@ -3030,13 +3044,19 @@ namespace Hills
                     Press("Fit the wheel · 1 log");
                     if(town.Workers[town.Player].Count(Good.Log)!=timber-1)
                         throw new Exception("Spend exactly one repair log");
+                    Press("Back");
+                    Bench("Thanks",gift:true);
+                    break;
+                case 22:
+                    Journal();
                     Press("Take the first sack");
                     Press("Agree to mill grain");
                     Press("Back");
                     Frame(town.MillX+1,town.MillZ);
                     Shot("RunningMill");
                     break;
-                case 22:
+                case 23:
+                    world.CheckMillBench(false,false,false);
                     var wheel=world.transform.Find("Nils's mill/Waterwheel");
                     if(!town.MillRepaired || !wheel.gameObject.activeSelf ||
                         world.transform.Find("Lost wheel hub").gameObject.activeSelf) throw new Exception("Show the repair");
@@ -3050,19 +3070,76 @@ namespace Hills
                     Press("Pack 1 grain");
                     Walk("Walk to the mill");
                     Journal();
+                    nature=true;
+                    reduced=false;
                     Press("Grind 1 grain · 8 seconds");
-                    Advance(1);
-                    if(town.GrindingTicks<=1 || !Save()) throw new Exception("Save a working mill");
+                    Frame(town.MillX,town.MillZ);
+                    Run(20);
+                    if(town.GrindingTicks<=1 || !Save() || world.MillSounds==0)
+                        throw new Exception("Working mill "+town.GrindingTicks+" "+world.MillSounds);
+                    Bench("Grinding",grinding:true);
                     break;
-                case 23:
+                case 24:
                     StartValley(saved);
-                    Advance(9);
+                    Frame(town.MillX,town.MillZ);
+                    if(world.MillSounds!=0) throw new Exception("Grinding on recovery");
+                    reduced=true;
+                    nature=false;
+                    var held=world.MillTurn;
+                    Run(20);
+                    if(world.MillTurn!=held || world.MillSounds!=0) throw new Exception("Steady mill");
+                    Bench("Steady",grinding:true);
+                    break;
+                case 25:
+                    reduced=false;
+                    nature=true;
+                    world.Focus(town.HallX,town.HallZ);
+                    Run(20);
+                    if(world.MillSounds!=0) throw new Exception("Grinding at hall");
+                    Frame(town.MillX,town.MillZ);
+                    var start=world.MillTurn;
+                    Run(18);
+                    if(world.MillSounds==0 || world.MillTurn==start) throw new Exception("Runner not working");
+                    paused=true;
+                    break;
+                case >=26 and <=33:
+                    int sounds=world.MillSounds;
+                    world.RotateMap(45);
+                    Advance(.05f);
+                    if(world.MillSounds!=sounds) throw new Exception("Paused mill");
+                    Bench("Turn"+step,grinding:true);
+                    break;
+                case 34:
+                    paused=false;
+                    int before=world.MillSounds;
+                    Advance(5);
+                    if(world.MillSounds!=before || !town.FlourReady || !Save())
+                        throw new Exception("Waiting flour");
+                    Bench("Ready",ready:true);
+                    break;
+                case 35:
+                    StartValley(saved);
+                    var pack=town.Workers[town.Player];
+                    if(!pack.Add(Good.Stone,pack.Room(Good.Stone)) || pack.Room(Good.Flour)!=0 ||
+                        town.CollectFlour() || !town.FlourReady)
+                        throw new Exception("Full pack lost the order");
+                    Bench("Full",ready:true);
+                    break;
+                case 36:
+                    StartValley(saved);
                     Frame(town.MillX+1,town.MillZ);
                     Journal();
                     Shot("MilledGrain");
                     break;
-                case 24:
+                case 37:
                     Press("Collect flour");
+                    Press("Back");
+                    if(town.GrindingTicks!=0 || town.Workers[town.Player].Count(Good.Flour)!=1 ||
+                        town.Available(Good.Flour)!=1 || town.CollectFlour()) throw new Exception("Personal collection");
+                    Bench("Taken");
+                    break;
+                case 38:
+                    Journal();
                     Walk("Walk to Signe");
                     Journal();
                     Press("Tell Signe");
