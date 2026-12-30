@@ -2,7 +2,7 @@
 - [x] 2. Characterize seeded starts and reduce redundant generation work.
 - [x] 3. Characterize busy ticks and reduce repeated simulation work.
 - [x] 4. Check world refresh costs and verify any retained changes in packaged players.
-- [ ] 5. Compare replay, timings and allocations, run repository gates and record limitations.
+- [x] 5. Compare replay, timings and allocations, run repository gates and record limitations.
 
 ## Measurements on 30 December 2026
 
@@ -86,7 +86,7 @@ The row scan alone reduced ProfileMac median fog work from 2.419 / 2.418 to 1.52
 
 The comparison build ran both implementations. Verified all cells and bounds for 27 discovery windows against Known and exact mesh streams against the original generator at eight positions, including diagonals, jumps and returns. Each mesh had 43,681–104,521 vertices. The retained checks use direct Known comparisons with empty, full and patterned bitsets in ValleyTests and forced full refreshes in VerifyTerrainWindow. Only Meadow is currently defined. No Jobs, Burst or Entities dependency was needed.
 
-- [ ] 8. Isolate travel allocations and checkpoint staging, run size and recovery checks, and compare before and after costs.
+- [x] 8. Isolate travel allocations and checkpoint staging, run size and recovery checks, and compare before and after costs.
 
 The same temporary route and equivalence checks passed in ProfileWeb. Both implementations were present in the comparison player, so its retained memory cannot identify the cost of a single implementation. After collection the two candidate phases used 76.10 and 76.13 MB of managed memory.
 
@@ -124,3 +124,13 @@ The control and candidate both produced 11 sites and both initially failed the h
 ### First overlap allocation
 
 One more full ProfileMac pair based on 16f52b21, before and after the reserve and checkpoint changes. Both had 51,077,120 managed bytes at setup. Reserving the second mesh's vertex lists and lookup table on first overlap reduced the peak travel allocation from 17,595,977 to 8,600,260 bytes. This also reproduces the earlier 17.6 MB peak. Both completed 20 crossings. The travel median was 1,212 bytes in both. The five lists can retain spare capacity after a dense window. Non-overlapping jumps skip the reservation. Save control median allocation fell from 3,653,916 to 2,675,944 bytes. The two changes target different phases, and this single pair cannot establish a frame-rate gain.
+
+### Integrated checks
+
+At 3bba0ef0 including 21ad9536, both ProfileMac and ProfileWeb passed write, latest, backup, stress and cost. On Mac use `-checkpoint <phase>` in order. For Chrome serve ProfileWeb locally on port 8818 and use `node Tools/checkpoint-web.cjs`. Chrome closed between phases. The 750-site checkpoint pairs measured 51,868 bytes on Mac and 51,852 bytes on Web. The Web repeated-save median was 18 ms, with no paired Web control for that metric.
+
+ProofMac passed recovery, river, splines, crowd, worker-motion, nordic and meadow. The elapsed profile and four frame controls passed on both platforms. Each recorded 20 crossings, 20 saves and 32 residents with 33 sites after travel. Mac idle median was 48.3 ms and crossing median / p95 / max were 70 / 133 / 139 ms. Chrome idle median was 38 ms and crossing times were 320 / 634 / 1,301 ms. Other Unity jobs ran on this laptop. Treat these runs as functional checks. The worst Chrome hitch calls for separating terrain upload, woodland and browser scheduling in a subsequent trial on a quiet device.
+
+The 21ad9536 Release comparison matched all 36 trace records, three state digests and day outcomes across five pairs. Building Rush allocation was 3,927,312 → 214,360 bytes, time 320.7 → 320.0 ms. After integrating through 05b6025a, the same comparison at d0cf19b8 again matched every trace and digest. Building Rush allocation was 3,924,592 → 215,032 bytes. Discarded the latter timings because of concurrent builds.
+
+Repeated the seven ProofMac scenarios and all five ProfileMac checkpoint phases at d0cf19b8. All passed. Local gates included the Release suite, locked SimulationProperties run, valleys, production and research generator checks, their Python tests, test_unity_editor.py, test_openspec.py, VillageLab/test_lab.py, the cumulative OpenSpec gate and strict validation. The last Chrome build covers 3bba0ef0. Later household and UI merges received the Mac checks. No mobile hardware, network download, release or sustained frame-rate acceptance is implied.
