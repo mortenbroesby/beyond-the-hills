@@ -61,19 +61,50 @@ namespace Hills
 
     public sealed partial class ValleyWorld
     {
-        readonly List<(WorkshopStop state,MeshFilter rail)> stops=new();
+        readonly List<(WorkshopStop state,MeshFilter rail,Transform parked)> stops=new();
         Mesh crossedRails,supplyRail;
 
         Mesh StandMesh(WorkshopStop state) => state==WorkshopStop.Suspended ?
             (crossedRails ??= Keep(new BuildingModel().StopStand(true))) :
             (supplyRail ??= Keep(new BuildingModel().StopStand(false)));
 
+        Transform ParkHandcart(Transform house)
+        {
+            // Centre the axle on the apron, leaving the gate and the spare wheel clear.
+            var bay=new GameObject("Ready handcart").transform;
+            bay.SetParent(house,false);
+            bay.localPosition=new Vector3(-.96f,0,-1.06f);
+            bay.localRotation=Quaternion.Euler(0,90,0);
+            if(!foodCartFrame) foodCartFrame=Keep(new BuildingModel().Handcart(false));
+            if(!wheels) wheels=Keep(new BuildingModel().CartWheels());
+            Draw("Empty bed",foodCartFrame,figureWood,bay).transform.localPosition=Vector3.back*.54f;
+            Draw("Wheels",wheels,figureWood,bay).transform.localPosition=Vector3.up*.18f;
+            Shadow(bay,.28f);
+            return bay;
+        }
+
         void ShowStop(int index,Site site)
         {
             var state=!site.Complete ? town.ConstructionStop(index) :
                 site.Suspended && site.Kind is (Kind.School or Kind.Tavern or Kind.Carpenter or Kind.Sauna)
                 ? WorkshopStop.Suspended : Town.StopAt(site);
-            var (previous,rail)=stops[index];
+            var (previous,rail,parked)=stops[index];
+            if(site.Complete && site.Kind==Kind.HaulingPost)
+            {
+                var crew=town.PostCrew(site);
+                state=crew switch {
+                    CrewState.Suspended => WorkshopStop.Suspended,
+                    CrewState.Unavailable => WorkshopStop.Blocked,
+                    _ => WorkshopStop.None
+                };
+                bool ready=crew==CrewState.Ready && town.Learned(Study.Handcarts);
+                if(ready && !parked)
+                {
+                    parked=ParkHandcart(houses[index]);
+                    stops[index]=(previous,rail,parked);
+                }
+                if(parked && parked.gameObject.activeSelf!=ready) parked.gameObject.SetActive(ready);
+            }
             if(previous==state) return;
             if(state==WorkshopStop.None) rail.gameObject.SetActive(false);
             else
@@ -111,13 +142,39 @@ namespace Hills
                     rail.gameObject.SetActive(true);
                 }
             }
-            stops[index]=(state,rail);
+            stops[index]=(state,rail,parked);
         }
 
 #if VALLEY_PROOF
+        internal void CheckPost(int index,WorkshopStop expected,bool ready)
+        {
+            CheckStand(index,expected);
+            var bay=stops[index].parked;
+            if((bay && bay.gameObject.activeInHierarchy)!=ready)
+                throw new System.Exception("Unexpected parked handcart");
+            if(!ready) return;
+            var house=houses[index];
+            var rim=bay.Find("Wheels").GetComponent<MeshFilter>();
+            if(rim.sharedMesh!=wheels || bay.Find("Empty bed").GetComponent<MeshFilter>().sharedMesh!=foodCartFrame ||
+                Abs(rim.transform.localPosition.y+wheels.bounds.min.y)>.01f)
+                throw new System.Exception("Parked handcart wheels or load");
+            foreach(var part in bay.GetComponentsInChildren<MeshFilter>())
+            {
+                var bounds=part.sharedMesh.bounds;
+                for(int i=0;i<8;i++)
+                {
+                    var corner=bounds.center+Vector3.Scale(bounds.extents,
+                        new Vector3((i&1)==0 ? -1 : 1,(i&2)==0 ? -1 : 1,(i&4)==0 ? -1 : 1));
+                    var local=house.InverseTransformPoint(part.transform.TransformPoint(corner));
+                    if(local.x>-.5f || local.x< -1.5f || local.z< -1.5f || local.z>-.62f)
+                        throw new System.Exception("Cart outside bay "+local);
+                }
+            }
+        }
+
         internal void CheckStand(int index,WorkshopStop expected)
         {
-            var (state,rail)=stops[index];
+            var (state,rail,_)=stops[index];
             bool visible=rail && rail.gameObject.activeInHierarchy;
             if(state!=expected || visible!=(expected!=WorkshopStop.None))
                 throw new System.Exception($"Site {index} expected {expected}, saw {state} ({town.Sites[index].Status})");

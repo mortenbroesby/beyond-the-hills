@@ -229,3 +229,22 @@ A completed hall or warehouse SHALL show the supply rail exactly when its public
 - **WHEN** the last empty blue chest becomes private or a withdrawal frees space
 - **THEN** the rail follows current public room without a dispatch tick
 - **AND** restoring the store reproduces the goods and rail without replaying delivery
+
+### Requirement: Read the shared hauling crew outdoors
+
+The hauling post SHALL reflect both free hauling positions and live trips without changing the dispatch order.
+
+#### Scenario: An available position
+- **WHEN** a completed active post has a free porter
+- **THEN** its bay is open and after Handcarts one empty cart stands beside the gate
+- **AND** busy positions do not hide another position's availability
+
+#### Scenario: The appointed driver changes
+- **WHEN** the only porter leaves, a replacement is appointed and the trip is restored
+- **THEN** the cart remains away until that position is free again
+- **AND** the original driver delivers once with the normal unloading contact
+
+#### Scenario: No porter can leave
+- **WHEN** no porter is free and no delivery is in flight
+- **THEN** one rail marks the unavailable crew
+- **AND** suspending the post shows crossed rails without adding a delivery, stopping basic hauling or playing a handoff sound

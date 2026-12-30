@@ -1,5 +1,7 @@
 namespace Hills
 {
+    public enum CrewState { Unavailable, Ready, Away, Suspended }
+
     public partial class Town
     {
         public int CrewSize => System.Math.Min(Haulers,HaulerLimit);
@@ -44,6 +46,16 @@ namespace Hills
         {
             int slot=roster.SlotOf(w);
             return slot>0 && TripCarrier(slot)==null ? slot : 0;
+        }
+
+        public CrewState PostCrew(Site post)
+        {
+            if(post.Suspended) return CrewState.Suspended;
+            if(FreePorter(Roster(true,fixedCrew:true),excludeHuts:false).carrier!=null)
+                return CrewState.Ready;
+            // A trip can outlive both an appointment and the position itself.
+            foreach(var w in Workers) if(w.HaulTrip>0) return CrewState.Away;
+            return CrewState.Unavailable;
         }
 
         public bool ValidHauling()
