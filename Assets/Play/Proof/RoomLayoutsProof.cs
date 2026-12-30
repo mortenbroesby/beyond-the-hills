@@ -714,18 +714,15 @@ namespace Hills
             }
             void VisitSupplySite(Kind kind,Good ready=Good.None)
             {
-                var site=new Site { Kind=kind,Complete=true,X=-4,
-                    Z=kind==Kind.Windmill ? (ready==Good.None ? -5 : 4) : town.Sites.Count*3,
+                var site=new Site { Kind=kind,Complete=true,X=kind==Kind.Farm ? -9 : -4,
+                    Z=kind==Kind.Windmill ? (ready==Good.None ? -5 : 4) : 0,
                     Ready=ready,ReadyCount=ready==Good.None ? 0 : 1 };
                 town.RegisterSite(site);
                 var hero=town.Workers[town.Controlled];
                 hero.X=site.GateX;
                 hero.Z=site.GateZ;
-                if(kind==Kind.Windmill)
-                {
-                    world.Focus(hero.X,hero.Z);
-                    world.Refresh(0,true);
-                }
+                world.Focus(hero.X,hero.Z);
+                world.Refresh(0,true);
                 EnterRoom(site);
                 Press("Supplies");
                 Arrive();
@@ -1127,8 +1124,12 @@ namespace Hills
                     GuestAction("Place bed");
                     GuestAction("Place bed");
                     GuestAction("Place bed");
+                    town.SetStock(Good.Plank,8);
+                    int spare=town.SparePlanks;
                     GuestAction("Build chest");
+                    if(town.SparePlanks!=spare) throw new Exception("Charged for preview");
                     GuestAction("Build · 1 plank");
+                    if(town.SparePlanks!=spare-1) throw new Exception("Chest cost");
                     if(visit.Count!=3 || !RoomVisit.Valid(visit.House) || !Save()) throw new Exception("Furnish cottage");
                     Shot("CottageContents");
                     frame=425;
@@ -1170,6 +1171,7 @@ namespace Hills
                     if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || !RoomVisit.Valid(town.Sites[1]))
                         throw new Exception("Leave house management");
                     Debug.Log("VALLEY cottage visit passed");
+                    if(scenario=="cottage-services") return ProofAction.Finish;
                     frame=426;
                     break;
                 case 427:
@@ -1260,18 +1262,21 @@ namespace Hills
                     Shot("OutsideWoodcutter");
                     return ProofAction.Hold;
                 case 436:
-                    Deselect();
+                    // Use the same clear plot as the warehouse crew scenario.
+                    StartSettlementProof();
+                    TakeCharge(false);
                     SeedStudy(Study.Sawing);
                     town.SetStock(Good.Plank,8);
                     town.SetStock(Good.Stone,3);
-                    if(!town.Place(Kind.Warehouse,4,4)) throw new Exception("Room warehouse site");
+                    if(!town.Place(Kind.Warehouse,-5,0)) throw new Exception("Room warehouse site");
                     Advance(120);
-                    foreach(var door in new[]{town.Sites[0],town.Sites[3]})
+                    if(!town.Sites[1].Complete || !town.TakeControl(0)) throw new Exception("Warehouse construction");
+                    foreach(var door in new[]{town.Sites[0],town.Sites[1]})
                     {
                         FrameWorkshop(door.X,door.Z,3.25f);
                         Pick(world.View.WorldToScreenPoint(world.Ground(door.X,door.Z)+world.View.transform.up*1.15f));
-                        if(site!=town.Sites.IndexOf(door)) throw new Exception("Pick "+door.Kind);
-                        town.MoveTo(door.X,door.Z+1);
+                        if(site!=town.Sites.IndexOf(door)) throw new Exception($"Pick {door.Kind}, saw site {site}");
+                        town.MoveTo(door.GateX,door.GateZ);
                         Advance(25);
                         EnterRoom(door);
                         if(panel!=Panel.Room || !visit.Place(3,Furnishing.Chest) || visit.Place(0,Furnishing.Bed))
@@ -1287,7 +1292,7 @@ namespace Hills
                         }
                         Back();
                     }
-                    Debug.Log("VALLEY five buildings, private chest, sleep and exit passed");
+                    Debug.Log("VALLEY hall and warehouse storage passed");
                     break;
                 case 437:
                     chosenValley=Valley.Meadow;

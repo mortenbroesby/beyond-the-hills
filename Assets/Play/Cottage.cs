@@ -262,8 +262,8 @@ namespace Hills
                 item==Good.None ? "Waiting for harvest" :
                 stock+"  ·  Pack · "+item+" ×"+hero.Count(item);
             if(!walking && roomHint!="" && Time.unscaledTime<rackFeedbackUntil) hint=roomHint+"  ·  "+stock;
-            Label(x,y-34,364,29,hint,15,true,Cream);
-            Card(x,y,364,61);
+            HudPanel(x,y-48,364,109,47);
+            Label(x,y-39,364,30,hint,15,true,Cream);
             if(walking || s.Suspended || item==Good.None)
             {
                 if(Button(x+8,y+8,348,walking ? "Cancel" : "Done")) LeaveRack();
@@ -451,7 +451,7 @@ namespace Hills
                 bool home=s.IsHome;
                 bool full=home && visit.Beds>=visit.BedLimit;
                 hint=s.Suspended ? "Resume work outside to order furniture" :
-                    full ? "Bed limit reached · Select a bed to remove it" :
+                    full ? "Select a bed to free space" :
                     !space ? "Room full" : ManagingBuilding ? BuildingActivity() ?? "Choose furniture to order" : "Choose furniture, then tap the floor";
                 if(home && Button(x+8,y+8,102,"Plan bed",false,space && !full && !s.Suspended,16))
                     BeginFurnishing(Furnishing.Bed);
@@ -570,10 +570,12 @@ namespace Hills
             if(villageRoom) { VillageRoomHud(x,y,canFurnish,bed); return; }
             if(visit.Ruin!=null)
             {
-                if(town.GuidingHero && town.Survey==SurveyState.Searching &&
-                    TrailButton(x+30,y-86,304,"Show the surveyor the way home",true,still))
+                bool survey=town.GuidingHero && town.Survey==SurveyState.Searching;
+                bool talk=survey || visit.HunterPresent;
+                HudPanel(x,talk ? y-98 : y-48,364,talk ? 159 : 109,talk ? 97 : 47);
+                if(survey && TrailButton(x+8,y-91,348,"Show the surveyor the way home",true,still))
                     HelpSurveyor();
-                if(visit.HunterPresent && TrailButton(x+30,y-86,304,"Talk to Liv",true,still))
+                if(!survey && visit.HunterPresent && TrailButton(x+8,y-91,348,"Talk to Liv",true,still))
                     roomHint=town.LanternCount()==0 ? "Liv · Check under the chest lining." : "Liv · A lantern lifts the mist.";
                 var find=town.SecretAt(Secret.Cabin);
                 var finder=town.Workers[town.Controlled];
@@ -582,7 +584,6 @@ namespace Hills
                 Label(x,y-34,364,29,roomHint!="" ? roomHint : lamp ? (space ? "Beneath the lining · See 3 tiles farther" : "Free a slot and return for the lantern") :
                     town.CabinSearched ? "The chest is empty" :
                     "Under the lid · "+ParcelName(find),16,true,Cream);
-                Card(x,y,364,61);
                 if(lamp)
                 {
                     if(Button(x+8,y+8,230,space ? "Take lantern" : "Pack full",true,still && space,16)) RecoverLantern();

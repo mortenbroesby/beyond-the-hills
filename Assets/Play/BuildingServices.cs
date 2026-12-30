@@ -34,7 +34,7 @@ namespace Hills
             int pages=(visit.Count+1)/2;
             furniturePage=Mathf.Min(furniturePage,pages-1);
             Card(x,y,364,59);
-            float left=x+8,width=171;
+            float left=x+8,width=visit.Count==1 ? 348 : 171;
             if(pages>1)
             {
                 if(Button(left,y+7,44,"‹")) furniturePage=(furniturePage+pages-1)%pages;

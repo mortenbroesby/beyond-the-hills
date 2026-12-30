@@ -2924,6 +2924,7 @@ namespace Hills
                 "adventure-ui" => (0,13),
                 "recovery" => (0,28),
                 "chest-transfer" => (393,396),
+                "cottage-services" => (393,441),
                 "warehouse-chests" => (426,436),
                 "first-gathering" => (0,14),
                 "neighbour-help" => (0,10),
