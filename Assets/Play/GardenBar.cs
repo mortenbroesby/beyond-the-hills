@@ -6,7 +6,13 @@ namespace Hills
     {
         static readonly string[] GardenTools={"Walk","Plant","Harvest","Flowers","Fence","Clear","Stone","Plant fir","Fell tree","Gather","Hoe"};
         static readonly int[] GardenIcons={4,5,6,8,9,10,10,5,6,12,5};
-        static readonly PlotKind[] Decorations={PlotKind.Flowers,PlotKind.Fence,PlotKind.Stone,PlotKind.Clear};
+        static readonly string[] DecorationGroups={"Garden","Farm","Borders"};
+        static readonly (PlotKind kind,string name)[] Decorations={
+            (PlotKind.Flowers,"Flowers"),(PlotKind.FlowerTub,"Flower tub"),(PlotKind.Stone,"Stone"),
+            (PlotKind.Scarecrow,"Scarecrow"),(PlotKind.Haystack,"Haystack"),(PlotKind.Lantern,"Lantern"),
+            (PlotKind.Fence,"Fence"),(PlotKind.Hedge,"Hedge"),(PlotKind.StoneWall,"Stone wall")
+        };
+        int decorationGroup;
         string spotIssue;
         bool previewNext, choosingWork, choosingCrop;
         Crop seed=Crop.Wheat;
@@ -228,6 +234,9 @@ namespace Hills
             choosingCrop=choosingWork=previewNext=false;
             orders=false;
             gardenTool=kind;
+            if(tool==Tool.Decorate)
+                for(int i=0;i<Decorations.Length;i++)
+                    if(Decorations[i].kind==kind) decorationGroup=i/3;
             spotIssue=null;
             gardenCell=null;
             world.HideGarden();
@@ -528,28 +537,28 @@ namespace Hills
         void GardenBar()
         {
             bool direct=!Personal;
-            float x=W/2-164,y=H-(direct?154:98);
+            float x=W/2-164,y=H-(direct?194:98);
             if(SeedBar)
             {
                 if(choosingCrop) { CropChoices(x,y); return; }
                 Card(x-10,y-58,348,142);
                 GardenChoices(x,y-50);
             }
-            else Card(x-10,y-6,348,direct?146:90);
+            else Card(x-10,y-6,348,direct?186:90);
             if(direct)
             {
-                for(int i=0;i<Decorations.Length;i++)
+                for(int i=0;i<3;i++)
+                    if(Button(x+82*i,y,79,DecorationGroups[i],i==decorationGroup,true,15,h:45))
+                        Choose(Decorations[i*3].kind);
+                if(Button(x+246,y,82,"Clear",gardenTool==PlotKind.Clear,true,15,h:45))
+                    Choose(PlotKind.Clear);
+                for(int i=0;i<3;i++)
                 {
-                    var kind=Decorations[i];
-                    float left=x+i*82;
-                    var r=new Rect(left,y+1,80,54);
-                    if(kind==gardenTool) Inset(r,Moss);
-                    if(kind==PlotKind.Stone) Icon(left+24,y+1,32,10);
-                    else Emblem(left+25,y+1,30,GardenIcons[(int)kind]);
-                    Label(left,y+29,80,25,GardenTools[(int)kind],14,true);
-                    if(ActionAt(r)) Choose(kind);
+                    var item=Decorations[decorationGroup*3+i];
+                    if(Button(x+i*110,y+48,108,item.name,item.kind==gardenTool,true,15,h:46))
+                        Choose(item.kind);
                 }
-                y+=56;
+                y+=96;
             }
             if(Personal) ResourceMarkers();
             UpdateSpot();
