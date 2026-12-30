@@ -24,3 +24,8 @@ ValleyBuild.ProofMac on b946720b passed builder-book, ledger, numbers, studies, 
 The first review found a repeated landscape, a gap beneath small directories, a crowded longhouse title and bridge pixels on Hospitality. Retained one ledger heading, sized the directory to its entries and gave direct plans extra title space. The full-size atlas has transparent space between x=278 and x=304. Bell and bridge now use separate square crops scaled to the imported width.
 
 ValleyBuild.ProofMac on e3e061f4 includes the #569 sync and the adjusted study crops. The 390×844 planning and builder-book runs passed and [Hospitality](../../../captures/PlanningBooks/TavernRequirement.png) now has a clean selected edge. Checked the 512 WebGL preview setting and full-resolution key statically. Physical touch, browser streaming, live rotation and directory paging beyond eight buildings remain untested.
+
+## 3. World selections
+- [ ] 3.1 Illustrate resource choices and preserve exact targeting and exit actions.
+- [ ] 3.2 Frame the neighbour choice and resident and building inspectors.
+- [ ] 3.3 Check packaged phone portrait, landscape and desktop selections, dismissal and joystick placement.
