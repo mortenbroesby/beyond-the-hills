@@ -254,7 +254,7 @@ namespace Hills
             float col=width*.235f, first=width-2*col;
             void Row(int row,string label,string planks,string stone,Color ink)
             {
-                float top=y+row*26;
+                float top=y+row*25;
                 if(row==7) Outline(new Rect(x,top,width,27),Pine,Brass,10,1);
                 else if(row%2==1) Box(new Rect(x,top,width,26),FjordInk,6);
                 Label(x,top,first,26,label,15,true,ink);
@@ -271,12 +271,12 @@ namespace Hills
             Label(x+first+col+24,y,col-24,26,"Stone",14,true,Gold);
             Amount(1,"Delivered",report.Delivered);
             Amount(2,"On the way",report.Travelling);
-            Rule(x,y+79,width);
+            Rule(x,y+75,width);
             Amount(3,town.HallReady ? "In stores" : "In camp",report.Stock);
             Amount(4,"Still to send",report.ToSend);
             Amount(5,"Timber reserve",report.Timber);
             if(projectPlan.HasValue) Amount(6,BuildingName(projectPlan.Value),report.Proposal);
-            else Label(x,y+156,width,26,"Paused sites excluded",14);
+            else Label(x,y+150,width,25,"Paused sites excluded",14);
             string Remaining(int n) => n<0 ? $"{-n} short" : n.ToString();
             Row(7,"Left after orders",Remaining(report.Left.Planks),Remaining(report.Left.Stone),Gold);
             if(!projectPlan.HasValue && overview)

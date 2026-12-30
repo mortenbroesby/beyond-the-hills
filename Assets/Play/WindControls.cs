@@ -22,7 +22,8 @@ namespace Hills
                 town.SetBlackout(!town.Blackout);
             string reserve=town.CatchServed ? "4 fish sent to village" : town.ChillTicks==0 ? "Catch spoiled" :
                 $"4 fish · {(town.ColdRunning ? "Cooling" : "Warming")} · {(float)town.ChillTicks/Town.PowerHour:0.0} h left";
-            Label(x,y+86,width,30,reserve,17,true,Gold);
+            HouseholdIcon(HouseholdMark.Fish,x+4,y+82,36);
+            Label(x+41,y+86,width-43,30,reserve,16,true,Gold);
             if(Button(x,y+119,width,"Send fish to village",false,town.ChillTicks>0 && town.ColdStore!=null,16))
                 town.ReleaseCatch();
             Rule(x+12,y+176,width-24);
@@ -112,9 +113,8 @@ namespace Hills
                 var power=town.PowerAt(post.X,post.Z);
                 var store=town.StorageAt(post.X,post.Z);
                 Outline(new Rect(x,y+3,width,65),FjordInk,Line,14,1);
-                ActionIcon(x+9,y+13,42,MarkArt.Power);
-                Label(x+48,y+4,width-50,36,$"Network {gridIndex+1} of {grid.Groups}",21,true,Gold,titleFont);
-                Label(x+48,y+36,width-50,28,$"Pole at {post.X}, {post.Z} · {WindReport}",16);
+                Label(x,y+4,width,36,$"Network {gridIndex+1} of {grid.Groups}",21,true,Gold,titleFont);
+                Label(x,y+36,width,28,$"Pole at {post.X}, {post.Z} · {WindReport}",16);
                 void LineItem(int row,string name,string amount)
                 {
                     float top=y+74+row*45;
@@ -127,7 +127,7 @@ namespace Hills
                 LineItem(0,"Supply",power.Generation.ToString());
                 LineItem(1,"Demand",power.Demand.ToString());
                 LineItem(2,"In use",power.Used.ToString());
-                LineItem(3,"Power-hours",$"{(float)store.Stored/Town.PowerHour:0.#}");
+                LineItem(3,"Stored",$"{(float)store.Stored/Town.PowerHour:0.#} power-hours");
                 if(power.Demand>0)
                 {
                     Box(new Rect(x+5,y+258,width-10,7),Moss,3);
