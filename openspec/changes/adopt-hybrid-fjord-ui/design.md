@@ -41,3 +41,7 @@ Use the shared Settings and Scenarios control generator for a one-pixel brass fr
 Set SETTINGS in smaller capitals above the version. Retain the current Scenarios heading.
 
 Generate a second midnight plate with a subdued blue edge for the in-play Settings action area. Use the existing tertiary tint for rotation and exit. Include the Scenarios entry in the same Settings action area. Leave the primary action, footer, close button, switch tracks, scenario picker, labels and focus indicator unchanged. Preserve camera and save behaviour (04, 27).
+
+## Shared navigation before and after founding
+
+Decision 27 keeps personal control separate from management. Reuse the founded Map, Journal and Settings positions and rim. Keep the existing village-only role tab and desktop playback controls conditional. Journal already reaches Runa’s day. Underground the gemstone page links to the read-only pack, with Back through gemstones. This replaces the portrait shortcut from the expedition header.

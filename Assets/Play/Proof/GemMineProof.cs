@@ -339,15 +339,20 @@ namespace Hills
                 case 1:
                     StartValley(null,Town.NewJourney(9));
                     WalkIntoCave();
+                    CheckNavigationRow();
                     Shot("Arrival"); break;
                 case 2:
                     GuestAction("Map"); Shot("Chart"); break;
                 case 3:
                     GuestAction("Back"); GuestAction("Journal"); Shot("Journal"); break;
                 case 4:
-                    GuestAction("Back"); GuestAction("Runa"); Shot("Runa"); break;
+                    GuestAction("Runa’s pack");
+                    if(panel!=Panel.CaveBook || minePage!=MinePage.Runa) throw new Exception("Pack from gemstones");
+                    Shot("Runa"); break;
                 case 5:
-                    Back(); GuestAction("Settings");
+                    GuestAction("Back");
+                    if(panel!=Panel.CaveBook || minePage!=MinePage.Gems) throw new Exception("Back to gemstones");
+                    GuestAction("Back"); GuestAction("Settings");
                     if(panel!=Panel.Settings) throw new Exception("Mine settings");
                     Shot("Settings"); break;
                 case 6:
