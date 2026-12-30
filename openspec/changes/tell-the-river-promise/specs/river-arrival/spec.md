@@ -29,3 +29,7 @@ A new solo river journey SHALL tell the story of Runa’s broken promise through
 #### Scenario: The paper unfolds
 - **WHEN** Runa recognises the drawing and the camera cuts to the table
 - **THEN** the aged, crinkled sheet in her hands matches the drawing on the table and her expression conveys emotion
+
+#### Scenario: Two children drew the village
+- **WHEN** the player sees the childhood picture and later the open sheet on either orientation
+- **THEN** the two friends and their uneven hand-drawn village are recognisable in both views, with the blue line and red roof glimpsed as Runa unfolds the paper
