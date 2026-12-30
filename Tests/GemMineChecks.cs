@@ -134,7 +134,7 @@ static class GemMineChecks
         var unearned=Restore(t);
         unearned.Coins=10;
         Stand(unearned.Cave,2,18);
-        Check(unearned.Cave.AtShop && !unearned.Cave.CanVisitShop,"Discover a gem before entering");
+        Check(unearned.Cave.FoundCount==0 && unearned.Cave.CanVisitShop,"Visit Mosgrim before mining");
         Check(!unearned.BuyRootSeeds(0),"undiscovered seed");
         unearned.Cave.RootSecrets=1;
         Check(!unearned.ValidCave(),"unearned planting secret");
