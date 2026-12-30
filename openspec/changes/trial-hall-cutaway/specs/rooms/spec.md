@@ -48,3 +48,14 @@ The hall SHALL show the shared log supply on two racks beside the door with one 
 #### Scenario: Look into the hall from the entrance
 - **WHEN** a resident looks down the runner from the entrance
 - **THEN** both horizontal stacks run parallel to the side walls with their cut ends toward the entrance, the old front strip is clear between them and both racks remain selectable
+
+### Requirement: Preserve walking zoom across the hall doorway
+The village hall SHALL keep the resident’s on-screen scale and chosen zoom across entry and exit.
+
+#### Scenario: Cross at a personal zoom
+- **WHEN** the player walks through the door at a close or wide zoom
+- **THEN** the resident remains in view at the same apparent scale and the camera follows the resident inside
+
+#### Scenario: Change magnification indoors
+- **WHEN** the resident zooms inside and walks out
+- **THEN** the outside view continues at the newly selected zoom and the controls still reach the visible furniture

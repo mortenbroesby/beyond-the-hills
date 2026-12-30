@@ -20,3 +20,6 @@ Fit both empty bays beside the entrance with visible shared logs. Make the same 
 
 ## Side wall orientation
 Turn both stacks a quarter turn on the floor, with their cut ends toward the entrance. Keep access and shared inventory unchanged.
+
+## Continuous walking zoom
+Remove the forced whole-room zoom when a resident enters the village hall. Preserve the chosen zoom on exit and let the player deliberately zoom inside.

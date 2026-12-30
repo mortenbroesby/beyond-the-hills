@@ -23,3 +23,7 @@ Packaged Mac at d4325240 passed -valleyScenario chest-scale at 390×844, 844×39
 - [x] 3.2 Review empty, stocked and turned player views and verify selection and transfers.
 
 Unity ProofMac at 22ffa399 passed -valleyScenario chest-scale at 390×844, 844×390 and 1280×720. Reviewed empty racks, exposed ends with one log taken and both full stacks after turning. Both racks selected, the six lids remained accessible through four turns, and the walk in and out passed. See [current views](../../../art-direction.md#building-interiors). The integrated river opening is covered separately. Physical phone and WebGL untested.
+
+## 4. Preserve walking zoom
+- [ ] 4.1 Keep the walking view anchored across the threshold and share player zoom input.
+- [ ] 4.2 Check apparent scale, movement, zoom, exit and the inspector at phone and desktop sizes.

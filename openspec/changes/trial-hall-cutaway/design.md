@@ -16,3 +16,6 @@ Under decisions 18 and 27, give the entrance a pair of low timber cradles with i
 
 ## Side bays
 Run each rack along the side wall near the entrance. Leave the end grain visible between the uprights. Move the blocked cells with the racks and release the old front strip. Preserve the same eight visible logs per rack, transfers and existing room controls.
+
+## Doorway camera
+Under decision 27 keep the resident at the same apparent scale across the doorway. Account for the interior model scale, anchor the view to the resident and use the existing zoom target, wheel and pinch. Keep the captured surroundings fixed to the floor as the resident moves, without rendering another camera every step. Preserve the village inspector overview, other buildings and clock graphics.
