@@ -187,3 +187,9 @@ The utility-yards Rack and steam BoilerDelivery views establish the stock models
 Sample the same machine's total energy in logs and unspent fuel. A delivery raises that total even if it lights the grate in the same step. A cancellation, a burn and a restore cannot do so. Use the existing local trade contact mixer for a short timber knock. Check demand, suspended stocks, recovery, cancellation before and after pickup, a heating reserve, reduced motion, mute, distance, time jumps, both rack widths and the taller twin. Do not generate an order, delivery or fuel on the presentation side.
 
 The dock rehearsal stops before the first steering capture because it still expects an unsolicited Later control. Match the accepted river arrival and the existing letter rehearsal. Keep both letters unread, the journal reachable and the screen clear during steering. Retain all joystick and role checks. This changes verification only.
+
+### W3 · Lift roots from the bed
+
+The roots replay captures an already carried basket after skipping the harvest. Farmers hoe until a loaded basket appears at carrying height. Use the existing carrot or potato basket and two-hand gather pose over the final eight work ticks. Replace the visible plants with the lift only while the worker is present. Show the real bed immediately on interruption. Reconstruct the lift from work remaining after restore, hold a steady pose in reduced motion and leave wheat and barley binding alone.
+
+Use the local trade mixer for the soil contact and the delivery to the farm gate. Avoid false sounds when walking, cancelling, pausing, jumping, muting, restoring or moving out of earshot. Keep the simulation authoritative. The basket during the lift represents the crop on the bed. The carried harvest returns one mixed seed and two or four servings only on delivery. There is no additional slot in the grain store and no automatic trip to the hall.

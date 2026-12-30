@@ -103,3 +103,7 @@ Use the generator and boiler racks to distinguish missing logs or haulers from s
 ### W3 · Verify the route into management
 
 The fuel inspector shares its crew and timber rules with dispatch. Recheck the surrounding dock at the public opening and after founding, keeping the quiet journal from #585 and the controls in decision 27.
+
+### W3 · Farm baskets
+
+Follow carrots and potatoes from the final hoe stroke to the pantry under decisions 17, 19, 20 and 27. Preserve field timing, mixed seeds, grain storage, yield and the farm gate as the normal delivery point.
