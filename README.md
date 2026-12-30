@@ -548,7 +548,9 @@ A new valley rolls the positions, first three clues’ order and supplies. A par
 
 From day one, choose **Map → Walk to gem mine**. At the arch, open the map again and choose **Enter gem mine**. The separate ruins choice remains available. There are no enemies, damage or time limits underground.
 
-Underground, tap **Map** to see the current gallery and Mosgrim’s door. Open **Journal** for gemstones, then **Runa’s pack** for supplies and health. **Back** returns to gemstones and then to the same expedition. The clock and Settings stay in their usual places. Choose **Return home** to leave the mine.
+The Field kit stays with Runa underground. **Pack** shows supplies and health. **Actions** offers mining tips, the gallery map and gemstones. The right button shows the map between stops, then changes to mine, break rock, climb down or open the red door as Runa approaches.
+
+Tap **Map** to see the current gallery and Mosgrim’s door. Open **Journal** for gemstones, then **Runa’s pack** for supplies and health. **Back** returns to gemstones and then to the same expedition. The clock and Settings stay in their usual places. Choose **Return home** to leave the mine.
 
 Look for the round red door between blue and violet crystals in the wall beside each gallery entrance. You can visit before mining. Walk up to the door and choose **Open red door** or press **F**. Mosgrim sells seeds for village coins. Discoveries unlock varieties even after you sell the gems. **Leave → Leave shop** returns Runa to the same threshold.
 

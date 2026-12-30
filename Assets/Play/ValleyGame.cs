@@ -297,7 +297,7 @@ namespace Hills
             if(panel==Panel.Knowledge && researchFromBuild) { Open(Panel.Construct); return; }
             if(panel==Panel.CaveBook)
             {
-                if(minePage==MinePage.Runa) InspectMine(MinePage.Gems);
+                if(mineHistory.Count>0) { minePage=mineHistory.Pop(); Open(Panel.CaveBook); }
                 else Open(Panel.Cave);
                 return;
             }

@@ -114,5 +114,7 @@ ProofMac mine-header originally failed with Missing Map. It now passes at 390×8
 ProofMac mine-header passed the journal pack round trip, settings, clock, pause and return home at 390×844, 844×390 and 1280×720. The surface and underground checks now share the same target assertions.
 
 ## Expedition Field kit
-- [ ] Share the personal dock, preserve contextual actions and check Pack, Actions and Back.
-- [ ] Inspect portrait, landscape and desktop player views, mining and shop entry.
+- [x] Share the personal dock, preserve contextual actions and check Pack, Actions and Back.
+- [x] Inspect portrait, landscape and desktop player views, mining and shop entry.
+
+ProofMac mine-header, gem-mine and dock passed at 390×844, 844×390 and 1280×720 with simulated phone insets. Exercised direct Pack, the nested Actions route, Back, current floor, six seams, loose rock and ladder. Inspected rest, stick, progress and threshold states. ProofMac red-door also passed in portrait. No WebGL or physical-device checks for this change.

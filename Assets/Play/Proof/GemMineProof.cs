@@ -340,34 +340,45 @@ namespace Hills
                     StartValley(null,Town.NewJourney(9));
                     WalkIntoCave();
                     CheckNavigationRow();
-                    Shot("Arrival"); break;
+                    GuestAction("Pack");
+                    if(minePage!=MinePage.Runa) throw new Exception("Mine pack");
+                    GuestAction("Back");
+                    GuestAction("Gallery map"); GuestAction("Back");
+                    GuestAction("Actions"); GuestAction("Gemstones"); GuestAction("Runa’s pack");
+                    GuestAction("Back"); GuestAction("Back");
+                    if(panel!=Panel.CaveBook || minePage!=MinePage.Actions) throw new Exception("Lost mine actions");
+                    Shot("Actions"); break;
                 case 2:
-                    GuestAction("Map"); Shot("Chart"); break;
+                    GuestAction("Back");
+                    if(panel!=Panel.Cave || !town.Cave.AtArrival || !town.Cave.Ready) throw new Exception("Dock moved Runa");
+                    Shot("Arrival"); break;
                 case 3:
-                    GuestAction("Back"); GuestAction("Journal"); Shot("Journal"); break;
+                    GuestAction("Map"); Shot("Chart"); break;
                 case 4:
+                    GuestAction("Back"); GuestAction("Journal"); Shot("Journal"); break;
+                case 5:
                     GuestAction("Runa’s pack");
                     if(panel!=Panel.CaveBook || minePage!=MinePage.Runa) throw new Exception("Pack from gemstones");
                     Shot("Runa"); break;
-                case 5:
+                case 6:
                     GuestAction("Back");
                     if(panel!=Panel.CaveBook || minePage!=MinePage.Gems) throw new Exception("Back to gemstones");
                     GuestAction("Back"); GuestAction("Settings");
                     if(panel!=Panel.Settings) throw new Exception("Mine settings");
                     Shot("Settings"); break;
-                case 6:
-                    Back(); GuestAction("Sky clock"); Shot("Clock"); break;
                 case 7:
+                    Back(); GuestAction("Sky clock"); Shot("Clock"); break;
+                case 8:
                     GuestAction("Pause");
                     if(panel!=Panel.Cave || !paused || !town.Cave.AtArrival || !town.Cave.Ready)
                         throw new Exception("Header changed expedition");
                     Shot("Paused"); break;
-                case 8:
+                case 9:
                     GuestAction("Resume");
                     MinePosition(2,18);
                     if(ShowProofStick) { steering=true; Steer(Vector2.right*36); }
                     Shot("Threshold"); break;
-                case 9:
+                case 10:
                     steering=false; stickInput=Vector2.zero;
                     GuestAction("Return home");
                     if(town.Cave.Active || panel!=Panel.Map) throw new Exception("Return from expedition");
@@ -450,7 +461,9 @@ namespace Hills
                         if(level==0)
                         {
                             GuestAction("Pause");
-                            if(!paused) throw new Exception("Pause in cave");
+                            if(!paused || hitLayer.Q<ScreenAction>("Mine quartz")!=null) throw new Exception("Pause in cave");
+                            GuestAction("Pack"); GuestAction("Back");
+                            if(!paused || !c.Ready || c.VeinGem!=level) throw new Exception("Pack changed paused seam");
                             GuestAction("Resume");
                             if(paused) throw new Exception("Resume in cave");
                         }
@@ -462,7 +475,7 @@ namespace Hills
                                 Steer(Vector2.right*36);
                                 Advance(.05f);
                             }
-                            if(StickCentre!=new Vector2(70,H-70) || StickCentre.x+61>W-244)
+                            if(StickCentre!=new Vector2(70,H-70) || StickCentre.x+61>DockLeft)
                                 throw new Exception("Cave stick overlaps the action");
                         }
                         Shot("Seam"+level);

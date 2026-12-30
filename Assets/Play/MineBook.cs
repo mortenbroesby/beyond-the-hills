@@ -5,13 +5,16 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum MinePage { Clock, Runa, Chart, Gems }
+        enum MinePage { Clock, Runa, Chart, Gems, Actions }
         MinePage minePage;
+        readonly System.Collections.Generic.Stack<MinePage> mineHistory=new();
         CaveTrail mappedGallery;
         Texture2D galleryInk;
 
         void InspectMine(MinePage next)
         {
+            if(panel==Panel.CaveBook) mineHistory.Push(minePage);
+            else mineHistory.Clear();
             minePage=next;
             Open(Panel.CaveBook);
         }
@@ -19,18 +22,26 @@ namespace Hills
         void MineBook()
         {
             bool clock=minePage==MinePage.Clock;
-            float w=Min(W-24,392),h=clock ? 226 : 474;
+            float w=Min(W-24,392),h=clock ? 226 : minePage==MinePage.Actions ? 322 : 474;
             float x=(W-w)/2,y=(H-h)/2;
             Outline(new Rect(x,y,w,h),Binding,JournalBrass,20,2);
             string title=minePage switch
             {
                 MinePage.Clock=>$"{town.CurrentSeason} {town.SeasonDay}   ·   {town.Hour:00}:{town.Minute:00}",
+                MinePage.Actions=>"Mine actions",
                 MinePage.Chart=>town.Cave.Name,
                 MinePage.Runa=>"Runa’s pack",
                 _=>"Gemstones"
             };
             Label(x+10,y+6,w-20,44,title,21,true,Gold);
             if(MailButton(x+14,y+h-59,w-28,"Back")) { Back(); return; }
+            if(minePage==MinePage.Actions)
+            {
+                Label(x+20,y+48,w-40,94,"Follow the tracks to a seam. Stop beside it to mine. Move to cancel. Break loose rock to uncover ladders.",17,false,Cream);
+                if(MailButton(x+14,y+148,w-28,"Gallery map",true)) InspectMine(MinePage.Chart);
+                else if(MailButton(x+14,y+202,w-28,"Gemstones")) InspectMine(MinePage.Gems);
+                return;
+            }
             if(clock)
             {
                 if(MailButton(x+14,y+54,w-28,paused ? "Resume" : "Pause",true))

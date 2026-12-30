@@ -98,7 +98,8 @@ namespace Hills
         }
 
         bool fieldKit;
-        float KitPitch=>town.SoloJourney ? (DockWidth-80)/2 : (DockWidth-2)/3;
+        bool TwoKitCommands => panel==Panel.Cave || town.SoloJourney;
+        float KitPitch=>TwoKitCommands ? (DockWidth-80)/2 : (DockWidth-2)/3;
 
         sealed class KitSurface : VisualElement
         {
@@ -141,14 +142,19 @@ namespace Hills
             Rule(DockLeft,H-82,DockWidth-(fieldKit ? 77 : 6));
         }
 
-        Rect KitAction => new Rect(W-84,H-(town.SoloJourney ? 114 : 155),77,77);
+        Rect KitAction => new Rect(W-84,H-(TwoKitCommands ? 114 : 155),77,77);
+
+        void KitMedallion(Rect hit,bool enabled)
+        {
+            Outline(hit,Brass,Ink,39,2);
+            Outline(new Rect(hit.x+4,hit.y+4,69,69),!enabled ? Moss : hit.Contains(pointer) ? Cream : Gold,Walnut,35);
+        }
 
         bool GatherKey(Rect hit)
         {
             if(fieldKit)
             {
-                Outline(hit,Brass,Ink,39,2);
-                Outline(new Rect(hit.x+4,hit.y+4,69,69),hit.Contains(pointer) ? Cream : Gold,Walnut,35);
+                KitMedallion(hit,true);
                 ActionIcon(hit.center.x-22,hit.y+5,44,MarkArt.Gather);
                 Label(hit.x,hit.y+45,hit.width,21,"Gather",15,true,Ink);
                 return ActionAt(hit,"Gather");
@@ -170,6 +176,28 @@ namespace Hills
             Label(left,y+23,span,32,note,14,true,Cream);
         }
 
+        bool DockCommands(out Rect hit)
+        {
+            float x=DockLeft,y=H-75,buttons=inlineWork ? 376 : narrow ? 101 : 119;
+            hit=fieldKit ? KitAction : new Rect(x+buttons+5,y-1,DockWidth-buttons-10,Max(60,44/scale));
+            if(CommandSlot(x+(fieldKit ? 0 : 5),y,MarkArt.Pack,"Pack"))
+            {
+                if(panel==Panel.Cave) InspectMine(MinePage.Runa);
+                else { ClearWorldChoice(); Open(Panel.Pack); }
+                return true;
+            }
+            if(!CommandSlot(x+(fieldKit ? KitPitch : narrow ? 55 : 63),y,MarkArt.Tools,"Actions")) return false;
+            if(panel==Panel.Cave) InspectMine(MinePage.Actions);
+            else
+            {
+                ClearWorldChoice();
+                skyMenu=choosingWork=false;
+                neighbourPage=-1;
+                trailPage=TrailPage.Actions;
+            }
+            return true;
+        }
+
         void PersonalDock(string activity,bool inspect=false)
         {
             if(!inspect && town.SoloJourney && MeadowControls && DockLeft<=150)
@@ -178,7 +206,6 @@ namespace Hills
                 KitFrame();
             }
             float x=DockLeft,width=DockWidth,y=H-80;
-            float buttons=inlineWork ? 376 : narrow ? 101 : 119,primary=width-buttons-10;
             bool settled=!paused && !pinching && !steering && !dragging && stickInput==Vector2.zero && !skyMenu;
             NearbyActionTarget? action=null;
             bool crowd=false;
@@ -255,17 +282,8 @@ namespace Hills
                 if(activityHeight>0) Label(x+4,top,width-8,activityHeight,detail,14,true,Gold);
                 if(crowd && choosingTarget) ChooseWork(x,top,width);
             }
-            if(CommandSlot(x+(fieldKit ? 0 : 5),y+5,MarkArt.Pack,"Pack")) { ClearWorldChoice(); Open(Panel.Pack); return; }
-            if(CommandSlot(x+(fieldKit ? KitPitch : narrow ? 55 : 63),y+5,MarkArt.Tools,"Actions"))
-            {
-                ClearWorldChoice();
-                skyMenu=choosingWork=false;
-                neighbourPage=-1;
-                trailPage=TrailPage.Actions;
-                return;
-            }
-            var hit=fieldKit ? KitAction : new Rect(x+buttons+5,y+4,primary,Max(60,44/scale));
-            primary=hit.width;
+            if(DockCommands(out var hit)) return;
+            float primary=hit.width;
             if(action is NearbyActionTarget work)
             {
                 if(!work.Ready || !settled || outOfView)
