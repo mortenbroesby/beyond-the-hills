@@ -63,3 +63,7 @@ The five-tick bread shift compares aggregate shelf counts. A misplaced item, a d
 ### 3.1.3 · Workshop audit and first three contacts
 
 Decisions 02, 12, 17, 20, 24 and 27. The existing trade shift verifies the axe bite, a log being split and the rising quarry skip. The map has local sound for food, but these actions are silent. Let a nearby player hear their physical contacts without a panel. Preserve tools, drive speeds, loads, crew, housing and approved models. Audit every catalogue entry before closing this task.
+
+### 3.1.3 · See a stopped workshop
+
+Decisions 02, 12, 17, 20, 24 and 27. The stopped saw in #563 leaves the log in place. A spectator cannot tell it from a mill waiting for labour. Give the eight sites with recorded production shifts a physical way to show suspension and a reported obstacle. Keep the existing Orders and inspector controls, simulation, reservations, paths and world picking.

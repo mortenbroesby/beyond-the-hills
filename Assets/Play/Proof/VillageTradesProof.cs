@@ -299,6 +299,103 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckWorkshopStops(int step)
+        {
+            if(step<=3) return CheckVillageStart(step,true);
+            void View(WorkshopStop expected,string name)
+            {
+                FrameWorkshop(-7,-1,2.4f);
+                world.Refresh(0,reduced);
+                world.CheckStand(1,expected);
+                toast="";
+                Shot(name);
+            }
+            void Toggle(string label)
+            {
+                SelectSite(1,true);
+                PressOrder(MapCommand.Suspend,label);
+                Deselect();
+                Map();
+            }
+            switch(step)
+            {
+                case 4:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    BeginWorkshopProof();
+                    town.Trees.Clear();
+                    town.SetStock(Good.Stone,0);
+                    town.SetStock(Good.Plank,0);
+                    town.SetStock(Good.Log,0);
+                    if(!town.Place(Kind.Sawmill,-7,-1)) throw new Exception("No room for sawmill");
+                    town.Sites[1].Complete=true;
+                    nature=true;
+                    reduced=false;
+                    View(WorkshopStop.None,"Waiting");
+                    break;
+                case 5:
+                    Advance(1);
+                    View(WorkshopStop.Blocked,"Blocked");
+                    break;
+                case 6:
+                    paused=true;
+                    town.Sites[1].Stores[(int)Good.Log]=1;
+                    Toggle("Suspend");
+                    if(!Save()) throw new Exception("Stopped saw checkpoint");
+                    View(WorkshopStop.Suspended,"Stopped");
+                    break;
+                case 7:
+                    StartValley(saved);
+                    if(town.Sites[1].Logs!=1) throw new Exception("Lost log");
+                    View(WorkshopStop.Suspended,"Restored");
+                    break;
+                case >=8 and <=15:
+                    world.RotateMap(45);
+                    View(WorkshopStop.Suspended,"Turn"+step);
+                    break;
+                case 16:
+                    world.Focus(-4,-1);
+                    world.Size=zoom=6;
+                    world.Refresh(0,true);
+                    world.CheckStand(1,WorkshopStop.Suspended);
+                    Shot("VillageStop");
+                    break;
+                case 17:
+                    Toggle("Resume");
+                    paused=false;
+                    for(int i=0;i<1500 && world.TradeContacts.saw==0;i++) Advance(.05f);
+                    if(world.TradeContacts.saw!=1) throw new Exception("Saw did not restart");
+                    View(WorkshopStop.None,"Active");
+                    break;
+                case 18:
+                    for(int i=0;i<500 && town.Sites[1].MadeToday==0;i++) Advance(.05f);
+                    if(town.Sites[1].MadeToday==0) throw new Exception("Missing boards");
+                    world.VerifyTrades();
+                    View(WorkshopStop.None,"Finished");
+                    break;
+                case 19:
+                    town.Suspend(1);
+                    world.Refresh(0);
+                    world.CheckStand(1,WorkshopStop.Suspended);
+                    if(!town.Demolish(1)) throw new Exception("Cannot remove saw");
+                    world.Refresh(0);
+                    town.RegisterSite(new Site {Kind=Kind.Quarry,Complete=true,X=-7,Z=-1});
+                    View(WorkshopStop.None,"Replaced");
+                    break;
+                case 28: return ProofAction.Finish;
+                default:
+                    var kind=new[]{Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,
+                        Kind.Windmill,Kind.Bakery,Kind.Kiln,Kind.Blacksmith}[step-20];
+                    BeginWorkshopProof();
+                    town.Trees.Clear();
+                    town.RegisterSite(new Site {Kind=kind,Complete=true,X=-7,Z=-1});
+                    town.Suspend(1);
+                    View(WorkshopStop.Suspended,kind+"Closed");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckTradeContacts(int step)
         {
             void Wait(Func<bool> done)
