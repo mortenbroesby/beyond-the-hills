@@ -1,4 +1,9 @@
-## ADDED Requirements
+# village-simulation Specification
+
+## Purpose
+Keep village delivery and construction decisions timely, deterministic and reversible by the player. Require live claims, bounded forecasts and measured replay through save and restore.
+
+## Requirements
 
 ### Requirement: Live settlement decisions
 The simulation SHALL preserve fixed-step ordering and consult live claims and permissions before assigning work.
@@ -154,3 +159,21 @@ A delegated mayor SHALL consider an affordable missing oven ahead of forestry ed
 #### Scenario: A player withdraws delegation
 - **WHEN** planning pauses or ends, including during a restored material delivery
 - **THEN** existing deliveries keep their normal custody, Runa remains controllable and the mayor issues no new order until authorized again
+
+### Requirement: Cross-player decision acceptance
+The accepted delivery and mayor improvements SHALL replay with the same observable results in headless, Mac and Web at both scales, including recovery and player intervention.
+
+#### Scenario: Supper with eight or 32 residents
+- **WHEN** a single late flour shipment can still reach the Hall via a different oven
+- **THEN** the automatic route recovers the missed portions, a player's explicit order still wins, and restored custody and dawn totals match uninterrupted runs
+
+#### Scenario: Visible authority
+- **WHEN** a mayor places the first bakery and the player pauses planning during a material trip, restores and dismisses the mayor
+- **THEN** one material arrives, no competing order appears, Runa remains under player control and the outcome matches the headless trace
+
+### Requirement: Disabled observation cost
+A warmed receiver query with observation disabled SHALL retain zero managed allocations in the Release regression check.
+
+#### Scenario: Repeat the same contested mill measurement
+- **WHEN** the test resolves the contested mill, clears its observer and warms the exact measured path
+- **THEN** all 100 consecutive measured queries select the same priority receiver and allocate zero bytes, with no retry or discarded measured samples

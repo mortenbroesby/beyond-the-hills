@@ -101,16 +101,5 @@ namespace Hills
             var changes=new TickChanges();
             PlanConstruction(ref changes);
         }
-
-        internal bool TryTrialSite(Kind kind,bool finished)
-        {
-            var yard=new ConstructionPlanner(LayoutSeed,PlanningRound,Supply)
-                .FindYard(kind,Definition.Spacing+1,Sites,ClearForSteward,null,NeighbourhoodCost);
-            if(!yard.HasValue) return false;
-            var (x,z)=yard.Value;
-            if(!Place(kind,x,z,StewardFacing(kind,x,z))) return false;
-            if(finished) { Sites[^1].Complete=true; Sites[^1].Furnish(); }
-            return true;
-        }
     }
 }
