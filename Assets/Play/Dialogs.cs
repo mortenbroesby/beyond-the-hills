@@ -207,6 +207,8 @@ namespace Hills
         {
             if(panel==Panel.Construct && town.HallReady) { ConstructionTray(); return; }
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
+            if(panel is Panel.Daily or Panel.Families or Panel.Growth or Panel.Suppers or Panel.Mayor)
+            { HouseholdBook(); return; }
             if(panel==Panel.FreeTime) { FreeTimePanel(); return; }
             if(panel is Panel.Ledger or Panel.People) { VillageBook(); return; }
             if(panel==Panel.MeadowMap) { MeadowMap(); return; }
@@ -232,7 +234,7 @@ namespace Hills
             PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
                 Panel.Hints=>"First neighbour",Panel.Food=>"Food options",Panel.StaveHall=>"Great Stave Hall",Panel.Square=>"Village square",Panel.Trades=>"Personal mastery",Panel.Construct=>"Build",Panel.Power=>"Power grid",
-                Panel.Overview=>"Food reserves",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
+                Panel.Overview=>"Food reserves",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",
                 Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
                 _=>panel.ToString()
             };
@@ -255,16 +257,9 @@ namespace Hills
             {
                 case Panel.Trades: Trades(x,y,width); break;
                 case Panel.Hints: FirstNeighbour(x,y,width); break;
-                case Panel.Growth: GrowthReport(x,y,width); break;
-                case Panel.Families: FamilyReport(x,y,width); break;
                 case Panel.Square: WelcomeReport(x,y,width); break;
-                case Panel.Suppers: SupperReport(x,y,width); break;
-                case Panel.Daily: DayReport(x,y,width); break;
                 case Panel.Mine: Mine(x,y,width); break;
                 case Panel.Forge: Forge(x,y,width); break;
-                case Panel.Mayor:
-                    MayorProfile(x,y,width);
-                    break;
                 case Panel.Gathering: GatheringChoices(x,y,width); break;
                 case Panel.Requests: HelpNeighbour(x,y,width); break;
                 case Panel.Restorations: RestorationOrders(x,y,width); break;
@@ -296,14 +291,14 @@ namespace Hills
                 Panel.Power=>MarkArt.Power,
                 Panel.Square or Panel.Gathering=>MarkArt.Bell,
                 Panel.Restorations=>MarkArt.Bridge,
-                Panel.Food or Panel.Bread or Panel.Chain or Panel.Suppers=>MarkArt.Wheat,
-                Panel.Tutorials or Panel.Daily=>MarkArt.Journal,
+                Panel.Food or Panel.Bread or Panel.Chain=>MarkArt.Wheat,
+                Panel.Tutorials=>MarkArt.Journal,
                 _=>null
             };
             if(action.HasValue) { ActionIcon(x,y,42,action.Value); return; }
             int tile=panel switch {
                 Panel.Construct=>VillageTile(MapCommand.Build),
-                Panel.People or Panel.Hints or Panel.Families or Panel.Growth or Panel.Mayor=>VillageTile(MapCommand.People),
+                Panel.People or Panel.Hints=>VillageTile(MapCommand.People),
                 Panel.Overview or Panel.Trends or Panel.Requests=>VillageTile(MapCommand.Overview),
                 Panel.Buildings or Panel.StaveHall=>VillageTile(MapCommand.More),
                 Panel.Projects=>0, Panel.Mine=>15, Panel.Trades=>14,

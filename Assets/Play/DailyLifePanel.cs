@@ -5,11 +5,59 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        enum HouseholdMark { Packed, Bread, Fish, Smoked, Berries, Roots, Child, Bell, Bowl }
+        Texture2D householdArt;
+
+        void HouseholdIcon(HouseholdMark mark,float x,float y,float side)
+        {
+            if(!householdArt) householdArt=Resources.Load<Texture2D>("Household");
+            float pitch=householdArt.width/3f;
+            int id=(int)mark;
+            Sprite(new Rect(x,y,side,side),householdArt,new Rect(id%3*pitch,id/3*pitch,pitch,pitch));
+        }
+
+        void HouseholdBook()
+        {
+            float width=Min(W-16,470),height=Min(H-16,580);
+            float x=(W-width)/2,y=(H-height)/2;
+            float banner=height-478;
+            Outline(new Rect(x,y,width,height),Binding,JournalBrass,20,2);
+            Panorama(panel==Panel.Suppers ? Vista.Inn : Vista.Meadow,new Rect(x+6,y+6,width-12,banner));
+            Outline(new Rect(x+width-54,y+9,44,44),Binding,Brass,22,1);
+            if(Dismiss(new Rect(x+width-54,y+9,44,44),"×")) { Back(); return; }
+            string title=panel switch {
+                Panel.Daily=>page==HeatPage ? "Winter fires" : page==ReadinessPage ? "Readiness" :
+                    page==1 ? "Seasons" : "Daily life",
+                Panel.Families=>"Families", Panel.Growth=>"Housing goals",
+                Panel.Suppers=>benefitWorker!=null ? "Work benefits" : showComfort ? "Home & table" : "Suppers",
+                _=>"Village mayor"
+            };
+            float top=y+banner-16;
+            Outline(new Rect(x+width/2-111,top,222,39),FjordInk,Brass,18,1);
+            Label(x,top,width,38,title,23,true,Cream,titleFont);
+            x+=13; width-=26; y=top+48;
+            switch(panel)
+            {
+                case Panel.Families: FamilyReport(x,y,width); break;
+                case Panel.Growth: GrowthReport(x,y,width); break;
+                case Panel.Daily: DayReport(x,y,width); break;
+                case Panel.Suppers: SupperReport(x,y,width); break;
+                case Panel.Mayor: MayorProfile(x,y,width); break;
+            }
+        }
+
         void FamilyReport(float x,float y,float width)
         {
             var next=town.FamilyForecast();
             var child=next.NextChild;
-            Picture(new Rect(child==null ? x+width/2-34 : x+3,y,68,58),world.BuildPortrait(Kind.Cottage));
+            if(!ledgerArt) ledgerArt=Resources.Load<Texture2D>("LedgerArt");
+            LedgerPicture(0,new Rect(x+2,y,68,58));
+            if(child==null)
+            {
+                Label(x+73,y,width-76,29,$"{town.Villagers} villagers · {town.Beds} beds",19,true,Cream,titleFont);
+                Label(x+73,y+28,width-76,26,"No children growing up yet",15);
+            }
+            else HouseholdIcon(HouseholdMark.Child,x+44,y+27,33);
             if(child!=null)
             {
                 string progress=!next.HasBed ? "Needs a bed to grow" :
@@ -19,24 +67,33 @@ namespace Hills
                 Label(x+73,y,width-76,28,$"{town.ChildName(child)} · {child.Nights}/{Town.GrowingNights} nights",17,true,Gold);
                 Label(x+73,y+28,width-76,26,progress,15,true);
             }
-            Label(x,y+58,width,27,$"Now · {town.Villagers} diners · {town.Adults} adults",16);
-            Label(x,y+86,width,30,$"Dawn · {next.Diners} diners · {next.Adults} adults",19,true,Gold);
+            float half=(width-6)/2;
+            void Population(float left,string when,int diners,int adults)
+            {
+                Outline(new Rect(left,y+62,half,53),FjordInk,Line,12,1);
+                Label(left,y+62,half,25,when,16,true,Gold,titleFont);
+                Label(left,y+86,half,26,$"{diners} diners · {adults} adults",15);
+            }
+            Population(x,"Now",town.Villagers,town.Adults);
+            Population(x+half+6,"At dawn",next.Diners,next.Adults);
             Label(x,y+116,width,24,temporary ? "Temporary valley · Resets on exit" : "With today’s homes and stores",14);
-            Rule(x,y+146,width);
+            Outline(new Rect(x,y+145,width,94),FjordInk,Line,14,1);
+            ManagementIcon(ManagementArt.Bed,x+8,y+172,36);
+            HouseholdIcon(HouseholdMark.Bread,x+8,y+202,34);
             string home=next.Home==null ? "Plan for a child" : $"Plan for a child in #{next.Home.Number}";
             string guest=next.Guest ? (town.VisitorWaiting ? town.VisitorName : "a guest") : "";
             Label(x,y+154,width,26,guest=="" ? home : home+" + "+guest,16,true,Gold);
             string beds=next.Margin switch { -1=>"1 bed short", 1=>"1 bed left",
                 <0=>$"{-next.Margin} beds short", _=>$"{next.Margin} beds left" };
-            Label(x,y+180,width,26,$"{beds} · Two suppers for {next.ReserveFor}",15);
+            Label(x+42,y+180,width-46,26,$"{beds} · Two suppers for {next.ReserveFor}",15);
             string food=next.Missing==0 ? "Food covered" :
                 next.Missing==1 ? "Need 1 more loaf" : $"Need {next.Missing} more loaves";
-            Label(x,y+206,width,26,food+(town.DayTick<Town.SupperTick ? " · including tonight" : " · after supper"),15);
-            Rule(x,y+239,width);
+            Label(x+42,y+206,width-46,26,food+(town.DayTick<Town.SupperTick ? " · including tonight" : " · after supper"),15);
+
             string state=!town.FamilyTrial ? "Births paused" : next.Birth ? "Child expected at dawn" :
                 town.SecureDawns==1 && next.Issue!="" ? "Secure dawns would reset" :
                 $"Secure dawns · {town.SecureDawns}/2";
-            Label(x,y+245,width,32,state,18,true,Gold);
+            Label(x,y+245,width,32,state,19,true,Gold,titleFont);
             Label(x,y+279,width,36,next.Issue!="" ? next.Issue : next.Birth ? "A child eats but cannot work yet." :
                 "One child after two secure dawns.",15,true);
             Label(x,y+319,width,42,Personal ? "Village manages family growth." :
@@ -78,7 +135,8 @@ namespace Hills
         void GrowthReport(float x,float y,float width)
         {
             int goal=town.BedGoal, beds=town.Beds, planned=town.PlannedBeds();
-            Label(x,y,width,32,$"{town.Villagers} people · {beds} beds · {planned} planned",18,true,Gold);
+            ManagementIcon(ManagementArt.Bed,x+3,y,46);
+            Label(x+47,y,width-47,32,$"{town.Villagers} people · {beds} beds · {planned} planned",17,true,Gold,titleFont);
             Label(x,y+37,width,30,"Choose a bed goal for the village",16);
             float slot=(width+6)/4;
             for(int i=0;i<bedGoals.Length;i++)
@@ -102,7 +160,8 @@ namespace Hills
             }
             if(goal==0)
             {
-                Picture(new Rect(x+width/2-51,y+150,102,88),world.BuildPortrait(Kind.Cottage));
+                if(!ledgerArt) ledgerArt=Resources.Load<Texture2D>("LedgerArt");
+                LedgerPicture(0,new Rect(x+width/2-51,y+150,102,88));
                 Label(x,y+242,width,32,"No housing goal",18,true,Gold);
                 if(review) { if(ReviewGuest(y+274)) return; }
                 else Label(x,y+280,width,30,"You still decide who joins.",16);
