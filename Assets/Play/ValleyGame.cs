@@ -76,6 +76,11 @@ namespace Hills
 #endif
             hints=PlayerPrefs.GetInt(HintsKey,0)!=0;
             saved=ValleySave.Load();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(Application.absoluteURL.Split('#')[0].EndsWith("?red-door",StringComparison.Ordinal)) OpenRedDoor();
+#else
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-redDoor")>=0) OpenRedDoor();
+#endif
         }
 
         void StartValley(ValleySave restore,Town fresh=null)
@@ -574,6 +579,7 @@ namespace Hills
 #if UNITY_WEBGL && !UNITY_EDITOR
             if(WaitForOpening()) return;
 #endif
+            if(redDoor!=null) { VisitInput(); return; }
             if(InFilm)
             {
                 FilmInput();
@@ -1049,7 +1055,7 @@ namespace Hills
                 }
                 if(gesture==PairGesture.Pinch)
                 {
-                    if(!room) Magnify(now/before);
+                    if(!room || WalkingInHall) Magnify(now/before);
                 }
                 else if(radians!=0)
                 {
@@ -1115,8 +1121,7 @@ namespace Hills
                 if(dragging && !hud && !paintStroke && Vector2.Distance(press,point)<9*scale) Pick(point);
                 dragging=false;
             }
-            if(!hud && Input.mouseScrollDelta.y!=0)
-                Magnify(Pow(1.13f,Clamp(Input.mouseScrollDelta.y,-3,3)*(reverse ? -1 : 1)));
+            if(!hud) WheelZoom();
             if(Input.GetMouseButtonDown(1)) Back();
             if((tool==Tool.Decorate || Personal && gardenTool!=PlotKind.Walk) && !gardenCell.HasValue && !hud && !Input.touchSupported && !dragging && !orders)
             {
@@ -1146,6 +1151,12 @@ namespace Hills
                 if(Input.touchSupported && !target.HasValue) world.HidePreview();
                 else PreviewPlan(cell);
             }
+        }
+
+        void WheelZoom()
+        {
+            float scroll=Input.mouseScrollDelta.y;
+            if(scroll!=0) Magnify(Pow(1.13f,Clamp(scroll,-3,3)*(reverse ? -1 : 1)));
         }
 
         void Magnify(float factor)

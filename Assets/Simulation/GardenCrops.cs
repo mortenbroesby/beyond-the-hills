@@ -52,6 +52,11 @@ namespace Hills
             if(Tool==PlotKind.Plant)
             {
                 bed.Crop=Sowing;
+                if(RootStart(Sowing))
+                {
+                    bed.Age=Sowing.Seconds()*5;
+                    bed.Growth=.25f;
+                }
                 bed.Tended=Independent && Sowing.Grain();
                 if(Sowing.Grain())
                 {

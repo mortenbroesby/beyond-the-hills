@@ -202,7 +202,14 @@ namespace Hills
                 roomWalker.GetComponent<MeshFilter>().sharedMesh=roomRig.Skin;
             }
             roomWalker.localRotation=Quaternion.LookRotation(Vector3.back);
-            roomWalker.localScale=Vector3.one*1.23f;
+            roomWalker.localScale=Vector3.one*(BuildingModel.VillageHall(room) ? 1/HallUnit : 1.23f);
+            if(worker!=null && BuildingModel.VillageHall(room))
+            {
+                var feet=Feet(worker);
+                var point=View.transform.InverseTransformPoint(Ground(feet.x,feet.y));
+                // Keep the doorway under the resident even after an outdoor camera pan.
+                hallAnchor=new Vector2(point.x,point.y);
+            }
             ArriveOnLevel();
         }
 
@@ -242,7 +249,6 @@ namespace Hills
             // Reserve the header and the action strip even on a short landscape phone.
             float span=Sqrt(HalfWidth*HalfWidth+HalfDepth*HalfDepth);
             inside.orthographicSize=Max(4.25f,Max(1.95f+.83f*span,(span+.50f)/inside.aspect));
-            FrameHall(room);
             ShowWork(room.House);
             ShowFitter(room,reduced);
             ShowHost(ref hunter,room.HunterPresent,8,"Liv");
@@ -258,6 +264,7 @@ namespace Hills
                 stride+=Vector3.Distance(next,roomWalker.localPosition)*.8f;
                 roomWalker.localPosition=next;
             }
+            FrameHall(room);
             roomWeight=MoveTowards(roomWeight,step.sqrMagnitude>.0001f ? 1 : 0,dt*9);
             roomRig?.Pose(stride,reduced ? 0 : roomWeight,Good.None,0);
             OutfitTraveller(roomRig,roomWalker,ref roomBag);
