@@ -111,4 +111,6 @@ Ran separate unmodified ProfileMac and ProfileWeb exports at 05b0cf63 and e139e8
 
 Mac managed memory from restart 0 to 10 grew 0.15 MB before and 0.14 MB after. Web grew 0.12 MB before and 0.11 MB after. The camera can still hitch and saves can still block a frame. The old and new ProfileMac captures matched exactly at village and close zoom. One channel differed by one level in one pixel on return. ProofMac passed recovery, river, splines, crowd, worker-motion, nordic and meadow at e139e8a7.
 
-- [ ] 9. Align the elapsed-time profile check with the frame fixture and verify it rejects altered input.
+- [x] 9. Align the elapsed-time profile check with the frame fixture and verify it rejects altered input.
+
+Ran `python3 Tools/profile-report.py <mac> <web>` and the same command with `--frames` on both revisions. Both report modes accepted each pair. The elapsed reports matched the temporary 30-site validator byte for byte. Changing the Mac opening site count from 30 to 31 in a copy of each log caused both modes to reject the input.
