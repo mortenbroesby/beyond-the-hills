@@ -16,28 +16,33 @@ namespace Hills
             item.Tool!=Gear.None ? (item.Iron ? "Iron " : item.Copper ? "Copper " : "")+item.Tool+ (item.Fit==Fitting.None ? "" : " · "+item.Fit) :
             item.IsBar ? "Iron bar" : item.IsOre ? "Iron ore" : item.Good>=Good.Copper ? item.Good+" ore" : item.Good.ToString();
 
+        // PackTools rows follow the simulation's ingot and gem order.
+        enum PackArt { Hammer, Pickaxe, Lantern, Ore, Iron, Copper, Brass, Gold,
+            Quartz, Amethyst, Garnet, Aquamarine, Emerald, Sapphire, Planks, Stone }
+
+        void PackPicture(PackArt art,float x,float y,float side,Color? tint=null)
+        {
+            if(!packArt) packArt=Resources.Load<Texture2D>("PackTools");
+            int i=(int)art;
+            float cell=packArt.width/4f;
+            // Keep the handle tips and quartz points inside the crop at every mip.
+            float top=(i/4) switch { 0=>0f, 1=>.255f, 2=>.5f, _=>.75f };
+            float height=i<4 ? .254f : .246f;
+            Sprite(new Rect(x,y,side,side),packArt,
+                new Rect(i%4*cell+2,top*packArt.height,cell-4,height*packArt.height),tint);
+        }
+
         void ItemPicture(PackSlot item,float x,float y,float side)
         {
             if(item.Empty) return;
-            if(item.Tool==Gear.Lantern)
-            {
-                float u=side/20;
-                void Bar(float a,float b,float w,float h,Color color) =>
-                    Box(new Rect(x+a*u,y+b*u,w*u,h*u),color,1);
-                Bar(7,1,6,6,Brass);
-                Bar(8,2,4,4,Ink);
-                Bar(4,6,12,12,Ink);
-                Bar(6,7,8,9,Gold);
-                Bar(9,9,2,6,Cream);
-                Bar(3,5,14,2,Brass);
-                Bar(3,16,14,2,Brass);
-            }
-            else if(item.Tool==Gear.Axe) ActionIcon(x,y,side,MarkArt.Axe);
-            else if(item.IsBar)
-            {
-                Box(new Rect(x+side*.08f,y+side*.36f,side*.84f,side*.36f),new Color32(86,109,129,255),4);
-                Box(new Rect(x+side*.14f,y+side*.28f,side*.72f,side*.24f),new Color32(205,220,231,255),3);
-            }
+            if(item.Tool==Gear.Axe) ActionIcon(x,y,side,MarkArt.Axe);
+            else if(item.Tool==Gear.Hammer) PackPicture(PackArt.Hammer,x,y,side);
+            else if(item.Tool==Gear.Pickaxe) PackPicture(PackArt.Pickaxe,x,y,side);
+            else if(item.Tool==Gear.Lantern) PackPicture(PackArt.Lantern,x,y,side);
+            else if(item.IsBar) PackPicture(PackArt.Iron,x,y,side);
+            else if(item.IsOre) PackPicture(PackArt.Ore,x,y,side);
+            else if(item.Good==Good.Plank) PackPicture(PackArt.Planks,x,y,side);
+            else if(item.Good==Good.Stone) PackPicture(PackArt.Stone,x,y,side);
             else if(item.Good>=Good.Copper)
             {
                 if(!storageOre) storageOre=Resources.Load<Texture2D>("StorageOre");
@@ -46,11 +51,6 @@ namespace Hills
                 Sprite(new Rect(x,y,side,side),storageOre,new Rect(index*cell,0,cell,storageOre.height));
             }
             else if(item.Good!=Good.None) Icon(x,y,side,(int)item.Good-1);
-            else
-            {
-                int tile=item.IsOre ? 3 : (int)item.Tool-1;
-                Sprite(new Rect(x,y,side,side),packArt,new Rect(128*tile,0,128,128));
-            }
         }
 
         bool ItemSlot(Worker w,int index,Rect r)

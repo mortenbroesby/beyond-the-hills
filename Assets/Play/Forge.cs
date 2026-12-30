@@ -42,23 +42,44 @@ namespace Hills
                 void Entry(int index,string name,Metal action,Gear tool=Gear.None)
                 {
                     bool selected=metal==action && (action!=Metal.None || recipe.Tool==tool);
-                    if(Button(x+(index%2)*(half+6),y+27+(index/2)*49+(index/4)*27,half,name,!narrow && selected,true,16,45))
+                    var r=new Rect(x+(index%2)*(half+6),y+27+(index/2)*49+(index/4)*27,half,45);
+                    bool chosen=!narrow && selected;
+                    ActionPlate(r,r.Contains(pointer),chosen);
+                    float inset=0;
+                    if(tool!=Gear.None || action is Metal.Copper or Metal.Iron or Metal.Brass or Metal.Gold)
+                    {
+                        inset=37;
+                        if(tool!=Gear.None)
+                            ItemPicture(new PackSlot { Tool=tool,Count=1 },r.x+5,r.y+6,33);
+                        else PackPicture(action switch {
+                            Metal.Copper=>PackArt.Copper, Metal.Brass=>PackArt.Brass,
+                            Metal.Gold=>PackArt.Gold, _=>PackArt.Iron },r.x+5,r.y+6,33);
+                    }
+                    Label(r.x+inset,r.y,r.width-inset-3,r.height,name,16,true,chosen ? Ink : Cream);
+                    if(ActionAt(r,name))
                     {
                         if(action==Metal.None) ChooseRecipe(tool);
                         else ChooseMetal(action);
                     }
                 }
-                Label(x,y,left,26,"Tools",17,true,Gold);
+                void Group(float top,string title,float gap)
+                {
+                    float line=(left-gap)/2;
+                    Rule(x+2,top+13,line-2);
+                    Rule(x+left-line,top+13,line-2);
+                    Label(x,top,left,26,title,17,true,Gold,titleFont);
+                }
+                Group(y,"Tools",66);
                 Entry(0,"Pickaxe",Metal.None,Gear.Pickaxe);
                 Entry(1,"Axe",Metal.None,Gear.Axe);
                 Entry(2,"Hammer",Metal.None,Gear.Hammer);
                 Entry(3,"Recycle tool",Metal.Recycle);
-                Label(x,y+125,left,26,"Ingots",17,true,Gold);
+                Group(y+125,"Ingots",74);
                 Entry(4,"Copper ingot",Metal.Copper);
                 Entry(5,"Iron ingot",Metal.Iron);
                 Entry(6,"Brass ingot",Metal.Brass);
                 Entry(7,"Gold ingot",Metal.Gold);
-                Label(x,y+250,left,26,"Upgrade equipped tool",17,true,Gold);
+                Group(y+250,"Upgrade equipped tool",200);
                 Entry(8,"Copper pick",Metal.CopperPick);
                 Entry(9,"Iron tool",Metal.IronTool);
                 Entry(10,"Brass grip",Metal.Grip);
@@ -78,8 +99,10 @@ namespace Hills
         {
             var tool=recipe.Tool;
             string use=tool==Gear.Axe ? "Fell firs faster" : tool==Gear.Pickaxe ? "Mine at a quarry or gem mine" : "Speed up building work";
-            Label(x,y,width,34,tool+"   ·   Hall forge",21,true,Gold);
-            Label(x,y+32,width,28,use,16);
+            ItemPicture(new PackSlot { Tool=tool,Count=1 },x+3,y+3,54);
+            Label(x+57,y,width-57,32,tool.ToString(),21,true,Gold);
+            Label(x+57,y+30,width-57,30,use,16);
+            Box(new Rect(x,y+68,width,29),Binding,8);
             Rule(x+5,y+65,width-10);
             Label(x,y+68,width*.37f,29,"Cost",15,true,Gold);
             Label(x+width*.38f,y+68,width*.2f,29,"Pack",15,true,Gold);
@@ -157,7 +180,8 @@ namespace Hills
                 int held=raw==Good.None ? w.Ore : w.Count(raw);
                 int ore=raw==Good.None ? town.Ore : town.Available(raw);
                 int limit=town.SmeltLimit(kind);
-                Label(x,y,width,35,name+" ingot  ·  "+bars+" stored",20,true,Gold);
+                PackPicture(PackArt.Iron+(int)kind,x+3,y,36);
+                Label(x+39,y,width-39,35,name+" ingot  ·  "+bars+" stored",19,true,Gold,titleFont);
                 string source=kind switch {
                     Ingot.Brass=>"Smelt copper first. Find zinc at quarry\nlevel 2 or Trading post → Ores.",
                     Ingot.Gold=>"Quarry level 3, deep in the gem mine\nor Trading post → Ores.",

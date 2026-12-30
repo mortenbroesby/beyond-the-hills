@@ -1792,6 +1792,13 @@ namespace Hills
                         throw new Exception("Personal post");
                     Shot("Personal");
                     break;
+                case 11:
+                    int funds=town.Coins,stock=town.Available(Good.Copper);
+                    GuestAction("Ores");
+                    if(!orePage || town.Coins!=funds || town.Available(Good.Copper)!=stock)
+                        throw new Exception("Browsing ore changed stock or coins");
+                    Shot("OrePrices");
+                    break;
             }
             return ProofAction.Hold;
         }
@@ -2796,7 +2803,7 @@ namespace Hills
                 "solo-trails" => (0,12),
                 "storage-ui" => (0,11),
                 "chest-scale" => (0,19),
-                "kit-ui" => (0,15),
+                "kit-ui" => (0,16),
                 "field-kit" => (0,15),
                 "smith-order" => (0,16),
                 "homestead" => (0,18),
@@ -2820,7 +2827,7 @@ namespace Hills
                 "opening" => (0,12),
                 "hallorders" => (0,10),
                 "halltrade" => (0,11),
-                "offers" => (0,11),
+                "offers" => (0,12),
                 "craftwork" => (0,11),
                 "ambition" => (0,8),
                 "rivercraft" => (0,7),

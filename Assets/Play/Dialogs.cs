@@ -236,8 +236,16 @@ namespace Hills
                 Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
                 _=>panel.ToString()
             };
-            PanelEmblem(x+6,y+5);
-            Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
+            if(panel==Panel.Forge)
+            {
+                FieldHeading(x,y,width,Vista.Smith,title,"Hall forge");
+                ActionIcon(x+3,y,46,MarkArt.Anvil);
+            }
+            else
+            {
+                PanelEmblem(x+6,y+5);
+                Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
+            }
             if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
             Rule(x+6,y+52,width-12);
             x+=5; width-=10; y+=58;
@@ -283,7 +291,7 @@ namespace Hills
         void PanelEmblem(float x,float y)
         {
             MarkArt? action=panel switch {
-                Panel.Power=>MarkArt.Power, Panel.Forge=>MarkArt.Anvil,
+                Panel.Power=>MarkArt.Power,
                 Panel.Square or Panel.Gathering=>MarkArt.Bell,
                 Panel.Restorations=>MarkArt.Bridge,
                 Panel.Food or Panel.Bread or Panel.Chain or Panel.Suppers=>MarkArt.Wheat,

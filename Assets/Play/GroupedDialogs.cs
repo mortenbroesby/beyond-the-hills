@@ -66,7 +66,6 @@ namespace Hills
             ReleaseSkiff();
             ReleasePortraits();
             if(InFilm) riverFilm.Destroy();
-            foreach(var stone in cuts) if(stone) Destroy(stone);
             if(lanternGlass) Destroy(lanternGlass);
             if(!dialogSettings) return;
             Destroy(dialogSettings.themeStyleSheet);

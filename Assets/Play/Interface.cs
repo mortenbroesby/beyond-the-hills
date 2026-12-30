@@ -26,7 +26,6 @@ namespace Hills
         {
             LoadControls();
             harvest=Resources.Load<Texture2D>("Harvest");
-            packArt=Resources.Load<Texture2D>("PackTools");
             nordic=Resources.Load<Texture2D>("Nordic");
         }
 
