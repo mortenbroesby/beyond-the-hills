@@ -6,6 +6,148 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckTrestle(int step)
+        {
+            void Wait(Func<bool> done)
+            {
+                for(int n=0;n<1200 && !done();n++) Advance(.05f);
+                if(!done()) throw new Exception($"Trestle {step} {town.Sites.Count} {world.BenchSounds} {town.Workers[0].Status}");
+            }
+            void FrameYard() => FrameWorkshop(-4.5f,5.25f,narrow ? 2.85f : 2.35f);
+            void View(string name)
+            {
+                FrameYard();
+                world.Refresh(0,reduced);
+                toast="";
+                Shot(name);
+            }
+            void Quiet(int ticks)
+            {
+                var before=world.BenchSounds;
+                for(int i=0;i<ticks;i++) Advance(.05f);
+                if(world.BenchSounds!=before) throw new Exception($"Unexpected tool at {step}: {before} to {world.BenchSounds}");
+            }
+            switch(step)
+            {
+                case 1:
+                    var village=Town.NewVillage(9,Difficulty.Easy);
+                    village.TakeCharge();
+                    village.AcknowledgeMail();
+                    village.Trees.Clear();
+                    village.SetHaulers(0);
+                    village.SetStock(Good.Plank,8);
+                    village.SetStock(Good.Bread,8);
+                    village.Berries=village.Fish=4;
+                    if(!village.Place(Kind.Cottage,-4,5)) throw new Exception("Missing work site");
+                    village.SetStock(Good.Plank,0);
+                    StartValley(null,village);
+                    nature=true;
+                    reduced=paused=false;
+                    FrameYard();
+                    Quiet(120);
+                    if(town.Sites[1].Progress!=0) throw new Exception("Unfunded frame");
+                    View("Waiting");
+                    break;
+                case 2:
+                    town.SetStock(Good.Plank,8);
+                    Wait(()=>town.Workers.Exists(w=>w.BuildTicks>0));
+                    if(world.BenchSounds!=default) throw new Exception("Tool on delivery");
+                    Wait(()=>world.BenchSounds.hammer==1);
+                    bool dust=false;
+                    if(!world.CheckBenchContact(town.Workers.Find(w=>w.BuildTicks>0),ref dust))
+                        throw new Exception("Hammer sounded off the peg");
+                    if(town.Sites[1].Stage!=1 || !Save()) throw new Exception("Foundation checkpoint");
+                    View("Peg");
+                    break;
+                case 3:
+                    Quiet(2);
+                    paused=true;
+                    Quiet(6);
+                    paused=false;
+                    town.Suspend(1);
+                    float progress=town.Sites[1].Progress;
+                    Quiet(50);
+                    if(town.Sites[1].Progress!=progress) throw new Exception("Suspended progress");
+                    View("Stopped");
+                    break;
+                case 4:
+                    StartValley(saved);
+                    FrameYard();
+                    Quiet(1);
+                    if(world.BenchSounds!=default) throw new Exception("Strike on restore");
+                    nature=false;
+                    Quiet(28);
+                    nature=true;
+                    reduced=true;
+                    Quiet(30);
+                    reduced=false;
+                    world.Focus(12,12);
+                    Quiet(30);
+                    FrameYard();
+                    Advance(.6f);
+                    if(world.BenchSounds!=default) throw new Exception("Catch-up");
+                    Wait(()=>world.BenchSounds.saw>0);
+                    if(town.Sites[1].Stage!=2) throw new Exception("Saw outside frame");
+                    bool flecks=false;
+                    world.CheckBenchContact(town.Workers.Find(w=>w.BuildTicks>0),ref flecks);
+                    View("Kerf");
+                    break;
+                case 5:
+                    var builder=town.Workers.Find(w=>w.BuildTicks>0);
+                    Wait(()=>world.FittingBoard(builder));
+                    // The single board lifts midway through the frame stage.
+                    Quiet(builder.BuildTicks*14/100);
+                    bool dustWhileFitting=false;
+                    if(!world.FittingBoard(builder) || world.CheckBenchContact(builder,ref dustWhileFitting))
+                        throw new Exception("Struck during fitting");
+                    View("Fitting");
+                    break;
+                case 6:
+                    Wait(()=>town.Sites[1].Complete);
+                    if(world.BenchSounds.hammer==0) throw new Exception("Missing roof hammer");
+                    Quiet(50);
+                    View("Roof");
+                    break;
+                case 7:
+                    if(!town.Demolish(1)) throw new Exception("Remove cottage");
+                    var blows=world.BenchSounds.hammer;
+                    Wait(()=>town.Dismantling[0].Remaining<DismantleSite.Duration);
+                    if(world.BenchSounds.hammer!=blows) throw new Exception("Strike on walk");
+                    Wait(()=>world.BenchSounds.hammer>blows);
+                    View("Shell");
+                    break;
+                case 8:
+                    Wait(()=>town.Dismantling.Count==0);
+                    Quiet(50);
+                    View("Cleared");
+                    break;
+                case 9:
+                    // The opening party supplies only two builders. Use the full roster
+                    // here so a third worker has to plane by hand.
+                    var crew=new Town();
+                    crew.DayTick=1200;
+                    crew.Trees.Clear();
+                    crew.SetHaulers(0);
+                    crew.AcknowledgeMail();
+                    if(!crew.Place(Kind.Cottage,-4,5)) throw new Exception("Crew cottage");
+                    StartValley(null,crew);
+                    FrameYard();
+                    if(!town.SetCrew(1,3)) throw new Exception("Three builders");
+                    Wait(()=>world.BenchSounds.plane>0);
+                    if(town.FreeHammers!=0 || !town.Workers.Exists(w=>w.BuildTicks>0 && !w.HasHammer))
+                        throw new Exception("Missing hand builder");
+                    View("Hand");
+                    break;
+                case 10:
+                    Wait(()=>town.Sites[1].Complete);
+                    Wait(()=>town.FreeHammers==2);
+                    Quiet(40);
+                    break;
+                case 11: return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckTeacher(int step)
         {
             bool paired=step>=4;
