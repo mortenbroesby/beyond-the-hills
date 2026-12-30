@@ -41,3 +41,7 @@ The first player replay showed one cousin at the door. In Normal Meadow seed 3 t
 ### M2.3 · A household’s first recorded meeting
 
 The neighbour book called the cousins “Acquaintances” on their first recorded visit. Use the existing shared home claim to describe this relationship accurately.
+
+## M3.1 · Watch supper travel
+
+Decisions 02, 12, 17, 20, 24 and 27. Trace work in the world with the menus closed. The existing bread shift checks real loads and shelf counts but a spectator misses several changes of hands. Make each action visible and audible at its source, then check every other workplace against the same standard. Extend site-work and village-goods in place. Preserve route selection, training, production and supper quantities, personal controls, existing approved buildings and character proportions. No new recipe, capacity upgrade or road requirement.
