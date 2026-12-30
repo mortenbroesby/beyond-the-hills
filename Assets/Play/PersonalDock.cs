@@ -255,7 +255,15 @@ namespace Hills
             personalTray=true;
             if(inspect)
             {
-                KitFrame(58);
+                bool landing=action is NearbyActionTarget fish && fish.IsFish &&
+                    town.LandingVisible(fish.Z) && fish.X==town.LandingX(fish.Z);
+                KitFrame(landing ? 112 : 58);
+                if(landing && Button(x+6,H-254,width-12,"Harbour",size:16,h:47))
+                {
+                    ClearWorldChoice();
+                    OpenHarbour();
+                    return;
+                }
                 if(action is NearbyActionTarget target)
                 {
                     var (icon,name)=target.IsFish ? (MarkArt.Fish,"Fishing spot") :

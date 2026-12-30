@@ -37,10 +37,12 @@ namespace Hills
 
         bool CutsChannel(int row) => row>=LowerWharf && row<=UpperWharf || LandingIn(BridgeApproach(row));
 
-        bool ClearHarbour()
+        public bool LandingVisible(int z) => OpenMeadow && (z==LowerWharf || z==UpperWharf) &&
+            FishingSpot(LandingX(z),z) && !NearBridge(StepArea(LandingX(z),z));
+
+        public bool ClearHarbour()
         {
-            if(!OpenMeadow || !FishingSpot(LandingX(LowerWharf),LowerWharf) ||
-                !FishingSpot(LandingX(UpperWharf),UpperWharf)) return false;
+            if(!LandingVisible(LowerWharf) || !LandingVisible(UpperWharf)) return false;
             foreach(int row in Bridges) if(CutsChannel(row)) return false;
             if(BridgeBuilder is Worker builder && CutsChannel(builder.PickupZ)) return false;
             for(int z=LowerWharf;z<=UpperWharf;z++)

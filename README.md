@@ -676,6 +676,14 @@ At most one child joins every two dawns. A [child at home](https://github.com/mo
 
 Look at the top of **Families** for the [next child who could start work](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/NextWorker.png). Tor has slept three fed nights at home. If he eats tonight, the village will have nine adults at dawn and still only nine diners. Astrid keeps her place at the square until invited. The plan below the forecast budgets for another child and the guest.
 
+## River harbour
+
+As Runa in River Meadow, open **Actions → Harbour** and walk to Willows and Bend. At either [landing](captures/Harbour/Bank.jpg), tap the bank to choose between fishing and harbour work. Exploring costs nothing.
+
+Both landings must be known before you [repair the first](captures/Harbour/Repair.jpg). Each takes one log from your pack. The first repair reserves the channel for the skiff and keeps both landings clear of bridges and sauna decks. The skiff waits where you made that first repair.
+
+After the second repair, return to the boat with another log. [Load it](captures/Harbour/Loaded.jpg) and choose whether to take it back or send it. [Only the timber travels](captures/Harbour/Midstream.jpg). Walk to the other end to [collect it](captures/Harbour/Receipt.jpg). If your pack is full, the log stays aboard. You can send the skiff back empty.
+
 ## Fishing for supper
 
 **Join Runa while she fishes.** If she’s fishing for the village, tap her portrait to play as Runa. Once she reaches the bank, tap **Reel** when you see **Reel now!** She’ll still bring the catch home. **Take over** interrupts the trip. Switch back to Village to let her finish helping on her own. You can also reel during the repeating **sickle → Fish** job.
