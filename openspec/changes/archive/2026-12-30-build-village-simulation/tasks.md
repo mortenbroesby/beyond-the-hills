@@ -1,6 +1,6 @@
 # Smarter villages
 
-[Open epic #550](https://github.com/mortenbroesby/beyond-the-hills/issues/550) · [Architecture and evidence](design.md) · [Observable requirements](specs/village-simulation/spec.md) · [VillageLab](../../../Tools/VillageLab/README.md)
+[Open epic #550](https://github.com/mortenbroesby/beyond-the-hills/issues/550) · [Architecture and evidence](design.md) · [Observable requirements](specs/village-simulation/spec.md) · [VillageLab](../../../../Tools/VillageLab/README.md)
 
 Planning only. Implement each numbered story as a small verified change. Commit its scope and scenarios before code. Record revision, baseline, fixture, replay command, result and remaining risk here before checking it off. Update the issue when a milestone passes on remote main. Keep the epic open until the final player trial.
 
@@ -189,6 +189,6 @@ ProfileWeb with the ff0b098b harness passed two separate Chrome 159 sessions at 
 
 Built with Unity 6000.3.31f1, the Mac Performance and Web Performance build profiles and ValleyBuild.ProfileMac and ValleyBuild.ProfileWeb. The corrected ff0b098b harness passed two launches per platform. Compare the 20 lines starting with `PROFILE village` from each launch to `--village-replay` using cmp. All four extracts were byte-identical. Each profile run compares a continuous control to the real ValleySave write, load and scene restore. No production save slot was used. The packaged trials used the simulation at a808d1b5. Headless results were repeated on aae2c53f after the independent red-door changes.
 
-The [assigned delivery](../../../captures/VillageDecisions/Delivery.jpg) targets the second bakery. Both routes bake two loaves and the limiting step is getting them back before tick 3400. Compare [automatic delivery](../../../captures/VillageDecisions/Automatic.jpg) with the [explicit oven order](../../../captures/VillageDecisions/Ordered.jpg). The player can [pause the mayor](../../../captures/VillageDecisions/Pause.jpg) during delivery and [keep control of Runa](../../../captures/VillageDecisions/Control.jpg) after dismissal. These are scripted desktop captures. The independent River Meadow presentation and physical device checks remain with [#528](https://github.com/mortenbroesby/beyond-the-hills/issues/528).
+The [assigned delivery](../../../../captures/VillageDecisions/Delivery.jpg) targets the second bakery. Both routes bake two loaves and the limiting step is getting them back before tick 3400. Compare [automatic delivery](../../../../captures/VillageDecisions/Automatic.jpg) with the [explicit oven order](../../../../captures/VillageDecisions/Ordered.jpg). The player can [pause the mayor](../../../../captures/VillageDecisions/Pause.jpg) during delivery and [keep control of Runa](../../../../captures/VillageDecisions/Control.jpg) after dismissal. These are scripted desktop captures. The independent River Meadow presentation and physical device checks remain with [#528](https://github.com/mortenbroesby/beyond-the-hills/issues/528).
 
 [Evidence shared with River Meadow](https://github.com/mortenbroesby/beyond-the-hills/issues/528#issuecomment-8229840175). The original player stories remain open.
