@@ -44,6 +44,7 @@ namespace Hills
             var c=town.Cave;
             if(paused || !c.Ready) return;
             mineMessageUntil=0;
+            if(c.CanVisitShop) { OpenRedDoor(); return; }
             if(c.Outcrop>=0 || c.NearDown && c.Covered)
             {
                 town.MineCaveOre();
@@ -109,13 +110,15 @@ namespace Hills
             string action=cover ? "Break rock" : gem ? "Mine "+GemMine.GemNames[c.VeinGem].ToLowerInvariant() :
                 mining ? "Mine "+c.VeinOre.ToString().ToLowerInvariant() :
                 c.NearDown ? "Climb down" : null;
-            if(action==null)
+            float left=W-244,y=H-112;
+            if(c.AtShop)
             {
-                if(!paused && c.Ready && c.FoundCount>0 && Button(W-174,H-78,162,"Red door",true,h:56))
-                    OpenRedDoor();
+                HudPanel(left,y,236,104);
+                Label(left+8,y+4,220,38,c.FoundCount==0 ? "Discover a gem first" : "Mosgrim’s seed shop",16,true,Gold);
+                if(Button(left+8,y+43,220,"Open red door",true,!paused && c.CanVisitShop,17,54)) MineAction();
                 return;
             }
-            float left=W-244,y=H-112;
+            if(action==null) return;
             HudPanel(left,y,236,104);
             string hint=!mining ? "Down to level "+(c.Level+2) :
                 c.ExtractionTicks>0 ? "Move to stop" : !tool ? (cover || gem ? "Borrowed pick" : "Equip a pickaxe outside") :

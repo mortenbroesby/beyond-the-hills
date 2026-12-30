@@ -120,6 +120,12 @@ namespace Hills
                     floor.Floor(x,z+1) ? Vector3.forward : Vector3.back;
                 // Keep the cart and buffer visible behind the lip of the loading bay.
                 float distance=Vector3.Distance(p,new Vector3(floor.TrolleyX,0,floor.UpZ));
+                var jamb=p-new Vector3(CaveTrail.DoorX,0,CaveTrail.DoorZ);
+                if(jamb.sqrMagnitude<=6)
+                {
+                    p+=new Vector3(.6f,0,.8f)*.84f;
+                    h=Max(h,2.52f);
+                }
                 Ledge(p,h,wall,inward,distance<2.8f);
                 if(depth==GemMine.Levels-1 && Abs(z-floor.DownZ)<6 && Abs(x-floor.DownX)<7)
                 {

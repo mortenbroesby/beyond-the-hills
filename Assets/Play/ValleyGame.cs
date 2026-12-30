@@ -607,7 +607,9 @@ namespace Hills
             if(panel==Panel.Title && daylight>ButtonsAt && !ScreenActionFocused && Input.GetKeyDown(KeyCode.Return)) EnterValley();
             if(panel is Panel.Mine or Panel.Room or Panel.Knowledge or Panel.Cave)
             {
-                if(panel==Panel.Room || panel==Panel.Cave) InputInterior();
+                if(panel==Panel.Room || panel==Panel.Cave)
+                    InputInterior(!ScreenActionFocused && Input.GetKeyDown(KeyCode.F),WalkKeys());
+                if(redDoor!=null) return;
                 if(Input.GetKeyDown(KeyCode.F5)) Save();
                 return;
             }
@@ -675,7 +677,11 @@ namespace Hills
         }
 
         int heardMarket;
-        void AdvanceFrame(float elapsed) => Advance(elapsed*SimulationClock.ClockRate, elapsed);
+        void AdvanceFrame(float elapsed)
+        {
+            // An action can open the shop during this very input frame.
+            if(redDoor==null) Advance(elapsed*SimulationClock.ClockRate,elapsed);
+        }
 
         // Scripted proofs advance in valley seconds. Camera follow uses wall time.
         void Advance(float dt,float? elapsed=null)
@@ -979,16 +985,18 @@ namespace Hills
             if(walk && panel==Panel.Map && town.GuidingHero) stickInput*=Town.WalkInput;
         }
 
-        void KeyboardWalk()
+        static Vector2 WalkKeys()
         {
-            if(Input.touchCount==0)
-            {
-                int Key(KeyCode arrow,KeyCode letter) => Input.GetKey(arrow) || Input.GetKey(letter) ? 1 : 0;
-                var direction=new Vector2(Key(KeyCode.RightArrow,KeyCode.D)-Key(KeyCode.LeftArrow,KeyCode.A),
-                    Key(KeyCode.DownArrow,KeyCode.S)-Key(KeyCode.UpArrow,KeyCode.W));
-                if(direction!=Vector2.zero)
-                    KeyboardStep(direction,Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
-            }
+            if(Input.touchCount!=0) return Vector2.zero;
+            int Key(KeyCode arrow,KeyCode letter) => Input.GetKey(arrow) || Input.GetKey(letter) ? 1 : 0;
+            return new Vector2(Key(KeyCode.RightArrow,KeyCode.D)-Key(KeyCode.LeftArrow,KeyCode.A),
+                Key(KeyCode.DownArrow,KeyCode.S)-Key(KeyCode.UpArrow,KeyCode.W));
+        }
+
+        void KeyboardWalk(Vector2 direction)
+        {
+            if(direction!=Vector2.zero)
+                KeyboardStep(direction,Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
         }
         static float KeyTurn(bool left,bool right,float seconds) =>
             left==right ? 0 : (right ? 90 : -90)*seconds;
@@ -1071,7 +1079,7 @@ namespace Hills
         void InputMap()
         {
             if(CameraInput(false)) return;
-            if(WalkingMode) KeyboardWalk();
+            if(WalkingMode) KeyboardWalk(WalkKeys());
             if(!WalkingMode || Input.touchCount==0) steering=false;
             bool touch=Input.touchCount==1;
             var finger=touch ? Input.GetTouch(0) : default;

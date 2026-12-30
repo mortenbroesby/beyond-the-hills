@@ -55,6 +55,8 @@ static class GemMineChecks
                 f.Open(f.DownX,f.DownZ)!=f.HasDown,"only the visible cart and shaft block their footprints");
             Check(reachable.Contains((f.UpX,f.UpZ)) &&
                 reachable.Contains((f.DownX,f.DownZ+1)),"no trapped explorer");
+            Check(reachable.Contains((2,18)) && !f.Open(CaveTrail.DoorX,CaveTrail.DoorZ),
+                "Reach the round door without crossing it");
             foreach(var d in f.Deposits)
                 Check(reachable.Contains((d.x+1,d.z)) && !f.Open(d.x,d.z) &&
                     (d.gem==level || d.ore!=Good.None),"seam reach and depth");
@@ -131,6 +133,8 @@ static class GemMineChecks
         var c=t.Cave;
         var unearned=Restore(t);
         unearned.Coins=10;
+        Stand(unearned.Cave,2,18);
+        Check(unearned.Cave.AtShop && !unearned.Cave.CanVisitShop,"Discover a gem before entering");
         Check(!unearned.BuyRootSeeds(0),"undiscovered seed");
         unearned.Cave.RootSecrets=1;
         Check(!unearned.ValidCave(),"unearned planting secret");
@@ -160,6 +164,10 @@ static class GemMineChecks
             }
             Check(c.Gems[i]==2 && t.Workers[0].Gear==Gear.Axe,"loan pick stays underground");
             var guest=Restore(t);
+            guest.Coins=30;
+            Check(!guest.Cave.AtShop && !guest.BuyRootSeeds(i),"No remote sale");
+            Stand(guest.Cave,2,18);
+            Check(guest.Cave.CanVisitShop,"Reach shop from each landing");
             var crop=Town.RootCrop(i);
             int before=guest.Seeds(crop);
             int price=new[]{3,6,10,15,21,28}[i];
@@ -176,6 +184,7 @@ static class GemMineChecks
             Check(guest.RootStart(crop) && guest.BuyRootSeeds(i) && !guest.BuyRootSeeds(i) &&
                 guest.Seeds(crop)==before+6 && guest.Coins==0,"paid restock");
             var full=Restore(t);
+            Stand(full.Cave,2,18);
             full.Coins=price;
             if(crop.Grain()) full.GrainSeeds=int.MaxValue;
             else full.MixedSeeds=int.MaxValue;
@@ -194,6 +203,7 @@ static class GemMineChecks
             if(!c.Floor.HasDown)
             {
                 var budget=Restore(t);
+                Stand(budget.Cave,2,18);
                 budget.Coins=21;
                 int personal=budget.Purse;
                 for(int n=0;n<GemMine.Levels;n++)
