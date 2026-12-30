@@ -45,6 +45,7 @@ namespace Hills
                 s.QuarryCuts++;
             s.RichPairReady=w.Product==Good.Stone && CutSeam(s);
             ProductionWork.Finish(s,w.Product,Studies,Today,ref MillGifts,w.Fitted,s.RichPairReady);
+            RememberBatch(w);
             if(FoodSite(s)) SendFood(s,w);
             else Collect(w,s);
         }

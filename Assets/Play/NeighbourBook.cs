@@ -94,9 +94,13 @@ namespace Hills
             string home=town.Housemate(w) is string mate ? "Lives with "+mate : null;
             if(spoken) Line(215,51,$"{town.Interest(w)} · {town.VisitHour(w):00}:00   ·   {bookIndex+1} of {town.Adults}\n"+
                 (town.Companion(w) is Worker companion ? CompanyLine(w,companion) : home ?? w.Status),15);
-            else Line(215,51,(home!=null ? $"{home}    ·    Talks {w.Talks}" :
-                w.Talks==0 ? "You haven’t spoken yet" : $"Days talking with Runa · {w.Talks}")+
-                (here ? "\nClose enough for a chat" : "\nMeet during a break or at the hall"),15);
+            else
+            {
+                Line(212,19,town.Wish(w),15,true);
+                Line(231,36,(home!=null ? $"{home}    ·    Talks {w.Talks}" :
+                    w.Talks==0 ? "You haven’t spoken yet" : $"Days talking with Runa · {w.Talks}")+
+                    (here ? "\nClose enough for a chat" : "\nMeet during a break or at the hall"),14);
+            }
             bool resting=w.Task==Work.Idle || w.Task is Work.Square or Work.Bonfire or Work.Recreation || w.Task==Work.Visit && w.Timer>0;
             if(Button(x+10,y+270,172,"Follow "+w.Name,true,size:16))
             {
