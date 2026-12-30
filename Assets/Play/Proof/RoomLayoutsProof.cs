@@ -403,6 +403,146 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckPublicStores(int step)
+        {
+            if(step==0) return ProofAction.Hold;
+            if(step==1)
+            {
+                CheckBreadShift(1);
+                town.Suspend(1);
+                town.Suspend(2);
+                town.DayTick=1800;
+                SeedStudy(Study.Sawing);
+                if(!town.Place(Kind.Warehouse,-9,-2)) throw new Exception("Warehouse yard");
+                var building=town.Sites[5];
+                var furnished=RoomVisit.PreviewRoom(town,(int)Kind.Warehouse).House;
+                building.Floor=furnished.Floor;
+                building.Chests=furnished.Chests;
+                building.Complete=true;
+                building.Progress=1;
+                nature=true;
+                reduced=false;
+                paused=true;
+                world.Turn(-world.Bearing,true);
+                world.Refresh(0);
+            }
+            var hall=town.Sites[0];
+            var store=town.Sites[5];
+            var porter=town.Workers[6];
+            var bin=store.Chests[0];
+            void View(int index,string name,bool full)
+            {
+                var site=town.Sites[index];
+                FrameWorkshop(site.X,site.Z+.6f,2.38f);
+                world.Refresh(0,reduced);
+                world.CheckStand(index,full ? WorkshopStop.Blocked : WorkshopStop.None);
+                world.VerifyBreadShift(reduced);
+                toast="";
+                Shot(name);
+            }
+            void Platforms(int bread)
+            {
+                var expected=new Good[24];
+                Array.Fill(expected,Good.Stone);
+                Array.Fill(expected,Good.Bread,0,bread);
+                world.VerifyWarehouse(store,expected);
+                if(town.Available(Good.Bread)!=bread || bin.Slots[0].Count!=bread ||
+                    bin.Slots[0].Good!=Good.Bread) throw new Exception("Bread balance "+step);
+            }
+            void Until(Func<bool> done)
+            {
+                for(int n=0;n<600 && !done();n++) Advance(.05f);
+                if(!done()) throw new Exception("Hall run "+step+" "+porter.Status+" "+town.Sites[3].Status);
+            }
+            switch(step)
+            {
+                case 1:
+                    View(5,"Empty",false);
+                    world.VerifyWarehouse(store);
+                    break;
+                case 2:
+                    View(0,"EmptyTray",false);
+                    break;
+                case 3:
+                    foreach(var site in new[]{hall,store})
+                        foreach(var chest in site.Chests)
+                            Array.Fill(chest.Slots,new PackSlot {Good=Good.Stone,Count=ProductionCatalog.Item(Good.Stone).Stack});
+                    Array.Clear(bin.Slots,0,bin.Slots.Length);
+                    View(5,"Crowded",false);
+                    break;
+                case 4:
+                    if(!new RoomVisit(store).Toggle(bin.Cell)) throw new Exception("Make private");
+                    bin.Slots[0]=new PackSlot {Good=Good.Log,Count=1};
+                    View(5,"Private",true);
+                    var stones=new Good[24];
+                    Array.Fill(stones,Good.Stone);
+                    world.VerifyWarehouse(store,stones);
+                    if(town.SpaceFor(Good.Bread)!=0) throw new Exception("Private capacity");
+                    break;
+                case 5:
+                    bin.Slots[0]=default;
+                    if(!new RoomVisit(store).Toggle(bin.Cell)) throw new Exception("Reopen");
+                    Array.Fill(bin.Slots,store.Chests[1].Slots[0]);
+                    bin.Slots[0]=default;
+                    town.SetStock(Good.Bread,9);
+                    if(town.SpaceFor(Good.Bread)!=1) throw new Exception("Last bread space");
+                    View(5,"OneLeft",false);
+                    Platforms(9);
+                    break;
+                case 6:
+                    town.Sites[3].Ready=Good.Bread;
+                    town.Sites[3].ReadyCount=1;
+                    View(0,"StockedTray",true);
+                    break;
+                case 7:
+                    paused=false;
+                    Until(()=>porter.Cargo==Good.Bread && porter.Steps>0 && town.ApproachingFoodGate(porter) &&
+                        porter.Path.Count-porter.Cursor==1);
+                    world.InspectCart(porter,true);
+                    View(0,"Receiving",true);
+                    Platforms(9);
+                    break;
+                case 8:
+                    int contacts=world.CartContacts;
+                    Until(()=>porter.Cargo==Good.None);
+                    if(world.CartContacts!=contacts+1 || town.SpaceFor(Good.Bread)!=0)
+                        throw new Exception("Expected one unload "+contacts+" to "+world.CartContacts);
+                    paused=true;
+                    View(5,"Full",true);
+                    Platforms(10);
+                    if(!Save()) throw new Exception("Full stores save");
+                    break;
+                case 9:
+                    StartValley(saved);
+                    paused=true;
+                    world.Turn(-world.Bearing,true);
+                    break;
+                case >=10 and <=25:
+                    world.RotateMap(45);
+                    Advance(.05f);
+                    View(step<18 ? 5 : 0,"Turn"+step,true);
+                    Platforms(10);
+                    if(world.CartContacts!=0) throw new Exception("Repeated delivery");
+                    break;
+                case 26:
+                    town.SetStock(Good.Bread,3);
+                    View(5,"Withdrawn",false);
+                    Platforms(3);
+                    break;
+                case 27:
+                    View(0,"ThreeLoaves",true);
+                    town.SetStock(Good.Stone,town.Available(Good.Stone)-1);
+                    break;
+                case 28:
+                    View(0,"Open",false);
+                    if(world.CartContacts!=0) throw new Exception("Withdrawal noise");
+                    break;
+                case 29:
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         void CheckWarehouseStock(Site warehouse)
         {
             void Check(params Good[] expected)
