@@ -151,12 +151,15 @@ static class ConstructionBudgetChecks
         var options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
         string before=JsonSerializer.Serialize(t,options);
         var report=t.Projects();
+        Check(t.ProjectIncoming(1).Stone==1 && t.ProjectIncoming(1).Planks==0,
+            "The map distinguishes dispatched stone from staged boards");
         Check(report.SiteDelivered.Planks==1 && report.SiteTravelling.Stone==1 &&
             report.Stock.Stone==2 && report.ToSend.Stone==1 && report.Left.Stone==0,"No double deduction");
         Check(JsonSerializer.Serialize(t,options)==before,"Forecast must not order work");
         var copy=JsonSerializer.Deserialize<Town>(before,options);
         Check(copy.Projects().SiteToSend.Stone==1,"Rebuild from saved cargo");
         copy.Suspend(1);
+        Check(copy.ProjectIncoming(1).Stone==0,"Remove diverted stone from the map claim");
         Check(copy.Projects().Travelling.Stone==0 && copy.Projects().Left.Stone==1,"Returning stone still unavailable");
         copy.Cancel(1);
         Check(copy.Projects().Count==0 && copy.Projects().Stock.Planks==4 && copy.Reserved(Good.Plank)==1,

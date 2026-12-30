@@ -144,6 +144,8 @@ namespace Hills
         public WoodLoad WoodBasket;
         // One-based crew position. The trip stays with its carrier through reassignment.
         public int HaulSlot, HaulTrip;
+        // The pickup building can disappear before this load is delivered.
+        public int FoodOrigin;
         public PlotKind GardenJob;
         public int Timer, PickupX, PickupZ;
         public bool TimedOuting;

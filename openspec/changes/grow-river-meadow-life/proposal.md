@@ -141,3 +141,7 @@ The return from Mac Performance to Mac Proof also failed. Keep the sound counter
 ### Busy village acceptance for 3.1.3
 
 A single trade cannot drown out its neighbours by repeating the same contact. Different trades can still start together at full volume. Bound their combined level, keep single contacts intact and compare the completed workplaces in a populated valley (decisions 17–20, 22–23 and 27).
+
+### Follow a delivery from the map (3.2.1)
+
+A flour sack can be outside the worker’s hit area. The carrier’s work card can name only the receiving workplace. The recipe and building cards count goods but leave the player to infer what is coming. Let players select the visible load and read the actual order and outstanding need without disturbing Runa or the carrier (02, 12, 17, 20, 24, 27).

@@ -32,7 +32,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
   - [x] 3.1.2 Pause before each handoff. Reconcile every physical load with storage, in-transit goods and actual diners.
   - [x] 3.1.3 Audit every other workplace for distinguishable waiting, active, finished and blocked states. Close gaps with tools, cargo and sound.
 - [ ] 3.2 As a player I can solve a stalled delivery from the map.
-  - [ ] 3.2.1 Select a worker, cargo, idle bakery and unfinished site to trace cause, source, destination and missing quantities. Preserve Back and delegation.
+  - [x] 3.2.1 Select a worker, cargo, idle bakery and unfinished site to trace cause, source, destination and missing quantities. Preserve Back and delegation.
   - [ ] 3.2.2 Preview a shortcut against the actual trip, confirm it and measure the next comparable delivery. Cancel without spending.
   - [ ] 3.2.3 Replay both roles with hints off on phone and desktop. Apply game-ui-review and verify safe movement.
 
@@ -505,3 +505,22 @@ Every updated frame exceeded 33.3 ms. No paired tick plus refresh reached that t
 Desktop regressions passed for `bridge-margin`, `trade-contacts`, `trestle`, `service-work`, `furnace-contacts`, `outdoor-work`, `power-signals`, `fuel-rack`, `winding`, `barrel-sauna`, `home-fittings` and `food-cart`.
 
 After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes and desktop bridge-margin and chest-scale.
+
+### Delivery inspection within 3.2.1
+
+- [x] T1 Select the worker and visible food cargo, read the current leg, quantity and both endpoints, and exercise Back, recovery, cancellation and handoff.
+  - [x] T1a Keep the loaded source number through redirection and recovery. Clear it on both delivery paths and test a replacement at the pickup coordinates.
+- [x] T2 Trace building loads and distinguish missing and incoming amounts on idle bakeries and unfinished sites.
+- [x] T3 Check both roles, delegation and safe selection from a fresh start. Inspect the rendered cards and dock across three sizes with game-ui-review.
+
+**Player goal.** I want to tap a sack or a plank, find the doors at either end and see what is still missing. A tap must leave the order and my role alone.
+
+**Runa.** ProofMac `trace-supply` starts with hints off through Play → River Meadow → Start as Runa. It follows the existing opening through gathering, a camp, supper, founding and the first workshops. After that public route the replay suspends two shops, places a cottage and enables delegation during the delivery. The first run tried to select a reserved plank during hammer pickup. The proof now checks that invisible cargo has no hit target. One tap on the visible [plank](../../../captures/BreadJourney/Plank.jpg) offers View. A second opens [Marta’s work](../../../captures/BreadJourney/NeighbourTrip.jpg). Close returns to Runa with planning still delegated and no walking target. Selecting the cottage accounts for the last load. Back clears selection.
+
+**Planner.** The replay then uses controlled orders. Compare [an unassigned sack](../../../captures/BreadJourney/IdleOven.jpg) with [Oskar’s trip](../../../captures/BreadJourney/IncomingFlour.jpg). A ready mill is a possible source until dispatch assigns a receiver. Compare the [timber reserve](../../../captures/BreadJourney/ShortYard.jpg) with [one stone coming and one to send](../../../captures/BreadJourney/StoneDue.jpg). [Suspension](../../../captures/BreadJourney/StoppedYard.jpg) removes that claim. The first wording hid the difference between reserved and empty stores. Rechecked the reserve after correcting the label.
+
+**Picking and recovery.** In `trace-load`, tap the [worker before collection](../../../captures/BreadJourney/Trace2.jpg) or the [visible flour sack](../../../captures/BreadJourney/Trace3.jpg) outside the old body radius. Both open the work card in one selection. Details → Back keeps the same person. Back again clears the card. Closing the bakery reroutes the sack. [Reloading](../../../captures/BreadJourney/Trace5.jpg) retains its original windmill number and the new destination. Deposit clears the route. Repeated with a hand-carried sack. The simulation tests replace the original farm at the same coordinates during a return, check both deposit paths and distinguish free flour, claims and local ingredients.
+
+**Screen review.** Inspected 1280×720, 390×844 and 844×390 scripted Mac windows. The worker panel stays at the lower left or centred above the portrait bottom edge. The site details share one bottom card and the neighbour view stays grouped. View and Cancel sit above the field kit, on the right in short landscape. The first phone replay omitted the proof joystick. Enabled it for `trace-supply` and repeated both sizes. In `dock`, checked Solo and Founded Rest, Drag and Release. The base stayed 70 logical units from the left and bottom with only the thumb moving. No physical touch, Web or independent comprehension test here.
+
+**Checks.** Passed `dotnet run -c Release --project Tests`, focused `--claims`, and ProofMac `trace-load`, `trace-supply` and `dock` at each size. Desktop `recovery` rejected a foreign build and restored the current checkpoint. Also passed `bridge-margin`, `worker-card`, `friends`, `yard-stops`, `crew`, `food-cart`, `bread-route` and `bread-count`. The shortcut comparison and its two-role replay remain open.

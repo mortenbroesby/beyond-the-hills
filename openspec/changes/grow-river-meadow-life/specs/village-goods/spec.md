@@ -68,3 +68,26 @@ The game SHALL account for each grain, flour and bread unit once across producti
 #### Scenario: Close a destination
 - **WHEN** a loaded trip loses its destination and the player resumes a checkpoint
 - **THEN** the same load returns once without a second copy at either workshop
+
+### Requirement: Inspect a delivery without issuing an order
+
+The player SHALL be able to identify a live delivery from either the person or their visible load.
+
+#### Scenario: From pickup to delivery
+- **WHEN** a player selects a worker going to collect food and then selects the load in transit
+- **THEN** the work view distinguishes collecting from carrying and shows the good, quantity, actual pickup and receiver
+- **AND** a diversion, removal or completed handoff cannot retain an obsolete destination or invent a source
+
+#### Scenario: Return to the map
+- **WHEN** a player inspects the delivery and backs out
+- **THEN** the existing role and delegation remain intact without a new walk, expenditure, pickup or work assignment
+
+#### Scenario: Inspect an idle bakery
+- **WHEN** the player selects a bakery waiting for a batch
+- **THEN** the site distinguishes missing flour from an assigned delivery, production, full output and suspension
+- **AND** shows what is still required without counting a load twice
+
+#### Scenario: Restore a diverted sack
+- **WHEN** a collected sack returns to the hall after its destination closes and the player restores that build’s checkpoint
+- **THEN** the route keeps the original producer number even if another building occupies its coordinates
+- **AND** depositing the load clears that history before another job

@@ -1358,6 +1358,213 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckSupplyTrace(int step)
+        {
+            if(step<=16)
+            {
+                hints=false;
+                return CheckMeadow(step);
+            }
+            if(step==17)
+            {
+                town.Suspend(1);
+                town.Suspend(2);
+                town.SetHaulers(0);
+                if(!town.Place(Kind.Cottage,-4,5)) throw new Exception("Trace cottage site");
+                for(int n=0;n<800 && !town.Workers.Exists(w=>w.SiteIndex==3 && w.Cargo==Good.Plank);n++)
+                    Advance(.05f);
+                int carrier=town.Workers.FindIndex(w=>w.SiteIndex==3 && w.Cargo==Good.Plank);
+                if(carrier<0) throw new Exception("No plank delivery");
+                // Dispatch reserves the plank before the hand is free of the hammer rack.
+                if(town.Workers[carrier].HammerPickup>0 && !reduced && world.CargoPoint(carrier)!=null)
+                    throw new Exception("Invisible plank hit during hammer pickup");
+                Advance(.95f);
+                if(!town.SetPlanning(true)) throw new Exception("Delegate while Runa watches");
+                var feet=world.Feet(town.Workers[carrier]);
+                world.Focus(feet.x,feet.y);
+                world.Size=zoom=PersonalZoom;
+                world.Refresh(0);
+                Pick(world.CargoPoint(carrier) ?? throw new Exception("Invisible plank"));
+                RefreshScreen();
+                if(pickedNeighbour!=town.Workers[carrier] || town.HasTarget) throw new Exception("Pick plank as Runa");
+                Shot("Plank");
+            }
+            if(step==18)
+            {
+                var carrier=pickedNeighbour;
+                GuestAction("View "+carrier.Name);
+                if(panel!=Panel.Friends || DeliveryLines(carrier)?.route!="Stores → "+SiteName(town.Sites[3]) ||
+                    town.HasTarget || !town.Planning) throw new Exception("Neighbour delivery");
+                Shot("NeighbourTrip");
+            }
+            if(step==19)
+            {
+                GuestAction("Close");
+                if(!Personal || town.HasTarget || !town.Planning || !town.GuidingHero) throw new Exception("Resume Runa");
+                TraceSite(3,"Last load","FinalPlank");
+            }
+            if(step==20)
+            {
+                Back();
+                if(site>=0 || town.HasTarget || !Personal) throw new Exception("Back from site");
+                CheckFoodCart(1);
+                TraceSite(3,"Needs 1 flour sack\nReady at Windmill #","IdleOven");
+            }
+            if(step==21)
+            {
+                Back();
+                for(int n=0;n<800 && town.Workers[6].Task!=Work.DeliverFood;n++) Advance(.05f);
+                TraceSite(3,"Windmill #","IncomingFlour");
+            }
+            if(step==22)
+            {
+                Back();
+                town.Suspend(3);
+                TraceSite(3,"Suspended","ClosedOven");
+            }
+            if(step==23)
+            {
+                Back();
+                CheckYardStops(1);
+                town.SetStock(Good.Plank,1);
+                TraceSite(1,"Timber reserve\nTo send · 1 plank","ShortYard");
+            }
+            if(step==24)
+            {
+                Back();
+                town.SetStock(Good.Plank,5);
+                paused=false;
+                for(int n=0;n<800 && town.ProjectIncoming(1).Planks==0;n++) Advance(.05f);
+                Advance(.95f);
+                paused=true;
+                var worker=town.Workers.FindIndex(w=>w.SiteIndex==1 && w.Cargo==Good.Plank);
+                if(worker<0) throw new Exception("Missing construction load");
+                var feet=world.Feet(town.Workers[worker]);
+                world.Focus(feet.x,feet.y);
+                world.Refresh(0);
+                Pick(world.CargoPoint(worker) ?? throw new Exception("Missing plank"));
+                if(follow!=worker || DeliveryLines(town.Workers[worker])?.route!="Stores → "+SiteName(town.Sites[1]))
+                    throw new Exception("Planner cargo selection");
+                UpdatePresentation(0,1,false);
+                Shot("BuildingLoad");
+            }
+            if(step==25)
+            {
+                Back();
+                TraceSite(1,"Last load","IncomingPlank");
+            }
+            if(step==26)
+            {
+                Back();
+                paused=false;
+                for(int n=0;n<900 && !town.Sites[1].Complete;n++) Advance(.05f);
+                if(!town.Sites[1].Complete || DeliveryStatus(town.Sites[1])!=null) throw new Exception("Stale project");
+                CheckFoodCart(1);
+                var oven=town.Sites[3];
+                oven.Complete=false;
+                oven.Planks=1;
+                town.SetStock(Good.Stone,6);
+                for(int n=0;n<800 && town.ProjectIncoming(3).Stone==0;n++) Advance(.05f);
+                TraceSite(3,"1 stone from stores\nTo send · 1 stone","StoneDue");
+            }
+            if(step==27)
+            {
+                Back();
+                town.Suspend(3);
+                if(town.ProjectIncoming(3).Stone!=0) throw new Exception("Cancelled stone still assigned");
+                TraceSite(3,"Suspended","StoppedYard");
+            }
+            return ProofAction.Hold;
+        }
+
+        void TraceSite(int index,string expected,string name)
+        {
+            var s=town.Sites[index];
+            world.Focus(s.X,s.Z);
+            world.Size=zoom=narrow ? 5 : 3.8f;
+            world.Refresh(0);
+            var point=world.View.WorldToScreenPoint(world.Ground(s.X,s.Z)+Vector3.up*(s.Complete ? 1 : .15f));
+            Pick(point);
+            if(site!=index || DeliveryStatus(s)?.Contains(expected)!=true)
+                throw new Exception($"Site {name} selected {site} worker {follow} expected {expected} got {(site==index ? DeliveryStatus(s) : s.Status)}");
+            toast="";
+            RefreshScreen();
+            Shot(name);
+        }
+
+        ProofAction CheckLoadTrace(int step)
+        {
+            if(step==1 || step==7)
+            {
+                hints=false;
+                CheckFoodCart(step==1 ? 1 : 26);
+                return ProofAction.Hold;
+            }
+            if(step is 3 or 4 or 5 or 6 or 9)
+            {
+                Back();
+                if(follow>=0 || panel!=Panel.Map) throw new Exception("Trace Back");
+            }
+            if(step==9) return ProofAction.Finish;
+            if(step==5) StartValley(saved);
+            var porter=town.Workers[6];
+            void Until(Func<bool> done)
+            {
+                paused=false;
+                for(int n=0;n<900 && !done();n++) Advance(.05f);
+                if(!done()) throw new Exception($"Load trace {step} {porter.Task}");
+            }
+            if(step==6)
+            {
+                Until(()=>porter.Cargo==Good.None);
+                if(DeliveryLines(porter)!=null || town.Available(Good.Flour)!=1)
+                    throw new Exception("Stale diverted load");
+                return ProofAction.Hold;
+            }
+            if(step==2) Until(()=>porter.Task==Work.FetchFood && porter.Path.Count-porter.Cursor==2);
+            if(step==3 || step==8)
+            {
+                Until(()=>porter.Task==Work.DeliverFood);
+                Advance(.55f);
+            }
+            if(step==4)
+            {
+                town.Suspend(3);
+                if(!Save()) throw new Exception("Save flour diversion");
+            }
+            paused=true;
+            world.RotateMap(-90-world.Yaw);
+            var feet=world.Feet(porter);
+            world.Focus(feet.x,feet.y);
+            world.Size=zoom=narrow ? 2.45f : 1.65f;
+            world.Refresh(0);
+            var point=world.CargoPoint(6);
+            if(point.HasValue!=(step!=2)) throw new Exception("Wrong load visibility");
+            var body=world.WorkerPoint(6);
+            if(step==3 && Vector2.Distance(body,point.Value)<=Mathf.Max(14*scale,Screen.height*.225f/world.Size))
+                throw new Exception("Sack inside old body hit radius");
+            var state=(town.DayTick,porter.Task,porter.Cargo,porter.SiteIndex,town.Planning,town.Steward,town.Controlled);
+            Pick(point ?? body);
+            var expected=step==2 ? "Collecting 1 flour sack" : "Carrying 1 flour sack";
+            var end=step==4 || step==5 ? "Hall" : SiteName(town.Sites[3]);
+            var lines=DeliveryLines(porter);
+            if(follow!=6 || lines?.action!=expected || lines?.route!=SiteName(town.Sites[2])+" → "+end)
+                throw new Exception($"Trace {step} {follow} {lines} {porter.Status}");
+            UpdatePresentation(0,1,false);
+            if(step==3)
+            {
+                PressOrder(MapCommand.WorkDetails);
+                Back();
+                if(workerDetails || follow!=6) throw new Exception("Trace details Back");
+            }
+            toast="";
+            RefreshScreen();
+            Shot("Trace"+step);
+            if(state!=(town.DayTick,porter.Task,porter.Cargo,porter.SiteIndex,town.Planning,town.Steward,town.Controlled))
+                throw new Exception("Inspection changed the delivery");
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFoodCart(int step)
         {
             if(step==0) return ProofAction.Hold;

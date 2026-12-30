@@ -1370,7 +1370,7 @@ namespace Hills
             for(int i=0;i<town.Workers.Count;i++)
             {
                 if(town.Workers[i].Task==Work.Sleeping) continue;
-                float d=Vector2.Distance(world.WorkerPoint(i),point);
+                float d=world.WorkerDistance(i,point);
                 if(d<best) { best=d; found=i; }
             }
             if(found>=0) { SelectWorker(found); return; }

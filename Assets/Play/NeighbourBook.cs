@@ -35,7 +35,7 @@ namespace Hills
                 var person=town.Workers[i];
                 if(person.Adventurer || person.Task==Work.Sleeping ||
                     !town.Known(Town.Parent(Town.Fine(person.X)),Town.Parent(Town.Fine(person.Z)))) continue;
-                float distance=Vector2.Distance(point,world.WorkerPoint(i));
+                float distance=world.WorkerDistance(i,point);
                 if(distance>=radius) continue;
                 radius=distance;
                 pickedNeighbour=person;
@@ -108,7 +108,9 @@ namespace Hills
             Label(x+22,message.y+4,326,message.height-8,spoken ? "“"+words+"”" : words,16,true,Pen);
             string home=town.Housemate(w) is string mate ? "Lives with "+mate : null;
             string company=town.Companion(w) is Worker other ? CompanyLine(w,other) : home ?? w.Status;
-            Line(spoken ? 160 : 142,38,$"{town.Interest(w)} · {town.VisitHour(w):00}:00   ·   {bookIndex+1} of {town.Adults}\n"+company,14);
+            var trip=DeliveryLines(w);
+            Line(spoken ? 160 : 142,38,trip.HasValue ? trip.Value.action+"\n"+trip.Value.route :
+                $"{town.Interest(w)} · {town.VisitHour(w):00}:00   ·   {bookIndex+1} of {town.Adults}\n"+company,14);
             if(!spoken) Line(180,20,$"Talks {w.Talks} · "+(here ? "Close enough for a chat" : "Meet during a break or at the hall"),14,true);
             if(friend==null)
             {

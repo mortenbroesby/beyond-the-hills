@@ -241,3 +241,11 @@ The Editor reported an extra Played field on ValleyWorld.Voice in Mac Proof. Mar
 ### Simultaneous tools
 
 Keep the nearest new hit per trade. Share the level of two close hits (0.78 total source volume) proportionally across new trade voices and any still sounding. Never raise an old tail. Exclude stopped, muted and out-of-range tails before sharing. Leave ambience, cart, food and music channels alone. No extra simulation queries, per-frame collections or changes to visual detail. Exercise deterministic coincidences separately from naturally timed construction. Compare paired frame windows and report presentation waits separately from measured work.
+
+### Trace the assigned load
+
+“I can touch the sack, see who is carrying it between which doors and tell whether it covers the shortage.” Keep the existing worker card and Runa’s neighbour path. Derive a second hit point from the active rendered cargo. Use the closer of body and load within existing selection radii, preserving action tools, visibility and sleeping exclusions. Read pickup coordinates, current receiver and actual cargo afresh, including an empty walk out and redirection to storage. Distinguish numbered workplaces. Do not infer a pickup from a convenient nearby producer. Keep construction and food dispatch autonomous.
+
+On a receiving site separate delivered quantities, incoming assignments and the remaining shortfall. Give suspension, clearing and work in progress precedence over hypothetical shortages. Use existing recipe amounts, project costs, dispatch and stock rules. Keep the current panels, Back hierarchy and role controls. Exercise live pointer selection at zoom, interrupted orders and same-build recovery. Compare desktop and both phone orientations, including the joystick before and after founding.
+
+Pickup coordinates alone can point at a replacement building. Capture the source site number when loading food, retain it on a diverted return and clear it on handoff or deposit. Before pickup use the current reservation. This field records history for the same build only. A garden harvest has no assigned food source.

@@ -34,6 +34,7 @@ namespace Hills
         public static void Load(Worker w,Site source,List<Site> sites)
         {
             if(!CanLoad(w,source)) throw new InvalidOperationException("Invalid food pickup");
+            w.FoodOrigin=source.Number;
             w.Cargo=source.Ready;
             w.CarriesSeed=w.Cargo==Good.Grain;
             if(--source.ReadyCount==0) source.Ready=Good.None;
@@ -57,6 +58,7 @@ namespace Hills
             sites[w.SiteIndex].Stores[(int)w.Cargo]++;
             if(w.CarriesSeed) { grainSeeds++; w.CarriesSeed=false; }
             w.Cargo=Good.None;
+            w.FoodOrigin=0;
             w.GoHome();
         }
     }
