@@ -226,6 +226,13 @@ namespace Hills
                 }
                 rack.Sawyer=sawyer;
             }
+            // The first quarter is approach. After that each third of
+            // the log produces a short rasp, including on an automatic feed.
+            float progress=rack.Feeder==null ? cut : InverseLerp(.10f,1,(float)mill.FeedTicks/Town.FeedDuration);
+            int section=FloorToInt(progress*4);
+            if(section>rack.LastCut && section<4 && rack.LastCut>=0 && rack.Inputs>0)
+                TradeContact(TradeSound.Saw,new Vector2(mill.X,mill.Z),mill);
+            rack.LastCut=section;
             // Keep the working wood out of the finished stock count. The
             // trailing end of the log and leading boards share the blade plane.
             float distance=reduced ? 0 : Travel(cut);

@@ -299,6 +299,134 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckTradeContacts(int step)
+        {
+            void Wait(Func<bool> done)
+            {
+                for(int n=0;n<1500 && !done();n++) Advance(.05f);
+                if(!done()) throw new Exception($"Missing contact {step} {world.TradeContacts}");
+            }
+            void Hold()
+            {
+                var before=world.TradeContacts;
+                int tick=town.DayTick;
+                paused=true;
+                Advance(.5f);
+                world.Refresh(0,true);
+                world.Refresh(0,reduced);
+                if(before!=world.TradeContacts || town.DayTick!=tick) throw new Exception("Repeated work on pause");
+                paused=false;
+            }
+            void View(string name)
+            {
+                toast="";
+                Shot(name);
+            }
+            void Start(Kind kind)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginWorkshopProof();
+                town.Trees.Clear();
+                town.SetStock(Good.Stone,0);
+                town.SetStock(Good.Plank,0);
+                if(!town.Place(kind,-7,-1)) throw new Exception("No room for "+kind);
+                town.Sites[1].Complete=true;
+                FrameWorkshop(-7,-1,2.1f);
+                nature=true;
+                reduced=false;
+            }
+            switch(step)
+            {
+                case 1:
+                    chosenValley=Valley.Meadow;
+                    difficulty=Difficulty.Easy;
+                    nature=true;
+                    reduced=false;
+                    CheckTradeShift(4);
+                    break;
+                case 2:
+                    var logger=town.Workers.Find(w=>w.Task==Work.Chop);
+                    Wait(()=>logger.Timer==2);
+                    int blows=world.TradeContacts.axe;
+                    Advance(.05f);
+                    world.CheckAxeBite(logger);
+                    if(world.TradeContacts.axe!=blows+1) throw new Exception("Missing axe contact");
+                    Hold();
+                    View("Bite");
+                    break;
+                case 3:
+                    Start(Kind.Sawmill);
+                    Advance(1);
+                    if(world.TradeContacts.saw!=0) throw new Exception("Empty saw");
+                    town.Sites[1].Stores[(int)Good.Log]=1;
+                    Wait(()=>world.TradeContacts.saw>0);
+                    Hold();
+                    if(town.Sites[1].ReadyCount!=0 || !Save()) throw new Exception("Mid-cut checkpoint");
+                    View("FirstCut");
+                    break;
+                case 4:
+                    StartValley(saved);
+                    if(world.TradeContacts.saw!=0) throw new Exception("Restore repeated first cut");
+                    Wait(()=>town.Sites[1].MadeToday>0);
+                    if(world.TradeContacts.saw!=2) throw new Exception("Remaining passes "+world.TradeContacts);
+                    world.VerifyTrades();
+                    View("Boards");
+                    break;
+                case 5:
+                    Start(Kind.Sawmill);
+                    town.Sites[1].Stores[(int)Good.Log]=1;
+                    Wait(()=>world.TradeContacts.saw==1);
+                    town.Suspend(1);
+                    for(int n=0;n<100;n++) Advance(.05f);
+                    if(world.TradeContacts.saw!=1 || town.Sites[1].MadeToday>0)
+                        throw new Exception("Suspended saw kept cutting");
+                    View("Stopped");
+                    break;
+                case 7:
+                    Wait(()=>town.Workers.Exists(w=>w.Cargo==Good.Stone));
+                    if(world.TradeContacts.skip!=1) throw new Exception("Repeated stone pickup");
+                    View("Handoff");
+                    break;
+                case 6:
+                case 8:
+                case 9:
+                case 10:
+                    Start(Kind.Quarry);
+                    if(step==8) town.SetCopper(town.Sites[1],true);
+                    if(step==9) nature=false;
+                    if(step==10) world.Focus(18,18);
+                    reduced=step==8;
+                    Wait(()=>town.Workers.Exists(w=>w.Task==Work.Processing && w.SiteIndex==1));
+                    var crew=town.Workers.Find(w=>w.Task==Work.Processing && w.SiteIndex==1);
+                    var material=step==8 ? Good.Copper : Good.Stone;
+                    if(crew.Product!=material) throw new Exception("Unexpected quarry product");
+                    int duration=crew.Timer;
+                    Wait(()=>crew.Timer<=duration*.6f);
+                    if(world.TradeContacts.skip!=0) throw new Exception("Early skip");
+                    Wait(()=>crew.Timer<=duration*.55f);
+                    int expected=step<=8 ? 1 : 0;
+                    if(world.TradeContacts.skip!=expected) throw new Exception("Skip pickup "+step+" "+world.TradeContacts);
+                    if(step==6) world.CheckSkip(1,true,1,0);
+                    Hold();
+                    if(step==6)
+                    {
+                        world.RotateMap(90);
+                        world.Focus(-7,-1);
+                        world.Refresh(0);
+                        world.CheckSkip(1,true,1,0);
+                        View("LoadedSkip");
+                        break;
+                    }
+                    nature=true;
+                    FrameWorkshop(-7,-1,2.1f);
+                    Wait(()=>crew.Cargo==material);
+                    if(world.TradeContacts.skip!=expected) throw new Exception("Late or repeated skip");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         int shiftShots;
         ProofAction CheckTradeShift(int step)
         {
