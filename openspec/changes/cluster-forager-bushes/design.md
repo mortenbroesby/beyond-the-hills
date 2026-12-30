@@ -17,3 +17,7 @@ Distance affects first delivery. Test early food and established villages, crowd
 ## Replay fixture boundary
 
 The two developer settlements launch mid-season with six mature or growing bushes. Treat these as hand-painted starting scenery. Pin their original coordinates before the first tick. The Building Rush delivery check needs the original walk times to exercise the exact mill release. All subsequent automatic planting uses the new groups, including in those settlements. Keep the existing trace assertions and capacity.
+
+## Admission timing
+
+The Easy 1 empty-bread run still admits its seventh resident on day four tick 452, with a two-loaf gap at the third dawn. The first bakery now also completes on day four. Check that the seventh resident has already joined while the bakery is still unfinished. Keep the four fixed start cases, exact admission days and zero-gap requirement.
