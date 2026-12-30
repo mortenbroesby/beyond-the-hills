@@ -10,3 +10,11 @@ Both map roles SHALL show current day, phase, time and a visual indication of pr
 #### Scenario: Light changes
 - **WHEN** a day passes
 - **THEN** dawn warms to daylight, sunset gives way to cool moonlight with lit windows and the next dawn arrives continuously without changing schedules or exposing unknown terrain
+
+### Requirement: Panoramic field clock
+The open meadow and trail SHALL show a legible miniature fjord with smoothly changing daylight without shifting controls.
+
+#### Scenario: Watching the sky
+- **WHEN** time advances between printed marks and through dawn, dusk or midnight
+- **THEN** the painted scene remains registered while the sky and celestial light change continuously with simulation time
+- **AND** pausing stops the movement without obscuring the date or changing the clock target

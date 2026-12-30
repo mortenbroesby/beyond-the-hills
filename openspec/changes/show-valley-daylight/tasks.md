@@ -8,3 +8,8 @@
 - Release simulation passed 74 groups including 03:00 rollover, 12:00 noon, 20:00 supper, 22:00 night and midnight. Strict OpenSpec and cumulative coverage passed.
 - Unity Mac `-valleyScenario daylight` passed at 390×844 and 844×390 after integrating the mayor changes. Verified daily report access, paused and accelerated time, restore, rollover, both roles and room header.
 - Compare [dawn](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SkyClock/Dawn.png), [noon](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SkyClock/Noon.png), [sunset](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SkyClock/Sunset.png) and [night](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SkyClock/Night.png) on the same staged village. Review the [portrait clock](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SkyClock/Moon.png) on a physical phone before closing human acceptance. Seasons remain separate.
+
+## Panoramic field clock
+
+- [ ] 2.1 Paint the panorama and sample the day cycle without changing schedule, labels or input.
+- [ ] 2.2 Verify visual continuity, pause, clock interaction and phone and wide captures in the packaged player.

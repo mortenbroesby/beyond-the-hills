@@ -9,3 +9,7 @@ Gradually change the landscape, fog, buildings, shadows and character light. Pre
 ## Evidence
 
 Compare fixed-camera dawn, noon, sunset and night in both orientations. Check schedule boundaries, pause, speed, save/load, roles and rollover. Keep real phone acceptance open.
+
+## Panoramic clock · Decision 27
+
+Use a fixed painted landscape under a brass edge, with sun and moon movement and colour easing sampled from DayTick rather than the ten-minute caption. Keep the date, phase and pause text live on a shaded field. Preserve the existing trail target, safe area and report access. Keep the compact circular clock in rooms and in the classic three-line HUD. Check dawn, sunset, pause and rollover in the player before adoption.
