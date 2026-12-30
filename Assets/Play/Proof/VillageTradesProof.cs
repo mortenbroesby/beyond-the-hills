@@ -475,6 +475,190 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckBreadWork(int step)
+        {
+            if(step==0) return ProofAction.Hold;
+            if(step==1)
+            {
+                CheckBreadShift(1);
+                SeedStudy(Study.Milling);
+                SeedStudy(Study.BatchBaking);
+                town.DayTick=1700;
+                town.Sites[1].Suspended=true;
+                town.Sites[2].Stores[(int)Good.Grain]=1;
+                town.Sites[3].NextBreadBonus=true;
+                nature=true;
+                reduced=false;
+                world.Refresh(0);
+                return ProofAction.Hold;
+            }
+            var mill=town.Sites[2];
+            var bakery=town.Sites[3];
+            void Until(Func<bool> ready)
+            {
+                for(int n=0;n<800 && !ready();n++) Advance(.05f);
+                if(!ready()) throw new Exception($"Missing bread stage {step} {mill.Status} / {bakery.Status}");
+            }
+            void Frame(Site s,string title)
+            {
+                if(visit==null)
+                {
+                    FrameWorkshop(s.X,s.Z,narrow ? 3.2f : 2.3f);
+                    world.Refresh(0,reduced);
+                }
+                world.VerifyBreadShift(reduced);
+                toast="";
+                Shot(title);
+            }
+            switch(step)
+            {
+                case 2:
+                    world.RotateMap(-45);
+                    Frame(mill,"Waiting");
+                    break;
+                case 3:
+                    Until(()=>town.InsideAtWork(mill)?.Timer<=55);
+                    Frame(mill,"Grinding");
+                    world.CheckBatch(mill,"Grinding");
+                    if(world.BatchContacts<1 || !Save()) throw new Exception("Mill contact or save");
+                    break;
+                case >=4 and <=11:
+                    world.RotateMap(45);
+                    Frame(mill,"Mill"+(step-3));
+                    world.CheckBatch(mill,"Grinding");
+                    break;
+                case 12:
+                    var running=world.CheckBatch(mill,"Grinding");
+                    int heard=world.BatchContacts;
+                    paused=true;
+                    Advance(.25f);
+                    if(running!=world.CheckBatch(mill,"Grinding") || heard!=world.BatchContacts)
+                        throw new Exception("Mill on pause");
+                    town.Suspend(2);
+                    world.Refresh(0);
+                    world.CheckBatch(mill,"Waiting");
+                    if(mill.Stores[(int)Good.Grain]!=1 || mill.ReadyCount!=0) throw new Exception("Lost mill input");
+                    Frame(mill,"Stopped");
+                    paused=false;
+                    break;
+                case 13:
+                    StartValley(saved);
+                    break;
+                case 14:
+                    world.RotateMap(-45);
+                    Frame(mill,"Restored");
+                    world.CheckBatch(mill,"Grinding");
+                    if(world.BatchContacts!=0) throw new Exception("Replayed grind");
+                    break;
+                case 15:
+                    SelectSite(2,true);
+                    PressOrder(MapCommand.Inside);
+                    Advance(.1f);
+                    world.CheckBatch(mill,"Grinding");
+                    Frame(mill,"Stone");
+                    break;
+                case 16:
+                    Back();
+                    nature=false;
+                    Until(()=>mill.ReadyCount>0);
+                    if(mill.Stores[(int)Good.Grain]!=0 || mill.ReadyCount+town.Carried(Good.Flour)!=2 ||
+                        town.Flow(0,Good.Flour).Made!=2 || world.BatchContacts!=0) throw new Exception("Flour balance or mute");
+                    world.CheckBatch(mill,"Waiting");
+                    Frame(mill,"Flour");
+                    break;
+                case 17:
+                    nature=true;
+                    world.Focus(18,18);
+                    Until(()=>town.InsideAtWork(bakery)?.Timer<=57);
+                    if(world.BatchContacts!=0) throw new Exception("Distant dough");
+                    world.RotateMap(25);
+                    Frame(bakery,"Kneading");
+                    world.CheckBatch(bakery,"Kneading");
+                    break;
+                case >=18 and <=25:
+                    world.RotateMap(45);
+                    Frame(bakery,"Roll"+(step-17));
+                    world.CheckBatch(bakery,"Kneading");
+                    break;
+                case 26:
+                    SelectSite(3,true);
+                    PressOrder(MapCommand.Inside);
+                    Until(()=>town.InsideAtWork(bakery)?.Timer==47);
+                    world.CheckBatch(bakery,"Kneading");
+                    if(world.BatchContacts!=1) throw new Exception("Room contact count "+world.BatchContacts);
+                    Frame(bakery,"Rolling");
+                    break;
+                case 27:
+                    Back();
+                    if(!Save()) throw new Exception("Save dough");
+                    town.Suspend(3);
+                    world.Refresh(0);
+                    world.CheckBatch(bakery,"Waiting");
+                    if(bakery.Stores[(int)Good.Flour]!=1 || bakery.ReadyCount!=0) throw new Exception("Lost bakery input");
+                    Frame(bakery,"Suspended");
+                    break;
+                case 28:
+                    StartValley(saved);
+                    break;
+                case 29:
+                    world.RotateMap(-20);
+                    Until(()=>town.InsideAtWork(bakery)?.Timer==31);
+                    Frame(bakery,"LastRoll");
+                    world.CheckBatch(bakery,"Kneading");
+                    break;
+                case 30:
+                    Advance(.05f);
+                    Frame(bakery,"IntoOven");
+                    world.CheckBatch(bakery,"Baking");
+                    if(town.Flow(0,Good.Bread).Made!=0 || bakery.ReadyCount!=0) throw new Exception("Premature bread");
+                    break;
+                case 31:
+                    SelectSite(3,true);
+                    PressOrder(MapCommand.Inside);
+                    world.CheckBatch(bakery,"Baking");
+                    world.TurnRoom(1);
+                    Frame(bakery,"InsideOven");
+                    break;
+                case 32:
+                    Back();
+                    reduced=true;
+                    Advance(.2f);
+                    world.CheckBatch(bakery,"Baking");
+                    Frame(bakery,"QuietOven");
+                    break;
+                case 33:
+                    reduced=false;
+                    Until(()=>bakery.ReadyCount>0);
+                    if(town.Flow(0,Good.Bread).Made!=3 || bakery.ReadyCount+town.Carried(Good.Bread)!=3 ||
+                        bakery.Stores[(int)Good.Flour]!=0) throw new Exception("Bonus counter balance");
+                    world.CheckBatch(bakery,"Waiting");
+                    Frame(bakery,"Counter");
+                    break;
+                case 34:
+                    FourCottages();
+                    town.SetStock(Good.Flour,1);
+                    town.SetStock(Good.Bread,0);
+                    var shop=new Site { Kind=Kind.Bakery, Complete=true, X=5,Z=0 };
+                    town.RegisterSite(shop);
+                    Until(()=>town.InsideAtWork(shop)!=null);
+                    var baker=town.InsideAtWork(shop);
+                    if(baker.Timer>=ProductionCatalog.Batch(Good.Bread).Ticks || town.WorkSaving(baker)==0)
+                        throw new Exception("Expected shorter shift");
+                    Until(()=>baker.Timer==31);
+                    Frame(shop,"ShortShift");
+                    world.CheckBatch(shop,"Kneading");
+                    break;
+                case 35:
+                    var fast=town.Sites[town.Sites.Count-1];
+                    Advance(.05f);
+                    world.CheckBatch(fast,"Baking");
+                    Frame(fast,"ShortBake");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
+
         ProofAction CheckGrainBind(int step)
         {
             if(step==0) return ProofAction.Hold;
@@ -830,13 +1014,14 @@ namespace Hills
             Observe(1,farm.ReadyCount==1,"WaitingSheaf",farm.X,farm.Z,2.1f);
             Observe(2,mill.Stores[(int)Good.Grain]>0,"MillInput",mill.X,mill.Z,2.2f);
             Observe(4,mill.ReadyCount>0,"WaitingFlour",mill.X,mill.Z,2.2f);
-            if((shiftShots&8)==0 && town.Baking(bakery))
+            bool inOven=town.Baking(bakery) && town.InsideAtWork(bakery)?.Timer<=30;
+            if((shiftShots&8)==0 && inOven)
             {
                 world.Refresh(0,true);
                 world.VerifyBreadShift(true);
                 world.VerifyBreadShift(false);
             }
-            Observe(8,town.Baking(bakery),"BusyOven",bakery.X,bakery.Z,2.65f);
+            Observe(8,inOven,"BusyOven",bakery.X,bakery.Z,2.65f);
             Observe(16,bakery.ReadyCount==2,"FreshLoaves",bakery.X,bakery.Z,2.1f);
             Observe(32,town.Available(Good.Bread)>=4,"HallLoaves",0,0,2.4f);
             Observe(64,town.Today.Supper>0,"AfterSupper",0,0,2.4f);

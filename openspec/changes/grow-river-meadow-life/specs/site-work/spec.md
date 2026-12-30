@@ -38,3 +38,10 @@ The game SHALL make current work, its physical handoffs and the end of a shift o
 - **THEN** loose stems close between the hands before the tied sheaf is carried, and only the finished harvest grants one unit of grain
 - **AND** a cancelled harvest restores the standing crop and a paused or restored bind never repeats a sound
 - **AND** roots retain their hoe and produce basket
+
+#### Scenario: One active batch inside and outside
+
+- **WHEN** a miller or baker works on the bread route
+- **THEN** the input leaves the waiting shelf for the work surface, grinding follows mill work, and kneading precedes loaves in the hot oven
+- **AND** both views show the same phase even after a restore, and a suspended batch returns its input with no finished goods or continuing work sounds
+- **AND** completion shows the actual yield including researched bonuses, counting any immediate pickup only once
