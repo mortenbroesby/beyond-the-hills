@@ -110,6 +110,7 @@ namespace Hills
             if(Poles.Exists(p=>p.Z==z && Math.Abs(p.X-RiverX(z))<=DeckReach(z))) return "Move the pole off the deck";
             if(Turbines.Exists(p=>p.Z==z && Math.Abs(p.X-RiverX(z))<=DeckReach(z))) return "Move the turbine off the deck";
             for(int i=-DeckReach(z);i<=DeckReach(z);i++) if(MachineAt(RiverX(z)+i,z)!=null) return "Move equipment off the deck";
+            if(HarbourStarted && CutsChannel(z)) return "Keep the harbour route clear";
             if(NearYard(z)) return "Leave 2 tiles beside buildings";
             if(Workers.Exists(w=>w.Task==Work.Fishing && w.PickupZ==z)) return "A fisher is using this bank";
             if(BridgeBuilder!=null) return "Finish the current bridge first";
@@ -205,7 +206,7 @@ namespace Hills
         {
             if(Bridges==null || Bridges.Count>Width) return false;
             var rows=new HashSet<int>();
-            bool Add(int z) => BridgeChannel(z) && !NearYard(z) && rows.Add(z) && !rows.Contains(z-1) && !rows.Contains(z+1);
+            bool Add(int z) => BridgeChannel(z) && !NearYard(z) && (!HarbourStarted || !CutsChannel(z)) && rows.Add(z) && !rows.Contains(z-1) && !rows.Contains(z+1);
             foreach(int z in Bridges) if(!Add(z)) return false;
             int builders=0;
             foreach(var w in Workers)

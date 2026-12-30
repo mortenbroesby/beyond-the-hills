@@ -183,3 +183,7 @@ In River Meadow, connect the first gallery discovery to an additional field crop
 ### Meet the travelling household on the trail · 5.1.2
 
 Under decisions 03, 05, 08, 13, 16, 18 and 27, connect a voluntary repair at the wild orchard to the existing travelling household. Show the names and the pack cost before committing. Keep the apple seedling, ordinary unassisted families, shelter and admission rules intact.
+
+## 5.1.3 · Restore two landings
+
+Under decisions 03, 05, 11, 12, 17, 24 and 27, begin the harbour with a playable freight route in River Meadow. Runa can survey both ends, repair each with her own timber and send one real load round the bend. Preserve ordinary shore fishing, the first crossing and both openings. Follow the [harbour trial](../../sculpt-fjord-valleys/design.md#later-harbour-trial) before extending this to trade.

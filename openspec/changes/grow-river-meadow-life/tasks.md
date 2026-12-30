@@ -609,3 +609,16 @@ The replay sets four village coins, positions Runa by the seam and near the door
 The replay advances the simulation for travel and dawn. After the cousins meet at their door it adds two stones and one plank to separate packs to check custody on reload. These are test supplies. The focused Release Tests run with `--trail-family` and the full suite passed. Tests include founding after the repair, no borrowing from village stock, insufficient meals or beds, a single shelter extension, farewell, timeout and twelve seeds keeping Signe and Nils distinct.
 
 **Player review.** Packaged Mac `trail-family` and `dock` passed at 1280×720, 390×844 and 844×390. Reviewed the screens with game-ui-review. Both choices fit the rumour card. The phone joystick stays anchored at lower left through rest, drag and release before and after founding. Desktop `recovery` rejected a foreign build and restored the current save. `seven-places`, `travelling-family`, `personal-welcome`, `role-tab`, `smith-lesson`, `ember-turnips`, `red-door` and `bridge-margin` passed. Web and physical devices were untested in this slice. Together with #627 and #631 this completes 5.1.2. The harbour, pass and return journey remain open in 5.1.3.
+
+### Harbour and pass within 5.1.3
+
+- [x] Harbour 1 Test both openings, known banks, water clearance, pending and completed spans, sauna conflicts, separate personal repairs and same-build recovery.
+- [x] Harbour 2 Carry one log by skiff. Check cancellation before launch, pause, midstream restore, role change, a full pack, single receipt and an empty return.
+- [ ] Harbour 3 Show the two repair choices, cost and crossing implications, cargo and travel from the world. Review the skiff at eight bearings and controls at three sizes.
+- [ ] Harbour 4 Follow a timber load from collection to use. Compare elapsed time and storage pressure with walking. Demonstrate fishing and trade traffic.
+- [ ] Pass 1 Open a mountain pass by choice and show its effects on connected trade.
+- [ ] Pass 2 Return with village-made equipment, lodging, transport and a companion. Verify in play after handoff and recovery.
+
+**Harbour 1–2 simulation evidence.** Run `dotnet run -c Release --project Tests -- --harbour`. The two openings and both terrain choices passed. On seed 9 Runa walked to (7,16) and (16,31). The tests pay one personal log per landing, hold the hall balance steady during repair, reserve both ends and check the same legal bridge suggestion before and after. No current bridge site fits the bend. The test injects spans and pending orders on rows 14, 22 and 33 to exercise the two-tile margins and channel independently of the straight-reach filter. It checks sauna conflicts in both orders.
+
+Both directions sample the pointed hull against the river at each of 201 positions. The 200-tick trip carried a freshly cut log, including its seed, through a zero-time step and same-build recovery halfway along. The village run changed roles mid-trip. A full pack left cargo aboard. One receipt and an empty return passed. Invalid duration, overload, lost repairs and occupied banks failed validation. The tests supply the second repair log and fresh timber. The player controls, actual skiff views, traffic and walking comparison are still open. No player acceptance claimed for 5.1.3.

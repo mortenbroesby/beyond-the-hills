@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+if(args.Contains("--harbour")) { HarbourChecks.Run(); return; }
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
 if(args.Contains("--trail-family")) { TrailFamilyChecks.Run(); return; }
 if(args.Contains("--smith-lesson")) { SmithLessonChecks.Run(); return; }
@@ -73,6 +74,7 @@ FurnishingChecks.Run();
 RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;
 RiverReachChecks.Run();
+HarbourChecks.Run();
 ProvisionChecks.Run();
 VillageScenarioChecks.Run();
 if(args.Contains("--scenarios")) return;
