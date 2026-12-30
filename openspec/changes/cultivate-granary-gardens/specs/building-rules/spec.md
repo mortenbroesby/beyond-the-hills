@@ -17,3 +17,8 @@ A completed farm SHALL have a worn earth surround while players retain control o
 - **WHEN** a farmer cuts grain and the game is saved and restored
 - **THEN** stubble identifies harvested ground until sowing
 - **AND** planting and harvest totals remain unchanged
+
+#### Scenario: Breeze over the planted rows
+- **WHEN** living crops are viewed outdoors with motion enabled
+- **THEN** a travelling breeze bends raised tips and the same motion follows their shadows while bulbs and soil stay planted
+- **AND** reduced motion stops the breeze and cut straw and carried loads stay independent

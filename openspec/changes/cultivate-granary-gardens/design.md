@@ -13,3 +13,7 @@ Use the existing terrain road surface with independent granary coverage on compl
 ## Risks / Trade-offs
 
 Check overlap with quarry mask, adjoining farms, ground already planted and rotated entrances. Avoid per-frame geometry work and test harvest interruption. Preserve same-build state only.
+
+## Motion and lighting review
+
+The first player pass showed the shared timber finish on standing foliage. Give planted crops soft two-sided light and a shared outdoor material. Drive small bending waves and matching shadow projection from world position and the existing presentation clock, suppressing motion when reduced. Keep worker loads, previews, stubble and buildings on their existing materials. Use one cached mesh per plant type and stage. Check a steady camera in the packaged player across a gust and with reduced motion.
