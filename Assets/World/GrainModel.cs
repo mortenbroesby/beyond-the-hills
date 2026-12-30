@@ -192,7 +192,7 @@ namespace Hills
             return m.Finish("Scored rye loaf");
         }
 
-        internal static Mesh Sheaf()
+        internal static Mesh Sheaf(bool bound=true)
         {
             var m=new GrainModel();
             var up=Vector3.up;
@@ -207,7 +207,7 @@ namespace Hills
                 m.Ear(head,head+up*.117f+offset*.025f,tint);
             }
             Color cord=new Color32(126,58,27,255);
-            for(int i=-1;i<=1;i++)
+            for(int i=-1;bound && i<=1;i++)
             {
                 var at=up*(i*.025f);
                 m.Stem(12,(at-up*.014f,.081f,cord),(at,.092f,cord*1.4f),(at+up*.014f,.081f,cord));
@@ -217,7 +217,7 @@ namespace Hills
                 var p=m.points[i];
                 m.points[i]=new Vector3(p.y,-p.x,p.z);
             }
-            return m.Finish("Bound sheaf");
+            return m.Finish(bound ? "Bound sheaf" : "Cut stalks");
         }
 
         Mesh Finish(string name)

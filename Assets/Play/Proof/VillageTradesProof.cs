@@ -475,6 +475,142 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckGrainBind(int step)
+        {
+            if(step==0) return ProofAction.Hold;
+            if(step==1 || step==20 || step==24)
+            {
+                CheckBreadShift(1);
+                nature=true;
+                reduced=step==20;
+                var plot=town.Sites[1];
+                plot.Field[0].Crop=step==20 ? Crop.Barley : step==24 ? Crop.Carrot : Crop.Wheat;
+                plot.Beds[0]=plot.RipeAt(0);
+                if(!reduced) town.DayTick=1800;
+                world.RotateMap(90);
+                return ProofAction.Hold;
+            }
+            var farm=town.Sites[1];
+            var (x,z)=farm.BedAt(0);
+            Worker Farmer() => town.Workers.Find(w=>w.SiteIndex==1 && w.Field==0 &&
+                w.Task is Work.Harvest or Work.CarrySheaf);
+            void Until(int ticks)
+            {
+                for(int n=0;n<800;n++)
+                {
+                    var w=Farmer();
+                    if(w!=null && (ticks==0 ? w.Task==Work.CarrySheaf :
+                        w.Task==Work.Harvest && w.Timer==ticks && w.Steps==0 && w.X==x && w.Z==z)) return;
+                    Advance(.05f);
+                }
+                throw new Exception("Missing harvest tick "+ticks);
+            }
+            void Frame(string name,int phase)
+            {
+                world.Size=zoom=narrow ? 2.4f : 1.65f;
+                world.Focus(x,z);
+                world.Refresh(0,reduced);
+                world.CheckHarvest(Farmer(),phase);
+                if(farm.Beds[0]!=(phase==3 ? 0 : Site.Ripe) ||
+                    town.Flow(0,Good.Grain).Made!=(phase==3 ? 1 : 0)) throw new Exception("Harvest balance");
+                toast="";
+                Shot(name);
+            }
+            switch(step)
+            {
+                case 2:
+                    Until(14);
+                    Frame("Cut",0);
+                    break;
+                case 3:
+                    Until(11);
+                    Frame("Gather",1);
+                    if(world.HarvestContacts!=1) throw new Exception("Missing cut");
+                    break;
+                case 4:
+                    Until(7);
+                    Frame("Gathered",1);
+                    if(!Save()) throw new Exception("Save during binding");
+                    break;
+                case 5:
+                    var worker=Farmer();
+                    paused=true;
+                    var grip=world.CheckHarvest(worker,1);
+                    Advance(.5f);
+                    if(world.HarvestContacts!=1 || world.CheckHarvest(worker,1)!=grip || worker.Timer!=7)
+                        throw new Exception("Binding moved during pause");
+                    town.Suspend(1);
+                    world.Refresh(0);
+                    world.CheckHarvest(worker,4);
+                    if(farm.Beds[0]!=Site.Ripe || town.Flow(0,Good.Grain).Made!=0) throw new Exception("Cancel harvest");
+                    Shot("Cancelled");
+                    paused=false;
+                    break;
+                case 6:
+                    StartValley(saved);
+                    break;
+                case 7:
+                    world.RotateMap(90);
+                    Frame("Restored",1);
+                    if(Farmer().Timer!=7 || world.HarvestContacts!=0) throw new Exception("Restore binding");
+                    break;
+                case 8:
+                    Until(6);
+                    Frame("Tie",2);
+                    if(world.HarvestContacts!=1) throw new Exception("Missing knot");
+                    break;
+                case >=9 and <=16:
+                    world.RotateMap(45);
+                    Frame("Knot"+(step-8),2);
+                    if(world.HarvestContacts!=1) throw new Exception("Repeated knot");
+                    break;
+                case 17:
+                    Until(2);
+                    Frame("Lift",2);
+                    break;
+                case 18:
+                    Until(0);
+                    Frame("Carry",3);
+                    break;
+                case 19:
+                    for(int i=0;i<200 && farm.ReadyCount==0;i++) Advance(.05f);
+                    if(farm.Ready!=Good.Grain || farm.ReadyCount!=1) throw new Exception("Farm gate");
+                    world.VerifyBreadShift(false);
+                    world.RotateMap(-90);
+                    FrameWorkshop(farm.X,farm.Z,2.1f);
+                    Shot("Gate");
+                    break;
+                case 21:
+                    world.Focus(18,18);
+                    Until(10);
+                    if(world.HarvestContacts!=0) throw new Exception("Distant cut");
+                    Frame("ReducedGather",1);
+                    break;
+                case 22:
+                    nature=false;
+                    Until(4);
+                    Frame("ReducedTie",2);
+                    if(world.HarvestContacts!=0) throw new Exception("Muted knot");
+                    break;
+                case 23:
+                    Until(0);
+                    Frame("ReducedCarry",3);
+                    break;
+                case 25:
+                    Until(6);
+                    FrameWorkshop(x,z,1.65f);
+                    world.CheckCarrot(Farmer(),false);
+                    Shot("Hoe");
+                    break;
+                case 26:
+                    Until(0);
+                    world.CheckCarrot(Farmer(),true);
+                    Shot("Basket");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFoodCart(int step)
         {
             if(step==0) return ProofAction.Hold;

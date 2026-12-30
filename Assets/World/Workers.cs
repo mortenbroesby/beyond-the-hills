@@ -464,6 +464,8 @@ namespace Hills
             public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle,Plane,Dust,Apron;
             public float WheelAngle;
             public FoodTrip Food;
+            public int HarvestTimer;
+            public bool ShowingGrain;
             public MeshFilter Filter,ToolFilter;
             public Vector2 Previous, Velocity;
             public bool Positioned;
@@ -1004,17 +1006,43 @@ namespace Hills
                 bool picking=w.HammerPickup>0 && !reduced;
                 float toolReach=picking ? Sin(PI*w.HammerPickup/Worker.PickupDuration) : 0;
                 var load=picking || firing ? null : casting ? (w.Adventurer ? rods[town.RodTier] : rod) : w.Catch ? trout : fitting ? null : CarriedMesh(w);
-                actor.Solid.enabled=load!=null;
+                bool reaping=Reaping(w);
+                bool binding=reaping && w.Timer<=BindTicks;
+                actor.Solid.enabled=binding || load!=null;
                 actor.Bundle.enabled=!firing && !picking && !fitting && load==null && w.Cargo!=Good.None;
                 if(load) actor.Filter.sharedMesh=load;
                 float strike=0, lift=0;
                 bool atPlot=Town.FieldJob(w.Task) && w.Task!=Work.CarrySheaf && w.Steps==0 &&
                     town.Sites[w.SiteIndex].BedAt(w.Field)==(w.X,w.Z);
-                bool fieldTool=atPlot && (w.Task is Work.Till or Work.Harvest);
+                if(reaping)
+                {
+                    // Work along the furrow even after a checkpoint has lost
+                    // the transient heading from the walk to the plot.
+                    actor.Heading=Vector3.back;
+                    HarvestSound(actor);
+                }
+                bool grain=binding || load==sheaf;
+                if(actor.ShowingGrain!=grain)
+                {
+                    actor.ShowingGrain=grain;
+                    actor.Solid.sharedMaterial=grain ? solidSurface : figureWood;
+                }
+                actor.HarvestTimer=reaping ? w.Timer : 0;
+                bool fieldTool=atPlot && !binding && (w.Task is Work.Till or Work.Harvest);
                 if(fieldTool)
                 {
                     lift=reduced ? .46f : 1;
-                    if(!reduced) strike=Pow(Sin(PI*(w.Timer%16)/16),2);
+                    if(!reduced)
+                    {
+                        float left=w.Timer-(float)town.Fraction;
+                        strike=reaping && left<16 ? SmoothStep(0,1,InverseLerp(16,BindTicks,left)) :
+                            Pow(Sin(PI*(w.Timer%16)/16),2);
+                    }
+                }
+                else if(binding)
+                {
+                    weight=0;
+                    GatherStalks(actor,reduced,out feed,out toolReach);
                 }
                 else if(atPlot) toolReach=reduced ? .45f : Pow(Sin(PI*(w.Timer%20)/20),2);
                 if(chopping)
@@ -1211,7 +1239,7 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=planing ? ResidentRig.Hold.Plane : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
+                    var hold=binding ? ResidentRig.Hold.Bind : planing ? ResidentRig.Hold.Plane : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
                         actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : pushing ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
@@ -1263,7 +1291,12 @@ namespace Hills
                     actor.Wheels.transform.localPosition=facing*new Vector3(0,.18f,.54f);
                     actor.Wheels.transform.localRotation=facing*Quaternion.Euler(actor.WheelAngle,0,0);
                 }
-                if(foodCart) PlaceFoodCart(actor,load,facing);
+                if(binding)
+                {
+                    actor.Solid.transform.localPosition=facing*new Vector3(0,feed.y,feed.z);
+                    actor.Solid.transform.localRotation=facing;
+                }
+                else if(foodCart) PlaceFoodCart(actor,load,facing);
                 else if(load)
                 {
                     actor.Solid.transform.localScale=load==loaf ? Vector3.one*.68f : Vector3.one;
