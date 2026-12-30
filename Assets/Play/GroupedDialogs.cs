@@ -117,7 +117,7 @@ namespace Hills
                 displayedNotice=notice;
                 restoreButton.SetEnabled(saved!=null);
                 saveStatus.text=ShowingNotice ? toast :
-                    saved==null ? "Autosave every minute of valley time" : "Last save   /   "+saved.When;
+                    saved==null ? "Autosave every minute of valley time" : SavedValleyLabel+"\nSaved "+saved.When;
             }
         }
 
@@ -205,10 +205,21 @@ namespace Hills
             body.style.left=(hudOrigin.x+W*scale/2)/unit-width/2;
             body.style.top=(hudOrigin.y+H*scale/2)/unit-height/2;
             string heading=panel switch {
-                Panel.Lighting=>"Lighting", Panel.Scenarios=>"Scenarios", Panel.Settings=>"SETTINGS", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
+                Panel.Lighting=>"Lighting", Panel.Scenarios=>"Scenarios", Panel.Settings=>"Settings", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
                 Panel.Remove=>town.Sites[site].Complete ? "Demolish building" : "Cancel build", _=>"Quit"
             };
-            var title=Caption(body,heading,panel==Panel.Settings ? 20 : scenarios ? 29 : narrow ? 21 : 25,"heading");
+            var crest=panel switch {
+                Panel.Remove=>MarkArt.Anvil, Panel.StartOver or Panel.Scenarios=>MarkArt.Road,
+                Panel.Quit=>MarkArt.Home, Panel.Lighting=>MarkArt.Power, _=>MarkArt.Journal
+            };
+            var tile=FjordRegion(crest);
+            var icon=new Image { image=fjordActions, pickingMode=PickingMode.Ignore };
+            icon.style.position=Position.Absolute;
+            PositionAt(icon,new Rect(11,10,42,42));
+            SetRegion(icon,new Rect(tile.x/fjordActions.width,1-tile.yMax/fjordActions.height,
+                tile.width/fjordActions.width,tile.height/fjordActions.height));
+            body.Add(icon);
+            var title=Caption(body,heading,narrow ? 22 : 25,"heading");
             if(panel==Panel.Settings) title.style.top=10;
             if(settings) Caption(body,VersionLabel,14,"version");
             else title.style.top=17;
@@ -245,7 +256,7 @@ namespace Hills
         void Group(VisualElement parent,string title)
         {
             var group=Part(parent,"group");
-            Caption(group,title,13);
+            Caption(group,title,14);
             Part(group,"rule");
         }
 
@@ -362,7 +373,7 @@ namespace Hills
                 var saves=columns ? Part(layout,"column") : layout;
                 DialogAction(saves,"Lighting",()=>Open(Panel.Lighting)).AddToClassList("tertiary");
                 Group(saves,temporary ? "TRIAL · RESETS ON EXIT" : town.StressTest ? "TEST SAVE" : "CHECKPOINT");
-                saveStatus=Caption(saves,"",16,"status");
+                saveStatus=Caption(saves,"",15,"status");
                 var buttons=columns ? saves : Part(saves,"pair");
                 DialogAction(buttons,temporary ? "Checkpoint" : "Save now",()=> { if(Save()) Notice(temporary ? "Trial checkpoint" : "Valley saved"); });
                 if(columns) buttons.AddToClassList("saves");
@@ -431,7 +442,7 @@ namespace Hills
                     }
                 });
             else ReturnAction(footer,"Go back",false);
-            DialogAction(footer,"Confirm",()=>
+            var confirm=DialogAction(footer,"Confirm",()=>
             {
                 if(panel==Panel.Quit) Application.Quit();
                 else if(panel==Panel.StartOver && town?.StressTest==true) LoadCrowd(true);
@@ -443,7 +454,10 @@ namespace Hills
                     Deselect();
                     Map();
                 }
-            },true).SetEnabled(!blocked);
+            },true);
+            confirm.Q<TextLabel>().text=panel==Panel.Quit ? "Quit" : panel==Panel.StartOver ?
+                town?.StressTest==true ? "Restart test" : "New valley" : building.Complete ? "Demolish" : "Cancel build";
+            confirm.SetEnabled(!blocked);
         }
     }
 }

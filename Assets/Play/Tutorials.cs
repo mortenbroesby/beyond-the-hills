@@ -45,7 +45,8 @@ namespace Hills
             else
             {
                 Topic(65,Lesson.Village,MarkArt.Hall,"Run the village","Found the hall, make planks and plan a crossing.");
-                Portrait(town.Player,x+width/2-31,y+166,62);
+                if(town.Adventurer>=0) Portrait(town.Adventurer,x+width/2-31,y+166,62);
+                else ActionIcon(x+width/2-31,y+166,62,MarkArt.Boot);
                 Label(x+14,y+234,width-28,88,"For fishing, farming and mining, guide Runa and open Actions → Tools → View and help → Tutorials.",16);
             }
             if(Button(x,y+353,width,town.Tutorial==Lesson.Off ? "Back to free play" : "End tutorial",size:17))
