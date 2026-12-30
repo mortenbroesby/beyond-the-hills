@@ -19,3 +19,7 @@ The painted inn SHALL offer understandable replies, explorable places, remembere
 - **WHEN** a seated player selects one to three stones
 - **THEN** she may change the selection before confirming and sees her take, Edda’s legal response and any result from the actual round
 - **AND** leaving before confirmation never plays a turn
+
+#### Scenario: An inset phone at the inn
+- **WHEN** Edda speaks on a screen with a bottom safe inset
+- **THEN** the dialogue background reaches the physical bottom edge while the replies stay above the inset

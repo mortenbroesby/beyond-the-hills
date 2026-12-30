@@ -35,7 +35,8 @@ namespace Hills
             float side=(W-306)/2;
             if(!innShade) innShade=DialogueShade(false);
             if(around && !tableShade) tableShade=DialogueShade(true);
-            Picture(new Rect(0,y-88,W,height+88),around ? tableShade : innShade);
+            // Shade the entire canvas. Replies stay inside the safe area.
+            Picture(Rect.MinMaxRect(fullScreen.xMin,y-88,fullScreen.xMax,fullScreen.yMax),around ? tableShade : innShade);
             float speech=around ? side-x-8 : split ? width*.46f : width;
             float top=split ? y+(height-114)/2 : y;
             var prior=alignment;

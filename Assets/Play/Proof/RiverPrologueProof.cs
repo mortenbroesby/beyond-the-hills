@@ -43,6 +43,12 @@ namespace Hills
                     StartValley(null,t);
                     ShowInnPage(InnPage.Door); Shot("Door"); break;
                 case 2:
+                    {
+                        var wash=artLayer.Query<Image>().ToList().Find(i=>i.image==innShade);
+                        if(wash==null || wash.style.top.value.value+wash.style.height.value.value<fullScreen.yMax-.1f ||
+                            replies.y+replyRow*replies.height>H)
+                            throw new Exception("Inn wash must cover the inset below safe replies");
+                    }
                     GuestAction("How does Lantern Night work?");
                     if(town.Visits!=0 || panel!=Panel.Lantern) throw new Exception("Explain before joining");
                     Shot("Invitation"); break;
