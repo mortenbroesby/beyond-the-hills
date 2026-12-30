@@ -70,11 +70,12 @@ namespace Hills
 
     internal static class ProductionWork
     {
+        internal static int SawBoost(int ticks) => Math.Max(0,4*ticks/ProductionCatalog.Batch(Good.Plank).Ticks-2);
+
         internal static void SetDrive(Worker w)
         {
             // Freeze drive ratios at the start of this batch, just like the ordinary timer.
-            int hand=ProductionCatalog.Batch(Good.Plank).Ticks;
-            w.SawBoost=Math.Max(0,4*w.Timer/hand-2);
+            w.SawBoost=SawBoost(w.Timer);
             w.SawRemainder=0;
         }
 
@@ -90,26 +91,33 @@ namespace Hills
             return --w.Timer<=0;
         }
 
+        internal static int Output(Site s,Good product,StudyRules studies,int millGifts,Fitting fitting,bool richStone)
+        {
+            int units=ProductionCatalog.Batch(product).Yield;
+            if(richStone && product==Good.Stone) units++;
+            if((product==Good.Plank && studies.Learned(Study.Sawing)) ||
+                (product==Good.Stone && fitting==Fitting.Gold) ||
+                (product==Good.Flour && studies.Learned(Study.Milling))) units++;
+            if(product==Good.Bread && studies.Learned(Study.BatchBaking) && s.NextBreadBonus) units++;
+            if(product==Good.Plank && millGifts>0) units++;
+            return units;
+        }
+
         public static void Finish(Site s,Good product,StudyRules studies,EconomyDay today,ref int millGifts,Fitting fitting,bool richStone=false)
         {
             var batch = ProductionCatalog.Batch(product);
             if (batch.Input != Good.None) s.Stores[(int)batch.Input] -= batch.Amount;
             s.Ready = product;
-            s.ReadyCount = batch.Yield;
-            if(richStone && product==Good.Stone) s.ReadyCount++;
-            if((product==Good.Plank && studies.Learned(Study.Sawing)) ||
-                (product==Good.Stone && fitting==Fitting.Gold) ||
-                (product==Good.Flour && studies.Learned(Study.Milling))) s.ReadyCount++;
+            s.ReadyCount=Output(s,product,studies,millGifts,fitting,richStone);
             if(product==Good.Bread)
             {
                 if(studies.Learned(Study.BatchBaking))
                 {
-                    if(s.NextBreadBonus) s.ReadyCount++;
                     s.NextBreadBonus=!s.NextBreadBonus;
                 }
                 today.Baked+=s.ReadyCount;
             }
-            if(product==Good.Plank && millGifts>0) { s.ReadyCount++; millGifts--; }
+            if(product==Good.Plank && millGifts>0) millGifts--;
             if(batch.Input!=Good.None) today.Consume(batch.Input,batch.Amount);
             today.Produce(product,s.ReadyCount);
             s.MadeToday+=s.ReadyCount;

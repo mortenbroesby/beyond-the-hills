@@ -22,9 +22,9 @@ Planning only. Implement each numbered story as a small verified change. Commit 
 
 ## M3 · Forecast what can finish
 
-- [ ] 3.1 After M2, compose travel, pickup, queue, recipe and final handoff times in simulation ticks. Test 3399, 3400 and 3401 against actual supper service. Check a bridge detour, disconnected gate and route changed after selection.
-- [ ] 3.2 Measure complete units deliverable before a deadline. Test shared carriers, absent baker, power loss, full output, suspended receiver, skill and batch yield. With fixed inputs compare predicted and observed completion ticks. With uncertain inputs report the assumption or unknown.
-- [ ] 3.3 Use the same calculations for a plank reaching a site. Change only a cart, crew, route or machine in each comparison. Distinguish a faster operation from an earlier usable unit. Check for double booking across parallel chains.
+- [x] 3.1 After M2, compose travel, pickup, queue, recipe and final handoff times in simulation ticks. Test 3399, 3400 and 3401 against actual supper service. Check a bridge detour, disconnected gate and route changed after selection.
+- [x] 3.2 Measure complete units deliverable before a deadline. Test shared carriers, absent baker, power loss, full output, suspended receiver, skill and batch yield. With fixed inputs compare predicted and observed completion ticks. With uncertain inputs report the assumption or unknown.
+- [x] 3.3 Use the same calculations for a plank reaching a site. Change only a cart, crew, route or machine in each comparison. Distinguish a faster operation from an earlier usable unit. Check for double booking across parallel chains.
 
 **Gate** — Explain why a nearer receiver loses and why a faster machine can leave output unchanged. Verify with actual deliveries. Forecasting is still read-only.
 
@@ -82,3 +82,19 @@ Before switching callers, compared each decision in a temporary instrumented Rel
 Run `dotnet run -c Release --project Tests -- --claims`. The last slot excludes the owner's uncollected promise but still counts its loaded return. A diverted sack restored as a single Hall load, an arriving loaf missed that tick's supper, and firewood, fuel, two-log carts and competing sawmill orders retained their protections. The existing ConstructionBudgetChecks also verify an in-flight plank and a suspended order.
 
 At 1113699b against 4189e58b the full Release suite, 680 property cases, six VillageLab checks, all 36 settlement records and all three day digests and outcome counters passed. The M1 windmill release remained at day 1 tick 2508. Timings under concurrent Unity activity were unsuitable for performance claims.
+
+### M3 verification scope
+
+3.1 Compare the two real late flour routes and the three service boundary ticks. Requery a moved and missing bridge. 3.2 Compare fixed crew handoffs, one spare collector versus serial trips, bonus yield, skill and unstable power. 3.3 Follow shed to saw to Hall to site. Hold builder release fixed while varying machine speed. Check competing crew and material claims. All trials are observational with unchanged replay as the control.
+
+### M3 evidence
+
+Run `dotnet run -c Release --project Tests -- --forecast`. In the two live priority controls the near oven received flour at 3126 and finished at 3321. Its loaves arrived at 3436 and 3551, feeding 4 of 8 with existing stock. The other oven received flour at 3196 but needed only 27 ticks each way from the Hall. It finished at 3303 and delivered at 3330 and 3357, feeding all eight. Shifting that dispatch to land at 3399, 3400 and 3401 served 6, 4 and 4 respectively. No change to receiver choice.
+
+For timber, fix assignments and drive in the test while executing the worker step, stock transfers, processing and construction handoff. The hand saw finished at 271, the motor at 231. Both delivered at 684 with the builder released at 600. An available builder brought the powered receipt forward to 386. A two-log cart changed the load but left the first receipt at 684. Uncertain power produces no estimate. The tests also cover crew contention, blocked routes, bonuses, queueing and full storage.
+
+These are one-batch estimates for specified workers and stable conditions. Recheck live eligibility before use. They do not predict future dispatch, automatic feeders, power allocation, shifts, or competing stock changes. M4 measures cost before any policy experiment.
+
+3.3 review follow-up — The original direct assignment missed the nine ticks to borrow a hammer. Reproduced 675 predicted versus 684 observed. Through Assign, the equipped builder delivered at 675 and the borrower at 684. Only the equipped builder beat 680. Forecast and dispatch now share the loan check.
+
+The full Release suite, 680 properties and six VillageLab checks passed before the loan correction, including byte-identical settlement traces (36 records) and three matching crowd digests and day outcomes against d92c5d49. Repeated the focused tests after the correction.
