@@ -4,7 +4,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum InnPage { Journal, Inbox, Archive, Requests, StoneBook, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon, Market, Angling, News, Gems }
+        enum InnPage { Journal, Inbox, Archive, Requests, StoneBook, Read, Door, Bed, Table, Stones, Stories, Care, Kitchen, Guest, Edda, Welcome, Beacon, Market, Angling, News, Gems, Explore, Invitation, Song, Chat, Stairs, Company, Mittens }
         InnPage innPage;
         Letter reading;
         InnPage readOrigin;
@@ -65,7 +65,11 @@ namespace Hills
 
         void LeaveInnPage()
         {
-            if(innPage==InnPage.Welcome) innPage=InnPage.Edda;
+            if(innPage is InnPage.Explore or InnPage.Invitation or InnPage.Chat) innPage=InnPage.Door;
+            else if(innPage==InnPage.Mittens) innPage=InnPage.Stairs;
+            else if(innPage is InnPage.Stairs or InnPage.Song) innPage=InnPage.Chat;
+            else if(innPage==InnPage.Company) innPage=InnPage.Table;
+            else if(innPage==InnPage.Welcome) innPage=InnPage.Edda;
             else if(innPage is InnPage.Edda or InnPage.Guest or InnPage.News) innPage=InnPage.Table;
             else if(innPage==InnPage.Kitchen) innPage=InnPage.Door;
             else if(innPage==InnPage.Beacon) innPage=town.AtTable ? InnPage.Table : InnPage.Journal;
@@ -214,17 +218,8 @@ namespace Hills
                     Label(x+10,y+113,350,31,"Free beds   ·   Evening table 18:00–22:00",15,true,Gold);
                     if(Key(0,"Walk to inn",ready)) WalkFromLetter(town.InnX,town.InnZ+1);
                     break;
-                case InnPage.Bed:
-                    Heading("A bed upstairs");
-                    Body("Stay until morning for free.\nTime will pass for the whole valley.\nYour belongings stay with you.");
-                    if(Key(0,$"Sleep until {town.WakeHour:00}:00") && town.SleepAtInn())
-                    {
-                        CloseTrail();
-                        if(Save()) Notice("Morning at the Lantern Inn");
-                    }
-                    break;
-                case InnPage.Care: case InnPage.Kitchen: case InnPage.Guest:
-                case InnPage.Edda: case InnPage.Welcome: case InnPage.Beacon:
+                case InnPage.Care: case InnPage.Guest:
+                case InnPage.Welcome: case InnPage.Beacon:
                     LanternLife(x,y);
                     break;
                 case InnPage.Stories:

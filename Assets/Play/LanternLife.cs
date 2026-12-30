@@ -33,32 +33,8 @@ namespace Hills
                         town.EatPorridge();
                     if(Button(x+10,y+217,350,"Lantern Inn",true,!holding,16)) innPage=InnPage.Door;
                     break;
-                case InnPage.Kitchen:
-                    Title($"Edda’s kitchen    ·    {CoinCount(town.Purse)}");
-                    Lines($"Hot stew · {town.StewLeft} portions left today\n"+
-                        (holding ? "Finish the shift outside this menu." : town.KitchenDay==town.Day ? "Shift paid. Come back tomorrow." :
-                        "Stay here until paid. Walking cancels."));
-                    if(Half(0,0,$"Stew · {CoinCount(town.StewPrice)}",!holding && town.Purse>=town.StewPrice && town.StewLeft>0)) town.BuyStew(false);
-                    if(Half(0,1,"Trade grilled fish",!holding && town.GrilledFish>0 && town.StewLeft>0)) town.BuyStew(true);
-                    if(Key(1,$"Cook · {(town.SlowWork ? 12 : 6)}s for {town.KitchenPay} coins",town.CanWorkKitchen && !paused) && town.StartKitchen())
-                        CloseTrail();
-                    break;
                 case InnPage.Guest:
                     GuestSeat(x,y);
-                    break;
-                case InnPage.Edda:
-                    Speech(x,y+8,"Edda",town.Welcome==InnWelcome.Supper ? "A hot bowl for one coin. Nobody walks away hungry now." :
-                        town.Welcome==InnWelcome.Wages ? "Four coins a shift. My helpers can finally save a little." :
-                        town.EddaFriend ? "You’ve been a good friend. Can I ask your advice about the kitchen?" :
-                        town.EddaDay==town.Day ? "My father grilled fish on a stick. I still love the crisp, smoky edges." :
-                        "That smell from the fire takes me right back to the riverbank.");
-                    Note((town.EddaFriend ? "Friends" : "Getting acquainted")+$" · {town.EddaDays} days talking");
-                    if(Key(0,"Ask about the river",town.EddaDay!=town.Day)) town.AskEdda();
-                    if(town.EddaFriend)
-                    {
-                        if(town.Welcome==InnWelcome.Undecided && Key(1,"Listen to Edda’s plans")) innPage=InnPage.Welcome;
-                    }
-                    else if(Key(1,"Give a grilled fish",town.EddaDay==town.Day && town.GrilledFish>0)) town.OfferEddaFish();
                     break;
                 case InnPage.Welcome:
                     Speech(x,y+8,"Edda","I can pay the cooks more or make supper cheaper. Which would you choose?");
