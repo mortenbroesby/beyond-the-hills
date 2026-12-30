@@ -9,7 +9,8 @@ namespace Hills
     internal sealed partial class BuildingModel
     {
         // Keep the rear path clear and the front step just short of the gate centre.
-        const float HallFront=-.16f, HallCentre=.54f;
+        const float HallFront=-.16f;
+        internal const float HallCentre=.54f,HallSpan=2.52f;
         internal static readonly Vector3 Flue=new(.83f,2.565f,1.23f);
         readonly List<Vector3> vertices=new List<Vector3>();
         readonly List<Color> colours=new List<Color>();
@@ -82,7 +83,7 @@ namespace Hills
 
         void Walls()
         {
-            Block(0,.79f,HallCentre,2.52f,1.56f,2.06f,Tar);
+            Block(0,.79f,HallCentre,HallSpan,1.56f,2.06f,Tar);
             for(int end=-1;end<=1;end+=2)
             {
                 for(int row=0;row<2;row++)

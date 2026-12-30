@@ -195,7 +195,12 @@ namespace Hills
             if(worker!=null && BuildingModel.Cutaway(room))
             {
                 var feet=Feet(worker);
-                approachFeet=Ground(feet.x,feet.y);
+                var approachFeet=Ground(feet.x,feet.y);
+                doorFacing=FacingRotation(room.House.Facing);
+                roomOrigin=BuildingModel.VillageHall(room)
+                    ? Ground(room.House.X,room.House.Z)+doorFacing*Vector3.forward*BuildingModel.HallCentre
+                    : approachFeet-doorFacing*RoomPoint(room.Door)*CutawayUnit;
+                thresholdFeet=Quaternion.Inverse(doorFacing)*(approachFeet-roomOrigin)/CutawayUnit;
                 var point=View.transform.InverseTransformPoint(approachFeet);
                 // Keep the doorway under the resident even after an outdoor camera pan.
                 hallAnchor=new Vector2(point.x,point.y);
@@ -204,7 +209,6 @@ namespace Hills
             if(worker!=null)
             {
                 opening=reduced ? 1 : resume;
-                doorFacing=FacingRotation(room.House.Facing);
                 var actor=walkers[town.Workers.IndexOf(worker)];
                 roomWalker.localRotation=Quaternion.Inverse(doorFacing)*actor.Body.transform.rotation;
                 stride=actor.Cycle;
@@ -216,7 +220,7 @@ namespace Hills
         public void ArriveOnLevel()
         {
             ResetCover();
-            roomWalker.localPosition=RoomPoint(layout.Feet);
+            roomWalker.localPosition=WalkingPoint(layout.Feet);
             stride=roomWeight=0;
         }
 
@@ -276,7 +280,7 @@ namespace Hills
             inside.orthographicSize=Max(4.25f,Max(1.95f+.83f*span,(span+.50f)/inside.aspect));
             ShowWork(room.House);
             ShowFitter(room,reduced);
-            var foot=RoomPoint(room.Feet);
+            var foot=WalkingPoint(room.Feet);
 
             Vector3 step=foot-roomWalker.localPosition;
             if(step.sqrMagnitude>.0001f)
@@ -330,6 +334,6 @@ namespace Hills
             boards.SetFloat("_Allowed",allowed ? 1 : 0);
         }
 
-        public bool AtRoomCell(int cell) => (roomWalker.localPosition-RoomPoint(cell)).sqrMagnitude<.0001f;
+        public bool AtRoomCell(int cell) => (roomWalker.localPosition-WalkingPoint(cell)).sqrMagnitude<.0001f;
     }
 }

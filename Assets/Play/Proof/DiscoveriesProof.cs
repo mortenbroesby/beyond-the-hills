@@ -383,9 +383,9 @@ namespace Hills
                     var feet=world.Feet(town.Workers[town.Controlled]);
                     Vector2 before=world.View.WorldToScreenPoint(world.Ground(feet.x,feet.y));
                     EnterRoom(town.Sites[0]);
-                    if(Vector2.Distance(before,world.RoomPixel(visit.Feet))>2 ||
+                    if(Vector2.Distance(before,world.VisitorPixel)>2 ||
                        Mathf.Abs(world.RoomViewSize-PersonalZoom)>.001f)
-                        throw new Exception($"Hall entry changed resident framing {before} to {world.RoomPixel(visit.Feet)} at {world.RoomViewSize}");
+                        throw new Exception($"Hall entry changed resident framing {before} to {world.VisitorPixel} at {world.RoomViewSize}");
                     world.StepSill(.3f,false);
                     Shot("ThresholdInside");
                     break;
@@ -434,7 +434,8 @@ namespace Hills
                     Shot("Reveal"+(step-37));
                     break;
                 case 44:
-                    if(world.DoorOpening!=1) throw new Exception("Finish opening");
+                    if(world.DoorOpening!=1 || !world.DoorwayScreened || world.HallCornerError>2)
+                        throw new Exception($"Open hall, clear the doorway and align the sill ({world.HallCornerError}px)");
                     steering=false;
                     GuestAction("Pack");
                     if(panel!=Panel.Pack) throw new Exception("Open pack indoors");
@@ -460,7 +461,7 @@ namespace Hills
                     Shot("Restore"+(step-46));
                     break;
                 case 53:
-                    if(world.DoorOpening!=0) throw new Exception("Finish restoring the shell");
+                    if(world.DoorOpening!=0 || world.DoorwayScreened) throw new Exception("Restore shell and neighbours");
                     EnterRoom(town.Sites[0]);
                     world.StepSill(.11f,false);
                     Back();
