@@ -1,0 +1,52 @@
+diff --git a/Assets/World/Resources/Meadow.shader b/Assets/World/Resources/Meadow.shader
+index 1d396357..dc3f3ac1 100644
+--- a/Assets/World/Resources/Meadow.shader
++++ b/Assets/World/Resources/Meadow.shader
+@@ -124,3 +124,11 @@ Shader "Valley/Meadow" {
+         float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
+-        land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
++        // Keep open slopes warm and let moss interrupt the exposed ledge.
++        float warmth=smoothstep(.35,.8,sun)*(.12+.18*zone.g)*(1-zone.b);
++        float bare=1-_Seasons.w;
++        land=lerp(land,land*float3(1.38,1.04,.78)+float3(.025,.01,0),warmth*bare);
++        float seam=patches*.54+ledge*.46;
++        float exposed=smoothstep(.69,.82,seam+.08*smoothstep(.08,.26,i.slope));
++        float3 lichen=land*float3(.78,.68,.59)+float3(.091,.077,.029)*ledge*i.light;
++        float3 face=float3(.54,.55,.57)*ledge*i.light;
++        land=lerp(land,lerp(face,lichen,(1-exposed)*bare),rock*.82);
+     }
+@@ -175,2 +183,5 @@ Shader "Valley/Meadow" {
+     float edge=track+.075*bend.x+.065*(grain-.5)+.035*(grit-.5);
++    // Grass reaches into the verge without interrupting the packed centre.
++    float verge=smoothstep(.08,.27,track)*step(.5,edges);
++    edge+=verge*(.17*(grain-.5)+.1*(grit-.5)+.14*(patches-.5));
+     float worn=1-smoothstep(.15,.295,edge);
+@@ -180,2 +191,3 @@ Shader "Valley/Meadow" {
+         land=lerp(land,earth,.34*(1-smoothstep(.23,.48,edge))*(1-worn));
++    earth+=float3(.084,.065,.037)*(1-smoothstep(.025,.17,track))*step(.5,edges);
+     land=lerp(land,earth*(.90+.19*grit)*light,worn);
+@@ -222,6 +234,10 @@ Shader "Valley/Meadow" {
+         }
++        float stream=lake ? 0 : 1-ocean;
++        float shoal=stream*smoothstep(.24,.83,shallow)*shelf;
++        jade+=float3(.16,.105,.038)*shoal*(.45+.73*grain);
+         float3 river=lerp(deep,jade,shallow);
+-        river+=float3(.10,.15,.15)*(flow.r-.5)+.12*(flow.g-.5);
++        float calm=stream*(1-saturate(run))*(1-.5*shallow);
++        river+=(float3(.10,.15,.15)*(flow.r-.5)+.12*(flow.g-.5))*(1-.58*calm);
+         float reflection=smoothstep(.57,.74,flow.g)*smoothstep(.38,.72,flow.r);
+-        river+=float3(.074,.10,.11)*reflection;
++        river+=float3(.074,.10,.11)*reflection*(1-.68*calm);
+         // Keep the pools glassy. Break the surface in short rocky runs,
+@@ -229,5 +245,6 @@ Shader "Valley/Meadow" {
+         float riffle=smoothstep(.44,.9,run)*smoothstep(.38,.75,bar+.2*bend.y);
++        riffle=max(riffle,shoal*smoothstep(.19,.62,flow.r)*(1-smoothstep(-.25,0,shore)));
+         float broken=lake ? 0 : smoothstep(.53,.81,flow.g+.26*(flow.r-.5));
+         crest=broken*(.18+.65*riffle);
+-        river+=float3(.62,.69,.65)*broken*(.07+.58*riffle);
++        river+=float3(.62,.69,.65)*broken*(.07-.05*calm+.58*riffle);
+
+@@ -247,2 +264,3 @@ Shader "Valley/Meadow" {
+         float radius=(.1+.3*stone)*cluster*(1-smoothstep(.08,.23+.28*shelf+.13*run,abs(shore-.15+.05*run)));
++        radius=max(radius,shoal*(.16+.30*stone)*smoothstep(.25,.55,grain)*(1-smoothstep(.13,.5,abs(shore))));
+         float facet=dot(q,float2(-.42,.84));
