@@ -220,8 +220,8 @@ namespace Hills
                 }
                 else
                 {
-                    Label(x,y+94,316,46,"Furnished cottages · "+town.FurnishedHomes,17,true,Gold);
-                    Label(x,y+148,316,44,"Needs an unfurnished cottage or tavern",15);
+                    Label(x,y+94,316,46,"Furnished homes · "+town.FurnishedHomes,17,true,Gold);
+                    Label(x,y+148,316,44,"Needs an unfurnished home or tavern",15);
                 }
             }
             if(s.Kind==Kind.HaulingPost)
