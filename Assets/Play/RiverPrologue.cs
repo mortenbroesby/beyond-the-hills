@@ -243,20 +243,32 @@ namespace Hills
             if(held || moved || tapped) filmPointer=point;
         }
 
+        Texture2D skipShade;
+
+        static Texture2D SkipShade()
+        {
+            const int size=64;
+            var shade=new Texture2D(size,size,TextureFormat.RGBA32,false) { wrapMode=TextureWrapMode.Clamp };
+            var pixels=new Color32[size*size];
+            for(int i=0;i<pixels.Length;i++)
+            {
+                float x=1-(i%size)/(size-1f), y=1-(i/size)/(size-1f);
+                pixels[i]=new Color(.02f,.06f,.1f,SmoothStep(.68f,0,x*x+y*y));
+            }
+            shade.SetPixels32(pixels);
+            shade.Apply(false,true);
+            return shade;
+        }
+
         void FilmSkip()
         {
             if(filmTime>=skipUntil) return;
             float alpha=SmoothStep(0,1,(skipUntil-filmTime)/.4f);
             float height=Max(52,44/scale);
             var hit=new Rect(W-96,0,96,height);
-            // Feather the caption shadow into the corner beyond the safe inset.
-            for(int i=0;i<16;i++)
-            {
-                float width=88+6*i;
-                float depth=height*.8f+4*i;
-                Box(Rect.MinMaxRect(W-width,-depth+fullScreen.y,fullScreen.xMax+width,depth),
-                    new Color(.02f,.06f,.1f,.048f*alpha),depth);
-            }
+            if(!skipShade) skipShade=SkipShade();
+            Sprite(Rect.MinMaxRect(W-170,fullScreen.y,fullScreen.xMax,height+54),
+                skipShade,new Rect(0,0,skipShade.width,skipShade.height),new Color(1,1,1,alpha));
             bool held=hit.Contains(pointer) && Input.GetMouseButton(0);
             Label(hit.x+1,1,hit.width,height,"Skip",18,true,new Color(0,0,0,.8f*alpha),titleFont);
             Label(hit.x,0,hit.width,height,"Skip",18,true,new Color(1,.96f,.86f,alpha*(held ? .65f : 1)),titleFont);

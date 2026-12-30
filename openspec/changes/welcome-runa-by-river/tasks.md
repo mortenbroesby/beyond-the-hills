@@ -60,6 +60,8 @@ ValleyBuild.ProofMac river-opening passed at 393 × 847, 360 × 800, 844 × 390 
 ValleyBuild.Web and Tools/web-assets.py measured 72,301,288 of 80,000,000 startup bytes before the independent field-clock merge. Chrome touch emulation at 393 × 852, 2× scale, rotated to 852 × 393 during the first dissolve and back to the upright ribbon. No story restart, extra painting request or browser error. Skip returned to the lower-left stick and journal notice. Physical phone and Safari remain untested.
 
 ## 8. Quiet Skip
-- [ ] 8.1 Check hidden, reveal, timeout and fresh activation.
-- [ ] 8.2 Integrate Skip with the captions while retaining Escape and normal handoff.
+- [x] 8.1 Check hidden, reveal, timeout and fresh activation.
+- [x] 8.2 Integrate Skip with the captions while retaining Escape and normal handoff.
 - [ ] 8.3 Inspect packaged portrait, short landscape and desktop views. Record limits.
+
+ValleyBuild.ProofMac river-opening first failed at “Skip before interaction”. With the new control the same scenario passed on Mac at 390 × 844, 844 × 390 and 1280 × 720, including the hidden press, tap release, timeout, mouse reveal, actual button submission, dissolve interruption and full arrival. The meadow scenario passed through village founding. The river captures showed bands behind Skip on bright water, prompting a smooth corner fade. The player proof supplies input states and submits UI Toolkit controls. Physical input, Safari and WebGL were not exercised.
