@@ -13,3 +13,7 @@ Use the shared staged mesh, four fieldstone supports, log courses, a framed blue
 ## Risks / Trade-offs
 
 Check roof overhang and gate clearance from multiple bearings. Keep the existing display limit and avoid decorative inventory.
+
+## Landing review
+
+The first player pass showed the horizontal grain disappearing against the lip of the deck. Stand it on the cut stems. Match the farm pickup orientation and size during the existing handcart lift. Leave all routing, other loads and timing intact.

@@ -12,3 +12,8 @@ The farm SHALL build into a compact log granary on four stone feet with a flower
 - **WHEN** grain waits for pickup
 - **THEN** the right landing displays bound sheaves up to the existing limit
 - **AND** collecting the last unit leaves the landing empty
+
+#### Scenario: Loading a farm cart
+- **WHEN** a porter lifts the standing sheaf from the landing with motion enabled
+- **THEN** it turns onto its side during the existing lift and reaches normal size on the cart bed
+- **AND** other loads and the immediate reduced-motion handoff are unchanged
