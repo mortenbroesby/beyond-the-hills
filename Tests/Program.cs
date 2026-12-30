@@ -49,6 +49,7 @@ if(args.Contains("--haulers")) { TimberChecks.Haulers(); return; }
 if(args.Contains("--busy-roster")) { SettlementChecks.BusyRoster(); return; }
 if(args.Contains("--autonomy")) { AutonomyChecks.Run(); return; }
 if(args.Contains("--pickup")) { BreadRouteChecks.GatePickup(); BreadRouteChecks.WaitingPickup(); return; }
+if(args.Contains("--planning-trace")) { PlanningChecks.Run(); return; }
 if(args.Contains("--forecast-budget")) { ForecastBudgetChecks.Run(); return; }
 if(args.Contains("--forecast-profile")) { ForecastProfile.Run(); return; }
 if(args.Contains("--forecast")) { ForecastChecks.Run(); return; }
@@ -577,6 +578,7 @@ DecisionChecks.Run();
 DeliveryClaimChecks.Run();
 ForecastChecks.Run();
 ForecastBudgetChecks.Run();
+PlanningChecks.Run();
 BreadRouteChecks.Run();
 BreadRouteChecks.Supper();
 FieldOrderChecks.Run();

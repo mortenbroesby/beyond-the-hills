@@ -38,9 +38,9 @@ Planning only. Implement each numbered story as a small verified change. Commit 
 
 ## M5 · Compare choices without issuing orders
 
-- [ ] 5.1 At existing dispatch points compare the current receiver with the earliest feasible complete chain. Log why a closer route loses. Respect HaulPriority, named jobs, reserves, manual orders and live eligibility. Replay with observation disabled and enabled.
-- [ ] 5.2 At existing delegated reviews compare at most three goals, food, shelter and renewable timber. Trace both GrowCommunity and NextOrder. Preserve PlanningReview versus PlanningRound and the chosen yard on blocked attempts. Use one bounded prerequisite search of at most 128 combinations. Ties keep the current feasible choice.
-- [ ] 5.3 Run the [comparison matrix](#comparison-matrix). Identify a case where current choices cause measurable harm and an alternative could have acted in time. Record the outcome to improve and protected outcomes before trialling a policy. If no such case exists, keep current choices.
+- [x] 5.1 At existing dispatch points compare the current receiver with the earliest feasible complete chain. Log why a closer route loses. Respect HaulPriority, named jobs, reserves, manual orders and live eligibility. Replay with observation disabled and enabled.
+- [x] 5.2 At existing delegated reviews compare at most three goals, food, shelter and renewable timber. Trace both GrowCommunity and NextOrder. Preserve PlanningReview versus PlanningRound and the chosen yard on blocked attempts. Use one bounded prerequisite search of at most 128 combinations. Ties keep the current feasible choice.
+- [x] 5.3 Run the [comparison matrix](#comparison-matrix). Identify a case where current choices cause measurable harm and an alternative could have acted in time. Record the outcome to improve and protected outcomes before trialling a policy. If no such case exists, keep current choices.
 
 **Gate** — Observation changes no state. Explain one failed option and prove the proposed action has time and authority to help.
 
@@ -122,3 +122,19 @@ Discarded an initial overlapping Unity build. Sampled background CPU every three
 ### M5 verification scope
 
 5.1 Observe the short flour route, explicit priority, named jobs, live exclusions and an unrecoverable deadline. 5.2 Compare the mayor review with a three-goal ranking and existing seven-project search. Test a blocked review, player blueprint, dismissal, actual seventh admission and competing first orders. 5.3 Run the matrix above, compare same-build traces with observation enabled and disabled, then record proposed interventions and protected outcomes before any gameplay trial.
+
+### M5 evidence and M6 trial criteria
+
+Run `dotnet run -c Release --project Tests -- --planning-trace`. Only the test assembly supplies the partial observers. It compares serialized state with observation off at the claim, supper and daily boundaries. A blocked review advances PlanningReview alone. Restoring stock yields the original yard. A player blueprint, pause or dismissal yields no competing proposal. Price the highest of at most three needs with at most one extra ProjectSearch (seven bits, 128 combinations). Keep ties. No offline GOAP extension was needed to identify the missing oven.
+
+**Delivery trial** — In the late flour fixture the actual claim stayed at oven 2, serving four of eight. Predicted first receipt was 3436 versus 3330 at oven 3. M3 verified both paths in the headless simulation with explicit priority controls. At 80 ticks remaining neither can help. Keep existing decisions on uncertainty, unavailable crew, names, suspension and priority. For 6.1 require all eight served in the recoverable case and unchanged ownership and balances, including cancellation and mid-trip restore.
+
+**Mayor trial** — In a constructed Easy 1 River Meadow checkpoint, six adults have eight flour, no stored bread, no garden or packed meal, complete timber and milling workshops and a busy Runa. The first automatic project was a school. A separate player bakery order before the first step tests feasibility, not the final automatic policy. At reviews 1201 and 1801 both fed six. At 2201 the school served two and the bakery six. At 2601 the result was zero versus six. At 3001 both missed all six. This rejects an unconditional bakery recommendation. At 2201 the player control fed everyone over five days, both reached nine adults on the fifth day and the forester opened on day two instead of day one.
+
+For 6.2 keep the accepted delivery baseline and require fewer cumulative unserved diners over five days at 2201, no decrease in adults or increase in departures, and a working forester by the end of day two. Respect planned yards, study control, staffing, rebuilding delays and protected planks and stone. Reject a policy that costs a meal or departure on any control seed. Never assume that the player placement proves automatic success.
+
+**VillageLab controls** — At 5e5ecb59 run and replay opening, busy, busy with zero or four loaves, zero with only Bread ticks set to 40, winter and winter with that recipe change. Compare busy with opening, zero and four, zero with the faster recipe, and the two winter reports. Each public set covered 24 starts × five days. All were fed and none departed. Zero bread changed dawn population on 36 days across 12 starts versus busy. Four loaves matched all 120 busy dawn counts. Faster baking raised output from 456 to 468 loaves without changing a single zero-bread dawn population. Separately each 56-day historical winter pair (Normal 7 and 17) fed all 896 diners with no departures, 484 loaves baked and identical dawn populations.
+
+The dawn-three square check on busy Easy 1 had eight beds but lacked one loaf with a zero start. The seventh resident joined on day four tick 452 versus day three tick 42 with default stock. Easy 2 admitted at day three tick 614 in both runs. The first bakery was complete on day five in all four cases. Changing that bakery cannot repair this admission delay.
+
+For the enabled comparison, copy Tests/PlanningTrace.cs and Tests/DecisionTrace.cs into the simulation directory in a disposable VillageLab checkout and set `t.Shadow=new PlanningTrace();` just after opening selection in its runner. Repeat the seven runs. All 824 daily records including state digests matched the baseline. The Release suite, all 680 property cases, six VillageLab checks, 36 settlement records and three crowd digests and day outcomes passed against 5e5ecb59. Observation leaves all gameplay decisions unchanged.

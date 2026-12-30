@@ -189,13 +189,18 @@ namespace Hills
             return DeliveryRoom(good)>0 && GateReachable(source) ? 0 : -1;
         }
 
+        partial void BeginComparison();
+        partial void CompareDelivery(Site source,Worker carrier,int target);
+
         void SendFood(Site source,Worker producer=null)
         {
 #if VALLEY_PROFILE
             PickupDecisions++;
 #endif
             var (carrier,slot)=ChooseFoodCarrier(source,producer);
+            BeginComparison();
             int target=FoodDestination(source,carrier!=null);
+            CompareDelivery(source,carrier,target);
             if(target<0)
             {
                 producer?.GoHome();

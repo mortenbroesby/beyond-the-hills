@@ -13,6 +13,9 @@ namespace Hills
         public const int MinReviewTicks=SettlementPolicy.MinReviewTicks, MaxReviewTicks=SettlementPolicy.MaxReviewTicks;
         public int PlanningInterval => SettlementPolicy.ReviewInterval(LayoutSeed,PlanningReview,Mode,FoundedVillage);
 
+        partial void ObserveCommunity();
+        partial void ObserveOrder(Kind project,int site,int x,int z,bool ready);
+
         void PlanConstruction(ref TickChanges changes)
         {
             if (!Planning || DayTick >= NightTick) return;
@@ -25,8 +28,10 @@ namespace Hills
                 changes.HallOrdered |= FoundHall();
                 return;
             }
+            ObserveCommunity();
             if(GrowCommunity(ref changes)) return;
             var order = NextOrder();
+            ObserveOrder(order.Project,order.Site,order.X,order.Z,order.Ready);
             if (order.Ready && Place(order.Project,order.X,order.Z,StewardFacing(order.Project,order.X,order.Z)))
             {
                 PlanningRound++;

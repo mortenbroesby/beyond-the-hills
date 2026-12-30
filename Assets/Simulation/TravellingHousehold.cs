@@ -16,6 +16,8 @@ namespace Hills
         public bool Lodging => VisitingPair && FamilyDeparture%FamilyInterval==1;
         public Site SharedHome => VisitingPair ? Sites.Find(s=>!s.Suspended && s.HomeBeds-s.Occupants>=2) : null;
 
+        partial void ObserveSquare();
+
         void SquareDawn()
         {
             if(!SquareOpen) return;
@@ -33,6 +35,7 @@ namespace Hills
                 }
                 WaitingFace=-1;
             }
+            ObserveSquare();
             if(WelcomeIssue=="") WaitingFace=NextNeighbour();
         }
 
