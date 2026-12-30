@@ -25,3 +25,7 @@ The live comparison exposed the cutaway drawing over residents in front of the s
 ## Use the field kit itself
 
 The first pass copied the field kit frame but replaced its commands. Render the same quick bar and work controls on both sides. Suppress outdoor targeting inside. Offer the door and local goods where nearby people and entrances normally appear. Actions opens the familiar menu with a local Build command. Only an explicit outdoor task should leave the room.
+
+## Work selection across frames
+
+Keep the chooser open while idle. Clear it for movement, including indoor stick input, and only return outdoors when the requested job is accepted.

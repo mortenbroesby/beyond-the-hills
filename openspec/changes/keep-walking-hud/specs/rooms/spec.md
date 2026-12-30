@@ -27,3 +27,8 @@ The hall and windmill SHALL retain the outdoor personal HUD when crossing their 
 - **THEN** Pack, Actions, Work and the contextual gathering control retain their outdoor art, positions and controls
 - **AND** Outside and the local stock action take the nearby slots, with chest placement under Actions
 - **AND** dismissing Actions or Work leaves Runa inside
+
+#### Scenario: Choosing work indoors
+- **WHEN** a stationary visitor opens Work and time advances
+- **THEN** the chooser stays open until dismissal, movement or selection
+- **AND** choosing an outdoor job returns the resident to the valley with that job enabled
