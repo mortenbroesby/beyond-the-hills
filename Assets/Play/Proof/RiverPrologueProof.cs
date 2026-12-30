@@ -1,5 +1,6 @@
 #if VALLEY_PROOF
 using System;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
@@ -71,6 +72,12 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void SkipOpening()
+        {
+            TrackFilmInput(filmPointer,false,true,false);
+            GuestAction("Skip");
+        }
+
         ProofAction CheckRiverOpening(int step)
         {
             void Require(bool ok,string reason)
@@ -87,12 +94,34 @@ namespace Hills
                     GuestAction("Start as Runa");
                     Require(InFilm && saved!=null,"missing film or first save");
                     break;
-                case 2: RunFilm(2); Shot("Valley"); break;
-                case 3: RunFilm(6); Shot("Ribbon"); break;
-                case 4: RunFilm(6); Shot("Memory"); break;
+                case 2:
+                    RunFilm(2);
+                    RefreshScreen();
+                    Require(hitLayer.Q<ScreenAction>("Skip")==null,"Skip before interaction");
+                    Shot("Valley"); break;
+                case 3:
+                    RunFilm(6);
+                    var corner=new UnityEngine.Vector2(W-48,26);
+                    TrackFilmInput(corner,true,false,true);
+                    RefreshScreen();
+                    Require(hitLayer.Q<ScreenAction>("Skip")==null,"hidden press armed Skip");
+                    TrackFilmInput(corner,false,true,false);
+                    RefreshScreen();
+                    Require(InFilm && hitLayer.Q<ScreenAction>("Skip")!=null,"tap reveal");
+                    Shot("Ribbon"); break;
+                case 4:
+                    RunFilm(6);
+                    RefreshScreen();
+                    Require(hitLayer.Q<ScreenAction>("Skip")==null,"Skip timeout");
+                    Shot("Memory"); break;
                 case 5: RunFilm(5); Shot("Home"); break;
                 case 6: RunFilm(2); Shot("Bend"); break;
-                case 7: RunFilm(1.1f); Shot("Skiff"); break;
+                case 7:
+                    RunFilm(1.1f);
+                    TrackFilmInput(filmPointer+UnityEngine.Vector2.right*12,false,false,false);
+                    RefreshScreen();
+                    Require(hitLayer.Q<ScreenAction>("Skip")!=null,"mouse reveal");
+                    Shot("Skiff"); break;
                 case 8:
                     Require(filmTime>5 && Save() && saved.X==landing.x && saved.Size==zoom,"camera leaked into save");
                     RunFilm(5); Shot("Meeting"); break;
@@ -124,11 +153,11 @@ namespace Hills
                 case 15:
                     StartValley(saved);
                     Require(!InFilm && panel==Panel.Map,"resume");
-                    BeginRiver(); GuestAction("Skip");
+                    BeginRiver(); SkipOpening();
                     Require(!InFilm && panel==Panel.Map && !town.HasTarget,"skip");
                     BeginRiver(); RunFilm(LiveOffset+8.6f);
                     Require(seatedFrame && !world.View.targetTexture,"missing dissolve or redirected camera");
-                    GuestAction("Skip");
+                    SkipOpening();
                     Require(!InFilm && !seatedFrame && panel==Panel.Map && world.Centre==landing,"skip dissolve");
                     break;
                 case 16:
