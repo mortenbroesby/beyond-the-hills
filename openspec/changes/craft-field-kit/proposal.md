@@ -16,3 +16,7 @@ After playing with the new header the owner selected Field kit A, the sawmill, t
 ## Impact
 
 Unity presentation and player checks only. Preserve decision 27, existing mail and pack semantics, outdoor transfer consent and simulation rules.
+
+## Phone rim follow-up
+
+The owner’s portrait capture shows a step across the sky clock, two competing rims at the Village switch and a pinched shoulder above the boot. Fair these joins and reduce the visible Village switch by about five percent.
