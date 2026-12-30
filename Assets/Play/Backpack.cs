@@ -19,19 +19,25 @@ namespace Hills
 
         void SmithBook(Worker w)
         {
-            float x=(W-344)/2,y=(H-492)/2;
-            PanelSurface(new Rect(x,y,344,492));
-            Label(x,y+5,344,37,"Travelling smith",23,true,Gold);
-            Label(x,y+43,344,28,$"My pack · {w.Count(Good.Log)} logs · {w.Count(Good.Stone)} stone",16);
+            float height=Mathf.Min(H-20,680),x=(W-360)/2,y=(H-height)/2;
+            PanelSurface(new Rect(x,y,360,height));
+            Label(x+40,y,280,48,"Travelling smith",24,true);
+            if(Dismiss(new Rect(x+308,y+2,46,46))) { ResetPack(); return; }
+            float extra=height-540;
+            float banner=62+extra*.3f;
+            Panorama(Vista.Smith,new Rect(x+12,y+48,336,banner));
+            float tabs=y+banner+55;
             bool busy=town.SmithJob!=Kit.None;
             for(int i=1;i<=(int)Kit.Coat;i++)
             {
                 var item=(Kit)i;
+                var r=new Rect(x+12+(i-1)*86,tabs,78,66);
+                bool selected=item==smithChoice;
                 int level=town.KitTier(item);
-                string name=EquipmentName(item,level);
-                if(item==Kit.Axe && busy && town.SmithJob==item) name+=" · with smith";
-                if(Button(x+10,y+15+i*60,324,name,smithChoice==item,!busy || item==town.SmithJob,16))
-                    smithChoice=item;
+                Outline(r,selected ? Binding : Ink,selected ? Gold : Brass,11,selected ? 2 : 1);
+                ValleyItem(i-1,Mathf.Max(0,level),r.x+19,tabs+3,40);
+                Label(r.x,tabs+42,78,22,item.ToString(),15,true,selected ? Gold : Cream);
+                if(!busy && ActionAt(r,EquipmentName(item,level))) smithChoice=item;
             }
             int tier=town.KitTier(smithChoice);
             string next=EquipmentName(smithChoice,tier+1);
@@ -43,24 +49,41 @@ namespace Hills
             };
             bool full=town.SmithJob==Kit.Axe && w.Packed==Town.PackSize;
             string detail=tier<0 ? "Equip your axe to improve it" : tier==2 ? "Fully upgraded" :
-                next+" · "+benefit;
+                benefit;
             string note=!town.AtSmith ? "Visit camp, hall or the trading post" :
                 busy ? !town.SmithReady ? $"Collect from day {town.SmithDay+1}" :
                     full ? "Make room in your pack" : "Your order is ready" :
                 tier is 0 or 1 ? (smithChoice==Kit.Axe ? "Leave axe" : "Order today")+$" · Return here day {town.Day+1}" : "";
-            Label(x+10,y+313,324,52,detail,16,true,Gold);
-            Label(x+6,y+366,332,30,note,15,true,Cream);
+            float size=86+extra*.7f,top=tabs+74;
+            int row=(int)smithChoice-1;
+            if(tier is 0 or 1)
+            {
+                ValleyItem(row,tier,x+96-size/2,top,size);
+                ValleyItem(row,tier+1,x+264-size/2,top,size);
+                Label(x+159,top,42,size,"→",26,true,Gold);
+                Label(x+10,top+size,170,28,EquipmentName(smithChoice,tier),16,true);
+                Label(x+180,top+size,170,28,next,16,true,Gold);
+            }
+            else
+            {
+                ValleyItem(row,Mathf.Max(0,tier),x+180-size/2,top,size);
+                Label(x+10,top+size,340,28,EquipmentName(smithChoice,tier),17,true);
+            }
+            Label(x+10,y+height-229,340,37,detail,18,true,Gold);
+            Rule(x+12,y+height-191,336);
+            Label(x+8,y+height-187,344,39,$"My pack · {w.Count(Good.Log)} logs · {w.Count(Good.Stone)} stone",16);
+            Label(x+8,y+height-149,344,38,note,15,true,Gold);
             int price=tier+1;
             string action=busy ? "Collect order" : tier<0 || tier==2 ? "Order" :
                 price==1 ? "Pay 1 log + 1 stone" : "Pay 2 logs + 2 stone";
-            if(Button(x+10,y+398,324,action,true,busy ? town.SmithReady && town.AtSmith && !full :
+            if(Button(x+12,y+height-104,336,action,true,busy ? town.SmithReady && town.AtSmith && !full :
                 town.CanCommission(smithChoice),16) && (busy ? town.CollectKit() : town.Commission(smithChoice)))
             {
                 if(!Save()) Notice("Could not save your order");
                 if(busy) ResetPack();
                 return;
             }
-            if(Button(x+10,y+444,324,"Back to pack",size:16,h:42)) ResetPack();
+            if(Button(x+12,y+height-53,336,"Back to pack",size:16,h:42)) ResetPack();
         }
 
         bool hallPage, movingSlot, splitSlot, confirmDeposit;

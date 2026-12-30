@@ -3221,6 +3221,7 @@ namespace Hills
                     break;
                 case 6:
                     GuestAction("Worn axe");
+                    Shot("CompareAxe");
                     GuestAction("Pay 1 log + 1 stone");
                     if(town.SmithJob!=Kit.Axe || !Save()) throw new Exception("Submit axe");
                     Shot("Waiting");

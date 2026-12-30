@@ -24,7 +24,7 @@ namespace Hills
             bool people=panel==Panel.People;
             Outline(new Rect(x,y,width,height),Binding,JournalBrass,21,2);
             var paper=new Rect(x+5,y+46,width-10,height-103);
-            JournalPaper(paper);
+            if(people || detail) JournalPaper(paper);
             string title=people || profile>=0 ? "Village Register" : detail ? "Construction" : "Village Ledger";
             Label(x+46,y,width-92,46,title,26,true);
             if(detail)
@@ -53,7 +53,7 @@ namespace Hills
             if(profile>=0) WorkerPage(paper);
             else if(ledgerSite>=0) ConstructionPage(paper);
             else if(people) RegisterPage(paper);
-            else LedgerPage(paper);
+            else { LedgerPage(paper); return; }
             float s=builderTrim.width;
             Sprite(new Rect(paper.xMax-32,paper.y,19,44),builderTrim,new Rect(.17f*s,.045f*s,.15f*s,.44f*s));
         }
@@ -136,34 +136,60 @@ namespace Hills
 
         void LedgerPage(Rect paper)
         {
-            float top=paper.y+Min(154,paper.height*.27f);
-            LedgerPicture(6,new Rect(paper.x+10,paper.y+7,paper.width-20,top-paper.y-35));
-            Label(paper.x,top-34,paper.width,34,$"{town.CurrentSeason} {town.SeasonDay}",22,true,Pen);
+            float banner=Min(108,paper.height*.14f),x=paper.x+10,width=paper.width-20;
+            Panorama(Vista.Meadow,new Rect(x,paper.y,width,banner));
+            float day=paper.y+banner;
+            Label(x,day,width,29,$"{town.CurrentSeason} {town.SeasonDay}",18,true,Gold,titleFont);
+            int diners=town.Villagers, covered=town.CoveredAtNextSupper();
+            int missing=diners-covered, meals=town.FullSuppers();
+            string reserve=meals==Town.SeasonDays ? $"{meals}+" : meals.ToString();
+            string note=missing>0 ? $"Short {missing} meals" :
+                meals==1 ? "1 supper in reserve" : $"{reserve} suppers in reserve";
+            var card=new Rect(x,day+30,width,96);
+            JournalPaper(card);
+            ValleyItem(2,3,x+7,card.y+9,78);
+            float left=x+87,span=width-110;
+            string when=town.DayTick>=Town.SupperTick ? "Tomorrow’s" : "Tonight’s";
+            Label(left,card.y+6,span,25,when+" supper",20,true,Pen);
+            Label(left,card.y+31,span,23,$"{covered} of {diners} covered",17,true,Pen);
+            Box(new Rect(left,card.y+56,span,7),InkRule,3);
+            if(covered>0) Box(new Rect(left,card.y+56,span*covered/Max(1,diners),7),new Color32(193,113,26,255),3);
+            Label(left,card.y+65,span,24,note,15,true,Pen);
+            Label(card.xMax-27,card.y,22,96,"›",24,true,Pen);
+            if(ActionAt(card,"Food")) { Open(Panel.Overview); return; }
+
             int free=0;
             foreach(var w in town.Workers) if(FreeWorker(w)) free++;
-            int missing=town.Villagers-town.CoveredAtNextSupper(), meals=town.FullSuppers();
             int project=ledgerProject;
-            float stride=(paper.yMax-top-10)/5;
-            bool Row(int i,string title,string summary,bool warning=false)
+            float top=card.yMax+3, stride=(paper.yMax-top-54)/4;
+            bool Row(int i,int picture,string title,string summary)
             {
-                var row=new Rect(paper.x+15,top+stride*i,paper.width-30,stride);
-                LedgerLine(row.x,row.y,row.width);
-                LedgerPicture(i,new Rect(row.x,row.y+4,80,stride-8));
-                EntryText(row,title,summary,warning);
+                var row=new Rect(x,top+stride*i,width,stride);
+                if(i>0) Rule(x,row.y,width);
+                LedgerPicture(picture,new Rect(row.x,row.y+4,68,stride-8));
+                var prior=alignment;
+                alignment=TextAnchor.MiddleLeft;
+                Label(x+77,row.center.y-24,width-98,22,title,18,true,Gold,titleFont);
+                Label(x+77,row.center.y-3,width-98,28,summary,14);
+                alignment=prior;
+                Label(row.xMax-20,row.center.y-21,20,42,"›",24,true);
                 return ActionAt(row,title);
             }
-            string reserve=meals==Town.SeasonDays ? $"{meals}+" : meals.ToString();
-            if(Row(0,"Homes",$"{town.Villagers} villagers · {town.Beds} beds")) Open(Panel.Families);
-            else if(Row(1,"Food",missing>0 ? $"Short {missing} meals" :
-                meals==1 ? "1 supper in reserve" : $"{reserve} suppers in reserve",missing>0)) Open(Panel.Overview);
-            else if(Row(2,"Work",$"{town.Workers.Count-free} active · {free} free")) Open(Panel.People);
-            else if(Row(3,"Construction",project<0 ? "No active sites · Projects" :
+            float mid=paper.center.x,bottom=paper.yMax-51;
+            ItemPicture(new PackSlot {Good=Good.Grain,Count=1},mid-109,bottom,46);
+            ItemPicture(new PackSlot {Good=Good.Flour,Count=1},mid-23,bottom,46);
+            ItemPicture(new PackSlot {Good=Good.Bread,Count=1},mid+63,bottom,46);
+            Label(mid-63,bottom,40,46,"→",20,true,Gold);
+            Label(mid+23,bottom,40,46,"→",20,true,Gold);
+            if(Row(0,0,"Homes",$"{town.Villagers} villagers · {town.Beds} beds")) Open(Panel.Families);
+            else if(Row(1,2,"Work",$"{town.Workers.Count-free} active · {free} free")) Open(Panel.People);
+            else if(Row(2,3,"Construction",project<0 ? "No active sites · Projects" :
                 BuildingName(town.Sites[project].Kind)+" · "+Needs(town.Sites[project])))
             {
                 if(project<0) ShowProjects(null);
                 else ledgerSite=project;
             }
-            else if(Row(4,"Power",gridSummary))
+            else if(Row(3,4,"Power",gridSummary))
             {
                 if(town.HallReady) { Open(Panel.Power); page=2; }
                 else ExecuteMap(MapCommand.Build,0);
