@@ -157,7 +157,9 @@ namespace Hills
             {
                 int build=Leg(HomeX,HomeZ,site.GateX,site.GateZ);
                 if(build<0) return BlockedBatch(BatchLimit.Route);
-                int receipt=Math.Max(ready,hall)+build;
+                int loan=ConstructionWork.Staged(site,Good.Plank) && SiteWork.NeedsLoan(this,helper)
+                    ? Worker.PickupDuration : 0;
+                int receipt=Math.Max(ready,hall)+loan+build;
                 return new BatchForecast(source,station,site,crew,ready>hall ? BatchLimit.Builder : BatchLimit.Return,
                     pickup,input,finish,receipt,receipt,receipt<deadline ? 1 : 0,load,yield,room);
             }

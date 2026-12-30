@@ -6,6 +6,9 @@ namespace Hills
     public partial class Town
     {
         // Fix dispatch and power supply, then exercise the real worker transitions.
+        internal void AssignBuilder(int index,Worker builder) =>
+            Assign(index,DispatchRoster(),search:false,helper:builder);
+
         internal void FixedShift(Worker motor)
         {
             driven??=new();
@@ -39,6 +42,8 @@ static class ForecastChecks
         var hand=Timber(false,false,600);
         var motor=Timber(true,false,600);
         var cart=Timber(false,true,600);
+        var equipped=Timber(false,false,600,true);
+        Check(hand.First==equipped.First+Worker.PickupDuration,"Last plank tool pickup");
         var earlier=Timber(true,false,0);
         Check(hand.Finish>motor.Finish && hand.First==motor.First && motor.First>earlier.First,"Builder release dominates");
         Check(cart.Load==2 && hand.Load==1 && cart.First==hand.First,"A second log is not a second batch");
@@ -125,7 +130,7 @@ static class ForecastChecks
         Check(Offer(crew).Limit==BatchLimit.Route,"Crossing removed after selection");
     }
 
-    static BatchForecast Timber(bool powered,bool cart,int release)
+    static BatchForecast Timber(bool powered,bool cart,int release,bool equipped=false)
     {
         var t=new Town();
         t.SetStock(Good.Plank,0);
@@ -139,11 +144,13 @@ static class ForecastChecks
         var carrier=t.Workers[0];
         var sawyer=t.Workers[1];
         var builder=t.Workers[2];
+        if(equipped) { builder.Slots[0]=new PackSlot {Tool=Gear.Hammer,Count=1}; builder.Equipped=0; }
         var crew=new BatchCrew(carrier,sawyer,builder,helperReady:release);
-        BatchForecast Offer(BatchDrive drive) => t.ForecastPlank(1,2,3,crew,800,drive);
+        BatchForecast Offer(BatchDrive drive,int deadline=800) => t.ForecastPlank(1,2,3,crew,deadline,drive);
         Check(Offer(BatchDrive.Uncertain).Status==BatchStatus.Unknown,"Power interruption");
         var f=Offer(powered ? BatchDrive.Motor : BatchDrive.Hand);
         Check(f.Status==BatchStatus.Conditional && f.Units==1,"One requested plank");
+        var tight=Offer(powered ? BatchDrive.Motor : BatchDrive.Hand,680);
         carrier.Task=Work.FetchLog;
         carrier.SiteIndex=2;
         carrier.PickupX=shed.X;
@@ -163,12 +170,11 @@ static class ForecastChecks
         Until(()=>sawyer.Cargo==Good.Plank);
         Check(t.DayTick==f.Finish && mill.ReadyCount+1==f.Yield,"Saw finish");
         Until(()=>t.Available(Good.Plank)>0 && t.DayTick>=release);
-        t.SetStock(Good.Plank,0);
-        builder.Task=Work.Out;
-        builder.SiteIndex=3;
-        builder.Cargo=Good.Plank;
+        t.AssignBuilder(3,builder);
+        Check(builder.Cargo==Good.Plank && builder.BorrowedHammer!=equipped,"Real builder assignment");
         Until(()=>site.Planks==1);
-        Check(t.DayTick==f.First,"Construction handoff");
+        Check(t.DayTick==f.First && tight.Units==(t.DayTick<680 ? 1 : 0),
+            $"Construction handoff expected {f.First}, observed {t.DayTick}");
         Console.WriteLine($"Motor {powered} cart {cart} saw {f.Finish} site {f.First}");
         return f;
     }

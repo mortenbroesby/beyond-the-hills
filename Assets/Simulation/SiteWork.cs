@@ -26,9 +26,12 @@ namespace Hills
             worker.Revision=-1;
         }
 
+        internal static bool NeedsLoan(Town town,Worker worker) =>
+            worker.Gear!=Gear.Hammer && town.FreeHammers>0;
+
         public static void BorrowHammer(Town town,Worker worker)
         {
-            worker.BorrowedHammer=worker.Gear!=Gear.Hammer && town.FreeHammers>0;
+            worker.BorrowedHammer=NeedsLoan(town,worker);
             if(worker.BorrowedHammer) worker.HammerPickup=Worker.PickupDuration;
         }
     }
