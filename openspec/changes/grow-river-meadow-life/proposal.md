@@ -167,3 +167,5 @@ Compare the existing [reference set](../../../README.md#captures) with one alter
 “I want another sack for the bakers. Show me where to go next, let me trade my flour for the next grain in one visit and let me stop without losing my order.”
 
 The repaired mill already accepts a single personal batch. Under decisions 03, 05, 08, 16, 17, 20 and 27, offer recurring trips after the agreement. Runa still carries every load. Let the player opt in and out, see the next stop from the journal, and explicitly exchange one flour for a new grain at the hall. Preserve separate manual actions, the gift, the agreement and time-sensitive requests.
+
+Make the return step safe for a repeat press at the hall.

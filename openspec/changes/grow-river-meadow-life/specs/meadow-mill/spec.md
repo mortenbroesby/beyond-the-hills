@@ -22,3 +22,8 @@ Runa SHALL be able to keep a route between the hall and Nils active after agreei
 - **WHEN** Runa stops the rounds on either leg or during grinding
 - **THEN** carried supplies, the agreement, a paid batch and shared stock remain intact
 - **AND** same-build recovery preserves the choice and current work, and rejects a route before the agreement or gift
+
+#### Scenario: Repeat a tap at the hall
+- **WHEN** a single deposit finishes or both sides of the exchange succeed
+- **THEN** the same spot does not become a different transfer and the next step reflects arrival at the hall
+- **AND** a quick return to the village and back preserves the route and custody

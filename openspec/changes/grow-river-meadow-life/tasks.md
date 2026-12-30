@@ -564,3 +564,4 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 - [ ] Rounds 1 Verify opt-in, exchange, ledger, shortages, role changes, cancellation on either leg, pending work and recovery.
 - [ ] Rounds 2 Connect the mill card to the journal. Keep single transfers, the gift, the mill and urgent requests intact.
 - [ ] Rounds 3 Replay from Runa’s opening through two further paid deliveries, inspect desktop and both phone layouts, and verify recovery and the dock.
+- [ ] Rounds 4 Check fixed deposit and pickup positions, location-aware guidance, and Village view before returning to Runa.
