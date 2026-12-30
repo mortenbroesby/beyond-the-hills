@@ -23,7 +23,6 @@ namespace Hills
             float banner=height-478;
             Outline(new Rect(x,y,width,height),Binding,JournalBrass,20,2);
             Panorama(panel==Panel.Suppers ? Vista.Inn : Vista.Meadow,new Rect(x+6,y+6,width-12,banner));
-            Outline(new Rect(x+width-54,y+9,44,44),Binding,Brass,22,1);
             if(Dismiss(new Rect(x+width-54,y+9,44,44),"×")) { Back(); return; }
             string title=panel switch {
                 Panel.Daily=>page==HeatPage ? "Winter fires" : page==ReadinessPage ? "Readiness" :
@@ -365,7 +364,6 @@ namespace Hills
             var gain=town.Savings(w);
             var home=town.HomeOf(w);
             Portrait(town.Workers.IndexOf(w),x+6,y,48);
-            ManagementGauge(x+69,y+49,width-84,gain.Total/100f);
             Label(x+57,y,width-57,26,w.Name+" · "+(home==null ? "No bed" : "Home #"+home.Number),18,true,Gold);
             string reason=w.MissedMeals>0 ? "Hungry" : home==null ? "No bed" : "Cold night";
             Label(x+57,y+25,width-57,25,gain.Total==0 ? reason+" · Bonus paused" :
