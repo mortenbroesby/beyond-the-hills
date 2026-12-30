@@ -786,7 +786,15 @@ From the fourth unhappy dawn, at most one idle or sleeping villager [leaves](htt
 
 ### Decorate the village
 
-In Village, open **More** and choose **[Decorate](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Decorate.png)**. Choose **Flowers**, **Fence** or **Stone**. Tap open ground to preview one square. Tap elsewhere to adjust, then press **Place**. **Clear** in this menu removes only decorations. **Done** returns to the village. No villager or supplies are needed.
+In **Village → More → Decorate**, choose a group and a [piece](captures/Decorations/Pieces.jpg).
+
+| Garden | Farm | Borders |
+| --- | --- | --- |
+| Flowers, flower tub, stone | Scarecrow, haystack, lantern | Fence, hedge, stone wall |
+
+Tap open ground to preview one small square. Tap again elsewhere to move the preview. Choose **Place** to keep it. The same piece stays selected for the next square. For a [winding border](captures/Decorations/Wall.jpg), put matching hedges or stone walls side by side. They turn corners automatically. Leave gaps where you want paths. **Clear** removes one decoration at a time. **Done** returns to the village.
+
+Decorations use no workers or stock. Hay is ornamental, the lantern glows without powering buildings, and borders leave walking routes unchanged. Lay roads and paint fields first to keep space for them.
 
 ## Play as Runa
 

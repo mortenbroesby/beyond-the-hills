@@ -7,6 +7,67 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckOrnaments(int step)
+        {
+            if(step<3) return CheckWorkingPlots(step);
+            if(step>=18) return ProofAction.Hold;
+            if(step==3 || step==15)
+            {
+                DecorateMode();
+                void Put(int x,int z,PlotKind kind)
+                {
+                    Choose(kind);
+                    SelectSpot(new Vector2Int(x,z));
+                    int count=town.Plots.Count;
+                    ConfirmSpot();
+                    if(town.Plots.Count!=count+1) throw new Exception($"Decoration {kind} {x},{z} {town.DecorationIssue(x,z,kind)}");
+                }
+                if(step==15)
+                {
+                    foreach(var plot in town.Plots.ToArray())
+                        if(!town.Decorate(plot.GX,plot.GZ,PlotKind.Clear)) throw new Exception("Reset display");
+                    Put(-17,-10,PlotKind.Scarecrow);
+                    Put(-13,-17,PlotKind.Haystack);
+                    Put(-6,-17,PlotKind.Haystack);
+                    Put(-11,0,PlotKind.FlowerTub);
+                    Put(-17,-9,PlotKind.Lantern);
+                    Put(-9,0,PlotKind.Lantern);
+                    for(int i=0;i<5;i++)
+                    {
+                        Put(-16+i,0,PlotKind.Hedge);
+                        Put(-17,-6+i,PlotKind.StoneWall);
+                    }
+                    Choose(PlotKind.Walk);
+                    Map();
+                }
+                else
+                {
+                    var items=new[]{PlotKind.Scarecrow,PlotKind.Haystack,PlotKind.FlowerTub,
+                        PlotKind.Hedge,PlotKind.StoneWall,PlotKind.Lantern};
+                    for(int i=0;i<items.Length;i++) Put(-17+i,0,items[i]);
+                    Put(-13,1,PlotKind.StoneWall);
+                    Put(-13,2,PlotKind.StoneWall);
+                    Put(-14,1,PlotKind.Hedge);
+                    Put(-14,2,PlotKind.Hedge);
+                    Put(-14,3,PlotKind.Hedge);
+                    Put(-12,2,PlotKind.StoneWall);
+                    if(town.Decorate(-16,-16,PlotKind.Scarecrow) || town.Decorate(-10,-8,PlotKind.Scarecrow))
+                        throw new Exception("Keep fields and roads");
+                }
+            }
+            if(step==4) { Choose(PlotKind.StoneWall); SelectSpot(new Vector2Int(-11,2)); }
+            if(step==5) { Choose(PlotKind.FlowerTub); SelectSpot(new Vector2Int(-16,2)); }
+            if(step==6) { Choose(PlotKind.Walk); Map(); }
+            if(step>6 && step<=14) world.RotateMap(45);
+            if(step==14 && !town.Decorate(-13,2,PlotKind.Clear)) throw new Exception("Clear corner");
+            world.Refresh(0,true);
+            if(step>=15) FrameWorkshop(-5,-5,step==15 ? 5.25f : 3.58f);
+            else if(step<6) FrameWorkshop(-7.3f,1.66f,2.45f);
+            else FrameWorkshop(-7.25f,0,1.83f);
+            Shot("Dressing"+step);
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFieldWind(int step)
         {
             if(step<3) return CheckWorkingPlots(step);

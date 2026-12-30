@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Hills
 {
-    public enum PlotKind { Walk, Plant, Harvest, Flowers, Fence, Clear, Stone, Sapling, Fell, Gather, Hoe, Break }
+    public enum PlotKind { Walk, Plant, Harvest, Flowers, Fence, Clear, Stone, Sapling, Fell, Gather, Hoe, Break, Scarecrow, Haystack, FlowerTub, Hedge, StoneWall, Lantern }
 
     [Serializable]
     public class Plot
@@ -151,7 +151,8 @@ namespace Hills
         }
 
         static bool IsDecoration(PlotKind kind) =>
-            kind == PlotKind.Flowers || kind == PlotKind.Fence || kind == PlotKind.Stone;
+            kind == PlotKind.Flowers || kind == PlotKind.Fence || kind == PlotKind.Stone ||
+            kind is >= PlotKind.Scarecrow and <= PlotKind.Lantern;
 
         Plot PlotAt(int gx, int gz)
         {
