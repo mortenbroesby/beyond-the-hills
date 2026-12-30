@@ -4,7 +4,7 @@ Give Runa a mysterious recurring acquaintance with useful, distinctive stock. Th
 
 ## What Changes
 
-Liv, a woodland root keeper, sells six seed varieties through the red door in the gem mine. Returning with another discovery opens another variety. A separate preview link demonstrates shopping without touching a checkpoint.
+Mosgrim, a mountain troll, sells six seed varieties through the red door in the gem mine. Returning with another discovery opens another variety. A separate preview link demonstrates shopping without touching a checkpoint.
 
 ## Capabilities
 
@@ -15,4 +15,6 @@ Liv, a woodland root keeper, sells six seed varieties through the red door in th
 
 Cave HUD, illustration, persistent purchases, manual planting, growth previews, checkpoint validation and tests. Existing building interiors and ordinary title remain unchanged.
 
-Limit ordinary sales to the post each day and rotate a premium order to make saving for Liv a choice.
+Limit ordinary sales to the post each day and rotate a premium order to make saving for Mosgrim a choice.
+
+Replace remote entry with a lantern-lit round red door in the mine. Use the approved stone-skinned merchant and dim painted counter. A possible outdoor entrance stays outside this change.

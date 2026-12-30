@@ -15,16 +15,40 @@ namespace Hills
                     if(wide!=new Rect(960,0,1920,1080)) throw new Exception("Ultrawide painting cropped");
                     StartValley(null,Town.NewJourney(9));
                     town.Coins=4;
+                    world.RotateMap(135);
                     WalkIntoCave();
+                    if(world.Yaw!=135) throw new Exception("Changed outdoor bearing");
+                    MinePosition(2,18);
+                    MineAction();
+                    if(redDoor!=null) throw new Exception("Entered before discovery");
                     var d=town.Cave.Floor.Deposits[0];
                     MinePosition(d.x+1,d.z);
                     GuestAction("Mine quartz");
                     Advance(4);
                     MinePosition(0,town.Cave.Floor.UpZ-1);
+                    MineAction();
+                    if(redDoor!=null) throw new Exception("Remote entry");
                     Shot("Cave");
                     break;
-                case 2: GuestAction("Red door"); break;
-                case 3: Shot("Visit"); break;
+                case 2:
+                    steering=true;
+                    for(int i=0;i<30;i++)
+                    {
+                        Steer(new Vector2(-9,-36));
+                        Advance(.05f);
+                    }
+                    if(!town.Cave.CanVisitShop || redDoor!=null) throw new Exception("Door approach");
+                    Shot("Threshold");
+                    break;
+                case 3:
+                    paused=true;
+                    MineAction();
+                    if(redDoor!=null) throw new Exception("Entered while paused");
+                    paused=false;
+                    GuestAction("Open red door");
+                    if(steering) throw new Exception("Held stick in shop");
+                    Shot("Visit");
+                    break;
                 case 4: GuestAction("Songbird flax"); Shot("Locked"); break;
                 case 5: GuestAction("Back"); GuestAction("More seeds  ›"); Shot("Later"); break;
                 case 6: GuestAction("‹  First seeds"); break;
@@ -55,13 +79,26 @@ namespace Hills
                 case 19: GuestAction("Leave shop"); break;
                 case 20:
                     if(redDoor!=null || panel!=Panel.Cave || !town.Cave.Active) throw new Exception("Lost expedition");
-                    GuestAction("Red door");
+                    MinePosition(CaveTrail.DoorX-1.18f,CaveTrail.DoorZ-1.6f);
+                    var mine=town.Cave;
+                    float x=mine.X,z=mine.Z;
+                    int tick=town.DayTick;
+                    town.Coins=1;
+                    InputInterior(true,Vector2.up);
+                    AdvanceFrame(.2f);
+                    if(redDoor==null || stickInput!=Vector2.zero || mine.X!=x || mine.Z!=z ||
+                        town.DayTick!=tick || !town.CanBuyRootSeeds(0))
+                        throw new Exception("F plus held walk moved through the threshold");
                     Shot("Revisit");
                     break;
                 case 21: GuestAction("Leave"); GuestAction("Leave shop"); break;
+                case 22:
+                    if(!town.Cave.AtShop || steering) throw new Exception("Lost threshold");
+                    Shot("Outside");
+                    break;
                 case 23: GuestAction("Return home"); break;
                 case 24:
-                    if(!town.RootStart(Crop.Turnip) || town.Cave.Active) throw new Exception("Lost seeds");
+                    if(!town.RootStart(Crop.Turnip) || town.Cave.Active || world.Yaw!=135) throw new Exception("Lost seeds");
                     Shot("Return");
                     break;
                 case 25:

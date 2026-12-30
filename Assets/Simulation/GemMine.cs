@@ -43,6 +43,8 @@ namespace Hills
         }
 
         bool Near(int x,int z) => (X-x)*(X-x)+(Z-z)*(Z-z)<=4;
+        public bool AtShop => Active && Near(CaveTrail.DoorX,CaveTrail.DoorZ);
+        public bool CanVisitShop => Ready && AtShop && FoundCount>0;
         public bool AtArrival => X==Floor.UpX && Z==Floor.UpZ-1;
         public bool NearDown => Floor.HasDown && Near(Floor.DownX,Floor.DownZ);
         public bool Covered => Floor.Hidden && (ClearedCovers&(1<<Level))==0;
@@ -209,7 +211,7 @@ namespace Hills
         static readonly int[] SecretPrices={3,6,10,15,21,28};
         public int RootPrice(int gem) => Cave.Learned(gem) ? GemMine.Prices[gem] : SecretPrices[gem];
 
-        public bool CanBuyRootSeeds(int gem) => (uint)gem<GemMine.Levels && Cave.Ready && GuidingHero &&
+        public bool CanBuyRootSeeds(int gem) => (uint)gem<GemMine.Levels && Cave.CanVisitShop && GuidingHero &&
             Cave.Found(gem) && Coins>=RootPrice(gem) && Seeds(RootCrop(gem))<=int.MaxValue-3;
 
         public bool BuyRootSeeds(int gem)
