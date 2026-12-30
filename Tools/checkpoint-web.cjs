@@ -21,7 +21,10 @@ async function launch(directory, phase) {
     })
     const [result] = await Promise.all([done, page.goto('http://127.0.0.1:8818/?checkpoint=' + phase)])
     if (!result.text().includes('CHECKPOINT PASS ' + phase)) throw new Error(result.text())
-    // Allow browser persistence to settle. The following launch verifies it.
+    // Unity logs inside the frame. Under load it can hold the browser thread
+    // longer than the entire persistence delay, before IndexedDB even starts.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())))
+    // The following cold launch verifies that the write reached storage.
     await page.waitForTimeout(2000)
   } finally { await context.close() }
 }
