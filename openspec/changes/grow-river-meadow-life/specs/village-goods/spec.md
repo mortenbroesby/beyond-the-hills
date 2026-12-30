@@ -26,3 +26,19 @@ A founded Meadow SHALL let the rotating free-time leader seek a free friend with
 - **WHEN** a housed family with a child has food and a working adult finishes a shift with time for friends
 - **THEN** the observer can trace waking, actual deliveries, play, leisure, supper and a return to the correct home
 - **AND** a busy comparison finishes essential deliveries without transferring an occupied carrier to leisure
+
+### Requirement: Trace a physical meal
+
+A visible food delivery and meal SHALL correspond to actual custody and serving records.
+
+#### Scenario: Pause on either side of a handoff
+
+- **WHEN** the player pauses immediately before or after a field, rack, carrier, mill, oven, hall or dinner transfer
+- **THEN** the inputs, loads, outputs, stored goods and consumption reconcile once with the actual recipe and each visible quantity has one owner
+- **AND** interruption, redirection or same-build restoration cannot duplicate the load or grant a free portion
+
+#### Scenario: Collect supper
+
+- **WHEN** supper is allocated with enough food or with a shortage
+- **THEN** collection corresponds to the actual diners and their recorded portions, including children and mixed meals
+- **AND** a resident who missed the meal receives no visible portion

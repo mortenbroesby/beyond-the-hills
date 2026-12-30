@@ -53,3 +53,27 @@ When a moving visitor falls behind in a crowd, use the existing approach path to
 The two guests already stand apart on the square. Use the same two local offsets, rotated with the square, when replacing them with workers on admission. Keep logical coordinates at the square. This removes a first-step shove from a shared origin. The spacing pass caps approach before corrections for walls and other residents. Check final displacement against the existing GrowthChecks ordinary arrival bound of 0.28 tiles per tick.
 
 After the illustrated neighbour book landed, check both facts together. When the displayed friend shares a current home and has one meeting, show Housemates and First meeting. Never infer kinship from a shared address. Keep the existing friendship levels on later days and for residents in different homes.
+
+## M3.1 · A field, a cart and a supper table
+
+“I want to see who is making tonight’s bread, where the flour went and who actually ate.” Watch one ordinary chain first. Interrupt the same chain before counting it as evidence.
+
+### Current player and visual plan for review
+
+The 1280×720 ProofMac bread-shift replay passed 5,000 ticks on the tree delivered in #535. These are staged work sites and supplies with the normal running clock. The three frames below are the starting point.
+
+| Moment | What the player sees | Change to test |
+| --- | --- | --- |
+| [Flour on the path](../../../captures/BreadJourney/BeforeCarrySack.jpg) | The worker carries the sack by hand even with handcarts learned. | Fit the existing load to the existing cart for an eligible food delivery. Show the empty bed, loading hands, rolling wheels and removal at the destination. |
+| [Busy bakery](../../../captures/BreadJourney/BeforeBusyOven.jpg) | The oven glows but the workers stand outside. | Show the baker working the dough at the counter before the hot phase. Keep the existing loaf display for finished batches. |
+| [Supper](../../../captures/BreadJourney/BeforeSupperCollection.jpg) | The hall stock changes among people with several different jobs. | Show served portions changing hands. Connect the visible recipients to the recorded plates and distinguish an unserved person. |
+
+Use the same art, scale, silhouettes and fixed tilt. Compare these views again, including all four bearings and intermediate angles, phone and desktop. Inspect motion and contact at working zoom. Preserve free rotation, reduced motion, pause and mute. Keep the owner’s review gates for substantial rendering changes and unfamiliar art. No floating symbols, new visual identity or replacement models.
+
+### Implementation order
+
+1. **Binding and freight.** Drive reach, binding and pickup from the field job and production handoff. Reuse the handcart frame, grip and wheels. Keep the two-log load separate. Use the existing handcart research and hauling role to distinguish a cart delivery from a hand carry. The cart holds the worker’s one actual food load. Its mesh never owns inventory. Show a hand carry before research. Derive load/unload poses from progress and changes of custody. Wheels follow displacement.
+2. **Mill and bakery.** Tie milling, flour output, dough work, oven heat and shelf appearance to the current worker, input, recipe clock and ready quantity. Do not light idle ovens or show the same batch both baking and available. Match the same phase indoors and outdoors. Attach short original work sounds to the relevant contacts or running operation, with distance, sound setting and pause respected. Prevent repeat contact sounds on a paused frame or load.
+3. **Supper.** Use the actual meal allocation and recorded diners. Preserve the existing automatic meal and clock. Show collection for served residents without drawing extra stock, assigning fictitious plates or dragging distant workers home. Check mixed food, children and a shortage.
+4. **Accounting and recovery.** At the last tick before and first tick after each transfer compare source rack, reserved output, worker load, destination, processing, finished product and consumption. Pause and render repeatedly. Interrupt a trip, suspend a receiver, redirect goods, restore and finish. Keep household and personal possessions separate. Reject a foreign build.
+5. **Workplace audit.** Enumerate the live building catalogue, including hall, storage, construction and service jobs. For each applicable state record the player view, tool, load, movement and sound. Explain any impossible state from the real rules. Repair missing or misleading cues and replay them before checking 3.1.3. Recheck a busy village for overlapping sounds and rendering cost.
