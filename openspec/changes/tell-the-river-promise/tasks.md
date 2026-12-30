@@ -31,3 +31,4 @@
 - The drawing gets 6.5 seconds, including a caption-free pause. Play resumes at 34.75 seconds. The five aspect checks include the farewell push and crop boundaries. Skip, unread mail, recovery, fishing and bypasses passed. Both `skiff-flat` and `skiff-hills` passed. No joystick over the film. The mobile dial returns at the lower left.
 - Strict validation, cumulative coverage and `python3 -B Tools/test-web-assets.py --browser` passed. Full WebGL, physical phone, live rotation and listening remain open.
 - [ ] 11. Match the farewell to Runa’s cast portrait in both formats and inspect the push towards the friends.
+- [ ] 12. Match the crinkled drawing and Runa’s reaction across both letter paintings. Inspect the cut to the table.
