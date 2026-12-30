@@ -13,12 +13,12 @@ namespace Hills
                 reduced=false;
                 StartValley(null,Town.RiverMeadow(9,Difficulty.Normal,false,hills));
                 BeginRiver();
-                RunFilm(LiveOffset+5);
+                RunFilm(InkTime+.45f);
             }
-            RunFilm(.05f);
-            world.CheckShoreCut(filmTime-LiveOffset>=Docked,step==61);
-            if(step==72 && !seatedFrame || step==84 && seatedFrame)
-                throw new Exception("Unexpected dissolve lifetime");
+            else if(step==2) RunFilm(1);
+            world.CheckMooredArrival();
+            if(InFilm!=(step==1) || world.Centre!=landing || world.Size!=zoom)
+                throw new Exception("Unexpected movement at the bank");
             Shot($"Shore{step:000}");
             return ProofAction.Hold;
         }
@@ -192,8 +192,24 @@ namespace Hills
             {
                 RefreshScreen();
                 Require(InFilm && artLayer.Query<UnityEngine.UIElements.Label>().ToList().Exists(l=>l.text.Contains(words)),name);
-                var sheet=memories[filmTime<3*BeatTime ? 0 : 1];
+                int beat=(int)(filmTime/BeatTime);
+                var sheet=memories[RiverBeats[beat].panel/3];
                 Require(sheet && sheet.width==(upright ? 1536 : 1024) && sheet.height==(upright ? 1024 : 1536),"wrong sheet "+name);
+                foreach(float aspect in new[]{.46f,.75f,1f,1.78f,2.17f})
+                {
+                    bool tall=aspect<1;
+                    float w=tall ? 512 : 1024, h=tall ? 1024 : 512;
+                    var first=RiverCrop(beat,0,aspect,w,h);
+                    var last=RiverCrop(beat,1,aspect,w,h);
+                    Require(Math.Abs(first.width-last.width)>first.width*.065f,"missing camera travel "+name);
+                    if(name=="Journey") Require(last.width>first.width,"journey must open out");
+                    for(int i=0;i<=10;i++)
+                    {
+                        var crop=RiverCrop(beat,i/10f,aspect,w,h);
+                        Require(crop.xMin>=8 && crop.yMin>=8 && crop.xMax<=w-8 && crop.yMax<=h-8 &&
+                            Math.Abs(crop.width/crop.height-aspect)<.001f,"unsafe crop "+name);
+                    }
+                }
                 Shot(name);
             }
             switch(step)
@@ -220,32 +236,32 @@ namespace Hills
                     TrackFilmInput(corner,false,true,false);
                     RefreshScreen();
                     Require(InFilm && hitLayer.Q<ScreenAction>("Skip")!=null,"tap reveal");
-                    CheckPainting("Flood","first snow"); break;
+                    CheckPainting("Farewell","first snow"); break;
                 case 4:
                     RunFilm(5);
                     RefreshScreen();
                     Require(hitLayer.Q<ScreenAction>("Skip")==null,"Skip timeout");
-                    CheckPainting("Letter","Eleven winters"); break;
-                case 5: RunFilm(4.5f); CheckPainting("Knot","boat"); break;
-                case 6: RunFilm(4.5f); CheckPainting("Path","mill"); break;
+                    CheckPainting("Flood","eleven winters"); break;
+                case 5: RunFilm(4.5f); CheckPainting("Letter","Come home"); break;
+                case 6: RunFilm(4.5f); CheckPainting("Knot","ribbon"); break;
                 case 7: RunFilm(4.5f); CheckPainting("Journey","came home"); break;
-                case 8: RunFilm(3); Shot("Bend"); break;
+                case 8: RunFilm(1.6f); Shot("Bend"); break;
                 case 9:
-                    RunFilm(LiveOffset+6-filmTime);
+                    RunFilm(InkTime+.1f-filmTime);
                     TrackFilmInput(filmPointer+UnityEngine.Vector2.right*12,false,false,false);
                     RefreshScreen();
                     Require(hitLayer.Q<ScreenAction>("Skip")!=null,"mouse reveal");
-                    Require(!memories[0] && !memories[1],"paintings retained over live skiff");
+                    Require(!memories[0] && !memories[1],"paintings retained over bank");
                     Shot("Skiff"); break;
                 case 10:
                     Require(filmTime>5 && Save() && saved.X==landing.x && saved.Size==zoom,"camera leaked into save");
-                    RunFilm(3.35f); world.CheckShoreCut(true,true); Shot("Bank"); break;
-                case 11: RunFilm(1.05f); Shot("Pullback"); break;
+                    RunFilm(.4f); world.CheckMooredArrival(); Shot("Bank"); break;
+                case 11: RunFilm(.17f); Shot("Reveal"); break;
                 case 12:
                     RunFilm(7);
                     Require(!InFilm && panel==Panel.Map && Personal && !town.HasTarget && world.Centre==landing && world.Size==zoom &&
                         town.DayTick==saved.Town.DayTick,"handoff");
-                    world.CheckShoreCut(true,true);
+                    world.CheckMooredArrival();
                     RefreshScreen();
                     Require(town.Unread(Letter.Signe) && !town.SupperPromised && hitLayer.Q<ScreenAction>("Later")==null,"quiet journal");
                     Shot("Playable"); break;
@@ -275,10 +291,11 @@ namespace Hills
                     Require(!InFilm && panel==Panel.Map,"resume");
                     BeginRiver(); RunFilm(16); RefreshScreen(); SkipOpening();
                     Require(!InFilm && panel==Panel.Map && !town.HasTarget && !memories[0] && !memories[1],"skip");
-                    BeginRiver(); RunFilm(LiveOffset+8.6f);
-                    Require(seatedFrame && !world.View.targetTexture,"missing dissolve or redirected camera");
+                    BeginRiver(); RunFilm(InkTime+.4f);
+                    Require(InFilm && !world.View.targetTexture,"redirected camera");
+                    world.CheckMooredArrival();
                     SkipOpening();
-                    Require(!InFilm && !seatedFrame && panel==Panel.Map && world.Centre==landing,"skip dissolve");
+                    Require(!InFilm && panel==Panel.Map && world.Centre==landing,"skip dissolve");
                     break;
                 case 18:
                     reduced=true;

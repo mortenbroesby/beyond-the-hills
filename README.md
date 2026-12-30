@@ -36,7 +36,7 @@ Open **Play** and choose a landscape. **River Meadow** has open fields beside th
 
 ### Find a home in River Meadow
 
-Choose **Start as Runa** to watch **The Promise**. Six painted scenes follow a red ribbon from Runa and Signe’s childhood to their eleventh winter apart. Follow the skiff into the selected landscape. Tap, click, move the mouse or press a key to reveal **Skip** in the upper right for four seconds. Choose **Skip** or press Escape to return to Runa immediately. Reduced motion, village starts and saved journeys bypass the camera sequence. Runa steps into play on the western bank beside her skiff. Open **Journal → Unread → Signe** whenever you want to read her note. Reading makes no promise. Talk to her at the trading post to agree to help.
+Choose **Start as Runa** to watch **The Promise**. Runa promises Signe she’ll return before the first snow. Eleven winters later, a letter brings her home. After six painted scenes, you take control on the riverbank beside Runa’s moored skiff. Tap, click, move the mouse or press a key to reveal **Skip** in the upper right for four seconds. Choose **Skip** or press Escape to return to Runa immediately. Reduced motion, village starts and saved journeys bypass the camera sequence. Runa steps into play on the western bank beside her skiff. Open **Journal → Unread → Signe** whenever you want to read her note. Reading makes no promise. Talk to her at the trading post to agree to help.
 
 From Signe’s letter or **Actions → Missions**, follow supper, shelter, the mill and the inn in any order. Progress reflects the current valley. **Go fishing** starts a real trip. Use **Reel** on the cast to play for your catch.
 
