@@ -35,3 +35,9 @@ Run python3 Tools/check-openspec.py origin/main and openspec validate --all --st
 - [x] 4.3 Inspect packaged portrait, landscape and desktop journeys, cancellation and planner outcomes.
 
 ValleyBuild.ProofMac passed quick-village and dock at 390×844, 844×390 and 1280×720. Reviewed the illustrated planner choices, camp and cart previews, and portrait steering at rest, drag and release before and after founding. The boot stays in its panel and Work appears after founding. Physical touch, WebGL and owner visual acceptance remain open.
+
+## 5. Letters and conversations
+
+- [ ] 5.1 Unify arriving mail and signed letters while keeping the journal and explicit actions.
+- [ ] 5.2 Fit painted speakers to the dialogue and give nearby prompts the appropriate art.
+- [ ] 5.3 Inspect packaged mail, inn and Field kit journeys in portrait, short landscape and desktop.

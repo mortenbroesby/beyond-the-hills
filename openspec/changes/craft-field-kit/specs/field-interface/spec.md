@@ -55,3 +55,18 @@ The journey SHALL carry one illustrated style through the transition from travel
 #### Scenario: Choosing a planner
 - **WHEN** starting in a village or meeting settlers after founding
 - **THEN** two illustrated paths show who plans and how to switch later, without changing role, unpausing or appointing anyone until the player chooses
+
+### Requirement: Correspondence and conversation
+Personal prompts SHALL show the sender, speaker or action inside their own control area and preserve explicit responses.
+
+#### Scenario: An invitation arrives
+- **WHEN** Runa sees Signe’s first invitation and later reads her letter
+- **THEN** the painted sender accompanies the notice and letter and reading alone neither promises supper nor starts travel
+
+#### Scenario: Visiting the inn
+- **WHEN** Edda speaks in short landscape
+- **THEN** her portrait and message fit inside the dialogue above the controls
+
+#### Scenario: Approaching a campfire
+- **WHEN** Cook is available in the Field kit
+- **THEN** a cooking symbol accompanies the verb and cooking still requires a deliberate action

@@ -28,3 +28,5 @@ The owner identified a mismatched selection outline on Runa and other buttons. A
 ## The two paths
 
 Carry the selected illustrated option B through solo travel, confirming camp or a village, sleeping and choosing who plans. Replace the detached solo touch controls with the same Field kit silhouette used after founding.
+
+Extend the approved first journey to arriving mail, open letters, spoken exchanges and nearby actions. Make the speaker and the next action clear without changing what a tap does.
