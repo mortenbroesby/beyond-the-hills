@@ -22,8 +22,8 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 - [x] 2.2 As an observer I can follow a household through a whole day.
   - [x] 2.2.1 Trace waking, work, breaks, children playing, supper, an inn visit with friends and returning home.
   - [x] 2.2.2 Compare a busy shift, rain and an idle day. Preserve essential deliveries and leave time for leisure.
-- [ ] 2.3 As a planner I can watch a family settle.
-  - [ ] 2.3.1 Complete a cottage, observe move-in and personal touches, then verify private possessions and relationships after restore.
+- [x] 2.3 As a planner I can watch a family settle.
+  - [x] 2.3.1 Complete a cottage, observe move-in and personal touches, then verify private possessions and relationships after restore.
 
 ## M3 · Work I can read from the world (02, 12, 17, 20, 24, 27)
 
@@ -85,7 +85,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 ## Definition of done
 
 - [x] M1 accepted
-- [ ] M2 accepted
+- [x] M2 accepted
 - [ ] M3 accepted
 - [ ] M4 accepted
 - [ ] M5 accepted
@@ -135,3 +135,34 @@ Run ProofMac on Unity 6000.3.31f1 with `-valleyScenario household-day`. The seed
 The household-day and dock scenarios passed at 390×844, 844×390 and 1280×720. The selected resident stays above or beside the card. The book and supper list contain their actions. The phone thumb moves and returns within the fixed base before and after founding. Desktop shows the action bar without the stick. These are scripted Mac windows. Physical touch, web and unaided discovery remain in M8.
 
 Next question for 2.3 — can the player see who moved in, recognise their windows and recover the same possessions and friendships?
+
+### Verification order for 2.3
+
+1. Check the offered home against the completed cottage. Withdraw beds or food and retry. Compare planner and personal acceptance.
+2. Follow the actual walk to the doorstep, close the card and inspect the new household. Compare empty and occupied windows.
+3. Save and recover identities, private goods, public totals and meetings. Replay the player and dock at phone and desktop sizes and check the full suite.
+4. Reproduce the seed 3 approach and check visible foot positions, wall clearance and stride limits across seeds at the meeting and after restore.
+5. Compare the waiting and walking origins and use the standard arrival displacement bound after collision correction.
+6. Check the first meeting label for housemates and unrelated neighbours, including the illustrated neighbour book after restore.
+
+Use Unity 6000.3.31f1 ProofMac with `-valleyScenario travelling-family`. Play → River Meadow → Normal → Start with a village. The replay starts with the 40% frame. At the second morning compare the [empty cottage](../../../captures/SettleTogether/EmptyCottage.png) and the [numbered offer](../../../captures/SettleTogether/FamilyOffer.png). Shelter the visitors, restore and offer a permanent home. Watch [the walk](../../../captures/SettleTogether/NewNeighbours.png), close the card and compare the [doorstep](../../../captures/SettleTogether/Settled.png) with [the same home on reload](../../../captures/SettleTogether/SettledAgain.png). The shutters and flowers remain. The [illustrated book](../../../captures/SettleTogether/Cousins.png) shows Tor and Lykke’s household and first recorded meeting. The public start shuffles names.
+
+Run `dotnet run --project Tests -c Release`. The suite passed. VillageScenarioChecks covers an unavailable bed, insufficient food, actual arrival and one meeting. A separate two-stone and one-plank test load stays in the corresponding personal packs after restore without changing public counts. These are sample inputs added by the tests. The game grants no welcome goods.
+
+The original seed 3 walk placed the carpenter’s feet near the hall at z 0.71 while the logical meeting took place at z −5. Both feet now arrive. ReachFrontDoor checks the first ten seconds from admission at 20 Hz on Normal Meadow seeds 0–5, including stride and wall checks. A local comparison of seeds 0–63 with highlands enabled also found both arrivals within one tile per axis, no wall hits and no tick over 0.28 tiles. No route deadlines or travel costs changed.
+
+The travelling-family, personal-welcome and dock scenarios passed at 390×844, 844×390 and 1280×720. The square and book contain their actions. The personal route walks to the square, verifies that the offer is pending and confirms that Runa remains under player control after admission. The thumb moves and returns inside the fixed dock before and after founding on both phone layouts. Desktop uses the action bar. The 390×844 recovery replay rejected a foreign build and recovered the current checkpoint. Wish and household-day also passed with the illustrated book. These were scripted Mac windows. Physical touch, web and unaided play remain in M8.
+
+Next question for 3.1 — can a spectator trace the contents of a cart from the field to a real supper without opening a panel?
+
+## M2 acceptance
+
+Verified [wishes](https://github.com/mortenbroesby/beyond-the-hills/pull/531), [the household day](https://github.com/mortenbroesby/beyond-the-hills/pull/533) and [the cousins](https://github.com/mortenbroesby/beyond-the-hills/pull/535) together. The final player included the illustrated book from #534. All three CI checks and current-head review passed on #535. Its reviewed tree exactly matched remote main at 08298ff6. Epic #528 records the same milestone.
+
+### Verification order for 3.1
+
+The [before captures and work sequence](design.md#current-player-and-visual-plan-for-review) establish the baseline. This is planning evidence only. Keep all three story tasks open until their player checks pass.
+
+1. For 3.1.1 replay binding, cart loading, travel and unloading alongside a hand carry. Then check the mill, bakery, counter and supper. Compare normal, reduced, muted and paused play.
+2. For 3.1.2 collect the before/after counts for every handoff, including a failed delivery, a reload and a short supper. Link the player frames and test cases.
+3. For 3.1.3 record the catalogue audit, implement missing states and repeat at village scale. Check the motion and sound in play.

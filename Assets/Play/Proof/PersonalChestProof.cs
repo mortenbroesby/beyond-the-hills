@@ -6,6 +6,106 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckStorageUi(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    StartSettlementProof();
+                    town.SetLesson(Lesson.Off);
+                    var owner=town.Workers[0];
+                    town.SetStock(Good.Plank,6);
+                    town.SetStock(Good.Log,4);
+                    if(!town.Equip(Gear.Axe) || !owner.Add(Good.Grain,4,true) || !owner.Add(Good.Bread,2) ||
+                        !owner.Add(Good.Plank,2) || !owner.Add(Good.Stone,4)) throw new Exception("Storage supplies");
+                    Open(Panel.Pack);
+                    GuestAction("My chest");
+                    if(panel!=Panel.Chest || owner.Equipped!=0) throw new Exception("Chest entry");
+                    Shot("Equipped");
+                    break;
+                case 2:
+                    GuestAction("Pack slot 2");
+                    if(town.Workers[0].Count(Good.Grain)!=4) throw new Exception("Selection moved grain");
+                    Shot("Store");
+                    break;
+                case 3:
+                    GuestAction("Store 4");
+                    if(narrow) GuestAction("Chest   1 / 24");
+                    GuestAction("Chest slot 1");
+                    if(town.Workers[0].Chest[0].Fresh!=4) throw new Exception("Private seeds lost");
+                    Shot("Retrieve");
+                    break;
+                case 4:
+                    GuestAction("Retrieve one");
+                    if(town.Workers[0].Chest[0].Fresh!=3 || town.Workers[0].Count(Good.Grain)!=1)
+                        throw new Exception("Chest withdrawal");
+                    GuestAction("Back to pack");
+                    if(panel!=Panel.Pack) throw new Exception("Chest exit");
+                    if(narrow) GuestAction("Hall stores");
+                    GuestAction("Hall Log");
+                    if(town.Workers[0].Count(Good.Log)!=0) throw new Exception("Browsing took supplies");
+                    Shot("Hall");
+                    break;
+                case 5:
+                    GuestAction("Take one");
+                    if(town.Workers[0].Count(Good.Log)!=1) throw new Exception("Take one");
+                    GuestAction("Take 3");
+                    if(town.Workers[0].Count(Good.Log)!=4) throw new Exception("Take stack");
+                    GuestAction("Deposit all goods");
+                    Shot("Confirm");
+                    break;
+                case 6:
+                    GuestAction("Cancel");
+                    if(town.Workers[0].Count(Good.Log)!=4) throw new Exception("Cancel deposit");
+                    GuestAction("Deposit all goods");
+                    GuestAction("Give all");
+                    var w=town.Workers[0];
+                    if(w.Packed!=1 || w.Gear!=Gear.Axe || w.Chest[0].Fresh!=3 || town.Available(Good.Log)!=4)
+                        throw new Exception("Bulk custody");
+                    GuestAction("Done");
+                    if(panel!=Panel.Map) throw new Exception("Pack exit");
+                    break;
+                case 7:
+                    StartSettlementProof();
+                    reduced=true;
+                    EnterRoom(town.Sites[0]);
+                    selectedFurniture=visit.House.StoreCell;
+                    UseFurniture();
+                    if(panel!=Panel.Chest || !visit.Shared) throw new Exception("Room chest entry");
+                    Shot("Public");
+                    break;
+                case 8:
+                    GuestAction("Retrieve one");
+                    if(town.Workers[0].Count(Good.Plank)!=1 || town.ChestAmount(false,0,false,visit)!=0)
+                        throw new Exception("Respect timber reserve");
+                    Shot("Reserve");
+                    break;
+                case 9:
+                    GuestAction("Back to room");
+                    if(panel!=Panel.Room) throw new Exception("Room exit");
+                    break;
+                case 10:
+                    StartSettlementProof();
+                    var packer=town.Workers[0];
+                    town.SetStock(Good.Log,4);
+                    if(!packer.Add(Good.Log,9) || !packer.Add(Good.Grain,23*50))
+                        throw new Exception("Fill all but one log");
+                    Open(Panel.Pack);
+                    if(narrow) GuestAction("Hall stores");
+                    GuestAction("Hall Log");
+                    if(packer.Room(Good.Log)!=1) throw new Exception("Last log capacity");
+                    Shot("LastSpace");
+                    break;
+                case 11:
+                    GuestAction("Take one");
+                    if(town.Workers[0].Room(Good.Log)!=0 || town.Available(Good.Log)!=3)
+                        throw new Exception("Full pack");
+                    Shot("Full");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckPersonalChest()
         {
             switch(frame)

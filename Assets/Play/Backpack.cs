@@ -152,6 +152,7 @@ namespace Hills
             }
             else
             {
+                hallPage=false;
                 Label(x,y,324,44,"Quick slots   ·   1 – 6",19,true,Gold);
                 Label(x+344,y,143,44,"Hall stores",18,true,Gold);
                 if(Button(x+489,y,141,"My chest",size:16)) { Open(Panel.Chest); return; }
@@ -275,7 +276,7 @@ namespace Hills
             else
             {
                 if(Button(x,y+282,159,"Give one",false,true,16)) Give(w,item,false);
-                if(Button(x+165,y+282,159,"Give stack",true,item.Count>1,16)) Give(w,item,true);
+                if(Button(x+165,y+282,159,item.Count>1 ? $"Give {item.Count}" : "Give stack",true,item.Count>1,16)) Give(w,item,true);
             }
         }
 
@@ -298,20 +299,27 @@ namespace Hills
         {
             if(!town.AtHall)
             {
-                Emblem(x+width/2-36,y+37,72,7);
+                StorageScene(new Rect(x,y+15,width,92),true);
                 Label(x,y+122,width,64,"Visit the hall to exchange supplies.\nYour pack travels with you.",16,true);
                 WalkToStores(x,y+210,width);
                 return;
             }
+
+            float extra=PackExtra;
+            if(extra>=50) StorageScene(new Rect(x,y,width,extra-7),true);
+            y+=extra;
             float pitch=width/5;
             for(int i=0;i<ProductionCatalog.GoodSlots-1;i++)
             {
                 var good=(Good)(i+1);
-                var r=new Rect(x+(i%5)*pitch,y+70*(i/5),pitch-3,67);
-                Well(r,good==hallGood ? Moss : Walnut);
+                int count=town.Available(good);
+                int row=i/5,columns=Min(5,ProductionCatalog.GoodSlots-1-row*5);
+                var r=new Rect(x+(i%5+(5-columns)*.5f)*pitch+2,y+68*row,pitch-4,64);
+                bool selected=good==hallGood;
+                Outline(r,selected ? Pine : Ink,selected ? Gold : Line,10,selected ? 3 : 1);
                 ItemPicture(new PackSlot {Good=good,Count=1},r.center.x-20,r.y+2,40);
-                Label(r.x,r.y+40,r.width,23,town.Available(good).ToString(),16,true,good==hallGood ? Gold : Cream);
-                if(ActionAt(r))
+                Label(r.x,r.y+40,r.width,22,count.ToString(),16,true,selected ? Gold : Cream);
+                if(ActionAt(r,"Hall "+good))
                 {
                     hallGood=good;
                     confirmDeposit=movingSlot=false;
@@ -319,30 +327,38 @@ namespace Hills
                 }
             }
             int spare=town.Transferable(hallGood);
-            int amount=Min(new PackSlot {Good=hallGood}.Limit,Min(spare,w.Room(hallGood)));
-            Label(x,y+141,width,28,$"{hallGood}   ·   {spare} free   ·   {w.Count(hallGood)} packed",16,true,Gold);
-            string hint=amount==0 && w.Room(hallGood)==0 ? "No room for this item" :
-                spare<town.Available(hallGood) ? "Timber supplies stay at the hall" :
-                $"Seeds · {town.GrainSeeds} grain · {town.MixedSeeds} mixed · {town.FirSeeds} fir";
-            Label(x,y+167,width,26,hint,15);
+            int room=w.Room(hallGood);
+            int stack=Min(new PackSlot {Good=hallGood}.Limit,spare);
+            int amount=Min(stack,room);
+            int held=town.Available(hallGood)-spare;
+            Label(x,y+134,width,28,$"{hallGood} · {spare} free · {w.Count(hallGood)} packed",16,true,Gold);
+            string hint=spare==0 && held==0 ? "No stock at the hall" :
+                room==0 ? "No room in your pack" :
+                room<stack ? $"Hall → Pack · Room for {room}" :
+                held>0 ? $"{held} held for timber work" : "Hall → Pack";
+            Label(x,y+161,width,25,hint,15);
             float half=(width-6)/2;
-            if(Button(x,y+195,half,"Take one",false,amount>0,16)) Take(w,false);
-            if(Button(x+half+6,y+195,half,amount>1 ? "Take "+amount : "Take stack",true,amount>1,16)) Take(w,true);
+            if(Button(x,y+190,half,"Take one",amount==1,amount>0,16)) Take(w,false);
+            if(Button(x+half+6,y+190,half,amount>1 ? "Take "+amount : "Take stack",true,amount>1,16)) Take(w,true);
+
+            int units=0;
+            foreach(var slot in w.Slots) if(slot.Tool==Gear.None) units+=slot.Count;
+            string quantity=units==1 ? "1 item" : $"{units} items";
             if(confirmDeposit)
             {
-                Label(x,y+243,width,35,"Give all goods and ore? Keep tools.",15,true,Gold);
-                if(Button(x,y+282,half,"Cancel",size:16)) confirmDeposit=false;
-                if(Button(x+half+6,y+282,half,"Give all",true,true,16))
+                Label(x,y+237,width,41,$"Pack → Hall · {quantity}\nKeep all equipped and spare tools.",15,true,Gold);
+                if(Button(x,y+281,half,"Cancel",size:16)) confirmDeposit=false;
+                if(Button(x+half+6,y+281,half,"Give all",true,units>0,16))
                 {
-                    if(town.DepositAll()) packResult="All goods and ore delivered";
+                    if(town.DepositAll()) packResult=$"Delivered {quantity} to the hall";
                     confirmDeposit=hallPage=false;
                 }
             }
             else
             {
-                Label(x,y+243,width,35,hallPage && packResult!="" ? packResult : "Give individual stacks from your pack.",15);
-                bool any=System.Array.Exists(w.Slots,s=>!s.Empty && s.Tool==Gear.None);
-                if(Button(x,y+282,width,"Deposit all goods",false,any,16)) { movingSlot=false; confirmDeposit=true; }
+                Label(x,y+237,width,41,hallPage && packResult!="" ? packResult :
+                    $"Seeds · {town.GrainSeeds} grain · {town.MixedSeeds} mixed · {town.FirSeeds} fir",15);
+                if(Button(x,y+281,width,"Deposit all goods",false,units>0,16)) { movingSlot=false; confirmDeposit=true; }
             }
         }
 
@@ -352,6 +368,7 @@ namespace Hills
             if(!town.Transfer(hallGood,true,stack)) return;
             movingSlot=confirmDeposit=false;
             town.SelectSlot(System.Array.FindIndex(w.Slots,s=>s.Good==hallGood));
+            packOffset=-1;
             packResult=$"Packed {w.Count(hallGood)-before} {hallGood}";
         }
     }

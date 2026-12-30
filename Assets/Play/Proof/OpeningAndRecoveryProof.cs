@@ -3474,9 +3474,16 @@ namespace Hills
             return ProofAction.Hold;
         }
 
-        ProofAction CheckTravellingFamily(int step)
+        ProofAction CheckTravellingFamily(int step,bool personal=false)
         {
             if(step<=2) return CheckVillageStart(step,true);
+            void FrameCottage(Site house)
+            {
+                world.RotateMap(15-world.Yaw);
+                world.Size=zoom=narrow ? 3.9f : 2.6f;
+                world.Focus(house.X,house.Z+.35f);
+                world.Refresh(0,true);
+            }
             void Visit()
             {
                 world.Size=zoom=3.5f;
@@ -3489,33 +3496,102 @@ namespace Hills
                 case 3:
                     GuestAction(narrow ? "I’ll build" : "Explore as Runa");
                     if(!narrow) ExecuteMap(MapCommand.Role,0);
+                    var frame=town.Sites.Find(s=>s.IsHome && !s.Complete);
+                    if(frame==null) throw new Exception("Expected cottage frame");
+                    FrameCottage(frame);
+                    Shot("CottageFrame");
+                    break;
+                case 4:
                     Advance(Town.DaySeconds-town.DayTick/20+65);
                     if(!town.VisitingPair || town.Villagers!=6 || !Save()) throw new Exception("Family arrival");
+                    var empty=town.SharedHome;
+                    if(empty==null || empty.Occupants!=0 || world.CottageDetail(town.Sites.IndexOf(empty)))
+                        throw new Exception("Expected finished empty cottage");
+                    FrameCottage(empty);
+                    Shot("EmptyCottage");
+                    break;
+                case 5:
+                    world.RotateMap(-world.Yaw);
                     world.Size=zoom=3.5f;
                     world.Focus(town.SquareX,town.SquareZ);
                     break;
-                case 4: Shot("FamilyCart"); break;
-                case 5: Visit(); Shot("FamilyOffer"); break;
-                case 6:
+                case 6: Shot("FamilyCart"); break;
+                case 7: Visit(); Shot("FamilyOffer"); break;
+                case 8:
                     GuestAction("Shelter for two more nights");
                     if(!town.Lodging || town.Villagers!=6) throw new Exception("Guest beds");
                     Shot("FamilyShelter");
                     break;
-                case 7:
+                case 9:
                     StartValley(saved);
                     if(!town.Lodging || !town.VisitingPair) throw new Exception("Lost family");
                     break;
-                case 8:
+                case 10:
+                    if(personal)
+                    {
+                        GuideRuna();
+                        if(town.MoveTo(town.SquareX,town.SquareZ)!="") throw new Exception("Walk to the cart");
+                        for(int i=0;i<800 && town.HasTarget;i++) Advance(.05f);
+                        if(!town.AtSquare || !town.VisitingPair)
+                            throw new Exception($"Walk to square before accepting {town.AtSquare} {town.VisitingPair} {town.Workers[town.Player].Task} {town.HasTarget}");
+                    }
                     Visit();
+                    var offer=town.SharedHome;
                     GuestAction("Offer a home together");
-                    if(town.VisitorWaiting || town.Villagers!=8 || !town.ValidHomes()) throw new Exception("Shared home");
+                    if(town.VisitorWaiting || town.Villagers!=8 || !town.ValidHomes() ||
+                        town.HomeOf(town.Workers[6])!=offer || town.HomeOf(town.Workers[7])!=offer ||
+                        !saved.Town.Workers[6].Carpenter) throw new Exception("Shared home");
+                    if(personal)
+                    {
+                        if(!Personal || !town.GuidingHero || follow==6) throw new Exception("Keep control of Runa");
+                        Shot("PersonalWelcome");
+                        break;
+                    }
+                    if(follow!=6 || town.Companion(town.Workers[6])!=town.Workers[7] ||
+                        !CompanyLine(town.Workers[6],town.Workers[7]).Contains(SiteName(offer)))
+                        throw new Exception("Follow the carpenter to the promised home");
+                    Advance(4);
+                    UpdatePresentation(0,1,false);
+                    Shot("NewNeighbours");
                     break;
-                case 9:
+                case 11:
+                    Back();
+                    if(follow!=-1 || town.Workers[6].Task!=Work.Visit) throw new Exception("Leave them walking");
+                    Advance(6);
+                    var lead=town.Workers[6];
+                    var junior=town.Workers[7];
+                    var home=town.HomeOf(lead);
+                    if(lead.X!=home.GateX || lead.Z!=home.GateZ || town.Meetings(lead,junior)!=1 ||
+                        (world.Feet(lead)-new Vector2(home.GateX,home.GateZ)).sqrMagnitude>1 ||
+                        (world.Feet(junior)-new Vector2(home.GateX,home.GateZ)).sqrMagnitude>1 ||
+                        !world.CottageDetail(town.Sites.IndexOf(home))) throw new Exception("Meet at the dressed cottage");
+                    FrameCottage(home);
+                    Shot("Settled");
+                    // Separate sample possessions, never a reward for admission.
+                    if(!lead.Add(Good.Stone,2) || !junior.Add(Good.Plank) || !Save()) throw new Exception("Save packs");
+                    break;
+                case 12:
                     StartValley(saved);
-                    if(!town.Workers.Exists(w=>w.Carpenter)) throw new Exception("Lost carpenter");
-                    Advance(2);
+                    var first=town.Workers[6];
+                    var second=town.Workers[7];
+                    var cottage=town.HomeOf(first);
+                    if(!first.Carpenter || cottage!=town.HomeOf(second) || town.Meetings(first,second)!=1 ||
+                        first.Count(Good.Stone)!=2 || second.Count(Good.Plank)!=1 ||
+                        !world.CottageDetail(town.Sites.IndexOf(cottage))) throw new Exception("Lost family details");
+                    FrameCottage(cottage);
+                    Shot("SettledAgain");
                     break;
-                case 10: Shot("NewNeighbours"); break;
+                case 13:
+                    var resident=town.Workers[6];
+                    var cousin=town.Workers[7];
+                    if(town.Closest(resident)!=cousin || BondLabel(resident,cousin,1)!="Housemates" ||
+                        BondLabel(resident,town.Workers[0],1)!="Acquaintances" || BondLabel(resident,cousin,2)!="Friends")
+                        throw new Exception("Show the actual household on the first shared visit");
+                    SelectWorker(6);
+                    UpdatePresentation(0,1,false);
+                    GuestAction("Neighbour book");
+                    Shot("Cousins");
+                    break;
             }
             return ProofAction.Hold;
         }
