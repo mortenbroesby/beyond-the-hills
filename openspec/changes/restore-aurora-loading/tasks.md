@@ -23,3 +23,6 @@ Chrome, 31 December 2026. The new check first failed without a lamp. A first pas
 Inspected the original, #645 and revised Chrome renders at the bright 81% flicker keyframe. The frame remains visible in portrait and wide views. Checked 390×844, 844×390, 1280×720, 320×568, 768×1024 and 430×932. The new halo is 14% smaller across with roughly 40% less opacity. The lamp and rising lights keep their origin. No changes to the rest of the loader.
 
 `node Tools/recover-web.cjs` passed alignment, reduced motion and retry. The temporary comparison also showed zero active animations under reduced motion. No physical phone or fresh Unity build.
+
+## Scattered fireflies
+- [ ] Check the distribution and movement in both crops, reduced motion and startup recovery.

@@ -29,3 +29,8 @@ The night loading scene SHALL anchor its warm light to Runa’s painted lantern.
 #### Scenario: Preserve the painted lantern
 - **WHEN** the light reaches its brightest point in either crop
 - **THEN** the painted lantern frame stays visible through a smaller, subtler glow than the first pass
+
+#### Scenario: Light across the valley
+- **WHEN** the visitor watches either night painting with motion enabled
+- **THEN** additional small lights drift and brighten at different times on both sides of Runa
+- **AND** they disappear under reduced motion without changing the steady lamp, progress or control access

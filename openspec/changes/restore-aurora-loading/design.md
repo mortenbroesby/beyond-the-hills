@@ -6,3 +6,6 @@ Match the existing centered cover crop of each Dusk painting and the tall-phone 
 
 ## Softer lantern
 Reduce the reach and peak opacity of the added halo so the rim and handle stay legible. Preserve the existing lamp coordinates, rising lights, timing and reduced motion.
+
+## Scattered fireflies
+Use small warm fireflies in the existing cover layer, with separate placements for the two paintings. Stagger brightness and motion near the trees, river and bridge, clear of the traveller and loading controls. Keep the lamp and its three rising lights unchanged. Hide all fireflies under reduced motion.
