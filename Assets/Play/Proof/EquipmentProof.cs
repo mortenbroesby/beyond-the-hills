@@ -67,6 +67,27 @@ namespace Hills
                 case 12:
                     Shot("Stores");
                     break;
+                case 13:
+                    GuestAction("Craft");
+                    if(panel!=Panel.Forge) throw new Exception("Pack to forge");
+                    Shot("Recipes");
+                    break;
+                case 14:
+                    var before=town.Quote(Gear.Pickaxe);
+                    GuestAction("Pickaxe");
+                    if(!recipeDetail || !recipe.Equals(before) || !town.Quote(Gear.Pickaxe).Equals(before))
+                        throw new Exception("Browsing a tool changed its cost");
+                    Shot("Pickaxe");
+                    break;
+                case 15:
+                    Back();
+                    if(narrow)
+                    {
+                        if(panel!=Panel.Forge || recipeDetail) throw new Exception("Back to recipes");
+                        Back();
+                    }
+                    if(panel!=Panel.Pack) throw new Exception("Back from Craft");
+                    break;
             }
             return ProofAction.Hold;
         }

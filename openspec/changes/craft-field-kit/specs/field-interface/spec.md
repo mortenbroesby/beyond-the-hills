@@ -74,3 +74,34 @@ Personal prompts SHALL show the sender, speaker or action inside their own contr
 #### Scenario: Receiving the sealed letter
 - **WHEN** the river opening finishes
 - **THEN** the panel shows Signe, her wax seal and distinct Break the seal and Later actions, without accepting her request
+
+### Requirement: Personal supplies and exchange
+Inventory, crafting and trading SHALL identify the relevant stock, item or price before a player acts.
+
+#### Scenario: Inspect a pack
+- **WHEN** a player scrolls to the last slot
+- **THEN** the illustrated heading still shows actual occupancy and the scroll alone neither selects nor moves an item
+
+#### Scenario: Compare a recipe
+- **WHEN** a player opens Craft from a resident’s pack and chooses a tool
+- **THEN** the tool art, purpose and pack, hall and missing costs appear without spending supplies, and Back returns to the list on narrow layouts or the pack on wide layouts
+
+#### Scenario: Browse stock
+- **WHEN** a player views Stores and Ores at the trading post
+- **THEN** each row pairs the named stock and available count with its buy and sell prices, browsing leaves balances unchanged, and the receipt or issue remains visible after a trade attempt
+
+#### Scenario: Recognise carried supplies
+- **WHEN** a player compares a tool or mineral across the pack, a recipe or a market row
+- **THEN** the same painted object represents it at each size, without covering counts, upgrade marks or the selection outline
+
+#### Scenario: Inspect undiscovered gems
+- **WHEN** the gem journal or post shows a level that Runa has not collected
+- **THEN** the painted gem stays subdued and the name remains hidden
+
+#### Scenario: An unavailable item action
+- **WHEN** an item cannot be split or a recipe cannot be made
+- **THEN** the inactive action stays visibly subdued, keeps the same silhouette as the active buttons and accepts no press
+
+#### Scenario: Loading tools on the Web
+- **WHEN** the player first sees a tool or ore
+- **THEN** the local preview is available while detail is requested and the cell remains the same after the download

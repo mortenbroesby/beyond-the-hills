@@ -30,3 +30,11 @@ Use original painted vignettes over midnight satin and brass. Keep words and inp
 For decisions 01, 26 and 27, reuse the painted cast, navy panels, gold rules and live text. Keep the illustrated journal index intact. Anchor Signe’s arrival to the HUD and give letters a signed header. Keep speech portraits inside the available dialogue area even on short screens. Use the existing cooking and travel art and Signe’s likeness for nearby actions. Preserve Later, Today, reading, accepting and travelling as distinct interactions.
 
 Keep the wax seal on the prologue envelope below a painted Meadow header. Preserve the existing film handoff and explicit Break the seal and Later actions.
+
+## Pack, Craft and trading post
+
+Under decisions 20 and 27, reuse the existing landscape, cast and goods sheets for illustrated headings and item cues. Keep the pack grid, draggable scrollbar, equipped state, quick numbers, private chest and public stores. Give recipes clear groups and show the selected tool next to its purpose. Keep the quote, missing amounts, stale checks and confirmation actions intact. Align trade rows and put transaction feedback directly above the navigation. Preserve the tabs, offers, courier contracts and gemstone routes. Do not change prices, simulation, access or save behaviour.
+
+Use one transparent painted atlas for hammer, pickaxe, lantern, iron ore, ingots, construction materials and journal gems. Reuse the painted axe and copper, zinc and gold ore cutouts. Keep undiscovered gems dimmed and item state separate from art. Check slot scale, trading, the mine journal and Craft.
+
+Use the existing round close control and give unavailable actions the same satin outline as their enabled neighbours in Pack, Craft and Post. Keep the 512-pixel Web preview and request detail on first use through Illustration for both tools and ore.
