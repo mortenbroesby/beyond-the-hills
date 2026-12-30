@@ -415,15 +415,7 @@ namespace Hills
         {
             Open(Panel.Chain);
             page=day;
-            compareShifts=false;
-            chainKind=Kind.Bakery;
-            chainSite=0;
-            if(oven==null) return;
-            foreach(var site in town.Sites)
-            {
-                if(site==oven) break;
-                if(site.Kind==Kind.Bakery) chainSite++;
-            }
+            ChooseStage(Kind.Bakery,oven);
         }
 
         void BreadReport(float x,float y,float width)
