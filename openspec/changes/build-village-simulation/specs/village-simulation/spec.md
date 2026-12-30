@@ -43,3 +43,11 @@ The village SHALL allow proposed choices to be observed without changing simulat
 #### Scenario: The player takes responsibility
 - **WHEN** the player withdraws delegation, directs a project or resumes personal control before commitment
 - **THEN** the recommendation cannot issue an unauthorized order, spend reserved goods or take control of Runa
+
+#### Scenario: Trace capacity is reached
+- **WHEN** more food receiver evaluations occur than the opt-in record limit
+- **THEN** the trace preserves the first records in decision order, reports overflow, and later workers make the same claims as with diagnostics disabled
+
+#### Scenario: Clock partitions
+- **WHEN** a fixed command stream is batched or advanced in individual steps with zero-time pauses
+- **THEN** each executed step observes the same worker order, service boundary and live receiver decisions and pauses add no records

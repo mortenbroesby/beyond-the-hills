@@ -54,3 +54,7 @@ Keep immediate actions guarded. Compare a deterministic urgency ranking with exi
 ## Rollout and risks
 
 Extract one query at a time with the original as a comparison. Remove duplicate paths after parity. Make forecasting observational first. If the estimate is unknown, the work budget is exceeded or a guard changes, the current rule decides. Evaluate delivery and mayor policy separately. Revert a failed policy independently of the read-only work. No new persisted intention until save, interruption and recovery semantics have their own accepted examples.
+
+## M1 implementation boundary
+
+Instrument the existing food receiver loop in its natural order. Compile partial observation calls only in the headless test assembly. Keep per-town buffers outside serialization. Capture entry, the moment before dispatch and live receiver checks, including reservation, disqualification, gate and path failures, priority and the winner. Do not query extra routes. Keep cheap counters after the record buffer fills and count dropped records. Test with observation absent, bounded and saturated. Include exact step batching, zero time and bread delivered at the Hall across supper. Only existing worker methods can claim a site. Removing the observer and its partial calls leaves the original policy intact.

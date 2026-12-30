@@ -9,12 +9,15 @@ namespace Hills
         // Never reuse geometry from a prior tick, even when site counts match.
         [NonSerialized] WallClearance[] spacingWalls;
 
+        partial void ObserveWorker(Worker w);
+
         // Logical travel drives steering. Keep the visual offsets out of the route delta.
         void StepWorkers(float steerX,float steerZ,ref TickChanges changes)
         {
             foreach (Worker w in Workers)
             {
                 float x = w.X, z = w.Z;
+                ObserveWorker(w);
                 Step(w,steerX,steerZ,ref changes);
                 w.DeltaX = w.X - x;
                 w.DeltaZ = w.Z - z;
