@@ -195,3 +195,7 @@ Expose the two existing landing orders from Runa’s outdoor Actions and the sel
 ### Harbour 4 · Compare a load from tree to saw
 
 Under decisions 12, 17, 24 and 27, measure the value of the existing skiff before extending it to trade. Replay an actual harvest and delivery twice from one village checkpoint. Keep the economy, controls and route speeds unchanged.
+
+### Immediate sawmill receipt
+
+The player comparison showed “Needs Log” above a ready rack immediately after Runa delivered the input. Under decisions 12 and 17 acknowledge a fulfilled timber shortage without waiting for another dispatch tick.

@@ -317,3 +317,7 @@ Give both openings the same anchored harbour card. Name each landing, offer walk
 ### Willows delivery comparison
 
 Use a completed, reachable empty sawmill near Willows and the same ripe fir near Bend. Fork before the explicit tree order. Use the same approach and gate at both ends and compare the bank walk with carrying the log aboard the skiff while Runa walks alongside. Count fixed steps through harvest, delivery and the first finished batch. Separately count ticks occupying Runa’s pack and the boat, including any wait before receipt. Confirm that the fresh log returns its seed exactly once. Disclose any fixture supplies, framing, accelerated time and differences from an unassisted journey. A slower voyage is a valid result.
+
+### Sawmill feedback at handoff
+
+The last recorded shift is history. Keep it intact. When a personal delivery fills an empty mill that was waiting for logs, replace its stale shortage message with a receipt until normal dispatch updates it. Preserve unrelated work and failed handoffs.
