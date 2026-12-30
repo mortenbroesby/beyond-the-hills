@@ -18,3 +18,6 @@ Supersedes the interactive download and queued-start parts of stream-web-opening
 ## Lantern light
 
 The owner wants the loading glow to come from Runa’s handheld lamp. The current three lights start at screen percentages that miss the painted flame after cropping.
+
+## Softer lantern
+The owner wants the lamp closer to its original painted appearance while retaining the flame as the light source.
