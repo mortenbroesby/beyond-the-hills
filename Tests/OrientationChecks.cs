@@ -30,11 +30,44 @@ static class OrientationChecks
             Check(!span.CanPlace(Kind.Cottage,5,0,facing),"Reserved landing");
         Check(span.TakeControl(span.Workers.IndexOf(span.BridgeBuilder)) && span.CanPlace(Kind.Cottage,5,0),"Release cancelled crossing");
         span.Bridges.Add(0);
-        Check(!span.CanPlace(Kind.FamilyCottage,4,0) && span.CanPlace(Kind.Cottage,4,0) && span.CanPlace(Kind.Cottage,3,0) &&
-            span.NearBridge(12,2) && !span.NearBridge(13,2) && span.NearBridge(5,-2) &&
-            span.CanPlace(Kind.Cottage,5,-3),"One open tile on both banks and corners");
+        Check(!span.CanPlace(Kind.FamilyCottage,4,0) && !span.CanPlace(Kind.Cottage,4,0) && span.CanPlace(Kind.Cottage,3,0) &&
+            span.NearBridge(13,3) && !span.NearBridge(14,3) && span.NearBridge(5,-3) &&
+            !span.CanPlace(Kind.Cottage,5,-3) && span.CanPlace(Kind.Cottage,5,-4),"Two open tiles on both banks and corners");
+        foreach(Kind kind in Enum.GetValues<Kind>())
+        for(int turn=0;turn<4;turn++)
+        for(int x=-1;x<=17;x++)
+        for(int z=-6;z<=6;z++)
+        {
+            var area=Town.Yard(x,z,kind,turn);
+            // Count whole tiles between nearest edges, independently on each axis.
+            int across=Math.Max(6-Town.Parent(area.MaxGX),Town.Parent(area.GX)-10)-1;
+            int along=Math.Max(-Town.Parent(area.MaxGZ),Town.Parent(area.GZ))-1;
+            if(span.NearBridge(x,z,kind,turn)!=(Math.Max(across,along)<2))
+                throw new Exception($"Bridge margin {kind} facing {turn} at {x},{z}");
+        }
+
+        foreach(Machine machine in Enum.GetValues<Machine>())
+        {
+            if(Town.MachineSize(machine)==1) continue;
+            Check(!span.MachineGround(machine,3,0) && span.MachineIssue(machine,3,0,false)==Town.BridgeWarning &&
+                span.MachineGround(machine,2,0),"Protect the whole engineering foundation");
+            var works=new Town();
+            works.Machines.Add(new YardMachine {Kind=machine,X=3,Z=0});
+            Check(!works.BuildBridge(0),"Engineering works first");
+            works.Bridges.Add(0);
+            Check(!works.ValidBridges(),"Engineering checkpoint");
+        }
+
+        var solo=Town.NewJourney();
+        solo.Workers[solo.Player].X=3;
+        solo.Bridges.Add(0);
+        Check(solo.CampIssue(4,0)==Town.BridgeWarning && solo.HallIssue(4,0,1)==Town.BridgeWarning &&
+            !solo.PitchCamp(4,0) && !solo.OrderVillage(4,0,1) && solo.Timber==1,"Protect founding sites");
+        solo.TemporaryFire=true;
+        solo.FireX=4;
+        Check(solo.AtFire && !solo.AddTent() && !solo.BuildingStop && !solo.ValidBridges(),"No tent on an approach");
         var yard=new Town();
-        Check(yard.Place(Kind.Cottage,5,0,1),"Order riverside cottage");
+        Check(yard.Place(Kind.Cottage,4,0,0),"Order riverside cottage");
         int stock=yard.Available(Good.Plank);
         Check(!yard.BuildBridge(0) && yard.BridgeBuilder==null && stock==yard.Available(Good.Plank),"No dispatch or charge");
         yard.Bridges.Add(0);
@@ -43,7 +76,7 @@ static class OrientationChecks
         for(int i=0;i<40 && !yard.Sites[1].Complete;i++) yard.Tick(1);
         Check(yard.Sites[1].Complete && !yard.BuildBridge(0) && yard.Demolish(1) && !yard.BuildBridge(0),"Keep shell clear");
         yard.Tick(25);
-        Check(!yard.Dismantling.Exists(s=>s.X==5) && yard.BuildBridge(0),"Reuse cleared bank");
+        Check(!yard.Dismantling.Exists(s=>s.X==4) && yard.BuildBridge(0),"Reuse cleared bank");
 
         var offsets=new[]{(0,1),(-1,0),(0,-1),(1,0)};
         for(int turn=0;turn<4;turn++)

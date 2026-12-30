@@ -151,7 +151,7 @@ static class FishingBankChecks
         NearbyActionChecks.Run();
         ReelChecks();
         AutomaticCasts();
-        Survey(Valley.Meadow,3,0,false);
+        Survey(Valley.Meadow,3,4,false);
         Survey(Valley.Meadow,3,-5,false);
         var hidden=Town.FishingValley();
         Array.Clear(hidden.Discovered);

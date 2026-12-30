@@ -205,7 +205,7 @@ namespace Hills
             {
                 case 484:
                     difficulty=Difficulty.Easy;
-                    BeginVillageProof();
+                    BeginWorkshopProof();
                     OpenKnowledge();
                     Shot("LockedStudies");
                     return ProofAction.Hold;

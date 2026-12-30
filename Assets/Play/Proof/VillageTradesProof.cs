@@ -37,7 +37,7 @@ namespace Hills
                 case 1:
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
-                    BeginVillageProof();
+                    BeginWorkshopProof();
                     if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-7,-1) ||
                         !town.Place(Kind.Quarry,3,1)) throw new Exception("Copper workshop plots");
                     for(int i=0;i<2000 && !town.Sites[3].Complete;i++) Advance(.05f);
@@ -393,7 +393,7 @@ namespace Hills
                     ViewTrade("CutBoards");
                     break;
                 case 10:
-                    BeginVillageProof();
+                    BeginWorkshopProof();
                     town.Trees.Clear();
                     town.SetStock(Good.Stone,0);
                     if(!town.Place(Kind.Quarry,-5,0)) throw new Exception("Quarry yard");
@@ -441,7 +441,7 @@ namespace Hills
                     ViewTrade("SecondStone");
                     break;
                 case 14:
-                    BeginVillageProof();
+                    BeginWorkshopProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Metalworking);
                     town.SetStock(Good.Plank,6);
@@ -1299,7 +1299,7 @@ namespace Hills
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
                     Debug.Log("VALLEY trades, hosted meal and birch recovery passed");
-                    BeginVillageProof();
+                    BeginWorkshopProof();
                     if(!town.Place(Kind.Forager,3,0)) throw new Exception("Forager hut");
                     Advance(50);
                     var hut=town.Sites[1];

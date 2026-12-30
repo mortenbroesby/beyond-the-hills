@@ -40,14 +40,14 @@ static class QuarryTripChecks
     public static void Run()
     {
         // A single cutter in a cleared valley. Fixed legal plots keep the comparison reproducible.
-        int fresh=Trial(Valley.Meadow,"far",13,1,1);
-        int spent=Trial(Valley.Meadow,"spent",13,1,1,true);
+        int fresh=Trial(Valley.Meadow,"far",14,1,1);
+        int spent=Trial(Valley.Meadow,"spent",14,1,1,true);
         if(fresh!=2*spent) throw new Exception("Fresh seam should double each early delivery");
-        Trial(Valley.Meadow,"inland",3,1,1);
-        Trial(Valley.Meadow,"river",4,3,1);
+        Trial(Valley.Meadow,"inland",3,4,1);
+        Trial(Valley.Meadow,"river",5,4,1);
         Trial(Valley.Meadow,"high",-10,-27,0);
         var t=Start(Valley.Meadow);
-        if(t.QuarryWalk(3,1,1)>=t.QuarryWalk(3,1,3)) throw new Exception("Rotate away from hall");
+        if(t.QuarryWalk(3,4,1)>=t.QuarryWalk(3,4,3)) throw new Exception("Rotate away from hall");
         Console.WriteLine("Passed matched quarry deliveries and planned walk estimates.");
     }
 }

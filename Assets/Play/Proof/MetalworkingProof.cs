@@ -245,7 +245,7 @@ namespace Hills
             {
                 case 504:
                     Debug.Log("VALLEY practical studies, cooking and cart restore passed");
-                    BeginVillageProof();
+                    BeginWorkshopProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Metalworking);
                     OpenKnowledge();
@@ -292,7 +292,7 @@ namespace Hills
                     Advance(22);
                     if(town.Charcoal!=0 || town.Iron!=2 || town.Ore!=0) throw new Exception("Fuel economy");
                     Debug.Log("VALLEY paired metalworking and mid-smelt recovery passed");
-                    BeginVillageProof();
+                    BeginWorkshopProof();
                     town.Trees.Clear();
                     foreach(var lesson in new[]{Study.Sawing,Study.Nursery,Study.Joinery,Study.Hospitality,Study.Handcarts})
                         SeedStudy(lesson);

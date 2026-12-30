@@ -253,6 +253,9 @@ namespace Hills
         public static Town CrowdedValley()
         {
             var t=NewValley(32,mode:Difficulty.Easy);
+            // Keep the crossing beyond the eastern homes and the bakery lane.
+            t.Bridges[0]=13;
+            t.Mode=Difficulty.Normal;
             t.StressTest=true;
             t.ReleaseControl();
             t.DayTick=DaySeconds*20/4;
