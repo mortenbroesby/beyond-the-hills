@@ -95,3 +95,7 @@ Let Runa see the miller's gift, a working order and flour left for pickup from o
 ### W3 · Engineering orders
 
 Under decisions 17, 19, 20 and 23, show which order an engineer has on the winding bench, distinguish a missing input from suspension and signal delivery into shared stock. Preserve hand work, grid priority, installation, payment and staffing.
+
+### W3 · Ordered fuel
+
+Use the generator and boiler racks to distinguish missing logs or haulers from suspension and signal a real delivery even when demand immediately consumes the log. Preserve the heating reserve, load ownership, two-log orders, twin upgrade and grid priority (17, 19, 20, 23).

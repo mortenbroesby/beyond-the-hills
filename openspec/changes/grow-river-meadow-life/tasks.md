@@ -371,3 +371,9 @@ ProofMac winding passed at 1280×720, 390×844 and 844×390. Used the utility-ya
 Checked eight views of the same hand order. The fir can hide the rail from the [diagonal](../../../captures/WorkShifts/EngineerTurn14.jpg) and the engineer from the front. Verified contact counts on motion, completion, pause, recovery, mute, distance, reduced motion, a time jump and replacement. Passed dotnet run --project Tests -c Release. No Web, physical phone or final mix assessment. Fuel and busy village checks remain open.
 
 Passed desktop utility-yards, wind-power, bridge-margin, workshop-stops, steam, trade-contacts and service-work.
+
+### Ordered fuel within W3
+
+- [ ] L1 Check heating priority, missing crews, reservation, pickup, recall, suspension and same-build recovery.
+- [ ] L2 Inspect a generator, boiler and twin rack through delivery, stock and demand. Verify sound boundaries and actual energy.
+- [ ] L3 Turn the camera through eight views at desktop and phone sizes. Replay workshop, steam, power and bridge clearance.

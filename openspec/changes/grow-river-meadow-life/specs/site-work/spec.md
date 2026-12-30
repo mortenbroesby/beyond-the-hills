@@ -168,3 +168,22 @@ The map SHALL distinguish the two workshop recipes and show when work cannot pro
 - **WHEN** the last work tick pays out
 - **THEN** the machine stops and four wire or one gear enters shared stock exactly once
 - **AND** restoring a suspended paid order and resuming it does not spend a second input
+
+### Requirement: Follow ordered timber to the firebox
+
+Generator and boiler racks SHALL show actual delivered stock and distinguish a stalled order from a suspended machine.
+
+#### Scenario: Heat comes first
+- **WHEN** an outstanding delivery has no assigned carrier and no eligible spare log or no hauling crew
+- **THEN** a supply rail appears without consuming the heating reserve
+- **AND** it clears on assignment or cancellation, and crossed rails replace it on suspension
+
+#### Scenario: Carry and cancel
+- **WHEN** a log is reserved, picked up, saved and recalled
+- **THEN** it remains in exactly one place, returns through ordinary storage and makes no delivery sound
+
+#### Scenario: Deliver and burn
+- **WHEN** a hauler delivers to a generator, boiler or twin boiler
+- **THEN** a nearby listener hears the handoff once and only unburned whole logs remain on the rack
+- **AND** immediate consumption can light a grate without losing the handoff
+- **AND** pause, restore, mute, distance, replacement and time jumps do not play missed contacts
