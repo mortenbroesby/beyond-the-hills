@@ -139,12 +139,16 @@ namespace Hills
                 // A restored scene has no journey to interpolate.
                 f.Time=working && workDelta>0 && !reduced ? -.44f : 0;
             }
+            const float impact=1.525f;
+            float previous=f.Time;
             if(reduced) f.Time=0;
             else if(working) f.Time=(f.Time+workDelta*(powered ? 1.5f : 1))%2;
             float t=!working ? 0 : reduced ? .84f : Max(0,f.Time);
+            if(working && previous<impact && t>=impact)
+                TradeContact(TradeSound.Anvil,new Vector2(site.X,site.Z),site);
             float lift=SmoothStep(0,1,InverseLerp(.09f,1.13f,t));
-            float drop=InverseLerp(1.265f,1.525f,t);
-            float rebound=InverseLerp(1.525f,1.655f,t);
+            float drop=InverseLerp(1.265f,impact,t);
+            float rebound=InverseLerp(impact,1.655f,t);
             f.Stroke=lift-drop*drop+.076f*4*rebound*(1-rebound);
             f.Beam.localRotation=Quaternion.AngleAxis((f.Manual ? 13.2f : 21.2f)*f.Stroke,Vector3.forward);
             float turn=t*180;
@@ -176,7 +180,7 @@ namespace Hills
             for(int i=0;i<f.Sparks.Length;i++)
             {
                 var spark=f.Sparks[i];
-                float age=t-1.525f-i*.003f, life=.142f+.019f*(i%4);
+                float age=t-impact-i*.003f, life=.142f+.019f*(i%4);
                 bool flash=age>=0 && age<life;
                 spark.gameObject.SetActive(flash);
                 if(!flash) continue;

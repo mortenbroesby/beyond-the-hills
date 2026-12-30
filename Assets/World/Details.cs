@@ -458,6 +458,9 @@ namespace Hills
                 Kind.Sawmill => site.Logs+site.ReadyCount,
                 _ => town.Firing(site) ? 1 : 0
             };
+            // A fresh rack starts at -1, even when restoring a lit kiln.
+            if(kind==Kind.Kiln && rack.Count==0 && count==1)
+                TradeContact(TradeSound.Kiln,new Vector2(site.X,site.Z),site);
             if(count==rack.Count && (kind!=Kind.Sawmill || rack.Inputs==site.Logs)) return;
             if(kind==Kind.Sawmill)
             {

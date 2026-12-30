@@ -285,6 +285,14 @@ Passed workshop-stops and dock at all three sizes. Checked joystick rest, drag a
 
 ### Furnace checks within W3
 
-- [ ] F1 Exercise the kiln from empty to ignition, suspension, recovery, charcoal delivery and quiet return.
-- [ ] F2 Match the four drives to hammer impacts. Check lift, sparks, repeated samples, mute, distance, reduced motion, interruption and completion.
-- [ ] F3 Inspect and audition the effects. Repeat packaged player checks at phone and desktop sizes and verify existing work and metal routes.
+- [x] F1 Exercise the kiln from empty to ignition, suspension, recovery, charcoal delivery and quiet return.
+- [x] F2 Match the four drives to hammer impacts. Check lift, sparks, repeated samples, mute, distance, reduced motion, interruption and completion.
+- [x] F3 Inspect and audition the effects. Repeat packaged player checks at phone and desktop sizes and verify existing work and metal routes.
+
+**Kiln.** In ProofMac, run `-valleyScenario furnace-contacts` with `-valleyProof`. The [log catches](../../../captures/WorkShifts/Ignition.jpg) when the worker reaches the kiln. The replay saves during the burn, restores without replaying ignition, then [suspends work](../../../captures/WorkShifts/Interrupted.jpg) and waits for the log to return. A new reduced-motion order gives one ignition and [two charcoal on the way home](../../../captures/WorkShifts/Charcoal.jpg). Unmuting during another burn adds no catch-up sound.
+
+**Forge.** The same replay checks hand, [water](../../../captures/WorkShifts/Impact1.jpg), electric and steam drives. It compares each new burst of sparks with the number of impact sounds through at least two strikes per drive. It checks pause, mute, distance, reduced motion and a time jump, plus the [open chest](../../../captures/WorkShifts/Output0.jpg), quiet collection and an interrupted charge returning to stock.
+
+**Listening.** Auditioned the two original 22,050 Hz effects in isolation using the sample expressions from TradeSounds.cs. Changed the initial bell-like note to a sharper strike with a short, uneven ring. Peaks before the mixer were 0.46 for ignition and 0.72 for iron. Player assertions count AudioSource.Play calls. They do not measure speaker output or the combined busy village mix in W4.
+
+Passed furnace-contacts at 1280×720, 390×844 and 844×390 in the packaged Mac player. Passed forge, smith-order, copper, village-copper, trade-contacts, workshop-stops and utility-yards on desktop. Web and physical phones were not tested. W3 and W4 remain open.

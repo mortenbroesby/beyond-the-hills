@@ -3098,6 +3098,7 @@ namespace Hills
                 "crew" => (389,545),
                 "lessons" => (377,382),
                 "studies" => (483,503),
+                "furnace-contacts" => (0,29),
                 "forge" => (0,31),
                 "forge-motion" => (0,145),
                 _ => throw new ArgumentException("Unknown valley scenario: "+scenario)
@@ -3210,6 +3211,7 @@ namespace Hills
                     "role-tab" => CheckRoleTab(frame),
                     "fjord-clock" => CheckFjordClock(frame),
                     "meadow-map" => CheckMeadowMap(frame),
+                    "furnace-contacts" => CheckFurnaceContacts(frame),
                     "forge" => CheckForge(frame),
                     "forge-motion" => RecordForge(frame),
                     "interface-motion" => CheckInterfaceMotion(frame),

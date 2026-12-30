@@ -911,6 +911,8 @@ The blacksmith works outdoors. As Runa, walk to the forge and select **Add 2 ore
 
 When the blue chest opens, choose **Take iron**, then **Give** from your pack at the hall. If you leave the bar, a worker carries it back. Cancelling a queue stops future batches. Material already in the bin stays there.
 
+With **Nature sounds** on, move close to hear the [log catch in the kiln](captures/WorkShifts/Ignition.jpg). Listen for the [hammer striking iron](captures/WorkShifts/Impact1.jpg) as sparks fly. The ring stops when the [bar is ready](captures/WorkShifts/Output0.jpg). With reduced motion the hammer stays raised and quiet.
+
 The smith puts on a leather apron, grips the iron with tongs and works the treadle. Rotate the plan to put the left side of the open front beside a river. **Waterwheel** in the placement preview means a batch takes three quarters of the hand-powered work time. From Village view, select the finished forge and choose **Fit motor**. One gear and one wire connect the drive. With 10 local power it works at twice hand speed. If power drops, the smith keeps working with the wheel or treadle. Recover the motor between batches. Every drive needs a worker and the same ore and charcoal.
 
 
@@ -1142,7 +1144,7 @@ Open `Builds/Mac/Beyond the Hills.app`. The ordinary build excludes scripted che
 
 For the steam supply, twin upgrade and all five workshop drives, append `-valleyScenario steam`. The check starts a Meadow village with materials, exercises placement and hauling, supplies a wire order and restores both drives. Use `-valleyScenario steam-film` to capture the generator, sawmill and quarry under load in separate staged villages.
 
-For the blacksmith, append `-valleyScenario forge` for the three staffed drives, grip and impact checks, reduced motion, outdoor-only access, motor controls, the ore bin, queued deliveries and shared iron collection. Use `-valleyScenario forge-motion` for 24 fps stroke frames.
+Use `-valleyScenario furnace-contacts` to compare the kiln charge with hand, water, electric and steam hammer strikes. For the blacksmith, append `-valleyScenario forge` for the four staffed drives, grip and impact checks, reduced motion, outdoor-only access, motor controls, the ore bin, queued deliveries and shared iron collection. Use `-valleyScenario forge-motion` for 24 fps stroke frames.
 
 For the solo start, append `-valleyScenario meadow` to follow Runa from a temporary stop through fishing, cooking, a favour, building, invitation and recovery.
 
