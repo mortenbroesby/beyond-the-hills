@@ -66,3 +66,16 @@ ValleyBuild.ProofMac on f629dac7 passed kit-ui, offers, copper and gem-mine at 3
 ValleyBuild.ProofMac on eac1f4f7 passed lessons, actions, dock and kit-ui at 390×844, 844×390 and 1280×720. Portrait also passed boulders, studies, work-menu and first-gathering. [Player views](../../../art-direction.md) show that choosing Gather and inspecting a rock leave work unstarted. Cancel preserved the rock and resuming flint work yielded two stone. The fishing lesson resumed after save and dismissal preserved the cast. The village lesson now follows the day bar at y=72 on the portrait fixture. The care strip uses the same anchor and reserves its height when present. Its simultaneous display with the lesson was checked in code only.
 
 In dock, SoloRest, SoloDrag, SoloRelease and their Founded counterparts kept the base against the lower-left safe edge on both phone layouts. The desktop mouse layout uses the lower command row. The 1254×1254 FieldActions sheet has a 512 WebGL override and matching Illustration key. Browser streaming, physical touch and device rotation remain untested. After #557 the decoration groups use text choices while the land drawer uses painted tools.
+
+## Touch follow-up
+- [x] Reproduce Cook and slot badges on the phone HUD.
+- [x] Align pressed treatment and suppress touch keyboard hints.
+- [x] Verify portrait, short landscape and desktop with the packaged player.
+
+ValleyBuild.ProofMac touch-kit found the shortcut 6 beside a real four-stone stack on both phone layouts. The old focus stroke crossed Cook in portrait. The same check passed after the change at 390 × 844, 844 × 390 and 1280 × 720. The panel picker checked the middle and both sides of Cook, then the proof sent down and up events at its centre with the HUD pointer at that location. Recipes opened without starting a task. Meadow also passed. Physical phone, Safari, WebGL and hardware number key input remain untested.
+
+| Layout | Cook | Pack |
+| --- | --- | --- |
+| phone | [Before](../../../captures/TouchKit/phoneHeldBefore.jpg) · [After](../../../captures/TouchKit/phoneHeldAfter.jpg) | [Before](../../../captures/TouchKit/phonePackBefore.jpg) · [After](../../../captures/TouchKit/phonePackAfter.jpg) |
+| wide | [Before](../../../captures/TouchKit/wideHeldBefore.jpg) · [After](../../../captures/TouchKit/wideHeldAfter.jpg) | [Before](../../../captures/TouchKit/widePackBefore.jpg) · [After](../../../captures/TouchKit/widePackAfter.jpg) |
+| desk | [Before](../../../captures/TouchKit/deskHeldBefore.jpg) · [After](../../../captures/TouchKit/deskHeldAfter.jpg) | [Before](../../../captures/TouchKit/deskPackBefore.jpg) · [After](../../../captures/TouchKit/deskPackAfter.jpg) |

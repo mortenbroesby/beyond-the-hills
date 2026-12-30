@@ -41,3 +41,7 @@ Use the existing round close control and give unavailable actions the same satin
 
 ## Consistent action and material pictures
 Under decisions 19, 20, 26 and 27, reuse the existing pack and field pictures for the same object. Give distinct activities their own painted silhouettes on a transparent sheet using the existing Web preview path. Share land tool selection across both menus. Preserve portrait badges, control bounds, input, stock and costs. Inspect the complete panels including anchored touch controls and the edges of atlas cells.
+
+## Cook and phone shortcut visibility
+
+Decision 27. Trace the contextual Cook press in the solo field kit and compare the touch target, pressed face and neighbours. Use the existing touch and proof-stick distinction for pack shortcuts. Preserve item stack counts, selected and equipped indicators, keyboard dispatch, recipes and confirmation rules.
