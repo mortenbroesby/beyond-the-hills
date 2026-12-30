@@ -181,7 +181,7 @@ namespace Hills
             if(!journalArt) journalArt=Resources.Load<Texture2D>("JournalArt");
             if(!builderTrim) builderTrim=Resources.Load<Texture2D>("BuilderTrim");
             var tray=BuildTray;
-            Outline(FooterBacking(tray),Binding,JournalBrass,21,2);
+            Outline(tray,Binding,JournalBrass,21,2);
             float x=tray.x,y=tray.y,w=tray.width;
             Visual<BookStitches>(new Rect(x+6,y+6,w-12,tray.height-12));
             BookHeading(new Rect(x+10,y+7,w-20,46),BookScene.Build,"Build");

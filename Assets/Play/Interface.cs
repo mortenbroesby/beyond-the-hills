@@ -13,7 +13,10 @@ namespace Hills
         Texture2D TitlePainting => Screen.height>=Screen.width
             ? (morning??=Illustration("Morning",t=>morning=t))
             : (morningWide??=Illustration("MorningWide",t=>morningWide=t));
-        float scale,W,H;
+        float scale,W,safeHeight,dockHeight;
+        // A button can open a different panel within the same refresh.
+        float H => panel is Panel.Map or Panel.Room or Panel.Cave or Panel.Construct
+            or Panel.Ledger or Panel.People or Panel.LanternNight ? dockHeight : safeHeight;
         bool narrow => W<730;
         enum Drawer { Closed, Root, Land, Life, Explore, View }
         Drawer drawer;
@@ -190,6 +193,12 @@ namespace Hills
 #if UNITY_WEBGL && !UNITY_EDITOR
         [System.Runtime.InteropServices.DllImport("__Internal")]
         static extern float ValleyInset(int side);
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern int ValleyTouchPrimary();
+        bool touchPrimary;
+        bool TouchControls => touchPrimary || ShowProofStick;
+#else
+        bool TouchControls => ShowProofStick || Application.isMobilePlatform && Input.touchSupported;
 #endif
 
 #if VALLEY_PROOF
@@ -201,6 +210,7 @@ namespace Hills
         {
             float width=Screen.width,height=Screen.height;
 #if UNITY_WEBGL && !UNITY_EDITOR
+            touchPrimary=ValleyTouchPrimary()!=0;
             hudOrigin=new Vector2(width*ValleyInset(0),height*ValleyInset(1));
             width-=hudOrigin.x+width*ValleyInset(2);
             height-=hudOrigin.y+height*ValleyInset(3);
@@ -214,7 +224,11 @@ namespace Hills
             }
 #endif
             scale=Min(width/390f,height/560f);
-            W=width/scale; H=height/scale;
+            // The dock already has a rounded margin and padded buttons.
+            // Move the entire row together, keeping the safe-area scale.
+            W=width/scale;
+            safeHeight=height/scale;
+            dockHeight=TouchControls ? Max(safeHeight,(Screen.height-hudOrigin.y)/scale-5) : safeHeight;
             fullScreen=new Rect(-hudOrigin/scale,new Vector2(Screen.width,Screen.height)/scale);
         }
 
@@ -223,33 +237,17 @@ namespace Hills
         bool OverInterface(Vector2 p)
         {
             p=HudPoint(p);
-            if(p.y>=H) return true;
             foreach(var r in zones) if(r.Contains(p)) return true;
             return false;
         }
-        // Extend only the paint. Keep the buttons, text and thumb centre
-        // in safe HUD coordinates. Clip the lower curve below the glass.
-        bool PhoneFooter => Input.touchSupported || ShowProofStick;
-        Rect FooterBacking(Rect bounds)
-        {
-            if(PhoneFooter) bounds.yMax=fullScreen.yMax+30;
-            return bounds;
-        }
-
         // Keep the landscape visible outside the controls. Register the whole
         // backing so gaps between buttons cannot issue a movement command.
-        Rect HudPanel(float x,float y,float width,float height,float header=0,bool docked=false)
+        void HudPanel(float x,float y,float width,float height,float header=0)
         {
             var bounds=new Rect(x,y,width,height);
-            // The HUD uses 6–14 units of lower padding. Exclude centred
-            // sheets and rows raised over another control.
-            float gap=H-bounds.yMax;
-            bool footer=docked || gap>=0 && gap<=16 && bounds.y>gap+1;
-            var frame=footer ? FooterBacking(bounds) : bounds;
-            zones.Add(frame);
-            PanelBorder(frame);
+            zones.Add(bounds);
+            PanelBorder(bounds);
             if(header>0) Rule(x+1,y+header,width-2);
-            return frame;
         }
 
         void Card(float x,float y,float w,float h) => HudPanel(x,y,w,h);
@@ -421,7 +419,7 @@ namespace Hills
                 var trial=town.Shortcut;
                 bool track=TrackBridge(trial);
                 extra+=TimingHeight(preview,track);
-                PanelSurface(new Rect(x,y-60-extra,370,116+extra),docked:true);
+                PanelSurface(new Rect(x,y-60-extra,370,116+extra));
                 int tiles=target.HasValue ? 2*town.HalfWidth(target.Value.y)+1 : 0;
                 string span=tiles>1 ? $" · {tiles} water tiles" : "";
                 float title=y-57-extra;
@@ -535,17 +533,11 @@ namespace Hills
 
         void WalkControls()
         {
-            if(!Input.touchSupported && !ShowProofStick) return;
+            if(!TouchControls) return;
             var c=StickCentre;
             var knob=steering ? c+thumb : c;
             float pace=steering && panel==Panel.Map ? stickPace : 0;
             Rect Disc(Vector2 p,float r) => new Rect(p.x-r,p.y-r,2*r,2*r);
-            if(!joinedKit && c.y==H-70)
-            {
-                var basePlate=new Rect(c.x-64,c.y-64,128,fullScreen.yMax-c.y+130);
-                Outline(basePlate,FjordInk,Brass,64,1.6f);
-                zones.Add(basePlate);
-            }
             Outline(Disc(c,59),Ink,Brass,59,1.6f);
             Outline(Disc(c,41),new Color32(23,51,61,255),new Color32(52,82,88,255),41);
             Visual<PaceDial>(Disc(c,55)).SetPace(pace);
@@ -727,7 +719,7 @@ namespace Hills
         void SalvageCard(SalvagePile pile)
         {
             float x=W/2-158,y=H-184;
-            HudPanel(x-10,y-5,336,158,92,docked:true);
+            HudPanel(x-10,y-5,336,158,92);
             if(Dismiss(new Rect(x+264,y+2,50,44))) { Deselect(); return; }
             Label(x,y+6,258,32,"Recovered supplies",21,true,Gold);
             var load=town.PickableSalvage(pile.X,pile.Z);

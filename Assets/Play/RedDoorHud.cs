@@ -84,7 +84,7 @@ namespace Hills
         void PurchasePanel(DoorVisit v)
         {
             float w=Min(W-24,428),x=(W-w)/2,y=H-232;
-            Outline(FooterBacking(new Rect(x,y,w,218)),DrawerWood,JournalBrass,20,2);
+            Outline(new Rect(x,y,w,218),DrawerWood,JournalBrass,20,2);
             Outline(new Rect(x+6,y+6,w-12,206),Binding,JournalBrass,15);
             bool Left(string s)=>Button(x+14,y+152,(w-36)/2,s,size:17,h:50);
             bool Right(string s,bool enabled=true)=>Button(x+w/2+4,y+152,(w-36)/2,s,true,enabled,17,50);

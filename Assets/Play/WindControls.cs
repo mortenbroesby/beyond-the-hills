@@ -224,7 +224,7 @@ namespace Hills
         void MotorPanel(Site mill)
         {
             float x=steamPage && !narrow ? 14 : W/2-168,y=H-363;
-            HudPanel(x,y,336,340,50,docked:true);
+            HudPanel(x,y,336,340,50);
             if(steamPage) { AdapterPanel(mill,x,y); return; }
             ManagementIcon(ManagementArt.Motor,x+14,y+3,44);
             if(mill.Kind==Kind.Blacksmith)

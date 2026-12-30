@@ -21,7 +21,7 @@ namespace Hills
             float width=Min(W-12,450), height=Min(H-14,690), x=(W-width)/2, y=H-height-7;
             bool detail=profile>=0 || ledgerSite>=0;
             bool people=panel==Panel.People;
-            Outline(FooterBacking(new Rect(x,y,width,height)),Binding,JournalBrass,21,2);
+            Outline(new Rect(x,y,width,height),Binding,JournalBrass,21,2);
             bool overview=!people && !detail;
             float header=overview ? 96 : detail ? 54 : 68;
             var paper=new Rect(x+5,y+header,width-10,height-header-57);

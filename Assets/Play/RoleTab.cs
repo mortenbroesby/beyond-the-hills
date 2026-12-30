@@ -6,7 +6,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        bool WideControls => !narrow && !Input.touchSupported && !ShowProofStick;
+        bool WideControls => !narrow && !TouchControls;
         bool WideDock => WideControls && town.FoundedVillage && MeadowControls;
         float DockLeft => WideDock ? W/2-250 : Max(140,W-302);
         float DockWidth => WideDock ? 500 : W-DockLeft-8;

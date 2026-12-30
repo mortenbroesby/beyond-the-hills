@@ -18,7 +18,7 @@ namespace Hills
             var p=world.View.WorldToScreenPoint(world.Ground(x,z));
             var h=HudPoint(p);
             return p.z>0 && h.x>8 && h.x<W-8 && h.y>72 && h.y<H-85 &&
-                (!(Input.touchSupported || ShowProofStick) || Vector2.Distance(h,StickCentre)>62);
+                (!TouchControls || Vector2.Distance(h,StickCentre)>62);
         }
 
         void ClearSuggestion()
@@ -47,7 +47,7 @@ namespace Hills
         bool WorkButton(Rect r,string title,NearbyActionTarget t,bool primary,string result=null)
         {
             ActionPlate(r,r.Contains(pointer),primary);
-            string caption=primary && !fieldKit && !Input.touchSupported && !ShowProofStick ? title+"  [F]" : title;
+            string caption=primary && !fieldKit && !TouchControls ? title+"  [F]" : title;
             if(fieldKit && result!=null)
             {
                 Label(r.x+2,r.y+4,r.width-4,32,caption,14,true,Ink);
@@ -100,22 +100,13 @@ namespace Hills
         bool fieldKit;
         float KitPitch=>town.SoloJourney ? (DockWidth-80)/2 : (DockWidth-2)/3;
 
-        bool joinedKit;
         sealed class KitSurface : VisualElement
         {
-            float rise;
-            public void SetRise(float value)
-            {
-                if(rise==value) return;
-                rise=value;
-                MarkDirtyRepaint();
-            }
-
             public KitSurface() => generateVisualContent+=context=>
             {
                 var pen=context.painter2D;
                 float right=contentRect.width-2;
-                float bottom=contentRect.height-2;
+                float rise=contentRect.height-148;
                 pen.fillColor=FjordInk;
                 pen.strokeColor=Brass;
                 pen.lineWidth=1.6f;
@@ -128,10 +119,10 @@ namespace Hills
                 pen.BezierCurveTo(new Vector2(133,rise+20),new Vector2(143,2),new Vector2(178,2));
                 pen.LineTo(new Vector2(right-22,2));
                 pen.BezierCurveTo(new Vector2(right,2),new Vector2(right,14),new Vector2(right,28));
-                pen.LineTo(new Vector2(right,bottom-19));
-                pen.BezierCurveTo(new Vector2(right,bottom-2),new Vector2(right-6,bottom),new Vector2(right-20,bottom));
-                pen.LineTo(new Vector2(21,bottom));
-                pen.BezierCurveTo(new Vector2(2,bottom),new Vector2(2,bottom-6),new Vector2(2,bottom-23));
+                pen.LineTo(new Vector2(right,rise+127));
+                pen.BezierCurveTo(new Vector2(right,rise+144),new Vector2(right-6,rise+146),new Vector2(right-20,rise+146));
+                pen.LineTo(new Vector2(21,rise+146));
+                pen.BezierCurveTo(new Vector2(2,rise+146),new Vector2(2,rise+140),new Vector2(2,rise+123));
                 pen.ClosePath();
                 pen.Fill();
                 pen.Stroke();
@@ -140,13 +131,11 @@ namespace Hills
 
         void KitFrame(float rise=0)
         {
-            if(DockLeft>150) HudPanel(DockLeft-5,H-148-rise,DockWidth+7,142+rise);
+            if(!TouchControls || DockLeft>150) HudPanel(DockLeft-5,H-148-rise,DockWidth+7,142+rise);
             else
             {
-                joinedKit=true;
-                var frame=FooterBacking(new Rect(3,H-150-rise,W-6,148+rise));
-                Visual<KitSurface>(frame).SetRise(rise);
-                zones.Add(new Rect(3,H-130,W-6,frame.yMax-(H-130)));
+                Visual<KitSurface>(new Rect(3,H-150-rise,W-6,148+rise));
+                zones.Add(new Rect(3,H-130,W-6,126));
             }
             zones.Add(new Rect(DockLeft,H-150-rise,DockWidth,146+rise));
             Rule(DockLeft,H-82,DockWidth-(fieldKit ? 77 : 6));
