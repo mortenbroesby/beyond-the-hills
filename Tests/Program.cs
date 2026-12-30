@@ -4,6 +4,7 @@ using System.Text.Json;
 using Hills;
 
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
+if(args.Contains("--trail-family")) { TrailFamilyChecks.Run(); return; }
 if(args.Contains("--smith-lesson")) { SmithLessonChecks.Run(); return; }
 if(args.Contains("--mill-rounds")) { MillStoryChecks.Run(); return; }
 if(args.Contains("--steam")) { VillageScenarioChecks.CheckSteam(); return; }
@@ -145,6 +146,7 @@ InvitationChecks.Run();
 CommunityChecks.Run();
 MeadowEconomyChecks.Run();
 MillStoryChecks.Run();
+TrailFamilyChecks.Run();
 SmithLessonChecks.Run();
 MillGroundChecks.Run();
 InnEveningChecks.Run();

@@ -154,12 +154,19 @@ namespace Hills
         public const int PopulationLimit=32;
         public string VisitorName => InRoster(WaitingFace) ? ResidentName(WaitingFace) : "";
 
-        int NextNeighbour(int start=0)
+        long OccupiedFaces()
         {
             long present=VisitorWaiting ? 1L<<WaitingFace : 0;
             if(VisitingPair) present|=1L<<ApprenticeFace;
             foreach(var c in Children) present|=1L<<c.Face;
             foreach(var w in Workers) present |= 1L<<w.Face;
+            return present;
+        }
+
+        int NextNeighbour(int start=0)
+        {
+            long present=OccupiedFaces();
+            if(Cousins==CartVisit.OnRoad) present|=TrailFaces;
             for(int offset=0;offset<(Capacity+3);offset++)
             {
                 int face=(Worker.AstridFace+start+offset)%(Capacity+3);
@@ -343,7 +350,7 @@ namespace Hills
             long claimed=VisitorWaiting ? 1L<<WaitingFace : 0;
             if(!ValidPair()) return false;
             if(VisitingPair) claimed|=1L<<ApprenticeFace;
-            if(!ValidFamilies(ref claimed)) return false;
+            if(!ValidCousins(ref claimed) || !ValidFamilies(ref claimed)) return false;
             int guests=0;
             foreach(var w in Workers)
             {

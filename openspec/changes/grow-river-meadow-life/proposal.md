@@ -179,3 +179,7 @@ Under decisions 03, 05, 08, 14–17, 19, 20 and 27, extend the travelling smith'
 ### Introduce Mosgrim’s turnips · 5.1.2
 
 In River Meadow, connect the first gallery discovery to an additional field crop under decisions 05, 15, 16, 19, 20 and 27. Let Runa demonstrate the variety through real hand planting. Preserve ordinary gardening, merchant prices, village orders and seed custody. Reuse the existing turnip plant, drawer painting, basket and field work.
+
+### Meet the travelling household on the trail · 5.1.2
+
+Under decisions 03, 05, 08, 13, 16, 18 and 27, connect a voluntary repair at the wild orchard to the existing travelling household. Show the names and the pack cost before committing. Keep the apple seedling, ordinary unassisted families, shelter and admission rules intact.

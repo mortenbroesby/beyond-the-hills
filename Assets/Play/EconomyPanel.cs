@@ -69,7 +69,9 @@ namespace Hills
             Face(x+4,y,65,lead,town.WaitingFace);
             Face(x+width-69,y,65,junior,town.ApprenticeFace);
             Label(x+71,y,width-142,65,lead+" & "+junior,18,true,Gold);
-            Label(x,y+68,width,58,"“I’m a carpenter. My cousin is my apprentice. Could we live here?”",16);
+            Label(x,y+68,width,58,town.Cousins==CartVisit.AtSquare ?
+                "“Your log got us here! Could we stay as carpenter and apprentice?”" :
+                "“I’m a carpenter. My cousin is my apprentice. Could we live here?”",16);
             Label(x,y+128,width,34,"20% less time on hammer work",16,true,Gold);
             Rule(x,y+167,width);
             string issue=town.WelcomeIssue;
