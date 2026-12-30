@@ -13,3 +13,7 @@ Append `?red-door` to the Web directory or launch Mac with `-redDoor` for a clea
 ## Review
 
 Check desktop, phone portrait and landscape, direct selection, repeat visits, planting, recovery and no movement controls over the shop. The illustrations are original generated artwork.
+
+## Coin pacing
+
+Decision 16 keeps Runa’s inn earnings separate from the village purse used for gem sales and planting supplies. Show which balance pays. To keep permanent bonuses worth saving for, test initial prices of 3, 6, 10, 15, 21 and 28 village coins. Repeat packets cost 1 through 6 respectively. One of each gemstone sells for 21 total, enough for the first three varieties. Even selling both deposits on each floor yields only 42 against 83 for the full selection. These are arithmetic comparisons before other income or expenses. Keep trade, wage and delivery rates unchanged.

@@ -7,3 +7,4 @@
 
 - `dotnet run --project Tests -c Release -- --gem-mine` passed. Tests cover six purchased varieties, prior gem sales, insufficient funds, full seed stores, repeat purchases, checkpoint validation and actual crop progress after planting at home.
 - `ValleyBuild.ProofMac` with `-valleyScenario red-door` passed on 390×844, 844×390 and 1280×720. The player mines quartz, visits the counter, inspects locked stock, changes pages, cancels and pays, checks a receipt, restocks, runs out of coins, leaves, revisits and returns home. Full-screen review confirmed the stick remains outside. The preview and physical touch checks are separate.
+- [ ] 3.4 Verify first prices, cheaper refills and separate purses.

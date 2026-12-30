@@ -23,3 +23,8 @@ The game SHALL offer a painted shop to Runa in the mine after discovering a gem.
 - **WHEN** a visitor leaves
 - **THEN** Runa returns to the same expedition with her purchases
 - **AND** a standalone preview instead returns to title without transferring anything
+
+#### Scenario: Make a spending choice
+- **WHEN** the buyer has sold one gem of each kind and spends those 21 village coins in gallery order
+- **THEN** the first three distinct packets cost 19 and the fourth is out of reach
+- **AND** refills use the lower displayed price without spending personal inn earnings
