@@ -9,7 +9,7 @@ Show the friends as children, the farewell promise, the flood eleven winters lat
 ## Capabilities
 
 ### Modified Capabilities
-- `river-arrival`: Six memories and a live arrival.
+- `river-arrival`: Six paintings and a stationary riverbank reveal.
 
 ## Impact
 

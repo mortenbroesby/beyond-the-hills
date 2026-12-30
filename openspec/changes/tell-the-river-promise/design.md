@@ -1,10 +1,10 @@
 ## Context
 
-The story must end on the selected map, with one disembarkation. The wheel is missing in the present. The note about supper remains separate.
+The story must end on the selected map, with Runa already on the bank. The wheel is missing in the present. The note about supper remains separate.
 
 ## Decisions
 
-Use the approved portrait triptychs and matching landscape compositions. Show the farewell at the working mill before the flood. The live bank is the only landing. Use short first-person captions with room for silence. Retain the current score and bring out the contrast between the moving wheel and its silence. Hold the world clock. Reuse the existing dissolve, Skip and save camera. Keep art local at full resolution, bound decoded textures and release on skip and handoff.
+Use the approved portrait triptychs and matching landscape compositions. Show the farewell at the working mill before the flood. The live bank is the only landing. Use short first-person captions with room for silence. Retain the current score and bring out the contrast between the moving wheel and its silence. Hold the world clock. Keep Skip and the ordinary gameplay camera. Keep art local at full resolution, bound decoded textures and release on skip and handoff.
 
 ## Risks / Trade-offs
 
