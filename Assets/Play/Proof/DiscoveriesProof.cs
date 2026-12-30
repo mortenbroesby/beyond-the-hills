@@ -254,6 +254,7 @@ namespace Hills
                 case 17:
                     StartSettlementProof();
                     EnterRoom(town.Sites[0]);
+                    world.StepSill(.3f,false);
                     RoomTap(world.ChestLidPixel(visit.House.StoreCell));
                     if(selectedFurniture!=visit.House.StoreCell) throw new Exception("Select public lid");
                     Shot("SharedChest");
@@ -385,6 +386,7 @@ namespace Hills
                     if(Vector2.Distance(before,world.RoomPixel(visit.Feet))>2 ||
                        Mathf.Abs(world.RoomViewSize-PersonalZoom)>.001f)
                         throw new Exception($"Hall entry changed resident framing {before} to {world.RoomPixel(visit.Feet)} at {world.RoomViewSize}");
+                    world.StepSill(.3f,false);
                     Shot("ThresholdInside");
                     break;
                 case 34:
@@ -425,7 +427,14 @@ namespace Hills
                         throw new Exception("Held stick moved at the threshold");
                     Shot("Entering");
                     break;
-                case 38:
+                case >=38 and <=43:
+                    world.StepSill(1f/25,false);
+                    if(step==39 && (world.DoorOpening<=0 || world.DoorOpening>=1))
+                        throw new Exception("Expected partial reveal");
+                    Shot("Reveal"+(step-37));
+                    break;
+                case 44:
+                    if(world.DoorOpening!=1) throw new Exception("Finish opening");
                     steering=false;
                     GuestAction("Pack");
                     if(panel!=Panel.Pack) throw new Exception("Open pack indoors");
@@ -433,12 +442,12 @@ namespace Hills
                     if(!WalkingHud || world.View.enabled) throw new Exception("Return from pack");
                     Shot("Resting");
                     break;
-                case 39:
+                case 45:
                     GuestAction("Logs");
                     if(!usingRack) throw new Exception("Indoor storage");
                     Shot("Storage");
                     break;
-                case 40:
+                case 46:
                     GuestAction("Done");
                     GuestAction("Outside");
                     RefreshScreen();
@@ -446,7 +455,25 @@ namespace Hills
                         throw new Exception("Outside controls");
                     Shot("Leaving");
                     break;
-                case 41:
+                case >=47 and <=52:
+                    world.StepSill(.05f,false);
+                    Shot("Restore"+(step-46));
+                    break;
+                case 53:
+                    if(world.DoorOpening!=0) throw new Exception("Finish restoring the shell");
+                    EnterRoom(town.Sites[0]);
+                    world.StepSill(.11f,false);
+                    Back();
+                    world.StepSill(.03f,false);
+                    float partial=world.DoorOpening;
+                    EnterRoom(town.Sites[0]);
+                    if(partial<=0 || partial>=1 || world.DoorOpening!=partial)
+                        throw new Exception("Reverse the moving roof");
+                    world.StepSill(0,true);
+                    if(world.DoorOpening!=1) throw new Exception("Reduced motion opens instantly");
+                    Back();
+                    world.StepSill(0,true);
+                    if(world.DoorOpening!=0) throw new Exception("Reduced motion closes instantly");
                     EnterRoom(town.Sites[0]);
                     GuestAction("Journal");
                     if(panel!=Panel.Lantern) throw new Exception("Indoor journal");

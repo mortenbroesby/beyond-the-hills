@@ -180,6 +180,8 @@ Compare the same village at [noon](https://github.com/mortenbroesby/beyond-the-h
 
 ## Building interiors
 
+Watch the [hall threshold](captures/WalkingHud/Threshold.gif). Clear the roof first and follow the walls down to the sill. Keep the resident moving and carry the step into the room. Reverse the cut on the way out. Reduced motion skips the reveal. This loop uses sampled portrait player frames with pauses at the endpoints. The stills below compare the controls.
+
 Use one walking HUD on both sides of the doorway. Compare the hall [approach](captures/WalkingHud/Lane.png), [held stick](captures/WalkingHud/Entering.png), [release](captures/WalkingHud/Resting.png), [log transfer](captures/WalkingHud/Storage.png) and [exit](captures/WalkingHud/Leaving.png). Keep the joystick anchored at the lower left and the field kit at the foot of the screen. Only the nearby actions change at the threshold. Compare [short landscape](captures/WalkingHud/Landscape.png), [desktop](captures/WalkingHud/Desktop.png) and the windmill [outside](captures/WalkingHud/MillLane.png) and [inside](captures/WalkingHud/Mill.png). Keep the valley live behind the visitor. Village inspection retains its own whole-room framing.
 
 Only the hall and windmill have playable interiors. Other buildings stay in the valley with their services grouped beside the selected building. The room gallery below records retired layouts for scale reference. Keep these out of the player until each building has its own approved design.
