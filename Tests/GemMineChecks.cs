@@ -125,13 +125,15 @@ static class GemMineChecks
             var guest=Restore(t);
             var crop=Town.RootCrop(i);
             int before=guest.Seeds(crop);
-            int price=GemMine.Prices[i];
+            int price=new[]{3,6,10,15,21,28}[i];
+            int refill=GemMine.Prices[i];
+            Check(guest.RootPrice(i)==price,"initial seed price");
             guest.Coins=price-1;
             Check(!guest.BuyRootSeeds(i) && guest.Seeds(crop)==before && guest.Coins==price-1 &&
                 !guest.Cave.Learned(i),"insufficient coins");
-            guest.Coins=price*2;
+            guest.Coins=price+refill;
             guest.Cave.Gems[i]=0;
-            Check(guest.BuyRootSeeds(i) && guest.Seeds(crop)==before+3 && guest.Coins==price &&
+            Check(guest.BuyRootSeeds(i) && guest.Seeds(crop)==before+3 && guest.Coins==refill && guest.RootPrice(i)==refill &&
                 guest.Cave.Gems[i]==0,"sold gems still unlock stock");
             guest=Restore(guest);
             Check(guest.RootStart(crop) && guest.BuyRootSeeds(i) && !guest.BuyRootSeeds(i) &&
@@ -154,6 +156,12 @@ static class GemMineChecks
             Stand(c,c.Floor.DownX,c.Floor.DownZ+1);
             if(!c.Floor.HasDown)
             {
+                var budget=Restore(t);
+                budget.Coins=21;
+                int personal=budget.Purse;
+                for(int n=0;n<GemMine.Levels;n++)
+                    Check(budget.BuyRootSeeds(n)==(n<3),"first three prices from one collection");
+                Check(budget.Coins==2 && budget.Purse==personal,"separate purse and two coins left");
                 Check(!t.DescendMine(),"deepest chamber");
                 break;
             }

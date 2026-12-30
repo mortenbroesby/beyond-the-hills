@@ -14,7 +14,7 @@ namespace Hills
                     var wide=DoorVisit.Painting(new Rect(0,0,3840,1080));
                     if(wide!=new Rect(960,0,1920,1080)) throw new Exception("Ultrawide painting cropped");
                     StartValley(null,Town.NewJourney(9));
-                    town.Coins=2;
+                    town.Coins=4;
                     WalkIntoCave();
                     var d=town.Cave.Floor.Deposits[0];
                     MinePosition(d.x+1,d.z);
@@ -31,12 +31,12 @@ namespace Hills
                 case 7: GuestAction("Ember turnips"); Shot("Offer"); break;
                 case 8:
                     GuestAction("Cancel");
-                    if(town.Coins!=2 || town.Cave.Learned(0)) throw new Exception("Charged on cancel");
+                    if(town.Coins!=4 || town.Cave.Learned(0)) throw new Exception("Charged on cancel");
                     break;
                 case 9: GuestAction("Ember turnips"); break;
                 case 10:
                     int seeds=town.MixedSeeds;
-                    GuestAction("Pay 1 coin");
+                    GuestAction("Pay 3 coins");
                     if(!town.Cave.Learned(0) || town.MixedSeeds!=seeds+3 || town.Coins!=1 ||
                         town.Cave.Gems[0]!=1 || redDoor.saveFailed) throw new Exception("Purchase or checkpoint");
                     Shot("Receipt");

@@ -206,13 +206,16 @@ namespace Hills
             return false;
         }
 
+        static readonly int[] SecretPrices={3,6,10,15,21,28};
+        public int RootPrice(int gem) => Cave.Learned(gem) ? GemMine.Prices[gem] : SecretPrices[gem];
+
         public bool CanBuyRootSeeds(int gem) => (uint)gem<GemMine.Levels && Cave.Ready && GuidingHero &&
-            Cave.Found(gem) && Coins>=GemMine.Prices[gem] && Seeds(RootCrop(gem))<=int.MaxValue-3;
+            Cave.Found(gem) && Coins>=RootPrice(gem) && Seeds(RootCrop(gem))<=int.MaxValue-3;
 
         public bool BuyRootSeeds(int gem)
         {
             if(!CanBuyRootSeeds(gem)) return false;
-            Coins-=GemMine.Prices[gem];
+            Coins-=RootPrice(gem);
             Cave.RootSecrets|=1<<gem;
             if(RootCrop(gem).Grain()) GrainSeeds+=3;
             else MixedSeeds+=3;

@@ -21,7 +21,8 @@ namespace Hills
             Outline(new Rect(margin,12,134,46),Binding,JournalBrass,23,2);
             Outline(new Rect(margin+11,23,24,24),JournalBrass,Gold,12,2);
             Outline(new Rect(margin+16,28,14,14),JournalBrass,DrawerWood,7,1);
-            Label(margin+37,12,91,46,CoinPrice(v.visitor.Coins),17,true,Gold);
+            Label(margin+34,14,94,17,"Village purse",12,true,Cream);
+            Label(margin+34,29,94,25,v.visitor.Coins.ToString(),17,true,Gold);
             if(!playing)
             {
                 Outline(new Rect(W/2-47,15,94,38),Binding,JournalBrass,19);
@@ -59,7 +60,7 @@ namespace Hills
         {
             var c=v.visitor.Cave;
             bool available=c.Found(gem);
-            int price=GemMine.Prices[gem];
+            int price=v.visitor.RootPrice(gem);
             float art=stack ? r.height*1.03f : Min(156,r.width-12);
             float x=stack ? r.x+art : r.x+6;
             float y=stack ? r.y+6 : r.yMax-116;
@@ -108,7 +109,7 @@ namespace Hills
             bool found=buyer.Cave.Found(gem);
             Label(x+105,y+53,w-118,30,found ? (bought ? "+3 " : "3 ")+stock+" seeds" :
                 "Discover "+jewel,17,true,Cream);
-            int price=GemMine.Prices[gem];
+            int price=v.visitor.RootPrice(gem);
             string detail=!found ? "Mine the gem once. You can sell it." :
                 bought && v.saveFailed ? "Could not save. Check local storage." :
                 !bought && buyer.Seeds(crop)>int.MaxValue-3 ? "No room for more seeds" :
