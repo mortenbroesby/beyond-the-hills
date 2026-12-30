@@ -14,3 +14,7 @@ Measure packaged Building Rush separately with the same settings on each revisio
 ## Camera crossing follow-up
 
 Revisit the [visibility trial](../measure-visibility-jobs/results.md) in a packaged player. Compare the current cell API with a clipped row scan of the same discovery bits. Limit changes to how the unswept mask and its bounds are filled. Preserve the chamfer sweeps, woodland, reveal rules, field size and upload. In a temporary profile, pan the same Building Rush view across region boundaries and verify equality of all 52,441 samples and the four bounds. Test smaller maps and all edges separately. Only retain a measurable improvement in the live fog pass. No dependency or threading changes.
+
+## Terrain streaming follow-up
+
+The matched crossing trial measured roughly 129 ms of terrain streaming against 2.4 ms of fog work. Reuse unchanged sampled geometry across overlapping 24-tile camera moves. Keep data local to the current world and invalidate it on terrain rebuild or non-overlap. Preserve vertex order, water attributes, tint, normals, topology and shader-driven current. Compare actual mesh streams to full regeneration during travel, relaunch and camera jumps. Reject if output changes or retained buffers grow with travel.

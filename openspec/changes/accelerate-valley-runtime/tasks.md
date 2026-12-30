@@ -53,3 +53,20 @@ Lighting stamps now share the vertical distance across a row and skip irrelevant
 ValleyBuild.ProofMac passed splines, crowd and worker-motion on the road change. The nordic scenario passed before and after the lighting edit. Compared 33 captures at 1280×720. 31 PNGs were identical. The differing pixels in Settings and Lighting were confined to the Controls, Checkpoint and Valley Lighting headings. All scene pixels matched. Independent review found no blocking issue. Isolated the waiting regression to Assign on the mill and bakery so unrelated ticks do not affect it. Reproduced 2,880 bytes on baseline and zero after.
 
 - [ ] 6. Compare the live visibility window during camera travel, verify equivalent output and keep only a measured improvement.
+
+### Packaged WebGL
+
+Built ValleyBuild.ProfileWeb from 05b0cf63 and f0fa0dfc. Served each locally on loopback and ran `node Tools/profile-web.cjs --decisions` with Chrome 159.0.8154.113 and playwright-core 1.66.1, in the same three-pair order and viewport as Mac. Each recorded 299 passes, two pickups and two claims. Both development exports were 193 MiB on disk. This measures neither a compressed release nor download latency.
+
+| Metric | Baseline | Updated |
+| --- | ---: | ---: |
+| Setup ms | 3,758 | 3,666 |
+| Refresh median / p95 ms | 5 / 9 | 5 / 8 |
+| Tick batch median / p95 ms | 6 / 14 | 6 / 13 |
+| Frame median / p95 ms | 34 / 44 | 34 / 45 |
+| Frames above 33⅓ ms | 162 | 159 |
+| Managed bytes per frame median / p95 | 2,246 / 2,756 | 1,862 / 2,372 |
+
+Web frame p95 varied from 37–52 ms before and 44–46 ms after. Only whole milliseconds were available. Allocations fell consistently. No general Web frame-rate improvement is established. No changes to quality settings, fixed steps, controls, asset delivery or checkpoint format.
+
+- [ ] 7. Reduce repeated terrain work during camera travel. Compare live mesh streams, frame times and memory with full generation.
