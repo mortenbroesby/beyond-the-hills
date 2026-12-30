@@ -1010,7 +1010,7 @@ namespace Hills
                     float t=(i%24+1)*length/25;
                     float z=Centre+(i<24 ? -.59f+.24f*Sin(t*2.7f) : .42f-.36f*Sin(t*3.1f));
                     z+=.196f*(Roll()-.5f);
-                    if(z>Centre+d || (i>=24 && t>1.5f) || Roll()<.15f) continue;
+                    if(Abs(z-Centre)>d || (i>=24 && t>1.5f) || Roll()<.15f) continue;
                     Color green=Color.Lerp(Dye(0x46511d),Dye(0x99952d),Roll());
                     Nodule(Point(t,.146f,z),new(.09f+Roll()*.093f,.043f,.054f+.104f*Roll()),green,slope);
                     for(int j=0;j<7;j++)
@@ -1287,16 +1287,16 @@ namespace Hills
 
         Mesh TimberLodge(int stage,string label)
         {
-            const float w=1.17f,d=.76f,left=.914f,right=1.674f,peak=2.27f,ridge=.665f;
+            const float w=1.09f,d=.635f,left=1.08f,right=1.435f,peak=1.77f,ridge=.56f;
             float Height(float x) => x<ridge ? Lerp(left,peak,(x+w)/(ridge+w)) : Lerp(peak,right,(x-ridge)/(w-ridge));
             var wood=Dye(0xa26230);
             if(stage==0) Stakes(w,d);
             else
             {
                 for(int i=-7;i<=7;i++)
-                    Block(i*.153f,.194f,Centre,.15f,.105f,1.54f,Weather(Bark));
+                    Block(i*.145f,.194f,Centre,.142f,.105f,2*d+.02f,Weather(Bark));
                 for(int end=-1;end<=1;end+=2)
-                foreach(float x in new[]{-w,.528f,w})
+                foreach(float x in new[]{-w,ridge,w})
                 {
                     float z=Centre+d*end;
                     SplitStone(x,.166f,z,.246f,.327f,.248f,Weather(Stone));
@@ -1314,24 +1314,23 @@ namespace Hills
                 for(int end=-1;end<=1;end+=2)
                 {
                     float z=Centre+d*end;
-                    Block(.778f,right,z,.913f,.151f,.142f,wood);
-                    Post(ridge,(right+peak)/2,z,.101f,peak-right,.123f,wood);
+                    Block((ridge+w)/2,right,z,w-ridge+.15f,.151f,.142f,wood);
                     for(int i=0;i<=4;i++)
                         Beam(new(w*end,Height(w*end),Centre+d*(i*.5f-1)),
                             new(ridge,peak,Centre+d*(i*.5f-1)),.101f,wood);
                 }
-                foreach(float x in new[]{-w,.528f,ridge,w})
+                foreach(float x in new[]{-w,ridge,w})
                     Block(x,Height(x),Centre,.113f,.124f,2*d+.38f,wood);
             }
             if(stage>=3)
             {
                 for(int i=-9;i<=9;i++)
                 {
-                    float h=Height(i*.122f)-.25f;
-                    Block(i*.122f,.25f+h/2,Centre+d,.12f,h,.072f,Weather(Bark));
+                    float h=Height(i*.113f)-.25f;
+                    Block(i*.113f,.25f+h/2,Centre+d,.111f,h,.072f,Weather(Bark));
                 }
                 for(int i=0;i<8;i++)
-                    Block(-w,(left+.25f)/2,.04f+i*.152f,.073f,left-.25f,.15f,Weather(Bark));
+                    Block(-w,(left+.25f)/2,Centre+(i-3.5f)*d/4,.073f,left-.25f,d/4-.003f,Weather(Bark));
             }
             if(stage>=4)
             {
@@ -1346,6 +1345,8 @@ namespace Hills
                         Block(x,.674f,z,.078f,.044f,.079f,Iron);
                     }
                 }
+                // The block stands in front of the shorter deck.
+                SplitStone(.836f,.122f,-.448f,.49f,.246f,.49f,Weather(Stone));
                 ChoppingBlock();
             }
             return Join(label);
