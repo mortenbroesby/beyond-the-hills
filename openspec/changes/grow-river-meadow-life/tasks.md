@@ -105,3 +105,9 @@ Unity 6000.3.31f1, ValleyBuild.ProofMac, on the gameplay from #527. Append `-val
 Seed 9 on Easy starts with Erik trained, the yard cleared, hauling off and extra food and planks so supper and the timber reserve do not block the comparison. The script places a cottage, selects the site and uses Builders to assign Marta. Compare [alone at 1/3](../../../captures/Teacher/Alone.png) with [2/3 beside Erik](../../../captures/Teacher/Taught.png) in Details. After clearing both appointments, switching to Runa and restoring a checkpoint, the script opens Marta's book and submits Say hello on three days. [Marta names Erik](../../../captures/Teacher/Lesson.png). Suggest a walk [sends them to their cottage](../../../captures/Teacher/TeacherWalk.png).
 
 These are player controls exercised by script, with direct selection of the site, worker and book. The two founders are each other's only available companion. NeighbourWalkChecks separately exercises competing choices. Discoverability by a newcomer and physical devices remain M8 checks. Next, which personal ambitions can a neighbour pursue during ordinary work and breaks?
+
+### Verification order for 2.1
+
+1. Compare eight distinct wishes and the seeded roster. Exercise real matching and unrelated completions, interrupted and repeated visits, household priority and preserved first memories.
+2. Reject invalid memories and recover valid ones across a change of profession.
+3. Inspect the book before and after the experience in the packaged player. Check dock, joystick, portrait, short landscape, desktop and Back.

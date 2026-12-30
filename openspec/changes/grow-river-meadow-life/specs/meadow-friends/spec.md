@@ -1,0 +1,32 @@
+## ADDED Requirements
+
+### Requirement: A neighbour remembers a personal ambition
+
+A founded Meadow neighbour SHALL have a visible wish and remember the first matching completed activity across job changes and same-build recovery.
+
+#### Scenario: Eight distinct lives
+
+- **WHEN** a player inspects Marta, Liv, Erik, Signe, Nils, Ida, Oskar and Freja before greeting
+- **THEN** each describes a distinct attainable wish involving their work, favourite place or household without starting any action
+
+#### Scenario: Work has to finish
+
+- **WHEN** a neighbour completes the desired batch or works on their desired building at completion
+- **THEN** the worker remembers the day and can describe it after switching occupations
+- **AND** an order, delivery, collected batch made by someone else or interrupted job gives no credit
+
+#### Scenario: A real afternoon together
+
+- **WHEN** a pair share a qualifying conversation at a desired workplace or at their shared home
+- **THEN** the resident remembers that day and companion, even after another visit and reload
+- **AND** a cancelled or interrupted walk leaves the wish open
+
+#### Scenario: Preserve the household
+
+- **WHEN** a preferred outing competes with a household visit with a child
+- **THEN** the existing household priority and return before supper still apply
+
+#### Scenario: Recover only possible memories
+
+- **WHEN** a save claims a future memory, a self visit or a partner on a solo trade ambition
+- **THEN** validation rejects it without displacing a valid checkpoint
