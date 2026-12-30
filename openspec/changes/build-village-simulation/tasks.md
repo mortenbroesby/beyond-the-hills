@@ -48,7 +48,7 @@ Planning only. Implement each numbered story as a small verified change. Commit 
 
 - [x] 6.1 Trial one delivery rule in a controlled branch. Require fewer missed portions or fewer late usable deliveries in the declared shortage, no increase in missed meals or departures on any control seed and zero lost goods, duplicate claims or player overrides. Revert if it fails.
 - [x] 6.2 Evaluate a mayor rule and its preview across changing review intervals separately against the winning delivery baseline. Require the declared long-term improvement without consuming protected stock. Pause, dismiss the mayor, take control of Runa and restore mid-trip. No automatic order may survive lost authority as a new decision.
-- [ ] 6.3 Replay the accepted rules twice, including after restore. Compare headless results with packaged Mac and Web at both scales. Demonstrate the limiting step, changed outcome and immediate player intervention in play. Link evidence to River Meadow without closing its independent presentation checks.
+- [x] 6.3 Replay the accepted rules twice, including after restore. Compare headless results with packaged Mac and Web at both scales. Demonstrate the limiting step, changed outcome and immediate player intervention in play. Link evidence to River Meadow without closing its independent presentation checks.
 
 **Done** — Both callers are in use, the selected intervention improves its declared outcome, protected controls pass, CI and review pass and the integrated work is verified on main. Leave unsuccessful policy experiments documented and the affected story open.
 
@@ -169,7 +169,7 @@ Review added a two-hand counterexample to `--mayor-recovery`. With four resident
 
 ### M6.3 verification scope
 
-- [ ] Compare repeated headless, ProfileMac and ProfileWeb traces at eight and 32 residents with real save round trips, meal deadlines, actual building work and player overrides. Verify normal builds omit the fixtures. Record visible evidence and link to #528 without accepting the separate interface story.
+- [x] Compare repeated headless, ProfileMac and ProfileWeb traces at eight and 32 residents with real save round trips, meal deadlines, actual building work and player overrides. Verify normal builds omit the fixtures. Record visible evidence and link to #528 without accepting the separate interface story.
 
 ### M6.3 headless evidence
 
@@ -190,3 +190,5 @@ ProfileWeb with the ff0b098b harness passed two separate Chrome 159 sessions at 
 Built with Unity 6000.3.31f1, the Mac Performance and Web Performance build profiles and ValleyBuild.ProfileMac and ValleyBuild.ProfileWeb. The corrected ff0b098b harness passed two launches per platform. Compare the 20 lines starting with `PROFILE village` from each launch to `--village-replay` using cmp. All four extracts were byte-identical. Each profile run compares a continuous control to the real ValleySave write, load and scene restore. No production save slot was used. The packaged trials used the simulation at a808d1b5. Headless results were repeated on aae2c53f after the independent red-door changes.
 
 The [assigned delivery](../../../captures/VillageDecisions/Delivery.jpg) targets the second bakery. Both routes bake two loaves and the limiting step is getting them back before tick 3400. Compare [automatic delivery](../../../captures/VillageDecisions/Automatic.jpg) with the [explicit oven order](../../../captures/VillageDecisions/Ordered.jpg). The player can [pause the mayor](../../../captures/VillageDecisions/Pause.jpg) during delivery and [keep control of Runa](../../../captures/VillageDecisions/Control.jpg) after dismissal. These are scripted desktop captures. The independent River Meadow presentation and physical device checks remain with [#528](https://github.com/mortenbroesby/beyond-the-hills/issues/528).
+
+[Evidence shared with River Meadow](https://github.com/mortenbroesby/beyond-the-hills/issues/528#issuecomment-8229840175). The original player stories remain open.
