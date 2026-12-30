@@ -495,7 +495,7 @@ namespace Hills
                     }
                 }
                 else if(kind==Kind.Kiln) { mesh=log; at=new Vector3(.53f,.315f,-.14f); }
-                else { mesh=charge; at=new Vector3(-.608f,.593f,.824f); }
+                else { mesh=FurnaceCharge; at=new Vector3(-.608f,.593f,.824f); }
                 if(n==rack.Pieces.Count)
                     rack.Pieces.Add(Draw("Delivery",mesh,solidSurface,rack.House).transform);
                 var item=rack.Pieces[n];
