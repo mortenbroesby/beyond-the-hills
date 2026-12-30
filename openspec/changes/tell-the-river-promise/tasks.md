@@ -34,3 +34,5 @@
 - [x] 12. Match the crinkled drawing and Runa’s reaction across both letter paintings. Inspect the cut to the table.
 
 ProofMac at 2da5057f passed river-opening in portrait (390×844), landscape (844×390) and desktop (1280×720). The [friends look at one another](../../../captures/Promise/844-Farewell.jpg). The blue mountains and red roof on [the folded sheet](../../../captures/Promise/390-Letter.jpg) reappear in the overhead drawing. No aurora. See the [black fade checks](../welcome-runa-by-river/tasks.md#fade-from-black-into-3d).
+
+- [ ] 13. Replace the village sketch in both orientations. Inspect the childhood, folded and unfolded views at phone and desktop sizes and check the transition to play.
