@@ -235,7 +235,7 @@ namespace Hills
             if(p==Panel.Pack) ResetPack();
             if(p==Panel.Chest) ResetChest();
             if(p==Panel.Forge) ResetCraft();
-            steering=false; stickInput=Vector2.zero;
+            steering=false; stickInput=Vector2.zero; ResetPace();
             if(p!=Panel.Bread && p!=Panel.Chain && p!=Panel.Food) breadOrigin=null;
             // Food options is a round trip inside a missing stage.
             if(!(panel==Panel.Chain && p==Panel.Food || panel==Panel.Food && p==Panel.Chain))
@@ -721,6 +721,7 @@ namespace Hills
         void Advance(float dt,float? elapsed=null)
         {
             float seconds=paused ? 0 : town.FightingFish ? dt : dt*speed;
+            if(!steering || stickInput==Vector2.zero || panel!=Panel.Map || paused) ResetPace();
             var input=new FrameInput(this);
             if(!MapControls || input.Drive!=Vector2.zero || WalkingHud && stickInput!=Vector2.zero ||
                 town.HasTarget || orders || site>=0 || follow>=0)
@@ -977,7 +978,39 @@ namespace Hills
             world.RotateMap(degrees);
         }
 
-        Vector2 stickInput;
+        Vector2 stickInput,stickBearing;
+        float stickPace,stretchTime;
+
+        void ResetPace()
+        {
+            stickBearing=Vector2.zero;
+            stickPace=stretchTime=0;
+        }
+
+        // Keep the thumb inside its bezel even when the finger pulls beyond it.
+        // Momentum belongs to this touch, never to the simulation or keyboard.
+        void SteerStick(Vector2 delta,float seconds)
+        {
+            Steer(delta);
+            if(stickInput==Vector2.zero || !town.RunningPace(town.Workers[town.Controlled]))
+            {
+                ResetPace();
+                return;
+            }
+            float radius=delta.magnitude;
+            var bearing=stickInput.normalized;
+            if(Vector2.Dot(bearing,stickBearing)<0) ResetPace();
+            stickBearing=bearing;
+            float stretch=InverseLerp(50,60,radius);
+            thumb=delta.normalized*(29*Clamp01(radius/50)+7*stretch);
+            stretchTime=stretch>0 ? Min(.32f,stretchTime+seconds) : 0;
+            float target=Town.WalkInput*InverseLerp(6,34,radius);
+            if(stretchTime>=.32f) target=Lerp(target,1,stretch);
+            float rate=target<stickPace ? 4.5f : stickPace<Town.WalkInput ? 2.8f : 1.15f;
+            stickPace=MoveTowards(stickPace,target,rate*seconds);
+            stickInput=bearing*stickPace;
+        }
+
         // Project the requested bearing onto the level ground plane. A screen
         // direction keeps its bearing on hills and at every zoom.
         void Steer(Vector2 delta)
@@ -1122,6 +1155,7 @@ namespace Hills
                 var delta=HudPoint(point)-(steering ? stickOrigin : StickCentre);
                 if(down && delta.magnitude<61)
                 {
+                    ResetPace();
                     stickOrigin=StickCentre;
                     stickFinger=finger.fingerId;
                     steering=true;
@@ -1130,7 +1164,7 @@ namespace Hills
                 if(steering)
                 {
                     if(up) steering=false;
-                    else Steer(delta);
+                    else SteerStick(delta,Min(.1f,Time.unscaledDeltaTime));
                     return;
                 }
             }

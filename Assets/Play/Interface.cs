@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 using System.Collections.Generic;
 using static UnityEngine.Mathf;
 
@@ -465,33 +466,57 @@ namespace Hills
             get
             {
 #if VALLEY_PROOF
-                return proof && (scenario is "lantern" or "lantern-night" or "touch-kit" or "mail" or "river-opening" or "role-tab" or "worker-card" or "phone" or "today" or "hillside" or "clear-site" or "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "rack-transfers" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "meadow-map" or "crops" or "work-menu" or "dock" or "red-door" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "trace-supply" or "shortcut" or "targets" or "gem-mine" or "lessons" or "energy") && Screen.width<=900 && Screen.height<=900;
+                return proof && (scenario is "runa-pace" or "lantern" or "lantern-night" or "touch-kit" or "mail" or "river-opening" or "role-tab" or "worker-card" or "phone" or "today" or "hillside" or "clear-site" or "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "rack-transfers" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "meadow-map" or "crops" or "work-menu" or "dock" or "red-door" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "trace-supply" or "shortcut" or "targets" or "gem-mine" or "lessons" or "energy") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
 #endif
             }
         }
 
+        sealed class PaceDial : VisualElement
+        {
+            int lit;
+            public void SetPace(float pace)
+            {
+                int ticks=RoundToInt(Clamp01(pace)*32);
+                if(lit==ticks) return;
+                lit=ticks;
+                MarkDirtyRepaint();
+            }
+
+            public PaceDial() => generateVisualContent+=context=>
+            {
+                var pen=context.painter2D;
+                var centre=contentRect.center;
+                for(int i=0;i<32;i++)
+                {
+                    float angle=i*PI/16;
+                    var ray=new Vector2(Sin(angle),-Cos(angle));
+                    bool cardinal=i%8==0;
+                    pen.lineWidth=cardinal ? 3 : 2;
+                    pen.strokeColor=i<lit ? (i<16 ? new Color32(131,215,193,255) : Gold)
+                        : cardinal ? Brass : new Color32(87,116,124,255);
+                    pen.BeginPath();
+                    pen.MoveTo(centre+ray*(cardinal ? 43 : 47));
+                    pen.LineTo(centre+ray*51);
+                    pen.Stroke();
+                }
+            };
+        }
+
         void WalkControls()
         {
-            void Disc(Vector2 p,float radius,Color colour) =>
-                Box(new Rect(p.x-radius,p.y-radius,2*radius,2*radius),colour,radius);
             if(!Input.touchSupported && !ShowProofStick) return;
             var c=StickCentre;
-            var knob=steering?c+thumb:c;
-            if(MeadowControls || panel==Panel.Cave)
-            {
-                Disc(c,59,Ink); Disc(c,56,Brass); Disc(c,54,FjordInk);
-                Disc(c,49,new Color32(23,39,47,255));
-                Disc(knob,27,Ink); Disc(knob,24,Gold); Disc(knob,22,Pine);
-                Emblem(knob.x-18,knob.y-18,36,4);
-                return;
-            }
-            Disc(c,57,new Color(.1f,.06f,.025f,.52f));
-            Disc(c,54,new Color(.88f,.69f,.37f,.55f));
-            Disc(c,52,new Color(.12f,.16f,.1f,.65f));
-            Disc(knob,24,Ink); Disc(knob,22,Gold); Disc(knob,20,Pine);
-            Emblem(knob.x-16,knob.y-16,32,4);
+            var knob=steering ? c+thumb : c;
+            float pace=steering && panel==Panel.Map ? stickPace : 0;
+            Rect Disc(Vector2 p,float r) => new Rect(p.x-r,p.y-r,2*r,2*r);
+            Outline(Disc(c,59),Ink,Brass,59,1.6f);
+            Outline(Disc(c,41),new Color32(23,51,61,255),new Color32(52,82,88,255),41);
+            Visual<PaceDial>(Disc(c,55)).SetPace(pace);
+            Outline(Disc(knob,25),pace>Town.WalkInput ? Gold : Brass,Ink,25,2);
+            Outline(Disc(knob,21),Pine,Ink,21,1);
+            Emblem(knob.x-17,knob.y-17,34,4);
         }
 
         // Use the same mark at both font scales, independent of symbol coverage.
