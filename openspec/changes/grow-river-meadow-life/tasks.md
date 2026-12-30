@@ -48,7 +48,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 ## M5 · Runa changes the village and the village helps Runa (03, 05, 14–17, 25)
 
 - [ ] 5.1 As Runa I can establish lasting routes by helping people.
-  - [ ] 5.1.1 Extend the repaired mill agreement to voluntary recurring grain and flour trips. Test shortages, cancellation and ownership in both directions.
+  - [x] 5.1.1 Extend the repaired mill agreement to voluntary recurring grain and flour trips. Test shortages, cancellation and ownership in both directions.
   - [ ] 5.1.2 Befriend a smith, teach a local apprentice, introduce a discovered crop and welcome a family helped on the trail. Verify lasting changes after handoff.
   - [ ] 5.1.3 Restore a harbour and open a pass. Demonstrate fishing and trade traffic. Return with village-made equipment, lodging, transport and a companion.
 - [ ] 5.2 As an explorer I can leave a discovery alone or change its future.
@@ -558,3 +558,18 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 [Compare A and B](../../../captures/MeadowPlaces/README.md). A is the reviewed tree in #623 at 6cac9e9d. The first treatment left most of the broad grey slope unchanged. The second keeps bare stone in patches. The bright flecks along the shallows are easier to see against a darker pool. Grass interrupts the verge while the road centre stays continuous. The clearing differs little. No change to tree distribution or walking. The owner decision remains open.
 
 **Replay.** In an isolated checkout of 6cac9e9d, record ProofMac `places` for A. Apply [the trial](river-edge.patch) from the repository root with `git apply openspec/changes/grow-river-meadow-life/river-edge.patch` using the patch from this review. Rebuild ProofMac for B and use a separate output directory. Both local B builds passed `places`, `river` and `bridge-margin`. Inspected all eight bearings per place and scale for the final pair. Compared the reapplied shader byte for byte with the trial, restored the original and checked `git diff --exit-code origin/main -- Assets`. The patch lives outside Assets. No regular, Web, hardware phone, seasonal or performance acceptance in this trial.
+
+### Repeated journeys within 5.1.1
+
+- [x] Rounds 1 Verify opt-in, exchange, ledger, shortages, role changes, cancellation on either leg, pending work and recovery.
+- [x] Rounds 2 Connect the mill card to the journal. Keep single transfers, the gift, the mill and urgent requests intact.
+- [x] Rounds 3 Replay from Runa’s opening through two further paid deliveries, inspect desktop and both phone layouts, and verify recovery and the dock.
+- [x] Rounds 4 Check fixed deposit and pickup positions, location-aware guidance, and Village view before returning to Runa.
+
+**Player route.** Decisions 03, 05, 08, 16, 17, 20 and 27. In ProofMac `mill-rounds` go through Play → River Meadow → Start as Runa with hints off. Found the village, help Signe, repair the wheel, return the gift and complete the first paid batch. In Journal → River lamp → Mill story choose [Plan mill rounds in journal](../../../captures/MillRounds/Offer.jpg). Before opting in, reaching the card takes three presses from the map. With the route active, Journal → Mill rounds takes two unless a deadline has priority. Back leaves the route active. Walking and viewing the map never transfer supplies.
+
+**Repeat and interrupt.** Restore the choice. Set shared grain to zero and then two in this scripted shortage check. Inspect the [shortage](../../../captures/MillRounds/Shortage.jpg). Pack one grain, stop and restart, switch to Village and return with the same grain. [Place the order](../../../captures/MillRounds/Order.jpg), resume in progress, [collect](../../../captures/MillRounds/ReadyAgain.jpg), [exchange](../../../captures/MillRounds/Exchange.jpg), repeat the order and return. With [no grain left](../../../captures/MillRounds/LastLoad.jpg), cancel and deposit separately. No second gift, free sack or extra grain. The simulation tests separately check a full pack, both ledger entries, unavailable grain after preview, cancellation while grinding, invalid agreements and both directions of ownership.
+
+**Screen review.** Inspected 390×844, 844×390 and 1280×720 Mac players. Fixed a misleading hall destination and separated the deposit and pickup positions. The bottom card expands upward with Back and the pack at its foot. The journal keeps the next step above mail. The dock disappears while reading. In `dock`, inspected Solo and Founded Rest, Drag and Release at both phone sizes. The base stays at the lower left, the thumb moves and returns. Scripted inputs, no independent comprehension, physical device or Web test.
+
+**Checks.** Passed `dotnet run -c Release --project Tests` and focused `--mill-rounds`. ProofMac passed `mill-rounds` and `dock` at all three window sizes, plus desktop `recovery` (foreign rejected, current restored), `millstory`, `mill-yard`, `today`, `mail`, `solo-trails`, `role-tab` and `bridge-margin`.
