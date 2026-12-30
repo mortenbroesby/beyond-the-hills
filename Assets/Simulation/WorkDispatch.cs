@@ -182,6 +182,19 @@ namespace Hills
                 DeliveryRoom(product)>0 && Supply.HasSpace(product);
         }
 
+        public WorkshopStop ConstructionStop(int index)
+        {
+            var site=Sites[index];
+            if(site.Complete || SoloJourney || site.PersonalHome) return WorkshopStop.None;
+            if(site.Suspended) return WorkshopStop.Suspended;
+            if(site.Clearing || ConstructionWork.Staged(site)) return WorkshopStop.None;
+            // Until the carrier arrives this site cannot dispatch another load.
+            var road=Claims.Materials(index);
+            if(road.Planks+road.Stone>0) return WorkshopStop.None;
+            var bill=new BuildingCost(site.Kind)-new BuildingCost(site.Planks,site.Stones);
+            return MissingSupply(index,bill)==Good.None ? WorkshopStop.None : WorkshopStop.Blocked;
+        }
+
         // Only the next undelivered material of a committed project can
         // change the order. Reuse the bill that already deducts outbound loads.
         Good ProjectShortage()
@@ -198,9 +211,13 @@ namespace Hills
                 first=i;
                 bill=remaining;
             }
-            if(first<0) return Good.None;
-            if(bill.Planks>0) return Supply.CanDispatchPlank(first) ? Good.None : Good.Plank;
-            int stone=Sites[first].Kind==Kind.Sawmill ? Available(Good.Stone) : Supply.SpareStone;
+            return first<0 ? Good.None : MissingSupply(first,bill);
+        }
+
+        Good MissingSupply(int index,BuildingCost bill)
+        {
+            if(bill.Planks>0) return Supply.CanDispatchPlank(index) ? Good.None : Good.Plank;
+            int stone=Sites[index].Kind==Kind.Sawmill ? Available(Good.Stone) : Supply.SpareStone;
             return stone>0 ? Good.None : Good.Stone;
         }
 
