@@ -27,3 +27,9 @@ Ran python3 Tools/check-openspec.py origin/main and openspec validate --all --st
 The previous generic focus rectangle failed the packaged role-tab check at 390×844. With the new treatment, ValleyBuild.ProofMac passed role-tab, dock and satin-menu at 390×844, 844×390 and 1280×720. The Runa and Village switch retains its 144×44 target, rejects vertical drags and accepts taps and horizontal swipes. ClockFocus shows focus leaving the switch. FoundedRest, FoundedDrag and FoundedRelease retain one stationary surround. The compact solo dock and separated wide layout retain their edge anchors. Focus on Settings Back uses an inset mark. Final polish moves the focus stroke inward at the right edge and clears the dialog shadow.
 
 Run python3 Tools/check-openspec.py origin/main and openspec validate --all --strict. Physical touch, WebGL and owner acceptance remain unverified for this pass.
+
+## 4. The two paths
+
+- [ ] 4.1 Fit the solo portrait kit and check movement, nearby actions and the transition after founding.
+- [ ] 4.2 Illustrate camp, sleeping, cart and both planning choices with the existing controls.
+- [ ] 4.3 Inspect packaged portrait, landscape and desktop journeys, cancellation and planner outcomes.
