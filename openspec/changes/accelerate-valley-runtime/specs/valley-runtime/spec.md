@@ -14,3 +14,7 @@ The engine SHALL avoid redundant generation, simulation and presentation work wh
 #### Scenario: Refresh a changing scene
 - **WHEN** a player moves the camera or residents and sites change after a steady frame
 - **THEN** the world reflects the current state on the same frame with unchanged detail
+
+#### Scenario: Cross a streaming boundary
+- **WHEN** the camera moves between regions, including at the map edge
+- **THEN** the visibility window agrees with Known for every cell, including unknown margins, and preserves the exact explored bounds

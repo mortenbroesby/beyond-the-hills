@@ -51,3 +51,5 @@ Build with ValleyBuild.ProfileMac and run `-decisionProfile -screen-fullscreen 0
 Lighting stamps now share the vertical distance across a row and skip irrelevant colour channels. The same 192×192 field updates at the same cadence. The refresh tail fell in all three pairs. Most frames still miss 30 fps. The frame median is essentially unchanged.
 
 ValleyBuild.ProofMac passed splines, crowd and worker-motion on the road change. The nordic scenario passed before and after the lighting edit. Compared 33 captures at 1280×720. 31 PNGs were identical. The differing pixels in Settings and Lighting were confined to the Controls, Checkpoint and Valley Lighting headings. All scene pixels matched. Independent review found no blocking issue. Isolated the waiting regression to Assign on the mill and bakery so unrelated ticks do not affect it. Reproduced 2,880 bytes on baseline and zero after.
+
+- [ ] 6. Compare the live visibility window during camera travel, verify equivalent output and keep only a measured improvement.
