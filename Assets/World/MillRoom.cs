@@ -56,6 +56,69 @@ namespace Hills
             Block(.04f,1.99f,0,.184f,.15f,.175f,Iron);
         }
 
+        void SackHoistRope()
+        {
+            // Rope coils and a hooked strap hang beside the exit.
+            for(int i=-1;i<=1;i+=2)
+            {
+                float x=i*1.15f;
+                Block(x,1.17f,-.176f,.86f,.105f,.09f,Heart);
+                for(int j=-1;j<=1;j++)
+                    Log(new(x+j*.33f,1.17f,-.19f),new(x+j*.33f,1.19f,-.33f),.03f,Oak,Gold);
+                if(i==1)
+                {
+                    Block(x,.89f,-.265f,.069f,.62f,.055f,Bark);
+                    Block(x,.6f,-.265f,.107f,.14f,.085f,Iron);
+                    Beam(new(x,.56f,-.265f),new(x+.083f,.448f,-.265f),.042f,Iron);
+                    Beam(new(x+.083f,.448f,-.265f),new(x+.165f,.536f,-.265f),.042f,Iron);
+                    continue;
+                }
+                for(int loop=0;loop<3;loop++)
+                {
+                    float r=.177f+loop*.039f;
+                    Vector3 Coil(int j) => new(x+r*Mathf.Sin(j*Mathf.PI/10),
+                        .88f+(r+.11f)*Mathf.Cos(j*Mathf.PI/10),-.258f);
+                    for(int j=0;j<20;j++) Beam(Coil(j),Coil(j+1),.04f,Weather(Pine));
+                }
+                Block(x,1.178f,-.261f,.083f,.188f,.086f,Iron);
+            }
+        }
+
+        void MillerTools()
+        {
+            // Flour sieve hanging by the rim with the woven screen set behind it.
+            Vector3 centre=new(-1.16f,.937f,-.243f);
+            Vector3 Rim(int i)=>centre+Quaternion.Euler(0,0,i*15)*Vector3.up*.326f;
+            for(int i=0;i<24;i++) Beam(Rim(i),Rim(i+1),.064f,Weather(Pine));
+            for(int i=-4;i<=4;i++)
+            {
+                float offset=i*.064f,span=2*Mathf.Sqrt(.097f-offset*offset);
+                Block(centre.x+offset,centre.y,-.224f,.015f,span,.012f,Trim);
+                Block(centre.x,centre.y+offset,-.223f,span,.015f,.012f,Oak);
+            }
+            Log(new(centre.x,1.219f,-.09f),new(centre.x,1.219f,-.296f),.032f,Iron,Gold);
+
+            // The dark slate and a shallow ledge for chalk sit under the other lamp.
+            Block(1.055f,.929f,-.193f,.664f,.625f,.058f,Heart);
+            Block(1.055f,.929f,-.229f,.58f,.538f,.021f,Tar);
+            Block(1.055f,.622f,-.249f,.74f,.052f,.166f,Oak);
+            Block(.94f,.66f,-.27f,.144f,.029f,.034f,Trim);
+            for(int row=0;row<2;row++)
+            {
+                float y=1.054f-row*.232f;
+                for(int i=0;i<4;i++)
+                    Beam(new(.88f+i*.108f,y-.083f,-.249f),new(.9f+i*.108f,y+.08f,-.249f),.021f,Trim);
+                Beam(new(.827f,y-.05f,-.25f),new(1.279f,y+.053f,-.25f),.019f,Trim);
+            }
+            // A hollow box scoop with a turned handle, hung open side out.
+            Log(new(1.53f,1.4f,-.12f),new(1.53f,1.4f,-.296f),.039f,Iron,Gold);
+            Log(new(1.53f,1.01f,-.243f),new(1.53f,1.4f,-.243f),.038f,Oak,Pine);
+            Block(1.53f,.901f,-.20f,.219f,.315f,.046f,Pine);
+            Block(1.53f,1.039f,-.25f,.243f,.045f,.149f,Heart);
+            for(int i=-1;i<=1;i+=2)
+                Block(1.53f+i*.11f,.909f,-.252f,.032f,.298f,.127f,Oak);
+        }
+
         Mesh MillWall(int side,float half)
         {
             bool door=side==2, window=side%2==1;
@@ -100,7 +163,12 @@ namespace Hills
                 }
             }
             if(window) WorkshopFitting(Kind.Windmill,side==1);
-            else for(int i=-1;i<=1;i+=2) CageLamp(i*1.07f);
+            else
+            {
+                for(int i=-1;i<=1;i+=2) CageLamp(i*1.07f);
+                if(door) SackHoistRope();
+                else MillerTools();
+            }
             return Join("Mill frame");
         }
     }
