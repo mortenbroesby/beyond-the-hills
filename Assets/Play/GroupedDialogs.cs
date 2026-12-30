@@ -64,7 +64,7 @@ namespace Hills
         void OnDestroy()
         {
             ReleaseSkiff();
-            ReleasePortraits();
+            ReleaseMemories();
             if(InFilm) riverFilm.Destroy();
             if(lanternGlass) Destroy(lanternGlass);
             if(riverStone) Destroy(riverStone);

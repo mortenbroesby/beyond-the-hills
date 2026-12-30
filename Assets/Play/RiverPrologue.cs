@@ -20,7 +20,19 @@ namespace Hills
         Vector2 landing;
         BezierCurve glide;
         float filmTime;
-        const float LiveOffset=16.1f, RunningTime=LiveOffset+11.7f;
+        // Each chapter has three columns on phones, three rows in landscape.
+        // Keep the mill path in memory before cutting to the real journey.
+        static readonly (int panel,string line)[] RiverBeats={
+            (0,"Our red ribbon meant one thing.\n“Meet me by the river.”"),
+            (1,"I promised Signe I’d be back\nbefore the first snow."),
+            (2,"Eleven winters later,\nshe sent me our ribbon."),
+            (3,"I tied it to my boat."),
+            (5,"I still knew every turn\non the path to the mill."),
+            (4,"So I came home.")
+        };
+        const float BeatTime=4.65f;
+        static readonly float InkTime=BeatTime*RiverBeats.Length;
+        static readonly float LiveOffset=InkTime-5.15f, RunningTime=LiveOffset+11.7f;
         bool InFilm=>riverFilm.IsValid();
 
         void PrepareSkiff()
@@ -92,8 +104,9 @@ namespace Hills
         void EndFilm()
         {
             if(!InFilm) return;
+            world.StopRiverContact();
             ReleaseSkiff();
-            ReleasePortraits();
+            ReleaseMemories();
             riverFilm.Destroy();
             world.Focus(landing.x,landing.y);
             world.Size=zoom;
@@ -109,9 +122,20 @@ namespace Hills
         void SampleRiver(float t,float dt)
         {
             bool arriving=filmTime-LiveOffset<Docked;
+            // Wheel paddles fall silent at the ruined mill. The two taps on
+            // the dock return on the bow, followed by slow oar strokes.
+            if(nature && t>filmTime && t-filmTime<.25f)
+            {
+                bool Crossed(float cue)=>filmTime<cue && t>=cue;
+                if(Crossed(2.2f) || Crossed(2.45f) || Crossed(BeatTime*3+1.6f) || Crossed(BeatTime*3+1.85f))
+                    world.RiverContact(true);
+                if(Crossed(.55f) || Crossed(1.45f) || Crossed(2.35f) || Crossed(3.25f) || Crossed(4.15f) ||
+                    Crossed(BeatTime*5+1) || Crossed(BeatTime*5+3) || Crossed(InkTime+1.5f))
+                    world.RiverContact(false);
+            }
             filmTime=t;
-            if(t<20.5f) return;
-            if(t>=22) ReleasePortraits();
+            if(t<InkTime-.75f) return;
+            if(t>=InkTime+.75f) ReleaseMemories();
             t-=LiveOffset;
             float drift=SmoothStep(0,1,InverseLerp(0,8,t));
             Vector3 hull=CurveUtility.EvaluatePosition(glide,drift);
@@ -137,90 +161,71 @@ namespace Hills
             if(t>=OnShore) ReleaseSkiff();
         }
 
-        Texture2D memories;
+        readonly Texture2D[] memories=new Texture2D[2];
+        bool upright;
 
-        // Original PNG pairs are packed as bytes to keep the Web download small.
-        // Decode only the pairs needed for this orientation and dissolve.
-        readonly Texture2D[] portraits=new Texture2D[2];
-
-        Texture2D PortraitPair(int pair)
+        Texture2D RiverSheet(int chapter,bool tall)
         {
-            if(portraits[pair]) return portraits[pair];
-            var source=Resources.Load<TextAsset>(pair==0 ? "RibbonMill" : "RibbonHome");
-            var sheet=new Texture2D(2,2,TextureFormat.RGBA32,false);
+            if(upright!=tall) ReleaseMemories();
+            upright=tall;
+            if(memories[chapter]) return memories[chapter];
+            string key=chapter==0 ? "RibbonMill" : "RibbonHome";
+            var source=Resources.Load<TextAsset>(tall ? key : key+"Wide");
+            var sheet=new Texture2D(2,2,TextureFormat.RGB24,false);
             sheet.LoadImage(source.bytes,true);
             Resources.UnloadAsset(source);
-            portraits[pair]=sheet;
-            return sheet;
+            return memories[chapter]=sheet;
         }
 
-        void ReleasePortraits()
+        void ReleaseMemories()
         {
-            for(int i=0;i<portraits.Length;i++)
+            for(int i=0;i<memories.Length;i++)
             {
-                if(portraits[i]) Destroy(portraits[i]);
-                portraits[i]=null;
+                if(memories[i]) Destroy(memories[i]);
+                memories[i]=null;
             }
         }
 
         void MemoryPanel(float time)
         {
-            // Frame against the glass. Only buttons and captions use safe insets.
             Rect frame=fullScreen;
             float aspect=frame.width/frame.height;
-            bool tall=aspect<.8f;
-            Box(fullScreen,Ink,0);
-            void Painting(int index,float phase,float alpha)
+            bool tall=aspect<1;
+            Box(frame,Ink,0);
+            void Painting(int beat,float phase,float alpha)
             {
-                if(tall)
-                {
-                    var sheet=PortraitPair(index/2);
-                    float half=sheet.width*.5f;
-                    float crop=Min(half-8,(sheet.height-8)*aspect)*Lerp(.965f,1,phase);
-                    float height=crop/aspect;
-                    float centre=index==3 ? .46f : .5f;
-                    float x=Clamp(half*centre-crop*.5f,4,half-crop-4);
-                    float y=Clamp(sheet.height*.46f-height*.5f,4,sheet.height-height-4);
-                    Sprite(frame,sheet,new Rect((index%2)*half+x,y,crop,height),new Color(1,1,1,alpha));
-                    return;
-                }
-                memories??=Illustration("RedRibbon",t=>memories=t);
-                float anchor=index switch { 0=>.85f, 1=>.43f, 2=>.37f, _=>.5f };
-                const float pad=4;
-                float frameW=memories.width*.5f-2*pad,frameH=memories.height*.5f-2*pad;
-                float zoomIn=index==1 ? .99f-.04f*phase : .95f+.04f*phase;
-                float w=Min(frameW,frameH*aspect)*zoomIn,h=w/aspect;
-                float pan=index==2 ? 1-phase : phase;
-                float u=Clamp((frameW-w)*anchor+Min(w*.06f,frameW*.04f)*(pan-.5f),0,frameW-w);
-                float v=(frameH-h)*(index==2 ? .36f : .44f+.13f*phase);
-                Sprite(frame,memories,new Rect((index%2)*memories.width*.5f+pad+u,
-                    (index/2)*memories.height*.5f+pad+v,w,h),new Color(1,1,1,alpha));
+                int panel=RiverBeats[beat].panel;
+                var sheet=RiverSheet(panel/3,tall);
+                float cellW=tall ? sheet.width/3f : sheet.width;
+                float cellH=tall ? sheet.height : sheet.height/3f;
+                const float pad=9;
+                float w=Min(cellW-2*pad,(cellH-2*pad)*aspect)*Lerp(.975f,1,phase);
+                float h=w/aspect;
+                // Keep the letter, ribbon and skiff above the captions on short screens.
+                float focus=panel==4 ? .74f : panel==2 ? .37f : .52f;
+                float x=(tall ? panel%3*cellW : 0)+(cellW-w)*.5f;
+                float y=(tall ? 0 : panel%3*cellH)+pad+(cellH-2*pad-h)*focus;
+                Sprite(frame,sheet,new Rect(x,y,w,h),new Color(1,1,1,alpha));
             }
-            int shotIndex=Min(3,FloorToInt(time/5.5f));
-            float local=time-5.5f*shotIndex;
-            if(shotIndex>0 && local<1) Painting(shotIndex-1,(local+5.5f)/6.5f,1);
-            Painting(shotIndex,Clamp01(local/6.5f),shotIndex==0 ? 1 : shotIndex==3 ?
-                Min(Clamp01(local),Clamp01((21.25f-time)/.75f)) : Clamp01(local));
-            float opacity=Clamp01(Min((local-(shotIndex==0 ? 0 : .45f))*2,
-                ((shotIndex==3 ? 4.1f : 5.5f)-local)*2.5f));
+            int beat=Min(RiverBeats.Length-1,FloorToInt(time/BeatTime));
+            float local=time-BeatTime*beat;
+            const float blend=.75f;
+            if(beat>0 && local<blend) Painting(beat-1,(local+BeatTime)/(BeatTime+blend),1);
+            Painting(beat,local/(BeatTime+blend),beat==0 ? 1 :
+                Min(Clamp01(local/blend),Clamp01((InkTime-time)/blend)));
+            float opacity=Clamp01(Min((local-.35f)*2,(BeatTime-local)*2.5f));
             if(opacity<=0) return;
-            string line=shotIndex switch {
-                0=>"As children, Signe and I had a secret.",
-                1=>"A red ribbon on the mill wheel\nmeant “Meet me by the river.”",
-                2=>"After all these years, Signe sent me\na scrap of that same ribbon.",
-                _=>"So I came home."
-            };
-            // In wide shots leave the seal and ribbon unobstructed.
-            bool beside=aspect>=1.65f && shotIndex is 1 or 2;
-            float left=beside ? W*.57f : 14;
-            float width=W-left-14;
-            int size=beside ? FloorToInt(width/16) : FloorToInt(W/18);
-            size=Clamp(size,18,32);
+            string line=RiverBeats[beat].line;
+            int size=Clamp(FloorToInt(Min(W/17,H/18)),17,32);
+            float baseline=Clamp(H*.095f,42,82);
+            float shade=baseline+size*2.7f;
             for(int i=0;i<16;i++)
-                Box(new Rect(fullScreen.x,H-168+i*8,fullScreen.width,fullScreen.yMax-H+168-i*8),
-                        new Color(.02f,.06f,.1f,.063f*opacity),0);
-            Label(left+1,H-134,width,119,line,size,true,new Color(0,0,0,opacity),titleFont);
-            Label(left,H-136,width,119,line,size,true,new Color(1,.96f,.86f,opacity),titleFont);
+            {
+                float y=H-shade+i*shade/18;
+                Box(Rect.MinMaxRect(frame.x,y,frame.xMax,frame.yMax),new Color(.02f,.06f,.1f,.075f*opacity),0);
+            }
+            Label(13,H-baseline-2*size+2,W-24,4*size,line,size,true,new Color(0,0,0,opacity),titleFont);
+            Label(12,H-baseline-2*size,W-24,4*size,line,size,true,new Color(1,.96f,.86f,opacity),titleFont);
         }
 
         float skipUntil;
@@ -295,8 +300,8 @@ namespace Hills
                 Sprite(fullScreen,seatedFrame,new Rect(0,0,seatedFrame.width,seatedFrame.height),
                     new Color(1,1,1,SmoothStep(1,0,InverseLerp(Docked,OnShore,t))));
             // Fade through ink so the full-size painted skiff never overlaps the live one.
-            if(filmTime<21.25f) MemoryPanel(filmTime);
-            else if(filmTime<22) Box(fullScreen,new Color(Ink.r,Ink.g,Ink.b,(22-filmTime)/.75f),0);
+            if(filmTime<InkTime) MemoryPanel(filmTime);
+            else if(filmTime<InkTime+.75f) Box(fullScreen,new Color(Ink.r,Ink.g,Ink.b,(InkTime+.75f-filmTime)/.75f),0);
             FilmSkip();
         }
     }

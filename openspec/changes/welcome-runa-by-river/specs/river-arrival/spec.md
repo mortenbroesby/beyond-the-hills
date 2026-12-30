@@ -62,7 +62,7 @@ Edda SHALL offer a voluntary celebration during a real evening visit on Runa's j
 
 ### Requirement: The red ribbon
 
-Runa’s arrival SHALL open with four painted memories framed for the display, gentle camera movement, first-person captions and music respecting the player's settings.
+Runa’s arrival SHALL open with six painted memories framed for the display, gentle camera movement, first-person captions and music respecting the player's settings.
 
 #### Scenario: From memory to play
 - **WHEN** the story reaches Runa’s decision to come home
@@ -82,11 +82,11 @@ Runa’s arrival SHALL open with four painted memories framed for the display, g
 
 #### Scenario: Detail on the Web
 - **WHEN** the first painting appears on Web, even before optional art downloads finish
-- **THEN** all four shots use the original sheet resolution from the first frame without a second network request for the painting
+- **THEN** all six shots use the original sheet resolution from the first frame without a second network request for the painting
 
 ### Requirement: Portrait memories
 
-The four painted memories SHALL fill tall phone displays with compositions made for portrait viewing.
+The six painted memories SHALL fill tall phone displays with compositions made for portrait viewing.
 
 #### Scenario: Watching upright
 - **WHEN** the story plays on a tall phone
