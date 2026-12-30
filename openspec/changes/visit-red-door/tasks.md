@@ -14,6 +14,7 @@
 - [x] 4.6 Fit the stonework and verify the exterior at six depths, on desktop and both phone layouts.
 - [x] 4.7 Compare the darker crystal-lit door with the previous entrance, including reduced motion.
 - [x] 4.8 Remove the exterior lamp and support, preserving ambient light, indoor light and other mine fixtures.
+- [ ] 4.9 Deepen the threshold shadow and check matched views at six depths in three layouts.
 ## Verification
 
 - `dotnet run --project Tests -c Release -- --gem-mine` passed. Tests cover six purchased varieties, prior gem sales, insufficient funds, full seed stores, repeat purchases, checkpoint validation and actual crop progress after planting at home.

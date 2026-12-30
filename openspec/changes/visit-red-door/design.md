@@ -32,3 +32,5 @@ The packaged Threshold view shows a black wedge on the lamp side and gaps along 
 
 ## Crystal light
 Keep the change local to the doorway. Remove the entrance lamp, post and their warm spill. Preserve natural light, all other lanterns and the indoor painting. Keep the red wood readable and use small decorative crystals to motivate cool violet and blue reflections on the masonry. Keep light steady in reduced motion. Do not change ore rewards, routes or visibility in the rest of the gallery.
+
+Increase the existing local shade before adding crystal reflections. Keep its radius, ambient sources and light colours fixed. Compare against #604 at the same camera positions.

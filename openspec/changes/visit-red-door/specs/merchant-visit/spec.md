@@ -71,3 +71,7 @@ The mine SHALL have a physical round red door near each gallery arrival and requ
 - **WHEN** a player approaches the shop
 - **THEN** the dimmer stone shows soft cool reflections from small crystals without the doorway lantern, bracket or its light spill
 - **AND** these accents add no mining actions or rewards
+
+#### Scenario: Deeper shadow at the threshold
+- **WHEN** Runa approaches the red door on any mine floor
+- **THEN** the sill and surrounding stone are slightly darker than in the first crystal pass while the wood, crystals and route remain readable and the rest of the mine retains its brightness
