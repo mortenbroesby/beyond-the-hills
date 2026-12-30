@@ -182,7 +182,9 @@ namespace Hills
                 if(t.Available(Good.Bread)>0) received=t.DayTick;
             }
             Check(received>0,"bread reached the Hall");
-            t.Tick((Town.DaySeconds*20-t.DayTick)/20f,busy:mayor);
+            // A rounded fractional second batch can end one step short on Mono.
+            int remaining=Town.DaySeconds*20-t.DayTick;
+            for(int step=0;step<remaining;step++) t.Tick(.05f,busy:mayor);
             Check(t.Day==2 && t.DayTick==0 && t.Yesterday.Fed==served && t.ValidEconomy(),"dawn");
             if(!mayor) Check(t.Yesterday.Baked==2 && t.Available(Good.Bread)==(priority==2 ? 2 : 0),"late stock");
             yield return $"{prefix} dawn {t.Day} population {t.Villagers} bread {t.Available(Good.Bread)} first receipt {received} fed {t.Yesterday.Fed}";
