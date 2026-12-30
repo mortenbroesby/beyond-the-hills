@@ -161,9 +161,9 @@ namespace Hills
             Study.Sawing=>MarkArt.Logs, Study.Nursery=>MarkArt.Sapling,
             Study.Joinery=>MarkArt.Tools, Study.Hospitality=>MarkArt.Bell,
             Study.Milling=>MarkArt.Wheat, Study.Smoking=>MarkArt.Fish,
-            Study.Rivercraft=>MarkArt.Bridge, Study.Handcarts=>MarkArt.Road,
+            Study.Rivercraft=>MarkArt.Bridge, Study.Handcarts=>MarkArt.Handcart,
             Study.BatchBaking=>MarkArt.Bread, Study.TimberFraming=>MarkArt.Axe,
-            Study.Metalworking=>MarkArt.Anvil, _=>MarkArt.Work
+            Study.Metalworking=>MarkArt.Anvil, _=>MarkArt.Hammer
         };
 
         void KnowledgeMap()

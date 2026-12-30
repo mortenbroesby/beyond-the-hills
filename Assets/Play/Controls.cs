@@ -12,7 +12,7 @@ namespace Hills
             // FieldActions
             Fire, Tent, Bed, Chest, Boulder, Hoe, Sapling, Spade, Gather, Mastery, Mine, Compass, Tools, Hall, Meal, Bread,
             // Reuse the original equipment and stock pictures.
-            Boot, Pickaxe, Planks
+            Boot, Pickaxe, Planks, Hammer, Handcart
         }
 
         void ActionIcon(float x,float y,float side,MarkArt mark)
@@ -21,6 +21,8 @@ namespace Hills
             {
                 case MarkArt.Boot: Emblem(x,y,side,4); return;
                 case MarkArt.Pickaxe: PackPicture(PackArt.Pickaxe,x,y,side); return;
+                case MarkArt.Hammer: PackPicture(PackArt.Hammer,x,y,side); return;
+                case MarkArt.Handcart: Sprite(new Rect(x,y,side,side),harvest,ValleyWorld.HarvestCell(15)); return;
                 case MarkArt.Planks: PackPicture(PackArt.Planks,x,y,side); return;
             }
             if(mark>=MarkArt.Fire)
