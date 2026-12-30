@@ -122,3 +122,7 @@ The solo River Meadow opening SHALL use the actual playable landing position.
 #### Scenario: Alternate entries
 - **WHEN** skipping, using reduced motion or restoring the first save
 - **THEN** Runa starts on the same dry bank with the letter unread in her journal and no promise made
+
+#### Scenario: Choosing a first fire or shelter
+- **WHEN** Runa previews camp at the landing and the square ahead is too close to water
+- **THEN** suggest a nearby valid square if available and leave movement, construction and spending to the player

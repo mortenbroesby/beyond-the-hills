@@ -72,3 +72,4 @@ Repeated river-opening after smoothing the corner shadow. All three passed. Comp
 - [ ] 9.1 Check dry playable spawn, optional mail and recovery.
 - [ ] 9.2 Replace staged meeting with a continuous camera release and docked skiff.
 - [ ] 9.3 Check gameplay handoff, both landscapes and phone and desktop framing.
+- [ ] 9.4 Verify first camp preview, fire, fishing, cooking and founding from the bank.
