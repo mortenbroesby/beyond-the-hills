@@ -256,11 +256,12 @@ namespace Hills
             {
                 var icon=new Image { image=inspectorMarks, pickingMode=PickingMode.Ignore };
                 icon.style.position=Position.Absolute;
-                float size=stacked ? 32 : 27;
-                PositionAt(icon,new Rect(stacked ? (key.Bounds.width-size)/2 : 10,stacked ? 3 : 7,size,size));
+                bool compact=key.Bounds.width<120;
+                float size=stacked ? 32 : compact ? 20 : 27;
+                PositionAt(icon,new Rect(stacked ? (key.Bounds.width-size)/2 : compact ? 4 : 10,stacked ? 3 : (key.Bounds.height-size)/2-1,size,size));
                 key.Add(icon);
                 if(stacked) key.style.paddingTop=28;
-                else key.style.paddingLeft=31;
+                else key.style.paddingLeft=compact ? 23 : 31;
             }
             int i=(int)mark;
             SetRegion((Image)key[0],new Rect(i%4*.25f,(2-i/4)/3f,.25f,1f/3));

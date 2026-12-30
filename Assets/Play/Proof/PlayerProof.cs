@@ -1192,6 +1192,29 @@ namespace Hills
                     throw new Exception("Bakery staff availability");
                 Shot(step==17 ? "PausedBakery" : "RunningBakery");
             }
+            if(step==19)
+            {
+                var orders=siteLayer.Q<SiteAction>(nameof(MapCommand.Orders));
+                if(orders.childCount!=1 || orders[0].pickingMode!=PickingMode.Ignore)
+                    throw new Exception("Decorative art must leave the order target intact");
+                orders.Focus();
+            }
+            if(step==20)
+            {
+                var orders=siteLayer.Q<SiteAction>(nameof(MapCommand.Orders));
+                if(orders.panel.focusController.focusedElement!=orders) throw new Exception("Orders lost focus");
+                Shot("OrdersFocus");
+            }
+            if(step==21)
+            {
+                town.Ore=6;
+                town.Charcoal=3;
+                SelectSite(5,true);
+                RefreshScreen();
+                if(siteLayer.Q<SiteAction>(nameof(MapCommand.QueueIron))==null)
+                    throw new Exception("Missing forge queue");
+                Shot("QueueReady");
+            }
             return ProofAction.Hold;
         }
 
@@ -2770,7 +2793,7 @@ namespace Hills
                 "breadrisk" => (0,12),
                 "delay" => (0,10),
                 "chain" => (0,15),
-                "supplies" => (0,20),
+                "supplies" => (0,23),
                 "housing" => (0,6),
                 "projects" => (0,9),
                 "flows" => (0,8),

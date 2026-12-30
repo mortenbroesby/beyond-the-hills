@@ -76,7 +76,6 @@
 }
 .game-plate.quiet { background-image: url("SatinQuiet.png"); }
 .site-action.primary { color: #3e2d17; }
-.site-action.secondary:disabled, .site-action.primary:disabled { opacity: 0.55; }
 .site-action.secondary:hover { color: #ffdea1; }
 .map-hud .hud-key:hover > Label, .map-hud .hud-key:focus > Label { color: #ffdea1; }
 .game-plate.held, .map-hud .hud-key:active, .site-action:active {
@@ -146,3 +145,10 @@
 }
 .site-action.primary { background-image: url("InspectorGold.png"); }
 .site-action.warning { background-image: url("InspectorRed.png"); color: #ffede1; }
+.site-action.secondary:disabled, .site-action.primary:disabled, .site-action.warning:disabled {
+    background-image: url("InspectorBlue.png");
+    -unity-background-image-tint-color: #a4afbb;
+    color: #b6c3ce;
+    opacity: 1;
+}
+.site-action:disabled > Image { opacity: 0.5; }
