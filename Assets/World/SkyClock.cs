@@ -56,7 +56,6 @@ namespace Hills
                 else
                 {
                     c=Color.Lerp(horizon,sky,Clamp01((y+7)/46));
-                    if(moon && ((i*13+j*31)%229==0) && y>0) c=Color.white;
                     float u=x-sx,v=y-sy;
                     if(u*u+v*v<13*13)
                     {
