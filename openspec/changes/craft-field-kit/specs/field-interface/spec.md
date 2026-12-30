@@ -24,3 +24,19 @@ The interface SHALL represent the real sawmill and incoming invitation with illu
 #### Scenario: A letter arrives
 - **WHEN** an invitation announces itself
 - **THEN** the sender and subject are visible and the player can open the journal or defer without accepting the invitation
+
+### Requirement: Continuous phone trim
+The phone HUD SHALL present aligned brass edges around the clock, role switch and Field kit.
+
+#### Scenario: Exploring in portrait
+- **WHEN** Runa walks in a founded village
+- **THEN** the clock and navigation share an uninterrupted rim and the approximately five percent smaller Village and Runa faces align at the right without reducing either touch target
+- **AND** the stationary boot surround flows smoothly onto the kit rail during rest, drag and release
+
+### Requirement: Focus follows the face
+Focus SHALL visibly identify the active control without drawing an unrelated perimeter or moving its contents.
+
+#### Scenario: Focus changes
+- **WHEN** focus moves between the role switch and another command
+- **THEN** only the focused command has the cue and no rounded rectangle cuts across the curved tab
+- **AND** focusing a painted button preserves its silhouette, dimensions and command

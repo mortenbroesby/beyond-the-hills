@@ -215,6 +215,7 @@ namespace Hills
                 style.unityFont=game.lettering;
                 PositionAt(this,rect);
                 AddToClassList("site-action");
+                FocusCue(this);
                 clicked+=()=>
                 {
                     if(panel!=null && game.playing && Target==game.SelectedSite && Person==game.SelectedWorker) game.QueueMap(Command,Argument);

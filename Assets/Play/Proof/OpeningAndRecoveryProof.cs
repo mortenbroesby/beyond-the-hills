@@ -1240,6 +1240,7 @@ namespace Hills
                     GuestAction("Regular game");
                     GuestAction("Settings");
                     if(panel!=Panel.Settings) throw new Exception("Title settings");
+                    dialogRoot.Q<Button>("Back").Focus();
                     Shot("Settings");
                     break;
                 case 4:
@@ -1510,8 +1511,14 @@ namespace Hills
                     GuestAction("I’ll build");
                     toast="";
                     break;
+                case 2:
+                case 5:
+                    roleKey.Focus();
+                    break;
                 case 3:
                     if(Personal || !showVillage || roleKey==null) throw new Exception("Missing founded toolbar");
+                    if(roleKey.panel.focusController.focusedElement!=roleKey || roleKey.resolvedStyle.borderTopWidth!=0)
+                        throw new Exception("Highlight the curved Runa face, not the rectangular gesture area");
                     Shot("Village");
                     break;
                 case 4:
@@ -1538,7 +1545,15 @@ namespace Hills
                     RefreshScreen();
                     if(!Personal || town.HasTarget) throw new Exception("Shortcut did not switch");
                     break;
+                case 10:
+                    hitLayer.Q<ScreenAction>("Sky clock").Focus();
+                    break;
                 case 11:
+                    if(roleKey.panel.focusController.focusedElement!=hitLayer.Q<ScreenAction>("Sky clock"))
+                        throw new Exception("Focus did not move to clock");
+                    Shot("ClockFocus");
+                    break;
+                case 12:
                     Gesture(100,-3);
                     if(Personal) throw new Exception("Return swipe");
                     break;

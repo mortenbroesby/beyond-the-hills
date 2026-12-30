@@ -160,6 +160,7 @@ namespace Hills
                 if(panel==owner && button.panel!=null) action();
             };
             button.AddToClassList("face");
+            FocusCue(button);
             parent.Add(button);
             return button;
         }
