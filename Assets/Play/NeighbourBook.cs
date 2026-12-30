@@ -53,10 +53,21 @@ namespace Hills
             if(index<0 || !town.CanArrangePack || pickedNeighbour.Task==Work.Sleeping ||
                 !town.GuidingHero || !town.NeighboursOpen)
             { pickedNeighbour=null; return false; }
-            float x=W-244,y=WalkingRow;
+            float x=MeadowControls ? DockLeft : W-244,y=WalkingRow;
+            float width=MeadowControls ? DockWidth-90 : 146;
+            if(MeadowControls)
+            {
+                stackedWork=true;
+                KitFrame();
+            }
             string name=pickedNeighbour.Name;
-            if(NearbyAction(x,y,146,name,"View","View "+name,index)) OpenNeighbour(index);
-            else if(Button(x+151,y,83,"Cancel",size:16,h:54)) pickedNeighbour=null;
+            var hit=new Rect(x,y,width,54);
+            ActionPlate(hit,hit.Contains(pointer));
+            Portrait(index,x+4,y+4,46);
+            Label(x+51,y+1,width-54,29,name,17,true,Gold,titleFont);
+            Label(x+51,y+27,width-54,24,"View",15,true,Cream);
+            if(ActionAt(hit,"View "+name)) OpenNeighbour(index);
+            else if(Button(x+width+5,y,83,"Cancel",size:16,h:54)) pickedNeighbour=null;
             return true;
         }
 
