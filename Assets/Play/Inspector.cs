@@ -169,12 +169,9 @@ namespace Hills
             y-=footer;
             float header=y-(mill ? 104 : 0)-(report ? 62 : 0)-(recipe ? 44 : 0);
             float height=260+extra+footer+y-header;
-            HudPanel(x-10,header-5,336,height,report || editingOrders || editingField ? 0 : 94);
-            if(report || editingOrders || editingField)
-            {
-                Outline(new Rect(x-10,header-5,336,height),Color.clear,Brass,19,1.6f);
-                Rule(x+1,header+89,314);
-            }
+            HudPanel(x-10,header-5,336,height);
+            Outline(new Rect(x-10,header-5,336,height),Color.clear,Brass,19,1.6f);
+            Rule(x+1,header+89,314);
             if(Dismiss(new Rect(x+264,header+2,50,44))) { CloseInspector(); return; }
 
             var badge=new Rect(x+53,header+50,34,34);
@@ -193,7 +190,7 @@ namespace Hills
                     float unit=Measure(name,20,500).x/20;
                     fontSize=Clamp(FloorToInt(titleWidth/Max(1,unit)),14,fontSize);
                 }
-                Label(textLeft,header+(report ? 2 : 7),titleWidth,35,name,fontSize,true,report ? Cream : Gold,report ? titleFont : null);
+                Label(textLeft,header+(report ? 2 : 7),titleWidth,35,name,fontSize,true,Cream,titleFont);
                 if(report) Label(textLeft,header+35,statusWidth,51,status,Measure(status,16,statusWidth).y>45 ? 14 : 17,true,Cream,titleFont);
                 else Label(textLeft,header+40,statusWidth-8,44,status,hasDoor && Measure(status,16,statusWidth-8).y>44 ? 14 : 16);
                 alignment=old;
@@ -257,6 +254,8 @@ namespace Hills
             }
 
             bool illustrated=!report && ReportsWork(s) && (editingField || editingOrders || staffingWorkshop || staffingFarm);
+            if(!report && !mill && !illustrated)
+                Outline(new Rect(x-1,header+3,82,82),FjordInk,Brass,41,1.5f);
             if(illustrated)
             {
                 Outline(new Rect(x-2,header+1,84,84),FjordInk,Brass,42,2);
