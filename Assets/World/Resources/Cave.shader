@@ -21,7 +21,8 @@ Shader "Valley/Cave" {
  sampler2D _Rock, _Relief;
  float _Adaptation, _Stillness, _RingAge;
  float4 _Entry, _Deep, _Pocket;
- float4 _Lamps[8];
+ float3 _Door;
+ float4 _Lamps[7];
  Output vert(appdata_full v) {
     Output o;
     if(v.color.a>.12 && v.color.a<.17) {
@@ -37,7 +38,7 @@ Shader "Valley/Cave" {
     o.p.y-=600;
     o.sight=mul((float3x3)UNITY_MATRIX_V,o.p-_Resident.xyz);
     o.glow=0;
-    for(int j=0;j<8;j++) {
+    for(int j=0;j<7;j++) {
         float3 delta=o.p-_Lamps[j].xyz;
         float d=dot(delta,delta);
         float falloff=saturate(1-d/17);
@@ -100,6 +101,15 @@ Shader "Valley/Cave" {
     float d=dot(hero,hero);
     c+=float3(.2,.152,.093)*exp(-d*.21);
     c*=1-.76*exp(-d*8);
+    // Local wash on the stone and gravel around the two threshold crystals.
+    float3 q=p-_Door;
+    float3 doorway=float3(dot(q.xz,float2(.8,-.6)),q.y,dot(q.xz,float2(.6,.8)));
+    float shade=saturate(1-dot(q,q)*.045);
+    c*=1-shade*float3(.44,.39,.27);
+    float3 offset=float3(abs(doorway.x)-1.29,doorway.y+.44,doorway.z+.24);
+    float crystal=saturate(1-dot(offset,offset)*.36);
+    float3 tint=doorway.x<0 ? float3(.04,.38,.67) : float3(.43,.11,.73);
+    c+=tint*crystal*crystal*(.32+.08*grain);
     // A mineral pool of light local to one side chamber per floor.
     float2 delta=p.xz-_Pocket.xy;
     float halo=exp(-.142*dot(delta,delta));

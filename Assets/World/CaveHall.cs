@@ -123,6 +123,10 @@ namespace Hills
                 var jamb=p-new Vector3(CaveTrail.DoorX,0,CaveTrail.DoorZ);
                 if(jamb.sqrMagnitude<=6)
                 {
+                    // Continue the gravel underneath the recessed ledges. The four
+                    // corners of each extra tile meet the original floor exactly.
+                    Facet(p+new Vector3(-.5f,0,-.5f),p+new Vector3(-.5f,0,.5f),
+                          p+new Vector3(.5f,0,.5f),p+new Vector3(.5f,0,-.5f),Color.Lerp(Color.black,dirt,.53f));
                     p+=new Vector3(.6f,0,.8f)*.84f;
                     h=Max(h,2.52f);
                 }
@@ -137,7 +141,7 @@ namespace Hills
             return vertices.Count==0 ? null : Join("Quarried stone");
         }
 
-        // A single turned lantern is shared by the entry, timber sets and shaft.
+        // A single turned lantern is shared by the timber sets and shaft.
         internal Mesh PitLantern()
         {
             var brass=Dye(0xc58a44);
@@ -442,28 +446,22 @@ namespace Hills
         {
             Vector3 Pos((int x,int z) p) => new(p.x,0,p.z);
             var path=floor.RoutePoints;
-            Vector3 entry=Pos(path[0]),end=Pos(path[^1]);
-            // The first wall row is five cells behind the arrival. Keep the floor open.
-            var lamp=entry+new Vector3(.53f,1.61f,3.98f);
-            PitTimber(new(lamp.x,0,entry.z+5),new(lamp.x,2.08f,entry.z+5),.19f,.19f,Bark);
-            PitTimber(new(lamp.x,2.02f,entry.z+3.86f),new(lamp.x,2.02f,entry.z+5.1f),.18f,.17f,Pine);
-            Beam(new(lamp.x,1.44f,entry.z+4.92f),new(lamp.x,1.99f,entry.z+4.31f),.11f,Bark);
-            Block(lamp.x,1.89f,lamp.z,.035f,.15f,.035f,Iron);
-            lights[0]=lamp;
+            var end=Pos(path[^1]);
+            int light=0;
             for(int i=1;i<path.Length;i++)
             {
                 var a=Pos(path[i-1]);
                 var b=Pos(path[i]);
                 var axis=(b-a).normalized;
                 var side=Vector3.Cross(Vector3.up,axis);
-                lights[i]=Support(Vector3.Lerp(a,b,i==1 ? .72f : .5f),side*(i%2==0 ? 2.42f : -2.42f));
+                lights[light++]=Support(Vector3.Lerp(a,b,i==1 ? .72f : .5f),side*(i%2==0 ? 2.42f : -2.42f));
             }
             for(int i=0;i<2;i++)
             {
                 var seam=floor.Deposits[i];
                 var b=new Vector3(seam.x,0,seam.z);
                 var a=Pos(path[seam.z>0 ? 1 : 3]);
-                lights[path.Length+i]=Support((a+b)*.5f,Vector3.Cross(Vector3.up,(b-a).normalized)*1.78f);
+                lights[light++]=Support((a+b)*.5f,Vector3.Cross(Vector3.up,(b-a).normalized)*1.78f);
             }
             // The broken base remains even when its collectible facets are gone.
             foreach(var d in floor.Deposits)
@@ -473,7 +471,7 @@ namespace Hills
             var lampPost=end+new Vector3(-1.75f,0,.65f);
             PitTimber(lampPost,lampPost+Vector3.up*1.14f,.15f,.15f,Bark);
             Block(lampPost.x,1.1f,lampPost.z,.185f,.08f,.185f,Iron);
-            lights[^1]=lampPost+Vector3.up*1.31f;
+            lights[light]=lampPost+Vector3.up*1.31f;
             Block(lampPost.x,1.14f,lampPost.z,.225f,.035f,.225f,Copper);
             return Join("Pit props");
         }
