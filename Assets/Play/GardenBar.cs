@@ -43,7 +43,7 @@ namespace Hills
             var hit=new Rect(x,y,width,inlineWork && width<220 ? 60 : 54);
             if(MeadowControls && width<220)
             {
-                ToolFace(hit,hit.Contains(pointer));
+                if(!fieldKit || hit.Contains(pointer)) ToolFace(hit,hit.Contains(pointer));
                 if(person>=0) Portrait(person,x+width/2-16,y+1,32);
                 else if(emblem<0) ActionIcon(x+width/2-17,y,34,MarkArt.Door);
                 else Emblem(x+width/2-17,y,34,emblem);
@@ -90,24 +90,20 @@ namespace Hills
                 HudPanel(DockLeft,H-80,DockWidth,73);
                 if(alone) Label(DockLeft+122,y,192,54,"Playing as Runa",15,true,Gold);
             }
+            fieldKit=MeadowControls && !inlineWork;
             var hit=new Rect(x+178,y,54,inlineWork ? 60 : 54);
-            if(MeadowControls && !inlineWork)
+            if(fieldKit)
             {
-                if(alone && !choosingWork)
-                {
-                    HudPanel(hit.x-5,y-4,64,H-76-y);
-                }
-                else
-                {
-                    stackedWork=true;
-                    HudPanel(DockLeft,y-4,DockWidth,H-3-y);
-                }
+                stackedWork=true;
+                KitFrame();
+                hit=new Rect(DockLeft+2*KitPitch,H-75,KitPitch-6,60);
+                if(alone) Label(DockLeft,y, DockWidth-84,54,"Field kit",18,true,Gold,titleFont);
             }
             ToolFace(hit,!Input.touchSupported && hit.Contains(pointer),choosingWork);
             if(MeadowControls)
             {
-                ActionIcon(hit.x+10,hit.y,34,MarkArt.Work);
-                Label(hit.x,hit.y+(inlineWork ? 34 : 31),54,21,"Work",13,true,Cream);
+                ActionIcon(hit.center.x-17,hit.y,34,MarkArt.Work);
+                Label(hit.x,hit.y+(inlineWork || fieldKit ? 34 : 31),hit.width,21,"Work",13,true,Cream);
             }
             else ActionIcon(hit.x+3,hit.y+3,48,MarkArt.Work);
             if(ActionAt(hit,"Choose work")) { neighbourPage=-1; choosingWork=!choosingWork; }
@@ -145,7 +141,7 @@ namespace Hills
                 return true;
             }
             float left=inlineWork ? DockLeft+124 : MeadowControls ? DockLeft+5 : x;
-            float width=hit.x-left-8;
+            float width=fieldKit ? DockWidth-91 : hit.x-left-8;
             if(nearby!=null)
             {
                 string name=RoomName(nearby);

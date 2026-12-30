@@ -65,10 +65,11 @@ namespace Hills
             return DrawSlot(w.Slots[index],index,r,index==w.Selected,index==w.Equipped,true);
         }
 
-        bool DrawSlot(PackSlot item,int index,Rect r,bool chosen,bool equipped,bool pack)
+        bool DrawSlot(PackSlot item,int index,Rect r,bool chosen,bool equipped,bool pack,bool interactive=true)
         {
             bool quick=pack && index<QuickCount;
-            Well(r,chosen ? Moss : quick ? Pine : Walnut);
+            if(interactive) Well(r,chosen ? Moss : quick ? Pine : Walnut);
+            else Outline(r,chosen ? Pine : Ink,chosen ? Gold : Line,12,chosen ? 3 : 1);
             float size=Min(r.width,r.height)-9;
             ItemPicture(item,r.center.x-size/2,r.center.y-size/2-1,size);
             if(quick)
@@ -96,7 +97,7 @@ namespace Hills
                 Box(new Rect(r.xMax-25,r.yMax-22,23,19),Ink,4);
                 Label(r.xMax-25,r.yMax-23,23,20,SlotNumber(item.Count),15,true,Cream);
             }
-            return ActionAt(r,quick ? "Slot "+SlotNumber(index+1) : null);
+            return interactive && ActionAt(r,quick ? "Slot "+SlotNumber(index+1) : null);
         }
 
         void QuickSelect(int index)
@@ -144,8 +145,8 @@ namespace Hills
 
         bool CommandSlot(float x,float y,int icon,string title)
         {
-            float width=narrow ? 48 : 56;
-            var hit=new Rect(x,y,width,inlineWork ? 60 : narrow ? 58 : 64);
+            float width=fieldKit ? KitPitch-6 : narrow ? 48 : 56;
+            var hit=new Rect(x,y,width,inlineWork || fieldKit ? 60 : narrow ? 58 : 64);
             ActionPlate(hit,hit.Contains(pointer),quiet:true);
             if(icon==15) ActionIcon(x+width/2-20,y,40,MarkArt.Pack);
             else Icon(x+width/2-17,y+1,34,icon);

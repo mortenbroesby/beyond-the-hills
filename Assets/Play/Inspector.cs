@@ -109,6 +109,31 @@ namespace Hills
             SiteButton(MapCommand.DoneOrders,x+179,y+406,168,"Done",true);
         }
 
+        void MillFlow(Site mill,float x,float y)
+        {
+            int operatorIndex=town.Workers.FindIndex(w=>w.SiteIndex==site && w.Task==Work.Processing && w.Product==Good.Plank);
+            float progress=(float)mill.FeedTicks/Town.FeedDuration;
+            string state=mill.Suspended ? "Suspended" : mill.Feeder ? "Automatic feeder" :
+                mill.ReadyCount>0 ? "Awaiting collection" : mill.Logs==0 ? "Waiting for logs" : "Ready to cut";
+            if(operatorIndex>=0)
+            {
+                var worker=town.Workers[operatorIndex];
+                int ticks=town.SawTicks(mill.X,mill.Z,mill.Facing);
+                progress=1-Clamp01((float)worker.Timer/Max(1,ticks-ticks*town.WorkSaving(worker)/100));
+                Portrait(operatorIndex,x+92,y+24,36);
+                state=worker.Name;
+            }
+            ActionIcon(x+9,y+2,64,MarkArt.Logs);
+            Icon(x+240,y+2,64,(int)Good.Plank-1);
+            Label(x,y+64,84,24,$"Logs {mill.Logs}/{town.MillCapacity}",15,true,Cream);
+            Label(x+228,y+64,88,24,"Planks "+mill.ReadyCount,15,true,Cream);
+            Label(x+86,y,144,26,operatorIndex>=0 ? "Cutting planks" : state,15,true,Gold);
+            if(operatorIndex>=0) Label(x+130,y+26,98,32,state,16,true,Cream);
+            else Label(x+86,y+23,144,34,"→",24,true,Gold);
+            Outline(new Rect(x+92,y+64,132,13),Ink,Brass,7);
+            Box(new Rect(x+94,y+66,128*progress,9),new Color32(66,196,175,255),5);
+        }
+
         void Inspector()
         {
             if(atlas) { AdventureMap(); return; }
@@ -125,15 +150,17 @@ namespace Hills
             bool villager=follow>=0 && !town.Workers[follow].Adventurer && !Town.Travelling(town.Workers[follow]);
             if(follow>=0 && !town.Workers[follow].Adventurer && town.NeighboursOpen) extra=48;
             y-=extra;
-            HudPanel(x-10,y-5,336,260+extra,94);
-            if(Dismiss(new Rect(x+264,y+2,50,44))) { CloseInspector(); return; }
+            bool mill=follow<0 && SelectedSite is { Kind:Kind.Sawmill,Complete:true } && !editingOrders && builderPosition==0;
+            float header=mill ? y-104 : y;
+            HudPanel(x-10,header-5,336,260+extra+y-header,94);
+            if(Dismiss(new Rect(x+264,header+2,50,44))) { CloseInspector(); return; }
 
             void Heading(string name,string status,int size=22)
             {
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
-                Label(x+87,y+7,176,35,name,name.Length>15?Min(size,16):size,true,Gold);
-                Label(x+87,y+40,214,44,status,16);
+                Label(x+87,header+7,176,35,name,name.Length>15?Min(size,16):size,true,Gold);
+                Label(x+87,header+40,214,44,status,16);
                 alignment=old;
 
             }
@@ -193,7 +220,14 @@ namespace Hills
                 return Pair(0)+(people.Count>2 ? "\n"+Pair(2) : "");
             }
 
-            if(!Personal && s.Enterable)
+            if(mill)
+            {
+                Outline(new Rect(x-3,header-12,86,86),FjordInk,Brass,43,2);
+                WorkshopPicture(s.Kind,new Rect(x+7,header-3,66,66),s);
+                MillFlow(s,x,y-4);
+                Rule(x+4,y+90,308);
+            }
+            else if(!Personal && s.Enterable)
             {
                 WorkshopPicture(s.Kind,new Rect(x+20,y+1,40,40),s);
                 SiteButton(MapCommand.Inside,x,y+43,80,"Inside",true,size:15);
@@ -213,7 +247,7 @@ namespace Hills
                 bool timber=shed || s.Kind==Kind.Sawmill;
                 var pack=town.Workers[town.Controlled];
                 Heading(RoomName(s),shed ? $"Rack {s.Logs}/{Site.LogCapacity}" :
-                    timber ? $"Logs {s.Logs}/{town.MillCapacity}  ·  Planks ready {s.ReadyCount}" : s.Status);
+                    mill ? s.Status : timber ? $"Logs {s.Logs}/{town.MillCapacity}  ·  Planks ready {s.ReadyCount}" : s.Status);
                 bool forge=s.Kind==Kind.Blacksmith;
                 if(forge)
                 {
@@ -485,8 +519,9 @@ namespace Hills
                     string bonus=bakery && s.NextBreadBonus ? "\nNext batch · +1 loaf" : "";
                     Detail((int)output-1,$"{input} {s.Stores[(int)input]}/{batch.Amount}  ·  {output} {s.ReadyCount}/{limit}{bonus}");
                 }
-                else if(s.Kind==Kind.Sawmill)
-                    Detail(1,$"Logs {s.Logs}/{town.MillCapacity}  ·  Planks ready {s.ReadyCount}");
+                else if(mill)
+                    Label(x,y+94,316,44,s.Feeder ? "Automatic feed" : s.Motor ? "Motor drive" :
+                        s.Adapter ? "Steam drive" : "Hand feed",16,true,Gold);
                 else Detail((int)s.Kind-1,ProductionCatalog.Building(s.Kind).Job);
             }
             else if(s.Clearing)

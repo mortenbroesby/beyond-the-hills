@@ -415,6 +415,14 @@ namespace Hills
             if(!Input.touchSupported && !ShowProofStick) return;
             var c=StickCentre;
             var knob=steering?c+thumb:c;
+            if(MeadowControls)
+            {
+                Disc(c,59,Ink); Disc(c,56,Brass); Disc(c,54,FjordInk);
+                Disc(c,49,new Color32(23,39,47,255));
+                Disc(knob,27,Ink); Disc(knob,24,Gold); Disc(knob,22,Pine);
+                Emblem(knob.x-18,knob.y-18,36,4);
+                return;
+            }
             Disc(c,57,new Color(.1f,.06f,.025f,.52f));
             Disc(c,54,new Color(.88f,.69f,.37f,.55f));
             Disc(c,52,new Color(.12f,.16f,.1f,.65f));

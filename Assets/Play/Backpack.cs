@@ -69,6 +69,7 @@ namespace Hills
 
         void ResetPack()
         {
+            packOffset=-1;
             smithChoice=Kit.None;
             hallPage=movingSlot=splitSlot=confirmDeposit=false;
             packResult="";
@@ -83,33 +84,44 @@ namespace Hills
             town.SelectSlot(i>=0 ? i : System.Array.FindIndex(w.Slots,s=>s.Good==good));
         }
 
+        float packOffset;
+        float PackExtra => Min(124,Max(0,H-550));
+        const int PackColumns=4;
+        const float PackPitch=76;
+
+        void PackHeading(Worker w,float x,float y,float width)
+        {
+            ActionIcon(x+4,y-15,74,MarkArt.Pack);
+            Label(x+74,y+1,width-122,29,w.Name+"’s pack",22,true,Cream,titleFont);
+            Label(x+74,y+29,width-122,20,$"{w.Packed} of {Town.PackSize} slots",14,true,Gold);
+        }
+
         void Backpack()
         {
             var w=town.Workers[town.Controlled];
             if(smithChoice!=Kit.None && town.GuidingHero) { SmithBook(w); return; }
             if(town.SoloJourney)
             {
-                float left=(W-344)/2,packTop=(H-492)/2;
-                PanelSurface(new Rect(left,packTop,344,492));
-                Portrait(town.Controlled,left+6,packTop+4,46);
-                Label(left+52,packTop,240,54,"Runa’s pack",22,true,Gold);
+                float left=(W-344)/2,packTop=(H-492-PackExtra)/2;
+                PanelSurface(new Rect(left,packTop,344,492+PackExtra));
+                PackHeading(w,left,packTop,344);
+                if(Dismiss(new Rect(left+292,packTop+3,46,46))) { Map(); return; }
                 Label(left,packTop+56,344,48,$"Grain {town.CarriedGrain+town.CampGrain}    Fish {town.PersonalFish}    Meals {town.GrilledFish+town.Porridge}",16);
                 PackGrid(w,left+10,packTop+99);
-                if(Button(left+10,packTop+434,158,SmithButton,town.SmithReady)) ShowSmith();
-                if(Button(left+176,packTop+434,158,"Done",true)) Map();
+                if(Button(left+10,packTop+434+PackExtra,158,SmithButton,town.SmithReady)) ShowSmith();
+                if(Button(left+176,packTop+434+PackExtra,158,"Done",true)) Map();
                 return;
             }
             float width=narrow ? 344 : 650;
-            float x=(W-width)/2, y=(H-492)/2;
-            PanelSurface(new Rect(x,y,width,492));
-            Portrait(town.Controlled,x+5,y+2,46);
-            bool compass=w.Adventurer && town.HasCompass;
-            Label(x+50,y,width-100,w.Adventurer ? 29 : 47,w.Name+"’s pack   "+w.Packed+" / "+Town.PackSize,21,true,Gold);
-            if(w.Adventurer) Label(x+50,y+27,width-100,21,
-                "Gems "+town.Cave.FoundCount+" / "+GemMine.Levels+(compass ? " · Sight 12 tiles" : " · See journal"),14,true,Cream);
-            if(Button(x+width-49,y+2,44,"×",size:24)) { Map(); return; }
+            float info=w.Adventurer ? 16 : 0;
+            float x=(W-width)/2, y=(H-492-PackExtra-info)/2;
+            PanelSurface(new Rect(x,y,width,492+PackExtra+info));
+            PackHeading(w,x,y,width);
+            if(w.Adventurer) Label(x+74,y+46,width-122,20,
+                "Gems "+town.Cave.FoundCount+" / "+GemMine.Levels+(town.HasCompass ? " · Sight 12 tiles" : " · See journal"),14,true,Cream);
+            if(Dismiss(new Rect(x+width-52,y+3,46,46))) { Map(); return; }
             x+=10;
-            y+=52;
+            y+=52+info;
             if(narrow)
             {
                 if(Button(x,y,102,"Pack",!hallPage, size:16)) ResetPack();
@@ -121,13 +133,14 @@ namespace Hills
                 Label(x,y,324,44,"Quick slots   ·   1 – 6",19,true,Gold);
                 Label(x+344,y,143,44,"Hall stores",18,true,Gold);
                 if(Button(x+489,y,141,"My chest",size:16)) { Open(Panel.Chest); return; }
-                Box(new Rect(x+334,y,1,374),Brass,0);
+                Box(new Rect(x+334,y,1,374+PackExtra),Brass,0);
             }
             if(!hallPage) PackGrid(w,x,y+49);
             if(panel!=Panel.Pack) return;
             if(!narrow || hallPage) Stores(w,narrow ? x : x+344,y+49,narrow ? 324 : 286);
             if(panel!=Panel.Pack) return;
 
+            y+=PackExtra;
             Rule(x,y+375,width-20);
             float top=y+381, pitch=(width-14)/(town.GuidingHero ? 4 : 3);
             if(town.GuidingHero && Button(x+3*pitch,top,pitch-6,SmithButton,town.SmithReady,true,15)) ShowSmith();
@@ -140,29 +153,60 @@ namespace Hills
             if(Button(x+2*pitch,top,pitch-6,"Done",true,size:16)) Map();
         }
 
+        void PickPackSlot(Worker w,int i)
+        {
+            packResult="";
+            confirmDeposit=false;
+            if(movingSlot)
+            {
+                if(i==w.Selected || town.MoveSlot(w.Selected,i,splitSlot)) movingSlot=false;
+                else packResult=splitSlot ? "Pick an empty or matching slot" : "That stack is full";
+            }
+            else if(!town.SelectSlot(i)) packResult="Finish your task to switch items";
+        }
+
+        void PackInput(ListGesture gesture)
+        {
+            if(!ScrollInput(listArea,listLimit,ref packOffset,gesture)) return;
+            int Slot(Vector2 point)
+            {
+                var p=point-listArea.position+Vector2.up*packOffset;
+                int col=FloorToInt(p.x/PackPitch);
+                if(col>=PackColumns || p.x%PackPitch>=70 || p.y%PackPitch>=70) return -1;
+                return FloorToInt(p.y/PackPitch)*PackColumns+col;
+            }
+            int i=Slot(gesture.mousePosition);
+            if(i>=0 && i<Town.PackSize && i==Slot(scrollStart)) PickPackSlot(town.Workers[town.Controlled],i);
+        }
+
         void PackGrid(Worker w,float x,float y)
         {
+            var area=new Rect(x,y,324,176+PackExtra);
+            float limit=CeilToInt((float)Town.PackSize/PackColumns)*PackPitch-area.height;
+            if(packOffset<0) packOffset=w.Selected/PackColumns*PackPitch+70-area.height;
+            packOffset=Clamp(packOffset,0,limit);
+            BeginList(area,limit);
             for(int i=0;i<Town.PackSize;i++)
             {
-                int row=i/QuickCount;
-                var r=new Rect(x+i%QuickCount*54,y+row*48+(row>0 ? 5 : 0),52,47);
-                if(!ItemSlot(w,i,r)) continue;
-                packResult="";
-                confirmDeposit=false;
-                if(movingSlot)
-                {
-                    if(i==w.Selected) movingSlot=false;
-                    else if(town.MoveSlot(w.Selected,i,splitSlot)) movingSlot=false;
-                    else packResult=splitSlot ? "Pick an empty or matching slot" : "That stack is full";
-                }
-                else if(!town.SelectSlot(i)) packResult="Finish your task to switch items";
+                var r=new Rect(i%PackColumns*PackPitch,i/PackColumns*PackPitch-packOffset,70,70);
+                if(r.yMax<=0 || r.y>=area.height) continue;
+                DrawSlot(w.Slots[i],i,r,i==w.Selected,i==w.Equipped,true,false);
+                var visible=new Rect(x+r.x,y+Max(0,r.y),70,Min(area.height,r.yMax)-Max(0,r.y));
+                if(ActionAt(visible,"Slot "+SlotNumber(i+1))) PickPackSlot(w,i);
+                hitLayer[actionIndex-1].pickingMode=UnityEngine.UIElements.PickingMode.Ignore;
             }
+            EndList();
+            ScrollBar(area,limit,packOffset);
+            y+=PackExtra;
+            Rule(x,y+181,324);
             var item=w.Slots[w.Selected];
-            string text=item.Empty ? w.Packed==0 ? "Pack a harvest or take hall supplies" : "First row appears on your quick bar" :
+            string text=item.Empty ? w.Packed==0 ? "Pack a harvest or take hall supplies" : "Slots 1–6 appear on your quick bar" :
                 item.Tool!=Gear.None ? ItemName(item)+(w.Selected==w.Equipped ? "  ·  equipped" : "  ·  tap to equip") :
                 $"{ItemName(item)}  ·  {item.Count} / {item.Limit}"+(item.Fresh>0 ? $"  ·  {item.Fresh} with seed" : "");
             if(movingSlot) text=splitSlot ? "Tap a slot for half the stack" : "Tap a slot to move, stack or swap";
-            Label(x,y+199,324,32,packResult!="" ? packResult : text,16,true,Gold);
+            if(!item.Empty) ItemPicture(item,x+1,y+185,44);
+            float inset=item.Empty ? 0 : 48;
+            Label(x+inset,y+184,324-inset,48,packResult!="" ? packResult : text,16,true,Gold);
             if(movingSlot)
             {
                 if(Button(x,y+234,324,"Cancel",size:16)) { movingSlot=false; packResult=""; }
@@ -173,7 +217,12 @@ namespace Hills
             if(Button(x+165,y+234,159,"Split",false,item.Count>1 && town.CanArrangePack,16))
             { movingSlot=splitSlot=true; packResult=""; confirmDeposit=false; }
 
-            if(town.SoloJourney) return;
+            if(town.SoloJourney)
+            {
+                string hint=item.Tool==Gear.Axe ? "For felling trees." : "Slots 1–6 are your shortcuts.";
+                Label(x,y+280,324,44,hint,15,true,Cream,titleFont);
+                return;
+            }
             if(item.Tool==Gear.Lantern)
             {
                 bool lit=w.Equipped==w.Selected;
