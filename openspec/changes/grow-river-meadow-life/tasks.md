@@ -411,6 +411,10 @@ The initial test yard at (5,4) violated the bridge margin and failed restore. Th
 
 ### Hauling post within W3
 
-- [ ] P1 Compare automatic and named cover, rest, reassignment, a spare position, removal during a trip, return and suspension against dispatch.
-- [ ] P2 Follow one actual cart to delivery, including a replacement and recovery. Verify gate clearance, sound and the unresearched bay.
-- [ ] P3 Inspect the outdoor post at eight angles and three sizes. Replay crew changes, bread, public storage, yard and bridge checks.
+- [x] P1 Compare automatic and named cover, rest, reassignment, a spare position, removal during a trip, return and suspension against dispatch.
+- [x] P2 Follow one actual cart to delivery, including a replacement and recovery. Verify gate clearance, sound and the unresearched bay.
+- [x] P3 Inspect the outdoor post at eight angles and three sizes. Replay crew changes, bread, public storage, yard and bridge checks.
+
+Release simulation tests passed with automatic and named cover, rest, a second free position, withdrawal during a loaded return, suspension and reassignment. ProofMac `haul-bay` passed at 1280×720, 390×844 and 844×390. Compare [ready](../../../captures/WorkShifts/HaulReady.jpg) and [away](../../../captures/WorkShifts/HaulAway.jpg), [no porter](../../../captures/WorkShifts/HaulUnstaffed.jpg) and [suspension](../../../captures/WorkShifts/HaulSuspended.jpg). An appointed successor waits while the original driver takes [flour from the mill](../../../captures/WorkShifts/HaulInTransit.jpg) to [the bakery](../../../captures/WorkShifts/HaulUnloading.jpg). Restore keeps that claim. One unloading contact and one flour deposit release the position. No noise from changing the crew.
+
+Checked the cart wheels, gate and apron bounds and inspected eight bearings per size. The roof and nearby firs hide the bay from some directions. Turn toward the entrance to see both rails and the spare wheel. Desktop `haul-staff`, `food-cart`, `public-stores`, `yard-stops` and `bridge-margin` passed after #606. The preceding player also passed `service-work` and the full `bread-shift`. Mac windows and mixer contact checks only. Next compare household work and occupancy under W3.

@@ -1193,6 +1193,130 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckHaulingPost(int step)
+        {
+            if(step==0) return ProofAction.Hold;
+            if(step==1)
+            {
+                CheckFoodCart(1);
+                town.DayTick=1800;
+                paused=true;
+                town.Knowledge[(int)Study.Handcarts]=false;
+            }
+            var post=town.Sites[4];
+            var driver=town.Workers[6];
+            void Bay(string name,WorkshopStop stop=WorkshopStop.None,bool ready=false)
+            {
+                FrameWorkshop(post.X,post.Z+.52f,narrow ? 2.47f : 1.96f);
+                world.Refresh(0,reduced);
+                world.CheckPost(4,stop,ready);
+                if(step<=14 && world.CartContacts!=0) throw new Exception("Parked cart noise");
+                toast="";
+                Shot(name);
+            }
+            void Until(Func<bool> done)
+            {
+                for(int n=0;n<600 && !done();n++) Advance(.05f);
+                if(!done()) throw new Exception("Hauling post "+step+" "+driver.Status);
+            }
+            switch(step)
+            {
+                case 1:
+                    Bay("OnFoot");
+                    break;
+                case 2:
+                    SeedStudy(Study.Handcarts);
+                    town.SetHaulers(0);
+                    Bay("Unstaffed",WorkshopStop.Blocked);
+                    break;
+                case 3:
+                    town.SetHaulers(1);
+                    Bay("Automatic",ready:true);
+                    break;
+                case 4:
+                    if(!town.AssignHauler(1,6)) throw new Exception("Appoint driver");
+                    town.Suspend(4);
+                    Bay("Suspended",WorkshopStop.Suspended);
+                    break;
+                case 5:
+                    town.Suspend(4);
+                    Bay("Ready",ready:true);
+                    break;
+                case >=6 and <=13:
+                    world.RotateMap(45);
+                    Advance(.05f);
+                    Bay("Turn"+step,ready:true);
+                    break;
+                case 14:
+                    paused=false;
+                    Until(()=>driver.Task==Work.FetchFood);
+                    world.InspectCart(driver,true);
+                    Bay("Departed");
+                    break;
+                case 15:
+                    Until(()=>driver.Cargo==Good.Flour);
+                    Advance(.55f);
+                    paused=true;
+                    if(!town.AssignHauler(1,5) || town.Workers[5].Task!=Work.Idle ||
+                        town.TripCarrier(1)!=driver || !Save()) throw new Exception("Relief driver");
+                    Bay("Relief");
+                    var load=world.Feet(driver);
+                    world.Focus(load.x,load.y);
+                    world.Size=zoom=narrow ? 2.45f : 1.7f;
+                    world.Refresh(0);
+                    world.CheckCartGrip(driver);
+                    Shot("InTransit");
+                    break;
+                case 16:
+                    StartValley(saved);
+                    paused=true;
+                    break;
+                case 17:
+                    if(town.TripCarrier(1)!=driver || town.HaulerAt(1)!=town.Workers[5] ||
+                        driver.Cargo!=Good.Flour || world.CartContacts!=0) throw new Exception("Trip recovery");
+                    world.InspectCart(driver,true);
+                    Bay("Restored");
+                    break;
+                case 18:
+                    if(!town.SetHaulers(2) || !town.AssignHauler(2,4)) throw new Exception("Extra position");
+                    Bay("Spare",ready:true);
+                    break;
+                case 19:
+                    town.SetHaulers(1);
+                    reduced=true;
+                    Bay("Away");
+                    if(world.CartContacts!=0) throw new Exception("Crew edit noise");
+                    break;
+                case 20:
+                    reduced=false;
+                    paused=false;
+                    Until(()=>driver.Cursor==driver.Path.Count-1 && driver.Steps is >0 and <=4);
+                    world.RotateMap(-45);
+                    var point=world.Feet(driver);
+                    world.Focus(point.x,point.y);
+                    world.Size=zoom=narrow ? 2.45f : 1.7f;
+                    world.Refresh(0);
+                    world.InspectCart(driver,true);
+                    world.CheckCartGrip(driver);
+                    toast="";
+                    Shot("Unloading");
+                    break;
+                case 21:
+                    int contacts=world.CartContacts;
+                    Until(()=>driver.Cargo==Good.None);
+                    if(world.CartContacts!=contacts+1 || town.TripCarrier(1)!=null ||
+                        town.Sites[3].Stores[(int)Good.Flour]!=1 || town.Sites[2].ReadyCount!=0)
+                        throw new Exception("Flour handoff "+world.CartContacts+" "+driver.Status);
+                    paused=true;
+                    world.RotateMap(45);
+                    Bay("Returned",ready:true);
+                    break;
+                case 22:
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFoodCart(int step)
         {
             if(step==0) return ProofAction.Hold;

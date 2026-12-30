@@ -658,6 +658,7 @@ static Town EasyStart(int seed=0,Valley map=Valley.Meadow) => Town.NewSettlement
     t.Sites[1].Stores[(int)Good.Log]=3;
     Check(t.HaulerAt(1)==t.Workers[7] && t.SetHaulers(2) && t.AssignHauler(2,7) &&
         t.HaulerAt(1)==t.Workers[6] && t.Workers.Count(t.IsHauler)==2,"Automatic cover skips a named position");
+    Check(t.PostCrew(t.Sites[3])==CrewState.Ready,"An automatic position is available");
     Check(t.AssignHut(1,1) && t.AssignHut(4,2,true) && !t.AssignHauler(1,1) &&
         !t.AssignHauler(1,2) && !t.AssignHauler(1,t.Adventurer) && !t.AssignHauler(1,7) &&
         t.AssignHauler(1,3) && !t.AssignHut(4,3) && t.ValidHauling(),"Exclusive hauling appointments");
@@ -671,6 +672,7 @@ static Town EasyStart(int seed=0,Valley map=Valley.Meadow) => Town.NewSettlement
     rest.DayTick=Town.NightTick;
     rest.Tick(2);
     Check(rest.HaulerAt(1)==rest.Workers[3] && !rest.Workers.Any(w=>w.Task==Work.FetchLog),"No substitute during rest");
+    Check(rest.PostCrew(rest.Sites[3])==CrewState.Unavailable,"A sleeping appointment cannot leave");
     rest.DayTick=Town.DaySeconds*20-1;
     Until(rest,()=>rest.Workers[3].Task==Work.FetchLog);
     var leave=CopyCrew();
@@ -686,6 +688,13 @@ static Town EasyStart(int seed=0,Valley map=Valley.Meadow) => Town.NewSettlement
     Until(t,()=>t.Workers[3].Task==Work.HaulLog);
     t=CopyCrew();
     Check(t.HaulerAt(1)==t.Workers[4] && t.TripCarrier(1)==t.Workers[3] && t.ValidHauling(),"Restore carrier and successor");
+    Check(t.PostCrew(t.Sites[3])==CrewState.Away,"Replacement waits for the previous trip");
+    var spare=CopyCrew();
+    Check(spare.SetHaulers(2) && spare.AssignHauler(2,5) && spare.PostCrew(spare.Sites[3])==CrewState.Ready,
+        "An extra idle position keeps the post available");
+    spare.Suspend(3);
+    Check(spare.PostCrew(spare.Sites[3])==CrewState.Suspended && spare.TripCarrier(1)==spare.Workers[3],
+        "Closing the post leaves the mill run intact");
     bad=CopyCrew();
     bad.Workers[5].Task=Work.FetchHall;
     bad.Workers[5].HaulTrip=1;
@@ -700,9 +709,11 @@ static Town EasyStart(int seed=0,Valley map=Valley.Meadow) => Town.NewSettlement
     SeedResearch(t,Study.Handcarts);
     Until(t,()=>t.Workers[4].CartLog);
     Check(t.AssignHauler(1,5) && t.SetHaulers(0) && !t.Workers.Any(t.IsHauler),"Stop crew during loaded return");
+    Check(t.PostCrew(t.Sites[3])==CrewState.Away,"Loaded return still in progress");
     t=CopyCrew();
     Until(t,()=>t.Available(Good.Log)==2);
     Check(t.Sites[1].Logs==0 && t.TripCarrier(1)==null && t.ValidHauling(),"Two logs arrive once at the hall");
+    Check(t.PostCrew(t.Sites[3])==CrewState.Unavailable,"No porter after final delivery");
     Check(t.SetHaulers(1) && t.AssignHauler(1,5) && t.AutomaticHauler(1) && t.HaulerAt(1)==t.Workers[7],"Dismiss to automatic");
     Console.WriteLine("Passed named haulers, automatic coverage, rest and physical custody through reassignment.");
 }
