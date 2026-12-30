@@ -144,6 +144,12 @@ Open **Journal → River lamp → Runa’s day** to check health and coins, eat 
 - Choose **Edda** and ask about the river. Talk on two evenings or give her a grilled fish after learning her favourite food. As a friend, advise her to lower the price of stew to one coin or raise kitchen pay to four. The choice lasts.
 - Ask who’s here, then ask about rumours to hear a merchant’s request. After accepting, use **Journal → River lamp** to reach Signe, hang the lamp and return to collect five coins. You can leave the task for another evening.
 
+### Sindre’s lesson
+
+In River Meadow, open **Pack → Smith → Talk to Sindre** by the campfire. [Ask about his first winter](captures/SmithLesson/Introduction.jpg), then [visit again on a later day](captures/SmithLesson/Return.jpg) to learn how he banks the coals. Talking is free. If an order is ready, **Collect** opens the same counter.
+
+At the finished hall, reopen the conversation and [teach the named resident](captures/SmithLesson/Lesson.jpg) waiting at the gate. If everyone is working, come back when someone is free. [Your apprentice](captures/SmithLesson/Learner.jpg) gets first choice among equally suited workers at the blacksmith. Research Metalworking and order iron in Village view. [The forge shows who learnt from Sindre](captures/SmithLesson/Forge.jpg). Their smelt takes 108 base ticks instead of 120. It still costs two ore and one charcoal for one iron.
+
 ### The miller’s return
 
 [The letter](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MillStory/LetterForNils.jpg) · [The broken mill](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MillStory/BrokenMill.jpg) · [The lost hub](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MillStory/Hub.jpg) · [The repaired wheel](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MillStory/RunningMill.jpg) · [Collecting flour](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/MillStory/MilledGrain.jpg)

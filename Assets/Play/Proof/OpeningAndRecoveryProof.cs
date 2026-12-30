@@ -3537,6 +3537,112 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckSmithLesson(int step)
+        {
+            hints=false;
+            if(step<=3) return CheckMeadow(step);
+            if(step>=6 && step<=11) return CheckMeadow(step-2);
+            if(step>=14 && step<=18) return CheckMeadow(step-4);
+            void Visit()
+            {
+                GuestAction("Pack");
+                GuestAction("Smith");
+                GuestAction("Talk to Sindre");
+            }
+            void Leave()
+            {
+                GuestAction("Back to orders");
+                GuestAction("Back to pack");
+                GuestAction("Done");
+            }
+            switch(step)
+            {
+                case 4:
+                    Visit();
+                    Back();
+                    if(town.SmithMet!=0 || smithVisit || smithChoice==Kit.None) throw new Exception("Free inspection");
+                    GuestAction("Talk to Sindre");
+                    Shot("Introduction");
+                    break;
+                case 5:
+                    GuestAction("Ask about his first winter");
+                    if(town.SmithMet!=town.Day || town.TalkToSmith() || !Save()) throw new Exception("Meet once");
+                    Leave();
+                    StartValley(saved);
+                    break;
+                case 12:
+                    Visit();
+                    if(!town.CanTalkToSmith) throw new Exception("A later day");
+                    Shot("Return");
+                    break;
+                case 13:
+                    GuestAction("Learn to bank coals");
+                    if(!town.SmithFriend || town.ForgePupil!=null) throw new Exception("Friends before founding");
+                    Leave();
+                    break;
+                case 19:
+                    StartValley(saved);
+                    town.SetPlanning(false);
+                    Advance(18);
+                    if(!town.HallReady || !town.SmithFriend) throw new Exception("Friendship after founding");
+                    if(!town.AtHall)
+                    {
+                        if(town.MoveTo(town.HomeX,town.HomeZ)!="") throw new Exception("Find hall");
+                        for(int i=0;i<500 && town.HasTarget;i++) Advance(.05f);
+                    }
+                    for(int i=0;i<500 && town.ForgePupil==null;i++) town.Tick(.05f,busy:true);
+                    if(town.ForgePupil==null) throw new Exception($"No pupil at hall {town.AtHall} {town.AtSmith}");
+                    Visit();
+                    Shot("Lesson");
+                    break;
+                case 20:
+                    var pupil=town.ForgePupil;
+                    GuestAction("Teach "+pupil.Name);
+                    if(town.SmithApprentice!=pupil || town.Learned(Study.Metalworking) ||
+                        town.TeachForge(pupil) || !Save()) throw new Exception("Teach exactly once");
+                    Shot("Learner");
+                    break;
+                case 21:
+                    Leave();
+                    StartValley(saved);
+                    ExecuteMap(MapCommand.Role,0);
+                    if(Personal || town.SmithApprentice==null) throw new Exception("Village handoff");
+                    // Supply the study and raw materials separately so the lesson cannot buy them.
+                    town.KnowledgeTicks=town.StudyCost(Study.Metalworking)*Town.TicksPerPoint;
+                    town.SetStock(Good.Plank,8);
+                    if(!town.BuyKnowledge(Study.Metalworking) || !town.Place(Kind.Blacksmith,3,0))
+                        throw new Exception("Plan a legal forge");
+                    for(int i=0;i<1000 && (!town.Sites[1].Complete || town.SmithApprentice.Task!=Work.Idle);i++)
+                        town.Tick(.05f);
+                    if(!town.Sites[1].Complete) throw new Exception("Finish the forge");
+                    town.Ore=2;
+                    town.Charcoal=1;
+                    world.Refresh(0,true);
+                    SelectSite(1,true);
+                    PressOrder(MapCommand.Batch);
+                    for(int i=0;i<500 && !town.Firing(town.Sites[1]);i++) town.Tick(.05f);
+                    if(town.FurnaceOperator(town.Sites[1])!=town.SmithApprentice ||
+                        town.SmithApprentice.Timer>=108 || !Save()) throw new Exception("Apprentice at work");
+                    break;
+                case 22:
+                    StartValley(saved);
+                    if(town.FurnaceOperator(town.Sites[1])!=town.SmithApprentice) throw new Exception("Restore charge");
+                    SelectSite(1,true);
+                    FrameWorkshop(3,0,3.8f);
+                    Advance(1);
+                    toast="";
+                    Shot("Forge");
+                    break;
+                case 23:
+                    for(int i=0;i<600 && town.Iron==0;i++) town.Tick(.05f);
+                    if(town.Iron!=1 || town.Ore!=0 || town.Charcoal!=0 || !town.SmithFriend)
+                        throw new Exception("One iron after teaching");
+                    Debug.Log($"Sindre · {town.SmithApprentice.Name} sent one iron to the hall");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSmithOrder(int step)
         {
             if(step<=3) return CheckMeadow(step);

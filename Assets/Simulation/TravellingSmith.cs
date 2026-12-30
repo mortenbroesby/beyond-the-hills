@@ -4,8 +4,49 @@ namespace Hills
 {
     public enum Kit { None, Axe, Rod, Pack, Coat }
 
+    public partial class Worker
+    {
+        public bool ForgeLesson;
+    }
+
     public partial class Town
     {
+        public int SmithMet;
+        public bool SmithFriend;
+        public Worker SmithApprentice => Workers.Find(w=>w.ForgeLesson);
+        public bool CanTalkToSmith => OpenMeadow && AtSmith && !SmithFriend && SmithMet<Day;
+
+        public bool TalkToSmith()
+        {
+            if(!CanTalkToSmith) return false;
+            if(SmithMet==0) SmithMet=Day;
+            else SmithFriend=true;
+            return true;
+        }
+
+        public Worker ForgePupil
+        {
+            get
+            {
+                if(!SmithFriend || !FoundedVillage || !HallReady || !AtHall || !AtSmith || SmithApprentice!=null) return null;
+                var crew=DispatchRoster();
+                // Offer the newest free local actually waiting at the gate.
+                for(int i=Adults-1;i>=0;i--)
+                {
+                    var w=Workers[i];
+                    if(crew.Available(w) && w.Steps==0 && w.X==HomeX && w.Z==HomeZ) return w;
+                }
+                return null;
+            }
+        }
+
+        public bool TeachForge(Worker pupil)
+        {
+            if(pupil==null || pupil!=ForgePupil) return false;
+            pupil.ForgeLesson=true;
+            return true;
+        }
+
         public int RodTier, PackTier, CoatTier;
         public Kit SmithJob;
         public int SmithDay;
@@ -78,6 +119,15 @@ namespace Hills
 
         internal bool ValidSmith()
         {
+            if(SmithMet<0 || SmithMet>Day || SmithMet>0 && (!OpenMeadow || Adventurer<0) ||
+                SmithFriend && (SmithMet==0 || SmithMet>=Day)) return false;
+            bool taught=false;
+            foreach(var w in Workers)
+            {
+                if(!w.ForgeLesson) continue;
+                if(taught || w.Adventurer || !SmithFriend || !FoundedVillage || !HallReady) return false;
+                taught=true;
+            }
             if((uint)RodTier>2 || (uint)PackTier>2 || (uint)CoatTier>2 ||
                 !SubmittedAxe.Valid() || !SubmittedAxe.Empty && SmithJob!=Kit.Axe) return false;
             if(Adventurer<0 && RodTier+PackTier+CoatTier!=0) return false;
