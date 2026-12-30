@@ -505,8 +505,8 @@ namespace Hills
                 Label(dock+4,hintY,hintWidth-8,48,status,15,true,Gold);
             }
             MarkArt? symbol=primary switch {
-                "Cook"=>MarkArt.Cook, "Enter cabin"=>MarkArt.Door, "Walk to camp"=>MarkArt.Home, _=>null };
-            if(!NearbyAction(dock,y+8,span,place,primary,primary,12,enabled:town.CanArrangePack,
+                "Cook"=>MarkArt.Cook, "Enter cabin" or "Lantern Inn"=>MarkArt.Door, "Walk to camp"=>MarkArt.Home, _=>null };
+            if(!NearbyAction(dock,y+8,span,place,primary,primary,enabled:town.CanArrangePack,
                 mark:symbol,speaker:primary=="Talk to Signe" ? "Signe" : null)) return;
             skyMenu=false;
             switch(primary)
