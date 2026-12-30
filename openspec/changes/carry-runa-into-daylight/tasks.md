@@ -9,4 +9,4 @@
 - Mac ProofMac `interface-motion` passed at 390×844, 844×390 and 1280×800. Chrome exercised the template with a controlled progress callback at those sizes plus 320×568 and 768×1024, with reduced motion and a simulated failure at 568×320.
 - `python3 -B Tools/test-web-assets.py --browser` passed including music and cache behaviour. Full WebGL and physical phone acceptance remain unverified.
 
-- [ ] 4. Reduce Runa’s scale and cape movement and soften the daylight palette, refine painted textures and check the new pairs.
+- [ ] 4. Reduce Runa’s scale and cape movement and soften the daylight palette, refine painted textures remove the handheld lamp by day and check the new pairs.

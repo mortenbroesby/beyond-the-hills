@@ -9,4 +9,4 @@ The loading screen and main menu SHALL depict blonde, braided Runa on the bridge
 
 #### Scenario: Daylight
 - **WHEN** the menu opens on a phone or wide display
-- **THEN** the same traveller stays visible on the same bridge beneath the daylight title and above the actions
+- **THEN** the same traveller is empty-handed and stays visible on the same bridge beneath the daylight title and above the actions

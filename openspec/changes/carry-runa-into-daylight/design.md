@@ -8,7 +8,7 @@ Preserve the aurora, bridge, watermill, ivory daylight title, safe controls and 
 
 ## Decisions
 
-Use separate portrait and landscape compositions with the same pose across lighting states. Keep an unlit lantern in daylight. Render loading status and the progress marker in the shell. Respect reduced motion.
+Use separate portrait and landscape compositions with the same pose across lighting states. Runa carries the lantern only at night. Her hands are empty by day. Render loading status and the progress marker in the shell. Respect reduced motion.
 
 ## Risks / Trade-offs
 
