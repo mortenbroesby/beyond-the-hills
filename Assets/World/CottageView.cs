@@ -228,6 +228,7 @@ namespace Hills
         public void ShowOutside()
         {
             ResetCover();
+            CloseHall();
             View.enabled=true;
             interior.gameObject.SetActive(false);
             if(roomRig!=null) Destroy(roomRig.Skin);
@@ -240,6 +241,7 @@ namespace Hills
             // Reserve the header and the action strip even on a short landscape phone.
             float span=Sqrt(HalfWidth*HalfWidth+HalfDepth*HalfDepth);
             inside.orthographicSize=Max(4.25f,Max(1.95f+.83f*span,(span+.50f)/inside.aspect));
+            FrameHall(room);
             ShowWork(room.House);
             ShowFitter(room,reduced);
             ShowHost(ref hunter,room.HunterPresent,8,"Liv");

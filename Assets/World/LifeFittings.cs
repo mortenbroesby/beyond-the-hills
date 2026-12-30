@@ -109,6 +109,7 @@ namespace Hills
             switch(kind)
             {
                 case Kind.Hall:
+                    if(!feature) { Books(.91f); Herbs(1.93f); break; }
                     // Paired pennants frame the town's round shield.
                     Block(0,1.93f,-.18f,2.44f,.08f,.1f,Gold);
                     for(int s=-1;s<=1;s+=2)
@@ -119,10 +120,10 @@ namespace Hills
                         Block(x,1.29f,-.265f,.075f,1.24f,.05f,Gold);
                         Block(x,1.47f,-.265f,.49f,.07f,.05f,Gold);
                     }
-                    Disc(0,1.26f,-.25f,.56f,Iron,Gold);
-                    Disc(0,1.26f,-.32f,.49f,Iron,feature?Spruce:wine);
-                    for(int i=0;i<4;i++) Tilt(0,1.26f,-.37f,.79f,.054f,.025f,i*45,flax);
-                    Disc(0,1.26f,-.47f,.18f,Ochre,Gold);
+                    Disc(0,1.53f,-.25f,.405f,Iron,Gold);
+                    Disc(0,1.53f,-.32f,.36f,Iron,Spruce);
+                    for(int i=0;i<4;i++) Tilt(0,1.53f,-.37f,.60f,.038f,.025f,i*45,flax);
+                    Disc(0,1.53f,-.43f,.12f,Ochre,Gold);
                     break;
                 case Kind.Bakery:
                     if(!feature)

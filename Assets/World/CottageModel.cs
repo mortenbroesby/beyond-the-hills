@@ -107,6 +107,7 @@ namespace Hills
             if(room.House.PersonalHome) CabinHearth(room.House);
             else if(Workshop(kind)) WorkshopStation(kind);
             else LifeStation(kind,room.Merchant);
+            if(VillageHall(room)) CouncilDesk();
             return Join("Permanent work area");
         }
 
@@ -171,6 +172,7 @@ namespace Hills
                 for(int i=0;i<room.Rows;i++)
                     Block(side*(x+.04f),-.31f,(i-room.Rows/2)*.5f,.2f,.26f,.49f,Weather(Slate));
             }
+            if(VillageHall(room)) HallSill(x,z);
             int sideDoors=room.House.Kind==Kind.Longhouse ? 1 : 0;
             for(int door=-sideDoors;door<=sideDoors;door++)
                 EntryRug(door*RoomVisit.DoorSpacing*.5f,.29f-z,colours.trim);
@@ -269,6 +271,7 @@ namespace Hills
             Block(1.43f,1.6f,-.22f,.054f,.06f,.31f,Iron);
             Block(1.43f,1.38f,-.33f,.2f,.31f,.2f,Dye(0xffe491));
             for(int i=-1;i<=1;i+=2) Block(1.43f,1.38f+i*.15f,-.33f,.27f,.061f,.27f,Iron);
+            if(VillageHall(room)) HallJoinery(side,half);
             return Join("Cottage wall");
         }
 

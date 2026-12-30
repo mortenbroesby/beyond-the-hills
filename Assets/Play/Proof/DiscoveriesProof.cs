@@ -260,6 +260,31 @@ namespace Hills
                     if(StickCentre!=expected || steering && thumb.x!=36) throw new Exception("Anchor room joystick");
                     Shot(steering ? "RoomDrag" : "RoomRelease");
                     break;
+                case 20:
+                    Back();
+                    if(!world.View.enabled || visit!=null) throw new Exception("Leave hall after steering");
+                    BeginVillageProof();
+                    SelectSite(0,true);
+                    ExecuteMap(MapCommand.Inside,0);
+                    if(panel!=Panel.Room || !villageRoom || visit.House!=town.Sites[0])
+                        throw new Exception("Visit the village hall from its inspector");
+                    Shot("Council");
+                    break;
+                case 21: case 22: case 23: case 24:
+                    world.TurnRoom(1);
+                    AdvanceRoom(0);
+                    Shot("Council"+(step-20));
+                    break;
+                case 25:
+                    world.RotateRoom(32);
+                    AdvanceRoom(0);
+                    Shot("Oblique");
+                    break;
+                case 26:
+                    Back();
+                    if(!world.View.enabled || visit!=null) throw new Exception("Restore village after room rotation");
+                    Shot("Outside");
+                    break;
             }
             return ProofAction.Hold;
         }
