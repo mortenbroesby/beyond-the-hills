@@ -83,3 +83,15 @@ Runa’s arrival SHALL open with four painted memories framed for the display, g
 #### Scenario: Detail on the Web
 - **WHEN** the first painting appears on Web, even before optional art downloads finish
 - **THEN** all four shots use the original sheet resolution from the first frame without a second network request for the painting
+
+### Requirement: Portrait memories
+
+The four painted memories SHALL fill tall phone displays with compositions made for portrait viewing.
+
+#### Scenario: Watching upright
+- **WHEN** the story plays on a tall phone
+- **THEN** the mill, ribbon, letter and seated Runa appear in order without empty bands, stretching or a neighbouring painting, with legible captions and Skip inside the safe area
+
+#### Scenario: Turning the phone
+- **WHEN** the display changes between tall portrait and landscape during a memory
+- **THEN** the painting switches framing on the same narrative beat and the player can still skip to ordinary play
