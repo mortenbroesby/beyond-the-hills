@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Bonfire, Road, Landscape, Decorate, Bridge, Field, Poles, Wind, Machinery }
-        enum Panel { Map, Envelope, Missions, LanternNight, Enclosure, MeadowMap, FreeTime, Planner, Title, Landscapes, Journey, Setup, Tutorials, Settings, Lighting, Scenarios, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, Envelope, Missions, LanternNight, Enclosure, MeadowMap, FreeTime, Planner, Title, Landscapes, Journey, Setup, Tutorials, Settings, Lighting, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -43,8 +43,13 @@ namespace Hills
             if (!FindFirstObjectByType<ValleyGame>()) new GameObject("Beyond the Hills").AddComponent<ValleyGame>();
         }
 
+#if VALLEY_PROOF
         enum Trial { None, Family, Winter, Hall, Crossing, BreadA, BreadB, Joinery, River, Space, Guest }
         Trial trial;
+        bool TrialActive => trial!=Trial.None;
+#else
+        bool TrialActive => false;
+#endif
         bool temporary;
         static ValleyLight ReadLighting(string key) =>
             (ValleyLight)PlayerPrefs.GetInt(key,(int)ValleyLight.All) & ValleyLight.All;
@@ -148,6 +153,7 @@ namespace Hills
             back.enabled=true;
         }
 
+#if VALLEY_PROOF
         void LoadCrowd(bool restart)
         {
             ValleySave.StressSlot=true;
@@ -160,6 +166,7 @@ namespace Hills
                 if(Save()) Notice("32 residents · Separate test save");
             }
         }
+#endif
 
         void ReturnToTitle()
         {

@@ -29,7 +29,7 @@ async function exercise(browser, phone) {
   const width = phone?330:666
   const at = (x,y) => click(viewport.width/2+x*scale,viewport.height/2+y*scale)
   // Settings stacks Audio above Controls on phones and pairs them on desktop.
-  const top = -(phone?500:334)/2
+  const top = -(phone?442:326)/2
   const rows = phone ? [120,166,240,286,332] : [120,166,120,166,212]
   const switchX = i => !phone && i<2 ? -54 : width/2-60
   const footer = -top-42

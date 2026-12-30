@@ -234,7 +234,7 @@ The pleasure of recognising a porter after a long absence depends on continuity.
 
 **A continuous world (E)**
 
-Generate a persistent landscape from a seed and populate it with handcrafted encounters and storylines. Distant settlements stay active and connected. Use three authored terrain starts to tune the village, each with a predictable opening and different room for growth.
+Generate a persistent landscape from a seed and populate it with handcrafted encounters and storylines. Distant settlements stay active and connected. Offer River Meadow and Grassy Highlands for both the solo and village openings. Keep temporary settlement tests in developer builds.
 
 Distance should create a planning problem. Leave a stocked settlement working, travel upriver, then check whether the expected goods arrived. If they did not, look for a real interruption such as a blocked [connection](#decision-24). The camera must never be the reason production stopped. A known layout in [the first valley](#the-mill-beyond-the-bridge) makes it easier to tell a design problem from a difficult seed.
 
@@ -245,6 +245,8 @@ Distance should create a planning problem. Leave a stocked settlement working, t
 **Long valleys and fishing amendment · 20 December 2026.** The owner chose ten times each dimension after the starting map trial. Each [690 × 690 valley](openspec/changes/sculpt-fjord-valleys/design.md) has its own connected river and bridge. Keep discovery rewards and mill production independent of river position. The owner added [shore fishing](openspec/changes/fish-from-shore/design.md) as the exception. A resident may fish by choice under [27](#decision-27), or a village may commission a fisherman under [08](#decision-08). A delivered catch feeds one person and spares bread under [19](#decision-19). Keep the farm route viable. Harbour trade remains a [later transport trial](openspec/changes/sculpt-fjord-valleys/design.md#later-harbour-trial).
 
 **River Meadow amendment · 29 December 2026.** Both openings offer Grassy Highlands with its northwest ridge or River Meadow with mostly level fields. The highlands are selected by default. Retire the other three map definitions and the separate Hillside entry. Keep Established village, Electric city and Building rush available as temporary scenarios. On Grassy Highlands in Village mode, reshape clear explored highland plots and fit cottages to gentle slopes. Save the resulting ground with the settlement. Runa runs at her level-ground pace when guided outdoors, including uphill destinations. The slope still matters for worker routes and delivery estimates.
+
+**Developer scenarios amendment · 30 December 2026.** The previous Settings picker made repeatable settlements easy to inspect. In the 30 December scenario and size discussion the owner asked to remove all such starts from regular play while retaining stress tests and future concept trials. Keep the four villages and separate stress checkpoint in developer tools. Ordinary players still choose a landscape and role, including [who plans construction](#decision-18).
 
 <a id="decision-10"></a>
 
@@ -705,6 +707,8 @@ Later you might follow a daily routine, learn a profession, form relationships o
 Once players understand the first expedition, a useful later test is to take control at the bakery. Collect one available loaf in person. The communal count must fall by one and the next porter cannot collect that loaf again. Compare [08](#decision-08), [26](#decision-26) and [27](#decision-27). The scope of direct workshop intervention remains open.
 
 ## Implementation index
+
+[Developer village scenarios](README.md#developer-village-scenarios) · Decision 09. The [packaging change](openspec/changes/isolate-village-scenarios/tasks.md) revises the title Settings and test routes reviewed at `994ae407`.
 
 [Settling together](README.md#leave-someone-in-charge) · Decisions 08, 11–13, 17–18, 27–28 and 30. The square identifies the shared cottage before admission. A planner follows the carpenter when the move-in walk starts. See [the family replay](openspec/changes/grow-river-meadow-life/tasks.md#verification-order-for-23).
 

@@ -8,7 +8,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        bool SettingsPage => panel is Panel.Settings or Panel.Scenarios or Panel.Lighting;
+        bool SettingsPage => panel is Panel.Settings or Panel.Lighting;
         bool GroupedPanel => SettingsPage || panel is Panel.StartOver or Panel.Remove or Panel.Quit;
         Panel settingsOrigin,confirmationOrigin;
 
@@ -44,7 +44,7 @@ namespace Hills
         {
             switch(panel)
             {
-                case Panel.Lighting: case Panel.Scenarios: Open(Panel.Settings); break;
+                case Panel.Lighting: Open(Panel.Settings); break;
                 case Panel.Settings: ResumeSettingsOrigin(); break;
                 case Panel.StartOver: Open(confirmationOrigin); break;
                 case Panel.Quit: Open(confirmationOrigin); break;
@@ -181,17 +181,16 @@ namespace Hills
         void BuildDialog()
         {
             bool settings=SettingsPage;
-            bool scenarios=panel==Panel.Scenarios;
             bool room=settings && settingsOrigin==Panel.Room;
-            bool columns=settings && !narrow && !room && !scenarios;
-            float width=columns || scenarios && !narrow ? 666 : narrow ? 330 : 450;
+            bool columns=settings && !narrow && !room;
+            float width=columns ? 666 : narrow ? 330 : 450;
             bool protectedHall=panel==Panel.Remove && site==0;
             float height=panel==Panel.Remove && !protectedHall ? 350 : !settings ? 230 : !playing ? 478 : (columns ? 396 : 562)+(town.StressTest ? 54 : 0);
-            if(settings && !playing) height=scenarios ? (narrow ? 471 : 296) : columns ? 274 : 440;
+            if(settings && !playing) height=columns ? 274 : 390;
             if(room) height=396;
             if(settings) height+=52;
             if(settings && cameraSettings) height+=54;
-            if(panel==Panel.Settings && (!playing || cameraSettings)) height+=SettingsActionGap;
+            if(panel==Panel.Settings && cameraSettings) height+=SettingsActionGap;
             if(panel==Panel.Settings && playing && !room) height+=columns ? 0 : 55;
             if(panel==Panel.Lighting) { width=narrow ? 344 : 414; height=428; }
             // Keep the frame within the safe area even on a square window.
@@ -206,11 +205,11 @@ namespace Hills
             body.style.left=(hudOrigin.x+W*scale/2)/unit-width/2;
             body.style.top=(hudOrigin.y+H*scale/2)/unit-height/2;
             string heading=panel switch {
-                Panel.Lighting=>"Lighting", Panel.Scenarios=>"Scenarios", Panel.Settings=>"Settings", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
+                Panel.Lighting=>"Lighting", Panel.Settings=>"Settings", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
                 Panel.Remove=>protectedHall ? "Village hall" : town.Sites[site].Complete ? "Demolish building" : "Cancel build", _=>"Quit"
             };
             var crest=panel switch {
-                Panel.Remove=>MarkArt.Anvil, Panel.StartOver or Panel.Scenarios=>MarkArt.Road,
+                Panel.Remove=>MarkArt.Anvil, Panel.StartOver=>MarkArt.Road,
                 Panel.Quit=>MarkArt.Home, Panel.Lighting=>MarkArt.Power, _=>MarkArt.Journal
             };
             var tile=FjordRegion(crest);
@@ -248,8 +247,7 @@ namespace Hills
                 close.AddToClassList("secondary");
                 Caption(close,"×",24);
             }
-            if(settings && scenarios) ScenarioContent(body);
-            else if(panel==Panel.Lighting) LightingContent(body);
+            if(panel==Panel.Lighting) LightingContent(body);
             else if(settings) SettingsContent(body,columns);
             else ConfirmationContent(body);
         }
@@ -277,41 +275,6 @@ namespace Hills
             }
             row.clicked+=Refresh;
             Refresh();
-        }
-
-        void ScenarioContent(VisualElement body)
-        {
-            Group(body,"TEMPORARY · RESETS ON EXIT");
-            var row=narrow ? body : Part(body,"columns");
-            var choices=narrow ? body : Part(row,"column");
-            if(!narrow) choices.AddToClassList("leading");
-            void Choice(string name,string detail,Func<Town> create,int x,int z,float size,bool chooseMayor=false,bool steam=false)
-            {
-                DialogAction(choices,name,()=>
-                {
-                    var settlement=create();
-                    temporary=true;
-                    saved=null;
-                    StartValley(null,settlement);
-                    if(steam)
-                    {
-                        town.AcknowledgeMail();
-                        world.RotateMap(-29-world.Yaw);
-                    }
-                    world.Focus(x,z);
-                    world.Size=zoom=Mathf.Max(size,size*.66f/Aspect);
-                    if(chooseMayor) Open(Panel.Planner);
-                    if(!Save()) Notice("Could not create trial checkpoint");
-                });
-                var label=Caption(choices,detail,15,"status");
-                label.style.height=narrow ? 36 : 32;
-            }
-            Choice("Established village","4 residents · Grain and berries",Town.EstablishedVillage,1,7,6,chooseMayor:true);
-            Choice("Electric city","Power grid · District trials",Town.ElectricVillage,-10,-6,16);
-            if(!narrow) choices=Part(row,"column");
-            Choice("Steam village","Boilers · Belts · Workshop drives",Town.SteamVillage,-10,-8,7,steam:true);
-            Choice("Building rush","32 residents · 12 projects",Town.BuildingRush,-4,-5,12);
-            ReturnAction(Part(body,"footer"),"Back to settings");
         }
 
         ValleyLight lightOptions;
@@ -351,7 +314,6 @@ namespace Hills
             Group(options,"AUDIO");
             SettingRow(options,"Music",()=>music,()=>TogglePreference(MusicKey,ref music));
             SettingRow(options,"Nature sounds",()=>nature,()=>TogglePreference(NatureKey,ref nature));
-            var audio=options;
             if(columns && !playing) options=Part(layout,"column");
             Group(options,"CONTROLS");
             SettingRow(options,"Village hints",()=>hints,()=>TogglePreference(HintsKey,ref hints));
@@ -380,13 +342,10 @@ namespace Hills
                 if(columns) buttons.AddToClassList("saves");
                 restoreButton=DialogAction(buttons,temporary ? "Retry" : "Restore save",()=> { if(saved!=null) StartValley(saved); });
                 DialogAction(saves,temporary ? "Exit trial" : "Save and return to title",ReturnToTitle).AddToClassList("tertiary");
+#if VALLEY_PROOF
                 if(town.StressTest) DialogAction(saves,"Restart 32-resident test",()=>ConfirmFrom(Panel.StartOver)).AddToClassList("tertiary");
-            }
-            if(!playing)
-            {
-                var scenarios=DialogAction(audio,"Scenarios",()=>Open(Panel.Scenarios));
-                scenarios.style.marginTop=SettingsActionGap;
-                scenarios.AddToClassList("tertiary");
+#endif
+
             }
             var footer=Part(body,"footer");
             DialogAction(footer,"About & roadmap",OpenRoadmap,size:narrow?15:17);
@@ -451,7 +410,10 @@ namespace Hills
             var confirm=DialogAction(footer,consequence,()=>
             {
                 if(panel==Panel.Quit) Application.Quit();
+#if VALLEY_PROOF
                 else if(panel==Panel.StartOver && town?.StressTest==true) LoadCrowd(true);
+#endif
+
                 else if(panel==Panel.StartOver) Open(Panel.Landscapes);
                 else if(site>=0 && site<town.Sites.Count && town.Sites[site]==building && !building.Adapter && !building.Motor && !building.HasBelongings)
                 {

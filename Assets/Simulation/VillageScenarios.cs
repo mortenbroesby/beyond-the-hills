@@ -1,3 +1,4 @@
+#if !UNITY_5_3_OR_NEWER || VALLEY_PROOF || VALLEY_PROFILE
 using System;
 
 namespace Hills
@@ -272,3 +273,4 @@ namespace Hills
         }
     }
 }
+#endif
