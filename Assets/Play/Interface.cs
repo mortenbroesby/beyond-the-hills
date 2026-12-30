@@ -517,14 +517,28 @@ namespace Hills
                 var centre=contentRect.center;
                 for(int i=0;i<32;i++)
                 {
+                    if(i>=lit && i%4!=0) continue;
                     float angle=i*PI/16;
                     var ray=new Vector2(Sin(angle),-Cos(angle));
                     bool cardinal=i%8==0;
+                    Color accent=i<16 ? new Color32(131,215,193,255) : Gold;
+                    if(i%8==4)
+                    {
+                        var gem=centre+ray*48;
+                        pen.fillColor=i<lit ? accent : new Color32(51,146,153,255);
+                        pen.BeginPath();
+                        pen.MoveTo(gem+Vector2.up*4);
+                        pen.LineTo(gem+Vector2.right*3.5f);
+                        pen.LineTo(gem+Vector2.down*4);
+                        pen.LineTo(gem+Vector2.left*3.5f);
+                        pen.ClosePath();
+                        pen.Fill();
+                        continue;
+                    }
                     pen.lineWidth=cardinal ? 3 : 2;
-                    pen.strokeColor=i<lit ? (i<16 ? new Color32(131,215,193,255) : Gold)
-                        : cardinal ? Brass : new Color32(87,116,124,255);
+                    pen.strokeColor=i<lit ? accent : Brass;
                     pen.BeginPath();
-                    pen.MoveTo(centre+ray*(cardinal ? 43 : 47));
+                    pen.MoveTo(centre+ray*(cardinal ? 44 : 47));
                     pen.LineTo(centre+ray*51);
                     pen.Stroke();
                 }
@@ -535,15 +549,14 @@ namespace Hills
         {
             if(!TouchControls) return;
             var c=StickCentre;
-            var knob=steering ? c+thumb : c;
+            // Fit the larger cap within the rim without shortening the input throw.
+            var knob=steering ? c+thumb*(23f/36f) : c;
             float pace=steering && panel==Panel.Map ? stickPace : 0;
             Rect Disc(Vector2 p,float r) => new Rect(p.x-r,p.y-r,2*r,2*r);
             Outline(Disc(c,59),Ink,Brass,59,1.6f);
-            Outline(Disc(c,41),new Color32(23,51,61,255),new Color32(52,82,88,255),41);
             Visual<PaceDial>(Disc(c,55)).SetPace(pace);
-            Outline(Disc(knob,25),pace>Town.WalkInput ? Gold : Brass,Ink,25,2);
-            Outline(Disc(knob,21),Pine,Ink,21,1);
-            Emblem(knob.x-17,knob.y-17,34,4);
+            Outline(Disc(knob,34),new Color32(20,54,67,255),pace>Town.WalkInput ? Gold : Brass,34,1.6f);
+            Picture(Disc(knob,23),walkingBoot);
         }
 
         // Use the same mark at both font scales, independent of symbol coverage.
