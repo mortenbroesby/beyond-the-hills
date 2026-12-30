@@ -66,3 +66,9 @@ Keep worker tasks as the only delivery claims. A read-only view over the live wo
 For a pickup check, ignore that worker's uncollected promise only. Count loaded returns at their actual quantity. The existing firewood cart rules still decide how many logs can be collected. The building budget and dispatch must deduct the same outbound construction loads, with the original clamping and suspension rules of each caller. Neither incoming food nor forecast output can be served early.
 
 Before replacing callers, compare each new query with the original answer in a temporary instrumented Release run. Compare identities, slots, quantities and booleans. Discard the duplicated calculations after parity. Roll back the narrow caller if the selected work, ownership or replay changes.
+
+### M3 · One supplied batch
+
+Evaluate alternatives at dispatch, in day ticks. A fixed crew specifies a pickup worker, operator, optional second collector and (for construction) builder. Assume immediate dispatch on release, unchanged walking routes, work benefits and drive, and no competing orders. Model the producer taking the first unit home, a separate collection trip for spare bread, and a Hall transfer before construction. Bound the calculation to one batch and one requested site plank. Compare alternatives separately. Reject concurrent use of the same workers, source, receiver or building. Recompute after changes. Do not retain predictions across steps or replace assignment checks.
+
+Unknown staffing, occupied lines without a release time and variable power cannot promise units. A closed gate, suspended operation or unavailable material blocks the current offer. Record the tick at each handoff to separate a late start from a slow return. The forecast has no automatic caller until the observation experiment. Removing it and its checks rolls back the experiment.
