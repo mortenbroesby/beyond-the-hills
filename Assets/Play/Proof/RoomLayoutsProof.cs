@@ -19,6 +19,42 @@ namespace Hills
 
     public sealed partial class ValleyGame
     {
+        ProofAction CheckBerryGarden(int step)
+        {
+            if(step==0 || step>=7) return ProofAction.Hold;
+            bool crowded=step>3;
+            if(step==1 || step==4)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginVillageProof();
+                town.Trees.Clear();
+                town.Finds.Clear();
+                Array.Fill(town.Discovered,-1);
+                if(!town.Place(Kind.Forager,-5,-5)) throw new Exception("Garden hut");
+                var hut=town.Sites[1];
+                hut.Complete=hut.MayorField=true;
+                if(!town.BuildRoad(-5,-4,-5,0)) throw new Exception("Approach");
+                if(crowded)
+                {
+                    if(!town.Place(Kind.Cottage,-9,-5)) throw new Exception("Neighbour");
+                    town.Sites[2].Complete=true;
+                }
+                for(int n=0;n<2400 && (hut.Patches.Count<9 || hut.Patches.Exists(p=>p.Pending));n++)
+                    town.Tick(.05f);
+                if(hut.Patches.Count<6 || hut.Patches.Exists(p=>p.Pending) || !town.ValidForaging())
+                    throw new Exception("Automatic planting "+hut.Patches.Count);
+                // Only ripeness is staged. All locations come from the planting jobs.
+                foreach(var p in hut.Patches) p.Age=BerryPatch.Ripen;
+                toast="";
+            }
+            if(step%3!=1) world.RotateMap(45);
+            FrameWorkshop(-5,-5,narrow ? 7.3f : 5.85f);
+            world.Refresh(0,true);
+            Shot("Clusters"+step);
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckBerryStall(int step)
         {
             if(step==0 || step>=16) return ProofAction.Hold;
