@@ -187,3 +187,7 @@ Under decisions 03, 05, 08, 13, 16, 18 and 27, connect a voluntary repair at the
 ## 5.1.3 · Restore two landings
 
 Under decisions 03, 05, 11, 12, 17, 24 and 27, begin the harbour with a playable freight route in River Meadow. Runa can survey both ends, repair each with her own timber and send one real load round the bend. Preserve ordinary shore fishing, the first crossing and both openings. Follow the [harbour trial](../../sculpt-fjord-valleys/design.md#later-harbour-trial) before extending this to trade.
+
+### Harbour 3 · Follow the painted skiff
+
+Expose the two existing landing orders from Runa’s outdoor Actions and the selected fishing bank. Keep travel, repair, loading and launching separate. Under decisions 02, 03, 11, 24 and 27 use the painted arrival skiff and yard log at their established scale. Keep the moored arrival and ordinary bank choices intact.

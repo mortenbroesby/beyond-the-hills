@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        enum TrailPage { Walk, Actions, Contacts, Camp, Cabin, Gather, Cook, Neighbour, Sleep, Found, Table, Mill }
+        enum TrailPage { Walk, Actions, Contacts, Camp, Cabin, Gather, Cook, Neighbour, Sleep, Found, Table, Mill, Harbour }
         TrailPage trailPage;
         bool placingHall,previewHome,skyMenu,showTrailTime;
         string siteNotes;
@@ -107,7 +107,7 @@ namespace Hills
             JournalKey(W-114,12);
         }
 
-        bool ActionMenu => trailPage is TrailPage.Actions or TrailPage.Contacts or TrailPage.Camp or TrailPage.Cabin or TrailPage.Gather;
+        bool ActionMenu => trailPage is TrailPage.Harbour or TrailPage.Actions or TrailPage.Contacts or TrailPage.Camp or TrailPage.Cabin or TrailPage.Gather;
 
         void DismissActions()
         {
@@ -124,10 +124,13 @@ namespace Hills
         void TrailActions()
         {
             float x=W-380;
+            if(trailPage==TrailPage.Harbour) { HarbourCard(x); return; }
             bool root=trailPage==TrailPage.Actions;
             bool locate=root && !WalkingHud && !new Rect(0,0,W,H).Contains(HudPoint(world.WorkerPoint(town.Controlled)));
             bool atStop=trailPage==TrailPage.Camp && town.AtFire && !town.InvitationSent;
             float height=root ? (town.SoloJourney ? 376 : 310) : trailPage==TrailPage.Gather || atStop ? 332 : 266;
+            bool harbour=root && !WalkingHud && MeadowControls;
+            if(harbour) height+=58;
             float y=H-height-8;
             bool camp=trailPage is TrailPage.Camp or TrailPage.Cabin;
             if(camp) TrailPanel(x,y,height,town.AtFire ? JourneyScene.Fire : JourneyScene.Tent);
@@ -153,6 +156,11 @@ namespace Hills
                 Label(x+72,top+29,279,26,detail,16,false,Cream);
                 alignment=prior;
                 return enabled && ActionAt(hit,verb);
+            }
+            if(harbour && Button(x+10,H-128,350,"Harbour",size:17,h:49))
+            {
+                OpenHarbour();
+                return;
             }
             bool stories=root && town.SoloJourney;
             if(stories && Button(x+130,H-71,locate ? 112 : 230,"Missions",true,size:16,h:50))

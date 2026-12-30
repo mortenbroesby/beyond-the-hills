@@ -181,6 +181,7 @@ namespace Hills
             Roads();
             Crossings();
             ShowSkiff();
+            ShowHarbour();
             BeginGardenSample();
             Gardens(delta,reduced);
             BeginBuildingSample();

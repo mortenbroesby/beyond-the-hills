@@ -44,6 +44,7 @@ static class HarbourChecks
         foreach(int z in new[]{14,22,33})
         {
             copy.Bridges.Add(z);
+            if(z==14 || z==33) Check(!copy.LandingVisible(z==14 ? Town.LowerWharf : Town.UpperWharf),"hide beside deck");
             Check(!copy.RepairLanding(Town.LowerWharf),"existing span "+z);
             copy.Bridges.Remove(z);
             var builder=copy.Workers[0];
@@ -53,6 +54,7 @@ static class HarbourChecks
             builder.Task=Work.Idle;
         }
         copy.RegisterSite(new Site {Kind=Kind.Sauna,Complete=true,X=6,Z=16,Facing=3});
+        Check(!copy.LandingVisible(Town.LowerWharf) && copy.LandingVisible(Town.UpperWharf),"hide only occupied dock");
         Check(!copy.RepairLanding(Town.LowerWharf) && copy.Workers[copy.Player].Count(Good.Log)==1,"occupied landing");
     }
 
