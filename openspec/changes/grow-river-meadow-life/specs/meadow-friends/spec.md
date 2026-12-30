@@ -72,3 +72,8 @@ A planner SHALL see the offered home and be able to follow its new household fro
 - **WHEN** a resident falls behind their companion passing a crowd near the hall
 - **THEN** both residents’ feet reach the cottage frontage during the meeting without walking through the hall or teleporting
 - **AND** the route deadline and existing wall and step limits still apply
+
+#### Scenario: Leave from the waiting places
+
+- **WHEN** a carpenter and apprentice accept the offer
+- **THEN** each starts from their own visible waiting position on the square and neither replaces the other
