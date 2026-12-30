@@ -28,7 +28,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 ## M3 · Work I can read from the world (02, 12, 17, 20, 24, 27)
 
 - [ ] 3.1 As a spectator I can follow dinner without opening a panel.
-  - [ ] 3.1.1 Show binding wheat, loading a cart, unloading, grinding, kneading, baking, displaying loaves and collecting supper with matching motion and sound.
+  - [x] 3.1.1 Show binding wheat, loading a cart, unloading, grinding, kneading, baking, displaying loaves and collecting supper with matching motion and sound.
   - [ ] 3.1.2 Pause before each handoff. Reconcile every physical load with storage, in-transit goods and actual diners.
   - [ ] 3.1.3 Audit every other workplace for distinguishable waiting, active, finished and blocked states. Close gaps with tools, cargo and sound.
 - [ ] 3.2 As a player I can solve a stalled delivery from the map.
@@ -220,6 +220,12 @@ The same Unity 6000.3.31f1 ProofMac build passed `interior-work`, `room-supplies
 
 ### Supper collection checks within 3.1.1
 
-- [ ] S1 Sample the roll of diners and show the correct meal or empty gesture without changing work or stock.
-- [ ] S2 Check the doorstep, adult hands, loaded worker and sound through service, pause, recovery and dismissal.
-- [ ] S3 Replay mixed meals and shortage from phone and desktop windows. Inspect bearings, motion and existing bread and household journeys.
+- [x] S1 Sample the roll of diners and show the correct meal or empty gesture without changing work or stock.
+- [x] S2 Check the doorstep, adult hands, loaded worker and sound through service, pause, recovery and dismissal.
+- [x] S3 Replay mixed meals and shortage from phone and desktop windows. Inspect bearings, motion and existing bread and household journeys.
+
+**Playback.** Run the packaged Mac player with `-valleyScenario supper-plates` and `-valleyProof`. Compare the [pinwheel before supper](../../../captures/BreadJourney/SupperBefore.jpg) with the [child’s serving](../../../captures/BreadJourney/SupperChild.jpg). The household runs to 19:59, then the fixture supplies one fish, one smoked portion, berries, roots and two loaves. All seven ate. [Restoring the same tick](../../../captures/BreadJourney/SupperRestored.jpg) repeated neither the sound nor the meal. With [one fish left](../../../captures/BreadJourney/SupperLastFish.jpg), the child ate and [six adults missed supper](../../../captures/BreadJourney/SupperEmpty.jpg).
+
+**Hands and loads.** In separate controlled scenes eight neighbours [lifted their bowls](../../../captures/BreadJourney/SupperLift.jpg) from four loaves. Both palms followed the rim. [Packed portions](../../../captures/BreadJourney/SupperPacked.jpg) left all four loaves in store. The [porter](../../../captures/BreadJourney/SupperPorter.jpg) kept both hands on the handles and flour in the cart. The serving is a record of food already allocated. It cannot be moved into stock.
+
+**Scope.** The player passed at 390×844, 844×390 and 1280×720. The [front of the hall](../../../captures/BreadJourney/SupperTable8.jpg) shows the meal clearly. The roof hides diners from behind. Checked eight angles at the hall and cart, reduced motion, mute, pause, recovery and dismissal. Replayed bread-shift, grain-bind, bread-work, food-cart, household-day, childhood and meals on desktop. Audio checks cover local playback triggers. Speaker balance, physical touch and Web were not tested. See 3.1.2 for exact transfer counts.
