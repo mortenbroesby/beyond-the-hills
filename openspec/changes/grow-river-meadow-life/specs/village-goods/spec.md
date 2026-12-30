@@ -86,3 +86,8 @@ The player SHALL be able to identify a live delivery from either the person or t
 - **WHEN** the player selects a bakery waiting for a batch
 - **THEN** the site distinguishes missing flour from an assigned delivery, production, full output and suspension
 - **AND** shows what is still required without counting a load twice
+
+#### Scenario: Restore a diverted sack
+- **WHEN** a collected sack returns to the hall after its destination closes and the player restores that build’s checkpoint
+- **THEN** the route keeps the original producer number even if another building occupies its coordinates
+- **AND** depositing the load clears that history before another job

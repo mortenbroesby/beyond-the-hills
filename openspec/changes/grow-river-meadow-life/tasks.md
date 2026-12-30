@@ -511,3 +511,4 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 - [ ] T1 Select the worker and visible food cargo, read the current leg, quantity and both endpoints, and exercise Back, recovery, cancellation and handoff.
 - [ ] T2 Trace building loads and distinguish missing and incoming amounts on idle bakeries and unfinished sites.
 - [ ] T3 Check both roles, delegation and safe selection from a fresh start. Inspect the rendered cards and dock across three sizes with game-ui-review.
+  - [ ] T1a Keep the loaded source number through redirection and recovery. Clear it on both delivery paths and test a replacement at the pickup coordinates.
