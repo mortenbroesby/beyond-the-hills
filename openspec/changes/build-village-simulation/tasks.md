@@ -118,3 +118,7 @@ Quiet Release trial, 2,000 samples per run, five alternating pairs. Times in mic
 | 32 / 750 | 0.29 | 339.38 | 1066.25 / 1559.88 | 822.47 / 1254.47 | 3376052 |
 
 Discarded an initial overlapping Unity build. Sampled background CPU every three seconds. One quiet 8-adult pair rose 12.5% at p99. Repeating that scale alone during another quiet window reduced p99 in all five pairs (median 242.99 to 198.20). Including six less isolated runs with background bursts, the seven full trials had 1, 2 and 2 increases above 5% in 35 pairs per scale. Median paired changes were -12.5%, -17.3% and -23.0%. The repeated quiet checks support call-local reuse. No cross-tick cache or scheduler change. In M5 only compare at the existing decision, decline over four options and keep the original action on uncertainty.
+
+### M5 verification scope
+
+5.1 Observe the short flour route, explicit priority, named jobs, live exclusions and an unrecoverable deadline. 5.2 Compare the mayor review with a three-goal ranking and existing seven-project search. Test a blocked review, player blueprint, dismissal, actual seventh admission and competing first orders. 5.3 Run the matrix above, compare same-build traces with observation enabled and disabled, then record proposed interventions and protected outcomes before any gameplay trial.

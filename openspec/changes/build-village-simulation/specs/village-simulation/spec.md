@@ -101,3 +101,22 @@ A comparison SHALL finish within a fixed candidate count or decline to recommend
 #### Scenario: A common leg is expensive
 - **WHEN** direct calculations repeat route or stock reads for otherwise distinct choices
 - **THEN** only accept reuse after paired Release measurements show less targeted work with no steady allocation or repeated tail regression
+
+### Requirement: Shadow decisions with live authority
+The headless trial SHALL observe live receiver and delegated review choices without changing serialized state, random progression, stock, timing or worker ownership.
+
+#### Scenario: An alternative saves supper
+- **WHEN** a nearer eligible oven has a late return and a farther oven has time to serve
+- **THEN** record the receipt difference and retain the original dispatch even when the comparison favours a different oven
+
+#### Scenario: A player decision excludes an option
+- **WHEN** a named worker, player priority, active blueprint, suspension or lost delegation precludes a change
+- **THEN** keep the existing decision and expose the constraint without issuing an order
+
+#### Scenario: Shelter does not imply admission
+- **WHEN** a visitor is considered at the square with spare beds
+- **THEN** record actual food eligibility and admission before the next construction choice and preserve the original review number, round and yard
+
+#### Scenario: Goals compete
+- **WHEN** a mayor faces a food shortfall, housing need or incomplete renewable timber chain
+- **THEN** compare at most those three goals, break ties for the current feasible action, run at most one bounded prerequisite search and distinguish affordability from actual placement
