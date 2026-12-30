@@ -204,3 +204,9 @@ The same ProofMac build passed `bread-shift`, `fields`, `roots` and `food-cart` 
 Passed at 1280×720, 390×844 and 844×390 on a Mac. The replay compares eight angles per workshop, hand placement, shelf and carrier counts, pause, same-build restore, suspension, reduced motion, mute, distance and room sound triggers. The walls hide some work from the rear. The front and side views show the benches. Physical touch, speaker balance and Web were not tested.
 
 The same Unity 6000.3.31f1 ProofMac build passed `interior-work`, `room-supplies`, `bread-shift`, `food-cart`, `rack-transfers`, `research-rewards` and `grain-bind` at 1280×720. The remaining 3.1.1 check is supper collection against the actual diners.
+
+### Bridge clearance detour within M3
+
+- [ ] B1 Protect both banks in both orders, including rotated yards, camp upgrades, founding, automated plans and restored state.
+- [ ] B2 Test all building sizes and turns at the boundary, cancellation, removal and rejected orders without costs.
+- [ ] B3 Replay placement and crossing, inspect phone and desktop warnings and the nearest legal yard, and update the guide.
