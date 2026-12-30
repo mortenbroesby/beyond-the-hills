@@ -268,3 +268,9 @@ The scripted desktop replay used a 1280×720 window. Repeated bread-shift, food-
 **Limits.** The suspended log and a waiting log are still hard to distinguish in a still view. Check this alongside missing inputs, blocked output and service work in W3. The near-field sounds share at most one voice per tool type. W4 still needs the busy village comparison. The playback checks count calls at the source. Isolated effects were auditioned separately. No physical speaker mix, Web or touchscreen verification.
 
 Passed trade-contacts at 1280×720, 390×844 and 844×390. Replayed utility-yards, trade-shift, saw-feed, village-copper, timber and bread-count on desktop. The final replay separates pickup from delivery by a rendered frame so the two images show different moments.
+
+### Workshop stops within W3
+
+- [ ] R1 Use recorded work and suspension for the eight tracked workshops. Verify the cases without a shift, with missing goods and with normal waiting.
+- [ ] R2 Inspect the grounded stands, input and stock, the same workshop through pause, restore, resume, cutting and completion, plus removal.
+- [ ] R3 Check the River Meadow player at phone and desktop sizes and compare map angles, site placement, trade, food, automatic feed and control replays.
