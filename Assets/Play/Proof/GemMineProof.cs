@@ -413,7 +413,11 @@ namespace Hills
                         if(ShowProofStick)
                         {
                             steering=level==1;
-                            if(steering) Steer(Vector2.right*36);
+                            if(steering)
+                            {
+                                Steer(Vector2.right*36);
+                                Advance(.05f);
+                            }
                             if(StickCentre!=new Vector2(70,H-70) || StickCentre.x+61>W-244)
                                 throw new Exception("Cave stick overlaps the action");
                         }

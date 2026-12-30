@@ -185,14 +185,15 @@ namespace Hills
             bool room=settings && settingsOrigin==Panel.Room;
             bool columns=settings && !narrow && !room && !scenarios;
             float width=columns || scenarios && !narrow ? 666 : narrow ? 330 : 450;
-            float height=panel==Panel.Remove ? 350 : !settings ? 230 : !playing ? 478 : (columns ? 396 : 562)+(town.StressTest ? 54 : 0);
+            bool protectedHall=panel==Panel.Remove && site==0;
+            float height=panel==Panel.Remove && !protectedHall ? 350 : !settings ? 230 : !playing ? 478 : (columns ? 396 : 562)+(town.StressTest ? 54 : 0);
             if(settings && !playing) height=scenarios ? (narrow ? 471 : 296) : columns ? 274 : 440;
             if(room) height=396;
             if(settings) height+=52;
             if(settings && cameraSettings) height+=54;
             if(panel==Panel.Settings && (!playing || cameraSettings)) height+=SettingsActionGap;
             if(panel==Panel.Settings && playing && !room) height+=columns ? 0 : 55;
-            if(panel==Panel.Lighting) { width=narrow ? 344 : 414; height=410; }
+            if(panel==Panel.Lighting) { width=narrow ? 344 : 414; height=428; }
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+(settings && !playing ? 18 : 70)));
             dialogSettings.scale=unit;
@@ -206,7 +207,7 @@ namespace Hills
             body.style.top=(hudOrigin.y+H*scale/2)/unit-height/2;
             string heading=panel switch {
                 Panel.Lighting=>"Lighting", Panel.Scenarios=>"Scenarios", Panel.Settings=>"Settings", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
-                Panel.Remove=>town.Sites[site].Complete ? "Demolish building" : "Cancel build", _=>"Quit"
+                Panel.Remove=>protectedHall ? "Village hall" : town.Sites[site].Complete ? "Demolish building" : "Cancel build", _=>"Quit"
             };
             var crest=panel switch {
                 Panel.Remove=>MarkArt.Anvil, Panel.StartOver or Panel.Scenarios=>MarkArt.Road,
@@ -427,7 +428,7 @@ namespace Hills
                 blocked ? "Empty the private chests first.\n\nGuide Runa inside and move your belongings into her pack. Public goods will be crated at the gate." :
                 RemovalSummary(building);
             var description=Caption(body,message,removal ? 17 : 19,"message");
-            if(removal) description.style.height=194;
+            if(removal && site!=0) description.style.height=194;
             var footer=Part(body,"footer");
             if(blocked && site>0 && !building.Adapter && !building.Motor)
                 DialogAction(footer,"Visit chest",()=>
