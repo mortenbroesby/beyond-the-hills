@@ -171,7 +171,7 @@ namespace Hills
             else
             {
                 hallPage=false;
-                Label(x,y,324,44,"Quick slots   ·   1 – 6",19,true,Gold);
+                Label(x,y,324,44,ShowSlotKeys ? "Quick slots   ·   1 – 6" : "Pack",19,true,Gold);
                 Label(x+344,y,143,44,"Hall stores",18,true,Gold);
                 if(Button(x+489,y,141,"My chest",size:16)) { Open(Panel.Chest); return; }
                 Box(new Rect(x+334,y,1,374+PackExtra),Brass,0);
@@ -241,7 +241,7 @@ namespace Hills
             y+=PackExtra;
             Box(new Rect(x,y+182,324,48),Binding,10);
             var item=w.Slots[w.Selected];
-            string text=item.Empty ? town.SoloJourney ? $"Slot {w.Selected+1}  ·  empty" : w.Packed==0 ? "Pack a harvest or take hall supplies" : "Slots 1–6 appear on your quick bar" :
+            string text=item.Empty ? !ShowSlotKeys ? "Empty slot" : town.SoloJourney ? $"Slot {w.Selected+1}  ·  empty" : w.Packed==0 ? "Pack a harvest or take hall supplies" : "Slots 1–6 appear on your quick bar" :
                 item.Tool!=Gear.None ? ItemName(item)+(w.Selected==w.Equipped ? "  ·  equipped" : "  ·  tap to equip") :
                 $"{ItemName(item)}  ·  {item.Count} / {item.Limit}"+(item.Fresh>0 ? $"  ·  {item.Fresh} with seed" : "");
             if(movingSlot) text=splitSlot ? "Tap a slot for half the stack" : "Tap a slot to move, stack or swap";
@@ -260,7 +260,8 @@ namespace Hills
 
             if(town.SoloJourney)
             {
-                string hint=item.Tool==Gear.Axe ? "For felling trees." : "Slots 1–6 are your shortcuts.";
+                string hint=item.Tool==Gear.Axe ? "For felling trees." : ShowSlotKeys ? "Slots 1–6 are your shortcuts." :
+                    item.Empty ? "Tap an item to select it." : "Choose Move, then tap another slot.";
                 Label(x,y+280,324,44,hint,15,true,Cream,titleFont);
                 return;
             }
