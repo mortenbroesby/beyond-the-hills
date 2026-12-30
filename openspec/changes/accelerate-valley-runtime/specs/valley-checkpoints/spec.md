@@ -10,3 +10,7 @@ The checkpoint codec SHALL limit reads to the declared, validated length and pre
 #### Scenario: Interrupted or corrupt checkpoint
 - **WHEN** the payload is oversized, truncated, from another build or invalid after decompression
 - **THEN** it cannot displace the valid same-build backup and staging memory is released
+
+#### Scenario: Slow browser frame during a restart trial
+- **WHEN** the Unity checkpoint trial reports success before its frame has returned to the browser
+- **THEN** the browser runner starts its persistence delay after that frame and still requires the next launch to restore the expected data
