@@ -150,7 +150,8 @@ namespace Hills
         void ShowWork(Site site)
         {
             if(site.Kind==Kind.Hall && !layout.Merchant) DisplaySamples(true);
-            ShowRoomStock(site);
+            var work=site.Kind is Kind.Bakery or Kind.Windmill ? Workbench(site)?.Work : null;
+            ShowRoomStock(site,work?.Step ?? BatchStep.Waiting);
             Worker first=town.InsideAtWork(site);
             bool school=site.Kind==Kind.School;
             Worker second=first?.Task is Work.Gather or Work.Studying ? town.InsideAtWork(site,first) : null;
@@ -165,8 +166,8 @@ namespace Hills
             }
             // The world clock already stops for pause and reduced motion.
             float t=first==null ? 0 : clock;
-            float stroke=Sin(t*6);
-            PoseAtBench(operatorAtBench,first,1,.69f+.30f*stroke);
+            float stroke=work?.Stroke ?? Sin(t*6);
+            PoseAtBench(operatorAtBench,first,1,work==null ? .69f+.30f*stroke : 0);
             PoseAtBench(guest,second,-1,.44f-.26f*stroke);
             PoseAtBench(thirdScholar,third,1,.53f+.24f*Cos(t*5));
             if(third!=null)
@@ -183,13 +184,28 @@ namespace Hills
             switch(site.Kind)
             {
                 case Kind.Bakery:
-                    drive.localPosition=new Vector3(.25f,.802f,.17f*stroke);
-                    drive.localRotation=Quaternion.Euler(stroke*100,0,0);
+                    drive.gameObject.SetActive(work?.Step!=BatchStep.Baking);
+                    drive.localPosition=new Vector3(.24f+.115f*stroke,.851f,0);
+                    drive.localRotation=Quaternion.Euler(0,-90,0)*Quaternion.Euler(-64*stroke,0,0);
                     break;
                 case Kind.Windmill:
                     drive.localPosition=Vector3.up*.486f;
-                    drive.localRotation=Quaternion.Euler(0,t*95,0);
+                    drive.localRotation=Quaternion.Euler(0,work?.Turn ?? 0,0);
                     break;
+            }
+            if(first!=null && work?.Step==BatchStep.Baking)
+            {
+                var body=operatorAtBench.Body;
+                var toward=flame.position-body.position;
+                toward.y=0;
+                body.rotation=Quaternion.LookRotation(toward);
+            }
+            if(first!=null && work?.Person==first && (work.Milling || work.Rolling))
+            {
+                var body=operatorAtBench.Body;
+                var point=work.Rolling ? drive.position : apparatus.TransformPoint(new Vector3(.47f,.87f,0));
+                var local=body.InverseTransformPoint(point);
+                operatorAtBench.Rig.Pose(0,0,Good.None,0,.24f-.11f*stroke,0,0,ResidentRig.Hold.Roll,local);
             }
         }
     }

@@ -192,3 +192,15 @@ Passed the full Release simulation suite (`dotnet run --project Tests -c Release
 The player checked the palm centre and work direction, two contact events, silence on pause and restore, and eight views of the knot. In this close layout a neighbouring roof blocks some angles. Rotate to see along the rows. The [barley run](../../../captures/BreadJourney/GrainReducedTie.jpg) used reduced motion, a distant cut and a muted knot. The carrot control kept its hoe and [basket](../../../captures/BreadJourney/GrainBasket.jpg). These checks ran in Mac windows at 1280×720, 390×844 and 844×390. They check sound triggers. Speaker balance remains untested. Physical touch and Web were not exercised.
 
 The same ProofMac build passed `bread-shift`, `fields`, `roots` and `food-cart` at 1280×720. The next check is the mill taking its first grain and putting flour out for collection.
+
+### Mill and oven checks within 3.1.1
+
+- [x] Follow the input, stone and sails to the flour output. Compare the room and the map.
+- [x] Follow rolling and kneading through baking to counter or carrier. Verify the hands and actual bonus batch.
+- [x] Check pause, reload, suspension, shortened work, distance, reduced motion and mute. Recheck rooms, deliveries and the full bread shift. Leave 3.1.1 open through supper.
+
+**Replay.** Run the packaged Mac player with `-valleyScenario bread-work` and `-valleyProof`. Inspect the [turning stone and sails](../../../captures/BreadJourney/BatchMill7.jpg), suspend the mill and restore the same job. Open [Inside](../../../captures/BreadJourney/BatchStone.jpg). Milling yields [two sacks](../../../captures/BreadJourney/BatchFlour.jpg) for one grain. Follow one sack to the [counter](../../../captures/BreadJourney/BatchRoll7.jpg) and compare [the room](../../../captures/BreadJourney/BatchRolling.jpg). Suspend and restore the baker. At [31 ticks left](../../../captures/BreadJourney/BatchLastRoll.jpg) both palms still grip the pin. At [30](../../../captures/BreadJourney/BatchIntoOven.jpg) the pin stops and the dough is [in the oven](../../../captures/BreadJourney/BatchInsideOven.jpg). The production record still shows zero bread until [the three-loaf batch](../../../captures/BreadJourney/BatchCounter.jpg) are ready. A [shortened shift](../../../captures/BreadJourney/BatchShortShift.jpg) also retains its [oven phase](../../../captures/BreadJourney/BatchShortBake.jpg).
+
+Passed at 1280×720, 390×844 and 844×390 on a Mac. The replay compares eight angles per workshop, hand placement, shelf and carrier counts, pause, same-build restore, suspension, reduced motion, mute, distance and room sound triggers. The walls hide some work from the rear. The front and side views show the benches. Physical touch, speaker balance and Web were not tested.
+
+The same Unity 6000.3.31f1 ProofMac build passed `interior-work`, `room-supplies`, `bread-shift`, `food-cart`, `rack-transfers`, `research-rewards` and `grain-bind` at 1280×720. The remaining 3.1.1 check is supper collection against the actual diners.
