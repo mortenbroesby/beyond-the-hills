@@ -105,6 +105,20 @@ namespace Hills
                 case 16:
                     GuestAction("Back");
                     GuestAction("Leave inn");
+                    if(!WalkingMode || panel!=Panel.Map || !town.AtInn) throw new Exception("Leave on foot");
+                    Shot("Outside");
+                    break;
+                case 17:
+                case 18:
+                    steering=step==17;
+                    if(steering) Steer(UnityEngine.Vector2.right*36);
+                    else stickInput=UnityEngine.Vector2.zero;
+                    RefreshScreen();
+                    if(ShowProofStick && (StickCentre!=new UnityEngine.Vector2(70,H-70) || steering && thumb.x!=36))
+                        throw new Exception("Keep the boot anchored after leaving");
+                    Shot(steering ? "Drag" : "Release");
+                    break;
+                case 19:
                     StartValley(saved);
                     if(!town.CourtyardLit || town.Visits!=1) throw new Exception("Lost night");
                     Shot("Return"); break;
