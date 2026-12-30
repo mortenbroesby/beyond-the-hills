@@ -335,3 +335,9 @@ ProofMac passed service-work at 1280×720, 390×844 and 844×390. Desktop replay
 **Construction replay.** Before the change the trestle replay reached the foundation without a sound. In the packaged Mac player the first [hammer sound](../../../captures/WorkShifts/BuildPeg.jpg) now coincides with the tool face reaching the peg. Test the hold, pause and [suspension](../../../captures/WorkShifts/BuildStopped.jpg). Recover at the peg, mute, use reduced motion, move the camera away and advance 0.6 seconds in one step. No missed contacts played. Verify the [saw in the cut](../../../captures/WorkShifts/BuildKerf.jpg), silence while [lifting the board](../../../captures/WorkShifts/BuildFitting.jpg), the [finished home](../../../captures/WorkShifts/BuildRoof.jpg), the [shell](../../../captures/WorkShifts/BuildShell.jpg) and [salvage](../../../captures/WorkShifts/BuildCleared.jpg). A separate [full roster](../../../captures/WorkShifts/BuildHand.jpg) supplied three builders for two loan hammers. The third used a plane and both loans returned.
 
 ProofMac passed trestle at 1280×720, 390×844 and 844×390. Desktop worker-motion, crew, teacher, service-work, trade-contacts, furnace-contacts, outdoor-work and bridge-margin passed. Auditioned the synthesized effects separately. Source playback checks do not measure the speaker mix. No Web or physical phone checks. A stopped foundation can still look like a pause between deliveries. Keep visible yard stops, repairs, power and busy village comparisons open under W3 and W4.
+
+### Yard stops within W3
+
+- [ ] Y1 Compare missing and protected goods, a real dispatch, arrival, clearing, suspension and completion with the supply rules.
+- [ ] Y2 Fit the existing stands to each yard and check four facings, pause, recovery, cancellation and resumption.
+- [ ] Y3 Inspect the same site through eight camera angles and three window sizes, then repeat affected player and simulation checks.
