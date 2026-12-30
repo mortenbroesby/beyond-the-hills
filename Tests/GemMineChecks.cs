@@ -117,6 +117,18 @@ static class GemMineChecks
                 Check(c.Found(i) && !t.MineCaveOre() && !t.SellGem(i),"record found gem and require merchant");
             }
             Check(c.Gems[i]==2 && t.Workers[0].Gear==Gear.Axe,"loan pick stays underground");
+            var guest=Restore(t);
+            var crop=Town.RootCrop(i);
+            int before=guest.Seeds(crop);
+            Check(!guest.TakeRootSeeds(i,true) && guest.TakeRootSeeds(i,false) && guest.Seeds(crop)==before+3 &&
+                guest.Cave.Gems[i]==2 && !guest.TakeRootSeeds(i,false),"one gift per discovery");
+            guest=Restore(guest);
+            Check(guest.RootStart(crop) && guest.TakeRootSeeds(i,true) && guest.TakeRootSeeds(i,true) &&
+                !guest.TakeRootSeeds(i,true) && guest.Seeds(crop)==before+9 && guest.Cave.Gems[i]==0,"paid restock");
+            guest.LeaveCave();
+            Check(!guest.TakeRootSeeds(i,true) && Restore(guest).RootStart(crop),"carry the secret home");
+            guest.Cave.RootSecrets|=1<<GemMine.Levels;
+            Check(!guest.ValidCave(),"reject unknown secrets");
             Stand(c,c.Floor.DownX,c.Floor.DownZ+1);
             if(!c.Floor.HasDown)
             {

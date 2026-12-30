@@ -416,7 +416,7 @@ namespace Hills
             get
             {
 #if VALLEY_PROOF
-                return proof && (scenario is "mail" or "river-opening" or "role-tab" or "worker-card" or "phone" or "today" or "hillside" or "clear-site" or "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "meadow-map" or "crops" or "work-menu" or "dock" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "targets" or "gem-mine" or "lessons" or "energy") && Screen.width<=900 && Screen.height<=900;
+                return proof && (scenario is "mail" or "river-opening" or "role-tab" or "worker-card" or "phone" or "today" or "hillside" or "clear-site" or "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "meadow-map" or "crops" or "work-menu" or "dock" or "red-door" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "targets" or "gem-mine" or "lessons" or "energy") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
 #endif

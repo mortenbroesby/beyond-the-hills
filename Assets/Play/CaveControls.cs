@@ -109,7 +109,12 @@ namespace Hills
             string action=cover ? "Break rock" : gem ? "Mine "+GemMine.GemNames[c.VeinGem].ToLowerInvariant() :
                 mining ? "Mine "+c.VeinOre.ToString().ToLowerInvariant() :
                 c.NearDown ? "Climb down" : null;
-            if(action==null) return;
+            if(action==null)
+            {
+                if(!paused && c.Ready && c.FoundCount>0 && Button(W-174,H-78,162,"Red door",true,h:56))
+                    OpenRedDoor();
+                return;
+            }
             float left=W-244,y=H-112;
             HudPanel(left,y,236,104);
             string hint=!mining ? "Down to level "+(c.Level+2) :

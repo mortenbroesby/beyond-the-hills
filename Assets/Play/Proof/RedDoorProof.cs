@@ -8,68 +8,81 @@ namespace Hills
     {
         ProofAction CheckRedDoor(int step)
         {
-            if(step==1) OpenRedDoor();
-            var v=redDoor;
-            if(v!=null && v.chat!=Chat.None) v.Step(Vector2.zero,.2f,false);
+            void Tap(float x,float y)
+            {
+                var v=redDoor;
+                var point=Rect.NormalizedToPoint(fullScreen,new Vector2((x-v.Left)/v.Span,y/v.Height));
+                VisitPointer(1,point,true,false);
+                VisitPointer(1,point,false,true);
+            }
             switch(step)
             {
+                case 1:
+                    StartValley(null,Town.NewJourney(9));
+                    WalkIntoCave();
+                    var d=town.Cave.Floor.Deposits[0];
+                    MinePosition(d.x+1,d.z);
+                    GuestAction("Mine quartz");
+                    Advance(4);
+                    MinePosition(0,town.Cave.Floor.UpZ-1);
+                    Shot("Cave");
+                    break;
+                case 2: GuestAction("Red door"); break;
                 case 3: Shot("Visit"); break;
-                case 4:
-                    VisitPointer(1,VisitStick,true,false);
-                    VisitPointer(1,VisitStick+Vector2.right*38,false,false);
-                    v.Step(v.stick,.06f,false);
-                    if(v.feet.x<=.411f) throw new Exception("Stick did not walk");
-                    Shot("Walk");
+                case 4: Tap(.5f,.26f); Shot("Liv"); break;
+                case 5: GuestAction("Shop"); Shot("Shop"); break;
+                case 6: GuestAction("Hear riddle"); Shot("Riddle"); break;
+                case 7: GuestAction("Look around"); break;
+                case 8:
+                    Tap(.5f,.68f);
+                    if(redDoor.chat!=Chat.Inspect || town.Cave.Learned(0)) throw new Exception("Wrong answer awarded");
+                    GuestAction("Back");
+                    var start=new Vector2(W*.9f,H*.4f);
+                    VisitPointer(1,start,true,false);
+                    VisitPointer(1,start-Vector2.right*W*.8f,false,true);
+                    if(redDoor.chat!=Chat.Searching) throw new Exception("Pan selected a shelf");
+                    redDoor.Pan(1);
+                    Shot("Kettle");
                     break;
-                case 5:
-                    VisitPointer(1,VisitStick,false,true);
-                    if(v.stick!=Vector2.zero) throw new Exception("Stick held");
-                    VisitPointer(1,Rect.NormalizedToPoint(fullScreen,Rect.PointToNormalized(v.view,new Vector2(.5f,.3f))),true,false);
-                    Shot("Liv");
+                case 9: Tap(.94f,.35f); Shot("Answer"); break;
+                case 10:
+                    int seeds=town.MixedSeeds;
+                    GuestAction("Take seeds");
+                    if(!town.Cave.Learned(0) || town.MixedSeeds!=seeds+3 || town.Cave.Gems[0]!=1 ||
+                        redDoor.saveFailed) throw new Exception("Gift or checkpoint");
+                    Shot("Gift");
                     break;
-                case 6: GuestAction("Shop"); Shot("Shop"); break;
-                case 7: GuestAction("Moonstone"); Shot("Trade"); break;
-                case 8: GuestAction("Cancel"); break;
-                case 9:
-                    if(v.Bread!=2) throw new Exception("Spent on cancel");
-                    GuestAction("Moonstone");
+                case 11: GuestAction("Shop"); break;
+                case 12: GuestAction("Restock"); Shot("Trade"); break;
+                case 13:
+                    GuestAction("Cancel");
+                    if(town.Cave.Gems[0]!=1) throw new Exception("Spent on cancel");
                     break;
-                case 10: GuestAction("Give 1 loaf"); break;
-                case 11:
-                    if(v.Bread!=1 || !v.stone) throw new Exception("Moonstone exchange");
-                    v.target=new Vector2(.254f,.71f);
-                    for(int i=0;i<30;i++) v.Step(Vector2.zero,.05f,false);
-                    GuestAction("Gem shelf");
+                case 14: GuestAction("Restock"); break;
+                case 15:
+                    GuestAction("Trade");
+                    if(town.Cave.Gems[0]!=0 || redDoor.saveFailed) throw new Exception("Barter");
                     break;
-                case 12:
-                    v.Step(Vector2.zero,.05f,false);
-                    if(v.magic!=1) throw new Exception("Gem shelf unlit");
-                    Shot("Moonlight");
+                case 16: GuestAction("Done"); break;
+                case 17:
+                    redDoor.Pan(-1);
+                    Tap(.1f,.32f);
+                    Shot("Exit");
                     break;
-                case 13: GuestAction("Back"); break;
-                case 14:
-                    for(int i=0;i<18;i++) v.Step(Vector2.right,.05f,false);
+                case 18: GuestAction("Stay"); break;
+                case 19: GuestAction("Outside"); break;
+                case 20: GuestAction("Leave"); break;
+                case 21:
+                    if(redDoor!=null || panel!=Panel.Cave || !town.Cave.Active) throw new Exception("Lost expedition");
+                    GuestAction("Red door");
                     GuestAction("Talk to Liv");
+                    GuestAction("Shop");
+                    Shot("Revisit");
                     break;
-                case 15: GuestAction("Shop"); break;
-                case 16: GuestAction("Midnight seed"); break;
-                case 17: GuestAction("Give 1 loaf"); break;
-                case 18:
-                    for(int i=0;i<20;i++) v.Step(Vector2.right,.05f,false);
-                    GuestAction("Seed cabinet");
-                    break;
-                case 19:
-                    if(v.Bread!=0 || v.magic!=2) throw new Exception("Midnight seed exchange");
-                    v.Step(Vector2.zero,.05f,false);
-                    Shot("Bloom");
-                    break;
-                case 20: GuestAction("Back"); break;
-                case 21: GuestAction("Outside"); Shot("Exit"); break;
-                case 22: GuestAction("Stay"); break;
-                case 23: GuestAction("Outside"); break;
-                case 24: GuestAction("Leave"); break;
-                case 25:
-                    if(v!=null || playing || panel!=Panel.Title) throw new Exception("Lost title");
+                case 22: GuestAction("Back"); GuestAction("Outside"); GuestAction("Leave"); break;
+                case 23: GuestAction("Return home"); break;
+                case 24:
+                    if(!town.RootStart(Crop.Turnip) || town.Cave.Active) throw new Exception("Lost seeds");
                     Shot("Return");
                     break;
             }

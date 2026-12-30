@@ -63,7 +63,6 @@ namespace Hills
 
         void OnDestroy()
         {
-            CloseRedDoor();
             ReleaseSkiff();
             ReleasePortraits();
             if(InFilm) riverFilm.Destroy();

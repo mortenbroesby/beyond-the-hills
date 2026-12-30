@@ -115,7 +115,7 @@ namespace Hills
         }
 #endif
 
-        void DetailResidents()
+        void DetailLandscape()
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
             if(!requestedResidentMaps)
@@ -124,13 +124,6 @@ namespace Hills
                 SetResidentMaps(Resources.Load<Texture2D>("RunaColour"),Resources.Load<Texture2D>("RunaRelief"));
                 StartCoroutine(LoadResidentMaps());
             }
-#endif
-        }
-
-        void DetailLandscape()
-        {
-            DetailResidents();
-#if UNITY_WEBGL && !UNITY_EDITOR
             foreach(string key in new[]{"Grass","Clover"})
             {
                 if(details.TryGetValue(key,out var full)) world.SetGroundArt(key,full);

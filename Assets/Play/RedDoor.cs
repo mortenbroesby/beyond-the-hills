@@ -6,125 +6,133 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         DoorVisit redDoor;
+        Texture2D shopPainting;
+
         void OpenRedDoor()
         {
-            DetailResidents();
-            daylight=MenuSettled;
-            var visit=redDoor=new DoorVisit();
-            visit.room.mainTexture=Illustration("RedDoor",t=> { if(visit.room) visit.room.mainTexture=t; });
-            visit.Step(Vector2.zero,0,reduced);
+            if(!playing) daylight=MenuSettled;
+            shopPainting??=Illustration("RedDoor",t=>shopPainting=t);
+            var visitor=playing ? town : Town.NewJourney(9);
+            if(!playing)
+            {
+                // A direct preview has no checkpoint and never replaces the live town.
+                visitor.Cave.Active=true;
+                for(int i=0;i<GemMine.Levels;i++)
+                    visitor.Cave.Gems[i]=visitor.Cave.MinedMasks[i]=1;
+            }
+            redDoor=new DoorVisit(visitor);
         }
 
-        void CloseRedDoor()
-        {
-            if(redDoor==null) return;
-            redDoor.Release();
-            redDoor=null;
-        }
-
-        enum Shelf { Door, Stones, Liv, Seeds, Stove }
-        enum Chat { None, Welcome, Offers, Stone, Seed, Inspect, Farewell }
+        enum Shelf { Door, Stones, Liv, Seeds, Stove, Lamp, Scales, Rug }
+        enum Chat { None, Welcome, Offers, Riddle, Searching, Answer, Trade, Learned, Inspect, Farewell }
         sealed class DoorVisit
         {
-            const float Aspect=16f/9;
-            readonly GameObject stage=new GameObject("Under the roots");
-            readonly ResidentRig rig=new ResidentRig(Worker.HeroFace,"Runa");
-            readonly Material cloth=ResidentRig.Cloth();
-            internal readonly Material room=new Material(Resources.Load<Shader>("RedDoor"));
-            readonly Transform floor,hero;
-            readonly float height;
-            internal Rect view;
-            internal Vector2 feet=new Vector2(.411f,.79f),stick;
-            internal Vector2? target;
-            internal int finger=-2,magic;
+            internal readonly Town visitor;
+            internal GemMine Mine=>visitor.Cave;
             internal Chat chat;
             internal Shelf focus;
-            internal bool stone,seed;
-            internal int Bread=>2-(stone?1:0)-(seed?1:0);
-            float stride,weight,yaw=22,clock;
+            internal int gem, finger=-2;
+            internal float centre=.5f, origin;
+            internal Vector2 press;
+            internal bool dragged, saveFailed, seeking;
 
-            internal DoorVisit()
+            internal DoorVisit(Town visitor)
             {
-                var lens=stage.AddComponent<Camera>();
-                lens.orthographic=true;
-                lens.orthographicSize=.5f;
-                lens.depth=5;
-                lens.cullingMask=1<<28;
-                lens.clearFlags=CameraClearFlags.SolidColor;
-                var quad=GameObject.CreatePrimitive(PrimitiveType.Quad);
-                Destroy(quad.GetComponent<Collider>());
-                quad.GetComponent<MeshRenderer>().sharedMaterial=room;
-                floor=quad.transform;
-                var actor=new GameObject("Runa");
-                actor.AddComponent<MeshFilter>().sharedMesh=rig.Skin;
-                actor.AddComponent<MeshRenderer>().sharedMaterial=cloth;
-                hero=actor.transform;
-                foreach(var piece in new[]{quad,actor})
-                {
-                    piece.layer=28;
-                    piece.transform.SetParent(stage.transform,false);
-                }
-                floor.localPosition=Vector3.forward*13;
-                rig.Pose(0,0,Good.None,0);
-                height=rig.Skin.bounds.size.y;
+                this.visitor=visitor;
+                for(int i=0;i<GemMine.Levels;i++)
+                    if(Mine.Found(i) && !Mine.Learned(i)) { gem=i; return; }
+                for(int i=0;i<GemMine.Levels;i++)
+                    if(Mine.Found(i)) { gem=i; return; }
             }
 
-            internal void Release()
-            {
-                stage.SetActive(false);
-                Destroy(stage);
-                Destroy(rig.Skin);
-                Destroy(room);
-                Destroy(cloth);
-            }
+            internal static readonly (Shelf answer,string clue,string hint,string name)[] Tales={
+                (Shelf.Stove,"I sing when I’m full of water.","Find my copper hat above the fire.","Ember turnips"),
+                (Shelf.Rug,"Two birds that never leave the floor.","They nest in a circle of red wool.","Songbird flax"),
+                (Shelf.Scales,"A pair of bowls that never feed me.","A feather tips the balance.","Brass carrots"),
+                (Shelf.Lamp,"I wear a skirt of copper and stars.","I hang above Liv’s ears.","Starlit herbs"),
+                (Shelf.Seeds,"Nine little beds without a quilt.","Look beneath the painted flowers.","Dusk potatoes"),
+                (Shelf.Stones,"I keep a piece of winter all summer.","Find the ice that never melts.","Frost barley")
+            };
 
-            internal static Shelf Station(float x)=> x<.171f ? Shelf.Door : x<.35f ? Shelf.Stones :
-                x<.65f ? Shelf.Liv : x<.865f ? Shelf.Seeds : Shelf.Stove;
+            internal static Shelf ObjectAt(Vector2 p)
+            {
+                if(p.y>.545f) return Shelf.Rug;
+                if(p.x<.17f) return Shelf.Door;
+                if(p.x<.35f) return Shelf.Stones;
+                if(p.x>.87f) return Shelf.Stove;
+                if(p.x>.65f) return Shelf.Seeds;
+                if(p.y<.14f) return Shelf.Lamp;
+                if(p.x>.565f && p.y>.23f) return Shelf.Scales;
+                return Shelf.Liv;
+            }
 
             internal void Examine(Shelf place)
             {
-                target=null;
-                stick=Vector2.zero;
-                finger=-2;
+                seeking=chat==Chat.Searching;
                 focus=place;
-                float look=place switch { Shelf.Door=>.095f, Shelf.Stones=>.265f, Shelf.Liv=>.5f,
-                    Shelf.Seeds=>.76f, _=>.935f };
-                yaw=Atan2((look-feet.x)*Aspect,feet.y-.39f)*Rad2Deg;
-                chat=place==Shelf.Liv ? Chat.Welcome : place==Shelf.Door ? Chat.Farewell : Chat.Inspect;
+                chat=place switch {
+                    Shelf.Door=>Chat.Farewell, Shelf.Liv=>Chat.Welcome,
+                    _ when chat==Chat.Searching && Tales[gem].answer==place=>Chat.Answer,
+                    _=>Chat.Inspect
+                };
             }
+            internal bool Exploring=>chat is Chat.None or Chat.Searching;
+            internal float Span=>Min(1,Screen.width*9f/(Screen.height*16));
+            internal float Height=>Min(1,Screen.height*16f/(Screen.width*9));
+            internal float Left=>Clamp(centre-Span/2,0,1-Span);
+            internal void Pan(float delta)=>centre=Clamp(Left+Span/2+delta,Span/2,1-Span/2);
+        }
 
-            internal void Step(Vector2 input,float dt,bool reduced)
+        void VisitInput()
+        {
+            LayoutHud();
+            var v=redDoor;
+            if(!playing) daylight=MenuSettled;
+            if(Input.GetKeyDown(KeyCode.Escape))
             {
-                float aspect=(float)Screen.width/Screen.height;
-                float w=Min(1,aspect/Aspect),h=Min(1,Aspect/aspect);
-                var old=feet;
-                if(input!=Vector2.zero) target=null;
-                var delta=target.HasValue ? target.Value-feet : input;
-                delta.x*=Aspect;
-                if(target.HasValue && delta.magnitude<.002f) target=null;
-                delta=target.HasValue ? Vector2.ClampMagnitude(delta,.47f*dt) : input.normalized*(.47f*dt);
-                feet.x=Clamp(feet.x+delta.x/Aspect,.064f,.936f);
-                feet.y=Clamp(feet.y+delta.y,.617f,.85f);
-                var move=feet-old;
-                move.x*=Aspect;
-                if(move.sqrMagnitude>0) yaw=Atan2(move.x,-move.y)*Rad2Deg;
-                stride+=move.magnitude*2.7f;
-                float previous=weight;
-                weight=MoveTowards(weight,move.sqrMagnitude>0 ? 1:0,dt*9);
-                if(previous>0 || weight>0) rig.Pose(stride,weight,Good.None,0);
-                // Keep Liv visible beside Runa when the narrow camera tracks her.
-                float left=Clamp(feet.x-w*.41f,0,1-w);
-                view=new Rect(left,Clamp(feet.y-.858f*h,0,1-h),w,h);
-                float size=Lerp(.32f,.48f,InverseLerp(.61f,.85f,feet.y))/height/h;
-                hero.localScale=Vector3.one*size;
-                hero.localRotation=Quaternion.Slerp(hero.localRotation,Quaternion.Euler(12,0,0)*Quaternion.Euler(0,yaw,0),
-                    dt==0 || reduced ? 1 : 1-Exp(-dt*20));
-                hero.localPosition=new Vector3(((feet.x-left)/w-.5f)*aspect,.5f-(feet.y-view.y)/h-rig.Skin.bounds.min.y*size,10);
-                floor.localScale=new Vector3(aspect,1,1);
-                if(!reduced) clock+=dt;
-                room.SetVector("_View",new Vector4(left,view.y,w,h));
-                room.SetVector("_Foot",new Vector4(feet.x,feet.y,clock,magic));
+                if(v.chat==Chat.None) v.Examine(Shelf.Door);
+                else v.chat=Chat.None;
+                return;
             }
+            if(!v.Exploring) { v.finger=-2; return; }
+            if(Input.GetKeyDown(KeyCode.LeftArrow)) v.Pan(-.2f);
+            if(Input.GetKeyDown(KeyCode.RightArrow)) v.Pan(.2f);
+            if(Input.touchCount==0)
+            {
+                if(v.finger>=0) v.finger=-2;
+                VisitPointer(-1,HudPoint(Input.mousePosition),Input.GetMouseButtonDown(0),Input.GetMouseButtonUp(0));
+            }
+            for(int i=0;i<Input.touchCount;i++)
+            {
+                var t=Input.GetTouch(i);
+                if(t.phase==TouchPhase.Canceled)
+                {
+                    if(t.fingerId==v.finger) v.finger=-2;
+                    continue;
+                }
+                VisitPointer(t.fingerId,HudPoint(t.position),t.phase==TouchPhase.Began,t.phase==TouchPhase.Ended);
+            }
+        }
+
+        void VisitPointer(int id,Vector2 p,bool down,bool up)
+        {
+            var v=redDoor;
+            if(down && v.finger==-2 && v.Exploring)
+            {
+                if(p.y>H-86 || p.y<65 && (p.x<142 || p.x>W-142)) return;
+                v.press=p;
+                v.origin=v.Left;
+                v.finger=id;
+                v.dragged=false;
+            }
+            if(v.finger!=id) return;
+            if(Vector2.Distance(v.press,p)>8) v.dragged=true;
+            if(v.dragged) v.Pan(v.origin-v.Left+(v.press.x-p.x)*v.Span/fullScreen.width);
+            if(!up) return;
+            v.finger=-2;
+            if(v.dragged) return;
+            var at=Rect.PointToNormalized(fullScreen,p);
+            v.Examine(DoorVisit.ObjectAt(new Vector2(v.Left+at.x*v.Span,at.y*v.Height)));
         }
     }
 }
