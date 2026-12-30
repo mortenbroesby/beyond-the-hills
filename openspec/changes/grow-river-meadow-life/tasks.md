@@ -7,11 +7,11 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 ## M1 · A builder remembers a teacher (08, 12, 19)
 
 - [ ] 1.1 As a planner I can pair a beginner with a skilled worker to train faster.
-  - [ ] 1.1.1 Compare solo, shared, interrupted, travelling and unrelated workers. Check both crew orders, capped learning and no cascading lessons.
-  - [ ] 1.1.2 Award practice on completion and verify the trained worker's next job is faster without changing the present bill.
+  - [x] 1.1.1 Compare solo, shared, interrupted, travelling and unrelated workers. Check both crew orders, capped learning and no cascading lessons.
+  - [x] 1.1.2 Award practice on completion and verify the trained worker's next job is faster without changing the present bill.
 - [ ] 1.2 As Runa I can recognise that relationship after the work ends.
-  - [ ] 1.2.1 Preserve the first teacher through another job and restore. Reject impossible memories.
-  - [ ] 1.2.2 Hear the teacher named and see the pair choose a walk. Confirm stronger friendships still win.
+  - [x] 1.2.1 Preserve the first teacher through another job and restore. Reject impossible memories.
+  - [x] 1.2.2 Hear the teacher named and see the pair choose a walk. Confirm stronger friendships still win.
   - [ ] 1.2.3 Replay Builders → Details → greeting → walk in the player. Compare a solo control.
 
 ## M2 · Eight lives from dawn to night (08, 13, 18, 28, 30)
@@ -93,3 +93,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 - [ ] M7 accepted
 - [ ] M8 accepted
 - [ ] Entire epic implemented, integrated, verified and accepted. No deferred story counts as complete.
+
+## M1 verification log
+
+The original code failed the new two-point assertion in SettlementPolicyChecks. On .NET 8, BuilderChecks completed the same cottage with one and two appointed builders and recovered 1/3 and 2/3 respectively. SettlementPolicyChecks checked the first teacher, capped 90/100 work time, ordering, travelling carriers and unrelated crews. CheckpointChecks and NeighbourWalkChecks exercised recovery, invalid memory, conversation and the companion tie. Replay with `dotnet run --project Tests -c Release`. [Player steps](../../../README.md#crews-and-storage). Open question for 1.2.3 — can players discover the lesson and still find the pair after clearing their appointments?

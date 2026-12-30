@@ -212,8 +212,28 @@ static class NeighbourWalkChecks
         }
     }
 
+    static void TeacherWalk()
+    {
+        var t=Village(4);
+        var learner=t.Workers[3];
+        var teacher=t.Workers[1];
+        Check(t.WalkOffer(learner).Friend!=teacher,"Before learning, choose by face");
+        learner.BuildingTeacher=teacher.Face+1;
+        learner.Practice[(int)Gear.Hammer]=2;
+        teacher.Practice[(int)Gear.Hammer]=Worker.Trained;
+        t=BreadRouteChecks.Copy(t);
+        learner=t.Workers[3];
+        teacher=t.Workers[1];
+        learner.Talks=3;
+        Check(t.ConversationWith(learner).Contains(teacher.Name) && t.WalkOffer(learner).Friend==teacher &&
+            t.Meetings(learner,teacher)==0,"Remember the teacher without inventing a meeting");
+        t.Friendships.Add(new Friendship { First=t.Workers[0].Face,Second=learner.Face,Times=1,LastDay=t.Day });
+        Check(t.WalkOffer(learner).Friend==t.Workers[0],"More meetings still win");
+    }
+
     internal static void Run()
     {
+        TeacherWalk();
         NamedRoutines();
         LifeAtHome();
         RotateWalks();

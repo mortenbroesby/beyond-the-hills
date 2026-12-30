@@ -31,6 +31,8 @@ namespace Hills
             int visits=w.Talks+w.InnTalks;
             if(visits<=1) return story.Hello;
             if(visits==2) return story.Later;
+            if(w.BuildingTeacher!=0 && visits%4==3)
+                return $"{ResidentName(w.BuildingTeacher-1)} taught me to set a peg. I still hear the rhythm.";
             var mate=Housemate(w);
             var friend=Closest(w);
             if(mate!=null && visits%2==1)
@@ -72,8 +74,9 @@ namespace Hills
             foreach(var other in Workers)
             {
                 if(other==guest || !FreeForWalk(other,scheduler)) continue;
-                // Shared housing breaks ties, without inventing a meeting.
-                int score=2*Meetings(guest,other)+(home!=null && HomeOf(other)==home ? 1 : 0);
+                // Prefer a housemate, then a teacher, when meeting counts match.
+                int score=4*Meetings(guest,other)+(home!=null && HomeOf(other)==home ? 2 : 0)
+                    +(guest.BuildingTeacher==other.Face+1 ? 1 : 0);
                 if(friend==null || score>best || score==best && other.Face<friend.Face)
                 {
                     friend=other;
