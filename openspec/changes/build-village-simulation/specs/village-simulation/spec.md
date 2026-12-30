@@ -67,3 +67,18 @@ Food and timber dispatch SHALL use live worker assignments, roster eligibility a
 #### Scenario: Competing mills and fuel
 - **WHEN** a carrier has committed the last available rack log to heating or a plank to a construction site
 - **THEN** another mill cannot spend that log or claim that plank and the construction report and dispatch agree on the outstanding bill
+
+### Requirement: Conditional batch timing
+A fixed crew forecast SHALL use worker movement ticks and recipe timing, state its assumptions and count only final receipts strictly before the deadline.
+
+#### Scenario: An oven is nearer the flour
+- **WHEN** a short flour trip ends at an oven with a long return to the Hall
+- **THEN** measure each loaf at the Hall and compare with service including a tie on tick 3400
+
+#### Scenario: A builder is available late
+- **WHEN** a plank reaches storage before the builder becomes free
+- **THEN** a faster saw alone cannot advance the final handoff and a cart with extra logs cannot double the first batch
+
+#### Scenario: A route or crew changes
+- **WHEN** a bridge is removed or an operator is lost
+- **THEN** a fresh query cannot rely on the previous completion time and neither query commits work

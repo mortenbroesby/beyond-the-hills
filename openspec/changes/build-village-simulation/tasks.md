@@ -82,3 +82,7 @@ Before switching callers, compared each decision in a temporary instrumented Rel
 Run `dotnet run -c Release --project Tests -- --claims`. The last slot excludes the owner's uncollected promise but still counts its loaded return. A diverted sack restored as a single Hall load, an arriving loaf missed that tick's supper, and firewood, fuel, two-log carts and competing sawmill orders retained their protections. The existing ConstructionBudgetChecks also verify an in-flight plank and a suspended order.
 
 At 1113699b against 4189e58b the full Release suite, 680 property cases, six VillageLab checks, all 36 settlement records and all three day digests and outcome counters passed. The M1 windmill release remained at day 1 tick 2508. Timings under concurrent Unity activity were unsuitable for performance claims.
+
+### M3 verification scope
+
+3.1 Compare the two real late flour routes and the three service boundary ticks. Requery a moved and missing bridge. 3.2 Compare fixed crew handoffs, one spare collector versus serial trips, bonus yield, skill and unstable power. 3.3 Follow shed to saw to Hall to site. Hold builder release fixed while varying machine speed. Check competing crew and material claims. All trials are observational with unchanged replay as the control.
