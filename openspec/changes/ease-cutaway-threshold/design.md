@@ -9,3 +9,7 @@ Transfer facing in the rotated building's coordinates, gait phase and weight. Al
 ## Risks
 
 Check both buildings and multiple orientations. Look for an orphaned roof, a second visitor, interruption of movement or controls, and a visible jump in the camera or feet.
+
+## Motion review
+
+The first player frames showed the ridge hanging above an empty wall. Clear from the roof down instead, with a shorter feather. Reverse the same cut when leaving. Use the actual rotated sill anchor when returning and dispose the closing floor before opening a different destination.
