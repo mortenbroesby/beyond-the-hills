@@ -30,7 +30,7 @@ The phone HUD SHALL present aligned brass edges around the clock, role switch an
 
 #### Scenario: Exploring in portrait
 - **WHEN** Runa walks in a founded village
-- **THEN** the clock and navigation share an uninterrupted rim and the approximately five percent smaller Village and Runa faces align at the right without reducing its touch target
+- **THEN** the clock and navigation share an uninterrupted rim and the approximately five percent smaller Village and Runa faces align at the right without reducing either touch target
 - **AND** the stationary boot surround flows smoothly onto the kit rail during rest, drag and release
 
 ### Requirement: Focus follows the face

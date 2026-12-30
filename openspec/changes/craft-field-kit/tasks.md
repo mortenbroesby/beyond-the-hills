@@ -14,10 +14,16 @@ Ran python3 Tools/check-openspec.py origin/main and openspec validate --all --st
 
 ## 2. Phone joins
 
-- [ ] 2.1 Align the clock and navigation, fit the smaller Village and Runa faces and preserve role gestures.
-- [ ] 2.2 Ease the joystick shoulder into the Field kit and inspect packaged portrait, landscape and desktop views.
+- [x] 2.1 Align the clock and navigation, fit the smaller Village and Runa faces and preserve role gestures.
+- [x] 2.2 Ease the joystick shoulder into the Field kit and inspect packaged portrait, landscape and desktop views.
 
 ## 3. Focused controls
 
-- [ ] 3.1 Match focus feedback to both role faces and shared screen and satin actions.
-- [ ] 3.2 Inspect focus transfer in packaged views and verify unchanged gestures and commands.
+- [x] 3.1 Match focus feedback to both role faces and shared screen and satin actions.
+- [x] 3.2 Inspect focus transfer in packaged views and verify unchanged gestures and commands.
+
+### Phone trim and focus evidence
+
+The previous generic focus rectangle failed the packaged role-tab check at 390×844. With the new treatment, ValleyBuild.ProofMac passed role-tab, dock and satin-menu at 390×844, 844×390 and 1280×720. The Runa and Village switch retains its 144×44 target, rejects vertical drags and accepts taps and horizontal swipes. ClockFocus shows focus leaving the switch. FoundedRest, FoundedDrag and FoundedRelease retain one stationary surround. The compact solo dock and separated wide layout retain their edge anchors. Focus on Settings Back uses an inset mark. Final polish moves the focus stroke inward at the right edge and clears the dialog shadow.
+
+Run python3 Tools/check-openspec.py origin/main and openspec validate --all --strict. Physical touch, WebGL and owner acceptance remain unverified for this pass.

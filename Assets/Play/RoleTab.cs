@@ -42,13 +42,15 @@ namespace Hills
             public HeaderTab() => generateVisualContent+=context=>
             {
                 var pen=context.painter2D;
-                float w=contentRect.width-.5f;
+                // Grow focus inward so the right edge stays flush with navigation.
+                float weight=highlighted ? 2.5f : 1;
+                float w=contentRect.width-weight*.5f;
                 pen.fillColor=FjordInk;
                 pen.strokeColor=highlighted ? Gold : Brass;
                 // The header already draws the separator. Leave this stroke open.
-                float bottom=contentRect.height-1;
-                float shoulder=w-115;
-                pen.lineWidth=highlighted ? 2.5f : 1;
+                float bottom=contentRect.height-.5f-weight*.5f;
+                float shoulder=contentRect.width-115.5f;
+                pen.lineWidth=weight;
                 pen.BeginPath();
                 pen.MoveTo(new Vector2(0,0));
                 pen.BezierCurveTo(new Vector2(shoulder*.48f,0),new Vector2(shoulder*.52f,bottom),new Vector2(shoulder,bottom));
@@ -62,7 +64,7 @@ namespace Hills
                 pen.lineWidth=2;
                 for(int d=-1;d<=1;d+=2)
                 {
-                    float y=bottom*.5f-3.8f*d,x=w-20;
+                    float y=20.5f-3.8f*d,x=contentRect.width-20.5f;
                     pen.BeginPath();
                     pen.MoveTo(new Vector2(x-8*d,y));
                     pen.LineTo(new Vector2(x+4*d,y));

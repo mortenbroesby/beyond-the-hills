@@ -328,7 +328,8 @@ namespace Hills
             var key=context.visualElement;
             if(key.panel?.focusController.focusedElement!=key || key.ClassListContains("role-tab")) return;
             var pen=context.painter2D;
-            float x=key.layout.width*.5f, y=key.layout.height-5;
+            // Dialog artwork includes a deeper shadow below its lower rim.
+            float x=key.layout.width*.5f, y=key.layout.height-(key.ClassListContains("face") ? 9 : 6);
             float span=Mathf.Min(15,x*.45f);
             pen.lineCap=LineCap.Round;
             pen.BeginPath();
