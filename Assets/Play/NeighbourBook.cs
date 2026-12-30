@@ -65,52 +65,45 @@ namespace Hills
 
         void NeighbourBook()
         {
-            float x=(W-370)/2,y=(H-492)/2;
-            HudPanel(x,y,370,492);
+            float height=Mathf.Min(H-16,680),x=(W-370)/2,top=(H-height)/2;
+            HudPanel(x,top,370,height);
             var w=town.Workers[bookIndex];
             var friend=town.Closest(w);
             var memory=town.Memory(w,friend);
             bool here=town.CanGreet(w);
             bool spoken=w.TalkDay==town.Day;
-            void Line(float top,float height,string text,int size=16,bool gold=false) =>
-                Label(x+9,y+top,352,height,text,size,true,gold ? Gold : Cream);
-            if(spoken)
-                Speech(x,y+10,w.Name,town.ConversationWith(w),w.Face,height:110);
-            else
-            {
-                Line(7,28,$"Neighbour book   ·   {bookIndex+1} of {town.Adults}",17,true);
-                Portrait(bookIndex,x+20,y+44,70);
-                Label(x+94,y+39,255,36,w.Name,23,true,Cream);
-                Label(x+90,y+72,270,24,$"{town.Interest(w)} · {town.VisitHour(w):00}:00",16,true,Gold);
-                Label(x+90,y+96,270,23,town.Companion(w) is Worker other ? CompanyLine(w,other) : w.Status,15,true,Cream);
-            }
-
-            Inset(new Rect(x+10,y+126,350,85),Walnut);
+            float y=top+height-492;
+            void Line(float offset,float h,string text,int size=16,bool gold=false) =>
+                Label(x+9,y+offset,352,h,text,size,true,gold ? Gold : Cream);
+            float banner=height-458;
+            Panorama(Vista.Inn,new Rect(x+10,top+10,350,banner));
+            float size=Mathf.Min(148,banner+14);
+            StoryFace(x+185-size/2,top+banner+17-size,size,w.Name,w.Face);
+            Line(52,30,w.Name,23);
+            if(!journalArt) journalArt=Resources.Load<Texture2D>("JournalArt");
+            var message=new Rect(x+10,y+84,350,spoken ? 76 : 58);
+            JournalPaper(message);
+            string words=spoken ? town.ConversationWith(w).Trim('“','”').Replace("\n"," ") : town.Wish(w);
+            Label(x+22,message.y+4,326,message.height-8,spoken ? "“"+words+"”" : words,16,true,Pen);
+            string home=town.Housemate(w) is string mate ? "Lives with "+mate : null;
+            string company=town.Companion(w) is Worker other ? CompanyLine(w,other) : home ?? w.Status;
+            Line(spoken ? 160 : 142,38,$"{town.Interest(w)} · {town.VisitHour(w):00}:00   ·   {bookIndex+1} of {town.Adults}\n"+company,14);
+            if(!spoken) Line(180,20,$"Talks {w.Talks} · "+(here ? "Close enough for a chat" : "Meet during a break or at the hall"),14,true);
             if(friend==null)
             {
-                Line(135,28,"Still getting to know the village",16,true);
-                Line(163,39,"Free neighbours chat at the hall after supper.\nA walk together counts too.",15);
+                ValleyItem(3,3,x+22,y+207,50);
+                Label(x+78,y+201,276,62,"Still getting to know the village\nNeighbours chat after supper or on walks.",15,true,Cream);
             }
             else
             {
-                Portrait(town.Workers.IndexOf(friend),x+21,y+143,50);
+                StoryFace(x+21,y+207,50,friend.Name,friend.Face);
                 string bond=memory.Times==1 ? "Acquaintances" : memory.Times<4 ? "Friends" : "Close friends";
-                Label(x+77,y+134,270,30,$"{friend.Name} · {bond}",17,true,Gold);
-                Label(x+77,y+164,270,40,(memory.Times==1 ? "First meeting" : $"{memory.Times} days together")+
+                Label(x+77,y+201,276,23,$"{friend.Name} · {bond}",16,true,Gold);
+                Label(x+77,y+224,276,39,(memory.Times==1 ? "First meeting" : $"{memory.Times} days together")+
                     $"\nDay {memory.LastDay} · {(memory.ByFire ? "Bonfire" : memory.PublicPlace==Friendship.Square ? "Square" : memory.PublicPlace==Friendship.Lantern ? "Lantern Inn" : BuildingName(memory.Place))}",15,true,Cream);
             }
-            string home=town.Housemate(w) is string mate ? "Lives with "+mate : null;
-            if(spoken) Line(215,51,$"{town.Interest(w)} · {town.VisitHour(w):00}:00   ·   {bookIndex+1} of {town.Adults}\n"+
-                (town.Companion(w) is Worker companion ? CompanyLine(w,companion) : home ?? w.Status),15);
-            else
-            {
-                Line(212,19,town.Wish(w),15,true);
-                Line(231,36,(home!=null ? $"{home}    ·    Talks {w.Talks}" :
-                    w.Talks==0 ? "You haven’t spoken yet" : $"Days talking with Runa · {w.Talks}")+
-                    (here ? "\nClose enough for a chat" : "\nMeet during a break or at the hall"),14);
-            }
             bool resting=w.Task==Work.Idle || w.Task is Work.Square or Work.Bonfire or Work.Recreation || w.Task==Work.Visit && w.Timer>0;
-            if(Button(x+10,y+270,172,"Follow "+w.Name,true,size:16))
+            if(Button(x+10,y+270,172,"Follow "+w.Name,false,size:16))
             {
                 SelectWorker(bookIndex);
                 zoom=PersonalZoom;
