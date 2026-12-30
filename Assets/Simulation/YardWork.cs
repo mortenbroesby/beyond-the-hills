@@ -59,6 +59,16 @@ namespace Hills
             m.Suspended ? WorkshopStop.Suspended :
             WorkshopMissing(m) ? WorkshopStop.Blocked : WorkshopStop.None;
 
+        Site FuelSource(YardMachine m) =>
+            WorkshopLogs>0 ? Sites[0] : NeedsHeatDelivery ? null : TimberRack(m.X,m.GateZ);
+
+        public WorkshopStop FuelStop(YardMachine m)
+        {
+            if(m.Suspended) return WorkshopStop.Suspended;
+            if(m.Ordered==0 || YardWorker(m)!=null) return WorkshopStop.None;
+            return CrewSize==0 || FuelSource(m)==null ? WorkshopStop.Blocked : WorkshopStop.None;
+        }
+
         public string MachineStatus(YardMachine m)
         {
             if(m.Suspended) return "Suspended";
@@ -66,7 +76,7 @@ namespace Hills
             if(m.Ordered>0)
             {
                 if(CrewSize==0) return "Assign a hauler";
-                if(WorkshopLogs==0 && HallLogSource()==null) return "Waiting for a spare log";
+                if(FuelSource(m)==null) return "Waiting for a spare log";
                 return "Waiting for a hauler";
             }
             if(m.Kind==Machine.Boiler)
@@ -131,7 +141,7 @@ namespace Hills
                     if(w.Task!=Work.Idle || w.Adventurer || HasHut(w)) continue;
                     int slot=FreeHaulSlot(w,carriers);
                     if(slot==0) continue;
-                    var source=WorkshopLogs>0 ? Sites[0] : NeedsHeatDelivery ? null : TimberRack(m.X,m.GateZ);
+                    var source=FuelSource(m);
                     if(source==null) break;
                     w.PickupX=source.X;
                     w.PickupZ=source.Z;
