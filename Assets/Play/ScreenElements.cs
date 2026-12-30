@@ -380,7 +380,7 @@ namespace Hills
         {
             canvas=artLayer;
             visualIndex=actionIndex=siteIndex=0;
-            showVillage=inlineWork=stackedWork=false;
+            fieldKit=showVillage=inlineWork=stackedWork=false;
             roleKey=null;
             personalTray=false;
             activityHeight=0;

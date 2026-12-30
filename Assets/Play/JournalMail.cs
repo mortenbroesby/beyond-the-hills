@@ -41,15 +41,17 @@ namespace Hills
             // Reserve the strip only when the book is available and the space is clear.
             float x=W-382;
             float y=roleKey==null ? 72 : BelowRole(x+370);
-            var bounds=new Rect(x,y,370,60);
+            var bounds=new Rect(x,y,370,126);
             foreach(var zone in zones) if(zone.Overlaps(bounds)) return;
             zones.Add(bounds);
             Box(new Rect(W-91,y-6,3,7),Brass,1);
-            Outline(bounds,Ink,Brass,16);
-            Label(x+8,y+6,180,24,"A note from Signe",17,true,Gold);
-            Label(x+8,y+30,180,21,"A place at supper",15,true,Cream);
-            if(MailButton(x+191,y+8,89,"Today",true)) OpenToday();
-            else if(MailButton(x+285,y+8,76,"Later")) town.AcknowledgeMail();
+            if(!journalArt) journalArt=Resources.Load<Texture2D>("JournalArt");
+            JournalPaper(bounds);
+            StoryFace(x+12,y+15,88,"Signe");
+            Label(x+96,y+10,260,32,"A letter from Signe",22,true,Pen,titleFont);
+            Label(x+98,y+42,258,25,"A place at supper",17,true,Sepia,titleFont);
+            if(MailButton(x+107,y+70,111,"Later",false)) town.AcknowledgeMail();
+            else if(MailButton(x+226,y+70,130,"Today",true)) OpenToday();
         }
 
         bool SigneMissions => reading==Letter.Signe && town.SoloJourney;

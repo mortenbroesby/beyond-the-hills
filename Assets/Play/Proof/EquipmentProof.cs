@@ -6,6 +6,71 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckKitUi(int step)
+        {
+            void Touch(GestureType type,Vector2 point) =>
+                PackInput(new ListGesture {type=type,mousePosition=point});
+            switch(step)
+            {
+                case 1:
+                    CheckSawFeed(1);
+                    var sawyer=town.Workers.Find(w=>w.SiteIndex==2 && w.Task==Work.Processing && w.Product==Good.Plank);
+                    if(sawyer==null) throw new Exception("Missing operator");
+                    int half=sawyer.Timer/2;
+                    for(int i=0;i<half;i++) town.Tick(.05f);
+                    world.Refresh(.2f);
+                    SelectSite(2,true);
+                    break;
+                case 3:
+                    if(SelectedSite?.Kind!=Kind.Sawmill) throw new Exception("Missing mill");
+                    Shot("Sawmill");
+                    break;
+                case 4:
+                    StartValley(null,Town.NewJourney(9));
+                    Map();
+                    var packer=town.Workers[town.Controlled];
+                    if(!packer.Add(Good.Stone,4) || !packer.Add(Good.Plank,2) || !packer.Add(Good.Bread,2) ||
+                        !packer.Add(Good.Flour,3) || !packer.Add(Good.Grain,3,true) || !packer.AddOre(2))
+                        throw new Exception("Pack preview supplies");
+                    Open(Panel.Pack);
+                    break;
+                case 6:
+                    if(listOwner!=Panel.Pack || listLimit<=0 || viewport.panel.Pick(viewport.worldBound.center)!=viewport)
+                        throw new Exception("Missing pack scroll surface");
+                    Shot("Pack");
+                    break;
+                case 7:
+                    var worker=town.Workers[town.Controlled];
+                    int selected=worker.Selected;
+                    var grip=new Vector2(listArea.xMax-5,listArea.y+5);
+                    Touch(GestureType.MouseDown,grip);
+                    Touch(GestureType.MouseDrag,grip+Vector2.up*listArea.height);
+                    Touch(GestureType.MouseUp,grip+Vector2.up*listArea.height);
+                    if(packOffset!=listLimit || worker.Selected!=selected) throw new Exception("Drag must only scroll");
+                    break;
+                case 8:
+                    var last=new Vector2(listArea.x+260,listArea.yMax-38);
+                    Touch(GestureType.MouseDown,last);
+                    Touch(GestureType.MouseUp,last);
+                    if(town.Workers[town.Controlled].Selected!=Town.PackSize-1) throw new Exception("Last pack slot");
+                    Shot("LastSlot");
+                    break;
+                case 9:
+                    PackInput(new ListGesture {type=GestureType.ScrollWheel,mousePosition=listArea.center,delta=Vector2.down*40});
+                    if(packOffset!=0) throw new Exception("Wheel to first row");
+                    break;
+                case 10:
+                    StartSettlementProof();
+                    Map();
+                    Open(Panel.Pack);
+                    break;
+                case 12:
+                    Shot("Stores");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckSawFeed(int step)
         {
             if(step==1)

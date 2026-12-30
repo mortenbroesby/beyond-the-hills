@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UIElements;
 using static UnityEngine.Mathf;
 
 namespace Hills
@@ -46,7 +47,12 @@ namespace Hills
         bool WorkButton(Rect r,string title,NearbyActionTarget t,bool primary,string result=null)
         {
             ActionPlate(r,r.Contains(pointer),primary);
-            if(result==null) Label(r.x,r.y,r.width,r.height,title,16,true,primary ? Ink : Cream);
+            if(fieldKit && result!=null)
+            {
+                Label(r.x+2,r.y+4,r.width-4,32,title,14,true,Ink);
+                Label(r.x+3,r.y+35,r.width-6,38,result,13,true,Ink);
+            }
+            else if(result==null) Label(r.x,r.y,r.width,r.height,title,16,true,primary ? Ink : Cream);
             else
             {
                 Label(r.x,r.y+4,r.width,29,Input.touchSupported || ShowProofStick ? title : title+"  [F]",18,true,Ink);
@@ -90,9 +96,58 @@ namespace Hills
             if(Button(x+width/2+2,y-row+3,width/2-8,"Cancel",size:15,h:row-4)) ClearWorldChoice();
         }
 
+        bool fieldKit;
+        float KitPitch=>(DockWidth-2)/3;
+
+        sealed class KitSurface : VisualElement
+        {
+            public KitSurface() => generateVisualContent+=context=>
+            {
+                var pen=context.painter2D;
+                float right=contentRect.width-2;
+                pen.fillColor=FjordInk;
+                pen.strokeColor=Brass;
+                pen.lineWidth=1.6f;
+                pen.BeginPath();
+                pen.MoveTo(new Vector2(2,80));
+                pen.BezierCurveTo(new Vector2(2,34),new Vector2(42,4),new Vector2(88,16));
+                pen.BezierCurveTo(new Vector2(152,34),new Vector2(123,2),new Vector2(179,2));
+                pen.LineTo(new Vector2(right-22,2));
+                pen.BezierCurveTo(new Vector2(right,2),new Vector2(right,14),new Vector2(right,28));
+                pen.LineTo(new Vector2(right,127));
+                pen.BezierCurveTo(new Vector2(right,144),new Vector2(right-6,146),new Vector2(right-20,146));
+                pen.LineTo(new Vector2(21,146));
+                pen.BezierCurveTo(new Vector2(2,146),new Vector2(2,140),new Vector2(2,123));
+                pen.ClosePath();
+                pen.Fill();
+                pen.Stroke();
+            };
+        }
+
+        void KitFrame()
+        {
+            if(DockLeft>150) HudPanel(DockLeft-5,H-148,DockWidth+7,142);
+            else
+            {
+                Visual<KitSurface>(new Rect(3,H-150,W-6,148));
+                zones.Add(new Rect(3,H-130,W-6,126));
+            }
+            zones.Add(new Rect(DockLeft,H-150,DockWidth,146));
+            Rule(DockLeft,H-82,DockWidth-77);
+        }
+
+        Rect KitAction => new Rect(W-84,H-155,77,77);
+
         bool GatherKey(Rect hit)
         {
-            if(!town.FoundedVillage) return Button(hit.x,hit.y,hit.width,"Gather",size:16,h:hit.height);
+            if(fieldKit)
+            {
+                Outline(hit,Brass,Ink,39,2);
+                Outline(new Rect(hit.x+4,hit.y+4,69,69),hit.Contains(pointer) ? Cream : Gold,Walnut,35);
+                ActionIcon(hit.center.x-22,hit.y+5,44,MarkArt.Seed);
+                Label(hit.x,hit.y+45,hit.width,21,"Gather",15,true,Ink);
+                return ActionAt(hit,"Gather");
+            }
             ActionPlate(hit,hit.Contains(pointer),true);
             ActionIcon(hit.center.x-18,hit.y,36,MarkArt.Seed);
             Label(hit.x,hit.y+34,hit.width,22,"Gather",14,true,Ink);
@@ -150,7 +205,7 @@ namespace Hills
             }
             else if(crowd && !choosingTarget && town.SoloJourney) detail="Tap a target or choose below";
             activityHeight=string.IsNullOrEmpty(detail) ? 0 : 36;
-            float top=y-activityHeight;
+            float top=(fieldKit ? H-156 : y)-activityHeight;
             if(!inlineWork && !stackedWork) HudPanel(x,top,width,H-7-top,activityHeight);
             else if(activityHeight>0) HudPanel(x,top,width,activityHeight);
             personalTray=true;
@@ -167,8 +222,8 @@ namespace Hills
                 if(Button(x+width/2+2,top-53,width/2-8,"Cancel",size:15,h:48)) { ClearWorldChoice(); return; }
             }
             if(crowd && choosingTarget) ChooseWork(x,top,width);
-            if(CommandSlot(x+5,y+5,15,"Pack")) { ClearWorldChoice(); Open(Panel.Pack); return; }
-            if(CommandSlot(x+(narrow ? 55 : 63),y+5,7,"Actions"))
+            if(CommandSlot(x+(fieldKit ? 0 : 5),y+5,15,"Pack")) { ClearWorldChoice(); Open(Panel.Pack); return; }
+            if(CommandSlot(x+(fieldKit ? KitPitch : narrow ? 55 : 63),y+5,7,"Actions"))
             {
                 ClearWorldChoice();
                 skyMenu=choosingWork=false;
@@ -176,7 +231,8 @@ namespace Hills
                 trailPage=TrailPage.Actions;
                 return;
             }
-            var hit=new Rect(x+buttons+5,y+4,primary,Max(60,44/scale));
+            var hit=fieldKit ? KitAction : new Rect(x+buttons+5,y+4,primary,Max(60,44/scale));
+            primary=hit.width;
             if(action is NearbyActionTarget work)
             {
                 if(!work.Ready || !settled || outOfView)
