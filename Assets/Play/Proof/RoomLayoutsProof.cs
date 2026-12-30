@@ -953,7 +953,8 @@ namespace Hills
                     Press("Done");
                     Press(LeaveBuilding);
                     StartWalkingProof();
-                    var mill=new Site { Kind=Kind.Windmill,Complete=true,X=-6,Z=4,Facing=1 };
+                    var mill=new Site { Kind=Kind.Windmill,Complete=true,X=-5,Z=0,Facing=1 };
+                    if(!town.CanPlace(mill.Kind,mill.X,mill.Z,mill.Facing)) throw new Exception("Mill needs a clear yard");
                     town.RegisterSite(mill);
                     var walker=town.Workers[town.Controlled];
                     walker.X=mill.GateX;
