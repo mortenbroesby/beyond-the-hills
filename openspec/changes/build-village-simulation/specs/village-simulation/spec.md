@@ -120,3 +120,22 @@ The headless trial SHALL observe live receiver and delegated review choices with
 #### Scenario: Goals compete
 - **WHEN** a mayor faces a food shortfall, housing need or incomplete renewable timber chain
 - **THEN** compare at most those three goals, break ties for the current feasible action, run at most one bounded prerequisite search and distinguish affordability from actual placement
+
+### Requirement: Timely automatic flour pickup
+The simulation SHALL change an unassigned automatic flour trip only when the closest eligible receiver misses supper and a bounded comparison finds a timely alternative under the fixed crew assumptions.
+
+#### Scenario: Four missing portions
+- **WHEN** the late flour fixture has two stored loaves and no override
+- **THEN** the carrier claims the oven nearer home and all eight diners eat, including after a loaded restore
+
+#### Scenario: The player selects the slower oven
+- **WHEN** Haul first favours the nearest oven
+- **THEN** keep that receiver even though only four diners can eat, and account for both late loaves at dawn
+
+#### Scenario: Conditions change
+- **WHEN** a chosen oven closes before or after pickup
+- **THEN** release the claim, retain an uncollected sack at its source or return the single loaded sack to the Hall, and never reserve a forecast loaf
+
+#### Scenario: The normal trip already helps
+- **WHEN** the closest oven can deliver at least one loaf before supper or the comparison is uncertain, unnecessary or over budget
+- **THEN** keep the normal selection and never assign a speculative baker

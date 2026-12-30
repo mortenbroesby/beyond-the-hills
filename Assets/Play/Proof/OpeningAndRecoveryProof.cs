@@ -4451,6 +4451,7 @@ namespace Hills
                     for(int i=1;i<=3;i++) town.Sites[i].Complete=true;
                     town.Sites[1].Ready=Good.Flour;
                     town.Sites[1].ReadyCount=1;
+                    if(step==13) town.HaulPriority=2; // Keep the slower route as an explicit control.
                     if(step==15)
                     {
                         RequestVillage();

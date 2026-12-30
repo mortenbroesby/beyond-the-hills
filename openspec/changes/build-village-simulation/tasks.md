@@ -46,7 +46,7 @@ Planning only. Implement each numbered story as a small verified change. Commit 
 
 ## M6 · Prove a better village
 
-- [ ] 6.1 Trial one delivery rule in a controlled branch. Require fewer missed portions or fewer late usable deliveries in the declared shortage, no increase in missed meals or departures on any control seed and zero lost goods, duplicate claims or player overrides. Revert if it fails.
+- [x] 6.1 Trial one delivery rule in a controlled branch. Require fewer missed portions or fewer late usable deliveries in the declared shortage, no increase in missed meals or departures on any control seed and zero lost goods, duplicate claims or player overrides. Revert if it fails.
 - [ ] 6.2 Evaluate a mayor rule separately against the winning delivery baseline. Require the declared long-term improvement without consuming protected stock. Pause, dismiss the mayor, take control of Runa and restore mid-trip. No automatic order may survive lost authority as a new decision.
 - [ ] 6.3 Replay the accepted rules twice, including after restore. Compare headless results with packaged Mac and Web at both scales. Demonstrate the limiting step, changed outcome and immediate player intervention in play. Link evidence to River Meadow without closing its independent presentation checks.
 
@@ -138,3 +138,15 @@ For 6.2 keep the accepted delivery baseline and require fewer cumulative unserve
 The dawn-three square check on busy Easy 1 had eight beds but lacked one loaf with a zero start. The seventh resident joined on day four tick 452 versus day three tick 42 with default stock. Easy 2 admitted at day three tick 614 in both runs. The first bakery was complete on day five in all four cases. Changing that bakery cannot repair this admission delay.
 
 For the enabled comparison, copy Tests/PlanningTrace.cs and Tests/DecisionTrace.cs into the simulation directory in a disposable VillageLab checkout and set `t.Shadow=new PlanningTrace();` just after opening selection in its runner. Repeat the seven runs. All 824 daily records including state digests matched the baseline. The Release suite, all 680 property cases, six VillageLab checks, 36 settlement records and three crowd digests and day outcomes passed against 5e5ecb59. Observation leaves all gameplay decisions unchanged.
+
+### M6.1 verification scope
+
+Use the M5 controls for the automatic delivery trial alone. Compare all seven VillageLab scenarios against 1b1a9158. Exercise both explicit routes, priority, naming, protected targets, candidate overflow, sufficient food, timely nearest receipt, late tie, interrupted pickup and same-build recovery. Preserve the existing headless and player proof control for the slower journey by giving it explicit priority.
+
+### M6.1 evidence
+
+Run `dotnet run -c Release --project Tests -- --supper` and `--planning-trace`. Before the rule the automatic claim chose oven 2, serving four of eight. With the rule the idle carrier chose oven 3, delivering both loaves before service and feeding all eight, including after restore. An explicit order for 2 still served four and stored both late loaves by dawn. An explicit order for 3 served eight with or without a paused mayor. A helper at the mill kept the timely nearer trip. The original rule still decides with named work, priority, a target, a missing baker, sufficient stock, a suspended receiver, five ovens or two late routes.
+
+Suspending before pickup released the claim and left the sack on the rack. Suspending after pickup sent one sack to the Hall. Close the other oven too when observing Hall stock because it can withdraw the return in that step. Both restored trips passed checkpoint validation. No extra production or loss. The packaged late control now explicitly requests oven 2. Mac and Web acceptance remains in 6.3.
+
+Compared all 824 daily records, including digests, with 1b1a9158 using the seven M5 scenarios. Every record matched and all seven trials replayed. The full Release suite, 680 properties, six lab checks, 36 settlement records and all three crowd digests and day outcomes passed against a9b1b4da. Keep the delivery rule as the baseline for 6.2.

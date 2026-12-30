@@ -160,20 +160,20 @@ static class BreadRouteChecks
         Check(local.LastSupper>=6 && local.Today.Baked==2 && local.ValidEconomy(),
             "The helper gets at least one loaf home for two more diners");
 
-        foreach(var (priority,pause) in new[]{(false,false),(true,false),(true,true)})
+        foreach(var (priority,pause) in new[]{(0,false),(2,false),(3,false),(3,true)})
         {
             var run=Copy(t);
             if(pause) Check(run.PausePlanning(),"Keep Liv appointed");
-            if(priority) run.HaulPriority=3;
+            run.HaulPriority=priority;
             run.Tick(.05f);
             var trip=run.Workers.Single(w=>w.Task==Work.FetchFood);
-            Check(trip.SiteIndex==(priority ? 3 : 2),"Correct receiver booked");
+            Check(trip.SiteIndex==(priority==2 ? 2 : 3),"Correct receiver booked");
             Until(run,()=>run.Carried(Good.Flour)==1);
             run=Copy(run);
             Check(run.Temporary==pause && run.GuidingHero && run.ValidBreadRoutes() &&
-                run.Carried(Good.Flour)==1 && run.HaulPriority==(priority ? 3 : 0),"Restore active flour shipment");
+                run.Carried(Good.Flour)==1 && run.HaulPriority==priority,"Restore active flour shipment");
             Until(run,()=>run.DayTick==Town.SupperTick);
-            int served=priority ? 8 : 4;
+            int served=priority==2 ? 4 : 8;
             Check(run.LastSupper==served && run.Today.Fed==served && run.Today.Diners==8 &&
                 run.Today.Baked==2 && run.Today.Supper==served/2 && run.Today.Ticks(SiteActivity.Flour)>0,
                 "Supper uses delivered loaves only");
@@ -181,7 +181,7 @@ static class BreadRouteChecks
                 run.HaulPriority==3 && run.GuidingHero,"Resume without losing the order or Runa");
             Until(run,()=>run.Day==2);
             run=Copy(run);
-            int left=priority ? 0 : 2;
+            int left=priority==2 ? 2 : 0;
             Check(run.ValidEconomy() && run.Yesterday.Fed==served && run.Yesterday.Diners==8 &&
                 run.Today.Diners==0 && run.Yesterday.Baked==2 && run.Yesterday.Ticks(SiteActivity.Flour)>0 &&
                 run.Available(Good.Bread)==left && run.Carried(Good.Bread)==0 && run.Reserved(Good.Bread)==0 &&
@@ -195,6 +195,25 @@ static class BreadRouteChecks
             }
             run.Yesterday.Fed=9;
             Check(!run.ValidEconomy(),"Reject a fabricated meal count");
+        }
+
+        foreach(bool loaded in new[]{false,true})
+        {
+            var run=Copy(t);
+            run.Tick(.05f);
+            if(loaded) Until(run,()=>run.Carried(Good.Flour)==1);
+            run=Copy(run);
+            Check(SettlementCheckpoint.Accepts(run,false),"Recover chosen flour trip");
+            run.Suspend(3);
+            Check(!run.Claims.FoodReceiverBusy(3) && run.ValidBreadRoutes(),"Release closed receiver");
+            if(loaded)
+            {
+                run.Suspend(2); // Prevent a new Hall order on the unload step.
+                Until(run,()=>run.Available(Good.Flour)==1);
+                Check(run.Sites[1].ReadyCount==0 && run.Carried(Good.Flour)==0,"Return one loaded sack");
+            }
+            else Check(run.Sites[1].ReadyCount==1 && run.Carried(Good.Flour)==0,"Leave unclaimed flour");
+            Check(run.ValidEconomy() && run.Today.Baked==0 && run.Available(Good.Bread)==2,"No forecast stock");
         }
 
         var mayor=Copy(week);
