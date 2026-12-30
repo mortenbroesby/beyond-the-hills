@@ -3224,19 +3224,24 @@ foreach (var cell in new[] { (0,0), (-13,-6), (9,2), (16,0), (15,4), (-691,0) })
           !decor.Decorate(cell.Item1, cell.Item2, PlotKind.Flowers), "Reject buildings, yards, roads, bridge, banks and off-map cells");
 foreach (PlotKind invalid in new[] { PlotKind.Plant, PlotKind.Harvest, PlotKind.Walk, PlotKind.Clear, (PlotKind)99 })
     Check(!decor.Decorate(6, 6, invalid), "Only place decorations on empty land");
-int gx = 6;
-foreach (PlotKind decoration in new[] { PlotKind.Flowers, PlotKind.Fence, PlotKind.Stone })
+foreach (var group in new[] {
+    new[] { PlotKind.Flowers, PlotKind.Fence, PlotKind.Stone },
+    new[] { PlotKind.Scarecrow, PlotKind.Haystack, PlotKind.FlowerTub },
+    new[] { PlotKind.Hedge, PlotKind.StoneWall, PlotKind.Lantern } })
 {
-    Check(decor.DecorationIssue(gx, 6, decoration) == null && decor.Decorate(gx, 6, decoration), "Place decoration");
-    Check(!decor.Decorate(gx, 6, PlotKind.Stone), "No overwrite");
-    gx++;
+    for (int i = 0; i < group.Length; i++)
+    {
+        Check(decor.DecorationIssue(6+i, 6, group[i]) == null && decor.Decorate(6+i, 6, group[i]), "Place " + group[i]);
+        Check(!decor.Decorate(6+i, 6, PlotKind.Stone), "No overwrite");
+    }
+    Check(!decor.Place(Kind.Farm, 3, 3) && !decor.BuildRoad(3, 3, 6, 3), "Occupied ground stays protected");
+    var restoredDecor = JsonSerializer.Deserialize<Town>(Save(decor), options);
+    Check(Save(restoredDecor) == Save(decor), "Preserve decorations");
+    for (int i = 0; i < group.Length; i++) Check(restoredDecor.Decorate(6+i, 6, PlotKind.Clear), "Remove decoration");
+    Check(Save(restoredDecor) == beforeDecor, "Decorating never changes workers, clock, cargo or stock");
+    decor = restoredDecor;
 }
-Check(!decor.Place(Kind.Farm, 3, 3) && !decor.BuildRoad(3, 3, 6, 3), "Occupied ground stays protected");
-var restoredDecor = JsonSerializer.Deserialize<Town>(Save(decor), options);
-Check(Save(restoredDecor) == Save(decor), "Preserve decorations");
-for (gx = 6; gx < 9; gx++) Check(restoredDecor.Decorate(gx, 6, PlotKind.Clear), "Remove decoration");
-Check(Save(restoredDecor) == beforeDecor, "Decorating never changes workers, clock, cargo or stock");
-Check(restoredDecor.BuildRoad(3, 3, 6, 3), "Cleared ground is available");
+Check(decor.BuildRoad(3, 3, 6, 3), "Cleared ground is available");
 
 var garden = new Town();
 garden.TakeControl(0);
