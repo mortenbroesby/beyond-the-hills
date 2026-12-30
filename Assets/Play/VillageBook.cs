@@ -18,7 +18,6 @@ namespace Hills
         {
             if(!journalArt) journalArt=Resources.Load<Texture2D>("JournalArt");
             if(!builderTrim) builderTrim=Resources.Load<Texture2D>("BuilderTrim");
-            if(!ledgerArt) ledgerArt=Resources.Load<Texture2D>("LedgerArt");
             float width=Min(W-12,450), height=Min(H-14,690), x=(W-width)/2, y=H-height-7;
             bool detail=profile>=0 || ledgerSite>=0;
             bool people=panel==Panel.People;
@@ -112,6 +111,7 @@ namespace Hills
 
         void LedgerPicture(int index,Rect area)
         {
+            if(!ledgerArt) ledgerArt=Resources.Load<Texture2D>("LedgerArt");
             var r=LedgerRegions[index];
             float scale=Min(area.width/r.width,area.height/r.height);
             float w=r.width*scale,h=r.height*scale;

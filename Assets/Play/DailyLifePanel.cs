@@ -79,7 +79,6 @@ namespace Hills
             if(page==1) { Households(x,y,width); return; }
             var next=town.FamilyForecast();
             var child=next.NextChild;
-            if(!ledgerArt) ledgerArt=Resources.Load<Texture2D>("LedgerArt");
             LedgerPicture(0,new Rect(x+2,y,68,58));
             if(child==null)
             {
@@ -189,7 +188,6 @@ namespace Hills
             }
             if(goal==0)
             {
-                if(!ledgerArt) ledgerArt=Resources.Load<Texture2D>("LedgerArt");
                 LedgerPicture(0,new Rect(x+width/2-51,y+150,102,88));
                 Label(x,y+242,width,32,"No housing goal",18,true,Gold);
                 if(review) { if(ReviewGuest(y+274)) return; }

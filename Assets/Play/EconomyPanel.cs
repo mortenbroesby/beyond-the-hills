@@ -262,7 +262,10 @@ namespace Hills
                 null=>"Food · portions", Good.Log=>"Logs", Good.Plank=>"Planks",
                 _=>good.ToString()
             };
-            Label(x+50,y,width-100,44,title,20,true,Gold);
+            Outline(new Rect(x+54,y,width-108,44),FjordInk,Line,14,1);
+            if(good.HasValue) SupplyIcon(x+60,y+3,38,good.Value);
+            else ActionIcon(x+60,y+3,38,MarkArt.Meal);
+            Label(x+99,y,width-156,44,title,18,true,Gold,titleFont);
             float first=width*.35f, col=(width-first)/3;
             void Row(float top,string name,string made,string used,string net,Color ink)
             {
@@ -273,11 +276,21 @@ namespace Hills
             }
             Row(y+47,"Day","Made","Used","Net",Gold);
             int days=town.History.Count, produced=0, consumed=0, change=0;
+            int largest=1;
+            for(int age=0;age<=days;age++) largest=Mathf.Max(largest,Mathf.Abs(town.Flow(age,good).Net));
             for(int age=0;age<=days;age++)
             {
                 var flow=town.Flow(age,good);
                 float top=y+72+age*25;
                 if(age==trendAge || age%2==1) Box(new Rect(x,top,width,24),age==trendAge ? Pine : Walnut,3);
+                float centre=x+width-col*.5f;
+                Box(new Rect(centre,top+20,1,5),Line,0);
+                if(flow.Net!=0)
+                {
+                    float delta=(col*.46f)*flow.Net/largest;
+                    Box(new Rect(centre+Mathf.Min(0,delta),top+22,Mathf.Abs(delta),3),
+                        delta>0 ? new Color32(130,216,190,255) : new Color32(250,148,114,255),1);
+                }
                 Row(top,age==0 ? "Today · partial" : $"Day {town.Day-age}",flow.Made.ToString(),
                     flow.Used.ToString(),Signed(flow.Net),age==trendAge ? Gold : Cream);
                 if(age==0) continue;
@@ -291,7 +304,8 @@ namespace Hills
                 Label(x,start,width,272-(start-y),days==0 ? "The first full day appears at dawn." :
                     "Up to seven completed days",14);
             }
-            Rule(x,y+274,width);
+            Outline(new Rect(x,y+276,width,28),FjordInk,Brass,9,1);
+            Outline(new Rect(x,y+357,width,59),Pine,Line,10,1);
             if(days>0) Row(y+278,days==1 ? "1 full day" : $"{days} full days",produced.ToString(),consumed.ToString(),Signed(change),Gold);
             else Label(x,y+278,width,24,"No completed days yet",15,true,Gold);
             if(Button(x,y+309,68,"Older",false,trendAge<days,15)) trendAge++;
@@ -301,7 +315,7 @@ namespace Hills
             Label(x+68,y+307,width-136,24,day+" · Shared stock",15,true,Gold);
             Label(x+68,y+329,width-136,24,$"{selected.Opening} → {selected.Closing}",17,true);
             Label(x,y+358,width,24,$"Trade {Signed(selected.Trade)}   Personal {Signed(selected.Personal)}   Other {Signed(selected.Other)}",15,true);
-            Label(x,y+384,width,36,good==null ? "Includes bread in transit · Packed meals excluded" :
+            Label(x,y+380,width,35,good==null ? "Includes bread in transit · Packed meals excluded" :
                 "Includes cargo, workshops and staged supplies",14);
         }
 
