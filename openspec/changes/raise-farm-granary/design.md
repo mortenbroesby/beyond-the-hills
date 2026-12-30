@@ -17,3 +17,7 @@ Check roof overhang and gate clearance from multiple bearings. Keep the existing
 ## Landing review
 
 The first player pass showed the horizontal grain disappearing against the lip of the deck. Stand it on the cut stems. Match the farm pickup orientation and size during the existing handcart lift. Leave all routing, other loads and timing intact.
+
+## Owner fidelity pass
+
+The owner found the first roof unfinished and requested higher resolution throughout the building. Replace the repeated round pads with a continuous shaded turf surface and defined layered eaves. Shape log ends, stone feet and porch details at close scale. Keep geometry in one cached structure with a bounded vertex count. Check matched portrait views and four intermediate bearings.

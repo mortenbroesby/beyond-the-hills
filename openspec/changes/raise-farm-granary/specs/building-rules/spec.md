@@ -17,3 +17,8 @@ The farm SHALL build into a compact log granary on four stone feet with a flower
 - **WHEN** a porter lifts the standing sheaf from the landing with motion enabled
 - **THEN** it turns onto its side during the existing lift and reaches normal size on the cart bed
 - **AND** other loads and the immediate reduced-motion handoff are unchanged
+
+#### Scenario: Detailed farm at working distance
+- **WHEN** a player moves from normal portrait framing to close inspection
+- **THEN** continuous turf follows both slopes and the ridge, with supported bark edges, varied blades and flower patches
+- **AND** cut grain, fitted joinery, worn stone facets and door hardware remain legible on one shared model
