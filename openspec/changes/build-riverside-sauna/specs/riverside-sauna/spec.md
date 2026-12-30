@@ -25,3 +25,7 @@ The village SHALL send available neighbours during scheduled free time to comple
 #### Scenario: Unlock separately
 - **WHEN** a player spends 40 knowledge points on the sauna in Build without owning the tavern
 - **THEN** only the sauna plan opens, and buying Hospitality alone does not unlock it
+
+#### Scenario: Shared fishing bank
+- **WHEN** a sauna occupies a dry bank row
+- **THEN** bank plants and new fishing trips stay off the boards, an active fishing trip prevents overlapping placement, and removal restores the bank
