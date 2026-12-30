@@ -1873,7 +1873,7 @@ namespace Hills
                     town.SetStock(Good.Stone,0);
                     town.SetStock(Good.Plank,10);
                     town.SetStock(Good.Log,0);
-                    if(!town.Place(Kind.Quarry,3,1,1) || !town.Place(Kind.Sawmill,0,-6))
+                    if(!town.Place(Kind.Quarry,3,1,1) || !town.Place(Kind.Sawmill,0,-7))
                         throw new Exception("Place workshops");
                     Advance(60);
                     OpenKnowledge();
@@ -2886,7 +2886,7 @@ namespace Hills
                 PlayAs();
                 SelectSite(0,true);
                 if(!Personal || site!=0) throw new Exception("Personal hall inspector");
-                if(town.MoveTo(0,-2)!="") throw new Exception("Rear path");
+                if(town.MoveTo(0,-3)!="") throw new Exception("Rear path");
                 Advance(12);
                 if(town.HasTarget || town.MoveTo(0,1)!="") throw new Exception("Gate path");
                 Advance(12);

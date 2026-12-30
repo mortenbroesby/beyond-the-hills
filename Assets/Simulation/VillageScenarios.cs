@@ -11,7 +11,7 @@ namespace Hills
             t.SetStock(Good.Plank,12);
             t.SetStock(Good.Bread,8);
             t.FinishedSite(Kind.Woodcutter,-5,6);
-            t.FinishedSite(Kind.Sawmill,0,-6);
+            t.FinishedSite(Kind.Sawmill,0,-7);
             t.JoinVillage(t.NextNeighbour());
             t.JoinVillage(t.NextNeighbour());
             t.FinishedSite(Kind.Cottage,6,-1);
@@ -80,8 +80,8 @@ namespace Hills
             t.GrainSeeds=32;
             t.SetStock(Good.Log,12);
             t.SetStock(Good.Stone,24);
-            foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-6),(Kind.Quarry,-15,-8),(Kind.Bakery,-7,12),
-                (Kind.Woodcutter,3,-3),(Kind.Windmill,4,-10),(Kind.Farm,-15,11),
+            foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-10),(Kind.Quarry,-15,-8),(Kind.Bakery,-7,12),
+                (Kind.Woodcutter,3,-3),(Kind.Windmill,3,-7),(Kind.Farm,-15,11),
                 (Kind.Woodcutter,-8,-8),(Kind.Quarry,-3,-8),(Kind.Bakery,-13,-13),
                 (Kind.Carpenter,-8,-13),(Kind.Windmill,-3,-13),(Kind.Woodcutter,2,-13)})
                 if(!t.Place(kind,x,z)) throw new InvalidOperationException($"Missing building project {kind} at {x},{z}");
@@ -179,7 +179,7 @@ namespace Hills
                 t.Knowledge[(int)topic]=true;
             var woods=t.FinishedSite(Kind.Woodcutter,-20,-5);
             var automatic=t.FinishedSite(Kind.Sawmill,-10,-5);
-            var staffed=t.FinishedSite(Kind.Sawmill,0,-6);
+            var staffed=t.FinishedSite(Kind.Sawmill,0,-7);
             foreach(var (x,z) in new[]{(-5,1),(-12,1),(1,6)}) t.FinishedSite(Kind.FamilyCottage,x,z);
             t.SetCopper(t.FinishedSite(Kind.Quarry,-18,4),true);
             var hydro=t.FinishedSite(Kind.Sawmill,4,-10);
@@ -221,7 +221,7 @@ namespace Hills
                 if(!t.ChangeTurbine(x,z,false)) throw new InvalidOperationException("Missing turbine "+x+","+z);
             if(!t.ChangeMotor(staffed,false) || !t.ChangeMotor(automatic,false) || !t.ChangeFeeder(automatic,false))
                 throw new InvalidOperationException("Missing sawmill drive");
-            foreach(var (a,b,c,d) in new[]{(-20,-3,-4,-3),(-20,-3,-20,5),(-12,-3,-12,-2),(-10,-3,-10,-4),(-4,-2,0,-2),(-4,-3,-4,-2)})
+            foreach(var (a,b,c,d) in new[]{(-20,-3,-4,-3),(-20,-3,-20,5),(-12,-3,-12,-2),(-10,-3,-10,-4),(-4,-2,-2,-2),(-4,-3,-4,-2)})
                 if(!t.BuildRoad(a,b,c,d)) throw new InvalidOperationException("Missing timber road");
             // Leave a working stand at the logging end and small windbreaks among the homes.
             foreach(var (x,z) in new[]{(-21,-10),(-20,-8),(-19,-11),(-21,-7),(-19,-8),(-18,-6),

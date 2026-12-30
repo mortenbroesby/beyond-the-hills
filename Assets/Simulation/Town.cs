@@ -37,6 +37,7 @@ namespace Hills
         // Shared by storage, pathfinding and the cutaway. Odd widths centre the doorway.
         BuildingLayout Layout => BuildingLayout.For(Kind);
         public int Levels => Layout.Levels;
+        public static float HallAspect => (float)BuildingLayout.For(Kind.Hall).RoomRows/BuildingLayout.For(Kind.Hall).RoomWidth;
         public int RoomWidth => Layout.RoomWidth;
         public int RoomRows => Layout.RoomRows;
         public int StoreCell => RoomWidth+1;
@@ -312,7 +313,7 @@ namespace Hills
             return true;
         }
 
-        public bool YardInBounds(int x,int z,Kind kind=Kind.Hall,int facing=0)
+        public bool YardInBounds(int x,int z,Kind? kind=null,int facing=0)
         {
             if(x< -MapRadius || x>MapMaxCoord || z< -MapRadius || z>MapMaxCoord) return false;
             var yard=Yard(x,z,kind,facing);
@@ -320,7 +321,7 @@ namespace Hills
                 Parent(yard.GZ)>=-MapRadius && Parent(yard.MaxGZ)<=MapMaxCoord;
         }
 
-        bool ClearYard(int x,int z,int facing,int anchor,out bool blockedAccess,Kind kind=Kind.Hall,bool replaceStop=false,bool allowClearing=false)
+        bool ClearYard(int x,int z,int facing,int anchor,out bool blockedAccess,Kind? kind=null,bool replaceStop=false,bool allowClearing=false)
         {
             blockedAccess=false;
             var yard = Yard(x,z,kind,facing);

@@ -811,7 +811,7 @@ Console.WriteLine("Passed exploration, remote construction restrictions and oute
 }
 {
     var t=new Town { Haulers=2 };
-    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-7,-1) && t.Place(Kind.Sawmill,5,-7,1),"Two mills");
+    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-7,-1) && t.Place(Kind.Sawmill,5,-8,1),"Two mills");
     foreach(var s in t.Sites) s.Complete=true;
     t.Trees.Clear();
     var rack=t.Sites[1];
@@ -962,7 +962,7 @@ Console.WriteLine("Passed paired kiln and smithy, half fuel, batch custody and i
 {
     var t=new Town {Haulers=2};
     SeedResearch(t,Study.Handcarts);
-    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-7,-1) && t.Place(Kind.Sawmill,5,-7,1),"Shared rack");
+    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-7,-1) && t.Place(Kind.Sawmill,5,-8,1),"Shared rack");
     foreach(var s in t.Sites) s.Complete=true;
     t.Trees.Clear();
     t.Sites[1].Stores[(int)Good.Log]=2;
@@ -977,7 +977,7 @@ foreach(bool interrupt in new[]{false,true})
 {
     var t=new Town {Haulers=2};
     SeedResearch(t,Study.Handcarts);
-    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-7,-1) && t.Place(Kind.Sawmill,5,-7,1),"Cart fixture");
+    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-7,-1) && t.Place(Kind.Sawmill,5,-8,1),"Cart fixture");
     foreach(var s in t.Sites) s.Complete=true;
     t.Trees.Clear();
     t.Sites[1].Stores[(int)Good.Log]=3;
@@ -1906,7 +1906,7 @@ foreach(var land in Enum.GetValues<Valley>())
     hardVillage.TakeCharge(true);
     Check(hardVillage.FoundHall() && hardVillage.SetCrew(0,3),"Begin Hard settlement");
     Until(hardVillage,()=>hardVillage.HallReady);
-    var supperYards=new[]{(0,-3),(4,-6),(-3,0),(3,-3),(3,3)};
+    var supperYards=new[]{(0,-4),(4,-7),(-3,0),(3,-3),(3,3)};
     int supperSite=0;
     foreach(var kind in new[]{Kind.Woodcutter,Kind.Sawmill,Kind.School,Kind.Fishery,Kind.Fishery})
     {
@@ -2003,7 +2003,7 @@ Console.WriteLine("Passed all difficulty starts, founding, interruption and firs
 }
 {
     var t=new Town();
-    Check(t.Place(Kind.Sawmill,4,-6) && !t.BuildBridge(-6) && !t.BuildBridge(-7),"Leave working wheels clear");
+    Check(t.Place(Kind.Sawmill,4,-10) && !t.BuildBridge(-10) && !t.BuildBridge(-11),"Leave working wheels clear");
     Check(t.BuildBridge(0),"Order near hall");
     Until(t,()=>t.BridgeBuilder.Timer<40);
     Check(t.TakeControl(t.Workers.IndexOf(t.BridgeBuilder)),"Interrupt a builder");

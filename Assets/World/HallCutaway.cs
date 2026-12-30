@@ -28,7 +28,7 @@ namespace Hills
         {
             get
             {
-                var corner=shellRoot.TransformPoint(new Vector3(1.26f,.24f,-.52f));
+                var corner=shellRoot.TransformPoint(new Vector3(BuildingModel.HallSpan*.5f,BuildingModel.HallFloor,BuildingModel.HallSill));
                 var sill=interior.TransformPoint(new Vector3(HalfWidth,0,-HalfDepth));
                 return Vector2.Distance(hallView.WorldToScreenPoint(corner),inside.WorldToScreenPoint(sill));
             }
@@ -311,7 +311,7 @@ namespace Hills
                 hallGround.sharedMaterial.mainTexture=hallImage;
             }
             var rotation=facing*inside.transform.rotation;
-            var centre=Ground(room.House.X,room.House.Z)+facing*new Vector3(0,.12f,.54f);
+            var centre=Ground(room.House.X,room.House.Z)+facing*new Vector3(0,.12f,BuildingModel.HallCentre);
             var ground=hallGround.sharedMaterial;
             var right=rotation*Vector3.right;
             var front=rotation*Vector3.forward;

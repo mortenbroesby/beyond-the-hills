@@ -254,8 +254,8 @@ namespace Hills
             return Water(x,z-1) ? (0,-1) : (0,1);
         }
         public int Rise(int x,int z) => Land.Rise(x,z);
-        public bool LevelYard(int x,int z,Kind kind=Kind.Hall,int facing=0) =>
+        public bool LevelYard(int x,int z,Kind? kind=null,int facing=0) =>
             Hillside && kind is Kind.Cottage or Kind.FamilyCottage
-                ? SupportsHome(x,z,kind,facing) : Land.LevelYard(x,z,Yard(x,z,kind,facing));
+                ? SupportsHome(x,z,kind.Value,facing) : Land.LevelYard(x,z,Yard(x,z,kind,facing));
     }
 }

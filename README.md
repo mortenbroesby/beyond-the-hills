@@ -236,7 +236,7 @@ For a guided start after founding, open **Actions → Tools → View and help �
 
 Winter crops grow at 75% of their usual rate on **Easy** and at 50% on **Normal** (default). Both begin with an axe, one log and three grain. You choose where and when to settle.
 
-Each valley has one [village hall](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LongHall/Front.png) at camp. Select it in [Village](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LongHall/Village.png) or [as Runa](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LongHall/Runa.png) to see the same model as in Build.
+Each valley has one [village hall](captures/RoomierHall/HallPorch.jpg) at camp. Its 3×4 plot includes the front lane. Leave room behind the door when rotating the preview. The [13×12 floor](captures/RoomierHall/Council1.jpg) keeps the staircase and storage racks in place. Select it in [Village](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LongHall/Village.png) or [as Runa](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LongHall/Runa.png) to see the same model as in Build.
 
 ### Crews and storage
 

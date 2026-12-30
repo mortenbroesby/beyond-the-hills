@@ -23,8 +23,8 @@ static class MeadowEconomyChecks
         }
         t.Tick(15);
         Check(t.HallReady && t.Available(Good.Plank)==4,"Keep the four timber planks");
-        Check(t.TooCloseToHall(-29,-3,0) && !t.TooCloseToHall(-28,-3,0) &&
-            !t.TooCloseToHall(-29,-4,0),"Three-tile clearance follows the chosen hall at the corners");
+        Check(t.TooCloseToHall(-29,-4,0) && !t.TooCloseToHall(-28,-4,0) &&
+            !t.TooCloseToHall(-29,-5,0),"Three-tile clearance follows the chosen hall at the corners");
         if(delegated)
         {
             var next=t.NextOrder();

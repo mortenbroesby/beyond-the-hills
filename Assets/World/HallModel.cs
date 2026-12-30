@@ -10,10 +10,14 @@ namespace Hills
     {
         // Keep the rear path clear and the front step just short of the gate centre.
         const float HallFront=-.16f;
-        internal const float HallCentre=.54f,HallSpan=2.52f,HallFloor=.24f;
+        const float OriginalCentre=.54f,OriginalSpan=2.52f,Enlargement=1.1f;
+        internal const float HallFloor=.24f, HallSpan=OriginalSpan*Enlargement;
+        internal const float HallSill=OriginalCentre-1.06f;
+        // Match the extra row of floorboards. Keep the stair and front wall fixed.
+        internal static readonly float HallCentre=HallSill+HallSpan*.5f*Site.HallAspect;
         internal static readonly Vector3 HallDatum=new(0,HallFloor,HallCentre);
         internal const float FirstTread=-.926f,TreadRun=.096f;
-        internal static readonly Vector3 Flue=new(.83f,2.565f,1.23f);
+        static readonly Vector3 OriginalFlue=new(.83f,2.565f,1.23f);
         readonly List<Vector3> vertices=new List<Vector3>();
         readonly List<Color> colours=new List<Color>();
         readonly List<int> triangles=new List<int>();
@@ -89,45 +93,45 @@ namespace Hills
         {
             for(int side=-1;side<=1;side+=2)
             {
-                float wall=HallCentre+side*1.06f;
+                float wall=OriginalCentre+side*1.06f;
                 for(int row=0;row<2;row++)
                 {
                     // SplitStone takes the top surface, not the centre.
                     float top=(row+1)*HallFloor/2;
                     for(int i=0;i<8;i++)
-                        SplitStone(side*1.25f,top,HallCentre+(i-3.5f)*.265f,.14f,.114f,.258f,Weather(Stone));
+                        SplitStone(side*1.25f,top,OriginalCentre+(i-3.5f)*.265f,.14f,.114f,.258f,Weather(Stone));
                     for(int i=0;i<10;i++)
                         SplitStone((i-4.5f)*.26f,top,wall,.253f,.114f,.13f,Weather(Stone));
                 }
-                Block(side*1.392f,.205f,HallCentre,.304f,.077f,2.33f,Weather(Oak));
+                Block(side*1.392f,.205f,OriginalCentre,.304f,.077f,2.33f,Weather(Oak));
                 for(int i=-1;i<=1;i++)
-                    SplitStone(side*1.447f,HallFloor,HallCentre+i*.33f,.18f,HallFloor,.204f,Stone);
+                    SplitStone(side*1.447f,HallFloor,OriginalCentre+i*.33f,.18f,HallFloor,.204f,Stone);
                 for(int end=-1;end<=1;end+=2)
                     SplitStone(end*1.418f,HallFloor,wall+side*.068f,.208f,HallFloor,.231f,Weather(Stone));
             }
             for(int step=0;step<3;step++)
             {
                 float front=FirstTread+step*TreadRun;
-                float back=HallCentre-1.06f;
+                float back=OriginalCentre-1.06f;
                 Block(0,.035f+step*.07f,(front+back)/2,1.008f,.068f,back-front,Weather(Oak));
             }
         }
 
         void Walls()
         {
-            Block(0,.79f,HallCentre,HallSpan,1.56f,2.06f,Tar);
+            Block(0,.79f,OriginalCentre,OriginalSpan,1.56f,2.06f,Tar);
             for(int end=-1;end<=1;end+=2)
             {
                 for(int i=0;i<20;i++)
-                    Block(end*1.255f,.937f,HallCentre+(i-9.5f)*.106f,.05f,1.41f,.103f,Weather(Bark));
+                    Block(end*1.255f,.937f,OriginalCentre+(i-9.5f)*.106f,.05f,1.41f,.103f,Weather(Bark));
                 for(int bay=-1;bay<=1;bay++)
-                    Window(new(end*1.302f,.895f,HallCentre+.66f*bay),-end*90,.84f);
+                    Window(new(end*1.302f,.895f,OriginalCentre+.66f*bay),-end*90,.84f);
                 // Open side gallery under the kicked-out eaves.
-                Block(end*1.421f,1.493f,HallCentre,.146f,.128f,2.56f,Oak);
-                Block(end*1.482f,.38f,HallCentre,.17f,.065f,1.13f,CutOak);
+                Block(end*1.421f,1.493f,OriginalCentre,.146f,.128f,2.56f,Oak);
+                Block(end*1.482f,.38f,OriginalCentre,.17f,.065f,1.13f,CutOak);
                 for(int i=-1;i<=1;i+=2)
                 {
-                    float z=HallCentre+i*.33f;
+                    float z=OriginalCentre+i*.33f;
                     float x=end*1.447f;
                     Block(x,.82f,z,.146f,.218f,.146f,IronOxide);
                     Block(x,.938f,z,.154f,.029f,.151f,CutOak);
@@ -141,7 +145,7 @@ namespace Hills
 
         void Gable(int end)
         {
-            float wall=HallCentre+end*1.06f;
+            float wall=OriginalCentre+end*1.06f;
             for(int i=-12;i<=12;i++)
             {
                 float x=i*.104f;
@@ -292,7 +296,7 @@ namespace Hills
                     float x=Run((float)row/rows), next=Run((row+1f)/rows);
                     float y=HallPitch(x), low=HallPitch(next);
                     var slope=Quaternion.Euler(0,0,-side*Atan2(y-low,next-x)*Rad2Deg);
-                    var centre=new Vector3(side*(x+next)/2,(y+low)/2,HallCentre);
+                    var centre=new Vector3(side*(x+next)/2,(y+low)/2,OriginalCentre);
                     float length=Vector2.Distance(new(x,y),new(next,low));
                     Board(centre,new(length+.024f,.074f,2.66f),Tar,slope);
                     // The lower edge of each course stands proud of the next.
@@ -315,10 +319,10 @@ namespace Hills
                         Board(trim+slope*Vector3.up*.062f,new(length+.035f,.055f,.114f),Gold,slope);
                     }
                 }
-                Block(side*1.595f,HallPitch(1.61f),HallCentre,.085f,.156f,2.72f,Oak);
+                Block(side*1.595f,HallPitch(1.61f),OriginalCentre,.085f,.156f,2.72f,Oak);
                 for(int end=-1;end<=1;end+=2)
                 {
-                    float z=HallCentre+1.37f*end;
+                    float z=OriginalCentre+1.37f*end;
                     if(end<0)
                     {
                         Beam(new(-side*.256f,2.642f,z),new(side*.281f,3.439f,z),.084f,CutOak);
@@ -329,10 +333,10 @@ namespace Hills
                 }
             }
             for(int i=0;i<11;i++)
-                Block(0,3.106f,HallCentre+(i-5)*.242f,.176f,.123f,.239f,Weather(Bark));
+                Block(0,3.106f,OriginalCentre+(i-5)*.242f,.176f,.123f,.239f,Weather(Bark));
             for(int i=0;i<6;i++)
-                Block(Flue.x,Flue.y-.14f-i*.114f,Flue.z,.267f,.112f,.294f,Weather(Stone));
-            ChimneyCap(Flue,.31f,.34f,Stone);
+                Block(OriginalFlue.x,OriginalFlue.y-.14f-i*.114f,OriginalFlue.z,.267f,.112f,.294f,Weather(Stone));
+            ChimneyCap(OriginalFlue,.31f,.34f,Stone);
             Belfry();
         }
 
@@ -405,6 +409,11 @@ namespace Hills
             }
         }
 
+        static Vector3 HallPoint(Vector3 p) => new Vector3(p.x*Enlargement,
+            p.y+Max(0,p.y-HallFloor)*(Enlargement-1),
+            p.z+Max(0,p.z-HallSill)*((HallCentre-HallSill)/1.06f-1));
+        internal static Vector3 Flue => HallPoint(OriginalFlue);
+
         internal Mesh Hall()
         {
             // Reserve only for the finished hall.
@@ -413,6 +422,7 @@ namespace Hills
             HallFoundation();
             Walls();
             Roof();
+            for(int i=0;i<vertices.Count;i++) vertices[i]=HallPoint(vertices[i]);
             return Join("Timber hall");
         }
 

@@ -12,6 +12,20 @@ static class LargeRoomChecks
 
     public static void Run()
     {
+        var villageHall=new Site { Kind=Kind.Hall,Complete=true };
+        villageHall.Furnish();
+        var inside=new RoomVisit(villageHall);
+        Check(inside.Width==13 && inside.Rows==12 && RoomVisit.Valid(villageHall),"Hall floor and storage");
+        Check(inside.Step(inside.Door+1) && inside.Feet>=13*11 && inside.Step(inside.Door),"Walk the extra hall row");
+        for(int facing=0;facing<4;facing++)
+        {
+            var yard=Town.Yard(0,0,Kind.Hall,facing);
+            int x=Town.GateX(0,facing),z=Town.GateZ(0,facing);
+            var body=Town.Body(0,0,facing,Kind.Hall);
+            Check(yard.Width*yard.Height==12*Town.Subdivisions*Town.Subdivisions &&
+                body.Overlaps(Town.StepArea(-2*x,-2*z)) && !body.Overlaps(Town.StepArea(x,z)) &&
+                !Town.Yard(0,0).Overlaps(Town.StepArea(-2*x,-2*z)),"Hall expands behind gate only");
+        }
         foreach(var kind in new[]{Kind.Longhouse,Kind.LoftHouse})
         {
             var t=Town.NewVillage(9,Difficulty.Easy);

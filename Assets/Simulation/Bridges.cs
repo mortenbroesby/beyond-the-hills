@@ -64,7 +64,7 @@ namespace Hills
                 (2*extent+1)*Subdivisions,(2*BridgeGap+1)*Subdivisions);
         }
 
-        public bool NearBridge(int x,int z,Kind kind=Kind.Hall,int facing=0) =>
+        public bool NearBridge(int x,int z,Kind? kind=null,int facing=0) =>
             NearBridge(Yard(x,z,kind,facing));
 
         bool NearBridge(GridFootprint area)

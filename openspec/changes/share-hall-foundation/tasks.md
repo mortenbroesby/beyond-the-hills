@@ -8,3 +8,26 @@
 Built ValleyBuild.ProofMac and ran chest-scale and rack-transfers at 390×844, 844×390 and 1280×720. All six passed. The hall proof compares the front corner of the raised boards with the top of the outdoor masonry within two pixels, checks an intermediate step, reaches the 0.24 tile landing and returns to lane height. The walker follows a short ramp across the three treads. Individual boots do not use inverse kinematics.
 
 Reviewed the [transition](../../../captures/WalkingHud/Threshold.gif), [climb](../../../captures/WalkingHud/Climb.png), [landing](../../../captures/WalkingHud/Landing.png), side approach, storage and mill. Check perceived motion on a physical phone. Local WebGL playback was not tested.
+
+## Larger village hall
+- [x] 4. Compare village pace on matched released builds. Record the decision separately from hall size.
+- [x] 5. Exercise the enlarged yard, floor, rotations, access, placement and recovery. Update affected layouts and tests.
+- [x] 6. Align the larger exterior and cutaway and verify the player journey on phone-sized and desktop Mac windows.
+
+### Pace investigation · decision 28
+
+Compared the unmodified simulation at releases 648 (7a0fc79e), 659 (2afa4f87) and main 177e364d. For each revision, run the Release simulation with Town.InhabitedVillage(9, Difficulty.Normal, mayor) once with the mayor off and once on. Feed 3,600 frames of 1f/60 * SimulationClock.ClockRate per run. Compare elapsed DayTick, worker count and every worker’s task, X, Z, FootX and FootZ each frame. All 7,200 records matched across revisions, including 1,000 ticks per simulated minute of wall time at 1×. The 4,800-tick day still takes 288 seconds. The input multiplier, walking costs and gait code showed no acceleration. No clock adjustments. These traces cannot identify the player’s exact version, active speed or device frame pacing.
+
+### Larger hall evidence · decisions 11, 12, 18 and 27
+
+| Matched Mac player, 390×844 | Previous | Expanded |
+| --- | --- | --- |
+| Entrance | [Before](../../../captures/RoomierHall/BeforeHallPorch.jpg) | [After](../../../captures/RoomierHall/HallPorch.jpg) |
+| Side | [Before](../../../captures/RoomierHall/BeforeHallSide.jpg) | [After](../../../captures/RoomierHall/HallSide.jpg) |
+| Floor | [Before](../../../captures/RoomierHall/BeforeCouncil1.jpg) | [After](../../../captures/RoomierHall/Council1.jpg) |
+
+The shell grows 10% in width and above the sill. The wall depth grows about 21% to match the proportions of the 13×12 floor. The front step stays fixed. The plot is 12 tiles instead of 9, the smallest complete rear row. The solo tent still uses an ordinary parcel. No extra storage capacity, beds or costs.
+
+Ran ValleyBuild.ProofMac via Tools/unity-batch.sh. All nine hall, chest-scale and rack-transfers scenarios passed at 390×844, 844×390 and 1280×720. Inspected rotations, oblique views and the [landscape threshold](../../../captures/RoomierHall/Threshold.jpg). The close portrait framing can bring roof edges to the edge of the screen. Physical phone and WebGL acceptance remain open.
+
+The rear detour from (0,1) to (0,-3) takes 72 ticks, previously 67. Moved affected mills to preserve three clear tiles, including the river restoration at (4,-10). In the six-person bakery trial, orders at tick 2500 still feed everyone. At 2600 both the mayor and the player feed four by supper. With no starting bread the second Easy seed waits for day four to admit a seventh resident. These checks retain the meal deadlines and require food before admission. The construction rush no longer happens to release a mill during another query at tick 2508. The contested mill test now explicitly samples a claim and verifies its release within one step. The full-day comparison still checks each public save field at 200-tick intervals.

@@ -64,9 +64,9 @@ namespace Hills
 
         // The extra cell of an even span starts to the left or behind the anchor.
         // Rotate those offsets with the entrance so four turns restore the same cells.
-        public static GridFootprint Yard(int x,int z,Kind kind=Kind.Hall,int facing=0)
+        public static GridFootprint Yard(int x,int z,Kind? kind=null,int facing=0)
         {
-            var (width,depth)=Dimensions(kind);
+            var (width,depth)=kind.HasValue ? Dimensions(kind.Value) : (Parcel,Parcel);
             if((facing&1)!=0) (width,depth)=(depth,width);
             int left=facing==1 || facing==2 ? (width-1)/2 : width/2;
             int back=facing>=2 ? (depth-1)/2 : depth/2;
@@ -76,12 +76,13 @@ namespace Hills
                 width*Subdivisions,depth*Subdivisions);
         }
 
-        public static int GateX(int x,int facing,Kind kind=Kind.Hall) =>
-            x+(facing==1 ? -1 : facing==3 ? 1 : 0)*(kind==Kind.Farm ? 1 : (Dimensions(kind).Depth-1)/2);
-        public static int GateZ(int z,int facing,Kind kind=Kind.Hall) =>
-            z+(facing==2 ? -1 : facing==0 ? 1 : 0)*(kind==Kind.Farm ? 1 : (Dimensions(kind).Depth-1)/2);
+        static int GateOffset(Kind? kind) => !kind.HasValue || kind==Kind.Farm ? 1 : (Dimensions(kind.Value).Depth-1)/2;
+        public static int GateX(int x,int facing,Kind? kind=null) =>
+            x+(facing==1 ? -1 : facing==3 ? 1 : 0)*GateOffset(kind);
+        public static int GateZ(int z,int facing,Kind? kind=null) =>
+            z+(facing==2 ? -1 : facing==0 ? 1 : 0)*GateOffset(kind);
 
-        public static GridFootprint Body(int x,int z,int facing=0,Kind kind=Kind.Hall)
+        public static GridFootprint Body(int x,int z,int facing=0,Kind? kind=null)
         {
             var yard=Yard(x,z,kind,facing);
             // The entire row on the gate side remains open for walking and roads.
@@ -129,7 +130,7 @@ namespace Hills
         {
             if(TemporaryFire && ground.Overlaps(Yard(FireX,FireZ)) ||
                 BuildingStop && ground.Overlaps(Yard(BuildX,BuildZ))) return false;
-            foreach(var site in Sites) if(ground.Overlaps(Yard(site.X,site.Z,site.Kind,site.Facing))) return false;
+            foreach(var site in Sites) if(ground.Overlaps(Yard(site.X,site.Z,PlotKindFor(site),site.Facing))) return false;
             foreach(var shell in Dismantling) if(ground.Overlaps(Yard(shell.X,shell.Z,shell.Kind,shell.Facing))) return false;
             return !PlotIn(ground) && !PatchIn(ground);
         }
@@ -144,13 +145,17 @@ namespace Hills
         // All solid footprints participate in routing, free walking and worker spacing.
         // The only player structure on a solo journey is the stop, listed before landmarks.
         int FirstSolid(bool replaceStop) => replaceStop && HasStop ? 1 : 0;
+        // A solo tent uses a suspended hall record until the cart is invited.
+        internal Kind? PlotKindFor(Site site) => SoloJourney && !InvitationSent && site.Kind==Kind.Hall ? null : site.Kind;
+
         int SolidCount => Sites.Count+Dismantling.Count+(TemporaryFire ? 1 : 0)+(OpenMeadow ? 2 : 0);
         GridFootprint SolidArea(int index,bool yard=false)
         {
             if(index<Sites.Count)
             {
                 var s=Sites[index];
-                return yard ? Yard(s.X,s.Z,s.Kind,s.Facing) : Body(s.X,s.Z,s.Facing,s.Kind);
+                var kind=PlotKindFor(s);
+                return yard ? Yard(s.X,s.Z,kind,s.Facing) : Body(s.X,s.Z,s.Facing,kind);
             }
             index-=Sites.Count;
             if(index<Dismantling.Count)
