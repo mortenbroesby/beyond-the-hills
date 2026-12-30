@@ -65,6 +65,25 @@ namespace Hills
                     for(int j=0;j<i;j++) if(Workers[j].Task==Work.Square) targetX=-.68f;
                     targetZ=.42f;
                 }
+                // A crowd can leave a visitor behind a bend. Catch up along
+                // the walked path instead of pulling straight through the hall.
+                if(w.Task==Work.Visit && w.SiteIndex>0 && w.Cursor>0 &&
+                    w.OffsetX*w.OffsetX+w.OffsetZ*w.OffsetZ>2 && Sites[w.SiteIndex]==HomeOf(w))
+                {
+                    ease=1; // LimitStep still caps movement toward the waypoint.
+                    float best=float.MaxValue;
+                    for(int j=w.Cursor-1;j>=0;j--)
+                    {
+                        int cell=w.Path[j];
+                        float dx=CellX(cell)-w.FootX,dz=CellZ(cell)-w.FootZ;
+                        float distance=dx*dx+dz*dz;
+                        if(distance>=best) continue;
+                        best=distance;
+                        int next=w.Path[Math.Min(j+1,w.Cursor-1)];
+                        targetX=CellX(next)-w.X;
+                        targetZ=CellZ(next)-w.Z;
+                    }
+                }
                 w.OffsetX += (targetX-w.OffsetX)*ease;
                 w.OffsetZ += (targetZ-w.OffsetZ)*ease;
                 if(w.BuildTicks>0)

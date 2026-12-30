@@ -14,7 +14,7 @@ namespace Hills
         public int PartySize => VisitingPair ? 2 : VisitorWaiting ? 1 : 0;
         public string ApprenticeName => InRoster(ApprenticeFace) ? ResidentName(ApprenticeFace) : "";
         public bool Lodging => VisitingPair && FamilyDeparture%FamilyInterval==1;
-        Site SharedHome => Sites.Find(s=>!s.Suspended && s.HomeBeds-s.Occupants>=2);
+        public Site SharedHome => VisitingPair ? Sites.Find(s=>!s.Suspended && s.HomeBeds-s.Occupants>=2) : null;
 
         void SquareDawn()
         {
@@ -56,6 +56,17 @@ namespace Hills
             return true;
         }
 
+        // Local ground coordinates of the two guests beside their cart.
+        public static readonly (float x,float z) CarpenterSpot=(.69f,-.14f), ApprenticeSpot=(-.57f,.06f);
+
+        void LeaveSquare(Worker w,(float x,float z) spot)
+        {
+            var (x,z)=spot;
+            for(int i=SquareFacing(SquareX,SquareZ);i>0;i--) (x,z)=(-z,x);
+            w.OffsetX=x;
+            w.OffsetZ=z;
+        }
+
         public bool SettlePair(bool inPerson)
         {
             if(!VisitingPair || WelcomeIssue!="" || Villagers+2>Capacity || (inPerson && !AtSquare)) return false;
@@ -65,7 +76,10 @@ namespace Hills
             var lead=JoinVillage(carpenter,atSquare:true);
             lead.Carpenter=true;
             lead.Practice[(int)Gear.Hammer]=Worker.Trained;
-            JoinVillage(apprentice,atSquare:true).Practice[(int)Gear.Hammer]=1;
+            var junior=JoinVillage(apprentice,atSquare:true);
+            junior.Practice[(int)Gear.Hammer]=1;
+            LeaveSquare(lead,CarpenterSpot);
+            LeaveSquare(junior,ApprenticeSpot);
             WelcomedNeighbour=true;
             return true;
         }

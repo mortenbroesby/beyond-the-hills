@@ -235,14 +235,14 @@ namespace Hills
             var guest=new ResidentRig(town.WaitingFace,town.VisitorName);
             guest.Pose(0,0,Good.None,0);
             var figure=Draw(town.VisitorName+" waiting",Keep(guest.Skin),figureKnit,house).transform;
-            figure.localPosition=new Vector3(.69f,.03f,.14f);
+            figure.localPosition=new Vector3(Town.CarpenterSpot.x,.03f,-Town.CarpenterSpot.z);
             figure.localRotation=Quaternion.Euler(0,-120,0);
             Draw("Travelling bag",basket,figureWood,house).transform.localPosition=new Vector3(.72f,.15f,-.27f);
             if(!town.VisitingPair) return;
             var apprentice=new ResidentRig(town.ApprenticeFace,town.ApprenticeName);
             apprentice.Pose(0,0,Good.None,0);
             var companion=Draw(town.ApprenticeName+" waiting",Keep(apprentice.Skin),figureKnit,house).transform;
-            companion.localPosition=new Vector3(-.57f,.03f,-.06f);
+            companion.localPosition=new Vector3(Town.ApprenticeSpot.x,.03f,-Town.ApprenticeSpot.z);
             companion.localRotation=Quaternion.Euler(0,78,0);
             if(!visitorCart) visitorCart=Keep(new BuildingModel().TrailCart());
             if(!visitorWheels) visitorWheels=Keep(new BuildingModel().TrailWheels());

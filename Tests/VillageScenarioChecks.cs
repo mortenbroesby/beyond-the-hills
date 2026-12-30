@@ -136,6 +136,65 @@ static class VillageScenarioChecks
         Check(Town.NewJourney().RestorationAdvice().Pick==Restoration.None,"solo has no orders");
     }
 
+    static void ReachFrontDoor(int seed)
+    {
+        var t=Town.RiverMeadow(seed,Difficulty.Normal,true,false);
+        t.Tick(Town.DaySeconds-t.DayTick/20+65);
+        Check(t.OfferLodging(false),"offer shelter");
+        t=BreadRouteChecks.Copy(t);
+        var home=t.SharedHome;
+        Check(t.SettlePair(false),"start the move-in walk");
+        var pair=new[]{t.Workers[6],t.Workers[7]};
+        Check((pair[0].OffsetX,pair[0].OffsetZ)==Town.CarpenterSpot &&
+            (pair[1].OffsetX,pair[1].OffsetZ)==Town.ApprenticeSpot,"keep both waiting places");
+        var walls=t.Sites.Select(s=>Town.Body(s.X,s.Z,s.Facing,s.Kind)).ToArray();
+        for(int tick=0;tick<200;tick++)
+        {
+            t.Tick(.05f);
+            foreach(var w in pair)
+            {
+                float dx=w.FootX-w.PreviousFootX, dz=w.FootZ-w.PreviousFootZ;
+                Check(dx*dx+dz*dz<.28f*.28f,"continuous move-in stride");
+                Check(!walls.Any(body=>body.CrowdsWall(w.FootX,w.FootZ)),"walk outside the walls");
+            }
+        }
+        Check(t.Meetings(pair[0],pair[1])==1,"same meeting deadline");
+        foreach(var w in pair)
+            Check(Math.Abs(w.FootX-home.GateX)<1 && Math.Abs(w.FootZ-home.GateZ)<1,
+                $"seed {seed} {w.Name} still at {w.FootX}, {w.FootZ} during the meeting");
+    }
+
+    static void SettleTogether()
+    {
+        var t=Town.InhabitedVillage(9,Difficulty.Easy);
+        var cottage=t.Sites.Single(s=>s.IsHome && !s.Complete);
+        Check(t.SharedHome==null,"no offer while the cottage is a frame");
+        t.Tick(Town.DaySeconds-t.DayTick/20+65);
+        Check(t.VisitingPair && t.SharedHome==cottage && cottage.Occupants==0,"preview an empty finished cottage");
+        cottage.Suspended=true;
+        Check(t.SharedHome==null && !t.SettlePair(false),"withdrawn bed cancels admission");
+        cottage.Suspended=false;
+        int first=t.Adults;
+        Check(t.SettlePair(false) && t.SharedHome==null,"offer consumed once");
+        var a=t.Workers[first];
+        var b=t.Workers[first+1];
+        Check(t.HomeOf(a)==cottage && t.HomeOf(b)==cottage && t.Companion(a)==b &&
+            a.Task==Work.Visit && a.Timer==0 && a.X==t.SquareX && a.Z==t.SquareZ,"set off from the square together");
+        int stone=t.Inventory(Good.Stone), plank=t.Inventory(Good.Plank);
+        Check(a.Add(Good.Stone,2) && b.Add(Good.Plank),"separate personal packs");
+        t.Tick(10);
+        Check(a.X==cottage.GateX && a.Z==cottage.GateZ && b.X==a.X && b.Z==a.Z &&
+            t.Meetings(a,b)==1,"one real meeting at the shared door");
+        var copy=BreadRouteChecks.Copy(t);
+        var lead=copy.Workers.Single(w=>w.Face==a.Face);
+        var junior=copy.Workers.Single(w=>w.Face==b.Face);
+        Check(SettlementCheckpoint.Accepts(copy,true) && copy.HomeOf(lead).Number==cottage.Number &&
+            copy.HomeOf(lead)==copy.HomeOf(junior) && copy.Meetings(lead,junior)==1 &&
+            lead.Count(Good.Stone)==2 && junior.Count(Good.Stone)==0 && lead.Count(Good.Plank)==0 &&
+            junior.Count(Good.Plank)==1 && copy.Inventory(Good.Stone)==stone && copy.Inventory(Good.Plank)==plank,
+            "restore the pair without pooling or swapping their possessions");
+    }
+
     static void CheckTravellingHousehold()
     {
         foreach(var mode in new[]{Difficulty.Normal,Difficulty.Easy})
@@ -337,6 +396,8 @@ static class VillageScenarioChecks
         RainyBreak();
         CheckFreeTime();
         CheckPublicSpaces();
+        foreach(int seed in new[]{3,0,1,2,4,5}) ReachFrontDoor(seed);
+        SettleTogether();
         CheckTravellingHousehold();
         CheckRestorations();
         CheckInhabitedStart();
