@@ -639,7 +639,26 @@ The replay adds two test logs here, then uses the real controls and inventory fo
 
 #### Harbour 4 · A matched timber delivery
 
-- [ ] Freight 1 Fork before a real cut, use one empty mill and match both walks and the final handoff.
-- [ ] Freight 2 Verify single custody, seed and output. Record time to delivery and production, occupied storage and waits from the packaged player. Keep fishing and trade traffic open.
+- [x] Freight 1 Fork before a real cut, use one empty mill and match both walks and the final handoff.
+- [x] Freight 2 Verify single custody, seed and output. Record time to delivery and production, occupied storage and waits from the packaged player. Keep fishing and trade traffic open.
 
-- [ ] Freight 3 Test and correct the stale sawmill shortage after a personal delivery. Verify the immediate heading, stop, rack, pack and crew on both routes in three layouts.
+- [x] Freight 3 Test and correct the stale sawmill shortage after a personal delivery. Verify the immediate heading, stop, rack, pack and crew on both routes in three layouts.
+
+**Matched player replay.** Run `-valleyScenario freight` with `ValleyBuild.ProofMac`. Start through Play → River Meadow → Normal → Start with a village → I’ll build. Switch to Runa, survey both landings and repair Bend. Setup supplies the second repair log, registers an empty completed sawmill on a legal plot at (4,13), orders planting with a village seed at fine-grid (31,59) and lets the fir ripen for 900 ticks. Save at Bend before the cut and restore that same checkpoint for each trip. The replay frames the targets, advances in 0.05 s steps, orders the last walk to the mill gate through the simulation and selects the mill for the ordinary Deliver log control. Menu reading time is excluded.
+
+| Time from Cut fir, in simulation ticks | Walk | Skiff |
+| --- | ---: | ---: |
+| Fir in pack | 34 | 34 |
+| Log received at mill | 147 | 262 |
+| Two finished planks | 364 | 479 |
+| Ticks carrying one log in pack | 113 | 28 |
+| Ticks with the one cargo space occupied | 0 | 200 |
+| Ticks Runa waited at Willows | 0 | 115 |
+
+Runa walked the same banks in both runs. The skiff freed her pack for the 85-tick walk between landings but she waited 115 ticks (5.75 seconds) for it. The mill took a further 217 ticks to staff and finish the order either way. One freed slot can matter for another pickup. These measurements show no speed advantage for one person handling both ends. They do not measure separate carriers, other loads or the cost of returning the boat.
+
+[Same fir](../../../captures/Freight/WalkFir.jpg) · [Walk](../../../captures/Freight/WalkLoad.jpg) · [Load](../../../captures/Freight/SkiffLoad.jpg) · [Willows](../../../captures/Freight/SkiffBank.jpg) · [Gate](../../../captures/Freight/SkiffGate.jpg) · [Receipt](../../../captures/Freight/SkiffReceipt.jpg) · [Sawyer](../../../captures/Freight/SkiffSaw.jpg) · [Planks](../../../captures/Freight/SkiffPlanks.jpg)
+
+**Verification.** The new rack check failed on the old heading. After the fix, the full Release suite passed. In both runs the empty mill stopped for logs, then showed “Log received”, one log ready to cut and an empty pack immediately on delivery. The missing-log stop cleared without losing the recorded wait. A full output store still blocked the mill in the rack test. The replay checked the sawyer at the lever, one returned seed and two planks produced. Runa resumed fishing by the bank while the mill worked.
+
+Packaged Mac freight and dock passed at 1280×720, 390×844 and 844×390. Reviewed the full screens with game-ui-review. The receipt tray leaves the sawmill visible and the mobile stick stays anchored at rest, through a drag and on release before and after founding. Desktop recovery rejected the foreign build and restored the current save. Workshop and yard stops, rack transfers, saw feed and bridge margin passed. Web and physical devices were untested. Fishing and trade traffic remain open in Harbour 4.

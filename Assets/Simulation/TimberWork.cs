@@ -39,7 +39,12 @@ namespace Hills
             if(i<0) i=Array.FindIndex(slots,p=>p.Good==Good.Log);
             FirSeeds+=slots[i].Remove(1).Fresh;
             if(s.Kind==Kind.Warehouse) Supply.Deposit(Good.Log,1);
-            else s.Stores[(int)Good.Log]++;
+            else
+            {
+                s.Stores[(int)Good.Log]++;
+                if(s.Kind==Kind.Sawmill && s.Logs==1 && s.Shift.Last==SiteActivity.Logs)
+                    s.Status="Log received";
+            }
             Today.Transfer(Good.Log,1);
             return true;
         }
