@@ -42,6 +42,11 @@ namespace Hills
         public int Junction { get; private set; }=-1;
         public int West { get; private set; }=int.MaxValue;
         public int East { get; private set; }=int.MinValue;
+        // A fork can stretch the river bounds across the entire eastern
+        // valley, but only rows crossed by the feeder need that wider search.
+        internal int TrunkEast { get; private set; }
+        int feederSouth=int.MaxValue,feederNorth=int.MinValue;
+        internal int SurveyEast(int z) => z>=feederSouth && z<=feederNorth ? East : TrunkEast;
         public int Head { get; private set; }
         // Bucket only the neighbourhood of the channel. The rest of the map
         // does not need to examine any splines, including on the web player.
@@ -58,6 +63,11 @@ namespace Hills
             East=Math.Max(East,(int)Ceiling(p.X+p.Radius));
             if(parent<0) return index;
             float margin=Max(q.Radius,p.Radius)+2;
+            if(Head>0) // Adding a feeder after the trunk.
+            {
+                feederSouth=Math.Min(feederSouth,(int)Floor(Min(p.Z,q.Z)-margin));
+                feederNorth=Math.Max(feederNorth,(int)Ceiling(Max(p.Z,q.Z)+margin));
+            }
             for(int j=Bucket(Min(p.Z,q.Z)-margin);j<=Bucket(Max(p.Z,q.Z)+margin);j++)
             for(int i=Bucket(Min(p.X,q.X)-margin);i<=Bucket(Max(p.X,q.X)+margin);i++)
             {
@@ -105,6 +115,7 @@ namespace Hills
                     last=Add(last,new Point(map.CrossingX+map.Bend(u),z,w+.5f));
                 }
                 Head=last;
+                TrunkEast=East;
                 return;
             }
 
@@ -124,6 +135,7 @@ namespace Hills
             });
             for(int z=44;z<map.Extent+37;z+=12) path.Add(Distant(z));
             Head=Draw(-1,path,join);
+            TrunkEast=East;
             // The eastern catchment sweeps around Iron tor. Continue past
             // the playable boundary so the visible reach never ends in a cap.
             var east=new List<Point>{

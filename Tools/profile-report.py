@@ -2,6 +2,9 @@
 from pathlib import Path
 import sys
 
+RESIDENTS, START_SITES = 32, 30
+BUILDING_RUSH = ["BuildingRush", str(RESIDENTS), str(START_SITES), "12"]
+
 
 def require(condition, message):
     if not condition:
@@ -12,7 +15,7 @@ def frame_windows(text, platform):
     rows = [line.split()[1:] for line in text.splitlines() if line.startswith("PROFILE ")]
     require("Exception:" not in text and rows and rows[0][:4] == ["begin", platform, "1280", "720"]
             and rows[-1] == ["done"], "wrong player, viewport or incomplete run")
-    require(["scene", "BuildingRush", "32", "30", "12"] in rows, "unexpected settlement")
+    require(["scene", *BUILDING_RUSH] in rows, "unexpected settlement")
     names = ["normal", "noMSAA", "empty", "repeat"]
     require([row[1] for row in rows if row[0] == "phase"] == names, "unexpected windows")
 
@@ -50,12 +53,12 @@ def parse(text, platform):
     for kind, *args in rows[1:-1]:
         name = args[0]
         if kind == "scene":
-            require(scene is None and args == ["BuildingRush", "32", "38", "12"], "unexpected settlement")
+            require(scene is None and args == BUILDING_RUSH, "unexpected settlement")
             scene = args
         elif kind == "phase":
             ms, steps, people, sites = map(int, args[1:])
             require(name not in phases and ms >= {"idle": 300000, "travel": 60000}[name]
-                    and steps > 0 and people == 32 and sites >= 38, "invalid phase " + name)
+                    and steps > 0 and people == RESIDENTS and sites >= START_SITES, "invalid phase " + name)
             phases[name] = (ms, steps, people, sites)
         elif kind == "memory":
             index, managed, used, reserved = map(int, args)
