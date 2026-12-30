@@ -13,18 +13,22 @@ namespace Hills
             // Iron shoes keep the log ends off the floorboards.
             for(int side=-1;side<=1;side+=2)
             {
-                float x=.72f*side;
+                float x=.535f*side;
                 Block(x,.055f,0,.165f,.11f,.41f,Bark);
                 Block(x,.12f,0,.177f,.047f,.42f,Iron);
-                Post(x,.413f,0,.102f,.58f,.33f,Oak);
-                for(int band=0;band<2;band++)
+                // Keep the end grain visible past the paired side stakes.
+                for(int face=-1;face<=1;face+=2)
                 {
-                    float y=.214f+.393f*band;
-                    Block(x,y,0,.118f,.072f,.353f,Iron);
-                    for(int face=-1;face<=1;face+=2)
-                        Nodule(new(x,y,face*.18f),new(.023f,.023f,.014f),Gold);
+                    float z=face*.19f;
+                    Post(x,.413f,z,.102f,.58f,.056f,Oak);
+                    for(int band=0;band<2;band++)
+                    {
+                        float y=.214f+.393f*band;
+                        Block(x,y,z,.118f,.072f,.068f,Iron);
+                        Nodule(new(x,y,face*.225f),new(.023f,.023f,.014f),Gold);
+                    }
+                    Block(x,.703f,z,.123f,.038f,.072f,CutOak);
                 }
-                Block(x,.703f,0,.123f,.038f,.35f,CutOak);
                 Block(0,.15f,side*.108f,1.42f,.086f,.095f,Oak);
                 Block(0,.193f,side*.108f,1.38f,.016f,.09f,CutOak);
             }

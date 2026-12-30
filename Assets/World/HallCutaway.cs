@@ -28,7 +28,8 @@ namespace Hills
                 for(int i=0;i<hallCradles.Length;i++)
                 {
                     var rack=hallCradles[i]=Draw("Log rack",frame,equipment,interior);
-                    rack.transform.localPosition=new Vector3((i==0 ? -1 : 1)*(HalfWidth-1.11f),0,.365f-HalfDepth);
+                    rack.transform.localRotation=Quaternion.Euler(0,90,0);
+                    rack.transform.localPosition=new Vector3((i==0 ? -1 : 1)*(HalfWidth-.36f),0,1.12f-HalfDepth);
                 }
                 for(int i=0;i<hallLogs.Length;i++)
                 {
