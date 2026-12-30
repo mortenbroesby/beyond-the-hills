@@ -49,11 +49,16 @@ namespace Hills
                 v.first=3-v.first;
         }
 
+        Rect ProduceRegion(int gem)
+        {
+            float u=rootDrawers.width/1536f,t=rootDrawers.height/1024f;
+            return new Rect((54+gem%3*480)*u,(64+gem/3*465)*t,450*u,387*t);
+        }
+
         void ProduceArt(int gem,Rect bounds)
         {
             if(!rootDrawers) return;
-            float u=rootDrawers.width/1536f,t=rootDrawers.height/1024f;
-            Sprite(bounds,rootDrawers,new Rect((54+gem%3*480)*u,(64+gem/3*465)*t,450*u,387*t));
+            Sprite(bounds,rootDrawers,ProduceRegion(gem));
         }
 
         void SeedDrawer(DoorVisit v,int gem,Rect r,bool stack)
@@ -114,6 +119,8 @@ namespace Hills
                 bought && v.saveFailed ? "Could not save. Check local storage." :
                 !bought && buyer.Seeds(crop)>int.MaxValue-3 ? "No room for more seeds" :
                 !bought && buyer.Coins<price ? "Need "+CoinPrice(price-buyer.Coins)+" more" :
+                bought && playing && buyer.OpenMeadow && crop==Crop.Turnip && !buyer.FarmTurnips ?
+                    "Plant a turnip as Runa to teach your farmers." :
                 "Runa’s "+crop+" starts 25% grown.";
             Label(x+10,y+94,w-20,44,detail,17,true,Gold);
             if(bought || !found)

@@ -483,9 +483,11 @@ namespace Hills
             public float Cycle, Weight, Run, Setup, Rest;
         }
         readonly List<Walker> walkers=new List<Walker>();
-        Mesh charge,coal,bars,flatPack,basket,willow,carrots,potatoes,freightCrate;
+        Mesh charge,coal,bars,flatPack,basket,willow,carrots,potatoes,turnips,freightCrate;
+        Mesh RootBasket(Crop crop) => crop==Crop.Carrot ? carrots : crop==Crop.Potato ? potatoes :
+            turnips ? turnips : turnips=Keep(new BuildingModel().Basket(Crop.Turnip));
         Mesh FurnaceCharge => charge ? charge : charge=Keep(new BuildingModel().ForgeBundle(MetalLoad.Charge));
-        Mesh CarriedMesh(Worker w) => w.Produce==Crop.Carrot ? carrots : w.Produce==Crop.Potato ? potatoes :
+        Mesh CarriedMesh(Worker w) => w.Produce.FieldRoot() ? RootBasket(w.Produce) :
             w.Basket ? willow : w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ? basket :
             w.Task==Work.Back && (w.Freight.Tool!=Gear.None || w.Freight.IsOre || w.Freight.IsBar) ? (freightCrate??=Keep(new BuildingModel().FreightCrate())) :
             w.Task==Work.DeliverFurniture || (w.Task==Work.Back && w.SalvagedSet) ? (flatPack??=Keep(new BuildingModel().TableBundle())) : w.Metal switch {

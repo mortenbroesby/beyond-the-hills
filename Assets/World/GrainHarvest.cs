@@ -39,7 +39,7 @@ namespace Hills
             feed=Vector3.Lerp(new Vector3(.163f,.225f,.355f),
                 new Vector3(.17f,.626f,.245f)*actor.Model.Stature,raise);
             var crop=town.Sites[w.SiteIndex].Field[w.Field].Crop;
-            actor.Filter.sharedMesh=crop==Crop.Carrot ? carrots : potatoes;
+            actor.Filter.sharedMesh=RootBasket(crop);
             actor.Solid.transform.localScale=Vector3.one;
         }
 
@@ -109,9 +109,9 @@ namespace Hills
             int stage=fields[1].Rows[0].stage;
             if(a.ShowingGrain || HarvestContacts!=0 || a.Solid.enabled!=held || a.Bundle.enabled ||
                 a.Hammer.enabled!=(phase==0) || phase==0 && a.ToolFilter.sharedMesh!=hoe ||
-                stage!=(held ? 0 : crop==Crop.Carrot ? 10 : 13) ||
+                stage!=(held ? 0 : crop==Crop.Carrot ? 10 : crop==Crop.Potato ? 13 : 16) ||
                 w.Produce!=(phase==2 ? crop : Crop.None) || w.Cargo!=Good.None ||
-                held && a.Filter.sharedMesh!=(crop==Crop.Carrot ? carrots : potatoes))
+                held && a.Filter.sharedMesh!=RootBasket(crop))
                 throw new System.Exception("Root basket "+phase+" "+stage+" "+w.Task+" "+w.Timer);
             if(!held) return default;
             var centre=a.Body.transform.InverseTransformPoint(a.Solid.transform.position);

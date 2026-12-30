@@ -164,7 +164,7 @@ namespace Hills
                 if(w.Catch) loads.Fish++;
                 if(w.SalvagedSet) loads.Furniture++;
                 else if(w.WoodBasket is WoodLoad.Apples or WoodLoad.Acorns || w.Basket || w.Task==Work.Recover && w.Product==Good.None && w.Freight.Empty) loads.Berries++;
-                if(w.Produce.FieldRoot() || w.Produce==Crop.Turnip) loads.Roots+=w.Produce.Yield();
+                if(w.Produce.FieldRoot()) loads.Roots+=w.Produce.Yield();
                 if(w.Produce==Crop.Flax) loads.Blankets++;
                 if(w.Produce==Crop.Herbs) loads.Remedies++;
                 switch(w.Metal)
