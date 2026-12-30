@@ -686,6 +686,11 @@ After the second repair, return to the boat with another log. [Load it](captures
 
 If you plan to collect the log yourself, walking can be quicker. In a [timed trip from Bend to the sawmill](openspec/changes/grow-river-meadow-life/tasks.md#harbour-4--a-matched-timber-delivery), Runa reached Willows almost six seconds ahead of the skiff. Sending the log gave her a free pack slot on the walk.
 
+For a round trip, come back to the bank where you sent the boat. Each trip takes 20 seconds at normal speed. The load waits for you there.
+
+- With the boat empty, choose **Send fishing**. [One fish comes back](captures/RiverOrders/Fish.jpg). Choose **Take 1 fish** for your camp or **Carry fish home** in a village. The hall gets supper when Runa arrives.
+- On day 3, visit between 07:00 and 19:00 with a log. Load it and choose [Trade for planks](captures/RiverOrders/Offer.jpg). This buys Yrsa’s pair of planks as soon as the boat leaves. She marks the lot sold at the cart too. The boat [brings both back](captures/RiverOrders/Boards.jpg) even after closing. Make room for two before collecting. On later market days, check the wagon in the journal to see what Yrsa brought.
+
 ## Fishing for supper
 
 **Join Runa while she fishes.** If she’s fishing for the village, tap her portrait to play as Runa. Once she reaches the bank, tap **Reel** when you see **Reel now!** She’ll still bring the catch home. **Take over** interrupts the trip. Switch back to Village to let her finish helping on her own. You can also reel during the repeating **sickle → Fish** job.
