@@ -97,3 +97,11 @@ Inventory, crafting and trading SHALL identify the relevant stock, item or price
 #### Scenario: Inspect undiscovered gems
 - **WHEN** the gem journal or post shows a level that Runa has not collected
 - **THEN** the painted gem stays subdued and the name remains hidden
+
+#### Scenario: An unavailable item action
+- **WHEN** an item cannot be split or a recipe cannot be made
+- **THEN** the inactive action stays visibly subdued, keeps the same silhouette as the active buttons and accepts no press
+
+#### Scenario: Loading tools on the Web
+- **WHEN** the player first sees a tool or ore
+- **THEN** the local preview is available while detail is requested and the cell remains the same after the download

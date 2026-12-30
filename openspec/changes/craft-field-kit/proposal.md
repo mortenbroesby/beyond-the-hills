@@ -36,3 +36,5 @@ Include the sealed arrival immediately after the river film as well as the optio
 Extend the illustrated personal interface to inventory, Craft and the trading post. Make it easier to distinguish carried items from store stock and to see what crafting or trading will cost.
 
 Replace the old outlined tool sheet and generated mineral symbols with original painted cutouts that match the Field kit.
+
+Keep the close affordance and disabled action shapes consistent in the three personal panels and preserve the Web opening budget.
