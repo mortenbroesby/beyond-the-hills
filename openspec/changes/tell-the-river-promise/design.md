@@ -26,3 +26,6 @@ This replaces the previous shot list. Use the corrected full-length goodbye, eas
 The owner requested a closer likeness for Runa on the left of the farewell. Keep the staging and use the illustrated cast and letter scene as references.
 
 Show the folded drawing itself in Runa’s hands, with aged paper, creases and a glimpse of colour. Give her a quiet emotional reaction. Keep the rainy sky.
+
+## Childhood marks
+Use uneven crayon pressure, mismatched houses and two prominent self-portraits holding hands. Repeat the same identifying marks at the childhood table and the unfolded reveal. Retain the blue hills and red roof glimpsed in the fold. Limit the change to the illustrated sheets and evidence.
