@@ -86,12 +86,54 @@ static class GemMineChecks
         c.X=x; c.Z=z;
     }
 
+    static void PostOrders()
+    {
+        var t=Town.NewValley(0);
+        var w=t.Workers[t.Controlled];
+        w.X=t.PostX;
+        w.Z=Town.PostZ+1;
+        t.SetStock(Good.Bread,3);
+        t.SetStock(Good.Copper,2);
+        t.Coins=int.MaxValue-4;
+        Check(t.AtPost && t.OrderGood==Good.Bread && t.TradeIssue(Good.Bread,false)=="Purse full" &&
+            !t.Trade(Good.Bread,false) && t.SalesLeft==4 && t.OrderLeft==2,"Protect premium payout");
+        t.Coins=0;
+        Check(t.Trade(Good.Bread,false) && t.Coins==5,"First loaf");
+        t=Restore(t);
+        Check(t.OrderLeft==1 && t.Trade(Good.Bread,false) && t.Coins==10 &&
+            t.TradePrice(Good.Bread,false)==3 && t.Trade(Good.Bread,false) && t.Coins==13,"Two premium loaves only");
+        Check(t.Trade(Good.Copper,false) && t.Coins==15,"Shared fourth sale");
+        t=Restore(t);
+        Check(t.SalesLeft==0 && !t.Trade(Good.Copper,false) && t.Available(Good.Copper)==1 &&
+            t.Trade(Good.Bread,true) && t.Coins==10 && t.ValidMarket(),"Purchases stay open");
+        t.OrderSales=3;
+        Check(!t.ValidMarket(),"Reject impossible order");
+        t.OrderSales=2;
+        t.PostSales=5;
+        Check(!t.ValidMarket(),"Reject excess sales");
+        t.PostSales=4;
+        t.Tick(Town.DaySeconds);
+        Check(t.SalesLeft==4 && t.OrderLeft==2 && t.OrderGood==Good.Flour,"Refresh demand at dawn");
+        for(int day=1;day<=9;day++)
+        {
+            t.Day=day;
+            var good=t.OrderGood;
+            Check(t.TradePrice(good,false)>Town.Price(good,false) &&
+                t.TradePrice(good,false)<=t.TradePrice(good,true),"No profitable round trip");
+        }
+    }
+
     static void CollectAndTrade()
     {
         var t=Town.NewJourney(9);
         WalkToArch(t);
         Check(t.EnterCave() && !t.DescendMine(),"start at entry");
         var c=t.Cave;
+        var unearned=Restore(t);
+        unearned.Coins=10;
+        Check(!unearned.BuyRootSeeds(0),"undiscovered seed");
+        unearned.Cave.RootSecrets=1;
+        Check(!unearned.ValidCave(),"unearned planting secret");
         for(int i=0;i<GemMine.Levels;i++)
         {
             Check(c.Level==i && c.AtArrival && c.FoundCount==i,"new gallery");
@@ -117,9 +159,46 @@ static class GemMineChecks
                 Check(c.Found(i) && !t.MineCaveOre() && !t.SellGem(i),"record found gem and require merchant");
             }
             Check(c.Gems[i]==2 && t.Workers[0].Gear==Gear.Axe,"loan pick stays underground");
+            var guest=Restore(t);
+            var crop=Town.RootCrop(i);
+            int before=guest.Seeds(crop);
+            int price=new[]{3,6,10,15,21,28}[i];
+            int refill=GemMine.Prices[i];
+            Check(guest.RootPrice(i)==price,"initial seed price");
+            guest.Coins=price-1;
+            Check(!guest.BuyRootSeeds(i) && guest.Seeds(crop)==before && guest.Coins==price-1 &&
+                !guest.Cave.Learned(i),"insufficient coins");
+            guest.Coins=price+refill;
+            guest.Cave.Gems[i]=0;
+            Check(guest.BuyRootSeeds(i) && guest.Seeds(crop)==before+3 && guest.Coins==refill && guest.RootPrice(i)==refill &&
+                guest.Cave.Gems[i]==0,"sold gems still unlock stock");
+            guest=Restore(guest);
+            Check(guest.RootStart(crop) && guest.BuyRootSeeds(i) && !guest.BuyRootSeeds(i) &&
+                guest.Seeds(crop)==before+6 && guest.Coins==0,"paid restock");
+            var full=Restore(t);
+            full.Coins=price;
+            if(crop.Grain()) full.GrainSeeds=int.MaxValue;
+            else full.MixedSeeds=int.MaxValue;
+            Check(!full.BuyRootSeeds(i) && full.Coins==price && full.Cave.Gems[i]==2,"no seed space");
+            guest.LeaveCave();
+            guest.Coins=price;
+            Check(!guest.BuyRootSeeds(i) && Restore(guest).RootStart(crop),"carry the secret home");
+            int stock=guest.Seeds(crop);
+            Check(guest.Tend(6,6,PlotKind.Plant,crop:crop)=="","plant at home");
+            for(int step=0;step<500 && guest.HasTarget;step++) guest.Tick(.05f);
+            Check(guest.Seeds(crop)==stock-1 && guest.Plots[0].Growth>=.25f && guest.Plots[0].Growth<.27f &&
+                guest.ValidCrops(),"one regular seed for a quarter-grown crop");
+            guest.Cave.RootSecrets|=1<<GemMine.Levels;
+            Check(!guest.ValidCave(),"reject unknown secrets");
             Stand(c,c.Floor.DownX,c.Floor.DownZ+1);
             if(!c.Floor.HasDown)
             {
+                var budget=Restore(t);
+                budget.Coins=21;
+                int personal=budget.Purse;
+                for(int n=0;n<GemMine.Levels;n++)
+                    Check(budget.BuyRootSeeds(n)==(n<3),"first three prices from one collection");
+                Check(budget.Coins==2 && budget.Purse==personal,"separate purse and two coins left");
                 Check(!t.DescendMine(),"deepest chamber");
                 break;
             }
@@ -171,6 +250,7 @@ static class GemMineChecks
     {
         CheckLayout();
         CollectAndTrade();
+        PostOrders();
         var solo=Town.NewJourney(9);
         Check(solo.WalkToDungeon()=="","Start solo walk");
         solo.Tick(.5f);

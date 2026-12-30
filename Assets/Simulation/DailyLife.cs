@@ -598,6 +598,7 @@ namespace Hills
         {
             DayTick = 0;
             Day++;
+            PostSales=OrderSales=0;
             if(CurrentSeason==Season.Spring) LastHeatNeed=LastHeatUsed=0;
             if(History.Count==7) History.RemoveAt(6);
             History.Insert(0,Today);
