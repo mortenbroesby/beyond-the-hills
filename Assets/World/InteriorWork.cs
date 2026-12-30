@@ -5,7 +5,7 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
-        internal Mesh MovingPart(Kind kind)
+        internal Mesh MovingPart(Kind kind,bool spindle=false)
         {
             switch(kind)
             {
@@ -14,6 +14,7 @@ namespace Hills
                     Log(Vector3.left*.29f,Vector3.right*.29f,.094f,Pine,Heart);
                     break;
                 case Kind.Windmill:
+                    if(spindle) MillSpindle();
                     Log(Vector3.zero,Vector3.up*.111f,.394f,Stone,Dye(0xc9bb9a));
                     for(int i=0;i<6;i++)
                     {
@@ -82,7 +83,7 @@ namespace Hills
             var kind=room.House.Kind;
             SetModel(apparatus,room.HasStation ? new BuildingModel().RoomEquipment(room) : null);
             DisplaySamples(kind==Kind.Hall && !room.Merchant);
-            SetModel(drive,new BuildingModel().MovingPart(kind));
+            SetModel(drive,new BuildingModel().MovingPart(kind,BuildingModel.Cutaway(room)));
             // Leave standing space within the existing six reserved cells.
             bool bench=kind is Kind.Bakery or Kind.Kiln or
                 Kind.Windmill or Kind.Carpenter or Kind.School;
@@ -119,7 +120,7 @@ namespace Hills
         {
             PoseWorker(actor,person,station,reach);
             if(person==null) return;
-            actor.Body.localScale=Vector3.one*1.16f;
+            actor.Body.localScale=BuildingModel.Cutaway(layout) && layout.House.Kind==Kind.Windmill ? roomWalker.localScale : Vector3.one*1.16f;
             actor.Body.localPosition=new Vector3(side*.55f,.038f,0);
             actor.Body.localRotation=Quaternion.LookRotation(Vector3.left*side);
         }
@@ -133,7 +134,7 @@ namespace Hills
             if(worker!=null && (worker.X!=s.GateX || worker.Z!=s.GateZ || worker.Steps!=0)) worker=null;
             PoseWorker(fitter,worker,interior,reduced || worker==null ? .5f : .6f+.35f*Sin(worker.Timer*.4f));
             if(worker==null) return;
-            fitter.Body.localScale=BuildingModel.VillageHall(room) ? roomWalker.localScale : Vector3.one*1.16f;
+            fitter.Body.localScale=BuildingModel.Cutaway(room) ? roomWalker.localScale : Vector3.one*1.16f;
             var centre=CentreOfPiece(s.RoomCell%room.Cells,s.RoomOrder);
             float closest=float.MaxValue;
             for(int i=0;i<room.Cells;i++)

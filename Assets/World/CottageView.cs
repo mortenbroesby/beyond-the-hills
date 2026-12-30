@@ -201,7 +201,7 @@ namespace Hills
             }
             interior.gameObject.SetActive(true);
             View.enabled=false;
-            roomYaw=Yaw-(BuildingModel.VillageHall(room) ? 90f*room.House.Facing : 0);
+            roomYaw=Yaw-(BuildingModel.Cutaway(room) ? 90f*room.House.Facing : 0);
             TurnRoom(0);
             roomWalker.gameObject.SetActive(worker!=null);
             if(worker!=null)
@@ -210,8 +210,8 @@ namespace Hills
                 roomWalker.GetComponent<MeshFilter>().sharedMesh=roomRig.Skin;
             }
             roomWalker.localRotation=Quaternion.LookRotation(Vector3.back);
-            roomWalker.localScale=Vector3.one*(BuildingModel.VillageHall(room) ? 1/HallUnit : 1.23f);
-            if(worker!=null && BuildingModel.VillageHall(room))
+            roomWalker.localScale=Vector3.one*(BuildingModel.Cutaway(room) ? 1/CutawayUnit : 1.23f);
+            if(worker!=null && BuildingModel.Cutaway(room))
             {
                 var feet=Feet(worker);
                 var point=View.transform.InverseTransformPoint(Ground(feet.x,feet.y));
@@ -229,7 +229,7 @@ namespace Hills
         }
 
         float roomYaw;
-        public void FaceHallExit(Site hall) => RotateMap(roomYaw+90f*hall.Facing-Yaw);
+        public void FaceRoomExit(Site site) => RotateMap(roomYaw+90f*site.Facing-Yaw);
         public void TurnRoom(int steps) => RotateRoom(90f*steps);
         public void RotateRoom(float degrees)
         {
@@ -272,7 +272,7 @@ namespace Hills
                 stride+=Vector3.Distance(next,roomWalker.localPosition)*.8f;
                 roomWalker.localPosition=next;
             }
-            FrameHall(room);
+            FrameCutaway(room);
             roomWeight=MoveTowards(roomWeight,step.sqrMagnitude>.0001f ? 1 : 0,dt*9);
             roomRig?.Pose(stride,reduced ? 0 : roomWeight,Good.None,0);
             OutfitTraveller(roomRig,roomWalker,ref roomBag);

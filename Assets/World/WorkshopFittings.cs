@@ -74,18 +74,17 @@ namespace Hills
             void Disc(float x,float y,float z,float r,Color tint) =>
                 Log(new Vector3(x,y,z+.09f),new Vector3(x,y,z),r,Weather(tint),tint);
 
-            void Wheel(float x,float y,float r,bool gear)
+            void Wheel(float x,float y,float r)
             {
                 Vector3 centre=new Vector3(x,y,-.235f);
                 Vector3 Rim(int i)=>centre+Quaternion.Euler(0,0,30*i)*Vector3.up*r;
                 for(int i=0;i<12;i++)
                 {
-                    Beam(Rim(i),Rim(i+1),.093f,gear ? Bark : Iron);
+                    Beam(Rim(i),Rim(i+1),.093f,Bark);
                     if(i%2==0) Beam(centre,Rim(i),.079f,Heart);
-                    if(gear) Beam(Rim(i),Rim(i)+(Rim(i)-centre).normalized*.124f,.11f,Ochre);
-                    else Beam(Rim(i)+Vector3.back*.05f,Rim(i+1)+Vector3.back*.05f,.06f,Pine);
+                    Beam(Rim(i),Rim(i)+(Rim(i)-centre).normalized*.124f,.11f,Ochre);
                 }
-                Disc(x,y,-.355f,r*.265f,gear ? Iron : Red);
+                Disc(x,y,-.355f,r*.265f,Iron);
                 Disc(x,y,-.411f,.068f,Gold);
             }
 
@@ -126,23 +125,13 @@ namespace Hills
             switch(kind)
             {
                 case Kind.Windmill:
-                    Block(0,1.01f,-.143f,2.5f,.195f,.12f,Bark);
-                    if(feature)
-                    {
-                        Wheel(-.43f,1.15f,.695f,true);
-                        Wheel(.784f,.837f,.393f,true);
-                    }
-                    else
-                    {
-                        // Paired grooved millstones leaning on a rail.
-                        for(int i=-1;i<=1;i+=2)
-                        {
-                            Disc(i*.565f,.826f,-.313f,.548f,Dye(0xd0c3a6));
-                            for(int j=0;j<4;j++) Slat(i*.565f,.826f,-.335f,.955f,.042f,j*45,Stone);
-                            Disc(i*.565f,.826f,-.42f,.137f,Iron);
-                        }
-                        Block(0,.22f,-.329f,2.44f,.16f,.339f,Bark);
-                    }
+                    // Spare parts on either side of the light, clear of the sill.
+                    float stone=feature ? -1.39f : 1.39f;
+                    Wheel(-stone,1.23f,.48f);
+                    Block(stone,.66f,-.213f,1.07f,.115f,.192f,Bark);
+                    Disc(stone,1.14f,-.273f,.428f,Dye(0xd0c3a6));
+                    for(int j=0;j<6;j++) Slat(stone,1.14f,-.25f,.779f,.026f,j*30,Stone);
+                    Disc(stone,1.14f,-.314f,.096f,Iron);
                     break;
                 case Kind.Kiln:
                     if(feature) Hearth();

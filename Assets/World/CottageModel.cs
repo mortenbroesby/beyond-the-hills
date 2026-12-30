@@ -70,7 +70,7 @@ namespace Hills
                 Kind.School => (Heart,Dye(0x265453),Dye(0x386281)),
                 Kind.Farm => (Dye(0xc59655),Red,Dye(0x707839)),
                 Kind.Forager => (Dye(0xb78a58),Spruce,Dye(0x7f943e)),
-                Kind.Windmill => (Heart,Slate,Dye(0xa37741)),
+                Kind.Windmill => (Dye(0xae764b),Slate,Dye(0xa37741)),
                 Kind.Kiln => (Dye(0x99624d),Bark,Red),
                 Kind.Warehouse => (Dye(0xb38456),Dye(0x3e5e65),Ochre),
                 Kind.Carpenter => (Heart,Ochre,Red),
@@ -98,6 +98,7 @@ namespace Hills
                     Block(-.525f,top-.12f,end*.22f,.31f,.063f,.342f,end>0 ? Red : Slate);
                 }
             }
+            if(Cutaway(room) && kind==Kind.Windmill) MillBearing();
             return Join("Station plinth");
         }
 
@@ -171,7 +172,8 @@ namespace Hills
                 for(int i=0;i<room.Rows;i++)
                     Block(side*(x+.04f),-.31f,(i-room.Rows/2)*.5f,.2f,.26f,.49f,Weather(Slate));
             }
-            if(VillageHall(room)) HallSill(x,z);
+            if(Cutaway(room)) CutawaySill(x,z);
+            if(Cutaway(room) && room.House.Kind==Kind.Windmill) MillHatch();
             int sideDoors=room.House.Kind==Kind.Longhouse ? 1 : 0;
             for(int door=-sideDoors;door<=sideDoors;door++)
                 EntryRug(door*RoomVisit.DoorSpacing*.5f,.29f-z,colours.trim);
@@ -195,6 +197,7 @@ namespace Hills
             bool doorway=side==2, curtains=room.House.Kind is Kind.Cottage or Kind.Tavern or Kind.LoftHouse or Kind.Longhouse || room.Merchant;
             float half=(side%2==0 ? room.Width : room.Rows)*.25f;
             if(VillageHall(room)) return HallWall(side,half);
+            if(Cutaway(room)) return MillWall(side,half);
             var colours=RoomColours(room);
             Kind kind=room.House.Kind;
             Block(0,1.06f,.08f,2*half+.13f,2.16f,.12f,Tar);
