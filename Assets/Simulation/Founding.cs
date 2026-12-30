@@ -60,6 +60,7 @@ namespace Hills
             if(!CanArrangePack) return "Stop walking to choose a site";
             if(!YardInBounds(x,z)) return "Choose ground inside the valley";
             if(BuildingDistanceSquared(x,z)>BuildingReachSquared) return "Walk closer to this spot";
+            if(NearBridge(x,z)) return BridgeWarning;
             if(RiverStrip(x,z)) return "Move back from the water";
             if(!LevelYard(x,z)) return "Find level ground";
             var runa=Workers[Player];

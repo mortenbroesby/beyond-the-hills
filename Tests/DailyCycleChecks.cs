@@ -15,6 +15,7 @@ static class DailyCycleChecks
     static void Batch()
     {
         var t=Town.CrowdedValley();
+        Check(t.ValidBridges(),"Both approaches clear of the full village");
         t.DayTick=Town.SupperTick-1;
         Check(!t.Tick(.025f).SupperServed && t.Fraction==.5 && t.DayTick==Town.SupperTick-1,
             "first half of supper tick");

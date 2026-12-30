@@ -54,22 +54,38 @@ namespace Hills
             return Math.Sign(dx);
         }
 
-        // The deck runs two tiles onto either bank. Keep a walking tile
-        // between its outer edge and the entire yard, including corners.
-        bool NearDeck(int x,int z,int row,Kind kind=Kind.Hall,int facing=0) =>
-            Yard(x,z,kind,facing).Overlaps(new GridFootprint((RiverX(row)-DeckReach(row)-1)*Subdivisions,
-                (row-1)*Subdivisions,(2*DeckReach(row)+3)*Subdivisions,3*Subdivisions));
-
-        public bool NearBridge(int x,int z,Kind kind=Kind.Hall,int facing=0)
+        // Reserve whole tiles beyond both ramps and along the sides, including corners.
+        const int BridgeGap=2;
+        public const string BridgeWarning="Leave 2 tiles by the bridge";
+        GridFootprint BridgeApproach(int row)
         {
-            foreach(int row in Bridges) if(NearDeck(x,z,row,kind,facing)) return true;
-            return BridgeBuilder is Worker builder && NearDeck(x,z,builder.PickupZ,kind,facing);
+            int extent=DeckReach(row)+BridgeGap;
+            return new GridFootprint((RiverX(row)-extent)*Subdivisions,(row-BridgeGap)*Subdivisions,
+                (2*extent+1)*Subdivisions,(2*BridgeGap+1)*Subdivisions);
         }
 
-        bool NearYard(int row) => SquareOpen && NearDeck(SquareX,SquareZ,row) ||
-            BonfireOpen && NearDeck(BonfireX,BonfireZ,row) || OpenMeadow && (NearDeck(MillX,MillZ,row) ||
-            !PartRecovered && NearDeck(PartX,PartZ,row)) || Sites.Exists(s=>NearDeck(s.X,s.Z,row,s.Kind,s.Facing)) ||
-            Dismantling.Exists(s=>NearDeck(s.X,s.Z,row,s.Kind,s.Facing));
+        public bool NearBridge(int x,int z,Kind kind=Kind.Hall,int facing=0) =>
+            NearBridge(Yard(x,z,kind,facing));
+
+        bool NearBridge(GridFootprint area)
+        {
+            foreach(int row in Bridges) if(area.Overlaps(BridgeApproach(row))) return true;
+            return BridgeBuilder is Worker builder && area.Overlaps(BridgeApproach(builder.PickupZ));
+        }
+
+        bool NearYard(int row)
+        {
+            var approach=BridgeApproach(row);
+            return TemporaryFire && approach.Overlaps(Yard(FireX,FireZ)) ||
+                BuildingStop && approach.Overlaps(Yard(BuildX,BuildZ)) ||
+                SquareOpen && approach.Overlaps(Yard(SquareX,SquareZ)) ||
+                BonfireOpen && approach.Overlaps(Yard(BonfireX,BonfireZ)) ||
+                OpenMeadow && (approach.Overlaps(Yard(MillX,MillZ)) ||
+                    !PartRecovered && approach.Overlaps(Yard(PartX,PartZ))) ||
+                Sites.Exists(s=>approach.Overlaps(Yard(s.X,s.Z,s.Kind,s.Facing))) ||
+                Dismantling.Exists(s=>approach.Overlaps(Yard(s.X,s.Z,s.Kind,s.Facing))) ||
+                Machines.Exists(m=>MachineSize(m.Kind)>1 && approach.Overlaps(m.Area));
+        }
 
         public int SuggestBridge()
         {
@@ -94,7 +110,7 @@ namespace Hills
             if(Poles.Exists(p=>p.Z==z && Math.Abs(p.X-RiverX(z))<=DeckReach(z))) return "Move the pole off the deck";
             if(Turbines.Exists(p=>p.Z==z && Math.Abs(p.X-RiverX(z))<=DeckReach(z))) return "Move the turbine off the deck";
             for(int i=-DeckReach(z);i<=DeckReach(z);i++) if(MachineAt(RiverX(z)+i,z)!=null) return "Move equipment off the deck";
-            if(NearYard(z)) return "Leave one tile beside buildings";
+            if(NearYard(z)) return "Leave 2 tiles beside buildings";
             if(Workers.Exists(w=>w.Task==Work.Fishing && w.PickupZ==z)) return "A fisher is using this bank";
             if(BridgeBuilder!=null) return "Finish the current bridge first";
             return null;

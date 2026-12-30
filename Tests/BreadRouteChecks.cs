@@ -126,6 +126,8 @@ static class BreadRouteChecks
         var t=Town.NewValley(0,Valley.Meadow,Difficulty.Easy);
         t.SetPlanning(true);
         var week=Copy(t);
+        t.Mode=Difficulty.Normal;
+        t.Bridges[0]=-9; // Leave the eastern bakery lane clear.
         t.Trees.Clear();
         t.PackedSupper=false;
         t.SetStock(Good.Bread,2);

@@ -16,7 +16,7 @@ namespace Hills
 
         public bool AddTent()
         {
-            if(!TemporaryFire || !AtFire || BuildingStop || Timber==0) return false;
+            if(!TemporaryFire || !AtFire || BuildingStop || Timber==0 || NearBridge(FireX,FireZ)) return false;
             BuildX=FireX;
             BuildZ=FireZ;
             BuildingHome=true;
