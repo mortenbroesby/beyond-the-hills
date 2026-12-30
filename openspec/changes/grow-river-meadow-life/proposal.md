@@ -151,3 +151,9 @@ A flour sack can be outside the worker’s hit area. The carrier’s work card c
 A decorative road cannot improve walking speed under decision 02. Use a second bridge for a real shortcut. The existing round-trip estimate can describe an empty walk or an unfinished workshop. Compare it with a real load and show what happens after confirmation. Preserve decisions 11, 12, 17, 20, 24 and 27, including the two clear tiles at both approaches.
 
 Keep both bridge ramps visible above measured delivery offers.
+
+## M4 · Recognise a place at two scales
+
+Compare the existing meadow, woodland edge, bridge approaches and village street in the packaged proof player before a rendering decision. A player should recognise where the path goes and where the bank begins from a distance, and find the same details at walking height. Keep the approved visual identity and obtain the owner's direction on matched trials before adoption.
+
+Keep the full projected ground visible when a planning card would cover a ramp.

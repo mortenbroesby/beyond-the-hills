@@ -263,3 +263,11 @@ Use the current bottom panel and buttons. Verify the empty preview, cancel, movi
 The first player captures show the previous preview line after a row change and the walking controls over an empty stretch of river on Cancel. Redraw the selected deck immediately. Reframe the controlled resident on leaving personal bridge planning without changing speed or sending a movement command. Group the previous result separately from the price of another bridge so the old saving cannot be read as a new offer.
 
 Fit the measured span once at selection, using projected deck extent and the space between the header and the timed offer. Keep manual panning and rotation afterwards.
+
+### M4 · Matched valley review (11, 21, 22, 26, 28)
+
+Keep the ordinary player unchanged for review. In ProofMac start seed 9 River Meadow in a fixed season with known terrain for meadow and managed woodland. Use the existing inhabited valley and a finished second bridge for a working street and crossing. Keep the same seed, world state, camera centre, orthographic size, tilt, bearing, light and clock for each pair. The close view should show grass around feet, species at the woodland edge, both approaches and wear at the doorstep. The wider view should keep continuous open ground, a distinct woodland edge, the direction of the stream and the route into the village legible. Inspect quarter turns and intermediate bearings.
+
+The existing Habitat samples, tree distribution, worn path masks, RiverCurrent and Meadow shader already distinguish moisture, spruce, birch, broken banks, gravel and moving streams. Compare the existing rendering before adjusting any of them. Preserve owner-selected quiet grass, occasional low shrubs, the current tree models, crops and unobstructed ramps. Limit wear to placed roads and thresholds. No change to soil, fish, trees, water simulation, paths, buildable cells, cost, clock, camera controls or regular starts.
+
+Reuse the Play card camera render and restore the target after every reference. Frame the mixed grove beyond the river instead of the three managed firs at home.

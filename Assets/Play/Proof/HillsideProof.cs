@@ -7,6 +7,46 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        (int day,int tick) placeTime;
+
+        ProofAction CapturePlaces(int step)
+        {
+            if(step==1)
+            {
+                temporary=true;
+                var valley=Town.RiverMeadow(9,Difficulty.Normal,true,false);
+                Array.Fill(valley.Discovered,-1);
+                valley.DayTick=Town.DaySeconds*5;
+                valley.SetStock(Good.Plank,8);
+                if(!valley.BuildRoad(0,1,6,0)) throw new Exception(valley.PlanRoad(0,1,6,0).Issue);
+                if(!valley.BuildBridge(6)) throw new Exception(valley.BridgeIssue(6));
+                for(int i=0;i<1800 && !valley.Bridges.Contains(6);i++) valley.Tick(.05f);
+                if(!valley.Bridges.Contains(6) || !valley.ValidBridges()) throw new Exception("Check both landings");
+                lightOptions=ValleyLight.All;
+                StartValley(null,valley);
+                paused=true;
+                placeTime=(town.Day,town.DayTick);
+                return ProofAction.Hold;
+            }
+            if((town.Day,town.DayTick)!=placeTime) throw new Exception("Time moved between reference views");
+            if(step==66) return ProofAction.Finish;
+            int index=step-2,angle=index%8*45;
+            bool close=index%16<8;
+            var (place,x,z,size)=(index/16) switch
+            {
+                0 => ("Meadow",-5,-1,3.2f),
+                1 => ("Woodland",20,8,4f),
+                2 => ("Crossing",town.RiverX(6),6,5f),
+                _ => ("Street",3,1,4f)
+            };
+            world.RotateMap(angle-world.Yaw);
+            world.Focus(x,z);
+            world.Size=zoom=close ? size : 10;
+            world.Refresh(0,true);
+            LandscapeView($"{place}{(close ? "Close" : "Village")}{angle}.jpg",1280,720);
+            return ProofAction.Hold;
+        }
+
         // Regenerate the Play cards from a fixed morning in the actual player.
         ProofAction CaptureLandscapes(int step)
         {
@@ -20,11 +60,16 @@ namespace Hills
                 world.Size=zoom=hills ? 11 : 9;
                 world.Refresh(0,true);
             }
-            if(step!=2 && step!=4) return ProofAction.Hold;
+            if(step==2 || step==4) LandscapeView(step==2 ? "MeadowView.jpg" : "HighlandsView.jpg",768,384);
+            return ProofAction.Hold;
+        }
+
+        void LandscapeView(string file,int width,int height)
+        {
             var view=world.View;
             var previous=view.targetTexture;
             var active=RenderTexture.active;
-            var target=RenderTexture.GetTemporary(768,384,24);
+            var target=RenderTexture.GetTemporary(width,height,24);
             var shot=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
             try
             {
@@ -32,7 +77,7 @@ namespace Hills
                 view.Render();
                 RenderTexture.active=target;
                 shot.ReadPixels(new Rect(0,0,target.width,target.height),0,0);
-                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,step==2 ? "MeadowView.jpg" : "HighlandsView.jpg"),shot.EncodeToJPG(94));
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,file),shot.EncodeToJPG(94));
             }
             finally
             {
@@ -41,7 +86,6 @@ namespace Hills
                 RenderTexture.ReleaseTemporary(target);
                 Destroy(shot);
             }
-            return ProofAction.Hold;
         }
 
         ProofAction CheckLakes(int step)
