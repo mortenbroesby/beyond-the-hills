@@ -156,6 +156,6 @@ static class SettlementPolicyChecks
             "Only grain goes to the mill");
         worker.SiteIndex=1;
         worker.Task=Work.DeliverFood;
-        Check(FoodDelivery.Reserved(new List<Worker>{worker},1),"An incoming delivery owns its receiver");
+        Check(new DeliveryClaims(new List<Worker>{worker}).FoodReceiverBusy(1),"An incoming delivery owns its receiver");
     }
 }

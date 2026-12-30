@@ -102,7 +102,7 @@ namespace Hills
                     ObserveFood(source,good,i,FoodOption.Stocked,-1);
                     continue;
                 }
-                if(FoodDelivery.Reserved(Workers,i))
+                if(Claims.FoodReceiverBusy(i))
                 {
                     ObserveFood(source,good,i,FoodOption.Reserved,-1);
                     continue;
@@ -132,15 +132,7 @@ namespace Hills
             return best;
         }
 
-        int DeliveryRoom(Good good,Worker ownClaim=null)
-        {
-            int room=SpaceFor(good);
-            foreach(var w in Workers)
-                if(w.Task==Work.Back && w.Cargo==good) room-=w.LoadCount;
-                else if(w!=ownClaim && good==Good.Plank && w.Task==Work.Out && w.Product==Good.Plank && w.HaulTrip>0) room--;
-                else if(w!=ownClaim && w.Task==Work.FetchFood && w.SiteIndex==0 && w.Product==good) room--;
-            return room;
-        }
+        int DeliveryRoom(Good good,Worker ownClaim=null) => SpaceFor(good)-Claims.Inbound(good,ownClaim);
 
         static bool Fetching(Worker w,Site s) => w.Task==Work.FetchFood && w.PickupX==s.X && w.PickupZ==s.Z;
 
@@ -166,13 +158,8 @@ namespace Hills
             int post=PostIndex;
             if(post>0 && Sites[post].Complete && !Sites[post].Suspended)
             {
-                var roster=Roster(true);
-                foreach(var w in Workers)
-                {
-                    if(w.Task!=Work.Idle) continue;
-                    int slot=FreeHaulSlot(w,roster);
-                    if(slot>0 && !HasHut(w)) return (w,slot);
-                }
+                var porter=FreePorter(Roster(true),excludeHuts:true);
+                if(porter.carrier!=null) return porter;
             }
             if(producer!=null) return (producer,0);
             var named=HutWorker(source,source.Kind==Kind.Farm);

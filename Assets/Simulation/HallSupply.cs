@@ -216,15 +216,9 @@ namespace Hills
         internal BuildingCost Remaining(int i)
         {
             var s=sites[i];
-            var cost=new BuildingCost(s.Kind);
-            int planks=cost.Planks-s.Planks,stone=cost.Stone-s.Stones;
-            foreach(var w in workers)
-                if(w.SiteIndex==i && w.Task==Work.Out)
-                {
-                    if(w.Cargo==Good.Plank) planks--;
-                    if(w.Cargo==Good.Stone) stone--;
-                }
-            return new BuildingCost(Math.Max(0,planks),Math.Max(0,stone));
+            var delivered=new BuildingCost(s.Planks,s.Stones);
+            var remaining=new BuildingCost(s.Kind)-delivered-new DeliveryClaims(workers).Materials(i);
+            return new BuildingCost(Math.Max(0,remaining.Planks),Math.Max(0,remaining.Stone));
         }
 
         BuildingCost Outstanding(Kind kind)

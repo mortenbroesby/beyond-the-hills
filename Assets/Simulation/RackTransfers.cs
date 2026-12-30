@@ -25,7 +25,7 @@ namespace Hills
             if(give)
             {
                 if(hero.Count(good)==0) return $"No {good} in pack";
-                if(FoodDelivery.Reserved(Workers,index)) return "Busy or delivery due";
+                if(Claims.FoodReceiverBusy(index)) return "Busy or delivery due";
                 if(s.Ready!=Good.None) return "Collect finished goods first";
                 return FoodDelivery.Accepts(s,good) ? null : "Input occupied";
             }

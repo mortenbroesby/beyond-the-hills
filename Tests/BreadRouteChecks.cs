@@ -306,7 +306,7 @@ static class BreadRouteChecks
         t.Workers[0].Z=mill.GateZ;
         t.Tick(.05f);
         Check(mill.ReadyCount==1 && !t.Workers.Any(w=>w.Task==Work.FetchFood) &&
-            !FoodDelivery.Reserved(t.Workers,3),"Wait without booking while the miller rests");
+            !t.Claims.FoodReceiverBusy(3),"Wait without booking while the miller rests");
         t.Sites.Add(new Site {Kind=Kind.Bakery,X=-8,Z=-5,Complete=true});
         t.HaulPriority=4;
         t.Workers[5].Task=Work.Idle;
@@ -507,7 +507,7 @@ static class BreadRouteChecks
         var interrupted=Copy(booked);
         interrupted.Suspend(2);
         Check(interrupted.Sites[1].ReadyCount==1 && interrupted.Workers[6].Task==Work.Back &&
-            !FoodDelivery.Reserved(interrupted.Workers,2) && interrupted.ValidBreadRoutes(),
+            !interrupted.Claims.FoodReceiverBusy(2) && interrupted.ValidBreadRoutes(),
             "Closing the receiver releases the pickup without taking the harvest");
         booked.Suspend(1);
         Check(booked.Reserved(Good.Grain)==1 && booked.Carried(Good.Grain)==0 && booked.Workers[6].HaulTrip==0,"Cancel before pickup");
