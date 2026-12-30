@@ -1,3 +1,3 @@
-# Attach phone controls to the bottom edge
+# Place the whole rounded dock near the bottom
 
-The safe rectangle protects touch targets but leaves a strip of world below bottom panels. Under decision 27 keep the full camera and use this strip for the backing of bottom controls.
+Under decision 27 the owner wants the controls to move with their frame and retain a tiny visible margin. The earlier backing-only approach left too much empty space and was rejected. Keep the joystick for touch-first devices. Desktop users need mouse and keyboard controls even if a browser advertises touch support.

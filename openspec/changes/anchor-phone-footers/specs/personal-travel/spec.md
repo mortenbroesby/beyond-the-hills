@@ -1,13 +1,17 @@
 ## ADDED Requirements
 
-### Requirement: Bottom edge continuity
-On phones the game SHALL paint bottom dock backgrounds to the physical screen edge while keeping interactive controls within the safe area.
+### Requirement: Rounded phone docks
+On phones the game SHALL move bottom controls and their existing frames down together with a small visible margin.
 
 #### Scenario: Travelling
 - **WHEN** a player steers or releases in portrait or landscape with a bottom inset
-- **THEN** the base stays anchored through the inset and only the knob moves
+- **THEN** the rounded base stays near the bottom and only the knob moves
 
 #### Scenario: Changing activity
-- **WHEN** switching between field kit, village tools, building, interiors and supported bottom panels
-- **THEN** the lower backing meets the glass without moving button targets under system gestures
-- **AND** floating dialogs and panels above another row retain their spacing
+- **WHEN** switching between field kit, village tools, building and interiors
+- **THEN** controls and hit targets move with the dock without stretching the backing
+- **AND** top and side insets remain intact
+
+#### Scenario: Desktop input
+- **WHEN** the primary pointer is a mouse even on a touch-capable desktop
+- **THEN** the joystick and its steering region are absent and keyboard shortcuts remain available
