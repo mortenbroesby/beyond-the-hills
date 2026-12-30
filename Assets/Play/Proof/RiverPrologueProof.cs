@@ -119,7 +119,7 @@ namespace Hills
                 case 17:
                 case 18:
                     steering=step==17;
-                    if(steering) Steer(UnityEngine.Vector2.right*36);
+                    if(steering) SteerStick(UnityEngine.Vector2.right*60,1f/60);
                     else stickInput=UnityEngine.Vector2.zero;
                     RefreshScreen();
                     if(ShowProofStick && (StickCentre!=new UnityEngine.Vector2(70,H-70) || steering && thumb.x!=36))

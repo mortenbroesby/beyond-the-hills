@@ -1761,7 +1761,7 @@ namespace Hills
             {
                 int phase=step<6 ? step-3 : step-20;
                 steering=phase==1;
-                if(steering) Steer(Vector2.right*36);
+                if(steering) SteerStick(Vector2.right*60,1f/60);
                 else stickInput=Vector2.zero;
                 RefreshScreen();
                 CheckDock();
@@ -3380,8 +3380,9 @@ namespace Hills
             if(step>3 && bearing!=0) world.RotateMap(-bearing);
             for(int i=0;i<3;i++)
             {
-                if(step<29) Steer(Vector2.right*(step<10 ? 21 : 36));
-                Advance(1f/60);
+                steering=step<29;
+                if(steering) SteerStick(Vector2.right*(step<10 ? 36 : 60),1f/60);
+                AdvanceFrame(1f/60);
             }
             if(bearing!=0) world.RotateMap(bearing);
             Shot($"Stride{step-3:00}");
@@ -3402,22 +3403,33 @@ namespace Hills
                 float travelled=Vector2.Distance(here,new Vector2(runa.X,runa.Z));
                 if(Mathf.Abs(travelled-expected)>.002f) throw new Exception($"Travel {step} covered {travelled}");
             }
+            void Pull(float radius,int frames)
+            {
+                steering=true;
+                for(int frame=0;frame<frames;frame++)
+                {
+                    SteerStick(Vector2.right*radius,1f/60);
+                    Advance(1f/60);
+                }
+            }
             switch(step)
             {
                 case 3:
                     zoom=world.Size=2.4f;
-                    for(int frame=0;frame<16;frame++)
-                    {
-                        Steer(Vector2.right*36);
-                        Advance(1f/60);
-                    }
-                    if(Mathf.Abs(Vector2.Distance(here,new Vector2(runa.X,runa.Z))-1.1f)>.002f)
-                        throw new Exception("Full stick pace");
+                    Pull(60,15);
+                    if(Mathf.Abs(stickPace-Town.WalkInput)>.001f) throw new Exception("Walk before running");
+                    Pull(60,35);
+                    if(stickPace!=1) throw new Exception("Sustained stretch should run");
+                    here=new Vector2(runa.X,runa.Z);
+                    SteerStick(Vector2.right*60,1f/60);
+                    CheckDistance(5,1.1f);
                     Shot("Run");
                     return ProofAction.Hold;
                 case 4:
                     // Release between ticks, then compare visible feet and camera.
+                    steering=false;
                     Advance(.001f);
+                    if(stickPace!=0) throw new Exception("Release retained pace");
                     var stopped=world.Feet(runa);
                     for(int frame=0;frame<32;frame++) Advance(1f/60);
                     if(Vector2.Distance(stopped,world.Feet(runa))>.001f ||
@@ -3439,6 +3451,24 @@ namespace Hills
                 case 6:
                     CheckDistance(5,0);
                     if(town.Timber!=1 || town.HasStop || !Save()) throw new Exception("Stop without spending");
+                    Shot("Rest");
+                    break;
+                case 7:
+                    Pull(-46,60);
+                    if(stickPace!=Town.WalkInput) throw new Exception("Ordinary drag broke into a run");
+                    Shot("Walk");
+                    return ProofAction.Hold;
+                case 8:
+                    Pull(-65,50);
+                    Pull(-40,8);
+                    if(stickPace!=Town.WalkInput) throw new Exception("Ease back to a walk");
+                    Pull(-60,50);
+                    Pull(60,1);
+                    if(stickPace<=0 || stickPace>=Town.WalkInput) throw new Exception("Reverse from rest");
+                    SteerStick(Vector2.zero,1f/60);
+                    if(stickPace!=0 || stickInput!=Vector2.zero) throw new Exception("Centre the stick");
+                    steering=false;
+                    Shot("Released");
                     break;
             }
             return ProofAction.Advance;
