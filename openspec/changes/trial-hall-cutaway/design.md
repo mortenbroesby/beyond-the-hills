@@ -5,3 +5,6 @@ Follow decisions 18 and 27. Keep the 13×11 floor, existing work area, live samp
 ## Architectural pass
 
 The owner wants a complete interior treatment. Build the hall walls from the exterior's gable, stone base, vertical boards, carved posts, iron-red bands and paired flags. Let open windows frame the landscape. Replace the generic table and flat floor finish with crafted timber, fitted work surfaces and directional light. No artificial workers or gameplay requirements.
+
+## Walking through
+Use direct steering at the physical gate and inside at the door cell. Carry the held input through the existing visit transition. Leave overview, button access, other buildings, automated movement and inventory rules alone. Test both directions and passing across the entrance.

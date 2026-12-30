@@ -13,4 +13,4 @@ Show a grounded timber hall in its surroundings with a detailed working chart ta
 
 ## Impact
 
-Room camera, hall rendering and visual proofs only. No opt-in, migration or deployment.
+Room camera, hall rendering, direct walking through the hall entrance and player proofs. No opt-in, migration or deployment.
