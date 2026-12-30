@@ -31,3 +31,10 @@ The game SHALL make current work, its physical handoffs and the end of a shift o
 - **WHEN** a researched porter is collecting flour and the oven closes before or after pickup
 - **THEN** a cancelled empty trip takes nothing and a loaded return still shows exactly one sack until the hall receives it
 - **AND** an ordinary producer or unresearched porter continues to carry the food by hand
+
+#### Scenario: An interrupted harvest
+
+- **WHEN** a harvester puts aside the sickle to gather and bind a ripe grain bed
+- **THEN** loose stems close between the hands before the tied sheaf is carried, and only the finished harvest grants one unit of grain
+- **AND** a cancelled harvest restores the standing crop and a paused or restored bind never repeats a sound
+- **AND** roots retain their hoe and produce basket

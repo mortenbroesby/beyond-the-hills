@@ -159,16 +159,26 @@ namespace Hills
             if(!enabled && workSounds && workSounds.isPlaying) workSounds.Stop();
         }
 
-        void CartSound(Walker actor,bool rolling)
+        float WorkGain(Walker actor)
         {
-            if(!audible || workDelta<=0 || workDelta>LiftTime) return;
+            if(!audible || workDelta<=0 || workDelta>LiftTime) return 0;
             float gain=Clamp01(1-Vector2.Distance(actor.Previous,Centre)/Clamp(Size*1.6f,4,10));
-            if(gain<=0) return;
+            if(gain<=0) return 0;
             if(!workSounds)
             {
                 var source=Root("Work sounds",0,0);
                 workSounds=source.gameObject.AddComponent<AudioSource>();
                 workSounds.playOnAwake=false;
+            }
+            return gain;
+        }
+
+        void CartSound(Walker actor,bool rolling)
+        {
+            float gain=WorkGain(actor);
+            if(gain<=0) return;
+            if(!wheel)
+            {
                 wheel=Keep(WoodContact(true));
                 contact=Keep(WoodContact(false));
             }

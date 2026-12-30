@@ -180,3 +180,15 @@ The mill starts with one sack. At pickup the shelf goes to zero, the porter hold
 Passed the full Release simulation suite (`dotnet run --project Tests -c Release --no-build` after building Tests), including `BreadRouteChecks.FoodCart`, and packaged `bread-shift` and `studies` at 1280×720. Next check the final sickle stroke and binding before a sheaf leaves the field.
 
 **Diversion regression from #540.** Suspend the bakery while paused with at most four steps of the final approach remaining. The previous path still exists but no longer qualifies as a route to the hall. Compare [before closure](../../../captures/BreadJourney/CartBeforeClosure.jpg) and [after closure](../../../captures/BreadJourney/CartClosed.jpg). The load, wheel angle and transfer phase stay fixed. On resume the porter pulls back from the bench and returns one sack to the hall, with zero delivered to the bakery. Covered by the same simulation and player checks above.
+
+### Grain binding checks within 3.1.1
+
+- [x] Follow the last sickle stroke, gathering, tying, lifting and carrying on a real farm. Compare grain with a root crop.
+- [x] Check the ripe bed, both hands, one unit at completion, cancellation, pause, restore, distance, mute and reduced motion.
+- [x] Replay the harvest on desktop and at phone sizes and recheck the complete bread shift. Keep 3.1.1 open through the mill, bakery and supper work.
+
+**Replay.** In the packaged Mac player run `-valleyScenario grain-bind` with `-valleyProof`. The [final row](../../../captures/BreadJourney/GrainCut.jpg) gives way to [loose stalks](../../../captures/BreadJourney/GrainGather.jpg). Save with seven work ticks left. Compare [before cancellation](../../../captures/BreadJourney/GrainGathered.jpg), [the cancelled bed](../../../captures/BreadJourney/GrainCancelled.jpg) and [the restored farmer](../../../captures/BreadJourney/GrainRestored.jpg). The farmer keeps the same bearing after restore. Nearby workers can face differently. The farmer [ties](../../../captures/BreadJourney/GrainKnot7.jpg) and [lifts](../../../captures/BreadJourney/GrainLift.jpg) the grain. The production record stays at zero until the worker carries one unit with its seed. One sheaf reaches [the gate](../../../captures/BreadJourney/GrainGate.jpg).
+
+The player checked the palm centre and work direction, two contact events, silence on pause and restore, and eight views of the knot. In this close layout a neighbouring roof blocks some angles. Rotate to see along the rows. The [barley run](../../../captures/BreadJourney/GrainReducedTie.jpg) used reduced motion, a distant cut and a muted knot. The carrot control kept its hoe and [basket](../../../captures/BreadJourney/GrainBasket.jpg). These checks ran in Mac windows at 1280×720, 390×844 and 844×390. They check sound triggers. Speaker balance remains untested. Physical touch and Web were not exercised.
+
+The same ProofMac build passed `bread-shift`, `fields`, `roots` and `food-cart` at 1280×720. The next check is the mill taking its first grain and putting flour out for collection.
