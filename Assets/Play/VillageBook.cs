@@ -36,7 +36,7 @@ namespace Hills
                 Label(x+2,y,46,44,"‹",32,true);
                 if(ActionAt(new Rect(x,y,46,46),"Back")) { Back(); return; }
             }
-            if(Dismiss(new Rect(x+width-48,y,46,46),"Close")) { Map(); return; }
+            if(Dismiss(new Rect(x+width-48,y,46,46),"Close")) { ReturnToWalk(); return; }
             float half=paper.width/2;
             Box(new Rect(paper.center.x,paper.yMax+15,1,25),InkRule,0);
             for(int i=0;i<2;i++)

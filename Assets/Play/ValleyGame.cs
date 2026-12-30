@@ -217,7 +217,7 @@ namespace Hills
             draggingList=draggingThumb=false;
             if(p==Panel.Requests) requestFromToday=panel==Panel.Lantern;
             if(p==Panel.Mayor) ReadMayorPriority();
-            if(p==Panel.FreeTime) scheduleOrigin=panel is Panel.People or Panel.Mayor ? panel : Panel.Map;
+            if(p==Panel.FreeTime) scheduleOrigin=panel is Panel.People or Panel.Mayor or Panel.Room ? panel : Panel.Map;
             if(p==Panel.Ledger) ReadLedger();
             if(p is Panel.Map or Panel.Construct) ledgerReport=Panel.Map;
             if(panel==Panel.Ledger) ledgerReport=p;
@@ -280,7 +280,7 @@ namespace Hills
             if(skyMenu) { skyMenu=false; return; }
             if(choosingTarget || resourceCell.HasValue || pickedNeighbour!=null) { ClearWorldChoice(); return; }
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }
-            if(panel==Panel.PersonalMeals) { CloseTrail(); return; }
+            if(panel==Panel.PersonalMeals) { trailPage=TrailPage.Walk; ReturnToWalk(); return; }
             if(panel==Panel.Map && trailPage==TrailPage.Found && placingHall) { trailPage=TrailPage.Walk; return; }
             if(WalkingHud && orders) { orders=false; return; }
             if(WalkingHud && choosingWork) { choosingWork=false; return; }
@@ -324,7 +324,6 @@ namespace Hills
             if(panel==Panel.Families) { Open(Panel.Daily); return; }
             if(panel==Panel.Daily && (page==HeatPage || page==ReadinessPage)) { page=1; return; }
             if(panel==Panel.Daily && page==1) { page=0; return; }
-            if(WalkingInCutaway && panel is Panel.Pack or Panel.MeadowMap or Panel.Daily) { ReturnToWalk(); return; }
             if(panel==Panel.Room && gardenPage) { gardenPage=false; return; }
             if(panel==Panel.Room && usingRack) { LeaveRack(); return; }
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }
@@ -339,7 +338,7 @@ namespace Hills
             if(neighbourPage>=0) { neighbourPage=-1; return; }
             if(choosingWork) { choosingWork=false; return; }
             if(!playing) Open(Panel.Title);
-            else if(panel!=Panel.Map || tool!=Tool.Inspect) Map();
+            else if(panel!=Panel.Map || tool!=Tool.Inspect) ReturnToWalk();
             else if(Personal && gardenTool!=PlotKind.Walk) Choose(PlotKind.Walk);
             else if(site!=-1 || follow!=-1 || salvageGate.HasValue) CloseInspector();
             else Settings();

@@ -477,8 +477,12 @@ namespace Hills
                     if(!WalkingHud || ActionMenu) throw new Exception("Dismiss actions indoors");
                     GuestAction("Actions");
                     GuestAction("People");
-                    Back();
+                    GuestAction("Close");
                     if(!WalkingHud || ActionMenu) throw new Exception("Leave people indoors");
+                    GuestAction("Sky clock");
+                    GuestAction("Free time");
+                    GuestAction("Done");
+                    if(!WalkingHud) throw new Exception("Leave schedule indoors");
                     GuestAction("Actions");
                     GuestAction("Build");
                     if(placing!=Furnishing.Store) throw new Exception("Plan a chest");
