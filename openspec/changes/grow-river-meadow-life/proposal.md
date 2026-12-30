@@ -75,3 +75,7 @@ The kiln already shows a log and smoke. The smith already works a beam hammer. L
 ### W3 outdoor work
 
 Show the forager and forester working beside the marked patch with the existing tending pose. Let a nearby player hear a basket fill, soil settle around a new tree and a staffed fisher land a trout. Keep existing jobs, cast controls, paths, custody, regrowth and assignment rules (12, 19, 20 and 27).
+
+### W3 service buildings
+
+Make a carpenter's plank, a scholar's arrival and a pair sharing bread readable from the street. Preserve the existing tools, cast, rooms, orders, stock, timing and controls under decisions 15, 17, 19, 20 and 27.

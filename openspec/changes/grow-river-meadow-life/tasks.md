@@ -313,3 +313,9 @@ Passed furnace-contacts at 1280×720, 390×844 and 844×390 in the packaged Mac 
 **Audio.** Auditioned the three synthesized 22,050 Hz samples in isolation. Shortened the tonal part of the splash. Basket, soil and splash peaked at 0.37, 0.76 and 0.58 respectively before mixer gain. Packaged checks count calls to the local audio sources. Simultaneous village playback remains in W4.
 
 Passed outdoor-work at 1280×720, 390×844 and 844×390 in the packaged Mac player. Passed forager, fisher, grove, haul-staff, joinery, fishing-hands, carry-fish, trade-contacts, furnace-contacts and bridge-margin on desktop. Web and physical devices were not tested. W3 and W4 remain open.
+
+### Service checks within W3
+
+- [ ] S1 Follow one plank to the bench and one bundle to the tavern. Check refusal, hands, tool, stroke, interruption, restore and delivery.
+- [ ] S2 Verify actual school attendance and a meal from the street and room, including bread reserve and dismissal.
+- [ ] S3 Audition the three sounds, inspect matched angles and phone layouts, and repeat affected player replays.
