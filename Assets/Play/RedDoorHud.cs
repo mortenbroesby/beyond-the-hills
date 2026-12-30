@@ -43,7 +43,7 @@ namespace Hills
             float y=H-(stack ? h*3:h)-65;
             float pitch=stack ? w : w/3;
             for(int i=0;i<3;i++)
-                Drawer(v,v.first+i,new Rect(x+(stack ? 0:pitch*i),y+(stack ? h*i:0),pitch,h),stack);
+                SeedDrawer(v,v.first+i,new Rect(x+(stack ? 0:pitch*i),y+(stack ? h*i:0),pitch,h),stack);
             if(Button(W/2-97,H-55,194,v.first==0 ? "More seeds  ›" : "‹  First seeds",size:16,h:46))
                 v.first=3-v.first;
         }
@@ -55,7 +55,7 @@ namespace Hills
             Sprite(bounds,rootDrawers,new Rect((54+gem%3*480)*u,(64+gem/3*465)*t,450*u,387*t));
         }
 
-        void Drawer(DoorVisit v,int gem,Rect r,bool stack)
+        void SeedDrawer(DoorVisit v,int gem,Rect r,bool stack)
         {
             var c=v.visitor.Cave;
             bool available=c.Found(gem);
