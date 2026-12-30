@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 using static UnityEngine.Mathf;
 
 namespace Hills
@@ -24,6 +25,24 @@ namespace Hills
         Material openFire,enclosedFire;
         Mesh firePlane;
         MeshRenderer fireCircle;
+        Mesh hearthMesh;
+        int[] hearthEnds;
+        int visiblePieces=15;
+
+        // Two reaches lay the ring. The last lays the three sticks. The coals
+        // appear on ignition. All pieces retain their final resting positions.
+        void AssembleHearth(float progress)
+        {
+            int pieces=progress<.34f ? 1+FloorToInt(5*Clamp01(progress/.18f)) :
+                progress<.68f ? 6+FloorToInt(5*InverseLerp(.34f,.54f,progress)) :
+                progress<1 ? 12+FloorToInt(2*InverseLerp(.68f,.9f,progress)) : 15;
+            if(visiblePieces==pieces) return;
+            visiblePieces=pieces;
+            // Adjust one draw range on the private mesh, never the communal bonfire.
+            var range=hearthMesh.GetSubMesh(0);
+            range.indexCount=hearthEnds[pieces-1];
+            hearthMesh.SetSubMesh(0,range,MeshUpdateFlags.DontRecalculateBounds);
+        }
 
         MeshRenderer DrawFire(Transform parent,bool open=false)
         {
@@ -43,7 +62,9 @@ namespace Hills
         {
             hearth=Root("Runa's hearth",0,0);
             hearth.gameObject.SetActive(false);
-            fireCircle=Draw("Fire circle",Keep(new BuildingModel().FireCircle()),solidSurface,hearth);
+            hearthEnds=new int[15];
+            hearthMesh=Keep(new BuildingModel().FireCircle(ends:hearthEnds));
+            fireCircle=Draw("Fire circle",hearthMesh,solidSurface,hearth);
             kindling=fireCircle.transform;
             standingPoles=Draw("Tent poles",Keep(new BuildingModel().ShelterPoles()),solidSurface,hearth).transform;
             standingPoles.localPosition=TentSpot;
@@ -84,7 +105,9 @@ namespace Hills
             // Unlit kindling and poles are a preview of the work, never a completed stop.
             standingPoles.gameObject.SetActive(working && home && town.StopProgress>=.35f);
             kindling.localPosition=new Vector3(home ? .69f : 0,0,-.114f);
-            kindling.localScale=Vector3.one*(working ? Lerp(.46f,1,Clamp01(town.StopProgress*2)) : 1);
+            // The first three tent reaches build the identical fire, unless
+            // Runa is adding shelter beside an already completed ring.
+            AssembleHearth(working && !town.TemporaryFire ? town.StopProgress*(home ? 2 : 1) : 1);
             blaze.gameObject.SetActive(lit);
             var source=kindling.position;
             float warmth=lit ? .76f+.06f*Sin(3*clock)+.029f*Sin(8*clock) : 0;
