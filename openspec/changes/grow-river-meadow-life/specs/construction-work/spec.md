@@ -23,3 +23,8 @@ A village builder SHALL learn one extra capped point from a skilled villager pro
 
 - **WHEN** a checkpoint claims a self, non-resident slot or a lesson below two practice
 - **THEN** the settlement fails validation
+
+#### Scenario: Compare assignments in the packaged player
+
+- **WHEN** a player uses Builders to assign a novice alone and then in a fresh matched village with an experienced teacher on the same cottage plan
+- **THEN** Details shows Build 1/3 and 2/3 respectively, and after clearing the appointments and restoring the taught village the third greeting names the teacher and Suggest a walk starts a joint visit

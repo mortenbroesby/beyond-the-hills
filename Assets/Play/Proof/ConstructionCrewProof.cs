@@ -6,6 +6,97 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckTeacher(int step)
+        {
+            bool paired=step>=4;
+            switch(step)
+            {
+                case 1: case 4:
+                    var village=Town.NewVillage(9,Difficulty.Easy);
+                    village.TakeCharge();
+                    village.Trees.Clear();
+                    village.SetHaulers(0);
+                    village.SetStock(Good.Plank,8);
+                    village.SetStock(Good.Bread,8);
+                    village.Berries=village.Fish=4;
+                    village.Workers[1].Practice[(int)Gear.Hammer]=Worker.Trained;
+                    if(!village.Place(Kind.Cottage,-4,5)) throw new Exception("Missing training cottage");
+                    StartValley(null,village);
+                    SelectSite(1,true);
+                    break;
+                case 2: case 5:
+                    if(paired) PressOrder(MapCommand.Crew);
+                    PressOrder(MapCommand.Builders);
+                    PressOrder(MapCommand.NextWorker);
+                    PressOrder(MapCommand.Assign,"Assign Marta");
+                    if(paired)
+                    {
+                        PressOrder(MapCommand.BuilderSlot,"Auto 2");
+                        PressOrder(MapCommand.NextWorker);
+                        PressOrder(MapCommand.Assign,"Assign Erik");
+                    }
+                    if(town.Builder(1)!=town.Workers[0] || paired && town.Builder(2)!=town.Workers[1])
+                        throw new Exception("Missing named builder");
+                    toast="";
+                    Shot(paired ? "Pair" : "Solo");
+                    break;
+                case 3: case 6:
+                    PressOrder(MapCommand.DoneBuilder);
+                    Deselect();
+                    for(int i=0;i<100 && !town.Sites[1].Complete;i++) Advance(.5f);
+                    var learner=town.Workers[0];
+                    if(!town.Sites[1].Complete || learner.Practice[(int)Gear.Hammer]!=(paired ? 2 : 1) ||
+                        learner.BuildingTeacher!=(paired ? town.Workers[1].Face+1 : 0))
+                        throw new Exception("Wrong lesson for "+learner.Name+" at "+town.Sites[1].Status);
+                    SelectWorker(0);
+                    PressOrder(MapCommand.WorkDetails);
+                    toast="";
+                    Shot(paired ? "Taught" : "Alone");
+                    break;
+                case 7:
+                    SelectSite(0,false);
+                    PressOrder(MapCommand.Builders);
+                    PressOrder(MapCommand.AutoBuilder);
+                    PressOrder(MapCommand.BuilderSlot,"Erik");
+                    PressOrder(MapCommand.AutoBuilder);
+                    PressOrder(MapCommand.DoneBuilder);
+                    Deselect();
+                    ExecuteMap(MapCommand.Role,0);
+                    Advance(15);
+                    if(!town.AtHall || !Save()) throw new Exception("Save at the hall");
+                    break;
+                case 8:
+                    StartValley(saved);
+                    if(!town.GuidingHero || town.Workers[0].BuildingTeacher!=town.Workers[1].Face+1)
+                        throw new Exception("Lost teacher after restore");
+                    OpenNeighbour(0);
+                    GuestAction("Say hello");
+                    break;
+                case 9: case 10:
+                    GuestAction("Close");
+                    Advance(Town.DaySeconds);
+                    OpenNeighbour(0);
+                    GuestAction("Say hello");
+                    if(town.Workers[0].Talks!=step-7) throw new Exception("Missed daily greeting");
+                    if(step==10)
+                    {
+                        if(!town.ConversationWith(town.Workers[0]).Contains("Erik") || outing.Friend!=town.Workers[1])
+                            throw new Exception("Missing lesson or walking companion");
+                        Shot("Lesson");
+                    }
+                    break;
+                case 11:
+                    GuestAction("Suggest a walk");
+                    Advance(2);
+                    if(town.Workers[0].Task!=Work.Visit || town.Workers[1].Task!=Work.Visit ||
+                        town.Workers[0].SiteIndex!=1 || town.Workers[1].SiteIndex!=1)
+                        throw new Exception("Expected a shared walk to the new cottage");
+                    Shot("TeacherWalk");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         void OrderWarehouse()
         {
             Advance(4);
