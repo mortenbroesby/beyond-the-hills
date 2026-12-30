@@ -13,3 +13,7 @@ Choose compact staggered threes with clear space between groups. Prefer two toge
 ## Risks / Trade-offs
 
 Distance affects first delivery. Test early food and established villages, crowding, rotations, exact player orders and save recovery. Inspect the packaged overhead scene.
+
+## Replay fixture boundary
+
+The two developer settlements launch mid-season with six mature or growing bushes. Treat these as hand-painted starting scenery. Pin their original coordinates before the first tick. The Building Rush delivery check needs the original walk times to exercise the exact mill release. All subsequent automatic planting uses the new groups, including in those settlements. Keep the existing trace assertions and capacity.
