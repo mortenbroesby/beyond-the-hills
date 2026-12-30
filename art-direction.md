@@ -180,6 +180,8 @@ Compare the same village at [noon](https://github.com/mortenbroesby/beyond-the-h
 
 ## Building interiors
 
+Only the hall and windmill have playable interiors. Other buildings stay in the valley with their services grouped beside the selected building. The room gallery below records retired layouts for scale reference. Keep these out of the player until each building has its own approved design.
+
 Walk through the windmill [from the lane](captures/WindmillCutaway/MillApproach.png) to the [grinding floor](captures/WindmillCutaway/MillEntry.png) at the same zoom. The camera follows the visitor, so a narrow screen can crop the far wall. Inspect [the whole room during milling](captures/WindmillCutaway/Stone.png) from the village. The spindle turns with the runner stone. The sieve, chalk marks and [hoist rope](captures/WindmillCutaway/Hoist.png) stay with their walls. Only the [stock shelves](captures/WindmillCutaway/RackGrain.png) represent goods you can transfer.
 
 Compare the village hall chests at walking zoom [before](captures/HallCutaway/ThresholdInside.png) and [after resizing](captures/HallCutaway/ChestScale.png). Each still occupies two cells in the [hall overview](captures/HallCutaway/ChestOverview.png).
