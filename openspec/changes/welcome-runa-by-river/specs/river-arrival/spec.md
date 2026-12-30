@@ -95,3 +95,19 @@ The four painted memories SHALL fill tall phone displays with compositions made 
 #### Scenario: Turning the phone
 - **WHEN** the display changes between tall portrait and landscape during a memory
 - **THEN** the painting switches framing on the same narrative beat and the player can still skip to ordinary play
+
+### Requirement: Quiet river playback
+The intro SHALL show a discreet Skip action only on interaction.
+
+#### Scenario: Watching uninterrupted
+- **WHEN** Runa starts the intro or four seconds of inactivity elapse
+- **THEN** Skip is absent visually and from input after any fade
+
+#### Scenario: Revealing and activating
+- **WHEN** the player taps or clicks even at the hidden control, moves the mouse deliberately or presses a non-Escape key
+- **THEN** playback continues and the upper-right caption-style action appears
+- **AND** a separate activation skips to ordinary play without triggering work
+
+#### Scenario: Direct keyboard shortcut
+- **WHEN** Escape is pressed while the control is hidden
+- **THEN** the intro ends immediately

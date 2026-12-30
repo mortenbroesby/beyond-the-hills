@@ -39,3 +39,7 @@ The owner's phone screenshot shows a clear caption over a pixelated opening land
 ## Portrait paintings
 
 Use the approved Red Ribbon paintings as the reference for paired portrait illustrations. Compose for a 393 × 852 phone with quiet space for the system inset, Skip and captions. Use the actual display for edge-to-edge artwork and safe bounds for text. Select the format by aspect on each draw so rotation preserves the clock. Keep portrait detail local for the first Web frame, avoid retaining decoded portrait textures after the film, and measure packaged size. Keep the existing landscape path, art direction, live camera, score, duration and bypass.
+
+## Quiet playback control
+
+For decisions 11, 12 and 27 keep the solo film running while revealing its only action. Ignore the input that started the film. A fresh tap or click, deliberate mouse travel or a key reveals a caption-like Skip against the upper-right safe edge. Keep its generous hit area through a press, fade after four idle seconds and remove the action when hidden. Preserve direct Escape, normal delivery, saved play and reduced motion.
