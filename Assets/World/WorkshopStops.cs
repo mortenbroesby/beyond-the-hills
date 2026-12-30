@@ -59,7 +59,8 @@ namespace Hills
 
         void ShowStop(int index,Site site)
         {
-            var state=Town.StopAt(site);
+            var state=site.Complete && site.Suspended && site.Kind is (Kind.School or Kind.Tavern or Kind.Carpenter)
+                ? WorkshopStop.Suspended : Town.StopAt(site);
             var (previous,rail)=stops[index];
             if(previous==state) return;
             if(state==WorkshopStop.None) rail.gameObject.SetActive(false);

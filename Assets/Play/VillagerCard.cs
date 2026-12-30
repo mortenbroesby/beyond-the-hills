@@ -70,9 +70,10 @@ namespace Hills
             var prior=alignment;
             alignment=TextAnchor.MiddleLeft;
             Portrait(follow,x+2,y+5,78);
-            Label(x+92,y+1,174,32,w.Name,24,true,Gold);
-            Label(x+92,y+32,221,24,steward ? "Mayor · "+job : job,17,true);
+            Label(x+92,y+1,174,32,w.Name,24,true,Cream,titleFont);
+            Label(x+92,y+32,221,24,steward ? "Mayor · "+job : job,17,true,Gold);
             Label(x+92,y+56,221,24,$"{town.Happiness(w)}% happy · {town.Mood(w)}",15,false,new Color(.72f,.86f,.86f));
+            Rule(x+1,y+192,314);
             if(workerDetails)
             {
                 alignment=TextAnchor.MiddleCenter;

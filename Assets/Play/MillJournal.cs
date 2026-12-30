@@ -12,8 +12,8 @@ namespace Hills
             bool ready=town.CanArrangePack && !town.BuildingStop;
             void Story(string title,string body)
             {
-                Label(x,y+5,370,30,title,20,true,Gold);
-                Label(x+10,y+35,350,73,body,16,true,Cream);
+                BookHeading(new Rect(x+10,y+6,350,34),BookScene.Village,title);
+                Label(x+10,y+41,350,73,body,16,true,Cream);
             }
             bool Key(int row,string text,bool enabled=true) =>
                 Button(x+10,y+118+row*50,350,text,true,enabled && ready,16);

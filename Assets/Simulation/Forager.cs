@@ -181,6 +181,106 @@ namespace Hills
             return false;
         }
 
+        // A two-by-two patch with one open corner. Try each elbow and orientation
+        // in a stable order so a returning worker can complete the same group.
+        CropSquare[] BerryGroup(Site hut,bool starter,List<CropSquare> reserved=null)
+        {
+            int radius=starter ? 4 : 7;
+            int dx=hut.GateX-hut.X,dz=hut.GateZ-hut.Z;
+            bool Planted(int x,int z)
+            {
+                if(starter)
+                    foreach(var p in hut.Patches)
+                        if(!p.Painted && p.X==x && p.Z==z) return true;
+                return false;
+            }
+            var checkedCells=new Dictionary<(int,int),bool>();
+            bool Open(int x,int z)
+            {
+                if(checkedCells.TryGetValue((x,z),out bool open)) return open;
+                return checkedCells[(x,z)]=Available(x,z);
+            }
+            bool Available(int x,int z)
+            {
+                if(starter && !NearHut(hut,x,z)) return false;
+                if(reserved!=null)
+                    foreach(var p in reserved)
+                        if(Math.Abs(p.X-x)<=1 && Math.Abs(p.Z-z)<=1) return false;
+                foreach(var site in Sites)
+                    if(site.Kind==Kind.Forager)
+                        foreach(var p in site.Patches)
+                        {
+                            if(starter && site==hut && !p.Painted) continue;
+                            if(Math.Abs(p.X-x)<=1 && Math.Abs(p.Z-z)<=1) return false;
+                        }
+                return BerrySpace(hut,x,z);
+            }
+
+            var existing=starter ? Starters(hut) : 0;
+            CropSquare[] pair=null;
+            int side=((hut.X+hut.Z)&1)==0 ? 1 : -1;
+            // Search beside the counter first, then behind it and farther out.
+            for(int r=3;r<=radius;r++)
+            for(int n=0;n<8*r;n++)
+            {
+                // Walk each side of the ring from its middle out (0, -1, 1, -2, 2, ...).
+                int a=n%(2*r), b=a%2==0 ? a/2 : -(a+1)/2;
+                int right=n<2*r ? r : n<4*r ? -r : n<6*r ? b : -b;
+                int front=n<2*r ? b : n<4*r ? -b : n<6*r ? -r : r;
+                right*=side;
+                int x=hut.X+right*dz+front*dx,z=hut.Z-right*dx+front*dz;
+                bool centre=Planted(x,z);
+                if(!centre && !Open(x,z)) continue;
+                for(int sx=-1;sx<=1;sx+=2)
+                for(int sz=-1;sz<=1;sz+=2)
+                {
+                    bool horizontal=Planted(x+sx,z),vertical=Planted(x,z+sz);
+                    int members=(centre ? 1 : 0)+(horizontal ? 1 : 0)+(vertical ? 1 : 0);
+                    if(members!=existing) continue;
+                    bool across=horizontal || Open(x+sx,z),along=vertical || Open(x,z+sz);
+                    if(!across && !along) continue;
+                    var first=new CropSquare(x,z);
+                    var second=new CropSquare(x+sx,z);
+                    var third=new CropSquare(x,z+sz);
+                    // The initial plan reserves the whole group. On later trips
+                    // only the next unplanted square is needed.
+                    if(across && along)
+                    {
+                        if(existing==0) return new[]{first,second,third};
+                        return new[]{!centre ? first : !horizontal ? second : third};
+                    }
+                    if(existing==0) pair ??= new[]{first,across ? second : third};
+                    else if(existing==1) pair ??= new[]{!centre ? first : across ? second : third};
+                }
+            }
+            return pair;
+        }
+
+        bool BerrySpace(Site hut,int x,int z)
+        {
+            int dx=x-hut.X,dz=z-hut.Z;
+            if(dx==0 && dz*(hut.GateZ-hut.Z)>0 || dz==0 && dx*(hut.GateX-hut.X)>0) return false;
+            var cell=StepArea(x,z);
+            return Inside(x,z) && Known(x,z) && !WithVerge(Yard(hut.X,hut.Z,hut.Kind,hut.Facing)).Overlaps(cell) &&
+                !SiteIn(WithVerge(cell),true) && !CrowdsSquare(cell) && !Claimed(x,z) && !Occupied(cell) && !BoulderAt(x,z) &&
+                TravelTime(hut.GateX,hut.GateZ,x,z)>=0;
+        }
+
+        CropSquare[] BerryOrders(Site hut)
+        {
+            var reserved=new List<CropSquare>();
+            var starters=BerryGroup(hut,true);
+            if(starters!=null) reserved.AddRange(starters);
+            int skip=reserved.Count;
+            for(int i=0;i<2;i++)
+            {
+                var group=BerryGroup(hut,false,reserved);
+                if(group==null) break;
+                reserved.AddRange(group);
+            }
+            return reserved.Count==skip ? null : reserved.GetRange(skip,reserved.Count-skip).ToArray();
+        }
+
         public string BushIssue(int index,CropSquare[] plan)
         {
             if(index<=0 || index>=Sites.Count) return "Choose a hut";
@@ -258,7 +358,7 @@ namespace Hills
                 }
                 if(patch!=null && patch.Pending && BerryGround(x,z) && !Claimed(x,z))
                     patch.Pending=false;
-                else if(patch==null && NearHut(hut,x,z) && Starters(hut)<PatchLimit && BerryGround(x,z) && !HasBush(x,z) && !Claimed(x,z))
+                else if(patch==null && NearHut(hut,x,z) && Starters(hut)<PatchLimit && BerrySpace(hut,x,z))
                     hut.Patches.Add(new BerryPatch { X=x,Z=z });
                 ToPatch(w,hut.GateX,hut.GateZ,"Returning to hut");
                 return;
@@ -293,14 +393,10 @@ namespace Hills
             if(full) { w.Status="Berry baskets full"; return; }
             if(Starters(hut)<PatchLimit)
             {
-                // A coprime stride scatters bushes instead of lining them up in rows.
-                for(int n=0;n<81;n++)
+                var group=BerryGroup(hut,true);
+                if(group!=null)
                 {
-                    int k=(n*31+Math.Abs(hut.X*13+hut.Z*7))%81;
-                    int dx=k%9-4,dz=k/9-4,px=hut.X+dx,pz=hut.Z+dz;
-                    if(!NearHut(hut,px,pz) || !BerryGround(px,pz) || HasBush(px,pz) ||
-                        Claimed(px,pz) || TravelTime(x,z,px,pz)<0) continue;
-                    ToPatch(w,px,pz,"Planting berries");
+                    ToPatch(w,group[0].X,group[0].Z,"Planting berries");
                     return;
                 }
                 w.Status="Need clear ground";
