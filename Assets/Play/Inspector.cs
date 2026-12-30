@@ -160,6 +160,7 @@ namespace Hills
             if(follow>=0 && !town.Workers[follow].Adventurer && town.NeighboursOpen) extra=48;
             if(follow<0 && (builderPosition>0 || staffingWorkshop || staffingFarm || crewSlot>0 ||
                 SelectedSite is { Complete:true, Suspended:false, Kind:Kind.Forager or Kind.Fishery })) extra+=RosterHeight;
+            if(follow<0 && site>0 && builderPosition==0 && SelectedSite is { Complete:false, Clearing:false }) extra+=69;
             y-=extra;
             bool mill=follow<0 && SelectedSite is { Kind:Kind.Sawmill,Complete:true } && !editingOrders && builderPosition==0;
             bool report=WorkplaceOpen;
@@ -364,6 +365,7 @@ namespace Hills
                     {
                         Label(x,y+95,160,44,$"{town.Crew(0)} working · {RoundToInt(100*s.Progress)}%",16);
                         CrewButton(0,x+161,y+95,155);
+                        ManagementGauge(x+5,y+135,146,s.Progress);
                     }
                 }
                 else if(!town.SquareOpen)
@@ -594,18 +596,19 @@ namespace Hills
             else
             {
                 int need=Town.StoneCost(s.Kind);
-                float start=x+(need>0?12:54);
-                Icon(start,y+94,36,1);
-                Label(start+38,y+93,52,38,s.Planks+" / "+new BuildingCost(s.Kind).Planks,17,true);
+                ManagementIcon(ManagementArt.Construction,x+3,y+99,53);
+                Label(x+62,y+94,246,28,$"Delivered · {RoundToInt(100*s.Progress)}% built",17,true,Gold,titleFont);
+                Icon(x+70,y+122,38,(int)Good.Plank-1);
+                Label(x+110,y+122,67,38,$"{s.Planks} / {new BuildingCost(s.Kind).Planks}",17,true);
                 if(need>0)
                 {
-                    Icon(start+100,y+94,36,2);
-                    Label(start+138,y+93,52,38,s.Stones+" / "+need,17,true);
+                    Icon(x+190,y+122,38,(int)Good.Stone-1);
+                    Label(x+230,y+122,67,38,$"{s.Stones} / {need}",17,true);
                 }
-                Label(x+(need>0?224:177),y+93,78,38,RoundToInt(100*s.Progress)+"%",18,true,Gold);
-                Box(new Rect(x+7,y+132,302,10),Brass,4);
-                Box(new Rect(x+8,y+133,300,8),Ink,3);
-                if(s.Progress>0) Box(new Rect(x+9,y+134,s.Progress*298,6),Gold,3);
+                ManagementGauge(x+6,y+165,304,s.Progress);
+                int crew=town.Crew(site);
+                Label(x,y+183,316,32,crew==0 ? "No builders assigned" : $"Builders assigned · {crew}",17,true,Cream,titleFont);
+                y+=69;
             }
             if(!s.Complete)
             {
