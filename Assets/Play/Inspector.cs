@@ -158,6 +158,8 @@ namespace Hills
                 editingOrders && SelectedSite?.HasOrders==true ? 72 : 0;
             bool villager=follow>=0 && !town.Workers[follow].Adventurer && !Town.Travelling(town.Workers[follow]);
             if(follow>=0 && !town.Workers[follow].Adventurer && town.NeighboursOpen) extra=48;
+            if(follow<0 && (builderPosition>0 || staffingWorkshop || staffingFarm || crewSlot>0 ||
+                SelectedSite is { Complete:true, Suspended:false, Kind:Kind.Forager or Kind.Fishery })) extra+=RosterHeight;
             y-=extra;
             bool mill=follow<0 && SelectedSite is { Kind:Kind.Sawmill,Complete:true } && !editingOrders && builderPosition==0;
             bool report=WorkplaceOpen;
@@ -678,6 +680,7 @@ namespace Hills
                 SiteButton(MapCommand.BuilderSlot,x+(i-1)*107,y+97,102,enabled ? member?.Name ?? $"Auto {i}" : "—",builderPosition==i,enabled,15,arg:i);
             }
             StaffPicker(x,y,"Choose builder");
+            y+=RosterHeight;
             SiteButton(MapCommand.BuilderLimit,x,y+200,114,town.BuilderLimit==0?"Limit · Auto":"Limit · "+town.BuilderLimit,size:15);
             SiteButton(MapCommand.AutoBuilder,x+119,y+200,104,"Automatic",false,named!=null,15);
             SiteButton(MapCommand.DoneBuilder,x+228,y+200,88,"Done",size:16);

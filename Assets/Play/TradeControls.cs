@@ -27,6 +27,7 @@ namespace Hills
             bool named=next!=null && next.HaulSlot>0;
             Label(x+54,y+94,208,44,(named ? "Named" : "Auto")+" · "+(next?.Name ?? "Waiting"),17,true,Gold);
             StaffPicker(x,y,"Choose hauler");
+            y+=RosterHeight;
             SiteButton(MapCommand.AutoCarrier,x,y+200,155,"Automatic",false,named);
             SiteButton(MapCommand.DoneCarrier,x+161,y+200,155,"Done");
         }
@@ -37,8 +38,54 @@ namespace Hills
             return town.CanStaffHut(i) ? i : -1;
         }
 
+        const int RosterHeight=150, StaffStride=48;
+        readonly System.Collections.Generic.List<int> candidates=new();
+        float staffOffset;
+        Worker shownCandidate;
+
+        void StaffInput(ListGesture gesture)
+        {
+            if(!ScrollInput(listArea,listLimit,ref staffOffset,gesture)) return;
+            int row=FloorToInt((gesture.mousePosition.y-listArea.y+staffOffset)/StaffStride);
+            if(row>=0 && row<candidates.Count && town.CanStaffHut(candidates[row]))
+                hutCandidate=town.Workers[candidates[row]];
+        }
+
         void StaffPicker(float x,float y,string prompt)
         {
+            candidates.Clear();
+            for(int i=0;i<town.Workers.Count;i++) if(town.CanStaffHut(i)) candidates.Add(i);
+            var area=new Rect(x,y+147,316,RosterHeight-6);
+            float limit=Max(0,candidates.Count*StaffStride-area.height);
+            int selected=CandidateIndex();
+            if(shownCandidate!=hutCandidate)
+            {
+                shownCandidate=hutCandidate;
+                float top=candidates.IndexOf(selected)*StaffStride;
+                staffOffset=Clamp(staffOffset,top+StaffStride-area.height,top);
+            }
+            staffOffset=Clamp(staffOffset,0,limit);
+            ScrollBar(area,limit,staffOffset);
+            BeginList(area,limit);
+            if(candidates.Count==0) Label(0,0,316,area.height,"No available villagers",17,true,Gold);
+            int first=FloorToInt(staffOffset/StaffStride);
+            for(int row=first;row<Min(first+4,candidates.Count);row++)
+            {
+                float top=row*StaffStride-staffOffset;
+                int index=candidates[row];
+                Worker worker=town.Workers[index];
+                bool chosen=index==selected;
+                Outline(new Rect(0,top,300,46),chosen ? Moss : FjordInk,chosen ? Gold : Line,12,1);
+                Portrait(index,4,top+2,42);
+                var old=alignment;
+                alignment=TextAnchor.MiddleLeft;
+                Label(53,top,114,46,worker.Name,17,true,Cream,titleFont);
+                string job=town.Profession(worker) ?? (town.IsHauler(worker) ? "Hauler" : "General work");
+                Label(168,top,128,46,job,15,true,Gold);
+                alignment=old;
+            }
+            EndList();
+            y+=RosterHeight;
             SiteButton(MapCommand.PrevWorker,x,y+150,48,"‹");
             SiteButton(MapCommand.NextWorker,x+268,y+150,48,"›");
             SiteButton(MapCommand.Assign,x+54,y+150,208,CandidateIndex()<0?prompt:"Assign "+hutCandidate.Name,true);
@@ -103,6 +150,7 @@ namespace Hills
             };
             Label(x,y+94,316,46,trade+" · "+(assigned?.Name ?? "Automatic"),17,true,Gold);
             StaffPicker(x,y,"Choose worker");
+            y+=RosterHeight;
             SiteButton(MapCommand.AutoWorkshop,x,y+200,155,"Automatic",assigned==null);
             SiteButton(MapCommand.DoneWorkshop,x+161,y+200,155,"Done");
         }
@@ -132,9 +180,10 @@ namespace Hills
                 int ripe=hut.Patches.FindAll(p=>p.Ripe).Count;
                 int pending=hut.Patches.FindAll(p=>p.Pending).Count;
                 Label(x,y+94,316,46,$"{hut.Patches.Count-pending} bushes · {pending} planned · {ripe} ripe\n{town.WaitingBaskets(hut)} waiting · {town.Berries} at hall",15,true,Gold);
-                SiteButton(MapCommand.Bushes,x,y+200,110,"Paint bushes",false,!hut.Suspended,15);
+                SiteButton(MapCommand.Bushes,x,y+200+(hut.Suspended ? 0 : RosterHeight),110,"Paint bushes",false,!hut.Suspended,15);
             }
             if(!hut.Suspended) StaffPicker(x,y,fishing?"Change fisherman":"Change forager");
+            if(!hut.Suspended) y+=RosterHeight;
             if(fishing) SiteButton(MapCommand.Priority,x,y+200,110,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15);
             SiteButton(MapCommand.Suspend,x+114,y+200,98,hut.Suspended?"Resume":"Suspend",size:16);
             SiteButton(MapCommand.Remove,x+216,y+200,100,"Demolish",size:16);

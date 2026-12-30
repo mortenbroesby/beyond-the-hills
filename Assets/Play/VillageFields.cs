@@ -23,6 +23,7 @@ namespace Hills
             Role(x,false);
             Role(x+161,true);
             StaffPicker(x,y,staffHarvest ? "Choose harvester" : "Choose farmer");
+            y+=RosterHeight;
             SiteButton(MapCommand.AutoFarm,x,y+200,98,"Automatic",town.HutWorker(farm,staffHarvest)==null,size:15);
             SiteButton(MapCommand.FarmCrew,x+103,y+200,104,$"Crew · {farm.FieldCrew}",size:16);
             SiteButton(MapCommand.DoneFarm,x+212,y+200,104,"Done");
