@@ -109,7 +109,7 @@ namespace Hills
             get
             {
                 float height=fullScreen.height;
-                float feet=fullScreen.center.y+.16f*Max(height,fullScreen.width*1825/862);
+                float feet=fullScreen.center.y+.16f*Max(height,fullScreen.width*1846/852);
                 return Min(.10f,(H-PortraitFooter-22-feet)/height);
             }
         }
