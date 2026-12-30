@@ -79,7 +79,16 @@ namespace Hills
                 case 19: GuestAction("Leave shop"); break;
                 case 20:
                     if(redDoor!=null || panel!=Panel.Cave || !town.Cave.Active) throw new Exception("Lost expedition");
-                    GuestAction("Open red door");
+                    MinePosition(CaveTrail.DoorX-1.18f,CaveTrail.DoorZ-1.6f);
+                    var mine=town.Cave;
+                    float x=mine.X,z=mine.Z;
+                    int tick=town.DayTick;
+                    town.Coins=1;
+                    InputInterior(true,Vector2.up);
+                    AdvanceFrame(.2f);
+                    if(redDoor==null || stickInput!=Vector2.zero || mine.X!=x || mine.Z!=z ||
+                        town.DayTick!=tick || !town.CanBuyRootSeeds(0))
+                        throw new Exception("F plus held walk moved through the threshold");
                     Shot("Revisit");
                     break;
                 case 21: GuestAction("Leave"); GuestAction("Leave shop"); break;

@@ -89,7 +89,7 @@ namespace Hills
         }
         bool WalkingInHall => !villageRoom && visit!=null && BuildingModel.VillageHall(visit);
 
-        void InputInterior()
+        void InputInterior(bool interact,Vector2 direction)
         {
             bool cave=panel==Panel.Cave;
             if(!cave)
@@ -98,10 +98,14 @@ namespace Hills
                 if(WalkingInHall && !OverInterface(Input.mousePosition)) WheelZoom();
             }
             else if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) paused=!paused;
-            if(cave && !ScreenActionFocused && Input.GetKeyDown(KeyCode.F)) MineAction();
+            if(cave && interact)
+            {
+                MineAction();
+                if(redDoor!=null) return;
+            }
             if(cave || (!villageRoom && !confirmSleep && placing==Furnishing.None))
             {
-                KeyboardWalk();
+                KeyboardWalk(direction);
                 // Keep steering independent of the action button.
                 for(int i=0;i<Input.touchCount;i++)
                 {
