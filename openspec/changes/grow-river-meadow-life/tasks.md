@@ -585,3 +585,9 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 **Checks.** Release `dotnet run -c Release --project Tests` and focused `--smith-lesson` passed. A matched unpowered charge went from 120 to 108 base ticks, using two ore and one charcoal in both cases. Kiln time stayed at 120. ProofMac `smith-lesson` and `dock` passed at 1280×720, 390×844 and 844×390. Reviewed the full conversation and inspector with game-ui-review. The phone joystick base stayed anchored at lower left during rest, drag and release before and after founding. These are packaged Mac windows. Physical touch and Web remain untested here.
 
 Desktop `recovery` rejected a foreign build and restored the current save. `smith-order`, `forge`, `furnace-contacts`, `copper`, `village-copper`, `role-tab`, `mill-rounds` and `bridge-margin` passed. The discovered crop and family helped on the trail remain open in 5.1.2.
+
+### Mosgrim’s turnips within 5.1.2
+
+- [ ] Crop 1 Check discovery, interrupted and completed hand sowing, field permissions, seed cost, timing, delivery and restore.
+- [ ] Crop 2 Explain the handoff at the red door, expose the learned field order and show the turnips through harvesting.
+- [ ] Crop 3 Replay the discovery through village delivery, review all three layouts with game-ui-review and regress existing field and shop play.

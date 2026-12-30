@@ -175,3 +175,7 @@ Make the return step safe for a repeat press at the hall.
 “I want a friend on the road to remember our last conversation and teach me a trick I can pass on at home.”
 
 Under decisions 03, 05, 08, 14–17, 19, 20 and 27, extend the travelling smith's existing visits. Give him a name, Sindre, and an optional conversation independent of purchasing kit. On another day he can share a way to bank hot coals. Runa can teach one available resident at the hall. Show the named learner and the change to a later iron order after switching to Village.
+
+### Introduce Mosgrim’s turnips · 5.1.2
+
+In River Meadow, connect the first gallery discovery to an additional field crop under decisions 05, 15, 16, 19, 20 and 27. Let Runa demonstrate the variety through real hand planting. Preserve ordinary gardening, merchant prices, village orders and seed custody. Reuse the existing turnip plant, drawer painting, basket and field work.
