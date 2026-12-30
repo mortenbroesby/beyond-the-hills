@@ -16,9 +16,9 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 
 ## M2 · Eight lives from dawn to night (08, 13, 18, 28, 30)
 
-- [ ] 2.1 As a neighbour I recognise different personalities.
-  - [ ] 2.1.1 Give eight residents distinct preferences and achievable ambitions tied to real work, hobbies and households.
-  - [ ] 2.1.2 Fulfil and interrupt one ambition. Recall the actual event after a change of job and a reload.
+- [x] 2.1 As a neighbour I recognise different personalities.
+  - [x] 2.1.1 Give eight residents distinct preferences and achievable ambitions tied to real work, hobbies and households.
+  - [x] 2.1.2 Fulfil and interrupt one ambition. Recall the actual event after a change of job and a reload.
 - [ ] 2.2 As an observer I can follow a household through a whole day.
   - [ ] 2.2.1 Trace waking, work, breaks, children playing, supper, an inn visit with friends and returning home.
   - [ ] 2.2.2 Compare a busy shift, rain and an idle day. Preserve essential deliveries and leave time for leisure.
@@ -111,3 +111,11 @@ These are player controls exercised by script, with direct selection of the site
 1. Compare eight distinct wishes and the seeded roster. Exercise real matching and unrelated completions, interrupted and repeated visits, household priority and preserved first memories.
 2. Reject invalid memories and recover valid ones across a change of profession.
 3. Inspect the book before and after the experience in the packaged player. Check dock, joystick, portrait, short landscape, desktop and Back.
+
+**2.1 evidence.** The new woodland regression initially failed after the walk and reload. The focused .NET 8 NeighbourWalkChecks now exercises eight wishes, all roster prompts, interruption before the meeting threshold, changing jobs, repeat visits, wrong products, active construction and malformed memories. These are simulation fixtures. They put the relevant people directly on the job to test completion.
+
+Use [ProofMac](../../../README.md#build-and-check) with `-valleyScenario wish` on Unity 6000.3.31f1. The script starts two founders on seed 9 with the yard cleared and supplies in stock, places a woodcutter, switches to Runa, opens the book directly, tries Back, greets Marta and suggests the walk. It appoints her as a builder, saves, restores and advances between greetings. Compare [the wish](../../../captures/Wishes/Wish.png), [day one marked complete](../../../captures/Wishes/Fulfilled.png) and [the third greeting](../../../captures/Wishes/Recalled.png). The later hall conversation changes the latest meeting without losing the woodland memory.
+
+The wish and dock scenarios passed at 390×844, 844×390 and 1280×720. The centred book contains the wish, proximity hint and actions. Back exits without speaking. Dock starts on the trail and repeats after founding. SoloRest, SoloDrag, SoloRelease and their Founded counterparts show the base fixed beside the bottom controls on phone layouts as the thumb moves and returns. Desktop uses the action bar without the mobile stick. Teacher passed again at 390×844. These are scripted Mac windows. Physical touch, newcomer discovery and web acceptance remain in M8.
+
+Next question for 2.2 — how does the same household spend a busy or rainy day, and can the player follow everyone home?

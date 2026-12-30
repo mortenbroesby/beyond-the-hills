@@ -155,6 +155,7 @@ static class NeighbourWalkChecks
             foreach(string name in Town.Neighbours(slot))
             {
                 visitor.Name=name;
+                Check(t.Wish(visitor).StartsWith("Wish · ") && visitor.WishDay==0,"Wish for "+name);
                 visitor.Talks=1;
                 string first=t.ConversationWith(visitor);
                 visitor.Talks=2;
@@ -212,6 +213,110 @@ static class NeighbourWalkChecks
         }
     }
 
+    static void WoodlandWish()
+    {
+        var t=Town.NewVillage(9,Difficulty.Easy);
+        t.Trees.Clear();
+        t.SetHaulers(0);
+        t.Berries=t.Fish=4;
+        t.RegisterSite(new Site {Kind=Kind.Woodcutter,X=-4,Z=5,Complete=true});
+        var m=t.Workers[0];
+        Check(t.InviteWalk(m) && m.SiteIndex==1,"Choose a woodland outing");
+        for(int i=0;i<200 && m.Timer==0;i++) t.Tick(.05f);
+        Check(m.Timer>0 && m.WishDay==0,"Reaching the gate alone gives no credit");
+        var interrupted=BreadRouteChecks.Copy(t);
+        interrupted.Suspend(1);
+        interrupted.Tick(18);
+        Check(interrupted.Workers[0].WishDay==0 && interrupted.ValidFriendships(),"No credit for a cancelled chat");
+        t.Tick(18);
+        Check(t.Meetings(m,t.Workers[1])==1 && t.AssignBuilder(1,0),"Finish the woodland conversation and change jobs");
+        t=BreadRouteChecks.Copy(t);
+        m=t.Workers[0];
+        Check(m.WishDay==1 && t.Profession(m)=="Builder" && t.ValidFriendships(),"Keep the memory after a job change");
+        t.Day=2;
+        Check(t.AssignBuilder(1,-1),"Release the builder");
+        Check(t.InviteWalk(m),"Take another break after changing job · "+t.WalkOffer(m).Issue);
+        t.Tick(18);
+        Check(t.Meetings(m,t.Workers[1])==2 && m.WishDay==1,"Later visits keep the first memory");
+        t.Day=3;
+        m.Talks=m.TalkDay=3;
+        Check(t.ConversationWith(m).Contains("Erik") && t.ConversationWith(m).Contains("day 1"),
+            "Recall the first woodland walk after restore");
+        m.WishDay=4;
+        Check(!t.ValidFriendships(),"Reject future walk");
+        m.WishDay=1;
+        m.WishCompanion=m.Face+1;
+        Check(!t.ValidFriendships(),"Reject a walk with oneself");
+        m.WishCompanion=0;
+        Check(!t.ValidFriendships(),"A shared wish needs a companion");
+    }
+
+    static void PersonalWishes()
+    {
+        var t=Village();
+        var visitor=t.Workers[0];
+        var wishes=new System.Collections.Generic.HashSet<string>();
+        foreach(var name in new[]{"Marta","Liv","Erik","Signe","Nils","Ida","Oskar","Freja"})
+        {
+            visitor.Name=name;
+            Check(wishes.Add(t.Wish(visitor)) && t.Wish(visitor).StartsWith("Wish") && visitor.Talks==0,
+                "Distinct, read-only wish for "+name);
+        }
+        Check(t.InviteWalk(visitor) && visitor.SiteIndex==1,"Freja invites a housemate");
+        t.Tick(18);
+        Check(visitor.WishDay==1 && visitor.WishCompanion==t.Workers[1].Face+1,"Meet at the shared home");
+
+        foreach(var (name,kind) in new[]{("Signe",Kind.Farm),("Ida",Kind.Forager)})
+        {
+            t=Village();
+            visitor=t.Workers[0];
+            visitor.Name=name;
+            t.RegisterSite(new Site {Kind=kind,X=-4,Z=5,Complete=true});
+            Check(t.InviteWalk(visitor) && visitor.SiteIndex==2,"Visit the favourite place of "+name);
+            t.Tick(18);
+            Check(visitor.WishDay==1 && t.ValidFriendships(),"Finish the visit with "+name);
+        }
+
+        foreach(var (name,kind,product) in new[]{("Liv",Kind.Bakery,Good.Bread),("Nils",Kind.Windmill,Good.Flour),
+            ("Erik",Kind.Sawmill,Good.Plank),("Erik",Kind.Windmill,Good.Flour)})
+        {
+            t=Village();
+            var maker=t.Workers[0];
+            maker.Name=name;
+            var shop=new Site { Kind=kind,X=-4,Z=5,Complete=true };
+            t.RegisterSite(shop);
+            var batch=ProductionCatalog.Batch(product);
+            shop.Stores[(int)batch.Input]=batch.Amount;
+            maker.SiteIndex=2;
+            maker.Task=Work.Processing;
+            maker.Product=product;
+            maker.Timer=2;
+            maker.X=shop.GateX;
+            maker.Z=shop.GateZ;
+            t.Tick(.05f);
+            Check(maker.WishDay==0,"No credit for starting "+product);
+            t.Tick(.05f);
+            Check(maker.WishDay==(name=="Erik" && product==Good.Flour ? 0 : 1) &&
+                t.Workers[1].WishDay==0,"Only the right producer remembers "+product);
+            maker.WishCompanion=3;
+            Check(!t.ValidFriendships(),"Reject an invented trade companion");
+        }
+
+        t=Village();
+        var builder=t.Workers[0];
+        builder.Name="Oskar";
+        var project=new Site { Kind=Kind.Cottage,X=-4,Z=5,Planks=1 };
+        t.RegisterSite(project);
+        builder.SiteIndex=2;
+        builder.X=project.GateX;
+        builder.Z=project.GateZ;
+        ConstructionWork.Start(project,builder,2);
+        t.Tick(.05f);
+        Check(builder.WishDay==0,"Framing is not a finished home");
+        t.Tick(.05f);
+        Check(project.Complete && builder.WishDay==1,"Finish a roof");
+    }
+
     static void TeacherWalk()
     {
         var t=Village(4);
@@ -233,6 +338,8 @@ static class NeighbourWalkChecks
 
     internal static void Run()
     {
+        WoodlandWish();
+        PersonalWishes();
         TeacherWalk();
         NamedRoutines();
         LifeAtHome();
