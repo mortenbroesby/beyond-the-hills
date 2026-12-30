@@ -25,3 +25,7 @@ The night loading scene SHALL anchor its warm light to Runa’s painted lantern.
 #### Scenario: Steady lantern
 - **WHEN** reduced motion is requested
 - **THEN** the lamp retains a steady warm halo without flicker or drifting lights
+
+#### Scenario: Preserve the painted lantern
+- **WHEN** the light reaches its brightest point in either crop
+- **THEN** the painted lantern frame stays visible through a smaller, subtler glow than the first pass

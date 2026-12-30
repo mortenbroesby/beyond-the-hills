@@ -89,11 +89,22 @@ static class RackChecks
         var saw=new Site { Kind=Kind.Sawmill,Complete=true,X=5,Z=-4 };
         saw.Furnish();
         t.Sites.Add(saw);
-        Check(!t.AtGate(saw) && !t.DeliverLog(saw),"distant mill");
+        saw.Shift.Last=SiteActivity.Logs;
+        saw.Shift.Time[(int)SiteActivity.Logs]=1;
+        saw.Status="Needs Log";
+        Check(Town.StopAt(saw)==WorkshopStop.Blocked,"missing timber stop");
+        Check(!t.AtGate(saw) && !t.DeliverLog(saw) && saw.Status=="Needs Log","distant mill");
         hero.X=saw.GateX;
         hero.Z=saw.GateZ;
         Check(t.AtGate(saw) && !t.AtDoor(saw) && t.NearbyBuilding()!=saw,"outdoor sawmill");
         Check(!t.DeliverLog(shed) && t.DeliverLog(saw),"wrong site");
+        Check(saw.Status=="Log received" && saw.Shift.Last==SiteActivity.Logs && saw.Logs==1,"immediate sawmill receipt");
+        Check(Town.StopAt(saw)==WorkshopStop.None && saw.Shift.Ticks(SiteActivity.Logs)==1,"clear stop without erasing time");
+        saw.Status="Store full";
+        saw.Shift.Last=SiteActivity.Full;
+        saw.Shift.Time[(int)SiteActivity.Full]=1;
+        Check(hero.Add(Good.Log) && t.DeliverLog(saw) && saw.Status=="Store full" &&
+            Town.StopAt(saw)==WorkshopStop.Blocked,"keep output blockage");
         saw.Ready=Good.Plank;
         saw.ReadyCount=1;
         porter.Task=Work.Out;

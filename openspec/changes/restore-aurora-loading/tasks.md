@@ -16,3 +16,10 @@
 Chrome, 31 December 2026. The new check first failed without a lamp. A first pass missed the desktop flame because the footer reduced the measured height. A full-size layer now keeps the centre within one CSS pixel during rotation. Inspected both paintings in the delayed Web template at 390×844, 844×390, 1280×720, 320×568, 768×1024 and 430×932. The indicator, version and speaker stay clear. No gameplay joystick appears while loading.
 
 `node Tools/recover-web.cjs` passed alignment, reduced motion, retry and simulated handoff. After building Tools/WebCache, `python3 Tools/test-web-assets.py --browser` passed export, audio and cache checks. No new Unity build or physical Safari run.
+
+## Softer lantern
+- [x] Compare the original, first pass and revised lamp at peak brightness and recheck rotation and reduced motion.
+
+Inspected the original, #645 and revised Chrome renders at the bright 81% flicker keyframe. The frame remains visible in portrait and wide views. Checked 390×844, 844×390, 1280×720, 320×568, 768×1024 and 430×932. The new halo is 14% smaller across with roughly 40% less opacity. The lamp and rising lights keep their origin. No changes to the rest of the loader.
+
+`node Tools/recover-web.cjs` passed alignment, reduced motion and retry. The temporary comparison also showed zero active animations under reduced motion. No physical phone or fresh Unity build.
