@@ -53,4 +53,8 @@ ValleyBuild.ProofMac river-opening passed at 390 × 844, 844 × 390 and 1280 × 
 ## 7. Portrait paintings
 - [x] 7.1 Prepare the four full-height compositions from the approved artwork.
 - [x] 7.2 Select the framing at draw time and keep Skip, captions, dissolves and cleanup intact.
-- [ ] 7.3 Check phone, rotation, landscape, desktop, handoff and packaged Web cost. Record evidence and limits.
+- [x] 7.3 Check phone, rotation, landscape, desktop, handoff and packaged Web cost. Record evidence and limits.
+
+ValleyBuild.ProofMac river-opening passed at 393 × 847, 360 × 800, 844 × 390 and 1280 × 720. Checked edge-to-edge portrait paintings, upper-right Skip, lower captions, the original wide art and the ordinary letter handoff. The Mac window capped a requested 852 height at 847.
+
+ValleyBuild.Web and Tools/web-assets.py measured 72,301,288 of 80,000,000 startup bytes before the independent field-clock merge. Chrome touch emulation at 393 × 852, 2× scale, rotated to 852 × 393 during the first dissolve and back to the upright ribbon. No story restart, extra painting request or browser error. Skip returned to the lower-left stick and journal notice. Physical phone and Safari remain untested.
