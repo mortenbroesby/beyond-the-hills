@@ -109,7 +109,7 @@ namespace Hills
                 part.forceRenderingOff=amount>=1 || amount>0 && part.sharedMaterial!=solidSurface;
                 if(part.sharedMaterial!=solidSurface) continue;
                 part.GetPropertyBlock(sillProps);
-                sillProps.SetVector(Sill,new Vector4(amount*roofHeight,shellRoot.position.y,0,0));
+                sillProps.SetVector(Sill,new Vector4(amount,shellRoot.position.y,roofHeight,0));
                 part.SetPropertyBlock(sillProps);
             }
         }
@@ -117,6 +117,12 @@ namespace Hills
         public void StepSill(float elapsed,bool reduced)
         {
             if(!shellRoot && !closing) return;
+            if(closing && !View.enabled)
+            {
+                ShowOutside();
+                View.enabled=false;
+                return;
+            }
             float target=closing ? 0 : 1;
             if(opening==target && !closing) return;
             opening=reduced ? target : MoveTowards(opening,target,elapsed/.26f);
@@ -160,7 +166,7 @@ namespace Hills
                 SetHiddenRoot(outsideShell,ref shellRoot,shell);
                 roofHeight=1;
                 foreach(var part in outsideShell)
-                    if(part) roofHeight=Max(roofHeight,part.bounds.max.y-shell.position.y+1);
+                    if(part) roofHeight=Max(roofHeight,part.bounds.max.y-shell.position.y+.5f);
                 Shell(SmoothStep(0,1,opening));
             }
             SetHiddenRoot(outsideVisitor,ref visitorRoot,
@@ -270,6 +276,7 @@ namespace Hills
         {
             if(!hallGround) return;
             hallView.enabled=false;
+            inside.depth=0;
             inside.clearFlags=CameraClearFlags.SolidColor;
             inside.nearClipPlane=.3f;
             inside.farClipPlane=25;

@@ -50,11 +50,11 @@ Shader "Valley/Solid" {
     openView(i.position.xy,sight,i.bed,_Hall);
     // Screen-door transparency keeps the preview depth-tested against the terrain.
     clip(i.visible.x);
-    // Peel the exterior upward from the sill. The same screen samples on
+    // Clear the roof before the walls. The same screen samples on
     // overlapping planks prevent the back wall filling the opening.
     if(_Sill.x>0) {
         float pattern=frac(52.982*frac(dot(floor(i.position.xy),float2(.06711,.00584))));
-        clip(i.visible.y+pattern*.72+.25-_Sill.x);
+        clip((1-_Sill.x)*_Sill.z-i.visible.y-.12-pattern*.32);
     }
     if(_HallPlan>.5) clip(frac(dot(floor(i.position.xy),float2(.5,.25)))-.2);
     float3 n=normalize(i.normal);

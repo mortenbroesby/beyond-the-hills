@@ -233,11 +233,12 @@ namespace Hills
                 actor.Weight=roomWeight;
                 actor.Run=roomRun;
             }
-            if(!animate || opening<=0 || layout.Feet!=layout.Door) { ShowOutside(); return; }
+            if(layout.Feet!=layout.Door) { ShowOutside(); return; }
             // Recover the centre on the terrain at the current camera bearing.
             var pixel=View.WorldToScreenPoint(hallView.transform.position+hallView.transform.forward*105);
             var ground=GroundAt(pixel);
             Focus(ground.x,ground.y);
+            if(!animate || opening<=0) { ShowOutside(); return; }
             SetHiddenRoot(outsideVisitor,ref visitorRoot,null);
             hallView.enabled=false;
             View.enabled=true;
