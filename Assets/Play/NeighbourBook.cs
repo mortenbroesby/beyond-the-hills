@@ -10,7 +10,11 @@ namespace Hills
         {
             if(w.Task==Work.Idle) return "Chatting with "+other.Name;
             if(w.Task==Work.Visit)
-                return (w.Timer>0 ? "With " : "Walking with ")+other.Name+" · "+BuildingName(town.Sites[w.SiteIndex].Kind);
+            {
+                var site=town.Sites[w.SiteIndex];
+                string destination=site==town.HomeOf(w) ? SiteName(site) : BuildingName(site.Kind);
+                return (w.Timer>0 ? "With " : "Walking with ")+other.Name+" · "+destination;
+            }
             var (x,z,place)=w.Task switch {
                 Work.Bonfire=>(town.BonfireX,town.BonfireZ,"Bonfire"),
                 Work.Square=>(town.SquareX,town.SquareZ,"Square"),
@@ -63,6 +67,12 @@ namespace Hills
             Open(Panel.Friends);
         }
 
+        string BondLabel(Worker resident,Worker friend,int meetings)
+        {
+            if(meetings>1) return meetings<4 ? "Friends" : "Close friends";
+            return town.HomeOf(resident) is Site home && home==town.HomeOf(friend) ? "Housemates" : "Acquaintances";
+        }
+
         void NeighbourBook()
         {
             float height=Mathf.Min(H-16,680),x=(W-370)/2,top=(H-height)/2;
@@ -97,7 +107,7 @@ namespace Hills
             else
             {
                 StoryFace(x+21,y+207,50,friend.Name,friend.Face);
-                string bond=memory.Times==1 ? "Acquaintances" : memory.Times<4 ? "Friends" : "Close friends";
+                string bond=BondLabel(w,friend,memory.Times);
                 Label(x+77,y+201,276,23,$"{friend.Name} · {bond}",16,true,Gold);
                 Label(x+77,y+224,276,39,(memory.Times==1 ? "First meeting" : $"{memory.Times} days together")+
                     $"\nDay {memory.LastDay} · {(memory.ByFire ? "Bonfire" : memory.PublicPlace==Friendship.Square ? "Square" : memory.PublicPlace==Friendship.Lantern ? "Lantern Inn" : BuildingName(memory.Place))}",15,true,Cream);

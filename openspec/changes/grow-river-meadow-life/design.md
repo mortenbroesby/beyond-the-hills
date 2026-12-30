@@ -41,3 +41,15 @@ Compare matched days with spare hands, deliveries and rain. Use a founded Meadow
 Keep the same card and book. Identify the bonfire, square or recreation destination from the trip as the simulation does. A positive timer on a scheduled outing includes the walk. Distinguish travel from arrival by actual gate position and remaining steps. Do not spend or open another activity. Preserve site visits and greetings. Capture the selected resident on the way and with the friend at the gate, then check Back, role changes and the anchored dock.
 
 For Rest and Sleeping show Home with the existing site name before the generic workplace branch. Let the proof camera settle after time jumps before recording the resident.
+
+### M2.3 · From the square to the door
+
+“I want to see which house I am offering and watch the cousins make it theirs.” Decisions 08, 11–13, 17–18, 27–28 and 30. Show the actual first eligible shared home from the settlement rule. Recheck on acceptance. Show the existing shortage instead when blocked. Only a planner accepting an actual move-in walk follows the carpenter automatically. Keep Back available and leave Runa in control for a personal welcome. Preserve the existing admission and save even if there is no walk near supper.
+
+Use the existing follow card to show the numbered home on shared visits there. Preserve the companion, distinguish arrival and show no workplace label for a home visit. Keep the existing face-based shutters and shared flower box. Verify their appearance after real construction and settlement, before and after a reload. Exercise separate personal pack contents as test inputs with public counts unchanged. No new possessions are awarded for accepting. No new models, save fields or movement commands.
+
+When a moving visitor falls behind in a crowd, use the existing approach path to steer the visible steps around the bend instead of pulling through the wall. Keep the existing spacing, wall clearance, step limit and logical route clock. Check both rendered positions during the conversation on a crowded approach and after restore. Do not shift waiting workers or change cargo, terrain or route costs.
+
+The two guests already stand apart on the square. Use the same two local offsets, rotated with the square, when replacing them with workers on admission. Keep logical coordinates at the square. This removes a first-step shove from a shared origin. The spacing pass caps approach before corrections for walls and other residents. Check final displacement against the existing GrowthChecks ordinary arrival bound of 0.28 tiles per tick.
+
+After the illustrated neighbour book landed, check both facts together. When the displayed friend shares a current home and has one meeting, show Housemates and First meeting. Never infer kinship from a shared address. Keep the existing friendship levels on later days and for residents in different homes.

@@ -44,3 +44,42 @@ The villager card and neighbour book SHALL identify the companion and public des
 
 - **WHEN** a resident walks home to sleep or sleeps at their cottage
 - **THEN** the follow card identifies the cottage as home and retains its number
+
+### Requirement: Watch a family settle
+
+A planner SHALL see the offered home and be able to follow its new household from the square to their cottage.
+
+#### Scenario: An offer is ready
+
+- **WHEN** a carpenter and apprentice have two beds together and enough food
+- **THEN** the square names the same numbered home that acceptance assigns
+- **AND** if food or beds become unavailable the existing shortage prevents admission
+
+#### Scenario: Follow from the cart
+
+- **WHEN** a planner accepts and the pair starts the move-in walk
+- **THEN** the follow card tracks the carpenter with the apprentice and identifies the home by number through arrival
+- **AND** closing the card leaves the walk intact, while personal acceptance retains control of Runa
+
+#### Scenario: Return to their cottage
+
+- **WHEN** a completed empty cottage gains both residents and they meet at its door
+- **THEN** the household shutters and flower box appear and the conversation is recorded
+- **AND** a same-build reload preserves that appearance, both claims, their meeting and separate pack possessions outside public stock
+
+#### Scenario: The hall lies between the cart and the home
+
+- **WHEN** a resident falls behind their companion passing a crowd near the hall
+- **THEN** both residents’ feet reach the cottage frontage during the meeting without walking through the hall or teleporting
+- **AND** the route deadline and existing wall and step limits still apply
+
+#### Scenario: Leave from the waiting places
+
+- **WHEN** a carpenter and apprentice accept the offer
+- **THEN** each starts from their own visible waiting position on the square and neither replaces the other
+
+#### Scenario: The first meeting is with a housemate
+
+- **WHEN** the book shows one recorded meeting with a friend living in the same cottage
+- **THEN** the book identifies them as housemates and retains the meeting date and place
+- **AND** first meetings between residents of different homes still show acquaintances
