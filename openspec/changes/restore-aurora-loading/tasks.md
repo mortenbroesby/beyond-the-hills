@@ -10,5 +10,9 @@
 - `node Tools/title-music.cjs` passed blocked audio, unlock, mute across reload, re-enable and distinct gameplay starts (Across the Footbridge then Snowmelt). Physical Safari and native players were not tested.
 
 ## Lantern light
-- [ ] Align the warm halo and rising motes with both paintings and the tall crop.
-- [ ] Check rotation, static reduced motion, retry and handoff, and inspect phone and desktop views.
+- [x] Align the warm halo and rising motes with both paintings and the tall crop.
+- [x] Check rotation, static reduced motion, retry and handoff, and inspect phone and desktop views.
+
+Chrome, 31 December 2026. The new check first failed without a lamp. A first pass missed the desktop flame because the footer reduced the measured height. A full-size layer now keeps the centre within one CSS pixel during rotation. Inspected both paintings in the delayed Web template at 390×844, 844×390, 1280×720, 320×568, 768×1024 and 430×932. The indicator, version and speaker stay clear. No gameplay joystick appears while loading.
+
+`node Tools/recover-web.cjs` passed alignment, reduced motion, retry and simulated handoff. After building Tools/WebCache, `python3 Tools/test-web-assets.py --browser` passed export, audio and cache checks. No new Unity build or physical Safari run.
