@@ -246,7 +246,9 @@ namespace Hills
                 PanelEmblem(x+6,y+5);
                 Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
             }
-            if(Button(x+width-46,y+4,44,"×",false,true,24)) { Back(); return; }
+            bool close=panel==Panel.Forge ? Dismiss(new Rect(x+width-46,y+1,44,44),"×") :
+                Button(x+width-46,y+4,44,"×",false,true,24);
+            if(close) { Back(); return; }
             Rule(x+6,y+52,width-12);
             x+=5; width-=10; y+=58;
             switch(panel)

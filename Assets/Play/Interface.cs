@@ -213,7 +213,9 @@ namespace Hills
             bool hot=enabled && r.Contains(pointer);
             bool clicked=enabled && ActionAt(r,s);
             bool primary=active && enabled && !destructive;
-            if(!enabled) Outline(r,Ink,Line,Min(24,h/2));
+            if(!enabled && panel is Panel.Pack or Panel.Forge or Panel.Post)
+                ActionPlate(r,false,quiet:true);
+            else if(!enabled) Outline(r,Ink,Line,Min(24,h/2));
             else if(destructive) Outline(r,Warning,new Color32(222,143,122,255),Min(24,h/2));
             else ActionPlate(r,hot,primary);
             Color text=!enabled ? new Color32(163,173,189,255) : primary ? Ink : hot ? Gold : Cream;
@@ -437,14 +439,14 @@ namespace Hills
             if(plus) Box(new Rect(centre.x-1.5f,centre.y-9,3,18),Cream,1);
         }
 
-        bool Dismiss(Rect hit)
+        bool Dismiss(Rect hit,string caption=null)
         {
             var c=hit.center;
             bool hover=hit.Contains(pointer) && !Input.touchSupported;
             Box(new Rect(c.x-17,c.y-17,34,34),Brass,17);
             Box(new Rect(c.x-15,c.y-15,30,30),hover?Moss:Pine,15);
             Mark(c,true,true);
-            return ActionAt(hit);
+            return ActionAt(hit,caption);
         }
 
         bool ZoomKey(float x,float y,bool plus)

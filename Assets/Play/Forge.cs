@@ -46,7 +46,8 @@ namespace Hills
                     bool chosen=!narrow && selected;
                     ActionPlate(r,r.Contains(pointer),chosen);
                     float inset=0;
-                    if(tool!=Gear.None || action is Metal.Copper or Metal.Iron or Metal.Brass or Metal.Gold)
+                    bool ingot=action is Metal.Copper or Metal.Iron or Metal.Brass or Metal.Gold;
+                    if(tool!=Gear.None || ingot)
                     {
                         inset=37;
                         if(tool!=Gear.None)
@@ -55,7 +56,8 @@ namespace Hills
                             Metal.Copper=>PackArt.Copper, Metal.Brass=>PackArt.Brass,
                             Metal.Gold=>PackArt.Gold, _=>PackArt.Iron },r.x+5,r.y+6,33);
                     }
-                    Label(r.x+inset,r.y,r.width-inset-3,r.height,name,16,true,chosen ? Ink : Cream);
+                    string caption=ingot ? action.ToString() : name;
+                    Label(r.x+inset,r.y,r.width-inset-3,r.height,caption,16,true,chosen ? Ink : Cream);
                     if(ActionAt(r,name))
                     {
                         if(action==Metal.None) ChooseRecipe(tool);

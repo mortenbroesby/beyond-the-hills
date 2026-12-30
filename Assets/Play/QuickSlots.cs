@@ -22,7 +22,7 @@ namespace Hills
 
         void PackPicture(PackArt art,float x,float y,float side,Color? tint=null)
         {
-            if(!packArt) packArt=Resources.Load<Texture2D>("PackTools");
+            packArt??=Illustration("PackTools",t=>packArt=t);
             int i=(int)art;
             float cell=packArt.width/4f;
             // Keep the handle tips and quartz points inside the crop at every mip.
@@ -45,7 +45,7 @@ namespace Hills
             else if(item.Good==Good.Stone) PackPicture(PackArt.Stone,x,y,side);
             else if(item.Good>=Good.Copper)
             {
-                if(!storageOre) storageOre=Resources.Load<Texture2D>("StorageOre");
+                storageOre??=Illustration("StorageOre",t=>storageOre=t);
                 float cell=storageOre.width/3f;
                 int index=(int)item.Good-(int)Good.Copper;
                 Sprite(new Rect(x,y,side,side),storageOre,new Rect(index*cell,0,cell,storageOre.height));
