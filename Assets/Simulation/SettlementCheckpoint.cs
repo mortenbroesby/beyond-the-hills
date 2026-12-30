@@ -87,6 +87,8 @@ namespace Hills
             {
                 var site=t.Sites[i];
                 if(!t.ValidClearing(site)) return false;
+                if(site.Kind==Kind.Sauna && (!t.SaunaShore(site.X,site.Z,site.Facing) ||
+                    t.AcrossRiver(site.X,site.Z) || !t.Known(site.GateX,site.GateZ))) return false;
                 if(site.Kind==Kind.Woodcutter && (site.Logs<0 || site.Logs>(site.Complete ? Site.LogCapacity : 0))) return false;
                 if(site.CrewLimit<1 || site.CrewLimit>3 || (!site.Complete && t.Crew(i)>site.CrewLimit)) return false;
             }

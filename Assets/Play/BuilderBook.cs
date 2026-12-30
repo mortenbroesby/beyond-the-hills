@@ -9,7 +9,7 @@ namespace Hills
         static readonly Kind?[] Projects={
             Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Farm,Kind.Forager,Kind.Windmill,
             Kind.Bakery,Kind.Cottage,Kind.FamilyCottage,Kind.Longhouse,Kind.LoftHouse,Kind.School,Kind.Kiln,Kind.Blacksmith,
-            Kind.Carpenter,Kind.Tavern,Kind.HaulingPost,Kind.Forester,null,Kind.Fishery,Kind.Warehouse
+            Kind.Carpenter,Kind.Tavern,Kind.HaulingPost,Kind.Forester,null,Kind.Fishery,Kind.Warehouse,Kind.Sauna
         };
         const int AllProjects=-1;
         int buildGroup, expandedPlan=-1;
@@ -20,7 +20,7 @@ namespace Hills
             ("Food",MarkArt.Wheat,new Kind?[]{Kind.Farm,Kind.Forager,Kind.Fishery,Kind.Windmill,Kind.Bakery}),
             ("Materials",MarkArt.Logs,new Kind?[]{Kind.Woodcutter,Kind.Sawmill,Kind.Quarry,Kind.Forester}),
             ("Workshops",MarkArt.Anvil,new Kind?[]{Kind.Kiln,Kind.Blacksmith,Kind.Carpenter}),
-            ("Village",MarkArt.Bell,new Kind?[]{Kind.School,Kind.Tavern}),
+            ("Village",MarkArt.Bell,new Kind?[]{Kind.School,Kind.Tavern,Kind.Sauna}),
             ("Transport",MarkArt.Bridge,new Kind?[]{null,Kind.Warehouse,Kind.HaulingPost}),
             ("Power",MarkArt.Power,System.Array.Empty<Kind?>())
         };
@@ -314,7 +314,7 @@ namespace Hills
                     home=beds>0;
                     job=home ? beds+" beds" : ProductionCatalog.Building(kind).Job;
                     var (width,depth)=Town.Dimensions(kind);
-                    detail=$"{width} × {depth} plot";
+                    detail=kind==Kind.Sauna ? "3 × 3 · Face the river" : $"{width} × {depth} plot";
                     var bill=new BuildingCost(kind);
                     cost=bill.Planks==1 ? "1 plank" : bill.Planks+" planks";
                     if(bill.Stone>0) cost+=" · "+bill.Stone+" stone";

@@ -54,6 +54,11 @@
     "name": "Batch baking", "caption": "Baking", "discipline": "Agriculture",
     "benefit": "One extra loaf every second batch."
   },
+  "Sauna": {
+    "points": 40, "unlocks": ["Sauna"],
+    "name": "Riverside sauna", "caption": "Sauna", "discipline": "Community",
+    "benefit": "Let neighbours unwind on a riverside deck."
+  },
   "TimberFraming": {
     "points": 40, "unlocks": [],
     "name": "Timber framing", "caption": "Framing", "discipline": "Craftsmanship",

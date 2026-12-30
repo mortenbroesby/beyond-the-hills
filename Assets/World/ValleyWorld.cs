@@ -56,7 +56,7 @@ namespace Hills
             quad.vertices = new[] { Vector3.zero, Vector3.up, Vector3.up + Vector3.right, Vector3.right };
             quad.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
             quad.triangles = new[] { 0,1,2,0,2,3 };
-            foreach (var key in new[] {"Harvest","Grass","Nordic","Yard","Clover","Riverside"})
+            foreach (var key in new[] {"Grass","Clover"})
                 sheets[key] = Resources.Load<Texture2D>(key);
             Landscape();
             var fireShader=Resources.Load<Shader>("LivingFire");
@@ -220,9 +220,44 @@ namespace Hills
             return renderer;
         }
 
+        // Source coordinates stay fixed while Web previews and full sheets differ.
+        internal const float SquareAtlas=1254;
+
+        internal Texture2D ScenerySheet(string key)
+        {
+            if(sheets.TryGetValue(key,out var image)) return image;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(RequestScenery!=null) image=RequestScenery(key);
+            if(!image && RequestScenery!=null) waiting[key]=new List<MeshRenderer>();
+#endif
+            return sheets[key]=image ? image : Resources.Load<Texture2D>(key);
+        }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        internal System.Func<string,Texture2D> RequestScenery;
+        readonly Dictionary<string,List<MeshRenderer>> waiting=new();
+
+        internal void FinishScenery(string key,Texture2D image)
+        {
+            if(!waiting.TryGetValue(key,out var frames)) return;
+            waiting.Remove(key);
+            if(!image) return;
+            sheets[key]=image;
+            // Actors refresh their bundles each frame. Stationary objects and
+            // their projected shadows keep the original atlas until rebound.
+            foreach(var frame in frames)
+            {
+                if(!frame) continue;
+                frame.GetPropertyBlock(props);
+                props.SetTexture("_MainTex",image);
+                frame.SetPropertyBlock(props);
+            }
+        }
+#endif
+
         void Frame(MeshRenderer r, string sheet, Rect pixels, float width, Vector2 pivot, bool flip=false, float sway=0, MeshRenderer cast=null, float tone=0,bool scenery=false)
         {
-            var tex = sheets[sheet];
+            var tex = ScenerySheet(sheet);
             r.enabled=true;
             var scale = new Vector3(flip ? -width : width, width*pixels.height/pixels.width,1);
             r.transform.localScale = scale;
@@ -238,10 +273,18 @@ namespace Hills
                     nextSweep=illustrations.Count+512;
                 }
                 illustrations.Add((r.transform,offset));
+#if UNITY_WEBGL && !UNITY_EDITOR
+                if(waiting.TryGetValue(sheet,out var frames))
+                {
+                    frames.Add(r);
+                    if(cast) frames.Add(cast);
+                }
+#endif
             }
             props.Clear();
             props.SetTexture("_MainTex", tex);
-            props.SetVector("_Rect",new Vector4(pixels.x/tex.width,1-pixels.yMax/tex.height,pixels.width/tex.width,pixels.height/tex.height));
+            float w=sheet=="Nordic" ? 1536 : SquareAtlas,h=sheet=="Nordic" ? 1024 : SquareAtlas;
+            props.SetVector("_Rect",new Vector4(pixels.x/w,1-pixels.yMax/h,pixels.width/w,pixels.height/h));
             props.SetFloat("_Sway",sway);
             if(sheet=="Nordic" && sway>0) props.SetFloat("_Canopy",pixels==Nordic[4] ? 2 : 1);
             props.SetFloat("_Tone",tone);

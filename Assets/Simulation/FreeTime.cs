@@ -109,6 +109,24 @@ namespace Hills
                 return true;
             }
             bool lantern=InnGuest==null && Known(InnX,InnZ+1);
+            // On odd days try the saunas first, rotating among open decks.
+            // On even days keep the other social destinations first.
+            bool TrySauna()
+            {
+                static bool Open(Site s) => s.Kind==Kind.Sauna && s.Complete && !s.Suspended;
+                int count=0;
+                foreach(var s in Sites) if(Open(s)) count++;
+                if(count==0) return false;
+                int skip=(Day/2)%count, startAt=0;
+                while(skip>0) if(Open(Sites[startAt++])) skip--;
+                for(int n=0;n<Sites.Count;n++)
+                {
+                    var s=Sites[(startAt+n)%Sites.Count];
+                    if(Open(s) && TryPlace(Work.Recreation,s.GateX,s.GateZ,"sauna",ConversationTicks)) return true;
+                }
+                return false;
+            }
+            if(!games && Day%2!=0 && TrySauna()) return true;
             if(!games && WeatherToday==Weather.Rain && lantern &&
                 TryPlace(Work.Recreation,InnX,InnZ+1,"Lantern Inn",ConversationTicks)) return true;
             if(games)
@@ -120,16 +138,37 @@ namespace Hills
             }
             return BonfireOpen && TryPlace(Work.Bonfire,BonfireX,BonfireZ,"bonfire") ||
                 SquareOpen && TryPlace(Work.Square,SquareX,SquareZ,"square") ||
-                lantern && TryPlace(Work.Recreation,InnX,InnZ+1,"Lantern Inn");
+                lantern && TryPlace(Work.Recreation,InnX,InnZ+1,"Lantern Inn") ||
+                !games && Day%2==0 && TrySauna();
+        }
+
+        static bool SaunaTrip(Worker w,Site s) => s.Kind==Kind.Sauna && w.Task==Work.Recreation &&
+            w.PickupX==s.GateX && w.PickupZ==s.GateZ;
+
+        public int SaunaSeat(Worker w,Site s)
+        {
+            if(!s.Complete || s.Suspended || !SaunaTrip(w,s) || w.Steps!=0 || w.X!=s.GateX || w.Z!=s.GateZ) return -1;
+            int seat=0;
+            foreach(var neighbour in Workers)
+            {
+                if(neighbour==w) return seat;
+                if(SaunaTrip(neighbour,s)) seat++;
+            }
+            return -1;
         }
 
         void Recreation(Worker w)
         {
             int x=w.PickupX,z=w.PickupZ;
             bool inn=x==InnX && z==InnZ+1;
-            if(DayTick>=SupperTick || !inn && !Sites.Exists(s=>s.Kind==Kind.Tavern && s.Complete &&
-                !s.Suspended && s.GateX==x && s.GateZ==z)) { w.GoHome(); return; }
-            if(Walk(w,x,z)) w.Status=inn ? "Chatting outside the Lantern Inn" : "Playing dice at the tavern";
+            Site venue=null;
+            if(!inn)
+                foreach(var s in Sites)
+                    if(s.Kind is Kind.Tavern or Kind.Sauna && s.Complete && !s.Suspended && s.GateX==x && s.GateZ==z)
+                    { venue=s; break; }
+            if(DayTick>=SupperTick || !inn && venue==null) { w.GoHome(); return; }
+            if(Walk(w,x,z)) w.Status=inn ? "Chatting outside the Lantern Inn" :
+                venue.Kind==Kind.Sauna ? "Relaxing at the sauna" : "Playing dice at the tavern";
             if(--w.Timer<=0) w.GoHome();
         }
 

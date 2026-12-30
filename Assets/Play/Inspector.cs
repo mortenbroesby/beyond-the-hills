@@ -289,6 +289,26 @@ namespace Hills
                     gap>0 ? $"Dawn · {Loaves(gap)} short ›" : "Square · Ready for dawn ›";
                 SiteButton(MapCommand.ReviewGuest,x,y+(Personal ? 150 : 95),316,title,true,size:16);
             }
+            if(s.Kind==Kind.Sauna && s.Complete)
+            {
+                int seated=0;
+                foreach(var guest in town.Workers)
+                    if(town.SaunaSeat(guest,s)>=0) seated++;
+                Heading(SiteName(s),s.Suspended ? "Closed" : $"{seated} of 2 seats in use",18);
+                Label(x,y+94,316,44,town.SocialTime==0 ? "Social time is off" : "Neighbours visit during social time",16,true,Gold);
+                if(town.NeighboursOpen && Button(x,y+150,316,"Free time",size:16)) { Open(Panel.FreeTime); return; }
+                if(Personal)
+                {
+                    bool here=town.AtGate(s);
+                    SiteButton(here ? MapCommand.Close : MapCommand.Walk,x,y+200,316,here ? "Close" : "Walk to deck",true);
+                }
+                else
+                {
+                    SiteButton(MapCommand.Suspend,x,y+200,155,s.Suspended ? "Resume" : "Suspend");
+                    SiteButton(MapCommand.Remove,x+161,y+200,155,"Demolish");
+                }
+                return;
+            }
             if(Personal && s.Outdoor && s.Complete && !workplacePage)
             {
                 bool shed=s.Kind==Kind.Woodcutter;

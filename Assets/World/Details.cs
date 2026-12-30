@@ -295,10 +295,10 @@ namespace Hills
 
         void Reeds(System.Random random,int x,int z)
         {
-            if(!town.FishingSpot(x,z) || town.BridgeChannel(z) || random.Next(3)!=0) return;
+            if(!town.FishingBank(x,z) || town.BridgeChannel(z) || random.Next(3)!=0) return;
             var side=town.CastDirection(x,z);
             var reed=Place(z%3==0 ? "Yard" : "Riverside",3,x+side.x*.21f,z+side.z*.21f,.64f,.22f);
-            // Bank cells are reserved, so they bypass the occupied-yard filter.
+            // RefreshGroves hides these while a deck occupies the bank.
             groves.Add((reed,Town.StepArea(x,z),false));
         }
 
@@ -495,7 +495,7 @@ namespace Hills
                     }
                 }
                 else if(kind==Kind.Kiln) { mesh=log; at=new Vector3(.53f,.315f,-.14f); }
-                else { mesh=charge; at=new Vector3(-.608f,.593f,.824f); }
+                else { mesh=FurnaceCharge; at=new Vector3(-.608f,.593f,.824f); }
                 if(n==rack.Pieces.Count)
                     rack.Pieces.Add(Draw("Delivery",mesh,solidSurface,rack.House).transform);
                 var item=rack.Pieces[n];

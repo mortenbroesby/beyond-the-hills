@@ -9,6 +9,12 @@ const base=process.argv[3] || 'http://127.0.0.1:8819/'
 async function exercise(browser) {
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:"block"})
   const errors=[],sheets=[]
+  const requested=new Set()
+  const scenery=['Harvest','Nordic','Yard','Riverside']
+  page.on('request',req=>{
+    const key=req.url().match(/\/Build\/Art\/(\w+)-/)?.[1]
+    if(key) requested.add(key)
+  })
   let bundles=0
   page.on('request',req=>{if(req.url().includes('residentdetail_assets_all_')) bundles++})
   page.setDefaultTimeout(90000)
@@ -30,6 +36,7 @@ async function exercise(browser) {
   }
   async function visit(name){
     sheets.length=0
+    requested.clear()
     bundles=0
     let release
     const gate=new Promise(done=>{release=done})
@@ -60,7 +67,8 @@ async function exercise(browser) {
     else await page.waitForTimeout(4200)
     assert(await page.locator('canvas').evaluate(c=>c.valleyReady && !c.inert))
     await shot('title-'+name)
-    assert(!sheets.includes('Grass'))
+    for(const key of [...scenery,'RedRibbon','WorkplaceArt','Grass','Clover','Toolbar','FjordActions'])
+      assert(!requested.has(key),key+' requested on title')
     assert(!sheets.includes('Knowledge') && !sheets.includes('FjordCast') && !sheets.some(key=>key.startsWith('FjordStories')))
     assert.equal(bundles,0,'Resident group belongs to the world')
     if(name==='village'){
@@ -75,11 +83,14 @@ async function exercise(browser) {
         await page.waitForTimeout(900)
         await shot('journey-'+width)
       }
-      assert(!sheets.includes('Grass'),'Choosing difficulty should stay in setup')
+      for(const key of [...scenery,'Grass','Clover','WorkplaceArt'])
+        assert(!requested.has(key),key+' requested before world entry')
       await tap(195,420) // Start with a village
       await page.waitForFunction(()=>document.querySelector('audio').paused)
       await shot(name)
       assert(sheets.includes('Grass'))
+      assert(scenery.some(key=>requested.has(key)),'No scenery requested on entry')
+      assert(!requested.has('WorkplaceArt'),'Workplace detail before inspection')
       assert.equal(bundles,1)
     }else{
       await tap(115,766) // New valley

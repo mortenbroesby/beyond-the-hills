@@ -159,7 +159,7 @@ namespace Hills
 
         static MarkArt StudyIcon(Study topic) => topic switch {
             Study.Sawing=>MarkArt.Logs, Study.Nursery=>MarkArt.Sapling,
-            Study.Joinery=>MarkArt.Tools, Study.Hospitality=>MarkArt.Bell,
+            Study.Joinery=>MarkArt.Tools, Study.Hospitality or Study.Sauna=>MarkArt.Bell,
             Study.Milling=>MarkArt.Wheat, Study.Smoking=>MarkArt.Fish,
             Study.Rivercraft=>MarkArt.Bridge, Study.Handcarts=>MarkArt.Handcart,
             Study.BatchBaking=>MarkArt.Bread, Study.TimberFraming=>MarkArt.Axe,

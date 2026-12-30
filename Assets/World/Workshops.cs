@@ -976,6 +976,7 @@ namespace Hills
         internal Mesh SiteModel(Kind kind,int stage,bool flourMill)
         {
             string label=kind+" stage "+stage;
+            if(kind==Kind.Sauna) return Sauna(stage,label);
             if(kind==Kind.Woodcutter) return TimberLodge(stage,label);
             if(kind==Kind.Bakery) return Bakehouse(stage,label);
             if(kind==Kind.Blacksmith) return ForgeShell(stage,label);
