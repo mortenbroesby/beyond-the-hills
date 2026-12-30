@@ -9,6 +9,7 @@
 - [ ] 4.1 Verify physical approach, discovery, remote refusal, preview and save behaviour.
 - [ ] 4.2 Build the round entrance, contextual prompt and approved underground painting.
 - [ ] 4.3 Exercise the packaged journey and inspect the whole screen on phone and desktop.
+- [ ] 4.4 Check arrival framing, inherited map views and return after the header obscured the door.
 ## Verification
 
 - `dotnet run --project Tests -c Release -- --gem-mine` passed. Tests cover six purchased varieties, prior gem sales, insufficient funds, full seed stores, repeat purchases, checkpoint validation and actual crop progress after planting at home.
