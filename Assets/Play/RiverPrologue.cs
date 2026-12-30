@@ -20,14 +20,21 @@ namespace Hills
         float filmTime;
         // Each chapter has three columns on phones, three rows in landscape.
         // Frame positions are fractions of the spare picture outside the crop.
-        static readonly (int panel,string line,float from,float to,Vector2 start,Vector2 end)[] RiverBeats={
-            (0,"Signe and I had a secret signal.\nRed meant “Meet me by the river.”",.98f,.88f,new(.66f,.75f),new(.39f,.35f)),
-            (3,"I left to see the world.\n“Back by the first snow,” I promised.",.87f,.99f,new(.44f,.14f),new(.56f,.38f)),
-            (1,"I let eleven winters slip by.\nThen a flood took the mill wheel.",.86f,.99f,new(.26f,.24f),new(.78f,.53f)),
-            (2,"Signe sent our ribbon with a note.\n“Runa, I need you. Come home.”",.99f,.87f,new(.31f,.12f),new(.59f,.61f)),
-            (4,"I’d kept her waiting long enough.\nI tied our ribbon to the bow.",.98f,.86f,new(.31f,.12f),new(.71f,.72f)),
-            (5,"So I came home.",.82f,1,new(.5f,.66f),new(.5f,.38f))
+        static readonly (float at,string line,float from,float to,Vector2 start,Vector2 end)[] RiverBeats={
+            (0,"Signe and I would spend entire\nsummers drawing the village\nwe’d build one day.",.88f,1,new(.5f,.94f),new(.5f,1)),
+            (5.5f,"But I wanted to see what lay\nbeyond the hills. “Back by the\nfirst snow,” I promised.",1,.66f,new(.5f,.52f),new(.48f,.12f)),
+            (11.5f,"Eleven winters passed. A flood\ntook the mill wheel. One by one,\nthe families left.",.86f,.99f,new(.31f,.29f),new(.65f,.48f)),
+            (17.5f,"“Runa, I think it’s time I left too.\nDo you remember the village\nwe drew?”",.99f,.89f,new(.47f,.18f),new(.5f,.26f)),
+            (23,"I’d forgotten all about it.\nShe hadn’t.",1,.92f,new(.5f,.54f),new(.45f,.68f)),
+            (29.5f,"So I came home.",.83f,1,new(.32f,.89f),new(.44f,.98f))
         };
+
+        static int RiverBeatAt(float time)
+        {
+            int beat=0;
+            while(beat+1<RiverBeats.Length && time>=RiverBeats[beat+1].at) beat++;
+            return beat;
+        }
 
         static Rect RiverCrop(int beat,float phase,float aspect,float cellW,float cellH)
         {
@@ -44,8 +51,7 @@ namespace Hills
                 pad+spareY*centre.y+Min(spareY,height*.35f)*travel.y,width,height);
         }
 
-        const float BeatTime=4.65f;
-        static readonly float InkTime=BeatTime*RiverBeats.Length;
+        const float InkTime=34;
         static readonly float RunningTime=InkTime+.75f;
         bool InFilm=>riverFilm.IsValid();
 
@@ -101,16 +107,13 @@ namespace Hills
 
         void SampleRiver(float t)
         {
-            // Wheel paddles fall silent at the ruined mill. The two taps on
-            // the dock return on the bow, followed by slow oar strokes.
+            // The wheel falls silent after the flood. Only Signe’s mallet remains.
             if(nature && t>filmTime && t-filmTime<.25f)
             {
                 bool Crossed(float cue)=>filmTime<cue && t>=cue;
-                if(Crossed(2.2f) || Crossed(2.45f) || Crossed(BeatTime*4+1.6f) || Crossed(BeatTime*4+1.85f))
+                if(Crossed(RiverBeats[2].at+1) || Crossed(RiverBeats[2].at+1.5f))
                     world.RiverContact(true);
-                if(Crossed(.55f) || Crossed(1.45f) || Crossed(2.35f) || Crossed(3.25f) || Crossed(4.15f) ||
-                    Crossed(5.05f) || Crossed(5.95f) || Crossed(6.85f) || Crossed(7.75f) || Crossed(8.65f) ||
-                    Crossed(BeatTime*5+1) || Crossed(BeatTime*5+3))
+                if(t<RiverBeats[2].at && FloorToInt((filmTime+.35f)/.9f)!=FloorToInt((t+.35f)/.9f))
                     world.RiverContact(false);
             }
             filmTime=t;
@@ -150,34 +153,50 @@ namespace Hills
             Box(frame,Ink,0);
             void Painting(int beat,float phase,float alpha)
             {
-                int panel=RiverBeats[beat].panel;
-                var sheet=RiverSheet(panel/3,tall);
+                var sheet=RiverSheet(beat/3,tall);
                 float cellW=tall ? sheet.width/3f : sheet.width;
                 float cellH=tall ? sheet.height : sheet.height/3f;
                 var crop=RiverCrop(beat,phase,aspect,cellW,cellH);
-                if(tall) crop.x+=panel%3*cellW;
-                else crop.y+=panel%3*cellH;
+                if(tall) crop.x+=beat%3*cellW;
+                else crop.y+=beat%3*cellH;
                 Sprite(frame,sheet,crop,new Color(1,1,1,alpha));
             }
-            int beat=Min(RiverBeats.Length-1,FloorToInt(time/BeatTime));
-            float local=time-BeatTime*beat;
+            int beat=RiverBeatAt(time);
+            float start=RiverBeats[beat].at;
+            float end=beat+1<RiverBeats.Length ? RiverBeats[beat+1].at : InkTime;
+            float local=time-start;
             const float blend=.75f;
-            if(beat>0 && local<blend) Painting(beat-1,(local+BeatTime)/(BeatTime+blend),1);
-            Painting(beat,local/(BeatTime+blend),beat==0 ? 1 :
+            if(beat>0 && local<blend)
+            {
+                float previous=start-RiverBeats[beat-1].at;
+                Painting(beat-1,(local+previous)/(previous+blend),1);
+            }
+            Painting(beat,local/(end-start+blend),beat==0 ? 1 :
                 SmoothStep(0,1,Min(local,InkTime-time)/blend));
-            float opacity=Clamp01(Min((local-.35f)*2,(BeatTime-local)*2.5f));
+            float linger=beat==4 || beat==5 ? 1.5f : 0;
+            float reveal=beat==1 ? 1.25f : .45f;
+            float opacity=Clamp01(Min((local-reveal)*2,(end-time-linger)*2.5f));
             if(opacity<=0) return;
-            string line=RiverBeats[beat].line;
-            int size=Clamp(FloorToInt(Min(W/17,H/18)),17,32);
+            string line=W<H*1.5f ? RiverBeats[beat].line : beat switch
+            {
+                0=>"Signe and I would spend entire summers\ndrawing the village we’d build one day.",
+                1=>"But I wanted to see what lay beyond the hills.\n“Back by the first snow,” I promised.",
+                2=>"Eleven winters passed. A flood took the mill wheel.\nOne by one, the families left.",
+                3=>"“Runa, I think it’s time I left too.\nDo you remember the village we drew?”",
+                _=>RiverBeats[beat].line
+            };
+            int size=Clamp(FloorToInt(Min(W/19,H/21)),17,32);
             float baseline=Clamp(H*.095f,42,82);
-            float shade=baseline+size*2.7f;
+            bool above=beat==0 && !tall;
+            float shade=baseline+size*3;
+            float captionY=above ? baseline : H-baseline;
             for(int i=0;i<16;i++)
             {
                 float y=H-shade+i*shade/18;
-                Box(Rect.MinMaxRect(frame.x,y,frame.xMax,frame.yMax),new Color(.02f,.06f,.1f,.075f*opacity),0);
+                Box(above ? Rect.MinMaxRect(frame.x,frame.y,frame.xMax,H-y) : Rect.MinMaxRect(frame.x,y,frame.xMax,frame.yMax),new Color(.02f,.06f,.1f,.075f*opacity),0);
             }
-            Label(13,H-baseline-2*size+2,W-24,4*size,line,size,true,new Color(0,0,0,opacity),titleFont);
-            Label(12,H-baseline-2*size,W-24,4*size,line,size,true,new Color(1,.96f,.86f,opacity),titleFont);
+            Label(13,captionY-2*size+2,W-24,4*size,line,size,true,new Color(0,0,0,opacity),titleFont);
+            Label(12,captionY-2*size,W-24,4*size,line,size,true,new Color(1,.96f,.86f,opacity),titleFont);
         }
 
         float skipUntil;

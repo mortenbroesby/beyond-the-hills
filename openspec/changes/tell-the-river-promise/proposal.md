@@ -14,3 +14,6 @@ Show the friends as children, the farewell promise, the flood eleven winters lat
 ## Impact
 
 RiverPrologue, its art, player proof, audio cues and opening documentation.
+
+## The Village We Drew
+The owner chose a childhood drawing as the reason to come home. Replace the signal, knot and rowing images. Keep the six beats and existing playable entry. A changing journal illustration is outside this intro.

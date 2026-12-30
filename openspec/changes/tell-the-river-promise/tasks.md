@@ -6,7 +6,6 @@
 ## Initial verification
 
 - Mac ProofMac on 93685ae8, scenario `river-opening`, passed at 390×844, 844×390 and 1280×720. Start as Runa through the menu. Watch all six paintings, reveal upper-right Skip, check the dissolve, then find the unread note and fish. The proof also covers early skip, skip while docking, resume, movement, reduced motion and Village bypass.
-- [Friends](../../../captures/Promise/390-Childhood.jpg) · [farewell and Skip](../../../captures/Promise/390-Farewell.jpg) · [flood](../../../captures/Promise/390-Flood.jpg) · [letter](../../../captures/Promise/390-Letter.jpg) · [knot](../../../captures/Promise/390-Knot.jpg) · [crossing](../../../captures/Promise/390-Journey.jpg). The joystick returns at the lower-left safe edge on [portrait](../../../captures/Promise/390-Playable.jpg) and [landscape](../../../captures/Promise/844-Playable.jpg). Desktop uses mouse controls.
 - `node check-study.mjs` in Tools/Runa passed. Checked cast identity against FjordStories0 and the Lantern Inn. Keep the existing rig. The close-up preserves the hands and braid with softer, broader shading.
 - `python3 -B Tools/test-web-assets.py --browser` passed the packaging, cache and music fixture. Strict OpenSpec and cumulative coverage passed. Physical phone, live rotation, WebGL export and a listening pass remain open. No gameplay or save format changes.
 
@@ -18,6 +17,16 @@
 
 ## Revised player evidence
 
-- Mac ProofMac on aeed2e07. `river-opening` passed at 390×844, 844×390 and 1280×720. The six captions now run from the childhood signal to the goodbye, flood, letter, response and return. The [full jetty scene](../../../captures/Promise/844-Knot.jpg) shows Runa tying the ribbon. The last painting pulls back. Crops at 11 points on each move stayed inside their panels across five aspect ratios, with more than 6.5% change in framing per shot.
+- Mac ProofMac on aeed2e07. `river-opening` passed at 390×844, 844×390 and 1280×720. The six captions now run from the childhood signal to the goodbye, flood, letter, response and return. The former jetty scene shows Runa tying the ribbon. The last painting pulls back. Crops at 11 points on each move stayed inside their panels across five aspect ratios, with more than 6.5% change in framing per shot.
 - `skiff-flat` and `skiff-hills` passed. The ordinary camera reveals Runa on dry ground. Her empty boat stays fixed, including during Skip. The sequence ends after 28.65 seconds. No camera ride, seated capture or wake. Lower-left controls return on phone, with no joystick during the paintings or on desktop. Checked save recovery, optional letter, fishing, Village and reduced motion.
 - The packaged checks cover the player at fixed sizes. A physical phone, mid-film rotation, full WebGL build and listening pass remain unverified.
+
+## The Village We Drew
+- [x] 8. Replace both sets of paintings, narration and camera timing. Keep the friends grounded and hold the drawing.
+- [x] 9. Verify shot order, framing, timing, Skip, recovery and both bank variants in the packaged player. Inspect portrait, phone landscape and desktop.
+- [x] 10. Redraw the letter scene against the current cast and expression sheet in both formats without aurora. Inspect the packaged result.
+
+### The Village We Drew · packaged checks
+- ProofMac with the 2bbc9bec intro passed `river-opening` at 390×844, 844×390 and 1280×720. [Childhood](../../../captures/Promise/390-Childhood.jpg) · [Farewell](../../../captures/Promise/390-Farewell.jpg) · [Flood](../../../captures/Promise/390-Flood.jpg) · [Rainy window](../../../captures/Promise/390-Letter.jpg) · [Wide letter](../../../captures/Promise/844-Letter.jpg) · [Drawing](../../../captures/Promise/390-Drawing.jpg) · [Home](../../../captures/Promise/844-Journey.jpg) · [Controls](../../../captures/Promise/390-Playable.jpg).
+- The drawing gets 6.5 seconds, including a caption-free pause. Play resumes at 34.75 seconds. The five aspect checks include the farewell push and crop boundaries. Skip, unread mail, recovery, fishing and bypasses passed. Both `skiff-flat` and `skiff-hills` passed. No joystick over the film. The mobile dial returns at the lower left.
+- Strict validation, cumulative coverage and `python3 -B Tools/test-web-assets.py --browser` passed. Full WebGL, physical phone, live rotation and listening remain open.

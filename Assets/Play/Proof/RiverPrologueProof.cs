@@ -192,8 +192,8 @@ namespace Hills
             {
                 RefreshScreen();
                 Require(InFilm && artLayer.Query<UnityEngine.UIElements.Label>().ToList().Exists(l=>l.text.Contains(words)),name);
-                int beat=(int)(filmTime/BeatTime);
-                var sheet=memories[RiverBeats[beat].panel/3];
+                int beat=RiverBeatAt(filmTime);
+                var sheet=memories[beat/3];
                 Require(sheet && sheet.width==(upright ? 1536 : 1024) && sheet.height==(upright ? 1024 : 1536),"wrong sheet "+name);
                 foreach(float aspect in new[]{.46f,.75f,1f,1.78f,2.17f})
                 {
@@ -202,6 +202,12 @@ namespace Hills
                     var first=RiverCrop(beat,0,aspect,w,h);
                     var last=RiverCrop(beat,1,aspect,w,h);
                     Require(Math.Abs(first.width-last.width)>first.width*.065f,"missing camera travel "+name);
+                    if(name=="Farewell")
+                    {
+                        Require(last.width<first.width*.8f,"push towards the goodbye");
+                        if(aspect==.46f || aspect==1.78f || aspect==2.17f)
+                            Require(first.yMax>=h*.91f && first.yMin<=h*.15f,"full farewell");
+                    }
                     if(name=="Journey") Require(last.width>first.width,"journey must open out");
                     for(int i=0;i<=10;i++)
                     {
@@ -226,9 +232,9 @@ namespace Hills
                     RunFilm(2);
                     RefreshScreen();
                     Require(hitLayer.Q<ScreenAction>("Skip")==null,"Skip before interaction");
-                    CheckPainting("Childhood","Meet me"); break;
+                    CheckPainting("Childhood","summers"); break;
                 case 3:
-                    RunFilm(5);
+                    RunFilm(6);
                     var corner=new UnityEngine.Vector2(W-48,26);
                     TrackFilmInput(corner,true,false,true);
                     RefreshScreen();
@@ -238,13 +244,13 @@ namespace Hills
                     Require(InFilm && hitLayer.Q<ScreenAction>("Skip")!=null,"tap reveal");
                     CheckPainting("Farewell","first snow"); break;
                 case 4:
-                    RunFilm(5);
+                    RunFilm(6);
                     RefreshScreen();
                     Require(hitLayer.Q<ScreenAction>("Skip")==null,"Skip timeout");
-                    CheckPainting("Flood","eleven winters"); break;
-                case 5: RunFilm(4.5f); CheckPainting("Letter","Come home"); break;
-                case 6: RunFilm(4.5f); CheckPainting("Knot","ribbon"); break;
-                case 7: RunFilm(4.5f); CheckPainting("Journey","came home"); break;
+                    CheckPainting("Flood","Eleven winters"); break;
+                case 5: RunFilm(6); CheckPainting("Letter","left too"); break;
+                case 6: RunFilm(6); CheckPainting("Drawing","She hadn’t"); break;
+                case 7: RunFilm(6); CheckPainting("Journey","came home"); break;
                 case 8: RunFilm(1.6f); Shot("Bend"); break;
                 case 9:
                     RunFilm(InkTime+.1f-filmTime);

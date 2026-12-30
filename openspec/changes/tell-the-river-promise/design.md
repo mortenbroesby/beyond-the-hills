@@ -19,3 +19,6 @@ Supersede the imagined landing. Keep the two friends together at the farewell, t
 ## Bank handoff
 
 The owner prefers to find the boat at the destination. After the last painting, fade up on the ordinary playable camera. Retire the animated approach, wake, seated capture, extra title and camera move. Preserve the existing mooring geometry and bridge exclusion. Check both map shapes and skip partway through the reveal.
+
+## Owner revision · The Village We Drew
+This replaces the previous shot list. Use the corrected full-length goodbye, easing towards the friends’ faces and hands. Reuse the two three-panel sheets per orientation in chronological order. Frame the drawing independently for wide screens. Let it linger before revealing Runa on foot with the boat behind her. Remove rowing cues. Leave the established music, landing and decision 27 controls intact.
