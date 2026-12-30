@@ -35,3 +35,7 @@ The owner replaced the side step with a direct dissolve. Keep the parallel appro
 ## Phone framing
 
 The owner's phone screenshot shows a clear caption over a pixelated opening landscape. Bundle the original RedRibbon sheet on Web just as on Mac. A background download can lose the race to the first frame. Measure the compressed startup cost against the existing Web allowance. Compose for the physical screen, keeping captions and Skip within safe bounds. Give portrait shots room to show their subjects, and separate the painted and live skiffs with a short fade through river blue. Preserve the later seated dissolve, score, running time, simulation and skip routes.
+
+## Portrait paintings
+
+Use the approved Red Ribbon paintings as the reference for paired portrait illustrations. Compose for a 393 × 852 phone with quiet space for the system inset, Skip and captions. Use the actual display for edge-to-edge artwork and safe bounds for text. Select the format by aspect on each draw so rotation preserves the clock. Keep portrait detail local for the first Web frame, avoid retaining decoded portrait textures after the film, and measure packaged size. Keep the existing landscape path, art direction, live camera, score, duration and bypass.

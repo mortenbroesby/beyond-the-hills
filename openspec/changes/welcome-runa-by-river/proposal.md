@@ -17,3 +17,7 @@ Unity presentation, input, journal and packaged proof. Use the actual chosen map
 ## Phone framing
 
 On a portrait phone the preview crops away the mill and magnifies a small section of each painting. Restore scene context and detail for the four memories and keep the transition to the live river legible. Decisions 11 and 27 remain unchanged.
+
+## Portrait paintings
+
+On a tall phone the landscape crops still magnify a small part of each memory and leave empty bands. Give Runa’s four memories their own full-height portrait compositions. Preserve the approved landscape illustrations, soundtrack and choices under decisions 11 and 27.

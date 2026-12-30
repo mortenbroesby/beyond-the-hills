@@ -26,7 +26,6 @@ namespace Hills
         void BeginRiver()
         {
             if(reduced) return;
-            memories=Resources.Load<Texture2D>("RedRibbon");
             landing=world.Centre;
             Vector3 Stream(int z)=>new Vector3(town.RiverX(z),0,z);
             // Fit the final tangent to the bank across the length of the hull.
@@ -85,6 +84,7 @@ namespace Hills
         {
             if(!InFilm) return;
             ReleaseSkiff();
+            ReleasePortraits();
             riverFilm.Destroy();
             world.Focus(landing.x,landing.y);
             world.Size=zoom;
@@ -102,6 +102,7 @@ namespace Hills
         {
             filmTime=t;
             if(t<20.5f) return;
+            if(t>=22) ReleasePortraits();
             t-=LiveOffset;
             float drift=SmoothStep(0,1,InverseLerp(0,8,t));
             Vector3 hull=CurveUtility.EvaluatePosition(glide,drift);
@@ -130,17 +131,52 @@ namespace Hills
 
         Texture2D memories;
 
+        // Original PNG pairs are packed as bytes to keep the Web download small.
+        // Decode only the pairs needed for this orientation and dissolve.
+        readonly Texture2D[] portraits=new Texture2D[2];
+
+        Texture2D PortraitPair(int pair)
+        {
+            if(portraits[pair]) return portraits[pair];
+            var source=Resources.Load<TextAsset>(pair==0 ? "RibbonMill" : "RibbonHome");
+            var sheet=new Texture2D(2,2,TextureFormat.RGBA32,false);
+            sheet.LoadImage(source.bytes,true);
+            Resources.UnloadAsset(source);
+            portraits[pair]=sheet;
+            return sheet;
+        }
+
+        void ReleasePortraits()
+        {
+            for(int i=0;i<portraits.Length;i++)
+            {
+                if(portraits[i]) Destroy(portraits[i]);
+                portraits[i]=null;
+            }
+        }
+
         void MemoryPanel(float time)
         {
-            // Reserve a caption area on tall phones instead of magnifying a narrow
-            // strip of the landscape. Crop against the painted bounds, not the HUD.
+            // Frame against the glass. Only buttons and captions use safe insets.
             Rect frame=fullScreen;
-            frame.height=Min(frame.height,frame.width*1.44f);
-            frame.y+=.36f*(fullScreen.height-frame.height);
             float aspect=frame.width/frame.height;
+            bool tall=aspect<.8f;
             Box(fullScreen,Ink,0);
             void Painting(int index,float phase,float alpha)
             {
+                if(tall)
+                {
+                    var sheet=PortraitPair(index/2);
+                    float half=sheet.width*.5f;
+                    float crop=Min(half-8,(sheet.height-8)*aspect)*Lerp(.965f,1,phase);
+                    float height=crop/aspect;
+                    float centre=index==3 ? .46f : .5f;
+                    float x=Clamp(half*centre-crop*.5f,4,half-crop-4);
+                    float y=Clamp(sheet.height*.46f-height*.5f,4,sheet.height-height-4);
+                    Sprite(frame,sheet,new Rect((index%2)*half+x,y,crop,height),new Color(1,1,1,alpha));
+                    return;
+                }
+                memories??=Resources.Load<Texture2D>("RedRibbon");
                 float anchor=index switch { 0=>.85f, 1=>.43f, 2=>.37f, _=>.5f };
                 const float pad=4;
                 float frameW=memories.width*.5f-2*pad,frameH=memories.height*.5f-2*pad;
@@ -172,9 +208,8 @@ namespace Hills
             float width=W-left-14;
             int size=beside ? FloorToInt(width/16) : FloorToInt(W/18);
             size=Clamp(size,18,32);
-            if(frame.yMax>H-136)
-                for(int i=0;i<16;i++)
-                    Box(new Rect(fullScreen.x,H-168+i*8,fullScreen.width,fullScreen.yMax-H+168-i*8),
+            for(int i=0;i<16;i++)
+                Box(new Rect(fullScreen.x,H-168+i*8,fullScreen.width,fullScreen.yMax-H+168-i*8),
                         new Color(.02f,.06f,.1f,.063f*opacity),0);
             Label(left+1,H-134,width,119,line,size,true,new Color(0,0,0,opacity),titleFont);
             Label(left,H-136,width,119,line,size,true,new Color(1,.96f,.86f,opacity),titleFont);
