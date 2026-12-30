@@ -642,4 +642,4 @@ The replay adds two test logs here, then uses the real controls and inventory fo
 - [ ] Freight 1 Fork before a real cut, use one empty mill and match both walks and the final handoff.
 - [ ] Freight 2 Verify single custody, seed and output. Record time to delivery and production, occupied storage and waits from the packaged player. Keep fishing and trade traffic open.
 
-- [ ] Freight 3 Test and correct the stale sawmill shortage after a personal delivery. Verify the immediate heading, rack, pack and crew on both routes in three layouts.
+- [ ] Freight 3 Test and correct the stale sawmill shortage after a personal delivery. Verify the immediate heading, stop, rack, pack and crew on both routes in three layouts.

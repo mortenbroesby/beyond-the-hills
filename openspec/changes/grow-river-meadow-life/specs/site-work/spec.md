@@ -308,3 +308,4 @@ A sawmill waiting for timber SHALL acknowledge a personal delivery immediately.
 - **WHEN** Runa successfully supplies the first log while the mill is waiting for timber
 - **THEN** the heading acknowledges receipt, the rack shows the input and the recorded shift stays unchanged
 - **AND** a refused handoff or a mill with an unrelated status keeps its current message
+- **AND** the world clears the sawmill’s missing-log stop immediately while preserving other stop reasons and suspension

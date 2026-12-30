@@ -321,3 +321,5 @@ Use a completed, reachable empty sawmill near Willows and the same ripe fir near
 ### Sawmill feedback at handoff
 
 The last recorded shift is history. Keep it intact. When a personal delivery fills an empty mill that was waiting for logs, replace its stale shortage message with a receipt until normal dispatch updates it. Preserve unrelated work and failed handoffs.
+
+Use the mill’s actual log count to clear a shortage stop at the same handoff. Preserve the last recorded tick, unrelated stops and the separate suspension override.
