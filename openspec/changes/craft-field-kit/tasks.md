@@ -30,6 +30,8 @@ Run python3 Tools/check-openspec.py origin/main and openspec validate --all --st
 
 ## 4. The two paths
 
-- [ ] 4.1 Fit the solo portrait kit and check movement, nearby actions and the transition after founding.
-- [ ] 4.2 Illustrate camp, sleeping, cart and both planning choices with the existing controls.
-- [ ] 4.3 Inspect packaged portrait, landscape and desktop journeys, cancellation and planner outcomes.
+- [x] 4.1 Fit the solo portrait kit and check movement, nearby actions and the transition after founding.
+- [x] 4.2 Illustrate camp, sleeping, cart and both planning choices with the existing controls.
+- [x] 4.3 Inspect packaged portrait, landscape and desktop journeys, cancellation and planner outcomes.
+
+ValleyBuild.ProofMac passed quick-village and dock at 390×844, 844×390 and 1280×720. Reviewed the illustrated planner choices, camp and cart previews, and portrait steering at rest, drag and release before and after founding. The boot stays in its panel and Work appears after founding. Physical touch, WebGL and owner visual acceptance remain open.
