@@ -31,3 +31,23 @@ The bridge tool SHALL distinguish a forecast from actual loaded travel and match
 #### Scenario: Room for both approaches
 - **WHEN** a player chooses a span with a timed delivery comparison
 - **THEN** both ramps fit between the header and the comparison panel in portrait, short landscape and desktop views
+
+### Requirement: Restore the north reach by hand
+
+River Meadow SHALL provide two repairable landings on one continuously navigable reach, with a single skiff and one place for timber.
+
+#### Scenario: Survey and repair
+- **WHEN** Runa visits both landings and explicitly repairs one while on foot
+- **THEN** only her pack pays one log and the other landing needs its own visit and payment
+- **AND** movement, missing timber, repeat orders, remote inspection and an unknown destination spend nothing
+
+#### Scenario: Preserve the waterway
+- **WHEN** a completed or ordered bridge crosses the route or enters the two-tile landing margin, or a sauna occupies a landing
+- **THEN** repairs cannot start
+- **AND** once work starts, conflicting bridge and sauna orders are refused but other crossings remain available
+
+#### Scenario: Timber round the bend
+- **WHEN** both ends are repaired and Runa stages a log
+- **THEN** she may recover it before launch, or send the skiff along the river and collect it at the far end
+- **AND** it stays in one place through pause, role change, reload, a full pack and an empty return trip
+- **AND** invalid journey time, missing repairs, impossible cargo and conflicting structures invalidate recovery
