@@ -22,3 +22,8 @@ The bridge tool SHALL distinguish a forecast from actual loaded travel and match
 #### Scenario: No suitable delivery
 - **WHEN** no matching loaded trip is available
 - **THEN** access and round-trip guidance still work without inventing a measured saving
+
+#### Scenario: Return to Runa
+- **WHEN** a resident previews a different span and cancels
+- **THEN** the selected span and its advice agree before leaving, the camera returns to the resident, and no movement, role, delegation, stock or speed change occurs
+- **AND** a previous bridge result is visually separate from the next offer

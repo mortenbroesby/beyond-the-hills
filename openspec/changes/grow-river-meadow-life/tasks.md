@@ -530,3 +530,4 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 - [ ] K1 Record loaded gate-to-gate times and test matching, quantity, invalidation, diversion, actual crossing and same-build recovery.
 - [ ] K2 Preview, move, cancel and confirm the span, then compare the next receipt and equal-window throughput. Preserve bridge margins and decorative roads.
 - [ ] K3 Replay Runa and Village with hints off at desktop and both phone sizes. Check safe movement, delegation, Back and dock anchors with game-ui-review.
+- [ ] K4 Match the preview outline to the chosen row, separate the previous result from the next price, and verify that cancelling as Runa restores her view and speed.

@@ -257,3 +257,7 @@ Pickup coordinates alone can point at a replacement building. Capture the source
 Compare only a measured route for which the proposed deck shortens walking. Display actual and predicted durations at 1× separately. Freeze the displayed comparison on a valid confirmed order. Cancel spends nothing. Measure the first equivalent complete trip that starts after the deck opens. Use traversed cells to distinguish using the new deck from taking another route. Preserve the comparison in same-build saves, retire a stale comparison on changed geography, and report a result inside the bridge tool. Avoid promising throughput. Compare actual receipts over equal intervals in a controlled village with the same demand.
 
 Use the current bottom panel and buttons. Verify the empty preview, cancel, moving the row, construction, return, restoration, and completed result at three window sizes. Replay the roles from the public start with hints off and keep the dock anchored.
+
+### Return from the crossing
+
+The first player captures show the previous preview line after a row change and the walking controls over an empty stretch of river on Cancel. Redraw the selected deck immediately. Reframe the controlled resident on leaving personal bridge planning without changing speed or sending a movement command. Group the previous result separately from the price of another bridge so the old saving cannot be read as a new offer.
