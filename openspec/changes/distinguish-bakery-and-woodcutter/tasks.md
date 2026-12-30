@@ -47,5 +47,7 @@ Matched the previous vaulted build, fitted arch alone and fitted arch with compa
 
 ProofMac workshop-fronts at 1260×800, 390×844 and 844×390, rack, steam and bread-shift passed. Compared angled, profile, front and rear shots, including a real bake, two waiting loaves and one collected. Verified the temporary gallery's 57 matched images. No WebGL or hardware phone test.
 
-- [ ] 14. Reduce woodcutter frame, wall and roof dimensions while preserving tool and stack positions.
-- [ ] 15. Compare matched packaged views at desktop and phone dimensions, including rotations, stock and worker pickup. Validate scope.
+- [x] 14. Reduce woodcutter frame, wall and roof dimensions while preserving tool and stack positions.
+- [x] 15. Compare matched packaged views at desktop and phone dimensions, including rotations, stock and worker pickup. Validate scope.
+
+Unity 6000.3.31f1 ProofMac passed workshop-fronts at 1260×800, 390×844 and 844×390, timber and rack at 1260×800, and rack-transfers at 390×844. Compared Rack5, Rack6, Pair0–3 and FrontPlay with the prior lodge. Checked construction, 18 logs, porter pickup and personal transfers. Mac player windows only. No WebGL or device check.
