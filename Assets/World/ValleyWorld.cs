@@ -28,6 +28,7 @@ namespace Hills
         public void Init(Town town)
         {
             props = new MaterialPropertyBlock();
+            sillProps = new MaterialPropertyBlock();
             this.town = town;
             View = Camera.main;
             if (!View)
