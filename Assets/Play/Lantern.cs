@@ -92,7 +92,7 @@ namespace Hills
             {
                 float height=MailHeight();
                 y=(H-height)/2;
-                Visual<MailFrame>(new Rect(x,y,370,height));
+                HudPanel(x,y,370,height);
                 Rule(x+16,y+height-69,338);
                 bool close=readOrigin!=InnPage.Door;
                 if(MailButton(x+14,y+height-58,close ? 144 : 342,"Back")) { LeaveInnPage(); return; }
@@ -102,11 +102,10 @@ namespace Hills
             else
             {
                 HudPanel(x,y,370,330);
-                Outline(new Rect(x+5,y+5,360,320),Color.clear,new Color32(206,168,103,74),14);
                 if(Button(x+10,y+275,100,"Back",size:16)) { LeaveInnPage(); return; }
             }
             void Heading(string text) => Label(x+4,y+6,362,31,text,21,true,Gold);
-            void Body(string text) => Label(x+12,y+40,346,107,text,16,true,Cream);
+            void Body(string text) => Label(x+12,y+(mail ? 47 : 40),346,mail ? 99 : 107,text,16,true,Cream);
             bool Key(int row,string text,bool ready=true) => mail
                 ? MailButton(x+14,y+148+row*49,342,text,row==0 && ready,ready)
                 : Button(x+10,y+148+row*49,350,text,row==0,ready,16);
@@ -150,12 +149,7 @@ namespace Hills
                         && town.BuyStew(true)) Save();
                     return;
                 case InnPage.Read:
-                    if(reading==Letter.Village) Heading("From the hall");
-                    else
-                    {
-                        StoryFace(x+104,y+6,34,reading.ToString());
-                        Label(x+140,y+6,126,34,"From "+reading,21,true,Gold);
-                    }
+                    LetterHeading(x,y);
                     if(reading==Letter.Edda)
                     {
                         Body(town.SoloJourney ? "It’s Lantern Night! Come help me call\nour friends and light the courtyard.\n\nLantern Inn · 18:00 to 22:00" : "I’ve set a place by the lantern. Bring a tale\nor try to beat me at Last Stone.\n\nTonight, 18:00 to 22:00. No charge.");

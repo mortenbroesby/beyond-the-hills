@@ -25,3 +25,8 @@ Avoid outlining the invisible touch rectangle. Highlight the role switch along i
 ## First journey · decisions 19, 26 and 27
 
 Use original painted vignettes over midnight satin and brass. Keep words and input native. Show two equally weighted paths over the paused village, using the real candidate and distinguishing exploration from planning after arrival. Pair a camp, cart or dusk scene with the existing consequence and explicit confirmation. Preserve the selected world site and allow short screens to compact artwork first. Reuse the fixed stick and kit geometry in portrait, keeping solo Pack, Actions and the contextual primary available without inventing a Work command. Keep separated wide controls, existing costs, identifiers, save behaviour and consent.
+
+## Letters and conversations
+For decisions 01, 26 and 27, reuse the painted cast, navy panels, gold rules and live text. Keep the illustrated journal index intact. Anchor Signe’s arrival to the HUD and give letters a signed header. Keep speech portraits inside the available dialogue area even on short screens. Use the existing cooking and travel art and Signe’s likeness for nearby actions. Preserve Later, Today, reading, accepting and travelling as distinct interactions.
+
+Keep the wax seal on the prologue envelope below a painted Meadow header. Preserve the existing film handoff and explicit Break the seal and Later actions.

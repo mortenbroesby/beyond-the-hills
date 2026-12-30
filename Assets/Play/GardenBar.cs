@@ -38,16 +38,22 @@ namespace Hills
 
         readonly System.Collections.Generic.List<int> neighboursHere=new();
         int neighbourPage=-1;
-        bool NearbyAction(float x,float y,float width,string targetName,string verb,string action,int emblem,int person=-1,bool enabled=true)
+        bool NearbyAction(float x,float y,float width,string targetName,string verb,string action,
+            int person=-1,bool enabled=true,MarkArt? mark=null,string speaker=null)
         {
+            void Symbol(float left,float top,float size)
+            {
+                if(person>=0) Portrait(person,left,top,size);
+                else if(speaker!=null) StoryFace(left,top,size,speaker);
+                else if(mark.HasValue) ActionIcon(left,top,size,mark.Value);
+                else Emblem(left,top,size,2);
+            }
             var hit=new Rect(x,y,width,inlineWork && width<220 ? 60 : 54);
             if(MeadowControls && width<220)
             {
                 if(!fieldKit || hit.Contains(pointer)) ToolFace(hit,hit.Contains(pointer));
-                if(person>=0) Portrait(person,x+width/2-16,y+1,32);
-                else if(emblem<0) ActionIcon(x+width/2-17,y,34,MarkArt.Door);
-                else Emblem(x+width/2-17,y,34,emblem);
-                string caption=person>=0 ? "Meet "+targetName : emblem<0 ? "Enter "+targetName : verb;
+                Symbol(x+width/2-17,y,34);
+                string caption=person>=0 || verb=="Enter" ? verb+" "+targetName : verb;
                 if(Measure(caption,13,400).x>width-4) caption=verb;
                 Label(x,y+(inlineWork ? 34 : 31),width,21,caption,13,true,Cream);
                 return enabled && ActionAt(hit,action);
@@ -63,9 +69,7 @@ namespace Hills
             else
             {
                 float ix=x+(small ? 2 : 5),iy=y+(54-icon)/2;
-                if(person>=0) Portrait(person,ix,iy,icon);
-                else if(emblem<0) ActionIcon(ix,iy,icon,MarkArt.Door);
-                else Emblem(ix,iy,icon,emblem);
+                Symbol(ix,iy,icon);
             }
             float tx=hit.xMax-textWidth-2;
             Label(tx,y+2,textWidth,23,targetName,titleSize,true,Cream);
@@ -133,7 +137,7 @@ namespace Hills
                 {
                     int person=neighboursHere[neighbourPage*perPage+i];
                     string name=town.Workers[person].Name;
-                    if(NearbyAction(x+2,top+5+i*56,232,name,"Meet","Meet "+name,2,person))
+                    if(NearbyAction(x+2,top+5+i*56,232,name,"Meet","Meet "+name,person))
                     { OpenNeighbour(person); return true; }
                 }
                 if(Button(x+2,top+230,110,"Back",size:16)) neighbourPage=-1;
@@ -146,7 +150,7 @@ namespace Hills
             {
                 string name=RoomName(nearby);
                 float span=count>0 ? (width-5)/2 : width;
-                if(NearbyAction(left,y,span,name=="Village hall" ? "Hall" : name,"Enter","Enter "+name,-1))
+                if(NearbyAction(left,y,span,name=="Village hall" ? "Hall" : name,"Enter","Enter "+name,mark:MarkArt.Door))
                 { EnterRoom(nearby); return true; }
                 left+=span+5;
                 width=span;
@@ -156,12 +160,12 @@ namespace Hills
             string label=town.Workers[who].Name;
             if(count==1)
             {
-                if(!NearbyAction(left,y,width,label,"Meet","Meet "+label,2,who)) return false;
+                if(!NearbyAction(left,y,width,label,"Meet","Meet "+label,who)) return false;
                 OpenNeighbour(who);
             }
             else
             {
-                if(!NearbyAction(left,y,width,"Nearby","Meet "+count,"Neighbours",2)) return false;
+                if(!NearbyAction(left,y,width,"Nearby","Meet "+count,"Neighbours")) return false;
                 neighbourPage=0;
             }
             return true;
