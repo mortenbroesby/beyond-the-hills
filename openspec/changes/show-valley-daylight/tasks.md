@@ -11,7 +11,14 @@
 
 ## Panoramic field clock
 
-- [ ] 2.1 Paint the panorama and sample the day cycle without changing schedule, labels or input.
-- [ ] 2.2 Verify visual continuity, pause, clock interaction and phone and wide captures in the packaged player.
+- [x] 2.1 Paint the panorama and sample the day cycle without changing schedule, labels or input.
+- [x] 2.2 Verify visual continuity, pause, clock interaction and phone and wide captures in the packaged player.
 
-- [ ] 2.3 Inspect the clear night sky around both moons at enlarged and actual sizes.
+- [x] 2.3 Inspect the clear night sky around both moons at enlarged and actual sizes.
+
+### Player checks · 30 December 2026
+
+- Built with ValleyBuild.ProofMac. Used -valleyScenario fjord-clock at 390×844 with VALLEY_CLOCK_FRAMES=1. The proof checks a stationary texture while paused and a texture update within one display mark. The accelerated sequence samples one simulated second per frame, rather than measuring real-time frame rate.
+- Compared consecutive 58×52 sky crops excluding text across the full day. All 240 intervals changed, with a mean absolute channel change below 1 out of 255 at midnight and the 03:00 rollover. The ivory marker fades at the calendar wrap. Checked enlarged midnight and compact dial captures before and after removing the repeated stars.
+- The original generated FjordShore artwork has a transparent sky. Keep this layer fixed behind live text. The sun and moon move behind the painted ridge. Keep physical phone and WebGL visual checks open.
+- Final Mac meadow 390×844, lanternday 844×390 and daylight 1280×720 passed including clock input, pause, report, speed and recovery.
