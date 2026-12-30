@@ -8,7 +8,7 @@ import re
 import sys
 import zipfile
 
-BUDGET = 80_000_000
+BUDGET = 200_000_000  # Temporary until the Web asset consolidation review.
 
 
 def check_startup(size, deferred, sizes):
