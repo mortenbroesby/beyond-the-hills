@@ -8,6 +8,9 @@ namespace Hills
         int chainSite;
         bool compareShifts;
 
+        static string ShiftDuration(int ticks) => ticks>0 && ticks<20*SimulationClock.ClockRate ? "<1s" :
+                Mathf.RoundToInt(ticks/(20*SimulationClock.ClockRate))+"s";
+
         void ClosedDays(Site site,string output,float x,float y,float width)
         {
             if(town.History.Count<2 || site==null)
@@ -26,10 +29,8 @@ namespace Hills
                 Label(x+width/2,top,cell,27,before,15,true,highlight ? Gold : Cream);
                 Label(x+width-cell,top,cell,27,after,15,true,highlight ? Gold : Cream);
             }
-            string Seconds(int ticks) => ticks>0 && ticks<20*SimulationClock.ClockRate ? "<1s" :
-                Mathf.RoundToInt(ticks/(20*SimulationClock.ClockRate))+"s";
             void TimeRow(int line,string caption,int a,int b) =>
-                Row(line,caption,left.Observed==0 ? "—" : Seconds(a),right.Observed==0 ? "—" : Seconds(b));
+                Row(line,caption,left.Observed==0 ? "—" : ShiftDuration(a),right.Observed==0 ? "—" : ShiftDuration(b));
             string Fed(EconomyDay d) => d.Diners>0 ? $"{d.Fed}/{d.Diners}" : "—";
             Row(0,"Time at 1×",$"Day {town.Day-2}",$"Day {town.Day-1}",true);
             TimeRow(1,"Recorded",left.Observed,right.Observed);
@@ -115,12 +116,17 @@ namespace Hills
                 int ticks=time[shiftOrder[i]];
                 var activity=(SiteActivity)shiftOrder[i];
                 float left=x+i%columns*(span+4), top=y+(space-height*rows)/2+i/columns*height;
-                Box(new Rect(left,top,span,height-2),Walnut,3);
-                Box(new Rect(left,top,Mathf.Max(2,span*ticks/total),height-2),Moss,2);
-                float seconds=ticks/(20*SimulationClock.ClockRate);
-                string duration=seconds<1 ? "<1s" : Mathf.RoundToInt(seconds)+"s";
-                Label(left,top,span,height-2,ActivityName(activity)+" · "+duration,columns==1 ? 16 : 14,true,
-                    activity==(page==0 ? shift.Last : (SiteActivity)shiftOrder[0]) ? Gold : Cream);
+                bool highlight=activity==(page==0 ? shift.Last : (SiteActivity)shiftOrder[0]);
+                bool track=height>=30;
+                Box(new Rect(left,top,span,height-2),highlight ? Pine : FjordInk,7);
+                if(track)
+                {
+                    Box(new Rect(left+8,top+height-10,span-16,4),Ink,2);
+                    Box(new Rect(left+8,top+height-10,Mathf.Max(2,(span-16)*ticks/total),4),highlight ? Gold : Brass,2);
+                }
+                else Box(new Rect(left,top,Mathf.Max(2,span*ticks/total),height-2),Moss,3);
+                Label(left,top,span,height-(track ? 10 : 2),ActivityName(activity)+" · "+ShiftDuration(ticks),
+                    columns==1 ? 16 : 14,true,highlight ? Gold : Cream);
             }
             return count;
         }
@@ -138,7 +144,7 @@ namespace Hills
             {
                 var rect=new Rect(x+slot*(tab+4),top,tab,y+44-top);
                 bool chosen=chainKind==kind;
-                Outline(rect,chosen ? Pine : FjordInk,chosen ? Gold : Brass,11,chosen ? 2 : 1);
+                Outline(rect,chosen ? Moss : FjordInk,chosen ? Gold : Brass,11,chosen ? 2 : 1);
                 float size=Mathf.Min(tab-6,rect.height-27);
                 WorkplaceArt(kind,rect.center.x-size/2,rect.y+3,size);
                 Label(rect.x,rect.yMax-25,tab,23,name,supplies ? 14 : 16,true,chosen ? Gold : Cream);

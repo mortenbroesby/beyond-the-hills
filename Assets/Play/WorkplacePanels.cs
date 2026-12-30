@@ -51,8 +51,10 @@ namespace Hills
                 WorkplaceArt(s.Kind,x+4,top+7,72);
             }
             float y=top+94;
-            Label(x,y,158,20,"Last recorded",14,true,Cream);
-            Label(x,y+20,158,26,s.Shift.Observed>0 ? ActivityName(s.Shift.Last) : "No record yet",17,true,Gold);
+            var shift=s.Shift;
+            Label(x,y,158,20,"Today at 1×",14,true,Cream);
+            Label(x,y+20,158,26,shift.Observed>0 ?
+                ActivityName(shift.Last)+" · "+ShiftDuration(shift.Ticks(shift.Last)) : "No record yet",15,true,Gold);
             SiteButton(MapCommand.TraceWork,x+162,y+1,154,BreadStage(s.Kind) ? "Bread chain ›" : "Supply routes ›",size:16);
             Rule(x+4,y+53,308);
         }

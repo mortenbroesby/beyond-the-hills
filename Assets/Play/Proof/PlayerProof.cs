@@ -1159,6 +1159,26 @@ namespace Hills
                 Press("View site");
                 if(site!=3 || Personal || town.Sites[3].StockTarget!=2) throw new Exception("Inspect exact quarry");
             }
+            if(step==9)
+            {
+                town.RegisterSite(new Site{Kind=Kind.Blacksmith,X=6,Z=-6,Complete=true});
+                town.RegisterSite(new Site{Kind=Kind.Farm,X=8,Z=6,Complete=true});
+                town.RegisterSite(new Site{Kind=Kind.Windmill,X=0,Z=6,Complete=true});
+                town.RegisterSite(new Site{Kind=Kind.Bakery,X=-8,Z=-6,Complete=true});
+            }
+            if(step>=9 && step<=16)
+            {
+                int index=step-8;
+                var kind=town.Sites[index].Kind;
+                SelectSite(index,true);
+                PressOrder(MapCommand.TraceWork);
+                RefreshScreen();
+                if(panel!=(index<=5 ? Panel.Supplies : Panel.Chain) || chainKind!=kind || chainSite!=0 || compareShifts || page!=0)
+                    throw new Exception("Wrong report for "+kind);
+                Press("×");
+                if(panel!=Panel.Map || site!=index) throw new Exception("Wrong return from "+kind);
+                Shot("Inspect"+kind);
+            }
             return ProofAction.Hold;
         }
 
@@ -2737,7 +2757,7 @@ namespace Hills
                 "breadrisk" => (0,12),
                 "delay" => (0,10),
                 "chain" => (0,15),
-                "supplies" => (0,10),
+                "supplies" => (0,18),
                 "housing" => (0,6),
                 "projects" => (0,9),
                 "flows" => (0,8),
