@@ -466,6 +466,7 @@ namespace Hills
             public FoodTrip Food;
             public MeshRenderer Dish;
             public int HarvestTimer,AxeLeft;
+            public (Site site,Work job,Vector2Int tile,bool tree) Outdoor;
             public bool ShowingGrain;
             public MeshFilter Filter,ToolFilter;
             public Vector2 Previous, Velocity;
@@ -806,6 +807,7 @@ namespace Hills
                     float expression=happy ? 1 : 0;
                     actor.Smile=reduced ? expression : MoveTowards(actor.Smile,expression,delta*3.5f);
                 }
+                bool tending=OutdoorWork(actor,w);
                 bool visible=w.Task!=Work.Sleeping;
                 if(actor.Root.gameObject.activeSelf!=visible) actor.Root.gameObject.SetActive(visible);
                 if(!visible) { actor.Reach=default; actor.Cut=null; actor.Cutting=false; actor.Positioned=false; actor.Velocity=Vector2.zero; continue; }
@@ -894,11 +896,23 @@ namespace Hills
                 if(actor.Apron) actor.Apron.gameObject.SetActive(smith);
                 if(smith) PoseApron(actor.Apron.transform,forge);
                 bool breakingStone=chopping && !felling && town.Tool==PlotKind.Break;
+                bool besideTree=false;
                 if (chopping)
                 {
                     // Stand beside the tree or rock, facing it.
                     if(actor.Cutting) pos=new Vector2(w.PickupX,w.PickupZ);
                     pos-=new Vector2(.39f,.39f);
+                }
+                else if(tending)
+                {
+                    // Only step clear of the crown when there is open ground beside it.
+                    if(actor.Outdoor.tree)
+                    {
+                        var edge=actor.Outdoor.tile+Vector2Int.left;
+                        besideTree=!firTiles.ContainsKey(edge) && !gardenTiles.Contains(edge) && !bushes.ContainsKey(edge) &&
+                            town.GardenGround(edge.x,edge.y) && !town.BoulderAt(edge.x,edge.y);
+                    }
+                    pos=besideTree ? new Vector2(w.X-.84f,w.Z) : new Vector2(w.X-.36f,w.Z-.36f);
                 }
                 else if (town.Controlled==i && w.Task==Work.Manual)
                 {
@@ -1062,6 +1076,13 @@ namespace Hills
                 {
                     weight=0;
                     GatherStalks(actor,reduced,out feed,out toolReach);
+                }
+                else if(tending)
+                {
+                    actor.Heading=besideTree ? Vector3.right : CuttingDirection;
+                    weight=0;
+                    toolReach=reduced ? .65f : .16f+.79f*Pow(Sin(PI*(w.Timer-(float)town.Fraction)/20),2);
+                    if(actor.Outdoor.tree) feed=new Vector3(0,.84f,.34f);
                 }
                 else if(atPlot) toolReach=reduced ? .45f : Pow(Sin(PI*(w.Timer%20)/20),2);
                 if(chopping)
@@ -1282,7 +1303,7 @@ namespace Hills
                     CountResidentPose();
                     var hold=collecting ? ResidentRig.Hold.Supper : workingFood ? ResidentRig.Hold.Roll : binding ? ResidentRig.Hold.Bind : planing ? ResidentRig.Hold.Plane : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
                         actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : pushing ? ResidentRig.Hold.Cart :
-                        w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
+                        w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || actor.Outdoor.tree || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
                         !smith && lift>0 && job==null && !casting && !feeding && !picking ? pitch : null,
                         actor.Rest>0 ? (clock*(.93f+.017f*(w.Face%9))+w.Face*2.71f,actor.Rest) : default,actor.Smile);
