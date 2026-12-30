@@ -56,11 +56,11 @@ Edda SHALL offer a voluntary celebration during a real evening visit on Runa's j
 - **WHEN** a player returns to a completed evening including after a save
 - **THEN** the inn stays lit until closing, with no duplicate visit or reward
 
-#### Scenario: Travelling by skiff
+#### Scenario: Back on shore
 - **WHEN** the last painting appears
-- **THEN** the painting shows Runa rowing home and the playable boat remains moored
+- **THEN** the painting shows Runa on foot with the empty skiff behind her and the playable boat remains moored
 
-### Requirement: The red ribbon
+### Requirement: The village drawing
 
 Runa’s arrival SHALL open with six painted memories framed for the display, gentle camera movement, first-person captions and music respecting the player's settings.
 
@@ -74,11 +74,11 @@ Runa’s arrival SHALL open with six painted memories framed for the display, ge
 
 #### Scenario: Dissolving to shore
 - **WHEN** the painting ends on either landscape
-- **THEN** its long side lies alongside the bank and the playable camera reveals Runa standing beside it without a moving boat or disembarkation
+- **THEN** the moored boat lies alongside the bank and the playable camera reveals Runa standing beside it without a moving boat or disembarkation
 
 #### Scenario: Phone memories
 - **WHEN** a player watches in portrait or short landscape
-- **THEN** the mill wheel, ribbon, letter and seated Runa stay identifiable in their respective shots and the painted and live boats never appear on top of each other
+- **THEN** the mill wheel, letter, childhood drawing and standing Runa stay identifiable in their respective shots and the painted and live boats never appear on top of each other
 
 #### Scenario: Detail on the Web
 - **WHEN** the first painting appears on Web, even before optional art downloads finish
@@ -90,7 +90,7 @@ The six painted memories SHALL fill tall phone displays with compositions made f
 
 #### Scenario: Watching upright
 - **WHEN** the story plays on a tall phone
-- **THEN** the mill, ribbon, letter and seated Runa appear in order without empty bands, stretching or a neighbouring painting, with legible captions and Skip inside the safe area
+- **THEN** the mill, letter, childhood drawing and standing Runa appear in order without empty bands, stretching or a neighbouring painting, with legible captions and Skip inside the safe area
 
 #### Scenario: Turning the phone
 - **WHEN** the display changes between tall portrait and landscape during a memory
