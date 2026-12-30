@@ -385,6 +385,8 @@ namespace Hills
             return actor.Body.transform.TransformPoint(actor.Model.Palm(side));
         }
 
+        internal bool FittingBoard(Worker worker) => FrameJob(walkers[town.Workers.IndexOf(worker)])!=null;
+
         internal bool CheckBenchContact(Worker worker,ref bool sawFlecks)
         {
             var actor=walkers[town.Workers.IndexOf(worker)];
@@ -459,6 +461,7 @@ namespace Hills
             public TimberReach Reach;
             public Fall Cut;
             public bool Cutting;
+            public (object yard,TradeSound tool,int stroke) Bench;
             public Transform Root;
             public Renderer Body;
             public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle,Plane,Dust,Apron;
@@ -701,18 +704,19 @@ namespace Hills
             return drop*drop;
         }
 
-        static float HammerStroke(float ticks,bool reduced)
+        static float HammerStroke(float ticks,bool reduced,out int stroke)
         {
-            if(reduced) return 1;
             // A driving blow, a second shorter swing and a light setting tap.
             // A shared recoil joins cycles without a jump at the boundary.
             // Settle with the head just clear of the peg before the next set.
             float beat=Repeat(ticks,62);
-            if(beat>=54) return .84f;
             float start=beat<22 ? 0 : beat<40 ? 22 : 40;
             float duration=start==0 ? 22 : start==22 ? 18 : 14;
             float high=start==0 ? 0 : start==22 ? .16f : .45f;
             float phase=(beat-start)/duration;
+            stroke=3*FloorToInt(ticks/62)+(start==0 ? 0 : start==22 ? 1 : 2)+(phase>=.73f ? 1 : 0);
+            if(reduced) return 1;
+            if(beat>=54) return .84f;
             const float rebound=.84f;
             if(phase<.51f) return SmoothStep(rebound,high,phase/.51f);
             if(phase<.73f)
@@ -814,7 +818,7 @@ namespace Hills
                 var joiner=benchWork?.Approach==1 ? benchWork.Plane : null;
                 bool visible=w.Task!=Work.Sleeping;
                 if(actor.Root.gameObject.activeSelf!=visible) actor.Root.gameObject.SetActive(visible);
-                if(!visible) { actor.Reach=default; actor.Cut=null; actor.Cutting=false; actor.Positioned=false; actor.Velocity=Vector2.zero; continue; }
+                if(!visible) { actor.Bench=default; actor.Reach=default; actor.Cut=null; actor.Cutting=false; actor.Positioned=false; actor.Velocity=Vector2.zero; continue; }
                 var pos=StepPoint(w);
                 var clearing=w.Task==Work.Out && w.SiteIndex>0 && town.Sites[w.SiteIndex].Clearing &&
                     w.X==town.Sites[w.SiteIndex].GateX && w.Z==town.Sites[w.SiteIndex].GateZ ? town.Sites[w.SiteIndex] : null;
@@ -1136,6 +1140,8 @@ namespace Hills
                 bool planing=building && !w.HasHammer;
                 float flecks=0;
                 bool sawing=building && workplace.Stage==2 && w.HasHammer;
+                var previousBench=actor.Bench;
+                actor.Bench=default;
                 if(building || dismantling)
                 {
                     var shell=dismantling ? town.DismantlingGate(w.PickupX,w.PickupZ) : null;
@@ -1158,6 +1164,8 @@ namespace Hills
                             actor.Trestle.transform.localScale=Vector3.one*actor.Model.Stature;
                         }
                         lift=SmoothStep(0,1,actor.Setup);
+                        int contact;
+                        TradeSound toolSound;
                         if(planing)
                         {
                             if(!actor.Plane)
@@ -1166,6 +1174,8 @@ namespace Hills
                                 actor.Plane=Draw("Plane",benchPlane,figureWood,actor.Trestle.transform);
                             }
                             // Cut towards the front knob. Ease the sole off on the return.
+                            toolSound=TradeSound.Plane;
+                            contact=FloorToInt(ticks/32f-.16f);
                             float stroke=reduced ? 0 : Repeat(ticks/32f,1);
                             float back=InverseLerp(.56f,.94f,stroke);
                             strike=SmoothStep(0,1,stroke/.5f)-SmoothStep(0,1,back);
@@ -1177,11 +1187,27 @@ namespace Hills
                         {
                             // Three cuts, then a short rest with the teeth in the kerf.
                             float set=Repeat(ticks*tempo,66);
+                            toolSound=TradeSound.FrameSaw;
+                            contact=3*FloorToInt(ticks*tempo/66)+Clamp(FloorToInt((set-4)/20)+1,0,3);
                             float stroke=set<60 ? Repeat(set/20,1) : 0;
                             strike=reduced ? .5f : SmoothStep(0,1,stroke/.54f)-SmoothStep(0,1,(stroke-.57f)/.43f);
                             if(!reduced && actor.Setup>=.99f) flecks=InverseLerp(.21f,.66f,stroke);
                         }
-                        else strike=HammerStroke(ticks*tempo,reduced)*lift;
+                        else
+                        {
+                            toolSound=TradeSound.Peg;
+                            strike=HammerStroke(ticks*tempo,reduced,out contact)*lift;
+                        }
+                        // Count each working stroke once, including when a frame spans the contact.
+                        // A new tool, job or freshly raised bench needs a sample before it can sound.
+                        if(actor.Setup>=.99f)
+                        {
+                            object yard=dismantling ? (object)shell : workplace;
+                            actor.Bench=(yard,toolSound,contact);
+                            if(!reduced && previousBench.yard==yard && previousBench.tool==toolSound &&
+                                contact==previousBench.stroke+1)
+                                TradeContact(toolSound,pos,workplace);
+                        }
                     }
                     else
                     {

@@ -328,6 +328,10 @@ ProofMac passed service-work at 1280×720, 390×844 and 844×390. Desktop replay
 
 ### Construction tools within W3
 
-- [ ] C1 Check blocked deliveries, staging, hammer, frame saw, fitting, interruption and completion against the working poses.
-- [ ] C2 Check planing without a loan and follow dismantling from the walk out to the clear yard.
-- [ ] C3 Audition the tools and replay recovery, sound controls, camera distance and normal work in the packaged player.
+- [x] C1 Check blocked deliveries, staging, hammer, frame saw, fitting, interruption and completion against the working poses.
+- [x] C2 Check planing without a loan and follow dismantling from the walk out to the clear yard.
+- [x] C3 Audition the tools and replay recovery, sound controls, camera distance and normal work in the packaged player.
+
+**Construction replay.** Before the change the trestle replay reached the foundation without a sound. In the packaged Mac player the first [hammer sound](../../../captures/WorkShifts/BuildPeg.jpg) now coincides with the tool face reaching the peg. Test the hold, pause and [suspension](../../../captures/WorkShifts/BuildStopped.jpg). Recover at the peg, mute, use reduced motion, move the camera away and advance 0.6 seconds in one step. No missed contacts played. Verify the [saw in the cut](../../../captures/WorkShifts/BuildKerf.jpg), silence while [lifting the board](../../../captures/WorkShifts/BuildFitting.jpg), the [finished home](../../../captures/WorkShifts/BuildRoof.jpg), the [shell](../../../captures/WorkShifts/BuildShell.jpg) and [salvage](../../../captures/WorkShifts/BuildCleared.jpg). A separate [full roster](../../../captures/WorkShifts/BuildHand.jpg) supplied three builders for two loan hammers. The third used a plane and both loans returned.
+
+ProofMac passed trestle at 1280×720, 390×844 and 844×390. Desktop worker-motion, crew, teacher, service-work, trade-contacts, furnace-contacts, outdoor-work and bridge-margin passed. Auditioned the synthesized effects separately. Source playback checks do not measure the speaker mix. No Web or physical phone checks. A stopped foundation can still look like a pause between deliveries. Keep visible yard stops, repairs, power and busy village comparisons open under W3 and W4.
