@@ -1609,6 +1609,7 @@ namespace Hills
                     UpdatePresentation(0,1,false);
                     break;
                 case 6:
+                    CheckNavigationRow();
                     Shot("Runa");
                     break;
                 case 7:
@@ -4307,16 +4308,23 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void CheckNavigationRow()
+        {
+            RefreshScreen();
+            if(hitLayer.Q<ScreenAction>("Runa")!=null ||
+                hitLayer.Q<ScreenAction>("Map")?.key.Item1!=new Rect(W-166,14,44,44) ||
+                hitLayer.Q<ScreenAction>("Journal")?.key.Item1!=new Rect(W-114,12,50,48) ||
+                hitLayer.Q<ScreenAction>("Settings")?.key.Item1!=new Rect(W-58,12,48,48))
+                throw new Exception("Expected the shared Map, Journal and Settings row");
+        }
+
         ProofAction CheckMeadowMap(int step)
         {
             if(step<=2) return CheckMeadow(step);
             switch(step)
             {
                 case 3:
-                    RefreshScreen();
-                    if(hitLayer.Q<ScreenAction>("Runa")?.key.Item1!=new Rect(W-216,14,44,44) ||
-                        hitLayer.Q<ScreenAction>("Map")?.key.Item1!=new Rect(W-166,14,44,44))
-                        throw new Exception("Runa must precede Map");
+                    CheckNavigationRow();
                     Shot("RunaHeader"); break;
                 case 4: GuestAction("Map"); Shot("SoloMap"); break;
                 case 5:
@@ -4329,6 +4337,7 @@ namespace Hills
                     break;
                 case 6:
                     StartValley(null,Town.InhabitedVillage(9,Difficulty.Normal,true));
+                    CheckNavigationRow();
                     Shot("VillageHeader");
                     break;
                 case 7:
@@ -4417,7 +4426,7 @@ namespace Hills
                     saved.Build=current;
                     RefreshScreen();
                     if(hitLayer.Q<ScreenAction>("Actions")==null || hitLayer.Q<ScreenAction>("Journal")==null || hitLayer.Q<ScreenAction>("Pause")!=null ||
-                        (hitLayer.Q<ScreenAction>("Fish")!=null && suggestion?.IsFish!=true) || artLayer.Q<Medallion>()==null || hitLayer.Q<ScreenAction>("Runa")==null)
+                        (hitLayer.Q<ScreenAction>("Fish")!=null && suggestion?.IsFish!=true) || hitLayer.Q<ScreenAction>("Runa")!=null)
                         throw new Exception("Expected a quiet trail header and folded actions");
                     if(hitLayer.Q<ScreenAction>("Shelter")!=null)
                         throw new Exception("Settlement belongs in Camp");

@@ -100,3 +100,12 @@ Settings SHALL use the opening menu’s midnight and brass finishes while retain
 - **WHEN** a Settings action row follows switches in its column
 - **THEN** Scenarios and rotation have the same eight logical units of space above the row
 - **AND** the panel accommodates the gap without reducing hit areas or changing the scenario picker
+
+### Requirement: Stable navigation across founding
+
+The personal trail, mine and village SHALL share the same three navigation controls beside the sky clock.
+
+#### Scenario: Found the village
+- **WHEN** Runa walks alone and later switches between personal and village control
+- **THEN** Map, Journal and Settings retain their positions without a separate Runa portrait button
+- **AND** the role tab appears only after founding and Runa’s day remains reachable through the solo journal

@@ -42,3 +42,7 @@ Reduce the bright outlines on rotation, save, restore and exit so the primary ac
 Extend the faint edge to the Scenarios entry in title Settings.
 
 Use the same spacing above Scenarios as above rotation whenever Settings switches lead into an action row.
+
+## Consistent personal navigation
+
+The owner wants the village navigation row from the first day, including in the mine. Remove the solo portrait shortcut and keep personal information reachable through Journal.

@@ -55,3 +55,6 @@ Owner revision: Remove the flowing river from every mine level. Keep the still p
 ## The normal top bar underground
 
 Keep the familiar valley clock and navigation in the mine, with local information and explicit return and pause controls.
+
+## Consistent navigation
+Use the same three navigation icons as on the surface, retaining read-only access to the pack.

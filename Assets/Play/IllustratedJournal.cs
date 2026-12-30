@@ -171,7 +171,7 @@ namespace Hills
             }
             if(panel==Panel.CaveBook)
             {
-                Label(paper.x,paper.yMax-46,paper.width,40,"Trade gems at the surface trading post.",15,false,Sepia);
+                if(MailButton(paper.x+8,paper.yMax-48,paper.width-16,"Runa’s pack",true)) InspectMine(MinePage.Runa);
                 return;
             }
             if(MailButton(paper.x+8,paper.yMax-48,paper.width-16,"Gem trading",true))

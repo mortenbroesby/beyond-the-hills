@@ -169,8 +169,8 @@ The mine SHALL have peaceful environmental motion and an original underground sc
 The mine SHALL retain Runa’s regular top bar with expedition-specific destinations.
 
 #### Scenario: Check the expedition
-- **WHEN** Runa opens the portrait, map, journal or settings underground and backs out
-- **THEN** she sees her status, the current gallery, the gemstone record or settings respectively and returns to the same expedition without moving or extracting
+- **WHEN** Runa opens the map, journal, journal’s pack or settings underground and backs out
+- **THEN** she sees the current gallery, the gemstone record, her status or settings respectively and returns to the same expedition without moving or extracting
 
 #### Scenario: Control time and leave
 - **WHEN** the player uses the clock or adjacent mine controls
