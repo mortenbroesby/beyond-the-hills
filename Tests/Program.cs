@@ -583,6 +583,7 @@ ForecastBudgetChecks.Run();
 PlanningChecks.Run();
 BreadRouteChecks.Run();
 BreadRouteChecks.Supper();
+VillageReplayChecks.Run();
 FieldOrderChecks.Run();
 DispatchChecks.Verify();
 if (args.Contains("--dispatch")) { DispatchChecks.Measure(); return; }
