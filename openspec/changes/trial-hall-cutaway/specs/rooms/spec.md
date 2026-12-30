@@ -1,0 +1,16 @@
+## ADDED Requirements
+
+### Requirement: Village hall cutaway
+The village hall SHALL open in its surroundings by default. Other rooms SHALL retain their existing presentation.
+
+#### Scenario: Enter from the doorstep
+- **WHEN** a resident enters the village hall
+- **THEN** the landscape frames its timber interior and the chart table shows the current stock samples
+
+#### Scenario: Turn and use storage
+- **WHEN** the player rotates the hall and selects a shared chest
+- **THEN** the near walls and fittings cut away together, the correct lid remains selectable and ordinary storage rules apply
+
+#### Scenario: Leave
+- **WHEN** the player leaves or visits another room
+- **THEN** the hall backdrop and activity disappear without changing the map camera or other interiors
