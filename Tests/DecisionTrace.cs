@@ -36,7 +36,7 @@ namespace Hills
         {
             if(sample.Length<t.Sites.Count) sample=new (Site,bool)[t.Sites.Count];
             for(int i=1;i<t.Sites.Count;i++)
-                if(Receiver(t.Sites[i])) sample[i]=(t.Sites[i],FoodDelivery.Reserved(t.Workers,i));
+                if(Receiver(t.Sites[i])) sample[i]=(t.Sites[i],t.Claims.FoodReceiverBusy(i));
         }
 
         internal void WorkerStep(Town t,Worker w)
@@ -52,7 +52,7 @@ namespace Hills
             for(int i=1;i<t.Sites.Count;i++)
             {
                 if(!Receiver(t.Sites[i])) continue;
-                bool now=FoodDelivery.Reserved(t.Workers,i);
+                bool now=t.Claims.FoodReceiverBusy(i);
                 changed |= i<entry.Length && entry[i].site==t.Sites[i] && entry[i].reserved!=now;
                 during |= i<dispatch.Length && dispatch[i].site==t.Sites[i] && dispatch[i].reserved!=now;
             }

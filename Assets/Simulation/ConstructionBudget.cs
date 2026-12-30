@@ -57,14 +57,7 @@ namespace Hills
                 var s=Sites[i];
                 if(s.Complete || (i==0 && s.Suspended)) continue;
                 var delivered=new BuildingCost(s.Planks,s.Stones);
-                int planks=0, stone=0;
-                foreach(var w in Workers)
-                    if(w.SiteIndex==i && w.Task==Work.Out)
-                    {
-                        if(w.Cargo==Good.Plank) planks++;
-                        if(w.Cargo==Good.Stone) stone++;
-                    }
-                var travelling=new BuildingCost(planks,stone);
+                var travelling=Claims.Materials(i);
                 var remaining=new BuildingCost(s.Kind)-delivered-travelling;
                 if(report.Count==selected)
                 {

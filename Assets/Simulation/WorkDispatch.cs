@@ -116,7 +116,7 @@ namespace Hills
             {
                 var site=Sites[i];
                 if(site.Kind!=kind || !site.Complete || site.Suspended) continue;
-                if(site.Ready==product || FoodDelivery.Reserved(Workers,i)) return true;
+                if(site.Ready==product || Claims.FoodReceiverBusy(i)) return true;
             }
             return false;
         }
@@ -278,7 +278,7 @@ namespace Hills
             {
                 var site=Sites[i];
                 if(site.Kind!=Kind.Bakery || !site.Complete || site.Suspended) continue;
-                if(site.Ready==Good.Bread || FoodDelivery.Reserved(Workers,i)) return -1;
+                if(site.Ready==Good.Bread || Claims.FoodReceiverBusy(i)) return -1;
                 if(site.HutFace>=0 || Stocked(i,Good.Bread) || !GateReachable(site)) continue;
                 if(oven<0) oven=i;
                 if(stocked<0 && site.Stores[(int)Good.Flour]>0) stocked=i;
@@ -298,7 +298,7 @@ namespace Hills
                 var mill=Sites[i];
                 if(mill.Kind!=Kind.Windmill || !mill.Complete || mill.Suspended) continue;
                 // Do not accelerate a second batch while flour is on its way.
-                if(mill.Ready==Good.Flour || FoodDelivery.Reserved(Workers,i)) return -1;
+                if(mill.Ready==Good.Flour || Claims.FoodReceiverBusy(i)) return -1;
                 if(i<=after || i==Priority || mill.HutFace>=0 || TargetMet(mill) || !GateReachable(mill)) continue;
                 if(mill.Stores[(int)Good.Grain]>0)
                 {
@@ -338,13 +338,7 @@ namespace Hills
             Sites.Exists(s => s.Kind == Kind.Woodcutter && s.Complete && !s.Suspended) &&
             (HallPriority || NeedsHeatDelivery || NeedsBenchLog || Sites.Exists(s => s.Kind == Kind.Sawmill && s.Complete && !s.Suspended)));
 
-        int FreeLogs(Site shed)
-        {
-            int available=shed.Logs;
-            foreach(var w in Workers)
-                if((w.Task==Work.FetchLog || w.Task==Work.FetchHall || w.Task==Work.FetchFuel) && w.PickupX==shed.X && w.PickupZ==shed.Z) available--;
-            return available;
-        }
+        int FreeLogs(Site shed) => Claims.FreeLogs(shed);
 
         // Visit the preferred stop once, then the remaining stops in their original order.
         int DeliveryIndex(int order) => order==0 ? HaulPriority : order<=HaulPriority ? order-1 : order;
@@ -396,22 +390,10 @@ namespace Hills
                 if(topUp!=(pass==1)) continue;
                 if(boards ? DeliveryRoom(Good.Plank)<=0 :
                     mill.Logs>=MillCapacity || Stocked(i,Good.Plank) || NeedsHeatDelivery) continue;
-                bool booked=false;
-                foreach(var w in Workers)
-                    if(w.SiteIndex==i && (w.Task is Work.FetchLog or Work.HaulLog or Work.Out)) booked=true;
-                if(booked || !GateReachable(mill)) continue;
+                if(Claims.TimberStopBusy(i) || !GateReachable(mill)) continue;
                 bool hall=!boards && WorkshopLogs>0;
                 if(hall && !mill.Feeder) continue; // Staffed operators carry their own hall input.
-                Worker porter=null;
-                int slot=0;
-                foreach(var w in Workers)
-                {
-                    if(w.Task!=Work.Idle) continue;
-                    slot=FreeHaulSlot(w,carriers);
-                    if(slot==0) continue;
-                    porter=w;
-                    break;
-                }
+                var (porter,slot)=FreePorter(carriers,excludeHuts:false);
                 if(porter==null) return;
                 if(boards)
                 {

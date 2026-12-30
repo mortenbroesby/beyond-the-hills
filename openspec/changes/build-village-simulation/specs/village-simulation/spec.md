@@ -51,3 +51,19 @@ The village SHALL allow proposed choices to be observed without changing simulat
 #### Scenario: Clock partitions
 - **WHEN** a fixed command stream is batched or advanced in individual steps with zero-time pauses
 - **THEN** each executed step observes the same worker order, service boundary and live receiver decisions and pauses add no records
+
+### Requirement: Shared live delivery facts
+Food and timber dispatch SHALL use live worker assignments, roster eligibility and route checks, with each resource counted in exactly one physical location.
+
+#### Scenario: Last Hall slot
+- **WHEN** a worker already has a pickup claim for the last available Hall slot
+- **THEN** a second carrier cannot reserve it and the original carrier may recheck without counting its own empty-handed claim
+- **AND** after collection the loaded return still consumes room even in its own query
+
+#### Scenario: Interrupted collection
+- **WHEN** a grain delivery diverts to the Hall and the town is restored
+- **THEN** the former receiver is free, the load remains in transit once, and supper and stock use only deposited goods
+
+#### Scenario: Competing mills and fuel
+- **WHEN** a carrier has committed the last available rack log to heating or a plank to a construction site
+- **THEN** another mill cannot spend that log or claim that plank and the construction report and dispatch agree on the outstanding bill

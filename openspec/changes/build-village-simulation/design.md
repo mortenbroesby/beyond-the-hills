@@ -58,3 +58,11 @@ Extract one query at a time with the original as a comparison. Remove duplicate 
 ## M1 implementation boundary
 
 Instrument the existing food receiver loop in its natural order. Compile partial observation calls only in the headless test assembly. Keep per-town buffers outside serialization. Capture entry, the moment before dispatch and live receiver checks, including reservation, disqualification, gate and path failures, priority and the winner. Do not query extra routes. Keep cheap counters after the record buffer fills and count dropped records. Test with observation absent, bounded and saturated. Include exact step batching, zero time and bread delivered at the Hall across supper. Only existing worker methods can claim a site. Removing the observer and its partial calls leaves the original policy intact.
+
+## M2 implementation boundary
+
+Keep worker tasks as the only delivery claims. A read-only view over the live worker list answers whether a receiver is busy, how many units are bound for Hall storage, which logs are promised at a rack and which building materials are on the way. It cannot change a task or withdraw stock. Share the idle porter scan in roster order while retaining the food-only exclusion of appointed hut workers. Continue using the same gate revision and route checks. Keep FoodDelivery.Accepts, current stock targets, heat priority and scheduler slot ownership authoritative.
+
+For a pickup check, ignore that worker's uncollected promise only. Count loaded returns at their actual quantity. The existing firewood cart rules still decide how many logs can be collected. The building budget and dispatch must deduct the same outbound construction loads, with the original clamping and suspension rules of each caller. Neither incoming food nor forecast output can be served early.
+
+Before replacing callers, compare each new query with the original answer in a temporary instrumented Release run. Compare identities, slots, quantities and booleans. Discard the duplicated calculations after parity. Roll back the narrow caller if the selected work, ownership or replay changes.
