@@ -24,6 +24,10 @@ namespace Hills
             return changes;
         }
 
+        // The headless harness implements these hooks. Other builds omit the calls.
+        partial void ObserveEntry();
+        partial void ObserveDispatch(bool finished);
+
         // One 20 Hz step. Dawn and supper precede deliveries. Workers finish
         // their current action before night rest and the next assignment.
         void StepValley(float steerX,float steerZ,bool busy,float caveX,float caveZ,ref TickChanges changes)
@@ -33,6 +37,7 @@ namespace Hills
             // Record visibility before dawn wakes sleepers. Their first visible
             // foot position must clear walls before they count as stationary.
             foreach(var w in Workers) w.SetPreviousFoot(w.FootX,w.FootZ,w.Task!=Work.Sleeping);
+            ObserveEntry();
             DailyLife();
             AdvancePickup();
             GrowPlots();
@@ -51,7 +56,9 @@ namespace Hills
             if(GrindingTicks>1) GrindingTicks--;
             EndShift();
             SpaceWorkers(false);
+            ObserveDispatch(false);
             if(!SoloJourney) ScheduleWork();
+            ObserveDispatch(true);
             if(FoundedVillage)
             {
                 MeetNeighbours();
