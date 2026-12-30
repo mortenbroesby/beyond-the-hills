@@ -139,8 +139,38 @@ static class EnergyChecks
         Check(t.ChillTicks==0 && !t.ReleaseCatch(),"Expired fish unavailable");
     }
 
+    static void Connections()
+    {
+        var t=new Town { District=true };
+        var bank=new YardMachine { Kind=Machine.Battery, X=6, Protected=true, Charge=Town.BankReserve };
+        var engine=new YardMachine { Kind=Machine.Engine, X=-6 };
+        var dynamo=new YardMachine { Kind=Machine.Dynamo, Z=6 };
+        var boiler=new YardMachine { Kind=Machine.Boiler, Logs=1 };
+        t.Machines.AddRange(new[]{bank,engine,dynamo});
+        bool Blocked(YardMachine m)=>t.PowerStop(m)==WorkshopStop.Blocked;
+        bool Ready(YardMachine m)=>t.PowerStop(m)==WorkshopStop.None;
+        Check(Blocked(bank) && Blocked(engine) && Blocked(dynamo),"Isolated machines");
+        t.Machines.Add(boiler);
+        Check(Ready(engine) && Blocked(dynamo),"Only dynamo needs a pole");
+        t.Poles.Add(new Pole(0,0));
+        Check(Ready(bank) && Ready(dynamo),"Lead range includes six tiles");
+        t.Blackout=true;
+        Check(Blocked(bank) && Blocked(dynamo) && Ready(engine),"Mechanical drive independent of grid");
+        bank.Suspended=true;
+        Check(t.PowerStop(bank)==WorkshopStop.Suspended && bank.Charge==Town.BankReserve,"Keep reserve");
+        t.Blackout=false;
+        boiler.Suspended=true;
+        Check(Blocked(engine) && Blocked(dynamo),"Boiler suspended");
+        boiler.Suspended=false;
+        boiler.Logs=0;
+        Check(Blocked(engine) && Blocked(dynamo),"Empty boiler");
+        boiler.Fuel=10;
+        Check(Ready(engine) && Ready(dynamo) && boiler.Fuel==10,"Residual heat");
+    }
+
     public static void Run()
     {
+        Connections();
         RiverOnly();
         DistrictChecks();
         Blocks();

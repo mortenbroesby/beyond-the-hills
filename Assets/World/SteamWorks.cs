@@ -89,6 +89,10 @@ namespace Hills
             Plume(rig.Exhaust,BuildingModel.Vent(m.Kind==Machine.Boiler,m.Twin),1.26f,m.Twin ? 1.65f : 1.24f);
             if(m.Kind!=Machine.Boiler)
             {
+                if(rig.Order==m && active && !rig.Turning && !reduced)
+                    TradeContact(TradeSound.Clutch,new Vector2(m.X+.5f,m.Z+.5f),null);
+                rig.Order=m;
+                rig.Turning=active;
                 if(!active || dt<=0) return;
                 rig.Angle=Repeat(rig.Angle-224*dt,360);
                 PoseSteamEngine(rig);

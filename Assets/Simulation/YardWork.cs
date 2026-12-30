@@ -69,6 +69,24 @@ namespace Hills
             return CrewSize==0 || FuelSource(m)==null ? WorkshopStop.Blocked : WorkshopStop.None;
         }
 
+        string ConverterIssue(YardMachine m,YardMachine boiler)
+        {
+            if(boiler==null) return "Need a boiler within 6 tiles";
+            if(boiler.Suspended) return "Resume the boiler";
+            if(m.Kind==Machine.Dynamo && PowerGrid().GroupAt(m.X,m.Z)<0) return "Need a pole within 6 tiles";
+            if(boiler.Fuel==0 && boiler.Logs==0) return "Order logs at the boiler";
+            return null;
+        }
+
+        public WorkshopStop PowerStop(YardMachine m)
+        {
+            if(m.Suspended) return WorkshopStop.Suspended;
+            if(m.Kind!=Machine.Engine && District && Blackout) return WorkshopStop.Blocked;
+            bool missing=m.Kind==Machine.Battery ? PowerGrid().GroupAt(m.X,m.Z)<0 :
+                ConverterIssue(m,BoilerFor(m))!=null;
+            return missing ? WorkshopStop.Blocked : WorkshopStop.None;
+        }
+
         public string MachineStatus(YardMachine m)
         {
             if(m.Suspended) return "Suspended";
@@ -84,10 +102,8 @@ namespace Hills
             if(m.Kind is Machine.Dynamo or Machine.Engine)
             {
                 var boiler=BoilerFor(m);
-                if(boiler==null) return "Need a boiler within 6 tiles";
-                if(boiler.Suspended) return "Resume the boiler";
-                if(m.Kind==Machine.Dynamo && PowerGrid().GroupAt(m.X,m.Z)<0) return "Need a pole within 6 tiles";
-                if(boiler.Fuel==0 && boiler.Logs==0) return "Order logs at the boiler";
+                var issue=ConverterIssue(m,boiler);
+                if(issue!=null) return issue;
                 if(MachineRunning(m)) return m.Kind==Machine.Engine ? "Driving machinery" : "Generating electricity";
                 if(MachinePowered(boiler)) return "Sharing boiler pressure";
                 return m.Kind==Machine.Engine ? "Ready for an adapted workshop" : "Ready for demand";
