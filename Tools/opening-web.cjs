@@ -67,7 +67,7 @@ async function exercise(browser) {
     else await page.waitForTimeout(4200)
     assert(await page.locator('canvas').evaluate(c=>c.valleyReady && !c.inert))
     await shot('title-'+name)
-    for(const key of [...scenery,'RedRibbon','WorkplaceArt','Grass','Clover','Toolbar','FjordActions'])
+    for(const key of [...scenery,'RibbonMill','RibbonHome','RibbonMillWide','RibbonHomeWide','WorkplaceArt','Grass','Clover','Toolbar','FjordActions'])
       assert(!requested.has(key),key+' requested on title')
     assert(!sheets.includes('Knowledge') && !sheets.includes('FjordCast') && !sheets.some(key=>key.startsWith('FjordStories')))
     assert.equal(bundles,0,'Resident group belongs to the world')

@@ -182,6 +182,14 @@ namespace Hills
             {
                 if(!ok) throw new Exception("River opening "+step+" "+reason);
             }
+            void CheckPainting(string name,string words)
+            {
+                RefreshScreen();
+                Require(InFilm && artLayer.Query<UnityEngine.UIElements.Label>().ToList().Exists(l=>l.text.Contains(words)),name);
+                var sheet=memories[filmTime<3*BeatTime ? 0 : 1];
+                Require(sheet && sheet.width==(upright ? 1536 : 1024) && sheet.height==(upright ? 1024 : 1536),"wrong sheet "+name);
+                Shot(name);
+            }
             switch(step)
             {
                 case 1:
@@ -196,9 +204,9 @@ namespace Hills
                     RunFilm(2);
                     RefreshScreen();
                     Require(hitLayer.Q<ScreenAction>("Skip")==null,"Skip before interaction");
-                    Shot("Valley"); break;
+                    CheckPainting("Childhood","Meet me"); break;
                 case 3:
-                    RunFilm(6);
+                    RunFilm(5);
                     var corner=new UnityEngine.Vector2(W-48,26);
                     TrackFilmInput(corner,true,false,true);
                     RefreshScreen();
@@ -206,25 +214,28 @@ namespace Hills
                     TrackFilmInput(corner,false,true,false);
                     RefreshScreen();
                     Require(InFilm && hitLayer.Q<ScreenAction>("Skip")!=null,"tap reveal");
-                    Shot("Ribbon"); break;
+                    CheckPainting("Flood","first snow"); break;
                 case 4:
-                    RunFilm(6);
+                    RunFilm(5);
                     RefreshScreen();
                     Require(hitLayer.Q<ScreenAction>("Skip")==null,"Skip timeout");
-                    Shot("Memory"); break;
-                case 5: RunFilm(5); Shot("Home"); break;
-                case 6: RunFilm(2); Shot("Bend"); break;
-                case 7:
-                    RunFilm(1.1f);
+                    CheckPainting("Letter","Eleven winters"); break;
+                case 5: RunFilm(4.5f); CheckPainting("Knot","boat"); break;
+                case 6: RunFilm(4.5f); CheckPainting("Path","mill"); break;
+                case 7: RunFilm(4.5f); CheckPainting("Journey","came home"); break;
+                case 8: RunFilm(3); Shot("Bend"); break;
+                case 9:
+                    RunFilm(LiveOffset+6-filmTime);
                     TrackFilmInput(filmPointer+UnityEngine.Vector2.right*12,false,false,false);
                     RefreshScreen();
                     Require(hitLayer.Q<ScreenAction>("Skip")!=null,"mouse reveal");
+                    Require(!memories[0] && !memories[1],"paintings retained over live skiff");
                     Shot("Skiff"); break;
-                case 8:
+                case 10:
                     Require(filmTime>5 && Save() && saved.X==landing.x && saved.Size==zoom,"camera leaked into save");
                     RunFilm(3.35f); world.CheckShoreCut(true,true); Shot("Bank"); break;
-                case 9: RunFilm(1.05f); Shot("Pullback"); break;
-                case 10:
+                case 11: RunFilm(1.05f); Shot("Pullback"); break;
+                case 12:
                     RunFilm(7);
                     Require(!InFilm && panel==Panel.Map && Personal && !town.HasTarget && world.Centre==landing && world.Size==zoom &&
                         town.DayTick==saved.Town.DayTick,"handoff");
@@ -232,19 +243,19 @@ namespace Hills
                     RefreshScreen();
                     Require(town.Unread(Letter.Signe) && !town.SupperPromised && hitLayer.Q<ScreenAction>("Later")==null,"quiet journal");
                     Shot("Playable"); break;
-                case 11:
+                case 13:
                     GuestAction("Journal");
                     GuestAction("Unread · 2");
                     GuestAction("Signe · A place at supper");
                     Require(!town.Unread(Letter.Signe) && !town.SupperPromised,"unintended reply");
                     Shot("Signe"); break;
-                case 12:
+                case 14:
                     GuestAction("Unfold the sketch");
                     Require(!town.HasTarget && !town.CabinSearched,"sketch started a walk");
                     Shot("Sketch"); break;
-                case 13:
+                case 15:
                     GuestAction("Back to letter"); GuestAction("Missions"); Shot("Missions"); break;
-                case 14:
+                case 16:
                     GuestAction("Go fishing");
                     for(int i=0;i<800 && !town.ReelReady;i++) Advance(.05f);
                     Require(town.ReelReady,"arrive at water");
@@ -253,27 +264,27 @@ namespace Hills
                     Advance(10);
                     Require(town.PersonalFish==1,"catch");
                     break;
-                case 15:
+                case 17:
                     StartValley(saved);
                     Require(!InFilm && panel==Panel.Map,"resume");
-                    BeginRiver(); SkipOpening();
-                    Require(!InFilm && panel==Panel.Map && !town.HasTarget,"skip");
+                    BeginRiver(); RunFilm(16); RefreshScreen(); SkipOpening();
+                    Require(!InFilm && panel==Panel.Map && !town.HasTarget && !memories[0] && !memories[1],"skip");
                     BeginRiver(); RunFilm(LiveOffset+8.6f);
                     Require(seatedFrame && !world.View.targetTexture,"missing dissolve or redirected camera");
                     SkipOpening();
                     Require(!InFilm && !seatedFrame && panel==Panel.Map && world.Centre==landing,"skip dissolve");
                     break;
-                case 16:
+                case 18:
                     reduced=true;
                     BeginRiver();
                     Require(!InFilm,"reduced"); reduced=false; break;
-                case 17:
+                case 19:
                     BeginRiver(); RunFilm(38);
                     Require(!InFilm && panel==Panel.Map && town.Unread(Letter.Signe) && !town.SupperPromised,"optional mail");
                     float before=town.Workers[town.Player].X;
                     town.Tick(.25f,-1,0);
                     Require(town.Workers[town.Player].X<before,"walk inland"); break;
-                case 18:
+                case 20:
                     StartMeadow(true);
                     Require(!InFilm && panel==Panel.Planner,"village"); break;
             }
