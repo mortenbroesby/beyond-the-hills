@@ -349,6 +349,7 @@ namespace Hills
             site=index;
             furnitureTarget=0;
             hutCandidate=null;
+            staffOffset=0;
             builderPosition=0;
             crewSlot=0;
             editingOrders=editingField=staffingWorkshop=staffingFarm=staffHarvest=false;
@@ -862,7 +863,8 @@ namespace Hills
                         return new Vector2(70,H-(twoRows ? 191 : 137));
                     }
                     if(visit?.HunterPresent==true || visit?.SurveyorPresent==true) return new Vector2(70,H-215);
-                    return new Vector2(76,H-167);
+                    // The furnishing bar starts 120 units above the bottom. Leave eight beyond the rim.
+                    return new Vector2(76,H-120-57-8);
                 }
                 if(panel==Panel.Cave) return new Vector2(70,H-70);
                 if(MeadowControls) return new Vector2(70,H-70);
