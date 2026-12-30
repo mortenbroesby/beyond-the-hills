@@ -220,7 +220,7 @@ namespace Hills
                         if(!used.Add(Cell(i,j))) return false;
                 if(m.Twin && m.Kind!=Machine.Boiler) return false;
                 if(m.Cells<1 || m.Cells>(m.Kind==Machine.Battery ? MaxCells : 1)) return false;
-                if((uint)m.Ticks>40 || (uint)m.Charge>m.Capacity || (uint)m.Fuel>LogEnergy ||
+                if((uint)m.Ticks>EngineeringTicks || (uint)m.Charge>m.Capacity || (uint)m.Fuel>LogEnergy ||
                     (uint)m.Ordered>2 || (uint)m.Logs>m.LogLimit || m.Logs+m.Ordered>m.LogLimit)
                     return false;
                 if(m.Kind!=Machine.Battery && (m.Charge!=0 || m.Protected) ||

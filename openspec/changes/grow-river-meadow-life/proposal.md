@@ -91,3 +91,7 @@ The stopped foundation in the trestle replay looks like a pause between deliveri
 ### W3 · Nils's watermill
 
 Let Runa see the miller's gift, a working order and flour left for pickup from outside. Preserve the independent mill story under decisions 8, 16, 20 and 27, including explicit repair, gift, agreement, payment and collection. Leave the owner's timing and reward review open.
+
+### W3 · Engineering orders
+
+Under decisions 17, 19, 20 and 23, show which order an engineer has on the winding bench, distinguish a missing input from suspension and signal delivery into shared stock. Preserve hand work, grid priority, installation, payment and staffing.

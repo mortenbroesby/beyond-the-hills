@@ -57,6 +57,10 @@ namespace Hills
         readonly List<(WorkshopStop state,MeshFilter rail)> stops=new();
         Mesh crossedRails,supplyRail;
 
+        Mesh StandMesh(WorkshopStop state) => state==WorkshopStop.Suspended ?
+            (crossedRails ??= Keep(new BuildingModel().StopStand(true))) :
+            (supplyRail ??= Keep(new BuildingModel().StopStand(false)));
+
         void ShowStop(int index,Site site)
         {
             var state=!site.Complete ? town.ConstructionStop(index) :
@@ -67,9 +71,7 @@ namespace Hills
             if(state==WorkshopStop.None) rail.gameObject.SetActive(false);
             else
             {
-                var mesh=state==WorkshopStop.Suspended ?
-                    (crossedRails ??= Keep(new BuildingModel().StopStand(true))) :
-                    (supplyRail ??= Keep(new BuildingModel().StopStand(false)));
+                var mesh=StandMesh(state);
                 if(!rail)
                 {
                     // The gate is on the centre line. Keep the two feet on

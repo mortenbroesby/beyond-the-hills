@@ -148,3 +148,23 @@ The repaired Meadow mill SHALL expose the actual work and uncollected flour at i
 - **WHEN** the finished sack cannot fit in Runa's pack
 - **THEN** it stays at the mill through recovery and leaves only on successful collection
 - **AND** the hall receives flour only when Runa stores it
+
+### Requirement: Read an engineering order at the winding bench
+
+The map SHALL distinguish the two workshop recipes and show when work cannot proceed without changing the order economy.
+
+#### Scenario: An order waits
+- **WHEN** an order lacks a spare plank or copper ingot
+- **THEN** a supply rail appears inside the workshop and clears on cancellation or supply
+- **AND** suspension replaces it with crossed rails even after restore
+
+#### Scenario: An engineer works
+- **WHEN** the worker reaches the workshop and advances a paid batch
+- **THEN** only the selected reel or gear turns, tracking actual work with and without power
+- **AND** reduced motion holds the equipment still and a nearby listener hears the work and its completion
+- **AND** pause, mute, distance, recovery, time jumps and replacement do not replay missed contacts
+
+#### Scenario: An order finishes
+- **WHEN** the last work tick pays out
+- **THEN** the machine stops and four wire or one gear enters shared stock exactly once
+- **AND** restoring a suspended paid order and resuming it does not spend a second input
