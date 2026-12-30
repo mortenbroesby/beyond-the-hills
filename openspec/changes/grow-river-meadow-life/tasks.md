@@ -622,3 +622,9 @@ The replay advances the simulation for travel and dawn. After the cousins meet a
 **Harbour 1–2 simulation evidence.** Run `dotnet run -c Release --project Tests -- --harbour`. The two openings and both terrain choices passed. On seed 9 Runa walked to (7,16) and (16,31). The tests pay one personal log per landing, hold the hall balance steady during repair, reserve both ends and check the same legal bridge suggestion before and after. No current bridge site fits the bend. The test injects spans and pending orders on rows 14, 22 and 33 to exercise the two-tile margins and channel independently of the straight-reach filter. It checks sauna conflicts in both orders.
 
 Both directions sample the pointed hull against the river at each of 201 positions. The 200-tick trip carried a freshly cut log, including its seed, through a zero-time step and same-build recovery halfway along. The village run changed roles mid-trip. A full pack left cargo aboard. One receipt and an empty return passed. Invalid duration, overload, lost repairs and occupied banks failed validation. The tests supply the second repair log and fresh timber. The player controls, actual skiff views, traffic and walking comparison are still open. No player acceptance claimed for 5.1.3.
+
+#### Harbour 3 checks
+
+- [ ] Shore 1 Connect outdoor Actions and both shore selections to explicit walks, repairs, staging, launch and receipt. Preserve fishing and safe cancellation.
+- [ ] Shore 2 Show the landings, painted skiff and real timber through sailing, reload, receipt and return. Inspect eight bearings.
+- [ ] Shore 3 Play from public starts with hints off. Inspect desktop, portrait and short landscape, steering and recovery. Replay ordinary fishing and bridge clearance.
