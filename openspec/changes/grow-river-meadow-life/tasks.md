@@ -85,7 +85,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 ## Definition of done
 
 - [x] M1 accepted
-- [ ] M2 accepted
+- [x] M2 accepted
 - [ ] M3 accepted
 - [ ] M4 accepted
 - [ ] M5 accepted
@@ -154,3 +154,15 @@ The original seed 3 walk placed the carpenter’s feet near the hall at z 0.71 w
 The travelling-family, personal-welcome and dock scenarios passed at 390×844, 844×390 and 1280×720. The square and book contain their actions. The personal route walks to the square, verifies that the offer is pending and confirms that Runa remains under player control after admission. The thumb moves and returns inside the fixed dock before and after founding on both phone layouts. Desktop uses the action bar. The 390×844 recovery replay rejected a foreign build and recovered the current checkpoint. Wish and household-day also passed with the illustrated book. These were scripted Mac windows. Physical touch, web and unaided play remain in M8.
 
 Next question for 3.1 — can a spectator trace the contents of a cart from the field to a real supper without opening a panel?
+
+## M2 acceptance
+
+Verified [wishes](https://github.com/mortenbroesby/beyond-the-hills/pull/531), [the household day](https://github.com/mortenbroesby/beyond-the-hills/pull/533) and [the cousins](https://github.com/mortenbroesby/beyond-the-hills/pull/535) together. The final player included the illustrated book from #534. All three CI checks and current-head review passed on #535. Its reviewed tree exactly matched remote main at 08298ff6. Epic #528 records the same milestone.
+
+### Verification order for 3.1
+
+The [before captures and work sequence](design.md#current-player-and-visual-plan-for-review) establish the baseline. This is planning evidence only. Keep all three story tasks open until their player checks pass.
+
+1. For 3.1.1 replay binding, cart loading, travel and unloading alongside a hand carry. Then check the mill, bakery, counter and supper. Compare normal, reduced, muted and paused play.
+2. For 3.1.2 collect the before/after counts for every handoff, including a failed delivery, a reload and a short supper. Link the player frames and test cases.
+3. For 3.1.3 record the catalogue audit, implement missing states and repeat at village scale. Check the motion and sound in play.
