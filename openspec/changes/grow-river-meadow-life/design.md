@@ -237,3 +237,7 @@ The battery panel already explains a missing pole in its grid row. Preserve the 
 The Mac development player reported MaterialPropertyBlock.CreateImpl during AddComponent before the world could register its assets. The packaged proof player did not flag the same constructor. Initialise the dedicated sill block beside the existing world block in Init. Keep the two separate so stepping through a door cannot overwrite other renderer state. Use the actual profile player to confirm startup and a completed 300-frame sample. Replay both threshold crossings, without changing their timing, art or controls.
 
 The Editor reported an extra Played field on ValleyWorld.Voice in Mac Proof. Mark just this conditional counter nonserialized. Keep the assertion paths and the separate save format intact. Exercise the profile switch and the sound replay in the same project.
+
+### Simultaneous tools
+
+Keep the nearest new hit per trade. Share the level of two close hits (0.78 total source volume) proportionally across new trade voices and any still sounding. Never raise an old tail. Exclude stopped, muted and out-of-range tails before sharing. Leave ambience, cart, food and music channels alone. No extra simulation queries, per-frame collections or changes to visual detail. Exercise deterministic coincidences separately from naturally timed construction. Compare paired frame windows and report presentation waits separately from measured work.

@@ -61,14 +61,28 @@ namespace Hills
 
         void PlayTradeSounds()
         {
+            const float close=.39f;
+            float total=0;
+            for(int i=0;i<tradeVoices.Length;i++)
+            {
+                ref var v=ref tradeVoices[i];
+                if(v.Gain>0) total+=close*v.Gain;
+                else if(v.Source && v.Source.isPlaying)
+                {
+                    if(!audible || v.Site?.Suspended==true || TradeGain((TradeSound)i,v.Point,v.Site)<=0)
+                        v.Source.Stop();
+                    else total+=v.Source.volume;
+                }
+            }
+            if(total==0) return;
+            // Keep the relative distances of new hits. Never swell a fading tail.
+            float scale=total>2*close ? 2*close/total : 1;
             for(int i=0;i<tradeVoices.Length;i++)
             {
                 ref var v=ref tradeVoices[i];
                 if(v.Gain==0)
                 {
-                    if(v.Source && v.Source.isPlaying && (!audible || v.Site?.Suspended==true ||
-                        TradeGain((TradeSound)i,v.Point,v.Site)<=0))
-                        v.Source.Stop();
+                    if(scale<1 && v.Source && v.Source.isPlaying) v.Source.volume*=scale;
                     continue;
                 }
                 if(!v.Source)
@@ -78,7 +92,7 @@ namespace Hills
                     v.Source.playOnAwake=false;
                     v.Source.clip=Keep(TradeClip(sound));
                 }
-                v.Source.volume=v.Gain*.39f;
+                v.Source.volume=v.Gain*close*scale;
                 v.Source.Play();
                 v.Gain=0;
 #if VALLEY_PROOF
@@ -140,6 +154,45 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        internal void CheckCrowdedTools()
+        {
+            var before=TradeContacts;
+            workDelta=.05f;
+            TradeContact(TradeSound.Axe,Centre+Vector2.right*5,null);
+            TradeContact(TradeSound.Axe,Centre,null);
+            TradeContact(TradeSound.Axe,Centre+Vector2.right*3,null);
+            PlayTradeSounds();
+            if(tradeVoices[0].Source.volume!=.39f) throw new System.Exception("Nearest axe");
+            TradeContact(TradeSound.Saw,Centre,null);
+            TradeContact(TradeSound.Skip,Centre+Vector2.right*5,null);
+            TradeContact(TradeSound.Anvil,Centre,null);
+            PlayTradeSounds();
+            float saw=tradeVoices[1].Source.volume,skip=tradeVoices[2].Source.volume;
+            float sum=saw+skip+tradeVoices[(int)TradeSound.Anvil].Source.volume;
+            if(tradeVoices[0].Source.isPlaying) sum+=tradeVoices[0].Source.volume;
+            if(TradeContacts!=(before.axe+1,before.saw+1,before.skip+1) ||
+                skip<=0 || Abs(saw-2*skip)>.0001f || sum>.7801f)
+                throw new System.Exception($"Crowded trades {TradeContacts} {saw} {skip} {sum}");
+            Debug.Log($"Busy tools saw={saw} skip={skip} total={sum}");
+        }
+
+        internal int ToolHits
+        {
+            get
+            {
+                int count=0;
+                foreach(var v in tradeVoices) count+=v.Played;
+                return count;
+            }
+        }
+
+        internal void CheckQuietTools(int expected)
+        {
+            if(ToolHits!=expected) throw new System.Exception("Repeated trade on pause or mute");
+            foreach(var v in tradeVoices)
+                if(v.Source && v.Source.isPlaying) throw new System.Exception("Trade still playing");
+        }
+
         internal int SaunaSounds => tradeVoices[(int)TradeSound.Steam].Played;
 
         internal (int hammer,int saw,int plane) BenchSounds =>
