@@ -35,7 +35,7 @@ namespace Hills
             var sky=ClockBounds;
             Picture(new Rect(sky.x+1,sky.y+1,sky.width-2,sky.height-2),world.FieldClock());
             if(end>0 && !SplitHeader) navigationRim=rim;
-            float x=end>0 && town.FoundedVillage && panel!=Panel.Cave ? (WideControls ? 92 : 108) : 76;
+            float x=end>0 ? (WideControls ? 92 : 108) : 76;
             bool triple=end>0 && WideControls && !paused;
             string phase=town.MoonUp ? "Night" : town.Phase;
             string time=$"{town.Hour:00}:{town.Minute:00}";
@@ -71,11 +71,10 @@ namespace Hills
                     TogglePreference(TrailTimeKey,ref showTrailTime);
             }
             if(town.SettlersComing && !cave) return;
-            bool village=town.FoundedVillage && !cave;
             if(navigation)
             {
                 if(SplitHeader)
-                    navigationRim=Outline(new Rect(village ? W-174 : W-224,6,village ? 168 : 218,60),FjordInk,Brass,15);
+                    navigationRim=Outline(new Rect(W-174,6,168,60),FjordInk,Brass,15);
                 if(playback)
                 {
                     Box(new Rect(190,18,1,36),Brass,0);
@@ -106,16 +105,6 @@ namespace Hills
                 }
             }
             JournalKey(W-114,12);
-            if(!village)
-            {
-                var role=new Rect(W-216,14,44,44);
-                Portrait(cave ? town.Adventurer : town.Player,role.x,role.y,role.width);
-                if(ActionAt(role,"Runa"))
-                {
-                    if(cave) InspectMine(MinePage.Runa);
-                    else ShowInnPage(InnPage.Care);
-                }
-            }
         }
 
         bool ActionMenu => trailPage is TrailPage.Actions or TrailPage.Contacts or TrailPage.Camp or TrailPage.Cabin or TrailPage.Gather;

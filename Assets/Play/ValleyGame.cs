@@ -295,7 +295,12 @@ namespace Hills
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
             if(panel==Panel.Construct && expandedPlan>=0) { ExpandPlan(-1); return; }
             if(panel==Panel.Knowledge && researchFromBuild) { Open(Panel.Construct); return; }
-            if(panel==Panel.CaveBook) { Open(Panel.Cave); return; }
+            if(panel==Panel.CaveBook)
+            {
+                if(minePage==MinePage.Runa) InspectMine(MinePage.Gems);
+                else Open(Panel.Cave);
+                return;
+            }
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Food) { Open(foodOrigin); return; }

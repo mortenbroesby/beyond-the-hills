@@ -109,4 +109,6 @@ Owner approved integration on 29 December 2026. Connected tunnels and the C24 dr
 ProofMac mine-header originally failed with Missing Map. It now passes at 390×844, 844×390 and 1280×720 with simulated phone insets. Inspected arrival, held stick at the shop, gallery, pack, gemstones, settings, clock, pause and return. ProofMac red-door (390×844), gem-mine (1280×720) and dotnet run --project Tests -c Release -- --gem-mine passed. WebGL and physical devices remain untested for this pass.
 
 ## Journal pack
-- [ ] Verify Journal → pack → Back → gemstones → Back without moving Runa.
+- [x] Verify Journal → pack → Back → gemstones → Back without moving Runa.
+
+ProofMac mine-header passed the journal pack round trip, settings, clock, pause and return home at 390×844, 844×390 and 1280×720. The surface and underground checks now share the same target assertions.

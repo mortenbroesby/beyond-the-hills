@@ -65,4 +65,6 @@ Generated the faint plate with node Tools/satin-menu.cjs --controls. Unity 6000.
 Unity 6000.3.31f1 ProofMac dialogs measured zero above Scenarios before the fix at 390×844. Both row checks passed after the change at 390×844, 844×390 and 1280×720. Inspected full Settings layouts and the scenario picker. Phone scenarios and dock passed, with anchored joystick through drag and release before and after founding. No physical touch or WebGL run.
 
 ## Shared navigation
-- [ ] Verify the same three navigation targets before and after founding and in the mine, retaining the personal journal and role switch.
+- [x] Verify the same three navigation targets before and after founding and in the mine, retaining the personal journal and role switch.
+
+Decision 27. ProofMac meadow-map, role-tab and mine-header passed at 390×844, 844×390 and 1280×720 with simulated insets. The targets match across starts and roles. The meadow portrait journey also reached care through Journal and Overview. The role tab stays below the row after founding. No WebGL or physical phone check.
