@@ -1770,6 +1770,8 @@ namespace Hills
                     throw new Exception("Steering interrupted the quiet journal");
                 if(StickCentre!=new Vector2(70,H-70) || steering && thumb.x!=36)
                     throw new Exception("Anchor the base beside the dock");
+                if((artLayer.Q<PaceDial>()!=null)!=ShowProofStick)
+                    throw new Exception("Show steering only on touch layouts");
                 if(ShowProofStick && W<=452 && (artLayer.Q<KitSurface>()==null ||
                     (hitLayer.Q<ScreenAction>("Choose work")!=null)==town.SoloJourney))
                     throw new Exception("Join the boot and kit across founding. Only villagers have Work.");

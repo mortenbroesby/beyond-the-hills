@@ -13,7 +13,10 @@ namespace Hills
         Texture2D TitlePainting => Screen.height>=Screen.width
             ? (morning??=Illustration("Morning",t=>morning=t))
             : (morningWide??=Illustration("MorningWide",t=>morningWide=t));
-        float scale,W,H;
+        float scale,W,safeHeight,dockHeight;
+        // A button can open a different panel within the same refresh.
+        float H => panel is Panel.Map or Panel.Room or Panel.Cave or Panel.Construct
+            or Panel.Ledger or Panel.People or Panel.LanternNight ? dockHeight : safeHeight;
         bool narrow => W<730;
         enum Drawer { Closed, Root, Land, Life, Explore, View }
         Drawer drawer;
@@ -190,19 +193,42 @@ namespace Hills
 #if UNITY_WEBGL && !UNITY_EDITOR
         [System.Runtime.InteropServices.DllImport("__Internal")]
         static extern float ValleyInset(int side);
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern int ValleyTouchPrimary();
+        bool touchPrimary;
+        bool TouchControls => touchPrimary || ShowProofStick;
+#else
+        bool TouchControls => ShowProofStick || Application.isMobilePlatform && Input.touchSupported;
 #endif
 
+#if VALLEY_PROOF
+        static readonly bool phoneInsets=System.Environment.GetEnvironmentVariable("VALLEY_PHONE_INSETS")=="1";
+        static bool InsetFixture => phoneInsets && Screen.width<=900 && Screen.height<=900;
+#endif
         // Keep the camera edge to edge. Only controls use the inset rectangle.
         void LayoutHud()
         {
             float width=Screen.width,height=Screen.height;
 #if UNITY_WEBGL && !UNITY_EDITOR
+            touchPrimary=ValleyTouchPrimary()!=0;
             hudOrigin=new Vector2(width*ValleyInset(0),height*ValleyInset(1));
             width-=hudOrigin.x+width*ValleyInset(2);
             height-=hudOrigin.y+height*ValleyInset(3);
+#elif VALLEY_PROOF
+            if(InsetFixture)
+            {
+                bool portrait=height>=width;
+                hudOrigin=portrait ? new Vector2(0,47) : new Vector2(47,0);
+                width-=2*hudOrigin.x;
+                height-=hudOrigin.y+(portrait ? 34 : 21);
+            }
 #endif
             scale=Min(width/390f,height/560f);
-            W=width/scale; H=height/scale;
+            // The dock already has a rounded margin and padded buttons.
+            // Move the entire row together, keeping the safe-area scale.
+            W=width/scale;
+            safeHeight=height/scale;
+            dockHeight=TouchControls ? Max(safeHeight,(Screen.height-hudOrigin.y)/scale-5) : safeHeight;
             fullScreen=new Rect(-hudOrigin/scale,new Vector2(Screen.width,Screen.height)/scale);
         }
 
@@ -466,6 +492,7 @@ namespace Hills
             get
             {
 #if VALLEY_PROOF
+                if(InsetFixture) return true;
                 return proof && (scenario is "runa-stride" or "runa-pace" or "lantern" or "lantern-night" or "touch-kit" or "mail" or "river-opening" or "role-tab" or "worker-card" or "phone" or "today" or "hillside" or "clear-site" or "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "smith-lesson" or "field-kit" or "rack-transfers" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "meadow-map" or "crops" or "work-menu" or "dock" or "red-door" or "ember-turnips" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "trace-supply" or "shortcut" or "mill-rounds" or "targets" or "gem-mine" or "lessons" or "energy") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
@@ -506,7 +533,7 @@ namespace Hills
 
         void WalkControls()
         {
-            if(!Input.touchSupported && !ShowProofStick) return;
+            if(!TouchControls) return;
             var c=StickCentre;
             var knob=steering ? c+thumb : c;
             float pace=steering && panel==Panel.Map ? stickPace : 0;

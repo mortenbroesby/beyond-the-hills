@@ -18,7 +18,7 @@ namespace Hills
             var p=world.View.WorldToScreenPoint(world.Ground(x,z));
             var h=HudPoint(p);
             return p.z>0 && h.x>8 && h.x<W-8 && h.y>72 && h.y<H-85 &&
-                (!(Input.touchSupported || ShowProofStick) || Vector2.Distance(h,StickCentre)>62);
+                (!TouchControls || Vector2.Distance(h,StickCentre)>62);
         }
 
         void ClearSuggestion()
@@ -47,7 +47,7 @@ namespace Hills
         bool WorkButton(Rect r,string title,NearbyActionTarget t,bool primary,string result=null)
         {
             ActionPlate(r,r.Contains(pointer),primary);
-            string caption=primary && !fieldKit && !Input.touchSupported && !ShowProofStick ? title+"  [F]" : title;
+            string caption=primary && !fieldKit && !TouchControls ? title+"  [F]" : title;
             if(fieldKit && result!=null)
             {
                 Label(r.x+2,r.y+4,r.width-4,32,caption,14,true,Ink);
@@ -119,10 +119,10 @@ namespace Hills
                 pen.BezierCurveTo(new Vector2(133,rise+20),new Vector2(143,2),new Vector2(178,2));
                 pen.LineTo(new Vector2(right-22,2));
                 pen.BezierCurveTo(new Vector2(right,2),new Vector2(right,14),new Vector2(right,28));
-                pen.LineTo(new Vector2(right,rise+127));
-                pen.BezierCurveTo(new Vector2(right,rise+144),new Vector2(right-6,rise+146),new Vector2(right-20,rise+146));
-                pen.LineTo(new Vector2(21,rise+146));
-                pen.BezierCurveTo(new Vector2(2,rise+146),new Vector2(2,rise+140),new Vector2(2,rise+123));
+                pen.LineTo(new Vector2(right,rise+126));
+                pen.BezierCurveTo(new Vector2(right,rise+143),new Vector2(right-6,rise+145),new Vector2(right-20,rise+145));
+                pen.LineTo(new Vector2(67,rise+145));
+                pen.BezierCurveTo(new Vector2(31.1f,rise+145),new Vector2(2,rise+115.9f),new Vector2(2,rise+80));
                 pen.ClosePath();
                 pen.Fill();
                 pen.Stroke();
@@ -131,7 +131,7 @@ namespace Hills
 
         void KitFrame(float rise=0)
         {
-            if(DockLeft>150) HudPanel(DockLeft-5,H-148-rise,DockWidth+7,142+rise);
+            if(!TouchControls || DockLeft>150) HudPanel(DockLeft-5,H-148-rise,DockWidth+7,142+rise);
             else
             {
                 Visual<KitSurface>(new Rect(3,H-150-rise,W-6,148+rise));

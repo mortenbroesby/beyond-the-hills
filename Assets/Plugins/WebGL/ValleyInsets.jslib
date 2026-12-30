@@ -31,6 +31,16 @@ mergeInto(LibraryManager.library, {
     ValleyCanvasWidth: function() {
         return Module['canvas'].clientWidth;
     },
+    ValleyTouchPrimary: function() {
+        var canvas = Module['canvas'];
+        if (!canvas.valleyTouch) {
+            // A touch-enabled desktop can also report a coarse pointer.
+            var tabletMac = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+            var mobile = tabletMac || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            canvas.valleyTouch = mobile ? window.matchMedia('(pointer: coarse) and (hover: none)') : {matches:false};
+        }
+        return canvas.valleyTouch.matches ? 1 : 0;
+    },
     ValleyInset: function(side) {
         var insets = Module['canvas']['valleyInsets'];
         return insets ? insets[side] : 0;

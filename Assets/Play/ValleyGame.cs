@@ -1152,7 +1152,7 @@ namespace Hills
             if(touch && finger.phase==TouchPhase.Canceled) { dragging=steering=false; return; }
             bool down=touch ? finger.phase==TouchPhase.Began : Input.GetMouseButtonDown(0);
             bool up=touch ? finger.phase==TouchPhase.Ended : Input.GetMouseButtonUp(0);
-            if(touch && WalkingMode && site<0)
+            if(touch && TouchControls && WalkingMode && site<0)
             {
                 var delta=HudPoint(point)-(steering ? stickOrigin : StickCentre);
                 if(down && delta.magnitude<61)
