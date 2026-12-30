@@ -124,24 +124,7 @@ static class BreadRouteChecks
         var t=Town.NewValley(0,Valley.Meadow,Difficulty.Easy);
         t.SetPlanning(true);
         week=Copy(t);
-        t.Mode=Difficulty.Normal;
-        t.Bridges[0]=-9; // Leave the eastern bakery lane clear.
-        t.Trees.Clear();
-        t.PackedSupper=false;
-        t.SetStock(Good.Bread,2);
-        t.SetStock(Good.Grain,0);
-        t.SetStock(Good.Flour,0);
-        // A single late batch can feed the four remaining diners. The first
-        // bakery is nearer the mill but its return journey is much longer.
-        t.DayTick=Town.SupperTick-390;
-        foreach(var (kind,x,z) in new[]{(Kind.Windmill,-7,4),(Kind.Bakery,-11,4),(Kind.Bakery,3,0)})
-        {
-            Check(t.Place(kind,x,z),"Place comparison workshop "+x);
-            t.Sites[^1].Complete=true;
-        }
-        t.Sites[1].Ready=Good.Flour;
-        t.Sites[1].ReadyCount=1;
-        t.OpenDay();
+        t.PrepareFlour(8);
         return t;
     }
 
