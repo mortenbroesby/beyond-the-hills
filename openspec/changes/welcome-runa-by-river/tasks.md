@@ -49,3 +49,8 @@ The Web importer previously capped the four-panel sheet at 512 pixels. The packa
 ValleyBuild.Web and Tools/web-assets.py measured 66,335,231 of 80,000,000 startup bytes. The local comparison build with deferred art measured 61,170,364. The difference includes minor code changes. Physical iOS Safari and connection-specific performance remain untested.
 
 ValleyBuild.ProofMac river-opening passed at 390 × 844, 844 × 390 and 1280 × 720, including Skip and normal delivery. Reviewed the painted subjects, two-line captions clear of the seal and ribbon, upper-right Skip and fade. The inactive HUD stays hidden until handoff. These player checks preceded the independent Village Hall merge.
+
+## 7. Portrait paintings
+- [ ] 7.1 Prepare the four full-height compositions from the approved artwork.
+- [ ] 7.2 Select the framing at draw time and keep Skip, captions, dissolves and cleanup intact.
+- [ ] 7.3 Check phone, rotation, landscape, desktop, handoff and packaged Web cost. Record evidence and limits.
