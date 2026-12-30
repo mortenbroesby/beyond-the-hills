@@ -29,7 +29,7 @@ output{--sky:url("Build/DuskWide.jpg");overflow:hidden;display:flex;align-items:
  output::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:var(--sky) center/cover;clip-path:inset(0 0 80%);transform-origin:top;transform:scaleY(1.5)}
  output .aurora{scale:1 1.5;transform-origin:top;clip-path:inset(0 0 80%)}
- output .glow{margin-top:10dvh}
+ output .painting{margin-top:10dvh}
 }
 /* Move a soft patch of the painted aurora. Both layers share the same
    cover crop, so the horizon, lantern and trees stay still on rotation. */
@@ -62,12 +62,43 @@ small{font-size:19px;letter-spacing:.025em;color:#fff4d8}
  width:21px;height:21px;background:#fffbd5;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
 #fill::before{content:"";position:absolute;right:-14px;top:-13px;width:28px;height:28px;background:radial-gradient(#ffbd43,transparent 70%)}
 @media(max-height:500px){output{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}.track{margin:6px auto 9px}}
-/* A handful of lights above the lantern. Keep progress tied to real loading. */
-.glow{position:absolute;left:42%;top:58%;width:4px;height:4px;border-radius:50%;background:#fffad5;box-shadow:0 0 4px 1px #ffd376,0 0 11px 3px #efa72f99;opacity:0;animation:drift 5s ease-in-out infinite;pointer-events:none}
-.glow:nth-child(2){left:55%;top:61%;animation-delay:-2.7s;animation-duration:6s}
-.glow:nth-child(3){left:48%;top:56%;animation-delay:-1.4s;animation-duration:4.7s}
-@keyframes drift{0%{transform:translate(0,8px)}26%{opacity:.9}55%{transform:translate(11px,-10px);opacity:.4}70%{opacity:.85}100%{transform:translate(-5px,-30px);opacity:0}}
-@media(prefers-reduced-motion:reduce){output,#fill{transition:none}.glow{display:none;animation:none}}
+/* Match the painting’s cover crop. The lamp sits at (941,422) in DuskWide
+   and (480,1043) in Dusk, measured from the top left of each painting. */
+.light{position:absolute;inset:0;container-type:size;pointer-events:none}
+.painting{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:max(100%,200cqh);aspect-ratio:1774/887}
+.lamp{position:absolute;left:53.044%;top:47.576%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%)}
+@media(orientation:portrait){
+ .painting{width:max(100%,calc(100cqh * 852 / 1846));aspect-ratio:852/1846}
+ .lamp{left:56.338%;top:56.501%;width:42%}
+}
+.lamp::before{content:"";position:absolute;inset:0;
+ background:radial-gradient(closest-side,#fffbd6 0%,#ffe48eb3 5%,#ffb73773 13%,#ff922d40 31%,#ff802518 57%,transparent);
+ animation:flicker 2.8s ease-in-out infinite}
+@keyframes flicker{
+ 0%,100%{opacity:.86;transform:scale(.94)}
+ 18%{opacity:1;transform:scale(1.05)}
+ 30%{opacity:.81;transform:scale(.92)}
+ 43%{opacity:.94;transform:scale(.99)}
+ 62%{opacity:.76;transform:scale(.89)}
+ 81%{opacity:1;transform:scale(1.08)}
+}
+.glow{position:absolute;left:50%;top:50%;width:2%;aspect-ratio:1;border-radius:50%;
+ background:#fffad5;box-shadow:0 0 4px 1px #ffd376,0 0 9px 2px #efa72f99;opacity:0;
+ --drift:750%;animation:drift 4.8s ease-in-out infinite;animation-delay:-.8s}
+.glow:nth-child(2){--drift:-600%;animation-delay:-2.7s;animation-duration:5.7s}
+.glow:nth-child(3){--drift:300%;animation-delay:-4s;animation-duration:5.1s}
+@keyframes drift{
+ 0%{opacity:0}
+ 24%,64%{opacity:.88}
+ 45%{opacity:.48;transform:translate(calc(var(--drift) * .35 - 130%),-900%)}
+ 100%{opacity:0;transform:translate(var(--drift),-2050%)}
+}
+@media(prefers-reduced-motion:reduce){
+ output,#fill{transition:none}
+ .lamp::before{animation:none;opacity:.86}
+ .glow{display:none;animation:none}
+}
 output{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
 @media(prefers-reduced-motion:no-preference){
  .stars,.stars::after{position:absolute;width:3px;height:3px;border-radius:50%;background:#fffcea;pointer-events:none;
@@ -100,7 +131,7 @@ output{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area
 <main>
 <canvas id="unity-canvas" tabindex="0" aria-label="Beyond the Hills"></canvas>
 <div id="safe" aria-hidden="true"></div>
-<output aria-live="off" aria-label="Beyond the Hills"><i class="glow"></i><i class="glow"></i><i class="glow"></i><i class="aurora"></i><i class="stars"></i>
+<output aria-live="off" aria-label="Beyond the Hills"><span class="light" aria-hidden="true"><span class="painting"><span class="lamp"><i class="glow"></i><i class="glow"></i><i class="glow"></i></span></span></span><i class="aurora"></i><i class="stars"></i>
 <button type="button" id="music" aria-label="Enable music" title="Enable music">
 <span class="satin speaker"><svg viewBox="0 0 24 24" aria-hidden="true">
  <path d="M2 9h4l5-4v14l-5-4H2Z"/>
