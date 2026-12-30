@@ -155,6 +155,16 @@ namespace Hills
             var left=Projects(Kind.Bakery).Left;
             if(left.Planks<reserve.Planks || left.Stone<reserve.Stone) return false;
 
+            // ScheduleWork visits earlier shops before the first plank leaves.
+            // Budget a hand per active shop even when its inputs may run out.
+            // An unpainted farm has no field job unless the mayor will sow it.
+            int earlier=0;
+            foreach(var site in Sites)
+            {
+                if(site.Suspended || site.IsHome || site.Kind==Kind.Hall) continue;
+                if(site.Kind==Kind.Farm && !site.Extended && !site.MayorField) continue;
+                earlier++;
+            }
             Worker builder=null,baker=null;
             var roster=DispatchRoster();
             for(int i=0;i<Adults;i++)
@@ -162,6 +172,7 @@ namespace Hills
                 var w=Workers[i];
                 if(w.BuilderSlot!=0) return false;
                 if(baker!=null || !roster.Available(w) || !AtHallForBatch(w) || !CanStaffHut(i)) continue;
+                if(earlier>0) { earlier--; continue; }
                 if(builder==null) builder=w;
                 else baker=w;
             }

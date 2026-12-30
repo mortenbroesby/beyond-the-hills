@@ -188,6 +188,7 @@ static class PlanningChecks
             Check(t.NextOrder().Project==Kind.School,reason);
             Match(before,t);
         }
+        KeepSchool("Earlier workshops consume both hands",t=>{ foreach(var w in t.Workers.Skip(2).Where(w=>!w.Adventurer)) w.GoHome(); });
         KeepSchool("Covered",t=>t.SetStock(Good.Bread,3));
         KeepSchool("No flour",t=>t.SetStock(Good.Flour,0));
         KeepSchool("No stone",t=>t.SetStock(Good.Stone,1));
