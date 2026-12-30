@@ -67,7 +67,7 @@ namespace Hills
             for(int i=0;i<count;i++) SendFood(mill);
             long elapsed=Stopwatch.GetTimestamp()-start;
             bytes=GC.GetAllocatedBytesForCurrentThread()-bytes;
-            if(mill.ReadyCount!=1 || mill.Observation!=SiteActivity.Pickup || FoodDelivery.Reserved(Workers,3))
+            if(mill.ReadyCount!=1 || mill.Observation!=SiteActivity.Pickup || Claims.FoodReceiverBusy(3))
                 throw new Exception("Waiting must not reserve an oven or load flour");
             Console.WriteLine(FormattableString.Invariant(
                 $"waiting={count} ms={elapsed*1000.0/Stopwatch.Frequency:F2} bytes={bytes}"));

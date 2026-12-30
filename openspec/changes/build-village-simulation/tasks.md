@@ -14,9 +14,9 @@ Planning only. Implement each numbered story as a small verified change. Commit 
 
 ## M2 · Share facts safely
 
-- [ ] 2.1 Extract current receiver eligibility and incoming quantities from BreadRoutes, FoodDelivery and WorkerScheduler. Test two carriers, the last slot, a cancelled job and a worker already carrying cargo. Compare the old and new answer at every decision before replacing a caller.
-- [ ] 2.2 Reconcile physical stock, commitments and reserves against existing Hall, supper and ConstructionBudget calculations. Follow one unit from source to carrier to destination through diversion and restore. Never debit a projected delivery.
-- [ ] 2.3 Introduce the second caller for log, sawmill and plank delivery. Preserve construction priorities and fuel protection. Test two projects competing for the last plank. Only generalize the facts that food and timber share.
+- [x] 2.1 Extract current receiver eligibility and incoming quantities from BreadRoutes, FoodDelivery and WorkerScheduler. Test two carriers, the last slot, a cancelled job and a worker already carrying cargo. Compare the old and new answer at every decision before replacing a caller.
+- [x] 2.2 Reconcile physical stock, commitments and reserves against existing Hall, supper and ConstructionBudget calculations. Follow one unit from source to carrier to destination through diversion and restore. Never debit a projected delivery.
+- [x] 2.3 Introduce the second caller for log, sawmill and plank delivery. Preserve construction priorities and fuel protection. Test two projects competing for the last plank. Only generalize the facts that food and timber share.
 
 **Gate** — Food and timber use shared queries while each retains its own rules. Replay output remains identical. No parallel stock ledger.
 
@@ -70,3 +70,15 @@ On 8e368837 against 199754b5 run `dotnet run -c Release --project Tests -- --dec
 Across 4,800 steps per scenario, compared public state every 200 steps between control, observed and batched runs with zero-time pauses. The observer checked worker order and counted only live reservation queries. Opening, crowded and rush retained 14, 0 and 12,720 candidate and result records. Two-record buffers preserved the same prefix and counters. Building Rush reproduced the day 1 tick 2508 release at mill 6. Reservation state changed on 53 steps from entry and on 47 during dispatch. One of 61 live receiver queries differed from the sampled entry state. No decision used that sample.
 
 The full Release suite, 680 SimulationProperties cases and six VillageLab tests passed. Compared `--settlement-trace` byte for byte (36 records) and `--crowd-profile` state and outcome fields (three days) with clean main. The harness lives in Tests. Other builds omit the partial calls. No scheduling policy changed.
+
+### M2 verification scope
+
+Compare live queries at existing decision points before cutover. Exercise delivery room, worker and slot identity, food and timber reservations, shared rack logs, construction bills, winter fuel, supper and restored cargo. Replay all M1 fixtures and compare with unmodified main.
+
+### M2 evidence
+
+Before switching callers, compared each decision in a temporary instrumented Release suite based on 2a9f0e3e. Evaluate the original expression and the new query immediately beside it, with no intervening assignments. Assert the same quantities, carrier reference and roster slot or busy result. All 2,882,833 comparisons matched. Counts were 255,991 food receiver checks, 943,752 Hall room checks, 109 food porter selections, 187,645 rack counts, 802,030 timber stop checks, 403,090 timber porter selections, 101,875 inbound log counts and 188,341 construction bills. Removed the comparison code. No new reservation state or route search.
+
+Run `dotnet run -c Release --project Tests -- --claims`. The last slot excludes the owner's uncollected promise but still counts its loaded return. A diverted sack restored as a single Hall load, an arriving loaf missed that tick's supper, and firewood, fuel, two-log carts and competing sawmill orders retained their protections. The existing ConstructionBudgetChecks also verify an in-flight plank and a suspended order.
+
+At 1113699b against 4189e58b the full Release suite, 680 property cases, six VillageLab checks, all 36 settlement records and all three day digests and outcome counters passed. The M1 windmill release remained at day 1 tick 2508. Timings under concurrent Unity activity were unsuitable for performance claims.

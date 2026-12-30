@@ -9,14 +9,6 @@ namespace Hills
             s.Stores[(int)g]==0 && (g==Good.Grain && s.Kind==Kind.Windmill ||
             g==Good.Flour && s.Kind==Kind.Bakery);
 
-        public static bool Reserved(List<Worker> workers,int index)
-        {
-            foreach(var w in workers)
-                if(w.SiteIndex==index && w.Task is Work.Out or Work.Processing or Work.FetchFood or Work.DeliverFood)
-                    return true;
-            return false;
-        }
-
         // The worker is the claim. GoHome releases it and keeps any cargo in transit.
         public static void Begin(Worker w,Site source,List<Site> sites,int target)
         {
