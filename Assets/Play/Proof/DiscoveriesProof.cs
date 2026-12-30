@@ -63,7 +63,7 @@ namespace Hills
                 var place=town.Lead((step-1)/2);
                 if(step%2==1)
                 {
-                    if(panel==Panel.Room) GuestAction("Outside");
+                    if(panel==Panel.Room) GuestAction("Close");
                     ReadRumour((step-1)/2);
                     FollowLead();
                     for(int i=0;i<2400 && town.HasTarget;i++) Advance(.05f);
@@ -81,7 +81,7 @@ namespace Hills
                     switch(place.Kind)
                     {
                         case Secret.Cabin:
-                            GuestAction("Enter cabin");
+                            GuestAction("Visit cabin");
                             GuestAction("Talk to Liv");
                             Shot("Liv");
                             break;
@@ -177,12 +177,12 @@ namespace Hills
                     GuestAction("Journal");
                     GuestAction("River lamp"); GuestAction("Explore rumours");
                     for(int i=0;i<town.LeadCount && CurrentClue.Kind!=Secret.Cabin;i++) GuestAction("›");
-                    GuestAction("Enter cabin");
+                    GuestAction("Visit cabin");
                     if(panel!=Panel.Room || visit.Ruin!=town) throw new Exception("Visit the hunter");
                     Shot("LostCabin");
                     break;
                 case 12:
-                    GuestAction("Outside");
+                    GuestAction("Close");
                     CheckDock();
                     break;
             }
@@ -195,8 +195,8 @@ namespace Hills
             switch(step)
             {
                 case 10:
-                    RoomTap(world.ChestLidPixel(79));
-                    if(selectedFurniture!=79) throw new Exception("Select small chest by its lid");
+                    GuestAction("Private chest");
+                    if(selectedFurniture!=79 || !world.View.enabled) throw new Exception("Select cabin chest at the gate");
                     Shot("CabinChest");
                     break;
                 case 11:

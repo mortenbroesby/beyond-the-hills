@@ -141,7 +141,7 @@ namespace Hills
         {
             EndFilm();
             if(openingBell) openingBell.Stop();
-            if(visit!=null) { world.ShowOutside(); visit=null; }
+            if(visit!=null) { if(!ManagingBuilding) world.ShowOutside(); visit=null; }
             if(world) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
             if(chart) Destroy(chart);
             if(chartGrid) Destroy(chartGrid);
@@ -325,7 +325,7 @@ namespace Hills
             if(panel==Panel.Room && usingRack) { LeaveRack(); return; }
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }
             if(panel==Panel.Room && confirmSleep) { confirmSleep=false; return; }
-            if(panel==Panel.Room) { world.ShowOutside(); visit=null; Map(); Deselect(); return; }
+            if(panel==Panel.Room) { if(!ManagingBuilding) world.ShowOutside(); visit=null; Map(); Deselect(); return; }
             if(panel==Panel.Power) { Open(Panel.Construct); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
             if(panel==Panel.Forge && narrow && recipeDetail) { recipeDetail=false; return; }
@@ -671,7 +671,7 @@ namespace Hills
             float dt=Min(.1f,Time.unscaledDeltaTime);
             if(panel==Panel.Title && !reduced) daylight+=dt;
             if(panel!=Panel.Map) journalPress=0;
-            if(visit!=null) world.AnimateChest(panel==Panel.Chest ? selectedFurniture : -1,dt,reduced);
+            if(visit!=null && !ManagingBuilding) world.AnimateChest(panel==Panel.Chest ? selectedFurniture : -1,dt,reduced);
             UpdateMusic(dt,playing,music);
             if (playing) world.UpdateAtmosphere(dt,reduced,nature);
         }
@@ -690,7 +690,7 @@ namespace Hills
             var input=new FrameInput(this);
             if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map || orders || site>=0 || follow>=0) { choosingWork=false; neighbourPage=-1; ClearWorldChoice(); }
             if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
-            if(panel==Panel.Room && !villageRoom && stickInput!=Vector2.zero) DriveRoom(stickInput);
+            if(panel==Panel.Room && WalkingInCutaway && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
             bool arriving=town.SettlersComing;
             bool casting=town.PersonalCast && !town.HelpingVillage && !town.Independent;

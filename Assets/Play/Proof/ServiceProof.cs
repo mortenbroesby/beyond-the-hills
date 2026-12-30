@@ -30,8 +30,8 @@ namespace Hills
                 SelectSite(index,true);
                 ExecuteMap(MapCommand.Inside,0);
                 Advance(.05f);
-                if(visit?.House!=town.Sites[index] || world.RoomActivity?.Contains(label)!=true)
-                    throw new Exception($"Room {index} expected {label}, saw {world.RoomActivity}");
+                if(visit?.House!=town.Sites[index] || BuildingActivity()?.Contains(label)!=true)
+                    throw new Exception($"Room {index} expected {label}, saw {BuildingActivity()}");
                 Shot(name);
             }
             switch(step)
