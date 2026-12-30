@@ -69,3 +69,12 @@ The player SHALL find both ends from Runa’s outdoor controls and inspect a lan
 #### Scenario: Small screens
 - **WHEN** the journey is played on desktop and both phone layouts
 - **THEN** travel, repair, loading, recall of a staged log, launch and receipt use distinct legible controls on anchored panels without covering the steering base
+
+### Requirement: Compare freight on the same route
+
+The packaged player SHALL replay the same timber order by hand and by skiff without changing production rules.
+
+#### Scenario: One tree, one mill
+- **WHEN** both runs load the same pre-harvest checkpoint
+- **THEN** the same selected fir yields one fresh log, the same empty sawmill receives it once and a worker cuts matching planks
+- **AND** the report distinguishes elapsed ticks to delivery and output from pack and skiff occupancy, never counting a log twice

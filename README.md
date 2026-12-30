@@ -684,6 +684,8 @@ Both landings must be known before you [repair the first](captures/Harbour/Repai
 
 After the second repair, return to the boat with another log. [Load it](captures/Harbour/Loaded.jpg) and choose whether to take it back or send it. [Only the timber travels](captures/Harbour/Midstream.jpg). Walk to the other end to [collect it](captures/Harbour/Receipt.jpg). If your pack is full, the log stays aboard. You can send the skiff back empty.
 
+If you plan to collect the log yourself, walking can be quicker. In a [timed trip from Bend to the sawmill](openspec/changes/grow-river-meadow-life/tasks.md#harbour-4--a-matched-timber-delivery), Runa reached Willows almost six seconds ahead of the skiff. Sending the log gave her a free pack slot on the walk.
+
 ## Fishing for supper
 
 **Join Runa while she fishes.** If she’s fishing for the village, tap her portrait to play as Runa. Once she reaches the bank, tap **Reel** when you see **Reel now!** She’ll still bring the catch home. **Take over** interrupts the trip. Switch back to Village to let her finish helping on her own. You can also reel during the repeating **sickle → Fish** job.

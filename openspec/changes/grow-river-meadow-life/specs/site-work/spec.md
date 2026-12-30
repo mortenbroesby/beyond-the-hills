@@ -299,3 +299,13 @@ The game SHALL keep coincident trade effects within a shared volume limit.
 #### Scenario: Quiet again
 - **WHEN** the player pauses or disables nature sounds and then resumes
 - **THEN** trade sources stop without replaying missed contacts and an isolated new hit keeps its normal level
+
+### Requirement: Acknowledge a log at the sawmill
+
+A sawmill waiting for timber SHALL acknowledge a personal delivery immediately.
+
+#### Scenario: Before another simulation tick
+- **WHEN** Runa successfully supplies the first log while the mill is waiting for timber
+- **THEN** the heading acknowledges receipt, the rack shows the input and the recorded shift stays unchanged
+- **AND** a refused handoff or a mill with an unrelated status keeps its current message
+- **AND** the world clears the sawmill’s missing-log stop immediately while preserving other stop reasons and suspension

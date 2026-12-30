@@ -129,6 +129,8 @@ namespace Hills
             if(site.Suspended) return WorkshopStop.Suspended;
             var last=site.Shift.Last;
             if(site.Shift.Ticks(last)==0) return WorkshopStop.None;
+            // A hand delivery can resolve the recorded shortage between dispatch ticks.
+            if(site.Kind==Kind.Sawmill && last==SiteActivity.Logs && site.Logs>0) return WorkshopStop.None;
             bool blocked=last switch {
                 SiteActivity.Full or SiteActivity.Rack or SiteActivity.Route or SiteActivity.Logs or
                 SiteActivity.Trees or SiteActivity.Grain or SiteActivity.Flour or SiteActivity.Seeds or
