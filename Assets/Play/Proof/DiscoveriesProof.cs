@@ -63,7 +63,7 @@ namespace Hills
                 var place=town.Lead((step-1)/2);
                 if(step%2==1)
                 {
-                    if(panel==Panel.Room) GuestAction("Outside");
+                    if(panel==Panel.Room) GuestAction("Close");
                     ReadRumour((step-1)/2);
                     FollowLead();
                     for(int i=0;i<2400 && town.HasTarget;i++) Advance(.05f);
@@ -81,7 +81,7 @@ namespace Hills
                     switch(place.Kind)
                     {
                         case Secret.Cabin:
-                            GuestAction("Enter cabin");
+                            GuestAction("Visit cabin");
                             GuestAction("Talk to Liv");
                             Shot("Liv");
                             break;
@@ -177,16 +177,24 @@ namespace Hills
                     GuestAction("Journal");
                     GuestAction("River lamp"); GuestAction("Explore rumours");
                     for(int i=0;i<town.LeadCount && CurrentClue.Kind!=Secret.Cabin;i++) GuestAction("›");
-                    GuestAction("Enter cabin");
+                    GuestAction("Visit cabin");
                     if(panel!=Panel.Room || visit.Ruin!=town) throw new Exception("Visit the hunter");
                     Shot("LostCabin");
                     break;
                 case 12:
-                    GuestAction("Outside");
+                    GuestAction("Close");
                     CheckDock();
                     break;
             }
             return ProofAction.Hold;
+        }
+
+        void StartWalkingProof()
+        {
+            var meadow=Town.RiverMeadow(9,Difficulty.Easy,true,false);
+            if(!meadow.TakeControl(meadow.Player)) throw new Exception("Guide Runa in the meadow");
+            StartValley(null,meadow);
+            if(!MeadowControls) throw new Exception("Expected field kit");
         }
 
         Vector2 doorStick;
@@ -196,8 +204,8 @@ namespace Hills
             switch(step)
             {
                 case 10:
-                    RoomTap(world.ChestLidPixel(79));
-                    if(selectedFurniture!=79) throw new Exception("Select small chest by its lid");
+                    GuestAction("Private chest");
+                    if(selectedFurniture!=79 || !world.View.enabled) throw new Exception("Select cabin chest at the gate");
                     Shot("CabinChest");
                     break;
                 case 11:
@@ -394,10 +402,7 @@ namespace Hills
                     Shot("ThresholdExit");
                     break;
                 case 36:
-                    var meadow=Town.RiverMeadow(9,Difficulty.Easy,true,false);
-                    if(!meadow.TakeControl(meadow.Player)) throw new Exception("Guide Runa in the meadow");
-                    StartValley(null,meadow);
-                    if(!MeadowControls) throw new Exception("Expected field kit");
+                    StartWalkingProof();
                     var hero=town.Workers[town.Controlled];
                     hero.X=town.Sites[0].GateX;
                     hero.Z=town.Sites[0].GateZ;
@@ -458,6 +463,10 @@ namespace Hills
                     GuestAction("Back");
                     GuestAction("Back");
                     if(!WalkingHud || ActionMenu) throw new Exception("Dismiss actions indoors");
+                    GuestAction("Actions");
+                    GuestAction("People");
+                    Back();
+                    if(!WalkingHud || ActionMenu) throw new Exception("Leave people indoors");
                     GuestAction("Actions");
                     GuestAction("Build");
                     if(placing!=Furnishing.Store) throw new Exception("Plan a chest");

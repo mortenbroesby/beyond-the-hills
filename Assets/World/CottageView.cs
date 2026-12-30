@@ -6,23 +6,7 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         // Keep the outside camera at the approach point. This small stage is above its far plane.
-        Transform interior,roomWalker,surveyor,merchant,hunter;
-        public bool SurveyorVisible => surveyor && surveyor.gameObject.activeInHierarchy;
-
-        void ShowHost(ref Transform host,bool visible,int face,string role)
-        {
-            if(visible && !host)
-            {
-                var visitor=new ResidentRig(face,role);
-                visitor.Pose(0,0,Good.None,0);
-                host=Draw(role,Keep(visitor.Skin),roomWalker.GetComponent<MeshRenderer>().sharedMaterial,interior).transform;
-                host.localPosition=RoomPoint(layout.HostCell);
-                host.localScale=roomWalker.localScale;
-                host.localRotation=Quaternion.LookRotation(RoomPoint(layout.Door)-host.localPosition);
-            }
-            if(host && host.gameObject.activeSelf!=visible) host.gameObject.SetActive(visible);
-        }
-
+        Transform interior,roomWalker;
         readonly int[] chestCells=new int[RoomVisit.Limit];
         Transform cover;
         Mesh chestBox,storeBox,chestCover,storeCover;
@@ -65,7 +49,7 @@ namespace Hills
 
         readonly Transform[] furniture=new Transform[RoomVisit.Limit];
         readonly Vector4[] footprints=new Vector4[RoomVisit.Limit];
-        Mesh bedMesh,storeMesh,chestMesh;
+        Mesh storeMesh,chestMesh;
         readonly Transform[] roomWalls=new Transform[4];
         Camera inside;
         Material boards,equipment;
@@ -80,12 +64,9 @@ namespace Hills
         Vector3 RoomPoint(int cell) => new Vector3(
             cell%layout.Width-layout.Width/2,0,layout.Rows/2-cell/layout.Width)*.5f;
         Vector3 CentreOfPiece(int cell,Furnishing item) =>
-            RoomPoint(cell)+new Vector3(.25f,0,item==Furnishing.Bed ? -.5f : 0);
+            RoomPoint(cell)+new Vector3(.25f,0,0);
         public Vector2 RoomPixel(int cell) => inside.WorldToScreenPoint(interior.position+RoomPoint(cell));
 
-        public Vector2 MerchantPixel => inside.WorldToScreenPoint(merchant.position+Vector3.up*.42f);
-        public bool HitMerchant(Vector2 point) =>
-            Vector2.Distance(point,MerchantPixel)<=Max(22,Screen.height*.055f);
 
         // A lid may project beyond its floor cells, especially against a cutaway wall.
         public int FurnitureCell(RoomVisit room,Vector2 pixel)
@@ -98,8 +79,8 @@ namespace Hills
                 var item=room.ItemAt(cell);
                 if(item==Furnishing.None) continue;
                 // Other rooms retain their generous target around the smaller chest.
-                bool small=item!=Furnishing.Bed && !BuildingModel.VillageHall(room);
-                var bounds=item==Furnishing.Bed ? bedMesh.bounds : small ?
+                bool small=!BuildingModel.VillageHall(room);
+                var bounds=small ?
                     new Bounds(new Vector3(0,.26f,0),new Vector3(.826f,.486f,.615f)) : chestMesh.bounds;
                 var scale=small ? Vector3.one*.76f : PieceScale(item);
                 bounds.center=interior.position+CentreOfPiece(cell,item)+Vector3.Scale(bounds.center,scale);
@@ -113,7 +94,6 @@ namespace Hills
 
         Vector3 PieceScale(Furnishing item)
         {
-            if(item==Furnishing.Bed) return Vector3.one*.9f;
             // Restore chest width relative to the visitor. Keep the hinge plane uniform
             // and the closed chest inside its single half-unit row.
             if(BuildingModel.VillageHall(layout)) return new Vector3(1.04f,.84f,.84f);
@@ -166,7 +146,6 @@ namespace Hills
             storeCover=Keep(new BuildingModel().MovingCover(true));
             cover=Draw("Chest lid",chestCover,timber,interior).transform;
             cover.gameObject.SetActive(false);
-            bedMesh=Keep(new BuildingModel().RoomBed());
             for(int i=0;i<furniture.Length;i++)
                 furniture[i]=Draw("Furniture",chestMesh,timber,interior).transform;
             roomWalker=Draw("Visitor",null,Keep(ResidentRig.Cloth()),interior).transform;
@@ -260,9 +239,6 @@ namespace Hills
             inside.orthographicSize=Max(4.25f,Max(1.95f+.83f*span,(span+.50f)/inside.aspect));
             ShowWork(room.House);
             ShowFitter(room,reduced);
-            ShowHost(ref hunter,room.HunterPresent,8,"Liv");
-            ShowHost(ref surveyor,room.SurveyorPresent,10,"Surveyor");
-            ShowHost(ref merchant,room.Merchant,11,"Merchant");
             var foot=RoomPoint(room.Feet);
 
             Vector3 step=foot-roomWalker.localPosition;
@@ -288,7 +264,7 @@ namespace Hills
                 if(item==Furnishing.Store || (item==Furnishing.Chest && room.Ruin==null))
                     chestCells[used]=cell;
                 var piece=furniture[used];
-                var model=item==Furnishing.Bed ? bedMesh : item==Furnishing.Store ? storeMesh : room.Ruin?.CabinSearched==true ? OpenCache : chestMesh;
+                var model=item==Furnishing.Store ? storeMesh : chestMesh;
                 var filter=piece.GetComponent<MeshFilter>();
                 if(filter.sharedMesh!=model) filter.sharedMesh=model;
                 piece.localScale=PieceScale(item);

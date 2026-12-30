@@ -59,7 +59,7 @@ namespace Hills
             {
                 if(!fieldKit || hit.Contains(pointer)) ToolFace(hit,hit.Contains(pointer));
                 Symbol(x+width/2-17,y,34);
-                string caption=person>=0 || verb=="Enter" ? verb+" "+targetName : verb;
+                string caption=person>=0 || verb=="Enter" || verb=="Manage" ? verb+" "+targetName : verb;
                 if(Measure(caption,13,400).x>width-4) caption=verb;
                 Label(x,y+(inlineWork ? 34 : 31),width,21,caption,13,true,Cream);
                 return enabled && ActionAt(hit,action);
@@ -170,7 +170,9 @@ namespace Hills
             {
                 string name=RoomName(nearby);
                 float span=count>0 ? (width-5)/2 : width;
-                if(NearbyAction(left,y,span,name=="Village hall" ? "Hall" : name,"Enter","Enter "+name,mark:MarkArt.Door))
+                bool room=BuildingModel.HasInterior(nearby.Kind);
+                string verb=room ? "Enter" : "Manage";
+                if(NearbyAction(left,y,span,name=="Village hall" ? "Hall" : name,verb,verb+" "+name,mark:room ? MarkArt.Door : MarkArt.Tools))
                 { EnterRoom(nearby); return true; }
                 left+=span+5;
                 width=span;
@@ -459,7 +461,7 @@ namespace Hills
                 {
                     Card(x,y,232,96);
                     Label(x+5,y+5,222,31,"The missing surveyor",17,true,Gold);
-                    if(Button(x+9,y+42,214,"Enter cabin",true)) OpenRoom(town.EnterRuin());
+                    if(Button(x+9,y+42,214,"Visit cabin",true)) OpenRoom(town.EnterRuin());
                     return;
                 }
                 if(!choosingWork && neighbourPage<0 && town.Contract!=ContractState.Carrying && TrailButton(x,trailY,232,"Surveyor trail")) ReadTrail();

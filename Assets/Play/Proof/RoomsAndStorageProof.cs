@@ -42,12 +42,12 @@ namespace Hills
                     Back();
                     RefreshScreen();
                     var enter=siteLayer.Q<Button>("Enter");
-                    if(enter==null || enter.text!="Enter Carpenter") throw new Exception("Nearby inspector");
+                    if(enter==null || enter.text!="Manage Carpenter") throw new Exception("Nearby inspector");
                     SubmitButton(enter);
                     ConsumeMapCommand();
-                    if(panel!=Panel.Room || visit.Count!=0 || !town.BuildChest(visit,visit.House.StoreCell)) throw new Exception("Workshop chest");
+                    if(panel!=Panel.Room || !world.View.enabled || visit.Count!=0 || !town.BuildChest(visit,visit.House.StoreCell)) throw new Exception("Workshop chest");
                     Advance(.05f);
-                    Shot("WorkshopInside");
+                    Shot("WorkshopServices");
                     return ProofAction.Hold;
                 case 559:
                     Back();
@@ -64,15 +64,12 @@ namespace Hills
                     Shot("NearbyExchange");
                     return ProofAction.Hold;
                 case 560:
-                    OpenRoom(town.EnterPost());
-                    if(panel!=Panel.Room || !visit.Merchant || visit.Place(3,Furnishing.Chest))
-                        throw new Exception("Merchant room");
-                    Shot("MerchantInside");
+                    GuestAction("Read board");
+                    if(panel!=Panel.Post || noticeDay==0 || !world.View.enabled) throw new Exception("Board at post");
+                    Shot("MerchantBoard");
                     return ProofAction.Hold;
                 case 561:
-                    RoomTap(world.MerchantPixel);
-                    if(panel!=Panel.Post || visit!=null || !town.AtPost || !world.View.enabled)
-                        throw new Exception("Return to trade");
+                    if(visit!=null || !town.AtPost || !world.View.enabled) throw new Exception("Trading post access");
                     Debug.Log("VALLEY nearby workshop, chest restore, merchant and exit passed");
                     return ProofAction.Hold;
                 default: return ProofAction.Hold;
@@ -126,7 +123,7 @@ namespace Hills
                     town.MoveTo(-5,1);
                     Advance(15);
                     EnterRoom(town.Sites[1]);
-                    if(panel!=Panel.Room || world.View.enabled) throw new Exception("Room entry");
+                    if(panel!=Panel.Room || !world.View.enabled) throw new Exception("Cottage management changed the camera");
                     if(visit.Count!=3) throw new Exception("Cottage furnishings");
                     Shot("CottageFurnished");
                     frame=419;

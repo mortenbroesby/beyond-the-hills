@@ -769,37 +769,17 @@ namespace Hills
                     break;
                 case 2:
                     PressOrder(MapCommand.Inside);
-                    GuestAction("Stairs");
-                    var a=new Touch { fingerId=1,phase=TouchPhase.Moved };
-                    var b=new Touch { fingerId=2,phase=TouchPhase.Moved,position=Vector2.right*100 };
-                    CaptureGesture(2);
-                    CameraPair(a,b,true);
-                    var initialRotation=world.InteriorCamera(false).transform.rotation;
-                    b.position=new Vector2(140,4);
-                    CameraPair(a,b,true);
-                    if(world.InteriorCamera(false).transform.rotation!=initialRotation)
-                        throw new Exception("Room pinch rotated");
-                    CaptureGesture(0);
-                    CaptureGesture(2);
-                    b.position=Vector2.right*100;
-                    CameraPair(a,b,true);
-                    b.position=new Vector2(100,100*Mathf.Tan(22.5f*Mathf.Deg2Rad));
-                    CameraPair(a,b,true);
-                    CaptureGesture(0);
-                    if(Mathf.Abs(world.InteriorCamera(false).transform.forward.z)>.001f ||
-                       zoom!=inspectionZoom) throw new Exception("Room twist");
-                    AdvanceRoom(0);
-                    Shot("Axis");
+                    GuestAction("Floor");
+                    if(!world.View.enabled || zoom!=inspectionZoom) throw new Exception("Management changed the map");
+                    Shot("UpperFloor");
                     if(Personal || !villageRoom || town.Controlled>=0 || visit.Level!=1 ||
                         hitLayer.Q<ScreenAction>("Sleep")!=null) throw new Exception("Village inspection");
                     break;
                 case 3:
                     GuestAction("Plan chest");
-                    world.RotateRoom(-63);
-                    if(Mathf.Abs(world.Yaw-22.5f)>.01f) throw new Exception("Outdoor angle changed");
-                    orderedCell=visit.Cells-visit.Width*3+1;
-                    RoomTap(world.RoomPixel(orderedCell));
-                    if(!canPlacePiece || previewCell!=orderedCell) throw new Exception("Preview chest");
+                    orderedCell=previewCell;
+                    if(!canPlacePiece || orderedCell<0 || visit.ItemAt(orderedCell)!=Furnishing.None)
+                        throw new Exception("Propose free chest space without spending");
                     AdvanceRoom(0);
                     Shot("Preview");
                     break;
@@ -813,7 +793,7 @@ namespace Hills
                     StartValley(saved);
                     SelectSite(1,true);
                     PressOrder(MapCommand.Inside);
-                    GuestAction("Stairs");
+                    GuestAction("Floor");
                     for(int i=0;i<400 && town.RoomBuilder(visit.House)?.Timer>50;i++) Advance(.05f);
                     if(town.RoomBuilder(visit.House)==null || visit.ItemAt(orderedCell)!=Furnishing.None)
                         throw new Exception("Restored delivery");
@@ -826,15 +806,15 @@ namespace Hills
                     Shot("Built");
                     break;
                 case 7:
-                    RoomTap(world.RoomPixel(1));
+                    GuestAction("1 · Bed");
                     GuestAction("Remove bed");
                     GuestAction("Plan bed");
-                    RoomTap(world.RoomPixel(1));
+                    int planned=previewCell;
                     GuestAction("Order bed");
                     Advance(25);
-                    if(visit.ItemAt(1)!=Furnishing.Bed || town.Beds!=6 || town.Available(Good.Plank)!=initialPlanks-1)
+                    if(planned<0 || visit.ItemAt(planned)!=Furnishing.Bed || town.Beds!=6 || town.Available(Good.Plank)!=initialPlanks-1)
                         throw new Exception("Replacement bed");
-                    GuestAction("Outside");
+                    GuestAction("Close");
                     if(panel!=Panel.Map || Personal || zoom!=inspectionZoom || town.Controlled>=0)
                         throw new Exception("Return to Village");
                     break;
@@ -869,23 +849,20 @@ namespace Hills
             }
             void Arrive()
             {
-                for(int n=0;n<200 && (roomGoal>=0 || !world.AtRoomCell(visit.Feet));n++) AdvanceRoom(.05f);
+                for(int n=0;!ManagingBuilding && n<200 && (roomGoal>=0 || !world.AtRoomCell(visit.Feet));n++) AdvanceRoom(.05f);
                 if(!usingRack || !visit.AtRack || roomGoal>=0) throw new Exception("Rack approach");
             }
             void VisitSupplySite(Kind kind,Good ready=Good.None)
             {
-                var site=new Site { Kind=kind,Complete=true,X=-4,
-                    Z=kind==Kind.Windmill ? (ready==Good.None ? -5 : 4) : town.Sites.Count*3,
+                var site=new Site { Kind=kind,Complete=true,X=kind==Kind.Farm ? -9 : -4,
+                    Z=kind==Kind.Windmill ? (ready==Good.None ? -5 : 4) : 0,
                     Ready=ready,ReadyCount=ready==Good.None ? 0 : 1 };
                 town.RegisterSite(site);
                 var hero=town.Workers[town.Controlled];
                 hero.X=site.GateX;
                 hero.Z=site.GateZ;
-                if(kind==Kind.Windmill)
-                {
-                    world.Focus(hero.X,hero.Z);
-                    world.Refresh(0,true);
-                }
+                world.Focus(hero.X,hero.Z);
+                world.Refresh(0,true);
                 EnterRoom(site);
                 Press("Supplies");
                 Arrive();
@@ -946,36 +923,36 @@ namespace Hills
                     Deselect();
                     VisitSupplySite(Kind.Farm,Good.Grain);
                     Press("Take grain");
-                    world.CheckRoomStock();
+                    CheckSupplies();
                     if(town.Workers[town.Controlled].FreshGrain!=1) throw new Exception("Seed pickup");
                     Shot("RackHarvest");
                     break;
                 case 9:
                     Press("Done");
-                    Press("Outside");
+                    Press(LeaveBuilding);
                     VisitSupplySite(Kind.Windmill);
                     int seeds=town.GrainSeeds;
                     Press("Give grain");
-                    world.CheckRoomStock(Good.Grain);
+                    CheckSupplies(Good.Grain);
                     if(town.GrainSeeds!=seeds+1) throw new Exception("Seed return");
                     Shot("RackGrain");
                     break;
                 case 10:
                     Press("Done");
-                    Press("Outside");
+                    Press(LeaveBuilding);
                     VisitSupplySite(Kind.Windmill,Good.Flour);
                     Press("Take flour");
                     Press("Done");
-                    Press("Outside");
+                    Press(LeaveBuilding);
                     VisitSupplySite(Kind.Bakery);
                     Shot("RackBake");
                     break;
                 case 11:
                     Press("Give flour");
-                    world.CheckRoomStock(Good.Flour);
+                    CheckSupplies(Good.Flour);
                     Press("Done");
-                    Press("Outside");
-                    StartSettlementProof();
+                    Press(LeaveBuilding);
+                    StartWalkingProof();
                     var mill=new Site { Kind=Kind.Windmill,Complete=true,X=-6,Z=4,Facing=1 };
                     town.RegisterSite(mill);
                     var walker=town.Workers[town.Controlled];
@@ -994,7 +971,7 @@ namespace Hills
                     steering=true;
                     stickInput=Vector2.right;
                     Advance(.05f);
-                    if(panel!=Panel.Room || visit.House.Kind!=Kind.Windmill ||
+                    if(!WalkingHud || !world.LiveValleyVisible || visit.House.Kind!=Kind.Windmill ||
                        Mathf.Abs(world.RoomViewSize-PersonalZoom)>.001f)
                         throw new Exception("Mill walk-in scale");
                     Shot("MillEntry");
@@ -1016,26 +993,39 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void CheckSupplies(params Good[] expected)
+        {
+            if(!ManagingBuilding)
+            {
+                world.CheckRoomStock(expected);
+                return;
+            }
+            if(!world.View.enabled) throw new Exception("Stock management hid the village");
+            var status=SupplyStatus();
+            if(expected.Length==0 ? status!=null : status?.Contains($"{expected[0]} ×{expected.Length}")!=true)
+                throw new Exception("Unexpected counter stock "+status);
+        }
+
         ProofAction CheckRoomSupplies(int step)
         {
             if(step<=2)
             {
                 CheckInteriorWork(step);
-                world.CheckRoomStock(step==1 ? Array.Empty<Good>() : new[]{Good.Flour});
+                CheckSupplies(step==1 ? Array.Empty<Good>() : new[]{Good.Flour});
                 Shot(step==1 ? "EmptyBakery" : "FlourAtWork");
             }
             else if(step==3)
             {
                 for(int n=0;n<400 && visit.House.ReadyCount==0;n++) town.Tick(.05f);
                 AdvanceRoom(0);
-                world.CheckRoomStock(Good.Bread);
+                CheckSupplies(Good.Bread);
                 Shot("CoolingLoaf");
             }
             else if(step==4)
             {
                 for(int n=0;n<600 && visit.House.ReadyCount>0;n++) town.Tick(.05f);
                 AdvanceRoom(0);
-                world.CheckRoomStock();
+                CheckSupplies();
                 Back();
                 var shed=new Site { Kind=Kind.Woodcutter,Complete=true,X=-7,Z=4 };
                 town.RegisterSite(shed);
@@ -1093,7 +1083,7 @@ namespace Hills
                 var oven=new Site { Kind=Kind.Bakery,Complete=true,Suspended=true };
                 oven.Stores[(int)Good.Flour]=1;
                 OpenRoom(new RoomVisit(oven));
-                world.CheckRoomStock(Good.Flour);
+                CheckSupplies(Good.Flour);
                 Shot("BakeryFlour");
             }
             else
@@ -1101,14 +1091,14 @@ namespace Hills
                 Back();
                 var mill=new Site { Kind=Kind.Windmill,Complete=true,Ready=Good.Flour,ReadyCount=2 };
                 OpenRoom(new RoomVisit(mill));
-                world.CheckRoomStock(Good.Flour,Good.Flour);
+                CheckSupplies(Good.Flour,Good.Flour);
                 Shot("MilledFlour");
                 Back();
                 OpenRoom(new RoomVisit(new Site { Kind=Kind.Farm,Complete=true,Ready=Good.Grain,ReadyCount=1 }));
-                world.CheckRoomStock(Good.Grain);
+                CheckSupplies(Good.Grain);
                 Back();
                 OpenRoom(new RoomVisit(new Site { Kind=Kind.Bakery,Complete=true,Ready=Good.Bread,ReadyCount=1 }));
-                world.CheckRoomStock(Good.Bread);
+                CheckSupplies(Good.Bread);
                 Back();
                 Debug.Log("VALLEY room supplies passed");
                 return ProofAction.Finish;
@@ -1131,7 +1121,7 @@ namespace Hills
                 runa.X=oven.GateX;
                 runa.Z=oven.GateZ;
                 EnterRoom(oven);
-                if(visit==null || world.BenchProof.hot || world.BenchProof.staffed)
+                if(visit==null || !world.View.enabled || BuildingActivity()!=null)
                     throw new Exception("Idle oven");
                 toast="";
                 Shot("IdleBakery");
@@ -1143,25 +1133,13 @@ namespace Hills
                 reduced=false;
                 Advance(.05f);
                 var baker=town.InsideAtWork(oven);
-                var active=world.BenchProof;
-                if(baker==null || !active.hot || !active.staffed || !world.RoomActivity.Contains(baker.Name))
+                if(!world.View.enabled || baker==null || BuildingActivity()?.Contains(baker.Name)!=true)
                     throw new Exception("Baker missing "+oven.Status);
-                paused=true;
-                Advance(.1f);
-                paused=false;
-                if(active!=world.BenchProof) throw new Exception("Paused oven moved");
-                reduced=true;
-                Advance(.1f);
-                reduced=false;
-                if(active!=world.BenchProof) throw new Exception("Reduced oven moved");
-                Advance(.13f);
-                if(active.pin==world.BenchProof.pin || active.flame==world.BenchProof.flame)
-                    throw new Exception("Static oven");
                 Shot("BakerAtWork0");
             }
             else if(step<=5)
             {
-                world.TurnRoom(1);
+                world.RotateMap(90);
                 Advance(.1f);
                 Shot("BakerAtWork"+(step-2));
             }
@@ -1169,7 +1147,7 @@ namespace Hills
             {
                 for(int n=0;n<400 && town.InsideAtWork(visit.House)!=null;n++) town.Tick(.05f);
                 Advance(.05f);
-                if(world.BenchProof.hot || world.BenchProof.staffed || world.RoomActivity!=null)
+                if(!world.View.enabled || BuildingActivity()!=null)
                     throw new Exception("Oven still occupied");
                 Back();
                 SeedStudy(Study.Metalworking);
@@ -1181,17 +1159,17 @@ namespace Hills
                 runa.X=kiln.GateX;
                 runa.Z=kiln.GateZ;
                 EnterRoom(kiln);
-                if(visit==null || world.BenchProof.hot) throw new Exception("Cold kiln");
+                if(visit==null || !world.View.enabled || BuildingActivity()!=null) throw new Exception("Cold kiln");
                 for(int n=0;n<600 && town.InsideAtWork(kiln)==null;n++) town.Tick(.05f);
                 Advance(.05f);
-                if(!world.BenchProof.hot || !world.BenchProof.staffed) throw new Exception("Kiln "+kiln.Status);
+                if(!world.View.enabled || BuildingActivity()==null) throw new Exception("Kiln "+kiln.Status);
                 Shot("KilnAtWork");
             }
             else if(step==7)
             {
                 town.Suspend(town.Sites.IndexOf(visit.House));
                 Advance(.05f);
-                if(world.BenchProof.hot || world.BenchProof.staffed) throw new Exception("Suspended kiln");
+                if(!world.View.enabled || BuildingActivity()!=null) throw new Exception("Suspended kiln");
                 Back();
                 var mill=new Site { Kind=Kind.Sawmill,Complete=true,X=5,Z=-4 };
                 town.RegisterSite(mill);
@@ -1240,32 +1218,17 @@ namespace Hills
             if(turn==0)
             {
                 if(visit!=null) { CancelPlacement(); Back(); }
-                OpenRoom(RoomVisit.PreviewRoom(town,index));
+                OpenRoom(RoomVisit.PreviewRoom(town,index),true);
+                bool modeled=index==(int)Kind.Hall || index==(int)Kind.Windmill;
+                if(world.View.enabled==modeled) throw new Exception("Wrong camera for "+index);
             }
-            else world.TurnRoom(1);
+            else if(!ManagingBuilding) world.TurnRoom(1);
+            if(ManagingBuilding) return ProofAction.Hold;
             for(int cell=0;cell<visit.Cells;cell++)
             {
                 Vector2 pixel=world.RoomPixel(cell);
                 if(pixel.x<0 || pixel.x>=Screen.width || pixel.y<0 || pixel.y>=Screen.height ||
                     world.FloorCell(pixel)!=cell) throw new Exception($"Interior projection {index} {turn} {cell}");
-            }
-            if(visit.House.IsHome && visit.Ruin==null && !visit.Merchant)
-            {
-                int start=visit.Feet;
-                int next=start-visit.Width;
-                if(!visit.CanStep(next)) throw new Exception("Blocked cottage entry");
-                RoomTap(world.RoomPixel(next));
-                if(roomGoal>=0 || visit.Feet!=start) throw new Exception("Floor tap moved Runa");
-                var pixels=world.RoomPixel(next)-world.RoomPixel(start);
-                Steer(new Vector2(pixels.x,-pixels.y).normalized*36);
-                Advance(.05f);
-                if(visit.Feet!=next || world.AtRoomCell(next)) throw new Exception("Steer from door");
-                Advance(.2f);
-                if(visit.Feet!=next || !world.AtRoomCell(next)) throw new Exception("Release room steering");
-                RoomTap(world.RoomPixel(start));
-                Advance(.2f);
-                Advance(.05f);
-                if(visit.Feet!=start || panel!=Panel.Room) throw new Exception("Tap back to door");
             }
             if(index==(int)Kind.Hall && turn==3)
             {
@@ -1287,69 +1250,37 @@ namespace Hills
                     for(int cell=0;cell<visit.Cells;cell++) visit.Remove(cell);
                     if(!visit.Place(40,Furnishing.Chest) || !visit.Place(32,Furnishing.Chest))
                         throw new Exception("Adjacent chest layout");
-                    bool overlappingPick=false;
-                    for(int turn=0;turn<4;turn++)
-                    {
-                        var lid=world.ChestLidPixel(40);
-                        if(visit.Anchor(world.FloorCell(lid))==32) overlappingPick=true;
-                        RoomTap(lid);
-                        if(selectedFurniture!=40) throw new Exception("Adjacent lid selected the wrong chest");
-                        world.TurnRoom(1);
-                    }
-                    visit.Remove(selectedFurniture);
-                    if(!overlappingPick || visit.Anchor(32)!=32 || !visit.Open(40))
-                        throw new Exception("Adjacent chest removal");
-                    visit.Remove(32);
-                    selectedFurniture=-1;
-                    RoomTap(world.RoomPixel(67));
-                    Advance(.4f);
-                    Advance(.05f);
-                    placing=Furnishing.Bed;
-                    RoomTap(Vector2.zero);
-                    RoomTap(world.RoomPixel(visit.Door));
-                    if(placing!=Furnishing.Bed || !visit.Open(visit.Door) || visit.Feet!=67 || canPlacePiece) throw new Exception("Room bounds");
-                    Advance(.05f);
-                    RoomTap(world.RoomPixel(18));
-                    if(!canPlacePiece || visit.Count!=0) throw new Exception("Preview changed floor");
-                    Advance(.05f);
-                    Shot("CottageGrid");
+                    GuestAction("1 · Private chest");
+                    if(selectedFurniture!=32) throw new Exception("Select first private chest");
+                    GuestAction("Remove");
+                    GuestAction("Private chest");
+                    if(selectedFurniture!=40) throw new Exception("Select remaining chest");
+                    GuestAction("Remove");
+                    GuestAction("Place bed");
+                    if(!canPlacePiece || visit.Count!=0 || !world.View.enabled) throw new Exception("Bed preview");
+                    Shot("CottagePlan");
                     return ProofAction.Hold;
                 case 421:
-                    ConfirmPiece();
-                    placing=Furnishing.Bed;
-                    RoomTap(world.RoomPixel(6));
-                    ConfirmPiece();
-                    placing=Furnishing.Chest;
-                    RoomTap(world.RoomPixel(79));
-                    ConfirmPiece();
-                    placing=Furnishing.Chest;
-                    RoomTap(world.RoomPixel(72));
-                    ConfirmPiece();
-                    if(visit.Count!=4) throw new Exception("Multiple chests");
-                    int enteredAt=town.DayTick;
-                    RoomTap(world.RoomPixel(0));
-                    for(int tick=0;tick<32;tick++) Advance(.1f);
-                    if(placing!=Furnishing.None || visit.House.Floor[18]!=Furnishing.Bed || visit.Feet!=0 || !world.AtRoomCell(0) ||
-                       enteredAt==town.DayTick || !town.AtDoor(visit.House) || !Save())
-                        throw new Exception("Room furnishing, clock and walking");
-                    Shot("CottageFloor");
-                    return ProofAction.Hold;
-                case 422: case 423: case 424: case 425:
-                    world.TurnRoom(1);
-                    for(int tile=0;tile<visit.Cells;tile++)
-                        if(world.FloorCell(world.RoomPixel(tile))!=tile) throw new Exception("Room projection");
-                    RoomTap(world.ChestLidPixel(79));
-                    if(selectedFurniture!=79) throw new Exception("Chest lid picking");
-                    selectedFurniture=-1;
-                    Shot("CottageTurn"+(frame-421));
+                    GuestAction("Place bed");
+                    GuestAction("Place bed");
+                    GuestAction("Place bed");
+                    town.SetStock(Good.Plank,8);
+                    int spare=town.SparePlanks;
+                    GuestAction("Build chest");
+                    if(town.SparePlanks!=spare) throw new Exception("Charged for preview");
+                    GuestAction("Build · 1 plank");
+                    if(town.SparePlanks!=spare-1) throw new Exception("Chest cost");
+                    if(visit.Count!=3 || !RoomVisit.Valid(visit.House) || !Save()) throw new Exception("Furnish cottage");
+                    Shot("CottageContents");
+                    frame=425;
                     return ProofAction.Hold;
                 case 426:
                     StartValley(saved);
                     EnterRoom(town.Sites[1]);
-                    if(panel!=Panel.Room || visit.House.Floor[18]!=Furnishing.Bed || visit.House.Floor[79]!=Furnishing.Chest)
+                    if(panel!=Panel.Room || !ManagingBuilding || visit.Beds!=2 || visit.Count!=3)
                         throw new Exception("Room restore");
                     town.DayTick=Town.NightTick;
-                    RoomTap(world.RoomPixel(37));
+                    GuestAction("1 · Bed");
                     UseFurniture();
                     Back();
                     if(confirmSleep || town.Day!=1 || panel!=Panel.Room) throw new Exception("Cancel sleep");
@@ -1360,8 +1291,10 @@ namespace Hills
                 case 440:
                     ConfirmSleep();
                     if(town.Day!=2 || town.Hour!=7 || town.Minute!=0 || !town.AtDoor(visit.House)) throw new Exception("Wake at 07:00");
-                    RoomTap(world.RoomPixel(80));
-                    UseFurniture();
+                    GuestAction("›");
+                    GuestAction("3 · Public chest");
+                    GuestAction("Make private");
+                    GuestAction("Open");
                     var visitor=town.Workers[town.Controlled];
                     if(panel!=Panel.Chest || !visitor.Add(Good.Log) ||
                         !town.TransferChest(true,0,true,visit) || visit.ChestSlots[0].Good!=Good.Log) throw new Exception("Bedside chest");
@@ -1370,14 +1303,15 @@ namespace Hills
                 case 441:
                     Back();
                     if(panel!=Panel.Room || !town.TransferChest(false,0,true,visit)) throw new Exception("Return from chest");
-                    visit.Remove(37);
-                    var outsideRotation=world.View.transform.rotation;
-                    TurnFromSettings("Rotate right");
-                    RoomTap(world.RoomPixel(visit.Door));
-                    if(world.View.transform.rotation!=outsideRotation) throw new Exception("Exterior bearing changed");
-                    if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || town.Sites[1].Floor[18]!=Furnishing.None)
-                        throw new Exception("Room exit");
+                    GuestAction("Done");
+                    GuestAction("‹");
+                    GuestAction("1 · Bed");
+                    GuestAction("Remove");
+                    GuestAction("Close");
+                    if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || !RoomVisit.Valid(town.Sites[1]))
+                        throw new Exception("Leave house management");
                     Debug.Log("VALLEY cottage visit passed");
+                    if(scenario=="cottage-services") return ProofAction.Finish;
                     frame=426;
                     break;
                 case 427:
@@ -1468,25 +1402,29 @@ namespace Hills
                     Shot("OutsideWoodcutter");
                     return ProofAction.Hold;
                 case 436:
-                    Deselect();
+                    // Use the same clear plot as the warehouse crew scenario.
+                    StartSettlementProof();
+                    TakeCharge(false);
                     SeedStudy(Study.Sawing);
                     town.SetStock(Good.Plank,8);
                     town.SetStock(Good.Stone,3);
-                    if(!town.Place(Kind.Warehouse,4,4)) throw new Exception("Room warehouse site");
+                    if(!town.Place(Kind.Warehouse,-5,0)) throw new Exception("Room warehouse site");
                     Advance(120);
-                    foreach(var door in new[]{town.Sites[0],town.Sites[3]})
+                    if(!town.Sites[1].Complete || !town.TakeControl(0)) throw new Exception("Warehouse construction");
+                    foreach(var door in new[]{town.Sites[0],town.Sites[1]})
                     {
                         FrameWorkshop(door.X,door.Z,3.25f);
                         Pick(world.View.WorldToScreenPoint(world.Ground(door.X,door.Z)+world.View.transform.up*1.15f));
-                        if(site!=town.Sites.IndexOf(door)) throw new Exception("Pick "+door.Kind);
-                        town.MoveTo(door.X,door.Z+1);
+                        if(site!=town.Sites.IndexOf(door)) throw new Exception($"Pick {door.Kind}, saw site {site}");
+                        town.MoveTo(door.GateX,door.GateZ);
                         Advance(25);
                         EnterRoom(door);
                         if(panel!=Panel.Room || !visit.Place(3,Furnishing.Chest) || visit.Place(0,Furnishing.Bed))
                             throw new Exception("Visit "+door.Kind);
                         if(door.Kind==Kind.Hall || door.Kind==Kind.Warehouse)
                         {
-                            RoomTap(world.ChestLidPixel(visit.House.StoreCell));
+                            if(BuildingModel.Cutaway(visit)) RoomTap(world.ChestLidPixel(visit.House.StoreCell));
+                            else GuestAction("2 · Public chest");
                             if(selectedFurniture!=visit.House.StoreCell) throw new Exception("Store selection");
                             UseFurniture();
                             if(panel!=Panel.Chest || !visit.Shared) throw new Exception("Store access");
@@ -1494,7 +1432,7 @@ namespace Hills
                         }
                         Back();
                     }
-                    Debug.Log("VALLEY five buildings, private chest, sleep and exit passed");
+                    Debug.Log("VALLEY hall and warehouse storage passed");
                     break;
                 case 437:
                     chosenValley=Valley.Meadow;

@@ -1195,7 +1195,7 @@ namespace Hills
                 if(panel!=Panel.Map || site!=index) throw new Exception("Wrong return from "+kind);
                 var door=siteLayer.Q<SiteAction>(nameof(MapCommand.Inside));
                 if((door!=null)!=SelectedSite.Enterable || door!=null &&
-                    (door.text!="Inside" || door.Bounds.width<44 || door.Bounds.height<44))
+                    (door.text!=(BuildingModel.HasInterior(kind) ? "Inside" : "Manage") || door.Bounds.width<44 || door.Bounds.height<44))
                     throw new Exception("Wrong portrait entry for "+kind);
                 Shot("Inspect"+kind);
             }
@@ -1236,10 +1236,10 @@ namespace Hills
             {
                 SelectSite(8,true);
                 var bakery=SelectedSite;
-                PressOrder(MapCommand.Inside,"Inside");
-                if(panel!=Panel.Room || !villageRoom || visit?.House!=bakery || bakery.Kind!=Kind.Bakery)
+                PressOrder(MapCommand.Inside,"Manage");
+                if(panel!=Panel.Room || !world.View.enabled || !villageRoom || visit?.House!=bakery || bakery.Kind!=Kind.Bakery)
                     throw new Exception("Portrait door missed the bakery");
-                Shot("InsideBakery");
+                Shot("BakeryServices");
             }
             if(step==23)
             {
@@ -2924,6 +2924,7 @@ namespace Hills
                 "adventure-ui" => (0,13),
                 "recovery" => (0,28),
                 "chest-transfer" => (393,396),
+                "cottage-services" => (393,441),
                 "warehouse-chests" => (426,436),
                 "first-gathering" => (0,14),
                 "neighbour-help" => (0,10),

@@ -16,7 +16,7 @@ namespace Hills
         void Settings()
         {
             settingsOrigin=panel;
-            cameraSettings=playing && (panel==Panel.Room || panel==Panel.Map && (town.SoloJourney || CanTurnMap));
+            cameraSettings=playing && (panel==Panel.Room && !ManagingBuilding || panel==Panel.Map && (town.SoloJourney || CanTurnMap));
             workBeforeSettings=choosingWork;
             Open(Panel.Settings);
         }
@@ -329,7 +329,7 @@ namespace Hills
             }
             if(settingsOrigin==Panel.Room)
             {
-                ReturnAction(Part(body,"footer"),"Resume room");
+                ReturnAction(Part(body,"footer"),ManagingBuilding ? "Resume" : "Resume room");
                 return;
             }
             if(playing)

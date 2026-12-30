@@ -218,7 +218,7 @@ namespace Hills
                 if(command==MapCommand.Inside)
                 {
                     AddToClassList("door-target");
-                    tooltip="Inside";
+                    tooltip=BuildingModel.HasInterior(Target.Kind) ? "Inside" : "Manage";
                 }
                 FocusCue(this);
                 clicked+=()=>
