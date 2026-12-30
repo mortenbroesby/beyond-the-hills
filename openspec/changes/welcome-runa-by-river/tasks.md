@@ -81,4 +81,6 @@ Mac meadow failed on Light fire at the waterline. The nearest valid alternative 
 The [six scenes of The Village We Drew](../tell-the-river-promise/tasks.md) supersedes the earlier four-shot timing and paintings.
 
 ## Fade from black into 3D
-- [ ] 31. Replace the blue dissolve with a black pause and eased reveal. Check the cover, partial reveal and playable bank on both landscapes, Skip and the phone and desktop handoff.
+- [x] 31. Replace the blue dissolve with a black pause and eased reveal. Check the cover, partial reveal and playable bank on both landscapes, Skip and the phone and desktop handoff.
+
+ProofMac 2da5057f passed river-opening in both phone orientations and desktop, including Skip and reduced motion. On skiff-flat and skiff-hills the maximum RGB channel in the captured frames was 0 at 34.1 seconds, 127 at 35 seconds and 255 in play at 35.8 seconds. The camera and moored boat stayed fixed. Physical phone and WebGL not checked.
