@@ -9,6 +9,7 @@ Shader "Valley/Solid" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Valley.cginc"
+ float4 _Sill;
  float4 _Origin, _BuildPlane, _LonghouseRoof;
  sampler2D _Survey;
  float4 _Survey_TexelSize;
@@ -21,16 +22,17 @@ Shader "Valley/Solid" {
     float2 root:TEXCOORD2;
     float3 offset:TEXCOORD3;
     float3 bed:TEXCOORD4;
-    float visible:TEXCOORD5;
+    float2 visible:TEXCOORD5;
     float2 map:TEXCOORD6;
  };
  Output vert(appdata_full v) {
     Output o;
     o.position=UnityObjectToClipPos(v.vertex);
     o.localPos=v.vertex.xyz;
-    o.visible=dot(_BuildPlane,v.vertex);
-    if(_BuildPlane.y<0 && v.texcoord1.x>0) o.visible=_BuildPlane.w-v.texcoord1.x;
+    o.visible.x=dot(_BuildPlane,v.vertex);
+    if(_BuildPlane.y<0 && v.texcoord1.x>0) o.visible.x=_BuildPlane.w-v.texcoord1.x;
     float3 world=mul(unity_ObjectToWorld,v.vertex).xyz;
+    o.visible.y=world.y-_Sill.y;
     o.map=world.xz*float2(1,-1);
     o.offset=mul((float3x3)UNITY_MATRIX_V,world-_Resident.xyz);
     o.bed=mul((float3x3)UNITY_MATRIX_V,world-_FieldSpot.xyz);
@@ -47,7 +49,13 @@ Shader "Valley/Solid" {
     sight.y+=_Inn*.30*smoothstep(.35,.68,sight.y);
     openView(i.position.xy,sight,i.bed,_Hall);
     // Screen-door transparency keeps the preview depth-tested against the terrain.
-    clip(i.visible);
+    clip(i.visible.x);
+    // Peel the exterior upward from the sill. The same screen samples on
+    // overlapping planks prevent the back wall filling the opening.
+    if(_Sill.x>0) {
+        float pattern=frac(52.982*frac(dot(floor(i.position.xy),float2(.06711,.00584))));
+        clip(i.visible.y+pattern*.72+.25-_Sill.x);
+    }
     if(_HallPlan>.5) clip(frac(dot(floor(i.position.xy),float2(.5,.25)))-.2);
     float3 n=normalize(i.normal);
     float3 p=i.localPos;
@@ -158,6 +166,7 @@ Shader "Valley/Solid" {
  #pragma vertex project
  #pragma fragment shade
  #include "Valley.cginc"
+ float4 _Sill;
  float4 _Origin, _BuildPlane;
  float4 _Sun;
  float _PivotHeight;

@@ -161,8 +161,10 @@ namespace Hills
             part.gameObject.SetActive(model!=null);
         }
 
-        public void ShowRoom(Worker worker,RoomVisit room)
+        public void ShowRoom(Worker worker,RoomVisit room,bool reduced)
         {
+            float resume=closing && worker!=null && room.House==layout.House ? opening : 0;
+            if(closing) ShowOutside();
             if(!interior) BuildRoom();
             ResetCover();
             layout=room;
@@ -199,6 +201,16 @@ namespace Hills
                 hallAnchor=new Vector2(point.x,point.y);
             }
             ArriveOnLevel();
+            if(worker!=null)
+            {
+                opening=reduced ? 1 : resume;
+                doorFacing=FacingRotation(room.House.Facing);
+                var actor=walkers[town.Workers.IndexOf(worker)];
+                roomWalker.localRotation=Quaternion.Inverse(doorFacing)*actor.Body.transform.rotation;
+                stride=actor.Cycle;
+                roomWeight=actor.Weight;
+                roomRun=actor.Run;
+            }
         }
 
         public void ArriveOnLevel()
@@ -209,7 +221,31 @@ namespace Hills
         }
 
         float roomYaw;
-        public void FaceRoomExit(Site site) => RotateMap(roomYaw+90f*site.Facing-Yaw);
+        public void LeaveSill(bool animate)
+        {
+            RotateMap(roomYaw+90f*layout.House.Facing-Yaw);
+            if(town.Controlled>=0 && town.Controlled<walkers.Count)
+            {
+                var actor=walkers[town.Controlled];
+                actor.Body.transform.rotation=doorFacing*roomWalker.localRotation;
+                actor.Heading=actor.Body.transform.forward;
+                actor.Cycle=stride;
+                actor.Weight=roomWeight;
+                actor.Run=roomRun;
+            }
+            if(!animate || opening<=0 || layout.Feet!=layout.Door) { ShowOutside(); return; }
+            // Recover the centre on the terrain at the current camera bearing.
+            var pixel=View.WorldToScreenPoint(hallView.transform.position+hallView.transform.forward*105);
+            var ground=GroundAt(pixel);
+            Focus(ground.x,ground.y);
+            SetHiddenRoot(outsideVisitor,ref visitorRoot,null);
+            hallView.enabled=false;
+            View.enabled=true;
+            inside.depth=View.depth+1;
+            roomWalker.gameObject.SetActive(false);
+            closing=true;
+            StepSill(0,false);
+        }
         public void TurnRoom(int steps) => RotateRoom(90f*steps);
         public void RotateRoom(float degrees)
         {
@@ -246,12 +282,13 @@ namespace Hills
             {
                 roomWalker.localRotation=TurnBody(roomWalker.localRotation,step,dt);
                 var next=Vector3.MoveTowards(roomWalker.localPosition,foot,dt*3.1f);
-                stride+=Vector3.Distance(next,roomWalker.localPosition)*.8f;
+                stride=Repeat(stride+WalkCycle(Vector3.Distance(next,roomWalker.localPosition)*CutawayUnit,dt,false),1);
                 roomWalker.localPosition=next;
             }
             FrameCutaway(room);
             roomWeight=MoveTowards(roomWeight,step.sqrMagnitude>.0001f ? 1 : 0,dt*9);
-            roomRig?.Pose(stride,reduced ? 0 : roomWeight,Good.None,0);
+            roomRun=MoveTowards(roomRun,0,dt*6);
+            roomRig?.Pose(stride,reduced ? 0 : SmoothStep(0,1,roomWeight),Good.None,0,run:roomRun);
             OutfitTraveller(roomRig,roomWalker,ref roomBag);
             ShowChildren(room,arranging);
             FinishSupperFrame();

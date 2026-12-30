@@ -903,6 +903,7 @@ namespace Hills
                 world.Focus(point.x,point.y);
             }
             if(panel==Panel.Room) AdvanceRoom(dt);
+            world.StepSill(elapsed,reduced);
             if(panel==Panel.Cave)
             {
                 if(!town.Cave.Active) EndExpedition();
