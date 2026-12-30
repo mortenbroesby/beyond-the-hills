@@ -764,6 +764,8 @@ The [workplace comparison](openspec/changes/grow-river-meadow-life/tasks.md#busy
 
 [The winding bench](README.md#powered-equipment) shows the requested part and a supply or suspension rail. Work follows the engineer’s paid ticks, including hand operation when power runs short (17, 19, 20, 23).
 
+[The orchard cousins](README.md#orchard-cousins) link decisions 03, 05, 08, 13, 16, 18 and 27. Runa can mend a cart with one personal log. The same carpenter and apprentice can then visit the square. Offering a home remains a separate choice.
+
 [Ember turnips](README.md#ember-turnips) link decisions 05, 15, 16, 19, 20 and 27. In River Meadow, planting Mosgrim’s variety as Runa adds a lasting crop choice to village farms. The planner still chooses where and when to plant it.
 
 [Sindre’s lesson](README.md#sindres-lesson) connects Runa’s visits with village work under decisions 03, 05, 08, 14–17, 19, 20 and 27. A resident taught at the hall keeps the technique across role changes. The lesson shortens their iron smelt and leaves research, orders and material costs intact.

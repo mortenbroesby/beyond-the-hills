@@ -83,3 +83,24 @@ A planner SHALL see the offered home and be able to follow its new household fro
 - **WHEN** the book shows one recorded meeting with a friend living in the same cottage
 - **THEN** the book identifies them as housemates and retains the meeting date and place
 - **AND** first meetings between residents of different homes still show acquaintances
+
+### Requirement: Welcome the family Runa helped on the trail
+
+The game SHALL let Runa help a named carpenter and apprentice at the wild orchard and recognise them again at the village square.
+
+#### Scenario: An optional repair
+- **WHEN** Runa takes the apple seedling and chooses to give the cousins one log at the orchard
+- **THEN** their names and pack cost are shown, only her pack pays once and their cart can reach the village
+- **AND** walking, browsing, Back, a missing log, another resident, remote attempts and repeats cannot spend or enrol the pair
+
+#### Scenario: Two people on the road
+- **WHEN** a repair is saved, the village is founded or roles change
+- **THEN** both names stay the same without taking beds or food or becoming available as unrelated arrivals
+- **AND** the next eligible family morning at a free square brings those same two people without replacing a waiting visitor
+- **AND** recovery rejects duplicate, occupied or impossible reservations
+
+#### Scenario: Recognition is separate from admission
+- **WHEN** the planner or Runa sees the family at the square
+- **THEN** the cousins remember the repair and retain the normal options of shelter, settlement or farewell
+- **AND** missing beds or food block settlement, and declining or timing out ends the visit without another charge or automatic admission
+- **AND** an explicit welcome and reload retain the shared home, carpenter and apprentice skills and orchard memory without duplicating residents
