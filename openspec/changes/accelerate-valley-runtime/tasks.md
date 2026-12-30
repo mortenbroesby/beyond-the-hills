@@ -1,0 +1,5 @@
+- [ ] 1. Capture baseline workloads and identify repeated costs.
+- [ ] 2. Characterize seeded starts and reduce redundant generation work.
+- [ ] 3. Characterize busy ticks and reduce repeated simulation work.
+- [ ] 4. Check world refresh costs and verify any retained changes in packaged players.
+- [ ] 5. Compare replay, timings and allocations, run repository gates and record limitations.

@@ -1,0 +1,16 @@
+## ADDED Requirements
+
+### Requirement: Equivalent valley workloads
+The engine SHALL avoid redundant generation, simulation and presentation work while preserving observable results at the same inputs.
+
+#### Scenario: Start or restart
+- **WHEN** a seeded valley is generated again after another map
+- **THEN** terrain, crossings and starting state match fresh generation without stale data
+
+#### Scenario: Advance a village
+- **WHEN** opening, crowded and construction scenarios advance one day with identical inputs
+- **THEN** sampled state digests, work and outcomes match the baseline
+
+#### Scenario: Refresh a changing scene
+- **WHEN** a player moves the camera or residents and sites change after a steady frame
+- **THEN** the world reflects the current state on the same frame with unchanged detail
