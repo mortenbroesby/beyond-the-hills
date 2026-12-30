@@ -35,6 +35,11 @@ namespace Hills
             float top=y+banner-16;
             Outline(new Rect(x+width/2-111,top,222,39),FjordInk,Brass,18,1);
             Label(x,top,width,38,title,23,true,Cream,titleFont);
+            if(panel==Panel.Daily)
+            {
+                Outline(new Rect(x+10,y+9,143,33),FjordInk,Brass,14,1);
+                Label(x+10,y+9,143,33,$"Day {town.Day} · {town.CurrentSeason}",15,true,Gold,titleFont);
+            }
             x+=13; width-=26; y=top+48;
             switch(panel)
             {
@@ -360,6 +365,7 @@ namespace Hills
             var gain=town.Savings(w);
             var home=town.HomeOf(w);
             Portrait(town.Workers.IndexOf(w),x+6,y,48);
+            ManagementGauge(x+69,y+49,width-84,gain.Total/100f);
             Label(x+57,y,width-57,26,w.Name+" · "+(home==null ? "No bed" : "Home #"+home.Number),18,true,Gold);
             string reason=w.MissedMeals>0 ? "Hungry" : home==null ? "No bed" : "Cold night";
             Label(x+57,y+25,width-57,25,gain.Total==0 ? reason+" · Bonus paused" :
@@ -367,7 +373,7 @@ namespace Hills
             void Part(int line,string label,int points)
             {
                 float top=y+55+line*30;
-                if(line%2==0) Inset(new Rect(x,top,width,30),Walnut);
+                if(line%2==0) Box(new Rect(x,top+2,width,27),FjordInk,9);
                 Label(x,top,width-80,30,label,15);
                 Label(x+width-80,top,80,30,points>0 ? $"{points}%" : "—",16,true,points>0 ? Gold : Cream);
             }
@@ -440,20 +446,21 @@ namespace Hills
             page=Clamp(page,0,last);
             if(Button(x+width-104,y,104,showComfort ? "Meals" : "Comfort",true,size:15))
                 showComfort=!showComfort;
-            string section=showComfort ? "Home & table" : "Earlier → Latest";
+            string section=showComfort ? "Home comfort" : "Earlier → Latest";
             Label(x,y,width-110,43,$"{section}   ·   {page+1} / {last+1}",16,true,Gold);
             for(int i=page*4;i<Min(page*4+4,town.Villagers);i++)
             {
                 float top=y+49+i%4*60;
-                Inset(new Rect(x,top,width,59),Walnut);
+                Outline(new Rect(x,top,width,57),FjordInk,Line,12,1);
                 Worker w=i<town.Adults ? town.Workers[i] : null;
                 var child=w==null ? town.Children[i-town.Adults] : null;
                 var home=w==null ? town.ChildHome(child) : town.HomeOf(w);
                 var meals=w==null ? child.Meals : w.Meals;
                 string bed=home==null ? "No bed" : "Home #"+home.Number;
                 string name=w==null ? town.ChildName(child) : w.Name;
-                if(w!=null) Portrait(i,x+3,top+7,44);
-                Label(x+48,top+3,width-148,25,$"{name} · {bed}",15,true,Gold);
+                if(w!=null) Portrait(i,x+4,top+6,44);
+                else HouseholdIcon(HouseholdMark.Child,x+4,top+6,44);
+                Label(x+50,top+2,width-150,25,$"{name} · {bed}",16,true,Gold,titleFont);
                 string dishes=meals.Latest==Plate.None ? "Awaiting supper" :
                     $"{Dish(meals.Earlier)} → {Dish(meals.Latest)}";
                 if(showComfort)
@@ -461,7 +468,19 @@ namespace Hills
                     dishes=home==null ? "Hall floor" : home.Furnished ? "Furnished" : "Plain home";
                     if(w!=null && town.SharingBonus(w)) dishes+=" · Shared loaf";
                 }
-                Label(x+42,top+28,width-136,26,dishes,14);
+                if(showComfort) ManagementIcon(ManagementArt.Bed,x+50,top+27,27);
+                else
+                {
+                    var mark=meals.Latest switch {
+                        Plate.Packed=>HouseholdMark.Packed, Plate.Bread=>HouseholdMark.Bread,
+                        Plate.Fish=>HouseholdMark.Fish, Plate.Smoked=>HouseholdMark.Smoked,
+                        Plate.Berries=>HouseholdMark.Berries, Plate.Roots=>HouseholdMark.Roots,
+                        _=>HouseholdMark.Bowl
+                    };
+                    HouseholdIcon(mark,x+50,top+27,27);
+                }
+                Label(x+78,top+25,width-176,30,dishes,Measure(dishes,14,width-176).y>25 ? 13 : 14,
+                    true,!showComfort && meals.Latest==Plate.Missed ? Gold : Cream);
                 int saving=w==null ? 0 : town.WorkSaving(w);
                 string reason=w==null ? "Growing" : w.MissedMeals>0 ? "Hungry" : home==null ? "No bed" :
                     town.ColdWork ? "Cold night" : meals.Varied && meals.Latest==Plate.Smoked ? "Both" :
@@ -500,11 +519,14 @@ namespace Hills
             if(smoking) food=$"{town.Fish} fish · {town.SmokedFish} smoked · "+
                 (town.PackedSupper ? "Packed" : $"Bread {town.Available(Good.Bread)}/{town.SupperCost}");
             if(town.Berries>0) food=$"{town.Berries} foraged · {town.Fish+town.SmokedFish} fish · "+(town.PackedSupper?"Packed":$"Bread {town.Available(Good.Bread)}/{town.SupperCost}");
-            Label(x,y,width,34,$"{food}   ·   Beds {town.Beds}/{town.Villagers}",town.Berries>0?14:smoking?15:17,true,Gold);
+            HouseholdIcon(HouseholdMark.Bread,x,y+3,34);
+            Label(x+36,y,width-131,35,food,Measure(food,15,width-131).y>30 ? 13 : 15,true,Cream);
+            ManagementIcon(ManagementArt.Bed,x+width-91,y+2,35);
+            Label(x+width-55,y,55,35,$"{town.Beds}/{town.Villagers}",16,true,Gold,titleFont);
             int remaining=SimulationClock.NormalSeconds(Town.SupperTick-town.DayTick);
             string meal=town.DayTick<Town.SupperTick ? $"Supper in {remaining/60}:{remaining%60:00}" : "Supper served";
             if(town.Day>1 || town.DayTick>=Town.SupperTick) meal+=$"   ·   Last meal {town.LastSupper}/{town.LastDiners} fed";
-            Label(x,y+32,width,32,meal,16);
+            Label(x,y+34,width,30,meal,16,true,Gold,titleFont);
             float col=(width-6)/2;
             bool paged=town.Villagers>8;
             int first=paged && page>=2 && (page-1)*8<town.Villagers ? (page-1)*8 : 0;
@@ -513,14 +535,15 @@ namespace Hills
             for(int i=first;i<end;i++)
             {
                 float left=x+(i%2)*(col+6), top=y+69+((i-first)/2)*rowHeight;
-                Inset(new Rect(left,top,col,rowHeight-3),Walnut);
+                Outline(new Rect(left,top,col,rowHeight-2),FjordInk,Line,12,1);
                 if(i>=town.Adults)
                 {
                     var child=town.Children[i-town.Adults];
                     var cottage=town.ChildHome(child);
                     string place=cottage==null ? "Floor" : "#"+cottage.Number;
-                    Label(left,top+2,col,20,$"{town.ChildName(child)} · {place}",15,true,Gold);
-                    Label(left,top+21,col,21,child.Missed>0 ? "Child · Hungry" :
+                    HouseholdIcon(HouseholdMark.Child,left+4,top+4,36);
+                    Label(left+41,top+2,col-42,20,$"{town.ChildName(child)} · {place}",15,true,Gold,titleFont);
+                    Label(left+41,top+21,col-42,21,child.Missed>0 ? "Child · Hungry" :
                         $"Child · {child.Nights}/{Town.GrowingNights} nights",14);
                     continue;
                 }
@@ -528,9 +551,10 @@ namespace Hills
                 Portrait(i,left+2,top+(rowHeight-44)/2,42);
                 Site home=town.HomeOf(w);
                 string bed=home==null?"Floor":"#"+home.Number;
-                Label(left+43,top+2,col-44,23,w.Name+" · "+bed,15,true,Gold);
+                Label(left+43,top+2,col-44,23,w.Name+" · "+bed,15,true,Gold,titleFont);
                 string state=w.Warnings>0 ? $"! {w.Warnings}/{Town.WarningLimit}" : w.Task==Work.Sleeping ? "Asleep" : w.MissedMeals>0 ? "Hungry" : town.Profession(w) ?? town.Mood(w);
-                Label(left+41,top+20,col-42,24,$"{town.Happiness(w)}% · {state}",14,true,w.Warnings>0 ? Gold : Cream);
+                string mood=$"{town.Happiness(w)}% · {state}";
+                Label(left+41,top+20,col-42,24,mood,Measure(mood,14,col-42).y>24 ? 12 : 14,true,w.Warnings>0 ? Gold : Cream);
             }
             float third=(width-12)/3;
             if(Button(x,y+255,paged ? third : width-third-6,"Families",size:16)) { Open(Panel.Families); return; }
