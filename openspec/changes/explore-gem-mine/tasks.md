@@ -112,3 +112,7 @@ ProofMac mine-header originally failed with Missing Map. It now passes at 390×8
 - [x] Verify Journal → pack → Back → gemstones → Back without moving Runa.
 
 ProofMac mine-header passed the journal pack round trip, settings, clock, pause and return home at 390×844, 844×390 and 1280×720. The surface and underground checks now share the same target assertions.
+
+## Expedition Field kit
+- [ ] Share the personal dock, preserve contextual actions and check Pack, Actions and Back.
+- [ ] Inspect portrait, landscape and desktop player views, mining and shop entry.

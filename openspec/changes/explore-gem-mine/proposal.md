@@ -58,3 +58,7 @@ Keep the familiar valley clock and navigation in the mine, with local informatio
 
 ## Consistent navigation
 Use the same three navigation icons as on the surface, retaining read-only access to the pack.
+
+## Carry the Field kit into the mine
+
+Runa should keep her ordinary bottom controls underground, with supplies and cave options at hand even between seams.
