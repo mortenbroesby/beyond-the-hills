@@ -135,3 +135,9 @@ Run ProofMac on Unity 6000.3.31f1 with `-valleyScenario household-day`. The seed
 The household-day and dock scenarios passed at 390×844, 844×390 and 1280×720. The selected resident stays above or beside the card. The book and supper list contain their actions. The phone thumb moves and returns within the fixed base before and after founding. Desktop shows the action bar without the stick. These are scripted Mac windows. Physical touch, web and unaided discovery remain in M8.
 
 Next question for 2.3 — can the player see who moved in, recognise their windows and recover the same possessions and friendships?
+
+### Verification order for 2.3
+
+1. Check the offered home against the completed cottage. Withdraw beds or food and retry. Compare planner and personal acceptance.
+2. Follow the actual walk to the doorstep, close the card and inspect the new household. Compare empty and occupied windows.
+3. Save and recover identities, private goods, public totals and meetings. Replay the player and dock at phone and desktop sizes and check the full suite.

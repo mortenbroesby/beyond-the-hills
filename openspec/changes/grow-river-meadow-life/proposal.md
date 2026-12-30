@@ -29,3 +29,7 @@ Under decisions 08, 13, 18, 19, 28 and 30, friends should be recognisable by the
 Decision 27. The existing companion line indexes a site for every non-idle pair. Public outings instead have no site index. Following friends to the Lantern would therefore throw before the player could see their destination. Include the villager card and neighbour book presentation in this story.
 
 The first packaged replay also showed “Workplace” below “Asleep at home”. Identify the cottage as home during the return and sleep phases.
+
+### M2.3 · See the cousins settle
+
+The square checks for two beds in one place but the ready line hides which home. Accepting returns the planner to the cart as the cousins leave. Connect the existing welcome to the numbered home, follow view and household windows. Keep the existing meal check, player consent and private property rules.
