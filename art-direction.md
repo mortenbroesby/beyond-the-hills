@@ -180,6 +180,8 @@ Compare the same village at [noon](https://github.com/mortenbroesby/beyond-the-h
 
 ## Building interiors
 
+The [village hall](captures/HallCutaway/Council.png) is the first trial of an interior grounded in the valley. Compare the [previous room](captures/HallCutaway/Before.png) with the [same chest at night](captures/HallCutaway/RoomRelease.png). Follow the threshold along the woven runner and keep the chart desk, hearth and blue lids distinct at [phone size](captures/HallCutaway/WalkIn.png), [in landscape](captures/HallCutaway/Landscape.png) and [between turns](captures/HallCutaway/Oblique.png). The exterior is a still view of the surrounding terrain refreshed as the camera turns. Direct steering through the doorway works in both directions. Other buildings keep their existing interiors.
+
 Compare [both cottages at four bearings](captures/Architecture/README.md) with their rooms. The owner approved both cottage designs after milestone 2.
 
 Use the outside silhouette as a guide to usable floor space. A broad barn should give Runa more walking room than a forager’s hut. The table or machinery occupies three squares across and two deep. Leave a route behind it. The near walls and everything attached to them cut away together as they turn toward the camera. Keep public chests blue and private chests red so they remain distinct from the scenery.

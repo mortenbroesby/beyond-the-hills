@@ -260,6 +260,73 @@ namespace Hills
                     if(StickCentre!=expected || steering && thumb.x!=36) throw new Exception("Anchor room joystick");
                     Shot(steering ? "RoomDrag" : "RoomRelease");
                     break;
+                case 20:
+                    Back();
+                    if(!world.View.enabled || visit!=null) throw new Exception("Leave hall after steering");
+                    BeginVillageProof();
+                    SelectSite(0,true);
+                    ExecuteMap(MapCommand.Inside,0);
+                    if(panel!=Panel.Room || !villageRoom || visit.House!=town.Sites[0])
+                        throw new Exception("Visit the village hall from its inspector");
+                    Shot("Council");
+                    break;
+                case 21: case 22: case 23: case 24:
+                    world.TurnRoom(1);
+                    AdvanceRoom(0);
+                    for(int cell=0;cell<visit.Cells;cell++)
+                        if(visit.ItemAt(cell)==Furnishing.Store && world.FurnitureCell(visit,world.ChestLidPixel(cell))!=cell)
+                            throw new Exception($"Hall chest {cell} lost its lid at turn {step-20}");
+                    Shot("Council"+(step-20));
+                    break;
+                case 25:
+                    world.RotateRoom(32);
+                    AdvanceRoom(0);
+                    Shot("Oblique");
+                    break;
+                case 26:
+                    Back();
+                    if(!world.View.enabled || visit!=null) throw new Exception("Restore village after room rotation");
+                    Shot("Outside");
+                    break;
+                case 27:
+                    StartSettlementProof();
+                    var walker=town.Workers[town.Controlled];
+                    Advance(.05f);
+                    stickInput=Vector2.right;
+                    Advance(.05f);
+                    if(panel!=Panel.Map) throw new Exception("Passing the hall opened it");
+                    walker.X=town.HomeX;
+                    walker.Z=town.HomeZ+1;
+                    walker.OffsetX=walker.OffsetZ=0;
+                    stickOrigin=StickCentre;
+                    steering=true;
+                    for(int i=0;i<80 && panel==Panel.Map;i++)
+                    {
+                        stickInput=Vector2.down;
+                        Advance(.05f);
+                    }
+                    if(panel!=Panel.Room || !steering || visit.Feet!=visit.Door)
+                        throw new Exception($"Walk into hall at {walker.FootX},{walker.FootZ} gate {town.HomeX},{town.HomeZ} {panel}");
+                    Shot("WalkIn");
+                    break;
+                case 28:
+                    stickInput=Vector2.up;
+                    Advance(.2f);
+                    if(visit.Feet==visit.Door) throw new Exception("Continue into hall");
+                    AdvanceRoom(1);
+                    world.RotateRoom(180);
+                    AdvanceRoom(0);
+                    steering=true;
+                    stickInput=Vector2.down;
+                    Advance(.2f);
+                    AdvanceRoom(1);
+                    stickInput=Vector2.down;
+                    Advance(.05f);
+                    if(panel!=Panel.Map || visit!=null || !steering || !world.View.enabled)
+                        throw new Exception("Walk out of hall");
+                    steering=false;
+                    Shot("WalkOut");
+                    break;
             }
             return ProofAction.Hold;
         }

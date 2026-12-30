@@ -692,6 +692,8 @@ namespace Hills
             if(town.BrokenBoulders.Count>broken)
                 Notice($"+{Town.BoulderYield} stone · {town.Workers[town.Player].Count(Good.Stone)} in pack");
             AdvanceSession(seconds);
+            if(seconds>0 && !busy && input.Drive!=Vector2.zero && panel==Panel.Map)
+                WalkIntoHall(input.Drive);
             bool steeringRuna=panel==Panel.Map && input.Drive!=Vector2.zero && town.GuidingHero;
             bool trackStep=world.TrackSteering(steeringRuna);
             UpdatePresentation(dt,elapsed ?? dt,input.FollowResident,trackStep,seconds);
@@ -1049,8 +1051,14 @@ namespace Hills
             bool up=touch ? finger.phase==TouchPhase.Ended : Input.GetMouseButtonUp(0);
             if(touch && WalkingMode && site<0)
             {
-                var delta=HudPoint(point)-StickCentre;
-                if(down && delta.magnitude<61) { steering=true; dragging=false; }
+                var delta=HudPoint(point)-(steering ? stickOrigin : StickCentre);
+                if(down && delta.magnitude<61)
+                {
+                    stickOrigin=StickCentre;
+                    stickFinger=finger.fingerId;
+                    steering=true;
+                    dragging=false;
+                }
                 if(steering)
                 {
                     if(up) steering=false;

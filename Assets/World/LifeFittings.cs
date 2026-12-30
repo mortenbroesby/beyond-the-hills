@@ -119,10 +119,10 @@ namespace Hills
                         Block(x,1.29f,-.265f,.075f,1.24f,.05f,Gold);
                         Block(x,1.47f,-.265f,.49f,.07f,.05f,Gold);
                     }
-                    Disc(0,1.26f,-.25f,.56f,Iron,Gold);
-                    Disc(0,1.26f,-.32f,.49f,Iron,feature?Spruce:wine);
-                    for(int i=0;i<4;i++) Tilt(0,1.26f,-.37f,.79f,.054f,.025f,i*45,flax);
-                    Disc(0,1.26f,-.47f,.18f,Ochre,Gold);
+                    Disc(0,1.53f,-.25f,.405f,Iron,Gold);
+                    Disc(0,1.53f,-.32f,.36f,Iron,Spruce);
+                    for(int i=0;i<4;i++) Tilt(0,1.53f,-.37f,.60f,.038f,.025f,i*45,flax);
+                    Disc(0,1.53f,-.43f,.12f,Ochre,Gold);
                     break;
                 case Kind.Bakery:
                     if(!feature)
@@ -309,7 +309,7 @@ namespace Hills
             switch(kind)
             {
                 case Kind.Hall:
-                    Table(Spruce,Bark);
+                    CouncilDesk();
                     // Raised sample shelf behind the chart and its survey pins.
                     for(int i=-1;i<=1;i+=2)
                     {
