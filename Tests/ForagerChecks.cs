@@ -228,11 +228,16 @@ static class ForagerChecks
         t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
         hut=t.Sites[1];
         Check(t.ValidForaging() && hut.Patches[0].Pending,"Restore a distant planting order");
+        hut.Patches[0].Picked=true;
+        Check(!t.ValidForaging(),"A pending stake cannot have a mature canopy");
+        hut.Patches[0].Picked=false;
         Until(t,()=>hut.Patches.Count==4 && !hut.Patches[0].Pending);
         Check(hut.Patches[0].Age>0 && !hut.Patches[0].Ripe && t.ValidForaging(),"Three starters plus a growing bush");
         hut.Patches[0].Age=BerryPatch.Ripen;
         Until(t,()=>t.HutWorker(hut)?.Basket==true);
         Check(!hut.Patches[0].Ripe && t.Berries==0 && t.ValidForaging(),"Distant harvest returns physically");
+        t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
+        Check(t.ValidForaging() && t.Sites[1].Patches[0].Picked,"A picked bush retains its canopy");
         Until(t,()=>t.Berries==1);
     }
 
