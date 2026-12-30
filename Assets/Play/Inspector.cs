@@ -154,7 +154,7 @@ namespace Hills
                 (town.Sites[site].Kind is Kind.Farm or Kind.Woodcutter || Personal && town.Sites[site].Outdoor))
                 x=24;
             if(!narrow && follow>=0 && !town.Workers[follow].Adventurer) x=24;
-            int extra=editingField && SelectedSite?.Kind==Kind.Farm ? 53 :
+            int extra=editingField && SelectedSite?.Kind==Kind.Farm ? 125 :
                 editingOrders && SelectedSite?.HasOrders==true ? 72 : 0;
             bool villager=follow>=0 && !town.Workers[follow].Adventurer && !Town.Travelling(town.Workers[follow]);
             if(follow>=0 && !town.Workers[follow].Adventurer && town.NeighboursOpen) extra=48;

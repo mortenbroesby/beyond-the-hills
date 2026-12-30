@@ -228,11 +228,25 @@ namespace Hills
             }
         }
 
-        enum InspectorMark { Orders, Pause, Resume, Drive, Staff, Book, Hammer, Grain, Logs, Fields, Axe, Priority, None }
-        Texture2D inspectorMarks;
+        enum InspectorMark { Orders, Pause, Resume, Drive, Staff, Book, Hammer, Grain, Logs, Fields, Axe, Priority, Wheat, Barley, Carrot, Potato, None }
+        Texture2D inspectorMarks,managementMarks;
+        Texture2D ManagementMarks => managementMarks ? managementMarks : managementMarks=Resources.Load<Texture2D>("ManagementMarks");
+        enum ManagementArt { Wheat, Barley, Carrot, Potato, Battery, Motor, Bed, Chest, Construction }
+
+        void ManagementIcon(ManagementArt art,float x,float y,float side)
+        {
+            float pitch=ManagementMarks.width/3f;
+            int tile=(int)art;
+            Sprite(new Rect(x,y,side,side),ManagementMarks,new Rect(tile%3*pitch,tile/3*pitch,pitch,pitch));
+        }
 
         InspectorMark WorkplaceMark(MapCommand command)
         {
+            if(editingField) return command switch {
+                MapCommand.Wheat=>InspectorMark.Wheat, MapCommand.Barley=>InspectorMark.Barley,
+                MapCommand.Carrot=>InspectorMark.Carrot, MapCommand.Potato=>InspectorMark.Potato,
+                _=>InspectorMark.None
+            };
             if(!WorkplaceOpen) return InspectorMark.None;
             return command switch {
                 MapCommand.TraceWork=>BreadStage(SelectedSite.Kind) ? InspectorMark.Grain : InspectorMark.Logs,
@@ -285,6 +299,14 @@ namespace Hills
                 key.text=title;
             }
             int i=(int)mark;
+            if(i>=(int)InspectorMark.Wheat)
+            {
+                i-=(int)InspectorMark.Wheat;
+                var crop=(Image)key[0];
+                crop.image=ManagementMarks;
+                SetRegion(crop,new Rect(i%3/3f,(2-i/3)/3f,1f/3,1f/3));
+                return;
+            }
             SetRegion((Image)key[0],new Rect(i%4*.25f,(2-i/4)/3f,.25f,1f/3));
         }
 
@@ -295,7 +317,8 @@ namespace Hills
             bool active=false,bool enabled=true,int size=18,int arg=0,bool benchRow=false)
         {
             var mark=WorkplaceMark(command);
-            bool stacked=mark is InspectorMark.Drive or InspectorMark.Staff or InspectorMark.Book or
+            bool stacked=mark is InspectorMark.Wheat or InspectorMark.Barley or InspectorMark.Carrot or InspectorMark.Potato or
+                InspectorMark.Drive or InspectorMark.Staff or InspectorMark.Book or
                 InspectorMark.Hammer or InspectorMark.Fields or InspectorMark.Axe or InspectorMark.Priority;
             bool mainRow=WorkplaceOpen && command is MapCommand.Orders or MapCommand.Suspend or MapCommand.Batch or MapCommand.QueueIron;
             var r=new Rect(x,y,width,benchRow ? 82 : stacked ? 68 : mainRow ? 48 : 44);
