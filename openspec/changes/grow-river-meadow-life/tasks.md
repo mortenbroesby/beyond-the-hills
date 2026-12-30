@@ -418,3 +418,9 @@ The initial test yard at (5,4) violated the bridge margin and failed restore. Th
 Release simulation tests passed with automatic and named cover, rest, a second free position, withdrawal during a loaded return, suspension and reassignment. ProofMac `haul-bay` passed at 1280×720, 390×844 and 844×390. Compare [ready](../../../captures/WorkShifts/HaulReady.jpg) and [away](../../../captures/WorkShifts/HaulAway.jpg), [no porter](../../../captures/WorkShifts/HaulUnstaffed.jpg) and [suspension](../../../captures/WorkShifts/HaulSuspended.jpg). An appointed successor waits while the original driver takes [flour from the mill](../../../captures/WorkShifts/HaulInTransit.jpg) to [the bakery](../../../captures/WorkShifts/HaulUnloading.jpg). Restore keeps that claim. One unloading contact and one flour deposit release the position. No noise from changing the crew.
 
 Checked the cart wheels, gate and apron bounds and inspected eight bearings per size. The roof and nearby firs hide the bay from some directions. Turn toward the entrance to see both rails and the spare wheel. Desktop `haul-staff`, `food-cart`, `public-stores`, `yard-stops` and `bridge-margin` passed after #606. The preceding player also passed `service-work` and the full `bread-shift`. Mac windows and mixer contact checks only. Next compare household work and occupancy under W3.
+
+### Household fittings within W3
+
+- [ ] H1 Compare construction, vacancy, single and shared occupancy and furnishing at both six-bed homes. Preserve cottage details, entrances and stairs.
+- [ ] H2 Follow the carpenter to all four homes. Verify payment, loaded and delivered recovery, local contact, table support and unchanged beds.
+- [ ] H3 Check evening smoke, reduced motion and eight bearings at desktop and phone sizes. Replay existing home, service, arrival and bridge checks.
