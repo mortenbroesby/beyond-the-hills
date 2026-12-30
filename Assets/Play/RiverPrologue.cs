@@ -26,6 +26,9 @@ namespace Hills
         void BeginRiver()
         {
             if(reduced) return;
+            skipUntil=0;
+            filmPointer=Input.mousePosition;
+            filmStartFrame=Time.frameCount;
             landing=world.Centre;
             Vector3 Stream(int z)=>new Vector3(town.RiverX(z),0,z);
             // Fit the final tangent to the bank across the length of the hull.
@@ -215,6 +218,51 @@ namespace Hills
             Label(left,H-136,width,119,line,size,true,new Color(1,.96f,.86f,opacity),titleFont);
         }
 
+        float skipUntil;
+        Vector2 filmPointer;
+        int filmStartFrame;
+
+        void FilmInput()
+        {
+            if(Input.GetKeyDown(KeyCode.Escape)) { EndFilm(false); return; }
+            if(Time.frameCount==filmStartFrame) return;
+
+            // Publish the action on release so the revealing press can't also skip.
+            Vector2 point=Input.mousePosition;
+            bool touch=Input.touchCount>0;
+            bool held=touch || Input.GetMouseButton(0);
+            bool tapped=touch ? Input.GetTouch(0).phase==TouchPhase.Ended : Input.GetMouseButtonUp(0);
+            TrackFilmInput(point,held,tapped,Input.anyKeyDown);
+        }
+
+        void TrackFilmInput(Vector2 point,bool held,bool tapped,bool key)
+        {
+            bool moved=!held && (point-filmPointer).sqrMagnitude>=36;
+            if(tapped || moved || (!held && key) || (held && filmTime<skipUntil))
+                skipUntil=filmTime+4;
+            if(held || moved || tapped) filmPointer=point;
+        }
+
+        void FilmSkip()
+        {
+            if(filmTime>=skipUntil) return;
+            float alpha=SmoothStep(0,1,(skipUntil-filmTime)/.4f);
+            float height=Max(52,44/scale);
+            var hit=new Rect(W-96,0,96,height);
+            // Feather the caption shadow into the corner beyond the safe inset.
+            for(int i=0;i<16;i++)
+            {
+                float width=88+6*i;
+                float depth=height*.8f+4*i;
+                Box(Rect.MinMaxRect(W-width,-depth+fullScreen.y,fullScreen.xMax+width,depth),
+                    new Color(.02f,.06f,.1f,.048f*alpha),depth);
+            }
+            bool held=hit.Contains(pointer) && Input.GetMouseButton(0);
+            Label(hit.x+1,1,hit.width,height,"Skip",18,true,new Color(0,0,0,.8f*alpha),titleFont);
+            Label(hit.x,0,hit.width,height,"Skip",18,true,new Color(1,.96f,.86f,alpha*(held ? .65f : 1)),titleFont);
+            if(ActionAt(hit,"Skip")) EndFilm(false);
+        }
+
         void FilmHud()
         {
             float t=filmTime-LiveOffset;
@@ -238,7 +286,7 @@ namespace Hills
             // Fade through ink so the full-size painted skiff never overlaps the live one.
             if(filmTime<21.25f) MemoryPanel(filmTime);
             else if(filmTime<22) Box(fullScreen,new Color(Ink.r,Ink.g,Ink.b,(22-filmTime)/.75f),0);
-            if(MailButton(W-110,14,96,"Skip")) EndFilm(false);
+            FilmSkip();
         }
 
         void Envelope()

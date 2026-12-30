@@ -547,8 +547,8 @@ namespace Hills
 #endif
             if(InFilm)
             {
-                if(Input.GetKeyDown(KeyCode.Escape)) EndFilm(false);
-                else RunFilm(Min(.1f,Time.unscaledDeltaTime));
+                FilmInput();
+                if(InFilm) RunFilm(Min(.1f,Time.unscaledDeltaTime));
                 return;
             }
             ReadPlayerInput();
