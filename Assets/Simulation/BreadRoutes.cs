@@ -77,6 +77,9 @@ namespace Hills
             return true;
         }
 
+        internal enum FoodOption { Ineligible, Stocked, Reserved, Blocked, NoRoute, Reachable, Priority, Candidate, Selected }
+        partial void ObserveFood(Site source,Good good,int site,FoodOption result,float cost);
+
         // A job owns the receiver until delivery. No separate stock or reservation ledger.
         int Customer(Site source,Good good,bool anyReachable=false)
         {
@@ -89,15 +92,43 @@ namespace Hills
                 int i=DeliveryIndex(order);
                 if(i==0) continue; // Hall storage is a separate fallback.
                 var s=Sites[i];
-                if(!FoodDelivery.Accepts(s,good) || Stocked(i,ProductionCatalog.Building(s.Kind).Product)) continue;
-                if(FoodDelivery.Reserved(Workers,i) || !GateReachable(s)) continue;
+                if(!FoodDelivery.Accepts(s,good))
+                {
+                    ObserveFood(source,good,i,FoodOption.Ineligible,-1);
+                    continue;
+                }
+                if(Stocked(i,ProductionCatalog.Building(s.Kind).Product))
+                {
+                    ObserveFood(source,good,i,FoodOption.Stocked,-1);
+                    continue;
+                }
+                if(FoodDelivery.Reserved(Workers,i))
+                {
+                    ObserveFood(source,good,i,FoodOption.Reserved,-1);
+                    continue;
+                }
+                if(!GateReachable(s))
+                {
+                    ObserveFood(source,good,i,FoodOption.Blocked,-1);
+                    continue;
+                }
                 float time=TravelTime(source.GateX,source.GateZ,s.GateX,s.GateZ);
-                if(time<0) continue;
-                if(anyReachable || i==HaulPriority) return i;
+                if(time<0)
+                {
+                    ObserveFood(source,good,i,FoodOption.NoRoute,time);
+                    continue;
+                }
+                if(anyReachable || i==HaulPriority)
+                {
+                    ObserveFood(source,good,i,anyReachable ? FoodOption.Reachable : FoodOption.Priority,time);
+                    return i;
+                }
+                ObserveFood(source,good,i,FoodOption.Candidate,time);
                 if(time>=shortest) continue;
                 best=i;
                 shortest=time;
             }
+            ObserveFood(source,good,best,FoodOption.Selected,best<0 ? -1 : shortest);
             return best;
         }
 
