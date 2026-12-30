@@ -200,7 +200,7 @@ namespace Hills
             y+=PackExtra;
             Rule(x,y+181,324);
             var item=w.Slots[w.Selected];
-            string text=item.Empty ? w.Packed==0 ? "Pack a harvest or take hall supplies" : "Slots 1–6 appear on your quick bar" :
+            string text=item.Empty ? town.SoloJourney ? $"Slot {w.Selected+1}  ·  empty" : w.Packed==0 ? "Pack a harvest or take hall supplies" : "Slots 1–6 appear on your quick bar" :
                 item.Tool!=Gear.None ? ItemName(item)+(w.Selected==w.Equipped ? "  ·  equipped" : "  ·  tap to equip") :
                 $"{ItemName(item)}  ·  {item.Count} / {item.Limit}"+(item.Fresh>0 ? $"  ·  {item.Fresh} with seed" : "");
             if(movingSlot) text=splitSlot ? "Tap a slot for half the stack" : "Tap a slot to move, stack or swap";
