@@ -350,7 +350,7 @@ namespace Hills
             }
             var footer=Part(body,"footer");
             DialogAction(footer,"About & roadmap",OpenRoadmap,size:narrow?15:17);
-            ReturnAction(footer,playing?"Resume valley":"Back",size:playing ? 17 : 20);
+            ReturnAction(footer,!playing ? "Back" : settingsOrigin==Panel.Cave ? "Resume mine" : "Resume valley",size:playing ? 17 : 20);
         }
 
         string RemovalSummary(Site s)

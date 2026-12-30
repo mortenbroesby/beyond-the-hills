@@ -80,26 +80,19 @@ namespace Hills
         void CaveHud()
         {
             var c=town.Cave;
-            float width=Mathf.Min(W-16,470),x=(W-width)/2;
-            HudPanel(x,6,width,93);
-            if(Button(x+8,13,110,"Return home",size:15)) { EndExpedition(); return; }
-            Label(x+120,12,width-218,44,c.Name,18,true,Gold,titleFont);
-            if(Button(x+width-90,13,82,paused ? "Resume" : "Pause",size:15)) paused=!paused;
-            Outline(new Rect(x+8,60,width-16,32),FjordInk,Line,14,1);
-            if(paused || Time.unscaledTime<mineMessageUntil)
-                Label(x+12,60,width-24,32,paused ? "Paused" : mineMessage,15,true,Cream);
+            TrailHeader();
+            if(panel!=Panel.Cave) return;
+            bool wide=W>=850;
+            float width=wide ? Mathf.Min(510,W-460) : Mathf.Min(W-16,470),x=(W-width)/2,top=wide ? 6 : 71;
+            Outline(new Rect(x,top,width,58),FjordInk,Brass,14,1);
+            if(Button(x+6,top+7,96,"Return home",size:14)) { EndExpedition(); return; }
+            if(Button(x+width-80,top+7,74,paused ? "Resume" : "Pause",size:15)) paused=!paused;
+            if(Time.unscaledTime<mineMessageUntil)
+                Label(x+106,top+4,width-190,50,mineMessage,15,true,Cream);
             else
             {
-                ActionIcon(x+18,61,29,MarkArt.Mine);
-                Label(x+50,60,87,32,$"Level {c.Level+1}/{GemMine.Levels}",16,true);
-                Label(x+137,60,width-305,32,$"{c.FoundCount}/{GemMine.Levels} gems",15,true,Gold);
-                for(int i=0;i<GemMine.Levels;i++)
-                {
-                    float centre=x+width-151+i*24;
-                    bool found=c.Found(i);
-                    Box(new Rect(centre-11,65,22,22),found ? Pine : Moss,11);
-                    if(found) GemIcon(i,centre,76,23,true);
-                }
+                Label(x+106,top+3,width-190,26,c.Name,16,true,Gold,titleFont);
+                Label(x+106,top+29,width-190,24,$"Level {c.Level+1}/{GemMine.Levels}   ·   {c.FoundCount}/{GemMine.Levels} gems",14,true,Cream);
             }
             WalkControls();
 

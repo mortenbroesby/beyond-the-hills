@@ -35,7 +35,7 @@ namespace Hills
             var sky=ClockBounds;
             Picture(new Rect(sky.x+1,sky.y+1,sky.width-2,sky.height-2),world.FieldClock());
             if(end>0 && !SplitHeader) navigationRim=rim;
-            float x=end>0 && town.FoundedVillage ? (WideControls ? 92 : 108) : 76;
+            float x=end>0 && town.FoundedVillage && panel!=Panel.Cave ? (WideControls ? 92 : 108) : 76;
             bool triple=end>0 && WideControls && !paused;
             string phase=town.MoonUp ? "Night" : town.Phase;
             string time=$"{town.Hour:00}:{town.Minute:00}";
@@ -46,15 +46,20 @@ namespace Hills
 
         void TrailHeader()
         {
-            bool navigation=!town.SettlersComing && !town.BuildingStop && !target.HasValue &&
+            bool cave=panel==Panel.Cave;
+            bool navigation=cave || !town.SettlersComing && !town.BuildingStop && !target.HasValue &&
                 (trailPage==TrailPage.Walk || (town.FoundedVillage && trailPage==TrailPage.Actions)) &&
                 (town.SoloJourney || (!orders && site<0 && follow<0 && tool==Tool.Inspect && gardenTool==PlotKind.Walk));
-            bool playback=navigation && WideControls && !town.SoloJourney;
+            bool playback=!cave && navigation && WideControls && !town.SoloJourney;
             TrailClock(playback ? 294 : navigation && !SplitHeader ? W-8 : 0);
-            bool clockAvailable=trailPage==TrailPage.Walk && (town.SoloJourney ||
+            bool clockAvailable=cave || trailPage==TrailPage.Walk && (town.SoloJourney ||
                 (!orders && site<0 && follow<0 && tool==Tool.Inspect && gardenTool==PlotKind.Walk));
             if(!clockAvailable) skyMenu=false;
-            else if(ActionAt(ClockBounds,"Sky clock")) skyMenu=!skyMenu;
+            else if(ActionAt(ClockBounds,"Sky clock"))
+            {
+                if(cave) { InspectMine(MinePage.Clock); return; }
+                skyMenu=!skyMenu;
+            }
             if(skyMenu)
             {
                 HudPanel(10,71,162,town.SoloJourney ? 110 : town.NeighboursOpen ? 260 : 210);
@@ -65,11 +70,12 @@ namespace Hills
                 if(!playback && Button(18,129,146,showTrailTime ? "Hide time" : "Show time",size:16))
                     TogglePreference(TrailTimeKey,ref showTrailTime);
             }
-            if(town.SettlersComing) return;
+            if(town.SettlersComing && !cave) return;
+            bool village=town.FoundedVillage && !cave;
             if(navigation)
             {
                 if(SplitHeader)
-                    navigationRim=Outline(new Rect(town.FoundedVillage ? W-174 : W-224,6,town.FoundedVillage ? 168 : 218,60),FjordInk,Brass,15);
+                    navigationRim=Outline(new Rect(village ? W-174 : W-224,6,village ? 168 : 218,60),FjordInk,Brass,15);
                 if(playback)
                 {
                     Box(new Rect(190,18,1,36),Brass,0);
@@ -92,14 +98,23 @@ namespace Hills
                 if(hot) Box(bounds,Moss,18);
                 float inset=hot && Input.GetMouseButton(0) ? 5 : 3;
                 Picture(new Rect(bounds.x+inset,bounds.y+inset,44-2*inset,44-2*inset),mapIcon);
-                if(ActionAt(bounds,"Map")) { Open(Panel.MeadowMap); return; }
+                if(ActionAt(bounds,"Map"))
+                {
+                    if(cave) InspectMine(MinePage.Chart);
+                    else Open(Panel.MeadowMap);
+                    return;
+                }
             }
             JournalKey(W-114,12);
-            if(!town.FoundedVillage)
+            if(!village)
             {
                 var role=new Rect(W-216,14,44,44);
-                Portrait(town.Player,role.x,role.y,role.width);
-                if(ActionAt(role,"Runa")) ShowInnPage(InnPage.Care);
+                Portrait(cave ? town.Adventurer : town.Player,role.x,role.y,role.width);
+                if(ActionAt(role,"Runa"))
+                {
+                    if(cave) InspectMine(MinePage.Runa);
+                    else ShowInnPage(InnPage.Care);
+                }
             }
         }
 

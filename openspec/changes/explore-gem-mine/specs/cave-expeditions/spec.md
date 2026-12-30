@@ -163,3 +163,16 @@ The mine SHALL have peaceful environmental motion and an original underground sc
 - **WHEN** Runa waits near the crossing
 - **THEN** several very small near-black spiders climb the stone faces independently
 - **AND** nearby spiders retreat when approached, without combat, prompts or movement blocking
+
+### Requirement: Familiar navigation underground
+
+The mine SHALL retain Runa’s regular top bar with expedition-specific destinations.
+
+#### Scenario: Check the expedition
+- **WHEN** Runa opens the portrait, map, journal or settings underground and backs out
+- **THEN** she sees her status, the current gallery, the gemstone record or settings respectively and returns to the same expedition without moving or extracting
+
+#### Scenario: Control time and leave
+- **WHEN** the player uses the clock or adjacent mine controls
+- **THEN** the time display, pause and resume remain operable and only explicit departure ends the expedition
+- **AND** the top bar stays clear of the stick, extraction and merchant actions

@@ -51,3 +51,7 @@ Let sound lead Runa to a mineral pool. Reward stillness with glowworms and leave
 Replace the oversized pair with several very small near-black spiders climbing the stream bank rocks.
 
 Owner revision: Remove the flowing river from every mine level. Keep the still pools, light, sound and wildlife.
+
+## The normal top bar underground
+
+Keep the familiar valley clock and navigation in the mine, with local information and explicit return and pause controls.

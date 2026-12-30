@@ -332,6 +332,45 @@ namespace Hills
             if(town.Cave.Covered) throw new Exception("Cover remained");
         }
 
+        ProofAction CheckMineHeader(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    StartValley(null,Town.NewJourney(9));
+                    WalkIntoCave();
+                    Shot("Arrival"); break;
+                case 2:
+                    GuestAction("Map"); Shot("Chart"); break;
+                case 3:
+                    GuestAction("Back"); GuestAction("Journal"); Shot("Journal"); break;
+                case 4:
+                    GuestAction("Back"); GuestAction("Runa"); Shot("Runa"); break;
+                case 5:
+                    Back(); GuestAction("Settings");
+                    if(panel!=Panel.Settings) throw new Exception("Mine settings");
+                    Shot("Settings"); break;
+                case 6:
+                    Back(); GuestAction("Sky clock"); Shot("Clock"); break;
+                case 7:
+                    GuestAction("Pause");
+                    if(panel!=Panel.Cave || !paused || !town.Cave.AtArrival || !town.Cave.Ready)
+                        throw new Exception("Header changed expedition");
+                    Shot("Paused"); break;
+                case 8:
+                    GuestAction("Resume");
+                    MinePosition(2,18);
+                    if(ShowProofStick) { steering=true; Steer(Vector2.right*36); }
+                    Shot("Threshold"); break;
+                case 9:
+                    steering=false; stickInput=Vector2.zero;
+                    GuestAction("Return home");
+                    if(town.Cave.Active || panel!=Panel.Map) throw new Exception("Return from expedition");
+                    Shot("Returned"); break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckGemMine(int step)
         {
             if(step==1)
