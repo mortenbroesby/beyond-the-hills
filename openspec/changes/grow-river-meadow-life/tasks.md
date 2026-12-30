@@ -391,6 +391,10 @@ Passed desktop bridge-margin, winding, utility-yards, wind-power, steam, worksho
 
 ### Root crops within W3
 
-- [ ] V1 Compare hoeing and the two-hand lift for carrots and potatoes, including interruption, restore and reduced motion.
-- [ ] V2 Follow both baskets to the gate, check seed, pantry, grain stock and local sound boundaries.
-- [ ] V3 Inspect eight bearings at desktop and phone sizes. Replay grain binding, field orders, supper and the bridge margin.
+- [x] V1 Compare hoeing and the two-hand lift for carrots and potatoes, including interruption, restore and reduced motion.
+- [x] V2 Follow both baskets to the gate, check seed, pantry, grain stock and local sound boundaries.
+- [x] V3 Inspect eight bearings at desktop and phone sizes. Replay grain binding, field orders, supper and the bridge margin.
+
+ProofMac passed `carrot-lift` and `potato-lift` at 1280×720, 390×844 and 844×390. Compare the [first lift](../../../captures/WorkShifts/CarrotLow.jpg), [rising basket](../../../captures/WorkShifts/CarrotRising.jpg) and [interruption](../../../captures/WorkShifts/CarrotInterrupted.jpg) with the [potato basket](../../../captures/WorkShifts/PotatoTurn13.jpg), [last lift](../../../captures/WorkShifts/PotatoHigh.jpg) and [restored load](../../../captures/WorkShifts/PotatoReturned.jpg). Inspected eight bearings per crop and size. At Turn15 a foreground roof partly obscures the lower body. Rotation reveals the full grip. Pause, reduced motion, mute, distance, time jumps and saves during lift, carry and after delivery passed. Sound checks count local contacts. Both crops credited one mixed seed and their respective two or four portions once with grain storage full.
+
+`dotnet run --project Tests -c Release` and desktop `grain-bind`, `roots`, `fields`, `supper-plates`, `bridge-margin`, `outdoor-work` and `bread-work` passed. These were Mac windows. Web and device checks remain outside this run. Next compare public and warehouse supplies under W3.
