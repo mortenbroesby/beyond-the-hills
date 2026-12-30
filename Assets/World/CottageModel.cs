@@ -114,6 +114,13 @@ namespace Hills
         internal Mesh RoomFloor(RoomVisit room)
         {
             float x=room.Width*.25f,z=room.Rows*.25f;
+            bool hall=VillageHall(room);
+            if(hall)
+            {
+                HallFoundation();
+                float scale=2*x/HallSpan;
+                for(int i=0;i<vertices.Count;i++) vertices[i]=(vertices[i]-HallDatum)*scale;
+            }
             var colours=RoomColours(room);
             Block(0,-.17f,0,x*2+.2f,.28f,z*2+.2f,Bark);
             int rows=room.Rows*2;
@@ -131,16 +138,19 @@ namespace Hills
                     end=x;
                 }
             }
-            for(int side=-1;side<=1;side+=2)
+            if(!hall)
             {
-                Block(side*(x+.08f),-.065f,0,.16f,.16f,z*2+.32f,Tar);
-                Block(0,-.065f,side*(z+.08f),x*2,.16f,.16f,Tar);
-                for(int i=0;i<room.Width;i++)
-                    Block((i-room.Width/2)*.5f,-.31f,side*(z+.04f),.49f,.26f,.2f,Weather(Slate));
-                for(int i=0;i<room.Rows;i++)
-                    Block(side*(x+.04f),-.31f,(i-room.Rows/2)*.5f,.2f,.26f,.49f,Weather(Slate));
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Block(side*(x+.08f),-.065f,0,.16f,.16f,z*2+.32f,Tar);
+                    Block(0,-.065f,side*(z+.08f),x*2,.16f,.16f,Tar);
+                    for(int i=0;i<room.Width;i++)
+                        Block((i-room.Width/2)*.5f,-.31f,side*(z+.04f),.49f,.26f,.2f,Weather(Slate));
+                    for(int i=0;i<room.Rows;i++)
+                        Block(side*(x+.04f),-.31f,(i-room.Rows/2)*.5f,.2f,.26f,.49f,Weather(Slate));
+                }
+                CutawaySill(x,z);
             }
-            CutawaySill(x,z);
             if(room.House.Kind==Kind.Windmill) MillHatch();
             EntryRug(0,.29f-z,colours.trim);
             return Join("Room floor");

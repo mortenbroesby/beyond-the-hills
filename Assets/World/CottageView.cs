@@ -198,7 +198,7 @@ namespace Hills
                 var approachFeet=Ground(feet.x,feet.y);
                 doorFacing=FacingRotation(room.House.Facing);
                 roomOrigin=BuildingModel.VillageHall(room)
-                    ? Ground(room.House.X,room.House.Z)+doorFacing*Vector3.forward*BuildingModel.HallCentre
+                    ? Ground(room.House.X,room.House.Z)+doorFacing*BuildingModel.HallDatum
                     : approachFeet-doorFacing*RoomPoint(room.Door)*CutawayUnit;
                 thresholdFeet=Quaternion.Inverse(doorFacing)*(approachFeet-roomOrigin)/CutawayUnit;
                 // Enter can also be chosen from beside or behind the hall. Start
@@ -298,8 +298,9 @@ namespace Hills
             Vector3 step=foot-roomWalker.localPosition;
             if(step.sqrMagnitude>.0001f)
             {
-                roomWalker.localRotation=TurnBody(roomWalker.localRotation,step,dt);
-                var next=Vector3.MoveTowards(roomWalker.localPosition,foot,dt*3.1f);
+                step.y=0;
+                if(step.sqrMagnitude>.0001f) roomWalker.localRotation=TurnBody(roomWalker.localRotation,step,dt);
+                var next=RoomStride(foot,dt*3.1f);
                 stride=Repeat(stride+WalkCycle(Vector3.Distance(next,roomWalker.localPosition)*CutawayUnit,dt,false),1);
                 roomWalker.localPosition=next;
             }
