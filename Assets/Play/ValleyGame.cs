@@ -593,6 +593,7 @@ namespace Hills
             ReadPlayerInput();
             if(playing && panel is Panel.Map or Panel.Room or Panel.Mine or Panel.Knowledge or Panel.Cave)
                 AdvanceFrame(Min(.25f,Time.unscaledDeltaTime));
+            else if(playing) world.StepSill(Min(.1f,Time.unscaledDeltaTime),reduced);
         }
 
         void ReadPlayerInput()

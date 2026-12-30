@@ -254,6 +254,7 @@ namespace Hills
                 case 17:
                     StartSettlementProof();
                     EnterRoom(town.Sites[0]);
+                    world.StepSill(.3f,false);
                     RoomTap(world.ChestLidPixel(visit.House.StoreCell));
                     if(selectedFurniture!=visit.House.StoreCell) throw new Exception("Select public lid");
                     Shot("SharedChest");
@@ -385,6 +386,7 @@ namespace Hills
                     if(Vector2.Distance(before,world.RoomPixel(visit.Feet))>2 ||
                        Mathf.Abs(world.RoomViewSize-PersonalZoom)>.001f)
                         throw new Exception($"Hall entry changed resident framing {before} to {world.RoomPixel(visit.Feet)} at {world.RoomViewSize}");
+                    world.StepSill(.3f,false);
                     Shot("ThresholdInside");
                     break;
                 case 34:
