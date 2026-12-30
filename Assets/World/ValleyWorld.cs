@@ -191,7 +191,7 @@ namespace Hills
                 ShowInvitedParty();
             }
             StackLogs(delta,reduced);
-            ShowBread();
+            ShowBread(reduced);
             ShowSecrets();
             RunMachines(reduced ? 0 : delta,reduced);
             RunMills(reduced ? 0 : delta);
