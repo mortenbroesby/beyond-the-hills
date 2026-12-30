@@ -262,8 +262,12 @@ namespace Hills
                     };
                 }
             }
-            var cells=FoodPlot(hut);
-            if(cells==null || !MarkBushes(Sites.IndexOf(hut),cells))
+            // These mid-season fixtures have a hand-painted garden. Keep the
+            // original delivery distances for the mill release replay.
+            var cells=new CropSquare[6];
+            for(int i=0;i<cells.Length;i++)
+                cells[i]=new CropSquare(hutX-3+i%3,hutZ+2+i/3);
+            if(!MarkBushes(Sites.IndexOf(hut),cells))
                 throw new InvalidOperationException("Missing berry patch");
             for(int i=0;i<hut.Patches.Count;i++)
             {

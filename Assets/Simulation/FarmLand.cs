@@ -23,8 +23,8 @@ namespace Hills
         CropSquare[] FoodPlot(Site site)
         {
             var yard=Yard(site.X,site.Z,site.Kind,site.Facing);
-            bool berries=site.Kind==Kind.Forager;
-            for(int count=berries ? 6 : 12;count>=6;count-=6)
+            if(site.Kind==Kind.Forager) return BerryOrders(site);
+            for(int count=12;count>=6;count-=6)
             {
                 int width=count==12 ? 4 : 3, depth=width-1;
                 for(int r=1;r<=5;r++)
@@ -38,11 +38,8 @@ namespace Hills
                         int left=site.GateX+dx-w/2, top=site.GateZ+dz-h/2;
                         var area=new GridFootprint(left*Subdivisions,top*Subdivisions,w*Subdivisions,h*Subdivisions);
                         if(yard.Overlaps(area) || !Inside(left,top) || !Inside(left+w-1,top+h-1) || CrowdsSquare(area) || Occupied(area)) continue;
-                        if(!berries)
-                        {
-                            var margin=WithVerge(area);
-                            if(CrowdsFarm(margin,site.Kind,site) || FieldIn(margin,site)) continue;
-                        }
+                        var margin=WithVerge(area);
+                        if(CrowdsFarm(margin,site.Kind,site) || FieldIn(margin,site)) continue;
                         var cells=new CropSquare[count];
                         for(int j=0;j<h;j++)
                         for(int i=0;i<w;i++)
