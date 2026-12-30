@@ -505,3 +505,9 @@ Every updated frame exceeded 33.3 ms. No paired tick plus refresh reached that t
 Desktop regressions passed for `bridge-margin`, `trade-contacts`, `trestle`, `service-work`, `furnace-contacts`, `outdoor-work`, `power-signals`, `fuel-rack`, `winding`, `barrel-sauna`, `home-fittings` and `food-cart`.
 
 After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes and desktop bridge-margin and chest-scale.
+
+### Delivery inspection within 3.2.1
+
+- [ ] T1 Select the worker and visible food cargo, read the current leg, quantity and both endpoints, and exercise Back, recovery, cancellation and handoff.
+- [ ] T2 Trace building loads and distinguish missing and incoming amounts on idle bakeries and unfinished sites.
+- [ ] T3 Check both roles, delegation and safe selection from a fresh start. Inspect the rendered cards and dock across three sizes with game-ui-review.

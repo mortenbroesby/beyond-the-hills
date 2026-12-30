@@ -64,3 +64,12 @@ An unfinished village building SHALL distinguish suspension and a missing next s
 #### Scenario: Fit the yard
 - **WHEN** the building faces any of the four directions
 - **THEN** the feet stay within the yard beside the gate without changing the route, stock, bridge clearance or footprint
+
+### Requirement: Read outstanding project deliveries
+
+The map SHALL distinguish materials on site, materials on the way and outstanding need.
+
+#### Scenario: Inspect a partly supplied project
+- **WHEN** a worker takes a construction load from village supply
+- **THEN** inspecting the load identifies the project and quantity and the project shows the remaining needs after assigned deliveries
+- **AND** cancellation, suspension, clearing, construction and completion cannot leave a misleading request
