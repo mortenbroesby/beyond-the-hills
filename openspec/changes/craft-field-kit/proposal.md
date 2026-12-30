@@ -32,3 +32,5 @@ Carry the selected illustrated option B through solo travel, confirming camp or 
 Extend the approved first journey to arriving mail, open letters, spoken exchanges and nearby actions. Make the speaker and the next action clear without changing what a tap does.
 
 Include the sealed arrival immediately after the river film as well as the optional HUD notice.
+
+Extend the illustrated personal interface to inventory, Craft and the trading post. Make it easier to distinguish carried items from store stock and to see what crafting or trading will cost.

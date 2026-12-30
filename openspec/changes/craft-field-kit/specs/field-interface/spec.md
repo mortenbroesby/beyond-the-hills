@@ -74,3 +74,18 @@ Personal prompts SHALL show the sender, speaker or action inside their own contr
 #### Scenario: Receiving the sealed letter
 - **WHEN** the river opening finishes
 - **THEN** the panel shows Signe, her wax seal and distinct Break the seal and Later actions, without accepting her request
+
+### Requirement: Personal supplies and exchange
+Inventory, crafting and trading SHALL identify the relevant stock, item or price before a player acts.
+
+#### Scenario: Inspect a pack
+- **WHEN** a player scrolls to the last slot
+- **THEN** the illustrated heading still shows actual occupancy and the scroll alone neither selects nor moves an item
+
+#### Scenario: Compare a recipe
+- **WHEN** a player opens Craft from a resident’s pack and chooses a tool
+- **THEN** the tool art, purpose and pack, hall and missing costs appear without spending supplies, and Back returns to the list on narrow layouts or the pack on wide layouts
+
+#### Scenario: Browse stock
+- **WHEN** a player views Stores and Ores at the trading post
+- **THEN** each row pairs the named stock and available count with its buy and sell prices, browsing leaves balances unchanged, and the receipt or issue remains visible after a trade attempt

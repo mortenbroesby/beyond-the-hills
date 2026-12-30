@@ -44,3 +44,10 @@ ValleyBuild.ProofMac passed quick-village and dock at 390×844, 844×390 and 128
 - [x] 5.4 Match the sealed arrival and verify both responses with river-opening.
 
 ValleyBuild.ProofMac passed mail, after-work and dock at 390×844, 844×390 and 1280×720. The integrated portrait run also passed river-opening, including Later, Break the seal, skipping and restoring. Inspected [player captures](../../../art-direction.md) for the sender, the inn, the campfire and the lower-left stick. Reading leaves the request unaccepted. Physical touch, WebGL and owner acceptance remain open.
+
+## 6. Pack, Craft and trading post
+
+- [ ] 6.1 Illustrate pack ownership, available food and occupancy without moving the scrolling grid.
+- [ ] 6.2 Group Craft recipes and pair the selected tool with its purpose and current cost.
+- [ ] 6.3 Align the merchant’s goods, prices and feedback while preserving other tabs and roles.
+- [ ] 6.4 Verify browsing and Back, inventory and public trade on packaged portrait, landscape and desktop layouts.
