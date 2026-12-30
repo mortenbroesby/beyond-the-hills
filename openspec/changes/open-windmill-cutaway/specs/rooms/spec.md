@@ -17,3 +17,7 @@ A completed village windmill SHALL offer a walk-through grinding floor at the pl
 - **WHEN** the visitor turns the view or uses the rack
 - **THEN** the near walls cut away and existing explicit grain and flour transfers remain usable
 - **AND** the outdoor sawmill and other interiors retain their access rules
+
+#### Scenario: The miller's tools
+- **WHEN** the player turns toward the mill walls
+- **THEN** a flour sieve, scoop and chalk marks give the miller a working space without occupying a floor cell or representing available stock
