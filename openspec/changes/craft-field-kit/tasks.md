@@ -1,7 +1,13 @@
 ## 1. Player interfaces
 
-- [ ] 1.1 Fit the Field kit and inspect anchored movement and actions.
-- [ ] 1.2 Fit the illustrated pack and verify end-to-end scroll, selection and actions.
-- [ ] 1.3 Show live sawmill information and check its controls.
-- [ ] 1.4 Illustrate the arrival and verify mail choices.
-- [ ] 1.5 Inspect player evidence at phone and desktop sizes and run strict checks.
+- [x] 1.1 Fit the Field kit and inspect anchored movement and actions.
+- [x] 1.2 Fit the illustrated pack and verify end-to-end scroll, selection and actions.
+- [x] 1.3 Show live sawmill information and check its controls.
+- [x] 1.4 Illustrate the arrival and verify mail choices.
+- [x] 1.5 Inspect player evidence at phone and desktop sizes and run strict checks.
+
+## Verification
+
+With River Meadow #530 integrated, the packaged Mac player passed dock, kit-ui and mail at 390×844, 844×390 and 1280×720. The role-tab and targets scenarios also passed at 390×844. Reviewed idle, drag and release frames in both phone orientations, the founded contextual controls, the compact solo controls, Signe’s arrival, a working sawmill and the pack at both ends. The pack proof exercises wheel and thumb scrolling and selects slot 24. No simulation changes.
+
+Ran python3 Tools/check-openspec.py origin/main and openspec validate --all --strict. Physical touch and WebGL remain untested in this pass. Owner review of the fitted controls in motion remains open.
