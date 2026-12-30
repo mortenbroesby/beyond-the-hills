@@ -18,13 +18,15 @@ namespace Hills
 
         Rect RoleBounds => new Rect(W-216,14,44,44);
 
+        static Rect ClockBounds => new Rect(10,6,156,60);
+
         void TrailClock()
         {
-            HudPanel(10,6,156,60);
-            Picture(new Rect(13,9,54,54),world.SkyClock());
-            Label(66,12,98,22,$"{town.CurrentSeason} {town.SeasonDay}",15,true,Cream);
+            zones.Add(ClockBounds);
+            Picture(ClockBounds,world.FieldClock());
+            Label(76,12,86,22,$"{town.CurrentSeason} {town.SeasonDay}",15,true,Cream);
             string phase=town.MoonUp ? "Night" : town.Phase;
-            Label(66,32,98,26,paused || panel==Panel.Planner ? "Paused" : showTrailTime ? $"{town.Hour:00}:{town.Minute:00}" : phase,17,true,Gold);
+            Label(76,32,86,26,paused || panel==Panel.Planner ? "Paused" : showTrailTime ? $"{town.Hour:00}:{town.Minute:00}" : phase,17,true,Gold);
         }
 
         void TrailHeader()
@@ -33,7 +35,7 @@ namespace Hills
             bool clockAvailable=trailPage==TrailPage.Walk && (town.SoloJourney ||
                 (!orders && site<0 && follow<0 && tool==Tool.Inspect && gardenTool==PlotKind.Walk));
             if(!clockAvailable) skyMenu=false;
-            else if(ActionAt(new Rect(10,6,156,60),"Sky clock")) skyMenu=!skyMenu;
+            else if(ActionAt(ClockBounds,"Sky clock")) skyMenu=!skyMenu;
             if(skyMenu)
             {
                 HudPanel(10,71,162,town.SoloJourney ? 110 : town.NeighboursOpen ? 260 : 210);
