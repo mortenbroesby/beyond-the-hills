@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Hills
@@ -81,9 +82,13 @@ namespace Hills
         partial void ObserveFood(Site source,Good good,int site,FoodOption result,float cost);
 
         // A job owns the receiver until delivery. No separate stock or reservation ledger.
-        int Customer(Site source,Good good,bool anyReachable=false)
+        int Customer(Site source,Good good,bool anyReachable=false,Worker carrier=null)
         {
             if(good is not (Good.Grain or Good.Flour)) return -1;
+            Span<int> ovens=stackalloc int[BatchOptions.Limit];
+            int count=0;
+            bool compare=good==Good.Flour && carrier!=null && carrier.Task==Work.Idle &&
+                DayTick<SupperTick && HaulPriority==0 && Priority==0 && source.HutFace<0 && source.StockTarget==0;
             int best=-1;
             float shortest=float.MaxValue;
             // Visit the preferred receiver once, then preserve site order on ties.
@@ -124,12 +129,54 @@ namespace Hills
                     return i;
                 }
                 ObserveFood(source,good,i,FoodOption.Candidate,time);
+                if(compare)
+                {
+                    if(count==ovens.Length || s.HutFace>=0 || s.StockTarget!=0) compare=false;
+                    else ovens[count++]=i;
+                }
                 if(time>=shortest) continue;
                 best=i;
                 shortest=time;
             }
+            if(good==Good.Flour && carrier!=null) ObserveReceipt(best,best,0,0);
+            if(compare && count>1)
+                best=SupperOven(source,carrier,best,ovens.Slice(0,count),ref shortest);
             ObserveFood(source,good,best,FoodOption.Selected,best<0 ? -1 : shortest);
             return best;
+        }
+
+        partial void ObserveReceipt(int nearest,int selected,int first,int other);
+
+        // Only divert a new automatic pickup if its normal trip misses supper entirely.
+        // The worker loop remains the sole owner of both the claim and later staffing.
+        int SupperOven(Site source,Worker carrier,int nearest,ReadOnlySpan<int> ovens,ref float tripSeconds)
+        {
+            if(PostIndex>=0 || FullSuppers()>0 || !CanStaffHut(Workers.IndexOf(carrier))) return nearest;
+            var roster=DispatchRoster();
+            Worker baker=null;
+            // All ovens have the same employment score. Keep the roster tie order.
+            for(int i=0;i<Adults;i++)
+            {
+                var w=Workers[i];
+                if(w==carrier || !roster.Available(w)) continue;
+                if(!CanStaffHut(i)) return nearest;
+                baker=w;
+                break;
+            }
+            if(baker==null) return nearest;
+            var options=CompareOvens(Sites.IndexOf(source),ovens,new BatchCrew(carrier,baker,carrier),SupperTick);
+            int current=ovens.IndexOf(nearest);
+            if(current<0 || options.Count==0 || options[current].Units>0) return nearest;
+            int winner=current;
+            for(int i=0;i<options.Count;i++)
+            {
+                var option=options[i];
+                if(option.Status!=BatchStatus.Conditional) return nearest;
+                if(option.Units>0 && option.First<options[winner].First) winner=i;
+            }
+            if(winner!=current) tripSeconds=(options[winner].Input-options[winner].Pickup)/20f;
+            ObserveReceipt(nearest,ovens[winner],options[current].First,options[winner].First);
+            return ovens[winner];
         }
 
         int DeliveryRoom(Good good,Worker ownClaim=null) => SpaceFor(good)-Claims.Inbound(good,ownClaim);
@@ -178,19 +225,16 @@ namespace Hills
             return (first,0);
         }
 
-        int FoodDestination(Site source,bool hasCarrier)
+        int FoodDestination(Site source,Worker carrier)
         {
             Good good=source.Ready;
             // A waiting source only needs to know whether any destination has
             // room. Don't search routes to ovens until someone can leave.
-            if(!hasCarrier) return DeliveryRoom(good)>0 ? 0 : Customer(source,good,anyReachable:true);
-            int target=Customer(source,good);
+            if(carrier==null) return DeliveryRoom(good)>0 ? 0 : Customer(source,good,anyReachable:true);
+            int target=Customer(source,good,carrier:carrier);
             if(target>0) return target;
             return DeliveryRoom(good)>0 && GateReachable(source) ? 0 : -1;
         }
-
-        partial void BeginComparison();
-        partial void CompareDelivery(Site source,Worker carrier,int target);
 
         void SendFood(Site source,Worker producer=null)
         {
@@ -198,9 +242,7 @@ namespace Hills
             PickupDecisions++;
 #endif
             var (carrier,slot)=ChooseFoodCarrier(source,producer);
-            BeginComparison();
-            int target=FoodDestination(source,carrier!=null);
-            CompareDelivery(source,carrier,target);
+            int target=FoodDestination(source,carrier);
             if(target<0)
             {
                 producer?.GoHome();

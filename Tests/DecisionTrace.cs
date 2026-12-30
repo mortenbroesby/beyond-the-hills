@@ -88,7 +88,8 @@ namespace Hills
         partial void ObserveFood(Site source,Good good,int site,FoodOption result,float cost)
         {
             Observation?.Option(this,source,good,site,result,cost);
-            if(result==FoodOption.Candidate && good==Good.Flour) Shadow?.Candidate(site);
+            if(Shadow!=null && good==Good.Flour && result==FoodOption.Priority)
+                Shadow.Flour=(site,site,"Keep normal route",0,0);
         }
     }
 }

@@ -4,80 +4,25 @@ namespace Hills
 {
     internal sealed class PlanningTrace
     {
-        internal readonly int[] Ovens=new int[BatchOptions.Limit];
-        internal int Count,Reviews,Orders,Attempts,Residents,Gap,Beds;
+        internal int Reviews,Orders,Attempts,Residents,Gap,Beds;
         internal (int Day,int Tick,int Beds,int Gap,int Review,int Round) Seventh;
         internal (Kind Current,Kind Proposed,int X,int Z,bool Ready,int Review,int Round,string Reason) Last;
         internal int Divergences;
         internal (int Beds,int Gap) ThirdDawn;
         internal bool Checking;
         internal (int Current,int Proposed,string Reason,int First,int Other) Flour;
-        internal void Candidate(int index)
-        {
-            if(Count<Ovens.Length) Ovens[Count]=index;
-            Count++;
-        }
     }
 
     public partial class Town
     {
         [NonSerialized] internal PlanningTrace Shadow;
 
-        partial void BeginComparison()
+        partial void ObserveReceipt(int nearest,int selected,int first,int other)
         {
-            if(Shadow!=null) Shadow.Count=0;
+            if(Shadow!=null) Shadow.Flour=(nearest,selected,first==0 ? "Keep normal route" : nearest==selected ? "All late" : "Shorter Hall return",first,other);
         }
 
-        partial void CompareDelivery(Site source,Worker carrier,int target)
-        {
-            if(Shadow==null || source.Ready!=Good.Flour || target<=0 || carrier==null) return;
-            Shadow.Flour=CompareFlour(source,carrier,target);
-        }
-
-        (int Current,int Proposed,string Reason,int First,int Other) CompareFlour(Site source,Worker carrier,int target)
-        {
-            if(HaulPriority>0 || Priority>0 || source.HutFace>=0 || PostIndex>=0)
-                return (target,target,"Player order or assigned crew",0,0);
-            if(Shadow.Count<2) return (target,target,"No second receiver",0,0);
-            if(Shadow.Count>BatchOptions.Limit)
-                return (target,target,"Outside candidate budget",0,0);
-            if(DayTick>=SupperTick || FullSuppers()>0 || carrier.Task!=Work.Idle ||
-                !CanStaffHut(Workers.IndexOf(carrier)))
-                return (target,target,"No immediate need or free carrier",0,0);
-
-            var candidates=Shadow.Ovens.AsSpan(0,Shadow.Count);
-            var roster=DispatchRoster();
-            Worker baker=null;
-            foreach(var index in candidates)
-            {
-                var oven=Sites[index];
-                if(oven.HutFace>=0 || oven.StockTarget!=0)
-                    return (target,target,"Named baker or target",0,0);
-                Worker best=null;
-                for(int i=0;i<Workers.Count;i++)
-                {
-                    var w=Workers[i];
-                    if(w==carrier || !roster.Available(w) || !CanStaffHut(i)) continue;
-                    if(best==null || WorkerScheduler.Score(oven,w)>WorkerScheduler.Score(oven,best)) best=w;
-                }
-                if(best==null || baker!=null && baker!=best)
-                    return (target,target,"Unknown baker",0,0);
-                baker=best;
-            }
-            var options=CompareOvens(Sites.IndexOf(source),candidates,new BatchCrew(carrier,baker,carrier),SupperTick);
-            int current=candidates.IndexOf(target);
-            if(current<0 || options.Count==0) return (target,target,"Missing current route",0,0);
-            int winner=current;
-            for(int i=0;i<options.Count;i++)
-            {
-                var option=options[i];
-                if(option.Status!=BatchStatus.Conditional) return (target,target,"Uncertain completion",0,0);
-                if(option.Units>0 && option.First<options[winner].First) winner=i;
-            }
-            return (target,candidates[winner],winner!=current ? "Shorter Hall return" :
-                options[current].Units==0 ? "All late" : "Current earliest",options[current].First,options[winner].First);
-        }
-            partial void ObserveSquare()
+        partial void ObserveSquare()
         {
             if(Shadow!=null && Day==3) Shadow.ThirdDawn=(Beds,MissingLoaves(Villagers+1));
         }
