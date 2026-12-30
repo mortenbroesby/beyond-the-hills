@@ -14,3 +14,7 @@ Show a quiet aurora, lights, real progress, music access and version during load
 ## Impact
 
 Supersedes the interactive download and queued-start parts of stream-web-opening. Retains independent artwork, the ready menu, music handoff, checkpoint confirmation and retry.
+
+## Lantern light
+
+The owner wants the loading glow to come from Runa’s handheld lamp. The current three lights start at screen percentages that miss the painted flame after cropping.

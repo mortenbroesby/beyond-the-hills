@@ -13,3 +13,15 @@ The Web player SHALL show the night loading scene until the game can present the
 #### Scenario: Interrupted download
 - **WHEN** loading stalls or fails
 - **THEN** retry remains available without discarding the save or looping
+
+### Requirement: Light from the traveller’s lantern
+The night loading scene SHALL anchor its warm light to Runa’s painted lantern.
+
+#### Scenario: Rotate while loading
+- **WHEN** the loading viewport changes between tall portrait, short portrait, landscape and desktop
+- **THEN** the halo remains centred on the painted lamp and the lights rise from it
+- **AND** the glow does not intercept the music or retry controls
+
+#### Scenario: Steady lantern
+- **WHEN** reduced motion is requested
+- **THEN** the lamp retains a steady warm halo without flicker or drifting lights
