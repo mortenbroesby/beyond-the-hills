@@ -307,6 +307,74 @@ static class VillageScenarioChecks
             "late friend joins on the original deadline");
     }
 
+    static void CheckSauna()
+    {
+        var t=Town.NewVillage(9,Difficulty.Easy);
+        const int x=7,z=1,facing=3;
+        Check(!t.SaunaShore(0,0,facing) && !t.SaunaShore(x,2,facing),"inland or bent bank");
+        for(int turn=0;turn<4;turn++)
+            Check(t.SaunaShore(x,z,turn)==(turn==facing),"face the water "+turn);
+        Check(!t.CanPlace(Kind.Sauna,x,z,facing),"unlearned sauna");
+        t.Knowledge[(int)Study.Sauna]=true;
+        t.SetStock(Good.Plank,8);
+        t.SetStock(Good.Stone,4);
+        Check(!t.CanPlace(Kind.Sauna,x,z,1) && !t.CanPlace(Kind.Sauna,x+1,z,facing) &&
+            !t.CanPlace(Kind.Cottage,x,z,facing),"only a dry shore-facing sauna");
+        Check(t.FishingSpot(x+1,z),"bank available before construction");
+        var fishing=BreadRouteChecks.Copy(t);
+        fishing.Workers[0].Task=Work.Fishing;
+        fishing.Workers[0].PickupX=x+1;
+        fishing.Workers[0].PickupZ=z;
+        Check(!fishing.CanPlace(Kind.Sauna,x,z,facing),"protect pending casts");
+        Check(t.Place(Kind.Sauna,x,z,facing),"order riverside sauna");
+        Check(!t.FishingSpot(x+1,z) && !t.FishingSpot(x+1,z-1),"fish outside the deck");
+        int index=t.Sites.Count-1;
+        Check(SettlementCheckpoint.Accepts(t,true),"unfinished sauna checkpoint");
+        for(int i=0;i<800 && !t.Sites[index].Complete;i++) t.Tick(.05f);
+        var sauna=t.Sites[index];
+        Check(sauna.Complete && sauna.Outdoor && !sauna.Enterable,"finish outdoor deck");
+        Check(t.SocialTime==2 && t.SetFreeTime(false,0),"default social time");
+        t.DayTick=2400;
+        t.Tick(19.95f);
+        var alternate=BreadRouteChecks.Copy(t);
+        alternate.SquareOpen=true;
+        alternate.SquareX=-6;
+        alternate.SquareZ=2;
+        alternate.RegisterSite(new Site {Kind=Kind.Sauna,Complete=true,X=7,Z=-2,Facing=facing});
+        foreach(int day in new[]{1,2,3})
+        {
+            var outing=BreadRouteChecks.Copy(alternate);
+            outing.Day=day;
+            outing.Tick(.05f);
+            var guest=outing.Workers.First(w=>w.TimedOuting);
+            Check(day==2 ? guest.Task==Work.Square :
+                guest.Task==Work.Recreation && guest.PickupZ==(day==1 ? z : -2),"rotate social venues "+day);
+        }
+        t.Tick(.05f);
+        Check(t.Workers.All(w=>t.SaunaSeat(w,sauna)<0),"empty while en route");
+        for(int i=0;i<199 && t.Workers.Count(w=>t.SaunaSeat(w,sauna)>=0)<2;i++) t.Tick(.05f);
+        Check(t.Workers.Count(w=>t.SaunaSeat(w,sauna)>=0)==2,"two guests on the jetty");
+        t=BreadRouteChecks.Copy(t);
+        sauna=t.Sites[index];
+        Check(SettlementCheckpoint.Accepts(t,true) && t.Workers.Any(w=>t.SaunaSeat(w,sauna)==0) &&
+            t.Workers.Any(w=>t.SaunaSeat(w,sauna)==1),"seats survive recovery");
+        sauna.Facing=1;
+        Check(!SettlementCheckpoint.Accepts(t,true),"reject inland-facing deck on recovery");
+        sauna.Facing=facing;
+        var close=BreadRouteChecks.Copy(t);
+        close.Suspend(index);
+        Check(!close.Workers.Any(w=>w.Task==Work.Recreation) && SettlementCheckpoint.Accepts(close,true),
+            "suspension recalls guests");
+        var remove=BreadRouteChecks.Copy(t);
+        Check(remove.Demolish(index) && !remove.Workers.Any(w=>w.Task==Work.Recreation) &&
+            SettlementCheckpoint.Accepts(remove,true),"dismantling recalls guests");
+        Check(!remove.FishingSpot(x+1,z),"protect dismantling deck");
+        remove.Tick(45);
+        Check(remove.FishingSpot(x+1,z),"fishing returns after demolition");
+        t.Tick(22);
+        Check(!t.Workers.Any(w=>w.Task==Work.Recreation),"social time ends");
+    }
+
     static void CheckFreeTime()
     {
         var t=Town.InhabitedVillage(9,Difficulty.Normal);
@@ -395,6 +463,7 @@ static class VillageScenarioChecks
         CheckSteam();
         RainyBreak();
         CheckFreeTime();
+        CheckSauna();
         CheckPublicSpaces();
         foreach(int seed in new[]{3,0,1,2,4,5}) ReachFrontDoor(seed);
         SettleTogether();

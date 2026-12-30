@@ -339,7 +339,7 @@ namespace Hills
                 bool approach=(town.Bridges.Contains(z) || town.BridgeBuilder?.PickupZ==z) && Abs(x-town.RiverX(z))<=town.DeckReach(z);
                 bool framing=town.BuildingStop && Town.InParcel(x,z,town.BuildX,town.BuildZ);
                 bool bank=town.Bank(x,z);
-                bool show=!approach && !framing && (bank || !town.Occupied(area));
+                bool show=!approach && !framing && (bank ? !town.SaunaDeck(x,z) : !town.Occupied(area));
                 if(show && town.Hillside && !bank)
                 {
                     int h=town.Rise(x,z);
@@ -744,6 +744,7 @@ namespace Hills
             ShowSquare(reduced);
             ShowBonfire();
             ShowMarket(reduced);
+            saunaSeats.Clear();
             VisibleMotors=0;
             while (houses.Count>town.Sites.Count)
             {
