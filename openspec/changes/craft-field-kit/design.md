@@ -21,3 +21,7 @@ Give the joined clock and navigation a common outer stroke. Align the role switc
 ## Focus treatment
 
 Avoid outlining the invisible touch rectangle. Highlight the role switch along its actual curved path and use a compact inset focus cue for varied screen actions. On satin controls preserve the painted silhouette, focus contrast and pressed feedback without adding a second border or shifting content. Keep input, selection meaning and focus order.
+
+## First journey · decisions 19, 26 and 27
+
+Use original painted vignettes over midnight satin and brass. Keep words and input native. Show two equally weighted paths over the paused village, using the real candidate and distinguishing exploration from planning after arrival. Pair a camp, cart or dusk scene with the existing consequence and explicit confirmation. Preserve the selected world site and allow short screens to compact artwork first. Reuse the fixed stick and kit geometry in portrait, keeping solo Pack, Actions and the contextual primary available without inventing a Work command. Keep separated wide controls, existing costs, identifiers, save behaviour and consent.
