@@ -13,3 +13,8 @@ A proof-only journey SHALL record the current meadow, forest, crossing and stree
 - **WHEN** replaying the views with a proposed treatment
 - **THEN** the viewpoint, season, lighting, seed and subject match the original
 - **AND** no trial choice or altered art enters the regular player before owner direction
+
+#### Scenario: An unobstructed reference
+- **WHEN** a proof camera records a place
+- **THEN** the complete world view is visible without the toolbar, the woodland frame includes the mixed grove and the crossing frame includes both ramps
+- **AND** the existing landscape card command still captures both 768 × 384 images

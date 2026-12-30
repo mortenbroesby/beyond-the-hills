@@ -546,3 +546,4 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 - [ ] V1 Capture four existing places at both scales, the four bearings and intermediate turns. Check the actual approaches, placed road and unchanged time.
 - [ ] V2 Present current views and a plan, then compare a proof-only trial at the same poses. Verify ordinary play stays separate.
 - [ ] V3 Record the owner's choice before integrating any substantial visual change.
+- [ ] V4 Verify the shared proof camera and both original landscape card sizes.
