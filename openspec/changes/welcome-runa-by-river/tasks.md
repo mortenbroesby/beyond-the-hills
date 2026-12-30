@@ -69,7 +69,9 @@ ValleyBuild.ProofMac river-opening first failed at “Skip before interaction”
 Repeated river-opening after smoothing the corner shadow. All three passed. Compare [watching](../../../captures/QuietIntro/phone-Valley.jpg) and [after a tap](../../../captures/QuietIntro/phone-Ribbon.jpg) at 390 × 844, [short landscape](../../../captures/QuietIntro/wide-Skiff.jpg) at 844 × 390 and [desktop](../../../captures/QuietIntro/desk-Skiff.jpg) at 1280 × 720. The label stays inside the upper right, clear of captions. The normal lower-left stick returns after Skip.
 
 ## 9. Land alone
-- [ ] 9.1 Check dry playable spawn, optional mail and recovery.
-- [ ] 9.2 Replace staged meeting with a continuous camera release and docked skiff.
-- [ ] 9.3 Check gameplay handoff, both landscapes and phone and desktop framing.
+- [x] 9.1 Check dry playable spawn, optional mail and recovery.
+- [x] 9.2 Replace staged meeting with a continuous camera release and docked skiff.
+- [x] 9.3 Check gameplay handoff, both landscapes and phone and desktop framing.
 - [ ] 9.4 Verify first camp preview, fire, fishing, cooking and founding from the bank.
+
+The shore assertion first failed at the old inland position. Focused Release InnEveningChecks, HillsideChecks and InvitationChecks passed on the western bank. The Mac river-opening jump caught a skiff still upstream on seeking over the dissolve. After settling it on the crossing tick, river-opening passed at 390 × 844 and 1280 × 720, including journal, fishing, instant movement, save, Skip and reduced motion. The mail journey passed. Both 131-frame skiff runs passed at 844 × 390 flat and 390 × 844 hills. Compare [docked](../../../captures/SoloLanding/Docked.jpg), [ashore](../../../captures/SoloLanding/Ashore.jpg), [flat](../../../captures/SoloLanding/Flat.jpg), [playable phone](../../../captures/SoloLanding/Phone.jpg) and [desktop](../../../captures/SoloLanding/Desktop.jpg). The skiff is scenery during solo play and clears for a nearby bridge. There is a seated-to-standing dissolve, no disembarkation animation. WebGL and physical devices were not exercised.

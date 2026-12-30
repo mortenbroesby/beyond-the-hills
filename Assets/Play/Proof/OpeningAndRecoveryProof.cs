@@ -4158,6 +4158,9 @@ namespace Hills
                     Press("Actions");
                     Press("Build");
                     Press("Campfire");
+                    if(!target.HasValue || town.CampIssue(target.Value.x,target.Value.y)!="" ||
+                        town.HasTarget || town.HasStop || town.Timber!=1) throw new Exception("Dry camp preview");
+                    Shot("DryCamp");
                     Press("Light fire");
                     Advance(4);
                     if(!town.TemporaryFire || town.Timber!=0) throw new Exception("Temporary fire");
@@ -4173,8 +4176,11 @@ namespace Hills
                     Advance(20);
                     if(town.PersonalFish!=1) throw new Exception("Fish for supper");
                     RefreshScreen();
-                    Press("Walk to camp");
-                    Advance(12);
+                    if(!town.AtFire)
+                    {
+                        Press("Walk to camp");
+                        Advance(12);
+                    }
                     break;
                 case 5:
                     RefreshScreen();

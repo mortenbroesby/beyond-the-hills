@@ -524,7 +524,22 @@ namespace Hills
             trailPage=TrailPage.Walk;
             previewHome=home;
             var w=town.Workers[town.Controlled];
-            var cell=new Vector2Int(RoundToInt(w.X),RoundToInt(w.Z)-1);
+            var feet=new Vector2Int(RoundToInt(w.X),RoundToInt(w.Z));
+            var cell=feet+Vector2Int.down;
+            if(town.CampIssue(cell.x,cell.y)!="")
+            {
+                // Keep the intended entrance close to Runa when the bank blocks the default yard.
+                int best=int.MaxValue;
+                for(int dz=-2;dz<=2;dz++)
+                for(int dx=-2;dx<=2;dx++)
+                {
+                    var candidate=feet+new Vector2Int(dx,dz);
+                    int distance=dx*dx+(dz+1)*(dz+1);
+                    if(distance>=best || town.CampIssue(candidate.x,candidate.y)!="") continue;
+                    cell=candidate;
+                    best=distance;
+                }
+            }
             framingResident=false;
             world.Focus(cell.x,cell.y);
             PreviewCamp(cell);
