@@ -69,7 +69,7 @@ namespace Hills
             float x=(W-width)/2,y=(H-height)/2;
             float banner=height-478;
             Outline(new Rect(x,y,width,height),Binding,JournalBrass,20,2);
-            Panorama(panel switch { Panel.Suppers=>Vista.Inn, Panel.Power=>Vista.Smith, _=>Vista.Meadow },new Rect(x+6,y+6,width-12,banner));
+            Panorama(panel switch { Panel.Suppers=>Vista.Inn, Panel.Power or Panel.Mine=>Vista.Smith, Panel.Trades=>Vista.Fire, _=>Vista.Meadow },new Rect(x+6,y+6,width-12,banner));
             if(Dismiss(new Rect(x+width-54,y+9,44,44),"×")) { Back(); return; }
             string title=panel switch {
                 Panel.Daily=>page==HeatPage ? "Winter fires" : page==ReadinessPage ? "Readiness" :
@@ -77,6 +77,7 @@ namespace Hills
                 Panel.Families=>page==1 ? "Households" : "Families", Panel.Growth=>"Housing goals",
                 Panel.Suppers=>benefitWorker!=null ? "Work benefits" : showComfort ? "Home & table" : "Suppers",
                 Panel.Trends=>"Resource trends", Panel.Projects=>"Projects", Panel.Power=>"Power grid",
+                Panel.Trades=>"Personal mastery", Panel.Mine=>"Quarry mine", Panel.Tutorials=>"Tutorials",
                 _=>"Village mayor"
             };
             float top=y+banner-9;
@@ -95,9 +96,14 @@ namespace Hills
             }
             if(panel is Panel.Trends or Panel.Projects or Panel.Power)
                 LedgerPicture(panel==Panel.Trends ? 1 : panel==Panel.Projects ? 3 : 4,new Rect(x+10,y+9,48,48));
+            if(panel is Panel.Trades or Panel.Mine or Panel.Tutorials)
+                ActionIcon(x+9,y+8,45,panel==Panel.Trades ? MarkArt.Mastery : panel==Panel.Mine ? MarkArt.Mine : MarkArt.Journal);
             x+=13; width-=26; y=top+48;
             switch(panel)
             {
+                case Panel.Mine: Mine(x,y,width); break;
+                case Panel.Trades: Trades(x,y,width); break;
+                case Panel.Tutorials: TutorialMenu(x,y,width); break;
                 case Panel.Trends: ResourceTrends(x,y,width); break;
                 case Panel.Projects: ProjectReport(x,y,width); break;
                 case Panel.Power: PowerMenu(x,y,width); break;

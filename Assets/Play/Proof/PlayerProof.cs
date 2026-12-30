@@ -2919,6 +2919,7 @@ namespace Hills
                 "meadow-map" => (0,12),
                 "interface-motion" => (0,114),
                 "satin-menu" => (0,8),
+                "adventure-ui" => (0,13),
                 "recovery" => (0,28),
                 "chest-transfer" => (393,396),
                 "warehouse-chests" => (426,436),
@@ -3204,6 +3205,7 @@ namespace Hills
                 frame++;
                 var action=scenario switch
                 {
+                    "adventure-ui" => CheckAdventureUi(frame),
                     "role-tab" => CheckRoleTab(frame),
                     "fjord-clock" => CheckFjordClock(frame),
                     "meadow-map" => CheckMeadowMap(frame),
