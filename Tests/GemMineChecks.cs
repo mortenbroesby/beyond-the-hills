@@ -92,6 +92,10 @@ static class GemMineChecks
         WalkToArch(t);
         Check(t.EnterCave() && !t.DescendMine(),"start at entry");
         var c=t.Cave;
+        var unearned=Restore(t);
+        Check(!unearned.TakeRootSeeds(0,false),"undiscovered seed");
+        unearned.Cave.RootSecrets=1;
+        Check(!unearned.ValidCave(),"unearned planting secret");
         for(int i=0;i<GemMine.Levels;i++)
         {
             Check(c.Level==i && c.AtArrival && c.FoundCount==i,"new gallery");
@@ -127,6 +131,11 @@ static class GemMineChecks
                 !guest.TakeRootSeeds(i,true) && guest.Seeds(crop)==before+9 && guest.Cave.Gems[i]==0,"paid restock");
             guest.LeaveCave();
             Check(!guest.TakeRootSeeds(i,true) && Restore(guest).RootStart(crop),"carry the secret home");
+            int stock=guest.Seeds(crop);
+            Check(guest.Tend(6,6,PlotKind.Plant,crop:crop)=="","plant at home");
+            for(int step=0;step<500 && guest.HasTarget;step++) guest.Tick(.05f);
+            Check(guest.Seeds(crop)==stock-1 && guest.Plots[0].Growth>=.25f && guest.Plots[0].Growth<.27f &&
+                guest.ValidCrops(),"one regular seed for a quarter-grown crop");
             guest.Cave.RootSecrets|=1<<GemMine.Levels;
             Check(!guest.ValidCave(),"reject unknown secrets");
             Stand(c,c.Floor.DownX,c.Floor.DownZ+1);
