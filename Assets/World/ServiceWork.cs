@@ -10,6 +10,8 @@ namespace Hills
         {
             public Worker Person;
             public Transform Plane;
+            public MeshRenderer Steam,Barrel;
+            public bool Lit;
             public float Approach;
             public int Remaining;
             public bool Cutting;
@@ -19,7 +21,7 @@ namespace Hills
 
         void ShowService(int index,Site site,bool reduced)
         {
-            if(!site.Complete || site.Kind is not (Kind.Carpenter or Kind.School or Kind.Tavern)) return;
+            if(!site.Complete || site.Kind is not (Kind.Carpenter or Kind.School or Kind.Tavern or Kind.Sauna)) return;
             var house=houses[index];
             bool known=services.TryGetValue(house,out var service);
             if(!known)
@@ -30,6 +32,11 @@ namespace Hills
                     if(!benchPlane) benchPlane=Keep(new BuildingModel().BenchPlane());
                     service.Plane=Draw("Joiner's plane",benchPlane,figureWood,house).transform;
                 }
+            }
+            if(site.Kind==Kind.Sauna)
+            {
+                ShowSauna(site,house,service,reduced);
+                return;
             }
             var person=town.InsideAtWork(site);
             var point=new Vector2(site.GateX,site.GateZ);

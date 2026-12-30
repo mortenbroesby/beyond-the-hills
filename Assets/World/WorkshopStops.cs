@@ -60,7 +60,7 @@ namespace Hills
         void ShowStop(int index,Site site)
         {
             var state=!site.Complete ? town.ConstructionStop(index) :
-                site.Suspended && site.Kind is (Kind.School or Kind.Tavern or Kind.Carpenter)
+                site.Suspended && site.Kind is (Kind.School or Kind.Tavern or Kind.Carpenter or Kind.Sauna)
                 ? WorkshopStop.Suspended : Town.StopAt(site);
             var (previous,rail)=stops[index];
             if(previous==state) return;
@@ -92,7 +92,7 @@ namespace Hills
                             Kind.Quarry or Kind.Windmill => -.97f,
                             _ => .96f
                         };
-                        rail.transform.localPosition=new Vector3(x,0,-1.288f);
+                        rail.transform.localPosition=new Vector3(x,site.Kind==Kind.Sauna ? .124f : 0,-1.288f);
                     }
                     Shadow(rail.transform,.2f);
                 }

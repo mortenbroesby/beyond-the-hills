@@ -7,12 +7,12 @@ import production
 SOURCE = production.ROOT / "Economy/research.json"
 OUTPUT = production.ROOT / "Assets/Simulation/ResearchCatalog.g.cs"
 TOPICS = ("Practice", "Milling", "Sawing", "Smoking", "Nursery", "Handcarts",
-          "Metalworking", "Joinery", "Hospitality", "Rivercraft", "BatchBaking", "TimberFraming")
+          "Metalworking", "Joinery", "Hospitality", "Rivercraft", "BatchBaking", "TimberFraming", "Sauna")
 DISCIPLINES = ("Agriculture", "Craftsmanship", "Forestry", "Logistics", "Community", "Exploration")
 # These sites have study-specific inspector actions and simulation rules.
 SITE_RULES = dict(Fishery="Practice", Warehouse="Sawing", Forester="Nursery",
                   HaulingPost="Handcarts", Kiln="Metalworking", Blacksmith="Metalworking",
-                  Carpenter="Joinery", Tavern="Hospitality")
+                  Carpenter="Joinery", Tavern="Hospitality", Sauna="Sauna")
 
 
 def read(path=SOURCE):

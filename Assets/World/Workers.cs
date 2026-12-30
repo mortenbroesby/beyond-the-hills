@@ -1343,6 +1343,7 @@ namespace Hills
                 if(hammering) pitch=Lerp(150,sawing ? 0 : Lerp(3,90,strike*strike),lift);
                 // Keep advancing movement and heading offscreen. Pose samples the current
                 // cycle directly, so a camera jump needs no intermediate mesh updates.
+                bool seated=w.Task==Work.Recreation && SeatGuest(actor,w);
                 var foot=cameraFrame.MultiplyPoint3x4(actor.Root.position);
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
@@ -1350,12 +1351,13 @@ namespace Hills
                     var hold=joiner ? ResidentRig.Hold.Joiner : collecting ? ResidentRig.Hold.Supper : workingFood ? ResidentRig.Hold.Roll : binding ? ResidentRig.Hold.Bind : planing ? ResidentRig.Hold.Plane : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
                         actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : pushing ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || actor.Outdoor.tree || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
-                    actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
+                    if(seated) actor.Model.Pose(0,0,Good.None,0,hold:ResidentRig.Hold.Seated,feed:Vector3.up);
+                    else actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
                         !smith && lift>0 && job==null && !casting && !feeding && !picking ? pitch : null,
                         actor.Rest>0 ? (clock*(.93f+.017f*(w.Face%9))+w.Face*2.71f,actor.Rest) : default,actor.Smile);
                     if(w.Adventurer) OutfitTraveller(actor.Model,actor.Body.transform,ref actor.Bag);
                 }
-                var facing=actor.Positioned && !joiner && !smith && job==null && !feeding && !winding && !receiving && !workingFood ? TurnBody(actor.Body.transform.localRotation,actor.Heading,returning ? workDelta : delta)
+                var facing=actor.Positioned && !seated && !joiner && !smith && job==null && !feeding && !winding && !receiving && !workingFood ? TurnBody(actor.Body.transform.localRotation,actor.Heading,returning ? workDelta : delta)
                     : Quaternion.LookRotation(actor.Heading);
                 if(foodCart && actor.Food.Dock>0 && (workDelta>0 || !actor.Positioned))
                     facing=Quaternion.Slerp(facing,Quaternion.LookRotation(actor.Food.Along),SmoothStep(0,1,actor.Food.Dock));

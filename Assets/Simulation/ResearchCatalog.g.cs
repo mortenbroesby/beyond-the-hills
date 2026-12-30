@@ -14,6 +14,7 @@ namespace Hills
             Kind.Blacksmith => Study.Metalworking,
             Kind.Carpenter => Study.Joinery,
             Kind.Tavern => Study.Hospitality,
+            Kind.Sauna => Study.Sauna,
             _ => (Study?)null
         };
 
@@ -25,6 +26,7 @@ namespace Hills
             Study.Handcarts => Kind.HaulingPost,
             Study.Joinery => Kind.Carpenter,
             Study.Hospitality => Kind.Tavern,
+            Study.Sauna => Kind.Sauna,
             _ => (Kind?)null
         };
 
@@ -42,6 +44,7 @@ namespace Hills
             Study.Rivercraft => 80,
             Study.BatchBaking => 80,
             Study.TimberFraming => 40,
+            Study.Sauna => 40,
             _ => default
         };
 
@@ -59,6 +62,7 @@ namespace Hills
             Study.Rivercraft => "River crafts",
             Study.BatchBaking => "Batch baking",
             Study.TimberFraming => "Timber framing",
+            Study.Sauna => "Riverside sauna",
             _ => default
         };
 
@@ -76,6 +80,7 @@ namespace Hills
             Study.Rivercraft => "River crafts",
             Study.BatchBaking => "Baking",
             Study.TimberFraming => "Framing",
+            Study.Sauna => "Sauna",
             _ => default
         };
 
@@ -93,6 +98,7 @@ namespace Hills
             Study.Rivercraft => "Exploration",
             Study.BatchBaking => "Agriculture",
             Study.TimberFraming => "Craftsmanship",
+            Study.Sauna => "Community",
             _ => default
         };
 
@@ -110,6 +116,7 @@ namespace Hills
             Study.Rivercraft => "Choose Stonecutters or Millwrights.",
             Study.BatchBaking => "One extra loaf every second batch.",
             Study.TimberFraming => "20% less building time after delivery.",
+            Study.Sauna => "Let neighbours unwind on a riverside deck.",
             _ => default
         };
     }
