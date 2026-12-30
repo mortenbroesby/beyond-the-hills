@@ -26,6 +26,15 @@ namespace Hills
         public static Town RiverMeadow(int seed,Difficulty mode,bool village,bool highlands=true)
         {
             var t=village ? InhabitedVillage(seed,mode) : NewJourney(seed,mode);
+            if(!village)
+            {
+                var runa=t.Workers[t.Player];
+                int x=t.RiverX(1);
+                while(x>0 && t.Water(x,1)) x--;
+                runa.X=x;
+                t.SpaceWorkers(true);
+                t.MailNoticed|=1<<(int)Letter.Signe;
+            }
             t.VillageStart=village;
             t.Hillside=highlands;
             return t;

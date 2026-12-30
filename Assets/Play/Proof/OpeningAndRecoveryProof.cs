@@ -452,18 +452,17 @@ namespace Hills
                     GuestAction("Sky clock");
                     if(Offered()) throw new Exception("Mail covered clock controls");
                     GuestAction("Sky clock");
-                    if(!Offered() || town.UnreadLetters!=2) throw new Exception("Missing first delivery");
+                    if(Offered() || town.UnreadLetters!=2) throw new Exception("Expected quiet journal");
                     Shot("Arrival");
                     break;
                 case 4:
-                    GuestAction("Later");
                     if(Offered() || panel!=Panel.Map || town.UnreadLetters!=2 || !Save())
-                        throw new Exception("Later changed the journey");
+                        throw new Exception("Unexpected arrival interruption");
                     StartValley(saved);
                     toast="";
                     RefreshScreen();
-                    if(Offered() || town.UnreadLetters!=2) throw new Exception("Later lost on restore");
-                    Shot("Later");
+                    if(Offered() || town.UnreadLetters!=2) throw new Exception("Journal interrupted restore");
+                    Shot("Restored");
                     break;
                 case 5: GuestAction("Journal"); break;
                 case 6:
@@ -4159,6 +4158,9 @@ namespace Hills
                     Press("Actions");
                     Press("Build");
                     Press("Campfire");
+                    if(!target.HasValue || town.CampIssue(target.Value.x,target.Value.y)!="" ||
+                        town.HasTarget || town.HasStop || town.Timber!=1) throw new Exception("Dry camp preview");
+                    Shot("DryCamp");
                     Press("Light fire");
                     Advance(4);
                     if(!town.TemporaryFire || town.Timber!=0) throw new Exception("Temporary fire");
@@ -4174,8 +4176,11 @@ namespace Hills
                     Advance(20);
                     if(town.PersonalFish!=1) throw new Exception("Fish for supper");
                     RefreshScreen();
-                    Press("Walk to camp");
-                    Advance(12);
+                    if(!town.AtFire)
+                    {
+                        Press("Walk to camp");
+                        Advance(12);
+                    }
                     break;
                 case 5:
                     RefreshScreen();
