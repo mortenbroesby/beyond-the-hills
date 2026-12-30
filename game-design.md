@@ -704,6 +704,8 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
+[Household day](README.md#village-square) · Decisions 08, 13, 18, 19, 27, 28 and 30. Free neighbours seek friends, favour the Lantern in rain when time permits and return for supper. Follow [Olav’s household](openspec/changes/grow-river-meadow-life/tasks.md#verification-order-for-22) through a shift and a reload.
+
 [Neighbour wishes](README.md#meet-your-neighbours) · Decisions 08, 13, 18, 19 and 27. Residents remember their first qualifying shared visit, batch or home build across job changes in a founded Meadow. See [the player replay](openspec/changes/grow-river-meadow-life/tasks.md#verification-order-for-21).
 
 [River network](openspec/changes/rebuild-river-network/design.md) · Decisions 05, 06, 11, 12, 20 and 27. In both River Meadow starts the eastern river joins the northern river above the village. The bed determines wet cells, shore access and crossing sites. Scenario maps retain their authored geography.

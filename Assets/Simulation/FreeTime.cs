@@ -48,19 +48,34 @@ namespace Hills
             w.Status=status;
         }
 
+        Worker OutingCompanion(Worker lead,WorkerScheduler scheduler,int start)
+        {
+            // Keep the first free candidate on equal terms. A single meeting is an acquaintance.
+            Worker choice=null;
+            int best=1;
+            for(int i=0;i<Adults;i++)
+            {
+                var other=Workers[(start+i)%Adults];
+                if(other==lead || !FreeForWalk(other,scheduler)) continue;
+                var days=Meetings(lead,other);
+                if(choice==null || days>best) choice=other;
+                if(days>best) best=days;
+            }
+            return choice;
+        }
+
         void JoinOuting(WorkerScheduler scheduler)
         {
-            Worker host=null, guest=null;
+            Worker host=null;
             foreach(var w in Workers)
-            {
                 if(w.TimedOuting)
                 {
                     if(host!=null) return;
                     host=w;
                 }
-                else if(guest==null && FreeForWalk(w,scheduler)) guest=w;
-            }
-            if(host==null || guest==null) return;
+            if(host==null) return;
+            var guest=OutingCompanion(host,scheduler,0);
+            if(guest==null) return;
             int x=host.PickupX,z=host.PickupZ;
             int walk=Route(Cell(HomeX,HomeZ),Cell(x,z),null);
             if(walk>=0 && host.Timer-walk>=ConversationTicks)
@@ -72,25 +87,30 @@ namespace Hills
             // Keep the founding pair available for Runa’s explicit Lantern invitation.
             if(Adults<=2 && InvitedDay==Day && AtInn) return false;
             if(Workers.Exists(w=>w.Task is Work.Bonfire or Work.Square or Work.Recreation)) return false;
-            Worker first=null, second=null;
+            Worker first=null;
+            int start=(Day+(games ? 2 : 0))%Adults;
             for(int i=0;i<Adults;i++)
             {
-                var w=Workers[(i+Day+(games ? 2 : 0))%Adults];
+                var w=Workers[(i+start)%Adults];
                 if(!FreeForWalk(w,scheduler)) continue;
-                if(first==null) first=w;
-                else { second=w; break; }
+                first=w;
+                break;
             }
             if(first==null) return false;
+            var second=OutingCompanion(first,scheduler,start);
             int end=games ? GamesStart+FunTime*HalfHour : GamesStart;
-            bool TryPlace(Work task,int x,int z,string place)
+            bool TryPlace(Work task,int x,int z,string place,int stay=0)
             {
                 int walk=Route(Cell(HomeX,HomeZ),Cell(x,z),null);
-                if(walk<0 || DayTick+walk>=end) return false;
+                if(walk<0 || DayTick+walk+stay>=end) return false;
                 string status="Walking to the "+place;
                 SendToOuting(first,task,x,z,end-DayTick,status);
                 if(second!=null) SendToOuting(second,task,x,z,end-DayTick,status);
                 return true;
             }
+            bool lantern=InnGuest==null && Known(InnX,InnZ+1);
+            if(!games && WeatherToday==Weather.Rain && lantern &&
+                TryPlace(Work.Recreation,InnX,InnZ+1,"Lantern Inn",ConversationTicks)) return true;
             if(games)
             {
                 foreach(var site in Sites)
@@ -100,7 +120,7 @@ namespace Hills
             }
             return BonfireOpen && TryPlace(Work.Bonfire,BonfireX,BonfireZ,"bonfire") ||
                 SquareOpen && TryPlace(Work.Square,SquareX,SquareZ,"square") ||
-                InnGuest==null && TryPlace(Work.Recreation,InnX,InnZ+1,"Lantern Inn");
+                lantern && TryPlace(Work.Recreation,InnX,InnZ+1,"Lantern Inn");
         }
 
         void Recreation(Worker w)
