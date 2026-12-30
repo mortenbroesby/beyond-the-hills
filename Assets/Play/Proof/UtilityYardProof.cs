@@ -800,6 +800,127 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckPowerSignals(int frame)
+        {
+            if(frame==0) return ProofAction.Hold;
+            if(frame==49) return ProofAction.Finish;
+            int step=(frame-1)%16;
+            var kind=frame<=16 ? Machine.Engine : frame<=32 ? Machine.Dynamo : Machine.Battery;
+            bool bank=kind==Machine.Battery;
+            if(step==0)
+            {
+                temporary=true;
+                saved=null;
+                StartValley(null,bank ? Town.ElectricVillage() : Town.SteamVillage());
+                town.AcknowledgeMail();
+                nature=true;
+                reduced=false;
+            }
+            if(step==13) StartValley(saved);
+            var machine=TrialPad(kind);
+            var source=bank ? machine : town.BoilerFor(machine);
+            void Focus()
+            {
+                float offset=bank ? 0 : .5f;
+                FrameWorkshop(machine.X+offset,machine.Z+offset,bank ? 2.45f : 2.68f);
+            }
+            void Supply(bool on)
+            {
+                if(bank) town.SetBlackout(!on);
+                else if(on==source.Suspended) town.SuspendMachine(source);
+            }
+            void View(string label,WorkshopStop stop,bool active=false)
+            {
+                Focus();
+                var energy=(source.Fuel,source.Logs,source.Charge);
+                world.SetWorkSounds(true);
+                int prior=world.DriveSounds;
+                world.Refresh(.05f);
+                var angle=world.CheckDrive(machine,stop,active);
+                world.Refresh(.05f);
+                var next=world.CheckDrive(machine,stop,active);
+                if((angle!=next)!=active || energy!=(source.Fuel,source.Logs,source.Charge) ||
+                    world.DriveSounds!=prior+(step==12 && !bank ? 1 : 0))
+                    throw new Exception($"Drive {kind} {label} {angle}/{next} {prior}/{world.DriveSounds}");
+                toast="";
+                Shot(kind+label);
+            }
+
+            switch(step)
+            {
+                case 0:
+                    if(world.DriveSounds!=0) throw new Exception("Initial sound");
+                    View("Running",WorkshopStop.None,!bank);
+                    break;
+                case 1:
+                    Supply(false);
+                    View("Supply",WorkshopStop.Blocked);
+                    break;
+                case 2:
+                    if(!town.SuspendMachine(machine)) throw new Exception("Suspend "+kind);
+                    View("Closed",WorkshopStop.Suspended);
+                    break;
+                case >=3 and <=10:
+                    world.RotateMap(45);
+                    View("Turn"+step,WorkshopStop.Suspended);
+                    break;
+                case 11:
+                    town.SuspendMachine(machine);
+                    View("Waiting",WorkshopStop.Blocked);
+                    break;
+                case 12:
+                    Supply(true);
+                    int heat=source.Fuel+source.Logs*Town.LogEnergy;
+                    town.Tick(.05f);
+                    if(!bank && source.Fuel+source.Logs*Town.LogEnergy>=heat)
+                        throw new Exception("No heat used by "+kind);
+                    View("Restart",WorkshopStop.None,!bank);
+                    if(!Save()) throw new Exception("Power save "+kind);
+                    break;
+                case 13:
+                    View("Recovered",WorkshopStop.None,!bank);
+                    if(world.DriveSounds!=0) throw new Exception("Drive replay "+kind);
+                    break;
+                case 14:
+                    if(bank)
+                    {
+                        machine.Charge=machine.Capacity;
+                        View("Full",WorkshopStop.None);
+                        break;
+                    }
+                    for(int trial=0;trial<5;trial++)
+                    {
+                        town.SuspendMachine(machine);
+                        world.Refresh(0);
+                        town.SuspendMachine(machine);
+                        world.SetWorkSounds(trial!=0);
+                        if(trial==1) world.Focus(15,15);
+                        world.Refresh(.05f,trial==2,trial switch {3=>0f,4=>1f,_=>.05f});
+                        Focus();
+                        world.SetWorkSounds(true);
+                        world.Refresh(.05f);
+                        if(world.DriveSounds!=0) throw new Exception("Quiet drive "+kind+" "+trial);
+                    }
+                    source.Logs=source.Fuel=0;
+                    View("Empty",WorkshopStop.Blocked);
+                    break;
+                case 15:
+                    if(bank) machine.Charge=0;
+                    else
+                    {
+                        for(int i=1;i<town.Sites.Count;i++)
+                        {
+                            var s=town.Sites[i];
+                            if(!s.Suspended && (s.Adapter || s.Feeder)) town.Suspend(i);
+                        }
+                        source.Logs=1;
+                    }
+                    View(bank ? "Empty" : "Idle",WorkshopStop.None);
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckUtilityYards(int step)
         {
             switch(step)

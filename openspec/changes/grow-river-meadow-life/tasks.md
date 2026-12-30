@@ -258,7 +258,7 @@ The scripted desktop replay used a 1280×720 window. Repeated bread-shift, food-
 
 - [x] W1 Compare all catalogue entries and services with the simulation and record the states to check in play.
 - [x] W2 Add local axe, saw and quarry contacts. Check timing, silence, interruption, recovery and existing movement and cargo replays.
-- [ ] W3 Verify the remaining workshop, construction, service and storage states in play. Close gaps in tools, cargo, motion and sound.
+- [x] W3 Verify the remaining workshop, construction, service and storage states in play. Close gaps in tools, cargo, motion and sound.
 - [ ] W4 Compare waiting, active, finished and blocked cases across the catalogue, including busy village cost and simultaneous sounds. Link player evidence before closing 3.1.3.
 
 **Initial audit.** [The catalogue](design.md#m313--what-the-village-currently-communicates) covers all 21 building types, construction and service work. It records gaps for player verification. In the first group the live jobs already move the tools and cargo. None of the three contacts had a sound.
@@ -442,3 +442,15 @@ Desktop regressions passed for `homes`, `large-homes`, `home-life`, `joinery`, `
 **Visit evidence.** ProofMac `barrel-sauna` first failed at two guests and zero sounds. With the vent contact it passed at 1280×720, 390×844 and 844×390. Compared eight bearings, [recovery on the jetty](../../../captures/WorkShifts/SaunaRestored.jpg), [ordinary departure](../../../captures/WorkShifts/SaunaDeparted.jpg) and [early closure](../../../captures/WorkShifts/SaunaClosed.jpg). The barrel hides the seats from behind. The plume still reads over the roof unless motion is reduced.
 
 Both visitors normally sit on the same tick. The second run adds one walking tick to one visitor, checks a single seat, then saves the pair. Both runs issued one mixer request. Restoring a seated pair, closing, leaving and returning from the five quiet arrival cases issued none. Desktop `service-work`, `trade-contacts` and `bridge-margin` passed. Checked the isolated 0.25 s sound and scripted Mac windows. Physical speakers, touch devices and Web remain untested. W3 continues with power.
+
+### Power connections within W3
+
+- [x] Q1 Compare supply, local suspension and recovery for an engine, a dynamo and a bank against the live allocation. Test fuel, pole range, district blackout and protected charge.
+- [x] Q2 Distinguish the three states with fitted rails. Check flywheel motion, local start, quiet cases, gauges, reserve, restore and repeated reads.
+- [x] Q3 Inspect eight bearings at desktop and both phone sizes. Replay the utility yard, steam, wind, automatic feed, trade contacts and bridge.
+
+**Power replay.** The first ProofMac `power-signals` run failed when stopping the boiler left the engine unmarked. Compared a [working engine](../../../captures/WorkShifts/EngineRunning.jpg), [no demand](../../../captures/WorkShifts/EngineIdle.jpg), [lost supply](../../../captures/WorkShifts/EngineSupply.jpg) and [local suspension](../../../captures/WorkShifts/EngineTurn9.jpg). Turn toward the open front of the shed. The back wall hides the stand and the pole can obscure the [dynamo](../../../captures/WorkShifts/DynamoTurn8.jpg). Compare [blackout](../../../captures/WorkShifts/BatterySupply.jpg), [local suspension during blackout](../../../captures/WorkShifts/BatteryClosed.jpg) and [the reserve gauges](../../../captures/WorkShifts/BatteryTurn9.jpg). Wires cross the hatch at some bearings.
+
+Passed at 1280×720, 390×844 and 844×390 with eight bearings per machine. Used the temporary Steam village and Electric city scenarios. Watched live allocation, suspended the supply and then the machine, resumed each and took a paid tick before saving. Repeated renders kept charge and fuel unchanged. The final comparisons isolate empty boiler, no demand and full or empty cells. Verified restoration, flywheel rotation, exhaust, cell levels and reserve. One contact per nearby restart, none on muted, distant, reduced, zero-time or skipped starts. Auditioned the isolated effect. No physical speaker, Web or touchscreen verification.
+
+The focused EnergyChecks and full Release simulation passed. Desktop regressions passed for `utility-yards`, `steam`, `wind-power`, `saw-feed`, `electric-works`, `fuel-rack`, `boiler-rack`, `winding`, `trade-contacts` and `bridge-margin`. W3 covers the individual workplace checks above. W4 and 3.1.3 remain open for the catalogue comparison, simultaneous sounds and village cost.

@@ -754,6 +754,8 @@ The [visible bread route](openspec/changes/grow-living-village/tasks.md) follows
 
 [Fuel racks](README.md#powered-equipment) use the hauler’s source rule for a shortage, crossed rails during suspension and a knock when a log reaches a boiler or generator (17, 19, 20, 23).
 
+[Power connections](openspec/changes/grow-river-meadow-life/tasks.md#power-connections-within-w3) test decisions 17, 19, 20, 22 and 23. The engine, dynamo and battery show supply loss separately from local suspension. The feeder reserve and energy priorities are unchanged.
+
 [The winding bench](README.md#powered-equipment) shows the requested part and a supply or suspension rail. Work follows the engineer’s paid ticks, including hand operation when power runs short (17, 19, 20, 23).
 
 [Nils’s bench](README.md#the-millers-return) follows decisions 8, 16, 20 and 27. The wheel signals a repaired mill. The runner and flour sacks show what Nils is working on and what Runa can take home.

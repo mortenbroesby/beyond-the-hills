@@ -221,3 +221,13 @@ The baseline family cottage, longhouse and loft screenshots show Suspend because
 The packaged barrel-sauna replay shows an empty deck, two guests with a lit door and steam, then suspension. It skips the journey between the first two views and ends without an ordinary departure. Follow the actual walk from the pre-visit checkpoint. Compare both endings, including recovery while seated.
 
 Use the existing service light transition and local trade mixer for one short non-musical hiss at the vent. Ignore initial samples, repeated refreshes, reduced motion, muted or distant arrivals, pause and skipped time. Consume the transition even when inaudible. A second guest joining a lit sauna is part of the same visit. No new simulation or save fields.
+
+### W3 · Drive and bank signals
+
+At dfdd7b06 utility-yards and wind-power show panels over the change in supply. Steam shows moving cranks and exhaust, but a stopped converter looks the same with no demand, no fuel or a closed valve. Battery gauges and copper links show stored charge and neighbours. They do not show isolation of a single bank.
+
+Use the existing oak stand at the front sill beside the drive and the bolted rack rails across a battery hatch below the terminals. Crossed rails mean local suspension. One rail means a missing or stopped boiler, empty boiler or missing electrical connection. Keep a supplied idle converter clear. Show neither shortage for a connected empty or full bank nor a new electrical fault when the feeder reserve is protected. Reuse the status checks in the simulation. Avoid a second allocation from drawing each machine.
+
+Use one brief local mechanical contact when an observed resting flywheel starts. Keep passive cells silent. Consume the transition while muted, distant, paused, reduced or skipping, and suppress initial poses on restore. Check live shafts, gauge levels and exhaust against allocation without drawing fuel in presentation. Compare the same equipment with panels closed and through rotation. No changes to delivery, storage, power priority, building footprints or the owner-selected models.
+
+The battery panel already explains a missing pole in its grid row. Preserve the separate stored energy description. In a district blackout a wired bank or dynamo is also isolated. Keep its suspension higher priority and leave a mechanical engine independent.

@@ -21,7 +21,7 @@ namespace Hills
             public int Remaining;
             public HandBatch Batch;
             public WorkshopStop Stop;
-            public bool Steady;
+            public bool Steady,Turning;
             public bool Matches(YardMachine m) =>
                 Kind==m.Kind && Twin==m.Twin && (Kind!=Machine.Battery || Gauges.Length==m.Cells);
         }
@@ -314,6 +314,22 @@ namespace Hills
 #endif
 
 #if VALLEY_PROOF
+        internal int DriveSounds => tradeVoices[(int)TradeSound.Clutch].Played;
+
+        internal float CheckDrive(YardMachine m,WorkshopStop stop,bool active)
+        {
+            var rig=machinery[connectedMachines.IndexOf(m)];
+            bool bank=m.Kind==Machine.Battery;
+            bool stand=rig.Stand && rig.Stand.gameObject.activeInHierarchy;
+            if(stand!=(stop!=WorkshopStop.None) || stand && rig.Stand.sharedMesh!=
+                (bank ? (stop==WorkshopStop.Suspended ? rackClosed : rackBlocked) : StandMesh(stop)))
+                throw new System.Exception("Drive rail "+m.Kind+" "+stop);
+            if(bank) VerifyBanks();
+            else if(town.MachinePowered(m)!=active || rig.Exhaust.enabled!=active)
+                throw new System.Exception("Drive power "+m.Kind+" "+stop);
+            return rig.Angle;
+        }
+
         internal int FuelSounds => tradeVoices[(int)TradeSound.Fuel].Played;
 
         internal void CheckFuelRack(YardMachine m,WorkshopStop stop)
@@ -367,15 +383,29 @@ namespace Hills
                 if(rig.Stand) rig.Stand.gameObject.SetActive(false);
                 return;
             }
-            bool bench=rig.Kind==Machine.Workshop;
-            var mesh=bench ? StandMesh(stop) : stop==WorkshopStop.Suspended ?
+            bool drive=rig.Kind is Machine.Engine or Machine.Dynamo;
+            var mesh=drive || rig.Kind==Machine.Workshop ? StandMesh(stop) : stop==WorkshopStop.Suspended ?
                 (rackClosed??=Keep(new BuildingModel().StopStand(true,true))) :
                 (rackBlocked??=Keep(new BuildingModel().StopStand(false,true)));
             if(!rig.Stand)
             {
-                rig.Stand=Draw(bench ? "Workshop stand" : "Rack rail",mesh,figureWood,rig.Pad).GetComponent<MeshFilter>();
+                rig.Stand=Draw("Equipment rail",mesh,figureWood,rig.Pad).GetComponent<MeshFilter>();
                 var t=rig.Stand.transform;
-                if(bench) t.localPosition=new Vector3(.43f,.104f,-.68f);
+                if(drive)
+                {
+                    // Plant the feet on the front sill, outboard of the crank pin.
+                    t.localPosition=new Vector3(BuildingModel.FlywheelCentre.x,.203f,-.65f);
+                    t.localScale=new Vector3(.9f,.86f,.36f);
+                }
+                else if(rig.Kind==Machine.Battery)
+                {
+                    // Bolt the rail to the inspection hatch, in front of the terminals.
+                    float lid=BuildingModel.BankBase+rig.Gauges.Length*BuildingModel.CellPitch;
+                    t.localPosition=new Vector3(0,lid+.15f,-.36f);
+                    t.localRotation=Quaternion.Euler(90,0,0);
+                    t.localScale=new Vector3(.74f,.64f,.4f);
+                }
+                else if(rig.Kind==Machine.Workshop) t.localPosition=new Vector3(.43f,.104f,-.68f);
                 else
                 {
                     bool boiler=rig.Kind==Machine.Boiler;
@@ -453,6 +483,12 @@ namespace Hills
                 var m=connectedMachines[i];
                 bool powered=town.MachinePowered(m);
                 if(rig.Logs!=null) FuelRack(rig,m);
+                if(m.Kind is Machine.Engine or Machine.Dynamo or Machine.Battery)
+                {
+                    var stop=town.PowerStop(m);
+                    if(rig.Stop!=stop) ShowMachineStop(rig,stop);
+                    rig.Stop=stop;
+                }
                 if(m.Kind is Machine.Boiler or Machine.Engine or Machine.Dynamo)
                 {
                     RunSteam(rig,m,powered,dt,reduced);
