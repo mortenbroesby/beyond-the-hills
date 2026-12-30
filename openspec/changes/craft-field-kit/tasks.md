@@ -55,3 +55,8 @@ ValleyBuild.ProofMac passed mail, after-work and dock at 390×844, 844×390 and 
 - [x] 6.6 Match close and disabled outlines and check the Web preview settings and detail keys.
 
 ValleyBuild.ProofMac on f629dac7 passed kit-ui, offers, copper and gem-mine at 390×844, 844×390 and 1280×720. Reviewed [pack and recipe art, ore stock and a sale](../../../art-direction.md) including scrolling, cost and balance checks, narrow Back, the desktop recipe split, tool upgrades and the last quartz sold. The 1254×1254 PackTools and 2172×724 StorageOre sources each have a WebGL 512 override and matching Illustration key. Physical touch, actual browser streaming and owner visual acceptance remain open.
+
+## 7. Action and material consistency
+- [ ] 7.1 Replace misleading camp, gathering, study and panel symbols with painted subjects.
+- [ ] 7.2 Share land command pictures and material art across menus.
+- [ ] 7.3 Inspect packaged portrait, landscape and desktop layouts and check Web texture imports.
