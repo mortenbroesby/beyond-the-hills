@@ -475,6 +475,177 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckSupperPlates(int step)
+        {
+            void Prepare(bool shortage)
+            {
+                CheckHouseholdDay(1);
+                Advance(36);
+                Map();
+                Deselect();
+                Village();
+                nature=!shortage;
+                reduced=false;
+                while(town.DayTick<Town.SupperTick-1) town.Tick(.05f);
+                town.PackedSupper=false;
+                town.Fish=1;
+                town.Berries=town.Roots=town.SmokedFish=shortage ? 0 : 1;
+                town.SetStock(Good.Bread,shortage ? 0 : 2);
+                var home=town.ChildHome(town.Children[0]);
+                FrameWorkshop(home.GateX,home.GateZ,1.8f);
+                world.Refresh(0);
+                world.CheckDiners(false);
+                var body=world.ChildFigure(town.Children[0].Face);
+                world.RotateMap(body.eulerAngles.y-45-world.Yaw);
+                var axis=world.View.transform.forward;
+                world.Focus(body.position.x+axis.x*.48f,-body.position.z-axis.z*.48f);
+                world.Size=zoom=narrow ? 1.55f : 1.02f;
+            }
+            void View(string name)
+            {
+                world.Refresh(0,reduced);
+                toast="";
+                Shot(name);
+            }
+            void Serve()
+            {
+                for(int i=0;i<49;i++) Advance(.05f);
+                world.CheckDiners(true);
+            }
+            if(step==0) return ProofAction.Hold;
+            if(step==1) { Prepare(false); View("Before"); }
+            if(step==2)
+            {
+                Serve();
+                if(town.LastSupper!=town.Villagers || town.Available(Good.Bread)!=0 || town.Today.Supper!=2 ||
+                    town.Today.Fresh.Used!=4 || world.servingSounds==0 || !Save())
+                    throw new Exception($"Meal {town.LastSupper}/{town.Villagers}, bread {town.Today.Supper}, fresh {town.Today.Fresh.Used}, sounds {world.servingSounds}");
+                View("Child");
+            }
+            if(step==3)
+            {
+                int taps=world.servingSounds;
+                paused=true;
+                Advance(2);
+                if(world.servingSounds!=taps || town.DayTick!=Town.SupperTick+48) throw new Exception("Repeated supper");
+                paused=false;
+                StartValley(saved);
+                world.Refresh(0);
+                world.CheckDiners(true);
+                if(world.servingSounds!=0 || town.Today.Supper!=2) throw new Exception("Repeated after recovery");
+                FrameWorkshop(town.HomeX,town.HomeZ,1.8f);
+                View("Restored");
+            }
+            if(step==4)
+            {
+                Advance(4);
+                world.CheckDiners(false);
+                if(world.ChildFigure(town.Children[0].Face)) throw new Exception("Child out after supper");
+                Prepare(true);
+                Serve();
+                if(town.LastSupper!=1 || !town.Children[0].Fed || world.servingSounds!=0 ||
+                    town.Workers.Exists(w=>!w.Adventurer && w.Meals.Latest!=Plate.Missed))
+                    throw new Exception("One child first and no adult portions");
+                View("LastFish");
+            }
+            if(step==5)
+            {
+                world.RotateMap(-world.Yaw);
+                var person=town.Workers.Find(w=>!w.Adventurer && w.Task is Work.Idle or Work.Standby or Work.Rest);
+                if(person==null) throw new Exception("No empty hands");
+                var feet=world.Feet(person);
+                world.Focus(feet.x,feet.y);
+                world.Size=zoom=narrow ? 2 : 1.35f;
+                View("Empty");
+            }
+            if(step==6)
+            {
+                FourCottages();
+                Map();
+                Deselect();
+                town.PackedSupper=false;
+                town.DayTick=Town.SupperTick-1;
+                town.Berries=town.Roots=town.Fish=town.SmokedFish=0;
+                town.SetStock(Good.Bread,4);
+                FrameWorkshop(town.HomeX,town.HomeZ,1.8f);
+                nature=true;
+                world.Refresh(0);
+                var w=town.Workers.Find(person=>person.Task==Work.Idle && !person.Adventurer);
+                if(w==null) throw new Exception("No free hands");
+                int first=w.Face%6*5;
+                for(int i=0;i<=first;i++) Advance(.05f);
+                var feet=world.Feet(w);
+                world.Focus(feet.x,feet.y);
+                world.Refresh(0);
+                float low=world.CheckSupperGrip(w);
+                for(int i=0;i<20;i++) Advance(.05f);
+                if(world.CheckSupperGrip(w)<low+.15f) throw new Exception("Missing lift");
+                View("Lift");
+            }
+            if(step>=7 && step<=14)
+            {
+                if(step==7) Advance(1.25f);
+                else world.RotateMap(45);
+                world.CheckDiners(true);
+                View("Table"+(step-6));
+            }
+            if(step==15)
+            {
+                reduced=true;
+                View("Reduced");
+                world.CheckDiners(true);
+            }
+            if(step==16)
+            {
+                CheckFoodCart(1);
+                var porter=town.Workers[6];
+                for(int n=0;n<900 && porter.Cargo!=Good.Flour;n++) Advance(.05f);
+                if(porter.Cargo!=Good.Flour) throw new Exception("Missing porter");
+                // Reach the open lane at pickup, regardless of the stagger.
+                for(int n=0;n<28-porter.Face%6*5;n++) Advance(.05f);
+                town.SetStock(Good.Bread,5);
+                town.DayTick=Town.SupperTick-1;
+                var point=world.Feet(porter);
+                world.Focus(point.x,point.y);
+                world.Size=zoom=narrow ? 3 : 2;
+                for(int n=0;n<=porter.Face%6*5;n++) Advance(.05f);
+                if(porter.Cargo!=Good.Flour || !town.UsesFoodCart(porter)) throw new Exception("Supper displaced cargo");
+                world.InspectCart(porter,true);
+                world.CheckCartGrip(porter);
+                world.CheckPorterServing(porter);
+                world.RotateMap(-90-world.Yaw);
+                point=world.Feet(porter);
+                world.Focus(point.x,point.y);
+                world.Size=zoom=narrow ? 2 : 1.24f;
+                View("Porter");
+            }
+            if(step>=17 && step<=23)
+            {
+                world.RotateMap(45);
+                world.CheckCartGrip(town.Workers[6]);
+                world.CheckPorterServing(town.Workers[6]);
+                View("Porter"+(step-16));
+            }
+            if(step==24)
+            {
+                FourCottages();
+                Map();
+                Deselect();
+                town.PackedSupper=true;
+                town.DayTick=Town.SupperTick-1;
+                town.SetStock(Good.Bread,4);
+                FrameWorkshop(town.HomeX,town.HomeZ,1.8f);
+                Serve();
+                var feet=world.Feet(town.Workers.Find(w=>!w.Adventurer));
+                world.Focus(feet.x,feet.y);
+                if(town.PackedSupper || town.Available(Good.Bread)!=4 ||
+                    town.Workers.Exists(w=>!w.Adventurer && w.Meals.Latest!=Plate.Packed))
+                    throw new Exception("Expected packed suppers with all loaves left");
+                View("Packed");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckBreadWork(int step)
         {
             if(step==0) return ProofAction.Hold;

@@ -464,6 +464,7 @@ namespace Hills
             public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle,Plane,Dust,Apron;
             public float WheelAngle;
             public FoodTrip Food;
+            public MeshRenderer Dish;
             public int HarvestTimer;
             public bool ShowingGrain;
             public MeshFilter Filter,ToolFilter;
@@ -1259,6 +1260,7 @@ namespace Hills
                 if(foodCart || actor.Food!=null)
                     UpdateFoodCart(actor,foodCart,reduced,ref toolReach,ref feed);
                 if(foodCart && actor.Food.Dock==1) weight=0;
+                bool collecting=CollectMeal(actor,w,reduced,ref feed);
                 var grip=grounded || firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
                 float pitch=planing ? 0 : Lerp(150,-32+strike*129,lift);
                 if(breakingStone) pitch=Lerp(138,-6+strike*94,lift);
@@ -1269,7 +1271,7 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=workingFood ? ResidentRig.Hold.Roll : binding ? ResidentRig.Hold.Bind : planing ? ResidentRig.Hold.Plane : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
+                    var hold=collecting ? ResidentRig.Hold.Supper : workingFood ? ResidentRig.Hold.Roll : binding ? ResidentRig.Hold.Bind : planing ? ResidentRig.Hold.Plane : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
                         actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : pushing ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,

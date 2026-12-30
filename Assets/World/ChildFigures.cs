@@ -156,7 +156,7 @@ namespace Hills
         {
             if(town.Children.Count==0 && visibleChildren==0) return;
             long shown=0;
-            bool available=room==null ? town.Hour>=7 && town.Hour<20 :
+            bool available=room==null ? town.Hour>=7 && (town.Hour<20 || Serving) :
                 !arranging && room.Level==0 && room.House.IsHome;
             if(available && town.Children.Count>0)
             {
@@ -171,6 +171,7 @@ namespace Hills
                         long bit=1L<<face;
                         if((home.ResidentFaces & bit)==0) continue;
                         if(!FindPlaySpot(home,room,ref seat,out var point,out var facing)) break;
+                        if(room==null && Serving && MealAge(face)>=ServingTicks) continue;
                         var body=young[face] ??= MakeChild(child);
                         var parent=room==null ? transform : interior;
                         if(body.parent!=parent)
@@ -185,6 +186,7 @@ namespace Hills
                         body.localPosition=point;
                         body.localRotation=facing;
                         body.localScale=Vector3.one*((room==null ? 1 : 1.23f)*(.92f+.067f*child.Nights));
+                        ChildSupper(child,body,room);
                         float spin=clock*138+face*47;
                         body.GetChild(0).localRotation=Quaternion.Euler(0,0,spin+24*Sin(clock*3+face));
                         if(!body.gameObject.activeSelf) body.gameObject.SetActive(true);
