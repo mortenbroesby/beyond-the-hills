@@ -122,7 +122,7 @@ namespace Hills
                     if(row==3) ManagementIcon(ManagementArt.Battery,x+9,top+3,36);
                     else ActionIcon(x+9,top+3,36,row==0 ? MarkArt.Power : row==1 ? MarkArt.Tools : MarkArt.Work);
                     Label(x+47,top,width*.52f-38,43,name,16);
-                    Label(x+width*.53f,top,width*.44f,43,amount,18,true,Gold);
+                    Label(x+width*.53f,top,width*.44f,43,amount,row==3 ? 15 : 18,true,Gold);
                 }
                 LineItem(0,"Supply",power.Generation.ToString());
                 LineItem(1,"Demand",power.Demand.ToString());
