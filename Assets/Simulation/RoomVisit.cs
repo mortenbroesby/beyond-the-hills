@@ -31,7 +31,9 @@ namespace Hills
             return IndexFloor();
         }
         public bool HasStation => House.PersonalHome || !House.IsHome;
-        public bool WorkArea(int cell) => HasStation && cell>=Width && cell<3*Width &&
+        public bool HallRack(int cell) => House.Kind==Kind.Hall && !Merchant && Ruin==null &&
+            cell>=Cells-Width && cell<Cells && Math.Abs(cell-Door)>=3;
+        public bool WorkArea(int cell) => HallRack(cell) || HasStation && cell>=Width && cell<3*Width &&
             Math.Abs(cell%Width-Width/2)<=1;
         public readonly Town Ruin;
         public readonly bool Merchant;
