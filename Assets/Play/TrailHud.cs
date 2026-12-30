@@ -504,7 +504,10 @@ namespace Hills
                 HudPanel(dock,hintY,hintWidth,48);
                 Label(dock+4,hintY,hintWidth-8,48,status,15,true,Gold);
             }
-            if(!NearbyAction(dock,y+8,span,place,primary,primary,town.AtPost ? 2 : town.AtInn ? 12 : 7,-1,town.CanArrangePack)) return;
+            MarkArt? symbol=primary switch {
+                "Cook"=>MarkArt.Cook, "Enter cabin"=>MarkArt.Door, "Walk to camp"=>MarkArt.Home, _=>null };
+            if(!NearbyAction(dock,y+8,span,place,primary,primary,12,enabled:town.CanArrangePack,
+                mark:symbol,speaker:primary=="Talk to Signe" ? "Signe" : null)) return;
             skyMenu=false;
             switch(primary)
             {

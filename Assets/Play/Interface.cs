@@ -135,24 +135,20 @@ namespace Hills
             }
         }
 
-        // At the inn both participants can share the space above the choices.
-        void Conversation(float x,float y,string words)
-        {
-            StoryFace(x+14,y-78,86,"Runa",speaking:false);
-            StoryFace(x+244,y-104,112,"Edda");
-            SpeakerName(x+185,y+7,"Edda");
-            Label(x+20,y+38,330,74,words.Trim('“','”').Replace("\n"," "),18,true,Cream,titleFont);
-        }
+        void Conversation(float x,float y,string words) =>
+            Speech(x,y+8,"Edda",words,listener:true);
 
-        void Speech(float x,float y,string name,string words,int slot=-1,bool reply=false,float height=104)
+        void Speech(float x,float y,string name,string words,int slot=-1,bool reply=false,float height=104,bool listener=false)
         {
-            float size=Min(100,height-10);
-            float left=reply ? x+355-size : x+15;
-            float text=reply ? x+15 : left+size+10;
-            float width=330-size;
-            StoryFace(left,y+(height-size)*.5f,size,name,slot);
-            SpeakerName(text+width/2,y,name);
-            Label(text,y+30,width,height-31,words.Trim('“','”').Replace("\n"," "),height>=110 ? 17 : 16,false,Cream);
+            float left=reply ? x+247 : x+12;
+            float text=reply ? x+12 : x+132;
+            Panorama(panel==Panel.Lantern ? Vista.Inn : Vista.Meadow,new Rect(left,y+4,111,height-8));
+            float size=Min(94,height-14);
+            StoryFace(left+(111-size)/2,y+(height-size)/2,size,name,slot);
+            if(listener) StoryFace(left+1,y+height-46,42,"Runa",speaking:false);
+            SpeakerName(text+113,y+(height-104)/4,name);
+            Label(text,y+30+(height-104)/4,226,height-30-(height-104)/4,
+                words.Trim('“','”').Replace("\n"," "),height>=110 ? 17 : 16,false,Cream);
         }
 
         void Portrait(int index,float x,float y,float size)
