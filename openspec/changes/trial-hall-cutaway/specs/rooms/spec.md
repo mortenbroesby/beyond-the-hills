@@ -44,3 +44,7 @@ The hall SHALL show the shared log supply on two racks beside the door with one 
 #### Scenario: Empty or inspecting
 - **WHEN** there are no shared logs or the player only inspects the room
 - **THEN** empty racks have no decorative logs, inspection moves no goods and the entrance stays passable
+
+#### Scenario: Look into the hall from the entrance
+- **WHEN** a resident looks down the runner from the entrance
+- **THEN** both horizontal stacks run parallel to the side walls with their cut ends toward the entrance, the old front strip is clear between them and both racks remain selectable

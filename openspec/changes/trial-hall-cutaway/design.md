@@ -13,3 +13,6 @@ The map and room joysticks have different centres in portrait. Track the origina
 
 ## Shared log racks
 Under decisions 18 and 27, give the entrance a pair of low timber cradles with iron bindings and cut ends. Reserve their narrow floor strips against walking and furnishing. Follow the same public total as Pack → Hall, capped visually with an exact number on selection. A resident may tap either rack or Logs and deliberately give or take one. Use the existing pack, seed, stock and accounting paths. The planner can look without moving goods. Preserve the doorway, chest picking and non-hall rooms.
+
+## Side bays
+Run each rack along the side wall near the entrance. Leave the end grain visible between the uprights. Move the blocked cells with the racks and release the old front strip. Preserve the same eight visible logs per rack, transfers and existing room controls.

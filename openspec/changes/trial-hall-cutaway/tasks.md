@@ -17,3 +17,7 @@ The test supplies steering vectors. It does not replay a physical finger. The vi
 - [x] 2.3 Review packaged empty and stocked views, turning and exchanges at phone and desktop sizes.
 
 Packaged Mac at d4325240 passed -valleyScenario chest-scale at 390×844, 844×390 and 1280×720. The test emptied the shared supply, supplied sixteen logs from outside, selected the left rack and took one, selected the right and returned it. Four bearings retained lid access and the resident walked through the entrance in both directions. Portrait stick stayed above the control row on drag and release, landscape at the bottom left, desktop used the centred bar. See [rack views](../../../art-direction.md#building-interiors). The stacks show at most eight logs per side. WebGL and physical touch remain untested. The later yard and sauna integrations were checked by diff and CI.
+
+## 3. Turn the log racks
+- [ ] 3.1 Rotate both stacks and move their reserved cells. Verify the freed floor and clear doorway.
+- [ ] 3.2 Review empty, stocked and turned player views and verify selection and transfers.
