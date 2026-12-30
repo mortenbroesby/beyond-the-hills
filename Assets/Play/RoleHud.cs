@@ -97,7 +97,7 @@ namespace Hills
                 if(hot) Box(hit,new Color(1,.9f,.65f,pressed ? .16f : .07f),12);
                 top+=(village ? 0 : 6)+(pressed ? 2 : 0);
                 if(village) ActionIcon(x+23,top+11,58,MarkArt.Home);
-                else Face(x+25,top+13,54,"Runa");
+                else StoryFace(x+25,top+13,54,"Runa");
                 var prior=alignment;
                 alignment=TextAnchor.MiddleLeft;
                 Label(x+90,top+5,226,30,title,21,true,hot ? Gold : Cream);
