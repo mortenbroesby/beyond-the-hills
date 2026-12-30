@@ -57,3 +57,7 @@ The mine SHALL have a physical round red door near each gallery arrival and requ
 - **WHEN** Runa approaches after a discovery and chooses to enter while ready and unpaused
 - **THEN** the dim painted shop shows Mosgrim, the stone-skinned mountain troll
 - **AND** leaving restores her exact position in the same gallery without changing the existing coin and seed rules
+
+#### Scenario: Open while walking away
+- **WHEN** Runa presses F at the edge of the threshold while holding a movement key
+- **THEN** opening consumes that frame, the expedition stays still and an affordable unlocked purchase remains enabled

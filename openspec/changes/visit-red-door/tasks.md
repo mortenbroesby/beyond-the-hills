@@ -10,6 +10,7 @@
 - [x] 4.2 Build the round entrance, contextual prompt and approved underground painting.
 - [x] 4.3 Exercise the packaged journey and inspect the whole screen on phone and desktop.
 - [x] 4.4 Check arrival framing, inherited map views and return after the header obscured the door.
+- [ ] 4.5 Reproduce keyboard entry with held movement and check the same-frame position and purchase.
 ## Verification
 
 - `dotnet run --project Tests -c Release -- --gem-mine` passed. Tests cover six purchased varieties, prior gem sales, insufficient funds, full seed stores, repeat purchases, checkpoint validation and actual crop progress after planting at home.
