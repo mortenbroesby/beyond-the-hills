@@ -18,6 +18,7 @@ namespace Hills
             public readonly List<MeshFilter> Pieces=new();
         }
 
+        const float LandingScale=.72f;
         Mesh breadShelf,ovenEmbers;
         readonly List<Shelf> shelves=new();
 
@@ -25,18 +26,19 @@ namespace Hills
         {
             if(!breadShelf) breadShelf=Keep(new BuildingModel().BreadShelf());
             bool counter=site.Kind==Kind.Bakery && !input;
-            var board=counter ? new GameObject("Bakery counter").transform :
+            bool farm=site.Kind==Kind.Farm;
+            var board=counter || farm ? new GameObject(farm ? "Grain landing" : "Bakery counter").transform :
                 Draw("Loading bench",breadShelf,solidSurface,house).transform;
-            if(counter) board.SetParent(house,false);
+            if(counter || farm) board.SetParent(house,false);
             bool hall=site.Kind==Kind.Hall;
             bool mill=site.Kind==Kind.Windmill;
             // Keep the doorway, rotating sails and oven mouth clear.
             board.localScale=hall ? new Vector3(.84f,.84f,.49f) : Vector3.one*(mill ? .82f : .92f);
             board.localPosition=new Vector3((input ? -1 : 1)*(mill ? 1.06f : .94f),0,hall ? -.665f : -.49f);
-            if(site.Kind==Kind.Farm)
+            if(farm)
             {
-                board.localScale=Vector3.one*.63f;
-                board.localPosition=new Vector3(1.055f,0,-.685f);
+                board.localScale=Vector3.one*LandingScale;
+                board.localPosition=new Vector3(.514f,BuildingModel.GranaryFloor,BuildingModel.GranaryOffset-.714f);
             }
             if(input && site.Kind==Kind.Bakery)
             {
@@ -103,6 +105,14 @@ namespace Hills
                     var unit=shelf.Pieces[n];
                     if(!unit.gameObject.activeInHierarchy) continue;
                     if(unit.sharedMesh!=SolidLoad(shelf.Good)) throw new System.Exception("Wrong item on shelf");
+                    if(shelf.Site.Kind==Kind.Farm)
+                    {
+                        var bounds=unit.sharedMesh.bounds;
+                        Vector3 foot=shelf.Board.parent.InverseTransformPoint(unit.transform.TransformPoint(
+                            new Vector3(bounds.min.x,0,0)));
+                        if(foot.x<.34f || foot.x>.73f || Mathf.Abs(foot.y-BuildingModel.GranaryFloor)>.001f ||
+                            foot.z<-.63f || foot.z>-.4f) throw new System.Exception("Grain off landing");
+                    }
                     active++;
                 }
                 if(shelf.Counter && active-before!=(shelf.Site.Ready==Good.Bread ? Mathf.Min(3,shelf.Site.ReadyCount) : 0))
@@ -122,7 +132,10 @@ namespace Hills
             {
                 var good=walker.Resident.Cargo;
                 if(good is not (Good.Grain or Good.Flour or Good.Bread)) continue;
-                if(walker.Solid.transform.localScale!=Vector3.one*(good==Good.Bread ? .68f : 1))
+                float scale=good==Good.Bread ? .68f : 1;
+                if(good==Good.Grain && walker.Food!=null && walker.Food.Lift>0)
+                    scale=Mathf.Lerp(1,LandingScale,Mathf.SmoothStep(0,1,walker.Food.Transfer));
+                if(walker.Solid.transform.localScale!=Vector3.one*scale)
                     throw new System.Exception("Wrong load size "+good);
                 if(!walker.Solid.enabled || walker.Bundle.enabled || walker.Filter.sharedMesh!=SolidLoad(good))
                     throw new System.Exception("Wrong carried mesh "+good);
@@ -172,6 +185,13 @@ namespace Hills
                     float scale=count>=2 && good==Good.Bread ? Mathf.Min(.85f,.88f/count/mesh.bounds.size.x) : 1;
                     if(shelf.Counter) scale=.54f;
                     unit.transform.localScale=Vector3.one*scale;
+                    if(shelf.Site.Kind==Kind.Farm)
+                    {
+                        // Carriers hold the sheaf horizontally. Stand it on the cut stems here.
+                        unit.transform.localRotation=Quaternion.Euler(0,0,90);
+                        unit.transform.localPosition=new Vector3((n-(count-1)*.5f)*.31f,-mesh.bounds.min.x,0);
+                        continue;
+                    }
                     unit.transform.localPosition=new Vector3((n-(count-1)*.5f)*(shelf.Counter ? .3f : .92f/count),
                         .352f-mesh.bounds.min.y*scale,0);
                 }

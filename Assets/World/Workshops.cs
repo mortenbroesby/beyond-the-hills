@@ -705,93 +705,262 @@ namespace Hills
             Block(0,.093f,front-.529f,1.28f,.193f,.211f,Ash);
         }
 
-        Mesh Barn(int stage,string label)
+        internal const float GranaryFloor=.39f;
+        const float GranaryWidth=.78f,GranaryDepth=.52f,GranaryDoor=-.09f;
+        const float GranaryEave=1.38f,GranaryRise=.41f;
+        internal const float GranaryOffset=.2f;
+
+        Mesh Granary(int stage,string label)
         {
-            const float w=1.30f,d=.51f,eave=1.69f,rise=.46f,front=Centre-d;
+            const float w=GranaryWidth,d=GranaryDepth;
             Mesh Finish()
             {
-                for(int i=0;i<vertices.Count;i++)
-                {
-                    var v=vertices[i];
-                    vertices[i]=new Vector3(v.x,v.y*.86f,v.z-Centre);
-                }
+#if VALLEY_PROOF
+                if(vertices.Count>=65535) throw new System.Exception("Granary mesh exceeds index limit");
+#endif
+                // Inset the stair within the original front clearance.
+                for(int i=0;i<vertices.Count;i++) vertices[i]+=Vector3.forward*GranaryOffset;
                 return Join(label);
             }
-            if(stage==0) Stakes(w,d);
-            else Sill(w,d);
-            if(stage<2) return Finish();
-
-            // The ridge follows the long axis. Build the end trusses in roof coordinates.
-            int first=vertices.Count;
-            Frame(d,w,eave,rise,stage==2 ? Pine : Trim);
-            if(stage>=3)
-                for(int side=-1;side<=1;side+=2)
-                for(int i=-7;i<=7;i++)
-                {
-                    float top=eave+rise*(1-Abs(i)/7.5f);
-                    Block(i*d/7.5f,(top+.22f)/2,Centre+side*w,d/7.5f-.003f,top-.22f,.054f,Weather(Red));
-                }
-            if(stage==4) Shingles(d,w,eave,rise,Slate,Trim);
-            for(int i=first;i<vertices.Count;i++)
+            if(stage==0)
             {
-                var v=vertices[i];
-                vertices[i]=new Vector3(v.z-Centre,v.y,Centre-v.x);
+                Stakes(w,d);
+                for(int i=0;i<vertices.Count;i++) vertices[i]-=Vector3.forward*Centre;
+                return Finish();
             }
-            if(stage<3) return Finish();
+
+            // Broad capstones carry two runners. Leave daylight under the deck.
             for(int side=-1;side<=1;side+=2)
             {
-                float z=Centre+side*d;
-                for(int i=-12;i<=12;i++)
-                {
-                    float x=i*w/12.5f;
-                    float height=eave-.22f;
-                    Block(x,eave-height/2,z,w/12.5f-.003f,height,.052f,Weather(Red));
-                    Block(x+.052f,eave-height/2,z+side*.031f,.014f,height,.024f,Weather(Red));
-                }
-                if(stage<4) continue;
+                float x=side*.70f;
                 for(int end=-1;end<=1;end+=2)
                 {
-                    Post(end*.79f,.95f,z+side*.05f,.09f,1.46f,.07f,Trim);
-                    if(side>0) Window(new Vector3(end*.49f,1.03f,z+.048f),180,.63f);
+                    float z=end*.48f;
+                    var granite=Color.Lerp(Stone,Ash,Roll());
+                    SplitStone(x,.072f,z,.368f,.094f,.33f,Weather(granite));
+                    SplitStone(x+.009f*end,.131f,z,.307f,.073f,.296f,Weather(granite));
+                    for(int chip=0;chip<4;chip++)
+                    {
+                        float angle=chip*PI*.5f+.21f;
+                        Nodule(new Vector3(x+.133f*Cos(angle),.059f,z+.127f*Sin(angle)),
+                            new Vector3(.064f,.052f,.059f),Weather(granite),true);
+                    }
+                    SplitStone(x,.215f,z,.216f,.15f,.214f,Weather(Stone));
+                    SplitStone(x,.267f,z,.345f,.081f,.31f,Weather(Ash));
                 }
-                Window(new Vector3(side*(w+.04f),1.02f,Centre),-90*side,.65f);
-                Block(side*w,eave,Centre,.125f,.1f,2*d,Trim);
+                Block(x,.30f,-.11f,.144f,.087f,1.42f,Bark);
+                Beam(new Vector3(GranaryDoor+side*.301f,.03f,-.975f),
+                    new Vector3(GranaryDoor+side*.301f,.32f,-.746f),.084f,Bark);
             }
-            if(stage<4) return Finish();
-            // Paired louvres ventilate the hay loft beneath the low ridge.
+            for(int i=0;i<10;i++)
+                Block(0,GranaryFloor-.03f,.566f-i*.14f,1.797f,.06f,.138f,Weather(Pine));
+            for(int i=0;i<3;i++)
+            {
+                Post(GranaryDoor,.069f+i*.096f,-1.035f+i*.101f,.733f,.068f,.128f,Weather(Pine));
+                for(int side=-1;side<=1;side+=2)
+                    Nodule(new Vector3(GranaryDoor+side*.291f,.103f+i*.096f,-1.035f+i*.101f),
+                        new Vector3(.012f,.004f,.012f),Iron);
+                Block(GranaryDoor,.035f+i*.096f,-1.013f+i*.101f,.644f,.08f,.095f,Bark);
+            }
+            // The deck is already present when the framing sweep begins.
+            installation?.Clear();
+            if(stage==1) return Finish();
+
             for(int side=-1;side<=1;side+=2)
             {
-                Block(side*(w+.04f),1.86f,Centre,.041f,.234f,.388f,Tar);
-                for(int slat=-1;slat<=1;slat++)
-                    Block(side*(w+.072f),1.86f+slat*.071f,Centre,.048f,.031f,.369f,Heart);
+                Post(side*w,.89f,d,.105f,1,.105f,Bark);
+                Post(side*w,.89f,-d,.105f,1,.105f,Bark);
+                Post(GranaryDoor+side*.353f,.863f,-d-.035f,.09f,.95f,.149f,Pine);
+                Beam(new Vector3(side*w,GranaryEave,-d),new Vector3(side*w,GranaryEave,d),.09f,Bark);
+                Beam(new Vector3(-w,GranaryEave,side*d),new Vector3(w,GranaryEave,side*d),.09f,Bark);
+                for(int end=-1;end<=1;end+=2)
+                    Beam(new Vector3(side*w,GranaryEave,end*d),new Vector3(0,GranaryEave+GranaryRise,end*d),.074f,Pine);
             }
-            // The doors keep their working height under the low eaves.
-            Block(0,.12f,front-.14f,1.45f,.21f,.31f,Stone);
-            Block(0,1.59f,front-.091f,1.73f,.11f,.13f,Trim);
-            for(int side=-1;side<=1;side+=2)
+            if(stage==2) return Finish();
+
+            var wood=Dye(0x814627);
+            var cut=Dye(0xcf9150);
+            for(int i=0;i<7;i++)
             {
-                float x=.37f*side;
-                for(int i=-3;i<=3;i++)
-                    Block(x+i*.101f,.89f,front-.069f,.098f,1.31f,.05f,Weather(Dye(0x922e20)));
-                Block(x-.33f*side,.89f,front-.11f,.06f,1.31f,.049f,Trim);
-                for(int j=-1;j<=1;j+=2)
+                float y=GranaryFloor+.069f+i*.139f;
+                GranaryLog(new Vector3(-.91f,y,d),new Vector3(.91f,y,d),.081f,Weather(wood),cut);
+                for(int side=-1;side<=1;side+=2)
                 {
-                    Block(x,.89f+j*.61f,front-.108f,.72f,.069f,.048f,Trim);
-                    Beam(new Vector3(x+j*.31f,.3f,front-.114f),new Vector3(x-j*.31f,1.48f,front-.114f),.057f,Trim);
-                    Block(x+.235f*side,.9f+j*.43f,front-.152f,.224f,.04f,.025f,Iron);
+                    GranaryLog(new Vector3(side*.91f,y,-d),new Vector3(GranaryDoor+side*.35f,y,-d),.081f,Weather(wood),cut);
+                    float tip=-.68f-.022f*Roll();
+                    GranaryLog(new Vector3(side*w,y+.032f,tip),new Vector3(side*w,y+.032f,.67f),.08f,Weather(wood),cut);
                 }
-                Block(side*.105f,.9f,front-.16f,.046f,.16f,.038f,Iron);
             }
-            // Two bound straw bales beside the doors, opposite the pickup shelf.
-            for(int i=0;i<2;i++)
-            {
-                float y=.17f+i*.29f,x=-1.05f+i*.03f;
-                for(int layer=0;layer<5;layer++)
-                    Block(x,y+(layer-2)*.057f,front-.22f,.43f,.059f,.30f,Weather(Heart));
-                for(int band=-1;band<=1;band+=2)
-                    Block(x+band*.12f,y,front-.22f,.026f,.30f,.32f,Ochre);
-            }
+            for(int end=-1;end<=1;end+=2)
+                for(int i=0;i<3;i++)
+                {
+                    float x=.66f-i*.225f,y=1.439f+i*.122f;
+                    GranaryLog(new Vector3(-x,y,end*d),new Vector3(x,y,end*d),.073f,Weather(wood),cut);
+                }
+            GranaryEntrance();
+            if(stage==4) GranaryTurf();
             return Finish();
+        }
+
+        void GranaryEntrance()
+        {
+            const float x=GranaryDoor,z=-GranaryDepth;
+            Block(x,.859f,z,.64f,.937f,.066f,Tar);
+            for(int i=-3;i<=3;i++)
+                Post(x+i*.088f,.854f,z-.052f,.086f,.921f,.052f,Weather(Dye(0x396581)));
+            Post(x,1.33f,z-.062f,.91f,.108f,.158f,Pine);
+            Post(x,1.386f,z-.067f,.958f,.037f,.177f,Heart);
+            Post(x,.407f,z-.088f,.659f,.036f,.081f,Heart);
+            for(int i=-3;i<=3;i++)
+                Block(x+i*.088f-.031f,.855f,z-.079f,.006f,.871f,.005f,Dye(0x7291a5));
+            for(int side=-1;side<=1;side+=2)
+            {
+                float y=.87f+side*.286f;
+                Block(x-.172f,y,z-.09f,.326f,.044f,.026f,Iron);
+                Beam(new Vector3(x-.067f,y,z-.1f),new Vector3(x-.033f,y+.034f,z-.1f),.017f,Iron);
+                Beam(new Vector3(x-.067f,y,z-.1f),new Vector3(x-.033f,y-.034f,z-.1f),.017f,Iron);
+                Post(x-.313f,y,z-.11f,.033f,.092f,.032f,Iron);
+                for(int i=0;i<3;i++)
+                    Nodule(new Vector3(x-.264f+i*.105f,y,z-.107f),Vector3.one*.013f,Stone);
+                Nodule(new Vector3(x+side*.35f,1.33f,z-.14f),Vector3.one*.021f,Bark);
+            }
+            Block(x+.212f,.86f,z-.089f,.072f,.096f,.026f,Iron);
+            Vector3 Ring(int n)=>new(x+.212f+.039f*Cos(n*PI/6),.824f+.042f*Sin(n*PI/6),z-.112f);
+            for(int i=0;i<12;i++) Beam(Ring(i),Ring(i+1),.012f,Gold);
+        }
+
+        // Lathe a peeled trunk with a rolled bark lip and concentric end grain.
+        void GranaryLog(Vector3 a,Vector3 b,float radius,Color bark,Color cut)
+        {
+            const int sides=20;
+            var axis=(b-a).normalized;
+            var u=Vector3.Cross(axis,Vector3.up).normalized;
+            var v=Vector3.Cross(axis,u);
+            float phase=Roll()*PI;
+            int first=vertices.Count,last=-1;
+            void Ring(Vector3 centre,float size,Color tone,bool join=true)
+            {
+                int start=vertices.Count;
+                for(int i=0;i<sides;i++)
+                {
+                    float t=i*2*PI/sides;
+                    float grain=Sin(5*t+phase)+.5f*Cos(9*t-phase);
+                    vertices.Add(centre+(u*Cos(t)+v*Sin(t))*(radius*size*(1+.019f*grain)));
+                    colours.Add(tone*(1+.063f*grain));
+                    if(!join) continue;
+                    int j=(i+1)%sides;
+                    if(last!=first)
+                    {
+                        triangles.Add(last+i); triangles.Add(last+j); triangles.Add(start+j);
+                    }
+                    if(size>0)
+                    {
+                        triangles.Add(last+i); triangles.Add(start+j); triangles.Add(start+i);
+                    }
+                }
+                last=start;
+            }
+            Ring(a,0,Bark,false);
+            Ring(a,.25f,cut); Ring(a,.32f,Pine); Ring(a,.54f,cut);
+            Ring(a,.62f,cut*.72f); Ring(a,.81f,cut); Ring(a,.9f,bark);
+            Ring(a+axis*.012f,1,bark);
+            Ring((a+b)*.5f,1.015f,bark);
+            Ring(b-axis*.012f,1,bark);
+            Ring(b,.9f,bark); Ring(b,.81f,cut); Ring(b,.62f,cut*.72f);
+            Ring(b,.54f,cut); Ring(b,.32f,Pine); Ring(b,.25f,cut); Ring(b,0,Bark);
+        }
+
+        void GranaryTurf()
+        {
+            const float apex=GranaryEave+GranaryRise;
+            float pitch=Atan2(GranaryRise,GranaryWidth)*Rad2Deg;
+            Color sod=Dye(0x415622),leaf=Dye(0x779535),birch=Dye(0xf2d295);
+            GranaryLog(new Vector3(0,apex,-.961f),new Vector3(0,apex,.693f),.084f,Bark,Heart);
+            for(int side=-1;side<=1;side+=2)
+            {
+                var slope=Quaternion.Euler(0,0,-side*pitch);
+                Vector3 Point(float run,float height,float z) =>
+                    new Vector3(0,apex,z)+slope*new Vector3(side*run,height,0);
+                for(int j=0;j<10;j++)
+                    Board(Point(.057f+j*.115f,.018f,-.12f),new Vector3(.116f,.065f,1.41f),Weather(Bark),slope);
+                // Keep the liner below even the lowest dip in the rounded ridge.
+                Board(Point(.546f,.062f,-.12f),new Vector3(1.203f,.057f,1.39f),Tar,slope);
+                for(int end=-1;end<=1;end+=2)
+                {
+                    float z=end<0 ? -.847f : .604f;
+                    Board(Point(.58f,.023f,z),new Vector3(1.19f,.113f,.116f),Bark,slope);
+                    Board(Point(.58f,.076f,z+end*.046f),new Vector3(1.19f,.092f,.062f),Heart,slope);
+                    for(int i=0;i<18;i++)
+                    {
+                        float run=.032f+i*.064f;
+                        Board(Point(run,.121f,z+end*.049f),new Vector3(.066f,.078f+.021f*Roll(),.078f),
+                            Weather(birch),slope);
+                        Board(Point(run,.121f+.024f*Roll(),z+end*.089f),
+                            new Vector3(.015f+.032f*Roll(),.006f,.005f),Bark,slope);
+                    }
+                    for(int i=0;i<4;i++)
+                        Nodule(Point(.148f+i*.29f,.062f,z+end*.077f),Vector3.one*.013f,Iron);
+                }
+                GranaryLog(Point(1.135f,.04f,-.965f),Point(1.135f,.04f,.69f),.088f,Bark,Heart);
+                for(int j=0;j<5;j++)
+                    Beam(Point(.82f,-.046f,-.71f+j*.29f),Point(1.146f,-.046f,-.71f+j*.29f),.078f,Pine);
+            }
+
+            // One rounded blanket across the ridge. Curl the last strip down to the fascia.
+            const float width=1.054f,depth=.723f;
+            Vector3 Turf(float x,float z)
+            {
+                float roll=.012f*Sin(11*x+7*z)+.008f*Cos(17*z-9*x)+.005f*Sin(24*x-21*z);
+                float y=apex+.201f-Sqrt(x*x+.006f)*(GranaryRise/GranaryWidth)+roll;
+                return new Vector3(x,y,z-.12f);
+            }
+            const int cols=48,rows=32;
+            for(int j=0;j<=rows;j++)
+            for(int i=0;i<=cols;i++)
+            {
+                float x=(i*2f/cols-1)*width,z=(j*2f/rows-1)*depth;
+                bool edge=i==0 || i==cols || j==0 || j==rows;
+                int n=vertices.Count;
+                var p=Turf(x,z);
+                if(edge) p.y-=.053f;
+                vertices.Add(p);
+                float patch=.48f+.18f*Sin(x*9-z*8)+.12f*Sin(z*21+x*7)+.16f*Roll();
+                colours.Add(edge ? sod*.66f : Color.Lerp(sod,leaf,patch));
+                if(i==0 || j==0) continue;
+                triangles.Add(n-cols-2); triangles.Add(n-1); triangles.Add(n);
+                triangles.Add(n-cols-2); triangles.Add(n); triangles.Add(n-cols-1);
+            }
+            for(int i=0;i<480;i++)
+            {
+                float x=(Roll()-.5f)*2,z=(Roll()-.5f)*1.33f;
+                var root=Turf(x,z)-Vector3.up*.015f;
+                var green=Color.Lerp(sod,leaf,Roll());
+                for(int k=0;k<4;k++)
+                {
+                    var spin=Quaternion.Euler(0,Roll()*360,0);
+                    var tip=root+spin*new Vector3(0,.039f+Roll()*.06f,.013f+Roll()*.031f);
+                    var edge=spin*Vector3.right*.012f;
+                    for(int face=-1;face<=1;face+=2)
+                    {
+                        int n=vertices.Count;
+                        vertices.Add(root-edge*face); vertices.Add(tip); vertices.Add(root+edge*face);
+                        colours.Add(sod); colours.Add(green*1.22f); colours.Add(sod);
+                        triangles.Add(n); triangles.Add(n+1); triangles.Add(n+2);
+                    }
+                }
+            }
+            for(int i=0;i<9;i++)
+            {
+                float x=(Roll()-.5f)*1.73f,z=(Roll()-.5f)*1.06f;
+                for(int j=0;j<4;j++)
+                {
+                    var root=Turf(x+.102f*Cos(j*2.4f+i),z+.083f*Sin(j*2.4f+i));
+                    var head=root+Vector3.up*(.049f+.055f*Roll());
+                    Beam(root-Vector3.up*.011f,head,.009f,leaf);
+                    Nodule(head,new Vector3(.026f,.011f,.026f),i%3==0 ? Dye(0xe4c6ff) : Trim);
+                    Nodule(head+Vector3.up*.011f,Vector3.one*.011f,Gold);
+                }
+            }
         }
 
         internal Mesh FieldStake()
@@ -810,7 +979,7 @@ namespace Hills
             if(kind==Kind.Woodcutter) return TimberLodge(stage,label);
             if(kind==Kind.Bakery) return Bakehouse(stage,label);
             if(kind==Kind.Blacksmith) return ForgeShell(stage,label);
-            if(kind==Kind.Farm) return Barn(stage,label);
+            if(kind==Kind.Farm) return Granary(stage,label);
             if(kind is Kind.Longhouse or Kind.LoftHouse) return LargeHome(kind==Kind.LoftHouse,stage,label);
             if(Site.CapacityOf(kind)>0) return CottageShell(kind==Kind.Cottage,stage,label);
             if(flourMill) return CottageShell(true,stage,"Miller’s cottage",miller:true);
