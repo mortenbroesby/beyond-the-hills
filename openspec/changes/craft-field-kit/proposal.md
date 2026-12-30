@@ -34,3 +34,5 @@ Extend the approved first journey to arriving mail, open letters, spoken exchang
 Include the sealed arrival immediately after the river film as well as the optional HUD notice.
 
 Extend the illustrated personal interface to inventory, Craft and the trading post. Make it easier to distinguish carried items from store stock and to see what crafting or trading will cost.
+
+Replace the old outlined tool sheet and generated mineral symbols with original painted cutouts that match the Field kit.

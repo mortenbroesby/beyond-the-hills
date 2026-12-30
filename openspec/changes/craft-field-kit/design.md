@@ -34,3 +34,5 @@ Keep the wax seal on the prologue envelope below a painted Meadow header. Preser
 ## Pack, Craft and trading post
 
 Under decisions 20 and 27, reuse the existing landscape, cast and goods sheets for illustrated headings and item cues. Keep the pack grid, draggable scrollbar, equipped state, quick numbers, private chest and public stores. Give recipes clear groups and show the selected tool next to its purpose. Keep the quote, missing amounts, stale checks and confirmation actions intact. Align trade rows and put transaction feedback directly above the navigation. Preserve the tabs, offers, courier contracts and gemstone routes. Do not change prices, simulation, access or save behaviour.
+
+Use one transparent painted atlas for hammer, pickaxe, lantern, iron ore, ingots, construction materials and journal gems. Reuse the painted axe and copper, zinc and gold ore cutouts. Keep undiscovered gems dimmed and item state separate from art. Check slot scale, trading, the mine journal and Craft.

@@ -51,3 +51,4 @@ ValleyBuild.ProofMac passed mail, after-work and dock at 390×844, 844×390 and 
 - [ ] 6.2 Group Craft recipes and pair the selected tool with its purpose and current cost.
 - [ ] 6.3 Align the merchant’s goods, prices and feedback while preserving other tabs and roles.
 - [ ] 6.4 Verify browsing and Back, inventory and public trade on packaged portrait, landscape and desktop layouts.
+- [ ] 6.5 Retire the old tool sheet and runtime gemstone drawings, check painted tools, minerals, ingots and gems in the player.

@@ -89,3 +89,11 @@ Inventory, crafting and trading SHALL identify the relevant stock, item or price
 #### Scenario: Browse stock
 - **WHEN** a player views Stores and Ores at the trading post
 - **THEN** each row pairs the named stock and available count with its buy and sell prices, browsing leaves balances unchanged, and the receipt or issue remains visible after a trade attempt
+
+#### Scenario: Recognise carried supplies
+- **WHEN** a player compares a tool or mineral across the pack, a recipe or a market row
+- **THEN** the same painted object represents it at each size, without covering counts, upgrade marks or the selection outline
+
+#### Scenario: Inspect undiscovered gems
+- **WHEN** the gem journal or post shows a level that Runa has not collected
+- **THEN** the painted gem stays subdued and the name remains hidden
