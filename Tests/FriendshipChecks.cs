@@ -1,6 +1,14 @@
 using System;
 using Hills;
 
+namespace Hills
+{
+    public partial class Town
+    {
+        internal void CheckMeetingStep() => MeetNeighbours();
+    }
+}
+
 static class FriendshipChecks
 {
     static void Check(bool ok,string reason)
@@ -15,12 +23,35 @@ static class FriendshipChecks
         return copy;
     }
 
+    static void TavernMeeting(Town t)
+    {
+        var tavern=new Site { Kind=Kind.Tavern,Complete=true,Furnished=true,X=5 };
+        t.RegisterSite(tavern);
+        foreach(var w in new[]{t.Workers[0],t.Workers[1]})
+        {
+            w.Task=Work.Recreation;
+            w.Steps=0;
+            w.Cargo=Good.None;
+            w.X=w.PickupX=tavern.GateX;
+            w.Z=w.PickupZ=tavern.GateZ;
+        }
+        t.CheckMeetingStep(); // Allocate the new memory once.
+        var pair=t.Memory(t.Workers[0],t.Workers[1]);
+        Check(pair!=null && pair.GateNumber==tavern.Number,"Start talking at the right tavern");
+        long start=GC.GetAllocatedBytesForCurrentThread();
+        for(int i=1;i<40;i++) t.CheckMeetingStep();
+        long bytes=GC.GetAllocatedBytesForCurrentThread()-start;
+        Check(pair.Times==1 && pair.Place==Kind.Tavern,"Finish one tavern conversation");
+        Check(bytes==0,"Continuing a conversation allocated "+bytes+" bytes");
+    }
+
     internal static void Run()
     {
         var t=CommunityChecks.Arrived();
         Check(!t.HasLetter(Letter.Village) && t.SettleHere(false) && !t.HasLetter(Letter.Village),"Build the hall first");
         t.Berries=t.Fish=4; // Keep both neighbours near the hall for a greeting.
         t.Tick(18);
+        TavernMeeting(Restore(t));
         var village=Restore(t);
         village.ReleaseControl();
         int invited=village.InvitedDay;

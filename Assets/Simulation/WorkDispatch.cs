@@ -579,7 +579,15 @@ namespace Hills
             if (load != Good.None && (load==Good.Log ? WorkshopLogs : Available(load)) == 0)
             {
                 s.Observation=load==Good.Log ? SiteActivity.Logs : load==Good.Grain ? SiteActivity.Grain : SiteActivity.Flour;
-                s.Status = load==Good.Log && Available(load)>0 ? "Logs for heating" : "Needs " + load;
+                s.Status = load switch
+                {
+                    Good.Log => Available(load)>0 ? "Logs for heating" : "Needs Log",
+                    Good.Grain => "Needs Grain",
+                    Good.Flour => "Needs Flour",
+                    Good.Stone => "Needs Stone",
+                    Good.Plank => "Needs Plank",
+                    _ => "Needs " + load
+                };
                 return;
             }
             if(!s.Complete && BuilderLimit>0 && ActiveBuilders>=BuilderLimit)

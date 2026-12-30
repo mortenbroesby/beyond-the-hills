@@ -270,6 +270,16 @@ static class BreadRouteChecks
 
     internal static void WaitingPickup()
     {
+        var waiting=Chain(false);
+        waiting.Sites[1].Suspended=true;
+        waiting.Tick(.05f);
+        long start=GC.GetAllocatedBytesForCurrentThread();
+        for(int i=0;i<20;i++) waiting.Tick(.05f);
+        long bytes=GC.GetAllocatedBytesForCurrentThread()-start;
+        Check(waiting.Sites[2].Status=="Needs Grain" && waiting.Sites[3].Status=="Needs Flour",
+            "Waiting mill and bakery must report their own missing inputs");
+        Check(bytes==0,"Waiting for grain and flour allocated "+bytes+" bytes");
+
         EqualBakeryTrips();
         var t=Chain(false);
         t.Sites[1].Suspended=true;
