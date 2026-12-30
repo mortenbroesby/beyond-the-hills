@@ -374,7 +374,17 @@ Passed desktop utility-yards, wind-power, bridge-margin, workshop-stops, steam, 
 
 ### Ordered fuel within W3
 
-- [ ] L1 Check heating priority, missing crews, reservation, pickup, recall, suspension and same-build recovery.
-- [ ] L2 Inspect a generator, boiler and twin rack through delivery, stock and demand. Verify sound boundaries and actual energy.
-- [ ] L3 Turn the camera through eight views at desktop and phone sizes. Replay workshop, steam, power and bridge clearance.
-- [ ] L4 Verify the quiet journal and dock before and after founding, then inspect the fuel shortage and return route in each layout.
+- [x] L1 Check heating priority, missing crews, reservation, pickup, recall, suspension and same-build recovery.
+- [x] L2 Inspect a generator, boiler and twin rack through delivery, stock and demand. Verify sound boundaries and actual energy.
+- [x] L3 Turn the camera through eight views at desktop and phone sizes. Replay workshop, steam, power and bridge clearance.
+- [x] L4 Verify the quiet journal and dock before and after founding, then inspect the fuel shortage and return route in each layout.
+
+Release simulation tests passed for both heat reserves, including an outstanding second log when the last spare one is in transit. ProofMac fuel-rack and boiler-rack passed at 1280×720, 390×844 and 844×390. Used the utility-yards starting materials and Build → Power controls. Compared [missing crew](../../../captures/WorkShifts/BoilerNoCrew390.jpg), reservation, [pickup](../../../captures/WorkShifts/GeneratorCarry.jpg), recall, [two whole logs](../../../captures/WorkShifts/GeneratorStocked.jpg), [boiler stock](../../../captures/WorkShifts/BoilerStocked390.jpg) and suspension with a full [generator](../../../captures/WorkShifts/GeneratorFullStop.jpg) and [twin](../../../captures/WorkShifts/BoilerFullStop844.jpg). Both machines returned whole logs on recovery. Inspected eight angles per size. The boiler walls and nearby trees obscure the rack from some angles.
+
+Held the last frame of travel until the first draw. Both the [generator](../../../captures/WorkShifts/GeneratorBurning.jpg) and [boiler](../../../captures/WorkShifts/BoilerBurning1280.jpg) had no whole log left, ten energy units spent and exactly one contact. Checked mute, distance, reduced motion, paused turns, a jump, replacement and recovery. No Web, hardware touch or busy mix check.
+
+**Find the shortage.** “I want to know why the rack is empty before I send more logs.” Tap the machine to read the shortage and the outstanding quantity. Done returns to the map without spending timber. In Village view all actions stay in the bottom inspector, centred for the [portrait generator](../../../captures/WorkShifts/GeneratorShortage.jpg) and lower left for the [landscape](../../../captures/WorkShifts/BoilerShortage844.jpg) and [desktop boiler](../../../captures/WorkShifts/BoilerShortage1280.jpg). No persistent control floated or covered the message.
+
+**Return to Runa.** The previous dock replay expected a Later prompt removed by #585. Replayed Play → River Meadow → Start as Runa through founding and the role switch at all three sizes. Checked the journal stays quiet with two unread letters. The mobile base stays in the lower-left field kit in portrait ([rest](../../../captures/WorkShifts/FuelDockSoloRest.jpg), [drag](../../../captures/WorkShifts/FuelDockSoloDrag.jpg), [release](../../../captures/WorkShifts/FuelDockSoloRelease.jpg)) and on the safe edge in landscape ([rest](../../../captures/WorkShifts/FuelDockFoundedRest.jpg), [drag](../../../captures/WorkShifts/FuelDockFoundedDrag.jpg), [release](../../../captures/WorkShifts/FuelDockFoundedRelease.jpg)). Checked both phases at both sizes. Desktop uses the mouse layout.
+
+Passed desktop bridge-margin, winding, utility-yards, wind-power, steam, workshop-stops and trade-contacts. W3 and W4 remain open.
