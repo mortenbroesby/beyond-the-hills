@@ -79,6 +79,7 @@ namespace Hills
                 trip.Lift=LiftTime;
             trip.Empty=w.Task==Work.FetchFood;
             trip.Loaded=w.Cargo;
+            float previousTransfer=trip.Transfer;
             trip.Transfer=0;
             if(reduced) trip.Lift=0;
             if(trip.Lift>0)
@@ -90,7 +91,7 @@ namespace Hills
             else
             {
                 int remaining=w.Path.Count-w.Cursor;
-                if(remaining is >0 and <=3)
+                if(remaining is >0 and <=3 && town.ApproachingFoodGate(w))
                 {
                     float ticks=(remaining-1)*9+(w.Steps==0 ? 9 : w.Steps)-(float)town.Fraction;
                     trip.Dock=InverseLerp(20,7,ticks);
@@ -98,7 +99,13 @@ namespace Hills
                     if(!reduced && !trip.Empty && trip.Dock==1)
                         trip.Transfer=Clamp01(1-ticks/7);
                 }
-                else trip.Dock=MoveTowards(trip.Dock,0,workDelta*2);
+                else
+                {
+                    // Pull a refused load back onto the bed before leaving
+                    // the old bench. A paused refresh keeps both in place.
+                    if(!reduced) trip.Transfer=MoveTowards(previousTransfer,0,workDelta/LiftTime);
+                    if(trip.Transfer==0) trip.Dock=MoveTowards(trip.Dock,0,workDelta*2);
+                }
             }
             float dock=SmoothStep(0,1,trip.Dock);
             actor.Root.position=Vector3.Lerp(actor.Root.position,trip.Stand,dock);

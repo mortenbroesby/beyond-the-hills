@@ -411,7 +411,10 @@ static class BreadRouteChecks
             !carrier.CartLog && mill.ReadyCount==0,"cart takes one sack");
         var diverted=Copy(t);
         var porter=diverted.Workers[6];
+        Until(diverted,()=>porter.Cursor==porter.Path.Count-1 && porter.Steps is >0 and <=4);
+        Check(diverted.ApproachingFoodGate(porter),"current bakery route");
         diverted.Suspend(3);
+        Check(!diverted.ApproachingFoodGate(porter),"old route cannot dock at the hall");
         Check(porter.Task==Work.Back && diverted.UsesFoodCart(porter) && porter.LoadCount==1,"return the same sack");
         int stock=diverted.Available(Good.Flour);
         Until(diverted,()=>porter.Cargo==Good.None);

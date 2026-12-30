@@ -478,13 +478,13 @@ namespace Hills
         ProofAction CheckFoodCart(int step)
         {
             if(step==0) return ProofAction.Hold;
-            if(step==1 || step==26)
+            if(step==1 || step==26 || step==28)
             {
                 CheckBreadShift(1);
                 town.Sites[1].Suspended=true;
                 town.Sites[2].Ready=Good.Flour;
                 town.Sites[2].ReadyCount=1;
-                town.Knowledge[(int)Study.Handcarts]=step==1;
+                town.Knowledge[(int)Study.Handcarts]=step!=26;
                 nature=true;
                 reduced=false;
                 world.Refresh(0);
@@ -580,6 +580,32 @@ namespace Hills
                     Advance(.55f);
                     world.InspectCart(porter,false);
                     Frame("HandCarry");
+                    break;
+                case 29:
+                    Until(()=>porter.Task==Work.DeliverFood && porter.Cursor==porter.Path.Count-1 && porter.Steps is >0 and <=4);
+                    world.RotateMap(-45);
+                    Frame("BeforeClosure");
+                    break;
+                case 30:
+                    paused=true;
+                    var unloading=world.InspectCart(porter,true);
+                    town.Suspend(3);
+                    world.Refresh(0);
+                    if(porter.Task!=Work.Back || porter.Cargo!=Good.Flour || unloading.transfer<=0 ||
+                        world.InspectCart(porter,true)!=unloading) throw new Exception("Closure moved paused load");
+                    Frame("Closed");
+                    paused=false;
+                    break;
+                case 31:
+                    var origin=world.Feet(porter);
+                    int flour=town.Available(Good.Flour);
+                    Advance(.05f);
+                    if(Vector2.Distance(origin,world.Feet(porter))>.3f) throw new Exception("Jump to hall");
+                    Until(()=>porter.Cargo==Good.None);
+                    if(town.Available(Good.Flour)!=flour+1 || town.Sites[3].Stores[(int)Good.Flour]!=0)
+                        throw new Exception("Diverted flour balance");
+                    world.InspectCart(porter,false);
+                    Frame("Returned");
                     break;
             }
             return ProofAction.Hold;

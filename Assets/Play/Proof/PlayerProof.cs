@@ -2858,7 +2858,7 @@ namespace Hills
                 "orders" => (1816,1822),
                 "trade-shift" => (1802,1819),
                 "bread-shift" => (800,1802),
-                "food-cart" => (0,28),
+                "food-cart" => (0,32),
                 "roots" => (0,12),
                 "fields" => (549,556),
                 "nearby" => (556,562),
