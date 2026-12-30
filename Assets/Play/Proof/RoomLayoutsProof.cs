@@ -734,12 +734,18 @@ namespace Hills
             }
             void VisitSupplySite(Kind kind,Good ready=Good.None)
             {
-                var site=new Site { Kind=kind,Complete=true,X=-4,Z=town.Sites.Count*3,
+                var site=new Site { Kind=kind,Complete=true,X=-4,
+                    Z=kind==Kind.Windmill ? (ready==Good.None ? -5 : 4) : town.Sites.Count*3,
                     Ready=ready,ReadyCount=ready==Good.None ? 0 : 1 };
                 town.RegisterSite(site);
                 var hero=town.Workers[town.Controlled];
                 hero.X=site.GateX;
                 hero.Z=site.GateZ;
+                if(kind==Kind.Windmill)
+                {
+                    world.Focus(hero.X,hero.Z);
+                    world.Refresh(0,true);
+                }
                 EnterRoom(site);
                 Press("Supplies");
                 Arrive();
@@ -839,12 +845,15 @@ namespace Hills
                     world.Size=zoom=PersonalZoom;
                     world.Focus(walker.X,walker.Z);
                     world.Refresh(0,true);
-                    WalkIntoCutaway(Vector2.up);
+                    stickInput=Vector2.up;
+                    Advance(.05f);
                     if(panel!=Panel.Map) throw new Exception("Crossing mill entrance");
                     Shot("MillApproach");
                     break;
                 case 12:
-                    WalkIntoCutaway(Vector2.right);
+                    steering=true;
+                    stickInput=Vector2.right;
+                    Advance(.05f);
                     if(panel!=Panel.Room || visit.House.Kind!=Kind.Windmill ||
                        Mathf.Abs(world.RoomViewSize-PersonalZoom)>.001f)
                         throw new Exception("Mill walk-in scale");
@@ -856,7 +865,8 @@ namespace Hills
                     Shot("MillTurn"+(step-12));
                     break;
                 case 20:
-                    DriveRoom(Vector2.down);
+                    stickInput=Vector2.down;
+                    Advance(.05f);
                     if(panel!=Panel.Map || Mathf.Abs(world.Size-PersonalZoom)>.001f)
                         throw new Exception("Mill walk-out scale");
                     Shot("MillDeparture");

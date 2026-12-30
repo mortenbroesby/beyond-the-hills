@@ -25,6 +25,37 @@ namespace Hills
             }
         }
 
+        // A flush service hatch over the lower gearing. No new solid floor cells.
+        void MillHatch()
+        {
+            Block(0,.005f,-.37f,1.23f,.012f,1.04f,Tar);
+            for(int i=-3;i<=3;i++)
+                Block(i*.166f,.013f,-.37f,.16f,.012f,.965f,Weather(Oak));
+            for(int i=-1;i<=1;i+=2)
+            {
+                float z=-.37f+i*.35f;
+                Block(0,.021f,z,1.18f,.009f,.065f,Iron);
+                for(int j=-2;j<=2;j++)
+                    Block(j*.25f,.028f,z,.026f,.008f,.026f,CutOak);
+            }
+            Block(.43f,.023f,-.37f,.128f,.01f,.195f,Iron);
+            Block(.43f,.034f,-.37f,.038f,.015f,.145f,Gold);
+        }
+
+        // The bearing travels with the work station even when the back wall cuts away.
+        void MillBearing()
+        {
+            for(int i=-1;i<=1;i+=2)
+            {
+                float x=.04f+i*.292f;
+                Post(x,1,.43f,.085f,1.96f,.108f,Bark);
+                Block(x,1.88f,.43f,.102f,.075f,.124f,Iron);
+            }
+            Block(.04f,1.99f,.43f,.79f,.108f,.136f,Oak);
+            Block(.04f,1.99f,.18f,.149f,.132f,.61f,Heart);
+            Block(.04f,1.99f,0,.184f,.15f,.175f,Iron);
+        }
+
         Mesh MillWall(int side,float half)
         {
             bool door=side==2, window=side%2==1;
@@ -43,8 +74,9 @@ namespace Hills
                 }
                 for(int i=0;i<10;i++)
                     Block(mid,.71f+i*.154f,0,span,.148f,.115f,Weather(i<2 ? Red : Oak));
-                foreach(float x in new[]{.55f,half})
+                for(int column=0;column<2;column++)
                 {
+                    float x=column==0 ? .55f : half;
                     Post(sign*x,1.10f,-.044f,.15f,2.24f,.186f,Bark);
                     Block(sign*x,.62f,-.044f,.166f,.094f,.206f,Iron);
                 }
@@ -66,15 +98,9 @@ namespace Hills
                     Block(0,.79f,-.043f,1.26f,.088f,.32f,Heart);
                     Block(0,2.035f,0,1.21f,.098f,.216f,white);
                 }
-                else
-                {
-                    // Bearing support over the hopper, tied back to the uprights.
-                    Block(.04f,1.69f,-.58f,.23f,.16f,1.21f,Heart);
-                    Block(.04f,1.69f,-1,.27f,.175f,.26f,Iron);
-                    for(int i=-1;i<=1;i+=2)
-                        Beam(new(i*.55f,1.16f,-.11f),new(.04f,1.65f,-.8f),.094f,Oak);
-                }
             }
+            if(window) WorkshopFitting(Kind.Windmill,side==1);
+            else for(int i=-1;i<=1;i+=2) CageLamp(i*1.07f);
             return Join("Mill frame");
         }
     }

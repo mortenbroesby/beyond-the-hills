@@ -951,6 +951,8 @@ namespace Hills
                     PressOrder(MapCommand.Inside);
                     Advance(.1f);
                     world.CheckBatch(mill,"Grinding");
+                    world.RotateRoom(-32);
+                    AdvanceRoom(0);
                     Frame(mill,"Stone");
                     break;
                 case 16:
