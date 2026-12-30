@@ -133,8 +133,16 @@ namespace Hills
                     if(w.Task==Work.Bonfire) RememberCompany(first,w,null,Friendship.Fire);
                     else if(w.Task==Work.Square) RememberCompany(first,w,null,Friendship.Square);
                     else if(w.X==InnX && w.Z==InnZ+1) RememberCompany(first,w,null,Friendship.Lantern);
-                    else if(Sites.Find(s=>s.Kind==Kind.Tavern && s.GateX==w.X && s.GateZ==w.Z) is Site tavern)
-                        RememberCompany(first,w,tavern);
+                    else
+                    {
+                        // A predicate capturing w would allocate for every adult on every step.
+                        foreach(var tavern in Sites)
+                        {
+                            if(tavern.Kind!=Kind.Tavern || tavern.GateX!=w.X || tavern.GateZ!=w.Z) continue;
+                            RememberCompany(first,w,tavern);
+                            break;
+                        }
+                    }
                     first=null;
                 }
                 else if(w.Task==Work.Visit && w.SiteIndex>0 && w.Timer>0)

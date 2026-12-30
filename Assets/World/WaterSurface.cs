@@ -42,13 +42,45 @@ namespace Hills
         }
 
         const int DetailSteps=4;
-        readonly List<Vector3> terrainPoints=new();
-        readonly List<Color32> terrainTint=new();
-        readonly List<Vector2> terrainShore=new();
-        readonly List<Vector4> surfaceData=new();
-        readonly List<Vector4> flowData=new();
+        // A rendered window and one reusable build buffer. Only the immediately
+        // preceding window can supply samples, even after long camera journeys.
+        sealed class TerrainSamples
+        {
+            internal readonly List<Vector3> Points=new();
+            internal readonly List<Color32> Tint=new();
+            internal readonly List<Vector2> Shore=new();
+            internal readonly List<Vector4> Surface=new(),Flow=new();
+            internal readonly Dictionary<int,int> Refined=new();
+
+            // The first pan needs a second set of vertex streams. Reserve once
+            // from the active mesh instead of repeatedly doubling five lists.
+            internal void ReserveLike(TerrainSamples source)
+            {
+                int size=source.Points.Capacity;
+                Points.Capacity=Tint.Capacity=Shore.Capacity=Surface.Capacity=Flow.Capacity=size;
+                Refined.EnsureCapacity(source.Refined.Count);
+            }
+
+            internal void Clear()
+            {
+                Points.Clear(); Tint.Clear(); Shore.Clear();
+                Surface.Clear(); Flow.Clear(); Refined.Clear();
+            }
+
+            internal int Copy(TerrainSamples source,int index)
+            {
+                int next=Points.Count;
+                Points.Add(source.Points[index]);
+                Tint.Add(source.Tint[index]);
+                Shore.Add(source.Shore[index]);
+                Surface.Add(source.Surface[index]);
+                Flow.Add(source.Flow[index]);
+                return next;
+            }
+        }
+
+        TerrainSamples window=new(), priorWindow=new();
         readonly List<int> triangles=new();
-        readonly Dictionary<int,int> refined=new();
 
         RiverNetwork.Sample WaterSample(float x,float z)
         {
@@ -89,13 +121,13 @@ namespace Hills
             var s=WaterSample(point.x,-point.z);
             float cut=Cut(s.Bank,shore.x);
             point.y-=cut*RiverCurrent.Bed;
-            int index=terrainPoints.Count;
-            terrainPoints.Add(point);
-            terrainTint.Add(tint);
-            terrainShore.Add(shore);
-            surfaceData.Add(new Vector4(s.Bank,s.Across,s.DirX,cut));
+            int index=window.Points.Count;
+            window.Points.Add(point);
+            window.Tint.Add(tint);
+            window.Shore.Add(shore);
+            window.Surface.Add(new Vector4(s.Bank,s.Across,s.DirX,cut));
             // Negative blend marks a still lake. Its level never samples discharge.
-            flowData.Add(s.Lake ? new Vector4(0,0,-1,RiverCurrent.Rest) :
+            window.Flow.Add(s.Lake ? new Vector4(0,0,-1,RiverCurrent.Rest) :
                 new Vector4(town.Rivers[s.Segment].Drain,s.Segment,s.Blend,s.DirZ));
             return index;
         }
@@ -106,8 +138,11 @@ namespace Hills
         {
             int x=col*DetailSteps+u,z=row*DetailSteps+v;
             if(x%DetailSteps==0 && z%DetailSteps==0) return z/DetailSteps*(n+1)+x/DetailSteps;
-            int key=z*(n*DetailSteps+1)+x;
-            if(refined.TryGetValue(key,out int index)) return index;
+            // Signed quarter-tile world coordinates fit in two 16-bit lanes.
+            int key=((originZ*DetailSteps+z)<<16) | ((originX*DetailSteps+x)&0xffff);
+            if(window.Refined.TryGetValue(key,out int index)) return index;
+            if(priorWindow.Refined.TryGetValue(key,out index))
+                return window.Refined[key]=window.Copy(priorWindow,index);
             int k=row*(n+1)+col;
             float a=u/(float)DetailSteps,b=v/(float)DetailSteps;
             Vector3 point=vertices[k]+new Vector3(a,0,-b);
@@ -116,7 +151,7 @@ namespace Hills
                 Color.Lerp(habitats[k+n+1],habitats[k+n+2],a),b);
             var shore=Vector2.Lerp(Vector2.Lerp(coast[k],coast[k+1],a),
                 Vector2.Lerp(coast[k+n+1],coast[k+n+2],a),b);
-            return refined[key]=Vertex(point,tint,shore);
+            return window.Refined[key]=Vertex(point,tint,shore);
         }
 
         void Quad(int a,int b,int c,int d)
@@ -125,17 +160,32 @@ namespace Hills
             triangles.Add(b); triangles.Add(d); triangles.Add(c);
         }
 
-        void ShapeLandscape()
+        void ShapeLandscape(int dx,int dz)
         {
-            terrainPoints.Clear(); terrainTint.Clear(); terrainShore.Clear();
-            surfaceData.Clear(); flowData.Clear(); triangles.Clear(); refined.Clear();
-            for(int k=0;k<vertices.Length;k++) Vertex(vertices[k],habitats[k],coast[k]);
+            (window,priorWindow)=(priorWindow,window);
+            window.Clear();
+            triangles.Clear();
+            const int side=n+1;
+            // StreamLandscape passes a full-width offset after terrain edits.
+            if(Abs(dx)>=side || Abs(dz)>=side) priorWindow.Clear();
+            if(window.Points.Capacity==0 && priorWindow.Points.Count>0) window.ReserveLike(priorWindow);
+            for(int j=0;j<side;j++)
+            for(int i=0;i<side;i++)
+            {
+                if((uint)(i+dx)<side && (uint)(j+dz)<side)
+                    window.Copy(priorWindow,(j+dz)*side+i+dx);
+                else
+                {
+                    int k=j*side+i;
+                    Vertex(vertices[k],habitats[k],coast[k]);
+                }
+            }
             for(int j=0;j<n;j++)
             for(int i=0;i<n;i++)
             {
                 int k=j*(n+1)+i;
                 if(!(Sculpted && InUplands(vertices[k].x+.5f,-vertices[k].z+.5f)) &&
-                    surfaceData[k].x>1 && surfaceData[k+1].x>1 && surfaceData[k+n+1].x>1 && surfaceData[k+n+2].x>1)
+                    window.Surface[k].x>1 && window.Surface[k+1].x>1 && window.Surface[k+n+1].x>1 && window.Surface[k+n+2].x>1)
                 {
                     Quad(k,k+1,k+n+1,k+n+2);
                     continue;
@@ -145,12 +195,12 @@ namespace Hills
                     Quad(Corner(i,j,u,v),Corner(i,j,u+1,v),Corner(i,j,u,v+1),Corner(i,j,u+1,v+1));
             }
             relief.Clear();
-            relief.indexFormat=terrainPoints.Count>65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
-            relief.SetVertices(terrainPoints);
-            relief.SetColors(terrainTint);
-            relief.SetUVs(1,terrainShore);
-            relief.SetUVs(2,surfaceData);
-            relief.SetUVs(3,flowData);
+            relief.indexFormat=window.Points.Count>65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+            relief.SetVertices(window.Points);
+            relief.SetColors(window.Tint);
+            relief.SetUVs(1,window.Shore);
+            relief.SetUVs(2,window.Surface);
+            relief.SetUVs(3,window.Flow);
             relief.SetTriangles(triangles,0,false);
         }
 
@@ -160,7 +210,7 @@ namespace Hills
             {
                 int x=RoundToInt(vertices[k].x),z=RoundToInt(-vertices[k].z);
                 if(x< -town.MapRadius || z< -town.MapRadius || x>town.MapMaxCoord || z>town.MapMaxCoord || town.SeaDistance(x,z)<=0) continue;
-                if((surfaceData[k].x<=0)!=town.Water(x,z))
+                if((window.Surface[k].x<=0)!=town.Water(x,z))
                     throw new System.Exception($"Land mask diverged at {x},{z}");
             }
         }

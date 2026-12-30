@@ -153,7 +153,7 @@ namespace Hills
                 Require(save!=null && save.Sequence==(backup ? 1 : 2) && save.Seconds==(backup ? 400 : 401) &&
                     save.Town.Workers[0].Count(Good.Grain)==(backup ? 20 : 21) &&
                     save.Town.Road(-116,83) && save.Town.Known(-116,83) &&
-                    save.Town.Sites.Count==(phase=="stress" ? 750 : 9), "Cold recovery failed: "+phase);
+                    save.Town.Sites.Count==(phase=="stress" ? 750 : Developed().Town.Sites.Count), "Cold recovery failed: "+phase);
                 if (phase=="latest")
                 {
                     Damage(prefix,save);
@@ -173,6 +173,17 @@ namespace Hills
                     Foreign(prefix+"0",save);
                     Foreign(prefix+"1",save);
                     Require(ValleySave.Load()==null, "Accepted a foreign build");
+                    Clear();
+                    // A shorter payload must not inherit the end of the stress save.
+                    var small=Developed();
+                    var copy=small.Write();
+                    int sites=small.Town.Sites.Count;
+                    Require(copy!=null && copy.Town.Sites.Count==sites &&
+                        ValleySave.Load()?.Town.Sites.Count==sites,"Small save after stress");
+                    string key=prefix+PlayerPrefs.GetInt(prefix+"head");
+                    byte[] data=Convert.FromBase64String(PlayerPrefs.GetString(key));
+                    int size=Bytes(JsonUtility.ToJson(small));
+                    Require(BitConverter.ToInt32(data,data.Length-4)==size,"Unexpected gzip payload length");
                     Clear();
                 }
             }

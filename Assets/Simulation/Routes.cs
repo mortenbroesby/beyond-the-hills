@@ -19,6 +19,33 @@ namespace Hills
         }
         public bool Known(int x,int z) => InBounds(x,z) && (Discovered[Cell(x,z)>>5] & (1<<(Cell(x,z)&31)))!=0;
 
+        // Seed the signed distance field and return the explored rectangle.
+        // Clip once per window so the fixed grid stride cannot wrap across edges.
+        public (int left,int bottom,int right,int top) SampleDiscovery(
+            int centreX,int centreZ,int side,float horizon,float[] samples)
+        {
+            Array.Fill(samples,-horizon);
+            int x0=centreX-side/2,z0=centreZ-side/2,radius=MapRadius;
+            int first=Math.Max(0,-radius-x0),end=Math.Min(side,radius-x0);
+            int left=side,bottom=side,right=-1,top=-1;
+            for(int j=Math.Max(0,-radius-z0);j<Math.Min(side,radius-z0);j++)
+            {
+                int row=Cell(x0,z0+j);
+                for(int i=first;i<end;i++)
+                {
+                    int cell=row+i,word=Discovered[cell>>5];
+                    if(word==0) { i+=31-(cell&31); continue; }
+                    if((word & (1<<(cell&31)))==0) continue;
+                    samples[j*side+i]=horizon;
+                    left=Math.Min(left,i);
+                    right=Math.Max(right,i);
+                    bottom=Math.Min(bottom,j);
+                    top=j;
+                }
+            }
+            return (left,bottom,right,top);
+        }
+
         public int ScoutRange(Worker w) =>
             Controlled<0 || Workers[Controlled]!=w ? 7 :
             (w.Adventurer && HasCompass ? 12 : w.Gear==Gear.Lantern ? 10 : 7) +
@@ -51,6 +78,24 @@ namespace Hills
         static int CellZ(int cell) => cell / Width - GridRadius;
         public int RoadEdges(int x,int z) => Inside(x,z) ? EdgesAt(Roads,Cell(x,z)) : 0;
         public bool Road(int x,int z) => RoadEdges(x,z)!=0;
+
+        // BuildRoad publishes a new array only after validating the whole plan.
+        // Compare packed words so a view can update its mask without probing
+        // water and bridge access for every empty cell in the valley.
+        public IEnumerable<(int x,int z,int edges)> RoadChanges(int[] previous)
+        {
+            for(int word=0;word<RoadWords;word++)
+            {
+                int changed=Roads[word]^(previous==null ? 0 : previous[word]);
+                if(changed==0) continue;
+                for(int bit=0;bit<8;bit++)
+                {
+                    if((changed & (15<<(4*bit)))==0) continue;
+                    int cell=word*8+bit;
+                    yield return (CellX(cell),CellZ(cell),EdgesAt(Roads,cell));
+                }
+            }
+        }
 
         public bool ValidRoads() => ValidRoads(Roads);
 

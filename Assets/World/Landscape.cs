@@ -106,7 +106,7 @@ namespace Hills
             }
             originX=x;
             originZ=z;
-            ShapeLandscape();
+            ShapeLandscape(dx,dz);
             relief.RecalculateBounds();
             relief.RecalculateNormals();
             var centre=new Vector4(x,z,0,0);
@@ -365,23 +365,19 @@ namespace Hills
             DressWoodland();
         }
 
-        int lastRevision=-1;
+        int[] displayedRoads;
         void Roads()
         {
-            if(lastRevision==town.MapRevision) return;
-            lastRevision=town.MapRevision;
+            if(displayedRoads==town.Roads) return;
             bool dirty=false;
-            for (int z=-town.MapRadius;z<=town.MapMaxCoord;z++)
-                for (int x=-town.MapRadius;x<=town.MapMaxCoord;x++)
-                {
-                    int k=x+MapSide/2+(z+MapSide/2)*MapSide;
-                    byte built=(byte)town.RoadEdges(x,z);
-                    if(mask[k].g==built) continue;
-                    roadChanged=true;
-                    mask[k].g=built;
-                    dirty=true;
-                }
-            if (!dirty) return;
+            foreach(var (x,z,edges) in town.RoadChanges(displayedRoads))
+            {
+                mask[x+MapSide/2+(z+MapSide/2)*MapSide].g=(byte)edges;
+                dirty=true;
+            }
+            displayedRoads=town.Roads;
+            if(!dirty) return;
+            roadChanged=true;
             paths.SetPixels32(mask);
             paths.Apply();
         }
@@ -489,18 +485,7 @@ namespace Hills
             roadChanged=true;
 
             // Both fog and woodland need the same explored cells.
-            int left=SightSide,bottom=SightSide,right=-1,top=-1;
-            for(int z=0;z<SightSide;z++)
-            for(int x=0;x<SightSide;x++)
-            {
-                bool known=town.Known(originX+x-SightSide/2,originZ+z-SightSide/2);
-                distance[z*SightSide+x]=known ? Horizon : -Horizon;
-                if(!known) continue;
-                left=Min(left,x);
-                right=Max(right,x);
-                bottom=Min(bottom,z);
-                top=z;
-            }
+            var (left,bottom,right,top)=town.SampleDiscovery(originX,originZ,SightSide,Horizon,distance);
             BeginWoodlandSample();
             Woodland(moved,left,bottom,right,top);
             EndWoodlandSample();

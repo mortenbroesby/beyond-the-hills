@@ -3282,6 +3282,26 @@ namespace Hills
             return house.Find("Structure/Household")?.GetComponent<MeshFilter>().sharedMesh;
         }
 
+        void VerifyStreamedMesh()
+        {
+            // Compare the streamed mesh with the same view rebuilt from scratch.
+            var points=window.Points.ToArray();
+            var tint=window.Tint.ToArray();
+            var shore=window.Shore.ToArray();
+            var surface=window.Surface.ToArray();
+            var flow=window.Flow.ToArray();
+            var indices=triangles.ToArray();
+            originX=int.MinValue;
+            StreamLandscape();
+            if(!System.Linq.Enumerable.SequenceEqual(points,window.Points) ||
+                !System.Linq.Enumerable.SequenceEqual(tint,window.Tint) ||
+                !System.Linq.Enumerable.SequenceEqual(shore,window.Shore) ||
+                !System.Linq.Enumerable.SequenceEqual(surface,window.Surface) ||
+                !System.Linq.Enumerable.SequenceEqual(flow,window.Flow) ||
+                !System.Linq.Enumerable.SequenceEqual(indices,triangles))
+                throw new System.Exception("Streamed terrain differs from fresh terrain");
+        }
+
         internal void VerifyTerrainWindow()
         {
             var start=Centre;
@@ -3313,6 +3333,7 @@ namespace Hills
             {
                 Focus(pos.Item1,pos.Item2);
                 StreamLandscape();
+                if(pos==(0,-24) || pos==(-24,48) || pos==(-240,-240)) VerifyStreamedMesh();
                 Discovery();
                 VerifyDiscovery();
                 CheckBanks();

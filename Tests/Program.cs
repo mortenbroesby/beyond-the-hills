@@ -3015,6 +3015,14 @@ Check(road.BuildRoad(2,2,6,2) && road.TravelTime(4,1,4,2)==.45f && road.TravelTi
     "Parallel lanes give no pavement bonus across an unbuilt gap or diagonal");
 Check(road.BuildRoad(3,0,3,2) && road.RoadEdges(3,1)==15 && road.RoadEdges(3,2)==11 &&
     road.BuildRoad(0,1,-1,1),"Crossings, T junctions and extensions");
+var painted=road.RoadChanges(null).ToDictionary(cell=>(cell.x,cell.z),cell=>cell.edges);
+var priorRoads=road.Roads;
+Check(painted.Count==14 && painted[(3,1)]==15 && !road.RoadChanges(priorRoads).Any(),
+    "Initial road mask includes every branch and ignores an unchanged map");
+Check(road.BuildRoad(-1,1,-2,1) && road.RoadChanges(priorRoads).Count()==2 &&
+    road.RoadChanges(priorRoads).All(c=>c.edges==road.RoadEdges(c.x,c.z)) &&
+    new Town().RoadChanges(road.Roads).Count(c=>c.edges==0)==15,
+    "Road mask updates both ends of an extension and clears removed links");
 var restoredRoad=JsonSerializer.Deserialize<Town>(Save(road),options);
 Check(restoredRoad.ValidRoads() && restoredRoad.RoadEdges(3,1)==15 && !restoredRoad.BuildRoad(3,2,3,1),
     "Restored connections still protect against paving twice");
