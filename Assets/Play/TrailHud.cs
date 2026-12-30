@@ -107,7 +107,8 @@ namespace Hills
 
         void BackFromActions()
         {
-            if(trailPage==TrailPage.Actions) CloseTrail();
+            if(WalkingHud && trailPage==TrailPage.Actions) trailPage=TrailPage.Walk;
+            else if(trailPage==TrailPage.Actions) CloseTrail();
             else trailPage=TrailPage.Actions;
         }
 
@@ -115,7 +116,7 @@ namespace Hills
         {
             float x=W-380;
             bool root=trailPage==TrailPage.Actions;
-            bool locate=root && !new Rect(0,0,W,H).Contains(HudPoint(world.WorkerPoint(town.Controlled)));
+            bool locate=root && !WalkingHud && !new Rect(0,0,W,H).Contains(HudPoint(world.WorkerPoint(town.Controlled)));
             bool atStop=trailPage==TrailPage.Camp && town.AtFire && !town.InvitationSent;
             float height=root ? (town.SoloJourney ? 376 : 310) : trailPage==TrailPage.Gather || atStop ? 332 : 266;
             float y=H-height-8;
@@ -164,7 +165,8 @@ namespace Hills
                 }
                 if(Tile(0,MapCommand.Build,"Build"))
                 {
-                    if(town.SoloJourney) trailPage=TrailPage.Camp;
+                    if(WalkingHud) { trailPage=TrailPage.Walk; StartChestPlan(); }
+                    else if(town.SoloJourney) trailPage=TrailPage.Camp;
                     else { CloseTrail(); ExecuteMap(MapCommand.Build,0); }
                     return;
                 }
@@ -188,7 +190,7 @@ namespace Hills
                 }
                 else
                 {
-                    if(Row(0,"Tools","Land, fishing and village life",MarkArt.Tools)) { CloseTrail(); orders=true; return; }
+                    if(Row(0,"Tools",WalkingHud ? "Chest building and exit" : "Land, fishing and village life",MarkArt.Tools)) { if(WalkingHud) trailPage=TrailPage.Walk; else CloseTrail(); orders=true; return; }
                 }
                 if(locate && Button(x+(stories ? 248 : 130),H-71,stories ? 112 : 230,"Find Runa",size:16,h:50))
                 {

@@ -27,6 +27,8 @@ namespace Hills
             journalVisible=false;
             if(town.OpenMeadow) TrailHeader();
             if(!WalkingHud) return;
+            if(MeadowControls && ActionMenu) { TrailActions(); return; }
+            if(orders) { Orders(); return; }
             personalTray=true;
             RoleTab();
             if(!WalkingHud) return;
@@ -35,7 +37,9 @@ namespace Hills
             bool interacting=usingRack || selectedFurniture>=0 || placing!=Furnishing.None;
             if(!interacting)
             {
-                WalkingRoomDock(hall);
+                WorkKey(W-244);
+                if(!WalkingHud || usingRack) return;
+                QuickBar();
                 if(WalkingHud) WalkControls();
                 return;
             }
@@ -51,62 +55,6 @@ namespace Hills
                 return;
             }
             FurnitureActions(x,y,still,false,false,CanAddChest);
-        }
-
-        void WalkingRoomDock(bool hall)
-        {
-            string name=hall ? "Hall" : "Windmill";
-            bool kit=MeadowControls && !WideDock;
-            inlineWork=WideDock;
-            fieldKit=kit;
-            float x=DockLeft,y=H-75;
-            float width=DockWidth;
-            if(kit)
-            {
-                KitFrame();
-                Label(x,H-142,width-80,54,hall ? "Village hall" : "Windmill",17,true,Gold,titleFont);
-                if(PrimaryDockKey(KitAction,MarkArt.Door,"Outside")) { Back(); return; }
-            }
-            else if(inlineWork)
-            {
-                HudPanel(x,H-80,width,73);
-                Label(x+250,y,178,58,hall ? "Village hall" : "Windmill",17,true,Gold,titleFont);
-                if(NearbyAction(x+124,y,124,name,"Outside","Outside",mark:MarkArt.Door))
-                { Back(); return; }
-            }
-            else
-            {
-                // In the classic layout the quick slots stay on the bottom row.
-                QuickBar();
-                if(!WalkingHud) return;
-                x=W-244;
-                y=WalkingRow;
-                if(NearbyAction(x,y,168,name,"Outside","Outside",mark:MarkArt.Door))
-                { Back(); return; }
-            }
-            if(kit || inlineWork)
-            {
-                if(CommandSlot(x+(kit ? 0 : 5),y,MarkArt.Pack,"Pack")) { Open(Panel.Pack); return; }
-                if(CommandSlot(x+(kit ? KitPitch : 63),y,MarkArt.Hammer,"Build")) StartChestPlan();
-            }
-            float left=kit ? x+KitPitch*2 : inlineWork ? x+width-64 : x+178;
-            string action=hall ? "Logs" : "Supplies";
-            var mark=hall ? MarkArt.Logs : MarkArt.Wheat;
-            bool use;
-            if(kit || inlineWork) use=CommandSlot(left,y,mark,action);
-            else
-            {
-                var hit=new Rect(left,y,54,54);
-                ToolFace(hit,hit.Contains(pointer));
-                ActionIcon(left+9,y,36,mark);
-                Label(left,y+32,54,21,action,12,true,Cream);
-                use=ActionAt(hit,action);
-            }
-            if(use)
-            {
-                if(hall) InspectHallLogs();
-                else ApproachRack();
-            }
         }
 
         bool CanAddChest => visit.House.RoomOrder==Furnishing.None && visit.Count<RoomVisit.Limit;

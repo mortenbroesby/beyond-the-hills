@@ -85,14 +85,14 @@ namespace Hills
 
         bool WorkKey(float x)
         {
-            var nearby=town.NearbyBuilding();
+            var nearby=WalkingHud ? null : town.NearbyBuilding();
             neighboursHere.Clear();
-            if(town.GuidingHero && town.NeighboursOpen)
+            if(!WalkingHud && town.GuidingHero && town.NeighboursOpen)
                 for(int i=0;i<town.Workers.Count;i++)
                     if(town.CanGreet(town.Workers[i])) neighboursHere.Add(i);
             int count=neighboursHere.Count;
             inlineWork=WideDock;
-            bool alone=nearby==null && count==0;
+            bool alone=!WalkingHud && nearby==null && count==0;
             float y=inlineWork ? H-75 : WalkingRow;
             if(inlineWork)
             {
@@ -152,6 +152,20 @@ namespace Hills
             }
             float left=inlineWork ? DockLeft+124 : MeadowControls ? DockLeft+5 : x;
             float width=fieldKit ? DockWidth-91 : hit.x-left-8;
+            if(WalkingHud)
+            {
+                bool hall=BuildingModel.VillageHall(visit);
+                float slot=(width-5)/2;
+                if(NearbyAction(left,y,slot,hall ? "Hall" : "Mill","Outside","Outside",mark:MarkArt.Door))
+                { Back(); return true; }
+                string title=hall ? "Logs" : "Supplies";
+                if(NearbyAction(left+slot+5,y,slot,hall ? "Rack" : "Mill",title,title,mark:hall ? MarkArt.Logs : MarkArt.Wheat))
+                {
+                    if(hall) InspectHallLogs();
+                    else ApproachRack();
+                }
+                return true;
+            }
             if(nearby!=null)
             {
                 string name=RoomName(nearby);

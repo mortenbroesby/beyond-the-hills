@@ -68,7 +68,7 @@ namespace Hills
             world.RoomFrame(visit,-1,false,0,reduced);
         }
 
-        // The room and field docks can have different centres during one held gesture.
+        // Keep the held gesture tied to the original touch until release.
         Vector2 stickOrigin;
         int stickFinger=-1;
 

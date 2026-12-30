@@ -450,6 +450,15 @@ namespace Hills
                     GuestAction("Map");
                     Back();
                     if(!WalkingHud) throw new Exception("Return from map");
+                    GuestAction("Choose work");
+                    if(!choosingWork) throw new Exception("Indoor work choices");
+                    GuestAction("Choose work");
+                    GuestAction("Gather");
+                    if(trailPage!=TrailPage.Gather) throw new Exception("Indoor gathering menu");
+                    GuestAction("Back");
+                    GuestAction("Back");
+                    if(!WalkingHud || ActionMenu) throw new Exception("Dismiss actions indoors");
+                    GuestAction("Actions");
                     GuestAction("Build");
                     if(placing!=Furnishing.Store) throw new Exception("Plan a chest");
                     GuestAction("Cancel");

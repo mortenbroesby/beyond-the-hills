@@ -125,11 +125,7 @@ namespace Hills
                 next+=pitch;
             }
             if(CommandSlot(left,top,MarkArt.Pack,"Pack")) Open(Panel.Pack);
-            if(WalkingHud)
-            {
-                if(CommandSlot(left+(narrow ? 49 : 58),top,MarkArt.Hammer,"Build")) StartChestPlan();
-            }
-            else if(CommandSlot(left+(narrow ? 49 : 58),top,MarkArt.Tools,"Tools")) orders=true;
+            if(CommandSlot(left+(narrow ? 49 : 58),top,MarkArt.Tools,"Tools")) orders=true;
         }
 
         bool CommandSlot(float x,float y,MarkArt icon,string title)

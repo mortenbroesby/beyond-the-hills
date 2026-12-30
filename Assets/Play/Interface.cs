@@ -487,7 +487,7 @@ namespace Hills
             bool resident=Personal, home=resident && town.FoundedVillage && town.GuidingHero;
             bool root=drawer==Drawer.Root;
             float height=drawer switch {
-                Drawer.Root=>resident ? 392 : 314,
+                Drawer.Root=>WalkingHud ? 116 : resident ? 392 : 314,
                 Drawer.Land=>230, Drawer.Life=>home ? 230 : 176, _=>176
             };
             float x=narrow ? (W-328)/2 : W-348,y=H-height-17;
@@ -511,6 +511,12 @@ namespace Hills
                 if(Command(x+slot%4*82,y+slot/4*70,kind,GardenTools[(int)kind])) Choose(kind);
             }
             bool Key(int row,int column,string name) => Button(x+4+column*164,y+row*54,156,name,size:16,h:49);
+            if(WalkingHud)
+            {
+                if(Key(0,0,"Build chest")) { orders=false; StartChestPlan(); }
+                if(Key(0,1,"Outside")) { orders=false; Back(); }
+                return;
+            }
             bool Group(int row,Drawer next,string name,string hint)
             {
                 var r=new Rect(x+4,y+row*66,320,61);

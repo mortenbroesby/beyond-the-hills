@@ -282,7 +282,9 @@ namespace Hills
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }
             if(panel==Panel.PersonalMeals) { CloseTrail(); return; }
             if(panel==Panel.Map && trailPage==TrailPage.Found && placingHall) { trailPage=TrailPage.Walk; return; }
-            if(panel==Panel.Map && MeadowControls && ActionMenu) { BackFromActions(); return; }
+            if(WalkingHud && orders) { orders=false; return; }
+            if(WalkingHud && choosingWork) { choosingWork=false; return; }
+            if(MapControls && MeadowControls && ActionMenu) { BackFromActions(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
             if(panel==Panel.Construct && expandedPlan>=0) { ExpandPlan(-1); return; }
@@ -608,6 +610,7 @@ namespace Hills
                 return;
             }
             if(panel==Panel.Title && daylight>ButtonsAt && !ScreenActionFocused && Input.GetKeyDown(KeyCode.Return)) EnterValley();
+            if(WalkingHud && (orders || MeadowControls && ActionMenu)) { stickInput=Vector2.zero; steering=false; return; }
             if(WalkingHud && requested.action!=MapCommand.None)
             {
                 ConsumeMapCommand();
