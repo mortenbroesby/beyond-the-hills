@@ -166,3 +166,9 @@ The [before captures and work sequence](design.md#current-player-and-visual-plan
 1. For 3.1.1 replay binding, cart loading, travel and unloading alongside a hand carry. Then check the mill, bakery, counter and supper. Compare normal, reduced, muted and paused play.
 2. For 3.1.2 collect the before/after counts for every handoff, including a failed delivery, a reload and a short supper. Link the player frames and test cases.
 3. For 3.1.3 record the catalogue audit, implement missing states and repeat at village scale. Check the motion and sound in play.
+
+### Food cart checks within 3.1.1
+
+- [ ] Compare an appointed hauler before and after research, a producer, a cancelled pickup, a loaded return and a restored trip.
+- [ ] Follow the same unit through pickup and unloading in the player. Check rotation, grip, wheels, sound, pause, reduced motion and offscreen work.
+- [ ] Repeat the existing bread shift and timber cart checks. Leave 3.1.1 open through the remaining field, mill, bakery and supper work.

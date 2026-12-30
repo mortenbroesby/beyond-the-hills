@@ -25,3 +25,9 @@ The game SHALL make current work, its physical handoffs and the end of a shift o
 
 - **WHEN** an observer watches another workplace waiting, active, finished or blocked
 - **THEN** each supported state is distinguishable through the site, tools, load, motion and sound without opening a panel
+
+#### Scenario: An interrupted cart
+
+- **WHEN** a researched porter is collecting flour and the oven closes before or after pickup
+- **THEN** a cancelled empty trip takes nothing and a loaded return still shows exactly one sack until the hall receives it
+- **AND** an ordinary producer or unresearched porter continues to carry the food by hand
