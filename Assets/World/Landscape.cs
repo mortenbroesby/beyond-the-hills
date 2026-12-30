@@ -9,6 +9,7 @@ namespace Hills
         Texture2D paths;
         Material solidSurface,ovenPlaster;
         Mesh hall;
+        Mesh HallMesh => hall ? hall : hall=Keep(new BuildingModel().Hall());
         readonly Mesh[] firs=new Mesh[3];
         // A blank texel border keeps clamp sampling outside the map empty.
         const int MapSide=Town.Width+3;
@@ -152,7 +153,6 @@ namespace Hills
             solidSurface.SetTexture("_Survey",knowledge);
             plantSurface.SetTexture("_Survey",knowledge);
             ovenPlaster.SetTexture("_Survey",knowledge);
-            hall=Keep(new BuildingModel().Hall());
             for(int i=0;i<firs.Length;i++) firs[i]=Keep(FirModel.Build(325+i));
             Draw("Unexplored valley",mesh,fog);
             weatherSurface=Keep(new Material(Resources.Load<Shader>("Weather")) {renderQueue=3990});
@@ -629,7 +629,7 @@ namespace Hills
         {
             var root=Root("Hall",x,z);
             root.localRotation=FacingRotation(facing);
-            var walls=Draw("Timber hall",hall,solidSurface,root);
+            var walls=Draw("Timber hall",HallMesh,solidSurface,root);
             props.Clear();
             props.SetFloat("_Hall",1);
             walls.SetPropertyBlock(props);
