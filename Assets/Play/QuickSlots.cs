@@ -145,7 +145,7 @@ namespace Hills
         bool CommandSlot(float x,float y,int icon,string title)
         {
             float width=narrow ? 48 : 56;
-            var hit=new Rect(x,y,width,narrow ? 58 : 64);
+            var hit=new Rect(x,y,width,inlineWork ? 60 : narrow ? 58 : 64);
             ActionPlate(hit,hit.Contains(pointer),quiet:true);
             if(icon==15) ActionIcon(x+width/2-20,y,40,MarkArt.Pack);
             else Icon(x+width/2-17,y+1,34,icon);

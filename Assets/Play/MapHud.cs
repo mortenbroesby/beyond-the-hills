@@ -148,7 +148,7 @@ namespace Hills
                 toolArea=new Rect(x,height-86,span,80);
                 if(resident>=0) return;
                 PositionAt(toolbar,toolArea);
-                Bar(toolbar,new Rect(0,17,span,63));
+                Bar(toolbar,g.town.OpenMeadow ? new Rect(0,0,span,80) : new Rect(0,17,span,63));
                 if(hillside)
                 {
                     var land=new Control {name="Land"};

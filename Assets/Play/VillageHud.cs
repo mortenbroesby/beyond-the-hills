@@ -21,7 +21,7 @@ namespace Hills
             if(hints && town.FoundedVillage && !town.WelcomedNeighbour && town.Tutorial==Lesson.Off && !ShowingNotice)
             {
                 float width=Min(500,W-16);
-                if(Button((W-width)/2,H-134,width,HintCaption,size:16,h:46)) Open(Panel.Hints);
+                if(Button((W-width)/2,VillageBarTop-48,width,HintCaption,size:16,h:46)) Open(Panel.Hints);
             }
         }
 
@@ -33,8 +33,8 @@ namespace Hills
                 !town.Sites.Exists(s=>s.Kind==Kind.Woodcutter) &&
                 town.Trees.Exists(t=>t.Ripe && town.Known(Town.Parent(t.GX),Town.Parent(t.GZ)));
             if(!suggest && budget.Index<0) return;
-            float width=Min(500,W-16),x=(W-width)/2,y=H-86-(budget.Index>=0 ? 66 : 0)-(suggest ? 58 : 0);
-            HudPanel(x,y,width,H-86-y);
+            float width=Min(500,W-16),x=(W-width)/2,y=VillageBarTop-(budget.Index>=0 ? 66 : 0)-(suggest ? 58 : 0);
+            HudPanel(x,y,width,VillageBarTop-y);
             if(budget.Index>=0)
             {
                 var s=town.Sites[budget.Index];

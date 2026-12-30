@@ -30,14 +30,14 @@ namespace Hills
             journalVisible=true;
             var bounds=new Rect(x,y,50,48);
             bool hot=bounds.Contains(pointer);
-            Outline(bounds,hot ? Moss : Surface,hot ? Gold : Brass,22,2);
+            if(hot) Box(bounds,Moss,18);
             bool held=hot && Input.GetMouseButton(0);
             float inset=JournalInset(held,Time.unscaledDeltaTime);
             ActionIcon(x+4+inset,y+3+inset,42-2*inset,MarkArt.Journal);
             if(town.UnreadLetters>0)
             {
-                Box(new Rect(x+28,y-2,22,22),Gold,11);
-                Label(x+28,y-2,22,22,town.UnreadLetters.ToString(),14,true,Ink);
+                Outline(new Rect(x+29,y-2,20,20),new Color32(145,39,26,255),Brass,10);
+                Label(x+29,y-2,20,20,town.UnreadLetters.ToString(),13,true,Cream);
             }
             if(ActionAt(bounds,"Journal")) OpenToday();
         }

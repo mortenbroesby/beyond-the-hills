@@ -30,7 +30,7 @@ namespace Hills
                 var paint=Resources.Load<Texture2D>("FjordShore");
                 for(int x=0;x<Width;x++)
                 {
-                    shade[x]=SmoothStep(0,.96f,InverseLerp(51,126,x));
+                    shade[x]=SmoothStep(0,1,InverseLerp(51,143,x));
                     for(int y=0;y<Height;y++)
                     {
                         int i=y*Width+x;

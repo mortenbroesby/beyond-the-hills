@@ -40,7 +40,18 @@ namespace Hills
         int neighbourPage=-1;
         bool NearbyAction(float x,float y,float width,string targetName,string verb,string action,int emblem,int person=-1,bool enabled=true)
         {
-            var hit=new Rect(x,y,width,54);
+            var hit=new Rect(x,y,width,inlineWork && width<220 ? 60 : 54);
+            if(MeadowControls && width<220)
+            {
+                ToolFace(hit,hit.Contains(pointer));
+                if(person>=0) Portrait(person,x+width/2-16,y+1,32);
+                else if(emblem<0) ActionIcon(x+width/2-17,y,34,MarkArt.Door);
+                else Emblem(x+width/2-17,y,34,emblem);
+                string caption=person>=0 ? "Meet "+targetName : emblem<0 ? "Enter "+targetName : verb;
+                if(Measure(caption,13,400).x>width-4) caption=verb;
+                Label(x,y+(inlineWork ? 34 : 31),width,21,caption,13,true,Cream);
+                return enabled && ActionAt(hit,action);
+            }
             Box(hit,enabled && hit.Contains(pointer) ? Moss : Pine,14);
             bool small=width<115;
             float icon=small ? 32 : 44;
@@ -64,19 +75,43 @@ namespace Hills
 
         bool WorkKey(float x)
         {
-            float y=WalkingRow;
-            var hit=new Rect(x+178,y,54,54);
-            if(MeadowControls)
+            var nearby=town.NearbyBuilding();
+            neighboursHere.Clear();
+            if(town.GuidingHero && town.NeighboursOpen)
+                for(int i=0;i<town.Workers.Count;i++)
+                    if(town.CanGreet(town.Workers[i])) neighboursHere.Add(i);
+            int count=neighboursHere.Count;
+            inlineWork=WideDock;
+            bool alone=nearby==null && count==0;
+            float y=inlineWork ? H-75 : WalkingRow;
+            if(inlineWork)
+            {
+                x=DockLeft+145;
+                HudPanel(DockLeft,H-80,DockWidth,73);
+                if(alone) Label(DockLeft+122,y,192,54,"Playing as Runa",15,true,Gold);
+            }
+            else if(MeadowControls) dockTop=y-4;
+            var hit=new Rect(x+178,y,54,inlineWork ? 60 : 54);
+            if(MeadowControls && !inlineWork)
             {
                 // A tab on the dock also anchors the sickle when there is no door or visitor.
-                HudPanel(hit.x-5,y-4,64,H-76-y);
-                Box(new Rect(hit.x+8,y+54,38,10),Brass,3);
+                if(alone && !choosingWork)
+                {
+                    dockTop=H-80;
+                    tabOffset=-32;
+                    HudPanel(hit.x-5,y-4,64,H-76-y);
+                }
+                else
+                {
+                    stackedWork=true;
+                    HudPanel(DockLeft,y-4,DockWidth,H-3-y);
+                }
             }
             ToolFace(hit,!Input.touchSupported && hit.Contains(pointer),choosingWork);
             if(MeadowControls)
             {
                 ActionIcon(hit.x+10,hit.y,34,MarkArt.Work);
-                Label(hit.x,hit.y+31,54,21,"Work",13,true,Cream);
+                Label(hit.x,hit.y+(inlineWork ? 34 : 31),54,21,"Work",13,true,Cream);
             }
             else ActionIcon(hit.x+3,hit.y+3,48,MarkArt.Work);
             if(ActionAt(hit,"Choose work")) { neighbourPage=-1; choosingWork=!choosingWork; }
@@ -94,12 +129,6 @@ namespace Hills
                 Job(1,1,ResidentFocus.Fish,"Fish");
                 return true;
             }
-            var nearby=town.NearbyBuilding();
-            neighboursHere.Clear();
-            if(town.GuidingHero && town.NeighboursOpen)
-                for(int i=0;i<town.Workers.Count;i++)
-                    if(town.CanGreet(town.Workers[i])) neighboursHere.Add(i);
-            int count=neighboursHere.Count;
             if(count<2) neighbourPage=-1;
             if(neighbourPage>=0)
             {
@@ -119,7 +148,7 @@ namespace Hills
                 if(pages>1 && Button(x+116,top+230,116,"Next",size:16)) neighbourPage=(neighbourPage+1)%pages;
                 return true;
             }
-            float left=town.OpenMeadow && town.GuidingHero ? Mathf.Max(140,x-66) : x;
+            float left=inlineWork ? DockLeft+124 : MeadowControls ? DockLeft+5 : x;
             float width=hit.x-left-8;
             if(nearby!=null)
             {
