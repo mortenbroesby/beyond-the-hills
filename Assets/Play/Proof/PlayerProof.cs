@@ -1180,7 +1180,58 @@ namespace Hills
                     throw new Exception("Wrong report for "+kind);
                 Press("×");
                 if(panel!=Panel.Map || site!=index) throw new Exception("Wrong return from "+kind);
+                var door=siteLayer.Q<SiteAction>(nameof(MapCommand.Inside));
+                if((door!=null)!=SelectedSite.Enterable || door!=null &&
+                    (door.text!="Inside" || door.Bounds.width<44 || door.Bounds.height<44))
+                    throw new Exception("Wrong portrait entry for "+kind);
                 Shot("Inspect"+kind);
+            }
+            if(step==17 || step==18)
+            {
+                PressOrder(MapCommand.Suspend,step==17 ? "Suspend" : "Resume");
+                RefreshScreen();
+                var staff=siteLayer.Q<SiteAction>(nameof(MapCommand.WorkshopStaff));
+                if(SelectedSite.Kind!=Kind.Bakery || SelectedSite.Suspended!=(step==17) ||
+                    staff==null || staff.enabledSelf==SelectedSite.Suspended)
+                    throw new Exception("Bakery staff availability");
+                Shot(step==17 ? "PausedBakery" : "RunningBakery");
+            }
+            if(step==19)
+            {
+                var orders=siteLayer.Q<SiteAction>(nameof(MapCommand.Orders));
+                if(orders.childCount!=1 || orders[0].pickingMode!=PickingMode.Ignore)
+                    throw new Exception("Decorative art must leave the order target intact");
+                orders.Focus();
+            }
+            if(step==20)
+            {
+                var orders=siteLayer.Q<SiteAction>(nameof(MapCommand.Orders));
+                if(orders.panel.focusController.focusedElement!=orders) throw new Exception("Orders lost focus");
+                Shot("OrdersFocus");
+            }
+            if(step==21)
+            {
+                town.Ore=6;
+                town.Charcoal=3;
+                SelectSite(5,true);
+                RefreshScreen();
+                if(siteLayer.Q<SiteAction>(nameof(MapCommand.QueueIron))==null)
+                    throw new Exception("Missing forge queue");
+                Shot("QueueReady");
+            }
+            if(step==22)
+            {
+                SelectSite(8,true);
+                var bakery=SelectedSite;
+                PressOrder(MapCommand.Inside,"Inside");
+                if(panel!=Panel.Room || !villageRoom || visit?.House!=bakery || bakery.Kind!=Kind.Bakery)
+                    throw new Exception("Portrait door missed the bakery");
+                Shot("InsideBakery");
+            }
+            if(step==23)
+            {
+                Back();
+                if(panel!=Panel.Map || visit!=null) throw new Exception("Could not leave the bakery");
             }
             return ProofAction.Hold;
         }
@@ -2760,7 +2811,7 @@ namespace Hills
                 "breadrisk" => (0,12),
                 "delay" => (0,10),
                 "chain" => (0,15),
-                "supplies" => (0,18),
+                "supplies" => (0,25),
                 "housing" => (0,6),
                 "projects" => (0,9),
                 "flows" => (0,8),

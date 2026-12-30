@@ -215,6 +215,11 @@ namespace Hills
                 style.unityFont=game.lettering;
                 PositionAt(this,rect);
                 AddToClassList("site-action");
+                if(command==MapCommand.Inside)
+                {
+                    AddToClassList("door-target");
+                    tooltip="Inside";
+                }
                 FocusCue(this);
                 clicked+=()=>
                 {
@@ -223,13 +228,77 @@ namespace Hills
             }
         }
 
+        enum InspectorMark { Orders, Pause, Resume, Drive, Staff, Book, Hammer, Grain, Logs, Fields, Axe, Priority, None }
+        Texture2D inspectorMarks;
+
+        InspectorMark WorkplaceMark(MapCommand command)
+        {
+            if(!WorkplaceOpen) return InspectorMark.None;
+            return command switch {
+                MapCommand.TraceWork=>BreadStage(SelectedSite.Kind) ? InspectorMark.Grain : InspectorMark.Logs,
+                MapCommand.Orders=>InspectorMark.Orders,
+                MapCommand.Suspend=>SelectedSite.Suspended ? InspectorMark.Resume : InspectorMark.Pause,
+                MapCommand.Motor=>InspectorMark.Drive,
+                MapCommand.FarmStaff or MapCommand.WorkshopStaff=>InspectorMark.Staff,
+                MapCommand.Knowledge=>InspectorMark.Book,
+                MapCommand.Remove=>InspectorMark.Hammer,
+                MapCommand.Fields=>InspectorMark.Fields,
+                MapCommand.Cutting=>InspectorMark.Axe,
+                MapCommand.Priority=>InspectorMark.Priority,
+                _=>InspectorMark.None
+            };
+        }
+
+        void DecorateAction(SiteAction key,InspectorMark mark,bool stacked,string title,int size)
+        {
+            bool painted=mark!=InspectorMark.None;
+            if(!painted)
+            {
+                key.style.unityFont=WorkplaceOpen ? titleFont : lettering;
+                key.style.fontSize=size;
+                key.text=title;
+                return;
+            }
+            if(!inspectorMarks) inspectorMarks=Resources.Load<Texture2D>("InspectorMarks");
+            bool compact=key.Bounds.width<120;
+            float side=stacked ? 39 : compact ? 20 : 32;
+            if(key.childCount==0)
+            {
+                var icon=new Image { image=inspectorMarks, pickingMode=PickingMode.Ignore };
+                icon.style.position=Position.Absolute;
+                key.Add(icon);
+                key.style.unityFont=titleFont;
+                if(stacked) key.style.paddingTop=34;
+                else key.style.paddingLeft=side+6;
+            }
+            // Fit the painted symbol and caption together, measuring only when the label changes.
+            if(key.text!=title)
+            {
+                float unit=Measure(title,20,500).x/20;
+                float room=key.Bounds.width-(stacked ? 8 : side+(compact ? 12 : 18));
+                int preferred=stacked ? 17 : compact ? 14 : key.Command==MapCommand.TraceWork ? 17 : 20;
+                int fontSize=Mathf.Clamp(Mathf.FloorToInt(room/Mathf.Max(1,unit)),13,preferred);
+                float left=stacked ? (key.Bounds.width-side)/2 :
+                    Mathf.Max(3,(key.Bounds.width-side-6-unit*fontSize)/2);
+                PositionAt(key[0],new Rect(left,stacked ? 3 : (key.Bounds.height-side)/2-1,side,side));
+                key.style.fontSize=fontSize;
+                key.text=title;
+            }
+            int i=(int)mark;
+            SetRegion((Image)key[0],new Rect(i%4*.25f,(2-i/4)/3f,.25f,1f/3));
+        }
+
         VisualElement siteLayer;
         int siteIndex;
 
         void SiteButton(MapCommand command,float x,float y,float width,string title,
             bool active=false,bool enabled=true,int size=18,int arg=0,bool benchRow=false)
         {
-            var r=new Rect(x,y,width,benchRow ? 82 : 44);
+            var mark=WorkplaceMark(command);
+            bool stacked=mark is InspectorMark.Drive or InspectorMark.Staff or InspectorMark.Book or
+                InspectorMark.Hammer or InspectorMark.Fields or InspectorMark.Axe or InspectorMark.Priority;
+            bool mainRow=WorkplaceOpen && command is MapCommand.Orders or MapCommand.Suspend or MapCommand.Batch or MapCommand.QueueIron;
+            var r=new Rect(x,y,width,benchRow ? 82 : stacked ? 68 : mainRow ? 48 : 44);
             zones.Add(r);
             int i=siteIndex++;
             var key=i<siteLayer.childCount ? (SiteAction)siteLayer[i] : null;
@@ -239,12 +308,11 @@ namespace Hills
                 key=new SiteAction(this,command,r,arg);
                 siteLayer.Insert(i,key);
             }
-            key.text=title;
-            key.style.fontSize=size;
+            DecorateAction(key,mark,stacked,title,size);
             key.EnableInClassList("primary",active);
             key.EnableInClassList("warning",command==MapCommand.Remove);
             key.EnableInClassList("bench-row",benchRow);
-            key.EnableInClassList("secondary",!benchRow && !active && command!=MapCommand.Remove);
+            key.EnableInClassList("secondary",!benchRow && !active && command is not (MapCommand.Remove or MapCommand.Inside));
             if(key.enabledSelf!=enabled) key.SetEnabled(enabled);
         }
     }

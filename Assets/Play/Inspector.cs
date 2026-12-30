@@ -151,19 +151,39 @@ namespace Hills
             if(follow>=0 && !town.Workers[follow].Adventurer && town.NeighboursOpen) extra=48;
             y-=extra;
             bool mill=follow<0 && SelectedSite is { Kind:Kind.Sawmill,Complete:true } && !editingOrders && builderPosition==0;
-            bool report=!Personal && follow<0 && ReportsWork(SelectedSite) && !editingOrders && !editingField &&
-                !staffingFarm && !staffingWorkshop && builderPosition==0 && crewSlot==0;
-            float header=y-(mill ? 104 : 0)-(report ? 62 : 0);
-            HudPanel(x-10,header-5,336,260+extra+y-header,94);
+            bool report=WorkplaceOpen;
+            bool recipe=report && SelectedSite.Kind is Kind.Bakery or Kind.Windmill;
+            int footer=report ? 24 : 0;
+            y-=footer;
+            float header=y-(mill ? 104 : 0)-(report ? 62 : 0)-(recipe ? 44 : 0);
+            float height=260+extra+footer+y-header;
+            HudPanel(x-10,header-5,336,height,report ? 0 : 94);
+            if(report)
+            {
+                Outline(new Rect(x-10,header-5,336,height),Color.clear,Brass,19,1.6f);
+                Rule(x+1,header+89,314);
+            }
             if(Dismiss(new Rect(x+264,header+2,50,44))) { CloseInspector(); return; }
+
+            var badge=new Rect(x+53,header+50,34,34);
+            bool hasDoor=follow<0 && !Personal && SelectedSite?.Enterable==true;
+            float textLeft=hasDoor ? badge.xMax+12 : x+87;
+            float statusWidth=x+309-textLeft;
 
             void Heading(string name,string status,int size=22)
             {
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
-                Label(x+87,header+(report ? 2 : 7),176,35,name,name.Length>15?Min(size,16):size,true,Gold);
-                if(report) Label(x+87,header+35,222,51,status,Measure(status,16,222).y>45 ? 14 : 16);
-                else Label(x+87,header+40,214,44,status,16);
+                float titleWidth=x+263-textLeft;
+                int fontSize=report && name.Length<=12 ? 24 : name.Length>15 ? Min(size,16) : size;
+                if(hasDoor)
+                {
+                    float unit=Measure(name,20,500).x/20;
+                    fontSize=Clamp(FloorToInt(titleWidth/Max(1,unit)),14,fontSize);
+                }
+                Label(textLeft,header+(report ? 2 : 7),titleWidth,35,name,fontSize,true,report ? Cream : Gold,report ? titleFont : null);
+                if(report) Label(textLeft,header+35,statusWidth,51,status,Measure(status,16,statusWidth).y>45 ? 14 : 17,true,Cream,titleFont);
+                else Label(textLeft,header+40,statusWidth-8,44,status,hasDoor && Measure(status,16,statusWidth-8).y>44 ? 14 : 16);
                 alignment=old;
 
             }
@@ -232,12 +252,15 @@ namespace Hills
                     WorkshopPicture(s.Kind,new Rect(x+7,header-3,66,66),s);
                 }
                 MillFlow(s,x,y-4);
-                Rule(x+4,y+90,308);
+                if(!report) Rule(x+4,y+90,308);
             }
-            else if(!Personal && s.Enterable)
+            else if(hasDoor)
             {
-                if(!report) WorkshopPicture(s.Kind,new Rect(x+20,y+1,40,40),s);
-                SiteButton(MapCommand.Inside,x,header+43,80,"Inside",true,size:15);
+                if(!report) WorkshopPicture(s.Kind,new Rect(x+2,header+6,76,76),s);
+                // Keep the native target larger than the visible brass badge.
+                Outline(badge,FjordInk,Gold,17,1.5f);
+                ActionIcon(badge.x+4,badge.y+4,26,MarkArt.Door);
+                SiteButton(MapCommand.Inside,badge.center.x-22,header+44,44,"Inside");
             }
             else if(!report) WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             void WelcomeButton()
@@ -464,7 +487,7 @@ namespace Hills
                 SiteButton(MapCommand.Batch,x,y+150,multi?104:155,button,!cancel,!s.Suspended &&
                     (cancel || !busy && !s.ForgeOutput && town.HasFuel(s)),multi?15:16);
                 if(multi) SiteButton(MapCommand.QueueIron,x+108,y+150,103,"Queue "+count,false,true,15,arg:count);
-                SiteButton(MapCommand.Suspend,x+(multi?215:161),y+150,multi?101:155,s.Suspended?"Resume":"Suspend",size:16);
+                SiteButton(MapCommand.Suspend,x+(multi?215:161),y+150,multi?101:155,s.Suspended?"Resume":"Suspend",s.Suspended,size:multi?14:16);
                 if(!kiln && !Personal)
                 {
                     SiteButton(MapCommand.Priority,x,y+200,107,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15);
@@ -524,11 +547,24 @@ namespace Hills
                     var batch=ProductionCatalog.Batch(output);
                     int limit=town.FoodRackCapacity(s);
                     string bonus=bakery && s.NextBreadBonus ? "\nNext batch · +1 loaf" : "";
-                    Detail((int)output-1,$"{input} {s.Stores[(int)input]}/{batch.Amount}  ·  {output} {s.ReadyCount}/{limit}{bonus}");
+                    if(recipe)
+                    {
+                        Icon(x+29,y+45,68,(int)input-1);
+                        Icon(x+219,y+45,68,(int)output-1);
+                        Label(x+126,y+58,64,40,"→",32,true,Gold);
+                        Label(x,y+105,126,32,$"{input} {s.Stores[(int)input]}/{batch.Amount}",17,true,Cream,titleFont);
+                        Label(x+190,y+105,126,32,$"{output} {s.ReadyCount}/{limit}",17,true,Cream,titleFont);
+                        Rule(x+3,y+141,310);
+                        if(bonus!="") Label(x+103,y+97,110,40,"Next batch\n+1 loaf",14,true,Gold);
+                    }
+                    else Detail((int)output-1,$"{input} {s.Stores[(int)input]}/{batch.Amount}  ·  {output} {s.ReadyCount}/{limit}{bonus}");
                 }
                 else if(mill)
+                {
+                    if(report) { Rule(x+3,y+116,81); Rule(x+232,y+116,81); }
                     Label(x,y+94,316,44,s.Feeder ? "Automatic feed" : s.Motor ? "Motor drive" :
-                        s.Adapter ? "Steam drive" : "Hand feed",16,true,Gold);
+                        s.Adapter ? "Steam drive" : "Hand feed",17,true,Cream,report ? titleFont : lettering);
+                }
                 else Detail((int)s.Kind-1,ProductionCatalog.Building(s.Kind).Job);
             }
             else if(s.Clearing)
@@ -559,7 +595,7 @@ namespace Hills
                 SiteButton(MapCommand.BuildPriority,x,y+150,155,"Priority · "+BuildRanks[s.BuildPriority+2],s.BuildPriority>0,size:15);
             }
             else if(s.HasOrders)
-                SiteButton(MapCommand.Orders,x,y+150,155,"Orders ›",town.Priority==site || town.HaulPriority==site || s.StockTarget>0);
+                SiteButton(MapCommand.Orders,x,y+150,155,"Orders ›",report ? !s.Suspended : town.Priority==site || town.HaulPriority==site || s.StockTarget>0);
             else SiteButton(MapCommand.Priority,x,y+150,155,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site);
             SiteButton(MapCommand.Suspend,x+161,y+150,155,s.Suspended?"Resume":"Suspend",s.Suspended);
             if(!s.Complete)
@@ -585,23 +621,24 @@ namespace Hills
             }
             if(foodWorkshop && Town.SupportsAdapter(s.Kind) && !Personal && !s.DistrictKit)
             {
-                SiteButton(MapCommand.Motor,x,y+200,80,s.Adapter ? "Drive" : "Steam",s.Adapter,size:15);
-                SiteButton(MapCommand.WorkshopStaff,x+84,y+200,54,"Staff",false,!s.Suspended,15);
+                SiteButton(MapCommand.Motor,x,y+200,70,s.Adapter ? "Drive" : "Steam",s.Adapter,size:15);
+                SiteButton(MapCommand.WorkshopStaff,x+74,y+200,64,"Staff",false,!s.Suspended,15);
                 SiteButton(MapCommand.Knowledge,x+142,y+200,89,"Knowledge",size:14);
                 SiteButton(MapCommand.Remove,x+235,y+200,81,"Demolish",size:14);
                 return;
             }
-            SiteButton(MapCommand.Remove,x,y+200,(foodWorkshop || farm)?110:316,"Demolish");
+            if(!foodWorkshop && !farm) SiteButton(MapCommand.Remove,x,y+200,316,"Demolish");
             if(farm)
             {
-                SiteButton(MapCommand.FarmStaff,x+116,y+200,72,"Staff",false,!s.Suspended,16);
-                SiteButton(MapCommand.Fields,x+194,y+200,122,"Fields",false,!s.Suspended,16);
+                SiteButton(MapCommand.FarmStaff,x,y+200,86,"Staff",false,!s.Suspended,16);
+                SiteButton(MapCommand.Fields,x+92,y+200,108,"Fields",false,!s.Suspended,16);
             }
             if(foodWorkshop)
             {
-                SiteButton(MapCommand.WorkshopStaff,x+116,y+200,80,"Staff",false,!s.Suspended,16);
-                SiteButton(MapCommand.Knowledge,x+202,y+200,114,"Knowledge",size:15);
+                SiteButton(MapCommand.WorkshopStaff,x,y+200,80,"Staff",false,!s.Suspended,16);
+                SiteButton(MapCommand.Knowledge,x+86,y+200,114,"Knowledge",size:15);
             }
+            if(foodWorkshop || farm) SiteButton(MapCommand.Remove,x+206,y+200,110,"Demolish");
         }
 
         int builderPosition;
