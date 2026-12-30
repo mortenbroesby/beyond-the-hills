@@ -359,3 +359,9 @@ The earlier player failed at the missing gift. In ProofMac, millstory and mill-y
 Compared eight views at each size. The [front](../../../captures/WorkShifts/MillerTurn32.jpg) shows the whole bench. The cottage hides it at some rear angles, with a [partial view](../../../captures/WorkShifts/MillerTurn28.jpg) through the camera cutaway. No floating marker. Checked nearby sound events, distance, mute, pause, recovery, large time steps and reduced motion. Sound balance still needs the busy village check.
 
 Passed desktop bread-work, service-work, interior-work and bridge-margin. Scripted Mac windows only. No Web or physical phone checks. W3 and W4 remain open.
+
+### Engineering orders within W3
+
+- [ ] E1 Compare idle, missing, cancelled, assigned and suspended orders at an installed workshop.
+- [ ] E2 Verify both recipes, hand and powered rates, local contacts, recovery and one payment.
+- [ ] E3 Compare four bearings and intermediate angles at desktop and phone sizes. Replay installation, recovery, power and bridge clearance.
