@@ -16,7 +16,7 @@ namespace Hills
         Vector3 approachFeet;
 #if VALLEY_PROOF
         public bool LiveValleyVisible => hallView && hallView.enabled && !hallImage &&
-            inside.clearFlags==CameraClearFlags.Depth && !hallGround.enabled &&
+            inside.clearFlags==CameraClearFlags.Nothing && !hallGround.enabled &&
             outsideShell.Count>0 && outsideVisitor.Count>0;
         public float RoomViewSize => inside.orthographicSize/roomWalker.localScale.y;
 #endif
@@ -93,11 +93,18 @@ namespace Hills
         {
             var rotation=facing*inside.transform.rotation;
             var centre=approachFeet+facing*(focus-RoomPoint(room.Door))*CutawayUnit;
-            hallView.transform.SetPositionAndRotation(centre-rotation*Vector3.forward*105,rotation);
+            const float distance=105;
+            hallView.transform.SetPositionAndRotation(centre-rotation*Vector3.forward*distance,rotation);
             hallView.orthographicSize=Size;
             hallView.depth=inside.depth-1;
             hallView.enabled=true;
-            inside.clearFlags=CameraClearFlags.Depth;
+            // Preserve foreground depth. Both orthographic cameras must map each
+            // metre to the same depth, with the boards just clear of the grass.
+            const float clearance=.32f;
+            float offset=12-(distance-clearance)/CutawayUnit;
+            inside.nearClipPlane=offset+hallView.nearClipPlane/CutawayUnit;
+            inside.farClipPlane=offset+hallView.farClipPlane/CutawayUnit;
+            inside.clearFlags=CameraClearFlags.Nothing;
             int index=town.Sites.IndexOf(room.House);
             SetHiddenRoot(outsideShell,ref shellRoot,index>=0 && index<houses.Count ? houses[index] : null);
             SetHiddenRoot(outsideVisitor,ref visitorRoot,
@@ -208,6 +215,8 @@ namespace Hills
             if(!hallGround) return;
             hallView.enabled=false;
             inside.clearFlags=CameraClearFlags.SolidColor;
+            inside.nearClipPlane=.3f;
+            inside.farClipPlane=25;
             SetHiddenRoot(outsideShell,ref shellRoot,null);
             SetHiddenRoot(outsideVisitor,ref visitorRoot,null);
             foreach(var rack in hallCradles) if(rack) rack.gameObject.SetActive(false);
