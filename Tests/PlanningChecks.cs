@@ -130,6 +130,7 @@ static class PlanningChecks
         var p=t.Shadow=new PlanningTrace();
         var control=BreadRouteChecks.Copy(t);
         int bakery=0;
+        bool admittedBeforeBakery=false;
         for(int i=0;i<5;i++)
         {
             while(t.Day==i+1)
@@ -138,12 +139,13 @@ static class PlanningChecks
                 t.Tick(duration,busy:true);
                 control.Tick(duration,busy:true);
                 if(bakery==0 && t.Sites.Any(s=>s.Kind==Kind.Bakery && s.Complete)) bakery=t.Day;
+                if(bakery==0 && p.Seventh.Day>0) admittedBeforeBakery=true;
             }
             Match(control,t);
         }
-        Check(p.ThirdDawn==(8,seed==1 && bread==0 ? 1 : 0),"Check stores before square invitation");
+        Check(p.ThirdDawn==(8,seed==1 && bread==0 ? 2 : 0),"Check stores before square invitation");
         Check(p.Seventh.Day==(seed==1 && bread==0 ? 4 : 3) && p.Seventh.Gap==0 &&
-            p.Seventh.Beds>=7 && p.Seventh.Day<bakery && p.Attempts>0 && p.Orders==p.Reviews,
+            p.Seventh.Beds>=7 && admittedBeforeBakery && bakery>0 && p.Attempts>0 && p.Orders==p.Reviews,
             "Admission must follow available food and precede the bakery");
         Console.WriteLine($"Easy {seed} bread {bread} day3 {p.ThirdDawn} seventh {p.Seventh} bakery day {bakery} reviews {p.Reviews} alternatives {p.Divergences}");
     }

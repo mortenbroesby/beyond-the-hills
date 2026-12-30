@@ -135,6 +135,9 @@ static class VillageHelpChecks
             t.MoveTo(t.HomeX,t.HomeZ)=="","home grew while Runa was away");
         t.Tick(25,busy:true);
         Check(t.AtHall,"walk back to the same hall");
+        // Exercise reclaiming Runa during help even when the new berry garden
+        // has already supplied two full suppers and the timber racks are full.
+        t.Berries=0;
         t.ReleaseControl();
         for(int i=0;i<Town.DaySeconds && !t.HelpingVillage;i++) t.Tick(1);
         Check(t.HelpingVillage && t.TakeControl(t.Player) && t.GuidingHero &&
