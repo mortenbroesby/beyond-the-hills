@@ -112,6 +112,9 @@ static class RiverReachChecks
                 "Preview the whole span without opening it");
             Check(t.BridgeBuilder.PickupX==left && t.ValidBridges() && !t.FishingSpot(left,row) &&
                 !t.PoleGround(left-1,row),"Reserve the near landing during the build");
+            // The ramps extend one tile past the first dry cells on both banks.
+            Check(t.NearBridge(left-4,row) && !t.NearBridge(left-5,row) &&
+                t.NearBridge(right+4,row) && !t.NearBridge(right+5,row),"Wide crossing reserves both ramp margins");
             t.BridgeBuilder.PickupX++;
             Check(!t.ValidBridges(),"Reject a builder in the current");
             t.BridgeBuilder.PickupX--;
@@ -120,6 +123,9 @@ static class RiverReachChecks
             for(int i=0;i<1800 && t.Bridges.Count==0;i++) t.Tick(.05f);
             Check(SettlementCheckpoint.Accepts(t,true) && t.Bridges.Contains(row) && t.TravelTime(left,row,right,row)>0 &&
                 !t.PoleGround(right+1,row),"Recover and reach the far landing");
+            var crowded=BreadRouteChecks.Copy(t);
+            crowded.RegisterSite(new Site {Kind=Kind.Cottage,X=left-3,Z=row,Complete=true});
+            Check(!crowded.ValidBridges() && !SettlementCheckpoint.Accepts(crowded,true),"Reject a home one tile from the ramp");
             Check(t.Known(13,11) && runa.Known(13,11),"both openings see the fork");
             Array.Fill(t.Discovered,-1);
             Check(t.TravelTime(21,8,21,21)<0 && t.AcrossRiver(21,21),"no walk around an off-map source");

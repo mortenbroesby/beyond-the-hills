@@ -47,9 +47,22 @@ namespace Hills
             CheckVillageOpening(mayor);
         }
 
-        void BeginRunaProof(bool mayor)
+        // Some workshop demonstrations fill the lane east of the hall.
+        // Set the crossing before the world draws it and the opening save is made.
+        void BeginWorkshopProof(bool mayor=false)
         {
-            BeginVillageProof(mayor);
+            var valley=Town.NewValley(0,chosenValley,difficulty);
+            valley.Bridges[0]=-9;
+            valley.Mode=Difficulty.Normal; // A built hall and a player-chosen crossing.
+            if(!valley.ValidBridges()) throw new Exception("Workshop crossing");
+            BeginValley(mayor,valley);
+            CheckVillageOpening(mayor);
+        }
+
+        void BeginRunaProof(bool mayor,bool workshop=false)
+        {
+            if(workshop) BeginWorkshopProof(mayor);
+            else BeginVillageProof(mayor);
             ExecuteMap(MapCommand.Role,0);
             FocusResident(true);
             world.Size=zoom;
@@ -821,7 +834,7 @@ namespace Hills
             {
                 difficulty=Difficulty.Easy;
                 chosenValley=Valley.Meadow;
-                BeginVillageProof();
+                BeginWorkshopProof();
                 town.Trees.Clear();
                 town.PackedSupper=false;
                 town.DayTick=Town.SupperTick-800;
@@ -1867,7 +1880,7 @@ namespace Hills
         {
             difficulty=Difficulty.Easy;
             chosenValley=Valley.Meadow;
-            BeginVillageProof();
+            BeginWorkshopProof();
             town.SetStock(Good.Bread,8);
             if(!town.Place(Kind.School,-5,0)) throw new Exception("Found school");
             Advance(25);
@@ -2171,7 +2184,7 @@ namespace Hills
                 if(step==2)
                 {
                     valley.Bridges.Add(-9);
-                    valley.RegisterSite(new Site {Kind=Kind.Quarry,X=13,Z=8,Facing=1,Complete=true});
+                    valley.RegisterSite(new Site {Kind=Kind.Quarry,X=14,Z=8,Facing=1,Complete=true});
                 }
                 StartValley(null,valley);
                 BridgeMode();
@@ -2321,7 +2334,7 @@ namespace Hills
                     Shot("Home");
                     break;
                 case 4:
-                    ProofPlot(Kind.Quarry,3,0);
+                    ProofPlot(Kind.Quarry,3,4);
                     Shot("Plain");
                     break;
                 case 5:
@@ -2372,9 +2385,9 @@ namespace Hills
                     BeginVillageProof();
                     town.Trees.Clear();
                     Array.Fill(town.Discovered,-1);
-                    ProofPlot(Kind.Quarry,13,1);
+                    ProofPlot(Kind.Quarry,14,1);
                     RotatePlan();
-                    if(town.SeamAt(13,1)!=StoneSeam.FarBank || Mathf.Abs(town.QuarryWalk(13,1,planFacing)-11.6f)>.01f)
+                    if(town.SeamAt(14,1)!=StoneSeam.FarBank || Mathf.Abs(town.QuarryWalk(14,1,planFacing)-12.5f)>.01f)
                         throw new Exception("Far bank walk");
                     Shot("Crossing");
                     break;
@@ -2612,6 +2625,81 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckBridgeMargin(int step)
+        {
+            if(step<=3) return CheckVillageStart(step,true);
+            const int row=6;
+            int centre=town.RiverX(row), reach=town.DeckReach(row);
+            int ramp=centre-reach, legal=ramp-3, far=centre+reach+1;
+            step-=3;
+            if(step==1)
+            {
+                // Supply the demonstration without consuming protected timber.
+                town.SetStock(Good.Plank,12);
+                BridgeMode();
+                target=new Vector2Int(centre,row);
+                ConfirmTool();
+                if(reach<4 || town.BridgeBuilder==null || !town.NearBridge(legal+1,row,Kind.Cottage) ||
+                    town.NearBridge(legal,row,Kind.Cottage)) throw new Exception("Reserve the full river span");
+                Advance(60);
+                if(!town.Bridges.Contains(row)) throw new Exception("Finish the crossing");
+                Village();
+                PlaceMode(Kind.Cottage);
+                target=new Vector2Int(legal+1,row);
+                PreviewPlan(target.Value);
+                int stock=town.Available(Good.Plank), count=town.Sites.Count;
+                ConfirmTool();
+                ConfirmTool();
+                if(!town.NearBridge(legal+1,row,blueprint) || town.Sites.Count!=count || stock!=town.Available(Good.Plank))
+                    throw new Exception("Repeated order inside the ramp margin");
+                world.RotateMap(-45);
+                world.Focus(ramp-1,row+(narrow ? 0 : 1.6f));
+                world.Size=zoom=narrow ? 8 : 4;
+                toast="";
+                Shot("TooClose");
+            }
+            if(step==2)
+            {
+                target=new Vector2Int(legal,row);
+                PreviewPlan(target.Value);
+                if(!town.CanPlace(blueprint,legal,row)) throw new Exception("Nearest clear yard");
+                Shot("ClearPlan");
+            }
+            if(step==3)
+            {
+                ConfirmTool();
+                Deselect();
+                Advance(80);
+                if(!town.Sites.Exists(s=>s.X==legal && s.Z==row && s.Kind==Kind.Cottage && s.Complete) || !town.ValidBridges() || !Save())
+                    throw new Exception("Build on the two-tile boundary");
+                StartValley(saved);
+                Village();
+            }
+            if(step>=3 && step<=10)
+            {
+                if(step>3) world.RotateMap(45);
+                FrameWorkshop(ramp,row,narrow ? 5.2f : 4.5f);
+                toast="";
+                Shot("Bank"+(step-2));
+            }
+            if(step==11)
+            {
+                follow=town.Player;
+                PlayAs();
+                if(town.MoveTo(far,row)!="") throw new Exception("Reach the far bank");
+                for(int n=0;n<600 && town.Workers[town.Player].X<centre-.1f;n++) Advance(.05f);
+                if(town.Workers[town.Player].X<centre-.1f) throw new Exception("Walk onto the bridge");
+                FrameWorkshop(centre,row,5);
+                Shot("Walk");
+            }
+            if(step==12)
+            {
+                Advance(20);
+                if(town.Workers[town.Player].X!=far) throw new Exception("Walk off the bridge");
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckOrientation(int step)
         {
             if(step==1)
@@ -2842,6 +2930,7 @@ namespace Hills
                 "soil" => (0,11),
                 "workshop-fronts" => (0,38),
                 "timber" => (0,8),
+                "bridge-margin" => (0,16),
                 "orientation" => (0,13+Projects.Length),
                 "hall" => (0,14),
                 "village-choices" => (0,11),
@@ -3188,6 +3277,7 @@ namespace Hills
                     "soil" => CheckSoil(frame),
                     "workshop-fronts" => CheckWorkshopFronts(frame),
                     "timber" => CheckTimber(frame),
+                    "bridge-margin" => CheckBridgeMargin(frame),
                     "orientation" => CheckOrientation(frame),
                     "orders" => CheckOrders(frame-1816),
                     "trade-shift" => CheckTradeShift(frame-1802),

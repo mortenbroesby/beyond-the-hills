@@ -117,10 +117,12 @@ namespace Hills
         }
 
         // Legacy setups are fixtures for the Mac player proofs.
-        void BeginValley(bool? mayor)
+        void BeginValley(bool? mayor) =>
+            BeginValley(mayor,Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),chosenValley,difficulty));
+
+        void BeginValley(bool? mayor,Town valley)
         {
             bool replace=saved!=null;
-            var valley=Town.NewValley(proof ? 0 : UnityEngine.Random.Range(0,int.MaxValue),chosenValley,difficulty);
             // Start at 09:00 without simulating work before the player arrives.
             valley.ShortFirstYear=shortFirstYear;
             valley.DayTick=Town.DaySeconds*20/4;

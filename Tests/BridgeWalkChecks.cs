@@ -82,15 +82,15 @@ static class BridgeWalkChecks
             !t.Inside(t.RiverX(row),row) && t.Available(Good.Plank)==8,"First plan cannot open the river");
         t.Bridges.Add(-9);
         Check(t.ValidBridges() && t.BridgeGain(row).Site==null,"No sites yet");
-        Check(t.CanPlace(Kind.Quarry,13,8,1),"Far bank quarry");
-        var q=new Site{Kind=Kind.Quarry,X=13,Z=8,Facing=1,Complete=true};
+        Check(t.CanPlace(Kind.Quarry,14,8,1),"Far bank quarry");
+        var q=new Site{Kind=Kind.Quarry,X=14,Z=8,Facing=1,Complete=true};
         t.Sites.Add(q);
         var options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
         string before=JsonSerializer.Serialize(t,options);
         var plan=t.BridgeGain(row);
         Check(plan.Site==q && plan.After<plan.Before && t.BridgeGain(-12).Site==null,"Compare two spans");
         Check(JsonSerializer.Serialize(t,options)==before,"The map, stock and orders must remain unchanged");
-        float Walk() => t.TravelTime(0,1,12,8)+t.TravelTime(12,8,0,1);
+        float Walk() => t.TravelTime(0,1,13,8)+t.TravelTime(13,8,0,1);
         Check(Math.Abs(plan.Before-Walk())<.001f && t.BuildBridge(row),"Compare the existing route");
         t=JsonSerializer.Deserialize<Town>(JsonSerializer.Serialize(t,options),options);
         Check(t.ValidBridges() && Math.Abs(plan.Before-Walk())<.001f,"No shortcut while building");
