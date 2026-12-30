@@ -138,3 +138,7 @@ For 6.2 keep the accepted delivery baseline and require fewer cumulative unserve
 The dawn-three square check on busy Easy 1 had eight beds but lacked one loaf with a zero start. The seventh resident joined on day four tick 452 versus day three tick 42 with default stock. Easy 2 admitted at day three tick 614 in both runs. The first bakery was complete on day five in all four cases. Changing that bakery cannot repair this admission delay.
 
 For the enabled comparison, copy Tests/PlanningTrace.cs and Tests/DecisionTrace.cs into the simulation directory in a disposable VillageLab checkout and set `t.Shadow=new PlanningTrace();` just after opening selection in its runner. Repeat the seven runs. All 824 daily records including state digests matched the baseline. The Release suite, all 680 property cases, six VillageLab checks, 36 settlement records and three crowd digests and day outcomes passed against 5e5ecb59. Observation leaves all gameplay decisions unchanged.
+
+### M6.1 verification scope
+
+Use the M5 controls for the automatic delivery trial alone. Compare all seven VillageLab scenarios against 1b1a9158. Exercise both explicit routes, priority, naming, protected targets, candidate overflow, sufficient food, timely nearest receipt, late tie, interrupted pickup and same-build recovery. Preserve the existing headless and player proof control for the slower journey by giving it explicit priority.
