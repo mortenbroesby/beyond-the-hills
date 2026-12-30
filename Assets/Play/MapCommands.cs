@@ -244,24 +244,40 @@ namespace Hills
             };
         }
 
-        void DecorateAction(SiteAction key,InspectorMark mark,bool stacked)
+        void DecorateAction(SiteAction key,InspectorMark mark,bool stacked,string title,int size)
         {
-            if(mark==InspectorMark.None)
+            bool painted=mark!=InspectorMark.None;
+            if(!painted)
             {
-                if(key.childCount>0) { key.Clear(); key.style.paddingLeft=StyleKeyword.Null; }
+                key.style.unityFont=key.Command==MapCommand.Inside && WorkplaceOpen ? titleFont : lettering;
+                key.style.fontSize=size;
+                key.text=title;
                 return;
             }
             if(!inspectorMarks) inspectorMarks=Resources.Load<Texture2D>("InspectorMarks");
+            bool compact=key.Bounds.width<120;
+            float side=stacked ? 39 : compact ? 20 : 32;
             if(key.childCount==0)
             {
                 var icon=new Image { image=inspectorMarks, pickingMode=PickingMode.Ignore };
                 icon.style.position=Position.Absolute;
-                bool compact=key.Bounds.width<120;
-                float size=stacked ? 32 : compact ? 20 : 27;
-                PositionAt(icon,new Rect(stacked ? (key.Bounds.width-size)/2 : compact ? 4 : 10,stacked ? 3 : (key.Bounds.height-size)/2-1,size,size));
                 key.Add(icon);
-                if(stacked) key.style.paddingTop=28;
-                else key.style.paddingLeft=compact ? 23 : 31;
+                key.style.unityFont=titleFont;
+                if(stacked) key.style.paddingTop=34;
+                else key.style.paddingLeft=side+6;
+            }
+            // Fit the painted symbol and caption together, measuring only when the label changes.
+            if(key.text!=title)
+            {
+                float unit=Measure(title,20,500).x/20;
+                float room=key.Bounds.width-(stacked ? 8 : side+(compact ? 12 : 18));
+                int preferred=stacked ? 17 : compact ? 14 : key.Command==MapCommand.TraceWork ? 17 : 20;
+                int fontSize=Mathf.Clamp(Mathf.FloorToInt(room/Mathf.Max(1,unit)),13,preferred);
+                float left=stacked ? (key.Bounds.width-side)/2 :
+                    Mathf.Max(3,(key.Bounds.width-side-6-unit*fontSize)/2);
+                PositionAt(key[0],new Rect(left,stacked ? 3 : (key.Bounds.height-side)/2-1,side,side));
+                key.style.fontSize=fontSize;
+                key.text=title;
             }
             int i=(int)mark;
             SetRegion((Image)key[0],new Rect(i%4*.25f,(2-i/4)/3f,.25f,1f/3));
@@ -276,7 +292,7 @@ namespace Hills
             var mark=WorkplaceMark(command);
             bool stacked=mark is InspectorMark.Drive or InspectorMark.Staff or InspectorMark.Book or
                 InspectorMark.Hammer or InspectorMark.Fields or InspectorMark.Axe or InspectorMark.Priority;
-            var r=new Rect(x,y,width,benchRow ? 82 : stacked ? 62 : 44);
+            var r=new Rect(x,y,width,benchRow ? 82 : stacked ? 68 : mark is InspectorMark.Orders or InspectorMark.Pause or InspectorMark.Resume ? 48 : 44);
             zones.Add(r);
             int i=siteIndex++;
             var key=i<siteLayer.childCount ? (SiteAction)siteLayer[i] : null;
@@ -286,9 +302,7 @@ namespace Hills
                 key=new SiteAction(this,command,r,arg);
                 siteLayer.Insert(i,key);
             }
-            DecorateAction(key,mark,stacked);
-            key.text=title;
-            key.style.fontSize=size;
+            DecorateAction(key,mark,stacked,title,size);
             key.EnableInClassList("primary",active);
             key.EnableInClassList("warning",command==MapCommand.Remove);
             key.EnableInClassList("bench-row",benchRow);

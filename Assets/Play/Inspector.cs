@@ -153,20 +153,27 @@ namespace Hills
             bool mill=follow<0 && SelectedSite is { Kind:Kind.Sawmill,Complete:true } && !editingOrders && builderPosition==0;
             bool report=WorkplaceOpen;
             bool recipe=report && SelectedSite.Kind is Kind.Bakery or Kind.Windmill;
-            int footer=report ? 18 : 0;
+            int footer=report ? 24 : 0;
             int inside=report && SelectedSite.Enterable ? 24 : 0;
             y-=footer;
             float header=y-(mill ? 104 : 0)-(report ? 62 : 0)-inside-(recipe ? 44 : 0);
-            HudPanel(x-10,header-5,336,260+extra+footer+y-header,94+inside);
+            float height=260+extra+footer+y-header;
+            HudPanel(x-10,header-5,336,height,report ? 0 : 94);
+            if(report)
+            {
+                Outline(new Rect(x-10,header-5,336,height),Color.clear,Brass,19,1.6f);
+                Rule(x+1,header+89+inside,314);
+            }
             if(Dismiss(new Rect(x+264,header+2,50,44))) { CloseInspector(); return; }
 
             void Heading(string name,string status,int size=22)
             {
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
-                Label(x+87,header+(report ? 2 : 7),176,35,name,name.Length>15?Min(size,16):size,true,Gold);
-                if(inside>0) Label(x+87,header+32,222,36,status,Measure(status,16,222).y>35 ? 14 : 16);
-                else if(report) Label(x+87,header+35,222,51,status,Measure(status,16,222).y>45 ? 14 : 16);
+                Label(x+87,header+(report ? 2 : 7),176,35,name,
+                    report && name.Length<=12 ? 24 : name.Length>15 ? Min(size,16) : size,true,report ? Cream : Gold);
+                if(inside>0) Label(x+87,header+32,222,36,status,Measure(status,16,222).y>35 ? 14 : 17,true,Cream,titleFont);
+                else if(report) Label(x+87,header+35,222,51,status,Measure(status,16,222).y>45 ? 14 : 17,true,Cream,titleFont);
                 else Label(x+87,header+40,214,44,status,16);
                 alignment=old;
 
@@ -236,7 +243,7 @@ namespace Hills
                     WorkshopPicture(s.Kind,new Rect(x+7,header-3,66,66),s);
                 }
                 MillFlow(s,x,y-4);
-                Rule(x+4,y+90,308);
+                if(!report) Rule(x+4,y+90,308);
             }
             else if(!Personal && s.Enterable)
             {
@@ -531,18 +538,22 @@ namespace Hills
                     string bonus=bakery && s.NextBreadBonus ? "\nNext batch · +1 loaf" : "";
                     if(recipe)
                     {
-                        Icon(x+36,y+53,54,(int)input-1);
-                        Icon(x+226,y+53,54,(int)output-1);
-                        Label(x+126,y+60,64,38,"→",26,true,Gold);
-                        Label(x,y+105,126,32,$"{input} {s.Stores[(int)input]}/{batch.Amount}",16,true);
-                        Label(x+190,y+105,126,32,$"{output} {s.ReadyCount}/{limit}",16,true);
+                        Icon(x+29,y+45,68,(int)input-1);
+                        Icon(x+219,y+45,68,(int)output-1);
+                        Label(x+126,y+58,64,40,"→",32,true,Gold);
+                        Label(x,y+105,126,32,$"{input} {s.Stores[(int)input]}/{batch.Amount}",17,true,Cream,titleFont);
+                        Label(x+190,y+105,126,32,$"{output} {s.ReadyCount}/{limit}",17,true,Cream,titleFont);
+                        Rule(x+3,y+141,310);
                         if(bonus!="") Label(x+103,y+97,110,40,"Next batch\n+1 loaf",14,true,Gold);
                     }
                     else Detail((int)output-1,$"{input} {s.Stores[(int)input]}/{batch.Amount}  ·  {output} {s.ReadyCount}/{limit}{bonus}");
                 }
                 else if(mill)
+                {
+                    if(report) { Rule(x+3,y+116,81); Rule(x+232,y+116,81); }
                     Label(x,y+94,316,44,s.Feeder ? "Automatic feed" : s.Motor ? "Motor drive" :
-                        s.Adapter ? "Steam drive" : "Hand feed",16,true,Gold);
+                        s.Adapter ? "Steam drive" : "Hand feed",17,true,Cream,report ? titleFont : lettering);
+                }
                 else Detail((int)s.Kind-1,ProductionCatalog.Building(s.Kind).Job);
             }
             else if(s.Clearing)

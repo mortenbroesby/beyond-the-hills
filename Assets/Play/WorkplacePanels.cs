@@ -48,13 +48,14 @@ namespace Hills
         void WorkplaceHeader(Site s,float x,float top,int inside)
         {
             float centre=top+inside/2;
-            Outline(new Rect(x,centre+3,80,80),FjordInk,Brass,40,2);
-            WorkplaceArt(s.Kind,x+4,centre+7,72);
+            Outline(new Rect(x-2,centre+1,84,84),FjordInk,Brass,42,2);
+            WorkplaceArt(s.Kind,x,centre+3,80);
             float y=top+94+inside;
             var shift=s.Shift;
-            Label(x,y,142,20,"Today at 1×",14,true,Cream);
-            Label(x,y+20,142,26,shift.Observed>0 ?
-                ActivityName(shift.Last)+" · "+ShiftDuration(shift.Ticks(shift.Last)) : "No record yet",15,true,Gold);
+            Box(new Rect(x+139,y+2,1,42),Brass,0);
+            Label(x,y,136,20,"Today at 1×",16,true,Cream,titleFont);
+            Label(x,y+20,136,26,shift.Observed>0 ?
+                ActivityName(shift.Last)+" · "+ShiftDuration(shift.Ticks(shift.Last)) : "No record yet",15,true,Gold,titleFont);
             SiteButton(MapCommand.TraceWork,x+146,y+1,170,BreadStage(s.Kind) ? "Bread chain ›" : "Supply routes ›",size:16);
             Rule(x+4,y+53,308);
         }
