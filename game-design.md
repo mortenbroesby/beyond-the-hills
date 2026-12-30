@@ -708,7 +708,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-[Developer village scenarios](README.md#developer-village-scenarios) · Decision 09. The [packaging change](openspec/changes/isolate-village-scenarios/tasks.md) revises the title Settings and test routes reviewed at `994ae407`.
+[Developer village scenarios](README.md#developer-village-scenarios) · Decision 09. The [packaging change](openspec/changes/archive/2026-12-30-isolate-village-scenarios/tasks.md) revises the title Settings and test routes reviewed at `994ae407`.
 
 [Settling together](README.md#leave-someone-in-charge) · Decisions 08, 11–13, 17–18, 27–28 and 30. The square identifies the shared cottage before admission. A planner follows the carpenter when the move-in walk starts. See [the family replay](openspec/changes/grow-river-meadow-life/tasks.md#verification-order-for-23).
 
