@@ -10,11 +10,14 @@ namespace Hills
         bool WideDock => WideControls && town.FoundedVillage && MeadowControls;
         float DockLeft => WideDock ? W/2-250 : Max(140,W-302);
         float DockWidth => WideDock ? 500 : W-DockLeft-8;
-        float VillageBarTop => H-(town.OpenMeadow && town.FoundedVillage ? 138 : 86);
-        Rect RoleBounds;
+        float VillageBarTop => H-86;
+        bool SplitHeader => WideControls || W>=600;
+        Rect RoleBounds => new Rect(W-(SplitHeader ? 6 : 8)-144,66,144,44);
+        float Shoulder => SplitHeader ? 10 : 30;
+        float BelowRole(float xMax) => town.OpenMeadow && town.FoundedVillage && xMax>RoleBounds.x-Shoulder ? RoleBounds.yMax+6 : 72;
         ScreenAction roleKey;
         bool framingHall,inlineWork,stackedWork;
-        float dockTop,tabOffset;
+        bool personalTray;
 
         bool RoleShortcut()
         {
@@ -24,48 +27,61 @@ namespace Hills
             return true;
         }
 
-        // Continuous curved shoulders join the switch to the action tray.
-        sealed class Mantle : VisualElement
+        // A single curved shoulder leaves the header rim and returns at its right edge.
+        sealed class HeaderTab : VisualElement
         {
-            public Mantle() => generateVisualContent+=context=>
+            public HeaderTab() => generateVisualContent+=context=>
             {
                 var pen=context.painter2D;
-                float w=contentRect.width;
+                float w=contentRect.width-1;
                 pen.fillColor=FjordInk;
                 pen.strokeColor=Brass;
-                pen.lineWidth=1.5f;
+                pen.lineWidth=1.4f;
                 pen.BeginPath();
-                pen.MoveTo(new Vector2(0,45));
-                pen.BezierCurveTo(new Vector2(32,45),new Vector2(14,2),new Vector2(45,2));
-                pen.LineTo(new Vector2(w-45,2));
-                pen.BezierCurveTo(new Vector2(w-14,2),new Vector2(w-32,45),new Vector2(w,45));
+                pen.MoveTo(new Vector2(0,1));
+                pen.BezierCurveTo(new Vector2(24,1),new Vector2(w-145,44),new Vector2(w-121,44));
+                pen.LineTo(new Vector2(w-15,44));
+                pen.BezierCurveTo(new Vector2(w-5,44),new Vector2(w,39),new Vector2(w,29));
+                pen.LineTo(new Vector2(w,15));
+                pen.BezierCurveTo(new Vector2(w,6),new Vector2(w-5,1),new Vector2(w-15,1));
+                pen.ClosePath();
                 pen.Fill();
                 pen.Stroke();
+
+                pen.strokeColor=pen.fillColor=Gold;
+                pen.lineWidth=2;
+                for(int d=-1;d<=1;d+=2)
+                {
+                    float y=22-4*d,x=w-21;
+                    pen.BeginPath();
+                    pen.MoveTo(new Vector2(x-8*d,y));
+                    pen.LineTo(new Vector2(x+4*d,y));
+                    pen.Stroke();
+                    pen.BeginPath();
+                    pen.MoveTo(new Vector2(x+9*d,y));
+                    pen.LineTo(new Vector2(x+3*d,y-4));
+                    pen.LineTo(new Vector2(x+3*d,y+4));
+                    pen.ClosePath();
+                    pen.Fill();
+                }
             };
         }
 
         void RoleTab()
         {
-            if(!town.OpenMeadow || !town.FoundedVillage || panel!=Panel.Map || skyMenu ||
+            if(!journalVisible || !town.OpenMeadow || !town.FoundedVillage || panel!=Panel.Map || skyMenu ||
                 target.HasValue || choosingTarget || choosingWork || neighbourPage>=0 ||
                 resourceCell.HasValue || pickedNeighbour!=null ||
-                gardenTool!=PlotKind.Walk || (!showVillage && (!MeadowControls || dockTop==0))) return;
+                gardenTool!=PlotKind.Walk || (!showVillage && (!MeadowControls || !personalTray))) return;
 
-            float centre=Personal ? DockLeft+DockWidth/2+tabOffset : W/2;
-            float top=Personal ? dockTop : H-86;
-            float width=WideControls ? 178 : 150;
-            var tab=RoleBounds=new Rect(centre-width/2,top-44,width,44);
-            bool hot=tab.Contains(pointer);
-            Visual<Mantle>(new Rect(tab.x-18,tab.y,width+36,48));
-            if(hot && !Input.touchSupported) Box(new Rect(tab.x+10,tab.y+5,width-20,38),Pine,19);
-            float iconX=tab.x+28;
-            Outline(new Rect(iconX,tab.y+6,35,35),Ink,Brass,18);
-            if(Personal) ActionIcon(iconX+1,tab.y+7,33,MarkArt.Home);
-            else Portrait(town.Player,iconX+1,tab.y+7,33);
+            var tab=RoleBounds;
+            Visual<HeaderTab>(new Rect(tab.x-Shoulder,tab.y-1,tab.width+Shoulder,45));
+            float iconX=tab.x+12;
+            Outline(new Rect(iconX,tab.y+4,35,35),Ink,Brass,18);
+            if(Personal) ActionIcon(iconX+1,tab.y+5,33,MarkArt.Home);
+            else Portrait(town.Player,iconX+1,tab.y+5,33);
             string destination=Personal ? "Village view" : "Play as Runa";
-            Label(tab.x+63,tab.y+2,width-86,44,WideControls ? destination : Personal ? "Village" : "Runa",15,true,Cream);
-            Label(tab.x+8,tab.y,18,44,"‹",23,true,Gold);
-            Label(tab.xMax-26,tab.y,18,44,"›",23,true,Gold);
+            Label(tab.x+48,tab.y,62,43,Personal ? "Village" : "Runa",16,true,tab.Contains(pointer) ? Gold : Cream);
             bool switchNow=ActionAt(tab,destination);
             roleKey=(ScreenAction)hitLayer[actionIndex-1];
             if(!roleKey.ClassListContains("role-tab")) BindTab(roleKey);

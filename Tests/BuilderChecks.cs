@@ -89,8 +89,26 @@ static class BuilderChecks
         }
     }
 
+    static void TrainTogether(int crew)
+    {
+        var t=Town.NewValley(7,mode:Difficulty.Easy);
+        t.TakeCharge();
+        t.Trees.Clear();
+        t.SetStock(Good.Plank,10);
+        t.Workers[3].Practice[(int)Gear.Hammer]=Worker.Trained;
+        Check(t.SetBuilderLimit(crew) && t.AssignBuilder(1,2) && (crew==1 || t.AssignBuilder(2,3)) &&
+            t.Place(Kind.Cottage,-5,-5) && t.SetCrew(1,crew),"Choose a training crew");
+        for(int i=0;i<1000 && !t.Sites[1].Complete;i++) t.Tick(.05f);
+        t=BreadRouteChecks.Copy(t);
+        var learner=t.Workers[2];
+        Check(t.Sites[1].Complete && learner.Practice[(int)Gear.Hammer]==crew &&
+            learner.BuildingTeacher==(crew==1 ? 0 : t.Workers[3].Face+1),"Practice after cottage completion");
+    }
+
     public static void Run()
     {
+        TrainTogether(1);
+        TrainTogether(2);
         ProjectChoices();
         ProjectCombinations();
         var loft=new Site { Kind=Kind.LoftHouse,Planks=4,Stones=2 };
