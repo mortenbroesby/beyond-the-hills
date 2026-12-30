@@ -58,3 +58,7 @@ Planning only. Implement each numbered story as a small verified change. Commit 
 - Use VillageLab run, replay and compare with opening.json and busy.json, 24 starts each. Pair busy with zero and four initial loaves. On Easy seed 1 inspect the actual admission check before treating a spare bed as capacity to grow. Keep Easy seed 2 as a contrast.
 - Repeat zero bread with only Bread ticks changed from 80 to 40. Run winter.json unchanged and the recipe variant separately on Normal seeds 7 and 17 for 56 days. Never pool historical fixture results with live village openings.
 - Author deterministic fixtures for one missing worker, a bridge detour, a full Hall, cancelled delivery, last plank, protected fuel, a player blueprint and mayor dismissal. Include one true shortage and one situation where no action can improve tonight. Preserve deliberately difficult starts.
+
+### M1 verification scope
+
+Use the Release Tests harness for 1.1–1.3. Add a focused decision command alongside the default suite. Compare opening, crowded and Building Rush days, a small two-source contest and one-step Hall handoffs. Retain the existing settlement and crowd commands as independent controls.
