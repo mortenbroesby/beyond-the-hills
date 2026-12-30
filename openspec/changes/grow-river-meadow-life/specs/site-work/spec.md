@@ -94,3 +94,20 @@ The game SHALL mark an arriving kiln charge and the forge hammer hitting iron wi
 - **WHEN** the player mutes, pauses, leaves earshot, suspends a batch, skips time or restores work in progress
 - **THEN** no new sound is played for a missed contact or a repeated frame
 - **AND** ordinary input return, completion and collection remain unchanged
+
+### Requirement: Read work away from the hut
+The game SHALL mark successful staffed outdoor work at the worker's destination.
+
+#### Scenario: Tending a patch
+- **WHEN** a forager or forester works at a patch
+- **THEN** the worker reaches towards the patch and holds a steady pose under reduced motion
+- **AND** a basket filling or new cultivated tree gives a local rustle or soil contact
+
+#### Scenario: Landing a staffed catch
+- **WHEN** the worker at a fishery finishes a cast and takes a trout home
+- **THEN** one splash accompanies the change from rod to fish at the bank
+- **AND** walking to the bank, carrying the fish and unloading it add no splash
+
+#### Scenario: No harvest
+- **WHEN** the patch is unassigned, the lodge lacks seeds, a job is suspended or the player pauses, mutes or restores
+- **THEN** no cargo or contact is invented and prior contacts are not replayed

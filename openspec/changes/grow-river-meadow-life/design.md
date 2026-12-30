@@ -143,3 +143,9 @@ Check all eight tracked workplaces in the packaged player. Compare the same saw 
 ### W3 · Hear the charge and the blow
 
 Use the kiln rack changing from empty to a firing log and the existing hammer drop reaching the first spark at 1.525 seconds in the stroke. Compare the hand treadle, wheel, electric motor and steam drive without adding a timer. Use two short original effects in the local trade mixer, a low dry crackle and a struck iron ring. Bound each to one voice. Keep the existing distance, room, Nature sounds and large time step rules. A new rack or a restored blow has no previous state. A steady reduced-motion hammer never strikes. A real log arrival remains a contact even with reduced motion. Check empty, active, stopped and completed yards, stored output and returned cargo with real orders and existing camera views.
+
+### W3 · At the bush, grove and bank
+
+The existing forager, grove and fisher replays show the staffing choices. With panels closed a forager and forester currently wait upright over the plot. Reuse the field gesture, existing actor, rod and cargo meshes. Stand off the plant and turn towards it only at the destination. Hold a steady working pose under reduced motion. Leave the staff panel and all input unchanged.
+
+Observe the previous staffed job at its actual work tile and the real change to basket, wood harvest, new cultivated tree or trout. Use the existing local trade mixer with a rustle, soil pat and small splash measured from the patch or bank. Reject travel, hall pickup, gate waits, interruption, a fresh sample and large time jumps. Exclude Runa's personal fishing game. Test orders, missing supplies or assignments, harvest and delivery with the menus closed. Inspect rotation, the ground contact and the full return trip before accepting.
