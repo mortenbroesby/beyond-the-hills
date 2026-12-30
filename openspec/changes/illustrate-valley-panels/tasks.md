@@ -17,3 +17,4 @@ Ran openspec validate --all --strict and python3 Tools/check-openspec.py origin/
 - [ ] 2.1 Paint original research, construction, village and register headings and fit them to the existing books.
 - [ ] 2.2 Improve selected study and building directory readability without changing commands.
 - [ ] 2.3 Verify the return from research, directory inspection and ledger navigation in portrait, landscape and desktop players.
+- [ ] 2.4 Correct the shared bell and bridge crop where the light selected state reveals the adjacent picture.

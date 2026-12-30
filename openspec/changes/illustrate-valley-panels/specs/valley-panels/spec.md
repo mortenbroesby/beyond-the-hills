@@ -34,3 +34,7 @@ The game SHALL distinguish research, management and construction through legible
 #### Scenario: Inspect village work
 - **WHEN** the player browses the ledger, register or building directory
 - **THEN** the relevant heading, names, current status and navigation stay clear and opening a row still selects its original subject
+
+#### Scenario: Selected study against light paper
+- **WHEN** Hospitality is selected beside River crafts
+- **THEN** the bell and bridge each show only their own painting at preview and full texture scale
