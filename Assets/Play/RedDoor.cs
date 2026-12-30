@@ -78,7 +78,13 @@ namespace Hills
             }
             internal bool Exploring=>chat is Chat.None or Chat.Searching;
             internal float Span=>Min(1,Screen.width*9f/(Screen.height*16));
-            internal float Height=>Min(1,Screen.height*16f/(Screen.width*9));
+            // The amethyst answer is on the floor. Keep the entire height
+            // and centre the artwork when a wider screen would crop the rug.
+            internal static Rect Painting(Rect screen)
+            {
+                float width=Min(screen.width,screen.height*16/9);
+                return new Rect(screen.center.x-width/2,screen.y,width,screen.height);
+            }
             internal float Left=>Clamp(centre-Span/2,0,1-Span);
             internal void Pan(float delta)=>centre=Clamp(Left+Span/2+delta,Span/2,1-Span/2);
         }
@@ -131,8 +137,10 @@ namespace Hills
             if(!up) return;
             v.finger=-2;
             if(v.dragged) return;
-            var at=Rect.PointToNormalized(fullScreen,p);
-            v.Examine(DoorVisit.ObjectAt(new Vector2(v.Left+at.x*v.Span,at.y*v.Height)));
+            var picture=DoorVisit.Painting(fullScreen);
+            if(!picture.Contains(p)) return;
+            var at=Rect.PointToNormalized(picture,p);
+            v.Examine(DoorVisit.ObjectAt(new Vector2(v.Left+at.x*v.Span,at.y)));
         }
     }
 }

@@ -11,13 +11,17 @@ namespace Hills
             void Tap(float x,float y)
             {
                 var v=redDoor;
-                var point=Rect.NormalizedToPoint(fullScreen,new Vector2((x-v.Left)/v.Span,y/v.Height));
+                var point=Rect.NormalizedToPoint(DoorVisit.Painting(fullScreen),new Vector2((x-v.Left)/v.Span,y));
                 VisitPointer(1,point,true,false);
                 VisitPointer(1,point,false,true);
             }
             switch(step)
             {
                 case 1:
+                    var wide=DoorVisit.Painting(new Rect(0,0,3840,1080));
+                    var rug=Rect.PointToNormalized(wide,new Vector2(1920,840));
+                    if(wide!=new Rect(960,0,1920,1080) || DoorVisit.ObjectAt(rug)!=Shelf.Rug)
+                        throw new Exception("Ultrawide rug inaccessible");
                     StartValley(null,Town.NewJourney(9));
                     WalkIntoCave();
                     var d=town.Cave.Floor.Deposits[0];
@@ -35,7 +39,7 @@ namespace Hills
                 case 7: GuestAction("Look around"); break;
                 case 8:
                     Tap(.5f,.68f);
-                    if(redDoor.chat!=Chat.Inspect || town.Cave.Learned(0)) throw new Exception("Wrong answer awarded");
+                    if(redDoor.chat!=Chat.Inspect || redDoor.focus!=Shelf.Rug || town.Cave.Learned(0)) throw new Exception("Wrong answer awarded");
                     GuestAction("Back");
                     var start=new Vector2(W*.9f,H*.4f);
                     VisitPointer(1,start,true,false);

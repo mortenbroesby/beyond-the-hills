@@ -14,9 +14,11 @@ namespace Hills
             string jewel=GemMine.GemNames[gem];
             var crop=Town.RootCrop(gem);
             string stock=crop.Grain() ? "grain" : "mixed";
+            var picture=DoorVisit.Painting(fullScreen);
+            if(picture.width<fullScreen.width) Box(fullScreen,Binding,0);
             if(shopPainting)
-                Sprite(fullScreen,shopPainting,new Rect(v.Left*shopPainting.width,0,
-                    v.Span*shopPainting.width,v.Height*shopPainting.height));
+                Sprite(picture,shopPainting,new Rect(v.Left*shopPainting.width,0,
+                    v.Span*shopPainting.width,shopPainting.height));
             Outline(new Rect(12,12,128,46),Binding,JournalBrass,23,2);
             GemIcon(gem,37,35,34,true);
             Label(57,12,76,46,playing ? "× "+mine.Gems[gem] : "Preview",16,true,Gold);
