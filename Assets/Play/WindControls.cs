@@ -216,15 +216,16 @@ namespace Hills
             float x=steamPage && !narrow ? 14 : W/2-168,y=H-363;
             HudPanel(x,y,336,340,50);
             if(steamPage) { AdapterPanel(mill,x,y); return; }
+            ManagementIcon(ManagementArt.Motor,x+14,y+3,44);
             if(mill.Kind==Kind.Blacksmith)
             {
                 bool remove=mill.Motor;
                 string problem=town.MotorIssue(mill,remove);
                 string fallback=town.ForgeWheel(mill) ? "Waterwheel" : "Treadle";
-                Label(x,y+5,336,39,"Forge drive",23,true,Gold);
+                Label(x+55,y+5,270,39,"Forge drive",23,true,Cream,titleFont);
                 Label(x+4,y+52,328,32,town.MotorRunning(mill) ? "Electric hammer running" :
                     fallback+(remove ? " · Motor on standby" : " drive"),17,true,Gold);
-                Label(x+4,y+84,328,26,Flow(mill.X,mill.Z),15);
+                Label(x+4,y+84,328,26,Flow(mill.X,mill.Z),15,true,Gold,titleFont);
                 Label(x+4,y+110,328,26,"10 power doubles the smith’s pace",16);
                 Label(x+4,y+136,328,26,"The smith keeps working without power",15);
                 Rule(x+12,y+168,312);
@@ -240,7 +241,7 @@ namespace Hills
                 if(Button(x+207,y+284,119,"Back",size:16)) motorPage=false;
                 return;
             }
-            Label(x,y+5,336,39,mill.Feeder ? "Automatic sawmill" : "Sawmill drive",23,true,Gold);
+            Label(x+55,y+5,270,39,mill.Feeder ? "Automatic sawmill" : "Sawmill drive",23,true,Cream,titleFont);
             bool linked=town.PowerGrid().Nearest(mill.X,mill.Z).HasValue;
             string drive=town.MillBank(mill.X,mill.Z,mill.Facing)==0 ? "Treadle" : "Waterwheel";
             string status=!mill.Motor ? "Fit a motor for twice hand speed" :
@@ -256,7 +257,7 @@ namespace Hills
                 mill.Logs==0 ? "Waiting for a log" : "Motor ready · Needs operator or power";
             Label(x+4,y+52,328,32,status,17,true,Gold);
             Label(x+4,y+84,328,26,$"Logs {mill.Logs}/{town.MillCapacity}   ·   Planks ready {mill.ReadyCount}",16);
-            Label(x+4,y+110,328,26,Flow(mill.X,mill.Z),15);
+            Label(x+4,y+110,328,26,Flow(mill.X,mill.Z),15,true,Gold,titleFont);
             Label(x+4,y+136,328,26,WindReport+" · Drive needs 10 power",15);
             Rule(x+12,y+168,312);
             string issue=mill.Motor ? town.FeederIssue(mill,mill.Feeder) : town.MotorIssue(mill,false);
