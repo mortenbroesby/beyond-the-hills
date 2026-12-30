@@ -28,11 +28,12 @@ namespace Hills
         {
             get
             {
-                var corner=shellRoot.TransformPoint(new Vector3(1.26f,0,-.52f));
+                var corner=shellRoot.TransformPoint(new Vector3(1.26f,.24f,-.52f));
                 var sill=interior.TransformPoint(new Vector3(HalfWidth,0,-HalfDepth));
                 return Vector2.Distance(hallView.WorldToScreenPoint(corner),inside.WorldToScreenPoint(sill));
             }
         }
+        internal float HallFootHeight => BuildingModel.HallFloor+roomWalker.localPosition.y*CutawayUnit;
         public Vector2 VisitorPixel => inside.WorldToScreenPoint(roomWalker.position);
         public float RoomViewSize => inside.orthographicSize/roomWalker.localScale.y;
 #endif
@@ -43,6 +44,28 @@ namespace Hills
         readonly MeshRenderer[] hallCradles=new MeshRenderer[2];
         readonly Transform[] hallLogs=new Transform[16];
         int visibleHallLogs;
+
+        // Follow a short ramp across the three treads. The visitor is upright
+        // and reaches board height before the first indoor cell.
+        Vector3 RoomStride(Vector3 target,float distance)
+        {
+            var here=roomWalker.localPosition;
+            if(BuildingModel.VillageHall(layout) && thresholdFeet.y!=0)
+            {
+                float start=thresholdFeet.z*CutawayUnit+BuildingModel.HallCentre;
+                float low=Max(start,BuildingModel.FirstTread-.06f);
+                float high=BuildingModel.FirstTread+3*BuildingModel.TreadRun;
+                if(low<high)
+                {
+                    target.y=here.y;
+                    var next=Vector3.MoveTowards(here,target,distance);
+                    float z=next.z*CutawayUnit+BuildingModel.HallCentre;
+                    next.y=Lerp(thresholdFeet.y,0,InverseLerp(low,high,z));
+                    return next;
+                }
+            }
+            return Vector3.MoveTowards(here,target,distance);
+        }
 
         void ShowHallLogs()
         {
@@ -208,7 +231,7 @@ namespace Hills
             hallView.enabled=true;
             // Preserve foreground depth. Both orthographic cameras must map each
             // metre to the same depth, with the boards just clear of the grass.
-            const float clearance=.32f;
+            float clearance=BuildingModel.VillageHall(room) ? .005f : .32f;
             float offset=12-(distance-clearance)/CutawayUnit;
             inside.nearClipPlane=offset+hallView.nearClipPlane/CutawayUnit;
             inside.farClipPlane=offset+hallView.farClipPlane/CutawayUnit;

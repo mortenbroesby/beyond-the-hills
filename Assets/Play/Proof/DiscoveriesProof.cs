@@ -538,6 +538,36 @@ namespace Hills
                         throw new Exception("Side visit moved the hall or missed the door");
                     Shot("SideVisit");
                     break;
+                case 55:
+                    StartWalkingProof();
+                    var visitor=town.Workers[town.Controlled];
+                    visitor.X=town.Sites[0].GateX;
+                    visitor.Z=town.Sites[0].GateZ;
+                    visitor.OffsetX=visitor.OffsetZ=0;
+                    world.Focus(visitor.X,visitor.Z);
+                    world.Size=zoom=PersonalZoom;
+                    Advance(.05f);
+                    EnterRoom(town.Sites[0]);
+                    world.StepSill(0,true);
+                    if(!visit.Step(visit.Door-visit.Width)) throw new Exception("Step onto hall floor");
+                    AdvanceRoom(.19f);
+                    if(world.HallFootHeight<=.07f || world.HallFootHeight>=.21f)
+                        throw new Exception($"Climb hall steps at {world.HallFootHeight}");
+                    Shot("Climb");
+                    break;
+                case 56:
+                    AdvanceRoom(1);
+                    if(!world.AtRoomCell(visit.Feet) || Mathf.Abs(world.HallFootHeight-.24f)>.001f)
+                        throw new Exception("Meet the raised boards");
+                    Shot("Landing");
+                    break;
+                case 57:
+                    if(!visit.Step(visit.Door)) throw new Exception("Walk down hall steps");
+                    AdvanceRoom(1);
+                    if(!world.AtRoomCell(visit.Door) || Mathf.Abs(world.HallFootHeight)>.001f)
+                        throw new Exception("Return to the lane");
+                    Back();
+                    break;
             }
             return ProofAction.Hold;
         }

@@ -10,7 +10,9 @@ namespace Hills
     {
         // Keep the rear path clear and the front step just short of the gate centre.
         const float HallFront=-.16f;
-        internal const float HallCentre=.54f,HallSpan=2.52f;
+        internal const float HallCentre=.54f,HallSpan=2.52f,HallFloor=.24f;
+        internal static readonly Vector3 HallDatum=new(0,HallFloor,HallCentre);
+        internal const float FirstTread=-.926f,TreadRun=.096f;
         internal static readonly Vector3 Flue=new(.83f,2.565f,1.23f);
         readonly List<Vector3> vertices=new List<Vector3>();
         readonly List<Color> colours=new List<Color>();
@@ -81,20 +83,46 @@ namespace Hills
         const float Ridge=3.04f;
         static float HallPitch(float x) => Ridge-1.72f*Abs(x)+.51f*x*x;
 
+        // Build first in both meshes. The same seed gives each block its
+        // matching bevels and tint on both sides of the doorway.
+        void HallFoundation()
+        {
+            for(int side=-1;side<=1;side+=2)
+            {
+                float wall=HallCentre+side*1.06f;
+                for(int row=0;row<2;row++)
+                {
+                    // SplitStone takes the top surface, not the centre.
+                    float top=(row+1)*HallFloor/2;
+                    for(int i=0;i<8;i++)
+                        SplitStone(side*1.25f,top,HallCentre+(i-3.5f)*.265f,.14f,.114f,.258f,Weather(Stone));
+                    for(int i=0;i<10;i++)
+                        SplitStone((i-4.5f)*.26f,top,wall,.253f,.114f,.13f,Weather(Stone));
+                }
+                Block(side*1.392f,.205f,HallCentre,.304f,.077f,2.33f,Weather(Oak));
+                for(int i=-1;i<=1;i++)
+                    SplitStone(side*1.447f,HallFloor,HallCentre+i*.33f,.18f,HallFloor,.204f,Stone);
+                for(int end=-1;end<=1;end+=2)
+                    SplitStone(end*1.418f,HallFloor,wall+side*.068f,.208f,HallFloor,.231f,Weather(Stone));
+            }
+            for(int step=0;step<3;step++)
+            {
+                float front=FirstTread+step*TreadRun;
+                float back=HallCentre-1.06f;
+                Block(0,.035f+step*.07f,(front+back)/2,1.008f,.068f,back-front,Weather(Oak));
+            }
+        }
+
         void Walls()
         {
             Block(0,.79f,HallCentre,HallSpan,1.56f,2.06f,Tar);
             for(int end=-1;end<=1;end+=2)
             {
-                for(int row=0;row<2;row++)
-                for(int i=0;i<8;i++)
-                    SplitStone(end*1.25f,row*.12f+.06f,HallCentre+(i-3.5f)*.265f,.14f,.114f,.258f,Weather(Stone));
                 for(int i=0;i<20;i++)
                     Block(end*1.255f,.937f,HallCentre+(i-9.5f)*.106f,.05f,1.41f,.103f,Weather(Bark));
                 for(int bay=-1;bay<=1;bay++)
                     Window(new(end*1.302f,.895f,HallCentre+.66f*bay),-end*90,.84f);
                 // Open side gallery under the kicked-out eaves.
-                Block(end*1.392f,.205f,HallCentre,.304f,.077f,2.33f,Weather(Oak));
                 Block(end*1.421f,1.493f,HallCentre,.146f,.128f,2.56f,Oak);
                 Block(end*1.482f,.38f,HallCentre,.17f,.065f,1.13f,CutOak);
                 for(int i=-1;i<=1;i+=2)
@@ -103,7 +131,6 @@ namespace Hills
                     float x=end*1.447f;
                     Block(x,.82f,z,.146f,.218f,.146f,IronOxide);
                     Block(x,.938f,z,.154f,.029f,.151f,CutOak);
-                    SplitStone(x,.14f,z,.18f,.274f,.204f,Stone);
                     Post(x,.865f,z,.121f,1.21f,.134f,Oak);
                     for(int dir=-1;dir<=1;dir+=2)
                         Beam(new(x,1.15f,z),new(x,1.48f,z+dir*.295f),.078f,Oak);
@@ -115,9 +142,6 @@ namespace Hills
         void Gable(int end)
         {
             float wall=HallCentre+end*1.06f;
-            for(int row=0;row<2;row++)
-            for(int i=0;i<10;i++)
-                SplitStone((i-4.5f)*.26f,row*.12f+.06f,wall,.253f,.114f,.13f,Weather(Stone));
             for(int i=-12;i<=12;i++)
             {
                 float x=i*.104f;
@@ -130,7 +154,6 @@ namespace Hills
             {
                 float x=side*1.418f;
                 float corner=wall+end*.068f;
-                SplitStone(x,.144f,corner,.208f,.285f,.231f,Weather(Stone));
                 Post(x,.883f,corner,.157f,1.256f,.153f,Weather(Oak));
                 Block(x,.376f,corner,.179f,.05f,.169f,CutOak);
                 Beam(new(x,1.127f,corner),new(side*1.118f,1.482f,corner),.086f,Oak);
@@ -256,8 +279,6 @@ namespace Hills
             for(int i=-2;i<=2;i++)
                 Board(new Vector3(.18f*i,1.393f,-.565f),new Vector3(.063f,.063f,.02f),
                     Red,Quaternion.Euler(0,0,45));
-            for(int step=0;step<3;step++)
-                Block(0,.035f+step*.07f,-.562f+step*.048f,1.008f,.068f,.408f-step*.096f,Weather(Oak));
         }
 
         void Roof()
@@ -386,9 +407,10 @@ namespace Hills
 
         internal Mesh Hall()
         {
-            // Reserve only for this model. The finished hall has 38,364 vertices.
+            // Reserve only for the finished hall.
             vertices.Capacity=colours.Capacity=39000;
             triangles.Capacity=60000;
+            HallFoundation();
             Walls();
             Roof();
             return Join("Timber hall");
