@@ -40,93 +40,145 @@ namespace Hills
                 (basePoint+.8f*d,.021f,Silk), (tip,.001f,Silk));
         }
 
-        internal static Mesh Crop(int stage,bool raised=false)
+        internal static Mesh Crop(int stage,bool raised=false,bool barley=false)
         {
             var m=new GrainModel();
             var up=Vector3.up;
-            bool young=stage==0, ripe=stage==2;
-            // Repeat the same small clumps at each stage so the roots stay put.
+            bool young=stage==0,ripe=stage==2;
+            Color green=barley ? new Color32(115,167,42,255) : new Color32(92,151,35,255);
+            Color ear=barley ? new Color32(219,192,109,255) : Honey;
+            // Keep each crown rooted in the same place from emergence to the sickle.
             for(int i=0;i<13;i++)
             {
                 var outward=Radial(i*2.4f);
                 var root=outward*(.157f*Sqrt(i/12f));
-                float height=(young ? .19f : .45f)*(.91f+.1f*Sin(i*13.7f));
-                var top=root+up*height+outward*.026f;
-                var middle=Vector3.Lerp(root,top,.54f);
-                Color stalk=ripe ? Straw : Leaf;
-                // Outer stalks in a clump reach down the shoulder of a raised bed.
-                var basePoint=raised ? root-up*.24f : root;
-                m.Stem(4,(basePoint,.014f,stalk*.57f),(middle,.012f,stalk),(top,young ? .001f : .009f,ripe ? Honey : Lime));
+                float h=(young ? .165f : ripe ? .508f : .394f)*(.93f+.13f*Sin(i*13.7f));
+                var lean=outward*.026f+Vector3.right*(.022f*Sin(i*3.84f));
+                var top=root+up*h+lean;
+                var mid=root+up*(h*.54f)+lean*.28f;
+                Color stalk=ripe ? Color.Lerp(Straw,ear,(i%5)*.16f) : green;
+                var foot=raised ? root-up*.18f : root;
+                m.Stem(4,(foot,.013f,stalk*.51f),(mid,.011f,stalk),(top,young ? .001f : .008f,ripe ? ear : Lime));
                 for(int side=-1;side<=1;side+=2)
                 {
-                    var start=Vector3.Lerp(root,top,young ? .13f : .38f+side*.14f);
-                    var reach=Radial(i*2.4f+side*1.6f)*.092f;
-                    var bend=start+reach*.46f+up*.097f;
-                    m.Stem(3,(start,.008f,stalk*.7f),(bend,.023f,stalk),
-                        (start+reach+up*(young ? .132f : .112f),.001f,ripe ? Silk : Lime));
+                    var start=Vector3.Lerp(root,top,young ? .12f : .37f+side*.135f);
+                    var reach=Radial(i*2.4f+side*1.6f)*(young ? .093f : .123f);
+                    m.Stem(3,(start,.008f,stalk*.65f),(start+reach*.28f+up*.095f,.023f,stalk),
+                        (start+reach*.63f+up*.139f,.017f,ripe ? ear : green*1.23f),
+                        (start+reach+up*(young ? .167f : .105f),.001f,ripe ? Silk : Lime));
                 }
-                if(ripe) m.Ear(top,top+up*.144f+outward*.036f,i%3==0 ? Silk : Honey);
+                if(young) continue;
+                var tip=top+up*(barley ? .105f : .159f)+outward*(barley ? .085f : .043f);
+                if(!ripe)
+                {
+                    m.Stem(4,(top,.01f,green),(Vector3.Lerp(top,tip,.45f),.028f,green*1.18f),(tip,.001f,Lime));
+                    if(barley)
+                        m.Stem(3,(top,.011f,green),(tip+up*.092f+outward*.041f,.001f,Lime));
+                    continue;
+                }
+                m.Ear(top,tip,i%5==0 ? Silk : ear);
+                if(barley)
+                    for(int j=-1;j<=1;j++)
+                        m.Stem(3,(Vector3.Lerp(top,tip,.58f),.006f,ear),
+                            (tip+up*.081f+outward*.061f+Radial(i+j)*.045f,.001f,Silk));
             }
-            return m.Finish(young ? "Wheat shoots" : ripe ? "Golden wheat" : "Wheat stems");
+            return m.Planted((barley ? "Barley " : "Wheat ")+stage);
         }
 
-        // A folded blade with a raised midrib, visible from all four bearings.
+        internal static Mesh Stubble()
+        {
+            var m=new GrainModel();
+            for(int i=0;i<21;i++)
+            {
+                var root=Radial(i*2.4f)*(.16f*Sqrt(i/20f));
+                var tip=root+Vector3.up*(.05f+.031f*Sin(i*5.7f))+Radial(i)*.019f;
+                m.Stem(4,(root-Vector3.up*.103f,.012f,Straw*.53f),
+                    (tip,.011f,Honey),(tip+Vector3.up*.004f,.001f,Silk));
+            }
+            return m.Finish("Cut grain");
+        }
+
+        // A curved leaf with folded sides and a light midrib. Give it a back for the rotating camera.
         void Blade(Vector3 start,Vector3 tip,float width,Color green)
         {
             var side=Vector3.Cross(tip-start,Vector3.up).normalized*width;
-            var mid=Vector3.Lerp(start,tip,.56f);
-            int k=points.Count;
-            points.Add(start); points.Add(mid-side); points.Add(mid+Vector3.up*width*.58f);
-            points.Add(mid+side); points.Add(tip);
-            colours.Add(green*.55f); colours.Add(green*.8f); colours.Add(green*1.17f);
-            colours.Add(green); colours.Add(green*1.09f);
-            foreach(int n in new[]{0,2,1,1,2,4,0,3,2,2,3,4}) triangles.Add(k+n);
+            for(int i=0;i<=4;i++)
+            {
+                float t=i*.25f,arch=Sin(t*PI);
+                var centre=Vector3.Lerp(start,tip,t)+Vector3.up*(arch*width*.85f);
+                var edge=side*(.025f+arch*(.77f+.4f*t));
+                int n=points.Count;
+                points.Add(centre-edge);
+                points.Add(centre+Vector3.up*(width*arch*.32f));
+                points.Add(centre+edge);
+                var tone=green*(.75f+t*.47f);
+                colours.Add(tone); colours.Add(tone*1.25f); colours.Add(tone*.92f);
+                if(i==0) continue;
+                for(int j=n;j<n+2;j++)
+                {
+                    triangles.Add(j-3); triangles.Add(j); triangles.Add(j+1);
+                    triangles.Add(j-3); triangles.Add(j+1); triangles.Add(j-2);
+                }
+            }
         }
 
-        static Mesh RootPlant(bool carrot,int stage)
+        static Mesh RootPlant(Hills.Crop crop,int stage)
         {
             var m=new GrainModel();
             var up=Vector3.up;
-            Color green=carrot ? new Color32(146,191,55,255) : new Color32(69,142,69,255);
-            Color orange=new Color32(252,115,24,255);
-            float scale=stage==0 ? .42f : stage==1 ? .84f : 1;
-            for(int i=0;i<3;i++)
+            bool carrot=crop==Hills.Crop.Carrot, turnip=crop==Hills.Crop.Turnip;
+            Color green=carrot ? new Color32(151,192,51,255) : turnip ? new Color32(128,184,55,255) : new Color32(93,158,56,255);
+            Color ivory=new Color32(253,230,179,255),orange=new Color32(255,113,18,255),purple=new Color32(180,61,123,255);
+            float scale=stage==0 ? .43f : stage==1 ? .81f : 1;
+            var root=Vector3.zero;
+            if(stage==2 && (turnip || carrot))
             {
-                var root=Radial(i*2*PI/3)*.084f;
-                if(stage==2 && carrot)
-                    m.Stem(8,(root,.055f,orange*.68f),(root+up*.07f,.067f,orange),
-                        (root+up*.096f,.041f,orange*1.22f),(root+up*.098f,.003f,Leaf));
-                var top=root+up*((carrot ? .22f : .26f)*scale);
-                m.Stem(4,(root,.014f,green*.6f),(top,.008f,green));
-                for(int j=0;j<5;j++)
+                float r=carrot ? .072f : .133f;
+                Color top=carrot ? orange : purple;
+                m.Stem(12,(-up*.06f,.018f,carrot ? orange : ivory),(up*.014f,r*.84f,carrot ? orange*.84f : ivory),
+                    (up*.063f,r,carrot ? orange : ivory),(up*.097f,r*.98f,top),
+                    (up*.135f,r*.74f,top*1.16f),(up*.15f,r*.29f,top),(up*.151f,.001f,green));
+                root=up*.137f;
+            }
+            int leaves=stage==0 ? 4 : carrot ? 8 : 9;
+            for(int i=0;i<leaves;i++)
+            {
+                var outwards=Radial(i*2.4f);
+                float rise=.073f+.138f*i/leaves+.035f*Sin(4*i);
+                var stem=root+(outwards*.044f+up*rise)*scale;
+                var tip=stem+(outwards*(.192f-.056f*i/leaves)+up*(carrot ? .14f : .08f))*scale;
+                var tone=green*(.86f+.06f*(i%5));
+                m.Stem(4,(root-up*.032f,.012f,green*.5f),(stem,.008f,tone));
+                m.Blade(stem,tip,(carrot ? .032f : .087f)*scale,tone);
+                if(carrot && stage>0)
                 {
-                    var dir=Radial(i*2.9f+j*2.4f);
-                    var start=Vector3.Lerp(root,top,.46f+j*.106f);
-                    var end=start+(dir*(carrot ? .092f : .137f)+up*(carrot ? .115f : .045f))*scale;
-                    m.Blade(start,end,(carrot ? .022f : .058f)*scale,j%2==0 ? green : green*.82f);
-                    if(carrot && stage>0)
-                        m.Blade(Vector3.Lerp(start,end,.38f),end-dir*.065f+up*.026f,.017f,green);
+                    var side=Vector3.Cross(outwards,up);
+                    for(int j=0;j<2;j++)
+                    for(int sign=-1;sign<=1;sign+=2)
+                    {
+                        var at=Vector3.Lerp(stem,tip,.21f+j*.32f);
+                        m.Blade(at,at+(side*sign*(.087f-.012f*j)+up*.063f+outwards*.044f)*scale,.027f,tone);
+                    }
                 }
-                if(!carrot && stage==2)
+                if(!carrot && !turnip && stage==2 && i%3==2)
                 {
-                    Color white=new Color32(255,243,216,255);
+                    var centre=stem+up*.086f;
+                    m.Stem(4,(stem,.007f,green),(centre,.005f,green));
                     for(int j=0;j<5;j++)
-                        m.Blade(top,top+Radial(j*2*PI/5)*.053f+up*.022f,.022f,white);
-                    m.Stem(5,(top,.018f,Honey),(top+up*.028f,.012f,Silk));
+                        m.Blade(centre,centre+Radial(j*2*PI/5)*.05f+up*.012f,.026f,Color.white);
+                    m.Stem(6,(centre,.019f,Honey),(centre+up*.031f,.012f,Silk));
                 }
             }
-            return m.Finish((carrot ? "Carrot " : "Potato ")+stage);
+            return m.Planted(crop+" "+stage);
         }
 
         internal static Mesh GardenPlant(Hills.Crop crop,int stage)
         {
             var m=new GrainModel();
-            if(crop is Hills.Crop.Carrot or Hills.Crop.Potato)
-                return RootPlant(crop==Hills.Crop.Carrot,stage);
-            bool roots=crop==Hills.Crop.Turnip;
+            if(crop is Hills.Crop.Carrot or Hills.Crop.Potato or Hills.Crop.Turnip)
+                return RootPlant(crop,stage);
             bool flax=crop==Hills.Crop.Flax;
             Color tip=crop switch {
-                Hills.Crop.Turnip=>new Color32(210,90,144,255),
                 Hills.Crop.Flax=>new Color32(98,174,255,255),
                 _=>new Color32(201,128,245,255)
             };
@@ -135,22 +187,19 @@ namespace Hills
             {
                 var outwards=Radial(i*2.4f);
                 var basePoint=outwards*(.12f*Sqrt(i/6f));
-                float h=(roots ? .17f : flax ? .47f : .32f)*(stage==0 ? .45f : 1);
+                float h=(flax ? .47f : .32f)*(stage==0 ? .45f : 1);
                 var top=basePoint+up*h+outwards*.042f;
                 m.Stem(4,(basePoint,.015f,Leaf*.55f),(top,.01f,Leaf));
                 for(int sign=-1;sign<=1;sign+=2)
                 {
                     var mid=Vector3.Lerp(basePoint,top,.48f);
                     var end=mid+Radial(i*2.4f+sign*1.25f)*.096f+up*.078f;
-                    m.Stem(4,(mid,.009f,Leaf*.65f),((mid+end)/2,roots ? .049f : .027f,Leaf),(end,.002f,Lime));
+                    m.Stem(4,(mid,.009f,Leaf*.65f),((mid+end)/2,.027f,Leaf),(end,.002f,Lime));
                 }
                 if(stage!=2) continue;
-                if(roots)
-                    m.Stem(7,(basePoint,.043f,Silk),(basePoint+up*.06f,.068f,tip),(basePoint+up*.099f,.024f,tip));
-                else
-                    m.Stem(6,(top,.016f,tip),(top+up*.036f,.052f,tip),(top+up*(flax ? .049f : .105f),.01f,Silk));
+                m.Stem(6,(top,.016f,tip),(top+up*.036f,.052f,tip),(top+up*(flax ? .049f : .105f),.01f,Silk));
             }
-            return m.Finish(crop+" "+stage);
+            return m.Planted(crop+" "+stage);
         }
 
         internal static Mesh Sack()
@@ -238,6 +287,15 @@ namespace Hills
                 m.points[i]=new Vector3(p.y,-p.x,p.z);
             }
             return m.Finish(bound ? "Bound sheaf" : "Cut stalks");
+        }
+
+        Mesh Planted(string name)
+        {
+            var mesh=Finish(name);
+            var bounds=mesh.bounds;
+            bounds.Expand(new Vector3(.26f,.04f,.13f));
+            mesh.bounds=bounds;
+            return mesh;
         }
 
         Mesh Finish(string name)

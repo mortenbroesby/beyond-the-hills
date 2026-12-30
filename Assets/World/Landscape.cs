@@ -114,6 +114,7 @@ namespace Hills
             weatherSurface.SetVector("_Origin",centre);
             paint.SetVector("_Origin",centre);
             solidSurface.SetVector("_Origin",centre);
+            plantSurface.SetVector("_Origin",centre);
             ovenPlaster.SetVector("_Origin",centre);
             seenRevision=-1;
         }
@@ -145,9 +146,11 @@ namespace Hills
             fog=Keep(new Material(Resources.Load<Shader>("Mist")));
             fog.mainTexture=knowledge;
             paint.SetTexture("_Survey",knowledge);
+            plantSurface=Keep(new Material(Resources.Load<Shader>("Planted")));
             solidSurface=Keep(new Material(Resources.Load<Shader>("ValleySolid")));
             ovenPlaster=Keep(new Material(Resources.Load<Shader>("OvenPlaster")));
             solidSurface.SetTexture("_Survey",knowledge);
+            plantSurface.SetTexture("_Survey",knowledge);
             ovenPlaster.SetTexture("_Survey",knowledge);
             hall=Keep(new BuildingModel().Hall());
             for(int i=0;i<firs.Length;i++) firs[i]=Keep(FirModel.Build(325+i));
@@ -365,6 +368,33 @@ namespace Hills
             DressWoodland();
         }
 
+        // Each alpha bit points from this cell to a neighbouring granary.
+        // Overlapping treads share the mask without changing the road graph.
+        readonly List<int> farmTreads=new();
+        void FarmTreads()
+        {
+            bool dirty=farmTreads.Count!=0;
+            foreach(int k in farmTreads) mask[k].a=0;
+            farmTreads.Clear();
+            foreach(var farm in town.Sites)
+            {
+                if(farm.Kind!=Kind.Farm || !farm.Complete) continue;
+                int bit=1;
+                for(int dz=-1;dz<=1;dz++)
+                for(int dx=-1;dx<=1;dx++)
+                {
+                    if(dx==0 && dz==0) continue;
+                    int k=farm.X-dx+MapSide/2+(farm.Z-dz+MapSide/2)*MapSide;
+                    if(mask[k].a==0) farmTreads.Add(k);
+                    mask[k].a|=(byte)bit;
+                    bit*=2;
+                }
+            }
+            if(!dirty && farmTreads.Count==0) return;
+            paths.SetPixels32(mask);
+            paths.Apply();
+        }
+
         int[] displayedRoads;
         void Roads()
         {
@@ -462,6 +492,7 @@ namespace Hills
                 surface.SetVector("_Daylight",light);
                 surface.SetVector("_Seasons",seasons);
             }
+            plantSurface.SetFloat("_Breeze",reduced ? 0 : 1);
             precipitation.enabled=wet && !reduced;
             if(precipitation.enabled)
             {
@@ -477,6 +508,7 @@ namespace Hills
             NordicSky(hour,rise,set,light,reduced,ref sun);
             shade.SetVector("_Sun",sun);
             solidSurface.SetVector("_Sun",sun);
+            plantSurface.SetVector("_Sun",sun);
             ovenPlaster.SetVector("_Sun",sun);
             fog.SetFloat("_Clock",reduced ? 0 : clock);
             if(seenRevision==town.DiscoveryRevision) return;
@@ -825,6 +857,7 @@ namespace Hills
             if(changes)
             {
                 SyncQuarries();
+                FarmTreads();
                 // Meadow coordinates invert world Z. A zero axis disables the apron.
                 Vector4 apron=Vector4.zero;
                 if(town.HallReady && !town.SoloJourney)

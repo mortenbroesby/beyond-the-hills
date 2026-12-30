@@ -655,6 +655,10 @@ Each fish feeds one villager. Save bread for expeditions, or feed everyone from 
 
 ### The first sheaf
 
+To grow [four plots around one granary](captures/Crops/Plots.jpg), leave the corners beside the steps open. Lay roads out from the entrance and behind the farm first, then paint crops between them. The finished granary has a worn earth loop. It takes no extra land and grants no travel bonus. You can also paint a single uninterrupted field.
+
+Look for long bristles on barley, feathery carrot tops and white flowers on mature potatoes. After the sickle passes, [cut stalks](captures/Crops/Cut.jpg) stay in the furrows until the next sowing.
+
 Each land tile within three steps of the river along its row is fertile. Outside winter, those plots grow wheat and barley 25% faster. The bonus pauses in winter, when both crops follow the usual slower schedule. Weigh the shorter growing time against the walk to sow, tend and collect.
 
 The farm preview shows the hall and the nearest open windmill. A windmill shows nearby farms and bakeries, and a bakery shows its nearest open windmill. Grid steps measure horizontal and vertical separation between doors. Actual routes can take diagonals and detours. Workers choose deliveries when goods are ready, using demand, priorities and available space.

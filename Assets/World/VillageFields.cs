@@ -5,10 +5,11 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
+        const int CutGrain=14;
         static int FieldStage(Site farm,int i)
         {
             int ticks=farm.Beds[i];
-            if(ticks==0) return farm.Field[i].Tilled ? 0 : -1;
+            if(ticks==0) return farm.Field[i].Stubble ? CutGrain : farm.Field[i].Tilled ? 0 : -1;
             var crop=farm.Field[i].Crop;
             if(!crop.Grain())
             {
@@ -70,6 +71,18 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        public void CheckFarmPaths(Site farm,bool present)
+        {
+            var map=paths.GetPixels32();
+            for(int z=farm.Z-1;z<=farm.Z+1;z++)
+            for(int x=farm.X-1;x<=farm.X+1;x++)
+            {
+                if(x==farm.X && z==farm.Z) continue;
+                var cell=map[x+MapSide/2+(z+MapSide/2)*MapSide];
+                if((cell.a!=0)!=present || cell.g!=town.RoadEdges(x,z)) throw new System.Exception("Farm path "+x+","+z);
+            }
+        }
+
         public void CheckFurrows(int index)
         {
             Refresh(0);
@@ -120,7 +133,8 @@ namespace Hills
 #endif
 
         Mesh stake;
-        readonly Mesh[] fieldGrain=new Mesh[3];
+        readonly Mesh[,] fieldGrain=new Mesh[2,3];
+        Mesh stubble;
 
         sealed class FieldView
         {
@@ -175,32 +189,48 @@ namespace Hills
                 props.SetVector("_Corners",new Vector4(Joined(4),Joined(5),Joined(6),Joined(7)));
                 soil.SetPropertyBlock(props);
                 if(stage==0) continue;
+                // Vary the plants without moving the bases off the two soil crests.
+                float Variation(int j) => Mathf.Sin(x*51.7f+z*13.9f+j*7.83f);
+                if(stage==CutGrain)
+                {
+                    if(!stubble) stubble=Keep(GrainModel.Stubble());
+                    for(int j=0;j<4;j++)
+                    {
+                        var straw=Draw("Stubble",stubble,solidSurface,row).transform;
+                        straw.position=Ground(x+(j%2==0 ? -.25f : .25f),z+(j<2 ? -.25f : .25f))+Vector3.up*Crest;
+                        straw.localRotation=Quaternion.Euler(0,90*j+Variation(j)*22,0);
+                    }
+                    continue;
+                }
                 var plant=site.Field[i].Crop;
                 if(!plant.Grain())
                 {
                     var mesh=PlantMesh(plant,(stage-8)%3);
                     for(int j=0;j<4;j++)
                     {
-                        var roots=Draw(plant.ToString(),mesh,solidSurface,row).transform;
-                        roots.position=Ground(x+(j%2==0 ? -.25f : .25f),z+(j<2 ? -.25f : .25f))
+                        var roots=Draw(plant.ToString(),mesh,plantSurface,row).transform;
+                        roots.position=Ground(x+(j%2==0 ? -.25f : .25f),z+(j<2 ? -.25f : .25f)+.041f*Variation(j+8))
                             +Vector3.up*(Crest-.03f);
-                        roots.localRotation=Quaternion.Euler(0,90*j,0);
+                        roots.localRotation=Quaternion.Euler(0,90*j+Variation(j)*47,0);
+                        roots.localScale=Vector3.one*(1+.1f*Variation(j));
                     }
                     continue;
                 }
                 bool barley=plant==Crop.Barley;
                 int growth=stage is 4 or 7 ? 2 : stage is 1 or 5 ? 0 : 1;
                 // Half a row of clearance on both sides gives the same pitch across tiles.
-                if(!fieldGrain[growth]) fieldGrain[growth]=Keep(GrainModel.Crop(growth,true));
+                ref Mesh grain=ref fieldGrain[barley ? 1 : 0,growth];
+                if(!grain) grain=Keep(GrainModel.Crop(growth,true,barley));
                 int rows=barley ? 3 : 2;
                 for(int j=lastRow ? 2*(rows-1) : 0;j<2*rows;j++)
                 {
-                    var crop=Draw(barley ? "Barley" : "Wheat",fieldGrain[growth],solidSurface,row).transform;
+                    var crop=Draw(barley ? "Barley" : "Wheat",grain,plantSurface,row).transform;
                     crop.position=Ground(x+(j%2==0 ? -.25f : .25f),z+(j/2+.5f)/rows-.5f)+Vector3.up*Crest;
-                    crop.localRotation=Quaternion.Euler(0,90*j,0);
+                    crop.localRotation=Quaternion.Euler(0,90*j+Variation(j)*13,0);
+                    float height=1+.088f*Variation(j);
                     // Quarter turns swap the short and long axes of barley clumps.
-                    crop.localScale=!barley ? new Vector3(1.3f,stage==2 ? .55f : 1,1.3f) :
-                        j%2==0 ? new Vector3(1.3f,.78f,.87f) : new Vector3(.87f,.78f,1.3f);
+                    crop.localScale=!barley ? new Vector3(1.3f,stage==2 ? .66f*height : height,1.3f) :
+                        j%2==0 ? new Vector3(1.3f,.78f*height,.87f) : new Vector3(.87f,.78f*height,1.3f);
                 }
             }
         }
