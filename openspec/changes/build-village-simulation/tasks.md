@@ -70,3 +70,7 @@ On 8e368837 against 199754b5 run `dotnet run -c Release --project Tests -- --dec
 Across 4,800 steps per scenario, compared public state every 200 steps between control, observed and batched runs with zero-time pauses. The observer checked worker order and counted only live reservation queries. Opening, crowded and rush retained 14, 0 and 12,720 candidate and result records. Two-record buffers preserved the same prefix and counters. Building Rush reproduced the day 1 tick 2508 release at mill 6. Reservation state changed on 53 steps from entry and on 47 during dispatch. One of 61 live receiver queries differed from the sampled entry state. No decision used that sample.
 
 The full Release suite, 680 SimulationProperties cases and six VillageLab tests passed. Compared `--settlement-trace` byte for byte (36 records) and `--crowd-profile` state and outcome fields (three days) with clean main. The harness lives in Tests. Other builds omit the partial calls. No scheduling policy changed.
+
+### M2 verification scope
+
+Compare live queries at existing decision points before cutover. Exercise delivery room, worker and slot identity, food and timber reservations, shared rack logs, construction bills, winter fuel, supper and restored cargo. Replay all M1 fixtures and compare with unmodified main.
