@@ -139,3 +139,18 @@ The simulation SHALL change an unassigned automatic flour trip only when the clo
 #### Scenario: The normal trip already helps
 - **WHEN** the closest oven can deliver at least one loaf before supper or the comparison is uncertain, unnecessary or over budget
 - **THEN** keep the normal selection and never assign a speculative baker
+
+### Requirement: Delegated food recovery with forestry reserves
+A delegated mayor SHALL consider an affordable missing oven ahead of forestry education only when waiting threatens supper and serving food in time is still feasible under stated staffing assumptions.
+
+#### Scenario: An urgent first bakery
+- **WHEN** the fixed M5 shortage reaches review 2201 with flour, workers and materials for both goals
+- **THEN** improve five-day missed portions, keep at least the baseline adults without extra departures and complete a working forester by the end of day two
+
+#### Scenario: No safe change
+- **WHEN** time is insufficient or ample, food is covered, input or workers are unavailable, rebuilding is delayed or stock is needed for renewal
+- **THEN** keep the ordinary decision and leave reservations untouched
+
+#### Scenario: A player withdraws delegation
+- **WHEN** planning pauses or ends, including during a restored material delivery
+- **THEN** existing deliveries keep their normal custody, Runa remains controllable and the mayor issues no new order until authorized again
