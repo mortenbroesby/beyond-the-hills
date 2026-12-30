@@ -23,3 +23,7 @@ Under decisions 08, 13, 18, 19 and 27, a neighbour should be able to tell Runa w
 ## M2.2 · Follow a household from dawn to night
 
 Under decisions 08, 13, 18, 19, 28 and 30, friends should be recognisable by the company they keep. Today scheduled free time pairs the first two available workers. They go to the fire in the rain even when the Lantern is within reach. Use existing friendship, weather, travel and leisure rules to make a household's day more legible. Keep the two free-time settings, mayor authority, real deliveries, independent inn guest seat and supper unchanged. Extend village-goods in the simulation, tests and a packaged observer journey. No change to controls or art.
+
+### M2.2 follow view
+
+Decision 27. The existing companion line indexes a site for every non-idle pair. Public outings instead have no site index. Following friends to the Lantern would therefore throw before the player could see their destination. Include the villager card and neighbour book presentation in this story.

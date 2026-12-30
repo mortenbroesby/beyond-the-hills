@@ -30,3 +30,12 @@ A founded Meadow neighbour SHALL have a visible wish and remember the first matc
 
 - **WHEN** a save claims a future memory, a self visit or a partner on a solo trade ambition
 - **THEN** validation rejects it without displacing a valid checkpoint
+
+### Requirement: Follow friends on public outings
+
+The villager card and neighbour book SHALL identify the companion and public destination without requiring a workplace index.
+
+#### Scenario: An outing has no site
+
+- **WHEN** a player follows a pair walking to the Lantern, bonfire, square or tavern
+- **THEN** the companion line names the place and the other resident, uses walking language until arrival and leaves the outing running when closed

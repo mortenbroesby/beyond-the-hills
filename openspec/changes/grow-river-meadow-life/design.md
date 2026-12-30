@@ -35,3 +35,7 @@ Compare matching and unrelated work, an interrupted meeting, a change of job, re
 In rain try the Lantern Inn frontage before the usual fire, square and inn order for social time. Only take that detour if travel leaves a full conversation, the gate is known and the guest seat is clear. Use the existing outside visit with no purchase, indoor seat or extra encounter. Retain the usual fallback if the trip cannot fit and keep the existing games policy. No new persisted state. The saved trip already includes the destination and remaining time.
 
 Compare matched days with spare hands, deliveries and rain. Use a founded Meadow fixture with real family membership. Let the clock run through waking, work, play, a shared visit, supper and walking home. Check actual positions and stock, not only activity labels. Capture in a Mac player with the ordinary simulation and compare same-build restore mid-visit.
+
+### Following a public outing
+
+Keep the same card and book. Identify the bonfire, square or recreation destination from the trip as the simulation does. A positive timer on a scheduled outing includes the walk. Distinguish travel from arrival by actual gate position and remaining steps. Do not spend or open another activity. Preserve site visits and greetings. Capture the selected resident on the way and with the friend at the gate, then check Back, role changes and the anchored dock.
