@@ -169,3 +169,9 @@ Compare the existing [reference set](../../../README.md#captures) with one alter
 The repaired mill already accepts a single personal batch. Under decisions 03, 05, 08, 16, 17, 20 and 27, offer recurring trips after the agreement. Runa still carries every load. Let the player opt in and out, see the next stop from the journal, and explicitly exchange one flour for a new grain at the hall. Preserve separate manual actions, the gift, the agreement and time-sensitive requests.
 
 Make the return step safe for a repeat press at the hall.
+
+## 5.1.2 · Sindre’s forge lesson
+
+“I want a friend on the road to remember our last conversation and teach me a trick I can pass on at home.”
+
+Under decisions 03, 05, 08, 14–17, 19, 20 and 27, extend the travelling smith's existing visits. Give him a name, Sindre, and an optional conversation independent of purchasing kit. On another day he can share a way to bank hot coals. Runa can teach one available resident at the hall. Show the named learner and the change to a later iron order after switching to Village.

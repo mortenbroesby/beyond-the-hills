@@ -573,3 +573,9 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 **Screen review.** Inspected 390×844, 844×390 and 1280×720 Mac players. Fixed a misleading hall destination and separated the deposit and pickup positions. The bottom card expands upward with Back and the pack at its foot. The journal keeps the next step above mail. The dock disappears while reading. In `dock`, inspected Solo and Founded Rest, Drag and Release at both phone sizes. The base stays at the lower left, the thumb moves and returns. Scripted inputs, no independent comprehension, physical device or Web test.
 
 **Checks.** Passed `dotnet run -c Release --project Tests` and focused `--mill-rounds`. ProofMac passed `mill-rounds` and `dock` at all three window sizes, plus desktop `recovery` (foreign rejected, current restored), `millstory`, `mill-yard`, `today`, `mail`, `solo-trails`, `role-tab` and `bridge-margin`.
+
+### Smith friendship and apprenticeship within 5.1.2
+
+- [ ] Smith 1 Exercise return visits and independent gear custody, teaching, role changes, staffing, a measured firing, exclusions and recovery.
+- [ ] Smith 2 Give Sindre a conversation and explain the named learner's effect at the hall and forge without displacing existing controls.
+- [ ] Smith 3 Play from River Meadow, check the handoff and a working forge, inspect the desktop and phone layouts with game-ui-review and rerun the order and furnace checks.
