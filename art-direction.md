@@ -1,5 +1,11 @@
 # Beyond the Hills · Nordic art direction
 
+**Reading the Field kit · 30 December 2026.** In [Gather](captures/FieldActions/Gather.png), the pick striking stone identifies the same action as the [boulder card](captures/FieldActions/Inspect.png). Opening either view leaves the boulder intact. Keep the pickaxe alone for equipment and [Iron tools](captures/FieldActions/Tutorials.png). The [camp choices](captures/FieldActions/CampChoices.png) show the result of spending a log. The [pack](captures/FieldActions/Pack.png) and [sawmill](captures/FieldActions/Sawmill.png) use identical stock pictures.
+
+The [action sheet](Assets/Resources/FieldActions.png) contains four rows of transparent painted cutouts. Read each from left to right. Campfire, tent, bed and chest belong to camp. Boulder, hoe, sapling and spade identify land work. Basket, medal, mine and compass identify gathering, mastery, mining and exploration. Tools, hall, meal and bread finish the sheet. Use the same cell boundaries for the Web preview and full painting.
+
+The [village lesson](captures/FieldActions/VillageLesson.png) sits six units below the header. Check the [return to the Field kit](captures/FieldActions/FoundedRelease.png) and the [study pictures](captures/FieldActions/PracticalStudies.png) at phone size.
+
 **Personal supplies · 30 December 2026.** The [pack](captures/FieldSupplies/Pack.png), [Craft list](captures/FieldSupplies/Recipes.png) and [trading post](captures/FieldSupplies/CopperTrade.png) pair painted headers with a fixed close button. Compare the [pickaxe quote](captures/FieldSupplies/Pickaxe.png) and [gem sale](captures/FieldSupplies/Sold.png) at phone size. Keep quantities, prices, selection and equipment marks separate from the artwork.
 
 The [transparent tool sheet](Assets/Resources/PackTools.png) uses four rows. Read left to right, then top to bottom. Row one contains a hammer, pickaxe, lantern and iron ore. Row two follows iron, copper, brass and gold. The six journal stones run from quartz to sapphire, followed by planks and building stone. Use the existing axe from FjordActions and the three [ore cutouts](Assets/Resources/StorageOre.png). Keep normalized crops for the 512-pixel Web previews and the full sheets.

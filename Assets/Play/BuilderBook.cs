@@ -295,7 +295,7 @@ namespace Hills
             {
                 bool fire=i==BonfireCard;
                 existing=fire ? town.BonfireOpen : town.SquareOpen;
-                ActionIcon(art.x+8,art.y+8,size-16,fire ? MarkArt.Cook : MarkArt.Bell);
+                ActionIcon(art.x+8,art.y+8,size-16,fire ? MarkArt.Fire : MarkArt.Bell);
                 name=fire ? "Bonfire" : "Village square";
                 job=fire ? "Stories at dusk" : "Visitors and gatherings";
                 cost=existing ? "Already built" : "1 spare plank";
@@ -354,7 +354,7 @@ namespace Hills
             float indent=home ? 24 : 0;
             Label(left+indent,mid-12,span-indent,24,job,span<175 ? 13 : 15,false,Pen);
             bool plank=!locked && !existing && (cost.Length<21 || span>=190 || span>=158 && cost.Length<=24);
-            if(plank) Icon(left,mid+15,21,1);
+            if(plank) SupplyIcon(left,mid+15,21,Good.Plank);
             indent=plank ? 24 : 0;
             Label(left+indent,mid+11,span-indent,30,cost,cost.Length>20 && span<190 ? 13 : 15,true,locked ? Sepia : Pen);
             alignment=old;

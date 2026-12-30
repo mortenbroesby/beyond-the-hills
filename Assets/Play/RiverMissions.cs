@@ -64,7 +64,7 @@ namespace Hills
                 StoryFace(from.x-22,from.y-22,44,"Runa");
                 Label(from.x-44,from.y+20,88,22,"You",14,true,Pen);
             }
-            ActionIcon(to.x-20,to.y-20,40,next==Secret.Cabin ? MarkArt.Home : next==Secret.Chest ? MarkArt.Pack : MarkArt.Door);
+            ActionIcon(to.x-20,to.y-20,40,next==Secret.Cabin ? MarkArt.Home : next==Secret.Chest ? MarkArt.Chest : MarkArt.Door);
             Label(to.x-40,to.y+19,80,22,"Here",14,true,Pen);
             string way=Mathf.Abs(delta.x)<2 ? "" : delta.x<0 ? "west" : "east";
             if(Mathf.Abs(delta.y)>=2) way=(delta.y<0 ? "north" : "south")+way;

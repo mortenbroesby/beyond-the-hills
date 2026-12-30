@@ -26,24 +26,24 @@ namespace Hills
         void TutorialMenu(float x,float y,float width)
         {
             Label(x+8,y,width-16,56,"Practise in this valley. Skip any step or leave whenever you like.",17,true);
-            void Topic(float top,Lesson lesson,int image,string title,string hint)
+            void Topic(float top,Lesson lesson,MarkArt image,string title,string hint)
             {
                 var rect=new Rect(x,y+top,width,84);
                 Inset(rect,town.Tutorial==lesson ? Moss : Walnut);
-                Emblem(x+6,rect.y+16,50,image);
+                ActionIcon(x+6,rect.y+16,50,image);
                 Label(x+57,rect.y+5,width-68,30,title,19,true,Gold);
                 Label(x+57,rect.y+33,width-68,44,hint,15);
                 if(ActionAt(rect)) StartTutorial(lesson);
             }
             if(Personal)
             {
-                Topic(65,Lesson.Resident,4,"Life as a resident","Explore on foot, fish and use your pack.");
-                Topic(155,Lesson.Harvest,5,"First harvest","Gather seeds, grow grain and bring it home.");
-                Topic(245,Lesson.Iron,6,"Iron tools","Equip a pickaxe, mine ore and work the forge.");
+                Topic(65,Lesson.Resident,MarkArt.Boot,"Life as a resident","Explore on foot, fish and use your pack.");
+                Topic(155,Lesson.Harvest,MarkArt.Wheat,"First harvest","Gather seeds, grow grain and bring it home.");
+                Topic(245,Lesson.Iron,MarkArt.Pickaxe,"Iron tools","Equip a pickaxe, mine ore and work the forge.");
             }
             else
             {
-                Topic(65,Lesson.Village,7,"Run the village","Found the hall, make planks and plan a crossing.");
+                Topic(65,Lesson.Village,MarkArt.Hall,"Run the village","Found the hall, make planks and plan a crossing.");
                 Label(x+14,y+170,width-28,82,"Guide Runa, then open Actions → Tools → View and help → Tutorials.",17);
             }
             if(Button(x,y+353,width,town.Tutorial==Lesson.Off ? "Back to free play" : "End tutorial",size:17))
@@ -58,14 +58,14 @@ namespace Hills
             else town.LessonPage=Max(0,page);
         }
 
-        void RoleLesson()
+        void RoleLesson(float afterNotice=0)
         {
             int page=town.LessonPage;
-            (int icon,string title,string hint,bool done) = Personal ? ResidentPage(page) : VillagePage(page);
+            (MarkArt icon,string title,string hint,bool done) = Personal ? ResidentPage(page) : VillagePage(page);
             float width=Min(W-16,376),left=narrow ? (W-width)/2 : 8;
-            float top=Personal || W>=874 ? BelowRole(left+width) : 140;
+            float top=Max(BelowRole(left+width),afterNotice);
             Card(left,top,width,144);
-            Emblem(left+8,top+7,42,icon);
+            ActionIcon(left+8,top+7,42,icon);
             Label(left+52,top+4,width-62,33,$"{page+1}/{Town.RolePages}   {title}",18,true,Gold);
             Label(left+10,top+40,width-20,48,hint,16);
             float step=(width-22)/3;
@@ -75,38 +75,38 @@ namespace Hills
                 TurnLesson(1);
         }
 
-        (int,string,string,bool) ResidentPage(int page)
+        (MarkArt,string,string,bool) ResidentPage(int page)
         {
             var w=town.Workers[town.Controlled];
             switch(page)
             {
                 case 0:
-                    return (4,"Take a walk",town.Walked ? "You’re moving. Walk into the mist to reveal more of the valley." :
+                    return (MarkArt.Boot,"Take a walk",town.Walked ? "You’re moving. Walk into the mist to reveal more of the valley." :
                         Input.touchSupported ? "Drag the stick to walk. Release it to stop." :
                         "Use WASD or the arrow keys. Walk into the mist to explore.",town.Walked);
                 case 1:
                     if(w.Catch || w.FishingSkill>0)
-                        return (12,"Your first catch","Each fish feeds one villager. Your next cast will be faster.",true);
+                        return (MarkArt.Fish,"Your first catch","Each fish feeds one villager. Your next cast will be faster.",true);
                     if(w.Task==Work.Fishing)
-                        return (12,"Fishing","Wait for a bite or move to stop. You’ll bring the catch home.",true);
-                    return (12,"Fish from shore","At a riverbank, choose Actions → Tools → Fish once.",false);
+                        return (MarkArt.Fish,"Fishing","Wait for a bite or move to stop. You’ll bring the catch home.",true);
+                    return (MarkArt.Fish,"Fish from shore","At a riverbank, choose Actions → Tools → Fish once.",false);
                 case 2:
-                    return (5,"Wild seeds",town.FoundSeeds ? "Choose Actions → Tools → Sow to preview a planting spot." :
+                    return (town.FoundSeeds ? MarkArt.Seed : MarkArt.Gather,"Wild seeds",town.FoundSeeds ? "Choose Actions → Tools → Sow to preview a planting spot." :
                         "Choose Actions → Tools → Gather, then confirm. Walking is safe.",town.FoundSeeds);
                 case 3:
-                    return (7,"Carry a load",w.Packed>0 ? "The first six slots are on your quick bar. Select a tool there to equip it." :
+                    return (MarkArt.Pack,"Carry a load",w.Packed>0 ? "The first six slots are on your quick bar. Select a tool there to equip it." :
                         "At home, open Pack. Choose stone in Hall stores and take one.",w.Packed>0);
                 default:
-                    return (11,"Choose your day","Open Actions → Build to plan. Tap the cottage icon to manage staff.",true);
+                    return (MarkArt.Tools,"Choose your day","Open Actions → Build to plan. Tap the cottage icon to manage staff.",true);
             }
         }
 
-        (int,string,string,bool) VillagePage(int page)
+        (MarkArt,string,string,bool) VillagePage(int page)
         {
             if(page==0)
             {
-                if(town.HallReady) return (7,"Your hall","The hall stores village supplies. Tap it to inspect your stock.",true);
-                return (7,"From camp to hall",town.Sites[0].Suspended ?
+                if(town.HallReady) return (MarkArt.Hall,"Your hall","The hall stores village supplies. Tap it to inspect your stock.",true);
+                return (MarkArt.Hall,"From camp to hall",town.Sites[0].Suspended ?
                     "Choose Build on the camp card. One plank raises the hall. You can also wait." :
                     "A worker is raising the hall. Watch the frame take shape.",!town.Sites[0].Suspended);
             }
@@ -121,13 +121,13 @@ namespace Hills
                     !site.Complete ? "Follow the plank from the hall. Tap the site to inspect the job." :
                     logs ? "Tap the woodcutter to check logs and set village haulers. They supply sawmills." :
                         "The sawmill supplies new planks for homes and bridges.";
-                return (logs ? 0 : 13,logs ? "A supply of logs" : "Make planks",hint,site!=null);
+                return (logs ? MarkArt.Logs : MarkArt.Planks,logs ? "A supply of logs" : "Make planks",hint,site!=null);
             }
             if(page==3)
-                return (2,"Cross the river",town.Bridges.Count>0 ? "A bridge is open. Plan a road across it to shorten the trip." :
+                return (MarkArt.Bridge,"Cross the river",town.Bridges.Count>0 ? "A bridge is open. Plan a road across it to shorten the trip." :
                     town.BridgeBuilder!=null ? "Watch the builder fit the deck. The far bank opens when it’s finished." :
                     "With a spare plank, choose Build → Bridge and tap a straight stretch of river.",town.Bridges.Count>0 || town.BridgeBuilder!=null);
-            return (11,"Care for the village",town.PackedSupper ?
+            return (MarkArt.Meal,"Care for the village",town.PackedSupper ?
                 "Tonight’s supper is packed. Tap the day to check beds and future meals." :
                 "Tap the day to check supper. Fish feed one each and bread feeds two.",true);
         }

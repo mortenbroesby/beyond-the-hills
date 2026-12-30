@@ -332,7 +332,7 @@ namespace Hills
             {
                 float top=y+82+line*35;
                 if(line++%2==0) Box(new Rect(x,top,width,34),Walnut,4);
-                if(icon!=Good.None) Icon(x+3,top+4,26,(int)icon-1);
+                if(icon!=Good.None) SupplyIcon(x+3,top+4,26,icon);
                 Label(x+(icon!=Good.None ? 30 : 4),top,names-(icon!=Good.None ? 30 : 4),34,title,14,true);
                 Value(0,top,total.ToString(),true);
                 Value(1,top,free.ToString());
@@ -427,7 +427,7 @@ namespace Hills
             int change=town.Balance(Good.Bread,page==1);
             int opening=day.Opening[(int)Good.Bread];
             int other=change-day.Baked+day.Supper;
-            Icon(x+5,y+51,36,(int)Good.Bread-1);
+            SupplyIcon(x+5,y+51,36,Good.Bread);
             Label(x+42,y+47,width-46,42,$"Day {town.Day-page}    {opening} → {opening+change} loaves   ({Signed(change)})",18,true,Gold);
             Label(x,y+89,width,24,$"Baked {day.Baked}   ·   Supper {day.Supper}",15);
             string meal=day.Diners>0 ? $"{day.Fed} of {day.Diners} fed" : "Supper ahead";

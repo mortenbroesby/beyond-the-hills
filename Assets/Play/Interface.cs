@@ -155,8 +155,25 @@ namespace Hills
             var worker=town.Workers[index];
             Face(x,y,size,worker.Name,worker.Face);
         }
-        void Icon(float x,float y,float size,int tile) =>
-            Sprite(new Rect(x,y,size,size),harvest,ValleyWorld.HarvestCell(tile));
+        void SupplyIcon(float x,float y,float size,Good good)
+        {
+            switch(good)
+            {
+                case Good.None: return;
+                case Good.Log: ActionIcon(x,y,size,MarkArt.Logs); return;
+                case Good.Plank: PackPicture(PackArt.Planks,x,y,size); return;
+                case Good.Stone: PackPicture(PackArt.Stone,x,y,size); return;
+                case Good.Grain: ActionIcon(x,y,size,MarkArt.Wheat); return;
+                case Good.Flour: Sprite(new Rect(x,y,size,size),harvest,ValleyWorld.HarvestCell(4)); return;
+                case Good.Bread: ActionIcon(x,y,size,MarkArt.Bread); return;
+                case Good.Copper: case Good.Zinc: case Good.Gold:
+                    storageOre??=Illustration("StorageOre",t=>storageOre=t);
+                    float cell=storageOre.width/3f;
+                    int index=(int)good-(int)Good.Copper;
+                    Sprite(new Rect(x,y,size,size),storageOre,new Rect(index*cell,0,cell,storageOre.height));
+                    return;
+            }
+        }
 
         bool Tab(float x,float y,float width,string name,bool selected=false)
         {
@@ -457,10 +474,12 @@ namespace Hills
             return ActionAt(hit);
         }
 
-        static int ServiceTile(Drawer group) => group switch {
-            Drawer.Land=>5, Drawer.Explore=>4, Drawer.View=>14,
-            _=>VillageTile(MapCommand.More)
-        };
+        void ServiceIcon(float x,float y,Drawer group)
+        {
+            if(group==Drawer.Land) ActionIcon(x,y,44,MarkArt.Sapling);
+            else if(group==Drawer.Explore) ActionIcon(x,y,44,MarkArt.Compass);
+            else Emblem(x,y,44,group==Drawer.View ? 14 : VillageTile(MapCommand.More));
+        }
 
         void Orders()
         {
@@ -478,7 +497,7 @@ namespace Hills
                 _=>resident ? town.Workers[town.Controlled].Name+"’s tools" : "Village services"
             };
             if(resident && root) Portrait(town.Controlled,x+8,y,44);
-            else Emblem(x+8,y,44,ServiceTile(drawer));
+            else ServiceIcon(x+8,y,drawer);
             Label(x+52,y,root ? 224 : 195,45,title,20,true,Gold);
             if(root)
             {
@@ -488,14 +507,14 @@ namespace Hills
             y+=52;
             void ToolSlot(int slot,PlotKind kind)
             {
-                if(Command(x+slot%4*82,y+slot/4*70,GardenIcons[(int)kind],GardenTools[(int)kind],kind)) Choose(kind);
+                if(Command(x+slot%4*82,y+slot/4*70,kind,GardenTools[(int)kind])) Choose(kind);
             }
             bool Key(int row,int column,string name) => Button(x+4+column*164,y+row*54,156,name,size:16,h:49);
             bool Group(int row,Drawer next,string name,string hint)
             {
                 var r=new Rect(x+4,y+row*66,320,61);
                 Box(r,r.Contains(pointer) ? Moss : Pine,13);
-                Emblem(x+10,r.y+9,42,ServiceTile(next));
+                ServiceIcon(x+10,r.y+9,next);
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
                 Label(x+60,r.y+4,241,26,name,18,true,Gold);
@@ -561,8 +580,8 @@ namespace Hills
             if(resident)
             {
                 ToolSlot(0,PlotKind.Walk);
-                if(Command(x+82,y,12,"Gather")) { SeedChoice(PlotKind.Gather); return; }
-                if(Command(x+164,y,5,"Sow")) { SuggestPlot(); return; }
+                if(Command(x+82,y,PlotKind.Gather,"Gather",false)) { SeedChoice(PlotKind.Gather); return; }
+                if(Command(x+164,y,PlotKind.Plant,"Sow",false)) { SuggestPlot(); return; }
                 ToolSlot(3,PlotKind.Harvest);
                 var fisher=town.Workers[town.Controlled];
                 bool casting=fisher.Task==Work.Fishing;

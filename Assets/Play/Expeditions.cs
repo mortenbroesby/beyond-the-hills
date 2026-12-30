@@ -277,7 +277,7 @@ namespace Hills
             if(Abs(town.HallX-chartOriginX)<=ChartReach && Abs(town.HallZ)<=ChartRadius)
             {
                 var hall=Point(town.HallX,town.HallZ);
-                Emblem(hall.x-13,hall.y-13,26,7);
+                ActionIcon(hall.x-13,hall.y-13,26,MarkArt.Hall);
             }
             var hero=town.Hero;
             for(int i=0;i<Town.Places.Length;i++)
@@ -288,8 +288,9 @@ namespace Hills
                 Box(new Rect(pt.x-20,pt.y-20,40,40),Ink,20);
                 Box(new Rect(pt.x-18,pt.y-18,36,36),journey==i ? Gold : Brass,18);
                 Box(new Rect(pt.x-15,pt.y-15,30,30),Pine,15);
-                if(i==1) Emblem(pt.x-14,pt.y-14,28,5);
-                else Icon(pt.x-14,pt.y-14,28,i==0 ? 2 : 7);
+                if(i==0) SupplyIcon(pt.x-14,pt.y-14,28,Good.Stone);
+                else if(i==1) ActionIcon(pt.x-14,pt.y-14,28,MarkArt.Sapling);
+                else PackPicture(PackArt.Ore,pt.x-14,pt.y-14,28);
                 bool known=town.Known(p.X,p.Z);
                 if(!known)
                 {

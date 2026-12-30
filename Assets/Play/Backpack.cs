@@ -146,7 +146,7 @@ namespace Hills
                 }
                 Supply(0,MarkArt.Wheat,"Grain "+(town.CarriedGrain+town.CampGrain));
                 Supply(1,MarkArt.Fish,"Fish "+town.PersonalFish);
-                Supply(2,MarkArt.Cook,"Meals "+(town.GrilledFish+town.Porridge));
+                Supply(2,MarkArt.Meal,"Meals "+(town.GrilledFish+town.Porridge));
                 PackGrid(w,left+10,packTop+99);
                 if(Button(left+10,packTop+434+PackExtra,158,SmithButton,town.SmithReady)) ShowSmith();
                 if(Button(left+176,packTop+434+PackExtra,158,"Done",true)) Map();

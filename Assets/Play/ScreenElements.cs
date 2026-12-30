@@ -187,14 +187,17 @@ namespace Hills
             picture.tintColor=Color.white;
         }
 
+        static Rect SpriteUV(Texture sheet,Rect region) =>
+            new Rect(region.x/sheet.width,1-region.yMax/sheet.height,
+                region.width/sheet.width,region.height/sheet.height);
+
         void Sprite(Rect r,Texture sheet,Rect region,Color? tint=null)
         {
             if(!sheet || r.width<=0 || r.height<=0) return;
             var picture=Visual<Image>(r);
             picture.image=sheet;
             picture.scaleMode=ScaleMode.StretchToFill;
-            SetRegion(picture,new Rect(region.x/sheet.width,1-region.yMax/sheet.height,
-                region.width/sheet.width,region.height/sheet.height));
+            SetRegion(picture,SpriteUV(sheet,region));
             picture.tintColor=tint??Color.white;
         }
 
@@ -280,7 +283,7 @@ namespace Hills
             void Track(float top,bool social,string title,string hint)
             {
                 int value=social ? town.SocialTime : town.FunTime;
-                if(social) ActionIcon(x+17,top+4,44,MarkArt.Cook);
+                if(social) ActionIcon(x+17,top+4,44,MarkArt.Fire);
                 else WorkshopPicture(Kind.Tavern,new Rect(x+14,top,50,50));
                 Label(x+61,top,268,28,title+"  ·  "+Duration(value),18,true,social ? chat : Gold);
                 Label(x+60,top+28,269,26,hint,15);

@@ -29,7 +29,7 @@ namespace Hills
             int limit=s.Kind==Kind.Woodcutter ? Site.LogCapacity : 2*ProductionCatalog.Item(output).Stack;
             bool unlimited=goal==0 && first && s.Kind!=Kind.Woodcutter;
             string target=goal>0 ? goal.ToString() : unlimited ? "Until full" : "Auto · "+limit;
-            Icon(x+3,y+99,60,(int)output-1);
+            SupplyIcon(x+3,y+99,60,output);
             Label(x+67,y+93,246,30,$"{output} · {stock} {where}",18,true,Cream,titleFont);
             if(!unlimited) ManagementGauge(x+71,y+125,238,(float)stock/(goal>0 ? goal : limit));
             string detail=s.Kind==Kind.Quarry ? $"{town.Carried(output)} carried" : $"{s.MadeToday} made today";
@@ -133,7 +133,7 @@ namespace Hills
                 state=worker.Name;
             }
             ActionIcon(x+9,y+2,64,MarkArt.Logs);
-            Icon(x+240,y+2,64,(int)Good.Plank-1);
+            SupplyIcon(x+240,y+2,64,Good.Plank);
             Label(x,y+64,84,24,$"Logs {mill.Logs}/{town.MillCapacity}",15,true,Cream);
             Label(x+228,y+64,88,24,"Planks "+mill.ReadyCount,15,true,Cream);
             Label(x+86,y,144,26,operatorIndex>=0 ? "Cutting planks" : state,15,true,Gold);
@@ -200,9 +200,10 @@ namespace Hills
 
             }
 
-            void Detail(int icon,string text)
+            void Detail(Good good,string text,MarkArt fallback=MarkArt.Tools)
             {
-                Icon(x+22,y+96,42,icon);
+                if(good==Good.None) ActionIcon(x+22,y+96,42,fallback);
+                else SupplyIcon(x+22,y+96,42,good);
                 Label(x+71,y+94,235,46,text,17,true);
             }
 
@@ -221,7 +222,7 @@ namespace Hills
                     (worker.Warnings>0 ? $"Warnings {worker.Warnings}/{Town.WarningLimit}" :
                     town.Happiness(worker)<100 ? "Needs a bed and supper" :
                     town.ColdWork ? "Cold night · Work bonus paused" : $"{town.WorkSaving(worker)}% less village work time"),16,true);
-                else Detail((int)worker.Cargo-1,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
+                else Detail(worker.Cargo,"Carrying "+worker.Cargo.ToString().ToLowerInvariant());
                 if(worker.Adventurer)
                 {
                     SiteButton(MapCommand.Guide,x,y+150,316,"Guide Runa",true);
@@ -371,7 +372,7 @@ namespace Hills
                 else if(!town.SquareOpen)
                     Label(x,y+95,316,44,"Build → Village → Village square",16);
                 else if(town.VisitorWaiting || town.Villagers<town.Capacity) WelcomeButton();
-                else Detail(15,"Village square");
+                else Detail(Good.None,"Village square",MarkArt.Bell);
                 SiteButton(MapCommand.Goods,x,y+150,96,"Inventory",size:15);
                 SiteButton(MapCommand.Bench,x+101,y+150,88,"Bench",town.Bench!=HandBatch.None,town.HallReady,size:16);
                 SiteButton(MapCommand.Atlas,x+194,y+150,122,"Adventure map",true,size:14);
@@ -555,7 +556,7 @@ namespace Hills
                 string detail=town.MillGifts>0 ? "Blessed loads left · "+town.MillGifts : "";
                 if(town.RiverCraft==RegionalCraft.Millwrights)
                     detail=town.MillGifts>0 ? "Half sawing time\n"+detail : "Half sawing time";
-                Detail(1,detail);
+                Detail(Good.Plank,detail);
             }
             else if(s.Complete)
             {
@@ -568,15 +569,15 @@ namespace Hills
                     string bonus=bakery && s.NextBreadBonus ? "\nNext batch · +1 loaf" : "";
                     if(recipe)
                     {
-                        Icon(x+29,y+45,68,(int)input-1);
-                        Icon(x+219,y+45,68,(int)output-1);
+                        SupplyIcon(x+29,y+45,68,input);
+                        SupplyIcon(x+219,y+45,68,output);
                         Label(x+126,y+58,64,40,"→",32,true,Gold);
                         Label(x,y+105,126,32,$"{input} {s.Stores[(int)input]}/{batch.Amount}",17,true,Cream,titleFont);
                         Label(x+190,y+105,126,32,$"{output} {s.ReadyCount}/{limit}",17,true,Cream,titleFont);
                         Rule(x+3,y+141,310);
                         if(bonus!="") Label(x+103,y+97,110,40,"Next batch\n+1 loaf",14,true,Gold);
                     }
-                    else Detail((int)output-1,$"{input} {s.Stores[(int)input]}/{batch.Amount}  ·  {output} {s.ReadyCount}/{limit}{bonus}");
+                    else Detail(output,$"{input} {s.Stores[(int)input]}/{batch.Amount}  ·  {output} {s.ReadyCount}/{limit}{bonus}");
                 }
                 else if(mill)
                 {
@@ -584,7 +585,7 @@ namespace Hills
                     Label(x,y+94,316,44,s.Feeder ? "Automatic feed" : s.Motor ? "Motor drive" :
                         s.Adapter ? "Steam drive" : "Hand feed",17,true,Cream,report ? titleFont : lettering);
                 }
-                else Detail((int)s.Kind-1,ProductionCatalog.Building(s.Kind).Job);
+                else Detail(s.Output,ProductionCatalog.Building(s.Kind).Job);
             }
             else if(s.Clearing)
             {
@@ -598,11 +599,11 @@ namespace Hills
                 int need=Town.StoneCost(s.Kind);
                 ManagementIcon(ManagementArt.Construction,x+3,y+99,53);
                 Label(x+62,y+94,246,28,$"Delivered · {RoundToInt(100*s.Progress)}% built",17,true,Gold,titleFont);
-                Icon(x+70,y+122,38,(int)Good.Plank-1);
+                SupplyIcon(x+70,y+122,38,Good.Plank);
                 Label(x+110,y+122,67,38,$"{s.Planks} / {new BuildingCost(s.Kind).Planks}",17,true);
                 if(need>0)
                 {
-                    Icon(x+190,y+122,38,(int)Good.Stone-1);
+                    SupplyIcon(x+190,y+122,38,Good.Stone);
                     Label(x+230,y+122,67,38,$"{s.Stones} / {need}",17,true);
                 }
                 ManagementGauge(x+6,y+165,304,s.Progress);

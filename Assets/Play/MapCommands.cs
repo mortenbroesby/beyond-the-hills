@@ -298,16 +298,27 @@ namespace Hills
                 key.style.fontSize=fontSize;
                 key.text=title;
             }
+            var crop=(Image)key[0];
+            if(mark is InspectorMark.Logs or InspectorMark.Grain or InspectorMark.Axe or InspectorMark.Book)
+            {
+                var art=mark switch {
+                    InspectorMark.Logs=>MarkArt.Logs, InspectorMark.Grain=>MarkArt.Wheat,
+                    InspectorMark.Axe=>MarkArt.Axe, _=>MarkArt.Journal
+                };
+                crop.image=fjordActions;
+                SetRegion(crop,SpriteUV(fjordActions,FjordRegion(art)));
+                return;
+            }
             int i=(int)mark;
             if(i>=(int)InspectorMark.Wheat)
             {
                 i-=(int)InspectorMark.Wheat;
-                var crop=(Image)key[0];
                 crop.image=ManagementMarks;
                 SetRegion(crop,new Rect(i%3/3f,(2-i/3)/3f,1f/3,1f/3));
                 return;
             }
-            SetRegion((Image)key[0],new Rect(i%4*.25f,(2-i/4)/3f,.25f,1f/3));
+            crop.image=inspectorMarks;
+            SetRegion(crop,new Rect(i%4*.25f,(2-i/4)/3f,.25f,1f/3));
         }
 
         VisualElement siteLayer;

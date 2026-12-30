@@ -105,3 +105,22 @@ Inventory, crafting and trading SHALL identify the relevant stock, item or price
 #### Scenario: Loading tools on the Web
 - **WHEN** the player first sees a tool or ore
 - **THEN** the local preview is available while detail is requested and the cell remains the same after the download
+
+### Requirement: Recognisable work and supplies
+The interface SHALL show the same painted subject for a given work command or stock item wherever it is offered.
+
+#### Scenario: Choosing stone work
+- **WHEN** a resident opens Gather, inspects a boulder or studies stonecutting
+- **THEN** the picture identifies stone work and leaves the sleeping troll for the game badge
+
+#### Scenario: Moving between screens
+- **WHEN** the player compares camp choices, land tools and the pack with village supplies
+- **THEN** fire, shelter, sleep and storage have distinct illustrations and the same land tools, planks and stones retain their identities across menus
+
+#### Scenario: Learning an activity
+- **WHEN** a player opens Tutorials, resumes the fishing step or reads a village construction lesson
+- **THEN** the illustration shows the corresponding equipment, catch, supply or destination and leaving the lesson preserves the current task
+
+#### Scenario: Village lesson under the header
+- **WHEN** a player opens the village lesson on a narrow screen
+- **THEN** the card follows the visible header or care notice without a reserved empty row or obscuring the role switch
