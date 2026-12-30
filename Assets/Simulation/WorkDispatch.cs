@@ -480,7 +480,7 @@ namespace Hills
             }
             if (s.IsHome && s.Complete)
             {
-                s.Status = s.HomeBeds==4 ? "Four beds" : "Two beds";
+                s.Status=s.HomeBeds switch { 6=>"Six beds", 4=>"Four beds", _=>"Two beds" };
                 return;
             }
             if(s.Complete && FoodSite(s))

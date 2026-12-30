@@ -646,10 +646,13 @@ namespace Hills
 
         Mesh diningTerrace;
 
-        void SeatDiningSet(Transform house,Transform table,bool family)
+        void SeatDiningSet(Transform house,Transform table,Kind kind)
         {
             // Keep the entire set in the strip beside the walking lane.
-            var centre=new Vector3(-.96f,0,family ? -.89f : -.58f);
+            // Between the longhouse steps, or opposite the loft's outside stair.
+            var centre=new Vector3(-.96f,0,kind switch {
+                Kind.Cottage=>-.58f, Kind.Longhouse=>-1.02f, _=>-.89f
+            });
             float low=float.PositiveInfinity, high=float.NegativeInfinity;
             for(int x=-1;x<=1;x++)
             for(int z=-1;z<=1;z++)
@@ -680,8 +683,7 @@ namespace Hills
                 if(!diningSet) diningSet=Keep(new BuildingModel().DiningSet());
                 // Keep the entrance and road clear, even with both apron lanes paved.
                 var table=Draw("Table and stools",diningSet,solidSurface,house).transform;
-                if(site.Kind is Kind.Cottage or Kind.FamilyCottage && !site.PersonalHome)
-                    SeatDiningSet(house,table,site.Kind==Kind.FamilyCottage);
+                if(site.HomeBeds>0) SeatDiningSet(house,table,site.Kind);
                 else table.localPosition=new Vector3(-.84f,0,site.IsHome ? -.56f : -.62f);
             }
             switch(site.Kind)

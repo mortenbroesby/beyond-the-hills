@@ -71,6 +71,211 @@ namespace Hills
         Mesh sharedShutters;
         int previousDetail;
 
+        ProofAction CheckHomeFittings(int frame)
+        {
+            if(frame==0) return ProofAction.Hold;
+            if(frame==117)
+            {
+                CheckLargerHomes(1);
+                int full=town.Sites.FindIndex(h=>h.Occupants==6);
+                if(full<1) throw new Exception("Missing full household");
+                SelectSite(full,true);
+                Shot("SixResidents");
+                return ProofAction.Hold;
+            }
+            if(frame==118) return ProofAction.Finish;
+            int step=(frame-1)%29;
+            var kind=((frame-1)/29) switch {
+                0=>Kind.Longhouse, 1=>Kind.LoftHouse, 2=>Kind.Cottage, _=>Kind.FamilyCottage
+            };
+            if(step==0)
+            {
+                var village=Town.NewVillage(9,Difficulty.Easy);
+                village.TakeCharge();
+                village.AcknowledgeMail();
+                village.Trees.Clear();
+                village.DayTick=1400;
+                village.SetStock(Good.Plank,16);
+                village.SetStock(Good.Stone,6);
+                StartValley(null,village);
+                SeedStudy(Study.Sawing);
+                SeedStudy(Study.Joinery);
+                if(!town.Place(kind,-5,0) || !town.Place(Kind.Carpenter,0,-5))
+                    throw new Exception("Place "+kind+" and carpenter");
+                nature=true;
+                reduced=false;
+            }
+            var home=town.Sites[1];
+            int beds=Site.CapacityOf(kind);
+            void Wait(Func<bool> done,float dt=.05f)
+            {
+                for(int n=0;n<600 && !done();n++) Advance(dt);
+                if(!done()) throw new Exception(kind+" phase "+step+" "+home.Status+" "+town.Sites[2].Status);
+            }
+            Mesh View(string name)
+            {
+                bool loft=kind==Kind.LoftHouse;
+                float size=loft ? 3f : kind==Kind.Longhouse ? 2.64f : 2.36f;
+                world.Focus(home.X,home.Z);
+                world.Size=zoom=narrow ? (kind==Kind.Longhouse ? 6.05f : 4.65f) : size;
+                world.Refresh(0,reduced);
+                world.View.transform.position+=Vector3.up*(loft ? 1.62f : .91f);
+                world.UpdateAtmosphere(0,reduced,nature);
+                toast="";
+                Shot(kind+name);
+                return world.CottageDetail(1);
+            }
+            void CheckOrder(bool finished)
+            {
+                if(!town.ValidHomes() || home.Occupants!=2 || town.Beds!=beds || home.Furnished!=finished ||
+                    town.Available(Good.Plank)!=homePlanks || town.FurnishedHomes!=(finished ? 1 : 0))
+                    throw new Exception("Home order "+kind+" "+step+" "+home.Status);
+            }
+            switch(step)
+            {
+                case 0:
+                    Wait(()=>home.Stage>=1,.35f);
+                    if(home.Complete || View("Building")) throw new Exception("Shutters on frame");
+                    break;
+                case 1:
+                    Wait(()=>home.Complete && town.Sites[2].Complete,.75f);
+                    Advance(.25f);
+                    if(!town.ValidHomes() || home.Occupants!=2 || beds==6 && home.Status!="Six beds")
+                        throw new Exception("Capacity "+kind+" "+home.Status+" "+home.Occupants);
+                    // Isolate occupancy between ticks. Restore the actual pair before ordering.
+                    paused=true;
+                    homeFaces=home.ResidentFaces;
+                    home.ResidentFaces=0;
+                    if(View("Vacant")) throw new Exception("Vacant shutters");
+                    break;
+                case 2:
+                    home.ResidentFaces=homeFaces & -homeFaces;
+                    firstShutters=View("First");
+                    if(!firstShutters) throw new Exception("Missing shutters");
+                    break;
+                case 3:
+                    home.ResidentFaces=homeFaces;
+                    sharedShutters=View("Shared");
+                    if(!sharedShutters || sharedShutters.vertexCount<=firstShutters.vertexCount)
+                        throw new Exception("Missing flower boxes");
+                    break;
+                case 4:
+                    homePlanks=town.Available(Good.Plank)-1;
+                    SelectSite(2,true);
+                    PressOrder(MapCommand.Furnish,"Table · 1 plank");
+                    if(town.OrderFurniture(2,1)) throw new Exception("Duplicate furniture order");
+                    Back();
+                    CheckOrder(false);
+                    paused=false;
+                    Wait(()=>town.Workers.Exists(w=>w.Task==Work.DeliverFurniture));
+                    world.VerifyTrades();
+                    if(!Save() || world.ServiceContacts.table!=0) throw new Exception("Loaded save");
+                    break;
+                case 5:
+                    StartValley(saved);
+                    break;
+                case 6:
+                    CheckOrder(false);
+                    var carrier=town.Workers.Find(w=>w.Task==Work.DeliverFurniture);
+                    if(carrier==null) throw new Exception("Missing delivery");
+                    Wait(()=>carrier.Steps>0 && carrier.Path.Count-carrier.Cursor==1);
+                    world.VerifyTrades();
+                    sharedShutters=View("Approach");
+                    if(home.Furnished || !sharedShutters || world.ServiceContacts.table!=0)
+                        throw new Exception("Premature delivery");
+                    break;
+                case 7:
+                    Wait(()=>home.Furnished);
+                    CheckOrder(true);
+                    var fitted=View("Fitted");
+                    if(!fitted || fitted.vertexCount<=sharedShutters.vertexCount || world.ServiceContacts.table!=1 ||
+                        !Save()) throw new Exception("Fitting "+kind+" "+world.ServiceContacts);
+                    break;
+                case 8:
+                    StartValley(saved);
+                    paused=true;
+                    break;
+                case 9:
+                    CheckOrder(true);
+                    if(!View("Recovered") || world.ServiceContacts.table!=0) throw new Exception("Recovery");
+                    break;
+                case >=10 and <=17:
+                    world.RotateMap(45);
+                    Advance(.05f);
+                    if(!View("Turn"+step) || world.ServiceContacts.table!=0) throw new Exception("Paused table");
+                    break;
+                case 18:
+                    town.DayTick=3000;
+                    View("Evening");
+                    world.CheckHearth(kind!=Kind.LoftHouse,false);
+                    break;
+                case 19:
+                    reduced=true;
+                    View("Steady");
+                    world.CheckHearth(false,true);
+                    break;
+                case 20:
+                    reduced=false;
+                    home.ResidentFaces=0;
+                    if(View("Left")) throw new Exception("Old household");
+                    world.CheckHearth(false,false);
+                    break;
+                case 21:
+                    home.ResidentFaces=homeFaces;
+                    if(!View("Return") || world.ServiceContacts.table!=0) throw new Exception("Household replay");
+                    CheckOrder(true);
+                    break;
+                case 22:
+                    SelectSite(1,true);
+                    if(SelectedSite!=home || Personal) throw new Exception("Household inspector");
+                    Shot(kind+"Beds");
+                    break;
+                case 23:
+                    RefreshScreen();
+                    var daily=siteLayer.Q<SiteAction>("Daily");
+                    var remove=siteLayer.Q<SiteAction>("Remove");
+                    if(daily==null || remove==null || daily.Bounds.Overlaps(remove.Bounds) ||
+                        siteLayer.Q<SiteAction>("Suspend")!=null) throw new Exception("Home actions "+kind);
+                    PressOrder(MapCommand.Daily,"Meals and homes");
+                    if(panel!=Panel.Daily) throw new Exception("Missing meals");
+                    Shot(kind+"Meals");
+                    break;
+                case 24:
+                    Back();
+                    if(panel!=Panel.Map || SelectedSite!=home) throw new Exception("Lost home");
+                    CheckOrder(true);
+                    Shot(kind+"Back");
+                    break;
+                case 25:
+                    Back();
+                    if(panel!=Panel.Map || site>=0) throw new Exception("Return from home");
+                    CheckOrder(true);
+                    Shot(kind+"Map");
+                    break;
+                case 26:
+                    SelectSite(1,true);
+                    PressOrder(MapCommand.Remove,"Demolish");
+                    if(panel!=Panel.Remove) throw new Exception("Missing demolition confirmation");
+                    Shot(kind+"Confirm");
+                    break;
+                case 27:
+                    Back();
+                    if(panel!=Panel.Map || town.Sites[1]!=home) throw new Exception("Cancel demolition");
+                    CheckOrder(true);
+                    SelectSite(2,true);
+                    Shot(kind+"Shop");
+                    break;
+                case 28:
+                    Back();
+                    CheckOrder(true);
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
+        long homeFaces;
+        int homePlanks;
+
         ProofAction CheckHouseholdWindows(int step)
         {
             if(step==1)

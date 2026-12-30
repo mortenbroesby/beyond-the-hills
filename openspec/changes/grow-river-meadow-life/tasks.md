@@ -421,8 +421,14 @@ Checked the cart wheels, gate and apron bounds and inspected eight bearings per 
 
 ### Household fittings within W3
 
-- [ ] H1 Compare construction, vacancy, single and shared occupancy and furnishing at both six-bed homes. Preserve cottage details, entrances and stairs.
-- [ ] H2 Follow the carpenter to all four homes. Verify payment, loaded and delivered recovery, local contact, table support and unchanged beds.
-- [ ] H3 Check evening smoke, reduced motion and eight bearings at desktop and phone sizes. Replay existing home, service, arrival and bridge checks.
-- [ ] H4 Check the completed capacity status, household inspector and return to the map. Review the dock before and after founding.
-- [ ] H5 Compare the completed home controls across all four kinds. Order the set through the carpenter, open Meals and homes, return, reopen and cancel demolition without spending.
+- [x] H1 Compare construction, vacancy, single and shared occupancy and furnishing at both six-bed homes. Preserve cottage details, entrances and stairs.
+- [x] H2 Follow the carpenter to all four homes. Verify payment, loaded and delivered recovery, local contact, table support and unchanged beds.
+- [x] H3 Check evening smoke, reduced motion and eight bearings at desktop and phone sizes. Replay existing home, service, arrival and bridge checks.
+- [x] H4 Check the completed capacity status, household inspector and return to the map. Review the dock before and after founding.
+- [x] H5 Compare the completed home controls across all four kinds. Order the set through the carpenter, open Meals and homes, return, reopen and cancel demolition without spending.
+
+**Player evidence.** Compare the [vacant longhouse](../../../captures/WorkShifts/LonghouseVacant.jpg), [shared windows](../../../captures/WorkShifts/LonghouseShared.jpg), [delivery](../../../captures/WorkShifts/LonghouseFitted.jpg) and [loft stair](../../../captures/WorkShifts/LoftHouseFitted.jpg). Compare [the old trade controls](../../../captures/WorkShifts/OldLonghouse.jpg) with the [household](../../../captures/WorkShifts/LonghouseBeds.jpg), [full house](../../../captures/WorkShifts/SixResidents.jpg) and [landscape loft](../../../captures/WorkShifts/LoftHouseBeds.jpg).
+
+The focused simulation test caught “Two beds” at a finished longhouse before the fix. The Release suite passed afterward. ProofMac `home-fittings` and `dock` passed at 1280×720, 390×844 and 844×390. Reviewed eight bearings per home and size, plus joystick rest, drag and release before and after founding. The home check isolates zero and one resident between ticks, then restores the actual pair for the one-plank order. Both loaded and furnished saves recovered. Only the handoff issued a table sound. Checked the household, Meals and homes, Back and cancelled demolition. Scripted Mac windows and mixer requests only. No Web, device or speaker test.
+
+Desktop regressions passed for `homes`, `large-homes`, `home-life`, `joinery`, `service-work`, `travelling-family`, `bridge-margin` and `household-day`. W3 continues with the riverside sauna and power.
