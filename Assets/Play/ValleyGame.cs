@@ -221,7 +221,9 @@ namespace Hills
             if(p==Panel.Forge) ResetCraft();
             steering=false; stickInput=Vector2.zero;
             if(p!=Panel.Bread && p!=Panel.Chain && p!=Panel.Food) breadOrigin=null;
-            chainFromSite=false;
+            // Food options is a round trip inside a missing stage.
+            if(!(panel==Panel.Chain && p==Panel.Food || panel==Panel.Food && p==Panel.Chain))
+                chainFromSite=false;
             orders=false; panel=p; page=0; dragging=false;
         }
         void Map()

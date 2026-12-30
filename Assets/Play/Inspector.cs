@@ -161,8 +161,9 @@ namespace Hills
             {
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
-                Label(x+87,header+7,176,35,name,name.Length>15?Min(size,16):size,true,Gold);
-                Label(x+87,header+40,214,44,status,16);
+                Label(x+87,header+(report ? 2 : 7),176,35,name,name.Length>15?Min(size,16):size,true,Gold);
+                if(report) Label(x+87,header+35,222,51,status,Measure(status,16,222).y>45 ? 14 : 16);
+                else Label(x+87,header+40,214,44,status,16);
                 alignment=old;
 
             }

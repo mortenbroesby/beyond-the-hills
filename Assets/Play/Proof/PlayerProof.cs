@@ -1006,6 +1006,9 @@ namespace Hills
                     throw new Exception("Wrong bakery report");
                 Press("Check windmills");
                 if(chainKind!=Kind.Windmill) throw new Exception("Missing upstream stage");
+                Press("Food options");
+                Press("×");
+                if(panel!=Panel.Chain || chainKind!=Kind.Windmill) throw new Exception("Lost missing stage");
                 Press("×");
                 if(panel!=Panel.Map || site!=2 || town.Priority!=0) throw new Exception("Lost bakery on return");
                 Advance(Town.DaySeconds);
