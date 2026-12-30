@@ -51,3 +51,7 @@ Decisions 02, 12, 17, 20, 24 and 27. Trace work in the world with the menus clos
 During M3 the owner reported a building overlapping a bridge in a capture. Protect the whole approach on both banks through founding, village building and bridge orders. Preserve walking, road access and the existing crossing models.
 
 Engineering workshops and other two-by-two works use their own equipment placement route. Include their entire foundation in the bridge rule.
+
+### The last handoff at supper
+
+Show each recorded serving at the diner. Keep children at the doorway through collection. Respect work in progress, make a missed meal distinct, and preserve the automatic allocation and exact consumption under decisions 17, 18, 20 and 27.

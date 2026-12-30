@@ -7,7 +7,7 @@ namespace Hills
     public sealed partial class ValleyWorld
     {
         const float Width=1f/Town.Subdivisions;
-        readonly Dictionary<Vector2Int,(Transform root,PlotKind kind,MeshFilter crop)> beds = new Dictionary<Vector2Int,(Transform,PlotKind,MeshFilter)>();
+        readonly Dictionary<Vector2Int,(Transform root,PlotKind kind,MeshFilter crop,int joins)> beds = new();
         readonly Mesh[,] crops=new Mesh[System.Enum.GetValues(typeof(Crop)).Length,3];
         Mesh PlantMesh(Crop crop,int stage)
         {
@@ -226,18 +226,39 @@ namespace Hills
             return ground;
         }
 
+        readonly Dictionary<(PlotKind,int,bool),Mesh> ornaments=new();
+        readonly Dictionary<Vector2Int,PlotKind> borders=new();
+
+        int Joins(Vector2Int cell,PlotKind kind)
+        {
+            if(kind!=PlotKind.Hedge && kind!=PlotKind.StoneWall) return 0;
+            int Match(Vector2Int step,int bit) => borders.TryGetValue(cell+step,out var next) && next==kind ? bit : 0;
+            return Match(Vector2Int.right,1)|Match(Vector2Int.left,2)|Match(Vector2Int.up,4)|Match(Vector2Int.down,8);
+        }
+
+        Mesh OrnamentMesh(PlotKind kind,int joins,bool preview=false)
+        {
+            if(!ornaments.TryGetValue((kind,joins,preview),out var mesh))
+                ornaments[(kind,joins,preview)]=mesh=Keep(new BuildingModel().Ornament(kind,joins,preview));
+            return mesh;
+        }
+
         void Gardens(float delta,bool reduced)
         {
             SurfaceStone();
             ManagedFirs(delta,reduced);
             WoodlandPlots();
             BerryBeds();
+            borders.Clear();
+            foreach(var p in town.Plots)
+                if(p.Kind is PlotKind.Hedge or PlotKind.StoneWall) borders[new(p.GX,p.GZ)]=p.Kind;
             occupied.Clear();
             foreach (var plot in town.Plots)
             {
                 var cell=new Vector2Int(plot.GX,plot.GZ);
                 occupied.Add(cell);
-                if (!beds.TryGetValue(cell,out var bed) || bed.kind!=plot.Kind)
+                int joins=Joins(cell,plot.Kind);
+                if (!beds.TryGetValue(cell,out var bed) || bed.kind!=plot.Kind || bed.joins!=joins)
                 {
                     if (bed.root) Destroy(bed.root.gameObject);
                     float x=Town.FineCentre(cell.x), z=Town.FineCentre(cell.y);
@@ -249,6 +270,8 @@ namespace Hills
                         crop=Draw("Plant",PlantMesh(plot.Crop,0),plantSurface,root).GetComponent<MeshFilter>();
                         crop.transform.localRotation=Quaternion.Euler(0,90*((cell.x+cell.y)&3),0);
                     }
+                    else if(plot.Kind>=PlotKind.Scarecrow)
+                        Draw(plot.Kind.ToString(),OrnamentMesh(plot.Kind,joins),solidSurface,root);
                     else if(plot.Kind!=PlotKind.Hoe) Detail(PlotTile(plot.Kind,cell.x,cell.y),x,z,Width*(fence ? .91f : .93f),root);
                     var soil=Draw("Bed",quad,shade,root);
                     soil.transform.localRotation=Quaternion.Euler(90,0,0);
@@ -257,7 +280,7 @@ namespace Hills
                     props.Clear();
                     props.SetFloat("_Bed",plot.Kind is PlotKind.Plant or PlotKind.Hoe ? 2 : 1);
                     soil.SetPropertyBlock(props);
-                    bed=(root,plot.Kind,crop);
+                    bed=(root,plot.Kind,crop,joins);
                     beds[cell]=bed;
                     gardenTiles.Add(Tile(cell.x,cell.y));
                     roadChanged=true;
@@ -348,7 +371,8 @@ namespace Hills
                 if(sample) sample.gameObject.SetActive(false);
                 return;
             }
-            int tile=kind==PlotKind.Plant ? -(int)seed : PlotTile(kind,gx,gz);
+            int joins=Joins(new(gx,gz),kind);
+            int tile=kind>=PlotKind.Scarecrow ? (int)kind*16+joins : kind==PlotKind.Plant ? -(int)seed : PlotTile(kind,gx,gz);
             float x=Town.FineCentre(gx),z=Town.FineCentre(gz);
             if(!sample || tile!=sampleTile)
             {
@@ -358,6 +382,11 @@ namespace Hills
                 {
                     sample=Root("Grain preview",x,z);
                     Draw("Wheat",PlantMesh(seed,0),solidSurface,sample).transform.localScale=new Vector3(1,.8f,1);
+                }
+                else if(kind>=PlotKind.Scarecrow)
+                {
+                    sample=Root("Decoration preview",x,z);
+                    Draw(kind.ToString(),OrnamentMesh(kind,joins,joins!=0),solidSurface,sample);
                 }
                 else sample=Detail(tile,x,z,Width*(kind==PlotKind.Fence ? .91f : .93f));
             }
