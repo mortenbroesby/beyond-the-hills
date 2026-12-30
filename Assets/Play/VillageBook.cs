@@ -22,17 +22,21 @@ namespace Hills
             bool detail=profile>=0 || ledgerSite>=0;
             bool people=panel==Panel.People;
             Outline(new Rect(x,y,width,height),Binding,JournalBrass,21,2);
-            var paper=new Rect(x+5,y+46,width-10,height-103);
+            bool overview=!people && !detail;
+            float header=overview ? 96 : detail ? 54 : 68;
+            var paper=new Rect(x+5,y+header,width-10,height-header-57);
             if(people || detail) JournalPaper(paper);
             string title=people || profile>=0 ? "Village Register" : detail ? "Construction" : "Village Ledger";
-            Label(x+46,y,width-92,46,title,26,true);
+            var scene=people || profile>=0 ? BookScene.People : detail ? BookScene.Build : BookScene.Village;
+            string date=overview ? $"{town.CurrentSeason} {town.SeasonDay} · {(town.MoonUp ? "Night" : town.Phase)}" : null;
+            BookHeading(new Rect(x+8,y+6,width-16,header-10),scene,title,date);
             if(detail)
             {
-                Label(x,y,46,46,"‹",32,true);
+                Outline(new Rect(x+8,y+7,34,34),Binding,Brass,17);
+                Label(x+2,y,46,44,"‹",32,true);
                 if(ActionAt(new Rect(x,y,46,46),"Back")) { Back(); return; }
             }
-            Label(x+width-46,y,46,46,"×",26,true);
-            if(ActionAt(new Rect(x+width-46,y,46,46),"Close")) { Map(); return; }
+            if(Dismiss(new Rect(x+width-48,y,46,46),"Close")) { Map(); return; }
             float half=paper.width/2;
             Box(new Rect(paper.center.x,paper.yMax+15,1,25),InkRule,0);
             for(int i=0;i<2;i++)
@@ -188,16 +192,13 @@ namespace Hills
 
         void LedgerPage(Rect paper)
         {
-            float banner=Min(108,paper.height*.14f),x=paper.x+10,width=paper.width-20;
-            Panorama(Vista.Meadow,new Rect(x,paper.y,width,banner));
-            float day=paper.y+banner;
-            Label(x,day,width,29,$"{town.CurrentSeason} {town.SeasonDay} · {(town.MoonUp ? "Night" : town.Phase)}",18,true,Gold,titleFont);
+            float x=paper.x+10,width=paper.width-20;
             int diners=town.Villagers, covered=town.CoveredAtNextSupper();
             int missing=diners-covered, meals=town.FullSuppers();
             string reserve=meals==Town.SeasonDays ? $"{meals}+" : meals.ToString();
             string note=missing>0 ? $"Short {missing} meals" :
                 meals==1 ? "1 supper in reserve" : $"{reserve} suppers in reserve";
-            var card=new Rect(x,day+30,width,96);
+            var card=new Rect(x,paper.y+2,width,96);
             JournalPaper(card);
             ValleyItem(2,3,x+7,card.y+9,78);
             float left=x+87,span=width-110;

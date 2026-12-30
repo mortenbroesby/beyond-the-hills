@@ -184,9 +184,8 @@ namespace Hills
             Outline(tray,Binding,JournalBrass,21,2);
             float x=tray.x,y=tray.y,w=tray.width;
             Visual<BookStitches>(new Rect(x+6,y+6,w-12,tray.height-12));
-            Emblem(x+20,y+11,39,VillageTile(MapCommand.Build));
-            Label(x+64,y+5,w-128,48,"Build",28,true,Cream);
-            if(Button(tray.xMax-57,y+7,46,"×",size:22,h:44)) { Map(); return; }
+            BookHeading(new Rect(x+10,y+7,w-20,46),BookScene.Build,"Build");
+            if(Dismiss(new Rect(tray.xMax-57,y+7,46,44),"×")) { Map(); return; }
 
             float rail=narrow ? 82 : 95;
             var paper=new Rect(x+rail+10,y+56,w-rail-21,tray.height-122);
@@ -341,16 +340,13 @@ namespace Hills
             float left=size+3,span=w-left-3;
             var old=alignment;
             alignment=TextAnchor.MiddleLeft;
-            int titleSize=name.Length>17 && span<195 ? 14 : name.Length>=16 && span<178 ? 16 : span<178 ? 17 : 19;
+            bool direct=DirectPlan(i);
+            float nameWidth=span-(direct ? 53 : open ? 0 : 11);
+            int titleSize=name.Length>12 && nameWidth<130 ? 14 : name.Length>17 && span<195 ? 14 :
+                name.Length>=16 && span<178 ? 16 : span<178 ? 17 : 19;
             float mid=y+CardHeight/2;
-            Label(left,mid-41,span-(DirectPlan(i) ? 61 : open ? 0 : 11),31,name,titleSize,true,Pen,titleFont);
-            if(home)
-            {
-                Box(new Rect(left,mid-6,3,14),Sepia,1);
-                Box(new Rect(left+2,mid+1,15,4),Sepia,1);
-                Box(new Rect(left+15,mid-3,3,11),Sepia,1);
-                Box(new Rect(left+4,mid-3,5,3),Sepia,1);
-            }
+            Label(left,mid-43,nameWidth,33,name,titleSize,true,Pen,titleFont);
+            if(home) ActionIcon(left,mid-11,21,MarkArt.Bed);
             float indent=home ? 24 : 0;
             Label(left+indent,mid-12,span-indent,24,job,span<175 ? 13 : 15,false,Pen);
             bool plank=!locked && !existing && (cost.Length<21 || span>=190 || span>=158 && cost.Length<=24);
@@ -360,7 +356,7 @@ namespace Hills
             alignment=old;
             if(!open)
             {
-                if(DirectPlan(i)) Label(w-64,mid-42,64,32,"Details",13,true,Sepia);
+                if(direct) Label(w-54,mid-42,54,32,"Details",13,true,Sepia);
                 else Label(w-15,mid-42,15,29,"›",21,true,Sepia);
                 return;
             }
