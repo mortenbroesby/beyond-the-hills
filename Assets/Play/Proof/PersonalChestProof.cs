@@ -67,6 +67,7 @@ namespace Hills
                     break;
                 case 7:
                     StartSettlementProof();
+                    reduced=true;
                     EnterRoom(town.Sites[0]);
                     selectedFurniture=visit.House.StoreCell;
                     UseFurniture();
@@ -77,12 +78,29 @@ namespace Hills
                     GuestAction("Retrieve one");
                     if(town.Workers[0].Count(Good.Plank)!=1 || town.ChestAmount(false,0,false,visit)!=0)
                         throw new Exception("Respect timber reserve");
-                    GuestAction("Chest slot 1");
                     Shot("Reserve");
                     break;
                 case 9:
                     GuestAction("Back to room");
                     if(panel!=Panel.Room) throw new Exception("Room exit");
+                    break;
+                case 10:
+                    StartSettlementProof();
+                    var packer=town.Workers[0];
+                    town.SetStock(Good.Log,4);
+                    if(!packer.Add(Good.Log,9) || !packer.Add(Good.Grain,23*50))
+                        throw new Exception("Fill all but one log");
+                    Open(Panel.Pack);
+                    if(narrow) GuestAction("Hall stores");
+                    GuestAction("Hall Log");
+                    if(packer.Room(Good.Log)!=1) throw new Exception("Last log capacity");
+                    Shot("LastSpace");
+                    break;
+                case 11:
+                    GuestAction("Take one");
+                    if(town.Workers[0].Room(Good.Log)!=0 || town.Available(Good.Log)!=3)
+                        throw new Exception("Full pack");
+                    Shot("Full");
                     break;
             }
             return ProofAction.Hold;

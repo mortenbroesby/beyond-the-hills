@@ -115,8 +115,9 @@ namespace Hills
                 (amount>0 || town.Transferable(item.Good)==0))
                 status=$"{ItemName(item)} · {amount} free · Timber reserve";
             Rule(x,y,324);
+            bool blocked=!item.Empty && amount==0;
             Label(x,y+1,324,23,direction,16,true,Gold);
-            Label(x,y+23,324,26,chestReceipt!="" ? chestReceipt : status,15,true);
+            Label(x,y+23,324,26,chestReceipt!="" && !blocked ? chestReceipt : status,15,true);
             if(locked)
             {
                 if(Button(x,y+51,324,"Unequip first",true,true,17) && town.Unequip(visit))

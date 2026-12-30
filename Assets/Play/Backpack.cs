@@ -152,12 +152,12 @@ namespace Hills
             }
             else
             {
+                hallPage=false;
                 Label(x,y,324,44,"Quick slots   ·   1 – 6",19,true,Gold);
                 Label(x+344,y,143,44,"Hall stores",18,true,Gold);
                 if(Button(x+489,y,141,"My chest",size:16)) { Open(Panel.Chest); return; }
                 Box(new Rect(x+334,y,1,374+PackExtra),Brass,0);
             }
-            if(!narrow) hallPage=false;
             if(!hallPage) PackGrid(w,x,y+49);
             if(panel!=Panel.Pack) return;
             if(!narrow || hallPage) Stores(w,narrow ? x : x+344,y+49,narrow ? 324 : 286);
@@ -328,11 +328,14 @@ namespace Hills
             }
             int spare=town.Transferable(hallGood);
             int room=w.Room(hallGood);
-            int amount=Min(new PackSlot {Good=hallGood}.Limit,Min(spare,room));
+            int stack=Min(new PackSlot {Good=hallGood}.Limit,spare);
+            int amount=Min(stack,room);
             int held=town.Available(hallGood)-spare;
             Label(x,y+134,width,28,$"{hallGood} · {spare} free · {w.Count(hallGood)} packed",16,true,Gold);
-            string hint=room==0 ? "No room in your pack" : held>0 ? $"{held} held for timber work" :
-                spare==0 ? "No stock at the hall" : $"Hall → Pack · Room for {room}";
+            string hint=spare==0 && held==0 ? "No stock at the hall" :
+                room==0 ? "No room in your pack" :
+                room<stack ? $"Hall → Pack · Room for {room}" :
+                held>0 ? $"{held} held for timber work" : "Hall → Pack";
             Label(x,y+161,width,25,hint,15);
             float half=(width-6)/2;
             if(Button(x,y+190,half,"Take one",amount==1,amount>0,16)) Take(w,false);
@@ -340,13 +343,14 @@ namespace Hills
 
             int units=0;
             foreach(var slot in w.Slots) if(slot.Tool==Gear.None) units+=slot.Count;
+            string quantity=units==1 ? "1 item" : $"{units} items";
             if(confirmDeposit)
             {
-                Label(x,y+237,width,41,$"Pack → Hall · {units} items\nKeep all equipped and spare tools.",15,true,Gold);
+                Label(x,y+237,width,41,$"Pack → Hall · {quantity}\nKeep all equipped and spare tools.",15,true,Gold);
                 if(Button(x,y+281,half,"Cancel",size:16)) confirmDeposit=false;
                 if(Button(x+half+6,y+281,half,"Give all",true,units>0,16))
                 {
-                    if(town.DepositAll()) packResult=$"Delivered {units} items to the hall";
+                    if(town.DepositAll()) packResult=$"Delivered {quantity} to the hall";
                     confirmDeposit=hallPage=false;
                 }
             }

@@ -2701,7 +2701,7 @@ namespace Hills
                 "cart-day" => (0,10),
                 "seven-places" => (0,16),
                 "solo-trails" => (0,12),
-                "storage-ui" => (0,9),
+                "storage-ui" => (0,11),
                 "chest-scale" => (0,19),
                 "kit-ui" => (0,15),
                 "field-kit" => (0,15),
