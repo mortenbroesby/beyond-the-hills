@@ -111,11 +111,21 @@ namespace Hills
         const int PackColumns=4;
         const float PackPitch=76;
 
+        // The last 50 units stay clear for the panel's own close control.
+        void FieldHeading(float x,float y,float width,Vista scene,string title,string detail)
+        {
+            float span=width-50;
+            Panorama(scene,new Rect(x,y,span,46));
+            float centre=x+span/2;
+            Box(new Rect(centre-92,y,184,46),Binding,14);
+            Label(centre-91,y,182,26,title,20,true,Gold,titleFont);
+            Label(centre-91,y+24,182,21,detail,15,true,Cream);
+        }
+
         void PackHeading(Worker w,float x,float y,float width)
         {
-            ActionIcon(x+4,y-15,74,MarkArt.Pack);
-            Label(x+74,y+1,width-122,29,w.Name+"’s pack",22,true,Cream,titleFont);
-            Label(x+74,y+29,width-122,20,$"{w.Packed} of {Town.PackSize} slots",14,true,Gold);
+            FieldHeading(x,y,width,Vista.Meadow,w.Name+"’s pack",$"{w.Packed} of {Town.PackSize} slots");
+            ActionIcon(x+3,y,46,MarkArt.Pack);
         }
 
         void Backpack()
@@ -128,7 +138,15 @@ namespace Hills
                 PanelSurface(new Rect(left,packTop,344,492+PackExtra));
                 PackHeading(w,left,packTop,344);
                 if(Dismiss(new Rect(left+292,packTop+3,46,46))) { Map(); return; }
-                Label(left,packTop+56,344,48,$"Grain {town.CarriedGrain+town.CampGrain}    Fish {town.PersonalFish}    Meals {town.GrilledFish+town.Porridge}",16);
+                void Supply(int column,MarkArt art,string value)
+                {
+                    float start=left+8+column*110;
+                    ActionIcon(start,packTop+55,34,art);
+                    Label(start+34,packTop+50,74,44,value,15,true,Cream);
+                }
+                Supply(0,MarkArt.Wheat,"Grain "+(town.CarriedGrain+town.CampGrain));
+                Supply(1,MarkArt.Fish,"Fish "+town.PersonalFish);
+                Supply(2,MarkArt.Cook,"Meals "+(town.GrilledFish+town.Porridge));
                 PackGrid(w,left+10,packTop+99);
                 if(Button(left+10,packTop+434+PackExtra,158,SmithButton,town.SmithReady)) ShowSmith();
                 if(Button(left+176,packTop+434+PackExtra,158,"Done",true)) Map();
@@ -221,7 +239,7 @@ namespace Hills
             EndList();
             ScrollBar(area,limit,packOffset);
             y+=PackExtra;
-            Rule(x,y+181,324);
+            Box(new Rect(x,y+182,324,48),Binding,10);
             var item=w.Slots[w.Selected];
             string text=item.Empty ? town.SoloJourney ? $"Slot {w.Selected+1}  ·  empty" : w.Packed==0 ? "Pack a harvest or take hall supplies" : "Slots 1–6 appear on your quick bar" :
                 item.Tool!=Gear.None ? ItemName(item)+(w.Selected==w.Equipped ? "  ·  equipped" : "  ·  tap to equip") :

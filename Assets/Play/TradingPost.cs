@@ -302,9 +302,8 @@ namespace Hills
             float height=noticeDay==0 && !surveyPage ? Mathf.Min(H,526) : 482;
             float x=(W-336)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,336,height));
-            StoryFace(x+9,y+6,40,surveyPage ? "Surveyor" : "Merchant");
-            Label(x+49,y+5,150,43,"Trading post",22,true,Gold);
-            Label(x+199,y+6,87,42,Purse,16,true,Cream);
+            FieldHeading(x,y,336,Vista.Meadow,"Trading post",Purse);
+            StoryFace(x+4,y+1,44,surveyPage ? "Surveyor" : "Merchant");
             if(Dismiss(new Rect(x+287,y+4,44,44))) { Back(); return; }
             bool here=town.AtPost;
             int hero=town.Adventurer;
@@ -345,19 +344,23 @@ namespace Hills
             }
             int first=orePage ? (int)Good.Copper : 1;
             int end=orePage ? ProductionCatalog.GoodSlots : (int)Good.Copper;
+            float pitch=Mathf.Min(51,(height-210)/((int)Good.Copper-1));
+            Label(x+6,y+94,120,28,"Village stock",15,true,Gold);
+            Label(x+128,y+94,198,28,"Coins per item",15,true,Gold);
             for(int i=first;i<end;i++)
             {
                 var good=(Good)i;
-                float pitch=(height-174)/8;
-                float row=y+94+pitch*(i-first);
-                ItemPicture(new PackSlot {Good=good,Count=1},x+9,row+5,30);
-                Label(x+39,row,88,44,good+"  "+town.Available(good),15,true);
+                float row=y+124+pitch*(i-first);
+                Box(new Rect(x+6,row,117,pitch-4),Binding,9);
+                ItemPicture(new PackSlot {Good=good,Count=1},x+9,row+(pitch-42)/2,38);
+                Label(x+46,row,76,23,good.ToString(),15,true);
+                Label(x+46,row+20,76,pitch-24,town.Available(good).ToString(),16,true,Gold);
                 for(int side=0;side<2;side++)
                 {
                     bool buy=side==1;
                     string issue=town.TradeIssue(good,buy);
                     string price=(buy ? "Buy " : "Sell ")+Town.Price(good,buy);
-                    if(Button(x+127+101*side,row,98,price,here && issue=="",true,16,pitch-1))
+                    if(Button(x+127+101*side,row,98,price,here && issue=="",true,16,pitch-4))
                     {
                         if(issue!="") postReceipt=issue;
                         else Exchange(good,buy);
@@ -366,8 +369,10 @@ namespace Hills
             }
             if(orePage)
             {
-                Label(x,y+238,336,36,"At the hall forge",18,true,Gold);
-                Label(x,y+278,336,84,"Copper ore → copper pickaxe\nZinc + copper ingot → brass grip\nGold ore → pickaxe inlay",16);
+                Panorama(Vista.Smith,new Rect(x+9,y+282,318,50));
+                Box(new Rect(x+83,y+289,170,36),Binding,15);
+                Label(x,y+289,336,36,"At the hall forge",18,true,Gold,titleFont);
+                Label(x,y+335,336,84,"Copper ore → copper pickaxe\nZinc + copper ingot → brass grip\nGold ore → pickaxe inlay",16);
             }
             Label(x+6,y+height-81,324,25,postReceipt!="" ? postReceipt : !here ? "Visit to trade · Village stock" :
                 "Village stores · Trade one per tap",15,true,Gold);
