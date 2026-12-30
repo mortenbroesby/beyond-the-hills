@@ -102,3 +102,8 @@ The repaired skiff SHALL carry one optional net or market order at a time betwee
 - **WHEN** the player opens the harbour beside the skiff
 - **THEN** the anchored controls separate a one-way dispatch from a round trip, show cost, availability and destination and allow leaving without spending
 - **AND** the returning cargo, journey status and collection remain readable at phone and desktop sizes
+
+#### Scenario: Check stock from the landing
+- **WHEN** Runa has traded by skiff and checks the open market from the journal away from the cart
+- **THEN** it shows the boards as sold and names the other offers
+- **AND** a walk still waits for the current delivery to finish and normal in-person barter remains available for unsold lots

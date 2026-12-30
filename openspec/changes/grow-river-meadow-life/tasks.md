@@ -668,3 +668,4 @@ Packaged Mac freight and dock passed at 1280×720, 390×844 and 844×390. Review
 - [ ] Traffic 1 Test both directions, both openings, one catch, the shared cart lot, full storage, refusal, pause, recovery and custody through the final delivery.
 - [ ] Traffic 2 Implement explicit net and trade orders, automatic returns, single collection and checkpoint validation.
 - [ ] Traffic 3 Show the orders and returning loads. Verify both jobs from public starts, compare eight bearings and review three screen sizes including steering. Record remaining pass work.
+- [ ] Traffic 4 Show the spent lot remotely. Replay ordinary cart visits after any outstanding catch, then inspect the journal after the skiff purchase in each layout.
