@@ -63,25 +63,7 @@ static class PlanningChecks
 
     internal static Town Shortage(int start)
     {
-        var t=Town.RiverMeadow(1,Difficulty.Easy,true);
-        t.SetPlanning(true);
-        var frame=t.Sites[^1];
-        frame.Complete=true;
-        frame.Progress=1;
-        frame.Furnish();
-        t.SetStock(Good.Plank,16);
-        t.SetStock(Good.Stone,8);
-        foreach(var kind in new[]{Kind.Woodcutter,Kind.Sawmill,Kind.Farm,Kind.Windmill})
-            Check(t.TryTrialSite(kind,true),"Missing workshop "+kind);
-        t.SetStock(Good.Flour,8);
-        t.SetStock(Good.Bread,0);
-        t.Plots.Clear();
-        t.PackedSupper=false;
-        Check(t.TakeControl(t.Player),"Reserve Runa");
-        t.DayTick=start;
-        t.PlanningTicks=t.PlanningInterval-1;
-        t.OpenDay();
-        return t;
+        return Town.MayorTrial(6,start);
     }
 
     static void Mayor(int start)

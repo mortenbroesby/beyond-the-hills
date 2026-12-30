@@ -1063,6 +1063,8 @@ Run `DOTNET_TieredCompilation=0 dotnet run --project Tests -c Release -- --crowd
 
 ### Developer village scenarios
 
+Run `dotnet run -c Release --project Tests -- --village-replay` to compare automatic routing, an explicit oven order and interrupted mayor planning with eight and 32 residents. For the same checks in the performance players, launch ProfileMac with `-villageProfile` or serve ProfileWeb on loopback port 8800 and run `node Tools/profile-web.cjs --villages`. Compare the 20 lines starting with `PROFILE village` in order. Each player checks an uninterrupted control against a save and reload in its own profile slot. Set `VALLEY_VILLAGE_SHOTS` to an existing absolute directory for Mac captures.
+
 Normal Mac and Web players start or continue a real valley. Run `dotnet run -c Release --project Tests -- --scenarios` to check the fixtures and `--crowd-profile` for the eight and 32 resident workloads. The [Mac proof player](#build-and-check) with `-valleyScenario scenarios` opens the following villages directly, tests retry and returns to the ordinary checkpoint. The other “Try” examples in this guide are developer fixtures.
 
 | Scenario | What to look for |
