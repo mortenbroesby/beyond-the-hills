@@ -14,3 +14,8 @@ The hall SHALL retain one foundation design across personal entry, inspection an
 #### Scenario: Inspecting the mill
 - **WHEN** the windmill opens
 - **THEN** it retains its own sill and steps
+
+#### Scenario: Room behind the hall
+- **WHEN** a player places a hall at any bearing or starts with one
+- **THEN** it occupies three by four tiles with the additional row at the rear, rejects overlapping use, preserves the front lane and exposes a 13 by 12 room with working chests and racks
+- **AND** ordinary parcels keep their previous extent

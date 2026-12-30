@@ -1,3 +1,8 @@
 # A common datum
 
 Build the masonry, side gallery deck and oak stair first in both meshes with the same model seed. Express it in room coordinates relative to the raised boards. Map the real approach to the foot of the stairs, carry the resident over the treads to floor height and reverse on exit. Keep exterior scale and camera zoom.
+
+## Size trial
+The least whole-tile expansion of a 3×3 yard is 3×4 (+33% reserved area). Keep the entrance centred and add a rear row. Take the room from 13×11 to 13×12 (+9.1% floor area). Match the shared exterior and cutaway, enlarging the model about 10% while keeping the foot of the stairs at the gate. Separate ordinary parcel defaults from explicit hall requests. Check placement, rotations, access, world generation and same-build recovery.
+
+For the concurrent decision 28 speed report compare the published simulation against earlier releases on matching inputs before adjusting any clock or walking rule. Keep pacing unchanged unless the comparison identifies a regression.
