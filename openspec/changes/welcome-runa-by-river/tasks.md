@@ -72,6 +72,8 @@ Repeated river-opening after smoothing the corner shadow. All three passed. Comp
 - [x] 9.1 Check dry playable spawn, optional mail and recovery.
 - [x] 9.2 Replace staged meeting with a continuous camera release and docked skiff.
 - [x] 9.3 Check gameplay handoff, both landscapes and phone and desktop framing.
-- [ ] 9.4 Verify first camp preview, fire, fishing, cooking and founding from the bank.
+- [x] 9.4 Verify first camp preview, fire, fishing, cooking and founding from the bank.
 
 The shore assertion first failed at the old inland position. Focused Release InnEveningChecks, HillsideChecks and InvitationChecks passed on the western bank. The Mac river-opening jump caught a skiff still upstream on seeking over the dissolve. After settling it on the crossing tick, river-opening passed at 390 × 844 and 1280 × 720, including journal, fishing, instant movement, save, Skip and reduced motion. The mail journey passed. Both 131-frame skiff runs passed at 844 × 390 flat and 390 × 844 hills. Compare [docked](../../../captures/SoloLanding/Docked.jpg), [ashore](../../../captures/SoloLanding/Ashore.jpg), [flat](../../../captures/SoloLanding/Flat.jpg), [playable phone](../../../captures/SoloLanding/Phone.jpg) and [desktop](../../../captures/SoloLanding/Desktop.jpg). The skiff is scenery during solo play and clears for a nearby bridge. There is a seated-to-standing dissolve, no disembarkation animation. WebGL and physical devices were not exercised.
+
+Mac meadow failed on Light fire at the waterline. The nearest valid alternative now keeps the camp gate close to Runa. The 390 × 844 rerun passed the full journey through cooking, visiting Signe, packing up, settlement and the replacement journey. Players still confirm placement.
