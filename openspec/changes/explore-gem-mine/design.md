@@ -73,3 +73,7 @@ Use the first seam bay on levels 2 and 5 for a shallow pool. Shape sound by dist
 Use one shared eight-legged mesh with dark legs and a restrained shell highlight. Follow actual bank stone faces, with different phases and sizes, slow climbing and quick retreat when approached. Keep the same world scale at every zoom. Hide in reduced motion.
 
 The dry crossing supersedes the earlier stream and water colour requests. Remove the channel, its banks and the current shader. Anchor the climbers to a single rock opposite the cart. Keep the two separate side pools.
+
+## Expedition header
+
+Decisions 26 and 27. Share Runa’s top navigation artwork, grouping and targets. Preserve the active expedition when inspecting the current gallery floor, Runa’s supplies, gem collection or settings. Limit the chart to the current gallery without revealing covered ladders or mineral rewards. No surface travel, trading or control changes through the header. Keep the mine name, depth, discoveries, feedback and explicit return and pause within reach below it.
