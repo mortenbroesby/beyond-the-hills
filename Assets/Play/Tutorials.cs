@@ -25,15 +25,16 @@ namespace Hills
 
         void TutorialMenu(float x,float y,float width)
         {
-            Label(x+8,y,width-16,56,"Practise in this valley. Skip any step or leave whenever you like.",17,true);
+            Label(x,y,width,29,Personal ? "On foot" : "In charge of the village",20,true,Gold,titleFont);
+            Label(x,y+28,width,30,"Skip a step or leave whenever you like.",15);
             void Topic(float top,Lesson lesson,MarkArt image,string title,string hint)
             {
                 var rect=new Rect(x,y+top,width,84);
-                Inset(rect,town.Tutorial==lesson ? Moss : Walnut);
+                Outline(rect,town.Tutorial==lesson ? Moss : Pine,town.Tutorial==lesson ? Gold : Line,14,1);
                 ActionIcon(x+6,rect.y+16,50,image);
-                Label(x+57,rect.y+5,width-68,30,title,19,true,Gold);
+                Label(x+57,rect.y+5,width-68,30,title,19,true,Gold,titleFont);
                 Label(x+57,rect.y+33,width-68,44,hint,15);
-                if(ActionAt(rect)) StartTutorial(lesson);
+                if(ActionAt(rect,title)) StartTutorial(lesson);
             }
             if(Personal)
             {
@@ -44,7 +45,9 @@ namespace Hills
             else
             {
                 Topic(65,Lesson.Village,MarkArt.Hall,"Run the village","Found the hall, make planks and plan a crossing.");
-                Label(x+14,y+170,width-28,82,"Guide Runa, then open Actions → Tools → View and help → Tutorials.",17);
+                if(town.Adventurer>=0) Portrait(town.Adventurer,x+width/2-31,y+166,62);
+                else ActionIcon(x+width/2-31,y+166,62,MarkArt.Boot);
+                Label(x+14,y+234,width-28,88,"For fishing, farming and mining, guide Runa and open Actions → Tools → View and help → Tutorials.",16);
             }
             if(Button(x,y+353,width,town.Tutorial==Lesson.Off ? "Back to free play" : "End tutorial",size:17))
                 StartTutorial(Lesson.Off);
@@ -65,8 +68,11 @@ namespace Hills
             float width=Min(W-16,376),left=narrow ? (W-width)/2 : 8;
             float top=Max(BelowRole(left+width),afterNotice);
             Card(left,top,width,144);
-            ActionIcon(left+8,top+7,42,icon);
-            Label(left+52,top+4,width-62,33,$"{page+1}/{Town.RolePages}   {title}",18,true,Gold);
+            ActionIcon(left+10,top+5,37,icon);
+            Label(left+49,top+4,width-131,35,title,19,true,Gold,titleFont);
+            Label(left+width-79,top+3,70,25,$"{page+1} / {Town.RolePages}",14,true);
+            for(int i=0;i<Town.RolePages;i++)
+                Box(new Rect(left+width-75+i*13,top+31,10,4),i==page ? Gold : Moss,2);
             Label(left+10,top+40,width-20,48,hint,16);
             float step=(width-22)/3;
             if(Button(left+6,top+92,step,"Exit",size:16)) town.SetLesson(Lesson.Off);

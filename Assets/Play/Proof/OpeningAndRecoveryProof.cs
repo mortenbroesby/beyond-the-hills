@@ -1220,6 +1220,78 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckAdventureUi(int step)
+        {
+            void PressDialog(string name)
+            {
+                SyncDialog();
+                SubmitButton(dialogRoot.Q<Button>(name) ?? throw new Exception("Missing "+name));
+                SyncDialog();
+            }
+            switch(step)
+            {
+                case 1:
+                    BeginRunaProof(true);
+                    Open(Panel.Tutorials);
+                    Shot("OnFoot");
+                    break;
+                case 2:
+                    GuestAction("Iron tools");
+                    if(town.Tutorial!=Lesson.Iron) throw new Exception("Iron lesson");
+                    Open(Panel.Tutorials);
+                    GuestAction("End tutorial");
+                    if(town.Tutorial!=Lesson.Off || panel!=Panel.Map) throw new Exception("End lesson");
+                    neighbour=town.Controlled;
+                    Open(Panel.Trades);
+                    Shot("Mastery");
+                    break;
+                case 3:
+                    GuestAction("Back to pack");
+                    if(panel!=Panel.Pack) throw new Exception("Mastery exit");
+                    Map();
+                    Village();
+                    Open(Panel.Tutorials);
+                    Shot("VillageHelp");
+                    break;
+                case 4:
+                    GuestAction("Back to free play");
+                    if(panel!=Panel.Map || !Save()) throw new Exception("Save after help");
+                    Settings();
+                    break;
+                case 5:
+                    if(!saveStatus.text.Contains(SavedValleyLabel)) throw new Exception("Checkpoint context "+saveStatus.text);
+                    Shot("Checkpoint");
+                    break;
+                case 6:
+                    PressDialog("Lighting");
+                    break;
+                case 7: Shot("Lighting"); break;
+                case 8:
+                    PressDialog("Close");
+                    PressDialog("Restore save");
+                    if(panel!=Panel.Map || !overview) throw new Exception("Expected village restore");
+                    site=0;
+                    Open(Panel.Remove);
+                    break;
+                case 9:
+                    if(dialogRoot.Q<Button>("Confirm").enabledSelf) throw new Exception("Protected hall");
+                    Shot("Protected");
+                    break;
+                case 10:
+                    PressDialog("Go back");
+                    if(panel!=Panel.Map) throw new Exception("Keep hall");
+                    ConfirmFrom(Panel.StartOver);
+                    break;
+                case 11: Shot("Replace"); break;
+                case 12:
+                    var checkpoint=saved;
+                    PressDialog("Go back");
+                    if(panel!=Panel.Map || saved!=checkpoint) throw new Exception("Keep checkpoint");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         void CheckConfirmationCancel()
         {
             SyncDialog();

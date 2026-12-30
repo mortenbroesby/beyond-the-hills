@@ -21,8 +21,8 @@
 .pair > .leading, .footer > .leading { margin-right: 8px; }
 .columns { flex-direction: row; }
 .columns > .leading { margin-right: 22px; }
-.message { white-space: normal; height: 74px; }
-.status { height: 46px; white-space: normal; }
+.message { white-space: normal; height: 74px; background-color: #102335; border-radius: 12px; padding: 2px 6px; }
+.status { height: 46px; white-space: normal; background-color: #102335; border-radius: 10px; color: #ffe4af; }
 .shade { background-color: rgba(3, 11, 22, 0.55); }
 .saves > .face, .pair { margin-bottom: 5px; }
 .dialog { background-color: #0d1e2e; border-radius: 18px; border-width: 1px; border-color: #dab06b; }

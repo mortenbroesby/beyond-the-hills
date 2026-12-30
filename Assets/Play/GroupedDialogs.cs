@@ -117,7 +117,7 @@ namespace Hills
                 displayedNotice=notice;
                 restoreButton.SetEnabled(saved!=null);
                 saveStatus.text=ShowingNotice ? toast :
-                    saved==null ? "Autosave every minute of valley time" : "Last save   /   "+saved.When;
+                    saved==null ? "Autosave every minute of valley time" : SavedValleyLabel+"\nSaved "+saved.When;
             }
         }
 
@@ -185,14 +185,15 @@ namespace Hills
             bool room=settings && settingsOrigin==Panel.Room;
             bool columns=settings && !narrow && !room && !scenarios;
             float width=columns || scenarios && !narrow ? 666 : narrow ? 330 : 450;
-            float height=panel==Panel.Remove ? 350 : !settings ? 230 : !playing ? 478 : (columns ? 396 : 562)+(town.StressTest ? 54 : 0);
+            bool protectedHall=panel==Panel.Remove && site==0;
+            float height=panel==Panel.Remove && !protectedHall ? 350 : !settings ? 230 : !playing ? 478 : (columns ? 396 : 562)+(town.StressTest ? 54 : 0);
             if(settings && !playing) height=scenarios ? (narrow ? 471 : 296) : columns ? 274 : 440;
             if(room) height=396;
             if(settings) height+=52;
             if(settings && cameraSettings) height+=54;
             if(panel==Panel.Settings && (!playing || cameraSettings)) height+=SettingsActionGap;
             if(panel==Panel.Settings && playing && !room) height+=columns ? 0 : 55;
-            if(panel==Panel.Lighting) { width=narrow ? 344 : 414; height=410; }
+            if(panel==Panel.Lighting) { width=narrow ? 344 : 414; height=428; }
             // Keep the frame within the safe area even on a square window.
             float unit=Mathf.Min(scale,H*scale/(height+(settings && !playing ? 18 : 70)));
             dialogSettings.scale=unit;
@@ -205,10 +206,21 @@ namespace Hills
             body.style.left=(hudOrigin.x+W*scale/2)/unit-width/2;
             body.style.top=(hudOrigin.y+H*scale/2)/unit-height/2;
             string heading=panel switch {
-                Panel.Lighting=>"Lighting", Panel.Scenarios=>"Scenarios", Panel.Settings=>"SETTINGS", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
-                Panel.Remove=>town.Sites[site].Complete ? "Demolish building" : "Cancel build", _=>"Quit"
+                Panel.Lighting=>"Lighting", Panel.Scenarios=>"Scenarios", Panel.Settings=>"Settings", Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
+                Panel.Remove=>protectedHall ? "Village hall" : town.Sites[site].Complete ? "Demolish building" : "Cancel build", _=>"Quit"
             };
-            var title=Caption(body,heading,panel==Panel.Settings ? 20 : scenarios ? 29 : narrow ? 21 : 25,"heading");
+            var crest=panel switch {
+                Panel.Remove=>MarkArt.Anvil, Panel.StartOver or Panel.Scenarios=>MarkArt.Road,
+                Panel.Quit=>MarkArt.Home, Panel.Lighting=>MarkArt.Power, _=>MarkArt.Journal
+            };
+            var tile=FjordRegion(crest);
+            var icon=new Image { image=fjordActions, pickingMode=PickingMode.Ignore };
+            icon.style.position=Position.Absolute;
+            PositionAt(icon,new Rect(11,10,42,42));
+            SetRegion(icon,new Rect(tile.x/fjordActions.width,1-tile.yMax/fjordActions.height,
+                tile.width/fjordActions.width,tile.height/fjordActions.height));
+            body.Add(icon);
+            var title=Caption(body,heading,narrow ? 22 : 25,"heading");
             if(panel==Panel.Settings) title.style.top=10;
             if(settings) Caption(body,VersionLabel,14,"version");
             else title.style.top=17;
@@ -245,7 +257,7 @@ namespace Hills
         void Group(VisualElement parent,string title)
         {
             var group=Part(parent,"group");
-            Caption(group,title,13);
+            Caption(group,title,14);
             Part(group,"rule");
         }
 
@@ -362,7 +374,7 @@ namespace Hills
                 var saves=columns ? Part(layout,"column") : layout;
                 DialogAction(saves,"Lighting",()=>Open(Panel.Lighting)).AddToClassList("tertiary");
                 Group(saves,temporary ? "TRIAL · RESETS ON EXIT" : town.StressTest ? "TEST SAVE" : "CHECKPOINT");
-                saveStatus=Caption(saves,"",16,"status");
+                saveStatus=Caption(saves,"",15,"status");
                 var buttons=columns ? saves : Part(saves,"pair");
                 DialogAction(buttons,temporary ? "Checkpoint" : "Save now",()=> { if(Save()) Notice(temporary ? "Trial checkpoint" : "Valley saved"); });
                 if(columns) buttons.AddToClassList("saves");
@@ -416,7 +428,7 @@ namespace Hills
                 blocked ? "Empty the private chests first.\n\nGuide Runa inside and move your belongings into her pack. Public goods will be crated at the gate." :
                 RemovalSummary(building);
             var description=Caption(body,message,removal ? 17 : 19,"message");
-            if(removal) description.style.height=194;
+            if(removal && site!=0) description.style.height=194;
             var footer=Part(body,"footer");
             if(blocked && site>0 && !building.Adapter && !building.Motor)
                 DialogAction(footer,"Visit chest",()=>
@@ -431,7 +443,12 @@ namespace Hills
                     }
                 });
             else ReturnAction(footer,"Go back",false);
-            DialogAction(footer,"Confirm",()=>
+            string consequence=panel switch {
+                Panel.Quit=>"Quit",
+                Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
+                _=>building.Complete ? "Demolish" : "Cancel build"
+            };
+            var confirm=DialogAction(footer,consequence,()=>
             {
                 if(panel==Panel.Quit) Application.Quit();
                 else if(panel==Panel.StartOver && town?.StressTest==true) LoadCrowd(true);
@@ -443,7 +460,9 @@ namespace Hills
                     Deselect();
                     Map();
                 }
-            },true).SetEnabled(!blocked);
+            },true);
+            confirm.name="Confirm";
+            confirm.SetEnabled(!blocked);
         }
     }
 }
