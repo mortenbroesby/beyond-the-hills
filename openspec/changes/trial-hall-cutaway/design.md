@@ -8,3 +8,5 @@ The owner wants a complete interior treatment. Build the hall walls from the ext
 
 ## Walking through
 Use direct steering at the physical gate and inside at the door cell. Carry the held input through the existing visit transition. Leave overview, button access, other buildings, automated movement and inventory rules alone. Test both directions and passing across the entrance.
+
+The map and room joysticks have different centres in portrait. Track the original press through release. Walking out keeps the room bearing in world coordinates so the next step continues away from the door. Outside and Back preserve the previous map view.

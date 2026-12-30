@@ -288,6 +288,45 @@ namespace Hills
                     if(!world.View.enabled || visit!=null) throw new Exception("Restore village after room rotation");
                     Shot("Outside");
                     break;
+                case 27:
+                    StartSettlementProof();
+                    var walker=town.Workers[town.Controlled];
+                    Advance(.05f);
+                    stickInput=Vector2.right;
+                    Advance(.05f);
+                    if(panel!=Panel.Map) throw new Exception("Passing the hall opened it");
+                    walker.X=town.HomeX;
+                    walker.Z=town.HomeZ+1;
+                    walker.OffsetX=walker.OffsetZ=0;
+                    stickOrigin=StickCentre;
+                    steering=true;
+                    for(int i=0;i<80 && panel==Panel.Map;i++)
+                    {
+                        stickInput=Vector2.down;
+                        Advance(.05f);
+                    }
+                    if(panel!=Panel.Room || !steering || visit.Feet!=visit.Door)
+                        throw new Exception($"Walk into hall at {walker.FootX},{walker.FootZ} gate {town.HomeX},{town.HomeZ} {panel}");
+                    Shot("WalkIn");
+                    break;
+                case 28:
+                    stickInput=Vector2.up;
+                    Advance(.2f);
+                    if(visit.Feet==visit.Door) throw new Exception("Continue into hall");
+                    AdvanceRoom(1);
+                    world.RotateRoom(180);
+                    AdvanceRoom(0);
+                    steering=true;
+                    stickInput=Vector2.down;
+                    Advance(.2f);
+                    AdvanceRoom(1);
+                    stickInput=Vector2.down;
+                    Advance(.05f);
+                    if(panel!=Panel.Map || visit!=null || !steering || !world.View.enabled)
+                        throw new Exception("Walk out of hall");
+                    steering=false;
+                    Shot("WalkOut");
+                    break;
             }
             return ProofAction.Hold;
         }

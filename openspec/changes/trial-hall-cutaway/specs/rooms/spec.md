@@ -12,7 +12,7 @@ The village hall SHALL open in its surroundings by default. Other rooms SHALL re
 - **THEN** the near walls and fittings cut away together, the correct lid remains selectable and ordinary storage rules apply
 
 #### Scenario: Leave
-- **WHEN** the player leaves or visits another room
+- **WHEN** the player uses Outside or visits another room
 - **THEN** the hall backdrop and activity disappear without changing the map camera or other interiors
 
 #### Scenario: Recognise the exterior indoors
@@ -24,7 +24,7 @@ The player SHALL be able to cross the main hall entrance on foot without pressin
 
 #### Scenario: Walk in and back out
 - **WHEN** a resident steers inward at the entrance and later outward at the inside threshold
-- **THEN** they enter the hall and return to the village without a separate door command
+- **THEN** they enter the hall and return to the village without a separate door command, keeping the direction of travel after a turn
 
 #### Scenario: Pass by
 - **WHEN** a resident stands still, crosses sideways or arrives on an automatic route

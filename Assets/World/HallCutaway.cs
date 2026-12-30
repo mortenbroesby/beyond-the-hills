@@ -58,9 +58,9 @@ namespace Hills
                 hallImage=new RenderTexture(width,height,16) {name="Hall surroundings",filterMode=FilterMode.Bilinear};
                 hallGround.sharedMaterial.mainTexture=hallImage;
             }
-            var rotation=inside.transform.rotation;
+            var rotation=Quaternion.Euler(0,90f*room.House.Facing,0)*inside.transform.rotation;
             // Match the footprint centre and the street-level stone step.
-            var centre=Ground(room.House.X,room.House.Z)+new Vector3(0,.12f,.54f);
+            var centre=Ground(room.House.X,room.House.Z)+Quaternion.Euler(0,90f*room.House.Facing,0)*new Vector3(0,.12f,.54f);
             var ground=hallGround.sharedMaterial;
             var right=rotation*Vector3.right;
             var front=rotation*Vector3.forward;

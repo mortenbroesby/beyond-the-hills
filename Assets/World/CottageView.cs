@@ -193,7 +193,7 @@ namespace Hills
             }
             interior.gameObject.SetActive(true);
             View.enabled=false;
-            roomYaw=Yaw;
+            roomYaw=Yaw-(BuildingModel.VillageHall(room) ? 90f*room.House.Facing : 0);
             TurnRoom(0);
             roomWalker.gameObject.SetActive(worker!=null);
             if(worker!=null)
@@ -214,6 +214,7 @@ namespace Hills
         }
 
         float roomYaw;
+        public void FaceHallExit(Site hall) => RotateMap(roomYaw+90f*hall.Facing-Yaw);
         public void TurnRoom(int steps) => RotateRoom(90f*steps);
         public void RotateRoom(float degrees)
         {
