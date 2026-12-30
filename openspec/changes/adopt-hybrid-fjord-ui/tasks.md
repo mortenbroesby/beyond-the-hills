@@ -63,3 +63,6 @@ Generated the faint plate with node Tools/satin-menu.cjs --controls. Unity 6000.
 - [x] 25. Check laid-out spacing above Scenarios and rotation in portrait, landscape and desktop player views.
 
 Unity 6000.3.31f1 ProofMac dialogs measured zero above Scenarios before the fix at 390×844. Both row checks passed after the change at 390×844, 844×390 and 1280×720. Inspected full Settings layouts and the scenario picker. Phone scenarios and dock passed, with anchored joystick through drag and release before and after founding. No physical touch or WebGL run.
+
+## Shared navigation
+- [ ] Verify the same three navigation targets before and after founding and in the mine, retaining the personal journal and role switch.

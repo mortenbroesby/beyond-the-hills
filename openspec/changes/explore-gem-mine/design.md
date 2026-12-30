@@ -77,3 +77,6 @@ The dry crossing supersedes the earlier stream and water colour requests. Remove
 ## Expedition header
 
 Decisions 26 and 27. Share Runa’s top navigation artwork, grouping and targets. Preserve the active expedition when inspecting the current gallery floor, Runa’s supplies, gem collection or settings. Limit the chart to the current gallery without revealing covered ladders or mineral rewards. No surface travel, trading or control changes through the header. Keep the mine name, depth, discoveries, feedback and explicit return and pause within reach below it.
+
+## Shared navigation revision
+Replace the standalone portrait with a pack action from the underground journal. Back from the pack returns to gemstones. Keep the expedition in place.
