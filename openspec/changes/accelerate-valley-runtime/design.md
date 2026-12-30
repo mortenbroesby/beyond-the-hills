@@ -28,3 +28,7 @@ Checkpoint writes allocated about 3.65 MB per frame in both long runs. Measure t
 ## Repeatable player comparison
 
 Building Rush starts with 32 residents, 30 sites and 12 projects. The elapsed-time validator still expects 38 sites while the frame validator expects 30. Share one explicit fixture between these modes and use its starting site count for the phase minimum. Keep the existing cross-platform settlement comparison and rejection of partial runs.
+
+## Chrome restart timing
+
+On the player from PR 526, three of four stock restart trials failed on latest or backup while other Unity jobs were running. In two further traces the browser closed before a preference write began. A longer observation saw the first 17,543-byte IndexedDB write begin 2,258 ms after the write pass message and complete at 2,346 ms. The Node timer had allowed only 2,000 ms from the console event, which occurs inside the Unity frame. Yield to a subsequent animation frame before the existing wait. Retain the cold launches and their data checks as the proof of persistence. Avoid relying on private file layouts or extending the delay for all slow devices. This addresses test ordering only. A successful in-game write does not guarantee storage has finished when a tab closes immediately.

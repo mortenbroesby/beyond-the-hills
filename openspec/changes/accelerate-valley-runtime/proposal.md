@@ -9,3 +9,5 @@ Remove repeated calculations or allocations in map creation, resident simulation
 ## Impact
 
 Assets/Simulation, Assets/World, related profiling and Tests. No economy, save format, art, input or release changes.
+
+Include the Chrome checkpoint runner in the verification scope. It must allow the Unity frame reporting success to finish before starting its persistence delay.
