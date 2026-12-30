@@ -120,7 +120,7 @@ namespace Hills
             {
                 KeyboardWalk(direction);
                 // Keep steering independent of the action button.
-                for(int i=0;i<Input.touchCount;i++)
+                for(int i=0;TouchControls && i<Input.touchCount;i++)
                 {
                     var t=Input.GetTouch(i);
                     var delta=HudPoint(t.position)-(steering ? stickOrigin : StickCentre);

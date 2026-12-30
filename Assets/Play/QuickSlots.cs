@@ -6,7 +6,7 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         const int QuickCount=6;
-        bool ShowSlotKeys => !Input.touchSupported && !ShowProofStick;
+        bool ShowSlotKeys => !TouchControls;
         // Grain is the largest stack. Larger values still display in full.
         static readonly string[] slotNumbers=new string[51];
         static string SlotNumber(int value) => (uint)value<slotNumbers.Length

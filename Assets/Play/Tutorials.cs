@@ -88,7 +88,7 @@ namespace Hills
             {
                 case 0:
                     return (MarkArt.Boot,"Take a walk",town.Walked ? "You’re moving. Walk into the mist to reveal more of the valley." :
-                        Input.touchSupported ? "Drag the stick to walk. Release it to stop." :
+                        TouchControls ? "Drag the stick to walk. Release it to stop." :
                         "Use WASD or the arrow keys. Walk into the mist to explore.",town.Walked);
                 case 1:
                     if(w.Catch || w.FishingSkill>0)

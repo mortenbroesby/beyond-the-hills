@@ -45,7 +45,7 @@ namespace Hills
 
             if(placing==Furnishing.None) WalkControls();
             float x=W/2-182,y=H-72;
-            if(placing==Furnishing.None && (Input.touchSupported || ShowProofStick) && x<136)
+            if(placing==Furnishing.None && TouchControls && x<136)
                 y=StickCentre.y-126;
             if(usingRack)
             {
