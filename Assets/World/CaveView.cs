@@ -123,6 +123,9 @@ namespace Hills
             caveStone=Keep(new Material(Resources.Load<Shader>("Cave")));
             caveStone.SetTexture("_Rock",Resources.Load<Texture2D>("MineRock"));
             caveStone.SetTexture("_Relief",Resources.Load<Texture2D>("MineRelief"));
+            var door=Draw("Mosgrim",Keep(new BuildingModel().MountainDoor()),caveStone,cavern).transform;
+            door.localPosition=new Vector3(CaveTrail.DoorX,1.05f,CaveTrail.DoorZ);
+            door.localRotation=Quaternion.LookRotation(new Vector3(.6f,0,.8f));
             var lantern=Keep(new BuildingModel().PitLantern());
             for(int i=0;i<lanterns.Length;i++)
                 lanterns[i]=Draw("Oil lantern",lantern,caveStone,cavern).transform;
@@ -178,7 +181,8 @@ namespace Hills
             if(!cavern) BuildCave(worker);
             View.enabled=false;
             cavern.gameObject.SetActive(true);
-            caveCamera.transform.rotation=View.transform.rotation;
+            // The door is set into one wall. Leave the outdoor bearing on View.
+            caveCamera.transform.rotation=Projection(0);
             entering=true;
             dripWait=2;
             caveTime=caveStride=caveWeight=0;
@@ -212,7 +216,13 @@ namespace Hills
             stillness=MoveTowards(stillness,resting ? 1 : 0,dt*(resting ? .33f : 1.4f));
             caveStone.SetFloat("_Stillness",reduced && mineFloor.Level==4 ? 1 : SmoothStep(0,1,stillness));
             Scurry(hero,dt,reduced);
-            caveCamera.transform.localPosition=hero+Vector3.up*.48f-caveCamera.transform.forward*15;
+            // Leave room under the header for the lamp and arch on arrival.
+            // Portrait already fits both the rails and the doorway.
+            float size=caveCamera.orthographicSize;
+            float landing=Vector3.Distance(hero,new Vector3(mineFloor.UpX,0,mineFloor.UpZ-1));
+            float lift=Max(0,2.4f-.8f*(size-4.35f))*SmoothStep(1,0,landing/5);
+            caveCamera.transform.localPosition=hero+Vector3.up*.48f+
+                caveCamera.transform.up*lift-caveCamera.transform.forward*15;
             caveStone.SetFloat("_Adaptation",!reduced && Lit(ValleyLight.Finish) ? Max(0,1-caveTime) : 0);
             caveStone.SetFloat("_Clock",caveTime);
             caveStone.SetVector("_Resident",new Vector4(hero.x,hero.y+.57f,hero.z,1));

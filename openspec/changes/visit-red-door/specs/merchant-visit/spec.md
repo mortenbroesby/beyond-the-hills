@@ -44,3 +44,20 @@ The post SHALL show a shared four-unit daily sale allowance and a rotating order
 #### Scenario: Rejected sale
 - **WHEN** the player cannot transfer a good or receive payment
 - **THEN** neither the order nor the allowance changes
+
+### Requirement: Mosgrim’s round door
+The mine SHALL have a physical round red door near each gallery arrival and require proximity for entry and purchases.
+
+#### Scenario: Approach the lamp
+- **WHEN** Runa arrives or walks away from the door
+- **THEN** no remote shop action or purchase is available
+- **AND** approaching before the first discovery explains the gem requirement
+
+#### Scenario: Visit the troll
+- **WHEN** Runa approaches after a discovery and chooses to enter while ready and unpaused
+- **THEN** the dim painted shop shows Mosgrim, the stone-skinned mountain troll
+- **AND** leaving restores her exact position in the same gallery without changing the existing coin and seed rules
+
+#### Scenario: Open while walking away
+- **WHEN** Runa presses F at the edge of the threshold while holding a movement key
+- **THEN** opening consumes that frame, the expedition stays still and an affordable unlocked purchase remains enabled
