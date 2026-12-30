@@ -9,4 +9,5 @@
 - Mac ProofMac `interface-motion` passed at 390×844, 844×390 and 1280×800. Chrome exercised the template with a controlled progress callback at those sizes plus 320×568 and 768×1024, with reduced motion and a simulated failure at 568×320.
 - `python3 -B Tools/test-web-assets.py --browser` passed including music and cache behaviour. Full WebGL and physical phone acceptance remain unverified.
 
-- [ ] 4. Reduce Runa’s scale and cape movement and retain the previous daylight palette remove the handheld lamp by day and check the new pairs.
+- [x] 4. Reduce Runa’s scale and cape movement and retain the previous daylight palette remove the handheld lamp by day and check the new pairs.
+  The final painted figure occupies about 18% of the portrait and 31% of the landscape source height. This is a smaller reduction than the initial design estimate. The muted study was discarded.
