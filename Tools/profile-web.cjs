@@ -23,6 +23,7 @@ async function run() {
       })
     })
     const profile = process.argv.includes('--deliveries') ? '?deliveryProfile'
+      : process.argv.includes('--villages') ? '?villageProfile'
       : process.argv.includes('--frames') ? '?frameProfile'
       : process.argv.includes('--decisions') ? '?decisionProfile' : ''
     let timer
