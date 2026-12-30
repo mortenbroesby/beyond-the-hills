@@ -66,3 +66,8 @@ ValleyBuild.ProofMac on f629dac7 passed kit-ui, offers, copper and gem-mine at 3
 ValleyBuild.ProofMac on eac1f4f7 passed lessons, actions, dock and kit-ui at 390×844, 844×390 and 1280×720. Portrait also passed boulders, studies, work-menu and first-gathering. [Player views](../../../art-direction.md) show that choosing Gather and inspecting a rock leave work unstarted. Cancel preserved the rock and resuming flint work yielded two stone. The fishing lesson resumed after save and dismissal preserved the cast. The village lesson now follows the day bar at y=72 on the portrait fixture. The care strip uses the same anchor and reserves its height when present. Its simultaneous display with the lesson was checked in code only.
 
 In dock, SoloRest, SoloDrag, SoloRelease and their Founded counterparts kept the base against the lower-left safe edge on both phone layouts. The desktop mouse layout uses the lower command row. The 1254×1254 FieldActions sheet has a 512 WebGL override and matching Illustration key. Browser streaming, physical touch and device rotation remain untested. After #557 the decoration groups use text choices while the land drawer uses painted tools.
+
+## Touch follow-up
+- [ ] Reproduce Cook and slot badges on the phone HUD.
+- [ ] Align pressed treatment and suppress touch keyboard hints.
+- [ ] Verify portrait, short landscape and desktop with the packaged player.
