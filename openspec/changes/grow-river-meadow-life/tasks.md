@@ -442,3 +442,9 @@ Desktop regressions passed for `homes`, `large-homes`, `home-life`, `joinery`, `
 **Visit evidence.** ProofMac `barrel-sauna` first failed at two guests and zero sounds. With the vent contact it passed at 1280×720, 390×844 and 844×390. Compared eight bearings, [recovery on the jetty](../../../captures/WorkShifts/SaunaRestored.jpg), [ordinary departure](../../../captures/WorkShifts/SaunaDeparted.jpg) and [early closure](../../../captures/WorkShifts/SaunaClosed.jpg). The barrel hides the seats from behind. The plume still reads over the roof unless motion is reduced.
 
 Both visitors normally sit on the same tick. The second run adds one walking tick to one visitor, checks a single seat, then saves the pair. Both runs issued one mixer request. Restoring a seated pair, closing, leaving and returning from the five quiet arrival cases issued none. Desktop `service-work`, `trade-contacts` and `bridge-margin` passed. Checked the isolated 0.25 s sound and scripted Mac windows. Physical speakers, touch devices and Web remain untested. W3 continues with power.
+
+### Power connections within W3
+
+- [ ] Q1 Compare supply, local suspension and recovery for an engine, a dynamo and a bank against the live allocation. Test fuel, pole range and protected charge.
+- [ ] Q2 Distinguish the three states with fitted rails. Check flywheel motion, local start, quiet cases, gauges, reserve, restore and repeated reads.
+- [ ] Q3 Inspect eight bearings at desktop and both phone sizes. Replay the utility yard, steam, wind, automatic feed, trade contacts and bridge.

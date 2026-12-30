@@ -127,3 +127,7 @@ Repair the player route observed during the first capacity replay. Three homes o
 ### W3 · Hear the riverside sauna open for a visit
 
 The sauna added in #589 has visible occupancy but no local sound when the first guest sits. Complete the service comparison under decision 18 with a brief steam sound. Keep the approved barrel, visitor schedule, seats and construction rules.
+
+### W3 · Read the last power connections
+
+Under decisions 17, 19, 20, 22 and 23, distinguish an available engine, dynamo or battery from one deliberately stopped or missing its connection. Preserve grid allocation, feeder reserve, boiler range, delivery and placement. Make the onset of a working steam drive audible nearby.

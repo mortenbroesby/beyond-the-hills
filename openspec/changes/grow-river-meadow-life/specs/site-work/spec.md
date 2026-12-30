@@ -264,3 +264,21 @@ The sauna SHALL signal the first seated guest once per visit using the local nat
 #### Scenario: Leave the deck
 - **WHEN** the visit ends normally or the sauna closes
 - **THEN** the seats, steam and light clear without a departure sound
+
+### Requirement: Read a drive or battery without its panel
+The village SHALL distinguish stopped and disconnected equipment from available equipment without consuming energy to draw it.
+
+#### Scenario: Lose a supply
+- **WHEN** an engine or dynamo lacks a boiler, its boiler is suspended or out of fuel, or a dynamo or battery lacks a pole in range
+- **THEN** a single rail marks the affected machine until supply returns
+- **AND** suspending that machine takes precedence with crossed rails
+
+#### Scenario: Supply without demand
+- **WHEN** a connected bank is empty, full or protecting its last quarter, or a supplied drive waits for demand
+- **THEN** the rails clear and the charge, reserve and motion agree with the live grid
+- **AND** repeated views and checkpoint recovery do not spend fuel or charge
+
+#### Scenario: Start a drive
+- **WHEN** a visible resting converter starts turning in nearby ordinary play
+- **THEN** one mechanical contact accompanies the start with no repeated sound on continued work or initial restore
+- **AND** paused, skipped, reduced, muted or distant starts do not replay later
