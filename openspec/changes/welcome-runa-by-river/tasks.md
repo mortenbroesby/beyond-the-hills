@@ -62,6 +62,8 @@ ValleyBuild.Web and Tools/web-assets.py measured 72,301,288 of 80,000,000 startu
 ## 8. Quiet Skip
 - [x] 8.1 Check hidden, reveal, timeout and fresh activation.
 - [x] 8.2 Integrate Skip with the captions while retaining Escape and normal handoff.
-- [ ] 8.3 Inspect packaged portrait, short landscape and desktop views. Record limits.
+- [x] 8.3 Inspect packaged portrait, short landscape and desktop views. Record limits.
 
 ValleyBuild.ProofMac river-opening first failed at “Skip before interaction”. With the new control the same scenario passed on Mac at 390 × 844, 844 × 390 and 1280 × 720, including the hidden press, tap release, timeout, mouse reveal, actual button submission, dissolve interruption and full arrival. The meadow scenario passed through village founding. The river captures showed bands behind Skip on bright water, prompting a smooth corner fade. The player proof supplies input states and submits UI Toolkit controls. Physical input, Safari and WebGL were not exercised.
+
+Repeated river-opening after smoothing the corner shadow. All three passed. Compare [watching](../../../captures/QuietIntro/phone-Valley.jpg) and [after a tap](../../../captures/QuietIntro/phone-Ribbon.jpg) at 390 × 844, [short landscape](../../../captures/QuietIntro/wide-Skiff.jpg) at 844 × 390 and [desktop](../../../captures/QuietIntro/desk-Skiff.jpg) at 1280 × 720. The label stays inside the upper right, clear of captions. The normal lower-left stick returns after Skip.
