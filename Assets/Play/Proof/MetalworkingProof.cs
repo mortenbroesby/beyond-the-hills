@@ -7,6 +7,8 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
+        internal bool ForgeSparks(int site) => forges[houses[site]].Sparks[0].gameObject.activeSelf;
+
         // Compare the dispatched walker's actual fitted pose and tools with Runa.
         internal void ReviewSmith(string folder,int index)
         {
@@ -72,6 +74,160 @@ namespace Hills
             var smithy=town.Sites[1];
             FrameWorkshop(smithy.X,smithy.Z,1.31f);
             Shot($"Stroke{step:D3}");
+            return ProofAction.Hold;
+        }
+
+        ProofAction CheckFurnaceContacts(int step)
+        {
+            if(step==0) return ProofAction.Hold;
+            void Check(int fires,int blows)
+            {
+                if(world.FurnaceContacts!=(fires,blows))
+                    throw new Exception($"Furnace step {step}, expected {fires}/{blows}, got {world.FurnaceContacts}");
+            }
+            void Wait(Func<bool> done)
+            {
+                for(int i=0;i<800 && !done();i++) Advance(.05f);
+                if(!done()) throw new Exception($"Furnace step {step} {town.Sites[1].Status}");
+            }
+            void Hold(int fires,int blows)
+            {
+                paused=true;
+                Advance(.5f);
+                world.Refresh(0);
+                Check(fires,blows);
+                paused=false;
+            }
+            if(step>=8 && step<=23)
+            {
+                int drive=(step-8)/4;
+                bool fast=drive>=2;
+                switch((step-8)%4)
+                {
+                    case 0:
+                        nature=true;
+                        CheckForge(new[]{1,10,15,28}[drive],false);
+                        FrameWorkshop(town.Sites[1].X,town.Sites[1].Z,2.1f);
+                        Advance(fast ? .8f : 1.2f);
+                        world.CheckForgePose(1,true,false);
+                        Check(0,0);
+                        break;
+                    case 1:
+                        Advance(fast ? .25f : .375f);
+                        world.CheckForgePose(1,true,true);
+                        Hold(0,1);
+                        Shot("Impact"+drive);
+                        break;
+                    case 2:
+                        bool sparks=true;
+                        int hits=1;
+                        for(int i=0;i<200 && !town.Sites[1].ForgeOutput;i++)
+                        {
+                            Advance(.05f);
+                            bool lit=world.ForgeSparks(1);
+                            if(!sparks && lit) hits++;
+                            sparks=lit;
+                            Check(0,hits);
+                        }
+                        if(!town.Sites[1].ForgeOutput || hits<2) throw new Exception("Incomplete hammer cycle");
+                        Shot("Output"+drive);
+                        break;
+                    case 3:
+                        var before=world.FurnaceContacts;
+                        Wait(()=>town.Iron==1);
+                        if(world.FurnaceContacts!=before || town.Ore!=0 || town.Charcoal!=0)
+                            throw new Exception("Unexpected forge collection");
+                        Shot("Delivered"+drive);
+                        break;
+                }
+                return ProofAction.Hold;
+            }
+            switch(step)
+            {
+                case 1:
+                    var valley=new Town {DayTick=1200};
+                    valley.Trees.Clear();
+                    valley.RegisterSite(new Site {Kind=Kind.Kiln,X=-5,Complete=true});
+                    valley.SetStock(Good.Log,1);
+                    StartValley(null,valley);
+                    SeedStudy(Study.Metalworking);
+                    Deselect();
+                    paused=false;
+                    speed=1;
+                    nature=true;
+                    reduced=false;
+                    FrameWorkshop(-5,0,2.4f);
+                    Advance(.05f);
+                    Check(0,0);
+                    Shot("Empty");
+                    break;
+                case 2:
+                    if(!town.OrderBatch(1)) throw new Exception("Kiln order");
+                    Wait(()=>town.Carried(Good.Log)==1);
+                    Check(0,0);
+                    Wait(()=>town.Firing(town.Sites[1]));
+                    Hold(1,0);
+                    if(!Save()) throw new Exception("Save during burn");
+                    Shot("Ignition");
+                    break;
+                case 3:
+                    StartValley(saved);
+                    paused=false;
+                    Advance(.1f);
+                    Check(0,0);
+                    town.Suspend(1);
+                    Wait(()=>town.Available(Good.Log)==1);
+                    if(town.Charcoal!=0) throw new Exception("Interrupted burn yielded charcoal");
+                    Check(0,0);
+                    Shot("Interrupted");
+                    break;
+                case 4:
+                    reduced=true;
+                    town.Suspend(1);
+                    if(!town.OrderBatch(1)) throw new Exception("Kiln restart");
+                    Wait(()=>town.Firing(town.Sites[1]));
+                    Check(1,0);
+                    break;
+                case 5:
+                    Wait(()=>town.Workers.Exists(w=>w.Metal==MetalLoad.Charcoal));
+                    Check(1,0);
+                    Shot("Charcoal");
+                    break;
+                case 6:
+                    Wait(()=>town.Charcoal==2);
+                    Check(1,0);
+                    break;
+                case 7:
+                    reduced=false;
+                    nature=false;
+                    town.SetStock(Good.Log,1);
+                    if(!town.OrderBatch(1)) throw new Exception("Muted kiln order");
+                    Wait(()=>town.Firing(town.Sites[1]));
+                    nature=true;
+                    Advance(.05f);
+                    Check(1,0);
+                    break;
+                case 24: case 25: case 26: case 27:
+                    CheckForge(1,false);
+                    nature=step!=24;
+                    if(step==25) world.Focus(12,10);
+                    reduced=step==26;
+                    if(step==27) Advance(1.6f);
+                    else { Advance(1.2f); Advance(.375f); }
+                    Check(0,0);
+                    nature=true;
+                    reduced=false;
+                    FrameWorkshop(-4,0,2.1f);
+                    Advance(.05f);
+                    Check(0,0);
+                    break;
+                case 28:
+                    town.Suspend(1);
+                    Wait(()=>town.Charcoal==1 && town.Ore==2);
+                    Check(0,0);
+                    break;
+                case 29: return ProofAction.Finish;
+            }
             return ProofAction.Hold;
         }
 

@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        enum TradeSound { Axe, Saw, Skip }
+        enum TradeSound { Axe, Saw, Skip, Kiln, Anvil }
 
         // At most one voice for each kind of contact. Simultaneous blows
         // share the nearest sound instead of adding volume across the map.
@@ -19,7 +19,7 @@ namespace Hills
             public int Played;
 #endif
         }
-        readonly Voice[] tradeVoices=new Voice[3];
+        readonly Voice[] tradeVoices=new Voice[(int)TradeSound.Anvil+1];
 
         // The woodcutter is out at the tree, away from the lodge.
         float TradeGain(TradeSound sound,Vector2 point,Site site) =>
@@ -79,6 +79,12 @@ namespace Hills
                 {
                     TradeSound.Axe => .56f*Sin(910*t)*Exp(-34*t)+.41f*n*Exp(-95*t),
                     TradeSound.Saw => (.22f*n+.64f*low)*Sin(PI*t*4)*(.74f+.26f*Sin(970*t)),
+                    TradeSound.Kiln => (.88f*low+.13f*n)*Sin(PI*t*4)*Exp(-5*t)+
+                        .39f*n*Exp(-195*Abs(t-.034f))+.27f*n*Exp(-236*Abs(t-.119f)),
+                    TradeSound.Anvil => (.39f*n+.21f*Sin(1010*t))*Exp(-112*t)+
+                        (.17f*Sin(3150*t)+.13f*Sin(5790*t))*Exp(-41*t)+
+                        (.15f*Sin(11800*t)+.12f*Sin(12430*t)+.09f*Sin(21190*t))*Exp(-19*t)+
+                        .09f*Sin(16710*t)*Exp(-14*t),
                     _ => (.38f*n+.33f*Sin(2320*t))*Exp(-54*t)+
                          (.43f*n+.45f*low)*Exp(-58*Abs(t-.061f))
                 };
@@ -89,6 +95,9 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        internal (int fires,int blows) FurnaceContacts =>
+            (tradeVoices[(int)TradeSound.Kiln].Played,tradeVoices[(int)TradeSound.Anvil].Played);
+
         internal (int axe,int saw,int skip) TradeContacts =>
             (tradeVoices[0].Played,tradeVoices[1].Played,tradeVoices[2].Played);
 #endif

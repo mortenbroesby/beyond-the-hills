@@ -76,3 +76,21 @@ The map SHALL distinguish a manual suspension from a reported production obstacl
 - **WHEN** dispatch reports a missing resource, unavailable route, full store or rack, or unpowered automatic feed
 - **THEN** a single ochre rail stands inside the yard until a new observation clears it or the player suspends the site
 - **AND** neither rail adds a delivery, obstruction, tap target or hovering marker
+
+### Requirement: Hear furnace work nearby
+The game SHALL mark an arriving kiln charge and the forge hammer hitting iron with distinct local effects.
+
+#### Scenario: Charge the kiln
+- **WHEN** a real log reaches an idle firing position within hearing range
+- **THEN** a short crackle accompanies the charge once, including with reduced motion
+- **AND** neither the journey to the kiln nor the return with two charcoal repeats the sound
+
+#### Scenario: Strike under each drive
+- **WHEN** the hand, water, electric or steam hammer reaches the iron
+- **THEN** one impact accompanies the first sparks of each stroke
+- **AND** the lift, held pose, steady reduced-motion view and finished iron are quiet
+
+#### Scenario: Listen through interruptions
+- **WHEN** the player mutes, pauses, leaves earshot, suspends a batch, skips time or restores work in progress
+- **THEN** no new sound is played for a missed contact or a repeated frame
+- **AND** ordinary input return, completion and collection remain unchanged
