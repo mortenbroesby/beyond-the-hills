@@ -28,3 +28,21 @@ A village builder SHALL learn one extra capped point from a skilled villager pro
 
 - **WHEN** a player uses Builders to assign a novice alone and then in a fresh matched village with an experienced teacher on the same cottage plan
 - **THEN** Details shows Build 1/3 and 2/3 respectively, and after clearing the appointments and restoring the taught village the third greeting names the teacher and Suggest a walk starts a joint visit
+
+### Requirement: Hear construction where it happens
+
+A nearby player with Nature sounds enabled SHALL hear the tool working wood at the crew's actual position without changing the construction clock.
+
+#### Scenario: Shape and fasten wood
+- **WHEN** a builder strikes a peg, cuts with the frame saw or pushes the plane without a hammer
+- **THEN** a wooden blow, rasp or scrape accompanies the working stroke
+- **AND** a continuous hold, return stroke or rest produces no second sound
+
+#### Scenario: Leave and return
+- **WHEN** materials are missing, a builder carries or fits timber, the site is suspended or the crew is released
+- **THEN** no new tool contact plays
+- **AND** pause, restore, mute, reduced motion and time jumps cannot queue missed contacts
+
+#### Scenario: Clear a building
+- **WHEN** a worker dismantles a shell with a hammer
+- **THEN** the hammer is heard near the shell during work and falls silent when the yard is clear

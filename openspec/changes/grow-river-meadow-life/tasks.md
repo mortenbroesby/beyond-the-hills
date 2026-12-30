@@ -325,3 +325,9 @@ Passed outdoor-work at 1280×720, 390×844 and 844×390 in the packaged Mac play
 Compare [supper reserved](../../../captures/WorkShifts/ServiceTables.jpg) with [one loaf to spare](../../../captures/WorkShifts/ServiceGuests.jpg). Two guests [shared the loaf](../../../captures/WorkShifts/ServiceMeal.jpg) with one table sound, leaving supper intact. The [tower](../../../captures/WorkShifts/ServiceStudying.jpg) lit on arrival and went dark on dismissal. The [scholar](../../../captures/WorkShifts/ServiceStudy.jpg) earned knowledge. Muting the next arrival suppressed the page turn. All three suspended sites showed crossed stands.
 
 ProofMac passed service-work at 1280×720, 390×844 and 844×390. Desktop replays passed joinery, interior-work, after-work, village-rooms, workshop-stops, trade-contacts, outdoor-work, furnace-contacts, bridge-margin and berry-stall. Auditioned the plane, page and table effects separately. The player checks count source playback. Web, physical phones and the busy settlement mix remain untested. W3 and W4 remain open.
+
+### Construction tools within W3
+
+- [ ] C1 Check blocked deliveries, staging, hammer, frame saw, fitting, interruption and completion against the working poses.
+- [ ] C2 Check planing without a loan and follow dismantling from the walk out to the clear yard.
+- [ ] C3 Audition the tools and replay recovery, sound controls, camera distance and normal work in the packaged player.
