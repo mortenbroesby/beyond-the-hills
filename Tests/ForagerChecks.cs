@@ -241,8 +241,49 @@ static class ForagerChecks
         Until(t,()=>t.Berries==1);
     }
 
+    static void Clusters()
+    {
+        for(int facing=0;facing<4;facing++)
+        {
+            var t=new Town();
+            t.Trees.Clear();
+            t.Finds.Clear();
+            Array.Fill(t.Discovered,-1);
+            var hut=new Site { Kind=Kind.Forager,X=-6,Z=-5,Facing=facing,Complete=true,MayorField=true };
+            t.Sites.Add(hut);
+            Until(t,()=>hut.Patches.Count==9 && !hut.Patches.Exists(p=>p.Pending));
+            Check(t.ValidForaging(),"Recover the automatic garden");
+            foreach(var p in hut.Patches)
+            {
+                int dx=p.X-hut.X,dz=p.Z-hut.Z;
+                Check(Math.Max(Math.Abs(dx),Math.Abs(dz))>=3,"Keep the verge clear");
+                Check(dx*(hut.GateX-hut.X)+dz*(hut.GateZ-hut.Z)<=1 || dx!=0 && dz!=0,"Open gate approach");
+                Check(hut.Patches.FindAll(q=>Math.Abs(q.X-p.X)<=1 && Math.Abs(q.Z-p.Z)<=1).Count==3,
+                    "Three loose groups with grass between them");
+            }
+        }
+
+        // Only a single square is available. Leave it to hand painting.
+        var tight=new Town();
+        tight.Trees.Clear();
+        tight.Finds.Clear();
+        Array.Fill(tight.Discovered,-1);
+        var stand=new Site { Kind=Kind.Forager,X=-6,Z=-5,Complete=true };
+        tight.Sites.Add(stand);
+        for(int x=-10;x<=-2;x++)
+        for(int z=-9;z<=-1;z++)
+            if((x!=-9 || z!=-5) && tight.GardenGround(x,z))
+                tight.Plots.Add(new Plot {GX=Town.Fine(x),GZ=Town.Fine(z),Kind=PlotKind.Flowers});
+        Until(tight,()=>tight.HutWorker(stand)?.Status=="Need clear ground");
+        Check(stand.Patches.Count==0 && tight.MarkBushes(1,new CropSquare(-9,-5)),
+            "No isolated automatic planting and hand painting remains exact");
+        Until(tight,()=>!stand.Patches[0].Pending);
+        Check(stand.Patches[0].X==-9 && stand.Patches[0].Z==-5,"Manual pick survives planting");
+    }
+
     public static void Run()
     {
+        Clusters();
         PaintedBushes();
         FarmCrew();
         FishingHandoff();

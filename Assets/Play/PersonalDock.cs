@@ -47,15 +47,16 @@ namespace Hills
         bool WorkButton(Rect r,string title,NearbyActionTarget t,bool primary,string result=null)
         {
             ActionPlate(r,r.Contains(pointer),primary);
+            string caption=primary && !fieldKit && !Input.touchSupported && !ShowProofStick ? title+"  [F]" : title;
             if(fieldKit && result!=null)
             {
-                Label(r.x+2,r.y+4,r.width-4,32,title,14,true,Ink);
+                Label(r.x+2,r.y+4,r.width-4,32,caption,14,true,Ink);
                 Label(r.x+3,r.y+35,r.width-6,38,result,13,true,Ink);
             }
-            else if(result==null) Label(r.x,r.y,r.width,r.height,title,16,true,primary ? Ink : Cream);
+            else if(result==null) Label(r.x,r.y,r.width,r.height,caption,16,true,primary ? Ink : Cream);
             else
             {
-                Label(r.x,r.y+4,r.width,29,Input.touchSupported || ShowProofStick ? title : title+"  [F]",18,true,Ink);
+                Label(r.x,r.y+4,r.width,29,caption,18,true,Ink);
                 Label(r.x,r.y+30,r.width,24,result,14,true,Ink);
             }
             return ActionAt(r,title,subject:t) && !steering && !pinching && !dragging && stickInput==Vector2.zero;
@@ -105,38 +106,39 @@ namespace Hills
             {
                 var pen=context.painter2D;
                 float right=contentRect.width-2;
+                float rise=contentRect.height-148;
                 pen.fillColor=FjordInk;
                 pen.strokeColor=Brass;
                 pen.lineWidth=1.6f;
                 pen.BeginPath();
-                pen.MoveTo(new Vector2(2,80));
-                // Stick centre in this surface is (67,80). Follow its circle,
+                pen.MoveTo(new Vector2(2,rise+80));
+                // Stick centre in this surface is (67,80 + rise). Follow its circle,
                 // then share horizontal tangents at the saddle and the rail.
-                pen.BezierCurveTo(new Vector2(2,44.1f),new Vector2(31.1f,15),new Vector2(67,15));
-                pen.BezierCurveTo(new Vector2(84,15),new Vector2(91,20),new Vector2(108,20));
-                pen.BezierCurveTo(new Vector2(133,20),new Vector2(143,2),new Vector2(178,2));
+                pen.BezierCurveTo(new Vector2(2,rise+44.1f),new Vector2(31.1f,rise+15),new Vector2(67,rise+15));
+                pen.BezierCurveTo(new Vector2(84,rise+15),new Vector2(91,rise+20),new Vector2(108,rise+20));
+                pen.BezierCurveTo(new Vector2(133,rise+20),new Vector2(143,2),new Vector2(178,2));
                 pen.LineTo(new Vector2(right-22,2));
                 pen.BezierCurveTo(new Vector2(right,2),new Vector2(right,14),new Vector2(right,28));
-                pen.LineTo(new Vector2(right,127));
-                pen.BezierCurveTo(new Vector2(right,144),new Vector2(right-6,146),new Vector2(right-20,146));
-                pen.LineTo(new Vector2(21,146));
-                pen.BezierCurveTo(new Vector2(2,146),new Vector2(2,140),new Vector2(2,123));
+                pen.LineTo(new Vector2(right,rise+127));
+                pen.BezierCurveTo(new Vector2(right,rise+144),new Vector2(right-6,rise+146),new Vector2(right-20,rise+146));
+                pen.LineTo(new Vector2(21,rise+146));
+                pen.BezierCurveTo(new Vector2(2,rise+146),new Vector2(2,rise+140),new Vector2(2,rise+123));
                 pen.ClosePath();
                 pen.Fill();
                 pen.Stroke();
             };
         }
 
-        void KitFrame()
+        void KitFrame(float rise=0)
         {
-            if(DockLeft>150) HudPanel(DockLeft-5,H-148,DockWidth+7,142);
+            if(DockLeft>150) HudPanel(DockLeft-5,H-148-rise,DockWidth+7,142+rise);
             else
             {
-                Visual<KitSurface>(new Rect(3,H-150,W-6,148));
+                Visual<KitSurface>(new Rect(3,H-150-rise,W-6,148+rise));
                 zones.Add(new Rect(3,H-130,W-6,126));
             }
-            zones.Add(new Rect(DockLeft,H-150,DockWidth,146));
-            Rule(DockLeft,H-82,DockWidth-77);
+            zones.Add(new Rect(DockLeft,H-150-rise,DockWidth,146+rise));
+            Rule(DockLeft,H-82,DockWidth-(fieldKit ? 77 : 6));
         }
 
         Rect KitAction => new Rect(W-84,H-(town.SoloJourney ? 114 : 155),77,77);
@@ -157,13 +159,23 @@ namespace Hills
             return ActionAt(hit,"Gather");
         }
 
+        void SelectionHeading(float x,float y,float width,MarkArt icon,string title,string note)
+        {
+            // Leave room for the curve under the left shoulder of the portrait header.
+            float span=Min(width-84,156);
+            float left=x+(width-span+62)/2;
+            Outline(new Rect(left-58,y+4,46,46),Pine,Brass,23);
+            ActionIcon(left-55,y+7,40,icon);
+            Label(left,y,span,25,title,18,true,Gold,titleFont);
+            Label(left,y+23,span,32,note,14,true,Cream);
+        }
+
         void PersonalDock(string activity,bool inspect=false)
         {
-            if(town.SoloJourney && MeadowControls && DockLeft<=150)
+            if(!inspect && town.SoloJourney && MeadowControls && DockLeft<=150)
             {
                 fieldKit=stackedWork=true;
                 KitFrame();
-                if(inspect) Label(DockLeft,WalkingRow,DockWidth-84,54,"Field kit",18,true,Gold,titleFont);
             }
             float x=DockLeft,width=DockWidth,y=H-80;
             float buttons=inlineWork ? 376 : narrow ? 101 : 119,primary=width-buttons-10;
@@ -213,24 +225,36 @@ namespace Hills
                 else result=t.Issue;
             }
             else if(crowd && !choosingTarget && town.SoloJourney) detail="Tap a target or choose below";
-            activityHeight=string.IsNullOrEmpty(detail) ? 0 : 36;
-            float top=(fieldKit ? H-156 : y)-activityHeight;
-            if(!inlineWork && !stackedWork) HudPanel(x,top,width,H-7-top,activityHeight);
-            else if(activityHeight>0) HudPanel(x,top,width,activityHeight);
             personalTray=true;
-            if(activityHeight>0) Label(x+4,top,width-8,activityHeight,detail,14,true,Gold);
             if(inspect)
             {
-                HudPanel(x,top-58,width,58);
-                if(Button(x+6,top-53,width/2-8,"Walk here",size:15,h:48) && resourceCell is Vector2Int walk)
+                KitFrame(58);
+                if(action is NearbyActionTarget target)
+                {
+                    var (icon,name)=target.IsFish ? (MarkArt.Fish,"Fishing spot") :
+                        target.CropPlot!=null ? (MarkArt.Wheat,target.CropPlot.Crop.ToString()) :
+                        target.Patch!=null ? (MarkArt.Seed,"Seed patch") :
+                        (MarkArt.Axe,target.Tree.Species.ToString());
+                    SelectionHeading(x,H-201,width,icon,name,detail ?? result);
+                }
+                float row=H-139;
+                if(Button(x+6,row,width/2-8,"Walk here",size:15,h:48) && resourceCell is Vector2Int walk)
                 {
                     ClearWorldChoice();
                     Notice(town.MoveTo(walk.x,walk.y));
                     return;
                 }
-                if(Button(x+width/2+2,top-53,width/2-8,"Cancel",size:15,h:48)) { ClearWorldChoice(); return; }
+                if(Button(x+width/2+2,row,width/2-8,"Cancel",size:15,h:48)) { ClearWorldChoice(); return; }
             }
-            if(crowd && choosingTarget) ChooseWork(x,top,width);
+            else
+            {
+                activityHeight=string.IsNullOrEmpty(detail) ? 0 : 36;
+                float top=(fieldKit ? H-156 : y)-activityHeight;
+                if(!inlineWork && !stackedWork) HudPanel(x,top,width,H-7-top,activityHeight);
+                else if(activityHeight>0) HudPanel(x,top,width,activityHeight);
+                if(activityHeight>0) Label(x+4,top,width-8,activityHeight,detail,14,true,Gold);
+                if(crowd && choosingTarget) ChooseWork(x,top,width);
+            }
             if(CommandSlot(x+(fieldKit ? 0 : 5),y+5,MarkArt.Pack,"Pack")) { ClearWorldChoice(); Open(Panel.Pack); return; }
             if(CommandSlot(x+(fieldKit ? KitPitch : narrow ? 55 : 63),y+5,MarkArt.Tools,"Actions"))
             {
@@ -247,9 +271,10 @@ namespace Hills
                 if(!work.Ready || !settled || outOfView)
                 {
                     zones.Add(hit);
-                    Label(hit.x+2,hit.y,hit.width-4,hit.height,result ?? WorkVerb(work),14,true,Cream);
+                    if(inspect) Outline(hit,Ink,Line,14);
+                    Label(hit.x+2,hit.y,hit.width-4,hit.height,inspect ? WorkVerb(work) : result ?? WorkVerb(work),14,true,Cream);
                 }
-                else if(WorkButton(hit,WorkVerb(work),work,true,result))
+                else if(WorkButton(hit,WorkVerb(work),work,true,inspect ? null : result))
                 {
                     string issue=town.StartNearbyAction(work,inspect,InWorkView);
                     ClearWorldChoice();

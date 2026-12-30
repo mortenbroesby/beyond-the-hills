@@ -550,8 +550,8 @@ namespace Hills
 #endif
             if(InFilm)
             {
-                if(Input.GetKeyDown(KeyCode.Escape)) EndFilm(false);
-                else RunFilm(Min(.1f,Time.unscaledDeltaTime));
+                FilmInput();
+                if(InFilm) RunFilm(Min(.1f,Time.unscaledDeltaTime));
                 return;
             }
             ReadPlayerInput();
@@ -689,6 +689,8 @@ namespace Hills
             if(town.BrokenBoulders.Count>broken)
                 Notice($"+{Town.BoulderYield} stone · {town.Workers[town.Player].Count(Good.Stone)} in pack");
             AdvanceSession(seconds);
+            if(seconds>0 && !busy && input.Drive!=Vector2.zero && panel==Panel.Map)
+                WalkIntoHall(input.Drive);
             bool steeringRuna=panel==Panel.Map && input.Drive!=Vector2.zero && town.GuidingHero;
             bool trackStep=world.TrackSteering(steeringRuna);
             UpdatePresentation(dt,elapsed ?? dt,input.FollowResident,trackStep,seconds);
@@ -1046,8 +1048,14 @@ namespace Hills
             bool up=touch ? finger.phase==TouchPhase.Ended : Input.GetMouseButtonUp(0);
             if(touch && WalkingMode && site<0)
             {
-                var delta=HudPoint(point)-StickCentre;
-                if(down && delta.magnitude<61) { steering=true; dragging=false; }
+                var delta=HudPoint(point)-(steering ? stickOrigin : StickCentre);
+                if(down && delta.magnitude<61)
+                {
+                    stickOrigin=StickCentre;
+                    stickFinger=finger.fingerId;
+                    steering=true;
+                    dragging=false;
+                }
                 if(steering)
                 {
                     if(up) steering=false;
@@ -1165,8 +1173,8 @@ namespace Hills
 
         void LandmarkCard()
         {
-            float x=(W-330)/2,y=(H-218)/2;
-            PanelSurface(new Rect(x,y,330,218));
+            float x=(W-330)/2,y=(H-258)/2+40;
+            PanelSurface(new Rect(x,y-40,330,258));
             var (name,story)=selectedPlace switch {
                 ValleyWorld.MapPlace.Clearance=>(BuildingName(clearanceKind),"This building is being taken down. Salvaged goods will be left at the gate."),
                 ValleyWorld.MapPlace.Discovery=>(Mystery(CurrentClue.Kind),CurrentClue.Kind==Secret.Cabin ?
@@ -1176,7 +1184,7 @@ namespace Hills
                     "Nils is milling grain by the river." : "The flood took the wheel from Nils’s mill."),
                 _=>("Trading post","Signe keeps the trading post. She may have a favour to ask.")
             };
-            Label(x+10,y+10,310,36,name,21,true,Gold);
+            BookHeading(new Rect(x+10,y-30,310,68),BookScene.People,name);
             Label(x+16,y+48,298,66,story,17);
             bool visit=Personal && town.GuidingHero;
             bool walk=visit && !paused && town.CanArrangePack && selectedPlace==ValleyWorld.MapPlace.Post;

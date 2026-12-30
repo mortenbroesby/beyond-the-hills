@@ -68,7 +68,25 @@ namespace Hills
             world.RoomFrame(visit,-1,false,0,reduced);
         }
 
-        int indoorFinger=-1;
+        // The room and field docks can have different centres during one held gesture.
+        Vector2 stickOrigin;
+        int stickFinger=-1;
+
+        void WalkIntoHall(Vector2 drive)
+        {
+            if(!Personal || town.Sites.Count==0) return;
+            var hall=town.Sites[0];
+            if(hall.Kind!=Kind.Hall || !hall.Complete) return;
+            var worker=town.Workers[town.Controlled];
+            var inward=new Vector2(hall.X-hall.GateX,hall.Z-hall.GateZ).normalized;
+            var offset=new Vector2(worker.FootX-hall.GateX,worker.FootZ-hall.GateZ);
+            if(Vector2.Dot(drive,inward)<.7f*drive.magnitude ||
+               Mathf.Abs(offset.x*inward.y-offset.y*inward.x)>.46f ||
+               Vector2.Dot(offset,inward)<-.28f || !town.AtDoor(hall)) return;
+            bool held=steering;
+            EnterRoom(hall);
+            steering=held;
+        }
         void InputInterior()
         {
             bool cave=panel==Panel.Cave;
@@ -85,13 +103,14 @@ namespace Hills
                 for(int i=0;i<Input.touchCount;i++)
                 {
                     var t=Input.GetTouch(i);
-                    var delta=HudPoint(t.position)-StickCentre;
+                    var delta=HudPoint(t.position)-(steering ? stickOrigin : StickCentre);
                     if(!steering && t.phase==TouchPhase.Began && delta.magnitude<61)
                     {
-                        indoorFinger=t.fingerId;
+                        stickOrigin=StickCentre;
+                        stickFinger=t.fingerId;
                         steering=true;
                     }
-                    if(!steering || t.fingerId!=indoorFinger) continue;
+                    if(!steering || t.fingerId!=stickFinger) continue;
                     dragging=false;
                     if(t.phase==TouchPhase.Ended || t.phase==TouchPhase.Canceled) steering=false;
                     else Steer(delta);
@@ -124,6 +143,11 @@ namespace Hills
             if(confirmSleep) return;
             if(visit.Merchant && world.HitMerchant(point)) { MeetMerchant(); return; }
             int cell=placing==Furnishing.None ? world.FurnitureCell(visit,point) : -1;
+            if(!villageRoom && cell<0 && placing==Furnishing.None && BuildingModel.VillageHall(visit) && world.HitHallRack(point))
+            {
+                InspectHallLogs();
+                return;
+            }
             if(!villageRoom && cell<0 && placing==Furnishing.None && visit.HasRack && world.HitRoomStock(point))
             {
                 ApproachRack();
@@ -153,6 +177,7 @@ namespace Hills
                 return;
             }
             usingRack=false;
+            if(visit.HallRack(cell)) { InspectHallLogs(); return; }
             if(visit.HasRack && visit.WorkArea(cell)) { ApproachRack(); return; }
             if(!visit.Open(cell))
             {
@@ -179,6 +204,25 @@ namespace Hills
             usingRack=false;
             roomGoal=-1;
             roomHint="";
+        }
+
+        void InspectHallLogs()
+        {
+            roomGoal=selectedFurniture=-1;
+            roomHint="";
+            usingRack=true;
+        }
+
+        void HallLogHud(float x,float y,bool still)
+        {
+            int stock=town.Available(Good.Log),held=town.Workers[town.Controlled].Count(Good.Log);
+            HudPanel(x,y-48,364,109,47);
+            Label(x,y-39,364,30,$"Shared logs · {stock}     Pack · {held}",16,true,Cream);
+            if(Button(x+8,y+8,112,"Store log",false,still && town.CanTransfer(Good.Log,false,visit),16))
+                town.Transfer(Good.Log,false,hall:visit);
+            if(Button(x+126,y+8,112,"Take log",false,still && town.CanTransfer(Good.Log,true,visit),16))
+                town.Transfer(Good.Log,true,hall:visit);
+            if(Button(x+244,y+8,112,"Done",size:16)) LeaveRack();
         }
 
         void RackHud(float x,float y,bool still)
@@ -265,6 +309,15 @@ namespace Hills
             selectedFurniture=-1;
             usingRack=false;
             if(!world.AtRoomCell(visit.Feet)) return;
+            if(visit.Feet==visit.Door && BuildingModel.VillageHall(visit) &&
+               -direction.y>=.7f*direction.magnitude)
+            {
+                bool held=steering;
+                world.FaceHallExit(visit.House);
+                Back();
+                steering=held;
+                return;
+            }
             int x=Mathf.Abs(direction.x)>.38f*direction.magnitude ? System.Math.Sign(direction.x) : 0;
             int y=Mathf.Abs(direction.y)>.38f*direction.magnitude ? -System.Math.Sign(direction.y)*visit.Width : 0;
             int start=visit.Feet;
@@ -524,6 +577,7 @@ namespace Hills
                 if(Button(x+244,y+8,112,"Outside",size:17)) Back();
                 return;
             }
+            if(usingRack && BuildingModel.VillageHall(visit)) { HallLogHud(x,y,still); return; }
             if(usingRack) { RackHud(x,y,still); return; }
             if(town.GuidingHero && house.Kind==Kind.Tavern && house.Furnished && !house.Suspended &&
                 placing==Furnishing.None && selectedFurniture<0) FestivalHud(x,house);
@@ -589,8 +643,11 @@ namespace Hills
             {
                 if(cottage && Button(x+8,y+8,102,"Place bed",false,canFurnish && visit.Beds<visit.BedLimit,16))
                     { placing=Furnishing.Bed; roomHint=""; }
+                bool hall=BuildingModel.VillageHall(visit);
+                if(hall && Button(x+8,y+8,112,"Logs",true,size:16)) InspectHallLogs();
                 if(visit.HasRack && Button(x+8,y+8,112,"Supplies",true,size:16)) ApproachRack();
-                if(Button(x+(cottage?116:visit.HasRack?126:8),y+8,cottage?122:visit.HasRack?112:230,affordable ? "Build chest" : "Need 1 plank",true,canFurnish && affordable,16))
+                bool split=visit.HasRack || hall;
+                if(Button(x+(cottage?116:split?126:8),y+8,cottage?122:split?112:230,affordable ? "Build chest" : "Need 1 plank",true,canFurnish && affordable,16))
                     { placing=Furnishing.Store; roomHint=""; }
             }
             if(Button(x+244,y+8,112,"Outside",size:17)) Back();

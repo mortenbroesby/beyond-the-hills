@@ -1,0 +1,46 @@
+## ADDED Requirements
+
+### Requirement: Village hall cutaway
+The village hall SHALL open in its surroundings by default. Other rooms SHALL retain their existing presentation.
+
+#### Scenario: Enter from the doorstep
+- **WHEN** a resident enters the village hall
+- **THEN** the landscape frames its timber interior and the chart table shows the current stock samples
+
+#### Scenario: Turn and use storage
+- **WHEN** the player rotates the hall and selects a shared chest
+- **THEN** the near walls and fittings cut away together, the correct lid remains selectable and ordinary storage rules apply
+
+#### Scenario: Leave
+- **WHEN** the player uses Outside or visits another room
+- **THEN** the hall backdrop and activity disappear without changing the map camera or other interiors
+
+#### Scenario: Recognise the exterior indoors
+- **WHEN** the player enters and looks around the hall
+- **THEN** the gables, window bays, timber framing, entrance and chart desk belong specifically to this building and the centre aisle is clear
+
+### Requirement: Walk through the village hall entrance
+The player SHALL be able to cross the main hall entrance on foot without pressing a button.
+
+#### Scenario: Walk in and back out
+- **WHEN** a resident steers inward at the entrance and later outward at the inside threshold
+- **THEN** they enter the hall and return to the village without a separate door command, keeping the direction of travel after a turn
+
+#### Scenario: Pass by
+- **WHEN** a resident stands still, crosses sideways or arrives on an automatic route
+- **THEN** the visit does not start
+
+### Requirement: Shared hall log racks
+The hall SHALL show the shared log supply on two racks beside the door with one inventory accessible from inside and outside.
+
+#### Scenario: Outside to inside
+- **WHEN** a resident gives a log at the exterior hall exchange and walks in
+- **THEN** the log is reflected on the racks and the resident can take it without a second debit
+
+#### Scenario: Inside to outside
+- **WHEN** the resident stores a log indoors and walks out
+- **THEN** the same log is available at the outside exchange and repeated exchanges cannot duplicate seeds
+
+#### Scenario: Empty or inspecting
+- **WHEN** there are no shared logs or the player only inspects the room
+- **THEN** empty racks have no decorative logs, inspection moves no goods and the entrance stays passable

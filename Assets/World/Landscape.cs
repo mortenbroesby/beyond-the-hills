@@ -749,6 +749,7 @@ namespace Hills
             {
                 int last=houses.Count-1;
                 forges.Remove(houses[last]);
+                services.Remove(houses[last]);
                 houses[last].gameObject.SetActive(false);
                 Destroy(houses[last].gameObject);
                 houses.RemoveAt(last);
@@ -795,12 +796,14 @@ namespace Hills
                     if (sameSite && stages[i].stage==stage)
                     {
                         ShowStop(i,site);
+                        ShowService(i,site,reduced);
                         if(forge) RunForge(houses[i],site,reduced);
                         if(!site.Complete) Assemble(i,site);
                         if(fields[i]!=null) FieldRows(houses[i],site,fields[i]);
                         continue;
                     }
                     forges.Remove(houses[i]);
+                    services.Remove(houses[i]);
 #if VALLEY_PROFILE && !UNITY_EDITOR
                     Replacements++;
                     if(OriginalDelivery) changes=true;
@@ -819,6 +822,7 @@ namespace Hills
                     houses[i]=Reservation(site);
                     assembly[i]=default;
                     fields[i]=null;
+                    ShowStop(i,site);
                     continue;
                 }
                 houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome);
@@ -834,6 +838,7 @@ namespace Hills
                 if(style.colour!=0) DressHome(houses[i],site,style);
                 Outfit(houses[i],site);
                 ShowStop(i,site);
+                ShowService(i,site,reduced);
                 if(forge) RunForge(houses[i],site,reduced);
                 if(site.Complete && site.DistrictKit) FitDistrict(houses[i],site.Kind);
                 fields[i]=site.Extended ? new FieldView(site.Field.Length) : null;

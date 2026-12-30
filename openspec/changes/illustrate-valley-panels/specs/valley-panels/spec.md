@@ -38,3 +38,14 @@ The game SHALL distinguish research, management and construction through legible
 #### Scenario: Selected study against light paper
 - **WHEN** Hospitality is selected beside River crafts
 - **THEN** the bell and bridge each show only their own painting at preview and full texture scale
+
+### Requirement: Illustrated world selections
+The game SHALL identify a selected resource, building or neighbour with artwork and a readable heading on the associated controls.
+
+#### Scenario: Inspect a resource
+- **WHEN** a player selects a tree or boulder
+- **THEN** the controls show the subject and result or blocker, and walking and cancelling remain separate from work
+
+#### Scenario: Inspect a building or person
+- **WHEN** a player selects a building or neighbour
+- **THEN** its picture or portrait accompanies the name and current information or view action and the existing dismissal remains available

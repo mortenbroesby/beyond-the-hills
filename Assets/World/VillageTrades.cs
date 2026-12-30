@@ -5,6 +5,8 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        internal const float JoineryDepth=.23f;
+
         void JoinersBench()
         {
             // Long clamps hung along the boarded side of the workshop.
@@ -15,7 +17,8 @@ namespace Hills
                 for(int end=-1;end<=1;end+=2)
                     Block(-1.267f,.83f+end*(.23f+.028f*i),z,.154f,.056f,.083f,Heart);
             }
-            // Through-tenoned bench, iron screw vise and the plane on its workpiece.
+            // Leave room on the plank floor for both feet in front of the vise.
+            int first=vertices.Count;
             for(int side=-1;side<=1;side+=2)
             {
                 for(int end=-1;end<=1;end+=2)
@@ -27,8 +30,8 @@ namespace Hills
             Log(new Vector3(-.5f,.66f,-.32f),new Vector3(-.5f,.66f,-.425f),.052f,Iron,Iron);
             Beam(new Vector3(-.61f,.52f,-.39f),new Vector3(-.39f,.8f,-.39f),.032f,Heart);
             Block(-.04f,.801f,0,1.3f,.05f,.24f,Heart);
-            Block(.13f,.87f,0,.32f,.084f,.12f,Bark);
-            Beam(new Vector3(.14f,.88f,0),new Vector3(.24f,1.025f,0),.064f,Iron);
+            for(int i=first;i<vertices.Count;i++) vertices[i]+=Vector3.forward*JoineryDepth;
+            // The moving plane is fitted separately in ShowService.
             for(int i=0;i<5;i++)
                 Beam(new Vector3(-.87f+i*.29f,.19f,.58f),new Vector3(-.67f+i*.31f,1.49f-.11f*(i%3),.95f),
                     .16f,Weather(Pine));

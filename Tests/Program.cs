@@ -49,6 +49,7 @@ if(args.Contains("--haulers")) { TimberChecks.Haulers(); return; }
 if(args.Contains("--busy-roster")) { SettlementChecks.BusyRoster(); return; }
 if(args.Contains("--autonomy")) { AutonomyChecks.Run(); return; }
 if(args.Contains("--pickup")) { BreadRouteChecks.GatePickup(); BreadRouteChecks.WaitingPickup(); return; }
+if(args.Contains("--mayor-recovery")) { PlanningChecks.Recovery(); return; }
 if(args.Contains("--planning-trace")) { PlanningChecks.Run(); return; }
 if(args.Contains("--forecast-budget")) { ForecastBudgetChecks.Run(); return; }
 if(args.Contains("--forecast-profile")) { ForecastProfile.Run(); return; }
@@ -1181,6 +1182,22 @@ Console.WriteLine("Passed independent gardening, hand planting, steering and pla
     Check(!t.Independent && t.Fish==2 && t.Workers[t.Controlled].Task==Work.Manual,"Hold cancels next cast");
 }
 Console.WriteLine("Passed gather, harvest, recurring fishing, hold and restore.");
+
+{
+    var t=EasyStart();
+    t.SetPlanning(false);
+    var hallRoom=new RoomVisit(t.Sites[0]);
+    Check(hallRoom.Open(hallRoom.Door) && !hallRoom.Open(hallRoom.Cells-2) &&
+        !hallRoom.Open(hallRoom.Cells-hallRoom.Width+1),"Keep both hall racks clear of feet");
+    var porter=t.Workers[t.Controlled];
+    int seeds=t.FirSeeds, logs=t.Available(Good.Log);
+    Check(porter.Add(Good.Log,1,true) && t.Transfer(Good.Log,false) &&
+        t.Transfer(Good.Log,true,hall:hallRoom) && t.Transfer(Good.Log,false,hall:hallRoom) &&
+        t.Transfer(Good.Log,true) && t.Available(Good.Log)==logs && t.FirSeeds==seeds+1,
+        "One shared log exchange on either side of the door");
+    porter.X+=8;
+    Check(!t.Transfer(Good.Log,false,hall:hallRoom),"A stale hall visit cannot transfer remotely");
+}
 
 {
     var t=EasyStart();

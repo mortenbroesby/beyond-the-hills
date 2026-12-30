@@ -149,3 +149,21 @@ Use the kiln rack changing from empty to a firing log and the existing hammer dr
 The existing forager, grove and fisher replays show the staffing choices. With panels closed a forager and forester currently wait upright over the plot. Reuse the field gesture, existing actor, rod and cargo meshes. Stand off the plant and turn towards it only at the destination. Hold a steady working pose under reduced motion. Leave the staff panel and all input unchanged.
 
 Observe the previous staffed job at its actual work tile and the real change to basket, wood harvest, new cultivated tree or trout. Use the existing local trade mixer with a rustle, soil pat and small splash measured from the patch or bank. Reject travel, hall pickup, gate waits, interruption, a fresh sample and large time jumps. Exclude Runa's personal fishing game. Test orders, missing supplies or assignments, harvest and delivery with the menus closed. Inspect rotation, the ground contact and the full return trip before accepting.
+
+### W3 · From the street to the table
+
+The joinery replay shows the order and destination. The street bench currently has a plane baked into the building and the worker holds the plank throughout. Reuse the working bench plane at the same scale as construction. Rest it on the board, guide both hands on the cutting stroke, then show the existing packed furniture. Never show a second carried plank at the bench. Use the actual remaining work ticks, including powered work. Reuse the tower lamp for attendance. Draw smoke at the tavern flue only while the guests are sharing a loaf.
+
+Use local plane, page and table contacts. Sample the service at the door using the same worker predicates as the room. No first-sample or recovery sounds. Mute, pause and time jumps consume missed contacts. Keep reduced motion steady. Suspended services use the crossed stand. A refused furniture or supper order must leave the bench, table and stock untouched. Check the real plank, delivery, school progress and bread reserve in play, including interiors, matched bearings and phone views.
+
+### W3 · At the trestle
+
+The existing peg contact, three saw strokes with a rest and the unassisted plane run from the builder's timer. Tie a wooden blow, a short rasp and the joiner's scrape to these strokes. Reuse the local trade mixer, with at most one voice for each tool. Dismantling occupies a shell without a production site. Follow its worker at the gate and keep it outside rooms. Do not ring the smith's anvil for wood.
+
+Sample successive poses at the same job. Reaching the yard, raising the trestle, fetching a loan, fitting an upright, switching tools and first samples after restore are silent. Consume muted, paused, reduced and skipped beats without replay. Compare unfunded or suspended work, resumed construction, completion, hand work without a loan and dismantling. Inspect player motion at normal speed and verify sounds at the source. Keep repair, power and busy village comparisons separate.
+
+### W3 · At the yard entrance
+
+Compare [the suspended cottage](../../../captures/WorkShifts/BuildStopped.jpg) with the working foundation. Reuse the crossed rails for an explicit suspension and one rail when the next plank or stone cannot leave public stores. Ask the same question as the dispatcher, including timber and sawmill reserves. While a load is on its way, let that carrier speak for the delivery and reassess the next material on arrival. A free builder, a loaded carrier, clearing, fully staged work and an unopened personal camp have different meanings. Avoid implying a shortage from a status string or an absent crew.
+
+Use a ground contact inside the front row, clear of the gate centre and stacked goods. The two-cell cottage extends to the left. Respect facing, the farm offset and the scaled forager. Keep the reservation guide in world space while trees are being cut. Replace the stand when the stage changes and leave completed buildings to their existing rules. No simulation writes, added save fields, new models or map overlays.

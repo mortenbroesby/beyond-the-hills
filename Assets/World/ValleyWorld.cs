@@ -23,7 +23,7 @@ namespace Hills
         MaterialPropertyBlock props;
 
         T Keep<T>(T asset) where T : Object { owned.Add(asset); return asset; }
-        void OnDestroy() { foreach (var asset in owned) Destroy(asset); }
+        void OnDestroy() { ReleaseHallImage(); foreach (var asset in owned) Destroy(asset); }
 
         public void Init(Town town)
         {

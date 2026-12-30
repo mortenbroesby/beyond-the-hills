@@ -313,3 +313,37 @@ Passed furnace-contacts at 1280×720, 390×844 and 844×390 in the packaged Mac 
 **Audio.** Auditioned the three synthesized 22,050 Hz samples in isolation. Shortened the tonal part of the splash. Basket, soil and splash peaked at 0.37, 0.76 and 0.58 respectively before mixer gain. Packaged checks count calls to the local audio sources. Simultaneous village playback remains in W4.
 
 Passed outdoor-work at 1280×720, 390×844 and 844×390 in the packaged Mac player. Passed forager, fisher, grove, haul-staff, joinery, fishing-hands, carry-fish, trade-contacts, furnace-contacts and bridge-margin on desktop. Web and physical devices were not tested. W3 and W4 remain open.
+
+### Service checks within W3
+
+- [x] S1 Follow one plank to the bench and one bundle to the tavern. Check refusal, hands, tool, stroke, interruption, restore and delivery.
+- [x] S2 Verify actual school attendance and a meal from the street and room, including bread reserve and dismissal.
+- [x] S3 Audition the three sounds, inspect matched angles and phone layouts, and repeat affected player replays.
+
+**Service replay.** In a controlled River Meadow settlement, order a table and seats for the tavern. The [joiner](../../../captures/WorkShifts/ServiceStroke.jpg) stood on the raised floor with both hands within 2 cm of the grips. The first trial caught the feet below the bench floor. Moving the bench back left space for the stance. Pause and rotate in eight 45° steps. [Suspend](../../../captures/WorkShifts/ServiceClosed.jpg) to recover the plank. Restore mid-cut with reduced motion and turn it off again. The scrape stayed silent until a new stroke. Follow the [packed set](../../../captures/WorkShifts/ServiceBundle.jpg) to delivery. Five public planks became four.
+
+Compare [supper reserved](../../../captures/WorkShifts/ServiceTables.jpg) with [one loaf to spare](../../../captures/WorkShifts/ServiceGuests.jpg). Two guests [shared the loaf](../../../captures/WorkShifts/ServiceMeal.jpg) with one table sound, leaving supper intact. The [tower](../../../captures/WorkShifts/ServiceStudying.jpg) lit on arrival and went dark on dismissal. The [scholar](../../../captures/WorkShifts/ServiceStudy.jpg) earned knowledge. Muting the next arrival suppressed the page turn. All three suspended sites showed crossed stands.
+
+ProofMac passed service-work at 1280×720, 390×844 and 844×390. Desktop replays passed joinery, interior-work, after-work, village-rooms, workshop-stops, trade-contacts, outdoor-work, furnace-contacts, bridge-margin and berry-stall. Auditioned the plane, page and table effects separately. The player checks count source playback. Web, physical phones and the busy settlement mix remain untested. W3 and W4 remain open.
+
+### Construction tools within W3
+
+- [x] C1 Check blocked deliveries, staging, hammer, frame saw, fitting, interruption and completion against the working poses.
+- [x] C2 Check planing without a loan and follow dismantling from the walk out to the clear yard.
+- [x] C3 Audition the tools and replay recovery, sound controls, camera distance and normal work in the packaged player.
+
+**Construction replay.** Before the change the trestle replay reached the foundation without a sound. In the packaged Mac player the first [hammer sound](../../../captures/WorkShifts/BuildPeg.jpg) now coincides with the tool face reaching the peg. Test the hold, pause and [suspension](../../../captures/WorkShifts/BuildStopped.jpg). Recover at the peg, mute, use reduced motion, move the camera away and advance 0.6 seconds in one step. No missed contacts played. Verify the [saw in the cut](../../../captures/WorkShifts/BuildKerf.jpg), silence while [lifting the board](../../../captures/WorkShifts/BuildFitting.jpg), the [finished home](../../../captures/WorkShifts/BuildRoof.jpg), the [shell](../../../captures/WorkShifts/BuildShell.jpg) and [salvage](../../../captures/WorkShifts/BuildCleared.jpg). A separate [full roster](../../../captures/WorkShifts/BuildHand.jpg) supplied three builders for two loan hammers. The third used a plane and both loans returned.
+
+ProofMac passed trestle at 1280×720, 390×844 and 844×390. Desktop worker-motion, crew, teacher, service-work, trade-contacts, furnace-contacts, outdoor-work and bridge-margin passed. Auditioned the synthesized effects separately. Source playback checks do not measure the speaker mix. No Web or physical phone checks. A stopped foundation can still look like a pause between deliveries. Keep visible yard stops, repairs, power and busy village comparisons open under W3 and W4.
+
+### Yard stops within W3
+
+- [x] Y1 Compare missing and protected goods, a real dispatch, arrival, clearing, suspension and completion with the supply rules.
+- [x] Y2 Fit the existing stands to each yard and check four facings, pause, recovery, cancellation and resumption.
+- [x] Y3 Inspect the same site through eight camera angles and three window sizes, then repeat affected player and simulation checks.
+
+**Yard replay.** The baseline test failed when no plank was available. SupplyShiftChecks now covers protected planks, an actual warehouse delivery, the next protected stone and the sawmill's right to use that stone. Compare [available stock](../../../captures/WorkShifts/YardReady.jpg), [reserved stock](../../../captures/WorkShifts/YardProtected.jpg) and [manual suspension](../../../captures/WorkShifts/YardClosed.jpg). Save while paused, recover, turn through eight bearings including [a straight view](../../../captures/WorkShifts/YardTurn7.jpg) and [an intermediate view](../../../captures/WorkShifts/YardTurn10.jpg), then resume. The single rail returned until a plank left the hall. Compare the [stopped foundation](../../../captures/WorkShifts/YardFooting.jpg) with the [same foundation after resuming](../../../captures/WorkShifts/YardOpen.jpg).
+
+ProofMac yard-stops passed at 1280×720, 390×844 and 844×390. Used a controlled plot to check both meshes, ground, gate clearance and footprint corners in all four facings of the 20 build menu types. The separate clearing and replacement checks cover reservation and cancellation. The opening hall is outside that sweep.
+
+Passed dotnet run --project Tests -c Release and desktop trestle, bridge-margin, workshop-stops, service-work, orientation, crew and hillside. No Web or physical device checks. W3 and W4 remain open.
