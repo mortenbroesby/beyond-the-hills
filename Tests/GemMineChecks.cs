@@ -86,6 +86,43 @@ static class GemMineChecks
         c.X=x; c.Z=z;
     }
 
+    static void PostOrders()
+    {
+        var t=Town.NewValley(0);
+        var w=t.Workers[t.Controlled];
+        w.X=t.PostX;
+        w.Z=Town.PostZ+1;
+        t.SetStock(Good.Bread,3);
+        t.SetStock(Good.Copper,2);
+        t.Coins=int.MaxValue-4;
+        Check(t.AtPost && t.OrderGood==Good.Bread && t.TradeIssue(Good.Bread,false)=="Purse full" &&
+            !t.Trade(Good.Bread,false) && t.SalesLeft==4 && t.OrderLeft==2,"Protect premium payout");
+        t.Coins=0;
+        Check(t.Trade(Good.Bread,false) && t.Coins==5,"First loaf");
+        t=Restore(t);
+        Check(t.OrderLeft==1 && t.Trade(Good.Bread,false) && t.Coins==10 &&
+            t.TradePrice(Good.Bread,false)==3 && t.Trade(Good.Bread,false) && t.Coins==13,"Two premium loaves only");
+        Check(t.Trade(Good.Copper,false) && t.Coins==15,"Shared fourth sale");
+        t=Restore(t);
+        Check(t.SalesLeft==0 && !t.Trade(Good.Copper,false) && t.Available(Good.Copper)==1 &&
+            t.Trade(Good.Bread,true) && t.Coins==10 && t.ValidMarket(),"Purchases stay open");
+        t.OrderSales=3;
+        Check(!t.ValidMarket(),"Reject impossible order");
+        t.OrderSales=2;
+        t.PostSales=5;
+        Check(!t.ValidMarket(),"Reject excess sales");
+        t.PostSales=4;
+        t.Tick(Town.DaySeconds);
+        Check(t.SalesLeft==4 && t.OrderLeft==2 && t.OrderGood==Good.Flour,"Refresh demand at dawn");
+        for(int day=1;day<=9;day++)
+        {
+            t.Day=day;
+            var good=t.OrderGood;
+            Check(t.TradePrice(good,false)>Town.Price(good,false) &&
+                t.TradePrice(good,false)<=t.TradePrice(good,true),"No profitable round trip");
+        }
+    }
+
     static void CollectAndTrade()
     {
         var t=Town.NewJourney(9);
@@ -213,6 +250,7 @@ static class GemMineChecks
     {
         CheckLayout();
         CollectAndTrade();
+        PostOrders();
         var solo=Town.NewJourney(9);
         Check(solo.WalkToDungeon()=="","Start solo walk");
         solo.Tick(.5f);

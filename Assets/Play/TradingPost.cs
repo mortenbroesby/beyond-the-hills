@@ -210,9 +210,10 @@ namespace Hills
 
         void Exchange(Good good,bool buy)
         {
+            int price=town.TradePrice(good,buy);
             if(!town.Trade(good,buy)) return;
             postReceipt=(buy ? "Bought " : "Sold ")+good.ToString().ToLowerInvariant()+
-                (buy ? "  ·  −" : "  ·  +")+Town.Price(good,buy)+(Town.Price(good,buy)==1 ? " coin" : " coins");
+                (buy ? "  ·  −" : "  ·  +")+price+(price==1 ? " coin" : " coins");
             if(!Save()) postReceipt="Trade made · Could not save";
         }
 
@@ -345,21 +346,23 @@ namespace Hills
             int first=orePage ? (int)Good.Copper : 1;
             int end=orePage ? ProductionCatalog.GoodSlots : (int)Good.Copper;
             float pitch=Mathf.Min(51,(height-210)/((int)Good.Copper-1));
-            Label(x+6,y+94,120,28,"Village stock",15,true,Gold);
-            Label(x+128,y+94,198,28,"Coins per item",15,true,Gold);
+            string order=town.SalesLeft==0 ? "Sales closed · Come back tomorrow" :
+                $"Sell {town.SalesLeft} more today · "+(town.OrderLeft==0 ? "Order filled" :
+                $"{town.OrderGood} ×{town.OrderLeft}  +{town.OrderBonus} each");
+            Label(x+6,y+94,324,28,order,15,true,Gold);
             for(int i=first;i<end;i++)
             {
                 var good=(Good)i;
                 float row=y+124+pitch*(i-first);
                 Box(new Rect(x+6,row,117,pitch-4),Binding,9);
                 ItemPicture(new PackSlot {Good=good,Count=1},x+9,row+(pitch-42)/2,38);
-                Label(x+46,row,76,23,good.ToString(),15,true);
+                Label(x+46,row,76,23,good.ToString(),15,true,good==town.OrderGood && town.OrderLeft>0 ? Gold : (Color?)null);
                 Label(x+46,row+20,76,pitch-24,town.Available(good).ToString(),16,true,Gold);
                 for(int side=0;side<2;side++)
                 {
                     bool buy=side==1;
                     string issue=town.TradeIssue(good,buy);
-                    string price=(buy ? "Buy " : "Sell ")+Town.Price(good,buy);
+                    string price=(buy ? "Buy " : "Sell ")+town.TradePrice(good,buy);
                     if(Button(x+127+101*side,row,98,price,here && issue=="",true,16,pitch-4))
                     {
                         if(issue!="") postReceipt=issue;

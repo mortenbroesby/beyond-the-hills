@@ -67,6 +67,8 @@ namespace Hills
 
         internal bool ValidMarket()
         {
+            if(PostSales<0 || PostSales>DailySales || OrderSales<0 ||
+                OrderSales>OrderSize || OrderSales>PostSales) return false;
             if(MarketDay==0) return MarketSold==0 && !FurnitureKit && !HenKit;
             return OpenMeadow && MarketDay>=3 && MarketDay<=Day && MarketDay%3==0 &&
                 (MarketDay!=Day || ClockMark>=24) && MarketSold is >=1 and <=7 &&

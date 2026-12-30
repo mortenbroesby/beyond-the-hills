@@ -3003,7 +3003,7 @@ namespace Hills
                 "planning" => (0,22),
                 "knowledge" => (0,14),
                 "research-rewards" => (0,7),
-                "red-door" => (0,26),
+                "red-door" => (0,33),
                 "dock" => (0,31),
                 "hints" => (0,28),
                 "wish" => (0,10),

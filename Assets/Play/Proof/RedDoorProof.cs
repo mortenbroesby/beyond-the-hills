@@ -64,6 +64,40 @@ namespace Hills
                     if(!town.RootStart(Crop.Turnip) || town.Cave.Active) throw new Exception("Lost seeds");
                     Shot("Return");
                     break;
+                case 25:
+                    StartValley(null,Town.NewValley());
+                    town.Workers[town.Controlled].X=town.PostX;
+                    town.Workers[town.Controlled].Z=Town.PostZ+1;
+                    town.SetStock(Good.Bread,3);
+                    town.SetStock(Good.Copper,2);
+                    ShowPost();
+                    Shot("Demand");
+                    break;
+                case 26:
+                    GuestAction("Sell 5");
+                    GuestAction("Sell 5");
+                    if(town.Coins!=10 || postReceipt!="Sold bread  ·  +5 coins") throw new Exception("Premium receipt");
+                    Shot("Filled");
+                    break;
+                case 27:
+                    GuestAction("Sell 3");
+                    GuestAction("Ores");
+                    Shot("OreOrder");
+                    break;
+                case 28:
+                    GuestAction("Sell 2");
+                    if(town.Coins!=15 || town.SalesLeft!=0) throw new Exception("Ore sale");
+                    Shot("Closed");
+                    break;
+                case 29:
+                    GuestAction("Stores");
+                    GuestAction("Buy 5");
+                    if(town.Coins!=10 || town.SalesLeft!=0) throw new Exception("Buy after limit");
+                    break;
+                case 30: Back(); break;
+                case 31:
+                    if(panel==Panel.Post) throw new Exception("Post exit");
+                    break;
             }
             return ProofAction.Hold;
         }
