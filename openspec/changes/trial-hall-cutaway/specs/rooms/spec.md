@@ -29,3 +29,18 @@ The player SHALL be able to cross the main hall entrance on foot without pressin
 #### Scenario: Pass by
 - **WHEN** a resident stands still, crosses sideways or arrives on an automatic route
 - **THEN** the visit does not start
+
+### Requirement: Shared hall log racks
+The hall SHALL show the shared log supply on two racks beside the door with one inventory accessible from inside and outside.
+
+#### Scenario: Outside to inside
+- **WHEN** a resident gives a log at the exterior hall exchange and walks in
+- **THEN** the log is reflected on the racks and the resident can take it without a second debit
+
+#### Scenario: Inside to outside
+- **WHEN** the resident stores a log indoors and walks out
+- **THEN** the same log is available at the outside exchange and repeated exchanges cannot duplicate seeds
+
+#### Scenario: Empty or inspecting
+- **WHEN** there are no shared logs or the player only inspects the room
+- **THEN** empty racks have no decorative logs, inspection moves no goods and the entrance stays passable
