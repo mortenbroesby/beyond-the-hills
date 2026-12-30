@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -11,6 +12,15 @@ namespace Hills
         RenderTexture hallImage;
         float hallBearing;
         Site framedHall;
+        bool hallNight;
+        readonly List<GameObject> hiddenForHall=new();
+
+        void HideForHall(Transform root)
+        {
+            if(!root || !root.gameObject.activeSelf) return;
+            hiddenForHall.Add(root.gameObject);
+            root.gameObject.SetActive(false);
+        }
 
         // Photograph the approach only on entry or a change of view. The room still owns
         // all projection, picking and movement. Never run two cameras on idle frames.
@@ -33,14 +43,16 @@ namespace Hills
             }
             hallGround.enabled=true;
             hallFire.gameObject.SetActive(true);
-            boards.SetFloat("_Hall",1);
+            // Leave room between the lowest foundation stone and the action bar.
+            inside.orthographicSize=Max(6.14f,inside.orthographicSize);
+            boards.SetFloat("_Hall",town.MoonUp ? 2 : 1);
             float h=inside.orthographicSize,w=h*inside.aspect;
             hallGround.transform.localPosition=new Vector3(-w,-h,21);
             hallGround.transform.localScale=new Vector3(2*w,2*h,1);
             float scale=Min(.5f,768f/Max(inside.pixelWidth,inside.pixelHeight));
             int width=Max(1,RoundToInt(inside.pixelWidth*scale)),height=Max(1,RoundToInt(inside.pixelHeight*scale));
             if(hallImage && (hallImage.width!=width || hallImage.height!=height)) ReleaseHallImage();
-            if(hallImage && hallImage.IsCreated() && framedHall==room.House && hallBearing==roomYaw) return;
+            if(hallImage && hallImage.IsCreated() && framedHall==room.House && hallBearing==roomYaw && hallNight==town.MoonUp) return;
             if(!hallImage)
             {
                 hallImage=new RenderTexture(width,height,16) {name="Hall surroundings",filterMode=FilterMode.Bilinear};
@@ -62,19 +74,23 @@ namespace Hills
             hallView.transform.SetPositionAndRotation(centre-rotation*Vector3.forward*105,rotation);
             hallView.orthographicSize=h*.49f;
             hallView.targetTexture=hallImage;
-            var roof=houses.Count>0 && houses[0] ? houses[0].gameObject : null;
-            bool visible=roof && roof.activeSelf;
             try
             {
-                if(visible) roof.SetActive(false);
+                // Capture scenery only. A frozen visitor can otherwise protrude
+                // through the steps or duplicate the resident walking indoors.
+                if(houses.Count>0) HideForHall(houses[0]);
+                foreach(var walker in walkers) HideForHall(walker.Root);
+                foreach(var child in young) HideForHall(child);
                 hallView.Render();
+                hallNight=town.MoonUp;
                 hallBearing=roomYaw;
                 framedHall=room.House;
             }
             finally
             {
                 hallView.targetTexture=null;
-                if(visible) roof.SetActive(true);
+                foreach(var part in hiddenForHall) if(part) part.SetActive(true);
+                hiddenForHall.Clear();
             }
         }
 

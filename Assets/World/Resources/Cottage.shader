@@ -56,7 +56,8 @@ Shader "Valley/Cottage" {
             float2 shaft=abs(float2(abs(bay.x)-2.03,bay.y-1.42));
             float sun=(1-smoothstep(.42,.60,shaft.x))*(1-smoothstep(.94,1.32,shaft.y));
             sun*=smoothstep(.0,.09,min(shaft.x,shaft.y));
-            c+=float3(.26,.17,.061)*sun;
+            if(_Hall>1.5) c*=float3(.58,.65,.78);
+            else c+=float3(.26,.17,.061)*sun;
             float2 oven=f-float2(_HalfSize.x-.34,0);
             c*=.77+.22*smoothstep(.1,1.6,min(_HalfSize.x-rug.x,_HalfSize.y-abs(f.y)));
             c+=float3(.54,.21,.036)*exp(-dot(oven,oven)*.79);
