@@ -66,3 +66,8 @@ The mine SHALL have a physical round red door near each gallery arrival and requ
 - **WHEN** Runa walks from the landing to the door and back on any depth
 - **THEN** the rock and floor meet on both sides without exposing the background
 - **AND** the stones leave the red door, lantern and threshold clear
+
+#### Scenario: Light the entrance
+- **WHEN** a player approaches the shop
+- **THEN** the dimmer stone shows soft cool reflections from small crystals alongside the warm lantern
+- **AND** these accents add no mining actions or rewards

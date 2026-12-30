@@ -12,6 +12,7 @@
 - [x] 4.4 Check arrival framing, inherited map views and return after the header obscured the door.
 - [x] 4.5 Reproduce keyboard entry with held movement and check the same-frame position and purchase.
 - [ ] 4.6 Fit the stonework and verify the exterior at six depths, on desktop and both phone layouts.
+- [ ] 4.7 Compare the darker crystal-lit door with the previous entrance, including reduced motion.
 ## Verification
 
 - `dotnet run --project Tests -c Release -- --gem-mine` passed. Tests cover six purchased varieties, prior gem sales, insufficient funds, full seed stores, repeat purchases, checkpoint validation and actual crop progress after planting at home.

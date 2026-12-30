@@ -29,3 +29,6 @@ The first Mac capture showed the HUD masking the entire door on wide screens. Us
 
 ## Fit the gallery wall to the door
 The packaged Threshold view shows a black wedge on the lamp side and gaps along the foot of the wall. Fit the rock to the existing door plane and extend the visible floor under the wall. Keep the lamp clear of the rock, back the joints between stones and preserve the seed, playable footprint, framing and controls. Use the same landing across the six depths.
+
+## Crystal light
+Keep the change local to the doorway. Retain the warm hanging lantern and readable red wood, soften the nearby spill, and use small decorative crystals to motivate cool violet and blue reflections on the masonry. Keep light steady in reduced motion. Do not change ore rewards, routes or visibility in the rest of the gallery.
