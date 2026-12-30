@@ -85,3 +85,5 @@ The row scan alone reduced ProfileMac median fog work from 2.419 / 2.418 to 1.52
 | Whole crossing frame p95 | 206.137 | 132.856 | 114.780 | 205.533 |
 
 The comparison build ran both implementations. Verified all cells and bounds for 27 discovery windows against Known and exact mesh streams against the original generator at eight positions, including diagonals, jumps and returns. Each mesh had 43,681–104,521 vertices. The retained checks use direct Known comparisons with empty, full and patterned bitsets in ValleyTests and forced full refreshes in VerifyTerrainWindow. Only Meadow is currently defined. No Jobs, Burst or Entities dependency was needed.
+
+- [ ] 8. Isolate travel allocations and checkpoint staging, run size and recovery checks, and compare before and after costs.

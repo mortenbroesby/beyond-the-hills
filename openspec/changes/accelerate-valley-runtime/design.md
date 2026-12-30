@@ -18,3 +18,9 @@ Revisit the [visibility trial](../measure-visibility-jobs/results.md) in a packa
 ## Terrain streaming follow-up
 
 The matched crossing trial measured roughly 129 ms of terrain streaming against 2.4 ms of fog work. Reuse unchanged sampled geometry across overlapping 24-tile camera moves. Keep data local to the current world and invalidate it on terrain rebuild or non-overlap. Preserve vertex order, water attributes, tint, normals, topology and shader-driven current. Compare actual mesh streams to full regeneration during travel, relaunch and camera jumps. Reject if output changes or retained buffers grow with travel.
+
+## Allocation follow-up
+
+The elapsed-time Mac profile showed a 17.6 MB peak allocation during camera travel. The first overlap grows a second set of terrain lists from zero. Test sizing those lists from the current window at first use, then reuse capacity. Keep the two-window limit and the single-window startup footprint.
+
+Checkpoint writes allocated about 3.65 MB per frame in both long runs. Measure the separate checkpoint cost fixture. Try renting UTF-8 staging buffers for the encode and decode phases, using only the actual byte counts. Return on every path including failed reads. Keep the JSON, gzip and base64 format, build checks, independent decoded copy, maximum lengths, malformed input handling, marker publication, fallback and durable write cadence unchanged. Compare repeated writes, switched slots and all restart checks before deciding.
