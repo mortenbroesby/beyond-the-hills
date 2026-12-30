@@ -1331,8 +1331,8 @@ namespace Hills
                         throw new Exception("Map first");
                     GuestAction("River Meadow");
                     if(panel!=Panel.Journey || highlands) throw new Exception("Start a fresh journey");
-                    var upper=hitLayer.Q<ScreenAction>("Start with a village").key.Item1;
-                    var lower=hitLayer.Q<ScreenAction>("Start as Runa").key.Item1;
+                    var upper=hitLayer.Q<ScreenAction>("Start as Runa").key.Item1;
+                    var lower=hitLayer.Q<ScreenAction>("Start with a village").key.Item1;
                     if(upper.x!=lower.x || upper.width!=lower.width || !Mathf.Approximately(upper.yMax,lower.y))
                         throw new Exception("Journey rows must meet at the divider");
                     Shot("Journey");

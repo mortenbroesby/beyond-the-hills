@@ -331,7 +331,8 @@ namespace Hills
             };
             if(!town.AtMarket)
             {
-                Body($"At the {stop} until 19:00 · Bring logs\n{LotName(town.Offer(0))} · {LotName(town.Offer(1))}\n{LotName(town.Offer(2))}");
+                string Stock(int row) => LotName(town.Offer(row))+(town.Sold(row) ? " · Sold" : "");
+                Body($"At the {stop} until 19:00 · Bring logs\n{Stock(0)}\n{Stock(1)}\n{Stock(2)}");
                 if(MailButton(x,y+235,w,"Walk to the cart",enabled:town.CanArrangePack && !town.BuildingStop && !town.SettlersComing))
                     WalkFromLetter(town.MarketX,town.MarketZ+1);
                 return;

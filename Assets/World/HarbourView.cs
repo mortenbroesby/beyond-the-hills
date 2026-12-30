@@ -49,7 +49,7 @@ namespace Hills
     {
         Mesh brokenWharf,soundWharf;
         MeshFilter willows,bend;
-        Transform freight,freightLog;
+        Transform freight,freightLog,freightFish,portBoard,starboardBoard;
 
         void Landing(int row,ref MeshFilter dock)
         {
@@ -86,6 +86,14 @@ namespace Hills
                 freightLog=Draw("Timber aboard",yardLog,solidSurface,freight).transform;
                 freightLog.localPosition=Vector3.up*.417f;
                 freightLog.localRotation=Quaternion.Euler(0,90,0);
+                freightFish=Draw("Catch aboard",trout,solidSurface,freight).transform;
+                freightFish.localPosition=Vector3.up*.344f;
+                freightFish.localRotation=Quaternion.Euler(90,0,0);
+                portBoard=Draw("Port plank",plank,solidSurface,freight).transform;
+                starboardBoard=Draw("Starboard plank",plank,solidSurface,freight).transform;
+                portBoard.localPosition=new Vector3(-.12f,.346f,-.062f);
+                starboardBoard.localPosition=new Vector3(.12f,.346f,.062f);
+                portBoard.localRotation=starboardBoard.localRotation=Quaternion.Euler(0,90,0);
             }
             // Arrival flips SkiffFrom. A moored skiff is at the start of its next crossing.
             int tick=town.SailingTicks==0 ? 0 : Town.SkiffTicks-town.SailingTicks;
@@ -98,6 +106,13 @@ namespace Hills
                 Quaternion.LookRotation(town.SkiffFrom==Town.LowerWharf ? heading : -heading));
             if(freightLog.gameObject.activeSelf==town.SkiffLoad.Empty)
                 freightLog.gameObject.SetActive(!town.SkiffLoad.Empty);
+            bool fish=town.Voyage==RiverRun.Catch, boards=town.Voyage==RiverRun.Boards;
+            if(freightFish.gameObject.activeSelf!=fish) freightFish.gameObject.SetActive(fish);
+            if(portBoard.gameObject.activeSelf!=boards)
+            {
+                portBoard.gameObject.SetActive(boards);
+                starboardBoard.gameObject.SetActive(boards);
+            }
         }
     }
 }

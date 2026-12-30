@@ -85,7 +85,7 @@ async function exercise(browser) {
       }
       for(const key of [...scenery,'Grass','Clover','WorkplaceArt'])
         assert(!requested.has(key),key+' requested before world entry')
-      await tap(195,420) // Start with a village
+      await tap(195,517) // Start with a village
       await page.waitForFunction(()=>document.querySelector('audio').paused)
       await shot(name)
       assert(sheets.includes('Grass'))
@@ -121,7 +121,7 @@ async function exercise(browser) {
   await tap(270,500) // Confirm replacement
   await tap(195,300) // River Meadow
   const applied=page.waitForEvent('console',{predicate:m=>m.text().includes('Resident detail ready'),timeout:30000})
-  await Promise.all([applied,page.touchscreen.tap(195,511)]) // Start as Runa
+  await Promise.all([applied,page.touchscreen.tap(195,431)]) // Start as Runa
   await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/Build/Art/Grass-')),null,{timeout:15000})
   await page.waitForTimeout(1200)
   await shot('replaced')

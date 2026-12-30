@@ -96,7 +96,7 @@ namespace Hills
                 bool hot=hit.Contains(pointer);
                 bool pressed=hot && Input.GetMouseButton(0);
                 if(hot) Box(hit,new Color(1,.9f,.65f,pressed ? .16f : .07f),12);
-                top+=(village ? 0 : 6)+(pressed ? 2 : 0);
+                top+=(village ? 6 : 0)+(pressed ? 2 : 0);
                 if(village)
                 {
                     if(!villageStart) villageStart=Resources.Load<Texture2D>("VillageStart");
@@ -110,15 +110,15 @@ namespace Hills
                 alignment=prior;
                 return ActionAt(hit,title);
             }
-            if(PathButton(y+194,true,"Start with a village","Build with six neighbours\nor explore as Runa."))
-            {
-                StartMeadow(true);
-                return;
-            }
-            if(PathButton(y+280,false,"Start as Runa","Explore alone. Make a fire\nor try the river."))
+            if(PathButton(y+194,false,"Start as Runa","Explore alone. Make a fire\nor try the river."))
             {
                 StartMeadow(false);
                 BeginRiver();
+                return;
+            }
+            if(PathButton(y+280,true,"Start with a village","Build with six neighbours\nor explore as Runa."))
+            {
+                StartMeadow(true);
                 return;
             }
             if(LandingButton(new Rect(x+68,y+391,216,48),"Back",false)) Back();

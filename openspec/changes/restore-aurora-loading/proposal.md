@@ -21,3 +21,8 @@ The owner wants the loading glow to come from Runa’s handheld lamp. The curren
 
 ## Softer lantern
 The owner wants the lamp closer to its original painted appearance while retaining the flame as the light source.
+
+## Scattered fireflies
+The owner wants more glowing points scattered across the night painting while keeping the softer lamp.
+
+The owner refined this choice to keep the scattered fireflies but remove sparks rising from the glass.

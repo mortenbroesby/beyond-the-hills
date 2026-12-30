@@ -14,7 +14,8 @@ namespace Hills
         public bool AtMarket => MarketOpen && GuidingHero && !SettlersComing && !BuildingStop &&
             (SquareOpen ? AtSquare : AtPost);
 
-        public Lot Offer(int row) => (Lot)(((Day/3-1)*3+row)%7);
+        static Lot OfferOn(int day,int row) => (Lot)(((day/3-1)*3+row)%7);
+        public Lot Offer(int row) => OfferOn(Day,row);
         public static int LogsFor(Lot item) => item switch {
             Lot.Pick=>3, Lot.Coat=>2, _=>1
         };
@@ -59,10 +60,15 @@ namespace Hills
                 default: return false;
             }
             w.Spend(Good.Log,LogsFor(item));
+            SellLot(row);
+            return true;
+        }
+
+        void SellLot(int row)
+        {
             if(MarketDay!=Day) MarketSold=0;
             MarketDay=Day;
             MarketSold|=1<<row;
-            return true;
         }
 
         internal bool ValidMarket()

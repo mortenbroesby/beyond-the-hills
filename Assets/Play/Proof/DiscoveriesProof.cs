@@ -101,6 +101,9 @@ namespace Hills
                     Shot("Arrival"+suffix);
                     break;
                 case 1:
+                    // On market morning Runa can still be carrying a shore catch to the hall.
+                    for(int i=0;i<800 && town.Workers[town.Player].Catch;i++) Advance(.05f);
+                    if(!town.CanArrangePack) throw new Exception("Market walk still busy");
                     if(solo) GuestAction("Journal");
                     else ShowInnPage(InnPage.Journal);
                     GuestAction("Cart in town");
