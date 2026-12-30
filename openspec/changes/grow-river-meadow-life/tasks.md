@@ -435,6 +435,10 @@ Desktop regressions passed for `homes`, `large-homes`, `home-life`, `joinery`, `
 
 ### Riverside sauna within W3
 
-- [ ] J1 Follow social time from the approach through seating and normal departure. Check one local contact on first occupancy.
-- [ ] J2 Restore a seated pair and close the sauna. Compare muted, distant, paused, skipped and reduced arrivals without delayed sound.
-- [ ] J3 Inspect the jetty at desktop and both phone sizes. Replay services and bridge clearance.
+- [x] J1 Follow social time from the approach through seating and normal departure. Check one local contact on first occupancy.
+- [x] J2 Restore a seated pair and close the sauna. Compare muted, distant, paused, skipped and reduced arrivals without delayed sound.
+- [x] J3 Inspect the jetty at desktop and both phone sizes. Replay services and bridge clearance.
+
+**Visit evidence.** ProofMac `barrel-sauna` first failed at two guests and zero sounds. With the vent contact it passed at 1280×720, 390×844 and 844×390. Compared eight bearings, [recovery on the jetty](../../../captures/WorkShifts/SaunaRestored.jpg), [ordinary departure](../../../captures/WorkShifts/SaunaDeparted.jpg) and [early closure](../../../captures/WorkShifts/SaunaClosed.jpg). The barrel hides the seats from behind. The plume still reads over the roof unless motion is reduced.
+
+Both visitors normally sit on the same tick. The second run adds one walking tick to one visitor, checks a single seat, then saves the pair. Both runs issued one mixer request. Restoring a seated pair, closing, leaving and returning from the five quiet arrival cases issued none. Desktop `service-work`, `trade-contacts` and `bridge-margin` passed. Checked the isolated 0.25 s sound and scripted Mac windows. Physical speakers, touch devices and Web remain untested. W3 continues with power.

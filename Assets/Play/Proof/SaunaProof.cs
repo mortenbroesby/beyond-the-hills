@@ -57,14 +57,44 @@ namespace Hills
                 if(!Save()) throw new Exception("Sauna save");
                 StartValley(saved);
             }
+            if(step==24) return ProofAction.Finish;
+            // Each quiet case starts from the same checkpoint just before social time.
+            if(step>=16 && step<=22) StartValley(saved);
             var sauna=town.Sites[1];
-            if(step==4)
-            {
-                for(int i=0;i<199 && Guests()<2;i++) town.Tick(.05f);
-                if(Guests()!=2) throw new Exception("Waiting for two sauna visitors: "+Guests());
-            }
             int Guests()=>town.Workers.FindAll(w=>town.SaunaSeat(w,sauna)>=0).Count;
-            if(step==16) return ProofAction.Finish;
+            world.Focus(sauna.X,sauna.Z);
+            world.SetWorkSounds(true);
+            if(step==4 || step>=16 && step<=21)
+            {
+                if(step==16) world.SetWorkSounds(false);
+                if(step==17) world.Focus(-24,-24);
+                bool quiet=step>=16 && step<=20;
+                float seconds=step switch { 18=>0f,19=>1f,_=>.05f };
+                town.Tick(.05f);
+                world.Refresh(seconds,step==20,seconds);
+                if(Guests()!=0 || !town.Workers.Exists(w=>w.Task==Work.Recreation) || world.SaunaSounds!=0)
+                    throw new Exception("Sauna approach");
+                bool single=false;
+                for(int i=0;i<199 && Guests()<2;i++)
+                {
+                    town.Tick(.05f);
+                    // Stagger the second pair by one walking tick to isolate the first seat.
+                    if(step==21 && i==0) town.Workers.Find(w=>w.Task==Work.Recreation).Steps++;
+                    single|=Guests()==1;
+                    world.Refresh(.05f,step==20,seconds);
+                    if(world.SaunaSounds!=(quiet || Guests()==0 ? 0 : 1))
+                        throw new Exception($"Sauna arrival {step}, guests {Guests()}, sounds {world.SaunaSounds}");
+                }
+                if(Guests()!=2) throw new Exception("Waiting for two sauna visitors: "+Guests());
+                world.SetWorkSounds(true);
+                if(step==21 && (!single || !Save())) throw new Exception("Occupied sauna save");
+            }
+            if(step==23)
+            {
+                for(int i=0;i<440 && Guests()>0;i++) town.Tick(.05f);
+                if(Guests()!=0 || sauna.Suspended || town.Workers.Exists(w=>w.Task==Work.Recreation))
+                    throw new Exception("Sauna visit did not end");
+            }
             if(step==13) SelectSite(1,true);
             if(step==14) { Map(); Deselect(); reduced=true; }
             if(step==15) { reduced=false; town.Suspend(1); town.Tick(.05f); }
@@ -75,10 +105,14 @@ namespace Hills
             world.Refresh(.12f,reduced);
             world.View.transform.position+=Vector3.up*.68f;
             world.UpdateAtmosphere(0,reduced,nature);
-            world.CheckSauna(1,step==3 || step==15 ? 0 : 2,reduced);
+            world.CheckSauna(1,step is 3 or 15 or 23 ? 0 : 2,reduced);
+            if(world.SaunaSounds!=(step is >=4 and <=15 or 21 ? 1 : 0))
+                throw new Exception("Repeated sauna steam "+step);
+            if(step>=16 && step<=21) return ProofAction.Hold;
             toast="";
             Shot(step switch {
                 3=>"Ready",12=>"District",13=>"Guests",14=>"Reduced",15=>"Closed",
+                22=>"Restored",23=>"Departed",
                 _=>"Barrel"+(step-4)*45
             });
             return ProofAction.Hold;

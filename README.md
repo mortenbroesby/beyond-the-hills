@@ -593,7 +593,7 @@ Leave one clear tile around the square, including beside farms and at the corner
 
 Choose **Build → Village → Riverside sauna** to unlock the plan for **40 knowledge points**. The tavern is a separate purchase. Select the sauna again to preview a nearby shore. Move or rotate the 3×3 plot so its deck faces three straight river tiles and the entrance stays on dry land. Confirm construction for **1 plank and 1 stone**.
 
-Up to two free neighbours can sit on the jetty during **Social time**. They try saunas first on odd days and other social places first on even days. Steam and a warm doorway mark a visit. Select the sauna to check seats or open **Free time**. Allow enough time for the walk from the hall. Suspending the sauna sends visitors home.
+Up to two free neighbours can sit on the jetty during **Social time**. They try saunas first on odd days and other social places first on even days. Steam and a warm doorway mark a visit. Listen nearby for a short hiss as the first guest sits. Turning off nature sounds or reducing motion keeps the arrival quiet. Select the sauna to check seats or open **Free time**. Allow enough time for the walk from the hall. Suspending the sauna sends visitors home.
 
 Choose **Build → Village → Bonfire** to place a separate 3×3 circle of benches for one spare plank. Two free neighbours can share stories there before supper and remember each other afterward. Visitors, the market and celebrations still use the square.
 
