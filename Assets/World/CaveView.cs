@@ -14,7 +14,7 @@ namespace Hills
         Transform cavern,caveHero,cavePick,mineProps,mineRails,mineCover,mineShaft;
         Camera caveCamera;
         Material caveStone;
-        readonly Transform[] lanterns=new Transform[8];
+        readonly Transform[] lanterns=new Transform[7];
         ResidentRig caveRig;
         CaveTrail mineFloor;
         readonly System.Collections.Generic.List<Transform> galleries=new();
@@ -126,6 +126,7 @@ namespace Hills
             var door=Draw("Mosgrim",Keep(new BuildingModel().MountainDoor()),caveStone,cavern).transform;
             door.localPosition=new Vector3(CaveTrail.DoorX,1.05f,CaveTrail.DoorZ);
             door.localRotation=Quaternion.LookRotation(new Vector3(.6f,0,.8f));
+            caveStone.SetVector("_Door",door.localPosition);
             var lantern=Keep(new BuildingModel().PitLantern());
             for(int i=0;i<lanterns.Length;i++)
                 lanterns[i]=Draw("Oil lantern",lantern,caveStone,cavern).transform;
@@ -216,7 +217,7 @@ namespace Hills
             stillness=MoveTowards(stillness,resting ? 1 : 0,dt*(resting ? .33f : 1.4f));
             caveStone.SetFloat("_Stillness",reduced && mineFloor.Level==4 ? 1 : SmoothStep(0,1,stillness));
             Scurry(hero,dt,reduced);
-            // Leave room under the header for the lamp and arch on arrival.
+            // Leave room under the header for the arch on arrival.
             // Portrait already fits both the rails and the doorway.
             float size=caveCamera.orthographicSize;
             float landing=Vector3.Distance(hero,new Vector3(mineFloor.UpX,0,mineFloor.UpZ-1));

@@ -388,3 +388,13 @@ Held the last frame of travel until the first draw. Both the [generator](../../.
 **Return to Runa.** The previous dock replay expected a Later prompt removed by #585. Replayed Play → River Meadow → Start as Runa through founding and the role switch at all three sizes. Checked the journal stays quiet with two unread letters. The mobile base stays in the lower-left field kit in portrait ([rest](../../../captures/WorkShifts/FuelDockSoloRest.jpg), [drag](../../../captures/WorkShifts/FuelDockSoloDrag.jpg), [release](../../../captures/WorkShifts/FuelDockSoloRelease.jpg)) and on the safe edge in landscape ([rest](../../../captures/WorkShifts/FuelDockFoundedRest.jpg), [drag](../../../captures/WorkShifts/FuelDockFoundedDrag.jpg), [release](../../../captures/WorkShifts/FuelDockFoundedRelease.jpg)). Checked both phases at both sizes. Desktop uses the mouse layout.
 
 Passed desktop bridge-margin, winding, utility-yards, wind-power, steam, workshop-stops and trade-contacts. W3 and W4 remain open.
+
+### Root crops within W3
+
+- [x] V1 Compare hoeing and the two-hand lift for carrots and potatoes, including interruption, restore and reduced motion.
+- [x] V2 Follow both baskets to the gate, check seed, pantry, grain stock and local sound boundaries.
+- [x] V3 Inspect eight bearings at desktop and phone sizes. Replay grain binding, field orders, supper and the bridge margin.
+
+ProofMac passed `carrot-lift` and `potato-lift` at 1280×720, 390×844 and 844×390. Compare the [first lift](../../../captures/WorkShifts/CarrotLow.jpg), [rising basket](../../../captures/WorkShifts/CarrotRising.jpg) and [interruption](../../../captures/WorkShifts/CarrotInterrupted.jpg) with the [potato basket](../../../captures/WorkShifts/PotatoTurn13.jpg), [last lift](../../../captures/WorkShifts/PotatoHigh.jpg) and [restored load](../../../captures/WorkShifts/PotatoReturned.jpg). Inspected eight bearings per crop and size. At Turn15 a foreground roof partly obscures the lower body. Rotation reveals the full grip. Pause, reduced motion, mute, distance, time jumps and saves during lift, carry and after delivery passed. Sound checks count local contacts. Both crops credited one mixed seed and their respective two or four portions once with grain storage full.
+
+`dotnet run --project Tests -c Release` and desktop `grain-bind`, `roots`, `fields`, `supper-plates`, `bridge-margin`, `outdoor-work` and `bread-work` passed. These were Mac windows. Web and device checks remain outside this run. Next compare public and warehouse supplies under W3.

@@ -192,3 +192,21 @@ Generator and boiler racks SHALL show actual delivered stock and distinguish a s
 - **WHEN** Runa rests, steers and releases the stick on a fresh riverbank
 - **THEN** the journal remains reachable with both letters unread and no Later prompt
 - **AND** the stick stays anchored at the lower left before and after founding
+
+### Requirement: Follow a root harvest to the gate
+
+Field carrots and potatoes SHALL visibly pass from ripe bed to hands to pantry without changing ownership early.
+
+#### Scenario: Exchange the hoe for a basket
+- **WHEN** a farmer finishes digging a ripe carrot or potato bed
+- **THEN** the hoe gives way to the correct basket, the standing plants disappear and both hands raise the load
+- **AND** the lift gives no produce or seed until work finishes, with a steady pose for reduced motion
+
+#### Scenario: Restore or suspend the lift
+- **WHEN** a partly raised basket is restored or the farm is suspended
+- **THEN** restore reconstructs the lift and interruption shows the still-ripe bed without a duplicate load
+
+#### Scenario: Deliver beside a full grain store
+- **WHEN** a farmer carries the picked basket to the farm gate
+- **THEN** the pantry receives two carrot or four potato servings and one mixed seed once, independently of grain storage
+- **AND** local soil and basket contacts follow the work without replay on pause, mute, distance, restore or time jumps

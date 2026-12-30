@@ -149,10 +149,14 @@ namespace Hills
             // ahead of the blade. A cancelled job shows all the stems again.
             int cutting=-1,gathering=-1;
             foreach(var w in town.Workers)
-                if(w.Task==Work.Harvest && w.Timer<=20 && town.Sites[w.SiteIndex]==site && Reaping(w))
+                if(w.Task==Work.Harvest && w.Timer<=20 && town.Sites[w.SiteIndex]==site)
                 {
-                    if(w.Timer<=BindTicks) gathering=w.Field;
-                    else cutting=w.Field;
+                    if(Reaping(w))
+                    {
+                        if(w.Timer<=BindTicks) gathering=w.Field;
+                        else cutting=w.Field;
+                    }
+                    else if(w.Timer<=RootLiftTicks && Digging(w)) gathering=w.Field;
                     break;
                 }
             for(int i=0;i<site.Beds.Length;i++)

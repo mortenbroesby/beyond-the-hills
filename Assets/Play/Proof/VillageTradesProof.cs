@@ -1179,7 +1179,7 @@ namespace Hills
                     Frame("ReducedCarry",3);
                     break;
                 case 25:
-                    Until(6);
+                    Until(10);
                     FrameWorkshop(x,z,1.65f);
                     world.CheckCarrot(Farmer(),false);
                     Shot("Hoe");
@@ -1437,6 +1437,175 @@ namespace Hills
         bool fieldPreviewReady;
         int bushPreviewStep;
         int beforeCottagePlanks;
+
+        ProofAction CheckRootLift(int step)
+        {
+            if(step==0) return ProofAction.Hold;
+            var crop=scenario=="carrot-lift" ? Crop.Carrot : Crop.Potato;
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginVillageProof();
+                town.Trees.Clear();
+                if(!town.Place(Kind.Farm,0,-5)) throw new Exception("Root farm");
+                town.Sites[1].Complete=true;
+                // Keep the lift clear of roofs from all eight bearings.
+                if(!town.MarkField(1,new CropSquare(4,-4,crop),new CropSquare(3,-4)))
+                    throw new Exception("Root and grain plots");
+                town.SetStock(Good.Grain,town.Available(Good.Grain)+town.SpaceFor(Good.Grain));
+                town.DayTick=1800;
+                town.Roots=town.MixedSeeds=0;
+                var plot=town.Sites[1];
+                plot.Field[0].Tilled=true;
+                plot.Beds[0]=plot.RipeAt(0);
+                if(!town.SetPlanting(1,Planting.Once)) throw new Exception("Single root harvest");
+                nature=true;
+                reduced=false;
+                world.RotateMap(90);
+                return ProofAction.Hold;
+            }
+            var farm=town.Sites[1];
+            var (x,z)=farm.BedAt(0);
+            Worker Farmer() => town.Workers.Find(w=>w.SiteIndex==1 && w.Field==0 &&
+                w.Task is Work.Harvest or Work.CarrySheaf);
+            void Until(int left)
+            {
+                for(int n=0;n<800;n++)
+                {
+                    var w=Farmer();
+                    if(left<0 ? farm.MadeToday==1 : w!=null && (left==0 ? w.Produce==crop :
+                        w.Timer==left && w.Steps==0 && w.X==x && w.Z==z)) return;
+                    Advance(.05f);
+                }
+                throw new Exception("Missing "+crop+" phase "+left+" "+farm.Status);
+            }
+            void Stock(bool delivered)
+            {
+                if(town.SpaceFor(Good.Grain)!=0 || town.Flow(0,Good.Grain).Made!=0 ||
+                    town.Roots!=(delivered ? crop.Yield() : 0) || town.MixedSeeds!=(delivered ? 1 : 0) ||
+                    farm.MadeToday!=(delivered ? 1 : 0))
+                    throw new Exception("Root custody "+town.Roots+" "+town.MixedSeeds+" "+town.SpaceFor(Good.Grain));
+            }
+            void View(string name,int phase)
+            {
+                world.Focus(x,z);
+                world.Size=zoom=narrow ? 2.4f : 1.65f;
+                world.Refresh(0,reduced);
+                world.CheckRootLift(Farmer(),crop,phase);
+                Stock(false);
+                toast="";
+                Shot(name);
+            }
+            void Restore()
+            {
+                StartValley(saved);
+                farm=town.Sites[1];
+                world.RotateMap(90-world.Yaw);
+                world.Focus(x,z);
+                if(world.OutdoorContacts!=(0,0,0)) throw new Exception("Restore noise");
+            }
+            switch(step)
+            {
+                case 2:
+                    Until(10);
+                    View("Hoe",0);
+                    if(!Save()) throw new Exception("Save at bed");
+                    break;
+                case 3:
+                    nature=false;
+                    Until(7);
+                    if(world.OutdoorContacts!=(0,0,0)) throw new Exception("Muted lift");
+                    Restore();
+                    nature=true;
+                    world.Focus(x+14,z+14);
+                    Until(-1);
+                    if(world.OutdoorContacts!=(0,0,0)) throw new Exception("Distant roots");
+                    break;
+                case 4:
+                    Restore();
+                    Advance(5);
+                    Stock(true);
+                    if(world.OutdoorContacts!=(0,0,0)) throw new Exception("Jump noise");
+                    break;
+                case 5:
+                    Restore();
+                    reduced=true;
+                    Until(8);
+                    var held=world.CheckRootLift(Farmer(),crop,1);
+                    Until(3);
+                    if(held!=world.CheckRootLift(Farmer(),crop,1)) throw new Exception("Moving steady basket");
+                    View("Steady",1);
+                    break;
+                case 6:
+                    reduced=false;
+                    Restore();
+                    Until(8);
+                    View("Low",1);
+                    if(world.OutdoorContacts!=(0,1,0)) throw new Exception("Missing hoe "+world.OutdoorContacts);
+                    break;
+                case 7:
+                    Until(5);
+                    View("Rising",1);
+                    if(!Save()) throw new Exception("Save lifted basket");
+                    break;
+                case 8:
+                    var worker=Farmer();
+                    town.Suspend(1);
+                    world.Refresh(0);
+                    world.CheckRootLift(worker,crop,3);
+                    Stock(false);
+                    if(farm.Beds[0]!=farm.RipeAt(0)) throw new Exception("Lost bed");
+                    Shot("Interrupted");
+                    break;
+                case 9:
+                    Restore();
+                    paused=true;
+                    View("Recovered",1);
+                    break;
+                case >=10 and <=17:
+                    world.RotateMap(45);
+                    Advance(.05f);
+                    if(Farmer().Timer!=5 || world.OutdoorContacts!=(0,0,0)) throw new Exception("Paused lift");
+                    View("Turn"+step,1);
+                    break;
+                case 18:
+                    paused=false;
+                    var low=world.CheckRootLift(Farmer(),crop,1);
+                    Until(1);
+                    if(world.CheckRootLift(Farmer(),crop,1).y<low.y+.15f) throw new Exception("No lift");
+                    View("High",1);
+                    break;
+                case 19:
+                    Until(0);
+                    View("Carried",2);
+                    if(!Save()) throw new Exception("Save carried basket");
+                    break;
+                case 20:
+                    Restore();
+                    View("Returned",2);
+                    break;
+                case 21:
+                    var carrier=Farmer();
+                    world.Turn(2-world.Bearing,true);
+                    world.Focus(farm.GateX,farm.GateZ);
+                    Until(-1);
+                    Stock(true);
+                    if(world.OutdoorContacts!=(1,0,0) || carrier.Produce!=Crop.None || !farm.Field[0].Spent ||
+                        !Save()) throw new Exception("Gate handoff "+world.OutdoorContacts);
+                    Shot("Delivered");
+                    break;
+                case 22:
+                    Restore();
+                    Advance(.05f);
+                    Stock(true);
+                    if(world.OutdoorContacts!=(0,0,0) || Farmer()!=null) throw new Exception("Duplicate roots");
+                    break;
+                case 23:
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
 
         ProofAction CheckRootCrops(int step)
         {

@@ -17,4 +17,8 @@ Cave HUD, illustration, persistent purchases, manual planting, growth previews, 
 
 Limit ordinary sales to the post each day and rotate a premium order to make saving for Mosgrim a choice.
 
-Replace remote entry with a lantern-lit round red door in the mine. Use the approved stone-skinned merchant and dim painted counter. A possible outdoor entrance stays outside this change.
+Replace remote entry with a crystal-lit round red door in the mine. Use the approved stone-skinned merchant and dim painted counter. A possible outdoor entrance stays outside this change.
+
+Repair the visible gaps and intersecting rock around the round door where the raised surround meets the gallery wall and floor.
+
+Give the threshold a slightly darker, more mysterious atmosphere with restrained reflected crystal colour.
