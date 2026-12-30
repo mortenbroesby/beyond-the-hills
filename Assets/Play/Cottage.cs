@@ -324,12 +324,23 @@ namespace Hills
                 town.Invite(index);
         }
 
+        void FurnishingBar(float x,float y,string hint,bool bed)
+        {
+            HudPanel(x,y-48,364,109,47);
+            var piece=placing!=Furnishing.None ? placing : selectedFurniture>=0 ?
+                (bed ? Furnishing.Bed : Furnishing.Store) : visit.House.RoomOrder;
+            var mark=piece==Furnishing.Bed ? ManagementArt.Bed : piece==Furnishing.Store ?
+                ManagementArt.Chest : ManagementArt.Construction;
+            ManagementIcon(mark,x+9,y-45,40);
+            Label(x+52,y-47,302,46,hint,Measure(hint,16,302).y>44 ? 14 : 16,true,Cream,titleFont);
+        }
+
         void VillageRoomHud(float x,float y,bool space,bool bed)
         {
             var s=visit.House;
             bool plank=town.SparePlanks>0;
             string hint;
-            Card(x,y-32,364,93);
+
             if(s.RoomOrder!=Furnishing.None)
             {
                 var worker=town.RoomBuilder(s);
@@ -347,7 +358,7 @@ namespace Hills
                 if(Button(x+8,y+8,174,chest ? "Order · 1 plank" : "Order bed",true,
                     canPlacePiece && (!chest || plank),16)) ConfirmPiece();
                 if(Button(x+188,y+8,168,"Cancel")) CancelPlacement();
-                Label(x,y-30,364,29,hint,15,true,Cream);
+                FurnishingBar(x,y,hint,bed);
                 return;
             }
             else if(selectedFurniture>=0)
@@ -373,7 +384,7 @@ namespace Hills
                 if(Button(x+(home?116:8),y+8,home?122:230,plank ? "Plan chest" : "Need 1 plank",true,
                     space && plank && !s.Suspended,16)) placing=Furnishing.Store;
             }
-            Label(x,y-30,364,29,hint,15,true,Cream);
+            FurnishingBar(x,y,hint,bed);
             if(Button(x+244,y+8,112,"Outside",size:17)) Back();
         }
 
@@ -535,8 +546,7 @@ namespace Hills
                 world.RoomStock!=null ? world.RoomStock :
                 house.HasStore ? "Blue · Public     Red · Private" :
                 town.GuidingHero ? "Steer to walk · Tap furniture to use it" : "Tap the floor to walk or furniture to use it";
-            Label(x,y-34,364,29,hint,16,true,Cream);
-            Card(x,y,364,61);
+            FurnishingBar(x,y,hint,bed);
             if(confirmSleep)
             {
                 if(Button(x+8,y+8,213,$"Sleep until {town.WakeHour:00}:00",true)) ConfirmSleep();
