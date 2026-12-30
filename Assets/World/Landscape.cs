@@ -365,23 +365,19 @@ namespace Hills
             DressWoodland();
         }
 
-        int lastRevision=-1;
+        int[] displayedRoads;
         void Roads()
         {
-            if(lastRevision==town.MapRevision) return;
-            lastRevision=town.MapRevision;
+            if(displayedRoads==town.Roads) return;
             bool dirty=false;
-            for (int z=-town.MapRadius;z<=town.MapMaxCoord;z++)
-                for (int x=-town.MapRadius;x<=town.MapMaxCoord;x++)
-                {
-                    int k=x+MapSide/2+(z+MapSide/2)*MapSide;
-                    byte built=(byte)town.RoadEdges(x,z);
-                    if(mask[k].g==built) continue;
-                    roadChanged=true;
-                    mask[k].g=built;
-                    dirty=true;
-                }
-            if (!dirty) return;
+            foreach(var (x,z,edges) in town.RoadChanges(displayedRoads))
+            {
+                mask[x+MapSide/2+(z+MapSide/2)*MapSide].g=(byte)edges;
+                dirty=true;
+            }
+            displayedRoads=town.Roads;
+            if(!dirty) return;
+            roadChanged=true;
             paths.SetPixels32(mask);
             paths.Apply();
         }

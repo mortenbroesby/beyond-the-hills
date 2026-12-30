@@ -52,6 +52,24 @@ namespace Hills
         public int RoadEdges(int x,int z) => Inside(x,z) ? EdgesAt(Roads,Cell(x,z)) : 0;
         public bool Road(int x,int z) => RoadEdges(x,z)!=0;
 
+        // BuildRoad publishes a new array only after validating the whole plan.
+        // Compare packed words so a view can update its mask without probing
+        // water and bridge access for every empty cell in the valley.
+        public IEnumerable<(int x,int z,int edges)> RoadChanges(int[] previous)
+        {
+            for(int word=0;word<RoadWords;word++)
+            {
+                int changed=Roads[word]^(previous==null ? 0 : previous[word]);
+                if(changed==0) continue;
+                for(int bit=0;bit<8;bit++)
+                {
+                    if((changed & (15<<(4*bit)))==0) continue;
+                    int cell=word*8+bit;
+                    yield return (CellX(cell),CellZ(cell),EdgesAt(Roads,cell));
+                }
+            }
+        }
+
         public bool ValidRoads() => ValidRoads(Roads);
 
         // Union each undirected edge once. Joining points already in the same
