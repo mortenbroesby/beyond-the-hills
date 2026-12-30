@@ -1289,7 +1289,7 @@ namespace Hills
                 target=cell;
                 PreviewPlan(cell);
                 if(!town.CanPlace(blueprint,cell.x,cell.y,planFacing,out bool blockedAccess,allowClearing:true))
-                    Notice(blueprint==Kind.Sawmill && town.TooCloseToHall(cell.x,cell.y,planFacing) ? "Leave 3 clear tiles from the village hall." : blockedAccess ? "Keep a path to the hall." : town.NearBridge(cell.x,cell.y,blueprint,planFacing) ? "Leave one tile by the bridge." : "Try rotating or choose a clear, level yard.");
+                    Notice(blueprint==Kind.Sawmill && town.TooCloseToHall(cell.x,cell.y,planFacing) ? "Leave 3 clear tiles from the village hall." : blockedAccess ? "Keep a path to the hall." : town.NearBridge(cell.x,cell.y,blueprint,planFacing) ? Town.BridgeWarning : "Try rotating or choose a clear, level yard.");
                 return;
             }
             float px=Screen.height/(2*world.Size);

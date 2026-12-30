@@ -65,6 +65,7 @@ namespace Hills
                 return "Stop walking to choose a site";
             if(!SoloCabin && Sites.Count>0 && Workers[Player].Room(Good.Log)==0) return "Make room for the shelter log";
             if(!YardInBounds(x,z) || !Known(x,z)) return "Choose explored ground";
+            if(NearBridge(x,z,Kind.Hall,facing)) return BridgeWarning;
             if(!LevelYard(x,z) || RiverStrip(x,z)) return "Choose level land away from water";
             var runa=Workers[Player];
             if(!ClearYard(x,z,facing,Cell(Parent(Fine(runa.X)),Parent(Fine(runa.Z))),out bool blocked,replaceStop:!SoloCabin))

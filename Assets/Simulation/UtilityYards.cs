@@ -71,6 +71,7 @@ namespace Hills
         {
             if((uint)k>(uint)Machine.Engine || !Inside(x,z)) return false;
             int side=MachineSize(k);
+            if(side>1 && NearBridge(MachineArea(k,x,z))) return false;
             for(int i=x;i<x+side;i++)
                 for(int j=z;j<z+side;j++)
                     if(!ClearPoleCell(i,j) || HasPole(i,j) || HasTurbine(i,j) ||
@@ -165,6 +166,7 @@ namespace Hills
                     (NeedsWire(k) && Wire==int.MaxValue) || Gears>int.MaxValue-gears) return "Make room in public stores";
                 return null;
             }
+            if(MachineSize(k)>1 && NearBridge(MachineArea(k,x,z))) return BridgeWarning;
             if(!MachineGround(k,x,z)) return "Choose clear level land near a path";
             return MachineMaterials(k);
         }
