@@ -1,0 +1,60 @@
+# Smarter villages
+
+[Open epic #550](https://github.com/mortenbroesby/beyond-the-hills/issues/550) · [Architecture and evidence](design.md) · [Observable requirements](specs/village-simulation/spec.md) · [VillageLab](../../../Tools/VillageLab/README.md)
+
+Planning only. Implement each numbered story as a small verified change. Commit its scope and scenarios before code. Record revision, baseline, fixture, replay command, result and remaining risk here before checking it off. Update the issue when a milestone passes on remote main. Keep the epic open until the final player trial.
+
+## M1 · Observe a decision
+
+- [ ] 1.1 Characterize the clock in ValleyStep and DailyLife. Compare one batched advance with equal individual steps and pause. Prove a delivery at SupperTick arrives after service. Record worker order and in-pass claim changes.
+- [ ] 1.2 In the headless harness observe FoodDelivery.Reserved at step entry, before ScheduleWork and at each actual receiver query. Reproduce the [windmill example](design.md#why-timing-matters) on the pinned version and add a small competing-workers fixture for future revisions. Return the live answer. Explain any fixture drift.
+- [ ] 1.3 Add opt-in, bounded decision records with a stable candidate order and explicit exclusion reasons. Run with records on and off. Require identical day hashes, claims, sampled states and random progression. The disabled path must allocate no trace objects.
+
+**Gate** — Reproduce a specific wrong answer from stale data without changing a single assignment. M2 depends on this comparison.
+
+## M2 · Share facts safely
+
+- [ ] 2.1 Extract current receiver eligibility and incoming quantities from BreadRoutes, FoodDelivery and WorkerScheduler. Test two carriers, the last slot, a cancelled job and a worker already carrying cargo. Compare the old and new answer at every decision before replacing a caller.
+- [ ] 2.2 Reconcile physical stock, commitments and reserves against existing Hall, supper and ConstructionBudget calculations. Follow one unit from source to carrier to destination through diversion and restore. Never debit a projected delivery.
+- [ ] 2.3 Introduce the second caller for log, sawmill and plank delivery. Preserve construction priorities and fuel protection. Test two projects competing for the last plank. Only generalize the facts that food and timber share.
+
+**Gate** — Food and timber use shared queries while each retains its own rules. Replay output remains identical. No parallel stock ledger.
+
+## M3 · Forecast what can finish
+
+- [ ] 3.1 After M2, compose travel, pickup, queue, recipe and final handoff times in simulation ticks. Test 3399, 3400 and 3401 against actual supper service. Check a bridge detour, disconnected gate and route changed after selection.
+- [ ] 3.2 Measure complete units deliverable before a deadline. Test shared carriers, absent baker, power loss, full output, suspended receiver, skill and batch yield. With fixed inputs compare predicted and observed completion ticks. With uncertain inputs report the assumption or unknown.
+- [ ] 3.3 Use the same calculations for a plank reaching a site. Change only a cart, crew, route or machine in each comparison. Distinguish a faster operation from an earlier usable unit. Check for double booking across parallel chains.
+
+**Gate** — Explain why a nearer receiver loses and why a faster machine can leave output unchanged. Verify with actual deliveries. Forecasting is still read-only.
+
+## M4 · Bound the cost
+
+- [ ] 4.1 After M2, profile direct reads at 8 and 32 residents, with 750 sites as a capacity test. Count scans, route calls, managed bytes, p99 tick time and memory after restore. Run independently of M3, then repeat with both M3 callers.
+- [ ] 4.2 Only where measured, compare direct reads with reuse by affected site, good and route. Force invalidation on bridge changes, suspension, crew swaps, delivery, demolition and restore. Test more than 64 sites and reuse of a removed site's index. Compare every result to a direct read.
+- [ ] 4.3 Bound work by candidate counts and use a deterministic fallback. Run five alternating Release pairs on a quiet machine. Reject reuse that fails to reduce its target work, leaks across towns, adds steady allocations or repeatedly raises p99 by more than 5%. Report noise and repeat inconclusive pairs.
+
+**Gate** — Keep direct reads when cheaper. M5 needs both forecasts and a measured budget. No wall-clock cutoff or camera-dependent economy.
+
+## M5 · Compare choices without issuing orders
+
+- [ ] 5.1 At existing dispatch points compare the current receiver with the earliest feasible complete chain. Log why a closer route loses. Respect HaulPriority, named jobs, reserves, manual orders and live eligibility. Replay with observation disabled and enabled.
+- [ ] 5.2 At existing delegated reviews compare at most three goals, food, shelter and renewable timber. Trace both GrowCommunity and NextOrder. Preserve PlanningReview versus PlanningRound and the chosen yard on blocked attempts. Use one bounded prerequisite search of at most 128 combinations. Ties keep the current feasible choice.
+- [ ] 5.3 Run the [comparison matrix](#comparison-matrix). Identify a case where current choices cause measurable harm and an alternative could have acted in time. Record the outcome to improve and protected outcomes before trialling a policy. If no such case exists, keep current choices.
+
+**Gate** — Observation changes no state. Explain one failed option and prove the proposed action has time and authority to help.
+
+## M6 · Prove a better village
+
+- [ ] 6.1 Trial one delivery rule in a controlled branch. Require fewer missed portions or fewer late usable deliveries in the declared shortage, no increase in missed meals or departures on any control seed and zero lost goods, duplicate claims or player overrides. Revert if it fails.
+- [ ] 6.2 Evaluate a mayor rule separately against the winning delivery baseline. Require the declared long-term improvement without consuming protected stock. Pause, dismiss the mayor, take control of Runa and restore mid-trip. No automatic order may survive lost authority as a new decision.
+- [ ] 6.3 Replay the accepted rules twice, including after restore. Compare headless results with packaged Mac and Web at both scales. Demonstrate the limiting step, changed outcome and immediate player intervention in play. Link evidence to River Meadow without closing its independent presentation checks.
+
+**Done** — Both callers are in use, the selected intervention improves its declared outcome, protected controls pass, CI and review pass and the integrated work is verified on main. Leave unsuccessful policy experiments documented and the affected story open.
+
+## Comparison matrix
+
+- Run `dotnet run --project Tests -c Release` and compare `--settlement-trace` and `--crowd-profile` on matched revisions. Keep the same SDK, inputs and tiering. Compare all three digests in parity stages. For changed policies require deterministic replay within each variant and report all outcome differences.
+- Use VillageLab run, replay and compare with opening.json and busy.json, 24 starts each. Pair busy with zero and four initial loaves. On Easy seed 1 inspect the actual admission check before treating a spare bed as capacity to grow. Keep Easy seed 2 as a contrast.
+- Repeat zero bread with only Bread ticks changed from 80 to 40. Run winter.json unchanged and the recipe variant separately on Normal seeds 7 and 17 for 56 days. Never pool historical fixture results with live village openings.
+- Author deterministic fixtures for one missing worker, a bridge detour, a full Hall, cancelled delivery, last plank, protected fuel, a player blueprint and mayor dismissal. Include one true shortage and one situation where no action can improve tonight. Preserve deliberately difficult starts.
