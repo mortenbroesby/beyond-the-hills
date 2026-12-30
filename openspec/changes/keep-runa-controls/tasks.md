@@ -51,5 +51,7 @@ Unity 6000.3.31f1 ProofMac with -valleyScenario role-tab and dock passed at 390�
 
 ## Upper right tab after play review
 
-- [ ] 16. Fit concept A to the navigation rim and clear the bottom tray.
-- [ ] 17. Check both roles, gestures, notices and joystick across phone and desktop.
+- [x] 16. Fit concept A to the navigation rim and clear the bottom tray.
+- [x] 17. Check both roles, gestures, notices and joystick across phone and desktop.
+
+Unity 6000.3.31f1 ProofMac with -valleyScenario role-tab and dock passed on 390×844, 844×390 and 1280×720. The established start switches by tap, swipe or shortcut handler and preserves zoom. The dock journey shows both roles after founding. VillageRole and Meet show the destination under the right navigation rim, with the equipment notice below on portrait. Solo and Founded Rest, Drag and Release show the joystick base staying against the lower left. Today and village-help passed at 390×844. Desktop and landscape needed a shorter shoulder where the header splits. Physical touch, WebGL and sustained owner play remain open.
