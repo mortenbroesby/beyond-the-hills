@@ -42,7 +42,7 @@ namespace Hills
                 TimeRow(7,"Paused",left.Ticks(SiteActivity.Paused),right.Ticks(SiteActivity.Paused));
             else Row(7,"Village fed",Fed(town.History[1]),Fed(town.History[0]),true);
             Label(x,y+226,width,32,left.Observed==0 || right.Observed==0 ? "—  No record for that day" :
-                panel==Panel.Supplies && projectPlan.HasValue ? "Preview only · No order placed" :
+                panel==Panel.Supplies && !chainFromSite && projectPlan.HasValue ? "Preview only · No order placed" :
                 "View site to change orders or staff.",15);
         }
 
@@ -59,7 +59,7 @@ namespace Hills
         string Advice(SiteActivity state) => state switch {
             SiteActivity.Logs=>chainKind==Kind.Kiln ? "Send a log to the hall for the kiln." :
                 !town.Sites.Exists(s=>s.Kind==Kind.Woodcutter && s.Complete) ? "Build a woodcutter for logs." :
-                town.CrewSize==0 ? (projectPlan.HasValue ? "Add a hauler at the woodcutter." : "Logs → View site → Crew +") : "Check racks and timber haulers.",
+                town.CrewSize==0 ? (!chainFromSite && projectPlan.HasValue ? "Add a hauler at the woodcutter." : "Logs → View site → Crew +") : "Check racks and timber haulers.",
             SiteActivity.Rack=>"Send logs to the mill or hall.",
             SiteActivity.Trees=>"Check for free mature trees.",
             SiteActivity.Order=>town.HasFuel(chainKind) || chainKind==Kind.Blacksmith &&
@@ -125,15 +125,24 @@ namespace Hills
             return count;
         }
 
-        void ChainReport(float x,float y,float width)
+        void ChainReport(float x,float y,float width,float extra)
         {
             float third=(width-8)/3;
             bool supplies=panel==Panel.Supplies;
             float tab=supplies ? (width-16)/5 : third;
+            float banner=Mathf.Max(0,extra-52);
+            if(banner>0) Panorama(supplies ? Vista.Smith : Vista.Meadow,new Rect(x,y,width,banner));
+            float top=y+banner+(banner>0 ? 6 : 0);
+            y+=extra;
             void Stage(int slot,Kind kind,string name)
             {
-                if(Button(x+slot*(tab+4),y,tab,name,chainKind==kind,size:supplies ? 14 : 16))
-                { chainKind=kind; chainSite=0; }
+                var rect=new Rect(x+slot*(tab+4),top,tab,y+44-top);
+                bool chosen=chainKind==kind;
+                Outline(rect,chosen ? Pine : FjordInk,chosen ? Gold : Brass,11,chosen ? 2 : 1);
+                float size=Mathf.Min(tab-6,rect.height-27);
+                WorkplaceArt(kind,rect.center.x-size/2,rect.y+3,size);
+                Label(rect.x,rect.yMax-25,tab,23,name,supplies ? 14 : 16,true,chosen ? Gold : Cream);
+                if(ActionAt(rect,name)) { chainKind=kind; chainSite=0; }
             }
             if(supplies)
             {
@@ -171,7 +180,7 @@ namespace Hills
             else ShiftDetail(site,x,y,width);
             if(Button(x,y+371,third,page==0?"Yesterday":"Today",false,!compareShifts && town.History.Count>0,15)) page=1-page;
             if(Button(x+third+4,y+371,third,compareShifts?"Details":"Compare",compareShifts,size:15)) compareShifts=!compareShifts;
-            if(supplies && projectPlan.HasValue)
+            if(supplies && !chainFromSite && projectPlan.HasValue)
             {
                 if(Button(x+2*third+8,y+371,third,"Projects",true,size:15)) Back();
             }

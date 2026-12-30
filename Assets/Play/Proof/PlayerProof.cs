@@ -1000,6 +1000,14 @@ namespace Hills
             }
             if(step==8)
             {
+                PressOrder(MapCommand.TraceWork);
+                RefreshScreen();
+                if(panel!=Panel.Chain || chainKind!=Kind.Bakery || chainSite!=1 || page!=0 || compareShifts)
+                    throw new Exception("Wrong bakery report");
+                Press("Check windmills");
+                if(chainKind!=Kind.Windmill) throw new Exception("Missing upstream stage");
+                Press("×");
+                if(panel!=Panel.Map || site!=2 || town.Priority!=0) throw new Exception("Lost bakery on return");
                 Advance(Town.DaySeconds);
                 PressOrder(MapCommand.Orders);
                 PressOrder(MapCommand.Priority);
@@ -1101,6 +1109,17 @@ namespace Hills
                 Press("Logs");
                 Press("View site");
                 if(site!=1 || town.CrewSize!=0 || town.Priority!=0) throw new Exception("Supplier selection");
+                PressOrder(MapCommand.TraceWork);
+                RefreshScreen();
+                if(panel!=Panel.Supplies || chainKind!=Kind.Woodcutter || page!=0 || compareShifts)
+                    throw new Exception("Wrong rack report");
+                Press("Planks");
+                Press("View site");
+                if(site!=2 || panel!=Panel.Map) throw new Exception("Missing sawmill inspector");
+                PressOrder(MapCommand.TraceWork);
+                RefreshScreen();
+                Press("Logs");
+                Press("View site");
                 PressOrder(MapCommand.MoreHauling);
                 if(town.CrewSize!=1) throw new Exception("Hire a porter from the rack");
                 Map();

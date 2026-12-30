@@ -221,6 +221,7 @@ namespace Hills
             if(p==Panel.Forge) ResetCraft();
             steering=false; stickInput=Vector2.zero;
             if(p!=Panel.Bread && p!=Panel.Chain && p!=Panel.Food) breadOrigin=null;
+            chainFromSite=false;
             orders=false; panel=p; page=0; dragging=false;
         }
         void Map()
@@ -273,6 +274,7 @@ namespace Hills
             if(panel==Panel.Requests && requestFromToday) { ShowInnPage(InnPage.Journal); return; }
             if(panel is Panel.Gathering or Panel.Requests or Panel.Restorations) { Open(Panel.Mayor); return; }
             if(panel==Panel.StaveHall) { Open(Panel.Projects); page=projectPage; return; }
+            if(chainFromSite && panel is Panel.Chain or Panel.Supplies) { Map(); return; }
             if(panel==Panel.Supplies) { Open(Panel.Projects); page=projectPage; return; }
             if(panel==Panel.Projects) { Open(projectPlan.HasValue ? Panel.Map : Panel.Overview); return; }
             if(panel==Panel.Trends) { Open(Panel.Overview); return; }

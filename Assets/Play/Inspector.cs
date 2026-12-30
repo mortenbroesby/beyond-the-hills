@@ -151,7 +151,9 @@ namespace Hills
             if(follow>=0 && !town.Workers[follow].Adventurer && town.NeighboursOpen) extra=48;
             y-=extra;
             bool mill=follow<0 && SelectedSite is { Kind:Kind.Sawmill,Complete:true } && !editingOrders && builderPosition==0;
-            float header=mill ? y-104 : y;
+            bool report=!Personal && follow<0 && ReportsWork(SelectedSite) && !editingOrders && !editingField &&
+                !staffingFarm && !staffingWorkshop && builderPosition==0 && crewSlot==0;
+            float header=y-(mill ? 104 : 0)-(report ? 62 : 0);
             HudPanel(x-10,header-5,336,260+extra+y-header,94);
             if(Dismiss(new Rect(x+264,header+2,50,44))) { CloseInspector(); return; }
 
@@ -220,19 +222,23 @@ namespace Hills
                 return Pair(0)+(people.Count>2 ? "\n"+Pair(2) : "");
             }
 
+            if(report) WorkplaceHeader(s,x,header);
             if(mill)
             {
-                Outline(new Rect(x-3,header-12,86,86),FjordInk,Brass,43,2);
-                WorkshopPicture(s.Kind,new Rect(x+7,header-3,66,66),s);
+                if(!report)
+                {
+                    Outline(new Rect(x-3,header-12,86,86),FjordInk,Brass,43,2);
+                    WorkshopPicture(s.Kind,new Rect(x+7,header-3,66,66),s);
+                }
                 MillFlow(s,x,y-4);
                 Rule(x+4,y+90,308);
             }
             else if(!Personal && s.Enterable)
             {
-                WorkshopPicture(s.Kind,new Rect(x+20,y+1,40,40),s);
-                SiteButton(MapCommand.Inside,x,y+43,80,"Inside",true,size:15);
+                if(!report) WorkshopPicture(s.Kind,new Rect(x+20,y+1,40,40),s);
+                SiteButton(MapCommand.Inside,x,header+43,80,"Inside",true,size:15);
             }
-            else WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
+            else if(!report) WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             void WelcomeButton()
             {
                 int gap=town.VisitorLoafGap;
