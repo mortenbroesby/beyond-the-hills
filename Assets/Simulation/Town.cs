@@ -5,7 +5,7 @@ namespace Hills
 {
     public enum WorkPurpose { None, Supper, Winter, Heat, Build, Help }
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Copper, Zinc, Gold }
-    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager }
+    public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager, Sauna }
     public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bonfire, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom, WildBerries, Recreation, KitchenHarvest }
 
     [Serializable]
@@ -284,13 +284,29 @@ namespace Hills
         public bool CanPlace(Kind kind,int x,int z,int facing,out bool blockedAccess,bool allowClearing=false)
         {
             blockedAccess=false;
-            if ((uint)facing>3 || !HallReady || kind <= Kind.Hall || kind > Kind.Forager || !YardInBounds(x,z,kind,facing)) return false;
+            if ((uint)facing>3 || !HallReady || kind <= Kind.Hall || kind > Kind.Sauna || !YardInBounds(x,z,kind,facing)) return false;
             if(kind==Kind.HaulingPost && PostIndex>=0) return false;
             if(kind==Kind.Sawmill && TooCloseToHall(x,z,facing)) return false;
             if(!Unlocked(kind) || (kind==Kind.School && SchoolIndex>=0)) return false;
             if(AcrossRiver(x,z) || NearBridge(x,z,kind,facing)) return false;
+            if(kind==Kind.Sauna && !SaunaShore(x,z,facing)) return false;
             if(kind==Kind.Fishery && !Shore(x,z,HutRange,out _,out _)) return false;
             return ClearYard(x,z,facing,Cell(Sites[0].GateX,Sites[0].GateZ),out blockedAccess,kind,allowClearing:allowClearing);
+        }
+
+        // A three-wide jetty needs a straight stretch of river beyond the dry gate lane.
+        public bool SaunaShore(int x,int z,int facing)
+        {
+            if((uint)facing>3 || !YardInBounds(x,z,Kind.Sauna,facing)) return false;
+            int dx=GateX(x,facing)-x,dz=GateZ(z,facing)-z;
+            for(int offset=-1;offset<=1;offset++)
+            {
+                int bankX=x+dx+offset*dz,bankZ=z+dz-offset*dx;
+                if(!InBounds(bankX+dx,bankZ+dz) || RiverDistance(bankX+dx,bankZ+dz)!=0 ||
+                    RiverDistance(bankX,bankZ)!=1 || SeaDistance(bankX,bankZ)<=1 ||
+                    RiverStrip(bankX-dx,bankZ-dz) || RiverStrip(bankX-2*dx,bankZ-2*dz)) return false;
+            }
+            return true;
         }
 
         public bool YardInBounds(int x,int z,Kind kind=Kind.Hall,int facing=0)
@@ -308,7 +324,7 @@ namespace Hills
             var body = Body(x,z,facing,kind);
             for(int j=Parent(yard.GZ);j<=Parent(yard.MaxGZ);j++)
                 for(int i=Parent(yard.GX);i<=Parent(yard.MaxGX);i++)
-                    if(!Known(i,j) || RiverStrip(i,j)) return false;
+                    if(!Known(i,j) || kind!=Kind.Sauna && RiverStrip(i,j)) return false;
             if (!LevelYard(x,z,kind,facing) || CrowdsSquare(yard) || SiteIn(yard, true,replaceStop) || PoleIn(yard) || MachineIn(yard) || PlotIn(yard,allowClearing:allowClearing) || allowClearing && PatchIn(yard)) return false;
             for (int pz = Parent(body.GZ); pz <= Parent(body.MaxGZ); pz++)
                 for (int px = Parent(body.GX); px <= Parent(body.MaxGX); px++)
@@ -319,6 +335,7 @@ namespace Hills
                 if (body.Overlaps(StepArea(r.X, r.Z))) return false;
             foreach (Worker w in Workers)
             {
+                if(kind==Kind.Sauna && w.Task==Work.Fishing && yard.Overlaps(StepArea(w.PickupX,w.PickupZ))) return false;
                 if (w.Task == Work.Recover && body.Overlaps(StepArea(w.PickupX, w.PickupZ))) return false;
                 if (body.CrowdsWall(w.X,w.Z) || body.CrowdsWall(w.FootX,w.FootZ)) return false;
                 if (w.Steps > 0)
@@ -469,7 +486,7 @@ namespace Hills
             foreach(var worker in Workers)
             {
                 // A pickup can be bound to this site even when its destination is elsewhere.
-                if(worker.SiteIndex==index || Fetching(worker,site) || ForHouse(worker,site))
+                if(worker.SiteIndex==index || Fetching(worker,site) || ForHouse(worker,site) || SaunaTrip(worker,site))
                     worker.GoHome();
                 else if(removing && worker.SiteIndex>index)
                     worker.SiteIndex--;

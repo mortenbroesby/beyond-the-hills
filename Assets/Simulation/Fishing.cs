@@ -18,11 +18,22 @@ namespace Hills
             return true;
         }
 
-        public bool FishingSpot(int x,int z) => Known(x,z) && !Water(x,z) && !AcrossRiver(x,z) &&
+        public bool SaunaDeck(int x,int z)
+        {
+            foreach(var s in Sites)
+                if(s.Kind==Kind.Sauna && InParcel(x,z,s.X,s.Z)) return true;
+            foreach(var s in Dismantling)
+                if(s.Kind==Kind.Sauna && InParcel(x,z,s.X,s.Z)) return true;
+            return false;
+        }
+
+        public bool FishingSpot(int x,int z) => FishingBank(x,z) && !SaunaDeck(x,z);
+
+        public bool FishingBank(int x,int z) => Known(x,z) && !Water(x,z) && !AcrossRiver(x,z) &&
             (SeaDistance(x,z)==1 || (RiverDistance(x,z)==1 &&
                 (Math.Abs(x-RiverX(z))>DeckReach(z) || (!Bridges.Contains(z) && BridgeBuilder?.PickupZ!=z))));
 
-        // The dry reserve is kept clear of structures. Prefer the same bank
+        // Skip occupied decks. Prefer the same bank
         // so a nearby hut never needs a detour across the bridge.
         bool Shore(int x,int z,int range,out int px,out int pz)
         {

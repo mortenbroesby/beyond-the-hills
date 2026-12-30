@@ -218,6 +218,9 @@ namespace Hills
                 hint=town.InsetHome(cell.x,cell.y,blueprint,planFacing) ? "Hillside inset" : "Stone base";
             if(blueprint==Kind.Warehouse && ok) hint="+144 public slots";
             if(blueprint==Kind.Fishery) hint=ok ? currentWalk.Bank+" · 1 fish per trip" : "Near an explored bank";
+            if(blueprint==Kind.Sauna)
+                hint=ok ? "Deck faces water" : target.HasValue && town.Known(target.Value.x,target.Value.y) && town.SaunaShore(target.Value.x,target.Value.y,planFacing) ?
+                    "Clear the bank" : "Face a riverbank";
             if(blueprint==Kind.Blacksmith && ok)
                 hint=town.ForgeWheel(cell.x,cell.y,planFacing) ? "Waterwheel" : "Foot treadle";
             if(blueprint==Kind.Sawmill && ok)
@@ -227,7 +230,7 @@ namespace Hills
             bool bridge=target.HasValue && town.NearBridge(target.Value.x,target.Value.y,blueprint,planFacing);
             bool closeMill=blueprint==Kind.Sawmill && target.HasValue && town.TooCloseToHall(target.Value.x,target.Value.y,planFacing);
             Label(x+66,y-80,294,29,closeMill ? "Leave 3 tiles from the hall" : blockedAccess ? "Keep a path to the hall" : bridge ? Town.BridgeWarning : slope ? "Slope · Choose level ground" :
-                BuildingName(blueprint)+"  ·  "+hint,blueprint is Kind.School or Kind.Farm ? 15 : 17,true,Gold);
+                BuildingName(blueprint)+"  ·  "+hint,blueprint is Kind.School or Kind.Farm or Kind.Sauna ? 15 : 17,true,Gold);
             var budget=town.Projects(blueprint);
             string cost=budget.Proposal.ToString();
             Label(x+64,y-51,196,25,"Cost · "+cost,15,true);

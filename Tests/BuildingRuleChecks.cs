@@ -31,6 +31,7 @@ static class BuildingRuleChecks
                 Kind.Longhouse     => (5,3,19, 9,1,6,false,3,1),
                 Kind.LoftHouse     => (3,3,11, 9,3,6,false,4,2),
                 Kind.Forager       => (3,3, 7, 7,1,0,false,1,0),
+                Kind.Sauna         => (3,3,11, 9,1,0,true, 1,1),
                 _ => throw new Exception("Missing rules for "+kind)
             };
             var site=new Site { Kind=kind };

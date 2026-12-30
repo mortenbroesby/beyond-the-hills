@@ -42,6 +42,7 @@ namespace Hills
             Kind.Longhouse => ("Timber longhouse", "House six on one floor", 3, 1, Good.None),
             Kind.LoftHouse => ("Loft house", "House six on three floors", 4, 2, Good.None),
             Kind.Forager => ("Forager’s hut", "Grow berries for supper", 1, 0, Good.None),
+            Kind.Sauna => ("Riverside sauna", "Relax by the river", 1, 1, Good.None),
             _ => default
         };
 

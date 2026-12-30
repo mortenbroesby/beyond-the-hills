@@ -12,6 +12,7 @@ class ResearchTests(unittest.TestCase):
         result = research.generate(self.catalog)
         self.assertEqual(result, research.generate(dict(reversed(self.catalog.items()))))
         self.assertIn("Kind.Tavern => Study.Hospitality", result)
+        self.assertIn("Kind.Sauna => Study.Sauna", result)
         self.assertIn("Kind.Kiln => Study.Metalworking", result)
         self.assertIn("Kind.Blacksmith => Study.Metalworking", result)
 
