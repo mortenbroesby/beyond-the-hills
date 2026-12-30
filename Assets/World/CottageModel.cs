@@ -171,6 +171,7 @@ namespace Hills
                 for(int i=0;i<room.Rows;i++)
                     Block(side*(x+.04f),-.31f,(i-room.Rows/2)*.5f,.2f,.26f,.49f,Weather(Slate));
             }
+            if(VillageHall(room)) HallSill(x,z);
             int sideDoors=room.House.Kind==Kind.Longhouse ? 1 : 0;
             for(int door=-sideDoors;door<=sideDoors;door++)
                 EntryRug(door*RoomVisit.DoorSpacing*.5f,.29f-z,colours.trim);
@@ -193,6 +194,7 @@ namespace Hills
         {
             bool doorway=side==2, curtains=room.House.Kind is Kind.Cottage or Kind.Tavern or Kind.LoftHouse or Kind.Longhouse || room.Merchant;
             float half=(side%2==0 ? room.Width : room.Rows)*.25f;
+            if(VillageHall(room)) return HallWall(side,half);
             var colours=RoomColours(room);
             Kind kind=room.House.Kind;
             Block(0,1.06f,.08f,2*half+.13f,2.16f,.12f,Tar);

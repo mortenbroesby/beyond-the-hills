@@ -47,7 +47,7 @@ Planning only. Implement each numbered story as a small verified change. Commit 
 ## M6 · Prove a better village
 
 - [x] 6.1 Trial one delivery rule in a controlled branch. Require fewer missed portions or fewer late usable deliveries in the declared shortage, no increase in missed meals or departures on any control seed and zero lost goods, duplicate claims or player overrides. Revert if it fails.
-- [ ] 6.2 Evaluate a mayor rule separately against the winning delivery baseline. Require the declared long-term improvement without consuming protected stock. Pause, dismiss the mayor, take control of Runa and restore mid-trip. No automatic order may survive lost authority as a new decision.
+- [x] 6.2 Evaluate a mayor rule and its preview across changing review intervals separately against the winning delivery baseline. Require the declared long-term improvement without consuming protected stock. Pause, dismiss the mayor, take control of Runa and restore mid-trip. No automatic order may survive lost authority as a new decision.
 - [ ] 6.3 Replay the accepted rules twice, including after restore. Compare headless results with packaged Mac and Web at both scales. Demonstrate the limiting step, changed outcome and immediate player intervention in play. Link evidence to River Meadow without closing its independent presentation checks.
 
 **Done** — Both callers are in use, the selected intervention improves its declared outcome, protected controls pass, CI and review pass and the integrated work is verified on main. Leave unsuccessful policy experiments documented and the affected story open.
@@ -150,3 +150,19 @@ Run `dotnet run -c Release --project Tests -- --supper` and `--planning-trace`. 
 Suspending before pickup released the claim and left the sack on the rack. Suspending after pickup sent one sack to the Hall. Close the other oven too when observing Hall stock because it can withdraw the return in that step. Both restored trips passed checkpoint validation. No extra production or loss. The packaged late control now explicitly requests oven 2. Mac and Web acceptance remains in 6.3.
 
 Compared all 824 daily records, including digests, with 1b1a9158 using the seven M5 scenarios. Every record matched and all seven trials replayed. The full Release suite, 680 properties, six lab checks, 36 settlement records and all three crowd digests and day outcomes passed against a9b1b4da. Keep the delivery rule as the baseline for 6.2.
+
+### M6.2 verification scope
+
+Use the M5 shortage and timing sweep with the 6.1 baseline (994ae407). Keep independent explicit order controls. Verify the actual review and selected yard, the deadline, resource and authority guards, recovery and timber renewal before accepting the mayor change.
+
+The five-time `--mayor-recovery` trial passed against 994ae407. Automatic orders at 2201 and 2601 fed six. Over five days at 2201, 36 of 36 ate compared with 32 on the baseline, the forester had a grove on day two and nine adults remained at the fifth dawn with no departure. Explicit priority, material guards, paused delivery, dismissal and restored Runa control passed. Check the changing review interval and full controls before accepting.
+
+### M6.2 evidence
+
+The old preview could disagree with the actual order at a change of review cadence. The timing sweep exposed a mismatch at 2200. Price the interval after the present decision for both callers. Do not advance to the next review before evaluating the yard. A blocked review still preserves the yard when its need remains urgent. The sweep, guard cases and authority tests now pass.
+
+Run `dotnet run -c Release --project Tests -- --mayor-recovery` and `--planning-trace`. In the timing sweep reviews 1201 and 1801 kept the school and served six. Reviews 2201 and 2601 chose the bakery at (3, −3) and served six instead of two and zero respectively. Review 3001 kept the school and both missed six. Over five days at 2201 the mayor fed 36/36 compared with 32/36 on 994ae407. Nine adults remained, nobody departed and the forester with a grove opened a day later, on day two. The explicit player bakery control also served 36. Pausing mid-plank, taking Runa, restoring and dismissing the mayor yielded one arrival and no later order.
+
+All seven VillageLab scenarios replayed and all 824 daily records including state digests matched between b8f11b2f and a4f68dce. The original delivery baseline also matched all 824 records before the separate berry gathering changes. The Release suite, 680 properties, six lab checks, 36 settlement records and three crowd outcomes matched the earlier control. Rechecked the automatic orders and preview on bb8cab26 after the berry layout changed. On Easy 1 with no starting bread the day-three admission gap is now two loaves and the seventh resident still arrives before the first bakery.
+
+Review added a two-hand counterexample to `--mayor-recovery`. With four residents returning home the idle pair used to qualify, even though prior shops bid first. The fixed-crew estimate now budgets one worker per active earlier workshop, including a farm with field work. It conservatively keeps the school when a shop might be blocked. The new guard failed on the previous head, then passed along with both successful review times and the five-day control.
