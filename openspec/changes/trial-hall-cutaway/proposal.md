@@ -17,3 +17,6 @@ Room camera, hall rendering, direct walking through the hall entrance and player
 
 ## Hall log storage
 Fit both empty bays beside the entrance with visible shared logs. Make the same supply accessible indoors and at the existing outdoor hall exchange without creating new stock or capacity.
+
+## Side wall orientation
+Turn both stacks a quarter turn on the floor, with their cut ends toward the entrance. Keep access and shared inventory unchanged.
