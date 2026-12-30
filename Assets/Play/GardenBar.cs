@@ -15,7 +15,8 @@ namespace Hills
         string spotIssue;
         bool previewNext, choosingWork, choosingCrop;
         Crop seed=Crop.Wheat;
-        int GrowSeconds(Crop crop,float fraction=1) => Mathf.CeilToInt(town.CropSeconds(crop.Seconds()*fraction)/SimulationClock.ClockRate);
+        int GrowSeconds(Crop crop) => GrowSeconds(crop,town.RootStart(crop) ? .75f : 1);
+        int GrowSeconds(Crop crop,float fraction) => Mathf.CeilToInt(town.CropSeconds(crop.Seconds()*fraction)/SimulationClock.ClockRate);
 
         void ChooseCrop(Crop crop)
         {
@@ -30,7 +31,7 @@ namespace Hills
             for(int i=0;i<(int)Crop.Carrot;i++)
             {
                 var crop=(Crop)(i+1);
-                string name=crop+" "+GrowSeconds(crop)+"s";
+                string name=(town.RootStart(crop) ? "★ " : "")+crop+" "+GrowSeconds(crop)+"s";
                 if(Button(x+i%3*110,y-74+i/3*52,107,name,crop==seed,true,14))
                 {
                     ChooseCrop(crop);

@@ -16,6 +16,8 @@ namespace Hills
         [NonSerialized] public float PreviousX,PreviousZ;
         public int[] MinedMasks=new int[Levels],Gems=new int[Levels];
         public int ClearedCovers;
+        public int RootSecrets;
+        public bool Learned(int gem) => (RootSecrets & (1<<gem))!=0;
         CaveTrail floor;
         public CaveTrail Floor
         {
@@ -80,7 +82,7 @@ namespace Hills
 
         internal bool Valid()
         {
-            if((uint)Deepest>=Levels || (uint)Level>Deepest || MinedMasks?.Length!=Levels || Gems?.Length!=Levels ||
+            if((uint)RootSecrets>=1<<Levels || (uint)Deepest>=Levels || (uint)Level>Deepest || MinedMasks?.Length!=Levels || Gems?.Length!=Levels ||
                (uint)ClearedCovers>=1<<Levels || ExtractionTicks<0 || !Open(X,Z)) return false;
             for(int i=0;i<Levels;i++)
             {
@@ -88,7 +90,7 @@ namespace Hills
                 bool cleared=(ClearedCovers&(1<<i))!=0;
                 if(i>Deepest && (mask!=0 || cleared)) return false;
                 int collected=(mask&1)+((mask>>1)&1);
-                if((uint)Gems[i]>collected) return false;
+                if((Learned(i) && collected==0) || (uint)Gems[i]>collected) return false;
                 if(i>Deepest) continue;
                 var level=i==Level ? Floor : new CaveTrail(Seed,i);
                 if((uint)mask>=1<<level.Deposits.Length || cleared && !level.Hidden ||
@@ -188,6 +190,35 @@ namespace Hills
             if(!CanSellGem(gem)) return false;
             Cave.Gems[gem]--;
             Coins+=GemMine.Prices[gem];
+            return true;
+        }
+
+        public static Crop RootCrop(int gem) => gem switch {
+            0=>Crop.Turnip, 1=>Crop.Flax, 2=>Crop.Carrot, 3=>Crop.Herbs,
+            4=>Crop.Potato, 5=>Crop.Barley, _=>Crop.None
+        };
+
+        public bool RootStart(Crop crop)
+        {
+            if(!GuidingHero || crop==Crop.None) return false;
+            for(int i=0;i<GemMine.Levels;i++)
+                if(Cave.Learned(i) && RootCrop(i)==crop) return true;
+            return false;
+        }
+
+        static readonly int[] SecretPrices={3,6,10,15,21,28};
+        public int RootPrice(int gem) => Cave.Learned(gem) ? GemMine.Prices[gem] : SecretPrices[gem];
+
+        public bool CanBuyRootSeeds(int gem) => (uint)gem<GemMine.Levels && Cave.Ready && GuidingHero &&
+            Cave.Found(gem) && Coins>=RootPrice(gem) && Seeds(RootCrop(gem))<=int.MaxValue-3;
+
+        public bool BuyRootSeeds(int gem)
+        {
+            if(!CanBuyRootSeeds(gem)) return false;
+            Coins-=RootPrice(gem);
+            Cave.RootSecrets|=1<<gem;
+            if(RootCrop(gem).Grain()) GrainSeeds+=3;
+            else MixedSeeds+=3;
             return true;
         }
 

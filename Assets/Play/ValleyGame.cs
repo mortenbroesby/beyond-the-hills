@@ -76,6 +76,11 @@ namespace Hills
 #endif
             hints=PlayerPrefs.GetInt(HintsKey,0)!=0;
             saved=ValleySave.Load();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(Application.absoluteURL.Split('#')[0].EndsWith("?red-door",StringComparison.Ordinal)) OpenRedDoor();
+#else
+            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-redDoor")>=0) OpenRedDoor();
+#endif
         }
 
         void StartValley(ValleySave restore,Town fresh=null)
@@ -574,6 +579,7 @@ namespace Hills
 #if UNITY_WEBGL && !UNITY_EDITOR
             if(WaitForOpening()) return;
 #endif
+            if(redDoor!=null) { VisitInput(); return; }
             if(InFilm)
             {
                 FilmInput();

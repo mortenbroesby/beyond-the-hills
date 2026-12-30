@@ -91,6 +91,18 @@ namespace Hills
         }
 
         public int Coins;
+        public const int DailySales=4, OrderSize=2;
+        public int PostSales, OrderSales;
+        static readonly Good[] Orders={Good.Bread,Good.Flour,Good.Copper,Good.Grain,Good.Plank,
+            Good.Gold,Good.Stone,Good.Zinc,Good.Log};
+        public Good OrderGood => Orders[(Day-1)%Orders.Length];
+        public int SalesLeft => DailySales-PostSales;
+        public int OrderLeft => Math.Min(SalesLeft,OrderSize-OrderSales);
+        public int OrderBonus => Math.Min(2,Price(OrderGood,true)-Price(OrderGood,false));
+
+        public int TradePrice(Good good,bool buy) => Price(good,buy)+
+            (!buy && OrderLeft>0 && good==OrderGood ? OrderBonus : 0);
+
         public int PostX => -Math.Sign(CrossingX)*15;
         public const int PostZ=-5;
         public bool AtPost => CanArrangePack && BuildingDistanceSquared(PostX,PostZ)<=BuildingReachSquared;
@@ -109,7 +121,7 @@ namespace Hills
 
         public string TradeIssue(Good good,bool buy)
         {
-            int price=Price(good,buy);
+            int price=TradePrice(good,buy);
             if(price==0) return "No offer";
             if(!AtPost) return "Visit the post";
             if(buy)
@@ -119,6 +131,7 @@ namespace Hills
             }
             else
             {
+                if(SalesLeft<=0) return "More sales tomorrow";
                 if(Available(good)==0) return "None in store";
                 if(Transferable(good)==0) return "Reserved";
                 if(Coins>int.MaxValue-price) return "Purse full";
@@ -129,8 +142,14 @@ namespace Hills
         public bool Trade(Good good,bool buy)
         {
             if(TradeIssue(good,buy)!="") return false;
-            Coins+=(buy ? -1 : 1)*Price(good,buy);
-            if(buy) Supply.Deposit(good,1); else Take(good,1);
+            Coins+=(buy ? -1 : 1)*TradePrice(good,buy);
+            if(buy) Supply.Deposit(good,1);
+            else
+            {
+                Take(good,1);
+                if(good==OrderGood && OrderLeft>0) OrderSales++;
+                PostSales++;
+            }
             Today.Goods[(int)good].Trade+=buy ? 1 : -1;
             return true;
         }
