@@ -150,44 +150,9 @@ namespace Hills
             else JournalActivity(paper);
         }
 
-        // A different cut for each entry. The dark edge keeps a pale quartz
-        // visible against the page. Unfound specimens show only the silhouette.
-        readonly Texture2D[] cuts=new Texture2D[GemMine.Levels];
-        void GemIcon(int index,float cx,float cy,float size,bool found)
-        {
-            const int side=96;
-            if(!cuts[index])
-            {
-                var stone=cuts[index]=new Texture2D(side,side,TextureFormat.RGBA32,true);
-                var pixels=new Color32[side*side];
-                Color hue=ValleyWorld.GemColor(index);
-                int sides=index switch { 0=>6,1=>5,2=>8,3=>6,4=>8,_=>4 };
-                float arc=2*PI/sides;
-                for(int y=0;y<side;y++)
-                for(int x=0;x<side;x++)
-                {
-                    float u=(x-47.5f)/44,v=(y-47.5f)/44;
-                    if(index==0 || index==1) u*=1.35f;
-                    if(index==3 || index==4) v*=1.28f;
-                    float a=Atan2(u,v)+(index==4 ? 0 : arc*.5f);
-                    float sector=Round(a/arc)*arc;
-                    float radius=Sqrt(u*u+v*v)*Cos(a-sector)/Cos(arc*.5f);
-                    if(radius>1) continue;
-                    float light=.48f+.39f*Cos(sector+.56f)+(a>sector ? .11f : -.09f);
-                    Color face=Color.Lerp(hue*.42f,hue,light*1.35f);
-                    if(radius<.52f) face=Color.Lerp(hue,Color.white,.22f+.33f*(v-u));
-                    else if(light>.72f) face=Color.Lerp(face,Color.white,(light-.72f)*2.8f);
-                    if(radius>.94f) face=Color.Lerp(Pen,hue,.25f);
-                    if(Abs(u+.25f)*Abs(v-.32f)<.004f && Abs(u+.25f)+Abs(v-.32f)<.24f) face=Color.white;
-                    face.a=1;
-                    pixels[y*side+x]=face;
-                }
-                stone.SetPixels32(pixels);
-                stone.Apply(true,true);
-            }
-            Sprite(new Rect(cx-size/2,cy-size/2,size,size),cuts[index],new Rect(0,0,side,side),
+        void GemIcon(int index,float cx,float cy,float size,bool found) =>
+            PackPicture(PackArt.Quartz+index,cx-size/2,cy-size/2,size,
                 found ? Color.white : new Color(.21f,.15f,.10f,.38f));
-        }
 
         void GemCollection(Rect paper)
         {
