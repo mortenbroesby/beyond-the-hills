@@ -14,3 +14,5 @@ Replace the local door, evening table and Last Stone cards with interactive pain
 ## Impact
 
 Unity presentation, illustrated resources and packaged player checks. No simulation or checkpoint change.
+
+The owner also requests an actual walk for the short trip to Edda.
