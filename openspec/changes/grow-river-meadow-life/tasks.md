@@ -192,3 +192,9 @@ Passed the full Release simulation suite (`dotnet run --project Tests -c Release
 The player checked the palm centre and work direction, two contact events, silence on pause and restore, and eight views of the knot. In this close layout a neighbouring roof blocks some angles. Rotate to see along the rows. The [barley run](../../../captures/BreadJourney/GrainReducedTie.jpg) used reduced motion, a distant cut and a muted knot. The carrot control kept its hoe and [basket](../../../captures/BreadJourney/GrainBasket.jpg). These checks ran in Mac windows at 1280×720, 390×844 and 844×390. They check sound triggers. Speaker balance remains untested. Physical touch and Web were not exercised.
 
 The same ProofMac build passed `bread-shift`, `fields`, `roots` and `food-cart` at 1280×720. The next check is the mill taking its first grain and putting flour out for collection.
+
+### Mill and oven checks within 3.1.1
+
+- [ ] Follow the input, stone and sails to the flour output. Compare the room and the map.
+- [ ] Follow rolling and kneading through baking to counter or carrier. Verify the hands and actual bonus batch.
+- [ ] Check pause, reload, suspension, shortened work, distance, reduced motion and mute. Recheck rooms, deliveries and the full bread shift. Leave 3.1.1 open through supper.
