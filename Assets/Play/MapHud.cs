@@ -34,7 +34,7 @@ namespace Hills
         // Layout is fixed for the lifetime of a role and logical viewport.
         sealed class MapHud
         {
-            readonly float width,height;
+            readonly float width,height,barBottom;
             readonly Texture2D toolbarSheet;
             readonly int resident;
             readonly bool hillside;
@@ -48,7 +48,7 @@ namespace Hills
             bool? paused,visible;
             int rate;
 
-            public bool Fits(ValleyGame g) => toolbarSheet==g.tools && width==g.W && height==g.H &&
+            public bool Fits(ValleyGame g) => toolbarSheet==g.tools && width==g.W && height==g.H && barBottom==g.FooterBacking(toolArea).yMax &&
                 hillside==g.town.Hillside && resident==(g.Personal ? g.town.Controlled : -1);
 
             static T Add<T>(VisualElement parent,Rect r) where T:VisualElement,new()
@@ -147,9 +147,11 @@ namespace Hills
                 Crop(header,new Rect(end-45,20,33,33),g.tools,g.EmblemRegion(14));
                 float span=Min(500,width-16),x=(width-span)/2;
                 toolArea=new Rect(x,height-86,span,80);
+                barBottom=g.FooterBacking(toolArea).yMax;
                 if(resident>=0) return;
                 PositionAt(toolbar,toolArea);
-                Bar(toolbar,g.town.OpenMeadow ? new Rect(0,0,span,80) : new Rect(0,17,span,63));
+                float top=g.town.OpenMeadow ? 0 : 17;
+                Bar(toolbar,new Rect(0,top,span,barBottom-toolArea.y-top));
                 if(hillside)
                 {
                     var land=new Control {name="Land"};
@@ -184,7 +186,7 @@ namespace Hills
                     visible=village;
                     toolbar.style.display=village ? DisplayStyle.Flex : DisplayStyle.None;
                 }
-                if(village) g.zones.Add(toolArea);
+                if(village) g.zones.Add(g.FooterBacking(toolArea));
                 if(g.town.OpenMeadow) return;
                 var t=g.town;
                 g.zones.Add(dayArea);

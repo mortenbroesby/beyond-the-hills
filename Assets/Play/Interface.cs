@@ -192,6 +192,10 @@ namespace Hills
         static extern float ValleyInset(int side);
 #endif
 
+#if VALLEY_PROOF
+        static readonly bool phoneInsets=System.Environment.GetEnvironmentVariable("VALLEY_PHONE_INSETS")=="1";
+        static bool InsetFixture => phoneInsets && Screen.width<=900 && Screen.height<=900;
+#endif
         // Keep the camera edge to edge. Only controls use the inset rectangle.
         void LayoutHud()
         {
@@ -200,6 +204,14 @@ namespace Hills
             hudOrigin=new Vector2(width*ValleyInset(0),height*ValleyInset(1));
             width-=hudOrigin.x+width*ValleyInset(2);
             height-=hudOrigin.y+height*ValleyInset(3);
+#elif VALLEY_PROOF
+            if(InsetFixture)
+            {
+                bool portrait=height>=width;
+                hudOrigin=portrait ? new Vector2(0,47) : new Vector2(47,0);
+                width-=2*hudOrigin.x;
+                height-=hudOrigin.y+(portrait ? 34 : 21);
+            }
 #endif
             scale=Min(width/390f,height/560f);
             W=width/scale; H=height/scale;
@@ -211,17 +223,33 @@ namespace Hills
         bool OverInterface(Vector2 p)
         {
             p=HudPoint(p);
+            if(p.y>=H) return true;
             foreach(var r in zones) if(r.Contains(p)) return true;
             return false;
         }
+        // Extend only the paint. Keep the buttons, text and thumb centre
+        // in safe HUD coordinates. Clip the lower curve below the glass.
+        bool PhoneFooter => Input.touchSupported || ShowProofStick;
+        Rect FooterBacking(Rect bounds)
+        {
+            if(PhoneFooter) bounds.yMax=fullScreen.yMax+30;
+            return bounds;
+        }
+
         // Keep the landscape visible outside the controls. Register the whole
         // backing so gaps between buttons cannot issue a movement command.
-        void HudPanel(float x,float y,float width,float height,float header=0)
+        Rect HudPanel(float x,float y,float width,float height,float header=0,bool docked=false)
         {
             var bounds=new Rect(x,y,width,height);
-            zones.Add(bounds);
-            PanelBorder(bounds);
+            // The HUD uses 6–14 units of lower padding. Exclude centred
+            // sheets and rows raised over another control.
+            float gap=H-bounds.yMax;
+            bool footer=docked || gap>=0 && gap<=16 && bounds.y>gap+1;
+            var frame=footer ? FooterBacking(bounds) : bounds;
+            zones.Add(frame);
+            PanelBorder(frame);
             if(header>0) Rule(x+1,y+header,width-2);
+            return frame;
         }
 
         void Card(float x,float y,float w,float h) => HudPanel(x,y,w,h);
@@ -393,7 +421,7 @@ namespace Hills
                 var trial=town.Shortcut;
                 bool track=TrackBridge(trial);
                 extra+=TimingHeight(preview,track);
-                PanelSurface(new Rect(x,y-60-extra,370,116+extra));
+                PanelSurface(new Rect(x,y-60-extra,370,116+extra),docked:true);
                 int tiles=target.HasValue ? 2*town.HalfWidth(target.Value.y)+1 : 0;
                 string span=tiles>1 ? $" · {tiles} water tiles" : "";
                 float title=y-57-extra;
@@ -466,7 +494,7 @@ namespace Hills
             get
             {
 #if VALLEY_PROOF
-                return proof && (scenario is "runa-stride" or "runa-pace" or "lantern" or "lantern-night" or "touch-kit" or "mail" or "river-opening" or "role-tab" or "worker-card" or "phone" or "today" or "hillside" or "clear-site" or "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "rack-transfers" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "meadow-map" or "crops" or "work-menu" or "dock" or "red-door" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "trace-supply" or "shortcut" or "mill-rounds" or "targets" or "gem-mine" or "lessons" or "energy") && Screen.width<=900 && Screen.height<=900;
+                return InsetFixture || proof && (scenario is "runa-stride" or "runa-pace" or "lantern" or "lantern-night" or "touch-kit" or "mail" or "river-opening" or "role-tab" or "worker-card" or "phone" or "today" or "hillside" or "clear-site" or "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "rack-transfers" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "meadow-map" or "crops" or "work-menu" or "dock" or "red-door" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "trace-supply" or "shortcut" or "mill-rounds" or "targets" or "gem-mine" or "lessons" or "energy") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
 #endif
@@ -511,6 +539,12 @@ namespace Hills
             var knob=steering ? c+thumb : c;
             float pace=steering && panel==Panel.Map ? stickPace : 0;
             Rect Disc(Vector2 p,float r) => new Rect(p.x-r,p.y-r,2*r,2*r);
+            if(!joinedKit && c.y==H-70)
+            {
+                var basePlate=new Rect(c.x-64,c.y-64,128,fullScreen.yMax-c.y+130);
+                Outline(basePlate,FjordInk,Brass,64,1.6f);
+                zones.Add(basePlate);
+            }
             Outline(Disc(c,59),Ink,Brass,59,1.6f);
             Outline(Disc(c,41),new Color32(23,51,61,255),new Color32(52,82,88,255),41);
             Visual<PaceDial>(Disc(c,55)).SetPace(pace);
@@ -692,7 +726,7 @@ namespace Hills
         void SalvageCard(SalvagePile pile)
         {
             float x=W/2-158,y=H-184;
-            HudPanel(x-10,y-5,336,158,92);
+            HudPanel(x-10,y-5,336,158,92,docked:true);
             if(Dismiss(new Rect(x+264,y+2,50,44))) { Deselect(); return; }
             Label(x,y+6,258,32,"Recovered supplies",21,true,Gold);
             var load=town.PickableSalvage(pile.X,pile.Z);

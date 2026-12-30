@@ -98,7 +98,7 @@ namespace Hills
         {
             bool lodge=town.Sites[site].Kind==Kind.Forester;
             bool ready=painted.Count>0 || allCuts;
-            PanelSurface(new Rect(x,y-158,370,214));
+            PanelSurface(new Rect(x,y-158,370,214),docked:true);
             if(!lodge)
             {
                 var wood=town.TimberOutlook();
@@ -220,7 +220,7 @@ namespace Hills
             if(PaintingWood) { WoodlandControls(x,y); return; }
             bool ready=painted.Count>0;
             float top=y-(PaintingBushes ? 66 : 114);
-            PanelSurface(new Rect(x,top,370,y+56-top));
+            PanelSurface(new Rect(x,top,370,y+56-top),docked:true);
             string title=$"Berry bushes · {painted.Count} planned · Range {Town.FieldRange}";
             string hint="Your forager will plant each bush";
             if(!PaintingBushes)

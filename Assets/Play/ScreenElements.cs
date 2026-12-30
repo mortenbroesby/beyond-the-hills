@@ -414,7 +414,7 @@ namespace Hills
         {
             canvas=artLayer;
             visualIndex=actionIndex=siteIndex=0;
-            fieldKit=showVillage=inlineWork=stackedWork=false;
+            joinedKit=fieldKit=showVillage=inlineWork=stackedWork=false;
             roleKey=null;
             navigationRim=null;
             personalTray=false;

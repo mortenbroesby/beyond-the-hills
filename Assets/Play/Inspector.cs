@@ -101,7 +101,7 @@ namespace Hills
         void BenchPanel()
         {
             float x=W/2-177,y=H-480;
-            HudPanel(x-5,y,364,458,68);
+            HudPanel(x-5,y,364,458,68,docked:true);
             if(benchPart>=0)
             {
                 string name=benchPart switch { 0=>"Copper ore",1=>"Copper ingot",2=>"Copper wire",_=>"Wooden gear" };
@@ -203,8 +203,8 @@ namespace Hills
             y-=footer;
             float header=y-(mill ? 104 : 0)-(report ? 62 : 0)-(recipe ? 44 : 0);
             float height=260+extra+footer+y-header;
-            HudPanel(x-10,header-5,336,height);
-            Outline(new Rect(x-10,header-5,336,height),Color.clear,Brass,19,1.6f);
+            var backing=HudPanel(x-10,header-5,336,height,docked:true);
+            Outline(backing,Color.clear,Brass,19,1.6f);
             Rule(x+1,header+89,314);
             if(Dismiss(new Rect(x+264,header+2,50,44))) { CloseInspector(); return; }
 

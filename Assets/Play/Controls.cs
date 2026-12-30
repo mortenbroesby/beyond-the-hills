@@ -69,10 +69,11 @@ namespace Hills
             lettering=Resources.Load<Font>("Lato-Medium");
         }
 
-        void PanelSurface(Rect inside)
+        void PanelSurface(Rect inside,bool docked=false)
         {
             float padding=Min(12,Max(4,inside.x-4));
             var outer=new Rect(inside.x-padding,inside.y-10,inside.width+2*padding,inside.height+20);
+            if(docked) outer=FooterBacking(outer);
             zones.Add(outer);
             PanelBorder(outer);
         }

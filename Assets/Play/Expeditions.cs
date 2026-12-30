@@ -122,11 +122,11 @@ namespace Hills
         Rect AdventureBounds => new Rect(ChartAtLeft ? 16 : (W-MapWidth)/2,H-490,MapWidth,482);
         bool InlineChartNotice => atlas && !ChartAtLeft && H<680 && ShowingNotice;
 
-        bool ChartFrame(Rect bounds,string title,out Rect map)
+        bool ChartFrame(Rect bounds,string title,out Rect map,bool docked=false)
         {
             if(!journalArt) journalArt=Resources.Load<Texture2D>("JournalArt");
             float x=bounds.x,y=bounds.y;
-            Outline(bounds,Binding,JournalBrass,20,2);
+            Outline(docked ? FooterBacking(bounds) : bounds,Binding,JournalBrass,20,2);
             Picture(new Rect(x+10,y+5,46,46),mapIcon);
             if(title!=null) Label(x+56,y+3,244,50,title,21,true,Cream);
             map=new Rect(x+14,y+56,328,192);
@@ -257,9 +257,9 @@ namespace Hills
         void AdventureMap()
         {
             var bounds=AdventureBounds;
-            zones.Add(bounds);
+            zones.Add(FooterBacking(bounds));
             bool river=!Personal && town.RiverSource>=0 && town.RiverCraft==RegionalCraft.None;
-            if(ChartFrame(bounds,river ? null : "Paths beyond the bridge",out var map)) { Deselect(); return; }
+            if(ChartFrame(bounds,river ? null : "Paths beyond the bridge",out var map,docked:true)) { Deselect(); return; }
             if(river)
             {
                 Label(bounds.x+54,bounds.y+5,100,46,"River notes",17,true,Gold);
