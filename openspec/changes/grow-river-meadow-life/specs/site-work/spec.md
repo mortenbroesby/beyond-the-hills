@@ -111,3 +111,21 @@ The game SHALL mark successful staffed outdoor work at the worker's destination.
 #### Scenario: No harvest
 - **WHEN** the patch is unassigned, the lodge lacks seeds, a job is suspended or the player pauses, mutes or restores
 - **THEN** no cargo or contact is invented and prior contacts are not replayed
+
+### Requirement: Read service buildings from the street
+The game SHALL show actual furniture making, school attendance and tavern meals at their buildings.
+
+#### Scenario: Make and deliver furniture
+- **WHEN** a carpenter reaches the bench with a plank
+- **THEN** the worker planes the board with one tool and a local scrape on the cutting stroke
+- **AND** the plank gives way to a single furniture bundle that fits the ordered destination on arrival
+
+#### Scenario: Arrive at school and sit down for a meal
+- **WHEN** the first scholar reaches school or the guests begin sharing one loaf
+- **THEN** a page turns with the study lamp or a table contact accompanies the smoking tavern flue
+- **AND** the cues end with attendance or the meal
+
+#### Scenario: Interrupt the work
+- **WHEN** the player suspends a service, attempts an unfunded order, pauses, mutes or restores the game
+- **THEN** no new work sound or output is invented and suspended services show the crossed stand
+- **AND** reduced motion holds the plane steady
