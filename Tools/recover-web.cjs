@@ -46,14 +46,20 @@ async function check(browser) {
     const [w,h,x,y] = width<=height ? [852,1846,480,1043] : [1774,887,941,422]
     const scale = Math.max(width/w,height/h)
     const shift = width/height<=2/3 && height>=660 ? height*.1 : 0
+    const flies = await page.locator('.firefly').evaluateAll(nodes=>nodes.map(e=>e.getBoundingClientRect().x))
+    assert(flies.some(x=>x>0 && x<width*.45) && flies.some(x=>x>width*.55 && x<width),
+      'Fireflies missing from one bank at '+width+'×'+height)
     const box = await lamp.boundingBox()
     assert(box && Math.abs(box.x+box.width/2-width/2-(x-w/2)*scale)<1 &&
       Math.abs(box.y+box.height/2-height/2-(y-h/2)*scale-shift)<1, 'Lamp missed the flame at '+width+'×'+height)
   }
   await page.setViewportSize({width:390,height:844})
-  assert(await lamp.evaluate(e=>e.getAnimations({subtree:true}).some(a=>a.animationName==='flicker')))
+  assert.deepEqual(await lamp.evaluate(e=>e.getAnimations({subtree:true}).map(a=>a.animationName)),
+    ['flicker'], 'Only the halo should animate at the lamp')
+  assert(await page.locator('.firefly').first().evaluate(e=>e.getAnimations().some(a=>a.animationName==='wander')))
   await page.emulateMedia({reducedMotion:'reduce'})
   assert.equal(await page.locator('output').evaluate(e=>e.getAnimations({subtree:true}).length),0)
+  assert.equal(await page.locator('.firefly:visible').count(),0)
   assert(await lamp.evaluate(e=>getComputedStyle(e,'::before').backgroundImage.includes('radial-gradient')))
   await visibility(true)
   await page.evaluate(() => window.fail())

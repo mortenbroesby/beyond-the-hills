@@ -83,21 +83,28 @@ small{font-size:19px;letter-spacing:.025em;color:#fff4d8}
  62%{opacity:.76;transform:scale(.89)}
  81%{opacity:1;transform:scale(1.08)}
 }
-.glow{position:absolute;left:50%;top:50%;width:2%;aspect-ratio:1;border-radius:50%;
- background:#fffad5;box-shadow:0 0 4px 1px #ffd376,0 0 9px 2px #efa72f99;opacity:0;
- --drift:750%;animation:drift 4.8s ease-in-out infinite;animation-delay:-.8s}
-.glow:nth-child(2){--drift:-600%;animation-delay:-2.7s;animation-duration:5.7s}
-.glow:nth-child(3){--drift:300%;animation-delay:-4s;animation-duration:5.1s}
-@keyframes drift{
- 0%{opacity:0}
- 24%,64%{opacity:.88}
- 45%{opacity:.48;transform:translate(calc(var(--drift) * .35 - 130%),-900%)}
- 100%{opacity:0;transform:translate(var(--drift),-2050%)}
+/* Small pools of light across the banks, positioned in each painting. */
+.firefly{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .firefly{display:block;position:absolute;left:var(--x);top:var(--y);
+  width:clamp(3px,.5vmin,5px);aspect-ratio:1;border-radius:50%;background:#fffad2;
+  box-shadow:0 0 4px 1px #ffdb74,0 0 10px 3px #fbb132cc;opacity:0;
+  animation:wander 6.3s ease-in-out var(--delay) infinite}
+ .firefly:nth-of-type(even){animation-direction:reverse;animation-duration:7.7s}
+ .firefly:nth-of-type(3n){animation-duration:5.4s;width:2px}
+ @media(orientation:portrait){.firefly{left:var(--px);top:var(--py)}}
+ @keyframes wander{
+  0%,100%{opacity:0}
+  18%{opacity:.8}
+  38%{opacity:.33;transform:translate(6px,-5px)}
+  60%{opacity:.93;transform:translate(2px,-10px)}
+  82%{opacity:.56}
+  100%{transform:translate(-5px,-14px)}
+ }
 }
 @media(prefers-reduced-motion:reduce){
  output,#fill{transition:none}
  .lamp::before{animation:none;opacity:.86}
- .glow{display:none;animation:none}
 }
 output{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
 @media(prefers-reduced-motion:no-preference){
@@ -131,7 +138,20 @@ output{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area
 <main>
 <canvas id="unity-canvas" tabindex="0" aria-label="Beyond the Hills"></canvas>
 <div id="safe" aria-hidden="true"></div>
-<output aria-live="off" aria-label="Beyond the Hills"><span class="light" aria-hidden="true"><span class="painting"><span class="lamp"><i class="glow"></i><i class="glow"></i><i class="glow"></i></span></span></span><i class="aurora"></i><i class="stars"></i>
+<output aria-live="off" aria-label="Beyond the Hills"><span class="light" aria-hidden="true"><span class="painting"><span class="lamp"></span>
+<i class="firefly" style="--x:12%;--y:66%;--px:10%;--py:57%;--delay:-3.6s"></i>
+<i class="firefly" style="--x:21%;--y:45%;--px:21%;--py:51%;--delay:-1.7s"></i>
+<i class="firefly" style="--x:27%;--y:60%;--px:28%;--py:62%;--delay:-4.7s"></i>
+<i class="firefly" style="--x:33%;--y:51%;--px:39%;--py:55%;--delay:-0.7s"></i>
+<i class="firefly" style="--x:39%;--y:64%;--px:16%;--py:66%;--delay:-2.8s"></i>
+<i class="firefly" style="--x:44%;--y:48%;--px:34%;--py:48%;--delay:-5.5s"></i>
+<i class="firefly" style="--x:58%;--y:57%;--px:65%;--py:63%;--delay:-1.3s"></i>
+<i class="firefly" style="--x:62%;--y:46%;--px:74%;--py:52%;--delay:-4.5s"></i>
+<i class="firefly" style="--x:69%;--y:72%;--px:88%;--py:60%;--delay:-3s"></i>
+<i class="firefly" style="--x:76%;--y:57%;--px:75%;--py:65%;--delay:-0.5s"></i>
+<i class="firefly" style="--x:86%;--y:62%;--px:93%;--py:49%;--delay:-6.1s"></i>
+<i class="firefly" style="--x:91%;--y:48%;--px:84%;--py:56%;--delay:-2.2s"></i>
+</span></span><i class="aurora"></i><i class="stars"></i>
 <button type="button" id="music" aria-label="Enable music" title="Enable music">
 <span class="satin speaker"><svg viewBox="0 0 24 24" aria-hidden="true">
  <path d="M2 9h4l5-4v14l-5-4H2Z"/>
