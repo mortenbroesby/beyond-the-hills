@@ -179,6 +179,75 @@ static class VillageScenarioChecks
         }
     }
 
+    static void RainyBreak()
+    {
+        var t=Town.InhabitedVillage(9,Difficulty.Easy);
+        t.SetHaulers(0);
+        t.SetFreeTime(true,4);
+        t.SetFreeTime(false,0);
+        t.SetStock(Good.Bread,20);
+        t.SetFamilyTrial(true);
+        t.Tick(30);
+        long moved=(1L<<t.Workers[2].Face)|(1L<<t.Workers[3].Face);
+        t.Sites[2].ResidentFaces&=~moved;
+        t.Sites[3].ResidentFaces|=moved;
+        t.Tick(600);
+        t.Fish=t.Berries=0;
+        t.Tick(159);
+        Check(t.Day==4 && t.WeatherToday==Weather.Rain && t.Children.Count==1,"rainy fourth day with a child");
+        var busy=BreadRouteChecks.Copy(t);
+        var tied=BreadRouteChecks.Copy(t);
+        var brief=BreadRouteChecks.Copy(t);
+        var late=BreadRouteChecks.Copy(t);
+        var lead=t.Workers[4];
+        var friend=t.Workers[3];
+        int meetings=t.Meetings(lead,friend);
+        t.Tick(2);
+        Check(meetings>=2 && lead.Task==Work.Recreation && friend.Task==Work.Recreation &&
+            lead.PickupX==t.InnX && friend.PickupX==t.InnX && t.InnGuest==null,
+            "seek a friend at the Lantern in rain");
+        var restored=BreadRouteChecks.Copy(t);
+        Check(SettlementCheckpoint.Accepts(restored,true) && restored.Workers[4].Timer==lead.Timer,
+            "restore rainy outing in progress");
+        restored.Tick(18);
+        Check(restored.Workers[4].X==t.InnX && restored.Workers[4].Z==t.InnZ+1 &&
+            restored.Meetings(restored.Workers[4],restored.Workers[3])==meetings+1 &&
+            restored.InnGuest==null,"finish a real conversation outside before doors open");
+        restored.Tick(1);
+        Check(restored.Hour==18 && !restored.Workers.Any(w=>w.TimedOuting),"original deadline after restore");
+        restored.Tick(21);
+        Check(restored.LastSupper==restored.Villagers && restored.Children.Single().Fed,"supper includes the child");
+
+        // A friend is already carrying a plank from the far side of the village.
+        var carrier=busy.Workers[3];
+        int stock=busy.Available(Good.Plank);
+        carrier.X=busy.InnX;
+        carrier.Z=busy.InnZ+1;
+        carrier.Cargo=Good.Plank;
+        carrier.GoHome();
+        busy.Tick(2);
+        Check(carrier.Task==Work.Back && carrier.Cargo==Good.Plank && busy.Available(Good.Plank)==stock &&
+            busy.Workers[5].TimedOuting && busy.Workers[4].TimedOuting,"free pair leaves the carrier alone");
+        busy.Tick(20);
+        Check(carrier.Cargo==Good.None && busy.Available(Good.Plank)==stock+1,"the load arrives once");
+
+        tied.Memory(tied.Workers[4],tied.Workers[5]).Times=meetings;
+        tied.Tick(2);
+        Check(tied.Workers[4].TimedOuting && tied.Workers[5].TimedOuting,"rotation breaks a friendship tie");
+        brief.SetFreeTime(true,1);
+        brief.Tick(17);
+        Check(brief.Workers.Count(w=>w.Task==Work.Bonfire)==2,"short break stays near the hall");
+
+        foreach(int i in new[]{2,3,5}) Check(late.AssignBuilder(i==5 ? 3 : i-1,i),"reserve free hands");
+        late.Tick(1);
+        Check(late.Workers[4].TimedOuting && late.Workers.Count(w=>w.TimedOuting)==1,"one free neighbour");
+        late.AssignBuilder(1,-1);
+        late.AssignBuilder(2,-1);
+        late.Tick(1);
+        Check(late.Workers[3].TimedOuting && late.Workers[3].Timer==late.Workers[4].Timer,
+            "late friend joins on the original deadline");
+    }
+
     static void CheckFreeTime()
     {
         var t=Town.InhabitedVillage(9,Difficulty.Normal);
@@ -265,6 +334,7 @@ static class VillageScenarioChecks
     public static void Run()
     {
         CheckSteam();
+        RainyBreak();
         CheckFreeTime();
         CheckPublicSpaces();
         CheckTravellingHousehold();
