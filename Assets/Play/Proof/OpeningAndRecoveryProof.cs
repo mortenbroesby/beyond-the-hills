@@ -1775,7 +1775,7 @@ namespace Hills
                     Advance(15);
                     if(!town.AtInn || town.Visits!=0) throw new Exception("Arrive without joining");
                     RefreshScreen();
-                    var sky=world.SkyClock();
+                    var sky=world.FieldClock();
                     if(!sky || !artLayer.Query<Image>().ToList().Exists(i=>i.image==sky))
                         throw new Exception("Show the live sky on the trail");
                     FrameInn();
@@ -3626,6 +3626,36 @@ namespace Hills
                     Shot("RunaAfter");
                     break;
             }
+            return ProofAction.Hold;
+        }
+
+        ProofAction CheckFjordClock(int step)
+        {
+            if(step==1)
+            {
+                highlands=true;
+                StartMeadow(true);
+                Map();
+                RefreshScreen();
+                var sky=world.FieldClock();
+                uint revision=sky.updateCount;
+                paused=true;
+                Advance(1);
+                if(world.FieldClock()!=sky || sky.updateCount!=revision) throw new Exception("Paused sky changed");
+                paused=false;
+                int mark=town.ClockMark;
+                town.DayTick++;
+                if(town.ClockMark!=mark || world.FieldClock().updateCount==revision)
+                    throw new Exception("Sky should move between caption updates");
+                return ProofAction.Hold;
+            }
+            int second=step-2;
+            if(second==Town.DaySeconds) town.Day++;
+            town.DayTick=(second%Town.DaySeconds)*20;
+            world.Refresh(0,reduced);
+            RefreshScreen();
+            if(second%30==0 || Environment.GetEnvironmentVariable("VALLEY_CLOCK_FRAMES")=="1")
+                Shot($"Clock{second:D3}");
             return ProofAction.Hold;
         }
 
