@@ -119,13 +119,11 @@ static class BreadRouteChecks
         }
     }
 
-    public static void Supper()
+    internal static Town LateFlour(out Town week)
     {
-        StoneDelivery();
-        VillageOpening();
         var t=Town.NewValley(0,Valley.Meadow,Difficulty.Easy);
         t.SetPlanning(true);
-        var week=Copy(t);
+        week=Copy(t);
         t.Mode=Difficulty.Normal;
         t.Bridges[0]=-9; // Leave the eastern bakery lane clear.
         t.Trees.Clear();
@@ -144,6 +142,14 @@ static class BreadRouteChecks
         t.Sites[1].Ready=Good.Flour;
         t.Sites[1].ReadyCount=1;
         t.OpenDay();
+        return t;
+    }
+
+    public static void Supper()
+    {
+        StoneDelivery();
+        VillageOpening();
+        var t=LateFlour(out var week);
         // Same shortage, no override. A helper finishing at the mill can save
         // the empty leg and get one of the nearer oven's loaves home before supper.
         var local=Copy(t);
