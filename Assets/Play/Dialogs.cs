@@ -395,17 +395,17 @@ namespace Hills
             Portrait(appointed ? leader : town.Player,x+5,y+2,83);
             HouseholdIcon(HouseholdMark.Bell,x+57,y+51,38);
             Label(x+99,y,width-104,35,appointed ? name : "You’re in charge",23,true,Gold,titleFont);
-            string role=!appointed ? "Choose where the village builds." :
-                town.Temporary ? "Still mayor · Planning paused" : "Plans homes and workshops.";
+            string role=!appointed ? "A mayor plans homes and workshops for you." :
+                town.Temporary ? "Still serving as mayor" : "Plans homes and workshops.";
             Label(x+99,y+34,width-104,48,role,16,true,Cream);
             Outline(new Rect(x+3,y+93,width-6,79),FjordInk,Line,14,1);
-            Label(x+8,y+96,width-16,25,appointed ? "Planning priority" : "Village needs",16,true,Gold,titleFont);
+            Label(x+8,y+96,width-16,25,appointed ? town.Temporary ? "Current work" : "Planning priority" : "Your role",16,true,Gold,titleFont);
             Label(x+10,y+121,width-20,47,mayorPriority,Measure(mayorPriority,16,width-20).y>45 ? 14 : 16);
             if(appointed)
             {
                 var toggle=new Rect(x+3,y+180,width-6,52);
                 ActionPlate(toggle,toggle.Contains(pointer),quiet:true);
-                Label(x+5,y+182,width-104,44,town.Temporary ? "Planning paused" : "Automatic planning",17,true,Cream);
+                Label(x+5,y+182,width-104,44,"Automatic planning",17,true,Cream);
                 PlanningSwitch(x+width-98,y+185,town.Planning);
                 if(ActionAt(toggle,town.Temporary ? "Resume planning" : "Pause planning"))
                 {

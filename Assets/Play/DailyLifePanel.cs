@@ -31,7 +31,7 @@ namespace Hills
                 Panel.Suppers=>benefitWorker!=null ? "Work benefits" : showComfort ? "Home & table" : "Suppers",
                 _=>"Village mayor"
             };
-            float top=y+banner-16;
+            float top=y+banner-9;
             Outline(new Rect(x+width/2-111,top,222,39),FjordInk,Brass,18,1);
             Label(x,top,width,38,title,23,true,Cream,titleFont);
             if(panel==Panel.Families && page==0 && Button(x+10,y+10,134,"Households",size:16))
@@ -546,7 +546,7 @@ namespace Hills
                     true,!showComfort && meals.Latest==Plate.Missed ? Gold : Cream);
                 int saving=w==null ? 0 : town.WorkSaving(w);
                 string reason=w==null ? "Growing" : w.MissedMeals>0 ? "Hungry" : home==null ? "No bed" :
-                    town.ColdWork ? "Cold night" : meals.Varied && meals.Latest==Plate.Smoked ? "Both" :
+                    town.ColdWork ? "Cold night" : meals.Varied && meals.Latest==Plate.Smoked ? "New + smoked" :
                     meals.Varied ? "Variety" : meals.Latest==Plate.Smoked ? "Smoked" : "Basic";
                 if(showComfort && w!=null)
                     reason=w.ReliefUsed ? "Help used" : w.Toasted ? "Toast" :
@@ -582,7 +582,7 @@ namespace Hills
             if(smoking) food=$"{town.Fish} fish · {town.SmokedFish} smoked · "+
                 (town.PackedSupper ? "Packed" : $"Bread {town.Available(Good.Bread)}/{town.SupperCost}");
             if(town.Berries>0) food=$"{town.Berries} foraged · {town.Fish+town.SmokedFish} fish · "+(town.PackedSupper?"Packed":$"Bread {town.Available(Good.Bread)}/{town.SupperCost}");
-            HouseholdIcon(HouseholdMark.Bread,x,y+3,34);
+            HouseholdIcon(town.PackedSupper ? HouseholdMark.Packed : HouseholdMark.Bread,x,y+3,34);
             Label(x+36,y,width-131,35,food,Measure(food,15,width-131).y>30 ? 13 : 15,true,Cream);
             ManagementIcon(ManagementArt.Bed,x+width-91,y+2,35);
             Label(x+width-55,y,55,35,$"{town.Beds}/{town.Villagers}",16,true,Gold,titleFont);
@@ -598,6 +598,21 @@ namespace Hills
             for(int i=first;i<end;i++)
             {
                 float left=x+(i%2)*(col+6), top=y+69+((i-first)/2)*rowHeight;
+                if(end-first==1 && i>=town.Adults)
+                {
+                    var only=town.Children[i-town.Adults];
+                    var house=town.ChildHome(only);
+                    Outline(new Rect(x,top+6,width,163),FjordInk,Line,14,1);
+                    HouseholdIcon(HouseholdMark.Child,x+14,top+12,76);
+                    Label(x+92,top+17,width-101,34,town.ChildName(only),22,true,Gold,titleFont);
+                    Label(x+92,top+49,width-101,31,house==null ? "No bed" : SiteName(house),17,true);
+                    Label(x,top+84,width,32,only.Missed>0 ? "Child · Hungry" :
+                        $"Growing up · {only.Nights} of {Town.GrowingNights} fed nights",16,true);
+                    float step=(width-32)/Town.GrowingNights;
+                    for(int n=0;n<Town.GrowingNights;n++)
+                        Outline(new Rect(x+18+n*step,top+126,step-4,14),n<only.Nights ? Gold : Ink,Brass,7,1);
+                    continue;
+                }
                 Outline(new Rect(left,top,col,rowHeight-2),FjordInk,Line,12,1);
                 if(i>=town.Adults)
                 {
