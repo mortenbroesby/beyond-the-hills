@@ -1,0 +1,23 @@
+## ADDED Requirements
+
+### Requirement: Build by the river
+Village players SHALL be able to build a sauna after Hospitality for one plank and one stone.
+
+#### Scenario: Choose a shore
+- **WHEN** a player rotates and places the sauna
+- **THEN** the preview and placement require an accessible dry site facing river water, preserve bridge and site clearances and explain incorrect siting
+
+#### Scenario: Recover or remove
+- **WHEN** the same build restores a valid sauna or the village dismantles it
+- **THEN** ordinary site state, materials and availability rules apply and invalid locations cannot be restored
+
+### Requirement: Visit at leisure
+The village SHALL send available neighbours during scheduled free time to completed active saunas.
+
+#### Scenario: Occupied deck
+- **WHEN** neighbours arrive for recreation
+- **THEN** show actual visitors seated on the jetty, with detailed timber, warm entrance light and steam, avoiding continuous motion in reduced motion
+
+#### Scenario: End of visit
+- **WHEN** leisure ends or the sauna closes
+- **THEN** guests leave and occupancy effects stop without creating extra workers or goods
