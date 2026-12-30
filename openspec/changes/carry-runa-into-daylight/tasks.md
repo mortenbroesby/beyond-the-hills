@@ -8,3 +8,5 @@
 - [Phone night](../../../captures/Aurora/Night390.jpg) and [day](../../../captures/Aurora/Day390.jpg), [wide night](../../../captures/Aurora/Night844.jpg) and [day](../../../captures/Aurora/Day844.jpg). Runa’s braid and boots remain visible above the actions. No gameplay controls or joystick on the opening.
 - Mac ProofMac `interface-motion` passed at 390×844, 844×390 and 1280×800. Chrome exercised the template with a controlled progress callback at those sizes plus 320×568 and 768×1024, with reduced motion and a simulated failure at 568×320.
 - `python3 -B Tools/test-web-assets.py --browser` passed including music and cache behaviour. Full WebGL and physical phone acceptance remain unverified.
+
+- [ ] 4. Reduce Runa’s scale and cape movement and check the new pairs.

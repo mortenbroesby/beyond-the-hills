@@ -13,3 +13,4 @@ Use separate portrait and landscape compositions with the same pose across light
 ## Risks / Trade-offs
 
 Check crops, compressed image quality, contrast and controls on phone and wide views. A painted scene transition is not a live character rig.
+Keep Runa compact on the bridge, approximately 16% of portrait height and 27% of landscape height. The night cape hangs close with a slight breeze at the hem.
