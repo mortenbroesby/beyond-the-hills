@@ -39,15 +39,7 @@ namespace Hills
             if(step==2)
             {
                 var checkpoint=saved;
-                foreach(string action in new[]{"Back to settings","Close"})
-                {
-                    Press("Scenarios");
-                    SyncDialog();
-                    Press(action);
-                    SyncDialog();
-                    if(panel!=Panel.Settings || saved!=checkpoint || playing || dialogRoot.Q<Button>("Scenarios")==null)
-                        throw new Exception("Scenario cancellation must return to settings");
-                }
+                CheckOrdinarySettings();
                 Press("Back");
                 SyncDialog();
                 if(panel!=Panel.Title || saved!=checkpoint || dialogRoot.childCount!=0)
@@ -62,13 +54,31 @@ namespace Hills
             switch((step-3)%14)
             {
                 case 0:
-                    Press("Scenarios");
+                    CheckOrdinarySettings();
+                    Press("Back");
                     break;
                 case 1:
-                    if(step==4) Shot("Scenarios");
+                    if(panel!=Panel.Title) throw new Exception("Settings must return to title");
                     break;
                 case 2:
-                    Press(name);
+                    var (village,x,z,size)=name switch {
+                        "Electric city"=>(Town.ElectricVillage(),-10,-6,16),
+                        "Building rush"=>(Town.BuildingRush(),-4,-5,12),
+                        "Established village"=>(Town.EstablishedVillage(),1,7,6),
+                        _=>(Town.SteamVillage(),-10,-8,7)
+                    };
+                    temporary=true;
+                    saved=null;
+                    StartValley(null,village);
+                    if(steam)
+                    {
+                        town.AcknowledgeMail();
+                        world.RotateMap(-29-world.Yaw);
+                    }
+                    world.Focus(x,z);
+                    world.Size=zoom=Mathf.Max(size,size*.66f/Aspect);
+                    if(name=="Established village") Open(Panel.Planner);
+                    if(!Save()) throw new Exception("Missing trial checkpoint");
                     if(!temporary || !overview || saved==null || town.StressTest || ValleySave.StressSlot)
                         throw new Exception("Trial checkpoint "+name);
                     if(steam && (!town.Machines.Exists(m=>m.Kind==Machine.Dynamo && town.SteamRunning(m)) ||
@@ -1373,6 +1383,13 @@ namespace Hills
                 throw new Exception($"Settings gap above {action} was {gap}, expected 8");
         }
 
+        void CheckOrdinarySettings()
+        {
+            if(panel!=Panel.Settings || playing || dialogRoot.Q<Button>("Scenarios")!=null ||
+                dialogRoot.Q<Button>("About & roadmap")==null || dialogRoot.Q<Button>("Back")==null)
+                throw new Exception("Expected ordinary title settings without developer trials");
+        }
+
         void CheckRetainedTitle()
         {
             var play=hitLayer.Q<ScreenAction>("Play");
@@ -1398,15 +1415,7 @@ namespace Hills
             SubmitButton(row);
             if(hints!=before || track.ClassListContains("on")!=before)
                 throw new Exception("Settings switch did not restore its value");
-            var scenarios=dialogRoot.Q<Button>("Scenarios");
-            if(scenarios==null || !scenarios.ClassListContains("tertiary"))
-                throw new Exception("Scenarios must be a quiet action");
-            SubmitButton(scenarios);
-            RefreshScreen();
-            if(panel!=Panel.Scenarios) throw new Exception("Missing scenario picker");
-            SubmitButton(dialogRoot.Q<Button>("Close"));
-            RefreshScreen();
-            if(panel!=Panel.Settings) throw new Exception("Close must return to Settings");
+            CheckOrdinarySettings();
             var guide=dialogRoot.Q<Button>("About & roadmap");
             SubmitButton(guide);
             RefreshScreen();
@@ -4535,7 +4544,7 @@ namespace Hills
                     Shot("Title"); break;
                 case 9: Settings(); Shot("TitleSettings"); break;
                 case 10:
-                    CheckSettingsGap(narrow ? "Reverse wheel zoom" : "Nature sounds","Scenarios");
+                    CheckOrdinarySettings();
                     OpenRoadmap(); contents=true; Shot("RoadmapContents"); break;
                 case 11:
                     if(readOffset!=0) throw new Exception("Roadmap did not restart");

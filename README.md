@@ -32,20 +32,7 @@ Twist two fingers on the map or hold **Q** or **E** to rotate freely. Release to
 
 Open **Play** and choose a landscape. **River Meadow** has open fields beside the river. **Grassy Highlands** adds a ridge, hillside homes and land shaping. The next screen shows your map name. Choose Easy or Normal, then **Start as Runa** to explore alone or **Start with a village** to build or explore from an existing settlement. **Back** lets you compare the maps again. **Continue** goes straight to your save. Starting a new valley replaces the old save.
 
-### Try a village scenario
-
 [Watch a fresh River Meadow village grow for an hour](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LivingVillage/Hour.mp4) or [review the six-start benchmark](captures/LivingVillage/README.md).
-
-Open **Settings → [Scenarios](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Menu.png)** on the title screen. Each choice starts a temporary River Meadow village. Switch between Village and [Runa](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Runa.png) with the same controls in all three. **Settings → Checkpoint** and **Retry** work during that visit. **Exit trial** discards the scenario and brings back your regular title save. Reopening the scenario starts it fresh.
-
-| Scenario | What to look for |
-| --- | --- |
-| [Established village](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Established.png) | Four residents and six beds. Choose who plans new buildings while the village is paused. Start beside a farmer sowing, a harvester and a forager working the neighbouring berry patch. Watch the [field crew](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Harvest.png) or guide Runa. |
-| [Electric city](#electric-city) | Twelve residents. Follow the road from the logging camp to two sawmills. Compare a staffed motor with an automatic feeder. Inspect the eight-cell battery block, engineering workshop, copper quarry and backup generator. The mayor’s expansion plans are paused. |
-| [Steam village](#steam-works) | Twelve residents. Follow the copper pipes from two boiler houses to the green converters. Compare five staffed drives with an electric sawmill. |
-| Building rush | Follow 32 residents as they tackle twelve construction projects. Look for the timber yard above the homes and the mill and bakery along the farms’ lane. |
-
-Established village and Building rush have working fields. In [Building rush](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Food.png), look for the two turf-roofed granaries and the nearby forager’s hut. Watch workers carry sheaves to the granary and baskets to the hut. A carrier brings the berries to the hall. Once the grain store fills, crews wait for demand.
 
 ### Find a home in River Meadow
 
@@ -979,8 +966,6 @@ Adjacent stacks on the same grid join with copper rails at matching heights. Eac
 
 ### Steam works
 
-Try **Settings → Scenarios → Steam village** from the title screen. Start with a working sawmill, quarry and electric feeder. The back row has a blacksmith, grain mill and bakery. The windmill runs independently of steam. The carpenter is closer to the houses. Order iron or a furniture set to use those drives. Suspend a boiler to see what can still run. **Settings → Exit trial** returns to the title without replacing your normal save.
-
 Open **Build → Power** and scroll past the engineering workshop. Place each 2×2 building separately on level ground. The preview shows nearby connections. The copper pipe carries steam. A belt carries motion from the mechanical converter to a fitted workshop.
 
 | Plan | Full cost | Use |
@@ -995,7 +980,7 @@ A boiler supplies up to 20 power at once and each log gives 20 power-hours. Sele
 
 ### Electric city
 
-Open **Settings → Scenarios → Electric city**. In Village view, open **Build → Power → Manage grid → District**. The four equipment buttons move the camera. This trial stays separate from ordinary settlements.
+**Developer proof only.** Use the Electric city fixture in the [scenario proof](#developer-village-scenarios). In Village view, open **Build → Power → Manage grid → District**. The four equipment buttons move the camera. This trial stays separate from ordinary settlements.
 
 - **Waterwheel** supplies 20 power even in calm weather. Compare **Stop wheel** and **Start wheel** with the Networks tab. The riverside sawmill devotes its shaft to generation while sawing is suspended. Resume sawing there to switch uses.
 - **Evening lights** draw 1 power per pole lamp and 2 per family cottage after sunset. Try **Test blackout** at night and close the panel. This cuts supply across the trial, including batteries and backup. Reopen District and choose **Restore power**.
@@ -1042,7 +1027,7 @@ Listen for birds and wind, then pan to the river to bring the brook forward. Red
 
 Autosave runs every minute of simulation time. Save before closing a browser tab. Keep using the same browser and address to continue. **Every new build starts fresh.** Continue and restore work only in the same build on the same device and browser. Starting over replaces the current game.
 
-The population limit is 32 residents plus Runa. Both full villages have two turf cottages, four family cottages and two longhouses. Follow the lanes from the hall to the homes, square and bonfire. [Building rush](#try-a-village-scenario) opens at that limit without using the separate developer stress save.
+The population limit is 32 residents plus Runa.
 
 Each valley keeps two local checkpoints. If the newest is unreadable, the game tries the previous one. Clearing browser storage removes both checkpoints. A save warning means your latest changes may be missing.
 
@@ -1059,6 +1044,19 @@ Each valley keeps two local checkpoints. If the newest is unreadable, the game t
 Use [Village Lab](Tools/VillageLab/README.md) to compare seeded villages, trace missed meals, try a recipe in isolation and replay results without opening Unity.
 
 Run `DOTNET_TieredCompilation=0 dotnet run --project Tests -c Release -- --crowd-profile` to time one simulated day in an opening village and the playable 32-resident test. Compare the state digests on the same runtime before comparing timings. See [measurements and remaining costs](openspec/changes/profile-crowded-simulation/tasks.md). These timings exclude rendering.
+
+### Developer village scenarios
+
+Normal Mac and Web players start or continue a real valley. Run `dotnet run -c Release --project Tests -- --scenarios` to check the fixtures and `--crowd-profile` for the eight and 32 resident workloads. The [Mac proof player](#build-and-check) with `-valleyScenario scenarios` opens the following villages directly, tests retry and returns to the ordinary checkpoint. The other “Try” examples in this guide are developer fixtures.
+
+| Scenario | What to look for |
+| --- | --- |
+| [Established village](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Established.png) | Four residents and six beds. Choose who plans new buildings while the village is paused. Start beside a farmer sowing, a harvester and a forager working the neighbouring berry patch. Watch the [field crew](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Harvest.png) or guide Runa. |
+| [Electric city](#electric-city) | Twelve residents. Follow the road from the logging camp to two sawmills. Compare a staffed motor with an automatic feeder. Inspect the eight-cell battery block, engineering workshop, copper quarry and backup generator. The mayor’s expansion plans are paused. |
+| [Steam village](#steam-works) | Twelve residents. Follow the copper pipes from two boiler houses to the green converters. Compare five staffed drives with an electric sawmill. |
+| Building rush | Follow 32 residents as they tackle twelve construction projects. Look for the timber yard above the homes and the mill and bakery along the farms’ lane. |
+
+Established village and Building rush have working fields. In [Building rush](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Scenarios/Food.png), look for the two turf-roofed granaries and the nearby forager’s hut. Watch workers carry sheaves to the granary and baskets to the hut. A carrier brings the berries to the hall. Once the grain store fills, crews wait for demand.
 
 For packaged frame, checkpoint and memory measurements use the [Building rush profile](openspec/changes/consolidate-valley/players.md). See the [resident costs and memory comparison](openspec/changes/trim-village-refresh/tasks.md). It starts 32 residents and 12 projects in Mac and Web development builds. Older measurements used sixteen small cottages. Record a fresh baseline for the eight-home layout.
 See [Unity worker skinning](openspec/changes/skin-village-workers/tasks.md) for the pose comparison, frame times and memory trade-off.
