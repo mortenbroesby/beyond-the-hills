@@ -546,7 +546,8 @@ namespace Hills
                 Mesh tool=chop ? axe : null;
                 if(tool && (!actor.Hammer.enabled || actor.ToolFilter.sharedMesh!=tool))
                     throw new System.Exception("Missing tool "+tool.name);
-                Mesh held=atBank ? rod : w.Catch ? trout : w.Basket ? willow : w.WoodBasket!=WoodLoad.None ? basket :
+                Mesh held=w.Task==Work.DeliverFurniture ? flatPack : atBank ? rod : w.Catch ? trout :
+                    w.Basket ? willow : w.WoodBasket!=WoodLoad.None ? basket :
                     w.Cargo==Good.Stone ? quarryStone :
                     w.Cargo==Good.Copper ? copperLoad :
                     w.Metal==MetalLoad.Iron ? bars : null;
