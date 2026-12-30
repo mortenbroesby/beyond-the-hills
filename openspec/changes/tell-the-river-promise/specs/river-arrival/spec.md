@@ -21,3 +21,11 @@ A new solo river journey SHALL tell the story of Runa’s broken promise through
 #### Scenario: Signe’s letter
 - **WHEN** the letter opens in portrait or landscape
 - **THEN** Runa matches her current illustrated portrait by lamplight, with a quiet sky and no northern lights
+
+#### Scenario: Recognising Runa at the farewell
+- **WHEN** the camera closes on the two friends in either orientation
+- **THEN** the traveller on the left resembles the illustrated Runa reading the letter, with a golden braid, blue eyes, freckles, red mantle and brass clasp, still holding Signe’s hands
+
+#### Scenario: The paper unfolds
+- **WHEN** Runa recognises the drawing and the camera cuts to the table
+- **THEN** the aged, crinkled sheet in her hands matches the drawing on the table and her expression conveys emotion

@@ -52,7 +52,8 @@ namespace Hills
         }
 
         const float InkTime=34;
-        static readonly float RunningTime=InkTime+.75f;
+        const float RevealTime=InkTime+.25f;
+        const float RunningTime=RevealTime+1.5f;
         bool InFilm=>riverFilm.IsValid();
 
         void PrepareSkiff()
@@ -150,7 +151,7 @@ namespace Hills
             Rect frame=fullScreen;
             float aspect=frame.width/frame.height;
             bool tall=aspect<1;
-            Box(frame,Ink,0);
+            Box(frame,Color.black,0);
             void Painting(int beat,float phase,float alpha)
             {
                 var sheet=RiverSheet(beat/3,tall);
@@ -259,7 +260,7 @@ namespace Hills
         void FilmHud()
         {
             if(filmTime<InkTime) MemoryPanel(filmTime);
-            else Box(fullScreen,new Color(Ink.r,Ink.g,Ink.b,1-SmoothStep(0,1,InverseLerp(InkTime,RunningTime,filmTime))),0);
+            else Box(fullScreen,new Color(0,0,0,1-SmoothStep(0,1,InverseLerp(RevealTime,RunningTime,filmTime))),0);
             FilmSkip();
         }
     }
