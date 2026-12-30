@@ -135,6 +135,23 @@ namespace Hills
                 case 31:
                     if(panel==Panel.Post) throw new Exception("Post exit");
                     break;
+                case >=32 and <=37:
+                    if(step==32)
+                    {
+                        StartValley(null,Town.NewJourney(9));
+                        WalkIntoCave();
+                    }
+                    else
+                    {
+                        MinePosition(town.Cave.Floor.DownX,town.Cave.Floor.DownZ+1);
+                        ClearShaft();
+                        if(!town.DescendMine()) throw new Exception("Door gallery");
+                    }
+                    MinePosition(2,18);
+                    if(!town.Cave.AtShop || town.Cave.Outcrop>=0) throw new Exception("Threshold blocked");
+                    world.CaveFrame(town.Cave,.05f,true);
+                    Shot("Stone"+town.Cave.Level);
+                    break;
             }
             return ProofAction.Hold;
         }

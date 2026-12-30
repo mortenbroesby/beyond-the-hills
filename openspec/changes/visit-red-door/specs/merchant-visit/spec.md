@@ -48,7 +48,7 @@ The post SHALL show a shared four-unit daily sale allowance and a rotating order
 ### Requirement: Mosgrim’s round door
 The mine SHALL have a physical round red door near each gallery arrival and require proximity for entry and purchases.
 
-#### Scenario: Approach the lamp
+#### Scenario: Approach the arch
 - **WHEN** Runa arrives or walks away from the door
 - **THEN** no remote shop action or purchase is available
 - **AND** approaching before the first discovery explains the gem requirement
@@ -61,3 +61,13 @@ The mine SHALL have a physical round red door near each gallery arrival and requ
 #### Scenario: Open while walking away
 - **WHEN** Runa presses F at the edge of the threshold while holding a movement key
 - **THEN** opening consumes that frame, the expedition stays still and an affordable unlocked purchase remains enabled
+
+#### Scenario: Approach the stone surround
+- **WHEN** Runa walks from the landing to the door and back on any depth
+- **THEN** the rock and floor meet on both sides without exposing the background
+- **AND** the stones leave the red door and threshold clear
+
+#### Scenario: Light the entrance
+- **WHEN** a player approaches the shop
+- **THEN** the dimmer stone shows soft cool reflections from small crystals without the doorway lantern, bracket or its light spill
+- **AND** these accents add no mining actions or rewards

@@ -11,8 +11,6 @@ namespace Hills
             var iron=Dye(0x291e22);
             var brass=Dye(0xffbb4e);
             var oak=Dye(0x552116);
-            var ember=Dye(0xff9d36);
-            ember.a=.02f;
             Vector3 Arc(float a,float r,float z) => new(r*Cos(a),r*Sin(a),z);
             void Ring(float r,float z,float tube,Color metal)
             {
@@ -42,6 +40,8 @@ namespace Hills
                 var stone=Weather(Dye(i==6 ? 0xae9372 : 0x8c8276));
                 stone.a=.45f;
                 Facet(Arc(a,0,.03f),Arc(b,1.08f,.03f),Arc(a,1.08f,.03f),Arc(a,0,.03f),oak);
+                // Recessed mortar follows the arch so there are no open seams.
+                Facet(Arc(a,1,.08f),Arc(b,1,.08f),Arc(b,1.31f,.08f),Arc(a,1.31f,.08f),Slate);
                 a+=.004f; b-=.004f;
                 void Course(float inner,float z,float outer,float end) =>
                     Facet(Arc(a,inner,z),Arc(b,inner,z),Arc(b,outer,end),Arc(a,outer,end),stone);
@@ -52,7 +52,6 @@ namespace Hills
                 Course(r,front+.06f,r,.76f);
                 Course(r,.76f,1,.32f);
             }
-            Ring(1,-.014f,.043f,ember);
             Ring(.96f,-.04f,.062f,oak);
             Ring(.91f,-.043f,.022f,brass);
             for(int side=-1;side<=1;side+=2)
@@ -78,6 +77,17 @@ namespace Hills
             }
             Nodule(new(0,.62f,-.036f),new(.061f,.144f,.024f),brass);
             Block(0,-1.03f,-.12f,1.4f,.12f,.58f,Slate);
+            // Small crystal shelves bridge the sill and the recessed gallery wall.
+            for(int side=-1;side<=1;side+=2)
+            {
+                var basePoint=new Vector3(side*1.29f,-1.06f,-.12f);
+                Stratum(Cut.Shelf,basePoint,new(1.38f,.51f,.89f),Quaternion.identity,Slate,side<0);
+                Stratum(Cut.Drum,basePoint+new Vector3(side*.32f,0,.22f),
+                    new(.93f,1.06f,.79f),Quaternion.identity,Slate,side>0);
+                var tint=ValleyWorld.GemColor(side<0 ? 3 : 1);
+                for(int i=-1;i<=1;i++)
+                    Crystal(basePoint+new Vector3(i*.15f,.32f,-.12f),.092f,i==0 ? .55f : .38f,tint,i*23);
+            }
             return Join("Mosgrim’s round door");
         }
     }
