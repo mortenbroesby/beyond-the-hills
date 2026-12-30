@@ -24,3 +24,7 @@ Repair the visible gaps and intersecting rock around the round door where the ra
 Give the threshold a slightly darker, more mysterious atmosphere with restrained reflected crystal colour.
 
 Deepen the existing shadow immediately outside the door so the crystal reflections stand out from the stone.
+
+## Development access
+
+Allow Runa to meet Mosgrim on the first expedition, before mining. Keep individual seed discoveries and prices.
