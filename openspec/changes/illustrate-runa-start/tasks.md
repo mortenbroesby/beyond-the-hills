@@ -13,3 +13,4 @@ Generated VillageStart from the game’s ValleyScenes and FjordActions illustrat
 Revised C. Imported the three homes as VillageStart and repeated ProofMac satin-menu with the same inset fixtures. All three passed. Compared decoded pixels with the previous captures. Changes were confined to the village image at 390 × 844 (50 × 50 bounds), 844 × 390 (33 × 34) and 1280 × 720 (65 × 65). Runa and all other screen pixels matched. The capture links above show this revision.
 
 - [ ] 5. Place Runa above the village and verify the adjoining rows, both destinations and the three menu layouts.
+- [ ] 6. Check browser replay tap positions against the new row order and validate the scripts.
