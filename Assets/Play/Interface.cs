@@ -429,7 +429,7 @@ namespace Hills
             if(!Input.touchSupported && !ShowProofStick) return;
             var c=StickCentre;
             var knob=steering?c+thumb:c;
-            if(MeadowControls)
+            if(MeadowControls || panel==Panel.Cave)
             {
                 Disc(c,59,Ink); Disc(c,56,Brass); Disc(c,54,FjordInk);
                 Disc(c,49,new Color32(23,39,47,255));

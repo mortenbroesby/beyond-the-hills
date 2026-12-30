@@ -79,13 +79,27 @@ namespace Hills
         void CaveHud()
         {
             var c=town.Cave;
-            float x=(W-374)/2;
-            HudPanel(x,4,374,76);
-            if(Button(x+6,10,118,"Return home",size:15)) { EndExpedition(); return; }
-            Label(x+124,8,162,42,c.Name,16,true,Gold);
-            if(Button(x+286,10,82,paused ? "Resume" : "Pause",size:15)) paused=!paused;
-            string heading="Level "+(c.Level+1)+" / "+GemMine.Levels+"     ·     "+c.FoundCount+" / "+GemMine.Levels+" gems";
-            Label(x+4,51,366,25,paused ? "Paused" : Time.unscaledTime<mineMessageUntil ? mineMessage : heading,15,true,Cream);
+            float width=Mathf.Min(W-16,470),x=(W-width)/2;
+            HudPanel(x,6,width,93);
+            if(Button(x+8,13,110,"Return home",size:15)) { EndExpedition(); return; }
+            Label(x+120,12,width-218,44,c.Name,18,true,Gold,titleFont);
+            if(Button(x+width-90,13,82,paused ? "Resume" : "Pause",size:15)) paused=!paused;
+            Outline(new Rect(x+8,60,width-16,32),FjordInk,Line,14,1);
+            if(paused || Time.unscaledTime<mineMessageUntil)
+                Label(x+12,60,width-24,32,paused ? "Paused" : mineMessage,15,true,Cream);
+            else
+            {
+                ActionIcon(x+18,61,29,MarkArt.Mine);
+                Label(x+50,60,87,32,$"Level {c.Level+1}/{GemMine.Levels}",16,true);
+                Label(x+137,60,width-305,32,$"{c.FoundCount}/{GemMine.Levels} gems",15,true,Gold);
+                for(int i=0;i<GemMine.Levels;i++)
+                {
+                    float centre=x+width-151+i*24;
+                    bool found=c.Found[i];
+                    Box(new Rect(centre-11,65,22,22),found ? Pine : Moss,11);
+                    if(found) GemIcon(i,centre,76,23,true);
+                }
+            }
             WalkControls();
 
             bool cover=c.NearDown && c.Covered;
@@ -96,14 +110,16 @@ namespace Hills
                 mining ? "Mine "+c.VeinOre.ToString().ToLowerInvariant() :
                 c.NearDown ? "Climb down" : null;
             if(action==null) return;
-            float left=W-218,y=H-104;
-            HudPanel(left,y,210,96);
+            float left=W-244,y=H-112;
+            HudPanel(left,y,236,104);
             string hint=!mining ? "Down to level "+(c.Level+2) :
                 c.ExtractionTicks>0 ? "Move to stop" : !tool ? (cover || gem ? "Borrowed pick" : "Equip a pickaxe outside") :
                 town.CaveYield==0 ? "Make room in your pack" : cover ? "Loose stone" :
                 gem ? "Gem pouch" : "+"+town.CaveYield+" ore";
-            Label(left+4,y+3,202,31,hint,15,true,Gold);
-            if(Button(left+7,y+35,196,c.ExtractionTicks>0 ? "Mining…" : action,true,
+            if(gem && !cover) GemIcon(c.VeinGem,left+24,y+23,34,true);
+            else ActionIcon(left+8,y+7,32,mining ? MarkArt.Pickaxe : MarkArt.Mine);
+            Label(left+41,y+4,188,38,hint,15,true,Gold);
+            if(Button(left+8,y+43,220,c.ExtractionTicks>0 ? "Mining…" : action,true,
                 !paused && c.Ready && (!mining || town.CaveYield>0),17,54)) MineAction();
         }
     }
