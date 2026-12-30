@@ -67,3 +67,7 @@ Decisions 02, 12, 17, 20, 24 and 27. The existing trade shift verifies the axe b
 ### 3.1.3 · See a stopped workshop
 
 Decisions 02, 12, 17, 20, 24 and 27. The stopped saw in #563 leaves the log in place. A spectator cannot tell it from a mill waiting for labour. Give the eight sites with recorded production shifts a physical way to show suspension and a reported obstacle. Keep the existing Orders and inspector controls, simulation, reservations, paths and world picking.
+
+### W3 furnace contacts
+
+The kiln already shows a log and smoke. The smith already works a beam hammer. Let players hear the log catch and the hammer hit without selecting the building. Preserve existing models, drives, cargo, recipes, wages and work timing (17, 20, 24 and 27).

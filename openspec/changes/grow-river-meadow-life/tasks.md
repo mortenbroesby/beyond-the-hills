@@ -282,3 +282,9 @@ Passed trade-contacts at 1280×720, 390×844 and 844×390. Replayed utility-yard
 **Simulation.** Ran `dotnet run --project Tests -c Release`, plus focused `--feeder` and `--decisions` runs. The feeder retains the sampled cause of a pause so resuming before the next dispatch does not invent an outage. One earlier full run failed the allocation assertion in ContestedMill. The focused run and full suite passed on base 5e5ecb59 with the assertion intact.
 
 Passed workshop-stops and dock at all three sizes. Checked joystick rest, drag and release before and after founding. Replayed trade-contacts, trade-shift, bread-count, utility-yards, bridge-margin, orientation and saw-feed on desktop. W3 and W4 remain open.
+
+### Furnace checks within W3
+
+- [ ] F1 Exercise the kiln from empty to ignition, suspension, recovery, charcoal delivery and quiet return.
+- [ ] F2 Match the four drives to hammer impacts. Check lift, sparks, repeated samples, mute, distance, reduced motion, interruption and completion.
+- [ ] F3 Inspect and audition the effects. Repeat packaged player checks at phone and desktop sizes and verify existing work and metal routes.
