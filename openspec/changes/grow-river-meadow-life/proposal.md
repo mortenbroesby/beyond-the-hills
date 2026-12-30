@@ -137,3 +137,7 @@ Under decisions 17, 19, 20, 22 and 23, distinguish an available engine, dynamo o
 The first 32-resident performance run on the #615 tree failed before setup. Unity forbids creating the door transition property block in the ValleyWorld constructor. Restore the measurement path and keep decision 27 controls and the approved #612 threshold intact.
 
 The return from Mac Performance to Mac Proof also failed. Keep the sound counter used for player evidence out of Unity serialization so switching profiles works without changing runtime playback.
+
+### Busy village acceptance for 3.1.3
+
+A single trade cannot drown out its neighbours by repeating the same contact. Different trades can still start together at full volume. Bound their combined level, keep single contacts intact and compare the completed workplaces in a populated valley (decisions 17–20, 22–23 and 27).

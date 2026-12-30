@@ -464,3 +464,8 @@ The focused EnergyChecks and full Release simulation passed. Desktop regressions
 **Startup and return.** The 6fc90d4c tree threw CreateImpl in ValleyWorld construction before the first Building rush measurement. After moving the sill block to Init, ValleyBuild.ProfileMac completed `-refreshSample` at 1280×720 on Unity 6000.3.31f1, Intel Iris Plus Graphics 640. The first fixed window finished with 32 residents, 30 sites, 12 initial projects, 299 steps, two pickups and two claims. All 300 frame intervals exceeded 33 ms. Median frame, tick and world refresh were 133.074, 0.464 and 7.210 ms. The frame interval includes presentation and scheduling. This run establishes startup and a performance concern, not its cause.
 
 Switching to ValleyBuild.ProofMac then failed because only the proof player serialized Voice.Played. Excluding that counter from serialization fixed the build. Replayed `chest-scale` and `rack-transfers` at 1280×720, 390×844 and 844×390. Inspected hall entry, reveal, exit and restoration, plus mill entry, rotation and the first departure frame. The hall also checks reversal and immediate reduced motion. The existing [threshold sequence](../../../captures/WalkingHud/Threshold.gif) remains the reference. Desktop `trade-contacts`, `power-signals`, `barrel-sauna` and `bridge-margin` passed. Mac players only. W4 still needs the controlled comparison and simultaneous sounds.
+
+### Busy village within W4
+
+- [ ] B1 Bound coincident tool contacts, including tails, and exercise nearest selection, sparse sound, pause and mute.
+- [ ] B2 Replay live construction at three window sizes, compare the catalogue and record paired frame cost and limitations.

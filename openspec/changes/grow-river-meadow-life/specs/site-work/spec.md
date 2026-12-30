@@ -287,3 +287,15 @@ The village SHALL distinguish stopped and disconnected equipment from available 
 - **WHEN** a blackout isolates electrical equipment in the test district
 - **THEN** a bank or dynamo shows the missing supply rail while a mechanical drive retains its independent steam connection
 - **AND** the charge reading and feeder reserve stay intact
+
+### Requirement: Hear nearby work in a crowd
+The game SHALL keep coincident trade effects within a shared volume limit.
+
+#### Scenario: Several simultaneous contacts
+- **WHEN** distant and close hits of the same kind coincide with hits of other kinds
+- **THEN** the closest hit plays once for its kind and different kinds remain audible in proportion to distance
+- **AND** the sum of trade source volumes including playing tails stays within two full close hits
+
+#### Scenario: Quiet again
+- **WHEN** the player pauses or disables nature sounds and then resumes
+- **THEN** trade sources stop without replaying missed contacts and an isolated new hit keeps its normal level
