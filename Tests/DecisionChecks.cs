@@ -73,10 +73,18 @@ static class DecisionChecks
         Check(t.ReceiverForTest(second)==2 && t.Observation.Saw(2,Town.FoodOption.Priority),
             "Priority must be distinguishable from ordinary selection");
         t.Observation=null;
-        for(int i=0;i<32;i++) t.ReceiverForTest(second);
-        long bytes=GC.GetAllocatedBytesForCurrentThread();
-        for(int i=0;i<100;i++) t.ReceiverForTest(second);
-        Check(bytes==GC.GetAllocatedBytesForCurrentThread(),"Disabled receiver trace allocated");
+        // Warm the same loop and both counter reads before the measured batch.
+        ReceiverBatch(t,second);
+        long bytes=ReceiverBatch(t,second);
+        Check(bytes==0,$"Disabled receiver trace allocated {bytes} bytes in 100 queries");
+    }
+
+    static long ReceiverBatch(Town t,Site source)
+    {
+        long before=GC.GetAllocatedBytesForCurrentThread();
+        for(int i=0;i<100;i++)
+            if(t.ReceiverForTest(source)!=2) throw new Exception("Priority receiver changed");
+        return GC.GetAllocatedBytesForCurrentThread()-before;
     }
 
     static Town Opening()
