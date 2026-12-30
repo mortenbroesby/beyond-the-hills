@@ -7,7 +7,7 @@ namespace Hills
     public static class Crops
     {
         public static bool Grain(this Crop crop) => crop is Crop.Wheat or Crop.Barley;
-        public static bool FieldRoot(this Crop crop) => crop is Crop.Carrot or Crop.Potato;
+        public static bool FieldRoot(this Crop crop) => crop is Crop.Carrot or Crop.Potato or Crop.Turnip;
         public static int Seconds(this Crop crop) => crop switch {
             Crop.Wheat or Crop.Carrot=>30, Crop.Turnip=>15, Crop.Potato=>75, Crop.Barley=>60,
             Crop.Flax=>45, Crop.Herbs=>25, _=>0
@@ -26,6 +26,7 @@ namespace Hills
 
     public partial class Town
     {
+        public bool FarmTurnips;
         public int MixedSeeds=3, Roots, Blankets, Remedies;
         public Crop Sowing=Crop.Wheat;
         public int RowLeft, RowStart;
@@ -56,6 +57,7 @@ namespace Hills
                 {
                     bed.Age=Sowing.Seconds()*5;
                     bed.Growth=.25f;
+                    if(OpenMeadow && Sowing==Crop.Turnip) FarmTurnips=true;
                 }
                 bed.Tended=Independent && Sowing.Grain();
                 if(Sowing.Grain())
@@ -93,6 +95,7 @@ namespace Hills
 
         public bool ValidCrops()
         {
+            if(FarmTurnips && (!OpenMeadow || Adventurer<0 || Cave==null || !Cave.Learned(0))) return false;
             if(MixedSeeds<0 || Roots<0 || Blankets<0 || Remedies<0 || Sowing<Crop.Wheat || Sowing>Crop.Carrot ||
                 RowLeft<0 || RowLeft>2 || (RowLeft>0 && (!HasTarget || Controlled<0 || Tool is not (PlotKind.Hoe or PlotKind.Plant)))) return false;
             if(HasTarget && Tool is PlotKind.Hoe or PlotKind.Plant)
@@ -103,7 +106,7 @@ namespace Hills
             foreach(var p in Plots)
             {
                 if(p==null || p.Crop<Crop.Wheat || p.Crop>Crop.Carrot) return false;
-                if(p.Communal && (p.Kind!=PlotKind.Plant || !(p.Crop==Crop.Turnip || p.Crop.FieldRoot()))) return false;
+                if(p.Communal && (p.Kind!=PlotKind.Plant || !p.Crop.FieldRoot())) return false;
                 int duration=p.Crop.Seconds()*20;
                 if(p.Kind==PlotKind.Plant && (p.Age<0 || p.Age>duration || p.Ripe!=(p.Age==duration) ||
                     float.IsNaN(p.Growth) || Math.Abs(p.Growth-p.Age/(float)duration)>.0001f ||

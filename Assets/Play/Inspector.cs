@@ -520,17 +520,18 @@ namespace Hills
             }
             if(editingField && s.Kind==Kind.Farm && s.Complete)
             {
-                int wheat=0,barley=0,carrots=0,potatoes=0;
+                int wheat=0,barley=0,carrots=0,potatoes=0,turnips=0;
                 foreach(var plot in s.Field)
                     switch(plot.Crop)
                     {
                         case Crop.Wheat: wheat++; break;
                         case Crop.Barley: barley++; break;
+                        case Crop.Turnip: turnips++; break;
                         case Crop.Carrot: carrots++; break;
                         case Crop.Potato: potatoes++; break;
                     }
-                Heading($"Fields · {s.Beds.Length} plots",$"Wheat {wheat} · Barley {barley}\n"+
-                    $"Carrots {carrots} · Potatoes {potatoes}",19);
+                Heading(s.Beds.Length==1 ? "Fields · 1 plot" : $"Fields · {s.Beds.Length} plots",$"Wheat {wheat} · Barley {barley}\n"+
+                    $"Carrots {carrots} · Potatoes {potatoes}"+(town.FarmTurnips ? $" · Turnips {turnips}" : ""),town.FarmTurnips ? 15 : 19);
                 FieldOrders(s,x,y);
                 return;
             }
