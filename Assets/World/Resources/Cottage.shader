@@ -7,7 +7,7 @@ Shader "Valley/Cottage" {
  #pragma fragment frag
  #include "Valley.cginc"
  struct Output { float4 position:SV_POSITION; float3 dye:COLOR; float3 normal:TEXCOORD0; float3 p:TEXCOORD1; };
- float _Arrange;
+ float _Arrange, _Hall;
  float4 _Feet, _Goal, _Pieces[9], _Preview;
  float _Count, _Allowed, _Station, _Hearth;
  float4 _HalfSize;
@@ -42,6 +42,26 @@ Shader "Valley/Cottage" {
         float2 beam=1-smoothstep(float2(.64,.42),float2(.75,.53),abs(pane));
         beam*=smoothstep(.0,.068,abs(float2(abs(pane.x)-.24,pane.y)));
         c+=beam.x*beam.y*float3(.19,.15,.07);
+        if(_Hall>.5) {
+            // A flush woven aisle leaves storage, routing and tile highlights intact.
+            float2 rug=abs(f+float2(0,.52));
+            float rim=min(.78-rug.x,1.58-rug.y);
+            float2 stitch=float2(abs(f.x),abs(frac((f.y+.52)*1.62)-.5)*.62);
+            float diamond=abs(stitch.x+stitch.y-.31);
+            float piping=1-smoothstep(.012,.036,min(abs(rim-.11),abs(rim-.18)));
+            float motif=(1-smoothstep(.018,.049,diamond))*smoothstep(.15,.24,rim);
+            float3 wool=lerp(float3(.49,.105,.068),float3(.97,.73,.36),max(piping,motif));
+            c=lerp(c,wool*(.83+.24*streak),smoothstep(-.012,.012,rim));
+            float2 bay=float2(f.x+.37*f.y, f.y+.22*f.x);
+            float2 shaft=abs(float2(abs(bay.x)-2.03,bay.y-1.42));
+            float sun=(1-smoothstep(.42,.60,shaft.x))*(1-smoothstep(.94,1.32,shaft.y));
+            sun*=smoothstep(.0,.09,min(shaft.x,shaft.y));
+            if(_Hall>1.5) c*=float3(.58,.65,.78);
+            else c+=float3(.26,.17,.061)*sun;
+            float2 oven=f-float2(_HalfSize.x-.34,0);
+            c*=.77+.22*smoothstep(.1,1.6,min(_HalfSize.x-rug.x,_HalfSize.y-abs(f.y)));
+            c+=float3(.54,.21,.036)*exp(-dot(oven,oven)*.79);
+        }
         float2 a=f-_Feet.xz;
         c*=1-.42*exp(-dot(a,a)*9);
         float2 tile=round(f*2)*.5;

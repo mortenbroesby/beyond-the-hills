@@ -193,7 +193,7 @@ namespace Hills
             }
             interior.gameObject.SetActive(true);
             View.enabled=false;
-            roomYaw=Yaw;
+            roomYaw=Yaw-(BuildingModel.VillageHall(room) ? 90f*room.House.Facing : 0);
             TurnRoom(0);
             roomWalker.gameObject.SetActive(worker!=null);
             if(worker!=null)
@@ -214,6 +214,7 @@ namespace Hills
         }
 
         float roomYaw;
+        public void FaceHallExit(Site hall) => RotateMap(roomYaw+90f*hall.Facing-Yaw);
         public void TurnRoom(int steps) => RotateRoom(90f*steps);
         public void RotateRoom(float degrees)
         {
@@ -228,6 +229,7 @@ namespace Hills
         public void ShowOutside()
         {
             ResetCover();
+            CloseHall();
             View.enabled=true;
             interior.gameObject.SetActive(false);
             if(roomRig!=null) Destroy(roomRig.Skin);
@@ -240,6 +242,7 @@ namespace Hills
             // Reserve the header and the action strip even on a short landscape phone.
             float span=Sqrt(HalfWidth*HalfWidth+HalfDepth*HalfDepth);
             inside.orthographicSize=Max(4.25f,Max(1.95f+.83f*span,(span+.50f)/inside.aspect));
+            FrameHall(room);
             ShowWork(room.House);
             ShowFitter(room,reduced);
             ShowHost(ref hunter,room.HunterPresent,8,"Liv");

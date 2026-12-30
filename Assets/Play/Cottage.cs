@@ -68,7 +68,25 @@ namespace Hills
             world.RoomFrame(visit,-1,false,0,reduced);
         }
 
-        int indoorFinger=-1;
+        // The room and field docks can have different centres during one held gesture.
+        Vector2 stickOrigin;
+        int stickFinger=-1;
+
+        void WalkIntoHall(Vector2 drive)
+        {
+            if(!Personal || town.Sites.Count==0) return;
+            var hall=town.Sites[0];
+            if(hall.Kind!=Kind.Hall || !hall.Complete) return;
+            var worker=town.Workers[town.Controlled];
+            var inward=new Vector2(hall.X-hall.GateX,hall.Z-hall.GateZ).normalized;
+            var offset=new Vector2(worker.FootX-hall.GateX,worker.FootZ-hall.GateZ);
+            if(Vector2.Dot(drive,inward)<.7f*drive.magnitude ||
+               Mathf.Abs(offset.x*inward.y-offset.y*inward.x)>.46f ||
+               Vector2.Dot(offset,inward)<-.28f || !town.AtDoor(hall)) return;
+            bool held=steering;
+            EnterRoom(hall);
+            steering=held;
+        }
         void InputInterior()
         {
             bool cave=panel==Panel.Cave;
@@ -85,13 +103,14 @@ namespace Hills
                 for(int i=0;i<Input.touchCount;i++)
                 {
                     var t=Input.GetTouch(i);
-                    var delta=HudPoint(t.position)-StickCentre;
+                    var delta=HudPoint(t.position)-(steering ? stickOrigin : StickCentre);
                     if(!steering && t.phase==TouchPhase.Began && delta.magnitude<61)
                     {
-                        indoorFinger=t.fingerId;
+                        stickOrigin=StickCentre;
+                        stickFinger=t.fingerId;
                         steering=true;
                     }
-                    if(!steering || t.fingerId!=indoorFinger) continue;
+                    if(!steering || t.fingerId!=stickFinger) continue;
                     dragging=false;
                     if(t.phase==TouchPhase.Ended || t.phase==TouchPhase.Canceled) steering=false;
                     else Steer(delta);
@@ -265,6 +284,15 @@ namespace Hills
             selectedFurniture=-1;
             usingRack=false;
             if(!world.AtRoomCell(visit.Feet)) return;
+            if(visit.Feet==visit.Door && BuildingModel.VillageHall(visit) &&
+               -direction.y>=.7f*direction.magnitude)
+            {
+                bool held=steering;
+                world.FaceHallExit(visit.House);
+                Back();
+                steering=held;
+                return;
+            }
             int x=Mathf.Abs(direction.x)>.38f*direction.magnitude ? System.Math.Sign(direction.x) : 0;
             int y=Mathf.Abs(direction.y)>.38f*direction.magnitude ? -System.Math.Sign(direction.y)*visit.Width : 0;
             int start=visit.Feet;
