@@ -1,0 +1,15 @@
+## Context
+
+Decisions 17–20 and 27 retain known reachable ground, named work, three starters and up to six additional mayor orders. Compare the loose clusters in panel B from the placement study.
+
+## Goals / Non-Goals
+
+Keep hand painting precise. Avoid lone bushes, straight blocks and crowded doorways. Do not remove existing plantings or create roads.
+
+## Decisions
+
+Choose compact staggered threes with clear space between groups. Prefer two together on constrained land to isolated filler. Reserve room for the starter group when planning the mayor's extras. Leave a tile beside building yards and keep the approach open in each facing. Validate again when a worker plants. Preserve timing, range and normal walking.
+
+## Risks / Trade-offs
+
+Distance affects first delivery. Test early food and established villages, crowding, rotations, exact player orders and save recovery. Inspect the packaged overhead scene.
