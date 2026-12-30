@@ -23,7 +23,7 @@ namespace Hills
 
         void QueueMap(MapCommand action,int arg=0)
         {
-            if(proof || pinching || panel!=Panel.Map || !playing || requested.action!=MapCommand.None) return;
+            if(proof || pinching || !MapControls || !playing || requested.action!=MapCommand.None) return;
             requested=(action,town,SelectedSite,tool,Personal,orders,SelectedWorker,arg);
         }
 
@@ -31,7 +31,7 @@ namespace Hills
         {
             var next=requested;
             requested=default;
-            if(next.action==MapCommand.None || next.owner!=town || panel!=Panel.Map || !playing ||
+            if(next.action==MapCommand.None || next.owner!=town || !MapControls || !playing ||
                 pinching || Input.touchCount>1 || next.target!=SelectedSite || next.tool!=tool ||
                 next.personal!=Personal || next.orders!=orders || next.worker!=SelectedWorker) return;
             ExecuteMap(next.action,next.arg);

@@ -244,6 +244,7 @@ namespace Hills
         }
         void Map()
         {
+            if(WalkingInCutaway) WalkOutside();
             Open(Panel.Map);
             if(tool==Tool.Decorate) gardenCell=null;
             tool=Tool.Inspect;
@@ -307,6 +308,7 @@ namespace Hills
             if(panel==Panel.Roadmap) { Open(roadmapOrigin); return; }
             if(panel==Panel.Pack && (smithChoice!=Kit.None || movingSlot || hallPage || confirmDeposit)) { ResetPack(); return; }
             if(panel is Panel.Setup or Panel.Journey) { Open(Panel.Landscapes); return; }
+            if(WalkingInCutaway && panel is Panel.Pack or Panel.MeadowMap or Panel.Daily) { ReturnToWalk(); return; }
             if(panel==Panel.Chest && visit!=null) { Open(Panel.Room); return; }
             if(panel==Panel.Map && tool==Tool.Bridge && bridgeForHomes) { Map(); Open(Panel.Growth); return; }
             if(panel==Panel.Growth) { Open(Panel.Families); return; }
@@ -325,6 +327,7 @@ namespace Hills
             if(panel==Panel.Room && usingRack) { LeaveRack(); return; }
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }
             if(panel==Panel.Room && confirmSleep) { confirmSleep=false; return; }
+            if(WalkingHud) { Map(); Deselect(); return; }
             if(panel==Panel.Room) { world.ShowOutside(); visit=null; Map(); Deselect(); return; }
             if(panel==Panel.Power) { Open(Panel.Construct); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
@@ -605,6 +608,11 @@ namespace Hills
                 return;
             }
             if(panel==Panel.Title && daylight>ButtonsAt && !ScreenActionFocused && Input.GetKeyDown(KeyCode.Return)) EnterValley();
+            if(WalkingHud && requested.action!=MapCommand.None)
+            {
+                ConsumeMapCommand();
+                return;
+            }
             if(panel is Panel.Mine or Panel.Room or Panel.Knowledge or Panel.Cave)
             {
                 if(panel==Panel.Room || panel==Panel.Cave)
@@ -905,7 +913,7 @@ namespace Hills
         {
             get
             {
-                if(panel==Panel.Room)
+                if(panel==Panel.Room && !WalkingHud)
                 {
                     if(W/2-182>=136) return new Vector2(70,H-70);
                     if(visit?.House.PersonalHome==true)

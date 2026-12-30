@@ -324,7 +324,6 @@ namespace Hills
                -direction.y>=.7f*direction.magnitude)
             {
                 bool held=steering;
-                world.FaceRoomExit(visit.House);
                 Back();
                 steering=held;
                 return;
@@ -527,6 +526,7 @@ namespace Hills
 
         void RoomHud()
         {
+            if(WalkingHud) { WalkingRoomHud(); return; }
             if(!villageRoom && !confirmSleep && placing==Furnishing.None) WalkControls();
             float x=W/2-182;
             var house=visit.House;
@@ -549,7 +549,6 @@ namespace Hills
             bool cottage=house.IsHome;
             bool canFurnish=house.RoomOrder==Furnishing.None && still && visit.Count<RoomVisit.Limit;
             bool bed=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Bed;
-            bool shared=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Store;
             float y=H-72;
             if(house.PersonalHome && !confirmSleep)
             {
@@ -592,6 +591,13 @@ namespace Hills
             if(usingRack) { RackHud(x,y,still); return; }
             if(town.GuidingHero && house.Kind==Kind.Tavern && house.Furnished && !house.Suspended &&
                 placing==Furnishing.None && selectedFurniture<0) FestivalHud(x,house);
+            FurnitureActions(x,y,still,cottage,bed,canFurnish);
+        }
+
+        void FurnitureActions(float x,float y,bool still,bool cottage,bool bed,bool canFurnish)
+        {
+            var house=visit.House;
+            bool shared=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Store;
             bool fixedChest=house.FixedChest(selectedFurniture);
             bool editable=visit.CanEdit(selectedFurniture);
             bool affordable=town.SparePlanks>0;
@@ -661,7 +667,11 @@ namespace Hills
                 if(Button(x+(cottage?116:split?126:8),y+8,cottage?122:split?112:230,affordable ? "Build chest" : "Need 1 plank",true,canFurnish && affordable,16))
                     { placing=Furnishing.Store; roomHint=""; }
             }
-            if(Button(x+244,y+8,112,"Outside",size:17)) Back();
+            if(WalkingHud)
+            {
+                if(Button(x+244,y+8,112,"Done",size:17)) selectedFurniture=-1;
+            }
+            else if(Button(x+244,y+8,112,"Outside",size:17)) Back();
         }
     }
 }
