@@ -403,9 +403,24 @@ namespace Hills
                         var d=c.Floor.Deposits[0];
                         MinePosition(d.x+1,d.z);
                         if(c.VeinGem!=level) throw new Exception("Missed gem");
+                        if(level==0)
+                        {
+                            GuestAction("Pause");
+                            if(!paused) throw new Exception("Pause in cave");
+                            GuestAction("Resume");
+                            if(paused) throw new Exception("Resume in cave");
+                        }
+                        if(ShowProofStick)
+                        {
+                            steering=level==1;
+                            if(steering) Steer(Vector2.right*36);
+                            if(StickCentre!=new Vector2(70,H-70) || StickCentre.x+61>W-244)
+                                throw new Exception("Cave stick overlaps the action");
+                        }
                         Shot("Seam"+level);
                         break;
                     case 1:
+                        steering=false;
                         GuestAction("Mine "+GemMine.GemNames[level].ToLowerInvariant());
                         Advance(.5f);
                         if(c.ExtractionTicks==0) throw new Exception("No pick stroke");
