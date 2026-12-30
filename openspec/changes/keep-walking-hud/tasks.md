@@ -6,11 +6,10 @@
 - [x] 1.5 Verify live surroundings during personal visits and restoration on exit.
 - [x] 1.6 Inspect foreground neighbours and floor clearance in matched player views.
 - [x] 1.7 Compare the actual field kit on both sides and exercise its controls indoors.
+- [x] 1.8 Exercise Work across simulation frames and select an outdoor job.
 
 ## Verification
 
-Built with `ValleyBuild.ProofMac`. Ran `chest-scale` and `rack-transfers` at 390×844, 844×390 and 1280×720. The [player views](../../../art-direction.md#building-interiors) cover the lower-left thumb base during entry and release, the nearby controls, local stock, the desktop dock and the windmill. The checks exercise a held gesture, camera scale, rotation, pack, map, journal, work selection, gathering menu, people, chest preview and village view. Phone layouts use simulated touch. Physical phone, WebGL and frame timing remain unverified.
+Built with `ValleyBuild.ProofMac`. Ran `chest-scale` and `rack-transfers` at 390×844, 844×390 and 1280×720. The [player views](../../../art-direction.md#building-interiors) cover the lower-left thumb base during entry and release, the nearby controls, local stock, the desktop dock and the windmill. The checks exercise a held gesture, camera scale, rotation, pack, map, journal, Work dismissal and Garden selection across separate simulation frames, gathering menu, people, chest preview and village view. Phone layouts use simulated touch. Physical phone, WebGL and frame timing remain unverified.
 
 Ran `python3 Tools/check-openspec.py origin/main` and `openspec validate --all --strict`. Review the threshold feel on a phone before expanding to another room.
-
-- [ ] 1.8 Exercise Work across simulation frames and select an outdoor job.
