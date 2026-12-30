@@ -244,13 +244,13 @@ namespace Hills
         void Envelope()
         {
             float x=(W-356)/2,y=(H-272)/2;
-            if(!journalArt) journalArt=Resources.Load<Texture2D>("JournalArt");
-            JournalPaper(new Rect(x,y,356,272));
-            StoryFace(x+139,y+15,78,"Signe");
-            Label(x,y+98,356,35,"A letter for Runa",24,true,Pen,titleFont);
-            Label(x,y+135,356,30,"From Signe at the trading post",16,true,Sepia);
-            Rule(x+18,y+182,320);
-            Outline(new Rect(x+155,y+159,46,46),new Color32(148,39,26,255),Sepia,23,2);
+            HudPanel(x,y,356,272);
+            Panorama(Vista.Meadow,new Rect(x+12,y+12,332,76));
+            StoryFace(x+137,y+16,82,"Signe");
+            Label(x,y+99,356,32,"A letter for Runa",24,true,Gold,titleFont);
+            Label(x,y+131,356,26,"From Signe at the trading post",16,true,Cream);
+            Rule(x+22,y+182,312);
+            Outline(new Rect(x+155,y+159,46,46),new Color32(148,39,26,255),JournalBrass,23,2);
             Outline(new Rect(x+160,y+164,36,36),Color.clear,JournalBrass,18);
             Label(x+155,y+158,46,46,"S",23,true,Gold,titleFont);
             if(MailButton(x+16,y+212,200,"Break the seal",true))

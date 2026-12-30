@@ -1,6 +1,6 @@
 /* Opt a dialog into the menu finish with satin. Art is at 2x.
    Slice the edges so narrow footer actions and full rows share the same corners. */
-.dialog.satin, .mail-frame, .game-frame {
+.dialog.satin, .game-frame {
     background-image: url("SatinFrame.png");
     background-color: transparent;
     border-width: 0;
