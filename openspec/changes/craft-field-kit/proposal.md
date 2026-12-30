@@ -1,0 +1,18 @@
+## Why
+
+After playing with the new header the owner selected Field kit A, the sawmill, the letter card and the illustrated pack with a scrollbar. Make everyday work easy to recognise without obscuring the valley.
+
+## What Changes
+
+- Fit the touch controls around the boot stick with illustrated keys and a distinct contextual action.
+- Present the working sawmill, mail arrival and pack using the same materials.
+- Scroll the real inventory while keeping actions reachable.
+
+## Capabilities
+
+### New Capabilities
+- `field-interface`: Personal and production UI presentation.
+
+## Impact
+
+Unity presentation and player checks only. Preserve decision 27, existing mail and pack semantics, outdoor transfer consent and simulation rules.
