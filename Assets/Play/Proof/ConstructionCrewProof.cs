@@ -219,6 +219,12 @@ namespace Hills
                         throw new Exception("Missing forward cut or raised return");
                     if(Environment.GetEnvironmentVariable("VALLEY_WORK_FRAMES")=="1") Shot($"Crew{frame}");
                     else if(frame==467) Shot("CrewAtWork");
+                    else if(frame==490)
+                    {
+                        SelectSite(1,true);
+                        if(town.Crew(1)!=3) throw new Exception("Missing active builders");
+                        Shot("ActiveBuild");
+                    }
                     return ProofAction.Hold;
                 case >=491 and <=544:
                     // The close-up advanced through several wall sections. Resume

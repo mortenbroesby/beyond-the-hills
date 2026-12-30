@@ -182,6 +182,19 @@ namespace Hills
                 world.VerifyBanks();
                 Shot("Tower");
             }
+            if(step==12)
+            {
+                PressPower("Done");
+                SelectSite(town.Sites.IndexOf(saw),true);
+                PressOrder(MapCommand.Motor);
+                if(!motorPage) throw new Exception("Open automatic drive");
+                Shot("Drive");
+            }
+            if(step==13)
+            {
+                PressPower("Back");
+                if(motorPage) throw new Exception("Leave automatic drive");
+            }
             return ProofAction.Hold;
         }
 

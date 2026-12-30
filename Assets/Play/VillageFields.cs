@@ -23,6 +23,7 @@ namespace Hills
             Role(x,false);
             Role(x+161,true);
             StaffPicker(x,y,staffHarvest ? "Choose harvester" : "Choose farmer");
+            y+=RosterHeight;
             SiteButton(MapCommand.AutoFarm,x,y+200,98,"Automatic",town.HutWorker(farm,staffHarvest)==null,size:15);
             SiteButton(MapCommand.FarmCrew,x+103,y+200,104,$"Crew · {farm.FieldCrew}",size:16);
             SiteButton(MapCommand.DoneFarm,x+212,y+200,104,"Done");
@@ -52,12 +53,15 @@ namespace Hills
         {
             SiteButton(MapCommand.Wheat,x,y+94,155,"Paint wheat",size:16);
             SiteButton(MapCommand.Barley,x+161,y+94,155,"Paint barley",size:16);
-            SiteButton(MapCommand.Carrot,x,y+147,155,"Paint carrots",size:16);
-            SiteButton(MapCommand.Potato,x+161,y+147,155,"Paint potatoes",size:16);
+            SiteButton(MapCommand.Carrot,x,y+169,155,"Paint carrots",size:16);
+            SiteButton(MapCommand.Potato,x+161,y+169,155,"Paint potatoes",size:16);
+            Label(x,y+240,155,25,"Work order",15,true,Gold,titleFont);
+            Label(x+161,y+240,155,25,"Planting",15,true,Gold,titleFont);
+            y+=66;
             SiteButton(MapCommand.Sow,x,y+200,155,farm.SowFirst?"Sow first":"Harvest first",farm.SowFirst,size:16);
             SiteButton(MapCommand.Planting,x+161,y+200,155,PolicyName(farm.Policy),size:16);
             SiteButton(MapCommand.Land,x,y+253,155,"Release land",false,farm.Extended,16);
-            SiteButton(MapCommand.DoneFields,x+161,y+253,155,"Done");
+            SiteButton(MapCommand.DoneFields,x+161,y+253,155,"Done",true);
         }
 
         WoodOrder woodBrush;

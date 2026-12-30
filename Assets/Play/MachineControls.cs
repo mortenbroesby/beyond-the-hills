@@ -138,11 +138,11 @@ namespace Hills
             int flow=town.BatteryFlow(m);
             var grid=town.StorageAt(m.X,m.Z);
             string state=flow>0 ? $"Charging · +{flow}" : flow<0 ? $"Supplying · {-flow}" : town.MachineStatus(m);
-            Label(x+8,top+4,354,38,$"Battery bank · {m.Cells}/{Town.MaxCells} cells",20,true,Gold);
-            Label(x+8,top+49,354,26,Flow(m.X,m.Z),16);
+            ManagementIcon(ManagementArt.Battery,x+16,top+2,42);
+            Label(x+58,top+4,302,38,$"Battery bank · {m.Cells}/{Town.MaxCells} cells",21,true,Cream,titleFont);
+            Label(x+8,top+49,354,26,Flow(m.X,m.Z),16,true,Gold,titleFont);
             Label(x+8,top+76,354,28,$"{state}   ·   Limit {m.Rate}",16,true);
-            Inset(new Rect(x+16,top+111,338,12),Walnut);
-            if(m.Charge>0) Box(new Rect(x+16,top+111,338f*m.Charge/m.Capacity,12),Gold,3);
+            ManagementGauge(x+16,top+110,338,(float)m.Charge/m.Capacity);
             if(m.Protected) Box(new Rect(x+99,top+107,3,20),Cream,1);
             Label(x+6,top+126,358,26,$"{(float)m.Charge/Town.PowerHour:0.#} / {m.Capacity/Town.PowerHour} power-hours",16,true);
             string estimate=town.Blackout ? "Blackout · Battery isolated" : town.PowerGrid().GroupAt(m.X,m.Z)<0 ? "Connect to see the grid reserve" :
@@ -163,7 +163,8 @@ namespace Hills
             else
             {
                 Card(x,y-217,370,273);
-                Label(x+8,y-214,354,32,m.Twin ? "Twin boiler" : MachineName(m.Kind),21,true,Gold);
+                ActionIcon(x+12,y-215,34,MarkArt.Power);
+                Label(x+45,y-214,312,32,m.Twin ? "Twin boiler" : MachineName(m.Kind),21,true,Cream,titleFont);
                 bool converter=m.Kind is Machine.Engine or Machine.Dynamo;
                 var boiler=converter ? town.BoilerFor(m) : null;
                 string supply=m.Kind==Machine.Boiler ? $"Up to {(m.Twin ? 40 : 20)} power · 6 tile reach" :
