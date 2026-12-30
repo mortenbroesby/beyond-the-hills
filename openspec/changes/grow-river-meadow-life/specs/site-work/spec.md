@@ -58,3 +58,21 @@ The game SHALL mark an axe bite, sawing through wood and a skip taking its load 
 #### Scenario: Return during a job
 - **WHEN** the player restores a shift, changes the view or uses reduced motion
 - **THEN** completed contacts are not replayed and the remaining work still corresponds to the same worker, load and production timer
+
+### Requirement: See why a production site has stopped
+
+The map SHALL distinguish a manual suspension from a reported production obstacle and routine waiting at every site with a production shift.
+
+#### Scenario: An undisturbed waiting bay
+- **WHEN** a site has no shift sample, awaits an order or worker, reaches a target, grows crops, works or awaits normal pickup
+- **THEN** its work bay remains clear and the normal tools and output remain visible
+
+#### Scenario: Stop and resume while watching
+- **WHEN** a player suspends a site, saves, restores and resumes it
+- **THEN** crossed red rails appear immediately, survive restore and clear on resume
+- **AND** the site retains its real input, original entrance and controls
+
+#### Scenario: The supply is blocked
+- **WHEN** dispatch reports a missing resource, unavailable route, full store or rack, or unpowered automatic feed
+- **THEN** a single ochre rail stands inside the yard until a new observation clears it or the player suspends the site
+- **AND** neither rail adds a delivery, obstruction, tap target or hovering marker
