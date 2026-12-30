@@ -167,6 +167,26 @@ namespace Hills
             return m.Finish("Blue striped flour sack");
         }
 
+        internal static Mesh WorkingBatch(bool grain)
+        {
+            var m=new GrainModel();
+            Color flour=new Color32(255,235,188,255),shade=new Color32(207,163,105,255);
+            var y=Vector3.up;
+            m.Stem(32,(Vector3.zero,.004f,shade),(y*.002f,.141f,shade),
+                (y*.016f,.153f,flour),(y*.045f,.118f,flour),(y*.061f,.063f,flour),(y*.064f,.001f,Silk));
+            if(grain)
+                for(int i=1;i<=53;i++)
+                {
+                    float r=Sqrt(i/53f);
+                    var p=Radial(i*2.4f)*(.135f*r)+y*(.062f-.039f*r*r);
+                    m.Stem(8,(p,.011f,Straw),(p+y*.009f,.013f,Honey),(p+y*.018f,.002f,Silk));
+                }
+            else
+                for(int i=0;i<m.points.Count;i++)
+                    m.points[i]=Vector3.Scale(m.points[i],new Vector3(1.34f,1,1));
+            return m.Finish(grain ? "Meal" : "Kneaded dough");
+        }
+
         internal static Mesh Loaf()
         {
             var m=new GrainModel();

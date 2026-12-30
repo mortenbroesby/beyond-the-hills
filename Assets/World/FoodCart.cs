@@ -159,10 +159,14 @@ namespace Hills
             if(!enabled && workSounds && workSounds.isPlaying) workSounds.Stop();
         }
 
+        float WorkVolume(Vector2 position,Site site) =>
+            layout!=null ? (layout.House==site ? 1 : 0) :
+            Clamp01(1-Vector2.Distance(position,Centre)/Clamp(Size*1.6f,4,10));
+
         float WorkGain(Walker actor)
         {
             if(!audible || workDelta<=0 || workDelta>LiftTime) return 0;
-            float gain=Clamp01(1-Vector2.Distance(actor.Previous,Centre)/Clamp(Size*1.6f,4,10));
+            float gain=WorkVolume(actor.Previous,null);
             if(gain<=0) return 0;
             if(!workSounds)
             {

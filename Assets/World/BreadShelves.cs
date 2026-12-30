@@ -8,6 +8,7 @@ namespace Hills
         sealed class Shelf
         {
             public Site Site;
+            public BreadWork Work;
             public Transform Board;
             public MeshRenderer Fire,Coals,Oven;
             public MeshRenderer[] Batch;
@@ -65,6 +66,7 @@ namespace Hills
                     dough.transform.localScale=Vector3.one*.387f;
                 }
             }
+            if(counter || (mill && input)) PrepareBench(shelf);
             shelves.Add(shelf);
         }
 
@@ -78,8 +80,10 @@ namespace Hills
             if(shelf.Counter)
                 return (Good.Bread,site.Ready==Good.Bread ? Mathf.Clamp(site.ReadyCount,0,3) : 0);
             if(!shelf.Input) return (site.Ready,site.ReadyCount);
-            if(site.Kind==Kind.Windmill) return (Good.Grain,site.Stores[(int)Good.Grain]);
-            return (Good.Flour,site.Stores[(int)Good.Flour]);
+            var good=site.Kind==Kind.Windmill ? Good.Grain : Good.Flour;
+            int units=site.Stores[(int)good];
+            if(units>0 && Workbench(site)?.Work.Person!=null) units--;
+            return (good,units);
         }
 
 #if VALLEY_PROOF
@@ -88,13 +92,19 @@ namespace Hills
             int active=0,display=0;
             foreach(var shelf in shelves)
             {
+                if(shelf.Work?.Person!=null)
+                {
+                    if(shelf.Work.Input.enabled!=(shelf.Work.Step!=BatchStep.Baking))
+                        throw new System.Exception("Missing or repeated batch input");
+                    active++;
+                }
                 if(shelf.Counter)
                 {
                     bool hot=town.Baking(shelf.Site);
                     int inside=0;
                     foreach(var piece in shelf.Batch) if(piece.enabled) inside++;
                     if(shelf.Fire.enabled!=hot || shelf.Coals.enabled!=hot ||
-                        inside!=(hot ? (shelf.Site.NextBreadBonus ? 3 : 2) : 0))
+                        inside!=(hot && shelf.Work.Person.Timer<=OvenTicks ? OvenCount(shelf.Site) : 0))
                         throw new System.Exception("Oven fire or baking batch");
                 }
                 int before=active;
@@ -135,8 +145,13 @@ namespace Hills
         }
 #endif
 
-        void ShowBread()
+        void ShowBread(bool reduced)
         {
+            // Update the active batch before counting the waiting goods,
+            // regardless of the order the two shelves were constructed.
+            foreach(var s in shelves)
+                if(s.Work!=null && s.Board && s.Board.gameObject.activeInHierarchy)
+                    WorkAtBench(s,reduced);
             int bread=town.Available(Good.Bread);
             for(int i=shelves.Count-1;i>=0;i--)
             {
@@ -153,8 +168,7 @@ namespace Hills
                         shelf.HeatSet=true;
                         shelf.Fire.enabled=shelf.Coals.enabled=baking;
                     }
-                    int batch=baking ? ProductionCatalog.Batch(Good.Bread).Yield+
-                        (shelf.Site.NextBreadBonus && town.Learned(Study.BatchBaking) ? 1 : 0) : 0;
+                    int batch=shelf.Work.Step==BatchStep.Baking ? OvenCount(shelf.Site) : 0;
                     for(int n=0;n<shelf.Batch.Length;n++) shelf.Batch[n].enabled=n<batch;
                 }
                 var (good,count)=ShelfContents(shelf,bread);

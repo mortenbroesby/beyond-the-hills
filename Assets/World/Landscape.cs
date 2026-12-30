@@ -638,9 +638,7 @@ namespace Hills
             for(int i=0;i<town.Sites.Count;i++)
             {
                 var mill=town.Sites[i];
-                if(!mill.Complete || mill.Suspended ||
-                    (mill.Kind!=Kind.Sawmill && mill.Kind!=Kind.Windmill)) continue;
-                bool cutting=mill.Kind==Kind.Sawmill;
+                if(!mill.Complete || mill.Suspended || mill.Kind!=Kind.Sawmill) continue;
                 // Resolve power once per active drive. An automatic mill needs no worker.
                 float speed=mill.Feeder ? town.MotorSpeed(mill) : 1;
                 bool working=speed>1;
@@ -648,7 +646,7 @@ namespace Hills
                 {
                     foreach(var worker in town.Workers)
                         if(worker.SiteIndex==i && worker.Task==Work.Processing &&
-                            worker.Product==(cutting ? Good.Plank : Good.Flour))
+                            worker.Product==Good.Plank)
                         {
                             working=true;
                             if(mill.Motor || mill.Adapter) speed=town.MotorSpeed(mill);
@@ -656,11 +654,6 @@ namespace Hills
                         }
                 }
                 var house=houses[i];
-                if(!cutting)
-                {
-                    if(working) house.Find("Sails").Rotate(0,0,-38*dt);
-                    continue;
-                }
                 var wheel=house.Find("Waterwheel");
                 if(wheel) wheel.Rotate(30*dt,0,0);
                 if(!working) continue;

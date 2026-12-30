@@ -839,6 +839,15 @@ namespace Hills
                     stand=FacingRotation(workplace.Facing)*stand;
                     pos=new Vector2(workplace.X+stand.x,workplace.Z-stand.z);
                 }
+                var breadBench=w.Task==Work.Processing && w.Product is Good.Flour or Good.Bread ?
+                    Workbench(workplace) : null;
+                if(breadBench!=null && breadBench.Work.Person!=w) breadBench=null;
+                if(breadBench!=null)
+                {
+                    var stand=breadBench.Board.position-breadBench.Board.forward*(breadBench.Work.Milling ? .405f : .275f);
+                    if(breadBench.Work.Step==BatchStep.Baking) stand-=breadBench.Board.right*.54f;
+                    pos=new Vector2(stand.x,-stand.z);
+                }
                 bool feeding=w.Task==Work.Processing && workplace.Complete && !workplace.Suspended &&
                     workplace.Kind==Kind.Sawmill && w.Product==Good.Plank;
                 if(feeding)
@@ -1226,6 +1235,27 @@ namespace Hills
                 }
                 bool bothHands=casting || w.Catch || w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ||
                     w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate;
+                bool workingFood=false;
+                if(breadBench!=null)
+                {
+                    var board=breadBench.Board;
+                    var work=breadBench.Work;
+                    actor.Heading=board.forward;
+                    if(work.Step==BatchStep.Baking)
+                        actor.Heading=board.TransformDirection(new Vector3(-.43f,0,.4f)).normalized;
+                    else
+                    {
+                        var point=work.Drive.transform.position;
+                        if(work.Milling) point+=board.up*.145f-board.forward*.14f;
+                        feed=Quaternion.Inverse(board.rotation)*(point-actor.Root.position);
+                        workingFood=Abs(feed.x)<.065f && feed.z>.1f && feed.z<.48f;
+                        if(workingFood)
+                        {
+                            weight=0;
+                            toolReach=work.Rolling ? .04f+.04f*work.Stroke : .52f+.12f*work.Stroke;
+                        }
+                    }
+                }
                 if(foodCart || actor.Food!=null)
                     UpdateFoodCart(actor,foodCart,reduced,ref toolReach,ref feed);
                 if(foodCart && actor.Food.Dock==1) weight=0;
@@ -1239,7 +1269,7 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=binding ? ResidentRig.Hold.Bind : planing ? ResidentRig.Hold.Plane : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
+                    var hold=workingFood ? ResidentRig.Hold.Roll : binding ? ResidentRig.Hold.Bind : planing ? ResidentRig.Hold.Plane : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
                         actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : pushing ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
@@ -1247,7 +1277,7 @@ namespace Hills
                         actor.Rest>0 ? (clock*(.93f+.017f*(w.Face%9))+w.Face*2.71f,actor.Rest) : default,actor.Smile);
                     if(w.Adventurer) OutfitTraveller(actor.Model,actor.Body.transform,ref actor.Bag);
                 }
-                var facing=actor.Positioned && !smith && job==null && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,returning ? workDelta : delta)
+                var facing=actor.Positioned && !smith && job==null && !feeding && !winding && !receiving && !workingFood ? TurnBody(actor.Body.transform.localRotation,actor.Heading,returning ? workDelta : delta)
                     : Quaternion.LookRotation(actor.Heading);
                 if(foodCart && actor.Food.Dock>0 && (workDelta>0 || !actor.Positioned))
                     facing=Quaternion.Slerp(facing,Quaternion.LookRotation(actor.Food.Along),SmoothStep(0,1,actor.Food.Dock));

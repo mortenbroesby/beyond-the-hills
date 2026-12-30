@@ -823,7 +823,7 @@ namespace Hills
             }
             if(gardenCell.HasValue && panel==Panel.Map) UpdateSpot();
             BeginRefreshSample();
-            world.SetWorkSounds(nature && !paused && panel==Panel.Map);
+            world.SetWorkSounds(nature && !paused && panel is Panel.Map or Panel.Room);
             world.Refresh(paused ? 0 : dt,reduced,seconds);
             EndRefreshSample();
             // Track the exact rendered displacement, including the release frame.
