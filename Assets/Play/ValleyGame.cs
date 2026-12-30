@@ -256,6 +256,7 @@ namespace Hills
                 else Map();
                 return;
             }
+            if(panel==Panel.Families && page==1) { page=0; return; }
             if(panel==ledgerReport && panel is Panel.Families or Panel.Overview or Panel.Power or Panel.Projects)
             { Open(Panel.Ledger); return; }
             if(panel==Panel.Planner) return;
