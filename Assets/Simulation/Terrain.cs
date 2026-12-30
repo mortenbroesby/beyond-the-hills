@@ -132,7 +132,7 @@ namespace Hills
                 int start=j*Width+Radius;
                 if(village)
                 {
-                    for(int x=Rivers.West;x<=Rivers.East;x++)
+                    for(int x=Rivers.West;x<=Rivers.TrunkEast;x++)
                     {
                         if(Rivers.At(x,z,true).Bank>0) continue;
                         west=Min(west,x);
@@ -149,11 +149,12 @@ namespace Hills
                 stream[j]=(west+east)/2;
                 widths[j]=(east-west)/2;
                 centred[j]=(east-west)%2==0;
+                int surveyEast=Rivers.SurveyEast(z);
                 for(int i=first;i<=last;i++)
                 {
                     int x=i-Radius;
                     bool wet=x>=west && x<=east;
-                    if(village && !wet && x<=Rivers.East)
+                    if(village && !wet && x<=surveyEast)
                         wet=Rivers.At(x,z).Bank<=0;
                     int k=start+x;
                     distance[k]=wet ? (byte)0 : (byte)Min(255,1+Min(i>first ? distance[k-1] : 255,
@@ -178,6 +179,7 @@ namespace Hills
             Survey(journey,t.Extent);
             if(journey) upper=UpperBank();
             bool pine=t.Shape==Relief.Terraces, crown=t.Shape==Relief.Highland;
+            int floor=crown ? 6 : 4, ridgeScale=crown ? 20 : pine ? 14 : 9;
             for(int i=first;i<=last;i++)
             {
                 int x=i-Radius;
@@ -186,23 +188,31 @@ namespace Hills
             for(int j=first;j<=last;j++)
             {
                 int z=j-Radius;
+                double bend=Sin(z*.061);
                 for(int i=first;i<=last;i++)
                 {
                     int x=i-Radius, r=Max(Abs(x),Abs(z));
-                    int bank=Max(0,Min(z-coast[i],distance[j*Width+i])-1);
-                    double ridge=Abs(Sin(x*.076+Sin(z*.061))+Cos(z*.088+x*.026));
-                    double crag=Abs(Sin(x*.21-z*.12)+Cos(z*.18+x*.14));
-                    int outer=(int)(ridge*(crown ? 20 : pine ? 14 : 9)+crag*4);
+                    int k=j*Width+i;
                     int h=pine ? Min(3,Max(0,Abs(z)-3))+Max(0,r-12)
                         : crown ? 6+Max(0,-x-9)+Max(0,Abs(z)-10) : Max(0,r-22);
                     if(!pine && !crown) h=Min(h,4+Max(0,r-35));
                     if(journey) h=Min(h,Max(0,(int)PastureEdge(x,z)));
-                    h=Min(h,outer+(crown ? 6 : 4));
                     if(crown && x>stream[j]) h=Min(h,Max(0,r-14));
-                    int k=j*Width+i;
+                    int bank=Max(0,Min(z-coast[i],distance[k])-1);
                     h=Min(bank,Min(48,h));
                     if(i>first) h=Min(h,heights[k-1]+1);
                     if(j>first) h=Min(h,heights[k-Width]+1);
+                    // Both terms can only increase the cap. A lower neighbour
+                    // or bank often determines the height before the crags matter.
+                    if(h>floor)
+                    {
+                        double ridge=Abs(Sin(x*.076+bend)+Cos(z*.088+x*.026))*ridgeScale;
+                        if(h>floor+(int)ridge)
+                        {
+                            double crag=Abs(Sin(x*.21-z*.12)+Cos(z*.18+x*.14));
+                            h=Min(h,floor+(int)(ridge+crag*4));
+                        }
+                    }
                     heights[k]=(byte)h;
                 }
             }

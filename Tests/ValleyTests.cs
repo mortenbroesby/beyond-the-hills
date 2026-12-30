@@ -4,9 +4,8 @@ using Hills;
 static class ValleyTests
 {
     // Fingerprint every cell as well as both one-dimensional water profiles.
-    static ulong Geography(Valley map)
+    static ulong Geography(Town t)
     {
-        var t = new Town { Map = map };
         ulong hash = 14695981039346656037UL;
         void Record(int n) => hash = unchecked((hash ^ (uint)n) * 1099511628211UL);
         for (int z = -t.MapRadius; z <= t.MapMaxCoord; z++)
@@ -50,8 +49,11 @@ static class ValleyTests
 
     public static void Run()
     {
-        if (Geography(Valley.Meadow) != 1159916789515947060UL)
-            throw new Exception("Valley geography changed");
+        const ulong meadow=6496662728918438969UL;
+        if (Geography(Town.NewJourney(9))!=meadow ||
+            Geography(Town.NewValley(7))!=1159916789515947060UL ||
+            Geography(Town.NewVillage(17,Difficulty.Normal))!=meadow)
+            throw new Exception("Valley geography changed across starts");
         var t = new Town();
         const int radius=385;
         if(!t.Inside(-radius,0) || !t.Inside(radius-1,0) || t.Inside(-radius-1,0) || t.Inside(radius,0)
