@@ -154,3 +154,14 @@ A delegated mayor SHALL consider an affordable missing oven ahead of forestry ed
 #### Scenario: A player withdraws delegation
 - **WHEN** planning pauses or ends, including during a restored material delivery
 - **THEN** existing deliveries keep their normal custody, Runa remains controllable and the mayor issues no new order until authorized again
+
+### Requirement: Cross-player decision acceptance
+The accepted delivery and mayor improvements SHALL replay with the same observable results in headless, Mac and Web at both scales, including recovery and player intervention.
+
+#### Scenario: Supper with eight or 32 residents
+- **WHEN** a single late flour shipment can still reach the Hall via a different oven
+- **THEN** the automatic route recovers the missed portions, a player's explicit order still wins, and restored custody and dawn totals match uninterrupted runs
+
+#### Scenario: Visible authority
+- **WHEN** a mayor places the first bakery and the player pauses planning during a material trip, restores and dismisses the mayor
+- **THEN** one material arrives, no competing order appears, Runa remains under player control and the outcome matches the headless trace

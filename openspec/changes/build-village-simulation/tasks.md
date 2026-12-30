@@ -166,3 +166,7 @@ Run `dotnet run -c Release --project Tests -- --mayor-recovery` and `--planning-
 All seven VillageLab scenarios replayed and all 824 daily records including state digests matched between b8f11b2f and a4f68dce. The original delivery baseline also matched all 824 records before the separate berry gathering changes. The Release suite, 680 properties, six lab checks, 36 settlement records and three crowd outcomes matched the earlier control. Rechecked the automatic orders and preview on bb8cab26 after the berry layout changed. On Easy 1 with no starting bread the day-three admission gap is now two loaves and the seventh resident still arrives before the first bakery.
 
 Review added a two-hand counterexample to `--mayor-recovery`. With four residents returning home the idle pair used to qualify, even though prior shops bid first. The fixed-crew estimate now budgets one worker per active earlier workshop, including a farm with field work. It conservatively keeps the school when a shop might be blocked. The new guard failed on the previous head, then passed along with both successful review times and the five-day control.
+
+### M6.3 verification scope
+
+- [ ] Compare repeated headless, ProfileMac and ProfileWeb traces at eight and 32 residents with real save round trips, meal deadlines, actual building work and player overrides. Verify normal builds omit the fixtures. Record visible evidence and link to #528 without accepting the separate interface story.
