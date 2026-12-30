@@ -454,3 +454,8 @@ Both visitors normally sit on the same tick. The second run adds one walking tic
 Passed at 1280×720, 390×844 and 844×390 with eight bearings per machine. Used the temporary Steam village and Electric city scenarios. Watched live allocation, suspended the supply and then the machine, resumed each and took a paid tick before saving. Repeated renders kept charge and fuel unchanged. The final comparisons isolate empty boiler, no demand and full or empty cells. Verified restoration, flywheel rotation, exhaust, cell levels and reserve. One contact per nearby restart, none on muted, distant, reduced, zero-time or skipped starts. Auditioned the isolated effect. No physical speaker, Web or touchscreen verification.
 
 The focused EnergyChecks and full Release simulation passed. Desktop regressions passed for `utility-yards`, `steam`, `wind-power`, `saw-feed`, `electric-works`, `fuel-rack`, `boiler-rack`, `winding`, `trade-contacts` and `bridge-margin`. W3 covers the individual workplace checks above. W4 and 3.1.3 remain open for the catalogue comparison, simultaneous sounds and village cost.
+
+### Development player startup within W4
+
+- [ ] R1 Reproduce the constructor failure and finish a 300-frame Building rush run in the packaged Mac performance player.
+- [ ] R2 Replay the hall and windmill threshold in the packaged proof player. Keep W4 open for simultaneous sounds and the full comparison.
