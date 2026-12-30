@@ -86,7 +86,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 
 - [x] M1 accepted
 - [x] M2 accepted
-- [ ] M3 accepted
+- [x] M3 accepted
 - [ ] M4 accepted
 - [ ] M5 accepted
 - [ ] M6 accepted
@@ -539,4 +539,10 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 
 **Screen review.** Inspected `shortcut` and `dock` at 1280×720, 390×844 and 844×390. Fixed a stale outline, a return view left over the river and a ramp hidden behind the comparison. Both approaches now fit above the bottom panel when selecting the timed span. The field kit and desktop tray remain at the bottom. The joystick base stays fixed across Solo and Founded Rest, Drag and Release in both phone layouts. Scripted Mac windows only. Physical touch, Web and independent comprehension remain untested here.
 
-**Checks.** Passed Release Tests, focused `--bridge-walk` and desktop ProofMac `recovery` (foreign build rejected, current restored), `bridge-margin`, `bridgegain`, `firsttrip`, `space`, `crossing`, `river`, `builder-book`, `toolbar`, `trace-load`, `trace-supply`, `food-cart` and `bread-count`. Confirm milestone acceptance after integration.
+**Checks.** Passed Release Tests, focused `--bridge-walk` and desktop ProofMac `recovery` (foreign build rejected, current restored), `bridge-margin`, `bridgegain`, `firsttrip`, `space`, `crossing`, `river`, `builder-book`, `toolbar`, `trace-load`, `trace-supply`, `food-cart` and `bread-count`. Accepted on remote main in [#622](https://github.com/mortenbroesby/beyond-the-hills/pull/622) at 3743491b after a repeat of shortcut, clearance and recovery on the reviewed tree.
+
+### Matched views within 4.1.1
+
+- [ ] V1 Capture four existing places at both scales, the four bearings and intermediate turns. Check the actual approaches, placed road and unchanged time.
+- [ ] V2 Present current views and a plan, then compare a proof-only trial at the same poses. Verify ordinary play stays separate.
+- [ ] V3 Record the owner's choice before integrating any substantial visual change.
