@@ -111,7 +111,7 @@ namespace Hills
             bool yesterday=page==2;
             float width=Min(W-42,510),x=(W-width)/2,y=(H-480)/2;
             PanelSurface(new Rect(x,y,width,480));
-            Label(x,y+3,width,38,"River crafts",23,true,Gold);
+            BookHeading(new Rect(x+8,y+4,width-16,38),BookScene.Study,"River crafts");
             float half=(width-30)/2;
             if(Button(x+12,y+46,half,"Today so far",!yesterday,size:16)) page=1;
             if(Button(x+18+half,y+46,half,"Yesterday",yesterday,town.History.Count>0,16)) page=2;
@@ -173,10 +173,9 @@ namespace Hills
             float width=Min(W-16,narrow?470:838),height=Min(H-16,narrow?622:475);
             float x=(W-width)/2,y=(H-height)/2;
             Outline(new Rect(x,y,width,height),Binding,JournalBrass,20,2);
-            BookIcon(5,x+36,y+33,64);
-            Label(x+63,y+5,width-113,34,"Book of Knowledge",23,true,Cream);
-            Label(x+63,y+36,width-113,25,$"{town.KnowledgePoints} Knowledge Points",17,true,Gold);
-            if(Button(x+width-49,y+9,40,"×",size:24,h:40)) { Back(); return; }
+            BookHeading(new Rect(x+8,y+7,width-16,56),BookScene.Study,"Book of Knowledge",
+                $"{town.KnowledgePoints} Knowledge Points");
+            if(Dismiss(new Rect(x+width-52,y+11,44,44),"×")) { Back(); return; }
 
             float left=x+11,top=y+67,span=width-22;
             int school=town.SchoolIndex;
@@ -265,11 +264,11 @@ namespace Hills
                 button.style.opacity=height>0 ? 1 : 0;
                 if(height<=0) continue;
                 bool selected=inspected==item,known=town.Learned(item);
-                Outline(r,selected?Pine:Ink,selected?Gold:Line,9,selected?2:1);
+                Outline(r,selected?Vellum:Ink,selected?JournalBrass:Line,9,selected?2:1);
                 ActionIcon(r.x+4,r.center.y-19,38,StudyIcon(item));
                 float a=r.x+43,w=r.width-46;
-                Label(a,r.center.y-20,w,21,ResearchCatalog.Caption(item),16,true,selected?Gold:Cream);
-                Label(a,r.center.y,w,19,known?"Learned":town.StudyCost(item)+" points",14,false,known?Gold:MutedText);
+                Label(a,r.center.y-20,w,21,ResearchCatalog.Caption(item),16,true,selected?Pen:Cream);
+                Label(a,r.center.y,w,19,known?"Learned":town.StudyCost(item)+" points",14,false,selected?Sepia:known?Gold:MutedText);
             }
             EndList();
             ScrollBar(area,limit,studyOffset);
@@ -296,10 +295,13 @@ namespace Hills
             Kind? missing=town.MissingWorkshop(inspected);
             float x=r.x+12,w=r.width-24,y=r.yMax-56;
             int cost=town.StudyCost(inspected),gap=cost-town.KnowledgePoints;
-            if(!narrow) ActionIcon(r.center.x-55,r.y+10,110,StudyIcon(inspected));
-            float heading=narrow?r.y+6:r.y+126;
-            Label(x,heading,w,26,StudyName(inspected),20,true,Pen);
-            Label(x,heading+26,w,narrow?34:49,Benefit(inspected),15,false,Pen);
+            float side=narrow ? 56 : 110;
+            var preview=narrow ? new Rect(x,r.y+8,side,side) : new Rect(r.center.x-side/2,r.y+10,side,side);
+            if(reward is Kind building) WorkshopPicture(building,preview);
+            else ActionIcon(preview.x,preview.y,side,StudyIcon(inspected));
+            float heading=narrow?r.y+6:r.y+126, inset=narrow ? side+4 : 0;
+            Label(x+inset,heading,w-inset,26,StudyName(inspected),20,true,Pen);
+            Label(x+inset,heading+26,w-inset,narrow?34:49,Benefit(inspected),15,false,Pen);
             string status=done ? !river ? "Learned" : town.RiverCraft==RegionalCraft.None ?
                 "Choose a craft for the village" : "Active · "+CraftName(town.RiverCraft) :
                 notes ? "Bring back far bank notes" : missing.HasValue ? "Requires a completed "+BuildingName(missing.Value).ToLowerInvariant() :

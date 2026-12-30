@@ -23,3 +23,18 @@ The neighbour panel SHALL connect the actual portrait with their words and socia
 #### Scenario: Hear a neighbour
 - **WHEN** Runa has spoken today
 - **THEN** the panel pairs their reply with their portrait and keeps any friend and walk availability distinct
+
+### Requirement: Illustrated planning books
+The game SHALL distinguish research, management and construction through legible painted headings and preserve their existing commands.
+
+#### Scenario: Compare a locked plan
+- **WHEN** a player opens research from an expanded construction plan
+- **THEN** the book shows the selected subject, benefit and requirements, and Back restores the plan without placing it
+
+#### Scenario: Inspect village work
+- **WHEN** the player browses the ledger, register or building directory
+- **THEN** the relevant heading, names, current status and navigation stay clear and opening a row still selects its original subject
+
+#### Scenario: Selected study against light paper
+- **WHEN** Hospitality is selected beside River crafts
+- **THEN** the bell and bridge each show only their own painting at preview and full texture scale

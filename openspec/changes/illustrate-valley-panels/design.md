@@ -9,3 +9,6 @@ The ledger’s five report routes and People tab remain available. Count supper 
 ## Check
 
 Compare player captures in portrait, short landscape and desktop. Inspect readable titles, locked actions, stock, focus, command spacing and exits. Leave final likeness and device acceptance for owner review.
+
+## Planning books
+For decisions 11, 12, 15, 19, 26 and 27, reuse the existing bindings, brass rules, portraits and real building previews. Use four original panoramic scenes with quiet centres for titles. Crop to fit, reserve room for navigation and preserve the usable body and hit boxes. Let the selected study and building status stand apart from the name. Keep the existing purchase, staffing, inspection and placement paths.
