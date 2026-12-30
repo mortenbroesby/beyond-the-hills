@@ -17,3 +17,7 @@ A new solo river journey SHALL tell the story of Runa’s broken promise through
 - **WHEN** a player watches the illustrated shots
 - **THEN** the camera pushes from the full-length farewell towards faces and hands, holds on the drawing longer than the letter and pulls back on the bank, changing direction between shots while the captions remain anchored
 - **AND** the crop always stays within the chosen illustration on tall and wide screens
+
+#### Scenario: Signe’s letter
+- **WHEN** the letter opens in portrait or landscape
+- **THEN** Runa matches her current illustrated portrait by lamplight, with a quiet sky and no northern lights

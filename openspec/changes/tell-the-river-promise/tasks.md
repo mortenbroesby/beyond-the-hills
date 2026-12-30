@@ -25,3 +25,4 @@
 ## The Village We Drew
 - [ ] 8. Replace both sets of paintings, narration and camera timing. Keep the friends grounded and hold the drawing.
 - [ ] 9. Verify shot order, framing, timing, Skip, recovery and both bank variants in the packaged player. Inspect portrait, phone landscape and desktop.
+- [ ] 10. Redraw the letter scene against the current cast and expression sheet in both formats without aurora. Inspect the packaged result.
