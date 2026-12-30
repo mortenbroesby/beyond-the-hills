@@ -99,3 +99,5 @@ For the player review use the existing side bench as the work surface outside an
 ## Bridge clearance detour during M3
 
 Decisions 09 and 11. The one-tile minimum from rotate-building-plans checks village plans, but CampIssue and HallIssue reach ClearYard directly. A tent can also replace a campfire. Use two complete tiles as the placement margin, measured in the existing fine grid from the outer ramp tiles and sides to the nearest rotated yard cell. Include diagonal corners. Apply the same rectangle to both order directions and checkpoint validation, using actual channel width. Keep the entrance, roads and walking rules unchanged. A rejected preview needs an explanation. Demonstrate the nearest legal site and a failed order one step closer, without relying on the apparent gap at one camera angle.
+
+Use MachineArea for two-by-two works and the same expanded deck as other buildings. Preserve the existing rules for single-cell battery banks, poles and turbines.

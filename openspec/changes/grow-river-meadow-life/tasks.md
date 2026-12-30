@@ -210,3 +210,4 @@ The same Unity 6000.3.31f1 ProofMac build passed `interior-work`, `room-supplies
 - [ ] B1 Protect both banks in both orders, including rotated yards, camp upgrades, founding, automated plans and restored state.
 - [ ] B2 Test all building sizes and turns at the boundary, cancellation, removal and rejected orders without costs.
 - [ ] B3 Replay placement and crossing, inspect phone and desktop warnings and the nearest legal yard, and update the guide.
+- [ ] B4 Exercise both orders for engineering workshops and other two-by-two works.

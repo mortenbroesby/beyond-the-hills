@@ -14,3 +14,7 @@ Every building yard SHALL leave two whole tiles clear of the deck and both ramps
 #### Scenario: Restoring the bank
 - **WHEN** a checkpoint puts a structure inside the protected strip
 - **THEN** validation rejects it while the legal boundary supports walking across the bridge
+
+#### Scenario: Engineering works
+- **WHEN** a two-by-two machine foundation would enter the margin or a ramp would crowd existing works
+- **THEN** either order is refused before spending, including after a checkpoint reload
