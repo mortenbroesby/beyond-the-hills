@@ -21,3 +21,5 @@ Run each rack along the side wall near the entrance. Leave the end grain visible
 Under decision 27 keep the resident at the same apparent scale across the doorway. Account for the interior model scale, anchor the view to the resident and use the existing zoom target, wheel and pinch. Keep the captured surroundings fixed to the floor as the resident moves, without rendering another camera every step. Preserve the village inspector overview, other buildings and clock graphics.
 
 Normalize the entire indoor scene against the resident's outdoor size. Use one conversion between room and valley units for the room camera and its surroundings. Keep door-to-floor proportions, the outdoor building footprint and collision rules intact. Compare the same doorway before and after walking through in the packaged player.
+
+The first packaged comparison held resident height steady but the walls still expanded across the threshold. Use the cutaway's existing 0.49 valley units per room unit for the interior, terrain and all hall occupants. Retain the visitor's screen height, adjust the view offset when zooming very close, and compare the threshold again.
