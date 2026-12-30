@@ -38,3 +38,6 @@ Under decisions 20 and 27, reuse the existing landscape, cast and goods sheets f
 Use one transparent painted atlas for hammer, pickaxe, lantern, iron ore, ingots, construction materials and journal gems. Reuse the painted axe and copper, zinc and gold ore cutouts. Keep undiscovered gems dimmed and item state separate from art. Check slot scale, trading, the mine journal and Craft.
 
 Use the existing round close control and give unavailable actions the same satin outline as their enabled neighbours in Pack, Craft and Post. Keep the 512-pixel Web preview and request detail on first use through Illustration for both tools and ore.
+
+## Consistent action and material pictures
+Under decisions 19, 20, 26 and 27, reuse the existing pack and field pictures for the same object. Give distinct activities their own painted silhouettes on a transparent sheet using the existing Web preview path. Share land tool selection across both menus. Preserve portrait badges, control bounds, input, stock and costs. Inspect the complete panels including anchored touch controls and the edges of atlas cells.

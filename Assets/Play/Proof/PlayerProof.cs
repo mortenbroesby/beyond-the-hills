@@ -3092,6 +3092,7 @@ namespace Hills
                 "map-dungeon" => (0,7),
                 "gem-mine" => (0,GemMineFrames),
                 "crew" => (389,545),
+                "lessons" => (377,382),
                 "studies" => (483,503),
                 "forge" => (0,31),
                 "forge-motion" => (0,145),

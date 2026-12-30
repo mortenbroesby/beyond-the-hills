@@ -291,7 +291,9 @@ namespace Hills
                 Panel.Power=>MarkArt.Power,
                 Panel.Square or Panel.Gathering=>MarkArt.Bell,
                 Panel.Restorations=>MarkArt.Bridge,
-                Panel.Food or Panel.Bread or Panel.Chain=>MarkArt.Wheat,
+                Panel.Mine=>MarkArt.Mine, Panel.Trades=>MarkArt.Mastery,
+                Panel.StaveHall=>MarkArt.Hall, Panel.Bread=>MarkArt.Bread,
+                Panel.Food or Panel.Chain=>MarkArt.Wheat,
                 Panel.Tutorials=>MarkArt.Journal,
                 _=>null
             };
@@ -300,8 +302,8 @@ namespace Hills
                 Panel.Construct=>VillageTile(MapCommand.Build),
                 Panel.People or Panel.Hints=>VillageTile(MapCommand.People),
                 Panel.Overview or Panel.Trends or Panel.Requests=>VillageTile(MapCommand.Overview),
-                Panel.Buildings or Panel.StaveHall=>VillageTile(MapCommand.More),
-                Panel.Projects=>0, Panel.Mine=>15, Panel.Trades=>14,
+                Panel.Buildings=>VillageTile(MapCommand.More),
+                Panel.Projects=>0,
                 Panel.Supplies or Panel.Goods=>12,
                 _=>7
             };

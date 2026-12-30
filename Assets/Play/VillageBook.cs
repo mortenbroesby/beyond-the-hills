@@ -176,9 +176,9 @@ namespace Hills
                 return ActionAt(row,title);
             }
             float bottom=paper.yMax-51;
-            Icon(x+3,bottom+3,39,(int)Good.Grain-1);
-            Icon(x+58,bottom+3,39,(int)Good.Flour-1);
-            Icon(x+113,bottom+3,39,(int)Good.Bread-1);
+            SupplyIcon(x+3,bottom+3,39,Good.Grain);
+            SupplyIcon(x+58,bottom+3,39,Good.Flour);
+            SupplyIcon(x+113,bottom+3,39,Good.Bread);
             Label(x+42,bottom,16,46,"→",17,true,Gold);
             Label(x+97,bottom,16,46,"→",17,true,Gold);
             if(Button(x+160,bottom,width-160,"View food supply",true,size:16))
@@ -218,16 +218,24 @@ namespace Hills
 
         static MarkArt ActivityArt(Work task) => task switch {
             Work.Chop=>MarkArt.Axe,
-            Work.Replant or Work.Sow or Work.Forage or Work.Garden or Work.WildBerries=>MarkArt.Seed,
-            Work.Till or Work.TendField or Work.Harvest or Work.CarrySheaf=>MarkArt.Wheat,
+            Work.Replant=>MarkArt.Sapling,
+            Work.Sow or Work.Garden=>MarkArt.Seed,
+            Work.Forage or Work.WildBerries=>MarkArt.Gather,
+            Work.Till=>MarkArt.Hoe,
+            Work.Explore=>MarkArt.Compass,
+            Work.Fire=>MarkArt.Anvil,
+            Work.Bench or Work.Joinery or Work.Dismantle or Work.FitRoom=>MarkArt.Tools,
+            Work.TendField or Work.Harvest or Work.CarrySheaf=>MarkArt.Wheat,
             Work.Fishing=>MarkArt.Fish,
             Work.FetchLog or Work.HaulLog=>MarkArt.Logs,
-            Work.Explore or Work.Back or Work.Homeward=>MarkArt.Pack,
+            Work.Back or Work.Homeward=>MarkArt.Pack,
             Work.Bridge=>MarkArt.Bridge,
             Work.Studying=>MarkArt.Journal,
-            Work.Square or Work.Recreation or Work.Visit=>MarkArt.Bell,
-            Work.Bonfire or Work.FetchFood or Work.DeliverFood=>MarkArt.Cook,
-            Work.Sleeping or Work.Rest or Work.StrollHome=>MarkArt.Home,
+            Work.Square or Work.Gather or Work.Recreation or Work.Visit=>MarkArt.Bell,
+            Work.Bonfire=>MarkArt.Fire,
+            Work.FetchFood or Work.DeliverFood=>MarkArt.Meal,
+            Work.Sleeping or Work.Rest=>MarkArt.Bed,
+            Work.StrollHome=>MarkArt.Home,
             _=>MarkArt.Work
         };
 

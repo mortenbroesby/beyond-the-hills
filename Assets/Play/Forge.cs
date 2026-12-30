@@ -245,7 +245,7 @@ namespace Hills
                 Inset(new Rect(left,top,width-(left-x)-6,60),here?Moss:Walnut);
                 for(int rung=0;rung<3;rung++) Box(new Rect(left-5,top+9+rung*15,12,3),Brass,1);
                 if(here) Portrait(town.Controlled,left+10,top+2,55);
-                else Icon(left+16,top+8,43,2);
+                else SupplyIcon(left+16,top+8,43,Good.Stone);
                 Label(left+62,top+3,width-(left-x)-80,28,i==1?"Upper drift":i==2?"Middle vein":"Deep seam",18,true,here?Gold:Cream);
                 Label(left+62,top+29,width-(left-x)-80,25,$"{town.Veins[i-1]} left · {i} ore before bonus",15);
             }

@@ -4,8 +4,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        static readonly string[] GardenTools={"Walk","Plant","Harvest","Flowers","Fence","Clear","Stone","Plant fir","Fell tree","Gather","Hoe"};
-        static readonly int[] GardenIcons={4,5,6,8,9,10,10,5,6,12,5};
+        static readonly string[] GardenTools={"Walk","Plant","Harvest","Flowers","Fence","Clear","Stone","Plant fir","Fell tree","Gather","Hoe","Break boulder"};
         static readonly string[] DecorationGroups={"Garden","Farm","Borders"};
         static readonly (PlotKind kind,string name)[] Decorations={
             (PlotKind.Flowers,"Flowers"),(PlotKind.FlowerTub,"Flower tub"),(PlotKind.Stone,"Stone"),
@@ -503,7 +502,7 @@ namespace Hills
                 return;
             }
             Card(x,y,232,96);
-            Icon(x+10,y+6,32,3);
+            SupplyIcon(x+10,y+6,32,Good.Grain);
             Label(x+40,y+5,184,32,report ? fieldResult : $"In pack  ·  {worker.FreshGrain} grain",15,true,report ? Gold : Cream);
             if(!Button(x+7,y+43,218,town.AtHall ? "Give 1 grain" : "Go home",true,true,16,45)) return;
             if(town.AtHall) GiveGrain(); else BringGrainHome();
