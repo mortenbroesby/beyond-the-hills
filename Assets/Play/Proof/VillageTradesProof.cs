@@ -475,6 +475,116 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckFoodCart(int step)
+        {
+            if(step==0) return ProofAction.Hold;
+            if(step==1 || step==26)
+            {
+                CheckBreadShift(1);
+                town.Sites[1].Suspended=true;
+                town.Sites[2].Ready=Good.Flour;
+                town.Sites[2].ReadyCount=1;
+                town.Knowledge[(int)Study.Handcarts]=step==1;
+                nature=true;
+                reduced=false;
+                world.Refresh(0);
+                return ProofAction.Hold;
+            }
+            var porter=town.Workers[6];
+            void Frame(string name)
+            {
+                var feet=world.Feet(porter);
+                world.Size=zoom=narrow ? 2.5f : 1.65f;
+                world.Focus(feet.x,feet.y);
+                world.Refresh(0,reduced);
+                world.VerifyBreadShift(reduced);
+                if(town.UsesFoodCart(porter)) world.CheckCartGrip(porter);
+                toast="";
+                Shot(name);
+            }
+            void Until(Func<bool> done)
+            {
+                for(int i=0;i<600 && !done();i++) Advance(.05f);
+                if(!done()) throw new Exception($"Missing cart stage {step} {porter.Task} {porter.Status}");
+            }
+            switch(step)
+            {
+                case 2:
+                    Until(()=>porter.Task==Work.FetchFood && porter.Path.Count-porter.Cursor==2);
+                    world.InspectCart(porter,true);
+                    world.RotateMap(-90);
+                    Frame("Empty");
+                    break;
+                case 3:
+                    Until(()=>porter.Task==Work.DeliverFood);
+                    if(porter.Cargo!=Good.Flour || town.Sites[2].ReadyCount!=0 ||
+                        world.InspectCart(porter,true).transfer<=0) throw new Exception("Pickup");
+                    Frame("Lift");
+                    break;
+                case 4:
+                    Advance(.15f);
+                    Frame("Loading");
+                    break;
+                case 5:
+                    var before=world.InspectCart(porter,true);
+                    paused=true;
+                    Advance(.35f);
+                    if(world.InspectCart(porter,true)!=before) throw new Exception("Cart moved on pause");
+                    paused=false;
+                    Advance(.35f);
+                    if(!world.CartContactPlayed) throw new Exception("Missing cart contact");
+                    nature=false;
+                    Advance(.05f);
+                    if(world.CartContactPlayed) throw new Exception("Muted cart");
+                    nature=true;
+                    if(world.InspectCart(porter,true).angle==before.angle) throw new Exception("Stationary wheels");
+                    Frame("Loaded");
+                    break;
+                case >=6 and <=13:
+                    world.RotateMap(45);
+                    Advance(.1f);
+                    world.InspectCart(porter,true);
+                    Frame("Turn"+(step-5));
+                    break;
+                case 14:
+                    reduced=true;
+                    Advance(.1f);
+                    Frame("ReducedCart");
+                    reduced=false;
+                    break;
+                case 15:
+                    world.Focus(18,18);
+                    Until(()=>porter.Cursor==porter.Path.Count-1 && porter.Steps is >0 and <=6);
+                    if(world.InspectCart(porter,true).transfer<=0) throw new Exception("Offscreen approach");
+                    world.RotateMap(-45);
+                    Frame("Unloading");
+                    break;
+                case 16:
+                    Advance(.15f);
+                    Frame("Receiver");
+                    break;
+                case >=17 and <=24:
+                    var stopped=world.InspectCart(porter,true);
+                    world.RotateMap(45);
+                    Frame("Shelf"+(step-16));
+                    if(world.InspectCart(porter,true)!=stopped) throw new Exception("View changed the delivery");
+                    break;
+                case 25:
+                    Until(()=>porter.Cargo==Good.None);
+                    if(town.Sites[3].Stores[(int)Good.Flour]!=1) throw new Exception("Missing flour");
+                    world.InspectCart(porter,false);
+                    Frame("Delivered");
+                    break;
+                case 27:
+                    Until(()=>porter.Task==Work.DeliverFood);
+                    Advance(.55f);
+                    world.InspectCart(porter,false);
+                    Frame("HandCarry");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckBreadShift(int step)
         {
             if(step==1)

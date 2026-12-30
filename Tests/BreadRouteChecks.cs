@@ -391,8 +391,45 @@ static class BreadRouteChecks
         Console.WriteLine("Passed independent labour and hauling, targets, dawn and recovery.");
     }
 
+    static void FoodCart()
+    {
+        var t=Chain(true);
+        var mill=t.Sites[2];
+        t.Sites[1].Suspended=true;
+        mill.Ready=Good.Flour;
+        mill.ReadyCount=1;
+        var carrier=t.Workers[6];
+        Until(t,()=>carrier.Task==Work.FetchFood);
+        Check(!t.UsesFoodCart(carrier),"hand carry before research");
+        t.Knowledge[(int)Study.Handcarts]=true;
+        Check(t.UsesFoodCart(carrier) && carrier.LoadCount==0 && mill.ReadyCount==1,"approach with an empty cart");
+        var cancel=Copy(t);
+        cancel.Suspend(3);
+        Check(!cancel.UsesFoodCart(cancel.Workers[6]) && cancel.Sites[2].ReadyCount==1,"empty cancellation");
+        Until(t,()=>carrier.Task==Work.DeliverFood);
+        Check(t.UsesFoodCart(carrier) && carrier.LoadCount==1 && carrier.Cargo==Good.Flour &&
+            !carrier.CartLog && mill.ReadyCount==0,"cart takes one sack");
+        var diverted=Copy(t);
+        var porter=diverted.Workers[6];
+        diverted.Suspend(3);
+        Check(porter.Task==Work.Back && diverted.UsesFoodCart(porter) && porter.LoadCount==1,"return the same sack");
+        int stock=diverted.Available(Good.Flour);
+        Until(diverted,()=>porter.Cargo==Good.None);
+        Check(!diverted.UsesFoodCart(porter) && diverted.Available(Good.Flour)==stock+1,"unload once at hall");
+        var restored=Copy(t);
+        Check(restored.UsesFoodCart(restored.Workers[6]),"restore loaded cart");
+        Until(restored,()=>restored.Workers[6].Cargo==Good.None);
+        Check(!restored.UsesFoodCart(restored.Workers[6]) && restored.Sites[3].Stores[(int)Good.Flour]==1,"unload at bakery");
+
+        var hand=Chain(false);
+        hand.Knowledge[(int)Study.Handcarts]=true;
+        Until(hand,()=>hand.Workers.Any(w=>w.Task==Work.DeliverFood));
+        Check(!hand.Workers.Any(hand.UsesFoodCart),"no hauling post trip for a producer");
+    }
+
     public static void Run()
     {
+        FoodCart();
         GatePickup();
         WaitingPickup();
         Orders();

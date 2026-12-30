@@ -169,6 +169,12 @@ The [before captures and work sequence](design.md#current-player-and-visual-plan
 
 ### Food cart checks within 3.1.1
 
-- [ ] Compare an appointed hauler before and after research, a producer, a cancelled pickup, a loaded return and a restored trip.
-- [ ] Follow the same unit through pickup and unloading in the player. Check rotation, grip, wheels, sound, pause, reduced motion and offscreen work.
-- [ ] Repeat the existing bread shift and timber cart checks. Leave 3.1.1 open through the remaining field, mill, bakery and supper work.
+- [x] Compare an appointed hauler before and after research, a producer, a cancelled pickup, a loaded return and a restored trip.
+- [x] Follow the same unit through pickup and unloading in the player. Check rotation, grip, wheels, sound, pause, reduced motion and offscreen work.
+- [x] Repeat the existing bread shift and timber cart checks. Leave 3.1.1 open through the remaining field, mill, bakery and supper work.
+
+**Replay.** Build with `ValleyBuild.ProofMac` and run `-valleyScenario food-cart` with `-valleyProof` at 1280×720, 390×844 and 844×390. Follow worker 6 from [empty](../../../captures/BreadJourney/CartEmpty.jpg) through [pickup](../../../captures/BreadJourney/CartLoading.jpg) to [travel](../../../captures/BreadJourney/CartTurn1.jpg). At the bakery, rotate along the [lane](../../../captures/BreadJourney/CartShelf2.jpg) or look back at the [bench](../../../captures/BreadJourney/CartShelf7.jpg). The hall and bakery roofs naturally obscure other angles. Compare the [hand carry](../../../captures/BreadJourney/CartHandCarry.jpg) before research.
+
+The mill starts with one sack. At pickup the shelf goes to zero, the porter holds one and the bakery has zero. After delivery the porter holds zero and the bakery has one. The replay checks the cart bed, palm targets, wheel movement, a paused lift, sound playback and mute, reduced motion, an offscreen approach and eight stationary views with no change in custody. The initial player showed the load too far from the hands. The final porter parks alongside the bench and the follow camera tracks the visible feet. These are packaged Mac windows and audio source checks. Physical touch, speaker balance and Web were not tested here.
+
+Passed the full Release simulation suite (`dotnet run --project Tests -c Release --no-build` after building Tests), including `BreadRouteChecks.FoodCart`, and packaged `bread-shift` and `studies` at 1280×720. Next check the final sickle stroke and binding before a sheaf leaves the field.
