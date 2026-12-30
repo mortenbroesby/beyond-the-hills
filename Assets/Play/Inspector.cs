@@ -277,8 +277,9 @@ namespace Hills
                 if(!report && !illustrated) WorkshopPicture(s.Kind,new Rect(x+2,header+6,76,76),s);
                 // Keep the native target larger than the visible brass badge.
                 Outline(badge,FjordInk,Gold,17,1.5f);
-                ActionIcon(badge.x+4,badge.y+4,26,MarkArt.Door);
-                SiteButton(MapCommand.Inside,badge.center.x-22,header+44,44,"Inside");
+                bool room=BuildingModel.HasInterior(s.Kind);
+                ActionIcon(badge.x+4,badge.y+4,26,room ? MarkArt.Door : MarkArt.Tools);
+                SiteButton(MapCommand.Inside,badge.center.x-22,header+44,44,room ? "Inside" : "Manage");
             }
             else if(!report && !illustrated) WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             void WelcomeButton()
@@ -353,13 +354,13 @@ namespace Hills
                 string storage=$"Village logs · {town.Available(Good.Log)}";
                 Heading(site==0 && town.OpeningDay>0 ? "Great Stave Hall" : RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.IsHome ? Household() : s.Kind==Kind.Hall ? "Village stores" : s.Status);
                 SiteButton(gate ? MapCommand.Enter : MapCommand.Walk,x,y+98,316,
-                    gate ? "Enter "+RoomName(s) : "Walk to door",true);
+                    gate ? (BuildingModel.HasInterior(s.Kind) ? "Enter " : "Manage ")+RoomName(s) : "Walk to door",true);
                 if(site==0 && town.VisitorWaiting) Label(x,y+150,316,44,town.VisitorName+" waits in the square",16);
                 else if(gate && timber)
                     SiteButton(MapCommand.DeliverLog,x,y+150,316,"Deliver log",false,town.CanDeliverLog(s));
                 else if(s.Kind==Kind.Tavern && s.Furnished && town.GuidingHero)
-                    Label(x,y+150,316,44,"Hearth festival · Invite two inside",16,true,Gold);
-                else Label(x,y+150,316,44,gate ? "Walk inside or arrange furniture" : "Enter from any side when nearby",16);
+                    Label(x,y+150,316,44,"Hearth festival · Invite two",16,true,Gold);
+                else Label(x,y+150,316,44,gate ? BuildingModel.HasInterior(s.Kind) ? "Walk inside or arrange furniture" : "Manage furniture and supplies" : "Approach from any side",16);
                 bool workplace=s.Kind!=Kind.Hall && !s.IsHome;
                 if(site==0 && town.OpeningDay>0 && town.BellDay==0 && town.GuidingHero)
                 {

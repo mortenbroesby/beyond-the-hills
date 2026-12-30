@@ -140,15 +140,14 @@ namespace Hills
                     if(!town.AtSecret(Secret.Cabin) || town.Survey!=SurveyState.Searching)
                         throw new Exception("Resume search");
                     OpenRoom(town.EnterRuin());
-                    if(!world.SurveyorVisible) throw new Exception("Missing visitor");
+                    if(!world.View.enabled || !visit.SurveyorPresent) throw new Exception("Missing visitor");
                     Shot("SurveyShelter");
                     return ProofAction.Hold;
                 case 477:
                     if(!OverInterface(new Vector2(Screen.width/2f,136*scale)))
                         throw new Exception("Cabin action must block floor taps");
                     HelpSurveyor();
-                    world.RoomFrame(visit,-1,false,.05f,reduced);
-                    if(world.SurveyorVisible) throw new Exception("Surveyor stayed behind");
+                    if(visit.SurveyorPresent) throw new Exception("Surveyor stayed behind");
                     if(town.Survey!=SurveyState.Charted || town.CabinSearched || town.Coins!=7)
                         throw new Exception("Rescue without touching chest");
                     Shot("SurveyRescue");

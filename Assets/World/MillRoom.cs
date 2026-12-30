@@ -162,7 +162,7 @@ namespace Hills
                     Block(0,2.035f,0,1.21f,.098f,.216f,white);
                 }
             }
-            if(window) WorkshopFitting(Kind.Windmill,side==1);
+            if(window) MillFitting(side==1);
             else
             {
                 for(int i=-1;i<=1;i+=2) CageLamp(i*1.07f);
@@ -170,6 +170,53 @@ namespace Hills
                 else MillerTools();
             }
             return Join("Mill frame");
+        }
+
+        void MillStation()
+        {
+            void Drum(float x,float z,float bottom,float top,float radius,Color side,Color cap) =>
+                Log(new Vector3(x,bottom,z),new Vector3(x,top,z),radius,side,cap);
+            // Banded millstone casing with a hoisted wooden hopper.
+            Drum(0,0,0,.486f,.443f,Pine,Heart);
+            Drum(0,0,.054f,.119f,.459f,Iron,Iron);
+            Drum(0,0,.369f,.434f,.459f,Iron,Iron);
+            Drum(0,0,.595f,.743f,.08f,Iron,Iron);
+            for(int i=-1;i<=1;i+=2)
+            {
+                Block(i*.531f,.382f,0,.136f,.764f,.218f,Red);
+                Block(0,.727f,i*.101f,1.294f,.076f,.098f,Bark);
+                Board(new Vector3(.233f*i,.893f,0),new Vector3(.06f,.326f,.477f),Pine,Quaternion.Euler(0,0,-28*i));
+                Board(new Vector3(0,.892f,.223f*i),new Vector3(.501f,.327f,.067f),Heart,Quaternion.Euler(26*i,0,0));
+            }
+        }
+
+        void MillFitting(bool feature)
+        {
+            void Slat(float x,float y,float z,float w,float h,float angle,Color tint) =>
+                Board(new Vector3(x,y,z),new Vector3(w,h,.084f),tint,Quaternion.Euler(0,0,angle));
+            void Disc(float x,float y,float z,float r,Color tint) =>
+                Log(new Vector3(x,y,z+.09f),new Vector3(x,y,z),r,Weather(tint),tint);
+
+            void Wheel(float x,float y,float r)
+            {
+                Vector3 centre=new Vector3(x,y,-.235f);
+                Vector3 Rim(int i)=>centre+Quaternion.Euler(0,0,30*i)*Vector3.up*r;
+                for(int i=0;i<12;i++)
+                {
+                    Beam(Rim(i),Rim(i+1),.093f,Bark);
+                    if(i%2==0) Beam(centre,Rim(i),.079f,Heart);
+                    Beam(Rim(i),Rim(i)+(Rim(i)-centre).normalized*.124f,.11f,Ochre);
+                }
+                Disc(x,y,-.355f,r*.265f,Iron);
+                Disc(x,y,-.411f,.068f,Gold);
+            }
+            // Spare parts on either side of the light, clear of the sill.
+            float stone=feature ? -1.39f : 1.39f;
+            Wheel(-stone,1.23f,.48f);
+            Block(stone,.66f,-.213f,1.07f,.115f,.192f,Bark);
+            Disc(stone,1.14f,-.273f,.428f,Dye(0xd0c3a6));
+            for(int j=0;j<6;j++) Slat(stone,1.14f,-.25f,.779f,.026f,j*30,Stone);
+            Disc(stone,1.14f,-.314f,.096f,Iron);
         }
     }
 }

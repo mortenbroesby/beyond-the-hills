@@ -30,10 +30,10 @@ namespace Hills
 
     public sealed partial class ValleyWorld
     {
-        Transform apparatus,drive,flame;
+        Transform apparatus,drive;
         string activityStatus;
         public string RoomActivity { get; private set; }
-        readonly StationActor operatorAtBench=new StationActor(),guest=new StationActor(),thirdScholar=new StationActor();
+        readonly StationActor operatorAtBench=new StationActor();
 
         sealed class StationActor
         {
@@ -41,12 +41,6 @@ namespace Hills
             public Transform Body;
             public ResidentRig Rig;
         }
-
-#if VALLEY_PROOF
-        public (Vector3 pin,Vector3 flame,bool hot,bool staffed) BenchProof =>
-            (drive.localPosition,flame.localScale,flame.gameObject.activeSelf,
-             operatorAtBench.Body && operatorAtBench.Body.gameObject.activeInHierarchy);
-#endif
 
         readonly Transform[] hallSamples=new Transform[4];
 
@@ -81,22 +75,12 @@ namespace Hills
         void PrepareWork(RoomVisit room)
         {
             var kind=room.House.Kind;
-            SetModel(apparatus,room.HasStation ? new BuildingModel().RoomEquipment(room) : null);
-            DisplaySamples(kind==Kind.Hall && !room.Merchant);
-            SetModel(drive,new BuildingModel().MovingPart(kind,BuildingModel.Cutaway(room)));
-            // Leave standing space within the existing six reserved cells.
-            bool bench=kind is Kind.Bakery or Kind.Kiln or
-                Kind.Windmill or Kind.Carpenter or Kind.School;
-            apparatus.localScale=Vector3.one*(bench ? .77f : kind==Kind.Tavern ? .63f : 1);
-            apparatus.localPosition=bench ? Vector3.left*.17f : Vector3.zero;
-            if(kind is Kind.Bakery or Kind.Windmill)
-            {
-                apparatus.localPosition=Vector3.right*.04f;
-                apparatus.localScale=new Vector3(.58f,.78f,.82f);
-            }
-            if(!flame)
-                flame=DrawFire(roomWalls[1]).transform;
-            flame.localPosition=kind==Kind.Bakery ? new Vector3(0,.69f,-.46f) : new Vector3(0,.50f,-.37f);
+            SetModel(apparatus,new BuildingModel().RoomEquipment(room));
+            DisplaySamples(kind==Kind.Hall);
+            SetModel(drive,new BuildingModel().MovingPart(kind,true));
+            bool mill=kind==Kind.Windmill;
+            apparatus.localScale=mill ? new Vector3(.58f,.78f,.82f) : Vector3.one;
+            apparatus.localPosition=mill ? Vector3.right*.04f : Vector3.zero;
         }
 
         void PoseWorker(StationActor actor,Worker person,Transform parent,float reach)
@@ -151,61 +135,23 @@ namespace Hills
 
         void ShowWork(Site site)
         {
-            if(site.Kind==Kind.Hall && !layout.Merchant) DisplaySamples(true);
-            var work=site.Kind is Kind.Bakery or Kind.Windmill ? Workbench(site)?.Work : null;
+            if(site.Kind==Kind.Hall) DisplaySamples(true);
+            var work=site.Kind==Kind.Windmill ? Workbench(site)?.Work : null;
             ShowRoomStock(site,work?.Step ?? BatchStep.Waiting);
             Worker first=town.InsideAtWork(site);
-            bool school=site.Kind==Kind.School;
-            Worker second=first?.Task is Work.Gather or Work.Studying ? town.InsideAtWork(site,first) : null;
-            Worker third=school && second!=null ? town.InsideAtWork(site,first,second) : null;
-            if(first!=operatorAtBench.Person || second!=guest.Person || third!=thirdScholar.Person || activityStatus!=first?.Status)
+            if(first!=operatorAtBench.Person || activityStatus!=first?.Status)
             {
                 activityStatus=first?.Status;
-                RoomActivity=first==null ? null : school ?
-                    (third!=null ? "3 scholars at work" : second!=null ? "2 scholars at work" : first.Name+" · Studying") :
-                    second==null ? $"{first.Name} · {first.Status}" :
-                    $"{first.Name} & {second.Name} · Sharing a loaf";
+                RoomActivity=first==null ? null : $"{first.Name} · {first.Status}";
             }
-            // The world clock already stops for pause and reduced motion.
-            float t=first==null ? 0 : clock;
-            float stroke=work?.Stroke ?? Sin(t*6);
-            PoseAtBench(operatorAtBench,first,1,work==null ? .69f+.30f*stroke : 0);
-            PoseAtBench(guest,second,-1,.44f-.26f*stroke);
-            PoseAtBench(thirdScholar,third,1,.53f+.24f*Cos(t*5));
-            if(third!=null)
+            PoseAtBench(operatorAtBench,first,1,0);
+            drive.localPosition=Vector3.up*.486f;
+            drive.localRotation=Quaternion.Euler(0,work?.Turn ?? 0,0);
+            if(first!=null && work?.Person==first && work.Milling)
             {
-                // Share the long edge of the desk inside the reserved work area.
-                operatorAtBench.Body.localPosition+=Vector3.back*.28f;
-                thirdScholar.Body.localPosition+=Vector3.forward*.28f;
-            }
-            bool hot=first!=null && site.Kind is Kind.Kiln or Kind.Bakery;
-            if(flame.gameObject.activeSelf!=hot) flame.gameObject.SetActive(hot);
-            float heat=hot ? 1+.093f*Sin(t*17)+.067f*Sin(t*29) : 0;
-            boards.SetFloat("_Hearth",heat);
-            if(hot) flame.localScale=new Vector3(1,.51f*heat,1);
-            switch(site.Kind)
-            {
-                case Kind.Bakery:
-                    drive.gameObject.SetActive(work?.Step!=BatchStep.Baking);
-                    drive.localPosition=new Vector3(.24f+.115f*stroke,.851f,0);
-                    drive.localRotation=Quaternion.Euler(0,-90,0)*Quaternion.Euler(-64*stroke,0,0);
-                    break;
-                case Kind.Windmill:
-                    drive.localPosition=Vector3.up*.486f;
-                    drive.localRotation=Quaternion.Euler(0,work?.Turn ?? 0,0);
-                    break;
-            }
-            if(first!=null && work?.Step==BatchStep.Baking)
-            {
+                float stroke=work.Stroke;
                 var body=operatorAtBench.Body;
-                var toward=flame.position-body.position;
-                toward.y=0;
-                body.rotation=Quaternion.LookRotation(toward);
-            }
-            if(first!=null && work?.Person==first && (work.Milling || work.Rolling))
-            {
-                var body=operatorAtBench.Body;
-                var point=work.Rolling ? drive.position : apparatus.TransformPoint(new Vector3(.47f,.87f,0));
+                var point=apparatus.TransformPoint(new Vector3(.47f,.87f,0));
                 var local=body.InverseTransformPoint(point);
                 operatorAtBench.Rig.Pose(0,0,Good.None,0,.24f-.11f*stroke,0,0,ResidentRig.Hold.Roll,local);
             }
