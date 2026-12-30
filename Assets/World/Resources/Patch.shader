@@ -36,12 +36,12 @@ Shader "Valley/Patch" {
     }
     if (_Bed>.5) {
         float2 p=abs(i.uv);
-        float radius=length(max(p-.62,0));
+        float radius=length(max(p-.47,0));
         float grit=valleyNoise(i.uv*14);
         float3 soil=lerp(float3(.28,.155,.09),float3(.62,.39,.2),grit);
         soil*=.9+.1*sin(i.uv.y*11+grit);
         if (_Bed<1.5) return float4(displayColor(daylight(soil*.6)),.61*(1-smoothstep(.19,.99,length(i.uv))));
-        return float4(displayColor(daylight(soil)),.94*(1-smoothstep(.25,.42,radius+grit*.04)));
+        return float4(displayColor(daylight(soil)),.96*(1-smoothstep(.21,.56,radius+grit*.09)));
     }
     if (_Cast.x!=0) {
         // Invert the projection of the illustration onto the ground. A low

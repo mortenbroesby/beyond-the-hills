@@ -9,8 +9,8 @@ namespace Hills
     {
         public int X,Z;
         public Crop Crop;
-        public bool Tilled,Spent;
-        public CropSquare(int x,int z,Crop crop=Crop.Wheat) { X=x; Z=z; Crop=crop; Tilled=Spent=false; }
+        public bool Tilled,Spent,Stubble;
+        public CropSquare(int x,int z,Crop crop=Crop.Wheat) { X=x; Z=z; Crop=crop; Tilled=Spent=Stubble=false; }
     }
 
     public partial class Site
@@ -111,7 +111,7 @@ namespace Hills
             {
                 if(farm.Kind==Kind.Farm && !squares[n].Crop.Grain() && !squares[n].Crop.FieldRoot())
                     return "Choose wheat, barley, carrots or potatoes";
-                if(!restore && (squares[n].Tilled || squares[n].Spent)) return "Choose unworked ground";
+                if(!restore && (squares[n].Tilled || squares[n].Spent || squares[n].Stubble)) return "Choose unworked ground";
                 int i=squares[n].X,j=squares[n].Z;
                 if(!Inside(i,j) || !WithinFarm(farm,i,j)) return "Stay within 12 tiles of the door";
                 for(int k=0;k<n;k++) if(squares[k].X==i && squares[k].Z==j) return "Already painted";
@@ -182,6 +182,7 @@ namespace Hills
                 {
                     int n=s.Beds[i];
                     if(n<0 || n>s.RipeAt(i) || (n>0 && !s.Field[i].Tilled) ||
+                        (s.Field[i].Stubble && (n!=0 || !s.Field[i].Tilled || !s.Field[i].Crop.Grain())) ||
                         (s.Field[i].Spent && (s.Policy!=Planting.Once || n!=0 || !s.Field[i].Tilled))) return false;
                 }
             }

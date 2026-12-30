@@ -129,7 +129,7 @@ Shader "Valley/Meadow" {
     // Only confirmed, cardinal road edges leave a mark on the meadow.
     float2 bend=float2(valleyNoise(p*1.1),valleyNoise(p*1.1+37))-.5;
     float2 cell=floor(p+.5);
-    float3 site=round(tex2D(_Routes,cell*_Routes_TexelSize.xy+.5).rgb*255);
+    float4 site=round(tex2D(_Routes,cell*_Routes_TexelSize.xy+.5)*255);
     float edges=site.g;
     // The other channels hold a signed offset to the quarry opening.
     // Unmarked cells decode well outside the rounded lip.
@@ -145,6 +145,21 @@ Shader "Valley/Meadow" {
         track=min(track,trail+1-smoothstep(.35,1.4,gate.x));
     }
     float grain=valleyNoise(p*6.4);
+    // Match FarmTreads bit order. Only the eight cells around each completed
+    // granary need this test. The centre is entirely under the building.
+    if(site.a>.5) {
+        float bits=site.a;
+        [unroll] for(int k=0;k<8;k++) {
+            float n=k<4 ? k : k+1;
+            float2 offset=float2(fmod(n,3),floor(n/3))-1;
+            if(frac(bits*.5)>.25) {
+                float2 corner=abs(p-cell-offset+.084*bend)-.69;
+                float loop=length(max(corner,0))+min(max(corner.x,corner.y),0)-.455;
+                track=min(track,abs(loop)*(.96+.19*(grain-.5)));
+            }
+            bits=floor(bits*.5);
+        }
+    }
     // A fixed verge around the hall joins the road surface without creating road edges.
     float2 hall=p-_HallApron.xy;
     if(dot(hall,hall)<16 && dot(_HallApron.zw,_HallApron.zw)>.5) {
