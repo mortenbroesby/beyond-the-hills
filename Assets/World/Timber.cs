@@ -310,7 +310,7 @@ namespace Hills
             // Centre each stud above the sill in its own bay, from left to right.
             float x=(site.Planks-left-(site.Planks-1)*.5f)*.45f;
             float z=site.Kind switch {
-                Kind.FamilyCottage or Kind.Farm => -.48f,
+                Kind.FamilyCottage => -.48f, Kind.Farm => BuildingModel.GranaryOffset-.52f,
                 Kind.Warehouse => -.33f, Kind.Forager => .06f, _ => -.22f
             };
             // Open workshops have no front wall. Face the corner post instead.
@@ -324,7 +324,7 @@ namespace Hills
             }
             if(site.Kind==Kind.Cottage) x=-.34f;
             if(site.Kind==Kind.LoftHouse) x-=.35f;
-            float floor=site.Kind==Kind.Farm ? .212f : .2465f;
+            float floor=site.Kind==Kind.Farm ? BuildingModel.GranaryFloor : .2465f;
             return new Vector3(x,floor+CutLength/2,z);
         }
 

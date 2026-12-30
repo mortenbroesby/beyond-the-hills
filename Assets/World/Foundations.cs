@@ -310,7 +310,7 @@ namespace Hills
                 var s=town.Sites[i];
                 var body=houses[i].Find("Structure");
                 var bounds=body.GetComponent<MeshFilter>().sharedMesh.bounds;
-                // The barn is centred on its gate. Its bound straw projects to -0.89.
+                // The granary steps stop short of the gate.
                 float front=s.Kind switch { Kind.Farm=>-.90f, Kind.Warehouse or Kind.FamilyCottage=>-1.05f, _=>-.83f };
                 float back=s.Kind switch { Kind.Farm=>.90f, Kind.Warehouse or Kind.FamilyCottage=>2.5f, _=>1.75f };
                 float height=s.Stage<2 ? .18f : 1;

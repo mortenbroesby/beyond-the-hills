@@ -7,6 +7,47 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckGranary(int step)
+        {
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginVillageProof();
+                town.Trees.Clear();
+                Array.Fill(town.Discovered,-1);
+                if(!town.Place(Kind.Farm,-5,-5)) throw new Exception("Granary yard");
+                toast="";
+            }
+            if(step<2 || step>14) return ProofAction.Hold;
+            var farm=town.Sites[1];
+            farm.Progress=step>=6 ? 1 : (step-2)*.32f;
+            farm.Complete=step>=6;
+            farm.ReadyCount=step>=6 && step<14 ? 1 : 0;
+            farm.Ready=farm.ReadyCount>0 ? Good.Grain : Good.None;
+            if(step>=7) world.RotateMap(45);
+            if(step==14)
+            {
+                // Show the empty landing beside real field meshes at village zoom.
+                for(int row=0;row<2;row++)
+                for(int cell=0;cell<3;cell++)
+                    town.MarkField(1,new CropSquare(-7+cell,-7+row,row==0 ? Crop.Wheat : Crop.Barley));
+                if(farm.Field.Length==0) throw new Exception("Missing granary field");
+                for(int i=0;i<farm.Field.Length;i++)
+                {
+                    farm.Field[i].Tilled=true;
+                    farm.Beds[i]=i%3==0 ? Site.NeedsCare : farm.RipeAt(i);
+                }
+            }
+            world.Refresh(0,true);
+            world.VerifyStage(1);
+            world.VerifyFoundations();
+            if(farm.Complete) world.VerifyBreadShift(true);
+            FrameWorkshop(farm.X,farm.Z,step==14 ? 4.1f : 1.94f);
+            Shot(step<6 ? "Stage"+farm.Stage : step==14 ? "Village" : "Granary"+(step-6));
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckWorkplaces(int step)
         {
             if(step==1)
