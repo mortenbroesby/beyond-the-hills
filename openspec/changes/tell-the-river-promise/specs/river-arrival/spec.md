@@ -1,12 +1,12 @@
 ## ADDED Requirements
 
 ### Requirement: The promise
-A new solo river journey SHALL tell the story of Runa’s broken promise through six paintings and one live arrival.
+A new solo river journey SHALL tell the story of Runa’s broken promise through six paintings and one stationary arrival.
 
 #### Scenario: Eleven winters
 - **WHEN** a player watches the prologue
 - **THEN** the friends share a signal, Runa leaves to travel and promises to return before snow, eleven winters pass, the flood breaks the mill, Signe asks her to come home and Runa sets off with the ribbon
-- **AND** the actual skiff docks once and the player can move on the chosen bank with Signe’s note unread
+- **AND** Runa is already beside the moored skiff without an animated approach or disembarkation and can move on the chosen bank with Signe’s note unread
 
 #### Scenario: Safe presentation
 - **WHEN** watching in either orientation, turning the device or revealing Skip

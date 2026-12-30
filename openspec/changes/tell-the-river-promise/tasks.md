@@ -14,3 +14,4 @@
 - [ ] 4. Show the promise at departure and make Signe’s plea and Runa’s reply explicit. Repaint the entire knot scene in both orientations against the Lantern Inn.
 - [ ] 5. Restore directional camera tweens and test meaningful movement, safe framing, captions and the handoff.
 - [ ] 6. Inspect real playback in portrait and both wide sizes. Record updated evidence.
+- [ ] 7. Replace the staged boat ride with a static mooring and verify both landscapes, a skip during the reveal, bypass and recovery.

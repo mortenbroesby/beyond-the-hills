@@ -4,7 +4,7 @@ The story must end on the selected map, with one disembarkation. The wheel is mi
 
 ## Decisions
 
-Use the approved portrait triptychs and matching landscape compositions. Show the path to the mill as a recollection before the skiff so the live bank is the only landing. Use short first-person captions with room for silence. Retain the current score and bring out the contrast between the moving wheel and its silence. Hold the world clock. Reuse the existing dissolve, Skip and save camera. Keep art local at full resolution, bound decoded textures and release on skip and handoff.
+Use the approved portrait triptychs and matching landscape compositions. Show the farewell at the working mill before the flood. The live bank is the only landing. Use short first-person captions with room for silence. Retain the current score and bring out the contrast between the moving wheel and its silence. Hold the world clock. Reuse the existing dissolve, Skip and save camera. Keep art local at full resolution, bound decoded textures and release on skip and handoff.
 
 ## Risks / Trade-offs
 
@@ -15,3 +15,7 @@ Owner art revision. Match the Lantern Inn and FjordStories0 dialogue portraits, 
 ## Story and motion revision
 
 Supersede the imagined landing. Keep the two friends together at the farewell, then jump eleven winters to the flood. Let the player read Signe’s request before seeing Runa respond. Match the entire boat scene to the painted cast, including the setting, clothes, wood and river. Compose a medium shot rather than isolating the hands. Alternate eased pushes and reveals with travel between focal points. Keep captions still and hold the final landing in the actual game world.
+
+## Bank handoff
+
+The owner prefers to find the boat at the destination. After the last painting, fade up on the ordinary playable camera. Retire the animated approach, wake, seated capture, extra title and camera move. Preserve the existing mooring geometry and bridge exclusion. Check both map shapes and skip partway through the reveal.

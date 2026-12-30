@@ -4,7 +4,7 @@ Give Runa a personal reason to return. The owner selected The Promise and its si
 
 ## What Changes
 
-Show the friends as children, the farewell promise, the flood eleven winters later, the letter and the voyage home with distinct camera moves. Keep the existing solo entry, live river, optional journal and quiet Skip. No changes to village starts, missions, save state or the loading screen.
+Show the friends as children, the farewell promise, the flood eleven winters later, the letter and the painted voyage home with distinct camera moves and a direct reveal of Runa ashore. Keep the existing solo entry, riverbank, optional journal and quiet Skip. No changes to village starts, missions, save state or the loading screen.
 
 ## Capabilities
 

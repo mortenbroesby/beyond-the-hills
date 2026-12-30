@@ -2,7 +2,7 @@
 
 ### Requirement: A skippable river arrival
 
-The game SHALL introduce fresh solo play with a live cinematic, using the chosen landscape and ending at Runa, without advancing the simulation or consuming a gameplay action.
+The game SHALL introduce fresh solo play with a painted cinematic, using the chosen landscape and ending at Runa, without advancing the simulation or consuming a gameplay action.
 
 #### Scenario: The player skips
 - **WHEN** a player skips the sequence
@@ -36,9 +36,9 @@ Runa SHALL encounter optional games through real story activities, without a pra
 
 The introduction and optional games SHALL show the consequences of movement and input on the subject in the scene.
 
-#### Scenario: Approaching the bank
-- **WHEN** the boat approaches land
-- **THEN** its motion leaves a wake that settles at the bank and Runa lands alone alongside the empty skiff
+#### Scenario: At the bank
+- **WHEN** the riverbank appears
+- **THEN** Runa stands alone alongside the empty moored skiff
 
 ### Requirement: Lantern Night at the inn
 
@@ -57,8 +57,8 @@ Edda SHALL offer a voluntary celebration during a real evening visit on Runa's j
 - **THEN** the inn stays lit until closing, with no duplicate visit or reward
 
 #### Scenario: Travelling by skiff
-- **WHEN** the boat rounds the bend
-- **THEN** Runa remains seated on a thwart until the scene dissolves to her ordinary stance on land
+- **WHEN** the last painting appears
+- **THEN** the painting shows Runa rowing home and the playable boat remains moored
 
 ### Requirement: The red ribbon
 
@@ -73,8 +73,8 @@ Runa’s arrival SHALL open with six painted memories framed for the display, ge
 - **THEN** both film and score end and ordinary controls return with the letter available
 
 #### Scenario: Dissolving to shore
-- **WHEN** the skiff comes to rest on either landscape
-- **THEN** its long side lies alongside the bank and the image of Runa seated aboard crossfades directly to Runa already standing on the playable bank, without a rise, stride or rail crossing
+- **WHEN** the painting ends on either landscape
+- **THEN** its long side lies alongside the bank and the playable camera reveals Runa standing beside it without a moving boat or disembarkation
 
 #### Scenario: Phone memories
 - **WHEN** a player watches in portrait or short landscape
@@ -116,7 +116,7 @@ The intro SHALL show a discreet Skip action only on interaction.
 The solo River Meadow opening SHALL use the actual playable landing position.
 
 #### Scenario: Watching to the end
-- **WHEN** the boat docks and the dissolve completes
+- **WHEN** the riverbank fade completes
 - **THEN** the view eases into play without a second cut, dialogue or mail panel and Runa can move immediately beside the moored boat
 
 #### Scenario: Alternate entries
