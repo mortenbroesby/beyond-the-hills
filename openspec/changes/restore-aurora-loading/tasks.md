@@ -29,4 +29,6 @@ Inspected the original, #645 and revised Chrome renders at the bright 81% flicke
 
 Chrome startup recovery passed with both banks in view at six sizes, including rotation. Inspected 390×844, 844×390 and 1280×720. The comparison showed staggered light levels in motion and zero running animations under reduced motion. The existing lamp, controls and startup behaviour are unchanged. Physical Safari and a fresh Unity export remain untested.
 
-- [ ] Verify that only the halo flickers at the lamp and the separate bank fireflies remain.
+- [x] Verify that only the halo flickers at the lamp and the separate bank fireflies remain.
+
+Chrome recovery now asserts that flicker is the sole animation at the lamp while independent fireflies wander. Verified the preview in both phone orientations and on desktop, with no animations in reduced motion.

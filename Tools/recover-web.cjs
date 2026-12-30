@@ -54,7 +54,9 @@ async function check(browser) {
       Math.abs(box.y+box.height/2-height/2-(y-h/2)*scale-shift)<1, 'Lamp missed the flame at '+width+'×'+height)
   }
   await page.setViewportSize({width:390,height:844})
-  assert(await lamp.evaluate(e=>e.getAnimations({subtree:true}).some(a=>a.animationName==='flicker')))
+  assert.deepEqual(await lamp.evaluate(e=>e.getAnimations({subtree:true}).map(a=>a.animationName)),
+    ['flicker'], 'Only the halo should animate at the lamp')
+  assert(await page.locator('.firefly').first().evaluate(e=>e.getAnimations().some(a=>a.animationName==='wander')))
   await page.emulateMedia({reducedMotion:'reduce'})
   assert.equal(await page.locator('output').evaluate(e=>e.getAnimations({subtree:true}).length),0)
   assert.equal(await page.locator('.firefly:visible').count(),0)
