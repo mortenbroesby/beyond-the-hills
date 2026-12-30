@@ -113,7 +113,7 @@ namespace Hills
             plate.EnableInClassList("held",hot && Input.GetMouseButton(0));
         }
 
-        void Outline(Rect r,Color fill,Color edge,float radius=12,float width=1)
+        IStyle Outline(Rect r,Color fill,Color edge,float radius=12,float width=1)
         {
             var style=Visual<OutlinedSurface>(r).style;
             style.borderLeftWidth=style.borderTopWidth=style.borderRightWidth=style.borderBottomWidth=width;
@@ -121,6 +121,7 @@ namespace Hills
             style.borderBottomLeftRadius=style.borderBottomRightRadius=radius;
             style.backgroundColor=fill;
             style.borderLeftColor=style.borderRightColor=style.borderTopColor=style.borderBottomColor=edge;
+            return style;
         }
 
         void Box(Rect r,Color color,float radius=10)
@@ -313,6 +314,35 @@ namespace Hills
             if(Button(x+14,y+420,312,"Done",true)) Back();
         }
 
+        // A hit target may span an icon, its caption and extra touch padding.
+        // Mark focus inside it without drawing a second, unrelated silhouette.
+        static void FocusCue(Control key)
+        {
+            key.RegisterCallback<FocusEvent>(e=>((Control)e.currentTarget).MarkDirtyRepaint());
+            key.RegisterCallback<BlurEvent>(e=>((Control)e.currentTarget).MarkDirtyRepaint());
+            key.generateVisualContent+=DrawFocus;
+        }
+
+        static void DrawFocus(MeshGenerationContext context)
+        {
+            var key=context.visualElement;
+            if(key.panel?.focusController.focusedElement!=key || key.ClassListContains("role-tab")) return;
+            var pen=context.painter2D;
+            // Dialog artwork includes a deeper shadow below its lower rim.
+            float x=key.layout.width*.5f, y=key.layout.height-(key.ClassListContains("face") ? 9 : 6);
+            float span=Mathf.Min(15,x*.45f);
+            pen.lineCap=LineCap.Round;
+            pen.BeginPath();
+            pen.MoveTo(new Vector2(x-span,y));
+            pen.LineTo(new Vector2(x+span,y));
+            pen.strokeColor=Ink;
+            pen.lineWidth=5;
+            pen.Stroke();
+            pen.strokeColor=Gold;
+            pen.lineWidth=3;
+            pen.Stroke();
+        }
+
         sealed class ScreenAction : Control
         {
             public (Rect,Panel,Tool,int,int,int,bool,string,string,int) key;
@@ -322,6 +352,7 @@ namespace Hills
             {
                 style.position=Position.Absolute;
                 AddToClassList("screen-action");
+                FocusCue(this);
                 clicked+=()=>
                 {
                     if(panel!=null && !game.pinching && !game.proof) game.pending=this;
@@ -382,6 +413,7 @@ namespace Hills
             visualIndex=actionIndex=siteIndex=0;
             fieldKit=showVillage=inlineWork=stackedWork=false;
             roleKey=null;
+            navigationRim=null;
             personalTray=false;
             activityHeight=0;
             drewWork=false;

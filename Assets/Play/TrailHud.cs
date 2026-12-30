@@ -25,13 +25,16 @@ namespace Hills
         void TrailClock(float end=0)
         {
             zones.Add(ClockBounds);
-            Picture(ClockBounds,world.FieldClock());
+            var frame=ClockBounds;
             if(end>0)
             {
-                zones.Add(new Rect(144,6,end-144,60));
-                Outline(new Rect(117,6,end-117,60),FjordInk,Brass,14);
-                Box(new Rect(111,7,30,58),FjordInk,0);
+                frame.xMax=end;
+                zones.Add(new Rect(144,frame.y,end-144,frame.height));
             }
+            var rim=Outline(frame,FjordInk,Brass,12);
+            var sky=ClockBounds;
+            Picture(new Rect(sky.x+1,sky.y+1,sky.width-2,sky.height-2),world.FieldClock());
+            if(end>0 && !SplitHeader) navigationRim=rim;
             float x=end>0 && town.FoundedVillage ? (WideControls ? 92 : 108) : 76;
             bool triple=end>0 && WideControls && !paused;
             string phase=town.MoonUp ? "Night" : town.Phase;
@@ -66,7 +69,7 @@ namespace Hills
             if(navigation)
             {
                 if(SplitHeader)
-                    Outline(new Rect(town.FoundedVillage ? W-174 : W-224,6,town.FoundedVillage ? 168 : 218,60),FjordInk,Brass,15);
+                    navigationRim=Outline(new Rect(town.FoundedVillage ? W-174 : W-224,6,town.FoundedVillage ? 168 : 218,60),FjordInk,Brass,15);
                 if(playback)
                 {
                     Box(new Rect(190,18,1,36),Brass,0);

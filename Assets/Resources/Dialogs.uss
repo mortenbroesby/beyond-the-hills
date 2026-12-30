@@ -26,17 +26,17 @@
 .shade { background-color: rgba(3, 11, 22, 0.55); }
 .saves > .face, .pair { margin-bottom: 5px; }
 .dialog { background-color: #0d1e2e; border-radius: 18px; border-width: 1px; border-color: #dab06b; }
-.screen-action:focus { border-width: 1px; border-color: #ffde97; border-radius: 20px; }
+.screen-action:focus { border-width: 0; }
 .map-hud Button { position: absolute; -unity-text-align: middle-center; color: #fff8e7; font-size: 15px; }
 .map-hud Label { -unity-text-align: middle-center; color: #fff8e7; }
-.map-hud Button:focus, .map-hud #Speed:hover { background-color: #39576d; border-color: #ffdea1; border-width: 1px; border-radius: 20px; }
+.map-hud #Speed:hover { background-color: #39576d; border-radius: 20px; }
 .site-action { color: #fff8e7; -unity-text-align: middle-center; }
 .site-action:disabled { background-color: #0a1826; color: #a3adbd; border-color: #758996; }
 .site-action:focus { border-color: #ffde97; }
 
 .face.primary { background-color: #ffdea1; border-color: #ffdea1; }
 .face.primary:hover { background-color: #ffeac0; }
-.face.primary:focus { border-width: 3px; border-color: #795225; }
+.face.primary:focus { border-color: #795225; }
 .face.primary > .caption, .face.primary:focus > .caption, .face.primary:hover > .caption { color: #0a1826; }
 .map-hud #Role { color: #ffdea1; border-color: #dab06b; }
 
