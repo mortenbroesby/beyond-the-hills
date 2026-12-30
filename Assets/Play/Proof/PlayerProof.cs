@@ -3112,7 +3112,7 @@ namespace Hills
                 "lessons" => (377,382),
                 "studies" => (483,503),
                 "first-hearth" => (0,7),
-                "barrel-sauna" => (0,16),
+                "barrel-sauna" => (0,24),
                 "service-work" => (0,23),
                 "outdoor-work" => (0,24),
                 "furnace-contacts" => (0,29),

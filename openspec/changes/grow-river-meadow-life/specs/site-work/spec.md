@@ -248,3 +248,19 @@ The hauling post SHALL reflect both free hauling positions and live trips withou
 - **WHEN** no porter is free and no delivery is in flight
 - **THEN** one rail marks the unavailable crew
 - **AND** suspending the post shows crossed rails without adding a delivery, stopping basic hauling or playing a handoff sound
+
+### Requirement: Hear a riverside visit begin
+The sauna SHALL signal the first seated guest once per visit using the local nature setting.
+
+#### Scenario: Walk to the jetty
+- **WHEN** neighbours walk to an empty sauna during social time
+- **THEN** the approach stays quiet and the first occupied frame starts one local steam sound
+- **AND** another guest, continued seating or restoring an occupied deck does not repeat it
+
+#### Scenario: Quiet arrival
+- **WHEN** the first arrival is muted, distant, paused, skipped or shown with reduced motion
+- **THEN** returning to ordinary nearby play does not replay the missed sound
+
+#### Scenario: Leave the deck
+- **WHEN** the visit ends normally or the sauna closes
+- **THEN** the seats, steam and light clear without a departure sound

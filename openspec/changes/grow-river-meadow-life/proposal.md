@@ -123,3 +123,7 @@ Extend the existing household details to the two six-bed buildings. Follow a car
 Keep the completed home’s status consistent with its actual bed count. A built longhouse or loft has six beds even when just two people live there.
 
 Repair the player route observed during the first capacity replay. Three homes offered an ineffective Suspend action in place of Meals and homes. The intended household controls must be reachable on every completed home.
+
+### W3 · Hear the riverside sauna open for a visit
+
+The sauna added in #589 has visible occupancy but no local sound when the first guest sits. Complete the service comparison under decision 18 with a brief steam sound. Keep the approved barrel, visitor schedule, seats and construction rules.

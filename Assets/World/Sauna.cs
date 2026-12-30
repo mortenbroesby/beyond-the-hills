@@ -8,7 +8,7 @@ namespace Hills
         Material saunaMist;
         readonly Dictionary<Worker,(Transform deck,int seat)> saunaSeats=new();
 
-        void ShowSauna(Site site,Transform house,Service service,bool reduced)
+        void ShowSauna(Site site,Transform house,Service service,bool reduced,bool known)
         {
             bool occupied=false;
             if(!site.Suspended)
@@ -22,6 +22,11 @@ namespace Hills
                 }
             if(service.Lit!=occupied)
             {
+                if(known && occupied && !reduced)
+                {
+                    var vent=house.TransformPoint(BuildingModel.SteamVent);
+                    TradeContact(TradeSound.Steam,new Vector2(vent.x,-vent.z),site);
+                }
                 if(!service.Barrel) service.Barrel=house.Find("Structure").GetComponent<MeshRenderer>();
                 service.Barrel.GetPropertyBlock(props);
                 props.SetFloat("_Sauna",occupied ? 2 : 1);

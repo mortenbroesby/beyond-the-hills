@@ -35,7 +35,7 @@ namespace Hills
             }
             if(site.Kind==Kind.Sauna)
             {
-                ShowSauna(site,house,service,reduced);
+                ShowSauna(site,house,service,reduced,known);
                 return;
             }
             var person=town.InsideAtWork(site);
