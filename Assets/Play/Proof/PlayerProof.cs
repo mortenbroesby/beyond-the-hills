@@ -3103,7 +3103,7 @@ namespace Hills
                 "crew" => (389,545),
                 "lessons" => (377,382),
                 "studies" => (483,503),
-                "barrel-sauna" => (0,11),
+                "barrel-sauna" => (0,16),
                 "service-work" => (0,23),
                 "outdoor-work" => (0,24),
                 "furnace-contacts" => (0,29),

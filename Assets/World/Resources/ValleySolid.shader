@@ -12,7 +12,7 @@ Shader "Valley/Solid" {
  float4 _Origin, _BuildPlane, _LonghouseRoof;
  sampler2D _Survey;
  float4 _Survey_TexelSize;
- float _GridLight, _Lamps, _Hall, _Inn, _HallPlan, _Firelight;
+ float _GridLight, _Lamps, _Hall, _Inn, _HallPlan, _Firelight, _Sauna;
  struct Output {
     float4 position:SV_POSITION;
     float4 dye:COLOR;
@@ -76,6 +76,15 @@ Shader "Valley/Solid" {
         float3 lamp=p-float3(1.13,1.29,-.79);
         c+=float3(.37,.15,.025)*saturate(1-dot(lamp,lamp)*3)*(.5+_Lamps);
     }
+    if(_Sauna>.5 && i.dye.r>i.dye.b+.1) {
+        // Follow each cedar stave along the barrel. Turn across the grain
+        // on the landing and upright end boards. Fade fibres at district zoom.
+        float2 wood=p.y<.14 ? p.zx : (p.z<-.5 || p.z>1.28) ? p.xy :
+            float2(atan2(p.y-1.075,p.x),p.z);
+        float rings=valleyNoise(wood*float2(28,2.4));
+        float fibre=valleyNoise(wood*float2(114,8)+rings*2.7);
+        c*=1+(.33*(rings-.5)+.28*(fibre-.5))*(1-smoothstep(.04,.11,length(fwidth(wood))));
+    }
     if(_Canopy>.5) c=seasonalLeaves(c,_Canopy,smoothstep(-.05,.72,n.y));
     c=daylight(c);
     if(_LightBounds.w>.5) {
@@ -96,6 +105,13 @@ Shader "Valley/Solid" {
         float3 doorLight=p-float3(.47,.68,-.58);
         c+=float3(.27,.115,.028)*_Lamps*saturate(1-dot(doorLight,doorLight)*.82);
     }
+    if(_Sauna>1.5) {
+        // A pool on the boards under the lantern, with spill from the fanlight.
+        float3 lamp=p-float3(.59,.84,-.74);
+        float3 door=p-float3(0,.35,-.73);
+        float glow=saturate(1-dot(lamp,lamp)*1.5)+.72*saturate(1-dot(door,door)*.83);
+        c+=float3(.46,.20,.042)*glow*(.42+.58*_Lamps);
+    }
     if(i.dye.a<.1) {
         float reflection=smoothstep(.15,.83,frac(p.y*3.4+.21*grain.x));
         float3 pane=lerp(float3(.17,.24,.25),float3(.56,.64,.59),reflection);
@@ -103,6 +119,8 @@ Shader "Valley/Solid" {
         pane+=_Passes.z*(1-_Daylight.x)*float3(.07,.12,.17)*reflection;
         float lightLevel=_GridLight==0 ? .24+.76*_Lamps : saturate(_GridLight);
         c=lerp(daylight(pane),float3(1,.77,.37),lightLevel);
+        if(_Sauna>1.5) c=lerp(float3(1,.54,.11),float3(1,.94,.52),reflection);
+        else if(_Sauna>.5) c=daylight(pane);
         if(_Inn>.5) {
             float3 honey=lerp(float3(1,.50,.08),float3(1,.95,.58),reflection);
             c=lerp(c,honey,.88+.12*_Lamps);

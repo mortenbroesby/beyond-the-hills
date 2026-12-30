@@ -468,6 +468,11 @@ namespace Hills
                 s.Status=Scholar<0 ? "Awaiting scholar" : ScholarPresent ? "Studying" : "Scholar en route";
                 return;
             }
+            if(s.Kind==Kind.Sauna && s.Complete)
+            {
+                s.Status="Open for social time";
+                return;
+            }
             if(s.Kind==Kind.Warehouse && s.Complete)
             {
                 s.Status="Village storage";

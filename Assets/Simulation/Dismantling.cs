@@ -20,7 +20,7 @@ namespace Hills
     public partial class Town
     {
         public List<DismantleSite> Dismantling=new List<DismantleSite>();
-        public long[] RebuildAfter=new long[(int)Kind.Forager+1];
+        public long[] RebuildAfter=new long[(int)Kind.Sauna+1];
         long VillageTime => (long)Day*DaySeconds*20+DayTick;
 
         public bool DismantlingAt(int x,int z)
@@ -79,15 +79,16 @@ namespace Hills
 
         public bool ValidDismantling()
         {
-            if(Dismantling==null || RebuildAfter?.Length!=(int)Kind.Forager+1) return false;
+            if(Dismantling==null || RebuildAfter?.Length!=(int)Kind.Sauna+1) return false;
             foreach(long deadline in RebuildAfter)
                 if(deadline<0 || deadline>VillageTime+DaySeconds*20) return false;
             for(int i=0;i<Dismantling.Count;i++)
             {
                 var d=Dismantling[i];
-                if(d==null || (uint)d.Facing>3 || d.Kind<=Kind.Hall || d.Kind>Kind.Forager ||
+                if(d==null || (uint)d.Facing>3 || d.Kind<=Kind.Hall || d.Kind>Kind.Sauna ||
                     d.Remaining<1 || d.Remaining>DismantleSite.Duration ||
-                    !YardInBounds(d.X,d.Z,d.Kind,d.Facing)) return false;
+                    !YardInBounds(d.X,d.Z,d.Kind,d.Facing) ||
+                    d.Kind==Kind.Sauna && !SaunaShore(d.X,d.Z,d.Facing)) return false;
                 var yard=Yard(d.X,d.Z,d.Kind,d.Facing);
                 foreach(var s in Sites) if(yard.Overlaps(Yard(s.X,s.Z,s.Kind,s.Facing))) return false;
                 for(int j=0;j<i;j++)

@@ -278,6 +278,7 @@ namespace Hills
                 return;
             }
             fitted.Pose(cycle,weight,run,working,torso,joints,loaded || cradle || hold is Hold.Roll or Hold.Supper or Hold.Bind or Hold.Feed or Hold.Winch,pitch,working ? default : idle,hold==Hold.Smith ? lift/stature : -1,planing);
+            if(hold==Hold.Seated) fitted.Sit();
             if(!working && idle.amount>0 && weight<1) Settle(idle.seconds,idle.amount*(1-weight));
             ApplySkin();
         }

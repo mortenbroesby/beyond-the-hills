@@ -485,6 +485,11 @@ namespace Hills
             blueprint=kind;
             planFacing=0;
             tool=Tool.Place;
+            if(kind==Kind.Sauna)
+            {
+                SuggestSaunaBank();
+                return;
+            }
             if(town.Day!=1 || town.OldWorks==Restoration.None || !overview) return;
             // Offer a movable plan. Only the ordinary Build action can place it.
             foreach(var cell in new[]{new Vector2Int(-5,0),new Vector2Int(-4,-3),new Vector2Int(-7,1)})
@@ -502,6 +507,27 @@ namespace Hills
         {
             planFacing=(planFacing+1)%4;
             if(target is Vector2Int cell) PreviewPlan(cell);
+        }
+
+        // A movable suggestion only. Search outward from the current view, never through fog.
+        void SuggestSaunaBank()
+        {
+            int cx=RoundToInt(world.Centre.x),cz=RoundToInt(world.Centre.y);
+            for(int r=0;r<=16;r++)
+            for(int z=cz-r;z<=cz+r;z++)
+            for(int x=cx-r;x<=cx+r;x++)
+            {
+                if((Abs(x-cx)!=r && Abs(z-cz)!=r) || !town.Known(x,z) || town.RiverDistance(x,z)!=2) continue;
+                for(int face=0;face<4;face++)
+                {
+                    if(!town.SaunaShore(x,z,face) || !town.CanPlace(Kind.Sauna,x,z,face,out _,allowClearing:true)) continue;
+                    target=new Vector2Int(x,z);
+                    planFacing=face;
+                    world.Focus(x,z);
+                    PreviewPlan(target.Value);
+                    return;
+                }
+            }
         }
 
         void PreviewPlan(Vector2Int cell)
@@ -746,6 +772,7 @@ namespace Hills
                     Study.Metalworking=>"Kiln and blacksmith unlocked · Find them in Build",
                     Study.Handcarts=>"Hauling post unlocked · Two logs per trip",
                     Study.Joinery=>"Carpenter unlocked · Find it in Build",
+                    Study.Sauna=>"Sauna unlocked · Build by the river",
                     Study.Hospitality=>"Tavern unlocked · Find it in Build",
                     Study.BatchBaking=>"Batch baking · One extra loaf every second batch",
                     Study.TimberFraming=>"Timber framing · 20% less labour on new building work",

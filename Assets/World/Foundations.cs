@@ -105,6 +105,7 @@ namespace Hills
             props.Clear();
             props.SetFloat("_Hall",1);
             if(kind==Kind.Tavern) props.SetFloat("_Inn",1);
+            if(kind==Kind.Sauna) props.SetFloat("_Sauna",1);
             if(kind==Kind.Longhouse) props.SetVector("_LonghouseRoof",BuildingModel.LonghouseRoof);
             body.SetPropertyBlock(props);
             Transform Machine(string label,Mesh mesh,Vector3 position)
