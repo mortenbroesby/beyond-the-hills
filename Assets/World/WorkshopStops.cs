@@ -59,7 +59,8 @@ namespace Hills
 
         void ShowStop(int index,Site site)
         {
-            var state=site.Complete && site.Suspended && site.Kind is (Kind.School or Kind.Tavern or Kind.Carpenter)
+            var state=!site.Complete ? town.ConstructionStop(index) :
+                site.Suspended && site.Kind is (Kind.School or Kind.Tavern or Kind.Carpenter)
                 ? WorkshopStop.Suspended : Town.StopAt(site);
             var (previous,rail)=stops[index];
             if(previous==state) return;
@@ -74,12 +75,25 @@ namespace Hills
                     // The gate is on the centre line. Keep the two feet on
                     // the front row, away from the workbench and the lane.
                     rail=Draw("Work stand",mesh,figureWood,houses[index]).GetComponent<MeshFilter>();
-                    float x=site.Kind switch {
-                        Kind.Sawmill => -1.24f,
-                        Kind.Quarry or Kind.Windmill => -.97f,
-                        _ => .96f
-                    };
-                    rail.transform.localPosition=new Vector3(x,0,-1.288f);
+                    if(!site.Complete)
+                    {
+                        // Clearing guides face north and the forager's root is scaled.
+                        // Locate the stand from the gate in world units in both cases.
+                        var facing=FacingRotation(site.Facing);
+                        var offset=facing*new Vector3(site.Kind==Kind.Cottage ? -.96f : .96f,0,-.288f);
+                        rail.transform.position=Ground(site.GateX+offset.x,site.GateZ-offset.z);
+                        rail.transform.rotation=facing;
+                        rail.transform.localScale=Vector3.one/houses[index].localScale.x;
+                    }
+                    else
+                    {
+                        float x=site.Kind switch {
+                            Kind.Sawmill => -1.24f,
+                            Kind.Quarry or Kind.Windmill => -.97f,
+                            _ => .96f
+                        };
+                        rail.transform.localPosition=new Vector3(x,0,-1.288f);
+                    }
                     Shadow(rail.transform,.2f);
                 }
                 else
@@ -102,6 +116,26 @@ namespace Hills
             var house=houses[index];
             var site=town.Sites[index];
             var bounds=rail.sharedMesh.bounds;
+            if(!site.Complete)
+            {
+                var yard=Town.Yard(site.X,site.Z,site.Kind,site.Facing);
+                var foot=rail.transform.position;
+                var facing=FacingRotation(site.Facing);
+                var offset=Quaternion.Inverse(facing)*(foot-Ground(site.GateX,site.GateZ));
+                if(rail.transform.parent!=house || rail.transform.rotation!=facing ||
+                    rail.transform.lossyScale!=Vector3.one || Abs(foot.y+bounds.min.y-Height(foot.x,-foot.z))>.005f ||
+                    Abs(offset.x)-bounds.extents.x<.5f || Abs(offset.z)+bounds.extents.z>.5f ||
+                    rail.sharedMesh!=(state==WorkshopStop.Suspended ? crossedRails : supplyRail))
+                    throw new System.Exception("Yard stand off ground or across gate at "+site.Kind);
+                for(int x=-1;x<=1;x+=2)
+                    for(int z=-1;z<=1;z+=2)
+                    {
+                        var corner=rail.transform.TransformPoint(bounds.center+new Vector3(x*bounds.extents.x,0,z*bounds.extents.z));
+                        if(!yard.Contains(Town.Fine(corner.x),Town.Fine(-corner.z)))
+                            throw new System.Exception("Stand outside yard at "+site.Kind+" "+site.Facing);
+                    }
+                return;
+            }
             var pos=rail.transform.localPosition;
             if(rail.transform.parent!=house || Abs(pos.y+bounds.min.y)>.005f ||
                 Abs(pos.x)-bounds.extents.x<.5f || Abs(pos.x)+bounds.extents.x>Town.Dimensions(site.Kind).Width*.5f ||

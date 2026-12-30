@@ -338,6 +338,12 @@ ProofMac passed trestle at 1280×720, 390×844 and 844×390. Desktop worker-moti
 
 ### Yard stops within W3
 
-- [ ] Y1 Compare missing and protected goods, a real dispatch, arrival, clearing, suspension and completion with the supply rules.
-- [ ] Y2 Fit the existing stands to each yard and check four facings, pause, recovery, cancellation and resumption.
-- [ ] Y3 Inspect the same site through eight camera angles and three window sizes, then repeat affected player and simulation checks.
+- [x] Y1 Compare missing and protected goods, a real dispatch, arrival, clearing, suspension and completion with the supply rules.
+- [x] Y2 Fit the existing stands to each yard and check four facings, pause, recovery, cancellation and resumption.
+- [x] Y3 Inspect the same site through eight camera angles and three window sizes, then repeat affected player and simulation checks.
+
+**Yard replay.** The baseline test failed when no plank was available. SupplyShiftChecks now covers protected planks, an actual warehouse delivery, the next protected stone and the sawmill's right to use that stone. Compare [available stock](../../../captures/WorkShifts/YardReady.jpg), [reserved stock](../../../captures/WorkShifts/YardProtected.jpg) and [manual suspension](../../../captures/WorkShifts/YardClosed.jpg). Save while paused, recover, turn through eight bearings including [a straight view](../../../captures/WorkShifts/YardTurn7.jpg) and [an intermediate view](../../../captures/WorkShifts/YardTurn10.jpg), then resume. The single rail returned until a plank left the hall. Compare the [stopped foundation](../../../captures/WorkShifts/YardFooting.jpg) with the [same foundation after resuming](../../../captures/WorkShifts/YardOpen.jpg).
+
+ProofMac yard-stops passed at 1280×720, 390×844 and 844×390. Used a controlled plot to check both meshes, ground, gate clearance and footprint corners in all four facings of the 20 build menu types. The separate clearing and replacement checks cover reservation and cancellation. The opening hall is outside that sweep.
+
+Passed dotnet run --project Tests -c Release and desktop trestle, bridge-margin, workshop-stops, service-work, orientation, crew and hillside. No Web or physical device checks. W3 and W4 remain open.
