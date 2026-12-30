@@ -319,7 +319,7 @@ namespace Hills
             public bool Claimed;
             public float Roll=1;
             public int RollFrom;
-            public int Stroke,Remaining;
+            public int Stroke,Remaining,LastCut=-1;
             public int[] Displayed;
             public float Arrival;
         }

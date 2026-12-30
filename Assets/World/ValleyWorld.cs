@@ -204,6 +204,7 @@ namespace Hills
                 FinishSupperFrame();
             }
             EndResidentSample();
+            PlayTradeSounds();
         }
 
         MeshRenderer Draw(string label, Mesh mesh, Material material, Transform parent = null)

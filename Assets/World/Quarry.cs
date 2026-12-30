@@ -213,7 +213,7 @@ namespace Hills
             public Worker operatorAtDrum;
             public MeshFilter bed,skip;
             public Transform line,drum,jib;
-            public float swing,step,reach;
+            public float swing,step,reach,phase;
         }
         readonly List<QuarryLift> lifts=new();
         readonly List<int> quarryCells=new();
@@ -359,16 +359,19 @@ namespace Hills
                     lift.operatorAtDrum.Cargo==Good.None)) lift.swing=0;
                 else if(crew==null) lift.swing=MoveTowards(lift.swing,0,delta*1.35f);
                 lift.step=lift.reach=0;
+                const float contact=.44f;
+                float phase=crew==null ? 0 : 1-Clamp01((crew.Timer-(float)town.Fraction)/lift.duration);
+                if(crew!=null && crew==lift.operatorAtDrum && lift.phase<contact && phase>=contact)
+                    TradeContact(TradeSound.Skip,new Vector2(s.X,s.Z),s);
+                lift.phase=phase;
                 lift.operatorAtDrum=crew;
                 lift.remaining=crew?.Timer ?? 0;
                 if(!reduced && crew!=null)
                 {
-                    float phase=1-Clamp01((crew.Timer-(float)town.Fraction)/lift.duration);
                     bool stone=crew.Product==Good.Stone;
                     // Uncut stone is one level higher than the centre after the first cut.
                     int level=(stone ? cuts : cuts+Site.QuarrySections-1)/Site.QuarrySections;
                     float floor=-.035f-.37f*level;
-                    const float contact=.44f;
                     float down=SmoothStep(0,1,InverseLerp(.12f,contact,phase));
                     float up=SmoothStep(0,1,InverseLerp(.51f,.74f,phase));
                     lift.swing=InverseLerp(.74f,.95f,phase);

@@ -256,7 +256,15 @@ The scripted desktop replay used a 1280×720 window. Repeated bread-shift, food-
 
 ### Checks within 3.1.3
 
-- [ ] W1 Compare all catalogue entries and services with the simulation and record the states to check in play.
-- [ ] W2 Add local axe, saw and quarry contacts. Check timing, silence, interruption, recovery and existing movement and cargo replays.
+- [x] W1 Compare all catalogue entries and services with the simulation and record the states to check in play.
+- [x] W2 Add local axe, saw and quarry contacts. Check timing, silence, interruption, recovery and existing movement and cargo replays.
 - [ ] W3 Verify the remaining workshop, construction, service and storage states in play. Close gaps in tools, cargo, motion and sound.
 - [ ] W4 Compare waiting, active, finished and blocked cases across the catalogue, including busy village cost and simultaneous sounds. Link player evidence before closing 3.1.3.
+
+**Initial audit.** [The catalogue](design.md#m313--what-the-village-currently-communicates) covers all 21 building types, construction and service work. It records gaps for player verification. In the first group the live jobs already move the tools and cargo. None of the three contacts had a sound.
+
+**First contacts.** Run the packaged Mac player with `-valleyScenario trade-contacts` and `-valleyProof`. The [axe edge](../../../captures/WorkShifts/Bite.jpg) reaches the tree on the final tick before felling. The replay verifies both palms and exactly one new blow at contact. The [saw](../../../captures/WorkShifts/FirstCut.jpg) is silent with an empty deck. Save at the first rasp and restore. Two more passes finish the batch. [Suspend the mill](../../../captures/WorkShifts/Stopped.jpg) instead and it makes no further cut or board. The automatic feeder uses the same three points in the log after approach. The [skip](../../../captures/WorkShifts/LoadedSkip.jpg) sounds once as it takes its load, including the reduced-motion copper order. The [handoff to the carrier](../../../captures/WorkShifts/Handoff.jpg) makes no second clatter. Muting or moving away during pickup suppresses it without a late sound on return.
+
+**Limits.** The suspended log and a waiting log are still hard to distinguish in a still view. Check this alongside missing inputs, blocked output and service work in W3. The near-field sounds share at most one voice per tool type. W4 still needs the busy village comparison. The playback checks count calls at the source. Isolated effects were auditioned separately. No physical speaker mix, Web or touchscreen verification.
+
+Passed trade-contacts at 1280×720, 390×844 and 844×390. Replayed utility-yards, trade-shift, saw-feed, village-copper, timber and bread-count on desktop. The final replay separates pickup from delivery by a rendered frame so the two images show different moments.
