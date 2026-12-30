@@ -326,7 +326,6 @@ namespace Hills
 
         void FurnishingBar(float x,float y,string hint,bool bed)
         {
-            HudPanel(x,y-48,364,109,47);
             var piece=placing!=Furnishing.None ? placing : selectedFurniture>=0 ?
                 (bed ? Furnishing.Bed : Furnishing.Store) : visit.House.RoomOrder;
             var mark=piece==Furnishing.Bed ? ManagementArt.Bed : piece==Furnishing.Store ?
@@ -340,7 +339,7 @@ namespace Hills
             var s=visit.House;
             bool plank=town.SparePlanks>0;
             string hint;
-
+            HudPanel(x,y-48,364,109,47);
             if(s.RoomOrder!=Furnishing.None)
             {
                 var worker=town.RoomBuilder(s);
@@ -546,6 +545,7 @@ namespace Hills
                 world.RoomStock!=null ? world.RoomStock :
                 house.HasStore ? "Blue · Public     Red · Private" :
                 town.GuidingHero ? "Steer to walk · Tap furniture to use it" : "Tap the floor to walk or furniture to use it";
+            HudPanel(x,y-48,364,109,47);
             FurnishingBar(x,y,hint,bed);
             if(confirmSleep)
             {
