@@ -85,7 +85,10 @@ namespace Hills
         partial void ObserveEntry() => Observation?.Begin(this);
         partial void ObserveWorker(Worker w) => Observation?.WorkerStep(this,w);
         partial void ObserveDispatch(bool finished) => Observation?.Dispatch(this,finished);
-        partial void ObserveFood(Site source,Good good,int site,FoodOption result,float cost) =>
+        partial void ObserveFood(Site source,Good good,int site,FoodOption result,float cost)
+        {
             Observation?.Option(this,source,good,site,result,cost);
+            if(result==FoodOption.Candidate && good==Good.Flour) Shadow?.Candidate(site);
+        }
     }
 }

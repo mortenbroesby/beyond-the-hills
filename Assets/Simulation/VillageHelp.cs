@@ -95,6 +95,8 @@ namespace Hills
         }
 
         // Use the ordinary cost, terrain checks and visitor admission rules.
+        partial void ObserveWelcome();
+
         bool GrowCommunity(ref TickChanges changes)
         {
             if(!HallReady) return false;
@@ -119,7 +121,11 @@ namespace Hills
                     }
                     else if(Scholar>=0) Workers[Scholar].GoHome();
                 }
-                if(FoundedVillage && VisitorWaiting && Villagers<BedGoal) WelcomeVisitor(false);
+                if(FoundedVillage && VisitorWaiting && Villagers<BedGoal)
+                {
+                    ObserveWelcome();
+                    WelcomeVisitor(false);
+                }
                 return false;
             }
             if(Beds<2 || SparePlanks<1 || Sites.Exists(s=>!s.Complete || s.Suspended)) return false;
