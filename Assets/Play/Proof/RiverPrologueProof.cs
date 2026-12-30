@@ -42,11 +42,14 @@ namespace Hills
                     if(!t.WaitForInn()) throw new Exception("Opening");
                     StartValley(null,t);
                     ShowInnPage(InnPage.Door); Shot("Door"); break;
-                case 2: GuestAction("Lantern Night"); Shot("Welcome"); break;
-                case 3: GuestAction("Call Signe"); calledAt-=2; Shot("Signe"); break;
+                case 2:
+                    GuestAction("How does Lantern Night work?");
+                    if(town.Visits!=0 || panel!=Panel.Lantern) throw new Exception("Explain before joining");
+                    Shot("Invitation"); break;
+                case 3: GuestAction("Let’s go out to the courtyard."); GuestAction("Call Signe"); calledAt-=2; Shot("Signe"); break;
                 case 4:
                     GuestAction("Leave");
-                    ShowInnPage(InnPage.Door); GuestAction("Lantern Night");
+                    ShowInnPage(InnPage.Door); GuestAction("How does Lantern Night work?"); GuestAction("Let’s go out to the courtyard.");
                     if(town.Visits!=1 || callers!=0) throw new Exception("Double visit");
                     GuestAction("Call Signe"); calledAt-=2;
                     GuestAction("Call Nils"); calledAt-=2; Shot("Together"); break;
@@ -74,13 +77,18 @@ namespace Hills
                     Shot("Board");
                     break;
                 case 11:
+                    GuestAction("Stone 1"); GuestAction("Stone 2"); GuestAction("Stone 1");
+                    if(selectedStones!=2 || town.StoneMoves!=0) throw new Exception("Preview only");
+                    GuestAction("Clear"); GuestAction("Stone 1"); GuestAction("Stone 2");
                     GuestAction("Take 2");
+                    if(!reduced && hitLayer.Q<ScreenAction>("Stone 1")!=null) throw new Exception("Wait for Edda");
+                    replyUntil=UnityEngine.Time.unscaledTime;
                     if(town.StonesLeft!=5) throw new Exception("Edda’s reply");
                     Shot("Reply");
                     break;
                 case 12:
-                    GuestAction("Take 1");
-                    GuestAction("Take 3");
+                    GuestAction("Pick 1"); GuestAction("Take 1"); replyUntil=UnityEngine.Time.unscaledTime;
+                    GuestAction("Pick 3"); GuestAction("Take 3"); replyUntil=UnityEngine.Time.unscaledTime;
                     if(town.StonesLeft!=0 || town.Wins!=1) throw new Exception("Resolve only once");
                     Shot("Won");
                     break;
@@ -122,6 +130,42 @@ namespace Hills
                     StartValley(saved);
                     if(!town.CourtyardLit || town.Visits!=1) throw new Exception("Lost night");
                     Shot("Return"); break;
+                case 20:
+                    ShowInnPage(InnPage.Door);
+                    GuestAction("Explore");
+                    Shot("Explore"); break;
+                case 21:
+                    GuestAction("Edda"); GuestAction("What’s that tapping under the stairs?");
+                    Shot("Gift"); break;
+                case 22:
+                    GuestAction("A bowl of your porridge.");
+                    GuestAction("Do you have a spare bed?");
+                    GuestAction($"Sleep until {town.WakeHour:00}:00");
+                    StartValley(saved);
+                    ShowInnPage(InnPage.Door);
+                    GuestAction("What did you find under the stairs?");
+                    if(town.LoftKeyDay!=town.Day) throw new Exception("Missing key");
+                    Shot("Key"); break;
+                case 23:
+                    GuestAction("Do you have a spare bed?");
+                    GuestAction($"Sleep until {town.WakeHour:00}:00");
+                    ShowInnPage(InnPage.Door); GuestAction("Did the little key fit anything?");
+                    if(!town.MusicBoxOpen) throw new Exception("Missing box");
+                    Shot("Box"); break;
+                case 24:
+                    var game=Town.NewJourney(9);
+                    game.AcceptEvening(); game.MoveTo(game.InnX,game.InnZ+1); game.Tick(25); game.WaitForInn();
+                    StartValley(null,game); ShowInnPage(InnPage.Door);
+                    GuestAction("Join the table"); GuestAction("Play Last Stone");
+                    GuestAction("Stone 1"); GuestAction("Back"); GuestAction("Play Last Stone");
+                    if(selectedStones!=0 || town.StoneMoves!=0) throw new Exception("Abandoned turn");
+                    GuestAction("Stone 2"); Shot("Selected"); break;
+                case 25:
+                    reduced=true;
+                    GuestAction("Take 1");
+                    GuestAction("Pick 3"); GuestAction("Take 3");
+                    if(town.Games!=1 || town.Wins!=0) throw new Exception("Edda wins");
+                    Shot("Lost"); break;
             }
             return ProofAction.Hold;
         }
