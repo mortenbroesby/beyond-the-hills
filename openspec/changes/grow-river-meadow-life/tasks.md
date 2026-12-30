@@ -1,0 +1,95 @@
+# A day in River Meadow
+
+**Epic open.** Give eight people a day worth watching and a future the player can influence from both roles. [Design authority](../../../game-design.md) · [Earlier valley work](../../../valley-epic.md) · [Visual gates](../../../art-direction.md)
+
+Work top to bottom. Parallel work may reuse an earlier delivery after replaying its checks on main. Each story needs a committed OpenSpec design and observable scenarios before implementation. Record the PR, replay steps, evidence and limitations under the story. Check a milestone only after all its stories pass on remote main. A test fixture alone cannot close a player story.
+
+## M1 · A builder remembers a teacher (08, 12, 19)
+
+- [ ] 1.1 As a planner I can pair a beginner with a skilled worker to train faster.
+  - [ ] 1.1.1 Compare solo, shared, interrupted, travelling and unrelated workers. Check both crew orders, capped learning and no cascading lessons.
+  - [ ] 1.1.2 Award practice on completion and verify the trained worker's next job is faster without changing the present bill.
+- [ ] 1.2 As Runa I can recognise that relationship after the work ends.
+  - [ ] 1.2.1 Preserve the first teacher through another job and restore. Reject impossible memories.
+  - [ ] 1.2.2 Hear the teacher named and see the pair choose a walk. Confirm stronger friendships still win.
+  - [ ] 1.2.3 Replay Builders → Details → greeting → walk in the player. Compare a solo control.
+
+## M2 · Eight lives from dawn to night (08, 13, 18, 28, 30)
+
+- [ ] 2.1 As a neighbour I recognise different personalities.
+  - [ ] 2.1.1 Give eight residents distinct preferences and achievable ambitions tied to real work, hobbies and households.
+  - [ ] 2.1.2 Fulfil and interrupt one ambition. Recall the actual event after a change of job and a reload.
+- [ ] 2.2 As an observer I can follow a household through a whole day.
+  - [ ] 2.2.1 Trace waking, work, breaks, children playing, supper, an inn visit with friends and returning home.
+  - [ ] 2.2.2 Compare a busy shift, rain and an idle day. Preserve essential deliveries and leave time for leisure.
+- [ ] 2.3 As a planner I can watch a family settle.
+  - [ ] 2.3.1 Complete a cottage, observe move-in and personal touches, then verify private possessions and relationships after restore.
+
+## M3 · Work I can read from the world (02, 12, 17, 20, 24, 27)
+
+- [ ] 3.1 As a spectator I can follow dinner without opening a panel.
+  - [ ] 3.1.1 Show binding wheat, loading a cart, unloading, grinding, kneading, baking, displaying loaves and collecting supper with matching motion and sound.
+  - [ ] 3.1.2 Pause before each handoff. Reconcile every physical load with storage, in-transit goods and actual diners.
+  - [ ] 3.1.3 Audit every other workplace for distinguishable waiting, active, finished and blocked states. Close gaps with tools, cargo and sound.
+- [ ] 3.2 As a player I can solve a stalled delivery from the map.
+  - [ ] 3.2.1 Select a worker, cargo, idle bakery and unfinished site to trace cause, source, destination and missing quantities. Preserve Back and delegation.
+  - [ ] 3.2.2 Preview a shortcut against the actual trip, confirm it and measure the next comparable delivery. Cancel without spending.
+  - [ ] 3.2.3 Replay both roles with hints off on phone and desktop. Apply game-ui-review and verify safe movement.
+
+## M4 · A recognisable Nordic valley (11, 21, 22, 26, 28)
+
+- [ ] 4.1 As an explorer I recognise distinct places in every season.
+  - [ ] 4.1.1 Capture current meadow, forest, crossing and street at close and village scales. Present matched trials and obtain owner direction before substantial rendering changes.
+  - [ ] 4.1.2 Integrate approved ground transitions, worn trails, varied woodland, clearings, shallows, rocks, foam and currents. Replay the existing crossing.
+- [ ] 4.2 As a resident I recognise my street after dark.
+  - [ ] 4.2.1 Vary yards, fences, laundry, firewood and active workshop clutter around real entrances without obstructing paths.
+  - [ ] 4.2.2 Compare dawn mist, rain, evening windows, shutters, lanterns and seasonal vegetation across four bearings and intermediate rotation. Check motion settings and frame cost.
+
+## M5 · Runa changes the village and the village helps Runa (03, 05, 14–17, 25)
+
+- [ ] 5.1 As Runa I can establish lasting routes by helping people.
+  - [ ] 5.1.1 Extend the repaired mill agreement to voluntary recurring grain and flour trips. Test shortages, cancellation and ownership in both directions.
+  - [ ] 5.1.2 Befriend a smith, teach a local apprentice, introduce a discovered crop and welcome a family helped on the trail. Verify lasting changes after handoff.
+  - [ ] 5.1.3 Restore a harbour and open a pass. Demonstrate fishing and trade traffic. Return with village-made equipment, lodging, transport and a companion.
+- [ ] 5.2 As an explorer I can leave a discovery alone or change its future.
+  - [ ] 5.2.1 Author monastery, fishing community, ruined bridge, medicinal woodland, winter village and seasonal stone circle with clues and distinct rewards.
+  - [ ] 5.2.2 Support inspection and at least two meaningful outcomes per place. Revisit after a season and prevent duplicate rewards.
+
+## M6 · A winter worth planning for (16–20, 22–24)
+
+- [ ] 6.1 As mayor I can compare competing uses of timber.
+  - [ ] 6.1.1 Offer homes, sawmill expansion, bridge, winter fuel and a merchant bid against one finite stock. Forecast effects before confirmation.
+  - [ ] 6.1.2 Play two different winters from identical stock. Check seasonal demand, missed meals, heating, prices and recovery without double spending.
+- [ ] 6.2 As a planner I can resolve a bottleneck several ways.
+  - [ ] 6.2.1 Compare carts, congestion, skilled labour and road investment on matched routes.
+  - [ ] 6.2.2 Power a sawmill, follow released labour to another job and interrupt the grid. Check stock conservation and safe manual recovery.
+
+## M7 · A civilisation with a history (07–09, 13, 15, 25)
+
+- [ ] 7.1 As a founder I can recognise five different futures for one seed.
+  - [ ] 7.1.1 Grow fishing, farming, forestry, trading and industrial districts through real choices. Verify distinct exports, architecture and public gatherings.
+  - [ ] 7.1.2 Trace an imported building tradition from newcomer through apprentice to a later workshop.
+- [ ] 7.2 As a neighbour I can follow generations.
+  - [ ] 7.2.1 Show ageing, children entering trades, retirement and succession. Preserve memories, beds, ownership and food counts through each transition.
+  - [ ] 7.2.2 Visit a neighbouring settlement, negotiate a peaceful exchange and observe migration and regional specialisation while away. Return to reconciled stocks.
+
+## M8 · One unscripted day and a lasting world (01, 27–30)
+
+- [ ] 8.1 As a newcomer I can discover the connections myself.
+  - [ ] 8.1.1 From both ordinary starts reach a lasting production change within a timed half-hour trial with optional guidance. Also ignore the story and continue peacefully.
+  - [ ] 8.1.2 Follow eight residents from morning harvest through a repair, merchant visit, road improvement, move-in, shared evening and quiet night. Repeat without intervening and explain the differences.
+- [ ] 8.2 As a returning player I can trust the whole settlement.
+  - [ ] 8.2.1 Replay a week, winter and a succession. Check same-build resume and foreign-build rejection, eight and 32 residents, desktop and phone portrait and landscape, Mac and web.
+  - [ ] 8.2.2 Review player evidence, open limitations, required owner decisions, CI and remote main for every story. Sync accepted specs and roadmap.
+
+## Definition of done
+
+- [ ] M1 accepted
+- [ ] M2 accepted
+- [ ] M3 accepted
+- [ ] M4 accepted
+- [ ] M5 accepted
+- [ ] M6 accepted
+- [ ] M7 accepted
+- [ ] M8 accepted
+- [ ] Entire epic implemented, integrated, verified and accepted. No deferred story counts as complete.
