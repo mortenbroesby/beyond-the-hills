@@ -119,10 +119,10 @@ namespace Hills
                 pen.BezierCurveTo(new Vector2(133,rise+20),new Vector2(143,2),new Vector2(178,2));
                 pen.LineTo(new Vector2(right-22,2));
                 pen.BezierCurveTo(new Vector2(right,2),new Vector2(right,14),new Vector2(right,28));
-                pen.LineTo(new Vector2(right,rise+127));
-                pen.BezierCurveTo(new Vector2(right,rise+144),new Vector2(right-6,rise+146),new Vector2(right-20,rise+146));
-                pen.LineTo(new Vector2(21,rise+146));
-                pen.BezierCurveTo(new Vector2(2,rise+146),new Vector2(2,rise+140),new Vector2(2,rise+123));
+                pen.LineTo(new Vector2(right,rise+126));
+                pen.BezierCurveTo(new Vector2(right,rise+143),new Vector2(right-6,rise+145),new Vector2(right-20,rise+145));
+                pen.LineTo(new Vector2(67,rise+145));
+                pen.BezierCurveTo(new Vector2(31.1f,rise+145),new Vector2(2,rise+115.9f),new Vector2(2,rise+80));
                 pen.ClosePath();
                 pen.Fill();
                 pen.Stroke();
