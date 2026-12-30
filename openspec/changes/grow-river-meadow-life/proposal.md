@@ -27,3 +27,5 @@ Under decisions 08, 13, 18, 19, 28 and 30, friends should be recognisable by the
 ### M2.2 follow view
 
 Decision 27. The existing companion line indexes a site for every non-idle pair. Public outings instead have no site index. Following friends to the Lantern would therefore throw before the player could see their destination. Include the villager card and neighbour book presentation in this story.
+
+The first packaged replay also showed “Workplace” below “Asleep at home”. Identify the cottage as home during the return and sleep phases.

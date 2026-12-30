@@ -126,4 +126,4 @@ Next question for 2.2 — how does the same household spend a busy or rainy day,
 2. Follow one household in the packaged Mac player. Check day progression, supplies, membership, physical positions and the night shift.
 3. Compare busy and idle controls, record limitations, run the full simulation and verify the current PR head on main.
 
-4. Verify the public companion line in transit and after arrival, including sites without a workplace index. Check phone portrait, landscape, desktop and movement controls.
+4. Verify the public companion line in transit and after arrival, including sites without a workplace index. Check phone portrait, landscape, desktop and movement controls. Check the home label and framing at night.

@@ -39,3 +39,8 @@ The villager card and neighbour book SHALL identify the companion and public des
 
 - **WHEN** a player follows a pair walking to the Lantern, bonfire, square or tavern
 - **THEN** the companion line names the place and the other resident, uses walking language until arrival and leaves the outing running when closed
+
+#### Scenario: End of the shift
+
+- **WHEN** a resident walks home to sleep or sleeps at their cottage
+- **THEN** the follow card identifies the cottage as home and retains its number
