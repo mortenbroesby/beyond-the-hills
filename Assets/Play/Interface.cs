@@ -241,6 +241,7 @@ namespace Hills
         }
         void ComposeScreen()
         {
+            if(redDoor!=null) { RedDoorHud(); return; }
             if(InFilm) { FilmHud(); return; }
             if(panel==Panel.LanternNight) { LanternNight(); return; }
             if(panel==Panel.Enclosure) { Enclosure(); return; }
