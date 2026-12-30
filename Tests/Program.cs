@@ -49,6 +49,7 @@ if(args.Contains("--haulers")) { TimberChecks.Haulers(); return; }
 if(args.Contains("--busy-roster")) { SettlementChecks.BusyRoster(); return; }
 if(args.Contains("--autonomy")) { AutonomyChecks.Run(); return; }
 if(args.Contains("--pickup")) { BreadRouteChecks.GatePickup(); BreadRouteChecks.WaitingPickup(); return; }
+if(args.Contains("--village-replay")) { VillageReplayChecks.Run(); return; }
 if(args.Contains("--mayor-recovery")) { PlanningChecks.Recovery(); return; }
 if(args.Contains("--planning-trace")) { PlanningChecks.Run(); return; }
 if(args.Contains("--forecast-budget")) { ForecastBudgetChecks.Run(); return; }
@@ -582,6 +583,7 @@ ForecastBudgetChecks.Run();
 PlanningChecks.Run();
 BreadRouteChecks.Run();
 BreadRouteChecks.Supper();
+VillageReplayChecks.Run();
 FieldOrderChecks.Run();
 DispatchChecks.Verify();
 if (args.Contains("--dispatch")) { DispatchChecks.Measure(); return; }

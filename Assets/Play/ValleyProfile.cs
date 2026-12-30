@@ -493,6 +493,57 @@ namespace Hills
             }
         }
 
+        IEnumerator VillageProfile()
+        {
+            ValleySave.Prefix="profile.village.";
+#if UNITY_STANDALONE_OSX
+            var folder=Environment.GetEnvironmentVariable("VALLEY_VILLAGE_SHOTS");
+#endif
+            Town Restore(Town current)
+            {
+                if(town!=current || !Save()) throw new Exception("Village checkpoint failed");
+                var checkpoint=ValleySave.Load();
+                if(checkpoint==null || checkpoint.Sequence!=saved.Sequence)
+                    throw new Exception("Village checkpoint did not recover the latest delivery");
+                StartValley(checkpoint);
+                return town;
+            }
+
+            foreach(int count in new[]{8,32})
+            foreach(int route in new[]{0,2,-1})
+            {
+                var baseline=new System.Collections.Generic.Queue<string>(new VillageRun(count,route).Steps(null));
+                var run=new VillageRun(count,route);
+                StartValley(null,run.Current);
+                world.Refresh(0);
+                yield return null;
+                foreach(string line in run.Steps(Restore))
+                {
+                    if(baseline.Count==0 || baseline.Dequeue()!=line)
+                        throw new Exception("Recovery differed from uninterrupted play at "+line);
+                    overview=!town.GuidingHero;
+                    world.Refresh(0);
+                    if(town.DayTick==Town.SupperTick) Open(Panel.Bread);
+                    else if(town.Temporary) Open(Panel.Mayor);
+                    else if(town.Carried(Good.Flour)>0)
+                    {
+                        var carrier=town.Workers.Find(w=>w.Cargo==Good.Flour);
+                        OpenBreadChain(0,town.Sites[carrier.SiteIndex]);
+                    }
+                    else Map();
+                    yield return null;
+                    yield return null;
+#if UNITY_STANDALONE_OSX
+                    if(!string.IsNullOrEmpty(folder))
+                        ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(folder,$"{count}-{route}-{town.Day}-{town.DayTick}.png"));
+#endif
+                    Debug.Log(line);
+                    yield return null;
+                }
+                if(baseline.Count!=0) throw new Exception("Missing recovery steps");
+            }
+        }
+
         IEnumerator Start()
         {
             if (CheckpointTrial.Phase is string phase)
@@ -505,6 +556,16 @@ namespace Hills
                 yield break;
             }
             Debug.Log($"PROFILE begin {Application.platform} {Screen.width} {Screen.height} {SystemInfo.graphicsDeviceName}");
+            if(Application.absoluteURL.EndsWith("?villageProfile") ||
+                Array.IndexOf(Environment.GetCommandLineArgs(),"-villageProfile")>=0)
+            {
+                yield return VillageProfile();
+                Debug.Log("PROFILE done");
+#if !UNITY_WEBGL
+                Application.Quit();
+#endif
+                yield break;
+            }
             if(Application.absoluteURL.Contains("groveCost=1") ||
                 Array.IndexOf(Environment.GetCommandLineArgs(),"-groveCost")>=0)
             {
