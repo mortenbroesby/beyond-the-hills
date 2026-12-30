@@ -13,3 +13,7 @@ Reuse the existing hut root, rack and delivery state. Cache shared meshes. Store
 ## Risks / Trade-offs
 
 Check the counter, fabric and brace clearance across bearings and at phone size. Compare close and gameplay views. Preserve same-build recovery.
+
+## First player review
+
+The timber material leaves the plant too yellow and the bright clustered fruit hides its stems. Use the existing crop material for living bushes, preserving the stationary stake material. Reuse its reduced-motion setting and do not change shared lighting. Verify pickup against the outdoor-work journey on current main.
