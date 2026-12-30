@@ -40,3 +40,18 @@ Focus SHALL visibly identify the active control without drawing an unrelated per
 - **WHEN** focus moves between the role switch and another command
 - **THEN** only the focused command has the cue and no rounded rectangle cuts across the curved tab
 - **AND** focusing a painted button preserves its silhouette, dimensions and command
+
+### Requirement: Illustrated first decisions
+The journey SHALL carry one illustrated style through the transition from travelling alone to planning a village.
+
+#### Scenario: Travelling before founding
+- **WHEN** Runa walks alone on a portrait phone
+- **THEN** the fixed boot, Pack, Actions and Gather or its contextual replacement share one continuous Field kit, without the village Work command
+
+#### Scenario: Making a commitment
+- **WHEN** the player considers a camp, sleep or calling the cart
+- **THEN** the illustrated prompt retains the consequence, cancellation and explicit commit, including unavailable actions
+
+#### Scenario: Choosing a planner
+- **WHEN** starting in a village or meeting settlers after founding
+- **THEN** two illustrated paths show who plans and how to switch later, without changing role, unpausing or appointing anyone until the player chooses

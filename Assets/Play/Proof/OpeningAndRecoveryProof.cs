@@ -1564,6 +1564,32 @@ namespace Hills
         ProofAction CheckNearby(int step)
         {
             if(step<=2) return CheckMeadow(step,leaveMail:true);
+            if(step==6)
+            {
+                GuestAction("Actions");
+                GuestAction("Build");
+                Shot("CampChoices");
+                return ProofAction.Hold;
+            }
+            if(step==7)
+            {
+                GuestAction("Shelter");
+                if(town.HasStop || town.Timber!=1) throw new Exception("Preview spent the log");
+                Shot("ShelterPreview");
+                return ProofAction.Hold;
+            }
+            if(step==8) GuestAction("Cancel");
+            if(step==9)
+            {
+                GuestAction("Actions");
+                GuestAction("Build");
+                GuestAction("Sleep");
+                Shot("SleepPreview");
+                return ProofAction.Hold;
+            }
+            if(step==10) GuestAction("Back");
+            if(step>=10) step-=3;
+            else if(step==8) step=6;
             if(step==20 || step==21)
             {
                 RefreshScreen();
@@ -1663,6 +1689,9 @@ namespace Hills
                     throw new Exception("Keep the delivery attached while steering");
                 if(StickCentre!=new Vector2(70,H-70) || steering && thumb.x!=36)
                     throw new Exception("Anchor the base beside the dock");
+                if(ShowProofStick && W<=452 && (artLayer.Q<KitSurface>()==null ||
+                    (hitLayer.Q<ScreenAction>("Choose work")!=null)==town.SoloJourney))
+                    throw new Exception("Join the boot and kit across founding. Only villagers have Work.");
                 Shot((step<6 ? "Solo" : "Founded")+(phase==0 ? "Rest" : steering ? "Drag" : "Release"));
                 return ProofAction.Hold;
             }
