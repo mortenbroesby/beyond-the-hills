@@ -67,7 +67,9 @@ namespace Hills
                     Shot("Seated");
                     break;
                 case 10:
-                    GuestAction("Play Last Stone");
+                    bool mat=hitLayer.Q<ScreenAction>("Stones on the mat")!=null;
+                    if((W>=940 || H>=800 && W<=410) && !mat) throw new Exception("Playing mat hidden");
+                    GuestAction(mat ? "Stones on the mat" : "Play Last Stone");
                     if(town.StonesLeft!=town.OpeningStones) throw new Exception("Fresh board");
                     Shot("Board");
                     break;

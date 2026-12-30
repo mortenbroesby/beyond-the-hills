@@ -26,9 +26,15 @@ namespace Hills
             }
             float ratio=tall ? .527f : 1.7778f;
             float height=Max(view.height,view.width/ratio);
+            // Push in slightly when seated so the mat clears the portrait tray.
+            if(tall && innPage==InnPage.Table) height=Max(height,view.height*1.10f);
             float width=height*ratio;
             var frame=new Rect(view.center.x-width/2,view.center.y-height/2,width,height);
-            if(tall) frame.y=Min(frame.y,H-165-height*.70f);
+            if(tall)
+            {
+                float clearance=innPage==InnPage.Table ? 260 : 165;
+                frame.y=Max(view.yMax-height,Min(frame.y,H-clearance-height*.70f));
+            }
             else if(height>view.height*1.1f)
             {
                 // Keep both the cap and the front edge of the mat on wide phones.
@@ -55,7 +61,7 @@ namespace Hills
             if(innPage is not (InnPage.Door or InnPage.Table or InnPage.Stones)) return false;
             if(Button(W-107,12,96,"Back",size:16)) { LeaveInnPage(); return true; }
             if(stones) StoneTable(frame,tall);
-            else if(innPage==InnPage.Table) TableChoices();
+            else if(innPage==InnPage.Table) TableChoices(frame,tall);
             else DoorChoices(frame,tall);
             return true;
         }
@@ -108,9 +114,21 @@ namespace Hills
             else if(town.AtTable || town.JoinEvening()) innPage=InnPage.Table;
         }
 
-        void TableChoices()
+        void TableChoices(Rect frame,bool tall)
         {
-            float width=Min(W-20,460),x=W>=940 ? W-width-12 : (W-width)/2,y=H-220;
+            bool side=W>=940;
+            float width=side ? Min(W*.318f,322) : Min(W-20,460),x=side ? W-width-10 : (W-width)/2,y=H-220;
+            float hostBottom=y;
+            if(town.StonesLeft>0)
+            {
+                var mat=Mat(frame,tall);
+                if(mat.yMax<=y || mat.xMax<=x)
+                {
+                    DrawStones(mat);
+                    if(ActionAt(mat,"Stones on the mat")) { innPage=InnPage.Stones; return; }
+                    hostBottom=Min(hostBottom,mat.y);
+                }
+            }
             HudPanel(x,y,width,212);
             Label(x+10,y+2,width-20,38,town.TaleDay==0 ? "What have you seen on the road, Runa?" :
                 TaleReply(town.LastTale),15,true,Gold);
@@ -124,24 +142,36 @@ namespace Hills
             if(Button(x+16+third,y+112,third,"Edda",size:15)) innPage=InnPage.Edda;
             if(Button(x+22+2*third,y+112,third,"Rumours",size:15)) innPage=InnPage.Beacon;
             if(Button(x+10,y+162,width-20,"Tonight’s news & supper",size:16)) innPage=InnPage.News;
-            if(ActionAt(new Rect(W*.35f,80,W*.3f,y-80),"Talk to Edda")) innPage=InnPage.Edda;
+            if(ActionAt(new Rect(W*.35f,80,W*.3f,hostBottom-80),"Talk to Edda")) innPage=InnPage.Edda;
         }
 
-        void StoneTable(Rect frame,bool tall)
+        static Rect Mat(Rect frame,bool tall)
+        {
+            float cx=frame.x+frame.width*(tall ? .5f : .515f),cy=frame.y+frame.height*(tall ? .70f : .85f);
+            float pitch=Min(tall ? 36 : 46,frame.width*(tall ? .084f : .043f));
+            return new Rect(cx-3*pitch,cy-pitch,6*pitch,2*pitch);
+        }
+
+        void DrawStones(Rect mat)
         {
             int left=town.StonesLeft;
-            float cx=frame.x+frame.width*(tall ? .5f : .515f),cy=frame.y+frame.height*(tall ? .70f : .85f);
-            float pitch=Min(46,frame.width*(tall ? .084f : .043f));
+            float pitch=mat.height/2;
+            if(!riverStone) riverStone=RiverStone();
             int rows=left>5 ? 2 : 1;
             for(int i=0;i<left;i++)
             {
                 int first=(left+rows-1)/rows,row=i<first ? 0 : 1;
                 float col=row==0 ? i-(first-1)*.5f : i-first-(left-first-1)*.5f;
-                float px=cx+pitch*col,py=cy+pitch*(row-(rows-1)*.5f)*.67f;
+                float px=mat.center.x+pitch*col,py=mat.center.y+pitch*(row-(rows-1)*.5f)*.67f;
                 float r=pitch*.39f;
-                if(!riverStone) riverStone=RiverStone();
                 Picture(new Rect(px-r,py-r*.74f,2*r,1.55f*r),riverStone);
             }
+        }
+
+        void StoneTable(Rect frame,bool tall)
+        {
+            int left=town.StonesLeft;
+            DrawStones(Mat(frame,tall));
             bool side=W>=860;
             float w=side ? Min(W*.286f,350) : Min(W-20,450),x=side ? W-w-10 : (W-w)/2;
             float y=H-(side ? 154 : 121);
