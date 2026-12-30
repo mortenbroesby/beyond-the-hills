@@ -1,6 +1,6 @@
 ## Why
 
-The owner selected the Aurora loader concept but wants playable Runa, with her blonde braid and red mantle, present from loading into the day menu.
+The owner selected the Aurora loader concept but wants playable Runa, with her blonde braid, blue night cape and red daylight mantle, present from loading into the day menu.
 
 ## What Changes
 

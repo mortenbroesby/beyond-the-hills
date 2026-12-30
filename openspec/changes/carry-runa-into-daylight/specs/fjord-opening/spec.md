@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Follow Runa from night to morning
-The loading screen and main menu SHALL depict blonde, braided Runa in her gold-trimmed red mantle and blue tunic on the bridge.
+The loading screen and main menu SHALL depict blonde, braided Runa on the bridge, with a flowing blue cape at night and her gold-trimmed red mantle and blue tunic in daylight.
 
 #### Scenario: Loading
 - **WHEN** a player opens the web game

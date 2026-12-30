@@ -1,6 +1,6 @@
 ## Context
 
-The browser loads a night painting while Unity prepares a separate morning menu. Use the approved costume from the playable character rather than the concept traveller.
+The browser loads a night painting while Unity prepares a separate morning menu. Keep Runa’s golden braid in both scenes. The owner selected the long blue cape at night and the playable red mantle in daylight.
 
 ## Goals / Non-Goals
 
