@@ -56,11 +56,11 @@ namespace Hills
             if(town.District && page==3) { DistrictMenu(x,y+52,width); return; }
             if(page==2) { NetworkReport(x,y+52,width); return; }
             Label(x,y+48,width,28,PartsStock,16,true,Gold);
-            bool Option(int row,string name,string purpose,string cost,int icon)
+            bool Option(int row,string name,string purpose,string cost,MarkArt icon)
             {
                 var hit=new Rect(x,y+80+row*86,width,81);
-                Box(hit,hit.Contains(pointer) ? Moss : Pine,11);
-                Emblem(x+9,hit.y+18,44,icon);
+                Outline(hit,hit.Contains(pointer) ? Moss : Pine,Line,11,1);
+                ActionIcon(x+9,hit.y+18,44,icon);
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
                 Label(x+65,hit.y+3,width-69,26,name,18,true,Gold);
@@ -69,13 +69,13 @@ namespace Hills
                 alignment=old;
                 return ActionAt(hit,name);
             }
-            if(Option(0,"Hall workbench","Make wire and gears by hand","No electricity required",0))
+            if(Option(0,"Hall workbench","Make wire and gears by hand","No electricity required",MarkArt.Anvil))
             {
                 SelectSite(0,true);
                 ExecuteMap(MapCommand.Bench,0);
                 return;
             }
-            if(Option(1,"Engineering workshop","View building plan",town.MachineCost(Machine.Workshop),VillageTile(MapCommand.Build)))
+            if(Option(1,"Engineering workshop","View building plan",town.MachineCost(Machine.Workshop),MarkArt.Tools))
             {
                 Open(Panel.Construct);
                 BrowsePlans(PowerGroup);
@@ -84,7 +84,7 @@ namespace Hills
             }
             Label(x,y+342,width,62,"Automatic feed · 10 power\nHaulers bring logs and collect planks",16,true,Gold);
             int mill=town.Sites.FindIndex(s=>s.Kind==Kind.Sawmill && s.Complete);
-            if(Option(2,mill<0 ? "Find sawmill plans" : "Inspect sawmill","Motor first, then automatic feed","Motor · 1 gear + 1 wire",14))
+            if(Option(2,mill<0 ? "Find sawmill plans" : "Inspect sawmill","Motor first, then automatic feed","Motor · 1 gear + 1 wire",MarkArt.Logs))
             {
                 if(mill>=0) SelectSite(mill,true);
                 else { Open(Panel.Construct); BrowsePlans(System.Array.FindIndex(BuildFamilies,f=>System.Array.IndexOf(f.items,(Kind?)Kind.Sawmill)>=0)); }
@@ -96,8 +96,9 @@ namespace Hills
             var grid=town.PowerGrid();
             if(grid.Groups==0)
             {
-                Label(x,y+35,width,40,"No network yet",23,true,Gold);
-                Label(x,y+86,width,98,"Make wire and gears at the hall.\nPlace a turbine and a power pole\nwithin "+Town.LeadRange+" tiles of one another.",17);
+                ActionIcon(x+width/2-26,y+4,52,MarkArt.Power);
+                Label(x,y+53,width,40,"No network yet",23,true,Gold);
+                Label(x,y+94,width,98,"Make wire and gears at the hall.\nPlace a turbine and a power pole\nwithin "+Town.LeadRange+" tiles of one another.",17);
                 if(Button(x+8,y+200,width-16,"See machines")) page=1;
                 if(Button(x+8,y+255,width-16,"Connect power")) page=0;
                 return;
@@ -110,20 +111,29 @@ namespace Hills
                 if(grid.GroupAt(post.X,post.Z)!=i || group++!=gridIndex) continue;
                 var power=town.PowerAt(post.X,post.Z);
                 var store=town.StorageAt(post.X,post.Z);
-                Label(x,y,width,38,$"Network {gridIndex+1} of {grid.Groups}",21,true,Gold);
-                Label(x,y+38,width,28,$"Pole at {post.X}, {post.Z} · {WindReport}",16);
+                Outline(new Rect(x,y+3,width,65),FjordInk,Line,14,1);
+                ActionIcon(x+9,y+13,42,MarkArt.Power);
+                Label(x+48,y+4,width-50,36,$"Network {gridIndex+1} of {grid.Groups}",21,true,Gold,titleFont);
+                Label(x+48,y+36,width-50,28,$"Pole at {post.X}, {post.Z} · {WindReport}",16);
                 void LineItem(int row,string name,string amount)
                 {
                     float top=y+74+row*45;
-                    Rule(x+12,top,width-24);
-                    Label(x+8,top,width*.52f,43,name,17);
+                    Box(new Rect(x,top,width,42),row%2==0 ? Pine : FjordInk,9);
+                    if(row==3) ManagementIcon(ManagementArt.Battery,x+9,top+3,36);
+                    else ActionIcon(x+9,top+3,36,row==0 ? MarkArt.Power : row==1 ? MarkArt.Tools : MarkArt.Work);
+                    Label(x+47,top,width*.52f-38,43,name,16);
                     Label(x+width*.53f,top,width*.44f,43,amount,18,true,Gold);
                 }
                 LineItem(0,"Supply",power.Generation.ToString());
                 LineItem(1,"Demand",power.Demand.ToString());
                 LineItem(2,"In use",power.Used.ToString());
                 LineItem(3,"Power-hours",$"{(float)store.Stored/Town.PowerHour:0.#}");
-                Label(x,y+261,width,46,power.Used<power.Demand ? $"Unmet demand · {power.Demand-power.Used}" :
+                if(power.Demand>0)
+                {
+                    Box(new Rect(x+5,y+258,width-10,7),Moss,3);
+                    if(power.Used>0) Box(new Rect(x+5,y+258,(width-10)*power.Used/power.Demand,7),Gold,3);
+                }
+                Label(x,y+268,width,39,power.Used<power.Demand ? $"Unmet demand · {power.Demand-power.Used}" :
                     power.Demand==0 ? "No active demand" : "Demand met",16,true);
                 if(grid.Groups>1 && Button(x+6,y+315,width-12,"Next network")) gridIndex=(gridIndex+1)%grid.Groups;
                 return;

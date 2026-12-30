@@ -2939,7 +2939,7 @@ namespace Hills
                 "portable-home" => (0,9),
                 "river-workshop" => (0,57),
                 "cottage-stages" => (270,279),
-                "power-view" => (0,6),
+                "power-view" => (0,10),
                 "power-poles" => (0,16),
                 "village-copper" => (0,12),
                 "joinery" => (0,8),
