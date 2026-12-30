@@ -68,8 +68,11 @@ namespace Hills
             float width=Min(W-16,376),left=narrow ? (W-width)/2 : 8;
             float top=Max(BelowRole(left+width),afterNotice);
             Card(left,top,width,144);
-            ActionIcon(left+8,top+7,42,icon);
-            Label(left+52,top+4,width-62,33,$"{page+1}/{Town.RolePages}   {title}",18,true,Gold);
+            ActionIcon(left+10,top+5,37,icon);
+            Label(left+49,top+4,width-131,35,title,19,true,Gold,titleFont);
+            Label(left+width-79,top+3,70,25,$"{page+1} / {Town.RolePages}",14,true);
+            for(int i=0;i<Town.RolePages;i++)
+                Box(new Rect(left+width-75+i*13,top+31,10,4),i==page ? Gold : Moss,2);
             Label(left+10,top+40,width-20,48,hint,16);
             float step=(width-22)/3;
             if(Button(left+6,top+92,step,"Exit",size:16)) town.SetLesson(Lesson.Off);
