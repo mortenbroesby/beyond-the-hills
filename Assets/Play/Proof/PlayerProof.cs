@@ -2815,7 +2815,7 @@ namespace Hills
                 "planning" => (0,22),
                 "knowledge" => (0,14),
                 "research-rewards" => (0,7),
-                "dock" => (0,28),
+                "dock" => (0,31),
                 "hints" => (0,28),
                 "wish" => (0,10),
                 "teacher" => (0,12),

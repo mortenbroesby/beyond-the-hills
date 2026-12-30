@@ -119,7 +119,9 @@ namespace Hills
             bool atStop=trailPage==TrailPage.Camp && town.AtFire && !town.InvitationSent;
             float height=root ? (town.SoloJourney ? 376 : 310) : trailPage==TrailPage.Gather || atStop ? 332 : 266;
             float y=H-height-8;
-            HudPanel(x,y,370,height);
+            bool camp=trailPage is TrailPage.Camp or TrailPage.Cabin;
+            if(camp) TrailPanel(x,y,height,town.AtFire ? JourneyScene.Fire : JourneyScene.Tent);
+            else HudPanel(x,y,370,height);
             bool ready=town.CanArrangePack;
             string heading=root ? "Actions" : trailPage==TrailPage.Contacts ? "People" : trailPage==TrailPage.Cabin ? "Permanent cabin" : trailPage==TrailPage.Camp ? "Camp" : "Gather";
             Label(x,y+5,370,31,heading,22,true,Gold);
@@ -132,7 +134,8 @@ namespace Hills
                 float top=y+(root ? 153 : 67)+row*66;
                 var hit=new Rect(x+10,top,350,60);
                 bool hot=enabled && hit.Contains(pointer);
-                Box(hit,enabled ? hot ? Moss : Pine : Ink,13);
+                if(camp && enabled) ActionPlate(hit,hot);
+                else Box(hit,enabled ? hot ? Moss : Pine : Ink,13);
                 if(emblem==contact) StoryFace(x+20,top+9,42,verb);
                 else if(emblem==toolsIcon) Icon(x+20,top+9,42,7);
                 else if(emblem>=0) Emblem(x+20,top+9,42,emblem);
@@ -437,7 +440,9 @@ namespace Hills
             if(town.PersonalCast) { FishingCard(); return; }
             bool busy=!JourneyDockVisible;
             float y=H-(busy ? 152 : 78);
-            if(busy) HudPanel(left,y,370,H-y-8);
+            if(busy && target.HasValue && !placingHall && !town.BuildingStop)
+                TrailPanel(left,y,H-y-8,previewHome ? JourneyScene.Tent : JourneyScene.Fire);
+            else if(busy) HudPanel(left,y,370,H-y-8);
             if(town.BuildingStop)
             {
                 Label(left,y+4,370,40,town.BuildingHome ? "Raising the shelter" : "Laying the fire",20,true,Gold);
@@ -469,6 +474,18 @@ namespace Hills
             QuickBar(travelling ? status : null);
             if(choosingTarget) return;
             y-=activityHeight;
+            if(fieldKit)
+            {
+                dock=DockLeft;
+                span=DockWidth-84;
+                y=WalkingRow-8;
+                if(primary==null)
+                {
+                    bool showStatus=!travelling && status!="";
+                    Label(dock,WalkingRow,span,54,showStatus ? status : "Field kit",showStatus ? 15 : 18,true,Gold,titleFont);
+                    return;
+                }
+            }
             if(primary==null)
             {
                 if(!travelling && status!="")
@@ -482,8 +499,10 @@ namespace Hills
                 town.AtInn ? "Inn" : town.AtPost ? "Trading post" : town.HasStop ? "Camp" : "Timber";
             if(!string.IsNullOrEmpty(hint))
             {
-                HudPanel(dock,y-48,span,48);
-                Label(dock+4,y-48,span-8,48,status,15,true,Gold);
+                float hintY=fieldKit ? H-204-activityHeight : y-48;
+                float hintWidth=fieldKit ? DockWidth : span;
+                HudPanel(dock,hintY,hintWidth,48);
+                Label(dock+4,hintY,hintWidth-8,48,status,15,true,Gold);
             }
             if(!NearbyAction(dock,y+8,span,place,primary,primary,town.AtPost ? 2 : town.AtInn ? 12 : 7,-1,town.CanArrangePack)) return;
             skyMenu=false;
@@ -648,33 +667,48 @@ namespace Hills
             Label(x+150,y+height-56,207,44,"Meals eaten · "+town.MealsEaten,16,true,Gold);
         }
 
+        // Keep the action row on its existing baseline and grow upward into the scene.
+        void TrailPanel(float x,float y,float height,JourneyScene scene)
+        {
+            float art=H<640 ? 64 : 108;
+            HudPanel(x,y-art,370,height+art);
+            JourneyArt(new Rect(x+12,y-art+10,346,art-5),scene);
+        }
+
         void TrailCard(float x)
         {
             if(trailPage==TrailPage.Mill) { MillCard(x); return; }
             if(trailPage==TrailPage.Cook) { CampRecipes(x); return; }
-            float y=H-244;
-            HudPanel(x,y,370,236);
-            void Title(string text) => Label(x,y+7,370,30,text,20,true,Gold);
-            void Body(string text) => Label(x+15,y+42,340,125,text,17,true,Cream);
-            bool Act(string text,bool enabled=true) => Button(x+151,y+180,209,text,true,enabled,16);
-            if(Button(x+10,y+180,135,"Back",size:16)) { Back(); return; }
-            switch(trailPage)
+            if(trailPage is TrailPage.Found or TrailPage.Sleep)
             {
-                case TrailPage.Sleep:
-                    Title("A night by the fire");
-                    Body($"Rest until {town.WakeHour:00}:00.\nYour supplies will be here when you wake.");
-                    if(Act("Sleep until morning") && town.SleepByFire())
+                bool found=trailPage==TrailPage.Found;
+                float top=H-167;
+                TrailPanel(x,top,159,found ? JourneyScene.Cart : JourneyScene.Night);
+                Label(x,top+6,370,33,found ? "Found the village here?" : "A night by the fire",21,true,Gold,titleFont);
+                string body=found ? town.HasStop
+                    ? "Pack up camp and call the cart.\nMarta and Erik will build the hall here."
+                    : "Marta and Erik will bring supplies and build the hall here. You’ll keep playing as Runa."
+                    : $"Rest until {town.WakeHour:00}:00.\nYour supplies will be here when you wake.";
+                Label(x+14,top+39,342,58,body,16,true,Cream);
+                if(Button(x+10,top+100,135,"Back",size:16,h:49)) { Back(); return; }
+                if(Button(x+151,top+100,209,found ? "Call the cart" : "Sleep until morning",true,size:16,h:49))
+                {
+                    if(found) CommitHall();
+                    else if(town.SleepByFire())
                     {
                         CloseTrail();
                         Notice("Morning in "+LandscapeName);
                     }
-                    break;
-                case TrailPage.Found:
-                    Title("Found the village here?");
-                    Body(town.HasStop ? "Pack up camp and call the cart.\nMarta and Erik will build the hall here." :
-                        "Marta and Erik will bring supplies and build the hall here. You’ll keep playing as Runa.");
-                    if(Act("Call the cart")) CommitHall();
-                    break;
+                }
+                return;
+            }
+            float y=H-244;
+            HudPanel(x,y,370,236);
+            void Title(string text) => Label(x,y+7,370,30,text,20,true,Gold);
+            bool Act(string text,bool enabled=true) => Button(x+151,y+180,209,text,true,enabled,16);
+            if(Button(x+10,y+180,135,"Back",size:16)) { Back(); return; }
+            switch(trailPage)
+            {
                 case TrailPage.Table:
                     Title("Runa’s supper");
                     Label(x,y+40,370,28,$"Fresh fish in village stores · {town.Fish}",16);

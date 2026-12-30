@@ -97,7 +97,7 @@ namespace Hills
         }
 
         bool fieldKit;
-        float KitPitch=>(DockWidth-2)/3;
+        float KitPitch=>town.SoloJourney ? (DockWidth-80)/2 : (DockWidth-2)/3;
 
         sealed class KitSurface : VisualElement
         {
@@ -139,7 +139,7 @@ namespace Hills
             Rule(DockLeft,H-82,DockWidth-77);
         }
 
-        Rect KitAction => new Rect(W-84,H-155,77,77);
+        Rect KitAction => new Rect(W-84,H-(town.SoloJourney ? 114 : 155),77,77);
 
         bool GatherKey(Rect hit)
         {
@@ -159,6 +159,12 @@ namespace Hills
 
         void PersonalDock(string activity,bool inspect=false)
         {
+            if(town.SoloJourney && MeadowControls && DockLeft<=150)
+            {
+                fieldKit=stackedWork=true;
+                KitFrame();
+                if(inspect) Label(DockLeft,WalkingRow,DockWidth-84,54,"Field kit",18,true,Gold,titleFont);
+            }
             float x=DockLeft,width=DockWidth,y=H-80;
             float buttons=inlineWork ? 376 : narrow ? 101 : 119,primary=width-buttons-10;
             bool settled=!paused && !pinching && !steering && !dragging && stickInput==Vector2.zero && !skyMenu;

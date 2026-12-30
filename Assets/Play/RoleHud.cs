@@ -161,22 +161,47 @@ namespace Hills
             if(Button(x+110,y+282,width-122,"Start in Village",true)) BeginValley(null);
         }
 
+        enum JourneyScene { Frame, River, Plans, Marta, Cart, Tent, Night, Fire }
+        Texture2D firstPaths;
+
+        void JourneyArt(Rect bounds,JourneyScene scene)
+        {
+            firstPaths??=Illustration("FirstPaths",t=>firstPaths=t);
+            float w=firstPaths.width/2f,h=firstPaths.height/4f;
+            // Keep each scene in its own atlas cell and crop around its subject.
+            float aspect=bounds.width/bounds.height;
+            float width=Min(w-6,(h-6)*aspect),height=width/aspect;
+            float x=((int)scene%2)*w+(w-width)*(scene==JourneyScene.River ? .7f : .5f);
+            float y=((int)scene/2)*h+(h-height)/2;
+            Sprite(bounds,firstPaths,new Rect(x,y,width,height));
+        }
+
         void PlannerChoice()
         {
             TrailClock();
-            float width=Min(W-24,474),x=(W-width)/2,y=H-218;
-            HudPanel(x,y,width,206);
+            float width=Min(W-24,474),x=(W-width)/2;
+            float half=(width-32)/2, art=H<640 ? 64 : Min(108,half*.57f);
+            float y=H-12-176-art;
+            HudPanel(x,y,width,176+art);
             int candidate=town.FoundedVillage ? 0 : 1;
             bool arrival=town.VillageStart;
-            Portrait(candidate,x+14,y+13,60);
-            Label(x+76,y+10,width-86,32,arrival ? "Your village" : "Who plans the village?",21,true,Gold);
-            Label(x+76,y+41,width-86,37,arrival ? "Switch later in More → Mayor." : "Switch planners later in Mayor.",15);
-            Rule(x+12,y+83,width-24);
-            float half=(width-32)/2;
-            Label(x+12,y+88,half,52,arrival ? "Lead the village.\nPlan a woodcutter." : "You choose what\nto build and where.",16,true);
-            Label(x+20+half,y+88,half,52,town.Workers[candidate].Name+(arrival ? " is mayor.\nTry the river." : " plans homes\nand workshops."),16,true);
-            bool manual=Button(x+12,y+145,half,"I’ll build",size:17,h:49);
-            bool appoint=Button(x+20+half,y+145,half,arrival ? "Explore as Runa" : "Appoint mayor",size:17,h:49);
+            string name=town.Workers[candidate].Name;
+            Label(x,y+5,width,35,arrival ? "Your village" : "Who will plan the village?",21,true,Gold,titleFont);
+            if(arrival)
+            {
+                Rule(x+18,y+22,half-76);
+                Rule(x+width/2+74,y+22,half-76);
+            }
+            JourneyArt(new Rect(x+12,y+42,half,art),arrival ? JourneyScene.Frame : JourneyScene.Plans);
+            var right=new Rect(x+20+half,y+42,half,art);
+            if(arrival || name=="Marta") JourneyArt(right,arrival ? JourneyScene.River : JourneyScene.Marta);
+            else Portrait(candidate,right.center.x-art/2,right.y,art);
+            float row=y+42+art;
+            Label(x+12,row,half,44,"You choose what\nto build and where.",15,true,Cream);
+            Label(right.x,row,half,44,name+" plans homes\nand workshops.",15,true,Cream);
+            bool manual=Button(x+12,row+47,half,"I’ll build",size:17,h:49);
+            bool appoint=Button(right.x,row+47,half,arrival ? "Explore as Runa" : "Appoint mayor",size:17,h:49);
+            Label(x,row+98,width,27,arrival ? "Change later in More → Mayor" : "Change later in Mayor",14,true,Gold);
             if(manual || (appoint && town.Appoint(candidate)))
             {
                 if(appoint && arrival)

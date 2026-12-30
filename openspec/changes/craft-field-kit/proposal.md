@@ -24,3 +24,7 @@ The owner’s portrait capture shows a step across the sky clock, two competing 
 ## Selection follow-up
 
 The owner identified a mismatched selection outline on Runa and other buttons. Align keyboard and pointer feedback with the visible controls across the shared UI.
+
+## The two paths
+
+Carry the selected illustrated option B through solo travel, confirming camp or a village, sleeping and choosing who plans. Replace the detached solo touch controls with the same Field kit silhouette used after founding.
