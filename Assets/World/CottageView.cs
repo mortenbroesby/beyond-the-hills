@@ -202,14 +202,13 @@ namespace Hills
                 roomWalker.GetComponent<MeshFilter>().sharedMesh=roomRig.Skin;
             }
             roomWalker.localRotation=Quaternion.LookRotation(Vector3.back);
-            roomWalker.localScale=Vector3.one*1.23f;
+            roomWalker.localScale=Vector3.one*(BuildingModel.VillageHall(room) ? 1/HallUnit : 1.23f);
             if(worker!=null && BuildingModel.VillageHall(room))
             {
                 var feet=Feet(worker);
                 var point=View.transform.InverseTransformPoint(Ground(feet.x,feet.y));
                 // Keep the doorway under the resident even after an outdoor camera pan.
-                hallAnchor=new Vector2(Clamp(point.x,-Size*View.aspect*.6f,Size*View.aspect*.6f),
-                    Clamp(point.y,-Size*.5f,Size*.5f));
+                hallAnchor=new Vector2(point.x,point.y);
             }
             ArriveOnLevel();
         }

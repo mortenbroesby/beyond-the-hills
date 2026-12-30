@@ -10,6 +10,7 @@ namespace Hills
         MeshRenderer hallGround;
         Transform hallFire;
         RenderTexture hallImage;
+        const float HallUnit=.49f;
         float hallBearing,hallExtent;
         Vector2 hallAnchor;
 #if VALLEY_PROOF
@@ -91,15 +92,17 @@ namespace Hills
             hallFire.gameObject.SetActive(true);
             bool walking=roomWalker.gameObject.activeSelf;
             var camera=inside.transform;
-            float units=roomWalker.localScale.y;
             var origin=Vector3.up*.66f;
             var pan=Vector3.zero;
             if(walking)
             {
                 // Express the player's valley zoom in room units. Keep the resident,
                 // scenery and furnishings on one scale as the camera follows the feet.
-                inside.orthographicSize=Size*units;
-                var focus=roomWalker.localPosition-units*(camera.right*hallAnchor.x+camera.up*hallAnchor.y);
+                inside.orthographicSize=Size/HallUnit;
+                float horizontal=Size*View.aspect*.6f;
+                float x=Clamp(hallAnchor.x,-horizontal,horizontal);
+                float y=Clamp(hallAnchor.y,-Size*.5f,Size*.5f);
+                var focus=roomWalker.localPosition-(camera.right*x+camera.up*y)/HallUnit;
                 camera.localPosition=focus-camera.forward*12;
                 pan=Quaternion.Inverse(camera.localRotation)*(focus-origin);
             }
@@ -135,7 +138,7 @@ namespace Hills
             ground.SetVector("_Across",new Vector4(across.x,across.z,offset.x,offset.z));
             ground.SetVector("_Along",new Vector4(along.x,along.z,HalfWidth,HalfDepth));
             hallView.transform.SetPositionAndRotation(centre-rotation*Vector3.forward*105,rotation);
-            hallView.orthographicSize=walking ? h/units : h*.49f;
+            hallView.orthographicSize=h*HallUnit;
             hallView.targetTexture=hallImage;
             try
             {
