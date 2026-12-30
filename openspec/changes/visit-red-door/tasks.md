@@ -13,6 +13,7 @@
 - [x] 4.5 Reproduce keyboard entry with held movement and check the same-frame position and purchase.
 - [ ] 4.6 Fit the stonework and verify the exterior at six depths, on desktop and both phone layouts.
 - [ ] 4.7 Compare the darker crystal-lit door with the previous entrance, including reduced motion.
+- [ ] 4.8 Remove the exterior lamp and support, preserving ambient light, indoor light and other mine fixtures.
 ## Verification
 
 - `dotnet run --project Tests -c Release -- --gem-mine` passed. Tests cover six purchased varieties, prior gem sales, insufficient funds, full seed stores, repeat purchases, checkpoint validation and actual crop progress after planting at home.
