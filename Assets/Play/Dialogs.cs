@@ -207,6 +207,8 @@ namespace Hills
         {
             if(panel==Panel.Construct && town.HallReady) { ConstructionTray(); return; }
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
+            if(panel is Panel.Daily or Panel.Families or Panel.Growth or Panel.Suppers or Panel.Mayor)
+            { HouseholdBook(); return; }
             if(panel==Panel.FreeTime) { FreeTimePanel(); return; }
             if(panel is Panel.Ledger or Panel.People) { VillageBook(); return; }
             if(panel==Panel.MeadowMap) { MeadowMap(); return; }
@@ -232,7 +234,7 @@ namespace Hills
             PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
                 Panel.Hints=>"First neighbour",Panel.Food=>"Food options",Panel.StaveHall=>"Great Stave Hall",Panel.Square=>"Village square",Panel.Trades=>"Personal mastery",Panel.Construct=>"Build",Panel.Power=>"Power grid",
-                Panel.Overview=>"Food reserves",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",Panel.Daily=>$"Day {town.Day} · {town.CurrentSeason}",
+                Panel.Overview=>"Food reserves",Panel.Trends=>"Resource trends",Panel.Projects=>"Projects",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",
                 Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
                 _=>panel.ToString()
             };
@@ -255,16 +257,9 @@ namespace Hills
             {
                 case Panel.Trades: Trades(x,y,width); break;
                 case Panel.Hints: FirstNeighbour(x,y,width); break;
-                case Panel.Growth: GrowthReport(x,y,width); break;
-                case Panel.Families: FamilyReport(x,y,width); break;
                 case Panel.Square: WelcomeReport(x,y,width); break;
-                case Panel.Suppers: SupperReport(x,y,width); break;
-                case Panel.Daily: DayReport(x,y,width); break;
                 case Panel.Mine: Mine(x,y,width); break;
                 case Panel.Forge: Forge(x,y,width); break;
-                case Panel.Mayor:
-                    MayorProfile(x,y,width);
-                    break;
                 case Panel.Gathering: GatheringChoices(x,y,width); break;
                 case Panel.Requests: HelpNeighbour(x,y,width); break;
                 case Panel.Restorations: RestorationOrders(x,y,width); break;
@@ -298,14 +293,14 @@ namespace Hills
                 Panel.Restorations=>MarkArt.Bridge,
                 Panel.Mine=>MarkArt.Mine, Panel.Trades=>MarkArt.Mastery,
                 Panel.StaveHall=>MarkArt.Hall, Panel.Bread=>MarkArt.Bread,
-                Panel.Suppers=>MarkArt.Meal, Panel.Food or Panel.Chain=>MarkArt.Wheat,
-                Panel.Tutorials or Panel.Daily=>MarkArt.Journal,
+                Panel.Food or Panel.Chain=>MarkArt.Wheat,
+                Panel.Tutorials=>MarkArt.Journal,
                 _=>null
             };
             if(action.HasValue) { ActionIcon(x,y,42,action.Value); return; }
             int tile=panel switch {
                 Panel.Construct=>VillageTile(MapCommand.Build),
-                Panel.People or Panel.Hints or Panel.Families or Panel.Growth or Panel.Mayor=>VillageTile(MapCommand.People),
+                Panel.People or Panel.Hints=>VillageTile(MapCommand.People),
                 Panel.Overview or Panel.Trends or Panel.Requests=>VillageTile(MapCommand.Overview),
                 Panel.Buildings=>VillageTile(MapCommand.More),
                 Panel.Projects=>0,
@@ -399,16 +394,20 @@ namespace Hills
             int leader=town.Steward;
             string name=leader<0 ? "You" : town.Workers[leader].Name;
             bool appointed=leader>=0;
-            float portrait=x+width/2-46;
-            Outline(new Rect(portrait-4,y,100,100),Ink,Brass,50,2);
-            Portrait(appointed ? leader : town.Player,portrait,y+4,92);
-            Label(x,y+100,width,28,appointed ? name : "You’re in charge",22,true,Gold);
-            Label(x+5,y+129,width-10,46,mayorPriority,16);
+            Portrait(appointed ? leader : town.Player,x+5,y+2,83);
+            HouseholdIcon(HouseholdMark.Bell,x+57,y+51,38);
+            Label(x+99,y,width-104,35,appointed ? name : "You’re in charge",23,true,Gold,titleFont);
+            string role=!appointed ? "A mayor plans homes and workshops for you." :
+                town.Temporary ? "Still serving as mayor" : "Plans homes and workshops.";
+            Label(x+99,y+34,width-104,48,role,16,true,Cream);
+            Outline(new Rect(x+3,y+93,width-6,79),FjordInk,Line,14,1);
+            Label(x+8,y+96,width-16,25,appointed ? town.Temporary ? "Current work" : "Planning priority" : "Your role",16,true,Gold,titleFont);
+            Label(x+10,y+121,width-20,47,mayorPriority,Measure(mayorPriority,16,width-20).y>45 ? 14 : 16);
             if(appointed)
             {
                 var toggle=new Rect(x+3,y+180,width-6,52);
                 ActionPlate(toggle,toggle.Contains(pointer),quiet:true);
-                Label(x+5,y+182,width-104,44,town.Temporary ? "Planning paused" : "Automatic planning",17,true,Cream);
+                Label(x+5,y+182,width-104,44,"Automatic planning",17,true,Cream);
                 PlanningSwitch(x+width-98,y+185,town.Planning);
                 if(ActionAt(toggle,town.Temporary ? "Resume planning" : "Pause planning"))
                 {

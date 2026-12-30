@@ -1438,6 +1438,11 @@ namespace Hills
                     GuestAction("Families");
                     if(town.FamilyForecast().Adults!=9 || town.FamilyForecast().NextChild!=town.Children[0])
                         throw new Exception("Next worker at dawn");
+                    GuestAction("Households");
+                    if(!householdMembers.Exists(m=>m.child && m.index==0 && m.home==town.Sites[1]))
+                        throw new Exception("Missing child at the family cottage");
+                    Back();
+                    if(panel!=Panel.Families || page!=0) throw new Exception("Household Back");
                     Shot("NextWorker");
                     break;
                 case 8:
@@ -1465,6 +1470,28 @@ namespace Hills
                     if(town.FamilyForecast().Missing!=4 || town.FamilyForecast().Birth)
                         throw new Exception("Reserve tonight first");
                     Shot("FamilyShortfall");
+                    break;
+                case 10:
+                    Open(Panel.Ledger);
+                    GuestAction("Homes");
+                    GuestAction("Households");
+                    RefreshScreen();
+                    if(listLimit<=0 || page!=1 || householdMembers.FindAll(m=>m.index>=0).Count!=town.Villagers ||
+                        householdMembers.Exists(m=>m.index>=0 && m.home!=(m.child ? town.ChildHome(town.Children[m.index]) :
+                            town.HomeOf(town.Workers[m.index])))) throw new Exception("Household membership");
+                    Shot("Households");
+                    break;
+                case 11:
+                    ScrollInput(listArea,listLimit,ref householdOffset,new ListGesture {
+                        type=GestureType.ScrollWheel, mousePosition=listArea.center, delta=Vector2.up*100 });
+                    if(householdOffset!=listLimit) throw new Exception("Last home");
+                    Shot("LastHome");
+                    break;
+                case 12:
+                    GuestAction("Back to families");
+                    if(panel!=Panel.Families || page!=0) throw new Exception("Return to family forecast");
+                    Back();
+                    if(panel!=Panel.Ledger) throw new Exception("Return to ledger from households");
                     break;
             }
             return ProofAction.Hold;
