@@ -13,3 +13,17 @@ Choose the lowest stable face among already skilled, non-adventuring processors 
 ## Risks / Trade-offs
 
 Faster training may concentrate assignments. Compare otherwise identical solo and shared crews. The extra point and dialogue cadence are tuning. A last-moment active helper qualifies under the same finish rule as ordinary practice. A traveller en route does not. Revisit participation if playtests show abuse.
+
+## M1 player replay
+
+Use the Mac proof player and existing controls with matched seeded villages. Seed hammer experience for the teacher to avoid three unrelated builds. Capture the crew, both Details views, third greeting and walk. Use real construction, clock, conversation and checkpoint paths. Keep setup shortcuts explicit in evidence. No changes to ordinary gameplay.
+
+## M2.1 · Personal ambitions
+
+“I want to see what Marta hopes to do, help her take a walk, and hear her remember the day.” Use one short line inside the existing unspoken profile. Keep the introduction, second conversation, named teacher and household information. Use recurring conversations at the hall or inn for personal recollections. No new button, quest log, reward or compulsory job.
+
+Use names, as the seed shuffles identities across slots. Marta wants to share a woodland walk, Signe a garden visit, Ida a visit to the berry hut. Freja hopes to spend a break at home with a housemate. Erik wants to saw boards, Liv to bake bread, Nils to mill flour and Oskar to build a home. Other neighbours can share a visit to the first workplace in their existing interest profile. Allow a pending destination to break a tie between hobby choices, preserving household priority, work and journey limits.
+
+Observe real batch and construction completion and the existing shared conversation threshold. Store the first day and, for shared breaks, the companion's stable roster identity. Resolve the name even if the friend moves away. Never infer a past meeting from present assignments, stock, home or proximity. Validate the date, identity and kind of memory on same-build recovery. A later day cannot overwrite the first. Keep other starts and foreign build rejection intact.
+
+Compare matching and unrelated work, an interrupted meeting, a change of job, restore, and a repeated event. Replay the book and memory with the packaged player and compare the dock and joystick in portrait, landscape and desktop.
