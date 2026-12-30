@@ -10,3 +10,6 @@ The owner wants a complete interior treatment. Build the hall walls from the ext
 Use direct steering at the physical gate and inside at the door cell. Carry the held input through the existing visit transition. Leave overview, button access, other buildings, automated movement and inventory rules alone. Test both directions and passing across the entrance.
 
 The map and room joysticks have different centres in portrait. Track the original press through release. Walking out keeps the room bearing in world coordinates so the next step continues away from the door. Outside and Back preserve the previous map view.
+
+## Shared log racks
+Under decisions 18 and 27, give the entrance a pair of low timber cradles with iron bindings and cut ends. Reserve their narrow floor strips against walking and furnishing. Follow the same public total as Pack → Hall, capped visually with an exact number on selection. A resident may tap either rack or Logs and deliberately give or take one. Use the existing pack, seed, stock and accounting paths. The planner can look without moving goods. Preserve the doorway, chest picking and non-hall rooms.

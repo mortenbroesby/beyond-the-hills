@@ -822,6 +822,7 @@ namespace Hills
                     houses[i]=Reservation(site);
                     assembly[i]=default;
                     fields[i]=null;
+                    ShowStop(i,site);
                     continue;
                 }
                 houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome);
