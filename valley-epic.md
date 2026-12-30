@@ -1,6 +1,6 @@
 # A life in the valley
 
-[Next epic · A day in River Meadow](openspec/changes/grow-river-meadow-life/tasks.md)
+[Next epic · A day in River Meadow](openspec/changes/grow-river-meadow-life/tasks.md) · [Smarter villages · simulation infrastructure](openspec/changes/build-village-simulation/tasks.md)
 
 A player should be able to spend a week as one villager, come home to a settlement that has changed, and recognise how their own discoveries, tools and decisions helped. Starting as a builder should lead to the same opportunities. Neither route requires following a tutorial.
 
