@@ -237,6 +237,10 @@ Each valley has one [village hall](https://github.com/mortenbroesby/beyond-the-h
 
 Watch the stone pile shrink as the foundation goes in. Posts rise from the working edge, walls fill in as the stack of planks goes down and the roof closes in rows. Builders with hammers saw boards during framing and drive pegs in the other stages. Builders without a hammer push a plane along the board. A lone builder can lift a board into place. When helpers arrive, the crew spreads around the site and each builder works separately.
 
+**Teach a builder.** In Village, check **Details** for Build 3/3. Assign that neighbour and a beginner to the same project and request two builders. Both must be working on site when it finishes. The beginner gains two points instead of one, up to 3/3. Multiple teachers give the same bonus. Travelling crew members earn no practice.
+
+Afterwards, clear their appointments so they have time for a walk. In a founded River Meadow village, listen for the first teacher’s name on the learner’s third conversation with Runa, then every fourth conversation after that. When meeting counts and shared housing are tied, **Suggest a walk** favours a free teacher. They still need to spend time together to become friends.
+
 Open **Builders** at camp, at the hall or on an unfinished building. Choose a slot, browse neighbours with the arrows and tap **Assign**. **Automatic** clears the selected name. A busy builder finishes their trip and another neighbour can cover. **Limit** cycles from automatic staffing to one, two or three builders across the whole village. Reducing the limit clears names outside it. Existing jobs finish.
 
 Tap **Priority** on a project to cycle through five levels. For example, put a cottage above a warehouse to give it the next free builder and plank. If the cottage needs stone or has no path, work can continue elsewhere. Equal priorities follow placement order.
@@ -866,7 +870,7 @@ At the hall, open **Pack → Craft → Copper ingot**. Unload any packed copper.
 
 [Mine zinc from level two and gold at level three](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/GoldQuarry.png). Bring two logs to descend twice. All four metals draw from the same seam on each level. The trading post sells zinc for three coins and gold for nine per ore. Exchange tools at the hall to share the benefit. Fittings survive reforging. Recycling dismantles the tool and returns its fitting as an ingot.
 
-Open **Pack → Skills** to [compare trades](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Practice.png). Finish three buildings, fell three firs or complete three mining swings to become skilled in that trade. Skilled workers cut about a tenth off the work time. Practice stays with the person when they change jobs. For building and forestry, available workers with the right tool get first choice, then experience breaks ties.
+Open **Pack → Skills** to [compare trades](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Practice.png). Finish three buildings alone (fewer with a [teacher](#crews-and-storage)), fell three firs or complete three mining swings to become skilled in that trade. Skilled workers cut about a tenth off the work time. Practice stays with the person when they change jobs. For building and forestry, available workers with the right tool get first choice, then experience breaks ties.
 
 At the hall, select a neighbour who is available there to [give, take or swap tools](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Exchange.png). Iron stays with the tool. Packs stay with their owners. Try giving a neighbour an iron hammer before ordering a cottage.
 

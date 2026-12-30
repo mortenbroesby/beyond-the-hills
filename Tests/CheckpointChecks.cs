@@ -31,6 +31,22 @@ static class CheckpointChecks
             Check(!SettlementCheckpoint.Accepts(t,true),reason);
         }
 
+        var lesson=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
+        var learner=lesson.Workers[0];
+        learner.Practice[(int)Gear.Hammer]=2;
+        lesson.Workers[1].Practice[(int)Gear.Hammer]=Worker.Trained;
+        learner.BuildingTeacher=lesson.Workers[1].Face+1;
+        var saved=BreadRouteChecks.Copy(lesson);
+        Check(SettlementCheckpoint.Accepts(saved,true) && saved.Workers[0].BuildingTeacher==learner.BuildingTeacher,
+            "restore teacher");
+        learner.BuildingTeacher=learner.Face+1;
+        Check(!SettlementCheckpoint.Accepts(lesson,true),"self teaching");
+        learner.BuildingTeacher=Town.FaceSlots+1;
+        Check(!SettlementCheckpoint.Accepts(lesson,true),"missing teacher slot");
+        learner.BuildingTeacher=lesson.Workers[1].Face+1;
+        learner.Practice[(int)Gear.Hammer]=1;
+        Check(!SettlementCheckpoint.Accepts(lesson,true),"missing lesson credit");
+
         Reject(t=>t.Controlled=t.Workers.Count,"missing resident");
         Reject(t=>t.DayTick=-1,"invalid time");
         Reject(t=>t.Discovered=null,"missing terrain");

@@ -22,6 +22,11 @@ namespace Hills
         }
     }
 
+    public partial class Worker
+    {
+        public int BuildingTeacher; // First mentor's face plus one, zero until taught.
+    }
+
     public partial class Town
     {
         void BuildAtSite(Worker w,Site s,ref TickChanges changes)
@@ -148,10 +153,25 @@ namespace Hills
 
         public static void Release(List<Worker> workers,int finished)
         {
+            // Snapshot skill before anyone learns or leaves this crew.
+            Worker teacher=null;
+            foreach(var w in workers)
+                if(w.SiteIndex==finished && w.Task==Work.Processing && !w.Adventurer &&
+                    w.Practice[(int)Gear.Hammer]==Worker.Trained && (teacher==null || w.Face<teacher.Face))
+                    teacher=w;
+
             foreach(var builder in workers)
             {
                 if(builder.SiteIndex!=finished) continue;
-                if(builder.Task==Work.Processing) builder.Learn(Gear.Hammer);
+                if(builder.Task==Work.Processing)
+                {
+                    if(teacher!=null && !builder.Adventurer && builder.Practice[(int)Gear.Hammer]<Worker.Trained)
+                    {
+                        if(builder.BuildingTeacher==0) builder.BuildingTeacher=teacher.Face+1;
+                        builder.Learn(Gear.Hammer);
+                    }
+                    builder.Learn(Gear.Hammer);
+                }
                 if(builder.Task==Work.Processing || builder.Task==Work.Out) builder.GoHome();
             }
         }

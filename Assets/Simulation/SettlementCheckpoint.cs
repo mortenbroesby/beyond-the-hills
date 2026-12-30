@@ -143,6 +143,8 @@ namespace Hills
                         (w.SiteIndex<0 || t.DayTick<Town.NightTick && (!t.NeighboursOpen || t.DayTick>=Town.WakeWindow))) ||
                     (w.PersonalGrain && (!w.CarriesSeed || w.Cargo!=Good.Grain)) ||
                     w.Practice?.Length!=4 ||
+                    (w.BuildingTeacher!=0 && (w.Adventurer || !t.InRoster(w.BuildingTeacher-1) ||
+                        w.BuildingTeacher-1==w.Face || w.Practice[(int)Gear.Hammer]<2)) ||
                     (w.Carpenter && (w.Adventurer || w.Practice[(int)Gear.Hammer]!=Worker.Trained)) ||
                     w.Practice[0]!=0 || Array.Exists(w.Practice,n=>n<0 || n>Worker.Trained) ||
                     (w.CarriesSeed && !stacking && w.Task!=Work.DeliverFood && w.Task!=Work.CarrySheaf && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
