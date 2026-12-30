@@ -316,6 +316,12 @@ Passed outdoor-work at 1280×720, 390×844 and 844×390 in the packaged Mac play
 
 ### Service checks within W3
 
-- [ ] S1 Follow one plank to the bench and one bundle to the tavern. Check refusal, hands, tool, stroke, interruption, restore and delivery.
-- [ ] S2 Verify actual school attendance and a meal from the street and room, including bread reserve and dismissal.
-- [ ] S3 Audition the three sounds, inspect matched angles and phone layouts, and repeat affected player replays.
+- [x] S1 Follow one plank to the bench and one bundle to the tavern. Check refusal, hands, tool, stroke, interruption, restore and delivery.
+- [x] S2 Verify actual school attendance and a meal from the street and room, including bread reserve and dismissal.
+- [x] S3 Audition the three sounds, inspect matched angles and phone layouts, and repeat affected player replays.
+
+**Service replay.** In a controlled River Meadow settlement, order a table and seats for the tavern. The [joiner](../../../captures/WorkShifts/ServiceStroke.jpg) stood on the raised floor with both hands within 2 cm of the grips. The first trial caught the feet below the bench floor. Moving the bench back left space for the stance. Pause and rotate in eight 45° steps. [Suspend](../../../captures/WorkShifts/ServiceClosed.jpg) to recover the plank. Restore mid-cut with reduced motion and turn it off again. The scrape stayed silent until a new stroke. Follow the [packed set](../../../captures/WorkShifts/ServiceBundle.jpg) to delivery. Five public planks became four.
+
+Compare [supper reserved](../../../captures/WorkShifts/ServiceTables.jpg) with [one loaf to spare](../../../captures/WorkShifts/ServiceGuests.jpg). Two guests [shared the loaf](../../../captures/WorkShifts/ServiceMeal.jpg) with one table sound, leaving supper intact. The [tower](../../../captures/WorkShifts/ServiceStudying.jpg) lit on arrival and went dark on dismissal. The [scholar](../../../captures/WorkShifts/ServiceStudy.jpg) earned knowledge. Muting the next arrival suppressed the page turn. All three suspended sites showed crossed stands.
+
+ProofMac passed service-work at 1280×720, 390×844 and 844×390. Desktop replays passed joinery, interior-work, after-work, village-rooms, workshop-stops, trade-contacts, outdoor-work, furnace-contacts, bridge-margin and berry-stall. Auditioned the plane, page and table effects separately. The player checks count source playback. Web, physical phones and the busy settlement mix remain untested. W3 and W4 remain open.
