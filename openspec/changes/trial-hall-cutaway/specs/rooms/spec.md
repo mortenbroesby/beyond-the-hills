@@ -59,3 +59,10 @@ The village hall SHALL keep the resident’s on-screen scale and chosen zoom acr
 #### Scenario: Change magnification indoors
 - **WHEN** the resident zooms inside and walks out
 - **THEN** the outside view continues at the newly selected zoom and the controls still reach the visible furniture
+
+### Requirement: Hall chest proportions
+The hall SHALL keep shared and private chests recognizable at resident zoom within their two-cell footprints.
+
+#### Scenario: Select a larger chest
+- **WHEN** a resident looks at the hall storage after crossing the threshold
+- **THEN** the chests regain their earlier width relative to the resident and selecting any lid still reaches its own inventory at all four bearings

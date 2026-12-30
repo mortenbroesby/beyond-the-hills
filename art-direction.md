@@ -180,6 +180,8 @@ Compare the same village at [noon](https://github.com/mortenbroesby/beyond-the-h
 
 ## Building interiors
 
+Compare the village hall chests at walking zoom [before](captures/HallCutaway/ThresholdInside.png) and [after resizing](captures/HallCutaway/ChestScale.png). Each still occupies two cells in the [hall overview](captures/HallCutaway/ChestOverview.png).
+
 When following a resident, keep their scale through the hall doorway. Compare [outside](captures/HallCutaway/ThresholdOutside.png) and [inside](captures/HallCutaway/ThresholdInside.png), then [zoom out indoors](captures/HallCutaway/ThresholdWide.png) and [walk out](captures/HallCutaway/ThresholdExit.png). The visitor can zoom with the wheel or pinch to see more of the room. The village inspector still fits the whole floor. Earlier rack and architecture views below show the original framing.
 
 The hall now has [two timber racks](captures/HallCutaway/StockedHall.png) along the side walls. Face the cut ends toward the entrance and leave the floor clear between them. Compare [empty cradles](captures/HallCutaway/EmptyRacks.png) and [one log taken](captures/HallCutaway/HallLogs.png). The racks show up to sixteen logs from shared storage. Tap either rack or Logs to see the total and move one log. At the gate use Pack → Hall stores to take logs or select a log in the pack to give it.
