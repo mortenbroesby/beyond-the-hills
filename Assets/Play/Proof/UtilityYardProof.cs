@@ -538,7 +538,11 @@ namespace Hills
                         throw new Exception("Lost cell or protection");
                     var restored=town.Sites.Find(s=>s.Feeder);
                     if(world.CheckMillGrip(restored)!=savedMillGrip) throw new Exception("Feed jumped on restore");
+                    nature=true;
+                    FrameWorkshop(restored.X,restored.Z,3.8f);
+                    if(world.TradeContacts.saw!=0) throw new Exception("Feed noise on restore");
                     for(int i=0;i<1600 && town.Available(Good.Plank)<yardPlanks+2;i++) Advance(.05f);
+                    if(world.TradeContacts.saw<3) throw new Exception("Silent automatic feed");
                     InspectPad(Machine.Generator);
                     if(town.Available(Good.Plank)<yardPlanks+2 || TrialPad(Machine.Generator).Logs!=1 ||
                         TrialPad(Machine.Generator).Fuel!=Town.LogEnergy-10*(Town.FeedDuration*restored.MadeToday/2+restored.FeedTicks))

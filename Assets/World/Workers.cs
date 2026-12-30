@@ -465,7 +465,7 @@ namespace Hills
             public float WheelAngle;
             public FoodTrip Food;
             public MeshRenderer Dish;
-            public int HarvestTimer;
+            public int HarvestTimer,AxeLeft;
             public bool ShowingGrain;
             public MeshFilter Filter,ToolFilter;
             public Vector2 Previous, Velocity;
@@ -819,6 +819,15 @@ namespace Hills
                 }
                 bool felling=clearing!=null || w.Task==Work.Chop && w.X==w.PickupX && w.Z==w.PickupZ;
                 actor.Cutting=felling && clearing==null;
+                if(actor.Cutting)
+                {
+                    // The axe edge first reaches the bark with one tick left.
+                    int period=w.WorkTicks(Gear.Axe,Town.StrikeTicks);
+                    if(actor.AxeLeft>w.Timer && actor.AxeLeft-w.Timer<=period &&
+                        (actor.AxeLeft+period-2)/period!=(w.Timer+period-2)/period)
+                        TradeContact(TradeSound.Axe,new Vector2(w.PickupX,w.PickupZ),town.Sites[w.SiteIndex]);
+                }
+                actor.AxeLeft=actor.Cutting ? w.Timer : 0;
                 bool chopping=felling || (town.Controlled==i && w.Task==Work.Manual && town.ChopTicks>0);
                 var workplace=w.Task is Work.Fire or Work.Processing ? town.Sites[w.SiteIndex] : null;
                 bool firing=w.Task==Work.Fire && town.FurnaceOperator(workplace)==w;

@@ -45,3 +45,16 @@ The game SHALL make current work, its physical handoffs and the end of a shift o
 - **THEN** the input leaves the waiting shelf for the work surface, grinding follows mill work, and kneading precedes loaves in the hot oven
 - **AND** both views show the same phase even after a restore, and a suspended batch returns its input with no finished goods or continuing work sounds
 - **AND** completion shows the actual yield including researched bonuses, counting any immediate pickup only once
+
+### Requirement: Hear nearby timber and quarry work
+
+The game SHALL mark an axe bite, sawing through wood and a skip taking its load with distinct sounds local to the work.
+
+#### Scenario: Listen at work
+- **WHEN** a resident cuts a tree, a working saw cuts the delivered log or the quarry skip takes on stone or copper
+- **THEN** the contact is audible nearby at the corresponding movement or production phase
+- **AND** an empty or stopped machine, a distant camera, a muted player and paused time produce no new contact
+
+#### Scenario: Return during a job
+- **WHEN** the player restores a shift, changes the view or uses reduced motion
+- **THEN** completed contacts are not replayed and the remaining work still corresponds to the same worker, load and production timer

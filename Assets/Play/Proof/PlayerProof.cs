@@ -2919,6 +2919,7 @@ namespace Hills
                 "meadow-map" => (0,12),
                 "interface-motion" => (0,114),
                 "satin-menu" => (0,8),
+                "adventure-ui" => (0,13),
                 "recovery" => (0,28),
                 "chest-transfer" => (393,396),
                 "warehouse-chests" => (426,436),
@@ -3043,6 +3044,7 @@ namespace Hills
                 "bread-staff" => (540,544),
                 "bread-route" => (544,549),
                 "orders" => (1816,1822),
+                "trade-contacts" => (0,11),
                 "trade-shift" => (1802,1819),
                 "bread-shift" => (800,1802),
                 "bread-count" => (0,1000),
@@ -3203,6 +3205,7 @@ namespace Hills
                 frame++;
                 var action=scenario switch
                 {
+                    "adventure-ui" => CheckAdventureUi(frame),
                     "role-tab" => CheckRoleTab(frame),
                     "fjord-clock" => CheckFjordClock(frame),
                     "meadow-map" => CheckMeadowMap(frame),
@@ -3326,6 +3329,7 @@ namespace Hills
                     "bridge-margin" => CheckBridgeMargin(frame),
                     "orientation" => CheckOrientation(frame),
                     "orders" => CheckOrders(frame-1816),
+                    "trade-contacts" => CheckTradeContacts(frame),
                     "trade-shift" => CheckTradeShift(frame-1802),
                     "bread-shift" => CheckBreadShift(frame-800),
                     "bread-count" => CheckBreadCount(frame),
