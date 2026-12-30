@@ -1,0 +1,24 @@
+## ADDED Requirements
+
+### Requirement: Voluntary recurring mill trips
+
+Runa SHALL be able to keep a route between the hall and Nils active after agreeing to mill grain and claiming his gift, without surrendering ownership of her pack.
+
+#### Scenario: Choose another round
+- **WHEN** Runa starts mill rounds
+- **THEN** the journal offers the next leg according to public grain, carried goods, the order at the mill and available room
+- **AND** timed requests remain reachable and opening a card or walking never moves stock
+
+#### Scenario: Bring flour home
+- **WHEN** Runa explicitly exchanges a carried flour for the next grain at the hall
+- **THEN** both personal and shared quantities and the village ledger change once in opposite directions
+- **AND** the route remains active for another paid batch without repeating the gift
+
+#### Scenario: Interrupted or unavailable
+- **WHEN** grain runs out, the pack fills, the player switches roles, leaves the hall or repeats the exchange
+- **THEN** a failed exchange transfers neither good, a waiting sack stays available and the ordinary single transfers still work when eligible
+
+#### Scenario: End or resume the route
+- **WHEN** Runa stops the rounds on either leg or during grinding
+- **THEN** carried supplies, the agreement, a paid batch and shared stock remain intact
+- **AND** same-build recovery preserves the choice and current work, and rejects a route before the agreement or gift

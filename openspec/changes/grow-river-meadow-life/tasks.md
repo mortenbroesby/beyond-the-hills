@@ -558,3 +558,9 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 [Compare A and B](../../../captures/MeadowPlaces/README.md). A is the reviewed tree in #623 at 6cac9e9d. The first treatment left most of the broad grey slope unchanged. The second keeps bare stone in patches. The bright flecks along the shallows are easier to see against a darker pool. Grass interrupts the verge while the road centre stays continuous. The clearing differs little. No change to tree distribution or walking. The owner decision remains open.
 
 **Replay.** In an isolated checkout of 6cac9e9d, record ProofMac `places` for A. Apply [the trial](river-edge.patch) from the repository root with `git apply openspec/changes/grow-river-meadow-life/river-edge.patch` using the patch from this review. Rebuild ProofMac for B and use a separate output directory. Both local B builds passed `places`, `river` and `bridge-margin`. Inspected all eight bearings per place and scale for the final pair. Compared the reapplied shader byte for byte with the trial, restored the original and checked `git diff --exit-code origin/main -- Assets`. The patch lives outside Assets. No regular, Web, hardware phone, seasonal or performance acceptance in this trial.
+
+### Repeated journeys within 5.1.1
+
+- [ ] Rounds 1 Verify opt-in, exchange, ledger, shortages, role changes, cancellation on either leg, pending work and recovery.
+- [ ] Rounds 2 Connect the mill card to the journal. Keep single transfers, the gift, the mill and urgent requests intact.
+- [ ] Rounds 3 Replay from Runa’s opening through two further paid deliveries, inspect desktop and both phone layouts, and verify recovery and the dock.
