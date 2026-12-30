@@ -24,3 +24,5 @@ The owner wants the lamp closer to its original painted appearance while retaini
 
 ## Scattered fireflies
 The owner wants more glowing points scattered across the night painting while keeping the softer lamp.
+
+The owner refined this choice to keep the scattered fireflies but remove sparks rising from the glass.

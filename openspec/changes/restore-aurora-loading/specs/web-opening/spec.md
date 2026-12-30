@@ -19,7 +19,7 @@ The night loading scene SHALL anchor its warm light to Runa’s painted lantern.
 
 #### Scenario: Rotate while loading
 - **WHEN** the loading viewport changes between tall portrait, short portrait, landscape and desktop
-- **THEN** the halo remains centred on the painted lamp and the lights rise from it
+- **THEN** the halo remains centred on the painted lamp and no sparks emerge from the glass
 - **AND** the glow does not intercept the music or retry controls
 
 #### Scenario: Steady lantern

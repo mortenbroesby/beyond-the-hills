@@ -28,3 +28,5 @@ Inspected the original, #645 and revised Chrome renders at the bright 81% flicke
 - [x] Check the distribution and movement in both crops, reduced motion and startup recovery.
 
 Chrome startup recovery passed with both banks in view at six sizes, including rotation. Inspected 390×844, 844×390 and 1280×720. The comparison showed staggered light levels in motion and zero running animations under reduced motion. The existing lamp, controls and startup behaviour are unchanged. Physical Safari and a fresh Unity export remain untested.
+
+- [ ] Verify that only the halo flickers at the lamp and the separate bank fireflies remain.
