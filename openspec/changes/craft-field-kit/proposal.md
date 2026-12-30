@@ -20,3 +20,7 @@ Unity presentation and player checks only. Preserve decision 27, existing mail a
 ## Phone rim follow-up
 
 The owner’s portrait capture shows a step across the sky clock, two competing rims at the Village switch and a pinched shoulder above the boot. Fair these joins and reduce the visible Village and Runa switch by about five percent.
+
+## Selection follow-up
+
+The owner identified a mismatched selection outline on Runa and other buttons. Align keyboard and pointer feedback with the visible controls across the shared UI.

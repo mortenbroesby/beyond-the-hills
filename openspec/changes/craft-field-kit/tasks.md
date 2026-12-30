@@ -16,3 +16,8 @@ Ran python3 Tools/check-openspec.py origin/main and openspec validate --all --st
 
 - [ ] 2.1 Align the clock and navigation, fit the smaller Village and Runa faces and preserve role gestures.
 - [ ] 2.2 Ease the joystick shoulder into the Field kit and inspect packaged portrait, landscape and desktop views.
+
+## 3. Focused controls
+
+- [ ] 3.1 Match focus feedback to both role faces and shared screen and satin actions.
+- [ ] 3.2 Inspect focus transfer in packaged views and verify unchanged gestures and commands.
