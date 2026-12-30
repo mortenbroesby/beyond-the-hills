@@ -21,3 +21,9 @@ The hall and windmill SHALL retain the outdoor personal HUD when crossing their 
 - **WHEN** a walking visitor crosses the threshold
 - **THEN** the live scenery aligns with the approach without the village inspector's blur or vignette
 - **AND** other residents remain in view while the visitor appears only once
+
+#### Scenario: The same field kit
+- **WHEN** Runa walks from River Meadow into either modeled building
+- **THEN** Pack, Actions, Work and the contextual gathering control retain their outdoor art, positions and controls
+- **AND** Outside and the local stock action take the nearby slots, with chest placement under Actions
+- **AND** dismissing Actions or Work leaves Runa inside

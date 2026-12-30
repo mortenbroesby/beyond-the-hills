@@ -21,3 +21,7 @@ The sharper still fixed the blur but the matched River Meadow approach exposed a
 ## Foreground depth
 
 The live comparison exposed the cutaway drawing over residents in front of the sill. Share orthographic depth at the room scale so moving neighbours can cross in front of the cutaway. Check that the floor stays above the ground and the visitor remains readable.
+
+## Use the field kit itself
+
+The first pass copied the field kit frame but replaced its commands. Render the same quick bar and work controls on both sides. Suppress outdoor targeting inside. Offer the door and local goods where nearby people and entrances normally appear. Actions opens the familiar menu with a local Build command. Only an explicit outdoor task should leave the room.

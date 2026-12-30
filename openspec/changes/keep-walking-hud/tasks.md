@@ -5,3 +5,4 @@
 - [ ] 1.4 Match approach scenery and verify the current River Meadow HUD on both sides.
 - [ ] 1.5 Verify live surroundings during personal visits and restoration on exit.
 - [ ] 1.6 Inspect foreground neighbours and floor clearance in matched player views.
+- [ ] 1.7 Compare the actual field kit on both sides and exercise its controls indoors.
