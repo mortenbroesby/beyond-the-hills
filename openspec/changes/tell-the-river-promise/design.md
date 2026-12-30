@@ -11,3 +11,7 @@ Use the approved portrait triptychs and matching landscape compositions. Show th
 Check focal crops, gutters, caption contrast and safe controls on portrait, short landscape and desktop. Keep the score separate from nature effects. Defer the winter letter, later story callbacks and voice acting.
 
 Owner art revision. Match the Lantern Inn and FjordStories0 dialogue portraits, including Runa’s freckles and Signe’s short dark bob and braided headband. Preserve natural proportions, expressive faces, fine painted wool and understated outlines. Avoid photographic realism and broad cartoon exaggeration.
+
+## Story and motion revision
+
+Supersede the imagined landing. Keep the two friends together at the farewell, then jump eleven winters to the flood. Let the player read Signe’s request before seeing Runa respond. Match the entire boat scene to the painted cast, including the setting, clothes, wood and river. Compose a medium shot rather than isolating the hands. Alternate eased pushes and reveals with travel between focal points. Keep captions still and hold the final landing in the actual game world.
