@@ -10,3 +10,12 @@ Standard inspector buttons SHALL use subtle satin shading and fine edges with di
 #### Scenario: Inspect a sawmill on a short screen
 - **WHEN** the player inspects a sawmill in landscape
 - **THEN** its input, output, report shortcut and management controls remain accessible with the same button roles as the bakery
+
+### Requirement: Enter from the portrait
+The Village inspector SHALL offer a compact door icon on the portrait of an enterable building while retaining a named Inside command and a target of at least 44 logical units on both axes.
+#### Scenario: Visit the bakery
+- **WHEN** a player presses the portrait door
+- **THEN** the selected room opens and Back leaves it
+#### Scenario: Outdoor workplace
+- **WHEN** a player selects a sawmill
+- **THEN** no room entry badge appears
