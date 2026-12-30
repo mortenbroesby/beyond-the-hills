@@ -91,6 +91,15 @@ namespace Hills
         // Ground callbacks always target the current world.
         readonly HashSet<string> pendingArt=new();
 
+        Texture2D SceneryDetail(string key)
+        {
+            if(details.TryGetValue(key,out var image)) return image;
+            if(!pendingArt.Contains(key))
+                StartCoroutine(DownloadArt(key,t=> { if(world) world.FinishScenery(key,t); }));
+            // An absent manifest entry cannot deliver a later update.
+            return pendingArt.Contains(key) ? null : Resources.Load<Texture2D>(key);
+        }
+
         IEnumerator DownloadArt(string key,System.Action<Texture2D> apply)
         {
             string url=ValleyArtUrl(key);
@@ -111,6 +120,7 @@ namespace Hills
                 yield break;
             }
             pendingArt.Remove(key);
+            if(world) world.FinishScenery(key,null);
             Debug.LogWarning("Keeping the local preview for "+key);
         }
 #endif

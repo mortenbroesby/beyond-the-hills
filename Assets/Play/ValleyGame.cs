@@ -62,7 +62,7 @@ namespace Hills
             back.cullingMask=0;
             back.clearFlags=CameraClearFlags.SolidColor;
             back.backgroundColor=Pine;
-            LoadArt();
+            LoadControls();
             music=PlayerPrefs.GetInt(MusicKey,1)!=0;
             nature=PlayerPrefs.GetInt(NatureKey,1)!=0;
             lightOptions=ReadLighting(LightingKey);
@@ -90,6 +90,9 @@ namespace Hills
             if(restore!=null) saved=temporary ? ValleySave.Parse(JsonUtility.ToJson(restore),true) : ValleySave.Load();
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
             world.Lighting=lightOptions;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            world.RequestScenery=SceneryDetail;
+#endif
             world.Init(town);
             DetailLandscape();
             world.BeginAtmosphere();
