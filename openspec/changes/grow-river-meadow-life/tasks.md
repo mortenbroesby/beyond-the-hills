@@ -229,3 +229,9 @@ The same Unity 6000.3.31f1 ProofMac build passed `interior-work`, `room-supplies
 **Hands and loads.** In separate controlled scenes eight neighbours [lifted their bowls](../../../captures/BreadJourney/SupperLift.jpg) from four loaves. Both palms followed the rim. [Packed portions](../../../captures/BreadJourney/SupperPacked.jpg) left all four loaves in store. The [porter](../../../captures/BreadJourney/SupperPorter.jpg) kept both hands on the handles and flour in the cart. The serving is a record of food already allocated. It cannot be moved into stock.
 
 **Scope.** The player passed at 390×844, 844×390 and 1280×720. The [front of the hall](../../../captures/BreadJourney/SupperTable8.jpg) shows the meal clearly. The roof hides diners from behind. Checked eight angles at the hall and cart, reduced motion, mute, pause, recovery and dismissal. Replayed bread-shift, grain-bind, bread-work, food-cart, household-day, childhood and meals on desktop. Audio checks cover local playback triggers. Speaker balance, physical touch and Web were not tested. See 3.1.2 for exact transfer counts.
+
+### Checks within 3.1.2
+
+- [ ] A1 Compare each location, loaded resident and batch with public totals and daily movement on single ticks.
+- [ ] A2 Pause before and after each change of hands in the player. Verify interrupted delivery through recovery and compare a short supper with actual diners.
+- [ ] A3 Recheck the full shift and related journeys, record paired frames and counts, and link the checks.

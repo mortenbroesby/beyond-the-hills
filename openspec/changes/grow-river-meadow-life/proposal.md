@@ -55,3 +55,7 @@ Engineering workshops and other two-by-two works use their own equipment placeme
 ### The last handoff at supper
 
 Show each recorded serving at the diner. Keep children at the doorway through collection. Respect work in progress, make a missed meal distinct, and preserve the automatic allocation and exact consumption under decisions 17, 18, 20 and 27.
+
+### 3.1.2 · Account for each handoff
+
+The five-tick bread shift compares aggregate shelf counts. A misplaced item, a duplicate between samples or an incorrect hall spend can escape. Exercise single-tick transfers through the player, with a matching independent count of public food. Decisions 02, 12, 17, 20, 24 and 27. Preserve recipes, ownership, menus, saves and controls.
