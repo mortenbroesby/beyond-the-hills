@@ -450,8 +450,12 @@ namespace Hills
                     EnterRoom(town.Sites[0]);
                     GuestAction("Journal");
                     if(panel!=Panel.Lantern) throw new Exception("Indoor journal");
-                    LeaveInnPage();
-                    if(!WalkingHud || !journalVisible) throw new Exception("Return from journal");
+                    town.Mill=MillStage.Repaired;
+                    town.ReadLetter(Letter.Nils);
+                    var roomBeforeJournal=visit;
+                    GuestAction("Archive");
+                    GuestAction("Close journal");
+                    if(!WalkingHud || visit!=roomBeforeJournal || !journalVisible) throw new Exception("Return from journal");
                     GuestAction("Map");
                     Back();
                     if(!WalkingHud) throw new Exception("Return from map");

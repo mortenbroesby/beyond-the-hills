@@ -10,6 +10,6 @@
 
 ## Verification
 
-Built with `ValleyBuild.ProofMac`. Ran `chest-scale` and `rack-transfers` at 390×844, 844×390 and 1280×720. The [player views](../../../art-direction.md#building-interiors) cover the lower-left thumb base during entry and release, the nearby controls, local stock, the desktop dock and the windmill. The checks exercise a held gesture, camera scale, rotation, pack, map, journal, Work dismissal and Garden selection across separate simulation frames, gathering menu, people, chest preview and village view. Phone layouts use simulated touch. Physical phone, WebGL and frame timing remain unverified.
+Built with `ValleyBuild.ProofMac`. Ran `chest-scale` and `rack-transfers` at 390×844, 844×390 and 1280×720. The [player views](../../../art-direction.md#building-interiors) cover the lower-left thumb base during entry and release, the nearby controls, local stock, the desktop dock and the windmill. The checks exercise a held gesture, camera scale, rotation, pack, map, journal archive dismissal, Work dismissal and Garden selection across separate simulation frames, gathering menu, people, chest preview and village view. Phone layouts use simulated touch. Physical phone, WebGL and frame timing remain unverified.
 
 Ran `python3 Tools/check-openspec.py origin/main` and `openspec validate --all --strict`. Review the threshold feel on a phone before expanding to another room.

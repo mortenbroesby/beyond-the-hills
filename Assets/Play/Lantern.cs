@@ -73,7 +73,12 @@ namespace Hills
             else if(innPage is InnPage.Inbox or InnPage.Archive or InnPage.Requests or InnPage.StoneBook or InnPage.Care or InnPage.Market or InnPage.Angling or InnPage.Gems) innPage=InnPage.Journal;
             else if(innPage==InnPage.Bed) innPage=InnPage.Door;
             else if(innPage is InnPage.Stories or InnPage.Stones) innPage=InnPage.Table;
-            else if(WalkingInCutaway) ReturnToWalk();
+            else CloseJournal();
+        }
+
+        void CloseJournal()
+        {
+            if(WalkingInCutaway) ReturnToWalk();
             else CloseTrail();
         }
 
@@ -97,7 +102,7 @@ namespace Hills
                 Rule(x+16,y+height-69,338);
                 bool close=readOrigin!=InnPage.Door;
                 if(MailButton(x+14,y+height-58,close ? 144 : 342,"Back")) { LeaveInnPage(); return; }
-                if(close && MailButton(x+164,y+height-58,192,"Close journal")) { if(WalkingInCutaway) ReturnToWalk(); else CloseTrail(); return; }
+                if(close && MailButton(x+164,y+height-58,192,"Close journal")) { CloseJournal(); return; }
                 y+=12;
             }
             else
