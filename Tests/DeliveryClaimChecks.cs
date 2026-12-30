@@ -43,17 +43,47 @@ static class DeliveryClaimChecks
     static void DivertedGrain()
     {
         var t=BreadRouteChecks.Chain(true);
+        t.Sites[1].Number=12;
         for(int i=0;i<1800 && t.Workers[6].Task!=Work.DeliverFood;i++) t.Tick(.05f);
+        Check(t.FoodPickupNumber(t.Workers[6])==12,"Loaded grain must identify the farm");
         Check(t.Workers[6].Cargo==Good.Grain && t.Claims.FoodReceiverBusy(2) &&
             t.Claims.Inbound(Good.Grain)==0,"Grain belongs to the mill route");
         t.Suspend(1);
         t.Suspend(2);
+        t.Sites[1]=new Site {Kind=Kind.Farm,X=-5,Z=-5,Number=17,Complete=true,Suspended=true};
         t=BreadRouteChecks.Copy(t);
+        Check(t.FoodPickupNumber(t.Workers[6])==12,"Replacement farm cannot own an older sack");
         Check(!t.Claims.FoodReceiverBusy(2) && t.Claims.Inbound(Good.Grain)==1 && t.Available(Good.Grain)==0 &&
             t.Carried(Good.Grain)==1 && t.Reserved(Good.Grain)==0,"Restore one diverted sack");
         for(int i=0;i<1800 && t.Carried(Good.Grain)>0;i++) t.Tick(.05f);
         Check(t.Claims.Inbound(Good.Grain)==0 && t.Available(Good.Grain)==1 && t.GrainSeeds==1,
             "Diverted sack becomes stored stock once");
+        Check(t.Workers[6].FoodOrigin==0,"Hall deposit clears the origin");
+
+        t=BreadRouteChecks.Chain(true);
+        var mill=t.Sites[2];
+        mill.Number=21;
+        mill.Ready=Good.Flour;
+        mill.ReadyCount=1;
+        var carrier=t.Workers[6];
+        var oven=t.Sites[3];
+        Check(t.WaitingForFlour(3) && t.UnclaimedFlour()==mill,"Idle oven and available mill");
+        oven.Suspended=true;
+        Check(!t.WaitingForFlour(3),"Closed ovens do not request flour");
+        oven.Suspended=false;
+        oven.Ready=Good.Bread;
+        oven.ReadyCount=1;
+        Check(!t.WaitingForFlour(3),"Clear the bread rack before requesting flour");
+        oven.Ready=Good.None;
+        oven.ReadyCount=0;
+        FoodDelivery.Begin(carrier,mill,t.Sites,3);
+        Check(!t.WaitingForFlour(3) && t.UnclaimedFlour()==null,"Assigned sack covers the order before collection");
+        Check(t.FoodPickupNumber(carrier)==21 && carrier.FoodOrigin==0,"Empty pickup uses its reservation");
+        FoodDelivery.Load(carrier,mill,t.Sites);
+        Check(!t.WaitingForFlour(3),"Claim stays with the loaded carrier");
+        FoodDelivery.HandOff(carrier,t.Sites,ref t.GrainSeeds);
+        Check(!t.WaitingForFlour(3),"Local input covers the batch");
+        Check(carrier.FoodOrigin==0,"Direct delivery clears the origin");
     }
 
     static void Timber()

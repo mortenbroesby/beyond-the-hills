@@ -47,6 +47,40 @@ namespace Hills
             SiteButton(MapCommand.DoneOrders,x+161,y+271,155,"Done",true);
         }
 
+        string DeliveryStatus(Site s)
+        {
+            if(s.Suspended) return s.Kind==Kind.Bakery || !s.Complete ? "Suspended" : null;
+            if(!s.Complete)
+            {
+                if(site<=0 || s.Clearing || s.PersonalHome) return null;
+                var incoming=town.ProjectIncoming(site);
+                var left=new BuildingCost(s.Kind)-new BuildingCost(s.Planks,s.Stones)-incoming;
+                if(incoming.Planks+incoming.Stone==0 && left.Planks+left.Stone==0) return null;
+                string material=incoming.Planks>0 ? "1 plank" : "1 stone";
+                string source=s.Status;
+                if(incoming.Planks+incoming.Stone>0) source=material+" from stores";
+                else if(town.ConstructionStop(site)==WorkshopStop.Blocked)
+                {
+                    bool timber=left.Planks>0;
+                    source=town.Available(timber ? Good.Plank : Good.Stone)==0 ?
+                        (timber ? "No planks in stores" : "No stone in stores") :
+                        (timber ? "Timber reserve" : "Sawmill reserve");
+                }
+                string due=left.Planks>0 && left.Stone>0 ? left.ToString() :
+                    left.Planks>0 ? left.Planks+(left.Planks==1 ? " plank" : " planks") :
+                    left.Stone>0 ? left.Stone+" stone" : "";
+                return source+"\n"+(due=="" ? "Last load on the way" : "To send · "+due);
+            }
+            if(s.Kind!=Kind.Bakery) return null;
+            foreach(var w in town.Workers)
+                if(w.SiteIndex==site && DeliveryLines(w) is { } trip)
+                    return w.Name+(w.Task==Work.FetchFood ? " collecting flour" : " · 1 flour sack")+"\n"+trip.route;
+            if(!town.WaitingForFlour(site)) return null;
+            if(town.Available(Good.Flour)>0) return "Needs 1 flour sack\nWaiting for stores";
+            var mill=town.UnclaimedFlour();
+            return "Needs 1 flour sack\n"+(mill==null ? "Awaiting milling" : "Ready at "+SiteName(mill));
+        }
+
         string OrderActivity(Site s)
         {
             var current=town.Workers.Find(w=>w.SiteIndex==site && w.Task is not (Work.Rest or Work.Sleeping or Work.Visit));
@@ -316,8 +350,8 @@ namespace Hills
                 bool shed=s.Kind==Kind.Woodcutter;
                 bool timber=shed || s.Kind==Kind.Sawmill;
                 var pack=town.Workers[town.Controlled];
-                Heading(RoomName(s),shed ? $"Rack {s.Logs}/{Site.LogCapacity}" :
-                    mill ? s.Status : timber ? $"Logs {s.Logs}/{town.MillCapacity}  ·  Planks ready {s.ReadyCount}" : s.Status);
+                Heading(RoomName(s),DeliveryStatus(s) ?? (shed ? $"Rack {s.Logs}/{Site.LogCapacity}" :
+                    mill ? s.Status : timber ? $"Logs {s.Logs}/{town.MillCapacity}  ·  Planks ready {s.ReadyCount}" : s.Status));
                 bool forge=s.Kind==Kind.Blacksmith;
                 if(forge)
                 {
@@ -353,7 +387,7 @@ namespace Hills
                 bool timber=s.Kind==Kind.Warehouse;
                 var resident=town.Workers[town.Controlled];
                 string storage=$"Village logs · {town.Available(Good.Log)}";
-                Heading(site==0 && town.OpeningDay>0 ? "Great Stave Hall" : RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.IsHome ? Household() : s.Kind==Kind.Hall ? "Village stores" : s.Status);
+                Heading(site==0 && town.OpeningDay>0 ? "Great Stave Hall" : RoomName(s),timber ? $"{storage} · Pack {resident.Count(Good.Log)}" : s.IsHome ? Household() : s.Kind==Kind.Hall ? "Village stores" : DeliveryStatus(s) ?? s.Status);
                 SiteButton(gate ? MapCommand.Enter : MapCommand.Walk,x,y+98,316,
                     gate ? (BuildingModel.HasInterior(s.Kind) ? "Enter " : "Manage ")+RoomName(s) : "Walk to door",true);
                 if(site==0 && town.VisitorWaiting) Label(x,y+150,316,44,town.VisitorName+" waits in the square",16);
@@ -504,7 +538,7 @@ namespace Hills
                 activity=town.HydroRunning ? "Generating · +20 power" : "River generator idle";
             if(s.DistrictKit && town.DriveRunning(s)) activity="Electric drive · 2× speed";
             Heading(SiteName(s),
-                s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School || s.Kind==Kind.Forester || s.Kind==Kind.HaulingPost?17:22);
+                DeliveryStatus(s) ?? (s.Phase=="" ? activity : s.Phase+"\n"+activity),s.Kind==Kind.School || s.Kind==Kind.Forester || s.Kind==Kind.HaulingPost?17:22);
             if(s.Kind==Kind.Farm && s.Complete && staffingFarm && !s.Suspended) { FieldStaffing(s,x,y); return; }
             if((woodland || foodWorkshop) && staffingWorkshop && !s.Suspended) { WorkshopStaffing(s,x,y); return; }
             if(s.Complete && s.Kind is Kind.Carpenter or Kind.HaulingPost or Kind.Tavern or Kind.Forester)

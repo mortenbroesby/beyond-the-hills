@@ -45,6 +45,7 @@ namespace Hills
             w.CartLog=w.PairedStone=false;
             if(w.CarriesSeed) ReturnSeeds(w);
             w.Cargo=Good.None;
+            w.FoodOrigin=0;
         }
 
         void ReturnSeeds(Worker w)

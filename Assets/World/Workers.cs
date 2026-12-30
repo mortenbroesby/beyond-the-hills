@@ -635,6 +635,20 @@ namespace Hills
         public Vector2 WorkerPoint(int index) =>
             View.WorldToScreenPoint(walkers[index].Root.position+View.transform.up*.43f);
 
+        public Vector2? CargoPoint(int index)
+        {
+            var actor=walkers[index];
+            if(actor.Resident.Cargo==Good.None || !actor.Solid.enabled || !actor.Solid.gameObject.activeInHierarchy)
+                return null;
+            return (Vector2)View.WorldToScreenPoint(actor.Solid.bounds.center);
+        }
+
+        public float WorkerDistance(int index,Vector2 point)
+        {
+            float body=Vector2.Distance(WorkerPoint(index),point);
+            return CargoPoint(index) is Vector2 cargo ? Min(body,Vector2.Distance(cargo,point)) : body;
+        }
+
         public Vector2 Feet(Worker w)
         {
             foreach(var actor in walkers)

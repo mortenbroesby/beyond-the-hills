@@ -8,6 +8,8 @@ namespace Hills
 
         Site WorkLocation(Worker w)
         {
+            if(w.Task==Work.FetchFood)
+                return town.Sites.Find(s=>s.X==w.PickupX && s.Z==w.PickupZ);
             if(w.Task==Work.Idle)
             {
                 foreach(var workplace in town.Sites)
@@ -15,6 +17,24 @@ namespace Hills
                 return null;
             }
             return (uint)w.SiteIndex<town.Sites.Count ? town.Sites[w.SiteIndex] : null;
+        }
+
+        (string action,string route)? DeliveryLines(Worker w)
+        {
+            if(w.Task==Work.Out && w.Cargo is Good.Plank or Good.Stone or Good.Flour or Good.Grain &&
+                (uint)w.SiteIndex<town.Sites.Count)
+                return ($"Carrying {w.LoadCount} {w.Cargo.ToString().ToLowerInvariant()}",
+                    $"Stores → {SiteName(town.Sites[w.SiteIndex])}");
+            int number=town.FoodPickupNumber(w);
+            if(number<=0) return null;
+            bool collecting=w.Task==Work.FetchFood;
+            var good=collecting ? w.Product : w.Cargo;
+            string source=good switch { Good.Grain=>"Farm", Good.Flour=>"Windmill", _=>"Bakery" };
+            string destination=w.Task==Work.Back || w.SiteIndex==0 ? "Hall" : SiteName(town.Sites[w.SiteIndex]);
+            string action=collecting ? "Collecting" : "Carrying";
+            string unit=good switch { Good.Grain=>"sheaf", Good.Flour=>"flour sack", _=>"loaf" };
+            return ($"{action} {(collecting ? 1 : w.LoadCount)} {unit}",
+                $"{source} #{number} → {destination}");
         }
 
         string WorkLine(Worker w,Site place)
@@ -88,12 +108,13 @@ namespace Hills
                 if(w.Cargo!=Good.None) ItemPicture(new PackSlot {Good=w.Cargo,Count=w.LoadCount},x+8,y+111,66);
                 else if(place!=null) WorkshopPicture(place.Kind,new Rect(x,y+99,84,84),place);
                 else ActionIcon(x+10,y+111,62,ActivityArt(w.Task));
-                string action=w.Task==Work.Idle ? place!=null ? BuildingName(place.Kind) : "Between jobs" :
+                var trip=DeliveryLines(w);
+                string action=trip.HasValue ? trip.Value.action : w.Task==Work.Idle ? place!=null ? BuildingName(place.Kind) : "Between jobs" :
                     w.Task==Work.Processing && w.Product!=Good.None ? w.Product switch {
                         Good.Bread=>"Baking bread", Good.Flour=>"Milling grain", Good.Plank=>"Sawing planks",
                         Good.Stone=>"Quarrying stone", _=>Activity(w) } : Activity(w);
                 Label(x+92,y+93,222,42,action,action.Length>19 ? 16 : 20,true,Gold);
-                Label(x+92,y+129,222,58,WorkLine(w,place),16);
+                Label(x+92,y+129,222,58,trip?.route ?? WorkLine(w,place),16);
             }
             alignment=prior;
             SiteButton(MapCommand.WorkDetails,x,y+200,87,workerDetails ? "Work" : "Details",size:16);

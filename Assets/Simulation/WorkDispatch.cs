@@ -360,6 +360,22 @@ namespace Hills
         // Visit the preferred stop once, then the remaining stops in their original order.
         int DeliveryIndex(int order) => order==0 ? HaulPriority : order<=HaulPriority ? order-1 : order;
 
+        public Site UnclaimedFlour()
+        {
+            foreach(var s in Sites)
+                if(s.Kind==Kind.Windmill && s.Complete && !s.Suspended && s.Ready==Good.Flour && !BeingFetched(s))
+                    return s;
+            return null;
+        }
+
+        public bool WaitingForFlour(int index)
+        {
+            var oven=Sites[index];
+            return oven.Kind==Kind.Bakery && oven.Complete && !oven.Suspended && oven.Ready==Good.None &&
+                oven.Stores[(int)Good.Flour]<ProductionCatalog.Batch(Good.Bread).Amount &&
+                !Claims.FoodReceiverBusy(index) && Supply.HasSpace(Good.Bread) && !Stocked(index,Good.Bread);
+        }
+
         bool Stocked(int index,Good good)
         {
             var s=Sites[index];

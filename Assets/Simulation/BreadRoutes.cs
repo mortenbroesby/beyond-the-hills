@@ -265,6 +265,9 @@ namespace Hills
             if(carrier==producer) FoodDelivery.Load(carrier,source,Sites);
         }
 
+        public int FoodPickupNumber(Worker w) => w.Task==Work.FetchFood ? FoodSource(w)?.Number ?? 0 :
+            w.Task is Work.DeliverFood or Work.Back && w.Cargo is Good.Grain or Good.Flour or Good.Bread ? w.FoodOrigin : 0;
+
         Site FoodSource(Worker w)
         {
             foreach(var s in Sites)

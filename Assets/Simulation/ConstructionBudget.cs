@@ -44,6 +44,8 @@ namespace Hills
 
         public CottageOutlook CottagePlan(Kind kind=Kind.Cottage) => new CottageOutlook(this,kind);
 
+        public BuildingCost ProjectIncoming(int index) => Claims.Materials(index);
+
         public ConstructionBudget Projects(Kind? proposal=null,int selected=0)
         {
             var report=new ConstructionBudget {
@@ -57,7 +59,7 @@ namespace Hills
                 var s=Sites[i];
                 if(s.Complete || (i==0 && s.Suspended)) continue;
                 var delivered=new BuildingCost(s.Planks,s.Stones);
-                var travelling=Claims.Materials(i);
+                var travelling=ProjectIncoming(i);
                 var remaining=new BuildingCost(s.Kind)-delivered-travelling;
                 if(report.Count==selected)
                 {
