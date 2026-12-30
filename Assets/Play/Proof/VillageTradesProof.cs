@@ -396,6 +396,47 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckBusyShift(int step)
+        {
+            if(step==1)
+            {
+                temporary=true;
+                saved=null;
+                StartValley(null,Town.BuildingRush());
+                town.AcknowledgeMail();
+                nature=true;
+                paused=reduced=false;
+                world.Focus(-4,-5);
+                world.Size=zoom=narrow ? 18 : 12;
+                world.SetWorkSounds(true);
+                world.CheckCrowdedTools();
+                paused=true;
+                Advance(.05f);
+                world.CheckQuietTools(4);
+                paused=false;
+                nature=false;
+                Advance(.05f);
+                world.CheckQuietTools(4);
+                nature=true;
+                Advance(.05f);
+                world.CheckQuietTools(4);
+            }
+            else if(step==10)
+            {
+                Debug.Log($"Busy shift live hits={world.ToolHits-4}");
+                if(world.ToolHits<=4) throw new Exception("No live tools in Building rush");
+                return ProofAction.Finish;
+            }
+            else
+            {
+                for(int i=0;i<50;i++) Advance(.06f);
+                world.RotateMap((step-2)*45-world.Yaw);
+                world.Refresh(0,reduced);
+                Shot("Shift"+(step-2)*45);
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckTradeContacts(int step)
         {
             void Wait(Func<bool> done)

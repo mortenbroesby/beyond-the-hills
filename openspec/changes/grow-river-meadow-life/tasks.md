@@ -27,10 +27,10 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 
 ## M3 · Work I can read from the world (02, 12, 17, 20, 24, 27)
 
-- [ ] 3.1 As a spectator I can follow dinner without opening a panel.
+- [x] 3.1 As a spectator I can follow dinner without opening a panel.
   - [x] 3.1.1 Show binding wheat, loading a cart, unloading, grinding, kneading, baking, displaying loaves and collecting supper with matching motion and sound.
   - [x] 3.1.2 Pause before each handoff. Reconcile every physical load with storage, in-transit goods and actual diners.
-  - [ ] 3.1.3 Audit every other workplace for distinguishable waiting, active, finished and blocked states. Close gaps with tools, cargo and sound.
+  - [x] 3.1.3 Audit every other workplace for distinguishable waiting, active, finished and blocked states. Close gaps with tools, cargo and sound.
 - [ ] 3.2 As a player I can solve a stalled delivery from the map.
   - [ ] 3.2.1 Select a worker, cargo, idle bakery and unfinished site to trace cause, source, destination and missing quantities. Preserve Back and delegation.
   - [ ] 3.2.2 Preview a shortcut against the actual trip, confirm it and measure the next comparable delivery. Cancel without spending.
@@ -259,7 +259,7 @@ The scripted desktop replay used a 1280×720 window. Repeated bread-shift, food-
 - [x] W1 Compare all catalogue entries and services with the simulation and record the states to check in play.
 - [x] W2 Add local axe, saw and quarry contacts. Check timing, silence, interruption, recovery and existing movement and cargo replays.
 - [x] W3 Verify the remaining workshop, construction, service and storage states in play. Close gaps in tools, cargo, motion and sound.
-- [ ] W4 Compare waiting, active, finished and blocked cases across the catalogue, including busy village cost and simultaneous sounds. Link player evidence before closing 3.1.3.
+- [x] W4 Compare waiting, active, finished and blocked cases across the catalogue, including busy village cost and simultaneous sounds. Link player evidence before closing 3.1.3.
 
 **Initial audit.** [The catalogue](design.md#m313--what-the-village-currently-communicates) covers all 21 building types, construction and service work. It records gaps for player verification. In the first group the live jobs already move the tools and cargo. None of the three contacts had a sound.
 
@@ -467,5 +467,41 @@ Switching to ValleyBuild.ProofMac then failed because only the proof player seri
 
 ### Busy village within W4
 
-- [ ] B1 Bound coincident tool contacts, including tails, and exercise nearest selection, sparse sound, pause and mute.
-- [ ] B2 Replay live construction at three window sizes, compare the catalogue and record paired frame cost and limitations.
+- [x] B1 Bound coincident tool contacts, including tails, and exercise nearest selection, sparse sound, pause and mute.
+- [x] B2 Replay live construction at three window sizes, compare the catalogue and record paired frame cost and limitations.
+
+**State comparison.** Read across each row. The links go to the corresponding close views and replay instructions above. [Workshop stands](#workshop-stops-within-w3) and [yard rails](#yard-stops-within-w3) distinguish a shortage from an explicit suspension. A visit ends when people leave, and a store accepts goods without a production cycle.
+
+| Place | Waiting | In progress | Result | Block or interruption |
+| --- | --- | --- | --- | --- |
+| [Woodcutter, sawmill, quarry](#checks-within-313) | Quiet tool or empty skip | Axe, blade or winding line | Log, boards or loaded skip | Depletion, missing logs or full rack |
+| [Farm](#root-crops-within-w3), [mill and bakery](#mill-and-oven-checks-within-311) | Growing crop or empty bench | Binding, basket lift, grinding or kneading | Sheaf, roots, flour or loaves | Missing seed, grain or flour |
+| [Kiln and blacksmith](#furnace-checks-within-w3) | Cold hearth | Fire or hammer strikes | Charcoal or metal load | Missing charge or closed stand |
+| [Forester, forager, fishery](#outdoor-checks-within-w3) | Empty hands or rod at rest | Plant, gather or cast | Sapling, berries or trout | No seed, depleted patch or lost assignment |
+| [Carpenter, tavern, school](#service-checks-within-w3) | Free bench or seats | Planing, meal or lesson | Flat pack, diners leave or pupil dismissed | Missing order goods, protected bread or no scholar |
+| [Hauling post](#hauling-post-within-w3) | Available porter | Loaded trip | Delivery and return | Withdrawn cover or suspension |
+| [Hall and warehouse](#public-storage-within-w3) | Empty space | Unloading | Stock on trays | Full local store |
+| [Cottage, family cottage, longhouse, loft house](#household-fittings-within-w3) | Vacancy | Arrival or furniture delivery | Occupied beds or fitted room | Capacity or unavailable furniture |
+| [Sauna](#riverside-sauna-within-w3) | Empty deck | Seated visitors and vent | Visitors leave | Closed during visit |
+| [Building and dismantling](#construction-tools-within-w3) | Staged goods | Hammer or frame saw | Finished building or cleared yard | Short delivery or suspended job |
+| [Nils’s mill](#independent-mill-within-w3) | Quiet wheel or bench | Repair or paid order | Gift or pickup | Lost hub or full pack |
+| [Engineering](#engineering-orders-within-w3), [fuel](#ordered-fuel-within-w3), [power](#power-connections-within-w3) | Idle bench or no demand | Gear, winding, log run or flywheel | Finished part, filled rack or charge | Missing ingot, fuel or connection |
+
+**ProofMac.** Run `-valleyScenario busy-shift` with `-valleyProof`. The first step injects coincident contacts through the world mixer. Three axe requests produced one close strike at 0.39. With its tail, the saw, quarry and anvil shared 0.78 total. The saw measured 0.223 and the skip at half gain 0.111. Pause, mute and resume added no hits. The following 400 advances of 0.06 seconds produced 32 live tool hits at each size. These are source levels and requests, not measurements of speaker output. Cart, food and ambient channels are separate.
+
+Compared eight bearings in [1280×720](../../../captures/WorkShifts/Shift180.jpg), [390×844](../../../captures/WorkShifts/Shift270.jpg) and [844×390](../../../captures/WorkShifts/Shift90.jpg). Time advances between views. At village scale the frame, field and route are easier to distinguish than a hand tool. Rotate toward the door and move closer for a covered bench. No Web or physical phone checks in this pass.
+
+**Frame cost.** [ProfileMac output](mac-work.txt) on the shared Intel Iris Plus 640 Mac before integrating the separate hall cutaway. Ran `-frameProfile` at 1280×720 with 32 residents, 30 sites and 12 projects. Both runs passed `frame_windows` in Tools/profile-report.py. Each window had 300 frames and 299 dispatches.
+
+| Median ms | Normal | No camera MSAA | World hidden | Normal again |
+| --- | ---: | ---: | ---: | ---: |
+| Frame before | 132.957 | 132.966 | 131.937 | 132.864 |
+| Frame with shared limit | 132.966 | 132.945 | 133.025 | 133.077 |
+| Simulation tick with limit | 0.477 | 0.546 | 0.518 | 0.453 |
+| World refresh with limit | 7.123 | 7.287 | 7.031 | 7.063 |
+
+Every updated frame exceeded 33.3 ms. No paired tick plus refresh reached that threshold. Before the change the normal median tick and refresh took 0.483 and 7.107 ms. In a separate four-second macOS sample of the baseline decision profile, 349 of 492 main-thread samples were waiting in Metal's WaitForLastPresentationAndGetTimestamp. The empty view still ran slowly. This local run identifies a presentation wait, without isolating its underlying cause or establishing playable performance on other systems. Retain the detail and repeat performance checks for integrated acceptance.
+
+Desktop regressions passed for `bridge-margin`, `trade-contacts`, `trestle`, `service-work`, `furnace-contacts`, `outdoor-work`, `power-signals`, `fuel-rack`, `winding`, `barrel-sauna`, `home-fittings` and `food-cart`.
+
+After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes and desktop bridge-margin and chest-scale.
