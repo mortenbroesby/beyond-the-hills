@@ -72,7 +72,9 @@ async function check(){
     await page.waitForTimeout(900)
     await page.touchscreen.tap(195,702)
     await page.waitForTimeout(900)
-    await page.touchscreen.tap(195,420)
+    await page.touchscreen.tap(195,300) // River Meadow
+    await page.waitForTimeout(900)
+    await page.touchscreen.tap(195,517) // Start with a village
     async function opener(){
       await page.waitForFunction(()=>scores.some(([seconds])=>seconds<68))
       await page.waitForTimeout(3000)
