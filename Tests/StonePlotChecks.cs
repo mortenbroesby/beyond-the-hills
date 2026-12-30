@@ -61,7 +61,7 @@ static class StonePlotChecks
         Check(!held.ValidIndustry(),"Reject pair without cargo");
 
         var tight=ValleyTown();
-        var mine=new Site{Kind=Kind.Quarry,X=13,Complete=true};
+        var mine=new Site{Kind=Kind.Quarry,X=14,Complete=true};
         tight.Sites.Add(mine);
         Until(tight,()=>tight.Workers.Any(w=>w.Task==Work.Processing));
         int capacity=tight.SpaceFor(Good.Stone);
@@ -156,7 +156,7 @@ static class StonePlotChecks
     public static void Run()
     {
         var plain=Quarry(-13,0);
-        var far=Quarry(13,0);
+        var far=Quarry(14,0);
         Check(plain.Sites[1].MadeToday==1 && far.Sites[1].MadeToday==2,"Far bank seam");
         Check(plain.Sites[1].QuarryCuts==1 && far.Sites[1].QuarryCuts==1,"One excavation per batch");
         var restored=Copy(plain);

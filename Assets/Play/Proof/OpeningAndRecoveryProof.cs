@@ -4366,7 +4366,7 @@ namespace Hills
                         Press("Dismiss mayor");
                         if(town.Steward!=-1 || town.Temporary || !Personal) throw new Exception("End appointment from pause");
                     }
-                    BeginRunaProof(true);
+                    BeginRunaProof(true,workshop:true);
                     town.Trees.Clear();
                     town.PackedSupper=false;
                     town.SetStock(Good.Bread,2);

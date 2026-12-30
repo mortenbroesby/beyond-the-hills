@@ -45,3 +45,9 @@ The neighbour book called the cousins “Acquaintances” on their first recorde
 ## M3.1 · Watch supper travel
 
 Decisions 02, 12, 17, 20, 24 and 27. Trace work in the world with the menus closed. The existing bread shift checks real loads and shelf counts but a spectator misses several changes of hands. Make each action visible and audible at its source, then check every other workplace against the same standard. Extend site-work and village-goods in place. Preserve route selection, training, production and supper quantities, personal controls, existing approved buildings and character proportions. No new recipe, capacity upgrade or road requirement.
+
+## Keep buildings clear of crossings
+
+During M3 the owner reported a building overlapping a bridge in a capture. Protect the whole approach on both banks through founding, village building and bridge orders. Preserve walking, road access and the existing crossing models.
+
+Engineering workshops and other two-by-two works use their own equipment placement route. Include their entire foundation in the bridge rule.

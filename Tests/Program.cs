@@ -1999,7 +1999,7 @@ foreach(var land in Enum.GetValues<Valley>())
     foreach(var p in Town.Places) Check(t.TravelTime(0,1,p.X,p.Z)>0,"Reach every landmark");
     var resumedMap=JsonSerializer.Deserialize<Town>(Save(t),options);
     Check(resumedMap.Map==land && Snapshot(resumedMap).SequenceEqual(Snapshot(t)),"Resume chosen map");
-    Check(t.CanPlace(Kind.Farm,3,0) && t.CanPlace(Kind.Farm,0,-5),"Open meadow floor");
+    Check(!t.CanPlace(Kind.Farm,3,0) && t.CanPlace(Kind.Farm,3,4) && t.CanPlace(Kind.Farm,0,-5),"Open meadow floor");
     foreach(int seed in new[]{0,3,7})
     {
         var governed=Town.NewValley(seed,land);
@@ -2339,7 +2339,7 @@ Check(packed.MealsServed==8 && packed.LastSupper==0 && !packed.PackedSupper,
 Check(packed.Yesterday.Fed==8 && packed.Yesterday.Supper==0 && packed.Today.Fed==0 && packed.Today.Diners==8,
     "A packed meal and a missed supper both spend zero loaves but feed different numbers");
 var stalled=EasyStart();
-Check(stalled.Place(Kind.Farm,3,0) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
+Check(stalled.Place(Kind.Farm,0,-5) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
 stalled.Sites[1].MayorField=true;
 stalled.Tick(410);
 Check(stalled.Sites[2].Complete && stalled.Sites.Any(s=>s.Kind==Kind.Bakery && s.Complete),"Plan missing suppliers for a stalled player project");
@@ -2568,7 +2568,7 @@ kit.SetStock(Good.Plank,6);
 Check(kit.Equip(Gear.Hammer), "Craft hammer");
 kit.TakeCharge();
 kit.Tick(1);
-kit.Place(Kind.Woodcutter,3,0);
+Check(kit.Place(Kind.Woodcutter,0,-4),"Clear workshop site");
 Until(kit, () => kit.Workers[0].Task==Work.Processing);
 Check(kit.Workers[0].Timer==160, "Hammer speeds up city construction");
 var lumber = EasyStart();
@@ -2750,7 +2750,7 @@ builder.Iron=1;
 Check(builder.Equip(Gear.Hammer) && builder.Upgrade(), "Equip iron hammer before first job");
 builder.TakeCharge();
 builder.Tick(1);
-Check(builder.Place(Kind.Woodcutter,3,0), "Build with iron hammer");
+Check(builder.Place(Kind.Woodcutter,0,-4), "Build with iron hammer");
 Until(builder, () => builder.Workers[0].Task==Work.Processing);
 Check(!builder.Sites[1].Complete && builder.Workers[0].Timer==120, "Iron hammer builds a woodcutter in 120 ticks");
 var sharp = EasyStart();
@@ -3359,10 +3359,10 @@ foreach(bool paved in new[]{false,true})
     returningGuest.Tick(5);
     Check(walker.Task==Work.Idle && Save(returningGuest)==Save(outingTown),"Stroll home and resume automatic work");
 }
-// After the school and lodge open, check the same midday window with spare hands.
+// With the wider bridge margin this seed first has a full midday visit window on day six.
 var stroll = EasyStart(10);
 // Surplus production should leave spare hands for social visits.
-stroll.Tick(4*Town.DaySeconds+50);
+stroll.Tick(5*Town.DaySeconds+50);
 int visits=0, movingTicks=0;
 Town replayWalk=null;
 for(int tick=0; tick<90*20; tick++)

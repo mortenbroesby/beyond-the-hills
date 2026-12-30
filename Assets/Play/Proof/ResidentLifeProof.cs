@@ -92,7 +92,7 @@ namespace Hills
         {
             difficulty=Difficulty.Easy;
             chosenValley=Valley.Meadow;
-            BeginVillageProof();
+            BeginWorkshopProof();
             town.DayTick=0;
             town.Trees.Clear();
             town.SetStock(Good.Plank,10);
@@ -267,7 +267,7 @@ namespace Hills
                     SeedStudy(Study.Sawing);
                     SeedStudy(Study.Joinery);
                     SeedStudy(Study.Hospitality);
-                    if(!town.Place(Kind.Tavern,3,0)) throw new Exception("Place festival tavern");
+                    if(!town.Place(Kind.Tavern,5,0)) throw new Exception("Place festival tavern");
                     var inn=town.Sites[5];
                     Advance(60);
                     if(!inn.Complete) throw new Exception("Finish tavern");
@@ -432,7 +432,7 @@ namespace Hills
                 case 8:
                     SeedStudy(Study.Sawing);
                     SeedStudy(Study.Joinery);
-                    town.RegisterSite(new Site {Kind=Kind.Carpenter,X=3,Z=0,Complete=true});
+                    town.RegisterSite(new Site {Kind=Kind.Carpenter,X=5,Z=0,Complete=true});
                     var shop=town.Sites[town.Sites.Count-1];
                     var neighbour=town.Workers[0];
                     int boards=town.Available(Good.Plank);
