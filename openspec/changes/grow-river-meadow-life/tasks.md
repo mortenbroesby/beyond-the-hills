@@ -544,7 +544,7 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 ### Matched views within 4.1.1
 
 - [x] V1 Capture four existing places at both scales, the four bearings and intermediate turns. Check the actual approaches, placed road and unchanged time.
-- [ ] V2 Present current views and a plan, then compare a proof-only trial at the same poses. Verify ordinary play stays separate.
+- [x] V2 Present current views and a plan, then compare a proof-only trial at the same poses. Verify ordinary play stays separate.
 - [ ] V3 Record the owner's choice before integrating any substantial visual change.
 - [x] V4 Verify the shared proof camera and both original landscape card sizes.
 
@@ -552,5 +552,9 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 
 ### Ground and river trial within 4.1.1
 
-- [ ] B1 Build the alternative locally, replay the crossing and inspect matched views over the full rotation.
-- [ ] B2 Preserve the review patch outside Assets, restore the original shader and verify the ordinary tree is unchanged. Show the comparison for direction.
+- [x] B1 Build the alternative locally, replay the crossing and inspect matched views over the full rotation.
+- [x] B2 Preserve the review patch outside Assets, restore the original shader and verify the ordinary tree is unchanged. Show the comparison for direction.
+
+[Compare A and B](../../../captures/MeadowPlaces/README.md). A is the reviewed tree in #623 at 6cac9e9d. The first treatment left most of the broad grey slope unchanged. The second keeps bare stone in patches. The bright flecks along the shallows are easier to see against a darker pool. Grass interrupts the verge while the road centre stays continuous. The clearing differs little. No change to tree distribution or walking. The owner decision remains open.
+
+**Replay.** In an isolated checkout of 6cac9e9d, record ProofMac `places` for A. Apply [the trial](river-edge.patch) from the repository root with `git apply openspec/changes/grow-river-meadow-life/river-edge.patch` using the patch from this review. Rebuild ProofMac for B and use a separate output directory. Both local B builds passed `places`, `river` and `bridge-margin`. Inspected all eight bearings per place and scale for the final pair. Compared the reapplied shader byte for byte with the trial, restored the original and checked `git diff --exit-code origin/main -- Assets`. The patch lives outside Assets. No regular, Web, hardware phone, seasonal or performance acceptance in this trial.
