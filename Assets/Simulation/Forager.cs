@@ -8,7 +8,7 @@ namespace Hills
     {
         public const int Ripen=2400;
         public int X,Z,Age;
-        public bool Painted,Pending;
+        public bool Painted,Pending,Picked;
         public bool Ripe => Age>=Ripen;
     }
 
@@ -251,6 +251,7 @@ namespace Hills
                 if(patch!=null && patch.Ripe && BerryGround(x,z))
                 {
                     patch.Age=0;
+                    patch.Picked=true;
                     w.Basket=true;
                     ToPatch(w,hut.GateX,hut.GateZ,"Bringing fruit to hut");
                     return;
@@ -337,7 +338,7 @@ namespace Hills
                     if(p==null || !Known(p.X,p.Z) || p.Age<0 || p.Age>BerryPatch.Ripen || !used.Add((p.X,p.Z))) return false;
                     if(!Inside(p.X,p.Z) || !WithinFarm(hut,p.X,p.Z) || InParcel(p.X,p.Z,hut.X,hut.Z)) return false;
                     if(!p.Painted && (++starters>PatchLimit || !NearHut(hut,p.X,p.Z))) return false;
-                    if(p.Pending && (!p.Painted || p.Age!=0)) return false;
+                    if(p.Pending && (!p.Painted || p.Age!=0 || p.Picked)) return false;
                 }
             }
             foreach(var w in Workers)
