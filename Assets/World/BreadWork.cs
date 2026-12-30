@@ -40,12 +40,15 @@ namespace Hills
         {
             bool mill=shelf.Site.Kind==Kind.Windmill;
             var board=shelf.Board;
-            if(!dough)
+            if(mill)
             {
-                dough=Keep(GrainModel.WorkingBatch(false));
-                meal=Keep(GrainModel.WorkingBatch(true));
-                pin=Keep(new BuildingModel().MovingPart(Kind.Bakery));
-                stone=Keep(new BuildingModel().MovingPart(Kind.Windmill));
+                meal??=Keep(GrainModel.WorkingBatch(true));
+                stone??=Keep(new BuildingModel().MovingPart(Kind.Windmill));
+            }
+            else
+            {
+                dough??=Keep(GrainModel.WorkingBatch(false));
+                pin??=Keep(new BuildingModel().MovingPart(Kind.Bakery));
             }
             shelf.Work=new BreadWork {
                 Drive=Draw(mill ? "Runner stone" : "Rolling pin",mill ? stone : pin,solidSurface,board),

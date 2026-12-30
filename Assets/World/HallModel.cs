@@ -385,6 +385,9 @@ namespace Hills
 
         internal Mesh Hall()
         {
+            // Reserve only for this model. The finished hall has 38,364 vertices.
+            vertices.Capacity=colours.Capacity=39000;
+            triangles.Capacity=60000;
             Walls();
             Roof();
             return Join("Timber hall");
