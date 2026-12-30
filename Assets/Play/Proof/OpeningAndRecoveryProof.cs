@@ -1482,6 +1482,70 @@ namespace Hills
                 throw new Exception("Keep care in the journal and the map clear");
         }
 
+        ProofAction CheckRoleTab(int step)
+        {
+            void Gesture(float dx,float dy)
+            {
+                var tab=roleKey ?? throw new Exception("Missing destination tab");
+                var point=tab.worldBound.center;
+                if(screen.panel.Pick(point)!=tab) throw new Exception("Tab is covered");
+                var mouse=new Event { type=EventType.MouseDown, button=0, mousePosition=point };
+                using var down=PointerDownEvent.GetPooled(mouse);
+                down.target=tab;
+                mouse.type=EventType.MouseUp;
+                mouse.mousePosition+=new Vector2(dx,dy);
+                using var up=PointerUpEvent.GetPooled(mouse);
+                up.target=tab;
+                proof=false;
+                try { tab.SendEvent(down); tab.SendEvent(up); }
+                finally { proof=true; }
+                RefreshScreen();
+            }
+
+            switch(step)
+            {
+                case 1:
+                    highlands=true;
+                    StartMeadow(true);
+                    GuestAction("I’ll build");
+                    toast="";
+                    break;
+                case 3:
+                    if(Personal || !showVillage || roleKey==null) throw new Exception("Missing founded toolbar");
+                    Shot("Village");
+                    break;
+                case 4:
+                    Gesture(0,40);
+                    if(Personal) throw new Exception("Vertical movement switched views");
+                    Gesture(0,0);
+                    if(!Personal || !framingResident) throw new Exception("Tap to guide Runa");
+                    UpdatePresentation(0,1,false);
+                    break;
+                case 6:
+                    Shot("Runa");
+                    break;
+                case 7:
+                    float size=world.Size;
+                    Gesture(-120,3);
+                    if(Personal || !framingHall || town.Planning || town.HasTarget)
+                        throw new Exception("Swipe to village");
+                    UpdatePresentation(0,1,false);
+                    if(world.Size!=size || Vector2.Distance(world.Centre,new Vector2(town.HallX,town.HallZ))>.05f)
+                        throw new Exception("Frame hall without zoom");
+                    break;
+                case 9:
+                    if(!RoleShortcut()) throw new Exception("Role shortcut unavailable");
+                    RefreshScreen();
+                    if(!Personal || town.HasTarget) throw new Exception("Shortcut did not switch");
+                    break;
+                case 11:
+                    Gesture(100,-3);
+                    if(Personal) throw new Exception("Return swipe");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckNearby(int step)
         {
             if(step<=2) return CheckMeadow(step,leaveMail:true);
@@ -1508,7 +1572,7 @@ namespace Hills
                     RefreshScreen();
                     var village=hitLayer.Q<ScreenAction>("Village view");
                     if(village==null || village.key.Item1!=RoleBounds || hitLayer.Q<ScreenAction>("Runa")!=null)
-                        throw new Exception("Only the destination beside Map");
+                        throw new Exception("Only the destination on the lower controls");
                     GuestAction("Village view");
                 }
                 else
@@ -2031,7 +2095,7 @@ namespace Hills
                     for(int i=0;i<QuickCount;i++)
                         if(runa.Slots[i].Empty) runa.Slots[i]=new PackSlot {Good=Good.Log,Count=1};
                 RefreshScreen();
-                var bar=zones.Find(r=>Mathf.Abs(r.yMax-(H-7))<.01f && r.x==(MeadowControls ? Mathf.Max(140,W-302) : QuickStart()-5));
+                var bar=zones.Find(r=>Mathf.Abs(r.yMax-(H-7))<.01f && r.x==(MeadowControls ? DockLeft : QuickStart()-5));
                 if(bar.height<104 || bar.Overlaps(new Rect(StickCentre.x-61,StickCentre.y-61,122,122)))
                     throw new Exception("Activity must share the quick bar and clear the stick "+bar);
                 Shot("Trout"+step);

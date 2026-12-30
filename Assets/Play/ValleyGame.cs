@@ -97,7 +97,7 @@ namespace Hills
             zoom=world.Size;
             age=restore?.Seconds ?? 0;
             nextSave=age+60;
-            framingResident=false;
+            framingResident=framingHall=false;
             speed=1;
             paused=false;
             liftPointer=null;
@@ -571,6 +571,7 @@ namespace Hills
 
         void ReadShortcut()
         {
+            if(Input.GetKeyDown(KeyCode.V) && RoleShortcut()) return;
             // Queue the already displayed control. A fresh target cannot inherit the key press.
             if(MeadowControls && WalkingMode && !ScreenActionFocused && !paused && !skyMenu &&
                 !pinching && !dragging && !steering && pending==null && Input.GetKeyDown(KeyCode.F))
@@ -793,6 +794,15 @@ namespace Hills
                 }
                 var next=Vector2.Lerp(world.Centre,point,blend);
                 world.Focus(next.x,next.y);
+            }
+            if(Personal || dragging || pinching || panel!=Panel.Map || tool!=Tool.Inspect || site>=0 || follow>=0)
+                framingHall=false;
+            if(framingHall)
+            {
+                var hall=new Vector2(town.HallX,town.HallZ);
+                var next=Vector2.Lerp(world.Centre,hall,blend);
+                world.Focus(next.x,next.y);
+                if((next-hall).sqrMagnitude<.0001f) framingHall=false;
             }
             if(trackStep) framingResident=true;
             Vector2? beforeStep=null;

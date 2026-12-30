@@ -20,7 +20,7 @@ The Meadow SHALL preserve personal control and navigation through both founding 
 A founded Meadow SHALL show the other view as the switch destination.
 
 #### Scenario: Switch and return
-- **WHEN** the player taps the village icon on Runa’s idle map and then the portrait in the same position in Village
+- **WHEN** the player taps the village icon on Runa’s idle map and then the portrait on the Village toolbar
 - **THEN** each takes one tap, returns to Runa without changing the planner or zoom, and neither starts a world action
 
 #### Scenario: Quiet solo play
@@ -32,13 +32,26 @@ A founded Meadow SHALL show the other view as the switch destination.
 - **THEN** Actions offers Find Runa until she is back on-screen
 
 ### Requirement: Shared Meadow header
-Both founded map views SHALL keep the same clock, destination slot, journal and settings.
+Both founded map views SHALL keep the same clock, map, journal and settings.
 
 #### Scenario: Check mail while planning
 - **WHEN** a player switches to Village, opens the journal and closes it
 - **THEN** the journal and its unread indicator use the same location and source as in Runa view and the player stays in Village
-- **AND** the sky clock still offers pause, speed and daily report and only the switch icon changes between idle views
+- **AND** the sky clock still offers pause, speed and daily report and the destination changes on the lower controls
 
 #### Scenario: Read without accepting
 - **WHEN** the player reads a letter from Village
 - **THEN** the letter is archived across both views without accepting invitations, walking or switching to personal play
+
+### Requirement: Destination tab on the action bar
+The founded Meadow SHALL put a named destination on the lower controls in both idle views. Narrow navigation SHALL share a panoramic header and wide mouse layouts SHALL group playback with time and center the action tray.
+
+#### Scenario: Switch using pointer or keyboard
+- **WHEN** a player taps the destination, swipes horizontally from the tab or presses V on the idle map
+- **THEN** the view switches once, frames the destination without changing zoom, and offers the way back
+- **AND** a cancelled or vertical swipe, or input on an unrelated control, cannot activate the switch
+
+#### Scenario: Touch and mouse
+- **WHEN** playing as Runa before and after founding
+- **THEN** the touch stick stays anchored at the lower left and desktop actions remain reachable by mouse without a swipe
+- **AND** solo care remains available before founding without a role switch

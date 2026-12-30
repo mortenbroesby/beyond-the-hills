@@ -2686,6 +2686,7 @@ namespace Hills
                 "steam" => (0,21),
                 "utility-yards" => (0,16),
                 "wind-power" => (0,17),
+                "role-tab" => (0,13),
                 "fjord-clock" => (0,244),
                 "meadow-map" => (0,12),
                 "interface-motion" => (0,114),
@@ -2957,6 +2958,7 @@ namespace Hills
                 frame++;
                 var action=scenario switch
                 {
+                    "role-tab" => CheckRoleTab(frame),
                     "fjord-clock" => CheckFjordClock(frame),
                     "meadow-map" => CheckMeadowMap(frame),
                     "forge" => CheckForge(frame),

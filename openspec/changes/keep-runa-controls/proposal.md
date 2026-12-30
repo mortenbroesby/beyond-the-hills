@@ -11,3 +11,7 @@ The owner wants one tap on a village icon from Runa and one tap on Runa’s port
 Decisions 26 and 27. I want to switch views and still see my journal exactly where I left it. Share the entire idle Meadow header. Only the destination changes.
 
 Village mail needs read access without taking control. Keep personal decisions explicit.
+
+## Panoramic controls
+
+Adopt the selected C3 header and combined tap or swipe destination tab for playable Meadow maps. Give wide mouse layouts direct playback controls and a centered command row. Retain the solo care entry and existing world actions.

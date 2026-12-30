@@ -90,10 +90,19 @@ namespace Hills
             if(Button(x+width/2+2,y-row+3,width/2-8,"Cancel",size:15,h:row-4)) ClearWorldChoice();
         }
 
+        bool GatherKey(Rect hit)
+        {
+            if(!town.FoundedVillage) return Button(hit.x,hit.y,hit.width,"Gather",size:16,h:hit.height);
+            ActionPlate(hit,hit.Contains(pointer),true);
+            ActionIcon(hit.center.x-18,hit.y,36,MarkArt.Seed);
+            Label(hit.x,hit.y+34,hit.width,22,"Gather",14,true,Ink);
+            return ActionAt(hit,"Gather");
+        }
+
         void PersonalDock(string activity,bool inspect=false)
         {
-            float x=Max(140,W-302),width=W-x-8,y=H-80;
-            float buttons=narrow ? 101 : 119,primary=width-buttons-10;
+            float x=DockLeft,width=DockWidth,y=H-80;
+            float buttons=inlineWork ? 376 : narrow ? 101 : 119,primary=width-buttons-10;
             bool settled=!paused && !pinching && !steering && !dragging && stickInput==Vector2.zero && !skyMenu;
             NearbyActionTarget? action=null;
             bool crowd=false;
@@ -142,7 +151,9 @@ namespace Hills
             else if(crowd && !choosingTarget && town.SoloJourney) detail="Tap a target or choose below";
             activityHeight=string.IsNullOrEmpty(detail) ? 0 : 36;
             float top=y-activityHeight;
-            HudPanel(x,top,width,H-7-top,activityHeight);
+            if(!inlineWork && !stackedWork) HudPanel(x,top,width,H-7-top,activityHeight);
+            else if(activityHeight>0) HudPanel(x,top,width,activityHeight);
+            if(dockTop==0) dockTop=top;
             if(activityHeight>0) Label(x+4,top,width-8,activityHeight,detail,14,true,Gold);
             if(inspect)
             {
@@ -188,7 +199,7 @@ namespace Hills
             {
                 if(Button(hit.x,hit.y,primary,"Choose",true,size:16,h:hit.height)) choosingTarget=!choosingTarget;
             }
-            else if(Button(hit.x,hit.y,primary,"Gather",size:16,h:hit.height))
+            else if(GatherKey(hit))
             {
                 trailPage=TrailPage.Gather;
                 skyMenu=false;

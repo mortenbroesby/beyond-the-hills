@@ -380,7 +380,9 @@ namespace Hills
         {
             canvas=artLayer;
             visualIndex=actionIndex=siteIndex=0;
-            showVillage=false;
+            showVillage=inlineWork=stackedWork=false;
+            roleKey=null;
+            tabOffset=dockTop=0;
             activityHeight=0;
             drewWork=false;
             ComposeScreen();

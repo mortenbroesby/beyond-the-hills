@@ -64,11 +64,12 @@ namespace Hills
         void Emblem(float x,float y,float side,int tile) =>
             Sprite(new Rect(x,y,side,side),tools,EmblemRegion(tile));
 
-        bool SettingsCog(float x,float y)
+        bool SettingsCog(float x,float y,bool grouped=false)
         {
             var hit=new Rect(x,y,48,48);
             bool hot=hit.Contains(pointer);
-            Outline(hit,hot ? Moss : Surface,hot ? Gold : Brass,24,2);
+            if(!grouped) Outline(hit,hot ? Moss : Surface,hot ? Gold : Brass,24,2);
+            else if(hot) Box(hit,Moss,18);
             Emblem(x+7,y+7,34,14);
             if(!ActionAt(hit,"Settings")) return false;
             Settings();
