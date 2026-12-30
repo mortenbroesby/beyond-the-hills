@@ -107,3 +107,12 @@ The repaired skiff SHALL carry one optional net or market order at a time betwee
 - **WHEN** Runa has traded by skiff and checks the open market from the journal away from the cart
 - **THEN** it shows the boards as sold and names the other offers
 - **AND** a walk still waits for the current delivery to finish and normal in-person barter remains available for unsold lots
+
+### Requirement: Read trade time at normal speed
+
+Harbour timers SHALL use the same normal-speed clock as regional trade.
+
+#### Scenario: Working trip and one-way freight
+- **WHEN** a player compares the skiff orders and checks after 100 ticks of a round trip
+- **THEN** a full round trip is 24 seconds at 1×, 18 seconds remain after 100 ticks and a one-way crossing takes 12 seconds
+- **AND** the clock correction leaves cargo and simulation timing unchanged
