@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
@@ -18,11 +19,17 @@ namespace Hills
         internal static string Encode(ValleySave save)
         {
             string json = JsonUtility.ToJson(save);
-            if (Encoding.UTF8.GetByteCount(json) > MaxBytes) return null;
-            byte[] data = Encoding.UTF8.GetBytes(json);
+            int size = Encoding.UTF8.GetByteCount(json);
+            if (size > MaxBytes) return null;
             using var buffer = new MemoryStream();
-            using (var gzip = new GZipStream(buffer, System.IO.Compression.CompressionLevel.Fastest, true))
-                gzip.Write(data, 0, data.Length);
+            byte[] data = ArrayPool<byte>.Shared.Rent(size);
+            try
+            {
+                int count = Encoding.UTF8.GetBytes(json, 0, json.Length, data, 0);
+                using var gzip = new GZipStream(buffer, System.IO.Compression.CompressionLevel.Fastest, true);
+                gzip.Write(data, 0, count);
+            }
+            finally { ArrayPool<byte>.Shared.Return(data, clearArray: true); }
             if (buffer.Length > MaxCharacters / 4 * 3) return null;
             return Convert.ToBase64String(buffer.GetBuffer(), 0, (int)buffer.Length);
         }
@@ -41,16 +48,20 @@ namespace Hills
                 int size = data[i] | data[i+1]<<8 | data[i+2]<<16 | data[i+3]<<24;
                 if (size <= 0 || size > MaxBytes) return null;
                 using var gzip = new GZipStream(new MemoryStream(data), CompressionMode.Decompress);
-                byte[] bytes = new byte[size];
-                int offset = 0;
-                while (offset < size)
+                byte[] bytes = ArrayPool<byte>.Shared.Rent(size);
+                try
                 {
-                    int count = gzip.Read(bytes, offset, size - offset);
-                    if (count == 0) return null;
-                    offset += count;
+                    int offset = 0;
+                    while (offset < size)
+                    {
+                        int count = gzip.Read(bytes, offset, size - offset);
+                        if (count == 0) return null;
+                        offset += count;
+                    }
+                    if (gzip.ReadByte() != -1) return null;
+                    return ValleySave.Parse(Encoding.UTF8.GetString(bytes, 0, size));
                 }
-                if (gzip.ReadByte() != -1) return null;
-                return ValleySave.Parse(Encoding.UTF8.GetString(bytes));
+                finally { ArrayPool<byte>.Shared.Return(bytes, clearArray: true); }
             }
             catch (FormatException) { return null; }
             catch (InvalidDataException) { return null; }
