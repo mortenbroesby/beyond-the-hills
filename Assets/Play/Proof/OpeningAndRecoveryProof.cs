@@ -3380,8 +3380,9 @@ namespace Hills
             if(step>3 && bearing!=0) world.RotateMap(-bearing);
             for(int i=0;i<3;i++)
             {
-                if(step<29) Steer(Vector2.right*(step<10 ? 21 : 36));
-                Advance(1f/60);
+                steering=step<29;
+                if(steering) SteerStick(Vector2.right*(step<10 ? 36 : 60),1f/60);
+                AdvanceFrame(1f/60);
             }
             if(bearing!=0) world.RotateMap(bearing);
             Shot($"Stride{step-3:00}");

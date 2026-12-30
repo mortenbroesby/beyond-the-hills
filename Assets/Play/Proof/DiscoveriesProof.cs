@@ -261,7 +261,7 @@ namespace Hills
                     break;
                 case 18: case 19:
                     steering=step==18;
-                    if(steering) Steer(Vector2.right*36);
+                    if(steering) Steer(Vector2.right*60);
                     else stickInput=Vector2.zero;
                     RefreshScreen();
                     if(!WalkingHud || steering && thumb.x!=36) throw new Exception("Anchor room joystick");

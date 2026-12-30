@@ -991,6 +991,7 @@ namespace Hills
         // Momentum belongs to this touch, never to the simulation or keyboard.
         void SteerStick(Vector2 delta,float seconds)
         {
+            stickInput=Vector2.zero;
             Steer(delta);
             if(stickInput==Vector2.zero || !town.RunningPace(town.Workers[town.Controlled]))
             {
@@ -1002,7 +1003,6 @@ namespace Hills
             if(Vector2.Dot(bearing,stickBearing)<0) ResetPace();
             stickBearing=bearing;
             float stretch=InverseLerp(50,60,radius);
-            thumb=delta.normalized*(29*Clamp01(radius/50)+7*stretch);
             stretchTime=stretch>0 ? Min(.32f,stretchTime+seconds) : 0;
             float target=Town.WalkInput*InverseLerp(6,34,radius);
             if(stretchTime>=.32f) target=Lerp(target,1,stretch);
@@ -1015,8 +1015,9 @@ namespace Hills
         // direction keeps its bearing on hills and at every zoom.
         void Steer(Vector2 delta)
         {
-            thumb=Vector2.ClampMagnitude(delta,36);
-            float strength=InverseLerp(6,36,thumb.magnitude);
+            // The same physical drag keeps the boot in place across a doorway.
+            thumb=Vector2.ClampMagnitude(delta*.6f,36);
+            float strength=InverseLerp(6,36,delta.magnitude);
             if(strength==0) return;
             if(panel is Panel.Cave or Panel.Room)
             {
