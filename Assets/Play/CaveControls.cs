@@ -119,6 +119,12 @@ namespace Hills
             if(gem && !cover) GemIcon(c.VeinGem,left+24,y+23,34,true);
             else ActionIcon(left+8,y+7,32,mining ? MarkArt.Pickaxe : MarkArt.Mine);
             Label(left+41,y+4,188,38,hint,15,true,Gold);
+            if(c.ExtractionTicks>0)
+            {
+                float progress=1f-(float)c.ExtractionTicks/town.MiningDuration;
+                Box(new Rect(left+17,y+40,202,3),Moss,1);
+                Box(new Rect(left+17,y+40,202*progress,3),Gold,1);
+            }
             if(Button(left+8,y+43,220,c.ExtractionTicks>0 ? "Mining…" : action,true,
                 !paused && c.Ready && (!mining || town.CaveYield>0),17,54)) MineAction();
         }

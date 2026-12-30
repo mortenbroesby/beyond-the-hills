@@ -443,7 +443,12 @@ namespace Hills
                     }
                 });
             else ReturnAction(footer,"Go back",false);
-            var confirm=DialogAction(footer,"Confirm",()=>
+            string consequence=panel switch {
+                Panel.Quit=>"Quit",
+                Panel.StartOver=>town?.StressTest==true ? "Restart test" : "New valley",
+                _=>building.Complete ? "Demolish" : "Cancel build"
+            };
+            var confirm=DialogAction(footer,consequence,()=>
             {
                 if(panel==Panel.Quit) Application.Quit();
                 else if(panel==Panel.StartOver && town?.StressTest==true) LoadCrowd(true);
@@ -456,8 +461,7 @@ namespace Hills
                     Map();
                 }
             },true);
-            confirm.Q<TextLabel>().text=panel==Panel.Quit ? "Quit" : panel==Panel.StartOver ?
-                town?.StressTest==true ? "Restart test" : "New valley" : building.Complete ? "Demolish" : "Cancel build";
+            confirm.name="Confirm";
             confirm.SetEnabled(!blocked);
         }
     }
