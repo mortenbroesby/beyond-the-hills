@@ -37,7 +37,7 @@ namespace Hills
                 Kind.Sawmill=>4, Kind.Quarry=>5, Kind.Kiln=>6, Kind.Blacksmith=>7,
                 _=>throw new System.ArgumentOutOfRangeException(nameof(kind))
             };
-            if(!workplaceArt) workplaceArt=Resources.Load<Texture2D>("WorkplaceArt");
+            if(!workplaceArt) workplaceArt=Illustration("WorkplaceArt",t=>workplaceArt=t);
             float w=workplaceArt.width/4f,h=workplaceArt.height/2f;
             Sprite(new Rect(x,y,size,size),workplaceArt,new Rect(index%4*w+2,index/4*h+2,w-4,h-4));
         }
