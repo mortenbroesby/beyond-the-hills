@@ -53,9 +53,11 @@ for name in sorted(base.keys() | current.keys()):
 
 # An accidental importer reset would otherwise quietly restore a full-size
 # resource to Web.data and leave the consumer without its separate sheet.
-consumers = {'Grass','Clover'}
+# StoryArt selects one of five sheets by page at runtime.
+consumers = {'Grass','Clover','Nordic','Harvest','Yard','Riverside'}
+consumers.update(f'FjordStories{i}' for i in range(5))
 for script in Path('Assets/Play').glob('*.cs'):
-    consumers.update(re.findall(r'Illustration\("([^"]+)"',script.read_text()))
+    consumers.update(re.findall(r'Illustration\("([^"]+)"\s*,',script.read_text()))
 enabled = {Path(name).stem for name in current if Path(name).parent == Path('Assets/Resources')
            and Path(name).suffix in ('.png','.jpg') and preview(Path(name))}
 if consumers - enabled:

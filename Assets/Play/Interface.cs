@@ -8,7 +8,7 @@ namespace Hills
     {
         static readonly Color Pine=new Color32(31,55,74,255), Cream=new Color32(255,248,231,255),
             Moss=new Color32(57,87,109,255), Gold=new Color32(255,222,161,255);
-        Texture2D morning,morningWide,harvest,nordic;
+        Texture2D morning,morningWide;
         Texture2D TitlePainting => Screen.height>=Screen.width
             ? (morning??=Illustration("Morning",t=>morning=t))
             : (morningWide??=Illustration("MorningWide",t=>morningWide=t));
@@ -22,11 +22,12 @@ namespace Hills
             set => drawer=value ? Drawer.Root : Drawer.Closed;
         }
         readonly List<Rect> zones=new List<Rect>();
-        void LoadArt()
+        void HarvestIcon(Rect destination,int tile)
         {
-            LoadControls();
-            harvest=Resources.Load<Texture2D>("Harvest");
-            nordic=Resources.Load<Texture2D>("Nordic");
+            var image=world ? world.ScenerySheet("Harvest") : Resources.Load<Texture2D>("Harvest");
+            var rect=ValleyWorld.HarvestCell(tile);
+            float scale=image.width/ValleyWorld.SquareAtlas;
+            Sprite(destination,image,new Rect(rect.position*scale,rect.size*scale));
         }
 
         // A separate element keeps portrait clipping out of the pooled icon renderer.
@@ -164,7 +165,7 @@ namespace Hills
                 case Good.Plank: PackPicture(PackArt.Planks,x,y,size); return;
                 case Good.Stone: PackPicture(PackArt.Stone,x,y,size); return;
                 case Good.Grain: ActionIcon(x,y,size,MarkArt.Wheat); return;
-                case Good.Flour: Sprite(new Rect(x,y,size,size),harvest,ValleyWorld.HarvestCell(4)); return;
+                case Good.Flour: HarvestIcon(new Rect(x,y,size,size),4); return;
                 case Good.Bread: ActionIcon(x,y,size,MarkArt.Bread); return;
                 case Good.Copper: case Good.Zinc: case Good.Gold:
                     storageOre??=Illustration("StorageOre",t=>storageOre=t);
