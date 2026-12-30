@@ -187,3 +187,8 @@ Generator and boiler racks SHALL show actual delivered stock and distinguish a s
 - **THEN** a nearby listener hears the handoff once and only unburned whole logs remain on the rack
 - **AND** immediate consumption can light a grate without losing the handoff
 - **AND** pause, restore, mute, distance, replacement and time jumps do not play missed contacts
+
+#### Scenario: Check the controls before managing fuel
+- **WHEN** Runa rests, steers and releases the stick on a fresh riverbank
+- **THEN** the journal remains reachable with both letters unread and no Later prompt
+- **AND** the stick stays anchored at the lower left before and after founding

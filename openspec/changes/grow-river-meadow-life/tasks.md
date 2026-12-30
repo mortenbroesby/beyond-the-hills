@@ -377,3 +377,4 @@ Passed desktop utility-yards, wind-power, bridge-margin, workshop-stops, steam, 
 - [ ] L1 Check heating priority, missing crews, reservation, pickup, recall, suspension and same-build recovery.
 - [ ] L2 Inspect a generator, boiler and twin rack through delivery, stock and demand. Verify sound boundaries and actual energy.
 - [ ] L3 Turn the camera through eight views at desktop and phone sizes. Replay workshop, steam, power and bridge clearance.
+- [ ] L4 Verify the quiet journal and dock before and after founding, then inspect the fuel shortage and return route in each layout.

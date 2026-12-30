@@ -99,3 +99,7 @@ Under decisions 17, 19, 20 and 23, show which order an engineer has on the windi
 ### W3 · Ordered fuel
 
 Use the generator and boiler racks to distinguish missing logs or haulers from suspension and signal a real delivery even when demand immediately consumes the log. Preserve the heating reserve, load ownership, two-log orders, twin upgrade and grid priority (17, 19, 20, 23).
+
+### W3 · Verify the route into management
+
+The fuel inspector shares its crew and timber rules with dispatch. Recheck the surrounding dock at the public opening and after founding, keeping the quiet journal from #585 and the controls in decision 27.
