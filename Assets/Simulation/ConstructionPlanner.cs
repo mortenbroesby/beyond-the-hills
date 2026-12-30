@@ -87,7 +87,11 @@ namespace Hills
                     Unlocked(kind) && !Sites.Exists(s=>s.Kind==kind);
                 bool forestry=(delegated || (!FoundedVillage && Beds>0 && Sites.Exists(s=>s.Kind==Kind.Bakery))) && Sites.Exists(s=>s.Kind==Kind.Sawmill);
                 if(forestry && !ManualLearning && !Learned(Study.Nursery) && AvailableYard(Kind.School))
+                {
+                    if(delegated && AvailableYard(Kind.Bakery) && TrySupperYard(planner,out var oven))
+                        return (Kind.Bakery,-1,oven.X,oven.Z,true,"Bake before supper · Bakery");
                     choice=planner.Propose(Kind.School,"Learn forestry");
+                }
                 else if(forestry && AvailableYard(Kind.Forester))
                     choice=planner.Propose(Kind.Forester,"Renew the woodland");
                 else if(forestry && !ManualLearning && !Learned(Study.Nursery) && SchoolIndex>=0 &&
@@ -132,6 +136,59 @@ namespace Hills
             if (noYard)
                 return (choice.Project,-1,0,0,false,$"No clear yard for a {choice.Project}. Choose a site manually.");
             return (choice.Project,-1,yard.Value.X,yard.Value.Z,true,$"{choice.Detail} · {choice.Project}");
+        }
+
+        // A later review may still fit the bakery. Only defer forestry when this
+        // is the last opportunity under a fixed crew and unchanged routes.
+        bool TrySupperYard(ConstructionPlanner planner,out (int X,int Z) yard)
+        {
+            yard=default;
+            var batch=ProductionCatalog.Batch(Good.Bread);
+            if(DayTick>=SupperTick || Available(Good.Flour)<batch.Amount || FullSuppers()>0 ||
+                Beds<Villagers || NeedsHeatDelivery || DeliveryRoom(Good.Bread)<batch.Yield ||
+                Priority!=0 || HaulPriority!=0 || BuilderLimit!=0 || PostIndex>=0 ||
+                !Sites.Exists(s=>s.Kind==Kind.Woodcutter) || !Sites.Exists(s=>s.Kind==Kind.Farm) ||
+                !Sites.Exists(s=>s.Kind==Kind.Windmill)) return false;
+
+            var bill=new BuildingCost(Kind.Bakery);
+            var reserve=new BuildingCost(Kind.School)+new BuildingCost(Kind.Forester);
+            var left=Projects(Kind.Bakery).Left;
+            if(left.Planks<reserve.Planks || left.Stone<reserve.Stone) return false;
+
+            Worker builder=null,baker=null;
+            var roster=DispatchRoster();
+            for(int i=0;i<Adults;i++)
+            {
+                var w=Workers[i];
+                if(w.BuilderSlot!=0) return false;
+                if(baker!=null || !roster.Available(w) || !AtHallForBatch(w) || !CanStaffHut(i)) continue;
+                if(builder==null) builder=w;
+                else baker=w;
+            }
+            if(baker==null) return false;
+
+            var lot=planner.FindYard(Kind.Bakery,Definition.Spacing+1,Sites,ClearForSteward,null,NeighbourhoodCost);
+            if(!lot.HasValue) return false;
+            yard=lot.Value;
+            int facing=StewardFacing(Kind.Bakery,yard.X,yard.Z);
+            if(facing<0) return false;
+            int x=GateX(yard.X,facing,Kind.Bakery),z=GateZ(yard.Z,facing,Kind.Bakery);
+            // The new walls block walking as soon as the blueprint is placed.
+            var body=Body(yard.X,yard.Z,facing,Kind.Bakery);
+            var routes=navigation ??= new RouteSearch();
+            int door=Cell(x,z),hall=Cell(HomeX,HomeZ);
+            int outward=routes.Find(this,hall,door,null,false,body);
+            int back=routes.Find(this,door,hall,null,false,body);
+            if(outward<=0 || back<=0) return false;
+
+            // One builder bringing successive materials, staying for the final
+            // load. A separate baker leaves the Hall with the first flour.
+            bool loan=SiteWork.NeedsLoan(this,builder);
+            int work=VillageWork(builder,ConstructionWork.Duration(Kind.Bakery,builder,loan));
+            int trips=bill.Planks+bill.Stone;
+            int built=DayTick+trips*outward+(trips-1)*back+(loan ? Worker.PickupDuration : 0)+work;
+            int first=built+outward+VillageWork(baker,batch.Ticks)+back;
+            return first<SupperTick && first+PlanningInterval>=SupperTick;
         }
 
         // Prefer related buildings within a few steps. Use the actual neighbourhood

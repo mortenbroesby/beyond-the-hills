@@ -92,12 +92,16 @@ static class PlanningChecks
         var control=BreadRouteChecks.Copy(t);
         var player=BreadRouteChecks.Copy(t);
         Check(player.TryTrialSite(Kind.Bakery,false),"Bakery yard");
+        var preview=t.NextOrder();
+        Match(control,t);
         t.Tick(.05f,busy:true);
         control.Tick(.05f,busy:true);
         player.Tick(.05f,busy:true);
         Match(control,t);
-        Check(p.Last.Current==Kind.School && p.Last.Proposed==Kind.Bakery && p.Last.Ready &&
-            p.Last.Review==1 && p.Last.Round==0 && t.PlanningRound==1 && t.Sites[^1].Kind==Kind.School &&
+        Kind expected=start is 2200 or 2600 ? Kind.Bakery : Kind.School;
+        Check(preview.Project==expected && (preview.X,preview.Z)==(p.Last.X,p.Last.Z) &&
+            p.Last.Current==expected && p.Last.Proposed==Kind.Bakery && p.Last.Ready &&
+            p.Last.Review==1 && p.Last.Round==0 && t.PlanningRound==1 && t.Sites[^1].Kind==expected &&
             (p.Last.X,p.Last.Z)==(t.Sites[^1].X,t.Sites[^1].Z),"Actual yard and competing goal");
         Console.WriteLine($"Review {start} {p.Last}");
         for(int day=1;day<=(start==2200 ? 5 : 1);day++)
@@ -107,15 +111,15 @@ static class PlanningChecks
             control.Tick(left,busy:true);
             player.Tick(left,busy:true);
             Match(control,t);
-            if(day==1 && start==2200)
-                Check(t.Yesterday.Fed==2 && player.Yesterday.Fed==6,"Predeclared shortage");
+            if(day==1 && start is 2200 or 2600)
+                Check(t.Yesterday.Fed==6 && player.Yesterday.Fed==6,"Recover the four missed portions");
             if(day==1 && start==3000)
                 Check(t.Yesterday.Fed==0 && player.Yesterday.Fed==0,"Too late for either order");
             if(start==2200)
             {
-                Check(player.Adults>=t.Adults && player.Yesterday.Fed==player.Yesterday.Diners,
+                Check(t.Adults>=player.Adults && t.Yesterday.Fed==t.Yesterday.Diners && t.DepartureDay==0,
                     "No further shortfalls or lost adults");
-                if(day>=2) Check(player.Sites.Any(s=>s.Kind==Kind.Forester && s.Complete),"Renewal by second dawn");
+                if(day>=2) Check(t.Sites.Any(s=>s.Kind==Kind.Forester && s.Complete && s.GroveSet),"Renewal by second dawn");
             }
             Console.WriteLine($"Day {day} served {t.Yesterday.Fed}/{t.Yesterday.Diners} vs {player.Yesterday.Fed}/{player.Yesterday.Diners} baked {t.Yesterday.Baked}/{player.Yesterday.Baked} adults {t.Adults}/{player.Adults} renewal {t.Sites.Any(s=>s.Kind==Kind.Forester && s.Complete)}/{player.Sites.Any(s=>s.Kind==Kind.Forester && s.Complete)}");
         }
@@ -171,11 +175,70 @@ static class PlanningChecks
         Check(p.Reviews==2 && p.Orders==2 && t.PlanningReview==2,"Dismissal suppresses reviews");
     }
 
+    static void Guards()
+    {
+        var original=Shortage(2200);
+        void KeepSchool(string reason,Action<Town> change)
+        {
+            var t=BreadRouteChecks.Copy(original);
+            change(t);
+            var before=BreadRouteChecks.Copy(t);
+            Check(t.NextOrder().Project==Kind.School,reason);
+            Match(before,t);
+        }
+        KeepSchool("Covered",t=>t.SetStock(Good.Bread,3));
+        KeepSchool("No flour",t=>t.SetStock(Good.Flour,0));
+        KeepSchool("No stone",t=>t.SetStock(Good.Stone,1));
+        KeepSchool("Keep a school and lodge plank",t=>t.SetStock(Good.Plank,2));
+        KeepSchool("Rebuild delay",t=>t.RebuildAfter[(int)Kind.Bakery]=2*Town.DaySeconds*20);
+        KeepSchool("Builder limit",t=>t.SetBuilderLimit(1));
+        KeepSchool("Named builder",t=>Check(t.AssignBuilder(1,0),"Appoint builder"));
+        KeepSchool("No available baker",t=>{
+            foreach(var w in t.Workers.Skip(1).Where(w=>!w.Adventurer)) w.GoHome();
+        });
+        KeepSchool("Player priority",t=>t.Prioritize(4));
+        KeepSchool("Haul priority",t=>t.HaulPriority=4);
+        var exact=BreadRouteChecks.Copy(original);
+        exact.SetStock(Good.Plank,3);
+        exact.SetStock(Good.Stone,2);
+        Check(exact.NextOrder().Project==Kind.Bakery,"Exact combined bill");
+    }
+
+    static void Intervention()
+    {
+        var t=Shortage(2200);
+        t.ReleaseControl();
+        t.Tick(.05f,busy:true);
+        int index=t.Sites.Count-1;
+        Check(t.Sites[index].Kind==Kind.Bakery && t.Claims.Materials(index).Planks==1,"Plank in transit");
+        Check(t.PausePlanning() && t.TakeControl(t.Player),"Control Runa during delivery");
+        var copy=BreadRouteChecks.Copy(t);
+        Check(SettlementCheckpoint.Accepts(copy,false) && copy.Temporary && copy.GuidingHero &&
+            copy.Claims.Materials(index).Planks==1,"Restore paused delivery");
+        foreach(var run in new[]{t,copy})
+        {
+            run.Tick(5,busy:true);
+            Check(run.Sites[index].Planks==1 && run.Claims.Materials(index).Planks==0,"Single plank receipt");
+            run.SetPlanning(false);
+            run.Tick(45,busy:true);
+            Check(run.GuidingHero && run.Steward<0 && run.PlanningReview==1 && run.PlanningRound==1 &&
+                run.Sites.Count==index+1 && run.ValidEconomy(),"No orders after dismissal");
+        }
+        Match(t,copy);
+    }
+
+    internal static void Recovery()
+    {
+        Authority();
+        Guards();
+        Intervention();
+        foreach(int start in new[]{1200,1800,2200,2600,3000}) Mayor(start);
+    }
+
     internal static void Run()
     {
         Flour();
-        Authority();
-        foreach(int start in new[]{1200,1800,2200,2600,3000}) Mayor(start);
+        Recovery();
         foreach(int seed in new[]{1,2}) foreach(int bread in new[]{0,12})
             Admission(seed,bread);
     }

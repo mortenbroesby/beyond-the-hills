@@ -47,7 +47,7 @@ Planning only. Implement each numbered story as a small verified change. Commit 
 ## M6 · Prove a better village
 
 - [x] 6.1 Trial one delivery rule in a controlled branch. Require fewer missed portions or fewer late usable deliveries in the declared shortage, no increase in missed meals or departures on any control seed and zero lost goods, duplicate claims or player overrides. Revert if it fails.
-- [ ] 6.2 Evaluate a mayor rule separately against the winning delivery baseline. Require the declared long-term improvement without consuming protected stock. Pause, dismiss the mayor, take control of Runa and restore mid-trip. No automatic order may survive lost authority as a new decision.
+- [ ] 6.2 Evaluate a mayor rule and its preview across changing review intervals separately against the winning delivery baseline. Require the declared long-term improvement without consuming protected stock. Pause, dismiss the mayor, take control of Runa and restore mid-trip. No automatic order may survive lost authority as a new decision.
 - [ ] 6.3 Replay the accepted rules twice, including after restore. Compare headless results with packaged Mac and Web at both scales. Demonstrate the limiting step, changed outcome and immediate player intervention in play. Link evidence to River Meadow without closing its independent presentation checks.
 
 **Done** — Both callers are in use, the selected intervention improves its declared outcome, protected controls pass, CI and review pass and the integrated work is verified on main. Leave unsuccessful policy experiments documented and the affected story open.
@@ -154,3 +154,5 @@ Compared all 824 daily records, including digests, with 1b1a9158 using the seven
 ### M6.2 verification scope
 
 Use the M5 shortage and timing sweep with the 6.1 baseline (994ae407). Keep independent explicit order controls. Verify the actual review and selected yard, the deadline, resource and authority guards, recovery and timber renewal before accepting the mayor change.
+
+The five-time `--mayor-recovery` trial passed against 994ae407. Automatic orders at 2201 and 2601 fed six. Over five days at 2201, 36 of 36 ate compared with 32 on the baseline, the forester had a grove on day two and nine adults remained at the fifth dawn with no departure. Explicit priority, material guards, paused delivery, dismissal and restored Runa control passed. Check the changing review interval and full controls before accepting.
