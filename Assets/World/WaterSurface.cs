@@ -52,6 +52,15 @@ namespace Hills
             internal readonly List<Vector4> Surface=new(),Flow=new();
             internal readonly Dictionary<int,int> Refined=new();
 
+            // The first pan needs a second set of vertex streams. Reserve once
+            // from the active mesh instead of repeatedly doubling five lists.
+            internal void ReserveLike(TerrainSamples source)
+            {
+                int size=source.Points.Capacity;
+                Points.Capacity=Tint.Capacity=Shore.Capacity=Surface.Capacity=Flow.Capacity=size;
+                Refined.EnsureCapacity(source.Refined.Count);
+            }
+
             internal void Clear()
             {
                 Points.Clear(); Tint.Clear(); Shore.Clear();
@@ -159,6 +168,7 @@ namespace Hills
             const int side=n+1;
             // StreamLandscape passes a full-width offset after terrain edits.
             if(Abs(dx)>=side || Abs(dz)>=side) priorWindow.Clear();
+            if(window.Points.Capacity==0 && priorWindow.Points.Count>0) window.ReserveLike(priorWindow);
             for(int j=0;j<side;j++)
             for(int i=0;i<side;i++)
             {
