@@ -15,3 +15,5 @@ Village mail needs read access without taking control. Keep personal decisions e
 ## Panoramic controls
 
 Adopt the selected C3 header and combined tap or swipe destination tab for playable Meadow maps. Give wide mouse layouts direct playback controls and a centered command row. Retain the solo care entry and existing world actions.
+
+After play review the owner selected A. Move the switch beneath the right edge of navigation so the action bar has a clear top.

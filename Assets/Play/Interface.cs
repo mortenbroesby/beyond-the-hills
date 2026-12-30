@@ -264,9 +264,9 @@ namespace Hills
                 float width=Min(available-24,Max(192,measured.x+38));
                 float height=Max(44,measured.y+18);
                 float x=left+(available-width)/2;
-                float y=72;
+                float y=roleKey==null ? 72 : BelowRole(x+width);
                 if(town.OpenMeadow && skyMenu) y=town.SoloJourney ? 187 : 287;
-                else if(MeadowControls && !town.SoloJourney && !string.IsNullOrEmpty(CareHint)) y=130;
+                else if(MeadowControls && !town.SoloJourney && !string.IsNullOrEmpty(CareHint)) y=BelowRole(252)+58;
                 HudPanel(x,y,width,height);
                 Label(x+16,y,width-32,height,toast,16,true,Cream);
             }

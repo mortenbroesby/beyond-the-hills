@@ -1488,7 +1488,7 @@ namespace Hills
             {
                 var tab=roleKey ?? throw new Exception("Missing destination tab");
                 var point=tab.worldBound.center;
-                if(screen.panel.Pick(point)!=tab) throw new Exception("Tab is covered");
+                if(tab.key.Item1.y!=66 || W-tab.key.Item1.xMax>8 || screen.panel.Pick(point)!=tab) throw new Exception("Tab is covered");
                 var mouse=new Event { type=EventType.MouseDown, button=0, mousePosition=point };
                 using var down=PointerDownEvent.GetPooled(mouse);
                 down.target=tab;
@@ -1572,7 +1572,7 @@ namespace Hills
                     RefreshScreen();
                     var village=hitLayer.Q<ScreenAction>("Village view");
                     if(village==null || village.key.Item1!=RoleBounds || hitLayer.Q<ScreenAction>("Runa")!=null)
-                        throw new Exception("Only the destination on the lower controls");
+                        throw new Exception("Only the destination under navigation");
                     GuestAction("Village view");
                 }
                 else

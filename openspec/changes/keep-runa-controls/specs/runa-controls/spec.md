@@ -37,14 +37,14 @@ Both founded map views SHALL keep the same clock, map, journal and settings.
 #### Scenario: Check mail while planning
 - **WHEN** a player switches to Village, opens the journal and closes it
 - **THEN** the journal and its unread indicator use the same location and source as in Runa view and the player stays in Village
-- **AND** the sky clock still offers pause, speed and daily report and the destination changes on the lower controls
+- **AND** the sky clock still offers pause, speed and daily report and the destination changes under the right edge of navigation
 
 #### Scenario: Read without accepting
 - **WHEN** the player reads a letter from Village
 - **THEN** the letter is archived across both views without accepting invitations, walking or switching to personal play
 
-### Requirement: Destination tab on the action bar
-The founded Meadow SHALL put a named destination on the lower controls in both idle views. Narrow navigation SHALL share a panoramic header and wide mouse layouts SHALL group playback with time and center the action tray.
+### Requirement: Destination tab under navigation
+The founded Meadow SHALL put a named destination under the right edge of navigation in both idle views. Narrow navigation SHALL share a panoramic header and wide mouse layouts SHALL group playback with time and center the action tray.
 
 #### Scenario: Switch using pointer or keyboard
 - **WHEN** a player taps the destination, swipes horizontally from the tab or presses V on the idle map
@@ -55,3 +55,8 @@ The founded Meadow SHALL put a named destination on the lower controls in both i
 - **WHEN** playing as Runa before and after founding
 - **THEN** the touch stick stays anchored at the lower left and desktop actions remain reachable by mouse without a swipe
 - **AND** solo care remains available before founding without a role switch
+
+#### Scenario: Role switch after play review
+- **WHEN** the player changes role in a founded Meadow on phone or desktop
+- **THEN** the tab stays attached to the same upper right edge and shows Runa or Village with the corresponding portrait or cottage and opposed arrows
+- **AND** notices and mail leave the tab usable and the lower tray has no duplicate switch

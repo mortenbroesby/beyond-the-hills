@@ -215,8 +215,9 @@ namespace Hills
                 string hint=skyMenu ? "" : CareHint;
                 if(!string.IsNullOrEmpty(hint))
                 {
-                    HudPanel(8,72,244,43);
-                    Label(11,72,238,42,hint,14,true,Gold);
+                    float y=BelowRole(252);
+                    HudPanel(8,y,244,43);
+                    Label(11,y,238,42,hint,14,true,Gold);
                 }
             }
             string activity=null;

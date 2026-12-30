@@ -153,7 +153,7 @@ namespace Hills
             float top=y-activityHeight;
             if(!inlineWork && !stackedWork) HudPanel(x,top,width,H-7-top,activityHeight);
             else if(activityHeight>0) HudPanel(x,top,width,activityHeight);
-            if(dockTop==0) dockTop=top;
+            personalTray=true;
             if(activityHeight>0) Label(x+4,top,width-8,activityHeight,detail,14,true,Gold);
             if(inspect)
             {

@@ -90,15 +90,11 @@ namespace Hills
                 HudPanel(DockLeft,H-80,DockWidth,73);
                 if(alone) Label(DockLeft+122,y,192,54,"Playing as Runa",15,true,Gold);
             }
-            else if(MeadowControls) dockTop=y-4;
             var hit=new Rect(x+178,y,54,inlineWork ? 60 : 54);
             if(MeadowControls && !inlineWork)
             {
-                // A tab on the dock also anchors the sickle when there is no door or visitor.
                 if(alone && !choosingWork)
                 {
-                    dockTop=H-80;
-                    tabOffset=-32;
                     HudPanel(hit.x-5,y-4,64,H-76-y);
                 }
                 else

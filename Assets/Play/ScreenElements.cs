@@ -382,7 +382,7 @@ namespace Hills
             visualIndex=actionIndex=siteIndex=0;
             showVillage=inlineWork=stackedWork=false;
             roleKey=null;
-            tabOffset=dockTop=0;
+            personalTray=false;
             activityHeight=0;
             drewWork=false;
             ComposeScreen();
