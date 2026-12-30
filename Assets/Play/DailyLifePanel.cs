@@ -16,46 +16,6 @@ namespace Hills
             Sprite(new Rect(x,y,side,side),householdArt,new Rect(id%3*pitch,id/3*pitch,pitch,pitch));
         }
 
-        void HouseholdBook()
-        {
-            float width=Min(W-16,470),height=Min(H-16,580);
-            float x=(W-width)/2,y=(H-height)/2;
-            float banner=height-478;
-            Outline(new Rect(x,y,width,height),Binding,JournalBrass,20,2);
-            Panorama(panel==Panel.Suppers ? Vista.Inn : Vista.Meadow,new Rect(x+6,y+6,width-12,banner));
-            if(Dismiss(new Rect(x+width-54,y+9,44,44),"×")) { Back(); return; }
-            string title=panel switch {
-                Panel.Daily=>page==HeatPage ? "Winter fires" : page==ReadinessPage ? "Readiness" :
-                    page==1 ? "Seasons" : "Daily life",
-                Panel.Families=>page==1 ? "Households" : "Families", Panel.Growth=>"Housing goals",
-                Panel.Suppers=>benefitWorker!=null ? "Work benefits" : showComfort ? "Home & table" : "Suppers",
-                _=>"Village mayor"
-            };
-            float top=y+banner-9;
-            Outline(new Rect(x+width/2-111,top,222,39),FjordInk,Brass,18,1);
-            Label(x,top,width,38,title,23,true,Cream,titleFont);
-            if(panel==Panel.Families && page==0 && Button(x+10,y+10,134,"Households",size:16))
-            {
-                ReadHouseholds();
-                page=1;
-                return;
-            }
-            if(panel==Panel.Daily)
-            {
-                Outline(new Rect(x+10,y+9,143,33),FjordInk,Brass,14,1);
-                Label(x+10,y+9,143,33,$"Day {town.Day} · {town.CurrentSeason}",15,true,Gold,titleFont);
-            }
-            x+=13; width-=26; y=top+48;
-            switch(panel)
-            {
-                case Panel.Families: FamilyReport(x,y,width); break;
-                case Panel.Growth: GrowthReport(x,y,width); break;
-                case Panel.Daily: DayReport(x,y,width); break;
-                case Panel.Suppers: SupperReport(x,y,width); break;
-                case Panel.Mayor: MayorProfile(x,y,width); break;
-            }
-        }
-
         readonly System.Collections.Generic.List<(Site home,int index,bool child)> householdMembers=new();
         float householdOffset;
 
@@ -119,7 +79,6 @@ namespace Hills
             if(page==1) { Households(x,y,width); return; }
             var next=town.FamilyForecast();
             var child=next.NextChild;
-            if(!ledgerArt) ledgerArt=Resources.Load<Texture2D>("LedgerArt");
             LedgerPicture(0,new Rect(x+2,y,68,58));
             if(child==null)
             {
@@ -229,7 +188,6 @@ namespace Hills
             }
             if(goal==0)
             {
-                if(!ledgerArt) ledgerArt=Resources.Load<Texture2D>("LedgerArt");
                 LedgerPicture(0,new Rect(x+width/2-51,y+150,102,88));
                 Label(x,y+242,width,32,"No housing goal",18,true,Gold);
                 if(review) { if(ReviewGuest(y+274)) return; }

@@ -64,6 +64,33 @@ namespace Hills
                         town.SparePlanks!=initialBoards || tool!=Tool.Inspect) throw new Exception("End power preview");
                     Shot("Clear");
                     break;
+                case 6:
+                    Open(Panel.Ledger);
+                    PressPower("Power");
+                    if(panel!=Panel.Power || page!=2 || gridIndex!=0) throw new Exception("Ledger network");
+                    Shot("FirstNetwork");
+                    break;
+                case 7:
+                    PressPower("Next network");
+                    if(gridIndex!=1) throw new Exception("Disconnected network");
+                    Shot("SecondNetwork");
+                    break;
+                case 8:
+                    PressPower("Next network");
+                    if(gridIndex!=0) throw new Exception("Network wrap");
+                    PressPower("Machines");
+                    if(page!=1) throw new Exception("Machine choices");
+                    Shot("GridMachines");
+                    break;
+                case 9:
+                    PressPower("Ledger");
+                    if(panel!=Panel.Ledger) throw new Exception("Return from network");
+                    Back();
+                    OpenPower();
+                    PressPower("Manage grid");
+                    PressPower("×");
+                    if(panel!=Panel.Construct) throw new Exception("Return to building");
+                    break;
             }
             return ProofAction.Hold;
         }
