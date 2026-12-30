@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Playable merchant interior
-The game SHALL offer a painted shop to Runa in the mine after discovering a gem.
+The game SHALL offer a painted shop to Runa in the mine from her first visit.
 
 #### Scenario: Browse
 - **WHEN** a player enters the red door
@@ -51,10 +51,10 @@ The mine SHALL have a physical round red door near each gallery arrival and requ
 #### Scenario: Approach the arch
 - **WHEN** Runa arrives or walks away from the door
 - **THEN** no remote shop action or purchase is available
-- **AND** approaching before the first discovery explains the gem requirement
+- **AND** approaching the door before the first discovery offers explicit entry
 
 #### Scenario: Visit the troll
-- **WHEN** Runa approaches after a discovery and chooses to enter while ready and unpaused
+- **WHEN** Runa approaches with or without discoveries and chooses to enter while ready and unpaused
 - **THEN** the dim painted shop shows Mosgrim, the stone-skinned mountain troll
 - **AND** leaving restores her exact position in the same gallery without changing the existing coin and seed rules
 
@@ -75,3 +75,7 @@ The mine SHALL have a physical round red door near each gallery arrival and requ
 #### Scenario: Deeper shadow at the threshold
 - **WHEN** Runa approaches the red door on any mine floor
 - **THEN** the sill and surrounding stone are slightly darker than in the first crystal pass while the wood, crystals and route remain readable and the rest of the mine retains its brightness
+
+#### Scenario: First expedition
+- **WHEN** Runa enters Mosgrim’s shop with zero discoveries
+- **THEN** she can browse and leave without mining and cannot buy an undiscovered variety even with enough coins
