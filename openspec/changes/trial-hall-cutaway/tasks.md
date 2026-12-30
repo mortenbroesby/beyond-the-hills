@@ -29,3 +29,7 @@ Unity ProofMac at 22ffa399 passed -valleyScenario chest-scale at 390×844, 844×
 - [x] 4.2 Check apparent scale, movement, zoom, exit and the inspector at phone and desktop sizes.
 
 ProofMac chest-scale at 102a0065 passed 390×844, 844×390 and 1280×720. The scripted gate checks the projected feet within two pixels on entry, compares the resident scale with outdoor personal zoom, doubles the visible span indoors and checks the exit value. Four inspector turns, lid picking, both racks and walking also passed. See [threshold captures](../../../art-direction.md#building-interiors). The zoom command was exercised programmatically, without hardware pinch, wheel or WebGL testing. The room switch is immediate and the backdrop remains sampled. The paired views follow the resident, so the far wall can fall outside the screen at close zoom. Later unrelated main integrations were reviewed separately.
+
+## 5. Restore chest proportions
+- [ ] 5.1 Enlarge hall chests and align picking without changing inventory or layout.
+- [ ] 5.2 Verify room geometry, lid hits, walking and storage in the packaged player.
