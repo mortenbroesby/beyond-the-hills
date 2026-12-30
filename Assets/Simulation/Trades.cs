@@ -144,16 +144,9 @@ namespace Hills
             s.Status=w.Status=other.Status="Sharing a loaf";
         }
 
-        int InboundLogs()
-        {
-            int logs=0;
-            foreach(var w in Workers)
-                if(w.Task==Work.FetchHall) logs++;
-                else if(w.Task==Work.Back && w.Cargo==Good.Log) logs+=w.LoadCount;
-            return logs;
-        }
+        int InboundLogs() => Claims.Inbound(Good.Log);
 
-        int HallRoom() => SpaceFor(Good.Log)-InboundLogs();
+        int HallRoom() => DeliveryRoom(Good.Log);
 
         bool NeedsHeatDelivery => HeatingTrial && HallReady && HeatTarget>Available(Good.Log)+InboundLogs() && HallRoom()>0;
 
