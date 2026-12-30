@@ -8,7 +8,7 @@ Use the outdoor clock, role switch, pack and dock dimensions in walking cutaways
 
 ## Risks
 
-Guard outdoor commands while viewing a room. Verify return from overlays, short landscape, portrait, mouse, rotation and held steps. Keep the existing scenery cache limitation visible in the report.
+Guard outdoor commands while viewing a room. Verify return from overlays, short landscape, portrait, mouse, rotation and held steps.
 
 ## Threshold alignment
 
@@ -17,3 +17,7 @@ The first matched views exposed a second jump. The nearby terrain softened and s
 ## Keep the square alive
 
 The sharper still fixed the blur but the matched River Meadow approach exposed all the neighbours disappearing at once. For personal walking use the existing approach camera behind the room, aligned with the door, and keep the live village and its moving residents. Hide only the visitor and the building shell during that camera's pass. Preserve the cached terrain for village inspection. Confirm rendering order, restoration, and that this path does not allocate or render a snapshot. The additional cost relative to the old static backdrop is drawing the surrounding world as outdoors.
+
+## Foreground depth
+
+The live comparison exposed the cutaway drawing over residents in front of the sill. Share orthographic depth at the room scale so moving neighbours can cross in front of the cutaway. Check that the floor stays above the ground and the visitor remains readable.
