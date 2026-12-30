@@ -29,7 +29,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 
 - [ ] 3.1 As a spectator I can follow dinner without opening a panel.
   - [x] 3.1.1 Show binding wheat, loading a cart, unloading, grinding, kneading, baking, displaying loaves and collecting supper with matching motion and sound.
-  - [ ] 3.1.2 Pause before each handoff. Reconcile every physical load with storage, in-transit goods and actual diners.
+  - [x] 3.1.2 Pause before each handoff. Reconcile every physical load with storage, in-transit goods and actual diners.
   - [ ] 3.1.3 Audit every other workplace for distinguishable waiting, active, finished and blocked states. Close gaps with tools, cargo and sound.
 - [ ] 3.2 As a player I can solve a stalled delivery from the map.
   - [ ] 3.2.1 Select a worker, cargo, idle bakery and unfinished site to trace cause, source, destination and missing quantities. Preserve Back and delegation.
@@ -229,3 +229,27 @@ The same Unity 6000.3.31f1 ProofMac build passed `interior-work`, `room-supplies
 **Hands and loads.** In separate controlled scenes eight neighbours [lifted their bowls](../../../captures/BreadJourney/SupperLift.jpg) from four loaves. Both palms followed the rim. [Packed portions](../../../captures/BreadJourney/SupperPacked.jpg) left all four loaves in store. The [porter](../../../captures/BreadJourney/SupperPorter.jpg) kept both hands on the handles and flour in the cart. The serving is a record of food already allocated. It cannot be moved into stock.
 
 **Scope.** The player passed at 390×844, 844×390 and 1280×720. The [front of the hall](../../../captures/BreadJourney/SupperTable8.jpg) shows the meal clearly. The roof hides diners from behind. Checked eight angles at the hall and cart, reduced motion, mute, pause, recovery and dismissal. Replayed bread-shift, grain-bind, bread-work, food-cart, household-day, childhood and meals on desktop. Audio checks cover local playback triggers. Speaker balance, physical touch and Web were not tested. See 3.1.2 for exact transfer counts.
+
+### Checks within 3.1.2
+
+- [x] A1 Compare each location, loaded resident and batch with public totals and daily movement on single ticks.
+- [x] A2 Pause before and after each change of hands in the player. Verify interrupted delivery through recovery and compare a short supper with actual diners.
+- [x] A3 Recheck the full shift and related journeys, record paired frames and counts, and link the checks.
+
+**Replay.** In the packaged Mac player run `-valleyScenario bread-count` with `-valleyProof`. [The replay](../../../Assets/Play/Proof/BreadCountProof.cs) runs a checkpoint one tick ahead to locate changes. The live village advances one tick at a time. At each change, pause for a quarter second on either side. [Check each display](../../../Assets/World/BreadShelves.cs) against its location. Compare public chest slots and loose goods, each carrier, workshop stores and ready units with Goods and the production and consumption records. Face masks in the log identify the people carrying each good. The shift starts with no grain, flour or bread, ordinary recipes and a single farm, mill and bakery.
+
+| First tick pair | What changes |
+| --- | --- |
+| 89 → 90 | [Bound wheat still in the field](../../../captures/BreadJourney/CountHarvestBefore.jpg) becomes [one carried sheaf](../../../captures/BreadJourney/CountHarvestAfter.jpg). |
+| 102 → 103, 172 → 173 | One sheaf leaves the farmer for the landing. The porter takes it at 173. |
+| 221 → 222, 287 → 288 | The mill receives one sheaf. Grinding moves it off display while it remains one held input. |
+| 367 → 368 | The mill uses one grain and makes one sack. |
+| 432 → 433, 535 → 536 | The porter takes that sack and delivers it to the bakery. |
+| 575 → 576, 625 → 626 | Kneading starts, then the oven fills. The batch still counts as one flour. |
+| 655 → 656 | [The oven](../../../captures/BreadJourney/CountCounterBefore.jpg) uses one flour. [Two loaves](../../../captures/BreadJourney/CountCounterAfter.jpg) reach the counter. |
+| 694 → 695, 734 → 735 | One loaf leaves the counter. As it reaches the hall the second leaves the counter. The carrier changes from face 6 to face 4 while the number carried stays at one. |
+| 3399 → 3400 | Eight bread meals cost four loaves. Public bread falls from 20 to 16. The hall displays at most four. One flour leaves storage on the same tick. |
+
+The shift paused on both sides of 125 changes in 3,400 ticks. Twelve sheaves harvested less eleven milled left one held grain. Eleven flour made less ten baked left one carried sack. In a separate trip, [closing the bakery](../../../captures/BreadJourney/CountClosed.jpg) and [restoring the checkpoint](../../../captures/BreadJourney/CountRecovered.jpg) left the same porter with the sack. The cart faces home after recovery. The turn itself is not saved. [Before the return](../../../captures/BreadJourney/CountReturnBefore.jpg) it was carried. [One tick later](../../../captures/BreadJourney/CountReturnAfter.jpg) it was stored once and the bakery had none. With only two loaves, [four neighbours ate and four missed supper](../../../captures/BreadJourney/CountShortDiners.jpg). The player checked each individual record and visible portion.
+
+The scripted desktop replay used a 1280×720 window. Repeated bread-shift, food-cart, bread-work, grain-bind and supper-plates. No change to release gameplay. The separate workplace audit remains open.
