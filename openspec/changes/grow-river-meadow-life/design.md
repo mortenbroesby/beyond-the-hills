@@ -193,3 +193,9 @@ The dock rehearsal stops before the first steering capture because it still expe
 The roots replay captures an already carried basket after skipping the harvest. Farmers hoe until a loaded basket appears at carrying height. Use the existing carrot or potato basket and two-hand gather pose over the final eight work ticks. Replace the visible plants with the lift only while the worker is present. Show the real bed immediately on interruption. Reconstruct the lift from work remaining after restore, hold a steady pose in reduced motion and leave wheat and barley binding alone.
 
 Use the local trade mixer for the soil contact and the delivery to the farm gate. Avoid false sounds when walking, cancelling, pausing, jumping, muting, restoring or moving out of earshot. Keep the simulation authoritative. The basket during the lift represents the crop on the bed. The carried harvest returns one mixed seed and two or four servings only on delivery. There is no additional slot in the grain store and no automatic trip to the hall.
+
+### W3 · The last public slot
+
+The hall trays show four public loaves across the village. Warehouse platforms show up to 24 individual items from that building's blue chests. Neither limit measures free space. Reuse the ochre supply rail by the door at a completed hall or warehouse when no local public slot can take another item. A partial stack still admits matching goods. With no public chests the building cannot receive any. Leave item-specific dispatch and the hall's village-wide food count alone.
+
+Read the chests when drawing the existing stop, including while paused. Do not cache a parallel balance or turn a passive warehouse into a staffed job. For the last delivery follow the existing bakery cart to the hall, its unloading sound and the public deposit. A tray refresh, chest edit or restore alone must never play that sound. Check empty, sampled, crowded, full and reopened stores beside each other.

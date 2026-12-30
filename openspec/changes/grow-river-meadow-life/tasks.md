@@ -398,3 +398,9 @@ Passed desktop bridge-margin, winding, utility-yards, wind-power, steam, worksho
 ProofMac passed `carrot-lift` and `potato-lift` at 1280×720, 390×844 and 844×390. Compare the [first lift](../../../captures/WorkShifts/CarrotLow.jpg), [rising basket](../../../captures/WorkShifts/CarrotRising.jpg) and [interruption](../../../captures/WorkShifts/CarrotInterrupted.jpg) with the [potato basket](../../../captures/WorkShifts/PotatoTurn13.jpg), [last lift](../../../captures/WorkShifts/PotatoHigh.jpg) and [restored load](../../../captures/WorkShifts/PotatoReturned.jpg). Inspected eight bearings per crop and size. At Turn15 a foreground roof partly obscures the lower body. Rotation reveals the full grip. Pause, reduced motion, mute, distance, time jumps and saves during lift, carry and after delivery passed. Sound checks count local contacts. Both crops credited one mixed seed and their respective two or four portions once with grain storage full.
 
 `dotnet run --project Tests -c Release` and desktop `grain-bind`, `roots`, `fields`, `supper-plates`, `bridge-margin`, `outdoor-work` and `bread-work` passed. These were Mac windows. Web and device checks remain outside this run. Next compare public and warehouse supplies under W3.
+
+### Public storage within W3
+
+- [ ] D1 Test empty, partial, private, missing and full local stores against the existing stop query and preserve item-specific dispatch.
+- [ ] D2 Follow bread from the bakery cart to the hall and into the last public space. Check local goods, trays, sound, restore and release.
+- [ ] D3 Inspect both doors through eight bearings at desktop and phone sizes. Replay existing cart, room, yard and bridge checks.
