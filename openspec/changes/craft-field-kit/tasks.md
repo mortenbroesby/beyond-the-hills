@@ -47,9 +47,11 @@ ValleyBuild.ProofMac passed mail, after-work and dock at 390×844, 844×390 and 
 
 ## 6. Pack, Craft and trading post
 
-- [ ] 6.1 Illustrate pack ownership, available food and occupancy without moving the scrolling grid.
-- [ ] 6.2 Group Craft recipes and pair the selected tool with its purpose and current cost.
-- [ ] 6.3 Align the merchant’s goods, prices and feedback while preserving other tabs and roles.
-- [ ] 6.4 Verify browsing and Back, inventory and public trade on packaged portrait, landscape and desktop layouts.
-- [ ] 6.5 Retire the old tool sheet and runtime gemstone drawings, check painted tools, minerals, ingots and gems in the player.
-- [ ] 6.6 Match close and disabled outlines and check the Web preview settings and detail keys.
+- [x] 6.1 Illustrate pack ownership, available food and occupancy without moving the scrolling grid.
+- [x] 6.2 Group Craft recipes and pair the selected tool with its purpose and current cost.
+- [x] 6.3 Align the merchant’s goods, prices and feedback while preserving other tabs and roles.
+- [x] 6.4 Verify browsing and Back, inventory and public trade on packaged portrait, landscape and desktop layouts.
+- [x] 6.5 Retire the old tool sheet and runtime gemstone drawings, check painted tools, minerals, ingots and gems in the player.
+- [x] 6.6 Match close and disabled outlines and check the Web preview settings and detail keys.
+
+ValleyBuild.ProofMac on f629dac7 passed kit-ui, offers, copper and gem-mine at 390×844, 844×390 and 1280×720. Reviewed [pack and recipe art, ore stock and a sale](../../../art-direction.md) including scrolling, cost and balance checks, narrow Back, the desktop recipe split, tool upgrades and the last quartz sold. The 1254×1254 PackTools and 2172×724 StorageOre sources each have a WebGL 512 override and matching Illustration key. Physical touch, actual browser streaming and owner visual acceptance remain open.
