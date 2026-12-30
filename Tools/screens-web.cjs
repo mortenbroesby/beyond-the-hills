@@ -75,7 +75,7 @@ async function journey(browser,phone) {
     await click(setupX-82,h/2-116) // Easy
     await Promise.all([
       page.waitForEvent('console',{predicate:m=>m.text().includes('Resident detail ready'),timeout:90000}),
-      click(setupX,h/2+95) // Start as Runa
+      click(setupX,h/2+9) // Start as Runa
     ])
     await wait()
     await snap('river-intro')
