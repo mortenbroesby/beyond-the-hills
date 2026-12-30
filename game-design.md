@@ -732,6 +732,8 @@ Once players understand the first expedition, a useful later test is to take con
 
 **Permanent homes amendment · 26 December 2026.** Under decisions 11, 12, 13 and 27 the owner retired the [carpenter’s bunk order](openspec/changes/archive/2026-12-27-upgrade-cottage-bunks/proposal.md). The [approved cottage plans](openspec/changes/fit-village-architecture/design.md) give each home a fixed capacity. Keep tables, private storage and household membership. Any future upgrade must change the architecture visibly.
 
+[Household fittings](openspec/changes/grow-river-meadow-life/tasks.md#household-fittings-within-w3) tests decisions 11–13, 17 and 27. Both six-bed homes now show the same signs of occupancy as the cottages. All four household views lead to **Meals and homes**. Furnishing leaves capacity unchanged.
+
 [Household growth trial](README.md#family-growth) tests decisions 13, 16–18, 20, 23 and 27. The owner selected automatic household growth with secure beds and food on 21 December 2026. The [dawn forecast](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/FamilyDawn.png) protects a visitor’s place and separates diners from adults. The two-dawn threshold, spare bed and four fed nights are [trial values](openspec/changes/welcome-at-square/tasks.md#village-economy-roadmap--3b) pending playtest.
 
 [Hall proportions and building portraits](openspec/changes/lengthen-village-hall/tasks.md) extend the single founding hall at `a6dcf00` for decisions 11, 12 and 27.

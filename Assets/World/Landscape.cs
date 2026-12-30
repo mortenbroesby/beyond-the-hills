@@ -712,8 +712,7 @@ namespace Hills
 
         static (int colour,bool shared) HouseholdStyle(Site site)
         {
-            if(!site.Complete || site.PersonalHome || site.ResidentFaces==0 ||
-                site.Kind is not (Kind.Cottage or Kind.FamilyCottage)) return default;
+            if(site.HomeBeds==0 || site.ResidentFaces==0) return default;
             // Faces are stable across load and independent of worker list order.
             ulong people=(ulong)site.ResidentFaces;
             int face=0;
@@ -726,7 +725,7 @@ namespace Hills
             var key=(site.Kind,style.colour,style.shared,site.Furnished);
             if(!homeWindows.TryGetValue(key,out var mesh))
             {
-                mesh=Keep(new BuildingModel().HouseholdWindows(site.Kind==Kind.FamilyCottage,
+                mesh=Keep(new BuildingModel().HouseholdWindows(site.Kind,
                     style.colour-1,style.shared,site.Furnished));
                 homeWindows.Add(key,mesh);
             }
@@ -783,7 +782,8 @@ namespace Hills
                 if(site.Complete && site.DistrictKit) key|=1<<12;
                 if(site.PersonalHome) key|=1<<17;
                 if(site.Homestead) key|=(site.GardenReady(town.Day) ? 1<<14 : 1<<13) | (town.AppleSeedling ? 1<<15 : 0);
-                if(site.Furnished) key|=1<<18;
+                const int furnished=1<<18;
+                if(site.Furnished) key|=furnished;
                 bool crates=i==0 && !town.SoloJourney && (!site.Complete || town.Overflow>0);
                 if(crates) key|=1<<19;
 #if VALLEY_PROFILE && !UNITY_EDITOR
@@ -803,6 +803,10 @@ namespace Hills
                         if(fields[i]!=null) FieldRows(houses[i],site,fields[i]);
                         continue;
                     }
+                    var before=stages[i];
+                    if(site.IsHome && site.Furnished && before.stage==4 && before.appearance.site==site &&
+                        (before.appearance.key & furnished)==0)
+                        TradeContact(TradeSound.Table,new Vector2(site.GateX,site.GateZ),site);
                     forges.Remove(houses[i]);
                     services.Remove(houses[i]);
 #if VALLEY_PROFILE && !UNITY_EDITOR

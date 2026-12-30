@@ -978,6 +978,7 @@ namespace Hills
                     Shot("MillEntry");
                     break;
                 case >=13 and <=19:
+                    world.StepSill(.3f,false);
                     world.RotateRoom(45);
                     AdvanceRoom(0);
                     Shot("MillTurn"+(step-12));

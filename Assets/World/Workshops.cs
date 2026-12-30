@@ -332,6 +332,8 @@ namespace Hills
         }
 
         const float LongDepth=.805f, LongEave=1.31f, LongRise=.72f;
+        internal static readonly Vector3 LonghouseFlue=new(1.16f,2.4f,Centre);
+        const float LoftOffset=.35f, LoftFloor=.246f, LoftStorey=1.075f;
         internal static readonly Vector4 LonghouseRoof=new(LongEave+LongRise,LongRise/LongDepth,Centre,0);
 
         Mesh LargeHome(bool loft,int stage,string label)
@@ -345,7 +347,7 @@ namespace Hills
                 else Longhouse(w,d,stage);
             }
             // Leave room inside the east side of the plot for the stairs.
-            if(loft) for(int i=0;i<vertices.Count;i++) vertices[i]+=Vector3.left*.35f;
+            if(loft) for(int i=0;i<vertices.Count;i++) vertices[i]+=Vector3.left*LoftOffset;
             return Join(label);
         }
 
@@ -361,7 +363,7 @@ namespace Hills
                 // Paired smoke hoods give the long ridge a rhythm above its three doors.
                 for(int end=-1;end<=1;end+=2)
                 {
-                    float z=Centre+end*1.16f;
+                    float z=Centre+end*LonghouseFlue.x;
                     Block(0,2.108f,z,.38f,.34f,.489f,Tar);
                     for(int side=-1;side<=1;side+=2)
                     {
@@ -431,7 +433,7 @@ namespace Hills
 
         void Loft(float w,float d,int stage)
         {
-            const float floor=.246f,storey=1.075f;
+            const float floor=LoftFloor,storey=LoftStorey;
             var wood=stage==2 ? Pine : Trim;
             var blue=Dye(0x386467);
             for(int level=0;level<3;level++)

@@ -2934,7 +2934,7 @@ namespace Hills
                 "seven-places" => (0,16),
                 "solo-trails" => (0,12),
                 "storage-ui" => (0,11),
-                "chest-scale" => (0,41),
+                "chest-scale" => (0,53),
                 "kit-ui" => (0,16), "touch-kit" => (0,12),
                 "field-kit" => (0,15),
                 "smith-order" => (0,16),
@@ -3096,6 +3096,7 @@ namespace Hills
                 "cast-crowd" => (0,266),
                 "light-cost" => (0,6),
                 "lakes" => (0,13),
+                "home-fittings" => (0,119),
                 "home-life" => (0,20),
                 "threshold" => (0,9),
                 "landscapes" => (0,5),
@@ -3403,6 +3404,7 @@ namespace Hills
                     "cast-crowd" => CheckCastCrowd(frame),
                     "light-cost" => CheckLightCost(frame),
                     "lakes" => CheckLakes(frame),
+                    "home-fittings" => CheckHomeFittings(frame),
                     "home-life" => CheckHouseholdWindows(frame),
                     "threshold" => CheckThreshold(frame),
                     "landscapes" => CaptureLandscapes(frame),
@@ -3505,6 +3507,21 @@ namespace Hills
             if(trees.Count<100 || shifted<trees.Count/2 || Mathf.Abs(rising-falling)>trees.Count*.15f)
                 throw new Exception("Lake woodland aligned in rows");
         }
+        internal void CheckHearth(bool homeSmoke,bool reduced)
+        {
+            // The test village contains only the hall, one home and a carpenter.
+            int expected=(reduced ? 0 : 1)+(homeSmoke ? 1 : 0);
+            if(chimneys.FindAll(c=>c.enabled).Count!=expected)
+                throw new Exception("Unexpected hearths "+expected);
+            var home=town.Sites[1];
+            if(homeSmoke && home.Kind==Kind.Longhouse)
+            {
+                var source=chimneys[1].transform.position+View.transform.right*(.0896f*BuildingWidth(home.Kind));
+                if(Vector3.Distance(source,houses[1].TransformPoint(BuildingModel.LonghouseFlue))>.01f)
+                    throw new Exception("Detached longhouse smoke");
+            }
+        }
+
         internal Mesh CottageDetail(int index)
         {
             var house=houses[index];

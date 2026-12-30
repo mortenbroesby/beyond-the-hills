@@ -250,6 +250,7 @@ namespace Hills
                 foreach(var child in town.Children) if(town.ChildHome(child)==s) people.Add(town.ChildName(child)+" (child)");
                 if(people.Count==0) return $"{s.HomeBeds} spare beds";
                 string Pair(int n) => people[n]+(people.Count>n+1 ? " and "+people[n+1] : "");
+                if(people.Count>4) return Pair(0)+$"\n+ {people.Count-2} more";
                 return Pair(0)+(people.Count>2 ? "\n"+Pair(2) : "");
             }
 
@@ -506,7 +507,11 @@ namespace Hills
                 s.Phase=="" ? activity : s.Phase+"\n"+activity,s.Kind==Kind.School || s.Kind==Kind.Forester || s.Kind==Kind.HaulingPost?17:22);
             if(s.Kind==Kind.Farm && s.Complete && staffingFarm && !s.Suspended) { FieldStaffing(s,x,y); return; }
             if((woodland || foodWorkshop) && staffingWorkshop && !s.Suspended) { WorkshopStaffing(s,x,y); return; }
-            if(s.Complete && s.Kind>=Kind.Carpenter) { TradeControls(s,x,y); return; }
+            if(s.Complete && s.Kind is Kind.Carpenter or Kind.HaulingPost or Kind.Tavern or Kind.Forester)
+            {
+                TradeControls(s,x,y);
+                return;
+            }
 
             if(s.Complete && Town.Furnace(s.Kind))
             {

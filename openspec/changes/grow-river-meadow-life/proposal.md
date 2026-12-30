@@ -115,3 +115,11 @@ Let a player distinguish a crowded display from a building that has no room left
 ### W3 · Read the hauling post
 
 Under decisions 17 and 24 let the player see whether a hauling crew is ready, away on deliveries, unavailable or suspended. Keep the existing crew, public stock, cart research and trip ownership.
+
+### W3 · Show a household settling into a larger home
+
+Extend the existing household details to the two six-bed buildings. Follow a carpenter’s delivery to each of the four village home types. Preserve decisions 11, 12, 13, 17 and 27, silhouettes, doors, floors, capacity, construction costs and occupancy rules.
+
+Keep the completed home’s status consistent with its actual bed count. A built longhouse or loft has six beds even when just two people live there.
+
+Repair the player route observed during the first capacity replay. Three homes offered an ineffective Suspend action in place of Meals and homes. The intended household controls must be reachable on every completed home.

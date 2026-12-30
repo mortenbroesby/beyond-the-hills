@@ -72,7 +72,7 @@ namespace Hills
                 stickInput=Vector2.zero;
                 return;
             }
-            world.ShowRoom(village ? null : town.Workers[town.Controlled],room);
+            world.ShowRoom(village ? null : town.Workers[town.Controlled],room,reduced);
             world.RoomFrame(visit,-1,false,0,reduced);
         }
 

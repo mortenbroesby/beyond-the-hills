@@ -89,6 +89,60 @@ namespace Hills
             foreach(var part in parts) part.forceRenderingOff=true;
         }
 
+        // A brief cut through the existing shell, without another render target.
+        float opening,roofHeight;
+        bool closing;
+        Quaternion doorFacing;
+        float roomRun;
+        readonly MaterialPropertyBlock sillProps=new();
+        static readonly int Sill=Shader.PropertyToID("_Sill");
+#if VALLEY_PROOF
+        internal float DoorOpening => opening;
+#endif
+
+        void Shell(float amount)
+        {
+            if(!shellRoot) return;
+            foreach(var part in outsideShell)
+            {
+                if(!part) continue;
+                part.forceRenderingOff=amount>=1 || amount>0 && part.sharedMaterial!=solidSurface;
+                if(part.sharedMaterial!=solidSurface) continue;
+                part.GetPropertyBlock(sillProps);
+                sillProps.SetVector(Sill,new Vector4(amount,shellRoot.position.y,roofHeight,0));
+                part.SetPropertyBlock(sillProps);
+            }
+        }
+
+        public void StepSill(float elapsed,bool reduced)
+        {
+            if(!shellRoot && !closing) return;
+            if(closing && !View.enabled)
+            {
+                ShowOutside();
+                View.enabled=false;
+                return;
+            }
+            float target=closing ? 0 : 1;
+            if(opening==target && !closing) return;
+            opening=reduced ? target : MoveTowards(opening,target,elapsed/.26f);
+            Shell(SmoothStep(0,1,opening));
+            if(!closing) return;
+            if(opening==0 || !shellRoot)
+            {
+                ShowOutside();
+                return;
+            }
+            // Keep the empty cutaway on its plot while the outdoor camera and
+            // visitor are already free to move away.
+            var inverse=Quaternion.Inverse(doorFacing);
+            var centre=View.transform.position+View.transform.forward*105;
+            var focus=RoomPoint(layout.Door)+inverse*(centre-approachFeet)/CutawayUnit;
+            inside.transform.rotation=inverse*View.transform.rotation;
+            inside.transform.localPosition=focus-inside.transform.forward*12;
+            inside.orthographicSize=Size/CutawayUnit;
+        }
+
         void LiveApproach(RoomVisit room,Vector3 focus,Quaternion facing)
         {
             var rotation=facing*inside.transform.rotation;
@@ -106,7 +160,15 @@ namespace Hills
             inside.farClipPlane=offset+hallView.farClipPlane/CutawayUnit;
             inside.clearFlags=CameraClearFlags.Nothing;
             int index=town.Sites.IndexOf(room.House);
-            SetHiddenRoot(outsideShell,ref shellRoot,index>=0 && index<houses.Count ? houses[index] : null);
+            var shell=index>=0 && index<houses.Count ? houses[index] : null;
+            if(!ReferenceEquals(shellRoot,shell))
+            {
+                SetHiddenRoot(outsideShell,ref shellRoot,shell);
+                roofHeight=1;
+                foreach(var part in outsideShell)
+                    if(part) roofHeight=Max(roofHeight,part.bounds.max.y-shell.position.y+.5f);
+                Shell(SmoothStep(0,1,opening));
+            }
             SetHiddenRoot(outsideVisitor,ref visitorRoot,
                 town.Controlled>=0 && town.Controlled<walkers.Count ? walkers[town.Controlled].Root : null);
         }
@@ -214,9 +276,13 @@ namespace Hills
         {
             if(!hallGround) return;
             hallView.enabled=false;
+            inside.depth=0;
             inside.clearFlags=CameraClearFlags.SolidColor;
             inside.nearClipPlane=.3f;
             inside.farClipPlane=25;
+            closing=false;
+            opening=0;
+            Shell(0);
             SetHiddenRoot(outsideShell,ref shellRoot,null);
             SetHiddenRoot(outsideVisitor,ref visitorRoot,null);
             foreach(var rack in hallCradles) if(rack) rack.gameObject.SetActive(false);

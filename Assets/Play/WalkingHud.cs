@@ -15,8 +15,7 @@ namespace Hills
 
         void WalkOutside()
         {
-            world.FaceRoomExit(visit.House);
-            world.ShowOutside();
+            world.LeaveSill(!reduced && Personal && WalkingHud);
             visit=null;
         }
 
