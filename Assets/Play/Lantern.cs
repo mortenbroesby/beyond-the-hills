@@ -97,7 +97,7 @@ namespace Hills
                 Rule(x+16,y+height-69,338);
                 bool close=readOrigin!=InnPage.Door;
                 if(MailButton(x+14,y+height-58,close ? 144 : 342,"Back")) { LeaveInnPage(); return; }
-                if(close && MailButton(x+164,y+height-58,192,"Close journal")) { ReturnToWalk(); return; }
+                if(close && MailButton(x+164,y+height-58,192,"Close journal")) { if(WalkingInCutaway) ReturnToWalk(); else CloseTrail(); return; }
                 y+=12;
             }
             else

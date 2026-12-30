@@ -416,7 +416,7 @@ namespace Hills
                     stickInput=Vector2.down;
                     Advance(.05f);
                     RefreshScreen();
-                    if(!WalkingHud || !steering || StickCentre!=doorStick || thumb!=Vector2.up*32)
+                    if(!WalkingHud || !world.LiveValleyVisible || !steering || StickCentre!=doorStick || thumb!=Vector2.up*32)
                         throw new Exception("Held stick moved at the threshold");
                     Shot("Entering");
                     break;
@@ -437,7 +437,7 @@ namespace Hills
                     GuestAction("Done");
                     GuestAction("Outside");
                     RefreshScreen();
-                    if(panel!=Panel.Map || visit!=null || !world.View.enabled || StickCentre!=doorStick)
+                    if(panel!=Panel.Map || visit!=null || !world.View.enabled || world.LiveValleyVisible || StickCentre!=doorStick)
                         throw new Exception("Outside controls");
                     Shot("Leaving");
                     break;
