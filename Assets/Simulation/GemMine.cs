@@ -206,15 +206,15 @@ namespace Hills
             return false;
         }
 
-        public bool TakeRootSeeds(int gem,bool restock)
+        public bool CanBuyRootSeeds(int gem) => (uint)gem<GemMine.Levels && Cave.Ready && GuidingHero &&
+            Cave.Found(gem) && Coins>=GemMine.Prices[gem] && Seeds(RootCrop(gem))<=int.MaxValue-3;
+
+        public bool BuyRootSeeds(int gem)
         {
-            if((uint)gem>=GemMine.Levels || !Cave.Ready || !GuidingHero || !Cave.Found(gem) ||
-               Cave.Learned(gem)!=restock || (restock && Cave.Gems[gem]<=0)) return false;
-            var crop=RootCrop(gem);
-            if(Seeds(crop)>int.MaxValue-3) return false;
-            if(restock) Cave.Gems[gem]--;
-            else Cave.RootSecrets|=1<<gem;
-            if(crop.Grain()) GrainSeeds+=3;
+            if(!CanBuyRootSeeds(gem)) return false;
+            Coins-=GemMine.Prices[gem];
+            Cave.RootSecrets|=1<<gem;
+            if(RootCrop(gem).Grain()) GrainSeeds+=3;
             else MixedSeeds+=3;
             return true;
         }

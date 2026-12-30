@@ -5,127 +5,126 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        static readonly Color DrawerWood=new Color32(66,34,21,250);
+        static string CoinPrice(int value)=>value+(value==1?" coin":" coins");
+
         void RedDoorHud()
         {
             var v=redDoor;
-            var mine=v.Mine;
-            int gem=v.gem;
-            var tale=DoorVisit.Tales[gem];
-            string jewel=GemMine.GemNames[gem];
-            var crop=Town.RootCrop(gem);
-            string stock=crop.Grain() ? "grain" : "mixed";
             var picture=DoorVisit.Painting(fullScreen);
             if(picture.width<fullScreen.width) Box(fullScreen,Binding,0);
+            float span=Min(1,picture.width*9/(picture.height*16));
             if(shopPainting)
-                Sprite(picture,shopPainting,new Rect(v.Left*shopPainting.width,0,
-                    v.Span*shopPainting.width,shopPainting.height));
-            Outline(new Rect(12,12,128,46),Binding,JournalBrass,23,2);
-            GemIcon(gem,37,35,34,true);
-            Label(57,12,76,46,playing ? "× "+mine.Gems[gem] : "Preview",16,true,Gold);
-            if(v.Exploring)
+                Sprite(picture,shopPainting,new Rect((1-span)*shopPainting.width/2,0,
+                    span*shopPainting.width,shopPainting.height));
+            float margin=Max(12,(W-picture.width)/2+12);
+            Outline(new Rect(margin,12,134,46),Binding,JournalBrass,23,2);
+            Outline(new Rect(margin+11,23,24,24),JournalBrass,Gold,12,2);
+            Outline(new Rect(margin+16,28,14,14),JournalBrass,DrawerWood,7,1);
+            Label(margin+37,12,91,46,CoinPrice(v.visitor.Coins),17,true,Gold);
+            if(!playing)
             {
-                if(Button(W-132,12,120,"Outside")) { v.Examine(Shelf.Door); return; }
-                bool narrow=v.Span<1;
-                float width=Min(narrow ? W-136 : W-24,358);
-                if(narrow)
-                {
-                    if(Button(8,H-70,52,"‹",false,v.Left>0,26,52)) v.Pan(-v.Span*.76f);
-                    if(Button(W-60,H-70,52,"›",false,v.Left+v.Span<.999f,26,52)) v.Pan(v.Span*.76f);
-                }
-                bool solving=v.chat==Chat.Searching;
-                if(Button((W-width)/2,H-70,width,solving ? "Hear clue again" : "Talk to Liv",true,true,19,52))
-                {
-                    v.centre=.5f;
-                    v.chat=solving ? Chat.Riddle : Chat.Welcome;
-                }
+                Outline(new Rect(W/2-47,15,94,38),Binding,JournalBrass,19);
+                Label(W/2-47,15,94,38,"Preview",16,true,Gold);
+            }
+            if(v.page!=CounterPage.Browse) { PurchasePanel(v); return; }
+            if(Button(W-margin-118,12,118,"Leave") ||
+                (span==1 && ActionAt(new Rect(picture.x+.03f*picture.width,picture.y+.14f*picture.height,
+                    .125f*picture.width,.29f*picture.height),"Painted door")))
+            {
+                v.page=CounterPage.Leave;
                 return;
             }
 
-            float w=Min(W-24,458),x=(W-w)/2,y=H-228;
-            Outline(new Rect(x,y,w,216),Binding,JournalBrass,20,2);
-            float half=(w-36)/2;
-            void Say(string title,string line,string detail)
+            bool stack=W<610;
+            float w=stack ? Min(W-20,430) : Min(W-32,760);
+            float x=(W-w)/2;
+            float h=stack ? Clamp((H*.59f-48)/3,110,152) : 214;
+            float y=H-(stack ? h*3:h)-65;
+            float pitch=stack ? w : w/3;
+            for(int i=0;i<3;i++)
+                Drawer(v,v.first+i,new Rect(x+(stack ? 0:pitch*i),y+(stack ? h*i:0),pitch,h),stack);
+            if(Button(W/2-97,H-55,194,v.first==0 ? "More seeds  ›" : "‹  First seeds",size:16,h:46))
+                v.first=3-v.first;
+        }
+
+        void ProduceArt(int gem,Rect bounds)
+        {
+            if(!rootDrawers) return;
+            float u=rootDrawers.width/1536f,t=rootDrawers.height/1024f;
+            Sprite(bounds,rootDrawers,new Rect((54+gem%3*480)*u,(64+gem/3*465)*t,450*u,387*t));
+        }
+
+        void Drawer(DoorVisit v,int gem,Rect r,bool stack)
+        {
+            var c=v.visitor.Cave;
+            bool available=c.Found(gem);
+            int price=GemMine.Prices[gem];
+            float art=stack ? r.height*1.03f : Min(156,r.width-12);
+            float x=stack ? r.x+art : r.x+6;
+            float y=stack ? r.y+6 : r.yMax-116;
+            float w=r.xMax-x-6;
+            if(stack) Outline(new Rect(r.x,r.y+1,r.width,r.height-2),DrawerWood,JournalBrass,18,2);
+            ProduceArt(gem,new Rect(stack ? r.x+1 : r.center.x-art/2,
+                stack ? r.center.y-art*.43f : y-art*.72f,art,art*.86f));
+            var face=new Rect(x,y,w,r.yMax-y-6);
+            Outline(face,Binding,JournalBrass,15,1);
+            Label(x,y+2,w,29,DoorVisit.Names[gem],w<196 ? 18:20,true,Cream,titleFont);
+            string hint=available ? (c.Learned(gem) ? "Restock · 3 seeds" : "Start 25% grown") :
+                "Find "+GemMine.GemNames[gem].ToLowerInvariant();
+            Label(x,y+29,w,23,hint,15,false,Gold);
+            var key=new Rect(x+10,face.yMax-46,w-20,42);
+            ActionPlate(key,r.Contains(pointer),available && v.visitor.Coins>=price);
+            Label(key.x,key.y,key.width,key.height,available ? CoinPrice(price) : "Locked",16,true,
+                available && v.visitor.Coins>=price ? Ink : Cream);
+            if(ActionAt(r,DoorVisit.Names[gem])) v.Inspect(gem);
+        }
+
+        void PurchasePanel(DoorVisit v)
+        {
+            float w=Min(W-24,428),x=(W-w)/2,y=H-232;
+            Outline(new Rect(x,y,w,218),DrawerWood,JournalBrass,20,2);
+            Outline(new Rect(x+6,y+6,w-12,206),Binding,JournalBrass,15);
+            bool Left(string s)=>Button(x+14,y+152,(w-36)/2,s,size:17,h:50);
+            bool Right(string s,bool enabled=true)=>Button(x+w/2+4,y+152,(w-36)/2,s,true,enabled,17,50);
+            if(v.page==CounterPage.Leave)
             {
-                Label(x+8,y+7,w-16,38,title,23,true,Gold,titleFont);
-                Label(x+8,y+49,w-16,30,line,17,false,Cream);
-                Label(x+8,y+79,w-16,30,detail,17,false,Cream);
+                Label(x,y+16,w,42,"The red door",24,true,Gold,titleFont);
+                Label(x,y+65,w,28,playing ? "Return to the mine?" : "Return to the main menu?",17,true);
+                Label(x,y+95,w,30,!playing ? "Preview purchases stay here." :
+                    v.saveFailed ? "Save failed. Check local storage." : "Your seeds travel home with you.",16);
+                if(Left("Stay")) v.page=CounterPage.Browse;
+                if(Right("Leave shop")) redDoor=null;
+                return;
             }
-            bool Left(string s)=>Button(x+12,y+151,half,s,false,true,17,50);
-            bool Right(string s,bool enabled=true)=>Button(x+24+half,y+151,half,s,true,enabled,17,50);
-            void Receive(bool restock)
+            int gem=v.selected;
+            var buyer=v.visitor;
+            string jewel=GemMine.GemNames[gem];
+            var crop=Town.RootCrop(gem);
+            string stock=crop.Grain() ? "grain" : "mixed";
+            ProduceArt(gem,new Rect(x+12,y+11,92,79));
+            Label(x+106,y+16,w-120,35,DoorVisit.Names[gem],21,true,Gold,titleFont);
+            bool bought=v.page==CounterPage.Receipt;
+            bool found=buyer.Cave.Found(gem);
+            Label(x+105,y+53,w-118,30,found ? (bought ? "+3 " : "3 ")+stock+" seeds" :
+                "Discover "+jewel,17,true,Cream);
+            int price=GemMine.Prices[gem];
+            string detail=!found ? "Mine the gem once. You can sell it." :
+                bought && v.saveFailed ? "Could not save. Check local storage." :
+                !bought && buyer.Seeds(crop)>int.MaxValue-3 ? "No room for more seeds" :
+                !bought && buyer.Coins<price ? "Need "+CoinPrice(price-buyer.Coins)+" more" :
+                "Runa’s "+crop+" starts 25% grown.";
+            Label(x+10,y+94,w-20,44,detail,17,true,Gold);
+            if(bought || !found)
             {
-                if(!v.visitor.TakeRootSeeds(gem,restock)) return;
+                if(Button(x+w/2-80,y+152,160,"Back",true,h:50)) v.page=CounterPage.Browse;
+                return;
+            }
+            if(Left("Cancel")) v.page=CounterPage.Browse;
+            if(Right("Pay "+CoinPrice(price),buyer.CanBuyRootSeeds(gem)) && buyer.BuyRootSeeds(gem))
+            {
                 v.saveFailed=playing && !Save();
-                v.chat=Chat.Learned;
-            }
-            switch(v.chat)
-            {
-                case Chat.Farewell:
-                    Say("The red door",playing ? "Return to the mine?" : "Return to the main menu?",
-                        !playing ? "Preview gifts stay here." : v.saveFailed ? "Save failed. Try saving again." : "Your seeds travel home with you.");
-                    if(Left("Stay")) v.chat=Chat.None;
-                    if(Right("Leave")) redDoor=null;
-                    break;
-                case Chat.Welcome:
-                    Say("Liv  ·  Keeper of roots",mine.RootSecrets==0 ? "“You found a stone. Now find what" : "“Back again? I kept the kettle on.",
-                        mine.RootSecrets==0 ? "it remembers, and I’ll share my seeds.”" : "Let’s see what you’ve dug up.”");
-                    if(Left("Look around")) v.chat=Chat.None;
-                    if(Right("Shop")) v.chat=Chat.Offers;
-                    break;
-                case Chat.Offers:
-                    Label(x+6,y+5,w-12,36,tale.name,22,true,Gold,titleFont);
-                    for(int i=0;i<GemMine.Levels;i++)
-                    {
-                        float pitch=(w-20)/GemMine.Levels;
-                        float dx=x+10+pitch*i;
-                        bool found=mine.Found(i);
-                        if(i==gem) Outline(new Rect(dx+2,y+42,pitch-4,50),Pine,Gold,12,2);
-                        GemIcon(i,dx+pitch/2,y+67,38,found);
-                        if(found && ActionAt(new Rect(dx,y+42,pitch,50),GemMine.GemNames[i])) { v.gem=i; return; }
-                    }
-                    bool known=mine.Learned(gem);
-                    Label(x+8,y+96,w-16,44,known ? jewel+" × "+mine.Gems[gem]+"  ·  "+crop+" starts 25% grown" :
-                        jewel+"  ·  Solve a riddle for 3 "+stock+" seeds",16,true,Cream);
-                    if(Left("Back")) v.chat=Chat.None;
-                    if(Right(known ? "Restock" : "Hear riddle",!known || mine.Gems[gem]>0)) v.chat=known ? Chat.Trade : Chat.Riddle;
-                    break;
-                case Chat.Riddle:
-                    Say(jewel+" riddle",tale.clue,tale.hint);
-                    Label(x+8,y+111,w-16,26,"Tap the answer in the painting.",16,true,Gold);
-                    if(Left("Back")) v.chat=Chat.Offers;
-                    if(Right("Look around")) v.chat=Chat.Searching;
-                    break;
-                case Chat.Answer:
-                    Say(tale.name,"“You have a good ear for roots.”","Take 3 "+stock+" seeds. Keep your gem.");
-                    Label(x+8,y+110,w-16,30,"Your "+crop+" will start 25% grown.",16,true,Gold);
-                    if(Left("Later")) v.chat=Chat.None;
-                    if(Right("Take seeds",v.visitor.Seeds(crop)<=int.MaxValue-3)) Receive(false);
-                    break;
-                case Chat.Trade:
-                    Say(tale.name,"Trade 1 "+jewel+" for 3 "+stock+" seeds?","You have "+mine.Gems[gem]+" "+jewel+".");
-                    if(Left("Cancel")) v.chat=Chat.Offers;
-                    if(Right("Trade",mine.Gems[gem]>0 && v.visitor.Seeds(crop)<=int.MaxValue-3)) Receive(true);
-                    break;
-                case Chat.Learned:
-                    Say(tale.name,"+3 "+stock+" seeds  ·  "+v.visitor.Seeds(crop)+" in stock",
-                        "Plant "+crop+" for a 25% head start.");
-                    Label(x+8,y+110,w-16,30,v.saveFailed ? "Could not save. Check local storage." : "Another gem holds another secret.",16,true,Gold);
-                    if(Left("Shop")) v.chat=Chat.Offers;
-                    if(Right("Done")) v.chat=Chat.None;
-                    break;
-                case Chat.Inspect:
-                    var detail=v.focus switch {
-                        Shelf.Stove=>("The copper kettle","A thin whistle slips out of the spout."),
-                        Shelf.Lamp=>("The hanging lamp","Stars shine through the copper."),
-                        Shelf.Rug=>("The woven birds","Two woollen wings brush your boots."),
-                        Shelf.Seeds=>("The seed cabinet","Something stirs beneath the seeds."),
-                        Shelf.Scales=>("The scales","One pan holds a single whisker."),
-                        _=>("The gem shelf","The quartz feels cold as snow.")
-                    };
-                    Say(detail.Item1,detail.Item2,v.seeking ? "“Try again,” Liv whispers." : "Liv watches over her spectacles.");
-                    if(Left("Ask Liv")) v.chat=v.seeking ? Chat.Riddle : Chat.Welcome;
-                    if(Right("Back")) v.chat=v.seeking ? Chat.Searching : Chat.None;
-                    break;
+                v.page=CounterPage.Receipt;
             }
         }
     }

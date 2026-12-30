@@ -93,7 +93,8 @@ static class GemMineChecks
         Check(t.EnterCave() && !t.DescendMine(),"start at entry");
         var c=t.Cave;
         var unearned=Restore(t);
-        Check(!unearned.TakeRootSeeds(0,false),"undiscovered seed");
+        unearned.Coins=10;
+        Check(!unearned.BuyRootSeeds(0),"undiscovered seed");
         unearned.Cave.RootSecrets=1;
         Check(!unearned.ValidCave(),"unearned planting secret");
         for(int i=0;i<GemMine.Levels;i++)
@@ -124,13 +125,25 @@ static class GemMineChecks
             var guest=Restore(t);
             var crop=Town.RootCrop(i);
             int before=guest.Seeds(crop);
-            Check(!guest.TakeRootSeeds(i,true) && guest.TakeRootSeeds(i,false) && guest.Seeds(crop)==before+3 &&
-                guest.Cave.Gems[i]==2 && !guest.TakeRootSeeds(i,false),"one gift per discovery");
+            int price=GemMine.Prices[i];
+            guest.Coins=price-1;
+            Check(!guest.BuyRootSeeds(i) && guest.Seeds(crop)==before && guest.Coins==price-1 &&
+                !guest.Cave.Learned(i),"insufficient coins");
+            guest.Coins=price*2;
+            guest.Cave.Gems[i]=0;
+            Check(guest.BuyRootSeeds(i) && guest.Seeds(crop)==before+3 && guest.Coins==price &&
+                guest.Cave.Gems[i]==0,"sold gems still unlock stock");
             guest=Restore(guest);
-            Check(guest.RootStart(crop) && guest.TakeRootSeeds(i,true) && guest.TakeRootSeeds(i,true) &&
-                !guest.TakeRootSeeds(i,true) && guest.Seeds(crop)==before+9 && guest.Cave.Gems[i]==0,"paid restock");
+            Check(guest.RootStart(crop) && guest.BuyRootSeeds(i) && !guest.BuyRootSeeds(i) &&
+                guest.Seeds(crop)==before+6 && guest.Coins==0,"paid restock");
+            var full=Restore(t);
+            full.Coins=price;
+            if(crop.Grain()) full.GrainSeeds=int.MaxValue;
+            else full.MixedSeeds=int.MaxValue;
+            Check(!full.BuyRootSeeds(i) && full.Coins==price && full.Cave.Gems[i]==2,"no seed space");
             guest.LeaveCave();
-            Check(!guest.TakeRootSeeds(i,true) && Restore(guest).RootStart(crop),"carry the secret home");
+            guest.Coins=price;
+            Check(!guest.BuyRootSeeds(i) && Restore(guest).RootStart(crop),"carry the secret home");
             int stock=guest.Seeds(crop);
             Check(guest.Tend(6,6,PlotKind.Plant,crop:crop)=="","plant at home");
             for(int step=0;step<500 && guest.HasTarget;step++) guest.Tick(.05f);
