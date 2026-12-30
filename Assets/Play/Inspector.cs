@@ -469,7 +469,7 @@ namespace Hills
                 SiteButton(MapCommand.Batch,x,y+150,multi?104:155,button,!cancel,!s.Suspended &&
                     (cancel || !busy && !s.ForgeOutput && town.HasFuel(s)),multi?15:16);
                 if(multi) SiteButton(MapCommand.QueueIron,x+108,y+150,103,"Queue "+count,false,true,15,arg:count);
-                SiteButton(MapCommand.Suspend,x+(multi?215:161),y+150,multi?101:155,s.Suspended?"Resume":"Suspend",size:16);
+                SiteButton(MapCommand.Suspend,x+(multi?215:161),y+150,multi?101:155,s.Suspended?"Resume":"Suspend",s.Suspended,size:multi?14:16);
                 if(!kiln && !Personal)
                 {
                     SiteButton(MapCommand.Priority,x,y+200,107,town.Priority==site?"Prioritised":"Prioritise",town.Priority==site,size:15);
@@ -605,17 +605,18 @@ namespace Hills
                 SiteButton(MapCommand.Remove,x+235,y+200,81,"Demolish",size:14);
                 return;
             }
-            SiteButton(MapCommand.Remove,x,y+200,(foodWorkshop || farm)?110:316,"Demolish");
+            if(!foodWorkshop && !farm) SiteButton(MapCommand.Remove,x,y+200,316,"Demolish");
             if(farm)
             {
-                SiteButton(MapCommand.FarmStaff,x+116,y+200,72,"Staff",false,!s.Suspended,16);
-                SiteButton(MapCommand.Fields,x+194,y+200,122,"Fields",false,!s.Suspended,16);
+                SiteButton(MapCommand.FarmStaff,x,y+200,86,"Staff",false,!s.Suspended,16);
+                SiteButton(MapCommand.Fields,x+92,y+200,108,"Fields",false,!s.Suspended,16);
             }
             if(foodWorkshop)
             {
-                SiteButton(MapCommand.WorkshopStaff,x+116,y+200,80,"Staff",false,!s.Suspended,16);
-                SiteButton(MapCommand.Knowledge,x+202,y+200,114,"Knowledge",size:15);
+                SiteButton(MapCommand.WorkshopStaff,x,y+200,80,"Staff",false,!s.Suspended,16);
+                SiteButton(MapCommand.Knowledge,x+86,y+200,114,"Knowledge",size:15);
             }
+            if(foodWorkshop || farm) SiteButton(MapCommand.Remove,x+206,y+200,110,"Demolish");
         }
 
         int builderPosition;

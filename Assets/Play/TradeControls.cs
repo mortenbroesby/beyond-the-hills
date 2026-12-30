@@ -109,14 +109,11 @@ namespace Hills
 
         void ForestryButtons(Site s,float x,float y)
         {
-            bool lodge=s.Kind==Kind.Forester;
-            SiteButton(MapCommand.Remove,x,y+200,100,"Demolish",size:16);
-            SiteButton(MapCommand.WorkshopStaff,x+106,y+200,100,"Staff",false,!s.Suspended,size:16);
-            if(lodge)
-            {
-                SiteButton(MapCommand.Suspend,x+212,y+200,104,s.Suspended?"Resume":"Suspend",size:16);
-            }
-            else SiteButton(MapCommand.Cutting,x+212,y+200,104,"Cut areas",town.LimitCutting,!s.Suspended,15);
+            SiteButton(MapCommand.WorkshopStaff,x,y+200,100,"Staff",false,!s.Suspended,size:16);
+            if(s.Kind==Kind.Forester)
+                SiteButton(MapCommand.Suspend,x+106,y+200,100,s.Suspended?"Resume":"Suspend",size:16);
+            else SiteButton(MapCommand.Cutting,x+106,y+200,100,"Cut areas",town.LimitCutting,!s.Suspended,15);
+            SiteButton(MapCommand.Remove,x+212,y+200,104,"Demolish",size:16);
         }
 
         void HutPanel(Site hut,float x,float y)
