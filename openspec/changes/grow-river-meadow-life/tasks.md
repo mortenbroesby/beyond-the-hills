@@ -299,7 +299,17 @@ Passed furnace-contacts at 1280×720, 390×844 and 844×390 in the packaged Mac 
 
 ### Outdoor checks within W3
 
-- [ ] O1 Check the patch gesture, berry pickup, hut stock, return and restored basket without an inspection panel.
-- [ ] O2 Compare an empty order, missing seeds, planting and a mature grove harvest. Inspect the stance at working scale and in rotation.
-- [ ] O3 Match a staffed splash to the rod, trout and hall trip. Check interruption, quiet frames and existing personal fishing.
-- [ ] O4 Audition the three contacts and compare desktop and phone layouts with the existing assignment and service replays.
+- [x] O1 Check the patch gesture, berry pickup, hut stock, return and restored basket without an inspection panel.
+- [x] O2 Compare an empty order, missing seeds, planting and a mature grove harvest. Inspect the stance at working scale and in rotation.
+- [x] O3 Match a staffed splash to the rod, trout and hall trip. Check interruption, quiet frames and existing personal fishing.
+- [x] O4 Audition the three contacts and compare desktop and phone layouts with the existing assignment and service replays.
+
+**Follow the workers.** Run ProofMac with `-valleyScenario outdoor-work` and `-valleyProof`. The replay uses staffed buildings and real orders with the inspection panels closed. It ripens one bush and advances one apple tree to its last growth tick. Existing grove and forager replays cover normal growth and assignment. Compare [berry picking](../../../captures/WorkShifts/Picking.jpg), [the basket](../../../captures/WorkShifts/Basket.jpg) and [the hut counter](../../../captures/WorkShifts/Counter.jpg). A checkpoint taken with a full basket restores without a second sound. The replay waits for the fruit to reach the hall.
+
+**Tree line.** The lodge waits without seeds. A single seed goes into the [planting spot](../../../captures/WorkShifts/Planting.jpg) and leaves a [young tree](../../../captures/WorkShifts/Sapling.jpg). After growth the forester [reaches into the crown](../../../captures/WorkShifts/Orchard.jpg) and [takes the apples home](../../../captures/WorkShifts/Apples.jpg). Checked the planted stance at eight bearings and the reduced-motion harvest with an open and obstructed edge. Neighboring trees and buildings can hide workers from some bearings. The berry view turns away from the hall roof.
+
+**Bank.** A suspended [cast](../../../captures/WorkShifts/Cast.jpg) produces no fish. The restored cast gives a single splash on changing the rod to a [trout](../../../captures/WorkShifts/Trout.jpg). Delivery and unmuting after a muted catch are quiet. The replay checks the held meshes against the worker's cargo and the actual stock change.
+
+**Audio.** Auditioned the three synthesized 22,050 Hz samples in isolation. Shortened the tonal part of the splash. Basket, soil and splash peaked at 0.37, 0.76 and 0.58 respectively before mixer gain. Packaged checks count calls to the local audio sources. Simultaneous village playback remains in W4.
+
+Passed outdoor-work at 1280×720, 390×844 and 844×390 in the packaged Mac player. Passed forager, fisher, grove, haul-staff, joinery, fishing-hands, carry-fish, trade-contacts, furnace-contacts and bridge-margin on desktop. Web and physical devices were not tested. W3 and W4 remain open.
