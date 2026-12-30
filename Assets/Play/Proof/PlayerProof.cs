@@ -3018,7 +3018,7 @@ namespace Hills
                 "fishing-hands" => (0,6),
                 "boulders" => (0,46),
                 "building-taps" => (0,10),
-                "millstory" or "mill-yard" => (0,26),
+                "millstory" or "mill-yard" => (0,39),
                 "runa-pace" => (0,6),
                 "camp-flames" => (0,51),
                 "runa-stride" => (0,34),

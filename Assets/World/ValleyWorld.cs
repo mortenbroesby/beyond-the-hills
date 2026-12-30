@@ -193,7 +193,7 @@ namespace Hills
             }
             StackLogs(delta,reduced);
             ShowBread(reduced);
-            ShowSecrets();
+            ShowSecrets(reduced);
             RunMachines(reduced ? 0 : delta,reduced);
             RunMills(reduced ? 0 : delta);
             RunQuarries(delta,reduced);

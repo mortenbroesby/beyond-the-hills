@@ -36,16 +36,21 @@ namespace Hills
         int OvenCount(Site site) => ProductionCatalog.Batch(Good.Bread).Yield+
             (site.NextBreadBonus && town.Learned(Study.BatchBaking) ? 1 : 0);
 
+        void PrepareMillstone()
+        {
+            meal??=Keep(GrainModel.WorkingBatch(true));
+            stone??=Keep(new BuildingModel().MovingPart(Kind.Windmill));
+        }
+
         void PrepareBench(Shelf shelf)
         {
             bool mill=shelf.Site.Kind==Kind.Windmill;
             var board=shelf.Board;
-            if(!dough)
+            if(mill) PrepareMillstone();
+            else
             {
-                dough=Keep(GrainModel.WorkingBatch(false));
-                meal=Keep(GrainModel.WorkingBatch(true));
-                pin=Keep(new BuildingModel().MovingPart(Kind.Bakery));
-                stone=Keep(new BuildingModel().MovingPart(Kind.Windmill));
+                dough??=Keep(GrainModel.WorkingBatch(false));
+                pin??=Keep(new BuildingModel().MovingPart(Kind.Bakery));
             }
             shelf.Work=new BreadWork {
                 Drive=Draw(mill ? "Runner stone" : "Rolling pin",mill ? stone : pin,solidSurface,board),
@@ -72,7 +77,7 @@ namespace Hills
                 WorkVolume(new Vector2(site.GateX,site.GateZ),site)<=0 || phase!=work.Step))
                 work.Sound.Stop();
             if(person!=null && work.Person==person && ticks<work.Last)
-                BatchSound(site,work,phase,ticks);
+                BatchSound(new Vector2(site.GateX,site.GateZ),site,work,phase,ticks);
             work.Last=ticks;
             work.Person=person;
             work.Step=phase;
@@ -105,12 +110,12 @@ namespace Hills
             }
         }
 
-        void BatchSound(Site site,BreadWork work,BatchStep next,int ticks)
+        void BatchSound(Vector2 point,Site site,BreadWork work,BatchStep next,int ticks)
         {
             bool loading=next==BatchStep.Baking && work.Rolling;
             if(!loading && (next==BatchStep.Baking || ticks/16==work.Last/16)) return;
             if(!audible || workDelta<=0 || workDelta>.4f) return;
-            float gain=WorkVolume(new Vector2(site.GateX,site.GateZ),site);
+            float gain=WorkVolume(point,site);
             if(gain<=0) return;
             if(!grind)
             {
@@ -127,7 +132,8 @@ namespace Hills
             work.Sound.volume=gain*.37f;
             work.Sound.Play();
 #if VALLEY_PROOF
-            BatchContacts++;
+            if(site==null) MillSounds++;
+            else BatchContacts++;
 #endif
         }
 

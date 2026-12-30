@@ -350,6 +350,12 @@ Passed dotnet run --project Tests -c Release and desktop trestle, bridge-margin,
 
 ### Independent mill within W3
 
-- [ ] N1 Follow the letter and lost hub through both timber routes, inspect the repaired wheel and collect the first gift.
-- [ ] N2 Watch the paid order at the door, including motion, sound controls, checkpoint recovery, a full pack, pickup and delivery.
-- [ ] N3 Compare four bearings and intermediate angles at desktop and phone sizes. Replay affected work and the bridge margin.
+- [x] N1 Follow the letter and lost hub through both timber routes, inspect the repaired wheel and collect the first gift.
+- [x] N2 Watch the paid order at the door, including motion, sound controls, checkpoint recovery, a full pack, pickup and delivery.
+- [x] N3 Compare four bearings and intermediate angles at desktop and phone sizes. Replay affected work and the bridge margin.
+
+The earlier player failed at the missing gift. In ProofMac, millstory and mill-yard passed at 1280×720, 390×844 and 844×390. Both routes use the journal to repair with one log. [Nils’s gift](../../../captures/WorkShifts/MillerThanks.jpg) waits on the left. The [runner](../../../captures/WorkShifts/MillerGrinding.jpg) turns during grinding. The [finished sack](../../../captures/WorkShifts/MillerReady.jpg) stays on the right through recovery and a [full pack](../../../captures/WorkShifts/MillerFull.jpg). [Collection](../../../captures/WorkShifts/MillerTaken.jpg) clears it once. Two deliveries survive restore at the hall.
+
+Compared eight views at each size. The [front](../../../captures/WorkShifts/MillerTurn32.jpg) shows the whole bench. The cottage hides it at some rear angles, with a [partial view](../../../captures/WorkShifts/MillerTurn28.jpg) through the camera cutaway. No floating marker. Checked nearby sound events, distance, mute, pause, recovery, large time steps and reduced motion. Sound balance still needs the busy village check.
+
+Passed desktop bread-work, service-work, interior-work and bridge-margin. Scripted Mac windows only. No Web or physical phone checks. W3 and W4 remain open.
