@@ -42,19 +42,28 @@ namespace Hills
             if(u<-rx || v<-rz || u>FieldSize+rx || v>FieldSize+rz) return;
             int left=Max(0,FloorToInt(u-rx)),right=Min(FieldSize-1,CeilToInt(u+rx));
             int top=Max(0,FloorToInt(v-rz)),bottom=Min(FieldSize-1,CeilToInt(v+rz));
+            // Distance to a point for lamps and trees, to the nearest wall for foundations.
+            // Share the vertical distance across a row. Each stamp affects only
+            // a subset of channels, so leave the rest of the footprint untouched.
+            float radiusSquared=r*r;
             for(int j=top;j<=bottom;j++)
-            for(int i=left;i<=right;i++)
             {
-                // Distance to a point for lamps and trees, to the nearest wall for foundations.
-                float dx=Max(0,Abs(u-i)-halfX),dz=Max(0,Abs(v-j)-halfZ);
-                float a=1-(dx*dx+dz*dz)/(r*r);
-                if(a<=0) continue;
-                a*=a*255;
-                ref var pixel=ref lightPixels[j*FieldSize+i];
-                pixel.r=(byte)Max(pixel.r,shade*a);
-                pixel.g=(byte)Max(pixel.g,glow*a);
-                if(crown) pixel.b=(byte)Max(pixel.b,a);
-                pixel.a=(byte)Max(pixel.a,reflection*a);
+                float dz=Max(0,Abs(v-j)-halfZ);
+                float rowSquared=dz*dz;
+                if(rowSquared>=radiusSquared) continue;
+                int row=j*FieldSize;
+                for(int i=left;i<=right;i++)
+                {
+                    float dx=Max(0,Abs(u-i)-halfX);
+                    float a=1-(dx*dx+rowSquared)/radiusSquared;
+                    if(a<=0) continue;
+                    a*=a*255;
+                    ref var pixel=ref lightPixels[row+i];
+                    if(shade>0 && shade*a>pixel.r) pixel.r=(byte)(shade*a);
+                    if(glow>0 && glow*a>pixel.g) pixel.g=(byte)(glow*a);
+                    if(crown && a>pixel.b) pixel.b=(byte)a;
+                    if(reflection>0 && reflection*a>pixel.a) pixel.a=(byte)(reflection*a);
+                }
             }
         }
 

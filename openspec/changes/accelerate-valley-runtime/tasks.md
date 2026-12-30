@@ -1,5 +1,53 @@
-- [ ] 1. Capture baseline workloads and identify repeated costs.
-- [ ] 2. Characterize seeded starts and reduce redundant generation work.
-- [ ] 3. Characterize busy ticks and reduce repeated simulation work.
-- [ ] 4. Check world refresh costs and verify any retained changes in packaged players.
+- [x] 1. Capture baseline workloads and identify repeated costs.
+- [x] 2. Characterize seeded starts and reduce redundant generation work.
+- [x] 3. Characterize busy ticks and reduce repeated simulation work.
+- [x] 4. Check world refresh costs and verify any retained changes in packaged players.
 - [ ] 5. Compare replay, timings and allocations, run repository gates and record limitations.
+
+## Measurements on 30 December 2026
+
+Compared with 05b0cf63, Unity 6000.3.31f1, Intel Mac. Numbers below describe local runs. They exclude network download and production load time.
+
+### Generation
+
+In a temporary Release harness compiled with Assets/Simulation, construct a fresh `new ValleyTerrain(ValleyDefinition.For(Valley.Meadow), journey)` for false then true. Use one warmup, eight repetitions, Stopwatch around the constructor, five alternating process pairs. Compare medians of process medians. Journey took 85.658 → 62.894 ms, challenge 54.657 → 49.018 ms. Extra river bounds cost up to 16 managed bytes in these samples. Whole-grid digests matched for elevation, water, distance, upper bank, crossings, symmetry and shore. The committed geography check covers switching between starts.
+
+The main channel and feeder bounding boxes cut river queries from 916,930 to 349,737 per Journey survey. Applying bank and neighbour height limits first skips crag calculations where the result cannot change. A further distance shortcut was dropped after inconsistent timings.
+
+### Simulation
+
+Use .NET SDK 8.0.428, `DOTNET_TieredCompilation=0`, `dotnet build Tests -c Release`, then `dotnet Tests/bin/Release/net8.0/Tests.dll --crowd-profile`. Medians of five alternating pairs, 4,800 ticks per day. All sampled state hashes and outcome counters matched, including 805 fetch ticks in Building Rush. The 36 records from `--settlement-trace` matched byte for byte.
+
+| Day | Total ms | Tick p99 µs | Managed bytes |
+| --- | ---: | ---: | ---: |
+| Opening | 22.5 → 23.1 | 24.4 → 25.0 | 87,416 → 75,736 |
+| Crowded | 105.6 → 105.3 | 79.0 → 79.4 | 390,456 → 37,952 |
+| Building Rush | 331.2 → 325.5 | 188.0 → 188.9 | 3,930,184 → 223,512 |
+
+A captured predicate allocated even outside the tavern branch. The warmed conversation and workshop tests went from 4,368 and 2,880 bytes respectively to zero. The remaining timings do not establish faster ticks. An arithmetic shortcut for grid coordinates did not consistently improve berry growth and was dropped.
+
+### Roads
+
+The original mask visited up to 592,900 cells after every map revision. Building Rush has 79 painted cells. In a temporary Release comparison, a warmed full scan took 9–15 ms. A fresh packed scan produced the same mask in 0.26–0.29 ms in four of five warmed runs (one 4.62 ms outlier). Ordinary non-road revisions now skip both scans. BuildRoad publishes a validated replacement array and the renderer retains the last published reference. Future in-place editing would break this assumption. The packaged splines proof checks the full texture against RoadEdges, including bridge access and a branch.
+
+### Rejected animation trial
+
+[Unity's animation guidance](https://docs.unity.com/en-us/engine/6000.0/manual/animation-section/animation-mecanim/mecanim-peformanceand-optimization) prompted a trial with cached local transforms for the 22 non-root joints constant throughout idle and walking, retaining the original run and work paths. Three interleaved ProfileMac pairs yielded median resident times of 5.086, 5.115, 5.129 ms before and 5.121, 5.045, 5.143 ms with the trial. Discarded the cache because those ranges overlap.
+
+### Packaged Mac
+
+Build with ValleyBuild.ProfileMac and run `-decisionProfile -screen-fullscreen 0 -screen-width 1280 -screen-height 720` on Intel Iris Plus Graphics 640. Three pairs (old/new, new/old, old/new), one player at a time. Each recorded 300 frames, 299 passes, two pickups and two claims with 32 residents, 30 sites and 12 projects. Medians of run statistics follow. Setup includes scenario creation and synchronous world refresh.
+
+| Metric | Baseline | Updated |
+| --- | ---: | ---: |
+| Setup ms | 1,352 | 1,258 |
+| Refresh median / p95 ms | 6.114 / 16.110 | 6.151 / 11.281 |
+| Other refresh p95 ms | 11.350 | 6.170 |
+| Tick batch median / p95 ms | 0.618 / 1.298 | 0.605 / 1.209 |
+| Frame median / p95 ms | 34.499 / 57.713 | 34.487 / 55.958 |
+| Frames above 33⅓ ms | 247 | 243 |
+| Managed bytes per frame median / p95 | 3,288 / 4,344 | 2,520 / 3,576 |
+
+Lighting stamps now share the vertical distance across a row and skip irrelevant colour channels. The same 192×192 field updates at the same cadence. The refresh tail fell in all three pairs. Most frames still miss 30 fps. The frame median is essentially unchanged.
+
+ValleyBuild.ProofMac passed splines, crowd and worker-motion on the road change. The nordic scenario passed before and after the lighting edit. Compared 33 captures at 1280×720. 31 PNGs were identical. The differing pixels in Settings and Lighting were confined to the Controls, Checkpoint and Valley Lighting headings. All scene pixels matched. Independent review found no blocking issue. Isolated the waiting regression to Assign on the mill and bakery so unrelated ticks do not affect it. Reproduced 2,880 bytes on baseline and zero after.

@@ -3,6 +3,14 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+namespace Hills
+{
+    public partial class Town
+    {
+        internal void CheckWaitingWorkshop(int index) => Assign(index,DispatchRoster());
+    }
+}
+
 static class BreadRouteChecks
 {
     static void Check(bool ok,string reason)
@@ -271,10 +279,14 @@ static class BreadRouteChecks
     internal static void WaitingPickup()
     {
         var waiting=Chain(false);
-        waiting.Sites[1].Suspended=true;
-        waiting.Tick(.05f);
+        void CheckInputs()
+        {
+            waiting.CheckWaitingWorkshop(2);
+            waiting.CheckWaitingWorkshop(3);
+        }
+        CheckInputs();
         long start=GC.GetAllocatedBytesForCurrentThread();
-        for(int i=0;i<20;i++) waiting.Tick(.05f);
+        for(int i=0;i<20;i++) CheckInputs();
         long bytes=GC.GetAllocatedBytesForCurrentThread()-start;
         Check(waiting.Sites[2].Status=="Needs Grain" && waiting.Sites[3].Status=="Needs Flour",
             "Waiting mill and bakery must report their own missing inputs");
