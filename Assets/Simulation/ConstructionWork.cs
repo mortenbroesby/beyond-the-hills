@@ -140,11 +140,13 @@ namespace Hills
         const int HandTicks=360;
         public static int MaximumDuration(Kind kind) => LabourUnits(kind)*HandTicks;
 
-        public static int Duration(Site site,Worker worker)
+        public static int Duration(Site site,Worker worker) => Duration(site.Kind,worker,worker.BorrowedHammer);
+
+        internal static int Duration(Kind kind,Worker worker,bool borrowed)
         {
             int ticks=worker.Gear==Gear.Hammer ? (worker.IronTool ? 60 : 80) :
-                worker.BorrowedHammer ? 120 : HandTicks;
-            return LabourUnits(site.Kind)*worker.WorkTicks(Gear.Hammer,ticks);
+                borrowed ? 120 : HandTicks;
+            return LabourUnits(kind)*worker.WorkTicks(Gear.Hammer,ticks);
         }
 
         public static void Start(Site site,Worker worker,int duration,bool framing=false)
