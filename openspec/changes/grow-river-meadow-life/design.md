@@ -13,3 +13,7 @@ Choose the lowest stable face among already skilled, non-adventuring processors 
 ## Risks / Trade-offs
 
 Faster training may concentrate assignments. Compare otherwise identical solo and shared crews. The extra point and dialogue cadence are tuning. A last-moment active helper qualifies under the same finish rule as ordinary practice. A traveller en route does not. Revisit participation if playtests show abuse.
+
+## M1 player replay
+
+Use the Mac proof player and existing controls with matched seeded villages. Seed hammer experience for the teacher to avoid three unrelated builds. Capture the crew, both Details views, third greeting and walk. Use real construction, clock, conversation and checkpoint paths. Keep setup shortcuts explicit in evidence. No changes to ordinary gameplay.
