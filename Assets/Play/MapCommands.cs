@@ -215,6 +215,11 @@ namespace Hills
                 style.unityFont=game.lettering;
                 PositionAt(this,rect);
                 AddToClassList("site-action");
+                if(command==MapCommand.Inside)
+                {
+                    AddToClassList("door-target");
+                    tooltip="Inside";
+                }
                 FocusCue(this);
                 clicked+=()=>
                 {
@@ -249,7 +254,7 @@ namespace Hills
             bool painted=mark!=InspectorMark.None;
             if(!painted)
             {
-                key.style.unityFont=key.Command==MapCommand.Inside && WorkplaceOpen ? titleFont : lettering;
+                key.style.unityFont=WorkplaceOpen ? titleFont : lettering;
                 key.style.fontSize=size;
                 key.text=title;
                 return;
@@ -292,7 +297,8 @@ namespace Hills
             var mark=WorkplaceMark(command);
             bool stacked=mark is InspectorMark.Drive or InspectorMark.Staff or InspectorMark.Book or
                 InspectorMark.Hammer or InspectorMark.Fields or InspectorMark.Axe or InspectorMark.Priority;
-            var r=new Rect(x,y,width,benchRow ? 82 : stacked ? 68 : mark is InspectorMark.Orders or InspectorMark.Pause or InspectorMark.Resume ? 48 : 44);
+            bool mainRow=WorkplaceOpen && command is MapCommand.Orders or MapCommand.Suspend or MapCommand.Batch or MapCommand.QueueIron;
+            var r=new Rect(x,y,width,benchRow ? 82 : stacked ? 68 : mainRow ? 48 : 44);
             zones.Add(r);
             int i=siteIndex++;
             var key=i<siteLayer.childCount ? (SiteAction)siteLayer[i] : null;
@@ -306,7 +312,7 @@ namespace Hills
             key.EnableInClassList("primary",active);
             key.EnableInClassList("warning",command==MapCommand.Remove);
             key.EnableInClassList("bench-row",benchRow);
-            key.EnableInClassList("secondary",!benchRow && !active && command!=MapCommand.Remove);
+            key.EnableInClassList("secondary",!benchRow && !active && command is not (MapCommand.Remove or MapCommand.Inside));
             if(key.enabledSelf!=enabled) key.SetEnabled(enabled);
         }
     }

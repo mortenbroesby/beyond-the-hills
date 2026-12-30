@@ -45,12 +45,11 @@ namespace Hills
         bool WorkplaceOpen => !Personal && follow<0 && ReportsWork(SelectedSite) && !editingOrders && !editingField &&
             !staffingFarm && !staffingWorkshop && builderPosition==0 && crewSlot==0 && !motorPage;
 
-        void WorkplaceHeader(Site s,float x,float top,int inside)
+        void WorkplaceHeader(Site s,float x,float top)
         {
-            float centre=top+inside/2;
-            Outline(new Rect(x-2,centre+1,84,84),FjordInk,Brass,42,2);
-            WorkplaceArt(s.Kind,x,centre+3,80);
-            float y=top+94+inside;
+            Outline(new Rect(x-2,top+1,84,84),FjordInk,Brass,42,2);
+            WorkplaceArt(s.Kind,x,top+3,80);
+            float y=top+94;
             var shift=s.Shift;
             Box(new Rect(x+139,y+2,1,42),Brass,0);
             Label(x,y,136,20,"Today at 1×",16,true,Cream,titleFont);

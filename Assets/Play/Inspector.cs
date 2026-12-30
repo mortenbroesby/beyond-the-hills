@@ -154,15 +154,14 @@ namespace Hills
             bool report=WorkplaceOpen;
             bool recipe=report && SelectedSite.Kind is Kind.Bakery or Kind.Windmill;
             int footer=report ? 24 : 0;
-            int inside=report && SelectedSite.Enterable ? 24 : 0;
             y-=footer;
-            float header=y-(mill ? 104 : 0)-(report ? 62 : 0)-inside-(recipe ? 44 : 0);
+            float header=y-(mill ? 104 : 0)-(report ? 62 : 0)-(recipe ? 44 : 0);
             float height=260+extra+footer+y-header;
             HudPanel(x-10,header-5,336,height,report ? 0 : 94);
             if(report)
             {
                 Outline(new Rect(x-10,header-5,336,height),Color.clear,Brass,19,1.6f);
-                Rule(x+1,header+89+inside,314);
+                Rule(x+1,header+89,314);
             }
             if(Dismiss(new Rect(x+264,header+2,50,44))) { CloseInspector(); return; }
 
@@ -171,9 +170,8 @@ namespace Hills
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
                 Label(x+87,header+(report ? 2 : 7),176,35,name,
-                    report && name.Length<=12 ? 24 : name.Length>15 ? Min(size,16) : size,true,report ? Cream : Gold);
-                if(inside>0) Label(x+87,header+32,222,36,status,Measure(status,16,222).y>35 ? 14 : 17,true,Cream,titleFont);
-                else if(report) Label(x+87,header+35,222,51,status,Measure(status,16,222).y>45 ? 14 : 17,true,Cream,titleFont);
+                    report && name.Length<=12 ? 24 : name.Length>15 ? Min(size,16) : size,true,report ? Cream : Gold,report ? titleFont : null);
+                if(report) Label(x+87,header+35,222,51,status,Measure(status,16,222).y>45 ? 14 : 17,true,Cream,titleFont);
                 else Label(x+87,header+40,214,44,status,16);
                 alignment=old;
 
@@ -234,7 +232,7 @@ namespace Hills
                 return Pair(0)+(people.Count>2 ? "\n"+Pair(2) : "");
             }
 
-            if(report) WorkplaceHeader(s,x,header,inside);
+            if(report) WorkplaceHeader(s,x,header);
             if(mill)
             {
                 if(!report)
@@ -247,9 +245,11 @@ namespace Hills
             }
             else if(!Personal && s.Enterable)
             {
-                if(!report) WorkshopPicture(s.Kind,new Rect(x+20,y+1,40,40),s);
-                if(report) SiteButton(MapCommand.Inside,x+87,header+68,92,"Inside",size:15);
-                else SiteButton(MapCommand.Inside,x,header+43,80,"Inside",true,size:15);
+                if(!report) WorkshopPicture(s.Kind,new Rect(x+2,header+6,76,76),s);
+                // Keep the native target larger than the visible brass badge.
+                Outline(new Rect(x+50,header+51,34,34),FjordInk,Gold,17,1.5f);
+                ActionIcon(x+54,header+55,26,MarkArt.Door);
+                SiteButton(MapCommand.Inside,x+43,header+44,44,"Inside");
             }
             else if(!report) WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             void WelcomeButton()

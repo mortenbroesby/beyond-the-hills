@@ -152,3 +152,15 @@
     opacity: 1;
 }
 .site-action:disabled > Image { opacity: 0.5; }
+
+/* The door is painted on the portrait. Keep the native button name and focus cue. */
+.site-action.door-target {
+    background-image: none;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 22px;
+    color: transparent;
+    text-shadow: none;
+}
+.site-action.door-target:hover { background-color: rgba(255,230,167,0.12); }
+.site-action.door-target:active { background-color: rgba(3,14,23,0.25); }

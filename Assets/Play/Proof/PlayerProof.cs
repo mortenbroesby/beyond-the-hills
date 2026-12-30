@@ -1180,6 +1180,10 @@ namespace Hills
                     throw new Exception("Wrong report for "+kind);
                 Press("×");
                 if(panel!=Panel.Map || site!=index) throw new Exception("Wrong return from "+kind);
+                var door=siteLayer.Q<SiteAction>(nameof(MapCommand.Inside));
+                if((door!=null)!=SelectedSite.Enterable || door!=null &&
+                    (door.text!="Inside" || door.Bounds.width<44 || door.Bounds.height<44))
+                    throw new Exception("Wrong portrait entry for "+kind);
                 Shot("Inspect"+kind);
             }
             if(step==17 || step==18)
@@ -1214,6 +1218,20 @@ namespace Hills
                 if(siteLayer.Q<SiteAction>(nameof(MapCommand.QueueIron))==null)
                     throw new Exception("Missing forge queue");
                 Shot("QueueReady");
+            }
+            if(step==22)
+            {
+                SelectSite(8,true);
+                var bakery=SelectedSite;
+                PressOrder(MapCommand.Inside,"Inside");
+                if(panel!=Panel.Room || !villageRoom || visit?.House!=bakery || bakery.Kind!=Kind.Bakery)
+                    throw new Exception("Portrait door missed the bakery");
+                Shot("InsideBakery");
+            }
+            if(step==23)
+            {
+                Back();
+                if(panel!=Panel.Map || visit!=null) throw new Exception("Could not leave the bakery");
             }
             return ProofAction.Hold;
         }
@@ -2793,7 +2811,7 @@ namespace Hills
                 "breadrisk" => (0,12),
                 "delay" => (0,10),
                 "chain" => (0,15),
-                "supplies" => (0,23),
+                "supplies" => (0,25),
                 "housing" => (0,6),
                 "projects" => (0,9),
                 "flows" => (0,8),
