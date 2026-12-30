@@ -27,7 +27,11 @@ namespace Hills
                             t.phase==TouchPhase.Ended || t.phase==TouchPhase.Canceled);
                     }
                 }
-                else VisitPointer(-1,HudPoint(Input.mousePosition),Input.GetMouseButtonDown(0),!Input.GetMouseButton(0));
+                else
+                {
+                    if(v.finger>=0) VisitPointer(v.finger,VisitStick,false,true);
+                    VisitPointer(-1,HudPoint(Input.mousePosition),Input.GetMouseButtonDown(0),!Input.GetMouseButton(0));
+                }
                 if(Input.GetKeyDown(KeyCode.E)) v.Examine(DoorVisit.Station(v.feet.x));
             }
             int Key(KeyCode arrow,KeyCode letter)=>Input.GetKey(arrow)||Input.GetKey(letter)?1:0;

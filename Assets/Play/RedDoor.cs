@@ -87,6 +87,9 @@ namespace Hills
                 stick=Vector2.zero;
                 finger=-2;
                 focus=place;
+                float look=place switch { Shelf.Door=>.095f, Shelf.Stones=>.265f, Shelf.Liv=>.5f,
+                    Shelf.Seeds=>.76f, _=>.935f };
+                yaw=Atan2((look-feet.x)*Aspect,feet.y-.39f)*Rad2Deg;
                 chat=place==Shelf.Liv ? Chat.Welcome : place==Shelf.Door ? Chat.Farewell : Chat.Inspect;
             }
 
@@ -106,11 +109,12 @@ namespace Hills
                 move.x*=Aspect;
                 if(move.sqrMagnitude>0) yaw=Atan2(move.x,-move.y)*Rad2Deg;
                 stride+=move.magnitude*2.7f;
+                float previous=weight;
                 weight=MoveTowards(weight,move.sqrMagnitude>0 ? 1:0,dt*9);
-                rig.Pose(stride,weight,Good.None,0);
+                if(previous>0 || weight>0) rig.Pose(stride,weight,Good.None,0);
                 // Keep Liv visible beside Runa when the narrow camera tracks her.
                 float left=Clamp(feet.x-w*.41f,0,1-w);
-                view=new Rect(left,Clamp(feet.y-.76f*h,0,1-h),w,h);
+                view=new Rect(left,Clamp(feet.y-.858f*h,0,1-h),w,h);
                 float size=Lerp(.32f,.48f,InverseLerp(.61f,.85f,feet.y))/height/h;
                 hero.localScale=Vector3.one*size;
                 hero.localRotation=Quaternion.Slerp(hero.localRotation,Quaternion.Euler(12,0,0)*Quaternion.Euler(0,yaw,0),

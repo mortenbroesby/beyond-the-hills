@@ -10,6 +10,7 @@ namespace Hills
         {
             if(step==1) OpenRedDoor();
             var v=redDoor;
+            if(v!=null && v.chat!=Chat.None) v.Step(Vector2.zero,.2f,false);
             switch(step)
             {
                 case 3: Shot("Visit"); break;
