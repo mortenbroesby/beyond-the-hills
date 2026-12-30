@@ -12,6 +12,8 @@ Unity 6000.3.31f1, ValleyBuild.ProofMac, -valleyScenario chest-scale at 390×844
 The test supplies steering vectors. It does not replay a physical finger. The view switches at the threshold. Terrain outside is sampled on entry, rotation, resize and day/night changes. Outside actors are hidden in that image. No new indoor jobs. WebGL performance, physical touch and the owner's decision about wider use remain open.
 
 ## 2. Shared log racks
-- [ ] 2.1 Verify the shared exchange, restricted access and clear aisle.
-- [ ] 2.2 Fit and connect both racks to existing hall stock and resident controls.
-- [ ] 2.3 Review packaged empty and stocked views, turning and exchanges at phone and desktop sizes.
+- [x] 2.1 Verify the shared exchange, restricted access and clear aisle.
+- [x] 2.2 Fit and connect both racks to existing hall stock and resident controls.
+- [x] 2.3 Review packaged empty and stocked views, turning and exchanges at phone and desktop sizes.
+
+Packaged Mac at d4325240 passed -valleyScenario chest-scale at 390×844, 844×390 and 1280×720. The test emptied the shared supply, supplied sixteen logs from outside, selected the left rack and took one, selected the right and returned it. Four bearings retained lid access and the resident walked through the entrance in both directions. Portrait stick stayed above the control row on drag and release, landscape at the bottom left, desktop used the centred bar. See [rack views](../../../art-direction.md#building-interiors). The stacks show at most eight logs per side. WebGL and physical touch remain untested. The later yard and sauna integrations were checked by diff and CI.

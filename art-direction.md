@@ -180,6 +180,8 @@ Compare the same village at [noon](https://github.com/mortenbroesby/beyond-the-h
 
 ## Building interiors
 
+The hall now has [two timber racks](captures/HallCutaway/StockedHall.png) flanking the entrance. Leave the runner and stone step clear. Compare [empty cradles](captures/HallCutaway/EmptyRacks.png) and [one log taken](captures/HallCutaway/HallLogs.png). The racks show up to sixteen logs from shared storage. Tap either rack or Logs to see the total and move one log. At the gate use Pack → Hall stores to take logs or select a log in the pack to give it.
+
 The [village hall](captures/HallCutaway/Council.png) is the first trial of an interior grounded in the valley. Compare the [previous room](captures/HallCutaway/Before.png) with the [same chest at night](captures/HallCutaway/RoomRelease.png). Follow the threshold along the woven runner and keep the chart desk, hearth and blue lids distinct at [phone size](captures/HallCutaway/WalkIn.png), [in landscape](captures/HallCutaway/Landscape.png) and [between turns](captures/HallCutaway/Oblique.png). The exterior is a still view of the surrounding terrain refreshed as the camera turns. Direct steering through the doorway works in both directions. Other buildings keep their existing interiors.
 
 Compare [both cottages at four bearings](captures/Architecture/README.md) with their rooms. The owner approved both cottage designs after milestone 2.
