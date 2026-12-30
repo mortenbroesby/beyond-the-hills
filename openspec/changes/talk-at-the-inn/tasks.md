@@ -11,3 +11,6 @@ Decisions 16 and 27. The new offering checks first failed to build before implem
 After #620, ValleyBuild.ProofMac passed lantern-night on 390×844, 844×390, 1280×720 and 1024×768. The first run exposed a hidden mat and an immediate second proof move. Reserved space for the mat and advanced the reply presentation in the scripted journey. Verified explanation before joining, real courtyard, direct stone selection, undo, abandoned selection, both outcomes, reduced motion, gift, reload, key, box and exit. On the phone layouts the outdoor stick stays at (70,H−70) through a 36-unit drag and release. It is absent indoors. The tablet uses the labelled play option when the mat is obscured.
 
 Also passed lantern on the first three sizes, and desktop after-work and lanternday for lodging, resume, food, paid shifts, guests, news and friendship. Chrome decoded 60 gallery frames at the expected sizes. These are packaged Mac layouts. WebGL gameplay, physical touch, keyboard-only navigation and owner feedback on the motion remain open.
+
+## Inset phone follow-up
+- [ ] 5. Exercise the inn with simulated screen insets, extend the wash and compare with ordinary screens.
