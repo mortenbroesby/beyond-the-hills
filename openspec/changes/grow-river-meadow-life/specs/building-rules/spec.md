@@ -37,3 +37,7 @@ Village homes SHALL show occupancy, shared living and delivered furniture indepe
 - **WHEN** an occupied longhouse reaches cooking time
 - **THEN** smoke rises from its ridge hood except in reduced motion
 - **AND** vacancies and the unvented loft produce no smoke
+
+#### Scenario: Confirm capacity
+- **WHEN** a player finishes a longhouse or loft and two people move in
+- **THEN** its completed status reports six beds and its inspector distinguishes occupancy from capacity
