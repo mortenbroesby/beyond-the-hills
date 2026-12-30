@@ -92,10 +92,28 @@ async function controls(page){
   }
 }
 
+// Inspector faces have a quieter rim than the outer menu frame.
+async function inspector(page){
+  await page.setContent(`<style>
+    body{margin:0}
+    section{width:156px;height:46px;position:relative}
+    section:before{content:"";position:absolute;inset:1px 1px 3px;border-radius:12px;
+      background:linear-gradient(#2c4c61,#223c51 52%,#1b3347);
+      box-shadow:inset 0 0 0 1px #e6d3ac48,inset 0 2px 3px #ffffff18,0 2px 2px #030e1780}
+    #Gold:before{background:linear-gradient(#ffdf94,#f4c778 60%,#edb865);
+      box-shadow:inset 0 0 0 1px #fff3c788,inset 0 2px 3px #fff4bf66,0 2px 2px #030e1780}
+    #Red:before{background:linear-gradient(#784141,#633335 60%,#562d31)}
+  </style><section id="Blue"></section><section id="Gold"></section><section id="Red"></section>`)
+  for(const name of ['Blue','Red','Gold']){
+    await page.locator('#'+name).screenshot({path:'Assets/Resources/Inspector'+name+'.png',omitBackground:true})
+  }
+}
+
 async function render(){
   const browser=await chromium.launch({channel:'chrome'})
   try{
     const page=await browser.newPage({viewport:{width:352,height:852},deviceScaleFactor:2})
+    if(process.argv.includes('--inspector')) return await inspector(page)
     if(process.argv.includes('--controls')) return await controls(page)
     await page.setContent(html)
     await page.screenshot({path:'Assets/Resources/SatinMenu.png',omitBackground:true})

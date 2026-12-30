@@ -42,20 +42,20 @@ namespace Hills
             Sprite(new Rect(x,y,size,size),workplaceArt,new Rect(index%4*w+2,index/4*h+2,w-4,h-4));
         }
 
-        void WorkplaceHeader(Site s,float x,float top)
+        bool WorkplaceOpen => !Personal && follow<0 && ReportsWork(SelectedSite) && !editingOrders && !editingField &&
+            !staffingFarm && !staffingWorkshop && builderPosition==0 && crewSlot==0 && !motorPage;
+
+        void WorkplaceHeader(Site s,float x,float top,int inside)
         {
-            if(s.Enterable) WorkplaceArt(s.Kind,x+20,top,40);
-            else
-            {
-                Outline(new Rect(x,top+3,80,80),FjordInk,Brass,40,2);
-                WorkplaceArt(s.Kind,x+4,top+7,72);
-            }
-            float y=top+94;
+            float centre=top+inside/2;
+            Outline(new Rect(x,centre+3,80,80),FjordInk,Brass,40,2);
+            WorkplaceArt(s.Kind,x+4,centre+7,72);
+            float y=top+94+inside;
             var shift=s.Shift;
-            Label(x,y,158,20,"Today at 1×",14,true,Cream);
-            Label(x,y+20,158,26,shift.Observed>0 ?
+            Label(x,y,142,20,"Today at 1×",14,true,Cream);
+            Label(x,y+20,142,26,shift.Observed>0 ?
                 ActivityName(shift.Last)+" · "+ShiftDuration(shift.Ticks(shift.Last)) : "No record yet",15,true,Gold);
-            SiteButton(MapCommand.TraceWork,x+162,y+1,154,BreadStage(s.Kind) ? "Bread chain ›" : "Supply routes ›",size:16);
+            SiteButton(MapCommand.TraceWork,x+146,y+1,170,BreadStage(s.Kind) ? "Bread chain ›" : "Supply routes ›",size:16);
             Rule(x+4,y+53,308);
         }
     }

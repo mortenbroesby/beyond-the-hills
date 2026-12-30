@@ -14,7 +14,7 @@
 .satin .heading { color: #ffedc5; text-shadow: 0 2px 2px #071320; }
 .satin .group .caption { color: #f5ce8b; }
 .satin .face.secondary, .satin .face.primary, .mail-plate,
-.game-plate, .map-hud .hud-key, .site-action.secondary, .site-action.primary {
+.game-plate, .map-hud .hud-key {
     background-color: transparent;
     background-image: url("SatinMidnight.png");
     border-radius: 0;
@@ -27,7 +27,7 @@
     padding-bottom: 4px;
 }
 .satin .settings-actions .face.secondary { background-image: url("SatinQuiet.png"); }
-.satin .face.primary, .mail-plate.honey, .game-plate.honey, .site-action.primary { background-image: url("SatinHoney.png"); }
+.satin .face.primary, .mail-plate.honey, .game-plate.honey { background-image: url("SatinHoney.png"); }
 .satin .face.primary > .caption { color: #3e2d17; }
 .satin .face:active { -unity-background-image-tint-color: #dbdbdb; }
 .satin .face:active > .caption { translate: 0 1px; }
@@ -70,7 +70,7 @@
 
 /* Compact HUD art keeps the corners outside the icon and caption. */
 .game-frame.compact { -unity-slice-scale: 0.32px; }
-.game-plate, .map-hud .hud-key, .site-action.secondary, .site-action.primary {
+.game-plate, .map-hud .hud-key {
     -unity-slice-scale: 0.39px;
     padding-bottom: 0;
 }
@@ -130,3 +130,19 @@
     background-image: url("SatinHoney.png");
 }
 .map-hud .village-action:active > Label { color: #3e2d17; }
+
+/* Inspector buttons share one soft edge, including destructive actions. */
+.site-action.secondary, .site-action.primary, .site-action.warning {
+    background-color: transparent;
+    background-image: url("InspectorBlue.png");
+    border-width: 0;
+    border-radius: 0;
+    padding: 0 2px 2px 2px;
+    -unity-slice-scale: 0.5px;
+    -unity-slice-left: 29;
+    -unity-slice-right: 29;
+    -unity-slice-top: 30;
+    -unity-slice-bottom: 34;
+}
+.site-action.primary { background-image: url("InspectorGold.png"); }
+.site-action.warning { background-image: url("InspectorRed.png"); color: #ffede1; }

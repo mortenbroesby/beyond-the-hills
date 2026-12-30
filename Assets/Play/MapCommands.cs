@@ -223,13 +223,59 @@ namespace Hills
             }
         }
 
+        enum InspectorMark { Orders, Pause, Resume, Drive, Staff, Book, Hammer, Grain, Logs, Fields, Axe, Priority, None }
+        Texture2D inspectorMarks;
+
+        InspectorMark WorkplaceMark(MapCommand command)
+        {
+            if(!WorkplaceOpen) return InspectorMark.None;
+            return command switch {
+                MapCommand.TraceWork=>BreadStage(SelectedSite.Kind) ? InspectorMark.Grain : InspectorMark.Logs,
+                MapCommand.Orders=>InspectorMark.Orders,
+                MapCommand.Suspend=>SelectedSite.Suspended ? InspectorMark.Resume : InspectorMark.Pause,
+                MapCommand.Motor=>InspectorMark.Drive,
+                MapCommand.FarmStaff or MapCommand.WorkshopStaff=>InspectorMark.Staff,
+                MapCommand.Knowledge=>InspectorMark.Book,
+                MapCommand.Remove=>InspectorMark.Hammer,
+                MapCommand.Fields=>InspectorMark.Fields,
+                MapCommand.Cutting=>InspectorMark.Axe,
+                MapCommand.Priority=>InspectorMark.Priority,
+                _=>InspectorMark.None
+            };
+        }
+
+        void DecorateAction(SiteAction key,InspectorMark mark,bool stacked)
+        {
+            if(mark==InspectorMark.None)
+            {
+                if(key.childCount>0) { key.Clear(); key.style.paddingLeft=StyleKeyword.Null; }
+                return;
+            }
+            if(!inspectorMarks) inspectorMarks=Resources.Load<Texture2D>("InspectorMarks");
+            if(key.childCount==0)
+            {
+                var icon=new Image { image=inspectorMarks, pickingMode=PickingMode.Ignore };
+                icon.style.position=Position.Absolute;
+                float size=stacked ? 32 : 27;
+                PositionAt(icon,new Rect(stacked ? (key.Bounds.width-size)/2 : 10,stacked ? 3 : 7,size,size));
+                key.Add(icon);
+                if(stacked) key.style.paddingTop=28;
+                else key.style.paddingLeft=31;
+            }
+            int i=(int)mark;
+            SetRegion((Image)key[0],new Rect(i%4*.25f,(2-i/4)/3f,.25f,1f/3));
+        }
+
         VisualElement siteLayer;
         int siteIndex;
 
         void SiteButton(MapCommand command,float x,float y,float width,string title,
             bool active=false,bool enabled=true,int size=18,int arg=0,bool benchRow=false)
         {
-            var r=new Rect(x,y,width,benchRow ? 82 : 44);
+            var mark=WorkplaceMark(command);
+            bool stacked=mark is InspectorMark.Drive or InspectorMark.Staff or InspectorMark.Book or
+                InspectorMark.Hammer or InspectorMark.Fields or InspectorMark.Axe or InspectorMark.Priority;
+            var r=new Rect(x,y,width,benchRow ? 82 : stacked ? 62 : 44);
             zones.Add(r);
             int i=siteIndex++;
             var key=i<siteLayer.childCount ? (SiteAction)siteLayer[i] : null;
@@ -239,6 +285,7 @@ namespace Hills
                 key=new SiteAction(this,command,r,arg);
                 siteLayer.Insert(i,key);
             }
+            DecorateAction(key,mark,stacked);
             key.text=title;
             key.style.fontSize=size;
             key.EnableInClassList("primary",active);

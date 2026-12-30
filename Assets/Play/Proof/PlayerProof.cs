@@ -1182,6 +1182,16 @@ namespace Hills
                 if(panel!=Panel.Map || site!=index) throw new Exception("Wrong return from "+kind);
                 Shot("Inspect"+kind);
             }
+            if(step==17 || step==18)
+            {
+                PressOrder(MapCommand.Suspend,step==17 ? "Suspend" : "Resume");
+                RefreshScreen();
+                var staff=siteLayer.Q<SiteAction>(nameof(MapCommand.WorkshopStaff));
+                if(SelectedSite.Kind!=Kind.Bakery || SelectedSite.Suspended!=(step==17) ||
+                    staff==null || staff.enabledSelf==SelectedSite.Suspended)
+                    throw new Exception("Bakery staff availability");
+                Shot(step==17 ? "PausedBakery" : "RunningBakery");
+            }
             return ProofAction.Hold;
         }
 
@@ -2760,7 +2770,7 @@ namespace Hills
                 "breadrisk" => (0,12),
                 "delay" => (0,10),
                 "chain" => (0,15),
-                "supplies" => (0,18),
+                "supplies" => (0,20),
                 "housing" => (0,6),
                 "projects" => (0,9),
                 "flows" => (0,8),
