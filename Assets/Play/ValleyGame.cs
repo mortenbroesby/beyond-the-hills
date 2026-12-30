@@ -1046,7 +1046,7 @@ namespace Hills
                 }
                 if(gesture==PairGesture.Pinch)
                 {
-                    if(!room) Magnify(now/before);
+                    if(!room || WalkingInHall) Magnify(now/before);
                 }
                 else if(radians!=0)
                 {
@@ -1112,8 +1112,7 @@ namespace Hills
                 if(dragging && !hud && !paintStroke && Vector2.Distance(press,point)<9*scale) Pick(point);
                 dragging=false;
             }
-            if(!hud && Input.mouseScrollDelta.y!=0)
-                Magnify(Pow(1.13f,Clamp(Input.mouseScrollDelta.y,-3,3)*(reverse ? -1 : 1)));
+            if(!hud) WheelZoom();
             if(Input.GetMouseButtonDown(1)) Back();
             if((tool==Tool.Decorate || Personal && gardenTool!=PlotKind.Walk) && !gardenCell.HasValue && !hud && !Input.touchSupported && !dragging && !orders)
             {
@@ -1143,6 +1142,12 @@ namespace Hills
                 if(Input.touchSupported && !target.HasValue) world.HidePreview();
                 else PreviewPlan(cell);
             }
+        }
+
+        void WheelZoom()
+        {
+            float scroll=Input.mouseScrollDelta.y;
+            if(scroll!=0) Magnify(Pow(1.13f,Clamp(scroll,-3,3)*(reverse ? -1 : 1)));
         }
 
         void Magnify(float factor)
