@@ -56,6 +56,10 @@ namespace Hills
                     {
                         if(!town.Firing(site)) continue;
                     }
+                    else if(site.Kind==Kind.Tavern)
+                    {
+                        if(town.InsideAtWork(site)==null) continue;
+                    }
                     else if(!hall && !CookingAtHome(site) && !town.Baking(site)) continue;
                     if (count == chimneys.Count) chimneys.Add(Draw("Hearth",quad,smoke));
                     var plume = chimneys[count++];
@@ -63,6 +67,7 @@ namespace Hills
                     float width = BuildingWidth(site.Kind);
                     var flue = CookingAtHome(site) ?
                         (site.Kind==Kind.Cottage ? new Vector3(-.66f,2.22f,.96f) : new Vector3(-.39f,2.9f,1.96f)) :
+                        site.Kind==Kind.Tavern ? new Vector3(.66f,3.18f,.72f) :
                         hall ? BuildingModel.Flue : furnace ? BuildingModel.MetalFlue(site.Kind) : BuildingModel.OvenFlue;
                     plume.transform.rotation = View.transform.rotation;
                     plume.transform.localScale = new Vector3(.32f,.39f,1)*width;

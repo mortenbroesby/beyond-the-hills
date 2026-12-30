@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        enum TradeSound { Axe, Saw, Skip, Kiln, Anvil, Basket, Soil, Splash }
+        enum TradeSound { Axe, Saw, Skip, Kiln, Anvil, Basket, Soil, Splash, Plane, Page, Table }
 
         // At most one voice for each kind of contact. Simultaneous blows
         // share the nearest sound instead of adding volume across the map.
@@ -19,7 +19,7 @@ namespace Hills
             public int Played;
 #endif
         }
-        readonly Voice[] tradeVoices=new Voice[(int)TradeSound.Splash+1];
+        readonly Voice[] tradeVoices=new Voice[(int)TradeSound.Table+1];
 
         // Field contacts are outdoors even if the worker has an enterable hut.
         float TradeGain(TradeSound sound,Vector2 point,Site site) =>
@@ -108,6 +108,10 @@ namespace Hills
                         .21f*Sin(930*t+11100*t*t)*Exp(-78*Abs(t-.026f))+
                         .12f*Sin(4100*t+12900*t*t)*Exp(-90*Abs(t-.097f))+
                         .08f*Sin(9300*t+3900*t*t)*Exp(-110*Abs(t-.155f)),
+                    TradeSound.Plane => (.23f*n+.46f*low)*Sin(PI*t*4)*(.8f+.2f*Sin(771*t)),
+                    TradeSound.Page => (.15f*n+.31f*low)*(Exp(-18*Abs(t-.08f))+Exp(-62*Abs(t-.18f))),
+                    TradeSound.Table => (.48f*Sin(1090*t)+.27f*n)*Exp(-52*t)+
+                        (.24f*Sin(6410*t)+.22f*low)*Exp(-45*Abs(t-.078f)),
                     TradeSound.Kiln => (.88f*low+.13f*n)*Sin(PI*t*4)*Exp(-5*t)+
                         .39f*n*Exp(-195*Abs(t-.034f))+.27f*n*Exp(-236*Abs(t-.119f)),
                     TradeSound.Anvil => (.39f*n+.21f*Sin(1010*t))*Exp(-112*t)+
@@ -124,6 +128,10 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        internal (int plane,int page,int table) ServiceContacts =>
+            (tradeVoices[(int)TradeSound.Plane].Played,tradeVoices[(int)TradeSound.Page].Played,
+                tradeVoices[(int)TradeSound.Table].Played);
+
         internal (int baskets,int trees,int fish) OutdoorContacts =>
             (tradeVoices[(int)TradeSound.Basket].Played,tradeVoices[(int)TradeSound.Soil].Played,
                 tradeVoices[(int)TradeSound.Splash].Played);
