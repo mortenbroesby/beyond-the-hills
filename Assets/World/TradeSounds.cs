@@ -16,7 +16,7 @@ namespace Hills
             public Site Site;
             public Vector2 Point;
 #if VALLEY_PROOF
-            public int Played;
+            [System.NonSerialized] public int Played;
 #endif
         }
         readonly Voice[] tradeVoices=new Voice[(int)TradeSound.Clutch+1];
