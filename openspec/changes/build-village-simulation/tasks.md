@@ -98,3 +98,7 @@ These are one-batch estimates for specified workers and stable conditions. Reche
 3.3 review follow-up — The original direct assignment missed the nine ticks to borrow a hammer. Reproduced 675 predicted versus 684 observed. Through Assign, the equipped builder delivered at 675 and the borrower at 684. Only the equipped builder beat 680. Forecast and dispatch now share the loan check.
 
 The full Release suite, 680 properties and six VillageLab checks passed before the loan correction, including byte-identical settlement traces (36 records) and three matching crowd digests and day outcomes against d92c5d49. Repeated the focused tests after the correction.
+
+### M4 verification scope
+
+4.1 Profile live claims alone and with fixed-crew bread and plank comparisons. Count worker visits, route searches, managed allocations and p99 separately from restore size. 4.2 Compare every option against a fresh query across mutations, restore and index reuse. 4.3 Exercise overflow and five alternating pairs with timing isolated from gameplay. Keep ordinary single queries unchanged and document rejected optimizations.
