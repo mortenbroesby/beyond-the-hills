@@ -183,7 +183,11 @@ namespace Hills
                 if(winding) hand=feed/stature;
                 if(hold==Hold.Seated) hand=new Vector3(s*.078f,.54f,.17f)/stature;
                 if(hold==Hold.Feed) hand=(feed+Vector3.right*(s*.114f))/stature;
-                if(hold==Hold.Cart) hand=new Vector3(s*.17f,.54f,.239f)/stature;
+                if(hold==Hold.Cart)
+                {
+                    var rail=new Vector3(s*.17f,.54f,.239f);
+                    hand=Vector3.Lerp(rail,feed+Vector3.right*(s*.126f),tend)/stature;
+                }
                 if(!loaded && !handling)
                     hand=Vector3.Lerp(hand,side==0 ? new Vector3(-.174f,.296f,.195f) :
                         new Vector3(.084f,.166f,.337f),tend);

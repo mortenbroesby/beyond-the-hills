@@ -113,6 +113,21 @@ namespace Hills
 
         static bool Fetching(Worker w,Site s) => w.Task==Work.FetchFood && w.PickupX==s.X && w.PickupZ==s.Z;
 
+        // The hauling assignment survives a diversion to the hall. Food
+        // still travels one unit at a time, independently of two-log carts.
+        public bool UsesFoodCart(Worker w) => w.HaulTrip>0 && Learned(Study.Handcarts) &&
+            (w.Task==Work.FetchFood || w.Task is Work.DeliverFood or Work.Back &&
+                w.Cargo is Good.Grain or Good.Flour or Good.Bread);
+
+        // GoHome invalidates a route immediately but the last step can
+        // still point at the old receiver until the next junction.
+        public bool ApproachingFoodGate(Worker w)
+        {
+            if(!UsesFoodCart(w) || w.Revision<0 || w.Cursor>=w.Path.Count) return false;
+            var gate=w.Task==Work.FetchFood ? FoodSource(w) : Sites[w.Task==Work.Back ? 0 : w.SiteIndex];
+            return gate!=null && w.Path[w.Path.Count-1]==Cell(gate.GateX,gate.GateZ);
+        }
+
         // A choice lasts only until this call commits the trip. Earlier jobs in
         // this tick already own their slots and receivers through Worker.Task.
         (Worker carrier,int slot) ChooseFoodCarrier(Site source,Worker producer)

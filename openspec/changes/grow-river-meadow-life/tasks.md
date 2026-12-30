@@ -166,3 +166,17 @@ The [before captures and work sequence](design.md#current-player-and-visual-plan
 1. For 3.1.1 replay binding, cart loading, travel and unloading alongside a hand carry. Then check the mill, bakery, counter and supper. Compare normal, reduced, muted and paused play.
 2. For 3.1.2 collect the before/after counts for every handoff, including a failed delivery, a reload and a short supper. Link the player frames and test cases.
 3. For 3.1.3 record the catalogue audit, implement missing states and repeat at village scale. Check the motion and sound in play.
+
+### Food cart checks within 3.1.1
+
+- [x] Compare an appointed hauler before and after research, a producer, a cancelled pickup, a loaded return and a restored trip.
+- [x] Follow the same unit through pickup and unloading in the player. Check rotation, grip, wheels, sound, pause, reduced motion and offscreen work.
+- [x] Repeat the existing bread shift and timber cart checks. Leave 3.1.1 open through the remaining field, mill, bakery and supper work.
+
+**Replay.** Build with `ValleyBuild.ProofMac` and run `-valleyScenario food-cart` with `-valleyProof` at 1280×720, 390×844 and 844×390. Follow worker 6 from [empty](../../../captures/BreadJourney/CartEmpty.jpg) through [pickup](../../../captures/BreadJourney/CartLoading.jpg) to [travel](../../../captures/BreadJourney/CartTurn1.jpg). At the bakery, rotate along the [lane](../../../captures/BreadJourney/CartShelf2.jpg) or look back at the [bench](../../../captures/BreadJourney/CartShelf7.jpg). The hall and bakery roofs naturally obscure other angles. Compare the [hand carry](../../../captures/BreadJourney/CartHandCarry.jpg) before research.
+
+The mill starts with one sack. At pickup the shelf goes to zero, the porter holds one and the bakery has zero. After delivery the porter holds zero and the bakery has one. The replay checks the cart bed, palm targets, wheel movement, a paused lift, sound playback and mute, reduced motion, an offscreen approach and eight stationary views with no change in custody. The initial player showed the load too far from the hands. The final porter parks alongside the bench and the follow camera tracks the visible feet. These are packaged Mac windows and audio source checks. Physical touch, speaker balance and Web were not tested here.
+
+Passed the full Release simulation suite (`dotnet run --project Tests -c Release --no-build` after building Tests), including `BreadRouteChecks.FoodCart`, and packaged `bread-shift` and `studies` at 1280×720. Next check the final sickle stroke and binding before a sheaf leaves the field.
+
+**Diversion regression from #540.** Suspend the bakery while paused with at most four steps of the final approach remaining. The previous path still exists but no longer qualifies as a route to the hall. Compare [before closure](../../../captures/BreadJourney/CartBeforeClosure.jpg) and [after closure](../../../captures/BreadJourney/CartClosed.jpg). The load, wheel angle and transfer phase stay fixed. On resume the porter pulls back from the bench and returns one sack to the hall, with zero delivered to the bakery. Covered by the same simulation and player checks above.

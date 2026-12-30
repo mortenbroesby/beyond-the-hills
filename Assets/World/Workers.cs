@@ -6,7 +6,7 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
-        internal Mesh Handcart()
+        internal Mesh Handcart(bool timber)
         {
             for(int i=-2;i<=2;i++) Block(0,.224f,.54f+i*.084f,.42f,.04f,.079f,i%2==0 ? Pine : Heart);
             for(int side=-1;side<=1;side+=2)
@@ -15,11 +15,12 @@ namespace Hills
                 Beam(new Vector3(x,.54f,.21f),new Vector3(x,.22f,.51f),.035f,Bark);
                 Beam(new Vector3(x,.54f,.18f),new Vector3(x,.54f,.32f),.038f,Heart);
                 Block(x,.31f,.54f,.035f,.15f,.46f,Ochre);
+                if(!timber) continue;
                 float z=.54f+side*.099f;
                 Log(new Vector3(-.32f,.34f,z),new Vector3(.32f,.34f,z),.096f,Bark,Heart);
             }
             Log(new Vector3(-.28f,.18f,.54f),new Vector3(.28f,.18f,.54f),.038f,Iron,Iron);
-            return Join("Loaded handcart");
+            return Join(timber ? "Loaded handcart" : "Food handcart");
         }
 
         internal Mesh CartWheels()
@@ -462,6 +463,7 @@ namespace Hills
             public Renderer Body;
             public MeshRenderer Bundle,Solid,Hammer,Wheels,Trestle,Plane,Dust,Apron;
             public float WheelAngle;
+            public FoodTrip Food;
             public MeshFilter Filter,ToolFilter;
             public Vector2 Previous, Velocity;
             public bool Positioned;
@@ -545,7 +547,7 @@ namespace Hills
         Material figureWood,figureKnit;
         void Figures()
         {
-            cart=Keep(new BuildingModel().Handcart());
+            cart=Keep(new BuildingModel().Handcart(true));
             wheels=Keep(new BuildingModel().CartWheels());
             flatPack=Keep(new BuildingModel().TableBundle());
             basket=Keep(new BuildingModel().Basket());
@@ -634,7 +636,12 @@ namespace Hills
         public Vector2 Feet(Worker w)
         {
             foreach(var actor in walkers)
-                if(actor.Resident==w && actor.Positioned) return actor.Previous;
+                if(actor.Resident==w && actor.Positioned)
+                {
+                    if(actor.Food==null || actor.Food.Dock==0) return actor.Previous;
+                    var foot=actor.Root.position;
+                    return new Vector2(foot.x,-foot.z);
+                }
             return StepPoint(w);
         }
 
@@ -940,6 +947,8 @@ namespace Hills
                 float run=town.RunningPace(w) && !reduced && delta>0 ?
                     InverseLerp(.125f,.19f,stride.magnitude/(20*delta)) : 0;
                 actor.Run=MoveTowards(actor.Run,run,delta*9);
+                bool foodCart=town.UsesFoodCart(w);
+                bool pushing=w.CartLog || foodCart;
                 if(w.CartLog) actor.WheelAngle=Repeat(actor.WheelAngle+stride.magnitude*Rad2Deg/.18f,360);
                 actor.Previous=pos;
 
@@ -1189,6 +1198,9 @@ namespace Hills
                 }
                 bool bothHands=casting || w.Catch || w.Basket || w.WoodBasket!=WoodLoad.None || w.Produce!=Crop.None ||
                     w.Metal!=MetalLoad.None || load==flatPack || load==freightCrate;
+                if(foodCart || actor.Food!=null)
+                    UpdateFoodCart(actor,foodCart,reduced,ref toolReach,ref feed);
+                if(foodCart && actor.Food.Dock==1) weight=0;
                 var grip=grounded || firing || fitting || picking ? Good.None : bothHands ? Good.Log : w.Cargo;
                 float pitch=planing ? 0 : Lerp(150,-32+strike*129,lift);
                 if(breakingStone) pitch=Lerp(138,-6+strike*94,lift);
@@ -1200,7 +1212,7 @@ namespace Hills
                 {
                     CountResidentPose();
                     var hold=planing ? ResidentRig.Hold.Plane : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
-                        actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : w.CartLog ? ResidentRig.Hold.Cart :
+                        actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : pushing ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     actor.Model.Pose(actor.Cycle,weight,grip,strike,w==gardener ? HarvestReach : toolReach,lift,reduced ? 0 : actor.Run,hold,feed,
                         !smith && lift>0 && job==null && !casting && !feeding && !picking ? pitch : null,
@@ -1209,6 +1221,8 @@ namespace Hills
                 }
                 var facing=actor.Positioned && !smith && job==null && !feeding && !winding && !receiving ? TurnBody(actor.Body.transform.localRotation,actor.Heading,returning ? workDelta : delta)
                     : Quaternion.LookRotation(actor.Heading);
+                if(foodCart && actor.Food.Dock>0 && (workDelta>0 || !actor.Positioned))
+                    facing=Quaternion.Slerp(facing,Quaternion.LookRotation(actor.Food.Along),SmoothStep(0,1,actor.Food.Dock));
                 actor.Positioned=true;
                 actor.Body.transform.localRotation=facing;
                 if(hammering || planing)
@@ -1242,14 +1256,15 @@ namespace Hills
                     actor.Hammer.transform.localRotation=facing*(actor.Cutting ? ResidentRig.AxeRotation(strike) : Quaternion.Euler(pitch,0,0));
                 }
                 var centre=facing*(grounded ? feed : actor.Model.Grip);
-                if(w.CartLog && !actor.Wheels) actor.Wheels=Draw("Wheels",wheels,figureWood,actor.Root);
+                if(pushing && !actor.Wheels) actor.Wheels=Draw("Wheels",wheels,figureWood,actor.Root);
                 if(actor.Wheels)
                 {
-                    actor.Wheels.enabled=w.CartLog;
+                    actor.Wheels.enabled=pushing;
                     actor.Wheels.transform.localPosition=facing*new Vector3(0,.18f,.54f);
                     actor.Wheels.transform.localRotation=facing*Quaternion.Euler(actor.WheelAngle,0,0);
                 }
-                if(load)
+                if(foodCart) PlaceFoodCart(actor,load,facing);
+                else if(load)
                 {
                     actor.Solid.transform.localScale=load==loaf ? Vector3.one*.68f : Vector3.one;
                     actor.Solid.transform.localPosition=w.CartLog ? Vector3.zero : load==loaf ? centre-Vector3.up*.03f : centre;
