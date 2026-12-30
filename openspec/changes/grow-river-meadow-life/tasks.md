@@ -459,3 +459,4 @@ The focused EnergyChecks and full Release simulation passed. Desktop regressions
 
 - [ ] R1 Reproduce the constructor failure and finish a 300-frame Building rush run in the packaged Mac performance player.
 - [ ] R2 Replay the hall and windmill threshold in the packaged proof player. Keep W4 open for simultaneous sounds and the full comparison.
+- [ ] R3 Build Mac Proof after Mac Performance and verify the proof-only sound counts without a serialized layout difference.

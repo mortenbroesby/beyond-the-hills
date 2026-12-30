@@ -135,3 +135,5 @@ Under decisions 17, 19, 20, 22 and 23, distinguish an available engine, dynamo o
 ### W4 · Restore development player startup
 
 The first 32-resident performance run on the #615 tree failed before setup. Unity forbids creating the door transition property block in the ValleyWorld constructor. Restore the measurement path and keep decision 27 controls and the approved #612 threshold intact.
+
+The return from Mac Performance to Mac Proof also failed. Keep the sound counter used for player evidence out of Unity serialization so switching profiles works without changing runtime playback.

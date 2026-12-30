@@ -235,3 +235,5 @@ The battery panel already explains a missing pole in its grid row. Preserve the 
 ### W4 · Initialise the threshold with the world
 
 The Mac development player reported MaterialPropertyBlock.CreateImpl during AddComponent before the world could register its assets. The packaged proof player did not flag the same constructor. Initialise the dedicated sill block beside the existing world block in Init. Keep the two separate so stepping through a door cannot overwrite other renderer state. Use the actual profile player to confirm startup and a completed 300-frame sample. Replay both threshold crossings, without changing their timing, art or controls.
+
+The Editor reported an extra Played field on ValleyWorld.Voice in Mac Proof. Mark just this conditional counter nonserialized. Keep the assertion paths and the separate save format intact. Exercise the profile switch and the sound replay in the same project.
