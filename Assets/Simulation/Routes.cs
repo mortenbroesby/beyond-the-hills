@@ -19,6 +19,33 @@ namespace Hills
         }
         public bool Known(int x,int z) => InBounds(x,z) && (Discovered[Cell(x,z)>>5] & (1<<(Cell(x,z)&31)))!=0;
 
+        // Seed the signed distance field and return the explored rectangle.
+        // Clip once per window so the fixed grid stride cannot wrap across edges.
+        public (int left,int bottom,int right,int top) SampleDiscovery(
+            int centreX,int centreZ,int side,float horizon,float[] samples)
+        {
+            Array.Fill(samples,-horizon);
+            int x0=centreX-side/2,z0=centreZ-side/2,radius=MapRadius;
+            int first=Math.Max(0,-radius-x0),end=Math.Min(side,radius-x0);
+            int left=side,bottom=side,right=-1,top=-1;
+            for(int j=Math.Max(0,-radius-z0);j<Math.Min(side,radius-z0);j++)
+            {
+                int row=Cell(x0,z0+j);
+                for(int i=first;i<end;i++)
+                {
+                    int cell=row+i,word=Discovered[cell>>5];
+                    if(word==0) { i+=31-(cell&31); continue; }
+                    if((word & (1<<(cell&31)))==0) continue;
+                    samples[j*side+i]=horizon;
+                    left=Math.Min(left,i);
+                    right=Math.Max(right,i);
+                    bottom=Math.Min(bottom,j);
+                    top=j;
+                }
+            }
+            return (left,bottom,right,top);
+        }
+
         public int ScoutRange(Worker w) =>
             Controlled<0 || Workers[Controlled]!=w ? 7 :
             (w.Adventurer && HasCompass ? 12 : w.Gear==Gear.Lantern ? 10 : 7) +

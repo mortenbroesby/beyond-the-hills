@@ -47,6 +47,35 @@ static class ValleyTests
             throw new Exception("Recover at the expanded edge without stepping off the map");
     }
 
+    static void CheckDiscoveryWindow()
+    {
+        const int side=229;
+        var samples=new float[side*side];
+        var town=new Town();
+        foreach(int bits in new[]{-1,0,unchecked((int)0x80010021)})
+        {
+            Array.Fill(town.Discovered,bits);
+            foreach(int x in new[]{-town.MapRadius,-32,0,31,town.MapMaxCoord})
+            foreach(int z in new[]{-town.MapRadius,0,town.MapMaxCoord})
+            {
+                var bounds=town.SampleDiscovery(x,z,side,10,samples);
+                int left=side,bottom=side,right=-1,top=-1;
+                for(int j=0;j<side;j++)
+                for(int i=0;i<side;i++)
+                {
+                    bool known=town.Known(x+i-side/2,z+j-side/2);
+                    if(samples[j*side+i]!=(known ? 10 : -10)) throw new Exception("Stale discovery cell");
+                    if(!known) continue;
+                    left=Math.Min(left,i);
+                    right=Math.Max(right,i);
+                    bottom=Math.Min(bottom,j);
+                    top=j;
+                }
+                if(bounds!=(left,bottom,right,top)) throw new Exception("Discovery bounds differ");
+            }
+        }
+    }
+
     public static void Run()
     {
         const ulong meadow=6496662728918438969UL;
@@ -60,6 +89,7 @@ static class ValleyTests
             || t.TravelTime(-radius,0,-radius-1,0)>=0)
             throw new Exception("Playable boundary changed");
         if(t.Definition.Logs!=0 || t.Definition.Stone!=0) throw new Exception("Starting supplies changed");
+        CheckDiscoveryWindow();
         CheckPasture();
         Console.WriteLine("Passed expanded Meadow and valley boundaries.");
     }

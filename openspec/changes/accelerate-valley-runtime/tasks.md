@@ -70,3 +70,18 @@ Built ValleyBuild.ProfileWeb from 05b0cf63 and f0fa0dfc. Served each locally on 
 Web frame p95 varied from 37–52 ms before and 44–46 ms after. Only whole milliseconds were available. Allocations fell consistently. No general Web frame-rate improvement is established. No changes to quality settings, fixed steps, controls, asset delivery or checkpoint format.
 
 - [ ] 7. Reduce repeated terrain work during camera travel. Compare live mesh streams, frame times and memory with full generation.
+
+### Camera travel
+
+At 1280×720 on the same Building Rush scenario, a temporary profiling copy used the existing Measure loop with 600 fixed frames at 0.06 seconds each. Move the camera with `world.Focus(-Mathf.PingPong(n*.8f,120),0)` before each AdvanceFrame. Restart between phases. Order was original, candidate, candidate, original. Each phase crosses 20 region boundaries, two round trips. This accelerated route deliberately stresses streaming and is separate from the fixed-camera runs.
+
+The row scan alone reduced ProfileMac median fog work from 2.419 / 2.418 to 1.527 / 1.532 ms. The two candidate crossing medians remained 171.652 / 173.585 ms, against 170.454 / 167.294 ms. The dominant cost was rebuilding the mesh. Reuse samples from the preceding window, including quarter-tile vertices along river banks. Keep recalculating normals and triangle indices for the new boundary. Rebuilding the terrain invalidates both buffers. Retained capacity is bounded by the largest two windows, independent of travel distance.
+
+| ProfileMac median ms per crossing | Original 1 | Candidate 1 | Candidate 2 | Original 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Terrain streaming | 132.255 | 36.599 | 36.682 | 131.439 |
+| Fog | 2.408 | 1.495 | 1.526 | 2.394 |
+| Whole crossing frame | 172.960 | 79.235 | 69.157 | 172.081 |
+| Whole crossing frame p95 | 206.137 | 132.856 | 114.780 | 205.533 |
+
+The comparison build ran both implementations. Verified all cells and bounds for 27 discovery windows against Known and exact mesh streams against the original generator at eight positions, including diagonals, jumps and returns. Each mesh had 43,681–104,521 vertices. The retained checks use direct Known comparisons with empty, full and patterned bitsets in ValleyTests and forced full refreshes in VerifyTerrainWindow. Only Meadow is currently defined. No Jobs, Burst or Entities dependency was needed.

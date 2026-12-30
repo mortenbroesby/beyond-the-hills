@@ -106,7 +106,7 @@ namespace Hills
             }
             originX=x;
             originZ=z;
-            ShapeLandscape();
+            ShapeLandscape(dx,dz);
             relief.RecalculateBounds();
             relief.RecalculateNormals();
             var centre=new Vector4(x,z,0,0);
@@ -485,18 +485,7 @@ namespace Hills
             roadChanged=true;
 
             // Both fog and woodland need the same explored cells.
-            int left=SightSide,bottom=SightSide,right=-1,top=-1;
-            for(int z=0;z<SightSide;z++)
-            for(int x=0;x<SightSide;x++)
-            {
-                bool known=town.Known(originX+x-SightSide/2,originZ+z-SightSide/2);
-                distance[z*SightSide+x]=known ? Horizon : -Horizon;
-                if(!known) continue;
-                left=Min(left,x);
-                right=Max(right,x);
-                bottom=Min(bottom,z);
-                top=z;
-            }
+            var (left,bottom,right,top)=town.SampleDiscovery(originX,originZ,SightSide,Horizon,distance);
             BeginWoodlandSample();
             Woodland(moved,left,bottom,right,top);
             EndWoodlandSample();
