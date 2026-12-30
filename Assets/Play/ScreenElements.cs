@@ -187,14 +187,17 @@ namespace Hills
             picture.tintColor=Color.white;
         }
 
+        static Rect SpriteUV(Texture sheet,Rect region) =>
+            new Rect(region.x/sheet.width,1-region.yMax/sheet.height,
+                region.width/sheet.width,region.height/sheet.height);
+
         void Sprite(Rect r,Texture sheet,Rect region,Color? tint=null)
         {
             if(!sheet || r.width<=0 || r.height<=0) return;
             var picture=Visual<Image>(r);
             picture.image=sheet;
             picture.scaleMode=ScaleMode.StretchToFill;
-            SetRegion(picture,new Rect(region.x/sheet.width,1-region.yMax/sheet.height,
-                region.width/sheet.width,region.height/sheet.height));
+            SetRegion(picture,SpriteUV(sheet,region));
             picture.tintColor=tint??Color.white;
         }
 

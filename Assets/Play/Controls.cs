@@ -34,6 +34,11 @@ namespace Hills
                     new Rect(index%4*cell+inset,index/4*cell+inset,cell-2*inset,cell-2*inset));
                 return;
             }
+            Sprite(new Rect(x,y,side,side),fjordActions,FjordRegion(mark));
+        }
+
+        Rect FjordRegion(MarkArt mark)
+        {
             // The hand-painted cutouts follow slightly different column edges on each row.
             int tile=(int)mark;
             float pitch=fjordActions.width/4f;
@@ -43,8 +48,7 @@ namespace Hills
             if(mark==MarkArt.Fish || mark==MarkArt.Work || mark==MarkArt.Anvil) left-=3*u;
             if(tile>=(int)MarkArt.Bell) top-=16*u;
             if(tile>=(int)MarkArt.Home && tile<(int)MarkArt.Bell) top-=9*u;
-            var region=new Rect(left+2*u,top+2*u,pitch-4*u,pitch-4*u);
-            Sprite(new Rect(x,y,side,side),fjordActions,region);
+            return new Rect(left+2*u,top+2*u,pitch-4*u,pitch-4*u);
         }
         Font lettering, titleFont;
         static readonly Color Ink=new Color32(10,24,38,255), Brass=new Color32(218,176,107,255),
