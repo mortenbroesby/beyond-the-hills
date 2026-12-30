@@ -324,8 +324,69 @@ namespace Hills
         }
 
         Transform meadowMill,meadowWheel,meadowAxle,lostHub;
+        BreadWork riverOrder;
+        MeshRenderer firstSack,orderedSack;
 
-        void ShowMeadowMill()
+        void MillBench(bool reduced)
+        {
+            if(riverOrder==null)
+            {
+                PrepareMillstone();
+                if(!breadShelf) breadShelf=Keep(new BuildingModel().BreadShelf());
+                var board=Draw("Flour bench",breadShelf,solidSurface,meadowMill).transform;
+                board.localPosition=new Vector3(.98f,0,-.8f);
+                firstSack=Draw("Gift",flourSack,solidSurface,board);
+                orderedSack=Draw("Order",flourSack,solidSurface,board);
+                firstSack.transform.localPosition=new Vector3(-.223f,.352f-flourSack.bounds.min.y,0);
+                orderedSack.transform.localPosition=new Vector3(.223f,.352f-flourSack.bounds.min.y,0);
+                riverOrder=new BreadWork {
+                    Drive=Draw("Runner stone",stone,solidSurface,board),
+                    Input=Draw("Ground grain",meal,solidSurface,board)
+                };
+                riverOrder.Drive.transform.localPosition=new Vector3(.223f,.353f,0);
+                riverOrder.Drive.transform.localScale=new Vector3(.5f,1,.5f);
+                riverOrder.Input.transform.localPosition=new Vector3(.223f,.473f,0);
+            }
+            // The gift and the paid batch belong to Nils until Runa takes them.
+            firstSack.enabled=!town.MillGift;
+            orderedSack.enabled=town.FlourReady;
+            var work=riverOrder;
+            int ticks=town.GrindingTicks;
+            bool running=ticks>1;
+            work.Drive.enabled=work.Input.enabled=running;
+            var point=new Vector2(town.MillX,town.MillZ+1);
+            if(work.Sound && work.Sound.isPlaying && (!running || !audible || WorkVolume(point,null)<=0))
+                work.Sound.Stop();
+            if(running)
+            {
+                if(!reduced)
+                    work.Drive.transform.localRotation=Quaternion.Euler(0,((float)town.Fraction-ticks)*4.75f,0);
+                if(work.Milling && ticks<work.Last)
+                    BatchSound(point,null,work,BatchStep.Grinding,ticks);
+            }
+            work.Step=running ? BatchStep.Grinding : BatchStep.Waiting;
+            work.Last=ticks;
+        }
+
+#if VALLEY_PROOF
+        internal int MillSounds { get; private set; }
+        internal Quaternion MillTurn => riverOrder.Drive.transform.localRotation;
+
+        internal void CheckMillBench(bool gift,bool grinding,bool ready)
+        {
+            if(!meadowWheel || meadowWheel.gameObject.activeSelf!=town.MillRepaired ||
+                meadowAxle.gameObject.activeSelf!=town.MillRepaired)
+                throw new System.Exception("Wheel and axle");
+            if(!town.MillRepaired && riverOrder==null && !gift && !grinding && !ready) return;
+            if(riverOrder==null || !firstSack.gameObject.activeInHierarchy ||
+                firstSack.enabled!=gift || orderedSack.enabled!=ready ||
+                riverOrder.Drive.enabled!=grinding || riverOrder.Input.enabled!=grinding ||
+                !grinding && riverOrder.Sound && riverOrder.Sound.isPlaying)
+                throw new System.Exception("Mill bench at "+town.Mill+" ticks "+town.GrindingTicks);
+        }
+#endif
+
+        void ShowMeadowMill(bool reduced)
         {
             if(!meadowMill && town.Known(town.MillX,town.MillZ))
             {
@@ -340,6 +401,7 @@ namespace Hills
                 meadowWheel.gameObject.SetActive(town.MillRepaired);
                 meadowAxle.gameObject.SetActive(town.MillRepaired);
             }
+            if(meadowMill && town.MillRepaired) MillBench(reduced);
             if(town.PartRecovered)
             {
                 if(lostHub && lostHub.gameObject.activeSelf) lostHub.gameObject.SetActive(false);
@@ -354,11 +416,11 @@ namespace Hills
             }
         }
 
-        void ShowSecrets()
+        void ShowSecrets(bool reduced)
         {
             if(town.OpenMeadow)
             {
-                ShowMeadowMill();
+                ShowMeadowMill(reduced);
                 ShowLanternInn();
             }
             if(!post && town.Known(town.PostX,Town.PostZ))
