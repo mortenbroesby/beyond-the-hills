@@ -174,6 +174,7 @@ namespace Hills
 
         void ShowPost(bool ores=false)
         {
+            relayRevision=null;
             merchantPage=false;
             orePage=ores;
             gemPage=false;
@@ -210,13 +211,30 @@ namespace Hills
             if(!Save()) postReceipt="Trade made · Could not save";
         }
 
+        int? relayRevision;
+        bool connectedPass;
+
+        bool MerchantRelay()
+        {
+            if(!town.PassOpen || !town.HallReady) return false;
+            if(relayRevision!=town.MapRevision)
+            {
+                relayRevision=town.MapRevision;
+                connectedPass=town.PassConnected;
+            }
+            return connectedPass;
+        }
+
         void MerchantCard(float x,float y)
         {
             bool waiting=town.PickupWaiting, paid=town.PickupDay==town.Day;
             bool planning=town.HallStage<3;
             string region=town.RiverSource<0 ? "Across the river" : Town.Places[town.RiverSource].Name;
             Label(x,y+100,336,32,region,22,true,Gold);
-            Label(x,y+133,336,28,"One hall pickup per day  ·  24 s",16);
+            bool relay=waiting || paid ? town.ViaPass : MerchantRelay();
+            int duration=SimulationClock.NormalSeconds(relay ? Town.RelayJourney : Town.MerchantJourney);
+            string way=relay ? "Rowan Pass" : town.PassOpen ? "Old road" : "Hall pickup";
+            Label(x,y+133,336,28,$"{way}  ·  Once a day  ·  {duration} s",16);
             Inset(new Rect(x+10,y+171,316,89),Pine);
             var left=town.Projects().Left;
             Label(x,y+174,336,26,"After building commitments",16,true,Gold);

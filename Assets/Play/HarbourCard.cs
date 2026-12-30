@@ -62,13 +62,14 @@ namespace Hills
                 RiverRun.Boards => "2 planks",
                 _ => loaded ? "1 log" : "Empty"
             };
+            int roundTrip=SimulationClock.NormalSeconds(2*Town.SkiffTicks);
             string detail=caught ? (town.SoloJourney ? "Take the fish for your camp." : "Carry the fish to the hall.") :
                 boards ? "Collect both planks together." :
-                !loaded ? "The net brings back 1 fish in 20 s." :
-                offer ? "Trade the log for the cart’s 2 planks. Back in 20 s." :
+                !loaded ? $"The net brings back 1 fish in {roundTrip} s." :
+                offer ? $"Trade the log for the cart’s 2 planks. Back in {roundTrip} s." :
                 lot>=0 ? "Cart planks sold." : "Trade when the cart offers planks.";
             bool outbound=town.Voyage is RiverRun.Net or RiverRun.Market;
-            int seconds=(town.SailingTicks+(outbound ? Town.SkiffTicks : 0)+19)/20;
+            int seconds=SimulationClock.NormalSeconds(town.SailingTicks+(outbound ? Town.SkiffTicks : 0));
             string note=paused ? "Resume to use the harbour." :
                 town.BuildingStop ? "Finish your shelter first." :
                 !town.CanArrangePack ? "Wait for Runa to finish moving." :

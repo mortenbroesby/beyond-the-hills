@@ -484,7 +484,7 @@ namespace Hills
             string primary=
                 town.SoloCabin && town.AtCabin(town.Sites[0]) ? "Visit cabin" :
                 town.AtFire ? "Cook" : town.AtInn ? "Lantern Inn" : town.AtPost ? "Talk to Signe" :
-                town.HasStop ? "Walk to camp" : null;
+                town.AtPass && !paused ? "Inspect pass" : town.HasStop ? "Walk to camp" : null;
             string hint=CareHint;
             if(!string.IsNullOrEmpty(hint)) status=hint;
             bool travelling=town.HasTarget && string.IsNullOrEmpty(hint);
@@ -513,7 +513,7 @@ namespace Hills
                 return;
             }
             string place=town.AtFire ? town.TemporaryFire ? "Campfire" : town.SoloCabin ? "Runa’s cabin" : "Shelter" :
-                town.AtInn ? "Inn" : town.AtPost ? "Trading post" : town.HasStop ? "Camp" : "Timber";
+                town.AtInn ? "Inn" : town.AtPost ? "Trading post" : primary=="Inspect pass" ? "Rowan Pass" : town.HasStop ? "Camp" : "Timber";
             if(!string.IsNullOrEmpty(hint))
             {
                 float hintY=fieldKit ? H-204-activityHeight : y-48;
@@ -540,7 +540,8 @@ namespace Hills
                 return;
             }
             MarkArt? symbol=primary switch {
-                "Visit cabin" or "Lantern Inn"=>MarkArt.Door, "Walk to camp"=>CampMark, _=>null };
+                "Visit cabin" or "Lantern Inn"=>MarkArt.Door, "Walk to camp"=>CampMark,
+                "Inspect pass"=>MarkArt.Compass, _=>null };
             if(!NearbyAction(dock,y+8,span,place,primary,primary,enabled:town.CanArrangePack,
                 mark:symbol,speaker:primary=="Talk to Signe" ? "Signe" : null)) return;
             skyMenu=false;
@@ -549,6 +550,7 @@ namespace Hills
                 case "Visit cabin": EnterRoom(town.Sites[0]); break;
                 case "Lantern Inn": ShowInnPage(InnPage.Door); break;
                 case "Talk to Signe": trailPage=TrailPage.Neighbour; break;
+                case "Inspect pass": ReadRumour(town.LeadCount-1); break;
                 case "Walk to camp": WalkFromLetter(town.StopX,town.StopZ+1); break;
             }
         }

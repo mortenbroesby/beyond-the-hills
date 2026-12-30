@@ -21,6 +21,7 @@ namespace Hills
                 while(index<town.LeadCount-1 && town.ClaimedSecret(town.Lead(index).Kind)) index++;
             }
             investigating=false;
+            relayRevision=null;
             rumour=index;
             Open(Panel.Rumour);
         }
@@ -139,8 +140,46 @@ namespace Hills
             if(Button(x+13,y+312,306,help ? "Leave for later" : "Close",size:16)) Back();
         }
 
+        void PassCard(float x,float y)
+        {
+            bool open=town.PassOpen, here=town.AtPass;
+            bool ready=town.CanArrangePack && town.GuidingHero && !town.BuildingStop && !paused;
+            bool timber=town.Workers[town.Player].Count(Good.Log)>0;
+            int road=SimulationClock.NormalSeconds(Town.MerchantJourney);
+            int relay=SimulationClock.NormalSeconds(Town.RelayJourney);
+            Label(x+57,y+45,218,46,"Rowan Pass",19,true,Gold);
+            string story=open ? !town.HallReady ? "The way is marked. Finish a village hall to receive merchants." :
+                MerchantRelay() ? $"The trail to the hall is clear. New merchant trips take {relay} s instead of {road} s." :
+                $"The path to the tower or hall is blocked. Merchants take the old road in {road} s." :
+                here ? $"Mark the pass with 1 log from your pack. New hall pickups take {relay} s instead of {road} s while the trail is clear." :
+                "The watchtower overlooks a mountain trail. Bring 1 log to the far end, then inspect the pass to mark the way.";
+            Label(x+15,y+95,302,129,story,17);
+            if(!here)
+            {
+                string walk=paused ? "Resume first" : ready ? "Walk to Rowan Pass" : "Finish your current action";
+                if(Button(x+13,y+244,306,walk,true,ready,16))
+                {
+                    Map();
+                    Deselect();
+                    Choose(PlotKind.Walk);
+                    zoom=PersonalZoom;
+                    var end=town.PassEnd();
+                    Notice(town.MoveTo(end.x,end.z));
+                }
+            }
+            else if(!open && Button(x+13,y+244,306,paused ? "Resume first" :
+                timber ? "Mark pass · 1 pack log" : "Bring 1 log in your pack",true,ready && timber,16) &&
+                town.MarkPass() && !Save()) Notice("Could not save the pass");
+            if(Button(x+13,y+312,306,open ? "Close" : "Leave for later",size:16)) Back();
+        }
+
         void LandmarkCard(float x,float y,Secret kind,bool near,bool done)
         {
+            if(kind==Secret.Lookout && done)
+            {
+                PassCard(x,y);
+                return;
+            }
             if(kind==Secret.Orchard && done && town.OrchardPair.lead>=0)
             {
                 OrchardFamily(x,y,near);

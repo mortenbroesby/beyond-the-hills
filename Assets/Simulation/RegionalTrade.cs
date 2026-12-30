@@ -2,7 +2,36 @@ namespace Hills
 {
     public partial class Town
     {
-        const int MerchantJourney=400;
+        public const int MerchantJourney=400, RelayJourney=200;
+        public bool PassOpen, ViaPass;
+        public (int x,int z) PassEnd()
+        {
+            var tower=SecretAt(Secret.Lookout);
+            return (tower.X+System.Math.Sign(tower.X)*12,tower.Z);
+        }
+
+        public bool AtPass => OnFoot && LookoutSurveyed &&
+            (Parent(Fine(Workers[Controlled].X)),Parent(Fine(Workers[Controlled].Z)))==PassEnd();
+
+        public bool MarkPass()
+        {
+            if(PassOpen || !AtPass || Workers[Controlled].Spend(Good.Log,1)!=0) return false;
+            PassOpen=true;
+            return true;
+        }
+
+        public bool PassConnected
+        {
+            get
+            {
+                if(!PassOpen || !OpenMeadow || !HallReady) return false;
+                var tower=SecretAt(Secret.Lookout);
+                var end=PassEnd();
+                return TravelTime(end.x,end.z,tower.X,tower.Z+1)>=0 &&
+                    TravelTime(tower.X,tower.Z+1,HomeX,HomeZ)>=0;
+            }
+        }
+
         public const int ExportBatch=2;
         public Good Pickup;
         public int PickupTicks, PickupDay;
@@ -11,7 +40,9 @@ namespace Hills
 
         public bool ValidPickup()
         {
-            if(Pickup==Good.None) return PickupTicks==0 && PickupDay==0;
+            if(PassOpen && (!OpenMeadow || !LookoutSurveyed || !Known(PassEnd().x,PassEnd().z))) return false;
+            if(ViaPass && (!PassOpen || PickupTicks>RelayJourney)) return false;
+            if(Pickup==Good.None) return PickupTicks==0 && PickupDay==0 && !ViaPass;
             return (Pickup==Good.Plank || Pickup==Good.Stone) && RiverCraft!=RegionalCraft.None &&
                 PickupDay>=0 && PickupDay<=Day && PickupTicks>=0 && PickupTicks<=MerchantJourney &&
                 (PickupDay==0 || PickupTicks==0);
@@ -39,7 +70,8 @@ namespace Hills
             if(PickupWaiting || PickupIssue(export)!="") return false;
             Pickup=export;
             PickupDay=0;
-            PickupTicks=MerchantJourney;
+            ViaPass=PassConnected;
+            PickupTicks=ViaPass ? RelayJourney : MerchantJourney;
             return true;
         }
 
@@ -47,6 +79,7 @@ namespace Hills
         {
             if(!PickupWaiting) return false;
             Pickup=Good.None;
+            ViaPass=false;
             PickupTicks=0;
             return true;
         }
