@@ -124,3 +124,15 @@ The interface SHALL show the same painted subject for a given work command or st
 #### Scenario: Village lesson under the header
 - **WHEN** a player opens the village lesson on a narrow screen
 - **THEN** the card follows the visible header or care notice without a reserved empty row or obscuring the role switch
+
+### Requirement: Aligned Cook and touch pack
+The field kit SHALL keep input and feedback aligned and show keyboard slot hints only with desktop controls.
+
+#### Scenario: Cooking at a temporary stop
+- **WHEN** Runa presses Cook
+- **THEN** the pressed face covers the same visible area as the resting control and release opens recipes without spending or activating neighbouring actions
+
+#### Scenario: Inspecting a pack
+- **WHEN** viewing slots on a phone in portrait or landscape
+- **THEN** shortcut numerals are hidden while stack counts remain readable
+- **AND** desktop slots retain their keyboard shortcuts
