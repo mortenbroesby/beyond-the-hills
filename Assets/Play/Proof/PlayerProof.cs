@@ -2814,7 +2814,7 @@ namespace Hills
                 "rescue" => (0,7),
                 "numbers" => (0,6),
                 "district" => (0,10),
-                "electric-works" => (0,11),
+                "electric-works" => (0,13),
                 "steam-film" => (0,145),
                 "steam" => (0,21),
                 "utility-yards" => (0,16),
