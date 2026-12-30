@@ -764,6 +764,8 @@ The [workplace comparison](openspec/changes/grow-river-meadow-life/tasks.md#busy
 
 [The winding bench](README.md#powered-equipment) shows the requested part and a supply or suspension rail. Work follows the engineer’s paid ticks, including hand operation when power runs short (17, 19, 20, 23).
 
+[Sindre’s lesson](README.md#sindres-lesson) connects Runa’s visits with village work under decisions 03, 05, 08, 14–17, 19, 20 and 27. A resident taught at the hall keeps the technique across role changes. The lesson shortens their iron smelt and leaves research, orders and material costs intact.
+
 [Mill rounds](README.md#the-millers-return) extend the repaired mill under decisions 03, 05, 08, 16, 17, 20 and 27. Runa can keep the next trip in her journal and exchange a sack for the next grain at the hall. She still orders every batch and carries both loads. Ending the rounds leaves the order and ownership intact.
 
 [Nils’s bench](README.md#the-millers-return) follows decisions 8, 16, 20 and 27. The wheel signals a repaired mill. The runner and flour sacks show what Nils is working on and what Runa can take home.

@@ -6,6 +6,7 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         Kit smithChoice;
+        bool smithVisit;
 
         static string EquipmentName(Kit item,int tier) => item switch {
             Kit.Axe => tier<0 ? "Equip an axe" : tier==0 ? "Worn axe" : tier==1 ? "Iron axe" : "Forged axe",
@@ -17,8 +18,43 @@ namespace Hills
         string SmithButton => town.SmithReady ? "Collect" : "Smith";
         void ShowSmith() => smithChoice=town.SmithJob!=Kit.None ? town.SmithJob : Kit.Axe;
 
+        void SmithConversation()
+        {
+            var learner=town.SmithApprentice;
+            float height=learner==null ? 430 : 378,x=(W-360)/2,y=(H-height)/2;
+            HudPanel(x,y,360,height);
+            Label(x+10,y+6,340,40,town.SmithFriend ? "Sindre · Friend" : "Sindre · Travelling smith",22,true,Gold);
+            Panorama(Vista.Smith,new Rect(x+12,y+50,336,104));
+            var pupil=town.ForgePupil;
+            string words=learner!=null ? $"“How’s {learner.Name} getting on? A good bed of coals will hold its heat till morning.”" :
+                town.SmithFriend ? "“Here’s my trick, Runa. Bank the coals under ash. Pass it on to someone at home.”" :
+                town.SmithMet==0 ? "“Most folk ask the price of an axe before they ask my name.”" :
+                town.SmithMet==town.Day ? "“My first winter I let the fire die every night. Come back tomorrow and I’ll show you what I learned.”" :
+                "“Runa! You came back. Come warm your hands by the forge.”";
+            Label(x+18,y+159,324,100,words,17,false,Cream);
+            string note=learner!=null ? $"{learner.Name} learnt from you.\n10% less smelting time at the forge." :
+                pupil!=null ? $"{pupil.Name} will need 10% less smelting time.\nThe forge still needs Metalworking." :
+                town.SmithFriend ? !town.HallReady ? "Teach a local once your hall is ready." :
+                    !town.AtHall ? "Return to the hall to teach a local." : "Wait for a free resident at the hall." :
+                !town.AtSmith ? "Meet at camp, hall or the trading post." :
+                    town.SmithMet==town.Day ? "Return on another day." : "A conversation costs nothing.";
+            Label(x+12,y+258,336,54,note,16,true,Gold);
+            if(learner==null)
+            {
+                if(town.SmithFriend)
+                {
+                    if(Button(x+12,y+320,336,pupil==null ? "Teach at the hall" : "Teach "+pupil.Name,true,pupil!=null,16) &&
+                        town.TeachForge(pupil) && !Save()) Notice("Could not save the lesson");
+                }
+                else if(Button(x+12,y+320,336,town.SmithMet==0 ? "Ask about his first winter" : "Learn to bank coals",
+                    true,town.CanTalkToSmith,16) && town.TalkToSmith() && !Save()) Notice("Could not save the visit");
+            }
+            if(Button(x+12,y+height-58,336,"Back to orders",size:16)) smithVisit=false;
+        }
+
         void SmithBook(Worker w)
         {
+            if(smithVisit) { SmithConversation(); return; }
             float height=Mathf.Min(H-20,680),x=(W-360)/2,y=(H-height)/2;
             HudPanel(x,y,360,height);
             Label(x+40,y,280,48,"Travelling smith",24,true);
@@ -82,7 +118,9 @@ namespace Hills
                 if(busy) ResetPack();
                 return;
             }
-            if(Button(x+12,y+height-53,336,"Back to pack",size:16,h:42)) ResetPack();
+            bool visit=town.OpenMeadow;
+            if(visit && Button(x+12,y+height-53,165,"Talk to Sindre",size:16,h:42)) smithVisit=true;
+            if(Button(x+(visit ? 183 : 12),y+height-53,visit ? 165 : 336,"Back to pack",size:16,h:42)) ResetPack();
         }
 
         bool hallPage, movingSlot, splitSlot, confirmDeposit;
@@ -93,6 +131,7 @@ namespace Hills
         {
             packOffset=-1;
             smithChoice=Kit.None;
+            smithVisit=false;
             hallPage=movingSlot=splitSlot=confirmDeposit=false;
             packResult="";
             hallGood=Good.Plank;

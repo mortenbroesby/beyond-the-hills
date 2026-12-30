@@ -118,7 +118,8 @@ namespace Hills
             free.Task=Work.Fire;
             free.Revision=-1;
             // The full timer marks an unlit kiln until the first burning tick.
-            free.Timer=kiln ? FiringTicks : VillageWork(free,FiringTicks);
+            bool lesson=free.ForgeLesson && free.Metal is MetalLoad.Charge or MetalLoad.Fuel;
+            free.Timer=kiln ? FiringTicks : VillageWork(free,lesson ? FiringTicks*9/10 : FiringTicks);
             s.Status=free.Status=s.ForgeOutput?"Collecting iron":stock?"Stocking ore":
                 free.Metal==MetalLoad.Fuel?"Delivering charcoal":kiln?"Delivering a log":"Delivering ore and charcoal";
         }
