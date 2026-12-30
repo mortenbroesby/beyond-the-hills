@@ -401,6 +401,10 @@ ProofMac passed `carrot-lift` and `potato-lift` at 1280×720, 390×844 and 844×
 
 ### Public storage within W3
 
-- [ ] D1 Test empty, partial, private, missing and full local stores against the existing stop query and preserve item-specific dispatch.
-- [ ] D2 Follow bread from the bakery cart to the hall and into the last public space. Check local goods, trays, sound, restore and release.
-- [ ] D3 Inspect both doors through eight bearings at desktop and phone sizes. Replay existing cart, room, yard and bridge checks.
+- [x] D1 Test empty, partial, private, missing and full local stores against the existing stop query and preserve item-specific dispatch.
+- [x] D2 Follow bread from the bakery cart to the hall and into the last public space. Check local goods, trays, sound, restore and release.
+- [x] D3 Inspect both doors through eight bearings at desktop and phone sizes. Replay existing cart, room, yard and bridge checks.
+
+The Release suite first failed on “Last full stack at Hall” and passed with the local check. ProofMac `public-stores` passed at 1280×720, 390×844 and 844×390. Compare the same platforms with [one loaf of room](../../../captures/WorkShifts/StoreOneLeft.jpg) and [the final loaf](../../../captures/WorkShifts/StoreFull.jpg). The [cart unloads](../../../captures/WorkShifts/StoreReceiving.jpg) once at the hall. Bread changes from nine to ten in the warehouse while the tray stays at four. After restore compare the [warehouse](../../../captures/WorkShifts/StoreTurn16.jpg) and [hall](../../../captures/WorkShifts/StoreTurn24.jpg). Taking seven loaves clears only the warehouse rail. Taking a stone clears the hall rail. Private storage and view changes remain silent. Inspected eight bearings per building and size. Rear views hide the door. Rotate to see the rail. These are Mac windows and the sound assertion counts mixer contacts.
+
+The initial test yard at (5,4) violated the bridge margin and failed restore. The final replay uses normal placement at (−9,−2) with Sawing learned. Desktop `architecture`, `room-supplies`, `food-cart`, `yard-stops`, `bridge-margin`, `bread-count` and `supper-plates` passed. No Web or physical device run. Next check the hauling post when its porters are missing, busy or available.

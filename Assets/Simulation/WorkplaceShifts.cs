@@ -114,6 +114,17 @@ namespace Hills
         // Shift.Last defaults to Flour before dispatch and on the new day.
         public static WorkshopStop StopAt(Site site)
         {
+            if(site.Complete && site.Kind is Kind.Hall or Kind.Warehouse)
+            {
+                // Local receiving space, independent of the goods sampled outside.
+                foreach(var chest in site.Chests)
+                {
+                    if(site.Floor[chest.Cell]!=Furnishing.Store) continue;
+                    foreach(var slot in chest.Slots)
+                        if(slot.Empty || slot.Count<slot.Limit) return WorkshopStop.None;
+                }
+                return WorkshopStop.Blocked;
+            }
             if(!Tracked(site)) return WorkshopStop.None;
             if(site.Suspended) return WorkshopStop.Suspended;
             var last=site.Shift.Last;
