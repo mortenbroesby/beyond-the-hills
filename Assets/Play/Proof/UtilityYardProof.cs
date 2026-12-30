@@ -436,6 +436,209 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckFuelRack(int step)
+        {
+            if(step<=2) return CheckUtilityYards(step);
+            bool boiler=scenario=="boiler-rack";
+            var kind=boiler ? Machine.Boiler : Machine.Generator;
+            var pad=TrialPad(kind);
+            void View(string name,WorkshopStop stop=WorkshopStop.None)
+            {
+                Map();
+                toast="";
+                FrameWorkshop(pad.X+.5f,pad.Z+.5f,narrow ? 2.45f : 2);
+                world.Refresh(0,reduced);
+                world.CheckFuelRack(pad,stop);
+                Shot(name);
+            }
+            void Order(string label)
+            {
+                InspectPad(kind);
+                PressPower(label);
+                PressPower("Done");
+            }
+            void Restore()
+            {
+                StartValley(saved);
+                pad=TrialPad(kind);
+                AimPad(pad);
+                world.RotateMap(300-world.Yaw);
+                if(world.FuelSounds!=0) throw new Exception("Rack noise on recovery");
+            }
+            void Carry()
+            {
+                UntilYard(kind,m=>town.Workers.Exists(w=>w.Task==Work.DeliverFuel));
+                int carrier=town.Workers.FindIndex(w=>w.Task==Work.DeliverFuel);
+                world.VerifyTimber(Good.Log,carrier);
+                if(pad.Logs!=0 || town.Available(Good.Log)!=1 || pad.Ordered!=2 || world.FuelSounds!=0)
+                    throw new Exception("Single load custody");
+            }
+            switch(step)
+            {
+                case 3:
+                    PlacePad(kind);
+                    pad=TrialPad(kind);
+                    nature=true;
+                    reduced=false;
+                    town.SetStock(Good.Log,2);
+                    world.RotateMap(300-world.Yaw);
+                    View("Idle");
+                    break;
+                case 4:
+                    town.SetHaulers(0);
+                    Order("Deliver 2 logs");
+                    Advance(.25f);
+                    if(pad.Ordered!=2 || town.Available(Good.Log)!=2) throw new Exception("Unstaffed rack");
+                    View("NoCrew",WorkshopStop.Blocked);
+                    break;
+                case 5:
+                    Order("Suspend");
+                    View("Closed",WorkshopStop.Suspended);
+                    break;
+                case 6:
+                    Order("Resume");
+                    town.SetHaulers(1);
+                    town.SetStock(Good.Log,0);
+                    world.Refresh(0);
+                    world.CheckFuelRack(pad,WorkshopStop.Blocked);
+                    InspectPad(kind);
+                    if(town.MachineStatus(pad)!="Waiting for a spare log") throw new Exception("Explain shortage");
+                    Shot("Shortage");
+                    break;
+                case 7:
+                    PressPower("Done");
+                    town.SetStock(Good.Log,2);
+                    UntilYard(kind,m=>town.Workers.Exists(w=>w.Task==Work.FetchFuel));
+                    if(town.Available(Good.Log)!=2 || pad.Logs!=0) throw new Exception("Reserved fuel spent");
+                    Order("Cancel order");
+                    if(pad.Ordered!=0 || town.Available(Good.Log)!=2) throw new Exception("Release claim");
+                    Order("Deliver 2 logs");
+                    Carry();
+                    if(!Save()) throw new Exception("Carry checkpoint");
+                    var w=town.Workers.Find(a=>a.Task==Work.DeliverFuel);
+                    FrameWorkshop(w.FootX,w.FootZ,2);
+                    world.Refresh(0);
+                    Shot("Carry");
+                    break;
+                case 8:
+                    Restore();
+                    Carry();
+                    Order("Cancel order");
+                    UntilYard(kind,m=>town.Available(Good.Log)==2);
+                    if(pad.Logs!=0 || pad.Ordered!=0 || world.FuelSounds!=0) throw new Exception("Recall");
+                    View("Returned");
+                    break;
+                case 9:
+                    Restore();
+                    nature=false;
+                    UntilYard(kind,m=>m.Logs==1);
+                    nature=true;
+                    world.Focus(pad.X+13,pad.Z+13);
+                    UntilYard(kind,m=>m.Logs==2);
+                    if(world.FuelSounds!=0) throw new Exception("Muted or distant delivery");
+                    break;
+                case 10:
+                    Restore();
+                    Advance(18);
+                    if(world.FuelSounds!=0 || pad.Logs!=2) throw new Exception("Jump "+pad.Logs);
+                    break;
+                case 11:
+                    Restore();
+                    reduced=true;
+                    nature=true;
+                    UntilYard(kind,m=>m.Logs==1);
+                    if(world.FuelSounds!=1 || pad.Ordered!=1) throw new Exception("First handoff "+world.FuelSounds);
+                    View("One");
+                    break;
+                case 12:
+                    reduced=false;
+                    UntilYard(kind,m=>m.Logs==2);
+                    if(world.FuelSounds!=2 || pad.Ordered!=0 || town.Available(Good.Log)!=0 || pad.Fuel!=0)
+                        throw new Exception("Second handoff "+world.FuelSounds);
+                    View("Stocked");
+                    break;
+                case 13:
+                    if(boiler)
+                    {
+                        Order("Twin · 2 planks + 1 gear");
+                        if(!pad.Twin) throw new Exception("Twin");
+                        Order("Deliver 2 logs");
+                        world.Refresh(0);
+                        world.CheckFuelRack(pad,WorkshopStop.Blocked);
+                        town.SetStock(Good.Log,2);
+                        UntilYard(kind,m=>m.Logs==4);
+                        if(world.FuelSounds!=4) throw new Exception("Twin count");
+                    }
+                    Order("Suspend");
+                    if(!Save()) throw new Exception("Loaded checkpoint");
+                    View("FullStop",WorkshopStop.Suspended);
+                    break;
+                case 14:
+                    Restore();
+                    paused=true;
+                    View("Restored",WorkshopStop.Suspended);
+                    break;
+                case >=15 and <=22:
+                    world.RotateMap(315+(step-14)*45-world.Yaw);
+                    Advance(.05f);
+                    if(world.FuelSounds!=0) throw new Exception("Paused rack");
+                    View("Turn"+(step-1),WorkshopStop.Suspended);
+                    break;
+                case 23:
+                    paused=false;
+                    Order("Resume");
+                    InspectPad(kind);
+                    PressPower("Recover");
+                    PressPower("Recover equipment");
+                    if(TrialPad(kind)!=null || town.Available(Good.Log)!=(boiler ? 4 : 2))
+                        throw new Exception("Recover whole logs");
+                    PlacePad(kind);
+                    pad=TrialPad(kind);
+                    if(world.FuelSounds!=0) throw new Exception("Replacement");
+                    View("Replaced");
+                    break;
+                case 24:
+                    if(!town.ChangeTurbine(-6,-3,true)) throw new Exception("Remove wind");
+                    if(boiler)
+                    {
+                        PlacePad(Machine.Dynamo);
+                        if(town.BoilerFor(TrialPad(Machine.Dynamo))!=pad) throw new Exception("Dynamo link");
+                    }
+                    PlacePad(Machine.Workshop);
+                    Map();
+                    Order("Deliver 2 logs");
+                    UntilYard(kind,m=>town.Workers.Exists(a=>a.Task==Work.DeliverFuel));
+                    if(!town.OrderMachine(TrialPad(Machine.Workshop),HandBatch.Wire)) throw new Exception("Demand");
+                    AimPad(pad);
+                    // Render up to the last step of travel. Present the handoff and
+                    // the next power draw together, as on a two-tick frame.
+                    for(int i=0;i<600 && pad.Logs==0;i++)
+                    {
+                        town.Tick(.05f);
+                        if(pad.Logs==0) world.Refresh(.05f);
+                    }
+                    if(pad.Logs!=1 || world.FuelSounds!=0 || !town.NeedsPower(TrialPad(Machine.Workshop)))
+                        throw new Exception("Arrival before demand "+pad.Logs+" "+TrialPad(Machine.Workshop).Ticks);
+                    Advance(.05f);
+                    if(world.FuelSounds!=1 || pad.Logs!=0 || pad.Fuel!=Town.LogEnergy-10)
+                        throw new Exception("Cold start "+world.FuelSounds+" "+pad.Logs+" "+pad.Fuel);
+                    View("Burning");
+                    break;
+                case 25:
+                    UntilYard(kind,m=>m.Ordered==0 && TrialPad(Machine.Workshop).Ticks==0);
+                    if(world.FuelSounds!=2 || pad.Logs!=1 || pad.Fuel>=Town.LogEnergy || !Save())
+                        throw new Exception("Demand settled");
+                    int balance=pad.Fuel;
+                    Restore();
+                    if(pad.Fuel!=balance || pad.Logs!=1) throw new Exception("Stored energy");
+                    View("Reserve");
+                    break;
+                case 26:
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckWinding(int step)
         {
             const Machine kind=Machine.Workshop;

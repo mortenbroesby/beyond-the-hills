@@ -86,9 +86,13 @@ static class YardChecks
         t.SetStock(Good.Log,2);
         t.Tick(1);
         Check(m.Logs==0 && t.Available(Good.Log)==2,"No automatic supply");
-        Check(t.AssignHauler(1,1) && t.OrderMachine(m),"Named fuel crew");
+        Check(t.SetHaulers(0) && t.OrderMachine(m) && t.FuelStop(m)==WorkshopStop.Blocked,"Missing fuel crew");
+        Check(t.SuspendMachine(m) && t.FuelStop(m)==WorkshopStop.Suspended && t.SuspendMachine(m) &&
+            t.CancelMachineOrder(m) && t.FuelStop(m)==WorkshopStop.None,"Remove fuel stop");
+        Check(t.SetHaulers(1) && t.AssignHauler(1,1) && t.OrderMachine(m),"Named fuel crew");
         Wait(t,()=>t.Workers[1].Task==Work.FetchFuel);
-        Check(t.CancelMachineOrder(m) && t.Available(Good.Log)==2 && t.ValidHauling(),"Release reservation");
+        Check(t.FuelStop(m)==WorkshopStop.None && t.CancelMachineOrder(m) &&
+            t.Available(Good.Log)==2 && t.ValidHauling(),"Release reservation");
         Check(t.OrderMachine(m),"Try again");
         Wait(t,()=>t.Workers[1].Task==Work.DeliverFuel);
         t=Copy(t);
@@ -133,10 +137,12 @@ static class YardChecks
         t.SetStock(Good.Log,t.HeatTarget);
         Check(t.OrderMachine(m),"Order before stock arrives");
         t.Tick(2);
-        Check(m.Logs==0 && m.Ordered==2 && t.Available(Good.Log)==t.HeatTarget,"Do not divert heating logs");
+        Check(t.FuelStop(m)==WorkshopStop.Blocked && m.Logs==0 && m.Ordered==2 && t.Available(Good.Log)==t.HeatTarget,"Do not divert heating logs");
         t.SetStock(Good.Log,t.HeatTarget+1);
+        Wait(t,()=>t.Workers.Any(w=>w.Task==Work.DeliverFuel));
+        Check(t.FuelStop(m)==WorkshopStop.None,"Last spare log in transit");
         Wait(t,()=>m.Logs==1);
-        Check(t.Available(Good.Log)==t.HeatTarget && t.CancelMachineOrder(m) && m.Logs==1,"Cancel outstanding only");
+        Check(t.FuelStop(m)==WorkshopStop.Blocked && t.Available(Good.Log)==t.HeatTarget && t.CancelMachineOrder(m) && m.Logs==1,"Cancel outstanding only");
     }
 
     static void TwinBoiler()

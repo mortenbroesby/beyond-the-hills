@@ -94,7 +94,6 @@ namespace Hills
                 PoseSteamEngine(rig);
                 return;
             }
-            for(int i=0;i<rig.Logs.Length;i++) rig.Logs[i].gameObject.SetActive(i<m.Logs);
             rig.Level.gameObject.SetActive(active);
             if(rig.Twin) rig.SecondGrate.gameObject.SetActive(active);
             Plume(rig.Stack,BuildingModel.SmokeOrigin(rig.Twin ? -1 : 0),1.15f,1.52f);

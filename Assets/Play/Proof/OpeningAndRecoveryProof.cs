@@ -1765,8 +1765,9 @@ namespace Hills
                 else stickInput=Vector2.zero;
                 RefreshScreen();
                 CheckDock();
-                if(step<6 && hitLayer.Q<ScreenAction>("Later")==null)
-                    throw new Exception("Keep the delivery attached while steering");
+                if(step<6 && (hitLayer.Q<ScreenAction>("Later")!=null ||
+                    hitLayer.Q<ScreenAction>("Journal")==null || town.UnreadLetters!=2))
+                    throw new Exception("Steering interrupted the quiet journal");
                 if(StickCentre!=new Vector2(70,H-70) || steering && thumb.x!=36)
                     throw new Exception("Anchor the base beside the dock");
                 if(ShowProofStick && W<=452 && (artLayer.Q<KitSurface>()==null ||
