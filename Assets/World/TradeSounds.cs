@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        enum TradeSound { Axe, Saw, Skip, Kiln, Anvil, Basket, Soil, Splash, Plane, Page, Table, Peg, FrameSaw }
+        enum TradeSound { Axe, Saw, Skip, Kiln, Anvil, Basket, Soil, Splash, Plane, Page, Table, Peg, FrameSaw, Ratchet, Release }
 
         // At most one voice for each kind of contact. Simultaneous blows
         // share the nearest sound instead of adding volume across the map.
@@ -19,7 +19,7 @@ namespace Hills
             public int Played;
 #endif
         }
-        readonly Voice[] tradeVoices=new Voice[(int)TradeSound.FrameSaw+1];
+        readonly Voice[] tradeVoices=new Voice[(int)TradeSound.Release+1];
 
         // Field contacts are outdoors even if the worker has an enterable hut.
         float TradeGain(TradeSound sound,Vector2 point,Site site) =>
@@ -100,6 +100,10 @@ namespace Hills
                 low=Lerp(low,n,.19f);
                 samples[i]=sound switch
                 {
+                    TradeSound.Ratchet => (.35f*n+.21f*Sin(5220*t))*Exp(-98*t)
+                        +(.25f*n+.28f*low)*Exp(-129*Abs(t-.042f)),
+                    TradeSound.Release => (.42f*low+.35f*Sin(1420*t))*Exp(-29*t)
+                        +(.3f*n+.24f*Sin(4620*t))*Exp(-60*Abs(t-.083f)),
                     TradeSound.Axe => .56f*Sin(910*t)*Exp(-34*t)+.41f*n*Exp(-95*t),
                     TradeSound.Saw => (.22f*n+.64f*low)*Sin(PI*t*4)*(.74f+.26f*Sin(970*t)),
                     TradeSound.Basket => (.21f*n+.46f*low)*(Exp(-52*Abs(t-.048f))+Exp(-62*Abs(t-.132f))),

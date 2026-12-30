@@ -50,6 +50,12 @@ static class YardChecks
             t.Poles.Add(new Pole(m.X-1,m.Z));
             t.Turbines.Add(new Pole(m.X-1,m.Z-1));
         }
+        int copper=t.CopperIngots;
+        t.CopperIngots=0;
+        Check(t.OrderMachine(m,HandBatch.Wire) && t.EngineeringStop(m)==WorkshopStop.Blocked,"Missing copper");
+        Check(t.SuspendMachine(m) && t.EngineeringStop(m)==WorkshopStop.Suspended &&
+            t.SuspendMachine(m) && t.CancelMachineOrder(m) && t.EngineeringStop(m)==WorkshopStop.None,"Stop precedence");
+        t.CopperIngots=copper;
         Check(t.OrderMachine(m,HandBatch.Wire),"Order wire");
         Wait(t,()=>m.Ticks==40);
         Check(t.CopperIngots==0 && !t.NeedsPower(m) && !t.CancelMachineOrder(m),"Paid inputs before travel");
@@ -57,7 +63,7 @@ static class YardChecks
         t=Copy(t);
         m=t.Machines[0];
         Wait(t,()=>t.NeedsPower(m));
-        Check(m.Ticks==40 && t.MachineRunning(m)==powered,"Travel excluded");
+        Check(m.Ticks==40 && t.MachineRunning(m)==powered && t.EngineeringStop(m)==WorkshopStop.None,"Travel excluded");
         t.Tick(.05f);
         t=Copy(t);
         m=t.Machines[0];

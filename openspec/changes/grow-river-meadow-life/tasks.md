@@ -362,6 +362,12 @@ Passed desktop bread-work, service-work, interior-work and bridge-margin. Script
 
 ### Engineering orders within W3
 
-- [ ] E1 Compare idle, missing, cancelled, assigned and suspended orders at an installed workshop.
-- [ ] E2 Verify both recipes, hand and powered rates, local contacts, recovery and one payment.
-- [ ] E3 Compare four bearings and intermediate angles at desktop and phone sizes. Replay installation, recovery, power and bridge clearance.
+- [x] E1 Compare idle, missing, cancelled, assigned and suspended orders at an installed workshop.
+- [x] E2 Verify both recipes, hand and powered rates, local contacts, recovery and one payment.
+- [x] E3 Compare four bearings and intermediate angles at desktop and phone sizes. Replay installation, recovery, power and bridge clearance.
+
+ProofMac winding passed at 1280×720, 390×844 and 844×390. Used the utility-yards starting stock and placement controls. Compared [idle](../../../captures/WorkShifts/EngineerIdle.jpg), [no ingot](../../../captures/WorkShifts/EngineerMissing.jpg), cancellation and [waiting](../../../captures/WorkShifts/EngineerWaiting.jpg). The selected spindle stays still during travel. [Winding](../../../captures/WorkShifts/EngineerWinding.jpg) uses 20 powered ticks. [Suspension](../../../captures/WorkShifts/EngineerClosed.jpg) and [restore](../../../captures/WorkShifts/EngineerRestored.jpg) keep 30 work units after the first five ticks. One ingot buys four wire. After removing wind, [carving](../../../captures/WorkShifts/EngineerCarving.jpg) consumes one plank and takes 40 ticks for one gear.
+
+Checked eight views of the same hand order. The fir can hide the rail from the [diagonal](../../../captures/WorkShifts/EngineerTurn14.jpg) and the engineer from the front. Verified contact counts on motion, completion, pause, recovery, mute, distance, reduced motion, a time jump and replacement. Passed dotnet run --project Tests -c Release. No Web, physical phone or final mix assessment. Fuel and busy village checks remain open.
+
+Passed desktop utility-yards, wind-power, bridge-margin, workshop-stops, steam, trade-contacts and service-work.
