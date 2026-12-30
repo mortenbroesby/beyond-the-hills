@@ -331,23 +331,25 @@ namespace Hills
                 PersonalDock(null,true);
                 return true;
             }
-            float x=W-248,y=H-(town.SoloJourney ? 172 : 250);
-            HudPanel(x,y,238,162);
+            bool kit=MeadowControls && town.SoloJourney;
+            float x=kit ? DockLeft : W-248,width=kit ? DockWidth : 238;
+            float y=H-(kit ? 201 : town.SoloJourney ? 172 : 250);
+            if(kit) KitFrame(58);
+            else HudPanel(x,y,width,162);
             string issue=town.SpotIssue(Town.Fine(cell.x),Town.Fine(cell.y),PlotKind.Break);
-            ActionIcon(x+8,y+7,42,MarkArt.Boulder);
-            Label(x+50,y+2,182,26,"Boulder",18,true,Gold);
-            Label(x+49,y+26,184,26,issue ?? $"Flint pick · +{Town.BoulderYield} stone",14);
-            if(Button(x+6,y+55,226,"Break boulder",true,issue==null,16,48))
+            SelectionHeading(x,y,width,MarkArt.Boulder,"Boulder",issue ?? $"Flint pick · +{Town.BoulderYield} stone");
+            if(Button(x+6,y+(kit ? 62 : 55),width-12,"Break boulder",true,issue==null,16,48))
             {
                 ClearWorldChoice();
                 Notice(town.Tend(Town.Fine(cell.x),Town.Fine(cell.y),PlotKind.Break));
             }
-            if(Button(x+6,y+108,122,"Walk here",size:16,h:48))
+            float row=kit ? H-75 : y+108;
+            if(Button(x+6,row,122,"Walk here",size:16,h:48))
             {
                 ClearWorldChoice();
                 Notice(town.MoveTo(cell.x,cell.y));
             }
-            if(Button(x+133,y+108,99,"Cancel",size:16,h:48)) ClearWorldChoice();
+            if(Button(x+133,row,width-139,"Cancel",size:16,h:48)) ClearWorldChoice();
             return true;
         }
 

@@ -15,3 +15,7 @@ Presentation and packaged proof only. Keep the existing decisions 18, 20 and 27,
 
 ## Planning books
 Give research, village management and construction a shared painted treatment. Make the current subject, selected study, building state and return route readable at phone size without changing any decision.
+
+## World selections
+
+Carry the illustrated valley style into direct resource, building and neighbour selections. Make the subject and consequence readable before a player acts. Preserve decisions 11, 19 and 27 and every existing command.
