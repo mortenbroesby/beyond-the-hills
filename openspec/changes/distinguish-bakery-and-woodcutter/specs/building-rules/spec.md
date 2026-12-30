@@ -23,7 +23,7 @@ The woodcutter and bakery SHALL show actual local stock on their distinct exteri
 
 #### Scenario: Asymmetric woodcutter
 - **WHEN** viewed head-on and from either side at normal play scale or close up
-- **THEN** a long mossy pitch rises from the low rack side to a ridge above the chopping bay and drops steeply on the right
+- **THEN** a compact roof rises gently from the rack to an offset ridge above the chopping bay and returns on a short moderate pitch
 - **AND** posts and heavy braces leave the live rack and block accessible
 
 #### Scenario: Bakehouse depth
@@ -55,3 +55,9 @@ The woodcutter and bakery SHALL show actual local stock on their distinct exteri
 #### Scenario: Short counter
 - **WHEN** three loaves wait under the awning
 - **THEN** all three fit on the shorter counter with space between the counter, oven and doorway
+
+#### Scenario: Smaller lodge beside workers
+- **WHEN** viewed at the same camera settings as the previous shelter
+- **THEN** the roof is lower and less steep on both sides, with a shorter plan and visible moss and shingle courses
+- **AND** the axe, chopping block and actual stack retain their size and clearance
+- **AND** the posts and chopping block rest directly on their stone footings
