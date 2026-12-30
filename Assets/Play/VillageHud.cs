@@ -9,13 +9,15 @@ namespace Hills
         {
             showVillage=true;
             if(skyMenu) return;
+            float afterNotice=0;
             if(town.FoundedVillage && (town.CareTicks>0 || town.Care==CareAction.Home))
             {
-                float y=W>=874 ? 76 : 140;
+                float y=BelowRole(318);
+                afterNotice=y+39+6;
                 HudPanel(8,y,310,39);
                 Label(12,y,302,39,"Runa · "+town.CareNotice,15,true,Gold);
             }
-            if(!ShowingNotice && town.Tutorial==Lesson.Village) RoleLesson();
+            if(!ShowingNotice && town.Tutorial==Lesson.Village) RoleLesson(afterNotice);
             else if(town.OldWorks!=Restoration.None && town.Day<=5 && !ShowingNotice &&
                 !(hints && town.FoundedVillage && !town.WelcomedNeighbour)) OpeningProjects();
             if(hints && town.FoundedVillage && !town.WelcomedNeighbour && town.Tutorial==Lesson.Off && !ShowingNotice)

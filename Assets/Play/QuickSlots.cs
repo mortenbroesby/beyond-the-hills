@@ -41,16 +41,7 @@ namespace Hills
             else if(item.Tool==Gear.Lantern) PackPicture(PackArt.Lantern,x,y,side);
             else if(item.IsBar) PackPicture(PackArt.Iron,x,y,side);
             else if(item.IsOre) PackPicture(PackArt.Ore,x,y,side);
-            else if(item.Good==Good.Plank) PackPicture(PackArt.Planks,x,y,side);
-            else if(item.Good==Good.Stone) PackPicture(PackArt.Stone,x,y,side);
-            else if(item.Good>=Good.Copper)
-            {
-                storageOre??=Illustration("StorageOre",t=>storageOre=t);
-                float cell=storageOre.width/3f;
-                int index=(int)item.Good-(int)Good.Copper;
-                Sprite(new Rect(x,y,side,side),storageOre,new Rect(index*cell,0,cell,storageOre.height));
-            }
-            else if(item.Good!=Good.None) Icon(x,y,side,(int)item.Good-1);
+            else SupplyIcon(x,y,side,item.Good);
         }
 
         bool ItemSlot(Worker w,int index,Rect r)
@@ -132,17 +123,16 @@ namespace Hills
                 if(ItemSlot(w,i,new Rect(next,top+4,pitch-1,54))) QuickSelect(i);
                 next+=pitch;
             }
-            if(CommandSlot(left,top,15,"Pack")) Open(Panel.Pack);
-            if(CommandSlot(left+(narrow ? 49 : 58),top,7,"Tools")) orders=true;
+            if(CommandSlot(left,top,MarkArt.Pack,"Pack")) Open(Panel.Pack);
+            if(CommandSlot(left+(narrow ? 49 : 58),top,MarkArt.Tools,"Tools")) orders=true;
         }
 
-        bool CommandSlot(float x,float y,int icon,string title)
+        bool CommandSlot(float x,float y,MarkArt icon,string title)
         {
             float width=fieldKit ? KitPitch-6 : narrow ? 48 : 56;
             var hit=new Rect(x,y,width,inlineWork || fieldKit ? 60 : narrow ? 58 : 64);
             ActionPlate(hit,hit.Contains(pointer),quiet:true);
-            if(icon==15) ActionIcon(x+width/2-20,y,40,MarkArt.Pack);
-            else Icon(x+width/2-17,y+1,34,icon);
+            ActionIcon(x+width/2-20,y,40,icon);
             Label(x,y+34,width,22,title,title=="Actions" ? 13 : 14,true,Cream);
             return ActionAt(hit,title);
         }

@@ -147,12 +147,12 @@ namespace Hills
             {
                 Outline(hit,Brass,Ink,39,2);
                 Outline(new Rect(hit.x+4,hit.y+4,69,69),hit.Contains(pointer) ? Cream : Gold,Walnut,35);
-                ActionIcon(hit.center.x-22,hit.y+5,44,MarkArt.Seed);
+                ActionIcon(hit.center.x-22,hit.y+5,44,MarkArt.Gather);
                 Label(hit.x,hit.y+45,hit.width,21,"Gather",15,true,Ink);
                 return ActionAt(hit,"Gather");
             }
             ActionPlate(hit,hit.Contains(pointer),true);
-            ActionIcon(hit.center.x-18,hit.y,36,MarkArt.Seed);
+            ActionIcon(hit.center.x-18,hit.y,36,MarkArt.Gather);
             Label(hit.x,hit.y+34,hit.width,22,"Gather",14,true,Ink);
             return ActionAt(hit,"Gather");
         }
@@ -231,8 +231,8 @@ namespace Hills
                 if(Button(x+width/2+2,top-53,width/2-8,"Cancel",size:15,h:48)) { ClearWorldChoice(); return; }
             }
             if(crowd && choosingTarget) ChooseWork(x,top,width);
-            if(CommandSlot(x+(fieldKit ? 0 : 5),y+5,15,"Pack")) { ClearWorldChoice(); Open(Panel.Pack); return; }
-            if(CommandSlot(x+(fieldKit ? KitPitch : narrow ? 55 : 63),y+5,7,"Actions"))
+            if(CommandSlot(x+(fieldKit ? 0 : 5),y+5,MarkArt.Pack,"Pack")) { ClearWorldChoice(); Open(Panel.Pack); return; }
+            if(CommandSlot(x+(fieldKit ? KitPitch : narrow ? 55 : 63),y+5,MarkArt.Tools,"Actions"))
             {
                 ClearWorldChoice();
                 skyMenu=choosingWork=false;

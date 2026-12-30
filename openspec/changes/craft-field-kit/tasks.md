@@ -55,3 +55,14 @@ ValleyBuild.ProofMac passed mail, after-work and dock at 390×844, 844×390 and 
 - [x] 6.6 Match close and disabled outlines and check the Web preview settings and detail keys.
 
 ValleyBuild.ProofMac on f629dac7 passed kit-ui, offers, copper and gem-mine at 390×844, 844×390 and 1280×720. Reviewed [pack and recipe art, ore stock and a sale](../../../art-direction.md) including scrolling, cost and balance checks, narrow Back, the desktop recipe split, tool upgrades and the last quartz sold. The 1254×1254 PackTools and 2172×724 StorageOre sources each have a WebGL 512 override and matching Illustration key. Physical touch, actual browser streaming and owner visual acceptance remain open.
+
+## 7. Action and material consistency
+- [x] 7.1 Replace misleading camp, gathering, study and panel symbols with painted subjects.
+- [x] 7.2 Share land command pictures and material art across menus.
+- [x] 7.3 Inspect packaged portrait, landscape and desktop layouts and check Web texture imports.
+- [x] 7.4 Match tutorial, activity and destination cues with the actions they describe. Expose existing lesson and restore checks as a focused packaged scenario.
+- [x] 7.5 Remove the empty header row observed in VillageLesson and recheck the lesson on all three layouts.
+
+ValleyBuild.ProofMac on eac1f4f7 passed lessons, actions, dock and kit-ui at 390×844, 844×390 and 1280×720. Portrait also passed boulders, studies, work-menu and first-gathering. [Player views](../../../art-direction.md) show that choosing Gather and inspecting a rock leave work unstarted. Cancel preserved the rock and resuming flint work yielded two stone. The fishing lesson resumed after save and dismissal preserved the cast. The village lesson now follows the day bar at y=72 on the portrait fixture. The care strip uses the same anchor and reserves its height when present. Its simultaneous display with the lesson was checked in code only.
+
+In dock, SoloRest, SoloDrag, SoloRelease and their Founded counterparts kept the base against the lower-left safe edge on both phone layouts. The desktop mouse layout uses the lower command row. The 1254×1254 FieldActions sheet has a 512 WebGL override and matching Illustration key. Browser streaming, physical touch and device rotation remain untested. After #557 the decoration groups use text choices while the land drawer uses painted tools.

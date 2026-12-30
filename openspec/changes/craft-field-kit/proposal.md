@@ -38,3 +38,5 @@ Extend the illustrated personal interface to inventory, Craft and the trading po
 Replace the old outlined tool sheet and generated mineral symbols with original painted cutouts that match the Field kit.
 
 Keep the close affordance and disabled action shapes consistent in the three personal panels and preserve the Web opening budget.
+
+Extend the painted kit across personal actions, camp, work and the accompanying village and study panels. The sleeping troll on Break boulder and the sickle on stonecutting make the wrong promises about what a tap does.
