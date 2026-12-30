@@ -52,7 +52,7 @@ namespace Hills
             bool hall=reading==Letter.Village;
             Panorama(reading==Letter.Edda ? Vista.Inn : Vista.Meadow,new Rect(x+12,y,346,45));
             Box(new Rect(x+83,y+5,204,35),Binding,17);
-            if(hall) Emblem(x+91,y+6,33,7);
+            if(hall) ActionIcon(x+91,y+6,33,MarkArt.Hall);
             else StoryFace(x+87,y+2,41,reading.ToString());
             Label(x+128,y+4,150,36,hall ? "From the hall" : "From "+reading,19,true,Gold,titleFont);
         }

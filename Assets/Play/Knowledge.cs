@@ -122,7 +122,7 @@ namespace Hills
                 var kind=stone ? Kind.Quarry : Kind.Sawmill;
                 var record=town.CraftShift(craft,yesterday);
                 Inset(new Rect(x+10,top,width-20,137),Walnut);
-                ActionIcon(x+17,top+3,64,stone ? MarkArt.Work : MarkArt.Logs);
+                ActionIcon(x+17,top+3,64,stone ? MarkArt.Boulder : MarkArt.Logs);
                 string name=CraftName(craft);
                 if(Button(x+86,top+8,width-108,name+"  ›",size:17))
                 {
@@ -158,11 +158,11 @@ namespace Hills
         static readonly Study[] Topics=(Study[])System.Enum.GetValues(typeof(Study));
 
         static MarkArt StudyIcon(Study topic) => topic switch {
-            Study.Sawing=>MarkArt.Logs, Study.Nursery=>MarkArt.Seed,
-            Study.Joinery=>MarkArt.Home, Study.Hospitality=>MarkArt.Bell,
+            Study.Sawing=>MarkArt.Logs, Study.Nursery=>MarkArt.Sapling,
+            Study.Joinery=>MarkArt.Tools, Study.Hospitality=>MarkArt.Bell,
             Study.Milling=>MarkArt.Wheat, Study.Smoking=>MarkArt.Fish,
             Study.Rivercraft=>MarkArt.Bridge, Study.Handcarts=>MarkArt.Road,
-            Study.BatchBaking=>MarkArt.Cook, Study.TimberFraming=>MarkArt.Axe,
+            Study.BatchBaking=>MarkArt.Bread, Study.TimberFraming=>MarkArt.Axe,
             Study.Metalworking=>MarkArt.Anvil, _=>MarkArt.Work
         };
 

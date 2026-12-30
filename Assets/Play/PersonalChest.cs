@@ -82,7 +82,7 @@ namespace Hills
             float mid=x+width/2-162;
             if(!town.CanOpenChest(visit))
             {
-                Emblem(mid+126,y+54,72,7);
+                ActionIcon(mid+126,y+54,72,MarkArt.Chest);
                 Label(mid,y+143,324,72,town.CanArrangePack ?
                     "Your belongings are safe.\nReturn to camp or hall to access them." :
                     "Finish your task first.\nOpen My chest at camp or hall.",17);

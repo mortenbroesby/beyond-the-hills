@@ -4,8 +4,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        static readonly string[] GardenTools={"Walk","Plant","Harvest","Flowers","Fence","Clear","Stone","Plant fir","Fell tree","Gather","Hoe"};
-        static readonly int[] GardenIcons={4,5,6,8,9,10,10,5,6,12,5};
+        static readonly string[] GardenTools={"Walk","Plant","Harvest","Flowers","Fence","Clear","Stone","Plant fir","Fell tree","Gather","Hoe","Break boulder"};
         static readonly PlotKind[] Decorations={PlotKind.Flowers,PlotKind.Fence,PlotKind.Stone,PlotKind.Clear};
         string spotIssue;
         bool previewNext, choosingWork, choosingCrop;
@@ -494,7 +493,7 @@ namespace Hills
                 return;
             }
             Card(x,y,232,96);
-            Icon(x+10,y+6,32,3);
+            SupplyIcon(x+10,y+6,32,Good.Grain);
             Label(x+40,y+5,184,32,report ? fieldResult : $"In pack  ·  {worker.FreshGrain} grain",15,true,report ? Gold : Cream);
             if(!Button(x+7,y+43,218,town.AtHall ? "Give 1 grain" : "Go home",true,true,16,45)) return;
             if(town.AtHall) GiveGrain(); else BringGrainHome();
@@ -544,8 +543,7 @@ namespace Hills
                     float left=x+i*82;
                     var r=new Rect(left,y+1,80,54);
                     if(kind==gardenTool) Inset(r,Moss);
-                    if(kind==PlotKind.Stone) Icon(left+24,y+1,32,10);
-                    else Emblem(left+25,y+1,30,GardenIcons[(int)kind]);
+                    LandIcon(kind,left+24,y+1,32);
                     Label(left,y+29,80,25,GardenTools[(int)kind],14,true);
                     if(ActionAt(r)) Choose(kind);
                 }

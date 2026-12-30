@@ -5,11 +5,35 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        Texture2D tools,fjordActions,mapIcon;
-        enum MarkArt { Pack, Journal, Axe, Fish, Cook, Seed, Door, Work, Home, Wheat, Logs, Anvil, Bell, Bridge, Road, Power }
+        Texture2D tools,fjordActions,fieldActions,mapIcon;
+        enum MarkArt {
+            // FjordActions
+            Pack, Journal, Axe, Fish, Cook, Seed, Door, Work, Home, Wheat, Logs, Anvil, Bell, Bridge, Road, Power,
+            // FieldActions
+            Fire, Tent, Bed, Chest, Boulder, Hoe, Sapling, Spade, Gather, Mastery, Mine, Compass, Tools, Hall, Meal, Bread,
+            // Reuse the original equipment and stock pictures.
+            Boot, Pickaxe, Planks
+        }
 
         void ActionIcon(float x,float y,float side,MarkArt mark)
         {
+            switch(mark)
+            {
+                case MarkArt.Boot: Emblem(x,y,side,4); return;
+                case MarkArt.Pickaxe: PackPicture(PackArt.Pickaxe,x,y,side); return;
+                case MarkArt.Planks: PackPicture(PackArt.Planks,x,y,side); return;
+            }
+            if(mark>=MarkArt.Fire)
+            {
+                fieldActions??=Illustration("FieldActions",t=>fieldActions=t);
+                int index=(int)mark-(int)MarkArt.Fire;
+                float cell=fieldActions.width/4f;
+                // Keep bilinear samples inside each cutout, including the 512px Web preview.
+                float inset=cell*.01f;
+                Sprite(new Rect(x,y,side,side),fieldActions,
+                    new Rect(index%4*cell+inset,index/4*cell+inset,cell-2*inset,cell-2*inset));
+                return;
+            }
             // The hand-painted cutouts follow slightly different column edges on each row.
             int tile=(int)mark;
             float pitch=fjordActions.width/4f;
@@ -91,18 +115,32 @@ namespace Hills
         void ToolFace(Rect r,bool hot,bool selected=false) =>
             ActionPlate(r,hot,quiet:!selected);
 
-        bool Command(float x,float y,int tile,string title,PlotKind? work=null)
+        void LandIcon(PlotKind kind,float x,float y,float side)
+        {
+            switch(kind)
+            {
+                case PlotKind.Flowers: Emblem(x,y,side,8); return;
+                case PlotKind.Fence: Emblem(x,y,side,9); return;
+                case PlotKind.Stone: Sprite(new Rect(x,y,side,side),harvest,ValleyWorld.HarvestCell(10)); return;
+            }
+            ActionIcon(x,y,side,kind switch {
+                PlotKind.Walk=>MarkArt.Boot, PlotKind.Plant=>MarkArt.Seed, PlotKind.Harvest=>MarkArt.Work,
+                PlotKind.Clear=>MarkArt.Spade, PlotKind.Sapling=>MarkArt.Sapling,
+                PlotKind.Fell=>MarkArt.Axe, PlotKind.Gather=>MarkArt.Gather,
+                PlotKind.Hoe=>MarkArt.Hoe, PlotKind.Break=>MarkArt.Boulder,
+                _=>throw new System.ArgumentOutOfRangeException(nameof(kind))
+            });
+        }
+
+        bool Command(float x,float y,PlotKind kind,string title,bool selectable=true)
         {
             Rect r=new Rect(x,y,80,68);
             bool hover=r.Contains(pointer) && !Input.touchSupported;
-            ToolFace(new Rect(x+3,y+1,74,66),hover,work==gardenTool);
+            ToolFace(new Rect(x+3,y+1,74,66),hover,selectable && kind==gardenTool);
             float size=hover ? 44 : 39;
             float left=r.center.x-size*.5f,top=y+24-size*.5f;
-            if(work==PlotKind.Sapling) Sprite(new Rect(left,top,size,size),nordic,ValleyWorld.Nordic[5]);
-            else if(work==PlotKind.Fell) Icon(left,top,size,0);
-            else if(work==PlotKind.Stone) Icon(left,top,size,10);
-            else Emblem(left,top,size,tile);
-            Label(x,y+43,r.width,22,title,15,true,work==gardenTool ? Gold : Cream);
+            LandIcon(kind,left,top,size);
+            Label(x,y+43,r.width,22,title,15,true,selectable && kind==gardenTool ? Gold : Cream);
             return ActionAt(r,title);
         }
     }

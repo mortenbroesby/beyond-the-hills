@@ -280,7 +280,7 @@ namespace Hills
             void Track(float top,bool social,string title,string hint)
             {
                 int value=social ? town.SocialTime : town.FunTime;
-                if(social) ActionIcon(x+17,top+4,44,MarkArt.Cook);
+                if(social) ActionIcon(x+17,top+4,44,MarkArt.Fire);
                 else WorkshopPicture(Kind.Tavern,new Rect(x+14,top,50,50));
                 Label(x+61,top,268,28,title+"  ·  "+Duration(value),18,true,social ? chat : Gold);
                 Label(x+60,top+28,269,26,hint,15);
