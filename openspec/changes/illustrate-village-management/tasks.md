@@ -7,6 +7,7 @@
 - [x] 1.5 Inspect construction deliveries, crew and progress.
 - [x] 1.6 Choose furnishings and understand placement and exit.
 - [x] 1.7 Exercise packaged actions, review portrait, landscape and desktop captures and check joystick.
+- [ ] 1.8 Check the taller furnishing toolbar against personal room steering at both phone sizes.
 
 ## Packaged review
 

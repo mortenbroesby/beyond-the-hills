@@ -26,3 +26,7 @@ The player SHALL see relevant state alongside existing village commands without 
 #### Scenario: Furnish a room
 - **WHEN** choosing or placing furniture
 - **THEN** a contextual toolbar identifies the choice and preserves cancellation and exit
+
+#### Scenario: Steer beside furnishings
+- **WHEN** Runa selects a shared chest inside a room
+- **THEN** the joystick clears the furnishing toolbar at rest, during a drag and on release, staying at the bottom edge when space permits

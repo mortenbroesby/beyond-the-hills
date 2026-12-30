@@ -5,3 +5,5 @@ Use existing painted marks, portraits, dark satin surfaces, thin brass edges and
 ## Risk
 
 Short phone landscape and long names compete for space. Check actual controls, close paths and dock in packaged play. Keep each story independently reviewable.
+
+Keep the existing first-hour room steering rule. On narrow screens the new 120-unit bottom inset needs 57 units of stick radius plus a small gap. Check chest-scale separately because village-rooms uses village controls.
