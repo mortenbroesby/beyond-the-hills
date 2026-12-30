@@ -1,11 +1,69 @@
 #if VALLEY_PROOF
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        Vector2? kitPress;
+
+        ProofAction CheckTouchKit(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    var solo=Town.NewJourney(9);
+                    solo.AcknowledgeMail();
+                    if(!solo.LightFire(0,0)) throw new Exception("Camp setup");
+                    solo.Tick(6);
+                    StartValley(null,solo);
+                    break;
+                case 3: Shot("Rest"); break;
+                case 4:
+                case 6:
+                    var cook=hitLayer.Q<ScreenAction>("Cook") ?? throw new Exception("Cook absent");
+                    var r=cook.worldBound;
+                    var point=r.center;
+                    foreach(float fraction in new[]{.08f,.5f,.92f})
+                        if(screen.panel.Pick(new Vector2(r.x+fraction*r.width,r.center.y))!=cook)
+                            throw new Exception("Cook touch bounds");
+                    var mouse=new Event { type=step==4 ? EventType.MouseDown : EventType.MouseUp,button=0,mousePosition=point };
+                    using(EventBase press=step==4 ? PointerDownEvent.GetPooled(mouse) : PointerUpEvent.GetPooled(mouse))
+                    {
+                        press.target=cook;
+                        proof=false;
+                        try { cook.SendEvent(press); }
+                        finally { proof=true; }
+                    }
+                    if(step==4) kitPress=cook.key.Item1.center;
+                    else kitPress=null;
+                    break;
+                case 5: Shot("Held"); break;
+                case 7:
+                    if(trailPage!=TrailPage.Cook || town.KitchenTicks!=0 || town.HasTarget)
+                        throw new Exception("Cook release");
+                    Shot("Recipes"); break;
+                case 8:
+                    CloseTrail();
+                    if(!town.Workers[town.Player].Add(Good.Stone,4)) throw new Exception("Supply stack");
+                    GuestAction("Pack");
+                    break;
+                case 10: Shot("Pack"); break;
+                case 11:
+                    bool hasKey=false,hasCount=false;
+                    artLayer.Query<UnityEngine.UIElements.Label>().ForEach(label=>
+                    {
+                        hasKey|=label.text=="6";
+                        hasCount|=label.text=="4";
+                    });
+                    if(hasKey==ShowProofStick || !hasCount) throw new Exception("Shortcut or stack visibility "+hasKey+" "+hasCount);
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckKitUi(int step)
         {
             void Touch(GestureType type,Vector2 point) =>

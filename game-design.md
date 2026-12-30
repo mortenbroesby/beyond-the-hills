@@ -708,7 +708,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
-[Developer village scenarios](README.md#developer-village-scenarios) · Decision 09. The [packaging change](openspec/changes/isolate-village-scenarios/tasks.md) revises the title Settings and test routes reviewed at `994ae407`.
+[Developer village scenarios](README.md#developer-village-scenarios) · Decision 09. The [packaging change](openspec/changes/archive/2026-12-30-isolate-village-scenarios/tasks.md) revises the title Settings and test routes reviewed at `994ae407`.
 
 [Settling together](README.md#leave-someone-in-charge) · Decisions 08, 11–13, 17–18, 27–28 and 30. The square identifies the shared cottage before admission. A planner follows the carpenter when the move-in walk starts. See [the family replay](openspec/changes/grow-river-meadow-life/tasks.md#verification-order-for-23).
 
@@ -747,6 +747,8 @@ Once players understand the first expedition, a useful later test is to take con
 [One loaf](openspec/changes/grow-living-village/tasks.md) connects decisions 17, 19, 20 and 27. Producers and post carriers can move grain and flour directly between gates. A harvest or finished batch waits at its source until pickup. Ingredients in transit or held at a workshop are counted once and cannot be spent from the hall. Only delivered loaves can feed the village. Compare the same trip over grass and a marked road at equal walking speed.
 
 The [visible bread route](openspec/changes/grow-living-village/tasks.md) follows decisions 12, 16, 17, 19 and 20. A farmer [gathers and binds the grain](openspec/changes/grow-river-meadow-life/tasks.md#grain-binding-checks-within-311) before taking it to the farm gate. A sheaf, flour sack or loaf moves from a loading bench to the worker’s hands at pickup. After Handcarts, a [hauler](openspec/changes/grow-river-meadow-life/tasks.md#food-cart-checks-within-311) takes the same single unit by cart. Decisions 17, 20 and 24 retain the same batch sizes and travel times. The [millstone, sails and rolling pin](openspec/changes/grow-river-meadow-life/tasks.md#mill-and-oven-checks-within-311) follow the remaining work on the batch. The bakery keeps waiting flour on the side bench, rolls the dough at the front and displays the baked loaves there after the oven phase. Fire and chimney smoke signal active baking. Reduced motion keeps the fire and hides the smoke. The hall displays the first four available public loaves across two benches, without reserving them or changing capacity.
+
+[Nils’s bench](README.md#the-millers-return) follows decisions 8, 16, 20 and 27. The wheel signals a repaired mill. The runner and flour sacks show what Nils is working on and what Runa can take home.
 
 [Carpentry, study and hospitality](README.md#watch-the-village-work) extend decisions 15, 17, 19, 20 and 27. The plane follows the joiner’s work, the study lamp follows attendance and the tavern chimney smokes while guests share a loaf. A crossed timber stand marks a suspended service.
 
