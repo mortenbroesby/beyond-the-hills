@@ -282,3 +282,8 @@ The village SHALL distinguish stopped and disconnected equipment from available 
 - **WHEN** a visible resting converter starts turning in nearby ordinary play
 - **THEN** one mechanical contact accompanies the start with no repeated sound on continued work or initial restore
 - **AND** paused, skipped, reduced, muted or distant starts do not replay later
+
+#### Scenario: District blackout
+- **WHEN** a blackout isolates electrical equipment in the test district
+- **THEN** a bank or dynamo shows the missing supply rail while a mechanical drive retains its independent steam connection
+- **AND** the charge reading and feeder reserve stay intact

@@ -445,6 +445,6 @@ Both visitors normally sit on the same tick. The second run adds one walking tic
 
 ### Power connections within W3
 
-- [ ] Q1 Compare supply, local suspension and recovery for an engine, a dynamo and a bank against the live allocation. Test fuel, pole range and protected charge.
+- [ ] Q1 Compare supply, local suspension and recovery for an engine, a dynamo and a bank against the live allocation. Test fuel, pole range, district blackout and protected charge.
 - [ ] Q2 Distinguish the three states with fitted rails. Check flywheel motion, local start, quiet cases, gauges, reserve, restore and repeated reads.
 - [ ] Q3 Inspect eight bearings at desktop and both phone sizes. Replay the utility yard, steam, wind, automatic feed, trade contacts and bridge.
