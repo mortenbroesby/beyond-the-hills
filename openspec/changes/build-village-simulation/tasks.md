@@ -6,9 +6,9 @@ Planning only. Implement each numbered story as a small verified change. Commit 
 
 ## M1 · Observe a decision
 
-- [ ] 1.1 Characterize the clock in ValleyStep and DailyLife. Compare one batched advance with equal individual steps and pause. Prove a delivery at SupperTick arrives after service. Record worker order and in-pass claim changes.
-- [ ] 1.2 In the headless harness observe FoodDelivery.Reserved at step entry, before ScheduleWork and at each actual receiver query. Reproduce the [windmill example](design.md#why-timing-matters) on the pinned version and add a small competing-workers fixture for future revisions. Return the live answer. Explain any fixture drift.
-- [ ] 1.3 Add opt-in, bounded decision records with a stable candidate order and explicit exclusion reasons. Run with records on and off. Require identical day hashes, claims, sampled states and random progression. The disabled path must allocate no trace objects.
+- [x] 1.1 Characterize the clock in ValleyStep and DailyLife. Compare one batched advance with equal individual steps and pause. Prove a delivery at SupperTick arrives after service. Record worker order and in-pass claim changes.
+- [x] 1.2 In the headless harness observe FoodDelivery.Reserved at step entry, before ScheduleWork and at each actual receiver query. Reproduce the [windmill example](design.md#why-timing-matters) on the pinned version and add a small competing-workers fixture for future revisions. Return the live answer. Explain any fixture drift.
+- [x] 1.3 Add opt-in, bounded decision records with a stable candidate order and explicit exclusion reasons. Run with records on and off. Require identical day hashes, claims, sampled states and random progression. The disabled path must allocate no trace objects.
 
 **Gate** — Reproduce a specific wrong answer from stale data without changing a single assignment. M2 depends on this comparison.
 
@@ -62,3 +62,11 @@ Planning only. Implement each numbered story as a small verified change. Commit 
 ### M1 verification scope
 
 Use the Release Tests harness for 1.1–1.3. Add a focused decision command alongside the default suite. Compare opening, crowded and Building Rush days, a small two-source contest and one-step Hall handoffs. Retain the existing settlement and crowd commands as independent controls.
+
+### M1 evidence
+
+On 8e368837 against 199754b5 run `dotnet run -c Release --project Tests -- --decisions`. A loaf delivered at 3399 was available for supper. Deliveries at 3400 and 3401 were late. Two farms competed for one mill. The second saw the claim, then saw its release and explicit priority. A hundred warmed receiver checks with observation disabled allocated zero bytes.
+
+Across 4,800 steps per scenario, compared public state every 200 steps between control, observed and batched runs with zero-time pauses. The observer checked worker order and counted only live reservation queries. Opening, crowded and rush retained 14, 0 and 12,720 candidate and result records. Two-record buffers preserved the same prefix and counters. Building Rush reproduced the day 1 tick 2508 release at mill 6. Reservation state changed on 53 steps from entry and on 47 during dispatch. One of 61 live receiver queries differed from the sampled entry state. No decision used that sample.
+
+The full Release suite, 680 SimulationProperties cases and six VillageLab tests passed. Compared `--settlement-trace` byte for byte (36 records) and `--crowd-profile` state and outcome fields (three days) with clean main. The harness lives in Tests. Other builds omit the partial calls. No scheduling policy changed.
