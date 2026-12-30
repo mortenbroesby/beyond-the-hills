@@ -9,3 +9,7 @@ Use the outdoor clock, role switch, pack and dock dimensions in walking cutaways
 ## Risks
 
 Guard outdoor commands while viewing a room. Verify return from overlays, short landscape, portrait, mouse, rotation and held steps. Keep the existing scenery cache limitation visible in the report.
+
+## Threshold alignment
+
+The first matched views exposed a second jump. The nearby terrain softened and shifted when the cutaway opened. Keep the cached approach, anchor it to the actual position of the visitor at the door, and remove the blur and vignette for personal visits. Keep the village overview treatment and cap the personal snapshot resolution. This does not make the surrounding village live.

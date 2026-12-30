@@ -16,3 +16,7 @@ The hall and windmill SHALL retain the outdoor personal HUD when crossing their 
 #### Scenario: Leaving
 - **WHEN** the visitor walks outside
 - **THEN** zoom and the personal controls continue without an extra confirmation or loading screen
+
+#### Scenario: Approach scenery
+- **WHEN** a walking visitor crosses the threshold
+- **THEN** the cached scenery aligns with the approach without the village inspector's blur or vignette
