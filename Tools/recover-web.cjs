@@ -40,8 +40,21 @@ async function check(browser) {
   assert.equal(await page.locator('output nav').count(),0,'No temporary menu')
   assert.match(await page.locator('output').innerText(),/14%/)
   assert(await page.locator('.aurora').evaluate(e=>e.getAnimations().length>0))
+  const lamp = page.locator('.lamp')
+  for (const [width,height] of [[390,844],[844,390],[1280,720],[320,568],[768,1024],[430,932]]) {
+    await page.setViewportSize({width,height})
+    const [w,h,x,y] = width<=height ? [852,1846,480,1043] : [1774,887,941,422]
+    const scale = Math.max(width/w,height/h)
+    const shift = width/height<=2/3 && height>=660 ? height*.1 : 0
+    const box = await lamp.boundingBox()
+    assert(box && Math.abs(box.x+box.width/2-width/2-(x-w/2)*scale)<1 &&
+      Math.abs(box.y+box.height/2-height/2-(y-h/2)*scale-shift)<1, 'Lamp missed the flame at '+width+'×'+height)
+  }
+  await page.setViewportSize({width:390,height:844})
+  assert(await lamp.evaluate(e=>e.getAnimations({subtree:true}).some(a=>a.animationName==='flicker')))
   await page.emulateMedia({reducedMotion:'reduce'})
   assert.equal(await page.locator('output').evaluate(e=>e.getAnimations({subtree:true}).length),0)
+  assert(await lamp.evaluate(e=>getComputedStyle(e,'::before').backgroundImage.includes('radial-gradient')))
   await visibility(true)
   await page.evaluate(() => window.fail())
   await retry.waitFor()
