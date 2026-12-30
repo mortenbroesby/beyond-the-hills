@@ -5,6 +5,10 @@
 - [x] 3.4 Verify first prices, cheaper refills and separate purses.
 - [x] 3.5 Test rotating post demand, receipts, save and reset across stores and ores.
 
+## Mosgrim
+- [ ] 4.1 Verify physical approach, discovery, remote refusal, preview and save behaviour.
+- [ ] 4.2 Build the round entrance, contextual prompt and approved underground painting.
+- [ ] 4.3 Exercise the packaged journey and inspect the whole screen on phone and desktop.
 ## Verification
 
 - `dotnet run --project Tests -c Release -- --gem-mine` passed. Tests cover six purchased varieties, prior gem sales, insufficient funds, full seed stores, repeat purchases, checkpoint validation and actual crop progress after planting at home.
