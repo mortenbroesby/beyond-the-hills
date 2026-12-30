@@ -19,12 +19,19 @@ static class PlanningChecks
 
     static void Flour()
     {
-        foreach(string variant in new[]{"short","late","priority","named","suspended","unavailable"})
+        foreach(string variant in new[]{"short","late","priority","named","suspended","unavailable","early","enough","target","work","overflow"})
         {
             var control=BreadRouteChecks.LateFlour(out _);
             switch(variant)
             {
                 case "late": control.DayTick=Town.SupperTick-80; break;
+                case "early": control.DayTick-=100; break;
+                case "enough": control.SetStock(Good.Bread,4); control.OpenDay(); break;
+                case "target": control.Sites[3].StockTarget=10; break;
+                case "work": control.Prioritize(2); break;
+                case "overflow":
+                    for(int i=0;i<3;i++) Check(control.TryTrialSite(Kind.Bakery,true),"Additional oven");
+                    break;
                 case "priority": control.HaulPriority=2; break;
                 case "named": Check(control.AssignHut(3,3),"Appoint baker"); break;
                 case "suspended": control.Suspend(3); break;
@@ -34,20 +41,23 @@ static class PlanningChecks
             }
             var t=BreadRouteChecks.Copy(control);
             var p=t.Shadow=new PlanningTrace();
+            t.Observation=new DecisionTrace(64);
             control.Tick(.05f);
             t.Tick(.05f);
             Match(control,t);
             var choice=p.Flour;
-            Check(choice.Current==2 && t.Workers.Any(w=>w.Task==Work.FetchFood && w.SiteIndex==2),"Observe original claim");
+            Check(choice.Current==2 && t.Workers.Single(w=>w.Task==Work.FetchFood).SiteIndex==choice.Proposed,
+                "Claim the chosen oven "+variant);
             Check(choice.Proposed==(variant=="short" ? 3 : 2),"Preserve "+variant);
             Console.WriteLine($"{variant} oven {choice.Current} vs {choice.Proposed} {choice.Reason} receipts {choice.First}/{choice.Other}");
+            if(variant=="short") Check(t.Observation.Saw(3,Town.FoodOption.Selected),"Trace actual receiver");
             if(variant=="unavailable") continue;
             float remaining=(Town.SupperTick-t.DayTick)/20f;
             control.Tick(remaining);
             t.Tick(remaining);
             Match(control,t);
             if(variant=="short")
-                Check(t.LastSupper==4 && choice.First==3436 && choice.Other==3330,"Missing four portions");
+                Check(t.LastSupper==8 && choice.First==3436 && choice.Other==3330,"Recover four portions");
         }
     }
 
