@@ -124,23 +124,34 @@ namespace Hills
 
         sealed class FieldView
         {
-            public readonly (Transform root,int stage,int neighbours)[] Rows;
-            public FieldView(int length) => Rows=new (Transform,int,int)[length];
+            public readonly (Transform root,int stage,int neighbours,bool lastRow)[] Rows;
+            public FieldView(int length) => Rows=new (Transform,int,int,bool)[length];
         }
 
         // A growing crop changes just its own row.
         void FieldRows(Transform house,Site site,FieldView view)
         {
+            // One harvester per farm. During the final stroke leave the row
+            // ahead of the blade. A cancelled job shows all the stems again.
+            int cutting=-1,gathering=-1;
+            foreach(var w in town.Workers)
+                if(w.Task==Work.Harvest && w.Timer<=20 && town.Sites[w.SiteIndex]==site && Reaping(w))
+                {
+                    if(w.Timer<=BindTicks) gathering=w.Field;
+                    else cutting=w.Field;
+                    break;
+                }
             for(int i=0;i<site.Beds.Length;i++)
             {
-                int stage=FieldStage(site,i);
+                bool lastRow=i==cutting;
+                int stage=i==gathering ? 0 : FieldStage(site,i);
                 var (x,z)=site.BedAt(i);
                 int Link(int dx,int dz,int bit) => tilled.Contains((x+dx,z+dz)) ? 1<<bit : 0;
                 int neighbours=stage<0 ? 0 :
                     Link(0,-1,0) | Link(0,1,1) | Link(-1,0,2) | Link(1,0,3) |
                     Link(-1,-1,4) | Link(1,-1,5) | Link(-1,1,6) | Link(1,1,7);
                 var old=view.Rows[i];
-                if(old.root && old.stage==stage && old.neighbours==neighbours) continue;
+                if(old.root && old.stage==stage && old.neighbours==neighbours && old.lastRow==lastRow) continue;
                 if(old.root)
                 {
                     old.root.gameObject.SetActive(false);
@@ -148,7 +159,7 @@ namespace Hills
                 }
                 var row=Root("Field "+(i+1),x,z);
                 row.SetParent(house,true);
-                view.Rows[i]=(row,stage,neighbours);
+                view.Rows[i]=(row,stage,neighbours,lastRow);
                 if(stage<0)
                 {
                     if(!stake) stake=Keep(new BuildingModel().FieldStake());
@@ -182,7 +193,7 @@ namespace Hills
                 // Half a row of clearance on both sides gives the same pitch across tiles.
                 if(!fieldGrain[growth]) fieldGrain[growth]=Keep(GrainModel.Crop(growth,true));
                 int rows=barley ? 3 : 2;
-                for(int j=0;j<2*rows;j++)
+                for(int j=lastRow ? 2*(rows-1) : 0;j<2*rows;j++)
                 {
                     var crop=Draw(barley ? "Barley" : "Wheat",fieldGrain[growth],solidSurface,row).transform;
                     crop.position=Ground(x+(j%2==0 ? -.25f : .25f),z+(j/2+.5f)/rows-.5f)+Vector3.up*Crest;
