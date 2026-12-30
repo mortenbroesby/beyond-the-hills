@@ -10,7 +10,7 @@ namespace Hills
         static readonly string[] slotNumbers=new string[51];
         static string SlotNumber(int value) => (uint)value<slotNumbers.Length
             ? slotNumbers[value] ??= value.ToString() : value.ToString();
-        Texture2D packArt;
+        Texture2D packArt,storageOre;
 
         static string ItemName(PackSlot item) => item.Empty ? "Empty" :
             item.Tool!=Gear.None ? (item.Iron ? "Iron " : item.Copper ? "Copper " : "")+item.Tool+ (item.Fit==Fitting.None ? "" : " · "+item.Fit) :
@@ -40,17 +40,10 @@ namespace Hills
             }
             else if(item.Good>=Good.Copper)
             {
-                if(item.Good!=Good.Copper)
-                {
-                    bool gold=item.Good==Good.Gold;
-                    Box(new Rect(x+side*.1f,y+side*.32f,side*.8f,side*.54f),gold ? Brass : new Color32(102,131,152,255),7);
-                    Box(new Rect(x+side*.22f,y+side*.16f,side*.55f,side*.46f),gold ? Gold : new Color32(192,219,230,255),6);
-                    Label(x,y,side,side,gold ? "Au" : "Zn",12,true,Ink);
-                    return;
-                }
-                Box(new Rect(x+side*.12f,y+side*.32f,side*.76f,side*.54f),new Color32(178,84,48,255),7);
-                Box(new Rect(x+side*.23f,y+side*.18f,side*.48f,side*.41f),new Color32(255,168,95,255),5);
-                Box(new Rect(x+side*.56f,y+side*.46f,side*.23f,side*.26f),new Color32(87,167,134,255),3);
+                if(!storageOre) storageOre=Resources.Load<Texture2D>("StorageOre");
+                float cell=storageOre.width/3f;
+                int index=(int)item.Good-(int)Good.Copper;
+                Sprite(new Rect(x,y,side,side),storageOre,new Rect(index*cell,0,cell,storageOre.height));
             }
             else if(item.Good!=Good.None) Icon(x,y,side,(int)item.Good-1);
             else
