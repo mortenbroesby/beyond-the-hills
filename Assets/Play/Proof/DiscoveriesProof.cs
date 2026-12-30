@@ -361,6 +361,36 @@ namespace Hills
                     AdvanceRoom(0);
                     Shot("StockedHall");
                     break;
+                case 32:
+                    Back();
+                    StartSettlementProof();
+                    world.Size=zoom=PersonalZoom;
+                    Advance(.1f);
+                    Shot("ThresholdOutside");
+                    break;
+                case 33:
+                    var feet=world.Feet(town.Workers[town.Controlled]);
+                    Vector2 before=world.View.WorldToScreenPoint(world.Ground(feet.x,feet.y));
+                    EnterRoom(town.Sites[0]);
+                    if(Vector2.Distance(before,world.RoomPixel(visit.Feet))>2 ||
+                       Mathf.Abs(world.RoomViewSize-PersonalZoom)>.001f)
+                        throw new Exception($"Hall entry changed resident framing {before} to {world.RoomPixel(visit.Feet)} at {world.RoomViewSize}");
+                    Shot("ThresholdInside");
+                    break;
+                case 34:
+                    Magnify(.5f);
+                    Advance(.2f,1);
+                    if(Mathf.Abs(world.RoomViewSize-2*PersonalZoom)>.001f)
+                        throw new Exception("Zoom out in hall");
+                    Shot("ThresholdWide");
+                    break;
+                case 35:
+                    stickInput=Vector2.down;
+                    Advance(.05f);
+                    if(panel!=Panel.Map || Mathf.Abs(world.Size-2*PersonalZoom)>.001f)
+                        throw new Exception("Keep indoor zoom on walking out");
+                    Shot("ThresholdExit");
+                    break;
             }
             return ProofAction.Hold;
         }
