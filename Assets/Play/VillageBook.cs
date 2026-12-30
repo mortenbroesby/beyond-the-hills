@@ -139,7 +139,7 @@ namespace Hills
             float banner=Min(108,paper.height*.14f),x=paper.x+10,width=paper.width-20;
             Panorama(Vista.Meadow,new Rect(x,paper.y,width,banner));
             float day=paper.y+banner;
-            Label(x,day,width,29,$"{town.CurrentSeason} {town.SeasonDay}",18,true,Gold,titleFont);
+            Label(x,day,width,29,$"{town.CurrentSeason} {town.SeasonDay} · {(town.MoonUp ? "Night" : town.Phase)}",18,true,Gold,titleFont);
             int diners=town.Villagers, covered=town.CoveredAtNextSupper();
             int missing=diners-covered, meals=town.FullSuppers();
             string reserve=meals==Town.SeasonDays ? $"{meals}+" : meals.ToString();
@@ -175,12 +175,14 @@ namespace Hills
                 Label(row.xMax-20,row.center.y-21,20,42,"›",24,true);
                 return ActionAt(row,title);
             }
-            float mid=paper.center.x,bottom=paper.yMax-51;
-            ItemPicture(new PackSlot {Good=Good.Grain,Count=1},mid-109,bottom,46);
-            ItemPicture(new PackSlot {Good=Good.Flour,Count=1},mid-23,bottom,46);
-            ItemPicture(new PackSlot {Good=Good.Bread,Count=1},mid+63,bottom,46);
-            Label(mid-63,bottom,40,46,"→",20,true,Gold);
-            Label(mid+23,bottom,40,46,"→",20,true,Gold);
+            float bottom=paper.yMax-51;
+            Icon(x+3,bottom+3,39,(int)Good.Grain-1);
+            Icon(x+58,bottom+3,39,(int)Good.Flour-1);
+            Icon(x+113,bottom+3,39,(int)Good.Bread-1);
+            Label(x+42,bottom,16,46,"→",17,true,Gold);
+            Label(x+97,bottom,16,46,"→",17,true,Gold);
+            if(Button(x+160,bottom,width-160,"View food supply",true,size:16))
+            { Open(Panel.Overview); return; }
             if(Row(0,0,"Homes",$"{town.Villagers} villagers · {town.Beds} beds")) Open(Panel.Families);
             else if(Row(1,2,"Work",$"{town.Workers.Count-free} active · {free} free")) Open(Panel.People);
             else if(Row(2,3,"Construction",project<0 ? "No active sites · Projects" :

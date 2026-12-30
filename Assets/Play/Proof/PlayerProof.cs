@@ -199,7 +199,7 @@ namespace Hills
                     Shot("Ledger");
                     break;
                 case 4:
-                    foreach(string name in new[]{"Homes","Food","Power"})
+                    foreach(string name in new[]{"Homes","Food","View food supply","Power"})
                     {
                         GuestAction(name);
                         if(panel==Panel.Ledger) throw new Exception("Open "+name);
@@ -2704,7 +2704,7 @@ namespace Hills
                 "chest-scale" => (0,19),
                 "kit-ui" => (0,15),
                 "field-kit" => (0,15),
-                "smith-order" => (0,15),
+                "smith-order" => (0,16),
                 "homestead" => (0,18),
                 "cabin-life" => (0,17),
                 "portable-home" => (0,9),

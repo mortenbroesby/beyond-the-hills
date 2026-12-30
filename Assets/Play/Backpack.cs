@@ -20,7 +20,7 @@ namespace Hills
         void SmithBook(Worker w)
         {
             float height=Mathf.Min(H-20,680),x=(W-360)/2,y=(H-height)/2;
-            PanelSurface(new Rect(x,y,360,height));
+            HudPanel(x,y,360,height);
             Label(x+40,y,280,48,"Travelling smith",24,true);
             if(Dismiss(new Rect(x+308,y+2,46,46))) { ResetPack(); return; }
             float extra=height-540;
@@ -48,13 +48,12 @@ namespace Hills
                 _ => "New travel outfit"
             };
             bool full=town.SmithJob==Kit.Axe && w.Packed==Town.PackSize;
-            string detail=tier<0 ? "Equip your axe to improve it" : tier==2 ? "Fully upgraded" :
-                benefit;
+            string detail=tier<0 ? "Equip your axe to improve it" : tier==2 ? "Fully upgraded" : benefit;
             string note=!town.AtSmith ? "Visit camp, hall or the trading post" :
                 busy ? !town.SmithReady ? $"Collect from day {town.SmithDay+1}" :
                     full ? "Make room in your pack" : "Your order is ready" :
                 tier is 0 or 1 ? (smithChoice==Kit.Axe ? "Leave axe" : "Order today")+$" · Return here day {town.Day+1}" : "";
-            float size=86+extra*.7f,top=tabs+74;
+            float size=86+extra*.45f,top=tabs+74+extra*.15f;
             int row=(int)smithChoice-1;
             if(tier is 0 or 1)
             {

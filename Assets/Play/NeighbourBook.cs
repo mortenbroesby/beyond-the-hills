@@ -78,7 +78,7 @@ namespace Hills
             float banner=height-458;
             Panorama(Vista.Inn,new Rect(x+10,top+10,350,banner));
             float size=Mathf.Min(148,banner+14);
-            Portrait(bookIndex,x+185-size/2,top+banner+17-size,size);
+            StoryFace(x+185-size/2,top+banner+17-size,size,w.Name,w.Face);
             Line(52,30,w.Name,23);
             if(!journalArt) journalArt=Resources.Load<Texture2D>("JournalArt");
             var message=new Rect(x+10,y+84,350,spoken ? 76 : 58);
@@ -96,7 +96,7 @@ namespace Hills
             }
             else
             {
-                Portrait(town.Workers.IndexOf(friend),x+21,y+207,50);
+                StoryFace(x+21,y+207,50,friend.Name,friend.Face);
                 string bond=memory.Times==1 ? "Acquaintances" : memory.Times<4 ? "Friends" : "Close friends";
                 Label(x+77,y+201,276,23,$"{friend.Name} · {bond}",16,true,Gold);
                 Label(x+77,y+224,276,39,(memory.Times==1 ? "First meeting" : $"{memory.Times} days together")+
