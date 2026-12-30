@@ -213,7 +213,8 @@ namespace Hills
         public const float WalkInput=RunTicks/WalkTicks;
 
         public bool RunningPace(Worker w) => w.Adventurer && GuidingHero && !Independent && Depth==0 &&
-            w.Task is Work.Manual or Work.Fishing;
+            w.Task is Work.Manual or Work.Fishing &&
+            !(HasTarget && Tool==PlotKind.Walk && TargetGX==Fine(InnX) && TargetGZ==Fine(InnZ+1));
 
         static int CardinalCost(bool stroll) => stroll ? 15 : WalkTicks;
         static int Cost(ValleyTerrain land,int from,int to,bool stroll,Worker runner=null,bool running=false)

@@ -67,6 +67,12 @@ static class InnEveningChecks
         Check(!t.Unread(Letter.Edda) && t.AcceptEvening() && !t.AcceptEvening() &&
             !t.WaitForInn() && !t.JoinEvening() && !t.SleepAtInn(),"Keep distance and consent");
         Check(t.MoveTo(t.InnX,t.InnZ+1)=="","Walk to Edda");
+        Check(!t.RunningPace(t.Workers[t.Controlled]),"Approach Edda at walking pace");
+        var interrupted=Restore(t);
+        interrupted.Tick(.15f);
+        Check(interrupted.HasTarget && !interrupted.RunningPace(interrupted.Workers[interrupted.Controlled]),"Resume the walk");
+        interrupted.Tick(.1f,1,0);
+        Check(!interrupted.HasTarget && interrupted.RunningPace(interrupted.Workers[interrupted.Controlled]),"Run on takeover");
         t.Tick(18);
         Check(t.AtInn && !t.JoinEvening() && t.WaitForInn() && t.Hour==18 &&
             t.Visits==0 && !t.PlayStones(1) && t.JoinEvening() && !t.JoinEvening(),"Choose to sit");
@@ -102,7 +108,7 @@ static class InnEveningChecks
         Check(!bad.ValidOpening(),"Impossible move");
         t=CommunityChecks.Arrived();
         Check(t.SettleHere(false) && t.MoveTo(t.InnX,t.InnZ+1)=="","Go while the hall rises");
-        t.Tick(10);
+        for(int i=0;i<500 && t.HasTarget;i++) t.Tick(.05f);
         Check(t.AtInn && t.AcceptEvening() && t.WaitForInn() && t.HallReady &&
             t.JoinEvening() && t.ShareTale(Tale.Home) && t.GuidingHero && t.Workers.Count==3,"Work continues");
         Check(Restore(t).LastTale==Tale.Home,"Keep village story");

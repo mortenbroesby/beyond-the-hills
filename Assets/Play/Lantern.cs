@@ -93,6 +93,9 @@ namespace Hills
         {
             float x=(W-370)/2,y=H-338;
             if(town.KitchenTicks==0 && BookPage) { IllustratedJournal(); return; }
+            bool inside=InPaintedInn;
+            if(inside && InnRoom()) return;
+            if(inside && W>=940) x=W-382;
             bool mail=town.KitchenTicks==0 && innPage==InnPage.Read;
             if(mail)
             {
@@ -115,16 +118,7 @@ namespace Hills
             bool Key(int row,string text,bool ready=true) => mail
                 ? MailButton(x+14,y+148+row*49,342,text,row==0 && ready,ready)
                 : Button(x+10,y+148+row*49,350,text,row==0,ready,16);
-            if(innPage==InnPage.Table && town.AtTable)
-            {
-                if(Button(x+116,y+275,244,"Tonight’s news & supper",size:16)) innPage=InnPage.News;
-            }
-            else if(innPage==InnPage.Door && town.SoloJourney && town.AtInn && town.InnEvening &&
-                town.InvitedDay==town.Day && !town.CourtyardLit && town.KitchenTicks==0)
-            {
-                if(Button(x+116,y+275,244,"Lantern Night",true,size:16)) { BeginLanternNight(); return; }
-            }
-            else if(!mail) Label(x+112,y+275,246,44,$"Day {town.Day}    {town.Hour:00}:{town.Minute:00}    ·    Runa",16,true,Gold);
+            if(!mail && !inside) Label(x+112,y+275,246,44,$"Day {town.Day}    {town.Hour:00}:{town.Minute:00}    ·    Runa",16,true,Gold);
             bool ready=town.CanArrangePack;
             if(town.KitchenTicks>0 && innPage!=InnPage.Care)
             {
@@ -218,28 +212,7 @@ namespace Hills
                         town.LastTale==Tale.Mill ? "I can hear that wheel from here, Runa." :
                         "Welcome back, Runa. The usual seat?");
                     Label(x+10,y+113,350,31,"Free beds   ·   Evening table 18:00–22:00",15,true,Gold);
-                    if(!town.AtInn)
-                    {
-                        if(Key(0,"Walk to inn",ready)) WalkFromLetter(town.InnX,town.InnZ+1);
-                        break;
-                    }
-                    if(town.DayTick>=Town.NightTick) Label(x,y+146,370,44,"The table is quiet until tomorrow.",16);
-                    else if(town.InvitedDay!=town.Day)
-                    {
-                        if(Key(0,"Read tonight’s invitation")) ReadFrom(Letter.Edda,InnPage.Door);
-                    }
-                    else if(!town.InnEvening)
-                    {
-                        if(Key(0,"Wait until 18:00 · Time passes") && town.WaitForInn())
-                        {
-                            world.Refresh(0,true);
-                            Save();
-                        }
-                    }
-                    else if(Key(0,town.AtTable ? "Return to table" : "Join the table") &&
-                        (town.AtTable || town.JoinEvening())) innPage=InnPage.Table;
-                    if(Button(x+10,y+198,171,"Ask for a bed",size:16)) innPage=InnPage.Bed;
-                    if(Button(x+188,y+198,172,"Food & work",true,size:16)) innPage=InnPage.Kitchen;
+                    if(Key(0,"Walk to inn",ready)) WalkFromLetter(town.InnX,town.InnZ+1);
                     break;
                 case InnPage.Bed:
                     Heading("A bed upstairs");
@@ -249,15 +222,6 @@ namespace Hills
                         CloseTrail();
                         if(Save()) Notice("Morning at the Lantern Inn");
                     }
-                    break;
-                case InnPage.Table:
-                    Conversation(x,y,town.TaleDay==0 ? "What have you seen on the road, Runa?" : TaleReply(town.LastTale));
-                    Label(x+10,y+113,350,31,$"Evenings here · {town.Visits}    Games won · {town.Wins}/{town.Games}",15,true,Gold);
-                    if(Button(x+10,y+147,171,town.StonesLeft==0 ? "Last Stone · Result" : "Play Last Stone",size:15)) innPage=InnPage.Stones;
-                    if(Button(x+188,y+147,172,town.TaleDay==town.Day ? "Tonight’s story" : "Tell a story",size:15)) innPage=InnPage.Stories;
-                    if(Button(x+10,y+197,111,"Company",town.InnGuest!=null,true,15)) { inviteIndex=0; innPage=InnPage.Guest; }
-                    if(Button(x+129,y+197,111,"Edda",false,true,15)) innPage=InnPage.Edda;
-                    if(Button(x+248,y+197,112,"Rumours",false,true,15)) innPage=InnPage.Beacon;
                     break;
                 case InnPage.Care: case InnPage.Kitchen: case InnPage.Guest:
                 case InnPage.Edda: case InnPage.Welcome: case InnPage.Beacon:
@@ -291,29 +255,6 @@ namespace Hills
                         if(Button(x+10,y+46+((int)tale-1)*55,350,known ? topic : "Still to discover",false,known,16))
                             town.ShareTale(tale);
                     }
-                    break;
-                case InnPage.Stones:
-                    int left=town.StonesLeft;
-                    if(left==0)
-                    {
-                        Conversation(x,y,town.EddaTook==0 ? "You took the last stone! Remind me never to play you for money." :
-                            $"I took the last {town.EddaTook}. Close! Come back tomorrow, Runa.");
-                        Label(x,y+169,370,44,$"Wins {town.Wins}    ·    Rounds {town.Games}",17,true,Gold);
-                        break;
-                    }
-                    Heading("Last Stone");
-                    Body("Take one, two or three. Edda takes a turn.\nWhoever takes the last stone wins.\n\n"+
-                        (town.EddaTook==0 ? "You go first." : $"Edda took {town.EddaTook}. Your turn."));
-                    for(int i=0;i<left;i++)
-                    {
-                        float sx=x+185+(i-(left-1)*.5f)*28;
-                        Box(new Rect(sx-11,y+155,22,18),Brass,9);
-                        Box(new Rect(sx-9,y+154,18,14),Cream,7);
-                    }
-                    Label(x,y+179,370,30,left==1 ? "1 stone left" : left+" stones left",16,true,Gold);
-                    for(int n=1;n<=3;n++)
-                        if(Button(x+10+(n-1)*118,y+218,114,"Take "+n,true,left>=n,16))
-                            town.PlayStones(n);
                     break;
             }
         }

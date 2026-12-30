@@ -63,8 +63,62 @@ namespace Hills
                 case 9:
                     GuestAction("Take a seat with Edda");
                     if(world.Centre!=priorView || world.Size!=priorSize) throw new Exception("Night camera");
+                    if(!InPaintedInn || innPage!=InnPage.Table) throw new Exception("Return from the courtyard");
+                    Shot("Seated");
                     break;
                 case 10:
+                    bool mat=hitLayer.Q<ScreenAction>("Stones on the mat")!=null;
+                    if((W>=940 || H>=800 && W<=410) && !mat) throw new Exception("Playing mat hidden");
+                    GuestAction(mat ? "Stones on the mat" : "Play Last Stone");
+                    if(town.StonesLeft!=town.OpeningStones) throw new Exception("Fresh board");
+                    Shot("Board");
+                    break;
+                case 11:
+                    GuestAction("Take 2");
+                    if(town.StonesLeft!=5) throw new Exception("Edda’s reply");
+                    Shot("Reply");
+                    break;
+                case 12:
+                    GuestAction("Take 1");
+                    GuestAction("Take 3");
+                    if(town.StonesLeft!=0 || town.Wins!=1) throw new Exception("Resolve only once");
+                    Shot("Won");
+                    break;
+                case 13:
+                    GuestAction("Back");
+                    GuestAction("Talk to Edda");
+                    if(innPage!=InnPage.Edda) throw new Exception("Painted host");
+                    Shot("Host");
+                    break;
+                case 14:
+                    GuestAction("Back");
+                    GuestAction("Back");
+                    GuestAction("Lantern Inn");
+                    GuestAction("Stairs");
+                    Shot("Bed");
+                    break;
+                case 15:
+                    GuestAction("Back");
+                    GuestAction("Hearth");
+                    Shot("Supper");
+                    break;
+                case 16:
+                    GuestAction("Back");
+                    GuestAction("Leave inn");
+                    if(!WalkingMode || panel!=Panel.Map || !town.AtInn) throw new Exception("Leave on foot");
+                    Shot("Outside");
+                    break;
+                case 17:
+                case 18:
+                    steering=step==17;
+                    if(steering) Steer(UnityEngine.Vector2.right*36);
+                    else stickInput=UnityEngine.Vector2.zero;
+                    RefreshScreen();
+                    if(ShowProofStick && (StickCentre!=new UnityEngine.Vector2(70,H-70) || steering && thumb.x!=36))
+                        throw new Exception("Keep the boot anchored after leaving");
+                    Shot(steering ? "Drag" : "Release");
+                    break;
+                case 19:
                     StartValley(saved);
                     if(!town.CourtyardLit || town.Visits!=1) throw new Exception("Lost night");
                     Shot("Return"); break;

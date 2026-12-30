@@ -29,6 +29,8 @@ static class InnGroundChecks
         Check(t.TravelTime(0,1,x,z)<0 && t.MoveTo(x,z)!="" && t.MoveTo(x,z+1)=="",
             "The door is reachable and the house is solid");
         t.Tick(12);
+        Check(t.HasTarget && !t.RunningPace(t.Workers[t.Player]),"Still walking when a run would have finished");
+        for(int i=0;i<260 && t.HasTarget;i++) t.Tick(.05f);
         Check(t.Workers[t.Player].X==x && t.Workers[t.Player].Z==z+1 &&
             !t.PitchCamp(x,z) && !t.LightFire(x,z) && !t.GardenGround(x,z+1) &&
             !t.CanRoad(x,z) && t.CanRoad(x,z+1),"Keep the inn and doorway clear for visitors");

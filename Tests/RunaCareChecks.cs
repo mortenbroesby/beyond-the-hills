@@ -36,7 +36,7 @@ static class RunaCareChecks
             t.GrilledFish=1;
             Check(t.EatFish() && !t.EatFish(),"One voluntary meal");
             Check(t.MoveTo(t.InnX,t.InnZ+1)=="","Reach the inn");
-            t.Tick(16);
+            for(int i=0;i<500 && t.HasTarget;i++) t.Tick(.05f);
             if(mode==Difficulty.Normal)
             {
                 t.Health=60;
