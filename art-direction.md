@@ -180,6 +180,8 @@ Compare the same village at [noon](https://github.com/mortenbroesby/beyond-the-h
 
 ## Building interiors
 
+Walk through the windmill [from the lane](captures/WindmillCutaway/MillApproach.png) to the [grinding floor](captures/WindmillCutaway/MillEntry.png) at the same zoom. The camera follows the visitor, so a narrow screen can crop the far wall. Inspect [the whole room during milling](captures/WindmillCutaway/Stone.png) from the village. The spindle turns with the runner stone. The sieve, chalk marks and [hoist rope](captures/WindmillCutaway/Hoist.png) stay with their walls. Only the [stock shelves](captures/WindmillCutaway/RackGrain.png) represent goods you can transfer.
+
 Compare the village hall chests at walking zoom [before](captures/HallCutaway/ThresholdInside.png) and [after resizing](captures/HallCutaway/ChestScale.png). Each still occupies two cells in the [hall overview](captures/HallCutaway/ChestOverview.png).
 
 When following a resident, keep their scale through the hall doorway. Compare [outside](captures/HallCutaway/ThresholdOutside.png) and [inside](captures/HallCutaway/ThresholdInside.png), then [zoom out indoors](captures/HallCutaway/ThresholdWide.png) and [walk out](captures/HallCutaway/ThresholdExit.png). The visitor can zoom with the wheel or pinch to see more of the room. The village inspector still fits the whole floor. Earlier rack and architecture views below show the original framing.

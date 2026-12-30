@@ -5,6 +5,9 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
+        internal static bool Cutaway(RoomVisit room) =>
+            !room.Merchant && room.Ruin==null && room.House.Kind is Kind.Hall or Kind.Windmill;
+
         internal static bool VillageHall(RoomVisit room) =>
             room.House.Kind==Kind.Hall && !room.Merchant && room.Ruin==null;
 
@@ -52,14 +55,14 @@ namespace Hills
             return Join("Hall log");
         }
 
-        void HallSill(float x,float z)
+        void CutawaySill(float x,float z)
         {
             // Exposed joinery and the same split stone footings as the street facade.
             for(int side=-1;side<=1;side+=2)
             {
-                for(int i=-6;i<=6;i++)
+                for(int i=-(int)(x*2);i<x*2;i++)
                     SplitStone(i*.5f,-.09f,side*(z+.09f),.49f,.31f,.22f,Weather(Stone));
-                for(int i=-5;i<=5;i++)
+                for(int i=-(int)(z*2);i<z*2;i++)
                     SplitStone(side*(x+.094f),-.09f,i*.5f,.22f,.31f,.493f,Weather(Stone));
                 Block(side*(x+.08f),.016f,0,.18f,.052f,z*2+.32f,Oak);
                 Block(0,.016f,side*(z+.08f),x*2,.052f,.18f,Oak);
@@ -196,16 +199,7 @@ namespace Hills
                 }
                 // Hook and riveted lantern cage on each inner pillar.
                 float lamp=sign*(side%2==0 ? .98f : .82f);
-                Block(lamp,1.81f,-.292f,.054f,.061f,.386f,Iron);
-                Block(lamp,1.73f,-.45f,.04f,.16f,.04f,Iron);
-                Block(lamp,1.51f,-.45f,.193f,.29f,.19f,Dye(0xffde86));
-                for(int i=-1;i<=1;i+=2)
-                {
-                    Block(lamp,1.51f+i*.15f,-.45f,.264f,.048f,.26f,Iron);
-                    for(int j=-1;j<=1;j+=2)
-                        Block(lamp+i*.10f,1.51f,-.45f+j*.10f,.022f,.31f,.022f,Iron);
-                }
-                Nodule(new(lamp,1.308f,-.45f),new(.044f,.054f,.044f),Ochre);
+                CageLamp(lamp);
             }
             if(side!=1) return;
             Block(0,.43f,-.12f,1.25f,.85f,.12f,Iron);
@@ -219,6 +213,20 @@ namespace Hills
                 SplitStone(i*.269f,.12f,-.33f,.266f,.12f,.54f,Weather(Slate));
                 Log(new(i*.154f,.192f,-.197f),new(i*.154f,.192f,-.461f),.066f,Tar,Ochre);
             }
+        }
+
+        void CageLamp(float lamp)
+        {
+            Block(lamp,1.81f,-.292f,.054f,.061f,.386f,Iron);
+            Block(lamp,1.73f,-.45f,.04f,.16f,.04f,Iron);
+            Block(lamp,1.51f,-.45f,.193f,.29f,.19f,Dye(0xffde86));
+            for(int i=-1;i<=1;i+=2)
+            {
+                Block(lamp,1.51f+i*.15f,-.45f,.264f,.048f,.26f,Iron);
+                for(int j=-1;j<=1;j+=2)
+                    Block(lamp+i*.10f,1.51f,-.45f+j*.10f,.022f,.31f,.022f,Iron);
+            }
+            Nodule(new(lamp,1.308f,-.45f),new(.044f,.054f,.044f),Ochre);
         }
 
         void CouncilDesk()

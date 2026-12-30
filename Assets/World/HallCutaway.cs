@@ -10,7 +10,7 @@ namespace Hills
         MeshRenderer hallGround;
         Transform hallFire;
         RenderTexture hallImage;
-        const float HallUnit=.49f;
+        const float CutawayUnit=.49f;
         float hallBearing,hallExtent;
         Vector2 hallAnchor;
 #if VALLEY_PROOF
@@ -70,9 +70,9 @@ namespace Hills
 
         // Photograph the approach only on entry or a change of view. The room still owns
         // all projection, picking and movement. Never run two cameras on idle frames.
-        void FrameHall(RoomVisit room)
+        void FrameCutaway(RoomVisit room)
         {
-            if(!BuildingModel.VillageHall(room)) { CloseHall(); return; }
+            if(!BuildingModel.Cutaway(room)) { CloseHall(); return; }
             if(!hallView)
             {
                 hallView=new GameObject("Hall approach").AddComponent<Camera>();
@@ -87,9 +87,10 @@ namespace Hills
                 hallFire.localPosition=new Vector3(0,.27f,-.345f);
                 hallFire.localScale=new Vector3(.91f,.64f,1);
             }
-            ShowHallLogs();
+            bool hall=BuildingModel.VillageHall(room);
+            if(hall) ShowHallLogs();
             hallGround.enabled=true;
-            hallFire.gameObject.SetActive(true);
+            hallFire.gameObject.SetActive(hall);
             bool walking=roomWalker.gameObject.activeSelf;
             var camera=inside.transform;
             var origin=Vector3.up*.66f;
@@ -98,16 +99,16 @@ namespace Hills
             {
                 // Express the player's valley zoom in room units. Keep the resident,
                 // scenery and furnishings on one scale as the camera follows the feet.
-                inside.orthographicSize=Size/HallUnit;
+                inside.orthographicSize=Size/CutawayUnit;
                 float horizontal=Size*View.aspect*.6f;
                 float x=Clamp(hallAnchor.x,-horizontal,horizontal);
                 float y=Clamp(hallAnchor.y,-Size*.5f,Size*.5f);
-                var focus=roomWalker.localPosition-(camera.right*x+camera.up*y)/HallUnit;
+                var focus=roomWalker.localPosition-(camera.right*x+camera.up*y)/CutawayUnit;
                 camera.localPosition=focus-camera.forward*12;
                 pan=Quaternion.Inverse(camera.localRotation)*(focus-origin);
             }
-            else inside.orthographicSize=Max(6.14f,inside.orthographicSize);
-            boards.SetFloat("_Hall",town.MoonUp ? 2 : 1);
+            else if(hall) inside.orthographicSize=Max(6.14f,inside.orthographicSize);
+            boards.SetFloat("_Hall",hall ? (town.MoonUp ? 2 : 1) : 0);
             // Overscan in steps so walking and small zoom adjustments reuse the same image.
             float h=inside.orthographicSize;
             if(walking) h=Ceil((h+Max(Abs(pan.x)/inside.aspect,Abs(pan.y)))/4)*4;
@@ -138,13 +139,14 @@ namespace Hills
             ground.SetVector("_Across",new Vector4(across.x,across.z,offset.x,offset.z));
             ground.SetVector("_Along",new Vector4(along.x,along.z,HalfWidth,HalfDepth));
             hallView.transform.SetPositionAndRotation(centre-rotation*Vector3.forward*105,rotation);
-            hallView.orthographicSize=h*HallUnit;
+            hallView.orthographicSize=h*CutawayUnit;
             hallView.targetTexture=hallImage;
             try
             {
                 // Capture scenery only. A frozen visitor can otherwise protrude
                 // through the steps or duplicate the resident walking indoors.
-                if(houses.Count>0) HideForHall(houses[0]);
+                int index=town.Sites.IndexOf(room.House);
+                if(index>=0 && index<houses.Count) HideForHall(houses[index]);
                 foreach(var walker in walkers) HideForHall(walker.Root);
                 foreach(var child in young) HideForHall(child);
                 hallView.Render();
@@ -174,7 +176,7 @@ namespace Hills
         void CloseHall()
         {
             if(!hallGround || !hallGround.enabled) return;
-            foreach(var rack in hallCradles) rack.gameObject.SetActive(false);
+            foreach(var rack in hallCradles) if(rack) rack.gameObject.SetActive(false);
             hallGround.enabled=false;
             hallFire.gameObject.SetActive(false);
             boards.SetFloat("_Hall",0);

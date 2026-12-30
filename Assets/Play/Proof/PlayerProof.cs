@@ -3062,7 +3062,7 @@ namespace Hills
                 "fields" => (549,556),
                 "nearby" => (556,562),
                 "village-rooms" => (0,12),
-                "rack-transfers" => (0,12),
+                "rack-transfers" => (0,21),
                 "room-supplies" => (0,15),
                 "interior-work" => (0,10),
                 "rain" => (0,7),

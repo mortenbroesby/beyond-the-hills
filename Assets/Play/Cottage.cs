@@ -72,22 +72,26 @@ namespace Hills
         Vector2 stickOrigin;
         int stickFinger=-1;
 
-        void WalkIntoHall(Vector2 drive)
+        void WalkIntoCutaway(Vector2 drive)
         {
-            if(!Personal || town.Sites.Count==0) return;
-            var hall=town.Sites[0];
-            if(hall.Kind!=Kind.Hall || !hall.Complete) return;
+            if(!Personal) return;
             var worker=town.Workers[town.Controlled];
-            var inward=new Vector2(hall.X-hall.GateX,hall.Z-hall.GateZ).normalized;
-            var offset=new Vector2(worker.FootX-hall.GateX,worker.FootZ-hall.GateZ);
-            if(Vector2.Dot(drive,inward)<.7f*drive.magnitude ||
-               Mathf.Abs(offset.x*inward.y-offset.y*inward.x)>.46f ||
-               Vector2.Dot(offset,inward)<-.28f || !town.AtDoor(hall)) return;
-            bool held=steering;
-            EnterRoom(hall);
-            steering=held;
+            foreach(var site in town.Sites)
+            {
+                if(site.Kind is not (Kind.Hall or Kind.Windmill) || !site.Complete) continue;
+                var offset=new Vector2(worker.FootX-site.GateX,worker.FootZ-site.GateZ);
+                if(offset.sqrMagnitude>1) continue;
+                var inward=new Vector2(site.X-site.GateX,site.Z-site.GateZ).normalized;
+                if(Vector2.Dot(drive,inward)<.7f*drive.magnitude ||
+                   Mathf.Abs(offset.x*inward.y-offset.y*inward.x)>.46f ||
+                   Vector2.Dot(offset,inward)<-.28f || !town.AtDoor(site)) continue;
+                bool held=steering;
+                EnterRoom(site);
+                steering=held;
+                return;
+            }
         }
-        bool WalkingInHall => !villageRoom && visit!=null && BuildingModel.VillageHall(visit);
+        bool WalkingInCutaway => !villageRoom && visit!=null && BuildingModel.Cutaway(visit);
 
         void InputInterior(bool interact,Vector2 direction)
         {
@@ -95,7 +99,7 @@ namespace Hills
             if(!cave)
             {
                 if(CameraInput(true)) return;
-                if(WalkingInHall && !OverInterface(Input.mousePosition)) WheelZoom();
+                if(WalkingInCutaway && !OverInterface(Input.mousePosition)) WheelZoom();
             }
             else if(!ScreenActionFocused && Input.GetKeyDown(KeyCode.Space)) paused=!paused;
             if(cave && interact)
@@ -316,11 +320,11 @@ namespace Hills
             selectedFurniture=-1;
             usingRack=false;
             if(!world.AtRoomCell(visit.Feet)) return;
-            if(visit.Feet==visit.Door && BuildingModel.VillageHall(visit) &&
+            if(visit.Feet==visit.Door && BuildingModel.Cutaway(visit) &&
                -direction.y>=.7f*direction.magnitude)
             {
                 bool held=steering;
-                world.FaceHallExit(visit.House);
+                world.FaceRoomExit(visit.House);
                 Back();
                 steering=held;
                 return;
