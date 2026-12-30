@@ -88,6 +88,7 @@ namespace Hills
         {
             Gear trade = !site.Complete ? Gear.Hammer : site.Kind == Kind.Woodcutter ? Gear.Axe : site.Kind==Kind.Quarry ? Gear.Pickaxe : Gear.None;
             int score = site.Complete && site.Kind==Kind.Fishery ? worker.FishingSkill : worker.Suitability(trade);
+            if(site.Complete && site.Kind==Kind.Blacksmith && worker.ForgeLesson) score++;
             if(!site.Complete && worker.BuilderSlot>0) score+=20;
             return score;
         }

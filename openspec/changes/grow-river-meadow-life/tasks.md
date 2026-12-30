@@ -576,6 +576,12 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 
 ### Smith friendship and apprenticeship within 5.1.2
 
-- [ ] Smith 1 Exercise return visits and independent gear custody, teaching, role changes, staffing, a measured firing, exclusions and recovery.
-- [ ] Smith 2 Give Sindre a conversation and explain the named learner's effect at the hall and forge without displacing existing controls.
-- [ ] Smith 3 Play from River Meadow, check the handoff and a working forge, inspect the desktop and phone layouts with game-ui-review and rerun the order and furnace checks.
+- [x] Smith 1 Exercise return visits and independent gear custody, teaching, role changes, staffing, a measured firing, exclusions and recovery.
+- [x] Smith 2 Give Sindre a conversation and explain the named learner's effect at the hall and forge without displacing existing controls.
+- [x] Smith 3 Play from River Meadow, check the handoff and a working forge, inspect the desktop and phone layouts with game-ui-review and rerun the order and furnace checks.
+
+**Decisions 03, 05, 08, 14–17, 19, 20 and 27.** From Play with hints off in River Meadow, Runa [met Sindre](../../../captures/SmithLesson/Introduction.jpg), backed out without committing, asked about his first winter, saved, fished, cooked, slept and [returned](../../../captures/SmithLesson/Return.jpg). After founding she [offered the lesson](../../../captures/SmithLesson/Lesson.jpg) to [Erik](../../../captures/SmithLesson/Learner.jpg) at the completed hall. Village view retained the learner without unlocking Metalworking. The replay then supplies the study points, planks, ore and charcoal separately. After buying the study and building a forge, the batch command sent Erik to [smelt iron](../../../captures/SmithLesson/Forge.jpg). Restoring the active charge delivered one iron to the hall.
+
+**Checks.** Release `dotnet run -c Release --project Tests` and focused `--smith-lesson` passed. A matched unpowered charge went from 120 to 108 base ticks, using two ore and one charcoal in both cases. Kiln time stayed at 120. ProofMac `smith-lesson` and `dock` passed at 1280×720, 390×844 and 844×390. Reviewed the full conversation and inspector with game-ui-review. The phone joystick base stayed anchored at lower left during rest, drag and release before and after founding. These are packaged Mac windows. Physical touch and Web remain untested here.
+
+Desktop `recovery` rejected a foreign build and restored the current save. `smith-order`, `forge`, `furnace-contacts`, `copper`, `village-copper`, `role-tab`, `mill-rounds` and `bridge-margin` passed. The discovered crop and family helped on the trail remain open in 5.1.2.
