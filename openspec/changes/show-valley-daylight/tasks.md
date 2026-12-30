@@ -13,3 +13,5 @@
 
 - [ ] 2.1 Paint the panorama and sample the day cycle without changing schedule, labels or input.
 - [ ] 2.2 Verify visual continuity, pause, clock interaction and phone and wide captures in the packaged player.
+
+- [ ] 2.3 Inspect the clear night sky around both moons at enlarged and actual sizes.

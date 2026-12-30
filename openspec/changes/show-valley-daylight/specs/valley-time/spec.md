@@ -18,3 +18,7 @@ The open meadow and trail SHALL show a legible miniature fjord with smoothly cha
 - **WHEN** time advances between printed marks and through dawn, dusk or midnight
 - **THEN** the painted scene remains registered while the sky and celestial light change continuously with simulation time
 - **AND** pausing stops the movement without obscuring the date or changing the clock target
+
+#### Scenario: Checking time after dark
+- **WHEN** the moon is visible in the field panorama or the compact dial
+- **THEN** the sky surrounding it has no diagonal rows of bright dots

@@ -11,3 +11,5 @@ Show a readable day, time and original Nordic sky dial in both roles. Render a c
 Presentation, shaders, phone layout, player proof and guidance. Seasons and manual workstation production remain separate.
 
 Refine the top-left trail and open-meadow village clock with the selected panoramic fjord (B), subject to verifying smooth time transitions. Keep its menu and labels.
+
+Remove the diagonal star pattern around the moon from both sky clocks.
