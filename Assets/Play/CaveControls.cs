@@ -95,7 +95,7 @@ namespace Hills
                 for(int i=0;i<GemMine.Levels;i++)
                 {
                     float centre=x+width-151+i*24;
-                    bool found=c.Found[i];
+                    bool found=c.Found(i);
                     Box(new Rect(centre-11,65,22,22),found ? Pine : Moss,11);
                     if(found) GemIcon(i,centre,76,23,true);
                 }

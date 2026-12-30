@@ -208,7 +208,7 @@ namespace Hills
             if(panel==Panel.Construct && town.HallReady) { ConstructionTray(); return; }
             Box(fullScreen,new Color(.02f,.08f,.055f,.57f),0);
             if(panel is Panel.Daily or Panel.Families or Panel.Growth or Panel.Suppers or Panel.Mayor or
-                Panel.Trends or Panel.Projects or Panel.Power)
+                Panel.Trends or Panel.Projects or Panel.Power or Panel.Mine or Panel.Trades or Panel.Tutorials)
             { LedgerReport(); return; }
             if(panel==Panel.FreeTime) { FreeTimePanel(); return; }
             if(panel is Panel.Ledger or Panel.People) { VillageBook(); return; }
@@ -234,9 +234,9 @@ namespace Hills
             float x=(W-width)/2,y=(H-height)/2;
             PanelSurface(new Rect(x,y,width,height));
             string title=panel switch {
-                Panel.Hints=>"First neighbour",Panel.Food=>"Food options",Panel.StaveHall=>"Great Stave Hall",Panel.Square=>"Village square",Panel.Trades=>"Personal mastery",Panel.Construct=>"Build",
+                Panel.Hints=>"First neighbour",Panel.Food=>"Food options",Panel.StaveHall=>"Great Stave Hall",Panel.Square=>"Village square",Panel.Construct=>"Build",
                 Panel.Overview=>"Food reserves",Panel.Supplies=>"Supply routes",Panel.Bread=>"Bread report",Panel.Chain=>"Bread chain",
-                Panel.Forge=>"Craft",Panel.Mine=>"Quarry mine",
+                Panel.Forge=>"Craft",
                 _=>panel.ToString()
             };
             if(panel==Panel.Forge)
@@ -256,19 +256,14 @@ namespace Hills
             x+=5; width-=10; y+=58;
             switch(panel)
             {
-                case Panel.Trades: Trades(x,y,width); break;
                 case Panel.Hints: FirstNeighbour(x,y,width); break;
                 case Panel.Square: WelcomeReport(x,y,width); break;
-                case Panel.Mine: Mine(x,y,width); break;
                 case Panel.Forge: Forge(x,y,width); break;
                 case Panel.Gathering: GatheringChoices(x,y,width); break;
                 case Panel.Requests: HelpNeighbour(x,y,width); break;
                 case Panel.Restorations: RestorationOrders(x,y,width); break;
                 case Panel.Construct:
                     WorkshopMenu(x,y,width);
-                    break;
-                case Panel.Tutorials:
-                    TutorialMenu(x,y,width);
                     break;
                 case Panel.Food: FoodOptions(x,y,width); break;
                 case Panel.StaveHall: StaveHall(x,y,width); break;
@@ -288,10 +283,8 @@ namespace Hills
             MarkArt? action=panel switch {
                 Panel.Square or Panel.Gathering=>MarkArt.Bell,
                 Panel.Restorations=>MarkArt.Bridge,
-                Panel.Mine=>MarkArt.Mine, Panel.Trades=>MarkArt.Mastery,
                 Panel.StaveHall=>MarkArt.Hall, Panel.Bread=>MarkArt.Bread,
                 Panel.Food or Panel.Chain=>MarkArt.Wheat,
-                Panel.Tutorials=>MarkArt.Journal,
                 _=>null
             };
             if(action.HasValue) { ActionIcon(x,y,42,action.Value); return; }
@@ -495,7 +488,7 @@ namespace Hills
             {
                 int position=i-first;
                 var cell=new Rect(x+position%columns*slot,y+position/columns*78,slot-3,75);
-                Inset(cell,i==neighbour ? Moss : Walnut);
+                Outline(cell,i==neighbour ? Moss : FjordInk,i==neighbour ? Gold : Line,12,1);
                 Portrait(i,cell.center.x-24,cell.y+1,48);
                 Label(cell.x,cell.y+48,cell.width,24,town.Workers[i].Name,15,true);
                 if(ActionAt(cell,town.Workers[i].Name)) neighbour=i;
@@ -503,13 +496,13 @@ namespace Hills
             if(paged && Button(x+4*slot,y+92,slot-3,end<town.Workers.Count ? "Next" : "First",size:14))
                 page=end<town.Workers.Count ? end/9 : 0;
             Worker other=town.Workers[neighbour];
-            Label(x,y+157,width,32,other.Name+" · "+ToolName(other),19,true,Gold);
+            Label(x,y+157,width,32,other.Name+" · "+ToolName(other),19,true,Gold,titleFont);
             Label(x,y+188,width,28,other.Status,15);
             void Skill(int column,Gear gear,string label)
             {
                 int n=other.Practice[(int)gear];
                 float span=width/3,left=x+span*column;
-                Box(new Rect(left+2,y+216,span-4,75),Pine,9);
+                Outline(new Rect(left+2,y+216,span-4,75),Pine,n>=Worker.Trained ? Brass : Line,10,1);
                 ItemPicture(new PackSlot { Tool=gear,Count=1 },left+span/2-16,y+216,32);
                 Label(left,y+247,span,24,label+" "+n+"/"+Worker.Trained,14,true,Gold);
                 for(int i=0;i<Worker.Trained;i++)

@@ -25,15 +25,16 @@ namespace Hills
 
         void TutorialMenu(float x,float y,float width)
         {
-            Label(x+8,y,width-16,56,"Practise in this valley. Skip any step or leave whenever you like.",17,true);
+            Label(x,y,width,29,Personal ? "On foot" : "In charge of the village",20,true,Gold,titleFont);
+            Label(x,y+28,width,30,"Skip a step or leave whenever you like.",15);
             void Topic(float top,Lesson lesson,MarkArt image,string title,string hint)
             {
                 var rect=new Rect(x,y+top,width,84);
-                Inset(rect,town.Tutorial==lesson ? Moss : Walnut);
+                Outline(rect,town.Tutorial==lesson ? Moss : Pine,town.Tutorial==lesson ? Gold : Line,14,1);
                 ActionIcon(x+6,rect.y+16,50,image);
-                Label(x+57,rect.y+5,width-68,30,title,19,true,Gold);
+                Label(x+57,rect.y+5,width-68,30,title,19,true,Gold,titleFont);
                 Label(x+57,rect.y+33,width-68,44,hint,15);
-                if(ActionAt(rect)) StartTutorial(lesson);
+                if(ActionAt(rect,title)) StartTutorial(lesson);
             }
             if(Personal)
             {
@@ -44,7 +45,8 @@ namespace Hills
             else
             {
                 Topic(65,Lesson.Village,MarkArt.Hall,"Run the village","Found the hall, make planks and plan a crossing.");
-                Label(x+14,y+170,width-28,82,"Guide Runa, then open Actions → Tools → View and help → Tutorials.",17);
+                Portrait(town.Player,x+width/2-31,y+166,62);
+                Label(x+14,y+234,width-28,88,"For fishing, farming and mining, guide Runa and open Actions → Tools → View and help → Tutorials.",16);
             }
             if(Button(x,y+353,width,town.Tutorial==Lesson.Off ? "Back to free play" : "End tutorial",size:17))
                 StartTutorial(Lesson.Off);
