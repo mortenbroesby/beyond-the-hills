@@ -247,6 +247,12 @@ namespace Hills
             if(WalkingInCutaway) WalkOutside();
             Open(Panel.Map);
             if(tool==Tool.Decorate) gardenCell=null;
+            if(tool==Tool.Bridge && Personal)
+            {
+                var centre=world.Feet(town.Workers[town.Controlled])+Headroom;
+                world.Size=zoom=PersonalZoom;
+                world.Focus(centre.x,centre.y);
+            }
             tool=Tool.Inspect;
             painted.Clear();
             placingHall=false;
@@ -565,6 +571,23 @@ namespace Hills
             world.Focus(target.Value.x,row);
             world.PreviewBridge(row,town.BridgeIssue(row)==null);
             zoom=world.Size=Max(narrow ? 5 : 3.8f,CrossingSize(row));
+            FrameComparison(row);
+        }
+
+        void FrameComparison(int row)
+        {
+            if(bridgeForHomes || town.Bridges.Count==0 || town.BridgeIssue(row)!=null) return;
+            CompareBridge(row);
+            float timing=TimingHeight(proposedTrip.Forecast>0,TrackBridge(town.Shortcut));
+            if(timing==0) return;
+
+            // Reserve the header and the comparison card only when choosing a span.
+            float top=58,bottom=150+timing;
+            var up=world.View.transform.up;
+            float radius=(town.DeckReach(row)+1)*Abs(up.x)+Abs(up.z);
+            zoom=world.Size=Max(world.Size,radius*H/Max(1,H-top-bottom));
+            world.Focus(town.RiverX(row),row);
+            world.Pan(Vector2.up*((bottom-top)*.5f*scale));
         }
 
         void RoadMode()
@@ -720,6 +743,7 @@ namespace Hills
                 skyMenu || choosingTarget || choosingWork || neighbourPage>=0 || site>=0 || follow>=0;
             bool mining=town.Cave.ExtractionTicks>0;
             int level=town.Cave.Level,seam=mining ? town.Cave.Outcrop : -1;
+            int previousTrip=town.Shortcut.Actual;
             var changes=seconds>0 ? town.Tick(seconds,input.Drive.x,input.Drive.y,busy) : default;
             if(mining) FinishExtraction(level,seam);
             EndTickSample();
@@ -729,6 +753,7 @@ namespace Hills
                 return;
             }
             PresentChanges(changes,input);
+            if(previousTrip==0 && town.Shortcut.Actual>0) Notice(TripResult(town.Shortcut));
             if(!feast && town.Gathering)
                 Notice("Ten neighbours · Mayor → Gathering");
             if(town.MarketOpen && heardMarket!=town.Day)
@@ -1322,12 +1347,14 @@ namespace Hills
                     return;
                 }
                 target=new Vector2Int(town.RiverX(cell.y),cell.y);
+                world.PreviewBridge(cell.y,town.BridgeIssue(cell.y)==null);
                 float fit=CrossingSize(cell.y);
                 if(fit>world.Size)
                 {
                     zoom=world.Size=fit;
                     world.Focus(target.Value.x,cell.y);
                 }
+                FrameComparison(cell.y);
                 return;
             }
             if(!Personal && tool==Tool.Inspect && !town.Known(cell.x,cell.y) && InspectBuilding(point)) return;

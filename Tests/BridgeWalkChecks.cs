@@ -73,8 +73,52 @@ static class BridgeWalkChecks
         }
     }
 
+    static void LoadedShortcut()
+    {
+        const int row=6;
+        var t=Start();
+        t.Bridges.Add(-9);
+        t.RegisterSite(new Site {Kind=Kind.Quarry,X=14,Z=8,Facing=1,Complete=true});
+        Site Quarry() => t.Sites[1];
+        void Until(Func<bool> done,string reason)
+        {
+            for(int i=0;i<2400 && !done();i++) t.Tick(.05f);
+            Check(done(),reason);
+        }
+        Check(t.PreviewDelivery(row).Forecast==0,"A gate is not a measured delivery");
+        Until(()=>Quarry().LastDelivery.Ticks>0,"No first stone receipt");
+        string Snapshot() => JsonSerializer.Serialize(t,new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true});
+        var initial=Snapshot();
+        var plan=t.PreviewDelivery(row);
+        Check(plan.Before.Units==2 && plan.Before.Product==Good.Stone && plan.Before.To==t.Sites[0].Number &&
+            plan.Forecast>0 && plan.Forecast<plan.Before.Ticks && t.PreviewDelivery(-12).Forecast==0 &&
+            Snapshot()==initial,"Preview needs a real load and cannot spend");
+        Check(t.BuildBridge(row) && t.Available(Good.Plank)==7,"Commit once");
+        t=BreadRouteChecks.Copy(t);
+        Until(()=>t.Bridges.Contains(row),"Deck not built");
+        Check(t.Shortcut.Actual==0,"No result at completion");
+        Until(()=>t.Workers.Exists(w=>w.CarryingTrip.From==Quarry().Number &&
+            w.CarryingTrip.Revision==t.MapRevision && w.Cursor>1),"No new loaded trip");
+        var mid=BreadRouteChecks.Copy(t);
+        t.Shortcut.Before.Units=1;
+        Until(()=>Quarry().LastDelivery.Revision==t.MapRevision,"No new receipt");
+        Check(t.Shortcut.Actual==0,"Different load counted");
+        t=BreadRouteChecks.Copy(mid);
+        t.MapRevision++;
+        t.Tick(25);
+        Check(t.Shortcut.Actual==0,"Changed map counted");
+        t=mid;
+        Until(()=>t.Shortcut.Actual>0,"Restored receipt missed");
+        Check(t.Shortcut.Crossed && t.Shortcut.Actual==plan.Forecast,"Measured leg must use the new deck");
+        int result=t.Shortcut.Actual;
+        t.Tick(40);
+        Check(t.Shortcut.Actual==result,"Later trip replaced comparison");
+        Console.WriteLine($"Loaded stone {plan.Before.Ticks} to {result} ticks, forecast {plan.Forecast}");
+    }
+
     public static void Run()
     {
+        LoadedShortcut();
         foreach(var map in Enum.GetValues<Valley>()) Discovery(map);
         var t=Start();
         const int row=6;

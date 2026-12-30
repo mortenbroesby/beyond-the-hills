@@ -169,7 +169,9 @@ namespace Hills
         {
             if(BridgeIssue(z)!=null) return false;
             var w=Workers.Find(ReadyBuilder);
+            var trial=PreviewDelivery(z);
             if(!Take(Good.Plank,1)) return false;
+            Shortcut=trial;
             DispatchBridge(z,w);
             return true;
         }

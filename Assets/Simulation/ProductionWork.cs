@@ -63,6 +63,7 @@ namespace Hills
             s.ReadyCount-=w.PairedStone ? 2 : 1;
             if(s.ReadyCount==0) s.Ready=Good.None;
             w.Cargo = w.Product;
+            BeginDelivery(w,s,Sites[0]);
             w.GoHome();
             if(w.PairedStone) w.Status="Carrying 2 stone";
         }

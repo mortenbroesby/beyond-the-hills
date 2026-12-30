@@ -31,10 +31,10 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
   - [x] 3.1.1 Show binding wheat, loading a cart, unloading, grinding, kneading, baking, displaying loaves and collecting supper with matching motion and sound.
   - [x] 3.1.2 Pause before each handoff. Reconcile every physical load with storage, in-transit goods and actual diners.
   - [x] 3.1.3 Audit every other workplace for distinguishable waiting, active, finished and blocked states. Close gaps with tools, cargo and sound.
-- [ ] 3.2 As a player I can solve a stalled delivery from the map.
+- [x] 3.2 As a player I can solve a stalled delivery from the map.
   - [x] 3.2.1 Select a worker, cargo, idle bakery and unfinished site to trace cause, source, destination and missing quantities. Preserve Back and delegation.
-  - [ ] 3.2.2 Preview a shortcut against the actual trip, confirm it and measure the next comparable delivery. Cancel without spending.
-  - [ ] 3.2.3 Replay both roles with hints off on phone and desktop. Apply game-ui-review and verify safe movement.
+  - [x] 3.2.2 Preview a shortcut against the actual trip, confirm it and measure the next comparable delivery. Cancel without spending.
+  - [x] 3.2.3 Replay both roles with hints off on phone and desktop. Apply game-ui-review and verify safe movement.
 
 ## M4 · A recognisable Nordic valley (11, 21, 22, 26, 28)
 
@@ -527,8 +527,16 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 
 ### Shortcut comparison within 3.2.2–3
 
-- [ ] K1 Record loaded gate-to-gate times and test matching, quantity, invalidation, diversion, actual crossing and same-build recovery.
-- [ ] K2 Preview, move, cancel and confirm the span, then compare the next receipt and equal-window throughput. Preserve bridge margins and decorative roads.
-- [ ] K3 Replay Runa and Village with hints off at desktop and both phone sizes. Check safe movement, delegation, Back and dock anchors with game-ui-review.
-- [ ] K4 Match the preview outline to the chosen row, separate the previous result from the next price, and verify that cancelling as Runa restores her view and speed.
-- [ ] K5 Inspect both approaches above measured offers at all three window sizes.
+- [x] K1 Record loaded gate-to-gate times and test matching, quantity, invalidation, diversion, actual crossing and same-build recovery.
+- [x] K2 Preview, move, cancel and confirm the span, then compare the next receipt and equal-window throughput. Preserve bridge margins and decorative roads.
+- [x] K3 Replay Runa and Village with hints off at desktop and both phone sizes. Check safe movement, delegation, Back and dock anchors with game-ui-review.
+- [x] K4 Match the preview outline to the chosen row, separate the previous result from the next price, and verify that cancelling as Runa restores her view and speed.
+- [x] K5 Inspect both approaches above measured offers at all three window sizes.
+
+**What changed.** Decisions 02, 11, 12, 17, 20, 24 and 27. The second span compares the last measured loaded leg with a route estimate. Eligible receipts include direct grain, flour and bread routes and returns from quarry or sawmill to hall. Unmeasured cargo keeps the ordinary guidance. The first comparable receipt records its own duration and traversal of the new deck. A change to the map can invalidate the comparison. Roads remain decorative.
+
+**Replay.** In ProofMac `shortcut`, start River Meadow with hints off, found the village, inspect a builder’s plank while the mayor plans, return to [Runa after Cancel](../../../captures/Economy/ShortcutStillRuna.jpg), switch to Village and leave with Back. Neither action orders work or walking. Then use a controlled two-bank quarry to compare [row 6](../../../captures/Economy/ShortcutProposed.jpg) with row −12. Cancel preserves eight planks. Confirm leaves seven. Resume during construction, [wait for delivery](../../../captures/Economy/ShortcutWaiting.jpg) and resume in transit. [Two stone reach the hall](../../../captures/Economy/ShortcutMeasured.jpg) in 145 ticks versus 315 before, 8.7 versus 18.9 seconds at 1×. The separate one-worker test delivers six stone versus two over the same 60 simulation seconds. No general production multiplier follows from that example.
+
+**Screen review.** Inspected `shortcut` and `dock` at 1280×720, 390×844 and 844×390. Fixed a stale outline, a return view left over the river and a ramp hidden behind the comparison. Both approaches now fit above the bottom panel when selecting the timed span. The field kit and desktop tray remain at the bottom. The joystick base stays fixed across Solo and Founded Rest, Drag and Release in both phone layouts. Scripted Mac windows only. Physical touch, Web and independent comprehension remain untested here.
+
+**Checks.** Passed Release Tests, focused `--bridge-walk` and desktop ProofMac `recovery` (foreign build rejected, current restored), `bridge-margin`, `bridgegain`, `firsttrip`, `space`, `crossing`, `river`, `builder-book`, `toolbar`, `trace-load`, `trace-supply`, `food-cart` and `bread-count`. Confirm milestone acceptance after integration.

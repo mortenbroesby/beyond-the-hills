@@ -290,13 +290,50 @@ namespace Hills
 
         bool ShowingNotice => Time.unscaledTime<toastUntil && toast.Length>0;
         bool bridgeForHomes;
-        int bridgeRow,bridgeRevision,bridgeLead=-1;
+        int bridgeRow,bridgeRevision,bridgeLead=-1,bridgeReceipts;
+        CrossingTrial proposedTrip;
+
+        string LoadName(LoadedTrip leg)
+        {
+            var from=town.DeliveryGate(leg.From);
+            var to=town.DeliveryGate(leg.To);
+            if(from==null || to==null) return null;
+            string end=to.Kind==Kind.Hall ? "Hall" : SiteName(to);
+            return $"{leg.Units} {leg.Product.ToString().ToLowerInvariant()} · {SiteName(from)} → {end}";
+        }
+
+        static string TripTime(int ticks) => $"{ticks/(20*SimulationClock.ClockRate):0.#}s";
+
+        string TripResult(CrossingTrial trial) =>
+            $"{(trial.Crossed ? "Via new bridge" : "Other route")} · {TripTime(trial.Before.Ticks)} → {TripTime(trial.Actual)} at 1×";
+
+        void BridgeTrip(CrossingTrial trial,float x,float y,bool proposed)
+        {
+            var trip=trial.Before;
+            Label(x,y,370,23,LoadName(trip),15,true,Gold);
+            string detail=proposed ? $"Last {TripTime(trip.Ticks)} · Estimate {TripTime(trial.Forecast)} at 1×" :
+                trial.Actual>0 ? TripResult(trial) : town.Bridges.Contains(trial.Row) ?
+                    "Waiting for the next matching load" : "Building · timing starts after opening";
+            Label(x,y+22,370,23,detail,15,true,Cream);
+        }
         int BridgeDestination => town.Bridges.Count>0 ? -1 : bridgeLead>=0 ? bridgeLead : town.RiverDestination;
         string bridgeAdvice,bridgeDetail;
 
+        bool TrackBridge(CrossingTrial trial)
+        {
+            return !bridgeForHomes && trial.Forecast>0 && LoadName(trial.Before)!=null &&
+                (town.Bridges.Contains(trial.Row) ? town.MapRevision==trial.Before.Revision+1 :
+                        town.MapRevision==trial.Before.Revision && town.BridgeBuilder?.PickupZ==trial.Row);
+        }
+
+        static float TimingHeight(bool preview,bool track) => (preview ? 47 : 0)+(track ? 53 : 0);
+
         void CompareBridge(int row)
         {
-            if(bridgeAdvice!=null && row==bridgeRow && town.MapRevision==bridgeRevision) return;
+            if(bridgeAdvice!=null && row==bridgeRow && town.MapRevision==bridgeRevision &&
+                town.ReceiptRevision==bridgeReceipts) return;
+            bridgeReceipts=town.ReceiptRevision;
+            proposedTrip=town.PreviewDelivery(row);
             bridgeRow=row;
             bridgeRevision=town.MapRevision;
             bridgeDetail="Tap a riverbank to move the crossing";
@@ -351,10 +388,22 @@ namespace Hills
                 }
                 else if(compare) CompareBridge(target.Value.y);
                 if(lead>=0) extra+=50;
+                bool preview=compare && !bridgeForHomes && proposedTrip.Forecast>0;
+                var trial=town.Shortcut;
+                bool track=TrackBridge(trial);
+                extra+=TimingHeight(preview,track);
                 PanelSurface(new Rect(x,y-60-extra,370,116+extra));
                 int tiles=target.HasValue ? 2*town.HalfWidth(target.Value.y)+1 : 0;
                 string span=tiles>1 ? $" · {tiles} water tiles" : "";
-                Label(x,y-57-extra,370,27,"Bridge"+span+" · 1 plank",18,true,Gold);
+                float title=y-57-extra;
+                if(track)
+                {
+                    BridgeTrip(trial,x,title,false);
+                    Rule(x+12,title+48,346);
+                    title+=53;
+                }
+                Label(x,title,370,27,(track ? "Another bridge" : "Bridge")+span+" · 1 plank",18,true,Gold);
+                if(preview) BridgeTrip(proposedTrip,x,title+26,true);
                 if(compare) Label(x+4,y-56,362,25,bridgeAdvice,16,true,Cream);
                 if(lead>=0)
                 {
@@ -416,7 +465,7 @@ namespace Hills
             get
             {
 #if VALLEY_PROOF
-                return proof && (scenario is "lantern" or "lantern-night" or "touch-kit" or "mail" or "river-opening" or "role-tab" or "worker-card" or "phone" or "today" or "hillside" or "clear-site" or "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "rack-transfers" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "meadow-map" or "crops" or "work-menu" or "dock" or "red-door" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "trace-supply" or "targets" or "gem-mine" or "lessons" or "energy") && Screen.width<=900 && Screen.height<=900;
+                return proof && (scenario is "lantern" or "lantern-night" or "touch-kit" or "mail" or "river-opening" or "role-tab" or "worker-card" or "phone" or "today" or "hillside" or "clear-site" or "place-square" or "quick-village" or "portable-home" or "cabin-life" or "homestead" or "smith-order" or "field-kit" or "rack-transfers" or "chest-scale" or "solo-trails" or "seven-places" or "cart-day" or "long-cast" or "after-work" or "neighbour-help" or "first-gathering" or "warehouse-chests" or "place-hall" or "meadow" or "meadow-map" or "crops" or "work-menu" or "dock" or "red-door" or "boulders" or "reeling" or "carry-fish" or "village-help" or "scenarios" or "friends" or "trace-supply" or "shortcut" or "targets" or "gem-mine" or "lessons" or "energy") && Screen.width<=900 && Screen.height<=900;
 #else
                 return false;
 #endif

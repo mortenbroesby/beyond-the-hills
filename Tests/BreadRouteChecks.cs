@@ -427,6 +427,8 @@ static class BreadRouteChecks
     {
         var t=Chain(true);
         var mill=t.Sites[2];
+        mill.Number=3;
+        t.Sites[3].Number=4;
         t.Sites[1].Suspended=true;
         mill.Ready=Good.Flour;
         mill.ReadyCount=1;
@@ -451,10 +453,15 @@ static class BreadRouteChecks
         int stock=diverted.Available(Good.Flour);
         Until(diverted,()=>porter.Cargo==Good.None);
         Check(!diverted.UsesFoodCart(porter) && diverted.Available(Good.Flour)==stock+1,"unload once at hall");
+        Check(diverted.Sites[2].LastDelivery.Ticks==0 && porter.CarryingTrip.From==0,
+            "Redirected sack cannot time the original order");
         var restored=Copy(t);
         Check(restored.UsesFoodCart(restored.Workers[6]),"restore loaded cart");
         Until(restored,()=>restored.Workers[6].Cargo==Good.None);
         Check(!restored.UsesFoodCart(restored.Workers[6]) && restored.Sites[3].Stores[(int)Good.Flour]==1,"unload at bakery");
+        var leg=restored.Sites[2].LastDelivery;
+        Check(leg.From==3 && leg.To==4 && leg.Product==Good.Flour && leg.Units==1 &&
+            leg.Ticks==restored.DayTick-t.DayTick,"Time only the loaded leg after recovery");
 
         var hand=Chain(false);
         hand.Knowledge[(int)Study.Handcarts]=true;

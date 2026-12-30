@@ -617,6 +617,8 @@ Frame an active neighbourhood with a market, workshops and the selected bakery. 
 
 Preview a shortcut between a quay and market. Keep the proposed line, length and confirmation legible among moving carts and pedestrians. The bridge, barge and port establish the ambition. They are optional scenery for a route test. Compare the same origin, load, destination and demand before and after commitment. Watch the route actually taken, elapsed delivery time and goods delivered over equal intervals. If the mill is the bottleneck, the shortcut need not raise output.
 
+**Measured crossing.** The [second bridge comparison](openspec/changes/grow-river-meadow-life/tasks.md#shortcut-comparison-within-3223) follows decisions 02, 11, 12, 17, 20, 24 and 27. It compares an actual loaded trip with the first matching receipt after the deck opens. The walking estimate remains separate from the observed delivery and its route.
+
 **Compare today.** The [preview](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/GateRoad.png) estimates one journey between gates. In the [plank test](Tests/Program.cs), the same load reached its site in 45 ticks on either surface after the decision. A sawmill waiting for logs can still stand idle. A [second route](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/SingleRoad.png) between connected points is blocked. The owner chose decorative roads for now. Paving leaves walking speeds, routes and uphill costs unchanged. Dedicated road crews remain a design goal.
 
 ## Engineering direction
