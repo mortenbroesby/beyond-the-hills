@@ -1,10 +1,10 @@
 ## Why
 
-The owner rejected the walking model over the painting. Make the room itself the interface, with something worth discovering and taking away.
+Give Runa a mysterious recurring acquaintance who rewards exploration with useful things she can bring home. The owner selected fully painted interaction and a valley reward.
 
 ## What Changes
 
-Replace the hybrid trial with a fully illustrated, opt-in visit from a dedicated player link or Mac argument. Tap Liv to shop, explore the room, uncover a secret and return to the title. No village inventory or progress changes.
+Liv, a woodland root keeper, offers six riddles and special growing knowledge through the red door in the gem mine. Returning with another discovery opens another story. A separate preview link demonstrates the painting without touching a checkpoint.
 
 ## Capabilities
 
@@ -13,4 +13,4 @@ Replace the hybrid trial with a fully illustrated, opt-in visit from a dedicated
 
 ## Impact
 
-Player, local art, verification and instructions. No changes to ordinary valley entry, saves or existing building interiors.
+Cave HUD, illustration, persistent discovery rewards, manual planting, growth previews, checkpoint validation and tests. Existing building interiors and ordinary title remain unchanged.

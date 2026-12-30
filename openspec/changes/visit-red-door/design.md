@@ -1,13 +1,15 @@
 ## The painted shop
 
-Decisions 6 and 27. The owner selected the Underground Merchant, then rejected the superimposed traveller and chose direct interaction with the painting. This replaces the walking trial. Keep Liv prominent. Preserve the art proportions in landscape and portrait. Allow horizontal dragging and named navigation in narrow views. Suppress the movement stick entirely in this scene.
+Decisions 6 and 27. The owner rejected the superimposed traveller and chose direct interaction with the painting. Keep Liv prominent. Preserve art proportions, support horizontal dragging and named navigation in narrow views. Suppress the movement stick entirely in this scene.
 
-## Visit
+## Return visits
 
-Append `?red-door` to the Web player directory URL or launch the Mac executable with `-redDoor`. Tap Liv directly and choose Shop. Inspect the moonstone or midnight seed before giving a loaf. The left shelf responds to the stone and the right cabinet responds to the seed. Let the player follow clues through the room, including the kettle, to discover a hidden reward. Make the result visible and allow the player to revisit the discovery. Avoid dead ends and involuntary purchases.
+After the first gem discovery the cave offers a red door during idle exploration. Observe a clue from Liv, tap a painted object, inspect its answer and explicitly accept a gift. Each of six gemstone discoveries unlocks a different riddle. Sold stones still count. Reopening offers outstanding riddles and the ability to barter a held gem for more seed after learning its secret. No automatic spending.
 
-Select the red door or Outside and choose Leave to return to the ordinary title. Escape dismisses a conversation or opens the exit question. Reload the visit link to start again with two loaves. Keep visit supplies separate from the valley. Permanent placement and campaign economics remain outside this trial.
+Use the existing crop varieties and seed pools. One gift per discovery gives three seeds and a permanent quarter-growth head start on that variety when Runa plants by hand. Keep regular costs, harvest, village sowing and garden orders intact. Persist a six-bit learned mask against mined seams and reject impossible claims. Return through the painted door to the same cave. The normal route home and saving remain available.
+
+Append `?red-door` to the Web directory or launch Mac with `-redDoor` for a clearly marked, isolated preview with sample discoveries. Leaving this preview returns to the ordinary title without affecting any valley.
 
 ## Review
 
-Compare the packaged player with the first original generated painting at desktop, phone portrait and landscape sizes. Exercise touch and mouse interaction, direct door selection, repeated inspections and the normal title path.
+Check desktop, phone portrait and landscape, direct selection, repeat visits, planting, recovery and no movement controls over the shop. The illustration is original generated artwork.
