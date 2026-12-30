@@ -33,3 +33,7 @@ The first packaged replay also showed “Workplace” below “Asleep at home”
 ### M2.3 · See the cousins settle
 
 The square checks for two beds in one place but the ready line hides which home. Accepting returns the planner to the cart as the cousins leave. Connect the existing welcome to the numbered home, follow view and household windows. Keep the existing meal check, player consent and private property rules.
+
+### M2.3 · Crowded approach
+
+The first player replay showed one cousin at the door. In Normal Meadow seed 3 the carpenter’s simulation position reached the door while the visible feet remained behind the hall at z 0.71 instead of −5. Include the approach around the hall in move-in acceptance.

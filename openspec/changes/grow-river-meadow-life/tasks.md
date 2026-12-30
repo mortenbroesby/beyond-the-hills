@@ -141,3 +141,4 @@ Next question for 2.3 — can the player see who moved in, recognise their windo
 1. Check the offered home against the completed cottage. Withdraw beds or food and retry. Compare planner and personal acceptance.
 2. Follow the actual walk to the doorstep, close the card and inspect the new household. Compare empty and occupied windows.
 3. Save and recover identities, private goods, public totals and meetings. Replay the player and dock at phone and desktop sizes and check the full suite.
+4. Reproduce the seed 3 approach and check visible foot positions, wall clearance and stride limits across seeds at the meeting and after restore.

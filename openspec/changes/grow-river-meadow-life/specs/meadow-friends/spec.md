@@ -66,3 +66,9 @@ A planner SHALL see the offered home and be able to follow its new household fro
 - **WHEN** a completed empty cottage gains both residents and they meet at its door
 - **THEN** the household shutters and flower box appear and the conversation is recorded
 - **AND** a same-build reload preserves that appearance, both claims, their meeting and separate pack possessions outside public stock
+
+#### Scenario: The hall lies between the cart and the home
+
+- **WHEN** a resident falls behind their companion passing a crowd near the hall
+- **THEN** both residents’ feet reach the cottage frontage during the meeting without walking through the hall or teleporting
+- **AND** the route deadline and existing wall and step limits still apply
