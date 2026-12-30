@@ -548,7 +548,7 @@ A new valley rolls the positions, first three clues’ order and supplies. A par
 
 From day one, choose **Map → Walk to gem mine**. At the arch, open the map again and choose **Enter gem mine**. The separate ruins choice remains available. There are no enemies, damage or time limits underground.
 
-Look for the round red door between blue and violet crystals in the wall beside each gallery entrance. After discovering your first gem, walk back to the door and choose **Open red door** or press **F**. Mosgrim sells seeds for village coins. Discoveries unlock varieties even after you sell the gems. **Leave → Leave shop** returns Runa to the same threshold.
+Look for the round red door between blue and violet crystals in the wall beside each gallery entrance. You can visit before mining. Walk up to the door and choose **Open red door** or press **F**. Mosgrim sells seeds for village coins. Discoveries unlock varieties even after you sell the gems. **Leave → Leave shop** returns Runa to the same threshold.
 
 Steer with the stick, WASD or arrow keys. Follow the tracks, look along the gallery walls for coloured seams and use the nearby action or **F**. Runa borrows a pick for gemstones and loose rocks. Moving cancels a stroke. For metal she needs her own equipped pickaxe and space in her pack.
 

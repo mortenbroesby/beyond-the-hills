@@ -28,4 +28,6 @@
 - Threshold shade. ProofMac red-door passed at 390×844, 844×390 and 1280×720 including all six depths. Desktop gem-mine passed. Compared with #604 at the same camera positions. At the doorstep and across the six reduced-motion views, mean RGB intensity fell 9–10% among pixels whose channel sum changed by at least six. Chrome verified all 54 comparison images. No WebGL or physical phone rerun.
 
 ## Development access
-- [ ] Allow the first visit without mining and check browsing, exit and unchanged purchase gates.
+- [x] Allow the first visit without mining and check browsing, exit and unchanged purchase gates.
+
+Decisions 26 and 27. The Release --gem-mine test failed on the old entry gate, then passed including discovery-gated purchases. Packaged Mac red-door passed at 390×844, 844×390 and 1280×720. The journey opened a zero-discovery shop, inspected Ember turnips, left with the same coins, mined quartz and bought the seeds. Stone0 showed 0/6 and an enabled Open red door. Also passed ember-turnips at 1280×720. No WebGL or physical phone gameplay run. Revisit access before release.

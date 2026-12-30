@@ -132,8 +132,15 @@ namespace Hills
                     WalkIntoCave();
                     if(world.Yaw!=135) throw new Exception("Changed outdoor bearing");
                     MinePosition(2,18);
-                    MineAction();
-                    if(redDoor!=null) throw new Exception("Entered before discovery");
+                    GuestAction("Open red door");
+                    if(redDoor==null || town.Cave.FoundCount!=0 || town.CanBuyRootSeeds(0))
+                        throw new Exception("Browse before discovery without unlocking seeds");
+                    GuestAction("Ember turnips");
+                    GuestAction("Back");
+                    GuestAction("Leave");
+                    GuestAction("Leave shop");
+                    if(redDoor!=null || !town.Cave.AtShop || town.Coins!=4)
+                        throw new Exception("First visit changed the expedition");
                     var d=town.Cave.Floor.Deposits[0];
                     MinePosition(d.x+1,d.z);
                     GuestAction("Mine quartz");
