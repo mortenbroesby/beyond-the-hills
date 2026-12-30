@@ -25,6 +25,7 @@ namespace Hills
             new[]{"Rune","Kaj","Harald","Olav","Hakon"}
         };
 
+#if !UNITY_5_3_OR_NEWER || VALLEY_PROOF || VALLEY_PROFILE
         static Town TrialHomes(int west=7,bool family=false)
         {
             var t=NewValley(7,mode:Difficulty.Easy);
@@ -46,6 +47,7 @@ namespace Hills
             else t.FillHomes();
             return t;
         }
+#endif
 
         Site FinishedSite(Kind kind,int x,int z,int facing=0)
         {
@@ -56,6 +58,7 @@ namespace Hills
             return site;
         }
 
+#if !UNITY_5_3_OR_NEWER || VALLEY_PROOF || VALLEY_PROFILE
         public static Town GuestValley()
         {
             var t=SpaceValley(4);
@@ -282,6 +285,7 @@ namespace Hills
             t.OpenDay();
             return t;
         }
+#endif
 
         public bool StressTest;
         public const int BaseResidents=16;

@@ -7,6 +7,7 @@ namespace Hills
     {
         void EnterValley()
         {
+#if VALLEY_PROOF
             if(trial!=Trial.None)
             {
                 temporary=true;
@@ -41,6 +42,8 @@ namespace Hills
                 else Open(report);
                 return;
             }
+#endif
+
             if(saved==null) Open(Panel.Landscapes);
             else StartValley(saved);
         }

@@ -67,8 +67,8 @@ namespace Hills
         bool LandingButton(Rect hit,string text,bool primary)
         {
             bool hot=hit.Contains(pointer);
-            float top=SatinPlate(hit,0,primary ? (trial==Trial.None ? 0 : 92) : 184,240);
-            bool resume=primary && trial==Trial.None && saved!=null;
+            float top=SatinPlate(hit,0,primary ? (!TrialActive ? 0 : 92) : 184,240);
+            bool resume=primary && !TrialActive && saved!=null;
             int size=resume ? 24 : primary ? 29 : hit.width<130 ? 16 : 19;
             float line=resume ? 44 : hit.height;
             Label(hit.x,top+(primary ? 1 : 2),hit.width,line,text,size,true,
@@ -144,11 +144,11 @@ namespace Hills
             float centre=narrow ? W/2 : Max(166,W*.19f);
             float y=portrait ? H-PortraitFooter : narrow ? H-258 : H*.38f+80;
             TitleSpeaker();
-            bool secondRow=trial!=Trial.None || saved!=null;
+            bool secondRow=TrialActive || saved!=null;
             float settingsY=secondRow && !portrait ? 120 : 66;
 #if UNITY_WEBGL
             float top=y+settingsY+54;
-            string caption=(trial!=Trial.None ? "Resets on exit" : "Saved in this browser")+"   ·   "+VersionLabel;
+            string caption=(TrialActive ? "Resets on exit" : "Saved in this browser")+"   ·   "+VersionLabel;
 #else
             float top=y+settingsY+(portrait ? 54 : 96);
             string caption=VersionLabel;
@@ -162,9 +162,10 @@ namespace Hills
             titleArt.style.opacity=Mathf.SmoothStep(0,1,(daylight-ButtonsAt)/ButtonFade);
             bool Entry(float dy,string text,bool primary=false)
             {
-                float width=primary && trial==Trial.None && saved!=null ? 308 : 216;
+                float width=primary && !TrialActive && saved!=null ? 308 : 216;
                 return LandingButton(new Rect(centre-width/2,y+dy-(primary?20:0),width,primary?68:48),text,primary);
             }
+#if VALLEY_PROOF
             string start=trial switch {
                 Trial.Guest=>"Try a guest",
                 Trial.Space=>"Try expansion",
@@ -178,6 +179,9 @@ namespace Hills
                 Trial.Family=>"Try families",
                 _=>saved==null ? "Play" : "Continue"
             };
+#else
+            string start=saved==null ? "Play" : "Continue";
+#endif
             if(Entry(12,start,true)) { EnterValley(); return; }
             // Keep the portrait footer in the safe area even with a save and Quit.
             int columns=secondRow ? 2 : 1;
@@ -191,10 +195,12 @@ namespace Hills
                 float x=centre+(column-(columns-1)*.5f)*(width+14)-width/2;
                 return LandingButton(new Rect(x,y+66,width,48),text,false);
             }
-            if(secondRow && Secondary(0,66,trial!=Trial.None ? "Regular game" : "New valley"))
+            if(secondRow && Secondary(0,66,TrialActive ? "Regular game" : "New valley"))
             {
-                if(trial!=Trial.None) trial=Trial.None;
-                else ConfirmFrom(Panel.StartOver);
+#if VALLEY_PROOF
+                if(TrialActive) { trial=Trial.None; return; }
+#endif
+                ConfirmFrom(Panel.StartOver);
                 return;
             }
             if(Secondary(secondRow ? 1 : 0,settingsY,"Settings")) Settings();
