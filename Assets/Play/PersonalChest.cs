@@ -16,12 +16,25 @@ namespace Hills
             chestReceipt="";
         }
 
+        Texture2D storageScenes;
+
+        void StorageScene(Rect area,bool hall)
+        {
+            if(!storageScenes) storageScenes=Resources.Load<Texture2D>("StorageScenes");
+            float half=storageScenes.height*.5f;
+            float scale=Mathf.Min(storageScenes.width/area.width,(half-8)/area.height);
+            float width=area.width*scale,height=area.height*scale;
+            Sprite(area,storageScenes,new Rect((storageScenes.width-width)/2,
+                (hall ? half : 0)+(half-height)/2,width,height));
+        }
+
         void ChestGrid(Worker w,bool pack,float x,float y)
         {
             var slots=pack ? w.Slots : visit==null ? w.Chest : visit.ChestSlots;
             int used=0;
             foreach(var slot in slots) if(!slot.Empty) used++;
-            string title=(pack ? "Pack" : "Chest")+"   "+used+" / "+slots.Length;
+            string source=pack ? "Pack" : "Chest";
+            string title=source+"   "+used+" / "+slots.Length;
             if(narrow)
             {
                 if(Button(x+(pack ? 0 : 165),y,159,title,storing==pack,true,16) && storing!=pack)
@@ -35,8 +48,9 @@ namespace Hills
             else Label(x,y,324,44,title,19,true,storing==pack ? Gold : Cream);
             for(int i=0;i<slots.Length;i++)
             {
-                var r=new Rect(x+i%6*54,y+49+i/6*49,52,47);
-                if(!DrawSlot(slots[i],i,r,storing==pack && chestIndex==i,pack && w.Equipped==i,pack)) continue;
+                var r=new Rect(x+2+i%6*54,y+49+i/6*50,50,46);
+                DrawSlot(slots[i],i,r,storing==pack && chestIndex==i,pack && w.Equipped==i,pack,false);
+                if(!ActionAt(r,source+" slot "+SlotNumber(i+1))) continue;
                 storing=pack;
                 chestIndex=i;
                 chestReceipt="";
@@ -46,58 +60,74 @@ namespace Hills
         void PersonalChest()
         {
             var w=town.Workers[town.Controlled];
-            float width=narrow ? 344 : 680;
-            float x=(W-width)/2,y=(H-492)/2;
-            PanelSurface(new Rect(x,y,width,492));
-            Portrait(town.Controlled,x+5,y+2,46);
-            Label(x+50,y,width-100,47,visit==null ? w.Name+"’s chest" : visit.Shared ? "Public chest" : "Private chest",22,true,Gold);
-            if(Button(x+width-49,y+2,44,"×",size:24)) { if(visit!=null) Back(); else Map(); return; }
-            x+=10;
-            y+=52;
-            width-=20;
+            bool shared=visit?.Shared==true;
+            float width=narrow ? 348 : 684,height=Mathf.Min(H-16,650);
+            float x=(W-width)/2,y=(H-height)/2;
+            HudPanel(x,y,width,height);
+            Portrait(town.Controlled,x+10,y+6,44);
+            Label(x+54,y+2,width-108,30,visit==null ? w.Name+"’s chest" : shared ? "Public chest" : "Private chest",22,true);
+            Label(x+50,y+30,width-100,22,shared ? "Shared with villagers" :
+                visit==null ? "Personal belongings" : "Outside village stores",15,true,Gold);
+            if(Dismiss(new Rect(x+width-54,y+5,46,46))) { if(visit!=null) Back(); else Map(); return; }
+            x+=12;
+            width-=24;
+            float banner=height-478;
+            if(narrow) StorageScene(new Rect(x,y+57,width,banner),shared);
+            else
+            {
+                StorageScene(new Rect(x,y+57,324,banner),false);
+                StorageScene(new Rect(x+336,y+57,324,banner),true);
+            }
+            y+=65+banner;
+            float mid=x+width/2-162;
             if(!town.CanOpenChest(visit))
             {
-                Emblem(x+width/2-36,y+54,72,7);
-                Label(x,y+143,width,72,town.CanArrangePack ?
+                Emblem(mid+126,y+54,72,7);
+                Label(mid,y+143,324,72,town.CanArrangePack ?
                     "Your belongings are safe.\nReturn to camp or hall to access them." :
                     "Finish your task first.\nOpen My chest at camp or hall.",17);
-                if(town.CanArrangePack) WalkToStores(x+width/2-145,y+230,290);
+                if(town.CanArrangePack && town.Sites.Count>0) WalkToStores(mid,y+230,324);
             }
             else
             {
                 ChestGrid(w,true,x,y);
                 ChestGrid(w,false,narrow ? x : x+336,y);
-                float mid=x+width/2-162;
-                PackSlot item=chestIndex<0 ? default : (storing ? w.Slots : visit==null ? w.Chest : visit.ChestSlots)[chestIndex];
-                bool locked=storing && chestIndex>=0 && chestIndex==w.Equipped;
-                int amount=item.Empty ? 0 : town.ChestAmount(storing,chestIndex,true,visit);
-                string target=storing ? "chest" : "pack";
-                string action=storing ? "Store" : "Retrieve";
-                string status=item.Empty ? "Choose an item from either side" :
-                    ItemName(item)+"  × "+item.Count+(item.Fresh>0 ? "   ·   "+item.Fresh+" with seed" : "");
-                if(locked) status=ItemName(item)+"   ·   equipped";
-                else if(storing && item.IsBar && visit?.Shared==true) status="Give iron at the hall from Pack";
-                else if(!storing && visit?.Shared==true && item.Good is Good.Plank or Good.Stone && town.Transferable(item.Good)<item.Count)
-                    status=$"{ItemName(item)} · {town.Transferable(item.Good)} free · Timber reserve";
-                else if(!item.Empty && amount==0) status="No room in your "+target;
-                else if(amount>0 && amount<item.Count) status=ItemName(item)+"   ·   room for "+amount+" of "+item.Count;
-                Label(x,y+247,width,38,chestReceipt!="" ? chestReceipt : status,16,true,Gold);
-                if(locked)
-                {
-                    if(Button(mid,y+287,324,"Unequip first",false,true,17) && town.Unequip(visit))
-                        chestReceipt="Unequipped   ·   ready to store";
-                }
-                else
-                {
-                    if(Button(mid,y+287,159,action+" one",amount==1,amount>0,16)) MoveBelonging(item,1,false);
-                    else if(Button(mid+165,y+287,159,action+(amount>1 ? " "+amount : " stack"),amount>1,amount>1,16))
-                        MoveBelonging(item,amount,true);
-                }
-                Label(x,y+336,width,40,visit?.Shared==true ?
-                    "Public   ·   Villagers use these supplies" : "Private   ·   No goods go to the hall",15);
+                ChestSelection(w,mid,y+250,shared);
             }
-            Rule(x,y+375,width);
-            if(Button(x,y+381,width,visit==null ? "Back to pack" : "Back to room",size:17)) Back();
+            Rule(x,y+353,width);
+            if(Button(mid,y+360,324,visit==null ? "Back to pack" : "Back to room",size:17)) Back();
+        }
+
+        void ChestSelection(Worker w,float x,float y,bool shared)
+        {
+            PackSlot item=chestIndex<0 ? default : (storing ? w.Slots : visit==null ? w.Chest : visit.ChestSlots)[chestIndex];
+            bool locked=storing && chestIndex>=0 && chestIndex==w.Equipped;
+            int amount=item.Empty ? 0 : town.ChestAmount(storing,chestIndex,true,visit);
+            string action=storing ? "Store" : "Retrieve";
+            string direction=storing ? "Pack → Chest" : "Chest → Pack";
+            string status=item.Empty ? "Select an item" :
+                ItemName(item)+" × "+item.Count+(item.Fresh>0 ? " · "+item.Fresh+" with seed" : "");
+            if(locked) status=ItemName(item)+" · equipped";
+            else if(storing && item.IsBar && shared) status="Give iron at the hall from Pack";
+            else if(!item.Empty && amount==0) status=storing ? "No room in this chest" : "No room in your pack";
+            else if(amount>0 && amount<item.Count) status=$"{ItemName(item)} · room for {amount} of {item.Count}";
+            if(!storing && shared && item.Good is Good.Plank or Good.Stone && town.Transferable(item.Good)<item.Count &&
+                (amount>0 || town.Transferable(item.Good)==0))
+                status=$"{ItemName(item)} · {amount} free · Timber reserve";
+            Rule(x,y,324);
+            Label(x,y+1,324,23,direction,16,true,Gold);
+            Label(x,y+23,324,26,chestReceipt!="" ? chestReceipt : status,15,true);
+            if(locked)
+            {
+                if(Button(x,y+51,324,"Unequip first",true,true,17) && town.Unequip(visit))
+                    chestReceipt="Unequipped · ready to store";
+            }
+            else
+            {
+                if(Button(x,y+51,159,action+" one",amount==1,amount>0,16)) MoveBelonging(item,1,false);
+                else if(Button(x+165,y+51,159,action+(amount>1 ? " "+amount : " stack"),amount>1,amount>1,16))
+                    MoveBelonging(item,amount,true);
+            }
         }
 
         void MoveBelonging(PackSlot item,int amount,bool stack)
