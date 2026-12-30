@@ -456,8 +456,16 @@ namespace Hills
                     Back();
                     if(!WalkingHud) throw new Exception("Return from map");
                     GuestAction("Choose work");
-                    if(!choosingWork) throw new Exception("Indoor work choices");
+                    Advance(.05f);
+                    if(!choosingWork) throw new Exception("Indoor work choices vanished");
+                    Back();
+                    if(choosingWork || !WalkingHud) throw new Exception("Dismiss work indoors");
                     GuestAction("Choose work");
+                    Advance(.05f);
+                    GuestAction("Garden");
+                    if(panel!=Panel.Map || visit!=null || !town.Independent || town.Focus!=ResidentFocus.Garden)
+                        throw new Exception("Start garden work outside");
+                    EnterRoom(town.Sites[0]);
                     GuestAction("Gather");
                     if(trailPage!=TrailPage.Gather) throw new Exception("Indoor gathering menu");
                     GuestAction("Back");

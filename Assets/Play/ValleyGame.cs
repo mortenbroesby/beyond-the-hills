@@ -681,7 +681,7 @@ namespace Hills
             RefreshScreen();
             float dt=Min(.1f,Time.unscaledDeltaTime);
             if(panel==Panel.Title && !reduced) daylight+=dt;
-            if(panel!=Panel.Map) journalPress=0;
+            if(!MapControls) journalPress=0;
             if(visit!=null && !ManagingBuilding) world.AnimateChest(panel==Panel.Chest ? selectedFurniture : -1,dt,reduced);
             UpdateMusic(dt,playing,music);
             if (playing) world.UpdateAtmosphere(dt,reduced,nature);
@@ -699,7 +699,13 @@ namespace Hills
         {
             float seconds=paused ? 0 : town.FightingFish ? dt : dt*speed;
             var input=new FrameInput(this);
-            if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map || orders || site>=0 || follow>=0) { choosingWork=false; neighbourPage=-1; ClearWorldChoice(); }
+            if(!MapControls || input.Drive!=Vector2.zero || WalkingHud && stickInput!=Vector2.zero ||
+                town.HasTarget || orders || site>=0 || follow>=0)
+            {
+                choosingWork=false;
+                neighbourPage=-1;
+                ClearWorldChoice();
+            }
             if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
             if(panel==Panel.Room && WalkingInCutaway && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;

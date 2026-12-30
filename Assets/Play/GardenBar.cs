@@ -123,7 +123,10 @@ namespace Hills
                 void Job(int column,int row,ResidentFocus focus,string name)
                 {
                     if(Button(x+7+column*111,y-105+row*49,107,name,size:focus==ResidentFocus.Harvest ? 14 : 16) && town.SetFocus(focus))
+                    {
                         choosingWork=false;
+                        if(WalkingHud) Map();
+                    }
                 }
                 Job(0,0,ResidentFocus.Garden,"Garden");
                 Job(1,0,ResidentFocus.Harvest,"Auto harvest");

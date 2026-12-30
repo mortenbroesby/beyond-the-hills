@@ -143,20 +143,20 @@ namespace Hills
 
         Rect KitAction => new Rect(W-84,H-(town.SoloJourney ? 114 : 155),77,77);
 
-        bool PrimaryDockKey(Rect hit,MarkArt mark,string title)
+        bool GatherKey(Rect hit)
         {
             if(fieldKit)
             {
                 Outline(hit,Brass,Ink,39,2);
                 Outline(new Rect(hit.x+4,hit.y+4,69,69),hit.Contains(pointer) ? Cream : Gold,Walnut,35);
-                ActionIcon(hit.center.x-22,hit.y+5,44,mark);
-                Label(hit.x,hit.y+45,hit.width,21,title,15,true,Ink);
-                return ActionAt(hit,title);
+                ActionIcon(hit.center.x-22,hit.y+5,44,MarkArt.Gather);
+                Label(hit.x,hit.y+45,hit.width,21,"Gather",15,true,Ink);
+                return ActionAt(hit,"Gather");
             }
             ActionPlate(hit,hit.Contains(pointer),true);
-            ActionIcon(hit.center.x-18,hit.y,36,mark);
-            Label(hit.x,hit.y+34,hit.width,22,title,14,true,Ink);
-            return ActionAt(hit,title);
+            ActionIcon(hit.center.x-18,hit.y,36,MarkArt.Gather);
+            Label(hit.x,hit.y+34,hit.width,22,"Gather",14,true,Ink);
+            return ActionAt(hit,"Gather");
         }
 
         void SelectionHeading(float x,float y,float width,MarkArt icon,string title,string note)
@@ -289,7 +289,7 @@ namespace Hills
             {
                 if(Button(hit.x,hit.y,primary,"Choose",true,size:16,h:hit.height)) choosingTarget=!choosingTarget;
             }
-            else if(PrimaryDockKey(hit,MarkArt.Gather,"Gather"))
+            else if(GatherKey(hit))
             {
                 trailPage=TrailPage.Gather;
                 skyMenu=false;
