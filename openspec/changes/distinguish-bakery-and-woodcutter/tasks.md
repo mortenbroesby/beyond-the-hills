@@ -46,3 +46,6 @@ Workshop-fronts passed at desktop, phone portrait and landscape. Rack, steam and
 Matched the previous vaulted build, fitted arch alone and fitted arch with compact counter. The clear mouth drops from about 0.59 to 0.452 across. The counter lip is 0.955 wide instead of 1.104 and the board stops short of the arch. Three local loaves fit beneath the cloth. The proof fixture clears a boulder beneath its staged worker. The actual village map is unchanged.
 
 ProofMac workshop-fronts at 1260×800, 390×844 and 844×390, rack, steam and bread-shift passed. Compared angled, profile, front and rear shots, including a real bake, two waiting loaves and one collected. Verified the temporary gallery's 57 matched images. No WebGL or hardware phone test.
+
+- [ ] 14. Reduce woodcutter frame, wall and roof dimensions while preserving tool and stack positions.
+- [ ] 15. Compare matched packaged views at desktop and phone dimensions, including rotations, stock and worker pickup. Validate scope.
