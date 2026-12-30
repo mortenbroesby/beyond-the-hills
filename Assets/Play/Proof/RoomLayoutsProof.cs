@@ -952,8 +952,9 @@ namespace Hills
                     CheckSupplies(Good.Flour);
                     Press("Done");
                     Press(LeaveBuilding);
-                    StartSettlementProof();
-                    var mill=new Site { Kind=Kind.Windmill,Complete=true,X=-6,Z=4,Facing=1 };
+                    StartWalkingProof();
+                    var mill=new Site { Kind=Kind.Windmill,Complete=true,X=-5,Z=0,Facing=1 };
+                    if(!town.CanPlace(mill.Kind,mill.X,mill.Z,mill.Facing)) throw new Exception("Mill needs a clear yard");
                     town.RegisterSite(mill);
                     var walker=town.Workers[town.Controlled];
                     walker.X=mill.GateX;
@@ -971,7 +972,7 @@ namespace Hills
                     steering=true;
                     stickInput=Vector2.right;
                     Advance(.05f);
-                    if(panel!=Panel.Room || visit.House.Kind!=Kind.Windmill ||
+                    if(!WalkingHud || !world.LiveValleyVisible || visit.House.Kind!=Kind.Windmill ||
                        Mathf.Abs(world.RoomViewSize-PersonalZoom)>.001f)
                         throw new Exception("Mill walk-in scale");
                     Shot("MillEntry");

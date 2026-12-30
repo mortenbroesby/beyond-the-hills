@@ -182,7 +182,7 @@ namespace Hills
             bool settled=!paused && !pinching && !steering && !dragging && stickInput==Vector2.zero && !skyMenu;
             NearbyActionTarget? action=null;
             bool crowd=false;
-            if(inspect || (settled && !town.HasTarget && town.CanArrangePack && !town.Independent &&
+            if(inspect || (!WalkingHud && settled && !town.HasTarget && town.CanArrangePack && !town.Independent &&
                 !town.PersonalCast && !town.HelpingVillage && !town.AtFire && !town.AtPost && !town.AtInn &&
                 pickedNeighbour==null && !choosingWork && neighbourPage<0 && site<0))
             {
@@ -209,7 +209,7 @@ namespace Hills
             }
             else ClearSuggestion();
 
-            bool cutting=town.HasTarget && town.Tool==PlotKind.Fell && town.PackHarvest && !town.Independent;
+            bool cutting=!WalkingHud && town.HasTarget && town.Tool==PlotKind.Fell && town.PackHarvest && !town.Independent;
             string detail=cutting && town.ChopTicks==0 ? "Walking to the tree" : activity;
             bool outOfView=action is NearbyActionTarget visible && !InWorkView(visible.X,visible.Z);
             string result=null;

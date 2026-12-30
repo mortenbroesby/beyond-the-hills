@@ -2934,7 +2934,7 @@ namespace Hills
                 "seven-places" => (0,16),
                 "solo-trails" => (0,12),
                 "storage-ui" => (0,11),
-                "chest-scale" => (0,35),
+                "chest-scale" => (0,41),
                 "kit-ui" => (0,16), "touch-kit" => (0,12),
                 "field-kit" => (0,15),
                 "smith-order" => (0,16),

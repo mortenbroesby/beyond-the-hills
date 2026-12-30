@@ -76,7 +76,7 @@ namespace Hills
             world.RoomFrame(visit,-1,false,0,reduced);
         }
 
-        // The room and field docks can have different centres during one held gesture.
+        // Keep the held gesture tied to the original touch until release.
         Vector2 stickOrigin;
         int stickFinger=-1;
 
@@ -334,7 +334,6 @@ namespace Hills
                -direction.y>=.7f*direction.magnitude)
             {
                 bool held=steering;
-                world.FaceRoomExit(visit.House);
                 Back();
                 steering=held;
                 return;
@@ -538,7 +537,7 @@ namespace Hills
 
         void RoomHud()
         {
-            if(WalkingInCutaway && !confirmSleep && placing==Furnishing.None) WalkControls();
+            if(WalkingHud) { WalkingRoomHud(); return; }
             float x=W/2-182;
             var house=visit.House;
             Card(x,8,364,60);
@@ -560,7 +559,6 @@ namespace Hills
             bool cottage=house.IsHome;
             bool canFurnish=house.RoomOrder==Furnishing.None && still && visit.Count<RoomVisit.Limit;
             bool bed=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Bed;
-            bool shared=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Store;
             float y=H-72;
             if(house.PersonalHome && !confirmSleep)
             {
@@ -597,11 +595,20 @@ namespace Hills
             if(usingRack) { RackHud(x,y,still); return; }
             if(town.GuidingHero && house.Kind==Kind.Tavern && house.Furnished && !house.Suspended &&
                 placing==Furnishing.None && selectedFurniture<0) FestivalHud(x,house);
+            FurnitureActions(x,y,still,cottage,bed,canFurnish);
+        }
+
+        void FurnitureActions(float x,float y,bool still,bool cottage,bool bed,bool canFurnish)
+        {
+            var house=visit.House;
+            bool shared=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Store;
             string activity=BuildingActivity(),stock=SupplyStatus();
             bool fixedChest=house.FixedChest(selectedFurniture);
             bool editable=visit.CanEdit(selectedFurniture);
             bool affordable=town.SparePlanks>0;
             string hint=confirmSleep ? "Village work continues while you sleep." :
+                WalkingHud && placing==Furnishing.Store && !canFurnish ?
+                    (house.RoomOrder!=Furnishing.None ? "Furniture order in progress" : "Room full") :
                 roomHint!="" ? roomHint : placing==Furnishing.Store ?
                     (!affordable ? "Need one spare village plank" : "Public chest · 1 plank · 24 slots") :
                 placing!=Furnishing.None ?
@@ -627,7 +634,7 @@ namespace Hills
             }
             if(placing!=Furnishing.None)
             {
-                if(Button(x+8,y+8,174,placing==Furnishing.Store ? "Build · 1 plank" : "Place bed",true,canPlacePiece && (placing!=Furnishing.Store || affordable),16)) ConfirmPiece();
+                if(Button(x+8,y+8,174,placing==Furnishing.Store ? "Build · 1 plank" : "Place bed",true,canFurnish && canPlacePiece && (placing!=Furnishing.Store || affordable),16)) ConfirmPiece();
                 if(Button(x+188,y+8,168,"Cancel")) CancelPlacement();
                 return;
             }
@@ -668,7 +675,11 @@ namespace Hills
                 if(Button(x+(cottage?116:split?126:8),y+8,cottage?122:split?112:230,affordable ? "Build chest" : "Need 1 plank",true,canFurnish && affordable,16))
                     BeginFurnishing(Furnishing.Store);
             }
-            if(Button(x+244,y+8,112,LeaveBuilding,size:17)) Back();
+            if(WalkingHud)
+            {
+                if(Button(x+244,y+8,112,"Done",size:17)) selectedFurniture=-1;
+            }
+            else if(Button(x+244,y+8,112,LeaveBuilding,size:17)) Back();
         }
     }
 }

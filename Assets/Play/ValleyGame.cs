@@ -217,7 +217,7 @@ namespace Hills
             draggingList=draggingThumb=false;
             if(p==Panel.Requests) requestFromToday=panel==Panel.Lantern;
             if(p==Panel.Mayor) ReadMayorPriority();
-            if(p==Panel.FreeTime) scheduleOrigin=panel is Panel.People or Panel.Mayor ? panel : Panel.Map;
+            if(p==Panel.FreeTime) scheduleOrigin=panel is Panel.People or Panel.Mayor or Panel.Room ? panel : Panel.Map;
             if(p==Panel.Ledger) ReadLedger();
             if(p is Panel.Map or Panel.Construct) ledgerReport=Panel.Map;
             if(panel==Panel.Ledger) ledgerReport=p;
@@ -244,6 +244,7 @@ namespace Hills
         }
         void Map()
         {
+            if(WalkingInCutaway) WalkOutside();
             Open(Panel.Map);
             if(tool==Tool.Decorate) gardenCell=null;
             tool=Tool.Inspect;
@@ -268,7 +269,7 @@ namespace Hills
             {
                 if(profile>=0) profile=-1;
                 else if(ledgerSite>=0) ledgerSite=-1;
-                else Map();
+                else ReturnToWalk();
                 return;
             }
             if(panel==Panel.Families && page==1) { page=0; return; }
@@ -279,9 +280,11 @@ namespace Hills
             if(skyMenu) { skyMenu=false; return; }
             if(choosingTarget || resourceCell.HasValue || pickedNeighbour!=null) { ClearWorldChoice(); return; }
             if(panel==Panel.Lantern) { LeaveInnPage(); return; }
-            if(panel==Panel.PersonalMeals) { CloseTrail(); return; }
+            if(panel==Panel.PersonalMeals) { trailPage=TrailPage.Walk; ReturnToWalk(); return; }
             if(panel==Panel.Map && trailPage==TrailPage.Found && placingHall) { trailPage=TrailPage.Walk; return; }
-            if(panel==Panel.Map && MeadowControls && ActionMenu) { BackFromActions(); return; }
+            if(WalkingHud && orders) { orders=false; return; }
+            if(WalkingHud && choosingWork) { choosingWork=false; return; }
+            if(MapControls && MeadowControls && ActionMenu) { BackFromActions(); return; }
             if(panel==Panel.Map && town.SoloJourney && (trailPage!=TrailPage.Walk || target.HasValue)) { CloseTrail(); return; }
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
             if(panel==Panel.Construct && expandedPlan>=0) { ExpandPlan(-1); return; }
@@ -325,6 +328,7 @@ namespace Hills
             if(panel==Panel.Room && usingRack) { LeaveRack(); return; }
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }
             if(panel==Panel.Room && confirmSleep) { confirmSleep=false; return; }
+            if(WalkingHud) { Map(); Deselect(); return; }
             if(panel==Panel.Room) { if(!ManagingBuilding) world.ShowOutside(); visit=null; Map(); Deselect(); return; }
             if(panel==Panel.Power) { Open(Panel.Construct); return; }
             if(panel==Panel.Mine) { town.Surface(); Map(); return; }
@@ -334,7 +338,7 @@ namespace Hills
             if(neighbourPage>=0) { neighbourPage=-1; return; }
             if(choosingWork) { choosingWork=false; return; }
             if(!playing) Open(Panel.Title);
-            else if(panel!=Panel.Map || tool!=Tool.Inspect) Map();
+            else if(panel!=Panel.Map || tool!=Tool.Inspect) ReturnToWalk();
             else if(Personal && gardenTool!=PlotKind.Walk) Choose(PlotKind.Walk);
             else if(site!=-1 || follow!=-1 || salvageGate.HasValue) CloseInspector();
             else Settings();
@@ -605,6 +609,12 @@ namespace Hills
                 return;
             }
             if(panel==Panel.Title && daylight>ButtonsAt && !ScreenActionFocused && Input.GetKeyDown(KeyCode.Return)) EnterValley();
+            if(WalkingHud && (orders || MeadowControls && ActionMenu)) { stickInput=Vector2.zero; steering=false; return; }
+            if(WalkingHud && requested.action!=MapCommand.None)
+            {
+                ConsumeMapCommand();
+                return;
+            }
             if(panel is Panel.Mine or Panel.Room or Panel.Knowledge or Panel.Cave)
             {
                 if(panel==Panel.Room || panel==Panel.Cave)
@@ -670,7 +680,7 @@ namespace Hills
             RefreshScreen();
             float dt=Min(.1f,Time.unscaledDeltaTime);
             if(panel==Panel.Title && !reduced) daylight+=dt;
-            if(panel!=Panel.Map) journalPress=0;
+            if(!MapControls) journalPress=0;
             if(visit!=null && !ManagingBuilding) world.AnimateChest(panel==Panel.Chest ? selectedFurniture : -1,dt,reduced);
             UpdateMusic(dt,playing,music);
             if (playing) world.UpdateAtmosphere(dt,reduced,nature);
@@ -688,7 +698,13 @@ namespace Hills
         {
             float seconds=paused ? 0 : town.FightingFish ? dt : dt*speed;
             var input=new FrameInput(this);
-            if(input.Drive!=Vector2.zero || town.HasTarget || panel!=Panel.Map || orders || site>=0 || follow>=0) { choosingWork=false; neighbourPage=-1; ClearWorldChoice(); }
+            if(!MapControls || input.Drive!=Vector2.zero || WalkingHud && stickInput!=Vector2.zero ||
+                town.HasTarget || orders || site>=0 || follow>=0)
+            {
+                choosingWork=false;
+                neighbourPage=-1;
+                ClearWorldChoice();
+            }
             if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
             if(panel==Panel.Room && WalkingInCutaway && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
@@ -905,19 +921,6 @@ namespace Hills
         {
             get
             {
-                if(panel==Panel.Room)
-                {
-                    if(W/2-182>=136) return new Vector2(70,H-70);
-                    if(visit?.House.PersonalHome==true)
-                    {
-                        bool twoRows=selectedFurniture<0 && town.AtCabin(visit.House) &&
-                            (town.SoloJourney || visit.House.CabinFurnished);
-                        return new Vector2(70,H-(twoRows ? 191 : 137));
-                    }
-                    if(visit?.HunterPresent==true || visit?.SurveyorPresent==true) return new Vector2(70,H-215);
-                    // The furnishing bar starts 120 units above the bottom. Leave eight beyond the rim.
-                    return new Vector2(76,H-120-57-8);
-                }
                 if(panel==Panel.Cave) return new Vector2(70,H-70);
                 if(MeadowControls) return new Vector2(70,H-70);
                 bool aboveSlots=Personal && (!town.SoloJourney || JourneyDockVisible) && QuickStart()-5<136;
