@@ -18,3 +18,7 @@ The player SHALL enter a painted room by choice at the inn and retain the establ
 #### Scenario: Walk to inn
 - **WHEN** Runa follows the walking route to the inn gate
 - **THEN** she uses walking speed and gait until arrival or cancellation, and taking direct control restores normal running
+
+#### Scenario: Choose the playing mat
+- **WHEN** Runa is seated and selects the exposed stones or the equivalent labelled game action
+- **THEN** the current round opens without taking a stone, and remaining stones stay in sync after a move and a return
