@@ -559,7 +559,7 @@ namespace Hills
                     if(ActionAt(r,"Work · "+w.Name)) { benefitWorker=w; return; }
                 }
                 Label(x+width-96,top+3,94,25,w==null ? "Child" : $"{saving}% less ›",15,true,saving>15 ? Gold : Cream);
-                Label(x+width-96,top+27,94,25,reason,14);
+                Label(x+width-96,top+27,94,25,reason,Measure(reason,14,94).y>22 ? 12 : 14);
             }
             Label(x,y+291,width,28,town.ColdWork ? "Cold night · Work bonus paused" :
                 showComfort ? "Furniture +5% · Shared loaf +5% until supper" :
