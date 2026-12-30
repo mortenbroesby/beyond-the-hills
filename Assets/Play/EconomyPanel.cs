@@ -72,13 +72,16 @@ namespace Hills
             Label(x,y+68,width,58,"“I’m a carpenter. My cousin is my apprentice. Could we live here?”",16);
             Label(x,y+128,width,34,"20% less time on hammer work",16,true,Gold);
             Rule(x,y+167,width);
-            Label(x,y+170,width,35,town.WelcomeIssue=="" ? "A home and supper are ready." : town.WelcomeIssue,16);
+            string issue=town.WelcomeIssue;
+            Label(x,y+170,width,35,issue=="" ? SiteName(town.SharedHome)+" · Supper ready" : issue,16);
+            int carpenter=town.Adults;
             bool near=!Personal || town.AtSquare;
-            if(Button(x,y+207,width,"Offer a home together",true,near && town.WelcomeIssue=="",17,48) &&
+            if(Button(x,y+207,width,"Offer a home together",true,near && issue=="",17,48) &&
                 town.SettlePair(Personal))
             {
                 world.AddFigures();
-                Map();
+                if(!Personal && town.Workers[carpenter].Task==Work.Visit) SelectWorker(carpenter);
+                else Map();
                 if(Save()) Notice(lead+" and "+junior+" moved in");
                 return;
             }

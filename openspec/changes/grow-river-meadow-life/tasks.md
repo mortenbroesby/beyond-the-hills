@@ -22,8 +22,8 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 - [x] 2.2 As an observer I can follow a household through a whole day.
   - [x] 2.2.1 Trace waking, work, breaks, children playing, supper, an inn visit with friends and returning home.
   - [x] 2.2.2 Compare a busy shift, rain and an idle day. Preserve essential deliveries and leave time for leisure.
-- [ ] 2.3 As a planner I can watch a family settle.
-  - [ ] 2.3.1 Complete a cottage, observe move-in and personal touches, then verify private possessions and relationships after restore.
+- [x] 2.3 As a planner I can watch a family settle.
+  - [x] 2.3.1 Complete a cottage, observe move-in and personal touches, then verify private possessions and relationships after restore.
 
 ## M3 · Work I can read from the world (02, 12, 17, 20, 24, 27)
 
@@ -144,3 +144,13 @@ Next question for 2.3 — can the player see who moved in, recognise their windo
 4. Reproduce the seed 3 approach and check visible foot positions, wall clearance and stride limits across seeds at the meeting and after restore.
 5. Compare the waiting and walking origins and use the standard arrival displacement bound after collision correction.
 6. Check the first meeting label for housemates and unrelated neighbours, including the illustrated neighbour book after restore.
+
+Use Unity 6000.3.31f1 ProofMac with `-valleyScenario travelling-family`. Play → River Meadow → Normal → Start with a village. The replay starts with the 40% frame. At the second morning compare the [empty cottage](../../../captures/SettleTogether/EmptyCottage.png) and the [numbered offer](../../../captures/SettleTogether/FamilyOffer.png). Shelter the visitors, restore and offer a permanent home. Watch [the walk](../../../captures/SettleTogether/NewNeighbours.png), close the card and compare the [doorstep](../../../captures/SettleTogether/Settled.png) with [the same home on reload](../../../captures/SettleTogether/SettledAgain.png). The shutters and flowers remain. The [illustrated book](../../../captures/SettleTogether/Cousins.png) shows Tor and Lykke’s household and first recorded meeting. The public start shuffles names.
+
+Run `dotnet run --project Tests -c Release`. The suite passed. VillageScenarioChecks covers an unavailable bed, insufficient food, actual arrival and one meeting. A separate two-stone and one-plank test load stays in the corresponding personal packs after restore without changing public counts. These are sample inputs added by the tests. The game grants no welcome goods.
+
+The original seed 3 walk placed the carpenter’s feet near the hall at z 0.71 while the logical meeting took place at z −5. Both feet now arrive. ReachFrontDoor checks the first ten seconds from admission at 20 Hz on Normal Meadow seeds 0–5, including stride and wall checks. A local comparison of seeds 0–63 with highlands enabled also found both arrivals within one tile per axis, no wall hits and no tick over 0.28 tiles. No route deadlines or travel costs changed.
+
+The travelling-family, personal-welcome and dock scenarios passed at 390×844, 844×390 and 1280×720. The square and book contain their actions. The personal route walks to the square, verifies that the offer is pending and confirms that Runa remains under player control after admission. The thumb moves and returns inside the fixed dock before and after founding on both phone layouts. Desktop uses the action bar. The 390×844 recovery replay rejected a foreign build and recovered the current checkpoint. Wish and household-day also passed with the illustrated book. These were scripted Mac windows. Physical touch, web and unaided play remain in M8.
+
+Next question for 3.1 — can a spectator trace the contents of a cart from the field to a real supper without opening a panel?

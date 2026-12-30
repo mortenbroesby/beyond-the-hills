@@ -57,7 +57,7 @@ namespace Hills
             if(w.Task==Work.FetchHall) return "Collecting logs for the hall.";
             if(w.Task is Work.FetchLog or Work.HaulLog) return "Supplying the sawmill with logs.";
             if(w.Task==Work.Back) return w.Cargo!=Good.None ? "Taking supplies to the hall." : "Heading back to the village.";
-            if(place!=null && w.Task is Work.Rest or Work.Sleeping) return "Home · "+SiteName(place);
+            if(place!=null && (w.Task is Work.Rest or Work.Sleeping || w.Task==Work.Visit && place==town.HomeOf(w))) return "Home · "+SiteName(place);
             if(place!=null) return (place.Complete ? "Workplace · " : "Building ")+SiteName(place);
             return w.Task is Work.Rest or Work.Sleeping ? "Resting before the next shift." : town.Mood(w);
         }
