@@ -432,3 +432,9 @@ Checked the cart wheels, gate and apron bounds and inspected eight bearings per 
 The focused simulation test caught “Two beds” at a finished longhouse before the fix. The Release suite passed afterward. ProofMac `home-fittings` and `dock` passed at 1280×720, 390×844 and 844×390. Reviewed eight bearings per home and size, plus joystick rest, drag and release before and after founding. The home check isolates zero and one resident between ticks, then restores the actual pair for the one-plank order. Both loaded and furnished saves recovered. Only the handoff issued a table sound. Checked the household, Meals and homes, Back and cancelled demolition. Scripted Mac windows and mixer requests only. No Web, device or speaker test.
 
 Desktop regressions passed for `homes`, `large-homes`, `home-life`, `joinery`, `service-work`, `travelling-family`, `bridge-margin` and `household-day`. W3 continues with the riverside sauna and power.
+
+### Riverside sauna within W3
+
+- [ ] J1 Follow social time from the approach through seating and normal departure. Check one local contact on first occupancy.
+- [ ] J2 Restore a seated pair and close the sauna. Compare muted, distant, paused, skipped and reduced arrivals without delayed sound.
+- [ ] J3 Inspect the jetty at desktop and both phone sizes. Replay services and bridge clearance.

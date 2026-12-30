@@ -215,3 +215,9 @@ The large-home dining set currently sits directly on the ground near the walking
 The live construction trace shows two occupants and six beds in each large home but dispatch writes “Two beds”. Use the existing capacity value for the status. Keep the inspector’s separate count of occupied and total beds. Check the home and Back, plus the dock before and after founding. No layout or input change is needed.
 
 The baseline family cottage, longhouse and loft screenshots show Suspend because a numeric comparison sends all later building kinds to the trade controls. Limit those controls to their four trades. Reuse the turf cottage inspector with residents, furnishings, Meals and homes and the existing demolition confirmation. Identify households larger than the four-name space without implying everyone is listed. Use “homes” in the carpenter’s empty state. Recheck order, Back, repeat selection and the adjacent demolition action. Keep construction suspension and the personal controls.
+
+### W3 · Sauna visits
+
+The packaged barrel-sauna replay shows an empty deck, two guests with a lit door and steam, then suspension. It skips the journey between the first two views and ends without an ordinary departure. Follow the actual walk from the pre-visit checkpoint. Compare both endings, including recovery while seated.
+
+Use the existing service light transition and local trade mixer for one short non-musical hiss at the vent. Ignore initial samples, repeated refreshes, reduced motion, muted or distant arrivals, pause and skipped time. Consume the transition even when inaudible. A second guest joining a lit sauna is part of the same visit. No new simulation or save fields.
