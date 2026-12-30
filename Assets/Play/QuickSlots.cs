@@ -6,6 +6,7 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         const int QuickCount=6;
+        bool ShowSlotKeys => !Input.touchSupported && !ShowProofStick;
         // Grain is the largest stack. Larger values still display in full.
         static readonly string[] slotNumbers=new string[51];
         static string SlotNumber(int value) => (uint)value<slotNumbers.Length
@@ -56,7 +57,7 @@ namespace Hills
             else Outline(r,chosen ? Pine : Ink,chosen ? Gold : Line,12,chosen ? 3 : 1);
             float size=Min(r.width,r.height)-9;
             ItemPicture(item,r.center.x-size/2,r.center.y-size/2-1,size);
-            if(quick)
+            if(quick && ShowSlotKeys)
             {
                 if(!item.Empty) Box(new Rect(r.x+2,r.y+2,15,17),Ink,4);
                 Label(r.x+(item.Empty ? 0 : 2),r.y+(item.Empty ? -1 : 1),item.Empty ? r.width : 15,
