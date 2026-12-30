@@ -47,15 +47,16 @@ namespace Hills
         bool WorkButton(Rect r,string title,NearbyActionTarget t,bool primary,string result=null)
         {
             ActionPlate(r,r.Contains(pointer),primary);
+            string caption=primary && !fieldKit && !Input.touchSupported && !ShowProofStick ? title+"  [F]" : title;
             if(fieldKit && result!=null)
             {
-                Label(r.x+2,r.y+4,r.width-4,32,title,14,true,Ink);
+                Label(r.x+2,r.y+4,r.width-4,32,caption,14,true,Ink);
                 Label(r.x+3,r.y+35,r.width-6,38,result,13,true,Ink);
             }
-            else if(result==null) Label(r.x,r.y,r.width,r.height,title,16,true,primary ? Ink : Cream);
+            else if(result==null) Label(r.x,r.y,r.width,r.height,caption,16,true,primary ? Ink : Cream);
             else
             {
-                Label(r.x,r.y+4,r.width,29,Input.touchSupported || ShowProofStick ? title : title+"  [F]",18,true,Ink);
+                Label(r.x,r.y+4,r.width,29,caption,18,true,Ink);
                 Label(r.x,r.y+30,r.width,24,result,14,true,Ink);
             }
             return ActionAt(r,title,subject:t) && !steering && !pinching && !dragging && stickInput==Vector2.zero;
@@ -137,7 +138,7 @@ namespace Hills
                 zones.Add(new Rect(3,H-130,W-6,126));
             }
             zones.Add(new Rect(DockLeft,H-150-rise,DockWidth,146+rise));
-            Rule(DockLeft,H-82,DockWidth-(rise>0 ? 6 : 77));
+            Rule(DockLeft,H-82,DockWidth-(fieldKit ? 77 : 6));
         }
 
         Rect KitAction => new Rect(W-84,H-(town.SoloJourney ? 114 : 155),77,77);
@@ -160,9 +161,11 @@ namespace Hills
 
         void SelectionHeading(float x,float y,float width,MarkArt icon,string title,string note)
         {
-            Outline(new Rect(x+5,y+2,50,50),Pine,Brass,25);
-            ActionIcon(x+9,y+6,42,icon);
-            float left=x+59,span=width-64;
+            // Leave room for the curve under the left shoulder of the portrait header.
+            float span=Min(width-84,156);
+            float left=x+(width-span+62)/2;
+            Outline(new Rect(left-58,y+4,46,46),Pine,Brass,23);
+            ActionIcon(left-55,y+7,40,icon);
             Label(left,y,span,25,title,18,true,Gold,titleFont);
             Label(left,y+23,span,32,note,14,true,Cream);
         }
@@ -225,8 +228,7 @@ namespace Hills
             personalTray=true;
             if(inspect)
             {
-                if(MeadowControls) KitFrame(58);
-                else HudPanel(x,H-206,width,199);
+                KitFrame(58);
                 if(action is NearbyActionTarget target)
                 {
                     var (icon,name)=target.IsFish ? (MarkArt.Fish,"Fishing spot") :
@@ -269,7 +271,8 @@ namespace Hills
                 if(!work.Ready || !settled || outOfView)
                 {
                     zones.Add(hit);
-                    Label(hit.x+2,hit.y,hit.width-4,hit.height,result ?? WorkVerb(work),14,true,Cream);
+                    if(inspect) Outline(hit,Ink,Line,14);
+                    Label(hit.x+2,hit.y,hit.width-4,hit.height,inspect ? WorkVerb(work) : result ?? WorkVerb(work),14,true,Cream);
                 }
                 else if(WorkButton(hit,WorkVerb(work),work,true,inspect ? null : result))
                 {
