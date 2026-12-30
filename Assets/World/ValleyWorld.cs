@@ -198,7 +198,11 @@ namespace Hills
             RunQuarries(delta,reduced);
             BeginResidentSample();
             Animate(delta,reduced);
-            if(layout==null) ShowChildren();
+            if(layout==null)
+            {
+                ShowChildren();
+                FinishSupperFrame();
+            }
             EndResidentSample();
         }
 

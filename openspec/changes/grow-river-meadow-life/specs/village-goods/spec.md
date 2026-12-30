@@ -42,3 +42,16 @@ A visible food delivery and meal SHALL correspond to actual custody and serving 
 - **WHEN** supper is allocated with enough food or with a shortage
 - **THEN** collection corresponds to the actual diners and their recorded portions, including children and mixed meals
 - **AND** a resident who missed the meal receives no visible portion
+
+### Requirement: See the last handoff at supper
+
+The game SHALL show actual supper portions near their diners while preserving existing work, stock, priorities and control.
+
+#### Scenario: Serve a household
+- **WHEN** supper is served while a child is playing and neighbours are idle or hauling
+- **THEN** the child stays visible for collection, free hands lift the recorded meal, and the hauler keeps the same cargo and route
+- **AND** no portion appears for Runa or an unfed diner
+
+#### Scenario: Pause at collection
+- **WHEN** a player pauses, restores, mutes sound or reduces motion during collection
+- **THEN** the presentation follows the saved meal and tick without a second sound or spend, respects mute and reduced motion and clears after the interval

@@ -28,7 +28,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 ## M3 · Work I can read from the world (02, 12, 17, 20, 24, 27)
 
 - [ ] 3.1 As a spectator I can follow dinner without opening a panel.
-  - [ ] 3.1.1 Show binding wheat, loading a cart, unloading, grinding, kneading, baking, displaying loaves and collecting supper with matching motion and sound.
+  - [x] 3.1.1 Show binding wheat, loading a cart, unloading, grinding, kneading, baking, displaying loaves and collecting supper with matching motion and sound.
   - [ ] 3.1.2 Pause before each handoff. Reconcile every physical load with storage, in-transit goods and actual diners.
   - [ ] 3.1.3 Audit every other workplace for distinguishable waiting, active, finished and blocked states. Close gaps with tools, cargo and sound.
 - [ ] 3.2 As a player I can solve a stalled delivery from the map.
@@ -217,3 +217,15 @@ The same Unity 6000.3.31f1 ProofMac build passed `interior-work`, `room-supplies
 **Player.** The packaged Mac replay starts with Play → River Meadow → Start with a village → I’ll build. It supplies planks to isolate siting, checks the margin while a builder carries the order, then shows a [refused cottage](../../../captures/BridgeMargin/TooClose1280.jpg), the [first legal yard](../../../captures/BridgeMargin/ClearPlan1280.jpg) and [the finished bank](../../../captures/BridgeMargin/Completed.jpg). The player kept the stock and site count through two rejected orders, completed the legal cottage, saved, resumed and [crossed on foot](../../../captures/BridgeMargin/Walk1280.jpg). The Mac player passed at 390×844, 844×390 and 1280×720. The dock checks covered the joystick at rest, during a drag and after release on both sides of founding. Run `-valleyScenario bridge-margin` to repeat the wide crossing. At row 6 the centre is x=12 and the first ramp is x=8. The yard ending at x=6 is blocked. The yard ending at x=5 leaves x=6 and x=7 clear. Eight map angles were inspected. The short crossing also passed at all three window sizes before switching the replay to the public village start. These are scripted windows, without physical touchscreen or Web verification.
 
 **Fixture changes.** The crowded village and workshop demonstrations use an already settled Normal valley with a crossing outside the eastern lane. Easy starts retain their original crossing. In seed 10 the changed autonomous layout gave 42 walking ticks on day five and 298 on day six. The replay now observes the same 90-second midday window on day six with the original threshold and save comparison.
+
+### Supper collection checks within 3.1.1
+
+- [x] S1 Sample the roll of diners and show the correct meal or empty gesture without changing work or stock.
+- [x] S2 Check the doorstep, adult hands, loaded worker and sound through service, pause, recovery and dismissal.
+- [x] S3 Replay mixed meals and shortage from phone and desktop windows. Inspect bearings, motion and existing bread and household journeys.
+
+**Playback.** Run the packaged Mac player with `-valleyScenario supper-plates` and `-valleyProof`. Compare the [pinwheel before supper](../../../captures/BreadJourney/SupperBefore.jpg) with the [child’s serving](../../../captures/BreadJourney/SupperChild.jpg). The household runs to 19:59, then the fixture supplies one fish, one smoked portion, berries, roots and two loaves. All seven ate. [Restoring the same tick](../../../captures/BreadJourney/SupperRestored.jpg) repeated neither the sound nor the meal. With [one fish left](../../../captures/BreadJourney/SupperLastFish.jpg), the child ate and [six adults missed supper](../../../captures/BreadJourney/SupperEmpty.jpg).
+
+**Hands and loads.** In separate controlled scenes eight neighbours [lifted their bowls](../../../captures/BreadJourney/SupperLift.jpg) from four loaves. Both palms followed the rim. [Packed portions](../../../captures/BreadJourney/SupperPacked.jpg) left all four loaves in store. The [porter](../../../captures/BreadJourney/SupperPorter.jpg) kept both hands on the handles and flour in the cart. The serving is a record of food already allocated. It cannot be moved into stock.
+
+**Scope.** The player passed at 390×844, 844×390 and 1280×720. The [front of the hall](../../../captures/BreadJourney/SupperTable8.jpg) shows the meal clearly. The roof hides diners from behind. Checked eight angles at the hall and cart, reduced motion, mute, pause, recovery and dismissal. Replayed bread-shift, grain-bind, bread-work, food-cart, household-day, childhood and meals on desktop. Audio checks cover local playback triggers. Speaker balance, physical touch and Web were not tested. See 3.1.2 for exact transfer counts.
