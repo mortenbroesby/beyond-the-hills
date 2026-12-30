@@ -105,7 +105,7 @@ Shader "Valley/Cave" {
     float3 q=p-_Door;
     float3 doorway=float3(dot(q.xz,float2(.8,-.6)),q.y,dot(q.xz,float2(.6,.8)));
     float shade=saturate(1-dot(q,q)*.045);
-    c*=1-shade*float3(.44,.39,.27);
+    c*=1-shade*float3(.56,.51,.41);
     float3 offset=float3(abs(doorway.x)-1.29,doorway.y+.44,doorway.z+.24);
     float crystal=saturate(1-dot(offset,offset)*.36);
     float3 tint=doorway.x<0 ? float3(.04,.38,.67) : float3(.43,.11,.73);

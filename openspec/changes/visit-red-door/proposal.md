@@ -22,3 +22,5 @@ Replace remote entry with a crystal-lit round red door in the mine. Use the appr
 Repair the visible gaps and intersecting rock around the round door where the raised surround meets the gallery wall and floor.
 
 Give the threshold a slightly darker, more mysterious atmosphere with restrained reflected crystal colour.
+
+Deepen the existing shadow immediately outside the door so the crystal reflections stand out from the stone.
