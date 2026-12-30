@@ -87,3 +87,7 @@ Let nearby players hear work progress at the trestle and a shell coming down. Pr
 ### W3 construction stops
 
 The stopped foundation in the trestle replay looks like a pause between deliveries. Let players distinguish a suspended yard from a shortage and an approaching delivery with the existing timber stands. Preserve decisions 12, 17 and 27, costs, supply protection, clearing, routes and the bridge margin.
+
+### W3 · Nils's watermill
+
+Let Runa see the miller's gift, a working order and flour left for pickup from outside. Preserve the independent mill story under decisions 8, 16, 20 and 27, including explicit repair, gift, agreement, payment and collection. Leave the owner's timing and reward review open.

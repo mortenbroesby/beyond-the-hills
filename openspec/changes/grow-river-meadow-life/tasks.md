@@ -347,3 +347,9 @@ ProofMac passed trestle at 1280×720, 390×844 and 844×390. Desktop worker-moti
 ProofMac yard-stops passed at 1280×720, 390×844 and 844×390. Used a controlled plot to check both meshes, ground, gate clearance and footprint corners in all four facings of the 20 build menu types. The separate clearing and replacement checks cover reservation and cancellation. The opening hall is outside that sweep.
 
 Passed dotnet run --project Tests -c Release and desktop trestle, bridge-margin, workshop-stops, service-work, orientation, crew and hillside. No Web or physical device checks. W3 and W4 remain open.
+
+### Independent mill within W3
+
+- [ ] N1 Follow the letter and lost hub through both timber routes, inspect the repaired wheel and collect the first gift.
+- [ ] N2 Watch the paid order at the door, including motion, sound controls, checkpoint recovery, a full pack, pickup and delivery.
+- [ ] N3 Compare four bearings and intermediate angles at desktop and phone sizes. Replay affected work and the bridge margin.
