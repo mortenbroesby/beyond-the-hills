@@ -247,9 +247,9 @@ namespace Hills
             {
                 if(!report) WorkshopPicture(s.Kind,new Rect(x+2,header+6,76,76),s);
                 // Keep the native target larger than the visible brass badge.
-                Outline(new Rect(x+50,header+51,34,34),FjordInk,Gold,17,1.5f);
-                ActionIcon(x+54,header+55,26,MarkArt.Door);
-                SiteButton(MapCommand.Inside,x+43,header+44,44,"Inside");
+                Outline(new Rect(x+46,header+50,34,34),FjordInk,Gold,17,1.5f);
+                ActionIcon(x+50,header+54,26,MarkArt.Door);
+                SiteButton(MapCommand.Inside,x+41,header+44,44,"Inside");
             }
             else if(!report) WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             void WelcomeButton()

@@ -160,7 +160,6 @@
     border-width: 0;
     border-radius: 22px;
     color: transparent;
-    text-shadow: none;
 }
 .site-action.door-target:hover { background-color: rgba(255,230,167,0.12); }
 .site-action.door-target:active { background-color: rgba(3,14,23,0.25); }
