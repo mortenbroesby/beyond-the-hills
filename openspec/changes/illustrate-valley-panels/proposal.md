@@ -12,3 +12,6 @@ The owner selected the painted smith, ledger and campfire and asked to carry the
 ## Impact
 
 Presentation and packaged proof only. Keep the existing decisions 18, 20 and 27, village goods accounting, the Register and the current cooking, smith and friendship rules. No added purchases, gifts, dialogue state or time costs.
+
+## Planning books
+Give research, village management and construction a shared painted treatment. Make the current subject, selected study, building state and return route readable at phone size without changing any decision.
