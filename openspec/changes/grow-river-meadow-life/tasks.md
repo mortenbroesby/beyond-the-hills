@@ -425,3 +425,4 @@ Checked the cart wheels, gate and apron bounds and inspected eight bearings per 
 - [ ] H2 Follow the carpenter to all four homes. Verify payment, loaded and delivered recovery, local contact, table support and unchanged beds.
 - [ ] H3 Check evening smoke, reduced motion and eight bearings at desktop and phone sizes. Replay existing home, service, arrival and bridge checks.
 - [ ] H4 Check the completed capacity status, household inspector and return to the map. Review the dock before and after founding.
+- [ ] H5 Compare the completed home controls across all four kinds. Order the set through the carpenter, open Meals and homes, return, reopen and cancel demolition without spending.

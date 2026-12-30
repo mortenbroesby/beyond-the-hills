@@ -41,3 +41,9 @@ Village homes SHALL show occupancy, shared living and delivered furniture indepe
 #### Scenario: Confirm capacity
 - **WHEN** a player finishes a longhouse or loft and two people move in
 - **THEN** its completed status reports six beds and its inspector distinguishes occupancy from capacity
+
+#### Scenario: Check the family after delivery
+- **WHEN** a planner selects any completed village home
+- **THEN** the inspector reports the household and table, with Meals and homes instead of Suspend
+- **AND** opening Meals and homes and returning keeps the same home selected without changing its occupants or stock
+- **AND** demolition still requires a separate confirmation
