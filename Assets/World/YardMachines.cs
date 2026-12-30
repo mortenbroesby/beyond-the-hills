@@ -314,6 +314,29 @@ namespace Hills
 #endif
 
 #if VALLEY_PROOF
+        internal int FuelSounds => tradeVoices[(int)TradeSound.Fuel].Played;
+
+        internal void CheckFuelRack(YardMachine m,WorkshopStop stop)
+        {
+            var rig=machinery[connectedMachines.IndexOf(m)];
+            bool stand=rig.Stand && rig.Stand.gameObject.activeInHierarchy;
+            if(stand!=(stop!=WorkshopStop.None) || stand && rig.Stand.sharedMesh!=
+                (stop==WorkshopStop.Suspended ? rackClosed : rackBlocked) || rig.Logs.Length!=m.LogLimit)
+                throw new System.Exception("Rack state "+m.Kind+" "+stop);
+            for(int i=0;i<rig.Logs.Length;i++)
+                if(rig.Logs[i].gameObject.activeInHierarchy!=(i<m.Logs))
+                    throw new System.Exception("Rack count "+m.Logs);
+            if(stand)
+            {
+                var t=rig.Stand.transform;
+                var b=rig.Stand.sharedMesh.bounds;
+                var edge=t.localPosition+Vector3.Scale(t.localScale,b.max);
+                var front=t.localPosition+Vector3.Scale(t.localScale,b.min);
+                if(edge.x>1 || front.x< -1 || front.z< -1 || front.y<0)
+                    throw new System.Exception("Rail outside rack "+front+" "+edge);
+            }
+        }
+
         internal (int wire,int gear,int release) WindingSounds =>
             (tradeVoices[(int)TradeSound.Ratchet].Played,tradeVoices[(int)TradeSound.Plane].Played,
                 tradeVoices[(int)TradeSound.Release].Played);
@@ -335,6 +358,53 @@ namespace Hills
         }
 #endif
 
+        Mesh rackClosed,rackBlocked;
+
+        void ShowMachineStop(MachineRig rig,WorkshopStop stop)
+        {
+            if(stop==WorkshopStop.None)
+            {
+                if(rig.Stand) rig.Stand.gameObject.SetActive(false);
+                return;
+            }
+            bool bench=rig.Kind==Machine.Workshop;
+            var mesh=bench ? StandMesh(stop) : stop==WorkshopStop.Suspended ?
+                (rackClosed??=Keep(new BuildingModel().StopStand(true,true))) :
+                (rackBlocked??=Keep(new BuildingModel().StopStand(false,true)));
+            if(!rig.Stand)
+            {
+                rig.Stand=Draw(bench ? "Workshop stand" : "Rack rail",mesh,figureWood,rig.Pad).GetComponent<MeshFilter>();
+                var t=rig.Stand.transform;
+                if(bench) t.localPosition=new Vector3(.43f,.104f,-.68f);
+                else
+                {
+                    bool boiler=rig.Kind==Machine.Boiler;
+                    t.localPosition=new Vector3(boiler ? BuildingModel.RackX(rig.Twin) : .435f,
+                        rig.Twin ? .34f : .064f,-.969f);
+                    t.localScale=new Vector3((boiler ? .183f : .31f)/.244f,.72f,.28f);
+                }
+            }
+            else
+            {
+                if(rig.Stand.sharedMesh!=mesh) rig.Stand.sharedMesh=mesh;
+                rig.Stand.gameObject.SetActive(true);
+            }
+        }
+
+        void FuelRack(MachineRig rig,YardMachine m)
+        {
+            var stop=town.FuelStop(m);
+            if(rig.Stop!=stop) ShowMachineStop(rig,stop);
+            rig.Stop=stop;
+            // A cold generator can burn the new log before the next frame.
+            int energy=m.Fuel+m.Logs*Town.LogEnergy;
+            if(rig.Order==m && energy>rig.Remaining)
+                TradeContact(TradeSound.Fuel,new Vector2(m.X+.5f,m.Z+1),null);
+            rig.Order=m;
+            rig.Remaining=energy;
+            for(int i=0;i<rig.Logs.Length;i++) rig.Logs[i].gameObject.SetActive(i<m.Logs);
+        }
+
         void WindBatch(MachineRig rig,YardMachine m,bool reduced)
         {
             var stop=town.EngineeringStop(m);
@@ -342,24 +412,7 @@ namespace Hills
                 rig.Stop==stop && rig.Steady==reduced) return;
             rig.Steady=reduced;
             rig.Stop=stop;
-            if(stop==WorkshopStop.None)
-            {
-                if(rig.Stand) rig.Stand.gameObject.SetActive(false);
-            }
-            else
-            {
-                var mesh=StandMesh(stop);
-                if(!rig.Stand)
-                {
-                    rig.Stand=Draw("Workshop stand",mesh,figureWood,rig.Pad).GetComponent<MeshFilter>();
-                    rig.Stand.transform.localPosition=new Vector3(.43f,.104f,-.68f);
-                }
-                else
-                {
-                    if(rig.Stand.sharedMesh!=mesh) rig.Stand.sharedMesh=mesh;
-                    rig.Stand.gameObject.SetActive(true);
-                }
-            }
+            ShowMachineStop(rig,stop);
 
             // Set up the requested spindle while waiting. Only paid work advances it.
             bool wire=m.Batch==HandBatch.Wire;
@@ -399,6 +452,7 @@ namespace Hills
                 var rig=machinery[i];
                 var m=connectedMachines[i];
                 bool powered=town.MachinePowered(m);
+                if(rig.Logs!=null) FuelRack(rig,m);
                 if(m.Kind is Machine.Boiler or Machine.Engine or Machine.Dynamo)
                 {
                     RunSteam(rig,m,powered,dt,reduced);
@@ -419,7 +473,6 @@ namespace Hills
                 }
                 if(m.Kind==Machine.Generator)
                 {
-                    for(int j=0;j<rig.Logs.Length;j++) rig.Logs[j].gameObject.SetActive(j<m.Logs);
                     rig.Level.gameObject.SetActive(powered || m.Fuel>0);
                     rig.Level.localScale=new Vector3(1,powered ? 1 : (float)m.Fuel/Town.LogEnergy,1);
                 }

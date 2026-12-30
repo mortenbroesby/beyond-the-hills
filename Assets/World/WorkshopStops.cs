@@ -6,13 +6,20 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
-        internal Mesh StopStand(bool closed)
+        internal Mesh StopStand(bool closed,bool rack=false)
         {
             // One pair of oak trestle feet. Iron shoes and braces hold the
             // posts clear of wet ground. Both sides have painted end bands.
             for(int side=-1;side<=1;side+=2)
             {
                 float x=.244f*side;
+                if(rack)
+                {
+                    // The existing rack uprights take the bolts in place of the trestle feet.
+                    for(int i=closed ? -1 : 0;i<=1;i+=2)
+                        Post(x,.388f+i*x*Tan(32*Deg2Rad),.142f,.034f,.038f,.29f,Iron);
+                    continue;
+                }
                 Post(x,.033f,0,.097f,.066f,.32f,Bark);
                 Post(x,.32f,0,.067f,.56f,.071f,Weather(Pine));
                 Post(x,.096f,0,.076f,.065f,.08f,Iron);
