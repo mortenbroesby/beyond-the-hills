@@ -13,3 +13,11 @@ Use existing painted icons and portrait assets. Keep the joystick base fixed and
 ## Risks / Trade-offs
 
 Verify short screens, busy controls, drag cancellation and final slot access. Classic scenarios retain their own commands.
+
+## Phone joins · decisions 01 and 27
+
+Give the joined clock and navigation a common outer stroke. Align the role switch with its right edge and draw one separator. Retain the full role target and gesture handling. Follow the fixed stick with a circular arc, then ease onto the flat kit rail with horizontal tangents. Keep the existing art, controls and safe edges.
+
+## Focus treatment
+
+Avoid outlining the invisible touch rectangle. Highlight the role switch along its actual curved path and use a compact inset focus cue for varied screen actions. On satin controls preserve the painted silhouette, focus contrast and pressed feedback without adding a second border or shifting content. Keep input, selection meaning and focus order.

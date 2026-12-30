@@ -64,7 +64,7 @@ namespace Hills
                 float strength=SmoothStep(0,1,Abs(horizon));
                 Color disc=moon ? new Color32(245,248,255,255) : new Color32(255,246,170,255);
                 Color glow=moon ? new Color32(120,169,231,255) : new Color32(255,185,69,255);
-                Color ink=new Color32(9,30,48,255),brass=new Color32(234,184,100,255);
+                Color ink=new Color32(9,30,48,255);
                 for(int y=0;y<Height;y++)
                 {
                     Color sky=Color.Lerp(haze,zenith,InverseLerp(31,83,y));
@@ -91,7 +91,6 @@ namespace Hills
                             float marker=Clamp01((y-67)*.59f+.5f-Abs(x-16-progress*78));
                             c=Color.Lerp(c,new Color32(255,247,211,255),marker*Clamp01(Min(progress,1-progress)*60));
                         }
-                        c=Color.Lerp(brass,c,InverseLerp(1.3f,2.4f,edge));
                         c.a=Clamp01(edge);
                         pixels[i]=c;
                     }

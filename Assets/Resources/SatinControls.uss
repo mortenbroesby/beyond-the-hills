@@ -31,11 +31,6 @@
 .satin .face.primary > .caption { color: #3e2d17; }
 .satin .face:active { -unity-background-image-tint-color: #dbdbdb; }
 .satin .face:active > .caption { translate: 0 1px; }
-.satin .face:focus {
-    border-width: 2px;
-    border-radius: 14px;
-    border-color: #ffe3a2;
-}
 .satin .track {
     width: 86px;
     height: 39px;
@@ -84,11 +79,6 @@
 .site-action.secondary:disabled, .site-action.primary:disabled { opacity: 0.55; }
 .site-action.secondary:hover { color: #ffdea1; }
 .map-hud .hud-key:hover > Label, .map-hud .hud-key:focus > Label { color: #ffdea1; }
-.map-hud .hud-key:focus, .site-action:focus {
-    border-width: 2px;
-    border-radius: 14px;
-    border-color: #ffe3a2;
-}
 .game-plate.held, .map-hud .hud-key:active, .site-action:active {
     -unity-background-image-tint-color: #dbdbdb;
 }

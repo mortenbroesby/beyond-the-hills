@@ -97,6 +97,7 @@ namespace Hills
                 {
                     var key=root.Q<Control>(name);
                     if(r.HasValue) PositionAt(key,r.Value);
+                    if(r.HasValue) FocusCue(key);
                     key.clicked+=()=>
                     {
                         if(g.mapHud!=this || key.panel==null || !g.playing || !Fits(g)) return;
