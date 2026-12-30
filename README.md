@@ -741,6 +741,8 @@ The blacksmith, woodcutter, quarry, hauling post, forester’s lodge and fishery
 
 Only the village hall and windmill open into rooms. Walk through the doorway as Runa or choose **Inside** in Village view. Use the touch stick, WASD or arrow keys to walk. Turn with **Q** and **E**.
 
+In River Meadow, Runa keeps her field kit as she [walks in](captures/WalkingHud/Entering.png). Choose **Logs** in the hall or **Supplies** in the [windmill](captures/WalkingHud/Mill.png). To place a chest, choose **Actions** then **Build**. Walk back through the doorway or choose **Outside**.
+
 For other furnished buildings, select **Manage** in Village view or approach the door as Runa and choose [Manage](captures/BuildingServices/WorkshopServices.png). The building stays in view. [Floor](captures/BuildingServices/UpperFloor.png) cycles through the levels of a loft house. Select a bed or chest by name, using the arrows to see more. **Close** returns to the map.
 
 Choose **Plan chest** or **Plan bed** in Village view. Outside, the game finds a free space on the selected floor. Inside, tap a free space. Confirm the order to send a villager. A public chest costs one spare plank and adds 24 slots. Beds are free within the existing limit on each floor. Select a bed and choose **Remove bed** to make room for a replacement. Housing capacity stays the same. Each building takes one order at a time. **Cancel order** sends the worker home with any plank already collected.

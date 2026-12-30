@@ -137,7 +137,7 @@ namespace Hills
                 float left=(W-344)/2,packTop=(H-492-PackExtra)/2;
                 PanelSurface(new Rect(left,packTop,344,492+PackExtra));
                 PackHeading(w,left,packTop,344);
-                if(Dismiss(new Rect(left+292,packTop+3,46,46))) { Map(); return; }
+                if(Dismiss(new Rect(left+292,packTop+3,46,46))) { ReturnToWalk(); return; }
                 void Supply(int column,MarkArt art,string value)
                 {
                     float start=left+8+column*110;
@@ -149,7 +149,7 @@ namespace Hills
                 Supply(2,MarkArt.Meal,"Meals "+(town.GrilledFish+town.Porridge));
                 PackGrid(w,left+10,packTop+99);
                 if(Button(left+10,packTop+434+PackExtra,158,SmithButton,town.SmithReady)) ShowSmith();
-                if(Button(left+176,packTop+434+PackExtra,158,"Done",true)) Map();
+                if(Button(left+176,packTop+434+PackExtra,158,"Done",true)) ReturnToWalk();
                 return;
             }
             float width=narrow ? 344 : 650;
@@ -159,7 +159,7 @@ namespace Hills
             PackHeading(w,x,y,width);
             if(w.Adventurer) Label(x+74,y+46,width-122,20,
                 "Gems "+town.Cave.FoundCount+" / "+GemMine.Levels+(town.HasCompass ? " · Sight 12 tiles" : " · See journal"),14,true,Cream);
-            if(Dismiss(new Rect(x+width-52,y+3,46,46))) { Map(); return; }
+            if(Dismiss(new Rect(x+width-52,y+3,46,46))) { ReturnToWalk(); return; }
             x+=10;
             y+=52+info;
             if(narrow)
@@ -191,7 +191,7 @@ namespace Hills
                 neighbour=town.Controlled;
                 Open(Panel.Trades);
             }
-            if(Button(x+2*pitch,top,pitch-6,"Done",true,size:16)) Map();
+            if(Button(x+2*pitch,top,pitch-6,"Done",true,size:16)) ReturnToWalk();
         }
 
         void PickPackSlot(Worker w,int i)

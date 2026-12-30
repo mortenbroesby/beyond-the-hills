@@ -13,7 +13,11 @@ namespace Hills
         const float CutawayUnit=.49f;
         float hallBearing,hallExtent;
         Vector2 hallAnchor;
+        Vector3 approachFeet;
 #if VALLEY_PROOF
+        public bool LiveValleyVisible => hallView && hallView.enabled && !hallImage &&
+            inside.clearFlags==CameraClearFlags.Nothing && !hallGround.enabled &&
+            outsideShell.Count>0 && outsideVisitor.Count>0;
         public float RoomViewSize => inside.orthographicSize/roomWalker.localScale.y;
 #endif
         Site framedHall;
@@ -68,8 +72,45 @@ namespace Hills
             root.gameObject.SetActive(false);
         }
 
-        // Photograph the approach only on entry or a change of view. The room still owns
-        // all projection, picking and movement. Never run two cameras on idle frames.
+        // A personal visit keeps the valley rendering behind the room. Suppress
+        // just the shell and the outdoor copy of the visitor, without deactivating
+        // machinery, audio or the objects that track their work.
+        readonly List<Renderer> outsideShell=new(),outsideVisitor=new();
+        Transform shellRoot,visitorRoot;
+
+        static void SetHiddenRoot(List<Renderer> parts,ref Transform current,Transform next)
+        {
+            if(ReferenceEquals(current,next)) return;
+            foreach(var part in parts) if(part) part.forceRenderingOff=false;
+            parts.Clear();
+            current=next;
+            if(!next) return;
+            next.GetComponentsInChildren(true,parts);
+            foreach(var part in parts) part.forceRenderingOff=true;
+        }
+
+        void LiveApproach(RoomVisit room,Vector3 focus,Quaternion facing)
+        {
+            var rotation=facing*inside.transform.rotation;
+            var centre=approachFeet+facing*(focus-RoomPoint(room.Door))*CutawayUnit;
+            const float distance=105;
+            hallView.transform.SetPositionAndRotation(centre-rotation*Vector3.forward*distance,rotation);
+            hallView.orthographicSize=Size;
+            hallView.depth=inside.depth-1;
+            hallView.enabled=true;
+            // Preserve foreground depth. Both orthographic cameras must map each
+            // metre to the same depth, with the boards just clear of the grass.
+            const float clearance=.32f;
+            float offset=12-(distance-clearance)/CutawayUnit;
+            inside.nearClipPlane=offset+hallView.nearClipPlane/CutawayUnit;
+            inside.farClipPlane=offset+hallView.farClipPlane/CutawayUnit;
+            inside.clearFlags=CameraClearFlags.Nothing;
+            int index=town.Sites.IndexOf(room.House);
+            SetHiddenRoot(outsideShell,ref shellRoot,index>=0 && index<houses.Count ? houses[index] : null);
+            SetHiddenRoot(outsideVisitor,ref visitorRoot,
+                town.Controlled>=0 && town.Controlled<walkers.Count ? walkers[town.Controlled].Root : null);
+        }
+
         void FrameCutaway(RoomVisit room)
         {
             if(!BuildingModel.Cutaway(room)) { CloseHall(); return; }
@@ -89,13 +130,12 @@ namespace Hills
             }
             bool hall=BuildingModel.VillageHall(room);
             if(hall) ShowHallLogs();
-            hallGround.enabled=true;
+            hallGround.enabled=!roomWalker.gameObject.activeSelf;
             hallFire.gameObject.SetActive(hall);
-            bool walking=roomWalker.gameObject.activeSelf;
+            boards.SetFloat("_Hall",hall ? (town.MoonUp ? 2 : 1) : 0);
             var camera=inside.transform;
-            var origin=Vector3.up*.66f;
-            var pan=Vector3.zero;
-            if(walking)
+            var facing=Quaternion.Euler(0,90f*room.House.Facing,0);
+            if(roomWalker.gameObject.activeSelf)
             {
                 // Express the player's valley zoom in room units. Keep the resident,
                 // scenery and furnishings on one scale as the camera follows the feet.
@@ -105,16 +145,14 @@ namespace Hills
                 float y=Clamp(hallAnchor.y,-Size*.5f,Size*.5f);
                 var focus=roomWalker.localPosition-(camera.right*x+camera.up*y)/CutawayUnit;
                 camera.localPosition=focus-camera.forward*12;
-                pan=Quaternion.Inverse(camera.localRotation)*(focus-origin);
+                LiveApproach(room,focus,facing);
+                return;
             }
-            else if(hall) inside.orthographicSize=Max(6.14f,inside.orthographicSize);
-            boards.SetFloat("_Hall",hall ? (town.MoonUp ? 2 : 1) : 0);
-            // Overscan in steps so walking and small zoom adjustments reuse the same image.
-            float h=inside.orthographicSize;
-            if(walking) h=Ceil((h+Max(Abs(pan.x)/inside.aspect,Abs(pan.y)))/4)*4;
-            if(walking && hallImage && hallExtent>=h && hallExtent<=h*2) h=hallExtent;
-            float w=h*inside.aspect;
-            hallGround.transform.localPosition=new Vector3(-w-pan.x,-h-pan.y,21);
+
+            // Village inspection retains its cached overview.
+            if(hall) inside.orthographicSize=Max(6.14f,inside.orthographicSize);
+            float h=inside.orthographicSize,w=h*inside.aspect;
+            hallGround.transform.localPosition=new Vector3(-w,-h,21);
             hallGround.transform.localScale=new Vector3(2*w,2*h,1);
             float scale=Min(.5f,768f/Max(inside.pixelWidth,inside.pixelHeight));
             int width=Max(1,RoundToInt(inside.pixelWidth*scale)),height=Max(1,RoundToInt(inside.pixelHeight*scale));
@@ -125,9 +163,8 @@ namespace Hills
                 hallImage=new RenderTexture(width,height,16) {name="Hall surroundings",filterMode=FilterMode.Bilinear};
                 hallGround.sharedMaterial.mainTexture=hallImage;
             }
-            var rotation=Quaternion.Euler(0,90f*room.House.Facing,0)*inside.transform.rotation;
-            // Match the footprint centre and the street-level stone step.
-            var centre=Ground(room.House.X,room.House.Z)+Quaternion.Euler(0,90f*room.House.Facing,0)*new Vector3(0,.12f,.54f);
+            var rotation=facing*inside.transform.rotation;
+            var centre=Ground(room.House.X,room.House.Z)+facing*new Vector3(0,.12f,.54f);
             var ground=hallGround.sharedMaterial;
             var right=rotation*Vector3.right;
             var front=rotation*Vector3.forward;
@@ -175,7 +212,13 @@ namespace Hills
 
         void CloseHall()
         {
-            if(!hallGround || !hallGround.enabled) return;
+            if(!hallGround) return;
+            hallView.enabled=false;
+            inside.clearFlags=CameraClearFlags.SolidColor;
+            inside.nearClipPlane=.3f;
+            inside.farClipPlane=25;
+            SetHiddenRoot(outsideShell,ref shellRoot,null);
+            SetHiddenRoot(outsideVisitor,ref visitorRoot,null);
             foreach(var rack in hallCradles) if(rack) rack.gameObject.SetActive(false);
             hallGround.enabled=false;
             hallFire.gameObject.SetActive(false);

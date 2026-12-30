@@ -138,7 +138,7 @@ namespace Hills
             else
             {
                 if(MailButton(paper.x,foot,paper.width*.42f,"Back")) { LeaveInnPage(); return; }
-                if(MailButton(paper.x+paper.width*.42f+4,foot,paper.width*.58f-4,"Close journal")) { CloseTrail(); return; }
+                if(MailButton(paper.x+paper.width*.42f+4,foot,paper.width*.58f-4,"Close journal")) { CloseJournal(); return; }
             }
             if(innPage==InnPage.Journal)
             {

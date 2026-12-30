@@ -180,6 +180,8 @@ Compare the same village at [noon](https://github.com/mortenbroesby/beyond-the-h
 
 ## Building interiors
 
+Use one walking HUD on both sides of the doorway. Compare the hall [approach](captures/WalkingHud/Lane.png), [held stick](captures/WalkingHud/Entering.png), [release](captures/WalkingHud/Resting.png), [log transfer](captures/WalkingHud/Storage.png) and [exit](captures/WalkingHud/Leaving.png). Keep the joystick anchored at the lower left and the field kit at the foot of the screen. Only the nearby actions change at the threshold. Compare [short landscape](captures/WalkingHud/Landscape.png), [desktop](captures/WalkingHud/Desktop.png) and the windmill [outside](captures/WalkingHud/MillLane.png) and [inside](captures/WalkingHud/Mill.png). Keep the valley live behind the visitor. Village inspection retains its own whole-room framing.
+
 Only the hall and windmill have playable interiors. Other buildings stay in the valley with their services grouped beside the selected building. The room gallery below records retired layouts for scale reference. Keep these out of the player until each building has its own approved design.
 
 Walk through the windmill [from the lane](captures/WindmillCutaway/MillApproach.png) to the [grinding floor](captures/WindmillCutaway/MillEntry.png) at the same zoom. The camera follows the visitor, so a narrow screen can crop the far wall. Inspect [the whole room during milling](captures/WindmillCutaway/Stone.png) from the village. The spindle turns with the runner stone. The sieve, chalk marks and [hoist rope](captures/WindmillCutaway/Hoist.png) stay with their walls. Only the [stock shelves](captures/WindmillCutaway/RackGrain.png) represent goods you can transfer.

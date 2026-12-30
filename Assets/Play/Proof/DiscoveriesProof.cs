@@ -189,6 +189,15 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        void StartWalkingProof()
+        {
+            var meadow=Town.RiverMeadow(9,Difficulty.Easy,true,false);
+            if(!meadow.TakeControl(meadow.Player)) throw new Exception("Guide Runa in the meadow");
+            StartValley(null,meadow);
+            if(!MeadowControls) throw new Exception("Expected field kit");
+        }
+
+        Vector2 doorStick;
         ProofAction CheckChestScale(int step)
         {
             if(step<=9) return CheckCabinLife(step);
@@ -254,10 +263,7 @@ namespace Hills
                     if(steering) Steer(Vector2.right*36);
                     else stickInput=Vector2.zero;
                     RefreshScreen();
-                    var expected=W/2-182>=136 ? new Vector2(70,H-70) : new Vector2(76,H-185);
-                    var rim=new Rect(StickCentre.x-57,StickCentre.y-57,114,114);
-                    if(rim.Overlaps(new Rect(W/2-182,H-120,364,109))) throw new Exception("Room toolbar overlaps stick");
-                    if(StickCentre!=expected || steering && thumb.x!=36) throw new Exception("Anchor room joystick");
+                    if(!WalkingHud || steering && thumb.x!=36) throw new Exception("Anchor room joystick");
                     Shot(steering ? "RoomDrag" : "RoomRelease");
                     break;
                 case 20:
@@ -394,6 +400,97 @@ namespace Hills
                     if(panel!=Panel.Map || Mathf.Abs(world.Size-2*PersonalZoom)>.001f)
                         throw new Exception("Keep indoor zoom on walking out");
                     Shot("ThresholdExit");
+                    break;
+                case 36:
+                    StartWalkingProof();
+                    var hero=town.Workers[town.Controlled];
+                    hero.X=town.Sites[0].GateX;
+                    hero.Z=town.Sites[0].GateZ;
+                    hero.OffsetX=hero.OffsetZ=0;
+                    world.Focus(hero.X,hero.Z);
+                    world.Size=zoom=PersonalZoom;
+                    Advance(.05f);
+                    RefreshScreen();
+                    doorStick=StickCentre;
+                    Shot("Lane");
+                    break;
+                case 37:
+                    steering=true;
+                    stickOrigin=StickCentre;
+                    thumb=Vector2.up*32;
+                    stickInput=Vector2.down;
+                    Advance(.05f);
+                    RefreshScreen();
+                    if(!WalkingHud || !world.LiveValleyVisible || !steering || StickCentre!=doorStick || thumb!=Vector2.up*32)
+                        throw new Exception("Held stick moved at the threshold");
+                    Shot("Entering");
+                    break;
+                case 38:
+                    steering=false;
+                    GuestAction("Pack");
+                    if(panel!=Panel.Pack) throw new Exception("Open pack indoors");
+                    Back();
+                    if(!WalkingHud || world.View.enabled) throw new Exception("Return from pack");
+                    Shot("Resting");
+                    break;
+                case 39:
+                    GuestAction("Logs");
+                    if(!usingRack) throw new Exception("Indoor storage");
+                    Shot("Storage");
+                    break;
+                case 40:
+                    GuestAction("Done");
+                    GuestAction("Outside");
+                    RefreshScreen();
+                    if(panel!=Panel.Map || visit!=null || !world.View.enabled || world.LiveValleyVisible || StickCentre!=doorStick)
+                        throw new Exception("Outside controls");
+                    Shot("Leaving");
+                    break;
+                case 41:
+                    EnterRoom(town.Sites[0]);
+                    GuestAction("Journal");
+                    if(panel!=Panel.Lantern) throw new Exception("Indoor journal");
+                    town.Mill=MillStage.Repaired;
+                    town.ReadLetter(Letter.Nils);
+                    var roomBeforeJournal=visit;
+                    GuestAction("Archive");
+                    GuestAction("Close journal");
+                    if(!WalkingHud || visit!=roomBeforeJournal || !journalVisible) throw new Exception("Return from journal");
+                    GuestAction("Map");
+                    Back();
+                    if(!WalkingHud) throw new Exception("Return from map");
+                    GuestAction("Choose work");
+                    Advance(.05f);
+                    if(!choosingWork) throw new Exception("Indoor work choices vanished");
+                    Back();
+                    if(choosingWork || !WalkingHud) throw new Exception("Dismiss work indoors");
+                    GuestAction("Choose work");
+                    Advance(.05f);
+                    GuestAction("Garden");
+                    if(panel!=Panel.Map || visit!=null || !town.Independent || town.Focus!=ResidentFocus.Garden)
+                        throw new Exception("Start garden work outside");
+                    EnterRoom(town.Sites[0]);
+                    GuestAction("Gather");
+                    if(trailPage!=TrailPage.Gather) throw new Exception("Indoor gathering menu");
+                    GuestAction("Back");
+                    GuestAction("Back");
+                    if(!WalkingHud || ActionMenu) throw new Exception("Dismiss actions indoors");
+                    GuestAction("Actions");
+                    GuestAction("People");
+                    GuestAction("Close");
+                    if(!WalkingHud || ActionMenu) throw new Exception("Leave people indoors");
+                    GuestAction("Sky clock");
+                    GuestAction("Free time");
+                    GuestAction("Done");
+                    if(!WalkingHud) throw new Exception("Leave schedule indoors");
+                    GuestAction("Actions");
+                    GuestAction("Build");
+                    if(placing!=Furnishing.Store) throw new Exception("Plan a chest");
+                    GuestAction("Cancel");
+                    GuestAction("Village view");
+                    if(Personal || visit!=null || panel!=Panel.Map || !world.View.enabled)
+                        throw new Exception("Leave for village view");
+                    Shot("VillageReturn");
                     break;
             }
             return ProofAction.Hold;

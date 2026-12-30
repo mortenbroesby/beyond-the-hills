@@ -151,7 +151,7 @@ namespace Hills
             int count=(inn?1:0)+(post?1:0)+(home?1:0);
             float height=382+52*Max(1,count);
             var frame=new Rect((W-MapWidth)/2,(H-height)/2,MapWidth,height);
-            if(ChartFrame(frame,LandscapeName,out var map)) { Map(); return; }
+            if(ChartFrame(frame,LandscapeName,out var map)) { ReturnToWalk(); return; }
             if(DungeonRoute(map)) return;
             var key=new Rect(frame.x+10,map.yMax+61,336,52*Max(1,count)+12);
             JournalPaper(key);

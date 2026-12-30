@@ -81,7 +81,7 @@ namespace Hills
 
         void RoleTab()
         {
-            if(!journalVisible || !town.OpenMeadow || !town.FoundedVillage || panel!=Panel.Map || skyMenu ||
+            if(!journalVisible || !town.OpenMeadow || !town.FoundedVillage || !MapControls || skyMenu ||
                 target.HasValue || choosingTarget || choosingWork || neighbourPage>=0 ||
                 resourceCell.HasValue || pickedNeighbour!=null ||
                 gardenTool!=PlotKind.Walk || (!showVillage && (!MeadowControls || !personalTray))) return;
