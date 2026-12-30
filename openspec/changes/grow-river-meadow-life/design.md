@@ -27,3 +27,11 @@ Use names, as the seed shuffles identities across slots. Marta wants to share a 
 Observe real batch and construction completion and the existing shared conversation threshold. Store the first day and, for shared breaks, the companion's stable roster identity. Resolve the name even if the friend moves away. Never infer a past meeting from present assignments, stock, home or proximity. Validate the date, identity and kind of memory on same-build recovery. A later day cannot overwrite the first. Keep other starts and foreign build rejection intact.
 
 Compare matching and unrelated work, an interrupted meeting, a change of job, restore, and a repeated event. Replay the book and memory with the packaged player and compare the dock and joystick in portrait, landscape and desktop.
+
+## M2.2 · The evening pair
+
+“I want to follow a neighbour through work and see who they spend their break with.” Keep the rotating first available resident. For scheduled company and games prefer a free friend with the most shared days (two or more). Break ties in the existing rotation. A late joiner uses the same rule and the original deadline. Preserve work reservations, appointed jobs, cargo, control and the founding pair's invitation.
+
+In rain try the Lantern Inn frontage before the usual fire, square and inn order for social time. Only take that detour if travel leaves a full conversation, the gate is known and the guest seat is clear. Use the existing outside visit with no purchase, indoor seat or extra encounter. Retain the usual fallback if the trip cannot fit and keep the existing games policy. No new persisted state. The saved trip already includes the destination and remaining time.
+
+Compare matched days with spare hands, deliveries and rain. Use a founded Meadow fixture with real family membership. Let the clock run through waking, work, play, a shared visit, supper and walking home. Check actual positions and stock, not only activity labels. Capture in a Mac player with the ordinary simulation and compare same-build restore mid-visit.

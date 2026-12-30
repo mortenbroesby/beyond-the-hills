@@ -119,3 +119,9 @@ Use [ProofMac](../../../README.md#build-and-check) with `-valleyScenario wish` o
 The wish and dock scenarios passed at 390×844, 844×390 and 1280×720. The centred book contains the wish, proximity hint and actions. Back exits without speaking. Dock starts on the trail and repeats after founding. SoloRest, SoloDrag, SoloRelease and their Founded counterparts show the base fixed beside the bottom controls on phone layouts as the thumb moves and returns. Desktop uses the action bar without the mobile stick. Teacher passed again at 390×844. These are scripted Mac windows. Physical touch, newcomer discovery and web acceptance remain in M8.
 
 Next question for 2.2 — how does the same household spend a busy or rainy day, and can the player follow everyone home?
+
+### Verification order for 2.2
+
+1. Replay a clear and rainy afternoon, an unavailable friend, equal ties, closed windows and a mid-trip restore. Preserve existing free-time and guest-seat checks.
+2. Follow one household in the packaged Mac player. Check day progression, supplies, membership, physical positions and the night shift.
+3. Compare busy and idle controls, record limitations, run the full simulation and verify the current PR head on main.

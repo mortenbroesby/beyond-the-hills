@@ -19,3 +19,7 @@ Simulation, checkpoint validation, existing conversation and walk selection, tes
 ## M2.1 · A wish worth remembering
 
 Under decisions 08, 13, 18, 19 and 27, a neighbour should be able to tell Runa what they hope to do and recall when they did it. Today people already have favourite places and established friendships. Later conversations can describe a hobby but do not distinguish a hoped-for shared outing from a real one. Extend meadow-friends in the existing neighbour book, village simulation, checkpoint and player proof. Preserve construction lessons, supper, appointments, ownership and current input.
+
+## M2.2 · Follow a household from dawn to night
+
+Under decisions 08, 13, 18, 19, 28 and 30, friends should be recognisable by the company they keep. Today scheduled free time pairs the first two available workers. They go to the fire in the rain even when the Lantern is within reach. Use existing friendship, weather, travel and leisure rules to make a household's day more legible. Keep the two free-time settings, mayor authority, real deliveries, independent inn guest seat and supper unchanged. Extend village-goods in the simulation, tests and a packaged observer journey. No change to controls or art.
