@@ -154,7 +154,7 @@ static class PlanningChecks
 
     static void Authority()
     {
-        var t=Shortage(2200);
+        var t=Shortage(2600);
         var p=t.Shadow=new PlanningTrace();
         var yard=t.NextOrder();
         t.SetStock(Good.Plank,0);
@@ -198,6 +198,16 @@ static class PlanningChecks
         });
         KeepSchool("Player priority",t=>t.Prioritize(4));
         KeepSchool("Haul priority",t=>t.HaulPriority=4);
+        // The second review leads into the shorter early expansion interval.
+        foreach(int tick in new[]{2200,2300,2400,2500})
+        {
+            var shorter=BreadRouteChecks.Copy(original);
+            shorter.DayTick=tick;
+            shorter.PlanningReview=1;
+            var preview=shorter.NextOrder();
+            shorter.ReviewNow();
+            Check(shorter.Sites[^1].Kind==preview.Project,"Preview uses the following review interval at "+tick);
+        }
         var exact=BreadRouteChecks.Copy(original);
         exact.SetStock(Good.Plank,3);
         exact.SetStock(Good.Stone,2);

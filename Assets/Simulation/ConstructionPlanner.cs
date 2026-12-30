@@ -30,7 +30,7 @@ namespace Hills
             }
             ObserveCommunity();
             if(GrowCommunity(ref changes)) return;
-            var order = NextOrder();
+            var order = NextOrder(out _,atReview:true);
             ObserveOrder(order.Project,order.Site,order.X,order.Z,order.Ready);
             if (order.Ready && Place(order.Project,order.X,order.Z,StewardFacing(order.Project,order.X,order.Z)))
             {
@@ -60,7 +60,7 @@ namespace Hills
 
         public (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder() => NextOrder(out _);
 
-        (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder(out bool noYard)
+        (Kind Project, int Site, int X, int Z, bool Ready, string Detail) NextOrder(out bool noYard,bool atReview=false)
         {
             noYard=false;
             if (Temporary) return (Kind.Hall,-1,0,0,false,"Planning is paused. Current jobs continue.");
@@ -88,7 +88,7 @@ namespace Hills
                 bool forestry=(delegated || (!FoundedVillage && Beds>0 && Sites.Exists(s=>s.Kind==Kind.Bakery))) && Sites.Exists(s=>s.Kind==Kind.Sawmill);
                 if(forestry && !ManualLearning && !Learned(Study.Nursery) && AvailableYard(Kind.School))
                 {
-                    if(delegated && AvailableYard(Kind.Bakery) && TrySupperYard(planner,out var oven))
+                    if(delegated && AvailableYard(Kind.Bakery) && TrySupperYard(planner,atReview,out var oven))
                         return (Kind.Bakery,-1,oven.X,oven.Z,true,"Bake before supper · Bakery");
                     choice=planner.Propose(Kind.School,"Learn forestry");
                 }
@@ -140,7 +140,7 @@ namespace Hills
 
         // A later review may still fit the bakery. Only defer forestry when this
         // is the last opportunity under a fixed crew and unchanged routes.
-        bool TrySupperYard(ConstructionPlanner planner,out (int X,int Z) yard)
+        bool TrySupperYard(ConstructionPlanner planner,bool atReview,out (int X,int Z) yard)
         {
             yard=default;
             var batch=ProductionCatalog.Batch(Good.Bread);
@@ -188,7 +188,10 @@ namespace Hills
             int trips=bill.Planks+bill.Stone;
             int built=DayTick+trips*outward+(trips-1)*back+(loan ? Worker.PickupDuration : 0)+work;
             int first=built+outward+VillageWork(baker,batch.Ticks)+back;
-            return first<SupperTick && first+PlanningInterval>=SupperTick;
+            // Only the live review has already advanced PlanningReview.
+            int wait=atReview ? PlanningInterval :
+                SettlementPolicy.ReviewInterval(LayoutSeed,PlanningReview+1,Mode,FoundedVillage);
+            return first<SupperTick && first+wait>=SupperTick;
         }
 
         // Prefer related buildings within a few steps. Use the actual neighbourhood
