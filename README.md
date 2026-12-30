@@ -36,7 +36,7 @@ Open **Play** and choose a landscape. **River Meadow** has open fields beside th
 
 ### Find a home in River Meadow
 
-Choose **Start as Runa** to see four painted memories of a red ribbon, then follow the skiff into the selected landscape. Tap, click, move the mouse or press a key to reveal **Skip** in the upper right for four seconds. Choose **Skip** or press Escape to return to Runa immediately. Reduced motion, village starts and saved journeys bypass the camera sequence. Runa steps into play on the western bank beside her skiff. Open **Journal → Unread → Signe** whenever you want to read her note. Reading makes no promise. Talk to her at the trading post to agree to help.
+Choose **Start as Runa** to watch **The Promise**. Six painted scenes follow a red ribbon from Runa and Signe’s childhood to their eleventh winter apart. Follow the skiff into the selected landscape. Tap, click, move the mouse or press a key to reveal **Skip** in the upper right for four seconds. Choose **Skip** or press Escape to return to Runa immediately. Reduced motion, village starts and saved journeys bypass the camera sequence. Runa steps into play on the western bank beside her skiff. Open **Journal → Unread → Signe** whenever you want to read her note. Reading makes no promise. Talk to her at the trading post to agree to help.
 
 From Signe’s letter or **Actions → Missions**, follow supper, shelter, the mill and the inn in any order. Progress reflects the current valley. **Go fishing** starts a real trip. Use **Reel** on the cast to play for your catch.
 
@@ -569,7 +569,7 @@ Open **Goods → Trading post**, **Village → More → Explore and trade → Tr
 
 **Try a logging village.** Choose **I’ll build** if you want to decide the production mix. Build a woodcutter and sawmill. Let a hauler carry logs to the mill and wait for planks to arrive at the hall. Sell two spare planks for at least four coins, then buy two stone for a windmill. One stone also costs two stored logs. Timber still on the rack, protected planks and personal belongings stay off the market. Buy at fixed prices. The post buys up to four items per day across Stores and Ores. The first two items matching the daily order earn up to two extra coins each, included in the Sell price. Gem sales and contracts are separate.
 
-[Runa](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Runa.png) has her own pack and lodges at the post. Walk, follow rumours or search the lost cabin as her. Tap the cottage icon to leave her waiting for [adventure orders](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HeroOrders.png). To find her again, open **More → Explore and trade → Trading post → Guide Runa** or select her under **People**. Guiding Runa during her expedition recalls her to deliver her cargo first.
+[Runa](art/runa-study/README.md) has her own pack and lodges at the post. Walk, follow rumours or search the lost cabin as her. Tap the cottage icon to leave her waiting for [adventure orders](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HeroOrders.png). To find her again, open **More → Explore and trade → Trading post → Guide Runa** or select her under **People**. Guiding Runa during her expedition recalls her to deliver her cargo first.
 
 ### Deliver a merchant parcel
 

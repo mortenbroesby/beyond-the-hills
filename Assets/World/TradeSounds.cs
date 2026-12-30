@@ -101,6 +101,27 @@ namespace Hills
             }
         }
 
+        // Use the same wood and water as the valley, independent of work orders.
+        AudioSource riverVoice;
+        AudioClip riverKnock,riverSplash;
+
+        internal void RiverContact(bool wood)
+        {
+            if(!riverVoice)
+            {
+                riverVoice=gameObject.AddComponent<AudioSource>();
+                riverVoice.playOnAwake=false;
+                riverKnock=Keep(TradeClip(TradeSound.Peg));
+                riverSplash=Keep(TradeClip(TradeSound.Splash));
+            }
+            riverVoice.PlayOneShot(wood ? riverKnock : riverSplash,wood ? .36f : .27f);
+        }
+
+        internal void StopRiverContact()
+        {
+            if(riverVoice) riverVoice.Stop();
+        }
+
         static AudioClip TradeClip(TradeSound sound)
         {
             const int rate=22050;
