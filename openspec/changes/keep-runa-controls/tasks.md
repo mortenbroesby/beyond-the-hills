@@ -48,3 +48,8 @@ Unity 6000.3.31f1 Mac player passed dock, actions and quick-village at 390×844,
 - [x] 15. Inspect portrait, landscape and desktop player evidence including both roles and joystick movement.
 
 Unity 6000.3.31f1 ProofMac with -valleyScenario role-tab and dock passed at 390×844, 844×390 and 1280×720. The established start chose manual building. Vertical travel stayed in Village, the tap framed Runa and horizontal sweeps returned to the hall at the same zoom. The shortcut handler returned to Runa. The dock journey founded from personal play. SoloRest, SoloDrag, SoloRelease and the three Founded equivalents show the joystick base staying against the lower left in both touch framings. Meet and VillageRole show the curved tab meeting the tray, with desktop actions centered. Also passed meadow and village-help at 390×844 and scenarios at 1280×720. Physical input, browser playback and owner assessment of the revised composition remain open.
+
+## Upper right tab after play review
+
+- [ ] 16. Fit concept A to the navigation rim and clear the bottom tray.
+- [ ] 17. Check both roles, gestures, notices and joystick across phone and desktop.
