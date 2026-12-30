@@ -157,3 +157,7 @@ Keep both bridge ramps visible above measured delivery offers.
 Compare the existing meadow, woodland edge, bridge approaches and village street in the packaged proof player before a rendering decision. A player should recognise where the path goes and where the bank begins from a distance, and find the same details at walking height. Keep the approved visual identity and obtain the owner's direction on matched trials before adoption.
 
 Keep the full projected ground visible when a planning card would cover a ramp.
+
+## M4 · Ground and river trial
+
+Compare the existing [reference set](../../../README.md#captures) with one alternative. Break up broad grey slopes with moss, distinguish the shallow gravel shelf from the central flow, and vary the shoulders of the worn path between hall and cottage. Supply the comparison to the owner before adopting any of it.

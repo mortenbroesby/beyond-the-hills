@@ -549,3 +549,8 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 - [x] V4 Verify the shared proof camera and both original landscape card sizes.
 
 **Current player.** With main at 3743491b, ProofMac `places` built the row 6 crossing and a road to the turf cottage on the inhabited flat River Meadow, seed 9. The first run showed only the home firs and a card covering a landing. The revised player uses the far-bank mixed grove and the landscape camera. Reviewed [both scales](../../../README.md#captures), all 64 images at 1280 × 720, with unchanged simulation day and tick. Both landings remain clear. Broad grey patches meet the grove, the current is bright across the pool and the road edge is regular. Compare these with the next trial. Replayed `river` and inspected both 768 × 384 `landscapes` cards. No ordinary player or simulation change. The matched treatment and owner direction are open.
+
+### Ground and river trial within 4.1.1
+
+- [ ] B1 Build the alternative locally, replay the crossing and inspect matched views over the full rotation.
+- [ ] B2 Preserve the review patch outside Assets, restore the original shader and verify the ordinary tree is unchanged. Show the comparison for direction.
