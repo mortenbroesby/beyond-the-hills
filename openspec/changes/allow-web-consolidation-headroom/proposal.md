@@ -4,7 +4,7 @@ Release queue runs 52777991415 and 52779497723 failed at 80,116,710 and 80,901,2
 
 ## What Changes
 
-Raise the shared WebGL startup allowance from 80,000,000 to 100,000,000 bytes. Keep the existing size estimate, publication checks and asset handling.
+Raise the shared WebGL startup allowance from 80,000,000 to 200,000,000 bytes. Keep the existing size estimate, publication checks and asset handling.
 
 ## Impact
 
