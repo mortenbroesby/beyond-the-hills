@@ -46,3 +46,21 @@ A nearby player with Nature sounds enabled SHALL hear the tool working wood at t
 #### Scenario: Clear a building
 - **WHEN** a worker dismantles a shell with a hammer
 - **THEN** the hammer is heard near the shell during work and falls silent when the yard is clear
+
+### Requirement: Read a stalled building site
+
+An unfinished village building SHALL distinguish suspension and a missing next supply from ordinary work without opening its panel.
+
+#### Scenario: Supplies and carriers
+- **WHEN** the next required plank or stone is unavailable or protected and no delivery is approaching
+- **THEN** a single timber rail stands beside the entrance
+- **AND** clearing, a carrier already on the way, available supplies and a fully staged project show no shortage rail
+
+#### Scenario: Suspend and resume
+- **WHEN** a player suspends a yard, including during clearing or construction
+- **THEN** crossed rails take precedence even with time paused and after a same-build restore
+- **AND** resuming recomputes the current state and completion or removal leaves no stale rail
+
+#### Scenario: Fit the yard
+- **WHEN** the building faces any of the four directions
+- **THEN** the feet stay within the yard beside the gate without changing the route, stock, bridge clearance or footprint

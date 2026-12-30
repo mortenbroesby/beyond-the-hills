@@ -83,3 +83,7 @@ Make a carpenter's plank, a scholar's arrival and a pair sharing bread readable 
 ### W3 construction tools
 
 Let nearby players hear work progress at the trestle and a shell coming down. Preserve decisions 12, 19 and 27, the established poses and tools, builder scheduling, material custody and construction times.
+
+### W3 construction stops
+
+The stopped foundation in the trestle replay looks like a pause between deliveries. Let players distinguish a suspended yard from a shortage and an approaching delivery with the existing timber stands. Preserve decisions 12, 17 and 27, costs, supply protection, clearing, routes and the bridge margin.

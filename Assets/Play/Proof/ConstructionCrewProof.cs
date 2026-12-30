@@ -6,6 +6,128 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckYardStops(int step)
+        {
+            void View(WorkshopStop state,string name)
+            {
+                FrameWorkshop(-4.5f,5.25f,narrow ? 2.85f : 2.35f);
+                world.Refresh(0,reduced);
+                world.CheckStand(1,state);
+                toast="";
+                Shot(name);
+            }
+            void Toggle(string label)
+            {
+                SelectSite(1,true);
+                PressOrder(MapCommand.Suspend,label);
+                Deselect();
+                Map();
+            }
+            void Wait(Func<bool> done)
+            {
+                for(int n=0;n<1000 && !done();n++) Advance(.05f);
+                if(!done()) throw new Exception($"Yard {step} {town.Sites[1].Status}");
+            }
+            switch(step)
+            {
+                case 1:
+                    var village=Town.NewVillage(9,Difficulty.Easy);
+                    village.TakeCharge();
+                    village.AcknowledgeMail();
+                    village.Trees.Clear();
+                    village.SetHaulers(0);
+                    village.SetStock(Good.Plank,8);
+                    if(!village.Place(Kind.Cottage,-4,5)) throw new Exception("Cottage yard");
+                    StartValley(null,village);
+                    paused=true;
+                    View(WorkshopStop.None,"Ready");
+                    break;
+                case 2:
+                    town.SetStock(Good.Plank,1);
+                    View(WorkshopStop.Blocked,"Protected");
+                    break;
+                case 3:
+                    Toggle("Suspend");
+                    if(!Save()) throw new Exception("Closed yard checkpoint");
+                    View(WorkshopStop.Suspended,"Closed");
+                    break;
+                case 4:
+                    StartValley(saved);
+                    paused=true;
+                    if(town.Available(Good.Plank)!=1) throw new Exception("Lost reserve");
+                    View(WorkshopStop.Suspended,"Restored");
+                    break;
+                case >=5 and <=12:
+                    world.RotateMap(45);
+                    View(WorkshopStop.Suspended,"Turn"+step);
+                    break;
+                case 13:
+                    Toggle("Resume");
+                    View(WorkshopStop.Blocked,"Short");
+                    break;
+                case 14:
+                    town.SetStock(Good.Plank,5);
+                    paused=false;
+                    Wait(()=>town.Workers.Exists(w=>w.SiteIndex==1 && w.Cargo==Good.Plank));
+                    if(town.Sites[1].Planks!=0) throw new Exception("Premature delivery");
+                    View(WorkshopStop.None,"Dispatched");
+                    break;
+                case 15:
+                    Wait(()=>town.Sites[1].Progress>.05f);
+                    paused=true;
+                    Toggle("Suspend");
+                    View(WorkshopStop.Suspended,"Footing");
+                    break;
+                case 16:
+                    Toggle("Resume");
+                    View(WorkshopStop.None,"Open");
+                    break;
+                case 17:
+                    paused=false;
+                    Wait(()=>town.Sites[1].Complete);
+                    View(WorkshopStop.None,"Built");
+                    break;
+                case 18:
+                    var yard=new Town();
+                    yard.Trees.Clear();
+                    yard.RegisterSite(new Site {Kind=Kind.Cottage,X=-4,Z=5,Suspended=true});
+                    StartValley(null,yard);
+                    paused=true;
+                    world.Refresh(0);
+                    world.CheckStand(1,WorkshopStop.Suspended);
+                    town.Cancel(1);
+                    world.Refresh(0);
+                    town.RegisterSite(new Site {Kind=Kind.Cottage,X=-4,Z=5});
+                    View(WorkshopStop.None,"Replaced");
+                    break;
+                case 19:
+                    var brush=town.Sites[1];
+                    brush.Facing=1;
+                    brush.Brush.Add(new BrushCell(-4,5));
+                    town.SetStock(Good.Plank,0);
+                    world.Refresh(0);
+                    world.CheckStand(1,WorkshopStop.None);
+                    town.Suspend(1);
+                    View(WorkshopStop.Suspended,"Clearing");
+                    break;
+                case 40: return ProofAction.Finish;
+                default:
+                    // Exercise the real stage-zero models on a controlled plot.
+                    var kind=(Kind)(step-19);
+                    for(int facing=0;facing<4;facing++)
+                    {
+                        town.Sites[1]=new Site {Kind=kind,X=-4,Z=5,Facing=facing,Suspended=true};
+                        world.Refresh(0);
+                        world.CheckStand(1,WorkshopStop.Suspended);
+                        town.Suspend(1);
+                        world.Refresh(0);
+                        world.CheckStand(1,WorkshopStop.Blocked);
+                    }
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckTrestle(int step)
         {
             void Wait(Func<bool> done)
