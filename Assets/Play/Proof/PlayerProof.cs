@@ -1246,6 +1246,46 @@ namespace Hills
                 Back();
                 if(panel!=Panel.Map || visit!=null) throw new Exception("Could not leave the bakery");
             }
+            if(step==24)
+            {
+                SelectSite(8,true);
+                town.SetStock(Good.Bread,6);
+                PressOrder(MapCommand.Orders);
+                PressOrder(MapCommand.StockTarget,"−");
+                if(SelectedSite.StockTarget<=0) throw new Exception("Set bread target");
+                Shot("Orders");
+            }
+            if(step==25)
+            {
+                PressOrder(MapCommand.DoneOrders);
+                PressOrder(MapCommand.WorkshopStaff);
+                RefreshScreen();
+                StaffInput(new ListGesture {type=GestureType.ScrollWheel,mousePosition=listArea.center,delta=Vector2.up*100});
+                if(staffOffset!=listLimit || listLimit<=0 || candidates.Count==0) throw new Exception("Browse staff");
+                var tap=listArea.center;
+                StaffInput(new ListGesture {type=GestureType.MouseDown,mousePosition=tap});
+                StaffInput(new ListGesture {type=GestureType.MouseUp,mousePosition=tap});
+                if(CandidateIndex()<0 || town.HutWorker(SelectedSite)!=null) throw new Exception("Preview staff");
+                Shot("Staff");
+            }
+            if(step==26)
+            {
+                var choice=hutCandidate;
+                PressOrder(MapCommand.Assign);
+                if(town.HutWorker(SelectedSite)!=choice) throw new Exception("Assign baker");
+                PressOrder(MapCommand.DoneWorkshop);
+                SelectSite(6,true);
+                PressOrder(MapCommand.Fields);
+                bool sow=SelectedSite.SowFirst;
+                PressOrder(MapCommand.Sow);
+                if(SelectedSite.SowFirst==sow) throw new Exception("Change field priority");
+                Shot("Fields");
+            }
+            if(step==27)
+            {
+                PressOrder(MapCommand.DoneFields);
+                if(editingField) throw new Exception("Leave fields");
+            }
             return ProofAction.Hold;
         }
 
@@ -2869,7 +2909,7 @@ namespace Hills
                 "rescue" => (0,7),
                 "numbers" => (0,6),
                 "district" => (0,10),
-                "electric-works" => (0,11),
+                "electric-works" => (0,13),
                 "steam-film" => (0,145),
                 "steam" => (0,21),
                 "utility-yards" => (0,16),
@@ -2906,7 +2946,7 @@ namespace Hills
                 "breadrisk" => (0,12),
                 "delay" => (0,10),
                 "chain" => (0,15),
-                "supplies" => (0,25),
+                "supplies" => (0,30),
                 "housing" => (0,6),
                 "projects" => (0,9),
                 "flows" => (0,8),

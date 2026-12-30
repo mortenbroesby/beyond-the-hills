@@ -254,7 +254,9 @@ namespace Hills
                     if(steering) Steer(Vector2.right*36);
                     else stickInput=Vector2.zero;
                     RefreshScreen();
-                    var expected=W/2-182>=136 ? new Vector2(70,H-70) : new Vector2(76,H-167);
+                    var expected=W/2-182>=136 ? new Vector2(70,H-70) : new Vector2(76,H-185);
+                    var rim=new Rect(StickCentre.x-57,StickCentre.y-57,114,114);
+                    if(rim.Overlaps(new Rect(W/2-182,H-120,364,109))) throw new Exception("Room toolbar overlaps stick");
                     if(StickCentre!=expected || steering && thumb.x!=36) throw new Exception("Anchor room joystick");
                     Shot(steering ? "RoomDrag" : "RoomRelease");
                     break;
