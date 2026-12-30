@@ -210,3 +210,22 @@ Field carrots and potatoes SHALL visibly pass from ripe bed to hands to pantry w
 - **WHEN** a farmer carries the picked basket to the farm gate
 - **THEN** the pantry receives two carrot or four potato servings and one mixed seed once, independently of grain storage
 - **AND** local soil and basket contacts follow the work without replay on pause, mute, distance, restore or time jumps
+
+### Requirement: Read local public storage from the yard
+
+A completed hall or warehouse SHALL show the supply rail exactly when its public chests have neither a free slot nor room in any existing stack.
+
+#### Scenario: The loading platforms look full
+- **WHEN** a warehouse displays 24 items but one blue chest has room for a matching item
+- **THEN** the door remains unmarked even if other stores are full
+- **AND** private goods never appear on the platforms or contribute space
+
+#### Scenario: The final deposit
+- **WHEN** a bread cart delivers at the hall and the public deposit fills the last local stack
+- **THEN** the existing unloading sound accompanies the handoff once and the receiving store shows a single rail
+- **AND** the hall still shows up to four public loaves across all stores
+
+#### Scenario: Change public capacity while paused
+- **WHEN** the last empty blue chest becomes private or a withdrawal frees space
+- **THEN** the rail follows current public room without a dispatch tick
+- **AND** restoring the store reproduces the goods and rail without replaying delivery

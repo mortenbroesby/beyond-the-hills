@@ -16,6 +16,7 @@ static class SupplyShiftChecks
             var site=new Site { Kind=kind, Suspended=true };
             Check(Town.StopAt(site)==WorkshopStop.None,"Unfinished "+kind);
             site.Complete=true;
+            site.Furnish();
             bool tracked=kind is Kind.Woodcutter or Kind.Sawmill or Kind.Quarry or Kind.Farm or
                 Kind.Windmill or Kind.Bakery or Kind.Kiln or Kind.Blacksmith;
             Check(Town.StopAt(site)==(tracked ? WorkshopStop.Suspended : WorkshopStop.None),"Close "+kind);
@@ -30,6 +31,39 @@ static class SupplyShiftChecks
                 site.Shift.Time[(int)state]=0;
             }
         }
+    }
+
+    static void PublicStores()
+    {
+        var t=new Town();
+        var store=new Site { Kind=Kind.Warehouse, Complete=true, X=-5 };
+        t.RegisterSite(store);
+        store.Furnish();
+        var hall=t.Sites[0];
+        foreach(var site in new[]{hall,store})
+        {
+            Check(Town.StopAt(site)==WorkshopStop.None,"New public chests");
+            foreach(var chest in site.Chests)
+                Array.Fill(chest.Slots,new PackSlot {Good=Good.Log,Count=ProductionCatalog.Item(Good.Log).Stack});
+            Check(Town.StopAt(site)==WorkshopStop.Blocked,"Last full stack at "+site.Kind);
+            var slots=site.Chests[^1].Slots;
+            slots[^1].Count--;
+            Check(Town.StopAt(site)==WorkshopStop.None,"One more log fits");
+            slots[^1]=new PackSlot {Tool=Gear.Axe,Count=1};
+            Check(Town.StopAt(site)==WorkshopStop.Blocked,"Single tool fills slot");
+        }
+        var bin=store.Chests[^1];
+        bin.Slots[^1]=default;
+        Check(t.SpaceFor(Good.Bread)==10 && Town.StopAt(hall)==WorkshopStop.Blocked &&
+            Town.StopAt(store)==WorkshopStop.None,"Room only at the warehouse");
+        Array.Clear(bin.Slots);
+        var room=new RoomVisit(store);
+        Check(room.Toggle(bin.Cell) && Town.StopAt(store)==WorkshopStop.Blocked &&
+            t.SpaceFor(Good.Bread)==0,"Private room cannot receive public deliveries");
+        foreach(var chest in store.Chests) store.Floor[chest.Cell]=Furnishing.Chest;
+        Check(Town.StopAt(store)==WorkshopStop.Blocked,"All storage private");
+        store.Chests.Clear();
+        Check(Town.StopAt(store)==WorkshopStop.Blocked,"No chests");
     }
 
     static void YardStops()
@@ -77,6 +111,7 @@ static class SupplyShiftChecks
     {
         Stops();
         YardStops();
+        PublicStores();
         var t=new Town();
         t.Trees.Clear();
         var rack=new Site{Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true};
