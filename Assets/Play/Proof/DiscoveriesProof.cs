@@ -6,6 +6,84 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        ProofAction CheckTrailFamily(int step)
+        {
+            hints=false;
+            if(step<=4) return CheckVillageStart(step,true);
+            if(step>=11 && step<=19)
+            {
+                var action=CheckTravellingFamily(step-7);
+                if(step<=16 ? town.Cousins!=CartVisit.AtSquare || town.WaitingFace!=town.TrailLead ||
+                    town.ApprenticeFace!=town.TrailJunior :
+                    town.Cousins!=CartVisit.Settled || town.Workers[6].Face!=town.TrailLead ||
+                    town.Workers[7].Face!=town.TrailJunior) throw new Exception("Lost the orchard cousins at "+step);
+                return action;
+            }
+            void Orchard()
+            {
+                GuestAction("Journal");
+                GuestAction("River lamp");
+                GuestAction("Explore rumours");
+                for(int i=0;i<town.LeadCount && CurrentClue.Kind!=Secret.Orchard;i++) GuestAction("›");
+                if(CurrentClue.Kind!=Secret.Orchard) throw new Exception("Find orchard");
+            }
+            switch(step)
+            {
+                case 5:
+                    Orchard();
+                    GuestAction("Follow the rumour");
+                    for(int i=0;i<2400 && town.HasTarget;i++) Advance(.05f);
+                    if(!town.AtSecret(Secret.Orchard) || town.AppleSeedling || town.Cousins!=CartVisit.Unmet)
+                        throw new Exception("Walk without repairing");
+                    world.Focus(CurrentClue.X,CurrentClue.Z);
+                    world.Size=zoom=narrow ? 4.7f : 3.2f;
+                    world.Refresh(0,true);
+                    toast="";
+                    Shot("Orchard");
+                    break;
+                case 6:
+                    Pick(world.SecretPixel(CurrentClue));
+                    GuestAction("Take apple seedling");
+                    if(!town.AppleSeedling || town.Workers[town.Player].Count(Good.Log)!=1) throw new Exception("Seedling only");
+                    Shot("BrokenCart");
+                    break;
+                case 7:
+                    GuestAction("Leave for later");
+                    if(town.Cousins!=CartVisit.Unmet || town.Workers[town.Player].Count(Good.Log)!=1)
+                        throw new Exception("Leave for later");
+                    Pick(world.SecretPixel(CurrentClue));
+                    var pair=town.OrchardPair;
+                    GuestAction("Give 1 log from pack");
+                    if(town.Cousins!=CartVisit.OnRoad || town.OrchardPair!=pair || town.RepairCart() ||
+                        town.Workers[town.Player].Count(Good.Log)!=0 || saved.Town.Cousins!=CartVisit.OnRoad)
+                        throw new Exception("One repair");
+                    Shot("Road");
+                    break;
+                case 8:
+                    StartValley(saved);
+                    if(town.Cousins!=CartVisit.OnRoad || town.VisitorWaiting || town.Villagers!=6)
+                        throw new Exception("Restore before arrival");
+                    ExecuteMap(MapCommand.Role,0);
+                    if(Personal || !Save()) throw new Exception("Pass to the planner");
+                    break;
+                case 9:
+                    StartValley(saved);
+                    if(Personal || town.Cousins!=CartVisit.OnRoad || town.Day!=1) throw new Exception("Restore as planner");
+                    break;
+                case 10:
+                    world.RotateMap(-world.Yaw);
+                    break;
+                case 20:
+                    ExecuteMap(MapCommand.Role,0);
+                    Orchard();
+                    if(town.Cousins!=CartVisit.Settled || town.RepairCart() || town.Villagers!=8)
+                        throw new Exception("Remember the welcome");
+                    Shot("Remembered");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckMarket(int step)
         {
             bool solo=step<=5;
