@@ -327,6 +327,40 @@ namespace Hills
                     steering=false;
                     Shot("WalkOut");
                     break;
+                case 29:
+                    StartSettlementProof();
+                    town.Take(Good.Log,town.Available(Good.Log));
+                    EnterRoom(town.Sites[0]);
+                    GuestAction("Logs");
+                    if(!usingRack || town.CanTransfer(Good.Log,true,visit)) throw new Exception("Empty hall rack");
+                    Shot("EmptyRacks");
+                    break;
+                case 30:
+                    GuestAction("Done");
+                    Back();
+                    var pack=town.Workers[town.Controlled];
+                    for(int i=0;i<16;i++)
+                        if(!pack.Add(Good.Log) || !town.Transfer(Good.Log,false))
+                            throw new Exception("Supply hall from outside");
+                    EnterRoom(town.Sites[0]);
+                    RoomTap(world.HallRackPixel(0));
+                    if(!usingRack || town.Available(Good.Log)!=16) throw new Exception("Inspect left log rack");
+                    GuestAction("Take log");
+                    if(town.Available(Good.Log)!=15 || pack.Count(Good.Log)!=1) throw new Exception("Take shared log");
+                    AdvanceRoom(0);
+                    Shot("HallLogs");
+                    break;
+                case 31:
+                    GuestAction("Done");
+                    RoomTap(world.HallRackPixel(1));
+                    if(!usingRack) throw new Exception("Inspect right log rack");
+                    GuestAction("Store log");
+                    if(town.Available(Good.Log)!=16) throw new Exception("Return shared log");
+                    GuestAction("Done");
+                    world.TurnRoom(1);
+                    AdvanceRoom(0);
+                    Shot("StockedHall");
+                    break;
             }
             return ProofAction.Hold;
         }

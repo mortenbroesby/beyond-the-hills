@@ -33,7 +33,8 @@ namespace Hills
         public bool HasStation => House.PersonalHome || !House.IsHome;
         public bool HallRack(int cell) => House.Kind==Kind.Hall && !Merchant && Ruin==null &&
             cell>=Cells-Width && cell<Cells && Math.Abs(cell-Door)>=3;
-        public bool WorkArea(int cell) => HallRack(cell) || HasStation && cell>=Width && cell<3*Width &&
+        bool FixedEquipment(int cell) => HallRack(cell) || WorkArea(cell);
+        public bool WorkArea(int cell) => HasStation && cell>=Width && cell<3*Width &&
             Math.Abs(cell%Width-Width/2)<=1;
         public readonly Town Ruin;
         public readonly bool Merchant;
@@ -74,7 +75,7 @@ namespace Hills
         public int HostCell => Merchant ? Width+Width/2-2 : SurveyorCell;
         public bool HunterPresent => Ruin?.OpenMeadow==true && !SurveyorPresent;
         public bool SurveyorPresent => Ruin?.Survey==SurveyState.Searching && Ruin.GuidingHero;
-        public bool Open(int cell) => House.Enterable && cell>=0 && cell<Cells && anchors[cell]<0 && !WorkArea(cell) &&
+        public bool Open(int cell) => House.Enterable && cell>=0 && cell<Cells && anchors[cell]<0 && !FixedEquipment(cell) &&
             (cell!=HostCell || (!SurveyorPresent && !HunterPresent && !Merchant));
 
         bool IndexFloor()
@@ -95,7 +96,7 @@ namespace Hills
                 for(int col=0;col<2;col++)
                 {
                     int cell=i+row*Width+col;
-                    if(IsDoor(cell) || WorkArea(cell) || anchors[cell]>=0) return false;
+                    if(IsDoor(cell) || FixedEquipment(cell) || anchors[cell]>=0) return false;
                     anchors[cell]=i;
                 }
             }
@@ -148,7 +149,7 @@ namespace Hills
         {
             Explore(Door);
             for(int i=0;i<Cells;i++)
-                if(!WorkArea(i) && parent[anchors[i]<0 ? i : anchors[i]]<0) return false;
+                if(!FixedEquipment(i) && parent[anchors[i]<0 ? i : anchors[i]]<0) return false;
             return true;
         }
 

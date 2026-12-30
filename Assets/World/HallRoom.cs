@@ -8,6 +8,46 @@ namespace Hills
         internal static bool VillageHall(RoomVisit room) =>
             room.House.Kind==Kind.Hall && !room.Merchant && room.Ruin==null;
 
+        internal Mesh HallCradle()
+        {
+            // Iron shoes keep the log ends off the floorboards.
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=.72f*side;
+                Block(x,.055f,0,.165f,.11f,.41f,Bark);
+                Block(x,.12f,0,.177f,.047f,.42f,Iron);
+                Post(x,.413f,0,.102f,.58f,.33f,Oak);
+                for(int band=0;band<2;band++)
+                {
+                    float y=.214f+.393f*band;
+                    Block(x,y,0,.118f,.072f,.353f,Iron);
+                    for(int face=-1;face<=1;face+=2)
+                        Nodule(new(x,y,face*.18f),new(.023f,.023f,.014f),Gold);
+                }
+                Block(x,.703f,0,.123f,.038f,.35f,CutOak);
+                Block(0,.15f,side*.108f,1.42f,.086f,.095f,Oak);
+                Block(0,.193f,side*.108f,1.38f,.016f,.09f,CutOak);
+            }
+            return Join("Hall timber cradle");
+        }
+
+        internal Mesh HallBillet()
+        {
+            Log(Vector3.left*.64f,Vector3.right*.64f,.083f,Bark,Heart,.94f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                var end=Vector3.right*(side*.64f);
+                Log(end,end+Vector3.right*(side*.004f),.048f,CutOak,Pine);
+            }
+            // Long splits catch the window light along the bark.
+            for(int j=0;j<6;j++)
+            {
+                var rim=new Vector3(0,Sin(j*PI/3),Cos(j*PI/3))*.078f;
+                Beam(rim+Vector3.left*(.48f-.045f*j),rim+Vector3.right*(.31f+.039f*j),.012f,Oak);
+            }
+            return Join("Hall log");
+        }
+
         void HallSill(float x,float z)
         {
             // Exposed joinery and the same split stone footings as the street facade.
