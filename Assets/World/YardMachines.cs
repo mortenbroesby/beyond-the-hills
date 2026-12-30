@@ -16,6 +16,12 @@ namespace Hills
             public Transform Piston,Rod;
             public MeshRenderer Exhaust,Stack,SecondStack;
             public float Angle;
+            public MeshFilter Stand;
+            public YardMachine Order;
+            public int Remaining;
+            public HandBatch Batch;
+            public WorkshopStop Stop;
+            public bool Steady;
             public bool Matches(YardMachine m) =>
                 Kind==m.Kind && Twin==m.Twin && (Kind!=Machine.Battery || Gauges.Length==m.Cells);
         }
@@ -307,6 +313,78 @@ namespace Hills
         }
 #endif
 
+#if VALLEY_PROOF
+        internal (int wire,int gear,int release) WindingSounds =>
+            (tradeVoices[(int)TradeSound.Ratchet].Played,tradeVoices[(int)TradeSound.Plane].Played,
+                tradeVoices[(int)TradeSound.Release].Played);
+
+        internal Quaternion Spindle(YardMachine m)
+        {
+            var rig=machinery[connectedMachines.IndexOf(m)];
+            return (m.Batch==HandBatch.Wire ? rig.Reel : rig.Drive).localRotation;
+        }
+
+        internal void CheckSpindles(YardMachine m,WorkshopStop stop)
+        {
+            var rig=machinery[connectedMachines.IndexOf(m)];
+            bool stand=rig.Stand && rig.Stand.gameObject.activeInHierarchy;
+            if(stand!=(stop!=WorkshopStop.None) || stand && rig.Stand.sharedMesh!=StandMesh(stop) ||
+                rig.Drive.gameObject.activeInHierarchy!=(m.Batch!=HandBatch.Wire) ||
+                rig.Reel.gameObject.activeInHierarchy!=(m.Batch!=HandBatch.Gear))
+                throw new System.Exception("Workshop "+stop+" "+m.Batch+" "+m.Ticks);
+        }
+#endif
+
+        void WindBatch(MachineRig rig,YardMachine m,bool reduced)
+        {
+            var stop=town.EngineeringStop(m);
+            if(rig.Order==m && rig.Remaining==m.Ticks && rig.Batch==m.Batch &&
+                rig.Stop==stop && rig.Steady==reduced) return;
+            rig.Steady=reduced;
+            rig.Stop=stop;
+            if(stop==WorkshopStop.None)
+            {
+                if(rig.Stand) rig.Stand.gameObject.SetActive(false);
+            }
+            else
+            {
+                var mesh=StandMesh(stop);
+                if(!rig.Stand)
+                {
+                    rig.Stand=Draw("Workshop stand",mesh,figureWood,rig.Pad).GetComponent<MeshFilter>();
+                    rig.Stand.transform.localPosition=new Vector3(.43f,.104f,-.68f);
+                }
+                else
+                {
+                    if(rig.Stand.sharedMesh!=mesh) rig.Stand.sharedMesh=mesh;
+                    rig.Stand.gameObject.SetActive(true);
+                }
+            }
+
+            // Set up the requested spindle while waiting. Only paid work advances it.
+            bool wire=m.Batch==HandBatch.Wire;
+            rig.Drive.gameObject.SetActive(!wire);
+            rig.Reel.gameObject.SetActive(m.Batch!=HandBatch.Gear);
+            if(!reduced)
+            {
+                int progress=m.Ticks==0 ? 0 : Town.EngineeringTicks-m.Ticks;
+                rig.Drive.localRotation=Quaternion.Euler(-90,0,0)*Quaternion.Euler(0,wire ? 0 : progress*4.25f,0);
+                rig.Reel.localRotation=Quaternion.Euler(0,wire ? -progress*6.8f : 0,0);
+            }
+
+            // A paid batch cannot be cancelled. Completion clears its batch and ticks together.
+            if(rig.Order==m && m.Ticks<rig.Remaining)
+            {
+                var point=new Vector2(m.X+.5f,m.Z+.5f);
+                if(m.Batch==HandBatch.None) TradeContact(TradeSound.Release,point,null);
+                else if(rig.Batch==m.Batch && (m.Ticks-1)/10!=(rig.Remaining-1)/10)
+                    TradeContact(wire ? TradeSound.Ratchet : TradeSound.Plane,point,null);
+            }
+            rig.Order=m;
+            rig.Remaining=m.Ticks;
+            rig.Batch=m.Batch;
+        }
+
         void RunMachines(float dt,bool reduced)
         {
             if(machinery.Count==0 && !town.District) return;
@@ -345,15 +423,8 @@ namespace Hills
                     rig.Level.gameObject.SetActive(powered || m.Fuel>0);
                     rig.Level.localScale=new Vector3(1,powered ? 1 : (float)m.Fuel/Town.LogEnergy,1);
                 }
-                if(dt<=0) continue;
-                if(m.Kind==Machine.Workshop)
-                {
-                    if(!town.NeedsPower(m)) continue;
-                    float angle=dt*(powered ? 170 : 85);
-                    rig.Drive.Rotate(0,angle,0);
-                    rig.Reel.Rotate(0,-angle*1.6f,0);
-                }
-                else if(powered) rig.Drive.Rotate(0,0,-260*dt);
+                if(m.Kind==Machine.Workshop) WindBatch(rig,m,reduced);
+                else if(dt>0 && powered) rig.Drive.Rotate(0,0,-260*dt);
             }
         }
     }

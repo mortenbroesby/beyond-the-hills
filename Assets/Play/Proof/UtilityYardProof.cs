@@ -436,6 +436,167 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckWinding(int step)
+        {
+            const Machine kind=Machine.Workshop;
+            if(step<=2) return CheckUtilityYards(step);
+            var pad=TrialPad(kind);
+            void View(string name,WorkshopStop stop=WorkshopStop.None)
+            {
+                Map();
+                toast="";
+                // From the diagonal a fir at the edge of this plot masks the supply rail.
+                if(step<=10) world.RotateMap(315-world.Yaw);
+                FrameWorkshop(pad.X+.5f,pad.Z+.5f,narrow ? 2.45f : 2);
+                world.Refresh(0,reduced);
+                world.CheckSpindles(pad,stop);
+                Shot(name);
+            }
+            void Order(string label)
+            {
+                InspectPad(kind);
+                PressPower(label);
+                PressPower("Done");
+            }
+            void Run(int ticks)
+            {
+                for(int i=0;i<ticks;i++) Advance(.05f);
+            }
+            switch(step)
+            {
+                case 3:
+                    PlacePad(kind);
+                    pad=TrialPad(kind);
+                    nature=true;
+                    reduced=false;
+                    View("Idle");
+                    break;
+                case 4:
+                    town.CopperIngots=0;
+                    Order("Draw 4 wire");
+                    Run(3);
+                    if(pad.Ticks!=0) throw new Exception("Free wire");
+                    View("Missing",WorkshopStop.Blocked);
+                    break;
+                case 5:
+                    Order("Cancel order");
+                    town.CopperIngots=1;
+                    View("Cancelled");
+                    break;
+                case 6:
+                    Order("Draw 4 wire");
+                    if(pad.Ticks!=0 || pad.Batch!=HandBatch.Wire || town.CopperIngots!=1)
+                        throw new Exception("Unstaffed order");
+                    View("Waiting");
+                    break;
+                case 7:
+                    var waiting=world.Spindle(pad);
+                    UntilYard(kind,m=>m.Ticks>0);
+                    if(pad.Ticks!=40 || town.CopperIngots!=0) throw new Exception("Wire charge");
+                    world.Refresh(0);
+                    world.CheckSpindles(pad,WorkshopStop.None);
+                    UntilYard(kind,m=>town.NeedsPower(m));
+                    if(world.Spindle(pad)!=waiting || world.WindingSounds!=(0,0,0))
+                        throw new Exception("Reel worked during travel");
+                    if(!town.MachineRunning(pad)) throw new Exception("Wind unavailable");
+                    var start=world.Spindle(pad);
+                    Run(5);
+                    if(pad.Ticks!=30 || start==world.Spindle(pad) || world.WindingSounds!=(1,0,0))
+                        throw new Exception("Reel "+pad.Ticks+" "+world.WindingSounds);
+                    View("Winding");
+                    break;
+                case 8:
+                    Order("Suspend");
+                    Run(4);
+                    if(pad.Ticks!=30 || !Save()) throw new Exception("Suspension");
+                    View("Closed",WorkshopStop.Suspended);
+                    break;
+                case 9:
+                    StartValley(saved);
+                    pad=TrialPad(kind);
+                    View("Restored",WorkshopStop.Suspended);
+                    if(world.WindingSounds!=(0,0,0)) throw new Exception("Restore chatter");
+                    break;
+                case 10:
+                    Order("Resume");
+                    UntilYard(kind,m=>town.NeedsPower(m));
+                    if(pad.Ticks!=30 || town.CopperIngots!=0) throw new Exception("Double payment");
+                    reduced=true;
+                    nature=false;
+                    var held=world.Spindle(pad);
+                    Run(5);
+                    if(held!=world.Spindle(pad) || world.WindingSounds!=(0,0,0)) throw new Exception("Steady reel");
+                    View("Quiet");
+                    break;
+                case 11:
+                    reduced=false;
+                    nature=true;
+                    world.Focus(pad.X+12,pad.Z+12);
+                    Run(5);
+                    if(pad.Ticks!=10 || world.WindingSounds!=(0,0,0)) throw new Exception("Distant reel");
+                    View("FinalTurn");
+                    break;
+                case 12:
+                    int wire=town.Wire;
+                    Run(5);
+                    if(town.Wire!=wire+4 || pad.Ticks!=0 || world.WindingSounds!=(0,0,1))
+                        throw new Exception("Release "+town.Wire+" "+world.WindingSounds);
+                    View("Credited");
+                    break;
+                case 13:
+                    if(!town.ChangeTurbine(-6,-3,true)) throw new Exception("Disconnect wind");
+                    int planks=town.Available(Good.Plank);
+                    town.SetStock(Good.Plank,0);
+                    Order("Carve 1 gear");
+                    world.Refresh(0);
+                    world.CheckSpindles(pad,WorkshopStop.Blocked);
+                    town.SetStock(Good.Plank,planks);
+                    UntilYard(kind,m=>town.NeedsPower(m));
+                    if(town.MachineRunning(pad) || pad.Ticks!=40 || town.Available(Good.Plank)!=planks-1)
+                        throw new Exception("Unpowered charge");
+                    var gear=world.Spindle(pad);
+                    Run(10);
+                    if(gear==world.Spindle(pad) || pad.Ticks!=30 || world.WindingSounds!=(0,1,1))
+                        throw new Exception("Gear "+pad.Ticks+" "+world.WindingSounds);
+                    paused=true;
+                    View("Carving");
+                    break;
+                case >=14 and <=21:
+                    world.RotateMap(45);
+                    Advance(.05f);
+                    if(pad.Ticks!=30 || world.WindingSounds!=(0,1,1)) throw new Exception("Paused gear");
+                    View("Turn"+step);
+                    break;
+                case 22:
+                    paused=false;
+                    int gears=town.Gears;
+                    if(!Save()) throw new Exception("Save hand order");
+                    Advance(2);
+                    if(town.Gears!=gears+1 || world.WindingSounds!=(0,1,1)) throw new Exception("Jump");
+                    StartValley(saved);
+                    pad=TrialPad(kind);
+                    AimPad(pad);
+                    Run(30);
+                    if(town.Gears!=gears+1 || pad.Batch!=HandBatch.None || world.WindingSounds!=(0,2,1))
+                        throw new Exception("Gear release "+town.Gears+" "+world.WindingSounds);
+                    View("GearStock");
+                    break;
+                case 23:
+                    InspectPad(kind);
+                    PressPower("Recover");
+                    PressPower("Recover equipment");
+                    if(TrialPad(kind)!=null) throw new Exception("Recovery");
+                    PlacePad(kind);
+                    pad=TrialPad(kind);
+                    View("Replaced");
+                    if(world.WindingSounds!=(0,2,1)) throw new Exception("Replacement chatter");
+                    break;
+                case 24:
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckUtilityYards(int step)
         {
             switch(step)
