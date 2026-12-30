@@ -14,3 +14,7 @@ The village hall SHALL open in its surroundings by default. Other rooms SHALL re
 #### Scenario: Leave
 - **WHEN** the player leaves or visits another room
 - **THEN** the hall backdrop and activity disappear without changing the map camera or other interiors
+
+#### Scenario: Recognise the exterior indoors
+- **WHEN** the player enters and looks around the hall
+- **THEN** the gables, window bays, timber framing, entrance and chart desk belong specifically to this building and the centre aisle is clear
