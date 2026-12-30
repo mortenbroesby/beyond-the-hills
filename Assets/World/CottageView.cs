@@ -259,6 +259,7 @@ namespace Hills
             roomRig?.Pose(stride,reduced ? 0 : roomWeight,Good.None,0);
             OutfitTraveller(roomRig,roomWalker,ref roomBag);
             ShowChildren(room,arranging);
+            FinishSupperFrame();
             int used=0;
             System.Array.Fill(chestCells,-1);
             for(int cell=0;cell<layout.Cells;cell++)

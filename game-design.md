@@ -708,7 +708,7 @@ Once players understand the first expedition, a useful later test is to take con
 
 [Settling together](README.md#leave-someone-in-charge) · Decisions 08, 11–13, 17–18, 27–28 and 30. The square identifies the shared cottage before admission. A planner follows the carpenter when the move-in walk starts. See [the family replay](openspec/changes/grow-river-meadow-life/tasks.md#verification-order-for-23).
 
-[Household day](README.md#village-square) · Decisions 08, 13, 18, 19, 27, 28 and 30. Free neighbours seek friends, favour the Lantern in rain when time permits and return for supper. Follow [Olav’s household](openspec/changes/grow-river-meadow-life/tasks.md#verification-order-for-22) through a shift and a reload.
+[Household day](README.md#village-square) · Decisions 08, 13, 18, 19, 27, 28 and 30. Free neighbours seek friends, favour the Lantern in rain when time permits and return for supper. Follow [Olav’s household](openspec/changes/grow-river-meadow-life/tasks.md#verification-order-for-22) through a shift and a reload. At 20:00, [supper collection](openspec/changes/grow-river-meadow-life/tasks.md#supper-collection-checks-within-311) shows each diner’s recorded portion while work continues.
 
 [Neighbour wishes](README.md#meet-your-neighbours) · Decisions 08, 13, 18, 19 and 27. Residents remember their first qualifying shared visit, batch or home build across job changes in a founded Meadow. See [the player replay](openspec/changes/grow-river-meadow-life/tasks.md#verification-order-for-21).
 
