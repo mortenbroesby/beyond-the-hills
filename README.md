@@ -36,7 +36,7 @@ Open **Play** and choose a landscape. **River Meadow** has open fields beside th
 
 ### Find a home in River Meadow
 
-Choose **Start as Runa** to see four painted memories of a red ribbon, then follow the skiff into the selected landscape. **Skip** and Escape return control immediately. Reduced motion, village starts and saved journeys bypass the camera sequence. On arrival, **Break the seal** to read Signe’s note or choose **Later**. Reading makes no promise. Talk to her at the trading post to agree to help.
+Choose **Start as Runa** to see four painted memories of a red ribbon, then follow the skiff into the selected landscape. Tap, click, move the mouse or press a key to reveal **Skip** in the upper right for four seconds. Choose **Skip** or press Escape to return to Runa immediately. Reduced motion, village starts and saved journeys bypass the camera sequence. On arrival, **Break the seal** to read Signe’s note or choose **Later**. Reading makes no promise. Talk to her at the trading post to agree to help.
 
 From Signe’s letter or **Actions → Missions**, follow supper, shelter, the mill and the inn in any order. Progress reflects the current valley. **Go fishing** starts a real trip. Use **Reel** on the cast to play for your catch.
 
