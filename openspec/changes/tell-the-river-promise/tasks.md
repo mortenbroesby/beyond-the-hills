@@ -21,3 +21,7 @@
 - Mac ProofMac on aeed2e07. `river-opening` passed at 390×844, 844×390 and 1280×720. The six captions now run from the childhood signal to the goodbye, flood, letter, response and return. The [full jetty scene](../../../captures/Promise/844-Knot.jpg) shows Runa tying the ribbon. The last painting pulls back. Crops at 11 points on each move stayed inside their panels across five aspect ratios, with more than 6.5% change in framing per shot.
 - `skiff-flat` and `skiff-hills` passed. The ordinary camera reveals Runa on dry ground. Her empty boat stays fixed, including during Skip. The sequence ends after 28.65 seconds. No camera ride, seated capture or wake. Lower-left controls return on phone, with no joystick during the paintings or on desktop. Checked save recovery, optional letter, fishing, Village and reduced motion.
 - The packaged checks cover the player at fixed sizes. A physical phone, mid-film rotation, full WebGL build and listening pass remain unverified.
+
+## The Village We Drew
+- [ ] 8. Replace both sets of paintings, narration and camera timing. Keep the friends grounded and hold the drawing.
+- [ ] 9. Verify shot order, framing, timing, Skip, recovery and both bank variants in the packaged player. Inspect portrait, phone landscape and desktop.
