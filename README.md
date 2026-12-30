@@ -36,7 +36,7 @@ Open **Play** and choose a landscape. **River Meadow** has open fields beside th
 
 ### Find a home in River Meadow
 
-Choose **Start as Runa** to see four painted memories of a red ribbon, then follow the skiff into the selected landscape. Tap, click, move the mouse or press a key to reveal **Skip** in the upper right for four seconds. Choose **Skip** or press Escape to return to Runa immediately. Reduced motion, village starts and saved journeys bypass the camera sequence. On arrival, **Break the seal** to read Signe’s note or choose **Later**. Reading makes no promise. Talk to her at the trading post to agree to help.
+Choose **Start as Runa** to see four painted memories of a red ribbon, then follow the skiff into the selected landscape. Tap, click, move the mouse or press a key to reveal **Skip** in the upper right for four seconds. Choose **Skip** or press Escape to return to Runa immediately. Reduced motion, village starts and saved journeys bypass the camera sequence. Runa steps into play on the western bank beside her skiff. Open **Journal → Unread → Signe** whenever you want to read her note. Reading makes no promise. Talk to her at the trading post to agree to help.
 
 From Signe’s letter or **Actions → Missions**, follow supper, shelter, the mill and the inn in any order. Progress reflects the current valley. **Go fishing** starts a real trip. Use **Reel** on the cast to play for your catch.
 
@@ -110,7 +110,7 @@ Choose **Tell a story** to hear Runa’s side and see Edda answer in [portrait](
 
 An existing village starts without letters. Open **Today** to inspect the cottage or, as Runa, find the inn. Visit the inn or wait until 18:00 for Edda’s invitation. Neighbours write at supper and Signe writes on day two. If you help her earlier, the journal records your promise without a second invitation. Only the solo journey gets the cart offer.
 
-If you bypass the arrival, Signe’s first note appears under the book when there is room. **Today** opens the journal. **Later** puts the notice away and keeps the letters unread, even after saving and restoring. You can keep walking. Later arrivals update the badge quietly.
+Watching the arrival, skipping it and using reduced motion all leave Signe’s invitation unread in the journal. You can walk or fish straight away.
 
 Tap the book in either view to see **Today**. Look for an available project or supper idea and open a letter directly. The gold badge counts unread letters. Scroll the parchment by dragging or using the mouse wheel. **Unread** lists them without opening them. Choose a letter to read it, then find it again in **Archive**. Use **Close journal** to return directly to the map. Edda replaces her invitation each day. Signe asks for supper, Nils writes after the repair and Marta writes when you build a shelter. Reading never accepts a request.
 

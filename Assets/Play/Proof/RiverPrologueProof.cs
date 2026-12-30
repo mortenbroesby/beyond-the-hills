@@ -124,15 +124,20 @@ namespace Hills
                     Shot("Skiff"); break;
                 case 8:
                     Require(filmTime>5 && Save() && saved.X==landing.x && saved.Size==zoom,"camera leaked into save");
-                    RunFilm(5); Shot("Meeting"); break;
-                case 9: RunFilm(3.4f); Shot("Seal"); break;
+                    RunFilm(3.35f); world.CheckShoreCut(true,true); Shot("Bank"); break;
+                case 9: RunFilm(1.05f); Shot("Pullback"); break;
                 case 10:
                     RunFilm(7);
-                    Require(!InFilm && panel==Panel.Envelope && world.Centre==landing && world.Size==zoom &&
+                    Require(!InFilm && panel==Panel.Map && Personal && !town.HasTarget && world.Centre==landing && world.Size==zoom &&
                         town.DayTick==saved.Town.DayTick,"handoff");
-                    Shot("Envelope"); break;
+                    world.CheckShoreCut(true,true);
+                    RefreshScreen();
+                    Require(town.Unread(Letter.Signe) && !town.SupperPromised && hitLayer.Q<ScreenAction>("Later")==null,"quiet journal");
+                    Shot("Playable"); break;
                 case 11:
-                    GuestAction("Break the seal");
+                    GuestAction("Journal");
+                    GuestAction("Unread · 2");
+                    GuestAction("Signe · A place at supper");
                     Require(!town.Unread(Letter.Signe) && !town.SupperPromised,"unintended reply");
                     Shot("Signe"); break;
                 case 12:
@@ -166,8 +171,10 @@ namespace Hills
                     Require(!InFilm,"reduced"); reduced=false; break;
                 case 17:
                     BeginRiver(); RunFilm(38);
-                    GuestAction("Later");
-                    Require(town.Unread(Letter.Signe) && !town.SupperPromised,"later"); break;
+                    Require(!InFilm && panel==Panel.Map && town.Unread(Letter.Signe) && !town.SupperPromised,"optional mail");
+                    float before=town.Workers[town.Player].X;
+                    town.Tick(.25f,-1,0);
+                    Require(town.Workers[town.Player].X<before,"walk inland"); break;
                 case 18:
                     StartMeadow(true);
                     Require(!InFilm && panel==Panel.Planner,"village"); break;
