@@ -34,12 +34,16 @@ namespace Hills
             bool held=hot && Input.GetMouseButton(0);
             float inset=JournalInset(held,Time.unscaledDeltaTime);
             ActionIcon(x+4+inset,y+3+inset,42-2*inset,MarkArt.Journal);
-            if(town.UnreadLetters>0)
+            if(panel!=Panel.Cave && town.UnreadLetters>0)
             {
                 Outline(new Rect(x+29,y-2,20,20),new Color32(145,39,26,255),Brass,10);
                 Label(x+29,y-2,20,20,town.UnreadLetters.ToString(),13,true,Cream);
             }
-            if(ActionAt(bounds,"Journal")) OpenToday();
+            if(ActionAt(bounds,"Journal"))
+            {
+                if(panel==Panel.Cave) InspectMine(MinePage.Gems);
+                else OpenToday();
+            }
         }
 
         void OpenToday()

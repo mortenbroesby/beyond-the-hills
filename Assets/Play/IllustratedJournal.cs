@@ -169,6 +169,11 @@ namespace Hills
                 Label(x+48,y+h/2-24,w-53,25,found ? GemMine.GemNames[i] : "Level "+(i+1),16,true,Pen);
                 Label(x+48,y+h/2,w-53,23,found ? "Held "+c.Gems[i] : "Unfound",15,false,Sepia);
             }
+            if(panel==Panel.CaveBook)
+            {
+                Label(paper.x,paper.yMax-46,paper.width,40,"Trade gems at the surface trading post.",15,false,Sepia);
+                return;
+            }
             if(MailButton(paper.x+8,paper.yMax-48,paper.width-16,"Gem trading",true))
             {
                 CloseTrail();

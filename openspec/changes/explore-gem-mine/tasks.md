@@ -104,4 +104,6 @@ C24 supersedes the stream in 8.1 and 8.3. ProofMac gem-mine passed at 390×844, 
 Owner approved integration on 29 December 2026. Connected tunnels and the C24 dry approach supersede the threshold and stone experiments in 5.2–5.3. The Web trial above covers connected tunnels. Approval does not establish physical phone audio testing for 8.2. The mine keeps direct movement from #446 and has no pointer travel to empty ground.
 
 ## Expedition header
-- [ ] Share Runa’s header, exercise underground actions and Back, and inspect packaged layouts and controls.
+- [x] Share Runa’s header, exercise underground actions and Back, and inspect packaged layouts and controls.
+
+ProofMac mine-header originally failed with Missing Map. It now passes at 390×844, 844×390 and 1280×720 with simulated phone insets. Inspected arrival, held stick at the shop, gallery, pack, gemstones, settings, clock, pause and return. ProofMac red-door (390×844), gem-mine (1280×720) and dotnet run --project Tests -c Release -- --gem-mine passed. WebGL and physical devices remain untested for this pass.

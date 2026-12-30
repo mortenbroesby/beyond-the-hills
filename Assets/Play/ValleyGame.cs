@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Bonfire, Road, Landscape, Decorate, Bridge, Field, Poles, Wind, Machinery }
-        enum Panel { Map, Missions, LanternNight, Enclosure, MeadowMap, FreeTime, Planner, Title, Landscapes, Journey, Setup, Tutorials, Settings, Lighting, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, Missions, LanternNight, Enclosure, MeadowMap, FreeTime, Planner, Title, Landscapes, Journey, Setup, Tutorials, Settings, Lighting, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, CaveBook, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -295,6 +295,7 @@ namespace Hills
             if(panel==Panel.Knowledge && page!=0) { page=0; return; }
             if(panel==Panel.Construct && expandedPlan>=0) { ExpandPlan(-1); return; }
             if(panel==Panel.Knowledge && researchFromBuild) { Open(Panel.Construct); return; }
+            if(panel==Panel.CaveBook) { Open(Panel.Cave); return; }
             if(panel==Panel.Cave) { EndExpedition(); return; }
             if(panel==Panel.Smoking) { Open(smokingOrigin); return; }
             if(panel==Panel.Food) { Open(foodOrigin); return; }
