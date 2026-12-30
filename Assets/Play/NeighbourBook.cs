@@ -9,7 +9,15 @@ namespace Hills
         string CompanyLine(Worker w,Worker other)
         {
             if(w.Task==Work.Idle) return "Chatting with "+other.Name;
-            return (w.Timer>0 ? "With " : "Walking with ")+other.Name+" · "+BuildingName(town.Sites[w.SiteIndex].Kind);
+            if(w.Task==Work.Visit)
+                return (w.Timer>0 ? "With " : "Walking with ")+other.Name+" · "+BuildingName(town.Sites[w.SiteIndex].Kind);
+            var (x,z,place)=w.Task switch {
+                Work.Bonfire=>(town.BonfireX,town.BonfireZ,"Bonfire"),
+                Work.Square=>(town.SquareX,town.SquareZ,"Square"),
+                _=>(w.PickupX,w.PickupZ,w.PickupX==town.InnX && w.PickupZ==town.InnZ+1 ? "Lantern Inn" : "Tavern")
+            };
+            bool arrived=w.Steps==0 && w.X==x && w.Z==z;
+            return (arrived ? "With " : "Walking with ")+other.Name+" · "+place;
         }
 
         Worker pickedNeighbour;

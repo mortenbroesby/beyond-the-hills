@@ -19,9 +19,9 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 - [x] 2.1 As a neighbour I recognise different personalities.
   - [x] 2.1.1 Give eight residents distinct preferences and achievable ambitions tied to real work, hobbies and households.
   - [x] 2.1.2 Fulfil and interrupt one ambition. Recall the actual event after a change of job and a reload.
-- [ ] 2.2 As an observer I can follow a household through a whole day.
-  - [ ] 2.2.1 Trace waking, work, breaks, children playing, supper, an inn visit with friends and returning home.
-  - [ ] 2.2.2 Compare a busy shift, rain and an idle day. Preserve essential deliveries and leave time for leisure.
+- [x] 2.2 As an observer I can follow a household through a whole day.
+  - [x] 2.2.1 Trace waking, work, breaks, children playing, supper, an inn visit with friends and returning home.
+  - [x] 2.2.2 Compare a busy shift, rain and an idle day. Preserve essential deliveries and leave time for leisure.
 - [ ] 2.3 As a planner I can watch a family settle.
   - [ ] 2.3.1 Complete a cottage, observe move-in and personal touches, then verify private possessions and relationships after restore.
 
@@ -127,3 +127,11 @@ Next question for 2.2 — how does the same household spend a busy or rainy day,
 3. Compare busy and idle controls, record limitations, run the full simulation and verify the current PR head on main.
 
 4. Verify the public companion line in transit and after arrival, including sites without a workplace index. Check phone portrait, landscape, desktop and movement controls. Check the home label and framing at night.
+
+Run `dotnet run --project Tests -c Release`. The suite passed. In VillageScenarioChecks, the long rainy break reached the inn and the half-hour break stayed at the bonfire. With Viggo carrying a plank, Olav and Hedda went out and the plank reached stock exactly once. With one free neighbour, a late friend joined on the same deadline. Equal ties retained the rotation. The restored outing registered one new meeting and ended at 18:00.
+
+Run ProofMac on Unity 6000.3.31f1 with `-valleyScenario household-day`. The seed 9 setup finishes a cottage, moves two adults to free beds, enables family growth, stocks bread, clears fish and berries and allows two social hours. Starting before dawn on day four, the clock drives Hedda’s departure, Olav’s [catch](../../../captures/HouseholdDay/Catch.png) and delivery and the [break with Birk](../../../captures/HouseholdDay/Doorstep.png). The proof saves on the walk and follows Olav and Viggo [outside the Lantern](../../../captures/HouseholdDay/Lantern.png) after reload. The [book](../../../captures/HouseholdDay/Company.png) records their fourth day together. All seven ate, including [the three in cottage 3](../../../captures/HouseholdDay/HouseholdSupper.png). Olav [walked home](../../../captures/HouseholdDay/WalkingHome.png) and both adults slept there.
+
+The household-day and dock scenarios passed at 390×844, 844×390 and 1280×720. The selected resident stays above or beside the card. The book and supper list contain their actions. The phone thumb moves and returns within the fixed base before and after founding. Desktop shows the action bar without the stick. These are scripted Mac windows. Physical touch, web and unaided discovery remain in M8.
+
+Next question for 2.3 — can the player see who moved in, recognise their windows and recover the same possessions and friendships?
