@@ -44,7 +44,7 @@ namespace Hills
 
         bool Near(int x,int z) => (X-x)*(X-x)+(Z-z)*(Z-z)<=4;
         public bool AtShop => Active && Near(CaveTrail.DoorX,CaveTrail.DoorZ);
-        public bool CanVisitShop => Ready && AtShop && FoundCount>0;
+        public bool CanVisitShop => Ready && AtShop;
         public bool AtArrival => X==Floor.UpX && Z==Floor.UpZ-1;
         public bool NearDown => Floor.HasDown && Near(Floor.DownX,Floor.DownZ);
         public bool Covered => Floor.Hidden && (ClearedCovers&(1<<Level))==0;

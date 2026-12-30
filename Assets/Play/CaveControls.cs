@@ -114,7 +114,7 @@ namespace Hills
             if(c.AtShop)
             {
                 HudPanel(left,y,236,104);
-                Label(left+8,y+4,220,38,c.FoundCount==0 ? "Discover a gem first" : "Mosgrim’s seed shop",16,true,Gold);
+                Label(left+8,y+4,220,38,"Mosgrim’s seed shop",16,true,Gold);
                 if(Button(left+8,y+43,220,"Open red door",true,!paused && c.CanVisitShop,17,54)) MineAction();
                 return;
             }
