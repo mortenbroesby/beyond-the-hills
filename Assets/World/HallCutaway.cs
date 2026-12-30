@@ -10,14 +10,30 @@ namespace Hills
         MeshRenderer hallGround;
         Transform hallFire;
         RenderTexture hallImage;
-        const float CutawayUnit=.49f;
+        // Keep the exterior wall span, even on a diagonal approach.
+        const float OverviewUnit=.49f;
+        float CutawayUnit => BuildingModel.VillageHall(layout) ? BuildingModel.HallSpan/(2*HalfWidth) : OverviewUnit;
+        MeshRenderer softValley;
         float hallBearing,hallExtent;
         Vector2 hallAnchor;
-        Vector3 approachFeet;
+        Vector3 roomOrigin,thresholdFeet,approachOffset;
+        Vector3 WalkingPoint(int cell) => cell==layout.Door && roomWalker.gameObject.activeSelf &&
+            BuildingModel.Cutaway(layout) ? thresholdFeet : RoomPoint(cell);
 #if VALLEY_PROOF
         public bool LiveValleyVisible => hallView && hallView.enabled && !hallImage &&
             inside.clearFlags==CameraClearFlags.Nothing && !hallGround.enabled &&
             outsideShell.Count>0 && outsideVisitor.Count>0;
+        internal bool DoorwayScreened => byDoor.Count!=0;
+        internal float HallCornerError
+        {
+            get
+            {
+                var corner=shellRoot.TransformPoint(new Vector3(1.26f,0,-.52f));
+                var sill=interior.TransformPoint(new Vector3(HalfWidth,0,-HalfDepth));
+                return Vector2.Distance(hallView.WorldToScreenPoint(corner),inside.WorldToScreenPoint(sill));
+            }
+        }
+        public Vector2 VisitorPixel => inside.WorldToScreenPoint(roomWalker.position);
         public float RoomViewSize => inside.orthographicSize/roomWalker.localScale.y;
 #endif
         Site framedHall;
@@ -89,7 +105,36 @@ namespace Hills
             foreach(var part in parts) part.forceRenderingOff=true;
         }
 
-        // A brief cut through the existing shell, without another render target.
+        // A body standing just beyond the sill can project over the boards.
+        // Suppress the whole figure and its load together, without stopping work.
+        readonly List<Renderer> byDoor=new(),figureParts=new();
+
+        void ClearDoorway()
+        {
+            foreach(var part in byDoor) if(part) part.forceRenderingOff=false;
+            byDoor.Clear();
+            if(opening<.5f) return;
+            var inverse=Quaternion.Inverse(doorFacing);
+            float across=HalfWidth*CutawayUnit+.32f,along=HalfDepth*CutawayUnit+.55f;
+            void Check(Transform root)
+            {
+                if(!root || !root.gameObject.activeInHierarchy) return;
+                var p=inverse*(root.position-roomOrigin);
+                if(Abs(p.x)>across || Abs(p.z)>along) return;
+                root.GetComponentsInChildren(false,figureParts);
+                foreach(var part in figureParts)
+                {
+                    if(part.forceRenderingOff) continue;
+                    part.forceRenderingOff=true;
+                    byDoor.Add(part);
+                }
+                figureParts.Clear();
+            }
+            for(int i=0;i<walkers.Count;i++)
+                if(i!=town.Controlled) Check(walkers[i].Root);
+            foreach(var child in young) Check(child);
+        }
+
         float opening,roofHeight;
         bool closing;
         Quaternion doorFacing;
@@ -102,6 +147,8 @@ namespace Hills
 
         void Shell(float amount)
         {
+            softValley.enabled=amount>0;
+            softValley.sharedMaterial.SetFloat("_Focus",amount);
             if(!shellRoot) return;
             foreach(var part in outsideShell)
             {
@@ -124,9 +171,14 @@ namespace Hills
                 return;
             }
             float target=closing ? 0 : 1;
-            if(opening==target && !closing) return;
+            if(opening==target && !closing)
+            {
+                ClearDoorway();
+                return;
+            }
             opening=reduced ? target : MoveTowards(opening,target,elapsed/.26f);
             Shell(SmoothStep(0,1,opening));
+            ClearDoorway();
             if(!closing) return;
             if(opening==0 || !shellRoot)
             {
@@ -137,19 +189,21 @@ namespace Hills
             // visitor are already free to move away.
             var inverse=Quaternion.Inverse(doorFacing);
             var centre=View.transform.position+View.transform.forward*105;
-            var focus=RoomPoint(layout.Door)+inverse*(centre-approachFeet)/CutawayUnit;
+            var focus=inverse*(centre-roomOrigin)/CutawayUnit;
             inside.transform.rotation=inverse*View.transform.rotation;
             inside.transform.localPosition=focus-inside.transform.forward*12;
             inside.orthographicSize=Size/CutawayUnit;
+            FitBackdrop(softValley);
         }
 
         void LiveApproach(RoomVisit room,Vector3 focus,Quaternion facing)
         {
             var rotation=facing*inside.transform.rotation;
-            var centre=approachFeet+facing*(focus-RoomPoint(room.Door))*CutawayUnit;
+            var centre=roomOrigin+facing*focus*CutawayUnit;
             const float distance=105;
             hallView.transform.SetPositionAndRotation(centre-rotation*Vector3.forward*distance,rotation);
             hallView.orthographicSize=Size;
+            FitBackdrop(softValley);
             hallView.depth=inside.depth-1;
             hallView.enabled=true;
             // Preserve foreground depth. Both orthographic cameras must map each
@@ -173,6 +227,13 @@ namespace Hills
                 town.Controlled>=0 && town.Controlled<walkers.Count ? walkers[town.Controlled].Root : null);
         }
 
+        void FitBackdrop(MeshRenderer backdrop)
+        {
+            float h=inside.orthographicSize,w=h*inside.aspect;
+            backdrop.transform.localPosition=new Vector3(-w,-h,21);
+            backdrop.transform.localScale=new Vector3(2*w,2*h,1);
+        }
+
         void FrameCutaway(RoomVisit room)
         {
             if(!BuildingModel.Cutaway(room)) { CloseHall(); return; }
@@ -186,6 +247,8 @@ namespace Hills
                 hallView.clearFlags=CameraClearFlags.SolidColor;
                 hallView.backgroundColor=new Color32(27,45,46,255);
                 hallGround=Draw("Valley behind hall",quad,Keep(new Material(Resources.Load<Shader>("HallGround"))),inside.transform);
+                softValley=Draw("Outdoor focus",quad,Keep(new Material(Resources.Load<Shader>("OutdoorFocus"))),inside.transform);
+                softValley.enabled=false;
                 hallFire=DrawFire(roomWalls[1]).transform;
                 hallFire.localPosition=new Vector3(0,.27f,-.345f);
                 hallFire.localScale=new Vector3(.91f,.64f,1);
@@ -214,8 +277,7 @@ namespace Hills
             // Village inspection retains its cached overview.
             if(hall) inside.orthographicSize=Max(6.14f,inside.orthographicSize);
             float h=inside.orthographicSize,w=h*inside.aspect;
-            hallGround.transform.localPosition=new Vector3(-w,-h,21);
-            hallGround.transform.localScale=new Vector3(2*w,2*h,1);
+            FitBackdrop(hallGround);
             float scale=Min(.5f,768f/Max(inside.pixelWidth,inside.pixelHeight));
             int width=Max(1,RoundToInt(inside.pixelWidth*scale)),height=Max(1,RoundToInt(inside.pixelHeight*scale));
             if(hallImage && (hallImage.width!=width || hallImage.height!=height)) ReleaseHallImage();
@@ -238,7 +300,7 @@ namespace Hills
             ground.SetVector("_Across",new Vector4(across.x,across.z,offset.x,offset.z));
             ground.SetVector("_Along",new Vector4(along.x,along.z,HalfWidth,HalfDepth));
             hallView.transform.SetPositionAndRotation(centre-rotation*Vector3.forward*105,rotation);
-            hallView.orthographicSize=h*CutawayUnit;
+            hallView.orthographicSize=h*OverviewUnit;
             hallView.targetTexture=hallImage;
             try
             {
@@ -282,6 +344,7 @@ namespace Hills
             inside.farClipPlane=25;
             closing=false;
             opening=0;
+            ClearDoorway();
             Shell(0);
             SetHiddenRoot(outsideShell,ref shellRoot,null);
             SetHiddenRoot(outsideVisitor,ref visitorRoot,null);
