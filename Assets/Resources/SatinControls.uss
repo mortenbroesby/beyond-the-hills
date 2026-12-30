@@ -14,7 +14,7 @@
 .satin .heading { color: #ffedc5; text-shadow: 0 2px 2px #071320; }
 .satin .group .caption { color: #f5ce8b; }
 .satin .face.secondary, .satin .face.primary, .mail-plate,
-.game-plate, .map-hud .hud-key, .site-action.secondary, .site-action.primary {
+.game-plate, .map-hud .hud-key {
     background-color: transparent;
     background-image: url("SatinMidnight.png");
     border-radius: 0;
@@ -27,7 +27,7 @@
     padding-bottom: 4px;
 }
 .satin .settings-actions .face.secondary { background-image: url("SatinQuiet.png"); }
-.satin .face.primary, .mail-plate.honey, .game-plate.honey, .site-action.primary { background-image: url("SatinHoney.png"); }
+.satin .face.primary, .mail-plate.honey, .game-plate.honey { background-image: url("SatinHoney.png"); }
 .satin .face.primary > .caption { color: #3e2d17; }
 .satin .face:active { -unity-background-image-tint-color: #dbdbdb; }
 .satin .face:active > .caption { translate: 0 1px; }
@@ -70,13 +70,12 @@
 
 /* Compact HUD art keeps the corners outside the icon and caption. */
 .game-frame.compact { -unity-slice-scale: 0.32px; }
-.game-plate, .map-hud .hud-key, .site-action.secondary, .site-action.primary {
+.game-plate, .map-hud .hud-key {
     -unity-slice-scale: 0.39px;
     padding-bottom: 0;
 }
 .game-plate.quiet { background-image: url("SatinQuiet.png"); }
 .site-action.primary { color: #3e2d17; }
-.site-action.secondary:disabled, .site-action.primary:disabled { opacity: 0.55; }
 .site-action.secondary:hover { color: #ffdea1; }
 .map-hud .hud-key:hover > Label, .map-hud .hud-key:focus > Label { color: #ffdea1; }
 .game-plate.held, .map-hud .hud-key:active, .site-action:active {
@@ -130,3 +129,37 @@
     background-image: url("SatinHoney.png");
 }
 .map-hud .village-action:active > Label { color: #3e2d17; }
+
+/* Inspector buttons share one soft edge, including destructive actions. */
+.site-action.secondary, .site-action.primary, .site-action.warning {
+    background-color: transparent;
+    background-image: url("InspectorBlue.png");
+    border-width: 0;
+    border-radius: 0;
+    padding: 0 2px 2px 2px;
+    -unity-slice-scale: 0.5px;
+    -unity-slice-left: 29;
+    -unity-slice-right: 29;
+    -unity-slice-top: 30;
+    -unity-slice-bottom: 34;
+}
+.site-action.primary { background-image: url("InspectorGold.png"); }
+.site-action.warning { background-image: url("InspectorRed.png"); color: #ffede1; }
+.site-action.secondary:disabled, .site-action.primary:disabled, .site-action.warning:disabled {
+    background-image: url("InspectorBlue.png");
+    -unity-background-image-tint-color: #a4afbb;
+    color: #b6c3ce;
+    opacity: 1;
+}
+.site-action:disabled > Image { opacity: 0.5; }
+
+/* The door is painted on the portrait. Keep the native button name and focus cue. */
+.site-action.door-target {
+    background-image: none;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 22px;
+    color: transparent;
+}
+.site-action.door-target:hover { background-color: rgba(255,230,167,0.12); }
+.site-action.door-target:active { background-color: rgba(3,14,23,0.25); }
