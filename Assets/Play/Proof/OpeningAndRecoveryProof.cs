@@ -1459,7 +1459,7 @@ namespace Hills
                     town.SetPlanning(false);
                     Advance(18);
                     if(!town.HallReady || town.MoveTo(town.InnX,town.InnZ+1)!="") throw new Exception("Leave for the inn");
-                    Advance(16);
+                    for(int i=0;i<25 && town.HasTarget;i++) Advance(1);
                     town.SleepAtInn();
                     world.Focus(town.InnX,town.InnZ);
                     zoom=world.Size=Mathf.Max(3.2f,2.1f/Aspect);
@@ -2024,7 +2024,7 @@ namespace Hills
                     Press("Edda · Tonight at the Lantern");
                     Press("Accept tonight");
                     Press("Walk to inn");
-                    Advance(15);
+                    for(int i=0;i<25 && town.HasTarget;i++) Advance(1);
                     if(!town.AtInn || town.Visits!=0) throw new Exception("Arrive without joining");
                     RefreshScreen();
                     var sky=world.FieldClock();
@@ -2037,8 +2037,17 @@ namespace Hills
                     RefreshScreen();
                     Press("Lantern Inn");
                     RefreshScreen();
-                    if(!StoryShown(artLayer,"Runa") || !StoryShown(artLayer,"Edda"))
-                        throw new Exception("Show both Runa and Edda at the inn");
+                    if(!InPaintedInn || !artLayer.Query<Image>().ToList().Exists(i=>i.image && (i.image==innTall || i.image==innWide)))
+                        throw new Exception("Meet Edda in the painted inn");
+                    Press("Stairs");
+                    if(innPage!=InnPage.Bed) throw new Exception("Inspect the bed");
+                    Press("Back");
+                    Press("Hearth");
+                    if(innPage!=InnPage.Kitchen) throw new Exception("Inspect the kitchen");
+                    Press("Back");
+                    Press("Leave inn");
+                    if(panel!=Panel.Map || !town.AtInn) throw new Exception("Back outside");
+                    Press("Lantern Inn");
                     Press("Wait until 18:00 · Time passes");
                     if(!world.transform.Find("Lantern Inn/Evening gathering").gameObject.activeSelf)
                         throw new Exception("Light the lanterns while the invitation is open");
@@ -2112,7 +2121,7 @@ namespace Hills
                     Press("Edda · Tonight at the Lantern");
                     Press("Accept tonight");
                     Press("Walk to inn");
-                    Advance(15);
+                    for(int i=0;i<25 && town.HasTarget;i++) Advance(1);
                     FrameInn();
                     orders=true;
                     RefreshScreen();

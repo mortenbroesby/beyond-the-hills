@@ -19,7 +19,7 @@ static class LanternDayChecks
         int coins=t.Coins;
         Check(!t.StartKitchen() && !t.BuyStew(false) && !t.AcceptBeacon(),"No remote orders");
         t.MoveTo(t.InnX,t.InnZ+1);
-        t.Tick(14);
+        for(int i=0;i<500 && t.HasTarget;i++) t.Tick(.05f);
         Check(t.AtInn && !t.BuyStew(false) && !t.BuyStew(true) && t.StartKitchen(),"An empty purse");
         t.Tick(2);
         t=Restore(t);
@@ -47,7 +47,7 @@ static class LanternDayChecks
         Check(t.LightBeacon() && !t.LightBeacon() && !t.ClaimBeacon(),"Hang one lamp at Signe’s");
         t=Restore(t);
         t.MoveTo(t.InnX,t.InnZ+1);
-        t.Tick(16);
+        for(int i=0;i<500 && t.HasTarget;i++) t.Tick(.05f);
         Check(t.ClaimBeacon() && !Restore(t).ClaimBeacon() && t.Purse==6 && t.Coins==coins,"Personal reward");
         t.SleepAtInn();
         Check(t.StartKitchen() && t.StewLeft==2,"A fresh day");

@@ -3080,7 +3080,7 @@ namespace Hills
                 "public-stores" => (0,30),
                 "architecture" => (0,23),
                 "phone" => (0,14), "today" => (0,13),
-                "lantern-night" => (0,11), "river-opening" => (0,19), "river-film" => (0,750),
+                "lantern-night" => (0,17), "river-opening" => (0,19), "river-film" => (0,750),
                 "skiff-flat" or "skiff-hills" => (0,131),
                 "targets" => (0,28),
                 "mail" => (0,21),
