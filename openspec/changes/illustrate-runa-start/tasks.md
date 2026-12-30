@@ -6,6 +6,8 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `VALLEY_PHONE_INSETS=1`, `-valleyScena
 
 - [x] 3. Replace the single house on the village row and recheck both choices at phone and desktop sizes.
 
-Generated VillageStart from the game’s ValleyScenes and FjordActions illustrations. Standalone and WebGL imports are capped at 128 pixels. Rebuilt and repeated all three satin-menu scenarios with the painted pair. The captures above show this final version. The Home icon elsewhere is unchanged.
+Generated VillageStart from the game’s ValleyScenes and FjordActions illustrations. Standalone and WebGL imports are capped at 128 pixels. Rebuilt and repeated all three satin-menu scenarios with the painted pair. The initial windmill version is preserved at f12d00e1. The Home icon elsewhere is unchanged.
 
-- [ ] 4. Replace only VillageStart with the three buildable homes from revised C. Verify both starts and the unchanged solo row on phone and desktop.
+- [x] 4. Replace only VillageStart with the three buildable homes from revised C. Verify both starts and the unchanged solo row on phone and desktop.
+
+Revised C. Imported the three homes as VillageStart and repeated ProofMac satin-menu with the same inset fixtures. All three passed. Compared decoded pixels with the previous captures. Changes were confined to the village image at 390 × 844 (50 × 50 bounds), 844 × 390 (33 × 34) and 1280 × 720 (65 × 65). Runa and all other screen pixels matched. The capture links above show this revision.
