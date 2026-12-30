@@ -22,9 +22,9 @@ main,output,#safe{position:fixed;inset:0}
 canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;outline:none}
 #safe{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
 output{--sky:url("Build/DuskWide.jpg");overflow:hidden;display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:0 10vw calc(env(safe-area-inset-bottom) + 4vh);background:linear-gradient(transparent 62%,#020f21eb 95%),var(--sky) center/cover #061528;text-shadow:0 2px 6px #000;transition:opacity .45s}
-@media(orientation:portrait){output{--sky:url("Build/Dusk.jpg");background-image:linear-gradient(transparent 65%,#020f21ed 94%),var(--sky)}}
-/* Match the morning framing. Extend only the sky and lower the valley. */
-@media(orientation:portrait){
+@media(orientation:portrait){output{--sky:url("Build/Dusk.jpg");background-image:linear-gradient(transparent 74%,#020f21f5 90%),var(--sky)}}
+/* Match the morning framing on tall phones. Shorter crops need the bridge above the footer. */
+@media(orientation:portrait) and (max-aspect-ratio:2/3) and (min-height:660px){
  output{background-position:center,center calc(50% + 10dvh)}
  output::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:var(--sky) center/cover;clip-path:inset(0 0 80%);transform-origin:top;transform:scaleY(1.5)}
@@ -46,15 +46,22 @@ output{--sky:url("Build/DuskWide.jpg");overflow:hidden;display:flex;align-items:
 }
 #retry{margin:12px auto 4px;min-height:44px;padding:0 28px;border:1px solid #ffe4a8;border-radius:24px;background:#ffdc94;color:#0a1c2c;font:bold 16px system-ui;cursor:pointer}
 #retry:not([hidden]){display:block}
+section:has(#retry:not([hidden])){background:#061528de;border-radius:16px}
 output.done{opacity:0;pointer-events:none}
 section{position:relative;padding:clamp(12px,2vh,18px) 20px 12px;
  width:min(100%,364px);max-height:calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}
-small,.version{font-family:system-ui,sans-serif;color:#ffdea1}
-small{font-size:14px;letter-spacing:.06em;color:#ffe4a8}
-.version{display:block;margin-top:6px;font-size:13px;letter-spacing:.06em;color:#e5d6ba}
-.track{height:6px;margin:0 auto 8px;overflow:hidden;background:#071726;border-radius:6px}
-#fill{height:100%;background:linear-gradient(#fff5d5,#eaba66);box-shadow:0 0 9px #ffa539;transform-origin:left;transform:scaleX(0);transition:transform .3s}
-@media(max-height:500px){output{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}.track{margin:6px auto 3px}}
+small{font-size:19px;letter-spacing:.025em;color:#fff4d8}
+.version{display:block;margin-top:6px;font:13px system-ui,sans-serif;letter-spacing:.06em;color:#e5d6ba}
+.track{position:relative;height:2px;margin:0 auto 13px;background:#8195a9;box-shadow:0 1px 3px #001123}
+.track::before,.track::after{content:"";position:absolute;top:50%;width:5px;height:5px;
+ border:1px solid #ffdc93;background:#14283b;transform:translate(-50%,-50%) rotate(45deg)}
+.track::after{left:100%}
+.track::before{left:0}
+#fill{position:relative;height:100%;width:0;background:#ffdd85;box-shadow:0 0 9px #ffa539;transition:width .3s}
+#fill::after{content:"";position:absolute;z-index:1;right:0;top:50%;transform:translate(50%,-50%);
+ width:21px;height:21px;background:#fffbd5;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+#fill::before{content:"";position:absolute;right:-14px;top:-13px;width:28px;height:28px;background:radial-gradient(#ffbd43,transparent 70%)}
+@media(max-height:500px){output{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}.track{margin:6px auto 9px}}
 /* A handful of lights above the lantern. Keep progress tied to real loading. */
 .glow{position:absolute;left:42%;top:58%;width:4px;height:4px;border-radius:50%;background:#fffad5;box-shadow:0 0 4px 1px #ffd376,0 0 11px 3px #efa72f99;opacity:0;animation:drift 5s ease-in-out infinite;pointer-events:none}
 .glow:nth-child(2){left:55%;top:61%;animation-delay:-2.7s;animation-duration:6s}
@@ -72,8 +79,8 @@ output{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area
 }
 @media(orientation:landscape) and (max-height:560px){
  output{justify-content:flex-start}
- section{width:min(40vw,300px);padding:10px 12px}
- small{font-size:13px}
+ section{width:min(40vw,300px);padding:12px 16px}
+ small{font-size:16px}
 }
 #music{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);
  cursor:pointer;width:44px;height:44px;padding:4px;background:none;border:0;border-radius:50%;touch-action:manipulation}
@@ -103,7 +110,7 @@ output{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area
  </g>
 </svg></span>
 </button>
-<section class="satin">
+<section>
 <div class="track"><div id="fill"></div></div><small>Opening the valley…</small><button type="button" id="retry" hidden>Try again</button><span class="version">v{{{ PRODUCT_VERSION }}}</span></section></output>
 <audio id="title-music" preload="none" loop src="Build/FjordLights.ogg"></audio>
 </main>
@@ -255,7 +262,7 @@ function report(n){
  if(state!=="loading" || n<=lastProgress) return;
  lastProgress=n;
  retry.hidden=true;
- progress.style.transform="scaleX("+n+")";
+ progress.style.width=n*100+"%";
  statusText.textContent=n>=1?"Entering the valley…":"Opening the valley · "+Math.round(n*100)+"%";
  clearTimeout(stallTimer);
  // A quiet download can still finish. Never reload on a timer.
@@ -285,7 +292,7 @@ loader.onload=async()=>{
  window.removeEventListener("pageshow",resume);
  try{ sessionStorage.removeItem(retryKey); }catch{}
  statusText.textContent="Ready to play";
- progress.style.transform="scaleX(1)";
+ progress.style.width="100%";
  retry.hidden=true;
  surface.valleyReady=true;
  surface.inert=false;
