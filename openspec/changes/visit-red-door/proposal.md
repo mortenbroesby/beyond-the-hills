@@ -1,10 +1,10 @@
 ## Why
 
-Evaluate an illustrated room with a live Runa before changing any existing interior. The owner selected the Underground Merchant and asked for a reversible playable Unity implementation.
+The owner rejected the walking model over the painting. Make the room itself the interface, with something worth discovering and taking away.
 
 ## What Changes
 
-An opt-in visit from a dedicated player link or Mac argument. Walk freely, investigate wares, barter and return to the title. No village inventory or progress changes.
+Replace the hybrid trial with a fully illustrated, opt-in visit from a dedicated player link or Mac argument. Tap Liv to shop, explore the room, uncover a secret and return to the title. No village inventory or progress changes.
 
 ## Capabilities
 
@@ -13,4 +13,4 @@ An opt-in visit from a dedicated player link or Mac argument. Walk freely, inves
 
 ## Impact
 
-Player, local art, verification and instructions. No changes to simulation, ordinary valley entry, saves or existing building interiors.
+Player, local art, verification and instructions. No changes to ordinary valley entry, saves or existing building interiors.

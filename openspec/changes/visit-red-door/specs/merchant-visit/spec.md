@@ -1,16 +1,20 @@
 ## ADDED Requirements
 
 ### Requirement: Playable merchant interior
-The opt-in visit SHALL combine a painted room and moving 3D Runa without changing ordinary play.
+The opt-in visit SHALL present a fully painted interactive room without changing ordinary play.
 
 #### Scenario: Explore
-- **WHEN** a player moves with keys or a phone stick or chooses a destination
-- **THEN** Runa walks on the visible floor and can reach the counter, door, shelves and stove
-- **AND** reaching any of them spends nothing
+- **WHEN** a player taps painted objects or pans the narrow view
+- **THEN** Liv, door, shelves and stove are accessible without a character model or joystick
+- **AND** dragging or examining spends nothing
+
+#### Scenario: Discovery
+- **WHEN** the player follows the clues across the painted room
+- **THEN** a hidden reward is revealed with a visible result and can be examined again
 
 #### Scenario: Barter
 - **WHEN** the player examines an offer and cancels
-- **THEN** all loaves remain and the player can resume walking
+- **THEN** all loaves remain and the player can resume exploring
 - **WHEN** the player confirms an affordable exchange
 - **THEN** the visit records its cost once and the chosen keepsake changes a subsequent interaction
 
