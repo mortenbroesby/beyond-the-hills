@@ -26,3 +26,6 @@ Decisions 04, 08, 26, 27 and 6. Put the same round red entrance beside the arriv
 
 ## Landing composition
 The first Mac capture showed the HUD masking the entire door on wide screens. Use the existing default isometric bearing inside the mine regardless of outdoor yaw so the wall always faces the player. Keep the outdoor view intact. Bias the landing framing toward the lamp on wider screens and ease back to ordinary follow outside the landing. Verify the door is visible at arrival and the outdoor bearing survives.
+
+## Fit the gallery wall to the door
+The packaged Threshold view shows a black wedge on the lamp side and gaps along the foot of the wall. Fit the rock to the existing door plane and extend the visible floor under the wall. Keep the lamp clear of the rock, back the joints between stones and preserve the seed, playable footprint, framing and controls. Use the same landing across the six depths.

@@ -61,3 +61,8 @@ The mine SHALL have a physical round red door near each gallery arrival and requ
 #### Scenario: Open while walking away
 - **WHEN** Runa presses F at the edge of the threshold while holding a movement key
 - **THEN** opening consumes that frame, the expedition stays still and an affordable unlocked purchase remains enabled
+
+#### Scenario: Approach the stone surround
+- **WHEN** Runa walks from the landing to the door and back on any depth
+- **THEN** the rock and floor meet on both sides without exposing the background
+- **AND** the stones leave the red door, lantern and threshold clear
