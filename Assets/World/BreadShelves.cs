@@ -89,6 +89,34 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        // Check the two ends of a bench separately. Adding all visible food
+        // together alone would allow an extra sack to mask a missing sheaf.
+        void CheckLocalStock(Shelf shelf,int visible)
+        {
+            var site=shelf.Site;
+            var good=site.Ready;
+            int units=site.ReadyCount;
+            if(site.Kind==Kind.Hall)
+            {
+                good=Good.Bread;
+                int tray=town.Available(good);
+                units=shelf.Input ? Mathf.Min(2,tray) : Mathf.Max(0,Mathf.Min(4,tray)-2);
+            }
+            else if(shelf.Input)
+            {
+                good=site.Kind==Kind.Windmill ? Good.Grain : Good.Flour;
+                units=site.Stores[(int)good];
+                var person=town.InsideAtWork(site);
+                if(person!=null && person.Task==Work.Processing)
+                {
+                    if(Workbench(site)?.Work.Person!=person) throw new System.Exception("Missing active input");
+                    units--;
+                }
+            }
+            if(visible!=units || visible>0 && shelf.Good!=good)
+                throw new System.Exception($"{site.Kind} input={shelf.Input}: {visible} {shelf.Good}, expected {units} {good}");
+        }
+
         public void VerifyBreadShift(bool reduced)
         {
             int active=0,display=0;
@@ -125,8 +153,7 @@ namespace Hills
                     }
                     active++;
                 }
-                if(shelf.Counter && active-before!=(shelf.Site.Ready==Good.Bread ? Mathf.Min(3,shelf.Site.ReadyCount) : 0))
-                    throw new System.Exception("Bakery counter does not match local loaves");
+                CheckLocalStock(shelf,active-before);
             }
             int smokeCount=0;
             foreach(var s in town.Sites)
@@ -141,13 +168,24 @@ namespace Hills
             foreach(var walker in walkers)
             {
                 var good=walker.Resident.Cargo;
-                if(good is not (Good.Grain or Good.Flour or Good.Bread)) continue;
+                // Sleeping residents have inactive roots and retain their last pose.
+                bool shown=walker.Solid.enabled && walker.Solid.gameObject.activeInHierarchy;
+                if(good is not (Good.Grain or Good.Flour or Good.Bread))
+                {
+                    // A bound sheaf still belongs to the field until the cut finishes.
+                    if(shown && !Reaping(walker.Resident) &&
+                        (walker.Filter.sharedMesh==SolidLoad(Good.Grain) ||
+                         walker.Filter.sharedMesh==SolidLoad(Good.Flour) ||
+                         walker.Filter.sharedMesh==SolidLoad(Good.Bread)))
+                        throw new System.Exception($"Visible {walker.Filter.sharedMesh.name} during {walker.Resident.Task} at {town.DayTick} without cargo");
+                    continue;
+                }
                 float scale=good==Good.Bread ? .68f : 1;
                 if(good==Good.Grain && walker.Food!=null && walker.Food.Lift>0)
                     scale=Mathf.Lerp(1,LandingScale,Mathf.SmoothStep(0,1,walker.Food.Transfer));
                 if(walker.Solid.transform.localScale!=Vector3.one*scale)
                     throw new System.Exception("Wrong load size "+good);
-                if(!walker.Solid.enabled || walker.Bundle.enabled || walker.Filter.sharedMesh!=SolidLoad(good))
+                if(!shown || walker.Bundle.enabled || walker.Filter.sharedMesh!=SolidLoad(good))
                     throw new System.Exception("Wrong carried mesh "+good);
             }
             UpdateAtmosphere(0,reduced,false);

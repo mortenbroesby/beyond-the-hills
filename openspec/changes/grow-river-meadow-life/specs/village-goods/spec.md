@@ -55,3 +55,16 @@ The game SHALL show actual supper portions near their diners while preserving ex
 #### Scenario: Pause at collection
 - **WHEN** a player pauses, restores, mutes sound or reduces motion during collection
 - **THEN** the presentation follows the saved meal and tick without a second sound or spend, respects mute and reduced motion and clears after the interval
+
+### Requirement: Reconcile the bread shift at tick boundaries
+
+The game SHALL account for each grain, flour and bread unit once across production, delivery and supper.
+
+#### Scenario: Freeze a transfer
+- **WHEN** play pauses on each side of a harvest, gate transfer, workshop start or finish, load, delivery or supper
+- **THEN** each carrier and local display matches its own goods, including the hall display limit
+- **AND** reported stocks reconcile with physical holdings and actual batches, and each spend matches the recorded meal
+
+#### Scenario: Close a destination
+- **WHEN** a loaded trip loses its destination and the player resumes a checkpoint
+- **THEN** the same load returns once without a second copy at either workshop
