@@ -66,7 +66,7 @@ Runa’s arrival SHALL open with six painted memories framed for the display, ge
 
 #### Scenario: From memory to play
 - **WHEN** the story reaches Runa’s decision to come home
-- **THEN** the painted skiff fades through dark blue into her live arrival and the music gives way to ordinary play
+- **THEN** the last painting fades to black, holds briefly and gently reveals the stationary 3D bank before gameplay controls appear and the music gives way to ordinary play
 
 #### Scenario: Leave during a painting
 - **WHEN** the player skips the story before the boat appears

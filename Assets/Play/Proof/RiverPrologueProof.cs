@@ -13,11 +13,12 @@ namespace Hills
                 reduced=false;
                 StartValley(null,Town.RiverMeadow(9,Difficulty.Normal,false,hills));
                 BeginRiver();
-                RunFilm(InkTime+.45f);
+                RunFilm(InkTime+.1f);
             }
-            else if(step==2) RunFilm(1);
+            else if(step==2) RunFilm(.9f);
+            else if(step==3) RunFilm(.8f);
             world.CheckMooredArrival();
-            if(InFilm!=(step==1) || world.Centre!=landing || world.Size!=zoom)
+            if(InFilm!=(step<=2) || world.Centre!=landing || world.Size!=zoom)
                 throw new Exception("Unexpected movement at the bank");
             Shot($"Shore{step:000}");
             return ProofAction.Hold;

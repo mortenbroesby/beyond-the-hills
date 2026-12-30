@@ -28,5 +28,9 @@
 
 ### The Village We Drew · packaged checks
 - ProofMac with the 2bbc9bec intro passed `river-opening` at 390×844, 844×390 and 1280×720. [Childhood](../../../captures/Promise/390-Childhood.jpg) · [Farewell](../../../captures/Promise/390-Farewell.jpg) · [Flood](../../../captures/Promise/390-Flood.jpg) · [Rainy window](../../../captures/Promise/390-Letter.jpg) · [Wide letter](../../../captures/Promise/844-Letter.jpg) · [Drawing](../../../captures/Promise/390-Drawing.jpg) · [Home](../../../captures/Promise/844-Journey.jpg) · [Controls](../../../captures/Promise/390-Playable.jpg).
-- The drawing gets 6.5 seconds, including a caption-free pause. Play resumes at 34.75 seconds. The five aspect checks include the farewell push and crop boundaries. Skip, unread mail, recovery, fishing and bypasses passed. Both `skiff-flat` and `skiff-hills` passed. No joystick over the film. The mobile dial returns at the lower left.
+- The drawing gets 6.5 seconds, including a caption-free pause. The later black fade extends playback to 35.75 seconds. The five aspect checks include the farewell push and crop boundaries. Skip, unread mail, recovery, fishing and bypasses passed. Both `skiff-flat` and `skiff-hills` passed. No joystick over the film. The mobile dial returns at the lower left.
 - Strict validation, cumulative coverage and `python3 -B Tools/test-web-assets.py --browser` passed. Full WebGL, physical phone, live rotation and listening remain open.
+- [x] 11. Match the farewell to Runa’s cast portrait in both formats and inspect the push towards the friends.
+- [x] 12. Match the crinkled drawing and Runa’s reaction across both letter paintings. Inspect the cut to the table.
+
+ProofMac at 2da5057f passed river-opening in portrait (390×844), landscape (844×390) and desktop (1280×720). The [friends look at one another](../../../captures/Promise/844-Farewell.jpg). The blue mountains and red roof on [the folded sheet](../../../captures/Promise/390-Letter.jpg) reappear in the overhead drawing. No aurora. See the [black fade checks](../welcome-runa-by-river/tasks.md#fade-from-black-into-3d).
