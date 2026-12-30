@@ -67,6 +67,31 @@ namespace Hills
                 other.site!=null && site!=other.site && Math.Min(room,other.room)>=2);
     }
 
+    // Keep comparisons local to the dispatch call. Empty means retain the current decision.
+    internal struct BatchOptions
+    {
+        internal const int Limit=4;
+        internal int Count { get; private set; }
+        BatchForecast first,second,third,fourth;
+
+        internal BatchForecast this[int index] => index<0 || index>=Count
+            ? throw new ArgumentOutOfRangeException(nameof(index))
+            : index switch { 0=>first, 1=>second, 2=>third, _=>fourth };
+
+        internal void Add(BatchForecast option)
+        {
+            switch(Count)
+            {
+                case 0: first=option; break;
+                case 1: second=option; break;
+                case 2: third=option; break;
+                case 3: fourth=option; break;
+                default: throw new InvalidOperationException();
+            }
+            Count++;
+        }
+    }
+
     public partial class Town
     {
         // Even a worker standing at the gate takes one Step to change tasks.
@@ -77,11 +102,44 @@ namespace Hills
             return ticks==0 ? 1 : ticks;
         }
 
-        internal BatchForecast ForecastBread(int mill,int oven,BatchCrew crew,int deadline) =>
-            ForecastBatch(mill,oven,-1,crew,deadline,BatchDrive.Hand);
+        // A call fixes source, product, crew and deadline. Only projects share the
+        // receiver as well. No reuse across calls, even in the same simulation tick.
+        struct CommonTrip
+        {
+            internal int Room,Fetch,Carry,Outward,Back;
+        }
 
-        internal BatchForecast ForecastPlank(int shed,int saw,int site,BatchCrew crew,int deadline,BatchDrive drive) =>
-            site<=0 ? BlockedBatch(BatchLimit.Station) : ForecastBatch(shed,saw,site,crew,deadline,drive);
+        internal BatchOptions CompareOvens(int mill,ReadOnlySpan<int> ovens,BatchCrew crew,int deadline)
+        {
+            if(ovens.Length>BatchOptions.Limit) return default;
+            CommonTrip trip=default;
+            BatchOptions result=default;
+            foreach(int oven in ovens)
+                result.Add(ForecastBatch(mill,oven,-1,crew,deadline,BatchDrive.Hand,ref trip));
+            return result;
+        }
+
+        internal BatchOptions CompareProjects(int shed,int saw,ReadOnlySpan<int> projects,BatchCrew crew,int deadline,BatchDrive drive)
+        {
+            if(projects.Length>BatchOptions.Limit) return default;
+            CommonTrip trip=default;
+            BatchOptions result=default;
+            foreach(int site in projects)
+                result.Add(site<=0 ? BlockedBatch(BatchLimit.Station) : ForecastBatch(shed,saw,site,crew,deadline,drive,ref trip));
+            return result;
+        }
+
+        internal BatchForecast ForecastBread(int mill,int oven,BatchCrew crew,int deadline)
+        {
+            CommonTrip trip=default;
+            return ForecastBatch(mill,oven,-1,crew,deadline,BatchDrive.Hand,ref trip);
+        }
+
+        internal BatchForecast ForecastPlank(int shed,int saw,int site,BatchCrew crew,int deadline,BatchDrive drive)
+        {
+            CommonTrip trip=default;
+            return site<=0 ? BlockedBatch(BatchLimit.Station) : ForecastBatch(shed,saw,site,crew,deadline,drive,ref trip);
+        }
 
         static BatchForecast BlockedBatch(BatchLimit limit) => new BatchForecast(BatchStatus.Blocked,limit);
         static BatchForecast UnknownBatch(BatchLimit limit) => new BatchForecast(BatchStatus.Unknown,limit);
@@ -91,7 +149,7 @@ namespace Hills
 
         // Query at end-of-step dispatch. The caller supplies eligible workers and
         // fixed release times. No competing jobs, drive changes or shift changes.
-        BatchForecast ForecastBatch(int from,int to,int project,BatchCrew crew,int deadline,BatchDrive drive)
+        BatchForecast ForecastBatch(int from,int to,int project,BatchCrew crew,int deadline,BatchDrive drive,ref CommonTrip trip)
         {
             if(from<=0 || from>=Sites.Count || to<=0 || to>=Sites.Count || project>=Sites.Count)
                 return BlockedBatch(BatchLimit.Station);
@@ -130,12 +188,18 @@ namespace Hills
                 if(Learned(Study.Handcarts) && FreeLogs(source)>1 && MillRoom(to)>1) load=2;
             }
             var product=food ? Good.Bread : Good.Plank;
-            int room=DeliveryRoom(product);
+            // Zero distinguishes an unevaluated leg from a failed path (-1).
+            if(trip.Room==0) trip.Room=DeliveryRoom(product);
+            int room=trip.Room;
             if(room<1) return BlockedBatch(BatchLimit.Storage);
-            int fetch=Leg((int)carrier.X,(int)carrier.Z,source.GateX,source.GateZ);
-            int carry=Leg(source.GateX,source.GateZ,station.GateX,station.GateZ);
-            int outward=Leg(HomeX,HomeZ,station.GateX,station.GateZ);
-            int back=Leg(station.GateX,station.GateZ,HomeX,HomeZ);
+            if(trip.Fetch==0) trip.Fetch=Leg((int)carrier.X,(int)carrier.Z,source.GateX,source.GateZ);
+            if(food || trip.Carry==0)
+            {
+                trip.Carry=Leg(source.GateX,source.GateZ,station.GateX,station.GateZ);
+                trip.Outward=Leg(HomeX,HomeZ,station.GateX,station.GateZ);
+                trip.Back=Leg(station.GateX,station.GateZ,HomeX,HomeZ);
+            }
+            int fetch=trip.Fetch,carry=trip.Carry,outward=trip.Outward,back=trip.Back;
             if(fetch<0 || carry<0 || outward<0 || back<0) return BlockedBatch(BatchLimit.Route);
 
             int pickup=DayTick+fetch;

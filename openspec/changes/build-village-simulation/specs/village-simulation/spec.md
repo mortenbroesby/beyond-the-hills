@@ -86,3 +86,18 @@ A fixed crew forecast SHALL use worker movement ticks and recipe timing, state i
 #### Scenario: The final plank requires a tool loan
 - **WHEN** a single plank completes a cottage bill and the builder must borrow an available hammer
 - **THEN** include the pickup delay before walking and compare with an equipped builder through the actual construction assignment
+
+### Requirement: Bounded alternatives at dispatch
+A comparison SHALL finish within a fixed candidate count or decline to recommend a change, regardless of frame time.
+
+#### Scenario: An extra option exceeds the limit
+- **WHEN** more eligible alternatives exist than the comparison permits
+- **THEN** discard the partial result and retain the current decision without mutating workers or stock
+
+#### Scenario: Repeated reads change between comparisons
+- **WHEN** a bridge, crew, rack, suspension or indexed site changes between calls, including beyond the first 64 sites or across a restore
+- **THEN** each supported result matches an independent direct calculation in that town and retains no references to the previous call
+
+#### Scenario: A common leg is expensive
+- **WHEN** direct calculations repeat route or stock reads for otherwise distinct choices
+- **THEN** only accept reuse after paired Release measurements show less targeted work with no steady allocation or repeated tail regression
