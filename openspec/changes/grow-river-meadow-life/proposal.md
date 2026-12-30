@@ -37,3 +37,7 @@ The square checks for two beds in one place but the ready line hides which home.
 ### M2.3 · Crowded approach
 
 The first player replay showed one cousin at the door. In Normal Meadow seed 3 the carpenter’s simulation position reached the door while the visible feet remained behind the hall at z 0.71 instead of −5. Include the approach around the hall in move-in acceptance.
+
+### M2.3 · A household’s first recorded meeting
+
+The neighbour book called the cousins “Acquaintances” on their first recorded visit. Use the existing shared home claim to describe this relationship accurately.

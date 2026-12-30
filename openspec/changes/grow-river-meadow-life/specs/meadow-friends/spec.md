@@ -77,3 +77,9 @@ A planner SHALL see the offered home and be able to follow its new household fro
 
 - **WHEN** a carpenter and apprentice accept the offer
 - **THEN** each starts from their own visible waiting position on the square and neither replaces the other
+
+#### Scenario: The first meeting is with a housemate
+
+- **WHEN** the book shows one recorded meeting with a friend living in the same cottage
+- **THEN** the book identifies them as housemates and retains the meeting date and place
+- **AND** first meetings between residents of different homes still show acquaintances
