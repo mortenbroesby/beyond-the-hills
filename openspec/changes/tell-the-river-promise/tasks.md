@@ -22,6 +22,11 @@
 - The packaged checks cover the player at fixed sizes. A physical phone, mid-film rotation, full WebGL build and listening pass remain unverified.
 
 ## The Village We Drew
-- [ ] 8. Replace both sets of paintings, narration and camera timing. Keep the friends grounded and hold the drawing.
-- [ ] 9. Verify shot order, framing, timing, Skip, recovery and both bank variants in the packaged player. Inspect portrait, phone landscape and desktop.
-- [ ] 10. Redraw the letter scene against the current cast and expression sheet in both formats without aurora. Inspect the packaged result.
+- [x] 8. Replace both sets of paintings, narration and camera timing. Keep the friends grounded and hold the drawing.
+- [x] 9. Verify shot order, framing, timing, Skip, recovery and both bank variants in the packaged player. Inspect portrait, phone landscape and desktop.
+- [x] 10. Redraw the letter scene against the current cast and expression sheet in both formats without aurora. Inspect the packaged result.
+
+### The Village We Drew · packaged checks
+- ProofMac with the 2bbc9bec intro passed `river-opening` at 390×844, 844×390 and 1280×720. [Childhood](../../../captures/Promise/390-Childhood.jpg) · [Farewell](../../../captures/Promise/390-Farewell.jpg) · [Flood](../../../captures/Promise/390-Flood.jpg) · [Rainy window](../../../captures/Promise/390-Letter.jpg) · [Wide letter](../../../captures/Promise/844-Letter.jpg) · [Drawing](../../../captures/Promise/390-Drawing.jpg) · [Home](../../../captures/Promise/844-Journey.jpg) · [Controls](../../../captures/Promise/390-Playable.jpg).
+- The drawing gets 6.5 seconds, including a caption-free pause. Play resumes at 34.75 seconds. The five aspect checks include the farewell push and crop boundaries. Skip, unread mail, recovery, fishing and bypasses passed. Both `skiff-flat` and `skiff-hills` passed. No joystick over the film. The mobile dial returns at the lower left.
+- Strict validation, cumulative coverage and `python3 -B Tools/test-web-assets.py --browser` passed. Full WebGL, physical phone, live rotation and listening remain open.
