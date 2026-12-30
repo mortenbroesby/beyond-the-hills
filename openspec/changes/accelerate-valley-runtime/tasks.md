@@ -114,3 +114,9 @@ Mac managed memory from restart 0 to 10 grew 0.15 MB before and 0.14 MB after. W
 - [x] 9. Align the elapsed-time profile check with the frame fixture and verify it rejects altered input.
 
 Ran `python3 Tools/profile-report.py <mac> <web>` and the same command with `--frames` on both revisions. Both report modes accepted each pair. The elapsed reports matched the temporary 30-site validator byte for byte. Changing the Mac opening site count from 30 to 31 in a copy of each log caused both modes to reject the input.
+
+### Checkpoint staging
+
+On 16f52b21 including ad675652, ran ProfileMac with `-checkpoint cost` before and after the staging change in three alternating pairs after warmup. Each fixture measured 40 switched and 40 repeated writes. The median of repeated allocation medians fell from 2,296,346 to 1,715,590 bytes. Switched fell from 3,634,368 to 2,763,234 bytes. Repeated time medians ranged from 40.4–42.5 ms before and 39.9–43.0 ms after. No consistent speedup. The shared pool can retain scratch space and a first rent can still allocate.
+
+The control and candidate both produced 11 sites and both initially failed the historical nine-site assertion. The packaged trial now compares cold recovery to the same deterministic Developed fixture. Write, latest, backup, stress and cost passed on Mac, including corrupt data, foreign build rejection and 750 sites followed by a fresh small town. The test compares the gzip length with the UTF-8 byte count of the actual smaller JSON. It does not depend on getting a particular array from the pool.
