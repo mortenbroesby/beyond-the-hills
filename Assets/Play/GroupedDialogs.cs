@@ -67,6 +67,7 @@ namespace Hills
             ReleasePortraits();
             if(InFilm) riverFilm.Destroy();
             if(lanternGlass) Destroy(lanternGlass);
+            if(skipShade) Destroy(skipShade);
             if(!dialogSettings) return;
             Destroy(dialogSettings.themeStyleSheet);
             Destroy(dialogSettings);
