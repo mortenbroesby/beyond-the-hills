@@ -1,26 +1,25 @@
 ## ADDED Requirements
 
 ### Requirement: Playable merchant interior
-The game SHALL offer a painted encounter to Runa in the mine after discovering a gem.
+The game SHALL offer a painted shop to Runa in the mine after discovering a gem.
 
-#### Scenario: Explore
-- **WHEN** a player taps painted objects or pans the narrow view
-- **THEN** Liv, door, shelves and stove are accessible without a character model or joystick
-- **AND** dragging or examining spends nothing
+#### Scenario: Browse
+- **WHEN** a player enters the red door
+- **THEN** three illustrated offers and the coin balance are visible without a character model or joystick
+- **AND** the player can browse all six offers without solving a puzzle or starting a conversation
 
-#### Scenario: Discovery and return
-- **WHEN** Runa solves a discovered gem's riddle and accepts the gift
-- **THEN** she gains three appropriate seeds and her hand plantings of that variety begin one quarter grown
-- **AND** each new gem type opens a different riddle even if sold
-- **AND** saving and returning preserves claimed gifts and blocks duplicates and invalid discoveries
+#### Scenario: Purchase and return
+- **WHEN** Runa confirms an affordable purchase for a discovered gem type
+- **THEN** she pays the shown coins once and gains three appropriate seeds
+- **AND** her hand plantings of that variety begin one quarter grown from then on
+- **AND** sold gems still unlock stock and no gem is taken
+- **AND** saving preserves purchased varieties and rejects impossible unlocks
 
-#### Scenario: Barter
-- **WHEN** a player examines or cancels an offer
-- **THEN** no gem is spent
-- **WHEN** a learned variety is restocked by confirmed exchange
-- **THEN** one matching gem buys three seeds without changing discovery history
+#### Scenario: Declined sale
+- **WHEN** the buyer cancels, lacks coins, lacks the discovery or has no seed capacity
+- **THEN** her seeds, gems, coins and planting abilities are unchanged
 
 #### Scenario: Leave
 - **WHEN** a visitor leaves
-- **THEN** Runa returns to the same expedition with her rewards
+- **THEN** Runa returns to the same expedition with her purchases
 - **AND** a standalone preview instead returns to title without transferring anything
