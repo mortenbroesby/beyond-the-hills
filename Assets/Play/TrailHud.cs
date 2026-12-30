@@ -610,34 +610,39 @@ namespace Hills
 
         void CampRecipes(float x)
         {
-            float y=H-374;
-            HudPanel(x,y,370,366);
-            Label(x,y+7,370,32,"By the fire",22,true,Gold);
-            Label(x,y+39,370,26,"Each serving counts as one meal",16);
+            float height=Min(H-96,602),y=H-height-8;
+            HudPanel(x,y,370,height);
+            Label(x,y+3,370,42,"Campfire",25,true);
+            float banner=Min(150,height-394);
+            Panorama(Vista.Fire,new Rect(x+12,y+46,346,banner));
+            float stride=(height-118-banner)/2;
             void Recipe(float top,bool fish)
             {
                 string dish=fish ? "Grilled fish" : "Porridge";
-                string ingredient=fish ? "fresh fish" : "grain";
                 int stock=fish ? town.PersonalFish : town.CampGrain;
                 int ready=fish ? town.GrilledFish : town.Porridge;
-                Inset(new Rect(x+10,top,350,112),Walnut);
-                ActionIcon(x+19,top+6,47,fish ? MarkArt.Fish : MarkArt.Wheat);
-                Label(x+67,top+3,270,27,dish+" · "+ready+" ready",20,true,Gold);
-                Label(x+67,top+30,270,24,$"1 {ingredient} per serving · {stock} left",15);
+                bool cook=town.AtFire && stock>0;
                 bool eat=ready>0 && town.AtFire && town.KitchenTicks==0;
-                if(Button(x+17,top+59,166,fish ? "Grill fish" : "Make porridge",!eat,town.AtFire && stock>0,16))
+                Outline(new Rect(x+10,top,350,stride-8),Ink,cook || eat ? Brass : Binding,13);
+                float size=stride-66;
+                ValleyItem(fish ? 0 : 1,3,x+18,top+2,size);
+                float left=x+24+size;
+                Label(left,top+4,352-size-24,size*.55f,dish+" · "+ready+" ready",18,true,Cream,titleFont);
+                Label(left,top+size*.55f,328-size,size*.45f,fish ? $"1 fish needed · {stock} in pack" :
+                    $"1 grain needed · {stock} in camp",15,true,Gold);
+                if(Button(x+17,top+size+7,166,fish ? "Grill fish" : "Make porridge",!eat,cook,16))
                 {
                     if(fish) town.CookFish(); else town.CookPorridge();
                 }
-                if(Button(x+187,top+59,166,fish ? "Eat fish" : "Eat porridge",eat,eat,16))
+                if(Button(x+187,top+size+7,166,fish ? "Eat fish" : "Eat porridge",eat,eat,16))
                 {
                     if(fish) town.EatFish(); else town.EatPorridge();
                 }
             }
-            Recipe(y+71,true);
-            Recipe(y+190,false);
-            if(Button(x+13,y+310,132,"Back",size:16)) { Back(); return; }
-            Label(x+150,y+310,207,44,"Meals eaten · "+town.MealsEaten,16,true,Gold);
+            Recipe(y+54+banner,true);
+            Recipe(y+54+banner+stride,false);
+            if(Button(x+13,y+height-56,132,"Back",size:16)) { Back(); return; }
+            Label(x+150,y+height-56,207,44,"Meals eaten · "+town.MealsEaten,16,true,Gold);
         }
 
         void TrailCard(float x)

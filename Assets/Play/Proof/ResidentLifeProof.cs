@@ -1195,6 +1195,125 @@ namespace Hills
             foreach(string host in new[]{"Runa","Edda","Signe","Nils","Surveyor","Merchant"}) Check(host);
         }
 
+        ProofAction CheckHouseholdDay(int step)
+        {
+            void Follow(int index,string shot)
+            {
+                SelectWorker(index);
+                zoom=world.Size=narrow ? 3.8f : 3.1f;
+                // Reproject from the new ground after crossing the map in one frame.
+                UpdatePresentation(0,1,false);
+                UpdatePresentation(0,1,false);
+                toast="";
+                Shot(shot);
+            }
+
+            if(step==1)
+            {
+                var village=Town.InhabitedVillage(9,Difficulty.Easy);
+                village.SetHaulers(0);
+                village.SetFreeTime(true,4);
+                village.SetFreeTime(false,0);
+                village.SetStock(Good.Bread,20);
+                village.SetFamilyTrial(true);
+                village.Tick(30);
+                // Move two adults into the newly finished cottage to leave room for a child.
+                long moved=(1L<<village.Workers[2].Face)|(1L<<village.Workers[3].Face);
+                village.Sites[2].ResidentFaces&=~moved;
+                village.Sites[3].ResidentFaces|=moved;
+                village.Tick(600);
+                village.Fish=village.Berries=0;
+                StartValley(null,village);
+                if(village.Workers[5].Task!=Work.Sleeping) throw new Exception("Start at home before dawn");
+                return ProofAction.Hold;
+            }
+
+            var fisher=town.Workers[4];
+            var mate=town.Workers[5];
+            var home=town.HomeOf(fisher);
+            var friend=town.Workers[3];
+            switch(step)
+            {
+                case 2:
+                    Advance(36);
+                    if(town.Day!=4 || town.WeatherToday!=Weather.Rain || mate.Task!=Work.Back ||
+                        town.Children.Count!=1 || town.ChildHome(town.Children[0])!=home || town.HomeOf(mate)!=home)
+                        throw new Exception("Wake in the family cottage");
+                    Follow(5,"Morning");
+                    break;
+                case 3:
+                    Advance(45);
+                    if(fisher.Task!=Work.Fishing || fisher.Catch) throw new Exception("Fishing shift");
+                    Follow(4,"Fishing");
+                    break;
+                case 4:
+                    Advance(3);
+                    if(!fisher.Catch || fisher.Task!=Work.Back) throw new Exception("Carry a real catch");
+                    Follow(4,"Catch");
+                    break;
+                case 5:
+                    int stock=town.Fish;
+                    Deselect();
+                    Advance(47);
+                    if(fisher.Catch || town.Fish<=stock || town.Companion(fisher)!=mate ||
+                        fisher.SiteIndex!=town.Sites.IndexOf(home) || !world.ChildFigure(town.Children[0].Face))
+                        throw new Exception("Family break after delivery");
+                    FrameWorkshop(home.GateX,home.GateZ,2.4f);
+                    toast="";
+                    Shot("Doorstep");
+                    break;
+                case 6:
+                    Advance(32);
+                    if(town.Companion(fisher)!=friend || town.Meetings(fisher,friend)<2 ||
+                        !CompanyLine(fisher,friend).StartsWith("Walking with ") || !Save())
+                        throw new Exception("Follow friends on the way to the Lantern");
+                    Follow(4,"ToLantern");
+                    break;
+                case 7:
+                    StartValley(saved);
+                    break;
+                case 8:
+                    Advance(16);
+                    if(town.Companion(fisher)!=friend || town.Memory(fisher,friend).PublicPlace!=Friendship.Lantern ||
+                        CompanyLine(fisher,friend)!="With "+friend.Name+" · Lantern Inn")
+                        throw new Exception("Meet at the Lantern after recovery");
+                    Follow(4,"Lantern");
+                    break;
+                case 9:
+                    GuestAction("Neighbour book");
+                    Shot("Company");
+                    break;
+                case 10:
+                    Back();
+                    Deselect();
+                    Advance(22);
+                    if(town.LastSupper!=town.Villagers || !town.Children[0].Fed || fisher.MissedMeals!=0)
+                        throw new Exception("Serve the whole household");
+                    Open(Panel.Daily);
+                    GuestAction("Suppers");
+                    GuestAction("Next");
+                    Shot("HouseholdSupper");
+                    break;
+                case 11:
+                    Map();
+                    break;
+                case 12:
+                    Advance(26);
+                    if(!WorkLine(fisher,home).StartsWith("Home · ") || fisher.Task!=Work.Rest || fisher.SiteIndex!=town.Sites.IndexOf(home))
+                        throw new Exception("Walk back to the family cottage");
+                    Follow(4,"WalkingHome");
+                    break;
+                case 13:
+                    Advance(8);
+                    if(!WorkLine(fisher,home).StartsWith("Home · ") || fisher.Task!=Work.Sleeping || mate.Task!=Work.Sleeping || fisher.X!=home.GateX ||
+                        fisher.Z!=home.GateZ || world.ChildFigure(town.Children[0].Face))
+                        throw new Exception("Finish the shift at home");
+                    Follow(4,"Home");
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckChildhood(int step)
         {
             if(step<=3) return CheckFamilies(step);
