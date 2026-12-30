@@ -6,13 +6,13 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 
 ## M1 · A builder remembers a teacher (08, 12, 19)
 
-- [ ] 1.1 As a planner I can pair a beginner with a skilled worker to train faster.
+- [x] 1.1 As a planner I can pair a beginner with a skilled worker to train faster.
   - [x] 1.1.1 Compare solo, shared, interrupted, travelling and unrelated workers. Check both crew orders, capped learning and no cascading lessons.
   - [x] 1.1.2 Award practice on completion and verify the trained worker's next job is faster without changing the present bill.
-- [ ] 1.2 As Runa I can recognise that relationship after the work ends.
+- [x] 1.2 As Runa I can recognise that relationship after the work ends.
   - [x] 1.2.1 Preserve the first teacher through another job and restore. Reject impossible memories.
   - [x] 1.2.2 Hear the teacher named and see the pair choose a walk. Confirm stronger friendships still win.
-  - [ ] 1.2.3 Replay Builders → Details → greeting → walk in the player. Compare a solo control.
+  - [x] 1.2.3 Replay Builders → Details → greeting → walk in the player. Compare a solo control.
 
 ## M2 · Eight lives from dawn to night (08, 13, 18, 28, 30)
 
@@ -84,7 +84,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 
 ## Definition of done
 
-- [ ] M1 accepted
+- [x] M1 accepted
 - [ ] M2 accepted
 - [ ] M3 accepted
 - [ ] M4 accepted
@@ -96,8 +96,12 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 
 ## M1 verification log
 
-The original code failed the new two-point assertion in SettlementPolicyChecks. On .NET 8, BuilderChecks completed the same cottage with one and two appointed builders and recovered 1/3 and 2/3 respectively. SettlementPolicyChecks checked the first teacher, capped 90/100 work time, ordering, travelling carriers and unrelated crews. CheckpointChecks and NeighbourWalkChecks exercised recovery, invalid memory, conversation and the companion tie. Replay with `dotnet run --project Tests -c Release`. [Player steps](../../../README.md#crews-and-storage). Open question for 1.2.3 — can players discover the lesson and still find the pair after clearing their appointments?
+The original code failed the new two-point assertion in SettlementPolicyChecks. On .NET 8, BuilderChecks completed the same cottage with one and two appointed builders and recovered 1/3 and 2/3 respectively. SettlementPolicyChecks checked the first teacher, capped 90/100 work time, ordering, travelling carriers and unrelated crews. CheckpointChecks and NeighbourWalkChecks exercised recovery, invalid memory, conversation and the companion tie. Replay with `dotnet run --project Tests -c Release`. [Player steps](../../../README.md#crews-and-storage).
 
 ### Player replay for 1.2.3
 
-Compare two matching cottages with the packaged Mac proof player. Verify the visible Build count, a same-build restore, the named lesson and a paired visit. Retain the captures with the replay command.
+Unity 6000.3.31f1, ValleyBuild.ProofMac, on the gameplay from #527. Append `-valleyScenario teacher -screen-width 390 -screen-height 844 -screen-fullscreen 0` to the [Mac proof command](../../../README.md#build-and-check). Repeat at 844×390 and 1280×720. All three printed `VALLEY SCENARIO PASS teacher`.
+
+Seed 9 on Easy starts with Erik trained, the yard cleared, hauling off and extra food and planks so supper and the timber reserve do not block the comparison. The script places a cottage, selects the site and uses Builders to assign Marta. Compare [alone at 1/3](../../../captures/Teacher/Alone.png) with [2/3 beside Erik](../../../captures/Teacher/Taught.png) in Details. After clearing both appointments, switching to Runa and restoring a checkpoint, the script opens Marta's book and submits Say hello on three days. [Marta names Erik](../../../captures/Teacher/Lesson.png). Suggest a walk [sends them to their cottage](../../../captures/Teacher/TeacherWalk.png).
+
+These are player controls exercised by script, with direct selection of the site, worker and book. The two founders are each other's only available companion. NeighbourWalkChecks separately exercises competing choices. Discoverability by a newcomer and physical devices remain M8 checks. Next, which personal ambitions can a neighbour pursue during ordinary work and breaks?
