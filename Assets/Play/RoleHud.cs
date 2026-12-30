@@ -51,6 +51,7 @@ namespace Hills
         Difficulty difficulty=Difficulty.Normal;
         bool shortFirstYear;
         bool highlands=true;
+        Texture2D villageStart;
 
         void StartMeadow(bool village)
         {
@@ -96,7 +97,11 @@ namespace Hills
                 bool pressed=hot && Input.GetMouseButton(0);
                 if(hot) Box(hit,new Color(1,.9f,.65f,pressed ? .16f : .07f),12);
                 top+=(village ? 0 : 6)+(pressed ? 2 : 0);
-                if(village) ActionIcon(x+23,top+11,58,MarkArt.Home);
+                if(village)
+                {
+                    if(!villageStart) villageStart=Resources.Load<Texture2D>("VillageStart");
+                    FramedFace(x+25,top+13,54,(villageStart,new Rect(0,0,1,1)),Brass);
+                }
                 else StoryFace(x+25,top+13,54,"Runa");
                 var prior=alignment;
                 alignment=TextAnchor.MiddleLeft;
