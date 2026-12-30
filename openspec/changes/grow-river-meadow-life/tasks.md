@@ -597,3 +597,9 @@ Desktop `recovery` rejected a foreign build and restored the current save. `smit
 The replay sets four village coins, positions Runa by the seam and near the door, then uses the shop controls. It sets eight planks for the farm, places it through the simulation and advances construction. The transfer and growth use real inventories, the normal field order and the actual farmer. The full Release Tests suite and focused `--gem-mine` and `--root-crops` passed. Tests include pre-founding hand sowing, walking away, personal starts, ordinary turnips, invalid saves, salvage, 300 base growth ticks, basket custody and supper.
 
 **Player review.** Packaged Mac `ember-turnips` and `dock` passed at 1280×720, 390×844 and 844×390. Reviewed the receipt, garden, farm, order and restored count with game-ui-review. The crop controls stay in the bottom garden tray and the farm inspector. The phone joystick base stays at lower left through idle, drag and release before and after founding. Checked the basket against both palms at 45° intervals through a full turn. Desktop `recovery`, `red-door`, `map-dungeon`, `roots`, `crops`, `carrot-lift`, `potato-lift`, `role-tab` and `bridge-margin` passed, including foreign-build rejection. Web and physical phones untested here. The family helped on the trail remains open in 5.1.2.
+
+### The orchard family within 5.1.2
+
+- [ ] Family 1 Test voluntary pack payment, stable identities through founding, square timing, ordinary visitors, valid recovery, shortages and departure.
+- [ ] Family 2 Connect the orchard and square through the named cousins and show what changed after the decision.
+- [ ] Family 3 Play from the village start with hints off through help, role change, shelter, admission and reload. Review desktop and both phone layouts with game-ui-review and replay the existing family routes.
