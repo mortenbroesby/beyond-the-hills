@@ -94,3 +94,5 @@ Run `dotnet run -c Release --project Tests -- --forecast`. In the two live prior
 For timber, fix assignments and drive in the test while executing the worker step, stock transfers, processing and construction handoff. The hand saw finished at 271, the motor at 231. Both delivered at 675 with the builder released at 600. An available builder brought the powered receipt forward to 377. A two-log cart changed the load but left the first receipt at 675. Uncertain power produces no estimate. The tests also cover crew contention, blocked routes, bonuses, queueing and full storage.
 
 These are one-batch estimates for specified workers and stable conditions. Recheck live eligibility before use. They do not predict future dispatch, automatic feeders, power allocation, shifts, or competing stock changes. M4 measures cost before any policy experiment.
+
+3.3 review follow-up — Exercise the construction assignment itself and compare the loan delay against an equipped builder at a deadline within that delay. Supersede the direct-assignment timings above.

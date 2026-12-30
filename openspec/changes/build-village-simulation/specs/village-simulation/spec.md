@@ -82,3 +82,7 @@ A fixed crew forecast SHALL use worker movement ticks and recipe timing, state i
 #### Scenario: A route or crew changes
 - **WHEN** a bridge is removed or an operator is lost
 - **THEN** a fresh query cannot rely on the previous completion time and neither query commits work
+
+#### Scenario: The final plank requires a tool loan
+- **WHEN** a single plank completes a cottage bill and the builder must borrow an available hammer
+- **THEN** include the pickup delay before walking and compare with an equipped builder through the actual construction assignment
