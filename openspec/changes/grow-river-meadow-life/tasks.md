@@ -636,3 +636,8 @@ The replay adds two test logs here, then uses the real controls and inventory fo
 **Rendering and clearance.** At first, the arrival timer sent the model to the opposite end while at rest. The player now checks the actual hull row, water and visible log against both landings and both midpoints. Reviewed every 45° at midstream. A foreground tree can briefly obscure part of the hull at 180°. The skiff uses the original clinker model, the sawmill log and the normal water plane. Visible boards and rope distinguish the landing from ordinary shore. Payment restores the missing boards. A sauna deck or a bridge approach hides the conflicting landing. Focused Release Tests `--harbour` and the full suite passed.
 
 **Player review.** Packaged Mac `harbour`, `solo-harbour` and `dock` passed at 1280×720, 390×844 and 844×390. Reviewed the full screens with game-ui-review. The shore action stays on the selection tray. The lower-right harbour card leaves the berth above it in portrait and to its left in wider views. The mobile steering base stays at lower left through rest, drag and release before and after founding. The linked captures are from the same portrait village run. Desktop `recovery` rejected a foreign build and restored the current save. `reeling`, `bridge-margin`, `actions`, `skiff-flat` and `role-tab` passed. Web and physical devices were untested. Harbour 4 and both pass checks remain open in 5.1.3.
+
+#### Harbour 4 · A matched timber delivery
+
+- [ ] Freight 1 Fork before a real cut, use one empty mill and match both walks and the final handoff.
+- [ ] Freight 2 Verify single custody, seed and output. Record time to delivery and production, occupied storage and waits from the packaged player. Keep fishing and trade traffic open.

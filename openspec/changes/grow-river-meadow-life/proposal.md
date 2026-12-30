@@ -191,3 +191,7 @@ Under decisions 03, 05, 11, 12, 17, 24 and 27, begin the harbour with a playable
 ### Harbour 3 · Follow the painted skiff
 
 Expose the two existing landing orders from Runa’s outdoor Actions and the selected fishing bank. Keep travel, repair, loading and launching separate. Under decisions 02, 03, 11, 24 and 27 use the painted arrival skiff and yard log at their established scale. Keep the moored arrival and ordinary bank choices intact.
+
+### Harbour 4 · Compare a load from tree to saw
+
+Under decisions 12, 17, 24 and 27, measure the value of the existing skiff before extending it to trade. Replay an actual harvest and delivery twice from one village checkpoint. Keep the economy, controls and route speeds unchanged.
