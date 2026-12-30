@@ -35,4 +35,6 @@
 
 ProofMac at 2da5057f passed river-opening in portrait (390×844), landscape (844×390) and desktop (1280×720). The [friends look at one another](../../../captures/Promise/844-Farewell.jpg). The blue mountains and red roof on [the folded sheet](../../../captures/Promise/390-Letter.jpg) reappear in the overhead drawing. No aurora. See the [black fade checks](../welcome-runa-by-river/tasks.md#fade-from-black-into-3d).
 
-- [ ] 13. Replace the village sketch in both orientations. Inspect the childhood, folded and unfolded views at phone and desktop sizes and check the transition to play.
+- [x] 13. Replace the village sketch in both orientations. Inspect the childhood, folded and unfolded views at phone and desktop sizes and check the transition to play.
+
+ProofMac b229d5e2 passed river-opening at 390×844, 844×390 and 1280×720. Compare the [childhood picture](../../../captures/Promise/390-Childhood.jpg), [folded corner](../../../captures/Promise/390-Letter.jpg) and [drawing](../../../captures/Promise/390-Drawing.jpg). In [landscape](../../../captures/Promise/844-Childhood.jpg) the bottom edge of the page runs out of frame at the table. Both faces and the heart remain visible and the [later reveal](../../../captures/Promise/844-Drawing.jpg) shows the whole drawing. No live phone or WebGL check.
