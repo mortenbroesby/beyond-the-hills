@@ -86,7 +86,7 @@ namespace Hills
             var a=walkers.Find(actor=>actor.Resident==w);
             var row=fields[1].Rows[0];
             bool gathering=phase==1 || phase==2;
-            if(row.lastRow!=(phase==0) || (row.stage==0)!=(gathering || phase==3) || a.Hammer.enabled!=(phase==0) ||
+            if(row.lastRow!=(phase==0) || (row.stage==0)!=gathering || (row.stage==CutGrain)!=(phase==3) || a.Hammer.enabled!=(phase==0) ||
                 a.Solid.enabled!=(gathering || phase==3) || a.Bundle.enabled ||
                 (phase==0 && a.ToolFilter.sharedMesh!=sickle) ||
                 (gathering && a.Filter.sharedMesh!=(phase==1 ? looseStalks : sheaf)) ||

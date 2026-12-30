@@ -32,7 +32,9 @@ Shader "Valley/GrainSoil" {
     float finest=1-smoothstep(.35,1.3,pixel*113);
     earth*=1+nearDetail*((crumbs-.5)*.49-.16*(1-smoothstep(.13,.29,crumbs)))
             +finest*(grit-.5)*.38;
-    float light=.67+.48*i.profile.x+.14*i.profile.y;
+    // Deep furrows and broken sunlit lips make planted rows visible at village zoom.
+    float light=.54+.62*i.profile.x+.19*i.profile.y;
+    light*=.94+.14*bands;
     // Distances to the closest unworked side and diagonal. Joined sides
     // are a tile farther away, leaving the full interior opaque.
     float2 d=.5-abs(i.tile);

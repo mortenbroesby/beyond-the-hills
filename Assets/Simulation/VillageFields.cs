@@ -219,6 +219,7 @@ namespace Hills
                     MixedSeeds--;
                     farm.NextRoot=(w.Field+1)%farm.Beds.Length;
                 }
+                farm.Field[w.Field].Stubble=false;
                 bed=1;
                 farm.NextBed=(w.Field+1)%farm.Beds.Length;
                 farm.SowDelay=60;
@@ -230,6 +231,7 @@ namespace Hills
                 if(farm.Policy==Planting.Once) farm.Field[w.Field].Spent=true;
                 if(crop.Grain())
                 {
+                    farm.Field[w.Field].Stubble=true;
                     Today.Produce(Good.Grain);
                     w.Cargo=Good.Grain;
                     w.CarriesSeed=true;
