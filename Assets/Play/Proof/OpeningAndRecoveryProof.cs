@@ -2955,6 +2955,7 @@ namespace Hills
 
         ProofAction CheckMillStory(int step)
         {
+            if(scenario=="mill-rounds") hints=false;
             if(step<18) return CheckMeadow(step);
             void Press(string caption)
             {
@@ -3076,7 +3077,10 @@ namespace Hills
                     Journal();
                     Walk("Walk to hall");
                     Journal();
+                    var deposit=hitLayer.Q<ScreenAction>("Store 1 flour").key.Item1;
                     Press("Store 1 flour");
+                    if(deposit.Overlaps(hitLayer.Q<ScreenAction>("Pack 1 grain").key.Item1))
+                        throw new Exception("A second tap would take grain");
                     Press("Pack 1 grain");
                     Walk("Walk to the mill");
                     Journal();
@@ -3162,6 +3166,95 @@ namespace Hills
                     StartValley(saved);
                     if(town.Available(Good.Flour)!=2 || !town.MillGift || town.GrindingTicks!=0)
                         throw new Exception("Restored delivery");
+                    break;
+                case 39:
+                    if(scenario!="mill-rounds") break;
+                    if(!town.AtHall || town.MillRounds) throw new Exception("Begin separately at the hall");
+                    Journal();
+                    Shot("Offer");
+                    break;
+                case 40:
+                    Press("Plan mill rounds in journal");
+                    if(!town.MillRounds || town.HasTarget || !Save()) throw new Exception("Route choice");
+                    Press("Back");
+                    StartValley(saved);
+                    if(!town.MillRounds) throw new Exception("Lost route");
+                    // Control only the grain supply to reproduce an empty then replenished hall.
+                    town.SetStock(Good.Grain,0);
+                    GuestAction("Journal");
+                    Shot("Shortage");
+                    break;
+                case 41:
+                    Press("Mill rounds");
+                    if(town.ExchangeMillLoad() || town.Transfer(Good.Grain,true)) throw new Exception("Free grain");
+                    town.SetStock(Good.Grain,2);
+                    RefreshScreen();
+                    Press("Pack 1 grain");
+                    Press("Stop mill rounds");
+                    if(town.MillRounds || town.Workers[town.Player].Count(Good.Grain)!=1)
+                        throw new Exception("Cancelled outward load");
+                    Press("Plan mill rounds in journal");
+                    Press("Back");
+                    ExecuteMap(MapCommand.Role,0);
+                    if(Personal || !town.MillRounds || town.ExchangeMillLoad()) throw new Exception("Leave Runa");
+                    ExecuteMap(MapCommand.Role,0);
+                    if(!Personal || !town.MillRounds || town.Workers[town.Player].Count(Good.Grain)!=1)
+                        throw new Exception("Runa keeps the grain");
+                    GuestAction("Journal");
+                    Press("Mill rounds");
+                    Walk("Walk to the mill");
+                    if(!town.AtMill || town.GrindingTicks!=0) throw new Exception("Mill arrival");
+                    GuestAction("Journal");
+                    Press("Mill rounds");
+                    Shot("Order");
+                    break;
+                case 42:
+                case 45:
+                    Press("Grind 1 grain · 8 seconds");
+                    if(!Save()) throw new Exception("Save recurring batch");
+                    StartValley(saved);
+                    if(!town.MillRounds || town.GrindingTicks<=1) throw new Exception("Missing batch");
+                    town.Tick(9,busy:true);
+                    world.Refresh(0);
+                    GuestAction("Journal");
+                    Shot(step==42 ? "ReadyAgain" : "NextSack");
+                    break;
+                case 43:
+                case 46:
+                    Press("Mill rounds");
+                    Press("Collect flour");
+                    if(town.CollectFlour()) throw new Exception("Duplicate sack");
+                    Walk("Walk to hall");
+                    if(!town.AtHall || town.Workers[town.Player].Count(Good.Flour)!=1)
+                        throw new Exception("Missing return load");
+                    GuestAction("Journal");
+                    Press("Mill rounds");
+                    Shot(step==43 ? "Exchange" : "LastLoad");
+                    break;
+                case 44:
+                    Press("Store 1 flour and pack 1 grain");
+                    if(town.ExchangeMillLoad() || town.Available(Good.Grain)!=0 ||
+                        town.Workers[town.Player].Count(Good.Grain)!=1 || town.Workers[town.Player].Count(Good.Flour)!=0)
+                        throw new Exception("Exchange once");
+                    Walk("Walk to the mill");
+                    GuestAction("Journal");
+                    Press("Mill rounds");
+                    break;
+                case 47:
+                    Press("Stop mill rounds");
+                    if(town.MillRounds || town.Workers[town.Player].Count(Good.Flour)!=1)
+                        throw new Exception("Cancelled return");
+                    int previous=town.Available(Good.Flour);
+                    Press("Store 1 flour");
+                    if(town.Available(Good.Flour)!=previous+1 || !Save()) throw new Exception("Last deposit");
+                    Press("Back");
+                    StartValley(saved);
+                    if(town.MillRounds || !town.MillGift || town.Mill!=MillStage.Partner || town.GrindingTicks!=0)
+                        throw new Exception("Lost partnership");
+                    break;
+                case 48:
+                    Journal();
+                    Shot("Stopped");
                     break;
             }
             return ProofAction.Advance;

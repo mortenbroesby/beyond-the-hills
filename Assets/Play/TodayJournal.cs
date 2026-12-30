@@ -42,6 +42,18 @@ namespace Hills
                 return true;
             }
 
+            if(Personal && town.GuidingHero && town.MillRounds)
+            {
+                Note("Mill rounds",MillLeg());
+                var pack=town.Workers[town.Controlled];
+                bool mill=town.GrindingTicks>0 || (pack.Count(Good.Grain)>0 && pack.Count(Good.Flour)==0);
+                if(Locate(mill ? town.MillX : town.HallX,mill ? town.MillZ : town.HallZ)) return true;
+                if(!Inspect(1,"Mill rounds")) return false;
+                Open(Panel.PersonalMeals);
+                trailPage=TrailPage.Mill;
+                return true;
+            }
+
             if(!Personal)
             {
                 int index=town.Sites.FindIndex(s=>!s.Complete && !s.Suspended && !s.PersonalHome);

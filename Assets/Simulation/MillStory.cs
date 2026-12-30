@@ -5,7 +5,7 @@ namespace Hills
     public partial class Town
     {
         public MillStage Mill;
-        public bool MillNews, MillGift;
+        public bool MillNews, MillGift, MillRounds;
         public const int BatchTicks=8*20;
         // Zero is idle. Stop at one until Runa takes the sack.
         public int GrindingTicks;
@@ -19,6 +19,7 @@ namespace Hills
 
         bool ValidMill()
         {
+            if(MillRounds && !CanPlanMillRounds) return false;
             if(Mill==MillStage.Quiet) return !MillNews && !MillGift && GrindingTicks==0;
             return OpenMeadow && SupperShared && Mill>=MillStage.Letter && Mill<=MillStage.Partner &&
                 (MillRepaired || (!MillGift && !MillNews)) &&
@@ -75,6 +76,26 @@ namespace Hills
             if(!AtMill || !FoundedVillage || !HallReady || Mill!=MillStage.Repaired) return false;
             Mill=MillStage.Partner;
             return true;
+        }
+
+        public bool CanPlanMillRounds => Mill==MillStage.Partner && MillGift && FoundedVillage && HallReady;
+
+        public bool SetMillRounds(bool active)
+        {
+            if(!OnFoot || !CanPlanMillRounds || MillRounds==active) return false;
+            MillRounds=active;
+            return true;
+        }
+
+        public bool CanExchangeMillLoad => MillRounds && CanPlanMillRounds && OnFoot && AtHall &&
+            GrindingTicks==0 && Workers[Controlled].Count(Good.Grain)==0 &&
+            CanTransfer(Good.Grain,true) && CanTransfer(Good.Flour,false);
+
+        public bool ExchangeMillLoad()
+        {
+            // Check both directions before the first transfer. Removing flour can
+            // only increase pack room and does not change available grain.
+            return CanExchangeMillLoad && Transfer(Good.Flour,false) && Transfer(Good.Grain,true);
         }
 
         public bool StartGrinding()

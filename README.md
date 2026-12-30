@@ -157,6 +157,10 @@ As Runa, share grilled fish with Signe at the trading post. Read her letter and 
 3. Pick up Nils’s first sack of flour and visit Signe to tell her the news. Either can wait.
 4. With a completed hall, agree to mill grain at Nils’s door. At the hall, store your flour and pack one grain. Bring it to the mill and choose **Grind 1 grain**. After eight simulation seconds the sack is ready. It stays there until you have room for it. Bring it to the hall for your bakers.
 
+**Mill rounds.** After the gift and agreement, open **Journal → River lamp → Mill story** and choose [Plan mill rounds in journal](captures/MillRounds/Offer.jpg). Open the journal for the next stop. Urgent village requests come first. The mill story remains available through River lamp.
+
+At the hall, you can [store one flour and pack one grain](captures/MillRounds/Exchange.jpg) together when your pack has room, no grain is already packed and no batch is waiting. You can also use the separate buttons. If [grain runs out](captures/MillRounds/LastLoad.jpg), bring the flour home anyway. Walk to Nils and order each batch yourself. [Collect the waiting sack](captures/MillRounds/ReadyAgain.jpg) when you have space. **Stop mill rounds** leaves your pack, the agreement and paid orders intact.
+
 Watch the bench by Nils’s door. His [thank-you sack](captures/WorkShifts/MillerThanks.jpg) sits on the left. The waterwheel keeps turning between orders. For your own batch, look for [grain on the turning stone](captures/WorkShifts/MillerGrinding.jpg) and listen for grinding nearby. A [striped sack on the right](captures/WorkShifts/MillerReady.jpg) means you can collect your flour. With a [full pack](captures/WorkShifts/MillerFull.jpg), you can leave it there and come back.
 
 ### Reading the sky clock

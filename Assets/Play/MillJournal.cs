@@ -4,10 +4,33 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
+        string MillLeg()
+        {
+            var pack=town.Workers[town.Controlled];
+            if(town.FlourReady) return pack.Room(Good.Flour)==0 ?
+                "Make room for flour. Nils will keep it safe." : "Collect your flour from Nils.";
+            if(town.GrindingTicks>1) return "Nils is grinding. The sack can wait.";
+            if(pack.Count(Good.Flour)>0)
+            {
+                if(!town.AtHall) return "Take flour to the hall for the bakers.";
+                if(pack.Count(Good.Grain)>0) return "Grain packed. Store the flour here.";
+                if(town.Transferable(Good.Grain)==0) return "Store flour here. No grain left.";
+                return pack.Room(Good.Grain)==0 ? "Store flour first to make space." :
+                    "Store flour or swap it for more grain.";
+            }
+            if(pack.Count(Good.Grain)>0) return town.AtMill ? "Give one grain to Nils for grinding." :
+                "Bring your grain to Nils for grinding.";
+            if(town.Transferable(Good.Grain)==0) return "No grain in stores. Wait for a delivery.";
+            return pack.Room(Good.Grain)==0 ? "Free space in your pack for grain." : "Pack one grain at the hall.";
+        }
+
         void MillCard(float x)
         {
-            float y=H-287;
-            HudPanel(x,y,370,279);
+            bool rounds=town.CanPlanMillRounds;
+            bool exchange=town.MillRounds && town.AtHall;
+            float extra=(rounds ? 50 : 0)+(exchange ? 50 : 0);
+            float y=H-287-extra;
+            HudPanel(x,y,370,279+extra);
             var pack=town.Workers[town.Controlled];
             bool ready=town.CanArrangePack && !town.BuildingStop;
             void Story(string title,string body)
@@ -31,8 +54,19 @@ namespace Hills
             {
                 if(Key(row,"Walk to Signe")) Walk(town.PostX,Town.PostZ+1);
             }
-            if(Button(x+10,y+221,96,"Back",size:16)) { CloseTrail(); return; }
-            Label(x+108,y+221,253,44,$"Logs {pack.Count(Good.Log)}    Grain {pack.Count(Good.Grain)}    Flour {pack.Count(Good.Flour)}",15,true,Cream);
+            if(Button(x+10,y+221+extra,96,"Back",size:16)) { CloseTrail(); return; }
+            Label(x+108,y+221+extra,253,44,$"Logs {pack.Count(Good.Log)}    Grain {pack.Count(Good.Grain)}    Flour {pack.Count(Good.Flour)}",15,true,Cream);
+
+            if(rounds && Button(x+10,H-119,350,town.MillRounds ? "Stop mill rounds" : "Plan mill rounds in journal",false,ready,16))
+            {
+                town.SetMillRounds(!town.MillRounds);
+                return;
+            }
+            if(exchange && Key(2,"Store 1 flour and pack 1 grain",town.CanExchangeMillLoad))
+            {
+                town.ExchangeMillLoad();
+                return;
+            }
 
             switch(town.Mill)
             {
@@ -122,18 +156,28 @@ namespace Hills
                     {
                         if(town.AtPost && town.MillNews)
                             Speech(x,y+8,"Signe","I heard the wheel, Runa. First time since the flood I slept through the bell.");
+                        else if(town.MillRounds)
+                            Story("Mill rounds",MillLeg()+$"\nVillage grain · {town.Transferable(Good.Grain)}");
                         else Story("The wheel turns again",
                             town.FlourReady ? "Nils has a sack of flour waiting for you." :
                             !town.MillGift ? "Visit Nils to collect your first sack of flour." :
                             town.GrindingTicks>0 ? "Nils is grinding your grain." :
                             !town.HallReady ? "Come back to Nils with a working hall." :
                             town.Mill!=MillStage.Partner ? "Make an agreement with Nils at the mill." :
+                            town.AtHall && town.Transferable(Good.Grain)==0 ? "No grain in stores. You can still bring flour home." :
                             "Take grain from the hall to the mill.\nCarry the flour back for your bakers.");
                         VisitMill();
                     }
                     if(town.AtPost && !town.MillNews)
                     {
                         if(Key(1,"Tell Signe")) town.TellSigne();
+                    }
+                    else if(rounds && town.AtHall)
+                    {
+                        if(Button(x+10,y+168,172,"Store 1 flour",true,ready && town.CanTransfer(Good.Flour,false),16))
+                            town.Transfer(Good.Flour,false);
+                        else if(Button(x+188,y+168,172,"Pack 1 grain",true,ready && town.CanTransfer(Good.Grain,true),16))
+                            town.Transfer(Good.Grain,true);
                     }
                     else if(town.AtHall && town.HallReady)
                     {
