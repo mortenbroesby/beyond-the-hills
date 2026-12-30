@@ -15,6 +15,7 @@ namespace Hills
             public float Lift,Distance,Transfer;
             public Vector3 Board,Stand,Along,Previous;
             public float Dock;
+            public Quaternion PickupRotation;
         }
 
         Mesh foodCartFrame;
@@ -42,7 +43,11 @@ namespace Hills
                 var outward=side ? board.forward : -board.forward;
                 trip.Along=(side || (shelf.Input && site.Kind!=Kind.Hall) ? -1 : 1)*board.right;
                 if(trip.Empty)
-                    trip.Board=shelf.Pieces[shelf.Count-1].transform.position;
+                {
+                    var item=shelf.Pieces[shelf.Count-1].transform;
+                    trip.Board=item.position;
+                    trip.PickupRotation=item.rotation;
+                }
                 else
                     trip.Board=board.TransformPoint(Vector3.up*.352f)-Vector3.up*SolidLoad(w.Cargo).bounds.min.y;
                 var feet=trip.Board+outward*.41f-trip.Along*.45f;
@@ -144,8 +149,14 @@ namespace Hills
             if(!load) return;
             var cargo=actor.Solid.transform;
             float scale=load==loaf ? .68f : 1;
-            cargo.localScale=Vector3.one*scale;
             cargo.localRotation=facing;
+            if(load==sheaf && trip.Lift>0)
+            {
+                float lift=SmoothStep(0,1,trip.Transfer);
+                cargo.rotation=Quaternion.Slerp(cargo.rotation,trip.PickupRotation,lift);
+                scale=Lerp(1,LandingScale,lift);
+            }
+            cargo.localScale=Vector3.one*scale;
             cargo.position=CartLoad(actor,load,facing);
         }
 
