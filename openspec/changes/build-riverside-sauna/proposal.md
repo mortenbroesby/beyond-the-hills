@@ -4,7 +4,7 @@ Make the approved River Meadow barrel study a working leisure destination where 
 
 ## What Changes
 
-Add a shore-facing outdoor sauna to Village construction after Hospitality for one plank and one stone. Use existing leisure hours, lanterns and village actors.
+Add a shore-facing outdoor sauna to Village construction with its own 40 knowledge point unlock, independent of Hospitality for one plank and one stone. Use existing leisure hours, lanterns and village actors.
 
 ## Capabilities
 

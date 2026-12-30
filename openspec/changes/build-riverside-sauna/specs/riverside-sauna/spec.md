@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Build by the river
-Village players SHALL be able to build a sauna after Hospitality for one plank and one stone.
+Village players SHALL be able to build a sauna with its own 40 knowledge point unlock, independent of Hospitality for one plank and one stone.
 
 #### Scenario: Choose a shore
 - **WHEN** a player rotates and places the sauna
@@ -21,3 +21,7 @@ The village SHALL send available neighbours during scheduled free time to comple
 #### Scenario: End of visit
 - **WHEN** leisure ends or the sauna closes
 - **THEN** guests leave and occupancy effects stop without creating extra workers or goods
+
+#### Scenario: Unlock separately
+- **WHEN** a player spends 40 knowledge points on the sauna in Build without owning the tavern
+- **THEN** only the sauna plan opens, and buying Hospitality alone does not unlock it

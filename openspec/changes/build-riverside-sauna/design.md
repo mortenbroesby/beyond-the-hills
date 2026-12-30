@@ -8,7 +8,7 @@ Deliver a rotated, reachable three by three yard with the entrance on a dry bank
 
 ## Decisions
 
-Use the standard site lifecycle and Hospitality research. Allow a dry gate row on the bank with water ahead and check bridge conflicts. Use timed recreation and real villagers. Derive seating and effects from arrival and opening, with no new serialized occupancy. Keep reduced motion and four orientations. The old proof should demonstrate the production model.
+Use the standard site lifecycle and a separate 40-point sauna plan in Build. Allow a dry gate row on the bank with water ahead and check bridge conflicts. Use timed recreation and real villagers. Derive seating and effects from arrival and opening, with no new serialized occupancy. Keep reduced motion and four orientations. The old proof should demonstrate the production model.
 
 ## Risks / Trade-offs
 
