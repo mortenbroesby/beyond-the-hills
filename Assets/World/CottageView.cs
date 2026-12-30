@@ -201,6 +201,19 @@ namespace Hills
                     ? Ground(room.House.X,room.House.Z)+doorFacing*Vector3.forward*BuildingModel.HallCentre
                     : approachFeet-doorFacing*RoomPoint(room.Door)*CutawayUnit;
                 thresholdFeet=Quaternion.Inverse(doorFacing)*(approachFeet-roomOrigin)/CutawayUnit;
+                // Enter can also be chosen from beside or behind the hall. Start
+                // those visits at the door instead of walking through a side wall.
+                approachOffset=Vector3.zero;
+                if(BuildingModel.VillageHall(room))
+                {
+                    var gate=Ground(room.House.GateX,room.House.GateZ);
+                    var offset=Quaternion.Inverse(doorFacing)*(approachFeet-gate);
+                    if(Abs(offset.x)>.46f || offset.z<-.28f || offset.z>1)
+                    {
+                        thresholdFeet=RoomPoint(room.Door);
+                        approachOffset=approachFeet-(roomOrigin+doorFacing*thresholdFeet*CutawayUnit);
+                    }
+                }
                 var point=View.transform.InverseTransformPoint(approachFeet);
                 // Keep the doorway under the resident even after an outdoor camera pan.
                 hallAnchor=new Vector2(point.x,point.y);
@@ -239,7 +252,7 @@ namespace Hills
             }
             if(layout.Feet!=layout.Door) { ShowOutside(); return; }
             // Recover the centre on the terrain at the current camera bearing.
-            var pixel=View.WorldToScreenPoint(hallView.transform.position+hallView.transform.forward*105);
+            var pixel=View.WorldToScreenPoint(hallView.transform.position+hallView.transform.forward*105+approachOffset);
             var ground=GroundAt(pixel);
             Focus(ground.x,ground.y);
             if(!animate || opening<=0) { ShowOutside(); return; }

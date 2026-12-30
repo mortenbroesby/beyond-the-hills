@@ -11,11 +11,12 @@ namespace Hills
         Transform hallFire;
         RenderTexture hallImage;
         // Keep the exterior wall span, even on a diagonal approach.
-        float CutawayUnit => BuildingModel.VillageHall(layout) ? BuildingModel.HallSpan/(2*HalfWidth) : .49f;
+        const float OverviewUnit=.49f;
+        float CutawayUnit => BuildingModel.VillageHall(layout) ? BuildingModel.HallSpan/(2*HalfWidth) : OverviewUnit;
         MeshRenderer softValley;
         float hallBearing,hallExtent;
         Vector2 hallAnchor;
-        Vector3 roomOrigin,thresholdFeet;
+        Vector3 roomOrigin,thresholdFeet,approachOffset;
         Vector3 WalkingPoint(int cell) => cell==layout.Door && roomWalker.gameObject.activeSelf &&
             BuildingModel.Cutaway(layout) ? thresholdFeet : RoomPoint(cell);
 #if VALLEY_PROOF
@@ -170,7 +171,11 @@ namespace Hills
                 return;
             }
             float target=closing ? 0 : 1;
-            if(opening==target && !closing) { ClearDoorway(); return; }
+            if(opening==target && !closing)
+            {
+                ClearDoorway();
+                return;
+            }
             opening=reduced ? target : MoveTowards(opening,target,elapsed/.26f);
             Shell(SmoothStep(0,1,opening));
             ClearDoorway();
@@ -295,7 +300,7 @@ namespace Hills
             ground.SetVector("_Across",new Vector4(across.x,across.z,offset.x,offset.z));
             ground.SetVector("_Along",new Vector4(along.x,along.z,HalfWidth,HalfDepth));
             hallView.transform.SetPositionAndRotation(centre-rotation*Vector3.forward*105,rotation);
-            hallView.orthographicSize=h*CutawayUnit;
+            hallView.orthographicSize=h*OverviewUnit;
             hallView.targetTexture=hallImage;
             try
             {

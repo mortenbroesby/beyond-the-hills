@@ -520,6 +520,24 @@ namespace Hills
                         throw new Exception("Leave for village view");
                     Shot("VillageReturn");
                     break;
+                case 54:
+                    StartWalkingProof();
+                    var hall=town.Sites[0];
+                    var neighbour=town.Workers[town.Controlled];
+                    neighbour.X=hall.X+2;
+                    neighbour.Z=hall.Z;
+                    neighbour.OffsetX=neighbour.OffsetZ=0;
+                    world.Focus(neighbour.X,neighbour.Z);
+                    world.Size=zoom=PersonalZoom;
+                    Advance(.05f);
+                    EnterRoom(hall);
+                    world.StepSill(0,true);
+                    world.TurnRoom(1);
+                    AdvanceRoom(0);
+                    if(world.HallCornerError>2 || Vector2.Distance(world.VisitorPixel,world.RoomPixel(visit.Door))>2)
+                        throw new Exception("Side visit moved the hall or missed the door");
+                    Shot("SideVisit");
+                    break;
             }
             return ProofAction.Hold;
         }
