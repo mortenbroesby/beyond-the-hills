@@ -469,6 +469,7 @@ namespace Hills
             public FoodTrip Food;
             public MeshRenderer Dish;
             public int HarvestTimer,AxeLeft;
+            public (Site site,int bed,int left,bool carrying) RootWork;
             public (Site site,Work job,Vector2Int tile,bool tree) Outdoor;
             public bool ShowingGrain;
             public MeshFilter Filter,ToolFilter;
@@ -1052,18 +1053,22 @@ namespace Hills
                 var load=joiner || picking || firing ? null : casting ? (w.Adventurer ? Rod(town.RodTier) : rod) : w.Catch ? trout : fitting ? null : CarriedMesh(w);
                 bool reaping=Reaping(w);
                 bool binding=reaping && w.Timer<=BindTicks;
-                actor.Solid.enabled=binding || load!=null;
+                bool digging=Digging(w);
+                RootContacts(actor,w,digging);
+                bool lifting=digging && w.Timer<=RootLiftTicks;
+                bool gathering=binding || lifting;
+                actor.Solid.enabled=gathering || load!=null;
                 actor.Bundle.enabled=!joiner && !firing && !picking && !fitting && load==null && w.Cargo!=Good.None;
                 if(load) actor.Filter.sharedMesh=load;
                 float strike=0, lift=0;
                 bool atPlot=Town.FieldJob(w.Task) && w.Task!=Work.CarrySheaf && w.Steps==0 &&
                     town.Sites[w.SiteIndex].BedAt(w.Field)==(w.X,w.Z);
-                if(reaping)
+                if(reaping || digging)
                 {
                     // Work along the furrow even after a checkpoint has lost
                     // the transient heading from the walk to the plot.
                     actor.Heading=Vector3.back;
-                    HarvestSound(actor);
+                    if(reaping) HarvestSound(actor);
                 }
                 bool grain=binding || load==sheaf;
                 if(actor.ShowingGrain!=grain)
@@ -1072,7 +1077,7 @@ namespace Hills
                     actor.Solid.sharedMaterial=grain ? solidSurface : figureWood;
                 }
                 actor.HarvestTimer=reaping ? w.Timer : 0;
-                bool fieldTool=atPlot && !binding && (w.Task is Work.Till or Work.Harvest);
+                bool fieldTool=atPlot && !gathering && (w.Task is Work.Till or Work.Harvest);
                 if(fieldTool)
                 {
                     lift=reduced ? .46f : 1;
@@ -1083,10 +1088,11 @@ namespace Hills
                             Pow(Sin(PI*(w.Timer%16)/16),2);
                     }
                 }
-                else if(binding)
+                else if(gathering)
                 {
                     weight=0;
-                    GatherStalks(actor,reduced,out feed,out toolReach);
+                    if(lifting) LiftRoots(actor,reduced,out feed,out toolReach);
+                    else GatherStalks(actor,reduced,out feed,out toolReach);
                 }
                 else if(tending)
                 {
@@ -1341,7 +1347,7 @@ namespace Hills
                 if(Abs(foot.x)<=halfWidth+poseMargin && Abs(foot.y)<=halfHeight+poseMargin)
                 {
                     CountResidentPose();
-                    var hold=joiner ? ResidentRig.Hold.Joiner : collecting ? ResidentRig.Hold.Supper : workingFood ? ResidentRig.Hold.Roll : binding ? ResidentRig.Hold.Bind : planing ? ResidentRig.Hold.Plane : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
+                    var hold=joiner ? ResidentRig.Hold.Joiner : collecting ? ResidentRig.Hold.Supper : workingFood ? ResidentRig.Hold.Roll : gathering ? ResidentRig.Hold.Bind : planing ? ResidentRig.Hold.Plane : smith ? ResidentRig.Hold.Smith : job!=null ? ResidentRig.Hold.Stud :
                         actor.Cutting ? ResidentRig.Hold.Axe : casting ? ResidentRig.Hold.Rod : breakingStone ? ResidentRig.Hold.Flint : winding ? ResidentRig.Hold.Winch : feeding || receiving ? ResidentRig.Hold.Feed : sawing ? ResidentRig.Hold.Saw : hammering ? ResidentRig.Hold.Builder : pushing ? ResidentRig.Hold.Cart :
                         w.Catch ? ResidentRig.Hold.Trout : handling && transfer.AtRack ? ResidentRig.Hold.Rack : handling || actor.Outdoor.tree || load==plank || load==log ? ResidentRig.Hold.Timber : ResidentRig.Hold.Ordinary;
                     if(seated) actor.Model.Pose(0,0,Good.None,0,hold:ResidentRig.Hold.Seated,feed:Vector3.up);
@@ -1394,7 +1400,7 @@ namespace Hills
                     actor.Wheels.transform.localPosition=facing*new Vector3(0,.18f,.54f);
                     actor.Wheels.transform.localRotation=facing*Quaternion.Euler(actor.WheelAngle,0,0);
                 }
-                if(binding)
+                if(gathering)
                 {
                     actor.Solid.transform.localPosition=facing*new Vector3(0,feed.y,feed.z);
                     actor.Solid.transform.localRotation=facing;

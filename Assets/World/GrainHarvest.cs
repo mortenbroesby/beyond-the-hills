@@ -5,13 +5,43 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        const int BindTicks=12, KnotTicks=6;
+        const int BindTicks=12, KnotTicks=6, RootLiftTicks=8;
         Mesh looseStalks;
         AudioClip cutStraw,tieStraw;
 
         bool Reaping(Worker w) => w.Task==Work.Harvest && w.Steps==0 &&
             town.Sites[w.SiteIndex].Field[w.Field].Crop.Grain() &&
             town.Sites[w.SiteIndex].BedAt(w.Field)==(w.X,w.Z);
+
+        bool Digging(Worker w) => w.Task==Work.Harvest && w.Steps==0 &&
+            town.Sites[w.SiteIndex].Field[w.Field].Crop.FieldRoot() &&
+            town.Sites[w.SiteIndex].BedAt(w.Field)==(w.X,w.Z);
+
+        void RootContacts(Walker actor,Worker w,bool digging)
+        {
+            var last=actor.RootWork;
+            bool carrying=w.Task==Work.CarrySheaf && w.Produce.FieldRoot();
+            if(last.site==null && !digging && !carrying) return;
+            var farm=digging || carrying ? town.Sites[w.SiteIndex] : null;
+            if(digging && last.site==farm && last.bed==w.Field && last.left>RootLiftTicks && w.Timer<=RootLiftTicks)
+                TradeContact(TradeSound.Soil,new Vector2(w.X,w.Z),null);
+            if(last.carrying && !carrying && w.Produce==Crop.None)
+                TradeContact(TradeSound.Basket,new Vector2(last.site.GateX,last.site.GateZ),null);
+            actor.RootWork=(farm,w.Field,digging ? w.Timer : 0,carrying);
+        }
+
+        void LiftRoots(Walker actor,bool reduced,out Vector3 feed,out float bend)
+        {
+            var w=actor.Resident;
+            float left=w.Timer-(float)town.Fraction;
+            float raise=reduced ? .78f : SmoothStep(0,1,InverseLerp(RootLiftTicks,0,left));
+            bend=Lerp(.85f,0,raise);
+            feed=Vector3.Lerp(new Vector3(.163f,.225f,.355f),
+                new Vector3(.17f,.626f,.245f)*actor.Model.Stature,raise);
+            var crop=town.Sites[w.SiteIndex].Field[w.Field].Crop;
+            actor.Filter.sharedMesh=crop==Crop.Carrot ? carrots : potatoes;
+            actor.Solid.transform.localScale=Vector3.one;
+        }
 
         // Only the simulation can award the sheaf. Until then this is the
         // standing crop in a different pose, including after a restore.
@@ -71,6 +101,25 @@ namespace Hills
 
 #if VALLEY_PROOF
         internal int HarvestContacts { get; private set; }
+
+        internal Vector3 CheckRootLift(Worker w,Crop crop,int phase)
+        {
+            var a=walkers.Find(actor=>actor.Resident==w);
+            bool held=phase==1 || phase==2;
+            int stage=fields[1].Rows[0].stage;
+            if(a.ShowingGrain || HarvestContacts!=0 || a.Solid.enabled!=held || a.Bundle.enabled ||
+                a.Hammer.enabled!=(phase==0) || phase==0 && a.ToolFilter.sharedMesh!=hoe ||
+                stage!=(held ? 0 : crop==Crop.Carrot ? 10 : 13) ||
+                w.Produce!=(phase==2 ? crop : Crop.None) || w.Cargo!=Good.None ||
+                held && a.Filter.sharedMesh!=(crop==Crop.Carrot ? carrots : potatoes))
+                throw new System.Exception("Root basket "+phase+" "+stage+" "+w.Task+" "+w.Timer);
+            if(!held) return default;
+            var centre=a.Body.transform.InverseTransformPoint(a.Solid.transform.position);
+            var grip=(a.Model.Palm(0)+a.Model.Palm(1))*.5f;
+            if(Vector3.Distance(centre,grip)>.116f || centre.y<.14f)
+                throw new System.Exception("Root grip "+centre+" "+grip);
+            return centre;
+        }
 
         internal void CheckCarrot(Worker w,bool picked)
         {
