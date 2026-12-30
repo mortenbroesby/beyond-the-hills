@@ -15,6 +15,7 @@ namespace Hills
         Rect RoleBounds => new Rect(W-(SplitHeader ? 6 : 8)-144,66,144,44);
         float Shoulder => SplitHeader ? 10 : 30;
         float BelowRole(float xMax) => town.OpenMeadow && town.FoundedVillage && xMax>RoleBounds.x-Shoulder ? RoleBounds.yMax+6 : 72;
+        IStyle navigationRim;
         ScreenAction roleKey;
         bool framingHall,inlineWork,stackedWork;
         bool personalTray;
@@ -33,18 +34,19 @@ namespace Hills
             public HeaderTab() => generateVisualContent+=context=>
             {
                 var pen=context.painter2D;
-                float w=contentRect.width-1;
+                float w=contentRect.width-.5f;
                 pen.fillColor=FjordInk;
                 pen.strokeColor=Brass;
-                pen.lineWidth=1.4f;
+                // The header already draws the separator. Leave this stroke open.
+                float bottom=contentRect.height-1;
+                float shoulder=w-115;
+                pen.lineWidth=1;
                 pen.BeginPath();
-                pen.MoveTo(new Vector2(0,1));
-                pen.BezierCurveTo(new Vector2(24,1),new Vector2(w-145,44),new Vector2(w-121,44));
-                pen.LineTo(new Vector2(w-15,44));
-                pen.BezierCurveTo(new Vector2(w-5,44),new Vector2(w,39),new Vector2(w,29));
-                pen.LineTo(new Vector2(w,15));
-                pen.BezierCurveTo(new Vector2(w,6),new Vector2(w-5,1),new Vector2(w-15,1));
-                pen.ClosePath();
+                pen.MoveTo(new Vector2(0,0));
+                pen.BezierCurveTo(new Vector2(shoulder*.48f,0),new Vector2(shoulder*.52f,bottom),new Vector2(shoulder,bottom));
+                pen.LineTo(new Vector2(w-13,bottom));
+                pen.BezierCurveTo(new Vector2(w-5,bottom),new Vector2(w,bottom-5),new Vector2(w,bottom-13));
+                pen.LineTo(new Vector2(w,0));
                 pen.Fill();
                 pen.Stroke();
 
@@ -52,7 +54,7 @@ namespace Hills
                 pen.lineWidth=2;
                 for(int d=-1;d<=1;d+=2)
                 {
-                    float y=22-4*d,x=w-21;
+                    float y=bottom*.5f-3.8f*d,x=w-20;
                     pen.BeginPath();
                     pen.MoveTo(new Vector2(x-8*d,y));
                     pen.LineTo(new Vector2(x+4*d,y));
@@ -75,13 +77,16 @@ namespace Hills
                 gardenTool!=PlotKind.Walk || (!showVillage && (!MeadowControls || !personalTray))) return;
 
             var tab=RoleBounds;
-            Visual<HeaderTab>(new Rect(tab.x-Shoulder,tab.y-1,tab.width+Shoulder,45));
-            float iconX=tab.x+12;
-            Outline(new Rect(iconX,tab.y+4,35,35),Ink,Brass,18);
-            if(Personal) ActionIcon(iconX+1,tab.y+5,33,MarkArt.Home);
-            else Portrait(town.Player,iconX+1,tab.y+5,33);
+            if(navigationRim!=null) navigationRim.borderBottomRightRadius=0;
+            // Keep the 144 × 44 gesture surface while fitting a 137 × 42 face.
+            float left=tab.xMax-137;
+            Visual<HeaderTab>(new Rect(left-Shoulder,tab.y,137+Shoulder,42));
+            float iconX=left+11;
+            Outline(new Rect(iconX,tab.y+4,33,33),Ink,Brass,17);
+            if(Personal) ActionIcon(iconX+1,tab.y+5,31,MarkArt.Home);
+            else Portrait(town.Player,iconX+1,tab.y+5,31);
             string destination=Personal ? "Village view" : "Play as Runa";
-            Label(tab.x+48,tab.y,62,43,Personal ? "Village" : "Runa",16,true,tab.Contains(pointer) ? Gold : Cream);
+            Label(left+46,tab.y,59,41,Personal ? "Village" : "Runa",15,true,tab.Contains(pointer) ? Gold : Cream);
             bool switchNow=ActionAt(tab,destination);
             roleKey=(ScreenAction)hitLayer[actionIndex-1];
             if(!roleKey.ClassListContains("role-tab")) BindTab(roleKey);

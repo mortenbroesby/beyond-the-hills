@@ -113,7 +113,7 @@ namespace Hills
             plate.EnableInClassList("held",hot && Input.GetMouseButton(0));
         }
 
-        void Outline(Rect r,Color fill,Color edge,float radius=12,float width=1)
+        IStyle Outline(Rect r,Color fill,Color edge,float radius=12,float width=1)
         {
             var style=Visual<OutlinedSurface>(r).style;
             style.borderLeftWidth=style.borderTopWidth=style.borderRightWidth=style.borderBottomWidth=width;
@@ -121,6 +121,7 @@ namespace Hills
             style.borderBottomLeftRadius=style.borderBottomRightRadius=radius;
             style.backgroundColor=fill;
             style.borderLeftColor=style.borderRightColor=style.borderTopColor=style.borderBottomColor=edge;
+            return style;
         }
 
         void Box(Rect r,Color color,float radius=10)
@@ -382,6 +383,7 @@ namespace Hills
             visualIndex=actionIndex=siteIndex=0;
             fieldKit=showVillage=inlineWork=stackedWork=false;
             roleKey=null;
+            navigationRim=null;
             personalTray=false;
             activityHeight=0;
             drewWork=false;

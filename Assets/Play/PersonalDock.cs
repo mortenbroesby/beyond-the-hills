@@ -110,8 +110,11 @@ namespace Hills
                 pen.lineWidth=1.6f;
                 pen.BeginPath();
                 pen.MoveTo(new Vector2(2,80));
-                pen.BezierCurveTo(new Vector2(2,34),new Vector2(42,4),new Vector2(88,16));
-                pen.BezierCurveTo(new Vector2(152,34),new Vector2(123,2),new Vector2(179,2));
+                // Stick centre in this surface is (67,80). Follow its circle,
+                // then share horizontal tangents at the saddle and the rail.
+                pen.BezierCurveTo(new Vector2(2,44.1f),new Vector2(31.1f,15),new Vector2(67,15));
+                pen.BezierCurveTo(new Vector2(84,15),new Vector2(91,20),new Vector2(108,20));
+                pen.BezierCurveTo(new Vector2(133,20),new Vector2(143,2),new Vector2(178,2));
                 pen.LineTo(new Vector2(right-22,2));
                 pen.BezierCurveTo(new Vector2(right,2),new Vector2(right,14),new Vector2(right,28));
                 pen.LineTo(new Vector2(right,127));
