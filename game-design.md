@@ -764,7 +764,7 @@ The [workplace comparison](openspec/changes/grow-river-meadow-life/tasks.md#busy
 
 [The winding bench](README.md#powered-equipment) shows the requested part and a supply or suspension rail. Work follows the engineer’s paid ticks, including hand operation when power runs short (17, 19, 20, 23).
 
-[River harbour](README.md#river-harbour) connects decisions 03, 05, 11, 12, 17, 24 and 27. Runa can restore the Willows and Bend landings and send one personal log by skiff. The receiver still needs to walk to the bank. This first route carries no passengers.
+[River harbour](README.md#river-harbour) connects decisions 03, 05, 11, 12, 17, 24 and 27. Runa can restore the Willows and Bend landings and send one personal log by skiff. The receiver still needs to walk to the bank. Runa can also send the skiff fishing or trade a loaded log for Yrsa’s planks. Both orders return to the dispatch bank for collection. The skiff carries no passengers.
 
 [The orchard cousins](README.md#orchard-cousins) link decisions 03, 05, 08, 13, 16, 18 and 27. Runa can mend a cart with one personal log. The same carpenter and apprentice can then visit the square. Offering a home remains a separate choice.
 

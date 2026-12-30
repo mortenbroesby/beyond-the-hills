@@ -2,12 +2,16 @@ using System;
 
 namespace Hills
 {
+    public enum RiverRun { None, Net, Market, Catch, Boards }
+
     public partial class Town
     {
         public const int LowerWharf=16, UpperWharf=31, SkiffTicks=200;
         public bool LowerRepaired, UpperRepaired;
         public int SkiffFrom, SailingTicks;
         public PackSlot SkiffLoad;
+        public RiverRun Voyage;
+        public int SkiffSaleDay;
         public bool HarbourOpen => LowerRepaired && UpperRepaired;
         bool HarbourStarted => LowerRepaired || UpperRepaired;
         public int LandingX(int z) => RiverX(z)-HalfWidth(z)-1;
@@ -63,7 +67,9 @@ namespace Hills
             return true;
         }
 
-        bool BesideSkiff => HarbourOpen && SailingTicks==0 && AtLanding(SkiffFrom);
+        bool AtBerth => HarbourOpen && SailingTicks==0 && AtLanding(SkiffFrom);
+
+        bool BesideSkiff => AtBerth && Voyage==RiverRun.None;
 
         public bool LoadSkiff()
         {
@@ -89,14 +95,85 @@ namespace Hills
             return true;
         }
 
+        public bool NetRun()
+        {
+            if(!BesideSkiff || !SkiffLoad.Empty) return false;
+            Voyage=RiverRun.Net;
+            SailingTicks=SkiffTicks;
+            return true;
+        }
+
+        public int BoardLot()
+        {
+            if(MarketOpen)
+                for(int row=0;row<3;row++) if(Offer(row)==Lot.Boards) return row;
+            return -1;
+        }
+
+        public bool TradeRun()
+        {
+            int row=BoardLot();
+            if(!BesideSkiff || SkiffLoad.Empty || row<0 || Sold(row)) return false;
+            SellLot(row);
+            SkiffSaleDay=Day;
+            Voyage=RiverRun.Market;
+            SailingTicks=SkiffTicks;
+            return true;
+        }
+
+        public bool CollectRun()
+        {
+            if(!AtBerth) return false;
+            var w=Workers[Controlled];
+            if(Voyage==RiverRun.Boards)
+            {
+                if(!w.Add(Good.Plank,2)) return false;
+                SkiffSaleDay=0;
+            }
+            else if(Voyage==RiverRun.Catch)
+            {
+                if(SoloJourney) PersonalFish++;
+                else
+                {
+                    w.Catch=true;
+                    w.GoHome();
+                }
+            }
+            else return false;
+            Voyage=RiverRun.None;
+            return true;
+        }
+
         void AdvanceSkiff()
         {
-            if(SailingTicks>0 && --SailingTicks==0)
-                SkiffFrom=SkiffFrom==LowerWharf ? UpperWharf : LowerWharf;
+            if(SailingTicks==0 || --SailingTicks>0) return;
+            SkiffFrom=SkiffFrom==LowerWharf ? UpperWharf : LowerWharf;
+            if(Voyage==RiverRun.Market)
+            {
+                SkiffLoad=default;
+                Voyage=RiverRun.Boards;
+            }
+            else if(Voyage==RiverRun.Net) Voyage=RiverRun.Catch;
+            else return;
+            SailingTicks=SkiffTicks;
+        }
+
+        bool ValidSkiffSale()
+        {
+            if(Voyage!=RiverRun.Market && Voyage!=RiverRun.Boards) return SkiffSaleDay==0;
+            if(SkiffSaleDay<3 || SkiffSaleDay%3!=0 || SkiffSaleDay>MarketDay) return false;
+            // Another market can replace the cart record while the boards wait aboard.
+            for(int row=0;row<3;row++)
+                if(OfferOn(SkiffSaleDay,row)==Lot.Boards)
+                    return MarketDay>SkiffSaleDay || (MarketSold & 1<<row)!=0;
+            return false;
         }
 
         public bool ValidHarbour()
         {
+            if((uint)Voyage>(uint)RiverRun.Boards || !ValidSkiffSale()) return false;
+            if(Voyage!=RiverRun.None && (!HarbourOpen || (Voyage==RiverRun.Market)==SkiffLoad.Empty)) return false;
+            if(Voyage is RiverRun.Net or RiverRun.Market && SailingTicks==0) return false;
             if(!SkiffLoad.Valid() || !SkiffLoad.Empty && (SkiffLoad.Good!=Good.Log || SkiffLoad.Count!=1)) return false;
             if(!HarbourOpen && (SailingTicks!=0 || !SkiffLoad.Empty)) return false;
             if(!HarbourStarted) return SkiffFrom==0;

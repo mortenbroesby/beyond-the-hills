@@ -78,3 +78,32 @@ The packaged player SHALL replay the same timber order by hand and by skiff with
 - **WHEN** both runs load the same pre-harvest checkpoint
 - **THEN** the same selected fir yields one fresh log, the same empty sawmill receives it once and a worker cuts matching planks
 - **AND** the report distinguishes elapsed ticks to delivery and output from pack and skiff occupancy, never counting a log twice
+
+### Requirement: Working harbour round trips
+
+The repaired skiff SHALL carry one optional net or market order at a time between the two known landings and return its result to the original bank.
+
+#### Scenario: Supper by water
+- **WHEN** Runa explicitly sends the empty boat to fish
+- **THEN** it turns at the other landing with one visible catch and returns to wait for collection
+- **AND** taking it once gives solo food or starts Runa carrying it home before the hall gains a fish
+
+#### Scenario: The cart shares its boards
+- **WHEN** Runa trades a staged log during an unsold boards offer
+- **THEN** launch sells the same cart lot and the return leg carries exactly two visible planks even if the market closes
+- **AND** the boat holds both until collected together, with no second sale, village charge or refund
+
+#### Scenario: Interrupted passage
+- **WHEN** time pauses, the player switches roles or a same-build checkpoint resumes either leg
+- **THEN** the route, remaining time and single cargo persist, with no remote receipt, competing dispatch or transfer midstream
+- **AND** an impossible voyage, inconsistent cargo or missing landing fails validation
+
+#### Scenario: Order from the bank
+- **WHEN** the player opens the harbour beside the skiff
+- **THEN** the anchored controls separate a one-way dispatch from a round trip, show cost, availability and destination and allow leaving without spending
+- **AND** the returning cargo, journey status and collection remain readable at phone and desktop sizes
+
+#### Scenario: Check stock from the landing
+- **WHEN** Runa has traded by skiff and checks the open market from the journal away from the cart
+- **THEN** it shows the boards as sold and names the other offers
+- **AND** a walk still waits for the current delivery to finish and normal in-person barter remains available for unsold lots
