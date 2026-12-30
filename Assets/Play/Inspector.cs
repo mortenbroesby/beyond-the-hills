@@ -165,14 +165,25 @@ namespace Hills
             }
             if(Dismiss(new Rect(x+264,header+2,50,44))) { CloseInspector(); return; }
 
+            var badge=new Rect(x+53,header+50,34,34);
+            bool hasDoor=follow<0 && !Personal && SelectedSite?.Enterable==true;
+            float textLeft=hasDoor ? badge.xMax+12 : x+87;
+            float statusWidth=x+309-textLeft;
+
             void Heading(string name,string status,int size=22)
             {
                 var old=alignment;
                 alignment=TextAnchor.MiddleLeft;
-                Label(x+87,header+(report ? 2 : 7),176,35,name,
-                    report && name.Length<=12 ? 24 : name.Length>15 ? Min(size,16) : size,true,report ? Cream : Gold,report ? titleFont : null);
-                if(report) Label(x+87,header+35,222,51,status,Measure(status,16,222).y>45 ? 14 : 17,true,Cream,titleFont);
-                else Label(x+87,header+40,214,44,status,16);
+                float titleWidth=x+263-textLeft;
+                int fontSize=report && name.Length<=12 ? 24 : name.Length>15 ? Min(size,16) : size;
+                if(hasDoor)
+                {
+                    float unit=Measure(name,20,500).x/20;
+                    fontSize=Clamp(FloorToInt(titleWidth/Max(1,unit)),14,fontSize);
+                }
+                Label(textLeft,header+(report ? 2 : 7),titleWidth,35,name,fontSize,true,report ? Cream : Gold,report ? titleFont : null);
+                if(report) Label(textLeft,header+35,statusWidth,51,status,Measure(status,16,statusWidth).y>45 ? 14 : 17,true,Cream,titleFont);
+                else Label(textLeft,header+40,statusWidth-8,44,status,hasDoor && Measure(status,16,statusWidth-8).y>44 ? 14 : 16);
                 alignment=old;
 
             }
@@ -243,13 +254,13 @@ namespace Hills
                 MillFlow(s,x,y-4);
                 if(!report) Rule(x+4,y+90,308);
             }
-            else if(!Personal && s.Enterable)
+            else if(hasDoor)
             {
                 if(!report) WorkshopPicture(s.Kind,new Rect(x+2,header+6,76,76),s);
                 // Keep the native target larger than the visible brass badge.
-                Outline(new Rect(x+46,header+50,34,34),FjordInk,Gold,17,1.5f);
-                ActionIcon(x+50,header+54,26,MarkArt.Door);
-                SiteButton(MapCommand.Inside,x+41,header+44,44,"Inside");
+                Outline(badge,FjordInk,Gold,17,1.5f);
+                ActionIcon(badge.x+4,badge.y+4,26,MarkArt.Door);
+                SiteButton(MapCommand.Inside,badge.center.x-22,header+44,44,"Inside");
             }
             else if(!report) WorkshopPicture(s.Kind,new Rect(x+2,y+6,78,78),s);
             void WelcomeButton()
