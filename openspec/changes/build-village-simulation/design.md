@@ -1,0 +1,56 @@
+## Context
+
+[Design decisions](../../../game-design.md) 08, 12, 16, 18–20, 27 and 28 govern skill, work, ownership, meals, assignment, production, player control and time. Preserve [navigation and dispatch](../separate-navigation-dispatch/specs/settlement-scheduling/spec.md), [household forecasts](../forecast-household-dawn/specs/village-economy/spec.md) and [the second supper](../improve-mayor-supper/specs/living-village/spec.md). Keep [River Meadow M6](../grow-river-meadow-life/tasks.md#m6--a-winter-worth-planning-for-1620-2224) focused on player choices. Share the underlying calculations.
+
+### Why timing matters
+
+At a60bd00c a temporary Release probe compared FoodDelivery.Reserved at step entry with the live value at the reservation check in BreadRoutes.Customer. The Building Rush day had 61 such queries. On day 1 at DayTick 2508, site 6 (Windmill) changed from reserved to free before that check. Using the entry value would wrongly exclude it. This observation does not establish that the mill would win. Across 4,800 steps the end-of-dispatch mill or bakery reservation differed from step entry on 53 steps and from immediately before ScheduleWork on 47. The probe returned the original live answer. Opening, crowded and rush state digests and outcomes matched the uninstrumented build. Reproduce in M1 before extracting anything.
+
+At 9b0ecf4d two sets of 24 busy five-day starts with zero initial bread differed only in bread recipe duration (80 or 40 ticks). Faster baking produced 468 loaves against 456. All 120 dawn population counts matched. On Easy seed 1 the seventh resident arrived before the first finished bakery. Both historical 56-day winter pairs served 896 portions per variant with no misses. These are controls. Measure the first blocked step and the time when changing it could matter.
+
+## Decisions
+
+### One authoritative clock, several kinds of work
+
+| When | Read and calculate | Who may change the world |
+| --- | --- | --- |
+| Each 20 Hz step | Existing movement, production, guard checks and deliveries | Existing worker and site transitions in their current order |
+| On a dispatch decision | Eligible receivers, available stock and time to usable output | Existing assignment methods after live revalidation |
+| At a delegated daylight review | Food, housing and renewable timber risks over days | Existing mayor path within player permissions |
+| At dawn, supper or a seasonal boundary | Actual consumption, admission, departures and reserves | Existing calendar rules |
+| Offline in VillageLab | Compare the recommendation to the choice and outcome | No writes back to the running game |
+
+ValleyStep.StepValley runs DailyLife before worker deliveries, PlanConstruction before StepWorkers and ScheduleWork after workers advance. A batched Tick can contain many such steps. Preserve those boundaries and the existing ordering inside each pass. The camera, elapsed CPU time and frame rate cannot change the result.
+
+### Ownership and flow
+
+1. **Ask a narrow question.** A query reads the current Town by reference. Return small values with units, evaluation day, tick and phase. A recorded observation is historical. Within a pass, re-read mutable facts after each commitment. Do not copy the whole settlement per step.
+2. **Reuse the current owners.** FoodDelivery and worker tasks own receiver claims. DeliveryRoom handles incoming Hall loads. WorkerScheduler owns eligibility. Existing stock, household reserve and construction budget rules decide availability. Distinguish stored, committed, carried and pending goods. A promise and its physical unit must never both count as supply.
+3. **Estimate without spending.** For each candidate return earliest usable tick, supported units by the deadline, limiting step and assumptions. Distinguish impossible, possible under stated assumptions and unknown. An optimistic bound can rule a route out. It cannot guarantee delivery. A missing input or path is never a zero-duration leg.
+4. **Commit once.** Existing assignment or placement code rechecks eligibility, route, stock, priority, room and authority at commitment. If another worker wins, discard the stale option. Preserve current fallback and release behaviour. Forecasts never own reservations, consume randomness, alter review counters or mutate route scratch used by active workers.
+5. **Observe outcomes.** A bounded, optional trace records the decision phase, available alternatives, exclusions, chosen action, first failed assumption and actual handoff. Keep diagnostic data outside saves. No per-worker string formatting in the normal loop.
+
+### Worked deadline and capacity example
+
+Suppose the first input is ready at tick 3250. Moving it takes 45 ticks. The oven is busy until 3300, baking takes 80 ticks and the final handoff takes 20. Earliest usable time is max(3250 + 45, 3300) + 80 + 20 = 3400. Supper runs first at 3400. That food is late. A second oven ready at 3295 could finish at 3395 if a baker, carrier and storage slot are free. Speeding the first trip alone cannot release the occupied oven. These are illustrative durations, not balance changes.
+
+Build a small schedule for the required units. Start each operation at the latest of input arrival, workstation release and eligible worker availability. Include pickup, travel, output collection, return when required and receiver capacity. Independent lines may overlap. Two lines sharing one worker or the last plank cannot book it twice. Count only complete batches with usable output before the deadline. Use actual recipe yields, speed modifiers, path costs and existing timing precision. Compare to observed completion in controlled fixtures. Reuse this calculation for a log reaching a sawmill and a plank reaching a building site before considering a generic chain graph.
+
+### Scaling and recovery
+
+Start with direct reads. Profile repeated work before adding indexes. Route facts can depend on map revision, endpoints and movement conditions. Stock, work, crew, priority, learning and power can change without a map edit. Keep those live unless every invalidation is enumerated and tested. If reuse earns its cost, coalesce affected queries in stable order at their next legal decision point. Bound pending work by live sites and goods. A dirty or missing entry falls back to the direct query. Discard derived state at replacement, restart and restore. Test more than 64 sites and reused indices. No background simulation based on camera distance.
+
+### Alternatives from production games
+
+| Reference | Technique worth testing here | Boundary |
+| --- | --- | --- |
+| [Factorio belt optimization](https://factorio.com/blog/post/fff-176) | Group shared work and update just the values that change. First measure repeated route and queue queries. | Retain individual carriers, cargo and ownership. |
+| [Cities: Skylines II traffic AI](https://www.paradoxinteractive.com/games/cities-skylines-ii/features/traffic-ai) | Compare time and costs across routes. Extend the comparison through the last handoff. | Existing reachability and explicit priorities still apply. |
+| [Shadows of Doubt citizens](https://colepowered.com/shadows-of-doubt-devblog-15-moving-in-the-citizens/) | Give goals and low-level actions distinct update schedules. | Keep economic decisions independent of visibility. |
+| [Decima HTN planning](https://www.guerrilla-games.com/read/htn-planning-in-decima) | Trace failed preconditions and compare authored decompositions for repeated recovery sequences. | Only add a hierarchy if the existing project search fails a named case. |
+
+Keep immediate actions guarded. Compare a deterministic urgency ranking with existing mayor choices. Use the seven-project ProjectSearch for prerequisites. Trial goal-oriented action planning (GOAP) offline only if a concrete sequence defeats that search. Time, resource consumption and queues can make two paths to the same set of buildings inequivalent. A planner must distinguish those states before comparing costs. Avoid a new planner per resident or a full engine rewrite.
+
+## Rollout and risks
+
+Extract one query at a time with the original as a comparison. Remove duplicate paths after parity. Make forecasting observational first. If the estimate is unknown, the work budget is exceeded or a guard changes, the current rule decides. Evaluate delivery and mayor policy separately. Revert a failed policy independently of the read-only work. No new persisted intention until save, interruption and recovery semantics have their own accepted examples.
