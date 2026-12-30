@@ -524,3 +524,9 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 **Screen review.** Inspected 1280×720, 390×844 and 844×390 scripted Mac windows. The worker panel stays at the lower left or centred above the portrait bottom edge. The site details share one bottom card and the neighbour view stays grouped. View and Cancel sit above the field kit, on the right in short landscape. The first phone replay omitted the proof joystick. Enabled it for `trace-supply` and repeated both sizes. In `dock`, checked Solo and Founded Rest, Drag and Release. The base stayed 70 logical units from the left and bottom with only the thumb moving. No physical touch, Web or independent comprehension test here.
 
 **Checks.** Passed `dotnet run -c Release --project Tests`, focused `--claims`, and ProofMac `trace-load`, `trace-supply` and `dock` at each size. Desktop `recovery` rejected a foreign build and restored the current checkpoint. Also passed `bridge-margin`, `worker-card`, `friends`, `yard-stops`, `crew`, `food-cart`, `bread-route` and `bread-count`. The shortcut comparison and its two-role replay remain open.
+
+### Shortcut comparison within 3.2.2–3
+
+- [ ] K1 Record loaded gate-to-gate times and test matching, quantity, invalidation, diversion, actual crossing and same-build recovery.
+- [ ] K2 Preview, move, cancel and confirm the span, then compare the next receipt and equal-window throughput. Preserve bridge margins and decorative roads.
+- [ ] K3 Replay Runa and Village with hints off at desktop and both phone sizes. Check safe movement, delegation, Back and dock anchors with game-ui-review.
