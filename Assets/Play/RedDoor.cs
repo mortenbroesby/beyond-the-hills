@@ -10,6 +10,9 @@ namespace Hills
 
         void OpenRedDoor()
         {
+            if(playing && (paused || !town.Cave.CanVisitShop)) return;
+            steering=false;
+            stickInput=Vector2.zero;
             shopPainting??=Illustration("RedDoor",t=>shopPainting=t);
             rootDrawers??=Illustration("RootDrawers",t=>rootDrawers=t);
             var visitor=playing ? town : Town.NewJourney(9);
@@ -18,6 +21,8 @@ namespace Hills
                 // A direct preview has no checkpoint and never replaces the live town.
                 daylight=MenuSettled;
                 visitor.Cave.Active=true;
+                visitor.Cave.X=CaveTrail.DoorX-1;
+                visitor.Cave.Z=CaveTrail.DoorZ-1;
                 visitor.Coins=12;
                 for(int i=0;i<4;i++) visitor.Cave.MinedMasks[i]=1;
             }

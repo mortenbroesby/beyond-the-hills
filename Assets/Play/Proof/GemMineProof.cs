@@ -451,7 +451,7 @@ namespace Hills
                         {
                             GuestAction("Climb down");
                             if(c.Level!=level+1) throw new Exception("No descent");
-                            // Sample each inherited outdoor bearing and one intermediate angle.
+                            // Vary the outdoor bearing without turning the gallery away from the door.
                             if(c.Level>=2)
                             {
                                 world.RotateMap(c.Level==5 ? 135 : 90);

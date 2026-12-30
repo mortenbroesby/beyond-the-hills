@@ -7,6 +7,7 @@ namespace Hills
     {
         public const int Radius=24, Side=Radius*2+1;
         public readonly int Seed,Level;
+        public const int DoorX=3, DoorZ=19;
         public readonly int UpX=0,UpZ=15,DownX,DownZ=-14;
         public readonly bool Hidden;
         public float TrolleyX => (Seed&1)==0 ? 4.24f : -4.24f;
@@ -57,6 +58,8 @@ namespace Hills
         public bool Open(float x,float z,int minedMask=0)
         {
             if(!(Math.Abs(x)<Radius && Math.Abs(z)<Radius) || !Floor((int)Math.Round(x),(int)Math.Round(z))) return false;
+            // Keep feet on the gallery side of the round door and its stone surround.
+            if(Math.Abs(x-DoorX)<2 && z>DoorZ-2 && (x-DoorX)*.6f+(z-DoorZ)*.8f>-.32f) return false;
             if(Math.Abs(x-TrolleyX)<.62f && Math.Abs(z-UpZ)<.5f) return false;
             if(HasDown && Math.Abs(x-DownX)<.7f && Math.Abs(z-DownZ)<.7f) return false;
             for(int i=0;i<Deposits.Length;i++)
