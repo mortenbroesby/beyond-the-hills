@@ -120,3 +120,7 @@ The interface SHALL show the same painted subject for a given work command or st
 #### Scenario: Learning an activity
 - **WHEN** a player opens Tutorials, resumes the fishing step or reads a village construction lesson
 - **THEN** the illustration shows the corresponding equipment, catch, supply or destination and leaving the lesson preserves the current task
+
+#### Scenario: Village lesson under the header
+- **WHEN** a player opens the village lesson on a narrow screen
+- **THEN** the card follows the visible header or care notice without a reserved empty row or obscuring the role switch

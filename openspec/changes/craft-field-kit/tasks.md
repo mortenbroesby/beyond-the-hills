@@ -61,3 +61,4 @@ ValleyBuild.ProofMac on f629dac7 passed kit-ui, offers, copper and gem-mine at 3
 - [ ] 7.2 Share land command pictures and material art across menus.
 - [ ] 7.3 Inspect packaged portrait, landscape and desktop layouts and check Web texture imports.
 - [ ] 7.4 Match tutorial, activity and destination cues with the actions they describe. Expose existing lesson and restore checks as a focused packaged scenario.
+- [ ] 7.5 Remove the empty header row observed in VillageLesson and recheck the lesson on all three layouts.
