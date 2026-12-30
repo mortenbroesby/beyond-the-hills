@@ -433,6 +433,9 @@ namespace Hills
             screen.parent.pickingMode=panel==Panel.Title && daylight<MenuSettled
                 ? PickingMode.Position : PickingMode.Ignore;
             pointer=HudPoint(Input.mousePosition);
+#if VALLEY_PROOF
+            if(kitPress.HasValue) pointer=kitPress.Value;
+#endif
             bool skip=false;
             FilterProfileInput(ref skip);
             zones.Clear();
