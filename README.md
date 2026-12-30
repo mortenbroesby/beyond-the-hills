@@ -40,7 +40,7 @@ Choose **Start as Runa** to see four painted memories of a red ribbon, then foll
 
 From Signe’s letter or **Actions → Missions**, follow supper, shelter, the mill and the inn in any order. Progress reflects the current valley. **Go fishing** starts a real trip. Use **Reel** on the cast to play for your catch.
 
-**Lantern Night** begins with Edda’s invitation. Accept, walk to the inn and wait until 18:00. Choose **Lantern Night** at the door, call Signe and Nils and match each verse to a lantern. A mistake gives you a hint. Leaving early lets you start again that evening. The lights stay on until closing. You can also join the table directly.
+**Lantern Night** begins with Edda’s invitation. Accept, walk to the inn and wait until 18:00. Ask **How does Lantern Night work?** and choose to go to the courtyard, call Signe and Nils and match each verse to a lantern. A mistake gives you a hint. Leaving early lets you start again that evening. The lights stay on until closing. You can also join the table directly.
 
 Both landscapes have two lakes west of the clearing. Follow the map compass southwest for a broad forest lake with sheltered bays or northwest for a long, narrow mountain lake. Explore the shores to reveal them on the map. Runa can fish from dry ground.
 
@@ -104,9 +104,13 @@ In River Meadow, press **Map** between the role button and the journal. Match th
 
 Follow the lantern path at the western forest edge. Both roles can find the clearing on **Map**. For a visit from the starting hall, invite a free neighbour at opening time so they have time to walk home before closing.
 
-Choose **Walk to inn** on the map or in Edda’s invitation. Runa walks to the gate and stops outside. Steering takes over the trip. Tap the inn or choose **Lantern Inn** to enter. The sky clock stays in the corner. Tap the stairs to ask about a free bed or the hearth for supper and work. The red door leaves the room. **Back** returns from an activity or closes the visit.
+Choose **Walk to inn** on the map or in Edda’s invitation. Runa walks to the gate and stops outside. Steering takes over the trip. Tap the inn or choose **Lantern Inn** to enter. The sky clock stays in the corner. Choose **Explore** to see labelled places. Tap the stairs to ask about a free bed or the hearth for supper and work. The red door leaves the room. **Back** returns from an activity or closes the visit.
 
-Choose **Join the table** when invited. Tap Edda for conversation, the stones on the felt to play, or **Tell a story** to hear Runa’s side and see Edda answer. **Play Last Stone** also works when the choices cover the mat. Look for the illustrated faces in [Signe’s letter](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/LetterForNils.png) and [Marta’s greeting](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Marta.png). [Edit Runa’s model, clothes and colours](Tools/Runa/README.md).
+Ask to join the table when invited. Tap Edda for conversation or choose to tell a story. Ask who’s here for company, news and rumours. Pick the stones on the felt or ask to play Last Stone.
+
+At the door, ask to talk for a while and listen for tapping under the stairs. Choose a gift from the inn and ask about it on a later day. Return again after Edda has searched the loft. Sleeping is optional. The gift costs no coins or pack supplies.
+
+Look for the illustrated faces in [Signe’s letter](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/LetterForNils.png) and [Marta’s greeting](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Marta.png). [Edit Runa’s model, clothes and colours](Tools/Runa/README.md).
 
 [Daylight](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/FjordInn/LanternDay.png) · [Evening visitors](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/FjordInn/LanternNight.png) · [Archived mail](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Journal/390x844Archive.png) · [Seated view](Assets/Resources/InnTable.jpg) · [Portrait view](Assets/Resources/InnPortrait.jpg)
 
@@ -120,8 +124,8 @@ The five tabs stay in place as you scroll. The envelope opens **Letters**. The l
 
 - **Edda → Accept tonight** saves a place for the evening. After founding, the **Lantern Inn** action is under **Tools**.
 - The table opens at 18:00 and closes at 22:00. If you wait for opening or sleep upstairs, time passes for the whole valley. The bed is free even before you choose a home. A fresh invitation comes each day. There’s no penalty for missing one.
-- Choose **Join the table**. Take one to three stones per turn against Edda. Whoever takes the last one wins. You can leave and resume that evening. Edda remembers wins across visits.
-- **Tell a story** once each evening. Runa can talk about the road, Signe’s guest, the repaired wheel or the completed hall as she reaches those milestones. The inn remains independent even if you build next door.
+- At the table, tap one to three stones or choose a count. Tap a selected stone to put it back. **Clear** cancels the selection. **Take** commits the move and Edda replies. Whoever takes the last one wins. You can leave and resume that evening. Edda remembers wins across visits.
+- Tell a story once each evening. Runa can talk about the road, Signe’s guest, the repaired wheel or the completed hall as she reaches those milestones. The inn remains independent even if you build next door.
 
 ### Runa’s day
 
@@ -135,10 +139,10 @@ Open **Journal → River lamp → Runa’s day** to check health and coins, eat 
 
 [Erik’s first visit](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LanternDay/Boat.jpg) · [A second evening](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LanternDay/Return.jpg) · [Edda’s choice](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LanternDay/Advice.jpg) · [The river lamp](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/LanternDay/Beacon.jpg)
 
-- Open **Journal → River lamp → Runa’s day → Lantern Inn → Food & work** at the inn. Stay for a kitchen shift once a day. Walking away or changing roles cancels unfinished work. The initial wage is three personal coins. Village funds stay separate. Edda serves two bowls a day, initially for two coins each or a grilled fish.
-- Join the evening table and choose **Company** after raising the hall. Invite a free neighbour early enough for the walk back, then wait or follow along. Talk again another evening to hear how their plans turned out. A larger village can spare a guest even without Runa. The first pair can send one when she joins them at the inn. Anyone with a job to finish stays at work.
+- Open **Journal → River lamp → Runa’s day → Lantern Inn → Explore → Hearth** at the inn. Stay for a kitchen shift once a day. Walking away or changing roles cancels unfinished work. The initial wage is three personal coins. Village funds stay separate. Edda serves two bowls a day, initially for two coins each or a grilled fish.
+- After raising the hall, join the evening table and ask who’s here. Invite a free neighbour early enough for the walk back, then wait or follow along. Talk again another evening to hear how their plans turned out. A larger village can spare a guest even without Runa. The first pair can send one when she joins them at the inn. Anyone with a job to finish stays at work.
 - Choose **Edda** and ask about the river. Talk on two evenings or give her a grilled fish after learning her favourite food. As a friend, advise her to lower the price of stew to one coin or raise kitchen pay to four. The choice lasts.
-- Choose **Rumours** to hear a merchant’s request. After accepting, use **Journal → River lamp** to reach Signe, hang the lamp and return to collect five coins. You can leave the task for another evening.
+- Ask who’s here, then ask about rumours to hear a merchant’s request. After accepting, use **Journal → River lamp** to reach Signe, hang the lamp and return to collect five coins. You can leave the task for another evening.
 
 ### The miller’s return
 

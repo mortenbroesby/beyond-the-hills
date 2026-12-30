@@ -1,6 +1,7 @@
 namespace Hills
 {
     public enum Letter { Edda, Signe, Nils, Marta, Village }
+    public enum InnOffering { None, Porridge, Pebble, Cake }
     public enum Tale { None, Road, Supper, Mill, Home }
 
     public partial class Town
@@ -162,6 +163,28 @@ namespace Hills
             return true;
         }
 
+        public InnOffering Offering;
+        public int StairsGiftDay, LoftKeyDay;
+        public bool MusicBoxOpen;
+
+        public bool LeaveOffering(InnOffering gift)
+        {
+            if(!AtInn || KitchenTicks!=0 || StairsGiftDay!=0 ||
+                gift is < InnOffering.Porridge or > InnOffering.Cake) return false;
+            Offering=gift;
+            StairsGiftDay=Day;
+            return true;
+        }
+
+        public bool CheckStairs()
+        {
+            if(!AtInn || KitchenTicks!=0 || StairsGiftDay==0 || Day<=StairsGiftDay || MusicBoxOpen) return false;
+            if(LoftKeyDay==0) LoftKeyDay=Day;
+            else if(Day>LoftKeyDay) MusicBoxOpen=true;
+            else return false;
+            return true;
+        }
+
         public int LanternNightDay;
         public bool CourtyardLit=>LanternNightDay==Day && InnEvening;
 
@@ -174,6 +197,11 @@ namespace Hills
 
         bool ValidInn()
         {
+            if(Offering is < InnOffering.None or > InnOffering.Cake ||
+                (Offering==InnOffering.None)!=(StairsGiftDay==0) || StairsGiftDay<0 || StairsGiftDay>Day ||
+                StairsGiftDay!=0 && !OpenMeadow ||
+                LoftKeyDay!=0 && (StairsGiftDay==0 || LoftKeyDay<=StairsGiftDay || LoftKeyDay>Day) ||
+                MusicBoxOpen && (LoftKeyDay==0 || LoftKeyDay>=Day)) return false;
             if(LanternNightDay<0 || LanternNightDay>VisitDay || VillageStart && LanternNightDay>0) return false;
             if(((LettersRead|MailNoticed) & ~30)!=0 || EddaNoticedDay<0 || EddaNoticedDay>Day ||
                 EddaReadDay<0 || EddaReadDay>Day ||

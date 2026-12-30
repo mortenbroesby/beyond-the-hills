@@ -80,6 +80,20 @@ static class InnEveningChecks
         invalid=Restore(t);
         invalid.LanternNightDay++;
         Check(!invalid.ValidOpening(),"Reject tomorrow’s lanterns");
+        foreach(var gift in new[]{InnOffering.Porridge,InnOffering.Pebble,InnOffering.Cake})
+        {
+            var visit=Restore(t);
+            Check(!visit.LeaveOffering(InnOffering.None) && visit.LeaveOffering(gift) &&
+                !visit.LeaveOffering(gift) && !visit.CheckStairs(),"One offering, no immediate discovery");
+            visit=Restore(visit);
+            Check(visit.Offering==gift && visit.SleepAtInn() && visit.CheckStairs() &&
+                !visit.CheckStairs(),"A key the next day");
+            visit=Restore(visit);
+            Check(visit.SleepAtInn() && visit.CheckStairs() && Restore(visit).MusicBoxOpen &&
+                !visit.CheckStairs() && visit.Purse==t.Purse,"One music box, no charge");
+            visit.LoftKeyDay=visit.StairsGiftDay;
+            Check(!visit.ValidOpening(),"Reject an impossible key");
+        }
         var dawn=Restore(t);
         Check(dawn.SleepAtInn() && !Restore(dawn).CourtyardLit,"Lights out");
         Check(!t.ShareTale(Tale.Mill) && t.ShareTale(Tale.Road) && !t.ShareTale(Tale.Road),"One true story");

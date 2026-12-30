@@ -1446,7 +1446,7 @@ namespace Hills
                 Press("Lantern Inn");
                 Press("Wait until 18:00 · Time passes");
                 Press("Join the table");
-                Press("Company");
+                Press("Who’s here? Any news or rumours?"); Press("Company");
                 Press("Next neighbour");
                 Press("Invite Erik");
                 Press("Wait for company · Time passes");
@@ -1468,14 +1468,14 @@ namespace Hills
                     break;
                 case 16:
                     Door();
-                    Press("Food & work");
+                    Press("Could we talk for a while?"); Press("Food & work");
                     Press("Cook · 6s for 3 coins");
                     Advance(2);
                     if(town.KitchenTicks<=0 || !Save()) throw new Exception("Save at work");
                     StartValley(saved);
                     Advance(5);
                     Door();
-                    Press("Food & work");
+                    Press("Could we talk for a while?"); Press("Food & work");
                     Press("Stew · 2 coins");
                     if(town.Purse!=1) throw new Exception("Stew from personal earnings");
                     Shot("Kitchen");
@@ -1492,7 +1492,7 @@ namespace Hills
                     Press("Edda");
                     Press("Ask about the river");
                     Press("Back");
-                    Press("Rumours");
+                    Press("Who’s here? Any news or rumours?"); Press("Rumours");
                     Press("Accept the merchant’s lamp");
                     Press("Walk to Signe");
                     Advance(20);
@@ -2064,7 +2064,7 @@ namespace Hills
                     Press("Lantern Inn");
                     Press("Return to table");
                     Press("Play Last Stone");
-                    Press("Take 2");
+                    Press("Pick 2"); Press("Take 2"); replyUntil=Time.unscaledTime; RefreshScreen();
                     if(town.StonesLeft!=5 || !Save()) throw new Exception("Remember the board");
                     Shot("LastStone");
                     break;
@@ -2074,8 +2074,8 @@ namespace Hills
                     Press("Lantern Inn");
                     Press("Return to table");
                     Press("Play Last Stone");
-                    Press("Take 1");
-                    Press("Take 3");
+                    Press("Pick 1"); Press("Take 1"); replyUntil=Time.unscaledTime; RefreshScreen();
+                    Press("Pick 3"); Press("Take 3"); replyUntil=Time.unscaledTime; RefreshScreen();
                     if(town.Wins!=1 || town.Games!=1) throw new Exception("Last stone wins");
                     Press("Back");
                     Press("Tell a story");
@@ -2083,7 +2083,7 @@ namespace Hills
                     Press("Back");
                     Press("Back");
                     Press("Lantern Inn");
-                    Press("Ask for a bed");
+                    Press("Explore"); Press("Stairs");
                     Press($"Sleep until {town.WakeHour:00}:00");
                     if(town.Day!=2 || !town.SeekingHome || town.LastTale!=Tale.Road)
                         throw new Exception("Overnight stay before founding");
@@ -2497,7 +2497,7 @@ namespace Hills
                         Shot("Join"+suffix);
                         break;
                     case 2:
-                        GuestAction("Tonight’s news & supper");
+                        GuestAction("Who’s here? Any news or rumours?"); GuestAction("Tonight’s news & supper");
                         Shot("News"+suffix);
                         break;
                     case 3:
