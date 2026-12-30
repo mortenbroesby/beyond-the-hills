@@ -145,3 +145,9 @@ A single trade cannot drown out its neighbours by repeating the same contact. Di
 ### Follow a delivery from the map (3.2.1)
 
 A flour sack can be outside the worker’s hit area. The carrier’s work card can name only the receiving workplace. The recipe and building cards count goods but leave the player to infer what is coming. Let players select the visible load and read the actual order and outstanding need without disturbing Runa or the carrier (02, 12, 17, 20, 24, 27).
+
+### A measurable shortcut (3.2.2–3)
+
+A decorative road cannot improve walking speed under decision 02. Use a second bridge for a real shortcut. The existing round-trip estimate can describe an empty walk or an unfinished workshop. Compare it with a real load and show what happens after confirmation. Preserve decisions 11, 12, 17, 20, 24 and 27, including the two clear tiles at both approaches.
+
+Keep both bridge ramps visible above measured delivery offers.

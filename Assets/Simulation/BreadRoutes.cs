@@ -262,7 +262,14 @@ namespace Hills
             PickupClaims++;
 #endif
             FoodDelivery.Begin(carrier,source,Sites,target);
-            if(carrier==producer) FoodDelivery.Load(carrier,source,Sites);
+            if(carrier==producer) LoadFood(carrier,source);
+        }
+
+        void LoadFood(Worker w,Site source)
+        {
+            var destination=Sites[w.SiteIndex];
+            FoodDelivery.Load(w,source,Sites);
+            BeginDelivery(w,source,destination);
         }
 
         public int FoodPickupNumber(Worker w) => w.Task==Work.FetchFood ? FoodSource(w)?.Number ?? 0 :
@@ -286,10 +293,11 @@ namespace Hills
                 if(!Walk(w,source.GateX,source.GateZ)) return;
                 // Public chests may have filled while the porter walked to the gate.
                 if(w.SiteIndex==0 && DeliveryRoom(w.Product,w)<=0) { w.GoHome(); return; }
-                FoodDelivery.Load(w,source,Sites);
+                LoadFood(w,source);
                 return;
             }
             if(!Walk(w,target.GateX,target.GateZ)) return;
+            ReceiveDelivery(w,target);
             FoodDelivery.HandOff(w,Sites,ref GrainSeeds);
         }
 

@@ -16,6 +16,120 @@ namespace Hills
                 throw new Exception("Village toolbar or map input blocked at frame "+frame);
         }
 
+        ProofAction CheckShortcut(int step)
+        {
+            if(step<=19) return CheckSupplyTrace(step);
+            void Book()
+            {
+                ExecuteMap(MapCommand.Build,0);
+                PressPower("Transport");
+                ChoosePlan(0);
+                if(tool!=Tool.Bridge || panel!=Panel.Map) throw new Exception("Open bridge tool");
+            }
+            void Point(int row)
+            {
+                int x=town.RiverX(row);
+                world.Focus(x,row);
+                Pick(world.View.WorldToScreenPoint(world.Ground(x,row)));
+                world.Refresh(0);
+                RefreshScreen();
+                if(target?.y!=row || town.BridgeIssue(row)!=null) throw new Exception("Bridge point "+town.BridgeIssue(row));
+            }
+            void Wait(Func<bool> done)
+            {
+                paused=false;
+                for(int i=0;i<2000 && !done();i++) town.Tick(.05f);
+                if(!done()) throw new Exception($"Missing delivery stage {step} {town.Shortcut.Actual}");
+                paused=true;
+                world.Refresh(0);
+            }
+            switch(step)
+            {
+                case 20:
+                    Back();
+                    int wood=town.Available(Good.Plank),steward=town.Steward,pace=speed;
+                    Book();
+                    GuestAction("Cancel");
+                    if(!Personal || speed!=pace || town.HasTarget || town.Steward!=steward || !town.Planning ||
+                        (world.Centre-world.Feet(town.Workers[town.Controlled])-Headroom).sqrMagnitude>.001f ||
+                        town.Available(Good.Plank)!=wood || tool!=Tool.Inspect)
+                        throw new Exception("Cancel as Runa");
+                    world.Refresh(0);
+                    RefreshScreen();
+                    Shot("StillRuna");
+                    break;
+                case 21:
+                    ExecuteMap(MapCommand.Role,0);
+                    if(Personal || !town.Planning) throw new Exception("Keep the mayor");
+                    Book();
+                    Back();
+                    if(tool!=Tool.Inspect || town.BridgeBuilder!=null) throw new Exception("Back from bridge");
+                    break;
+                case 22:
+                    // Same two banks and quarry as BridgeWalkChecks, with ordinary demand.
+                    var valley=Town.NewValley(7,Valley.Meadow,Difficulty.Easy);
+                    valley.DayTick=Town.DaySeconds*20/4;
+                    valley.SetPlanning(false);
+                    valley.ReleaseControl();
+                    Array.Fill(valley.Discovered,-1);
+                    valley.SetStock(Good.Plank,8);
+                    valley.SetStock(Good.Stone,0);
+                    valley.Bridges.Clear();
+                    valley.Mode=Difficulty.Normal;
+                    valley.Bridges.Add(-9);
+                    valley.RegisterSite(new Site {Kind=Kind.Quarry,X=14,Z=8,Facing=1,Complete=true});
+                    StartValley(null,valley);
+                    Wait(()=>town.Sites[1].LastDelivery.Ticks>0);
+                    Book();
+                    Point(6);
+                    if(proposedTrip.Forecast<=0 || proposedTrip.Before.Units!=2) throw new Exception("Missing forecast");
+                    toast="";
+                    Shot("Proposed");
+                    break;
+                case 23:
+                    Point(-12);
+                    if(proposedTrip.Forecast!=0) throw new Exception("Stale forecast");
+                    GuestAction("Cancel");
+                    if(town.Available(Good.Plank)!=8 || town.Shortcut.Forecast!=0 || town.Bridges.Count!=1 ||
+                        town.BridgeBuilder!=null || tool!=Tool.Inspect) throw new Exception("Spent on cancel");
+                    break;
+                case 24:
+                    Book();
+                    Point(6);
+                    GuestAction("Build bridge");
+                    if(town.Available(Good.Plank)!=7 || town.Bridges.Count!=1 || !Save()) throw new Exception("Bridge order");
+                    StartValley(saved);
+                    Wait(()=>town.Bridges.Count==2);
+                    if(town.Shortcut.Actual!=0) throw new Exception("Early result");
+                    Book();
+                    Shot("Waiting");
+                    break;
+                case 25:
+                    GuestAction("Cancel");
+                    Wait(()=>town.Workers.Exists(w=>w.CarryingTrip.From==town.Sites[1].Number &&
+                        w.CarryingTrip.Revision==town.MapRevision && w.Cursor>1));
+                    if(!Save()) throw new Exception("Save loaded return");
+                    StartValley(saved);
+                    Wait(()=>town.Shortcut.Actual>0);
+                    var trial=town.Shortcut;
+                    if(!trial.Crossed || trial.Actual!=trial.Forecast || trial.Actual>=trial.Before.Ticks)
+                        throw new Exception("Mismatched trip "+TripResult(trial));
+                    Debug.Log($"Shortcut {LoadName(trial.Before)} {trial.Before.Ticks} → {trial.Actual} ticks");
+                    Book();
+                    world.Focus(town.RiverX(6),6);
+                    world.Refresh(0);
+                    toast="";
+                    Shot("Measured");
+                    break;
+                case 26:
+                    GuestAction("Cancel");
+                    if(town.Available(Good.Plank)!=7 || town.Shortcut.Actual==0 || tool!=Tool.Inspect)
+                        throw new Exception("Lost result");
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckRiver(int step)
         {
             void Aim(int x,int z,float size)

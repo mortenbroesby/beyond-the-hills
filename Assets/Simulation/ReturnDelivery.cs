@@ -19,6 +19,7 @@ namespace Hills
             w.ReturningFromInn=false;
             w.BorrowedHammer=false;
             if(w.Task==Work.Homeward) DeliverFind();
+            ReceiveDelivery(w,Sites[0]);
             UnloadCargo(w);
             if (Controlled >= 0 && Workers[Controlled] == w) BeginManual(w);
             else if(w.Adventurer) w.StandBy();
