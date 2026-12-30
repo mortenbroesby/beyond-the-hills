@@ -165,3 +165,10 @@ The accepted delivery and mayor improvements SHALL replay with the same observab
 #### Scenario: Visible authority
 - **WHEN** a mayor places the first bakery and the player pauses planning during a material trip, restores and dismisses the mayor
 - **THEN** one material arrives, no competing order appears, Runa remains under player control and the outcome matches the headless trace
+
+### Requirement: Disabled observation cost
+A warmed receiver query with observation disabled SHALL retain zero managed allocations in the Release regression check.
+
+#### Scenario: Repeat the same contested mill measurement
+- **WHEN** the test resolves the contested mill, clears its observer and warms the exact measured path
+- **THEN** all 100 consecutive measured queries select the same priority receiver and allocate zero bytes, with no retry or discarded measured samples
