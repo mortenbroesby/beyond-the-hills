@@ -30,9 +30,9 @@ Planning only. Implement each numbered story as a small verified change. Commit 
 
 ## M4 · Bound the cost
 
-- [ ] 4.1 After M2, profile direct reads at 8 and 32 residents, with 750 sites as a capacity test. Count scans, route calls, managed bytes, p99 tick time and memory after restore. Run independently of M3, then repeat with both M3 callers.
-- [ ] 4.2 Only where measured, compare direct reads with reuse by affected site, good and route. Force invalidation on bridge changes, suspension, crew swaps, delivery, demolition and restore. Test more than 64 sites and reuse of a removed site's index. Compare every result to a direct read.
-- [ ] 4.3 Bound work by candidate counts and use a deterministic fallback. Run five alternating Release pairs on a quiet machine. Reject reuse that fails to reduce its target work, leaks across towns, adds steady allocations or repeatedly raises p99 by more than 5%. Report noise and repeat inconclusive pairs.
+- [x] 4.1 After M2, profile direct reads at 8 and 32 residents, with 750 sites as a capacity test. Count scans, route calls, managed bytes, p99 tick time and memory after restore. Run independently of M3, then repeat with both M3 callers.
+- [x] 4.2 Only where measured, compare direct reads with reuse by affected site, good and route. Force invalidation on bridge changes, suspension, crew swaps, delivery, demolition and restore. Test more than 64 sites and reuse of a removed site's index. Compare every result to a direct read.
+- [x] 4.3 Bound work by candidate counts and use a deterministic fallback. Run five alternating Release pairs on a quiet machine. Reject reuse that fails to reduce its target work, leaks across towns, adds steady allocations or repeatedly raises p99 by more than 5%. Report noise and repeat inconclusive pairs.
 
 **Gate** — Keep direct reads when cheaper. M5 needs both forecasts and a measured budget. No wall-clock cutoff or camera-dependent economy.
 
@@ -102,3 +102,19 @@ The full Release suite, 680 properties and six VillageLab checks passed before t
 ### M4 verification scope
 
 4.1 Profile live claims alone and with fixed-crew bread and plank comparisons. Count worker visits, route searches, managed allocations and p99 separately from restore size. 4.2 Compare every option against a fresh query across mutations, restore and index reuse. 4.3 Exercise overflow and five alternating pairs with timing isolated from gameplay. Keep ordinary single queries unchanged and document rejected optimizations.
+
+### M4 evidence
+
+Run `dotnet run -c Release --project Tests -- --forecast-budget` for direct equality after changes, index 749 replacement, save restoration and the four-option cutoff. Run `DOTNET_TieredCompilation=0 dotnet run -c Release --project Tests -- --forecast-profile` for costs. Based on b61610b5. Mode 0 reads five M2 claims, mode 1 adds two oven and two project queries directly and mode 2 compares those alternatives in two calls. Keep the fixture stable and time the cost alone, then alongside an independently advancing opening or crowded simulation each tick. The capacity test pads both to 750 with suspended sites. This measures continuous load, not a predicted player frame rate.
+
+Counted visits in a temporary instrumented build at each DeliveryClaims worker iteration and Town.Route entry. Per fixed sample, claims alone visited 45 or 165 workers and needed no paths. The combined direct reading visited 153 or 561 workers and ran 18 searches. Sharing the Hall room and common trip within each call visited 135 or 495 and ran 13 searches, reducing footprint checks from 13,500 to 9,750 at capacity. No stored index. Keep direct claims for individual reads.
+
+Quiet Release trial, 2,000 samples per run, five alternating pairs. Times in microseconds are medians of run percentiles. The retained estimate averages four additional restored decision fixtures after collection. Warmed isolated queries used zero managed bytes in all modes. Entire advancing towns still allocated 13–39 KB over 2,000 steps.
+
+| Adults / decision sites | Claims only p99 | Tick + claims p99 | Tick + direct p50 / p99 | Tick + shared p50 / p99 | Restored bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 8 / 8 | 0.13 | 43.77 | 178.52 / 241.31 | 140.12 / 217.52 | 540156 |
+| 32 / 8 | 0.31 | 161.84 | 198.11 / 312.29 | 159.19 / 241.80 | 570170 |
+| 32 / 750 | 0.29 | 339.38 | 1066.25 / 1559.88 | 822.47 / 1254.47 | 3376052 |
+
+Discarded an initial overlapping Unity build. Sampled background CPU every three seconds. One quiet 8-adult pair rose 12.5% at p99. Repeating that scale alone during another quiet window reduced p99 in all five pairs (median 242.99 to 198.20). Including six less isolated runs with background bursts, the seven full trials had 1, 2 and 2 increases above 5% in 35 pairs per scale. Median paired changes were -12.5%, -17.3% and -23.0%. The repeated quiet checks support call-local reuse. No cross-tick cache or scheduler change. In M5 only compare at the existing decision, decline over four options and keep the original action on uncertainty.
