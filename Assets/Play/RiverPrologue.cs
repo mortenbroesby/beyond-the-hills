@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.Playables;
-using UnityEngine.Splines;
 using static UnityEngine.Mathf;
 
 namespace Hills
@@ -12,33 +11,47 @@ namespace Hills
         {
             public ValleyGame Owner;
             public override void PrepareFrame(Playable playable,FrameData info) =>
-                Owner.SampleRiver((float)playable.GetTime(),info.deltaTime);
+                Owner.SampleRiver((float)playable.GetTime());
         }
 
         PlayableGraph riverFilm;
         ScriptPlayable<RiverShot> shot;
         Vector2 landing;
-        BezierCurve glide;
         float filmTime;
         // Each chapter has three columns on phones, three rows in landscape.
-        // Keep the mill path in memory before cutting to the real journey.
-        static readonly (int panel,string line)[] RiverBeats={
-            (0,"Our red ribbon meant one thing.\n“Meet me by the river.”"),
-            (1,"I promised Signe I’d be back\nbefore the first snow."),
-            (2,"Eleven winters later,\nshe sent me our ribbon."),
-            (3,"I tied it to my boat."),
-            (5,"I still knew every turn\non the path to the mill."),
-            (4,"So I came home.")
+        // Frame positions are fractions of the spare picture outside the crop.
+        static readonly (int panel,string line,float from,float to,Vector2 start,Vector2 end)[] RiverBeats={
+            (0,"Signe and I had a secret signal.\nRed meant “Meet me by the river.”",.98f,.88f,new(.66f,.75f),new(.39f,.35f)),
+            (3,"I left to see the world.\n“Back by the first snow,” I promised.",.87f,.99f,new(.44f,.14f),new(.56f,.38f)),
+            (1,"I let eleven winters slip by.\nThen a flood took the mill wheel.",.86f,.99f,new(.26f,.24f),new(.78f,.53f)),
+            (2,"Signe sent our ribbon with a note.\n“Runa, I need you. Come home.”",.99f,.87f,new(.31f,.12f),new(.59f,.61f)),
+            (4,"I’d kept her waiting long enough.\nI tied our ribbon to the bow.",.98f,.86f,new(.31f,.12f),new(.71f,.72f)),
+            (5,"So I came home.",.82f,1,new(.5f,.66f),new(.5f,.38f))
         };
+
+        static Rect RiverCrop(int beat,float phase,float aspect,float cellW,float cellH)
+        {
+            const float pad=9;
+            var shot=RiverBeats[beat];
+            float t=SmoothStep(0,1,phase);
+            float width=Min(cellW-2*pad,(cellH-2*pad)*aspect)*Lerp(shot.from,shot.to,t);
+            float height=width/aspect;
+            // Keep the pan gentle even on square screens with lots of excess art.
+            var centre=(shot.start+shot.end)*.5f;
+            var travel=Vector2.Lerp(shot.start,shot.end,t)-centre;
+            float spareX=cellW-2*pad-width, spareY=cellH-2*pad-height;
+            return new Rect(pad+spareX*centre.x+Min(spareX,width*.35f)*travel.x,
+                pad+spareY*centre.y+Min(spareY,height*.35f)*travel.y,width,height);
+        }
+
         const float BeatTime=4.65f;
         static readonly float InkTime=BeatTime*RiverBeats.Length;
-        static readonly float LiveOffset=InkTime-5.15f, RunningTime=LiveOffset+11.7f;
+        static readonly float RunningTime=InkTime+.75f;
         bool InFilm=>riverFilm.IsValid();
 
         void PrepareSkiff()
         {
             if(!town.SoloJourney || !town.OpenMeadow) return;
-            Vector3 Stream(int z)=>new Vector3(town.RiverX(z),0,z);
             // Fit the final tangent to the bank across the length of the hull.
             float West(int z)
             {
@@ -49,7 +62,6 @@ namespace Hills
             var bankEdge=new Vector2(West(1),1);
             var along=new Vector3(West(2)-West(0),0,2).normalized;
             var berth=new Vector3(bankEdge.x+.54f,0,bankEdge.y);
-            glide=new BezierCurve(Stream(-6),Stream(-3),berth-along*2,berth);
             world.MoorSkiff(new Vector2(berth.x,berth.z),new Vector2(along.x,along.z));
         }
 
@@ -70,47 +82,15 @@ namespace Hills
             riverFilm.Evaluate(0);
         }
 
-        const float Docked=8.1f, OnShore=9.1f;
-        RenderTexture seatedFrame;
-
-        // Capture the world once, without the HUD. Skip stays live above both shots.
-        void HoldSkiff()
-        {
-            var camera=world.View;
-            var previous=camera.targetTexture;
-            var active=RenderTexture.active;
-            float scale=Min(1,1920f/Max(camera.pixelWidth,camera.pixelHeight));
-            seatedFrame=RenderTexture.GetTemporary(Max(1,RoundToInt(camera.pixelWidth*scale)),
-                Max(1,RoundToInt(camera.pixelHeight*scale)),24);
-            try
-            {
-                camera.targetTexture=seatedFrame;
-                camera.Render();
-            }
-            finally
-            {
-                camera.targetTexture=previous;
-                RenderTexture.active=active;
-            }
-        }
-
-        void ReleaseSkiff()
-        {
-            if(!seatedFrame) return;
-            RenderTexture.ReleaseTemporary(seatedFrame);
-            seatedFrame=null;
-        }
-
         void EndFilm()
         {
             if(!InFilm) return;
             world.StopRiverContact();
-            ReleaseSkiff();
             ReleaseMemories();
             riverFilm.Destroy();
             world.Focus(landing.x,landing.y);
             world.Size=zoom;
-            world.EndRiver();
+            world.Refresh(0,true);
         }
 
         void RunFilm(float dt)
@@ -119,46 +99,22 @@ namespace Hills
             else riverFilm.Evaluate(dt);
         }
 
-        void SampleRiver(float t,float dt)
+        void SampleRiver(float t)
         {
-            bool arriving=filmTime-LiveOffset<Docked;
             // Wheel paddles fall silent at the ruined mill. The two taps on
             // the dock return on the bow, followed by slow oar strokes.
             if(nature && t>filmTime && t-filmTime<.25f)
             {
                 bool Crossed(float cue)=>filmTime<cue && t>=cue;
-                if(Crossed(2.2f) || Crossed(2.45f) || Crossed(BeatTime*3+1.6f) || Crossed(BeatTime*3+1.85f))
+                if(Crossed(2.2f) || Crossed(2.45f) || Crossed(BeatTime*4+1.6f) || Crossed(BeatTime*4+1.85f))
                     world.RiverContact(true);
                 if(Crossed(.55f) || Crossed(1.45f) || Crossed(2.35f) || Crossed(3.25f) || Crossed(4.15f) ||
-                    Crossed(BeatTime*5+1) || Crossed(BeatTime*5+3) || Crossed(InkTime+1.5f))
+                    Crossed(5.05f) || Crossed(5.95f) || Crossed(6.85f) || Crossed(7.75f) || Crossed(8.65f) ||
+                    Crossed(BeatTime*5+1) || Crossed(BeatTime*5+3))
                     world.RiverContact(false);
             }
             filmTime=t;
-            if(t<InkTime-.75f) return;
-            if(t>=InkTime+.75f) ReleaseMemories();
-            t-=LiveOffset;
-            float drift=SmoothStep(0,1,InverseLerp(0,8,t));
-            Vector3 hull=CurveUtility.EvaluatePosition(glide,drift);
-            Vector3 tangent=CurveUtility.EvaluateTangent(glide,drift);
-            Vector2 point=new Vector2(hull.x,hull.z);
-            // Lock the framing for the dissolve. Pull back to the exact gameplay view.
-            float settle=SmoothStep(0,1,InverseLerp(6.6f,Docked,t));
-            float release=SmoothStep(0,1,InverseLerp(OnShore,RunningTime-LiveOffset,t));
-            var feet=world.Feet(town.Workers[town.Player]);
-            var centre=Vector2.Lerp(point+new Vector2(1,-2)*(1-drift),(feet+point)*.5f,settle);
-            var focus=Vector2.Lerp(centre,landing,release);
-            world.Focus(focus.x,focus.y);
-            float width=Max(.25f,world.View.aspect);
-            world.Size=Lerp(Lerp(8,Max(1.95f,1.58f/width),drift),zoom,release);
-            world.Refresh(dt,false,0);
-            if(t<Docked || arriving && t<OnShore)
-            {
-                world.StageRiver(t,point,new Vector2(tangent.x,tangent.z));
-                if(t>=Docked) HoldSkiff();
-            }
-            // A jump over the entire dissolve must also settle the boat.
-            if(arriving && t>=Docked) world.EndRiver();
-            if(t>=OnShore) ReleaseSkiff();
+            if(t>=InkTime) ReleaseMemories();
         }
 
         readonly Texture2D[] memories=new Texture2D[2];
@@ -198,21 +154,17 @@ namespace Hills
                 var sheet=RiverSheet(panel/3,tall);
                 float cellW=tall ? sheet.width/3f : sheet.width;
                 float cellH=tall ? sheet.height : sheet.height/3f;
-                const float pad=9;
-                float w=Min(cellW-2*pad,(cellH-2*pad)*aspect)*Lerp(.975f,1,phase);
-                float h=w/aspect;
-                // Keep the letter, ribbon and skiff above the captions on short screens.
-                float focus=panel==4 ? .74f : panel==2 ? .37f : .52f;
-                float x=(tall ? panel%3*cellW : 0)+(cellW-w)*.5f;
-                float y=(tall ? 0 : panel%3*cellH)+pad+(cellH-2*pad-h)*focus;
-                Sprite(frame,sheet,new Rect(x,y,w,h),new Color(1,1,1,alpha));
+                var crop=RiverCrop(beat,phase,aspect,cellW,cellH);
+                if(tall) crop.x+=panel%3*cellW;
+                else crop.y+=panel%3*cellH;
+                Sprite(frame,sheet,crop,new Color(1,1,1,alpha));
             }
             int beat=Min(RiverBeats.Length-1,FloorToInt(time/BeatTime));
             float local=time-BeatTime*beat;
             const float blend=.75f;
             if(beat>0 && local<blend) Painting(beat-1,(local+BeatTime)/(BeatTime+blend),1);
             Painting(beat,local/(BeatTime+blend),beat==0 ? 1 :
-                Min(Clamp01(local/blend),Clamp01((InkTime-time)/blend)));
+                SmoothStep(0,1,Min(local,InkTime-time)/blend));
             float opacity=Clamp01(Min((local-.35f)*2,(BeatTime-local)*2.5f));
             if(opacity<=0) return;
             string line=RiverBeats[beat].line;
@@ -287,21 +239,8 @@ namespace Hills
 
         void FilmHud()
         {
-            float t=filmTime-LiveOffset;
-            float fade=1-Clamp01(t/1.35f);
-            Box(fullScreen,new Color(.024f,.062f,.092f,fade),0);
-            if(t>1.3f && t<8)
-            {
-                float a=Min(Clamp01(t-1.3f),Clamp01(8-t));
-                Label(1,H-121,W,49,"Beyond the bend",30,true,new Color(0,0,0,a),titleFont);
-                Label(0,H-123,W,49,"Beyond the bend",30,true,new Color(1,.95f,.8f,a),titleFont);
-            }
-            if(seatedFrame)
-                Sprite(fullScreen,seatedFrame,new Rect(0,0,seatedFrame.width,seatedFrame.height),
-                    new Color(1,1,1,SmoothStep(1,0,InverseLerp(Docked,OnShore,t))));
-            // Fade through ink so the full-size painted skiff never overlaps the live one.
             if(filmTime<InkTime) MemoryPanel(filmTime);
-            else if(filmTime<InkTime+.75f) Box(fullScreen,new Color(Ink.r,Ink.g,Ink.b,(InkTime+.75f-filmTime)/.75f),0);
+            else Box(fullScreen,new Color(Ink.r,Ink.g,Ink.b,1-SmoothStep(0,1,InverseLerp(InkTime,RunningTime,filmTime))),0);
             FilmSkip();
         }
     }

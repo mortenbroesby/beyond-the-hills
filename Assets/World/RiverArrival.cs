@@ -38,7 +38,6 @@ namespace Hills
         Transform skiff;
         Vector3 berth;
         Quaternion moored;
-        readonly Transform[] ripples=new Transform[4];
 
         public void MoorSkiff(Vector2 boat,Vector2 facing)
         {
@@ -56,49 +55,13 @@ namespace Hills
             if(skiff.gameObject.activeSelf!=clear) skiff.gameObject.SetActive(clear);
         }
 
-        public void StageRiver(float seconds,Vector2 boat,Vector2 facing)
-        {
-            if(!ripples[0])
-            {
-                var ring=Keep(new BuildingModel().FishingWake());
-                for(int i=0;i<ripples.Length;i++)
-                    ripples[i]=Draw("Wake",ring,solidSurface).transform;
-            }
-            for(int i=0;i<ripples.Length;i++)
-            {
-                float age=Repeat(seconds*.81f+i*.25f,1);
-                var ring=ripples[i];
-                float strength=Clamp01(8.7f-seconds);
-                ring.gameObject.SetActive(strength>0);
-                if(strength<=0) continue;
-                var trail=boat-facing.normalized*(.6f+age*1.2f);
-                ring.position=new Vector3(trail.x,.024f,-trail.y);
-                ring.rotation=Quaternion.LookRotation(new Vector3(facing.x,0,-facing.y));
-                ring.localScale=new Vector3(.38f+.5f*age,.55f,.52f+age)*strength*Clamp01((1-age)*5);
-            }
-            float motion=1-SmoothStep(0,1,InverseLerp(7,8,seconds));
-            var course=Quaternion.LookRotation(new Vector3(facing.x,0,-facing.y));
-            skiff.position=new Vector3(boat.x,.018f+.013f*Sin(seconds*2.7f)*motion,-boat.y);
-            skiff.rotation=course*Quaternion.Euler(1.5f*Sin(seconds*2.7f)*motion,0,2*Sin(2*seconds)*motion);
-            var passenger=walkers[town.Player];
-            passenger.Root.position=skiff.TransformPoint(0,.06f-.22f*(1-Cos(83*Deg2Rad)),-.04f);
-            passenger.Body.transform.localRotation=course;
-            passenger.Model.Pose(0,0,Good.None,0,hold:ResidentRig.Hold.Seated,feed:Vector3.up);
-        }
-
 #if VALLEY_PROOF
-        internal void CheckShoreCut(bool ashore,bool docked)
+        internal void CheckMooredArrival()
         {
             var runa=walkers[town.Player];
             var aboard=skiff.InverseTransformPoint(runa.Root.position);
-            if(docked && Vector3.Distance(skiff.position,berth)>.02f)
-                throw new System.Exception("Skiff missed the berth");
-            if(!ashore)
-            {
-                if(aboard.y>=0 || Abs(aboard.x)>.01f || Abs(aboard.z)>.05f)
-                    throw new System.Exception("Runa left the seated pose before the dissolve");
-                return;
-            }
+            if(skiff.position!=berth || skiff.rotation!=moored)
+                throw new System.Exception("Skiff moved during the bank reveal");
             var resident=town.Workers[town.Player];
             if(!skiff.gameObject.activeSelf || town.Rivers.At(resident.X,resident.Z,true).Bank<=0 ||
                 Vector3.Distance(runa.Root.position,Ground(resident.X,resident.Z))>.05f ||
@@ -106,14 +69,5 @@ namespace Hills
                 throw new System.Exception("Missing playable shore beside the skiff");
         }
 #endif
-
-        public void EndRiver()
-        {
-            if(skiff) skiff.SetPositionAndRotation(berth,moored);
-            foreach(var ring in ripples) if(ring) ring.gameObject.SetActive(false);
-            var runa=walkers[town.Player];
-            runa.Body.transform.localRotation=Quaternion.LookRotation(runa.Heading);
-            Refresh(0,true);
-        }
     }
 }
