@@ -452,18 +452,17 @@ namespace Hills
                     GuestAction("Sky clock");
                     if(Offered()) throw new Exception("Mail covered clock controls");
                     GuestAction("Sky clock");
-                    if(!Offered() || town.UnreadLetters!=2) throw new Exception("Missing first delivery");
+                    if(Offered() || town.UnreadLetters!=2) throw new Exception("Expected quiet journal");
                     Shot("Arrival");
                     break;
                 case 4:
-                    GuestAction("Later");
                     if(Offered() || panel!=Panel.Map || town.UnreadLetters!=2 || !Save())
-                        throw new Exception("Later changed the journey");
+                        throw new Exception("Unexpected arrival interruption");
                     StartValley(saved);
                     toast="";
                     RefreshScreen();
-                    if(Offered() || town.UnreadLetters!=2) throw new Exception("Later lost on restore");
-                    Shot("Later");
+                    if(Offered() || town.UnreadLetters!=2) throw new Exception("Journal interrupted restore");
+                    Shot("Restored");
                     break;
                 case 5: GuestAction("Journal"); break;
                 case 6:

@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Bonfire, Road, Landscape, Decorate, Bridge, Field, Poles, Wind, Machinery }
-        enum Panel { Map, Envelope, Missions, LanternNight, Enclosure, MeadowMap, FreeTime, Planner, Title, Landscapes, Journey, Setup, Tutorials, Settings, Lighting, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, Missions, LanternNight, Enclosure, MeadowMap, FreeTime, Planner, Title, Landscapes, Journey, Setup, Tutorials, Settings, Lighting, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -91,6 +91,7 @@ namespace Hills
             world=new GameObject("Valley").AddComponent<ValleyWorld>();
             world.Lighting=lightOptions;
             world.Init(town);
+            PrepareSkiff();
             DetailLandscape();
             world.BeginAtmosphere();
             if (restore!=null) { world.Focus(restore.X,restore.Z); world.Size=restore.Size; }
@@ -130,7 +131,7 @@ namespace Hills
 
         void ClearScene()
         {
-            EndFilm(false);
+            EndFilm();
             if(openingBell) openingBell.Stop();
             if(visit!=null) { world.ShowOutside(); visit=null; }
             if(world) { world.gameObject.SetActive(false); Destroy(world.gameObject); }
@@ -252,7 +253,6 @@ namespace Hills
         {
             if(panel==Panel.LanternNight) { EndLanternNight(); return; }
             if(panel==Panel.Enclosure) { Open(Panel.Lantern); return; }
-            if(panel==Panel.Envelope) { town.AcknowledgeMail(); Map(); return; }
             if(panel==Panel.Missions) { Map(); return; }
             if(panel==Panel.Map && follow>=0 && workerDetails) { workerDetails=false; return; }
             if(panel==Panel.FreeTime && scheduleOrigin!=Panel.Map) { Open(scheduleOrigin); return; }

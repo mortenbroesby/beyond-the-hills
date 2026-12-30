@@ -179,6 +179,7 @@ namespace Hills
             EndDiscoverySample();
             Roads();
             Crossings();
+            ShowSkiff();
             BeginGardenSample();
             Gardens(delta,reduced);
             BeginBuildingSample();
