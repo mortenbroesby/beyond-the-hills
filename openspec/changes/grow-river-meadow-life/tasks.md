@@ -612,9 +612,13 @@ The replay advances the simulation for travel and dawn. After the cousins meet a
 
 ### Harbour and pass within 5.1.3
 
-- [ ] Harbour 1 Test both openings, known banks, water clearance, pending and completed spans, sauna conflicts, separate personal repairs and same-build recovery.
-- [ ] Harbour 2 Carry one log by skiff. Check cancellation before launch, pause, midstream restore, role change, a full pack, single receipt and an empty return.
+- [x] Harbour 1 Test both openings, known banks, water clearance, pending and completed spans, sauna conflicts, separate personal repairs and same-build recovery.
+- [x] Harbour 2 Carry one log by skiff. Check cancellation before launch, pause, midstream restore, role change, a full pack, single receipt and an empty return.
 - [ ] Harbour 3 Show the two repair choices, cost and crossing implications, cargo and travel from the world. Review the skiff at eight bearings and controls at three sizes.
 - [ ] Harbour 4 Follow a timber load from collection to use. Compare elapsed time and storage pressure with walking. Demonstrate fishing and trade traffic.
 - [ ] Pass 1 Open a mountain pass by choice and show its effects on connected trade.
 - [ ] Pass 2 Return with village-made equipment, lodging, transport and a companion. Verify in play after handoff and recovery.
+
+**Harbour 1–2 simulation evidence.** Run `dotnet run -c Release --project Tests -- --harbour`. The two openings and both terrain choices passed. On seed 9 Runa walked to (7,16) and (16,31). The tests pay one personal log per landing, hold the hall balance steady during repair, reserve both ends and check the same legal bridge suggestion before and after. No current bridge site fits the bend. The test injects spans and pending orders on rows 14, 22 and 33 to exercise the two-tile margins and channel independently of the straight-reach filter. It checks sauna conflicts in both orders.
+
+Both directions sample the pointed hull against the river at each of 201 positions. The 200-tick trip carried a freshly cut log, including its seed, through a zero-time step and same-build recovery halfway along. The village run changed roles mid-trip. A full pack left cargo aboard. One receipt and an empty return passed. Invalid duration, overload, lost repairs and occupied banks failed validation. The tests supply the second repair log and fresh timber. The player controls, actual skiff views, traffic and walking comparison are still open. No player acceptance claimed for 5.1.3.

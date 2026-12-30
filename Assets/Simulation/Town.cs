@@ -300,6 +300,7 @@ namespace Hills
         public bool SaunaShore(int x,int z,int facing)
         {
             if((uint)facing>3 || !YardInBounds(x,z,Kind.Sauna,facing)) return false;
+            if(HarbourStarted && LandingIn(Yard(x,z,Kind.Sauna,facing))) return false;
             int dx=GateX(x,facing)-x,dz=GateZ(z,facing)-z;
             for(int offset=-1;offset<=1;offset++)
             {
