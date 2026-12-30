@@ -10,5 +10,5 @@ The start menu SHALL identify Runa using her story illustration.
 
 #### Scenario: Choosing a village
 - **WHEN** the player sees Start with a village
-- **THEN** the row shows an illustrated settlement in a matching brass circle
+- **THEN** the row shows an isometric timber longhouse, family cottage and turf cottage in the existing brass circle
 - **AND** the row label, divider and village start behaviour stay unchanged

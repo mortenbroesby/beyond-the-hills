@@ -7,3 +7,5 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `VALLEY_PHONE_INSETS=1`, `-valleyScena
 - [x] 3. Replace the single house on the village row and recheck both choices at phone and desktop sizes.
 
 Generated VillageStart from the game’s ValleyScenes and FjordActions illustrations. Standalone and WebGL imports are capped at 128 pixels. Rebuilt and repeated all three satin-menu scenarios with the painted pair. The captures above show this final version. The Home icon elsewhere is unchanged.
+
+- [ ] 4. Replace only VillageStart with the three buildable homes from revised C. Verify both starts and the unchanged solo row on phone and desktop.
