@@ -1,0 +1,26 @@
+## ADDED Requirements
+
+### Requirement: Field kit
+The personal HUD SHALL anchor the touch stick and group painted commands around a distinct primary action.
+
+#### Scenario: Approaching a door
+- **WHEN** Runa walks to a hall with neighbours
+- **THEN** the stick base stays fixed while Enter, Meet and Work remain distinct from Pack, Actions and the contextual choice
+
+### Requirement: Pack browsing
+The pack SHALL show its actual slots, selection and a visible draggable scrollbar without scrolling away the item actions.
+
+#### Scenario: Browse inventory
+- **WHEN** the player drags or wheels to the last row
+- **THEN** the final slot is reachable, scrolling alone changes no item and a tap still selects or moves a stack
+
+### Requirement: Workshop and post
+The interface SHALL represent the real sawmill and incoming invitation with illustrated panels.
+
+#### Scenario: Inspect a mill
+- **WHEN** a completed sawmill is inspected
+- **THEN** the player can see input, output and production state and retain the existing management or outdoor actions
+
+#### Scenario: A letter arrives
+- **WHEN** an invitation announces itself
+- **THEN** the sender and subject are visible and the player can open the journal or defer without accepting the invitation
