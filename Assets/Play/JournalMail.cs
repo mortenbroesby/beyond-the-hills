@@ -5,11 +5,6 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        sealed class MailFrame : VisualElement
-        {
-            public MailFrame() => AddToClassList("mail-frame");
-        }
-
         sealed class MailPlate : VisualElement
         {
             public MailPlate() => AddToClassList("mail-plate");
@@ -43,15 +38,23 @@ namespace Hills
             float y=roleKey==null ? 72 : BelowRole(x+370);
             var bounds=new Rect(x,y,370,126);
             foreach(var zone in zones) if(zone.Overlaps(bounds)) return;
-            zones.Add(bounds);
-            Box(new Rect(W-91,y-6,3,7),Brass,1);
-            if(!journalArt) journalArt=Resources.Load<Texture2D>("JournalArt");
-            JournalPaper(bounds);
-            StoryFace(x+12,y+15,88,"Signe");
-            Label(x+96,y+10,260,32,"A letter from Signe",22,true,Pen,titleFont);
-            Label(x+98,y+42,258,25,"A place at supper",17,true,Sepia,titleFont);
-            if(MailButton(x+107,y+70,111,"Later",false)) town.AcknowledgeMail();
-            else if(MailButton(x+226,y+70,130,"Today",true)) OpenToday();
+            HudPanel(x,y,370,126);
+            Panorama(Vista.Meadow,new Rect(x+10,y+11,96,104));
+            StoryFace(x+16,y+21,84,"Signe");
+            Label(x+112,y+7,246,30,"A letter from Signe",21,true,Gold,titleFont);
+            Label(x+112,y+36,246,25,"A place at supper",16,true,Cream);
+            if(Button(x+116,y+69,110,"Later",size:16,h:46)) town.AcknowledgeMail();
+            else if(Button(x+234,y+69,124,"Today",true,size:16,h:46)) OpenToday();
+        }
+
+        void LetterHeading(float x,float y)
+        {
+            bool hall=reading==Letter.Village;
+            Panorama(reading==Letter.Edda ? Vista.Inn : Vista.Meadow,new Rect(x+12,y,346,45));
+            Box(new Rect(x+83,y+5,204,35),Binding,17);
+            if(hall) Emblem(x+91,y+6,33,7);
+            else StoryFace(x+87,y+2,41,reading.ToString());
+            Label(x+128,y+4,150,36,hall ? "From the hall" : "From "+reading,19,true,Gold,titleFont);
         }
 
         bool SigneMissions => reading==Letter.Signe && town.SoloJourney;

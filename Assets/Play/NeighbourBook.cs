@@ -55,7 +55,7 @@ namespace Hills
             { pickedNeighbour=null; return false; }
             float x=W-244,y=WalkingRow;
             string name=pickedNeighbour.Name;
-            if(NearbyAction(x,y,146,name,"View","View "+name,2,index)) OpenNeighbour(index);
+            if(NearbyAction(x,y,146,name,"View","View "+name,index)) OpenNeighbour(index);
             else if(Button(x+151,y,83,"Cancel",size:16,h:54)) pickedNeighbour=null;
             return true;
         }
