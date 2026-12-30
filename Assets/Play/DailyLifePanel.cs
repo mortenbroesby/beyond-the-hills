@@ -27,13 +27,19 @@ namespace Hills
             string title=panel switch {
                 Panel.Daily=>page==HeatPage ? "Winter fires" : page==ReadinessPage ? "Readiness" :
                     page==1 ? "Seasons" : "Daily life",
-                Panel.Families=>"Families", Panel.Growth=>"Housing goals",
+                Panel.Families=>page==1 ? "Households" : "Families", Panel.Growth=>"Housing goals",
                 Panel.Suppers=>benefitWorker!=null ? "Work benefits" : showComfort ? "Home & table" : "Suppers",
                 _=>"Village mayor"
             };
             float top=y+banner-16;
             Outline(new Rect(x+width/2-111,top,222,39),FjordInk,Brass,18,1);
             Label(x,top,width,38,title,23,true,Cream,titleFont);
+            if(panel==Panel.Families && page==0 && Button(x+10,y+10,134,"Households",size:16))
+            {
+                ReadHouseholds();
+                page=1;
+                return;
+            }
             if(panel==Panel.Daily)
             {
                 Outline(new Rect(x+10,y+9,143,33),FjordInk,Brass,14,1);
@@ -50,8 +56,67 @@ namespace Hills
             }
         }
 
+        readonly System.Collections.Generic.List<(Site home,int index,bool child)> householdMembers=new();
+        float householdOffset;
+
+        // Reports pause play. Snapshot the occupants only when entering the directory.
+        void ReadHouseholds()
+        {
+            householdOffset=0;
+            householdMembers.Clear();
+            void ReadHome(Site home)
+            {
+                int start=householdMembers.Count;
+                for(int i=0;i<town.Workers.Count;i++)
+                {
+                    var w=town.Workers[i];
+                    if(!w.Adventurer && town.HomeOf(w)==home) householdMembers.Add((home,i,false));
+                }
+                for(int i=0;i<town.Children.Count;i++)
+                    if(town.ChildHome(town.Children[i])==home) householdMembers.Add((home,i,true));
+                if(home!=null && householdMembers.Count==start) householdMembers.Add((home,-1,false));
+            }
+            ReadHome(null);
+            foreach(var s in town.Sites) if(s.HomeBeds>0) ReadHome(s);
+        }
+
+        void Households(float x,float y,float width)
+        {
+            Label(x,y,width,32,$"{town.Villagers} villagers · {town.Beds} beds",18,true,Gold,titleFont);
+            var area=new Rect(x,y+38,width,316);
+            const int stride=59;
+            float limit=Max(0,householdMembers.Count*stride-area.height);
+            householdOffset=Clamp(householdOffset,0,limit);
+            ScrollBar(area,limit,householdOffset);
+            BeginList(area,limit);
+            int first=FloorToInt(householdOffset/stride);
+            float span=width-17;
+            for(int i=first;i<Min(first+7,householdMembers.Count);i++)
+            {
+                var (home,index,child)=householdMembers[i];
+                float top=i*stride-householdOffset;
+                bool vacant=index<0;
+                Outline(new Rect(0,top,span,55),FjordInk,home==null ? Brass : Line,12,1);
+                if(vacant) ManagementIcon(ManagementArt.Bed,6,top+6,43);
+                else if(child) HouseholdIcon(HouseholdMark.Child,6,top+6,43);
+                else Portrait(index,5,top+5,45);
+                string name=vacant ? "Vacant" : child ? town.ChildName(town.Children[index]) : town.Workers[index].Name;
+                string detail=vacant ? "Beds available" : child ? $"Child · {town.Children[index].Nights}/{Town.GrowingNights} nights" :
+                    town.Profession(town.Workers[index]) ?? town.Mood(town.Workers[index]);
+                float right=span*.53f;
+                Label(51,top+2,right-52,26,name,17,true,Cream,titleFont);
+                Label(51,top+26,right-52,25,detail,14);
+                Label(right,top+2,span-right-4,26,home==null ? "Hall floor" : SiteName(home),15,true,Gold,titleFont);
+                Label(right,top+26,span-right-4,25,home==null ? "Needs a bed" :
+                    $"{home.Occupants}/{home.HomeBeds} beds taken",14);
+            }
+            EndList();
+            if(Button(x,y+367,width,"Back to families",size:16)) Back();
+        }
+
         void FamilyReport(float x,float y,float width)
         {
+            if(page==1) { Households(x,y,width); return; }
             var next=town.FamilyForecast();
             var child=next.NextChild;
             if(!ledgerArt) ledgerArt=Resources.Load<Texture2D>("LedgerArt");

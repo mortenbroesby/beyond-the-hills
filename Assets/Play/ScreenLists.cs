@@ -83,6 +83,7 @@ namespace Hills
             else if(panel==Panel.Knowledge && page==0) StudyInput(gesture);
             else if(panel==Panel.Pack) PackInput(gesture);
             else if(panel==Panel.Map) StaffInput(gesture);
+            else if(panel==Panel.Families && page==1) ScrollInput(listArea,listLimit,ref householdOffset,gesture);
             else if(panel==Panel.People) PeopleInput(gesture);
             else if(panel==Panel.Construct) BuildInput(listArea,gesture);
             else if(panel==Panel.Roadmap && !contents) ScrollInput(listArea,listLimit,ref readOffset,gesture);
