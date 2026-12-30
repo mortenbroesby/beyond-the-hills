@@ -546,7 +546,8 @@ namespace Hills
                 Mesh tool=chop ? axe : null;
                 if(tool && (!actor.Hammer.enabled || actor.ToolFilter.sharedMesh!=tool))
                     throw new System.Exception("Missing tool "+tool.name);
-                Mesh held=atBank ? rod : w.Catch ? trout : w.Cargo==Good.Stone ? quarryStone :
+                Mesh held=atBank ? rod : w.Catch ? trout : w.Basket ? willow : w.WoodBasket!=WoodLoad.None ? basket :
+                    w.Cargo==Good.Stone ? quarryStone :
                     w.Cargo==Good.Copper ? copperLoad :
                     w.Metal==MetalLoad.Iron ? bars : null;
                 if(held && (!actor.Solid.enabled || actor.Filter.sharedMesh!=held || actor.Solid.transform.localScale!=Vector3.one))
@@ -630,7 +631,7 @@ namespace Hills
                 if(count!=rack.Count)
                 {
                     while(rack.Pieces.Count<count)
-                        rack.Pieces.Add(Draw(berries ? "Berry basket" : "Stored fir",berries ? basket : log,solidSurface,rack.House).transform);
+                        rack.Pieces.Add(Draw(berries ? "Berry basket" : "Stored fir",berries ? willow : log,solidSurface,rack.House).transform);
                     for(int n=0;n<rack.Pieces.Count;n++)
                     {
                         rack.Pieces[n].gameObject.SetActive(n<count);

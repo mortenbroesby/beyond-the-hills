@@ -46,7 +46,10 @@ namespace Hills
             float pitch=fjordActions.width/4f;
             float u=pitch/313.5f;
             float left=tile%4*pitch,top=tile/4*pitch;
-            if(mark==MarkArt.Bridge) left-=12*u;
+            // The bell ends at 278 and the bridge starts at 304 on the 1254px sheet.
+            // Keep each square inside the gutter, including on the Web preview.
+            if(mark==MarkArt.Bell) return new Rect(2*u,930*u,294*u,294*u);
+            if(mark==MarkArt.Bridge) return new Rect(296*u,925*u,326*u,326*u);
             if(mark==MarkArt.Fish || mark==MarkArt.Work || mark==MarkArt.Anvil) left-=3*u;
             if(tile>=(int)MarkArt.Bell) top-=16*u;
             if(tile>=(int)MarkArt.Home && tile<(int)MarkArt.Bell) top-=9*u;

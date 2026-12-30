@@ -67,8 +67,8 @@ namespace Hills
         bool LandingButton(Rect hit,string text,bool primary)
         {
             bool hot=hit.Contains(pointer);
-            float top=SatinPlate(hit,0,primary ? (trial==Trial.None ? 0 : 92) : 184,240);
-            bool resume=primary && trial==Trial.None && saved!=null;
+            float top=SatinPlate(hit,0,primary ? (!TrialActive ? 0 : 92) : 184,240);
+            bool resume=primary && !TrialActive && saved!=null;
             int size=resume ? 24 : primary ? 29 : hit.width<130 ? 16 : 19;
             float line=resume ? 44 : hit.height;
             Label(hit.x,top+(primary ? 1 : 2),hit.width,line,text,size,true,
@@ -144,11 +144,11 @@ namespace Hills
             float centre=narrow ? W/2 : Max(166,W*.19f);
             float y=portrait ? H-PortraitFooter : narrow ? H-258 : H*.38f+80;
             TitleSpeaker();
-            bool secondRow=trial!=Trial.None || saved!=null;
+            bool secondRow=TrialActive || saved!=null;
             float settingsY=secondRow && !portrait ? 120 : 66;
 #if UNITY_WEBGL
             float top=y+settingsY+54;
-            string caption=(trial!=Trial.None ? "Resets on exit" : "Saved in this browser")+"   ·   "+VersionLabel;
+            string caption=(TrialActive ? "Resets on exit" : "Saved in this browser")+"   ·   "+VersionLabel;
 #else
             float top=y+settingsY+(portrait ? 54 : 96);
             string caption=VersionLabel;
@@ -162,9 +162,10 @@ namespace Hills
             titleArt.style.opacity=Mathf.SmoothStep(0,1,(daylight-ButtonsAt)/ButtonFade);
             bool Entry(float dy,string text,bool primary=false)
             {
-                float width=primary && trial==Trial.None && saved!=null ? 308 : 216;
+                float width=primary && !TrialActive && saved!=null ? 308 : 216;
                 return LandingButton(new Rect(centre-width/2,y+dy-(primary?20:0),width,primary?68:48),text,primary);
             }
+#if VALLEY_PROOF
             string start=trial switch {
                 Trial.Guest=>"Try a guest",
                 Trial.Space=>"Try expansion",
@@ -178,6 +179,9 @@ namespace Hills
                 Trial.Family=>"Try families",
                 _=>saved==null ? "Play" : "Continue"
             };
+#else
+            string start=saved==null ? "Play" : "Continue";
+#endif
             if(Entry(12,start,true)) { EnterValley(); return; }
             // Keep the portrait footer in the safe area even with a save and Quit.
             int columns=secondRow ? 2 : 1;
@@ -191,10 +195,12 @@ namespace Hills
                 float x=centre+(column-(columns-1)*.5f)*(width+14)-width/2;
                 return LandingButton(new Rect(x,y+66,width,48),text,false);
             }
-            if(secondRow && Secondary(0,66,trial!=Trial.None ? "Regular game" : "New valley"))
+            if(secondRow && Secondary(0,66,TrialActive ? "Regular game" : "New valley"))
             {
-                if(trial!=Trial.None) trial=Trial.None;
-                else ConfirmFrom(Panel.StartOver);
+#if VALLEY_PROOF
+                if(TrialActive) { trial=Trial.None; return; }
+#endif
+                ConfirmFrom(Panel.StartOver);
                 return;
             }
             if(Secondary(secondRow ? 1 : 0,settingsY,"Settings")) Settings();
@@ -229,6 +235,7 @@ namespace Hills
             if(panel==Panel.Chest) { BeginArrival(panelArt); PersonalChest(); return; }
             if(panel==Panel.Roadmap) { ReadRoadmap(); return; }
             if(panel==Panel.Pack) { Backpack(); return; }
+            if(panel==Panel.Buildings) { BuildingRows(); return; }
             float width=narrow ? 330 : 612;
             float height=panel is Panel.Chain or Panel.Supplies ? Min(H-36,644) : 492;
             float x=(W-width)/2,y=(H-height)/2;
@@ -239,7 +246,9 @@ namespace Hills
                 Panel.Forge=>"Craft",
                 _=>panel.ToString()
             };
-            if(panel==Panel.Forge)
+            if(panel==Panel.Construct)
+                BookHeading(new Rect(x+6,y+5,width-12,44),BookScene.Build,title);
+            else if(panel==Panel.Forge)
             {
                 FieldHeading(x,y,width,Vista.Smith,title,"Hall forge");
                 ActionIcon(x+3,y,46,MarkArt.Anvil);
@@ -249,7 +258,7 @@ namespace Hills
                 PanelEmblem(x+6,y+5);
                 Label(x+48,y,width-96,52,title,narrow?22:27,true,Gold);
             }
-            bool close=panel==Panel.Forge ? Dismiss(new Rect(x+width-46,y+1,44,44),"×") :
+            bool close=panel is Panel.Forge or Panel.Construct ? Dismiss(new Rect(x+width-46,y+1,44,44),"×") :
                 Button(x+width-46,y+4,44,"×",false,true,24);
             if(close) { Back(); return; }
             Rule(x+6,y+52,width-12);
@@ -272,9 +281,6 @@ namespace Hills
                 case Panel.Supplies:
                 case Panel.Chain: ChainReport(x,y,width,height-492); break;
                 case Panel.Bread: BreadReport(x,y,width); break;
-                default:
-                    BuildingRows(x,y,width);
-                    break;
             }
         }
 
@@ -289,10 +295,8 @@ namespace Hills
             };
             if(action.HasValue) { ActionIcon(x,y,42,action.Value); return; }
             int tile=panel switch {
-                Panel.Construct=>VillageTile(MapCommand.Build),
                 Panel.People or Panel.Hints=>VillageTile(MapCommand.People),
                 Panel.Overview or Panel.Requests=>VillageTile(MapCommand.Overview),
-                Panel.Buildings=>VillageTile(MapCommand.More),
                 Panel.Supplies or Panel.Goods=>12,
                 _=>7
             };
@@ -558,24 +562,37 @@ namespace Hills
             }
         }
 
-        void BuildingRows(float x,float y,float width)
+        void BuildingRows()
         {
+            if(!journalArt) journalArt=Resources.Load<Texture2D>("JournalArt");
             int count=town.Sites.Count;
             const int perPage=8;
-            float stride=count>perPage?47:53;
+            float width=Min(W-16,480);
+            float height=Min(H-16,count>perPage ? 626 : 97+66*Max(1,count));
+            float x=(W-width)/2,y=(H-height)/2;
+            Outline(new Rect(x,y,width,height),Binding,JournalBrass,20,2);
+            BookHeading(new Rect(x+8,y+7,width-16,62),BookScene.Village,"Buildings",
+                count==1 ? "1 site" : $"{count} sites");
+            if(Dismiss(new Rect(x+width-52,y+12,44,44),"×")) { Back(); return; }
+            var paper=new Rect(x+6,y+74,width-12,height-(count>perPage ? 135 : 81));
+            JournalPaper(paper);
+            float stride=(paper.height-16)/Clamp(count,1,perPage);
             for(int i=page*perPage;i<Min((page+1)*perPage,count);i++)
             {
-                var row=new Rect(x,y+i%perPage*stride,width,stride-3);
-                bool hot=!Input.touchSupported && row.Contains(pointer);
-                Inset(row,hot?Moss:Walnut);
+                var row=new Rect(paper.x+9,paper.y+8+i%perPage*stride,paper.width-18,stride);
+                if(!Input.touchSupported && row.Contains(pointer)) Box(row,new Color(1,1,1,.35f),9);
+                if(i%perPage!=0) LedgerLine(row.x+6,row.y,row.width-12);
                 var building=town.Sites[i];
-                WorkshopPicture(building.Kind,new Rect(x+5,row.y+2,row.height-5,row.height-5),building);
+                float side=row.height-4;
+                WorkshopPicture(building.Kind,new Rect(row.x+3,row.y+2,side,side),building);
                 string name=SiteName(building);
-                string status=building.Status;
-                float split=narrow?188:218;
-                Label(x+49,row.y,split-49,row.height,name,narrow?15:19,true,Gold);
-                Box(new Rect(x+split,row.y+9,1,row.height-19),Brass,0);
-                Label(x+split+2,row.y,width-split-5,row.height,status,narrow?14:17);
+                float left=row.x+side+11,span=row.xMax-left-22;
+                var prior=alignment;
+                alignment=TextAnchor.MiddleLeft;
+                Label(left,row.center.y-23,span,25,name,18,true,Pen,titleFont);
+                Label(left,row.center.y+1,span,21,building.Status,15,false,Sepia);
+                alignment=prior;
+                Label(row.xMax-24,row.y,22,row.height,"›",24,true,Sepia);
                 if(ActionAt(row,name))
                 {
                     SelectSite(i,true);
@@ -583,9 +600,10 @@ namespace Hills
                 }
             }
             if(count<=perPage) return;
-            if(Button(x,y+380,width*.34f,"Previous",false,page>0)) page--;
-            Label(x+width*.34f,y+380,width*.32f,44,$"{page+1} / {(count+perPage-1)/perPage}");
-            if(Button(x+width*.66f,y+380,width*.34f,"Next",false,(page+1)*perPage<count)) page++;
+            y+=height-54;
+            if(MailButton(x+9,y,width*.32f,"Previous",enabled:page>0)) page--;
+            Label(x+width*.34f,y,width*.32f,44,$"{page+1} / {(count+perPage-1)/perPage}");
+            if(MailButton(x+width*.68f-9,y,width*.32f,"Next",enabled:(page+1)*perPage<count)) page++;
         }
     }
 }

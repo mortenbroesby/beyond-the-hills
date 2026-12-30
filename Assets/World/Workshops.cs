@@ -1011,7 +1011,7 @@ namespace Hills
             if(kind==Kind.Carpenter) { paint=Ochre; roof=Slate; rise=.72f; }
             if(kind==Kind.HaulingPost) { paint=Dye(0x446172); roof=Tar; eave=1.28f; rise=.51f; }
             if(kind==Kind.Tavern) { paint=Dye(0x992d21); roof=Dye(0x74332d); eave=1.78f; rise=1.03f; w=1.27f; }
-            if(kind==Kind.Forager) { paint=Red; roof=Dye(0x566338); eave=1.23f; rise=.54f; w=.66f; d=.46f; }
+            if(kind==Kind.Forager) return BerryStall(stage,label);
             if(kind==Kind.Forester) { paint=Spruce; roof=Dye(0x694331); eave=1.48f; rise=1.04f; w=1.02f; }
             if(stage==0)
             {
@@ -1054,7 +1054,6 @@ namespace Hills
             if(kind==Kind.HaulingPost) LoadingBay();
             if(kind==Kind.Tavern) InnFront();
             if(kind==Kind.Forester) SaplingBeds();
-            if(kind==Kind.Forager) BerryStall();
             if(kind==Kind.Kiln) CharcoalKiln();
             // Mortised barge boards and short exposed rafter tails.
             for(int side=-1;side<=1;side+=2)
@@ -1140,7 +1139,7 @@ namespace Hills
 
         // Lay shakes from the ridge outwards. The raised toe of each shake
         // covers the head of the next, with half-width starts on alternate rows.
-        void WorkshopRoof(float w,float d,float ridge,float peak,float left,float right,Color trim,bool moss)
+        void WorkshopRoof(float w,float d,float ridge,float peak,float left,float right,Color trim,bool moss,bool greenShingles=false)
         {
             for(int side=-1;side<=1;side+=2)
             {
@@ -1162,7 +1161,8 @@ namespace Hills
                         float start=Max(0,i-.5f*(row%2)),stop=Min(7,i+1-.5f*(row%2));
                         float z=Centre+((start+stop)/2-3.5f)*span;
                         float t=(row+.5f)*step;
-                        Color tile=Color.Lerp(Dye(0x51362e),Dye(0x996546),.14f+Roll()*.76f);
+                        Color tile=greenShingles ? Color.Lerp(Dye(0x374824),Dye(0x839246),Roll()) :
+                            Color.Lerp(Dye(0x51362e),Dye(0x996546),.14f+Roll()*.76f);
                         var pitch=slope*Quaternion.Euler(0,0,side*16);
                         float width=step+.048f+.016f*Roll(),depthZ=(stop-start)*span-.015f;
                         var centre=Point(t,.093f+.013f*Roll(),z);

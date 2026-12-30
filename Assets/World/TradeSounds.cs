@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        enum TradeSound { Axe, Saw, Skip, Kiln, Anvil }
+        enum TradeSound { Axe, Saw, Skip, Kiln, Anvil, Basket, Soil, Splash }
 
         // At most one voice for each kind of contact. Simultaneous blows
         // share the nearest sound instead of adding volume across the map.
@@ -19,11 +19,11 @@ namespace Hills
             public int Played;
 #endif
         }
-        readonly Voice[] tradeVoices=new Voice[(int)TradeSound.Anvil+1];
+        readonly Voice[] tradeVoices=new Voice[(int)TradeSound.Splash+1];
 
-        // The woodcutter is out at the tree, away from the lodge.
+        // Field contacts are outdoors even if the worker has an enterable hut.
         float TradeGain(TradeSound sound,Vector2 point,Site site) =>
-            WorkVolume(point,sound==TradeSound.Axe ? null : site);
+            WorkVolume(point,sound is TradeSound.Axe or TradeSound.Basket or TradeSound.Soil or TradeSound.Splash ? null : site);
 
         void TradeContact(TradeSound sound,Vector2 point,Site site)
         {
@@ -34,6 +34,29 @@ namespace Hills
             voice.Gain=gain;
             voice.Site=site;
             voice.Point=point;
+        }
+
+        // A successful job can reset SiteIndex and redirect the worker in one tick.
+        // Keep the contact at the plot, away from the gate and the hall.
+        bool OutdoorWork(Walker actor,Worker w)
+        {
+            var last=actor.Outdoor;
+            bool present=w.SiteIndex>0 && w.Task is (Work.Forage or Work.Replant or Work.Fishing) &&
+                w.Steps==0 && w.X==w.PickupX && w.Z==w.PickupZ;
+            var site=present ? town.Sites[w.SiteIndex] : null;
+            if(present && w.Task==Work.Forage && w.X==site.GateX && w.Z==site.GateZ) site=null;
+            if(site==null && last.site==null) return false;
+            if(last.site!=null && site!=last.site)
+            {
+                if(last.job==Work.Fishing && w.Catch) TradeContact(TradeSound.Splash,last.tile,last.site);
+                else if((last.job==Work.Forage && w.Basket) || (last.job==Work.Replant && w.WoodBasket!=WoodLoad.None))
+                    TradeContact(TradeSound.Basket,last.tile,last.site);
+                else if(last.job==Work.Replant && !last.tree && firTiles.TryGetValue(last.tile,out var tree) && tree.Cultivated)
+                    TradeContact(TradeSound.Soil,last.tile,last.site);
+            }
+            var tile=new Vector2Int(w.PickupX,w.PickupZ);
+            actor.Outdoor=site==null ? default : (site,w.Task,tile,w.Task==Work.Replant && firTiles.ContainsKey(tile));
+            return site!=null && w.Task!=Work.Fishing;
         }
 
         void PlayTradeSounds()
@@ -79,6 +102,12 @@ namespace Hills
                 {
                     TradeSound.Axe => .56f*Sin(910*t)*Exp(-34*t)+.41f*n*Exp(-95*t),
                     TradeSound.Saw => (.22f*n+.64f*low)*Sin(PI*t*4)*(.74f+.26f*Sin(970*t)),
+                    TradeSound.Basket => (.21f*n+.46f*low)*(Exp(-52*Abs(t-.048f))+Exp(-62*Abs(t-.132f))),
+                    TradeSound.Soil => (.65f*Sin(623*t)+.41f*low)*Exp(-37*t)+.44f*low*Exp(-32*Abs(t-.105f)),
+                    TradeSound.Splash => (.21f*n+.83f*low)*Exp(-14*Abs(t-.048f))+
+                        .21f*Sin(930*t+11100*t*t)*Exp(-78*Abs(t-.026f))+
+                        .12f*Sin(4100*t+12900*t*t)*Exp(-90*Abs(t-.097f))+
+                        .08f*Sin(9300*t+3900*t*t)*Exp(-110*Abs(t-.155f)),
                     TradeSound.Kiln => (.88f*low+.13f*n)*Sin(PI*t*4)*Exp(-5*t)+
                         .39f*n*Exp(-195*Abs(t-.034f))+.27f*n*Exp(-236*Abs(t-.119f)),
                     TradeSound.Anvil => (.39f*n+.21f*Sin(1010*t))*Exp(-112*t)+
@@ -95,6 +124,10 @@ namespace Hills
         }
 
 #if VALLEY_PROOF
+        internal (int baskets,int trees,int fish) OutdoorContacts =>
+            (tradeVoices[(int)TradeSound.Basket].Played,tradeVoices[(int)TradeSound.Soil].Played,
+                tradeVoices[(int)TradeSound.Splash].Played);
+
         internal (int fires,int blows) FurnaceContacts =>
             (tradeVoices[(int)TradeSound.Kiln].Played,tradeVoices[(int)TradeSound.Anvil].Played);
 

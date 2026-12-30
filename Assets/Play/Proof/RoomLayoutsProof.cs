@@ -5,8 +5,53 @@ using UnityEngine.UIElements;
 
 namespace Hills
 {
+    public sealed partial class ValleyWorld
+    {
+        internal void CheckBerryCounter(Site hut)
+        {
+            var rack=racks.Find(r=>r.Site==hut);
+            if(rack==null || rack.Pieces.FindAll(p=>p.gameObject.activeSelf).Count!=town.WaitingBaskets(hut))
+                throw new Exception("Berry stock mismatch");
+            foreach(var p in rack.Pieces)
+                if(p.GetComponent<MeshFilter>().sharedMesh!=willow) throw new Exception("Willow counter basket");
+        }
+    }
+
     public sealed partial class ValleyGame
     {
+        ProofAction CheckBerryStall(int step)
+        {
+            if(step==0 || step>=16) return ProofAction.Hold;
+            if(step==1)
+            {
+                chosenValley=Valley.Meadow;
+                difficulty=Difficulty.Easy;
+                BeginVillageProof();
+                town.Trees.Clear();
+                town.Finds.Clear();
+                Array.Fill(town.Discovered,-1);
+                if(!town.Place(Kind.Forager,-5,-5)) throw new Exception("Berry stand");
+                var hut=town.Sites[1];
+                hut.Complete=true;
+                for(int n=0;n<4;n++)
+                    hut.Patches.Add(new BerryPatch {X=-7+n,Z=-3,Painted=true,Picked=n==3,Age=n==3 ? 0 : n*BerryPatch.Ripen/2});
+                toast="";
+            }
+            var stall=town.Sites[1];
+            stall.Baskets=Math.Min(3,step-1);
+            if(step>=5 && step<=12) world.RotateMap(45);
+            world.Refresh(0,true);
+            world.CheckBerryCounter(stall);
+            if(step==14)
+            {
+                world.Focus(-5.5f,-3);
+                world.Size=zoom=narrow ? 3.65f : 1.55f;
+            }
+            else FrameWorkshop(-5,-5,step>=13 ? 3.75f : 1.64f);
+            Shot("Hut"+step);
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckOrnaments(int step)
         {
             if(step<3) return CheckWorkingPlots(step);

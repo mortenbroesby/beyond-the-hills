@@ -31,6 +31,7 @@ namespace Hills
             return t;
         }
 
+#if !UNITY_5_3_OR_NEWER || VALLEY_PROOF || VALLEY_PROFILE
         public static Town HillsideVillage()
         {
             var t=NewVillage(9,Difficulty.Easy);
@@ -62,6 +63,7 @@ namespace Hills
             t.Tick(1);
             return t;
         }
+#endif
 
         // A long curved back, rolling into a shallow saddle above the village.
         // Taper both ends and the valley flank smoothly into the pasture.
