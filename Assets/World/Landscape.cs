@@ -756,6 +756,7 @@ namespace Hills
                 assembly.RemoveAt(last);
                 fields.RemoveAt(last);
                 cranks.RemoveAt(last);
+                stops.RemoveAt(last);
             }
             for (int i=0;i<town.Sites.Count;i++)
             {
@@ -793,6 +794,7 @@ namespace Hills
                     bool sameSite=stages[i].appearance==appearance && houses[i].position==Ground(x,z);
                     if (sameSite && stages[i].stage==stage)
                     {
+                        ShowStop(i,site);
                         if(forge) RunForge(houses[i],site,reduced);
                         if(!site.Complete) Assemble(i,site);
                         if(fields[i]!=null) FieldRows(houses[i],site,fields[i]);
@@ -809,8 +811,9 @@ namespace Hills
                     houses[i].gameObject.SetActive(false);
                     Destroy(houses[i].gameObject);
                 }
-                else { houses.Add(null); assembly.Add(default); fields.Add(null); stages.Add(default); cranks.Add(0); }
+                else { houses.Add(null); assembly.Add(default); fields.Add(null); stages.Add(default); cranks.Add(0); stops.Add(default); }
                 stages[i]=(stage,appearance);
+                stops[i]=default;
                 if(site.Clearing)
                 {
                     houses[i]=Reservation(site);
@@ -830,6 +833,7 @@ namespace Hills
                 cranks[i]=0;
                 if(style.colour!=0) DressHome(houses[i],site,style);
                 Outfit(houses[i],site);
+                ShowStop(i,site);
                 if(forge) RunForge(houses[i],site,reduced);
                 if(site.Complete && site.DistrictKit) FitDistrict(houses[i],site.Kind);
                 fields[i]=site.Extended ? new FieldView(site.Field.Length) : null;

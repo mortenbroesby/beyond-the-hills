@@ -1,0 +1,113 @@
+using System.Collections.Generic;
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Hills
+{
+    internal sealed partial class BuildingModel
+    {
+        internal Mesh StopStand(bool closed)
+        {
+            // One pair of oak trestle feet. Iron shoes and braces hold the
+            // posts clear of wet ground. Both sides have painted end bands.
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=.244f*side;
+                Post(x,.033f,0,.097f,.066f,.32f,Bark);
+                Post(x,.32f,0,.067f,.56f,.071f,Weather(Pine));
+                Post(x,.096f,0,.076f,.065f,.08f,Iron);
+                Post(x,.591f,0,.076f,.043f,.081f,Iron);
+                Post(x,.623f,0,.082f,.025f,.085f,Heart);
+                for(int face=-1;face<=1;face+=2)
+                {
+                    Beam(new Vector3(x,.065f,face*.133f),new Vector3(x,.19f,face*.022f),.032f,Ochre);
+                    Post(x,.035f,.138f*face,.10f,.071f,.031f,Iron);
+                }
+            }
+            void Rail(int slope,float z)
+            {
+                var turn=Quaternion.Euler(0,0,slope*32);
+                var centre=new Vector3(0,.388f,z);
+                void Part(float x,float y,float depth,float width,float height,float thick,Color tone) =>
+                    Board(centre+turn*new Vector3(x,y,depth),new Vector3(width,height,thick),tone,turn);
+                float width=closed ? .8f : .694f;
+                var colour=closed ? Red : Ochre;
+                Part(0,0,0,width,.124f,.043f,colour);
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    Part(0,sign*.063f,0,width-.006f,.009f,.034f,sign>0 ? Heart : IronOxide);
+                    for(int face=-1;face<=1;face+=2)
+                    {
+                        Part(sign*(width/2-.043f),0,face*.022f,.05f,.122f,.005f,Trim);
+                        float pin=sign*.244f/Cos(slope*32*Deg2Rad);
+                        var bolt=centre+turn*new Vector3(pin,0,.024f*face);
+                        Nodule(bolt,new Vector3(.02f,.02f,.008f),Iron);
+                        Nodule(bolt+Vector3.forward*(face*.006f),new Vector3(.012f,.012f,.007f),Gold);
+                    }
+                }
+            }
+            Rail(closed ? 1 : 0,-.055f);
+            if(closed) Rail(-1,.055f);
+            return Join(closed ? "Crossed rails" : "Supply rail");
+        }
+    }
+
+    public sealed partial class ValleyWorld
+    {
+        readonly List<(WorkshopStop state,MeshFilter rail)> stops=new();
+        Mesh crossedRails,supplyRail;
+
+        void ShowStop(int index,Site site)
+        {
+            var state=Town.StopAt(site);
+            var (previous,rail)=stops[index];
+            if(previous==state) return;
+            if(state==WorkshopStop.None) rail.gameObject.SetActive(false);
+            else
+            {
+                var mesh=state==WorkshopStop.Suspended ?
+                    (crossedRails ??= Keep(new BuildingModel().StopStand(true))) :
+                    (supplyRail ??= Keep(new BuildingModel().StopStand(false)));
+                if(!rail)
+                {
+                    // The gate is on the centre line. Keep the two feet on
+                    // the front row, away from the workbench and the lane.
+                    rail=Draw("Work stand",mesh,figureWood,houses[index]).GetComponent<MeshFilter>();
+                    float x=site.Kind switch {
+                        Kind.Sawmill => -1.24f,
+                        Kind.Quarry or Kind.Windmill => -.97f,
+                        _ => .96f
+                    };
+                    rail.transform.localPosition=new Vector3(x,0,-1.288f);
+                    Shadow(rail.transform,.2f);
+                }
+                else
+                {
+                    rail.sharedMesh=mesh;
+                    rail.gameObject.SetActive(true);
+                }
+            }
+            stops[index]=(state,rail);
+        }
+
+#if VALLEY_PROOF
+        internal void CheckStand(int index,WorkshopStop expected)
+        {
+            var (state,rail)=stops[index];
+            bool visible=rail && rail.gameObject.activeInHierarchy;
+            if(state!=expected || visible!=(expected!=WorkshopStop.None))
+                throw new System.Exception($"Site {index} expected {expected}, saw {state} ({town.Sites[index].Status})");
+            if(!visible) return;
+            var house=houses[index];
+            var site=town.Sites[index];
+            var bounds=rail.sharedMesh.bounds;
+            var pos=rail.transform.localPosition;
+            if(rail.transform.parent!=house || Abs(pos.y+bounds.min.y)>.005f ||
+                Abs(pos.x)-bounds.extents.x<.5f || Abs(pos.x)+bounds.extents.x>Town.Dimensions(site.Kind).Width*.5f ||
+                pos.z+bounds.min.z< -1.5f ||
+                rail.sharedMesh!=(state==WorkshopStop.Suspended ? crossedRails : supplyRail))
+                throw new System.Exception("Stand outside yard or across gate at "+site.Kind);
+        }
+#endif
+    }
+}

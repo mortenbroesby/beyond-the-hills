@@ -34,16 +34,25 @@ static class FeederChecks
         s.Stores[(int)Good.Log]=2;
         t.Tick(.5f);
         Check(s.FeedTicks==0 && s.Logs==2 && t.NeedsFeederPower(s),"idle without power");
+        Check(Town.StopAt(s)==WorkshopStop.Blocked,"signal outage");
         var pole=new Pole(-4,-2);
         t.Poles.Add(pole);
         t.Turbines.Add(new Pole(-3,-4));
         t.Tick(.5f);
         Check(s.FeedTicks==10 && !t.ChangeFeeder(s,true) && s.Logs==2,"begin powered cut");
+        Check(Town.StopAt(s)==WorkshopStop.None,"clear when powered");
+        var paused=BreadRouteChecks.Copy(t);
+        paused.Suspend(1);
+        paused.Tick(.05f);
+        Check(Town.StopAt(paused.Sites[1])==WorkshopStop.Suspended,"manual pause");
+        paused.Suspend(1);
+        Check(Town.StopAt(paused.Sites[1])==WorkshopStop.None,"resume before next dispatch");
         t.Poles.Clear();
         t.Tick(.5f);
         Check(s.FeedTicks==10 && t.ValidMachines(),"keep work during outage");
         t=BreadRouteChecks.Copy(t);
         s=t.Sites[1];
+        Check(Town.StopAt(s)==WorkshopStop.Blocked,"restore outage");
         t.Poles.Add(pole);
         t.Tick(1.5f);
         Check(s.FeedTicks==0 && s.Logs==1 && s.ReadyCount==2 && s.MadeToday==2 &&

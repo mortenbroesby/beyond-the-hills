@@ -2,6 +2,8 @@ using System;
 
 namespace Hills
 {
+    public enum WorkshopStop { None, Blocked, Suspended }
+
     // One elapsed tick at a workplace, not hours of labour. A carrier can occupy both ends.
     public enum SiteActivity
     {
@@ -17,6 +19,8 @@ namespace Hills
         public const int Slots=(int)SiteActivity.Smelting+1;
         public int[] Time=new int[Slots];
         public SiteActivity Last;
+        // Feeder outages and manual stops share the Paused time total.
+        public bool WaitingForPower;
         public int Made;
         public int Observed
         {
@@ -106,6 +110,24 @@ namespace Hills
 
         static bool Tracked(Site site) => site.HasOrders || site.Complete && Furnace(site.Kind);
 
+        // A suspension is immediate, even while the clock is paused.
+        // Shift.Last defaults to Flour before dispatch and on the new day.
+        public static WorkshopStop StopAt(Site site)
+        {
+            if(!Tracked(site)) return WorkshopStop.None;
+            if(site.Suspended) return WorkshopStop.Suspended;
+            var last=site.Shift.Last;
+            if(site.Shift.Ticks(last)==0) return WorkshopStop.None;
+            bool blocked=last switch {
+                SiteActivity.Full or SiteActivity.Rack or SiteActivity.Route or SiteActivity.Logs or
+                SiteActivity.Trees or SiteActivity.Grain or SiteActivity.Flour or SiteActivity.Seeds or
+                SiteActivity.Ore or SiteActivity.Charcoal => true,
+                SiteActivity.Paused => site.Feeder && site.Shift.WaitingForPower,
+                _ => false
+            };
+            return blocked ? WorkshopStop.Blocked : WorkshopStop.None;
+        }
+
         static SiteActivity AtWork(Site site,Worker w)
         {
             if(w.Task==Work.Processing) return site.Kind switch {
@@ -139,6 +161,7 @@ namespace Hills
                 if(!s.Observation.HasValue) throw new InvalidOperationException($"Missing {s.Kind} dispatch observation");
                 var state=s.Observation.Value;
                 s.Shift.Last=state;
+                s.Shift.WaitingForPower=state==SiteActivity.Paused && s.Feeder && !s.Suspended;
                 s.Shift.Time[(int)state]++;
                 if(s.Kind==Kind.Bakery) Today.Time[(int)state]++;
                 s.Observation=null;
