@@ -662,3 +662,9 @@ Runa walked the same banks in both runs. The skiff freed her pack for the 85-tic
 **Verification.** The new rack check failed on the old heading. After the fix, the full Release suite passed. In both runs the empty mill stopped for logs, then showed “Log received”, one log ready to cut and an empty pack immediately on delivery. The missing-log stop cleared without losing the recorded wait. A full output store still blocked the mill in the rack test. The replay checked the sawyer at the lever, one returned seed and two planks produced. Runa resumed fishing by the bank while the mill worked.
 
 Packaged Mac freight and dock passed at 1280×720, 390×844 and 844×390. Reviewed the full screens with game-ui-review. The receipt tray leaves the sawmill visible and the mobile stick stays anchored at rest, through a drag and on release before and after founding. Desktop recovery rejected the foreign build and restored the current save. Workshop and yard stops, rack transfers, saw feed and bridge margin passed. Web and physical devices were untested. Fishing and trade traffic remain open in Harbour 4.
+
+#### Harbour 4 · Fishing and market traffic
+
+- [ ] Traffic 1 Test both directions, both openings, one catch, the shared cart lot, full storage, refusal, pause, recovery and custody through the final delivery.
+- [ ] Traffic 2 Implement explicit net and trade orders, automatic returns, single collection and checkpoint validation.
+- [ ] Traffic 3 Show the orders and returning loads. Verify both jobs from public starts, compare eight bearings and review three screen sizes including steering. Record remaining pass work.

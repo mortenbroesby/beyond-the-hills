@@ -323,3 +323,9 @@ Use a completed, reachable empty sawmill near Willows and the same ripe fir near
 The last recorded shift is history. Keep it intact. When a personal delivery fills an empty mill that was waiting for logs, replace its stale shortage message with a receipt until normal dispatch updates it. Preserve unrelated work and failed handoffs.
 
 Use the mill’s actual log count to clear a shortage stop at the same handoff. Preserve the last recorded tick, unrelated stops and the separate suspension override.
+
+### One skiff for the net and market
+
+Keep one hull on the surveyed reach. At either repaired berth an idle empty boat can fish with a trailing net. A loaded boat can trade its one personal log for the market cart’s pair of planks only when that lot is offered and unsold. Mark the same lot sold at launch. No merchant coins or village materials change hands. Settlement is binding through market close. Use the existing 200 ticks per leg. Turn at the opposite landing, replacing the outward cargo once and returning automatically. The fish goes to solo food on collection or into Runa’s hands for the ordinary walk home. Two planks wait together until the pack can take both. Forbid a second order or collection at the turn. Keep orders and receipts through pauses, role changes and same-build recovery.
+
+Keep one shore card with the walk actions, load or take, a distinct one-way dispatch and a labelled round trip. Say what returns, when trade is available and what collecting does. Show the existing trout and two carried planks resting on the seats of the painted hull. Compare at the same bearings as [the timber run](../../../captures/Harbour/Midstream.jpg). No new camera or character treatment.

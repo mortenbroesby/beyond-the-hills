@@ -199,3 +199,7 @@ Under decisions 12, 17, 24 and 27, measure the value of the existing skiff befor
 ### Immediate sawmill receipt
 
 The player comparison showed “Needs Log” above a ready rack immediately after Runa delivered the input. Under decisions 12 and 17 acknowledge a fulfilled timber shortage without waiting for another dispatch tick.
+
+### Harbour 4 · Fishing and market traffic
+
+“I want to watch the boat come back with supper or with the boards I traded for.” Under decisions 12, 17, 24 and 27 use the repaired reach for two optional working voyages. Preserve ordinary casting, freight and the existing cart’s single stock.
