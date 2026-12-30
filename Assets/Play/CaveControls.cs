@@ -94,7 +94,11 @@ namespace Hills
                 Label(x+106,top+3,width-190,26,c.Name,16,true,Gold,titleFont);
                 Label(x+106,top+29,width-190,24,$"Level {c.Level+1}/{GemMine.Levels}   ·   {c.FoundCount}/{GemMine.Levels} gems",14,true,Cream);
             }
+            fieldKit=DockLeft<=150;
+            if(fieldKit) KitFrame();
+            else HudPanel(DockLeft,H-80,DockWidth,73);
             WalkControls();
+            if(DockCommands(out var hit)) return;
 
             bool cover=c.NearDown && c.Covered;
             bool mining=cover || c.Outcrop>=0;
@@ -103,31 +107,51 @@ namespace Hills
             string action=cover ? "Break rock" : gem ? "Mine "+GemMine.GemNames[c.VeinGem].ToLowerInvariant() :
                 mining ? "Mine "+c.VeinOre.ToString().ToLowerInvariant() :
                 c.NearDown ? "Climb down" : null;
-            float left=W-244,y=H-112;
-            if(c.AtShop)
-            {
-                HudPanel(left,y,236,104);
-                Label(left+8,y+4,220,38,"Mosgrim’s seed shop",16,true,Gold);
-                if(Button(left+8,y+43,220,"Open red door",true,!paused && c.CanVisitShop,17,54)) MineAction();
-                return;
-            }
-            if(action==null) return;
-            HudPanel(left,y,236,104);
-            string hint=!mining ? "Down to level "+(c.Level+2) :
-                c.ExtractionTicks>0 ? "Move to stop" : !tool ? (cover || gem ? "Borrowed pick" : "Equip a pickaxe outside") :
-                town.CaveYield==0 ? "Make room in your pack" : cover ? "Loose stone" :
+            bool shop=c.AtShop;
+            bool explore=!shop && action==null;
+            bool working=c.ExtractionTicks>0;
+            bool enabled=explore || !paused && (shop ? c.CanVisitShop : c.Ready && (!mining || town.CaveYield>0));
+            string caption=shop ? "Open red door" : explore ? "Gallery map" : working ? "Mining…" : action;
+            string hint=shop ? "Mosgrim’s seed shop" : explore ? "Field kit" :
+                !mining ? "Down to level "+(c.Level+2) :
+                working ? "Move to stop" : !tool ? (cover || gem ? "Borrowed pick" : "Equip pick on surface") :
+                town.CaveYield==0 ? "Make room for 2 ore" : cover ? "Uncover ladder" :
                 gem ? "Gem pouch" : "+"+town.CaveYield+" ore";
-            if(gem && !cover) GemIcon(c.VeinGem,left+24,y+23,34,true);
-            else ActionIcon(left+8,y+7,32,mining ? MarkArt.Pickaxe : MarkArt.Mine);
-            Label(left+41,y+4,188,38,hint,15,true,Gold);
-            if(c.ExtractionTicks>0)
+            if(fieldKit)
+            {
+                float span=DockWidth-84;
+                var icon=shop ? MarkArt.Door : explore ? MarkArt.Compass : mining ? MarkArt.Pickaxe : MarkArt.Mine;
+                string verb=shop ? "Open" : explore ? "Map" : working ? "Mining…" : cover ? "Break" : mining ? "Mine" : "Climb";
+                if(explore) Label(DockLeft,WalkingRow,span,54,hint,18,true,Gold,titleFont);
+                else
+                {
+                    string subject=shop ? "Red door" : cover ? "Loose rock" : gem ? GemMine.GemNames[c.VeinGem] :
+                        mining ? c.VeinOre.ToString() : "Ladder";
+                    Label(DockLeft,WalkingRow,span,26,subject,16,true,Gold);
+                    Label(DockLeft,WalkingRow+25,span,29,hint,14,false,Cream);
+                }
+                KitMedallion(hit,enabled);
+                if(gem && !cover) GemIcon(c.VeinGem,hit.center.x,hit.y+27,42,true);
+                else ActionIcon(hit.center.x-22,hit.y+5,44,icon);
+                Label(hit.x,hit.y+45,hit.width,21,verb,15,true,enabled ? Ink : Cream);
+            }
+            else
+            {
+                ActionPlate(hit,enabled && hit.Contains(pointer),enabled);
+                Label(hit.x,hit.y+3,hit.width,28,caption,16,true,enabled ? Ink : Cream);
+                Label(hit.x,hit.y+31,hit.width,23,hint,14,false,enabled ? Ink : Cream);
+            }
+            if(working)
             {
                 float progress=1f-(float)c.ExtractionTicks/town.MiningDuration;
-                Box(new Rect(left+17,y+40,202,3),Moss,1);
-                Box(new Rect(left+17,y+40,202*progress,3),Gold,1);
+                var bar=fieldKit ? new Rect(DockLeft,H-84,DockWidth-84,4) : new Rect(hit.x+10,hit.yMax-7,hit.width-20,4);
+                Box(bar,Ink,2);
+                bar.width*=progress;
+                Box(bar,Gold,2);
             }
-            if(Button(left+8,y+43,220,c.ExtractionTicks>0 ? "Mining…" : action,true,
-                !paused && c.Ready && (!mining || town.CaveYield>0),17,54)) MineAction();
+            if(!enabled || !ActionAt(hit,caption)) return;
+            if(explore) InspectMine(MinePage.Chart);
+            else MineAction();
         }
     }
 }
