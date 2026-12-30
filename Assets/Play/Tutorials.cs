@@ -63,7 +63,7 @@ namespace Hills
             int page=town.LessonPage;
             (int icon,string title,string hint,bool done) = Personal ? ResidentPage(page) : VillagePage(page);
             float width=Min(W-16,376),left=narrow ? (W-width)/2 : 8;
-            float top=Personal || W>=874 ? 72 : 140;
+            float top=Personal || W>=874 ? BelowRole(left+width) : 140;
             Card(left,top,width,144);
             Emblem(left+8,top+7,42,icon);
             Label(left+52,top+4,width-62,33,$"{page+1}/{Town.RolePages}   {title}",18,true,Gold);

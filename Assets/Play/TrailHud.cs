@@ -47,7 +47,7 @@ namespace Hills
                 (trailPage==TrailPage.Walk || (town.FoundedVillage && trailPage==TrailPage.Actions)) &&
                 (town.SoloJourney || (!orders && site<0 && follow<0 && tool==Tool.Inspect && gardenTool==PlotKind.Walk));
             bool playback=navigation && WideControls && !town.SoloJourney;
-            TrailClock(playback ? 294 : navigation && !WideControls && W<600 ? W-8 : 0);
+            TrailClock(playback ? 294 : navigation && !SplitHeader ? W-8 : 0);
             bool clockAvailable=trailPage==TrailPage.Walk && (town.SoloJourney ||
                 (!orders && site<0 && follow<0 && tool==Tool.Inspect && gardenTool==PlotKind.Walk));
             if(!clockAvailable) skyMenu=false;
@@ -65,7 +65,7 @@ namespace Hills
             if(town.SettlersComing) return;
             if(navigation)
             {
-                if(WideControls || W>=600)
+                if(SplitHeader)
                     Outline(new Rect(town.FoundedVillage ? W-174 : W-224,6,town.FoundedVillage ? 168 : 218,60),FjordInk,Brass,15);
                 if(playback)
                 {
@@ -359,7 +359,7 @@ namespace Hills
             bool casting=town.OpenMeadow && town.PersonalCast && !town.HelpingVillage && !town.Independent;
             float button=Max(52,46/scale),height=button+110+(casting ? button+5 : 0);
             float y=H-(town.SoloJourney ? 8 : 86)-height;
-            if(!town.SoloJourney) dockTop=y;
+            if(!town.SoloJourney) personalTray=true;
             HudPanel(x,y,width,height);
             if(fisher.Task==Work.Chop)
             {
