@@ -15,3 +15,7 @@ Deliver [A day in River Meadow](tasks.md) in dependency order. Begin with a last
 ## Impact
 
 Simulation, checkpoint validation, existing conversation and walk selection, tests and player instructions. No new control, currency or save migration. Decisions 08, 12, 19, 27 and 30.
+
+## M2.1 · A wish worth remembering
+
+Under decisions 08, 13, 18, 19 and 27, a neighbour should be able to tell Runa what they hope to do and recall when they did it. Today people already have favourite places and established friendships. Later conversations can describe a hobby but do not distinguish a hoped-for shared outing from a real one. Extend meadow-friends in the existing neighbour book, village simulation, checkpoint and player proof. Preserve construction lessons, supper, appointments, ownership and current input.

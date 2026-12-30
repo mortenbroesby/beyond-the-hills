@@ -33,6 +33,7 @@ namespace Hills
             if(visits==2) return story.Later;
             if(w.BuildingTeacher!=0 && visits%4==3)
                 return $"{ResidentName(w.BuildingTeacher-1)} taught me to set a peg. I still hear the rhythm.";
+            if(visits%3==0) return RecallWish(w);
             var mate=Housemate(w);
             var friend=Closest(w);
             if(mate!=null && visits%2==1)
@@ -56,8 +57,9 @@ namespace Hills
             bool host=HomeOf(companion)==place;
             if(host && (Meetings(guest,companion)>0 || HomeOf(guest)==place && ChildAt(place)!=null)) return 0;
             var profile=Stories[guest.Name];
-            if(place.Kind==profile.First || place.Kind==profile.Second) return 1;
-            return host ? 2 : 3;
+            if(WishVisit(guest,companion,place)) return 1;
+            if(place.Kind==profile.First || place.Kind==profile.Second) return 2;
+            return host ? 3 : 4;
         }
 
         public (Worker Friend,Site Place,string Issue) WalkOffer(Worker guest)

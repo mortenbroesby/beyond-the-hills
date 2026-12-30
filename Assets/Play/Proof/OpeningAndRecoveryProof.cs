@@ -1701,6 +1701,69 @@ namespace Hills
             return ProofAction.Hold;
         }
 
+        ProofAction CheckWish(int step)
+        {
+            switch(step)
+            {
+                case 1:
+                    var village=Town.NewVillage(9,Difficulty.Easy);
+                    village.Trees.Clear();
+                    village.SetHaulers(0);
+                    village.SetStock(Good.Plank,8);
+                    village.SetStock(Good.Bread,8);
+                    village.Berries=village.Fish=4;
+                    if(!village.Place(Kind.Woodcutter,-4,5)) throw new Exception("Place woodland destination");
+                    StartValley(null,village);
+                    ExecuteMap(MapCommand.Role,0);
+                    Advance(28);
+                    break;
+                case 2:
+                    if(!town.Sites[1].Complete || !town.AtHall) throw new Exception("Wait for a free afternoon");
+                    OpenNeighbour(0);
+                    if(town.Workers[0].WishDay!=0 || outing.Place!=town.Sites[1])
+                        throw new Exception("Show the wish before setting out");
+                    Shot("Wish");
+                    break;
+                case 3:
+                    Back();
+                    if(panel!=Panel.Map || town.Workers[0].Talks!=0) throw new Exception("Leave without speaking");
+                    OpenNeighbour(0);
+                    GuestAction("Say hello");
+                    GuestAction("Suggest a walk");
+                    Advance(1);
+                    if(town.Workers[0].WishDay!=0) throw new Exception("Starting is not completing");
+                    Shot("SetOut");
+                    break;
+                case 4:
+                    Advance(20);
+                    if(town.Workers[0].WishDay!=1 || !town.AssignBuilder(1,0) || !Save())
+                        throw new Exception("Remember the walk before changing jobs");
+                    break;
+                case 5:
+                    StartValley(saved);
+                    Advance(Town.DaySeconds);
+                    if(town.Profession(town.Workers[0])!="Builder") throw new Exception("Restore the new job");
+                    OpenNeighbour(0);
+                    Shot("Fulfilled");
+                    break;
+                case 6:
+                    GuestAction("Say hello");
+                    GuestAction("Close");
+                    Advance(Town.DaySeconds);
+                    OpenNeighbour(0);
+                    GuestAction("Say hello");
+                    var reply=town.ConversationWith(town.Workers[0]);
+                    if(!reply.Contains("Erik") || !reply.Contains("day 1")) throw new Exception("Lost the first walk");
+                    Shot("Recalled");
+                    break;
+                case 7:
+                    GuestAction("Close");
+                    if(!town.GuidingHero || panel!=Panel.Map) throw new Exception("Return to Runa");
+                    return ProofAction.Finish;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckFriends(int step)
         {
             if(step<=16) return CheckMeadow(step);

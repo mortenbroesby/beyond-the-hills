@@ -704,6 +704,8 @@ Once players understand the first expedition, a useful later test is to take con
 
 ## Implementation index
 
+[Neighbour wishes](README.md#meet-your-neighbours) · Decisions 08, 13, 18, 19 and 27. Residents remember their first qualifying shared visit, batch or home build across job changes in a founded Meadow. See [the player replay](openspec/changes/grow-river-meadow-life/tasks.md#verification-order-for-21).
+
 [River network](openspec/changes/rebuild-river-network/design.md) · Decisions 05, 06, 11, 12, 20 and 27. In both River Meadow starts the eastern river joins the northern river above the village. The bed determines wet cells, shore access and crossing sites. Scenario maps retain their authored geography.
 
 [River and meadow reset](openspec/changes/shape-living-valley/tasks.md) · Decisions 05, 06, 11, 12, 20 and 27. Both starts use the earlier meadow and ordinary cabin. The hill baker and elevation tools are retired. [Fitted crossings](README.md#build-a-crossing) span the curved river. Bank access still requires a completed bridge.

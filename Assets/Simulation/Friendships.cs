@@ -100,6 +100,11 @@ namespace Hills
             pair.LastDay=Day;
             pair.PublicPlace=publicPlace;
             pair.Place=gate?.Kind ?? default;
+            if(gate!=null && a.Task==Work.Visit && b.Task==Work.Visit)
+            {
+                RememberVisit(a,b,gate);
+                RememberVisit(b,a,gate);
+            }
         }
 
         // Two visitors may rest at a gate. After supper, idle neighbours can
@@ -170,7 +175,7 @@ namespace Hills
             long faces=0;
             foreach(var w in Workers)
             {
-                if(w.TalkDay<0 || w.TalkDay>Day || w.Talks<0 || w.Talks>w.TalkDay ||
+                if(!ValidWish(w) || w.TalkDay<0 || w.TalkDay>Day || w.Talks<0 || w.Talks>w.TalkDay ||
                     (w.TalkDay==0)!=(w.Talks==0) || w.Talks>0 && (!NeighboursOpen || w.Adventurer)) return false;
                 if(!w.Adventurer) faces|=1L<<w.Face;
             }

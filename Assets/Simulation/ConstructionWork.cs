@@ -36,7 +36,14 @@ namespace Hills
             if(!ConstructionWork.Advance(s,w)) return;
             Today.Consume(Good.Plank,s.Planks);
             Today.Consume(Good.Stone,s.Stones);
-            if(s.IsHome) FillHomes();
+            if(s.IsHome)
+            {
+                FillHomes();
+                if(NeighboursOpen)
+                    foreach(var builder in Workers)
+                        if(builder.Name=="Oskar" && builder.WishDay==0 && builder.Task==Work.Processing &&
+                            builder.SiteIndex==w.SiteIndex) builder.WishDay=Day;
+            }
             if(s.HasStore) Supply.Shelve();
             if(s.Kind==Kind.Hall)
             {
