@@ -5,7 +5,9 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        Texture2D tools,fjordActions,fieldActions,mapIcon;
+        Texture2D toolbar,actionsSheet,fieldActions,mapIcon;
+        Texture2D tools => toolbar??=Illustration("Toolbar",t=>toolbar=t);
+        Texture2D fjordActions => actionsSheet??=Illustration("FjordActions",t=>actionsSheet=t);
         enum MarkArt {
             // FjordActions
             Pack, Journal, Axe, Fish, Cook, Seed, Door, Work, Home, Wheat, Logs, Anvil, Bell, Bridge, Road, Power,
@@ -22,7 +24,7 @@ namespace Hills
                 case MarkArt.Boot: Emblem(x,y,side,4); return;
                 case MarkArt.Pickaxe: PackPicture(PackArt.Pickaxe,x,y,side); return;
                 case MarkArt.Hammer: PackPicture(PackArt.Hammer,x,y,side); return;
-                case MarkArt.Handcart: Sprite(new Rect(x,y,side,side),harvest,ValleyWorld.HarvestCell(15)); return;
+                case MarkArt.Handcart: HarvestIcon(new Rect(x,y,side,side),15); return;
                 case MarkArt.Planks: PackPicture(PackArt.Planks,x,y,side); return;
             }
             if(mark>=MarkArt.Fire)
@@ -62,8 +64,6 @@ namespace Hills
 
         void LoadControls()
         {
-            tools=Illustration("Toolbar",t=>tools=t);
-            fjordActions=Illustration("FjordActions",t=>fjordActions=t);
             mapIcon=Resources.Load<Texture2D>("MapIcon");
             titleFont=Resources.Load<Font>("BreeSerif-Regular");
             lettering=Resources.Load<Font>("Lato-Medium");
@@ -130,7 +130,7 @@ namespace Hills
             {
                 case PlotKind.Flowers: Emblem(x,y,side,8); return;
                 case PlotKind.Fence: Emblem(x,y,side,9); return;
-                case PlotKind.Stone: Sprite(new Rect(x,y,side,side),harvest,ValleyWorld.HarvestCell(10)); return;
+                case PlotKind.Stone: HarvestIcon(new Rect(x,y,side,side),10); return;
             }
             ActionIcon(x,y,side,kind switch {
                 PlotKind.Walk=>MarkArt.Boot, PlotKind.Plant=>MarkArt.Seed, PlotKind.Harvest=>MarkArt.Work,

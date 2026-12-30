@@ -184,7 +184,7 @@ namespace Hills
                     Sprite(frame,sheet,new Rect((index%2)*half+x,y,crop,height),new Color(1,1,1,alpha));
                     return;
                 }
-                memories??=Resources.Load<Texture2D>("RedRibbon");
+                memories??=Illustration("RedRibbon",t=>memories=t);
                 float anchor=index switch { 0=>.85f, 1=>.43f, 2=>.37f, _=>.5f };
                 const float pad=4;
                 float frameW=memories.width*.5f-2*pad,frameH=memories.height*.5f-2*pad;
