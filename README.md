@@ -887,6 +887,10 @@ When supper will run short, the mayor can bring the first bakery forward before 
 
 The mayor turns new buildings toward nearby streets or the hall. Lay a road beside a clear plot to encourage a row of houses. Homes favour other homes and some distance from noisy mills and quarries. Sawmills favour woodcutters, windmills favour farms, bakeries favour windmills and schools favour the square. The mayor can still use another plot if space is tight. Buildings you place keep the direction you choose.
 
+<a id="orchard-cousins"></a>
+
+**The orchard cousins.** In River Meadow, follow the fifth rumour as Runa and take the apple seedling. Two cousins need a log to mend their cart. You can [leave and come back](captures/TrailFamily/BrokenCart.jpg) or choose **Give 1 log from pack**. The hall keeps its timber. Look for [the same pair at the square](captures/TrailFamily/FamilyOffer.jpg) on the next family morning with room for them. The repair works even before you found a village.
+
 From day two, a carpenter and an apprentice can bring their cart to a free square every fourth morning in a founded village with at least six neighbours. Tap the square to offer the cousins a shared home, shelter them for two more nights or wish them safe travels. They leave at dawn if you do nothing. Permanent admission needs two beds together and enough food for everyone. The carpenter takes 20% less time on hammer work. The apprentice starts with one level of practice. Only you can welcome the pair.
 
 When both beds and supper are ready, the offer names the cottage. Choose **Offer a home together** during the day as planner to follow the carpenter if there’s time for the walk. Close the card to look around without interrupting them. Look for painted shutters and flowers under the windows. The neighbour book shows who lives together and where they met. If you welcome them as Runa, you keep control of her.

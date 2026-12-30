@@ -107,8 +107,45 @@ namespace Hills
             if(Button(left,y+312,306,done ? "Close" : "Leave for later",size:16)) Back();
         }
 
+        void OrchardFamily(float x,float y,bool near)
+        {
+            var pair=town.OrchardPair;
+            Label(x+57,y+45,218,46,"Wild orchard",19,true,Gold);
+            Label(x+10,y+94,312,30,"Apple seedling · Bake two oatcakes",16,true,Cream);
+            Face(x+14,y+127,52,pair.carpenter,pair.lead);
+            Face(x+266,y+127,52,pair.apprentice,pair.junior);
+            Label(x+69,y+126,194,54,pair.carpenter+" & "+pair.apprentice,17,true,Gold);
+            bool help=town.Cousins==CartVisit.Unmet;
+            string when=town.DaysToFamilyVisit==1 ? "tomorrow" : $"in {town.DaysToFamilyVisit} days";
+            string story=town.Cousins switch {
+                CartVisit.OnRoad=>$"“Our cart rolls again!”\nThey can visit {when} at dawn if the square is free and you have six neighbours.",
+                CartVisit.AtSquare=>"The cousins reached your square. Meet them there to offer shelter or a home.",
+                CartVisit.Settled=>"The carpenter and apprentice you helped here made a home together in your village.",
+                CartVisit.Gone=>"The cousins left the square together. Your repair kept their cart rolling.",
+                _=>"“Our cart shaft broke. Can you spare a log? My cousin and I could visit your village.”"
+            };
+            Label(x+14,y+180,304,help ? 71 : 119,story,16);
+            if(help)
+            {
+                bool log=town.Workers[town.Player].Count(Good.Log)>0;
+                if(!near)
+                {
+                    bool ready=town.GuidingHero && town.CanArrangePack && !paused;
+                    if(Button(x+13,y+253,306,ready ? "Walk to the cousins" : "Guide Runa when free",true,ready,16)) FollowLead();
+                }
+                else if(Button(x+13,y+253,306,log ? "Give 1 log from pack" : "Bring 1 log in your pack",true,
+                    log && town.GuidingHero && !paused,16) && town.RepairCart() && !Save()) Notice("Could not save the repair");
+            }
+            if(Button(x+13,y+312,306,help ? "Leave for later" : "Close",size:16)) Back();
+        }
+
         void LandmarkCard(float x,float y,Secret kind,bool near,bool done)
         {
+            if(kind==Secret.Orchard && done && town.OrchardPair.lead>=0)
+            {
+                OrchardFamily(x,y,near);
+                return;
+            }
             bool camp=kind==Secret.Chest;
             var (title,story,action,reward)=kind switch {
                 Secret.Orchard => ("A fallen apple","An old apple tree has put down roots along the trail. Take a seedling for your kitchen garden.",
