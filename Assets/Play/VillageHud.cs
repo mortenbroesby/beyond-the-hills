@@ -254,23 +254,29 @@ namespace Hills
             float col=width*.235f, first=width-2*col;
             void Row(int row,string label,string planks,string stone,Color ink)
             {
-                float top=y+row*26;
-                if(row%2==1) Box(new Rect(x,top,width,26),Walnut,3);
+                float top=y+row*25;
+                if(row==7) Outline(new Rect(x,top,width,27),Pine,Brass,10,1);
+                else if(row%2==1) Box(new Rect(x,top,width,26),FjordInk,6);
                 Label(x,top,first,26,label,15,true,ink);
-                Label(x+first,top,col,26,planks,16,true,ink);
-                Label(x+first+col,top,col,26,stone,16,true,ink);
+                Label(x+first,top,col,26,planks,16,true,row==7 && report.Left.Planks<0 ? new Color32(255,168,135,255) : ink);
+                Label(x+first+col,top,col,26,stone,16,true,row==7 && report.Left.Stone<0 ? new Color32(255,168,135,255) : ink);
             }
             void Amount(int row,string label,BuildingCost cost) =>
                 Row(row,label,cost.Planks.ToString(),cost.Stone.ToString(),Cream);
-            Row(0,$"{report.Active} active","Planks","Stone",Gold);
+            ManagementIcon(ManagementArt.Construction,x,y,28);
+            Label(x+29,y,first-30,26,$"{report.Active} active",16,true,Gold,titleFont);
+            SupplyIcon(x+first,y,24,Good.Plank);
+            SupplyIcon(x+first+col,y,24,Good.Stone);
+            Label(x+first+24,y,col-24,26,"Planks",14,true,Gold);
+            Label(x+first+col+24,y,col-24,26,"Stone",14,true,Gold);
             Amount(1,"Delivered",report.Delivered);
             Amount(2,"On the way",report.Travelling);
-            Rule(x,y+79,width);
+            Rule(x,y+75,width);
             Amount(3,town.HallReady ? "In stores" : "In camp",report.Stock);
             Amount(4,"Still to send",report.ToSend);
             Amount(5,"Timber reserve",report.Timber);
             if(projectPlan.HasValue) Amount(6,BuildingName(projectPlan.Value),report.Proposal);
-            else Label(x,y+156,width,26,"Paused sites excluded",14);
+            else Label(x,y+150,width,25,"Paused sites excluded",14);
             string Remaining(int n) => n<0 ? $"{-n} short" : n.ToString();
             Row(7,"Left after orders",Remaining(report.Left.Planks),Remaining(report.Left.Stone),Gold);
             if(!projectPlan.HasValue && overview)
@@ -280,7 +286,7 @@ namespace Hills
             }
             else Label(x,y+210,width,35,report.Timber.Planks+report.Timber.Stone>0 ? "Reserve protects the woodcutter and sawmill." :
                 "Delivered and travelling loads already paid for.",14);
-            Rule(x,y+247,width);
+            Outline(new Rect(x,y+251,width,116),FjordInk,Line,13,1);
             float action=width*.56f;
             if(Button(x+action+6,y+370,width-action-6,"Supplies",size:16))
             {
