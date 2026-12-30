@@ -11,6 +11,8 @@ namespace Hills
 
     public partial class Town
     {
+        public const int EngineeringTicks=40;
+
         Worker YardWorker(YardMachine m)
         {
             foreach(var w in Workers)
@@ -52,6 +54,10 @@ namespace Hills
 
         bool WorkshopMissing(YardMachine m) => m.Ticks==0 &&
             (m.Batch==HandBatch.Wire && CopperIngots==0 || m.Batch==HandBatch.Gear && SparePlanks==0);
+
+        public WorkshopStop EngineeringStop(YardMachine m) =>
+            m.Suspended ? WorkshopStop.Suspended :
+            WorkshopMissing(m) ? WorkshopStop.Blocked : WorkshopStop.None;
 
         public string MachineStatus(YardMachine m)
         {
@@ -112,7 +118,7 @@ namespace Hills
                         {
                             if(m.Batch==HandBatch.Wire) CopperIngots--;
                             else { Supply.Withdraw(Good.Plank,1); Today.Consume(Good.Plank); }
-                            m.Ticks=40;
+                            m.Ticks=EngineeringTicks;
                         }
                         StartYardJob(w,m,Work.ToWorkshop,"To the workshop");
                         break;
