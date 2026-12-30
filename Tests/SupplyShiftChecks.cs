@@ -32,9 +32,51 @@ static class SupplyShiftChecks
         }
     }
 
+    static void YardStops()
+    {
+        var t=new Town();
+        var yard=new Site { Kind=Kind.Warehouse,X=-5 };
+        t.RegisterSite(yard);
+        t.SetStock(Good.Plank,0);
+        Check(t.ConstructionStop(1)==WorkshopStop.Blocked,"No first plank");
+        t.SetStock(Good.Plank,1);
+        Check(t.ConstructionStop(1)==WorkshopStop.Blocked,"Last plank protected for timber");
+        yard.Brush.Add(new BrushCell(-5,0));
+        Check(t.ConstructionStop(1)==WorkshopStop.None,"Clear the yard before deliveries");
+        t.Suspend(1);
+        Check(t.ConstructionStop(1)==WorkshopStop.Suspended,"Suspension wins during clearing");
+        t.Suspend(1);
+        yard.Brush.Clear();
+        t.SetStock(Good.Plank,8);
+        Check(t.ConstructionStop(1)==WorkshopStop.None,"Planks available even without a carrier");
+        yard.Planks=4;
+        t.SetStock(Good.Stone,1);
+        Check(t.ConstructionStop(1)==WorkshopStop.Blocked,"Last stone protected for mill");
+        t.SetStock(Good.Stone,2);
+        Check(t.ConstructionStop(1)==WorkshopStop.None,"Spare stone");
+        t.Tick(.05f);
+        Check(t.Workers.Exists(w=>w.SiteIndex==1 && w.Cargo==Good.Stone) &&
+            t.Available(Good.Stone)==1 && t.ConstructionStop(1)==WorkshopStop.None,"Stone on the road");
+        for(int i=0;i<500 && yard.Stones==0;i++) t.Tick(.05f);
+        Check(yard.Stones==1 && t.ConstructionStop(1)==WorkshopStop.Blocked,"Next stone protected after arrival");
+        t.Suspend(1);
+        Check(t.ConstructionStop(1)==WorkshopStop.Suspended,"Close during shortage");
+        t.Suspend(1);
+        Check(t.ConstructionStop(1)==WorkshopStop.Blocked,"Reassess on resume");
+        yard.Stones=2;
+        Check(t.ConstructionStop(1)==WorkshopStop.None,"Staged");
+        yard.Complete=true;
+        Check(t.ConstructionStop(1)==WorkshopStop.None,"Hand over to storage");
+        t.RegisterSite(new Site {Kind=Kind.Sawmill,Planks=3,X=6});
+        Check(t.ConstructionStop(2)==WorkshopStop.None,"Sawmill may use its reserved stone");
+        t.SetStock(Good.Stone,0);
+        Check(t.ConstructionStop(2)==WorkshopStop.Blocked,"Sawmill stone missing");
+    }
+
     public static void Run()
     {
         Stops();
+        YardStops();
         var t=new Town();
         t.Trees.Clear();
         var rack=new Site{Kind=Kind.Woodcutter,X=-7,Z=4,Complete=true};
