@@ -80,7 +80,7 @@ static class PlanningChecks
         control.Tick(.05f,busy:true);
         player.Tick(.05f,busy:true);
         Match(control,t);
-        Kind expected=start is 2200 or 2600 ? Kind.Bakery : Kind.School;
+        Kind expected=start is 2200 or 2500 or 2600 ? Kind.Bakery : Kind.School;
         Check(preview.Project==expected && (preview.X,preview.Z)==(p.Last.X,p.Last.Z) &&
             p.Last.Current==expected && p.Last.Proposed==Kind.Bakery && p.Last.Ready &&
             p.Last.Review==1 && p.Last.Round==0 && t.PlanningRound==1 && t.Sites[^1].Kind==expected &&
@@ -93,8 +93,11 @@ static class PlanningChecks
             control.Tick(left,busy:true);
             player.Tick(left,busy:true);
             Match(control,t);
-            if(day==1 && start is 2200 or 2600)
+            if(day==1 && start is 2200 or 2500)
                 Check(t.Yesterday.Fed==6 && player.Yesterday.Fed==6,"Recover the four missed portions");
+            // The longer walk round the hall now puts the late order across supper.
+            if(day==1 && start==2600)
+                Check(t.Yesterday.Fed==4 && player.Yesterday.Fed==4,"Late bakery serves four before supper");
             if(day==1 && start==3000)
                 Check(t.Yesterday.Fed==0 && player.Yesterday.Fed==0,"Too late for either order");
             if(start==2200)
@@ -129,8 +132,8 @@ static class PlanningChecks
             }
             Match(control,t);
         }
-        Check(p.ThirdDawn==(8,seed==1 && bread==0 ? 2 : 0),"Check stores before square invitation");
-        Check(p.Seventh.Day==(seed==1 && bread==0 ? 4 : 3) && p.Seventh.Gap==0 &&
+        Check(p.ThirdDawn==(8,bread==0 ? (seed==1 ? 2 : 1) : 0),"Check stores before square invitation");
+        Check(p.Seventh.Day==(bread==0 ? 4 : 3) && p.Seventh.Gap==0 &&
             p.Seventh.Beds>=7 && admittedBeforeBakery && bakery>0 && p.Attempts>0 && p.Orders==p.Reviews,
             "Admission must follow available food and precede the bakery");
         Console.WriteLine($"Easy {seed} bread {bread} day3 {p.ThirdDawn} seventh {p.Seventh} bakery day {bakery} reviews {p.Reviews} alternatives {p.Divergences}");
@@ -227,7 +230,7 @@ static class PlanningChecks
         Authority();
         Guards();
         Intervention();
-        foreach(int start in new[]{1200,1800,2200,2600,3000}) Mayor(start);
+        foreach(int start in new[]{1200,1800,2200,2500,2600,3000}) Mayor(start);
     }
 
     internal static void Run()

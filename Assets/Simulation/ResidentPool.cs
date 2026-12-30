@@ -90,15 +90,15 @@ namespace Hills
             t.SquareZ=9;
             t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=10 && Math.Abs(Parent(p.GZ))<=11);
             t.FinishedSite(Kind.Woodcutter,-5,5);
-            t.FinishedSite(Kind.Sawmill,-5,-6);
+            t.FinishedSite(Kind.Sawmill,-5,-7);
             t.FinishedSite(Kind.Farm,-5,0);
             t.FinishedSite(Kind.Quarry,0,-4);
             t.FinishedSite(Kind.Windmill,2,3);
             t.FinishedSite(Kind.Bakery,-2,5);
             // The guest trial puts its four deeper homes on the level western strip.
             var homes=familyHomes==4
-                ? new[]{(-5,-2),(-8,-2),(-8,6),(-8,2),(1,6),(-8,9),(-4,-9),(-8,-9),(-8,-6),(0,9)}
-                : new[]{(1,6),(-8,9),(-4,-9),(-8,-9),(-4,-2),(-8,-5),(-8,-1),(-8,6),(0,9),(-8,3)};
+                ? new[]{(-5,-2),(-8,-2),(-8,6),(-8,2),(1,6),(-8,9),(-4,-10),(-8,-9),(-8,-6),(0,9)}
+                : new[]{(1,6),(-8,9),(-4,-10),(-8,-9),(-4,-2),(-8,-5),(-8,-1),(-8,6),(0,9),(-8,3)};
             foreach(var (x,z) in homes)
                 t.FinishedSite(familyHomes-- > 0 ? Kind.FamilyCottage : Kind.Cottage,x,z);
             t.FillHomes();

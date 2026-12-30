@@ -66,9 +66,14 @@ static class DecisionChecks
         var assigned=t.Workers.Single(w=>w.SiteIndex==2 && w.Task==Work.FetchFood);
         Check(assigned.PickupX==first.X && t.Observation.Saw(2,Town.FoodOption.Reserved),
             "The second farm must see the first carrier's claim");
+        // Capture the reserved mill before releasing it in the same step. A route
+        // change in the busy village should not remove this regression case.
+        t.Observation.Begin(t);
         assigned.GoHome();
         Check(t.ReceiverForTest(second)==2 && t.Observation.Saw(2,Town.FoodOption.Selected),
             "Released mill must be immediately available");
+        Check(t.Observation.FirstMismatch==(t.Day,t.DayTick,2,true,false),
+            "A live mill release must supersede its start-of-step reservation");
         t.HaulPriority=2;
         Check(t.ReceiverForTest(second)==2 && t.Observation.Saw(2,Town.FoodOption.Priority),
             "Priority must be distinguishable from ordinary selection");
@@ -124,11 +129,7 @@ static class DecisionChecks
             "Trace capacity changed the observations");
         for(int i=0;i<small.Count;i++) Check(trace.Records[i]==small.Records[i],"Lost the first decisions");
         if(scenario=="rush")
-        {
             Check(small.Dropped>0 && small.Count==2,"Trace never saturated");
-            Check(trace.Mismatches>0 && trace.FirstMismatch==(1,2508,6,true,false),
-                "Expected the live mill release at day one tick 2508");
-        }
         Console.WriteLine($"{scenario} changed={trace.Changed} during={trace.During} queries={trace.Queries} stale={trace.Mismatches} retained={trace.Count} dropped={trace.Dropped}");
     }
 

@@ -78,8 +78,8 @@ namespace Hills
         {
             foreach(var s in t.Sites)
                 if(s==null || (uint)s.Facing>3 || (s.Kind==Kind.Hall && s.Facing!=0 && !t.InvitationSent) || !RoomVisit.Valid(s) ||
-                    !t.YardInBounds(s.X,s.Z,s.Kind,s.Facing) ||
-                    !t.LevelYard(s.X,s.Z,s.Kind,s.Facing) || s.Beds==null || s.Stores?.Length!=ProductionCatalog.GoodSlots || !Enum.IsDefined(typeof(Kind),s.Kind)) return false;
+                    !t.YardInBounds(s.X,s.Z,t.PlotKindFor(s),s.Facing) ||
+                    !t.LevelYard(s.X,s.Z,t.PlotKindFor(s),s.Facing) || s.Beds==null || s.Stores?.Length!=ProductionCatalog.GoodSlots || !Enum.IsDefined(typeof(Kind),s.Kind)) return false;
             if(!t.ValidCabin() || !t.ValidSiteNumbers()) return false;
             if(t.LanternCount()>(t.CabinSearched ? 1 : 0)) return false;
             if(t.FreeHammers<0) return false;

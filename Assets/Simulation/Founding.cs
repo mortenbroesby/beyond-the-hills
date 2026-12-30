@@ -177,8 +177,8 @@ namespace Hills
                 var hall=Sites[0];
                 if(!FoundedVillage) return hall.X==0 && hall.Z==0;
                 return Map==Valley.Meadow && Mode is Difficulty.Normal or Difficulty.Easy && !PackedSupper && Adults>=2 &&
-                    Adventurer==Player && !hall.Suspended && YardInBounds(hall.X,hall.Z) &&
-                    Known(hall.X,hall.Z) && !RiverStrip(hall.X,hall.Z) && LevelYard(hall.X,hall.Z) &&
+                    Adventurer==Player && !hall.Suspended && YardInBounds(hall.X,hall.Z,Kind.Hall,hall.Facing) &&
+                    Known(hall.X,hall.Z) && !RiverStrip(hall.X,hall.Z) && LevelYard(hall.X,hall.Z,Kind.Hall,hall.Facing) &&
                     CarriedGrain==0 && CampGrain==0 && PersonalFish==0 && GrilledFish>=0 &&
                     Porridge>=0 && Porridge<=StartingGrain+PartyGrain && MealsEaten>=0 && Wakes>=0 && Wakes<Day && ValidFoundingWork() && ValidFavour();
             }
@@ -195,8 +195,10 @@ namespace Hills
             }
             else if(!SoloCabin && (Sites.Count!=(InvitationSent && Sites.Count==2 && Sites[1].PersonalHome ? 2 : 1) ||
                 Sites[0].Kind!=Kind.Hall || !Sites[0].Suspended || Sites[0].Progress!=0)) return false;
-            return YardInBounds(StopX,StopZ) && Known(StopX,StopZ) && !RiverStrip(StopX,StopZ) &&
-                LevelYard(StopX,StopZ) && !PlotIn(Yard(StopX,StopZ));
+            Kind? kind=InvitationSent ? Kind.Hall : null;
+            int facing=InvitationSent ? Sites[0].Facing : 0;
+            return YardInBounds(StopX,StopZ,kind,facing) && Known(StopX,StopZ) && !RiverStrip(StopX,StopZ) &&
+                LevelYard(StopX,StopZ,kind,facing) && !PlotIn(Yard(StopX,StopZ,kind,facing));
         }
     }
 }

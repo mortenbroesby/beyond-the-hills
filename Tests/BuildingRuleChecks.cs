@@ -10,7 +10,7 @@ static class BuildingRuleChecks
             // Approved yard, room, storeys, beds, outdoor access and price before extraction.
             var expected=kind switch
             {
-                Kind.Hall          => (3,3,13,11,1,0,false,1,0),
+                Kind.Hall          => (3,4,13,12,1,0,false,1,0),
                 Kind.Woodcutter    => (3,3,11, 9,1,0,true, 1,0),
                 Kind.Sawmill       => (5,3,19, 9,1,0,true, 3,1),
                 Kind.Quarry        => (3,3,11, 9,1,0,true, 1,0),
@@ -47,13 +47,13 @@ static class BuildingRuleChecks
                 var yard=Town.Yard(0,0,kind,facing);
                 if(yard.Width!=width*Town.Subdivisions || yard.Height!=depth*Town.Subdivisions)
                     throw new Exception($"Rotated yard {kind} {facing}");
-                if(kind==Kind.FamilyCottage)
+                if(kind is Kind.FamilyCottage or Kind.Hall)
                 {
                     int x=Town.GateX(0,facing,kind), z=Town.GateZ(0,facing,kind);
                     var body=Town.Body(0,0,facing,kind);
                     if(Math.Abs(x)+Math.Abs(z)!=1 || body.Contains(Town.Fine(x),Town.Fine(z)) ||
                         !body.Contains(Town.Fine(-2*x),Town.Fine(-2*z)))
-                        throw new Exception($"Family cottage rear row or open gate {facing}");
+                        throw new Exception($"{kind} rear row or open gate {facing}");
                 }
                 (width,depth)=(depth,width);
             }

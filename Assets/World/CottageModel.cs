@@ -119,7 +119,7 @@ namespace Hills
             {
                 HallFoundation();
                 float scale=2*x/HallSpan;
-                for(int i=0;i<vertices.Count;i++) vertices[i]=(vertices[i]-HallDatum)*scale;
+                for(int i=0;i<vertices.Count;i++) vertices[i]=(HallPoint(vertices[i])-HallDatum)*scale;
             }
             var colours=RoomColours(room);
             Block(0,-.17f,0,x*2+.2f,.28f,z*2+.2f,Bark);
