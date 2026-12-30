@@ -274,8 +274,12 @@ namespace Hills
                     world.TurnRoom(1);
                     AdvanceRoom(0);
                     for(int cell=0;cell<visit.Cells;cell++)
-                        if(visit.ItemAt(cell)==Furnishing.Store && world.FurnitureCell(visit,world.ChestLidPixel(cell))!=cell)
-                            throw new Exception($"Hall chest {cell} lost its lid at turn {step-20}");
+                    {
+                        if(visit.ItemAt(cell)!=Furnishing.Store) continue;
+                        for(int edge=-1;edge<=1;edge++)
+                            if(world.FurnitureCell(visit,world.ChestLidPixel(cell,edge*.34f))!=cell)
+                                throw new Exception($"Hall chest {cell} lost lid edge {edge} at turn {step-20}");
+                    }
                     Shot("Council"+(step-20));
                     break;
                 case 25:
