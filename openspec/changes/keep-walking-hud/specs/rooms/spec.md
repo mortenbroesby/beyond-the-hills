@@ -19,4 +19,5 @@ The hall and windmill SHALL retain the outdoor personal HUD when crossing their 
 
 #### Scenario: Approach scenery
 - **WHEN** a walking visitor crosses the threshold
-- **THEN** the cached scenery aligns with the approach without the village inspector's blur or vignette
+- **THEN** the live scenery aligns with the approach without the village inspector's blur or vignette
+- **AND** other residents remain in view while the visitor appears only once

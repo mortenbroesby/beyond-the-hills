@@ -3,3 +3,4 @@
 - [ ] 1.2 Preserve storage, pack, placement and return actions.
 - [ ] 1.3 Check hall and mill in the packaged player and review full-screen captures.
 - [ ] 1.4 Match approach scenery and verify the current River Meadow HUD on both sides.
+- [ ] 1.5 Verify live surroundings during personal visits and restoration on exit.
