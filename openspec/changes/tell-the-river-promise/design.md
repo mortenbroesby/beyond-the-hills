@@ -22,3 +22,5 @@ The owner prefers to find the boat at the destination. After the last painting, 
 
 ## Owner revision · The Village We Drew
 This replaces the previous shot list. Use the corrected full-length goodbye, easing towards the friends’ faces and hands. Reuse the two three-panel sheets per orientation in chronological order. Frame the drawing independently for wide screens. Let it linger before revealing Runa on foot with the boat behind her. Remove rowing cues. Leave the established music, landing and decision 27 controls intact.
+
+The owner requested a closer likeness for Runa on the left of the farewell. Keep the staging and use the illustrated cast and letter scene as references.
