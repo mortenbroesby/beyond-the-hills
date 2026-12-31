@@ -215,3 +215,7 @@ A player who traded by skiff should know the lot is gone from the journal, even 
 ### Inspect the trail on arrival
 
 The first player replay left Runa in the trees without a clue on screen. Offer a way to inspect Rowan Pass from the world at the end of the marked route.
+
+### A return walk with a neighbour
+
+Decisions 03, 14, 19 and 27. After opening Rowan Pass the player can put the village to use on the return visit. Sleep at the Lantern, ship timber, craft a hammer at the hall and ask an available neighbour to help sign the marker. Give the pair a lasting shared credit at the pass. Make the time away from the workforce visible and voluntary.

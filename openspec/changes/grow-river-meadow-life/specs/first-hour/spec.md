@@ -44,3 +44,27 @@ After surveying the watchtower Runa SHALL be able to open a pass by travelling t
 - **WHEN** Runa stops at the far end after the survey
 - **THEN** the nearby discovery action opens the pass choice and remains available to revisit after marking
 - **AND** arrival, inspection and leaving keep the pack unchanged
+
+### Requirement: Return to Rowan Pass together
+
+The marked pass SHALL offer a voluntary return walk from the hall with an available neighbour and a hammer.
+
+#### Scenario: An invitation with a cost in time
+- **WHEN** Runa equips a hammer at the hall and confirms a named free neighbour on a connected route with sufficient daylight
+- **THEN** both travel on foot and the neighbour is unavailable for another job
+- **AND** a missing hammer, stale invitation, blocked route or second invitation sends nobody else and charges nothing
+
+#### Scenario: Interrupted walk
+- **WHEN** the player changes roles and restores the same build on the way
+- **THEN** the same neighbour continues with the remaining wait and cannot be duplicated by a malformed save
+- **AND** cancellation, lost access or timeout sends the neighbour home without signing or moving Runa on their behalf
+
+#### Scenario: Two names on the marker
+- **WHEN** Runa and her neighbour reach their separate places at the pass
+- **THEN** only an explicit confirmation with the hammer equipped signs both names and starts the return to the hall
+- **AND** the same tool remains equipped, the credit persists through recovery and no second signing or trade bonus is possible
+
+#### Scenario: Prepare in the village
+- **WHEN** a player uses the inn, skiff freight and hall crafting on a return journey
+- **THEN** a packaged replay demonstrates the lodging, cargo transfer, actual tool payment and accompanied walk through handoff and recovery
+- **AND** solo visits remain possible without these preparations
