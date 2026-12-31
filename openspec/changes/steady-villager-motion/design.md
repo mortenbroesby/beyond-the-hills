@@ -17,3 +17,7 @@ Ease visible movement and bound rotation for residents and workers, including ex
 ## Crowded returns
 
 Decisions 17, 18 and 27. Trace actual foot positions, movement and task transitions in the 32-neighbour village. Address the cause at arrival or standing-place selection. Preserve the route grid, decorative roads, player input, fixed tick pacing, wall clearance, and the original opening group. No new saved queues. Compare crowded mornings and the separate stress fixture, same-build replay, Village Lab openings and Mac player views. Keep transient encounters distinct from villagers stuck together.
+
+## Distance-driven village walk
+
+The fitted cast uses VillageMotion, while the existing shared cap advances only 0.95 cycles per valley second at 2.22 tiles per valley second. Measure forward ankle travel through the planted frames and use it to translate visible ground displacement into cycle phase, accounting for height. Bound crowded corrections and accelerated play. Keep Runa’s separate clips, idle, work and reduced-motion behaviour. Verify planted travel on the loaded rig and compare moving player footage before accepting the change.
