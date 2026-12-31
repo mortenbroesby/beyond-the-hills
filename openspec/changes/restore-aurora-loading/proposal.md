@@ -26,3 +26,6 @@ The owner wants the lamp closer to its original painted appearance while retaini
 The owner wants more glowing points scattered across the night painting while keeping the softer lamp.
 
 The owner refined this choice to keep the scattered fireflies but remove sparks rising from the glass.
+
+## Continuous phone sky
+Remove the visible horizontal cut across the northern lights on tall phones. Preserve the painting, the ten-percent framing shift, control anchors and loading time.

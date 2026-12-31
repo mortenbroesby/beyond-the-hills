@@ -32,3 +32,11 @@ Chrome startup recovery passed with both banks in view at six sizes, including r
 - [x] Verify that only the halo flickers at the lamp and the separate bank fireflies remain.
 
 Chrome recovery now asserts that flicker is the sole animation at the lamp while independent fireflies wander. Verified the preview in both phone orientations and on desktop, with no animations in reduced motion.
+
+## Continuous phone sky
+- [x] Reproduce the moving cut with the real painting and add a browser regression check.
+- [x] Feather the aurora, inspect tall phone, landscape and desktop, and check rotation, reduced motion and retry.
+
+Chrome, 390×844, 3× pixel density. The bright sweep cut horizontally through the aurora at 30% of the viewport. The animated mask now ends at 28.5%. The regression in `node Tools/recover-web.cjs` failed on the old loader and passed three times with the fix, including interrupted loads and retry. Compared both extremes on the real portrait art, allowing two levels of channel rounding.
+
+Reviewed the current stylesheet with the local WebGL 1.0.99993 export at 390×844, 430×932, 320×568, 844×390 and 1280×720, rotating back to portrait and checking reduced motion. The sky is continuous, the music button stays at the upper safe edge and progress and version remain grouped along the bottom. The daylight menu appeared after releasing the download. No joystick on this screen. Physical iOS and Safari untested.

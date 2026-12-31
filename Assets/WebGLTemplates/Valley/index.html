@@ -28,7 +28,9 @@ output{--sky:url("Build/DuskWide.jpg");overflow:hidden;display:flex;align-items:
  output{background-position:center,center calc(50% + 10dvh)}
  output::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:var(--sky) center/cover;clip-path:inset(0 0 80%);transform-origin:top;transform:scaleY(1.5)}
- output .aurora{scale:1 1.5;transform-origin:top;clip-path:inset(0 0 80%)}
+ /* The moving copy must fade before the 20% crop joins the still painting.
+    Its mask ends at (6% + 13%) × 1.5 = 28.5% of the viewport. */
+ output .aurora{scale:1 1.5;transform-origin:top;--sky-radius:13%}
  output .painting{margin-top:10dvh}
 }
 /* Move a soft patch of the painted aurora. Both layers share the same
@@ -36,8 +38,8 @@ output{--sky:url("Build/DuskWide.jpg");overflow:hidden;display:flex;align-items:
 @media(prefers-reduced-motion:no-preference){
  .aurora{position:absolute;inset:0;pointer-events:none;
   background:var(--sky) center/cover;
-  -webkit-mask-image:radial-gradient(ellipse 32% 26% at 50% 6%,#000 38%,transparent);
-  mask-image:radial-gradient(ellipse 32% 26% at 50% 6%,#000 38%,transparent);
+  -webkit-mask-image:radial-gradient(ellipse 32% var(--sky-radius,26%) at 50% 6%,#000 38%,transparent);
+  mask-image:radial-gradient(ellipse 32% var(--sky-radius,26%) at 50% 6%,#000 38%,transparent);
   transform-origin:50% 8%;animation:aurora 9s ease-in-out infinite alternate}
  @keyframes aurora{
   from{transform:translateX(-.36%) skewX(-1deg);opacity:.62}
