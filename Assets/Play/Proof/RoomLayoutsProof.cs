@@ -611,6 +611,7 @@ namespace Hills
                 world.Refresh(0,true);
                 EnterRoom(house);
                 world.StepSill(.3f,false);
+                AdvanceRoom(0);
                 if(panel!=Panel.Room || visit.Feet!=visit.Door+index*RoomVisit.DoorSpacing ||
                     visit.Count!=(house.Kind==Kind.Longhouse ? 7 : 3) || !RoomVisit.Valid(house))
                     throw new Exception("Wrong landing "+house.Kind+" "+index);
@@ -667,6 +668,7 @@ namespace Hills
                 world.Refresh(0,true);
                 EnterRoom(house);
                 world.StepSill(.3f,false);
+                AdvanceRoom(0);
                 if(panel!=Panel.Room || visit.Count!=house.HomeBeds+1 || !RoomVisit.Valid(house))
                     throw new Exception("Furnished home and usable entrance");
             }
@@ -1132,6 +1134,7 @@ namespace Hills
                 world.Refresh(0,true);
                 EnterRoom(oven);
                 world.StepSill(.3f,false);
+                AdvanceRoom(0);
                 if(!WalkingHud || world.View.enabled || BuildingActivity()!=null)
                     throw new Exception("Idle oven");
                 toast="";
@@ -1291,6 +1294,8 @@ namespace Hills
                 case 426:
                     StartValley(saved);
                     EnterRoom(town.Sites[1]);
+                    world.StepSill(.3f,false);
+                    AdvanceRoom(0);
                     if(panel!=Panel.Room || !WalkingHud || visit.Beds!=2 || visit.Count!=3)
                         throw new Exception("Room restore");
                     town.DayTick=Town.NightTick;

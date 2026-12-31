@@ -59,6 +59,7 @@ namespace Hills
         bool CanAddChest => visit.House.RoomOrder==Furnishing.None && visit.Count<RoomVisit.Limit;
         void StartChestPlan()
         {
+            if(visit.House.PersonalHome) { roomServices=true; return; }
             CancelPlacement();
             placing=Furnishing.Store;
         }

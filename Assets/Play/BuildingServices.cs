@@ -28,9 +28,6 @@ namespace Hills
         // Two full-sized actions per page stay above the building controls on short screens.
         void FurnitureChoices(float x,float y)
         {
-            if(visit.Count==0 || selectedFurniture>=0 || placing!=Furnishing.None || usingRack ||
-                gardenPage || confirmSleep || visit.Ruin!=null || visit.Merchant ||
-                villageRoom && visit.House.RoomOrder!=Furnishing.None) return;
             int pages=(visit.Count+1)/2;
             furniturePage=Mathf.Min(furniturePage,pages-1);
             Card(x,y,364,59);

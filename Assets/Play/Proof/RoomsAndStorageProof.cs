@@ -126,6 +126,7 @@ namespace Hills
                     if(panel!=Panel.Room || world.View.enabled || !WalkingHud) throw new Exception("Missing cottage cutaway");
                     if(visit.Count!=3) throw new Exception("Cottage furnishings");
                     world.StepSill(.3f,false);
+                    AdvanceRoom(0);
                     Shot("CottageFurnished");
                     frame=419;
                     return ProofAction.Hold;

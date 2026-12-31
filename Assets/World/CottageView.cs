@@ -176,6 +176,7 @@ namespace Hills
             {
                 var wall=roomWalls[i];
                 SetModel(wall,new BuildingModel().RoomWall(room,i));
+                wall.gameObject.SetActive(Vector3.Dot(inside.transform.forward,wall.forward)>.0001f);
                 wall.localPosition=wall.forward*(i%2==0 ? HalfDepth : HalfWidth);
             }
         }

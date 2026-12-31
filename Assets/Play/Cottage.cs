@@ -560,7 +560,15 @@ namespace Hills
             if(house.Levels>1 && Button(x+248,16,55,"Floor",true,
                 still && placing==Furnishing.None && !confirmSleep,14))
                 SwitchRoomLevel((visit.Level+1)%house.Levels);
-            if(ManagingBuilding || roomServices || villageRoom && visit.House.IsHome) FurnitureChoices(x,H-(house.PersonalHome && !town.SoloJourney && !house.CabinFurnished ? 136 : 190));
+            if((ManagingBuilding || roomServices || villageRoom && house.IsHome) && visit.Count>0 &&
+                selectedFurniture<0 && placing==Furnishing.None && !usingRack && !gardenPage && !confirmSleep &&
+                visit.Ruin==null && !visit.Merchant && (!villageRoom || house.RoomOrder==Furnishing.None))
+            {
+                bool beside=W>=760;
+                if(beside) x+=186;
+                FurnitureChoices(beside ? x-372 : x,beside ? H-72 :
+                    H-(house.PersonalHome && !town.SoloJourney && !house.CabinFurnished ? 136 : 190));
+            }
             bool cottage=house.IsHome;
             bool canFurnish=house.RoomOrder==Furnishing.None && still && visit.Count<RoomVisit.Limit;
             bool bed=selectedFurniture>=0 && visit.ItemAt(selectedFurniture)==Furnishing.Bed;
