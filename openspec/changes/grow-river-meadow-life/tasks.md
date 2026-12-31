@@ -720,3 +720,9 @@ Advance to day 3 at 07:00 with idle help suppressed during the skip. Walk back a
 **Scope.** The proof drives player actions and advances the clock. It supplies two logs for the second repair and shipment and one for the marker. It walks directly to the watchtower, inn and hall, opens the inn and pack panels and orders the solo hall by simulation command. The skiff carries freight. Runa walks. The marker is recorded in the pass card. No new terrain model.
 
 **Review.** Packaged Mac checks at 390×844, [844×390](../../../captures/RowanPass/return-walk844.jpg) and [1280×720](../../../captures/RowanPass/return-walk1280.jpg) passed from both openings. [Waiting](../../../captures/RowanPass/solo-return844.jpg) and [returning](../../../captures/RowanPass/solo-return1280.jpg) keep controls inside the card. The pass action sits above the field kit. Trees can screen one walker from some of the eight tested bearings. Free rotation reveals the pair. In `dock`, the mobile steering base stays at lower left through rest, drag and release before and after founding. No hardware phone or Web run in this slice. This completes 5.1.3 and story 5.1 together with the prior mill, smith, crop, family, harbour and pass checks. The six discovery journeys remain open.
+
+### Stone circle · 5.2.1 and 5.2.2
+
+- [ ] Circle 1 Derive the local seven-day reading from the calendar. Remember and validate one gift day across both outcomes, both calendars and season boundaries.
+- [ ] Circle 2 Show a seasonal clue, a local reading, the two original gifts and a way back after either choice. Preserve Back and support leaving empty-handed. Open the circle and pass by kind from the local action.
+- [ ] Circle 3 Walk away, compare choices from a shared checkpoint, replay across a season and inspect phone portrait, landscape and desktop. Keep the parent tasks open for the other five places.

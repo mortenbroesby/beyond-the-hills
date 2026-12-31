@@ -355,3 +355,7 @@ Only on confirmation at the marker with both present does Runa use her hammer to
 ### Waiting at the marker
 
 Return to the map to wait because rumour cards pause the simulation. Treat a stopped Runa at the marker with an active pass companion as occupied in both roles. Calendar time and the guest deadline continue. Once the invitation ends or Runa leaves, use the normal idle timer again.
+
+### Stone circle · first of six places
+
+Use the pine stone and its existing ring in River Meadow. Keep the two permanent, mutually exclusive gifts. Give the player a seasonal reason to visit even after the gift. At the stones, read the first rain or snowfall over the coming seven days, using the same calendar and weather function as the valley. Offer a specific use for the reading, such as a wet midday trout trip, and distinguish rain from snow. Nobody receives supplies for viewing the forecast. Record the day a gift was accepted so a later visit can contrast that season with the present. The journal keeps a route back to the quiet stones. Route nearby actions for the stone and pass by landmark kind so more leads cannot redirect them. Earlier generic scenarios retain their four leads.
