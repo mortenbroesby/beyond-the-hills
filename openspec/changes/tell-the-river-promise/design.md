@@ -29,3 +29,9 @@ Show the folded drawing itself in Runa’s hands, with aged paper, creases and a
 
 ## Childhood marks
 Use uneven crayon pressure, mismatched houses and two prominent self-portraits holding hands. Repeat the same identifying marks at the childhood table and the unfolded reveal. Retain the blue hills and red roof glimpsed in the fold. Limit the change to the illustrated sheets and evidence.
+
+## More time to read (11, 12, 27)
+
+Increase the solo film from 35.75 to 39.25 seconds (+9.79%). Give each of the four longer passages another 0.75 seconds and each shorter closing passage another 0.25 seconds at full opacity. Move the painting boundaries to 0, 6.25, 13, 19.75, 26, 32.75 and 37.5 seconds. Keep the existing caption entrances, fades, quiet holds, quarter second of black and 1.5 second bank reveal. Keep sound cues relative to their paintings and use the existing unscaled film clock. Preserve the four-second Skip timeout, immediate Skip action and bypass routes.
+
+Check the captions in the added reading windows and bracket the handoff in the packaged player. Cover the complete duration in the 20 fps recording route, including the first playable frame.
