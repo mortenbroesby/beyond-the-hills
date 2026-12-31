@@ -285,6 +285,7 @@ namespace Hills
                     SelectSite(5,true);
                     PressOrder(MapCommand.Enter);
                     if(!town.GuidingHero || panel!=Panel.Room) throw new Exception("Enter as Runa");
+                    GuestAction("Room");
                     Shot("Host");
                     break;
                 case 3:
@@ -306,6 +307,7 @@ namespace Hills
                     break;
                 case 6:
                     Back();
+                    GuestAction("Outside");
                     StartValley(saved);
                     if(town.Workers.FindAll(w=>w.Toasted).Count!=2) throw new Exception("Remember festival");
                     Open(Panel.Daily);
