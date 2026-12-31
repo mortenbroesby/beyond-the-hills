@@ -53,3 +53,4 @@ Integration with the restored outdoor pace (#699) exposed a windmill threshold c
 - [ ] 12. Check the revised floor and storage, then match the shell, doorway and furniture.
 - [ ] 13. Check walking distance in real time, then correct the shared indoor travel and stride.
 - [ ] 14. Compare packaged views and verify thresholds, recovery, controls and simulation.
+- [ ] 15. Check matching door heights, cutaway chest proportions and picking with the packaged player.

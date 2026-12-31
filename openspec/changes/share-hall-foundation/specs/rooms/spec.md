@@ -17,12 +17,12 @@ The hall SHALL retain one foundation design across personal entry, inspection an
 
 #### Scenario: Room behind the hall
 - **WHEN** a player places a hall at any bearing or starts with one
-- **THEN** it occupies five by six tiles extending behind the door, rejects overlapping use, preserves the front lane and exposes a 19 by 18 room with working chests and racks
+- **THEN** it occupies five by six tiles extending behind the door, rejects overlapping use, preserves the front lane and exposes a 17 by 16 room with working chests and racks
 - **AND** ordinary parcels keep their previous extent
 
 #### Scenario: Approaching the landmark
 - **WHEN** a resident walks through the enlarged hall and returns outside
-- **THEN** the outside building is approximately one and a half times the earlier width, height and depth, the steps meet the same floor and the door remains reachable
+- **THEN** the shell and its cutaway share the same dimensions, the steps meet the same floor and the door remains reachable
 - **AND** recovery preserves furniture on the extended floor without increasing stock or housing capacity
 
 #### Scenario: Supplies around the longer walls
@@ -45,3 +45,8 @@ The hall SHALL fit the same visitor inside and out and indoor travel SHALL use n
 - **WHEN** Runa crosses a clear floor in the hall or another building with running selected outside
 - **THEN** she walks at the outdoor walking rate relative to her height, with a distance-based gait and no indoor run
 - **AND** occupied cells remain blocked and exiting restores outdoor controls
+
+#### Scenario: Consistent scale across cutaways
+- **WHEN** a resident visits another cutaway building
+- **THEN** the chest lid is as high relative to the visitor as in the hall and selection follows the raised model
+- **AND** the inner and outer hall doors match in height and clear the visitor
