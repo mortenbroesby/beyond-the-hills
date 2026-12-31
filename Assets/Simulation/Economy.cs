@@ -28,7 +28,7 @@ namespace Hills
 
         internal DailyFlow Portions(int start,int end,Movement fresh) =>
             new DailyFlow(2*Opening+start,2*Closing+end,new Movement {
-                Made=2*Made+fresh.Made, Used=2*Used+fresh.Used, Trade=2*Trade, Personal=2*Personal });
+                Made=2*Made+fresh.Made, Used=2*Used+fresh.Used, Trade=2*Trade+fresh.Trade, Personal=2*Personal });
     }
 
     [Serializable]

@@ -80,7 +80,7 @@ namespace Hills
             bool fire=w.Task==Work.Bonfire;
             // Scheduled windows include the walk. Celebration visits count time on site.
             if(Walk(w,fire ? BonfireX : SquareX,fire ? BonfireZ : SquareZ))
-                w.Status=fire ? "Telling stories by the fire" : Gathering ? "Dancing at the first gathering" : VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
+                w.Status=AtFair(w) ? Specialty(FairHost).Activity : fire ? "Telling stories by the fire" : Gathering ? "Dancing at the first gathering" : VisitorWaiting ? "Meeting "+VisitorName : "Chatting in the square";
             else if(!w.TimedOuting) return;
             if(--w.Timer<=0) w.GoHome();
         }

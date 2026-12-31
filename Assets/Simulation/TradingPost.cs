@@ -149,6 +149,7 @@ namespace Hills
                 Take(good,1);
                 if(good==OrderGood && OrderLeft>0) OrderSales++;
                 PostSales++;
+                RecordExport(good);
             }
             Today.Goods[(int)good].Trade+=buy ? 1 : -1;
             return true;

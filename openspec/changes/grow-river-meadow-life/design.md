@@ -417,3 +417,9 @@ Use the same mill, crew and two logs from a shared checkpoint. Identify the actu
 The motor panel currently reports no supply during a staffed cut and hides feeder progress while waiting. Show the current operator and hand fallback, or the percentage held while the feeder waits. Preserve the millwright drive, idle, paused, missing-input and collection states. Keep the existing panel, equipment prices and confirmations.
 
 The manual return capture showed the installation offer during an active cut. Keep the operator visible after motor recovery. The powered speed comes from the current batch, so display the actual drive ratio, including waterwheel assistance, and use the worker’s locked boost for an active Millwrights cut. Verify the interrupted timer immediately before and after the disconnect and after recovery.
+
+## M7.1.1 · District exports
+
+Use the existing fisher hut, farm, sawmill, warehouse and quarry as the visible anchors of fishing, farming, forestry, trading and industry. Count smoked fish, grain, planks, stone freight and copper sold at the fixed post respectively. A finished, unsuspended workplace vouches for the export, regardless of the supply route. This measures trade, not provenance. Use ordinary prices and reservations. Add one explicit smoked serving for one coin within the four sales, including its movement in food accounts.
+
+Two qualifying sales establish a reputation. Only a higher total replaces it. A leading sale invites one pair at the next free public break, at most once per day. Coalesce invitations and keep a late one until a free day. Fishing stories and timber songs use the fire when available, harvest dancing, merchant meetings and copper demonstrations use the square. Use the existing square as fallback. Preserve first celebration priority, spare hands and supper. Remember the event separately from later leadership changes. Reuse existing architecture, animation and controls.

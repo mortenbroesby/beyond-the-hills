@@ -869,3 +869,11 @@ Mac windows at 1280×720, 390×844 and 844×390 passed. Desktop `bridge-margin` 
 3. Rebuild the turbine. The first pair of boards takes exactly 30 remaining ticks. Remove the turbine before the next cycle. Check [blocked recovery](../../../captures/Sawyer/Collect.jpg) and restore [during collection](../../../captures/Sawyer/Hauling.jpg). Once both planks arrive, recover the idle feeder and motor. [Staff the treadle](../../../captures/Sawyer/Manual.jpg) and inspect [Supply routes](../../../captures/Sawyer/Delivered.jpg). Both branches finish with 12 planks stored, including the three from the recovered turbine. Four came from the two logs. The pole remains.
 
 **Power 3–3a and M6 acceptance.** Unity 6000.3.31f1 Mac `sawyer` and `dock` passed at 390×844, 844×390 and 1280×720. The lower drive panel keeps the status, disabled recovery controls and Back together. The phone joystick base stays on the lower-left edge through rest, drag and release before and after founding. Desktop `wind-power`, `utility-yards`, `mill-queue`, `bridge-margin` and `recovery` passed. No hardware phone or Web run. With #665, #666 and #667 this closes M6. Next is the five districts comparison in 7.1.1.
+
+### 7.1.1 · District exports
+
+- [x] District 1 · Account for five exports, leadership, public breaks and restore. Test failed sales, missing workplaces, ties, supper and first gathering priority.
+- [ ] District 2 · Show standings, conditions, smoked sale and public gathering in play. Inspect the complete screens with mouse and both phone layouts.
+- [ ] District 3 · Fork one Meadow into five working districts, verify architecture, stock and attendance in the packaged player and publish matched evidence.
+
+**District 1 evidence.** `dotnet run -c Release --project Tests -- --district` forks seed 9 at the post. With workplaces and stock staged, two residents reached fishing stories at tick 1981 and copper samples at 2418 on day one. Harvest dancing and merchant meetings started at 498 and timber songs at 541 on day two. The checks include rejected fifth sales with stock left, food movement, staffing, a leadership change during a gathering, a return to a tie, first celebration priority and checkpoint rejection. The player controls and architecture comparison remain open.

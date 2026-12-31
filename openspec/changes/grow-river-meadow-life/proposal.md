@@ -260,3 +260,7 @@ As a planner I want to know whether a second log per trip, a practised cutter or
 ### A sawyer off the grid · 6.2.2
 
 As mayor I want to know what a motor changes, what a feeder frees the sawyer to do and how to finish my boards safely after a power cut.
+
+## M7.1.1 · A name earned at the post
+
+Let decisions 07–09, 13 and 15 show through five different skylines, cargoes and outings from one Meadow. Count goods that actually leave a founded village with the matching workplace. Keep the existing first gathering and its gifts independent.
