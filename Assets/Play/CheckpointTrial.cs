@@ -83,6 +83,10 @@ namespace Hills
 #if UNITY_WEBGL
                 return new Uri(Application.absoluteURL).Query switch
                 {
+                    "?checkpoint=calendar" => "calendar",
+                    "?checkpoint=week" => "week",
+                    "?checkpoint=crowd" => "crowd",
+                    "?checkpoint=winter" => "winter",
                     "?checkpoint=cost" => "cost",
                     "?checkpoint=write" => "write",
                     "?checkpoint=latest" => "latest",

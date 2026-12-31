@@ -548,7 +548,8 @@ namespace Hills
         {
             if (CheckpointTrial.Phase is string phase)
             {
-                if(phase=="cost") yield return CheckpointCost();
+                if(phase=="calendar" || Array.IndexOf(CalendarTrial.Routes,phase)>=0) yield return CalendarProfile(phase);
+                else if(phase=="cost") yield return CheckpointCost();
                 else CheckpointTrial.Run(phase);
 #if !UNITY_WEBGL
                 Application.Quit();

@@ -1,4 +1,4 @@
-#if VALLEY_PROOF || !UNITY_5_3_OR_NEWER
+#if VALLEY_PROOF || VALLEY_PROFILE || !UNITY_5_3_OR_NEWER
 using System;
 
 namespace Hills

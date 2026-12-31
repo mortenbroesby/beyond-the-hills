@@ -471,3 +471,9 @@ Observe each of the original eight by stable identity during work, around supper
 ### Leaving the hall for a harvest
 
 Trace the visible position as well as the logical route. Address trapping in the local spacing pass. Preserve the movement limit, walls, stationary residents, route, payments and tick deadlines. Check the original crowded departure in both forks and inspect the field and the return load in play.
+
+### Calendar recovery across players
+
+Use the existing performance players and checkpoint store with isolated trial prefixes. Start with documented legal fixtures. Follow eight adults for a complete week, run through a winter, confirm a builder succession and exercise the full 32-resident settlement. Disclose any prepared calendar, stock, family history or stress state. Advance ordinary simulation ticks in batches and check the actual roster, households, food, heating and builder records. Show the village in play at representative milestones.
+
+Start fresh processes on Mac and separate browser launches with the same temporary profile on Web. Compare resumed outcomes with the uninterrupted simulation. Use otherwise valid encoded foreign-build data to test fallback to a valid same-build slot and refusal when neither matches. Keep normal saves untouched. Use 1280×720, 390×844 and 844×390 and record layout, local player revision and limitations. Keep browser testing on loopback.
