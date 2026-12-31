@@ -10,8 +10,8 @@ namespace Hills
             return (tower.X+System.Math.Sign(tower.X)*12,tower.Z);
         }
 
-        public bool AtPass => OnFoot && LookoutSurveyed &&
-            (Parent(Fine(Workers[Controlled].X)),Parent(Fine(Workers[Controlled].Z)))==PassEnd();
+        bool AtPassEnd(Worker w) => LookoutSurveyed && (Parent(Fine(w.X)),Parent(Fine(w.Z)))==PassEnd();
+        public bool AtPass => OnFoot && AtPassEnd(Workers[Controlled]);
 
         public bool MarkPass()
         {

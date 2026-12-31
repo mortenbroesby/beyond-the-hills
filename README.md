@@ -473,6 +473,10 @@ As Runa, bring one log in your pack. Open **Journal → River lamp → Explore r
 
 At the far end choose **Inspect pass** above the work controls. [Mark the pass](captures/RowanPass/Choice.jpg) with the log or leave it for another day. You can do this before founding a village. Once you have a hall and a river craft, compare [the ordinary road](captures/RowanPass/OldRoad.jpg) with [the marked pass](captures/RowanPass/Relay.jpg) in Offers. Each new order checks the route through the tower to the hall. If access is blocked, the merchant takes the old road. An order already underway keeps its route.
 
+**Come back with a neighbour.** Get two planks from the sawmill or trade a log by [skiff](#river-harbour). A bed at the Lantern Inn lets you start early. At the hall gate choose **Pack → Craft → Hammer**. The forge uses planks in your pack first. With the hammer equipped, reopen Rowan Pass in the journal. If the route is clear and a neighbour has time to walk there and back, [invite them](captures/RowanPass/Invite.jpg) or choose **Walk alone**.
+
+If you switch to the village, your neighbour keeps walking. Take control of Runa again and reopen Rowan Pass to catch up or send them home. At the marker choose **Inspect pass**. If you arrive first, choose **Wait on map** and inspect again when your neighbour arrives. **Sign and walk home** records [both names](captures/RowanPass/Signed.jpg) and starts the trip home. You keep the hammer.
+
 ### Great Stave Hall
 
 **Developer scenario.** Try the opening in a temporary autumn village. The [board](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/OpeningChoice.png) shows one missing stone and the reason Quarry #7 stopped. Choose one route.

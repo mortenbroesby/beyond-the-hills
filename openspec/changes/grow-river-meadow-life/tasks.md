@@ -47,10 +47,10 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 
 ## M5 · Runa changes the village and the village helps Runa (03, 05, 14–17, 25)
 
-- [ ] 5.1 As Runa I can establish lasting routes by helping people.
+- [x] 5.1 As Runa I can establish lasting routes by helping people.
   - [x] 5.1.1 Extend the repaired mill agreement to voluntary recurring grain and flour trips. Test shortages, cancellation and ownership in both directions.
   - [x] 5.1.2 Befriend a smith, teach a local apprentice, introduce a discovered crop and welcome a family helped on the trail. Verify lasting changes after handoff.
-  - [ ] 5.1.3 Restore a harbour and open a pass. Demonstrate fishing and trade traffic. Return with village-made equipment, lodging, transport and a companion.
+  - [x] 5.1.3 Restore a harbour and open a pass. Demonstrate fishing and trade traffic. Return with village-made equipment, lodging, transport and a companion.
 - [ ] 5.2 As an explorer I can leave a discovery alone or change its future.
   - [ ] 5.2.1 Author monastery, fishing community, ruined bridge, medicinal woodland, winter village and seasonal stone circle with clues and distinct rewards.
   - [ ] 5.2.2 Support inspection and at least two meaningful outcomes per place. Revisit after a season and prevent duplicate rewards.
@@ -617,7 +617,7 @@ The replay advances the simulation for travel and dawn. After the cousins meet a
 - [x] Harbour 3 Show the two repair choices, cost and crossing implications, cargo and travel from the world. Review the skiff at eight bearings and controls at three sizes.
 - [x] Harbour 4 Follow a timber load from collection to use. Compare elapsed time and storage pressure with walking. Demonstrate fishing and trade traffic.
 - [x] Pass 1 Open a mountain pass by choice and show its effects on connected trade.
-- [ ] Pass 2 Return with village-made equipment, lodging, transport and a companion. Verify in play after handoff and recovery.
+- [x] Pass 2 Return with village-made equipment, lodging, transport and a companion. Verify in play after handoff and recovery.
 
 **Harbour 1–2 simulation evidence.** Run `dotnet run -c Release --project Tests -- --harbour`. The two openings and both terrain choices passed. On seed 9 Runa walked to (7,16) and (16,31). The tests pay one personal log per landing, hold the hall balance steady during repair, reserve both ends and check the same legal bridge suggestion before and after. No current bridge site fits the bend. The test injects spans and pending orders on rows 14, 22 and 33 to exercise the two-tile margins and channel independently of the straight-reach filter. It checks sauna conflicts in both orders.
 
@@ -702,9 +702,21 @@ Advance to day 3 at 07:00 with idle help suppressed during the skip. Walk back a
 ### Equipped return · Pass 2
 
 - [x] Return 1 Implement and test invitation, separate routes, safe recall, signing, homecoming and checkpoint rules in the simulation.
-- [ ] Return 2 Offer the named walk, early return and joint signing in the pass card. Show the signers on revisiting.
-- [ ] Return 3 Play the prepared return with lodging, freight, hall crafting, role handoff and recovery. Inspect both openings, phone orientations, desktop and movement controls.
+- [x] Return 2 Offer the named walk, early return and joint signing in the pass card. Show the signers on revisiting.
+- [x] Return 3 Play the prepared return with lodging, freight, hall crafting, role handoff and recovery. Inspect both openings, phone orientations, desktop and movement controls.
 
 **Return 1 · simulation.** Run `dotnet run -c Release --project Tests -- --rowan-pass`. On Normal seed 9 Runa surveyed the tower, opened the pass, came back to the hall and made a hammer with supplied village planks. The paired walk passed uninterrupted and through a role change and checkpoint. The neighbour has up to 1,300 ticks, including a 12-tick head start for Runa. The offer reserves walking time home before night. Tests cover refusal, cancellation, route loss, expiry, an unequipped hammer, signing once, homecoming and persistent credit. Review reproduced a manual staffing conflict. Both legs now exclude the guest from appointments and reject a save with conflicting work or a missing next step. Player controls and the combined journey remain open.
 
-- [ ] Return 3a Protect an early arrival from idle reassignment in either role. Verify the wait, cancellation and resumption of the idle clock before accepting Return 3.
+- [x] Return 3a Protect an early arrival from idle reassignment in either role. Verify the wait, cancellation and resumption of the idle clock before accepting Return 3.
+
+**Early arrival.** The first solo replay reached the marker ahead of Marta. The rumour card stops time. [Wait on map](../../../captures/RowanPass/Wait.jpg) closes it so Marta can arrive. That exposed another interruption. After 160 idle ticks Runa left to fish. The new `--rowan-pass` test reproduced Fishing, then passed with the rendezvous counted as occupied time. Both roles keep the guest timer running, and cancellation restores the idle clock on the next tick. The full Release suite passed.
+
+### Equipped return · player acceptance
+
+**Steps.** Run the packaged ProofMac player with `-valleyScenario solo-return` or `-valleyScenario return-walk` and a separate `-valleyProof` directory. Start River Meadow with hints off, alone or with a village. Repair both landings and send the skiff fishing, then trade a log for two planks on market day. Open Rowan Pass. Found the village if needed. Spend [the night at the Lantern](../../../captures/RowanPass/Bed.jpg). The next morning [craft a hammer](../../../captures/RowanPass/Hammer.jpg) at the hall. Both planks come from the skiff via Runa’s pack. Hall stock stays unchanged.
+
+**Choices.** At the hall, open Journal → River lamp → Explore rumours and find Rowan Pass. [Close, walk alone or invite Marta](../../../captures/RowanPass/Invite.jpg). Only the invitation sends [both travellers](../../../captures/RowanPass/Pair.jpg). Change roles, save, restore the same neighbour and timer, then [send her home](../../../captures/RowanPass/Recall.jpg) or rejoin her. On the solo branch Runa runs ahead via a waypoint. Wait on the map, [meet at the pass](../../../captures/RowanPass/Together45.jpg), [sign](../../../captures/RowanPass/Sign.jpg), save again and return to the hall. The journal [remembers both names](../../../captures/RowanPass/Signed.jpg). The hammer stays equipped.
+
+**Scope.** The proof drives player actions and advances the clock. It supplies two logs for the second repair and shipment and one for the marker. It walks directly to the watchtower, inn and hall, opens the inn and pack panels and orders the solo hall by simulation command. The skiff carries freight. Runa walks. The marker is recorded in the pass card. No new terrain model.
+
+**Review.** Packaged Mac checks at 390×844, [844×390](../../../captures/RowanPass/return-walk844.jpg) and [1280×720](../../../captures/RowanPass/return-walk1280.jpg) passed from both openings. [Waiting](../../../captures/RowanPass/solo-return844.jpg) and [returning](../../../captures/RowanPass/solo-return1280.jpg) keep controls inside the card. The pass action sits above the field kit. Trees can screen one walker from some of the eight tested bearings. Free rotation reveals the pair. In `dock`, the mobile steering base stays at lower left through rest, drag and release before and after founding. No hardware phone or Web run in this slice. This completes 5.1.3 and story 5.1 together with the prior mill, smith, crop, family, harbour and pass checks. The six discovery journeys remain open.

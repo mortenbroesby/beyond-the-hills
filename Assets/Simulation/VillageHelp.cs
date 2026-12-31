@@ -73,7 +73,7 @@ namespace Hills
                 if(w.Task is Work.Chop or Work.Fishing) return;
                 HelpingVillage=false;
             }
-            if(occupied || !HallReady || DayTick>=NightTick || !w.Adventurer || w.Steps!=0 ||
+            if(occupied || (PassOpen && PassWalker!=null && AtPassEnd(w)) || !HallReady || DayTick>=NightTick || !w.Adventurer || w.Steps!=0 ||
                 w.Task!=(GuidingHero ? Work.Manual : Work.Standby) || HasTarget || Independent ||
                 Health<70 || CareTicks>0 || Care==CareAction.Home || KitchenTicks>0 ||
                 Cave.Active || Depth>0 || Contract==ContractState.Carrying || w.Catch)

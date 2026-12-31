@@ -764,7 +764,7 @@ The [workplace comparison](openspec/changes/grow-river-meadow-life/tasks.md#busy
 
 [The winding bench](README.md#powered-equipment) shows the requested part and a supply or suspension rail. Work follows the engineer’s paid ticks, including hand operation when power runs short (17, 19, 20, 23).
 
-[Rowan Pass](README.md#rowan-pass) connects decisions 07, 10, 12, 17, 24 and 27. After surveying the watchtower, Runa can mark the far end of the trail with one pack log. When the trail connects to the hall, new regional pickups take half the time.
+[Rowan Pass](README.md#rowan-pass) connects decisions 07, 10, 12, 17, 24 and 27. After surveying the watchtower, Runa can mark the far end of the trail with one pack log. When the trail connects to the hall, new regional pickups take half the time. On a later visit, Runa can take a free neighbour away from village work to sign the marker together with a hall hammer (14, 19, 27).
 
 [River harbour](README.md#river-harbour) connects decisions 03, 05, 11, 12, 17, 24 and 27. Runa can restore the Willows and Bend landings and send one personal log by skiff. The receiver still needs to walk to the bank. Runa can also send the skiff fishing or trade a loaded log for Yrsa’s planks. Both orders return to the dispatch bank for collection. The skiff carries no passengers.
 
