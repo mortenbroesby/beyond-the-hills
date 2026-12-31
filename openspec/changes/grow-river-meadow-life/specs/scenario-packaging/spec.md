@@ -34,6 +34,17 @@ The packaged proof SHALL time both ordinary starts without granting goods, repla
 - **WHEN** the player leaves the mill and fishing lesson alone in each opening
 - **THEN** ordinary work, the next day, checkpoint recovery and another choice remain available without a forced objective
 
+#### Scenario: Resume after sunrise
+
+- **WHEN** a player continues either quiet route on day two and reloads in the morning
+- **THEN** the moon is down, the sky clock reads Morning and Runa can catch another fish without taking a story
+- **AND** the settled route includes the wait from the day change through seasonal sunrise in the timed result
+
+#### Scenario: An automatic catch is already on its way
+
+- **WHEN** Runa is carrying a fish on the settled morning and the player requests another cast
+- **THEN** the player sees “Finish delivery first”, Runa keeps the fish until she reaches the hall and a new cast succeeds after the deposit
+
 ### Requirement: Compare an ordinary market day
 
 The proof SHALL compare active and unattended play from a single morning checkpoint with eight residents.

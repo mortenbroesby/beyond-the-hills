@@ -493,3 +493,11 @@ Use the same ProofMac binary for the original street and a second run with the t
 ### Drying outdoors
 
 Use the existing household palette and one or two towels according to occupancy. Let the address choose among three arrangements without adding simulation state. Reuse the same folded cloth, hems, pegs and line. Keep permanent fittings on the fitted structure. Show the washing only in clear daylight using the village calendar, independent of electric power and motion settings. Prove a return to the same dry arrangement after a shower, snowfall and night. Compare the street and both approaches with the previous trial. Keep all changes within the proof build.
+
+### Check daylight after a quiet night
+
+In the quiet village route, advance through the daily boundary and then to day two’s seasonal sunrise using the settlement clock. Save and restore before starting another job. For both quiet routes require day two, daylight and the morning phase after reload. Keep the existing solo sleep, available supplies, household checks and delivery outcomes. Count the extra wait toward both half-hour limits. Record the observed clock and distinguish the earlier night capture from the new daylight view.
+
+In Snowstead, compare a full 15-second turnip at 50% winter growth after the log gift with 60% after learning straw. At 5/9 valley seconds per second these take 54 and 45 seconds respectively. Use the garden's displayed forecast calculation after restoring both forks from both openings. Keep explicit expected seconds so a clock or crop regression is visible.
+
+The settled sunrise replay reached Runa carrying an automatic catch. Exercise Fish once while the delivery is still in progress. Verify the refusal preserves the catch, let her walk home, check the deposit and then ask again. Count both trips. Do not clear the load, teleport her or assume a second cast can interrupt a delivery.

@@ -3005,7 +3005,7 @@ namespace Hills
                 "opening-mill" => (0,27),
                 "opening-knot" => (0,10),
                 "quiet-camp" => (0,8),
-                "quiet-yard" => (0,9),
+                "quiet-yard" => (0,10),
                 "exchange" => (0,27),
                 "sawyer" => (0,15),
                 "mill-queue" => (0,14),
