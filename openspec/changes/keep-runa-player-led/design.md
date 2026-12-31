@@ -9,3 +9,5 @@ Build on reserve-runa-for-player (#691). Selecting Runa clears the idle countdow
 Compare identical idle intervals before and after the role switch in the packaged player. Test handoffs before completion and during delivery, save and reload, a quiet mill visit and personal movement. Inspect the complete desktop and phone layouts. Preserve the approved slower clock. No new art or save migration.
 
 For the woodcutter delivery in ArriveAtSite, keep the ordinary cargo and seed accounting and clear job state. If Runa is under control, return her to manual work at the gate immediately. Workers under village control retain their trip back to the hall.
+
+At the carrying proof's closest portrait zoom, Signe's letter obscures the catch after the reel closes. Choose Later through the ordinary control before recording the four views. Keep her letter available and leave the normal notification rules unchanged.

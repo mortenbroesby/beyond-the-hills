@@ -30,3 +30,7 @@ The game SHALL choose idle assistance for Runa only while the player is away in 
 #### Scenario: An empty-handed player at the rack
 - **WHEN** a selected Runa finishes the automatic log delivery she was already carrying
 - **THEN** the rack receives its log and she waits at the gate without walking back to the hall or taking another job
+
+#### Scenario: Inspect the catch on a phone
+- **WHEN** the player puts off Signe’s letter during the delivery
+- **THEN** the carried fish and delivery status are visible together and Runa keeps the catch
