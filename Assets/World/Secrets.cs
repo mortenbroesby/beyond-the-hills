@@ -480,6 +480,13 @@ namespace Hills
                         var stone=secrets[i]=Root("Alder Ford",clue.X,clue.Z);
                         Draw("Bank stone",Keep(new BuildingModel().Waystone(true)),solidSurface,stone);
                     }
+                    else if(clue.Kind==Secret.Abbey)
+                    {
+                        var abbey=secrets[i]=FinishedBuilding(Kind.School,clue.X,clue.Z);
+                        abbey.name="Birch Abbey";
+                        var scribe=PlaceKeeper(abbey,4,"Abbey scribe","Nils");
+                        scribe.position=Ground(clue.X-.86f,clue.Z+1.12f);
+                    }
                     else if(clue.Kind==Secret.Netters)
                     {
                         var hut=secrets[i]=FinishedBuilding(Kind.Fishery,clue.X,clue.Z);

@@ -1,10 +1,27 @@
 namespace Hills
 {
+    public enum AbbeyOffer { None, Bread, Manuscript }
     public enum Study { Practice, Milling, Sawing, Smoking, Nursery, Handcarts, Metalworking, Joinery, Hospitality, Rivercraft, BatchBaking, TimberFraming, Sauna }
     public enum RegionalCraft { None, Stonecutters, Millwrights }
 
     public partial class Town
     {
+        public const int ManuscriptPoints=20;
+        public AbbeyOffer AbbeyGift;
+        public int AbbeyDay;
+        public Season AbbeySeason => SeasonOn(AbbeyDay);
+        public bool ManuscriptRead;
+
+        public bool VisitAbbey(AbbeyOffer offer)
+        {
+            if(!OnFoot || !AtSecret(Secret.Abbey) || AbbeyGift!=AbbeyOffer.None ||
+                offer is not (AbbeyOffer.Bread or AbbeyOffer.Manuscript)) return false;
+            if(offer==AbbeyOffer.Bread && !Workers[Controlled].Add(Good.Bread,2)) return false;
+            AbbeyGift=offer;
+            AbbeyDay=Day;
+            return true;
+        }
+
         public RegionalCraft RiverCraft;
         public int CraftDay;
 
@@ -115,11 +132,21 @@ namespace Hills
 
         public bool ValidStudy()
         {
+            if((uint)AbbeyGift>(uint)AbbeyOffer.Manuscript ||
+                (AbbeyGift==AbbeyOffer.None ? AbbeyDay!=0 : !OpenMeadow || AbbeyDay<1 || AbbeyDay>Day) ||
+                ManuscriptRead && (AbbeyGift!=AbbeyOffer.Manuscript || !HallReady)) return false;
             if(RiverSource!=-1 && (!BeyondRiver(RiverSource) || Bridges.Count==0 ||
                 !Known(Places[RiverSource].X,Places[RiverSource].Z))) return false;
             if(Knowledge?.Length!=StudyRules.Count || KnowledgeTicks<0 ||
                 (!HallReady && (KnowledgeTicks!=0 || System.Array.Exists(Knowledge,v=>v))) ||
                 (Learned(Study.Rivercraft) && RiverSource<0)) return false;
+            if(ManuscriptRead)
+            {
+                long earned=KnowledgeTicks;
+                for(int i=0;i<Knowledge.Length;i++)
+                    if(Knowledge[i]) earned+=StudyCost((Study)i)*TicksPerPoint;
+                if(earned<ManuscriptPoints*TicksPerPoint+1) return false;
+            }
             if((uint)RiverCraft>(uint)RegionalCraft.Millwrights || CraftDay<0 || CraftDay>Day ||
                 (RiverCraft==RegionalCraft.None ? CraftDay!=0 : CraftDay==0 || !Learned(Study.Rivercraft))) return false;
             if(SmokedFish<0 || (SmokedFish>0 && !Learned(Study.Smoking))) return false;

@@ -10,7 +10,7 @@ namespace Hills
         bool investigating;
         Clue CurrentClue => town.Lead(rumour);
         static string Mystery(Secret kind) => kind switch {
-            Secret.Ford=>"Alder Ford", Secret.Netters=>"Reedbank", Secret.HerbWood=>"Violet Wood", Secret.Rune=>"The pine stone", Secret.Chest=>"The red coffer", Secret.Ruins=>"Ancient ruins",
+            Secret.Abbey=>"Birch Abbey", Secret.Ford=>"Alder Ford", Secret.Netters=>"Reedbank", Secret.HerbWood=>"Violet Wood", Secret.Rune=>"The pine stone", Secret.Chest=>"The red coffer", Secret.Ruins=>"Ancient ruins",
             Secret.Orchard=>"Wild orchard", Secret.Falls=>"Silver Falls", Secret.Lookout=>"Ruined watchtower", _=>"The lost cabin" };
         static string ParcelName(Clue clue) => clue.Amount+" "+clue.Loot.ToString().ToLowerInvariant();
 
@@ -308,6 +308,33 @@ namespace Hills
             return ready;
         }
 
+        void AbbeyCard(float x,float y,bool known,bool near,bool done)
+        {
+            float left=x+13;
+            Label(x+57,y+45,218,46,known ? "Birch Abbey" : "The abbey bell",19,true,Gold);
+            string story=town.AbbeyGift switch {
+                AbbeyOffer.Bread=>$"{town.AbbeySeason} · The scribe wrapped two loaves for your journey.",
+                AbbeyOffer.Manuscript when town.ManuscriptRead=>$"{town.AbbeySeason} · Your scholar read the abbey copy. The village earned {Town.ManuscriptPoints} Knowledge Points.",
+                AbbeyOffer.Manuscript=>$"{town.AbbeySeason} · You copied the manuscript. Put a scholar to work at the House of Learning for {Town.ManuscriptPoints} Knowledge Points.",
+                _=>$"The monastery offers bread or a manuscript. A scholar at the House of Learning can read it for {Town.ManuscriptPoints} Knowledge Points."
+            };
+            Label(left,y+94,306,103,story,16,true);
+            bool ready=DiscoveryWalk(left,y,known,near);
+            if(near && !done)
+            {
+                bool room=town.Workers[town.Controlled].Room(Good.Bread)>=2;
+                bool bread=Button(left,y+204,306,room ? "Take 2 loaves" : "Make room for 2 loaves",true,ready && room,16);
+                if((bread || Button(left,y+255,306,"Copy the manuscript",true,ready,16)) &&
+                    town.VisitAbbey(bread ? AbbeyOffer.Bread : AbbeyOffer.Manuscript))
+                {
+                    Map();
+                    Notice(Save() ? bread ? "2 loaves in your pack" : "Manuscript ready for a scholar" : "Could not save this discovery");
+                    return;
+                }
+            }
+            if(Button(left,y+312,306,near && !done ? "Leave for later" : "Close",size:16)) Back();
+        }
+
         void FordCard(float x,float y,bool known,bool near,bool done)
         {
             float left=x+13;
@@ -385,6 +412,11 @@ namespace Hills
             Label(x+10,y+8,312,35,$"Valley rumours   ·   {rumour+1} / {town.LeadCount}",17,true,Gold);
             if(Button(x+10,y+47,46,"‹",size:24)) { ReadRumour((rumour+town.LeadCount-1)%town.LeadCount); return; }
             if(Button(x+276,y+47,46,"›",size:24)) { ReadRumour((rumour+1)%town.LeadCount); return; }
+            if(kind==Secret.Abbey)
+            {
+                AbbeyCard(x,y,known,near,done);
+                return;
+            }
             if(kind==Secret.Ford)
             {
                 FordCard(x,y,known,near,done);

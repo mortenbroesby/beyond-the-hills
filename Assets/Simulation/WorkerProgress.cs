@@ -66,6 +66,11 @@ namespace Hills
             if (!school.Complete || school.Suspended) { w.GoHome(); return; }
             if (!Walk(w,school.GateX,school.GateZ)) return;
             w.Status="Studying";
+            if(AbbeyGift==AbbeyOffer.Manuscript && !ManuscriptRead && KnowledgeTicks<=int.MaxValue-ManuscriptPoints*TicksPerPoint-1)
+            {
+                KnowledgeTicks+=ManuscriptPoints*TicksPerPoint;
+                ManuscriptRead=true;
+            }
             if(KnowledgeTicks<int.MaxValue) KnowledgeTicks++;
         }
 

@@ -239,3 +239,6 @@ Decisions 05, 08, 11, 19, 20 and 27. Meet a fishing community on a straight bank
 ### The broken crossing at Alder Ford
 
 Decisions 03, 05, 11, 12, 16, 20, 24 and 27. Let Runa restore a ruined bridge with a personal plank or recover a plank from its timbers and leave open water. Enforce the owner's two-tile margin before discovery as well as after repair.
+
+### Birch Abbey
+For 5.2, let the same monastery serve a traveller looking for food and a future village looking for knowledge. Visiting alone commits neither choice.
