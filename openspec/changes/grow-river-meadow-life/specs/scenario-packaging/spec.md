@@ -49,3 +49,20 @@ The proof SHALL compare active and unattended play from a single morning checkpo
 - **WHEN** the same checkpoint runs through night without player orders
 - **THEN** the eight still work and eat, the guest remains uninvited and no repair, sale or road is attributed to the player
 - **AND** the comparison accounts for the different actions and outcomes at matching times
+
+### Requirement: Replay calendar and recovery in both packaged players
+
+Isolated verification SHALL cover the passage of time and the build boundary in packaged Mac and Web players at desktop and both phone orientations.
+
+#### Scenario: Through the seasons
+
+- **WHEN** a trial follows a week, a winter and a succession and exercises eight and 32 residents
+- **THEN** residents, meals, heating and succession agree with the recorded calendar at the relevant milestones
+- **AND** the actual player shows the recovered settlement at each size
+
+#### Scenario: Come back after a restart
+
+- **WHEN** a fresh process opens the same trial save and continues work
+- **THEN** the expected household and job outcomes survive and the calendar continues
+- **AND** an otherwise valid checkpoint with another build identifier cannot replace a same-build recovery or load alone
+- **AND** ordinary player slots remain separate

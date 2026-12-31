@@ -938,3 +938,9 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 - [x] Day 3 Reproduce and correct the trapped harvester. Verify visible arrival and departure in both branches, check standing neighbours, movement and delivery, and inspect play.
 
 **Day 1–3 evidence.** [The same market day, twice](../../../captures/MarketDay/README.md) follows eight residents from a prepared 06:00 save through 02:10 and recovery. Run `dotnet run -c Release --project Tests -- --market-day` and ProofMac `market-day` with hints off at 1280×720, 390×844 and 844×390. Both forks gained grain and seed, Olav and Hedda gathered at the fire and everyone ate. Only the active fork repaired Willows, bought two boards, laid the farm road and welcomed Knud. The original replay showed Marta still outside the hall during harvest. Harvesters lagging a tile behind on departure can now pass between two standing neighbours. The regression checks stationary feet, bounded movement, arrival at the crop and departure with a sheaf. The unattended fork keeps Runa’s two logs and leaves Knud waiting. Web and the longer calendar remain in 8.2.
+
+### Calendar and recovery · 8.2.1
+
+- [ ] Calendar 1 Prove the week, winter, succession and 32-resident workload with deterministic simulation and checkpoint checks.
+- [ ] Calendar 2 Replay in ProfileMac at all three sizes. Check restart, continued play, fallback and foreign-only refusal.
+- [ ] Calendar 3 Repeat in ProfileWeb using cold browser launches. Inspect matched views, compare outcomes and document limitations.
