@@ -1,0 +1,3 @@
+- [ ] 1. Check direct movement against obstruction and prevent false running.
+- [ ] 2. Add the approved painted pair and permanent caption without changing the gesture.
+- [ ] 3. Check packaged portrait, landscape and desktop, both sides of founding and both paces.

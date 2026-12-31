@@ -1,0 +1,1 @@
+Attach a curved navy and brass caption to the stationary dial above its moving cap. Retain the Field kit heading and other contextual actions. Remove the learned-hint flag. Keep the boot for contexts without the outdoor pace choice. Limit direct gait by the actual steering command including Shift and use forward progress to distinguish travel from positional corrections.
