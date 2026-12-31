@@ -917,3 +917,6 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 - [x] Exchange 2a Verify a connected arrival, delayed welcome, priority, one bed and supper, harvest timing, departure and roster reuse.
 
 **Exchange 2 and 2a evidence.** `dotnet run -c Release --project Tests -- --exchange` passed. On seed 9 a family kept its extended stay. With an injected closure the next guest came from the local roster and stayed after reconnection. With an open route the grower waited through a food shortage and a reload, joined by invitation, took one bed and ate supper. A prepared ripe plot yielded one sheaf and seed after 24 base harvest ticks. After a forced departure and reuse of the slot, the next resident took 32 base ticks for the same yield. Exchange 3 still needs the in-game controls and player journey.
+
+- [ ] Exchange 3a Connect both roles to one account and the grower to the existing guest forecast.
+- [ ] Exchange 3b Compare both trades through a return on desktop, portrait and short landscape. Check cancellation, delay, recovery, invitation and control anchors.

@@ -451,3 +451,7 @@ After successful trade let a grower travel to an eligible square at dawn. Respec
 ### The first Snowstead grower
 
 On a connected dawn after the first delivery, one grower may fill the next eligible single guest place. Use the usual free face at arrival so a prospective migrant cannot reserve the last roster slot from an existing family. Preserve waiting guests, family mornings and lodging. Keep the date, face and origin while waiting and after departure. Match the join day as well as the face to avoid transferring experience to a later occupant. A welcomed grower takes 24 base ticks to harvest instead of 32. Apply normal work benefits and preserve travel, yield, sowing and custody.
+
+### Reading the exchange
+
+After the first gift, enter from the growers in person or from More → Explore and trade in Village. Use one fixed panel. Show grain, flour, planks and stone for both parties, the leading trade and the named migrant. Keep both proposed prices visible before agreement. Explain how to switch roles, how to resolve a shortage and where to welcome the grower. Keep the existing guest forecast and invitation. Closing the panel leaves a pending agreement intact.
