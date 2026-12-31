@@ -230,3 +230,10 @@ A founded Meadow SHALL trade with Snowstead by agreement and keep both settlemen
 - **THEN** one named Snowstead grower can arrive without displacing another guest, a family or its lodging
 - **AND** the grower takes a bed and a share of supper only after an explicit welcome with sufficient food and housing
 - **AND** the same person harvests in 24 base ticks with unchanged yield after restore, while a later occupant of the same roster slot receives no bonus
+
+#### Scenario: Check an exchange in either role
+
+- **WHEN** Runa opens trade at the growers or Village opens Snowstead under Explore and trade
+- **THEN** the same account shows both balances, the leading trade, the proposed terms or shipment state, and any grower's origin and contribution
+- **AND** only Runa can propose in person and only Village can spend public stock, decline or cancel
+- **AND** closing and reopening preserves an agreement without accepting it

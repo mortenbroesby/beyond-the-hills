@@ -280,3 +280,7 @@ Decisions 07, 09, 16, 19, 24, 25 and 27 call for a peaceful relationship that ch
 ### A grower makes a home (7.2.2)
 
 Make the neighbour's contribution visible in actual farm work. Use the existing invitation, individual bed and supper rules under decisions 07, 08, 09, 13 and 19. Leave the choice to welcome someone with the player.
+
+### Review a Snowstead shipment
+
+Give Runa and Village one account of terms, delivery and the grower's contribution. Keep personal decisions and spending public stores separate under decisions 07, 09, 16, 19, 24, 25 and 27.

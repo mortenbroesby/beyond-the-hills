@@ -231,6 +231,7 @@ namespace Hills
             if(panel==Panel.Smoking) { SmokingPanel(); return; }
             if(panel==Panel.Landmark) { LandmarkCard(); return; }
             if(panel==Panel.Post) { TradingPost(); return; }
+            if(panel==Panel.SnowTrade) { SnowAccount(); return; }
             if(panel==Panel.Rumour) { RumourCard(); return; }
             if(panel==Panel.Chest) { BeginArrival(panelArt); PersonalChest(); return; }
             if(panel==Panel.Roadmap) { ReadRoadmap(); return; }

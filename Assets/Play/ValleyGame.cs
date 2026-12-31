@@ -14,7 +14,7 @@ namespace Hills
 #endif
 
         enum Tool { Inspect, Place, Square, Bonfire, Road, Landscape, Decorate, Bridge, Field, Poles, Wind, Machinery }
-        enum Panel { Map, Missions, LanternNight, Enclosure, MeadowMap, FreeTime, Planner, Title, Landscapes, Journey, Setup, Tutorials, Settings, Lighting, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, CaveBook, Rumour, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
+        enum Panel { Map, Missions, LanternNight, Enclosure, MeadowMap, FreeTime, Planner, Title, Landscapes, Journey, Setup, Tutorials, Settings, Lighting, StartOver, Construct, Buildings, People, Ledger, Overview, Projects, Supplies, Trends, Goods, Bread, Chain, Roadmap, Quit, Remove, Pack, Chest, Mayor, Gathering, Requests, Restorations, Forge, Mine, Room, Cave, CaveBook, Rumour, SnowTrade, Daily, Suppers, Square, Families, Growth, Trades, Post, Knowledge, Smoking, StaveHall, Food, PersonalMeals, Lantern, Friends, Power, Landmark, Hints }
         Panel panel = Panel.Title;
         Tool tool;
         Town town;
@@ -266,6 +266,7 @@ namespace Hills
 
         void Back()
         {
+            if(panel==Panel.SnowTrade && Personal) { ReadRumour(Secret.Snowstead); return; }
             if(panel==Panel.Post && districtPage) { ShowPost(orePage); return; }
             if(panel==Panel.LanternNight) { EndLanternNight(); return; }
             if(panel==Panel.Enclosure) { Open(Panel.Lantern); return; }
@@ -861,6 +862,7 @@ namespace Hills
                     Notice(town.Request==Favour.Roof ? "Nils needs help · Mayor → Requests" : "Signe needs help · Mayor → Requests");
                 else if(town.FamilyDay==town.Day) Notice(town.FamilyNews);
                 else if(town.VisitingPair) Notice(town.VisitorName+" and "+town.ApprenticeName+" are at the square");
+                else if(town.GrowerWaiting) Notice(town.GrowerName+" from Snowstead is at the square");
                 else if(town.VisitorWaiting) Notice(town.VisitorName+" is waiting in the village square");
             }
             if(town.Depth>0 && panel!=Panel.Mine) Open(Panel.Mine);
