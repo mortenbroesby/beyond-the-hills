@@ -9,3 +9,5 @@ Reserve idle fishing and timber work for Village. Selecting Runa immediately sto
 ## Capabilities
 
 - `runa-controls` governs who decides the next job.
+
+Build on reserve-runa-for-player. Preserve the existing option to join a line in the water as a player-controlled cast. An automatic approach to the river ends on selection.

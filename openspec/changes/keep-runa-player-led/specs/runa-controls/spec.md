@@ -9,9 +9,14 @@ The game SHALL choose idle assistance for Runa only while the player is away in 
 - **AND** a player-requested job or repeating order still works
 
 #### Scenario: Return before the job pays
-- **WHEN** the player selects Runa during an automatic cast or cut
+- **WHEN** the player selects Runa during the automatic walk to the bank or a cut
 - **THEN** control returns immediately without a reward, spent tree or lingering reeling attempt
 - **AND** she can move or start a personal job without another takeover step
+
+#### Scenario: Join a line in the water
+- **WHEN** the player selects Runa after the line is in the water
+- **THEN** the current cast is under player control with Reel and Stop immediately available and no Take over prompt
+- **AND** switching views and restoring preserve the spent attempt and stopping leaves Runa waiting for the player
 
 #### Scenario: Carry a load back
 - **WHEN** the player returns after Runa earns a fish or log
