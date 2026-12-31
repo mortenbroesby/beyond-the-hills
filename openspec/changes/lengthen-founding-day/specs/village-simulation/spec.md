@@ -18,3 +18,8 @@ The valley SHALL run a full 14-minute day and require substantial work to open a
 - **WHEN** a managed village reaches the first hour before its tenth resident
 - **THEN** the hour checkpoint remains recoverable and a first gathering still needs ten residents, a square and two guests
 - **AND** verify the gathering and its lasting choices within the original 2000 valley seconds of growth
+
+#### Scenario: An existing supply camp
+- **WHEN** the eight-worker supply camp converts its stores into a hall
+- **THEN** it retains its one-unit conversion and the original first cottage deadline
+- **AND** the three-unit build applies to a hall founded from the cart
