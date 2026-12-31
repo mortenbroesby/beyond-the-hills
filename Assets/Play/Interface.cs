@@ -546,47 +546,6 @@ namespace Hills
             };
         }
 
-        sealed class PaceCrown : VisualElement
-        {
-            public PaceCrown() => generateVisualContent+=context=>
-            {
-                var pen=context.painter2D;
-                pen.fillColor=Ink;
-                pen.strokeColor=Brass;
-                pen.lineWidth=1.6f;
-                pen.BeginPath();
-                pen.MoveTo(new Vector2(13,60));
-                pen.BezierCurveTo(new Vector2(14,32),new Vector2(-4,19),new Vector2(11,11));
-                pen.BezierCurveTo(new Vector2(38,-1),new Vector2(94,-1),new Vector2(121,11));
-                pen.BezierCurveTo(new Vector2(136,19),new Vector2(118,32),new Vector2(119,60));
-                pen.ClosePath();
-                pen.Fill();
-                pen.Stroke();
-            };
-        }
-
-        sealed class PaceWord : UnityEngine.UIElements.Label { }
-
-        void PaceCaption(Vector2 centre)
-        {
-            var bounds=new Rect(centre.x-66,centre.y-89,132,60);
-            zones.Add(bounds);
-            Visual<PaceCrown>(bounds);
-            void Word(string text,float x,float y,float tilt)
-            {
-                var word=Visual<PaceWord>(new Rect(centre.x+x-28,centre.y+y-11,56,22));
-                word.style.unityFont=titleFont;
-                word.style.unityTextAlign=TextAnchor.MiddleCenter;
-                word.style.fontSize=12;
-                word.style.color=Gold;
-                word.style.rotate=new Rotate(new Angle(tilt));
-                word.text=text;
-            }
-            Word("Double-",runningBoot ? -31 : -29,-69,-10);
-            Word("tap to",runningBoot ? 5 : 7,-72,1);
-            Word(runningBoot ? "walk" : "run",37,-68,12);
-        }
-
         void WalkControls()
         {
             if(!TouchControls) return;
@@ -596,7 +555,6 @@ namespace Hills
             float pace=steering && panel==Panel.Map ? stickPace : 0;
             Rect Disc(Vector2 p,float r) => new Rect(p.x-r,p.y-r,2*r,2*r);
             bool outdoor=panel==Panel.Map && town.GuidingHero;
-            if(outdoor) PaceCaption(c);
             Outline(Disc(c,59),Ink,Brass,59,1.6f);
             Visual<PaceDial>(Disc(c,55)).SetPace(pace);
             Outline(Disc(knob,34),new Color32(20,54,67,255),pace>Town.WalkInput ? Gold : Brass,34,1.6f);
@@ -604,6 +562,14 @@ namespace Hills
             {
                 Picture(Disc(knob,23),walkingBoot);
                 return;
+            }
+            bool reminder=remindPace && !tappingBoot && lastBoot>=0 && Time.unscaledTime-lastBoot<1.5f;
+            if(!paused && (introducePace || reminder))
+            {
+                var hint=new Rect(c.x-53,c.y-77,106,20);
+                zones.Add(hint);
+                Outline(hint,Ink,Brass,9,1);
+                Label(hint.x,hint.y,hint.width,hint.height,runningBoot ? "Double-tap to walk" : "Double-tap to run",11,true,Gold);
             }
             float pulse=reduced ? 0 : Sin(PI*Clamp01((Time.unscaledTime-bootPulse)/.24f));
             if(pulse>0) Outline(Disc(c,53+pulse*5),Color.clear,Gold,58,1);
