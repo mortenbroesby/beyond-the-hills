@@ -47,6 +47,13 @@ namespace Hills
                 GuestAction("Tools");
                 GuestAction($"Fish once  ·  Skill {town.Workers[town.Player].FishingSkill}/3");
             }
+            void DeliverCatch()
+            {
+                var carrier=town.Workers[town.Player];
+                int before=town.Fish, fresh=town.Today.Fresh.Made;
+                for(int i=0;i<1800 && carrier.Catch;i++) Advance(.05f);
+                Check(!carrier.Catch && town.Fish>before && town.Today.Fresh.Made>fresh,"hall delivery");
+            }
             void Resume()
             {
                 Check(Save(),"checkpoint");
@@ -166,6 +173,11 @@ namespace Hills
                     Check(Personal && !town.SupperPromised && town.NetDay==0,"free morning");
                     if(town.HelpingVillage) GuestAction("Take over");
                     Cast();
+                    Check(toast=="Finish delivery first" && town.Workers[town.Player].Catch,"keep morning catch");
+                    RefreshScreen();
+                    Shot("InTransit");
+                    DeliverCatch();
+                    Cast();
                 }
             }
             else
@@ -216,9 +228,7 @@ namespace Hills
             }
             if(step==8)
             {
-                int before=town.Fish;
-                for(int i=0;i<1800 && runa.Catch;i++) Advance(.05f);
-                Check(!runa.Catch && town.Fish>before && town.Today.Fresh.Made>0,"hall delivery");
+                DeliverCatch();
                 Switch();
                 world.Focus(Yard().X,Yard().Z);
                 SelectSite(town.Sites.IndexOf(Yard()),true);
