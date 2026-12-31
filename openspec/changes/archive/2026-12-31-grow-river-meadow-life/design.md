@@ -64,9 +64,9 @@ The 1280×720 ProofMac bread-shift replay passed 5,000 ticks on the tree deliver
 
 | Moment | What the player sees | Change to test |
 | --- | --- | --- |
-| [Flour on the path](../../../captures/BreadJourney/BeforeCarrySack.jpg) | The worker carries the sack by hand even with handcarts learned. | Fit the existing load to the existing cart for an eligible food delivery. Show the empty bed, loading hands, rolling wheels and removal at the destination. |
-| [Busy bakery](../../../captures/BreadJourney/BeforeBusyOven.jpg) | The oven glows but the workers stand outside. | Show the baker working the dough at the counter before the hot phase. Keep the existing loaf display for finished batches. |
-| [Supper](../../../captures/BreadJourney/BeforeSupperCollection.jpg) | The hall stock changes among people with several different jobs. | Show served portions changing hands. Connect the visible recipients to the recorded plates and distinguish an unserved person. |
+| [Flour on the path](../../../../captures/BreadJourney/BeforeCarrySack.jpg) | The worker carries the sack by hand even with handcarts learned. | Fit the existing load to the existing cart for an eligible food delivery. Show the empty bed, loading hands, rolling wheels and removal at the destination. |
+| [Busy bakery](../../../../captures/BreadJourney/BeforeBusyOven.jpg) | The oven glows but the workers stand outside. | Show the baker working the dough at the counter before the hot phase. Keep the existing loaf display for finished batches. |
+| [Supper](../../../../captures/BreadJourney/BeforeSupperCollection.jpg) | The hall stock changes among people with several different jobs. | Show served portions changing hands. Connect the visible recipients to the recorded plates and distinguish an unserved person. |
 
 Use the same art, scale, silhouettes and fixed tilt. Compare these views again, including all four bearings and intermediate angles, phone and desktop. Inspect motion and contact at working zoom. Preserve free rotation, reduced motion, pause and mute. Keep the owner’s review gates for substantial rendering changes and unfamiliar art. No floating symbols, new visual identity or replacement models.
 
@@ -134,7 +134,7 @@ The existing trade-shift, saw-feed and timber captures are the visual baseline f
 
 ### W3 · Trial beside the work bay
 
-Compare the [first cut](../../../captures/WorkShifts/FirstCut.jpg) with the [stopped saw](../../../captures/WorkShifts/Stopped.jpg). The player should be able to say “I can see the mill is closed before I select it.” Trial a timber stand at the outside corner of the apron, within the existing yard. Use chamfered posts, iron fittings and painted pine in the existing workshop palette. Cross two red rails when the player suspends a site. Put out one ochre rail when the last recorded dispatch reports missing supplies, storage, route or feeder power. Keep normal waiting for staff, growing crops, met targets, idle orders and pickup clear. Active work and completed output retain their own models. Leave the gate, crops, work surfaces and stored units clear. Nothing follows the camera or receives input.
+Compare the [first cut](../../../../captures/WorkShifts/FirstCut.jpg) with the [stopped saw](../../../../captures/WorkShifts/Stopped.jpg). The player should be able to say “I can see the mill is closed before I select it.” Trial a timber stand at the outside corner of the apron, within the existing yard. Use chamfered posts, iron fittings and painted pine in the existing workshop palette. Cross two red rails when the player suspends a site. Put out one ochre rail when the last recorded dispatch reports missing supplies, storage, route or feeder power. Keep normal waiting for staff, growing crops, met targets, idle orders and pickup clear. Active work and completed output retain their own models. Leave the gate, crops, work surfaces and stored units clear. Nothing follows the camera or receives input.
 
 Use the current suspension bit first and the existing shift observation for other obstacles. Avoid the default Flour value before any observation and at dawn. A suspension is immediate even while paused. A feeder waiting for power is different from manual suspension. Never parse Status or rerun dispatch to draw a rail. Keep the mesh reusable and separate from the building key so changes do not replace the site, restart moving equipment or rebuild paths.
 
@@ -164,7 +164,7 @@ Sample successive poses at the same job. Reaching the yard, raising the trestle,
 
 ### W3 · At the yard entrance
 
-Compare [the suspended cottage](../../../captures/WorkShifts/BuildStopped.jpg) with the working foundation. Reuse the crossed rails for an explicit suspension and one rail when the next plank or stone cannot leave public stores. Ask the same question as the dispatcher, including timber and sawmill reserves. While a load is on its way, let that carrier speak for the delivery and reassess the next material on arrival. A free builder, a loaded carrier, clearing, fully staged work and an unopened personal camp have different meanings. Avoid implying a shortage from a status string or an absent crew.
+Compare [the suspended cottage](../../../../captures/WorkShifts/BuildStopped.jpg) with the working foundation. Reuse the crossed rails for an explicit suspension and one rail when the next plank or stone cannot leave public stores. Ask the same question as the dispatcher, including timber and sawmill reserves. While a load is on its way, let that carrier speak for the delivery and reassess the next material on arrival. A free builder, a loaded carrier, clearing, fully staged work and an unopened personal camp have different meanings. Avoid implying a shortage from a status string or an absent crew.
 
 Use a ground contact inside the front row, clear of the gate centre and stacked goods. The two-cell cottage extends to the left. Respect facing, the farm offset and the scaled forager. Keep the reservation guide in world space while trees are being cut. Replace the stand when the stage changes and leave completed buildings to their existing rules. No simulation writes, added save fields, new models or map overlays.
 
@@ -328,7 +328,7 @@ Use the mill’s actual log count to clear a shortage stop at the same handoff. 
 
 Keep one hull on the surveyed reach. At either repaired berth an idle empty boat can fish with a trailing net. A loaded boat can trade its one personal log for the market cart’s pair of planks only when that lot is offered and unsold. Mark the same lot sold at launch. No merchant coins or village materials change hands. Settlement is binding through market close. Use the existing 200 ticks per leg. Turn at the opposite landing, replacing the outward cargo once and returning automatically. The fish goes to solo food on collection or into Runa’s hands for the ordinary walk home. Two planks wait together until the pack can take both. Forbid a second order or collection at the turn. Keep orders and receipts through pauses, role changes and same-build recovery.
 
-Keep one shore card with the walk actions, load or take, a distinct one-way dispatch and a labelled round trip. Say what returns, when trade is available and what collecting does. Show the existing trout and two carried planks resting on the seats of the painted hull. Compare at the same bearings as [the timber run](../../../captures/Harbour/Midstream.jpg). No new camera or character treatment.
+Keep one shore card with the walk actions, load or take, a distinct one-way dispatch and a labelled round trip. Say what returns, when trade is available and what collecting does. Show the existing trout and two carried planks resting on the seats of the painted hull. Compare at the same bearings as [the timber run](../../../../captures/Harbour/Midstream.jpg). No new camera or character treatment.
 
 ### Market journal after dispatch
 
@@ -340,7 +340,7 @@ Use the surveyed trail twelve tiles beyond the ruined watchtower. Reach its far 
 
 Check the connection from the far end through the tower approach to the finished hall gate at dispatch. On a continuous route the new trip takes 200 ticks instead of 400. If access is blocked use the old route. Preserve the route chosen and remaining time through reload and role changes. Keep both regional offers, craft prerequisite, supper and project protections, daily limit and cancellation. The player can inspect the difference at the tower and in Offers. The ordinary merchant stays available if the pass is left alone. No combat or new terrain art.
 
-At the [approved slower pace](../ease-valley-time/design.md), 400 ticks take 70 seconds at 1×. Preserve this pace when adjusting construction or replay expectations. Use SimulationClock.NormalSeconds for the skiff and merchant forecasts and countdowns. Correct prior timing notes and repeat the player captures. Keep the actual tick counts intact.
+At the [approved slower pace](../../ease-valley-time/design.md), 400 ticks take 70 seconds at 1×. Preserve this pace when adjusting construction or replay expectations. Use SimulationClock.NormalSeconds for the skiff and merchant forecasts and countdowns. Correct prior timing notes and repeat the player captures. Keep the actual tick counts intact.
 
 ### A local action at the pass
 
@@ -488,7 +488,7 @@ Limit the new meshes to a proof journey. Use the existing fitted household trans
 
 ### Matched street and yard runs
 
-Use the same ProofMac binary for the original street and a second run with the trial meshes on occupied cottages. Keep the two existing villages, motion blocks, simulation times and camera turns. Warm the cached meshes before timing, check that they remain present and exclude capture work from the samples. Compare the discovery texture at the same camera and sunrise across motion settings. Include a wide view of the known bank, its mist and the unrevealed ground without changing the saved extent of discovery. Maintain the [lighting and mist direction](../../../art-direction.md) and the existing ground treatment. This evidence does not authorise ordinary rendering changes.
+Use the same ProofMac binary for the original street and a second run with the trial meshes on occupied cottages. Keep the two existing villages, motion blocks, simulation times and camera turns. Warm the cached meshes before timing, check that they remain present and exclude capture work from the samples. Compare the discovery texture at the same camera and sunrise across motion settings. Include a wide view of the known bank, its mist and the unrevealed ground without changing the saved extent of discovery. Maintain the [lighting and mist direction](../../../../art-direction.md) and the existing ground treatment. This evidence does not authorise ordinary rendering changes.
 
 ### Drying outdoors
 
@@ -508,6 +508,6 @@ Decisions 27 and 28. Keep the 160-step mill batch and the existing explicit orde
 
 ### Owner selection and integration · decisions 11, 21, 22, 26 and 28
 
-The owner agreed to continue with both recommended treatments on 31 December 2026. This supersedes the earlier proof-only limits for [ground B](../../../captures/MeadowPlaces/README.md) and [the revised yards](../../../captures/Yards/Washing/README.md). Keep the existing habitat distribution, clearings, walking surface and bridge exclusion. Apply the reviewed shader to the existing terrain. Keep the patch as historical evidence.
+The owner agreed to continue with both recommended treatments on 31 December 2026. This supersedes the earlier proof-only limits for [ground B](../../../../captures/MeadowPlaces/README.md) and [the revised yards](../../../../captures/Yards/Washing/README.md). Keep the existing habitat distribution, clearings, walking surface and bridge exclusion. Apply the reviewed shader to the existing terrain. Keep the patch as historical evidence.
 
 Create fittings when dressing occupied completed homes. Check the fitted sill once for rising terrain, reuse meshes by palette, address and occupancy, and switch washing with clear daylight. Keep a staffed sawmill's chip tray with the visible cut and outside the stock system. Keep geometry assertions in the proof build. Remove the duplicate yard-street journey. The ordinary street, yards and wash-day journeys inspect the live renderer and compare against the earlier captures. Check the existing rainy frame sample without changing quality or motion settings. Replay recovery on both platforms and review all stories against the integrated tree before archiving.
