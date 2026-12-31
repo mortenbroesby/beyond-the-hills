@@ -53,6 +53,88 @@ static class ExchangeChecks
         Check(t.SnowTrade.Flour==9 && t.SnowTrade.Grain==3,"new leading trade "+t.SnowTrade.Flour);
     }
 
+    static void Grower(Town t)
+    {
+        Dawn(t);
+        Check(t.VisitingPair && t.OfferLodging(false),"family first");
+        int party=t.WaitingFace;
+        for(int i=0;i<2;i++)
+        {
+            t.SetStock(Good.Bread,20);
+            Dawn(t);
+            Check(t.VisitingPair && t.WaitingFace==party && t.SnowTrade.Grower==0,"lodging respected");
+        }
+        t.SetStock(Good.Bread,20);
+        var blocked=Restore(t);
+        var c=blocked.SecretAt(Secret.Snowstead);
+        blocked.RegisterSite(new Site{Kind=Kind.Cottage,X=c.X,Z=c.Z+1,Suspended=true});
+        blocked.MapRevision++;
+        Dawn(blocked);
+        Check(blocked.VisitorWaiting && blocked.SnowTrade.Grower==0,"local visitor during closure");
+        int local=blocked.WaitingFace;
+        blocked.Sites.RemoveAt(blocked.Sites.Count-1);
+        blocked.MapRevision++;
+        blocked=Restore(blocked);
+        Dawn(blocked);
+        Check(blocked.WaitingFace==local && blocked.SnowTrade.Grower==0,"reconnection preserves guest");
+        Dawn(t);
+        t=Restore(t);
+        int face=t.WaitingFace,people=t.Villagers;
+        Check(t.GrowerWaiting && t.VisitorWaiting && t.VisitorName==t.GrowerName,"grower waiting");
+        var bad=Restore(t);
+        bad.SnowTrade.GrowerDay=1;
+        Check(!SettlementCheckpoint.Accepts(bad,true),"arrival before delivery");
+        t.SetStock(Good.Bread,0);
+        Check(!t.WelcomeVisitor(false) && t.Villagers==people,"food required");
+        t.SetStock(Good.Bread,20);
+        Dawn(t);
+        t=Restore(t);
+        Check(t.GrowerWaiting && t.WaitingFace==face && t.Villagers==people && t.WelcomeVisitor(false),"explicit invitation");
+        t.Tick(25);
+        t=Restore(t);
+        int index=t.Workers.FindIndex(w=>w.Face==face);
+        var guest=t.Workers[index];
+        Check(!t.GrowerWaiting && t.IsSnowGrower(guest) && t.Villagers==people+1 && t.HomeOf(guest)!=null,"one bed");
+        Harvest(Restore(t),index,24);
+        Dawn(t);
+        Check(t.LastDiners==people+1 && t.LastSupper==t.LastDiners,"one supper");
+        t.Tick(25);
+        t.ReviewRoofDeparture(face);
+        t=Restore(t);
+        Check(!t.Workers.Exists(w=>w.Face==face),"left");
+        // Force a later applicant to draw the same roster slot.
+        t.WaitingFace=face;
+        t.SetStock(Good.Bread,20);
+        Check(t.WelcomeVisitor(false),"slot available again");
+        t.Tick(25);
+        t=Restore(t);
+        index=t.Workers.FindIndex(w=>w.Face==face);
+        Check(!t.IsSnowGrower(t.Workers[index]),"no inherited experience");
+        Harvest(t,index,32);
+    }
+
+    static void Harvest(Town t,int index,int ticks)
+    {
+        int site=t.Sites.Count;
+        Check(t.Place(Kind.Farm,6,7),"farm");
+        var farm=t.Sites[site];
+        farm.Complete=true;
+        farm.Furnish();
+        farm.Policy=Planting.Finish;
+        for(int x=2;x<=10 && farm.Field.Length==0;x++)
+        for(int z=3;z<=11 && farm.Field.Length==0;z++) t.MarkField(site,new CropSquare(x,z));
+        Check(farm.Field.Length==1 && t.AssignHut(site,index,true),"appoint harvester");
+        farm.Field[0].Tilled=true;
+        farm.Beds[0]=Site.Ripe;
+        int grain=t.Available(Good.Grain),seeds=t.GrainSeeds;
+        t.Tick(.05f);
+        var w=t.Workers[index];
+        Check(w.Task==Work.Harvest && w.Timer==ticks-ticks*t.WorkSaving(w)/100,"harvest "+w.Status+" "+w.Timer);
+        t=Restore(t);
+        t.Tick(35);
+        Check(t.Available(Good.Grain)==grain+1 && t.GrainSeeds==seeds+1,"one sheaf and seed");
+    }
+
     public static void Run()
     {
         var start=Town.RiverMeadow(9,Difficulty.Normal,true);
@@ -142,6 +224,7 @@ static class ExchangeChecks
             early.Day=early.SnowTrade.FirstDay=early.SnowTrade.LastDay=5;
             early.SnowTrade.Harvested=3;
             Check(!SettlementCheckpoint.Accepts(early,true),"no harvest before first trade");
+            if(grain) Grower(Restore(t));
             Check(t.TakeControl(t.Player) && !t.ProposeSnowTrade(receive),"no repeat");
             Check(t.MoveTo(t.HomeX,t.HomeZ)=="","head home");
             Dawn(t);

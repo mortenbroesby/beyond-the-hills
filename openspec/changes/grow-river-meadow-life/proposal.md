@@ -276,3 +276,7 @@ Under decisions 08, 09, 13 and 19 let a founder see a local child grow into a bu
 ### A working neighbour at Snowstead (7.2.2)
 
 Decisions 07, 09, 16, 19, 24, 25 and 27 call for a peaceful relationship that changes both places while the player travels. Return to the existing growers after their discovery gift. Negotiate a shipment, see their work change over time, meet a migrant and compare both stores after returning home. Preserve ownership, square invitations and existing regional pickups.
+
+### A grower makes a home (7.2.2)
+
+Make the neighbour's contribution visible in actual farm work. Use the existing invitation, individual bed and supper rules under decisions 07, 08, 09, 13 and 19. Leave the choice to welcome someone with the player.

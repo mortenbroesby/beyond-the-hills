@@ -223,3 +223,10 @@ A founded Meadow SHALL trade with Snowstead by agreement and keep both settlemen
 - **WHEN** the growers sell the last lot of their secondary product
 - **THEN** they replenish one unit each dawn until the store fills, so a later agreement can change their specialty
 - **AND** equal delivery counts favour the most recent shipment
+
+#### Scenario: Welcome a grower after trading
+
+- **WHEN** an earlier shipment connects the settlements and the square can receive a single visitor at dawn
+- **THEN** one named Snowstead grower can arrive without displacing another guest, a family or its lodging
+- **AND** the grower takes a bed and a share of supper only after an explicit welcome with sufficient food and housing
+- **AND** the same person harvests in 24 base ticks with unchanged yield after restore, while a later occupant of the same roster slot receives no bonus

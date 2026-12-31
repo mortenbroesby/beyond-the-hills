@@ -10,6 +10,9 @@ namespace Hills
         public int Duration,Ticks,FirstDay,LastDay;
         public int GrainLots,FlourLots,Harvested,Milled;
 
+        // Zero means no arrival. Store the roster slot plus one, as for building teachers.
+        public int Grower,GrowerDay,JoinedDay,LeftDay;
+
         public bool Dispatched => Duration>0;
         public Good Payment => Offer switch { Good.Grain=>Good.Plank, Good.Flour=>Good.Stone, _=>Good.None };
         public int Amount => Offer switch { Good.Grain=>3, Good.Flour=>2, _=>0 };
@@ -36,9 +39,20 @@ namespace Hills
             Ticks=Duration=0;
         }
 
+        bool ValidGrower(Town t)
+        {
+            if(Grower==0) return GrowerDay==0 && JoinedDay==0 && LeftDay==0;
+            if(FirstDay<=0 || GrowerDay<=FirstDay || GrowerDay>t.Day || !t.InRoster(Grower-1)) return false;
+            if(JoinedDay==0) return LeftDay==0 && !t.VisitingPair && t.WaitingFace==Grower-1;
+            if(!t.WelcomedNeighbour || JoinedDay<GrowerDay || JoinedDay>t.Day) return false;
+            if(LeftDay!=0 && (LeftDay<JoinedDay || LeftDay>t.Day)) return false;
+            return t.Workers.Exists(w=>w.Face==Grower-1 && w.AdultSince==JoinedDay)==(LeftDay==0);
+        }
+
         internal bool Valid(Town t)
         {
             bool history=LastDay!=0;
+            if(!ValidGrower(t)) return false;
             if(Offer is not (Good.None or Good.Grain or Good.Flour) ||
                 Last is not (Good.None or Good.Grain or Good.Flour) ||
                 Duration<0 || Duration>Town.Cells*64 || Ticks<0 || Ticks>Duration ||
@@ -69,6 +83,11 @@ namespace Hills
     public partial class Town
     {
         public SnowExchange SnowTrade=new SnowExchange();
+
+        public bool GrowerWaiting => SnowTrade.Grower!=0 && SnowTrade.JoinedDay==0;
+        public string GrowerName => SnowTrade.Grower==0 ? "" : ResidentName(SnowTrade.Grower-1);
+        public bool IsSnowGrower(Worker w) => SnowTrade.JoinedDay>0 && SnowTrade.LeftDay==0 &&
+            w.Face+1==SnowTrade.Grower && w.AdultSince==SnowTrade.JoinedDay;
 
         // Route queries are shared by the report and the simulation, never saved with a shipment.
         [NonSerialized] int snowRevision=-1, snowJourney;

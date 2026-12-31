@@ -322,6 +322,7 @@ namespace Hills
                 Workers.Exists(w=>w.Face==WaitingFace) || WelcomeIssue!="" ||
                 (inPerson && !AtSquare)) return false;
             JoinVillage(WaitingFace,atSquare:true);
+            if(GrowerWaiting) SnowTrade.JoinedDay=Day;
             WelcomedNeighbour=true;
             WaitingFace=-1;
             return true;
@@ -447,6 +448,7 @@ namespace Hills
             }
             if(leaving<0) return;
             Worker guest=Workers[leaving];
+            if(IsSnowGrower(guest)) SnowTrade.LeftDay=Day;
             LastDeparture=guest.Name+" left · "+Mood(guest);
             DepartureDay=Day;
             foreach(var slot in guest.Slots) if(!slot.Empty) Receive(slot);
