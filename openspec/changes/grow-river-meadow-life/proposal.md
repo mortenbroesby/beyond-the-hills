@@ -314,3 +314,7 @@ For 4.2.2 under decisions 11, 21, 22, 26 and 28, compare the [yard trial](../../
 ### Washing on a dry day
 
 The [street comparison](../../../captures/Street/Yards/README.md) shows a repeated pair of towels still hanging at night. In the proof player, vary the arrangement between homes and bring the washing in when the weather turns or daylight ends. This refines 4.2.1 and 4.2.2 under decisions 11, 21, 22, 26 and 28. Keep the owner’s adoption decision open.
+
+### A quiet morning in both openings
+
+Task 8.1.1 asks players to leave the stories alone and keep working after dawn. The village trial restored at the 03:00 calendar change while the sky clock still showed Night. Check the actual spring sunrise under decisions 02, 27 and 28 and refresh the opening and market-day evidence at the approved pace. Keep ordinary play and the 37 epic tasks unchanged.
