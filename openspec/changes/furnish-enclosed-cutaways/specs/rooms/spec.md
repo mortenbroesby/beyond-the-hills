@@ -16,3 +16,11 @@ Enclosed buildings selected for conversion SHALL use a furnished cutaway matchin
 #### Scenario: Other destinations
 - **WHEN** using a semi-open, ambiguous or outdoor workplace or a special painted encounter
 - **THEN** its existing interaction remains available without a generic room
+
+#### Scenario: Choosing a floor position
+- **WHEN** projecting a cell centre and picking that point in a rotated room with even or odd dimensions
+- **THEN** the selected cell matches the original cell
+
+#### Scenario: Finishing a personal cabin
+- **WHEN** Runa furnishes her cabin or switches weaves
+- **THEN** the bench and chosen textile finish reflect the cabin state without leaving the room
