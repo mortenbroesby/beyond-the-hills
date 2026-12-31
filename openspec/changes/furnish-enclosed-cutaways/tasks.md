@@ -12,3 +12,5 @@ Built with `ValleyBuild.ProofMac`. Ran the packaged player with `-valleyScenario
 The carpenter, forager, kiln and other open workplaces remain outside. Edda and the underground merchant retain their painted scenes. Physical touch and WebGL rendering still need a separate check.
 
 Review follow-up for task 4. The old hearth proof skipped Room and failed before inviting guests. After using Room and leaving through Outside, the hearth invitation, toast, supper and recovery checks passed at all three sizes. Portrait chest-scale, rack-transfers, childhood, supplies, homestead, bread-work and room-supplies also passed after integration.
+
+The hearth captures advance the doorway animation before taking the host view. Verified the three sizes again with the settled roof.

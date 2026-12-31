@@ -285,6 +285,8 @@ namespace Hills
                     SelectSite(5,true);
                     PressOrder(MapCommand.Enter);
                     if(!town.GuidingHero || panel!=Panel.Room) throw new Exception("Enter as Runa");
+                    world.StepSill(.3f,false);
+                    AdvanceRoom(0);
                     GuestAction("Room");
                     Shot("Host");
                     break;
