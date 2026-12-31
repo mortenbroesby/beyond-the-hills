@@ -109,6 +109,11 @@ static class FishingBankChecks
                 Check(approaching.HelpingVillage && approaching.TakeControl(approaching.Player,keepFishing:true) &&
                     !approaching.VillageJob && approaching.Workers[approaching.Player].Task==Work.Manual &&
                     approaching.Fish==0 && approaching.ValidHelp(),"Selection interrupts the walk to shore");
+                approaching.IdleTicks=1;
+                Check(!SettlementCheckpoint.Accepts(approaching,false),"Reject a personal idle countdown");
+                var stale=BreadRouteChecks.Copy(t);
+                stale.Controlled=stale.Player;
+                Check(!SettlementCheckpoint.Accepts(stale,false),"Reject an automatic approach under player control");
                 for(int i=0;i<800 && t.ReelTicks==0;i++) t.Tick(.05f);
                 Check(t.HelpingVillage && t.TakeControl(t.Player,keepFishing:true),"Join at the bank");
             }
