@@ -1037,3 +1037,4 @@ The paired winters ended with 5/6 fed and a fire versus 6/6 fed without a fire. 
 - [ ] Trial 4 Require a daylight morning after reload in both quiet openings. Check the new village dawn and the return catch.
 - [ ] Trial 5 Repeat all four timed routes and both market-day branches at three sizes on the slower clock. Check current forecasts and the protected bridge approaches.
 - [ ] Trial 6 Reproduce the stale Snowstead forecast check and verify both rewards after winter recovery from each opening.
+- [ ] Trial 7 Verify the early Fish once refusal, delivery of the retained fish and a second successful cast from the same morning.

@@ -320,3 +320,5 @@ The [street comparison](../../../captures/Street/Yards/README.md) shows a repeat
 Task 8.1.1 asks players to leave the stories alone and keep working after dawn. The village trial restored at the 03:00 calendar change while the sky clock still showed Night. Check the actual spring sunrise under decisions 02, 27 and 28 and refresh the opening and market-day evidence at the approved pace. Keep ordinary play and the 37 epic tasks unchanged.
 
 The same replay found the Snowstead check still expecting 30 seconds from the previous clock. Check both winter choices after restore. Preserve crop growth and the approved pace.
+
+At dawn the village can already be bringing fish home. Show how a player resumes that work safely and starts another cast after delivery.
