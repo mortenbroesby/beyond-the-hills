@@ -93,7 +93,7 @@ namespace Hills
             for(int i=0;i<t.Sites.Count;i++)
             {
                 var site=t.Sites[i];
-                if(!t.ValidClearing(site)) return false;
+                if(!t.ValidClearing(site) || !t.ValidRoof(site)) return false;
                 if(site.Kind==Kind.Sauna && (!t.SaunaShore(site.X,site.Z,site.Facing) ||
                     t.AcrossRiver(site.X,site.Z) || !t.Known(site.GateX,site.GateZ))) return false;
                 if(site.Kind==Kind.Woodcutter && (site.Logs<0 || site.Logs>(site.Complete ? Site.LogCapacity : 0))) return false;
@@ -154,7 +154,10 @@ namespace Hills
                     w.Practice?.Length!=4 ||
                     (w.BuildingTeacher!=0 && (w.Adventurer || !t.InRoster(w.BuildingTeacher-1) ||
                         w.BuildingTeacher-1==w.Face || w.Practice[(int)Gear.Hammer]<2)) ||
-                    (w.Carpenter && (w.Adventurer || w.Practice[(int)Gear.Hammer]!=Worker.Trained)) ||
+                    (w.ShingleTeacher!=0 && (!t.FoundedVillage || !t.OpenMeadow || !t.WelcomedNeighbour || w.BuildingTeacher==0 ||
+                        w.ShingleTeacher!=w.BuildingTeacher && w.Practice[(int)Gear.Hammer]<Worker.Trained ||
+                        !t.InRoster(w.ShingleTeacher-1) || w.ShingleTeacher-1==w.Face)) ||
+                    (w.Carpenter && (!t.WelcomedNeighbour || w.Adventurer || w.Practice[(int)Gear.Hammer]!=Worker.Trained)) ||
                     w.Practice[0]!=0 || Array.Exists(w.Practice,n=>n<0 || n>Worker.Trained) ||
                     (w.CarriesSeed && !stacking && w.Task!=Work.DeliverFood && w.Task!=Work.CarrySheaf && (w.Task!=Work.Back || (w.Cargo!=Good.Log && w.Cargo!=Good.Grain))) ||
                     w.RunRemainder<0 || w.RunRemainder>=11 ||

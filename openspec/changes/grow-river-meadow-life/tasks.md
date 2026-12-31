@@ -882,6 +882,8 @@ Mac windows at 1280×720, 390×844 and 844×390 passed. Desktop `bridge-margin` 
 
 ### 7.1.2 · Green shingles
 
-- [ ] Roof 1 · Teach on shared completion, record both faces on a subsequent bakery, validate saves and test eligibility, timing, credit and recovery.
+- [x] Roof 1 · Teach on shared completion, record both faces on a subsequent bakery, validate saves and test eligibility, timing, credit and recovery.
 - [ ] Roof 2 · Show the learned technique and workshop record, reuse the existing green shingles and compare ordinary and taught roofs in the packaged player.
 - [ ] Roof 3 · Follow the orchard family through admission, shared work and a later bakery. Check both roles, phone layouts, bearings, reload and ordinary baking. Publish the evidence.
+
+**Roof 1 evidence.** `dotnet run -c Release --project Tests -- --trail-family` followed seed 9 through the cart repair, square and shared home. Lykke and Oskar finished an ordinary bakery together. After a restore and Lykke's departure, Oskar finished a second bakery. Both names survived another reload after Oskar also left. The test staged warnings and missed meals to trigger each home review. The tests also cover an ordinary mentor, separate first and shingle teachers, a carrier, reversed crews and damaged records. Rendering, controls and packaged evidence remain open.
