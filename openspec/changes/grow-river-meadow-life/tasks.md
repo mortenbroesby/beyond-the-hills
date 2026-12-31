@@ -829,3 +829,8 @@ Fork the same checkpoint and advance the ordinary simulation through the last au
 | Trade for bread | [One log short](../../../captures/TwoWinters/Sell.jpg) | [All fed, no fire](../../../captures/TwoWinters/Cold.jpg) | 84 of 84 portions, 12 warm nights, no coins |
 
 **Winter 3.** ProofMac in Unity 6000.3.31f1 passed `two-winters`, `winter` and `dock` at 390×844, 844×390 and 1280×720. Use Sky clock → Daily report → Seasons → Readiness. The last supper replaces the forecast with counts and bars. Seasons takes you back. The Easy gift trial ends with eight fed and two logs burned. Both roles keep the controls inside the book. Before and after founding the phone joystick base stays on the lower-left edge through rest, drag and release. No Web or physical phone run. The next comparison is matched hauling routes in 6.2.1.
+
+### The mill queue · 6.2.1
+
+- [ ] Haul 1 Run matched simulation shifts with hand carries, carts, trained cutting, congestion and deliberate roads. Measure throughput, custody, recovery and release.
+- [ ] Haul 2 Use the ordinary planning controls to inspect the limiting stage, change the route or free room and verify actual deliveries in the packaged player.
