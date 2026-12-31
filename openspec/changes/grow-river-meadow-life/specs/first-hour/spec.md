@@ -160,3 +160,23 @@ Both River Meadow starts SHALL lead Runa to a ruined crossing without granting a
 - **WHEN** Runa returns after a season or the village later builds on a salvaged reach
 - **THEN** the journal recalls the original choice without another reward
 - **AND** malformed dates, claims without discovery, conflicting work and missing or duplicate restored decks fail validation
+
+### Requirement: Bring a gift home from Birch Abbey
+
+Both River Meadow starts SHALL offer a voluntary monastery visit.
+
+#### Scenario: A traveller at the door
+- **WHEN** Runa follows the clue, inspects the scriptorium or walks away
+- **THEN** the keeper retains both gifts and a distant order cannot take one
+- **WHEN** she accepts the loaves
+- **THEN** both enter her pack together or a shortage of room leaves the choice open
+
+#### Scenario: Keep a copy
+- **WHEN** Runa takes a manuscript even before founding
+- **THEN** no points appear until a scholar works at the House of Learning
+- **AND** that first study adds 20 pooled points exactly once alongside ordinary study without purchasing a plan
+
+#### Scenario: Return after a season
+- **WHEN** Runa returns after a same-build reload and seasonal change
+- **THEN** the journal recalls her choice and the copy's reading status without a second reward
+- **AND** malformed or undiscovered claims fail checkpoint validation
