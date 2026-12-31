@@ -186,7 +186,7 @@ Under decisions 03, 05, 08, 13, 16, 18 and 27, connect a voluntary repair at the
 
 ## 5.1.3 · Restore two landings
 
-Under decisions 03, 05, 11, 12, 17, 24 and 27, begin the harbour with a playable freight route in River Meadow. Runa can survey both ends, repair each with her own timber and send one real load round the bend. Preserve ordinary shore fishing, the first crossing and both openings. Follow the [harbour trial](../../sculpt-fjord-valleys/design.md#later-harbour-trial) before extending this to trade.
+Under decisions 03, 05, 11, 12, 17, 24 and 27, begin the harbour with a playable freight route in River Meadow. Runa can survey both ends, repair each with her own timber and send one real load round the bend. Preserve ordinary shore fishing, the first crossing and both openings. Follow the [harbour trial](../sculpt-fjord-valleys/design.md#later-harbour-trial) before extending this to trade.
 
 ### Harbour 3 · Follow the painted skiff
 
@@ -210,7 +210,7 @@ A player who traded by skiff should know the lot is gone from the journal, even 
 
 ### Rowan Pass and trade clocks
 
-“Let me follow the watchtower survey into the hills, leave the pass alone or mark it for faster deliveries. Show me how long a trader or skiff will take.” Under decisions 07, 10, 12, 17, 24 and 27 give the existing lookout a lasting effect on the existing hall exchange. Preserve the owner’s [meadow reset](../../shape-living-valley/tasks.md#river-and-meadow-reset), normal terrain, peaceful play and current construction rules. Correct harbour durations to match the merchant’s 1× clock.
+“Let me follow the watchtower survey into the hills, leave the pass alone or mark it for faster deliveries. Show me how long a trader or skiff will take.” Under decisions 07, 10, 12, 17, 24 and 27 give the existing lookout a lasting effect on the existing hall exchange. Preserve the owner’s [meadow reset](../shape-living-valley/tasks.md#river-and-meadow-reset), normal terrain, peaceful play and current construction rules. Correct harbour durations to match the merchant’s 1× clock.
 
 ### Inspect the trail on arrival
 
