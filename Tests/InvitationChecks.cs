@@ -39,7 +39,7 @@ static class InvitationChecks
                 !t.OrderVillage(-5,0,0),"Automatic handoff");
             if(delegatePlanning) Check(t.Appoint(0) && t.GuidingHero,"Appoint after arrival");
             t.Tick(10);
-            Check(!t.HallReady && t.Sites[0].Progress>0 && t.Sites[0].Progress<1,"Raise the hall over time");
+            Check(t.Workers.Exists(w=>w.BuildTicks==360) && !t.HallReady && t.Sites[0].Progress>0 && t.Sites[0].Progress<1,"Raise the hall over time");
             t=BreadRouteChecks.Copy(t);
             t.Tick(10);
             Check(t.HallReady && t.ValidOpening() && t.Available(Good.Plank)==4,"Build at rotated gate "+facing);

@@ -276,7 +276,7 @@ Tap the camp on the map and choose **Build hall**, then tap **Crew 1/3** to requ
 
 Two shared hammers travel with builders and come back when they return. A personal hammer leaves both loans free. At 1× before bonuses, a lone builder needs 252 seconds by hand to put up a turf cottage, 84 with a loan, 56 with a personal hammer or 42 with an iron hammer. Two builders with borrowed hammers can halve the time spent building together. Travel, pickup and delivery take extra time.
 
-With one borrowed hammer, the founding hall takes 63 seconds, a sawmill takes 84 and a family cottage takes 105. Other village buildings take 42 seconds per plank. A warehouse needs four planks and two stone, then 168 seconds of work once the last load arrives.
+With one borrowed hammer, a hall founded from the cart takes 63 seconds, a sawmill takes 84 and a family cottage takes 105. Other village buildings take 42 seconds per plank. A warehouse needs four planks and two stone, then 168 seconds of work once the last load arrives.
 
 Open **Overview** for the Village Ledger. The supper card shows how many diners are covered. Tap the card or **View food supply** to check reserves. **Homes** opens the family report, **Work** opens the Register and **Power** shows the networks. **Construction** shows an unfinished site, its materials and an incoming delivery when available. Choose **View site** to locate it or **Projects** to see all orders.
 

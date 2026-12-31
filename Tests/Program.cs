@@ -1880,7 +1880,7 @@ foreach(var land in Enum.GetValues<Valley>())
     Check(!growing.Sites[0].Suspended && (mode==Difficulty.Easy ||
         growing.Available(Good.Plank)==4 && growing.Workers.Any(w=>w.SiteIndex==0)),
         $"Steward commissions a staffed hall at the first review on {land} {mode}");
-    Until(growing,()=>growing.HallReady);
+    growing.Tick((growing.PlanningInterval-growing.PlanningTicks-1)/20f);
     Check(growing.HallReady && growing.Sites.Count==1,"Finish hall before the first workshop");
     var managed=JsonSerializer.Deserialize<Town>(Save(growing),options);
     managed.TakeCharge(true);
@@ -2165,10 +2165,10 @@ int FoundWith(int crew)
     Check(t.SpaceFor(Good.Bread)==4 && t.FoundHall() && t.SetCrew(0,crew) && !t.SetCrew(0,4),"Order a bounded camp crew");
     Until(t,()=>t.Workers.Count(w=>w.Task==Work.Processing)==crew);
     Check(t.FreeHammers==Math.Max(0,2-crew),"Loan pool respects crew");
-    if(crew==3) Check(t.Workers.Count(w=>w.BuildTicks==1080)==1,"Third helper works by hand");
+    if(crew==3) Check(t.Workers.Count(w=>w.BuildTicks==360)==1,"Third helper works by hand");
     t=JsonSerializer.Deserialize<Town>(Save(t),options);
     int ticks=0;
-    while(!t.HallReady && ++ticks<1200) t.Tick(.05f);
+    while(!t.HallReady && ++ticks<400) t.Tick(.05f);
     Until(t,()=>t.FreeHammers==2);
     Check(t.PublicSlots==144 && t.Available(Good.Plank)==4 && !t.SetCrew(0,2),"One hall bill and all tools returned");
     return ticks;

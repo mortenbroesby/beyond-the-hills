@@ -363,7 +363,7 @@ namespace Hills
 
         void OrderWarehouse()
         {
-            Advance(11);
+            Advance(4);
             town.SetStock(Good.Plank,8);
             town.SetStock(Good.Stone,3);
             SeedStudy(Study.Sawing);
