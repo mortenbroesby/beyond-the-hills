@@ -5,3 +5,5 @@ Keep the 20 Hz village rules. Feed 5/9 valley seconds per real second instead of
 ## Coordination
 
 Use 432 seconds for the day. Do not recover old real-time benchmarks by speeding up construction, routes or animation. Keep prerecorded trial values as historical evidence. Recheck ordinary play in the actual player, without local simulation runs.
+
+Fixed tick captures advance 90 ms for one step. Ordinary recorded play keeps its own frame rate. Preserve milestone assertions and derive elapsed wall time from the new conversion.

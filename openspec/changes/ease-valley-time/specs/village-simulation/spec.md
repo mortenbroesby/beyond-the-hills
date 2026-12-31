@@ -17,3 +17,7 @@ The game SHALL advance the whole valley at five ninths of a valley second per re
 #### Scenario: Reading a forecast
 - **WHEN** the player reads a normal-speed timer
 - **THEN** it uses 90 real milliseconds per tick, rounding remaining whole seconds up
+
+#### Scenario: Repeating a fixed tick measurement
+- **WHEN** a fixed-step capture or opening check requests one tick per frame
+- **THEN** it uses the real duration of one tick at 1× and still observes the original work milestones
