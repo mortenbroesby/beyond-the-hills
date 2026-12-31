@@ -3303,10 +3303,41 @@ namespace Hills
 
         int workFinish,verifiedSwings;
         bool sawLoad,sawStrike,checkedSaw,wasSeated,heldContact,sawFlecks;
+        static void CheckBootContact()
+        {
+            foreach(var name in new[]{"Marta","Erik"})
+            {
+                var rig=new ResidentRig(0,name);
+                float worst=0;
+                foreach(var load in new[]{Good.None,Good.Plank})
+                foreach(int side in new[]{0,1})
+                foreach(float ticks in new[]{9f,15f})
+                {
+                    float start=side*.5f+.125f;
+                    rig.Pose(start,1,load,0);
+                    float ankle=rig.AnkleZ(side);
+                    for(int i=1;i<=8;i++)
+                    {
+                        float distance=i*.022f;
+                        float cycle=ValleyWorld.VillagerCycle(distance,distance*ticks/20,rig.Stature);
+                        rig.Pose(start+cycle,1,load,0);
+                        worst=Mathf.Max(worst,Mathf.Abs(distance+rig.AnkleZ(side)-ankle));
+                    }
+                }
+                UnityEngine.Object.Destroy(rig.Skin);
+                Debug.Log($"VALLEY {name} stance drift {worst:F4} tile");
+                if(worst>.02f || ValleyWorld.VillagerCycle(0,.05f,rig.Stature)!=0 ||
+                    ValleyWorld.VillagerCycle(.2f,0,rig.Stature)!=0 ||
+                    ValleyWorld.VillagerCycle(1,.05f,rig.Stature)>.151f)
+                    throw new Exception("Villager foot contact or cadence");
+            }
+        }
+
         ProofAction CheckWorkerMotion(int step)
         {
             if(step==1)
             {
+                CheckBootContact();
                 StartValley(null,Town.NewVillage(9,Difficulty.Normal,appointMayor:true));
                 if(!town.Place(Kind.Woodcutter,-5,0)) throw new Exception("Work site");
             }

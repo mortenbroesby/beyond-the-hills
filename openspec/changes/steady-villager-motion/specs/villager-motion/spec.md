@@ -35,3 +35,15 @@ Returning villagers SHALL settle into available space without displacing neighbo
 #### Scenario: Keep a place
 - **WHEN** a resident takes control or another worker passes a stationary neighbour
 - **THEN** standing feet stay in place, moving residents retain their pace and decorative paving changes no route costs
+
+### Requirement: Villager boot contact
+Ordinary village walkers SHALL match their walk phase to visible travel at normal speed without changing the route clock.
+
+#### Scenario: A worker crosses level ground
+- **WHEN** a villager walks to work or strolls home in a straight line at 1×
+- **THEN** the planted ankle travels backwards relative to the body by approximately the distance the villager advances over the middle of stance, including when carrying goods
+
+#### Scenario: Pause or accelerate
+- **WHEN** movement stops, the game pauses or a worker covers several ordinary steps in one frame
+- **THEN** no distance phase accrues at rest or during pause and accelerated travel has bounded cadence
+- **AND** Runa retains her own walk and run pacing
