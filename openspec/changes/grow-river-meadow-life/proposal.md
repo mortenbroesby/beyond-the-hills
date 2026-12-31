@@ -245,3 +245,6 @@ For 5.2, let the same monastery serve a traveller looking for food and a future 
 
 ### Snowstead
 Complete the winter village in story 5.2. Give Runa a reason to consider the first winter before the village exists. Let the same visit matter to someone who keeps travelling alone.
+
+### M6.1 · Compare the village timber
+Under decisions 16–20 and 22–24 the same stores should explain several different futures. Today the building budget, bridge, winter fires and selling price are visible in separate places. Bring their consequences together before the player spends. Keep Runa’s pack and purse separate, retain the trading post visit and the normal site checks.

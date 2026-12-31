@@ -797,3 +797,9 @@ The action sits along the right side of the control bar and choices inside the j
 **Views.** Compare [0°](../../../captures/Snowstead/Snow0.jpg), [45°](../../../captures/Snowstead/Snow45.jpg), [90°](../../../captures/Snowstead/Snow90.jpg), [135°](../../../captures/Snowstead/Snow135.jpg), [180°](../../../captures/Snowstead/Snow180.jpg), [225°](../../../captures/Snowstead/Snow225.jpg), [270°](../../../captures/Snowstead/Snow270.jpg) and [315°](../../../captures/Snowstead/Snow315.jpg). At 390×844, 844×390 and 1280×720 check the contextual action above the dock, centred choice card and `dock` before and after founding. On phones the joystick stays at the lower left through rest, drag and release. These were Mac windows. No hardware phone or Web run.
 
 **5.2 acceptance.** Replay all six places on this build at 1280×720 from both starts. Compare sight or stone at the [circle](#stone-circle--521-and-522), seeds or remedies in [Violet Wood](#violet-wood--521-and-522), supper or faster fishing at [Reedbank](#reedbank--521-and-522), timber or a crossing at [Alder Ford](#alder-ford--521-and-522), loaves or knowledge at [Birch Abbey](#birch-abbey--521-and-522) and logs or winter growth at Snowstead. Each route includes a seasonal return. Repeat `bridge-margin`, `role-tab` and `recovery`.
+
+### Timber comparison · 6.1.1
+
+- [ ] Timber 1 Forecast all five uses from the same public stock. Test held and carried materials, heating, changing prices and recovery.
+- [ ] Timber 2 Link Readiness to five selectable alternatives and the existing action destinations. Check Back, live eligibility and no implicit orders.
+- [ ] Timber 3 Follow the normal village opening and a matched autumn save in the packaged player. Compare three layouts, role changes, dock anchors and actual confirmations.
