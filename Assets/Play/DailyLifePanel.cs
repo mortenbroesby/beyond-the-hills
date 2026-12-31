@@ -71,12 +71,19 @@ namespace Hills
                     $"{home.Occupants}/{home.HomeBeds} beds taken",14);
             }
             EndList();
-            if(Button(x,y+367,width,"Back to families",size:16)) Back();
+            float half=(width-6)/2;
+            if(Button(x,y+367,half,"Back to families",size:15)) Back();
+            if(Button(x+half+6,y+367,half,"Generations",true,town.Adults>0,16))
+            {
+                generationIndex=0;
+                page=2;
+            }
         }
 
         void FamilyReport(float x,float y,float width)
         {
             if(page==1) { Households(x,y,width); return; }
+            if(page>=2) { Generations(x,y,width); return; }
             var next=town.FamilyForecast();
             var child=next.NextChild;
             LedgerPicture(0,new Rect(x+2,y,68,58));
@@ -92,8 +99,8 @@ namespace Hills
                     !next.GrowsTonight ? "No supper · Growth delayed" :
                     child.Nights+1==Town.GrowingNights ? "Can work at dawn" :
                     $"{Town.GrowingNights-child.Nights} fed nights until work";
-                Label(x+73,y,width-76,28,$"{town.ChildName(child)} · {child.Nights}/{Town.GrowingNights} nights",17,true,Gold);
-                Label(x+73,y+28,width-76,26,progress,15,true);
+                Label(x+73,y,width-76,28,$"{town.ChildName(child)} · Born day {child.Born}",17,true,Gold);
+                Label(x+73,y+28,width-76,26,$"{child.Nights}/{Town.GrowingNights} · {progress}",15,true);
             }
             float half=(width-6)/2;
             void Population(float left,string when,int diners,int adults)
