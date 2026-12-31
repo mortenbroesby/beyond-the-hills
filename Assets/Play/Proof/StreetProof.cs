@@ -6,6 +6,48 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
+        internal void StreetYards(bool trial,bool fit)
+        {
+            int occupied=0;
+            for(int i=0;i<town.Sites.Count;i++)
+            {
+                var site=town.Sites[i];
+                if(site.Kind is not (Kind.Cottage or Kind.FamilyCottage) || !site.Complete || site.Occupants==0) continue;
+                if(trial && fit) RefreshTrialYard(i);
+                var part=houses[i].Find("Structure/Yard trial");
+                if((part && part.gameObject.activeInHierarchy)!=trial)
+                    throw new Exception("Street fittings at "+i);
+                occupied++;
+            }
+            if(occupied==0) throw new Exception("Empty street");
+        }
+
+        // Mist.shader samples the red channel at each ground point. Include
+        // clear ground, the cloud bank and the black outer edge inside the frame.
+        internal Color32[] CheckDawnMist(Color32[] normal)
+        {
+            if(fog.mainTexture!=knowledge || fog.GetVector("_Daylight").y<.99f ||
+                clock<=0 || fog.GetFloat("_Clock")!=(normal==null ? clock : 0))
+                throw new Exception("Dawn light or mist motion");
+            var mask=knowledge.GetPixels32();
+            bool clear=false,bank=false,dark=false;
+            for(int i=0;i<mask.Length;i++)
+            {
+                if(normal!=null && normal[i].r!=mask[i].r) throw new Exception("Discovery changed");
+                if(clear && bank && dark) continue;
+                int x=originX+i%SightSide-SightSide/2,z=originZ+i/SightSide-SightSide/2;
+                if(Mathf.Abs(x-Centre.x)>40 || Mathf.Abs(z-Centre.y)>40) continue;
+                var screen=View.WorldToViewportPoint(Ground(x,z));
+                if(screen.x<.05f || screen.x>.95f || screen.y<.05f || screen.y>.95f) continue;
+                float depth=(mask[i].r/255f-.5f)*20;
+                clear|=depth>4.5f;
+                bank|=depth<0 && depth>=-3.5f;
+                dark|=depth<=-8;
+            }
+            if(!clear || !bank || !dark) throw new Exception($"Dawn view {Yaw} clear={clear} mist={bank} dark={dark}");
+            return mask;
+        }
+
         internal void CheckStreetWeather(bool still)
         {
             bool wet=town.WeatherToday!=Weather.Clear;
@@ -31,7 +73,7 @@ namespace Hills
             if(town.WeatherToday!=weather) throw new Exception($"Street day {day} expected {weather}");
         }
 
-        ProofAction CheckStreet(int step)
+        ProofAction CheckStreet(int step,bool trial)
         {
             if(step==1)
             {
@@ -72,6 +114,7 @@ namespace Hills
                 }
                 reduced=mode!=0;
                 world.Refresh(1f/60,reduced,0);
+                if(sample==0 || sample==159) world.StreetYards(trial,sample==0);
                 return ProofAction.Hold;
             }
             int shot=sample-160;
@@ -115,19 +158,30 @@ namespace Hills
             else world.Focus(-4,2);
             world.Size=zoom=(scene<6 ? 4 : 5)*(Screen.width<Screen.height ? 1.65f : 1);
             string name=new[]{"Dawn","Rain","Summer","Autumn","Dusk","Snow","Lit","Blackout"}[scene]+angle;
+            Color32[] dawnMask=null;
             for(int i=0;i<2;i++)
             {
                 reduced=i==1;
                 world.Refresh(0,reduced,0);
                 world.UpdateAtmosphere(0,reduced,false);
                 world.CheckStreetWeather(reduced);
+                world.StreetYards(trial,shot==48 && !reduced);
                 if(scene>=6) world.VerifyDistrict();
                 else world.VerifyGrove();
                 if(home<0 || town.Sites[home].Occupants==0 || !world.CottageDetail(home) ||
                     scene<6 && !town.Road(6,0) || streetTime!=(town.Day,town.DayTick) || world.Yaw!=angle)
                     throw new Exception("Changed street "+name);
+                string prefix=reduced ? "Still" : "";
                 if(!reduced || angle==45)
-                    LandscapeView((reduced ? "Still" : "")+name+".jpg",Screen.width,Screen.height);
+                    LandscapeView(prefix+name+".jpg",Screen.width,Screen.height);
+                if(scene==0)
+                {
+                    float close=world.Size;
+                    world.Size=Screen.width<Screen.height ? 18 : 12;
+                    dawnMask=world.CheckDawnMist(dawnMask);
+                    LandscapeView(prefix+"Wide"+name+".jpg",Screen.width,Screen.height);
+                    world.Size=close;
+                }
             }
             return ProofAction.Hold;
         }

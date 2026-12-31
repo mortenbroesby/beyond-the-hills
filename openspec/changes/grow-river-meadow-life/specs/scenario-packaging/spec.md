@@ -100,3 +100,17 @@ The trial SHALL leave ordinary players unchanged and retain real site access, ho
 - **WHEN** the sawyer starts and finishes a cut
 - **THEN** the chip tray appears beneath the rollers during work and clears at idle
 - **AND** compare the same mill through eight bearings with all logs and planks accounted for
+
+### Requirement: Compare the fitted street before adoption
+
+The proof player SHALL compare the existing street with its household trial at the same times and bearings without changing ordinary play.
+
+#### Scenario: Through the seasons with fitted homes
+- **WHEN** running the street with and without trial fittings in the same build
+- **THEN** the designated occupied cottage has fittings only in the trial, including the powered home before and during a blackout
+- **AND** both runs report normal and reduced frame intervals after warm-up and before capture
+
+#### Scenario: Mist over the far bank
+- **WHEN** viewing sunrise from all eight bearings with normal and reduced motion
+- **THEN** a wider view includes the explored bank, discovery haze and dark distance
+- **AND** the same discovery mask and dawn light remain when the mist clock stops
