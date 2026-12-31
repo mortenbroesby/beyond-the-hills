@@ -60,6 +60,8 @@ namespace Hills
                     (t.HeadingUnderground && (!t.HasTarget || t.Depth!=0 || t.Tool!=PlotKind.Walk)) ||
                     (t.Depth>0 && t.HasTarget) || (t.MiningTicks>0 && t.MiningYield==0)) return false;
             }
+            if((uint)t.SnowGift>(uint)SnowOffer.Straw ||
+                (t.SnowGift==SnowOffer.None ? t.SnowDay!=0 : !t.OpenMeadow || t.SnowDay<1 || t.SnowDay>t.Day)) return false;
             if(!Enum.IsDefined(typeof(NetOffer),t.NetGift) ||
                 (t.NetGift==NetOffer.None ? t.NetDay!=0 : !t.OpenMeadow || t.NetDay<1 || t.NetDay>t.Day)) return false;
             if(!Enum.IsDefined(typeof(HerbChoice),t.HerbLesson) ||

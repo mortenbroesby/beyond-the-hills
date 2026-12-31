@@ -70,7 +70,7 @@ Runa starts alone with an axe, a flint pick, one log and three grain. The sky cl
 - **Actions → Build → Shelter** uses a log to make a portable home. Cancel during construction to keep the log. You can cook, rest and move the shelter. Neither a camp nor a letter is required to settle.
 
 - Use four logs to turn a tent into Runa’s blue cabin. Furnish it, plane boards and add a garden and hens. **Pack → Smith** compares each item with its upgrade. Check the price and return day before paying. An axe stays with the smith overnight.
-- In the journal, choose **River lamp → Explore rumours** for eleven destinations, **Fish log** for your best catches, or **Cart in town** to visit Yrsa. She trades for personal logs on days 3, 6, 9 and so on from 07:00 until 19:00. Look beside the square or, without a square, the trading post.
+- In the journal, choose **River lamp → Explore rumours** for twelve destinations, **Fish log** for your best catches, or **Cart in town** to visit Yrsa. She trades for personal logs on days 3, 6, 9 and so on from 07:00 until 19:00. Look beside the square or, without a square, the trading post.
 - Try **Long cast** on a manual trip. Watch the species preview as the float crosses the band. Hold the river, the lift button or F to raise the net, then release to let it sink. Keep the fish inside until the catch meter fills. For silver trout, bring the fly from Silver Falls at dawn, in the evening or in rain.
 - **Actions → Found village** previews the hall. Tap clear ground to move it. **Rotate** turns the entrance. Choose **Confirm site → Call the cart**. This packs any camp and returns a shelter log. When the cart unloads, choose **I’ll build** or **Appoint mayor**. You keep playing as Runa either way. The settlers start construction automatically. Both openings leave four planks, three stone and two loaves. Reserve one plank for a woodcutter and three planks and one stone for a sawmill.
 - Tap or swipe the **Village** tab under the upper right navigation to manage the village. Choose **Runa** to return. On desktop, press **V** to switch in either direction without changing zoom. **More → Mayor** lets you change who plans. Raw fish and grain now feed the village. Prepared portions stay with Runa. Open **Actions → Tools → Village life → My supper** to [eat or grill a shared fish](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Community/VillageSupper.jpg) at the completed hall gate. **Journal → Signe** lets you finish her favour.
@@ -192,7 +192,7 @@ After founding, tap the clock in either view for pause, speed and **Daily report
 
 By default a season lasts 14 village days, about 67 minutes at 1×. Winter begins on day 43 and spring returns on day 57. When starting in Village, [**7 · Short**](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/VillageChoices/FirstYear.jpg) gives you seven days per season for the first year only.
 
- Winter crops grow at 75% of normal speed on Easy and 50% on Normal and Hard. They survive the cold. Bring in fish or bake bread before the first snow. Reduced motion hides falling rain and snow.
+Winter crops start at 75% of normal speed on Easy and 50% on Normal and Hard. In River Meadow the [Snowstead lesson](#snowstead) adds ten percentage points. They survive the cold. Bring in fish or bake bread before the first snow. Reduced motion hides falling rain and snow.
 
 In autumn and winter, **Village overview** shows [what is short](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/WinterWarning.png) over the next three suppers or until spring, whichever comes first. If the very next meal is short, Food options takes priority. Otherwise tap **Readiness** to see how far your food and firewood will go. In-transit goods count when delivered.
 
@@ -553,6 +553,15 @@ Guide **Runa** and open **Journal → River lamp → Explore rumours**. Use the 
 | [The ancient ruins](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/TrailRuins.png) | Guide Runa to the fourth lead and choose **Investigate vault** or [**Enter gem mine**](#the-gem-mine). You can do both in either order. |
 
 A new valley rolls the positions, first three clues’ order and supplies. A parcel contains bread, grain, stone or a plank. Leave and return if your pack is full. A saved game keeps the same finds. Any resident can finish the first three leads, once each per valley. Return to the hall to share your supplies.
+
+### Snowstead
+
+Follow **Straw in the snow** from the journal in any season. Walk along [the cottages](captures/Snowstead/Door.jpg) and choose [**Meet the growers**](captures/Snowstead/Choice.jpg). You can leave both offers open.
+
+- **Take 2 logs** puts the timber in Runa’s pack. Make room for both logs first.
+- **Learn to cover beds** raises garden and farm growth every winter. Normal goes from 50% to 60% of ordinary growth and Easy from 75% to 85%. On Normal, turnips planted in midwinter take 30 seconds instead of 36 at 1×. Heating can stay off.
+
+[Return in winter](captures/Snowstead/Snow315.jpg) and check [what the growers remember](captures/Snowstead/StrawTrail.jpg). You can take only one gift per valley.
 
 ### Birch Abbey
 

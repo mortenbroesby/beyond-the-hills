@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+if(args.Contains("--snowstead")) { SnowChecks.Run(); return; }
 if(args.Contains("--abbey")) { AbbeyChecks.Run(); return; }
 if(args.Contains("--alder-ford")) { FordChecks.Run(); return; }
 if(args.Contains("--netters")) { NetterChecks.Run(); return; }
@@ -81,6 +82,7 @@ RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;
 RiverReachChecks.Run();
 HarbourChecks.Run();
+SnowChecks.Run();
 AbbeyChecks.Run();
 FordChecks.Run();
 NetterChecks.Run();

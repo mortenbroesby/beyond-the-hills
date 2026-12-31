@@ -480,6 +480,24 @@ namespace Hills
                         var stone=secrets[i]=Root("Alder Ford",clue.X,clue.Z);
                         Draw("Bank stone",Keep(new BuildingModel().Waystone(true)),solidSurface,stone);
                     }
+                    else if(clue.Kind==Secret.Snowstead)
+                    {
+                        var inn=secrets[i]=FinishedBuilding(Kind.Tavern,clue.X,clue.Z);
+                        inn.name="Snowstead";
+                        foreach(int offset in new[]{-2,3})
+                        {
+                            var house=DrawStructure("Grower’s cottage",StructureMesh(Kind.Cottage,4),inn);
+                            house.transform.position=Ground(clue.X+offset,clue.Z);
+                            props.Clear();
+                            props.SetFloat("_Hall",1);
+                            house.SetPropertyBlock(props);
+                        }
+                        var host=PlaceKeeper(inn,17,"Winter grower","Tyra");
+                        host.position=Ground(clue.X+.94f,clue.Z+1.1f);
+                        host.localRotation=Quaternion.Euler(0,218,0);
+                        var neighbour=PlaceKeeper(inn,14,"Wood seller","Ebbe");
+                        neighbour.position=Ground(clue.X-2.36f,clue.Z+1.1f);
+                    }
                     else if(clue.Kind==Secret.Abbey)
                     {
                         var abbey=secrets[i]=FinishedBuilding(Kind.School,clue.X,clue.Z);

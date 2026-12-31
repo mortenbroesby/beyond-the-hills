@@ -51,9 +51,9 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
   - [x] 5.1.1 Extend the repaired mill agreement to voluntary recurring grain and flour trips. Test shortages, cancellation and ownership in both directions.
   - [x] 5.1.2 Befriend a smith, teach a local apprentice, introduce a discovered crop and welcome a family helped on the trail. Verify lasting changes after handoff.
   - [x] 5.1.3 Restore a harbour and open a pass. Demonstrate fishing and trade traffic. Return with village-made equipment, lodging, transport and a companion.
-- [ ] 5.2 As an explorer I can leave a discovery alone or change its future.
-  - [ ] 5.2.1 Author monastery, fishing community, ruined bridge, medicinal woodland, winter village and seasonal stone circle with clues and distinct rewards.
-  - [ ] 5.2.2 Support inspection and at least two meaningful outcomes per place. Revisit after a season and prevent duplicate rewards.
+- [x] 5.2 As an explorer I can leave a discovery alone or change its future.
+  - [x] 5.2.1 Author monastery, fishing community, ruined bridge, medicinal woodland, winter village and seasonal stone circle with clues and distinct rewards.
+  - [x] 5.2.2 Support inspection and at least two meaningful outcomes per place. Revisit after a season and prevent duplicate rewards.
 
 ## M6 · A winter worth planning for (16–20, 22–24)
 
@@ -88,7 +88,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 - [x] M2 accepted
 - [x] M3 accepted
 - [ ] M4 accepted
-- [ ] M5 accepted
+- [x] M5 accepted
 - [ ] M6 accepted
 - [ ] M7 accepted
 - [ ] M8 accepted
@@ -785,7 +785,15 @@ The action sits along the right side of the control bar and choices inside the j
 
 ### Snowstead · 5.2.1 and 5.2.2
 
-- [ ] Snow 1 Survey a reachable village row. Check both choices, blocked attempts, winter gardens, farm beds, forecasts and recovery.
-- [ ] Snow 2 Show the homes and growers, journal lead, nearby action and remembered choice. Keep the frontage free.
-- [ ] Snow 2a Walk both ends of the frontage and check winter estimates after conversion to whole player seconds.
-- [ ] Snow 3 Replay both outcomes and winter visits in both openings at three window sizes, inspect eight bearings and reconcile all six discoveries.
+- [x] Snow 1 Survey a reachable village row. Check both choices, blocked attempts, winter gardens, farm beds, forecasts and recovery.
+- [x] Snow 2 Show the homes and growers, journal lead, nearby action and remembered choice. Keep the frontage free.
+- [x] Snow 2a Walk both ends of the frontage and check winter estimates after conversion to whole player seconds.
+- [x] Snow 3 Replay both outcomes and winter visits in both openings at three window sizes, inspect eight bearings and reconcile all six discoveries.
+
+**Snow 1.** Run `dotnet run -c Release --project Tests -- --snowstead`. At (−24, 32) the seven-tile row reserves both cottages, tavern and frontage. Walk both ends and the centre. Verify a full pack, both choices and rejection of remote, repeated, unknown, unseen or wrongly dated claims. On both difficulties and starts compare 80 winter ticks of turnips, wheat and barley on isolated beds. Check the care countdown, estimates through the thaw and unchanged spring growth. The full suite walked 288 legs to twelve landmarks.
+
+**Snow 2–3.** In Unity 6000.3.31f1 ProofMac run `snowstead` and `solo-snow` on Normal with hints off. In Journal → River lamp → Explore rumours follow [Straw in the snow](../../../captures/Snowstead/Clue.jpg). [Meet the growers](../../../captures/Snowstead/Door.jpg), [leave both gifts](../../../captures/Snowstead/Choice.jpg) and walk home. Return and inspect at both cottages. Fork one save. Compare [two logs](../../../captures/Snowstead/Logs.jpg) with [the lesson](../../../captures/Snowstead/Straw.jpg). Advance the clock through autumn and reload in winter. Compare [ordinary growth](../../../captures/Snowstead/LogsTrail.jpg) with [straw](../../../captures/Snowstead/StrawTrail.jpg) and [return](../../../captures/Snowstead/StrawWinter.jpg) without collecting a second gift. The garden estimate for turnips after the lesson reads 30 seconds at 1×.
+
+**Views.** Compare [0°](../../../captures/Snowstead/Snow0.jpg), [45°](../../../captures/Snowstead/Snow45.jpg), [90°](../../../captures/Snowstead/Snow90.jpg), [135°](../../../captures/Snowstead/Snow135.jpg), [180°](../../../captures/Snowstead/Snow180.jpg), [225°](../../../captures/Snowstead/Snow225.jpg), [270°](../../../captures/Snowstead/Snow270.jpg) and [315°](../../../captures/Snowstead/Snow315.jpg). At 390×844, 844×390 and 1280×720 check the contextual action above the dock, centred choice card and `dock` before and after founding. On phones the joystick stays at the lower left through rest, drag and release. These were Mac windows. No hardware phone or Web run.
+
+**5.2 acceptance.** Replay all six places on this build at 1280×720 from both starts. Compare sight or stone at the [circle](#stone-circle--521-and-522), seeds or remedies in [Violet Wood](#violet-wood--521-and-522), supper or faster fishing at [Reedbank](#reedbank--521-and-522), timber or a crossing at [Alder Ford](#alder-ford--521-and-522), loaves or knowledge at [Birch Abbey](#birch-abbey--521-and-522) and logs or winter growth at Snowstead. Each route includes a seasonal return. Repeat `bridge-margin`, `role-tab` and `recovery`.

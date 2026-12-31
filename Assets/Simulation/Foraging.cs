@@ -13,7 +13,7 @@ namespace Hills
         public int FirSeeds => 1;
     }
 
-    public enum Secret { Rune, Cabin, Chest, Ruins, Orchard, Falls, Lookout, HerbWood, Netters, Ford, Abbey }
+    public enum Secret { Rune, Cabin, Chest, Ruins, Orchard, Falls, Lookout, HerbWood, Netters, Ford, Abbey, Snowstead }
     public enum HerbChoice { None, Seeds, Study }
     public enum RuinOutcome { Open, Bread, Empty, Compass }
     public readonly struct Clue
@@ -25,14 +25,17 @@ namespace Hills
         {
             Kind=kind; X=x; Z=z; Loot=loot; Amount=amount;
         }
-        public GridFootprint Body => Kind is Secret.Cabin or Secret.Ruins or Secret.Orchard or Secret.Falls or Secret.Lookout or Secret.HerbWood or Secret.Netters or Secret.Abbey ? Town.Body(X,Z) : Town.StepArea(X,Z);
+        // The two cottages and central tavern share one open frontage.
+        public GridFootprint SnowRow(bool frontage) => new GridFootprint(
+            (X-3)*Town.Subdivisions,(Z-1)*Town.Subdivisions,7*Town.Subdivisions,(frontage ? 3 : 2)*Town.Subdivisions);
+        public GridFootprint Body => Kind==Secret.Snowstead ? SnowRow(false) : Kind is Secret.Cabin or Secret.Ruins or Secret.Orchard or Secret.Falls or Secret.Lookout or Secret.HerbWood or Secret.Netters or Secret.Abbey ? Town.Body(X,Z) : Town.StepArea(X,Z);
     }
 
     public enum RuneGift { None, Cache, Sight }
 
     public partial class Town
     {
-        public const int MaxLeads=11;
+        public const int MaxLeads=12;
         public const int AbbeyX=-27,AbbeyZ=-33;
         public int LeadCount => OpenMeadow ? MaxLeads : 4;
         public bool AppleSeedling,SilverFly,LookoutSurveyed,ToolSalvaged;
@@ -101,6 +104,11 @@ namespace Hills
             leads=new Clue[LeadCount];
             for(int i=0;i<LeadCount;i++)
             {
+                if(i==11)
+                {
+                    leads[i]=new Clue(Secret.Snowstead,-24,32,Good.None,0);
+                    continue;
+                }
                 if(i==10)
                 {
                     leads[i]=new Clue(Secret.Abbey,AbbeyX,AbbeyZ,Good.None,0);
@@ -171,6 +179,7 @@ namespace Hills
             Secret.Ruins => Ruin!=RuinOutcome.Open, Secret.Chest => TreasureTaken,
             Secret.Orchard => AppleSeedling, Secret.Falls => SilverFly,
             Secret.Lookout => LookoutSurveyed, Secret.HerbWood => HerbLesson!=HerbChoice.None,
+            Secret.Snowstead => SnowGift!=SnowOffer.None,
             Secret.Abbey => AbbeyGift!=AbbeyOffer.None,
             Secret.Netters => NetGift!=NetOffer.None, Secret.Ford => Ford!=FordChoice.None, _ => false
         };
@@ -212,6 +221,7 @@ namespace Hills
             if(!Known(clue.X,clue.Z)) return false;
             return kind switch
             {
+                Secret.Snowstead => BuildingDistanceSquared(Math.Clamp(Parent(Fine(w.X)),clue.X-3,clue.X+3),clue.Z)<=BuildingReachSquared,
                 Secret.Ruins => Parent(Fine(w.X))==clue.X && Parent(Fine(w.Z))==clue.Z+1,
                 Secret.Cabin or Secret.Orchard or Secret.Falls or Secret.Lookout or Secret.HerbWood or Secret.Netters or Secret.Abbey => BuildingDistanceSquared(clue.X,clue.Z)<=BuildingReachSquared,
                 _ => Math.Abs(w.X-clue.X)+Math.Abs(w.Z-clue.Z)<=1.1f

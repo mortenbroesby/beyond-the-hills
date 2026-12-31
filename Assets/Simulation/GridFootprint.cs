@@ -183,7 +183,11 @@ namespace Hills
             for(int i=0;i<LeadCount;i++)
             {
                 var place=Lead(i);
-                if(area.Overlaps(place.Body) || (includeFront && area.Overlaps(StepArea(place.X,place.Z+1)))) return true;
+                if(includeFront && place.Kind==Secret.Snowstead)
+                {
+                    if(area.Overlaps(place.SnowRow(true))) return true;
+                }
+                else if(area.Overlaps(place.Body) || (includeFront && area.Overlaps(StepArea(place.X,place.Z+1)))) return true;
             }
             for(int n=FirstSolid(replaceStop);n<SolidCount;n++)
                 if(area.Overlaps(SolidArea(n,includeFront))) return true;
