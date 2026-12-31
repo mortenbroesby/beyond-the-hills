@@ -21,7 +21,7 @@ static class MeadowEconomyChecks
             Check(hall.Site==0 && hall.X==-35 && hall.Z==2 && t.MoveTo(-20,3)=="",
                 "Show the actual hall order and leave Marta in charge");
         }
-        t.Tick(15);
+        t.Tick(20);
         Check(t.HallReady && t.Available(Good.Plank)==4,"Keep the four timber planks");
         Check(t.TooCloseToHall(-29,-4,0) && !t.TooCloseToHall(-28,-4,0) &&
             !t.TooCloseToHall(-29,-5,0),"Three-tile clearance follows the chosen hall at the corners");

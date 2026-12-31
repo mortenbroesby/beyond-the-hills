@@ -1457,7 +1457,7 @@ namespace Hills
                 case 15:
                     StartValley(saved);
                     town.SetPlanning(false);
-                    Advance(18);
+                    Advance(20);
                     if(!town.HallReady || town.MoveTo(town.InnX,town.InnZ+1)!="") throw new Exception("Leave for the inn");
                     for(int i=0;i<25 && town.HasTarget;i++) Advance(1);
                     town.SleepAtInn();
@@ -2111,7 +2111,7 @@ namespace Hills
                     Press("Call the cart");
                     Advance(4);
                     GuestAction("I’ll build");
-                    Advance(18);
+                    Advance(20);
                     if(!town.HallReady || !Save()) throw new Exception("Village after the inn");
                     StartValley(saved);
                     // Runa may be helping while the hall goes up. Let her deliver any earned catch.
@@ -3621,7 +3621,7 @@ namespace Hills
                 case 19:
                     StartValley(saved);
                     town.SetPlanning(false);
-                    Advance(18);
+                    Advance(20);
                     if(!town.HallReady || !town.SmithFriend) throw new Exception("Friendship after founding");
                     if(!town.AtHall)
                     {

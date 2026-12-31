@@ -143,10 +143,10 @@ namespace Hills
         }
 
         // The bill still controls deliveries. Even a one-plank home needs
-        // time for its walls and roof, while the opening hall keeps its pace.
+        // time for its walls and roof, as does the founding hall.
         static int LabourUnits(Kind kind) => kind switch
         {
-            Kind.Hall => 1,
+            Kind.Hall => 3,
             Kind.Cottage => 4,
             Kind.FamilyCottage => 5,
             Kind.Sawmill => 4,

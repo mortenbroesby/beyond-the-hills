@@ -27,7 +27,7 @@ static class MillGroundChecks
 
         var v=CommunityChecks.Arrived();
         Check(v.SettleHere(false),"Found nearby");
-        v.Tick(15);
+        v.Tick(20);
         Check(v.HallReady && !v.CanPlace(Kind.Farm,x,z) && v.BridgeSiteIssue(z)!=null &&
             v.BridgeSiteIssue(pz)!=null && v.TravelTime(v.HomeX,v.HomeZ,x,z+1)>0 &&
             v.TravelTime(x,z+1,px,pz)>0,"The new hall preserves access and respects both destinations");

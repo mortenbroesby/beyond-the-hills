@@ -268,14 +268,14 @@ namespace Hills
                     CheckVillageMapInput();
                     StartValley(saved);
                     if(town.Mode!=Difficulty.Normal || !town.FoundHall()) throw new Exception("Camp restore");
-                    Advance(3);
+                    Advance(9);
                     if(town.Sites[0].Stage!=2 || !Save()) throw new Exception("Hall frame");
                     toast="";
                     Shot("RaisingHall");
                     return ProofAction.Hold;
                 case 375:
                     StartValley(saved);
-                    Advance(5);
+                    Advance(11);
                     if(!toast.StartsWith("Hall ready")) throw new Exception("Missing hall notice after restore");
                     if(!town.HallReady || town.Bridges.Count!=0 || town.Available(Good.Plank)!=4)
                         throw new Exception("Founding recovery");
