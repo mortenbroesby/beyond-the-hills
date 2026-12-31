@@ -540,7 +540,7 @@ namespace Hills
 
         void WorkshopPicture(Kind kind,Rect dest,Site building=null,bool locked=false)
         {
-            var model=world.BuildPortrait(kind,building?.X ?? 0,building?.Z ?? 0);
+            var model=world.BuildPortrait(kind,building?.X ?? 0,building?.Z ?? 0,greenShingles:building?.GreenShingles==true);
             Picture(dest,locked ? world.LockedPicture(model) : model);
         }
 

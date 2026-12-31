@@ -66,9 +66,9 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 
 ## M7 · A civilisation with a history (07–09, 13, 15, 25)
 
-- [ ] 7.1 As a founder I can recognise five different futures for one seed.
+- [x] 7.1 As a founder I can recognise five different futures for one seed.
   - [x] 7.1.1 Grow fishing, farming, forestry, trading and industrial districts through real choices. Verify distinct exports, architecture and public gatherings.
-  - [ ] 7.1.2 Trace an imported building tradition from newcomer through apprentice to a later workshop.
+  - [x] 7.1.2 Trace an imported building tradition from newcomer through apprentice to a later workshop.
 - [ ] 7.2 As a neighbour I can follow generations.
   - [ ] 7.2.1 Show ageing, children entering trades, retirement and succession. Preserve memories, beds, ownership and food counts through each transition.
   - [ ] 7.2.2 Visit a neighbouring settlement, negotiate a peaceful exchange and observe migration and regional specialisation while away. Return to reconciled stocks.
@@ -883,7 +883,11 @@ Mac windows at 1280×720, 390×844 and 844×390 passed. Desktop `bridge-margin` 
 ### 7.1.2 · Green shingles
 
 - [x] Roof 1 · Teach on shared completion, record both faces on a subsequent bakery, validate saves and test eligibility, timing, credit and recovery.
-- [ ] Roof 2 · Show the learned technique and workshop record, reuse the existing green shingles and compare ordinary and taught roofs in the packaged player.
-- [ ] Roof 3 · Follow the orchard family through admission, shared work and a later bakery. Check both roles, phone layouts, bearings, reload and ordinary baking. Publish the evidence.
+- [x] Roof 2 · Show the learned technique and workshop record, reuse the existing green shingles and compare ordinary and taught roofs in the packaged player.
+- [x] Roof 3 · Follow the orchard family through admission, shared work and a later bakery. Check both roles, phone layouts, bearings, reload and ordinary baking. Publish the evidence.
 
 **Roof 1 evidence.** `dotnet run -c Release --project Tests -- --trail-family` followed seed 9 through the cart repair, square and shared home. Lykke and Oskar finished an ordinary bakery together. After a restore and Lykke's departure, Oskar finished a second bakery. Both names survived another reload after Oskar also left. The test staged warnings and missed meals to trigger each home review. The tests also cover an ordinary mentor, separate first and shingle teachers, a carrier, reversed crews and damaged records. Rendering, controls and packaged evidence remain open.
+
+**Roof 2–3 acceptance.** [The orchard crew, matched roofs and both inspection views](../../../captures/Shingles/README.md) show the same player journey through a shared project and the next bakery. The existing forager green shingle treatment stays on the finished bakehouse only. The first run caught a stocked bread store. Staging a shortage revealed that one loaf is picked up immediately, so check the rack and carrier together and then both deliveries. A second visual check moved the names clear of the 68-point workplace buttons.
+
+Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×720, 390×844 and 844×390. Reviewed the four reference and four intermediate bearings, separate model portraits and the whole inspector. The mobile stick stays at the lower-left edge through rest, drag and release before and after founding. Desktop `teacher`, `bridge-margin`, `recovery` and the full Release simulation passed. No hardware phone or Web run. With Districts 1–3 this completes 7.1. Next is 7.2.1, family succession.

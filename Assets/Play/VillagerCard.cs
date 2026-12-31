@@ -97,9 +97,12 @@ namespace Hills
             if(workerDetails)
             {
                 alignment=TextAnchor.MiddleCenter;
-                Label(x,y+94,316,26,ToolName(w)+(w.FishingSkill>0 ? $" · Fishing {w.FishingSkill}/3" : ""),17,true,Gold);
-                Label(x,y+122,316,28,$"Build {w.Practice[(int)Gear.Hammer]}/{Worker.Trained}  ·  Fell {w.Practice[(int)Gear.Axe]}/{Worker.Trained}  ·  Mine {w.Practice[(int)Gear.Pickaxe]}/{Worker.Trained}",16);
-                Label(x,y+151,316,38,w.Warnings>0 ? $"Warnings {w.Warnings}/{Town.WarningLimit}" :
+                string lesson=town.ShingleLesson(w);
+                bool craft=lesson!="";
+                Label(x,y+94,316,craft ? 22 : 26,ToolName(w)+(w.FishingSkill>0 ? $" · Fishing {w.FishingSkill}/3" : ""),17,true,Gold);
+                Label(x,y+(craft ? 116 : 122),316,craft ? 22 : 28,$"Build {w.Practice[(int)Gear.Hammer]}/{Worker.Trained}  ·  Fell {w.Practice[(int)Gear.Axe]}/{Worker.Trained}  ·  Mine {w.Practice[(int)Gear.Pickaxe]}/{Worker.Trained}",16);
+                if(craft) Label(x,y+138,316,24,lesson,15,true,Gold);
+                Label(x,y+(craft ? 162 : 151),316,craft ? 26 : 38,w.Warnings>0 ? $"Warnings {w.Warnings}/{Town.WarningLimit}" :
                     town.Happiness(w)<100 ? town.Mood(w) :
                     town.ColdWork ? "Cold night · Work bonus paused" : $"{town.WorkSaving(w)}% less village work time",16);
             }

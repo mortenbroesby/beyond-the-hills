@@ -373,7 +373,10 @@ namespace Hills
             {
                 if(w.Cargo!=Good.None) ItemPicture(new PackSlot {Good=w.Cargo,Count=w.LoadCount},cx-28,mid-28,56);
                 else if(w.Task==Work.Processing && (uint)w.SiteIndex<town.Sites.Count)
-                    WorkshopPicture(town.Sites[w.SiteIndex].Kind,new Rect(cx-35,mid-35,70,70));
+                {
+                    var workplace=town.Sites[w.SiteIndex];
+                    WorkshopPicture(workplace.Kind,new Rect(cx-35,mid-35,70,70),workplace);
+                }
                 else if(w.Task==Work.Idle && w.Gear!=Gear.None) ItemPicture(w.Slots[w.Equipped],cx-28,mid-28,56);
                 else ActionIcon(cx-28,mid-28,56,ActivityArt(w.Task));
             }

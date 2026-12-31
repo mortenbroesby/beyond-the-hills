@@ -850,7 +850,7 @@ namespace Hills
                     ShowStop(i,site);
                     continue;
                 }
-                houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome);
+                houses[i]=town.SoloJourney && !site.PersonalHome ? Shelter(x,z) : Structure(site.Kind,x,z,stage,site.Facing,personal:site.PersonalHome,greenShingles:site.GreenShingles);
                 if(site.Homestead)
                 {
                     bool ripe=site.GardenReady(town.Day);
