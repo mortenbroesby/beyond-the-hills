@@ -493,7 +493,7 @@ Switching to ValleyBuild.ProofMac then failed because only the proof player seri
 
 Compared eight bearings in [1280×720](../../../captures/WorkShifts/Shift180.jpg), [390×844](../../../captures/WorkShifts/Shift270.jpg) and [844×390](../../../captures/WorkShifts/Shift90.jpg). Time advances between views. At village scale the frame, field and route are easier to distinguish than a hand tool. Rotate toward the door and move closer for a covered bench. No Web or physical phone checks in this pass.
 
-**Frame cost.** [ProfileMac output](mac-work.txt) on the shared Intel Iris Plus 640 Mac before integrating the separate hall cutaway. Ran `-frameProfile` at 1280×720 with 32 residents, 30 sites and 12 projects. Both runs passed `frame_windows` in Tools/profile-report.py. Each window had 300 frames and 299 dispatches.
+**Frame cost.** [ProfileMac output](../../../captures/WorkShifts/mac-work.txt) on the shared Intel Iris Plus 640 Mac before integrating the separate hall cutaway. Ran `-frameProfile` at 1280×720 with 32 residents, 30 sites and 12 projects. Both runs passed `frame_windows` in Tools/profile-report.py. Each window had 300 frames and 299 dispatches.
 
 | Median ms | Normal | No camera MSAA | World hidden | Normal again |
 | --- | ---: | ---: | ---: | ---: |
@@ -559,7 +559,7 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 
 [Compare A and B](../../../captures/MeadowPlaces/README.md). A is the reviewed tree in #623 at 6cac9e9d. The first treatment left most of the broad grey slope unchanged. The second keeps bare stone in patches. The bright flecks along the shallows are easier to see against a darker pool. Grass interrupts the verge while the road centre stays continuous. The clearing differs little. No change to tree distribution or walking. The owner later selected B. See the [combined views](../../../captures/MeadowPlaces/Selected/README.md).
 
-**Replay.** In an isolated checkout of 6cac9e9d, record ProofMac `places` for A. Apply [the trial](river-edge.patch) from the repository root with `git apply openspec/changes/grow-river-meadow-life/river-edge.patch` using the patch from this review. Rebuild ProofMac for B and use a separate output directory. Both local B builds passed `places`, `river` and `bridge-margin`. Inspected all eight bearings per place and scale for the final pair. Compared the reapplied shader byte for byte with the trial, restored the original and checked `git diff --exit-code origin/main -- Assets`. The patch lives outside Assets. No regular, Web, hardware phone, seasonal or performance acceptance in this trial.
+**Replay.** In an isolated checkout of 6cac9e9d, record ProofMac `places` for A. Apply [the trial](../../../captures/MeadowPlaces/river-edge.patch) from the repository root with `git apply captures/MeadowPlaces/river-edge.patch` using the patch from this review. Rebuild ProofMac for B and use a separate output directory. Both local B builds passed `places`, `river` and `bridge-margin`. Inspected all eight bearings per place and scale for the final pair. Compared the reapplied shader byte for byte with the trial, restored the original and checked `git diff --exit-code origin/main -- Assets`. The patch lives outside Assets. No regular, Web, hardware phone, seasonal or performance acceptance in this trial.
 
 ### Repeated journeys within 5.1.1
 
@@ -964,9 +964,9 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 
 **Yard 1–3 evidence.** [A wash line and a winter stack](../../../captures/Yards/README.md) compares both homes and a staffed cut. Unity 6000.3.31f1 ProofMac `yards` passed at 1280×720, 390×844 and 844×390. Replayed `saw-feed`, `home-life` and `bridge-margin` at 1280×720. The vertex check caught an overhanging growth ring. Matched captures exposed buried logs on slopes. Corrected the ring, kept low fittings off the bank, moved the chip tray straps between rollers and checked the sawyer at the handle mid-cut. Trial only. Keep 4.2.1 and 4.2.2 open for selection, integration and final comparison.
 
-## Story evidence before art selection
+## Story evidence
 
-This is an interim check for 8.2.2 at [55f702c1](https://github.com/mortenbroesby/beyond-the-hills/commit/55f702c14a5d9277f8933bbfa9e606e9141c4be5). It leaves the acceptance boxes above unchanged. Follow the links in each row for controls, setups, other window sizes and limitations. The [issue](https://github.com/mortenbroesby/beyond-the-hills/issues/528) links the delivery PRs.
+See the [integrated replay](#integrated-replay) for 8.2.2 after the art selection. Earlier entries record what each build showed at the time. Follow the links in each row for controls, setups, other window sizes and limitations. The [issue](https://github.com/mortenbroesby/beyond-the-hills/issues/528) links the delivery PRs.
 
 | Story | What to look for | Packaged player evidence |
 |---|---|---|
@@ -977,8 +977,8 @@ This is an interim check for 8.2.2 at [55f702c1](https://github.com/mortenbroesb
 | 2.3 | The cousins settle into the completed cottage and keep their belongings. | [Move and restore](#verification-order-for-23) |
 | 3.1 | Trace the sheaf to supper and distinguish a stalled bench from a working one. | [Paused transfers](#checks-within-312) and [workplace comparisons](#busy-village-within-w4) |
 | 3.2 | Inspect the carrier, cancel the shortcut and compare a later delivery after building it. | [Cause](#delivery-inspection-within-321), [route](#shortcut-comparison-within-3223) and [bridge clearance](#bridge-clearance-detour-within-m3) |
-| 4.1 | Open. Compare grass, gravel, water and paths at the same bearings. | [Current and trial ground](../../../captures/MeadowPlaces/README.md) |
-| 4.2 | Open. Compare occupied streets through weather and a blackout, then inspect the trial fittings. | [Light and timing](../../../captures/Street/README.md) and [yards](../../../captures/Yards/README.md) |
+| 4.1 | Follow the worn road through the clearing and cross both ramps. | [Selected ground](../../../captures/MeadowPlaces/Selected/README.md#along-the-bank) |
+| 4.2 | Compare occupied streets through weather, shutter light and a blackout. | [Fittings and timing](../../../captures/MeadowPlaces/Selected/README.md#around-the-house) |
 | 5.1 | Return with a working mill agreement, a taught trade, a crop and a family. Compare the freight and travel routes. | [Rounds](#repeated-journeys-within-511), [smith](#smith-friendship-and-apprenticeship-within-512), [turnips](#mosgrims-turnips-within-512), [cousins](#the-orchard-family-within-512), [harbour and pass](#harbour-and-pass-within-513), [return](#equipped-return--player-acceptance) |
 | 5.2 | Compare choices on a seasonal revisit to each place. | [Circle](#stone-circle--521-and-522), [wood](#violet-wood--521-and-522), [Reedbank](#reedbank--521-and-522), [ford](#alder-ford--521-and-522), [abbey](#birch-abbey--521-and-522), [Snowstead](#snowstead--521-and-522) |
 | 6.1 | Spend the same timber reserve differently and compare the two winters. | [Forecast](#timber-comparison--611) and [consequences](#two-winters--612) |
@@ -986,16 +986,16 @@ This is an interim check for 8.2.2 at [55f702c1](https://github.com/mortenbroesb
 | 7.1 | Compare five districts and follow green shingles to a later workshop. | [Districts](../../../captures/Districts/README.md) and [apprentice](../../../captures/Shingles/README.md) |
 | 7.2 | Follow the graduates and the handover, then reconcile stocks after regional trade. | [Generations](../../../captures/Generations/README.md) and [Snowstead](../../../captures/SnowTrade/README.md) |
 | 8.1 | Compare both openings and two versions of the same eight-person day. | [First half hour](../../../captures/FirstHalfHour/README.md) and [market day](../../../captures/MarketDay/README.md) |
-| 8.2 | Open. Check recovery and rejection across builds. Repeat the final audit after the art decisions. | [Calendar and recovery](../../../captures/Calendar/README.md) |
+| 8.2 | Compare recovered villages with uninterrupted play and reject a foreign build. | [Calendar and recovery](../../../captures/Calendar/README.md) |
 
-### What the current build establishes
+### Earlier audit at 55f702c1
 
 - Checked the 70 PRs that changed this checklist through #683. Their merge commits match the history of remote main. Each final PR head passed simulation, coverage and replay. The 17 story boxes and eight milestone boxes match [#528](https://github.com/mortenbroesby/beyond-the-hills/issues/528). The bridge request remains a separate check outside the 37 epic tasks.
 - Ran `dotnet run -c Release --project Tests`. [Orientation checks](../../../Tests/OrientationChecks.cs) cover every building kind in four orientations and include separate cases for each build order. In the player the blocked plan says “Leave 2 tiles by the bridge”. Moving the same cottage out of the margin permits building. Runa then walks across the deck.
 - In `teacher`, Marta had 1/3 building practice alone and 2/3 with Erik. In `bread-count`, 124 paused transfers ended at tick 3400 with 20 loaves made and four served. Fourteen were stored, one in transit and one at the bakery. In the #684 replay of `shortcut`, the next two-stone trip took 8.7 seconds against 18.9 seconds before construction.
 - Rechecked the [calendar run](../../../captures/Calendar/README.md) from #681. All 24 launch logs contain the expected pass records. Six Mac and Web records match byte for byte, including 32/32 fed after the crowded supper and 5/6 in the depleted winter. All 18 recovery launches recorded fallback and foreign rejection. Changes under Assets since that run through #683 are proof-only. These checks reuse the recorded builds.
 - The player runs exercise scripted controls, prepared states and inspection views as detailed above. They do not measure a new player's unaided discovery time or establish performance on physical phones. All 384 sampled rain intervals exceeded 33.3 ms on the Intel Iris Plus Graphics 640 Mac. The [earlier frame comparison](#busy-village-within-w4) found a similar interval with the world hidden. The cause remains unresolved.
-- Before closing, record the owner's ground and yard choices. Integrate the selected work, check the crossing again and repeat the final street review including dawn mist, motion and timing. Recheck the accepted build, update the issue, sync the canonical specs and repair links after archiving.
+- At this point the owner had yet to choose the ground and yards. The [selected valley](../../../captures/MeadowPlaces/Selected/README.md) records the later combined street review.
 
 ### Repeating the desktop audit
 
@@ -1058,8 +1058,26 @@ Across the two builds, 41 successful checks. At 1280×720, 390×844 and 844×390
 - [x] Apply B, compare all four places and replay the bridge boundary and walk.
 - [x] Dress occupied homes and working sawmills in ordinary play. Check changes of household, weather, furnishing, bank clearance and blade contact.
 - [x] Record the fitted street through eight bearings, seasons, power and motion settings. Compare timing and captures against the original.
-- [ ] Verify integrated journeys and cross-platform recovery, reconcile all story evidence with remote main, archive and update the roadmap.
+- [x] Verify integrated journeys and cross-platform recovery. Reconcile all story evidence with remote main.
+- [ ] Sync the accepted requirements, archive the change and update the roadmap.
 
 **M4 integrated evidence.** [A walk through River Meadow](../../../captures/MeadowPlaces/Selected/README.md) records the ordinary renderer at b21144ac, the [original ground comparison](../../../captures/MeadowPlaces/README.md) and [yard selection](../../../captures/Yards/Washing/README.md). The trial patch now matches the live shader changes. The proof inspects the actual fittings. It no longer adds them. The street journey replaces the separate yard-street comparison.
 
 ProofMac passed places, river, street, yards, wash-day and bridge-margin on desktop. The last four also passed portrait and landscape. All 24 pairs of dry and restored views matched. Mesh checks covered four building orientations, changes of occupancy, a furnished home, rising ground and a staffed cut. The existing mixed grove, clearing, deck and approaches remain. The Intel Mac remained slow in rain. See the linked frame distributions and limitations.
+
+## Integrated replay
+
+[The reviewed game](https://github.com/mortenbroesby/beyond-the-hills/pull/696) merged as `6a6a2b2f`. Its Assets, Tests, ProjectSettings, Packages and Tools match `b21144ac`, the source of the three players below. The [story index](#story-evidence) links the 17 journeys, their setup and limitations. The [selected valley](../../../captures/MeadowPlaces/Selected/README.md) records the owner's two choices and the frame comparison.
+
+**Mac desktop.** Repeated all [73 scenarios](#repeating-the-desktop-audit) and `river` in Unity 6000.3.31f1 ProofMac at 1280×720. Each fresh launch returned success and logged its own scenario name. The four opening runs started at Play. The calendar includes skipped sleep at 175 ms per step.
+
+| Outcome | Script elapsed | Ticks | 1× seconds |
+| --- | ---: | ---: | ---: |
+| Mill partnership and two flour | 8.18 | 6,664 | 1,166.20 |
+| Knot, two fish and three logs | 6.54 | 888 | 155.40 |
+| Independent camp | 2.77 | 5,081 | 889.18 |
+| Village yard and fish | 3.87 | 4,611 | 806.93 |
+
+**Cold starts.** Ran `node Tools/calendar.cjs mac` with ProfileMac `6987c27518eb4fb78a62bed088cbba70` and `node Tools/calendar.cjs web` with ProfileWeb `f40830e2e8e7411b99665408163e7e46` in Chrome on loopback. All 24 launches passed across 1280×720, 390×844 and 844×390. Every one of the 18 resumes matched uninterrupted play, recovered the older valid slot and refused two foreign slots. Both reports matched the [six reference records](../../../captures/Calendar/records.txt) byte for byte. Erik kept the building post, 32 residents kept their beds and the short winter ration fed five of six.
+
+**Scope and review.** These are scripted packaged journeys, including prepared comparisons and batched advances. They establish the stated outcomes for these routes. They do not measure unaided learning, production hosting or hardware phone performance. The Intel Mac remained slow in rain. The [issue](https://github.com/mortenbroesby/beyond-the-hills/issues/528) links all 79 checklist changes through #696. Their merge commits matched remote main and their final heads passed simulation, coverage and Web replay. The first #696 Web run loaded the engine before the cache worker took control. A rerun passed unchanged.
