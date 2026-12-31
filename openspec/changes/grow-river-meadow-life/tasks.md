@@ -891,3 +891,9 @@ Mac windows at 1280×720, 390×844 and 844×390 passed. Desktop `bridge-margin` 
 **Roof 2–3 acceptance.** [The orchard crew, matched roofs and both inspection views](../../../captures/Shingles/README.md) show the same player journey through a shared project and the next bakery. The existing forager green shingle treatment stays on the finished bakehouse only. The first run caught a stocked bread store. Staging a shortage revealed that one loaf is picked up immediately, so check the rack and carrier together and then both deliveries. A second visual check moved the names clear of the 68-point workplace buttons.
 
 Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×720, 390×844 and 844×390. Reviewed the four reference and four intermediate bearings, separate model portraits and the whole inspector. The mobile stick stays at the lower-left edge through rest, drag and release before and after founding. Desktop `teacher`, `bridge-margin`, `recovery` and the full Release simulation passed. No hardware phone or Web run. With Districts 1–3 this completes 7.1. Next is 7.2.1, family succession.
+
+### Household succession · 7.2.1
+
+- [ ] Generation 1 Retain birth, adult entry and first completed building through a delayed childhood, work and restore.
+- [ ] Generation 2 Transfer a named builder post on voluntary retirement. Verify staffing, blocked actions and household accounts.
+- [ ] Generation 3 Show the two lives and confirm succession in play on desktop and both phone layouts. Verify a later job and supper after reload.

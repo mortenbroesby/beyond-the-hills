@@ -89,3 +89,25 @@ A Meadow SHALL preserve the origin of a travelling carpenter's technique from jo
 - **WHEN** an untrained crew finishes a bakery with a carpenter for the first time, or a previous learner only carries supplies
 - **THEN** the bakehouse retains the ordinary roof unless another previously taught resident is working on it at completion
 - **AND** the lowest eligible face decides shared credit independently of crew order, without changing ordinary training, output or costs
+
+### Requirement: Follow a local builder across generations
+
+The village SHALL retain household history as children enter construction and permit a deliberate handover to a proven local builder.
+
+#### Scenario: Growing into the trade
+
+- **WHEN** a child misses supper, then grows up after four fed nights with a bed
+- **THEN** birth and entry to adult work remain distinct across restore with the same face, home and meal history
+- **AND** only processing a completed site records the first building day, once, regardless of appointments, deliveries or later work
+
+#### Scenario: Hand over a building post
+
+- **WHEN** the planner confirms retirement after fourteen adult dawns with a housed, available and experienced local successor
+- **THEN** the named slot passes once, the elder leaves the labour pool and both retain their own homes, meals, belongings and memories through restore
+- **AND** an early, busy, understaffed or otherwise ineligible handover changes nothing
+
+#### Scenario: Inspect two generations
+
+- **WHEN** the player follows a child into work and later confirms a handover
+- **THEN** the village shows age, trade experience and who succeeded whom, including after reload
+- **AND** cancelling leaves the post and household intact
