@@ -1015,3 +1015,8 @@ The Unity 6000.3.31f1 ProofMac build from #683 matched the source on main at 55f
 | Recovery and controls | `recovery`, `dock` |
 
 The paired winters ended with 5/6 fed and a fire versus 6/6 fed without a fire. The two opening journeys reached repeated milling in 6,419 ticks and a faster cast in 888 ticks. The quiet routes continued through dawn. Both market days reached 02:10. The extra guest and the road appeared only after player action. Some district gatherings share poses and venues. The resident activity and the board identify the event.
+
+### The fitted street within 4.2.2
+
+- [ ] Lane 1 Replay both streets with and without the trial, including the edge of discovery at sunrise and the power failure.
+- [ ] Lane 2 Compare three Mac layouts, motion settings and frame intervals. Show the visibility limits and leave adoption and final acceptance open.

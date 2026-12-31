@@ -306,3 +306,7 @@ For 4.2 under decisions 11, 21, 22, 26 and 28, compare the ordinary inhabited st
 ### A household yard and a working saw
 
 Following the [existing street comparison](../../../captures/Street/README.md), try wall-side household details and a working saw bench for 4.2.1 under decisions 11, 21, 22, 26 and 28. Compare in the packaged player before adopting any new art.
+
+### The occupied street through a season
+
+For 4.2.2 under decisions 11, 21, 22, 26 and 28, compare the [yard trial](../../../captures/Yards/README.md) at street scale before adoption. The original street views show little of the discovery edge. Check dawn mist in a wider frame as well as the existing lane, night lighting, weather and frame intervals. Keep both owner choices open.

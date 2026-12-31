@@ -485,3 +485,7 @@ Use the proof player and the existing fixed-tilt camera. Keep the same seed, occ
 ### Yard trial
 
 Limit the new meshes to a proof journey. Use the existing fitted household transform and stable resident palette. Keep kindling on a low covered rack, tuck a pegged wash between family window bays and give the rack a short slatted fence. Attach fittings to the sill so they travel with hillside construction. Keep additions within the covered body, clear of the walking row and table. Catch cuttings below the saw rollers during a staffed cut. Reuse the sawyer journey and check its inventory. No new capacity, collision, saves, interaction or terrain treatment. Compare before and after at matched angles, check furnishing, absence and returned occupants, and review the trial with the owner before extending to ordinary play.
+
+### Matched street and yard runs
+
+Use the same ProofMac binary for the original street and a second run with the trial meshes on occupied cottages. Keep the two existing villages, motion blocks, simulation times and camera turns. Warm the cached meshes before timing, check that they remain present and exclude capture work from the samples. Compare the discovery texture at the same camera and sunrise across motion settings. Include a wide view of the known bank, its mist and the unrevealed ground without changing the saved extent of discovery. Maintain the [lighting and mist direction](../../../art-direction.md) and the existing ground treatment. This evidence does not authorise ordinary rendering changes.
