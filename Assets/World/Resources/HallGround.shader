@@ -9,6 +9,7 @@ Shader "Valley/HallGround" {
  #pragma fragment frag
  #include "UnityCG.cginc"
  sampler2D _MainTex;
+ float _Shade;
  float4 _MainTex_TexelSize, _Across, _Along;
  fixed4 frag(v2f_img i):SV_Target {
     float2 d=_MainTex_TexelSize.xy*.86;
@@ -19,6 +20,7 @@ Shader "Valley/HallGround" {
     float2 ground=_Across.zw+2*(p.x*_Across.xy+p.y*_Along.xy);
     float2 gap=max(0,abs(ground)-_Along.zw-.12);
     c*=.43+.57*smoothstep(0,.76,length(gap));
+    c=lerp(c,c*float3(.18,.24,.31)+float3(.01,.02,.04),_Shade);
     float fade=smoothstep(.04,.33,dot(p,p));
     return float4(lerp(c*.88,float3(.016,.039,.043),.06+.58*fade),1);
  }

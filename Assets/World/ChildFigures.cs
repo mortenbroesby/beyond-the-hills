@@ -185,7 +185,7 @@ namespace Hills
                         }
                         body.localPosition=point;
                         body.localRotation=facing;
-                        body.localScale=Vector3.one*((room==null ? 1 : 1.23f)*(.92f+.067f*child.Nights));
+                        body.localScale=Vector3.one*((room==null ? 1 : 1/CutawayUnit)*(.92f+.067f*child.Nights));
                         ChildSupper(child,body,room);
                         float spin=clock*138+face*47;
                         body.GetChild(0).localRotation=Quaternion.Euler(0,0,spin+24*Sin(clock*3+face));

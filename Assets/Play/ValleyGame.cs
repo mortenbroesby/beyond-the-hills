@@ -341,6 +341,7 @@ namespace Hills
             if(panel==Panel.Room && usingRack) { LeaveRack(); return; }
             if(panel==Panel.Room && placing!=Furnishing.None) { CancelPlacement(); return; }
             if(panel==Panel.Room && confirmSleep) { confirmSleep=false; return; }
+            if(panel==Panel.Room && roomServices) { roomServices=false; selectedFurniture=-1; return; }
             if(WalkingHud) { Map(); Deselect(); return; }
             if(panel==Panel.Room) { if(!ManagingBuilding) world.ShowOutside(); visit=null; Map(); Deselect(); return; }
             if(panel==Panel.Power) { Open(Panel.Construct); return; }
@@ -738,7 +739,7 @@ namespace Hills
                 ClearWorldChoice();
             }
             if(input.Drive!=Vector2.zero || !town.HasTarget || town.Tool==PlotKind.Walk) previewNext=false;
-            if(panel==Panel.Room && WalkingInCutaway && stickInput!=Vector2.zero) DriveRoom(stickInput);
+            if(WalkingHud && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
             bool arriving=town.SettlersComing;
             bool casting=town.PersonalCast && !town.HelpingVillage && !town.Independent;

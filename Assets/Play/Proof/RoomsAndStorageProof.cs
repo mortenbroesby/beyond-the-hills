@@ -123,8 +123,9 @@ namespace Hills
                     town.MoveTo(-5,1);
                     Advance(15);
                     EnterRoom(town.Sites[1]);
-                    if(panel!=Panel.Room || !world.View.enabled) throw new Exception("Cottage management changed the camera");
+                    if(panel!=Panel.Room || world.View.enabled || !WalkingHud) throw new Exception("Missing cottage cutaway");
                     if(visit.Count!=3) throw new Exception("Cottage furnishings");
+                    world.StepSill(.3f,false);
                     Shot("CottageFurnished");
                     frame=419;
                     return ProofAction.Hold;

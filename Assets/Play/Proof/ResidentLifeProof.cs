@@ -1352,7 +1352,8 @@ namespace Hills
                     if(world.ChildFigure(child.Face)) throw new Exception("Outside at night");
                     GuideRuna();
                     OpenRoom(new RoomVisit(home));
-                    if(!world.View.enabled || world.ChildFigure(child.Face)) throw new Exception("Outdoor management at night");
+                    world.StepSill(.3f,false);
+                    if(world.View.enabled || !world.ChildFigure(child.Face)) throw new Exception("Child missing at home");
                     break;
                 case 7: Shot("ManageHome"); break;
                 case 8:

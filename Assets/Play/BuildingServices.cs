@@ -7,14 +7,14 @@ namespace Hills
         // Keep the existing storage addresses and job rules. Only a modeled building
         // has a room camera, steering and a surface for picking a placement cell.
         bool ManagingBuilding => visit!=null && !BuildingModel.Cutaway(visit);
-        string LeaveBuilding => ManagingBuilding ? "Close" : "Outside";
+        string LeaveBuilding => roomServices ? "Walk" : ManagingBuilding || villageRoom ? "Close" : "Outside";
         int furniturePage;
 
         void BeginFurnishing(Furnishing piece)
         {
             CancelPlacement();
             placing=piece;
-            if(!ManagingBuilding) return;
+            if(!ManagingBuilding && !roomServices && !(villageRoom && visit.House.IsHome)) return;
             for(int i=0;i<visit.Cells;i++)
             {
                 if(!visit.Place(i,piece,preview:true)) continue;
@@ -62,7 +62,7 @@ namespace Hills
 
         string SupplyStatus()
         {
-            if(!ManagingBuilding) return world.RoomStock;
+            if(visit.House.Kind==Kind.Windmill) return world.RoomStock;
             var site=visit.House;
             if(!visit.HasRack) return null;
             if(site.ReadyCount>0) return $"Ready · {site.Ready} ×{site.ReadyCount}";

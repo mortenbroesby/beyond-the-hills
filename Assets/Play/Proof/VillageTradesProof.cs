@@ -1055,7 +1055,7 @@ namespace Hills
                     SelectSite(3,true);
                     PressOrder(MapCommand.Inside);
                     world.CheckBatch(bakery,"Baking");
-                    if(!world.View.enabled) throw new Exception("Bakery hid village");
+                    if(world.View.enabled) throw new Exception("Missing bakery");
                     Frame(bakery,"Oven");
                     break;
                 case 32:

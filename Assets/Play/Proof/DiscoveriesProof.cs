@@ -286,7 +286,7 @@ namespace Hills
             {
                 case 10:
                     GuestAction("Private chest");
-                    if(selectedFurniture!=79 || !world.View.enabled) throw new Exception("Select cabin chest at the gate");
+                    if(selectedFurniture!=79 || world.View.enabled) throw new Exception("Select cabin chest at the gate");
                     Shot("CabinChest");
                     break;
                 case 11:
