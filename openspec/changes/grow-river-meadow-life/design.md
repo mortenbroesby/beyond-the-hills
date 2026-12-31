@@ -481,3 +481,7 @@ Start fresh processes on Mac and separate browser launches with the same tempora
 ### Street comparison
 
 Use the proof player and the existing fixed-tilt camera. Keep the same seed, occupied cottage, road, framing and seasons for future comparisons. Use actual seasonal and weather rules with fixed calendar samples, without advancing work. Compare the same eight bearings on the existing electric village lane before and during a blackout. Check the motion switch against the precipitation renderer, breeze and lighting clock. Measure interleaved normal and reduced frames without capture or file writes, disclosing the sample size, frame budget and hardware limits. No changes to the ordinary game, settings, art, power allocation or simulation. A later proposal must cover any new yard models before trial.
+
+### Yard trial
+
+Limit the new meshes to a proof journey. Use the existing fitted household transform and stable resident palette. Keep kindling on a low covered rack, tuck a pegged wash between family window bays and give the rack a short slatted fence. Attach fittings to the sill so they travel with hillside construction. Keep additions within the covered body, clear of the walking row and table. Catch cuttings below the saw rollers during a staffed cut. Reuse the sawyer journey and check its inventory. No new capacity, collision, saves, interaction or terrain treatment. Compare before and after at matched angles, check furnishing, absence and returned occupants, and review the trial with the owner before extending to ordinary play.
