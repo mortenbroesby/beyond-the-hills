@@ -817,3 +817,4 @@ Inspect the bound village book and footer at 390×844, 844×390 and 1280×720. I
 
 - [ ] Winter 1 Compare all fourteen suppers and spring from one autumn checkpoint with and without recovery. Check heat, portions, bids, coins and quota.
 - [ ] Winter 2 Replay both decisions in the packaged player. Check the post, readiness, missed meals, cold work and thaw, then record the matched results.
+- [ ] Winter 3 Show the last supper outcome and fuel shortfall in Readiness. Inspect both branches and the surrounding controls at three sizes.

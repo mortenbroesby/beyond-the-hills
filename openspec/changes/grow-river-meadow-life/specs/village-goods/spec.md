@@ -130,3 +130,7 @@ The village SHALL charge the same stock exactly once for a sale, bread purchase 
 - **WHEN** play resumes after each sale, purchase or final supper
 - **THEN** the outstanding bonus, ordinary price, sales remaining, purse, stores and meal results agree with uninterrupted play
 - **AND** spring ends the cold penalty without refunding spent stock
+
+#### Scenario: Last winter supper
+- **WHEN** Readiness opens after the last winter supper
+- **THEN** it shows actual diners fed and fuel burned against demand, without claiming all needs are covered after a shortfall
