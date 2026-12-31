@@ -222,10 +222,12 @@ static class NearbyActionChecks
             "Standing still with or without suggestions keeps control");
         t.ReleaseControl();
         t.Tick(Town.IdleDelay/20f);
-        Check(t.HelpingVillage && t.TakeControl(t.Player,keepFishing:true) && t.PersonalCast,
-            "Follow an existing Village cast");
+        Check(t.HelpingVillage && !t.PersonalCast,"Village starts the trip to shore");
+        for(int i=0;i<800 && t.ReelTicks==0;i++) t.Tick(.05f);
+        Check(t.HelpingVillage && t.TakeControl(t.Player,keepFishing:true) && t.Reeling,
+            "Join the line once it reaches the water");
         t.NearbyActions(choices);
-        Check(choices.Count==0 && t.HelpingVillage,"Leave automatic fishing alone");
+        Check(choices.Count==0 && !t.HelpingVillage && t.Reeling,"Suggestions leave the player in control of the line");
     }
 
     public static void Run()
