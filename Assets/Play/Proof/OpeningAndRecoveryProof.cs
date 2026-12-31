@@ -2276,6 +2276,8 @@ namespace Hills
             {
                 CheckTravellingGear();
                 StartValley(null,Town.NewVillage(9,Difficulty.Normal));
+                Advance(Town.IdleDelay/20f);
+                if(!overview || !town.HelpingVillage) throw new Exception("Start fishing in Village");
                 ExecuteMap(MapCommand.Role,0);
             }
             if(step==2)
