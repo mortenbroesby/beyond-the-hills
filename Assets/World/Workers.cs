@@ -740,9 +740,12 @@ namespace Hills
         internal static Quaternion TurnBody(Quaternion from,Vector3 heading,float dt) =>
             Quaternion.RotateTowards(from,Quaternion.LookRotation(heading),dt*600);
 
-        // The poses alternate between a planted foot and a passing stance.
-        // Match short movements to distance, but keep the cadence relaxed when
-        // gate spacing or fast-forward cover more ground.
+        // In VillageMotion the planted ankle sweeps 0.208 tile backwards
+        // between samples 4 and 12 of 32. Match that speed at each stature.
+        // Bound catch-up during crowd corrections and explicit fast-forward.
+        internal static float VillagerCycle(float distance,float seconds,float stature) =>
+            Min(distance/(.83f*stature),seconds*3);
+
         internal static float WalkCycle(float distance,float seconds,bool stroll,bool running=false) =>
             Min(distance/1.5f,seconds*(running ? 1.87f : stroll ? .8f : .95f));
 
@@ -991,7 +994,10 @@ namespace Hills
                     if(transfer.Rejoining || returning) actor.Heading=new Vector3(stride.x,0,-stride.y).normalized;
                     else if(w.HasPreviousFoot && intent.sqrMagnitude>.0001f) actor.Heading=intent.normalized;
                     bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
-                    actor.Cycle=Repeat(actor.Cycle+WalkCycle(stride.magnitude,delta,stroll,returning || town.RunningPace(w)),1);
+                    float advance=w.Adventurer || reduced || dance
+                        ? WalkCycle(stride.magnitude,delta,stroll,returning || town.RunningPace(w))
+                        : VillagerCycle(stride.magnitude,delta,actor.Model.Stature);
+                    actor.Cycle=Repeat(actor.Cycle+advance,1);
                     actor.Weight=MoveTowards(actor.Weight,1,delta*5);
                 }
                 else

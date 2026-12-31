@@ -26,5 +26,11 @@ Run `dotnet run --project Tests -c Release -- --hall-spacing`. In the ordinary d
 Both Mac views passed growth, crowd and residents. The [day 29 crowd](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/HallMorning.png) still gathers at the hall. The same [Mac protocol](../grow-square-households/tasks.md#3cii--food-before-an-invitation) measured 653 → 68 close pair observations on both layouts and zero in the stress save. Summed movement changed from 37.8 to 20.5 tiles in the ordinary sample. After other tests finished, ordinary median / p95 / max frame intervals in ms were 16.66 / 17.82 / 34.72 at 390×844 and 33.31 / 33.88 / 39.04 at 1280×720. The earlier concurrent run peaked at 65.79 ms in landscape. No claim about physical phones, unrelated routes or other map sizes. Next evaluate economic benefits and labour costs of milestone studies.
 
 ## Match the fitted walk
-- [ ] 4. Measure the authored stride and match ordinary villager phase to travel, preserving the game clock and Runa.
-- [ ] 5. Check loaded and free movement, cadence bounds and matched player motion in packaged views.
+- [x] 4. Measure the authored stride and match ordinary villager phase to travel, preserving the game clock and Runa.
+- [x] 5. Check loaded and free movement, cadence bounds and matched player motion in packaged views.
+
+The fitted boots travel about 0.208 tile backwards from sample 4 to 12 of a 32-frame walk. Advance one cycle per 0.83 tile multiplied by stature. At normal travel the previous time cap let the body move 2.34 tiles per cycle. Keep the existing reduced-motion and hero paths. Fast-forward and sudden corrections can still slide because cadence is capped at three cycles per valley second.
+
+Ran ValleyBuild.ProofMac via Tools/unity-batch.sh. The worker-motion proof samples both ankles on Marta and Erik over 0.176 tile of straight travel at work and stroll speeds, empty-handed and carrying a plank. Worst middle-stance drift measured 0.0051 and 0.0056 tile respectively. This checks the loaded skeleton, not toe contact on turns, slopes or the start and stop blends. The same proof checks pause, zero distance and accelerated cadence.
+
+[Compare the 24 fps plank delivery](../../../captures/VillagerStride/Delivery.gif) in the 640×480 packaged player with VALLEY_WORK_FRAMES=1. These are matched crops of frames 44–71. Both recordings ended at frame 437. The letter card partly covers the upper body. No physical phone or WebGL trial.
