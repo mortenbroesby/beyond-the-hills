@@ -981,6 +981,7 @@ namespace Hills
                     world.StepSill(.3f,false);
                     world.RotateRoom(45);
                     AdvanceRoom(0);
+                    if(!world.LiveValleyVisible || world.DoorOpening!=1) throw new Exception("Obstructed mill floor");
                     Shot("MillTurn"+(step-12));
                     break;
                 case 20:
