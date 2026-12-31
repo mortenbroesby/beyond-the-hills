@@ -2314,7 +2314,9 @@ namespace Hills
             if(step==2)
             {
                 for(int i=0;i<800 && !town.Workers[town.Player].Catch;i++) Advance(.05f);
-                if(!town.Workers[town.Player].Catch) throw new Exception("Missing automatic catch");
+                if(!town.Workers[town.Player].Catch) throw new Exception("Missing joined catch");
+                RefreshScreen();
+                if(hitLayer.Q<ScreenAction>("Later")!=null) GuestAction("Later");
                 framingResident=false;
             }
             if(step>=3 && step<=6)
