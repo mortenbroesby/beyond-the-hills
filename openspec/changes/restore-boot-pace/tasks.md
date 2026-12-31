@@ -1,0 +1,3 @@
+- [ ] 1. Check direct pace against the old real-time baseline and preserve collision and clock behaviour.
+- [ ] 2. Implement boot input, gait feedback and keyboard control.
+- [ ] 3. Exercise release, interruptions, toggle and travel in packaged views and record evidence.
