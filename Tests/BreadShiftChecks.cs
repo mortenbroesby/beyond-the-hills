@@ -47,7 +47,7 @@ static class BreadShiftChecks
             var t=new Town {DayTick=Town.SupperTick-800};
             t.SetStock(Good.Grain,1);
             t.SetStock(Good.Flour,shortage ? 0 : 1);
-            t.Sites.Add(new Site {Kind=Kind.Windmill,X=0,Z=-5,Complete=true,Suspended=true});
+            t.Sites.Add(new Site {Kind=Kind.Windmill,X=0,Z=-6,Complete=true,Suspended=true});
             t.Sites.Add(new Site {Kind=Kind.Quarry,X=-5,Z=0,Complete=true});
             t.Sites.Add(new Site {Kind=Kind.Bakery,X=5,Z=0,Complete=true});
             if(!shortage)

@@ -139,7 +139,7 @@ static class FeederChecks
     {
         var t=Town.NewVillage(9,Difficulty.Easy);
         t.Trees.Clear();
-        Check(t.Place(Kind.Sawmill,0,-7),"place mill");
+        Check(t.Place(Kind.Sawmill,0,-9),"place mill");
         var mill=t.Sites[1];
         mill.Complete=true;
         mill.Furnish();

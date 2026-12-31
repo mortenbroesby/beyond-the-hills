@@ -150,7 +150,7 @@ static class MealChecks
         t.SetPlanning(false);
         t.ReleaseControl();
         t.Trees.Clear();
-        foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
+        foreach(var (x,z) in new[]{(-5,-5),(0,-6),(5,-5),(-5,0)})
             t.Sites.Add(new Site{Kind=Kind.Cottage,X=x,Z=z,Complete=true});
         t.FillHomes();
         Eat(t,1,4);

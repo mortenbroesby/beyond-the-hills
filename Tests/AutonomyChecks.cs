@@ -35,7 +35,7 @@ static class AutonomyChecks
         t.SetStock(Good.Bread,0);
         t.SetStock(Good.Grain,1);
         t.RegisterSite(new Site {Kind=Kind.Quarry,Complete=true,X=-5});
-        t.RegisterSite(new Site {Kind=Kind.Windmill,Complete=true,Z=-5});
+        t.RegisterSite(new Site {Kind=Kind.Windmill,Complete=true,Z=4});
         t.RegisterSite(new Site {Kind=Kind.Bakery,Complete=true,X=5});
         return t;
     }
@@ -129,7 +129,7 @@ static class AutonomyChecks
         t.SetStock(Good.Stone,0);
         t.SetStock(Good.Bread,4);
         t.RegisterSite(new Site {Kind=stone ? Kind.Woodcutter : Kind.Quarry,X=-5,Complete=true});
-        t.RegisterSite(new Site {Kind=stone ? Kind.Quarry : Kind.Woodcutter,Z=-5,Complete=true});
+        t.RegisterSite(new Site {Kind=stone ? Kind.Quarry : Kind.Woodcutter,Z=-6,Complete=true});
         return t;
     }
 
@@ -287,7 +287,7 @@ static class AutonomyChecks
                 case "blocked cutter":
                     t.Workers[0].Task=Work.Idle;
                     t.Workers[1].Task=Work.Standby;
-                    t.RegisterSite(new Site {Kind=Kind.Cottage,Z=5,Complete=true});
+                    t.RegisterSite(new Site {Kind=Kind.Cottage,X=-5,Z=5,Complete=true});
                     t.RegisterSite(new Site {Kind=Kind.Woodcutter,X=-5,Z=-5,Complete=true});
                     t.FillHomes();
                     t.HeatingTrial=true;

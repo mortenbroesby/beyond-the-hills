@@ -128,15 +128,19 @@ namespace Hills
         bool LeavingCrowd(Worker w)
         {
             if(w.Task!=Work.Harvest || w.Steps==0) return false;
-            float behind=-(w.OffsetX*w.DeltaX+w.OffsetZ*w.DeltaZ);
+            // The route can already be past the queue while the visible feet
+            // are still between neighbours. Use the last resolved position.
+            float feetX=w.HasPreviousFoot ? w.PreviousFootX : w.FootX;
+            float feetZ=w.HasPreviousFoot ? w.PreviousFootZ : w.FootZ;
+            float behind=-((feetX-w.X)*w.DeltaX+(feetZ-w.Z)*w.DeltaZ);
             if(behind<=0 || behind*behind<w.DeltaX*w.DeltaX+w.DeltaZ*w.DeltaZ) return false;
-            float dx=w.FootX-HomeX,dz=w.FootZ-HomeZ;
+            float dx=feetX-HomeX,dz=feetZ-HomeZ;
             if(dx*dx+dz*dz>=4 || (w.X-HomeX)*w.DeltaX+(w.Z-HomeZ)*w.DeltaZ<=0) return false;
             int waiting=0;
             foreach(var other in Workers)
             {
                 if(other==w || other.Task==Work.Sleeping || !Planted(other)) continue;
-                float x=w.FootX-other.FootX,z=w.FootZ-other.FootZ;
+                float x=feetX-other.FootX,z=feetZ-other.FootZ;
                 if(x*x+z*z<.64f*.64f && ++waiting==2) return true;
             }
             return false;

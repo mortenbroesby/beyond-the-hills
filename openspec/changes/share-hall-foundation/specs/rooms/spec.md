@@ -17,5 +17,18 @@ The hall SHALL retain one foundation design across personal entry, inspection an
 
 #### Scenario: Room behind the hall
 - **WHEN** a player places a hall at any bearing or starts with one
-- **THEN** it occupies three by four tiles with the additional row at the rear, rejects overlapping use, preserves the front lane and exposes a 13 by 12 room with working chests and racks
+- **THEN** it occupies five by six tiles extending behind the door, rejects overlapping use, preserves the front lane and exposes a 19 by 18 room with working chests and racks
 - **AND** ordinary parcels keep their previous extent
+
+#### Scenario: Approaching the landmark
+- **WHEN** a resident walks through the enlarged hall and returns outside
+- **THEN** the outside building is approximately one and a half times the earlier width, height and depth, the steps meet the same floor and the door remains reachable
+- **AND** recovery preserves furniture on the extended floor without increasing stock or housing capacity
+
+#### Scenario: Supplies around the longer walls
+- **WHEN** a mayor lays out the first timber yard beside the enlarged hall
+- **THEN** the approach from the door influences site choice and the established opening checks still provide shelter by dawn and bread for the second supper
+
+#### Scenario: Leaving the busy front lane
+- **WHEN** a harvester passes waiting neighbours outside the enlarged hall in the first week
+- **THEN** feet remain at least 0.30 tiles apart without displacing waiting villagers or changing route speed

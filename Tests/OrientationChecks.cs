@@ -29,6 +29,7 @@ static class OrientationChecks
         for(int facing=0;facing<4;facing++)
             Check(!span.CanPlace(Kind.Cottage,5,0,facing),"Reserved landing");
         Check(span.TakeControl(span.Workers.IndexOf(span.BridgeBuilder)) && span.CanPlace(Kind.Cottage,5,0),"Release cancelled crossing");
+        span.Sites[0].Z=-9; // Isolate bridge clearance from the wider hall.
         span.Bridges.Add(0);
         Check(!span.CanPlace(Kind.FamilyCottage,4,0) && !span.CanPlace(Kind.Cottage,4,0) && span.CanPlace(Kind.Cottage,3,0) &&
             span.NearBridge(13,3) && !span.NearBridge(14,3) && span.NearBridge(5,-3) &&

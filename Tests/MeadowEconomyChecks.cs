@@ -23,8 +23,8 @@ static class MeadowEconomyChecks
         }
         t.Tick(20);
         Check(t.HallReady && t.Available(Good.Plank)==4,"Keep the four timber planks");
-        Check(t.TooCloseToHall(-29,-4,0) && !t.TooCloseToHall(-28,-4,0) &&
-            !t.TooCloseToHall(-29,-5,0),"Three-tile clearance follows the chosen hall at the corners");
+        Check(t.TooCloseToHall(-28,-6,0) && !t.TooCloseToHall(-27,-6,0) &&
+            !t.TooCloseToHall(-28,-7,0),"Three-tile clearance follows the chosen hall at the corners");
         if(delegated)
         {
             var next=t.NextOrder();
@@ -34,9 +34,9 @@ static class MeadowEconomyChecks
         }
         else
         {
-            Check(t.Place(Kind.Woodcutter,-35,-2) && t.Place(Kind.Sawmill,-28,2),"Place the timber chain");
-            var road=t.PlanRoad(t.HomeX,t.HomeZ,-28,3);
-            Check(road.Issue==null && road.Cells[0]==(-35,3) && t.BuildRoad(-35,3,-28,3),
+            Check(t.Place(Kind.Woodcutter,-31,2) && t.Place(Kind.Sawmill,-27,2),"Place the timber chain");
+            var road=t.PlanRoad(t.HomeX,t.HomeZ,-27,3);
+            Check(road.Issue==null && road.Cells[0]==(-35,3) && t.BuildRoad(-35,3,-27,3),
                 "Connect the actual gate to the sawmill");
         }
 

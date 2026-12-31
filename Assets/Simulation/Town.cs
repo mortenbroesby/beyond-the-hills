@@ -42,7 +42,7 @@ namespace Hills
         public int RoomRows => Layout.RoomRows;
         public int StoreCell => RoomWidth+1;
         public int SecondStore => 2*RoomWidth-3;
-        public Furnishing[] Floor=new Furnishing[RoomVisit.MaxCells];
+        public Furnishing[] Floor=new Furnishing[RoomVisit.InitialCells];
         public bool Outdoor => Layout.Outdoor;
         public bool Enterable => Complete && !Outdoor;
         public List<RoomChest> Chests=new List<RoomChest>();

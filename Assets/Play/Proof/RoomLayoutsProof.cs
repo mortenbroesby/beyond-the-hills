@@ -279,7 +279,7 @@ namespace Hills
                 BeginVillageProof();
                 town.Trees.Clear();
                 Array.Fill(town.Discovered,-1);
-                foreach(var (kind,x,z) in new[]{(Kind.Bakery,-5,0),(Kind.School,0,-5),
+                foreach(var (kind,x,z) in new[]{(Kind.Bakery,-5,0),(Kind.School,0,-6),
                     (Kind.Farm,-5,-5),(Kind.Windmill,0,5)})
                     town.RegisterSite(new Site {Kind=kind,X=x,Z=z,Complete=true});
                 if(!town.MarkField(3,new CropSquare(-7,-5),new CropSquare(-7,-6),new CropSquare(-6,-6),new CropSquare(-5,-6),new CropSquare(-4,-6))) throw new Exception("Farm study field");
@@ -323,8 +323,8 @@ namespace Hills
                 town.SetStock(Good.Plank,28);
                 town.SetStock(Good.Stone,16);
                 town.DayTick=0;
-                foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-7),(Kind.Warehouse,-5,0),
-                    (Kind.Longhouse,-5,-5),(Kind.LoftHouse,0,-5),(Kind.FamilyCottage,-5,5),(Kind.Cottage,-2,5)})
+                foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-10),(Kind.Warehouse,-5,0),
+                    (Kind.Longhouse,-5,-5),(Kind.LoftHouse,0,-6),(Kind.FamilyCottage,-5,5),(Kind.Cottage,-2,5)})
                     if(!town.Place(kind,x,z)) throw new Exception("Place "+kind);
                 // Wait for actual deliveries, with a four-minute limit on the six builds.
                 for(int seconds=0;seconds<240 && !town.Sites.TrueForAll(s=>s.Complete);seconds+=5)
@@ -971,14 +971,14 @@ namespace Hills
                     world.Size=zoom=PersonalZoom;
                     world.Focus(walker.X,walker.Z);
                     world.Refresh(0,true);
-                    stickInput=Vector2.up;
+                    stickInput=Vector2.up*Town.WalkInput;
                     Advance(.05f);
                     if(panel!=Panel.Map) throw new Exception("Crossing mill entrance");
                     Shot("MillApproach");
                     break;
                 case 12:
                     steering=true;
-                    stickInput=Vector2.right;
+                    stickInput=Vector2.right*Town.WalkInput;
                     Advance(.05f);
                     if(!WalkingHud || !world.LiveValleyVisible || visit.House.Kind!=Kind.Windmill ||
                        Mathf.Abs(world.RoomViewSize-PersonalZoom)>.001f)
@@ -1372,7 +1372,7 @@ namespace Hills
                     CheckRack(Site.LogCapacity,"RackFull");
                     return ProofAction.Hold;
                 case 432:
-                    if(!town.Place(Kind.Sawmill,-7,-1)) throw new Exception("Rack mill placement");
+                    if(!town.Place(Kind.Sawmill,-8,-1)) throw new Exception("Rack mill placement");
                     for(int tick=0;tick<2000 && !town.Workers.Exists(w=>w.Task==Work.FetchLog);tick++) town.Tick(.05f);
                     world.Refresh(0);
                     for(int tick=0;tick<1000 && town.Sites[1].Logs==Site.LogCapacity;tick++) Advance(.025f);

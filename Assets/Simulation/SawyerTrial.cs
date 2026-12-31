@@ -7,7 +7,7 @@ namespace Hills
     {
         public const int TowerX=-6,TowerZ=12;
         public static Site Mill(Town t) => t.Sites.Find(s=>s.Kind==Kind.Sawmill);
-        public static Site Frame(Town t) => t.Sites.Find(s=>s.Kind==Kind.Cottage && s.Z==-6);
+        public static Site Frame(Town t) => t.Sites.Find(s=>s.Kind==Kind.Cottage && s.X==4 && s.Z==1);
         public static Worker Operator(Town t) => t.Workers.Find(w=>w.SiteIndex==t.Sites.IndexOf(Mill(t)) &&
             w.Task==Work.Processing && w.Product==Good.Plank);
 

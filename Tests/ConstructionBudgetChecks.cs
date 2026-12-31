@@ -20,7 +20,7 @@ static class ConstructionBudgetChecks
         t.PackedSupper=false;
         var first=t.CottagePlan();
         Check(first.Margin==-6 && first.Diners==8 && first.Missing==2,"House existing residents first");
-        foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
+        foreach(var (x,z) in new[]{(-5,-5),(0,-6),(5,-5),(-5,0)})
             Check(t.Place(Kind.Cottage,x,z),"Place planned homes");
         t.Suspend(4);
         Check(t.CottagePlan().Queued==6 && t.CottagePlan().Margin==0,"Exclude paused cottage");

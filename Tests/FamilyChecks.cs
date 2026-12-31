@@ -245,7 +245,7 @@ static class FamilyChecks
         t.Trees.Clear();
         t.PackedSupper=false;
         Check(GrowthChecks.PlaceSquare(t),"Family square");
-        foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
+        foreach(var (x,z) in new[]{(-5,-5),(0,-6),(5,-5),(-5,0)})
             t.RegisterSite(new Site{Kind=Kind.Cottage,X=x,Z=z,Complete=true});
         t.FillHomes();
         t.Sites[1].Kind=Kind.FamilyCottage;

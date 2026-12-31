@@ -210,7 +210,11 @@ namespace Hills
         internal int NeighbourhoodCost(Kind kind,int x,int z)
         {
             bool home=Site.CapacityOf(kind)>0;
-            int near=16, noise=0;
+            // The first cutter has no neighbouring supplier. Score the actual
+            // approach from the door rather than treating the back wall as a shortcut.
+            int near=kind==Kind.Woodcutter && Sites.Count==1
+                ? Math.Abs(x-HomeX)+Math.Abs(z-HomeZ) : 16;
+            int noise=0;
             if(SquareOpen && kind is Kind.School or Kind.Tavern)
                 near=Math.Min(near,Math.Abs(SquareX-x)+Math.Abs(SquareZ-z));
             foreach(var site in Sites)

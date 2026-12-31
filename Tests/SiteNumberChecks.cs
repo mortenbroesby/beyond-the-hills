@@ -9,7 +9,7 @@ static class SiteNumberChecks
         t.TakeCharge();
         t.Trees.Clear();
         if(!t.ValidSiteNumbers() || !Town.NewValley(7,Valley.Meadow,Difficulty.Hard).ValidSiteNumbers() ||
-            !t.Place(Kind.Bakery,-5,0) || t.Place(Kind.Bakery,-5,0) || !t.Place(Kind.Bakery,0,-5) ||
+            !t.Place(Kind.Bakery,-5,0) || t.Place(Kind.Bakery,-5,0) || !t.Place(Kind.Bakery,0,-6) ||
             t.Sites[2].Number!=3) throw new Exception("Only accepted plans take numbers");
         t.Cancel(1);
         t=BreadRouteChecks.Copy(t);

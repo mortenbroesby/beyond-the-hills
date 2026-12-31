@@ -23,7 +23,7 @@ static class BreadRouteChecks
         var t=new Town { GrainSeeds=0 };
         t.SetStock(Good.Bread,0);
         t.Sites.Add(new Site {Kind=Kind.Farm,X=-5,Z=-5,Complete=true,Field=new[]{new CropSquare(-5,-3){Tilled=true}},Beds=new[]{Site.Ripe}});
-        t.Sites.Add(new Site {Kind=Kind.Windmill,X=0,Z=-5,Complete=true});
+        t.Sites.Add(new Site {Kind=Kind.Windmill,X=0,Z=-6,Complete=true});
         t.Sites.Add(new Site {Kind=Kind.Bakery,X=5,Z=-5,Complete=true});
         if(post)
         {
@@ -574,7 +574,7 @@ static class BreadRouteChecks
         {
             var t=Chain(false);
             t.Trees.Clear();
-            if(paved) Check(t.BuildRoad(-5,-4,0,-4),"Road between gates");
+            if(paved) Check(t.BuildRoad(-5,-4,-3,-4) && t.BuildRoad(-3,-4,-3,-5) && t.BuildRoad(-3,-5,0,-5),"Road between gates");
             Until(t,()=>t.Workers.Any(w=>w.Cargo==Good.Grain && w.Task!=Work.CarrySheaf));
             int start=t.DayTick;
             Until(t,()=>t.Sites[2].Stores[(int)Good.Grain]==1);

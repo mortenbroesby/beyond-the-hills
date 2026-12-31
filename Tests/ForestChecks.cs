@@ -208,7 +208,7 @@ static class ForestChecks
             Check(!tree.Ripe && tree.ExtraStrikes==logs/2,"Wait for "+species);
             t.Tick(.05f);
             Check(tree.Ripe && t.TimberOutlook().Ready==logs && t.TimberOutlook().Growing==0,"Mature "+species);
-            t.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,X=-1,Z=-5});
+            t.Sites.Add(new Site {Kind=Kind.Woodcutter,Complete=true,X=-1,Z=-6});
             Check(!t.AssignHut(2,3) && t.AssignHut(2,4),"Exclusive forestry trades");
             Until(t,()=>!t.Trees.Contains(tree));
             Check(t.Available(Good.Log)==0 && t.Carried(Good.Log)+t.Reserved(Good.Log)==logs &&

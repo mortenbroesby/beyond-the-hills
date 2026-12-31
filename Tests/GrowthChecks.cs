@@ -56,7 +56,7 @@ static class GrowthChecks
         Check(!t.CanExpand && !t.NextOrder().Ready,"Store supper before adding a household");
         t.SetStock(Good.Bread,5);
         var order=t.NextOrder();
-        Check(order.Ready && order.Project==Kind.Cottage && t.Place(order.Project,order.X,order.Z) &&
+        Check(order.Ready && order.Project==Kind.Cottage && t.Place(order.Project,order.X,order.Z,t.StewardFacing(order.Project,order.X,order.Z)) &&
             t.SetBedGoal(0) && t.PlannedBeds()==2,"Clearing preserves the existing order");
         t.Tick(Town.DaySeconds);
         Check(t.Beds==10 && !t.NextOrder().Ready && t.VisitorWaiting && t.Villagers==8,"Visitors still wait");

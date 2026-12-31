@@ -178,7 +178,7 @@ static class NearbyActionChecks
     {
         var solo=Town.NewJourney(9);
         var choices=new List<NearbyActionTarget>();
-        var patch=solo.FindAt(-3,-3);
+        var patch=solo.FindAt(-3,4);
         solo.Workers[solo.Player].X=patch.X;
         solo.Workers[solo.Player].Z=patch.Z;
         solo.NearbyActions(choices);
@@ -186,7 +186,8 @@ static class NearbyActionChecks
             "Respect the village garden boundary");
         var t=Town.NewVillage(9,Difficulty.Easy);
         Check(t.TakeControl(t.Player),"Guide Runa to a seed patch");
-        patch=t.FindAt(-3,-3);
+        patch=t.FindAt(-3,4);
+        t.Trees.Clear(); // Isolate the patch for the single-target shortcut.
         var w=t.Workers[t.Player];
         w.X=patch.X; w.Z=patch.Z;
         int grain=t.GrainSeeds,mixed=t.MixedSeeds,fir=t.FirSeeds;

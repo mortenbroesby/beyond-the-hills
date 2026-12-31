@@ -127,7 +127,7 @@ static class ExchangeChecks
         farm.Field[0].Tilled=true;
         farm.Beds[0]=Site.Ripe;
         int grain=t.Available(Good.Grain),seeds=t.GrainSeeds;
-        t.Tick(.05f);
+        for(int i=0;i<600 && t.Workers[index].Task!=Work.Harvest;i++) t.Tick(.05f);
         var w=t.Workers[index];
         Check(w.Task==Work.Harvest && w.Timer==ticks-ticks*t.WorkSaving(w)/100,"harvest "+w.Status+" "+w.Timer);
         t=Restore(t);

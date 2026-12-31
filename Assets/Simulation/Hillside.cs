@@ -97,6 +97,8 @@ namespace Hills
             for(int z=-34;z<-2;z++)
             for(int x=-35;x<6;x++)
             {
+                // Keep the founding meadow flat up to the back of the larger hall.
+                if(z>=-4 && x>=-14) continue;
                 int dx=x+9,dz=z+14;
                 int crest=12-(int)Round(Sqrt(dx*dx*.55+dz*dz));
                 int spur=GrassySpine(x,z);

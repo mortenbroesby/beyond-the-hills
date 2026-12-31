@@ -26,7 +26,7 @@ static class TradeChecks
         t.SetStock(Good.Plank,9);
         t.SetStock(Good.Stone,6);
         Check(t.Place(Kind.Carpenter,-5,0) && t.Place(Kind.Tavern,5,0) &&
-            t.Place(Kind.HaulingPost,0,-5) && t.Place(Kind.Cottage,-5,5),"Place trades "+t.Sites.Count);
+            t.Place(Kind.HaulingPost,0,-6) && t.Place(Kind.Cottage,-5,5),"Place trades "+t.Sites.Count);
         Wait(t,()=>t.Sites.TrueForAll(s=>s.Complete),"Raise trades");
         Check(!t.Place(Kind.HaulingPost,5,5) && !t.Invite(2),"Single post and no bare tavern");
         foreach(var (kind,width,planks,stone) in new[]{(Kind.Longhouse,5,3,1),(Kind.LoftHouse,3,4,2)})

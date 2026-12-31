@@ -20,7 +20,7 @@ namespace Hills
             t.Trees.Add(Fir(-9,3,true));
             t.FinishedSite(Kind.Cottage,6,-1);
             t.FinishedSite(Kind.FamilyCottage,-6,-6);
-            if(!t.Place(Kind.Cottage,0,-6)) throw new InvalidOperationException("No room for the cottage frame");
+            if(!t.Place(Kind.Cottage,4,1)) throw new InvalidOperationException("No room for the cottage frame");
             var frame=t.Sites[t.Sites.Count-1];
             frame.Planks=new BuildingCost(frame.Kind).Planks;
             frame.Progress=.4f;

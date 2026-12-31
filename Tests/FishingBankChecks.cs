@@ -167,10 +167,10 @@ static class FishingBankChecks
         ReelChecks();
         AutomaticCasts();
         Survey(Valley.Meadow,3,4,false);
-        Survey(Valley.Meadow,3,-5,false);
+        Survey(Valley.Meadow,4,-5,false);
         var hidden=Town.FishingValley();
         Array.Clear(hidden.Discovered);
-        Check(hidden.FishingTrip(3,-5,0).WalkTicks<0 && !hidden.CanPlace(Kind.Fishery,3,-5),
+        Check(hidden.FishingTrip(4,-5,0).WalkTicks<0 && !hidden.CanPlace(Kind.Fishery,4,-5),
             "No route through unknown banks");
         Console.WriteLine("Passed bank selection, paired trips, delivery and supper.");
     }

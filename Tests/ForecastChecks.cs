@@ -107,7 +107,7 @@ static class ForecastChecks
         t.Sites.Add(new Site {Kind=Kind.Cottage,X=-4,Z=-5,Complete=true});
         t.FillHomes();
         Check(t.WorkSaving(crew.Operator)>0 && Offer(crew).Finish<extra.Finish,"Work benefits");
-        t.Sites.Add(new Site {Kind=Kind.Windmill,X=0,Z=-5,Complete=true,Ready=Good.Flour,ReadyCount=1});
+        t.Sites.Add(new Site {Kind=Kind.Windmill,X=0,Z=-6,Complete=true,Ready=Good.Flour,ReadyCount=1});
         var shared=t.ForecastBread(5,2,crew,Town.SupperTick);
         var others=new BatchCrew(t.Workers[2],t.Workers[3]);
         Check(shared.Status==BatchStatus.Conditional && !shared.IndependentOf(first) &&
@@ -136,7 +136,7 @@ static class ForecastChecks
         t.SetStock(Good.Plank,0);
         var shed=new Site { Kind=Kind.Woodcutter,X=-5,Z=-5,Complete=true };
         shed.Stores[(int)Good.Log]=2;
-        var mill=new Site { Kind=Kind.Sawmill,X=0,Z=-5,Complete=true };
+        var mill=new Site { Kind=Kind.Sawmill,X=0,Z=-9,Complete=true };
         var site=new Site { Kind=Kind.Cottage,X=5,Z=-5 };
         t.Sites.AddRange(new[]{shed,mill,site});
         t.Knowledge[(int)Study.Handcarts]=cart;

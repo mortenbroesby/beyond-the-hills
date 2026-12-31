@@ -704,7 +704,7 @@ namespace Hills
                 case Kind.Hall:
                     if(!breadShelf) breadShelf=Keep(new BuildingModel().BreadShelf());
                     var tray=Draw("Fresh catch",breadShelf,solidSurface,house).transform;
-                    tray.localPosition=new Vector3(-1.50f,0,.32f);
+                    tray.localPosition=new Vector3(-2.27f,0,.32f);
                     tray.localScale=new Vector3(1,1,.65f);
                     tray.localRotation=Quaternion.Euler(0,90,0);
                     racks.Add(new Rack { House=tray,Site=site });

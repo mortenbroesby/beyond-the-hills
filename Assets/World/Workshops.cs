@@ -1016,6 +1016,19 @@ namespace Hills
             if(kind==Kind.Tavern) { paint=Dye(0x992d21); roof=Dye(0x74332d); eave=1.78f; rise=1.03f; w=1.27f; }
             if(kind==Kind.Forager) return BerryStall(stage,label);
             if(kind==Kind.Forester) { paint=Spruce; roof=Dye(0x694331); eave=1.48f; rise=1.04f; w=1.02f; }
+            // Match the hall's stakes, sill and frame to the completed shell.
+            if(kind==Kind.Hall)
+            {
+                w=OriginalSpan*.5f;
+                d=OriginalCentre-HallSill;
+            }
+            Mesh JoinStage()
+            {
+                if(kind==Kind.Hall)
+                    for(int i=0;i<vertices.Count;i++)
+                        vertices[i]=HallPoint(vertices[i]+Vector3.forward*(OriginalCentre-Centre));
+                return Join(label);
+            }
             if(stage==0)
             {
                 for(int i=-1;i<=1;i+=2)
@@ -1025,10 +1038,10 @@ namespace Hills
                     Block(i*w,.29f,Centre+j*d,.067f,.05f,.067f,Red);
                     Beam(new Vector3(i*w,.14f,Centre+j*d),new Vector3(j*w,.14f,Centre-i*d),.014f,Heart);
                 }
-                return Join(label);
+                return JoinStage();
             }
             Sill(w,d);
-            if(stage==1) return Join(label);
+            if(stage==1) return JoinStage();
             int firstPost=vertices.Count;
             void ShapeFrame()
             {
@@ -1041,7 +1054,7 @@ namespace Hills
                 }
             }
             Frame(w,d,eave,rise,stage==2 ? Pine : open ? Weather(Pine) : Trim);
-            if(stage==2) { ShapeFrame(); return Join(label); }
+            if(stage==2) { ShapeFrame(); return JoinStage(); }
             Cladding(w,d,eave,rise,paint,open);
             if(stage==3)
             {
@@ -1049,7 +1062,7 @@ namespace Hills
                 for(int i=1;i<=3;i++)
                     Block(w*side*i/4,eave+rise*(1-i*.25f)+.05f,Centre,.079f,.052f,d*2+.18f,Pine);
                 ShapeFrame();
-                return Join(label);
+                return JoinStage();
             }
             Shingles(w,d,eave,rise,roof,open ? Heart : Trim,kind==Kind.Tavern);
             RearElevation(kind,w,Centre+d);
