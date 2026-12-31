@@ -29,3 +29,8 @@ Enclosed buildings selected for conversion SHALL use a furnished cutaway matchin
 - **WHEN** a new home or service cutaway opens in a narrow viewport
 - **THEN** the camera eases toward the room while keeping the visitor in view at the chosen zoom
 - **AND** inspecting the same room in Village view fits its floor against muted scenery
+
+#### Scenario: Room controls on short screens
+- **WHEN** selecting home furniture in a wide landscape view
+- **THEN** the furniture choices sit alongside the action strip so the entrance is visible
+- **AND** the fixed personal cabin offers its cabin services instead of a public chest plan
