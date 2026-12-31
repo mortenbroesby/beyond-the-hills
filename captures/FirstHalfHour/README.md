@@ -6,7 +6,7 @@ Each route starts at **Play → River Meadow → Normal** with hints off. Neithe
 
 **Start as Runa.** Cook at the campfire, sleep, cut a fir, share fish with Signe and found the village. Take her letter to Nils, recover the hub and spend a personal log on the wheel. Accept the first sack, agree to mill again and bring village grain for another. Reload mid-grind. At completion Runa can start helping the village fish. Choose **Take over**, then **Journal → River lamp → Mill story** to collect the waiting sack. Tell Signe, take the flour home and reload. The hall now has two flour and the next mill trip is available.
 
-**Start with a village.** Choose **I’ll build → Plan woodcutter → Build here**. Close the site inspector to expose Runa’s tab. Follow the Reedbank rumour from the journal. Start a cast and stop before catching anything. Meet the Netters, learn the knot, reload and cast again from the same place. At skill zero the initial timer fell from 160 to 140 ticks, saving 1.2 seconds at normal speed. The catch stayed with Runa until she reached the hall. The yard went from a new order to three stored logs while she was away. The hall reported two fish in total.
+**Start with a village.** Choose **I’ll build → Plan woodcutter → Build here**. Close the site inspector to expose Runa’s tab. Follow the Reedbank rumour from the journal. Start a cast and stop before catching anything. Meet the Netters, learn the knot, reload and cast again from the same place. At skill zero the initial timer fell from 160 to 140 ticks, saving 20 ticks. That was 1.2 seconds at 1× in the recorded build. The catch stayed with Runa until she reached the hall. The yard went from a new order to three stored logs while she was away. The hall reported two fish in total.
 
 ## Leave the stories alone
 
@@ -29,9 +29,9 @@ Each route starts at **Play → River Meadow → Normal** with hints off. Neithe
 
 ## Timing and limits
 
-Run these scenarios with Unity 6000.3.31f1 ProofMac. The [trial](../../Assets/Play/Proof/TimedOpeningProof.cs) measures elapsed seconds from Play using the player’s real-time clock. It advances the simulation in batches and submits controls automatically. The 1× column converts the actual change in calendar ticks at 20 ticks per simulation second and a clock rate of 5/6. It includes skipped sleep. Neither measurement predicts how long a new player will spend reading, deciding or finding controls.
+These Unity 6000.3.31f1 ProofMac recordings come from [#679](https://github.com/mortenbroesby/beyond-the-hills/pull/679). The [trial](../../Assets/Play/Proof/TimedOpeningProof.cs) measures elapsed seconds from Play using the player’s real-time clock. It advances the simulation in batches and submits controls automatically. The 1× column includes skipped sleep and uses the recorded clock rate of 5/6. For a replay, divide the new tick count by `20 × SimulationClock.ClockRate` from [the build under test](../../Assets/Simulation/SimulationClock.cs). Neither measurement predicts how long a new player will spend reading, deciding or finding controls.
 
-| Scenario | Desktop elapsed | Portrait elapsed | Landscape elapsed | Ticks | 1× seconds |
+| Scenario | Desktop elapsed | Portrait elapsed | Landscape elapsed | Ticks | Recorded 1× seconds |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `opening-mill` | 7.67 | 7.46 | 7.46 | 6,419 | 385.14 |
 | `opening-knot` | 6.75 | 6.37 | 6.48 | 888 | 53.28 |
