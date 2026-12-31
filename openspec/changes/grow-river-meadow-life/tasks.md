@@ -57,9 +57,9 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 
 ## M6 · A winter worth planning for (16–20, 22–24)
 
-- [ ] 6.1 As mayor I can compare competing uses of timber.
+- [x] 6.1 As mayor I can compare competing uses of timber.
   - [x] 6.1.1 Offer homes, sawmill expansion, bridge, winter fuel and a merchant bid against one finite stock. Forecast effects before confirmation.
-  - [ ] 6.1.2 Play two different winters from identical stock. Check seasonal demand, missed meals, heating, prices and recovery without double spending.
+  - [x] 6.1.2 Play two different winters from identical stock. Check seasonal demand, missed meals, heating, prices and recovery without double spending.
 - [ ] 6.2 As a planner I can resolve a bottleneck several ways.
   - [ ] 6.2.1 Compare carts, congestion, skilled labour and road investment on matched routes.
   - [ ] 6.2.2 Power a sawmill, follow released labour to another job and interrupt the grid. Check stock conservation and safe manual recovery.
@@ -812,3 +812,20 @@ The action sits along the right side of the control bar and choices inside the j
 Inspect the bound village book and footer at 390×844, 844×390 and 1280×720. In `dock`, compare the lower-left phone joystick base before and after founding through rest, drag and release. These were Mac windows. No hardware phone or Web run. Contrasting full winters remain in 6.1.2.
 
 **Timber 3a.** The workshop fixture moved the starting crossing and switched Easy to Normal. Run `winter` with the original Easy opening and verify the mode and crossing after restoring a cold night. All three Mac sizes showed zero of two logs burned with no penalty, the personal loaf and log gifts, full readiness and the final supper served. Desktop `seasons`, `firewood` and `timber-plan` passed again.
+
+### Two winters · 6.1.2
+
+- [x] Winter 1 Compare all fourteen suppers and spring from one autumn checkpoint with and without recovery. Check heat, portions, bids, coins and quota.
+- [x] Winter 2 Replay both decisions in the packaged player. Check the post, readiness, missed meals, cold work and thaw, then record the matched results.
+- [x] Winter 3 Show the last supper outcome and fuel shortfall in Readiness. Inspect both branches and the surrounding controls at three sizes.
+
+**Winter 1–2.** Run `dotnet run -c Release --project Tests -- --timber-plan` for both paths with and without recovery. Run `two-winters` in ProofMac from Start with a village → I’ll build. The proof stages [day 42](../../../captures/TwoWinters/Autumn.jpg) with the cottage frame paused, no trees or plots, one coin, 29 loaves, 14 logs and heat on. Runa stays busy. Six neighbours bring three shore fish to each supper. Readiness counts only food already in store, so its opening forecast covers nine full suppers. Future catches stretch the bread to within one loaf of feeding everyone.
+
+Fork the same checkpoint and advance the ordinary simulation through the last autumn meal and all fourteen winter suppers. On day 45 visit the trading post. Sell one shared log for [two coins](../../../captures/TwoWinters/First.jpg) and another for two. The [filled order](../../../captures/TwoWinters/Filled.jpg) leaves two sales at the ordinary log price of one. [Spend all five coins](../../../captures/TwoWinters/Bought.jpg) on a loaf. Reload after each exchange and after the last supper. Check the previous meal, heat, prices, quota, stores and purse before advancing. Check cold work on days 55 and 56 and its end on day 57. Both paths finish with no shared bread or fuel. The log in Runa’s pack stays private.
+
+| Choice | Day 56 before fishing | After supper | Winter total |
+| --- | --- | --- | --- |
+| Keep logs | [One warm night](../../../captures/TwoWinters/Keep.jpg) | [Five of six fed](../../../captures/TwoWinters/Hungry.jpg) | 83 of 84 portions, 14 warm nights, one coin |
+| Trade for bread | [One log short](../../../captures/TwoWinters/Sell.jpg) | [All fed, no fire](../../../captures/TwoWinters/Cold.jpg) | 84 of 84 portions, 12 warm nights, no coins |
+
+**Winter 3.** ProofMac in Unity 6000.3.31f1 passed `two-winters`, `winter` and `dock` at 390×844, 844×390 and 1280×720. Use Sky clock → Daily report → Seasons → Readiness. The last supper replaces the forecast with counts and bars. Seasons takes you back. The Easy gift trial ends with eight fed and two logs burned. Both roles keep the controls inside the book. Before and after founding the phone joystick base stays on the lower-left edge through rest, drag and release. No Web or physical phone run. The next comparison is matched hauling routes in 6.2.1.

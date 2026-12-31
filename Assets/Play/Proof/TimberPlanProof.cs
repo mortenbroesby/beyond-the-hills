@@ -8,6 +8,110 @@ namespace Hills
     {
         string timberFork;
 
+        ProofAction CheckTwoWinters(int step)
+        {
+            hints=false;
+            if(step<=3) return CheckVillageStart(step,true);
+
+            void Readiness(string name)
+            {
+                Map();
+                GuestAction("Sky clock");
+                GuestAction("Daily report");
+                GuestAction("Seasons");
+                GuestAction("Readiness");
+                Shot(name);
+            }
+            void Morning() => town.Tick(Town.DaySeconds-town.DayTick/20f,busy:true);
+            void PlayTo(int last,bool trade)
+            {
+                Map();
+                for(int day=town.Day;day<=last;day++)
+                {
+                    TwoWinters.ToSupper(town);
+                    TwoWinters.Supper(town,day,trade);
+                    if(day!=last) Morning();
+                }
+            }
+            void LastNight(bool trade)
+            {
+                PlayTo(56,trade);
+                if(!Save()) throw new Exception("Save final supper");
+                StartValley(saved);
+                TwoWinters.Supper(town,56,trade);
+                Readiness(trade ? "Cold" : "Hungry");
+            }
+            void Spring(bool trade)
+            {
+                GuestAction("Seasons");
+                Map();
+                Morning();
+                TwoWinters.Thaw(town,trade);
+                world.Refresh(0,true);
+                Readiness(trade ? "BreadSpring" : "FuelSpring");
+            }
+            switch(step)
+            {
+                case 4:
+                    TwoWinters.Prepare(town);
+                    if(!Save()) throw new Exception("Save autumn");
+                    timberFork=JsonUtility.ToJson(saved);
+                    StartValley(ValleySave.Parse(timberFork));
+                    Readiness("Autumn");
+                    break;
+                case 5:
+                    PlayTo(55,false);
+                    Morning();
+                    Readiness("Keep");
+                    break;
+                case 6:
+                    LastNight(false);
+                    break;
+                case 7:
+                    Spring(false);
+                    break;
+                case 8:
+                    StartValley(ValleySave.Parse(timberFork));
+                    PlayTo(44,false);
+                    Morning();
+                    ShowPost();
+                    GuestAction("Visit as "+town.Workers[town.Player].Name);
+                    ArriveAtRumour();
+                    TwoWinters.Post(town,0,false);
+                    ShowPost();
+                    Shot("Order");
+                    break;
+                case 9:
+                case 10:
+                    GuestAction("Sell 2");
+                    StartValley(saved);
+                    TwoWinters.Post(town,step-8,false);
+                    ShowPost();
+                    Shot(step==9 ? "First" : "Filled");
+                    break;
+                case 11:
+                    GuestAction("Buy 5");
+                    StartValley(saved);
+                    TwoWinters.Post(town,2,true);
+                    ShowPost();
+                    Shot("Bought");
+                    break;
+                case 12:
+                    PlayTo(55,true);
+                    Morning();
+                    Readiness("Sell");
+                    break;
+                case 13:
+                    LastNight(true);
+                    break;
+                case 14:
+                    Spring(true);
+                    timberFork=null;
+                    break;
+            }
+            return ProofAction.Hold;
+        }
+
         ProofAction CheckTimberPlan(int step)
         {
             hints=false;
