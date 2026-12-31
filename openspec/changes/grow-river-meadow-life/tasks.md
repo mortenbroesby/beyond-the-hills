@@ -79,7 +79,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
   - [x] 8.1.1 From both ordinary starts reach a lasting production change within a timed half-hour trial with optional guidance. Also ignore the story and continue peacefully.
   - [x] 8.1.2 Follow eight residents from morning harvest through a repair, merchant visit, road improvement, move-in, shared evening and quiet night. Repeat without intervening and explain the differences.
 - [ ] 8.2 As a returning player I can trust the whole settlement.
-  - [ ] 8.2.1 Replay a week, winter and a succession. Check same-build resume and foreign-build rejection, eight and 32 residents, desktop and phone portrait and landscape, Mac and web.
+  - [x] 8.2.1 Replay a week, winter and a succession. Check same-build resume and foreign-build rejection, eight and 32 residents, desktop and phone portrait and landscape, Mac and web.
   - [ ] 8.2.2 Review player evidence, open limitations, required owner decisions, CI and remote main for every story. Sync accepted specs and roadmap.
 
 ## Definition of done
@@ -941,6 +941,8 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 
 ### Calendar and recovery · 8.2.1
 
-- [ ] Calendar 1 Prove the week, winter, succession and 32-resident workload with deterministic simulation and checkpoint checks.
-- [ ] Calendar 2 Replay in ProfileMac at all three sizes. Check restart, continued play, fallback and foreign-only refusal.
-- [ ] Calendar 3 Repeat in ProfileWeb using cold browser launches. Inspect matched views, compare outcomes and document limitations.
+- [x] Calendar 1 Prove the week, winter, succession and 32-resident workload with deterministic simulation and checkpoint checks.
+- [x] Calendar 2 Replay in ProfileMac at all three sizes. Check restart, continued play, fallback and foreign-only refusal.
+- [x] Calendar 3 Repeat in ProfileWeb using cold browser launches. Inspect matched views, compare outcomes and document limitations.
+
+**Calendar 1–3 evidence.** [A week, a full village and the last winter supper](../../../captures/Calendar/README.md) records the six matched states, 18 player views, prepared history and supplies. Run `dotnet run -c Release --project Tests -- --calendar` and `node Tools/calendar.cjs mac`, then `node Tools/calendar.cjs web` against the local ProfileWeb build. The 24 launches cover both Unity 6000.3.31f1 performance players at 1280×720, 390×844 and 844×390. Recovered and continued records matched across both platforms and all sizes. Each resumed trial confirmed rollback from a foreign head and refusal with both slots foreign. Erik kept Marta’s post for seven days, all 32 neighbours ate and retained their homes, and one diner missed the final winter supper before thaw. The winter uses the six-person no-trade fixture. The week begins with a prepared graduate. [The earlier family journey](../../../captures/Generations/README.md) covers growing up. Desktop Chrome uses phone-sized viewports with touch emulation. No hardware phone or deployment. Final story audit remains open.
