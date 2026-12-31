@@ -135,3 +135,7 @@ Both River Meadow openings SHALL offer a visit to the Netters without changing t
 - **WHEN** Runa returns after founding, a season change or same-build recovery
 - **THEN** the journal and hut remember the choice and its season without a second reward
 - **AND** invalid choices, unseen claims and inconsistent dates fail validation
+
+#### Scenario: Meeting the fishers from a rotating camera
+- **WHEN** the player rotates around the unmodified Reedbank approach
+- **THEN** the hut remains identifiable across the four reference and four intermediate bearings without clearing any harvestable trees

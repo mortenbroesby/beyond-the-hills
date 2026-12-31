@@ -750,3 +750,4 @@ The action sits along the right side of the control bar and choices inside the j
 - [ ] Nets 1 Verify a reachable fishing bank and reserve its hut against bridges. Exercise both rewards, casts and custody through recovery.
 - [ ] Nets 2 Bring the Netters to the bank with the existing fisher hut and cast. Offer the journal, local conversation, leaving and return.
 - [ ] Nets 3 Replay both openings and outcomes through summer on desktop and phone layouts. Inspect the shore from eight bearings and recheck bridge clearance.
+- [ ] Nets 2a Correct the obscured approach observed at 45° and 90° in the first portrait proof. Compare all eight bearings again.
