@@ -288,3 +288,7 @@ Give Runa and Village one account of terms, delivery and the grower's contributi
 ### Time both ordinary openings
 
 For 8.1.1, test decisions 01, 11, 19, 27, 28 and 30 in the packaged player. Can I make a lasting change at home through a trip, or keep making my own plans without taking the story? Leave the sandbox open-ended.
+
+### The same morning twice
+
+Under decisions 02, 08, 12, 17–19 and 27–30, compare what the settlement can do by itself with the difference a player makes to the same eight people. Follow actual workers and custody through the night. Keep the comparison out of normal play.

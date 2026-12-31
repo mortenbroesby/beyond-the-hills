@@ -930,3 +930,8 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 - [x] Trial 3 Ignore the stories from both starts, continue work after dawn and reload, compare layouts and record timing limits.
 
 **Trial 1–3 evidence.** [The first half hour](../../../captures/FirstHalfHour/README.md) records twelve Unity 6000.3.31f1 ProofMac runs at 1280×720, 390×844 and 844×390. Run `opening-mill` from Play to the repeat partnership and two flour in stores. Take over when Runa starts automatic fishing. In `opening-knot`, close the inspector after ordering a woodcutter, switch through the role tab, compare skill-zero casts at Reedbank, then check the catch and three logs at home. In `quiet-camp` and `quiet-yard` leave the stories alone and continue after dawn and reload. All four routes stayed under 30 minutes on the normal-speed clock, including sleep. Automated submissions and batched simulation leave human discovery time unmeasured. The paired settlement day remains open.
+
+### Market day · 8.1.2
+
+- [ ] Day 1 Establish a single dawn checkpoint with eight named residents and verify both branches in the simulation. Trace the harvest, payments, road, guest, supper and rest.
+- [ ] Day 2 Follow the same day in the packaged player with controls and without intervention. Compare the eight residents, evening, night and recovered outcomes with matched evidence.

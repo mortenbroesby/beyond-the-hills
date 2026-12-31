@@ -33,3 +33,19 @@ The packaged proof SHALL time both ordinary starts without granting goods, repla
 
 - **WHEN** the player leaves the mill and fishing lesson alone in each opening
 - **THEN** ordinary work, the next day, checkpoint recovery and another choice remain available without a forced objective
+
+### Requirement: Compare an ordinary market day
+
+The proof SHALL compare active and unattended play from a single morning checkpoint with eight residents.
+
+#### Scenario: The player acts
+
+- **WHEN** the player follows the harvest, repairs the landing, trades with Yrsa, lays a road and invites a visitor
+- **THEN** the harvest reaches storage, personal payment matches the repair and trade, and the road appears only after confirmation
+- **AND** the visitor reaches a home and joins supper while the original eight remain traceable through the quiet night
+
+#### Scenario: The player watches
+
+- **WHEN** the same checkpoint runs through night without player orders
+- **THEN** the eight still work and eat, the guest remains uninvited and no repair, sale or road is attributed to the player
+- **AND** the comparison accounts for the different actions and outcomes at matching times
