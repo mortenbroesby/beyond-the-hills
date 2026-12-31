@@ -266,6 +266,7 @@ namespace Hills
 
         void Back()
         {
+            if(panel==Panel.Post && districtPage) { ShowPost(orePage); return; }
             if(panel==Panel.LanternNight) { EndLanternNight(); return; }
             if(panel==Panel.Enclosure) { Open(Panel.Lantern); return; }
             if(panel==Panel.Missions) { Map(); return; }

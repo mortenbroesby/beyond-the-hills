@@ -6,7 +6,7 @@ namespace Hills
     {
         string postReceipt="";
         int noticeDay;
-        bool surveyPage,orePage,merchantPage,gemPage;
+        bool surveyPage,orePage,merchantPage,gemPage,districtPage;
 
         bool TrailButton(float x,float y,float width,string title,bool primary=false,bool enabled=true)
         {
@@ -175,6 +175,7 @@ namespace Hills
         void ShowPost(bool ores=false)
         {
             relayRevision=null;
+            districtPage=false;
             merchantPage=false;
             orePage=ores;
             gemPage=false;
@@ -309,6 +310,44 @@ namespace Hills
             }
         }
 
+        void DistrictBoard(float x,float y,float height)
+        {
+            string leader=town.Leader==TradeDistrict.None ? "Sell two of one good to lead" : town.Leader+" leads · Beat its total to lead";
+            Label(x+6,y+94,324,26,leader,16,true,Gold);
+            Label(x+6,y+118,324,22,"Sell one from stores · Open workplace required",14);
+            float pitch=(height-226)/5;
+            for(var d=TradeDistrict.Fishing;d<=TradeDistrict.Industry;d++)
+            {
+                var (kind,good,_)=Town.Specialty(d);
+                float row=y+142+((int)d-1)*pitch;
+                bool fish=d==TradeDistrict.Fishing;
+                string item=fish ? "Smoked fish" : good.ToString();
+                int stock=fish ? town.SmokedFish : town.Available(good);
+                int price=fish ? 1 : town.TradePrice(good,false);
+                string issue=fish ? town.SmokedSaleIssue : town.TradeIssue(good,false);
+                bool active=town.HasDistrict(d);
+                Box(new Rect(x+6,row,217,pitch-4),Binding,9);
+                Picture(new Rect(x+8,row,44,44),world.BuildPortrait(kind));
+                Label(x+51,row,169,22,d+" · "+town.Exports[(int)d]+" sold",15,true,d==town.Leader ? Gold : Cream);
+                Label(x+51,row+21,169,22,(active ? "" : "Need ")+BuildingName(kind),14,false,active ? Cream : Gold);
+                if(Button(x+227,row,103,item+" ×"+stock+"\nSell +"+price,active && issue=="",true,14,pitch-4))
+                {
+                    if(!active) postReceipt="Build or resume "+BuildingName(kind);
+                    else if(issue!="") postReceipt=issue;
+                    else if(!fish) Exchange(good,false);
+                    else if(town.SellSmokedFish()) postReceipt=Save() ? "Sold smoked fish · +1 coin" : "Trade made · Could not save";
+                    return;
+                }
+            }
+            string activity=town.FairHost==TradeDistrict.None ? "No gathering yet" :
+                "Day "+town.FairDay+" · "+Town.Specialty(town.FairHost).Activity;
+            Label(x+5,y+height-84,326,24,postReceipt!="" ? postReceipt : activity,15,true,Gold);
+            Label(x+6,y+height-59,210,48,town.SalesLeft+" sales left today\n"+
+                (town.FairPending ? town.Leader+" · Next free break" : town.FairHost==TradeDistrict.None ? "Ties keep the leader" :
+                town.FairAtFire ? "At the bonfire" : "In the square"),14);
+            if(Button(x+218,y+height-56,110,"Back",size:16)) Back();
+        }
+
         void TradingPost()
         {
             float height=noticeDay==0 && !surveyPage ? Mathf.Min(H,526) : 482;
@@ -316,12 +355,12 @@ namespace Hills
             PanelSurface(new Rect(x,y,336,height));
             FieldHeading(x,y,336,Vista.Meadow,"Trading post",Purse);
             StoryFace(x+4,y+1,44,surveyPage ? "Surveyor" : "Merchant");
-            if(Dismiss(new Rect(x+287,y+4,44,44))) { Back(); return; }
+            if(Dismiss(new Rect(x+287,y+4,44,44))) { districtPage=false; Back(); return; }
             bool here=town.AtPost;
             int hero=town.Adventurer;
             bool unlocked=town.TrustedCourier;
             bool offers=overview && merchantPage;
-            bool stores=noticeDay==0 && !surveyPage && !offers;
+            bool stores=noticeDay==0 && !surveyPage && !offers && !districtPage;
             if(town.SoloJourney || overview && gemPage)
             {
                 Label(x+9,y+49,318,44,"Gemstones",19,true,Gold);
@@ -346,6 +385,7 @@ namespace Hills
                 if(unlocked && Tab(x+260,y+48,70,town.Survey==SurveyState.Charted ? "Chart" : "Search",surveyPage))
                 { ReadTrail(); return; }
             }
+            if(districtPage) { DistrictBoard(x,y,height); return; }
             if(offers) { MerchantCard(x,y); return; }
             if(surveyPage) { SurveyCard(x,y); return; }
             if(noticeDay!=0) { ContractCard(x,y); return; }
@@ -356,15 +396,27 @@ namespace Hills
             }
             int first=orePage ? (int)Good.Copper : 1;
             int end=orePage ? ProductionCatalog.GoodSlots : (int)Good.Copper;
-            float pitch=Mathf.Min(51,(height-210)/((int)Good.Copper-1));
+            bool districts=town.OpenMeadow && town.FoundedVillage;
+            float top=districts ? 142 : 124;
+            float pitch=Mathf.Min(51,(height-top-86)/((int)Good.Copper-1));
             string order=town.SalesLeft==0 ? "Sales closed · Come back tomorrow" :
                 $"Sell {town.SalesLeft} more today · "+(town.OrderLeft==0 ? "Order filled" :
                 $"{town.OrderGood} ×{town.OrderLeft}  +{town.OrderBonus} each");
-            Label(x+6,y+94,324,28,order,15,true,Gold);
+            if(districts)
+            {
+                if(Button(x+230,y+94,98,"Districts",size:16))
+                {
+                    districtPage=true;
+                    postReceipt="";
+                    return;
+                }
+                Label(x+6,y+94,221,44,order.Replace(" · ","\n"),15,true,Gold);
+            }
+            else Label(x+6,y+94,324,28,order,15,true,Gold);
             for(int i=first;i<end;i++)
             {
                 var good=(Good)i;
-                float row=y+124+pitch*(i-first);
+                float row=y+top+pitch*(i-first);
                 Box(new Rect(x+6,row,117,pitch-4),Binding,9);
                 ItemPicture(new PackSlot {Good=good,Count=1},x+9,row+(pitch-42)/2,38);
                 Label(x+46,row,76,23,good.ToString(),15,true,good==town.OrderGood && town.OrderLeft>0 ? Gold : (Color?)null);
@@ -383,10 +435,11 @@ namespace Hills
             }
             if(orePage)
             {
-                Panorama(Vista.Smith,new Rect(x+9,y+282,318,50));
-                Box(new Rect(x+83,y+289,170,36),Binding,15);
-                Label(x,y+289,336,36,"At the hall forge",18,true,Gold,titleFont);
-                Label(x,y+335,336,84,"Copper ore → copper pickaxe\nZinc + copper ingot → brass grip\nGold ore → pickaxe inlay",16);
+                float forge=y+top+pitch*(end-first);
+                Panorama(Vista.Smith,new Rect(x+9,forge,318,50));
+                Box(new Rect(x+83,forge+7,170,36),Binding,15);
+                Label(x,forge+7,336,36,"At the hall forge",18,true,Gold,titleFont);
+                Label(x,forge+52,336,84,"Copper ore → copper pickaxe\nZinc + copper ingot → brass grip\nGold ore → pickaxe inlay",16);
             }
             Label(x+6,y+height-81,324,25,postReceipt!="" ? postReceipt : !here ? "Visit to trade · Village stock" :
                 "Village stores · Trade one per tap",15,true,Gold);

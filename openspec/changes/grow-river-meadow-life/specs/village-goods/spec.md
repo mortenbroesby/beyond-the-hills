@@ -188,3 +188,10 @@ A founded River Meadow SHALL remember qualifying post exports and celebrate its 
 - **WHEN** another district ties and then surpasses the leader across a same-build restore
 - **THEN** only the higher total changes leadership and an existing event keeps its host
 - **AND** unavailable hands, supper and the first celebration defer a pending invitation without duplicate daily events or gifts
+
+#### Scenario: Decide at the trading post
+
+- **WHEN** a resident or planner opens Districts from Stores or Ores
+- **THEN** the board shows each workplace, export count, stock, price and the current leader or threshold
+- **AND** an unavailable district sale explains its blocker without spending, a successful sale records a receipt and Back returns to the originating list
+- **AND** the board reports pending invitations and the last public event after reload

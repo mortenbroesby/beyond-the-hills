@@ -67,7 +67,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 ## M7 · A civilisation with a history (07–09, 13, 15, 25)
 
 - [ ] 7.1 As a founder I can recognise five different futures for one seed.
-  - [ ] 7.1.1 Grow fishing, farming, forestry, trading and industrial districts through real choices. Verify distinct exports, architecture and public gatherings.
+  - [x] 7.1.1 Grow fishing, farming, forestry, trading and industrial districts through real choices. Verify distinct exports, architecture and public gatherings.
   - [ ] 7.1.2 Trace an imported building tradition from newcomer through apprentice to a later workshop.
 - [ ] 7.2 As a neighbour I can follow generations.
   - [ ] 7.2.1 Show ageing, children entering trades, retirement and succession. Preserve memories, beds, ownership and food counts through each transition.
@@ -873,7 +873,9 @@ Mac windows at 1280×720, 390×844 and 844×390 passed. Desktop `bridge-margin` 
 ### 7.1.1 · District exports
 
 - [x] District 1 · Account for five exports, leadership, public breaks and restore. Test failed sales, missing workplaces, ties, supper and first gathering priority.
-- [ ] District 2 · Show standings, conditions, smoked sale and public gathering in play. Inspect the complete screens with mouse and both phone layouts.
-- [ ] District 3 · Fork one Meadow into five working districts, verify architecture, stock and attendance in the packaged player and publish matched evidence.
+- [x] District 2 · Show standings, conditions, smoked sale and public gathering in play. Inspect the complete screens with mouse and both phone layouts.
+- [x] District 3 · Fork one Meadow into five working districts, verify architecture, stock and attendance in the packaged player and publish matched evidence.
 
 **District 1 evidence.** `dotnet run -c Release --project Tests -- --district` forks seed 9 at the post. With workplaces and stock staged, two residents reached fishing stories at tick 1981 and copper samples at 2418 on day one. Harvest dancing and merchant meetings started at 498 and timber songs at 541 on day two. The checks include rejected fifth sales with stock left, food movement, staffing, a leadership change during a gathering, a return to a tie, first celebration priority and checkpoint rejection. The player controls and architecture comparison remain open.
+
+**Districts 2–3 acceptance.** [Five futures on the same plot](../../../captures/Districts/README.md) records the supplies, sale amounts, architecture, guests and checkpoint boundaries. Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `-valleyScenario districts` and `dock` at 1280×720, 390×844 and 844×390. Both post lists, the modal board and its footer stay together. The phone joystick base stays at the lower-left edge through rest, drag and release before and after founding. Desktop `bridge-margin`, `mill-queue` and `recovery` passed. No hardware phone or Web run. Next is 7.1.2, tracking a building tradition from newcomer through apprentice to workshop.
