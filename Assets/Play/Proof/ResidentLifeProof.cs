@@ -88,11 +88,11 @@ namespace Hills
             return ProofAction.Hold;
         }
 
-        void FourCottages(bool family=false)
+        void FourCottages(bool family=false,bool easy=false)
         {
             difficulty=Difficulty.Easy;
             chosenValley=Valley.Meadow;
-            BeginWorkshopProof();
+            if(easy) BeginVillageProof(); else BeginWorkshopProof();
             town.DayTick=0;
             town.Trees.Clear();
             town.SetStock(Good.Plank,10);
@@ -607,7 +607,7 @@ namespace Hills
             switch(step)
             {
                 case 1:
-                    FourCottages();
+                    FourCottages(easy:true);
                     town.Day=42;
                     town.SetStock(Good.Log,0);
                     SelectSite(0,true);
@@ -635,7 +635,8 @@ namespace Hills
                     if(!Save()) throw new Exception("Save heating");
                     StartValley(saved);
                     Village();
-                    if(!town.HeatingTrial || town.LastHeatNeed!=2 || town.LastHeatUsed!=0 || town.ColdWork)
+                    if(town.Mode!=Difficulty.Easy || !town.Bridges.Contains(town.CrossingZ) ||
+                        !town.HeatingTrial || town.LastHeatNeed!=2 || town.LastHeatUsed!=0 || town.ColdWork)
                         throw new Exception("Easy cold night");
                     Open(Panel.Daily);
                     GuestAction("Seasons");
