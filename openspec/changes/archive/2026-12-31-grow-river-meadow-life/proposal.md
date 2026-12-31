@@ -160,7 +160,7 @@ Keep the full projected ground visible when a planning card would cover a ramp.
 
 ## M4 · Ground and river trial
 
-Compare the existing [reference set](../../../README.md#captures) with one alternative. Break up broad grey slopes with moss, distinguish the shallow gravel shelf from the central flow, and vary the shoulders of the worn path between hall and cottage. Supply the comparison to the owner before adopting any of it.
+Compare the existing [reference set](../../../../README.md#captures) with one alternative. Break up broad grey slopes with moss, distinguish the shallow gravel shelf from the central flow, and vary the shoulders of the worn path between hall and cottage. Supply the comparison to the owner before adopting any of it.
 
 ## 5.1.1 · Mill rounds
 
@@ -186,7 +186,7 @@ Under decisions 03, 05, 08, 13, 16, 18 and 27, connect a voluntary repair at the
 
 ## 5.1.3 · Restore two landings
 
-Under decisions 03, 05, 11, 12, 17, 24 and 27, begin the harbour with a playable freight route in River Meadow. Runa can survey both ends, repair each with her own timber and send one real load round the bend. Preserve ordinary shore fishing, the first crossing and both openings. Follow the [harbour trial](../sculpt-fjord-valleys/design.md#later-harbour-trial) before extending this to trade.
+Under decisions 03, 05, 11, 12, 17, 24 and 27, begin the harbour with a playable freight route in River Meadow. Runa can survey both ends, repair each with her own timber and send one real load round the bend. Preserve ordinary shore fishing, the first crossing and both openings. Follow the [harbour trial](../../sculpt-fjord-valleys/design.md#later-harbour-trial) before extending this to trade.
 
 ### Harbour 3 · Follow the painted skiff
 
@@ -210,7 +210,7 @@ A player who traded by skiff should know the lot is gone from the journal, even 
 
 ### Rowan Pass and trade clocks
 
-“Let me follow the watchtower survey into the hills, leave the pass alone or mark it for faster deliveries. Show me how long a trader or skiff will take.” Under decisions 07, 10, 12, 17, 24 and 27 give the existing lookout a lasting effect on the existing hall exchange. Preserve the owner’s [meadow reset](../shape-living-valley/tasks.md#river-and-meadow-reset), normal terrain, peaceful play and current construction rules. Correct harbour durations to match the merchant’s 1× clock.
+“Let me follow the watchtower survey into the hills, leave the pass alone or mark it for faster deliveries. Show me how long a trader or skiff will take.” Under decisions 07, 10, 12, 17, 24 and 27 give the existing lookout a lasting effect on the existing hall exchange. Preserve the owner’s [meadow reset](../../shape-living-valley/tasks.md#river-and-meadow-reset), normal terrain, peaceful play and current construction rules. Correct harbour durations to match the merchant’s 1× clock.
 
 ### Inspect the trail on arrival
 
@@ -305,15 +305,15 @@ For 4.2 under decisions 11, 21, 22, 26 and 28, compare the ordinary inhabited st
 
 ### A household yard and a working saw
 
-Following the [existing street comparison](../../../captures/Street/README.md), try wall-side household details and a working saw bench for 4.2.1 under decisions 11, 21, 22, 26 and 28. Compare in the packaged player before adopting any new art.
+Following the [existing street comparison](../../../../captures/Street/README.md), try wall-side household details and a working saw bench for 4.2.1 under decisions 11, 21, 22, 26 and 28. Compare in the packaged player before adopting any new art.
 
 ### The occupied street through a season
 
-For 4.2.2 under decisions 11, 21, 22, 26 and 28, compare the [yard trial](../../../captures/Yards/README.md) at street scale before adoption. The original street views show little of the discovery edge. Check dawn mist in a wider frame as well as the existing lane, night lighting, weather and frame intervals. Keep both owner choices open.
+For 4.2.2 under decisions 11, 21, 22, 26 and 28, compare the [yard trial](../../../../captures/Yards/README.md) at street scale before adoption. The original street views show little of the discovery edge. Check dawn mist in a wider frame as well as the existing lane, night lighting, weather and frame intervals. Keep both owner choices open.
 
 ### Washing on a dry day
 
-The [street comparison](../../../captures/Street/Yards/README.md) shows a repeated pair of towels still hanging at night. In the proof player, vary the arrangement between homes and bring the washing in when the weather turns or daylight ends. This refines 4.2.1 and 4.2.2 under decisions 11, 21, 22, 26 and 28. Keep the owner’s adoption decision open.
+The [street comparison](../../../../captures/Street/Yards/README.md) shows a repeated pair of towels still hanging at night. In the proof player, vary the arrangement between homes and bring the washing in when the weather turns or daylight ends. This refines 4.2.1 and 4.2.2 under decisions 11, 21, 22, 26 and 28. Keep the owner’s adoption decision open.
 
 ### A quiet morning in both openings
 

@@ -1,6 +1,6 @@
 ## Context
 
-[Design decisions](../../../../game-design.md) 08, 12, 16, 18–20, 27 and 28 govern skill, work, ownership, meals, assignment, production, player control and time. Preserve [navigation and dispatch](../../separate-navigation-dispatch/specs/settlement-scheduling/spec.md), [household forecasts](../../forecast-household-dawn/specs/village-economy/spec.md) and [the second supper](../../improve-mayor-supper/specs/living-village/spec.md). Keep [River Meadow M6](../../grow-river-meadow-life/tasks.md#m6--a-winter-worth-planning-for-1620-2224) focused on player choices. Share the underlying calculations.
+[Design decisions](../../../../game-design.md) 08, 12, 16, 18–20, 27 and 28 govern skill, work, ownership, meals, assignment, production, player control and time. Preserve [navigation and dispatch](../../separate-navigation-dispatch/specs/settlement-scheduling/spec.md), [household forecasts](../../forecast-household-dawn/specs/village-economy/spec.md) and [the second supper](../../improve-mayor-supper/specs/living-village/spec.md). Keep [River Meadow M6](../2026-12-31-grow-river-meadow-life/tasks.md#m6--a-winter-worth-planning-for-1620-2224) focused on player choices. Share the underlying calculations.
 
 ### Why timing matters
 

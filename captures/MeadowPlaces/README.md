@@ -21,4 +21,4 @@ Look first at the light on the river below the bridge and at the grey ground bet
 
 Both sets use the same moment in spring, seed 9, road, bridge, workers, camera and lighting. The regular game still uses A. The building exclusion zone is unchanged in both versions.
 
-[Review and reproduction notes](../../openspec/changes/grow-river-meadow-life/tasks.md#ground-and-river-trial-within-411)
+[Review and reproduction notes](../../openspec/changes/archive/2026-12-31-grow-river-meadow-life/tasks.md#ground-and-river-trial-within-411)

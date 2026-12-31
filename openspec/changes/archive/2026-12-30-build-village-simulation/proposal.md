@@ -6,7 +6,7 @@
 
 Deliver the [milestones](tasks.md) in order. Separate observation, estimation and commitment inside the existing fixed-step simulation. Build the first two consumers around food delivery and timber supply. Use the same evidence for short actions, medium-term deadlines and longer-term mayor reviews. Compare alternatives in replay before enabling any new policy.
 
-This proposal is planning only. Each implementation must first specify its slice, decision rights, acceptance fixtures and rollback in OpenSpec. Existing player rules stay in force. [River Meadow](../../grow-river-meadow-life/tasks.md) owns the visible workplace and winter stories.
+This proposal is planning only. Each implementation must first specify its slice, decision rights, acceptance fixtures and rollback in OpenSpec. Existing player rules stay in force. [River Meadow](../2026-12-31-grow-river-meadow-life/tasks.md) owns the visible workplace and winter stories.
 
 ## Capabilities
 
