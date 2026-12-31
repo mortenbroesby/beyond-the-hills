@@ -971,14 +971,14 @@ namespace Hills
                     world.Size=zoom=PersonalZoom;
                     world.Focus(walker.X,walker.Z);
                     world.Refresh(0,true);
-                    stickInput=Vector2.up;
+                    stickInput=Vector2.up*Town.WalkInput;
                     Advance(.05f);
                     if(panel!=Panel.Map) throw new Exception("Crossing mill entrance");
                     Shot("MillApproach");
                     break;
                 case 12:
                     steering=true;
-                    stickInput=Vector2.right;
+                    stickInput=Vector2.right*Town.WalkInput;
                     Advance(.05f);
                     if(!WalkingHud || !world.LiveValleyVisible || visit.House.Kind!=Kind.Windmill ||
                        Mathf.Abs(world.RoomViewSize-PersonalZoom)>.001f)
