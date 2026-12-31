@@ -272,3 +272,7 @@ Make cultural exchange visible through a familiar working building (07, 08, 13, 
 ### Follow a household into the building trade (7.2.1)
 
 Under decisions 08, 09, 13 and 19 let a founder see a local child grow into a builder and explicitly hand a named post to that generation. Keep the existing compressed childhood, work rules and supper accounts. Retirement is voluntary and leaves the elder in the village.
+
+### A working neighbour at Snowstead (7.2.2)
+
+Decisions 07, 09, 16, 19, 24, 25 and 27 call for a peaceful relationship that changes both places while the player travels. Return to the existing growers after their discovery gift. Negotiate a shipment, see their work change over time, meet a migrant and compare both stores after returning home. Preserve ownership, square invitations and existing regional pickups.

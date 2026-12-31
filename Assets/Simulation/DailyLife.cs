@@ -629,6 +629,7 @@ namespace Hills
             Contract=ContractState.Open;
             ReviewHomes();
             DirectionGift();
+            SnowTrade.Produce();
             SquareDawn();
             FamilyDawn();
             RenewWildSeeds();

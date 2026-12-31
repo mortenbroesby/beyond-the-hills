@@ -437,3 +437,13 @@ Show the two names in the village's existing inspection controls. Compare matche
 Count dawns from birth for local children and adult service from arrival or maturity. Keep the two dates separate because missed meals and lost beds delay growth. Remember the day of the first completed site at which a local graduate actually worked a hammer. Retain the existing lesson and experience rules.
 
 Try one ordinary season (14 adult dawns) as the earliest retirement offer. A serving named builder can permanently retire in favour of a grown local who has finished construction. Require free hands, housing and two available workers remaining. Move only the appointment. Keep stable roster identities, memories, equipment, meals and beds. Preserve the two names through reload and later changes of job. Use the existing village controls and a separate confirmation.
+
+### Snowstead exchange trial
+
+Runa negotiates in person after founding and meeting the growers. An offer alone moves nothing. Village authorises one public shipment, including while Runa is away. Trade two spare planks for three grain or two spare stone for two flour. Protect the timber and project budgets, two stored suppers and room for the incoming goods. No charge to a personal pack or purse. Allow cancellation before settlement. Limit completed exchanges to one per day.
+
+Use a measured round trip between the hall and the settlement frontage. Stop progress on disconnection. Recheck both sides at settlement, retaining goods with their owners until both can transfer. Blocked stock stays pending. Use the existing daily trade account. Record the neighbour's supplies, deliveries and production separately. Begin with three grain and two flour. The leading trade (latest on ties) specialises the growers. On subsequent dawns grain growers harvest up to three grain, or millers harvest and grind up to two grain into flour. Cap each store at twelve. Keep the same simulation clock regardless of camera or role.
+
+After successful trade let a grower travel to an eligible square at dawn. Respect existing guests, housing, meals and roster claims. Require an invitation before joining. Keep a visible origin and contribution. Exercise a later return, both trades, stalled delivery and recovery, including both places' stock and the named arrival. Reuse Snowstead, existing cast and village controls.
+
+**Keep both trades viable.** Depleting the other good would otherwise make an established lead irreversible. In addition to the specialist batch, the growers replenish one unit of the other product per dawn up to its own cap. A unit of flour always records one grain harvested and milled. This gives a depleted secondary flour lot in two dawns or grain lot in three. The first grant stays separate.
