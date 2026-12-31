@@ -69,8 +69,100 @@ static class PassChecks
         Check(road.PickupDay==road.Day && !road.ViaPass,"ordinary exchange");
     }
 
+    static void Reserved(Town t,Worker w)
+    {
+        int i=t.Workers.IndexOf(w);
+        Check(!t.CanStaffHut(i) && !t.AssignBuilder(1,i) && !t.AssignHauler(1,i) &&
+            !t.Appoint(i) && !t.Eligible(w),"busy "+w.Task);
+        var bad=BreadRouteChecks.Copy(t);
+        bad.Workers[i].BuilderSlot=1;
+        Check(!SettlementCheckpoint.Accepts(bad,false),"conflicting appointment");
+        bad=BreadRouteChecks.Copy(t);
+        bad.Workers[i].Steps=1;
+        bad.Workers[i].Cursor=bad.Workers[i].Path.Count;
+        Check(!SettlementCheckpoint.Accepts(bad,false),"missing next step");
+    }
+
+    static void ReturnWalk()
+    {
+        var t=Town.RiverMeadow(9,Difficulty.Normal,true);
+        Check(t.TakeControl(t.Player),"guide at home");
+        var tower=t.SecretAt(Secret.Lookout);
+        Walk(t,tower.X,tower.Z+1);
+        Check(t.Discover(Secret.Lookout),"survey");
+        Walk(t,t.PassEnd().x,t.PassEnd().z);
+        Check(t.MarkPass(),"open");
+        Walk(t,t.HomeX,t.HomeZ);
+        t.SetStock(Good.Plank,8);
+        Check(t.PassGuest()==null && !t.BeginPassWalk(null),"no hammer");
+        Check(t.Equip(Gear.Hammer),"make hammer");
+        var guest=t.PassGuest();
+        Check(guest!=null,"invitation "+t.DayTick+" "+string.Join(",",t.Workers.ConvertAll(w=>w.Name+" "+w.Task)));
+        var blocked=BreadRouteChecks.Copy(t);
+        var barrier=new Site {Kind=Kind.Cottage,X=t.PassEnd().x,Z=t.PassEnd().z,Complete=true};
+        blocked.RegisterSite(barrier);
+        blocked.MapRevision++;
+        Check(blocked.PassGuest()==null,"blocked route");
+        var evening=BreadRouteChecks.Copy(t);
+        evening.DayTick=Town.NightTick-1;
+        Check(evening.PassGuest()==null,"leave time to come home");
+        guest.Task=Work.Back;
+        Check(!t.BeginPassWalk(guest) && !t.HasTarget,"stale invitation");
+        guest.Task=Work.Idle;
+        Check(t.BeginPassWalk(guest) && !t.BeginPassWalk(guest) && !t.Eligible(guest),"one companion");
+        t.Tick(3);
+        Reserved(t,guest);
+        Check(!t.SignPass() && guest.X!=t.HomeX,"travelling");
+        blocked=BreadRouteChecks.Copy(t);
+        blocked.RegisterSite(barrier);
+        blocked.MapRevision++;
+        blocked.Tick(.05f);
+        Check(blocked.PassWalker==null && blocked.PassSigner==null,"lost route");
+        var together=BreadRouteChecks.Copy(t);
+        for(int i=0;i<1200 && !together.AtMarkerTogether;i++) together.Tick(.05f);
+        Check(together.AtMarkerTogether && together.PassSigner==null,"uninterrupted walk");
+        var cancelled=BreadRouteChecks.Copy(t);
+        Check(cancelled.EndPassWalk() && !cancelled.EndPassWalk() && cancelled.HasTarget &&
+            cancelled.PassSigner==null,"independent recall");
+        var bad=BreadRouteChecks.Copy(t);
+        var extra=bad.Workers.Find(w=>w.Task==Work.Idle);
+        extra.Task=Work.PassWalk;
+        extra.Timer=20;
+        extra.SiteIndex=-1;
+        Check(!SettlementCheckpoint.Accepts(bad,false),"no second walker");
+        bad=BreadRouteChecks.Copy(t);
+        bad.PassWalker.Timer=0;
+        Check(!SettlementCheckpoint.Accepts(bad,false),"expired walk");
+        int face=guest.Face;
+        t.ReleaseControl();
+        t=BreadRouteChecks.Copy(t);
+        Check(SettlementCheckpoint.Accepts(t,true) && t.PassWalker?.Face==face,"handoff");
+        Check(t.TakeControl(t.Player),"resume");
+        Walk(t,t.PassEnd().x,t.PassEnd().z);
+        for(int i=0;i<1200 && !t.AtMarkerTogether;i++) t.Tick(.05f);
+        Check(t.AtMarkerTogether && t.PassSigner==null,"meet "+t.DayTick);
+        var late=BreadRouteChecks.Copy(t);
+        late.PassWalker.Timer=1;
+        late.Tick(.05f);
+        Check(late.PassWalker==null && late.PassSigner==null && late.AtPass,"timeout");
+        var hero=t.Workers[t.Player];
+        int hammer=hero.Equipped;
+        hero.Equipped=-1;
+        Check(!t.SignPass(),"needs hammer at marker");
+        hero.Equipped=hammer;
+        Check(t.SignPass() && !t.SignPass() && t.HasTarget,"sign once");
+        t=BreadRouteChecks.Copy(t);
+        Check(SettlementCheckpoint.Accepts(t,false) && t.PassSigner==guest.Name &&
+            t.Workers[t.Player].Gear==Gear.Hammer,"names and hammer");
+        guest=t.Workers.Find(w=>w.Face==face);
+        Reserved(t,guest);
+        for(int i=0;i<1500 && (t.HasTarget || guest.Task==Work.PassHome);i++) t.Tick(.05f);
+        Check(t.AtHall && guest.X==t.HomeX && guest.Z==t.HomeZ && t.PassGuest()==null,"home");
+    }
+
     public static void Run()
     {
+        ReturnWalk();
         for(int seed=0;seed<12;seed++)
         {
             var trial=Town.RiverMeadow(seed,Difficulty.Normal,false);

@@ -462,7 +462,7 @@ namespace Hills
             if(Haulers>HaulerLimit) SetHaulers(HaulerLimit);
             if(Steward==leaving)
             {
-                Steward=Workers.FindIndex(w=>!w.Adventurer && !Travelling(w) && (Controlled<0 || Workers[Controlled]!=w));
+                Steward=Workers.FindIndex(w=>!w.Adventurer && !AwayFromVillage(w) && (Controlled<0 || Workers[Controlled]!=w));
                 if(Steward<0) Temporary=false;
             }
             else if(Steward>leaving) Steward--;

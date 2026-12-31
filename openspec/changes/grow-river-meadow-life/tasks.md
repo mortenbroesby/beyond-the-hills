@@ -698,3 +698,11 @@ Advance to day 3 at 07:00 with idle help suppressed during the skip. Walk back a
 **Trade clocks.** The previous harbour card divided by the simulation frequency without allowing for the 5/6 clock. The corrected [net](../../../captures/RiverOrders/Net.jpg) and [trade](../../../captures/RiverOrders/Offer.jpg) forecasts read 24 seconds at 1×. The [timer](../../../captures/RiverOrders/Fishing.jpg) reads 18 after 100 ticks. One-way freight takes 12. The previous comparison retains its tick counts. Running with an empty slot for 85 ticks represents 5.1 seconds at 1×.
 
 **Regression checks.** Packaged Mac on the larger hall base passed 20 runs including the two pass journeys, river-orders and dock at the three sizes above, solo-orders in portrait, and desktop seven-places, trail-family, offers, harbour, bridge-margin, freight and recovery. The recovery replay rejected a foreign build and restored the current checkpoint. Web and hardware phones were untested. Pass 2 remains open.
+
+### Equipped return · Pass 2
+
+- [x] Return 1 Implement and test invitation, separate routes, safe recall, signing, homecoming and checkpoint rules in the simulation.
+- [ ] Return 2 Offer the named walk, early return and joint signing in the pass card. Show the signers on revisiting.
+- [ ] Return 3 Play the prepared return with lodging, freight, hall crafting, role handoff and recovery. Inspect both openings, phone orientations, desktop and movement controls.
+
+**Return 1 · simulation.** Run `dotnet run -c Release --project Tests -- --rowan-pass`. On Normal seed 9 Runa surveyed the tower, opened the pass, came back to the hall and made a hammer with supplied village planks. The paired walk passed uninterrupted and through a role change and checkpoint. The neighbour has up to 1,300 ticks, including a 12-tick head start for Runa. The offer reserves walking time home before night. Tests cover refusal, cancellation, route loss, expiry, an unequipped hammer, signing once, homecoming and persistent credit. Review reproduced a manual staffing conflict. Both legs now exclude the guest from appointments and reject a save with conflicting work or a missing next step. Player controls and the combined journey remain open.
