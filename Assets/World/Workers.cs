@@ -423,6 +423,7 @@ namespace Hills
             walkers[town.Workers.IndexOf(worker)].Body.transform.Find("Joint 4").localPosition;
 
         internal float StrideWeight(Worker worker) => walkers[town.Workers.IndexOf(worker)].Weight;
+        internal float RunWeight(Worker worker) => walkers[town.Workers.IndexOf(worker)].Run;
 
         internal bool VerifyStrike(Worker worker)
         {
@@ -663,7 +664,8 @@ namespace Hills
             return StepPoint(w);
         }
 
-        bool drivingRuna, brakingRuna;
+        bool drivingRuna, brakingRuna, runRequested;
+        Vector2 previousStep;
         AudioClip turfStep;
 #if VALLEY_PROOF
         internal int BootContacts { get; private set; }
@@ -696,8 +698,10 @@ namespace Hills
             workSounds.PlayOneShot(turfStep,gain*Lerp(.16f,.32f,speed/3.67f));
         }
 
-        internal bool TrackSteering(bool driving)
+        internal bool TrackSteering(Vector2 drive)
         {
+            bool driving=drive!=Vector2.zero;
+            runRequested=drive.sqrMagnitude>(Town.WalkInput+.001f)*(Town.WalkInput+.001f);
             if(!town.GuidingHero || !town.RunningPace(town.Workers[town.Controlled]))
             {
                 drivingRuna=brakingRuna=false;
@@ -863,7 +867,8 @@ namespace Hills
                 bool visible=w.Task!=Work.Sleeping;
                 if(actor.Root.gameObject.activeSelf!=visible) actor.Root.gameObject.SetActive(visible);
                 if(!visible) { actor.Bench=default; actor.Reach=default; actor.Cut=null; actor.Cutting=false; actor.Positioned=false; actor.Velocity=Vector2.zero; continue; }
-                var pos=StepPoint(w);
+                var step=StepPoint(w);
+                var pos=step;
                 var clearing=w.Task==Work.Out && w.SiteIndex>0 && town.Sites[w.SiteIndex].Clearing &&
                     w.X==town.Sites[w.SiteIndex].GateX && w.Z==town.Sites[w.SiteIndex].GateZ ? town.Sites[w.SiteIndex] : null;
                 if(clearing!=null)
@@ -1010,7 +1015,14 @@ namespace Hills
                     building=false;
                 }
                 bool returning=w.Task==Work.Out && w.Cargo==Good.Log && w.CarriesSeed;
+                // Trees and plants shift the rendered body sideways for clearance.
+                // Measure the step before that adjustment so it cannot drive the legs.
                 var stride=pos-actor.Previous;
+                if(w.Adventurer)
+                {
+                    if(direct) stride=drivingRuna ? step-previousStep : Vector2.zero;
+                    previousStep=step;
+                }
                 float gaitTime=direct ? delta/SimulationClock.ClockRate : delta;
                 float pace=gaitTime>0 ? stride.magnitude/gaitTime : 0;
                 var partner=town.GreetingPartner(w);
@@ -1045,7 +1057,7 @@ namespace Hills
                     if(actor.Weight==0) actor.Cycle=0;
                     else actor.Cycle=Repeat(actor.Cycle+delta*actor.Weight*.8f,1);
                 }
-                float run=town.RunningPace(w) && !reduced && delta>0 ?
+                float run=town.RunningPace(w) && (!direct || runRequested) && !reduced && delta>0 ?
                     InverseLerp(2.5f,3.8f,pace) : 0;
                 actor.Run=MoveTowards(actor.Run,run,gaitTime*9);
                 bool foodCart=town.UsesFoodCart(w);

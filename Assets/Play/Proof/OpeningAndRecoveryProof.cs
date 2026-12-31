@@ -3573,6 +3573,50 @@ namespace Hills
                     steering=false;
                     Shot("Released");
                     break;
+                case 9:
+                    var meadow=Town.NewJourney(9);
+                    meadow.Trees.Clear();
+                    meadow.Trees.Add(new Plot {GX=Town.Fine(-1),GZ=Town.Fine(1),Kind=PlotKind.Sapling,Ripe=true,Growth=1});
+                    StartValley(null,meadow);
+                    runa=town.Workers[town.Player];
+                    zoom=world.Size=2.5f;
+                    for(int i=0;i<78;i++)
+                    {
+                        stickInput=Vector2.left*Town.WalkInput;
+                        AdvanceFrame(1f/60);
+                        if(world.RunWeight(runa)>0) throw new Exception($"Walk became run at tree {runa.X}");
+                    }
+                    if(runa.X>=-1.6f) throw new Exception("Did not walk past tree");
+                    Shot("Tree");
+                    return ProofAction.Hold;
+                case 10:
+                    for(int i=0;i<540;i++)
+                    {
+                        stickInput=Vector2.right*Town.WalkInput;
+                        AdvanceFrame(1f/60);
+                        if(world.RunWeight(runa)>0) throw new Exception("Walk became run returning to river");
+                    }
+                    if(world.StrideWeight(runa)>0) throw new Exception($"Still walking against bank at {runa.X}");
+                    Shot("Bank");
+                    return ProofAction.Hold;
+                case 11:
+                    float bank=runa.X;
+                    for(int i=0;i<25;i++)
+                    {
+                        stickInput=new Vector2(1,1).normalized*Town.WalkInput;
+                        AdvanceFrame(1f/60);
+                        if(world.RunWeight(runa)>0) throw new Exception("Walking slide used running pose");
+                    }
+                    if(runa.Z<=1) throw new Exception("No slide along bank");
+                    for(int i=0;i<35;i++)
+                    {
+                        stickInput=Vector2.left*Town.WalkInput;
+                        AdvanceFrame(1f/60);
+                        if(world.RunWeight(runa)>0) throw new Exception("Walk away used running pose");
+                    }
+                    if(runa.X>=bank || world.StrideWeight(runa)<=0) throw new Exception("Walk away failed");
+                    Shot("Clear");
+                    break;
             }
             return ProofAction.Advance;
         }
@@ -4726,7 +4770,7 @@ namespace Hills
                     Advance(20);
                     if(!town.HallReady || town.Available(Good.Plank)!=4 || town.Available(Good.Stone)!=3 || !town.GuidingHero)
                         throw new Exception("Hall completion");
-                    if(!town.Place(Kind.Woodcutter,-9,0) || !town.Place(Kind.Sawmill,3,0))
+                    if(!town.Place(Kind.Woodcutter,-9,0) || !town.Place(Kind.Sawmill,4,0))
                         throw new Exception("Order timber workshops");
                     Advance(230);
                     if(town.Available(Good.Plank)<1 || !Save()) throw new Exception("Timber delivery");

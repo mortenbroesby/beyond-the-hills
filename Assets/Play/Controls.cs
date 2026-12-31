@@ -5,7 +5,7 @@ namespace Hills
 {
     public sealed partial class ValleyGame
     {
-        Texture2D toolbar,actionsSheet,fieldActions,mapIcon,walkingBoot;
+        Texture2D toolbar,actionsSheet,fieldActions,mapIcon,walkingBoot,runaPaces;
         Texture2D tools => toolbar??=Illustration("Toolbar",t=>toolbar=t);
         Texture2D fjordActions => actionsSheet??=Illustration("FjordActions",t=>actionsSheet=t);
         enum MarkArt {
@@ -64,6 +64,7 @@ namespace Hills
 
         void LoadControls()
         {
+            runaPaces=Resources.Load<Texture2D>("RunaPaces");
             walkingBoot=Resources.Load<Texture2D>("WalkingBoot");
             mapIcon=Resources.Load<Texture2D>("MapIcon");
             titleFont=Resources.Load<Font>("BreeSerif-Regular");
