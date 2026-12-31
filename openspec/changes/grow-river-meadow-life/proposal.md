@@ -298,3 +298,7 @@ The market-day replay exposed a decision 27 failure. Marta completed a distant h
 ### Come back to the same village
 
 Finish the calendar and checkpoint replay for 8.2.1. Compare the same week, winter and builder succession in packaged Mac and Web players, including the larger village. Keep trial access and saved data separate from ordinary play.
+
+### The street before changing the yards
+
+For 4.2 under decisions 11, 21, 22, 26 and 28, compare the ordinary inhabited street in the changing light and an existing electrically lit lane before intervening at doorways. Give the owner current player evidence and a plan for trial details. Keep the pending ground and river choice separate.

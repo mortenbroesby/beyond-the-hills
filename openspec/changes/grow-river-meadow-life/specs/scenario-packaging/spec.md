@@ -66,3 +66,23 @@ Isolated verification SHALL cover the passage of time and the build boundary in 
 - **THEN** the expected household and job outcomes survive and the calendar continues
 - **AND** an otherwise valid checkpoint with another build identifier cannot replace a same-build recovery or load alone
 - **AND** ordinary player slots remain separate
+
+### Requirement: Compare an inhabited street in changing light
+
+The proof player SHALL let the owner compare the same street without changing ordinary play or adopting a landscape trial.
+
+#### Scenario: Through the year
+
+- **WHEN** the developer records the occupied River Meadow cottage at dawn, in rain, in summer and autumn daylight, at dusk and under winter snow
+- **THEN** the same lane and shutters are visible for review at all four quarter turns and four intermediate bearings
+- **AND** the proof checks fixed calendar time, seasonal colour and precipitation with ordinary and reduced motion
+
+#### Scenario: A working streetlight
+
+- **WHEN** power reaches the existing electric village at night and then fails
+- **THEN** compare the same lanterns at all eight bearings while keeping the night, houses and camera positions fixed
+
+#### Scenario: Count the cost
+
+- **WHEN** timing the same street during a shower
+- **THEN** the proof reports separate ordinary and reduced motion frame distributions from the packaged player without screenshot encoding in the samples
