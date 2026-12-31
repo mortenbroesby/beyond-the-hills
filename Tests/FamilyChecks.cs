@@ -291,6 +291,32 @@ static class FamilyChecks
         Check(t.Villagers==10 && t.Adults==10 && t.Children.Count==0 && t.GuidingHero && t.ValidSquare() &&
             t.Workers[9].Meals.Latest==Plate.Bread && t.Workers[9].Face==face && t.Workers[9].Name==name && t.HomeOf(t.Workers[9])==t.Sites[1] && t.ValidHomes(),
             "One new worker in the same home with Runa still controlled");
+        t=Copy(t);
+        var graduate=t.Workers[9];
+        Check(graduate.Born==c.Born && graduate.AdultSince==t.Day && t.Day-c.Born==Town.GrowingNights+1,
+            "The missed supper counts towards age, not nights of growth");
+        Check(t.AssignBuilder(1,9) && graduate.FirstBuildDay==0,"An appointment is not a finished job");
+        graduate.SiteIndex=1;
+        graduate.Task=Work.Out;
+        ConstructionWork.Release(t.Workers,1,t.Day);
+        Check(graduate.FirstBuildDay==0,"Still walking when others finished");
+        int firstDay=t.Day;
+        for(int i=0;i<2;i++)
+        {
+            graduate.SiteIndex=1;
+            graduate.Task=Work.Processing;
+            ConstructionWork.Release(t.Workers,1,t.Day);
+            t.Day++;
+            t=Copy(t);
+            graduate=t.Workers[9];
+            Check(t.ValidSquare() && graduate.FirstBuildDay==firstDay && t.HomeOf(graduate)==t.Sites[1] &&
+                graduate.Meals.Latest==Plate.Bread,"First hammer day survives another job and restore");
+        }
+        graduate.FirstBuildDay=t.Day+1;
+        Check(!t.ValidSquare(),"Reject future building");
+        graduate.FirstBuildDay=firstDay;
+        graduate.AdultSince=c.Born+Town.GrowingNights-1;
+        Check(!t.ValidSquare(),"Reject impossible growth");
         Console.WriteLine("Passed family trial, reserved visitor, hunger, housing, restore and adulthood.");
     }
 }

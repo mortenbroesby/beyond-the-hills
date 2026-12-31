@@ -36,7 +36,7 @@ static class SettlementPolicyChecks
         var partner=new Worker { Face=1,Task=Work.Processing,SiteIndex=1 };
         var carrier=new Worker { Task=Work.Out,SiteIndex=1,Cargo=Good.Stone };
         var other=new Worker { Task=Work.Processing,SiteIndex=2 };
-        ConstructionWork.Release(new List<Worker>{builder,partner,carrier,other},1);
+        ConstructionWork.Release(new List<Worker>{builder,partner,carrier,other},1,day:1);
         Check(partner.Practice[(int)Gear.Hammer]==2 && partner.Task==Work.Back &&
             builder.Task==Work.Back && carrier.Task==Work.Back && carrier.Cargo==Good.Stone &&
             carrier.Practice[(int)Gear.Hammer]==0 && other.Task==Work.Processing,"Release only this crew");
@@ -56,11 +56,11 @@ static class SettlementPolicyChecks
             var novice=Builder(0,0);
             var crew=new List<Worker>{Builder(3,3),novice,Builder(2,3)};
             if(reverse) crew.Reverse();
-            ConstructionWork.Release(crew,1);
+            ConstructionWork.Release(crew,1,day:1);
             Check(novice.BuildingTeacher==3 && novice.Practice[hammer]==2,"Stable first lesson");
             novice.Task=Work.Processing;
             novice.SiteIndex=1;
-            ConstructionWork.Release(new List<Worker>{novice,Builder(1,3)},1);
+            ConstructionWork.Release(new List<Worker>{novice,Builder(1,3)},1,day:1);
             Check(novice.BuildingTeacher==3 && novice.Practice[hammer]==Worker.Trained &&
                 novice.WorkTicks(Gear.Hammer,100)==90,"Keep first teacher and apply ordinary skill cap");
         }
@@ -69,7 +69,7 @@ static class SettlementPolicyChecks
         var walking=Builder(3,3);
         walking.Task=Work.Out;
         var learner=Builder(0,0);
-        ConstructionWork.Release(new List<Worker>{elsewhere,walking,Builder(1,2),learner},1);
+        ConstructionWork.Release(new List<Worker>{elsewhere,walking,Builder(1,2),learner},1,day:1);
         Check(learner.Practice[hammer]==1 && learner.BuildingTeacher==0,"No remote or cascading lesson");
     }
 

@@ -330,7 +330,7 @@ namespace Hills
         Worker JoinVillage(int face,MealRecord meals=default,bool atSquare=false,bool settled=false)
         {
             int index=Adults;
-            var guest=new Worker { Name=ResidentName(face), Face=face, Meals=meals, X=atSquare ? SquareX : HomeX, Z=atSquare ? SquareZ : HomeZ };
+            var guest=new Worker { Name=ResidentName(face), Face=face, AdultSince=Day, Meals=meals, X=atSquare ? SquareX : HomeX, Z=atSquare ? SquareZ : HomeZ };
             Workers.Insert(index,guest);
             if(Player>=index) Player++;
             if(Controlled>=index) Controlled++;
@@ -354,7 +354,7 @@ namespace Hills
             int guests=0;
             foreach(var w in Workers)
             {
-                if((uint)w.ArrivalTicks>Worker.ArrivalLimit) return false;
+                if(!w.ValidLife(Day) || (uint)w.ArrivalTicks>Worker.ArrivalLimit) return false;
                 if(!w.Adventurer && (!InRoster(w.Face) || w.Name!=ResidentName(w.Face) ||
                     (w.Face>=Worker.AstridFace && !SquareOpen))) return false;
                 if((claimed & (1L<<w.Face))!=0) return false;

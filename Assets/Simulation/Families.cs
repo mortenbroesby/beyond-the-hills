@@ -12,6 +12,18 @@ namespace Hills
         public MealRecord Meals;
     }
 
+    public partial class Worker
+    {
+        public int Born, AdultSince=1, FirstBuildDay;
+
+        internal bool ValidLife(int day) =>
+            AdultSince>=1 && AdultSince<=day &&
+            (Born==0 ? FirstBuildDay==0 :
+                !Adventurer && Born>=1 && AdultSince-Born>=Town.GrowingNights &&
+                (FirstBuildDay==0 || FirstBuildDay>=AdultSince && FirstBuildDay<=day &&
+                    Practice[(int)Gear.Hammer]>0));
+    }
+
     public partial class Town
     {
         public const int GrowingNights=4;
@@ -120,7 +132,7 @@ namespace Hills
                 c.Fed=false;
                 if(c.Nights<GrowingNights) continue;
                 Children.RemoveAt(i);
-                JoinVillage(c.Face,c.Meals);
+                JoinVillage(c.Face,c.Meals).Born=c.Born;
                 FamilyNews=ChildName(c)+" grew up and can work";
                 FamilyDay=Day;
             }
