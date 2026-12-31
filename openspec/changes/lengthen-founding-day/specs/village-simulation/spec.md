@@ -13,3 +13,8 @@ The valley SHALL run a full 14-minute day and require substantial work to open a
 - **THEN** the building goes through its existing construction stages over 63 seconds of labour at 1×
 - **AND** extra builders can help, progress survives reload and the material bill is paid once
 - **AND** an established village retains its completed hall
+
+#### Scenario: Growing past the first hour
+- **WHEN** a managed village reaches the first hour before its tenth resident
+- **THEN** the hour checkpoint remains recoverable and a first gathering still needs ten residents, a square and two guests
+- **AND** verify the gathering and its lasting choices within the original 2000 valley seconds of growth
