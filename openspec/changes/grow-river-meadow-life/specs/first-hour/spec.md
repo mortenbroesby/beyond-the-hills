@@ -139,3 +139,24 @@ Both River Meadow openings SHALL offer a visit to the Netters without changing t
 #### Scenario: Meeting the fishers from a rotating camera
 - **WHEN** the player rotates around the unmodified Reedbank approach
 - **THEN** the hut remains identifiable across the four reference and four intermediate bearings without clearing any harvestable trees
+
+### Requirement: Decide the future of Alder Ford
+
+Both River Meadow starts SHALL lead Runa to a ruined crossing without granting a route by discovery alone.
+
+#### Scenario: An unclaimed span
+- **WHEN** a player approaches, inspects, leaves or tries an order remotely
+- **THEN** the gap remains impassable and no pack or village materials change
+- **AND** the deck, both ramps and two free tiles are protected from building and ordinary bridge work cannot bypass the decision
+
+#### Scenario: Rebuild or reclaim
+- **WHEN** Runa pays a personal plank beside the stone
+- **THEN** the completed bridge carries Runa across, retaining the building margin through founding and same-build recovery
+- **WHEN** she salvages the span instead
+- **THEN** one plank enters the pack, open water remains, and the unused margin is released for ordinary village orders
+- **AND** a missing plank, blocked deck or full pack prevents the corresponding action without partial changes
+
+#### Scenario: A second season
+- **WHEN** Runa returns after a season or the village later builds on a salvaged reach
+- **THEN** the journal recalls the original choice without another reward
+- **AND** malformed dates, claims without discovery, conflicting work and missing or duplicate restored decks fail validation
