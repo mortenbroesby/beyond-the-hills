@@ -1045,5 +1045,9 @@ Unity 6000.3.31f1 ProofMac on a69b9a28 passed both market branches and bridge-ma
 
 ### Fourteen-minute day · 8.1.1
 
-- [ ] Trial 8 Reproduce the stale grind caption, verify the individual and repeat order against the current clock, then restore and collect flour.
-- [ ] Trial 9 Repeat both public openings and their quiet alternatives at all three window sizes. Check both half-hour limits, the bridge boundary and current route forecasts.
+- [x] Trial 8 Reproduce the stale grind caption, verify the individual and repeat order against the current clock, then restore and collect flour.
+- [x] Trial 9 Repeat both public openings and their quiet alternatives at all three window sizes. Check both half-hour limits, the bridge boundary and current route forecasts.
+
+**Trial 8–9 evidence.** [The fourteen-minute day](../../../captures/FirstHalfHour/README.md#fourteen-minute-day) records both timing limits. Unity 6000.3.31f1 ProofMac at the tree merged as 3b310e94 stopped at the missing 14.4-second button in all three opening-mill windows. With the proof correction in 2d62ee00, each window submitted the 28-second order, restored, collected and returned. The slowest route used 1,166.20 of 1,800 normal-speed seconds.
+
+Across the two builds, 41 successful checks. At 1280×720, 390×844 and 844×390 the four timed routes, mill-rounds, village-help, market-day, bridge-margin, rowan-pass, river-orders, snowstead and solo-snow passed. The bridge refused a close site and permitted two clear tiles before the walk across. Each winter restore gave 105 seconds for logs and 88 for straw. Desktop also passed bridgegain, skiff-flat, shortcut, millstory and mill-yard. Automation advances time in batches. No physical touch or Web run for this proof correction.
