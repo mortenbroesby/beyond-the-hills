@@ -774,4 +774,5 @@ The action sits along the right side of the control bar and choices inside the j
 
 - [ ] Abbey 1 Test both openings, full packs, deferred scholarship through founding, duplicate claims and recovery.
 - [ ] Abbey 2 Place the scriptorium and keeper. Add directions, inspection, explicit choices and a lasting journal entry.
+- [ ] Abbey 2a Keep the scriptorium visible from behind, including 135° and 225°, without moving managed trees.
 - [ ] Abbey 3 Replay both outcomes and summer returns in both openings across three layouts. Inspect the eight bearings and control anchors.

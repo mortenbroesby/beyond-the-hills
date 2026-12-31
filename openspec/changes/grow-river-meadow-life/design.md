@@ -383,3 +383,5 @@ A ruined span is impassable and reserves a full bridge approach. Reject overlapp
 ### The abbey scriptorium (05, 11, 15, 20, 27)
 
 Append a fixed home-bank lead without perturbing the other ten. Reuse the finished House of Learning, keeper and manuscript setting. Reserve the building and approach. Runa can leave, carry two loaves or bring back a copy for a scholar. Track the spring or later decision separately from reading it. Only a working scholar at the House of Learning can convert the copy into 20 pooled Knowledge Points once, in addition to ordinary progress. Keep existing plans, purchase conditions and delegation intact. Check invalid dates, unknown gifts, premature readings and hidden claims through shared validation.
+
+At 135° and 225° on the first summer return, decorative crowns covered the rear windows. Extend the existing two-cell scenery exclusion for incidental trees only to five cells around the scriptorium. Keep the normal cutaway for Runa, all terrain and managed timber.

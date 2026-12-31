@@ -180,3 +180,7 @@ Both River Meadow starts SHALL offer a voluntary monastery visit.
 - **WHEN** Runa returns after a same-build reload and seasonal change
 - **THEN** the journal recalls her choice and the copy's reading status without a second reward
 - **AND** malformed or undiscovered claims fail checkpoint validation
+
+#### Scenario: Recognise the bell tower from the bank
+- **WHEN** the player rotates around the abbey in summer
+- **THEN** the tower and walls remain identifiable across eight bearings without removing harvestable trees
