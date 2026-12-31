@@ -76,7 +76,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 ## M8 · One unscripted day and a lasting world (01, 27–30)
 
 - [ ] 8.1 As a newcomer I can discover the connections myself.
-  - [ ] 8.1.1 From both ordinary starts reach a lasting production change within a timed half-hour trial with optional guidance. Also ignore the story and continue peacefully.
+  - [x] 8.1.1 From both ordinary starts reach a lasting production change within a timed half-hour trial with optional guidance. Also ignore the story and continue peacefully.
   - [ ] 8.1.2 Follow eight residents from morning harvest through a repair, merchant visit, road improvement, move-in, shared evening and quiet night. Repeat without intervening and explain the differences.
 - [ ] 8.2 As a returning player I can trust the whole settlement.
   - [ ] 8.2.1 Replay a week, winter and a succession. Check same-build resume and foreign-build rejection, eight and 32 residents, desktop and phone portrait and landscape, Mac and web.
@@ -922,3 +922,11 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 - [x] Exchange 3b Compare both trades through a return on desktop, portrait and short landscape. Check cancellation, delay, recovery, invitation and control anchors.
 
 **Exchange 3 and M7 acceptance.** [The Snowstead account](../../../captures/SnowTrade/README.md) compares planks for grain with stone for flour on the same save. The `exchange` ProofMac run cancelled a trip, restored the replacement in transit, restored again with one payment item remaining and settled after restocking. Runa went home, Elin arrived after a family visit, Village invited her and Runa returned to different production totals on day three. Check the two stores, guest forecast and named skill at 1280×720, 390×844 and 844×390. At all three sizes `dock` retained its anchors before and after founding. On desktop repeat `bridge-margin`, `recovery` and `snowstead`. Automated Mac input and prepared stocks are documented with the captures. M8 retains Web and integrated acceptance.
+
+### Two timed openings · 8.1.1
+
+- [x] Trial 1 Time a solo opening through Signe, founding and two flour deliveries. Reload the partnership.
+- [x] Trial 2 Time a settled opening through local construction, the fishing lesson and the return catch.
+- [x] Trial 3 Ignore the stories from both starts, continue work after dawn and reload, compare layouts and record timing limits.
+
+**Trial 1–3 evidence.** [The first half hour](../../../captures/FirstHalfHour/README.md) records twelve Unity 6000.3.31f1 ProofMac runs at 1280×720, 390×844 and 844×390. Run `opening-mill` from Play to the repeat partnership and two flour in stores. Take over when Runa starts automatic fishing. In `opening-knot`, close the inspector after ordering a woodcutter, switch through the role tab, compare skill-zero casts at Reedbank, then check the catch and three logs at home. In `quiet-camp` and `quiet-yard` leave the stories alone and continue after dawn and reload. All four routes stayed under 30 minutes on the normal-speed clock, including sleep. Automated submissions and batched simulation leave human discovery time unmeasured. The paired settlement day remains open.
