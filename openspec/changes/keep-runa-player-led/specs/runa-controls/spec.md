@@ -26,3 +26,7 @@ The game SHALL choose idle assistance for Runa only while the player is away in 
 - **WHEN** the player switches to Village with Runa free during daylight
 - **THEN** she can help after the normal delay and resume that work on a Village reload
 - **AND** changing control does not change the mayor's authority
+
+#### Scenario: An empty-handed player at the rack
+- **WHEN** a selected Runa finishes the automatic log delivery she was already carrying
+- **THEN** the rack receives its log and she waits at the gate without walking back to the hall or taking another job

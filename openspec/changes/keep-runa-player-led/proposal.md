@@ -11,3 +11,5 @@ Reserve idle fishing and timber work for Village. Selecting Runa immediately sto
 - `runa-controls` governs who decides the next job.
 
 Build on reserve-runa-for-player. Preserve the existing option to join a line in the water as a player-controlled cast. An automatic approach to the river ends on selection.
+
+Stop at the rack after an earned log delivery. The empty walk home would otherwise move a selected Runa without an order.
