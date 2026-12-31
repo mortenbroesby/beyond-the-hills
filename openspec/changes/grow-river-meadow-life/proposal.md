@@ -302,3 +302,7 @@ Finish the calendar and checkpoint replay for 8.2.1. Compare the same week, wint
 ### The street before changing the yards
 
 For 4.2 under decisions 11, 21, 22, 26 and 28, compare the ordinary inhabited street in the changing light and an existing electrically lit lane before intervening at doorways. Give the owner current player evidence and a plan for trial details. Keep the pending ground and river choice separate.
+
+### A household yard and a working saw
+
+Following the [existing street comparison](../../../captures/Street/README.md), try wall-side household details and a working saw bench for 4.2.1 under decisions 11, 21, 22, 26 and 28. Compare in the packaged player before adopting any new art.

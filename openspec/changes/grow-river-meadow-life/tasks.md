@@ -953,3 +953,11 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 - [x] Street 2 Compare motion settings and frame cost in the player. Record limits and present the existing entrances with the plan for trial details. Leave final comparisons for after the yard work.
 
 **Street 1–2 evidence.** [The cottage by the bend](../../../captures/Street/README.md) shows the current player through eight bearings, with weather, motion, seasonal foliage and powered lanterns. Unity 6000.3.31f1 ProofMac `street` passed at 1280×720, 390×844 and 844×390. Replayed `district`, `home-life` and `bridge-margin` at 1280×720. The hall obscures part of the doorstep at 45°. No frame met 33.3 ms on this Intel Mac, consistent with the earlier performance concern. This is the comparison before changing any yards. No change to ordinary play or visuals. Both yard work and its final review remain open.
+
+### Yard trial for 4.2.1
+
+- [x] Yard 1 Fit household details inside covered rows in a proof journey. Compare both homes through eight bearings and check furnishing, vacancy and returning residents.
+- [x] Yard 2 Follow an actual sawyer through a cut. Compare the working and idle bench through eight bearings and account for timber.
+- [x] Yard 3 Present matched Mac views on desktop and phone layouts with the reference and limits. Keep adoption separate.
+
+**Yard 1–3 evidence.** [A wash line and a winter stack](../../../captures/Yards/README.md) compares both homes and a staffed cut. Unity 6000.3.31f1 ProofMac `yards` passed at 1280×720, 390×844 and 844×390. Replayed `saw-feed`, `home-life` and `bridge-margin` at 1280×720. The vertex check caught an overhanging growth ring. Matched captures exposed buried logs on slopes. Corrected the ring, kept low fittings off the bank, moved the chip tray straps between rollers and checked the sawyer at the handle mid-cut. Trial only. Keep 4.2.1 and 4.2.2 open for selection, integration and final comparison.

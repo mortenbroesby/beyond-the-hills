@@ -86,3 +86,17 @@ The proof player SHALL let the owner compare the same street without changing or
 
 - **WHEN** timing the same street during a shower
 - **THEN** the proof reports separate ordinary and reduced motion frame distributions from the packaged player without screenshot encoding in the samples
+
+### Requirement: Compare household and sawmill yards in the proof player
+
+The trial SHALL leave ordinary players unchanged and retain real site access, housing and stock.
+
+#### Scenario: An occupied hillside
+- **WHEN** comparing the same occupied turf and family cottages before and during the trial through eight bearings
+- **THEN** show the fitted rack, fence and pegged washing as space permits within the covered rows
+- **AND** furnishing leaves the dining set clear, vacancy removes household details and returning residents restore their own colours
+
+#### Scenario: Cutting boards
+- **WHEN** the sawyer starts and finishes a cut
+- **THEN** the chip tray appears beneath the rollers during work and clears at idle
+- **AND** compare the same mill through eight bearings with all logs and planks accounted for
