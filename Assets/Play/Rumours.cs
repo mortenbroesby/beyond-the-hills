@@ -10,7 +10,7 @@ namespace Hills
         bool investigating;
         Clue CurrentClue => town.Lead(rumour);
         static string Mystery(Secret kind) => kind switch {
-            Secret.Rune=>"The pine stone", Secret.Chest=>"The red coffer", Secret.Ruins=>"Ancient ruins",
+            Secret.HerbWood=>"Violet Wood", Secret.Rune=>"The pine stone", Secret.Chest=>"The red coffer", Secret.Ruins=>"Ancient ruins",
             Secret.Orchard=>"Wild orchard", Secret.Falls=>"Silver Falls", Secret.Lookout=>"Ruined watchtower", _=>"The lost cabin" };
         static string ParcelName(Clue clue) => clue.Amount+" "+clue.Loot.ToString().ToLowerInvariant();
 
@@ -297,6 +297,38 @@ namespace Hills
             return (memory=="" ? "" : memory+"\n")+$"{season} · {forecast}\n{tip}";
         }
 
+        void HerbWoodCard(float x,float y,bool known,bool near,bool done)
+        {
+            float left=x+13;
+            Label(x+57,y+45,218,46,known ? "Violet Wood" : "Among the firs",19,true,Gold);
+            string story=town.HerbLesson switch {
+                HerbChoice.Seeds=>$"{town.HerbSeason} · You gathered 3 mixed seeds. The stalks are bare. Each herb harvest still makes 1 remedy.",
+                HerbChoice.Study=>$"{town.HerbSeason} · You studied the blooms. Each herb harvest now makes 2 remedies at the hall.",
+                _=>"Violet flowers grow beneath the firs. Take seeds now or learn to make 2 remedies from each herb harvest."
+            };
+            Label(left,y+94,306,103,story,16,true);
+            bool ready=town.GuidingHero && town.CanArrangePack && !town.BuildingStop && !paused;
+            if(!near)
+            {
+                if(Button(left,y+249,306,ready ? known ? "Walk there" : "Follow the rumour" :
+                    !town.GuidingHero ? "Guide Runa first" : paused ? "Resume the clock first" : "Finish your current action",true,ready,16)) FollowLead();
+            }
+            else if(!done)
+            {
+                var choice=Button(left,y+204,306,"Take 3 mixed seeds",true,ready && town.MixedSeeds<=int.MaxValue-3,16) ?
+                    HerbChoice.Seeds : Button(left,y+255,306,"Study the flowers",true,ready,16) ? HerbChoice.Study : HerbChoice.None;
+                if(choice!=HerbChoice.None && town.ChooseHerbs(choice))
+                {
+                    Map();
+                    world.Refresh(0,true);
+                    Notice(Save() ? choice==HerbChoice.Seeds ? "+3 mixed seeds" : "Herbs now give 2 remedies" :
+                        "Could not save this discovery");
+                    return;
+                }
+            }
+            if(Button(left,y+312,306,near && !done ? "Leave for later" : "Close",size:16)) Back();
+        }
+
         void RumourCard()
         {
             var clue=CurrentClue;
@@ -307,6 +339,11 @@ namespace Hills
             Label(x+10,y+8,312,35,$"Valley rumours   ·   {rumour+1} / {town.LeadCount}",17,true,Gold);
             if(Button(x+10,y+47,46,"‹",size:24)) { ReadRumour((rumour+town.LeadCount-1)%town.LeadCount); return; }
             if(Button(x+276,y+47,46,"›",size:24)) { ReadRumour((rumour+1)%town.LeadCount); return; }
+            if(kind==Secret.HerbWood)
+            {
+                HerbWoodCard(x,y,known,near,done);
+                return;
+            }
             if(kind is Secret.Orchard or Secret.Falls or Secret.Lookout || kind==Secret.Chest && done && town.OpenMeadow)
             {
                 LandmarkCard(x,y,kind,near,kind==Secret.Chest ? town.ToolSalvaged : done);
