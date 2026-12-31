@@ -980,6 +980,9 @@ namespace Hills
                     steering=true;
                     stickInput=Vector2.right*Town.WalkInput;
                     Advance(.05f);
+                    if(panel!=Panel.Map) throw new Exception("Steering entered mill");
+                    steering=false;
+                    GuestAction("Enter "+BuildingName(Kind.Windmill));
                     if(!WalkingHud || !world.LiveValleyVisible || visit.House.Kind!=Kind.Windmill ||
                        Mathf.Abs(world.RoomViewSize-PersonalZoom)>.001f)
                         throw new Exception("Mill walk-in scale");
@@ -1005,6 +1008,8 @@ namespace Hills
                 case 20:
                     stickInput=Vector2.down;
                     Advance(.05f);
+                    if(!WalkingHud) throw new Exception("Steering left mill");
+                    GuestAction("Exit");
                     if(panel!=Panel.Map || Mathf.Abs(world.Size-PersonalZoom)>.001f)
                         throw new Exception("Mill walk-out scale");
                     Shot("MillDeparture");
@@ -1338,7 +1343,7 @@ namespace Hills
                     GuestAction("1 · Bed");
                     GuestAction("Remove");
                     GuestAction("Walk");
-                    GuestAction("Outside");
+                    GuestAction("Exit");
                     if(panel!=Panel.Map || !world.View.enabled || !town.AtDoor(town.Sites[1]) || !RoomVisit.Valid(town.Sites[1]))
                         throw new Exception("Leave house management");
                     Debug.Log("VALLEY cottage visit passed");

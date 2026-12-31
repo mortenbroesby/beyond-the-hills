@@ -646,7 +646,7 @@ namespace Hills
             if(WalkingHud)
             {
                 if(Key(0,0,visit.House.PersonalHome ? "Cabin" : "Build chest")) { orders=false; StartChestPlan(); }
-                if(Key(0,1,"Outside")) { orders=false; Back(); }
+                if(Key(0,1,"Exit")) { orders=false; Back(); }
                 return;
             }
             bool Group(int row,Drawer next,string name,string hint)
