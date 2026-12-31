@@ -99,6 +99,7 @@ namespace Hills
         public float FootX => X + OffsetX;
         public float FootZ => Z + OffsetZ;
         internal float DeltaX, DeltaZ;
+        internal bool SqueezingPast;
         // Interpolation samples are transient, outside the serialized worker fields.
         public float PreviousFootX { get; private set; }
         public float PreviousFootZ { get; private set; }
