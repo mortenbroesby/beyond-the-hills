@@ -195,3 +195,25 @@ A founded River Meadow SHALL remember qualifying post exports and celebrate its 
 - **THEN** the board shows each workplace, export count, stock, price and the current leader or threshold
 - **AND** an unavailable district sale explains its blocker without spending, a successful sale records a receipt and Back returns to the originating list
 - **AND** the board reports pending invitations and the last public event after reload
+
+### Requirement: Exchange goods with a working neighbour
+
+A founded Meadow SHALL trade with Snowstead by agreement and keep both settlements active while away.
+
+#### Scenario: Negotiate and approve one shipment
+
+- **WHEN** Runa visits the growers after their gift and proposes grain for planks or flour for stone
+- **THEN** the village can review the terms, decline or dispatch a single measured round trip
+- **AND** neither negotiation nor cancellation spends anything or alters personal property
+
+#### Scenario: Reconcile a delayed exchange
+
+- **WHEN** the route breaks mid-trip or protected supplies, food or receiving space prevent settlement
+- **THEN** no partial transfer occurs, an interrupted route stops travel and the reason is visible
+- **AND** after repair or restocking, including across same-build restore, both stores and the daily trade account settle once
+
+#### Scenario: Return after a dawn away
+
+- **WHEN** an exchange has completed and the player travels elsewhere
+- **THEN** the leading trade shapes subsequent dawn production within storage limits, and on return the player can check both places' stocks
+- **AND** a named grower can migrate through a connected, provisioned square without displacing guests or joining without consent
