@@ -14,6 +14,7 @@ async function check(browser) {
     DATA_FILENAME:'Web.data', FRAMEWORK_FILENAME:'Web.framework.js', CODE_FILENAME:'Web.wasm'}
   const body = template.replace(/\{\{\{ (\w+) \}\}\}/g, (_,name) => names[name])
   await page.route(base, route => route.fulfill({contentType:'text/html',body}))
+  await page.route('**/Build/Dusk.jpg', route => route.fulfill({path:'Assets/Editor/Dusk.jpg'}))
   let attempts = 0
   await page.route('**/Web.loader.js', route => {
     if (++attempts === 1) return route.abort()
@@ -40,6 +41,40 @@ async function check(browser) {
   assert.equal(await page.locator('output nav').count(),0,'No temporary menu')
   assert.match(await page.locator('output').innerText(),/14%/)
   assert(await page.locator('.aurora').evaluate(e=>e.getAnimations().length>0))
+  // Compare both extremes of the nine-second sweep on the actual phone painting.
+  await page.evaluate(async () => {
+    const sky = new Image()
+    sky.src = 'Build/Dusk.jpg'
+    await sky.decode()
+  })
+  async function skyAt(time) {
+    await page.locator('.aurora').evaluate((sky,ms) => {
+      const [sweep] = sky.getAnimations()
+      sweep.pause()
+      sweep.currentTime = ms
+    },time)
+    const strip = await page.screenshot({clip:{x:130,y:100,width:130,height:160}})
+    return strip.toString('base64')
+  }
+  const [light,join] = await page.evaluate(async frames => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 130
+    canvas.height = 160
+    const ctx = canvas.getContext('2d')
+    const [a,b] = await Promise.all(frames.map(async frame => {
+      const image = new Image()
+      image.src = 'data:image/png;base64,'+frame
+      await image.decode()
+      ctx.drawImage(image,0,0)
+      return ctx.getImageData(0,0,130,160).data
+    }))
+    // Allow channel rounding while comparing the sweep and the join at y=253.
+    const delta = y => a.slice(y*130*4,(y+12)*130*4)
+      .reduce((max,value,i)=>Math.max(max,Math.abs(value-b[y*130*4+i])),0)
+    return [delta(5),delta(147)]
+  },[await skyAt(0),await skyAt(9000)])
+  assert(light>5,'Keep the upper aurora moving')
+  assert(join<=2,'Moving light reaches the horizontal crop edge')
   const lamp = page.locator('.lamp')
   for (const [width,height] of [[390,844],[844,390],[1280,720],[320,568],[768,1024],[430,932]]) {
     await page.setViewportSize({width,height})
