@@ -895,7 +895,9 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 ### Household succession · 7.2.1
 
 - [x] Generation 1 Retain birth, adult entry and first completed building through a delayed childhood, work and restore.
-- [ ] Generation 2 Transfer a named builder post on voluntary retirement. Verify staffing, blocked actions and household accounts.
+- [x] Generation 2 Transfer a named builder post on voluntary retirement. Verify staffing, blocked actions and household accounts.
 - [ ] Generation 3 Show the two lives and confirm succession in play on desktop and both phone layouts. Verify a later job and supper after reload.
 
 **Generation 1 evidence.** `dotnet run -c Release --project Tests -- --household` followed one missed supper and four fed nights to adulthood. The same face kept its home and last meal on restore. An appointment and an unfinished walk earned no date. Two simulated crew releases preserved the first working day. Impossible dates failed validation. Actual play and retirement remain open.
+
+**Generation 2 evidence.** `dotnet run -c Release --project Tests -- --household` transferred a named appointment after a delayed childhood. The trial refuses an early, busy, duplicate, homeless or understaffed handover, including a third worker away or at school. It keeps both meal histories and the first mentor. In a separate seed 9 River Meadow with staged service dates and possessions, a full day with twelve checkpoint restores covered a walk to the square, supper, sleep and waking. The elder kept a hammer and the successor kept two logs in their chest. A later departure and reuse of the face passed validation. A conflicting predecessor or active retiree failed. Controls, actual childhood through a later building in the player and 7.2.1 acceptance remain open.

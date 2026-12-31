@@ -348,13 +348,13 @@ namespace Hills
             if(SquareOpen ? !PublicGround(SquareX,SquareZ,true) : SquareX!=0 || SquareZ!=0) return false;
             if(WaitingFace!=-1 && (!SquareOpen || !InRoster(WaitingFace))) return false;
             long claimed=VisitorWaiting ? 1L<<WaitingFace : 0;
-            if(!ValidPair()) return false;
+            if(!ValidPair() || ActiveAdults<2 && ActiveAdults<Adults) return false;
             if(VisitingPair) claimed|=1L<<ApprenticeFace;
             if(!ValidCousins(ref claimed) || !ValidFamilies(ref claimed)) return false;
             int guests=0;
             foreach(var w in Workers)
             {
-                if(!w.ValidLife(Day) || (uint)w.ArrivalTicks>Worker.ArrivalLimit) return false;
+                if(!w.ValidLife(Day) || !ValidSuccession(w) || (uint)w.ArrivalTicks>Worker.ArrivalLimit) return false;
                 if(!w.Adventurer && (!InRoster(w.Face) || w.Name!=ResidentName(w.Face) ||
                     (w.Face>=Worker.AstridFace && !SquareOpen))) return false;
                 if((claimed & (1L<<w.Face))!=0) return false;
@@ -432,7 +432,7 @@ namespace Hills
                 w.Toasted=false;
                 bool settled=Happiness(w)==100;
                 if(settled) w.ReliefUsed=false;
-                if(settled || i==Controlled || i==Player || Adults<=2)
+                if(settled || i==Controlled || i==Player || !w.Retired && ActiveAdults<=2)
                 {
                     w.Warnings=0;
                     continue;
@@ -441,7 +441,7 @@ namespace Hills
                 if(w.MissedMeals>0 && Remedies>0) { Remedies--; continue; }
                 if(HomeOf(w)==null && Blankets>0) { Blankets--; continue; }
                 if(w.Warnings<WarningLimit) { w.Warnings++; continue; }
-                if((w.Task!=Work.Sleeping && w.Task!=Work.Idle) || w.Cargo!=Good.None) continue;
+                if((w.Task!=Work.Sleeping && w.Task!=Work.Idle && w.Task!=Work.Retired) || w.Cargo!=Good.None) continue;
                 uint rank=SettlementOrder.Preference(LayoutSeed,PlanningRound,Day*17+w.Face);
                 if(leaving<0 || rank<best) { best=rank; leaving=i; }
             }
@@ -462,7 +462,7 @@ namespace Hills
             if(Haulers>HaulerLimit) SetHaulers(HaulerLimit);
             if(Steward==leaving)
             {
-                Steward=Workers.FindIndex(w=>!w.Adventurer && !AwayFromVillage(w) && (Controlled<0 || Workers[Controlled]!=w));
+                Steward=Workers.FindIndex(w=>!w.Adventurer && !w.Retired && !AwayFromVillage(w) && (Controlled<0 || Workers[Controlled]!=w));
                 if(Steward<0) Temporary=false;
             }
             else if(Steward>leaving) Steward--;
@@ -674,10 +674,13 @@ namespace Hills
         {
             if (DayTick < NightTick) return;
             // Keep two rotating night workers available. Finish existing loads first.
-            for (int i=0; i<Workers.Count; i++)
+            int active=ActiveAdults, position=0;
+            for (int i=0; i<Adults; i++)
             {
                 Worker w = Workers[i];
-                if (w.Task != Work.Idle || (i+Day)%Adults < 2 || DayTick-NightTick<ShiftDelay(i)) continue;
+                bool onDuty=!w.Retired && (position+Day)%active<2;
+                if(!w.Retired) position++;
+                if (w.Task is not (Work.Idle or Work.Retired) || onDuty || DayTick-NightTick<ShiftDelay(i)) continue;
                 Site home = HomeOf(w);
                 w.SiteIndex = home == null ? 0 : Sites.IndexOf(home);
                 w.Revision = -1;
