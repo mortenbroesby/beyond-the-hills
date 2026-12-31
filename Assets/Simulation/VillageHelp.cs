@@ -65,7 +65,7 @@ namespace Hills
             return false;
         }
 
-        void IdleHelp(bool occupied)
+        void IdleHelp()
         {
             var w=Workers[Player];
             if(HelpingVillage)
@@ -73,8 +73,8 @@ namespace Hills
                 if(w.Task is Work.Chop or Work.Fishing) return;
                 HelpingVillage=false;
             }
-            if(occupied || (PassOpen && PassWalker!=null && AtPassEnd(w)) || !HallReady || DayTick>=NightTick || !w.Adventurer || w.Steps!=0 ||
-                w.Task!=(GuidingHero ? Work.Manual : Work.Standby) || HasTarget || Independent ||
+            if(GuidingHero || (PassOpen && PassWalker!=null && AtPassEnd(w)) || !HallReady || DayTick>=NightTick || !w.Adventurer || w.Steps!=0 ||
+                w.Task!=Work.Standby || HasTarget || Independent ||
                 Health<70 || CareTicks>0 || Care==CareAction.Home || KitchenTicks>0 ||
                 Cave.Active || Depth>0 || Contract==ContractState.Carrying || w.Catch)
             { IdleTicks=0; return; }

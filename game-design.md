@@ -132,6 +132,8 @@ Hard uses the same camp and workers. As a tuning trial, remove the first packed 
 
 Open in direct control of Runa after map and difficulty. Only Runa is directly playable. Keep Village within reach and let players inspect villagers without interrupting them. The first choice is where to put your attention. Commission the woodcutter and follow the hero, then try the opposite order. In both runs the starting crew should make itself useful while you look away. If the hero stands idle until a prescribed building is complete, the opening has lost its point. See [automatic employment](#decision-19) and the [two openings](#the-mill-beyond-the-bridge).
 
+**Direct control amendment · 31 December 2026.** The owner reserves idle time for the player. Runa starts automatic village jobs only in Village view. Following an existing cast still allows reeling. [Decision 27 control checks](openspec/changes/reserve-runa-for-player/tasks.md)
+
 **One protagonist amendment · 21 December 2026.** The previous opening kept every worker playable for flexibility. The owner chose a single protagonist so players can concentrate on Runa while villagers keep working. Runa can gather, fell trees, garden and fish. Selection reveals the worker’s status and practice. Appointments and delegated scouting remain available. [Owner direction and checks](openspec/changes/guide-only-runa/tasks.md)
 
 **Daylight opening amendment · 21 December 2026.** The owner wants every new game to open on the village in daylight, including with a mayor. Runa waits at camp until selected. The opening time applies only to fresh games. [Opening rules](openspec/changes/open-village-in-daylight/design.md)

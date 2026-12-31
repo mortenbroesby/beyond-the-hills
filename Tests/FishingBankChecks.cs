@@ -101,7 +101,12 @@ static class FishingBankChecks
         {
             var t=Town.NewVillage(9,Difficulty.Normal);
             Check(t.AssignBuilder(1,0) && t.AssignBuilder(2,1),"isolate automatic casts from village fishing");
-            Check(t.TakeControl(t.Player) && (!repeat || t.SetFocus(ResidentFocus.Fish)),"Guide Runa");
+            if(repeat) Check(t.TakeControl(t.Player) && t.SetFocus(ResidentFocus.Fish),"Guide Runa");
+            else
+            {
+                t.Tick(Town.IdleDelay/20f);
+                Check(t.HelpingVillage && t.TakeControl(t.Player,keepFishing:true),"Follow village cast");
+            }
             for(int i=0;i<800 && !t.Reeling;i++) t.Tick(.05f);
             Check(t.Reeling && t.ReelTicks==1 && t.HelpingVillage!=repeat,"Join automatic fishing");
             var idle=BreadRouteChecks.Copy(t);

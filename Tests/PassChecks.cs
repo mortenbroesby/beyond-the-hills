@@ -130,7 +130,7 @@ static class PassChecks
                 "waiting at marker "+overview+" "+waiting.Workers[waiting.Player].Task+" "+waiting.IdleTicks);
             Check(waiting.EndPassWalk(),"end wait");
             waiting.Tick(.05f);
-            Check(waiting.IdleTicks==1,"ordinary help resumes");
+            Check(waiting.IdleTicks==(overview ? 1 : 0),"only Village resumes help");
         }
         var cancelled=BreadRouteChecks.Copy(t);
         Check(cancelled.EndPassWalk() && !cancelled.EndPassWalk() && cancelled.HasTarget &&
