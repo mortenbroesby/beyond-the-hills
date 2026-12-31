@@ -772,7 +772,13 @@ The action sits along the right side of the control bar and choices inside the j
 
 ### Birch Abbey · 5.2.1 and 5.2.2
 
-- [ ] Abbey 1 Test both openings, full packs, deferred scholarship through founding, duplicate claims and recovery.
-- [ ] Abbey 2 Place the scriptorium and keeper. Add directions, inspection, explicit choices and a lasting journal entry.
-- [ ] Abbey 2a Keep the scriptorium visible from behind, including 135° and 225°, without moving managed trees.
-- [ ] Abbey 3 Replay both outcomes and summer returns in both openings across three layouts. Inspect the eight bearings and control anchors.
+- [x] Abbey 1 Test both openings, full packs, deferred scholarship through founding, duplicate claims and recovery.
+- [x] Abbey 2 Place the scriptorium and keeper. Add directions, inspection, explicit choices and a lasting journal entry.
+- [x] Abbey 2a Keep the scriptorium visible from behind, including 135° and 225°, without moving managed trees.
+- [x] Abbey 3 Replay both outcomes and summer returns in both openings across three layouts. Inspect the eight bearings and control anchors.
+
+**Abbey 1.** Run `dotnet run -c Release --project Tests -- --abbey`. Start alone or in a village. Decline distant requests, full packs, undiscovered claims and a save claiming a reading with no earned points. In the solo branch carry the copy through founding. Order a woodcutter, sawmill and school. While the scholar walks, the balance stays zero. Check 201 study ticks on arrival, 202 after restoring and studying again. Buy Nursery at 30 points and recover with zero left. The full suite covers 264 route legs to eleven landmarks.
+
+**Abbey 2–3.** In Unity 6000.3.31f1 ProofMac, run `abbey` and `solo-abbey` on Normal with hints off. In Journal → River lamp → Explore rumours follow [the abbey bell](../../../captures/BirchAbbey/Clue.jpg). [Meet the scribe](../../../captures/BirchAbbey/Door.jpg), [leave both gifts](../../../captures/BirchAbbey/Choice.jpg) and walk home. Return and fork the same save. Compare [two loaves](../../../captures/BirchAbbey/Bread.jpg) with [the copy](../../../captures/BirchAbbey/Copy.jpg). In the village replay the proof orders all three buildings and assigns the scholar through simulation commands, using the ordinary timber reserve. Leave the solo copy unread. Advance to summer, reload, check [bread](../../../captures/BirchAbbey/BreadTrail.jpg) or [a completed reading](../../../captures/BirchAbbey/CopyTrail.jpg), and [walk back](../../../captures/BirchAbbey/CopySummer.jpg) without collecting a second gift.
+
+**Views.** Compare [0°](../../../captures/BirchAbbey/Abbey0.jpg), [45°](../../../captures/BirchAbbey/Abbey45.jpg), [90°](../../../captures/BirchAbbey/Abbey90.jpg), [135°](../../../captures/BirchAbbey/Abbey135.jpg), [180°](../../../captures/BirchAbbey/Abbey180.jpg), [225°](../../../captures/BirchAbbey/Abbey225.jpg), [270°](../../../captures/BirchAbbey/Abbey270.jpg) and [315°](../../../captures/BirchAbbey/Abbey315.jpg) on return. Only decorative trees recede. At 390×844, 844×390 and 1280×720 check the contextual action above the dock, centred gift card and `dock` before and after founding. On phones the joystick stays at the lower left through rest, drag and release. These were Mac windows. No hardware phone or Web run. Winter village remains in 5.2.

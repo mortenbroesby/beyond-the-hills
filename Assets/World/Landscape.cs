@@ -288,6 +288,11 @@ namespace Hills
                 }
                 return;
             }
+            if(town.OpenMeadow && Abs(row-Town.AbbeyZ)<=5)
+            {
+                int dx=col-Town.AbbeyX,dz=row-Town.AbbeyZ;
+                if(dx*dx+dz*dz<=25) return;
+            }
             // The higher western slope projects fir crowns over the Netters' roof.
             if(town.OpenMeadow && Abs(row-Town.NettersZ)<=6)
             {
