@@ -11,6 +11,8 @@ Play → River Meadow → Start as Runa. The cap shows the selected pose, the ca
 
 ## First press clarification after #701
 
-- [ ] 5. Replace the crown with a short repeatable hint for the first tap only.
-- [ ] 6. Check both directions, timeout, cancellation, drag, idle and the packaged layouts.
-- [ ] 7. Check the first-use cue, immediate dismissal, later taps and a second journey.
+- [x] 5. Replace the crown with a short repeatable hint for the first tap only.
+- [x] 6. Check both directions, timeout, cancellation, drag, idle and the packaged layouts.
+- [x] 7. Check the first-use cue, immediate dismissal, later taps and a second journey.
+
+After #701, rebuilt ValleyBuild.ProofMac with the smaller cue. Both runa-pace and dock passed at 390×844, 844×390 and 1280×720 with VALLEY_PHONE_INSETS=1. The first contact clears the hint and still counts toward the pair. Later single taps show the opposite action for 1.5 seconds. The portrait Field kit and landscape stick stayed anchored through drag and release. Desktop has no stick. Proof skips preference writes, so persistence across launches, physical touch and WebGL remain unverified.

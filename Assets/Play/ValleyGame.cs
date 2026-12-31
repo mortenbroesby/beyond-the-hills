@@ -74,6 +74,7 @@ namespace Hills
 #elif VALLEY_PROFILE && !UNITY_EDITOR
             StartProfile();
 #endif
+            introducePace=proof || !PlayerPrefs.HasKey(PaceSeenKey);
             hints=PlayerPrefs.GetInt(HintsKey,0)!=0;
             saved=ValleySave.Load();
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -993,6 +994,8 @@ namespace Hills
 
         Vector2 stickInput,stickBearing;
         float stickPace;
+        static string PaceSeenKey => ValleySave.EditorScope+"pace-stick-used";
+        bool introducePace,remindPace;
         bool runningBoot,tappingBoot;
         float lastBoot=-1,bootDown,bootPulse=-1;
         Vector2 bootStart;
@@ -1009,6 +1012,14 @@ namespace Hills
         {
             if(down)
             {
+                // Even a rim drag dismisses the introduction. Keep the first
+                // cap tap available for a pair without repeating the hint on release.
+                remindPace=!introducePace;
+                if(introducePace && town.GuidingHero && !paused)
+                {
+                    introducePace=false;
+                    if(!proof) PlayerPrefs.SetInt(PaceSeenKey,1);
+                }
                 tappingBoot=delta.magnitude<=34 && town.GuidingHero && !paused;
                 bootStart=delta;
                 bootDown=now;

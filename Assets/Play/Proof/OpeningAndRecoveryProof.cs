@@ -1762,7 +1762,12 @@ namespace Hills
             {
                 int phase=step<6 ? step-3 : step-20;
                 steering=phase==1;
-                if(steering) SteerStick(Vector2.right*60,1f/60);
+                if(steering)
+                {
+                    if(BootTouch(Vector2.right*60,true,false,Time.unscaledTime) || introducePace)
+                        throw new Exception("First drag must dismiss the hint without swallowing movement");
+                    SteerStick(Vector2.right*60,1f/60);
+                }
                 else stickInput=Vector2.zero;
                 RefreshScreen();
                 CheckDock();
@@ -3480,6 +3485,13 @@ namespace Hills
                 BootTouch(Vector2.zero,true,false,at);
                 BootTouch(Vector2.zero,false,true,at+.05f);
             }
+            void CheckHint(string expected=null)
+            {
+                RefreshScreen();
+                var hint=artLayer.Query<UnityEngine.UIElements.Label>().ToList()
+                    .Find(l=>l.text?.StartsWith("Double-tap to ")==true);
+                if(hint?.text!=(ShowProofStick ? expected : null)) throw new Exception($"Unexpected pace hint at {step}");
+            }
             void Pull(float radius,int frames)
             {
                 steering=true;
@@ -3494,6 +3506,18 @@ namespace Hills
                 case 3:
                     zoom=world.Size=2.4f;
                     nature=true;
+                    CheckHint("Double-tap to run");
+                    BootTouch(Vector2.zero,true,false,0);
+                    CheckHint();
+                    BootTouch(Vector2.zero,false,true,.05f);
+                    CheckHint();
+                    BootTouch(Vector2.zero,true,false,.2f);
+                    CheckHint();
+                    BootTouch(Vector2.zero,false,true,.25f);
+                    if(!runningBoot) throw new Exception("Introduction consumed the first tap");
+                    Tap(.5f);
+                    Tap(.7f);
+                    CheckHint();
                     // Head inland. The river blocks the longer restored stride to the right.
                     Pull(-60,40);
                     if(stickPace!=Town.WalkInput) throw new Exception("Walking must remain the default");
@@ -3616,6 +3640,36 @@ namespace Hills
                     }
                     if(runa.X>=bank || world.StrideWeight(runa)<=0) throw new Exception("Walk away failed");
                     Shot("Clear");
+                    break;
+                case 12:
+                    CheckHint();
+                    Tap(Time.unscaledTime-.05f);
+                    CheckHint("Double-tap to run");
+                    Shot("HintRun");
+                    return ProofAction.Hold;
+                case 13:
+                    CancelBoot();
+                    Tap(Time.unscaledTime-.25f);
+                    Tap(Time.unscaledTime-.05f);
+                    CheckHint();
+                    if(!runningBoot) throw new Exception("Did not select run");
+                    Shot("RunIdle");
+                    return ProofAction.Hold;
+                case 14:
+                    Tap(Time.unscaledTime-.05f);
+                    CheckHint("Double-tap to walk");
+                    Shot("HintWalk");
+                    return ProofAction.Hold;
+                case 15:
+                    CancelBoot();
+                    CheckHint();
+                    Tap(Time.unscaledTime-1.6f);
+                    CheckHint();
+                    Tap(Time.unscaledTime-.05f);
+                    CheckHint("Double-tap to walk");
+                    BootTouch(Vector2.zero,true,false,Time.unscaledTime);
+                    BootTouch(Vector2.right*15,false,false,Time.unscaledTime);
+                    CheckHint();
                     break;
             }
             return ProofAction.Advance;
