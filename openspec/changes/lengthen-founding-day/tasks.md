@@ -9,3 +9,5 @@ Chrome 960×600, ordinary WebGL, River Meadow with Runa, at 1×. Called the cart
 - [x] 5. Separate the cart build from a supply camp conversion and verify both budgets.
 
 The recordings precede the supply camp distinction. The cart still uses three labour units. CI on 53d35e5d passed the rotated cart builds, mid-build recovery, existing supply camp deadlines, gathering, replay and coverage. [PR 693](https://github.com/mortenbroesby/beyond-the-hills/pull/693)
+
+Rowan Pass checks use half of each journey in valley time. The ordinary and relay checkpoints remain 200 and 100 ticks respectively, independent of the wall clock. Checked all proof references to ClockRate. Packaged Mac replay remains untested.

@@ -99,7 +99,7 @@ namespace Hills
                     GuestAction("Offer 2 planks for 1 stone");
                     Check(!town.ViaPass && town.PickupTicks==400,"usual duration");
                     Map();
-                    Advance(18*SimulationClock.ClockRate);
+                    Advance(Town.MerchantJourney/40f); // Half the trip at 20 steps per valley second.
                     Check(town.PickupTicks==200 && town.PickupWaiting,"still travelling");
                     Offers();
                     Shot("OldHalf");
@@ -131,7 +131,7 @@ namespace Hills
                     GuestAction("Offer 2 planks for 1 stone");
                     Check(town.ViaPass && town.PickupTicks==200,"relay duration");
                     Map();
-                    Advance(9*SimulationClock.ClockRate);
+                    Advance(Town.RelayJourney/40f);
                     Check(town.PickupTicks==100 && Save(),"save relay");
                     StartValley(saved);
                     Offers();
@@ -139,7 +139,7 @@ namespace Hills
                     break;
                 case 15:
                     Map();
-                    Advance(9*SimulationClock.ClockRate);
+                    Advance(Town.RelayJourney/40f);
                     Check(town.PickupDay==town.Day && town.Today.Goods[(int)Good.Plank].Trade==-2 &&
                         town.Today.Goods[(int)Good.Stone].Trade==1 && Save(),"settle");
                     Offers();
