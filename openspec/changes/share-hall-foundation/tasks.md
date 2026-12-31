@@ -33,3 +33,8 @@ The shell grows 10% in width and above the sill. The wall depth grows about 21% 
 Ran ValleyBuild.ProofMac via Tools/unity-batch.sh. All nine hall, chest-scale and rack-transfers scenarios passed at 390×844, 844×390 and 1280×720. Inspected rotations, oblique views and the [landscape threshold](../../../captures/RoomierHall/Threshold.jpg). The close portrait framing can bring roof edges to the edge of the screen. Physical phone and WebGL acceptance remain open.
 
 The rear detour from (0,1) to (0,-3) takes 72 ticks, previously 67. Moved affected mills to preserve three clear tiles, including the river restoration at (4,-10). In the six-person bakery trial, orders at tick 2500 still feed everyone. At 2600 both the mayor and the player feed four by supper. With no starting bread the second Easy seed waits for day four to admit a seventh resident. These checks retain the meal deadlines and require food before admission. The construction rush no longer happens to release a mill during another query at tick 2508. The contested mill test now explicitly samples a claim and verifies its release within one step. The full-day comparison still checks each public save field at 200-tick intervals.
+
+## Landmark hall
+- [ ] 7. Expand real land, floor, access and furniture indexing at every bearing.
+- [ ] 8. Align exterior, preview, entrance, indoor foundation and surrounding props.
+- [ ] 9. Verify opening sites, routes, scenarios, replay, recovery and matched packaged views.

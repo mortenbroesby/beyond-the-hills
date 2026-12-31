@@ -6,3 +6,6 @@ Build the masonry, side gallery deck and oak stair first in both meshes with the
 The least whole-tile expansion of a 3×3 yard is 3×4 (+33% reserved area). Keep the entrance centred and add a rear row. Take the room from 13×11 to 13×12 (+9.1% floor area). Match the shared exterior and cutaway, enlarging the model about 10% while keeping the foot of the stairs at the gate. Separate ordinary parcel defaults from explicit hall requests. Check placement, rotations, access, world generation and same-build recovery.
 
 For the concurrent decision 28 speed report compare the published simulation against earlier releases on matching inputs before adjusting any clock or walking rule. Keep pacing unchanged unless the comparison identifies a regression.
+
+## Full-size hall
+Grow to either side and behind the existing entrance, keeping the lane one tile ahead of the founding marker in all rotations. Keep the hero, workers, door approach, price, beds, rack capacity and clock at gameplay scale. Increase the shell width and height above the landing by 50% over the previous trial, with depth governed by the new room aspect. Share the scale with the cutaway foundation and smoke. Check neighbouring land, the starter village, restoration and scenario sites and revise affected routes and placements without reducing required clearances.
