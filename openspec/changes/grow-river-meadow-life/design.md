@@ -501,3 +501,7 @@ In the quiet village route, advance through the daily boundary and then to day t
 In Snowstead, compare a full 15-second turnip at 50% winter growth after the log gift with 60% after learning straw. At 2/7 valley seconds per second the timers show 105 and 88 seconds respectively. Use the garden's displayed forecast calculation after restoring both forks from both openings. Keep explicit expected seconds so a clock or crop regression is visible.
 
 The settled sunrise replay reached Runa carrying an automatic catch. Exercise Fish once while the delivery is still in progress. Verify the refusal preserves the catch, let her walk home, check the deposit and then ask again. Count both trips. Do not clear the load, teleport her or assume a second cast can interrupt a delivery.
+
+### Mill orders on the fourteen-minute day
+
+Decisions 27 and 28. Keep the 160-step mill batch and the existing explicit order. The proof should submit the full journal caption for both individual and recurring orders. Derive the expected time from batch steps and wall seconds per step independently of the journal formatter. Check the displayed duration in a packaged player and follow the paid batch across restore. Keep earlier elapsed times as historical evidence.
