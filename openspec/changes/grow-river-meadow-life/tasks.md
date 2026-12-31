@@ -913,3 +913,5 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 - [x] Exchange 1a Test a depleted secondary supply, a stall through dawn, a tie and a change of speciality.
 
 **Exchange 1 and 1a evidence.** `dotnet run -c Release --project Tests -- --exchange` walked Runa to Snowstead from the inhabited seed 9 start. Both offers took 828 ticks for the round trip. A test obstruction on the protected frontage stopped the journey across reload. Once removed, a missing payment held up both transfers until restocking. Tests cover two stored suppers, timber protection, full storage, space claimed by a carrier, personal ownership, cancellation, damaged checkpoints, a walk home and both stock limits. Three flour shipments and three grain shipments reversed the lead after a dawn waiting for grain. Migration, controls and packaged evidence remain open.
+
+- [ ] Exchange 2a Verify a connected arrival, delayed welcome, priority, one bed and supper, harvest timing, departure and roster reuse.
