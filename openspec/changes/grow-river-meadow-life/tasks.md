@@ -70,7 +70,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
   - [x] 7.1.1 Grow fishing, farming, forestry, trading and industrial districts through real choices. Verify distinct exports, architecture and public gatherings.
   - [x] 7.1.2 Trace an imported building tradition from newcomer through apprentice to a later workshop.
 - [ ] 7.2 As a neighbour I can follow generations.
-  - [ ] 7.2.1 Show ageing, children entering trades, retirement and succession. Preserve memories, beds, ownership and food counts through each transition.
+  - [x] 7.2.1 Show ageing, children entering trades, retirement and succession. Preserve memories, beds, ownership and food counts through each transition.
   - [ ] 7.2.2 Visit a neighbouring settlement, negotiate a peaceful exchange and observe migration and regional specialisation while away. Return to reconciled stocks.
 
 ## M8 · One unscripted day and a lasting world (01, 27–30)
@@ -896,8 +896,10 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 
 - [x] Generation 1 Retain birth, adult entry and first completed building through a delayed childhood, work and restore.
 - [x] Generation 2 Transfer a named builder post on voluntary retirement. Verify staffing, blocked actions and household accounts.
-- [ ] Generation 3 Show the two lives and confirm succession in play on desktop and both phone layouts. Verify a later job and supper after reload.
+- [x] Generation 3 Show the two lives and confirm succession in play on desktop and both phone layouts. Verify a later job and supper after reload.
 
 **Generation 1 evidence.** `dotnet run -c Release --project Tests -- --household` followed one missed supper and four fed nights to adulthood. The same face kept its home and last meal on restore. An appointment and an unfinished walk earned no date. Two simulated crew releases preserved the first working day. Impossible dates failed validation. Actual play and retirement remain open.
 
 **Generation 2 evidence.** `dotnet run -c Release --project Tests -- --household` transferred a named appointment after a delayed childhood. The trial refuses an early, busy, duplicate, homeless or understaffed handover, including a third worker away or at school. It keeps both meal histories and the first mentor. In a separate seed 9 River Meadow with staged service dates and possessions, a full day with twelve checkpoint restores covered a walk to the square, supper, sleep and waking. The elder kept a hammer and the successor kept two logs in their chest. A later departure and reuse of the face passed validation. A conflicting predecessor or active retiree failed. Controls, actual childhood through a later building in the player and 7.2.1 acceptance remain open.
+
+**Generation 3 evidence.** Unity 6000.3.31f1 `ValleyBuild.ProofMac` passed [two graduates and post 2](../../../captures/Generations/README.md) at 1280×720, 390×844 and 844×390. Marta kept her appointment on cancellation. Lykke inherited it on confirmation, finished another cottage after reload and ate with all twelve residents. The report links the household, trade and both names in Village and as Runa. The linked route records seeded supplies and automated input. Full Release simulation, three dock layouts and desktop families, bridge-margin and recovery passed. This closes 7.2.1. Regional exchange and migration remain open.

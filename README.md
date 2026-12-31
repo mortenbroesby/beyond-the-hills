@@ -759,6 +759,14 @@ At most one child joins every two dawns. A [child at home](https://github.com/mo
 
 Look at the top of **Families** for the [next child who could start work](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/NextWorker.png). Tor has slept three fed nights at home. If he eats tonight, the village will have nine adults at dawn and still only nine diners. Astrid keeps her place at the square until invited. The plan below the forecast budgets for another child and the guest.
 
+#### Pass on a building post
+
+Open **Families → Households → Generations**. Browse with **Previous** and **Next** to see when a neighbour joined the workforce. For someone born here you can also see their birth day and the first day they helped finish a building.
+
+In Village, open **Builders** at the hall. Give the young adult a post and let them finish a building. Once they return, clear their post with **Automatic**. Select the builder who wants to retire in **Generations**. They need a named post and 14 dawns as an adult in the village. Choose **Hand over**, check the successor and tap **Review**. Both need a bed and time off work. Leave two workers available and enough hands for the hauling roster.
+
+**Cancel** keeps the post unchanged. **Retire now** permanently ends the older builder’s working life. They still need a bed and supper. Only the post changes hands. Tools, skills and memories stay with each person. [Follow Marta and Lykke through a handover](captures/Generations/README.md).
+
 ## River harbour
 
 As Runa in River Meadow, open **Actions → Harbour** and walk to Willows and Bend. At either [landing](captures/Harbour/Bank.jpg), tap the bank to choose between fishing and harbour work. Exploring costs nothing.

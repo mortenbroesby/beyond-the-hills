@@ -20,6 +20,9 @@ namespace Hills
             }
         }
 
+        public string SuccessorName(Worker w) => w.Successor==0 ? "" : ResidentName(w.Successor-1);
+        public string PredecessorName(Worker w) => w.Predecessor==0 ? "" : ResidentName(w.Predecessor-1);
+
         public string HandoverIssue(Worker elder,Worker next)
         {
             if(elder==null || elder.BuilderSlot==0 || Builder(elder.BuilderSlot)!=elder || elder.Retired)

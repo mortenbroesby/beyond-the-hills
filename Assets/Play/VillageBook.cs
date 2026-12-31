@@ -78,7 +78,7 @@ namespace Hills
             string title=panel switch {
                 Panel.Daily=>page==TimberPage ? "Timber choices" : page==HeatPage ? "Winter fires" : page==ReadinessPage ? "Readiness" :
                     page==1 ? "Seasons" : "Daily life",
-                Panel.Families=>page==1 ? "Households" : "Families", Panel.Growth=>"Housing goals",
+                Panel.Families=>page switch { 1=>"Households", 2=>"Generations", 3=>"Successor", 4=>"Retirement", _=>"Families" }, Panel.Growth=>"Housing goals",
                 Panel.Suppers=>benefitWorker!=null ? "Work benefits" : showComfort ? "Home & table" : "Suppers",
                 Panel.Trends=>"Resource trends", Panel.Projects=>"Projects", Panel.Power=>"Power grid",
                 Panel.Trades=>"Personal mastery", Panel.Mine=>"Quarry mine", Panel.Tutorials=>"Tutorials",
