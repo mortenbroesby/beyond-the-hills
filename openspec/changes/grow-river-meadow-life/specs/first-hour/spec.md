@@ -36,7 +36,7 @@ After surveying the watchtower Runa SHALL be able to open a pass by travelling t
 
 #### Scenario: Compare two dispatches
 - **WHEN** a qualified village calls the same regional merchant with and without a marked path connected through the watchtower to its hall
-- **THEN** the offers and countdown show the connected relay taking 18 seconds at 1× and the usual road taking 36
+- **THEN** the offers and countdown show the connected relay taking 35 seconds at 1× and the usual road taking 70
 - **AND** an existing journey keeps its selected route through opening, loss of access and recovery
 - **AND** the same cancellation, once-daily receipt, supper, storage and project checks still apply
 
@@ -129,7 +129,7 @@ Both River Meadow openings SHALL offer a visit to the Netters without changing t
 - **WHEN** Runa accepts the fish
 - **THEN** one fish joins her solo supplies or travels in her hands to the hall, surviving recovery on the road
 - **WHEN** she learns the knot instead
-- **THEN** her ordinary shore casts take 20 fewer ticks (1.8 seconds at 1×) at the same skill and still yield one catch with ordinary practice and delivery
+- **THEN** her ordinary shore casts take 20 fewer ticks (3.5 seconds at 1×) at the same skill and still yield one catch with ordinary practice and delivery
 
 #### Scenario: Returning to the Netters
 - **WHEN** Runa returns after founding, a season change or same-build recovery
@@ -211,4 +211,4 @@ Runa SHALL be able to visit the winter village in either opening and difficulty 
 
 #### Scenario: Compare winter forecasts after restore
 - **WHEN** either opening restores a Normal winter checkpoint after choosing logs or straw
-- **THEN** a full turnip takes 54 seconds at 1× after choosing logs and 45 seconds after learning straw
+- **THEN** a full turnip takes 105 seconds at 1× after choosing logs and 88 seconds after learning straw
