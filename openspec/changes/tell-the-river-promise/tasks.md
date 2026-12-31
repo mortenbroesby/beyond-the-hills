@@ -38,3 +38,8 @@ ProofMac at 2da5057f passed river-opening in portrait (390×844), landscape (844
 - [x] 13. Replace the village sketch in both orientations. Inspect the childhood, folded and unfolded views at phone and desktop sizes and check the transition to play.
 
 ProofMac b229d5e2 passed river-opening at 390×844, 844×390 and 1280×720. Compare the [childhood picture](../../../captures/Promise/390-Childhood.jpg), [folded corner](../../../captures/Promise/390-Letter.jpg) and [drawing](../../../captures/Promise/390-Drawing.jpg). In [landscape](../../../captures/Promise/844-Childhood.jpg) the bottom edge of the page runs out of frame at the table. Both faces and the heart remain visible and the [later reveal](../../../captures/Promise/844-Drawing.jpg) shows the whole drawing. No live phone or WebGL check.
+
+## Reading time
+
+- [ ] 14. Extend all six full-opacity intervals, preserve the reveal and check the recording length and handoff boundary.
+- [ ] 15. Run the packaged opening at desktop and both phone sizes. Inspect the added reading time, Skip, bypasses and the return to play.

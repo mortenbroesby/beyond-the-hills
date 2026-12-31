@@ -33,3 +33,8 @@ A new solo river journey SHALL tell the story of Runa’s broken promise through
 #### Scenario: Two children drew the village
 - **WHEN** the player sees the childhood picture and later the open sheet on either orientation
 - **THEN** the two friends and their uneven hand-drawn village are recognisable in both views, with the blue line and red roof glimpsed as Runa unfolds the paper
+
+#### Scenario: Reading the promise at normal playback
+- **WHEN** a player watches all six paintings without skipping
+- **THEN** the first four captions each remain fully visible for an extra 0.75 seconds and the last two for an extra 0.25 seconds compared with the 35.75 second cut
+- **AND** the stationary bank becomes playable at 39.25 seconds with the same final fade and no automatic orders

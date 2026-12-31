@@ -19,3 +19,7 @@ RiverPrologue, its art, player proof, audio cues and opening documentation.
 The owner chose a childhood drawing as the reason to come home. Replace the signal, knot and rowing images. Keep the six beats and existing playable entry. A changing journal illustration is outside this intro.
 
 The owner wants the keepsake to look like the girls drew it themselves. Replace the polished miniature village on the paper while preserving the approved characters, script and handoff.
+
+## Reading time
+
+The owner asked for 5–10% more time to read the cinematic intro. Extend the six captioned paintings without changing the text, art, gameplay clock or controls.
