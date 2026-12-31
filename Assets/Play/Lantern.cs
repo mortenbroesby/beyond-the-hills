@@ -131,7 +131,7 @@ namespace Hills
             if(town.KitchenTicks>0 && innPage!=InnPage.Care)
             {
                 Heading("Cooking at the Lantern");
-                Body($"Stay by the kitchen for {(town.KitchenTicks+19)/20}s to earn {town.KitchenPay} coins.\nWalking away cancels the shift.");
+                Body($"Stay by the kitchen for {SimulationClock.NormalSeconds(town.KitchenTicks)}s to earn {town.KitchenPay} coins.\nWalking away cancels the shift.");
                 if(Key(0,"Continue cooking")) CloseTrail();
                 if(Key(1,"Leave without pay")) { town.KitchenTicks=0; CloseTrail(); }
                 return;

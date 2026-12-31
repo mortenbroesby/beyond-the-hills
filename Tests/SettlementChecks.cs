@@ -231,7 +231,9 @@ static class SettlementChecks
         var pause = new SimulationClock(half.Fraction, 0);
         var next = new SimulationClock(pause.Fraction, .125f);
         Check(pause.Steps == 0 && next.Steps == 3 && next.Fraction == 0, "Resume fractional time");
-        Check(SimulationClock.NormalSeconds(100) == 6 && SimulationClock.NormalSeconds(101) == 7,
+        Check(SimulationClock.ClockRate == 5f/9f && SimulationClock.NormalSeconds(Town.DaySeconds*20) == 432,
+            "Seven minute twelve second day at normal speed");
+        Check(SimulationClock.NormalSeconds(100) == 9 && SimulationClock.NormalSeconds(101) == 10,
             "Round up at normal speed");
         foreach (float invalid in new[]{float.NaN, -1f, 86401f})
         {

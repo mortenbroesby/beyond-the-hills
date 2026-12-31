@@ -22,7 +22,7 @@ static class SnowChecks
             Math.Abs(t.CropSeconds(30)-3000f/rate)<.01f,"forecast");
         if(rate==60)
             foreach(var crop in new[]{Crop.Turnip,Crop.Wheat,Crop.Potato})
-                Check(Math.Ceiling(t.CropSeconds(crop.Seconds())/SimulationClock.ClockRate)==2*crop.Seconds(),"display "+crop);
+                Check(Math.Ceiling(t.CropSeconds(crop.Seconds())/SimulationClock.ClockRate)==3*crop.Seconds(),"display "+crop);
         int wheat=t.FieldTicks(farm,0), barley=t.FieldTicks(farm,1);
         t.Tick(4);
         int grown=rate*80/100;

@@ -8,7 +8,7 @@ namespace Hills
     {
         public int Health=100, Snacks, CareTicks;
         public CareAction Care;
-        const int ShortBreak=5*20;
+        public const int ShortBreak=5*20;
 
         public bool SlowWork => OpenMeadow && Health<40;
         public bool CanSnack => OnFoot && KitchenTicks==0 && Snacks>0;
