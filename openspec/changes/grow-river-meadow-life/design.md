@@ -389,3 +389,5 @@ At 135° and 225° on the first summer return, decorative crowns covered the rea
 ### Snowstead (05, 11, 16, 20, 23, 27)
 
 On the near bank, place two cottages and a tavern with winter growers using the existing models. Reserve the entire row and its open frontage, keep managed trees and the existing leads intact. Inspect in any season. Offer two personal logs together or learn to shelter beds with straw. The lesson adds ten percentage points to eligible winter growth ticks in gardens and farm fields (Normal 50 to 60, Easy 75 to 85). Preserve barley cadence, summer river soil, farm care, tree growth and optional heating. Use the same rule for predictions. Return in winter to see the village and recall the choice without a second benefit.
+
+The winter views put the cottages beyond the central door's reach. Use distance to the row rather than the centre alone. Avoid an extra second from rounding a rate formed by multiplying by a floating point hundredth.

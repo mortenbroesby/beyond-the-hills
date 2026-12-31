@@ -787,4 +787,5 @@ The action sits along the right side of the control bar and choices inside the j
 
 - [ ] Snow 1 Survey a reachable village row. Check both choices, blocked attempts, winter gardens, farm beds, forecasts and recovery.
 - [ ] Snow 2 Show the homes and growers, journal lead, nearby action and remembered choice. Keep the frontage free.
+- [ ] Snow 2a Walk both ends of the frontage and check winter estimates after conversion to whole player seconds.
 - [ ] Snow 3 Replay both outcomes and winter visits in both openings at three window sizes, inspect eight bearings and reconcile all six discoveries.

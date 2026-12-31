@@ -204,3 +204,8 @@ Runa SHALL be able to visit the winter village in either opening and difficulty 
 - **WHEN** Runa returns in winter after a same-build restore
 - **THEN** the journal recalls her choice and the season of the visit, with no second grant
 - **AND** distant orders, invalid choices, dates and undiscovered claims are rejected
+
+#### Scenario: Approaching from a cottage
+- **WHEN** Runa walks to either end of the open frontage
+- **THEN** she can speak with the growers there as well as at the tavern
+- **AND** a full Normal winter turnip forecast with straw reads 30 seconds at 1×
