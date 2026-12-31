@@ -6,7 +6,7 @@ Each route starts at **Play → River Meadow → Normal** with hints off. Neithe
 
 **Start as Runa.** Cook at the campfire, sleep, cut a fir, share fish with Signe and found the village. Take her letter to Nils, recover the hub and spend a personal log on the wheel. Accept the first sack, agree to mill again and bring village grain for another. Reload mid-grind. Runa waits at the mill. Choose **Journal → River lamp → Mill story** to collect the waiting sack. Tell Signe, take the flour home and reload. The hall now has two flour and the next mill trip is available.
 
-**Start with a village.** Choose **I’ll build → Plan woodcutter → Build here**. Close the site inspector to expose Runa’s tab. Follow the Reedbank rumour from the journal. Start a cast and stop before catching anything. Meet the Netters, learn the knot, reload and cast again from the same place. At skill zero the initial timer fell from 160 to 140 ticks, saving 20 ticks. The 20 ticks save 1.8 seconds at the 90 ms pace and saved 1.2 seconds in the earlier recording. The catch stayed with Runa until she reached the hall. The yard went from a new order to three stored logs while she was away. The hall reported two fish in total.
+**Start with a village.** Choose **I’ll build → Plan woodcutter → Build here**. Close the site inspector to expose Runa’s tab. Follow the Reedbank rumour from the journal. Start a cast and stop before catching anything. Meet the Netters, learn the knot, reload and cast again from the same place. At skill zero the initial timer fell from 160 to 140 ticks, saving 20 ticks. That saves 3.5 seconds at the fourteen-minute pace. Earlier builds saved 1.8 seconds at 90 ms per tick and 1.2 seconds at 60 ms. The catch stayed with Runa until she reached the hall. The yard went from a new order to three stored logs while she was away. The hall reported two fish in total.
 
 ## Leave the stories alone
 
@@ -28,6 +28,21 @@ Each route starts at **Play → River Meadow → Normal** with hints off. Neithe
 | Keep camping with a fresh fish | [Desktop](Morning.jpg) | [Portrait](Morning390.jpg) | [Landscape](Morning844.jpg) |
 
 ## Timing and limits
+
+### Fourteen-minute day
+
+Unity 6000.3.31f1 ProofMac on `3b310e94`, with the mill replay corrected in `2d62ee00`. The journal offers [28 seconds for one grain](Clock/Grind.jpg). The player waited at the mill through a reload, collected the paid sack and returned to the hall with an ongoing partnership. The previous replay looked for a 14.4-second button and stopped before ordering in all three windows.
+
+| Route | Desktop elapsed | Portrait elapsed | Landscape elapsed | Calendar ticks | 1× seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `opening-mill` | 8.01 | 7.73 | 7.77 | 6,659–6,664 | 1,165.33–1,166.20 |
+| `opening-knot` | 6.82 | 6.47 | 6.43 | 888 | 155.40 |
+| `quiet-yard` | 3.94 | 3.70 | 3.87 | 4,611 | 806.93 |
+| `quiet-camp` | 2.84 | 2.87 | 2.94 | 5,081 | 889.18 |
+
+Elapsed seconds measure automated input and batched advances from Play. The final column includes skipped sleep at 175 ms per calendar tick. Portrait reached the mill outcome five ticks earlier than the other windows. All twelve routes finished under both half-hour limits. A new player’s reading, exploration and decisions are unmeasured.
+
+The [portrait mill order](Clock/GrindPhone.jpg) shows the same 28-second batch. At the river, a [70-second fishing trip](Clock/Launch.jpg) has [53 seconds left](Clock/Return.jpg) after 100 ticks. Halfway through a pickup, the [original route](Clock/Pickup.jpg) has 35 seconds left and the [Rowan Pass relay](Clock/Relay.jpg) displays 18 seconds, rounding up from 17.5.
 
 ### Daylight replay
 

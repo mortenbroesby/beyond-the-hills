@@ -3002,10 +3002,10 @@ namespace Hills
                 SubmitButton(hitLayer.Q<ScreenAction>(caption) ?? throw new Exception("Missing mill button: "+caption));
                 RefreshScreen();
             }
+            void Grind() => Press($"Grind 1 grain · {Town.BatchTicks*SimulationClock.TickSeconds:0.#}s");
             void Walk(string caption)
             {
                 Press(caption);
-                // Stop on arrival before idle Runa leaves to help the village.
                 for(int i=0;i<140 && town.HasTarget;i++) Advance(.25f);
                 if(town.HasTarget) throw new Exception("Did not arrive: "+caption);
             }
@@ -3126,7 +3126,7 @@ namespace Hills
                     Journal();
                     nature=true;
                     reduced=false;
-                    Press("Grind 1 grain · 14.4s");
+                    Grind();
                     Frame(town.MillX,town.MillZ);
                     Run(20);
                     if(town.GrindingTicks<=1 || !Save() || world.MillSounds==0)
@@ -3250,7 +3250,7 @@ namespace Hills
                     break;
                 case 42:
                 case 45:
-                    Press("Grind 1 grain · 14.4s");
+                    Grind();
                     if(!Save()) throw new Exception("Save recurring batch");
                     StartValley(saved);
                     if(!town.MillRounds || town.GrindingTicks<=1) throw new Exception("Missing batch");

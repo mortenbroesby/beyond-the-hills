@@ -27,3 +27,8 @@ Runa SHALL be able to keep a route between the hall and Nils active after agreei
 - **WHEN** a single deposit finishes or both sides of the exchange succeed
 - **THEN** the same spot does not become a different transfer and the next step reflects arrival at the hall
 - **AND** a quick return to the village and back preserves the route and custody
+
+#### Scenario: Time a paid batch on the fourteen-minute day
+- **WHEN** Runa brings one grain to Nils for an individual order or a recurring round
+- **THEN** the journal offers a 28-second grind at 1× for 160 steps of 175 ms
+- **AND** selecting that action and restoring during grinding retains the paid batch for collection without another grain charge

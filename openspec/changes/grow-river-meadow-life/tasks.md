@@ -1042,3 +1042,12 @@ The paired winters ended with 5/6 fed and a fire versus 6/6 fed without a fire. 
 **Trial 4–7 evidence.** The [daylight replay](../../../captures/FirstHalfHour/README.md#daylight-replay) corrects the earlier claim about dawn. The original village trial checked day two at 03:00 while the HUD still read Night. The revised player restores at 07:00, shows the delivery reminder, deposits the fish, casts and delivers again. The solo camp reloads at 08:20. Both remain optional.
 
 Unity 6000.3.31f1 ProofMac on a69b9a28 passed both market branches and bridge-margin at all three window sizes, including repeated rejection, the legal two-tile boundary and crossing. The [four-step road](../../../captures/MarketDay/ActPlan.jpg) now reads 3.2 seconds. Desktop passed shortcut, river-orders, rowan-pass, netters, freight, mill-queue and mill-rounds. The old Snowstead check failed expecting 30 seconds. On ebfbbceb both snowstead and solo-snow passed at all three sizes. The restored garden calculation returned 54 seconds for logs and 45 for straw. These are scripted player checks, with no physical touch or Web run.
+
+### Fourteen-minute day · 8.1.1
+
+- [x] Trial 8 Reproduce the stale grind caption, verify the individual and repeat order against the current clock, then restore and collect flour.
+- [x] Trial 9 Repeat both public openings and their quiet alternatives at all three window sizes. Check both half-hour limits, the bridge boundary and current route forecasts.
+
+**Trial 8–9 evidence.** [The fourteen-minute day](../../../captures/FirstHalfHour/README.md#fourteen-minute-day) records both timing limits. Unity 6000.3.31f1 ProofMac at the tree merged as 3b310e94 stopped at the missing 14.4-second button in all three opening-mill windows. With the proof correction in 2d62ee00, each window submitted the 28-second order, restored, collected and returned. The slowest route used 1,166.20 of 1,800 normal-speed seconds.
+
+Across the two builds, 41 successful checks. At 1280×720, 390×844 and 844×390 the four timed routes, mill-rounds, village-help, market-day, bridge-margin, rowan-pass, river-orders, snowstead and solo-snow passed. The bridge refused a close site and permitted two clear tiles before the walk across. Each winter restore gave 105 seconds for logs and 88 for straw. Desktop also passed bridgegain, skiff-flat, shortcut, millstory and mill-yard. Automation advances time in batches. No physical touch or Web run for this proof correction.
