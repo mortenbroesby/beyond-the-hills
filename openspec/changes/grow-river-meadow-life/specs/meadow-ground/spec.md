@@ -1,12 +1,12 @@
 ## ADDED Requirements
 
-### Requirement: Compare the valley floor before adoption
+### Requirement: Show the selected valley floor
 
-A separate proof build SHALL provide a matched choice of ground and river treatment without changing the ordinary player.
+The ordinary player SHALL use the owner-selected moss, grassy verges and shallow water treatment at both scales.
 
 #### Scenario: Across grass and woodland
 - **WHEN** comparing the clearing and the mixed grove from the reference positions
-- **THEN** the alternative shows patches of moss breaking the edge of the grey slope and open grass without a new flower scatter
+- **THEN** the player sees patches of moss breaking the edge of the grey slope and open grass without a new flower scatter
 - **AND** the same trees and clearing remain in place
 
 #### Scenario: From hall to river
@@ -14,6 +14,6 @@ A separate proof build SHALL provide a matched choice of ground and river treatm
 - **THEN** broken grass edges leave the centre of the path legible and shallows meet the faster current in short broken crests
 - **AND** the same deck and both ramps remain clear, and walking creates no second road
 
-#### Scenario: Await direction
-- **WHEN** the comparison is shared
-- **THEN** ordinary players retain the original rendering until the owner selects the next treatment
+#### Scenario: Cross the inhabited river
+- **WHEN** a player plans a home beside the finished crossing and walks across
+- **THEN** both landings retain the two-tile exclusion and the same route remains open

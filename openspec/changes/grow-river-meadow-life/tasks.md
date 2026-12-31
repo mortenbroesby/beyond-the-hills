@@ -41,7 +41,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 ## M4 · A recognisable Nordic valley (11, 21, 22, 26, 28)
 
 - [ ] 4.1 As an explorer I recognise distinct places in every season.
-  - [ ] 4.1.1 Capture current meadow, forest, crossing and street at close and village scales. Present matched trials and obtain owner direction before substantial rendering changes.
+  - [x] 4.1.1 Capture current meadow, forest, crossing and street at close and village scales. Present matched trials and obtain owner direction before substantial rendering changes.
   - [ ] 4.1.2 Integrate approved ground transitions, worn trails, varied woodland, clearings, shallows, rocks, foam and currents. Replay the existing crossing.
 - [ ] 4.2 As a resident I recognise my street after dark.
   - [ ] 4.2.1 Vary yards, fences, laundry, firewood and active workshop clutter around real entrances without obstructing paths.
@@ -547,7 +547,7 @@ After integrating #617, rebuilt ProofMac. Passed the same three busy-shift sizes
 
 - [x] V1 Capture four existing places at both scales, the four bearings and intermediate turns. Check the actual approaches, placed road and unchanged time.
 - [x] V2 Present current views and a plan, then compare a proof-only trial at the same poses. Verify ordinary play stays separate.
-- [ ] V3 Record the owner's choice before integrating any substantial visual change.
+- [x] V3 Record the owner's choice before integrating any substantial visual change.
 - [x] V4 Verify the shared proof camera and both original landscape card sizes.
 
 **Current player.** With main at 3743491b, ProofMac `places` built the row 6 crossing and a road to the turf cottage on the inhabited flat River Meadow, seed 9. The first run showed only the home firs and a card covering a landing. The revised player uses the far-bank mixed grove and the landscape camera. Reviewed [both scales](../../../README.md#captures), all 64 images at 1280 × 720, with unchanged simulation day and tick. Both landings remain clear. Broad grey patches meet the grove, the current is bright across the pool and the road edge is regular. Compare these with the next trial. Replayed `river` and inspected both 768 × 384 `landscapes` cards. No ordinary player or simulation change. The matched treatment and owner direction are open.
@@ -1051,3 +1051,11 @@ Unity 6000.3.31f1 ProofMac on a69b9a28 passed both market branches and bridge-ma
 **Trial 8–9 evidence.** [The fourteen-minute day](../../../captures/FirstHalfHour/README.md#fourteen-minute-day) records both timing limits. Unity 6000.3.31f1 ProofMac at the tree merged as 3b310e94 stopped at the missing 14.4-second button in all three opening-mill windows. With the proof correction in 2d62ee00, each window submitted the 28-second order, restored, collected and returned. The slowest route used 1,166.20 of 1,800 normal-speed seconds.
 
 Across the two builds, 41 successful checks. At 1280×720, 390×844 and 844×390 the four timed routes, mill-rounds, village-help, market-day, bridge-margin, rowan-pass, river-orders, snowstead and solo-snow passed. The bridge refused a close site and permitted two clear tiles before the walk across. Each winter restore gave 105 seconds for logs and 88 for straw. Desktop also passed bridgegain, skiff-flat, shortcut, millstory and mill-yard. Automation advances time in batches. No physical touch or Web run for this proof correction.
+
+### Selected valley · 4.1, 4.2 and 8.2
+
+- [x] Owner selected ground B and the revised yards with weather-responsive washing after the comparisons in #624, #683, #685 and #686.
+- [ ] Apply B, compare all four places and replay the bridge boundary and walk.
+- [ ] Dress occupied homes and working sawmills in ordinary play. Check changes of household, weather, furnishing, bank clearance and blade contact.
+- [ ] Record the fitted street through eight bearings, seasons, power and motion settings. Compare timing and captures against the original.
+- [ ] Verify integrated journeys and cross-platform recovery, reconcile all story evidence with remote main, archive and update the roadmap.

@@ -322,3 +322,7 @@ Task 8.1.1 asks players to leave the stories alone and keep working after dawn. 
 The same replay found the Snowstead check still expecting 30 seconds from the previous clock. Check both winter choices after restore. Preserve crop growth and the approved pace.
 
 At dawn the village can already be bringing fish home. Show how a player resumes that work safely and starts another cast after delivery.
+
+## Adopt the selected valley · 4.1, 4.2 and 8.2
+
+The owner accepted the recommendation to use ground B and the revised weather-responsive yards. Apply the reviewed Meadow shader and use the existing household and staffed sawmill fittings in ordinary play. Replace the proof-only installation with observation of the same buildings. Repeat the landscape, bank, street and calendar comparisons before acceptance. No simulation, stock, input, camera or checkpoint changes.
