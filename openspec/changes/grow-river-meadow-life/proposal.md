@@ -292,3 +292,5 @@ For 8.1.1, test decisions 01, 11, 19, 27, 28 and 30 in the packaged player. Can 
 ### The same morning twice
 
 Under decisions 02, 08, 12, 17–19 and 27–30, compare what the settlement can do by itself with the difference a player makes to the same eight people. Follow actual workers and custody through the night. Keep the comparison out of normal play.
+
+The market-day replay exposed a decision 27 failure. Marta completed a distant harvest while her visible feet stayed at the hall. Resolve the obstruction without moving waiting neighbours or changing job timing.

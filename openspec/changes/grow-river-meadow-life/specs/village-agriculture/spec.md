@@ -19,3 +19,13 @@ Runa SHALL be able to bring Mosgrim’s turnip variety to village farmers in Riv
 - **THEN** a farmer tills and sows using one mixed seed, grows the crop for the ordinary field duration and carries it to the gate
 - **AND** restoring the trip delivers exactly one serving and one mixed seed without grain
 - **AND** the existing field choices and policies remain available on desktop and phone layouts
+
+### Requirement: Reach the field visibly
+
+A harvester leaving a crowded hall SHALL reach the ripe plot visibly before carrying its grain.
+
+#### Scenario: Morning departure through a group
+
+- **WHEN** a resident takes the market morning harvest while neighbours wait outside the hall
+- **THEN** the worker reaches the plot on foot and departs with the sheaf without displacing stationary neighbours
+- **AND** local spacing leaves the job schedule and deposit unchanged

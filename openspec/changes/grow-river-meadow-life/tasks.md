@@ -935,3 +935,4 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 
 - [ ] Day 1 Establish a single dawn checkpoint with eight named residents and verify both branches in the simulation. Trace the harvest, payments, road, guest, supper and rest.
 - [ ] Day 2 Follow the same day in the packaged player with controls and without intervention. Compare the eight residents, evening, night and recovered outcomes with matched evidence.
+- [ ] Day 3 Reproduce and correct the trapped harvester. Verify visible arrival and departure in both branches, check standing neighbours, movement and delivery, and inspect play.

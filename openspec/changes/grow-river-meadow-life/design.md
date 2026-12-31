@@ -467,3 +467,7 @@ Record elapsed packaged automation time from Play and time on the settlement clo
 Use one same-build checkpoint before the morning harvest on market day. Prepare eight adults, enough homes and food for a guest, a ripe field and the timber Runa will need before the fork. Disclose all preparation. Serialise once and start both branches from the same bytes. In the control, issue no orders, visits or changes to the village. In the other branch, repair the Willows landing, visit Yrsa during market hours, trade a personal log for boards, confirm a useful stretch of road and invite the waiting guest. Keep the ordinary walking rules for roads.
 
 Observe each of the original eight by stable identity during work, around supper and at night. Identify the harvester and record a real delivery. Follow the visitor to a bed. Compare public and personal property, dinner and the quiet hours. Time may advance in batches, but the normal simulation chooses work, routes and social activity. No forced work states, weather changes, restocking or teleports after the fork.
+
+### Leaving the hall for a harvest
+
+Trace the visible position as well as the logical route. Address trapping in the local spacing pass. Preserve the movement limit, walls, stationary residents, route, payments and tick deadlines. Check the original crowded departure in both forks and inspect the field and the return load in play.
