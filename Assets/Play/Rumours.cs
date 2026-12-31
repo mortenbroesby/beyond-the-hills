@@ -10,7 +10,7 @@ namespace Hills
         bool investigating;
         Clue CurrentClue => town.Lead(rumour);
         static string Mystery(Secret kind) => kind switch {
-            Secret.Netters=>"Reedbank", Secret.HerbWood=>"Violet Wood", Secret.Rune=>"The pine stone", Secret.Chest=>"The red coffer", Secret.Ruins=>"Ancient ruins",
+            Secret.Ford=>"Alder Ford", Secret.Netters=>"Reedbank", Secret.HerbWood=>"Violet Wood", Secret.Rune=>"The pine stone", Secret.Chest=>"The red coffer", Secret.Ruins=>"Ancient ruins",
             Secret.Orchard=>"Wild orchard", Secret.Falls=>"Silver Falls", Secret.Lookout=>"Ruined watchtower", _=>"The lost cabin" };
         static string ParcelName(Clue clue) => clue.Amount+" "+clue.Loot.ToString().ToLowerInvariant();
 
@@ -297,6 +297,46 @@ namespace Hills
             return (memory=="" ? "" : memory+"\n")+$"{season} · {forecast}\n{tip}";
         }
 
+        bool DiscoveryWalk(float left,float y,bool known,bool near)
+        {
+            bool ready=town.GuidingHero && town.CanArrangePack && !town.BuildingStop && !paused;
+            if(!near)
+            {
+                if(Button(left,y+249,306,ready ? known ? "Walk there" : "Follow the rumour" :
+                    !town.GuidingHero ? "Guide Runa first" : paused ? "Resume the clock first" : "Finish your current action",true,ready,16)) FollowLead();
+            }
+            return ready;
+        }
+
+        void FordCard(float x,float y,bool known,bool near,bool done)
+        {
+            float left=x+13;
+            Label(x+57,y+45,218,46,known ? "Alder Ford" : "The broken span",19,true,Gold);
+            string story=town.Ford switch {
+                FordChoice.Repair=>$"{town.FordSeason} · You used a plank to mend the crossing. The far bank is open.",
+                FordChoice.Salvage=>$"{town.FordSeason} · You saved a plank. "+(town.Bridges.Contains(Town.FordRow) ?
+                    "The village built a new bridge here." : "The village can build here again."),
+                _=>"Only the first boards remain. Spend 1 pack plank to cross, or take 1 plank and leave open water."
+            };
+            Label(left,y+94,306,103,story,16,true);
+            bool ready=DiscoveryWalk(left,y,known,near);
+            if(near && !done)
+            {
+                string issue=town.FordRepairIssue();
+                bool repair=Button(left,y+204,306,issue ?? "Repair · 1 pack plank",true,ready && issue==null,16);
+                bool room=town.Workers[town.Controlled].Room(Good.Plank)>0;
+                if((repair || Button(left,y+255,306,room ? "Salvage 1 plank" : "Make room in your pack",true,ready && room,16)) &&
+                    town.DecideFord(repair ? FordChoice.Repair : FordChoice.Salvage))
+                {
+                    Map();
+                    world.Refresh(0,true);
+                    Notice(Save() ? repair ? "Alder Ford is open" : "+1 plank in your pack" : "Could not save this discovery");
+                    return;
+                }
+            }
+            if(Button(left,y+312,306,near && !done ? "Leave for later" : "Close",size:16)) Back();
+        }
+
         void DiscoveryCard(float x,float y,Secret kind,bool known,bool near,bool done)
         {
             float left=x+13;
@@ -313,13 +353,8 @@ namespace Hills
                 _=>"Violet flowers grow beneath the firs. Take seeds now or learn to make 2 remedies from each herb harvest."
             };
             Label(left,y+94,306,103,story,16,true);
-            bool ready=town.GuidingHero && town.CanArrangePack && !town.BuildingStop && !paused;
-            if(!near)
-            {
-                if(Button(left,y+249,306,ready ? known ? "Walk there" : "Follow the rumour" :
-                    !town.GuidingHero ? "Guide Runa first" : paused ? "Resume the clock first" : "Finish your current action",true,ready,16)) FollowLead();
-            }
-            else if(!done)
+            bool ready=DiscoveryWalk(left,y,known,near);
+            if(near && !done)
             {
                 string take=nets ? town.SoloJourney ? "Take 1 fish" : "Carry 1 fish home" : "Take 3 mixed seeds";
                 bool room=nets ? !town.SoloJourney || town.PersonalFish<int.MaxValue : town.MixedSeeds<=int.MaxValue-3;
@@ -350,6 +385,11 @@ namespace Hills
             Label(x+10,y+8,312,35,$"Valley rumours   ·   {rumour+1} / {town.LeadCount}",17,true,Gold);
             if(Button(x+10,y+47,46,"‹",size:24)) { ReadRumour((rumour+town.LeadCount-1)%town.LeadCount); return; }
             if(Button(x+276,y+47,46,"›",size:24)) { ReadRumour((rumour+1)%town.LeadCount); return; }
+            if(kind==Secret.Ford)
+            {
+                FordCard(x,y,known,near,done);
+                return;
+            }
             if(kind is Secret.HerbWood or Secret.Netters)
             {
                 DiscoveryCard(x,y,kind,known,near,done);

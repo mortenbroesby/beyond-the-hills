@@ -149,7 +149,7 @@ namespace Hills
         {
             if(!HallReady || !Known(x,z) || !Inside(x,z) || AcrossRiver(x,z) || RiverStrip(x,z) || Road(x,z))
                 return false;
-            if(Math.Abs(x-RiverX(z))<=DeckReach(z) && (Bridges.Contains(z) || BridgeBuilder?.PickupZ==z)) return false;
+            if(Math.Abs(x-RiverX(z))<=DeckReach(z) && ReservedDeck(z)) return false;
             var area=StepArea(x,z);
             if(SiteIn(area,true) || PlotIn(area) || PatchIn(area)) return false;
             foreach(var place in Places) if(place.X==x && place.Z==z) return false;

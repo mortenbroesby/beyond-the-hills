@@ -342,7 +342,7 @@ namespace Hills
             foreach(var (root,area,tree) in groves)
             {
                 int x=Town.Parent(area.GX),z=Town.Parent(area.GZ);
-                bool approach=(town.Bridges.Contains(z) || town.BridgeBuilder?.PickupZ==z) && Abs(x-town.RiverX(z))<=town.DeckReach(z);
+                bool approach=town.ReservedDeck(z) && Abs(x-town.RiverX(z))<=town.DeckReach(z);
                 bool framing=town.BuildingStop && Town.InParcel(x,z,town.BuildX,town.BuildZ);
                 bool bank=town.Bank(x,z);
                 bool show=!approach && !framing && (bank ? !town.SaunaDeck(x,z) : !town.Occupied(area));
@@ -572,7 +572,7 @@ namespace Hills
 
         readonly Dictionary<(int stage,int reach,float start,float end),Mesh> decks=new();
         int spans,deckStage=-1,workRow;
-        Transform bridgeWork;
+        Transform bridgeWork,fordRemains;
 
         Transform Span(string label,int z,int stage)
         {
@@ -590,6 +590,14 @@ namespace Hills
 
         void Crossings()
         {
+            if(town.FordBroken && !fordRemains && town.Known(town.RiverX(Town.FordRow)-town.DeckReach(Town.FordRow),Town.FordRow-1))
+                fordRemains=Span("Broken span",Town.FordRow,1);
+            if(fordRemains && !town.FordBroken)
+            {
+                Destroy(fordRemains.gameObject);
+                fordRemains=null;
+                RefreshGroves();
+            }
             if(spans<town.Bridges.Count) RefreshGroves();
             while(spans<town.Bridges.Count) Span("Bridge",town.Bridges[spans++],3);
             var worker=town.BridgeBuilder;
