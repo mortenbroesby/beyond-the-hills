@@ -340,7 +340,7 @@ Use the surveyed trail twelve tiles beyond the ruined watchtower. Reach its far 
 
 Check the connection from the far end through the tower approach to the finished hall gate at dispatch. On a continuous route the new trip takes 200 ticks instead of 400. If access is blocked use the old route. Preserve the route chosen and remaining time through reload and role changes. Keep both regional offers, craft prerequisite, supper and project protections, daily limit and cancellation. The player can inspect the difference at the tower and in Offers. The ordinary merchant stays available if the pass is left alone. No combat or new terrain art.
 
-A 20 Hz simulation at the game’s 5/6 clock advances 400 ticks in 24 seconds at 1×. Use SimulationClock.NormalSeconds for the skiff and merchant forecasts and countdowns. Correct prior timing notes and repeat the player captures. Keep the actual tick counts intact.
+At the [approved slower pace](../ease-valley-time/design.md), 400 ticks take 36 seconds at 1×. Preserve this pace when adjusting construction or replay expectations. Use SimulationClock.NormalSeconds for the skiff and merchant forecasts and countdowns. Correct prior timing notes and repeat the player captures. Keep the actual tick counts intact.
 
 ### A local action at the pass
 

@@ -114,5 +114,5 @@ Harbour timers SHALL use the same normal-speed clock as regional trade.
 
 #### Scenario: Working trip and one-way freight
 - **WHEN** a player compares the skiff orders and checks after 100 ticks of a round trip
-- **THEN** a full round trip is 24 seconds at 1×, 18 seconds remain after 100 ticks and a one-way crossing takes 12 seconds
+- **THEN** a full round trip is 36 seconds at 1×, 27 seconds remain after 100 ticks and a one-way crossing takes 18 seconds
 - **AND** the clock correction leaves cargo and simulation timing unchanged
