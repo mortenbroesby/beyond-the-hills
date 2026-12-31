@@ -13,7 +13,7 @@ namespace Hills
         public int FirSeeds => 1;
     }
 
-    public enum Secret { Rune, Cabin, Chest, Ruins, Orchard, Falls, Lookout, HerbWood, Netters }
+    public enum Secret { Rune, Cabin, Chest, Ruins, Orchard, Falls, Lookout, HerbWood, Netters, Ford }
     public enum HerbChoice { None, Seeds, Study }
     public enum RuinOutcome { Open, Bread, Empty, Compass }
     public readonly struct Clue
@@ -32,7 +32,7 @@ namespace Hills
 
     public partial class Town
     {
-        public const int MaxLeads=9;
+        public const int MaxLeads=10;
         public int LeadCount => OpenMeadow ? MaxLeads : 4;
         public bool AppleSeedling,SilverFly,LookoutSurveyed,ToolSalvaged;
         public RuinOutcome Ruin;
@@ -100,6 +100,11 @@ namespace Hills
             leads=new Clue[LeadCount];
             for(int i=0;i<LeadCount;i++)
             {
+                if(i==9)
+                {
+                    leads[i]=new Clue(Secret.Ford,RiverX(FordRow)-DeckReach(FordRow),FordRow-1,Good.None,0);
+                    continue;
+                }
                 if(i==8)
                 {
                     leads[i]=new Clue(Secret.Netters,NettersX,NettersZ,Good.None,0);
@@ -160,7 +165,7 @@ namespace Hills
             Secret.Ruins => Ruin!=RuinOutcome.Open, Secret.Chest => TreasureTaken,
             Secret.Orchard => AppleSeedling, Secret.Falls => SilverFly,
             Secret.Lookout => LookoutSurveyed, Secret.HerbWood => HerbLesson!=HerbChoice.None,
-            Secret.Netters => NetGift!=NetOffer.None, _ => false
+            Secret.Netters => NetGift!=NetOffer.None, Secret.Ford => Ford!=FordChoice.None, _ => false
         };
 
         public bool Discover(Secret kind)

@@ -63,7 +63,7 @@ namespace Hills
 
         public bool FishingBank(int x,int z) => Known(x,z) && !Water(x,z) && !AcrossRiver(x,z) &&
             (SeaDistance(x,z)==1 || (RiverDistance(x,z)==1 &&
-                (Math.Abs(x-RiverX(z))>DeckReach(z) || (!Bridges.Contains(z) && BridgeBuilder?.PickupZ!=z))));
+                (Math.Abs(x-RiverX(z))>DeckReach(z) || !ReservedDeck(z))));
 
         // Skip occupied decks. Prefer the same bank
         // so a nearby hut never needs a detour across the bridge.

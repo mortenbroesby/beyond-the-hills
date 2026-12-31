@@ -3,8 +3,41 @@ using System.Collections.Generic;
 
 namespace Hills
 {
+    public enum FordChoice { None, Repair, Salvage }
+
     public partial class Town
     {
+        public const int FordRow=-41;
+        public FordChoice Ford;
+        public int FordDay;
+        public Season FordSeason => SeasonOn(FordDay);
+        public bool FordBroken => OpenMeadow && Ford==FordChoice.None;
+
+        public bool ReservedDeck(int row) => FordBroken && row==FordRow || Bridges.Contains(row) || BridgeBuilder?.PickupZ==row;
+
+        public string FordRepairIssue()
+        {
+            if(!FordBroken || !OnFoot || !AtSecret(Secret.Ford)) return "Visit Alder Ford as Runa";
+            if(Workers[Controlled].Count(Good.Plank)==0) return "Need 1 plank in your pack";
+            return DeckIssue(FordRow);
+        }
+
+        public bool DecideFord(FordChoice choice)
+        {
+            if(!FordBroken || !OnFoot || !AtSecret(Secret.Ford)) return false;
+            var w=Workers[Controlled];
+            if(choice==FordChoice.Repair)
+            {
+                if(FordRepairIssue()!=null) return false;
+                w.Spend(Good.Plank,1);
+                OpenDeck(FordRow);
+            }
+            else if(choice!=FordChoice.Salvage || !w.Add(Good.Plank)) return false;
+            Ford=choice;
+            FordDay=Day;
+            return true;
+        }
+
         public List<int> Bridges=new();
         public const int BridgeTicks=80;
         public Worker BridgeBuilder => Workers.Find(w=>w.Task==Work.Bridge);
@@ -69,6 +102,7 @@ namespace Hills
 
         bool NearBridge(GridFootprint area)
         {
+            if(FordBroken && area.Overlaps(BridgeApproach(FordRow))) return true;
             foreach(int row in Bridges) if(area.Overlaps(BridgeApproach(row))) return true;
             return BridgeBuilder is Worker builder && area.Overlaps(BridgeApproach(builder.PickupZ));
         }
@@ -83,7 +117,7 @@ namespace Hills
                 OpenMeadow && (approach.Overlaps(Yard(NettersX,NettersZ,Kind.Fishery)) ||
                     approach.Overlaps(Yard(MillX,MillZ)) ||
                     !PartRecovered && approach.Overlaps(Yard(PartX,PartZ))) ||
-                Sites.Exists(s=>approach.Overlaps(Yard(s.X,s.Z,s.Kind,s.Facing))) ||
+                Sites.Exists(s=>approach.Overlaps(Yard(s.X,s.Z,PlotKindFor(s),s.Facing))) ||
                 Dismantling.Exists(s=>approach.Overlaps(Yard(s.X,s.Z,s.Kind,s.Facing))) ||
                 Machines.Exists(m=>MachineSize(m.Kind)>1 && approach.Overlaps(m.Area));
         }
@@ -106,6 +140,12 @@ namespace Hills
         public string BridgeSiteIssue(int z)
         {
             if(!HallReady) return "Build the village hall first";
+            if(FordBroken && z>=FordRow-1 && z<=FordRow+1) return "Inspect Alder Ford first";
+            return DeckIssue(z);
+        }
+
+        string DeckIssue(int z)
+        {
             if(!BridgeChannel(z)) return "Choose a straight reach with dry banks";
             if(Bridges.Exists(row=>Math.Abs(row-z)<2)) return "Too close to a bridge";
             if(Poles.Exists(p=>p.Z==z && Math.Abs(p.X-RiverX(z))<=DeckReach(z))) return "Move the pole off the deck";
@@ -189,15 +229,20 @@ namespace Hills
             w.Revision=-1;
         }
 
+        void OpenDeck(int row)
+        {
+            Bridges.Add(row);
+            if(OpenMeadow) Reveal(RiverX(row),row,DeckReach(row)+1);
+            MapRevision++;
+        }
+
         void FitBridge(Worker w,ref TickChanges changes)
         {
             if(!Walk(w,w.PickupX,w.PickupZ)) return;
             w.Status="Building the bridge";
             if(--w.Timer>0) return;
-            Bridges.Add(w.PickupZ);
-            if(OpenMeadow) Reveal(RiverX(w.PickupZ),w.PickupZ,DeckReach(w.PickupZ)+1);
+            OpenDeck(w.PickupZ);
             changes.BridgeCompleted=true;
-            MapRevision++;
             w.Cargo=Good.None;
             Today.Consume(Good.Plank);
             w.GoHome();
@@ -206,8 +251,13 @@ namespace Hills
         public bool ValidBridges()
         {
             if(Bridges==null || Bridges.Count>Width) return false;
+            if(!Enum.IsDefined(typeof(FordChoice),Ford) ||
+                (Ford==FordChoice.None ? FordDay!=0 : !OpenMeadow || FordDay<1 || FordDay>Day) ||
+                Ford==FordChoice.Repair && !Bridges.Contains(FordRow) ||
+                FordBroken && NearYard(FordRow)) return false;
             var rows=new HashSet<int>();
-            bool Add(int z) => BridgeChannel(z) && !NearYard(z) && (!HarbourStarted || !CutsChannel(z)) && rows.Add(z) && !rows.Contains(z-1) && !rows.Contains(z+1);
+            bool Add(int z) => BridgeChannel(z) && (!FordBroken || Math.Abs(z-FordRow)>=2) && !NearYard(z) &&
+                (!HarbourStarted || !CutsChannel(z)) && rows.Add(z) && !rows.Contains(z-1) && !rows.Contains(z+1);
             foreach(int z in Bridges) if(!Add(z)) return false;
             int builders=0;
             foreach(var w in Workers)

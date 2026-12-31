@@ -235,3 +235,7 @@ Decisions 05, 11, 16, 20, 22 and 27. In a woodland clearing Runa can take seed h
 ### The Netters at Reedbank
 
 Decisions 05, 08, 11, 19, 20 and 27. Meet a fishing community on a straight bank. Runa can take one fish home for supper or learn a quicker knot. Keep the two-tile bridge margin around the new hut, even before discovery.
+
+### The broken crossing at Alder Ford
+
+Decisions 03, 05, 11, 12, 16, 20, 24 and 27. Let Runa restore a ruined bridge with a personal plank or recover a plank from its timbers and leave open water. Enforce the owner's two-tile margin before discovery as well as after repair.

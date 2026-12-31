@@ -475,7 +475,12 @@ namespace Hills
                 if(!town.Known(clue.X,clue.Z)) continue;
                 if(!secrets[i])
                 {
-                    if(clue.Kind==Secret.Netters)
+                    if(clue.Kind==Secret.Ford)
+                    {
+                        var stone=secrets[i]=Root("Alder Ford",clue.X,clue.Z);
+                        Draw("Bank stone",Keep(new BuildingModel().Waystone(true)),solidSurface,stone);
+                    }
+                    else if(clue.Kind==Secret.Netters)
                     {
                         var hut=secrets[i]=FinishedBuilding(Kind.Fishery,clue.X,clue.Z);
                         hut.name="Reedbank";

@@ -43,7 +43,7 @@ namespace Hills
                 t.Priority < 0 || (!t.SeekingHome && t.Priority>=t.Sites.Count)) return false;
             if(!t.ValidHelp() || !t.ValidReel() || !t.ValidOpening() || (t.SoloJourney && overview) || !Enum.IsDefined(typeof(Difficulty),t.Mode) ||
                 (t.Mode==Difficulty.Hard && t.PackedSupper) ||
-                (!t.HallReady && ((!t.SeekingHome && t.Sites.Count!=1 && !(t.InvitationSent && t.Sites.Count==2 && t.Sites[1].PersonalHome)) || t.Bridges.Count!=0 || t.BridgeBuilder!=null)) ||
+                (!t.HallReady && ((!t.SeekingHome && t.Sites.Count!=1 && !(t.InvitationSent && t.Sites.Count==2 && t.Sites[1].PersonalHome)) || t.Bridges.Count!=(t.Ford==FordChoice.Repair ? 1 : 0) || t.BridgeBuilder!=null)) ||
                 (!t.OpenMeadow && t.Mode==Difficulty.Easy && (!t.HallReady || !t.Bridges.Contains(t.CrossingZ)))) return false;
             return true;
         }

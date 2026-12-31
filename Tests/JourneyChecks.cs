@@ -269,7 +269,7 @@ static class JourneyChecks
                     t.Survey=survey;
                     continue;
                 }
-                if(kind is Secret.Rune or Secret.Ruins or Secret.HerbWood or Secret.Netters) continue;
+                if(kind is Secret.Rune or Secret.Ruins or Secret.HerbWood or Secret.Netters or Secret.Ford) continue;
                 if(kind==Secret.Chest)
                 {
                     Check(t.SearchSecret(kind,null),"open camp chest");
@@ -285,12 +285,12 @@ static class JourneyChecks
                 if(kind==Secret.Lookout) Check(revision!=t.DiscoveryRevision,"lift the fog");
                 if(kind==Secret.Falls) Check(t.CatchMargin==Town.ReelMargin+1,"fly benefit");
             }
-            Check(places.Count==9 && SettlementCheckpoint.Accepts(t,false),"save nine places");
+            Check(places.Count==10 && SettlementCheckpoint.Accepts(t,false),"save ten places");
             t=Restore(t);
             Check(t.SilverFly && t.AppleSeedling && t.LookoutSurveyed && t.ToolSalvaged &&
                 Array.Exists(t.Workers[t.Player].Slots,s=>s.Tool==Gear.Hammer && s.Fit==Fitting.Brass),"bring discoveries home");
         }
-        Console.WriteLine($"Nine landmarks, 216 route legs, longest {longest/20f:F1}s.");
+        Console.WriteLine($"Ten landmarks, 240 route legs, longest {longest/20f:F1}s.");
     }
 
     static void SoloTrails()

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+if(args.Contains("--alder-ford")) { FordChecks.Run(); return; }
 if(args.Contains("--netters")) { NetterChecks.Run(); return; }
 if(args.Contains("--herb-wood")) { HerbWoodChecks.Run(); return; }
 if(args.Contains("--stone-circle")) { StoneCircleChecks.Run(); return; }
@@ -79,6 +80,7 @@ RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;
 RiverReachChecks.Run();
 HarbourChecks.Run();
+FordChecks.Run();
 NetterChecks.Run();
 HerbWoodChecks.Run();
 StoneCircleChecks.Run();
