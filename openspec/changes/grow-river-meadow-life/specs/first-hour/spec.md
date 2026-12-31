@@ -73,3 +73,22 @@ The marked pass SHALL offer a voluntary return walk from the hall with an availa
 - **WHEN** Runa waits at the pass for longer than the ordinary idle delay during a return walk
 - **THEN** waiting on the map advances the guest without assigning Runa automatic work in either role
 - **AND** cancellation or expiry restores ordinary eligibility for idle help
+
+### Requirement: Read a seasonal stone circle
+
+The River Meadow stone circle SHALL offer a local weather reading and keep a single valley-wide choice through changes of season.
+
+#### Scenario: An unclaimed circle
+- **WHEN** Runa follows the clue, inspects the stones and leaves
+- **THEN** the seasonal clue and local reading match the real calendar including the next seven days across season and year boundaries
+- **AND** no gift is claimed and no action changes the weather
+
+#### Scenario: Two histories for one circle
+- **WHEN** Runa takes a loose stone or opens a view beyond the mist
+- **THEN** only the chosen gift takes effect and its day is recorded once
+- **AND** no space or an already charted horizon leaves the corresponding choice unavailable without recording a visit as a gift
+
+#### Scenario: A different season
+- **WHEN** Runa follows the journal back to the circle after the season changes and a same-build reload
+- **THEN** both branches remember the chosen gift and original season alongside the new local reading
+- **AND** no repeat or alternate gift is possible and a missing, future or unearned choice date fails validation

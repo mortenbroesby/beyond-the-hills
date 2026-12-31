@@ -51,6 +51,19 @@ namespace Hills
         }
 
         public RuneGift Rune;
+        public int RuneDay;
+        public Season RuneSeason => SeasonOn(RuneDay);
+
+        public (int days,Weather weather)? CircleReading()
+        {
+            if(!OpenMeadow || !AtRune) return null;
+            for(int offset=1;offset<=7;offset++)
+            {
+                var weather=WeatherOn(Day+offset);
+                if(weather!=Weather.Clear) return (offset,weather);
+            }
+            return (0,Weather.Clear);
+        }
         public bool CabinSearched,TreasureTaken;
         Clue[] leads;
         int trailSeed;
@@ -238,6 +251,7 @@ namespace Hills
             else if(gift==RuneGift.Sight && CanReadHorizon) Reveal(VistaX,RuneZ,10);
             else return false;
             Rune=gift;
+            RuneDay=Day;
             return true;
         }
 

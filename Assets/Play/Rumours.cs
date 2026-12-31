@@ -14,6 +14,12 @@ namespace Hills
             Secret.Orchard=>"Wild orchard", Secret.Falls=>"Silver Falls", Secret.Lookout=>"Ruined watchtower", _=>"The lost cabin" };
         static string ParcelName(Clue clue) => clue.Amount+" "+clue.Loot.ToString().ToLowerInvariant();
 
+        void ReadRumour(Secret kind)
+        {
+            for(int i=0;i<town.LeadCount;i++)
+                if(town.Lead(i).Kind==kind) { ReadRumour(i); return; }
+        }
+
         void ReadRumour(int index=-1)
         {
             if(index<0)
@@ -275,6 +281,22 @@ namespace Hills
             if(Button(x+13,y+312,306,done ? "Close" : "Leave for later",size:16)) Back();
         }
 
+        string CircleStory()
+        {
+            string season=town.CurrentSeason.ToString();
+            string memory=town.Rune==RuneGift.None ? "" :
+                town.Rune==RuneGift.Sight ? $"{town.RuneSeason} · You lifted the mist." :
+                $"{town.RuneSeason} · You took the loose stone.";
+            if(town.CircleReading() is not { } reading)
+                return memory=="" ? $"{season} · A ring of stones surrounds a carved pine. Read the weather there and choose one gift." :
+                    memory+"\nReturn to read the weather.";
+            string forecast=reading.days==0 ? "Seven clear days ahead" :
+                reading.days==1 ? $"{reading.weather} tomorrow" : $"{reading.weather} in {reading.days} days";
+            string tip=reading.weather==Weather.Rain ? "Try for trout at midday in the rain." :
+                reading.weather==Weather.Snow ? "Check firewood before the snow." : "Try for trout at dawn.";
+            return (memory=="" ? "" : memory+"\n")+$"{season} · {forecast}\n{tip}";
+        }
+
         void RumourCard()
         {
             var clue=CurrentClue;
@@ -307,7 +329,9 @@ namespace Hills
                 "The carving has faded. The village remembers the land you saw." :
                 "The loose stone is gone. The carving has fallen silent." :
                 "Already searched. A resident found "+ParcelName(clue)+" here.";
-            Label(x+17,y+97,298,79,story,17);
+            bool circle=kind==Secret.Rune && town.OpenMeadow;
+            if(circle) story=CircleStory();
+            Label(x+17,y+97,298,79,story,circle ? 16 : 17);
             float left=x+13;
             if(near && !done && kind==Secret.Rune)
             {
@@ -328,10 +352,10 @@ namespace Hills
                     clue.X<from ? "west" : "east";
                 bearing+=" of "+origin;
                 Label(left,y+178,306,59,cabin && done && town.LanternCount()==0 ?
-                    "A lantern waits inside" : done ? "Discovery complete" : near ?
+                    "A lantern waits inside" : circle && done ? "The stone circle" : done ? "Discovery complete" : near ?
                     cabin ? "The door is open" : "Inside · "+ParcelName(clue) :
                     (known ? "Discovered" : "In the mist")+"  ·  "+bearing,16,true,Gold);
-                if(!near && (!done || cabin))
+                if(!near && (!done || cabin || circle))
                 {
                     bool ready=town.CanArrangePack && !paused;
                     if(Button(left,y+249,306,ready ? known ? "Walk there" : "Follow the rumour" :

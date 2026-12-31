@@ -223,3 +223,7 @@ Decisions 03, 14, 19 and 27. After opening Rowan Pass the player can put the vil
 ### A wait is occupied time
 
 The early-arrival player replay stalled at the pass. Closing the journal lets time run, but the normal idle delay can send Runa fishing before the neighbour arrives. Protect the meeting without disabling everyday help.
+
+### The pine stone through the seasons
+
+Decisions 05, 11, 16, 22 and 27. Make the existing ring of stones useful to revisit. Preserve the choice of a loose stone or a view beyond the mist. A player at the circle can read the season and the next change of weather, and following a clue back later reveals how their choice has aged. No change to world art, weather, the economy or the other leads.

@@ -469,7 +469,7 @@ The [merchant](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b39
 
 ### Rowan Pass
 
-As Runa, bring one log in your pack. Open **Journal → River lamp → Explore rumours** and turn to the last rumour. Follow it to the [ruined watchtower](captures/RowanPass/Tower.jpg). Select the tower, survey the valley and choose **Walk to Rowan Pass**.
+As Runa, bring one log in your pack. Open **Journal → River lamp → Explore rumours** and find the ruined watchtower. Follow the clue to the [tower](captures/RowanPass/Tower.jpg). Select the tower, survey the valley and choose **Walk to Rowan Pass**.
 
 At the far end choose **Inspect pass** above the work controls. [Mark the pass](captures/RowanPass/Choice.jpg) with the log or leave it for another day. You can do this before founding a village. Once you have a hall and a river craft, compare [the ordinary road](captures/RowanPass/OldRoad.jpg) with [the marked pass](captures/RowanPass/Relay.jpg) in Offers. Each new order checks the route through the tower to the hall. If access is blocked, the merchant takes the old road. An order already underway keeps its route.
 
@@ -543,16 +543,22 @@ In a [River Meadow trial](openspec/changes/preview-bridge-savings/tasks.md) the 
 
 ### Follow a rumour
 
-Guide **Runa** and open **Journal → River lamp → Explore rumours**. Use the arrows to read four leads and choose **Follow the rumour**. Runa walks there. You can also find the sites yourself by exploring uncharted land on the starting side of the river. Walking reveals terrain. It never picks a reward.
+Guide **Runa** and open **Journal → River lamp → Explore rumours**. Use the arrows to browse the leads and choose **Follow the rumour**. Runa walks there. You can also find the sites yourself by exploring uncharted land on the starting side of the river. Walking reveals terrain. It never picks a reward.
 
 | What you find | What to do |
 | --- | --- |
-| [The pine stone](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/TrailRune.png) | Choose **Read carving**. [Reveal land beyond or take one stone](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/RuneChoice.png). This choice is shared by the valley. |
+| [The pine stone](captures/StoneCircle/Ring.jpg) | Choose **Read carving** to [reveal land beyond or take one stone](captures/StoneCircle/Choice.jpg). This choice is shared by the valley. |
 | [The red coffer](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/TrailChest.png) | Inspect the treasure, then decide whether to take the parcel into your pack. |
 | [The lost cabin](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/TrailCabin.png) | Choose **Visit cabin** at the door, then **Search chest**. This ruin provides no housing. |
 | [The ancient ruins](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/TrailRuins.png) | Guide Runa to the fourth lead and choose **Investigate vault** or [**Enter gem mine**](#the-gem-mine). You can do both in either order. |
 
 A new valley rolls the positions, first three clues’ order and supplies. A parcel contains bread, grain, stone or a plank. Leave and return if your pack is full. A saved game keeps the same finds. Any resident can finish the first three leads, once each per valley. Return to the hall to share your supplies.
+
+### The seasonal stone circle
+
+Look for a carved pine within a ring of stones. Read the carving to find the next rain or snow in the coming seven days. Rain brings trout out at midday. **Leave for later** keeps both gifts available, provided you have space for stone and there is still land to reveal.
+
+After choosing, use **Walk there** from [the journal](captures/StoneCircle/MistTrail.jpg) to visit again. The circle remembers whether you [took the stone](captures/StoneCircle/StoneSummer.jpg) or [lifted the mist](captures/StoneCircle/MistSummer.jpg) and when. The weather reading changes with the days. The gift is given once.
 
 ### The gem mine
 
