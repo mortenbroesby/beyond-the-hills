@@ -52,6 +52,12 @@ namespace Hills
                 Check(Save(),"checkpoint");
                 StartValley(saved);
             }
+            void ResumeMorning()
+            {
+                Resume();
+                Check(town.Day==2 && !town.MoonUp && town.Phase=="Morning","daylight after reload");
+                Debug.Log($"MEADOW MORNING {scenario} {town.Hour:00}:{town.Minute:00} sunrise={town.SunriseHour:00}:00");
+            }
             void Capture(string name)
             {
                 toast="";
@@ -73,8 +79,8 @@ namespace Hills
                 {
                     if(step==7)
                     {
-                        Resume();
-                        Check(town.Day==2 && !town.SupperPromised && town.SeekingHome && town.Timber==1,"free morning");
+                        ResumeMorning();
+                        Check(!town.SupperPromised && town.SeekingHome && town.Timber==1,"free morning");
                         GuestAction("Actions");
                         GuestAction("Gather");
                         GuestAction("Fish");
@@ -146,8 +152,11 @@ namespace Hills
                 if(step==5)
                 {
                     Advance(Town.DaySeconds-town.DayTick*.05f);
-                    Resume();
-                    Check(town.Day==2 && Yard().Complete && Yard().Logs>0 && town.LastSupper==town.LastDiners,"working yard");
+                    // The calendar rolls over at 03:00, before the spring sunrise.
+                    Advance((town.SunriseHour-town.Hour)*(Town.DaySeconds/24));
+                    ResumeMorning();
+                    Check(town.Hour==town.SunriseHour && town.Minute==0,"sunrise");
+                    Check(Yard().Complete && Yard().Logs>0 && town.LastSupper==town.LastDiners,"working yard");
                     Capture("Dawn");
                 }
                 if(step==6)
