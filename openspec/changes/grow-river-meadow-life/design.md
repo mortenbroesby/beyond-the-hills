@@ -413,3 +413,5 @@ Use the real timber chain and the same gates, stock, workers, tools and clock fo
 ### A sawyer off the grid · 6.2.2
 
 Use the same mill, crew and two logs from a shared checkpoint. Identify the actual sawyer and follow that villager by face into construction. Compare a staffed cut with a motor and the same setup with an automatic feeder. Use existing grid and building controls. Interrupt a staffed cut and check its slower manual finish. Interrupt a partial feeder cycle, save and restore while stopped and preserve the log and cutting position. Reconnect for the remaining work, collect output, then recover idle equipment and cut by hand. Count every log, plank, component and refund, including hauler cargo. Keep the two-tile margin on bridges. No change to grid priority, rates or recipes.
+
+The motor panel currently reports no supply during a staffed cut and hides feeder progress while waiting. Show the current operator and hand fallback, or the percentage held while the feeder waits. Preserve the millwright drive, idle, paused, missing-input and collection states. Keep the existing panel, equipment prices and confirmations.

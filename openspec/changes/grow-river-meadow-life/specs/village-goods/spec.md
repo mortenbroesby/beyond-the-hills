@@ -164,3 +164,7 @@ The village SHALL retain the assigned work, timber and equipment through grid ch
 - **WHEN** a feeder loses power mid-cut and the checkpoint is restored
 - **THEN** it waits with the log and elapsed work intact until power returns
 - **AND** the player can recover idle equipment once and return to staffed work after collecting the boards
+
+#### Scenario: Inspect interrupted work
+- **WHEN** a player opens the drive panel after losing power
+- **THEN** a staffed treadle identifies who continues the cut and an interrupted feeder shows how much work is held and how to resume

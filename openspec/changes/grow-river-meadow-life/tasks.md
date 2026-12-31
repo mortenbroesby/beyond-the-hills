@@ -857,3 +857,4 @@ Mac windows at 1280×720, 390×844 and 844×390 passed. Desktop `bridge-margin` 
 
 - [ ] Power 1 Compare the sawyer and feeder through outage, checkpoint, reconnection, hauling, refunds and manual finish. Follow the released worker to another job.
 - [ ] Power 2 Walk both paths in the packaged player with ordinary power and staffing controls. Inspect the work, compare stock and verify M6.
+- [ ] Power 3 Distinguish hand fallback from held feeder progress in the drive panel. Inspect both after restore at three sizes with the surrounding controls.
