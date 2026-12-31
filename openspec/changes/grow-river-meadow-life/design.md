@@ -365,3 +365,9 @@ Use the pine stone and its existing ring in River Meadow. Keep the two permanent
 Append Violet Wood after the watchtower without consuming random numbers for prior leads. Use the existing discovery footprint, walking approach and selection. Dress the clearing with the existing herb and tree meshes at their game scale. Compare views around the clearing. Preserve walking lanes, bridge exclusions, the first seven leads and non-Meadow journeys.
 
 The two outcomes are exclusive. Collecting seeds uses the mixed garden seed stock, as for a wild patch. The seed heads disappear. Studying leaves the flowers in place and changes the yield of garden herbs at handoff. The skill is permanent. It never credits remedies before delivery or changes growth, seed return, an unrelated crop or the mine lesson. Show the real amount when planting, carrying and receiving. Keep the visit day and outcome through founding, handoff and recovery. Let the player return from the journal to inspect either outcome after a season.
+
+### Reedbank beside a fishable reach
+
+Append a ninth lead without moving prior destinations. Place the existing fisher hut, drying rack and fishers at a dry, walkable approach beside a known fishing spot once reached. Protect the yard through the same bridge exclusion used for village construction and save validation. Keep the skiff channel clear.
+
+Give Runa the same physical custody as a skiff catch. A solo fish goes to her camp supply, a village fish travels home in her hands. The alternative saves 20 simulation ticks on Runa's shore casts, including at full skill. Leave ordinary hut work, fishing skill, reeling, species and delivery unchanged. Record the day and one choice. Let the player inspect, leave, decide and follow the journal back next season. Compare all bearings and both openings.

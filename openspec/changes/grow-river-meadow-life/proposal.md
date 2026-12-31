@@ -231,3 +231,7 @@ Decisions 05, 11, 16, 22 and 27. Make the existing ring of stones useful to revi
 ### Violet Wood
 
 Decisions 05, 11, 16, 20, 22 and 27. In a woodland clearing Runa can take seed heads for three mixed seeds now or study the flowering herbs so future herb deliveries make two remedies instead of one. Walking in, inspecting or leaving keeps both choices open. Give a solo explorer a reason to remember the wood when founding later.
+
+### The Netters at Reedbank
+
+Decisions 05, 08, 11, 19, 20 and 27. Meet a fishing community on a straight bank. Runa can take one fish home for supper or learn a quicker knot. Keep the two-tile bridge margin around the new hut, even before discovery.
