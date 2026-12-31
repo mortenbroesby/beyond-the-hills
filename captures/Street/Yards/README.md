@@ -1,5 +1,7 @@
 # At the edge of the village
 
+These views record the first trial at `727cf318`. For the revised trial see [Washing between showers](../../Yards/Washing/README.md).
+
 The little woodpile sits below the side window facing the hall. On the second street look for a short fence and pale laundry between the lit windows. Open an image to inspect the full frame. Compare the [close views](../../Yards/README.md) and [original street rotation](../README.md).
 
 | Current | Trial |

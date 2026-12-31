@@ -489,3 +489,7 @@ Limit the new meshes to a proof journey. Use the existing fitted household trans
 ### Matched street and yard runs
 
 Use the same ProofMac binary for the original street and a second run with the trial meshes on occupied cottages. Keep the two existing villages, motion blocks, simulation times and camera turns. Warm the cached meshes before timing, check that they remain present and exclude capture work from the samples. Compare the discovery texture at the same camera and sunrise across motion settings. Include a wide view of the known bank, its mist and the unrevealed ground without changing the saved extent of discovery. Maintain the [lighting and mist direction](../../../art-direction.md) and the existing ground treatment. This evidence does not authorise ordinary rendering changes.
+
+### Drying outdoors
+
+Use the existing household palette and one or two towels according to occupancy. Let the address choose among three arrangements without adding simulation state. Reuse the same folded cloth, hems, pegs and line. Keep permanent fittings on the fitted structure. Show the washing only in clear daylight using the village calendar, independent of electric power and motion settings. Prove a return to the same dry arrangement after a shower, snowfall and night. Compare the street and both approaches with the previous trial. Keep all changes within the proof build.

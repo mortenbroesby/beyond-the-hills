@@ -1022,3 +1022,10 @@ The paired winters ended with 5/6 fed and a fire versus 6/6 fed without a fire. 
 - [x] Lane 2 Compare three Mac layouts, motion settings and frame intervals. Show the visibility limits and leave adoption and final acceptance open.
 
 **Lane 1–2 evidence.** [At the edge of the village](../../../captures/Street/Yards/README.md) compares the original and fitted streets in one Unity 6000.3.31f1 ProofMac build. `street` and `yard-street` passed at 1280×720, 390×844 and 844×390. Replayed `bridge-margin` at 1280×720. Each of the six runs recorded 88 frames across eight bearings. The wider dawn views show the same discovery boundary with drift stopped. Family laundry repeats and remains out at night. Of 768 measured frame intervals, 766 exceeded 33.3 ms. No physical phone or Web run. Ordinary play still uses the original ground and homes. Owner choices, integration and final comparison remain open.
+
+### Washing within the yard trial
+
+- [x] Wash 1 Separate washing from permanent fittings and vary placement by home. Check vacancy, sharing and covered rows.
+- [x] Wash 2 Compare the same neighbours in clear weather, rain, snow, powered and unpowered night, and clear daylight again. Check three layouts and both motion settings before seeking adoption.
+
+**Wash 1–2 evidence.** [Washing between showers](../../../captures/Yards/Washing/README.md) shows the revised trial. Unity 6000.3.31f1 ProofMac `wash-day` and `yards` passed at 1280×720, 390×844 and 844×390. The dry view returned byte for byte at all eight bearings per layout. Replayed `yard-street` and `bridge-margin` at 1280×720. The address selects among three arrangements, so other homes can repeat a pattern. This is a visual response to fixed weather samples. No new resident task or ordinary player change. Adoption remains open.
