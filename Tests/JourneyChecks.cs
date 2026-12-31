@@ -26,7 +26,9 @@ static class JourneyChecks
             Check(t.GatheringDay==0 && !t.ChooseDirection(Pathway.Craft),"wait for ten");
             int first=0,guests=0;
             int seconds=(int)(3600*SimulationClock.ClockRate);
-            for(int i=1;i<=seconds;i++)
+            // Retain the original growth window even when one real hour ends earlier.
+            int window=planner==1 ? Math.Max(2000,seconds) : seconds;
+            for(int i=1;i<=window;i++)
             {
                 t.Tick(1);
                 if(t.GatheringDay!=0 && first==0)
@@ -39,9 +41,10 @@ static class JourneyChecks
                 {
                     t=Restore(t);
                     Check(SettlementCheckpoint.Accepts(t,planner>=0),"hour checkpoint "+mode+" "+planner);
+                    if(i==seconds)
+                        Console.WriteLine($"First hour {mode} plan {planner} day {t.Day} residents {t.Villagers} fed {t.LastSupper} gathering {t.GatheringDay} after {SimulationClock.NormalSeconds(first*20)}s guests {guests}");
                 }
             }
-            Console.WriteLine($"First hour {mode} plan {planner} day {t.Day} residents {t.Villagers} fed {t.LastSupper} gathering {t.GatheringDay} after {SimulationClock.NormalSeconds(first*20)}s guests {guests}");
             if(planner<0) Check(t.SeekingHome && t.Workers.Count==1 && t.GatheringDay==0,"independent hour");
             if(planner!=1) continue;
             Check(first>0 && guests==2 && !t.Gathering,"first gathering pair");
