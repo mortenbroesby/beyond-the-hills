@@ -879,3 +879,9 @@ Mac windows at 1280×720, 390×844 and 844×390 passed. Desktop `bridge-margin` 
 **District 1 evidence.** `dotnet run -c Release --project Tests -- --district` forks seed 9 at the post. With workplaces and stock staged, two residents reached fishing stories at tick 1981 and copper samples at 2418 on day one. Harvest dancing and merchant meetings started at 498 and timber songs at 541 on day two. The checks include rejected fifth sales with stock left, food movement, staffing, a leadership change during a gathering, a return to a tie, first celebration priority and checkpoint rejection. The player controls and architecture comparison remain open.
 
 **Districts 2–3 acceptance.** [Five futures on the same plot](../../../captures/Districts/README.md) records the supplies, sale amounts, architecture, guests and checkpoint boundaries. Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `-valleyScenario districts` and `dock` at 1280×720, 390×844 and 844×390. Both post lists, the modal board and its footer stay together. The phone joystick base stays at the lower-left edge through rest, drag and release before and after founding. Desktop `bridge-margin`, `mill-queue` and `recovery` passed. No hardware phone or Web run. Next is 7.1.2, tracking a building tradition from newcomer through apprentice to workshop.
+
+### 7.1.2 · Green shingles
+
+- [ ] Roof 1 · Teach on shared completion, record both faces on a subsequent bakery, validate saves and test eligibility, timing, credit and recovery.
+- [ ] Roof 2 · Show the learned technique and workshop record, reuse the existing green shingles and compare ordinary and taught roofs in the packaged player.
+- [ ] Roof 3 · Follow the orchard family through admission, shared work and a later bakery. Check both roles, phone layouts, bearings, reload and ordinary baking. Publish the evidence.

@@ -264,3 +264,7 @@ As mayor I want to know what a motor changes, what a feeder frees the sawyer to 
 ## M7.1.1 · A name earned at the post
 
 Let decisions 07–09, 13 and 15 show through five different skylines, cargoes and outings from one Meadow. Count goods that actually leave a founded village with the matching workplace. Keep the existing first gathering and its gifts independent.
+
+## M7.1.2 · Green shingles
+
+Make cultural exchange visible through a familiar working building (07, 08, 13, 15). Today the square admits a travelling carpenter and apprentice, a first building teacher is remembered, and the bakery always uses the same roof. Let a carpenter teach a technique on a real construction crew. Let a later bakehouse show who passed it on.
