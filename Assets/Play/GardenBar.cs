@@ -504,9 +504,10 @@ namespace Hills
                 bool pass=place.Kind==Secret.Lookout && town.AtPass;
                 if(!pass && !town.AtSecret(place.Kind)) continue;
                 bool salvage=place.Kind==Secret.Chest && town.OpenMeadow && !town.ToolSalvaged;
-                if(!pass && !salvage && place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind)) continue;
+                bool circle=town.OpenMeadow && place.Kind==Secret.Rune;
+                if(!pass && !salvage && !circle && place.Kind!=Secret.Ruins && town.ClaimedSecret(place.Kind)) continue;
                 if(available && WorkKey(x)) return;
-                if(place.Kind==Secret.Lookout && available)
+                if((place.Kind==Secret.Lookout || circle) && available)
                 {
                     x=DockLeft+DockWidth-232;
                     y=(WideDock ? H-80 : Mathf.Min(H-150,KitAction.y))-102;

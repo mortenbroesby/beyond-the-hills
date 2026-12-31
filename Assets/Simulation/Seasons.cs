@@ -15,7 +15,8 @@ namespace Hills
             day<=YearDays/2 ? (day-1)*2 : day-1+YearDays/2;
         public int Year => 1+CalendarIndex(Day)/YearDays;
         public int SeasonLength => ShortFirstYear && Year==1 ? SeasonDays/2 : SeasonDays;
-        public Season CurrentSeason => (Season)(CalendarIndex(Day)/SeasonDays%4);
+        Season SeasonOn(int day) => (Season)(CalendarIndex(day)/SeasonDays%4);
+        public Season CurrentSeason => SeasonOn(Day);
         public int SeasonDay => (Day-1)%SeasonLength+1;
         public int DaysToChange => SeasonLength+1-SeasonDay;
         public Season NextSeason => (Season)(((int)CurrentSeason+1)%4);
@@ -88,7 +89,7 @@ namespace Hills
 
         Weather WeatherOn(int day)
         {
-            var season=(Season)(CalendarIndex(day)/SeasonDays%4);
+            var season=SeasonOn(day);
             int showers=season==Season.Summer ? 2 : season==Season.Spring ? 4 : 5;
             if((day*7+1)%13>=showers) return Weather.Clear;
             return season==Season.Winter ? Weather.Snow : Weather.Rain;

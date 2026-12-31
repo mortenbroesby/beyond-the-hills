@@ -61,7 +61,8 @@ namespace Hills
                     (t.Depth>0 && t.HasTarget) || (t.MiningTicks>0 && t.MiningYield==0)) return false;
             }
             if(!t.OpenMeadow && (t.ToolSalvaged || t.LookoutSurveyed || t.AppleSeedling || t.SilverFly) ||
-                t.ToolSalvaged && !t.TreasureTaken || !Enum.IsDefined(typeof(RuneGift),t.Rune)) return false;
+                t.ToolSalvaged && !t.TreasureTaken || !Enum.IsDefined(typeof(RuneGift),t.Rune) ||
+                (t.Rune==RuneGift.None ? t.RuneDay!=0 : t.RuneDay<1 || t.RuneDay>t.Day || !t.Known(t.RuneX,t.RuneZ))) return false;
             for(int i=0;i<t.LeadCount;i++)
             {
                 var clue=t.Lead(i);
