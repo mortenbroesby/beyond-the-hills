@@ -192,7 +192,7 @@ namespace Hills
             void CheckPainting(string name,string words)
             {
                 RefreshScreen();
-                Require(InFilm && artLayer.Query<UnityEngine.UIElements.Label>().ToList().Exists(l=>l.text.Contains(words)),name);
+                Require(InFilm && artLayer.Query<UnityEngine.UIElements.Label>().ToList().Exists(l=>l.text.Contains(words) && l.style.color.value.a==1),name);
                 int beat=RiverBeatAt(filmTime);
                 var sheet=memories[beat/3];
                 Require(sheet && sheet.width==(upright ? 1536 : 1024) && sheet.height==(upright ? 1024 : 1536),"wrong sheet "+name);
@@ -230,12 +230,13 @@ namespace Hills
                     Require(InFilm && saved!=null,"missing film or first save");
                     break;
                 case 2:
-                    RunFilm(2);
+                    // Sample the added full-opacity reading time near the end of each caption.
+                    RunFilm(5.7f);
                     RefreshScreen();
                     Require(hitLayer.Q<ScreenAction>("Skip")==null,"Skip before interaction");
                     CheckPainting("Childhood","summers"); break;
                 case 3:
-                    RunFilm(6);
+                    RunFilm(12.5f-filmTime);
                     var corner=new UnityEngine.Vector2(W-48,26);
                     TrackFilmInput(corner,true,false,true);
                     RefreshScreen();
@@ -245,13 +246,13 @@ namespace Hills
                     Require(InFilm && hitLayer.Q<ScreenAction>("Skip")!=null,"tap reveal");
                     CheckPainting("Farewell","first snow"); break;
                 case 4:
-                    RunFilm(6);
+                    RunFilm(19.25f-filmTime);
                     RefreshScreen();
                     Require(hitLayer.Q<ScreenAction>("Skip")==null,"Skip timeout");
                     CheckPainting("Flood","Eleven winters"); break;
-                case 5: RunFilm(6); CheckPainting("Letter","left too"); break;
-                case 6: RunFilm(6); CheckPainting("Drawing","She hadn’t"); break;
-                case 7: RunFilm(6); CheckPainting("Journey","came home"); break;
+                case 5: RunFilm(25.5f-filmTime); CheckPainting("Letter","left too"); break;
+                case 6: RunFilm(30.75f-filmTime); CheckPainting("Drawing","She hadn’t"); break;
+                case 7: RunFilm(35.5f-filmTime); CheckPainting("Journey","came home"); break;
                 case 8: RunFilm(1.6f); Shot("Bend"); break;
                 case 9:
                     RunFilm(InkTime+.1f-filmTime);
@@ -309,7 +310,9 @@ namespace Hills
                     BeginRiver();
                     Require(!InFilm,"reduced"); reduced=false; break;
                 case 19:
-                    BeginRiver(); RunFilm(38);
+                    BeginRiver(); RunFilm(39.24f);
+                    Require(InFilm,"early handoff");
+                    RunFilm(.02f);
                     Require(!InFilm && panel==Panel.Map && town.Unread(Letter.Signe) && !town.SupperPromised,"optional mail");
                     float before=town.Workers[town.Player].X;
                     town.Tick(.25f,-1,0);

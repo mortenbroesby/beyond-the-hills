@@ -22,11 +22,11 @@ namespace Hills
         // Frame positions are fractions of the spare picture outside the crop.
         static readonly (float at,string line,float from,float to,Vector2 start,Vector2 end)[] RiverBeats={
             (0,"Signe and I would spend entire\nsummers drawing the village\nwe’d build one day.",.88f,1,new(.5f,.94f),new(.5f,1)),
-            (5.5f,"But I wanted to see what lay\nbeyond the hills. “Back by the\nfirst snow,” I promised.",1,.66f,new(.5f,.52f),new(.48f,.12f)),
-            (11.5f,"Eleven winters passed. A flood\ntook the mill wheel. One by one,\nthe families left.",.86f,.99f,new(.31f,.29f),new(.65f,.48f)),
-            (17.5f,"“Runa, I think it’s time I left too.\nDo you remember the village\nwe drew?”",.99f,.89f,new(.47f,.18f),new(.5f,.26f)),
-            (23,"I’d forgotten all about it.\nShe hadn’t.",1,.92f,new(.5f,.54f),new(.45f,.68f)),
-            (29.5f,"So I came home.",.83f,1,new(.32f,.89f),new(.44f,.98f))
+            (6.25f,"But I wanted to see what lay\nbeyond the hills. “Back by the\nfirst snow,” I promised.",1,.66f,new(.5f,.52f),new(.48f,.12f)),
+            (13,"Eleven winters passed. A flood\ntook the mill wheel. One by one,\nthe families left.",.86f,.99f,new(.31f,.29f),new(.65f,.48f)),
+            (19.75f,"“Runa, I think it’s time I left too.\nDo you remember the village\nwe drew?”",.99f,.89f,new(.47f,.18f),new(.5f,.26f)),
+            (26,"I’d forgotten all about it.\nShe hadn’t.",1,.92f,new(.5f,.54f),new(.45f,.68f)),
+            (32.75f,"So I came home.",.83f,1,new(.32f,.89f),new(.44f,.98f))
         };
 
         static int RiverBeatAt(float time)
@@ -51,7 +51,7 @@ namespace Hills
                 pad+spareY*centre.y+Min(spareY,height*.35f)*travel.y,width,height);
         }
 
-        const float InkTime=34;
+        const float InkTime=37.5f;
         const float RevealTime=InkTime+.25f;
         const float RunningTime=RevealTime+1.5f;
         bool InFilm=>riverFilm.IsValid();

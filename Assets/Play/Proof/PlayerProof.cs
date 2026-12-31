@@ -3114,7 +3114,7 @@ namespace Hills
                 "public-stores" => (0,30),
                 "architecture" => (0,23),
                 "phone" => (0,14), "today" => (0,13),
-                "lantern-night" => (0,26), "river-opening" => (0,21), "river-film" => (0,720),
+                "lantern-night" => (0,26), "river-opening" => (0,21), "river-film" => (0,Mathf.CeilToInt(RunningTime*20)+5),
                 "skiff-flat" or "skiff-hills" => (0,3),
                 "targets" => (0,28),
                 "mail" => (0,21),
