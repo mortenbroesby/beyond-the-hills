@@ -359,3 +359,9 @@ Return to the map to wait because rumour cards pause the simulation. Treat a sto
 ### Stone circle · first of six places
 
 Use the pine stone and its existing ring in River Meadow. Keep the two permanent, mutually exclusive gifts. Give the player a seasonal reason to visit even after the gift. At the stones, read the first rain or snowfall over the coming seven days, using the same calendar and weather function as the valley. Offer a specific use for the reading, such as a wet midday trout trip, and distinguish rain from snow. Nobody receives supplies for viewing the forecast. Record the day a gift was accepted so a later visit can contrast that season with the present. The journal keeps a route back to the quiet stones. Route nearby actions for the stone and pass by landmark kind so more leads cannot redirect them. Earlier generic scenarios retain their four leads.
+
+### A medicinal woodland on the home bank
+
+Append Violet Wood after the watchtower without consuming random numbers for prior leads. Use the existing discovery footprint, walking approach and selection. Dress the clearing with the existing herb and tree meshes at their game scale. Compare views around the clearing. Preserve walking lanes, bridge exclusions, the first seven leads and non-Meadow journeys.
+
+The two outcomes are exclusive. Collecting seeds uses the mixed garden seed stock, as for a wild patch. The seed heads disappear. Studying leaves the flowers in place and changes the yield of garden herbs at handoff. The skill is permanent. It never credits remedies before delivery or changes growth, seed return, an unrelated crop or the mine lesson. Show the real amount when planting, carrying and receiving. Keep the visit day and outcome through founding, handoff and recovery. Let the player return from the journal to inspect either outcome after a season.
