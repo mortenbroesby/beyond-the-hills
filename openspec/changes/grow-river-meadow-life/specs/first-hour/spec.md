@@ -129,7 +129,7 @@ Both River Meadow openings SHALL offer a visit to the Netters without changing t
 - **WHEN** Runa accepts the fish
 - **THEN** one fish joins her solo supplies or travels in her hands to the hall, surviving recovery on the road
 - **WHEN** she learns the knot instead
-- **THEN** her shore casts take one second less at the same skill and still yield one catch with ordinary practice and delivery
+- **THEN** her ordinary shore casts take 20 fewer ticks (1.2 seconds at 1×) at the same skill and still yield one catch with ordinary practice and delivery
 
 #### Scenario: Returning to the Netters
 - **WHEN** Runa returns after founding, a season change or same-build recovery
