@@ -946,3 +946,8 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 - [x] Calendar 3 Repeat in ProfileWeb using cold browser launches. Inspect matched views, compare outcomes and document limitations.
 
 **Calendar 1–3 evidence.** [A week, a full village and the last winter supper](../../../captures/Calendar/README.md) records the six matched states, 18 player views, prepared history and supplies. Run `dotnet run -c Release --project Tests -- --calendar` and `node Tools/calendar.cjs mac`, then `node Tools/calendar.cjs web` against the local ProfileWeb build. The 24 launches cover both Unity 6000.3.31f1 performance players at 1280×720, 390×844 and 844×390. Recovered and continued records matched across both platforms and all sizes. Each resumed trial confirmed rollback from a foreign head and refusal with both slots foreign. Erik kept Marta’s post for seven days, all 32 neighbours ate and retained their homes, and one diner missed the final winter supper before thaw. The winter uses the six-person no-trade fixture. The week begins with a prepared graduate. [The earlier family journey](../../../captures/Generations/README.md) covers growing up. Desktop Chrome uses phone-sized viewports with touch emulation. No hardware phone or deployment. Final story audit remains open.
+
+### Existing street · 4.2
+
+- [ ] Street 1 Record matched River Meadow and powered street views through eight bearings. Check occupancy, calendar, seasonal colour, rain, snow, lamps and blackout.
+- [ ] Street 2 Compare motion settings and frame cost in the player. Record limits and present the existing entrances with the plan for trial details. Leave final comparisons for after the yard work.
