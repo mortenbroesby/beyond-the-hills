@@ -138,12 +138,13 @@ namespace Hills
             byDoor.Clear();
             if(opening<.5f) return;
             var inverse=Quaternion.Inverse(doorFacing);
-            float across=HalfWidth*CutawayUnit+.32f,along=HalfDepth*CutawayUnit+1.05f;
+            float across=HalfWidth*CutawayUnit+.32f,along=HalfDepth*CutawayUnit+.55f;
             void Check(Transform root)
             {
                 if(!root || !root.gameObject.activeInHierarchy) return;
                 var p=inverse*(root.position-roomOrigin);
-                if(Abs(p.x)>across || Abs(p.z)>along) return;
+                if((Abs(p.x)>across || Abs(p.z)>along) &&
+                    (p-thresholdFeet*CutawayUnit).sqrMagnitude>1.8f*1.8f) return;
                 root.GetComponentsInChildren(false,figureParts);
                 foreach(var part in figureParts)
                 {
