@@ -41,5 +41,15 @@ ProofMac b229d5e2 passed river-opening at 390×844, 844×390 and 1280×720. Comp
 
 ## Reading time
 
-- [ ] 14. Extend all six full-opacity intervals, preserve the reveal and check the recording length and handoff boundary.
-- [ ] 15. Run the packaged opening at desktop and both phone sizes. Inspect the added reading time, Skip, bypasses and the return to play.
+- [x] 14. Extend all six full-opacity intervals, preserve the reveal and check the recording length and handoff boundary.
+- [x] 15. Run the packaged opening at desktop and both phone sizes. Inspect the added reading time, Skip, bypasses and the return to play.
+
+Unity 6000.3.31f1 ProofMac at 2aa6bbb6 passed `river-opening` from Play → River Meadow → Start as Runa. The six captions were at full opacity at 5.70, 12.50, 19.25, 25.50, 30.75 and 35.50 seconds. Each sample falls in the extra reading time relative to that painting’s start. The film was still active at 39.24 seconds and had handed back control by 39.26 seconds. The valley clock stayed still through the film. Signe’s letter remained unread.
+
+| Window | Caption during extra time | Return to play |
+| --- | --- | --- |
+| 390×844 | [Farewell with Skip at top right](../../../captures/Promise/Reading/390-Farewell.jpg) | [Stick beside the field kit](../../../captures/Promise/Reading/390-Playable.jpg) |
+| 844×390 | [Signe’s letter](../../../captures/Promise/Reading/844-Letter.jpg) | [Stick at bottom left](../../../captures/Promise/Reading/844-Playable.jpg) |
+| 1280×720 | [Flood](../../../captures/Promise/Reading/1280-Flood.jpg) | [Mouse layout](../../../captures/Promise/Reading/1280-Playable.jpg) |
+
+All 18 caption views fit. Tap and pointer reveal, timeout, Skip during a painting and during the dissolve, restore, reduced motion and village bypass passed. The stationary landing passed `skiff-flat` at 844×390 and `skiff-hills` at 390×844. The 640×360 `river-film` recording advances in 0.05 second steps for 790 frames. Frame 784 still shows the bank alone. The controls appear on frame 785 (39.25 seconds). These are player timeline checks. Human reading speed, physical touch, audio and WebGL were not tested.
