@@ -55,7 +55,7 @@ namespace Hills
                 s.Status="Headquarters";
                 changes.HallCompleted=true;
             }
-            ConstructionWork.Release(Workers,w.SiteIndex,OpenMeadow && FoundedVillage ? s : null);
+            ConstructionWork.Release(Workers,w.SiteIndex,Day,OpenMeadow && FoundedVillage ? s : null);
         }
 
         public string ShingleLesson(Worker builder) => builder.ShingleTeacher!=0 ?
@@ -176,7 +176,7 @@ namespace Hills
             site.Status=worker.Name+" building";
         }
 
-        public static void Release(List<Worker> workers,int finished,Site meadowSite=null)
+        public static void Release(List<Worker> workers,int finished,int day,Site meadowSite=null)
         {
             // Snapshot skill before anyone learns or leaves this crew.
             Worker teacher=null;
@@ -198,6 +198,7 @@ namespace Hills
                 if(builder.SiteIndex!=finished) continue;
                 if(builder.Task==Work.Processing)
                 {
+                    if(builder.Born!=0 && builder.FirstBuildDay==0) builder.FirstBuildDay=day;
                     if(teacher!=null && !builder.Adventurer && builder.Practice[(int)Gear.Hammer]<Worker.Trained)
                     {
                         if(meadowSite!=null && teacher.Carpenter && builder.ShingleTeacher==0)

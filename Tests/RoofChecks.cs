@@ -53,21 +53,21 @@ static class RoofChecks
             var workers=new List<Worker>{a,b,carrier};
             if(reverse) workers.Reverse();
             var site=new Site{Kind=Kind.Bakery,Complete=true};
-            ConstructionWork.Release(workers,1,site);
+            ConstructionWork.Release(workers,1,day:1,meadowSite:site);
             Check(site.RoofBuilder==2 && site.RoofTeacher==8,"stable active graduate");
         }
         var mentor=Builder(1);
         mentor.Practice[(int)Gear.Hammer]=Worker.Trained;
         var local=Builder(0);
         var crew=new List<Worker>{mentor,local};
-        ConstructionWork.Release(crew,1,new Site{Kind=Kind.Bakery,Complete=true});
+        ConstructionWork.Release(crew,1,day:1,meadowSite:new Site{Kind=Kind.Bakery,Complete=true});
         Check(local.BuildingTeacher==2 && local.ShingleTeacher==0,"ordinary mentor");
         var carpenter=Builder(2);
         carpenter.Carpenter=true;
         carpenter.Practice[(int)Gear.Hammer]=Worker.Trained;
         local.Task=Work.Processing;
         local.SiteIndex=1;
-        ConstructionWork.Release(new List<Worker>{carpenter,local},1,new Site{Kind=Kind.Cottage,Complete=true});
+        ConstructionWork.Release(new List<Worker>{carpenter,local},1,day:1,meadowSite:new Site{Kind=Kind.Cottage,Complete=true});
         Check(local.BuildingTeacher==2 && local.ShingleTeacher==3,"keep first mentor");
     }
 

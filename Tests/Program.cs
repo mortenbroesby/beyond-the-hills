@@ -16,6 +16,7 @@ if(args.Contains("--stone-circle")) { StoneCircleChecks.Run(); return; }
 if(args.Contains("--rowan-pass")) { PassChecks.Run(); return; }
 if(args.Contains("--harbour")) { HarbourChecks.Run(); return; }
 static int[] Snapshot(Town t) => Enum.GetValues<Good>().Select(t.Available).ToArray();
+if(args.Contains("--household")) { FamilyChecks.Run(); return; }
 if(args.Contains("--trail-family")) { TrailFamilyChecks.Run(); return; }
 if(args.Contains("--smith-lesson")) { SmithLessonChecks.Run(); return; }
 if(args.Contains("--mill-rounds")) { MillStoryChecks.Run(); return; }

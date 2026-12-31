@@ -268,3 +268,7 @@ Let decisions 07–09, 13 and 15 show through five different skylines, cargoes a
 ## M7.1.2 · Green shingles
 
 Make cultural exchange visible through a familiar working building (07, 08, 13, 15). Today the square admits a travelling carpenter and apprentice, a first building teacher is remembered, and the bakery always uses the same roof. Let a carpenter teach a technique on a real construction crew. Let a later bakehouse show who passed it on.
+
+### Follow a household into the building trade (7.2.1)
+
+Under decisions 08, 09, 13 and 19 let a founder see a local child grow into a builder and explicitly hand a named post to that generation. Keep the existing compressed childhood, work rules and supper accounts. Retirement is voluntary and leaves the elder in the village.
