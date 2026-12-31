@@ -12,6 +12,8 @@ Keep Unity, the independent simulation and orthographic camera with four isometr
 
 ## Progress
 
+[A day in River Meadow](changes/grow-river-meadow-life/tasks.md#story-evidence-before-art-selection) follows eight residents from their first building lesson through supper, winter and succession. The [ground comparison](../captures/MeadowPlaces/README.md) and [household yards](../captures/Yards/README.md) await art direction. The [street comparison](../captures/Street/README.md) also records slow frames on the Intel Mac.
+
 [First 30 minutes on a phone](changes/redesign-first-thirty-minutes/study.md) · Selected [targeting policy](changes/redesign-first-thirty-minutes/design.md#selected-interaction) and [playtest gates](changes/redesign-first-thirty-minutes/tasks.md) for both starts. The first playable pass covers the personal action dock, Today and village project previews. Physical phone and newcomer acceptance remain open.
 
 [Resting villagers](changes/archive/2026-12-29-animate-neighbour-greetings/tasks.md) breathe and shift their weight independently while waiting or meeting at a cottage or the square. Reduced motion keeps their stance quiet.

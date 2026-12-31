@@ -961,3 +961,57 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 - [x] Yard 3 Present matched Mac views on desktop and phone layouts with the reference and limits. Keep adoption separate.
 
 **Yard 1–3 evidence.** [A wash line and a winter stack](../../../captures/Yards/README.md) compares both homes and a staffed cut. Unity 6000.3.31f1 ProofMac `yards` passed at 1280×720, 390×844 and 844×390. Replayed `saw-feed`, `home-life` and `bridge-margin` at 1280×720. The vertex check caught an overhanging growth ring. Matched captures exposed buried logs on slopes. Corrected the ring, kept low fittings off the bank, moved the chip tray straps between rollers and checked the sawyer at the handle mid-cut. Trial only. Keep 4.2.1 and 4.2.2 open for selection, integration and final comparison.
+
+## Story evidence before art selection
+
+This is an interim check for 8.2.2 at [55f702c1](https://github.com/mortenbroesby/beyond-the-hills/commit/55f702c14a5d9277f8933bbfa9e606e9141c4be5). It leaves the acceptance boxes above unchanged. Follow the links in each row for controls, setups, other window sizes and limitations. The [issue](https://github.com/mortenbroesby/beyond-the-hills/issues/528) links the delivery PRs.
+
+| Story | What to look for | Packaged player evidence |
+|---|---|---|
+| 1.1 | Marta learns twice as much beside Erik, with the same bill. | [Alone and paired](#player-replay-for-123) |
+| 1.2 | She names her teacher and they walk together. | [Conversation and walk](#player-replay-for-123) |
+| 2.1 | A wish changes into a memory of the actual outing. | [Wishes](#verification-order-for-21) |
+| 2.2 | Follow work, the rainy visit, supper and the way home. | [Household day](#verification-order-for-22) |
+| 2.3 | The cousins settle into the completed cottage and keep their belongings. | [Move and restore](#verification-order-for-23) |
+| 3.1 | Trace the sheaf to supper and distinguish a stalled bench from a working one. | [Paused transfers](#checks-within-312) and [workplace comparisons](#busy-village-within-w4) |
+| 3.2 | Inspect the carrier, cancel the shortcut and compare a later delivery after building it. | [Cause](#delivery-inspection-within-321), [route](#shortcut-comparison-within-3223) and [bridge clearance](#bridge-clearance-detour-within-m3) |
+| 4.1 | Open. Compare grass, gravel, water and paths at the same bearings. | [Current and trial ground](../../../captures/MeadowPlaces/README.md) |
+| 4.2 | Open. Compare occupied streets through weather and a blackout, then inspect the trial fittings. | [Light and timing](../../../captures/Street/README.md) and [yards](../../../captures/Yards/README.md) |
+| 5.1 | Return with a working mill agreement, a taught trade, a crop and a family. Compare the freight and travel routes. | [Rounds](#repeated-journeys-within-511), [smith](#smith-friendship-and-apprenticeship-within-512), [turnips](#mosgrims-turnips-within-512), [cousins](#the-orchard-family-within-512), [harbour and pass](#harbour-and-pass-within-513), [return](#equipped-return--player-acceptance) |
+| 5.2 | Compare choices on a seasonal revisit to each place. | [Circle](#stone-circle--521-and-522), [wood](#violet-wood--521-and-522), [Reedbank](#reedbank--521-and-522), [ford](#alder-ford--521-and-522), [abbey](#birch-abbey--521-and-522), [Snowstead](#snowstead--521-and-522) |
+| 6.1 | Spend the same timber reserve differently and compare the two winters. | [Forecast](#timber-comparison--611) and [consequences](#two-winters--612) |
+| 6.2 | Compare matched deliveries, a staffed cut, automatic feed and loss of power. | [Mill queue](#the-mill-queue--621) and [sawyer](#a-sawyer-off-the-grid--622) |
+| 7.1 | Compare five districts and follow green shingles to a later workshop. | [Districts](../../../captures/Districts/README.md) and [apprentice](../../../captures/Shingles/README.md) |
+| 7.2 | Follow the graduates and the handover, then reconcile stocks after regional trade. | [Generations](../../../captures/Generations/README.md) and [Snowstead](../../../captures/SnowTrade/README.md) |
+| 8.1 | Compare both openings and two versions of the same eight-person day. | [First half hour](../../../captures/FirstHalfHour/README.md) and [market day](../../../captures/MarketDay/README.md) |
+| 8.2 | Open. Check recovery and rejection across builds. Repeat the final audit after the art decisions. | [Calendar and recovery](../../../captures/Calendar/README.md) |
+
+### What the current build establishes
+
+- Checked the 70 PRs that changed this checklist through #683. Their merge commits match the history of remote main. Each final PR head passed simulation, coverage and replay. The 17 story boxes and eight milestone boxes match [#528](https://github.com/mortenbroesby/beyond-the-hills/issues/528). The bridge request remains a separate check outside the 37 epic tasks.
+- Ran `dotnet run -c Release --project Tests`. [Orientation checks](../../../Tests/OrientationChecks.cs) cover every building kind in four orientations and include separate cases for each build order. In the player the blocked plan says “Leave 2 tiles by the bridge”. Moving the same cottage out of the margin permits building. Runa then walks across the deck.
+- In `teacher`, Marta had 1/3 building practice alone and 2/3 with Erik. In `bread-count`, 124 paused transfers ended at tick 3400 with 20 loaves made and four served. Fourteen were stored, one in transit and one at the bakery. In `shortcut`, the next two-stone trip took 8.7 seconds against 18.9 seconds before construction.
+- Rechecked the [calendar run](../../../captures/Calendar/README.md) from #681. All 24 launch logs contain the expected pass records. Six Mac and Web records match byte for byte, including 32/32 fed after the crowded supper and 5/6 in the depleted winter. All 18 recovery launches recorded fallback and foreign rejection. Changes under Assets since that run through #683 are proof-only. These checks reuse the recorded builds.
+- The player runs exercise scripted controls, prepared states and inspection views as detailed above. They do not measure a new player's unaided discovery time or establish performance on physical phones. All 384 sampled rain intervals exceeded 33.3 ms on the Intel Iris Plus Graphics 640 Mac. The [earlier frame comparison](#busy-village-within-w4) found a similar interval with the world hidden. The cause remains unresolved.
+- Before closing, record the owner's ground and yard choices. Integrate the selected work, check the crossing again and repeat the final street review including dawn mist, motion and timing. Recheck the accepted build, update the issue, sync the canonical specs and repair links after archiving.
+
+### Repeating the desktop audit
+
+The Unity 6000.3.31f1 ProofMac build from #683 matched the source on main at 55f702c1. All 73 launches below exited successfully and printed `VALLEY SCENARIO PASS` with the requested name. Use the [Mac proof command](../../../README.md#build-and-check) once per name at 1280×720 with a separate output directory. For example, append `-valleyScenario teacher -screen-width 1280 -screen-height 720 -screen-fullscreen 0`. Use the separate Calendar runner above for the cold starts.
+
+| Check | Scenario names |
+|---|---|
+| Teaching and households | `teacher`, `wish`, `household-day`, `travelling-family` |
+| Food | `food-cart`, `grain-bind`, `bread-work`, `supper-plates`, `bread-count` |
+| Workplaces | `trade-contacts`, `workshop-stops`, `furnace-contacts`, `outdoor-work`, `service-work`, `trestle`, `yard-stops`, `millstory`, `mill-yard` |
+| Orders and public services | `winding`, `fuel-rack`, `boiler-rack`, `carrot-lift`, `potato-lift`, `public-stores`, `haul-bay`, `home-fittings`, `barrel-sauna`, `power-signals`, `busy-shift` |
+| Delivery and placement | `trace-supply`, `trace-load`, `shortcut`, `bridge-margin` |
+| Mill, forge, farm and family | `mill-rounds`, `smith-lesson`, `ember-turnips`, `trail-family` |
+| Travel and trade | `solo-harbour`, `rowan-pass`, `solo-pass`, `solo-return`, `freight`, `river-orders`, `solo-orders`, `harbour`, `return-walk` |
+| Six places from both starts | `solo-circle`, `solo-wood`, `solo-netters`, `solo-ford`, `solo-abbey`, `solo-snow`, `stone-circle`, `violet-wood`, `netters`, `alder-ford`, `abbey`, `snowstead` |
+| Winter and mill capacity | `timber-plan`, `two-winters`, `mill-queue`, `sawyer` |
+| Districts and generations | `districts`, `shingles`, `succession`, `exchange` |
+| Ordinary starts and market day | `opening-mill`, `opening-knot`, `quiet-camp`, `quiet-yard`, `market-day` |
+| Recovery and controls | `recovery`, `dock` |
+
+The paired winters ended with 5/6 fed and a fire versus 6/6 fed without a fire. The two opening journeys reached repeated milling in 6,419 ticks and a faster cast in 888 ticks. The quiet routes continued through dawn. Both market days reached 02:10. The extra guest and the road appeared only after player action. Some district gatherings share poses and venues. The resident activity and the board identify the event.
