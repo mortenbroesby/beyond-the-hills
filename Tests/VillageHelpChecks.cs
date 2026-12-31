@@ -57,8 +57,10 @@ static class VillageHelpChecks
         Check(t.TakeControl(t.Player) && !t.HelpingVillage && t.Fish==0,"take over");
         t.Tick(10,busy:true);
         Check(!t.HelpingVillage && t.IdleTicks==0,"respect open actions");
-        t.Tick(9);
-        Check(t.HelpingVillage && t.GuidingHero && t.PersonalCast,"help in person");
+        t=BreadRouteChecks.Copy(t);
+        t.Tick(18);
+        Check(!t.HelpingVillage && t.GuidingHero && t.IdleTicks==0 &&
+            t.Workers[t.Player].Task==Work.Manual,"standing still keeps control after restore");
         t.Tick(.1f,1,0);
         Check(!t.HelpingVillage && t.Fish==0 && t.GuidingHero,"steer without reward");
         t.ReleaseControl();
@@ -155,12 +157,13 @@ static class VillageHelpChecks
         var ordered=Town.NewVillage(9,Difficulty.Normal,appointMayor:true);
         ordered.TakeControl(ordered.Player);
         ordered.Fish=2*ordered.Villagers;
-        ordered.Tick(2,busy:true); // Align the idle check with the first cut, before the shed exhausts the stand.
+        ordered.Tick(2);
+        ordered.ReleaseControl(); // Align the idle check with the first cut, before the shed exhausts the stand.
         for(int i=0;i<120 && ordered.Workers[ordered.Player].Task!=Work.Chop;i++) ordered.Tick(1);
         var target=ordered.Workers[ordered.Player];
         int gx=Town.Fine(target.PickupX),gz=Town.Fine(target.PickupZ);
         Check(ordered.HelpingVillage && ordered.Workers[ordered.Player].Task==Work.Chop &&
-            ordered.MoveTo(ordered.HomeX,ordered.HomeZ)=="" && ordered.HasTarget &&
+            ordered.TakeControl(ordered.Player) && ordered.MoveTo(ordered.HomeX,ordered.HomeZ)=="" && ordered.HasTarget &&
             !ordered.HelpingVillage && ordered.ValidHelp(),"hall shortcut interrupts automatic timber");
         ordered=BreadRouteChecks.Copy(ordered);
         ordered.Tick(5);

@@ -19,7 +19,7 @@ namespace Hills
                 steerX=steerZ=0;
             }
             for(int step=0;step<batch.Steps;step++)
-                StepValley(steerX,steerZ,busy,caveX,caveZ,ref changes);
+                StepValley(steerX,steerZ,caveX,caveZ,ref changes);
             start.Finish(this,ref changes);
             return changes;
         }
@@ -30,7 +30,7 @@ namespace Hills
 
         // One 20 Hz step. Dawn and supper precede deliveries. Workers finish
         // their current action before night rest and the next assignment.
-        void StepValley(float steerX,float steerZ,bool busy,float caveX,float caveZ,ref TickChanges changes)
+        void StepValley(float steerX,float steerZ,float caveX,float caveZ,ref TickChanges changes)
         {
             if(FoundedVillage && GuidingHero && (steerX!=0 || steerZ!=0)) ResumeRuna();
             if(Cave.Active) StepCave(caveX,caveZ);
@@ -64,7 +64,7 @@ namespace Hills
             if(FoundedVillage)
             {
                 MeetNeighbours();
-                IdleHelp(GuidingHero && (busy || steerX!=0 || steerZ!=0));
+                IdleHelp();
             }
             else if(SettlersComing) StepInvitation();
         }

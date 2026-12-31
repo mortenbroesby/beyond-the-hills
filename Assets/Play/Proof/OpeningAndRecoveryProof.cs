@@ -2228,20 +2228,22 @@ namespace Hills
                     if(!town.Reeling || town.ReelAttempt!=1 || town.Reel()) throw new Exception("Duplicate pull after restore");
                     GuestAction("Take over");
                     if(town.HelpingVillage || !town.GuidingHero || town.ReelTicks!=0) throw new Exception("Yield to player");
-                    // In this layout Runa can help the timber crew between fishing trips.
+                    Advance(18);
+                    if(!Personal || town.HelpingVillage || town.IdleTicks!=0) throw new Exception("Retain player control");
+                    CheckDock();
+                    // In Village view Runa can help the timber crew between fishing trips.
                     StartValley(null,Town.NewVillage(0,Difficulty.Normal,appointMayor:true));
-                    ExecuteMap(MapCommand.Role,0);
                     for(int i=0;i<240 && town.Workers[town.Player].Task!=Work.Chop;i++) Advance(.5f);
                     if(!town.HelpingVillage || town.Workers[town.Player].Task!=Work.Chop || !Save())
                         throw new Exception($"Missing timber work {town.Workers[town.Player].Task}");
                     break;
                 case 7:
                     StartValley(saved);
-                    FocusResident(true);
+                    if(!overview || !town.HelpingVillage) throw new Exception("Restore Village timber work");
+                    world.Focus(town.Workers[town.Player].X,town.Workers[town.Player].Z);
                     toast="";
                     break;
                 case 8:
-                    CheckDock();
                     Shot("Timber");
                     break;
                 case 9:

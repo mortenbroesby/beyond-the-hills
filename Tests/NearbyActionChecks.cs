@@ -218,9 +218,12 @@ static class NearbyActionChecks
             t.Tick(.05f);
             normal.Tick(.05f);
         }
-        Check(t.HelpingVillage && t.PersonalCast && t.Workers[t.Player].PickupX==normal.Workers[normal.Player].PickupX &&
-            t.Workers[t.Player].PickupZ==normal.Workers[normal.Player].PickupZ && normal.PersonalCast,
-            "Passive suggestions preserve 160 ticks of village assistance");
+        Check(!t.HelpingVillage && !normal.HelpingVillage && t.IdleTicks==0 && normal.IdleTicks==0,
+            "Standing still with or without suggestions keeps control");
+        t.ReleaseControl();
+        t.Tick(Town.IdleDelay/20f);
+        Check(t.HelpingVillage && t.TakeControl(t.Player,keepFishing:true) && t.PersonalCast,
+            "Follow an existing Village cast");
         t.NearbyActions(choices);
         Check(choices.Count==0 && t.HelpingVillage,"Leave automatic fishing alone");
     }

@@ -9,10 +9,10 @@ A ready River Meadow village SHALL begin with active planning and build through 
 - **AND** choosing to plan personally still stops automatic orders
 
 ### Requirement: Idle help
-Runa SHALL help a founded village after a short idle delay in both personal and village views.
+Runa SHALL help a founded village after a short idle delay only in Village view.
 
 #### Scenario: Need fish
-- **WHEN** Runa is free in daylight and village food needs work
+- **WHEN** Village control is active and Runa is free in daylight and village food needs work
 - **THEN** she walks to a known bank, fishes and brings the catch home without changing the view or spending pack goods
 
 #### Scenario: Take over
