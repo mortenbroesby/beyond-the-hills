@@ -75,9 +75,9 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
 
 ## M8 · One unscripted day and a lasting world (01, 27–30)
 
-- [ ] 8.1 As a newcomer I can discover the connections myself.
+- [x] 8.1 As a newcomer I can discover the connections myself.
   - [x] 8.1.1 From both ordinary starts reach a lasting production change within a timed half-hour trial with optional guidance. Also ignore the story and continue peacefully.
-  - [ ] 8.1.2 Follow eight residents from morning harvest through a repair, merchant visit, road improvement, move-in, shared evening and quiet night. Repeat without intervening and explain the differences.
+  - [x] 8.1.2 Follow eight residents from morning harvest through a repair, merchant visit, road improvement, move-in, shared evening and quiet night. Repeat without intervening and explain the differences.
 - [ ] 8.2 As a returning player I can trust the whole settlement.
   - [ ] 8.2.1 Replay a week, winter and a succession. Check same-build resume and foreign-build rejection, eight and 32 residents, desktop and phone portrait and landscape, Mac and web.
   - [ ] 8.2.2 Review player evidence, open limitations, required owner decisions, CI and remote main for every story. Sync accepted specs and roadmap.
@@ -929,10 +929,12 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 - [x] Trial 2 Time a settled opening through local construction, the fishing lesson and the return catch.
 - [x] Trial 3 Ignore the stories from both starts, continue work after dawn and reload, compare layouts and record timing limits.
 
-**Trial 1–3 evidence.** [The first half hour](../../../captures/FirstHalfHour/README.md) records twelve Unity 6000.3.31f1 ProofMac runs at 1280×720, 390×844 and 844×390. Run `opening-mill` from Play to the repeat partnership and two flour in stores. Take over when Runa starts automatic fishing. In `opening-knot`, close the inspector after ordering a woodcutter, switch through the role tab, compare skill-zero casts at Reedbank, then check the catch and three logs at home. In `quiet-camp` and `quiet-yard` leave the stories alone and continue after dawn and reload. All four routes stayed under 30 minutes on the normal-speed clock, including sleep. Automated submissions and batched simulation leave human discovery time unmeasured. The paired settlement day remains open.
+**Trial 1–3 evidence.** [The first half hour](../../../captures/FirstHalfHour/README.md) records twelve Unity 6000.3.31f1 ProofMac runs at 1280×720, 390×844 and 844×390. Run `opening-mill` from Play to the repeat partnership and two flour in stores. Take over when Runa starts automatic fishing. In `opening-knot`, close the inspector after ordering a woodcutter, switch through the role tab, compare skill-zero casts at Reedbank, then check the catch and three logs at home. In `quiet-camp` and `quiet-yard` leave the stories alone and continue after dawn and reload. All four routes stayed under 30 minutes on the normal-speed clock, including sleep. Automated submissions and batched simulation leave human discovery time unmeasured.
 
 ### Market day · 8.1.2
 
-- [ ] Day 1 Establish a single dawn checkpoint with eight named residents and verify both branches in the simulation. Trace the harvest, payments, road, guest, supper and rest.
-- [ ] Day 2 Follow the same day in the packaged player with controls and without intervention. Compare the eight residents, evening, night and recovered outcomes with matched evidence.
-- [ ] Day 3 Reproduce and correct the trapped harvester. Verify visible arrival and departure in both branches, check standing neighbours, movement and delivery, and inspect play.
+- [x] Day 1 Establish a single dawn checkpoint with eight named residents and verify both branches in the simulation. Trace the harvest, payments, road, guest, supper and rest.
+- [x] Day 2 Follow the same day in the packaged player with controls and without intervention. Compare the eight residents, evening, night and recovered outcomes with matched evidence.
+- [x] Day 3 Reproduce and correct the trapped harvester. Verify visible arrival and departure in both branches, check standing neighbours, movement and delivery, and inspect play.
+
+**Day 1–3 evidence.** [The same market day, twice](../../../captures/MarketDay/README.md) follows eight residents from a prepared 06:00 save through 02:10 and recovery. Run `dotnet run -c Release --project Tests -- --market-day` and ProofMac `market-day` with hints off at 1280×720, 390×844 and 844×390. Both forks gained grain and seed, Olav and Hedda gathered at the fire and everyone ate. Only the active fork repaired Willows, bought two boards, laid the farm road and welcomed Knud. The original replay showed Marta still outside the hall during harvest. Harvesters lagging a tile behind on departure can now pass between two standing neighbours. The regression checks stationary feet, bounded movement, arrival at the crop and departure with a sheaf. The unattended fork keeps Runa’s two logs and leaves Knud waiting. Web and the longer calendar remain in 8.2.

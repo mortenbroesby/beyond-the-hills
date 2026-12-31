@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+if(args.Contains("--market-day")) { MarketDayChecks.Run(); return; }
 if(args.Contains("--exchange")) { ExchangeChecks.Run(); return; }
 if(args.Contains("--district")) { DistrictChecks.Run(); return; }
 if(args.Contains("--sawyer")) { SawyerChecks.Run(); return; }
@@ -88,6 +89,7 @@ RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;
 RiverReachChecks.Run();
 HarbourChecks.Run();
+MarketDayChecks.Run();
 ExchangeChecks.Run();
 DistrictChecks.Run();
 SawyerChecks.Run();

@@ -31,6 +31,7 @@ namespace Hills
             if(spacingWalls==null || spacingWalls.Length<solids) spacingWalls=new WallClearance[solids*2];
             for(int n=0;n<solids;n++) spacingWalls[n]=new WallClearance(SolidArea(n));
             SetStandingPlaces(opening);
+            foreach(var w in Workers) w.SqueezingPast=LeavingCrowd(w);
             SteerPastNeighbours(solids);
             ResolveCrowding(solids);
             FinishArrivals(solids);
@@ -121,6 +122,26 @@ namespace Hills
             }
         }
 
+        // Two waiting neighbours can form a gap narrower than the ordinary
+        // passing distance. Let a departing worker squeeze through that gap
+        // once a full tile behind, without moving either neighbour.
+        bool LeavingCrowd(Worker w)
+        {
+            if(w.Task!=Work.Harvest || w.Steps==0) return false;
+            float behind=-(w.OffsetX*w.DeltaX+w.OffsetZ*w.DeltaZ);
+            if(behind<=0 || behind*behind<w.DeltaX*w.DeltaX+w.DeltaZ*w.DeltaZ) return false;
+            float dx=w.FootX-HomeX,dz=w.FootZ-HomeZ;
+            if(dx*dx+dz*dz>=4 || (w.X-HomeX)*w.DeltaX+(w.Z-HomeZ)*w.DeltaZ<=0) return false;
+            int waiting=0;
+            foreach(var other in Workers)
+            {
+                if(other==w || other.Task==Work.Sleeping || !Planted(other)) continue;
+                float x=w.FootX-other.FootX,z=w.FootZ-other.FootZ;
+                if(x*x+z*z<.64f*.64f && ++waiting==2) return true;
+            }
+            return false;
+        }
+
         void ResolveCrowding(int solids)
         {
             // Resolve tight groups against solid walls. Each correction only
@@ -138,7 +159,9 @@ namespace Hills
                         float dx=w.FootX-other.FootX, dz=w.FootZ-other.FootZ;
                         float d=dx*dx+dz*dz;
                         if(d>=.42f*.42f || d==0) continue;
-                        float scale=.42f/MathF.Sqrt(d)-1;
+                        float room=w.SqueezingPast && Planted(other) ? .34f : .42f;
+                        if(d>=room*room) continue;
+                        float scale=room/MathF.Sqrt(d)-1;
                         w.OffsetX+=dx*scale;
                         w.OffsetZ+=dz*scale;
                         corrected=true;
@@ -285,6 +308,7 @@ namespace Hills
         void PassStanding(Worker w,Worker anchor,int solids)
         {
             float x=w.FootX-anchor.FootX, z=w.FootZ-anchor.FootZ;
+            if(w.SqueezingPast) return;
             // Leave room to pass between the waiting villager and open ground.
             if(Math.Abs(w.DeltaX)>Math.Abs(w.DeltaZ) && Math.Abs(x)<.8f && Math.Abs(z)<.64f)
             {
