@@ -166,7 +166,7 @@ namespace Hills
                 else if(w.WoodBasket is WoodLoad.Apples or WoodLoad.Acorns || w.Basket || w.Task==Work.Recover && w.Product==Good.None && w.Freight.Empty) loads.Berries++;
                 if(w.Produce.FieldRoot()) loads.Roots+=w.Produce.Yield();
                 if(w.Produce==Crop.Flax) loads.Blankets++;
-                if(w.Produce==Crop.Herbs) loads.Remedies++;
+                if(w.Produce==Crop.Herbs) loads.Remedies+=HerbYield;
                 switch(w.Metal)
                 {
                     case MetalLoad.Ore: loads.Ore+=2; break;

@@ -27,6 +27,8 @@ namespace Hills
     public partial class Town
     {
         public bool FarmTurnips;
+        int HerbYield => HerbLesson==HerbChoice.Study ? 2 : 1;
+        public string CropUse(Crop crop) => crop==Crop.Herbs && HerbYield==2 ? "2 remedies" : crop.Use();
         public int MixedSeeds=3, Roots, Blankets, Remedies;
         public Crop Sowing=Crop.Wheat;
         public int RowLeft, RowStart;
@@ -86,7 +88,7 @@ namespace Hills
                     Today.Fresh.Made+=w.Produce.Yield();
                     break;
                 case Crop.Flax: Blankets++; break;
-                case Crop.Herbs: Remedies++; break;
+                case Crop.Herbs: Remedies+=HerbYield; break;
                 default: return;
             }
             MixedSeeds++;

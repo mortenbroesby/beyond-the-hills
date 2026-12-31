@@ -868,7 +868,7 @@ namespace Hills
                 if(!town.HasTarget && input.Drive==Vector2.zero)
                     FieldOutcome(input.Order,input.TargetsBefore,input.Packing,input.Resident);
                 if(input.Produce!=Crop.None && input.Resident.Produce==Crop.None)
-                    FieldResult("+"+input.Produce.Use()+" · +1 seed");
+                    FieldResult("+"+town.CropUse(input.Produce)+" · +1 seed");
                 if(input.Delivering && !input.Resident.PersonalGrain)
                     FieldResult(GrainReceipt);
             }

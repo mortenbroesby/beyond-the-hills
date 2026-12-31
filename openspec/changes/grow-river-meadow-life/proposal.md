@@ -227,3 +227,7 @@ The early-arrival player replay stalled at the pass. Closing the journal lets ti
 ### The pine stone through the seasons
 
 Decisions 05, 11, 16, 22 and 27. Make the existing ring of stones useful to revisit. Preserve the choice of a loose stone or a view beyond the mist. A player at the circle can read the season and the next change of weather, and following a clue back later reveals how their choice has aged. No change to world art, weather, the economy or the other leads.
+
+### Violet Wood
+
+Decisions 05, 11, 16, 20, 22 and 27. In a woodland clearing Runa can take seed heads for three mixed seeds now or study the flowering herbs so future herb deliveries make two remedies instead of one. Walking in, inspecting or leaving keeps both choices open. Give a solo explorer a reason to remember the wood when founding later.

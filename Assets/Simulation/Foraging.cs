@@ -13,7 +13,8 @@ namespace Hills
         public int FirSeeds => 1;
     }
 
-    public enum Secret { Rune, Cabin, Chest, Ruins, Orchard, Falls, Lookout }
+    public enum Secret { Rune, Cabin, Chest, Ruins, Orchard, Falls, Lookout, HerbWood }
+    public enum HerbChoice { None, Seeds, Study }
     public enum RuinOutcome { Open, Bread, Empty, Compass }
     public readonly struct Clue
     {
@@ -24,14 +25,14 @@ namespace Hills
         {
             Kind=kind; X=x; Z=z; Loot=loot; Amount=amount;
         }
-        public GridFootprint Body => Kind is Secret.Cabin or Secret.Ruins or Secret.Orchard or Secret.Falls or Secret.Lookout ? Town.Body(X,Z) : Town.StepArea(X,Z);
+        public GridFootprint Body => Kind is Secret.Cabin or Secret.Ruins or Secret.Orchard or Secret.Falls or Secret.Lookout or Secret.HerbWood ? Town.Body(X,Z) : Town.StepArea(X,Z);
     }
 
     public enum RuneGift { None, Cache, Sight }
 
     public partial class Town
     {
-        public const int MaxLeads=7;
+        public const int MaxLeads=8;
         public int LeadCount => OpenMeadow ? MaxLeads : 4;
         public bool AppleSeedling,SilverFly,LookoutSurveyed,ToolSalvaged;
         public RuinOutcome Ruin;
@@ -47,6 +48,23 @@ namespace Hills
             if(!GuidingHero || Ruin!=RuinOutcome.Open || !AtSecret(Secret.Ruins)) return false;
             if(!risk && !Workers[Controlled].Add(Good.Bread,2)) return false;
             Ruin=risk ? Vault : RuinOutcome.Bread;
+            return true;
+        }
+
+        public HerbChoice HerbLesson;
+        public int HerbDay;
+        public Season HerbSeason => SeasonOn(HerbDay);
+        public bool ChooseHerbs(HerbChoice choice)
+        {
+            if(!OnFoot || !AtSecret(Secret.HerbWood) || HerbLesson!=HerbChoice.None ||
+                choice is not (HerbChoice.Seeds or HerbChoice.Study)) return false;
+            if(choice==HerbChoice.Seeds)
+            {
+                if(MixedSeeds>int.MaxValue-3) return false;
+                MixedSeeds+=3;
+            }
+            HerbLesson=choice;
+            HerbDay=Day;
             return true;
         }
 
@@ -87,7 +105,8 @@ namespace Hills
                     var landmark=i switch {
                         4 => (Secret.Orchard,24,18),
                         5 => (Secret.Falls,34,24),
-                        _ => (Secret.Lookout,46,19)
+                        6 => (Secret.Lookout,46,19),
+                        _ => (Secret.HerbWood,38,-19)
                     };
                     int lx=-Math.Sign(CrossingX)*(landmark.Item2+random.Next(-1,2));
                     int lz=landmark.Item3+random.Next(-1,2);
@@ -135,7 +154,7 @@ namespace Hills
             Secret.Rune => Rune!=RuneGift.None, Secret.Cabin => CabinSearched,
             Secret.Ruins => Ruin!=RuinOutcome.Open, Secret.Chest => TreasureTaken,
             Secret.Orchard => AppleSeedling, Secret.Falls => SilverFly,
-            Secret.Lookout => LookoutSurveyed, _ => false
+            Secret.Lookout => LookoutSurveyed, Secret.HerbWood => HerbLesson!=HerbChoice.None, _ => false
         };
 
         public bool Discover(Secret kind)
@@ -176,7 +195,7 @@ namespace Hills
             return kind switch
             {
                 Secret.Ruins => Parent(Fine(w.X))==clue.X && Parent(Fine(w.Z))==clue.Z+1,
-                Secret.Cabin or Secret.Orchard or Secret.Falls or Secret.Lookout => BuildingDistanceSquared(clue.X,clue.Z)<=BuildingReachSquared,
+                Secret.Cabin or Secret.Orchard or Secret.Falls or Secret.Lookout or Secret.HerbWood => BuildingDistanceSquared(clue.X,clue.Z)<=BuildingReachSquared,
                 _ => Math.Abs(w.X-clue.X)+Math.Abs(w.Z-clue.Z)<=1.1f
             };
         }

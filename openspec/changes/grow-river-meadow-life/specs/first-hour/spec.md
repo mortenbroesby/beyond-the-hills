@@ -92,3 +92,24 @@ The River Meadow stone circle SHALL offer a local weather reading and keep a sin
 - **WHEN** Runa follows the journal back to the circle after the season changes and a same-build reload
 - **THEN** both branches remember the chosen gift and original season alongside the new local reading
 - **AND** no repeat or alternate gift is possible and a missing, future or unearned choice date fails validation
+
+### Requirement: Choose the future of Violet Wood
+
+Both River Meadow openings SHALL offer a reachable medicinal woodland, independent of the prior discoveries.
+
+#### Scenario: An untouched clearing
+- **WHEN** Runa follows the clue, inspects the blooms and walks away
+- **THEN** the site remains intact and unclaimed without spending or granting anything
+- **AND** a remote player cannot make the choice and the seven prior destinations remain accessible
+
+#### Scenario: Seeds or knowledge
+- **WHEN** Runa takes the seed heads
+- **THEN** three mixed seeds join the garden supply once, the flowers are gone and herbs still make one remedy
+- **WHEN** Runa instead studies the plants
+- **THEN** no seeds or remedies appear at the clearing and the flowers remain
+- **AND** a real herb harvest shows two remedies in transit and delivers two at the hall with the usual one seed, without changing other crops
+
+#### Scenario: Return after a season
+- **WHEN** the player founds a village, changes roles or reloads and returns in another season
+- **THEN** the clearing and journal remember the same choice and season with no second or alternate reward
+- **AND** invalid outcomes, dates or an unseen claimed site fail checkpoint validation

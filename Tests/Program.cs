@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+if(args.Contains("--herb-wood")) { HerbWoodChecks.Run(); return; }
 if(args.Contains("--stone-circle")) { StoneCircleChecks.Run(); return; }
 if(args.Contains("--rowan-pass")) { PassChecks.Run(); return; }
 if(args.Contains("--harbour")) { HarbourChecks.Run(); return; }
@@ -77,6 +78,7 @@ RoomOrderChecks.Run();
 if(args.Contains("--room-orders")) return;
 RiverReachChecks.Run();
 HarbourChecks.Run();
+HerbWoodChecks.Run();
 StoneCircleChecks.Run();
 PassChecks.Run();
 ProvisionChecks.Run();
