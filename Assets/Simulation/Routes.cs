@@ -211,6 +211,8 @@ namespace Hills
         const int WalkTicks=9;
         const float RunTicks=5/1.1f;
         public const float WalkInput=RunTicks/WalkTicks;
+        const float SteeringSeconds=.06f;
+        public const float WalkingTilesPerSecond=1/(WalkTicks*SteeringSeconds);
 
         public bool RunningPace(Worker w) => w.Adventurer && GuidingHero && !Independent && Depth==0 &&
             w.Task is Work.Manual or Work.Fishing &&
@@ -252,7 +254,7 @@ namespace Hills
         {
             // Direct steering keeps the old 60 ms stride even on a slower valley clock.
             // Test walls and discoveries at least as often per tile as before.
-            float scale=RunningPace(w) ? SimulationClock.TickSeconds/.06f : 1;
+            float scale=RunningPace(w) ? SimulationClock.TickSeconds/SteeringSeconds : 1;
             int parts=(int)MathF.Ceiling(scale);
             for(int i=0;i<parts;i++) Sweep(w,dx,dz,scale/parts);
         }

@@ -50,7 +50,13 @@ Verified with dotnet run --project Tests -c Release, SimulationProperties (680 c
 Integration with the restored outdoor pace (#699) exposed a windmill threshold check that sent full running input across the door. Use Town.WalkInput for the crossing and turn, preserving the sideways rejection, entry, scale and departure assertions.
 
 ## Human-scale follow-up
-- [ ] 12. Check the revised floor and storage, then match the shell, doorway and furniture.
-- [ ] 13. Check walking distance in real time, then correct the shared indoor travel and stride.
-- [ ] 14. Compare packaged views and verify thresholds, recovery, controls and simulation.
-- [ ] 15. Check matching door heights, cutaway chest proportions and picking with the packaged player.
+- [x] 12. Check the revised floor and storage, then match the shell, doorway and furniture.
+- [x] 13. Check walking distance in real time, then correct the shared indoor travel and stride.
+- [x] 14. Compare packaged views and verify thresholds, recovery, controls and simulation.
+- [x] 15. Check matching door heights, cutaway chest proportions and picking with the packaged player.
+
+Decisions 11, 12, 18 and 27. Compare the [previous landmark](../../../captures/LandmarkHall/After.jpg) and [revised hall](../../../captures/HallScale/Valley.jpg) at the same camera setting. The timber shell spans 3.742 × 3.522 world tiles. The [17×16 floor](../../../captures/HallScale/Council.jpg) uses the same dimensions, with 272 cells before furniture. The 5×6 reservation still protects the gallery, overhangs and front lane. Both [door faces](../../../captures/HallScale/InnerDoor.jpg) use 1.22-tile leaves, with the original [stairs](../../../captures/HallScale/Climb.jpg). Runa measured 0.96 tiles tall in the walking sample. [Chest lids](../../../captures/HallScale/BesideChest.jpg) in cutaway buildings reach 0.32 tiles. The compact standalone rooms retain their furniture scale.
+
+The earlier local 3.1-unit stride used the valley clock (50/175), about 0.39 world tiles per second in the landmark hall. The new walker uses real elapsed time, ordinary outdoor steering speed and distance per cycle. The packaged player measured 1.852 tiles per second during a step in both the hall and the windmill. With outdoor running selected, the hall path to the chest took 132 frames at 60 Hz including grid boundaries. Running was still selected after leaving.
+
+Commands and scope: dotnet run --project Tests -c Release, SimulationProperties, python3 -B Tools/VillageLab/test_lab.py, openspec validate --all --strict and python3 Tools/check-openspec.py origin/main. Built ProofMac through Tools/unity-batch.sh. Ran hall, chest-scale and rack-transfers at 390×844, 844×390 and 1280×720. Physical phone and WebGL play remain open.

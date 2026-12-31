@@ -1483,7 +1483,7 @@ foreach(var type in Enum.GetValues<Kind>())
             Check(!RoomVisit.Valid(siteRoom),"Reject saved overlap "+kind);
         }
     }
-    Check(sizes[Kind.Forager]<81 && sizes[Kind.Cottage]==81 && sizes[Kind.Hall]==19*18 && sizes[Kind.Hall]>sizes[Kind.Longhouse] &&
+    Check(sizes[Kind.Forager]<81 && sizes[Kind.Cottage]==81 && sizes[Kind.Hall]==17*16 && sizes[Kind.Hall]>sizes[Kind.Longhouse] &&
         sizes[Kind.Farm]>81 && sizes[Kind.Longhouse]>sizes[Kind.Farm] && sizes[Kind.LoftHouse]==99,"Building scale");
     var hut=new Site { Kind=Kind.Fishery,Complete=true };
     hut.Floor[80]=Furnishing.Store;

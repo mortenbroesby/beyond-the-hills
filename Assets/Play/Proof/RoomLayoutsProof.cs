@@ -986,6 +986,16 @@ namespace Hills
                     Shot("MillEntry");
                     break;
                 case >=13 and <=19:
+                    if(step==13)
+                    {
+                        var start=world.IndoorFeet;
+                        if(!visit.Step(visit.Door-visit.Width)) throw new Exception("Mill floor");
+                        Advance(.06f*SimulationClock.ClockRate,.06f);
+                        world.CheckIndoorStep(start,.06f);
+                        AdvanceRoom(1);
+                        if(!visit.Step(visit.Door)) throw new Exception("Mill return");
+                        AdvanceRoom(1);
+                    }
                     world.StepSill(.3f,false);
                     world.RotateRoom(45);
                     AdvanceRoom(0);

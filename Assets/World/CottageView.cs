@@ -9,6 +9,7 @@ namespace Hills
         Transform interior,roomWalker;
         readonly int[] chestCells=new int[RoomVisit.Limit];
         Transform cover;
+        readonly Transform[] stands=new Transform[RoomVisit.Limit];
         Mesh chestBox,storeBox,chestCover,storeCover;
         int moving=-1,movingCell=-1;
         internal float LidProgress { get; private set; }
@@ -64,7 +65,9 @@ namespace Hills
         Vector3 RoomPoint(int cell) => new Vector3(
             cell%layout.Width-(layout.Width-1)*.5f,0,(layout.Rows-1)*.5f-cell/layout.Width)*.5f;
         Vector3 CentreOfPiece(int cell,Furnishing item) =>
-            RoomPoint(cell)+new Vector3(.25f,0,item==Furnishing.Bed ? -.5f : 0);
+            RoomPoint(cell)+new Vector3(.25f,StandLift(item),item==Furnishing.Bed ? -.5f : 0);
+        float StandLift(Furnishing item) => item!=Furnishing.Bed && BuildingModel.Cutaway(layout)
+            ? BuildingModel.StandHeight*PieceScale(item).y : 0;
         public Vector2 RoomPixel(int cell) => inside.WorldToScreenPoint(interior.position+RoomPoint(cell));
 
 
@@ -79,12 +82,15 @@ namespace Hills
                 var item=room.ItemAt(cell);
                 if(item==Furnishing.None) continue;
                 // Other rooms retain their generous target around the smaller chest.
-                bool small=item!=Furnishing.Bed && !BuildingModel.VillageHall(room);
+                bool small=item!=Furnishing.Bed && !BuildingModel.Cutaway(room);
                 var bounds=small ?
                     new Bounds(new Vector3(0,.26f,0),new Vector3(.826f,.486f,.615f)) : item==Furnishing.Bed ? bedMesh.bounds : chestMesh.bounds;
                 var scale=small ? Vector3.one*.76f : PieceScale(item);
                 bounds.center=interior.position+CentreOfPiece(cell,item)+Vector3.Scale(bounds.center,scale);
                 bounds.size=Vector3.Scale(bounds.size,scale);
+                float lift=StandLift(item);
+                bounds.center-=Vector3.up*(lift*.5f);
+                bounds.size+=Vector3.up*lift;
                 if(!bounds.IntersectRay(ray,out float distance) || distance>=closest) continue;
                 hit=cell;
                 closest=distance;
@@ -97,7 +103,7 @@ namespace Hills
             if(item==Furnishing.Bed) return Vector3.one;
             // Restore chest width relative to the visitor. Keep the hinge plane uniform
             // and the closed chest inside its single half-unit row.
-            if(BuildingModel.VillageHall(layout)) return new Vector3(1.04f,.84f,.84f);
+            if(BuildingModel.Cutaway(layout)) return new Vector3(.49f,.396f,.396f)/CutawayUnit;
             return Vector3.one*.63f;
         }
 
@@ -148,8 +154,12 @@ namespace Hills
             storeCover=Keep(new BuildingModel().MovingCover(true));
             cover=Draw("Chest lid",chestCover,timber,interior).transform;
             cover.gameObject.SetActive(false);
+            var stand=Keep(new BuildingModel().ChestStand());
             for(int i=0;i<furniture.Length;i++)
+            {
                 furniture[i]=Draw("Furniture",chestMesh,timber,interior).transform;
+                stands[i]=Draw("Oak stand",stand,timber,furniture[i]).transform;
+            }
             roomWalker=Draw("Visitor",null,Keep(ResidentRig.Cloth()),interior).transform;
         }
 
@@ -168,6 +178,7 @@ namespace Hills
             var room=layout;
             SetModel(floor,new BuildingModel().RoomFloor(room));
             SetModel(station,room.HasStation ? new BuildingModel().RoomStation(room) : null);
+            station.localScale=BuildingModel.VillageHall(room) ? new Vector3(1.12f,1.56f,1) : Vector3.one;
             station.localPosition=Vector3.forward*(HalfDepth-1);
             boards.SetVector("_HalfSize",new Vector4(HalfWidth,HalfDepth,0,0));
             boards.SetFloat("_Station",room.HasStation ? 1 : 0);
@@ -177,6 +188,9 @@ namespace Hills
                 var wall=roomWalls[i];
                 SetModel(wall,new BuildingModel().RoomWall(room,i));
                 wall.gameObject.SetActive(Vector3.Dot(inside.transform.forward,wall.forward)>.0001f);
+                wall.localScale=BuildingModel.VillageHall(room)
+                    ? new Vector3(1,BuildingModel.HallDoorHeight/(BuildingModel.InsideLeafHeight*CutawayUnit),1)
+                    : Vector3.one;
                 wall.localPosition=wall.forward*(i%2==0 ? HalfDepth : HalfWidth);
             }
         }
@@ -235,7 +249,6 @@ namespace Hills
                 roomWalker.localRotation=Quaternion.Inverse(doorFacing)*actor.Body.transform.rotation;
                 stride=actor.Cycle;
                 roomWeight=actor.Weight;
-                roomRun=actor.Run;
             }
         }
 
@@ -257,7 +270,7 @@ namespace Hills
                 actor.Heading=actor.Body.transform.forward;
                 actor.Cycle=stride;
                 actor.Weight=roomWeight;
-                actor.Run=roomRun;
+                actor.Run=0;
             }
             if(layout.House.IsHome) ShowChildren();
             if(!layout.IsDoor(layout.Feet)) { ShowOutside(); return; }
@@ -311,14 +324,17 @@ namespace Hills
             {
                 step.y=0;
                 if(step.sqrMagnitude>.0001f) roomWalker.localRotation=TurnBody(roomWalker.localRotation,step,dt);
-                var next=RoomStride(foot,dt*3.1f);
-                stride=Repeat(stride+WalkCycle(Vector3.Distance(next,roomWalker.localPosition)*CutawayUnit,dt,false),1);
+                // Match outdoor walking in real seconds, including rooms drawn at another scale.
+                float units=roomWalker.localScale.y;
+                var next=RoomStride(foot,dt*Town.WalkingTilesPerSecond*units);
+                var motion=next-roomWalker.localPosition;
+                motion.y=0;
+                stride=Repeat(stride+motion.magnitude/(units*WalkingStride),1);
                 roomWalker.localPosition=next;
             }
             FrameCutaway(room);
             roomWeight=MoveTowards(roomWeight,step.sqrMagnitude>.0001f ? 1 : 0,dt*9);
-            roomRun=MoveTowards(roomRun,0,dt*6);
-            roomRig?.Pose(stride,reduced ? 0 : SmoothStep(0,1,roomWeight),Good.None,0,run:roomRun);
+            roomRig?.Pose(stride,reduced ? 0 : SmoothStep(0,1,roomWeight),Good.None,0);
             OutfitTraveller(roomRig,roomWalker,ref roomBag);
             ShowChildren(room,arranging);
             FinishSupperFrame();
@@ -336,6 +352,7 @@ namespace Hills
                 if(filter.sharedMesh!=model) filter.sharedMesh=model;
                 piece.localScale=PieceScale(item);
                 piece.localPosition=CentreOfPiece(cell,item);
+                stands[used].gameObject.SetActive(StandLift(item)>0);
                 footprints[used++]=Footprint(cell,item);
             }
             for(int i=0;i<furniture.Length;i++) furniture[i].gameObject.SetActive(i<used);

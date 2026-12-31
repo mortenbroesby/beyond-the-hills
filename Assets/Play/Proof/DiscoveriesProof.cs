@@ -631,7 +631,10 @@ namespace Hills
                     EnterRoom(town.Sites[0]);
                     world.StepSill(0,true);
                     if(!visit.Step(visit.Door-visit.Width)) throw new Exception("Step onto hall floor");
-                    AdvanceRoom(.19f);
+                    runningBoot=true;
+                    var start=world.IndoorFeet;
+                    Advance(.14f*SimulationClock.ClockRate,.14f);
+                    world.CheckIndoorStep(start,.14f);
                     if(world.HallFootHeight<=.07f || world.HallFootHeight>=.21f)
                         throw new Exception($"Climb hall steps at {world.HallFootHeight}");
                     Shot("Climb");
@@ -647,7 +650,27 @@ namespace Hills
                     AdvanceRoom(1);
                     if(!world.AtRoomCell(visit.Door) || Mathf.Abs(world.HallFootHeight)>.001f)
                         throw new Exception("Return to the lane");
+                    // Walk the aisle at 60 Hz with the outdoor boot still set to run.
+                    int beside=visit.House.StoreCell+visit.Width*5+1;
+                    roomGoal=beside;
+                    int frames=0;
+                    while((visit.Feet!=beside || !world.AtRoomCell(beside)) && frames++<180)
+                        AdvanceFrame(1f/60);
+                    if(frames>=180 || frames<90) throw new Exception("Hall aisle walk "+frames);
+                    Debug.Log("VALLEY hall aisle frames "+frames);
+                    AdvanceRoom(.2f);
+                    if(world.FurnitureCell(visit,world.ChestLidPixel(beside-visit.Width-1))!=beside-visit.Width-1)
+                        throw new Exception("Reach the raised chest");
+                    Shot("BesideChest");
+                    break;
+                case 58:
+                    world.RotateRoom(180);
+                    AdvanceRoom(0);
+                    Shot("InnerDoor");
+                    break;
+                case 59:
                     Back();
+                    if(!runningBoot || panel!=Panel.Map) throw new Exception("Restore outdoor pace");
                     break;
             }
             return ProofAction.Hold;

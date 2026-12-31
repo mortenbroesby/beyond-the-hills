@@ -10,7 +10,11 @@ namespace Hills
     {
         // Keep the rear path clear and the front step just short of the gate centre.
         const float HallFront=-.16f;
-        const float OriginalCentre=.54f,OriginalSpan=2.52f,Enlargement=1.65f;
+        const float OriginalCentre=.54f,OriginalSpan=2.52f,Enlargement=1.485f;
+        const float PortalWidth=.82f, PortalHeight=.79f;
+        const float DoorLeaf=1.04f;
+        internal const float HallDoorHeight=DoorLeaf*PortalHeight*Enlargement;
+        internal const float HallDoorWidth=.78f*PortalWidth*Enlargement;
         internal const float HallFloor=.24f, HallSpan=OriginalSpan*Enlargement;
         internal const float HallSill=OriginalCentre-1.06f;
         // Match the extra row of floorboards. Keep the stair and front wall fixed.
@@ -150,7 +154,7 @@ namespace Hills
             {
                 float x=i*.104f;
                 float top=HallPitch(x);
-                float bottom=end<0 && Abs(i)<=3 ? 1.36f : .24f;
+                float bottom=end<0 && Abs(i)<=3 ? HallFloor+1.12f*PortalHeight : .24f;
                 Block(x,(top+bottom)/2,wall,.102f,top-bottom,.065f,Weather(i%3==0 ? Dye(0x975631) : Dye(0x804127)));
             }
             float z=wall+end*.175f;
@@ -186,7 +190,16 @@ namespace Hills
                 int first=vertices.Count;
                 Pennant(-.94f);
                 Pennant(.94f);
+                int door=vertices.Count;
                 Entry();
+                // Keep the doorway at resident scale beneath the tall gable.
+                for(int i=door;i<vertices.Count;i++)
+                {
+                    var p=vertices[i];
+                    p.x*=PortalWidth;
+                    p.y=HallFloor+(p.y-HallFloor)*PortalHeight;
+                    vertices[i]=p;
+                }
                 for(int i=first;i<vertices.Count;i++) vertices[i]+=Vector3.forward*HallFront;
                 for(int side=-1;side<=1;side+=2)
                 {
@@ -257,9 +270,9 @@ namespace Hills
             Block(0,.753f,-.41f,.84f,1.22f,.054f,Dye(0x381c0d));
             for(int i=0;i<3;i++)
                 Block(0,.285f+i*.15f,-.445f,.72f,.052f,.025f,Weather(Pine));
-            Block(0,1.195f,-.448f,.029f,.275f,.025f,Iron);
-            Block(0,1.044f,-.465f,.255f,.047f,.057f,Gold);
-            for(int i=-1;i<=1;i++) Block(.098f*i,1.116f,-.467f,.042f,.10f,.04f,Glass);
+            Block(0,1.31f,-.448f,.029f,.10f,.025f,Iron);
+            Block(0,1.205f,-.465f,.255f,.047f,.057f,Gold);
+            for(int i=-1;i<=1;i++) Block(.098f*i,1.277f,-.467f,.042f,.10f,.04f,Glass);
             for(int side=-1;side<=1;side+=2)
             {
                 Post(.468f*side,.80f,-.474f,.11f,1.26f,.116f,Oak);
@@ -270,13 +283,13 @@ namespace Hills
                 void Door(float x,float y,float z,float w,float h,float d,Color c) =>
                     Board(new Vector3(.39f*side,y,-.485f)+turn*new Vector3(-side*x,0,z),new Vector3(w,h,d),c,turn);
                 for(int i=0;i<4;i++)
-                    Door(.035f+.07f*i,.671f,0,.068f,.907f,.043f,Weather(Pine));
+                    Door(.035f+.07f*i,HallFloor+DoorLeaf/2,0,.068f,DoorLeaf,.043f,Weather(Pine));
                 for(int row=0;row<2;row++)
                 {
                     Door(.14f,.34f+row*.635f,-.029f,.28f,.043f,.027f,Tar);
                     Door(.22f,.34f+row*.635f,-.053f,.035f,.035f,.028f,Gold);
                 }
-                Door(.236f,.646f,-.043f,.038f,.108f,.044f,Iron);
+                Door(.236f,.682f,-.043f,.038f,.108f,.044f,Iron);
             }
             Block(0,1.39f,-.47f,1.07f,.105f,.18f,Oak);
             Block(0,1.466f,-.49f,1.15f,.065f,.26f,Tar);

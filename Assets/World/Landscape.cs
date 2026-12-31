@@ -625,7 +625,7 @@ namespace Hills
 
         // A square parcel projects to its diagonal at the fixed isometric bearing.
         public static float BuildingWidth(Kind kind) => Town.Parcel*Sqrt(2)*(kind switch {
-            Kind.Hall => 1.44f, Kind.Woodcutter => .69f, Kind.Sawmill => .84f,
+            Kind.Hall => 1.296f, Kind.Woodcutter => .69f, Kind.Sawmill => .84f,
             Kind.Quarry => .80f, Kind.Farm => .79f, Kind.Windmill => .8f,
             Kind.Bakery => .79f, Kind.Cottage => .62f, _ => .8f
         });
@@ -653,7 +653,7 @@ namespace Hills
             props.Clear();
             props.SetFloat("_Hall",1);
             walls.SetPropertyBlock(props);
-            var contact=Shadow(root,3.57f);
+            var contact=Shadow(root,3.213f);
             contact.transform.localPosition+=new Vector3(.24f,0,BuildingModel.HallCentre);
             return root;
         }
