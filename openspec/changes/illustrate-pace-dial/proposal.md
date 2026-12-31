@@ -4,7 +4,7 @@ Decisions 08 and 27. A permanent instruction crowds the dial, and a position cor
 
 ## What Changes
 
-Show the original B painted walking and running Runa on the outdoor stick with a compact hint on the first tap of each gesture. Respect the player's pace when obstructed.
+Show the original B painted walking and running Runa on the outdoor stick with a compact first-use cue and repeatable tap hints. Respect the player's pace when obstructed.
 
 ## Impact
 

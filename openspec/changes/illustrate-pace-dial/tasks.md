@@ -13,3 +13,4 @@ Play → River Meadow → Start as Runa. The cap shows the selected pose, the ca
 
 - [ ] 5. Replace the crown with a short repeatable hint for the first tap only.
 - [ ] 6. Check both directions, timeout, cancellation, drag, idle and the packaged layouts.
+- [ ] 7. Check the first-use cue, immediate dismissal, later taps and a second journey.
