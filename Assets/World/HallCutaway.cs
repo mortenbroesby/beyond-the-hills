@@ -21,7 +21,7 @@ namespace Hills
             BuildingModel.Cutaway(layout) ? thresholdFeet : RoomPoint(cell);
 #if VALLEY_PROOF
         public bool LiveValleyVisible => hallView && hallView.enabled && !hallImage &&
-            inside.clearFlags==CameraClearFlags.Nothing && !hallGround.enabled &&
+            inside.clearFlags==(opening==1 ? CameraClearFlags.Depth : CameraClearFlags.Nothing) && !hallGround.enabled &&
             outsideShell.Count>0 && outsideVisitor.Count>0;
         internal bool DoorwayScreened => byDoor.Count!=0;
         internal float HallCornerError
@@ -138,7 +138,7 @@ namespace Hills
             byDoor.Clear();
             if(opening<.5f) return;
             var inverse=Quaternion.Inverse(doorFacing);
-            float across=HalfWidth*CutawayUnit+.32f,along=HalfDepth*CutawayUnit+.55f;
+            float across=HalfWidth*CutawayUnit+.32f,along=HalfDepth*CutawayUnit+1.05f;
             void Check(Transform root)
             {
                 if(!root || !root.gameObject.activeInHierarchy) return;
@@ -170,6 +170,8 @@ namespace Hills
 
         void Shell(float amount)
         {
+            // Keep the roof depth through the cut. At rest no outdoor silhouette should eat into the floor.
+            inside.clearFlags=opening==1 ? CameraClearFlags.Depth : CameraClearFlags.Nothing;
             softValley.enabled=amount>0;
             softValley.sharedMaterial.SetFloat("_Focus",amount);
             if(!shellRoot) return;
@@ -235,7 +237,7 @@ namespace Hills
             float offset=12-(distance-clearance)/CutawayUnit;
             inside.nearClipPlane=offset+hallView.nearClipPlane/CutawayUnit;
             inside.farClipPlane=offset+hallView.farClipPlane/CutawayUnit;
-            inside.clearFlags=CameraClearFlags.Nothing;
+
             int index=town.Sites.IndexOf(room.House);
             var shell=index>=0 && index<houses.Count ? houses[index] : null;
             if(!ReferenceEquals(shellRoot,shell))
@@ -255,6 +257,12 @@ namespace Hills
             float h=inside.orthographicSize,w=h*inside.aspect;
             backdrop.transform.localPosition=new Vector3(-w,-h,21);
             backdrop.transform.localScale=new Vector3(2*w,2*h,1);
+            if(backdrop==softValley)
+            {
+                // In camera space the quad and doorway share the same room units, even during exit.
+                var door=inside.transform.InverseTransformPoint(interior.TransformPoint(thresholdFeet));
+                backdrop.sharedMaterial.SetVector("_Door",new Vector4(door.x,door.y,CutawayUnit,0));
+            }
         }
 
         void FrameCutaway(RoomVisit room)
@@ -362,13 +370,13 @@ namespace Hills
             if(!hallGround) return;
             hallView.enabled=false;
             inside.depth=0;
-            inside.clearFlags=CameraClearFlags.SolidColor;
             inside.nearClipPlane=.3f;
             inside.farClipPlane=25;
             closing=false;
             opening=0;
             ClearDoorway();
             Shell(0);
+            inside.clearFlags=CameraClearFlags.SolidColor;
             SetHiddenRoot(outsideShell,ref shellRoot,null);
             SetHiddenRoot(outsideVisitor,ref visitorRoot,null);
             foreach(var rack in hallCradles) if(rack) rack.gameObject.SetActive(false);
