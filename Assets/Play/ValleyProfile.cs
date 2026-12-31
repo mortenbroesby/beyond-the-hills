@@ -186,7 +186,7 @@ namespace Hills
             while(fixedFrames>0 ? n<fixedFrames : previous-start<duration)
             {
                 if(travel) world.Focus(-Mathf.PingPong((float)(previous-start)*8,120),0);
-                float dt=fixedFrames>0 ? .06f : Mathf.Min(.25f,Time.unscaledDeltaTime);
+                float dt=fixedFrames>0 ? SimulationClock.TickSeconds : Mathf.Min(.25f,Time.unscaledDeltaTime);
                 int batch=new SimulationClock(town.Fraction,dt*SimulationClock.ClockRate).Steps;
                 if(paired) tickTime=refreshTime=0;
                 AdvanceFrame(dt);
@@ -639,7 +639,7 @@ namespace Hills
                 {
                     if(shot=="Close") world.Size=zoom=3;
                     if(shot=="Return") { world.Size=zoom=12; TurnView(1); }
-                    AdvanceFrame(.06f);
+                    AdvanceFrame(SimulationClock.TickSeconds);
                     yield return new WaitForEndOfFrame();
                     var pixels=ScreenCapture.CaptureScreenshotAsTexture();
                     System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,shot+".png"),pixels.EncodeToPNG());

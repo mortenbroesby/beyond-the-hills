@@ -7,6 +7,7 @@ namespace Hills
     {
         // At 1× each 20 Hz valley step takes 90 ms of wall time.
         const int TickMilliseconds = 90;
+        public const float TickSeconds = TickMilliseconds/1000f;
         public const float ClockRate = 50f/TickMilliseconds;
         public static int NormalSeconds(int ticks) => (int)(((long)ticks*TickMilliseconds+999)/1000);
 
