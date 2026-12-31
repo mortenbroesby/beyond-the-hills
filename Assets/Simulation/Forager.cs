@@ -33,7 +33,7 @@ namespace Hills
         }
 
         public bool CanStaffHut(int i) => i>=0 && i<Workers.Count && i!=Controlled &&
-            !Workers[i].Adventurer && Workers[i].Task!=Work.Studying && !Travelling(Workers[i]) &&
+            !Workers[i].Adventurer && Workers[i].Task!=Work.Studying && !AwayFromVillage(Workers[i]) &&
             Workers[i].BuilderSlot==0 && Workers[i].HaulSlot==0 && !HasHut(Workers[i]);
 
         public bool AssignHut(int site,int i,bool harvest=false)

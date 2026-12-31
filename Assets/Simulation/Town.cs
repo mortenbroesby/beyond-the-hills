@@ -6,7 +6,7 @@ namespace Hills
     public enum WorkPurpose { None, Supper, Winter, Heat, Build, Help }
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager, Sauna }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bonfire, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom, WildBerries, Recreation, KitchenHarvest }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bonfire, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom, WildBerries, Recreation, KitchenHarvest, PassWalk, PassHome }
 
     [Serializable]
     public class Recovery
@@ -417,7 +417,7 @@ namespace Hills
             {
                 // Prefer Liv even after a departure changes the roster order.
                 if (Appoint(Workers.FindIndex(w => w.Face == MayorSlot))) return true;
-                return Appoint(Workers.FindIndex(w => !w.Adventurer && !Travelling(w) && (Controlled < 0 || Workers[Controlled] != w)));
+                return Appoint(Workers.FindIndex(w => !w.Adventurer && !AwayFromVillage(w) && (Controlled < 0 || Workers[Controlled] != w)));
             }
             Temporary = false;
             if (!enabled)
@@ -430,7 +430,7 @@ namespace Hills
 
         public bool Appoint(int index)
         {
-            if (index < 0 || index >= Adults || index == Controlled || Travelling(Workers[index])) return false;
+            if (index < 0 || index >= Adults || index == Controlled || AwayFromVillage(Workers[index])) return false;
             Temporary = false;
             if (Steward != index) PlanningTicks = 0;
             Steward = index;

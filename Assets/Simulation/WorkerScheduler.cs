@@ -34,7 +34,7 @@ namespace Hills
                 }
         }
 
-        static bool Automatic(Worker w) => w.Task!=Work.Forage && w.BuilderSlot==0;
+        static bool Automatic(Worker w) => w.Task is not (Work.Forage or Work.PassWalk or Work.PassHome) && w.BuilderSlot==0;
 
         public bool IsHauler(Worker worker) => SlotOf(worker)>0;
 

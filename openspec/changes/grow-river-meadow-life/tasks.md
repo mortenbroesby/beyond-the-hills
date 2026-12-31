@@ -701,6 +701,8 @@ Advance to day 3 at 07:00 with idle help suppressed during the skip. Walk back a
 
 ### Equipped return · Pass 2
 
-- [ ] Return 1 Implement and test invitation, separate routes, safe recall, signing, homecoming and checkpoint rules in the simulation.
+- [x] Return 1 Implement and test invitation, separate routes, safe recall, signing, homecoming and checkpoint rules in the simulation.
 - [ ] Return 2 Offer the named walk, early return and joint signing in the pass card. Show the signers on revisiting.
 - [ ] Return 3 Play the prepared return with lodging, freight, hall crafting, role handoff and recovery. Inspect both openings, phone orientations, desktop and movement controls.
+
+**Return 1 · simulation.** Run `dotnet run -c Release --project Tests -- --rowan-pass`. On Normal seed 9 Runa surveyed the tower, opened the pass, came back to the hall and made a hammer with supplied village planks. The paired walk passed uninterrupted and through a role change and checkpoint. The neighbour has up to 1,300 ticks, including a 12-tick head start for Runa. The offer reserves walking time home before night. Tests cover refusal, cancellation, route loss, expiry, an unequipped hammer, signing once, homecoming and persistent credit. Review reproduced a manual staffing conflict. Both legs now exclude the guest from appointments and reject a save with conflicting work or a missing next step. Player controls and the combined journey remain open.

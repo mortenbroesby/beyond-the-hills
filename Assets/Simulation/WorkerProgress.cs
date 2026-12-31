@@ -40,6 +40,8 @@ namespace Hills
                 case Work.KitchenHarvest: PickRoots(w); return;
                 case Work.WildBerries: PickWildBerries(w); return;
                 case Work.Fishing: Cast(w); return;
+                case Work.PassWalk: WalkToPass(w); return;
+                case Work.PassHome: ReturnToHall(w); return;
                 case Work.Explore: ExploreValley(w); return;
                 case Work.Recreation: Recreation(w); return;
                 case Work.Square or Work.Bonfire: AttendSquare(w); return;
