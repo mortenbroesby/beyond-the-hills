@@ -264,6 +264,10 @@ Turn on **Nature sounds** and move close to the trestle. Listen for the [hammer 
 
 Afterwards, clear their appointments so they have time for a walk. In a founded River Meadow village, listen for the first teacher’s name on the learner’s third conversation with Runa, then every fourth conversation after that. When meeting counts and shared housing are tied, **Suggest a walk** favours a free teacher. They still need to spend time together to become friends.
 
+**Green shingles.** Welcome a travelling carpenter and apprentice at the square in River Meadow. Check the carpenter’s **Details**, then assign the two to a shared build with a crew of two. Use a learner below Build 3/3. When they finish together, the learner’s Details will name the carpenter. The first job keeps its original roof.
+
+Let the learner finish a later bakery. [Compare both roofs](captures/Shingles/README.md) and select the new bakery as Runa or the village planner to see the builder and teacher. The green shingles change its appearance. One sack of flour still makes two loaves before any baking bonuses. The bakery remembers both names even if the neighbours leave.
+
 Open **Builders** at camp, at the hall or on an unfinished building. Choose a slot, browse neighbours with the arrows and tap **Assign**. **Automatic** clears the selected name. A busy builder finishes their trip and another neighbour can cover. **Limit** cycles from automatic staffing to one, two or three builders across the whole village. Reducing the limit clears names outside it. Existing jobs finish.
 
 Tap **Priority** on a project to cycle through five levels. For example, put a cottage above a warehouse to give it the next free builder and plank. If the cottage needs stone or has no path, work can continue elsewhere. Equal priorities follow placement order.

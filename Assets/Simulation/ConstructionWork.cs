@@ -58,6 +58,10 @@ namespace Hills
             ConstructionWork.Release(Workers,w.SiteIndex,OpenMeadow && FoundedVillage ? s : null);
         }
 
+        public string ShingleLesson(Worker builder) => builder.ShingleTeacher!=0 ?
+            "Green shingles · Taught by "+ResidentName(builder.ShingleTeacher-1) :
+            builder.Carpenter ? "Teaches green shingles on a shared build" : "";
+
         public string RoofCredit(Site bakery) => bakery.GreenShingles ?
             ResidentName(bakery.RoofBuilder-1)+" learnt from "+ResidentName(bakery.RoofTeacher-1) : "";
 

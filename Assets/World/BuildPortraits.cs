@@ -7,7 +7,7 @@ namespace Hills
     {
         // A 128-point study icon at phone density can span 288 pixels.
         static int PortraitPixels => Mathf.Min(Screen.width/390f,Screen.height/560f)>1.5f ? 288 : 192;
-        readonly Dictionary<(Kind?,int,int),RenderTexture> buildPictures=new();
+        readonly Dictionary<(Kind?,int,int,bool),RenderTexture> buildPictures=new();
         Material catalogueSurface,unavailable;
         readonly Dictionary<RenderTexture,RenderTexture> lockedPictures=new();
 
@@ -32,13 +32,13 @@ namespace Hills
 
         // Use the same finished geometry as placement. The catalogue has no
         // selected site yet, so show the inland mill.
-        internal RenderTexture BuildPortrait(Kind? project,int x=0,int z=0,int facing=0)
+        internal RenderTexture BuildPortrait(Kind? project,int x=0,int z=0,int facing=0,bool greenShingles=false)
         {
             int style=project==Kind.Sawmill ? town.MillBank(x,z,facing) : 0;
-            var key=(project,style,facing);
+            var key=(project,style,facing,greenShingles);
             if(buildPictures.TryGetValue(key,out var picture) && picture.IsCreated()) return picture;
 
-            var model=project.HasValue ? Structure(project.Value,x,z,4,facing) : Span("Bridge portrait",0,3);
+            var model=project.HasValue ? Structure(project.Value,x,z,4,facing,greenShingles:greenShingles) : Span("Bridge portrait",0,3);
             return buildPictures[key]=RenderStudy(model,new Vector3(
                 project==Kind.LoftHouse || (project==Kind.Sawmill && style>0) ? -1 : 1,-1,1),PortraitPixels,picture);
         }

@@ -199,7 +199,8 @@ namespace Hills
             bool mill=follow<0 && SelectedSite is { Kind:Kind.Sawmill,Complete:true } && !editingOrders && builderPosition==0;
             bool report=WorkplaceOpen;
             bool recipe=report && SelectedSite.Kind is Kind.Bakery or Kind.Windmill;
-            int footer=report ? 24 : 0;
+            bool credit=report && SelectedSite.GreenShingles;
+            int footer=(report ? 24 : 0)+(credit ? 48 : 0);
             y-=footer;
             float header=y-(mill ? 104 : 0)-(report ? 62 : 0)-(recipe ? 44 : 0);
             float height=260+extra+footer+y-header;
@@ -297,6 +298,7 @@ namespace Hills
                 WorkplaceArt(s.Kind,x,header+3,80);
             }
             if(report) WorkplaceHeader(s,x,header);
+            if(credit) Label(x,y+273,316,44,"Green shingles\n"+town.RoofCredit(s),16,true,Gold);
             if(mill)
             {
                 if(!report)
@@ -391,6 +393,7 @@ namespace Hills
                 SiteButton(gate ? MapCommand.Enter : MapCommand.Walk,x,y+98,316,
                     gate ? (BuildingModel.HasInterior(s.Kind) ? "Enter " : "Manage ")+RoomName(s) : "Walk to door",true);
                 if(site==0 && town.VisitorWaiting) Label(x,y+150,316,44,town.VisitorName+" waits in the square",16);
+                else if(s.GreenShingles) Label(x,y+150,316,44,"Green shingles\n"+town.RoofCredit(s),16,true,Gold);
                 else if(gate && timber)
                     SiteButton(MapCommand.DeliverLog,x,y+150,316,"Deliver log",false,town.CanDeliverLog(s));
                 else if(s.Kind==Kind.Tavern && s.Furnished && town.GuidingHero)

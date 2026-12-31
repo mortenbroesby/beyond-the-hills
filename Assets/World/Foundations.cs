@@ -6,7 +6,7 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        readonly Dictionary<(Kind,int,bool),Mesh> structures=new();
+        readonly Dictionary<(Kind,int,bool,bool),Mesh> structures=new();
         Mesh wheelMesh,feedMesh,bladeMesh,sailMesh,treadleMesh;
         readonly Mesh[] axles=new Mesh[4];
         static Quaternion FacingRotation(int facing) => Quaternion.Euler(0,90*facing,0);
@@ -93,11 +93,11 @@ namespace Hills
 
         Mesh personalCabin;
 
-        Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false,bool personal=false)
+        Transform Structure(Kind kind,int x,int z,int stage,int facing=0,bool flourMill=false,bool personal=false,bool greenShingles=false)
         {
             if(kind==Kind.Hall && stage==4) return Hall(x,z,facing);
             if(personal && !personalCabin) personalCabin=Keep(new BuildingModel().PersonalCabin());
-            var model=personal ? personalCabin : StructureMesh(kind,stage,flourMill);
+            var model=personal ? personalCabin : StructureMesh(kind,stage,flourMill,greenShingles);
             var root=Root(kind.ToString(),x,z);
             if(kind==Kind.Forager) root.localScale=Vector3.one*.8f;
             root.localRotation=FacingRotation(facing);
@@ -168,15 +168,15 @@ namespace Hills
             return body;
         }
 
-        Mesh StructureMesh(Kind kind,int stage,bool flourMill=false)
+        Mesh StructureMesh(Kind kind,int stage,bool flourMill=false,bool greenShingles=false)
         {
             if(kind==Kind.Hall && stage==4) return HallMesh;
-            var key=(kind,stage,flourMill);
+            var key=(kind,stage,flourMill,greenShingles);
             if(!structures.TryGetValue(key,out var model))
             {
                 var builder=new BuildingModel();
                 if(stage==2) builder.installation=new List<Vector2>();
-                model=Keep(kind==Kind.Fishery ? builder.FisherHut(stage) : builder.SiteModel(kind,stage,flourMill));
+                model=Keep(kind==Kind.Fishery ? builder.FisherHut(stage) : builder.SiteModel(kind,stage,flourMill,greenShingles));
                 structures.Add(key,model);
             }
             return model;

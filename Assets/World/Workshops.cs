@@ -975,12 +975,12 @@ namespace Hills
         internal static bool OpenBay(Kind kind) =>
             kind is Kind.Woodcutter or Kind.Carpenter or Kind.HaulingPost or Kind.Forager || Town.Furnace(kind);
 
-        internal Mesh SiteModel(Kind kind,int stage,bool flourMill)
+        internal Mesh SiteModel(Kind kind,int stage,bool flourMill,bool greenShingles)
         {
             string label=kind+" stage "+stage;
             if(kind==Kind.Sauna) return Sauna(stage,label);
             if(kind==Kind.Woodcutter) return TimberLodge(stage,label);
-            if(kind==Kind.Bakery) return Bakehouse(stage,label);
+            if(kind==Kind.Bakery) return Bakehouse(stage,label,greenShingles);
             if(kind==Kind.Blacksmith) return ForgeShell(stage,label);
             if(kind==Kind.Farm) return Granary(stage,label);
             if(kind is Kind.Longhouse or Kind.LoftHouse) return LargeHome(kind==Kind.LoftHouse,stage,label);
@@ -1201,7 +1201,7 @@ namespace Hills
             }
         }
 
-        Mesh Bakehouse(int stage,string label)
+        Mesh Bakehouse(int stage,string label,bool greenShingles)
         {
             // Reserve the left third of the original plot for the outside oven.
             const float w=.91f,d=.73f,eave=1.62f,rise=.77f,front=Centre-d;
@@ -1231,7 +1231,7 @@ namespace Hills
             }
             if(stage>=4)
             {
-                WorkshopRoof(w,d,0,eave+rise,eave,eave,Trim,false);
+                WorkshopRoof(w,d,0,eave+rise,eave,eave,Trim,false,greenShingles);
                 Window(new(0,1.91f,front-.047f),0,.57f);
                 Window(new(0,.94f,Centre+d+.052f),180,.95f);
                 Window(new(w+.05f,1,Centre),-90,.74f);
