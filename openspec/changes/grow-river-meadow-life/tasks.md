@@ -956,6 +956,8 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 
 ### Yard trial for 4.2.1
 
-- [ ] Yard 1 Fit household details inside covered rows in a proof journey. Compare both homes through eight bearings and check furnishing, vacancy and returning residents.
-- [ ] Yard 2 Follow an actual sawyer through a cut. Compare the working and idle bench through eight bearings and account for timber.
-- [ ] Yard 3 Present matched Mac views on desktop and phone layouts with the reference and limits. Keep adoption separate.
+- [x] Yard 1 Fit household details inside covered rows in a proof journey. Compare both homes through eight bearings and check furnishing, vacancy and returning residents.
+- [x] Yard 2 Follow an actual sawyer through a cut. Compare the working and idle bench through eight bearings and account for timber.
+- [x] Yard 3 Present matched Mac views on desktop and phone layouts with the reference and limits. Keep adoption separate.
+
+**Yard 1–3 evidence.** [A wash line and a winter stack](../../../captures/Yards/README.md) compares both homes and a staffed cut. Unity 6000.3.31f1 ProofMac `yards` passed at 1280×720, 390×844 and 844×390. Replayed `saw-feed`, `home-life` and `bridge-margin` at 1280×720. The vertex check caught an overhanging growth ring. Matched captures exposed buried logs on slopes. Corrected the ring, kept low fittings off the bank, moved the chip tray straps between rollers and checked the sawyer at the handle mid-cut. Trial only. Keep 4.2.1 and 4.2.2 open for selection, integration and final comparison.
