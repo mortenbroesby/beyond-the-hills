@@ -1025,5 +1025,7 @@ The paired winters ended with 5/6 fed and a fire versus 6/6 fed without a fire. 
 
 ### Washing within the yard trial
 
-- [ ] Wash 1 Separate washing from permanent fittings and vary placement by home. Check vacancy, sharing and covered rows.
-- [ ] Wash 2 Compare the same neighbours in clear weather, rain, snow, powered and unpowered night, and clear daylight again. Check three layouts and both motion settings before seeking adoption.
+- [x] Wash 1 Separate washing from permanent fittings and vary placement by home. Check vacancy, sharing and covered rows.
+- [x] Wash 2 Compare the same neighbours in clear weather, rain, snow, powered and unpowered night, and clear daylight again. Check three layouts and both motion settings before seeking adoption.
+
+**Wash 1–2 evidence.** [Washing between showers](../../../captures/Yards/Washing/README.md) shows the revised trial. Unity 6000.3.31f1 ProofMac `wash-day` and `yards` passed at 1280×720, 390×844 and 844×390. The dry view returned byte for byte at all eight bearings per layout. Replayed `yard-street` and `bridge-margin` at 1280×720. The address selects among three arrangements, so other homes can repeat a pattern. This is a visual response to fixed weather samples. No new resident task or ordinary player change. Adoption remains open.

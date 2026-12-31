@@ -6,10 +6,12 @@ namespace Hills
 {
     internal sealed partial class BuildingModel
     {
-        internal Mesh YardFittings(bool family,int palette,bool shared,bool banked)
+        static Color YardPaint(int palette)=>palette switch { 1=>Dye(0x356475), 2=>Dye(0xba7432), _=>Spruce };
+
+        internal Mesh YardFittings(bool family,int palette,bool banked)
         {
-            Color paint=palette switch { 1=>Dye(0x356475), 2=>Dye(0xba7432), _=>Spruce };
-            if(family) WashLine(paint,shared);
+            Color paint=YardPaint(palette);
+            if(family) WashLine();
             if(banked) return Join("Banked wash line");
             // Both brackets run back into the stone sill.
             float side=family ? 1 : -1;
@@ -58,22 +60,28 @@ namespace Hills
             return Join("Sill fittings");
         }
 
-        void WashLine(Color paint,bool shared)
+        static Vector3 Clothesline(float u)=>new(-1.433f,1.123f-.052f*Sin(PI*u),.581f+u*.635f);
+
+        void WashLine()
         {
-            Vector3 Line(float u)=>new(-1.433f,1.123f-.052f*Sin(PI*u),.581f+u*.635f);
             foreach(float end in new[]{0f,1f})
             {
-                var point=Line(end);
+                var point=Clothesline(end);
                 Log(point+Vector3.right*.19f,point-Vector3.right*.032f,.022f,Bark,Heart);
                 Log(point-Vector3.up*.034f,point+Vector3.up*.034f,.015f,Iron,Gold);
             }
-            for(int i=0;i<16;i++) Beam(Line(i/16f),Line((i+1)/16f),.011f,Heart);
+            for(int i=0;i<16;i++) Beam(Clothesline(i/16f),Clothesline((i+1)/16f),.011f,Heart);
+        }
+
+        internal Mesh TrialWashing(int palette,bool shared,int layout)
+        {
+            Color paint=YardPaint(palette);
             void Towel(float start,float width,float drop,Color cloth,Color stripe)
             {
                 Vector3 Fold(int i,int j)
                 {
                     float u=i/12f,v=j/10f;
-                    return Line(start+width*u)+new Vector3(.021f*Sin(5*PI*u+v)*v-.013f*v,
+                    return Clothesline(start+width*u)+new Vector3(.021f*Sin(5*PI*u+v)*v-.013f*v,
                         -drop*v+.018f*v*Sin(PI*3*u),.014f*v*v);
                 }
                 for(int i=0;i<12;i++)
@@ -87,14 +95,28 @@ namespace Hills
                     }
                 foreach(float u in new[]{start+.035f,start+width-.035f})
                 {
-                    var p=Line(u);
+                    var p=Clothesline(u);
                     foreach(float edge in new[]{-.011f,.011f})
                         Board(p+Vector3.right*edge,new(.015f,.088f,.024f),Heart,Quaternion.Euler(0,0,-edge*530));
                     Block(p.x,p.y+.006f,p.z,.042f,.012f,.027f,Iron);
                 }
             }
-            Towel(.065f,.453f,.458f,Trim,paint);
-            if(shared) Towel(.576f,.359f,.337f,paint,Trim);
+            if(layout==0)
+            {
+                Towel(.065f,.453f,.458f,Trim,paint);
+                if(shared) Towel(.576f,.359f,.337f,paint,Trim);
+            }
+            else if(layout==1)
+            {
+                Towel(.418f,.494f,.402f,paint,Trim);
+                if(shared) Towel(.068f,.274f,.26f,Trim,paint);
+            }
+            else
+            {
+                Towel(.092f,.348f,.308f,paint,Trim);
+                if(shared) Towel(.545f,.351f,.446f,Trim,paint);
+            }
+            return Join("Pegged towels");
         }
 
         internal Mesh ChipTray()
