@@ -12,6 +12,10 @@ namespace Hills
 
     public partial class Site
     {
+        // Face plus one preserves the finished roof's credit when either builder moves away.
+        public int RoofBuilder,RoofTeacher;
+        public bool GreenShingles => RoofBuilder!=0;
+
         public List<BrushCell> Brush=new List<BrushCell>();
         public int ClearingTicks;
         public bool Clearing => Brush.Count>0;
@@ -24,6 +28,7 @@ namespace Hills
 
     public partial class Worker
     {
+        public int ShingleTeacher; // The visiting carpenter may differ from the first hammer mentor.
         public int BuildingTeacher; // First mentor's face plus one, zero until taught.
     }
 
@@ -50,8 +55,15 @@ namespace Hills
                 s.Status="Headquarters";
                 changes.HallCompleted=true;
             }
-            ConstructionWork.Release(Workers,w.SiteIndex);
+            ConstructionWork.Release(Workers,w.SiteIndex,OpenMeadow && FoundedVillage ? s : null);
         }
+
+        public string RoofCredit(Site bakery) => bakery.GreenShingles ?
+            ResidentName(bakery.RoofBuilder-1)+" learnt from "+ResidentName(bakery.RoofTeacher-1) : "";
+
+        internal bool ValidRoof(Site site) => !site.GreenShingles ? site.RoofTeacher==0 :
+            FoundedVillage && OpenMeadow && WelcomedNeighbour && site.Complete && site.Kind==Kind.Bakery &&
+            InRoster(site.RoofBuilder-1) && InRoster(site.RoofTeacher-1) && site.RoofBuilder!=site.RoofTeacher;
 
         public bool PendingClear(int x,int z)
         {
@@ -160,14 +172,22 @@ namespace Hills
             site.Status=worker.Name+" building";
         }
 
-        public static void Release(List<Worker> workers,int finished)
+        public static void Release(List<Worker> workers,int finished,Site meadowSite=null)
         {
             // Snapshot skill before anyone learns or leaves this crew.
             Worker teacher=null;
             foreach(var w in workers)
-                if(w.SiteIndex==finished && w.Task==Work.Processing && !w.Adventurer &&
-                    w.Practice[(int)Gear.Hammer]==Worker.Trained && (teacher==null || w.Face<teacher.Face))
+            {
+                if(w.SiteIndex!=finished || w.Task!=Work.Processing || w.Adventurer) continue;
+                if(w.Practice[(int)Gear.Hammer]==Worker.Trained && (teacher==null || w.Face<teacher.Face))
                     teacher=w;
+                if(meadowSite?.Kind==Kind.Bakery && w.ShingleTeacher!=0 &&
+                    (!meadowSite.GreenShingles || w.Face+1<meadowSite.RoofBuilder))
+                {
+                    meadowSite.RoofBuilder=w.Face+1;
+                    meadowSite.RoofTeacher=w.ShingleTeacher;
+                }
+            }
 
             foreach(var builder in workers)
             {
@@ -176,6 +196,8 @@ namespace Hills
                 {
                     if(teacher!=null && !builder.Adventurer && builder.Practice[(int)Gear.Hammer]<Worker.Trained)
                     {
+                        if(meadowSite!=null && teacher.Carpenter && builder.ShingleTeacher==0)
+                            builder.ShingleTeacher=teacher.Face+1;
                         if(builder.BuildingTeacher==0) builder.BuildingTeacher=teacher.Face+1;
                         builder.Learn(Gear.Hammer);
                     }

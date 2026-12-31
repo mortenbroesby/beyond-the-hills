@@ -73,3 +73,19 @@ The map SHALL distinguish materials on site, materials on the way and outstandin
 - **WHEN** a worker takes a construction load from village supply
 - **THEN** inspecting the load identifies the project and quantity and the project shows the remaining needs after assigned deliveries
 - **AND** cancellation, suspension, clearing, construction and completion cannot leave a misleading request
+
+### Requirement: Pass on green shingling
+
+A Meadow SHALL preserve the origin of a travelling carpenter's technique from joint building work through a later bakery.
+
+#### Scenario: An apprentice finishes a second job
+
+- **WHEN** a welcomed carpenter is the selected teacher and finishes a job with a less experienced resident
+- **THEN** the resident learns green shingling alongside the usual hammer lesson
+- **AND** when the learner later finishes a bakery its green shingles and inspection record identify the tradition and both people through same-build restore
+
+#### Scenario: A lesson cannot change its own roof
+
+- **WHEN** an untrained crew finishes a bakery with a carpenter for the first time, or a previous learner only carries supplies
+- **THEN** the bakehouse retains the ordinary roof unless another previously taught resident is working on it at completion
+- **AND** the lowest eligible face decides shared credit independently of crew order, without changing ordinary training, output or costs

@@ -103,6 +103,7 @@ static class TrailFamilyChecks
         var b=t.Workers.Single(w=>w.Face==junior);
         Check(t.Cousins==CartVisit.Settled && t.HomeOf(a)!=null && t.HomeOf(a)==t.HomeOf(b) && a.Carpenter &&
             b.Practice[(int)Gear.Hammer]==1 && SettlementCheckpoint.Accepts(t,true),"same trained pair at home");
+        RoofChecks.Run(t);
         Console.WriteLine($"Passed orchard help, {t.OrchardPair.carpenter} and {t.OrchardPair.apprentice} at home, shelter and farewell.");
     }
 }
