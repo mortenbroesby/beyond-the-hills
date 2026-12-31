@@ -61,7 +61,7 @@ Work top to bottom. Parallel work may reuse an earlier delivery after replaying 
   - [x] 6.1.1 Offer homes, sawmill expansion, bridge, winter fuel and a merchant bid against one finite stock. Forecast effects before confirmation.
   - [x] 6.1.2 Play two different winters from identical stock. Check seasonal demand, missed meals, heating, prices and recovery without double spending.
 - [ ] 6.2 As a planner I can resolve a bottleneck several ways.
-  - [ ] 6.2.1 Compare carts, congestion, skilled labour and road investment on matched routes.
+  - [x] 6.2.1 Compare carts, congestion, skilled labour and road investment on matched routes.
   - [ ] 6.2.2 Power a sawmill, follow released labour to another job and interrupt the grid. Check stock conservation and safe manual recovery.
 
 ## M7 · A civilisation with a history (07–09, 13, 15, 25)
@@ -832,5 +832,23 @@ Fork the same checkpoint and advance the ordinary simulation through the last au
 
 ### The mill queue · 6.2.1
 
-- [ ] Haul 1 Run matched simulation shifts with hand carries, carts, trained cutting, congestion and deliberate roads. Measure throughput, custody, recovery and release.
-- [ ] Haul 2 Use the ordinary planning controls to inspect the limiting stage, change the route or free room and verify actual deliveries in the packaged player.
+- [x] Haul 1 Run matched simulation shifts with hand carries, carts, trained cutting, congestion and deliberate roads. Measure throughput, custody, recovery and release.
+- [x] Haul 2 Use the ordinary planning controls to inspect the limiting stage, change the route or free room and verify actual deliveries in the packaged player.
+
+**Haul 1.** Run `dotnet run -c Release --project Tests -- --mill-queue`. Compare the first 1,800 simulation ticks (108 seconds at 1×). Each row starts with six logs and one fir. Count pickups separately from completed trips. Validate each rack withdrawal, receipt, log conversion and board balance every tick. Compare uninterrupted work with a checkpoint at tick 180.
+
+| Condition | Pickups | Trips completed | Logs delivered | Logs on rack | Cutting ticks | Sawing ticks | Boards in hall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Walk | 5 | 4 | 4 | 2 | 33 | 272 | 8 |
+| Road | 5 | 4 | 4 | 2 | 33 | 272 | 8 |
+| Cart | 3 | 3 | 6 | 1 | 33 | 340 | 9 |
+| Trained cutter | 5 | 4 | 4 | 2 | 30 | 272 | 8 |
+| Full hall | 0 | 0 | 0 | 7 | 33 | 0 | 0 |
+
+The cutter walked 166 ticks in each run. Each first pickup took 141 ticks, the loaded walk another 81, and the first board reached stores at tick 488 except when blocked. A cart gets the second log there earlier. Axe practice saves three work ticks but cannot speed this delivery. Decision 02 keeps the [marked route](../../../captures/MillQueue/Preview.jpg) at walking speed. Compare the [bridge shortcut](#shortcut-comparison-within-3223) for a change in distance.
+
+**Haul 2.** In Unity 6000.3.31f1 ProofMac run `mill-queue`. Start through Play → River Meadow → Start with a village → I’ll build. For repeatability the proof then loads a prepared Normal seed 9 village with a named hauler and cutter, two completed workplaces placed through normal site checks, and the cottage frame on hold. Fork a common save. The cart research, axe experience and extra grain filling the hall are staged individually. Use the road tool to connect both gates and confirm Lay road. Compare the same porter [by hand](../../../captures/MillQueue/Hand.jpg), [on the track](../../../captures/MillQueue/Track.jpg) and [pushing a cart](../../../captures/MillQueue/Cart.jpg) after reloading mid-trip.
+
+Select the mill → Supply routes. Compare [eight stored](../../../captures/MillQueue/Foot.jpg) and [nine stored](../../../captures/MillQueue/CartShift.jpg). Switch to Logs for the [trained cutter](../../../captures/MillQueue/Trained.jpg). In the [full shift](../../../captures/MillQueue/Full.jpg) seven logs wait. Visit the trading post as Runa and [sell the last copper ore](../../../captures/MillQueue/Copper.jpg) for two coins. Restore that sale, switch to Village and inspect the [same mill](../../../captures/MillQueue/Released.jpg) after 900 more ticks. Four logs remain on the rack. Three planks are stored and one is on its way. The history includes the walk to the post. No further storage delay occurred after the sale.
+
+Mac windows at 1280×720, 390×844 and 844×390 passed. Desktop `bridge-margin` and `shortcut` passed. No Web or physical phone run. The next check is the powered mill in 6.2.2.
