@@ -3,6 +3,7 @@ using System;
 namespace Hills
 {
     public enum Season { Spring, Summer, Autumn, Winter }
+    public enum SnowOffer { None, Logs, Straw }
     public enum Weather { Clear, Rain, Snow }
 
     public partial class Town
@@ -97,18 +98,38 @@ namespace Hills
         public Weather WeatherToday => WeatherOn(Day);
         public Weather WeatherTomorrow => WeatherOn(Day+1);
 
-        public int WinterRate => Mode==Difficulty.Easy ? 75 : 50;
+        public SnowOffer SnowGift;
+        public int SnowDay;
+        public Season SnowSeason => SeasonOn(SnowDay);
+        public int WinterBaseRate => Mode==Difficulty.Easy ? 75 : 50;
+        public int StrawRate => WinterBaseRate+10;
+        public int WinterRate => SnowGift==SnowOffer.Straw ? StrawRate : WinterBaseRate;
+
+        public bool VisitSnowstead(SnowOffer offer)
+        {
+            if(!OnFoot || !AtSecret(Secret.Snowstead) || SnowGift!=SnowOffer.None ||
+                offer is not (SnowOffer.Logs or SnowOffer.Straw)) return false;
+            if(offer==SnowOffer.Logs && !Workers[Controlled].Add(Good.Log,2)) return false;
+            SnowGift=offer;
+            SnowDay=Day;
+            return true;
+        }
+
         // Count eligible growth steps, not worker ticks. Barley already grows on even ticks.
         bool CropStep(int tick) => CurrentSeason!=Season.Winter || WinterStep(tick);
-        bool WinterStep(int tick) =>
-            (Mode==Difficulty.Easy ? tick%4!=0 : tick%2!=0);
+        bool WinterStep(int tick)
+        {
+            if(Mode==Difficulty.Easy ? tick%4!=0 : tick%2!=0) return true;
+            // Keep every ordinary step. Straw restores two missed steps per twenty.
+            return SnowGift==SnowOffer.Straw && (Mode==Difficulty.Easy ? tick%20 is 0 or 8 : tick%10==0);
+        }
 
         public float CropSeconds(float remaining)
         {
             float today=DaySeconds-DayTick/20f;
-            float rate=CurrentSeason==Season.Winter ? WinterRate*.01f : 1;
+            float rate=CurrentSeason==Season.Winter ? WinterRate/100f : 1;
             if(remaining<=today*rate) return remaining/rate;
-            float tomorrow=DaysToChange==1 && NextSeason==Season.Winter ? WinterRate*.01f :
+            float tomorrow=DaysToChange==1 && NextSeason==Season.Winter ? WinterRate/100f :
                 DaysToChange==1 ? 1 : rate;
             return today+(remaining-today*rate)/tomorrow;
         }

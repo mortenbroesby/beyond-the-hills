@@ -231,7 +231,8 @@ namespace Hills
             for(int i=0;i<town.LeadCount;i++)
             {
                 var clue=town.Lead(i);
-                if(Abs(col-clue.X)<=2 && Abs(row-clue.Z)<=2) return;
+                int margin=clue.Kind==Secret.Snowstead ? 5 : 2;
+                if(Abs(col-clue.X)<=margin && Abs(row-clue.Z)<=margin) return;
             }
             int mapSeed=391+71*(int)town.Map;
             int originalSeed=mapSeed+col*7919+row*104729;

@@ -242,3 +242,6 @@ Decisions 03, 05, 11, 12, 16, 20, 24 and 27. Let Runa restore a ruined bridge wi
 
 ### Birch Abbey
 For 5.2, let the same monastery serve a traveller looking for food and a future village looking for knowledge. Visiting alone commits neither choice.
+
+### Snowstead
+Complete the winter village in story 5.2. Give Runa a reason to consider the first winter before the village exists. Let the same visit matter to someone who keeps travelling alone.

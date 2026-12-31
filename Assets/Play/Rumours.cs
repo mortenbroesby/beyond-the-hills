@@ -10,7 +10,7 @@ namespace Hills
         bool investigating;
         Clue CurrentClue => town.Lead(rumour);
         static string Mystery(Secret kind) => kind switch {
-            Secret.Abbey=>"Birch Abbey", Secret.Ford=>"Alder Ford", Secret.Netters=>"Reedbank", Secret.HerbWood=>"Violet Wood", Secret.Rune=>"The pine stone", Secret.Chest=>"The red coffer", Secret.Ruins=>"Ancient ruins",
+            Secret.Snowstead=>"Snowstead", Secret.Abbey=>"Birch Abbey", Secret.Ford=>"Alder Ford", Secret.Netters=>"Reedbank", Secret.HerbWood=>"Violet Wood", Secret.Rune=>"The pine stone", Secret.Chest=>"The red coffer", Secret.Ruins=>"Ancient ruins",
             Secret.Orchard=>"Wild orchard", Secret.Falls=>"Silver Falls", Secret.Lookout=>"Ruined watchtower", _=>"The lost cabin" };
         static string ParcelName(Clue clue) => clue.Amount+" "+clue.Loot.ToString().ToLowerInvariant();
 
@@ -308,6 +308,32 @@ namespace Hills
             return ready;
         }
 
+        void SnowCard(float x,float y,bool known,bool near,bool done)
+        {
+            float left=x+13;
+            Label(x+57,y+45,218,46,known ? "Snowstead" : "Straw in the snow",19,true,Gold);
+            string story=town.SnowGift switch {
+                SnowOffer.Logs=>$"{town.SnowSeason} · The growers gave you two logs for the road. Winter crops grow at {town.WinterRate}% of normal.",
+                SnowOffer.Straw=>$"{town.SnowSeason} · You learned to cover beds with straw. Your gardens and farms grow at {town.WinterRate}% of normal each winter.",
+                _=>$"The growers offer logs or a straw lesson. Raise winter growth in gardens and farms from {town.WinterBaseRate}% to {town.StrawRate}%."
+            };
+            Label(left,y+94,306,103,story,16,true);
+            bool ready=DiscoveryWalk(left,y,known,near);
+            if(near && !done)
+            {
+                bool room=town.Workers[town.Controlled].Room(Good.Log)>=2;
+                bool logs=Button(left,y+204,306,room ? "Take 2 logs" : "Make room for 2 logs",true,ready && room,16);
+                if((logs || Button(left,y+255,306,"Learn to cover beds",true,ready,16)) &&
+                    town.VisitSnowstead(logs ? SnowOffer.Logs : SnowOffer.Straw))
+                {
+                    Map();
+                    Notice(Save() ? logs ? "2 logs in your pack" : $"Winter growth · {town.WinterRate}%" : "Could not save this discovery");
+                    return;
+                }
+            }
+            if(Button(left,y+312,306,near && !done ? "Leave for later" : "Close",size:16)) Back();
+        }
+
         void AbbeyCard(float x,float y,bool known,bool near,bool done)
         {
             float left=x+13;
@@ -412,6 +438,11 @@ namespace Hills
             Label(x+10,y+8,312,35,$"Valley rumours   ·   {rumour+1} / {town.LeadCount}",17,true,Gold);
             if(Button(x+10,y+47,46,"‹",size:24)) { ReadRumour((rumour+town.LeadCount-1)%town.LeadCount); return; }
             if(Button(x+276,y+47,46,"›",size:24)) { ReadRumour((rumour+1)%town.LeadCount); return; }
+            if(kind==Secret.Snowstead)
+            {
+                SnowCard(x,y,known,near,done);
+                return;
+            }
             if(kind==Secret.Abbey)
             {
                 AbbeyCard(x,y,known,near,done);

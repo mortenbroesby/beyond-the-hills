@@ -385,3 +385,9 @@ A ruined span is impassable and reserves a full bridge approach. Reject overlapp
 Append a fixed home-bank lead without perturbing the other ten. Reuse the finished House of Learning, keeper and manuscript setting. Reserve the building and approach. Runa can leave, carry two loaves or bring back a copy for a scholar. Track the spring or later decision separately from reading it. Only a working scholar at the House of Learning can convert the copy into 20 pooled Knowledge Points once, in addition to ordinary progress. Keep existing plans, purchase conditions and delegation intact. Check invalid dates, unknown gifts, premature readings and hidden claims through shared validation.
 
 At 135° and 225° on the first summer return, decorative crowns covered the rear windows. Extend the existing two-cell scenery exclusion for incidental trees only to five cells around the scriptorium. Keep the normal cutaway for Runa, all terrain and managed timber.
+
+### Snowstead (05, 11, 16, 20, 23, 27)
+
+On the near bank, place two cottages and a tavern with winter growers using the existing models. Reserve the entire row and its open frontage, keep managed trees and the existing leads intact. Inspect in any season. Offer two personal logs together or learn to shelter beds with straw. The lesson adds ten percentage points to eligible winter growth ticks in gardens and farm fields (Normal 50 to 60, Easy 75 to 85). Preserve barley cadence, summer river soil, farm care, tree growth and optional heating. Use the same rule for predictions. Return in winter to see the village and recall the choice without a second benefit.
+
+The winter views put the cottages beyond the central door's reach. Use distance to the row rather than the centre alone. Avoid an extra second from rounding a rate formed by multiplying by a floating point hundredth.
