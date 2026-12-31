@@ -28,3 +28,7 @@ The hall SHALL retain one foundation design across personal entry, inspection an
 #### Scenario: Supplies around the longer walls
 - **WHEN** a mayor lays out the first timber yard beside the enlarged hall
 - **THEN** the approach from the door influences site choice and the established opening checks still provide shelter by dawn and bread for the second supper
+
+#### Scenario: Leaving the busy front lane
+- **WHEN** a harvester passes waiting neighbours outside the enlarged hall in the first week
+- **THEN** feet remain at least 0.30 tiles apart without displacing waiting villagers or changing route speed
