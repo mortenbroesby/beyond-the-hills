@@ -1,5 +1,7 @@
 # At the edge of the village
 
+This page records the earlier comparison. See [the selected ground and yards](../../MeadowPlaces/Selected/README.md) for the combined player.
+
 These views record the first trial at `727cf318`. For the revised trial see [Washing between showers](../../Yards/Washing/README.md).
 
 The little woodpile sits below the side window facing the hall. On the second street look for a short fence and pale laundry between the lit windows. Open an image to inspect the full frame. Compare the [close views](../../Yards/README.md) and [original street rotation](../README.md).
@@ -48,6 +50,6 @@ Each entry gives median / p90 in milliseconds and the count above 33.3 ms. Each 
 | 844×390 | Current | 133.18 / 133.56 | 64/64 | 133.12 / 133.60 | 64/64 |
 | 844×390 | Trial | 133.11 / 133.79 | 64/64 | 133.07 / 133.81 | 64/64 |
 
-Run `street` and `yard-street` separately with the [Mac proof command](../../../README.md#build-and-check) and distinct output directories. Both use the same Unity 6000.3.31f1 ProofMac build with the original ground. The trial ran first on desktop and landscape, second in portrait. The same eight blocks per run alternate settings in pairs, with four warm-up frames and 16 recorded intervals per block. Timing covers consecutive player updates including presentation, after fitting the cottages and before reading images back. It excludes the first build of the meshes. It measures the rainy cottage street only.
+At `727cf318`, run `street` and `yard-street` separately with the [Mac proof command](../../../README.md#build-and-check) and distinct output directories. Both use the same Unity 6000.3.31f1 ProofMac build with the original ground. The trial ran first on desktop and landscape, second in portrait. The same eight blocks per run alternate settings in pairs, with four warm-up frames and 16 recorded intervals per block. Timing covers consecutive player updates including presentation, after fitting the cottages and before reading images back. It excludes the first build of the meshes. It measures the rainy cottage street only.
 
-On this Intel Iris Plus Graphics 640 Mac the two runs were similarly slow. The small differences between separate launches cannot establish the cost of the new geometry. Timing does not predict physical phone or Web performance. Ordinary play still uses the current street.
+On this Intel Iris Plus Graphics 640 Mac the two runs were similarly slow. The small differences between separate launches cannot establish the cost of the new geometry. Timing does not predict physical phone or Web performance. Ordinary play used the unfitted street at the time of this comparison.

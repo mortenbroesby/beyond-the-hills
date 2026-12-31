@@ -42,6 +42,8 @@ From Signe’s letter or **Actions → Missions**, follow supper, shelter, the m
 
 **Lantern Night** begins with Edda’s invitation. Accept, walk to the inn and wait until 18:00. Ask **How does Lantern Night work?** and choose to go to the courtyard, call Signe and Nils and match each verse to a lantern. A mistake gives you a hint. Leaving early lets you start again that evening. The lights stay on until closing. You can also join the table directly.
 
+Look for [washing and firewood beside occupied cottages](captures/MeadowPlaces/Selected/README.md). Washing comes in at night and during rain or snow. Follow the worn path to the river. Keep two clear tiles between a building and the bridge.
+
 Both landscapes have two lakes west of the clearing. Follow the map compass southwest for a broad forest lake with sheltered bays or northwest for a long, narrow mountain lake. Explore the shores to reveal them on the map. Runa can fish from dry ground.
 
 On Grassy Highlands, look northwest of the starting clearing for the grassy ridge. Runa runs uphill at her usual speed with the stick, keyboard or a destination. Workers still take longer to haul uphill.
