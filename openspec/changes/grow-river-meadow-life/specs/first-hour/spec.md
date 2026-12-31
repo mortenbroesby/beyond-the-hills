@@ -68,3 +68,8 @@ The marked pass SHALL offer a voluntary return walk from the hall with an availa
 - **WHEN** a player uses the inn, skiff freight and hall crafting on a return journey
 - **THEN** a packaged replay demonstrates the lodging, cargo transfer, actual tool payment and accompanied walk through handoff and recovery
 - **AND** solo visits remain possible without these preparations
+
+#### Scenario: Runa arrives ahead of her companion
+- **WHEN** Runa waits at the pass for longer than the ordinary idle delay during a return walk
+- **THEN** waiting on the map advances the guest without assigning Runa automatic work in either role
+- **AND** cancellation or expiry restores ordinary eligibility for idle help
