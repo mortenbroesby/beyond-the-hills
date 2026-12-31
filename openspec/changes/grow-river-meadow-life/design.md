@@ -351,3 +351,7 @@ Use the existing nearby discovery card above the work controls at the exact trai
 Use existing beds, skiff freight and the hall recipe. These are useful ways to prepare, never an arbitrary sequence of unlock flags. The return walk needs an open connected pass and an equipped hammer. Offer a specific free resident at the hall, recheck that person at departure and send both walkers by ordinary routes, at walking pace with a staggered start. The neighbour stops one step short, leaving the marker to Runa. Reserve one worker through a distinct work task. A player can steer away or dismiss the companion. Allow a finite visit and return home independently if abandoned or blocked. Management view does not cancel the invitation.
 
 Only on confirmation at the marker with both present does Runa use her hammer to sign, keep the tool and head back with the neighbour. Remember the co-signer by roster face even if they later move out. No second trade bonus or new terrain art. Keep the existing choice to visit alone. Record transport as freight, with Runa travelling on foot. Show who is going, waiting and remembered through the pass card and existing resident status.
+
+### Waiting at the marker
+
+Return to the map to wait because rumour cards pause the simulation. Treat a stopped Runa at the marker with an active pass companion as occupied in both roles. Calendar time and the guest deadline continue. Once the invitation ends or Runa leaves, use the normal idle timer again.

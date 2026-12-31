@@ -6,6 +6,7 @@ namespace Hills
     public sealed partial class ValleyGame
     {
         int rumour;
+        Worker passInvite;
         bool investigating;
         Clue CurrentClue => town.Lead(rumour);
         static string Mystery(Secret kind) => kind switch {
@@ -23,6 +24,7 @@ namespace Hills
             investigating=false;
             relayRevision=null;
             rumour=index;
+            passInvite=CurrentClue.Kind==Secret.Lookout && town.PassOpen ? town.PassGuest() : null;
             Open(Panel.Rumour);
         }
 
@@ -153,11 +155,69 @@ namespace Hills
                 $"The path to the tower or hall is blocked. Merchants take the old road in {road} s." :
                 here ? $"Mark the pass with 1 log from your pack. New hall pickups take {relay} s instead of {road} s while the trail is clear." :
                 "The watchtower overlooks a mountain trail. Bring 1 log to the far end, then inspect the pass to mark the way.";
-            Label(x+15,y+95,302,129,story,17);
+            bool inviting=open && passInvite!=null && town.AtHall && town.Workers[town.Player].Gear==Gear.Hammer;
+            if(open && town.NeighboursOpen)
+            {
+                var guest=town.PassWalker;
+                bool hammer=town.Workers[town.Player].Gear==Gear.Hammer;
+                if(guest!=null)
+                {
+                    bool together=town.AtMarkerTogether;
+                    string how=together ? hammer ? "Sign together and walk home. Keep the hammer." :
+                        "Equip your hammer to sign together." :
+                        here ? "Return to the map and inspect the pass again when "+guest.Name+" arrives." :
+                        guest.Status+". Meet at the marker.";
+                    Label(x+15,y+94,302,86,$"{guest.Name} · {SimulationClock.NormalSeconds(guest.Timer)} s left at 1×\n{how}",16);
+                    if(Button(x+13,y+188,306,$"Send {guest.Name} home",false,!paused,16) && town.EndPassWalk())
+                    {
+                        Map();
+                        Save();
+                        return;
+                    }
+                    if(here && !together && Button(x+13,y+244,306,"Wait on map",true,ready,16))
+                    {
+                        Map();
+                        return;
+                    }
+                    if(together && Button(x+13,y+244,306,"Sign and walk home",true,ready && hammer,16) && town.SignPass())
+                    {
+                        Map();
+                        Save();
+                        return;
+                    }
+                }
+                else if(inviting)
+                {
+                    Label(x+15,y+94,302,86,$"{passInvite.Name} can leave work to sign the marker with you. You’ll walk back together.",16);
+                    if(Button(x+13,y+188,306,"Walk with "+passInvite.Name,true,ready,16))
+                    {
+                        if(town.BeginPassWalk(passInvite))
+                        {
+                            Map();
+                            Save();
+                        }
+                        else
+                        {
+                            Notice("The invitation has changed.");
+                            passInvite=town.PassGuest();
+                        }
+                        return;
+                    }
+                }
+                else
+                {
+                    string note=town.PassSigner!=null ? $"Signed by Runa and {town.PassSigner}." :
+                        town.AtHall && hammer ? "Try again early with a free neighbour at the hall." :
+                        "Equip a hammer at the hall to invite a neighbour to sign the marker.";
+                    Label(x+15,y+93,302,142,story+"\n"+note,16);
+                }
+            }
+            else Label(x+15,y+95,302,129,story,17);
             if(!here)
             {
-                string walk=paused ? "Resume first" : ready ? "Walk to Rowan Pass" : "Finish your current action";
-                if(Button(x+13,y+244,306,walk,true,ready,16))
+                string walk=paused ? "Resume first" : !ready ? "Finish your current action" :
+                    inviting ? "Walk alone" : "Walk to Rowan Pass";
+                if(Button(x+13,y+244,306,walk,!inviting,ready,16))
                 {
                     Map();
                     Deselect();
