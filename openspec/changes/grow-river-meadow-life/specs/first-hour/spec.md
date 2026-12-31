@@ -184,3 +184,23 @@ Both River Meadow starts SHALL offer a voluntary monastery visit.
 #### Scenario: Recognise the bell tower from the bank
 - **WHEN** the player rotates around the abbey in summer
 - **THEN** the tower and walls remain identifiable across eight bearings without removing harvestable trees
+
+### Requirement: Prepare for winter at Snowstead
+
+Runa SHALL be able to visit the winter village in either opening and difficulty without committing to a reward.
+
+#### Scenario: Room on the trail
+- **WHEN** Runa approaches the growers or leaves without accepting
+- **THEN** the village remains reachable and no goods or winter rates change
+- **WHEN** she accepts the timber
+- **THEN** two logs enter her pack together or a shortage of room leaves the choice open
+
+#### Scenario: Straw on winter beds
+- **WHEN** Runa chooses the lesson instead
+- **THEN** gardens and farms grow at 60 percent of ordinary speed in Normal winter or 85 percent in Easy winter
+- **AND** forecasts agree with eligible steps, barley retains half cadence and other seasons are unchanged
+
+#### Scenario: Visit after snowfall
+- **WHEN** Runa returns in winter after a same-build restore
+- **THEN** the journal recalls her choice and the season of the visit, with no second grant
+- **AND** distant orders, invalid choices, dates and undiscovered claims are rejected
