@@ -168,7 +168,7 @@ namespace Hills
             Independent=false;
             ReelTicks=ReelAttempt=0;
             ClearLine();
-            HelpingVillage=false;
+            VillageJob=false;
             w.Timer=0;
             BeginManual(w);
             return true;
@@ -216,7 +216,7 @@ namespace Hills
             if(w.Timer%20==0) w.Status=$"Fishing · {SimulationClock.NormalSeconds(w.Timer)}s";
             if(--w.Timer>0) return;
             if(personal) ReelTicks=ReelAttempt=0;
-            if(w.Adventurer) HelpingVillage=false;
+            if(w.Adventurer) VillageJob=false;
             w.FishingSkill=Math.Min(Worker.Trained,w.FishingSkill+1);
             if(SoloJourney)
             {

@@ -745,7 +745,7 @@ namespace Hills
             if(WalkingHud && stickInput!=Vector2.zero) DriveRoom(stickInput);
             stickInput=Vector2.zero;
             bool arriving=town.SettlersComing;
-            bool casting=town.PersonalCast && !town.HelpingVillage && !town.Independent;
+            bool casting=town.PersonalCast && !town.VillageJob && !town.Independent;
             bool feast=town.Gathering;
             bool fight=town.FightingFish;
             int fish=town.PersonalFish;
@@ -817,7 +817,7 @@ namespace Hills
                 Delivering=Resident!=null && Resident.PersonalGrain;
                 bool fishing=Resident!=null && (Resident.Task==Work.Fishing || Resident.Catch);
                 bool walking=Drive!=Vector2.zero || (game.WalkingMode && town.HasTarget && (town.Tool==PlotKind.Walk || town.Independent));
-                FollowResident=walking || Resident!=null && (town.HelpingVillage || Resident.Adventurer && Resident.Cargo==Good.Log) || Delivering || Produce!=Crop.None || fishing;
+                FollowResident=walking || Resident!=null && (town.VillageJob || Resident.Adventurer && Resident.Cargo==Good.Log) || Delivering || Produce!=Crop.None || fishing;
             }
         }
 
@@ -1040,7 +1040,7 @@ namespace Hills
             }
             if(paused) return;
             pressGeneration++;
-            if(town.HelpingVillage) town.ResumeRuna();
+            if(town.VillageJob) town.ResumeRuna();
             town.Hold();
             town.StopFishing();
             if(town.Workers[town.Controlled].Task!=Work.Manual) return;

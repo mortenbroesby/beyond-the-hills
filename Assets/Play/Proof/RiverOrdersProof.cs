@@ -25,7 +25,6 @@ namespace Hills
             }
             void ReturnToBend()
             {
-                if(town.HelpingVillage) GuestAction("Take over");
                 // Runa may already be carrying her own shore catch home.
                 for(int i=0;i<800 && runa.Task==Work.Back;i++) Advance(.05f);
                 Orders();

@@ -29,7 +29,6 @@ namespace Hills
             void Travel(int x,int z)
             {
                 Map();
-                if(town.HelpingVillage) GuestAction("Take over");
                 Check(town.MoveTo(x,z)=="","walk "+x+","+z);
                 Arrive();
             }

@@ -210,7 +210,7 @@ namespace Hills
             NearbyActionTarget? action=null;
             bool crowd=false;
             if(inspect || (!WalkingHud && settled && !town.HasTarget && town.CanArrangePack && !town.Independent &&
-                !town.PersonalCast && !town.HelpingVillage && !town.AtFire && !town.AtPost && !town.AtInn &&
+                !town.PersonalCast && !town.AtFire && !town.AtPost && !town.AtInn &&
                 pickedNeighbour==null && !choosingWork && neighbourPage<0 && site<0))
             {
                 drewWork=true;
