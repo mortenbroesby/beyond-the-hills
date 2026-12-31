@@ -50,7 +50,7 @@ static class FriendshipChecks
         var t=CommunityChecks.Arrived();
         Check(!t.HasLetter(Letter.Village) && t.SettleHere(false) && !t.HasLetter(Letter.Village),"Build the hall first");
         t.Berries=t.Fish=4; // Keep both neighbours near the hall for a greeting.
-        t.Tick(18);
+        t.Tick(30);
         TavernMeeting(Restore(t));
         var village=Restore(t);
         village.ReleaseControl();

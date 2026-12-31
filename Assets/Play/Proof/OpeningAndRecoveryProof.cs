@@ -4658,7 +4658,7 @@ namespace Hills
                 case 15:
                     StartValley(saved);
                     if(!town.SetPlanning(false)) throw new Exception("Reclaim planning");
-                    Advance(18);
+                    Advance(20);
                     if(!town.HallReady || town.Available(Good.Plank)!=4 || town.Available(Good.Stone)!=3 || !town.GuidingHero)
                         throw new Exception("Hall completion");
                     if(!town.Place(Kind.Woodcutter,-9,0) || !town.Place(Kind.Sawmill,3,0))

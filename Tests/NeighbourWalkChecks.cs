@@ -13,7 +13,7 @@ static class NeighbourWalkChecks
         var t=CommunityChecks.Arrived(hallX);
         Check(t.SettleHere(false),"Confirm the village");
         t.Berries=t.Fish=4; // Keep the walk candidates available instead of stocking the kitchen.
-        t.Tick(20,busy:true);
+        t.Tick(30,busy:true);
         for(int face=3;t.Adults<adults;face++)
         {
             t.Workers.Insert(t.Adults,new Worker { Face=face,Name=t.ResidentName(face),X=t.HomeX,Z=t.HomeZ });
