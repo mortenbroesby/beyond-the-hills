@@ -872,6 +872,8 @@ Mac windows at 1280×720, 390×844 and 844×390 passed. Desktop `bridge-margin` 
 
 ### 7.1.1 · District exports
 
-- [ ] District 1 · Account for five exports, leadership, public breaks and restore. Test failed sales, missing workplaces, ties, supper and first gathering priority.
+- [x] District 1 · Account for five exports, leadership, public breaks and restore. Test failed sales, missing workplaces, ties, supper and first gathering priority.
 - [ ] District 2 · Show standings, conditions, smoked sale and public gathering in play. Inspect the complete screens with mouse and both phone layouts.
 - [ ] District 3 · Fork one Meadow into five working districts, verify architecture, stock and attendance in the packaged player and publish matched evidence.
+
+**District 1 evidence.** `dotnet run -c Release --project Tests -- --district` forks seed 9 at the post. With workplaces and stock staged, two residents reached fishing stories at tick 1981 and copper samples at 2418 on day one. Harvest dancing and merchant meetings started at 498 and timber songs at 541 on day two. The checks include rejected fifth sales with stock left, food movement, staffing, a leadership change during a gathering, a return to a tie, first celebration priority and checkpoint rejection. The player controls and architecture comparison remain open.

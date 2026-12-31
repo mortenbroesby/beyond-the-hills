@@ -9,7 +9,7 @@ namespace Hills
         public int GatheringDay, ChoiceDay;
         public Pathway Direction;
         public bool Gathering => GatheringDay==Day;
-        public bool Dances(Worker w) => Gathering && w.Task==Work.Square && w.X==SquareX && w.Z==SquareZ && w.Steps==0;
+        public bool Dances(Worker w) => (Gathering || AtFair(w) && FairHost==TradeDistrict.Farming) && w.Task==Work.Square && w.X==SquareX && w.Z==SquareZ && w.Steps==0;
 
         public bool ChooseDirection(Pathway choice)
         {
@@ -32,7 +32,7 @@ namespace Hills
             }
         }
 
-        internal bool ValidGathering() =>
+        internal bool ValidGathering() => ValidDistricts() &&
             (GatheringDay==0 || OpenMeadow && FoundedVillage && SquareOpen && GatheringDay>0 && GatheringDay<=Day) &&
             (Direction==Pathway.None ? ChoiceDay==0 :
                 (uint)Direction<=4 && GatheringDay>0 && ChoiceDay>=GatheringDay && ChoiceDay<=Day);

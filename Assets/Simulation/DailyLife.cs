@@ -468,14 +468,16 @@ namespace Hills
             else if(Steward>leaving) Steward--;
         }
 
+        const int FirstPublicBreak=24*20;
+
         // Offer a single short outing after deliveries and construction have picked
         // their workers. Leave at least two people at the hall for new orders.
         void StartVisit(WorkerScheduler scheduler)
         {
             StartInnVisit(scheduler);
-            const int interval = 12*20, margin = 20*20;
+            const int interval=12*20;
             if(NeighboursOpen && DayTick%(DaySeconds*20/24)==0 && StartNeighbourWalk(scheduler)) return;
-            if (DayTick < margin || DayTick >= SupperTick-ShortRest || DayTick%interval != 0 || (!SquareOpen && !BonfireOpen && Sites.Count<2)) return;
+            if (DayTick < FirstPublicBreak || DayTick >= SupperTick-ShortRest || DayTick%interval != 0 || (!SquareOpen && !BonfireOpen && Sites.Count<2)) return;
             bool AvailableForVisit(Worker w) => NeighboursOpen ? FreeForWalk(w,scheduler) : scheduler.Available(w);
             int turn = DayTick/interval + Day*3;
             int idle = 0, visiting = 0;
@@ -494,14 +496,27 @@ namespace Hills
                 int walk=Route(Cell(HomeX,HomeZ),Cell(x,z),null);
                 return walk>=0 && DayTick+FullRest+2*walk<SupperTick;
             }
-            // First break at 24 seconds, before the first house visit can occupy the pair.
+            // The first gathering takes precedence over a district invitation.
             bool celebrate=OpenMeadow && FoundedVillage && GatheringDay==0 && Villagers>=10;
             // A cottage visit may overlap dusk. Keep a single pair on public outings.
             bool fireside=!FoundedVillage && BonfireOpen && DayTick==12*interval &&
                 !Workers.Exists(w=>w.Task is Work.Square or Work.Bonfire) && TimeForVisit(BonfireX,BonfireZ);
-            if(idle>=4 && (fireside || visiting==0 && SquareOpen &&
+            bool fair=FairPending && FairDay!=Day && !celebrate && !Gathering && visiting==0 && idle>=4;
+            if(fair)
+            {
+                fireside=BonfireOpen && (Leader is TradeDistrict.Fishing or TradeDistrict.Forestry) && TimeForVisit(BonfireX,BonfireZ);
+                fair=fireside || SquareOpen && TimeForVisit(SquareX,SquareZ);
+            }
+            if(idle>=4 && (fair || fireside || visiting==0 && SquareOpen &&
                 (celebrate || !FoundedVillage && DayTick%(4*interval)==2*interval) && TimeForVisit(SquareX,SquareZ)))
             {
+                if(fair)
+                {
+                    FairDay=Day;
+                    FairHost=Leader;
+                    FairAtFire=fireside;
+                    FairPending=false;
+                }
                 if(celebrate && !fireside) GatheringDay=Day;
                 // Rotate the invitation and walk from the hall to the chosen gathering place.
                 int seats=2;
