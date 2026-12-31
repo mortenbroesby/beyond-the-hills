@@ -6,16 +6,15 @@ namespace Hills
 {
     public sealed partial class ValleyWorld
     {
-        internal void StreetYards(bool trial,bool fit)
+        internal void StreetYards()
         {
             int occupied=0;
             for(int i=0;i<town.Sites.Count;i++)
             {
                 var site=town.Sites[i];
                 if(site.Kind is not (Kind.Cottage or Kind.FamilyCottage) || !site.Complete || site.Occupants==0) continue;
-                if(trial && fit) RefreshTrialYard(i);
-                var part=houses[i].Find("Structure/Yard trial");
-                if((part && part.gameObject.activeInHierarchy)!=trial)
+                var part=houses[i].Find("Structure/Yard");
+                if(!part || !part.gameObject.activeInHierarchy)
                     throw new Exception("Street fittings at "+i);
                 occupied++;
             }
@@ -73,7 +72,7 @@ namespace Hills
             if(town.WeatherToday!=weather) throw new Exception($"Street day {day} expected {weather}");
         }
 
-        ProofAction CheckStreet(int step,bool trial)
+        ProofAction CheckStreet(int step)
         {
             if(step==1)
             {
@@ -114,7 +113,7 @@ namespace Hills
                 }
                 reduced=mode!=0;
                 world.Refresh(1f/60,reduced,0);
-                if(sample==0 || sample==159) world.StreetYards(trial,sample==0);
+                if(sample==0 || sample==159) world.StreetYards();
                 return ProofAction.Hold;
             }
             int shot=sample-160;
@@ -165,7 +164,7 @@ namespace Hills
                 world.Refresh(0,reduced,0);
                 world.UpdateAtmosphere(0,reduced,false);
                 world.CheckStreetWeather(reduced);
-                world.StreetYards(trial,shot==48 && !reduced);
+                world.StreetYards();
                 if(scene>=6) world.VerifyDistrict();
                 else world.VerifyGrove();
                 if(home<0 || town.Sites[home].Occupants==0 || !world.CottageDetail(home) ||

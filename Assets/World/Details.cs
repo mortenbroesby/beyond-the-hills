@@ -312,7 +312,7 @@ namespace Hills
             public List<Transform> Stones;
             public int Count=-1,Inputs;
             public FeedRig Feeder;
-            public Transform Cut;
+            public Transform Cut,Chips;
             public Worker Sawyer;
             public Walker Joiner;
             public float FloorOffset;

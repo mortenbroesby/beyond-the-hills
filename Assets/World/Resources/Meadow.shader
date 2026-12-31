@@ -122,7 +122,15 @@ Shader "Valley/Meadow" {
     float rock=smoothstep(.018,.075,i.slope+.022*(patches-.5));
     if(_Hillside<.5) {
         float ledge=valleyNoise(p*float2(2.8,3.7))*.32+.58+.17*grit;
-        land=lerp(land,float3(.54,.55,.57)*ledge*i.light,rock*.82);
+        // Keep open slopes warm and let moss interrupt the exposed ledge.
+        float warmth=smoothstep(.35,.8,sun)*(.12+.18*zone.g)*(1-zone.b);
+        float bare=1-_Seasons.w;
+        land=lerp(land,land*float3(1.38,1.04,.78)+float3(.025,.01,0),warmth*bare);
+        float seam=patches*.54+ledge*.46;
+        float exposed=smoothstep(.69,.82,seam+.08*smoothstep(.08,.26,i.slope));
+        float3 lichen=land*float3(.78,.68,.59)+float3(.091,.077,.029)*ledge*i.light;
+        float3 face=float3(.54,.55,.57)*ledge*i.light;
+        land=lerp(land,lerp(face,lichen,(1-exposed)*bare),rock*.82);
     }
     float snow=smoothstep(9,13,i.elevation+2*patches-1.6*rock);
     land=lerp(land,float3(.86,.92,.99)*i.light,snow);
@@ -173,11 +181,15 @@ Shader "Valley/Meadow" {
     }
     // Footfall packs the centre. Broken edges let the meadow show through.
     float edge=track+.075*bend.x+.065*(grain-.5)+.035*(grit-.5);
+    // Grass reaches into the verge without interrupting the packed centre.
+    float verge=smoothstep(.08,.27,track)*step(.5,edges);
+    edge+=verge*(.17*(grain-.5)+.1*(grit-.5)+.14*(patches-.5));
     float worn=1-smoothstep(.15,.295,edge);
     float3 earth=lerp(float3(.45,.32,.19),float3(.75,.59,.39),
         saturate(.74-.95*track+.42*bend.y+.40*(grain-.5)));
     if(_Hillside>.5)
         land=lerp(land,earth,.34*(1-smoothstep(.23,.48,edge))*(1-worn));
+    earth+=float3(.084,.065,.037)*(1-smoothstep(.025,.17,track))*step(.5,edges);
     land=lerp(land,earth*(.90+.19*grit)*light,worn);
     // The channel field carries distance to bank, cross-stream position,
     // upstream heading and the submerged fraction of the bed.
@@ -220,16 +232,21 @@ Shader "Valley/Meadow" {
             jade=lerp(float3(.17,.18,.15),float3(.47,.31,.16),bar);
             shallow=1-smoothstep(.01,.95,-shore+.16*bend.y);
         }
+        float stream=lake ? 0 : 1-ocean;
+        float shoal=stream*smoothstep(.24,.83,shallow)*shelf;
+        jade+=float3(.16,.105,.038)*shoal*(.45+.73*grain);
         float3 river=lerp(deep,jade,shallow);
-        river+=float3(.10,.15,.15)*(flow.r-.5)+.12*(flow.g-.5);
+        float calm=stream*(1-saturate(run))*(1-.5*shallow);
+        river+=(float3(.10,.15,.15)*(flow.r-.5)+.12*(flow.g-.5))*(1-.58*calm);
         float reflection=smoothstep(.57,.74,flow.g)*smoothstep(.38,.72,flow.r);
-        river+=float3(.074,.10,.11)*reflection;
+        river+=float3(.074,.10,.11)*reflection*(1-.68*calm);
         // Keep the pools glassy. Break the surface in short rocky runs,
         // with quiet water between the patches of whitewater.
         float riffle=smoothstep(.44,.9,run)*smoothstep(.38,.75,bar+.2*bend.y);
+        riffle=max(riffle,shoal*smoothstep(.19,.62,flow.r)*(1-smoothstep(-.25,0,shore)));
         float broken=lake ? 0 : smoothstep(.53,.81,flow.g+.26*(flow.r-.5));
         crest=broken*(.18+.65*riffle);
-        river+=float3(.62,.69,.65)*broken*(.07+.58*riffle);
+        river+=float3(.62,.69,.65)*broken*(.07-.05*calm+.58*riffle);
 
         // Wet shingle and rounded granite among the sedge.
         float shingle=hash2(floor(p*13));
@@ -245,6 +262,7 @@ Shader "Valley/Meadow" {
         float2 q=frac(bed)-.5+.2*(frac(stone*float2(13,37))-.5);
         float cluster=smoothstep(.32,.68,grain*.32+bar*.68+.13*run);
         float radius=(.1+.3*stone)*cluster*(1-smoothstep(.08,.23+.28*shelf+.13*run,abs(shore-.15+.05*run)));
+        radius=max(radius,shoal*(.16+.30*stone)*smoothstep(.25,.55,grain)*(1-smoothstep(.13,.5,abs(shore))));
         float facet=dot(q,float2(-.42,.84));
         float3 granite=lerp(float3(.26,.28,.28),float3(.59,.58,.52),
             saturate(.32+facet*2+.31*grit))*(.79+.21*wet);

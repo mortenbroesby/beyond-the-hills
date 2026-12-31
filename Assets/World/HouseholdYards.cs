@@ -1,4 +1,4 @@
-#if VALLEY_PROOF
+using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -73,7 +73,7 @@ namespace Hills
             for(int i=0;i<16;i++) Beam(Clothesline(i/16f),Clothesline((i+1)/16f),.011f,Heart);
         }
 
-        internal Mesh TrialWashing(int palette,bool shared,int layout)
+        internal Mesh Washing(int palette,bool shared,int layout)
         {
             Color paint=YardPaint(palette);
             void Towel(float start,float width,float drop,Color cloth,Color stripe)
@@ -142,5 +142,47 @@ namespace Hills
             return Join("Caught cuttings");
         }
     }
+
+    public sealed partial class ValleyWorld
+    {
+        readonly Dictionary<(Kind,int,bool),Mesh> homeYards=new();
+        readonly Dictionary<(int,bool,int),Mesh> washing=new();
+        bool dryDay;
+
+        // The fitted structure supplies both the hillside offset and the window lighting.
+        void DressYard(Transform frame,Site site,(int colour,bool shared) style)
+        {
+            bool family=site.Kind==Kind.FamilyCottage;
+            if(!family && site.Kind!=Kind.Cottage) return;
+            bool banked=false;
+            for(int i=0;i<=12 && !banked;i++)
+                for(int side=-1;side<=1;side+=2)
+                {
+                    if(!family && side>0) continue;
+                    var point=frame.TransformPoint(side*1.45f,.13f,i*.1f-.3f);
+                    banked|=Height(point.x,-point.z)>point.y;
+                }
+            if(banked && !family) return;
+            var key=(site.Kind,style.colour,banked);
+            if(!homeYards.TryGetValue(key,out var yard))
+            {
+                yard=Keep(new BuildingModel().YardFittings(family,style.colour-1,banked));
+                homeYards.Add(key,yard);
+            }
+            Draw("Yard",yard,solidSurface,frame).SetPropertyBlock(props);
+            if(!family) return;
+
+            // Changing the weather hides the cloth without rebuilding the home.
+            int layout=((site.X-site.Z)%3+3)%3;
+            var line=(style.colour,style.shared,layout);
+            if(!washing.TryGetValue(line,out var cloth))
+            {
+                cloth=Keep(new BuildingModel().Washing(style.colour-1,style.shared,layout));
+                washing.Add(line,cloth);
+            }
+            var towels=Draw("Washing",cloth,solidSurface,frame);
+            towels.SetPropertyBlock(props);
+            towels.gameObject.SetActive(dryDay);
+        }
+    }
 }
-#endif

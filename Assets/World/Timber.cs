@@ -20,7 +20,7 @@ namespace Hills
 
     public sealed partial class ValleyWorld
     {
-        Mesh log, plank, sawnTimber;
+        Mesh log, plank, sawnTimber, chipTray;
 
         internal const float CutLength=.66f;
         const float MillDeck=BuildingModel.SawDeckX, RollerTop=BuildingModel.RollerTop, BladeZ=.04f;
@@ -238,6 +238,14 @@ namespace Hills
             float distance=reduced ? 0 : Travel(cut);
             float split=Clamp01((distance-Approach)/CutLength);
             bool moving=rack.Inputs>0 && split>0;
+            bool catching=moving && rack.Sawyer!=null && rack.Sawyer.Timer>0;
+            if(catching && !rack.Chips)
+            {
+                if(!chipTray) chipTray=Keep(new BuildingModel().ChipTray());
+                var frame=rack.House.Find("Structure");
+                rack.Chips=Draw("Yard",chipTray,solidSurface,frame).transform;
+            }
+            if(rack.Chips && rack.Chips.gameObject.activeSelf!=catching) rack.Chips.gameObject.SetActive(catching);
             if(rack.Cut && rack.Cut.gameObject.activeSelf!=moving) rack.Cut.gameObject.SetActive(moving);
             if(rack.Inputs>0)
             {
