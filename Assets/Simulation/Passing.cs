@@ -252,7 +252,7 @@ namespace Hills
             float dx=w.FootX-w.PreviousFootX, dz=w.FootZ-w.PreviousFootZ;
             float distance=MathF.Sqrt(dx*dx+dz*dz);
             // A rounded run step can cover one tile in four ticks.
-            float limit=RunningPace(w) ? .25f : .15f;
+            float limit=RunningPace(w) ? Math.Max(.25f,MathF.Sqrt(w.DeltaX*w.DeltaX+w.DeltaZ*w.DeltaZ)) : .15f;
             if (distance>limit)
             {
                 w.OffsetX-=dx*(1-limit/distance);

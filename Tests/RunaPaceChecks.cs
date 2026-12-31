@@ -14,19 +14,23 @@ static class RunaPaceChecks
         {
             var runa=t.Workers[t.Player];
             int now=t.DayTick;
-            t.Tick(.25f,-1,0);
-            Check(Math.Abs(runa.X+1.1f)<.001f && t.DayTick==now+5,"Run 1.1 tiles in five world ticks");
-            t.Tick(.45f,-Town.WalkInput,0);
-            Check(Math.Abs(runa.X+2.1f)<.001f,"Walk deliberately in nine ticks");
+            // Five normal steps take 875 ms. Before the clock changes a step took 60 ms.
+            float seconds=5*SimulationClock.TickSeconds;
+            float run=seconds*1.1f/(5*.06f);
+            float walk=seconds/(9*.06f);
+            t.Tick(seconds*SimulationClock.ClockRate,-1,0);
+            Check(Math.Abs(runa.X+run)<.001f && t.DayTick==now+5,"Restore directly steered running speed");
+            t.Tick(seconds*SimulationClock.ClockRate,-Town.WalkInput,0);
+            Check(Math.Abs(runa.X+run+walk)<.001f,"Restore deliberate walking speed");
             t.Tick(.05f,-.2f,0);
             float stop=runa.X;
             t.Tick(.5f);
-            Check(stop< -2.1f && stop> -2.15f && runa.X==stop,"Feather the stick and brake");
+            Check(stop< -run-walk && stop> -run-walk-.14f && runa.X==stop,"Feather the stick and brake");
         }
         var diagonal=Town.NewJourney();
-        diagonal.Tick(.25f,-1,1);
+        diagonal.Tick(.05f,-1,1);
         var w=diagonal.Workers[0];
-        Check(Math.Abs(w.X*w.X+(w.Z-1)*(w.Z-1)-1.21f)<.001f,"Clamp diagonal steering");
+        Check(Math.Abs(w.X*w.X+(w.Z-1)*(w.Z-1)-MathF.Pow(.22f*.175f/.06f,2))<.001f,"Clamp diagonal steering");
         var path=Town.NewJourney();
         Check(path.MoveTo(-4,1)=="","Choose a destination");
         path.Tick(.15f);

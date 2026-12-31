@@ -546,6 +546,8 @@ namespace Hills
             };
         }
 
+        sealed class BootImage : Image { }
+
         void WalkControls()
         {
             if(!TouchControls) return;
@@ -557,7 +559,21 @@ namespace Hills
             Outline(Disc(c,59),Ink,Brass,59,1.6f);
             Visual<PaceDial>(Disc(c,55)).SetPace(pace);
             Outline(Disc(knob,34),new Color32(20,54,67,255),pace>Town.WalkInput ? Gold : Brass,34,1.6f);
-            Picture(Disc(knob,23),walkingBoot);
+            bool outdoor=panel==Panel.Map && town.GuidingHero;
+            bool run=outdoor && runningBoot;
+            float pulse=outdoor && !reduced ? Sin(PI*Clamp01((Time.unscaledTime-bootPulse)/.24f)) : 0;
+            if(pulse>0) Outline(Disc(c,53+pulse*5),Color.clear,Gold,58,1);
+            var boot=Visual<BootImage>(Disc(knob+Vector2.right*(run ? 4 : 0),23+2*pulse));
+            boot.image=walkingBoot;
+            boot.scaleMode=ScaleMode.ScaleToFit;
+            boot.tintColor=Color.white;
+            SetRegion(boot,new Rect(0,0,1,1));
+            boot.style.rotate=new Rotate(new Angle(run ? -14 : 0));
+            if(run)
+            {
+                Outline(new Rect(knob.x-28,knob.y-5,13,2.5f),Gold,Gold,1,0);
+                Outline(new Rect(knob.x-26,knob.y+1,9,2.5f),Gold,Gold,1,0);
+            }
         }
 
         // Use the same mark at both font scales, independent of symbol coverage.

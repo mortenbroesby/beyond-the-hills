@@ -86,6 +86,8 @@ namespace Hills
         void StartValley(ValleySave restore,Town fresh=null)
         {
             ClearScene();
+            runningBoot=false;
+            bootLearned=!proof && PlayerPrefs.HasKey(BootKey);
             trailPage=TrailPage.Walk;
             back.enabled=false;
             overview=restore?.Overview ?? false;
@@ -235,7 +237,7 @@ namespace Hills
             if(p==Panel.Pack) ResetPack();
             if(p==Panel.Chest) ResetChest();
             if(p==Panel.Forge) ResetCraft();
-            steering=false; stickInput=Vector2.zero; ResetPace();
+            steering=false; stickInput=Vector2.zero; ResetPace(); CancelBoot();
             if(p!=Panel.Bread && p!=Panel.Chain && p!=Panel.Food) breadOrigin=null;
             // Food options is a round trip inside a missing stage.
             if(!(panel==Panel.Chain && p==Panel.Food || panel==Panel.Food && p==Panel.Chain))
@@ -991,12 +993,59 @@ namespace Hills
         }
 
         Vector2 stickInput,stickBearing;
-        float stickPace,stretchTime;
+        float stickPace;
+        static string BootKey => ValleySave.EditorScope+"boot-learnt";
+        bool runningBoot,bootLearned,tappingBoot;
+        bool BootHint => TouchControls && !bootLearned && town.GuidingHero && panel==Panel.Map &&
+            !runningBoot && Time.unscaledTime-bootPulse<3 && bootPulse>=0;
+        float lastBoot=-1,bootDown,bootPulse=-1;
+        Vector2 bootStart;
+
+        void CancelBoot()
+        {
+            tappingBoot=false;
+            lastBoot=-1;
+        }
+
+        // A press on the cap cannot interrupt an order. Once a drag starts
+        // it owns the whole gesture, even if it ends back on the cap.
+        bool BootTouch(Vector2 delta,bool down,bool up,float now)
+        {
+            if(down)
+            {
+                tappingBoot=delta.magnitude<=34 && town.GuidingHero && !paused;
+                bootStart=delta;
+                bootDown=now;
+            }
+            if(!tappingBoot || Vector2.Distance(delta,bootStart)>6)
+            {
+                CancelBoot();
+                return false;
+            }
+            thumb=Vector2.zero;
+            if(!up) return true;
+            tappingBoot=false;
+            if(now-bootDown>.25f || paused || !town.GuidingHero)
+            {
+                CancelBoot();
+                return true;
+            }
+            bootPulse=now;
+            if(now-lastBoot<=.35f)
+            {
+                runningBoot=!runningBoot;
+                if(!proof && !bootLearned) PlayerPrefs.SetInt(BootKey,1);
+                bootLearned=true;
+                lastBoot=-1;
+            }
+            else lastBoot=now;
+            return true;
+        }
 
         void ResetPace()
         {
             stickBearing=Vector2.zero;
-            stickPace=stretchTime=0;
+            stickPace=0;
         }
 
         // Keep the thumb inside its bezel even when the finger pulls beyond it.
@@ -1014,11 +1063,9 @@ namespace Hills
             var bearing=stickInput.normalized;
             if(Vector2.Dot(bearing,stickBearing)<0) ResetPace();
             stickBearing=bearing;
-            float stretch=InverseLerp(50,60,radius);
-            stretchTime=stretch>0 ? Min(.32f,stretchTime+seconds) : 0;
             float target=Town.WalkInput*InverseLerp(6,34,radius);
-            if(stretchTime>=.32f) target=Lerp(target,1,stretch);
-            float rate=target<stickPace ? 4.5f : stickPace<Town.WalkInput ? 2.8f : 1.15f;
+            if(runningBoot) target=Lerp(target,1,InverseLerp(34,56,radius));
+            float rate=target<stickPace ? 5 : 3.5f;
             stickPace=MoveTowards(stickPace,target,rate*seconds);
             stickInput=bearing*stickPace;
         }
@@ -1072,7 +1119,7 @@ namespace Hills
         void KeyboardWalk(Vector2 direction)
         {
             if(direction!=Vector2.zero)
-                KeyboardStep(direction,Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+                KeyboardStep(direction,runningBoot==(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)));
         }
         static float KeyTurn(bool left,bool right,float seconds) =>
             left==right ? 0 : (right ? 90 : -90)*seconds;
@@ -1154,13 +1201,16 @@ namespace Hills
 
         void InputMap()
         {
-            if(CameraInput(false)) return;
+            if(CameraInput(false)) { CancelBoot(); return; }
+            if(!WalkingMode || site>=0) CancelBoot();
+            else if(town.GuidingHero && !paused && Input.GetKeyDown(KeyCode.CapsLock))
+                runningBoot=!runningBoot;
             if(WalkingMode) KeyboardWalk(WalkKeys());
             if(!WalkingMode || Input.touchCount==0) steering=false;
             bool touch=Input.touchCount==1;
             var finger=touch ? Input.GetTouch(0) : default;
             Vector2 point=touch ? finger.position : (Vector2)Input.mousePosition;
-            if(touch && finger.phase==TouchPhase.Canceled) { dragging=steering=false; return; }
+            if(touch && finger.phase==TouchPhase.Canceled) { CancelBoot(); dragging=steering=false; return; }
             bool down=touch ? finger.phase==TouchPhase.Began : Input.GetMouseButtonDown(0);
             bool up=touch ? finger.phase==TouchPhase.Ended : Input.GetMouseButtonUp(0);
             if(touch && TouchControls && WalkingMode && site<0)
@@ -1176,11 +1226,14 @@ namespace Hills
                 }
                 if(steering)
                 {
+                    if(finger.fingerId!=stickFinger) { steering=false; CancelBoot(); return; }
+                    bool tap=BootTouch(delta,down,up,Time.unscaledTime);
                     if(up) steering=false;
-                    else SteerStick(delta,Min(.1f,Time.unscaledDeltaTime));
+                    else if(!tap) SteerStick(delta,Min(.1f,Time.unscaledDeltaTime));
                     return;
                 }
             }
+            if(down) CancelBoot();
             bool hud=OverInterface(point);
             if(down && !hud)
             {

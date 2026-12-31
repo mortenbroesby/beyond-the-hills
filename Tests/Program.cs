@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using Hills;
 
+if(args.Contains("--runa-pace")) { RunaPaceChecks.Run(); return; }
 if(args.Contains("--calendar")) { CalendarChecks.Run(); return; }
 if(args.Contains("--market-day")) { MarketDayChecks.Run(); return; }
 if(args.Contains("--exchange")) { ExchangeChecks.Run(); return; }
@@ -120,7 +121,6 @@ if(args.Contains("--energy")) return;
 WindChecks.Run();
 if(args.Contains("--wind")) return;
 RunaPaceChecks.Run();
-if(args.Contains("--runa-pace")) return;
 PoleChecks.Run();
 if(args.Contains("--poles")) return;
 CopperSupplyChecks.Run();
@@ -1609,7 +1609,7 @@ Console.WriteLine("Passed three seeded discoveries, choices, pack capacity and r
         Explore(run,dest,cabin.Z+1);
         Check(run.Known(dest+dir*10,cabin.Z+1)==(run==lit),"Route sight follows equipment");
         // Two tiles at the guided running pace. Keep the sample beyond unlit sight.
-        for(int tick=0;tick<9;tick++) run.Tick(.05f,dir,0);
+        for(int tick=0;tick<3;tick++) run.Tick(.05f,dir,0);
         Check(run.Known(dest+dir*11,cabin.Z+1)==(run==lit),"Stick sight follows equipment");
     }
     var hall=Town.NewValley();
@@ -1825,11 +1825,11 @@ foreach(var region in Enum.GetValues<Valley>())
         var checkpoint=Save(expedition);
         Town RevisitArch()=>JsonSerializer.Deserialize<Town>(checkpoint,options);
         var steered=RevisitArch();
-        steered.Tick(.05f,0,1);
+        steered.Tick(.05f,0,.33f);
         steered.Tick(.05f);
         Check(steered.Workers[steered.Adventurer].Z>arch.Z+1 && steered.AtSecret(Secret.Ruins),
             "Free steering can stop off centre at the arch");
-        for(int stride=0;stride<30 && steered.AtSecret(Secret.Ruins);stride++) steered.Tick(.05f,0,1);
+        for(int stride=0;stride<30 && steered.AtSecret(Secret.Ruins);stride++) steered.Tick(.05f,0,.33f);
         Check(Town.Parent(Town.Fine(steered.Workers[steered.Adventurer].Z))==arch.Z+2 &&
             !steered.ExploreRuins(true),"Adjacent terrain cannot claim the ruin");
         var ordinary=RevisitArch();
@@ -1837,7 +1837,7 @@ foreach(var region in Enum.GetValues<Valley>())
         Check(!ordinary.TakeControl(local) && !ordinary.ExploreRuins(true) && !ordinary.ExploreRuins(false),
             "Only Runa can open the vault");
         var safe=RevisitArch();
-        safe.Tick(.05f,0,1);
+        safe.Tick(.05f,0,.33f);
         var heroPack=safe.Workers[safe.Adventurer];
         Array.Fill(heroPack.Slots,new PackSlot {Good=Good.Log,Count=1});
         Check(!safe.ExploreRuins(false) && safe.Ruin==RuinOutcome.Open,"Full pack keeps the offer");
