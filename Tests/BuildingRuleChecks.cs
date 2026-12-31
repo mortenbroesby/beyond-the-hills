@@ -10,7 +10,7 @@ static class BuildingRuleChecks
             // Approved yard, room, storeys, beds, outdoor access and price before extraction.
             var expected=kind switch
             {
-                Kind.Hall          => (5,6,19,18,1,0,false,1,0),
+                Kind.Hall          => (5,6,17,16,1,0,false,1,0),
                 Kind.Woodcutter    => (3,3,11, 9,1,0,true, 1,0),
                 Kind.Sawmill       => (5,3,19, 9,1,0,true, 3,1),
                 Kind.Quarry        => (3,3,11, 9,1,0,true, 1,0),

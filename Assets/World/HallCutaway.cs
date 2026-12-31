@@ -32,6 +32,24 @@ namespace Hills
                 return Vector2.Distance(hallView.WorldToScreenPoint(corner),inside.WorldToScreenPoint(sill));
             }
         }
+        internal Vector3 IndoorFeet => roomWalker.localPosition/roomWalker.localScale.y;
+        internal void CheckIndoorStep(Vector3 start,float seconds)
+        {
+            var change=IndoorFeet-start;
+            float distance=new Vector2(change.x,change.z).magnitude;
+            float height=roomRig.Skin.bounds.size.y;
+            float lid=(StandLift(Furnishing.Chest)+chestMesh.bounds.max.y*PieceScale(Furnishing.Chest).y)/roomWalker.localScale.y;
+            Debug.Log($"VALLEY {layout.House.Kind} walk {distance/seconds} visitor {height} chest {lid}");
+            if(lid<height*.29f || lid>height*.41f) throw new System.Exception("Chest out of reach");
+            if(BuildingModel.VillageHall(layout))
+            {
+                float door=roomWalls[2].localScale.y*BuildingModel.InsideLeafHeight*CutawayUnit;
+                if(Abs(door-BuildingModel.HallDoorHeight)>.001f || door<height*1.12f || door>height*1.36f)
+                    throw new System.Exception("Hall door clearance "+door);
+            }
+            if(Abs(distance-Town.WalkingTilesPerSecond*seconds)>.003f)
+                throw new System.Exception("Indoor walking distance "+distance);
+        }
         internal float HallFootHeight => BuildingModel.HallFloor+roomWalker.localPosition.y*CutawayUnit;
         public Vector2 VisitorPixel => inside.WorldToScreenPoint(roomWalker.position);
         public float RoomViewSize => inside.orthographicSize/roomWalker.localScale.y;
@@ -161,7 +179,6 @@ namespace Hills
         float opening,roofHeight;
         bool closing;
         Quaternion doorFacing;
-        float roomRun;
         MaterialPropertyBlock sillProps;
         static readonly int Sill=Shader.PropertyToID("_Sill");
 #if VALLEY_PROOF

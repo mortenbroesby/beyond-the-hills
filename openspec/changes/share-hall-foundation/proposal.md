@@ -7,3 +7,6 @@ Under decisions 11, 12, 18 and 27 the owner wants a visibly larger hall and real
 
 ## Landmark scale
 The owner selected a 5×6 plot and a 19×18 working floor. Supersede the earlier 3×4 and 13×12 trial under decisions 11, 12, 18 and 27. Make the hall read as the settlement centre from normal play height.
+
+## Human-scale follow-up
+Under decisions 11, 12, 18 and 27 the owner wants the landmark about ten percent smaller, with a doorway, furnishings and walking pace that fit Runa. Supersede the 19×18 working floor while retaining the plot for access and overhangs.

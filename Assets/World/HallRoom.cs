@@ -15,6 +15,26 @@ namespace Hills
         internal static bool VillageHall(RoomVisit room) =>
             room.House.Kind==Kind.Hall && !room.Merchant && room.Ruin==null;
 
+        internal const float StandHeight=.32f;
+        internal Mesh ChestStand()
+        {
+            // A low oak stand lifts the lock without distorting the hinged lid.
+            Block(0,-.025f,0,.84f,.07f,.53f,Oak);
+            for(int side=-1;side<=1;side+=2)
+            {
+                Block(0,-.096f,side*.19f,.72f,.09f,.055f,Bark);
+                Block(side*.32f,-.113f,0,.072f,.095f,.41f,Heart);
+                for(int end=-1;end<=1;end+=2)
+                {
+                    float x=end*.32f,z=side*.19f;
+                    Block(x,-StandHeight/2,z,.095f,StandHeight,.095f,Bark);
+                    Block(x,-StandHeight+.035f,z,.093f,.055f,.093f,Iron);
+                    Block(x,-.097f,z+side*.052f,.024f,.024f,.013f,Gold);
+                }
+            }
+            return Join("Chest stand");
+        }
+
         internal Mesh HallCradle()
         {
             // Iron shoes keep the log ends off the floorboards.
@@ -83,11 +103,13 @@ namespace Hills
                     SplitStone(i*.52f,-.019f-.165f*step,-z-.31f-.253f*step,.51f,.195f,.28f,Weather(Ash));
         }
 
+        internal const float InsideLeafHeight=1.86f;
         Mesh HallWall(int side,float half)
         {
             // The street elevation has three side bays, two back windows and a steep
             // gable. Leave real apertures so the valley shows between the mullions.
             bool gable=side%2==0;
+            float doorHalf=side==2 ? half*HallDoorWidth/HallSpan : 0;
             float bay=gable ? 2.03f : 1.76f;
             float Crown(float x)=>gable ? 2.23f+1.18f*Pow(Max(0,1-Abs(x)/half),1.5f) : 2.23f;
             int boards=gable ? 32 : 28;
@@ -97,7 +119,7 @@ namespace Hills
                 float x=(i+.5f)*pitch-half;
                 float high=Crown(x);
                 bool window=Abs(Abs(x)-bay)<.49f || side==3 && Abs(x)<.48f;
-                bool door=side==2 && Abs(x)<.72f;
+                bool door=Abs(x)<doorHalf;
                 Color grain=Weather(i%3==0 ? Dye(0xa5663f) : Dye(0x935335));
                 void Plank(float bottom,float top)
                 {
@@ -114,11 +136,11 @@ namespace Hills
             }
             for(int sign=-1;sign<=1;sign+=2)
             {
-                float span=half-(side==2?.72f:0);
+                float span=half-doorHalf;
                 Block(sign*(half-span/2),.55f,-.133f,span,.086f,.11f,CutOak);
                 Block(sign*(half-span/2),.073f,-.138f,span,.14f,.15f,Bark);
                 Post(half*sign,1.12f,0,.24f,2.24f,.24f,Oak);
-                float post=sign*(gable ? .98f : .82f);
+                float post=sign*(side==2 ? doorHalf+.09f : gable ? .98f : .82f);
                 Post(post,1.11f,-.141f,.162f,2.22f,.164f,Bark);
                 Block(post,.84f,-.157f,.182f,.44f,.186f,IronOxide);
                 for(int j=-1;j<=1;j+=2)
@@ -144,10 +166,11 @@ namespace Hills
                 {
                     for(int sign=-1;sign<=1;sign+=2)
                     {
-                        float x=sign*.347f;
-                        for(int j=-2;j<=2;j++) Block(x+j*.135f,.93f,-.085f,.133f,1.86f,.134f,Weather(Oak));
+                        float x=sign*doorHalf*.5f;
+                        float width=doorHalf/5;
+                        for(int j=-2;j<=2;j++) Block(x+j*width,InsideLeafHeight/2,-.085f,width-.008f,InsideLeafHeight,.134f,Weather(Oak));
                         for(int j=-1;j<=1;j++)
-                            Block(x,.94f+j*.647f,-.173f,.636f,.074f,.046f,Iron);
+                            Block(x,.94f+j*.647f,-.173f,doorHalf-.046f,.074f,.046f,Iron);
                         Nodule(new(sign*.122f,.92f,-.242f),new(.054f,.075f,.062f),Gold);
                     }
                 }

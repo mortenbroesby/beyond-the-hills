@@ -943,7 +943,7 @@ namespace Hills
                 var point=world.Centre+(world.Feet(town.Workers[town.Controlled])-beforeStep.Value);
                 world.Focus(point.x,point.y);
             }
-            if(panel==Panel.Room) AdvanceRoom(dt);
+            if(panel==Panel.Room) AdvanceRoom(elapsed);
             world.StepSill(elapsed,reduced);
             if(panel==Panel.Cave)
             {

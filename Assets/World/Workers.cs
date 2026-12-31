@@ -781,6 +781,7 @@ namespace Hills
         internal static float VillagerCycle(float distance,float seconds,float stature) =>
             Min(distance/(.83f*stature),seconds*2.7f);
 
+        const float WalkingStride=1.65f;
         internal static float WalkCycle(float distance,float seconds,bool stroll,bool running=false) =>
             Min(distance/1.5f,seconds*(running ? 1.87f : stroll ? .8f : .95f));
 
@@ -1040,7 +1041,7 @@ namespace Hills
                     else if(w.HasPreviousFoot && intent.sqrMagnitude>.0001f) actor.Heading=intent.normalized;
                     bool stroll=w.Task==Work.Visit || w.Task==Work.StrollHome;
                     float advance=direct
-                        ? Min(stride.magnitude/Lerp(1.65f,2.1f,InverseLerp(2,3.6f,pace)),gaitTime*2)
+                        ? Min(stride.magnitude/Lerp(WalkingStride,2.1f,InverseLerp(2,3.6f,pace)),gaitTime*2)
                         : w.Adventurer || reduced || dance
                         ? WalkCycle(stride.magnitude,delta,stroll,returning || town.RunningPace(w))
                         : VillagerCycle(stride.magnitude,delta,actor.Model.Stature);
