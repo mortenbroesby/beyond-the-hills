@@ -13,7 +13,7 @@ namespace Hills
         public int FirSeeds => 1;
     }
 
-    public enum Secret { Rune, Cabin, Chest, Ruins, Orchard, Falls, Lookout, HerbWood }
+    public enum Secret { Rune, Cabin, Chest, Ruins, Orchard, Falls, Lookout, HerbWood, Netters }
     public enum HerbChoice { None, Seeds, Study }
     public enum RuinOutcome { Open, Bread, Empty, Compass }
     public readonly struct Clue
@@ -25,14 +25,14 @@ namespace Hills
         {
             Kind=kind; X=x; Z=z; Loot=loot; Amount=amount;
         }
-        public GridFootprint Body => Kind is Secret.Cabin or Secret.Ruins or Secret.Orchard or Secret.Falls or Secret.Lookout or Secret.HerbWood ? Town.Body(X,Z) : Town.StepArea(X,Z);
+        public GridFootprint Body => Kind is Secret.Cabin or Secret.Ruins or Secret.Orchard or Secret.Falls or Secret.Lookout or Secret.HerbWood or Secret.Netters ? Town.Body(X,Z) : Town.StepArea(X,Z);
     }
 
     public enum RuneGift { None, Cache, Sight }
 
     public partial class Town
     {
-        public const int MaxLeads=8;
+        public const int MaxLeads=9;
         public int LeadCount => OpenMeadow ? MaxLeads : 4;
         public bool AppleSeedling,SilverFly,LookoutSurveyed,ToolSalvaged;
         public RuinOutcome Ruin;
@@ -100,6 +100,11 @@ namespace Hills
             leads=new Clue[LeadCount];
             for(int i=0;i<LeadCount;i++)
             {
+                if(i==8)
+                {
+                    leads[i]=new Clue(Secret.Netters,NettersX,NettersZ,Good.None,0);
+                    continue;
+                }
                 if(i>=4)
                 {
                     var landmark=i switch {
@@ -154,7 +159,8 @@ namespace Hills
             Secret.Rune => Rune!=RuneGift.None, Secret.Cabin => CabinSearched,
             Secret.Ruins => Ruin!=RuinOutcome.Open, Secret.Chest => TreasureTaken,
             Secret.Orchard => AppleSeedling, Secret.Falls => SilverFly,
-            Secret.Lookout => LookoutSurveyed, Secret.HerbWood => HerbLesson!=HerbChoice.None, _ => false
+            Secret.Lookout => LookoutSurveyed, Secret.HerbWood => HerbLesson!=HerbChoice.None,
+            Secret.Netters => NetGift!=NetOffer.None, _ => false
         };
 
         public bool Discover(Secret kind)
@@ -195,7 +201,7 @@ namespace Hills
             return kind switch
             {
                 Secret.Ruins => Parent(Fine(w.X))==clue.X && Parent(Fine(w.Z))==clue.Z+1,
-                Secret.Cabin or Secret.Orchard or Secret.Falls or Secret.Lookout or Secret.HerbWood => BuildingDistanceSquared(clue.X,clue.Z)<=BuildingReachSquared,
+                Secret.Cabin or Secret.Orchard or Secret.Falls or Secret.Lookout or Secret.HerbWood or Secret.Netters => BuildingDistanceSquared(clue.X,clue.Z)<=BuildingReachSquared,
                 _ => Math.Abs(w.X-clue.X)+Math.Abs(w.Z-clue.Z)<=1.1f
             };
         }

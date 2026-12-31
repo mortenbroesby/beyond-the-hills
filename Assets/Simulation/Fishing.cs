@@ -2,8 +2,40 @@ using System;
 
 namespace Hills
 {
+    public enum NetOffer { None, Fish, Knot }
+
     public partial class Town
     {
+        public const int NettersZ=50, KnotTicks=20;
+        public int NettersX => LandingX(NettersZ)-2;
+        public NetOffer NetGift;
+        public int NetDay;
+        public Season NetSeason => SeasonOn(NetDay);
+
+        public bool VisitNetters(NetOffer offer)
+        {
+            if(!OnFoot || !AtSecret(Secret.Netters) || NetGift!=NetOffer.None ||
+                offer is not (NetOffer.Fish or NetOffer.Knot)) return false;
+            if(offer==NetOffer.Fish)
+            {
+                if(SoloJourney && PersonalFish==int.MaxValue) return false;
+                TakeCatch(Workers[Controlled]);
+            }
+            NetGift=offer;
+            NetDay=Day;
+            return true;
+        }
+
+        void TakeCatch(Worker w)
+        {
+            if(SoloJourney) PersonalFish++;
+            else
+            {
+                w.Catch=true;
+                w.GoHome();
+            }
+        }
+
         public int Fish, SmokedFish;
         public bool CanSmoke => HallReady && Learned(Study.Smoking) && Fish>=2 && Available(Good.Log)>0;
 
@@ -166,6 +198,7 @@ namespace Hills
             w.Task=Work.Fishing;
             w.Revision=-1;
             int ticks=160-20*w.FishingSkill;
+            if(index<0 && w.Adventurer && NetGift==NetOffer.Knot) ticks-=KnotTicks;
             w.Timer=index<0 ? ticks : VillageWork(w,ticks);
             w.Status="Walking to the bank";
         }

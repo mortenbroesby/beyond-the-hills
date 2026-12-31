@@ -484,6 +484,7 @@ namespace Hills
             string primary=
                 town.SoloCabin && town.AtCabin(town.Sites[0]) ? "Visit cabin" :
                 town.AtFire ? "Cook" : town.AtInn ? "Lantern Inn" : town.AtPost ? "Talk to Signe" :
+                town.OpenMeadow && town.AtSecret(Secret.Netters) && !paused ? "Meet the Netters" :
                 town.OpenMeadow && town.AtSecret(Secret.HerbWood) && !paused ? "Inspect herbs" :
                 town.AtPass && !paused ? "Inspect pass" : town.OpenMeadow && town.AtRune && !paused ? "Read carving" :
                 town.HasStop ? "Walk to camp" : null;
@@ -516,6 +517,7 @@ namespace Hills
             }
             string place=town.AtFire ? town.TemporaryFire ? "Campfire" : town.SoloCabin ? "Runa’s cabin" : "Shelter" :
                 town.AtInn ? "Inn" : town.AtPost ? "Trading post" : primary=="Inspect pass" ? "Rowan Pass" :
+                primary=="Meet the Netters" ? "Reedbank" :
                 primary=="Inspect herbs" ? "Violet Wood" : primary=="Read carving" ? "Pine stone" : town.HasStop ? "Camp" : "Timber";
             if(!string.IsNullOrEmpty(hint))
             {
@@ -544,6 +546,7 @@ namespace Hills
             }
             MarkArt? symbol=primary switch {
                 "Visit cabin" or "Lantern Inn"=>MarkArt.Door, "Walk to camp"=>CampMark,
+                "Meet the Netters"=>MarkArt.Fish,
                 "Inspect pass" or "Read carving" or "Inspect herbs"=>MarkArt.Compass, _=>null };
             if(!NearbyAction(dock,y+8,span,place,primary,primary,enabled:town.CanArrangePack,
                 mark:symbol,speaker:primary=="Talk to Signe" ? "Signe" : null)) return;
@@ -554,6 +557,7 @@ namespace Hills
                 case "Lantern Inn": ShowInnPage(InnPage.Door); break;
                 case "Talk to Signe": trailPage=TrailPage.Neighbour; break;
                 case "Inspect pass": ReadRumour(Secret.Lookout); break;
+                case "Meet the Netters": ReadRumour(Secret.Netters); break;
                 case "Inspect herbs": ReadRumour(Secret.HerbWood); break;
                 case "Read carving": ReadRumour(Secret.Rune); break;
                 case "Walk to camp": WalkFromLetter(town.StopX,town.StopZ+1); break;

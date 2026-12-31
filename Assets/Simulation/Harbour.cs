@@ -130,15 +130,7 @@ namespace Hills
                 if(!w.Add(Good.Plank,2)) return false;
                 SkiffSaleDay=0;
             }
-            else if(Voyage==RiverRun.Catch)
-            {
-                if(SoloJourney) PersonalFish++;
-                else
-                {
-                    w.Catch=true;
-                    w.GoHome();
-                }
-            }
+            else if(Voyage==RiverRun.Catch) TakeCatch(w);
             else return false;
             Voyage=RiverRun.None;
             return true;

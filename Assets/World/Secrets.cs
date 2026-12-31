@@ -475,7 +475,17 @@ namespace Hills
                 if(!town.Known(clue.X,clue.Z)) continue;
                 if(!secrets[i])
                 {
-                    if(clue.Kind is Secret.Cabin or Secret.Ruins)
+                    if(clue.Kind==Secret.Netters)
+                    {
+                        var hut=secrets[i]=FinishedBuilding(Kind.Fishery,clue.X,clue.Z);
+                        hut.name="Reedbank";
+                        var mender=PlaceKeeper(hut,14,"Net mender","Ebbe");
+                        mender.position=Ground(clue.X-1.23f,clue.Z+.58f);
+                        var fisher=PlaceKeeper(hut,17,"River fisher","Tyra");
+                        fisher.position=Ground(clue.X+.91f,clue.Z+1.05f);
+                        fisher.localRotation=Quaternion.Euler(0,218,0);
+                    }
+                    else if(clue.Kind is Secret.Cabin or Secret.Ruins)
                     {
                         bool gate=clue.Kind==Secret.Ruins;
                         secrets[i]=gate ? Root("Ancient ruins",clue.X,clue.Z) : FinishedBuilding(Kind.Cottage,clue.X,clue.Z);
