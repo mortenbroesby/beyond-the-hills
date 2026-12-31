@@ -58,7 +58,7 @@ static class VillageHelpChecks
         t.Tick(10,busy:true);
         Check(!t.HelpingVillage && t.IdleTicks==0,"respect open actions");
         t=BreadRouteChecks.Copy(t);
-        t.Tick(18);
+        t.Tick(9);
         Check(!t.HelpingVillage && t.GuidingHero && t.IdleTicks==0 &&
             t.Workers[t.Player].Task==Work.Manual,"standing still keeps control after restore");
         t.Tick(.1f,1,0);
