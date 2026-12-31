@@ -48,3 +48,8 @@ The opening cottage frame now stands at (4,1). Western seeds at (-3,4) leave the
 Verified with dotnet run --project Tests -c Release, SimulationProperties (680 cases), python3 -B Tools/VillageLab/test_lab.py, openspec validate --all --strict and python3 Tools/check-openspec.py origin/main. Built ProofMac through Tools/unity-batch.sh. Ran hall, chest-scale and rack-transfers at 390×844, 844×390 and 1280×720. Inspected all four bearings and intermediate views. Physical phone and WebGL play remain open.
 
 Integration with the restored outdoor pace (#699) exposed a windmill threshold check that sent full running input across the door. Use Town.WalkInput for the crossing and turn, preserving the sideways rejection, entry, scale and departure assertions.
+
+## Human-scale follow-up
+- [ ] 12. Check the revised floor and storage, then match the shell, doorway and furniture.
+- [ ] 13. Check walking distance in real time, then correct the shared indoor travel and stride.
+- [ ] 14. Compare packaged views and verify thresholds, recovery, controls and simulation.

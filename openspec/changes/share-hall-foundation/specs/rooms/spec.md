@@ -32,3 +32,16 @@ The hall SHALL retain one foundation design across personal entry, inspection an
 #### Scenario: Leaving the busy front lane
 - **WHEN** a harvester passes waiting neighbours outside the enlarged hall in the first week
 - **THEN** feet remain at least 0.30 tiles apart without displacing waiting villagers or changing route speed
+
+### Requirement: Proportionate hall and indoor walking
+The hall SHALL fit the same visitor inside and out and indoor travel SHALL use normal walking speed.
+
+#### Scenario: Approaching from the lane
+- **WHEN** Runa enters the hall
+- **THEN** the shell is about ten percent smaller than the landmark trial and encloses a matching 17 by 16 floor with six storage chests
+- **AND** the door clears her head, the chests stay within reach and the steps meet the same landing
+
+#### Scenario: Walking indoors
+- **WHEN** Runa crosses a clear floor in the hall or another building with running selected outside
+- **THEN** she walks at the outdoor walking rate relative to her height, with a distance-based gait and no indoor run
+- **AND** occupied cells remain blocked and exiting restores outdoor controls

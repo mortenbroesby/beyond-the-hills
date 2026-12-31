@@ -13,3 +13,5 @@ Grow to either side and behind the existing entrance, keeping the lane one tile 
 The larger solid rear of the hall lengthens the first woodcutter trip if the mayor picks a yard directly behind it. Prefer a short trip from the actual door for the first timber yard. Keep the existing review cadence, labour, supper deadline and manual placement rules.
 
 The changed first timber route brings a departing harvester between waiting neighbours in the first Easy week. Preserve the existing spacing and step limits by resolving the narrow gap in the foot offsets only. Leave simulation paths, deadlines and waiting positions untouched.
+
+Reduce the shell scale from 1.65 to 1.485. Fit a centred 17×16 working floor with the same width and depth as the shell, keeping the reserved 5×6 parcel, steps and six chests. Size the opening and contents against the visitor independently of the roof. Compare actual packaged views. Indoor movement uses real elapsed time and distance in visitor units, including the stairs. Match ordinary outdoor walking regardless of the boot toggle or valley rate. Preserve access, turn controls, reduced motion and blocked corners.
