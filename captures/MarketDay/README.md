@@ -32,7 +32,7 @@ Times follow the ten-minute clock displayed in play. The links go to the selecte
 
 1. Watch Marta leave the hall. Her first replay showed a harvest in the work record while she stood trapped by neighbours. The regression checks her feet at the plot, the departing sheaf, stationary neighbours and the one grain and one seed gained by 08:00.
 2. Take control of Runa. Walk to Willows from the harbour page and spend one pack log on repairs. Bend stays damaged. Use the journal to find Yrsa, walk to the cart and [spend the remaining log for two boards](ActTrade.jpg). A second purchase fails. Village timber and boards are untouched.
-3. Switch back to village work and [preview the four steps](ActPlan.jpg) from the farm gate towards the hall. Confirm to lay five cells. The track marks the route. Walking time stays at 2.2 seconds.
+3. Switch back to village work and [preview the four steps](ActPlan.jpg) from the farm gate towards the hall. Confirm to lay five cells. The track marks the route. The updated preview shows 3.2 seconds at 1× for this path. The earlier 5/6 build showed 2.2 seconds. Laying the track changes neither walking speed nor distance.
 4. Review the waiting visitor at the hall. Invite Knud at 11:40. He walks to [his own cottage](ActKnud.jpg), eats with the others and sleeps at home. In the unattended run he waits, Runa keeps both logs and there is no sale, road or repair. The two night duties rotate by day and position in the active roster, so the ninth adult moves one duty from Hedda to Birk.
 
 ## Repeat the comparison

@@ -1034,7 +1034,11 @@ The paired winters ended with 5/6 fed and a fire versus 6/6 fed without a fire. 
 
 ### Morning replay · 8.1.1
 
-- [ ] Trial 4 Require a daylight morning after reload in both quiet openings. Check the new village dawn and the return catch.
-- [ ] Trial 5 Repeat all four timed routes and both market-day branches at three sizes on the slower clock. Check current forecasts and the protected bridge approaches.
-- [ ] Trial 6 Reproduce the stale Snowstead forecast check and verify both rewards after winter recovery from each opening.
-- [ ] Trial 7 Verify the early Fish once refusal, delivery of the retained fish and a second successful cast from the same morning.
+- [x] Trial 4 Require a daylight morning after reload in both quiet openings. Check the new village dawn and the return catch.
+- [x] Trial 5 Repeat all four timed routes and both market-day branches at three sizes on the slower clock. Check current forecasts and the protected bridge approaches.
+- [x] Trial 6 Reproduce the stale Snowstead forecast check and verify both rewards after winter recovery from each opening.
+- [x] Trial 7 Verify the early Fish once refusal, delivery of the retained fish and a second successful cast from the same morning.
+
+**Trial 4–7 evidence.** The [daylight replay](../../../captures/FirstHalfHour/README.md#daylight-replay) corrects the earlier claim about dawn. The original village trial checked day two at 03:00 while the HUD still read Night. The revised player restores at 07:00, shows the delivery reminder, deposits the fish, casts and delivers again. The solo camp reloads at 08:20. Both remain optional.
+
+Unity 6000.3.31f1 ProofMac on a69b9a28 passed both market branches and bridge-margin at all three window sizes, including repeated rejection, the legal two-tile boundary and crossing. The [four-step road](../../../captures/MarketDay/ActPlan.jpg) now reads 3.2 seconds. Desktop passed shortcut, river-orders, rowan-pass, netters, freight, mill-queue and mill-rounds. The old Snowstead check failed expecting 30 seconds. On ebfbbceb both snowstead and solo-snow passed at all three sizes. The restored garden calculation returned 54 seconds for logs and 45 for straw. These are scripted player checks, with no physical touch or Web run.
