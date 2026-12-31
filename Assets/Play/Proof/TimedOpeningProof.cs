@@ -174,8 +174,11 @@ namespace Hills
                     if(town.HelpingVillage) GuestAction("Take over");
                     Cast();
                     Check(toast=="Finish delivery first" && town.Workers[town.Player].Catch,"keep morning catch");
-                    RefreshScreen();
                     Shot("InTransit");
+                    return ProofAction.Hold;
+                }
+                if(step==7)
+                {
                     DeliverCatch();
                     Cast();
                 }
@@ -209,8 +212,9 @@ namespace Hills
                     Debug.Log($"MEADOW KNOT {untrainedCast} to {trained.Timer}");
                 }
             }
+            int castStep=scenario=="quiet-yard" ? 7 : 6;
             var runa=town.Workers[town.Player];
-            if(step==6)
+            if(step==castStep)
             {
                 int ticks=(scenario=="quiet-yard" ? 160 : 140)-20*runa.FishingSkill;
                 Check(runa.Task==Work.Fishing && runa.Timer==ticks,"cast "+runa.Status+" "+runa.Timer);
@@ -220,13 +224,13 @@ namespace Hills
                 world.Focus(runa.X,runa.Z);
                 Capture("Cast");
             }
-            if(step==7)
+            if(step==castStep+1)
             {
                 for(int i=0;i<240 && !runa.Catch;i++) Advance(.05f);
                 Check(runa.Catch,"catch");
                 Capture("Caught");
             }
-            if(step==8)
+            if(step==castStep+2)
             {
                 DeliverCatch();
                 Switch();
@@ -234,8 +238,8 @@ namespace Hills
                 SelectSite(town.Sites.IndexOf(Yard()),true);
                 Capture("Delivery");
             }
-            if(step==9 && scenario=="quiet-yard") Record("yard and fish");
-            if(step==9 && scenario=="opening-knot")
+            if(step==castStep+3 && scenario=="quiet-yard") Record("yard and fish");
+            if(step==castStep+3 && scenario=="opening-knot")
             {
                 Check(Yard().Complete && Yard().Logs>0,"logs during outing "+Yard().Status);
                 Resume();
