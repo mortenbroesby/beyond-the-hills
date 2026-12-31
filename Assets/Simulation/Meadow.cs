@@ -90,7 +90,7 @@ namespace Hills
         public bool TakeControl(int index,bool keepFishing=false)
         {
             if (index < 0 || index >= Workers.Count || Workers[index].Retired || (Adventurer>=0 && index!=Adventurer)) return false;
-            if(keepFishing && HelpingVillage && ShoreCast && index==Player)
+            if(keepFishing && VillageJob && ShoreCast && ReelTicks>0 && index==Player)
             {
                 Controlled=index;
                 return true;
@@ -120,7 +120,7 @@ namespace Hills
         public void ReleaseControl(bool keepFishing=false)
         {
             if (Controlled < 0) return;
-            if(keepFishing && HelpingVillage && ShoreCast)
+            if(keepFishing && VillageJob && Reeling)
             {
                 Controlled=-1;
                 return;
@@ -233,7 +233,7 @@ namespace Hills
             else if (pack && tool != PlotKind.Harvest && tool != PlotKind.Fell) return "Choose grain or a fir";
             if (pack && tool!=PlotKind.Break && Workers[Controlled].Room(tool==PlotKind.Fell ? Good.Log : Good.Grain)==0) return "Pack full";
             Worker w = Workers[Controlled];
-            if(HelpingVillage) ResumeRuna();
+            if(VillageJob) ResumeRuna();
             if (w.Task is not (Work.Manual or Work.Fishing) && tool!=PlotKind.Walk) return "Returning goods first";
             int length=row ? RowLength(gx,gz,tool,crop) : 1;
             if(length<1) return "Choose prepared soil";

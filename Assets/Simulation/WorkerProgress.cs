@@ -110,6 +110,7 @@ namespace Hills
                 if(w.CarriesSeed) FirSeeds++;
                 w.CarriesSeed=false;
                 w.GoHome();
+                if(GuidingHero && w==Workers[Player]) BeginManual(w);
                 return;
             }
             if (!s.Complete)

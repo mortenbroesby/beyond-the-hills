@@ -121,15 +121,8 @@ namespace Hills
                 }
                 if(step==23)
                 {
-                    if(town.HelpingVillage) GuestAction("Take over");
+                    Check(town.GuidingHero && !town.VillageJob && town.AtMill && town.FlourReady,"wait at the mill");
                     MillJournal();
-                    if(!town.AtMill)
-                    {
-                        GuestAction("Walk to the mill");
-                        ArriveAtRumour();
-                        MillJournal();
-                    }
-                    Check(town.AtMill && town.FlourReady,"collect after automatic work");
                     Capture("Collect");
                 }
                 if(step is 24 or 25) return CheckMillStory(step+13);
@@ -171,7 +164,6 @@ namespace Hills
                     if(town.NewLetter(Letter.Signe)) GuestAction("Later");
                     Switch();
                     Check(Personal && !town.SupperPromised && town.NetDay==0,"free morning");
-                    if(town.HelpingVillage) GuestAction("Take over");
                     Cast();
                     Check(toast=="Finish delivery first" && town.Workers[town.Player].Catch,"keep morning catch");
                     Shot("InTransit");

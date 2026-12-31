@@ -187,6 +187,7 @@ static class VillageHelpChecks
         int logs=t.Sites[shed].Logs;
         Check(t.TakeControl(t.Player) && t.Workers[t.Player].Task==Work.Out,"finish delivery first");
         for(int i=0;i<160 && t.Workers[t.Player].Cargo==Good.Log;i++) t.Tick(.05f);
-        Check(t.Sites[shed].Logs==logs+1 && t.Workers[t.Player].Cargo==Good.None,"rack receives one log");
+        Check(t.Sites[shed].Logs==logs+1 && t.Workers[t.Player].Cargo==Good.None &&
+            t.Workers[t.Player].Task==Work.Manual && t.GuidingHero,"rack receives one log and returns control");
     }
 }

@@ -256,7 +256,7 @@ namespace Hills
                 }
             }
             string activity=null;
-            if(town.PersonalCast || town.HelpingVillage) FishingCard();
+            if(town.PersonalCast) FishingCard();
             else if(!NeighbourChoice() && !ResourceActions() && !choosingTarget) HarvestShortcuts(out activity);
             if(Personal && !(MeadowControls && resourceCell.HasValue && !town.BoulderAt(resourceCell.Value.x,resourceCell.Value.y))) QuickBar(activity);
             WalkControls();

@@ -15,7 +15,7 @@ namespace Hills
         public bool Pulling;
         public int[] FishRecords=new int[4];
         public bool FightingFish => Hook!=FishKind.None;
-        public bool CanLongCast => OpenMeadow && Reeling && !FightingFish && !HelpingVillage &&
+        public bool CanLongCast => OpenMeadow && Reeling && !FightingFish && !VillageJob &&
             !Independent && ReelAttempt==0;
         // Heights in thousandths of the water column. Each leg starts and ends at rest.
         static readonly int[] PerchPath={500,650,410,580,315,475,680,385};
@@ -112,7 +112,7 @@ namespace Hills
             if(LastFish==FishKind.None ? LastLength!=0 :
                 LastLength<Typical(LastFish) || LastLength>FishRecords[(int)LastFish-1]) return false;
             if(!FightingFish) return !Pulling && LineTicks==0 && ZoneSpeed==0 && ZoneHeight==0 && CatchProgress==0 && CastLength==0;
-            return OpenMeadow && !HelpingVillage && !Independent && Reeling && ReelAttempt==0 &&
+            return OpenMeadow && !VillageJob && !Independent && Reeling && ReelAttempt==0 &&
                 (uint)LineTicks<FightLimit && CatchProgress is >0 and <1000 && ZoneSpeed is >=-32 and <=32 &&
                 ZoneHeight>=ZoneRadius && ZoneHeight<=1000-ZoneRadius &&
                 CastLength>=Typical(Hook) && CastLength<=Typical(Hook)+24 && (Hook!=FishKind.SilverTrout || SilverFly);

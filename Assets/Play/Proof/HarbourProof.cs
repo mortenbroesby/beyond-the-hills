@@ -108,7 +108,6 @@ namespace Hills
                 case 20:
                     Advance(5);
                     Check(town.SkiffFrom==low && town.SailingTicks==0,"arrival");
-                    if(town.HelpingVillage) GuestAction("Take over");
                     Check(town.CanArrangePack,"after arrival "+runa.Task+" "+town.HasTarget+" "+town.HelpingVillage);
                     Orders();
                     Walk(low);
@@ -132,7 +131,6 @@ namespace Hills
                     break;
                 case 23:
                     Advance(5);
-                    if(town.HelpingVillage) GuestAction("Take over");
                     Check(town.SkiffFrom==high && town.SailingTicks==0 && Save(),"back");
                     if(!solo) ExecuteMap(MapCommand.Role,0);
                     Frame(town.LandingX(high)+.8f,high);

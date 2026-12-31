@@ -526,9 +526,11 @@ Pick a porter beside a distinctive bend. Zoom until you can inspect the load, th
 
 **World and journal amendment · 26 December 2026.** The owner found the opening buttons difficult to interpret. Separate actions on the world from optional stories and challenges. Try [illustrated choices](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/HybridFjord/Actions/Actions.png) with short consequences for camp and gathering. Keep local actions within reach. The book opens a named journal. Reading an invitation leaves the decision to the player. See the [interface review](interface-review.md).
 
+**Player control amendment · 31 December 2026.** The previous fishing handoff left a second takeover step so players could watch an automatic job. The owner asked for control as soon as Runa is selected. Under [26](#decision-26) and 27, stop her automatic approach or unfinished cut on selection. A line already in the water passes directly to the player with Reel and Stop. Keep earned deliveries and deliberate repeat orders. See [Runa’s handoff](openspec/changes/keep-runa-player-led/proposal.md).
+
 **Refreshed nostalgic interface (C with D)**
 
-Use hand-drawn icons, forest green and ivory controls and compact contextual panels. Stacked goods, moving sails and worker behaviour communicate status. Select a building for exact numbers or enable logistics and territory overlays. Let players watch a resident, request a tended bed or move directly. Show intent and an explicit way to hand back control after steering.
+Use hand-drawn icons, forest green and ivory controls and compact contextual panels. Stacked goods, moving sails and worker behaviour communicate status. Select a building for exact numbers or enable logistics and territory overlays. Let players watch a resident, request a tended bed or move directly. When Runa is selected, wait for the player to choose her next job. Show intent and an explicit way to hand back control after steering.
 
 **Personal travel · 26 December 2026.** Runa previously used the workers’ pace. The owner found crossing the meadow too slow and requested running by default on phones and faster desktop travel. Under [08](#decision-08) and 27, run to outdoor destinations and at full stick or keyboard input. Keep light stick input and Shift with movement keys for precision. Preserve work and autonomous travel speeds. [Timing checks](openspec/changes/run-as-runa/tasks.md).
 
@@ -715,6 +717,8 @@ Later you might follow a daily routine, learn a profession, form relationships o
 Once players understand the first expedition, a useful later test is to take control at the bakery. Collect one available loaf in person. The communal count must fall by one and the next porter cannot collect that loaf again. Compare [08](#decision-08), [26](#decision-26) and [27](#decision-27). The scope of direct workshop intervention remains open.
 
 ## Implementation index
+
+[Player control of Runa](openspec/changes/keep-runa-player-led/tasks.md) · Decisions 26 and 27. Switch roles before reaching the bank, during a cast and after a catch to check the handoff.
 
 [Developer village scenarios](README.md#developer-village-scenarios) · Decision 09. The [packaging change](openspec/changes/archive/2026-12-30-isolate-village-scenarios/tasks.md) revises the title Settings and test routes reviewed at `994ae407`.
 

@@ -112,7 +112,7 @@ namespace Hills
                     if(active)
                     {
                         Role();
-                        if(town.HelpingVillage) GuestAction("Take over");
+                        if(town.Reeling) GuestAction("Stop");
                         Harbour();
                         GuestAction("Walk to Willows");
                         Until(1250,true);

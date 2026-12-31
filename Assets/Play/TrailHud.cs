@@ -379,18 +379,11 @@ namespace Hills
         {
             var fisher=town.Workers[town.Controlled];
             float x=WideDock ? DockLeft : Max(140,W-310),width=WideDock ? DockWidth : W-x-10;
-            bool casting=town.OpenMeadow && town.PersonalCast && !town.HelpingVillage && !town.Independent;
+            bool casting=town.OpenMeadow && town.PersonalCast && !town.VillageJob && !town.Independent;
             float button=Max(52,46/scale),height=button+110+(casting ? button+5 : 0);
             float y=H-(town.SoloJourney ? 8 : 86)-height;
             if(!town.SoloJourney) personalTray=true;
             HudPanel(x,y,width,height);
-            if(fisher.Task==Work.Chop)
-            {
-                Label(x+4,y+8,width-8,34,"Cutting timber",17,true,Gold);
-                Label(x+4,y+42,width-8,48,"The woodcutter needs logs.",15);
-                if(Button(x+10,y+100,width-20,"Take over",size:16,h:button)) town.ResumeRuna();
-                return;
-            }
             bool playing=town.Reeling;
             bool ready=town.ReelReady && !paused;
             bool preview=casting && town.CanLongCast;
@@ -426,12 +419,8 @@ namespace Hills
                 if(town.LongCast()) { liftPointer=null; steering=dragging=false; stickInput=Vector2.zero; }
                 return;
             }
-            float stop=Max(town.HelpingVillage ? 100 : 84,(width-26)*.37f);
-            if(Button(x+10,y+100,stop,town.HelpingVillage ? "Take over" : "Stop",size:16,h:button))
-            {
-                if(town.HelpingVillage) town.ResumeRuna();
-                else town.StopFishing();
-            }
+            float stop=Max(84,(width-26)*.37f);
+            if(Button(x+10,y+100,stop,"Stop",size:16,h:button)) town.StopFishing();
             else if(Button(x+16+stop,y+100,width-stop-26,"Reel",ready && !preview,
                 playing && !paused && town.ReelAttempt==0,19,button)) town.Reel();
         }
