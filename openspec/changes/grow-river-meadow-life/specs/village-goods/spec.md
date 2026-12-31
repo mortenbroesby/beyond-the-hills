@@ -148,3 +148,19 @@ The village SHALL account for actual loads and delivered boards as the planner c
 - **WHEN** output cannot move because the receiver has no room
 - **THEN** the planner can identify the delay and restore flow by freeing room
 - **AND** marking the route alone neither creates capacity nor changes walking speed
+
+### Requirement: Follow the sawyer and the logs during a power cut
+
+The village SHALL retain the assigned work, timber and equipment through grid changes and recovery.
+
+#### Scenario: Release the operator
+- **WHEN** a player compares a staffed motor with an automatic feeder on the same mill
+- **THEN** the motor still uses a sawyer and the feeder allows that same resident to finish another job
+- **AND** haulers still have to collect the planks
+
+#### Scenario: Stop during a cut
+- **WHEN** a staffed motor loses power mid-cut
+- **THEN** its sawyer finishes the same log by hand
+- **WHEN** a feeder loses power mid-cut and the checkpoint is restored
+- **THEN** it waits with the log and elapsed work intact until power returns
+- **AND** the player can recover idle equipment once and return to staffed work after collecting the boards

@@ -852,3 +852,8 @@ The cutter walked 166 ticks in each run. Each first pickup took 141 ticks, the l
 Select the mill → Supply routes. Compare [eight stored](../../../captures/MillQueue/Foot.jpg) and [nine stored](../../../captures/MillQueue/CartShift.jpg). Switch to Logs for the [trained cutter](../../../captures/MillQueue/Trained.jpg). In the [full shift](../../../captures/MillQueue/Full.jpg) seven logs wait. Visit the trading post as Runa and [sell the last copper ore](../../../captures/MillQueue/Copper.jpg) for two coins. Restore that sale, switch to Village and inspect the [same mill](../../../captures/MillQueue/Released.jpg) after 900 more ticks. Four logs remain on the rack. Three planks are stored and one is on its way. The history includes the walk to the post. No further storage delay occurred after the sale.
 
 Mac windows at 1280×720, 390×844 and 844×390 passed. Desktop `bridge-margin` and `shortcut` passed. No Web or physical phone run. The next check is the powered mill in 6.2.2.
+
+### A sawyer off the grid · 6.2.2
+
+- [ ] Power 1 Compare the sawyer and feeder through outage, checkpoint, reconnection, hauling, refunds and manual finish. Follow the released worker to another job.
+- [ ] Power 2 Walk both paths in the packaged player with ordinary power and staffing controls. Inspect the work, compare stock and verify M6.
