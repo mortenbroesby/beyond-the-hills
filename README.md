@@ -465,7 +465,13 @@ The craft applies to new batches across the village. It stays active until you s
 
 After choosing a river craft, open **Village → More → Explore and trade → Trading post → Offers**. Short of stone for a new building? [Offer two spare planks for one stone](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalOffers.png). A quarry village can trade two stone for one plank instead. Both routes require two stored suppers, spare goods after building and timber commitments, and room for the import.
 
-The [merchant](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalPromise.png) takes 24 seconds to arrive at 1×. Your villagers can still use the goods. If supplies fall short, the merchant [waits at the hall](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalWait.png) until the exchange is safe. Cancel any time before pickup. Check the [receipt](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalReceipt.png) or Goods after delivery. Both offers reopen at dawn after a successful exchange. Runa can keep carrying her own parcels.
+The [merchant](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalPromise.png) takes 24 seconds by the old road or 12 via [Rowan Pass](#rowan-pass) at 1×. Your villagers can still use the goods. If supplies fall short, the merchant [waits at the hall](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalWait.png) until the exchange is safe. Cancel any time before pickup. Check the [receipt](https://github.com/mortenbroesby/beyond-the-hills/blob/7076672b3964814a3e84a055bafcec4b6165750c/captures/Economy/RegionalReceipt.png) or Goods after delivery. Both offers reopen at dawn after a successful exchange. Runa can keep carrying her own parcels.
+
+### Rowan Pass
+
+As Runa, bring one log in your pack. Open **Journal → River lamp → Explore rumours** and turn to the last rumour. Follow it to the [ruined watchtower](captures/RowanPass/Tower.jpg). Select the tower, survey the valley and choose **Walk to Rowan Pass**.
+
+At the far end choose **Inspect pass** above the work controls. [Mark the pass](captures/RowanPass/Choice.jpg) with the log or leave it for another day. You can do this before founding a village. Once you have a hall and a river craft, compare [the ordinary road](captures/RowanPass/OldRoad.jpg) with [the marked pass](captures/RowanPass/Relay.jpg) in Offers. Each new order checks the route through the tower to the hall. If access is blocked, the merchant takes the old road. An order already underway keeps its route.
 
 ### Great Stave Hall
 
@@ -684,9 +690,9 @@ Both landings must be known before you [repair the first](captures/Harbour/Repai
 
 After the second repair, return to the boat with another log. [Load it](captures/Harbour/Loaded.jpg) and choose whether to take it back or send it. [Only the timber travels](captures/Harbour/Midstream.jpg). Walk to the other end to [collect it](captures/Harbour/Receipt.jpg). If your pack is full, the log stays aboard. You can send the skiff back empty.
 
-If you plan to collect the log yourself, walking can be quicker. In a [timed trip from Bend to the sawmill](openspec/changes/grow-river-meadow-life/tasks.md#harbour-4--a-matched-timber-delivery), Runa reached Willows almost six seconds ahead of the skiff. Sending the log gave her a free pack slot on the walk.
+If you plan to collect the log yourself, walking can be quicker. In a [timed trip from Bend to the sawmill](openspec/changes/grow-river-meadow-life/tasks.md#harbour-4--a-matched-timber-delivery), Runa reached Willows 6.9 seconds ahead of the skiff at 1×. Sending the log gave her a free pack slot on the walk.
 
-For a round trip, come back to the bank where you sent the boat. Each trip takes 20 seconds at normal speed. The load waits for you there.
+For a round trip, come back to the bank where you sent the boat. A round trip takes 24 seconds at 1×. A one-way crossing takes 12. The load waits for you there.
 
 - With the boat empty, choose **Send fishing**. [One fish comes back](captures/RiverOrders/Fish.jpg). Choose **Take 1 fish** for your camp or **Carry fish home** in a village. The hall gets supper when Runa arrives.
 - On day 3, visit between 07:00 and 19:00 with a log. Load it and choose [Trade for planks](captures/RiverOrders/Offer.jpg). This buys Yrsa’s pair of planks as soon as the boat leaves. She marks the lot sold at the cart too. The boat [brings both back](captures/RiverOrders/Boards.jpg) even after closing. Make room for two before collecting. On later market days, check the wagon in the journal to see what Yrsa brought.
