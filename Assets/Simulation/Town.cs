@@ -6,7 +6,7 @@ namespace Hills
     public enum WorkPurpose { None, Supper, Winter, Heat, Build, Help }
     public enum Good { None, Log, Plank, Stone, Grain, Flour, Bread, Copper, Zinc, Gold }
     public enum Kind { Hall, Woodcutter, Sawmill, Quarry, Farm, Windmill, Bakery, Cottage, Fishery, Warehouse, School, Kiln, Blacksmith, Carpenter, HaulingPost, Tavern, Forester, FamilyCottage, Longhouse, LoftHouse, Forager, Sauna }
-    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bonfire, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom, WildBerries, Recreation, KitchenHarvest, PassWalk, PassHome }
+    public enum Work { Idle, Out, Processing, Back, Recover, Manual, Chop, Replant, Rest, Sleeping, Visit, StrollHome, Till, Sow, TendField, Harvest, Explore, Homeward, Fishing, Bridge, FetchLog, HaulLog, Standby, Studying, Fire, Joinery, DeliverFurniture, Gather, FetchHall, Forage, Garden, Dismantle, FetchFood, DeliverFood, CarrySheaf, Square, Bonfire, Bench, ToWorkshop, Engineer, FetchFuel, DeliverFuel, FitRoom, WildBerries, Recreation, KitchenHarvest, PassWalk, PassHome, Retired }
 
     [Serializable]
     public class Recovery
@@ -157,13 +157,13 @@ namespace Hills
         {
             if(Cargo==Good.None && !Basket) HaulTrip=0;
             Purpose=WorkPurpose.None;
-            Task = Work.Back;
+            Task = Retired ? Work.Retired : Work.Back;
             ReturningFromInn=false;
             TimedOuting=false;
             BuildTicks=HammerPickup=0;
             SawBoost=SawRemainder=0;
             Stonecutting=false;
-            Status = Basket ? "Carrying berries" : BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
+            Status = Retired ? "Retired" : Basket ? "Carrying berries" : BorrowedHammer ? "Returning hammer" : Catch ? "Bringing fish home" : Cargo == Good.None ? "Returning" : "Returning " + Cargo;
             Revision = -1;
             Timer = 0;
             Product = Good.None;
@@ -417,7 +417,7 @@ namespace Hills
             {
                 // Prefer Liv even after a departure changes the roster order.
                 if (Appoint(Workers.FindIndex(w => w.Face == MayorSlot))) return true;
-                return Appoint(Workers.FindIndex(w => !w.Adventurer && !AwayFromVillage(w) && (Controlled < 0 || Workers[Controlled] != w)));
+                return Appoint(Workers.FindIndex(w => !w.Adventurer && !w.Retired && !AwayFromVillage(w) && (Controlled < 0 || Workers[Controlled] != w)));
             }
             Temporary = false;
             if (!enabled)
@@ -430,7 +430,7 @@ namespace Hills
 
         public bool Appoint(int index)
         {
-            if (index < 0 || index >= Adults || index == Controlled || AwayFromVillage(Workers[index])) return false;
+            if (index < 0 || index >= Adults || index == Controlled || Workers[index].Retired || AwayFromVillage(Workers[index])) return false;
             Temporary = false;
             if (Steward != index) PlanningTicks = 0;
             Steward = index;

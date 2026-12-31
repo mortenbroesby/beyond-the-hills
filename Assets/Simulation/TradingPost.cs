@@ -111,7 +111,7 @@ namespace Hills
         public int Adventurer => Workers.Count>0 && Workers[Workers.Count-1].Adventurer ? Workers.Count-1 : -1;
         public int Villagers => Adults+Children.Count;
         public int Adults => Adventurer<0 ? Workers.Count : Workers.Count-1;
-        int WorkingPopulation => Adults-(Controlled>=0 && Controlled<Adults ? 1 : 0);
+        int WorkingPopulation => ActiveAdults-(Controlled>=0 && Controlled<Adults ? 1 : 0);
 
         public static int Price(Good good,bool buy)
         {

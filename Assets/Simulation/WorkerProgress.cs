@@ -11,6 +11,9 @@ namespace Hills
             switch(w.Task)
             {
                 case Work.Idle or Work.Sleeping or Work.Standby: return;
+                case Work.Retired:
+                    w.Status=Walk(w,SquareX,SquareZ) ? "Retired · In the square" : "Retired · Walking to the square";
+                    return;
                 case Work.Manual: StepManual(w,steerX,steerZ); return;
                 case Work.Back or Work.StrollHome or Work.Homeward: ReturnToHall(w); return;
                 case Work.Out: ArriveAtSite(w,Sites[w.SiteIndex]); return;

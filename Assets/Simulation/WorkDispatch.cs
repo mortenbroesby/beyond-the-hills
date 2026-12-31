@@ -41,7 +41,7 @@ namespace Hills
             for(int i=1;i<Sites.Count;i++)
                 if(i!=Priority) ResumeAppointment(i);
             // With two founders the automatic carrier is the only builder while the other tends berries.
-            bool share=FoundedVillage && Adults==2 && !Workers.Exists(w=>w.HaulSlot>0);
+            bool share=FoundedVillage && ActiveAdults==2 && !Workers.Exists(w=>w.HaulSlot>0);
             var relief=share ? Roster(false) : scheduler;
             bool directed=DispatchProjects(relief);
             bool foraging=share && Workers.Exists(w=>w.Task==Work.Forage);
@@ -97,7 +97,7 @@ namespace Hills
                     bool cover=!Sites[i].Complete || (foraging && Sites[i].Kind==Kind.Woodcutter);
                     Assign(i,cover ? relief : scheduler,search:(searches & (1UL << (i & 63)))!=0);
                 }
-            if(reserved && Adults>2) HelpStockedWorkshop(carriers);
+            if(reserved && ActiveAdults>2) HelpStockedWorkshop(carriers);
             RecordShifts();
             Provision(scheduler);
             StartVisit(scheduler);

@@ -89,7 +89,7 @@ namespace Hills
 
         public bool TakeControl(int index,bool keepFishing=false)
         {
-            if (index < 0 || index >= Workers.Count || (Adventurer>=0 && index!=Adventurer)) return false;
+            if (index < 0 || index >= Workers.Count || Workers[index].Retired || (Adventurer>=0 && index!=Adventurer)) return false;
             if(keepFishing && HelpingVillage && ShoreCast && index==Player)
             {
                 Controlled=index;

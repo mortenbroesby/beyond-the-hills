@@ -116,8 +116,116 @@ static class FamilyChecks
         t.DayTick=Town.SupperTick-1;
         t.Tick(.05f);
     }
+    static void Succession(Town t)
+    {
+        t.SetPlanning(false);
+        var elder=t.Workers[0];
+        var next=t.Workers[9];
+        elder.Task=next.Task=Work.Idle;
+        elder.SiteIndex=next.SiteIndex=-1;
+        Check(t.AssignBuilder(2,0),"Reserve the old builder's post");
+        t.Day=elder.AdultSince+Town.SeasonDays-1;
+        Check(t.AssignBuilder(next.BuilderSlot,-1) && !t.RetireBuilder(elder,next),"Too early");
+        t.Day++;
+        Check(t.AssignBuilder(1,9) && !t.RetireBuilder(elder,next),"Successor already holds a post");
+        Check(t.AssignBuilder(next.BuilderSlot,-1),"Release the apprentice");
+        next.Task=Work.Back;
+        Check(!t.RetireBuilder(elder,next),"Wait for the last trip");
+        next.Task=Work.Idle;
+        Check(!t.RetireBuilder(elder,t.Workers[1]),"No first building");
+        elder.SharedDay=3;
+        next.BuildingTeacher=elder.Face+1;
+        Check(t.SetHaulers(t.HaulerLimit) && !t.RetireBuilder(elder,next) && t.SetHaulers(1),"Protect reserved carriers");
+        var small=Copy(t);
+        var third=small.Workers[1];
+        small.Workers.RemoveRange(1,8);
+        small.Controlled=small.Player=2;
+        Check(!small.RetireBuilder(small.Workers[0],small.Workers[1]),"Keep two active workers");
+        small.Workers.Insert(2,third);
+        small.Controlled=small.Player=3;
+        small.SetHaulers(0);
+        foreach(var job in new[]{Work.Studying,Work.Explore,Work.PassWalk})
+        {
+            small.Workers[2].Task=job;
+            Check(!small.RetireBuilder(small.Workers[0],small.Workers[1]),"One hand away "+job);
+        }
+        small.Workers[2].Task=Work.Idle;
+        Check(small.RetireBuilder(small.Workers[0],small.Workers[1]),"Two active hands left");
+        var homeless=Copy(t);
+        homeless.HomeOf(homeless.Workers[9]).ResidentFaces&=~(1L<<next.Face);
+        Check(!homeless.RetireBuilder(homeless.Workers[0],homeless.Workers[9]),"A bed for each builder");
+        int food=t.Available(Good.Bread), diners=t.Villagers, limit=t.HaulerLimit;
+        var home=t.HomeOf(elder);
+        Check(t.RetireBuilder(elder,next) && t.Builder(2)==next && elder.Retired && t.Villagers==diners &&
+            t.HaulerLimit==limit-1 && t.HomeOf(elder)==home && t.Available(Good.Bread)==food,"Hand over only the post");
+        Check(!t.RetireBuilder(elder,next) && !t.AssignBuilder(2,0) && !t.Appoint(0) && !t.CanStaffHut(0),"Leave the labour pool");
+        t=Copy(t);
+        Check(t.Workers[0].Successor==next.Face+1 && t.Workers[9].Predecessor==elder.Face+1 &&
+            t.Workers[0].SharedDay==3 && t.Workers[9].BuildingTeacher==elder.Face+1 &&
+            t.Workers[9].Practice[(int)Gear.Hammer]==next.Practice[(int)Gear.Hammer],"Personal history and experience retained");
+        Supper(t,10);
+        Check(t.ValidSquare() && t.ValidHomes() && t.LastDiners==diners && t.LastSupper==diners &&
+            t.Workers[0].Meals.Latest==Plate.Bread && t.Workers[9].Meals.Latest==Plate.Bread &&
+            t.Available(Good.Bread)==5,"Both still eat after restore");
+        t.Tick(12);
+        Check(t.Workers[0].Retired && t.HaulerAt(1)!=t.Workers[0] && t.ValidSquare(),"No dispatch");
+        t.Workers[0].Successor=elder.Face+1;
+        Check(!t.ValidSquare(),"Reject self succession");
+    }
+
+    static void RetirementDay()
+    {
+        var t=Town.RiverMeadow(9,Difficulty.Normal,true);
+        t.Day=1+Town.SeasonDays;
+        t.SetPlanning(false);
+        var elder=t.Workers[0];
+        var next=t.Workers[1];
+        next.Born=2;
+        next.AdultSince=6;
+        next.FirstBuildDay=7;
+        next.Practice[(int)Gear.Hammer]=1;
+        elder.Slots[0]=new PackSlot{Tool=Gear.Hammer,Count=1};
+        elder.Equipped=0;
+        next.Chest[0]=new PackSlot{Good=Good.Log,Count=2};
+        Check(t.TakeControl(t.Player) && t.AssignBuilder(1,0),"Prepare River Meadow");
+        Check(t.Appoint(0) && !t.RetireBuilder(elder,next),"Keep the mayor on duty");
+        t.SetPlanning(false);
+        Check(t.RetireBuilder(elder,next),"Retire in River Meadow "+t.HandoverIssue(elder,next));
+        int diners=t.Villagers;
+        bool square=false, asleep=false;
+        for(int i=0;i<Town.DaySeconds;i++)
+        {
+            t.Tick(1);
+            if(i%20==0) t=Copy(t);
+            elder=t.Workers[0];
+            square|=elder.Task==Work.Retired && elder.X==t.SquareX && elder.Z==t.SquareZ;
+            asleep|=elder.Task==Work.Sleeping;
+            Check(elder.Retired && t.ValidSquare() && t.Builder(1)==t.Workers[1],"Stay retired "+elder.Task);
+            if(i%20==0) Check(SettlementCheckpoint.Accepts(t,false),"Restore at "+t.DayTick+" "+elder.Task);
+        }
+        Check(square && asleep && elder.Task==Work.Retired && t.LastSupper==diners && t.LastDiners==diners &&
+            elder.Gear==Gear.Hammer && t.Workers[1].Chest[0].Count==2 && t.Workers[1].Gear==Gear.None,
+            "Square, bed, supper and separate tools through dawn");
+        var later=Copy(t);
+        later.ReviewRoofDeparture(elder.Face);
+        Check(later.Workers.All(w=>w.Face!=elder.Face) && SettlementCheckpoint.Accepts(later,false),
+            "The named successor remembers an elder who left");
+        later.Workers.Insert(0,new Worker {Name=elder.Name,Face=elder.Face,AdultSince=later.Day});
+        later.Player++;
+        later.Controlled++;
+        later.FillHomes();
+        Check(later.Workers[1].Predecessor==elder.Face+1 && SettlementCheckpoint.Accepts(later,false),
+            "A later resident in a reused slot does not inherit the retirement");
+        var broken=Copy(t);
+        broken.Workers[1].Predecessor=broken.Workers[2].Face+1;
+        Check(!SettlementCheckpoint.Accepts(broken,false),"Contradictory transfer");
+        elder.Task=Work.Idle;
+        Check(!SettlementCheckpoint.Accepts(t,false),"Refuse working retiree");
+    }
+
     public static void Run()
     {
+        RetirementDay();
         var preview=Town.HouseholdValley();
         Check(preview.VisitorWaiting && preview.FamilyForecast().Birth && preview.Adults==8 &&
             preview.DayTick==(Town.DaySeconds-15)*20,"Playable dawn forecast");
@@ -312,6 +420,7 @@ static class FamilyChecks
             Check(t.ValidSquare() && graduate.FirstBuildDay==firstDay && t.HomeOf(graduate)==t.Sites[1] &&
                 graduate.Meals.Latest==Plate.Bread,"First hammer day survives another job and restore");
         }
+        Succession(Copy(t));
         graduate.FirstBuildDay=t.Day+1;
         Check(!t.ValidSquare(),"Reject future building");
         graduate.FirstBuildDay=firstDay;
