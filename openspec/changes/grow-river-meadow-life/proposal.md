@@ -252,3 +252,7 @@ Under decisions 16–20 and 22–24 the same stores should explain several diffe
 ### Two winters · 6.1.2
 
 Show what the timber bid costs at supper. Compare keeping the fuel with selling two logs and buying the missing loaf. Use the existing calendar, trade and heating rules.
+
+### The mill queue · 6.2.1
+
+As a planner I want to know whether a second log per trip, a practised cutter or clearing a full receiver will help this mill deliver more boards. Show what happens over the same interval on the same route. Preserve the owner's deliberate road rule in decision 02.

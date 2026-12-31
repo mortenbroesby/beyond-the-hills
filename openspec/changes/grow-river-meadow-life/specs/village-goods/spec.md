@@ -134,3 +134,17 @@ The village SHALL charge the same stock exactly once for a sale, bread purchase 
 #### Scenario: Last winter supper
 - **WHEN** Readiness opens after the last winter supper
 - **THEN** it shows actual diners fed and fuel burned against demand, without claiming all needs are covered after a shortfall
+
+### Requirement: Compare work on one timber route
+
+The village SHALL account for actual loads and delivered boards as the planner changes transport, labour or room at the receiver.
+
+#### Scenario: Improve a specific stage
+- **WHEN** a planner compares the same timber job with one-log carries and eligible two-log carts
+- **THEN** the extra log leaves the same rack and reaches the mill once
+- **AND** a trained cutter with the same tool saves work time without shortening the walk
+
+#### Scenario: Compare a busy receiver with a marked road
+- **WHEN** output cannot move because the receiver has no room
+- **THEN** the planner can identify the delay and restore flow by freeing room
+- **AND** marking the route alone neither creates capacity nor changes walking speed
