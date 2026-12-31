@@ -409,3 +409,11 @@ The six neighbours still provision three fish each day from shore. Exclude garde
 ### The mill queue · 6.2.1
 
 Use the real timber chain and the same gates, stock, workers, tools and clock for each comparison. Change one condition at a time. Count actual loads and arrivals, logs waiting for room, sawing time and planks received. Test a genuine storage or labour bottleneck, remove it with a normal player action and check that work resumes without losing cargo. Track logs from the rack through cart, input and conversion to boards. Use a trained axe worker for the skilled labour leg. Keep travel separate from work time. Confirm a player-laid road and compare against grass. Preserve unchanged walking speed, route length and through traffic under decision 02. Use the existing bridge comparison for a change that actually shortens a walk. Keep the two-tile margin.
+
+### A sawyer off the grid · 6.2.2
+
+Use the same mill, crew and two logs from a shared checkpoint. Identify the actual sawyer and follow that villager by face into construction. Compare a staffed cut with a motor and the same setup with an automatic feeder. Use existing grid and building controls. Interrupt a staffed cut and check its slower manual finish. Interrupt a partial feeder cycle, save and restore while stopped and preserve the log and cutting position. Reconnect for the remaining work, collect output, then recover idle equipment and cut by hand. Count every log, plank, component and refund, including hauler cargo. Keep the two-tile margin on bridges. No change to grid priority, rates or recipes.
+
+The motor panel currently reports no supply during a staffed cut and hides feeder progress while waiting. Show the current operator and hand fallback, or the percentage held while the feeder waits. Preserve the millwright drive, idle, paused, missing-input and collection states. Keep the existing panel, equipment prices and confirmations.
+
+The manual return capture showed the installation offer during an active cut. Keep the operator visible after motor recovery. The powered speed comes from the current batch, so display the actual drive ratio, including waterwheel assistance, and use the worker’s locked boost for an active Millwrights cut. Verify the interrupted timer immediately before and after the disconnect and after recovery.

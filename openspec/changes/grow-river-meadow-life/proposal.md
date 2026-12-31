@@ -256,3 +256,7 @@ Show what the timber bid costs at supper. Compare keeping the fuel with selling 
 ### The mill queue · 6.2.1
 
 As a planner I want to know whether a second log per trip, a practised cutter or clearing a full receiver will help this mill deliver more boards. Show what happens over the same interval on the same route. Preserve the owner's deliberate road rule in decision 02.
+
+### A sawyer off the grid · 6.2.2
+
+As mayor I want to know what a motor changes, what a feeder frees the sawyer to do and how to finish my boards safely after a power cut.

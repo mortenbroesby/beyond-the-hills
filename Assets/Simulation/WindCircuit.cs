@@ -73,6 +73,12 @@ namespace Hills
         Worker DriveOperator(int index) => Sites[index].Kind==Kind.Blacksmith
             ? FurnaceOperator(Sites[index]) : SawOperator(index);
 
+        public Worker SawOperator(Site mill)
+        {
+            int index=Sites.IndexOf(mill);
+            return index>=0 && mill.Kind==Kind.Sawmill ? SawOperator(index) : null;
+        }
+
         Worker SawOperator(int index)
         {
             foreach(var w in Workers)
