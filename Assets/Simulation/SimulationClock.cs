@@ -5,8 +5,11 @@ namespace Hills
     // One batch of 20 Hz steps. Town saves only the unspent fraction.
     public readonly struct SimulationClock
     {
-        public const float ClockRate = 5f/6f;
-        public static int NormalSeconds(int ticks) => (ticks*6+99)/100;
+        // At 1× each 20 Hz valley step takes 90 ms of wall time.
+        const int TickMilliseconds = 90;
+        public const float TickSeconds = TickMilliseconds/1000f;
+        public const float ClockRate = 50f/TickMilliseconds;
+        public static int NormalSeconds(int ticks) => (int)(((long)ticks*TickMilliseconds+999)/1000);
 
         public readonly int Steps;
         public readonly double Fraction;

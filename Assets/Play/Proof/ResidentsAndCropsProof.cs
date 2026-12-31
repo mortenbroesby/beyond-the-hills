@@ -108,7 +108,7 @@ namespace Hills
                         Choose(PlotKind.Plant);
                         choosingCrop=true;
                     }
-                    GardenPress("Turnip 18s");
+                    GardenPress("Turnip "+GrowSeconds(Crop.Turnip)+"s");
                     GardenPress("Hoe row");
                     Pick(world.View.WorldToScreenPoint(world.Ground(Town.FineCentre(6),Town.FineCentre(6))));
                     if(gardenCell!=new Vector2Int(6,6) || town.HasTarget) throw new Exception("Hoe preview");

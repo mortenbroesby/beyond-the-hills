@@ -283,7 +283,7 @@ namespace Hills
                     StartGuidedProof();
                     if(town.PackedSupper || town.HallReady || !town.FishFromShore()) throw new Exception("Hard start");
                     int castStart=town.DayTick;
-                    for(int i=0;i<110;i++) AdvanceFrame(.06f);
+                    for(int i=0;i<110;i++) AdvanceFrame(SimulationClock.TickSeconds);
                     if(Vector2.Distance(world.Centre,world.Feet(town.Workers[town.Controlled]))>1.5f)
                         throw new Exception("Camera left the fisherman");
                     paused=true;
@@ -304,9 +304,9 @@ namespace Hills
                     Shot("HardFishing");
                     return ProofAction.Hold;
                 case 376:
-                    AdvanceFrame(36);
+                    AdvanceFrame(600*SimulationClock.TickSeconds);
                     if(town.Sites[0].Suspended || town.HallReady) throw new Exception("Delayed hall order");
-                    AdvanceFrame(48);
+                    AdvanceFrame(800*SimulationClock.TickSeconds);
                     if(!town.HallReady || town.Sites.Count<2 || town.Fish!=1 || !Personal || !Save() || saved.Town.Mode!=Difficulty.Hard)
                         throw new Exception("Hard steward opening");
                     difficulty=Difficulty.Easy;

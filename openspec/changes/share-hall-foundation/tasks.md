@@ -14,7 +14,9 @@ Reviewed the [transition](../../../captures/WalkingHud/Threshold.gif), [climb](.
 - [x] 5. Exercise the enlarged yard, floor, rotations, access, placement and recovery. Update affected layouts and tests.
 - [x] 6. Align the larger exterior and cutaway and verify the player journey on phone-sized and desktop Mac windows.
 
-### Pace investigation · decision 28
+### Historical pace investigation · decision 28
+
+These recordings predate the [slower valley](../ease-valley-time/design.md). Keep the 432-second day in new construction work.
 
 Compared the unmodified simulation at releases 648 (7a0fc79e), 659 (2afa4f87) and main 177e364d. For each revision, run the Release simulation with Town.InhabitedVillage(9, Difficulty.Normal, mayor) once with the mayor off and once on. Feed 3,600 frames of 1f/60 * SimulationClock.ClockRate per run. Compare elapsed DayTick, worker count and every worker’s task, X, Z, FootX and FootZ each frame. All 7,200 records matched across revisions, including 1,000 ticks per simulated minute of wall time at 1×. The 4,800-tick day still takes 288 seconds. The input multiplier, walking costs and gait code showed no acceleration. No clock adjustments. These traces cannot identify the player’s exact version, active speed or device frame pacing.
 

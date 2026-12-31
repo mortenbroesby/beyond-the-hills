@@ -6,7 +6,7 @@ namespace Hills
     {
         static string CoinCount(int coins) => coins==1 ? "1 coin" : coins+" coins";
 
-        string CareHint => town.KitchenTicks>0 ? $"Kitchen shift · {(town.KitchenTicks+19)/20}s left" :
+        string CareHint => town.KitchenTicks>0 ? $"Kitchen shift · {SimulationClock.NormalSeconds(town.KitchenTicks)}s left" :
                 town.Beacon==BeaconJob.Agreed && town.AtPost ? "Journal · Hang the lamp" : town.CareWarning;
 
         void LanternLife(float x,float y)
@@ -26,7 +26,7 @@ namespace Hills
                         (town.RunaSheltered ? "Sheltered" : "Treat at a fire, hall or inn")+"\n"+
                         (holding ? "Walk away to abandon the shift" : town.CareNotice));
                     if(Half(0,0,$"Eat oatcake · {town.Snacks}",!holding && town.CanSnack)) town.EatSnack();
-                    if(Half(0,1,"Treat · 5s",!holding && town.CanTreat) && town.TreatRuna()) CloseTrail();
+                    if(Half(0,1,$"Treat · {TripTime(Town.ShortBreak)}",!holding && town.CanTreat) && town.TreatRuna()) CloseTrail();
                     if(Half(1,0,"Eat fish · "+town.GrilledFish,!holding && town.GrilledFish>0 && town.CanArrangePack))
                         town.EatFish();
                     if(Half(1,1,"Eat porridge · "+town.Porridge,!holding && town.Porridge>0 && town.CanArrangePack))
