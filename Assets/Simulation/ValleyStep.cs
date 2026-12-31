@@ -40,6 +40,7 @@ namespace Hills
             ObserveEntry();
             DailyLife();
             AdvancePickup();
+            AdvanceSnowTrade();
             AdvanceSkiff();
             GrowPlots();
             GrowFields();

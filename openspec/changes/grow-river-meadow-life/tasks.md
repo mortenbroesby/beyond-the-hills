@@ -906,8 +906,10 @@ Unity 6000.3.31f1 `ValleyBuild.ProofMac`, `shingles` and `dock` passed at 1280×
 
 ### Snowstead exchange · 7.2.2
 
-- [ ] Exchange 1 Negotiate both terms and authorise a measured trip. Verify interrupted travel, custody, cancellation, production, stock limits and exact daily accounts through restore.
+- [x] Exchange 1 Negotiate both terms and authorise a measured trip. Verify interrupted travel, custody, cancellation, production, stock limits and exact daily accounts through restore.
 - [ ] Exchange 2 Connect the growers to migration at the square. Verify invitation, contribution, household, visitor priority and recovery.
 - [ ] Exchange 3 Show offers, agreement, travel, migrant and both balances. Walk out and back in the packaged player and compare specialisations on desktop and phone layouts.
 
-- [ ] Exchange 1a Test a depleted secondary supply, a stall through dawn, a tie and a change of speciality.
+- [x] Exchange 1a Test a depleted secondary supply, a stall through dawn, a tie and a change of speciality.
+
+**Exchange 1 and 1a evidence.** `dotnet run -c Release --project Tests -- --exchange` walked Runa to Snowstead from the inhabited seed 9 start. Both offers took 828 ticks for the round trip. A test obstruction on the protected frontage stopped the journey across reload. Once removed, a missing payment held up both transfers until restocking. Tests cover two stored suppers, timber protection, full storage, space claimed by a carrier, personal ownership, cancellation, damaged checkpoints, a walk home and both stock limits. Three flour shipments and three grain shipments reversed the lead after a dawn waiting for grain. Migration, controls and packaged evidence remain open.

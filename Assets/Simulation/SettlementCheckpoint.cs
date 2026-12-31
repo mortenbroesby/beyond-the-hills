@@ -177,7 +177,7 @@ namespace Hills
                 t.ValidHauling() && t.ValidForaging() && t.ValidGardenWork() && t.ValidEconomy() &&
                 t.ValidStudy() && t.ValidIndustry() && t.ValidBench() && t.ValidPoles() &&
                 t.ValidPower() && t.ValidMachines() && t.ValidTrades() && t.ValidGroves() &&
-                t.ValidJourney() && t.ValidHall() && t.ValidPickup() && t.ValidPassWalk() && t.ValidContract() &&
+                t.ValidJourney() && t.ValidHall() && t.ValidPickup() && t.SnowTrade!=null && t.SnowTrade.Valid(t) && t.ValidPassWalk() && t.ValidContract() &&
                 t.ValidRuin() && t.ValidCave() && !(t.Cave.Active && overview);
         }
     }
