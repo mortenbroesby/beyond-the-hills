@@ -8,7 +8,7 @@ static class CommunityChecks
         if(!ok) throw new Exception(reason);
     }
 
-    internal static Town Arrived(int x=-12,int z=0,int seed=17)
+    internal static Town Arrived(int x=-11,int z=0,int seed=17)
     {
         var t=Town.NewJourney(seed);
         Check(t.MoveTo(x,z+1)=="","Walk to the site");
@@ -47,7 +47,7 @@ static class CommunityChecks
         var t=Arrived();
         Check(t.MoveTo(t.PostX,Town.PostZ+1)=="","Visit Signe");
         t.Tick(12);
-        Check(t.AcceptFavour() && t.MoveTo(-12,1)=="","Promise a meal");
+        Check(t.AcceptFavour() && t.MoveTo(-11,1)=="","Promise a meal");
         t.Tick(12);
         t.PersonalFish=1;
         Check(t.SettleHere(false) && !t.GrillHallFish() && t.MoveTo(t.PostX,Town.PostZ+1)=="",
@@ -72,11 +72,11 @@ static class CommunityChecks
             Check(t.FishFromShore(),"Fish before founding");
             t.Tick(20);
         }
-        Check(t.MoveTo(-12,1)=="","Walk home after fishing");
+        Check(t.MoveTo(-11,1)=="","Walk home after fishing");
         t.Tick(20);
         Check(t.CookFish() && t.CookFish() && t.MoveTo(t.PostX,Town.PostZ+1)=="","Cook for Signe");
         t.Tick(10);
-        Check(t.AcceptFavour() && t.ShareSupper() && t.MoveTo(-12,1)=="","Donate exactly one meal");
+        Check(t.AcceptFavour() && t.ShareSupper() && t.MoveTo(-11,1)=="","Donate exactly one meal");
         t.Tick(10);
         Check(t.SleepByFire() && t.SleepByFire(),"Wait until day three");
         var runa=t.Workers[t.Player];
@@ -85,9 +85,9 @@ static class CommunityChecks
         Check(!t.SoloJourney && t.FoundedVillage && t.OpenMeadow && !t.Planning &&
             t.Day==day && t.DayTick==tick && t.Workers.Count==3 && t.GuidingHero &&
             t.Workers[t.Player]==runa && runa.Gear==Gear.Axe && t.Sites[0].Number==number &&
-            t.Sites[0].X==-12 && !t.Sites[0].Suspended && !t.HallReady,"Keep the valley and Runa");
+            t.Sites[0].X==-11 && !t.Sites[0].Suspended && !t.HallReady,"Keep the valley and Runa");
         Check(t.Workers[0].Name=="Marta" && t.Workers[1].Name=="Erik" &&
-            t.Workers[0].X==-12 && t.Workers[1].X==-12 && t.Workers[1].Z==1,"Meet the two builders at home");
+            t.Workers[0].X==-11 && t.Workers[1].X==-11 && t.Workers[1].Z==1,"Meet the two builders at home");
         Check(t.Available(Good.Plank)==5 && t.Available(Good.Stone)==3 && t.Available(Good.Bread)==2 &&
             t.Available(Good.Grain)==grain && t.CampGrain==0 && t.Fish==1 && t.PersonalFish==0 &&
             t.MealsEaten==1 && t.Wakes==2 && t.SupperShared && !t.PackedSupper &&
@@ -98,13 +98,13 @@ static class CommunityChecks
             !t.EatFish() && t.MealsEaten==3,"Resume the real order and keep personal servings");
         t.Tick(20);
         Check(t.HallReady && t.Available(Good.Plank)==4 && t.Place(Kind.Woodcutter,-17,0) &&
-            t.Place(Kind.Sawmill,-5,0),"Build both timber workshops near home");
+            t.Place(Kind.Sawmill,-3,0),"Build both timber workshops near home");
         t.Tick(180);
         Check(t.Sites[1].Complete && t.Sites[2].Complete && t.Available(Good.Plank)>0,
             "Bring a new plank back to the chosen hall");
-        Check(t.BuildRoad(-12,1,-17,1),"Connect the new gate to the timber yard");
+        Check(t.BuildRoad(-11,1,-17,1),"Connect the new gate to the timber yard");
         t=Restore(t);
-        Check(t.Road(-12,1) && t.HallReady && t.Available(Good.Plank)>0 && t.SupperShared &&
+        Check(t.Road(-11,1) && t.HallReady && t.Available(Good.Plank)>0 && t.SupperShared &&
             t.LastDiners==2 && t.LastSupper==2,"Keep roads, stores and first supper");
         t.CampGrain=1;
         Check(!t.ValidOpening(),"Reject grain left in a camp after transfer");

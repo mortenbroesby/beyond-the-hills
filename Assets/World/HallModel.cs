@@ -10,7 +10,7 @@ namespace Hills
     {
         // Keep the rear path clear and the front step just short of the gate centre.
         const float HallFront=-.16f;
-        const float OriginalCentre=.54f,OriginalSpan=2.52f,Enlargement=1.1f;
+        const float OriginalCentre=.54f,OriginalSpan=2.52f,Enlargement=1.65f;
         internal const float HallFloor=.24f, HallSpan=OriginalSpan*Enlargement;
         internal const float HallSill=OriginalCentre-1.06f;
         // Match the extra row of floorboards. Keep the stair and front wall fixed.

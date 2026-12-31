@@ -38,7 +38,7 @@ namespace Hills
                     chosenValley=Valley.Meadow;
                     difficulty=Difficulty.Easy;
                     BeginWorkshopProof();
-                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-7,-1) ||
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-8,-1) ||
                         !town.Place(Kind.Quarry,3,1)) throw new Exception("Copper workshop plots");
                     for(int i=0;i<2000 && !town.Sites[3].Complete;i++) Advance(.05f);
                     SelectSite(3,true);
@@ -304,7 +304,7 @@ namespace Hills
             if(step<=3) return CheckVillageStart(step,true);
             void View(WorkshopStop expected,string name)
             {
-                FrameWorkshop(-7,-1,2.4f);
+                FrameWorkshop(-8,-1,2.4f);
                 world.Refresh(0,reduced);
                 world.CheckStand(1,expected);
                 toast="";
@@ -327,7 +327,7 @@ namespace Hills
                     town.SetStock(Good.Stone,0);
                     town.SetStock(Good.Plank,0);
                     town.SetStock(Good.Log,0);
-                    if(!town.Place(Kind.Sawmill,-7,-1)) throw new Exception("No room for sawmill");
+                    if(!town.Place(Kind.Sawmill,-8,-1)) throw new Exception("No room for sawmill");
                     town.Sites[1].Complete=true;
                     nature=true;
                     reduced=false;
@@ -468,9 +468,9 @@ namespace Hills
                 town.Trees.Clear();
                 town.SetStock(Good.Stone,0);
                 town.SetStock(Good.Plank,0);
-                if(!town.Place(kind,-7,-1)) throw new Exception("No room for "+kind);
+                if(!town.Place(kind,-8,-1)) throw new Exception("No room for "+kind);
                 town.Sites[1].Complete=true;
-                FrameWorkshop(-7,-1,2.1f);
+                FrameWorkshop(-8,-1,2.1f);
                 nature=true;
                 reduced=false;
             }
@@ -550,14 +550,14 @@ namespace Hills
                     if(step==6)
                     {
                         world.RotateMap(90);
-                        world.Focus(-7,-1);
+                        world.Focus(-8,-1);
                         world.Refresh(0);
                         world.CheckSkip(1,true,1,0);
                         View("LoadedSkip");
                         break;
                     }
                     nature=true;
-                    FrameWorkshop(-7,-1,2.1f);
+                    FrameWorkshop(-8,-1,2.1f);
                     Wait(()=>crew.Cargo==material);
                     if(world.TradeContacts.skip!=expected) throw new Exception("Late or repeated skip");
                     break;
@@ -610,7 +610,7 @@ namespace Hills
                 case 4:
                     BeginVillageProof();
                     SeedStudy(Study.Handcarts);
-                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-7,-1))
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-8,-1))
                         throw new Exception("Timber yards");
                     town.Sites[1].Complete=town.Sites[2].Complete=true;
                     Wait(()=>Job(Work.Chop) is Worker c && c.X==c.PickupX && c.Z==c.PickupZ);
@@ -647,7 +647,7 @@ namespace Hills
                     Shot("CollectedLodge");
                     break;
                 case 8:
-                    FrameWorkshop(-7,-1,2.2f);
+                    FrameWorkshop(-8,-1,2.2f);
                     for(int i=0;i<2000 && town.Sites[2].Logs==0;i++) Advance(.025f);
                     if(town.Sites[2].Logs==0) throw new Exception("Missing mill delivery");
                     world.VerifyTrades();
@@ -1727,7 +1727,7 @@ namespace Hills
                 town.DayTick=0; // Observe a full shift from 03:00 through the next morning.
                 town.Trees.Clear();
                 SeedStudy(Study.Handcarts);
-                if(!town.Place(Kind.Farm,0,-5) || !town.Place(Kind.Windmill,5,-4) ||
+                if(!town.Place(Kind.Farm,0,-6) || !town.Place(Kind.Windmill,5,-4) ||
                     !town.Place(Kind.Bakery,-4,-1) || !town.Place(Kind.HaulingPost,-7,4))
                     throw new Exception("Bread shift layout");
                 foreach(var s in town.Sites) s.Complete=true;
@@ -1820,7 +1820,7 @@ namespace Hills
                 difficulty=Difficulty.Easy;
                 BeginVillageProof();
                 town.Trees.Clear();
-                if(!town.Place(Kind.Farm,0,-5)) throw new Exception("Root farm");
+                if(!town.Place(Kind.Farm,0,-6)) throw new Exception("Root farm");
                 town.Sites[1].Complete=true;
                 // Keep the lift clear of roofs from all eight bearings.
                 if(!town.MarkField(1,new CropSquare(4,-4,crop),new CropSquare(3,-4)))
@@ -2000,7 +2000,7 @@ namespace Hills
                     BeginVillageProof();
                     town.Trees.Clear();
                     PlaceMode(Kind.Farm);
-                    Pick(world.View.WorldToScreenPoint(world.Ground(0,-5)));
+                    Pick(world.View.WorldToScreenPoint(world.Ground(0,-6)));
                     ConfirmTool();
                     Advance(40);
                     town.MixedSeeds=2;
@@ -2137,7 +2137,7 @@ namespace Hills
                     town.SetStock(Good.Plank,9); // Four protected, four buildings and one furniture order.
                     town.SetStock(Good.Stone,3);
                     if(!town.Place(Kind.Carpenter,-5,0) || !town.Place(Kind.Tavern,3,0) ||
-                        !town.Place(Kind.HaulingPost,0,-5) || !town.Place(Kind.Forester,-5,5))
+                        !town.Place(Kind.HaulingPost,0,-6) || !town.Place(Kind.Forester,-5,5))
                         throw new Exception("Trade sites");
                     Advance(60);
                     SelectSite(1,true);
@@ -2173,7 +2173,7 @@ namespace Hills
                     Advance(15);
                     town.Sites[3].SupplyHall=true;
                     SelectSite(3,true);
-                    FrameWorkshop(0,-5,3.2f);
+                    FrameWorkshop(0,-6,3.2f);
                     Shot("HaulingPost");
                     return ProofAction.Hold;
                 case 515:
@@ -2358,7 +2358,7 @@ namespace Hills
                     difficulty=Difficulty.Easy;
                     BeginVillageProof();
                     town.GrainSeeds=0;
-                    if(!town.Place(Kind.Farm,0,-5)) throw new Exception("Farm placement");
+                    if(!town.Place(Kind.Farm,0,-6)) throw new Exception("Farm placement");
                     Advance(40);
                     town.PlanGrain(1);
                     if(!town.AssignHut(1,2) || !town.AssignHut(1,3,true) || town.TakeControl(2))
@@ -2478,7 +2478,7 @@ namespace Hills
                     BeginVillageProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Handcarts);
-                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.HaulingPost,0,-5))
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.HaulingPost,0,-6))
                         throw new Exception("Hauling sites");
                     town.Sites[1].Complete=town.Sites[2].Complete=true;
                     town.Sites[2].SupplyHall=true;
@@ -2501,7 +2501,7 @@ namespace Hills
                     if(town.Available(Good.Log)!=2 || town.Workers[3].Task!=Work.FetchHall || town.Sites[1].Logs!=1)
                         throw new Exception("Single cart delivery");
                     SelectSite(2,true);
-                    FrameWorkshop(0,-5,3.2f);
+                    FrameWorkshop(0,-6,3.2f);
                     crewSlot=1;
                     Shot("HaulerPost");
                     return ProofAction.Hold;
@@ -2563,7 +2563,7 @@ namespace Hills
                     BeginVillageProof();
                     town.Trees.Clear();
                     SeedStudy(Study.Handcarts);
-                    if(!town.Place(Kind.Farm,0,-5) || !town.Place(Kind.Windmill,5,-4) ||
+                    if(!town.Place(Kind.Farm,0,-6) || !town.Place(Kind.Windmill,5,-4) ||
                         !town.Place(Kind.Bakery,-4,-1) || !town.Place(Kind.HaulingPost,-7,4))
                         throw new Exception("Bread route yards");
                     foreach(var workplace in town.Sites) workplace.Complete=true;
@@ -2579,7 +2579,7 @@ namespace Hills
                     if(town.Workers[6].Task!=Work.FetchFood || !Save()) throw new Exception("Save farmhouse pickup");
                     StartValley(saved);
                     SelectSite(1,true);
-                    FrameWorkshop(0,-5,3.2f);
+                    FrameWorkshop(0,-6,3.2f);
                     toast="";
                     Shot("FarmPickup");
                     return ProofAction.Hold;
@@ -2628,7 +2628,7 @@ namespace Hills
                     town.Trees.Clear();
                     town.GrainSeeds=0;
                     PlaceMode(Kind.Farm);
-                    Pick(world.View.WorldToScreenPoint(world.Ground(0,-5)));
+                    Pick(world.View.WorldToScreenPoint(world.Ground(0,-6)));
                     ConfirmTool();
                     Advance(40);
                     if(!town.Sites[1].Complete || town.Sites[1].Extended) throw new Exception("Standalone barn");

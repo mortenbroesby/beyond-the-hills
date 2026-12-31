@@ -32,7 +32,7 @@ namespace Hills
 
         static BuildingLayout Describe(Kind kind) => kind switch
         {
-            Kind.Hall => new BuildingLayout(depth:4,roomWidth:13,roomRows:12),
+            Kind.Hall => new BuildingLayout(width:5,depth:6,roomWidth:19,roomRows:18),
             Kind.Sauna or Kind.Woodcutter or Kind.Quarry or Kind.Blacksmith => new BuildingLayout(outdoor:true),
             Kind.Sawmill => new BuildingLayout(width:5,roomWidth:19,outdoor:true),
             Kind.Farm => new BuildingLayout(depth:2,roomWidth:13),

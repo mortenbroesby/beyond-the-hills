@@ -41,9 +41,10 @@ namespace Hills
             // A single late batch can feed the four remaining diners. The first
             // bakery is nearer the mill but its return journey is much longer.
             t.DayTick=Town.SupperTick-390;
-            foreach(var (kind,x,z) in new[]{(Kind.Windmill,-7,4),(Kind.Bakery,-11,4),(Kind.Bakery,3,0)})
+            // Turn the eastern oven west so its gate stays at (3,1) beside the larger hall.
+            foreach(var (kind,x,z,facing) in new[]{(Kind.Windmill,-7,4,0),(Kind.Bakery,-11,4,0),(Kind.Bakery,4,1,1)})
             {
-                Require(t.Place(kind,x,z),"Place comparison workshop "+x);
+                Require(t.Place(kind,x,z,facing),"Place comparison workshop "+x);
                 t.Sites[^1].Complete=true;
             }
             t.Sites[1].Ready=Good.Flour;

@@ -159,11 +159,11 @@ if(args.Contains("--village-copper")) return;
         millBill.Timber.Planks==1,"Price the whole sawmill and protect its woodcutter");
     for(int facing=0;facing<4;facing++)
     {
-        int edge=(facing&1)==0 ? 7 : 6;
+        int edge=(facing&1)==0 ? 8 : 7;
         Check(!t.CanPlace(Kind.Sawmill,1-edge,0,facing) && t.CanPlace(Kind.Sawmill,-edge,0,facing),
             "Leave three full tiles between the hall and rotated mill " + facing);
     }
-    Check(t.Place(Kind.Sawmill,-7,0),"Plan a sawmill before its supplier");
+    Check(t.Place(Kind.Sawmill,-8,0),"Plan a sawmill before its supplier");
     Until(t,()=>t.Sites[1].Planks==1 && t.Carried(Good.Plank)==1);
     Check(t.SparePlanks==1 && t.Projects().SiteToSend.Planks==1,
         "Partial deliveries release only the timber already committed");
@@ -314,7 +314,7 @@ if(args.Contains("--flows")) return;
     Check(!t.Workers.Any(w=>w.Task==Work.Square),"Neighbours return to work");
     t.Trees.Clear();
     t.SetStock(Good.Plank,10);
-    foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0),(-5,5)})
+    foreach(var (x,z) in new[]{(-5,-5),(0,-6),(5,-5),(-5,0),(-5,5)})
         Check(t.Place(Kind.Cottage,x,z),"Place cottages on the near bank");
     Check(t.PlannedBeds()==10 && t.Household(true).BedMargin==-9,"Plans grant no beds early");
     t.Suspend(1);
@@ -792,7 +792,7 @@ Console.WriteLine("Passed exploration, remote construction restrictions and oute
     t.Tick(40);
     Check(t.Available(Good.Log)==0 && rack.Logs==18 && !t.Workers.Any(w=>w.Task==Work.Chop),"No overflow or automatic hall deliveries");
     t.Haulers=0;
-    Check(t.Place(Kind.Sawmill,-7,-1),"Order mill");
+    Check(t.Place(Kind.Sawmill,-8,-1),"Order mill");
     Until(t,()=>t.Sites[2].Complete);
     var mill=t.Sites[2];
     t.Tick(20);
@@ -812,7 +812,7 @@ Console.WriteLine("Passed exploration, remote construction restrictions and oute
 }
 {
     var t=new Town { Haulers=0 };
-    Check(t.TakeControl(0) && t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-7,-1),"Resident timber sites");
+    Check(t.TakeControl(0) && t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-8,-1),"Resident timber sites");
     var w=t.Workers[0];
     var rack=t.Sites[1];
     var mill=t.Sites[2];
@@ -840,7 +840,7 @@ Console.WriteLine("Passed exploration, remote construction restrictions and oute
 }
 {
     var t=new Town { Haulers=2 };
-    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-7,-1) && t.Place(Kind.Sawmill,5,-8,1),"Two mills");
+    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-8,-1) && t.Place(Kind.Sawmill,4,-10),"Two mills");
     foreach(var s in t.Sites) s.Complete=true;
     t.Trees.Clear();
     var rack=t.Sites[1];
@@ -871,11 +871,11 @@ Check(town.Carried(Good.Plank) == 1, "Teleport on suspension");
 Until(town, () => town.Available(Good.Plank) == 5);
 town.Suspend(1);
 Until(town, () => town.Sites[1].Complete);
-Check(town.Place(Kind.Farm, 0, -5), "Farm");
+Check(town.Place(Kind.Farm, 0, -6), "Farm");
 town.Sites[2].MayorField=true;
 town.Tick(60);
 Check(!town.Sites[2].Complete && town.Available(Good.Plank) == 4, "Protect timber startup");
-Check(town.Place(Kind.Woodcutter, -7, 4) && town.Place(Kind.Sawmill, -7, -1), "Timber works");
+Check(town.Place(Kind.Woodcutter, -7, 4) && town.Place(Kind.Sawmill, -8, -1), "Timber works");
 Check(town.Place(Kind.Windmill, 5, -4) && town.Place(Kind.Quarry, -9, -5), "Stone and grain");
 town.Prioritize(5);
 Until(town, () => town.Carried(Good.Log) > 0);
@@ -884,7 +884,7 @@ var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyPr
 {
     var t=new Town();
     Check(!t.Place(Kind.Kiln,-5,0) && !t.Place(Kind.Blacksmith,5,0),"Metalwork pair starts locked");
-    t.Sites.Add(new Site {Kind=Kind.School,Complete=true,Z=-5});
+    t.Sites.Add(new Site {Kind=Kind.School,Complete=true,Z=-6});
     Check(!t.BuyKnowledge(Study.Metalworking) && t.AssignScholar(),"Earn for metalworking");
     Until(t,()=>t.InsideAtWork(t.Sites[1])?.Task==Work.Studying);
     Until(t,()=>t.BuyKnowledge(Study.Metalworking));
@@ -991,7 +991,7 @@ Console.WriteLine("Passed paired kiln and smithy, half fuel, batch custody and i
 {
     var t=new Town {Haulers=2};
     SeedResearch(t,Study.Handcarts);
-    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-7,-1) && t.Place(Kind.Sawmill,5,-8,1),"Shared rack");
+    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-8,-1) && t.Place(Kind.Sawmill,4,-10),"Shared rack");
     foreach(var s in t.Sites) s.Complete=true;
     t.Trees.Clear();
     t.Sites[1].Stores[(int)Good.Log]=2;
@@ -1006,7 +1006,7 @@ foreach(bool interrupt in new[]{false,true})
 {
     var t=new Town {Haulers=2};
     SeedResearch(t,Study.Handcarts);
-    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-7,-1) && t.Place(Kind.Sawmill,5,-8,1),"Cart fixture");
+    Check(t.Place(Kind.Woodcutter,-7,4) && t.Place(Kind.Sawmill,-8,-1) && t.Place(Kind.Sawmill,4,-10),"Cart fixture");
     foreach(var s in t.Sites) s.Complete=true;
     t.Trees.Clear();
     t.Sites[1].Stores[(int)Good.Log]=3;
@@ -1106,7 +1106,7 @@ Console.WriteLine("Passed bread deliveries, daily balances and three scholar pos
     t.Sites.Add(new Site {Kind=Kind.Warehouse});
     Check(!t.ValidStudy(),"Reject checkpoint with unlearned building");
     t.Sites.RemoveAt(1);
-    Check(t.Place(Kind.School,0,-5) && t.SchoolIndex==1 && !t.Place(Kind.School,5,0) &&
+    Check(t.Place(Kind.School,0,-6) && t.SchoolIndex==1 && !t.Place(Kind.School,5,0) &&
         !t.AssignScholar(),"Only one school and no study during construction");
     Until(t,()=>t.Sites[1].Complete);
     Check(t.Available(Good.Plank)==4 && t.Available(Good.Stone)==3,"School costs one plank");
@@ -1146,7 +1146,7 @@ Console.WriteLine("Passed bread deliveries, daily balances and three scholar pos
     Check(t.Demolish(1) && t.Scholar<0 && t.SchoolIndex<0 && t.ValidStudy() &&
         !t.AssignScholar() && t.KnowledgeTicks>0,"Demolition releases scholar and retains work");
     Until(t,()=>t.Available(Good.Plank)==5);
-    Check(t.Place(Kind.School,0,-5),"Rebuild school");
+    Check(t.Place(Kind.School,0,-6),"Rebuild school");
     Until(t,()=>t.Sites[1].Complete);
     Check(t.AssignScholar(),"Resume at new school");
     Until(t,()=>t.BuyKnowledge(Study.Milling));
@@ -1302,7 +1302,7 @@ Console.WriteLine("Passed gather, harvest, recurring fishing, hold and restore."
     foreach(var kind in new[]{Kind.Cottage,Kind.Woodcutter,Kind.Sawmill})
     {
         var testVillage=new Town();
-        Check(testVillage.Place(kind,-7,0),"Furnishing fixture");
+        Check(testVillage.Place(kind,-8,0),"Furnishing fixture");
         Until(testVillage,()=>testVillage.Sites[1].Complete);
         if(kind is Kind.Woodcutter or Kind.Sawmill)
         {
@@ -1396,6 +1396,7 @@ Check(visit.Open(37) && rooms.Beds==2,"Removing furniture preserves housing");
 foreach(var type in Enum.GetValues<Kind>())
 {
     var building=new Site { Kind=type,Complete=true };
+    if(type==Kind.Hall) building.Furnish();
     var room=new RoomVisit(building);
     rooms.Sites.Add(building);
     var doorVisitor=rooms.Workers[rooms.Controlled];
@@ -1482,8 +1483,8 @@ foreach(var type in Enum.GetValues<Kind>())
             Check(!RoomVisit.Valid(siteRoom),"Reject saved overlap "+kind);
         }
     }
-    Check(sizes[Kind.Forager]<81 && sizes[Kind.Cottage]==81 && sizes[Kind.Hall]>sizes[Kind.Farm] &&
-        sizes[Kind.Farm]>81 && sizes[Kind.Longhouse]>sizes[Kind.Hall] && sizes[Kind.LoftHouse]==99,"Building scale");
+    Check(sizes[Kind.Forager]<81 && sizes[Kind.Cottage]==81 && sizes[Kind.Hall]==19*18 && sizes[Kind.Hall]>sizes[Kind.Longhouse] &&
+        sizes[Kind.Farm]>81 && sizes[Kind.Longhouse]>sizes[Kind.Farm] && sizes[Kind.LoftHouse]==99,"Building scale");
     var hut=new Site { Kind=Kind.Fishery,Complete=true };
     hut.Floor[80]=Furnishing.Store;
     hut.Chests.Add(new RoomChest {Cell=80});
@@ -1692,7 +1693,7 @@ foreach(var land in Enum.GetValues<Valley>())
     var logging=new Town();
     logging.SetStock(Good.Stone,1);
     Check(logging.TakeControl(0) && logging.Place(Kind.Woodcutter,-7,4) &&
-        logging.Place(Kind.Sawmill,-7,-1),"Start an independent timber economy");
+        logging.Place(Kind.Sawmill,-8,-1),"Start an independent timber economy");
     Explore(logging,logging.PostX,Town.PostZ+1);
     Until(logging,()=>logging.SparePlanks>=3 && logging.FirSeeds>0 && logging.Sites[2].Complete);
     Check(logging.Trade(Good.Plank,false) && logging.Trade(Good.Plank,false) &&
@@ -1935,7 +1936,7 @@ foreach(var land in Enum.GetValues<Valley>())
     hardVillage.TakeCharge(true);
     Check(hardVillage.FoundHall() && hardVillage.SetCrew(0,3),"Begin Hard settlement");
     Until(hardVillage,()=>hardVillage.HallReady);
-    var supperYards=new[]{(0,-4),(4,-7),(-3,0),(3,-3),(3,3)};
+    var supperYards=new[]{(0,-6),(4,-9),(-4,0),(4,-3),(3,3)};
     int supperSite=0;
     foreach(var kind in new[]{Kind.Woodcutter,Kind.Sawmill,Kind.School,Kind.Fishery,Kind.Fishery})
     {
@@ -2081,7 +2082,7 @@ foreach(var land in Enum.GetValues<Valley>())
     foreach(var p in Town.Places) Check(t.TravelTime(0,1,p.X,p.Z)>0,"Reach every landmark");
     var resumedMap=JsonSerializer.Deserialize<Town>(Save(t),options);
     Check(resumedMap.Map==land && Snapshot(resumedMap).SequenceEqual(Snapshot(t)),"Resume chosen map");
-    Check(!t.CanPlace(Kind.Farm,3,0) && t.CanPlace(Kind.Farm,3,4) && t.CanPlace(Kind.Farm,0,-5),"Open meadow floor");
+    Check(!t.CanPlace(Kind.Farm,3,0) && t.CanPlace(Kind.Farm,3,4) && t.CanPlace(Kind.Farm,0,-6),"Open meadow floor");
     foreach(int seed in new[]{0,3,7})
     {
         var governed=Town.NewValley(seed,land);
@@ -2132,7 +2133,7 @@ foreach(var land in Enum.GetValues<Valley>())
     t.ReleaseControl();
     t.SetStock(Good.Bread,1);
     Check(!t.SendHero(2,1) && t.Available(Good.Bread)==1,"No stacked magic");
-    Check(t.Place(Kind.Sawmill,-7,-1),"Test mill");
+    Check(t.Place(Kind.Sawmill,-8,-1),"Test mill");
     t.SetStock(Good.Log,4);
     Until(t,()=>t.Available(Good.Plank)==13);
     Check(t.MillGifts==0 && t.Available(Good.Log)==0,"3 enchanted loads plus one ordinary load");
@@ -2421,7 +2422,7 @@ Check(packed.MealsServed==8 && packed.LastSupper==0 && !packed.PackedSupper,
 Check(packed.Yesterday.Fed==8 && packed.Yesterday.Supper==0 && packed.Today.Fed==0 && packed.Today.Diners==8,
     "A packed meal and a missed supper both spend zero loaves but feed different numbers");
 var stalled=EasyStart();
-Check(stalled.Place(Kind.Farm,0,-5) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
+Check(stalled.Place(Kind.Farm,0,-6) && stalled.Place(Kind.Windmill,-5,0),"Plan two manual projects");
 stalled.Sites[1].MayorField=true;
 stalled.Tick(410);
 Check(stalled.Sites[2].Complete && stalled.Sites.Any(s=>s.Kind==Kind.Bakery && s.Complete),"Plan missing suppliers for a stalled player project");
@@ -2650,7 +2651,7 @@ kit.SetStock(Good.Plank,6);
 Check(kit.Equip(Gear.Hammer), "Craft hammer");
 kit.TakeCharge();
 kit.Tick(1);
-Check(kit.Place(Kind.Woodcutter,0,-4),"Clear workshop site");
+Check(kit.Place(Kind.Woodcutter,0,-6),"Clear workshop site");
 Until(kit, () => kit.Workers[0].Task==Work.Processing);
 Check(kit.Workers[0].Timer==160, "Hammer speeds up city construction");
 var lumber = EasyStart();
@@ -2832,7 +2833,7 @@ builder.Iron=1;
 Check(builder.Equip(Gear.Hammer) && builder.Upgrade(), "Equip iron hammer before first job");
 builder.TakeCharge();
 builder.Tick(1);
-Check(builder.Place(Kind.Woodcutter,0,-4), "Build with iron hammer");
+Check(builder.Place(Kind.Woodcutter,0,-6), "Build with iron hammer");
 Until(builder, () => builder.Workers[0].Task==Work.Processing);
 Check(!builder.Sites[1].Complete && builder.Workers[0].Timer==120, "Iron hammer builds a woodcutter in 120 ticks");
 var sharp = EasyStart();
@@ -3111,11 +3112,11 @@ Check(restoredRoad.ValidRoads() && restoredRoad.RoadEdges(3,1)==15 && !restoredR
 restoredRoad.Roads[Array.FindIndex(restoredRoad.Roads,v=>v!=0)]=0;
 Check(!restoredRoad.ValidRoads(),"Reject a one-sided road in a checkpoint");
 var elbow=new Town();
-var blockedBend=elbow.PlanRoad(-2,0,2,2);
-var clearBend=elbow.PlanRoad(-2,0,2,2,true);
-Check(blockedBend.Issue!=null && blockedBend.Cells.Count==7 && blockedBend.Cells[4]==(2,0) &&
-    clearBend.Issue==null && clearBend.Cells[2]==(-2,2) && elbow.BuildRoad(-2,0,2,2,true) &&
-    elbow.TravelTime(-2,0,2,2)==clearBend.TripSeconds,"Alternate bend avoids the hall");
+var blockedBend=elbow.PlanRoad(-3,0,3,2);
+var clearBend=elbow.PlanRoad(-3,0,3,2,true);
+Check(blockedBend.Issue!=null && blockedBend.Cells.Count==9 && blockedBend.Cells[6]==(3,0) &&
+    clearBend.Issue==null && clearBend.Cells[2]==(-3,2) && elbow.BuildRoad(-3,0,3,2,true) &&
+    elbow.TravelTime(-3,0,3,2)==clearBend.TripSeconds,"Alternate bend avoids the hall");
 var staleRoad=new Town();
 Check(staleRoad.PlanRoad(2,2,5,2).Issue==null && staleRoad.Place(Kind.Farm,4,2) &&
     !staleRoad.BuildRoad(2,2,5,2) && !staleRoad.Road(2,2),"Recheck occupancy at commit");
@@ -3210,18 +3211,18 @@ var farmer = meadow.Workers[0];
 meadow.MoveTo(-4, 1);
 meadow.Tick(.25f);
 Check(farmer.X < 0 && farmer.X > -4, "Walk to destination");
-meadow.Tend(-3, -1, PlotKind.Plant);
+meadow.Tend(-5, -1, PlotKind.Plant);
 Check(meadow.Plots.Count == 0, "No planting at a distance");
 Until(meadow, () => meadow.Plots.Count == 1);
-Check(farmer.X == -2 && farmer.Z == -1, "Negative fine coordinates use floor");
-meadow.Tend(-3, -1, PlotKind.Harvest);
+Check(farmer.X == -3 && farmer.Z == -1, "Negative fine coordinates use floor");
+meadow.Tend(-5, -1, PlotKind.Harvest);
 meadow.Tick(1);
 Check(meadow.Plots.Count == 1 && meadow.Carried(Good.Grain) == 0, "No unripe harvest");
 var loaded = JsonSerializer.Deserialize<Town>(Save(meadow), options);
 meadow.Tick(31);
 loaded.Tick(31);
 Check(Save(meadow) == Save(loaded) && loaded.Plots[0].Ripe, "Resume growth");
-meadow.Tend(-3, -1, PlotKind.Harvest);
+meadow.Tend(-5, -1, PlotKind.Harvest);
 Until(meadow, () => farmer.Cargo == Good.Grain);
 Check(meadow.Available(Good.Grain) == 0 && meadow.Plots.Count == 0, "Grain is carried");
 meadow.ReleaseControl();
@@ -3269,17 +3270,17 @@ Check(yard.GX == -10 && yard.GZ == 4 && yard.Width == 6 && yard.Height == 6, "Ya
 Check(yard.CentreX == -4 && yard.CentreZ == 3 && yard.MaxGX == -5 && yard.MaxGZ == 9, "Signed bounds");
 Check(!yard.Overlaps(Town.Yard(-1, 3)) && yard.Overlaps(Town.Yard(-2, 3)), "Touch vs overlap");
 Check(!grid.BuildRoad(-3, -1, 1, -1) && !grid.Road(-3, -1), "Hall body blocks road atomically");
-Check(grid.BuildRoad(-3, 1, 3, 1), "Front strip provides access");
-Check(!grid.Place(Kind.Woodcutter, -4, 1) && grid.Place(Kind.Woodcutter, -4, 0), "Road can only overlap frontage");
-Check(grid.TravelTime(0, 1, -5, -1) < 0 && !grid.CanRoad(-3, 0), "Building body blocks walking and roads");
-Check(grid.Occupied(Town.StepArea(-5, 1)) && !grid.Occupied(Town.StepArea(-6, 1)), "Yard occupancy");
-Check(grid.Occupied(new GridFootprint(-12, 0, 3, 1)), "Partial tree collision");
+Check(grid.BuildRoad(-4, 1, 3, 1), "Front strip provides access");
+Check(!grid.Place(Kind.Woodcutter, -5, 1) && grid.Place(Kind.Woodcutter, -5, 0), "Road can only overlap frontage");
+Check(grid.TravelTime(0, 1, -5, -1) < 0 && !grid.CanRoad(-4, 0), "Building body blocks walking and roads");
+Check(grid.Occupied(Town.StepArea(-6, 1)) && !grid.Occupied(Town.StepArea(-7, 1)), "Yard occupancy");
+Check(grid.Occupied(new GridFootprint(-14, 0, 3, 1)), "Partial tree collision");
 Check(!grid.GardenGround(7, -2) && !grid.GardenGround(9, 3), "Reserve both banks");
 grid.Bridges.Add(0);
 Check(grid.BuildRoad(6, 0, 10, 0), "Bridge remains connected");
-Check(grid.TakeControl(0) && grid.MoveTo(-4, -1) != "" && grid.MoveTo(-4, 1) == "", "Manual access follows building masks");
+Check(grid.TakeControl(0) && grid.MoveTo(-5, -1) != "" && grid.MoveTo(-5, 1) == "", "Manual access follows building masks");
 Until(grid, () => !grid.HasTarget);
-Check(grid.Workers[0].X == -4 && grid.Workers[0].Z == 1, "Enter through gate");
+Check(grid.Workers[0].X == -5 && grid.Workers[0].Z == 1, "Enter through gate");
 Console.WriteLine("Passed footprint boundaries, road frontage, bridges and manual access.");
 
 
@@ -3519,7 +3520,7 @@ foreach (int dz in new[]{-1,1})
 }
 Check(Array.TrueForAll(walk.Roads, bits=>bits==0),"Diagonal walks never draw roads");
 walk.Bridges.Add(0);
-Check(walk.TravelTime(7,1,8,0)>.65f && walk.TravelTime(1,1,2,0)>.65f,"No corner cuts at bridge or hall");
+Check(walk.TravelTime(7,1,8,0)>.65f && walk.TravelTime(2,1,3,0)>.65f,"No corner cuts at bridge or hall");
 var hauling=new Town();
 Check(hauling.Place(Kind.Woodcutter,4,4),"Order a diagonal delivery");
 Until(hauling,()=>hauling.Workers.Any(w=>w.X%1!=0 && w.Z%1!=0));

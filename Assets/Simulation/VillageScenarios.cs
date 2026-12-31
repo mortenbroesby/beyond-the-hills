@@ -11,7 +11,7 @@ namespace Hills
             t.SetStock(Good.Plank,12);
             t.SetStock(Good.Bread,8);
             t.FinishedSite(Kind.Woodcutter,-5,6);
-            t.FinishedSite(Kind.Sawmill,0,-7);
+            t.FinishedSite(Kind.Sawmill,-1,-9);
             t.JoinVillage(t.NextNeighbour());
             t.JoinVillage(t.NextNeighbour());
             t.FinishedSite(Kind.Cottage,6,-1);
@@ -38,7 +38,7 @@ namespace Hills
             if(!BuildSquare(0,3) || !BuildBonfire(-5,3)) throw new InvalidOperationException("Missing meeting place");
 
             // The timber yard sits uphill. The mill and bakery share the farms’ lane.
-            FinishedSite(Kind.Carpenter,0,-5);
+            FinishedSite(Kind.Carpenter,0,-6);
             FinishedSite(Kind.Woodcutter,-5,-5);
             FinishedSite(Kind.Sawmill,-10,-5);
             FinishedSite(Kind.Farm,-10,8);
@@ -58,7 +58,7 @@ namespace Hills
             FinishedSite(Kind.Longhouse,-14,3,2);
 
             foreach(var (a,b,c,d) in new[]{(-14,1,4,1),(-14,2,-7,2),(-7,1,-7,2),(4,1,4,2),
-                (-10,-4,0,-4),(-7,-4,-7,1),(-12,-8,-10,-8),(-10,-8,-10,-7),(-10,-7,-7,-7),
+                (-10,-4,-3,-4),(-3,-4,-3,-5),(-3,-5,0,-5),(-7,-4,-7,1),(-12,-8,-10,-8),(-10,-8,-10,-7),(-10,-7,-7,-7),
                 (-7,-7,-7,-4),(-2,1,-2,9),(-14,9,5,9)})
                 if(!BuildRoad(a,b,c,d)) throw new InvalidOperationException($"Missing village lane at {a},{b}");
         }
@@ -81,7 +81,7 @@ namespace Hills
             t.SetStock(Good.Log,12);
             t.SetStock(Good.Stone,24);
             foreach(var (kind,x,z) in new[]{(Kind.Sawmill,4,-10),(Kind.Quarry,-15,-8),(Kind.Bakery,-7,12),
-                (Kind.Woodcutter,3,-3),(Kind.Windmill,3,-7),(Kind.Farm,-15,11),
+                (Kind.Woodcutter,4,-3),(Kind.Windmill,4,-6),(Kind.Farm,-15,11),
                 (Kind.Woodcutter,-8,-8),(Kind.Quarry,-3,-8),(Kind.Bakery,-13,-13),
                 (Kind.Carpenter,-8,-13),(Kind.Windmill,-3,-13),(Kind.Woodcutter,2,-13)})
                 if(!t.Place(kind,x,z)) throw new InvalidOperationException($"Missing building project {kind} at {x},{z}");
@@ -179,7 +179,7 @@ namespace Hills
                 t.Knowledge[(int)topic]=true;
             var woods=t.FinishedSite(Kind.Woodcutter,-20,-5);
             var automatic=t.FinishedSite(Kind.Sawmill,-10,-5);
-            var staffed=t.FinishedSite(Kind.Sawmill,0,-7);
+            var staffed=t.FinishedSite(Kind.Sawmill,-1,-9);
             foreach(var (x,z) in new[]{(-5,1),(-12,1),(1,6)}) t.FinishedSite(Kind.FamilyCottage,x,z);
             t.SetCopper(t.FinishedSite(Kind.Quarry,-18,4),true);
             var hydro=t.FinishedSite(Kind.Sawmill,4,-10);
@@ -215,13 +215,13 @@ namespace Hills
                 }
                 if(kind==Machine.Workshop) t.OrderMachine(m,HandBatch.Gear);
             }
-            foreach(var (x,z) in new[]{(-17,-7),(-11,-8),(-5,-8),(-2,-3),(-11,-14),(-5,-14),(-17,-14),(1,-10),(-9,-1),(-2,4)})
+            foreach(var (x,z) in new[]{(-17,-7),(-11,-8),(-5,-8),(-3,-2),(-11,-14),(-5,-14),(-17,-14),(1,-7),(-9,-1),(-2,4)})
                 if(!t.ChangePole(x,z,false)) throw new InvalidOperationException("Missing power pole "+x+","+z);
             foreach(var (x,z) in new[]{(-19,-16),(-12,-17),(-5,-17)})
                 if(!t.ChangeTurbine(x,z,false)) throw new InvalidOperationException("Missing turbine "+x+","+z);
             if(!t.ChangeMotor(staffed,false) || !t.ChangeMotor(automatic,false) || !t.ChangeFeeder(automatic,false))
                 throw new InvalidOperationException("Missing sawmill drive");
-            foreach(var (a,b,c,d) in new[]{(-20,-3,-4,-3),(-20,-3,-20,5),(-12,-3,-12,-2),(-10,-3,-10,-4),(-4,-2,-2,-2),(-4,-3,-4,-2)})
+            foreach(var (a,b,c,d) in new[]{(-20,-3,-4,-3),(-20,-3,-20,5),(-12,-3,-12,-2),(-10,-3,-10,-4),(-4,-3,-4,-2)})
                 if(!t.BuildRoad(a,b,c,d)) throw new InvalidOperationException("Missing timber road");
             // Leave a working stand at the logging end and small windbreaks among the homes.
             foreach(var (x,z) in new[]{(-21,-10),(-20,-8),(-19,-11),(-21,-7),(-19,-8),(-18,-6),

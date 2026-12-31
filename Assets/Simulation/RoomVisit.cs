@@ -5,7 +5,7 @@ namespace Hills
     // Only the furnishing persists. The walker remains at the approach point in world space.
     public sealed class RoomVisit
     {
-        public const int MaxCells=15*13, Limit=9;
+        public const int InitialCells=15*13, MaxCells=19*18, Limit=9;
         public readonly Site House;
         public int Width => Merchant ? 11 : House.RoomWidth;
         public int Rows => Merchant ? 9 : House.RoomRows;
@@ -82,6 +82,7 @@ namespace Hills
         {
             Array.Fill(anchors,-1);
             Count=Beds=0;
+            if((Level+1)*Cells>House.Floor.Length) return false;
             for(int i=0;i<Cells;i++)
             {
                 var item=ItemAt(i);

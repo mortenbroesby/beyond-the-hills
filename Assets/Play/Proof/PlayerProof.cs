@@ -697,7 +697,7 @@ namespace Hills
                 chosenValley=Valley.Meadow;
                 BeginVillageProof();
                 town.Trees.Clear();
-                if(!town.Place(Kind.Bakery,-5,0) || !town.Place(Kind.Bakery,0,-5)) throw new Exception("Test plots");
+                if(!town.Place(Kind.Bakery,-5,0) || !town.Place(Kind.Bakery,0,-6)) throw new Exception("Test plots");
                 town.Cancel(1);
                 if(!town.Place(Kind.Bakery,-5,0)) throw new Exception("Rebuild");
                 town.Sites[1].Complete=town.Sites[2].Complete=true;
@@ -964,7 +964,7 @@ namespace Hills
             {
                 Map();
                 town.Trees.Clear();
-                if(!town.Place(Kind.Bakery,-5,0) || !town.Place(Kind.Bakery,0,-5)) throw new Exception("Test bakeries");
+                if(!town.Place(Kind.Bakery,-5,0) || !town.Place(Kind.Bakery,0,-6)) throw new Exception("Test bakeries");
                 town.Sites[1].Complete=town.Sites[2].Complete=true;
                 town.SetStock(Good.Flour,0);
                 Advance(3);
@@ -1378,7 +1378,7 @@ namespace Hills
                 if(!Save() || saved.Town.Projects().Travelling.Planks!=1) throw new Exception("Save building cargo");
                 StartValley(saved);
                 PlaceMode(Kind.Cottage);
-                target=new Vector2Int(0,-5);
+                target=new Vector2Int(0,-6);
                 PreviewPlan(target.Value);
                 Shot("CottageCost");
             }
@@ -1391,7 +1391,7 @@ namespace Hills
             if(step==5)
             {
                 Press("×");
-                if(tool!=Tool.Place || target!=new Vector2Int(0,-5)) throw new Exception("Close to cottage");
+                if(tool!=Tool.Place || target!=new Vector2Int(0,-6)) throw new Exception("Close to cottage");
                 Press("Build here");
                 if(town.Sites.Count!=3) throw new Exception("Cottage placement");
                 town.Suspend(2);
@@ -1714,7 +1714,7 @@ namespace Hills
                     town.SetStock(Good.Plank,14);
                     town.SetStock(Good.Stone,8);
                     town.SetStock(Good.Bread,20);
-                    if(!town.Place(Kind.Quarry,3,1,1)) throw new Exception("Quarry order");
+                    if(!town.Place(Kind.Quarry,4,1,1)) throw new Exception("Quarry order");
                     Advance(30);
                     var quarry=town.Sites.Find(s=>s.Kind==Kind.Quarry);
                     if(!quarry.Complete) throw new Exception("Quarry construction");
@@ -1873,7 +1873,7 @@ namespace Hills
                     town.SetStock(Good.Stone,0);
                     town.SetStock(Good.Plank,10);
                     town.SetStock(Good.Log,0);
-                    if(!town.Place(Kind.Quarry,3,1,1) || !town.Place(Kind.Sawmill,0,-7))
+                    if(!town.Place(Kind.Quarry,4,1,1) || !town.Place(Kind.Sawmill,0,-10))
                         throw new Exception("Place workshops");
                     Advance(60);
                     OpenKnowledge();
@@ -2635,7 +2635,7 @@ namespace Hills
                     break;
                 case 2:
                     town.SetStock(Good.Log,1);
-                    ProofPlot(Kind.Sawmill,4,-7);
+                    ProofPlot(Kind.Sawmill,4,-10);
                     if(town.SawTicks(4,-7)!=60) throw new Exception("Wrong machine");
                     Shot("Wheel");
                     break;
@@ -2645,7 +2645,7 @@ namespace Hills
                     Shot("Turn");
                     break;
                 case 4:
-                    ProofPlot(Kind.Sawmill,-7,0);
+                    ProofPlot(Kind.Sawmill,-8,0);
                     Shot("Treadle");
                     break;
                 case 5:
@@ -2847,6 +2847,7 @@ namespace Hills
                 Village();
                 if(!town.HallReady || Array.IndexOf(Projects,(Kind?)Kind.Hall)>=0 || town.Place(Kind.Hall,5,0))
                     throw new Exception("Expected one founding hall");
+                world.CheckHallFrame();
                 if(world.BuildPortrait(Kind.Hall)!=world.BuildChoice(Kind.Hall) ||
                     world.BuildChoice(Kind.Fishery)==world.BuildPortrait(Kind.Fishery))
                     throw new Exception("Hall or locked portrait");
@@ -2869,8 +2870,9 @@ namespace Hills
             void FrameHall(float size)
             {
                 var axis=world.View.transform.forward;
-                world.Focus(axis.x*1.93f,-.5f-axis.z*1.93f);
-                world.Size=zoom=narrow && size<7 ? 5.61f : size;
+                if(size>=7 && !narrow) world.Focus(axis.x*1.93f,-.5f-axis.z*1.93f);
+                else world.Focus(axis.x*2.85f,-1.45f-axis.z*2.85f);
+                world.Size=zoom=size>=7 ? size : narrow ? 8.6f : size*1.5f;
             }
             if(step==5)
             {
@@ -2886,7 +2888,7 @@ namespace Hills
                 PlayAs();
                 SelectSite(0,true);
                 if(!Personal || site!=0) throw new Exception("Personal hall inspector");
-                if(town.MoveTo(0,-3)!="") throw new Exception("Rear path");
+                if(town.MoveTo(0,-5)!="") throw new Exception("Rear path");
                 Advance(12);
                 if(town.HasTarget || town.MoveTo(0,1)!="") throw new Exception("Gate path");
                 Advance(12);

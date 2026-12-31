@@ -170,10 +170,10 @@ Shader "Valley/Meadow" {
     }
     // A fixed verge around the hall joins the road surface without creating road edges.
     float2 hall=p-_HallApron.xy;
-    if(dot(hall,hall)<16 && dot(_HallApron.zw,_HallApron.zw)>.5) {
+    if(dot(hall,hall)<36 && dot(_HallApron.zw,_HallApron.zw)>.5) {
         float2 local=float2(dot(hall,_HallApron.zw),dot(hall,float2(-_HallApron.w,_HallApron.z)));
         float porch=smoothstep(.55,1.1,local.y)*(1-smoothstep(.15,1.32,abs(local.x)));
-        float2 corner=abs(local+float2(0,.5)+.17*bend)-float2(1.20,1.07);
+        float2 corner=abs(local+float2(0,1.45)+.17*bend)-float2(1.93,1.69);
         float loopDistance=length(max(corner,0))+min(max(corner.x,corner.y),0)-.69;
         float width=.76+.13*bend.y+.88*porch;
         float tread=abs(loopDistance)/width;

@@ -256,7 +256,7 @@ static class YardChecks
         Check(SettlementCheckpoint.Accepts(t,true),"Restore generating power");
         Wait(t,()=>t.Machines[3].Batch==HandBatch.None);
         Check(t.CopperIngots==0 && t.Wire==7,"Correct wire balance");
-        Fit(Kind.Sawmill,1,-8);
+        Fit(Kind.Sawmill,1,-9);
         Fit(Kind.Quarry,-4,-5);
         Wait(t,()=>t.SteamRunning(t.Machines[1]));
         t=Copy(t);

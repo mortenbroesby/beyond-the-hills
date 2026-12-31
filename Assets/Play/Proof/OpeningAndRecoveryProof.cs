@@ -5051,7 +5051,7 @@ namespace Hills
                         if(kind==Kind.Farm) order.MayorField=true;
                     }
                     Build(Kind.Woodcutter,-7,4); Build(Kind.Sawmill,4,10);
-                    Build(Kind.Quarry,-9,-5); Build(Kind.Farm,0,-5);
+                    Build(Kind.Quarry,-9,-5); Build(Kind.Farm,0,-6);
                     Build(Kind.Bakery,-4,-1); Build(Kind.Windmill,5,-4);
                     Advance(.5f);
                     if(town.Carried(Good.Plank)==0 || !Save() || saved==null) throw new Exception("save");

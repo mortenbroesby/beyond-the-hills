@@ -110,7 +110,7 @@ static class PlanningChecks
         }
     }
 
-    static void Admission(int seed,int bread)
+    static void Admission(int seed,int bread,int expectedGap,int bakeryDay)
     {
         var t=Town.RiverMeadow(seed,Difficulty.Easy,true);
         Check(t.SetPlanning(true) && t.TakeControl(t.Player),"Public opening");
@@ -120,7 +120,7 @@ static class PlanningChecks
         var control=BreadRouteChecks.Copy(t);
         int bakery=0;
         bool admittedBeforeBakery=false;
-        for(int i=0;i<5;i++)
+        for(int i=0;i<Math.Max(5,bakeryDay);i++)
         {
             while(t.Day==i+1)
             {
@@ -132,9 +132,9 @@ static class PlanningChecks
             }
             Match(control,t);
         }
-        Check(p.ThirdDawn==(8,bread==0 ? (seed==1 ? 2 : 1) : 0),"Check stores before square invitation");
-        Check(p.Seventh.Day==(bread==0 ? 4 : 3) && p.Seventh.Gap==0 &&
-            p.Seventh.Beds>=7 && admittedBeforeBakery && bakery>0 && p.Attempts>0 && p.Orders==p.Reviews,
+        Check(p.ThirdDawn==(8,expectedGap),"Check stores before square invitation");
+        Check(p.Seventh.Day==(expectedGap>0 ? 4 : 3) && p.Seventh.Gap==0 &&
+            p.Seventh.Beds>=7 && admittedBeforeBakery && bakery==bakeryDay && p.Attempts>0 && p.Orders==p.Reviews,
             "Admission must follow available food and precede the bakery");
         Console.WriteLine($"Easy {seed} bread {bread} day3 {p.ThirdDawn} seventh {p.Seventh} bakery day {bakery} reviews {p.Reviews} alternatives {p.Divergences}");
     }
@@ -237,7 +237,13 @@ static class PlanningChecks
     {
         Flour();
         Recovery();
-        foreach(int seed in new[]{1,2}) foreach(int bread in new[]{0,12})
-            Admission(seed,bread);
+        // The eastern cottage lets seed 2 cover supper without starting bread.
+        // Seed 4 still needs the extra day and admits before the bakery opens that day.
+        foreach(int bread in new[]{0,12})
+        {
+            Admission(1,bread,bread==0 ? 3 : 0,5);
+            Admission(2,bread,0,6);
+            Admission(4,bread,bread==0 ? 2 : 0,4);
+        }
     }
 }

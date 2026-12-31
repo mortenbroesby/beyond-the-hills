@@ -168,6 +168,19 @@ namespace Hills
             return body;
         }
 
+#if VALLEY_PROOF
+        internal void CheckHallFrame()
+        {
+            for(int stage=0;stage<4;stage++)
+            {
+                var bounds=StructureMesh(Kind.Hall,stage).bounds;
+                if(bounds.size.x<BuildingModel.HallSpan || bounds.min.z>BuildingModel.HallSill+.05f ||
+                    bounds.max.z<BuildingModel.HallCentre+BuildingModel.HallSpan*.45f)
+                    throw new System.Exception($"Undersized hall stage {stage}: {bounds}");
+            }
+        }
+#endif
+
         Mesh StructureMesh(Kind kind,int stage,bool flourMill=false,bool greenShingles=false)
         {
             if(kind==Kind.Hall && stage==4) return HallMesh;

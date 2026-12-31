@@ -23,7 +23,7 @@ static class InvitationChecks
             Check(!t.OrderVillage(t.RiverX(0),0,0) && !t.OrderVillage(0,0,4) &&
                 !t.HasStop && !t.InvitationSent,"Invalid ground or rotation");
             bool delegatePlanning=facing%2==1;
-            Check(t.OrderVillage(-5,0,facing) && !t.OrderVillage(4,0,0) &&
+            Check(t.OrderVillage(-8,0,facing) && !t.OrderVillage(4,0,0) &&
                 t.Workers.Count==1 && t.Available(Good.Plank)==0,"Confirm once without shelter");
             t.Tick(1);
             t=BreadRouteChecks.Copy(t);
@@ -45,19 +45,21 @@ static class InvitationChecks
             Check(t.HallReady && t.ValidOpening() && t.Available(Good.Plank)==4,"Build at rotated gate "+facing);
         }
         var shelter=CommunityChecks.Arrived();
-        Check(shelter.Timber==0 && shelter.OrderVillage(-7,0,1) &&
-            shelter.Timber==1 && shelter.StopX==-7 && shelter.ValidOpening(),
+        Check(shelter.Timber==0 && shelter.OrderVillage(-8,0,1) &&
+            shelter.Timber==1 && shelter.StopX==-8 && shelter.ValidOpening(),
             "Relocating the hall returns the shelter log exactly once");
         var camp=Town.NewJourney();
-        Check(camp.LightFire(0,0),"Optional fire");
+        Check(camp.MoveTo(-9,1)=="","Walk to the clearing");
+        camp.Tick(12);
+        Check(camp.LightFire(-9,0),"Optional fire");
         camp.Tick(6);
-        foreach(var stop in new[]{camp,CommunityChecks.Arrived(0,0)})
+        foreach(var stop in new[]{camp,CommunityChecks.Arrived(-9,0)})
         {
-            Check(stop.MoveTo(0,4)=="","Step clear of the future walls");
+            Check(stop.MoveTo(-9,6)=="","Step clear of the future walls");
             stop.Tick(8);
             for(int facing=0;facing<4;facing++)
-                Check(stop.HallIssue(0,0,facing)=="" && stop.HasStop,
-                    $"Replace stop at facing {facing}: {stop.HallIssue(0,0,facing)}");
+                Check(stop.HallIssue(-9,0,facing)=="" && stop.HasStop,
+                    $"Replace stop at facing {facing}: {stop.HallIssue(-9,0,facing)}");
         }
         Check(camp.Timber==0 && camp.OrderVillage(-5,0,0) && !camp.TemporaryFire && camp.Timber==0,
             "No replacement log needed, no refund for burnt fuel");

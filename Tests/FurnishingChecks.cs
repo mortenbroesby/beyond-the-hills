@@ -28,7 +28,7 @@ static class FurnishingChecks
                 _ => Array.Empty<int>()
             };
             var stores=kind switch {
-                Kind.Hall => new[]{14,23,40,49,66,75},
+                Kind.Hall => new[]{20,35,58,73,96,111},
                 Kind.Warehouse => new[]{16,27,46,57,76,87},
                 Kind.Sawmill => new[]{35},
                 Kind.Woodcutter => new[]{19},
@@ -38,7 +38,7 @@ static class FurnishingChecks
                 Kind.LoftHouse => new[]{55,158,261},
                 _ => Array.Empty<int>()
             };
-            var expected=new Furnishing[kind==Kind.LoftHouse ? 297 : 195];
+            var expected=new Furnishing[kind==Kind.Hall ? 342 : kind==Kind.LoftHouse ? 297 : 195];
             foreach(int cell in beds) expected[cell]=Furnishing.Bed;
             foreach(int cell in stores) expected[cell]=Furnishing.Store;
             Check(site.Floor.SequenceEqual(expected) && site.Chests.Select(c=>c.Cell).SequenceEqual(stores)

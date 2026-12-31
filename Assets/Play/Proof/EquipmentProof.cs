@@ -157,7 +157,7 @@ namespace Hills
                 StartSettlementProof();
                 TakeCharge(false);
                 reduced=false;
-                if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-7,-1))
+                if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-8,-1))
                     throw new Exception("Dry saw placement");
                 for(int i=0;i<2000 && !town.Workers.Exists(w=>w.SiteIndex==2 && w.Task==Work.Processing && w.Product==Good.Plank);i++)
                     town.Tick(.05f);
@@ -217,7 +217,7 @@ namespace Hills
                 Advance(.15f); // First board reaches the operator.
                 world.CheckOutput(town.Sites[2]);
                 world.RotateMap(35);
-                FrameWorkshop(-7,-1,2.4f);
+                FrameWorkshop(-8,-1,2.4f);
                 Shot("Outfeed");
             }
             if(step==67)
@@ -271,7 +271,7 @@ namespace Hills
                     StartSettlementProof();
                     TakeCharge(false);
                     reduced=false;
-                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-7,-1))
+                    if(!town.Place(Kind.Woodcutter,-7,4) || !town.Place(Kind.Sawmill,-8,-1))
                         throw new Exception("Dry saw shed placement");
                     for(int i=0;i<1200 && !town.Workers.Exists(w=>w.Task==Work.Processing && w.Product==Good.Plank);i++)
                         Advance(.05f);
@@ -284,7 +284,7 @@ namespace Hills
                     if(rest!=lever.localRotation || stroke!=blade.localPosition) throw new Exception("Moving reduced treadle");
                     world.Refresh(.12f);
                     if(rest==lever.localRotation || stroke==blade.localPosition) throw new Exception("Idle treadle");
-                    FrameWorkshop(-7,-1.5f,3.25f);
+                    FrameWorkshop(-8,-1.5f,3.25f);
                     toast="";
                     Shot("TreadleMill");
                     return ProofAction.Hold;

@@ -70,13 +70,15 @@ namespace Hills
             if((facing&1)!=0) (width,depth)=(depth,width);
             int left=facing==1 || facing==2 ? (width-1)/2 : width/2;
             int back=facing>=2 ? (depth-1)/2 : depth/2;
+            // The hall grows behind its founding marker, keeping the approach fixed.
+            if(kind==Kind.Hall) { x-=GateX(0,facing); z-=GateZ(0,facing); }
             // A compact farm anchors the single covered row, with the lane one step forward.
             if(kind==Kind.Farm) { x=GateX(x,facing); z=GateZ(z,facing); }
             return new GridFootprint((x-left)*Subdivisions,(z-back)*Subdivisions,
                 width*Subdivisions,depth*Subdivisions);
         }
 
-        static int GateOffset(Kind? kind) => !kind.HasValue || kind==Kind.Farm ? 1 : (Dimensions(kind.Value).Depth-1)/2;
+        static int GateOffset(Kind? kind) => !kind.HasValue || kind is Kind.Farm or Kind.Hall ? 1 : (Dimensions(kind.Value).Depth-1)/2;
         public static int GateX(int x,int facing,Kind? kind=null) =>
             x+(facing==1 ? -1 : facing==3 ? 1 : 0)*GateOffset(kind);
         public static int GateZ(int z,int facing,Kind? kind=null) =>

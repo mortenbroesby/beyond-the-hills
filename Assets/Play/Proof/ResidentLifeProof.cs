@@ -99,7 +99,7 @@ namespace Hills
             SelectSite(0,true);
             PlaceSquareProof();
             Deselect();
-            foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
+            foreach(var (x,z) in new[]{(-5,-5),(0,-6),(5,-5),(-5,0)})
                 if(!town.Place(family && town.Sites.Count==1 ? Kind.FamilyCottage : Kind.Cottage,x,z)) throw new Exception("Family cottage");
             Advance(140);
             if(town.Beds!=(family ? 10 : 8)) throw new Exception("Expected four homes");

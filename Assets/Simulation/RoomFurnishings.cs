@@ -26,6 +26,7 @@ namespace Hills
         {
             if(!Complete) return;
             int width=RoomWidth;
+            Array.Resize(ref Floor,Math.Max(RoomVisit.InitialCells,width*RoomRows*Levels));
             switch(Kind)
             {
                 case Kind.Hall:
@@ -41,7 +42,6 @@ namespace Hills
                     break;
                 case Kind.LoftHouse:
                     int cells=width*RoomRows;
-                    Array.Resize(ref Floor,Levels*cells);
                     for(int level=0;level<Levels;level++)
                     {
                         int start=level*cells;
@@ -74,8 +74,8 @@ namespace Hills
         {
             pieces=0;
             int levels=Complete ? Levels : 1;
-            int cells=RoomWidth*RoomRows*levels;
-            if(Floor?.Length!=Math.Max(RoomVisit.MaxCells,cells) || Chests==null ||
+            int cells=Complete ? RoomWidth*RoomRows*levels : 0;
+            if(Floor?.Length!=Math.Max(RoomVisit.InitialCells,cells) || Chests==null ||
                 Chests.Count>RoomVisit.Limit*levels) return false;
             if(Complete && Kind==Kind.Hall &&
                 (Floor[StoreCell]!=Furnishing.Store || Floor[SecondStore]!=Furnishing.Store)) return false;

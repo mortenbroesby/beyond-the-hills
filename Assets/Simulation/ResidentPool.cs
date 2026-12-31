@@ -35,7 +35,7 @@ namespace Hills
             t.SquareX=0;
             t.SquareZ=3;
             t.Trees.RemoveAll(p=>Parent(p.GX)>=-west && Parent(p.GX)<=7 && Math.Abs(Parent(p.GZ))<=7);
-            foreach(var (x,z) in new[]{(-5,-5),(0,-5),(5,-5),(-5,0)})
+            foreach(var (x,z) in new[]{(-5,-5),(0,-6),(5,-5),(-5,0)})
             {
                 if(!t.Place(family && t.Sites.Count==1 ? Kind.FamilyCottage : Kind.Cottage,x,z)) throw new InvalidOperationException("Missing family cottage");
                 var home=t.Sites[t.Sites.Count-1];
@@ -88,17 +88,17 @@ namespace Hills
             t.SquareOpen=true;
             t.SquareX=-4;
             t.SquareZ=9;
-            t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=10 && Math.Abs(Parent(p.GZ))<=11);
+            t.Trees.RemoveAll(p=>Math.Abs(Parent(p.GX))<=10 && Math.Abs(Parent(p.GZ))<=13);
             t.FinishedSite(Kind.Woodcutter,-5,5);
-            t.FinishedSite(Kind.Sawmill,-5,-7);
+            t.FinishedSite(Kind.Sawmill,-5,-9);
             t.FinishedSite(Kind.Farm,-5,0);
-            t.FinishedSite(Kind.Quarry,0,-4);
+            t.FinishedSite(Kind.Quarry,0,-6);
             t.FinishedSite(Kind.Windmill,2,3);
             t.FinishedSite(Kind.Bakery,-2,5);
             // The guest trial puts its four deeper homes on the level western strip.
             var homes=familyHomes==4
-                ? new[]{(-5,-2),(-8,-2),(-8,6),(-8,2),(1,6),(-8,9),(-4,-10),(-8,-9),(-8,-6),(0,9)}
-                : new[]{(1,6),(-8,9),(-4,-10),(-8,-9),(-4,-2),(-8,-5),(-8,-1),(-8,6),(0,9),(-8,3)};
+                ? new[]{(-5,-2),(-8,-2),(-8,6),(-8,2),(1,6),(-8,9),(-4,-12),(-8,-9),(-8,-6),(0,9)}
+                : new[]{(1,6),(-8,9),(-4,-12),(-8,-9),(-4,-2),(-8,-5),(-8,-1),(-8,6),(0,9),(-8,3)};
             foreach(var (x,z) in homes)
                 t.FinishedSite(familyHomes-- > 0 ? Kind.FamilyCottage : Kind.Cottage,x,z);
             t.FillHomes();

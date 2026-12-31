@@ -12,19 +12,26 @@ static class LargeRoomChecks
 
     public static void Run()
     {
-        var villageHall=new Site { Kind=Kind.Hall,Complete=true };
+        var villageHall=new Site { Kind=Kind.Hall };
+        Check(RoomVisit.Valid(villageHall) && !new RoomVisit(villageHall).ChangeLevel(0),"Unfinished hall stays closed");
+        villageHall.Complete=true;
         villageHall.Furnish();
         var inside=new RoomVisit(villageHall);
-        Check(inside.Width==13 && inside.Rows==12 && RoomVisit.Valid(villageHall),"Hall floor and storage");
-        Check(inside.Step(inside.Door+1) && inside.Feet>=13*11 && inside.Step(inside.Door),"Walk the extra hall row");
+        Check(inside.Width==19 && inside.Rows==18 && RoomVisit.Valid(villageHall),"Hall floor and storage");
+        Check(inside.Step(inside.Door+1) && inside.Feet>=19*17 && inside.Step(inside.Door),"Walk the extra hall row");
+        int far=inside.Width*16+3;
+        Check(inside.Place(far,Furnishing.Chest),"Furnish the expanded hall");
+        var options=new JsonSerializerOptions { IncludeFields=true,IgnoreReadOnlyProperties=true };
+        var recovered=JsonSerializer.Deserialize<Site>(JsonSerializer.Serialize(villageHall,options),options);
+        Check(RoomVisit.Valid(recovered) && new RoomVisit(recovered).ItemAt(far)==Furnishing.Chest,"Restore expanded hall furniture");
         for(int facing=0;facing<4;facing++)
         {
             var yard=Town.Yard(0,0,Kind.Hall,facing);
             int x=Town.GateX(0,facing),z=Town.GateZ(0,facing);
             var body=Town.Body(0,0,facing,Kind.Hall);
-            Check(yard.Width*yard.Height==12*Town.Subdivisions*Town.Subdivisions &&
-                body.Overlaps(Town.StepArea(-2*x,-2*z)) && !body.Overlaps(Town.StepArea(x,z)) &&
-                !Town.Yard(0,0).Overlaps(Town.StepArea(-2*x,-2*z)),"Hall expands behind gate only");
+            Check(yard.Width*yard.Height==30*Town.Subdivisions*Town.Subdivisions &&
+                body.Overlaps(Town.StepArea(-4*x,-4*z)) && !body.Overlaps(Town.StepArea(x,z)) &&
+                !Town.Yard(0,0).Overlaps(Town.StepArea(-4*x,-4*z)),"Hall reserves four tiles behind the marker with an open front lane");
         }
         foreach(var kind in new[]{Kind.Longhouse,Kind.LoftHouse})
         {
@@ -34,7 +41,7 @@ static class LargeRoomChecks
             t.Trees.Clear();
             t.SetStock(Good.Plank,12);
             t.SetStock(Good.Stone,6);
-            Check(t.Place(kind,-5,0),"Place "+kind);
+            Check(t.Place(kind,-6,0),"Place "+kind);
             t.Tick(100);
             var home=t.Sites[1];
             Check(home.HomeBeds==6 && home.Occupants==2 && home.Status=="Six beds",
@@ -66,7 +73,6 @@ static class LargeRoomChecks
             int extra=room.Width*3+4;
             Check(room.Place(extra,Furnishing.Store) && RoomVisit.Valid(loft),"Add a chest at the same spot on each floor");
         }
-        var options=new JsonSerializerOptions { IncludeFields=true,IgnoreReadOnlyProperties=true };
         var saved=JsonSerializer.Deserialize<Site>(JsonSerializer.Serialize(loft,options),options);
         Check(RoomVisit.Valid(saved),"Loft storage restored");
         var restored=new RoomVisit(saved);

@@ -105,11 +105,11 @@ static class RouteChecks
         }
         var meadow = new Town();
         meadow.CheckTrip(3, 3, "35:EAA");
-        meadow.CheckTrip(0, -3, "72:WWSSSSEE");
+        meadow.CheckTrip(0, -5, "108:WWWSSSSSSEEE");
         meadow.CheckTrip(0, 0, "-1:");
         meadow.CheckTrip(10, 0, "-1:");
         meadow.Bridges.Add(meadow.CrossingZ);
-        meadow.CheckTrip(10, 0, "94:EEDEEEEEEE");
+        meadow.CheckTrip(10, 0, "94:EEEDEEEEEE");
         meadow.CheckTrip(3, 3, "57:AAE", true);
         var preview = meadow.PlanRoad(0, 1, 3, 3);
         meadow.CheckTrip(3, 3, "35:EAA");

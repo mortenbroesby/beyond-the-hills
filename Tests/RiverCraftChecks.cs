@@ -44,8 +44,8 @@ static class RiverCraftChecks
         t.SetStock(good,0);
         t.SetStock(Good.Log,1);
         t.MillGifts=0;
-        Check(t.CanPlace(kind,3,-8,1),"Matched yard");
-        t.Sites.Add(new Site {Kind=kind,X=3,Z=-8,Facing=1,Complete=true});
+        Check(t.CanPlace(kind,3,-10,1),"Matched yard");
+        t.Sites.Add(new Site {Kind=kind,X=3,Z=-10,Facing=1,Complete=true});
         int ticks=0,work=0;
         while(ticks<600 && t.Available(good)==0)
         {

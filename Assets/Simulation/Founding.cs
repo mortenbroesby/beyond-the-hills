@@ -28,6 +28,8 @@ namespace Hills
             SoloJourney=true;
             CarriedGrain=StartingGrain;
             LayoutSeed=Cave.Seed=seed;
+            // Leave the western founding shelf clear for the new hall.
+            FindAt(-3,-3).Z=4;
             // Keep the two eastern forage patches on the dry floodplain.
             FindAt(12,3).X=16;
             FindAt(19,13).Z=9;

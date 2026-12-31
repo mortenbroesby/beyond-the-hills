@@ -35,7 +35,7 @@ namespace Hills
             bool mill=site.Kind==Kind.Windmill;
             // Keep the doorway, rotating sails and oven mouth clear.
             board.localScale=hall ? new Vector3(.84f,.84f,.49f) : Vector3.one*(mill ? .82f : .92f);
-            board.localPosition=new Vector3((input ? -1 : 1)*(mill ? 1.06f : .94f),0,hall ? -.665f : -.49f);
+            board.localPosition=new Vector3((input ? -1 : 1)*(hall ? 1.45f : mill ? 1.06f : .94f),0,hall ? -.665f : -.49f);
             if(farm)
             {
                 board.localScale=Vector3.one*LandingScale;
