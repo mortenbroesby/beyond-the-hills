@@ -494,7 +494,7 @@ namespace Hills
                 if(primary==null)
                 {
                     bool showStatus=!travelling && status!="";
-                    Label(dock,WalkingRow,span,54,showStatus ? status : BootHint ? "Double-tap to run" : "Field kit",showStatus ? 15 : BootHint ? 13 : 18,true,Gold,titleFont);
+                    Label(dock,WalkingRow,span,54,showStatus ? status : "Field kit",showStatus ? 15 : 18,true,Gold,titleFont);
                     return;
                 }
             }

@@ -3056,7 +3056,7 @@ namespace Hills
                 "building-taps" => (0,10),
                 "mill-rounds" => (0,49),
                 "millstory" or "mill-yard" => (0,39),
-                "runa-pace" => (0,8),
+                "runa-pace" => (0,11),
                 "camp-flames" => (0,51),
                 "runa-stride" => (0,34),
                 "saw-feed" => (0,72),

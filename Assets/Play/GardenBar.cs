@@ -107,7 +107,7 @@ namespace Hills
                 stackedWork=true;
                 KitFrame();
                 hit=new Rect(DockLeft+2*KitPitch,H-75,KitPitch-6,60);
-                if(alone) Label(DockLeft,y, DockWidth-84,54,BootHint ? "Double-tap to run" : "Field kit",BootHint ? 13 : 18,true,Gold,titleFont);
+                if(alone) Label(DockLeft,y, DockWidth-84,54,"Field kit",18,true,Gold,titleFont);
             }
             ToolFace(hit,!Input.touchSupported && hit.Contains(pointer),choosingWork);
             if(MeadowControls)

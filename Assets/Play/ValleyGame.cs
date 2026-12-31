@@ -87,7 +87,6 @@ namespace Hills
         {
             ClearScene();
             runningBoot=false;
-            bootLearned=!proof && PlayerPrefs.HasKey(BootKey);
             trailPage=TrailPage.Walk;
             back.enabled=false;
             overview=restore?.Overview ?? false;
@@ -786,7 +785,7 @@ namespace Hills
             if(seconds>0 && !busy && input.Drive!=Vector2.zero && panel==Panel.Map)
                 WalkIntoCutaway(input.Drive);
             bool steeringRuna=panel==Panel.Map && input.Drive!=Vector2.zero && town.GuidingHero;
-            bool trackStep=world.TrackSteering(steeringRuna);
+            bool trackStep=world.TrackSteering(steeringRuna ? input.Drive : Vector2.zero);
             UpdatePresentation(dt,elapsed ?? dt,input.FollowResident,trackStep,seconds);
         }
 
@@ -994,10 +993,7 @@ namespace Hills
 
         Vector2 stickInput,stickBearing;
         float stickPace;
-        static string BootKey => ValleySave.EditorScope+"boot-learnt";
-        bool runningBoot,bootLearned,tappingBoot;
-        bool BootHint => TouchControls && !bootLearned && town.GuidingHero && panel==Panel.Map &&
-            !runningBoot && Time.unscaledTime-bootPulse<3 && bootPulse>=0;
+        bool runningBoot,tappingBoot;
         float lastBoot=-1,bootDown,bootPulse=-1;
         Vector2 bootStart;
 
@@ -1034,8 +1030,6 @@ namespace Hills
             if(now-lastBoot<=.35f)
             {
                 runningBoot=!runningBoot;
-                if(!proof && !bootLearned) PlayerPrefs.SetInt(BootKey,1);
-                bootLearned=true;
                 lastBoot=-1;
             }
             else lastBoot=now;
